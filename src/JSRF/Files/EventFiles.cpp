@@ -1031,7 +1031,6 @@ UINT findInEventMappingArray(UINT targetId) {
 
 // Address: 0x0002ABF0
 // Status: matching
-// Quality: stand-in (entries reached by raw byte offsets)
 static void parseEventDatEffects(EventInfo * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	info->effectFileCnt = ((FileSection *)file)->count;
@@ -1045,8 +1044,8 @@ static void parseEventDatEffects(EventInfo * info, void * file) {
 			info->effectFiles[i].head = (EventEffect *)operator new(sizeof(EventEffect));
 			EventEffect * effect = info->effectFiles[i].head;
 			memset(effect, 0, sizeof(EventEffect));
-			CopyEffectRecords((FileSection *)((BYTE *)entry + 0x40), (EffectRecord *)effect);
-			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)entry + *(UINT *)((BYTE *)entry + 0x14));
+			CopyEffectRecords((FileSection *)(entry + 4), (EffectRecord *)effect);
+			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)entry + entry[1].next);
 			AssignEffectTextures((EffectRecord *)effect, (FileSection *)sub);
 			CreateEffectModels((EffectRecord *)effect, (FileSection *)((BYTE *)entry + sub->next));
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
@@ -1095,7 +1094,6 @@ static inline void attachModelData(EventInfo * info, void * file, int kind) {
 
 // Address: 0x0002AD60
 // Status: matching
-// Quality: stand-in (the file's parts walked as ((UINT *)part)[1] and raw byte offsets)
 // The dialogue section uses the item++ form of ReadEnemySections (entry = part, part = entry,
 // entry += 2), and the .bin state is a ternary (neg; sbb; add 4). The static helpers take
 // (info, file) like their siblings: the caller evaluates the register argument between the
@@ -1107,7 +1105,7 @@ BOOL FileManager::readEvent() {
 	char path[260] = { 0 };
 	UINT id = this->eventReader.eventId;
 	EventInfo * info = EVENTS[id];
-	BYTE * part;
+	FileSectionEntry * part;
 	switch (this->eventState.progress) {
 	case 0:
 		if (this->eventLoaded[id] != 0) {
@@ -1121,33 +1119,34 @@ BOOL FileManager::readEvent() {
 		break;
 	case 1:
 		if (this->CacheHeldFile()) {
-			part = (BYTE *)this->eventBin + 0x10;
+			part = &((FileSection *)this->eventBin)->first;
 			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene_LTCG((UINT *)part, info, this->eventState.language);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			if (this->eventState.language == eLANGUAGE_JA) parseEventDatScene_LTCG((UINT *)part, info, eLANGUAGE_JA);
 			{
-				FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)this->eventBin + ((UINT *)part)[1]);
-				part = (BYTE *)entry;
+				FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+				part = entry;
 				entry += 2;
 				if (entry->size != 0) parseEventDatDialogue_LTCG(info, (UINT *)(entry + 1), this->eventState.language);
 			}
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatModels(info, part);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatSection050607(info, part, 0);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatSection050607(info, part, 1);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatSection050607(info, part, 2);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatSection08(info, part);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatSection09(info, part);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatTextures(info, part);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
 			parseEventDatEffects(info, part);
-			part = (BYTE *)this->eventBin + ((UINT *)part)[1] + 0x10;
+			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+			part++;
 			if (((FileSection *)part)->count > 0) AddWavInfo(info->id + 100, part);
 			VirtualFree((void *)this->eventBin, 0, MEM_RELEASE);
 			this->eventBin = 0;
@@ -1170,31 +1169,31 @@ BOOL FileManager::readEvent() {
 		return FALSE;
 	case 3:
 		if (this->CacheHeldFile()) {
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + 0x10;
-			info->binData = part + 0x30;
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = &((FileSection *)this->eventFiles[this->eventReader.eventId])->first;
+			info->binData = part + 3;
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			BindPartModelData(info, part);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			attachModelData(info, part, 0);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			attachModelData(info, part, 1);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			attachModelData(info, part, 2);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			BindClothModelData(part, info);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			BindSectionSlots(info, part);
-			part = (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)part)[1];
-			BYTE * section = part;
-			part += 0x10;
-			FileSectionEntry * entry = (FileSectionEntry *)(part + 0x10);
+			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
+			FileSectionEntry * section = part;
+			part++;
+			FileSectionEntry * entry = part + 1;
 			for (int i = 0; i < (int)info->sceneAnimationCnt; i++) {
 				info->sceneAnimations[i] = (BYTE *)(entry + 1);
 				info->sceneAnimations[i] = (BYTE *)info->sceneAnimations[i] + 8;
 				RelocateCameraMotion(info->sceneAnimations[i]);
-				entry = (FileSectionEntry *)(part + entry->next);
+				entry = (FileSectionEntry *)((BYTE *)part + entry->next);
 			}
-			BindEventEffects(info, (BYTE *)this->eventFiles[this->eventReader.eventId] + ((UINT *)section)[1]);
+			BindEventEffects(info, (BYTE *)this->eventFiles[this->eventReader.eventId] + section->next);
 			ConfigureSecondaryModels(info);
 			this->eventState.progress = 4;
 			return FALSE;

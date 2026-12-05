@@ -1689,11 +1689,11 @@ BOOL FileManager::readMisc() {
 
 // Address: 0x00030230
 // Status: matching
-// Quality: stand-in (the texture keys walked by a byte offset from the table's start)
+// Quality: stand-in (the texture keys walked by a byte offset over the array)
 // Frees the Misc table being built (miscFilesLoading) and the one in use
 // (miscFiles): the textures, the copies of the data, the models, Misc.bin
 // and the table itself, and Misc.dat. The first loop over the texture keys
-// of the table in use steps a byte offset (the other loops index); written
+// of the table in use steps a byte offset over the array (the other loops index); written
 // with an index it addresses the keys with the registers swapped.
 void FileManager::freeMisc(UINT id) {
 	if (this->miscFilesLoading != NULL) {
@@ -1727,9 +1727,9 @@ void FileManager::freeMisc(UINT id) {
 		this->miscDat = NULL;
 	}
 	if (this->miscFiles != NULL) {
-		for (UINT off = 0; off < 0xC; off += 4) {
-			if (*(UINT *)((BYTE *)this->miscFiles + 4 + off) != 0) {
-				g_textureSlots.ReleaseTexture(*(UINT *)((BYTE *)this->miscFiles + 4 + off));
+		for (UINT k = 0; k < sizeof(this->miscFiles->textureKeysFirst); k += sizeof(DWORD)) {
+			if (*(DWORD *)((BYTE *)this->miscFiles->textureKeysFirst + k) != 0) {
+				g_textureSlots.ReleaseTexture(*(DWORD *)((BYTE *)this->miscFiles->textureKeysFirst + k));
 			}
 		}
 		for (UINT k = 0; k < this->miscFiles->textureCount; k++) {
