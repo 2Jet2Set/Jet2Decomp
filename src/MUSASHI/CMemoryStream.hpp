@@ -72,7 +72,7 @@ struct __declspec(novtable) IMemoryBuffer {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;   // 0x00175BB0 thunk
 	virtual ULONG __stdcall AddRef() = 0;                                               // 0x00168FF0 thunk
 	virtual ULONG __stdcall Release() = 0;                                              // 0x00175BA0 thunk
-	virtual HRESULT __stdcall GetBuffer(void * * data, DWORD * capacity);            // slot 3: the buffer and its size
+	virtual HRESULT __stdcall GetBuffer(void * * data, DWORD * capacity) = 0;        // slot 3: the buffer and its size
 };
 
 // The stream interface (vtable 0x001E3EA8, 18 slots).
@@ -120,6 +120,7 @@ struct CMemoryStream : public CMemoryStreamBase {
 	virtual HRESULT __stdcall AddRange(SilentRange * range);
 	virtual HRESULT __stdcall RemoveRange(SilentRange * range);
 	virtual HRESULT __stdcall Clone(IUnknown * * out);
+	virtual HRESULT __stdcall GetBuffer(void * * data, DWORD * capacity);                   // 0x00174C70, IMemoryBuffer's slot 3
 	virtual ~CMemoryStream();                                                          // slot 17: 0x00175C90 scalar deleting destructor
 
 	CMemoryStream(IUnknown * outer);                                                   // 0x00175BC0

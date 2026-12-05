@@ -278,6 +278,7 @@ struct CSoundSystem : public CSoundSystemBase {
 	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, DWORD a, DWORD b);   // 0x00168E00 forwards to slot 0x84
 	virtual HRESULT __stdcall GetSoundLength(UINT index, DWORD a, DWORD b, DWORD c);   // 0x00168E60 forwards to slot 0x88
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex);   // 0x00168260 slot 34
+	virtual HRESULT __stdcall QueryDirectSound(const IID * riid, void * * out);     // 0x00168400, ISoundDirectSound's slot 3
 	virtual ~CSoundSystem();                                                // 0x00168F60, slot 35: scalar deleting destructor 0x001690A0
 
 	CSoundSystem(IUnknown * outer);                                         // 0x001693E0
