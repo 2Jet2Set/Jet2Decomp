@@ -26,6 +26,7 @@ this. The same holds for PointsBounds, GrowSphere and the other helpers here.
 #include <math.h>
 #include "CSysColiManager.hpp"
 #include "../../MUSASHI/CollisionPlane.hpp"
+#include "../../MUSASHI/MMath.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp" // g_scratchPad
 
@@ -419,13 +420,11 @@ UINT g_boxEdgeCorners[24] = { 0, 1, 1, 2, 2, 3, 3, 0, 0, 4, 1, 5, 2, 6, 3, 7, 4,
 
 // Address: 0x00016B40
 // Status: matching
-// Quality: stand-in (the sum starts from zeros stored through int casts)
 // Whether a sphere touches a convex box given by its 8 corners: through the
 // bounding sphere of the corners first, then a corner inside the sphere, the
 // sphere centre behind all 12 face planes, a face the centre projects onto
 // within the radius, or an edge within the radius. depth gets the distance
 // from the first corner to the centre once the bounding spheres touch.
-// The zero start of the sum is stored through int casts (the register zero).
 BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, float * depth) {
 	struct {
 		D3DVECTOR center;
@@ -436,9 +435,7 @@ BOOL CSysColiManager::SphereTouchesBox(float * sphere, D3DVECTOR * corners, floa
 	float closest[3];
 	D3DVECTOR offset;
 	UINT i;
-	*(int *)&bound.center.x = 0;
-	*(int *)&bound.center.y = 0;
-	*(int *)&bound.center.z = 0;
+	vZero(&bound.center);
 	for (i = 0; i < 8; i++) {
 		vSum(&bound.center, &bound.center, &corners[i]);
 	}
@@ -543,15 +540,14 @@ BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * 
 
 // Address: 0x00016F40
 // Status: matching
-// Quality: stand-in (the capsule is a float pointer read at [4], [5] and [6], and the sum starts from zeros stored through int casts)
-// Whether a capsule (two end points, radius at +0x18) touches a convex box
+// Whether a capsule (a cylinder part: two end points and a radius) touches a convex box
 // given by its 8 corners: the bounding spheres first, then an end sphere of
 // the capsule against the box, the capsule axis through a face, or a box edge
 // within the radius of the axis. depth gets the distance from the capsule's
 // first end point to the first corner.
 // The two closest points are one array: as separate locals the compiler
 // placed them apart on the stack.
-BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, float * depth) {
+BOOL CSysColiManager::CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth) {
 	struct {
 		D3DVECTOR center;
 		float     radius;
@@ -562,9 +558,7 @@ BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, fl
 	float closest[2][3]; // on the capsule axis, on the box edge
 	float distanceSquared;
 	UINT i;
-	*(int *)&bound.center.x = 0;
-	*(int *)&bound.center.y = 0;
-	*(int *)&bound.center.z = 0;
+	vZero(&bound.center);
 	for (i = 0; i < 8; i++) {
 		vSum(&bound.center, &bound.center, &corners[i]);
 	}
@@ -575,21 +569,20 @@ BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, fl
 	for (i = 0; i < 8; i++) {
 		bound.radius = fmax(bound.radius, vDist(&bound.center, &corners[i]));
 	}
-	float * tip = capsule + 3;
-	middle.center.x = (capsule[0] + tip[0]) * 0.5f;
-	middle.center.y = (capsule[4] + capsule[1]) * 0.5f;
-	middle.center.z = (capsule[5] + capsule[2]) * 0.5f;
-	middle.radius = vDist((D3DVECTOR *)capsule, (D3DVECTOR *)tip) * 0.5f + capsule[6];
+	middle.center.x = (capsule->from.x + capsule->to.x) * 0.5f;
+	middle.center.y = (capsule->from.y + capsule->to.y) * 0.5f;
+	middle.center.z = (capsule->from.z + capsule->to.z) * 0.5f;
+	middle.radius = vDist(&capsule->from, &capsule->to) * 0.5f + capsule->radius;
 	if (!SpheresOverlap(&distanceSquared, &middle.center.x, &bound.center.x)) {
 		return FALSE;
 	}
-	end.center = *(D3DVECTOR *)capsule;
-	end.radius = capsule[6];
+	end.center = capsule->from;
+	end.radius = capsule->radius;
 	if (this->SphereTouchesBox(&end.center.x, corners, depth)) {
 		return TRUE;
 	}
-	end.center = *(D3DVECTOR *)tip;
-	end.radius = capsule[6];
+	end.center = capsule->to;
+	end.radius = capsule->radius;
 	if (this->SphereTouchesBox(&end.center.x, corners, depth)) {
 		return TRUE;
 	}
@@ -597,9 +590,9 @@ BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, fl
 		MakeTriangle((float *)&plane[i], &corners[g_boxTriangleCorners[i * 3]].x, &corners[g_boxTriangleCorners[i * 3 + 1]].x, &corners[g_boxTriangleCorners[i * 3 + 2]].x);
 	}
 	if (depth != NULL) {
-		*depth = vDist((D3DVECTOR *)capsule, corners);
+		*depth = vDist(&capsule->from, corners);
 	}
-	MakeSegment(line, capsule, tip);
+	MakeSegment(line, &capsule->from.x, &capsule->to.x);
 	for (i = 0; i < 12; i++) {
 		if (IntersectLinePlane(closest[0], line, (float *)&plane[i]) && IsPointBetween(line, closest[0]) && IsInTriangle((float *)&plane[i], closest[0])) {
 			return TRUE;
@@ -607,7 +600,7 @@ BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, fl
 	}
 	for (i = 0; i < 12; i++) {
 		MakeSegment(edge, &corners[g_boxEdgeCorners[i * 2]].x, &corners[g_boxEdgeCorners[i * 2 + 1]].x);
-		if (DistanceBetweenLines(closest[0], closest[1], line, edge) < capsule[6] && IsPointBetween(line, closest[0]) && IsPointBetween(edge, closest[1])) {
+		if (DistanceBetweenLines(closest[0], closest[1], line, edge) < capsule->radius && IsPointBetween(line, closest[0]) && IsPointBetween(edge, closest[1])) {
 			return TRUE;
 		}
 	}
@@ -616,7 +609,6 @@ BOOL CSysColiManager::CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, fl
 
 // Address: 0x00017220
 // Status: matching
-// Quality: stand-in (the sums start from zeros stored through int casts)
 // Whether two convex boxes, each given by its 8 corners, touch: a corner of
 // one inside all the face planes of the other, or an edge of one through a
 // face of the other. The bounding spheres of the corners are computed but not
@@ -633,9 +625,7 @@ BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, flo
 	TrianglePlane plane[2][12]; // face planes of box A, box B
 	float edge[2][12][12]; // edge lines of box A, box B
 	UINT i, j;
-	*(int *)&bound[0].center.x = 0;
-	*(int *)&bound[0].center.y = 0;
-	*(int *)&bound[0].center.z = 0;
+	vZero(&bound[0].center);
 	for (i = 0; i < 8; i++) {
 		vSum(&bound[0].center, &bound[0].center, &cornersA[i]);
 	}
@@ -646,9 +636,7 @@ BOOL CSysColiManager::BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, flo
 	for (i = 0; i < 8; i++) {
 		bound[0].radius = fmax(bound[0].radius, vDist(&bound[0].center, &cornersA[i]));
 	}
-	*(int *)&bound[1].center.x = 0;
-	*(int *)&bound[1].center.y = 0;
-	*(int *)&bound[1].center.z = 0;
+	vZero(&bound[1].center);
 	for (i = 0; i < 8; i++) {
 		vSum(&bound[1].center, &bound[1].center, &cornersB[i]);
 	}
@@ -2026,7 +2014,7 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->CapsuleTouchesBox(&a->collider->parts[i].from.x, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
+				if (this->CapsuleTouchesBox(&a->collider->parts[i], (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
