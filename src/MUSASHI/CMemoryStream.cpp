@@ -38,16 +38,14 @@ ULONG __stdcall CMemoryStreamBase::Release() {
 
 // Address: 0x00174C70
 // Status: matching
-// Quality: stand-in (the second interface's slot is defined on the interface and reaches the object at this - 4 through a byte cast, where CMemoryStream's own override belongs)
-// Slot 3 of the second interface (this is the interface at +4): hands out the buffer and its size.
-HRESULT __stdcall IMemoryBuffer::GetBuffer(void * * data, DWORD * capacity) {
-	CMemoryStream * self = (CMemoryStream *)((char *)this - 4);
-	if (self->state != 0) {
+// Slot 3 of the second interface: hands out the buffer and its size.
+HRESULT __stdcall CMemoryStream::GetBuffer(void * * data, DWORD * capacity) {
+	if (this->state != 0) {
 		if (data != NULL) {
-			*data = self->data;
+			*data = this->data;
 		}
 		if (capacity != NULL) {
-			*capacity = (DWORD)self->capacity;
+			*capacity = (DWORD)this->capacity;
 		}
 		return S_OK;
 	}

@@ -206,15 +206,13 @@ HRESULT __stdcall CSoundSystem::QueryInterface(const IID * riid, void * * out) {
 
 // Address: 0x00168400
 // Status: matching
-// Quality: stand-in (the interface reaches the object at this - 4 through a byte cast; static_cast adds a null test the original does not have)
-// QueryInterface of the second vtable: hands out the IDirectSound for its interface id.
-HRESULT __stdcall ISoundDirectSound::QueryDirectSound(const IID * riid, void * * out) {
-	CSoundSystem * self = (CSoundSystem *)((char *)this - 4);
-	if (self->directSound != NULL) {
+// Slot 3 of the second interface: hands out the IDirectSound for its interface id.
+HRESULT __stdcall CSoundSystem::QueryDirectSound(const IID * riid, void * * out) {
+	if (this->directSound != NULL) {
 		if (out != NULL) {
 			if (SameIID(riid, &g_directSound8)) {
-				IDirectSound_AddRef(self->directSound);
-				*out = self->directSound;
+				IDirectSound_AddRef(this->directSound);
+				*out = this->directSound;
 				return S_OK;
 			}
 			*out = NULL;
