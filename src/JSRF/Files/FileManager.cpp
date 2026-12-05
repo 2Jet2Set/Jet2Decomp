@@ -391,7 +391,7 @@ void FileManager::CopyTagToImage(UINT size, UINT gang) {
 
 // Cases 5 and 8 of readMarkPressOrTex: copy the tag just read into the combined image and step to the next size or gang.
 // They are inlined in both arms of the custom-tag test; see the note on readMarkPressOrTex.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the body written out in both arms takes the helper's copy out of the fold)
 static __forceinline void copyTagStepSize(FileManager * self) {
 	self->CopyTagToImage(self->tagSize, self->tagGangOrPlayer);
 	self->tagReadState = 4;
@@ -406,7 +406,7 @@ static __forceinline void copyTagStepSize(FileManager * self) {
 		}
 	}
 }
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the body written out in both arms takes the helper's copy out of the fold)
 static __forceinline void copyTagStepGang(FileManager * self) {
 	self->CopyTagToImage(self->tagSize, self->tagGangOrPlayer);
 	self->tagReadState = 7;
@@ -417,12 +417,13 @@ static __forceinline void copyTagStepGang(FileManager * self) {
 }
 // Address: 0x0002DBE0
 // Status: matching
-// Quality: stand-in (the copy-and-step called in both arms of the custom-tag test, and a goto from three cases into the failure block of case 7)
+// Quality: stand-in (the copy-and-step called in both arms of the custom-tag test, and a goto from case 4 into the failure block of case 7)
 // The copy-and-step of cases 5 and 8 is an inlined helper called in both arms of the custom-tag test. That gives the
-// original layout: the standard arm keeps the code, and the custom arm is a stub after the case that jumps back into it.
-// Written out in each arm, VC7 keeps the custom copy instead; written once, the zero stores are too few for ebp. The helper
-// must be __forceinline: plain inline does not inline it here. A read failure at the first level is `goto fail`, which gives
-// `je fail; jmp state5` in case 4.
+// original layout: the standard arm keeps the code, and the custom arm is a stub after the case that jumps back into it;
+// written once, the zero stores are too few for ebp. Written out in each arm, the function matches, but the helpers'
+// copies leave the object and the fold of the whole image moves. The failure block is written out in cases 0 and 2 (the
+// compiler merges the copies); in case 4 it is `goto fail`, which gives `je fail; jmp state5`, where the block written
+// out there gives `jne state5; jmp fail`.
 // Reads the graffiti press (or tex) images: for each tag size and gang or
 // player it reads either the standard tag file or the custom one
 // (ReadCustomTagFile), falling back to the default tag (and flagging the failure) when
@@ -434,7 +435,10 @@ BOOL FileManager::readMarkPressOrTex() {
 	case 0:
 		wsprintf(path, g_chapterPressFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagFile)) {
-			goto fail;
+			this->AbandonRead();
+			this->tagDone = TRUE;
+			this->tagFallbackUsed = TRUE;
+			return TRUE;
 		}
 		this->tagReadState = 1;
 	case 1:
@@ -446,7 +450,10 @@ BOOL FileManager::readMarkPressOrTex() {
 	case 2:
 		wsprintf(path, g_chapterPressAltFileNames_MAYBE[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagFile)) {
-			goto fail;
+			this->AbandonRead();
+			this->tagDone = TRUE;
+			this->tagFallbackUsed = TRUE;
+			return TRUE;
 		}
 		this->tagReadState = 3;
 	case 3:

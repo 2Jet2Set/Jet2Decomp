@@ -2130,7 +2130,7 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 }
 
 // The tests that end cases 10 and 0xB of CEventPlayer::StepModelState; see its note.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the tests written out in both cases as else-if chains take the helper's copy out of the fold)
 static __forceinline void stepEnd7F(EventEntity * actor, int next) {
 	if (next == 1) {
 		actor->player->PlayAnimation(0x7F);
@@ -2153,7 +2153,9 @@ static __forceinline void stepEnd7F(EventEntity * actor, int next) {
 // into an else-if chain; the original tests all four). The counters test `<= 0` (test/jg) and case 2 calls in an if/else
 // with the zero test first. The tests of cases 10 and 0xB are one inlined helper: its compare and store of 4 are the two uses
 // that keep 4 in ebp, and case 0xB's PlayAnimation(0x7F) becomes `push 0x7F; jmp` into case 0xE's copy. Written out in both
-// cases, that tail stays apart. The tests of cases 7 and 6 are written out: a helper for them breaks case 6's merge.
+// cases with a return in each test, that tail stays apart; as else-if chains the function matches, but the helper's copy
+// leaves the object and the fold of the image moves. The tests of cases 7 and 6 are written out: a helper for them breaks
+// case 6's merge.
 // Steps the state of an actor that plays a player model: the state is set from
 // the mode of the actor (pathValue) the first time, then each state starts a
 // player animation (PlayAnimation) and waits for it (IsAnimationDone) before it

@@ -1244,7 +1244,7 @@ inline BOOL SameEntries(void * * a, void * * b, UINT count) {
 // Whether the segment line passes within extent of the piece of a stage rail that ends at node
 // k: the test of one piece in FindRails. edge is the piece, toCorner the two directions
 // across it, hitOnEdge the point of the piece nearest the segment.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
 static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path, UINT k, LineSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, LineSegment * edge, D3DVECTOR * hitOnEdge) {
 	AABB      pieceBounds;
 	CollisionPlane plane;
@@ -1296,7 +1296,7 @@ static __forceinline BOOL stagePieceHit(CSysColiManager * self, GrindPath * path
 }
 
 // The same test for a piece of an object's rail, whose nodes are an array.
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the test written in FindRails as a block left by a goto takes the helper's copy out of the fold)
 static __forceinline BOOL objectPieceHit(CSysColiManager * self, GrindPathNode * nodes, UINT k, LineSegment * line, AABB * queryBounds, float extent, BOOL allowBack, D3DVECTOR * toCorner, LineSegment * edge, D3DVECTOR * hitOnEdge) {
 	AABB      pieceBounds;
 	CollisionPlane plane;
