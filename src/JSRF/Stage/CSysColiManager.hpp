@@ -505,7 +505,7 @@ struct CSysColiManager {
 	BOOL SphereTouchesCapsule(float * sphere, float * capsule, float * depth);
 	BOOL SphereTouchesBox(float * sphere, D3DVECTOR * corners, float * depth);
 	BOOL CapsulesTouch(float * capsuleA, float * capsuleB, float * depth);
-	BOOL CapsuleTouchesBox(float * capsule, D3DVECTOR * corners, float * depth);
+	BOOL CapsuleTouchesBox(ColliderCylinderPart * capsule, D3DVECTOR * corners, float * depth);
 	BOOL BoxesTouch(D3DVECTOR * cornersA, D3DVECTOR * cornersB, float * depth);
 	void CopyCollisionTree(ObjectModelNode * * cursor, CollisionTreeNode * src);
 	int  CollisionTreeSize(CollisionTreeNode * node);
