@@ -730,9 +730,10 @@ is never read at all is dropped before the compiler looks.
 - **Finding the symbol.** The aligned symbol has no user that reads a stack parameter without a frame, so a symbol with
   such a user is ruled out (`g_boostQuadVertices` would give 0xA2960 its frame but take the frame away from a
   constructor that has none). Where several fit and no address tells them apart, the function stays marked (0xA2960).
-- **`#pragma optimize("y", off)`** gives the plain frame. It is a stand-in (0xC3A60), and it also catches what the
-  compiler writes right behind the function, so a `??_G` behind a constructor under the pragma gets the frame too
-  (0xEDB00, 0xE3720). `if (0) _alloca(0);` gives the biased frame and adds `lea esp, [ebp-0x1c]` before the pops. SEH
+- **An unused pointer to the aligned global**, `ScratchPad * pad = &g_scratchPad;`, is such a reference: it gives the
+  frame and no code (0xC3A60), and leaves the `??_G` behind the function as it is. `#pragma optimize("y", off)`
+  gives the plain frame too, but it also catches what the compiler writes right behind the function, so a `??_G` behind
+  a constructor under the pragma gets the frame too (0xEDB00, 0xE3720). `if (0) _alloca(0);` gives the biased frame and adds `lea esp, [ebp-0x1c]` before the pops. SEH
   frames keep locals in memory (heap.c). The XDK's asm helpers, inlined, keep an esp frame where the same asm written in
   the caller forces a biased one (CDevice::Init, 0x192090).
 
