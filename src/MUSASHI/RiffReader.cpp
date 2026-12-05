@@ -690,40 +690,30 @@ fail:
 
 // Address: 0x001746E0
 // Status: matching
-// Quality: stand-in (a three-word result array and a BOOL copy of the test stand in for code not recovered, and the size goes through a local only for the hoisting)
-// The size is read in the arm of type 0 through a local and directly in the other, and VC7 hoists the load over the test
-// (`sub ecx, 4` needs the direct form). The result array and the `valid` local are load-bearing: they stand in for something not recovered.
 // Slot 3: takes the stream, reads the header of the chunk and then either the children (a
 // RIFF or LIST chunk, read by 0x00174550) or skips the data (padded to an even size).
 HRESULT __stdcall CRiffChunk::ReadChunk(IFileStream * stream, CRiffChunk * parent) {
-	HRESULT results[3];
-	BOOL valid;
+	HRESULT hr;
 	if (this->stream != NULL) {
-		return CO_E_ALREADYINITIALIZED;
-	} else {
-		int value = stream != NULL;
-		valid = value;
-		if (valid) {
-			results[2] = this->ReadChunkInfo(stream, &this->info);
-			if (results[2] >= 0) {
-				if (this->info.type) {
-					results[2] = this->ReadChildren(stream, this->info.size - 4);
-				} else {
-					value = this->info.size;
-					results[0] = (value & 1);
-					results[2] = stream->Seek((value + results[0]), 1);
-				}
-				if (results[2] >= 0) {
-					this->parent = parent;
-					this->stream = stream;
-				}
-				return results[2];
+		hr = CO_E_ALREADYINITIALIZED;
+	} else if (stream != NULL) {
+		hr = this->ReadChunkInfo(stream, &this->info);
+		if (hr >= 0) {
+			if (this->info.type) {
+				hr = this->ReadChildren(stream, this->info.size - 4);
+			} else {
+				DWORD size = this->info.size + (this->info.size & 1);
+				hr = stream->Seek(size, 1);
 			}
-		} else {
-			results[2] = E_INVALIDARG;
+			if (hr >= 0) {
+				this->parent = parent;
+				this->stream = stream;
+			}
 		}
-		return results[2];
+	} else {
+		hr = E_INVALIDARG;
 	}
+	return hr;
 }
 
 // Address: 0x00173CF0
