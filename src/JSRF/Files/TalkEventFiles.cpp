@@ -472,7 +472,7 @@ UINT getTalkEventMappingIndex(UINT id) {
 
 // Address: 0x00038890
 // Status: matching
-// Quality: stand-in (a head pointer local that only renumbers temporaries, and the camera file walked at raw byte offsets)
+// Quality: stand-in (a head pointer local that only renumbers temporaries)
 // Reads the text of a talk event (D:\Media\Event\TalkEvent\<file>), then the
 // camera animations (TalkCam.bin). States 5 to 8 do nothing.
 BOOL FileManager::readTalkEvent() {
@@ -516,15 +516,15 @@ BOOL FileManager::readTalkEvent() {
 		break;
 	case 4:
 		if (this->CacheHeldFile()) {
-			BYTE * block = (BYTE *)(*link)->camFile + 0x10;
+			FileSectionEntry * entry = &((FileSection *)(*link)->camFile)->first;
 			for (int i = 0; i < 4; i++) {
-				BYTE * cursor = block;
-				block += 0x20;
-				(*link)->anims[i] = block + 0x18;
+				FileSectionEntry * cur = entry;
+				entry += 2;
+				(*link)->anims[i] = (BYTE *)(entry + 1) + 8;
 				RelocateCameraMotion((*link)->anims[i]);
-				BYTE * input = (BYTE *)(*link)->camFile + *(UINT *)(block + 4) + *(UINT *)cursor;
-				(*link)->animInputs[i] = input + 0x18;
-				block = (BYTE *)(*link)->camFile + *(UINT *)(input + 4) + *(UINT *)cursor;
+				FileSectionEntry * input = (FileSectionEntry *)((BYTE *)(*link)->camFile + entry->next + cur->offset);
+				(*link)->animInputs[i] = (BYTE *)(input + 1) + 8;
+				entry = (FileSectionEntry *)((BYTE *)(*link)->camFile + input->next + cur->offset);
 			}
 			this->talkEventState = 9;
 			return FALSE;

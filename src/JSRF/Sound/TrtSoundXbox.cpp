@@ -11,28 +11,69 @@ file, the volume with its target and step for fades, and the loop points. The so
 */
 
 #include "TrtSoundXbox.hpp"
+#include "../Files/FileManager.hpp"
 #include "../Files/Language.hpp"
 #include "../Mission/CMission.hpp"
 
-// Layout: stand-in (a block of five words where the layout of the file's record stands)
-struct WavRecord { DWORD words[5]; };
+// A sound of the bank file is a RIFF WAVE file: its head up to the size of the
+// format chunk, the format chunk with the id of the data chunk behind it, then
+// the data chunk's size, the samples, and a 'smpl' chunk when the sound loops.
+struct WavFileHead {
+	DWORD riff;
+	DWORD riffSize;
+	DWORD wave;
+	DWORD fmt;
+	DWORD fmtSize;
+};
+struct WavFormatChunk {
+	WORD  formatTag;
+	WORD  channels;
+	DWORD samplesPerSec;
+	DWORD avgBytesPerSec;
+	WORD  blockAlign;
+	WORD  bitsPerSample;
+	DWORD data;
+};
+struct WavSampleLoop {
+	DWORD id;
+	DWORD type;
+	DWORD start; // in samples
+	DWORD end;
+	DWORD fraction;
+	DWORD playCount;
+};
+struct WavSampleChunk {
+	char          id[4];
+	DWORD         size;
+	DWORD         manufacturer;
+	DWORD         product;
+	DWORD         samplePeriod;
+	DWORD         unityNote;
+	DWORD         pitchFraction;
+	DWORD         smpteFormat;
+	DWORD         smpteOffset;
+	DWORD         loopCount;     // 0x24
+	DWORD         samplerData;
+	WavSampleLoop loops[1];      // 0x2C
+};
 
 // Address: 0x00117BA0
 // Status: matching
-// Quality: stand-in (the file's records walked by raw offsets through a five-word block, and a count local before one memset for the operand order)
-// The count local before the fifth memset and the records local renumber VC7's
+// Quality: stand-in (a count local before one memset for the operand order)
+// The count local before the fifth memset and the section local renumber VC7's
 // temporaries (docs/compiler.md, commutative operand order): both are needed
 // for the original base/index order of `lea ebp, [eax + edx + 4]`, the pointer
-// to the 'smpl' chunk. The stepping by 0x14-byte structs keeps the preceding
-// `add eax, 0x14`.
-// Reads the bank records of a sound file (dword 1 is the number of sounds, the records
-// start at 0x10 and each gives the offset of the next): the data size, the format, and
-// when the format is PCM (1) and the data is followed by a 'smpl' chunk with loops, the
-// loop start and end, converted from samples to milliseconds at 22050 Hz.
+// to the 'smpl' chunk. One cursor steps over the entry and the chunks, which
+// keeps the `add eax, 0x14` of each step.
+// Reads the bank records of a sound file (a section, one entry per sound): the data
+// size, the WAVE file, and when the format is PCM (1) and the data is followed by a
+// 'smpl' chunk with loops, the loop start and end, converted from samples to
+// milliseconds at 22050 Hz.
 WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
+	FileSection * section = (FileSection *)fileBuf;
 	memset(this, 0, sizeof(WavInfo));
 	this->id = id;
-	this->count = ((UINT *)fileBuf)[1];
+	this->count = section->count;
 	this->copies = copies;
 	if (id >= 100) {
 		this->entries = g_highBankRecords;
@@ -60,23 +101,22 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 		this->volume[i] = 1.0f;
 		this->target[i] = 1.0f;
 	}
-	BYTE * records = (BYTE *)fileBuf + 0x10;
-	WavRecord * p = (WavRecord *)records;
+	BYTE * p = (BYTE *)&section->first;
 	for (int i = 0; i < (int)this->count; i++) {
-		WavRecord * record = p;
-		this->dataSizes[i] = *(UINT *)((BYTE *)p + 8);
-		p = (WavRecord *)((BYTE *)p + 0x10);
-		this->formats[i] = (BYTE *)p;
-		p++;
-		if (*(short *)p == 1) {
-			p++;
-			BYTE * chunk = (BYTE *)p + 4 + *(UINT *)p;
-			if (chunk[0] == 's' && chunk[1] == 'm' && chunk[2] == 'p' && chunk[3] == 'l' && *(UINT *)(chunk + 0x24) != 0) {
-				this->loopStarts[i] = (int)((float)*(UINT *)(chunk + 0x34) * (1000.0f / 22050.0f));
-				this->loopEnds[i] = (int)((float)*(UINT *)(chunk + 0x38) * (1000.0f / 22050.0f));
+		FileSectionEntry * entry = (FileSectionEntry *)p;
+		this->dataSizes[i] = entry->size;
+		p += sizeof(FileSectionEntry);
+		this->formats[i] = p;
+		p += sizeof(WavFileHead);
+		if (((WavFormatChunk *)p)->formatTag == WAVE_FORMAT_PCM) {
+			p += sizeof(WavFormatChunk);
+			WavSampleChunk * chunk = (WavSampleChunk *)(p + sizeof(DWORD) + *(DWORD *)p);
+			if (chunk->id[0] == 's' && chunk->id[1] == 'm' && chunk->id[2] == 'p' && chunk->id[3] == 'l' && chunk->loopCount != 0) {
+				this->loopStarts[i] = (int)((float)chunk->loops[0].start * (1000.0f / 22050.0f));
+				this->loopEnds[i] = (int)((float)chunk->loops[0].end * (1000.0f / 22050.0f));
 			}
 		}
-		p = (WavRecord *)((BYTE *)fileBuf + *(UINT *)((BYTE *)record + 4));
+		p = (BYTE *)fileBuf + entry->next;
 		this->playModes_MAYBE[i] = this->entries[i].playMode_MAYBE;
 	}
 }
