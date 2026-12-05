@@ -122,8 +122,9 @@ int CGraffitiMenu::InputYesNoBare() {
 // The identical tens arms preserve the original's ecx quotient and edx character constants: VC7 merges
 // them after allocating registers. The redundant condition is a stand-in; the original test is unknown.
 // Plain division, digit types, declaration order and independent hundreds/tens tests lose that allocation.
-// An else-if chain keeps the allocation, but then every spelling of the ones digit becomes number +
-// hundreds * 0xFF9C - tens * 10.
+// An else-if chain keeps the allocation, but then every spelling of the ones digit with hundreds becomes number +
+// hundreds * 0xFF9C - tens * 10. The text of FormatGraffitiName and WriteSaveName, whose ones digit reads
+// number / 100 again, gives this arithmetic, nested or as an else-if chain, but puts hundreds in ecx and tens in edx.
 // Names the save of the tag in slot `index`: GRAFFITI and the number index + 1 in three digits (the
 // WCHAR name g_saveGameName that XCreateSaveGame takes).
 void CGraffitiMenu::MakeSaveName(DWORD page, int index) {

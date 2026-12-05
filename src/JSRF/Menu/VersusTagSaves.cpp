@@ -8,9 +8,9 @@ CVersusTagSelect, 0x00135310-0x00136270.
 
 // Address: 0x00135310
 // Status: matching
-// Quality: stand-in (a number below 10 has its ones masked with 0xF, which is not needed for its value; writing it plainly moves a string literal)
 // Draws the number of the tag a player has picked on the player's row: "No." and the number in
-// three digits without the leading zeros, or dashes when there is none. The row is computed in two
+// three digits without the leading zeros, or dashes when there is none. The digits are split as the
+// save names split them (WriteSaveName), the ones of a number below ten masked with 0xF. The row is computed in two
 // statements (the add of 100 then follows the test of the soul, as in the original), and the tens are
 // drawn after a hundreds digit through a flag set by that draw.
 void CVersusTagSelect::DrawTagNumber(int player) {
@@ -376,25 +376,23 @@ void CVersusTagSelect::StepPlayer(int player) {
 
 // Address: 0x00135D00
 // Status: matching
-// Quality: stand-in (the digits are computed in the compiler's arithmetic, with two locals that only order it)
 // Names the save game of the tag in `slot`: GRAFFITI and the number slot + 1 in three digits (the WCHAR name
-// g_vsSaveGameName that XCreateSaveGame takes). The same function as CGraffitiMenu::MakeSaveName (GraffitiTagSave)
-// for the other action, without the copy of the number. The first argument is not used.
+// g_vsSaveGameName that XCreateSaveGame takes). The same text as FormatGraffitiName (FileManager) and
+// CGraffitiMenu::MakeSaveName (GraffitiTagSave). The first argument is not used.
 void CVersusTagSelect::WriteSaveName(BOOL large, int slot) {
-	WORD ones;
-	short tens;
-	int hundreds;
 	int number = slot + 1;
+	unsigned short hundreds;
+	unsigned short tens;
+	unsigned short ones;
 	if (number >= 100) {
 		hundreds = number / 100;
-		tens = (number - hundreds * 100) / 10;
-		int hundredsValue = hundreds * 100;  // the local fixes the order of the arithmetic
-		ones = tens * -10 - hundredsValue + number;
+		tens = (number - number / 100 * 100) / 10;
+		ones = number - number / 100 * 100 - tens * 10;
 	} else {
 		hundreds = 0;
 		if (number >= 10) {
 			tens = number / 10;
-			ones = number + tens * -10;
+			ones = number - tens * 10;
 		} else {
 			tens = 0;
 			ones = number & 0xF;
@@ -409,8 +407,7 @@ void CVersusTagSelect::WriteSaveName(BOOL large, int slot) {
 	g_vsSaveGameName[6] = 'T';
 	g_vsSaveGameName[7] = 'I';
 	g_vsSaveGameName[8] = hundreds + '0';
-	int tensDigit = tens + '0';  // the local fixes the order of the stores
-	g_vsSaveGameName[9] = tensDigit;
+	g_vsSaveGameName[9] = tens + '0';
 	g_vsSaveGameName[10] = ones + '0';
 	g_vsSaveGameName[11] = 0;
 }
