@@ -3,6 +3,7 @@ Object 0x000C3860-0x000C3B5F: the action CEffectList (vtable 0x001CDD60).
 */
 
 #include "CEffectList.hpp"
+#include "../Files/SaveData.hpp" // g_scratchPad
 
 // Address: 0x000C3860
 // Status: matching
@@ -88,13 +89,14 @@ void CEffectList::Exec1Default() {
 
 // Address: 0x000C3A60
 // Status: matching
-// Quality: stand-in (#pragma optimize("y",off): the frame is that of a function that uses an aligned symbol, and
-// none is left in the code)
+// Quality: stand-in (the unused pointer stands for the dead reference to an aligned global that the frame shows; which global it named is not known)
+// The frame pointer is that of a function that refers to an aligned global (docs/compiler.md, "Frames with EBP"),
+// here a pointer to the scratch pad, as the effects take it for their vertices, that nothing uses.
 // The draw phase 7 only sets the depth. Otherwise every element is drawn,
 // then the elements of kind 2 with one blend setting, then those of kind 2
 // that are not further than 50 with another.
-#pragma optimize("y", off)
 void CEffectList::DrawListDefault(unsigned phase) {
+	ScratchPad * pad = &g_scratchPad;
 	if (phase == 7) {
 		this->m_fZ = 20.0f;
 		return;
@@ -123,7 +125,6 @@ void CEffectList::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-#pragma optimize("", on)
 
 // Slots 11, 12 and 15: bodies that the linker folded into other objects.
 inline void CEffectList::Exec1FreezeCam() {

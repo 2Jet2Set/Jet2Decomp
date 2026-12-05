@@ -143,9 +143,10 @@ unrolled `for (i = 0; i < 3; i++)` over `(&v.x)[i]` (0xAD7C0), or a dead store t
 
 ### Frames from an aligned global
 
-0xC3A60 (under `#pragma optimize("y", off)`), 0xA2960 and 0x6DBE0 have frame pointers that only an aligned global
+0xC3A60, 0xA2960 and 0x6DBE0 have frame pointers that only an aligned global
 explains ([Frames with EBP](compiler.md#frames-with-ebp)). The real form is a statement that named the scratch pad or an
-aligned table and was optimized away. 0xA2960's alignment is exactly 8, and only g_boostBumpMatrix,
+aligned table and was optimized away; 0xC3A60 and 0x6DBE0 take an unused pointer to the scratch pad for it, and which
+global the original named is the open part. 0xA2960's alignment is exactly 8, and only g_boostBumpMatrix,
 g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 
 ### Single cases
