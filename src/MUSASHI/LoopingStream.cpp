@@ -15,8 +15,6 @@ claimed here.
 
 // Address: 0x001772C0
 // Status: matching
-// Quality: stand-in (the failure test is kept in an int local only to shape the branch; the same test
-// as a direct condition puts the success return in another place)
 // Slot 3: makes the windowed stream (no outer object) and opens it with the path. The stream
 // that is already open counts as success. A failure drops the stream again. The unwind
 // handler is at 0x0018AABB.
@@ -30,8 +28,8 @@ HRESULT __stdcall CLoopingStream::Open(const char * path) {
 			hr = E_OUTOFMEMORY;
 		} else {
 			hr = this->inner->Open(path);
-			int failed = hr < 0 && hr != CO_E_ALREADYINITIALIZED;
-			if (!failed) {
+			BOOL opened = hr >= 0 || hr == CO_E_ALREADYINITIALIZED;
+			if (opened) {
 				hr = S_OK;
 			} else if (this->inner != NULL) {
 				this->inner->Release();
