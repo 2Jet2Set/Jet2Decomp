@@ -5379,7 +5379,7 @@ static inline void RebaseIfSetDirect(MissionBin * bin, char * & field) {
 }
 
 // The seven arguments of the opcodes 0xBE-0xC0, 0xE8-0xEA and 0xEF are offsets
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro takes the helper's copy out of the fold)
 static __forceinline void ResolveCmdArgs(MissionBin * bin, int opcode, CmdArg * args) {
 	switch (opcode) {
 	case 0xBE: case 0xBF: case 0xC0:
@@ -5395,7 +5395,7 @@ static __forceinline void ResolveCmdArgs(MissionBin * bin, int opcode, CmdArg * 
 	}
 }
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro whose test and rebase read the list's offset takes the helper's copy out of the fold)
 static __forceinline void ResolveCmdList(MissionBin * bin, OffCnt & header) {
 	if (header.offset.p > 0) {
 		RebaseOff(bin, header.offset);
@@ -5409,7 +5409,7 @@ static __forceinline void ResolveCmdList(MissionBin * bin, OffCnt & header) {
 }
 
 // Points of a player path segment: the offsets are cleared when the count is zero
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and a macro with the segment in a block local takes the helper's copy out of the fold)
 static __forceinline void ResolvePathSegment(MissionBin * bin, BinPathSegment * seg) {
 	if (seg->points.count > 0) {
 		seg->points.offset.p = (BYTE *)bin + seg->points.offset.o;
@@ -5952,7 +5952,7 @@ static inline void MoveKeyHighlight(MissionKeyEditorFields * mgr) {
 	}
 }
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and one macro for both views, the player in a block local, takes the helpers' copies out of the fold)
 static __forceinline void EditKeyNumber(CMissionManager * mgr, UINT player, BOOL active) {
 	if (active && mgr->highlightedPlayer == player) {
 		if ((g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) != 0) {
@@ -5976,7 +5976,7 @@ static __forceinline void EditKeyNumber(CMissionManager * mgr, UINT player, BOOL
 	}
 }
 
-// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
+// Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and one macro for both views, the player in a block local, takes the helpers' copies out of the fold)
 static __forceinline void EditKeyNumber(MissionKeyEditorFields * mgr, UINT player, BOOL active) {
 	if (active && mgr->highlightedPlayer == player) {
 		if ((g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) != 0) {
