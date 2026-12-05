@@ -339,7 +339,11 @@ function returns after it.
   frame can be the high half of a 64-bit output (0x16C6A0). A bound copied whole goes through a union's `QuadPart`
   (0x177E40).
 - File data is walked by the offsets the file holds: `T * item = (T *)(base + off); S * section = (S *)item++;`
-  (FileTypeReaders). Neighbouring fields are indexed as an array, `(&item.a)[j]` (0xB6ED0, PlayerFileLoaders), and a
+  (FileTypeReaders). A nested section's 16-byte header is stepped over as one more entry, `section = part; part++;
+  entry = part + 1;`, where `&((FileSection *)(part + 1))->first` lays out the registers differently (readEvent,
+  0x2AD60), and data packed behind an entry is walked by one byte cursor stepped by the `sizeof` of each chunk
+  (`p += sizeof(WavFileHead)`, WavInfo 0x117BA0): typed locals for each chunk let the compiler fold the steps into
+  displacements. Neighbouring fields are indexed as an array, `(&item.a)[j]` (0xB6ED0, PlayerFileLoaders), and a
   float array is copied as a struct, `*(D3DVECTOR *)arr = *p` (0x55DD0).
 - The quads of the counters and the mission clock copy their floats as plain assignments. A `D3DVECTOR` is copied
   field by field where the original has pairs of `mov`, and by struct assignment where it copies through a pointer.
