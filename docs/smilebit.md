@@ -112,6 +112,10 @@ return a == b ? true : !memcmp(a, b, sizeof(IID));
 
 Writing it as `if (a == b) return true;` or with `||` gives another register, or folds the test into the jump.
 
+A slot that only a second interface declares, such as `GetBuffer` of CMemoryStream's IMemoryBuffer (0x174C70) or the
+sound system's `QueryDirectSound` (0x168400), is pure in the interface and overridden in the class. VC7 compiles the
+override with `this` at the interface and reaches the members at `this - 4`, with no adjustor thunk.
+
 Each class factory is two objects: the factory itself, and the object that makes the instances and holds the entry
 points. Each server's class object defines its object count with its lock count right behind it, the `g_cObj` and
 `g_cLock` pair that COM servers of the time declared. `LockServer` counts in a lock word of the factory object just

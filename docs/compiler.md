@@ -512,7 +512,10 @@ So which variable a value lives in moves registers throughout the function.
   `position + got1`; 0x13E790).
 - **Which operand is loaded first.** `offset += this->start` loads the parameter first, and a local for the sum loads
   the member first (0x176E30). Masked tests on the member each time, `(x.wButtons & 0xf) == 1`, give a dword load, and a
-  `WORD` local gives a word load (0x167180). `if (++n > limit)` loads `limit` before the increment.
+  `WORD` local gives a word load (0x167180). `if (++n > limit)` loads `limit` before the increment. A member that
+  both arms of an `if` read is loaded above the test (`mov ecx, [esi+0x1c]` between `test` and `je`) when one arm
+  keeps its value in a local, `DWORD size = this->info.size + (this->info.size & 1);`, which also puts the sum in the
+  pad's register (`and eax, 1; add eax, ecx`); written into the argument, the load stays in each arm (0x1746E0).
 - **Width of a compare.** `x == 7 || x == 7` keeps a dword compare where a single `x == 7` narrows to a byte compare.
 - **A local some path leaves unset** (C4701) is homed in a dead parameter slot and loaded at the join (0xC1530,
   0x2A640), where `heading = param;` loads once at entry. A value in a dead parameter's slot is a local declared later,
