@@ -147,7 +147,7 @@ void FormatGraffitiName(int index) {
 	if (number >= 100) {
 		hundreds = number / 100;
 		tens = (number - number / 100 * 100) / 10;
-		ones = number - hundreds * 100 - tens * 10;
+		ones = number - number / 100 * 100 - tens * 10;
 	} else {
 		hundreds = 0;
 		if (number >= 10) {
