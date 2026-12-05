@@ -443,7 +443,9 @@ function returns after it.
   in CParticleSystem::Exec0Default. The helper still needs one call that it expands, or its own copy is gone, and the
   linker's sort of identical functions counts that copy. For the same reason a forced helper isn't a macro: SetTexture
   in BatchDrawRecord::DrawBatch and SetDeletePart in the mission window give the function's bytes as macros, and the
-  image loses the place of every later function, because their out-of-line copies are gone. An inline helper's arguments pass through stack slots (0x44F00, CLensFlare::ComputeFlareColours), and a
+  image loses the place of every later function, because their out-of-line copies are gone. The forms found for the other forced helpers, macros and bodies written
+  out, wait on the fold the same way ([Inline expansion](compiler.md#inline-expansion)); a macro standing for a helper
+  copies an argument it indexes with into a block local, as the helper's parameter was (EditKeyNumber). An inline helper's arguments pass through stack slots (0x44F00, CLensFlare::ComputeFlareColours), and a
   struct temporary aligned to 4 in the frame is a helper's by-value parameter.
 - Code that repeats a function of the same object is that function, defined `inline` in the `.cpp` and called. The
   compiler expands some calls and keeps the body for the others: deleteActionChild in the five recursiveExec1

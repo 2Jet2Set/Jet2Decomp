@@ -1332,8 +1332,16 @@ use where the original keeps `step * size` in a callee-saved register.
   direct returns with epilogues of their own and a late push; one result and one return give the same (0x178C40,
   0x178100).
 - A stub that jumps backward into another arm (`push args; jmp`) is one `__forceinline` helper called in each arm
-  (0x2DBE0, 0x22200, 0x162AB0). Written out by hand, VC7 keeps the last copy, and with a `goto` the second copy's
-  weights are lost. Plain `inline` doesn't expand these.
+  (0x2DBE0, 0x22200, 0x162AB0); with a `goto` the second copy's weights are lost. Plain `inline` doesn't expand these.
+  The body written out in each arm gives the function too, where a `return` inside the helper becomes the end of an
+  else-if chain (0x22200: with a return in each test, the tails stay apart), but the helper's own copy leaves the
+  object and the fold moves.
+- Every helper function (not a member) the object defines, `static`, `inline` or `__forceinline`, expanded everywhere
+  or not, leaves its copy as a COMDAT (CBatchBuffer's TextureIndex and ClearTexture, CMission's MoveKeyHighlight), and
+  the fold counts each one ([The fold](layout.md#the-fold)). A macro, or the body written out in place,
+  that gives the function's bytes still moves the keepers of the whole image when it takes a helper away: the matching
+  forms of CMission's ResolveCmdArgs, ResolveCmdList, ResolvePathSegment and EditKeyNumber (macros), FindRails's piece
+  tests (a block left by a `goto`) and the copy-and-step of 0x2DBE0 wait for a fold re-solve.
 - Calls written in a destructor are bound directly ([Classes](smilebit.md#classes), `~CInputManager`). An `inline`
   member that is never called out of line isn't emitted, while a `static __forceinline` one leaves dead copies.
 
