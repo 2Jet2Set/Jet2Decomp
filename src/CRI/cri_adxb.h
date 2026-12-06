@@ -9,8 +9,7 @@
 /* What one decode works on: the source data and its blocks, the channels and block sizes, and the
    PCM buffer with the place and room the write callback gives (0x2C bytes). */
 typedef struct {
-	// Layout: stand-in (the source data pointer is held as a Sint32 word and cast at each use)
-	Sint32 src;
+	Sint8 *src;
 	Sint32 srcblk;
 	Sint32 nch;
 	Sint32 bsize;
@@ -45,8 +44,7 @@ typedef struct _adxb {
 	Sint32 lpendpos;
 	Sint32 lpendofst;
 	Sint32 maxnch;
-	// Layout: stand-in (the PCM buffer pointer is held as a Sint32 word and cast at each use)
-	Sint32 pcmbuf;
+	Sint8 *pcmbuf;
 	Sint32 pcmhalf;
 	Sint32 pcmstride;
 	Sint16 idly0_MAYBE;
@@ -57,7 +55,7 @@ typedef struct _adxb {
 	Sint16 dly1_MAYBE;
 	Sint32 *cntPtr_MAYBE;
 	Sint32 entrysmpl_MAYBE;
-	Sint32 (*getwr)(struct _adxb *obj, Sint32 *p, Sint32 *n, Sint32 *total);
+	Sint8 *(*getwr)(struct _adxb *obj, Sint32 *p, Sint32 *n, Sint32 *total);
 	struct _adxb *getwr_obj;
 	void (*addwr)(struct _adxb *obj, Sint32 a, Sint32 n);
 	struct _adxb *addwr_obj;
