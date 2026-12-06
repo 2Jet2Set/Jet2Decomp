@@ -57,7 +57,12 @@
 // Bytes per sample of the fixed 16-bit device format (CAc97Device::m_wfxFormat).
 #define AC97_SAMPLE_BYTES 2
 
-typedef int AC97CHANNELTYPE;
+typedef enum
+{
+    AC97_CHANNELTYPE_ANALOG = 0,
+    AC97_CHANNELTYPE_DIGITAL,
+    AC97_CHANNELTYPE_COUNT
+} AC97CHANNELTYPE;
 typedef void (__stdcall *LPFNAC97CHANNELCALLBACK)(LPVOID pvContext);
 
 // Physical region descriptor of the ACI bus master.
@@ -80,13 +85,13 @@ namespace DirectSound
         friend class CAc97Channel;
     public:
         static CAc97Device *m_pDevice;
-        CAc97Channel *m_apChannels[2];
+        CAc97Channel *m_apChannels[AC97_CHANNELTYPE_COUNT];
     protected:
         DWORD m_dwFlags;
         static KINTERRUPT m_Interrupt;
         HAL_SHUTDOWN_REGISTRATION m_HalShutdownData;
         KDPC m_dpc;
-        BYTE m_abPendingBufferCompletions[2][2];
+        BYTE m_abPendingBufferCompletions[AC97_CHANNELTYPE_COUNT][2];
 
     public:
         CAc97Device(void);
@@ -135,7 +140,7 @@ namespace DirectSound
     {
         friend class CAc97Device;
     public:
-        static const DWORD m_adwRegisterOffsets[2];
+        static const DWORD m_adwRegisterOffsets[AC97_CHANNELTYPE_COUNT];
         static const DWORD m_dwSilenceSize;
         const AC97CHANNELTYPE m_nChannelType;
         DWORD m_dwPosition;

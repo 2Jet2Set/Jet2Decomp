@@ -583,8 +583,8 @@ void CMcpxAPU::HandleDeltaPanic(void)
 
     SetInterruptState(FALSE);
 
-    m_Ac97.m_apChannels[0]->Reset();
-    m_Ac97.m_apChannels[1]->Reset();
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Reset();
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Reset();
 
     ResetGlobalCounters();
 
@@ -605,8 +605,8 @@ void CMcpxAPU::HandleDeltaPanic(void)
 
     SetInterruptState(TRUE);
 
-    m_Ac97.m_apChannels[0]->Run(-1);
-    m_Ac97.m_apChannels[1]->Run(-1);
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Run(-1);
+    m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Run(-1);
 
     if(fIdle)
     {

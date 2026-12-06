@@ -33,7 +33,7 @@ const DWORD CAc97Device::m_dwAc97RegisterBase = AC97_BASE;
 const DWORD CAc97Device::m_dwAciRegisterBase = ACI_BASE;
 const tWAVEFORMATEX CAc97Device::m_wfxFormat = { WAVE_FORMAT_PCM, 2, 48000, 192000, 4, 16, 0 };
 
-const DWORD CAc97Channel::m_adwRegisterOffsets[2] =
+const DWORD CAc97Channel::m_adwRegisterOffsets[AC97_CHANNELTYPE_COUNT] =
 {
     AO_BL_BASE,
     SO_BL_BASE,
@@ -121,12 +121,11 @@ inline DWORD CAc97Device::GetInterruptStatus(void)
 
 // Address: 0x001A6CE4
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 void CAc97Device::SynchronizeAciInterrupt(void)
 {
     DWORD i;
 
-    for(i = 0; i < 2; i++)
+    for(i = 0; i < AC97_CHANNELTYPE_COUNT; i++)
     {
         m_abPendingBufferCompletions[i][1] += m_abPendingBufferCompletions[i][0];
         m_abPendingBufferCompletions[i][0] = 0;
@@ -216,12 +215,11 @@ void CAc97Channel::SetPrdIndeces(BYTE bCurrentPrd, BYTE bPrdCount, BOOL fApplyCu
 
 // Address: 0x001A6DEC
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 void CAc97Channel::SetMode(DWORD dwMode)
 {
     AutoIrql();
 
-    if(1 == m_nChannelType)
+    if(AC97_CHANNELTYPE_DIGITAL == m_nChannelType)
     {
         m_dwMode = dwMode;
         PokeAciRegister32(X_STWD, m_dwMode);
@@ -297,7 +295,6 @@ void CAc97Channel::AttachPacket(DWORD dwBufferAddress, DWORD dwBufferSize)
 
 // Address: 0x001A6F52
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 void CAc97Channel::Reset(void)
 {
     AutoIrql();
@@ -308,7 +305,7 @@ void CAc97Channel::Reset(void)
 
     PokeAciRegister32(X_BL_BASE, m_dwPrdlAddress);
 
-    if(1 == m_nChannelType)
+    if(AC97_CHANNELTYPE_DIGITAL == m_nChannelType)
     {
         PokeAciRegister32(X_STWD, m_dwMode);
     }
@@ -432,10 +429,9 @@ void CAc97Channel::ServiceInterrupt(void)
 
 // Address: 0x001A71B3
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 DWORD CAc97Device::ServiceAciInterrupt(void)
 {
-    static const DWORD adwChannelStatusMasks[2] =
+    static const DWORD adwChannelStatusMasks[AC97_CHANNELTYPE_COUNT] =
     {
         GLB_STATUS_AOINT,
         GLB_STATUS_SOINT,
@@ -450,7 +446,7 @@ DWORD CAc97Device::ServiceAciInterrupt(void)
     {
         dwInterruptMask = 0x80000000;
 
-        for(i = 0; i < 2; i++)
+        for(i = 0; i < AC97_CHANNELTYPE_COUNT; i++)
         {
             if(dwStatus & adwChannelStatusMasks[i])
             {
@@ -494,7 +490,6 @@ DWORD CAc97Device::ServiceAciInterrupt(void)
 
 // Address: 0x001A7287
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 void CAc97Device::ServiceAciInterruptDpc(void)
 {
     BOOL fContinue;
@@ -504,7 +499,7 @@ void CAc97Device::ServiceAciInterruptDpc(void)
     {
         KeSynchronizeExecution(&m_Interrupt, AciSynchronizationRoutine, this);
 
-        for(i = 0, fContinue = FALSE; i < 2; i++)
+        for(i = 0, fContinue = FALSE; i < AC97_CHANNELTYPE_COUNT; i++)
         {
             if(m_abPendingBufferCompletions[i][1])
             {
@@ -561,7 +556,6 @@ void CAc97Device::ReleaseChannel(AC97CHANNELTYPE Channel)
 
 // Address: 0x001A733C
 // Status: matching
-// Quality: stand-in (the channel types and their count are bare numbers where the driver's enumeration names them)
 void CAc97Device::Terminate(void)
 {
     DWORD i;
@@ -585,7 +579,7 @@ void CAc97Device::Terminate(void)
         m_HalShutdownData.NotificationRoutine = NULL;
     }
 
-    for(i = 0; i < 2; i++)
+    for(i = 0; i < AC97_CHANNELTYPE_COUNT; i++)
     {
         ReleaseChannel((AC97CHANNELTYPE)i);
     }
