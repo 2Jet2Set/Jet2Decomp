@@ -206,7 +206,16 @@ function returns after it.
   them acts on it; the compiler threads the flag into jumps that look like `goto found` into that block (0x8A1D0). A
   flag of call results is `BOOL rail = FALSE; if (A()) rail = TRUE; else if (B()) rail = TRUE;`: assigned from a call
   (`rail = B()`, `rail = A() || B()`) it is compared with the zero register (`cmp eax, ebx`) where the original tests
-  eax, and the blocks move (0x8B3E0).
+  eax, and the blocks move (0x8B3E0). Where one outcome is a plain flag and the other a call, the call's argument is
+  a pointer of the else block: `if (a) turned = TRUE; else { WalkPoint * point = &w[i]; turned = f(&point->position); }`
+  forms the address in eax, the expression written in the call in edx (0xD3B30).
+- A jump from inside a loop to a block behind it is a flag and a `break`: `bounce = TRUE; break;` from both places,
+  and `if (bounce) {...; return;}` behind the loop (0xC8F30). A jump into a later arm of an if/else chain is a flag
+  that the arms it skips test first: `if (!reversed && first && second) ... else if (!reversed && first) ... else if
+  (second)` (0xE4C20); tested last in each condition, it is not threaded into the jump.
+- A state that starts another falls into it: `case 0: ...; this->state = 1;` with no `break` above `case 1:`. A state
+  that ends in the same wait (5, running backwards to 1) has its own copy of the wait, which the compiler merges with
+  state 0's from the store of the state on (0x1008E0, 0x100AB0).
 - A shared tail is written out in each case or state instead of being reached with `goto` (CClearScreen 0x72C00,
   0x73C20, 0xAB740, 0x100BB0). The compiler merges the copies itself.
 - The same call or store is often written in each branch where one after the join would do. The compiler merges them
@@ -347,6 +356,10 @@ function returns after it.
   float array is copied as a struct, `*(D3DVECTOR *)arr = *p` (0x55DD0).
 - The quads of the counters and the mission clock copy their floats as plain assignments. A `D3DVECTOR` is copied
   field by field where the original has pairs of `mov`, and by struct assignment where it copies through a pointer.
+- The two ends of a rail segment and their normals are local arrays, `D3DVECTOR ends[2]; D3DVECTOR normals[2];`
+  (AdvanceGrind 0x8FE10), not a struct of four named vectors.
+- A pointer that each arm of a kind test walks is declared in each arm, `SourceVertex * src = (SourceVertex
+  *)model->vertices;` (CreateMesh 0x40590): one pointer for the function takes another register.
 - `vCopy(out, v)` (MMath.hpp) is a macro that copies a vector as three words, `((DWORD *)(out))[0] =
   ((DWORD *)(v))[0]` and so on, x, y, z. Its sign is three integer `mov` pairs, each word loaded from its own address,
   ahead of x87 code that reads the copy back from memory: `vCopy(&this->sweepTo, &this->position);
