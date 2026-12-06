@@ -407,6 +407,12 @@ unused functions were moved this way from the array's end into their libraries' 
 of the first partition and has to keep its key, so the stand-ins behind SseHelpers' entries
 (`fold_SseHelpers_end.h`, included last) hold those slots.
 
+A slot added or dropped inside an object can't be repaired that way. Writing out CEventPlayer's helper `stepEnd7F`
+drops one (1, 64) slot and changes 59 sets. A slot of that key put back keeps every set only at 11 places, all inside
+CEventPlayer's own run of entries, and a stand-in can only stand at an object boundary. A getter given a body, or a
+helper turned into a macro, behaves the same way: one slot changes 57 to 98 sets. Forms like these can't land one at a
+time. They wait on the ranges being solved again with all of them in.
+
 ### Other arrays
 
 - **`DSOUND`** has an array of its own and four live sets of twins: the `__AddRef` thunks, `??_GCRefCount` with
