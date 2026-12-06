@@ -108,7 +108,6 @@ void CPlayer::UpdateDrop() {
 // update and test of the member keep the value on the FPU (fst).
 // Address: 0x000932E0
 // Status: matching
-// Quality: stand-in (the gauge lowered through a pointer temporary that only orders the store)
 void CPlayer::SteerCrawl() {
 	int first;
 	int second;
@@ -129,14 +128,11 @@ void CPlayer::SteerCrawl() {
 		this->speedForwards = 0.0f;
 		this->requestedAnimation = 0xA7;
 	}
-	float rate;
 	if (getInputMask_MAYBE() & 0x10000) {
-		rate = this->stats->dropRateHeld;
+		this->dropFrames -= this->stats->dropRateHeld * 60.0f;
 	} else {
-		rate = this->stats->dropRate;
+		this->dropFrames -= this->stats->dropRate * 60.0f;
 	}
-	float * gauge = &this->dropFrames;
-	*gauge -= rate * 60.0f;
 	if (this->dropFrames <= 0.0f) {
 		this->speedForwards = 0.0f;
 		this->requestedAnimation = 0xA9;

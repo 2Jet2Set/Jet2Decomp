@@ -69,19 +69,18 @@ CWeightedProgress_MAYBE::CWeightedProgress_MAYBE() {
 
 // Address: 0x00040590
 // Status: matching
-// Quality: stand-in (a volatile read of the node parameter)
-// A plain read of node->model puts model in edi where the original has it in esi, with this in edi and the first
-// loop shifted; the volatile read gives the original's registers.
+// Each arm has its own source pointer: one pointer for the function puts model in edi where the original has
+// it in esi, with this in edi and the first loop shifted.
 // Creates the device buffer of a mesh from a node's model and fills the pass
 // and weight of every vertex, then finishes the mesh like Progress does.
 void CWeightedProgress_MAYBE::CreateMesh(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh) {
-	MeshDescription * model = (*(ProgressNode * volatile *)&node)->model;
+	MeshDescription * model = node->model;
 	UINT count;
 	mesh->entry = this->entryList->MakeEntryFromMesh(g_weightedLayouts[this->shaderIndex], model, 0x100);
 	mesh->colouredEntry = 0;
-	SourceVertex * src = (SourceVertex *)model->vertices;
 	if (this->shaderIndex < 2) {
 		PassWeightVertex * vertices;
+		SourceVertex * src = (SourceVertex *)model->vertices;
 		this->entryList->LockVertices(mesh->entry, (BYTE * *)&vertices, &count, 0);
 		for (UINT i = 0; i < count; vertices++, src++) {
 			vertices->pass = (float)(((src->packedPass >> 20) & 0xF) + 0x5B);
@@ -90,6 +89,7 @@ void CWeightedProgress_MAYBE::CreateMesh(CMGameGL * gl, ProgressNode * node, Pro
 		}
 	} else {
 		PassWeightVertexSmall * vertices;
+		SourceVertex * src = (SourceVertex *)model->vertices;
 		this->entryList->LockVertices(mesh->entry, (BYTE * *)&vertices, &count, 0);
 		for (UINT i = 0; i < count; ) {
 			vertices->pass = (float)(((src->packedPass >> 20) & 0xF) + 0x5B);

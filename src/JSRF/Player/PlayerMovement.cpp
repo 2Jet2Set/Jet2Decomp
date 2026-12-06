@@ -726,7 +726,6 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 
 // Address: 0x0008FE10
 // Status: matching
-// Quality: stand-in (locals gathered in an anonymous struct only to order their stack slots)
 // Advances along a grind rail, updating its tangent, normal and body points.
 // PlaceOnPath gets the interpolated point rail.next as its base.
 int CPlayer::AdvanceGrind(int * angle) {
@@ -735,22 +734,18 @@ int CPlayer::AdvanceGrind(int * angle) {
 	int prev;
 	int result = 2;
 	float dot;
-	struct {
-		D3DVECTOR next;
-		D3DVECTOR base;
-		D3DVECTOR up;
-		D3DVECTOR a;
-		D3DVECTOR b;
-		D3DVECTOR na;
-		D3DVECTOR nb;
-	} rail;
+	D3DVECTOR next;
+	D3DVECTOR base;
+	D3DVECTOR up;
+	D3DVECTOR ends[2];
+	D3DVECTOR normals[2];
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
 	SetTranslateTransformedCoord(&this->stagePushX);
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
-	TransformVertex(&rail.base.x, NULL);
+	TransformVertex(&base.x, NULL);
 	PopMatrix();
 	this->triangleMove.x = 0.0f;
 	this->triangleMove.y = 0.0f;
@@ -776,15 +771,15 @@ int CPlayer::AdvanceGrind(int * angle) {
 			result = 0;
 		}
 	}
-	rail.next = rail.base;
+	next = base;
 	if (points != NULL) {
 		int index;
 		if (this->railForward != 0) {
 			index = this->railSegment;
 			if (index > 0) {
-				this->PathPointIndex(&rail.a, points, index - 1, count);
-				this->PathPointIndex(&rail.b, points, index, count);
-				length = vDist(&rail.a, &rail.b);
+				this->PathPointIndex(&ends[0], points, index - 1, count);
+				this->PathPointIndex(&ends[1], points, index, count);
+				length = vDist(&ends[0], &ends[1]);
 				pos = (1.0f - this->railT) * length + this->speedForwards;
 				prev = index - 1;
 				do {
@@ -792,15 +787,15 @@ int CPlayer::AdvanceGrind(int * angle) {
 						pos -= length;
 						index--;
 						prev--;
-						this->PathPointIndex(&rail.a, points, prev, count);
-						this->PathPointIndex(&rail.b, points, index, count);
-						length = vDist(&rail.a, &rail.b);
+						this->PathPointIndex(&ends[0], points, prev, count);
+						this->PathPointIndex(&ends[1], points, index, count);
+						length = vDist(&ends[0], &ends[1]);
 					} else if (pos < 0.0f) {
 						index++;
 						prev++;
-						this->PathPointIndex(&rail.a, points, prev, count);
-						this->PathPointIndex(&rail.b, points, index, count);
-						length = vDist(&rail.a, &rail.b);
+						this->PathPointIndex(&ends[0], points, prev, count);
+						this->PathPointIndex(&ends[1], points, index, count);
+						length = vDist(&ends[0], &ends[1]);
 						pos += length;
 					}
 					if (length > 0.0f) {
@@ -809,20 +804,20 @@ int CPlayer::AdvanceGrind(int * angle) {
 						this->railT = 1.0f;
 					}
 					this->railSegment = index;
-					this->PathPointIndex(&rail.a, points, prev, count);
-					this->PathPointIndex(&rail.b, points, index, count);
-					rail.next.x = (rail.b.x - rail.a.x) * this->railT + rail.a.x;
-					rail.next.y = (rail.b.y - rail.a.y) * this->railT + rail.a.y;
-					rail.next.z = (rail.b.z - rail.a.z) * this->railT + rail.a.z;
-					this->railDirection.x = rail.a.x - rail.b.x;
-					this->railDirection.y = rail.a.y - rail.b.y;
-					this->railDirection.z = rail.a.z - rail.b.z;
-					this->PathNormalIndex(&rail.na, points, prev, count);
-					this->PathNormalIndex(&rail.nb, points, index, count);
-					this->railPoint.x = (rail.nb.x - rail.na.x) * this->railT + rail.na.x;
-					this->railPoint.y = (rail.nb.y - rail.na.y) * this->railT + rail.na.y;
-					this->railPoint.z = (rail.nb.z - rail.na.z) * this->railT + rail.na.z;
-					this->PlaceOnPath(&rail.next, &this->railDirection, points, count, index, this->railT, TRUE);
+					this->PathPointIndex(&ends[0], points, prev, count);
+					this->PathPointIndex(&ends[1], points, index, count);
+					next.x = (ends[1].x - ends[0].x) * this->railT + ends[0].x;
+					next.y = (ends[1].y - ends[0].y) * this->railT + ends[0].y;
+					next.z = (ends[1].z - ends[0].z) * this->railT + ends[0].z;
+					this->railDirection.x = ends[0].x - ends[1].x;
+					this->railDirection.y = ends[0].y - ends[1].y;
+					this->railDirection.z = ends[0].z - ends[1].z;
+					this->PathNormalIndex(&normals[0], points, prev, count);
+					this->PathNormalIndex(&normals[1], points, index, count);
+					this->railPoint.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
+					this->railPoint.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
+					this->railPoint.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
+					this->PlaceOnPath(&next, &this->railDirection, points, count, index, this->railT, TRUE);
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
 				if (index <= 0 || index >= count) {
@@ -832,9 +827,9 @@ int CPlayer::AdvanceGrind(int * angle) {
 		} else {
 			index = this->railSegment;
 			if (index < count) {
-				this->PathPointIndex(&rail.a, points, index - 1, count);
-				this->PathPointIndex(&rail.b, points, index, count);
-				length = vDist(&rail.a, &rail.b);
+				this->PathPointIndex(&ends[0], points, index - 1, count);
+				this->PathPointIndex(&ends[1], points, index, count);
+				length = vDist(&ends[0], &ends[1]);
 				pos = length * this->railT + this->speedForwards;
 				prev = index - 1;
 				do {
@@ -842,15 +837,15 @@ int CPlayer::AdvanceGrind(int * angle) {
 						pos -= length;
 						index++;
 						prev++;
-						this->PathPointIndex(&rail.a, points, prev, count);
-						this->PathPointIndex(&rail.b, points, index, count);
-						length = vDist(&rail.a, &rail.b);
+						this->PathPointIndex(&ends[0], points, prev, count);
+						this->PathPointIndex(&ends[1], points, index, count);
+						length = vDist(&ends[0], &ends[1]);
 					} else if (pos < 0.0f) {
 						index--;
 						prev--;
-						this->PathPointIndex(&rail.a, points, prev, count);
-						this->PathPointIndex(&rail.b, points, index, count);
-						length = vDist(&rail.a, &rail.b);
+						this->PathPointIndex(&ends[0], points, prev, count);
+						this->PathPointIndex(&ends[1], points, index, count);
+						length = vDist(&ends[0], &ends[1]);
 						pos += length;
 					}
 					if (length > 0.0f) {
@@ -859,20 +854,20 @@ int CPlayer::AdvanceGrind(int * angle) {
 						this->railT = 0.0f;
 					}
 					this->railSegment = index;
-					this->PathPointIndex(&rail.a, points, prev, count);
-					this->PathPointIndex(&rail.b, points, index, count);
-					rail.next.x = (rail.b.x - rail.a.x) * this->railT + rail.a.x;
-					rail.next.y = (rail.b.y - rail.a.y) * this->railT + rail.a.y;
-					rail.next.z = (rail.b.z - rail.a.z) * this->railT + rail.a.z;
-					this->railDirection.x = rail.b.x - rail.a.x;
-					this->railDirection.y = rail.b.y - rail.a.y;
-					this->railDirection.z = rail.b.z - rail.a.z;
-					this->PathNormalIndex(&rail.na, points, prev, count);
-					this->PathNormalIndex(&rail.nb, points, index, count);
-					this->railPoint.x = (rail.nb.x - rail.na.x) * this->railT + rail.na.x;
-					this->railPoint.y = (rail.nb.y - rail.na.y) * this->railT + rail.na.y;
-					this->railPoint.z = (rail.nb.z - rail.na.z) * this->railT + rail.na.z;
-					this->PlaceOnPath(&rail.next, &this->railDirection, points, count, index, this->railT, FALSE);
+					this->PathPointIndex(&ends[0], points, prev, count);
+					this->PathPointIndex(&ends[1], points, index, count);
+					next.x = (ends[1].x - ends[0].x) * this->railT + ends[0].x;
+					next.y = (ends[1].y - ends[0].y) * this->railT + ends[0].y;
+					next.z = (ends[1].z - ends[0].z) * this->railT + ends[0].z;
+					this->railDirection.x = ends[1].x - ends[0].x;
+					this->railDirection.y = ends[1].y - ends[0].y;
+					this->railDirection.z = ends[1].z - ends[0].z;
+					this->PathNormalIndex(&normals[0], points, prev, count);
+					this->PathNormalIndex(&normals[1], points, index, count);
+					this->railPoint.x = (normals[1].x - normals[0].x) * this->railT + normals[0].x;
+					this->railPoint.y = (normals[1].y - normals[0].y) * this->railT + normals[0].y;
+					this->railPoint.z = (normals[1].z - normals[0].z) * this->railT + normals[0].z;
+					this->PlaceOnPath(&next, &this->railDirection, points, count, index, this->railT, FALSE);
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
 				if (index <= 0 || index >= count) {
@@ -881,11 +876,11 @@ int CPlayer::AdvanceGrind(int * angle) {
 			}
 		}
 	}
-	rail.up.x = 0.0f;
-	rail.up.y = 1.0f;
-	rail.up.z = 0.0f;
+	up.x = 0.0f;
+	up.y = 1.0f;
+	up.z = 0.0f;
 	vNormalized(&this->railDirection, &this->railDirection);
-	dot = vDot(&this->railDirection, &rail.up);
+	dot = vDot(&this->railDirection, &up);
 	if (result == 2) {
 		if (this->railFound == 0) {
 			g_collisionManager.AddHit(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->grindHitRadius_MAYBE, this->railForward);
@@ -898,13 +893,13 @@ int CPlayer::AdvanceGrind(int * angle) {
 		} else {
 			this->verticalGrind = 0;
 		}
-	} else if (this->FindSideRail(&rail.base, &rail.next, &this->angleX)) {
+	} else if (this->FindSideRail(&base, &next, &this->angleX)) {
 		result = 2;
 	} else {
-		return this->MoveStep(angle, &rail.next);
+		return this->MoveStep(angle, &next);
 	}
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&rail.next.x);
+	SetTranslateTransformedCoord(&next.x);
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
