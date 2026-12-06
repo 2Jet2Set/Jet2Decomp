@@ -159,12 +159,12 @@ static void CopyVertexLayout(const DWORD * source, DWORD * dest, DWORD flags) {
 
 // Address: 0x0015B0B0
 // Status: matching
-// Quality: stand-in (the index pointer is declared in a bare block only to share the spilled entry's frame word)
 // The two lock results go through `hr`, which the release test after the locks reads: that makes VC7
 // compare them with the zero register (`cmp eax, edi`) and keeps the NULL entry of the release path in
-// a register (`mov ebx, edi`) for the shared `return entry`. The index pointer has its own block, so it
-// shares the frame word with the spilled entry (push ecx frame); the nested ifs give the entry pushes
-// and the single NULL return after the search loop; `data` advances before `source`.
+// a register (`mov ebx, edi`) for the shared `return entry`. The index lock is a second `hr >= 0` test
+// after the vertex block, so the index pointer's scope is apart from the vertex loop's and it shares
+// the frame word with the spilled entry (push ecx frame); the nested ifs give the entry pushes and the
+// single NULL return after the search loop; `data` advances before `source`.
 // Turns a mesh into an entry of the list: finds a free entry, makes a vertex buffer for it, fills
 // it with the vertices (position and further vector, 0x18 bytes each) and the indices, and keeps
 // the mesh's last field in the entry. Returns the entry, or NULL when the mesh or the layout
@@ -196,15 +196,15 @@ MeshEntry * __stdcall CShapeList::MakeEntry(const MeshDescription * mesh) {
 								source += mesh->stride;
 							}
 							buffer->UnlockVertices();
-							{
-								WORD * indices = NULL;
-								hr = buffer->GetIndexData(&indices, 0);
-								if (hr >= 0) {
-									memcpy(indices, mesh->indices, mesh->indexCount * 2);
-									buffer->UnlockIndices();
-									entry->buffer = buffer;
-									entry->primitiveKind = mesh->primitiveKind;
-								}
+						}
+						if (hr >= 0) {
+							WORD * indices = NULL;
+							hr = buffer->GetIndexData(&indices, 0);
+							if (hr >= 0) {
+								memcpy(indices, mesh->indices, mesh->indexCount * 2);
+								buffer->UnlockIndices();
+								entry->buffer = buffer;
+								entry->primitiveKind = mesh->primitiveKind;
 							}
 						}
 						if (hr < 0) {
@@ -1463,7 +1463,7 @@ static inline BufferEntry * freeEntry(CBufferEntryList * self) {
 
 // Address: 0x0015C730
 // Status: matching
-// Quality: stand-in (locals are declared and split into blocks only to place their stack slots)
+// Quality: stand-in (the index lock writes through the vertex pointer cast to WORD * *, only to share its stack slot)
 // The free entry comes from the inline freeEntry (keeps the `cmp eax, ebp` NULL test of the original) and
 // indexTotal is declared with vertexTotal (its home is written only before the totals loop). The memory
 // block comes from AllocateZeroed (the original tests the pointer twice) and the index lock reuses
@@ -1472,8 +1472,8 @@ static inline BufferEntry * freeEntry(CBufferEntryList * self) {
 // totals loop (declared inside, the zero register is hoisted above the loop and its zero-trip test
 // compares with it). `cursor += bytes` once after the part lock, `last` declared after `dest`, the block
 // size written at both uses (a `size` local takes the other slot of the pair) and the old protection in
-// a block of its own after the copy loop (its slot is then the dead home of partCount) give the
-// original's frame.
+// the block that protects the memory, apart from the copy loop (its slot is then the dead home of
+// partCount) give the original's frame. A pointer of its own for the index lock makes the frame 0x3C.
 // Joins the entries `parts` (all of the same layout) into one new entry of the list: a vertex buffer
 // that holds their vertices one after the other and their indices (triangle strips, which it joins
 // with degenerate triangles) and, when the first has one, a read-only memory block with their
@@ -1589,10 +1589,10 @@ BufferEntry * __stdcall CBufferEntryList::JoinEntries(BufferEntry * * parts, UIN
 						memcpy(cursor, parts[i]->data, bytes);
 						cursor += bytes;
 					}
-					{
-						DWORD old = 0;
-						VirtualProtect(data, vertexTotal * vertexSize, 2, &old);
-					}
+				}
+				if (data != NULL) {
+					DWORD old = 0;
+					VirtualProtect(data, vertexTotal * vertexSize, 2, &old);
 				}
 				entry->buffer = buffer;
 				entry->data = data;
