@@ -915,9 +915,9 @@ found:
 
 // Address: 0x000C8F30
 // Status: matching
-// Quality: stand-in (a goto from the contact of kind 0 into the arm of kind 2, to share its bounce code)
 void CPathEnemy::HandleContacts() {
 	float speed = 0.0f;
+	BOOL bounce = FALSE;
 	D3DVECTOR forward;
 	D3DVECTOR cross;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
@@ -932,7 +932,8 @@ void CPathEnemy::HandleContacts() {
 				vNormalized(&this->direction, &this->direction);
 				speed = g_missionPlayer->playerSpeed;
 				if (speed > 25.0f / 18.0f) {
-					goto turn;
+					bounce = TRUE;
+					break;
 				}
 			}
 			if (this->TryPickUpPlayer()) {
@@ -953,43 +954,46 @@ void CPathEnemy::HandleContacts() {
 			if (this->direction.x != 0.0f || this->direction.y != 0.0f || this->direction.z != 0.0f) {
 				speed = vNormalizedEx(&this->direction, &this->direction);
 			}
-		turn:
-			g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
-			float dot = vDot(&this->direction, &forward);
-			this->speed = speed;
-			if (dot > 0.7f) {
-				this->BounceForward();
-			} else if (dot < -0.7f) {
-				this->BounceBackward();
-			} else {
-				vVecProd(&cross, &forward, &this->direction);
-				if (cross.y >= 0.0f) {
-					this->BounceRight();
-				} else {
-					this->BounceLeft();
-				}
-			}
-			if (this->speed > 2.3148148f) {
-				this->speed = 2.3148148f;
-			}
-			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
-			this->flags = (this->flags & 0xFAFF7FBF) | 0xA00000;
-			this->queries[1].mask &= 0xFFFFFBE4;
-			PushIdentityMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
-			this->model->Animate(this->pose1, 0.0f);
-			this->model->LoadMeshMatrix(8);
-			TransformVertex(&forward.x, NULL);
-			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
-			if (manager != NULL) {
-				manager->CreateEffect(0x24, &forward, NULL);
-			}
-			this->model->LoadMeshMatrix(0xB);
-			TransformVertex(&forward.x, NULL);
-			this->owner->RunCallback(0x10, &forward);
-			PopMatrix();
-			return;
+			bounce = TRUE;
+			break;
 		}
+	}
+	if (bounce) {
+		g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+		float dot = vDot(&this->direction, &forward);
+		this->speed = speed;
+		if (dot > 0.7f) {
+			this->BounceForward();
+		} else if (dot < -0.7f) {
+			this->BounceBackward();
+		} else {
+			vVecProd(&cross, &forward, &this->direction);
+			if (cross.y >= 0.0f) {
+				this->BounceRight();
+			} else {
+				this->BounceLeft();
+			}
+		}
+		if (this->speed > 2.3148148f) {
+			this->speed = 2.3148148f;
+		}
+		g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
+		this->flags = (this->flags & 0xFAFF7FBF) | 0xA00000;
+		this->queries[1].mask &= 0xFFFFFBE4;
+		PushIdentityMatrix();
+		SetTranslateTransformedCoord(&this->position.x);
+		this->model->Animate(this->pose1, 0.0f);
+		this->model->LoadMeshMatrix(8);
+		TransformVertex(&forward.x, NULL);
+		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
+		if (manager != NULL) {
+			manager->CreateEffect(0x24, &forward, NULL);
+		}
+		this->model->LoadMeshMatrix(0xB);
+		TransformVertex(&forward.x, NULL);
+		this->owner->RunCallback(0x10, &forward);
+		PopMatrix();
+		return;
 	}
 	this->flags &= 0xFF7FFFFF;
 }
