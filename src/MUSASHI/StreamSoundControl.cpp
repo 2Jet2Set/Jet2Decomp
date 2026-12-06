@@ -142,44 +142,43 @@ HRESULT __stdcall CStreamSound::SetParameters(const SoundParameters * params) {
 				this->pendingParams.blockMask |= params->blockMask;
 				DWORD mask = params->blockMask;
 				if ((mask & 0x40000000) == 0) {
-					DWORD * src = params->block;
+					DSI3DL2BUFFER * src = (DSI3DL2BUFFER *)params->block;
 					if ((mask & 0x1FF) == 0x1FF) {
-						memcpy(this->i3dl2Source, src, sizeof(this->i3dl2Source));
+						memcpy(&this->i3dl2Source, src, sizeof(this->i3dl2Source));
 					} else {
 						if ((mask & 1) != 0) {
-							this->i3dl2Source[0] = src[0];
+							this->i3dl2Source.lDirect = src->lDirect;
 						}
 						if ((params->blockMask & 2) != 0) {
-							this->i3dl2Source[1] = src[1];
+							this->i3dl2Source.lDirectHF = src->lDirectHF;
 						}
 						if ((params->blockMask & 4) != 0) {
-							this->i3dl2Source[2] = src[2];
+							this->i3dl2Source.lRoom = src->lRoom;
 						}
 						if ((params->blockMask & 8) != 0) {
-							this->i3dl2Source[3] = src[3];
+							this->i3dl2Source.lRoomHF = src->lRoomHF;
 						}
 						if ((params->blockMask & 0x10) != 0) {
-							this->i3dl2Source[4] = src[4];
+							this->i3dl2Source.flRoomRolloffFactor = src->flRoomRolloffFactor;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x60) != 0) {
-							this->i3dl2Source[5] = src[5];
-							this->i3dl2Source[6] = src[6];
+							this->i3dl2Source.Obstruction = src->Obstruction;
 						} else if ((mask & 0x20) != 0) {
-							this->i3dl2Source[5] = src[5];
+							this->i3dl2Source.Obstruction.lHFLevel = src->Obstruction.lHFLevel;
 						} else if ((mask & 0x40) != 0) {
-							this->i3dl2Source[6] = src[6];
+							this->i3dl2Source.Obstruction.flLFRatio = src->Obstruction.flLFRatio;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x180) != 0) {
-							this->i3dl2Source[7] = src[7]; // the original copies only entry 7 here (entry 8 is lost)
+							this->i3dl2Source.Occlusion.lHFLevel = src->Occlusion.lHFLevel; // the original copies only the level here (the ratio is lost)
 						} else if ((mask & 0x80) != 0) {
-							this->i3dl2Source[7] = src[7];
+							this->i3dl2Source.Occlusion.lHFLevel = src->Occlusion.lHFLevel;
 						} else if ((mask & 0x100) != 0) {
-							this->i3dl2Source[8] = src[8];
+							this->i3dl2Source.Occlusion.flLFRatio = src->Occlusion.flLFRatio;
 						}
 					}
-					this->directSoundBuffer->SetI3DL2Source((LPCDSI3DL2BUFFER)this->i3dl2Source, 1);
+					this->directSoundBuffer->SetI3DL2Source(&this->i3dl2Source, 1);
 				}
 			}
 			if ((params->flags & 0x20000) != 0) {
@@ -637,16 +636,16 @@ CStreamSound::CStreamSound(IUnknown * owner)
 	this->block3D.coneOutsideVolume = 0;
 	this->block3D.minDistance = 1.0f;
 	this->block3D.mode = 0;
-	memset(this->i3dl2Source, 0, sizeof(this->i3dl2Source));
-	this->i3dl2Source[0] = 0;
-	this->i3dl2Source[1] = 0;
-	this->i3dl2Source[2] = 0;
-	this->i3dl2Source[3] = 0;
-	this->i3dl2Source[4] = 0;
-	this->i3dl2Source[5] = 0;
-	this->i3dl2Source[6] = 0;
-	this->i3dl2Source[7] = 0;
-	this->i3dl2Source[8] = 0x3E800000;
+	memset(&this->i3dl2Source, 0, sizeof(this->i3dl2Source));
+	this->i3dl2Source.lDirect = 0;
+	this->i3dl2Source.lDirectHF = 0;
+	this->i3dl2Source.lRoom = 0;
+	this->i3dl2Source.lRoomHF = 0;
+	this->i3dl2Source.flRoomRolloffFactor = 0;
+	this->i3dl2Source.Obstruction.lHFLevel = 0;
+	this->i3dl2Source.Obstruction.flLFRatio = 0;
+	this->i3dl2Source.Occlusion.lHFLevel = 0;
+	this->i3dl2Source.Occlusion.flLFRatio = 0.25f;
 	memset(this->effectHeader, 0, sizeof(EffectBlock));
 	this->mixBins.dwMixBinCount = 0;
 	this->mixBins.lpMixBinVolumePairs = this->mixBinPairs;

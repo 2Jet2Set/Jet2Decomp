@@ -411,43 +411,41 @@ HRESULT __stdcall CStreamSound::GetParameters(SoundParameters * params) {
 			}
 			if ((params->flags & 0x10000) != 0 && params->blockKind == 3) {
 				DWORD mask;
-				DWORD * dest;
-				if ((mask = params->blockMask) != 0 && (dest = params->block) != NULL && (mask & 0x40000000) == 0) {
+				DSI3DL2BUFFER * dest;
+				if ((mask = params->blockMask) != 0 && (dest = (DSI3DL2BUFFER *)params->block) != NULL && (mask & 0x40000000) == 0) {
 					if ((mask & 0x1FF) == 0x1FF) {
-						memcpy(dest, this->i3dl2Source, sizeof(this->i3dl2Source));
+						memcpy(dest, &this->i3dl2Source, sizeof(this->i3dl2Source));
 					} else {
 						if ((mask & 1) != 0) {
-							dest[0] = this->i3dl2Source[0];
+							dest->lDirect = this->i3dl2Source.lDirect;
 						}
 						if ((params->blockMask & 2) != 0) {
-							dest[1] = this->i3dl2Source[1];
+							dest->lDirectHF = this->i3dl2Source.lDirectHF;
 						}
 						if ((params->blockMask & 4) != 0) {
-							dest[2] = this->i3dl2Source[2];
+							dest->lRoom = this->i3dl2Source.lRoom;
 						}
 						if ((params->blockMask & 8) != 0) {
-							dest[3] = this->i3dl2Source[3];
+							dest->lRoomHF = this->i3dl2Source.lRoomHF;
 						}
 						if ((params->blockMask & 0x10) != 0) {
-							dest[4] = this->i3dl2Source[4];
+							dest->flRoomRolloffFactor = this->i3dl2Source.flRoomRolloffFactor;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x60) != 0) {
-							dest[5] = this->i3dl2Source[5];
-							dest[6] = this->i3dl2Source[6];
+							dest->Obstruction = this->i3dl2Source.Obstruction;
 						} else if ((mask & 0x20) != 0) {
-							dest[5] = this->i3dl2Source[5];
+							dest->Obstruction.lHFLevel = this->i3dl2Source.Obstruction.lHFLevel;
 						} else if ((mask & 0x40) != 0) {
-							dest[6] = this->i3dl2Source[6];
+							dest->Obstruction.flLFRatio = this->i3dl2Source.Obstruction.flLFRatio;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x180) != 0) {
-							dest[7] = this->i3dl2Source[7];
-							dest[8] = this->i3dl2Source[8];
+							dest->Occlusion = this->i3dl2Source.Occlusion;
 						} else if ((mask & 0x80) != 0) {
-							dest[7] = this->i3dl2Source[7];
+							dest->Occlusion.lHFLevel = this->i3dl2Source.Occlusion.lHFLevel;
 						} else if ((mask & 0x100) != 0) {
-							dest[8] = this->i3dl2Source[8];
+							dest->Occlusion.flLFRatio = this->i3dl2Source.Occlusion.flLFRatio;
 						}
 					}
 				}

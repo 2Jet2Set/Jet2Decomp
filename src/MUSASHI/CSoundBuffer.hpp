@@ -324,23 +324,17 @@ struct CSoundBuffer {
 	LPDIRECTSOUND       listener;          // 0x14 the listener, kept with a reference for its 3D block
 	LPDIRECTSOUNDBUFFER buffer3D;          // 0x18 the buffer, kept with a reference for its 3D block
 	DSBUFFERDESC     bufferDesc;        // 0x1C
-	// Layout: stand-in (the request copy at +0x34 is 0x48 bytes and overlaps the I3DL2 mask, block and block3D members, so it is kept as raw bytes)
-	DWORD            deferredSize;      // 0x34 the copy of the last request (SoundParameters, 0x48 bytes)
-	DWORD            deferredFlags;     // 0x38 the flags of the copy (sign bit: only kept)
-	BYTE             deferredTail[0x30];   // 0x3C the rest of the copy of the last request
-	DWORD            i3dl2Mask;         // 0x6C the mask of the I3DL2 entries received
-	void *           i3dl2Block;        // 0x70 the block of I3DL2 entries kept (i3dl2ListenerCopy or i3dl2SourceCopy)
-	DWORD            unused_0x74;
-	void *           block3D;           // 0x78 the 3D block kept (listenerCopy or buffer3DCopy)
-	// Layout: stand-in (the I3DL2 settings are DWORD arrays copied by index, where DSI3DL2LISTENER and DSI3DL2BUFFER belong)
+	// The copy of the last request (its flags' sign bit: only kept); its block and 3D block point at the
+	// copies below, and its mask gathers the I3DL2 entries received.
+	SoundParameters  deferred;          // 0x34
 	Listener3DBlock  listenerCopy;     // 0x7C copy of the 3D block of the listener
 	Buffer3DBlock    buffer3DCopy;     // 0xBC copy of the 3D block of a buffer
 	DSI3DL2LISTENER  i3dl2ListenerCopy;   // 0x108
 	DSI3DL2BUFFER   i3dl2SourceCopy;      // 0x138
 	Listener3DBlock  listenerBlock;     // 0x15C
 	Buffer3DBlock    buffer3DBlock;     // 0x19C
-	DWORD            i3dl2Listener[12]; // 0x1E8 the listener's I3DL2 settings
-	DWORD            i3dl2Source[9];    // 0x218 the source's I3DL2 settings
+	DSI3DL2LISTENER  i3dl2Listener;     // 0x1E8 the listener's I3DL2 settings
+	DSI3DL2BUFFER    i3dl2Source;       // 0x218 the source's I3DL2 settings
 	int              volume;            // 0x23C
 	DWORD            frequency;         // 0x240
 	DWORD            pausedState;        // 0x244 the state flags at the pause, 1 when it paused a playing buffer

@@ -25,7 +25,7 @@ struct SoundParameters {
 	DWORD            endPosition;         // 0x30 where it ends, 0 for the end of the buffer (flag 0x800000)
 	DWORD            blockKind;           // 0x34 3: the block at +0x3C holds I3DL2 entries (flag 0x10000)
 	DWORD            blockMask;           // 0x38 mask of the entries wanted from the block at +0x3C
-	DWORD *          block;               // 0x3C the block (0x30 bytes or 0x24 bytes, by the mask)
+	void *           block;               // 0x3C a DSI3DL2LISTENER (mask bit 0x40000000) or a DSI3DL2BUFFER
 	EffectBlock * effects;            // 0x40 the effect block (flag 0x20000)
 	void *           block3D;             // 0x44 a Listener3DBlock or a Buffer3DBlock (flags 0x7F8)
 };
