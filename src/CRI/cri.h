@@ -36,6 +36,7 @@ typedef struct _sj_vtbl {
 typedef void *ADXSTM;
 typedef void *ADXSJD;
 typedef void *ADXRNA;
+typedef struct _adxamp_obj *ADXAMP;
 
 typedef struct _adx_talk {
 	Sint8 used;
@@ -76,7 +77,7 @@ typedef struct _adx_talk {
 	Sint8 pstwait_flag;
 	Sint8 pstready_flag;
 	Sint8 pause_flag;
-	void *amp;
+	ADXAMP amp;
 	SJ ampsji[ADXT_MAX_NCH];
 	SJ ampsjo[ADXT_MAX_NCH];
 	Sint32 time_ofst;
