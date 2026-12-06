@@ -7,8 +7,7 @@ in the object).
 The whole object is written. The constructor 0x000CE9D0 and the destructor
 0x000CEC70 are the first vtable-storing functions of the class; the scalar
 deleting destructor 0x000CFA70 is the compiler's. 0x000CED90 calls 0x000D0A80,
-which the next object defines (a member of AnimationMachine there; the call passes
-this in ecx).
+PoseModel, which the next object defines with the animation states.
 */
 
 #include "CChaseWalker_MAYBE.hpp"
@@ -274,7 +273,7 @@ void CChaseWalker_MAYBE::State6() {
 		manager->SetDirection(this->handEffectB_MAYBE, &place);
 	}
 	PopMatrix();
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->state = 4;
 		this->animationState = 1;
 	}
@@ -334,7 +333,7 @@ void CChaseWalker_MAYBE::State22() {
 // States 21 and 24 (the table has this address twice): goes to state 19 when
 // the kind of the record is 2.
 void CChaseWalker_MAYBE::States21And24() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->state = 0x13;
 		this->counter = 0;
 	}
@@ -345,7 +344,7 @@ void CChaseWalker_MAYBE::States21And24() {
 // States 18 and 26 (the table has this address twice): goes to state 22 when
 // the kind of the record is 2.
 void CChaseWalker_MAYBE::States18And26() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->state = 0x16;
 		this->counter = 0;
 	}
@@ -604,20 +603,20 @@ CChaseWalker_MAYBE::CChaseWalker_MAYBE(CFlock * owner) {
 	this->state = 0;
 	this->previousAnimationState = 0;
 	this->animationState = 0;
-	this->kind = 0;
+	this->animationPhase = 0;
 	this->approachFrame = 0;
 	this->frame = 0;
 	this->overlayFrame = 0;
 	this->blendFrame = 0;
 	AnimationTable * animation = this->animation;
-	this->firstAnimation = animation->entries[0];
+	this->currentAnimation = animation->entries[0];
 	this->overlay = 0;
 	this->blend = 0;
 	this->usePose2 = 1;
 	this->sequenceIndex = 0;
 	this->pose1 = NewAnimation(animation->entries[0], 1);
 	this->pose2 = NewAnimation(this->animation->entries[0], 1);
-	PoseTreeAtTime(this->parts[0]->meshes, this->pose1, 0, this->firstAnimation, 0.0f);
+	PoseTreeAtTime(this->parts[0]->meshes, this->pose1, 0, this->currentAnimation, 0.0f);
 	this->body.collider = g_collisionManager.createColliderSphere(&g_bodySphere);
 	this->body.mask1 = 0x10;
 	this->body.mask2 = 1;
@@ -722,7 +721,6 @@ CChaseWalker_MAYBE::~CChaseWalker_MAYBE() {
 
 // Address: 0x000CED90
 // Status: matching
-// Quality: stand-in (an AnimationMachine method called on this through a cast)
 // Slot 0, once per frame: tells the sounds when the object comes into the
 // player's reach, runs the state, draws the colliders and the tag.
 void CChaseWalker_MAYBE::Update() {
@@ -738,8 +736,7 @@ void CChaseWalker_MAYBE::Update() {
 	this->angle = this->owner->angles.y;
 	(this->*g_chaseWalkerStates_MAYBE[this->state])();
 	this->timer--;
-	// The animation part of this class is laid out as AnimationMachine
-	((AnimationMachine *)this)->PoseModel();
+	this->PoseModel();
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -900,7 +897,7 @@ void CChaseWalker_MAYBE::State5() {
 // State 7: for the record's kind 2 goes to state 8, starts its effect and
 // its sound.
 void CChaseWalker_MAYBE::State7() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		D3DVECTOR place;
 		this->state = 8;
 		this->animationState = 4;
@@ -935,7 +932,7 @@ void CChaseWalker_MAYBE::State8() {
 	this->parts[0]->Animate(this->pose1, 0.0f);
 	this->parts[0]->LoadMeshMatrix(0xB);
 	TransformVertex(&place.x, &g_effectOffset_MAYBE.x);
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->state = 9;
 		this->animationState = 5;
 		CActBase * action = g_lpActMan->GetAction((eACTID)this->trailId);
@@ -1012,7 +1009,7 @@ void CChaseWalker_MAYBE::State9() {
 // State 10: for the record's kind 2 takes the next animation and goes to
 // state 3 (state 2 when the object is not seen).
 void CChaseWalker_MAYBE::State10() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->sequenceIndex++;
 		this->counter = 0;
 		if (this->owner->flags & 0x1000000) {
@@ -1030,7 +1027,7 @@ void CChaseWalker_MAYBE::State10() {
 // Status: matching
 // State 11: for the record's kind 2 goes to state 12 and starts its sound.
 void CChaseWalker_MAYBE::State11() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->animationState = 8;
 		this->counter = 0;
@@ -1044,7 +1041,7 @@ void CChaseWalker_MAYBE::State11() {
 // State 12: for the record's kind 2 goes to state 13, makes the effect on
 // the model and starts its sound.
 void CChaseWalker_MAYBE::State12() {
-	if (this->kind == 2) {
+	if (this->animationPhase == 2) {
 		D3DVECTOR place;
 		this->state = 0xD;
 		this->animationState = 9;
@@ -1126,7 +1123,7 @@ void CChaseWalker_MAYBE::State16() {
 // is 2.
 void CChaseWalker_MAYBE::State17() {
 	this->StepWithFall();
-	if (this->kind == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x12;
 		this->animationState = 0xE;
 		this->owner->speed = 0;
@@ -1138,7 +1135,7 @@ void CChaseWalker_MAYBE::State17() {
 // State 20: as state 17, goes to state 21.
 void CChaseWalker_MAYBE::State20() {
 	this->StepWithFall();
-	if (this->kind == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x15;
 		this->animationState = 0x10;
 		this->owner->speed = 0;
@@ -1150,7 +1147,7 @@ void CChaseWalker_MAYBE::State20() {
 // State 23: as state 17, goes to state 24.
 void CChaseWalker_MAYBE::State23() {
 	this->StepWithFall();
-	if (this->kind == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x18;
 		this->animationState = 0x12;
 		this->owner->speed = 0;
@@ -1162,7 +1159,7 @@ void CChaseWalker_MAYBE::State23() {
 // State 25: as state 17, goes to state 26.
 void CChaseWalker_MAYBE::State25() {
 	this->StepWithFall();
-	if (this->kind == 2 && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x1A;
 		this->animationState = 0x14;
 		this->owner->speed = 0;

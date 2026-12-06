@@ -1,122 +1,122 @@
 /* JSRF Decompilation: JSRF/Core/AnimationMachine.cpp
-Object 0x000D0A80-0x000D143F: the animation state machine AnimationMachine and
-its 21 state functions.
+Object 0x000D0A80-0x000D143F: the animation state machine of CChaseWalker_MAYBE
+(PoseModel, which its Update calls every frame) and its 21 animation states.
 */
 
-#include "AnimationMachine.hpp"
+#include "../Actor/CChaseWalker_MAYBE.hpp"
 #include "KeyframeAnimation.hpp"
 
-typedef void (AnimationMachine::*AnimationMachineState)();
+typedef void (CChaseWalker_MAYBE::*ChaseWalkerAnimationState)();
 
 // The state functions by state number
 // Address: 0x00216730
-static AnimationMachineState g_stateHandlers[21] = {
-	&AnimationMachine::State0,
-	&AnimationMachine::State1,
-	&AnimationMachine::State2,
-	&AnimationMachine::State3,
-	&AnimationMachine::State4,
-	&AnimationMachine::State5,
-	&AnimationMachine::State6,
-	&AnimationMachine::State7,
-	&AnimationMachine::State8,
-	&AnimationMachine::State9,
-	&AnimationMachine::State10,
-	&AnimationMachine::State11,
-	&AnimationMachine::State12,
-	&AnimationMachine::State13,
-	&AnimationMachine::State14,
-	&AnimationMachine::State15,
-	&AnimationMachine::State16,
-	&AnimationMachine::State17,
-	&AnimationMachine::State18,
-	&AnimationMachine::State19,
-	&AnimationMachine::State20
+static ChaseWalkerAnimationState g_stateHandlers[21] = {
+	&CChaseWalker_MAYBE::AnimationState0,
+	&CChaseWalker_MAYBE::AnimationState1,
+	&CChaseWalker_MAYBE::AnimationState2,
+	&CChaseWalker_MAYBE::AnimationState3,
+	&CChaseWalker_MAYBE::AnimationState4,
+	&CChaseWalker_MAYBE::AnimationState5,
+	&CChaseWalker_MAYBE::AnimationState6,
+	&CChaseWalker_MAYBE::AnimationState7,
+	&CChaseWalker_MAYBE::AnimationState8,
+	&CChaseWalker_MAYBE::AnimationState9,
+	&CChaseWalker_MAYBE::AnimationState10,
+	&CChaseWalker_MAYBE::AnimationState11,
+	&CChaseWalker_MAYBE::AnimationState12,
+	&CChaseWalker_MAYBE::AnimationState13,
+	&CChaseWalker_MAYBE::AnimationState14,
+	&CChaseWalker_MAYBE::AnimationState15,
+	&CChaseWalker_MAYBE::AnimationState16,
+	&CChaseWalker_MAYBE::AnimationState17,
+	&CChaseWalker_MAYBE::AnimationState18,
+	&CChaseWalker_MAYBE::AnimationState19,
+	&CChaseWalker_MAYBE::AnimationState20
 };
 
 // Address: 0x000D0A80
 // Status: matching
 // Runs the state function and poses the model: the pose of the current
 // animation, the blend with a second one and the overlay.
-void AnimationMachine::PoseModel() {
+void CChaseWalker_MAYBE::PoseModel() {
 	if (!(this->owner->flags & 0x120)) {
-		int state = this->state;
-		if (state != this->previous) {
-			this->phase = 0;
-			this->previous = state;
+		int state = this->animationState;
+		if (state != this->previousAnimationState) {
+			this->animationPhase = 0;
+			this->previousAnimationState = state;
 			this->blendFrame = 0.0f;
 			this->frame = 0.0f;
 			this->blend = NULL;
 			this->overlay = NULL;
-			this->second = 1;
+			this->usePose2 = 1;
 			this->blendWeight = 0.0f;
 		}
 		(this->*g_stateHandlers[state])();
-		void * pose = this->second ? this->pose2 : this->pose1;
+		void * pose = this->usePose2 ? this->pose2 : this->pose1;
 		if (this->blend != NULL) {
-			PoseTreeBlend(this->file->models[2], (Motion *)pose, 0, this->animation, this->frame, (Motion *)this->blend, this->blendFrame, this->blendWeight);
+			PoseTreeBlend(this->parts[0]->meshes, (Motion *)pose, 0, this->currentAnimation, this->frame, (Motion *)this->blend, this->blendFrame, this->blendWeight);
 		} else {
-			PoseTreeAtTime(this->file->models[2], (Motion *)pose, 0, this->animation, this->frame);
+			PoseTreeAtTime(this->parts[0]->meshes, (Motion *)pose, 0, this->currentAnimation, this->frame);
 		}
 		if (this->overlay != NULL) {
-			PoseTree(this->file->models[2], (Motion *)pose, 0, (Motion *)pose, 0, (Motion *)this->overlay, this->overlayFrame);
+			PoseTree(this->parts[0]->meshes, (Motion *)pose, 0, (Motion *)pose, 0, (Motion *)this->overlay, this->overlayFrame);
 		}
-		if (this->second) {
-			PoseTreeBlend(this->file->models[2], this->pose1, 0, this->pose1, 0.0f, this->pose2, 0.0f, 0.25f);
+		if (this->usePose2) {
+			PoseTreeBlend(this->parts[0]->meshes, this->pose1, 0, this->pose1, 0.0f, this->pose2, 0.0f, 0.25f);
 		}
 	}
 }
 
 // Address: 0x000D0BA0
 // Status: matching
-void AnimationMachine::State0() {
-	if (this->phase == 0) {
+void CChaseWalker_MAYBE::AnimationState0() {
+	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
-			this->animation = this->animations[1];
-			this->moveSpeed = this->file->runSpeed_MAYBE;
+			this->currentAnimation = this->animation->entries[1];
+			this->overlayPart_MAYBE = this->parts[5];
 		} else {
-			this->animation = this->animations[0];
-			this->moveSpeed = this->file->walkSpeed_MAYBE;
+			this->currentAnimation = this->animation->entries[0];
+			this->overlayPart_MAYBE = this->parts[4];
 		}
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	addModOrClamp(this->currentAnimation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D0C10
 // Status: matching
-void AnimationMachine::State1() {
-	float dist = DistanceXZ(&this->owner->position.x, &this->target.x);
-	if (this->phase == 0) {
+void CChaseWalker_MAYBE::AnimationState1() {
+	float dist = DistanceXZ(&this->owner->position.x, &this->position.x);
+	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
-			this->moveSpeed = this->file->runSpeed_MAYBE;
+			this->overlayPart_MAYBE = this->parts[5];
 		} else {
-			this->moveSpeed = this->file->walkSpeed_MAYBE;
+			this->overlayPart_MAYBE = this->parts[4];
 		}
 		this->frame = 0.0f;
 		this->approachFrame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 	}
 	if (dist == 0.0f) {
 		if (this->owner->flags & 0x2000000) {
-			this->animation = this->animations[1];
+			this->currentAnimation = this->animation->entries[1];
 		} else {
-			this->animation = this->animations[0];
+			this->currentAnimation = this->animation->entries[0];
 		}
 		this->blend = NULL;
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+		addModOrClamp(this->currentAnimation, &this->frame, 0.5f, FALSE);
 		return;
 	}
 	if (this->owner->flags & 0x2000000) {
-		this->animation = this->animations[5];
-		this->blend = this->animations[4];
+		this->currentAnimation = this->animation->entries[5];
+		this->blend = this->animation->entries[4];
 	} else {
-		this->animation = this->animations[3];
-		this->blend = this->animations[2];
+		this->currentAnimation = this->animation->entries[3];
+		this->blend = this->animation->entries[2];
 	}
-	addModOrClamp(this->animation, &this->approachFrame, 0.5f, FALSE);
+	addModOrClamp(this->currentAnimation, &this->approachFrame, 0.5f, FALSE);
 	this->frame = this->blendFrame = this->approachFrame;
 	if (dist < 0.9259259f) {
 		this->blendWeight = 1.0f - dist * 1.08f;
@@ -127,282 +127,282 @@ void AnimationMachine::State1() {
 
 // Address: 0x000D0D40
 // Status: matching
-void AnimationMachine::State2() {
-	if (this->phase == 0) {
-		this->animation = this->animations[6];
-		this->moveSpeed = this->file->jumpSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState2() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[6];
+		this->overlayPart_MAYBE = this->parts[6];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0DA0
 // Status: matching
-void AnimationMachine::State3() {
-	if (this->phase == 0) {
-		this->animation = this->animations[11];
-		this->moveSpeed = this->file->walkSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState3() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[11];
+		this->overlayPart_MAYBE = this->parts[4];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0E00
 // Status: matching
-void AnimationMachine::State4() {
-	if (this->phase == 0) {
-		this->animation = this->animations[12];
-		this->moveSpeed = this->file->slideSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState4() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[12];
+		this->overlayPart_MAYBE = this->parts[7];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0E60
 // Status: matching
-void AnimationMachine::State5() {
-	if (this->phase == 0) {
-		this->animation = this->animations[13];
-		this->moveSpeed = this->file->slideSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState5() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[13];
+		this->overlayPart_MAYBE = this->parts[7];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	addModOrClamp(this->currentAnimation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D0EB0
 // Status: matching
-void AnimationMachine::State6() {
-	if (this->phase == 0) {
-		this->animation = this->animations[14];
-		this->moveSpeed = this->file->walkSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState6() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[14];
+		this->overlayPart_MAYBE = this->parts[4];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0F10
 // Status: matching
-void AnimationMachine::State7() {
-	if (this->phase == 0) {
-		this->animation = this->animations[7];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState7() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[7];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0F70
 // Status: matching
-void AnimationMachine::State8() {
-	if (this->phase == 0) {
-		this->animation = this->animations[8];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState8() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[8];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D0FD0
 // Status: matching
-void AnimationMachine::State9() {
-	if (this->phase == 0) {
-		this->animation = this->animations[9];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState9() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[9];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	addModOrClamp(this->currentAnimation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D1020
 // Status: matching
-void AnimationMachine::State10() {
-	if (this->phase == 0) {
-		this->animation = this->animations[10];
-		this->moveSpeed = this->file->walkSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState10() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[10];
+		this->overlayPart_MAYBE = this->parts[4];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D1080
 // Status: matching
-void AnimationMachine::State11() {
-	if (this->phase == 0) {
-		this->animation = this->animations[15];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState11() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[15];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->state = 0;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationState = 0;
 	}
 }
 
 // Address: 0x000D10E0
 // Status: matching
-void AnimationMachine::State12() {
-	if (this->phase == 0) {
-		this->animation = this->animations[16];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState12() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[16];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->state = 0;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationState = 0;
 	}
 }
 
 // Address: 0x000D1140
 // Status: matching
-void AnimationMachine::State13() {
-	if (this->phase == 0) {
-		this->animation = this->animations[19];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState13() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[19];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D11A0
 // Status: matching
-void AnimationMachine::State14() {
-	if (this->phase == 0) {
-		this->animation = this->animations[20];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState14() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[20];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D1200
 // Status: matching
-void AnimationMachine::State15() {
-	if (this->phase == 0) {
-		this->animation = this->animations[17];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState15() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[17];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D1260
 // Status: matching
-void AnimationMachine::State16() {
-	if (this->phase == 0) {
-		this->animation = this->animations[18];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState16() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[18];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D12C0
 // Status: matching
-void AnimationMachine::State17() {
-	if (this->phase == 0) {
-		this->animation = this->animations[23];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState17() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[23];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D1320
 // Status: matching
-void AnimationMachine::State18() {
-	if (this->phase == 0) {
-		this->animation = this->animations[24];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState18() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[24];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D1380
 // Status: matching
-void AnimationMachine::State19() {
-	if (this->phase == 0) {
-		this->animation = this->animations[21];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState19() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[21];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
 // Address: 0x000D13E0
 // Status: matching
-void AnimationMachine::State20() {
-	if (this->phase == 0) {
-		this->animation = this->animations[22];
-		this->moveSpeed = this->file->runSpeed_MAYBE;
+void CChaseWalker_MAYBE::AnimationState20() {
+	if (this->animationPhase == 0) {
+		this->currentAnimation = this->animation->entries[22];
+		this->overlayPart_MAYBE = this->parts[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->animationPhase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+	if (addModOrClamp(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
+		this->animationPhase = 2;
 	}
 }
 
