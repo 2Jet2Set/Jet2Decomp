@@ -1,8 +1,8 @@
 # What is open
 
 The linked image is the original byte for byte. What's still open is how the tree gets there: a few things in the
-link that are ours rather than the original's, the stand-ins, the two DSP programs, the library files checked against
-the libraries' own objects, two CRI functions under the wrong name, and some files.
+link that are ours rather than the original's, the stand-ins, some names in the DSP programs, the library files checked
+against the libraries' own objects, two CRI functions under the wrong name, and some files.
 
 ## The release link
 
@@ -126,19 +126,17 @@ person wrote that amounts to this isn't known. A setter macro that clears in bot
 
 ### Identical arms behind an invented test
 
-0x12CB40, 0x12D120, 0x12D6C0 and 0x34830 test something only to have two equal arms. The compiler merges equal arms
-after giving out registers, so the original had a real test whose arms became equal, as RtlCreateHeap's alignment test
-does. In 0x34830 it leaves `test; je; mov eax, 1; ret` where every single test gives `setne`. A store that seems to need
-both arms can stand for a local the original read first: the Progress siblings 0x3E230 and 0x425D0 store once behind
-the kind test when `MeshDescription * model = node->model;` is read first, as their out-of-line sibling 0x40590 reads
-it.
+0x12CB40, 0x12D120 and 0x12D6C0 test something only to have two equal arms. The compiler merges equal arms after
+giving out registers, so the original had a real test whose arms became equal, as RtlCreateHeap's alignment test
+does. A store that seems to need both arms can stand for a local the original read first: the Progress siblings
+0x3E230 and 0x425D0 store once behind the kind test when `MeshDescription * model = node->model;` is read first, as
+their out-of-line sibling 0x40590 reads it.
 
 ### Pointer barriers and views
 
-0x8E5A0, 0xAC0B0's flat views, 0xF0DE0's `tag[4]` and `x ? x : x` in 0xBAA30 all use a store through a pointer to keep
-an order or an in-memory `and`, or a copy that copy propagation can't remove to keep a web of its own. Matched code gets
-the same barrier naturally: `DWORD * dst; dst[0] = k;` (0x4BF70), interleaved copies of neighbouring members as an
-unrolled `for (i = 0; i < 3; i++)` over `(&v.x)[i]` (0xAD7C0), or a dead store that keeps an otherwise empty arm
+0x8E5A0, 0xAC0B0's flat views and 0xF0DE0's `tag[4]` all use a store through a pointer to keep an order or an
+in-memory `and`. Matched code gets the same barrier naturally: `DWORD * dst; dst[0] = k;` (0x4BF70), interleaved
+copies of neighbouring members as an unrolled `for (i = 0; i < 3; i++)` over `(&v.x)[i]` (0xAD7C0), or a dead store that keeps an otherwise empty arm
 (`result = 2;`, 0x8FE10). The real form is likely a macro, a loop or the original's struct type.
 
 ### Frames from an aligned global
@@ -160,8 +158,7 @@ g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 
 The placement `new` templates (the Controller and CSoundBuffer records, and the global one in DirectInputWrapper.hpp)
 make `_Construct`'s users wait a pass. CRouteWalkerBase_MAYBE, an empty class, sends the constructor 0xCC620 one pass
-late, and ObjectiveGroup has the same base. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind
-0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
+late. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
 holds nothing of an object there. MUSASHI's graphics classes have a `Delete_MAYBE` member that nothing calls, which
 places the deleting destructor ([The front end's list](layout.md#the-front-ends-list)). Each stands for a declaration
 that leaves no code: an arrangement of `<new>` in the headers, a base or member whose constructor only the compiler
@@ -186,48 +183,17 @@ writes, or a function the link drops.
   object's copy, and `g_TextureFormat` is kept from D3D where the original keeps XGRPH's. These are problems of link
   order, not of any one object.
 
-## The DSP programs
+## Names in the DSP programs
 
-DirectSound carries two programs for the sound chip's signal processors, and both are DSP56300 assembly in
-`src/XDK/DSound`, one file per table, assembled by `tools/dsp56k.py` and checked word for word by the gate.
+The DSP programs (the Dolby Digital encoder and `DefaultExec`, DSP56300 assembly in `src/XDK/DSound`) name what their
+code does. What is left:
 
-- **The Dolby Digital encoder,** for the encode processor: eight tables in `DOLBY` (0x27E080 to 0x284DB8), 6,987
-  words, defined in `epdsp.cpp`.
-
-  | Table | Words | Lies in the scratch memory at |
-  | --- | --- | --- |
-  | AC3SuperExec | 200 | word 0 |
-  | AC3Loader | 352 | word 0x180 |
-  | AC3Dolby1 to AC3Dolby6 | 691, 2,116, 1,618, 1,747, 125, 138 | word 0x300 on, one behind the other |
-
-  The loader's table of the programs is at word 0x100. The encoder's configuration (24 words) and a heap of 8,192
-  words follow the last program. Each of the six programs opens with a four-word header: `D01B40`, its length in
-  words, a word with its number on top (`010160`, then `020150` to `060150`), and a word that makes the program's words
-  sum to zero. The configuration words 0xBC1 to 0xBC3 choose program 1 (Dolby Surround), programs 2 to 4 (the AC-3
-  encode) and program 5 or 6 (the downmix).
-- **`DefaultExec`,** the global processor's default program: 371 words in `gpdsp.cpp` (0x1BA0A0 to 0x1BA66C).
-
-Each 32-bit word holds one 24-bit instruction word in its low bits. The original uses the long form of an operand in
-many places where the short one would fit, and the source says so with `>`.
-
-The sources name what the code does. The executives' frame loops, the loader's commands and DMA nodes and the
-processors' registers have names; the AC-3 encoder's stages are named after A/52 wherever the standard names them.
-Program 2 filters the input, detects transients, windows and transforms each channel (pre-twiddle, FFT,
-post-twiddle) and extracts the exponents and their strategy; program 3 groups the exponents and runs the bit
-allocation (the masking curve, the bap tables, the search for the SNR offset); program 4 quantises the mantissas,
-packs the frame and keeps both CRCs. Program 1 matrixes the channels into Dolby Surround through cascades of
-second-order filters, and programs 5 and 6 mix down to mono and stereo. Two include files hold what several programs
-share: `AC3Config.inc` the configuration's words by offset (the `DOLBY_CONFIG_TABLE` of `epdsp.cpp`), and
-`AC3Encoder.inc` the AC-3 passes' frame state in X memory and the constant tables they read from Y memory (the
-window, the transforms' twiddles, A/52's bit-allocation tables, the CRC tables). No program in the image loads
-those tables, so their names come from how the code reads them.
-
-The names ending `_MAYBE` are guesses: the timer registers and an interrupt enable, the Dolby Surround filters'
-rate code, the frame sizes table, and a few of the frame's state words (the output's size, the carried word, the
-auxiliary and side-information counts, where crc1 goes). The local labels inside a stage follow its control flow;
-program 2's exponent limiter, transient detector and FFT are the ones whose inner steps are named least closely.
-The DMA nodes of `DefaultExec` are still filled by numbered word offsets.
-`config/false-references.tsv` lists both programs, because many of their words read as addresses in the image.
+- The names ending `_MAYBE` are guesses: the timer registers and an interrupt enable, the Dolby Surround filters'
+  rate code, the frame sizes table, and a few of the frame's state words (the output's size, the carried word, the
+  auxiliary and side-information counts, where crc1 goes).
+- The local labels inside a stage follow its control flow; program 2's exponent limiter, transient detector and FFT are
+  the ones whose inner steps are named least closely.
+- The DMA nodes of `DefaultExec` are still filled by numbered word offsets.
 
 ## The library files against the libraries' objects
 
