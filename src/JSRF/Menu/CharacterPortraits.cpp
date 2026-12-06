@@ -111,12 +111,14 @@ void CCharacterPortraits::Exec0CoveredPause() {
 	}
 }
 
+// A colour channel faded from one value to another as t goes from 0 to 1. The cast on the product keeps
+// the negative step and the fadd, where VC7 would turn a plain sum round into fsubr of a positive step.
+#define fadeChannel(t, from, to) rint((float)((t) * ((to) - (from))) + (from))
+
 // Address: 0x00115A40
 // Status: matching
-// Quality: stand-in (float casts on float products keep the negative multipliers)
-// Draws the menu portraits and their character labels. Product casts preserve
-// the original negative multipliers followed by fadd, rather than VC7's
-// positive multipliers followed by fsubr. The width of the label is measured with the id written inline.
+// Draws the menu portraits and their character labels. The width of the label is measured with the id
+// written inline.
 void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (pass) {
@@ -165,8 +167,8 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 					(*portrait)->SetPartColour(0xFF94FFDB);
 				}
 			} else {
-				UINT c = (((rint((float)(this->blend * -125.0f) + 255.0f) | 0xFFFFFF00) << 8) | rint((float)(this->blend * -70.0f) + 140.0f)) << 8;
-				c |= rint(this->blend * 0.0f);
+				UINT c = (((fadeChannel(this->blend, 255, 130) | 0xFFFFFF00) << 8) | fadeChannel(this->blend, 140, 70)) << 8;
+				c |= fadeChannel(this->blend, 0, 0);
 				(*portrait)->SetPartColour(c);
 				(*portrait)->Draw(NULL, 0.0f);
 				(*portrait)->SetPartColour(0xFF94FFDB);

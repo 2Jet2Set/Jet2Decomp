@@ -147,7 +147,6 @@ void CPlayer::lose() {
 // the loop break edge.
 // Address: 0x0009C690
 // Status: matching
-// Quality: stand-in (a local copy of vsItemPicture that only shapes the code)
 int CPlayer::useItem(int fromButton) {
 	int started = 0;
 	RegisteredPoint * point;
@@ -202,10 +201,13 @@ int CPlayer::useItem(int fromButton) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + 0xC));
 				if (state != NULL) {
 					CPlayer * other = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-					if (other != NULL && other->team == this->team && other->controllerIndex != this->controllerIndex && other->movementState != MOVESTATE_DEAD && vDist(&other->position, &this->position) < 350.0f) {
+					if (other != NULL && other->team == this->team && other->controllerIndex != this->controllerIndex && other->movementState != MOVESTATE_DEAD) {
+						float dist = vDist(&other->position, &this->position);
+						if (dist < 350.0f) {
 						target = state->childActID;
 						found = TRUE;
 						break;
+						}
 					}
 				}
 			}
@@ -222,8 +224,7 @@ int CPlayer::useItem(int fromButton) {
 				this->heldItem = ITEM_NONE;
 			}
 		} else if ((getInputMask_MAYBE() & 0x20000) || (this->itemDelay == 0 && parentStateIsFour() && (ParentNodeFlags() & 0x20))) {
-			int picture = this->vsItemPicture;
-			if (picture == 0) {
+			if (this->vsItemPicture == 0) {
 				switch (this->heldItem) {
 				case ITEM_BOOSTDASH:
 				case ITEM_CROSSHAIR:
