@@ -215,20 +215,6 @@ inline void REG_WR32(VOID *Ptr, ULONG Addr, ULONG Val)
 
 namespace D3D {
 
-// Address: 0x00194520
-// Status: matching
-// Quality: stand-in (noinline on an inline function, to keep the body the original has)
-// Symbol: ?ReserveInstMem@CMiniport@D3D@@QAEKK@Z
-// Out-of-line copy of the inline allocator, kept by the linker from this
-// object (mpcore.cpp inlines it everywhere).
-__declspec(noinline) inline ULONG
-CMiniport::ReserveInstMem(ULONG blocks)
-{
-    ULONG instance = m_FreeInstAddr;
-    m_FreeInstAddr += blocks;
-    return instance;
-}
-
 // Address: 0x00196800
 // Status: matching
 void
