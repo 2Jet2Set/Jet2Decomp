@@ -37,8 +37,8 @@ HRESULT __stdcall AddToRegistry(void * node, void * self) {
 					return 0;
 				}
 			}
-			grown = (void * *)GlobalAlloc(0x40, g_registryCapacity * 4 + 0x800);
-			memcpy(grown, g_registry, g_registryCapacity * 4);
+			grown = (void * *)GlobalAlloc(GPTR, (g_registryCapacity + 0x200) * sizeof(void *));
+			memcpy(grown, g_registry, g_registryCapacity * sizeof(void *));
 			GlobalFree(g_registry);
 			g_registry = grown;
 			g_registryCapacity += 0x200;
@@ -73,7 +73,7 @@ HRESULT __stdcall SetGraphicsObject(void * node, CMGameGL * graphics, CDrawFacto
 	if (res >= 0) {
 		res = MMatrix_ImportLibrary((SMMatrixExport *)graphics->ExportLibrary(2));
 		if (res >= 0) {
-			void * * registry = (void * *)GlobalAlloc(0x40, 0x800);
+			void * * registry = (void * *)GlobalAlloc(GPTR, 0x200 * sizeof(void *));
 			if (registry != NULL) {
 				g_registry = registry;
 				g_registryCapacity = 0x200;
