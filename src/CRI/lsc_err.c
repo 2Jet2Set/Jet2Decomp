@@ -2,11 +2,12 @@
 /* CRI linked stream control (LSC): the error callback's registration and call (lsc_err.obj of the SDK).
    Written from the disassembly. */
 #include "cri_ext.h"
+#include <stdarg.h>
 
 extern void (*lsc_err_func)(void *obj, Char8 *msg);
 extern void *lsc_err_obj;
 extern Char8 lsc_err_msg[];
-extern int __cdecl vsprintf(char *, const char *, char *);
+extern int __cdecl vsprintf(char *, const char *, va_list);
 
 // Address: 0x00142F20
 // Status: matching
@@ -24,11 +25,12 @@ void LSC_EntryErrFunc(void (*func)(void *obj, Char8 *msg), void *obj)
 
 // Address: 0x00142F50
 // Status: matching
-// Quality: stand-in (the argument list is reached by the hand-expanded va_start address of the format, without va_list)
 // Formats the message into lsc_err_msg and hands it to the registered callback.
 void LSC_CallErrFunc(const char *fmt, ...)
 {
-	vsprintf(lsc_err_msg, fmt, (char *)&fmt + sizeof(fmt));
+	va_list args;
+	va_start(args, fmt);
+	vsprintf(lsc_err_msg, fmt, args);
 	if (lsc_err_func != 0)
 		lsc_err_func(lsc_err_obj, lsc_err_msg);
 }

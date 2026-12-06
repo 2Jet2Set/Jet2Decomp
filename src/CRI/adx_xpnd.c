@@ -15,13 +15,11 @@ typedef struct {
 	Sint32 stat;
 	Sint32 nblk;
 	Sint32 mode;
-	// Layout: stand-in (the request's pointers and the filter histories are held as Sint32 words where Uint8 and Sint16 pointers and a Sint16 history array belong)
-	Sint32 src;
+	Uint8 *src;
 	Sint32 nreq;
-	Sint32 dst0;
-	Sint32 dst1;
-	Sint32 hist0;
-	Sint32 hist1;
+	Sint16 *dst0;
+	Sint16 *dst1;
+	Sint16 dly[2][2];
 	Uint16 coef_a;
 	Uint16 coef_b;
 } ADXPD_OBJ;
@@ -30,9 +28,8 @@ extern ADXPD_OBJ adxpd_obj[16];
 extern Sint32 adxpd_internal_error;
 
 extern void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Uint16 *a, Uint16 *b);
-// Layout: stand-in (the decoders are declared here with words for their pointers, unlike their definitions in adx_adpcm.c)
-extern Sint32 ADX_DecodeMono3(Sint32 src, Sint32 n, Sint32 dst, Sint32 *hist, Uint16 coef_a, Uint16 coef_b);
-extern Sint32 ADX_DecodeSte4_MAYBE(Sint32 src, Sint32 n, Sint32 dst0, Sint32 *hist0, Sint32 dst1, Sint32 *hist1, Uint16 coef_a, Uint16 coef_b);
+extern Sint32 ADX_DecodeMono3(Uint8 *src, Sint32 n, Sint16 *dst, Sint16 *dly, Sint16 coef_a, Sint16 coef_b);
+extern Sint32 ADX_DecodeSte4_MAYBE(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *dly0, Sint16 *dst1, Sint16 *dly1, Sint16 coef_a, Sint16 coef_b);
 
 // Address: 0x001437F0
 // Status: matching
@@ -43,9 +40,6 @@ void ADXPD_Init(void)
 
 // Address: 0x00143810
 // Status: matching
-// Quality: stand-in (the two histories are cleared with a memset of the number 8 where their array and its sizeof belong)
-// The history words are cleared by a memset of 8 bytes, as in ADXPD_Stop: written as two stores they add
-// enough zero uses to hoist a zero register, and the search loop would compare memory with it.
 ADXPD_OBJ *ADXPD_Create(void)
 {
 	Sint32 i;
@@ -63,7 +57,7 @@ ADXPD_OBJ *ADXPD_Create(void)
 	pd->used = 1;
 	pd->index = i;
 	ADX_GetCoefficient(500, 44100, &pd->coef_a, &pd->coef_b);
-	memset(&pd->hist0, 0, 8);
+	memset(pd->dly, 0, sizeof(pd->dly));
 	return pd;
 }
 
@@ -93,7 +87,7 @@ Sint32 ADXPD_GetStat(ADXPD_OBJ *pd)
 
 // Address: 0x00143930
 // Status: matching
-Sint32 ADXPD_EntryMono(ADXPD_OBJ *pd, Sint32 a, Sint32 n, Sint32 buf)
+Sint32 ADXPD_EntryMono(ADXPD_OBJ *pd, Uint8 *a, Sint32 n, Sint16 *buf)
 {
 	if (pd->stat == 0) {
 		pd->src = a;
@@ -108,7 +102,7 @@ Sint32 ADXPD_EntryMono(ADXPD_OBJ *pd, Sint32 a, Sint32 n, Sint32 buf)
 
 // Address: 0x00143970
 // Status: matching
-Sint32 ADXPD_EntrySte(ADXPD_OBJ *pd, Sint32 a, Sint32 n, Sint32 buf0, Sint32 buf1)
+Sint32 ADXPD_EntrySte(ADXPD_OBJ *pd, Uint8 *a, Sint32 n, Sint16 *buf0, Sint16 *buf1)
 {
 	if (pd->stat == 0) {
 		pd->src = a;
@@ -133,13 +127,10 @@ void ADXPD_Start(ADXPD_OBJ *pd)
 
 // Address: 0x001439D0
 // Status: matching
-// Quality: stand-in (the two histories are cleared with a memset of the number 8 where their array and its sizeof belong)
-// The two history words are cleared by a memset of 8 bytes: that gives the immediate store of stat,
-// the zero in ecx and the address in eax.
 void ADXPD_Stop(ADXPD_OBJ *pd)
 {
 	pd->stat = 0;
-	memset(&pd->hist0, 0, 8);
+	memset(pd->dly, 0, sizeof(pd->dly));
 }
 
 // Address: 0x001439F0
@@ -166,9 +157,9 @@ void ADXPD_ExecHndl(ADXPD_OBJ *pd)
 		pd->stat = 2;
 	if (pd->stat == 2) {
 		if (pd->mode == 1) {
-			pd->nblk = ADX_DecodeMono3(pd->src, pd->nreq, pd->dst0, &pd->hist0, pd->coef_a, pd->coef_b);
+			pd->nblk = ADX_DecodeMono3(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->coef_a, pd->coef_b);
 		} else {
-			r = ADX_DecodeSte4_MAYBE(pd->src, pd->nreq, pd->dst0, &pd->hist0, pd->dst1, &pd->hist1, pd->coef_a, pd->coef_b);
+			r = ADX_DecodeSte4_MAYBE(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->dst1, pd->dly[1], pd->coef_a, pd->coef_b);
 			pd->nblk = r;
 			if (r % 2 == 1)
 				adxpd_internal_error = 1;

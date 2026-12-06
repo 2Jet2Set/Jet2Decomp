@@ -91,11 +91,9 @@ Sint32 ADXB_CheckAu(Sint32 *buf)
 
 // Address: 0x00143D10
 // Status: matching
-// Quality: stand-in (the encoding is declared Sint16 * and cast to Sint32 * for the call, where Sint32 * belongs)
-// Parses an AU header into the common ADXB info contract. enc is handed to
-// AU_GetInfo, which writes the encoding through it as an int (the caller's
-// enc is an int local); smplblk is only written at the end.
-Sint32 ADX_DecodeInfoAu(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint8 *bps, Sint8 *bsize, Sint8 *nch, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *smplblk, Sint16 *enc)
+// Parses an AU header into the common ADXB info contract. enc is handed on to
+// AU_GetInfo, which writes the encoding through it; smplblk is only written at the end.
+Sint32 ADX_DecodeInfoAu(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint8 *bps, Sint8 *bsize, Sint8 *nch, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *smplblk, Sint32 *enc)
 {
 	Sint32 nsm;
 	Sint32 bits;
@@ -105,7 +103,7 @@ Sint32 ADX_DecodeInfoAu(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Si
 		*dataofst = 0;
 		return -1;
 	}
-	end = AU_GetInfo(buf, siz, &siz, &chans, &bits, &nsm, (Sint32 *)enc);
+	end = AU_GetInfo(buf, siz, &siz, &chans, &bits, &nsm, enc);
 	if (end == 0)
 		return -1;
 	*dataofst = (Sint16)(end - buf);
@@ -123,10 +121,7 @@ Sint32 ADX_DecodeInfoAu(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Si
 
 // Address: 0x00143DD0
 // Status: matching
-// Quality: stand-in (the Sint32 encoding is passed through a cast to Sint16 * to meet the parameter declared wrong)
-// enc is written as a 32 bit value: ADX_DecodeInfoAu hands its Sint16 *enc on to
-// AU_GetInfo, which stores an int through it. A Sint32 local reproduces the
-// slots (enc in the push ecx slot, dataofst in the dead argument slot of b).
+// enc in the push ecx slot, dataofst in the dead argument slot of b.
 // The lpflg clear sits right after the dec.nch copy: that is what makes VC7
 // zero eax before the copies (family 3), as in the original.
 Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
@@ -134,7 +129,7 @@ Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	Sint32 enc;
 	Sint16 dataofst;
 	b->hdrset_MAYBE = 1;
-	if (ADX_DecodeInfoAu(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, (Sint16 *)&enc) < 0)
+	if (ADX_DecodeInfoAu(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, &enc) < 0)
 		return 0;
 	b->dec.nch = b->nch;
 	b->lpflg = 0;
