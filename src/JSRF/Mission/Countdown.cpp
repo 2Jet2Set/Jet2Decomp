@@ -181,10 +181,8 @@ void CCountdown::Exec0Default() {
 
 // Address: 0x0010E750
 // Status: matching
-// Quality: stand-in (the sprite reached from the alpha pointer by a raw byte offset of -0x30)
-// Passes 0, 3, 5 and 8 draw the sprites. The alpha pointer walks the parallel
-// arrays together: its sprite slot lies 0x30 bytes earlier and its size four
-// floats later. A reference preserves resource-slot reloads across drawing calls.
+// Passes 0, 3, 5 and 8 draw the sprites, each grown by its size while it
+// fades in.
 void CCountdown::DrawListDefault(unsigned phase) {
     switch (phase) {
     case 0:
@@ -195,22 +193,19 @@ void CCountdown::DrawListDefault(unsigned phase) {
             g_pMGameGLInterface->SetDepthBias(-24.9f);
             PushIdentityMatrix();
             SetTranslateTransformedCoord(&this->position.x);
-            float * alpha = this->alpha;
-            for (int i = 0; i < 4; i++, alpha++) {
-                Progress *&sprite = *(Progress **)((BYTE *)alpha - 0x30);
+            for (int i = 0; i < 4; i++) {
                 PushMatrix();
-                if (sprite != NULL) {
-                    if (0.0f < *alpha) {
-                        if (*alpha < 1.0f) ((Progress *)sprite)->SetPartColour(rint(*alpha * 255.0f) << 24 | 0xFFFFFF);
-                        if (*alpha > 0.0f) {
-                            SetTranslateTransformedCoord(sprite->meshes->nodeMatrix.m);
-                            float scale = alpha[4] * 3.0f + 1.5f;
-                            Scale(scale, scale, scale);
-                            TranslateTransformed(sprite->meshes->nodeMatrix.m);
-                            sprite->Draw(NULL, 0.0f);
+                if (this->sprites[i] != NULL) {
+                    if (0.0f < this->alpha[i]) {
+                        if (this->alpha[i] < 1.0f) this->sprites[i]->SetPartColour(rint(this->alpha[i] * 255.0f) << 24 | 0xFFFFFF);
+                        if (this->alpha[i] > 0.0f) {
+                            SetTranslateTransformedCoord(this->sprites[i]->meshes->nodeMatrix.m);
+                            Scale(this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f);
+                            TranslateTransformed(this->sprites[i]->meshes->nodeMatrix.m);
+                            this->sprites[i]->Draw(NULL, 0.0f);
                         }
                     }
-                    if (0.0f < *alpha && *alpha < 1.0f) ((Progress *)sprite)->SetPartColour(0xFFFFFFFF);
+                    if (0.0f < this->alpha[i] && this->alpha[i] < 1.0f) this->sprites[i]->SetPartColour(0xFFFFFFFF);
                 }
                 PopMatrix();
             }
