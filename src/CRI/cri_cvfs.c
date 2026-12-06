@@ -6,8 +6,13 @@
 #include "fold_cri_cvfs.h"
 #include "cri.h"
 
+/* A device's interface: what cvFs calls for the device and for each file handle it opened. */
 typedef struct {
-	void *unusedSlot_0x00[5];
+	void (*exec)(void);
+	void (*entryerr)(void (*func)(void *), void *obj);
+	Sint32 (*getfilesize)(const char *file);
+	void *unusedSlot_0x0c;
+	void *(*open)(const char *file, Sint32 a, Sint32 b);
 	void (*close)(void *obj);
 	Sint32 (*seek)(void *obj, Sint32 off, Sint32 mode);
 	Sint32 (*tell)(void *obj);
@@ -15,22 +20,14 @@ typedef struct {
 	void *unusedSlot_0x24;
 	void (*stoptr)(void *obj);
 	Sint32 (*getstat)(void *obj);
-} CVFS_VTBL;
-
-typedef struct {
-	CVFS_VTBL *vtbl;
-	void *obj;
-} CVFS_HANDLE;
-
-typedef struct {
-	void (*exec)(void);
-	void (*entryerr)(void (*func)(void *), void *obj);
-	Sint32 (*getfilesize)(const char *file);
-	void *unusedSlot_0x0c;
-	void *(*open)(const char *file, Sint32 a, Sint32 b);
-	void *unusedSlot_0x14[19];
+	void *unusedSlot_0x30[12];
 	Sint32 (*query)(Sint32 a, Sint32 b, Sint32 c, Sint32 d);
 } CVFS_DEVIF;
+
+typedef struct {
+	CVFS_DEVIF *vtbl;
+	void *obj;
+} CVFS_HANDLE;
 
 typedef struct {
 	CVFS_DEVIF *dev;
@@ -395,7 +392,6 @@ static CVFS_DEVIF *variousProc(char *dev, char *file, const char *path)
 
 // Address: 0x0013E1A0
 // Status: matching
-// Quality: stand-in (the device interface is put in the handle's vtbl member through a cast and read back through another)
 // The error report is expanded at the first four of its calls here and called at the rest, which the
 // compiler then joins behind the push of the message. Three of the four are in the image; the fourth is
 // the test of the device name buffer, which is never null, so the compiler drops it and its message.
@@ -422,14 +418,14 @@ CVFS_HANDLE *cvFsOpen(const char *path, Sint32 a, Sint32 b)
 		cvFsError("cvFsOpen #3:failed handle alloced");
 		return 0;
 	}
-	h->vtbl = (CVFS_VTBL *)variousProc(dev, file, path);
+	h->vtbl = variousProc(dev, file, path);
 	if (h->vtbl == 0) {
 		releaseCvFsHn(h);
 		cvFsError("cvFsOpen #4:device not found");
 		return 0;
 	}
-	if (((CVFS_DEVIF *)h->vtbl)->open != 0) {
-		h->obj = ((CVFS_DEVIF *)h->vtbl)->open(file, a, b);
+	if (h->vtbl->open != 0) {
+		h->obj = h->vtbl->open(file, a, b);
 		if (h->obj == 0) {
 			releaseCvFsHn(h);
 			cvFsError("cvFsOpen #6:open failed");

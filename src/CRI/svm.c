@@ -5,11 +5,12 @@
    changes. Written from the disassembly. */
 #include "fold_svm.h"
 #include "cri.h"
+#include <stdarg.h>
 
 extern void *memset(void *, int, unsigned int);
 #pragma intrinsic(memset)
 extern char *strncpy(char *, const char *, unsigned int);
-extern int __cdecl vsprintf(char *, const char *, char *);
+extern int __cdecl vsprintf(char *, const char *, va_list);
 
 typedef struct {
 	void (*func)(void *obj);
@@ -17,30 +18,26 @@ typedef struct {
 } SVM_CB;
 
 typedef struct {
+	void (*func)(void *obj, char *msg);
+	void *obj;
+} SVM_ERRCB;
+
+typedef struct {
 	Sint32 (*func)(void *obj);
 	void *obj;
 } SVM_SVR;
 
 // Address: 0x002615E8
-static void (*svm_lock_func)(void *obj) = 0;
-
-// Address: 0x002615EC
-static void *svm_lock_obj = 0;
+static SVM_CB svm_lock_func = {0};
 
 // Address: 0x002615F0
-static void (*svm_unlock_func)(void *obj) = 0;
-
-// Address: 0x002615F4
-static void *svm_unlock_obj = 0;
+static SVM_CB svm_unlock_func = {0};
 
 // Address: 0x002615F8
 static SVM_SVR svm_svr_ftbl[7][4] = {0};
 
 // Address: 0x002616D8
-static void (*svm_err_func)(void *obj, char *msg) = 0;
-
-// Address: 0x002616DC
-static void *svm_err_obj = 0;
+static SVM_ERRCB svm_err_func = {0};
 
 // Address: 0x002616E0
 static SVM_CB svm_goto_border_func[7] = {0};
@@ -57,35 +54,36 @@ extern volatile Sint32 svm_svr_exec_flag[7];
 extern char svmerr_msg[256];
 extern volatile Sint32 svm_exec_cnt[4];
 
-#define SVM_LOCK() do { if (svm_lock_func != 0) svm_lock_func(svm_lock_obj); } while (0)
-#define SVM_UNLOCK() do { if (svm_unlock_func != 0) svm_unlock_func(svm_unlock_obj); } while (0)
+#define SVM_LOCK() do { if (svm_lock_func.func != 0) svm_lock_func.func(svm_lock_func.obj); } while (0)
+#define SVM_UNLOCK() do { if (svm_unlock_func.func != 0) svm_unlock_func.func(svm_unlock_func.obj); } while (0)
 
 // Address: 0x00141B60
 // Status: matching
 void SVM_Lock(void)
 {
-	if (svm_lock_func != 0)
-		svm_lock_func(svm_lock_obj);
+	if (svm_lock_func.func != 0)
+		svm_lock_func.func(svm_lock_func.obj);
 }
 
 // Address: 0x00141B80
 // Status: matching
 void SVM_Unlock(void)
 {
-	if (svm_unlock_func != 0)
-		svm_unlock_func(svm_unlock_obj);
+	if (svm_unlock_func.func != 0)
+		svm_unlock_func.func(svm_unlock_func.obj);
 }
 
 // Address: 0x00141BA0
 // Status: matching
-// Quality: stand-in (the argument list is reached by the hand-expanded va_start address of the format, without va_list)
 // Symbol: _SVM_CallErr
 void SVM_CallErr(const char *fmt, ...)
 {
+	va_list args;
 	memset(svmerr_msg, 0, sizeof(svmerr_msg));
-	vsprintf(svmerr_msg, fmt, (char *)&fmt + sizeof(fmt));
-	if (svm_err_func != 0)
-		svm_err_func(svm_err_obj, svmerr_msg);
+	va_start(args, fmt);
+	vsprintf(svmerr_msg, fmt, args);
+	if (svm_err_func.func != 0)
+		svm_err_func.func(svm_err_func.obj, svmerr_msg);
 }
 
 // Address: 0x00141BF0
@@ -93,8 +91,8 @@ void SVM_CallErr(const char *fmt, ...)
 void SVM_CallErr1(const char *msg)
 {
 	strncpy(svmerr_msg, msg, 255);
-	if (svm_err_func != 0)
-		svm_err_func(svm_err_obj, svmerr_msg);
+	if (svm_err_func.func != 0)
+		svm_err_func.func(svm_err_func.obj, svmerr_msg);
 }
 
 // Address: 0x00141C30
@@ -147,16 +145,16 @@ void SVM_SetCbBdr(Sint32 id, void (*func)(void *obj), void *obj)
 // Status: matching
 void SVM_SetCbLock(void (*func)(void *obj), void *obj)
 {
-	svm_lock_func = func;
-	svm_lock_obj = obj;
+	svm_lock_func.func = func;
+	svm_lock_func.obj = obj;
 }
 
 // Address: 0x00141DD0
 // Status: matching
 void SVM_SetCbUnlock(void (*func)(void *obj), void *obj)
 {
-	svm_unlock_func = func;
-	svm_unlock_obj = obj;
+	svm_unlock_func.func = func;
+	svm_unlock_func.obj = obj;
 }
 
 // Address: 0x00141DF0
@@ -207,16 +205,13 @@ Sint32 SVM_ExecSvrMwIdle(void)
 
 // Address: 0x00141EA0
 // Status: matching
-// Quality: stand-in (each function and object pair is cleared by a memset of the number 8 across two separate variables)
-// The two function and object pairs are cleared by a memset of 8 bytes each: fewer zero uses, so no
-// hoisted zero register, and the stores take the zeros that memset leaves.
 void svm_reset_variable(void)
 {
 	Sint32 i;
 	if (sfa_init_cnt == 0) {
 		memset((void *)svm_svr_exec_flag, 0, sizeof(svm_svr_exec_flag));
-		memset(&svm_lock_func, 0, 8);
-		memset(&svm_unlock_func, 0, 8);
+		memset(&svm_lock_func, 0, sizeof(svm_lock_func));
+		memset(&svm_unlock_func, 0, sizeof(svm_unlock_func));
 		for (i = 0; i < 4; i++)
 			svm_exec_cnt[i] = 0;
 	}

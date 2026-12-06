@@ -4,13 +4,14 @@
    it wraps a lower level ADXB decoder handle (adxb). Written from the
    disassembly. */
 #include "cri_ext.h"
+#include "cri_adxb.h"
 
 typedef struct {
 	Sint8 used;
 	Sint8 stat;
 	Sint8 maxNch;
 	Sint8 endWhenDry_MAYBE;
-	void *adxb;
+	ADXB_OBJ *adxb;
 	SJ sji;
 	SJ sjo[2];
 	SJCK inChunk;
@@ -33,27 +34,27 @@ typedef struct {
 extern ADX_SJD adxsjd_obj[16];
 
 extern void ADXB_Init(void);
-extern void ADXB_Destroy(void *adxb);
-extern void AdxbSetInSj_MAYBE(void *adxb, SJ sj);
-extern void AdxbSetMaxDecSmpl(void *adxb, Sint32 v);
-extern void ADXB_Stop(void *adxb);
-extern Sint32 ADXB_GetTotalNumSmpl(void *adxb);
-extern Sint32 ADXB_GetDecDtLen(void *adxb);
-extern Sint32 ADXB_GetDecNumSmpl(void *adxb);
-extern Sint32 ADXB_GetFormat(void *adxb);
-extern Sint32 ADXB_GetSfreq(void *adxb);
-extern Sint32 ADXB_GetNumChan(void *adxb);
-extern Sint32 ADXB_GetOutBps(void *adxb);
+extern void ADXB_Destroy(ADXB_OBJ *adxb);
+extern void AdxbSetInSj_MAYBE(ADXB_OBJ *adxb, SJ sj);
+extern void AdxbSetMaxDecSmpl(ADXB_OBJ *adxb, Sint32 v);
+extern void ADXB_Stop(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetTotalNumSmpl(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetDecDtLen(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetDecNumSmpl(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetFormat(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetSfreq(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetNumChan(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetOutBps(ADXB_OBJ *adxb);
 extern Sint32 ADXPD_GetNumBlk(void *adxb);
-extern Sint32 ADXB_GetNumLoop(void *adxb);
-extern Sint32 ADXB_GetLpStartPos(void *adxb);
-extern Sint32 ADXB_GetLpStartOfst(void *adxb);
-extern Sint32 ADXB_GetLpEndPos(void *adxb);
-extern Sint32 ADXB_GetLpEndOfst(void *adxb);
-extern Sint32 ADXB_GetStat(void *adxb);
-extern void ADXB_ExecHndl(void *adxb);
-extern void ADXB_EntryData(void *adxb, Sint8 *data, Sint32 len);
-extern void ADXB_Start(void *adxb);
+extern Sint32 ADXB_GetNumLoop(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetLpStartPos(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetLpStartOfst(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetLpEndPos(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetLpEndOfst(ADXB_OBJ *adxb);
+extern Sint32 ADXB_GetStat(ADXB_OBJ *adxb);
+extern void ADXB_ExecHndl(ADXB_OBJ *adxb);
+extern void ADXB_EntryData(ADXB_OBJ *adxb, Sint8 *data, Sint32 len);
+extern void ADXB_Start(ADXB_OBJ *adxb);
 #define GET16(p) ((Uint16)((*(Uint16 *)(p) << 8) | (*(Uint16 *)(p) >> 8)))
 extern void adxsjd_decexec_end(ADX_SJD *sjd);
 extern void adxsjd_decexec_extra(ADX_SJD *sjd);
@@ -126,7 +127,7 @@ void ADXSJD_Stop(ADX_SJD *sjd)
 	sjd->stat = 0;
 }
 
-extern Sint32 ADXB_DecodeHeader(void *adxb, Sint8 *data, Sint32 len);
+extern Sint32 ADXB_DecodeHeader(ADXB_OBJ *adxb, Sint8 *data, Sint32 len);
 extern void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
 
 // Address: 0x0013B610
@@ -137,7 +138,7 @@ extern void SJ_SplitChunk(SJCK *ck, Sint32 nbyte, SJCK *ck1, SJCK *ck2);
 void adxsjd_decode_prep(ADX_SJD *sjd)
 {
 	SJ sji = sjd->sji;
-	void *adxb = sjd->adxb;
+	ADXB_OBJ *adxb = sjd->adxb;
 	SJCK ck, rest;
 	Sint32 hdr, n;
 	sji->vtbl->GetChunk(sji, 1, 0x1000, &ck);
@@ -169,9 +170,9 @@ void adxsjd_decode_prep(ADX_SJD *sjd)
 	sjd->stat = 2;
 }
 
-extern Sint32 ADXB_GetPcmBuf(void *adxb);
-extern void ADXB_Reset(void *adxb);
-extern void ADXB_EntryGetWrFunc_MAYBE(void *adxb, Sint32 (*func)(ADX_SJD *, Sint32 *, Sint32 *, Sint32 *), ADX_SJD *obj);
+extern Sint32 ADXB_GetPcmBuf(ADXB_OBJ *adxb);
+extern void ADXB_Reset(ADXB_OBJ *adxb);
+extern void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *adxb, Sint32 (*func)(ADX_SJD *, Sint32 *, Sint32 *, Sint32 *), ADX_SJD *obj);
 extern Sint8 *SJRBF_GetBufPtr(SJ sj);
 extern Uint32 SJRBF_GetBufSize(SJ sj);
 extern Uint32 SJRBF_GetXtrSize(SJ sj);
@@ -210,7 +211,7 @@ Sint32 adxsjd_get_wr(ADX_SJD *sjd, Sint32 *p, Sint32 *n, Sint32 *total)
 void adxsjd_decexec_end(ADX_SJD *sjd)
 {
 	SJ sji = sjd->sji;
-	void *adxb = sjd->adxb;
+	ADXB_OBJ *adxb = sjd->adxb;
 	Sint32 total = ADXB_GetTotalNumSmpl(adxb);
 	Sint32 consumed = ADXB_GetDecDtLen(adxb);
 	Sint32 n = ADXB_GetDecNumSmpl(adxb);
@@ -242,7 +243,7 @@ void adxsjd_decexec_end(ADX_SJD *sjd)
 // Status: matching
 void adxsjd_decexec_extra(ADX_SJD *sjd)
 {
-	void *adxb = sjd->adxb;
+	ADXB_OBJ *adxb = sjd->adxb;
 	Sint32 a = ADXB_GetTotalNumSmpl(adxb);
 	Sint32 b = ADXB_GetDecDtLen(adxb);
 	Sint32 n = ADXB_GetDecNumSmpl(adxb);
@@ -382,7 +383,7 @@ ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo)
 	ADX_SJD *sjd;
 	Sint8 *buf;
 	Sint32 half;
-	void *adxb;
+	ADXB_OBJ *adxb;
 	for (i = 0; i < 16; i++) {
 		if (adxsjd_obj[i].used == 0)
 			break;
@@ -429,7 +430,7 @@ ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo)
 // (Uint16)((w << 8) | (w >> 8)) over a Uint16 load reproduces (see GET16).
 void adxsjd_decexec_start(ADX_SJD *sjd)
 {
-	void *adxb = sjd->adxb;
+	ADXB_OBJ *adxb = sjd->adxb;
 	SJ sji = sjd->sji;
 	Sint32 n;
 	if (sjd->endWhenDry_MAYBE == 1 && sji->vtbl->GetNumData(sji, 1) == 0) {
@@ -460,16 +461,15 @@ void adxsjd_decexec_start(ADX_SJD *sjd)
 
 // Address: 0x0013BD60
 // Status: matching
-// Quality: stand-in (the ADXB handle is a void pointer whose format is read at the raw offset 0xA8)
 void adxsjd_decode_exec(ADX_SJD *sjd)
 {
-	void *adxb = sjd->adxb;
+	ADXB_OBJ *adxb = sjd->adxb;
 	if (ADXB_GetStat(adxb) == 0)
 		adxsjd_decexec_start(sjd);
 	ADXB_ExecHndl(adxb);
 	if (ADXB_GetStat(adxb) == 3)
 		adxsjd_decexec_end(sjd);
-	if (*(Sint16 *)((Sint8 *)adxb + 0xa8) == 10)
+	if (adxb->format == 10)
 		adxsjd_decexec_extra(sjd);
 }
 
@@ -486,7 +486,6 @@ void ADXSJD_ExecHndl(ADX_SJD *sjd)
 
 // Address: 0x0013BDF0
 // Status: matching
-// Quality: stand-in (the ADXB handle is a void pointer whose format is read at the raw offset 0xA8)
 void ADXSJD_ExecServer(void)
 {
 	Sint32 i;
@@ -494,13 +493,13 @@ void ADXSJD_ExecServer(void)
 		ADX_SJD *sjd = &adxsjd_obj[i];
 		if (sjd->used == 1) {
 			if (sjd->stat == 2) {
-				void *adxb = sjd->adxb;
+				ADXB_OBJ *adxb = sjd->adxb;
 				if (ADXB_GetStat(adxb) == 0)
 					adxsjd_decexec_start(sjd);
 				ADXB_ExecHndl(adxb);
 				if (ADXB_GetStat(adxb) == 3)
 					adxsjd_decexec_end(sjd);
-				if (*(Sint16 *)((Sint8 *)adxb + 0xa8) == 10)
+				if (adxb->format == 10)
 					adxsjd_decexec_extra(sjd);
 			} else if (sjd->stat == 1) {
 				adxsjd_decode_prep(sjd);
