@@ -5,15 +5,10 @@
 
         CODESEG
 
-; Address: 0x0017F0F0
-; Status: matching
-; Quality: stand-in (the found-byte exit ahead of strchr is written as a public proc of its own, where the runtime has a bare label)
-        public  _strchr_found_bx
-_strchr_found_bx proc
+found_bx:
         lea     eax,[edx - 1]
         pop     ebx                 ; restore ebx
         ret                         ; _cdecl return
-_strchr_found_bx endp
 
         align   16
 ; Address: 0x0017F100
@@ -39,7 +34,7 @@ str_misaligned:                     ; simple byte loop until string is aligned
         mov     cl,[edx]
         inc     edx
         cmp     cl,bl
-        je      short _strchr_found_bx
+        je      short found_bx
         test    cl,cl
         jz      short retnull_bx
         test    edx,3               ; now aligned ?
