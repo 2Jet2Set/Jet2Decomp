@@ -15,8 +15,8 @@ extern Sint32 ADX_DecodeInfo(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fm
 extern Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg);
 extern Sint32 ADX_DecodeInfoExLoop_MAYBE(Uint8 *buf, Sint32 siz, void *a, void *b, void *c, void *d, void *e, void *f, void *g);
 extern void ADXPD_SetCoef(void *pd, Sint32 sfreq, Sint32 coef);
-extern void ADXPD_EntryMono(void *pd, Sint32 a, Sint32 n, Sint16 *buf);
-extern void ADXPD_EntrySte(void *pd, Sint32 a, Sint32 n, Sint16 *buf0, Sint16 *buf1);
+extern void ADXPD_EntryMono(void *pd, Sint8 *a, Sint32 n, Sint16 *buf);
+extern void ADXPD_EntrySte(void *pd, Sint8 *a, Sint32 n, Sint16 *buf0, Sint16 *buf1);
 extern void ADXPD_Start(void *pd);
 extern void *ADXPD_Create(void);
 extern void ADXPD_Destroy(void *pd);
@@ -42,7 +42,7 @@ void ADXB_Init(void)
 
 // Address: 0x00142570
 // Status: matching
-Sint32 AdxbGetWr(ADXB_OBJ *b, Sint32 *p, Sint32 *n, Sint32 *total)
+Sint8 *AdxbGetWr(ADXB_OBJ *b, Sint32 *p, Sint32 *n, Sint32 *total)
 {
 	*p = b->wrofst;
 	*n = b->pcmhalf - b->wrofst;
@@ -139,7 +139,7 @@ Sint32 ADXB_DecodeHeader(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 
 // Address: 0x00142810
 // Status: matching
-void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *b, Sint32 (*func)(ADXB_OBJ *, Sint32 *, Sint32 *, Sint32 *), ADXB_OBJ *obj)
+void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *b, Sint8 *(*func)(ADXB_OBJ *, Sint32 *, Sint32 *, Sint32 *), ADXB_OBJ *obj)
 {
 	b->getwr = func;
 	b->getwr_obj = obj;
@@ -147,7 +147,7 @@ void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *b, Sint32 (*func)(ADXB_OBJ *, Sint32 *,
 
 // Address: 0x00142830
 // Status: matching
-Sint32 ADXB_GetPcmBuf(ADXB_OBJ *b)
+Sint8 *ADXB_GetPcmBuf(ADXB_OBJ *b)
 {
 	return b->pcmbuf;
 }
@@ -243,7 +243,7 @@ Sint32 ADXB_GetStat(ADXB_OBJ *b)
 // Address: 0x00142940
 // Status: matching
 // The last clear comes after the if, and VC7 copies it into both arms: the zero then has enough uses for a register.
-void ADXB_EntryData(ADXB_OBJ *b, Sint32 a, Sint32 n)
+void ADXB_EntryData(ADXB_OBJ *b, Sint8 *a, Sint32 n)
 {
 	b->decdtlen = 0;
 	b->decnsmpl = 0;
@@ -445,7 +445,7 @@ void ADXB_ExecHndl(ADXB_OBJ *b)
 
 // Address: 0x00142D80
 // Status: matching
-ADXB_OBJ *ADXB_Create(Sint32 a, Sint32 b, Sint32 c, Sint32 d)
+ADXB_OBJ *ADXB_Create(Sint32 a, Sint8 *b, Sint32 c, Sint32 d)
 {
 	Sint32 i;
 	ADXB_OBJ *p;
@@ -469,7 +469,7 @@ ADXB_OBJ *ADXB_Create(Sint32 a, Sint32 b, Sint32 c, Sint32 d)
 	p->pcmbuf = b;
 	p->pcmhalf = c;
 	p->pcmstride = d;
-	p->getwr = (Sint32 (*)(ADXB_OBJ *, Sint32 *, Sint32 *, Sint32 *))AdxbGetWr;
+	p->getwr = AdxbGetWr;
 	p->getwr_obj = p;
 	p->addwr = (void (*)(ADXB_OBJ *, Sint32, Sint32))AdxbAddWr;
 	p->addwr_obj = p;
