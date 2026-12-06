@@ -31,17 +31,17 @@ struct CSysTeleporterManager {
 	virtual ~CSysTeleporterManager();
 
 	// Called by CPlayer::CPlayer (PlayerHelpers)
-	void * AddMember();
+	TeleporterMember * AddMember();
 	// Called by CPlayer::~CPlayer
-	void UnlinkMember(void * memberToUnlink);
+	void UnlinkMember(TeleporterMember * member);
 	// Defined in JSRF/EventPlayerTypes
 	void calledDuringExec0Default();
 	// Called by CMission::FreeBinData (CMission)
-	void freeTeleporter(void * teleporterToFree);
+	void freeTeleporter(Teleporter * teleporter);
 	// Makes a teleporter from the mission bin record (0x60 bytes); called by CMission::runNonblockingCmd
-	void * AddTeleporter(void * teleporterSource);
+	Teleporter * AddTeleporter(TeleporterSource * source);
 	// The body is CSysPortalManager::SetMemberLine's, folded with it
-	void SetMemberLine(struct TeleporterMember * member, D3DVECTOR * previous, D3DVECTOR * position);
+	void SetMemberLine(TeleporterMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 
 };
 

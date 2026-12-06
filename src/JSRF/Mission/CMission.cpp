@@ -4943,7 +4943,7 @@ void CMission::FreeBinData() {
 	if (teleportersAllocated != NULL) {
 		for (UINT i = 0; i < layout->teleporters.count; i++) {
 			if (teleportersAllocated[i] != 0) {
-				g_TeleporterManager.freeTeleporter((void *)teleportersAllocated[i]);
+				g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[i]);
 			}
 		}
 		delete teleportersAllocated;
@@ -9177,7 +9177,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	case 124:
 		if (teleportersAllocated[cmd->args[0].i] != 0) {
-			g_TeleporterManager.freeTeleporter((void *)teleportersAllocated[cmd->args[0].i]);
+			g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[cmd->args[0].i]);
 		}
 		teleportersAllocated[cmd->args[0].i] = (DWORD)g_TeleporterManager.AddTeleporter(
 			&((TeleporterSource *)layout->teleporters.offset.p)[cmd->args[0].i]);
@@ -9185,7 +9185,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	case 125:
 		if (teleportersAllocated[cmd->args[0].i] != 0) {
-			g_TeleporterManager.freeTeleporter((void *)teleportersAllocated[cmd->args[0].i]);
+			g_TeleporterManager.freeTeleporter((Teleporter *)teleportersAllocated[cmd->args[0].i]);
 			teleportersAllocated[cmd->args[0].i] = 0;
 		}
 		WriteListenerFlags(cmd);

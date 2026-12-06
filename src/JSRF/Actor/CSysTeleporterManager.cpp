@@ -16,8 +16,7 @@ add member, remove member, exec, scalar deleting destructor.
 // Status: matching
 // Adds a teleporter: two planes through the corners of the gate (MakeTriangle
 // makes a plane from three points) and the run behind it; returns it.
-void * CSysTeleporterManager::AddTeleporter(void * teleporterSource) {
-	TeleporterSource * source = (TeleporterSource *)teleporterSource;
+Teleporter * CSysTeleporterManager::AddTeleporter(TeleporterSource * source) {
 	Teleporter * teleporter = (Teleporter *)operator new(sizeof(Teleporter));
 	MakeTriangle((float *)&teleporter->a, &source->corners[0].x, &source->corners[3].x, &source->corners[2].x);
 	MakeTriangle((float *)&teleporter->b, &source->corners[0].x, &source->corners[2].x, &source->corners[1].x);
@@ -34,8 +33,7 @@ void * CSysTeleporterManager::AddTeleporter(void * teleporterSource) {
 // Address: 0x0001DEA0
 // Status: matching
 // Removes a teleporter.
-void CSysTeleporterManager::freeTeleporter(void * teleporterToFree) {
-	Teleporter * teleporter = (Teleporter *)teleporterToFree;
+void CSysTeleporterManager::freeTeleporter(Teleporter * teleporter) {
 	*teleporter->prevNext = teleporter->next;
 	if (teleporter->next != NULL) {
 		teleporter->next->prevNext = teleporter->prevNext;
@@ -48,7 +46,7 @@ void CSysTeleporterManager::freeTeleporter(void * teleporterToFree) {
 // Address: 0x0001E0D0
 // Status: matching
 // Adds a member (CPlayer::CPlayer keeps it).
-void * CSysTeleporterManager::AddMember() {
+TeleporterMember * CSysTeleporterManager::AddMember() {
 	TeleporterMember * member = new TeleporterMember;
 	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
 	MakeSegment((float *)&member->line, (float *)&zero, (float *)&zero);
@@ -62,11 +60,10 @@ void * CSysTeleporterManager::AddMember() {
 
 // Address: 0x0001DEF0
 // Status: matching
-// Symbol: ?UnlinkMember@CSysTeleporterManager@@QAEXPAX@Z
+// Symbol: ?UnlinkMember@CSysTeleporterManager@@QAEXPAUTeleporterMember@@@Z
 // Removes a member. The portal and death warp managers have the same method
 // (CSysPortalManager, CSysDeathWarpManager); the linker keeps this copy for all three.
-void CSysTeleporterManager::UnlinkMember(void * memberToUnlink) {
-	TeleporterMember * member = (TeleporterMember *)memberToUnlink;
+void CSysTeleporterManager::UnlinkMember(TeleporterMember * member) {
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
 		member->next->prevNext = member->prevNext;
