@@ -64,7 +64,7 @@ __declspec(align(16)) float g_identityFloats[16] = {
 };
 
 // Address: 0x0022E600
-float** g_lpMMatrixLookAt = (float* *)&g_identityFloats;
+float * g_lpMMatrixLookAt = g_identityFloats;
 
 // Address: 0x0022E604
 float g_one_MAYBE = 1.0f;
