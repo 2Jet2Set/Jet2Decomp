@@ -36,15 +36,14 @@ static void *pMyUnhandledExceptionFilter = &_CxxUnhandledExceptionFilter;
 /* Does this catch clause accept the thrown type's conversion? */
 // Address: 0x0017db30
 // Status: matching
-// Quality: stand-in (the property and adjective bits are tested as bare numbers where ehdata.h's CT_, HT_ and TI_ names belong)
 static int TypeMatch(HandlerType *pCatch, CatchableType *pCatchable, ThrowInfo *pThrow) {
     if (HT_IS_TYPE_ELLIPSIS(*pCatch)) return 1;
-    if (pCatch->pType != pCatchable->pType
-        && strcmp(pCatch->pType->name, pCatchable->pType->name) != 0)
+    if (HT_PTD(*pCatch) != CT_PTD(*pCatchable)
+        && strcmp(HT_NAME(*pCatch), CT_NAME(*pCatchable)) != 0)
         return 0;
-    return (!(pCatchable->properties & 2) || (pCatch->adjectives & 8))
-        && (!(pThrow->attributes & 1) || (pCatch->adjectives & 1))
-        && (!(pThrow->attributes & 2) || (pCatch->adjectives & 2));
+    return (!CT_BYREFONLY(*pCatchable) || HT_ISREFERENCE(*pCatch))
+        && (!THROW_ISCONST(*pThrow) || HT_ISCONST(*pCatch))
+        && (!THROW_ISVOLATILE(*pThrow) || HT_ISVOLATILE(*pCatch));
 }
 
 /* During unwinding, a C++ exception from an unwind action terminates. */
@@ -239,50 +238,49 @@ static void *CallCatchBlock(EHExceptionRecord *pExcept, EHRegistrationNode *pRN,
 /* Copy or construct the catch parameter from the thrown object. */
 // Address: 0x0017de8d
 // Status: matching
-// Quality: stand-in (the adjective and property bits are bare numbers where ehdata.h's names belong, and the catch buffer is at the raw frame offset 12)
 static void BuildCatchObject(EHExceptionRecord *pExcept, void *pRN, HandlerType *pCatch,
                              CatchableType *pConv) {
     if (HT_IS_TYPE_ELLIPSIS(*pCatch)
-        || (!pCatch->dispCatchObj && !(pCatch->adjectives & 0x80000000)))
+        || (!HT_DISPCATCH(*pCatch) && !HT_ISCOMPLUSEH(*pCatch)))
         return;
     void **pCatchBuffer;
-    if (pCatch->adjectives & 0x80000000)
+    if (HT_ISCOMPLUSEH(*pCatch))
         pCatchBuffer = (void **)pRN;
     else
-        pCatchBuffer = (void **)((char *)pRN + 12 + pCatch->dispCatchObj);
+        pCatchBuffer = (void **)OffsetToAddress(HT_DISPCATCH(*pCatch), pRN);
     __try {
-        if (pCatch->adjectives & 8) {
+        if (HT_ISREFERENCE(*pCatch)) {
             if (_ValidateRead(PER_PEXCEPTOBJ(pExcept)) && _ValidateWrite(pCatchBuffer)) {
                 *pCatchBuffer = PER_PEXCEPTOBJ(pExcept);
-                *pCatchBuffer = AdjustPointer(*pCatchBuffer, pConv->thisDisplacement);
+                *pCatchBuffer = AdjustPointer(*pCatchBuffer, CT_THISDISP(*pConv));
             } else {
                 _inconsistency();
             }
-        } else if (pConv->properties & 1) {
+        } else if (CT_ISSIMPLETYPE(*pConv)) {
             if (_ValidateRead(PER_PEXCEPTOBJ(pExcept)) && _ValidateWrite(pCatchBuffer)) {
-                memmove(pCatchBuffer, PER_PEXCEPTOBJ(pExcept), pConv->sizeOrOffset);
-                if (pConv->sizeOrOffset == sizeof(void *) && *pCatchBuffer != 0)
-                    *pCatchBuffer = AdjustPointer(*pCatchBuffer, pConv->thisDisplacement);
+                memmove(pCatchBuffer, PER_PEXCEPTOBJ(pExcept), CT_SIZE(*pConv));
+                if (CT_SIZE(*pConv) == sizeof(void *) && *pCatchBuffer != 0)
+                    *pCatchBuffer = AdjustPointer(*pCatchBuffer, CT_THISDISP(*pConv));
             } else {
                 _inconsistency();
             }
         } else {
-            if (pConv->copyFunction == 0) {
+            if (CT_COPYFUNC(*pConv) == 0) {
                 if (_ValidateRead(PER_PEXCEPTOBJ(pExcept)) && _ValidateWrite(pCatchBuffer)) {
-                    memmove(pCatchBuffer, AdjustPointer(PER_PEXCEPTOBJ(pExcept), pConv->thisDisplacement),
-                            pConv->sizeOrOffset);
+                    memmove(pCatchBuffer, AdjustPointer(PER_PEXCEPTOBJ(pExcept), CT_THISDISP(*pConv)),
+                            CT_SIZE(*pConv));
                 } else {
                     _inconsistency();
                 }
             } else {
                 if (_ValidateRead(PER_PEXCEPTOBJ(pExcept)) && _ValidateWrite(pCatchBuffer)
-                    && _ValidateExecute((int (__stdcall *)())pConv->copyFunction)) {
-                    if (pConv->properties & 4)
-                        _CallMemberFunction0((char *)pCatchBuffer, pConv->copyFunction,
-                                             AdjustPointer(PER_PEXCEPTOBJ(pExcept), pConv->thisDisplacement), 1);
+                    && _ValidateExecute((int (__stdcall *)())CT_COPYFUNC(*pConv))) {
+                    if (CT_HASVB(*pConv))
+                        _CallMemberFunction0((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
+                                             AdjustPointer(PER_PEXCEPTOBJ(pExcept), CT_THISDISP(*pConv)), 1);
                     else
-                        _CallMemberFunction0((char *)pCatchBuffer, pConv->copyFunction,
-                                             AdjustPointer(PER_PEXCEPTOBJ(pExcept), pConv->thisDisplacement));
+                        _CallMemberFunction0((char *)pCatchBuffer, CT_COPYFUNC(*pConv),
+                                             AdjustPointer(PER_PEXCEPTOBJ(pExcept), CT_THISDISP(*pConv)));
                 } else {
                     _inconsistency();
                 }
