@@ -12,14 +12,15 @@ own data comes out; EffectModels and EffectView follow.
 // Status: matching
 // Sets up effect directories and clears the shared ownership tables. The
 // 25-entry table is cleared by a counted loop (memset gives the wrong
-// register order for rep stosd).
+// register order for rep stosd). Of the shared records, indexed by record
+// id (to 0x87), only the first 25 are cleared, one per effect file.
 void FileManager::SetupEffectDirectories() {
 	this->effectFileBuf = 0;
 	for (int i = 0; i < 25; i++) this->effectQueued[i] = 0;
 	CacheCreateDirectory("D:\\Media\\Effect\\");
 	CacheCreateDirectory("D:\\Media\\Sounds\\");
 	CacheCreateDirectory("D:\\Media\\Sounds\\SE\\");
-	memset(g_effectSharedRecords, 0, sizeof(g_effectSharedRecords)); memset(g_effectFileStates, 0, sizeof(g_effectFileStates));
+	memset(g_effectSharedRecords, 0, 25 * sizeof(EffectRecordList)); memset(g_effectFileStates, 0, sizeof(g_effectFileStates));
 }
 
 // Address: 0x000367C0
@@ -272,9 +273,4 @@ int g_effectReadState_MAYBE = 0;
 EffectFileState g_effectFileStates[25] = { 0 };
 
 // Address: 0x00230F60
-EffectRecordList g_effectSharedRecords[25] = { 0 };
-
-// Address: 0x00231028
-// Layout: stand-in (0x380 bytes of this object's .bss that no code reads, behind the shared records; what they
-// are is not known)
-BYTE g_effectScratch_MAYBE[0x380] = { 0 };
+EffectRecordList g_effectSharedRecords[137] = { 0 };

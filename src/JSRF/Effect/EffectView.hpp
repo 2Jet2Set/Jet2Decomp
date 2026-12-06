@@ -40,7 +40,7 @@ struct EffectKind {
 	float scale;
 };
 extern EffectFileState g_effectFileStates[25];
-extern EffectRecordList g_effectSharedRecords[25];
+extern EffectRecordList g_effectSharedRecords[137];
 extern int * g_effectRecordIds[25];
 extern char * g_effectPaths[25];
 extern char g_effectPathBuffer[260];
