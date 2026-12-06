@@ -40,33 +40,31 @@ void __stdcall USBD_DeviceAbortEnum(URB *Urb, IUsbDevice *Device);
 
 // Address: 0x001BF6A3
 // Status: matching
-// Quality: stand-in (the unused node type and the no-link index are bare numbers)
 IUsbDevice::IUsbDevice()
 {
-    m_Type = 0xFF;
-    m_Parent = 0x80;
-    m_FirstChild = 0x80;
-    m_Sibling = 0x80;
+    m_Type = UDN_TYPE_UNUSED;
+    m_Parent = UDN_INVALID_NODE_INDEX;
+    m_FirstChild = UDN_INVALID_NODE_INDEX;
+    m_Sibling = UDN_INVALID_NODE_INDEX;
 }
 
 // Address: 0x001BF6B5
 // Status: matching
-// Quality: stand-in (the unused node type is a bare number)
 void CDeviceTree::FreeDevice(IUsbDevice *Device)
 {
     UCHAR index = (UCHAR)(Device - m_Devices);
 
-    m_Devices[index].m_Type = 0xFF;
+    m_Devices[index].m_Type = UDN_TYPE_UNUSED;
     m_Devices[index].m_NextFree = m_FirstFree;
     m_FirstFree = index;
 }
 
 // Address: 0x001BF6E7
 // Status: matching
-// Quality: stand-in (the no-link index is a bare number, and the accessor is an inline defined behind its callers)
+// Quality: stand-in (the accessor is an inline defined behind its callers)
 inline IUsbDevice *IUsbDevice::GetParent() const
 {
-    if (m_Parent != 0x80) {
+    if (m_Parent != UDN_INVALID_NODE_INDEX) {
         return &g_DeviceTree.m_Devices[m_Parent];
     }
     return NULL;
@@ -74,10 +72,10 @@ inline IUsbDevice *IUsbDevice::GetParent() const
 
 // Address: 0x001BF6FE
 // Status: matching
-// Quality: stand-in (the no-link index is a bare number, and the accessor is an inline defined behind its callers)
+// Quality: stand-in (the accessor is an inline defined behind its callers)
 inline IUsbDevice *IUsbDevice::GetFirstChild() const
 {
-    if (m_FirstChild != 0x80) {
+    if (m_FirstChild != UDN_INVALID_NODE_INDEX) {
         return &g_DeviceTree.m_Devices[m_FirstChild];
     }
     return NULL;
@@ -85,10 +83,10 @@ inline IUsbDevice *IUsbDevice::GetFirstChild() const
 
 // Address: 0x001BF715
 // Status: matching
-// Quality: stand-in (the no-link index is a bare number, and the accessor is an inline defined behind its callers)
+// Quality: stand-in (the accessor is an inline defined behind its callers)
 inline IUsbDevice *IUsbDevice::GetSibling() const
 {
-    if (m_Sibling != 0x80) {
+    if (m_Sibling != UDN_INVALID_NODE_INDEX) {
         return &g_DeviceTree.m_Devices[m_Sibling];
     }
     return NULL;
@@ -96,13 +94,12 @@ inline IUsbDevice *IUsbDevice::GetSibling() const
 
 // Address: 0x001BF72C
 // Status: matching
-// Quality: stand-in (node types, the enumeration stage and the timer reason are bare numbers)
 void IUsbDevice::DeviceConnected(UCHAR PortNumber, UCHAR RetryCount)
 {
     IUsbDevice *device = g_DeviceTree.AllocDevice();
 
     if (device) {
-        device->m_Type = 0xFE;
+        device->m_Type = UDN_TYPE_PENDING_ENUM;
         device->m_PortNumber = PortNumber;
         device->m_NextPending = NULL;
         device->m_HostController = m_HostController;
@@ -123,14 +120,14 @@ void IUsbDevice::DeviceConnected(UCHAR PortNumber, UCHAR RetryCount)
             }
         } else {
             LARGE_INTEGER due;
-            device->m_Type = 0xFD;
+            device->m_Type = UDN_TYPE_ENUMERATING;
             g_DeviceTree.m_RetryCount = RetryCount;
             g_DeviceTree.m_InProgress = TRUE;
             g_DeviceTree.m_DeviceRemoved = FALSE;
             g_DeviceTree.m_CurrentEnum = device;
-            g_DeviceTree.m_EnumStage = 0x80;
+            g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_PRE0;
             device->m_Address = 0;
-            g_DeviceTree.m_TimerReason = 0;
+            g_DeviceTree.m_TimerReason = USBD_TIMER_REASON_STAGE0;
             due.QuadPart = -1000000;
             KeSetTimer(&g_DeviceTree.m_EnumTimer, due, &g_DeviceTree.m_EnumDpc);
         }
@@ -143,26 +140,25 @@ void __stdcall USBD_SetEnumWatchDog(void)
 {
     LARGE_INTEGER due;
 
-    g_DeviceTree.m_TimerReason = 1;
+    g_DeviceTree.m_TimerReason = USBD_TIMER_REASON_WATCHDOG;
     due.QuadPart = -50000000;
     KeSetTimer(&g_DeviceTree.m_EnumTimer, due, &g_DeviceTree.m_EnumDpc);
 }
 
 // Address: 0x001BF815
 // Status: matching
-// Quality: stand-in (the stage and USBD_STATUS_LOWSPEED are bare numbers)
 void __stdcall USBD_DeviceEnumStagePre1(LONG Status, PVOID Context)
 {
     LARGE_INTEGER due;
 
-    g_DeviceTree.m_EnumStage = 0x81;
-    if (Status < 0) {
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_PRE1;
+    if (USBD_ERROR(Status)) {
         USBD_DeviceAbortEnum(NULL, (IUsbDevice *)Context);
     } else {
-        if (Status == 0x1000000) {
-            ((IUsbDevice *)Context)->m_PortNumber |= 0x80;
+        if (Status == USBD_STATUS_LOWSPEED) {
+            ((IUsbDevice *)Context)->m_PortNumber |= UDN_LOWSPEED_PORT;
         }
-        g_DeviceTree.m_TimerReason = 2;
+        g_DeviceTree.m_TimerReason = USBD_TIMER_REASON_CONTINUE_STAGE1;
         due.QuadPart = -100000;
         KeSetTimer(&g_DeviceTree.m_EnumTimer, due, &g_DeviceTree.m_EnumDpc);
     }
@@ -170,14 +166,13 @@ void __stdcall USBD_DeviceEnumStagePre1(LONG Status, PVOID Context)
 
 // Address: 0x001BF866
 // Status: matching
-// Quality: stand-in (the stage and the timer reason are bare numbers)
 void __stdcall USBD_DeviceEnumStagePre4(URB *Urb, IUsbDevice *Device)
 {
     LARGE_INTEGER due;
 
     due.QuadPart = -20000;
-    g_DeviceTree.m_EnumStage = 0x84;
-    g_DeviceTree.m_TimerReason = 3;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_PRE4;
+    g_DeviceTree.m_TimerReason = USBD_TIMER_REASON_CONTINUE_STAGE4;
     KeSetTimer(&g_DeviceTree.m_EnumTimer, due, &g_DeviceTree.m_EnumDpc);
 }
 
@@ -220,17 +215,15 @@ void __fastcall USBD_FreeUsbAddress(USBD_HOST_CONTROLLER *HostController, UCHAR 
 
 // Address: 0x001BF8F6
 // Status: matching
-// Quality: stand-in (the host controller is reached by a raw offset back from the HCD extension)
 extern "C" void __stdcall USBD_DeviceConnected(PVOID HcdExtension, ULONG PortNumber)
 {
-    USBD_HOST_CONTROLLER *hc = (USBD_HOST_CONTROLLER *)((UCHAR *)HcdExtension - 0x18);
+    USBD_HOST_CONTROLLER *hostController = USBD_HostControllerFromHCDExtension(HcdExtension);
 
-    hc->RootHub->DeviceConnected((UCHAR)PortNumber, 5);
+    hostController->RootHub->DeviceConnected((UCHAR)PortNumber, 5);
 }
 
 // Address: 0x001BF90B
 // Status: matching
-// Quality: stand-in (the root hub's node type is a bare number)
 void __stdcall USBD_DeviceEnumStage0(void)
 {
     IUsbDevice *device = g_DeviceTree.m_CurrentEnum;
@@ -240,12 +233,12 @@ void __stdcall USBD_DeviceEnumStage0(void)
     if (g_DeviceTree.m_DeviceRemoved) {
         USBD_DeviceAbortEnum(NULL, device);
     } else {
-        g_DeviceTree.m_EnumStage = 0;
+        g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_0;
         parent = device->GetParent();
-        if (parent->m_Type == 0) {
-            HCD_ResetRootHubPort(hcd, device->m_PortNumber & 0x7F, USBD_DeviceEnumStagePre1, device);
+        if (parent->m_Type == UDN_TYPE_ROOT_HUB) {
+            HCD_ResetRootHubPort(hcd, (UCHAR)(device->m_PortNumber & ~UDN_LOWSPEED_PORT), USBD_DeviceEnumStagePre1, device);
         } else {
-            USBHUB_DisableResetPort(parent, device->m_PortNumber & ~0x80, device, FALSE);
+            USBHUB_DisableResetPort(parent, device->m_PortNumber & ~UDN_LOWSPEED_PORT, device, FALSE);
         }
     }
 }
@@ -260,7 +253,6 @@ void IUsbDevice::ResetComplete(LONG status, PVOID Context)
 
 // Address: 0x001BF972
 // Status: matching
-// Quality: stand-in (node types are bare numbers)
 void IUsbDevice::RemoveComplete()
 {
     IUsbDevice *parent;
@@ -271,7 +263,7 @@ void IUsbDevice::RemoveComplete()
             XdReportDeviceInsertionRemoval(type, m_ExternalPort, FALSE);
         }
     }
-    if (m_Type == 5) {
+    if (m_Type == UDN_TYPE_INTERFACE) {
         parent = GetParent();
         if (!parent->RemoveChild(this)) {
             USBD_FreeUsbAddress(parent->m_HostController, parent->m_Address);
@@ -285,10 +277,9 @@ void IUsbDevice::RemoveComplete()
 
 // Address: 0x001BF9E8
 // Status: matching
-// Quality: stand-in (the composite node type is a bare number)
 void __stdcall USBD_CompleteDeviceDisconnected(IUsbDevice *Device)
 {
-    if (Device->m_Type == 4) {
+    if (Device->m_Type == UDN_TYPE_COMPOSITE_FUNCTION) {
         IUsbDevice *child = Device->GetFirstChild();
         while (child) {
             IUsbDevice *next = child->GetSibling();

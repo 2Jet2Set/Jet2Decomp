@@ -10,10 +10,6 @@ extern "C" {
 __declspec(dllimport) LONG __stdcall KeDelayExecutionThread(char WaitMode, BOOLEAN Alertable, LARGE_INTEGER *Interval);
 }
 
-#define HC_CONTROL_INTERRUPT_ROUTING 0x100
-#define HC_COMMAND_OWNERSHIP_CHANGE_REQUEST 0x8
-#define HC_STATE_RESUME 0x40
-
 #pragma code_seg(".XPPCINIT")
 // Address: 0x001BD56B
 // Status: matching
@@ -25,30 +21,29 @@ extern "C" ULONG __stdcall OHCD_DevSysCheckHardware(OHCD_DEVICE_EXTENSION *Devic
 
 // Address: 0x001BD576
 // Status: matching
-// Quality: stand-in (the controller's states and the remote wakeup bit are bare numbers beside three named ones)
 extern "C" void __stdcall OHCD_DevSysTakeControl(OHCD_DEVICE_EXTENSION *DeviceExtension)
 {
     volatile OHCI_OPERATIONAL_REGISTERS *registers = DeviceExtension->OperationalRegisters;
-    ULONG control = registers->HcControl.ul;
-    ULONG state;
+    HC_CONTROL_REGISTER control;
+    HC_COMMAND_STATUS commandStatus;
     LARGE_INTEGER interval;
 
-    if (HC_CONTROL_INTERRUPT_ROUTING & control) {
-        ULONG commandStatus = registers->HcCommandStatus.ul;
-        volatile OHCI_OPERATIONAL_REGISTERS *current;
-
-        commandStatus |= HC_COMMAND_OWNERSHIP_CHANGE_REQUEST;
-        registers->HcCommandStatus.ul = commandStatus;
-        current = DeviceExtension->OperationalRegisters;
-        while (HC_CONTROL_INTERRUPT_ROUTING & current->HcControl.ul) {
+    control.ul = registers->HcControl.ul;
+    if (control.InterruptRouting) {
+        commandStatus.ul = registers->HcCommandStatus.ul;
+        commandStatus.OwnershipChangeRequest = 1;
+        registers->HcCommandStatus.ul = commandStatus.ul;
+        registers = DeviceExtension->OperationalRegisters;
+        while (registers->HcControl.InterruptRouting) {
         }
     } else {
-        state = (control >> 6) & 3;
-        if (state != 0 && state != 2) {
-            registers->HcControl.ul = (control & ~0x80) | HC_STATE_RESUME;
+        if (control.HostControllerFunctionalState != HC_OPSTATE_USB_RESET
+            && control.HostControllerFunctionalState != HC_OPSTATE_USB_OPERATIONAL) {
+            control.HostControllerFunctionalState = HC_OPSTATE_USB_RESUME;
+            registers->HcControl.ul = control.ul;
             interval.QuadPart = -200000;
             KeDelayExecutionThread(0, FALSE, &interval);
         }
     }
 }
-#pragma code_seg(".XPPCODE")
+
