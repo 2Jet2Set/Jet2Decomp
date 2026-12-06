@@ -40,9 +40,7 @@ HRESULT __stdcall PackDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * cont
 
 
 #include "MMath.hpp"
-unsigned int * __stdcall MMath_ExportLibrary();
 #include "MMatrix.hpp"
-struct SMVersion * __stdcall MMatrix_ExportLibrary();
 float __cdecl fmax(float a, float b);
 float __cdecl FloatPow(float x, float exponent);
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * vector, float scalar);

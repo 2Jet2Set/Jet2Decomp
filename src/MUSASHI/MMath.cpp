@@ -73,11 +73,7 @@ float g_one_MAYBE = 1.0f;
 // Address: 0x00264BA4
 MGLSINCOS * s_lpSinCosTable = 0;
 // Address: 0x00264BA8
-unsigned int g_dwMMathVersion = 0;
-// Address: 0x00264BAC
-MGLSINCOS * g_lpSinCosTable = 0;
-// Address: 0x00264BB0
-unsigned int g_scratchStateCopy_MAYBE = 0;
+SMMathExport g_MMathExport = { 0 };
 // Address: 0x00264BB4
 float g_floatResults[8] = { 0 };
 // Address: 0x00264BD4
@@ -764,11 +760,11 @@ void __cdecl UninitializeSinCos() {
 
 // Address: 0x0014CAF0
 // Status: matching
-unsigned int * __stdcall MMath_ExportLibrary() {
-	g_lpSinCosTable = s_lpSinCosTable;
-	g_dwMMathVersion = 0x200;
-	g_scratchStateCopy_MAYBE = g_scratchState_MAYBE;
-	return &g_dwMMathVersion;
+SMVersion * __stdcall MMath_ExportLibrary() {
+	g_MMathExport.m_lpSinCosTable = s_lpSinCosTable;
+	g_MMathExport.version.m_dwVersion = 0x200;
+	g_MMathExport.m_scratchState_MAYBE = g_scratchState_MAYBE;
+	return &g_MMathExport.version;
 }
 
 // Address: 0x0014CB20
