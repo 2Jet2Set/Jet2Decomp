@@ -234,12 +234,7 @@ float g_counterPlaces_MAYBE[3] = {
 };
 
 // Address: 0x00220928
-float g_gaugeOffsets[4][2] = { { 395.0f, 42.0f }, { 395.0f, 42.0f }, { 329.0f, 29.0f }, { 436.0f, 422.0f } };
-
-// Address: 0x00220948
-float g_fillBarPlaces_MAYBE[4] = {
-	436.0f, 422.0f, 436.0f, 422.0f
-};
+float g_gaugeOffsets[6][2] = { { 395.0f, 42.0f }, { 395.0f, 42.0f }, { 329.0f, 29.0f }, { 436.0f, 422.0f }, { 436.0f, 422.0f }, { 436.0f, 422.0f } };
 
 // Address: 0x00220958
 float g_platePosX_MAYBE = 497.0f;

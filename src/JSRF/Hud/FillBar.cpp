@@ -13,7 +13,7 @@ handler 0x00189C48 serves its constructor and its destructor).
 // copy of its result); the outline comes before the fill, whose corners are float assignments
 // (the y values stay on the x87 stack across the texture coordinates).
 // Makes the two quad objects and the three quads of the bar (frame, fill, cap) and the four
-// vertices of the outline at the place of the tables g_fillBarPlaces_MAYBE and following. Without a quad
+// vertices of the outline at the gauge places 4 and 5. Without a quad
 // object (g_drawFactory refuses) the action deletes itself. Owner selectors 2 and 3 return
 // float bits through eax; reinterpret the local result before storing the float member.
 // This also reproduces the stores to a reused argument slot in the original.
