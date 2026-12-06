@@ -534,7 +534,6 @@ void WINAPI D3DDevice_SetVertexData2f(
 
 // Address: 0x00199640
 // Status: matching
-// Quality: stand-in (the push pointer is a plain DWORD * cast to volatile at each store, where the library declares it PPUSH)
 extern "C"
 void WINAPI D3DDevice_SetVertexData4f(
     INT Register,
@@ -545,15 +544,11 @@ void WINAPI D3DDevice_SetVertexData4f(
 {
     D3D::CDevice *pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    ((volatile DWORD *)pPush)[0] = PUSHER_METHOD((Register == D3DVSDE_VERTEX)
-                                       ? NV097_SET_VERTEX4F
-                                       : NV097_SET_VERTEX_DATA4F_M(Register), 4);
-    ((volatile DWORD *)pPush)[1] = *(DWORD *)&a;
-    ((volatile DWORD *)pPush)[2] = *(DWORD *)&b;
-    ((volatile DWORD *)pPush)[3] = *(DWORD *)&c;
-    ((volatile DWORD *)pPush)[4] = *(DWORD *)&d;
+    Push4f(pPush, (Register == D3DVSDE_VERTEX)
+                      ? NV097_SET_VERTEX4F
+                      : NV097_SET_VERTEX_DATA4F_M(Register), a, b, c, d);
 
     pDevice->EndPush(pPush + 5);
 }

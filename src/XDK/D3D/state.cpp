@@ -787,7 +787,6 @@ extern BYTE g_SlotMapping[];
 
 // Address: 0x0018F060
 // Status: matching
-// Quality: stand-in (the push pointer is a plain DWORD * cast to volatile at each store, where the library declares it PPUSH)
 extern "C"
 VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
     DWORD Stage,
@@ -803,7 +802,7 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
     DWORD mapToStage = Value;
     DWORD texgenMode = NV097_SET_TEXGEN_S_V_DISABLE;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Now specifically handle texgens:
 
@@ -818,7 +817,7 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
 
         // Stomp the texture coordinate with (0, 0, 0, 1).
 
-        Push1V(pPush, NV097_SET_VERTEX_DATA4UB(SLOT_TEXTURE0 + Stage), 0xff000000);
+        Push1(pPush, NV097_SET_VERTEX_DATA4UB(SLOT_TEXTURE0 + Stage), 0xff000000);
         pPush += 2;
 
         switch (texGen)
@@ -857,10 +856,10 @@ VOID WINAPI D3DDevice_SetTextureState_TexCoordIndex(
 
     // Set S, T, and R all to the same mode.  We leave Q disabled:
 
-    ((volatile DWORD *)pPush)[0] = PUSHER_METHOD(NV097_SET_TEXGEN_S(Stage), 3);
-    ((volatile DWORD *)pPush)[1] = texgenMode;
-    ((volatile DWORD *)pPush)[2] = texgenMode;
-    ((volatile DWORD *)pPush)[3] = texgenMode;
+    pPush[0] = PUSHER_METHOD(NV097_SET_TEXGEN_S(Stage), 3);
+    pPush[1] = texgenMode;
+    pPush[2] = texgenMode;
+    pPush[3] = texgenMode;
     pDevice->EndPush(pPush + 4);
 
     pDevice->m_TexGenInverseNeeded &= ~(1 << Stage);
