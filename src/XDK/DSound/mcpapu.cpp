@@ -562,16 +562,11 @@ void CMcpxAPU::HandleFETrap(void)
     SetFrontEndState(MCPX_FE_STATE_FREE_RUNNING);
 }
 
-// Resets the audio processors after a delta panic and restores their state.
-// The encode processor reset is a pair of stores into the
-// scratch memory and the EP/GP register banks (their meaning is not yet identified).
-// These stores are plain, not through the volatile MCPX_REG_WRITE: the original
-// schedules the SetupDSPs this-pointer move between the two register stores, which
-// VC7 does only when the second store is not volatile (plain scratch stores give the
-// same code as volatile ones here).
+// Resets the audio processors after a delta panic and restores their state:
+// two stores into the scratch memory (their meaning is not yet identified) and
+// the GP and EP reset registers.
 // Address: 0x001A1F5D
 // Status: matching
-// Quality: stand-in (the register stores are written as plain stores, not through the library's volatile register macro, only for where the this-pointer move is scheduled)
 void CMcpxAPU::HandleDeltaPanic(void)
 {
     BOOL fIdle;
@@ -591,8 +586,8 @@ void CMcpxAPU::HandleDeltaPanic(void)
     pdwScratch = (DWORD *)((LPBYTE)m_ctxMemory[12].VirtualAddress + 0x800);
     pdwScratch[4] = 0;
     pdwScratch[0] = 0;
-    *(DWORD *)MCPX_REGISTER_ADDRESS(NV_PAPU_GPRST) = 0;
-    *(DWORD *)MCPX_REGISTER_ADDRESS(NV_PAPU_EPRST) = 0;
+    MCPX_REG_WRITE(NV_PAPU_GPRST, 0);
+    MCPX_REG_WRITE(NV_PAPU_EPRST, 0);
 
     SetupDSPs();
 
