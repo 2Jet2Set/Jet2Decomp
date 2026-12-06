@@ -1245,7 +1245,9 @@ loop or the reverse, an extra counter in a stack slot, or a test at the top. Wri
 VC7 makes walking pointers and counters out of indexed loops by itself, so a source that walks a pointer or steps an
 offset by hand is suspect whatever the bytes look like. Index the arrays first: `placements[i]` (0xBAE10),
 `this->points[i]` (0xD0410), `rects[7 + i]` (0x1387A0, 0x138290), `this->corners[i + 4]` and `feet[i]` (0xEF0E0),
-`points[index]` with `index += step` (0xC1820), and products `row * 0x80` in the loop heads where the source stepped
+`points[index]` with `index += step` (0xC1820), parallel member arrays read as `this->sprites[i]`, `this->alpha[i]`
+and `this->size[i]` that the original reaches from one pointer at -0x30 and +0x10 (0x10E750, where an expression
+repeated in the three arguments of a call, not a local, gives the bytes), and products `row * 0x80` in the loop heads where the source stepped
 `y0 += 0x80` (0x12DFC0). The symptoms of a source that walks by hand are a pointer load or `lea` on the wrong side of the
 test, stack slots rotated between arguments, a spill of `point + 1`, a zero hoisted into ebp, or the step scaled at every
 use where the original keeps `step * size` in a callee-saved register.
