@@ -157,7 +157,7 @@ CThread::~CThread() {
 	if (this->thread != NULL) {
 		this->events[0]->SignalEvent();
 		ResumeThread(this->thread);
-		WaitForSingleObject(this->thread, (DWORD)-1);
+		WaitForSingleObject(this->thread, INFINITE);
 		CloseHandle(this->thread);
 	}
 	for (std::vector<CEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
@@ -237,7 +237,7 @@ HRESULT __stdcall WaitForEvents(CThread * self, DWORD * signaled) {
 			*dest = handle;
 		}
 		LeaveCriticalSection(&self->criticalSection);
-		DWORD result = WaitForMultipleObjects(handles.size(), &handles[0], self->waitAll, (DWORD)-1);
+		DWORD result = WaitForMultipleObjects(handles.size(), &handles[0], self->waitAll, INFINITE);
 		if (result <= handles.size()) {
 			if (signaled != NULL) {
 				*signaled = result;

@@ -153,7 +153,7 @@ CAlertableThread::~CAlertableThread() {
 	if (this->thread != NULL) {
 		((CEventGroup *)this->events[0])->SetEventTree(0);
 		ResumeThread(this->thread);
-		WaitForSingleObject(this->thread, (DWORD)-1);
+		WaitForSingleObject(this->thread, INFINITE);
 		CloseHandle(this->thread);
 	}
 	for (std::vector<void *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
@@ -210,7 +210,7 @@ HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signal
 			*dest = handle;
 		}
 		LeaveCriticalSection(&self->criticalSection);
-		DWORD result = WaitForMultipleObjectsEx(handles.size(), &handles[0], self->waitAll, (DWORD)-1, TRUE);
+		DWORD result = WaitForMultipleObjectsEx(handles.size(), &handles[0], self->waitAll, INFINITE, TRUE);
 		if (result <= handles.size()) {
 			if (signaled != NULL) {
 				*signaled = result;

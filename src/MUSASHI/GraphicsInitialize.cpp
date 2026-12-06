@@ -200,8 +200,8 @@ BOOL CMGameGL::IsFormatListed(DWORD format) {
 // scratch registers of the two loops and of the stores behind them where the original has them.
 HRESULT CMGameGL::AllocTextureArrays(MGLCLASS * params, DWORD format) {
 	g_memoryFormats[0] = format;
-	UINT size = params->textureSlots * 9;
-	D3DTexture ** allocation = (D3DTexture **)VirtualAlloc(NULL, size, 0x3000, 4);
+	UINT size = params->textureSlots * (sizeof(D3DTexture *) + sizeof(D3DSurface *) + 1);
+	D3DTexture ** allocation = (D3DTexture **)VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	if (allocation != NULL) {
 		memset(allocation, 0, size);
 		memset(g_textureFormatSupported, 0, sizeof g_textureFormatSupported);
@@ -376,7 +376,7 @@ HRESULT CMGameGL::InitializeLibraries(MGLCLASS * params) {
 // Address: 0x00154E40
 // Status: matching
 HRESULT CMGameGL::AllocResourceTable(MGLCLASS * params) {
-	void ** allocation = (void **)GlobalAlloc(0x40, 0x800);
+	void ** allocation = (void **)GlobalAlloc(GPTR, 512 * sizeof(void *));
 	if (allocation != NULL) {
 		g_resources = allocation;
 		g_resourceCount = 512;
@@ -418,9 +418,9 @@ HRESULT CMGameGL::AddResource(void * object) {
 				return 0;
 			}
 		}
-		allocation = (void **)GlobalAlloc(0x40, g_resourceCount * 4 + 0x800);
+		allocation = (void **)GlobalAlloc(GPTR, (g_resourceCount + 512) * sizeof(void *));
 		// The original copies before checking allocation, preserving its failure defect.
-		memcpy(allocation, g_resources, g_resourceCount * 4);
+		memcpy(allocation, g_resources, g_resourceCount * sizeof(void *));
 		GlobalFree(g_resources);
 		g_resources = allocation;
 		g_resourceCount += 512;
