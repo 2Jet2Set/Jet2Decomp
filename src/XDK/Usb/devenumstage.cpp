@@ -48,7 +48,6 @@ void __stdcall USBD_SetEnumWatchDog(void);
 
 // Address: 0x001BFA3A
 // Status: matching
-// Quality: stand-in (the stage and the node type are bare numbers)
 void __stdcall USBD_DeviceEnumNextPending(URB *Urb, IUsbDevice *Device)
 {
     IUsbDevice *next;
@@ -65,8 +64,8 @@ void __stdcall USBD_DeviceEnumNextPending(URB *Urb, IUsbDevice *Device)
         g_DeviceTree.m_CurrentEnum = next;
         g_DeviceTree.m_FirstPendingEnum = next->m_NextPending;
         g_DeviceTree.m_RetryCount = next->m_Address;
-        g_DeviceTree.m_EnumStage = 0x80;
-        next->m_Type = 0xFD;
+        g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_PRE0;
+        next->m_Type = UDN_TYPE_ENUMERATING;
         g_DeviceTree.m_CurrentEnum->m_NextPending = NULL;
         g_DeviceTree.m_CurrentEnum->m_Address = 0;
         LARGE_INTEGER now;
@@ -74,7 +73,7 @@ void __stdcall USBD_DeviceEnumNextPending(URB *Urb, IUsbDevice *Device)
         if (now.QuadPart > g_DeviceTree.m_CurrentEnum->m_EarliestEnumTime.QuadPart) {
             USBD_DeviceEnumStage0();
         } else {
-            g_DeviceTree.m_TimerReason = 0;
+            g_DeviceTree.m_TimerReason = USBD_TIMER_REASON_STAGE0;
             KeSetTimer(&g_DeviceTree.m_EnumTimer, g_DeviceTree.m_CurrentEnum->m_EarliestEnumTime, &g_DeviceTree.m_EnumDpc);
         }
     }
@@ -82,14 +81,13 @@ void __stdcall USBD_DeviceEnumNextPending(URB *Urb, IUsbDevice *Device)
 
 // Address: 0x001BFADB
 // Status: matching
-// Quality: stand-in (the pending node type is a bare number)
 void IUsbDevice::DeviceDisconnected(UCHAR PortNumber)
 {
     IUsbDevice *child = FindChild(PortNumber);
 
     if (child) {
         RemoveChild(child);
-        if (child->m_Type == 0xFE) {
+        if (child->m_Type == UDN_TYPE_PENDING_ENUM) {
             IUsbDevice *p = g_DeviceTree.m_FirstPendingEnum;
             if (p == child) {
                 g_DeviceTree.m_FirstPendingEnum = child->m_NextPending;
@@ -111,21 +109,20 @@ void IUsbDevice::DeviceDisconnected(UCHAR PortNumber)
 
 // Address: 0x001BFB52
 // Status: matching
-// Quality: stand-in (the interface node type is a bare number)
 void IUsbDevice::DeviceNotResponding()
 {
     IUsbDevice *device;
     IUsbDevice *parent;
     UCHAR port;
 
-    if (m_Type == 5) {
+    if (m_Type == UDN_TYPE_INTERFACE) {
         device = GetParent();
     } else {
         device = this;
     }
     parent = device->GetParent();
     if (parent) {
-        port = device->m_PortNumber & 0x7F;
+        port = device->m_PortNumber & ~UDN_LOWSPEED_PORT;
         parent->DeviceDisconnected(port);
         parent->DeviceConnected(port, 5);
     }
@@ -133,20 +130,19 @@ void IUsbDevice::DeviceNotResponding()
 
 // Address: 0x001BFB97
 // Status: matching
-// Quality: stand-in (the stage is a bare number)
 void __fastcall USBD_fDeviceAbortEnum2(IUsbDevice *Device)
 {
     UCHAR retry = 0;
     UCHAR port = 0;
     IUsbDevice *parent = NULL;
 
-    g_DeviceTree.m_EnumStage = 0xA;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_ABORT2;
     if (!g_DeviceTree.m_DeviceRemoved) {
         parent = Device->GetParent();
         parent->RemoveChild(Device);
         if (g_DeviceTree.m_RetryCount) {
             retry = g_DeviceTree.m_RetryCount;
-            port = Device->m_PortNumber & 0x7F;
+            port = Device->m_PortNumber & ~UDN_LOWSPEED_PORT;
         }
     }
     if (Device->m_Address) {
@@ -163,23 +159,21 @@ void __fastcall USBD_fDeviceAbortEnum2(IUsbDevice *Device)
 
 // Address: 0x001BFC18
 // Status: matching
-// Quality: stand-in (the host controller is reached by a raw offset back from the HCD extension)
 extern "C" void __stdcall USBD_DeviceDisconnected(PVOID HcdExtension, ULONG PortNumber)
 {
-    USBD_HOST_CONTROLLER *hc = (USBD_HOST_CONTROLLER *)((UCHAR *)HcdExtension - 0x18);
+    USBD_HOST_CONTROLLER *hostController = USBD_HostControllerFromHCDExtension(HcdExtension);
 
-    hc->RootHub->DeviceDisconnected((UCHAR)PortNumber);
+    hostController->RootHub->DeviceDisconnected((UCHAR)PortNumber);
 }
 
 // Address: 0x001BFC2B
 // Status: matching
-// Quality: stand-in (the stage is a bare number)
 void IUsbDevice::DisableComplete(LONG status, PVOID Context)
 {
     IUsbDevice *device = (IUsbDevice *)Context;
 
-    g_DeviceTree.m_EnumStage = 9;
-    if (status < 0) {
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_DISABLE_COMPLETE;
+    if (USBD_ERROR(status)) {
         if (!g_DeviceTree.m_DeviceRemoved) {
             device->m_Address = 0;
         }
@@ -192,19 +186,18 @@ void IUsbDevice::DisableComplete(LONG status, PVOID Context)
 
 // Address: 0x001BFC5E
 // Status: matching
-// Quality: stand-in (the stage and the root hub's node type are bare numbers)
 void __stdcall USBD_DeviceAbortEnum(URB *Urb, IUsbDevice *Device)
 {
     IUsbDevice *parent;
 
-    g_DeviceTree.m_EnumStage = 8;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_ABORT;
     if (!g_DeviceTree.m_DeviceRemoved) {
         parent = Device->GetParent();
-        if (parent->m_Type == 0) {
-            HCD_DisableRootHubPort(Device->m_HostController->HcdExtension, Device->m_PortNumber & 0x7F);
-            Device->DisableComplete(0, Device);
+        if (parent->m_Type == UDN_TYPE_ROOT_HUB) {
+            HCD_DisableRootHubPort(Device->m_HostController->HcdExtension, (UCHAR)(Device->m_PortNumber & ~UDN_LOWSPEED_PORT));
+            Device->DisableComplete(USBD_STATUS_SUCCESS, Device);
         } else {
-            USBHUB_DisableResetPort(parent, Device->m_PortNumber & ~0x80, Device, TRUE);
+            USBHUB_DisableResetPort(parent, Device->m_PortNumber & ~UDN_LOWSPEED_PORT, Device, TRUE);
         }
     } else {
         g_DeviceTree.m_RetryCount = 0;
@@ -214,25 +207,23 @@ void __stdcall USBD_DeviceAbortEnum(URB *Urb, IUsbDevice *Device)
 
 // Address: 0x001BFCCB
 // Status: matching
-// Quality: stand-in (the close of the default endpoint is built from bare numbers; usb.h has the macro and the names)
 void __stdcall USBD_DeviceEnumStage3(URB *Urb, IUsbDevice *Device)
 {
     KeCancelTimer(&g_DeviceTree.m_EnumTimer);
-    g_DeviceTree.m_EnumStage = 3;
-    if (Urb->Header.Status < 0 || g_DeviceTree.m_DeviceRemoved) {
-        EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceAbortEnum;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_3;
+    if (USBD_ERROR(Urb->Header.Status) || g_DeviceTree.m_DeviceRemoved) {
+        EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceAbortEnum;
     } else {
-        EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceEnumStagePre4;
+        EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceEnumStagePre4;
     }
-    EnumUrb.Header.Length = 0x1C;
-    EnumUrb.Header.Function = 0x43;
+    EnumUrb.Header.Length = sizeof(URB_CLOSE_ENDPOINT);
+    EnumUrb.Header.Function = URB_FUNCTION_CLOSE_ENDPOINT;
     HCD_SubmitRequest(Device->m_HostController->HcdExtension, &EnumUrb);
     Device->m_DefaultEndpoint = NULL;
 }
 
 // Address: 0x001BFD30
 // Status: matching
-// Quality: stand-in (USBD_STATUS_UNSUPPORTED_DEVICE, node types, the descriptor type and the close URB are bare numbers)
 // Statement structure from the line table of the retail tree.obj (XDK 4361 xapilib.lib,
 // CodeView): device = this and CompleteProc = USBD_DeviceEnumNextPending are set before
 // the type 5 test (CompleteProc is a frame local of the debug build, ebx in retail), the
@@ -240,8 +231,8 @@ void __stdcall USBD_DeviceEnumStage3(URB *Urb, IUsbDevice *Device)
 // through g_DeviceTree.m_InterfaceDescriptor (reloaded after the sibling store).
 void IUsbDevice::AddComplete(LONG Status)
 {
-    g_DeviceTree.m_EnumStage = 7;
-    if (Status == 0x80000400) {
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_ADD_COMPLETE;
+    if (Status == USBD_STATUS_UNSUPPORTED_DEVICE) {
         m_ClassDriver = NULL;
     } else if (m_ClassSpecificType != 0xFF) {
         XPP_DEVICE_TYPE *type = m_ClassDriver->DeviceTypes[m_ClassSpecificType];
@@ -249,8 +240,8 @@ void IUsbDevice::AddComplete(LONG Status)
             XdReportDeviceInsertionRemoval(type, m_ExternalPort, TRUE);
         }
     }
-    if (m_Type == 2 || m_Type == 1) {
-        if (Status < 0) {
+    if (m_Type == UDN_TYPE_FUNCTION || m_Type == UDN_TYPE_HUB) {
+        if (USBD_ERROR(Status)) {
             if (!m_ClassDriver) g_DeviceTree.m_RetryCount = 0;
             USBD_DeviceAbortEnum(NULL, this);
         } else {
@@ -264,7 +255,7 @@ void IUsbDevice::AddComplete(LONG Status)
         m_DefaultEndpoint = NULL;
         device = this;
         CompleteProc = USBD_DeviceEnumNextPending;
-        if (m_Type == 5) {
+        if (m_Type == UDN_TYPE_INTERFACE) {
             IUsbDevice *sibling = GetSibling();
             if (sibling) {
                 UCHAR *currentParseLocation = (UCHAR *)g_DeviceTree.m_InterfaceDescriptor;
@@ -272,7 +263,7 @@ void IUsbDevice::AddComplete(LONG Status)
 
                 do {
                     currentParseLocation += currentParseLocation[0];
-                } while (currentParseLocation[1] != 4);
+                } while (((USB_INTERFACE_DESCRIPTOR *)currentParseLocation)->bDescriptorType != USB_INTERFACE_DESCRIPTOR_TYPE);
                 g_DeviceTree.m_InterfaceDescriptor = (USB_INTERFACE_DESCRIPTOR *)currentParseLocation;
                 sibling->m_bInterfaceNumber = g_DeviceTree.m_InterfaceDescriptor->bInterfaceNumber;
                 classId.USB.bClass = g_DeviceTree.m_InterfaceDescriptor->bInterfaceClass;
@@ -283,14 +274,14 @@ void IUsbDevice::AddComplete(LONG Status)
                 return;
             }
             device = GetParent();
-        } else if (Status < 0) {
+        } else if (USBD_ERROR(Status)) {
             if (!m_ClassDriver) g_DeviceTree.m_RetryCount = 0;
             CompleteProc = USBD_DeviceAbortEnum;
         }
         EnumUrb.Header.CompleteContext = device;
-        EnumUrb.Header.Length = 0x1C;
-        EnumUrb.Header.Function = 0x43;
-        EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))CompleteProc;
+        EnumUrb.Header.Length = sizeof(URB_CLOSE_ENDPOINT);
+        EnumUrb.Header.Function = URB_FUNCTION_CLOSE_ENDPOINT;
+        EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)CompleteProc;
         EnumUrb.CloseEndpoint.EndpointHandle = endpointHandle;
         HCD_SubmitRequest(device->m_HostController->HcdExtension, &EnumUrb);
     }
@@ -298,41 +289,39 @@ void IUsbDevice::AddComplete(LONG Status)
 
 // Address: 0x001BFE63
 // Status: matching
-// Quality: stand-in (USBD_STATUS_UNSUPPORTED_DEVICE and the port value are bare numbers)
 void __fastcall USBD_LoadClassDriver(IUsbDevice *Device, PNP_CLASS_ID ClassId)
 {
     Device->SetExternalPort();
-    if (Device->m_ExternalPort != 0x20) {
+    if (Device->m_ExternalPort != UDN_NO_EXTERNAL_PORT) {
         Device->m_ClassDriver = USBD_FindClassDriver(ClassId);
         if (Device->m_ClassDriver) {
             Device->m_ClassDriver->AddDevice(Device);
         } else {
-            Device->AddComplete(0x80000400);
+            Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
         }
     } else {
-        Device->AddComplete(0x80000400);
+        Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
     }
 }
 
 // Address: 0x001BFE97
 // Status: matching
-// Quality: stand-in (the SET_ADDRESS request and USBD_STATUS_REQUEST_FAILED are bare numbers)
 void __stdcall USBD_DeviceEnumStage2(URB *Urb, IUsbDevice *Device)
 {
     KeCancelTimer(&g_DeviceTree.m_EnumTimer);
-    g_DeviceTree.m_EnumStage = 2;
-    if (Urb->Header.Status >= 0 && !g_DeviceTree.m_DeviceRemoved) {
-        if (Urb->ControlTransfer.TransferBufferLength >= 8
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_2;
+    if (USBD_SUCCESS(Urb->Header.Status) && !g_DeviceTree.m_DeviceRemoved) {
+        if (Urb->ControlTransfer.TransferBufferLength >= sizeof(USB_DEVICE_DESCRIPTOR8)
             && g_DeviceTree.m_DeviceDescriptor.bMaxPacketSize0 <= 0x40
-            && g_DeviceTree.m_DeviceDescriptor.bDescriptorType == 1
-            && (g_DeviceTree.m_DeviceDescriptor.bLength == 8 || g_DeviceTree.m_DeviceDescriptor.bLength == 0x12)) {
+            && g_DeviceTree.m_DeviceDescriptor.bDescriptorType == USB_DEVICE_DESCRIPTOR_TYPE
+            && (g_DeviceTree.m_DeviceDescriptor.bLength == sizeof(USB_DEVICE_DESCRIPTOR8) || g_DeviceTree.m_DeviceDescriptor.bLength == 0x12)) {
             Device->m_MaxPacket0 = g_DeviceTree.m_DeviceDescriptor.bMaxPacketSize0;
             Device->m_Address = USBD_AllocateUsbAddress(Device->m_HostController);
-            EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceEnumStage3;
+            EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceEnumStage3;
             EnumUrb.ControlTransfer.TransferBuffer = NULL;
             EnumUrb.ControlTransfer.TransferBufferLength = 0;
-            EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0;
-            EnumUrb.ControlTransfer.SetupPacket.bRequest = 5;
+            EnumUrb.ControlTransfer.SetupPacket.bmRequestType = USB_HOST_TO_DEVICE;
+            EnumUrb.ControlTransfer.SetupPacket.bRequest = USB_REQUEST_SET_ADDRESS;
             EnumUrb.ControlTransfer.SetupPacket.wValue = Device->m_Address;
             EnumUrb.ControlTransfer.SetupPacket.wIndex = 0;
             EnumUrb.ControlTransfer.SetupPacket.wLength = 0;
@@ -340,44 +329,45 @@ void __stdcall USBD_DeviceEnumStage2(URB *Urb, IUsbDevice *Device)
             HCD_SubmitRequest(Device->m_HostController->HcdExtension, &EnumUrb);
             return;
         }
-        Urb->Header.Status = 0x80000600;
+        Urb->Header.Status = USBD_STATUS_REQUEST_FAILED;
     }
     USBD_DeviceEnumStage3(Urb, Device);
 }
 
 // Address: 0x001BFF72
 // Status: matching
-// Quality: stand-in (the descriptor is walked as raw bytes, and status, node types and descriptor type are bare numbers)
 // SET_CONFIGURATION completed: find the first interface descriptor; a composite
 // device (several interfaces, composite nodes available) gets one child node per
-// interface (type 5) and the first child is loaded; otherwise the device itself
-// (type 3) is handed to its class driver. The child loop checks the composite
+// interface and the first child is loaded; otherwise the device itself
+// is handed to its class driver. The child loop checks the composite
 // limit at the top of each pass, as the original does (cmp against i in ebx).
 void __stdcall USBD_DeviceEnumStage6(URB *Urb, IUsbDevice *Device)
 {
     KeCancelTimer(&g_DeviceTree.m_EnumTimer);
-    g_DeviceTree.m_EnumStage = 6;
-    if (Urb->Header.Status >= 0 && !g_DeviceTree.m_DeviceRemoved) {
-        UCHAR *desc;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_6;
+    if (USBD_SUCCESS(Urb->Header.Status) && !g_DeviceTree.m_DeviceRemoved) {
+        USB_CONFIGURATION_DESCRIPTOR *configurationDescriptor = (USB_CONFIGURATION_DESCRIPTOR *)g_DeviceTree.m_ConfigurationDescriptorBuffer;
+        UCHAR *currentParseLocation;
         PNP_CLASS_ID classId;
         ULONG i;
 
         Device->m_DataToggleBits = 0;
-        desc = g_DeviceTree.m_ConfigurationDescriptorBuffer;
+        currentParseLocation = g_DeviceTree.m_ConfigurationDescriptorBuffer;
         do {
-            desc += desc[0];
-            if (desc >= (UCHAR *)&g_DeviceTree.m_InterfaceDescriptor || desc[0] == 0) {
+            currentParseLocation += ((USB_INTERFACE_DESCRIPTOR *)currentParseLocation)->bLength;
+            if (currentParseLocation >= g_DeviceTree.m_ConfigurationDescriptorBuffer + sizeof(g_DeviceTree.m_ConfigurationDescriptorBuffer)
+                || ((USB_INTERFACE_DESCRIPTOR *)currentParseLocation)->bLength == 0) {
                 g_DeviceTree.m_RetryCount = 0;
-                Urb->Header.Status = 0x80000400;
+                Urb->Header.Status = USBD_STATUS_UNSUPPORTED_DEVICE;
                 USBD_DeviceEnumStage3(Urb, Device);
                 return;
             }
-        } while (desc[1] != 4);
-        g_DeviceTree.m_InterfaceDescriptor = (USB_INTERFACE_DESCRIPTOR *)desc;
-        if (g_DeviceTree.m_ConfigurationDescriptorBuffer[4] != 1 && g_DeviceTree.m_MaxCompositeInterfaces != 0) {
-            Device->m_Type = 4;
-            Device->m_FirstChild = 0x80;
-            for (i = 0; i < g_DeviceTree.m_ConfigurationDescriptorBuffer[4]; i++) {
+        } while (((USB_INTERFACE_DESCRIPTOR *)currentParseLocation)->bDescriptorType != USB_INTERFACE_DESCRIPTOR_TYPE);
+        g_DeviceTree.m_InterfaceDescriptor = (USB_INTERFACE_DESCRIPTOR *)currentParseLocation;
+        if (configurationDescriptor->bNumInterfaces != 1 && g_DeviceTree.m_MaxCompositeInterfaces != 0) {
+            Device->m_Type = UDN_TYPE_COMPOSITE_FUNCTION;
+            Device->m_FirstChild = UDN_INVALID_NODE_INDEX;
+            for (i = 0; i < configurationDescriptor->bNumInterfaces; i++) {
                 IUsbDevice *child;
 
                 if (g_DeviceTree.m_MaxCompositeInterfaces <= i) {
@@ -387,8 +377,8 @@ void __stdcall USBD_DeviceEnumStage6(URB *Urb, IUsbDevice *Device)
                 if (!child) {
                     break;
                 }
-                child->m_Type = 5;
-                child->m_PortNumber = (Device->m_PortNumber & 0x80) | (UCHAR)(i + 1);
+                child->m_Type = UDN_TYPE_INTERFACE;
+                child->m_PortNumber = (Device->m_PortNumber & UDN_LOWSPEED_PORT) | (UCHAR)(i + 1);
                 child->m_Address = Device->m_Address;
                 child->m_DefaultEndpoint = Device->m_DefaultEndpoint;
                 child->m_HostController = Device->m_HostController;
@@ -398,7 +388,7 @@ void __stdcall USBD_DeviceEnumStage6(URB *Urb, IUsbDevice *Device)
             Device->m_DefaultEndpoint = NULL;
             Device = Device->GetFirstChild();
         } else {
-            Device->m_Type = 3;
+            Device->m_Type = UDN_TYPE_INTERFACE_FUNCTION;
         }
         Device->m_bInterfaceNumber = g_DeviceTree.m_InterfaceDescriptor->bInterfaceNumber;
         classId.USB.bClassSpecificType = 0x82;
@@ -411,52 +401,43 @@ void __stdcall USBD_DeviceEnumStage6(URB *Urb, IUsbDevice *Device)
     }
 }
 
-
 // Address: 0x001C00AF
 // Status: matching
-// Quality: stand-in (both URBs are filled from bare numbers; usb.h has the build macros and the names)
 void __fastcall USBD_fDeviceEnumStage1(IUsbDevice *Device)
 {
     PVOID hcd = Device->m_HostController->HcdExtension;
 
-    g_DeviceTree.m_EnumStage = 1;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_1;
     if (g_DeviceTree.m_DeviceRemoved) {
         USBD_DeviceAbortEnum(NULL, Device);
         return;
     }
-    EnumUrb.Header.Length = 0x20;
-    EnumUrb.Header.Function = 2;
-    EnumUrb.Header.CompleteProc = NULL;
-    EnumUrb.OpenEndpoint.EndpointAddress = 0;
-    EnumUrb.OpenEndpoint.EndpointType = 0;
-    EnumUrb.OpenEndpoint.Interval = 0;
-    EnumUrb.OpenEndpoint.MaxPacketSize = 8;
+    USB_BUILD_OPEN_ENDPOINT(&EnumUrb.OpenEndpoint, 0, USB_ENDPOINT_TYPE_CONTROL, 8, 0);
     EnumUrb.OpenEndpoint.LowSpeed = Device->m_PortNumber >> 7;
     EnumUrb.OpenEndpoint.FunctionAddress = 0;
     HCD_SubmitRequest(hcd, &EnumUrb);
     Device->m_DefaultEndpoint = EnumUrb.OpenEndpoint.EndpointHandle;
-    EnumUrb.Header.Length = 0x30;
-    EnumUrb.Header.Function = 0x40;
-    EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceEnumStage2;
+    EnumUrb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    EnumUrb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
+    EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceEnumStage2;
     EnumUrb.Header.CompleteContext = Device;
     EnumUrb.ControlTransfer.EndpointHandle = Device->m_DefaultEndpoint;
     EnumUrb.ControlTransfer.TransferBuffer = &g_DeviceTree.m_DeviceDescriptor;
-    EnumUrb.ControlTransfer.TransferBufferLength = 8;
-    EnumUrb.ControlTransfer.TransferDirection = 2;
-    EnumUrb.ControlTransfer.ShortTransferOK = 0;
-    EnumUrb.ControlTransfer.InterruptDelay = 0;
-    EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0x80;
-    EnumUrb.ControlTransfer.SetupPacket.bRequest = 6;
-    EnumUrb.ControlTransfer.SetupPacket.wValue = 0x100;
+    EnumUrb.ControlTransfer.TransferBufferLength = sizeof(USB_DEVICE_DESCRIPTOR8);
+    EnumUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
+    EnumUrb.ControlTransfer.ShortTransferOK = FALSE;
+    EnumUrb.ControlTransfer.InterruptDelay = USBD_DELAY_INTERRUPT_0_MS;
+    EnumUrb.ControlTransfer.SetupPacket.bmRequestType = USB_DEVICE_TO_HOST;
+    EnumUrb.ControlTransfer.SetupPacket.bRequest = USB_REQUEST_GET_DESCRIPTOR;
+    EnumUrb.ControlTransfer.SetupPacket.wValue = USB_DEVICE_DESCRIPTOR_TYPE << 8;
     EnumUrb.ControlTransfer.SetupPacket.wIndex = 0;
-    EnumUrb.ControlTransfer.SetupPacket.wLength = 8;
+    EnumUrb.ControlTransfer.SetupPacket.wLength = sizeof(USB_DEVICE_DESCRIPTOR8);
     USBD_SetEnumWatchDog();
     HCD_SubmitRequest(hcd, &EnumUrb);
 }
 
 // Address: 0x001C01AC
 // Status: matching
-// Quality: stand-in (status codes, the request and the buffer size are bare numbers)
 // Each failure calls USBD_DeviceEnumStage3 and returns; VC7 merges the three calls into one,
 // but the parameter references of the copies still make /O1 choose the ebp frame of the
 // original (the frame without locals). The descriptor is read through a
@@ -464,25 +445,25 @@ void __fastcall USBD_fDeviceEnumStage1(IUsbDevice *Device)
 void __stdcall USBD_DeviceEnumStage5(URB *Urb, IUsbDevice *Device)
 {
     KeCancelTimer(&g_DeviceTree.m_EnumTimer);
-    g_DeviceTree.m_EnumStage = 5;
-    if (Urb->Header.Status >= 0 && !g_DeviceTree.m_DeviceRemoved) {
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_5;
+    if (USBD_SUCCESS(Urb->Header.Status) && !g_DeviceTree.m_DeviceRemoved) {
         USB_CONFIGURATION_DESCRIPTOR *configurationDescriptor = (USB_CONFIGURATION_DESCRIPTOR *)g_DeviceTree.m_ConfigurationDescriptorBuffer;
 
-        if (configurationDescriptor->wTotalLength > 0x50) {
+        if (configurationDescriptor->wTotalLength > sizeof(g_DeviceTree.m_ConfigurationDescriptorBuffer)) {
             g_DeviceTree.m_RetryCount = 0;
-            Urb->Header.Status = 0x80000400;
+            Urb->Header.Status = USBD_STATUS_UNSUPPORTED_DEVICE;
             USBD_DeviceEnumStage3(Urb, Device);
             return;
         } else if (configurationDescriptor->wTotalLength != Urb->ControlTransfer.TransferBufferLength) {
-            Urb->Header.Status = 0x80000000;
+            Urb->Header.Status = USBD_STATUS_ERROR;
             USBD_DeviceEnumStage3(Urb, Device);
             return;
         } else {
-            EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceEnumStage6;
+            EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceEnumStage6;
             EnumUrb.ControlTransfer.TransferBuffer = NULL;
             EnumUrb.ControlTransfer.TransferBufferLength = 0;
-            EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0;
-            EnumUrb.ControlTransfer.SetupPacket.bRequest = 9;
+            EnumUrb.ControlTransfer.SetupPacket.bmRequestType = USB_HOST_TO_DEVICE;
+            EnumUrb.ControlTransfer.SetupPacket.bRequest = USB_REQUEST_SET_CONFIGURATION;
             EnumUrb.ControlTransfer.SetupPacket.wValue = configurationDescriptor->bConfigurationValue;
 
             EnumUrb.ControlTransfer.SetupPacket.wIndex = 0;
@@ -497,19 +478,18 @@ void __stdcall USBD_DeviceEnumStage5(URB *Urb, IUsbDevice *Device)
 
 // Address: 0x001C0265
 // Status: matching
-// Quality: stand-in (both URBs are filled from bare numbers; usb.h has the build macros and the names)
 void __fastcall USBD_fDeviceEnumStage4(URB *Urb, IUsbDevice *Device)
 {
     PNP_CLASS_ID classId;
     PVOID hcd;
 
-    g_DeviceTree.m_EnumStage = 4;
+    g_DeviceTree.m_EnumStage = USBD_ENUM_STAGE_4;
     if (g_DeviceTree.m_DeviceRemoved) {
         USBD_DeviceAbortEnum(NULL, Device);
         return;
     }
     if (g_DeviceTree.m_DeviceDescriptor.bDeviceClass != 0) {
-        Device->m_Type = (g_DeviceTree.m_DeviceDescriptor.bDeviceClass != 9) + 1;
+        Device->m_Type = (g_DeviceTree.m_DeviceDescriptor.bDeviceClass == USB_DEVICE_CLASS_HUB) ? UDN_TYPE_HUB : UDN_TYPE_FUNCTION;
         classId.USB.bClassSpecificType = 0x81;
         classId.USB.bClass = g_DeviceTree.m_DeviceDescriptor.bDeviceClass;
         classId.USB.bSubClass = g_DeviceTree.m_DeviceDescriptor.bDeviceSubClass;
@@ -517,33 +497,27 @@ void __fastcall USBD_fDeviceEnumStage4(URB *Urb, IUsbDevice *Device)
         USBD_LoadClassDriver(Device, classId);
         return;
     }
-    EnumUrb.OpenEndpoint.MaxPacketSize = g_DeviceTree.m_DeviceDescriptor.bMaxPacketSize0;
-    EnumUrb.Header.Length = 0x20;
-    EnumUrb.Header.Function = 2;
-    EnumUrb.Header.CompleteProc = NULL;
-    EnumUrb.OpenEndpoint.EndpointAddress = 0;
-    EnumUrb.OpenEndpoint.EndpointType = 0;
-    EnumUrb.OpenEndpoint.Interval = 0;
+    USB_BUILD_OPEN_ENDPOINT(&EnumUrb.OpenEndpoint, 0, USB_ENDPOINT_TYPE_CONTROL, g_DeviceTree.m_DeviceDescriptor.bMaxPacketSize0, 0);
     EnumUrb.OpenEndpoint.LowSpeed = Device->m_PortNumber >> 7;
     EnumUrb.OpenEndpoint.FunctionAddress = Device->m_Address;
     hcd = Device->m_HostController->HcdExtension;
     HCD_SubmitRequest(hcd, &EnumUrb);
     Device->m_DefaultEndpoint = EnumUrb.OpenEndpoint.EndpointHandle;
-    EnumUrb.Header.Length = 0x30;
-    EnumUrb.Header.Function = 0x40;
-    EnumUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_DeviceEnumStage5;
+    EnumUrb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    EnumUrb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
+    EnumUrb.Header.CompleteProc = (PURB_COMPLETE_PROC)USBD_DeviceEnumStage5;
     EnumUrb.Header.CompleteContext = Device;
     EnumUrb.ControlTransfer.EndpointHandle = Device->m_DefaultEndpoint;
     EnumUrb.ControlTransfer.TransferBuffer = g_DeviceTree.m_ConfigurationDescriptorBuffer;
-    EnumUrb.ControlTransfer.TransferBufferLength = 0x50;
-    EnumUrb.ControlTransfer.TransferDirection = 2;
-    EnumUrb.ControlTransfer.ShortTransferOK = 1;
-    EnumUrb.ControlTransfer.InterruptDelay = 0;
-    EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0x80;
-    EnumUrb.ControlTransfer.SetupPacket.bRequest = 6;
-    EnumUrb.ControlTransfer.SetupPacket.wValue = 0x200;
+    EnumUrb.ControlTransfer.TransferBufferLength = sizeof(g_DeviceTree.m_ConfigurationDescriptorBuffer);
+    EnumUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
+    EnumUrb.ControlTransfer.ShortTransferOK = TRUE;
+    EnumUrb.ControlTransfer.InterruptDelay = USBD_DELAY_INTERRUPT_0_MS;
+    EnumUrb.ControlTransfer.SetupPacket.bmRequestType = USB_DEVICE_TO_HOST;
+    EnumUrb.ControlTransfer.SetupPacket.bRequest = USB_REQUEST_GET_DESCRIPTOR;
+    EnumUrb.ControlTransfer.SetupPacket.wValue = USB_CONFIGURATION_DESCRIPTOR_TYPE << 8;
     EnumUrb.ControlTransfer.SetupPacket.wIndex = 0;
-    EnumUrb.ControlTransfer.SetupPacket.wLength = 0x50;
+    EnumUrb.ControlTransfer.SetupPacket.wLength = sizeof(g_DeviceTree.m_ConfigurationDescriptorBuffer);
     USBD_SetEnumWatchDog();
     HCD_SubmitRequest(Device->m_HostController->HcdExtension, &EnumUrb);
 }
@@ -553,16 +527,16 @@ void __fastcall USBD_fDeviceEnumStage4(URB *Urb, IUsbDevice *Device)
 void __stdcall USBD_DeviceEnumTimerProc(KDPC *Dpc, PVOID Context, PVOID Arg1, PVOID Arg2)
 {
     switch (g_DeviceTree.m_TimerReason) {
-    case 0:
+    case USBD_TIMER_REASON_STAGE0:
         USBD_DeviceEnumStage0();
         break;
-    case 1:
+    case USBD_TIMER_REASON_WATCHDOG:
         HCD_CancelRequest(g_DeviceTree.m_CurrentEnum->m_HostController->HcdExtension, &EnumUrb);
         break;
-    case 2:
+    case USBD_TIMER_REASON_CONTINUE_STAGE1:
         USBD_fDeviceEnumStage1(g_DeviceTree.m_CurrentEnum);
         break;
-    case 3:
+    case USBD_TIMER_REASON_CONTINUE_STAGE4:
         USBD_fDeviceEnumStage4(&EnumUrb, g_DeviceTree.m_CurrentEnum);
         break;
     }
