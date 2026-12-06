@@ -289,10 +289,9 @@ HRESULT __stdcall CThread::StartThread(CEvent * extra, EventCallback callback, D
 		hr = CO_E_ALREADYINITIALIZED;
 	} else {
 		if (callback != NULL) {
-			CEvent * * slot = &this->doneEvent;
 			CEvent * stop;
 			CEvent * update;
-			hr = MakeEvent(1, 1, slot, NULL);
+			hr = MakeEvent(1, 1, &this->doneEvent, NULL);
 			if (hr >= 0) {
 				hr = MakeEvent(1, 0, &stop, NULL);
 				if (hr >= 0) {
@@ -330,9 +329,9 @@ HRESULT __stdcall CThread::StartThread(CEvent * extra, EventCallback callback, D
 					}
 				}
 				if (hr < 0) {
-					if (*slot != NULL) {
-						(*slot)->Release();
-						*slot = NULL;
+					if (this->doneEvent != NULL) {
+						this->doneEvent->Release();
+						this->doneEvent = NULL;
 					}
 				}
 			}
