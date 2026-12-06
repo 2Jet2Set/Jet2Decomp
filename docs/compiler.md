@@ -646,7 +646,9 @@ VC7 lays the frame out as follows (0x1075A6D7). A model of the rule gives 0x1892
 - **Bins** (0x1076B3BA). In list order, each local joins the most recent bin at least half its size that holds nothing
   live at the same time as it (the bin then takes the larger size and the summed count), or else opens a new bin.
   Address-taken locals share a bin only across disjoint scopes, such as sibling blocks or the two arms of an if/else,
-  and never a function-scope local with a block local. Spill candidates, float locals in memory and `tv` conversion
+  and never a function-scope local with a block local. A second test of the same result after a block (`if (hr >= 0)
+  { ... } if (hr >= 0) { WORD * indices = NULL; ... }`) makes such a sibling where a bare block would otherwise be
+  needed (0x15B0B0). Spill candidates, float locals in memory and `tv` conversion
   temporaries share by liveness. The first bin gets the lowest address. A spill's slot follows live ranges (0x1C3685). A
   shared slot sits where its heaviest member would: 240 of 258 pairs agree with the best member's key, and 216 with the
   summed counts.
