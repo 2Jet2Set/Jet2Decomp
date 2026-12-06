@@ -18,13 +18,16 @@ struct TeleporterSource {
 	DWORD     unused_0x5C;
 };
 
-struct CSysTeleporterManager {
-	void *  regions;      // 0x04
-	void ** regionsTail;  // 0x08
-	void *  members;      // 0x0C
-	void ** membersTail;  // 0x10
+struct Teleporter;
+struct TeleporterMember;
 
-	CSysTeleporterManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) { }
+struct CSysTeleporterManager {
+	Teleporter *         teleporters;     // 0x04
+	Teleporter * *       teleportersTail; // 0x08
+	TeleporterMember *   members;         // 0x0C
+	TeleporterMember * * membersTail;     // 0x10
+
+	CSysTeleporterManager() : teleporters(NULL), teleportersTail(&teleporters), members(NULL), membersTail(&members) { }
 	virtual ~CSysTeleporterManager();
 
 	// Called by CPlayer::CPlayer (PlayerHelpers)
