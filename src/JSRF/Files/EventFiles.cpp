@@ -1074,7 +1074,7 @@ static void BindEventEffects(EventInfo * info, void * file) {
 
 // The model data of one of the three kinds of secondary models (the same three as
 // parseEventDatSection050607, in the .bin): each model takes the data of its entry.
-// Quality: stand-in (the model table chosen by a switch over the index)
+// The table is chosen by a switch over kind, as in parseEventDatSection050607.
 static inline void attachModelData(EventInfo * info, void * file, int kind) {
 	file = (BYTE *)file + 0x10;
 	FileSectionEntry * entry = &((FileSection *)file)->first;
@@ -1083,9 +1083,9 @@ static inline void attachModelData(EventInfo * info, void * file, int kind) {
 		entry++;
 		Progress ** models;
 		switch (kind) {
-		case 0: models = info->lookModels[0]; break;
-		case 1: models = info->lookModels[1]; break;
 		case 2: models = info->lookModels[2]; break;
+		case 1: models = info->lookModels[1]; break;
+		case 0: models = info->lookModels[0]; break;
 		}
 		models[i]->partTextures = (UINT *)entry;
 		entry = (FileSectionEntry *)((BYTE *)file + cur->next);
