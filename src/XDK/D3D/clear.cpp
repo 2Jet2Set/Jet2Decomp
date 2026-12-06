@@ -32,7 +32,6 @@ DWORD __stdcall GetSurfaceFormat(D3DPixelContainer *pRenderTarget, D3DPixelConta
 
 // Address: 0x00193830
 // Status: matching
-// Quality: stand-in (the push pointer is volatile in this function alone and cast back to a plain pointer at every helper call)
 extern "C"
 void WINAPI D3DDevice_Clear(
     DWORD Count,
@@ -44,7 +43,7 @@ void WINAPI D3DDevice_Clear(
 {
     CDevice *pDevice = D3D8::D3D_g_pDevice;
     D3DRECT rect;
-    volatile DWORD *pPush;
+    PPUSH pPush;
 
     COUNT_API(API_D3DDEVICE_CLEAR);
 
@@ -65,9 +64,9 @@ void WINAPI D3DDevice_Clear(
 
         pPush = pDevice->StartPush();
 
-        Push1V((DWORD *)pPush, NV097_SET_SURFACE_FORMAT, NewFormat);
+        Push1(pPush, NV097_SET_SURFACE_FORMAT, NewFormat);
 
-        pDevice->EndPush((DWORD *)pPush + 2);
+        pDevice->EndPush(pPush + 2);
     }
 
     if (Flags & D3DCLEAR_TARGET)
@@ -206,18 +205,18 @@ void WINAPI D3DDevice_Clear(
 
             pPush = pDevice->StartPush();
 
-            PushCountV((DWORD *)pPush, NV097_SET_CLEAR_RECT_HORIZONTAL, 2);
+            PushCount(pPush, NV097_SET_CLEAR_RECT_HORIZONTAL, 2);
 
             *(pPush + 1) = (x1) | ((x2 - 1) << 16);
             *(pPush + 2) = (y1) | ((y2 - 1) << 16);
 
-            PushCountV((DWORD *)pPush + 3, NV097_SET_ZSTENCIL_CLEAR_VALUE, 3);
+            PushCount(pPush + 3, NV097_SET_ZSTENCIL_CLEAR_VALUE, 3);
 
             *(pPush + 4) = FillDepth | Stencil;
             *(pPush + 5) = Color;
             *(pPush + 6) = Flags;
 
-            pDevice->EndPush((DWORD *)pPush + 7);
+            pDevice->EndPush(pPush + 7);
         }
     } while (++pRects, --Count != 0);
 
@@ -225,9 +224,9 @@ void WINAPI D3DDevice_Clear(
     {
         pPush = pDevice->StartPush();
 
-        Push1V((DWORD *)pPush, NV097_SET_SURFACE_FORMAT, SavedFormat);
+        Push1(pPush, NV097_SET_SURFACE_FORMAT, SavedFormat);
 
-        pDevice->EndPush((DWORD *)pPush + 2);
+        pDevice->EndPush(pPush + 2);
     }
 }
 

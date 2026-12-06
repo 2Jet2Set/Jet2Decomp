@@ -1126,10 +1126,8 @@ void WINAPI D3DDevice_GetRasterStatus(
 //----------------------------------------------------------------------------
 // Helper function to copy rectangles around in video memory.
 
-// The method, format and pitch stores are volatile to keep the original store order.
 // Address: 0x0018D6D0
 // Status: matching
-// Quality: stand-in (the push pointer is a plain DWORD * cast to volatile at each store, where the library declares it PPUSH)
 VOID GPUCopyVideoRectangle(
     DWORD Format,
     DWORD SourceOffset,
@@ -1142,7 +1140,7 @@ VOID GPUCopyVideoRectangle(
 {
     CDevice *pDevice = D3D8::D3D_g_pDevice;
 
-    DWORD *pPush;
+    PPUSH pPush;
 
     // Set up the surfaces.
 
@@ -1156,9 +1154,9 @@ VOID GPUCopyVideoRectangle(
     // The 4134 library evaluates the pitch expression in place, after the
     // method and format dwords have been stored.
 
-    ((volatile DWORD *)pPush)[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPYSURFACES, 0x0300 /* NV062_SET_COLOR_FORMAT */, 4);
-    ((volatile DWORD *)pPush)[1] = Format;
-    ((volatile DWORD *)pPush)[2] = (SourcePitch & 0xffff) | (DestPitch << 16);
+    pPush[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPYSURFACES, 0x0300 /* NV062_SET_COLOR_FORMAT */, 4);
+    pPush[1] = Format;
+    pPush[2] = (SourcePitch & 0xffff) | (DestPitch << 16);
     pPush[3] = SourceOffset;
     pPush[4] = DestOffset;
 
@@ -1181,10 +1179,10 @@ VOID GPUCopyVideoRectangle(
         // NV05F_CONTROL_POINT_OUT,
         // NV05F_SIZE
 
-        ((volatile DWORD *)pPush)[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPY, 0x0300 /* NV05F_CONTROL_POINT_IN */, 3);
-        ((volatile DWORD *)pPush)[1] = SourcePoint;
-        ((volatile DWORD *)pPush)[2] = DestPoint;
-        ((volatile DWORD *)pPush)[3] = Size;
+        pPush[0] = PUSHER_METHOD_SUBCH(SUBCH_RECTCOPY, 0x0300 /* NV05F_CONTROL_POINT_IN */, 3);
+        pPush[1] = SourcePoint;
+        pPush[2] = DestPoint;
+        pPush[3] = Size;
 
         pDevice->EndPush(pPush + 4);
 
