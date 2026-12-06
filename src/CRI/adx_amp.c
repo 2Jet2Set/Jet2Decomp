@@ -7,7 +7,7 @@
 #include "fold_adx_amp.h"
 #include "cri_ext.h"
 
-typedef struct {
+typedef struct _adxamp_obj {
 	Sint8 used;
 	Sint8 stat;
 	Sint8 nch;
@@ -20,31 +20,30 @@ typedef struct {
 	float frmlen;
 	float frmprd;
 	Sint32 nextract;
-} ADXAMP;
+} ADXAMP_OBJ;
 
-void adxamp_extract(ADXAMP *amp);
+void adxamp_extract(ADXAMP amp);
 
 // Address: 0x0013F8D0
 // Status: matching
-// Quality: stand-in (the work area is a void pointer cleared with the number 0x30 where ADXAMP and its sizeof belong)
 // Clears the amp work area (under the ADX lock) when there is one.
-void ADXAMP_Destroy(void *amp)
+void ADXAMP_Destroy(ADXAMP amp)
 {
 	if (amp != 0) {
 		ADXCRS_Lock();
-		memset(amp, 0, 0x30);
+		memset(amp, 0, sizeof(ADXAMP_OBJ));
 		ADXCRS_Unlock();
 	}
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-Sint32 ADXAMP_GetStat(ADXAMP *amp)
+Sint32 ADXAMP_GetStat(ADXAMP amp)
 {
 	return amp->stat;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void ADXAMP_Start(ADXAMP *amp)
+void ADXAMP_Start(ADXAMP amp)
 {
 	Sint32 i;
 	SJ sj;
@@ -70,13 +69,13 @@ void ADXAMP_Start(ADXAMP *amp)
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void ADXAMP_Stop(ADXAMP *amp)
+void ADXAMP_Stop(ADXAMP amp)
 {
 	amp->stat = 0;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void adxamp_extract(ADXAMP *amp)
+void adxamp_extract(ADXAMP amp)
 {
 	Sint32 ch;
 	Sint32 n;
@@ -132,52 +131,51 @@ void adxamp_extract(ADXAMP *amp)
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void ADXAMP_ExecHndl(ADXAMP *amp)
+void ADXAMP_ExecHndl(ADXAMP amp)
 {
 	if (amp->stat == 2)
 		adxamp_extract(amp);
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-Sint32 ADXAMP_GetExtractNumSmpl(ADXAMP *amp)
+Sint32 ADXAMP_GetExtractNumSmpl(ADXAMP amp)
 {
 	return amp->pos[0];
 }
 
 // Address: 0x0013F8F0
 // Status: matching
-// Quality: stand-in (the frequency is stored at a word index of a void pointer where the ADXAMP member belongs)
-void ADXAMP_SetSfreq(void *amp, Sint32 v)
+void ADXAMP_SetSfreq(ADXAMP amp, Sint32 sfreq)
 {
-	((Sint32 *)amp)[8] = v;
+	amp->sfreq = sfreq;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-Sint32 ADXAMP_GetSfreq(ADXAMP *amp)
+Sint32 ADXAMP_GetSfreq(ADXAMP amp)
 {
 	return amp->sfreq;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void ADXAMP_SetFrmLen(ADXAMP *amp, float len)
+void ADXAMP_SetFrmLen(ADXAMP amp, float len)
 {
 	amp->frmlen = len;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-float ADXAMP_GetFrmLen(ADXAMP *amp)
+float ADXAMP_GetFrmLen(ADXAMP amp)
 {
 	return amp->frmlen;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-void ADXAMP_SetFrmPrd(ADXAMP *amp, float prd)
+void ADXAMP_SetFrmPrd(ADXAMP amp, float prd)
 {
 	amp->frmprd = prd;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_amp.obj).
-float ADXAMP_GetFrmPrd(ADXAMP *amp)
+float ADXAMP_GetFrmPrd(ADXAMP amp)
 {
 	return amp->frmprd;
 }

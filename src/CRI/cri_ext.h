@@ -12,7 +12,7 @@ extern void ADXCRS_Unlock(void);
 extern void LSC_Destroy(void *lsc);
 extern void ADXRNA_Destroy(ADXRNA rna);
 extern void ADXSJD_Destroy(ADXSJD sjd);
-extern void ADXAMP_Destroy(void *amp);
+extern void ADXAMP_Destroy(ADXAMP amp);
 extern SJ SJRBF_Create(void *buf, Sint32 len, Sint32 xlen);
 extern ADXSJD ADXSJD_Create(SJ sjf, Sint32 maxnch, SJ *sjo);
 extern void ADXERR_CallErrFunc2(const char *msg, const char *path);

@@ -113,7 +113,7 @@ extern void ADXRNA_SetBitPerSmpl(ADXRNA rna, Sint32 v);
 extern void ADXRNA_SetStmHdInfo(ADXRNA rna, void *v);
 extern void ADXRNA_SetTransSw(ADXRNA rna, Sint32 n);
 extern void NoOp(ADXRNA rna, Sint32 v);
-extern void ADXAMP_SetSfreq(void *amp, Sint32 v);
+extern void ADXAMP_SetSfreq(ADXAMP amp, Sint32 v);
 extern void ADXERR_ItoA2(Sint32 a, Sint32 b, char *buf, Sint32 n);
 extern void ADXT_Stop(ADXT adxt);
 
