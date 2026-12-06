@@ -11,6 +11,7 @@ typedef unsigned long ULONG, DWORD, *PULONG;
 typedef ULONG ULONG_PTR, *PULONG_PTR;
 typedef unsigned short USHORT, WORD, *PUSHORT;
 typedef unsigned char UCHAR, BOOLEAN, KIRQL, *PUCHAR;
+typedef char CHAR, *PCHAR;
 typedef long LONG, NTSTATUS;
 typedef int BOOL;
 typedef void VOID, *PVOID;
@@ -27,6 +28,9 @@ typedef struct _DISPATCHER_HEADER { UCHAR Type; UCHAR Absolute; UCHAR Size; UCHA
 typedef struct _KEVENT { DISPATCHER_HEADER Header; } KEVENT;
 
 /* What the drivers use of the kernel's and the Win32 headers. */
+#define CONTAINING_RECORD(address, type, field) ((type *)( \
+                                                  (PCHAR)(address) - \
+                                                  (ULONG_PTR)(&((type *)0)->field)))
 #define InitializeListHead(ListHead) ((ListHead)->Flink = (ListHead)->Blink = (ListHead))
 #define KeInitializeEvent(_Event, _Type, _State)            \
     (_Event)->Header.Type = (UCHAR)_Type;                   \
@@ -79,6 +83,7 @@ typedef union _PNP_CLASS_ID {
 #define USB_RESERVED_DESCRIPTOR_TYPE              0x06
 #define USB_CONFIG_POWER_DESCRIPTOR_TYPE          0x07
 #define USB_INTERFACE_POWER_DESCRIPTOR_TYPE       0x08
+#define USB_DEVICE_CLASS_HUB                      0x09
 #define USB_ENDPOINT_TYPE_MASK                    0x03
 #define USB_ENDPOINT_TYPE_CONTROL                 0x00
 #define USB_ENDPOINT_TYPE_ISOCHRONOUS             0x01
@@ -932,6 +937,48 @@ typedef struct _USB_CLASS_DRIVER_DESCRIPTION {
 typedef struct _USBD_HOST_CONTROLLER {
     ULONG ControllerNumber; IUsbDevice *RootHub; ULONG AddressList[4]; ULONG HcdExtension[1];
 } USBD_HOST_CONTROLLER;
+#define USBD_HostControllerFromHCDExtension(_HcdExtension_) \
+    CONTAINING_RECORD(_HcdExtension_, USBD_HOST_CONTROLLER, HcdExtension)
+
+/* IUsbDevice::m_Type */
+#define UDN_TYPE_ROOT_HUB               0
+#define UDN_TYPE_HUB                    1
+#define UDN_TYPE_FUNCTION               2
+#define UDN_TYPE_INTERFACE_FUNCTION     3
+#define UDN_TYPE_COMPOSITE_FUNCTION     4
+#define UDN_TYPE_INTERFACE              5
+#define UDN_TYPE_ENUMERATING            0xFD
+#define UDN_TYPE_PENDING_ENUM           0xFE
+#define UDN_TYPE_UNUSED                 0xFF
+/* m_Parent, m_FirstChild and m_Sibling index g_DeviceTree.m_Devices */
+#define UDN_INVALID_NODE_INDEX          0x80
+/* the top bit of m_PortNumber */
+#define UDN_LOWSPEED_PORT               0x80
+/* m_ExternalPort of a device behind no port of the console */
+#define UDN_NO_EXTERNAL_PORT            0x20
+
+/* CDeviceTree::m_EnumStage: how far the enumeration of the current device got.
+   The stages ahead of a timer wait have the top bit set. */
+#define USBD_ENUM_STAGE_0               0
+#define USBD_ENUM_STAGE_1               1
+#define USBD_ENUM_STAGE_2               2
+#define USBD_ENUM_STAGE_3               3
+#define USBD_ENUM_STAGE_4               4
+#define USBD_ENUM_STAGE_5               5
+#define USBD_ENUM_STAGE_6               6
+#define USBD_ENUM_STAGE_ADD_COMPLETE    7
+#define USBD_ENUM_STAGE_ABORT           8
+#define USBD_ENUM_STAGE_DISABLE_COMPLETE 9
+#define USBD_ENUM_STAGE_ABORT2          10
+#define USBD_ENUM_STAGE_PRE0            0x80
+#define USBD_ENUM_STAGE_PRE1            0x81
+#define USBD_ENUM_STAGE_PRE4            0x84
+
+/* CDeviceTree::m_TimerReason: what the enumeration timer does when it fires. */
+#define USBD_TIMER_REASON_STAGE0            0
+#define USBD_TIMER_REASON_WATCHDOG          1
+#define USBD_TIMER_REASON_CONTINUE_STAGE1   2
+#define USBD_TIMER_REASON_CONTINUE_STAGE4   3
 
 class IUsbInit {
 public:
