@@ -790,7 +790,7 @@ void CSysColiManager::RemoveNode(ObjectCollisionNode * node) {
 		if (node->bucketNext != NULL) {
 			node->bucketNext->bucketPrev = node->bucketPrev;
 		} else {
-			this->objectCollisionListEnds[node->id & 0xFF] = (void * *)node->bucketPrev;
+			this->objectCollisionListEnds[node->id & 0xFF] = node->bucketPrev;
 		}
 	}
 	if (node->prev != NULL) {
@@ -800,7 +800,7 @@ void CSysColiManager::RemoveNode(ObjectCollisionNode * node) {
 			operator delete(node);
 			return;
 		}
-		this->objectCollisionsEnd = (void * *)node->prev;
+		this->objectCollisionsEnd = node->prev;
 	}
 	operator delete(node);
 }
@@ -811,7 +811,7 @@ void CSysColiManager::RemoveNode(ObjectCollisionNode * node) {
 // CPlayer's 0x8F044 converts the last argument from integer to float; its
 // bits are forwarded here with integer moves, without an x87 load/store.
 void CSysColiManager::AddPoint(UINT id, int a, D3DVECTOR * v, float b) {
-	for (ObjectCollisionNode * node = (ObjectCollisionNode *)this->objectCollisionLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
+	for (ObjectCollisionNode * node = this->objectCollisionLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
 			UINT n = node->pointCnt;
 			if (n < 4) {
@@ -829,7 +829,7 @@ void CSysColiManager::AddPoint(UINT id, int a, D3DVECTOR * v, float b) {
 // Address: 0x000179B0
 // Status: matching
 ObjectGrindPathNode * CSysColiManager::FindGrindPathNode(UINT id) {
-	for (ObjectGrindPathNode * node = (ObjectGrindPathNode *)this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
+	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
 			return node;
 		}
@@ -841,7 +841,7 @@ ObjectGrindPathNode * CSysColiManager::FindGrindPathNode(UINT id) {
 // Status: matching
 // Adds a hit (up to four) to the node of an object.
 void CSysColiManager::AddHit(UINT id, int actId, int segment, float t, float radius, BOOL forward) {
-	for (ObjectGrindPathNode * node = (ObjectGrindPathNode *)this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
+	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
 			if (node->hitCnt < 4) {
 				ObjectGrindPathNodeHit * hit = &node->hits[node->hitCnt];
@@ -1220,7 +1220,7 @@ float CSysColiManager::RaySphere(float * a, float * b, D3DVECTOR * dir, float ra
 }
 
 // Whether count list entries are equal (inlined into the rail queries).
-inline BOOL SameEntries(void * * a, void * * b, UINT count) {
+inline BOOL SameEntries(GrindPath * * a, GrindPath * * b, UINT count) {
 	for (UINT n = 0; n < count; n++) {
 		if (a[n] != b[n]) {
 			return FALSE;
@@ -1410,7 +1410,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 			}
 			// a path listed twice counts once
 			for (k = 0; k < i; k++) {
-				if (SameEntries((void * *)&candidates->stageGrindPathResults[i], (void * *)&candidates->stageGrindPathResults[k], 1)) {
+				if (SameEntries(&candidates->stageGrindPathResults[i], &candidates->stageGrindPathResults[k], 1)) {
 					break;
 				}
 			}
@@ -1458,7 +1458,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 				UINT id = candidates->objectGrindPathResults[i].id;
 				UINT bucket = id & 0xFF;
 				ObjectGrindPathNode * rail;
-				for (rail = (ObjectGrindPathNode *)g_collisionManager.objectGrindPathLists[bucket]; rail != NULL; rail = rail->bucketNext) {
+				for (rail = g_collisionManager.objectGrindPathLists[bucket]; rail != NULL; rail = rail->bucketNext) {
 					if (rail->id == id) {
 						if (rail->active != 0 && (((mask & 0x10) != 0 && (rail->flags & 2) == 0) || ((mask & 0x20) != 0 && (rail->flags & 2) != 0))) {
 							if ((rail->flags & 2) != 0) {
@@ -2136,7 +2136,7 @@ void CSysColiManager::TransformModel(ObjectCollisionModel * model) {
 // Status: matching
 // Removes the rail of an object (by id) from its bucket and from the list of all rails.
 void CSysColiManager::RemoveRail(UINT id) {
-	ObjectGrindPathNode * node = (ObjectGrindPathNode *)this->objectGrindPathLists[id & 0xFF];
+	ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF];
 	while (node != NULL) {
 		if (node->id == id) {
 			if (node->bucketPrev != NULL) {
@@ -2144,7 +2144,7 @@ void CSysColiManager::RemoveRail(UINT id) {
 				if (node->bucketNext != NULL) {
 					node->bucketNext->bucketPrev = node->bucketPrev;
 				} else {
-					this->objectGrindPathListEnds[id & 0xFF] = (void * *)node->bucketPrev;
+					this->objectGrindPathListEnds[id & 0xFF] = node->bucketPrev;
 				}
 			}
 			if (node->prev != NULL) {
@@ -2154,7 +2154,7 @@ void CSysColiManager::RemoveRail(UINT id) {
 					operator delete(node);
 					return;
 				}
-				this->objectGrindPathsEnd = (void * *)node->prev;
+				this->objectGrindPathsEnd = node->prev;
 			}
 			operator delete(node);
 			return;
@@ -2167,7 +2167,7 @@ void CSysColiManager::RemoveRail(UINT id) {
 // Status: matching
 // Sets the active flag of the rail of an object.
 void CSysColiManager::SetRailActive(UINT id, BOOL active) {
-	for (ObjectGrindPathNode * node = (ObjectGrindPathNode *)this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
+	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
 			node->active = active;
 			return;
@@ -2182,7 +2182,7 @@ void CSysColiManager::SetRailActive(UINT id, BOOL active) {
 // The untransformed normal is normalized in place afterwards (as the original does).
 void CSysColiManager::TransformRail(UINT id) {
 	UINT bucket = id & 0xFF;
-	ObjectGrindPathNode * node = (ObjectGrindPathNode *)this->objectGrindPathLists[bucket];
+	ObjectGrindPathNode * node = this->objectGrindPathLists[bucket];
 	while (node != NULL) {
 		if (node->id == id) {
 			GrindPathNode * source = node->source;
@@ -2873,7 +2873,7 @@ void CSysColiManager::QueryObjects() {
 			entry->collision->pointCnt = 0;
 		}
 	}
-	for (ObjectGrindPathNode * rail = (ObjectGrindPathNode *)this->objectGrindPaths; rail != NULL; rail = rail->next) {
+	for (ObjectGrindPathNode * rail = this->objectGrindPaths; rail != NULL; rail = rail->next) {
 		if (rail->active != 0) {
 			rail->hitCnt = 0;
 		}
@@ -2888,7 +2888,7 @@ void CSysColiManager::QueryObjects() {
 				this->CollectObjectTriangles(query, object->model, object->id, object->objectId);
 			}
 		}
-		for (ObjectGrindPathNode * rail = (ObjectGrindPathNode *)this->objectGrindPaths; rail != NULL; rail = rail->next) {
+		for (ObjectGrindPathNode * rail = this->objectGrindPaths; rail != NULL; rail = rail->next) {
 			if (rail->active != 0 && (query->mask & 0x4000) != 0 &&
 			    (query->objectId < 0 || rail->objectId < 0 || query->objectId != rail->objectId) &&
 			    !(rail->bounds.min.x > query->bounds.max.x || rail->bounds.max.x < query->bounds.min.x ||
@@ -2979,12 +2979,12 @@ UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 	this->objectGrindPathCnt++;
 	UINT bucket = rail->id & 0xFF;
 	*this->objectGrindPathListEnds[bucket] = rail;
-	rail->bucketPrev = (ObjectGrindPathNode * *)this->objectGrindPathListEnds[bucket];
-	this->objectGrindPathListEnds[bucket] = (void * *)&rail->bucketNext;
+	rail->bucketPrev = this->objectGrindPathListEnds[bucket];
+	this->objectGrindPathListEnds[bucket] = &rail->bucketNext;
 	rail->bucketNext = NULL;
 	*this->objectGrindPathsEnd = rail;
-	rail->prev = (ObjectGrindPathNode * *)this->objectGrindPathsEnd;
-	this->objectGrindPathsEnd = (void * *)&rail->next;
+	rail->prev = this->objectGrindPathsEnd;
+	this->objectGrindPathsEnd = &rail->next;
 	rail->next = NULL;
 	rail->hitCnt = 0;
 	this->TransformRail(rail->id);
@@ -3024,11 +3024,11 @@ ObjectCollisionNode * CSysColiManager::MakeObject(CollisionTreeNode * file, int 
 	this->objectCounter++;
 	UINT bucket = node->id & 0xFF;
 	*this->objectCollisionListEnds[bucket] = node;
-	node->bucketPrev = (ObjectCollisionNode * *)this->objectCollisionListEnds[bucket];
-	this->objectCollisionListEnds[bucket] = (void * *)&node->bucketNext;
+	node->bucketPrev = this->objectCollisionListEnds[bucket];
+	this->objectCollisionListEnds[bucket] = &node->bucketNext;
 	*this->objectCollisionsEnd = node;
-	node->prev = (ObjectCollisionNode * *)this->objectCollisionsEnd;
-	this->objectCollisionsEnd = (void * *)&node->next;
+	node->prev = this->objectCollisionsEnd;
+	this->objectCollisionsEnd = &node->next;
 	ObjectModelNode * cursor = node->model;
 	this->CopyCollisionTree(&cursor, file);
 	this->PoseCollisionTree(node->model);

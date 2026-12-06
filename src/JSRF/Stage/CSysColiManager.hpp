@@ -477,15 +477,15 @@ struct CSysColiManager {
 	void *                       objectTraces;                 // 0x78
 	void *                       objectGrindPathTraces;        // 0x7C
 	UINT                         objectCounter;                // 0x80
-	void *                       objectCollisionLists[256];    // 0x84
-	void * *                     objectCollisionListEnds[256]; // 0x484
-	void *                       objectCollisions;             // 0x884
-	void * *                     objectCollisionsEnd;          // 0x888
+	ObjectCollisionNode *        objectCollisionLists[256];    // 0x84
+	ObjectCollisionNode * *      objectCollisionListEnds[256]; // 0x484
+	ObjectCollisionNode *        objectCollisions;             // 0x884
+	ObjectCollisionNode * *      objectCollisionsEnd;          // 0x888
 	UINT                         objectGrindPathCnt;           // 0x88C
-	void *                       objectGrindPathLists[256];    // 0x890
-	void * *                     objectGrindPathListEnds[256]; // 0xC90
-	void *                       objectGrindPaths;             // 0x1090
-	void * *                     objectGrindPathsEnd;          // 0x1094
+	ObjectGrindPathNode *        objectGrindPathLists[256];    // 0x890
+	ObjectGrindPathNode * *      objectGrindPathListEnds[256]; // 0xC90
+	ObjectGrindPathNode *        objectGrindPaths;             // 0x1090
+	ObjectGrindPathNode * *      objectGrindPathsEnd;          // 0x1094
 	MGLTRANSFORMVERTICES         transform;                    // 0x1098: output, input, strides
 	D3DVECTOR4 *                 stageCollisionVertices;       // 0x10A8
 
