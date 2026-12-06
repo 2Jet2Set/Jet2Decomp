@@ -203,11 +203,8 @@ void CPlayerSprite::PlaceSprite(float * out) {
 
 // Address: 0x001008E0
 // Status: matching
-// Quality: stand-in (the wait of state 1 written out again in state 0)
-// State 0 has the wait of state 1 written out behind its own stores: the
-// copy merges with state 5's end from the store of the state on, and its
-// load of the target's id takes a scratch register ahead of state 2, which
-// turns the registers there. The id is read where it is passed.
+// State 0 falls into the wait of state 1, and state 5 has its own copy of the wait: VC7 merges
+// that copy with state 0's from the store of the state on. The id is read where it is passed.
 // Kind 0: the sprite waits (state 1) until the owner's flag word at 0x16B0 goes
 // negative, plays its animation (2), stays on the last frame (3) and runs
 // backwards (5) when the flag is clear again. The parent of the owner's target
@@ -219,6 +216,7 @@ void CPlayerSprite::State0() {
 		this->player = owner->PlayerCursor();
 		this->frame = 0.0f;
 		this->state = 1;
+	case 1:
 		if (owner->playerSpriteFlags & 0x80000000) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
@@ -273,7 +271,6 @@ void CPlayerSprite::State0() {
 			this->shown = 0;
 			this->state = 1;
 		}
-	case 1:
 		if (owner->playerSpriteFlags & 0x80000000) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
@@ -292,7 +289,6 @@ void CPlayerSprite::State0() {
 
 // Address: 0x00100AB0
 // Status: matching
-// Quality: stand-in (a goto from state 0 to a label inside state 1)
 // Kind 1: the same machine, driven by bit 0x40000000 of the owner's word.
 void CPlayerSprite::State1() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
@@ -301,7 +297,12 @@ void CPlayerSprite::State1() {
 		this->player = owner->PlayerCursor();
 		this->frame = 0.0f;
 		this->state = 1;
-		goto idle;
+	case 1:
+		if (owner->playerSpriteFlags & 0x40000000) {
+			this->shown = 1;
+			this->state = 2;
+		}
+		break;
 	case 2: {
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
@@ -326,8 +327,6 @@ void CPlayerSprite::State1() {
 			this->shown = 0;
 			this->state = 1;
 		}
-	case 1:
-	idle:
 		if (owner->playerSpriteFlags & 0x40000000) {
 			this->shown = 1;
 			this->state = 2;

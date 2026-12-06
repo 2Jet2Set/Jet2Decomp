@@ -739,13 +739,17 @@ void CTrailWalker::AdvanceStage() {
 
 // Address: 0x000D3B30
 // Status: matching
-// Quality: stand-in (the target assigned by a comma expression inside the condition only for the register its address forms in)
-// The target is assigned inside the condition: a plain argument expression or a
-// local initialized up front forms the address in edx, not eax.
+// The waypoint is a pointer of the else block: the address of the position forms in eax, where the expression
+// written in the call or a target taken up front forms it in edx.
 void CTrailWalker::WaitForTurn() {
-	D3DVECTOR * target;
-	if (this->surface == 1
-	    || (target = &this->waypoints[this->waypointIndex].position, this->TurnTo(target, 0x222))) {
+	BOOL turned;
+	if (this->surface == 1) {
+		turned = TRUE;
+	} else {
+		WalkPoint * point = &this->waypoints[this->waypointIndex];
+		turned = this->TurnTo(&point->position, 0x222);
+	}
+	if (turned) {
 		this->state = STATE_START_TRAIL;
 		this->motion = MOTION_BEFORE_TRAIL;
 	}

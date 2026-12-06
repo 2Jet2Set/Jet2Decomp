@@ -609,13 +609,13 @@ int CPathThrower_MAYBE::TurnToTarget() {
 
 // Address: 0x000E4C20
 // Status: matching
-// Quality: stand-in (one UINT holds the contact pointer and then the found flag, and a goto enters the last arm from the second trace)
+// Quality: stand-in (one UINT holds the contact pointer and then the found flag; separate pointers take a slot more)
 // Pushes the end of the segment out of the walls: the segment from +0xDC to
 // +0xE8 is tested against the stage and the objects, and again from the other
 // end; the end point moves to the middle of the two contacts, or is pushed along
 // the normal by 10.
 // The variables first and second hold the contact (a pointer) and then 1, which keeps them in one stack slot.
-// VC7 threads the tests after the second query: with second known to be 1 it jumps straight to the arms.
+// A contact behind the start reverses the push, and VC7 threads the tests of reversed straight to the arms.
 void CPathThrower_MAYBE::PushOutOfWalls() {
 	if (this->cylinderQuery.results != NULL) {
 		if (this->state != 2) {
@@ -627,6 +627,7 @@ void CPathThrower_MAYBE::PushOutOfWalls() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt != 0) {
 		UINT first = 0;
 		UINT second = 0;
+		BOOL reversed = FALSE;
 		SegmentHits hits;
 		float distance;
 		D3DVECTOR pointA;
@@ -649,17 +650,16 @@ void CPathThrower_MAYBE::PushOutOfWalls() {
 			}
 			second = 1;
 			if (first != 0 && vDist(&this->probeFrom, &pointB) < distance) {
-				goto negative;
+				reversed = TRUE;
 			}
 		}
-		if (first != 0 && second != 0) {
+		if (!reversed && first != 0 && second != 0) {
 			vSubScaleAdd(&this->probeTo, &pointA, &pointB, 0.5f);
-		} else if (first != 0) {
+		} else if (!reversed && first != 0) {
 			D3DVECTOR push = this->normal;
 			vProd(&push, &push, 10.0f);
 			vAdd(&this->probeTo, &push);
 		} else if (second != 0) {
-		negative:
 			D3DVECTOR push = this->normal;
 			vProd(&push, &push, -10.0f);
 			vAdd(&this->probeTo, &push);
