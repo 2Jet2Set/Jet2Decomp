@@ -174,9 +174,17 @@ COMM NEAR _adxf_obj:BYTE:4992
 ; Symbol: _adxf_ptinfo
 COMM NEAR _adxf_ptinfo:BYTE:1024
 
+; Address: 0x0026CC84
+; Symbol: _adxf_flno
+COMM NEAR _adxf_flno:BYTE:4
+
+; Address: 0x0026CC80
+; Symbol: _adxf_ldptnw_hn
+COMM NEAR _adxf_ldptnw_hn:BYTE:4
+
 ; Address: 0x0026CC60
 ; Symbol: _adxf_cmd_ncall
-COMM NEAR _adxf_cmd_ncall:BYTE:64
+COMM NEAR _adxf_cmd_ncall:BYTE:32
 
 ; Address: 0x0026CC44
 ; Symbol: _adxf_ocbi_fg
@@ -191,8 +199,8 @@ COMM NEAR _adxf_hstry_no:BYTE:4
 COMM NEAR _adxf_cmd_hstry:BYTE:4096
 
 ; Address: 0x0026BC20
-; Symbol: _adxf_flno
-COMM NEAR _adxf_flno:BYTE:32
+; Symbol: _adxf_ldptnw_ptid
+COMM NEAR _adxf_ldptnw_ptid:BYTE:32
 
 ; Address: 0x0026B020
 ; Symbol: _sjuni_obj

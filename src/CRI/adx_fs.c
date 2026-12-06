@@ -164,7 +164,7 @@ extern Sint32 adxf_flno;
 
 
 
-extern Uint16 adxf_cmd_ncall[32];
+extern Uint16 adxf_cmd_ncall[16];
 
 
 
