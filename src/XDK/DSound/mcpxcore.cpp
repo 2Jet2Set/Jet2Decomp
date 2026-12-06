@@ -195,8 +195,8 @@ HRESULT CMcpxCore::Initialize(void)
 
     if(SUCCEEDED(hr))
     {
-        m_Ac97.m_apChannels[1]->Run();
-        m_Ac97.m_apChannels[0]->Run();
+        m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Run();
+        m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Run();
     }
 
     return hr;
@@ -690,40 +690,40 @@ HRESULT CMcpxCore::SetupAc97(void)
 
     if(SUCCEEDED(hr))
     {
-        hr = m_Ac97.CreateChannel(0);
+        hr = m_Ac97.CreateChannel(AC97_CHANNELTYPE_ANALOG);
     }
 
     if(SUCCEEDED(hr))
     {
-        hr = m_Ac97.m_apChannels[0]->Initialize();
+        hr = m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->Initialize();
     }
 
     if(SUCCEEDED(hr))
     {
-        m_Ac97.m_apChannels[0]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
+        m_Ac97.m_apChannels[AC97_CHANNELTYPE_ANALOG]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
     }
 
     if(SUCCEEDED(hr))
     {
-        hr = m_Ac97.CreateChannel(1);
+        hr = m_Ac97.CreateChannel(AC97_CHANNELTYPE_DIGITAL);
     }
 
     if(SUCCEEDED(hr))
     {
-        hr = m_Ac97.m_apChannels[1]->Initialize();
+        hr = m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->Initialize();
     }
 
     if(SUCCEEDED(hr))
     {
         if(DSSPEAKER_IS_AC3(m_pSettings->m_dwSpeakerConfig))
         {
-            m_Ac97.m_apChannels[1]->AttachPacket(dwBufferAddress + adwBufferSizes[0], adwBufferSizes[1]);
-            m_Ac97.m_apChannels[1]->SetMode(DSAC97_MODE_ENCODED);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwBufferAddress + adwBufferSizes[0], adwBufferSizes[1]);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->SetMode(DSAC97_MODE_ENCODED);
         }
         else
         {
-            m_Ac97.m_apChannels[1]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
-            m_Ac97.m_apChannels[1]->SetMode(DSAC97_MODE_PCM);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->AttachPacket(dwBufferAddress, adwBufferSizes[0]);
+            m_Ac97.m_apChannels[AC97_CHANNELTYPE_DIGITAL]->SetMode(DSAC97_MODE_PCM);
         }
     }
 
