@@ -19,11 +19,10 @@ __forceinline void Push2(DWORD *pPush, DWORD method, DWORD a, DWORD b)
     pPush[1] = a;
     pPush[2] = b;
 }
-// Push1/Push2 with volatile stores: the original compiler left the method dword
-// store ahead of the value store in these call sites, where plain stores get
-// rescheduled. Volatile pins the source order; the platform's xmetal.h declares
-// `typedef volatile DWORD* PPUSH`, so these follow the original pointer type.
-// TODO: move all call sites to PPUSH once the plain-store matches are rechecked.
+// Push1/Push2 with a volatile cast at each store on a plain pointer: in these call
+// sites the original keeps the method dword ahead of the value stores, which VC7
+// reschedules both for plain stores and for a PPUSH variable (D3DDevice_LoadVertexShader
+// stores the value first through a PPUSH).
 // Layout: stand-in (made-up variants of the pusher helpers that cast a plain DWORD * to volatile at each store, where the library declares the push pointer PPUSH)
 __forceinline void Push1V(DWORD *pPush, DWORD method, DWORD value)
 {
@@ -51,6 +50,12 @@ __forceinline void Push1(PPUSH pPush, DWORD method, DWORD value)
 {
     pPush[0] = PUSHER_METHOD(method, 1);
     pPush[1] = value;
+}
+__forceinline void Push2(PPUSH pPush, DWORD method, DWORD a, DWORD b)
+{
+    pPush[0] = PUSHER_METHOD(method, 2);
+    pPush[1] = a;
+    pPush[2] = b;
 }
 __forceinline void Push4f(PPUSH pPush, DWORD method, float a, float b, float c, float d)
 {
