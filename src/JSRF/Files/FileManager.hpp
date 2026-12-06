@@ -71,8 +71,8 @@ struct LoadedMissionDat {
 	UINT                    id;               // 0x00
 	LoadedMissionDat ** ptrToNextOfPrev;  // 0x04
 	LoadedMissionDat *  next;             // 0x08
-	void **                 tableA;           // 0x0C, 0x50-byte copies of the records
-	void **                 tableB;           // 0x10, an BatchDrawRecord for each
+	MissionDatRecordHead ** tableA;           // 0x0C, 0x50-byte copies of the records
+	BatchDrawRecord **      tableB;           // 0x10, a BatchDrawRecord for each
 	UINT                    count;            // 0x14, from the mission file
 };
 

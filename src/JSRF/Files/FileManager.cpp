@@ -1943,9 +1943,9 @@ BOOL FileManager::readMissionDat() {
 		if (!readOk) {
 			return FALSE;
 		}
-		this->missionDatReading->tableA = (void **)operator new(this->missionDatReading->count * 4);
+		this->missionDatReading->tableA = (MissionDatRecordHead **)operator new(this->missionDatReading->count * 4);
 		memset(this->missionDatReading->tableA, 0, this->missionDatReading->count * 4);
-		this->missionDatReading->tableB = (void **)operator new(this->missionDatReading->count * 4);
+		this->missionDatReading->tableB = (BatchDrawRecord **)operator new(this->missionDatReading->count * 4);
 		memset(this->missionDatReading->tableB, 0, this->missionDatReading->count * 4);
 		{
 			void * file = this->missionDatFile;
@@ -1956,12 +1956,12 @@ BOOL FileManager::readMissionDat() {
 				do {
 					MissionDatRecord * cur = record;
 					if (cur->index >= 0 && record->index < (int)this->missionDatReading->count) {
-						this->missionDatReading->tableA[record->index] = operator new(sizeof(MissionDatRecordHead));
-						*(MissionDatRecordHead *)this->missionDatReading->tableA[record->index] = *record;
+						this->missionDatReading->tableA[record->index] = new MissionDatRecordHead;
+						*this->missionDatReading->tableA[record->index] = *record;
 						FileSection * mesh = &record->mesh;
 						RelocateModels(mesh, &mesh->first);
 						this->missionDatReading->tableB[record->index] = new BatchDrawRecord;
-						AppendBatchMesh((BatchDrawRecord *)this->missionDatReading->tableB[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
+						AppendBatchMesh(this->missionDatReading->tableB[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}
 					index = cur->index;
 					record = (MissionDatRecord *)((BYTE *)record + record->size);
@@ -1994,7 +1994,7 @@ void FileManager::freeMissionDat(UINT id) {
 		if (this->missionDatReading->tableA != NULL) {
 			for (UINT k = 0; k < this->missionDatReading->count; k++) {
 				if (this->missionDatReading->tableA[k] != NULL) {
-					operator delete(this->missionDatReading->tableA[k]);
+					delete this->missionDatReading->tableA[k];
 				}
 			}
 			operator delete(this->missionDatReading->tableA);
@@ -2002,7 +2002,7 @@ void FileManager::freeMissionDat(UINT id) {
 		if (this->missionDatReading->tableB != NULL) {
 			for (UINT k = 0; k < this->missionDatReading->count; k++) {
 				if (this->missionDatReading->tableB[k] != NULL) {
-					delete (BatchDrawRecord *)this->missionDatReading->tableB[k];
+					delete this->missionDatReading->tableB[k];
 				}
 			}
 			operator delete(this->missionDatReading->tableB);
@@ -2022,7 +2022,7 @@ void FileManager::freeMissionDat(UINT id) {
 		if (dat->tableA != NULL) {
 			for (UINT k = 0; k < dat->count; k++) {
 				if (dat->tableA[k] != NULL) {
-					operator delete(dat->tableA[k]);
+					delete dat->tableA[k];
 				}
 			}
 			operator delete(dat->tableA);
@@ -2030,7 +2030,7 @@ void FileManager::freeMissionDat(UINT id) {
 		if (dat->tableB != NULL) {
 			for (UINT k = 0; k < dat->count; k++) {
 				if (dat->tableB[k] != NULL) {
-					delete (BatchDrawRecord *)dat->tableB[k];
+					delete dat->tableB[k];
 				}
 			}
 			operator delete(dat->tableB);
