@@ -198,13 +198,13 @@ void CEventPlayer::PatchActors() {
 	EventData * data = this->data;
 	for (UINT i = 0; i < data->hasResources; i++) {
 		if (data->updateFlags[i] == 1 && strstr(data->names[i], "gosousha_run.mdb") != NULL) {
-			data->parts[i]->object[0]->textureKey = (DWORD)FileGet(eFILETYPE_STAGEOBJ, 0, 0, 4);
+			data->parts[i]->object[0]->stage1Key = (DWORD)FileGet(eFILETYPE_STAGEOBJ, 0, 0, 4);
 		}
 	}
 	for (UINT i = 0; i < data->hasResources; i++) {
 		if (data->updateFlags[i] == 1 && strstr(data->names[i], "dl_01_yakuza_.mdb") != NULL) {
 			data->textureKeyKind[i] = 2;
-			data->parts[i]->object[0]->textureKey = 2;
+			data->parts[i]->object[0]->stage1Key = 2;
 		}
 	}
 	for (UINT i = 2; i < data->entityCount; i++) {
@@ -835,7 +835,7 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 	for (int j = 0; j < data->partCount[kind]; j++) {
 		if (data->moverFlags[kind] != 0 && data->parts[kind]->object[j] != NULL) {
 			data->parts[kind]->object[j]->alphaOverride = 1.0f;
-			data->parts[kind]->object[j]->alpha = 1.0f;
+			data->parts[kind]->object[j]->secondAlpha = 1.0f;
 			if (data->hidesOtherParts[kind] != 0) {
 				if (j != source->shownPart) {
 					data->parts[kind]->object[j]->flags &= ~0x10;
@@ -868,14 +868,14 @@ void CEventPlayer::UseFixedTextureKey(UINT entity) {
 void CEventPlayer::MakeOwnedParts(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	EventData * data = this->data;
-	actor->firstGrid = new CClothGrid_MAYBE((Progress *)data->parts[actor->record->kind]->object[12]);
+	actor->firstGrid = new CClothGrid_MAYBE(data->parts[actor->record->kind]->object[12]);
 	actor->firstGrid->MakeGrid();
 	actor->firstGrid->gravity = 0.0f;
 	actor->firstGrid->velocityScale = 0.6f;
 	actor->firstGrid->anchorPull = 0.08f;
 	actor->firstGrid->windStrength = 0.0f;
 	actor->firstGrid->wobbleStrength = 0.0f;
-	actor->secondGrid = new CClothGrid_MAYBE((Progress *)data->parts[actor->record->kind]->object[13]);
+	actor->secondGrid = new CClothGrid_MAYBE(data->parts[actor->record->kind]->object[13]);
 	actor->secondGrid->MakeGrid();
 	actor->secondGrid->gravity = 0.0f;
 	actor->secondGrid->velocityScale = 0.6f;
@@ -948,7 +948,7 @@ void CEventPlayer::DrawOwnedParts(UINT entity) {
 	EventEnemyFile * file = NULL;
 	file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x14, 0, 0);
 	if (data->moverFlags[actor->record->kind] != 0) {
-		Progress * progress = (Progress *)data->parts[actor->record->kind]->object[2];
+		Progress * progress = data->parts[actor->record->kind]->object[2];
 		if (actor->resource != -1) {
 			D3DVECTOR4 point;
 			PushMatrix();
@@ -1022,7 +1022,7 @@ void CEventPlayer::DrawFacingObject() {
 	PushMatrix();
 	RotateY(angle);
 	g_pMGameGLInterface->SetBlendFunc(0x306, 0);
-	object->SetAnimation(0, 0);
+	object->Draw(0, 0);
 	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 	PopMatrix();
 }
@@ -1039,13 +1039,13 @@ void CEventPlayer::DrawPlayerParts(int entity, int state, Motion * animation, fl
 		UINT kind = actor->record->kind;
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, actor->resourceFrame);
+			object->Draw(animation, actor->resourceFrame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[1]->Attach(object);
-		data->parts[kind]->object[5]->Attach(object);
-		data->parts[kind]->object[9]->Attach(object);
+		data->parts[kind]->object[1]->DrawAt(object);
+		data->parts[kind]->object[5]->DrawAt(object);
+		data->parts[kind]->object[9]->DrawAt(object);
 	}
 }
 
@@ -1057,9 +1057,9 @@ void CEventPlayer::DrawWithFacingObject(int entity, int state, Motion * animatio
 	if (actor->drawPhase == state) {
 		EventResourceObject * object = this->data->parts[actor->record->kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, actor->resourceFrame);
+			object->Draw(animation, actor->resourceFrame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		this->DrawFacingObject();
 	}
@@ -1075,9 +1075,9 @@ void CEventPlayer::DrawMover10(int entity, int state, Motion * animation, float 
 		object->flags |= 0x10;
 		object->alphaOverride = 1.0f;
 		if (animation != 0) {
-			object->SetAnimation(animation, actor->resourceFrame);
+			object->Draw(animation, actor->resourceFrame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		this->DrawFacingObject();
 	}
@@ -1103,11 +1103,11 @@ void CEventPlayer::DrawMover5(int entity, int state, Motion * animation, float f
 		}
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, actor->resourceFrame);
+			object->Draw(animation, actor->resourceFrame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[look[0] + 6]->Attach(object);
+		data->parts[kind]->object[look[0] + 6]->DrawAt(object);
 		this->DrawFacingObject();
 	}
 }
@@ -1130,11 +1130,11 @@ void CEventPlayer::DrawMover6(int entity, int state, Motion * animation, float f
 		}
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, actor->resourceFrame);
+			object->Draw(animation, actor->resourceFrame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[look[0] + 1]->Attach(object);
+		data->parts[kind]->object[look[0] + 1]->DrawAt(object);
 	}
 }
 
@@ -1150,9 +1150,9 @@ void CEventPlayer::DrawMover3(int entity, int state, Motion * animation, float f
 		UINT kind = actor->record->kind;
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		int look[3];
 		int i = 0;  // the counter outside the for clause is needed for code generation
@@ -1165,12 +1165,12 @@ void CEventPlayer::DrawMover3(int entity, int state, Motion * animation, float f
 		if (look[0] == 3) {
 			// The index in a local fixes the order of the part load and the index arithmetic.
 			int partIndex = (actor->blinkFrames <= 0) + 3;
-			data->parts[kind]->object[partIndex]->Attach(object);
+			data->parts[kind]->object[partIndex]->DrawAt(object);
 		} else {
-			data->parts[kind]->object[look[0] + 1]->Attach(object);
+			data->parts[kind]->object[look[0] + 1]->DrawAt(object);
 		}
-		data->parts[kind]->object[look[1] + 5]->Attach(object);
-		data->parts[kind]->object[look[2] + 9]->Attach(object);
+		data->parts[kind]->object[look[1] + 5]->DrawAt(object);
+		data->parts[kind]->object[look[2] + 9]->DrawAt(object);
 		this->DrawFacingObject();
 	}
 }
@@ -1186,9 +1186,9 @@ void CEventPlayer::DrawMover13(int entity, int state, Motion * animation, float 
 	switch ((UINT)state) {
 	case 8:
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		break;
 	case 15:
@@ -1196,7 +1196,7 @@ void CEventPlayer::DrawMover13(int entity, int state, Motion * animation, float 
 		if (data->hasExtraPart[kind] != 0) {
 			EventResourceObject * extra = data->extraParts[kind];
 			if (extra != NULL) {
-				extra->SetAnimation(0, 0);
+				extra->Draw(0, 0);
 			}
 		}
 		break;
@@ -1211,9 +1211,9 @@ void CEventPlayer::SetSecondPartAnimation(int entity, int state, Motion * animat
 	if (actor->drawPhase == state) {
 		EventResourceObject * object = this->data->parts[actor->record->kind]->object[1];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 	}
 }
@@ -1236,11 +1236,11 @@ void CEventPlayer::DrawMover14(int entity, int state, Motion * animation, float 
 	switch (state) {
 	case 8:
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		((Progress *)object)->SetShaderConstants();
+		object->SetShaderConstants();
 		for (int i = 0; i < 4; i++) {
 			if (data->shaderMode_MAYBE[kind] != 0) {
 				object->shaderValues[i] = 2.0f;
@@ -1250,13 +1250,13 @@ void CEventPlayer::DrawMover14(int entity, int state, Motion * animation, float 
 		}
 		break;
 	case 13:
-		((Progress *)object)->SetShaderConstants();
+		object->SetShaderConstants();
 		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
-		data->parts[kind]->object[2]->Attach(object);
+		data->parts[kind]->object[2]->DrawAt(object);
 		g_pMGameGLInterface->SetCullMode(0);
-		((Progress *)object)->Animate(animation, frame);
+		object->Animate(animation, frame);
 		LoadMatrix(object->matrices->m);
-		data->parts[kind]->object[4]->SetAnimation((Motion *)file->list[19], actor->effectFrame);
+		data->parts[kind]->object[4]->Draw((Motion *)file->list[19], actor->effectFrame);
 		g_pMGameGLInterface->SetCullMode(1);
 		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		break;
@@ -1265,7 +1265,7 @@ void CEventPlayer::DrawMover14(int entity, int state, Motion * animation, float 
 		if (data->hasExtraPart[kind] != 0) {
 			EventResourceObject * extra = data->extraParts[kind];
 			if (extra != NULL) {
-				extra->Attach(object);
+				extra->DrawAt(object);
 			}
 		}
 		break;
@@ -1291,13 +1291,13 @@ void CEventPlayer::DrawMover18(int entity, int state, Motion * animation, float 
 			}
 		}
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-		((Progress *)object)->SetShaderConstants();
-		data->parts[kind]->object[0]->Attach(object);
+		object->SetShaderConstants();
+		data->parts[kind]->object[0]->DrawAt(object);
 	}
 }
 
@@ -1309,9 +1309,9 @@ void CEventPlayer::SetFirstPartAnimation(int entity, int state, Motion * animati
 	if (actor->drawPhase == state) {
 		EventResourceObject * object = this->data->parts[actor->record->kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 	}
 }
@@ -1334,9 +1334,9 @@ void CEventPlayer::DrawMover19(int entity, int state, Motion * animation, float 
 			}
 		}
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 	}
 }
@@ -1364,13 +1364,13 @@ void CEventPlayer::DrawMover20(int entity, int state, Motion * animation, float 
 		}
 		object->shaderFlags_MAYBE = 0x102;
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[5]->Attach(object);
-		data->parts[kind]->object[8]->Attach(object);
-		data->parts[kind]->object[9]->Attach(object);
+		data->parts[kind]->object[5]->DrawAt(object);
+		data->parts[kind]->object[8]->DrawAt(object);
+		data->parts[kind]->object[9]->DrawAt(object);
 		PopMatrix();
 		actor->firstGrid->DrawModel();
 		actor->secondGrid->DrawModel();
@@ -1380,7 +1380,7 @@ void CEventPlayer::DrawMover20(int entity, int state, Motion * animation, float 
 			LoadMatrix(this->matrix);
 			SetTranslateTransformedCoord(g_file14Position_MAYBE);
 			for (int i = 0; i < 4; i++) {
-				file->objects[i]->SetAnimation((Motion *)file->list[i], this->file14Frames[i]);
+				file->objects[i]->Draw((Motion *)file->list[i], this->file14Frames[i]);
 			}
 			PopMatrix();
 		}
@@ -1391,7 +1391,7 @@ void CEventPlayer::DrawMover20(int entity, int state, Motion * animation, float 
 		if (data->hasExtraPart[kind] != 0) {
 			EventResourceObject * extra = data->extraParts[kind];
 			if (extra != NULL) {
-				extra->SetAnimation(0, 0);
+				extra->Draw(0, 0);
 			}
 		}
 		break;
@@ -1414,13 +1414,13 @@ void CEventPlayer::DrawMover24(int entity, int state, Motion * animation, float 
 	case 8: {
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[5]->Attach(object);
-		data->parts[kind]->object[8]->Attach(object);
-		data->parts[kind]->object[9]->Attach(object);
+		data->parts[kind]->object[5]->DrawAt(object);
+		data->parts[kind]->object[8]->DrawAt(object);
+		data->parts[kind]->object[9]->DrawAt(object);
 		PopMatrix();
 		actor->firstGrid->DrawModel();
 		actor->secondGrid->DrawModel();
@@ -1430,7 +1430,7 @@ void CEventPlayer::DrawMover24(int entity, int state, Motion * animation, float 
 		LoadMatrix(this->matrix);
 		SetTranslateTransformedCoord(g_file14Position_MAYBE);
 		for (int i = 0; i < 4; i++) {
-			file->objects[i]->SetAnimation((Motion *)file->list[i], this->file14Frames[i]);
+			file->objects[i]->Draw((Motion *)file->list[i], this->file14Frames[i]);
 		}
 		PopMatrix();
 		break;
@@ -1440,7 +1440,7 @@ void CEventPlayer::DrawMover24(int entity, int state, Motion * animation, float 
 		if (data->hasExtraPart[kind] != 0) {
 			EventResourceObject * extra = data->extraParts[kind];
 			if (extra != NULL) {
-				extra->SetAnimation(0, 0);
+				extra->Draw(0, 0);
 			}
 		}
 		break;
@@ -1461,9 +1461,9 @@ void CEventPlayer::DrawMover23(int entity, int state, Motion * animation, float 
 	switch (state) {
 	case 8:
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		break;
 	case 13: {
@@ -1472,9 +1472,9 @@ void CEventPlayer::DrawMover23(int entity, int state, Motion * animation, float 
 			EventResourceObject * effect = file->objects[2];
 			g_pMGameGLInterface->SetCullMode(0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
-			((Progress *)object)->Animate(animation, frame);
+			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
-			effect->SetAnimation((Motion *)file->list[4], actor->effectFrame);
+			effect->Draw((Motion *)file->list[4], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
@@ -1487,7 +1487,7 @@ void CEventPlayer::DrawMover23(int entity, int state, Motion * animation, float 
 		data->parts[kind]->object[1]->flags &= ~0x10;
 		EventResourceObject * second = data->parts[kind]->object[1];
 		if (data->hasExtraPart[kind] != 0) {
-			second->SetAnimation(0, 0);
+			second->Draw(0, 0);
 		}
 		break;
 	}
@@ -1504,9 +1504,9 @@ void CEventPlayer::DrawMover25(int entity, int state, Motion * animation, float 
 	EventResourceObject * object = data->parts[actor->record->kind]->object[0];
 	if (actor->drawPhase == state) {
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 	}
 	if (state == 13) {
@@ -1515,9 +1515,9 @@ void CEventPlayer::DrawMover25(int entity, int state, Motion * animation, float 
 			EventResourceObject * effect = file->objects[3];
 			g_pMGameGLInterface->SetCullMode(0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
-			((Progress *)object)->Animate(animation, frame);
+			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
-			effect->SetAnimation((Motion *)file->list[1], actor->effectFrame);
+			effect->Draw((Motion *)file->list[1], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
@@ -1533,9 +1533,9 @@ void CEventPlayer::DrawMover26(int entity, int state, Motion * animation, float 
 	EventResourceObject * object = data->parts[actor->record->kind]->object[0];
 	if (actor->drawPhase == state) {
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 	}
 	if (state == 13) {
@@ -1544,9 +1544,9 @@ void CEventPlayer::DrawMover26(int entity, int state, Motion * animation, float 
 			EventResourceObject * effect = file->objects[4];
 			g_pMGameGLInterface->SetCullMode(0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
-			((Progress *)object)->Animate(animation, frame);
+			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
-			effect->SetAnimation((Motion *)file->list[2], actor->effectFrame);
+			effect->Draw((Motion *)file->list[2], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
@@ -1561,9 +1561,9 @@ void CEventPlayer::DrawWithFacingObjectAtFrame(int entity, int state, Motion * a
 	if (actor->drawPhase == state) {
 		EventResourceObject * object = this->data->parts[actor->record->kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
 		this->DrawFacingObject();
 	}
@@ -1580,11 +1580,11 @@ void CEventPlayer::DrawMover9(int entity, int state, Motion * animation, float f
 		UINT kind = actor->record->kind;
 		EventResourceObject * object = data->parts[kind]->object[0];
 		if (animation != 0) {
-			object->SetAnimation(animation, frame);
+			object->Draw(animation, frame);
 		} else {
-			object->SetAnimation(0, 0);
+			object->Draw(0, 0);
 		}
-		data->parts[kind]->object[1]->Attach(object);
+		data->parts[kind]->object[1]->DrawAt(object);
 		this->DrawFacingObject();
 	}
 }
@@ -1605,7 +1605,7 @@ void CEventPlayer::SetKindAnimation(int entity, int state, Motion * animation, f
 		UINT kind = actor->record->kind;
 		if (data->drawMode_MAYBE[kind] == 4) {
 			EventResourceObject * extra = data->extraParts[kind];
-			extra->SetAnimation(0, 0);
+			extra->Draw(0, 0);
 			return;
 		}
 		for (int i = 0; i < data->partCount[kind]; i++) {
@@ -1613,34 +1613,34 @@ void CEventPlayer::SetKindAnimation(int entity, int state, Motion * animation, f
 			if (part != NULL) {
 				if (i == 0) {
 					if (animation != 0) {
-						part->SetAnimation(animation, actor->resourceFrame);
+						part->Draw(animation, actor->resourceFrame);
 					} else {
-						part->SetAnimation(0, 0);
+						part->Draw(0, 0);
 					}
 				} else {
-					part->Attach(data->parts[kind]->object[0]);
+					part->DrawAt(data->parts[kind]->object[0]);
 				}
 				if (data->shaderMode_MAYBE[kind] != 0) {
 					part->shaderValues[2] = 0.0f;
 					part->shaderValues[0] = 1.0f;
 					if (i == 0) {
 						if (animation != 0) {
-							part->SetAnimation(animation, actor->resourceFrame);
+							part->Draw(animation, actor->resourceFrame);
 						} else {
-							part->SetAnimation(0, 0);
+							part->Draw(0, 0);
 						}
 					} else {
-						part->Attach(data->parts[kind]->object[0]);
+						part->DrawAt(data->parts[kind]->object[0]);
 					}
 				} else {
 					if (i == 0) {
 						if (animation != 0) {
-							part->SetAnimation(animation, actor->resourceFrame);
+							part->Draw(animation, actor->resourceFrame);
 						} else {
-							part->SetAnimation(0, 0);
+							part->Draw(0, 0);
 						}
 					} else {
-						part->Attach(data->parts[kind]->object[0]);
+						part->DrawAt(data->parts[kind]->object[0]);
 					}
 				}
 			}
@@ -1935,7 +1935,7 @@ void CEventPlayer::RunSoundCues(UINT entity) {
 		}
 		if (entity >= 2) {
 			if (this->data->moverFlags[actor->record->kind] != 0) {
-				Progress * progress = (Progress *)this->data->parts[actor->record->kind]->object[0];
+				Progress * progress = this->data->parts[actor->record->kind]->object[0];
 				PushIdentityMatrix();
 				SetTranslateTransformedCoord(&actor->position.x);
 				RotateY(actor->heading + actor->turn);
@@ -2097,7 +2097,7 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 			StopEffectEmission(actor->effectHandles[i]);
 		}
 		if (entity >= 2) {
-			Progress * progress = (Progress *)this->data->parts[actor->record->kind]->object[0];
+			Progress * progress = this->data->parts[actor->record->kind]->object[0];
 			if (progress != NULL) {
 				PushIdentityMatrix();
 				SetTranslateTransformedCoord(&actor->position.x);
@@ -2391,16 +2391,16 @@ void CEventPlayer::SetDrawStates() {
 				if (part != NULL) {
 					switch (data->textureKeyKind[i]) {
 					case 0:
-						part->textureKey = TextureKeyForKind(0);
+						part->stage1Key = TextureKeyForKind(0);
 						break;
 					case 1:
-						part->textureKey = TextureKeyForKind(1);
+						part->stage1Key = TextureKeyForKind(1);
 						break;
 					case 2:
-						part->textureKey = 0x299D7657;
+						part->stage1Key = 0x299D7657;
 						break;
 					}
-					part->regionLight = light;
+					part->stage1AlphaOffset = light;
 				}
 			}
 		}

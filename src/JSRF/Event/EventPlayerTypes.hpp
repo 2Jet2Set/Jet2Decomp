@@ -22,6 +22,7 @@ each actor needs and the update steps them.
 #include "../../MUSASHI/MMath.hpp"
 #include "../Menu/ScreenBars.hpp"
 #include "../Player/Motion.hpp"
+#include "../Mission/Progress.hpp"
 
 // The sound cues of an actor (0x24 bytes)
 struct EventCues {
@@ -161,28 +162,10 @@ struct EaseKey {
 	float unused_0x08;
 };
 
-// What an event resource points at: the first field is an object whose
-// field 0x44 the loader sets
-// Layout: stand-in (a padded view of the part objects, cast to Progress wherever Progress's own calls are wanted)
-struct EventResourceObject {
-	virtual void UnusedSlot0() = 0;
-	virtual void UnusedSlot1() = 0;
-	virtual void UnusedSlot2() = 0;
-	virtual void UnusedSlot3() = 0;
-	virtual void UnusedSlot4() = 0;
-	virtual void SetAnimation(Motion * animation, float frame) = 0;   // slot 5 (0x14); NULL, 0 clears it
-	virtual void Attach(EventResourceObject * owner) = 0;      // slot 6 (0x18)
-	BYTE  pad_0x04[0x20 - 0x04];
-	struct ProgressMatrix * matrices;   // 0x20, one per mesh
-	DWORD flags;       // 0x24, bit 0x10 set for the parts that are not drawn
-	BYTE  pad_0x28[0x34 - 0x28];
-	float alpha;
-	BYTE  pad_0x38[0x44 - 0x38];
-	DWORD textureKey;
-	BYTE  pad_0x48[0x58 - 0x48];
-	float alphaOverride;
-	float regionLight;
-	BYTE  pad_0x60[0x74 - 0x60];
+// A part of an event kind: a model of the player, enemy or object files whose
+// class adds shader values to Progress
+// Layout: stand-in (one class for the models of every file the parts come from, with the members the event sets)
+struct EventResourceObject : Progress {
 	float shaderValues[4];   // 0x74
 	DWORD shaderFlags_MAYBE;
 };
