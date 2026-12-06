@@ -13,6 +13,7 @@ Smilebit's MUSASHI math library (vectors, random numbers, the sine/cosine table)
 struct SMMathExport {
 	SMVersion     version;
 	MGLSINCOS *   m_lpSinCosTable;
+	unsigned int  m_scratchState_MAYBE;   // written, never read back
 };
 
 // [.rdata] Address: 0x001E0EA0, 0x001E0EA4, 0x001E0EA8
@@ -32,9 +33,7 @@ extern unsigned int g_dwRandom;
 // Address: 0x00264BA4
 extern MGLSINCOS * s_lpSinCosTable;
 // Address: 0x00264BA8
-extern unsigned int g_dwMMathVersion;
-// Address: 0x00264BAC
-extern MGLSINCOS * g_lpSinCosTable;
+extern SMMathExport g_MMathExport;
 // Address: 0x00264BB4
 // Scratch floats: the float-returning functions store their result here and
 // load it back onto the x87 stack.
@@ -77,7 +76,7 @@ void        __fastcall vSubScaleAdd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * 
 int            __cdecl InitializeSinCos();
 int            __cdecl MMath_Initialize();
 void           __cdecl UninitializeSinCos();
-unsigned int * __stdcall MMath_ExportLibrary();
+SMVersion *    __stdcall MMath_ExportLibrary();
 unsigned int   __stdcall MMath_ImportLibrary(SMMathExport * lib);
 int         __fastcall clamp(int x, int min, int max);
 float       __cdecl  FSat(float x, float min, float max);

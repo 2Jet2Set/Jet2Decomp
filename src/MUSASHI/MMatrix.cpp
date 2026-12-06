@@ -32,15 +32,9 @@ extern float const g_fThrees[] = { 3.3333f, 0.3f };
 float g_MMatrixScratchVectors[2][4] = {0};
 
 // Address: 0x00264BF8
-SMVersion g_MMatrixVersion = {0};
+SMMatrixExport g_MMatrixExport = {0};
 
 extern MGLSINCOS * s_lpSinCosTable;
-
-// Address: 0x00264BFC
-float * * g_lplpCurrentMatrixExported = {0};
-
-// Address: 0x00264C00
-float * g_lpMatrixStackBaseExported = 0;
 
 // Address: 0x00264C04
 float * * g_lplpCurrentMatrix = {0};
@@ -122,10 +116,10 @@ SMVersion * __stdcall MMatrix_ExportLibrary() {
 /* Save the values of a couple MMatrix globals
 Seems to serve to save the state of the matrix stack.
 */
-	g_lplpCurrentMatrixExported  = g_lplpCurrentMatrix;
-	g_MMatrixVersion.m_dwVersion = 0x200;
-	g_lpMatrixStackBaseExported  = g_lpMatrixStackBase;
-	return &g_MMatrixVersion;
+	g_MMatrixExport.m_lplpCurrentMatrix = g_lplpCurrentMatrix;
+	g_MMatrixExport.m_Version.m_dwVersion = 0x200;
+	g_MMatrixExport.m_lpMatrixStack = g_lpMatrixStackBase;
+	return &g_MMatrixExport.m_Version;
 }
 
 // Address: 0x001BB780
