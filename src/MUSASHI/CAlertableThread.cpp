@@ -272,10 +272,9 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 		hr = CO_E_ALREADYINITIALIZED;
 	} else {
 		if (callback != NULL) {
-			void * * slot = (void * *)&this->lock;
 			void * stop;
 			void * update;
-			hr = MakeNamedEvent(0, 1, 1, 0, slot, NULL);
+			hr = MakeNamedEvent(0, 1, 1, 0, (void * *)&this->lock, NULL);
 			if (hr >= 0) {
 				hr = MakeNamedEvent(0, 1, 0, 0, &stop, NULL);
 				if (hr >= 0) {
@@ -311,7 +310,7 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 					SafeRelease(&stop);
 				}
 				if (hr < 0) {
-					SafeRelease(slot);
+					SafeRelease((void * *)&this->lock);
 				}
 			}
 		} else {
