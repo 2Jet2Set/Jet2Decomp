@@ -599,6 +599,16 @@ CRI's ADX library (`src/CRI`) is C, built with `/O2 /Gy` or `/O2 /Ob0 /Gy` per f
   `h->pos = (h->pos >= h->nsect) ? h->nsect : h->pos;` (0x13C600, 0x13F9E0, 0x142210), and a locked region has a single
   unlock at its end.
 - Functions that are static in the SDK library are static here.
+- The SDK library's symbol tables give the shape of data too. A callback and its object are one struct of two words
+  (svm's `svm_lock_func`, `svm_unlock_func` and `svm_err_func` have one symbol each, read at +0 and +4), so a
+  `memset(&pair, 0, sizeof(pair))` clears one variable. Where a function's code is the game's byte for byte, the
+  symbols on its relocations name commons the game's code reaches only by address: ADXF_Init's last three stores are
+  `adxf_flno`, `adxf_ldptnw_hn` and `adxf_ldptnw_ptid`, and the commons' addresses follow the reverse of adx_fini.obj's
+  symbol table.
+- Variadic error reports use `va_list` and `va_start` from `<stdarg.h>` (SVM_CallErr, LSC_CallErrFunc,
+  mwRnaErrCallFunc): the argument pointer is a register and the `lea eax, [esp+0xc]` of the expansion is all that shows.
+- A device interface is one struct of function slots that both the device and its open handles use (cvFs's
+  `CVFS_DEVIF`, the handle's `vtbl`).
 - `mwlRnaAddFlshPos` (0x13E730) assigns the wrapped position straight to the member,
   `flshPos = (flshPos + n) % bufSize`, which keeps the count update behind the division.
 - The stereo ADX decoders (0x144F60, 0x145210) are plain code in one order. Both bytes are read and each one's high step
