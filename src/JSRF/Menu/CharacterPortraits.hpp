@@ -29,6 +29,16 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 // CRI ADX middleware (headers cri_adxt.h and cri_xpts.h)
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
 typedef int Sint32;
+typedef short Sint16;
+#define ADXT_IBUF_XLEN (36)
+#define ADXT_OBUF_DIST (0x2060)
+#define ADXT_PLY_STM (1)
+#define ADXT_CALC_IBUFSIZE0(nch, sfreq) (25000*(nch)*((sfreq)/1000)/44)
+#define ADXT_CALC_IBUFSIZE(nch, nstm, sfreq) \
+	((ADXT_CALC_IBUFSIZE0(nch, sfreq)*((nstm)+1)+2048)/2048*2048+ADXT_IBUF_XLEN)
+#define ADXT_CALC_OBUFSIZE(nch) (ADXT_OBUF_DIST*(nch)*sizeof(Sint16))
+#define ADXT_CALC_WORK(nch, stmflg, nstm, sfreq) \
+	(ADXT_CALC_IBUFSIZE(nch, nstm, sfreq)*(stmflg) + ADXT_CALC_OBUFSIZE(nch) + 64)
 	extern "C" ADXT ADXT_Create(Sint32 maxnch, void * work, Sint32 worksize);
 	extern "C" void ADXT_Destroy(ADXT adxt);
 	extern "C" void ADXT_Stop(ADXT adxt);
