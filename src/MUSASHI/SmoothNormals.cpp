@@ -203,8 +203,8 @@ HRESULT __stdcall CurveBase::InitKeys(void * points, UINT stride, UINT count) {
 	}
 	if (points != NULL && (stride & 3) == 0 && ((DWORD)points & 0xF) == 0) {
 		if (count >= 4) {
-			this->keys = (CurveKeys *)(((DWORD)this + 0x1F) & 0xFFFFFFE0);
-			memset(this->keys, 0, 0x20);
+			this->keys = (CurveKeys *)(((DWORD)this->keyBuffer + 31) & ~31);
+			memset(this->keys, 0, sizeof(CurveKeys));
 			this->keys->weights = NULL;
 			this->keys->last = count - 1;
 			this->keys->first = (BYTE *)points;
