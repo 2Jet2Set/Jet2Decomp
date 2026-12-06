@@ -177,10 +177,14 @@ def parse_verbose(text):
             mode = 'rep'
         elif current is not None and line.startswith('        '):
             m = re.search(r'\((\S+)\)\s+from (\S+)$', line) or re.search(r'^\s+(\S+) from (\S+)$', line)
+            if m:
+                # a library member is listed as lib(member); the objects are named by the member alone
+                member = re.search(r'\(([^()]+)\)$', m.group(2))
+                obj = member.group(1) if member else m.group(2)
             if m and mode == 'sel':
-                current['sel'] = (m.group(1), m.group(2))
+                current['sel'] = (m.group(1), obj)
             elif m:
-                current['rep'].append((m.group(1), m.group(2)))
+                current['rep'].append((m.group(1), obj))
         elif 'ICF total' in line:
             current = None
     return groups
