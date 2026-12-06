@@ -249,7 +249,7 @@ extern "C"
 void WINAPI D3D_LazySetPointParams(
     CDevice *pDevice)
 {
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     FLOAT min = Floatify(D3D__RenderState[D3DRS_POINTSIZE_MIN]);
     FLOAT max = Floatify(D3D__RenderState[D3DRS_POINTSIZE_MAX]);
@@ -306,7 +306,7 @@ void WINAPI D3D_LazySetPointParams(
         pPush += 9;
     }
 
-    Push2V(pPush,
+    Push2(pPush,
           NV097_SET_POINT_PARAMS_ENABLE,
           pointScaleEnable,
           D3D__RenderState[D3DRS_POINTSPRITEENABLE]);
@@ -318,7 +318,7 @@ void WINAPI D3D_LazySetPointParams(
     if (fixedSize > 0x1ff)
         fixedSize = 0x1ff;
 
-    Push1V(pPush + 3, NV097_SET_POINT_SIZE, fixedSize);
+    Push1(pPush + 3, NV097_SET_POINT_SIZE, fixedSize);
 
     pDevice->EndPush(pPush + 5);
 }
@@ -437,9 +437,9 @@ void WINAPI LazySetShaderStageProgram(
         }
     }
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_SHADER_STAGE_PROGRAM, shaderStageProgram);
+    Push1(pPush, NV097_SET_SHADER_STAGE_PROGRAM, shaderStageProgram);
 
     pDevice->EndPush(pPush + 2);
 }
@@ -572,7 +572,7 @@ void WINAPI LazySetTextureState(
 void WINAPI LazySetSpecFogCombiner(
     CDevice *pDevice)
 {
-    DWORD *pPush;
+    PPUSH pPush;
     FLOAT bias;
     FLOAT scale;
     DWORD fogMode;
@@ -645,9 +645,9 @@ void WINAPI LazySetSpecFogCombiner(
 
         pPush = pDevice->StartPush();
 
-        Push2V(pPush, NV097_SET_FOG_GEN_MODE, fogGenMode, TRUE);
-        Push1V(pPush + 3, NV097_SET_FOG_MODE, fogMode);
-        PushCountV(pPush + 5, NV097_SET_FOG_PARAMS(0), 3);
+        Push2(pPush, NV097_SET_FOG_GEN_MODE, fogGenMode, TRUE);
+        Push1(pPush + 3, NV097_SET_FOG_MODE, fogMode);
+        PushCount(pPush + 5, NV097_SET_FOG_PARAMS(0), 3);
         *((FLOAT *)pPush + 6) = bias;
         *((FLOAT *)pPush + 7) = scale;
         *((FLOAT *)pPush + 8) = 0.0f;
@@ -663,7 +663,7 @@ void WINAPI LazySetSpecFogCombiner(
 
             control0 = 0x130c0300 + (D3D__RenderState[D3DRS_SPECULARENABLE] ? 0x20000 : 0);
 
-            Push2V(pPush + 9, NV097_SET_COMBINER_SPECULAR_FOG_CW0, control0, control1);
+            Push2(pPush + 9, NV097_SET_COMBINER_SPECULAR_FOG_CW0, control0, control1);
             pDevice->EndPush(pPush + 12);
         }
         else
@@ -677,7 +677,7 @@ void WINAPI LazySetSpecFogCombiner(
 
         pPush = pDevice->StartPush();
 
-        Push1V(pPush, NV097_SET_FOG_ENABLE, FALSE);
+        Push1(pPush, NV097_SET_FOG_ENABLE, FALSE);
 
         if ((pDevice->m_pPixelShader == NULL) ||
             ((pDevice->m_pPixelShader != NULL) && (pDevice->m_ShaderUsesSpecFog == 0)))
@@ -691,7 +691,7 @@ void WINAPI LazySetSpecFogCombiner(
                 control0 = 0xc;
             }
 
-            Push2V(pPush + 2, NV097_SET_COMBINER_SPECULAR_FOG_CW0, control0, control1);
+            Push2(pPush + 2, NV097_SET_COMBINER_SPECULAR_FOG_CW0, control0, control1);
             pDevice->EndPush(pPush + 5);
         }
         else
@@ -791,7 +791,7 @@ __forceinline void SetTextureTransformMatrixType341(FLOAT *pDst, CONST D3DMATRIX
 void WINAPI LazySetTextureTransform(
     CDevice *pDevice)
 {
-    DWORD *pPush;
+    PPUSH pPush;
     DWORD stage;
     DWORD inCount;
 
@@ -811,7 +811,7 @@ void WINAPI LazySetTextureTransform(
             {
                 // Disable the transform.
 
-                Push1V(pPush, NV097_SET_TEXTURE_MATRIX_ENABLE(stage), FALSE);
+                Push1(pPush, NV097_SET_TEXTURE_MATRIX_ENABLE(stage), FALSE);
 
                 pDevice->EndPush(pPush + 2);
             }
@@ -848,9 +848,9 @@ void WINAPI LazySetTextureTransform(
 
                 D3DMATRIX *pMatrix = &pDevice->m_Transform[D3DTS_TEXTURE0 + stage];
 
-                Push1V(pPush, NV097_SET_TEXTURE_MATRIX_ENABLE(stage), TRUE);
+                Push1(pPush, NV097_SET_TEXTURE_MATRIX_ENABLE(stage), TRUE);
 
-                PushCountV(pPush + 2,
+                PushCount(pPush + 2,
                           NV097_SET_TEXTURE_MATRIX0(0) + stage*0x40,
                           16);
 
@@ -1289,7 +1289,7 @@ void CDevice::SetStateUP()
 
         pPush = (PPUSH)pDevice->StartPush();
 
-        PushCountV((DWORD *)pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
+        PushCount((DWORD *)pPush++, NV097_SET_VERTEX_DATA_ARRAY_FORMAT(0), 16);
 
         // Go through the slots in order, since that is the order in which
         // they have to be transmitted inline, computing the dword size and

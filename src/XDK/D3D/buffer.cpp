@@ -107,9 +107,9 @@ void WINAPI D3DVertexBuffer_Lock(
     {
         D3D::CDevice *pDevice = D3D8::D3D_g_pDevice;
 
-        DWORD *pPush = pDevice->StartPush();
+        PPUSH pPush = pDevice->StartPush();
 
-        Push1V(pPush, NV097_WAIT_FOR_IDLE_, 0);
+        Push1(pPush, NV097_WAIT_FOR_IDLE_, 0);
 
         pDevice->EndPush(pPush + 2);
     }

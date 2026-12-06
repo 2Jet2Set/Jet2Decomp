@@ -103,9 +103,9 @@ void WINAPI D3DDevice_DrawVerticesUP(
 
     pDevice->SetStateUP();
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_BEGIN_END, PrimitiveType);
+    Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
     pDevice->EndPush(pPush + 2);
 
@@ -171,7 +171,7 @@ void WINAPI D3DDevice_DrawVerticesUP(
 
         if (VertexCount == 0)
         {
-            Push1V(pPush2, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+            Push1(pPush2, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
 
             pDevice->EndPush(pPush2 + 2);
 
@@ -202,9 +202,9 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
 
     pDevice->SetStateUP();
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_BEGIN_END, PrimitiveType);
+    Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
     pDevice->EndPush(pPush + 2);
 
@@ -259,7 +259,7 @@ void WINAPI D3DDevice_DrawIndexedVerticesUP(
 
         if (VertexCount == 0)
         {
-            Push1V(pPush2, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+            Push1(pPush2, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
 
             pDevice->EndPush(pPush2 + 2);
 
@@ -291,11 +291,11 @@ void WINAPI D3DDevice_DrawVertices(
 
     DWORD drawArraysCount = ((VertexCount - 1) / DRAW_COUNT_BATCH) + 1;
 
-    DWORD *pPush = XMETAL_StartPushCount(pDevice, drawArraysCount + 5);
+    PPUSH pPush = XMETAL_StartPushCount(pDevice, drawArraysCount + 5);
 
-    Push1V(pPush, NV097_SET_BEGIN_END, PrimitiveType);
+    Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
-    PushCountV(pPush + 2, PUSHER_NOINC(NV097_DRAW_ARRAYS), drawArraysCount);
+    PushCount(pPush + 2, PUSHER_NOINC(NV097_DRAW_ARRAYS), drawArraysCount);
 
     while (VertexCount > DRAW_COUNT_BATCH)
     {
@@ -309,7 +309,7 @@ void WINAPI D3DDevice_DrawVertices(
 
     *(pPush + 3) = ((VertexCount - 1) << 24) | StartVertex;
 
-    Push1V(pPush + 4, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Push1(pPush + 4, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
 
     pDevice->EndPush(pPush + 6);
 }
@@ -408,9 +408,9 @@ void WINAPI D3DDevice_DrawIndexedVertices(
     // StartBracket
     pDevice->m_StateFlags |= STATE_BRACKET;
 
-    DWORD *pPush = XMETAL_StartPushCount(pDevice, 2 + 7 + 1 + ARRAY_ELEMENT16_BATCH);
+    PPUSH pPush = XMETAL_StartPushCount(pDevice, 2 + 7 + 1 + ARRAY_ELEMENT16_BATCH);
 
-    Push1V(pPush, NV097_SET_BEGIN_END, PrimitiveType);
+    Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
     pPush += 2;
 
@@ -487,12 +487,12 @@ void WINAPI D3DDevice_DrawIndexedVertices(
 
     if (VertexCount & 1)
     {
-        Push1V(pPush, NV097_ARRAY_ELEMENT32, (DWORD) *pIndexData);
+        Push1(pPush, NV097_ARRAY_ELEMENT32, (DWORD) *pIndexData);
 
         pPush += 2;
     }
 
-    Push1V(pPush, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Push1(pPush, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
 
     pDevice->EndPush(pPush + 2);
 
@@ -525,9 +525,9 @@ void WINAPI D3DDevice_SetVertexData2f(
 {
     D3D::CDevice *pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push2V(pPush, NV097_SET_VERTEX_DATA2F_M(Register), *(DWORD *)&a, *(DWORD *)&b);
+    Push2(pPush, NV097_SET_VERTEX_DATA2F_M(Register), *(DWORD *)&a, *(DWORD *)&b);
 
     pDevice->EndPush(pPush + 3);
 }
@@ -563,9 +563,9 @@ void WINAPI D3DDevice_Begin(
 
     D3D::SetState();
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_BEGIN_END, PrimitiveType);
+    Push1(pPush, NV097_SET_BEGIN_END, PrimitiveType);
 
     pDevice->EndPush(pPush + 2);
 
@@ -580,9 +580,9 @@ void WINAPI D3DDevice_End()
 {
     D3D::CDevice *pDevice = g_pDevice;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
+    Push1(pPush, NV097_SET_BEGIN_END, NV097_SET_BEGIN_END_OP_END);
 
     pDevice->EndPush(pPush + 2);
 
