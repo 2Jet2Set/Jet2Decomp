@@ -57,6 +57,16 @@ typedef const struct _s_CatchableType {
 #define CT_ByReferenceOnly 0x00000002 // type must be caught by reference
 #define CT_HasVirtualBase  0x00000004 // type is a class with virtual bases
 
+#define CT_PROPERTIES(ct)   ((ct).properties)
+#define CT_PTD(ct)          ((ct).pType)
+#define CT_THISDISP(ct)     ((ct).thisDisplacement)
+#define CT_SIZE(ct)         ((ct).sizeOrOffset)
+#define CT_COPYFUNC(ct)     ((ct).copyFunction)
+#define CT_NAME(ct)         (TD_NAME(*CT_PTD(ct)))
+#define CT_ISSIMPLETYPE(ct) (CT_PROPERTIES(ct) & CT_IsSimpleType)
+#define CT_BYREFONLY(ct)    (CT_PROPERTIES(ct) & CT_ByReferenceOnly)
+#define CT_HASVB(ct)        (CT_PROPERTIES(ct) & CT_HasVirtualBase)
+
 // The catchable types of a thrown object, with their count
 #pragma warning(disable:4200)
 typedef const struct _s_CatchableTypeArray {
@@ -76,6 +86,10 @@ typedef const struct _s_ThrowInfo {
 #define TI_IsConst     0x00000001 // thrown object has const qualifier
 #define TI_IsVolatile  0x00000002 // thrown object has volatile qualifier
 #define TI_IsUnaligned 0x00000004 // thrown object has unaligned qualifier
+
+#define THROW_ATTRS(t)      ((t).attributes)
+#define THROW_ISCONST(t)    (THROW_ATTRS(t) & TI_IsConst)
+#define THROW_ISVOLATILE(t) (THROW_ATTRS(t) & TI_IsVolatile)
 
 // The state index of a function: -1 is the blank state, nothing to unwind and no try block active
 typedef int __ehstate_t;
@@ -97,6 +111,13 @@ typedef const struct _s_HandlerType {
 
 #define HT_PTD(ht)              ((ht).pType)
 #define HT_IS_TYPE_ELLIPSIS(ht) TD_IS_TYPE_ELLIPSIS(HT_PTD(ht))
+#define HT_ADJECTIVES(ht)       ((ht).adjectives)
+#define HT_NAME(ht)             (TD_NAME(*HT_PTD(ht)))
+#define HT_DISPCATCH(ht)        ((ht).dispCatchObj)
+#define HT_ISCONST(ht)          (HT_ADJECTIVES(ht) & HT_IsConst)
+#define HT_ISVOLATILE(ht)       (HT_ADJECTIVES(ht) & HT_IsVolatile)
+#define HT_ISREFERENCE(ht)      (HT_ADJECTIVES(ht) & HT_IsReference)
+#define HT_ISCOMPLUSEH(ht)      (HT_ADJECTIVES(ht) & HT_IsComplusEh)
 
 // A try block and its catch clauses
 typedef const struct _s_TryBlockMapEntry {
@@ -131,6 +152,10 @@ struct EHRegistrationNode {
 	void               * frameHandler; // The handler function for this frame
 	__ehstate_t          state;        // The current state of this function
 };
+
+// A frame's catch objects lie at offsets from the end of its registration node
+#define FRAME_OFFSET                sizeof(EHRegistrationNode)
+#define OffsetToAddress(yOff, RN)   (void *)((char *)(RN) + FRAME_OFFSET + (yOff))
 
 typedef void DispatcherContext; // Meaningless on Intel
 
