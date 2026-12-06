@@ -1094,7 +1094,10 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
 - **`goto`.** A label's block moves right behind the last `goto` to it, wherever it was written (0x176E30), so a first
   copy that is kept in place isn't a real `goto`. `je fail; jmp over`, where `jne over; jmp fail` is expected, is a real
   `goto fail` to a copy kept later (0x2DBE0). A `goto` into the first arm gives `if (A || (B && C))` with the then-arm
-  first (0xD17F0, 0xD9220).
+  first (0xD17F0, 0xD9220). Several jumps into one `else` arm that a test of a value already known on some paths
+  precedes are one `&&` condition with that arm as its `else`, and the arm's statement written again where the
+  then-arm ends the same way: the copies are cross-jumped, and a range test of a value one path has fixed is threaded
+  past (ADXT_ExecErrChk, 0x13D300: `stat >= 1 && stat <= 3 && ...` behind a `stat == 3` block).
 - A search that returns the index or nothing is an inline function that returns the index from inside the loop and 0
   behind it, tested with `index != 0`, with the success code under the test and the failure behind it (0x14F340).
 - `setne dl; dec edx; and edx, 0x102; mov eax, edx` is `if (c) x = 0; else x = 0x102;`, while `x = c ? 0 : 0x102`
