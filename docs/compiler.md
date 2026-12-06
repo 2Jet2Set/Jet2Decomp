@@ -1064,7 +1064,7 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   pushed before the test is a call written in each branch (FAbs, 0xBFA20).
 - **Identical arms.** A value reloaded and never used, or a branch where a `setcc` would be expected, is an if/else with
   identical arms, merged after allocation and if-conversion. A compare against memory vanishes, and a compare of a
-  register leaves its dead load (0x130BA0, 0x130FD0, 0x2BFF0, 0x34830, all stand-ins; identical-arm stores in 0xCA1C0
+  register leaves its dead load (0x130BA0, 0x130FD0, 0x2BFF0, 0x34830; identical-arm stores in 0xCA1C0
   and 0xCD390). A store that seems to need both arms can stand for a local of one: 0x3E230 and 0x425D0 store
   matrixCount once behind the kind test once `MeshDescription * model = node->model;` is read first, as their
   out-of-line sibling 0x40590 begins. The out-of-line sibling of an expanded block shows the locals the block had.
@@ -1123,8 +1123,8 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   a shared `je` (0x115030). The polarity of `jp` or `jnp` can need explicit returns in each case (0x99FC0).
 - A parameter read in the arms of a jump table is reloaded from its home slot in each arm, and a plain local copy of it
   is propagated away. A local with two definitions, `UINT slot = index ? index : index;`, survives until the webs are
-  built and then folds to nothing, leaving one register across the table and no code (0xBAA30). That is a stand-in, but
-  it is also a general way to split a web. A parameter reread from its home in a default block isn't a register
+  built and then folds to nothing, leaving one register across the table and no code. It splits a web, but nobody writes
+  it, so it is only ever a stand-in. A parameter reread from its home in a default block isn't a register
   candidate, and `volatile` on it is the stand-in (0xBA800).
 
 ## Scheduling of loads, stores and pushes
