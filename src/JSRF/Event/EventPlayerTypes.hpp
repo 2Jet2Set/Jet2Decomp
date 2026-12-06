@@ -431,16 +431,6 @@ struct Teleporter {
 	Teleporter *  next;         // 0x88
 };
 #include "../Actor/TeleporterMember.hpp"
-// CSysTeleporterManager (CSysTeleporterManager.hpp) with its fields spelled out
-// Layout: stand-in (a second declaration of CSysTeleporterManager with typed fields, cast over this in every method while the class declares them void)
-struct TeleporterManagerData {
-	void *                   vtable;
-	Teleporter *         teleporters;     // 0x04
-	Teleporter * *       teleportersTail; // 0x08
-	TeleporterMember *   members;         // 0x0C
-	TeleporterMember * * membersTail;     // 0x10
-};
-
 // The owned part of an actor
 #include "../Effect/CClothGrid_MAYBE.hpp"
 

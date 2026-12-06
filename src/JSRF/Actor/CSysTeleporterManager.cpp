@@ -18,7 +18,6 @@ add member, remove member, exec, scalar deleting destructor.
 // makes a plane from three points) and the run behind it; returns it.
 void * CSysTeleporterManager::AddTeleporter(void * teleporterSource) {
 	TeleporterSource * source = (TeleporterSource *)teleporterSource;
-	TeleporterManagerData * manager = (TeleporterManagerData *)this;
 	Teleporter * teleporter = (Teleporter *)operator new(sizeof(Teleporter));
 	MakeTriangle((float *)&teleporter->a, &source->corners[0].x, &source->corners[3].x, &source->corners[2].x);
 	MakeTriangle((float *)&teleporter->b, &source->corners[0].x, &source->corners[2].x, &source->corners[1].x);
@@ -26,9 +25,9 @@ void * CSysTeleporterManager::AddTeleporter(void * teleporterSource) {
 	teleporter->end = source->end;
 	teleporter->cameraPosition = source->cameraPosition;
 	teleporter->next = NULL;
-	*manager->teleportersTail = teleporter;
-	teleporter->prevNext = manager->teleportersTail;
-	manager->teleportersTail = &teleporter->next;
+	*this->teleportersTail = teleporter;
+	teleporter->prevNext = this->teleportersTail;
+	this->teleportersTail = &teleporter->next;
 	return teleporter;
 }
 
@@ -37,12 +36,11 @@ void * CSysTeleporterManager::AddTeleporter(void * teleporterSource) {
 // Removes a teleporter.
 void CSysTeleporterManager::freeTeleporter(void * teleporterToFree) {
 	Teleporter * teleporter = (Teleporter *)teleporterToFree;
-	TeleporterManagerData * manager = (TeleporterManagerData *)this;
 	*teleporter->prevNext = teleporter->next;
 	if (teleporter->next != NULL) {
 		teleporter->next->prevNext = teleporter->prevNext;
 	} else {
-		manager->teleportersTail = teleporter->prevNext;
+		this->teleportersTail = teleporter->prevNext;
 	}
 	operator delete(teleporter);
 }
@@ -51,15 +49,14 @@ void CSysTeleporterManager::freeTeleporter(void * teleporterToFree) {
 // Status: matching
 // Adds a member (CPlayer::CPlayer keeps it).
 void * CSysTeleporterManager::AddMember() {
-	TeleporterManagerData * manager = (TeleporterManagerData *)this;
 	TeleporterMember * member = new TeleporterMember;
 	D3DVECTOR zero = { 0.0f, 0.0f, 0.0f };
 	MakeSegment((float *)&member->line, (float *)&zero, (float *)&zero);
 	member->crossed = FALSE;
 	member->next = NULL;
-	*manager->membersTail = member;
-	member->prevNext = manager->membersTail;
-	manager->membersTail = &member->next;
+	*this->membersTail = member;
+	member->prevNext = this->membersTail;
+	this->membersTail = &member->next;
 	return member;
 }
 
@@ -69,13 +66,12 @@ void * CSysTeleporterManager::AddMember() {
 // Removes a member. The portal and death warp managers have the same method
 // (CSysPortalManager, CSysDeathWarpManager); the linker keeps this copy for all three.
 void CSysTeleporterManager::UnlinkMember(void * memberToUnlink) {
-	TeleporterManagerData * manager = (TeleporterManagerData *)this;
 	TeleporterMember * member = (TeleporterMember *)memberToUnlink;
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
 		member->next->prevNext = member->prevNext;
 	} else {
-		manager->membersTail = member->prevNext;
+		this->membersTail = member->prevNext;
 	}
 	operator delete(member);
 }
@@ -85,9 +81,8 @@ void CSysTeleporterManager::UnlinkMember(void * memberToUnlink) {
 // Finds, for every member, the last teleporter with a plane whose front the
 // member's line crosses, and takes the run behind it.
 void CSysTeleporterManager::calledDuringExec0Default() {
-	TeleporterManagerData * manager = (TeleporterManagerData *)this;
-	for (TeleporterMember * member = manager->members; member != NULL; member = member->next) {
-		for (Teleporter * teleporter = manager->teleporters; teleporter != NULL; teleporter = teleporter->next) {
+	for (TeleporterMember * member = this->members; member != NULL; member = member->next) {
+		for (Teleporter * teleporter = this->teleporters; teleporter != NULL; teleporter = teleporter->next) {
 			D3DVECTOR hit;
 			if (vDot(&member->line.direction, &teleporter->a.normal) < 0.0f && IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&teleporter->a) &&
 			    IsPointBetween((float *)&member->line, (float *)&hit) && IsInTriangle((float *)&teleporter->a, (float *)&hit)) {
