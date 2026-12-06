@@ -45,8 +45,8 @@ HRESULT __stdcall CSoundBuffer::ApplySettings() {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		hr = S_OK;
-		if (this->deferredFlags != 0) {
-			this->ApplyParams((SoundParameters *)&this->deferredSize);
+		if (this->deferred.flags != 0) {
+			this->ApplyParams(&this->deferred);
 		}
 		if ((this->startFlags & 0x80000000) != 0) {
 			hr = this->StartPlaying(this->startFlags & 0x7FFFFFFF);

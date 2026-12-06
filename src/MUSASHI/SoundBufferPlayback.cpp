@@ -42,7 +42,6 @@ returns the stale argument slot, a non-negative pointer; the callers only test t
 
 // Address: 0x0016F020
 // Status: matching
-// Quality: stand-in (floats are written as their bits and the I3DL2 listener is a DWORD array assigned through a cast)
 // The constructor (takes the owner, which it keeps with a reference at +0x04). The members with
 // constructors are the list of streams (+0x4C8), the vector of media objects (+0x4D4), the
 // vector of blocks (+0x4E4) and the queue (+0x4F8): the unwind states 0..3 of the frame.
@@ -60,7 +59,7 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
 	}
 	memset(&this->creation, 0, sizeof(this->creation));
 	memset(&this->bufferDesc, 0, sizeof(this->bufferDesc));
-	memset(&this->deferredSize, 0, sizeof(SoundParameters));
+	memset(&this->deferred, 0, sizeof(this->deferred));
 	memset(&this->listenerBlock, 0, sizeof(this->listenerBlock));
 	this->listenerBlock.size = sizeof(Listener3DBlock);
 	this->listenerBlock.orientFront.z = 1.0f;
@@ -99,17 +98,17 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
 	this->buffer3DBlock.rolloffFactor = 1.0f;
 	this->buffer3DBlock.dopplerFactor = 1.0f;
 	DSI3DL2LISTENER listener = { -1000, -100, 0.0f, 1.49f, 0.83f, -2602, 0.007f, 200, 0.011f, 100.0f, 100.0f, 5000.0f };
-	*(DSI3DL2LISTENER *)this->i3dl2Listener = listener;
-	memset(this->i3dl2Source, 0, sizeof(this->i3dl2Source));
-	this->i3dl2Source[0] = 0;
-	this->i3dl2Source[1] = 0;
-	this->i3dl2Source[2] = 0;
-	this->i3dl2Source[3] = 0;
-	this->i3dl2Source[4] = 0;
-	this->i3dl2Source[5] = 0;
-	this->i3dl2Source[6] = 0;
-	this->i3dl2Source[7] = 0;
-	this->i3dl2Source[8] = 0x3E800000;
+	this->i3dl2Listener = listener;
+	memset(&this->i3dl2Source, 0, sizeof(this->i3dl2Source));
+	this->i3dl2Source.lDirect = 0;
+	this->i3dl2Source.lDirectHF = 0;
+	this->i3dl2Source.lRoom = 0;
+	this->i3dl2Source.lRoomHF = 0;
+	this->i3dl2Source.flRoomRolloffFactor = 0;
+	this->i3dl2Source.Obstruction.lHFLevel = 0;
+	this->i3dl2Source.Obstruction.flLFRatio = 0;
+	this->i3dl2Source.Occlusion.lHFLevel = 0;
+	this->i3dl2Source.Occlusion.flLFRatio = 0.25f;
 	memset(&this->effects, 0, sizeof(EffectBlock));
 	DSMIXBINS * bins = &this->effects.mixBins;
 	bins->dwMixBinCount = 0;
@@ -170,7 +169,6 @@ HRESULT __stdcall CSoundBuffer::TakeSourceReference() {
 
 // Address: 0x0016BAE0
 // Status: matching
-// Quality: stand-in (the I3DL2 blocks are copied as DWORD arrays by word index where their structs belong)
 // Slot 6: fills a request (0x48 bytes) from the state of the object; the flags of the request
 // select the parts: 2 the volume, 4 the frequency, 0x7F8 the 3D block it points to (+0x44: the
 // 0x40 byte one when the object keeps +0x14, the 0x4C byte one when it keeps +0x18, each
@@ -309,85 +307,85 @@ HRESULT __stdcall CSoundBuffer::FillParams(SoundParameters * params) {
 			}
 			if ((flags & 0x10000) != 0 && params->blockKind == 3) {
 				DWORD mask;
-				DWORD * dest;
+				void * dest;
 				if ((mask = params->blockMask) != 0 && (dest = params->block) != NULL) {
 					if ((mask & 0x40000000) != 0) {
 						if ((mask & 0x40000FFF) == 0x40000FFF) {
-							memcpy(dest, this->i3dl2Listener, sizeof(this->i3dl2Listener));
+							memcpy(dest, &this->i3dl2Listener, sizeof(this->i3dl2Listener));
 						} else {
+							DSI3DL2LISTENER * listener = (DSI3DL2LISTENER *)dest;
 							mask &= ~0x40000000;
 							if ((mask & 0x40000001) != 0) {
-								dest[0] = this->i3dl2Listener[0];
+								listener->lRoom = this->i3dl2Listener.lRoom;
 							}
 							if ((mask & 0x40000002) != 0) {
-								dest[1] = this->i3dl2Listener[1];
+								listener->lRoomHF = this->i3dl2Listener.lRoomHF;
 							}
 							if ((mask & 0x40000004) != 0) {
-								dest[2] = this->i3dl2Listener[2];
+								listener->flRoomRolloffFactor = this->i3dl2Listener.flRoomRolloffFactor;
 							}
 							if ((mask & 0x40000008) != 0) {
-								dest[3] = this->i3dl2Listener[3];
+								listener->flDecayTime = this->i3dl2Listener.flDecayTime;
 							}
 							if ((mask & 0x40000010) != 0) {
-								dest[4] = this->i3dl2Listener[4];
+								listener->flDecayHFRatio = this->i3dl2Listener.flDecayHFRatio;
 							}
 							if ((mask & 0x40000020) != 0) {
-								dest[5] = this->i3dl2Listener[5];
+								listener->lReflections = this->i3dl2Listener.lReflections;
 							}
 							if ((mask & 0x40000040) != 0) {
-								dest[6] = this->i3dl2Listener[6];
+								listener->flReflectionsDelay = this->i3dl2Listener.flReflectionsDelay;
 							}
 							if ((mask & 0x40000080) != 0) {
-								dest[7] = this->i3dl2Listener[7];
+								listener->lReverb = this->i3dl2Listener.lReverb;
 							}
 							if ((mask & 0x40000100) != 0) {
-								dest[8] = this->i3dl2Listener[8];
+								listener->flReverbDelay = this->i3dl2Listener.flReverbDelay;
 							}
 							if ((mask & 0x40000200) != 0) {
-								dest[9] = this->i3dl2Listener[9];
+								listener->flDiffusion = this->i3dl2Listener.flDiffusion;
 							}
 							if ((mask & 0x40000400) != 0) {
-								dest[10] = this->i3dl2Listener[10];
+								listener->flDensity = this->i3dl2Listener.flDensity;
 							}
 							if ((mask & 0x40000800) != 0) {
-								dest[11] = this->i3dl2Listener[11];
+								listener->flHFReference = this->i3dl2Listener.flHFReference;
 							}
 						}
 					} else if ((mask & 0x1FF) == 0x1FF) {
-						memcpy(dest, this->i3dl2Source, sizeof(this->i3dl2Source));
+						memcpy(dest, &this->i3dl2Source, sizeof(this->i3dl2Source));
 					} else {
+						DSI3DL2BUFFER * source = (DSI3DL2BUFFER *)dest;
 						if ((mask & 1) != 0) {
-							dest[0] = this->i3dl2Source[0];
+							source->lDirect = this->i3dl2Source.lDirect;
 						}
 						if ((params->blockMask & 2) != 0) {
-							dest[1] = this->i3dl2Source[1];
+							source->lDirectHF = this->i3dl2Source.lDirectHF;
 						}
 						if ((params->blockMask & 4) != 0) {
-							dest[2] = this->i3dl2Source[2];
+							source->lRoom = this->i3dl2Source.lRoom;
 						}
 						if ((params->blockMask & 8) != 0) {
-							dest[3] = this->i3dl2Source[3];
+							source->lRoomHF = this->i3dl2Source.lRoomHF;
 						}
 						if ((params->blockMask & 0x10) != 0) {
-							dest[4] = this->i3dl2Source[4];
+							source->flRoomRolloffFactor = this->i3dl2Source.flRoomRolloffFactor;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x60) != 0) {
-							dest[5] = this->i3dl2Source[5];
-							dest[6] = this->i3dl2Source[6];
+							source->Obstruction = this->i3dl2Source.Obstruction;
 						} else if ((mask & 0x20) != 0) {
-							dest[5] = this->i3dl2Source[5];
+							source->Obstruction.lHFLevel = this->i3dl2Source.Obstruction.lHFLevel;
 						} else if ((mask & 0x40) != 0) {
-							dest[6] = this->i3dl2Source[6];
+							source->Obstruction.flLFRatio = this->i3dl2Source.Obstruction.flLFRatio;
 						}
 						mask = params->blockMask;
 						if ((mask & 0x180) != 0) {
-							dest[7] = this->i3dl2Source[7];
-							dest[8] = this->i3dl2Source[8];
+							source->Occlusion = this->i3dl2Source.Occlusion;
 						} else if ((mask & 0x80) != 0) {
-							dest[7] = this->i3dl2Source[7];
+							source->Occlusion.lHFLevel = this->i3dl2Source.Occlusion.lHFLevel;
 						} else if ((mask & 0x100) != 0) {
-							dest[8] = this->i3dl2Source[8];
+							source->Occlusion.flLFRatio = this->i3dl2Source.Occlusion.flLFRatio;
 						}
 					}
 				}
@@ -1009,7 +1007,6 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 
 // Address: 0x0016D300
 // Status: matching
-// Quality: stand-in (the request comes as a DWORD pointer cast to SoundParameters and is kept by a copy over a run of members)
 // Slot 7: applies a request of 0x48 bytes (SoundParameters). With the sign bit of the flags the
 // request is only kept (a copy at +0x34, the I3DL2 entries and the 3D block it carries at
 // +0x108/+0x138 and +0x7C/+0xBC); otherwise every part that the flags select is applied: volume
@@ -1036,30 +1033,30 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 	if (this->directSound != NULL) {
 		if (params != NULL && params->size == sizeof(SoundParameters)) {
 			if ((params->flags & 0x80000000) != 0) {
-				*(SoundParameters *)&this->deferredSize = *params;
-				this->deferredFlags &= 0x7FFFFFFF;
+				this->deferred = *params;
+				this->deferred.flags &= 0x7FFFFFFF;
 				if ((params->flags & 0x10000) != 0) {
 					if ((params->blockMask & 0x40000000) != 0) {
 						memcpy(&this->i3dl2ListenerCopy, params->block, sizeof(this->i3dl2ListenerCopy));
-						this->i3dl2Block = &this->i3dl2ListenerCopy;
+						this->deferred.block = &this->i3dl2ListenerCopy;
 					} else {
 						memcpy(&this->i3dl2SourceCopy, params->block, sizeof(this->i3dl2SourceCopy));
-						this->i3dl2Block = &this->i3dl2SourceCopy;
+						this->deferred.block = &this->i3dl2SourceCopy;
 					}
 				}
 				if ((params->flags & 0x7F8) != 0) {
 					if (this->listener != NULL) {
 						memcpy(&this->listenerCopy, params->block3D, sizeof(this->listenerCopy));
-						this->block3D = &this->listenerCopy;
+						this->deferred.block3D = &this->listenerCopy;
 					} else if (this->buffer3D != NULL) {
 						memcpy(&this->buffer3DCopy, params->block3D, sizeof(this->buffer3DCopy));
-						this->block3D = &this->buffer3DCopy;
+						this->deferred.block3D = &this->buffer3DCopy;
 					}
 				}
 				hr = S_OK;
 			} else {
 				hr = S_OK;
-				this->deferredFlags = 0;
+				this->deferred.flags = 0;
 				if ((params->flags & 1) != 0) {
 					hr = E_NOTIMPL;
 				}
@@ -1210,92 +1207,92 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 				// The I3DL2 entries (flag 0x10000 with the kind 3 and an entry block): the listener
 				// settings (mask bit 0x40000000, at +0x1E8) or the source settings (at +0x218).
 				if ((params->flags & 0x10000) != 0 && params->blockKind == 3 && params->blockMask != 0 && params->block != NULL && (this->bufferDesc.dwFlags & 0x10) != 0) {
-					this->i3dl2Mask |= params->blockMask;
+					this->deferred.blockMask |= params->blockMask;
 					DWORD mask = params->blockMask;
-					DWORD * src = params->block;
+					void * src = params->block;
 					if ((mask & 0x40000000) != 0) {
 						if ((mask & 0x40000FFF) == 0x40000FFF) {
-							memcpy(this->i3dl2Listener, src, sizeof(this->i3dl2Listener));
+							memcpy(&this->i3dl2Listener, src, sizeof(this->i3dl2Listener));
 						} else {
+							DSI3DL2LISTENER * listener = (DSI3DL2LISTENER *)src;
 							// The listener flags carry the mask bit 0x40000000 themselves.
 							mask &= ~0x40000000;
 							if ((mask & 0x40000001) != 0) {
-								this->i3dl2Listener[0] = src[0];
+								this->i3dl2Listener.lRoom = listener->lRoom;
 							}
 							if ((mask & 0x40000002) != 0) {
-								this->i3dl2Listener[1] = src[1];
+								this->i3dl2Listener.lRoomHF = listener->lRoomHF;
 							}
 							if ((mask & 0x40000004) != 0) {
-								this->i3dl2Listener[2] = src[2];
+								this->i3dl2Listener.flRoomRolloffFactor = listener->flRoomRolloffFactor;
 							}
 							if ((mask & 0x40000008) != 0) {
-								this->i3dl2Listener[3] = src[3];
+								this->i3dl2Listener.flDecayTime = listener->flDecayTime;
 							}
 							if ((mask & 0x40000010) != 0) {
-								this->i3dl2Listener[4] = src[4];
+								this->i3dl2Listener.flDecayHFRatio = listener->flDecayHFRatio;
 							}
 							if ((mask & 0x40000020) != 0) {
-								this->i3dl2Listener[5] = src[5];
+								this->i3dl2Listener.lReflections = listener->lReflections;
 							}
 							if ((mask & 0x40000040) != 0) {
-								this->i3dl2Listener[6] = src[6];
+								this->i3dl2Listener.flReflectionsDelay = listener->flReflectionsDelay;
 							}
 							if ((mask & 0x40000080) != 0) {
-								this->i3dl2Listener[7] = src[7];
+								this->i3dl2Listener.lReverb = listener->lReverb;
 							}
 							if ((mask & 0x40000100) != 0) {
-								this->i3dl2Listener[8] = src[8];
+								this->i3dl2Listener.flReverbDelay = listener->flReverbDelay;
 							}
 							if ((mask & 0x40000200) != 0) {
-								this->i3dl2Listener[9] = src[9];
+								this->i3dl2Listener.flDiffusion = listener->flDiffusion;
 							}
 							if ((mask & 0x40000400) != 0) {
-								this->i3dl2Listener[10] = src[10];
+								this->i3dl2Listener.flDensity = listener->flDensity;
 							}
 							if ((mask & 0x40000800) != 0) {
-								this->i3dl2Listener[11] = src[11];
+								this->i3dl2Listener.flHFReference = listener->flHFReference;
 							}
 						}
-						IDirectSound_SetI3DL2Listener(this->directSound, (LPCDSI3DL2LISTENER)this->i3dl2Listener, 1);
+						IDirectSound_SetI3DL2Listener(this->directSound, &this->i3dl2Listener, 1);
 					} else {
 						if ((mask & 0x1FF) == 0x1FF) {
-							memcpy(this->i3dl2Source, src, sizeof(this->i3dl2Source));
+							memcpy(&this->i3dl2Source, src, sizeof(this->i3dl2Source));
 						} else {
+							DSI3DL2BUFFER * source = (DSI3DL2BUFFER *)src;
 							if ((mask & 1) != 0) {
-								this->i3dl2Source[0] = src[0];
+								this->i3dl2Source.lDirect = source->lDirect;
 							}
 							if ((params->blockMask & 2) != 0) {
-								this->i3dl2Source[1] = src[1];
+								this->i3dl2Source.lDirectHF = source->lDirectHF;
 							}
 							if ((params->blockMask & 4) != 0) {
-								this->i3dl2Source[2] = src[2];
+								this->i3dl2Source.lRoom = source->lRoom;
 							}
 							if ((params->blockMask & 8) != 0) {
-								this->i3dl2Source[3] = src[3];
+								this->i3dl2Source.lRoomHF = source->lRoomHF;
 							}
 							if ((params->blockMask & 0x10) != 0) {
-								this->i3dl2Source[4] = src[4];
+								this->i3dl2Source.flRoomRolloffFactor = source->flRoomRolloffFactor;
 							}
 							mask = params->blockMask;
 							if ((mask & 0x60) != 0) {
-								this->i3dl2Source[5] = src[5];
-								this->i3dl2Source[6] = src[6];
+								this->i3dl2Source.Obstruction = source->Obstruction;
 							} else if ((mask & 0x20) != 0) {
-								this->i3dl2Source[5] = src[5];
+								this->i3dl2Source.Obstruction.lHFLevel = source->Obstruction.lHFLevel;
 							} else if ((mask & 0x40) != 0) {
-								this->i3dl2Source[6] = src[6];
+								this->i3dl2Source.Obstruction.flLFRatio = source->Obstruction.flLFRatio;
 							}
 							mask = params->blockMask;
 							if ((mask & 0x180) != 0) {
-								this->i3dl2Source[7] = src[7];
-								this->i3dl2Source[8] = src[8];
+								this->i3dl2Source.Occlusion = source->Occlusion;
 							} else if ((mask & 0x80) != 0) {
-								this->i3dl2Source[7] = src[7];
+								this->i3dl2Source.Occlusion.lHFLevel = source->Occlusion.lHFLevel;
 							} else if ((mask & 0x100) != 0) {
-								this->i3dl2Source[8] = src[8];
+								this->i3dl2Source.Occlusion.flLFRatio = source->Occlusion.flLFRatio;
 							}
 						}
-						hr = this->directSoundBuffer->SetI3DL2Source((LPCDSI3DL2BUFFER)this->i3dl2Source, 1);
+						hr = this->directSoundBuffer->SetI3DL2Source(&this->i3dl2Source, 1);
 					}
 				}
 				// The effect block (0x354 bytes).
@@ -1655,7 +1652,7 @@ HRESULT __stdcall CSoundBuffer::Reset() {
 			IDirectSoundBuffer_Release(this->directSoundBuffer);
 			this->directSoundBuffer = NULL;
 		}
-		memset(&this->deferredSize, 0, sizeof(SoundParameters));
+		memset(&this->deferred, 0, sizeof(this->deferred));
 		memset(&this->bufferDesc, 0, sizeof(DSBUFFERDESC));
 		this->startFlags = 0;
 		this->stopFlags = 0;
@@ -1881,7 +1878,6 @@ DSMIXBINVOLUMEPAIR g_mixBinVolumePairs[4] = { { 2, 0 }, { 2, 0 }, { 2, 0 }, { 2,
 
 // Address: 0x0016F8F0
 // Status: matching
-// Quality: stand-in (a block is a DWORD array, and the request is passed as a DWORD pointer through a cast)
 // The sizes and flags of the request and its blocks are written before the block addresses:
 // with the addresses first VC7 schedules the store of +0x44 ahead of the constant stores.
 // Slot 14: makes the notifier (the inner object at +0x960) and the buffer (CreateBuffer,
@@ -1902,12 +1898,12 @@ HRESULT __stdcall CSoundBuffer::CreateParts() {
 		if (made >= 0) {
 			if ((this->creation.flags & 0x8000) != 0) {
 				SoundParameters params;
-				DWORD block9[9];
+				DSI3DL2BUFFER source;
 				Buffer3DBlock block4c;
 				EffectBlock effect;
 				memset(&block4c, 0, sizeof(block4c));
 				memset(&effect, 0, sizeof(effect));
-				memset(block9, 0, sizeof(block9));
+				memset(&source, 0, sizeof(source));
 				memset(&params, 0, sizeof(params));
 				block4c.size = sizeof(Buffer3DBlock);
 				effect.size = sizeof(EffectBlock);
@@ -1916,7 +1912,7 @@ HRESULT __stdcall CSoundBuffer::CreateParts() {
 				params.flags = 0x307F8;
 				params.block3D = &block4c;
 				params.effects = &effect;
-				params.block = block9;
+				params.block = &source;
 				params.blockMask = 0x1FF;
 				params.blockKind = 3;
 				this->creation.object->FillParams(&params);

@@ -135,7 +135,7 @@ struct CStreamSound {
 	DSBUFFERDESC     bufferDesc;          // 0x18 the description of the buffer
 	SoundParameters  pendingParams;          // 0x30 the parameters kept before the buffer existed
 	Buffer3DBlock      block3D;          // 0x78
-	DWORD            i3dl2Source[9];       // 0xC4
+	DSI3DL2BUFFER    i3dl2Source;          // 0xC4
 	int              volume;            // 0xE8
 	DWORD            frequency;         // 0xEC
 	DWORD            pausedState;          // the state set by slot 19
