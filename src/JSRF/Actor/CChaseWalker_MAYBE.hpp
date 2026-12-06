@@ -14,7 +14,7 @@ abstract base CMissionComponent_MAYBE. The offsets of the fields come from the s
 #include "../Player/CPlayer.hpp"  // ColliderSphereQuery, CClothGrid_MAYBE, CPlayer
 #include "../Stage/CFallingStageObjects.hpp"  // ColliderResult
 #include "CPathEnemy.hpp"  // EnemyModel, AddManagerPoint, PoseTreeAtTime, operator_delete_wrapper
-#include "../Core/AnimationMachine.hpp" // AnimationMachine::PoseModel
+#include "../Player/Motion.hpp"
 #include "../Effect/CFlickerEffect.hpp"  // EnemyFile, MakeFlickerEffect, vNormalized, MakeTrailEffect through CMotionTrail.hpp
 #include "../Stage/CPointRegistry.hpp"  // DistanceXZ
 #include "../Event/Action.hpp"         // g_lpActMan
@@ -58,12 +58,12 @@ struct CChaseWalker_MAYBE : CMissionComponent_MAYBE {
 	UINT                mode;         // 0x44
 	int                 timer;        // 0x48
 	D3DVECTOR           pushDirection;     // 0x4C
-	Progress * *        parts;        // 0x58
-	Progress *          overlayPart_MAYBE;     // 0x5C
+	Progress * *        parts;        // 0x58, the model, then parts by animation from 4
+	Progress *          overlayPart_MAYBE;     // 0x5C, one of parts 4-7, chosen by the animation state
 	CClothGrid_MAYBE *   cloth1_MAYBE;     // 0x60
 	CClothGrid_MAYBE *   cloth2_MAYBE;     // 0x64
 	AnimationTable *     animation;   // 0x68
-	Motion *             firstAnimation;     // 0x6C
+	Motion *             currentAnimation;     // 0x6C
 	Motion *      blend;     // 0x70, a second animation to blend with, NULL for none
 	Motion *      overlay;   // 0x74
 	Motion *              pose1;     // 0x78
@@ -75,7 +75,7 @@ struct CChaseWalker_MAYBE : CMissionComponent_MAYBE {
 	float               approachFrame;     // 0x90
 	int                 animationState;     // 0x94, the state of the animation machine
 	int                 previousAnimationState;     // 0x98
-	UINT                kind;         // 0x9C
+	int                 animationPhase;     // 0x9C, 0 starts the animation state, 1 plays it, 2 is done
 	int                 usePose2;     // 0xA0
 	ColliderSphereQuery body;         // 0xA4
 	ColliderSphereQuery handL;        // 0xC8
@@ -135,6 +135,31 @@ struct CChaseWalker_MAYBE : CMissionComponent_MAYBE {
 	void  TurnToward(D3DVECTOR * target);
 	float MoveTowardPoint(D3DVECTOR * target);
 	void  StepWithFall();
+
+	// The animation machine (AnimationMachine.cpp): PoseModel runs the animation
+	// state by number and poses the model
+	void PoseModel();
+	void AnimationState0();
+	void AnimationState1();
+	void AnimationState2();
+	void AnimationState3();
+	void AnimationState4();
+	void AnimationState5();
+	void AnimationState6();
+	void AnimationState7();
+	void AnimationState8();
+	void AnimationState9();
+	void AnimationState10();
+	void AnimationState11();
+	void AnimationState12();
+	void AnimationState13();
+	void AnimationState14();
+	void AnimationState15();
+	void AnimationState16();
+	void AnimationState17();
+	void AnimationState18();
+	void AnimationState19();
+	void AnimationState20();
 };
 
 typedef void (CChaseWalker_MAYBE::*ChaseWalkerState_MAYBE)();
