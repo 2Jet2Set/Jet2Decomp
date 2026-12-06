@@ -44,7 +44,21 @@ typedef struct _VERIFY_INFORMATION { LARGE_INTEGER StartingOffset; ULONG Length;
 #define STATUS_DATA_ERROR ((NTSTATUS)0xC000003EL)
 #define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
 #define STATUS_INVALID_DEVICE_REQUEST ((NTSTATUS)0xC0000010L)
+#define STATUS_INVALID_PARAMETER ((NTSTATUS)0xC000000DL)
+#define STATUS_INSUFFICIENT_RESOURCES ((NTSTATUS)0xC000009AL)
+#define STATUS_DEVICE_NOT_CONNECTED ((NTSTATUS)0xC000009DL)
+#define STATUS_UNRECOGNIZED_MEDIA ((NTSTATUS)0xC000014FL)
+#define STATUS_REQUEST_ABORTED ((NTSTATUS)0xC0000240L)
 #define IO_NO_INCREMENT 0
+
+#define IRP_MJ_READ                     0x02
+#define IRP_MJ_WRITE                    0x03
+#define IRP_MJ_DEVICE_CONTROL           0x0a
+#define SL_PENDING_RETURNED             0x01
+#define SL_FSCACHE_REQUEST              0x80
+#define FixedMedia 12
+#define PAGE_READONLY 0x02
+#define PAGE_READWRITE 0x04
 
 /* Kernel I/O structures as used by the memory unit disk driver (4134 layouts). */
 #pragma pack(push, 4)
@@ -71,7 +85,7 @@ struct _IRP {
         ULONG DriverContext[5]; PVOID Thread; LIST_ENTRY ListEntry; IO_STACK_LOCATION *CurrentStackLocation; PVOID OriginalFileObject;
     } Tail;
 };
-typedef struct _READ_CAPACITY_DATA { ULONG LogicalBlockAddress; USHORT LogicalBlocksPerMediaBlock; USHORT BytesPerLogicalBlock; } READ_CAPACITY_DATA;
+typedef struct _READ_CAPACITY_DATA { ULONG LogicalBlockAddress; USHORT LogicalBlocksPerMediaBlock; USHORT BytesPerLogicalBlock; } READ_CAPACITY_DATA, *PREAD_CAPACITY_DATA;
 #define NT_ERROR(Status) (((ULONG)(Status) >> 30) == 3)
 
 #pragma pack(push, 1)
@@ -221,6 +235,7 @@ __declspec(dllimport) void __fastcall IofCompleteRequest(IRP *Irp, char Priority
 __declspec(dllimport) void __stdcall IoStartNextPacket(DEVICE_OBJECT *DeviceObject);
 #define IoCompleteRequest(a, b) IofCompleteRequest(a, b)
 #define IoGetCurrentIrpStackLocation(Irp) ((Irp)->Tail.CurrentStackLocation)
+#define IoMarkIrpPending(Irp) (IoGetCurrentIrpStackLocation((Irp))->Control |= SL_PENDING_RETURNED)
 #define MU_COMPLETE_REQUEST(DeviceExtension, Irp, PriorityBoost) IoCompleteRequest((Irp), (PriorityBoost))
 __declspec(dllimport) void __stdcall IoStartPacket(DEVICE_OBJECT *DeviceObject, IRP *Irp, ULONG *Key);
 __declspec(dllimport) void __stdcall IoMarkIrpMustComplete(IRP *Irp);

@@ -69,8 +69,37 @@ extern OHCD_POOL OHCD_GlobalPool;
 #define OHCD_PoolTDFromPhysicalAddress(PhysicalAddress) \
             ((POHCD_TRANSFER_DESCRIPTOR)(OHCD_GlobalPool.VirtualToPhysical + (PhysicalAddress)))
 
-typedef union _HC_CONTROL_REGISTER { ULONG ul; } HC_CONTROL_REGISTER;
-typedef union _HC_COMMAND_STATUS { ULONG ul; } HC_COMMAND_STATUS;
+typedef union _HC_CONTROL_REGISTER {
+    ULONG ul;
+    struct {
+        ULONG ControlBulkServiceRatio : 2;
+        ULONG PeriodicListEnable : 1;
+        ULONG IsochronousEnable : 1;
+        ULONG ControlListEnable : 1;
+        ULONG BulkListEnable : 1;
+        ULONG HostControllerFunctionalState : 2;
+        ULONG InterruptRouting : 1;
+        ULONG RemoteWakeupConnected : 1;
+        ULONG RemoteWakeupEnable : 1;
+        ULONG Reserved : 21;
+    };
+} HC_CONTROL_REGISTER;
+#define HC_OPSTATE_USB_RESET        0
+#define HC_OPSTATE_USB_RESUME       1
+#define HC_OPSTATE_USB_OPERATIONAL  2
+#define HC_OPSTATE_USB_SUSPEND      3
+typedef union _HC_COMMAND_STATUS {
+    ULONG ul;
+    struct {
+        ULONG HostControllerReset : 1;
+        ULONG ControlListFilled : 1;
+        ULONG BulkListFilled : 1;
+        ULONG OwnershipChangeRequest : 1;
+        ULONG Reserved : 12;
+        ULONG SchedulingOverrunCount : 2;
+        ULONG Reserved2 : 14;
+    };
+} HC_COMMAND_STATUS;
 typedef union _HC_FRAME_INTERVAL {
     ULONG ul;
     struct { ULONG FrameInterval : 14; ULONG Reserved : 2; ULONG FSLargestDataPacket : 15; ULONG FrameIntervalToggle : 1; };
