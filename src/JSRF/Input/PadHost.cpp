@@ -11,26 +11,24 @@ g_inputs once per frame, setStartButtonStatesToZero clears the "armed" flags.
 
 // Address: 0x00065940
 // Status: matching
-// Quality: stand-in (the entries stepped by a byte offset through a cast instead of an index)
 void __cdecl initInputs_MAYBE(void) {
 	g_controllerReconnected_MAYBE = 0;
-	for (UINT offset = 0; offset < 4 * sizeof(Inputs); offset += sizeof(Inputs)) {
-		Inputs * in = (Inputs *)((BYTE *)g_inputs + offset);
-		in->pressedButtonMask = 0;
-		in->releasedButtonMask = 0;
-		in->heldButtonMask = 0;
-		in->downButtonMask = 0;
-		in->startButtonState_MAYBE = 0;
-		in->lStickX = 0;
-		in->lStickY = 0;
-		in->rStickX1 = 0;
-		in->rStickX2 = 0;
-		in->rStickY1 = 0;
-		in->rStickY2 = 0;
-		in->lTrigger = 0;
-		in->rTrigger = 0;
-		in->lStickAngle = 0;
-		in->lStickMagnitude = 0;
+	for (UINT i = 0; i < 4; i++) {
+		g_inputs[i].pressedButtonMask = 0;
+		g_inputs[i].releasedButtonMask = 0;
+		g_inputs[i].heldButtonMask = 0;
+		g_inputs[i].downButtonMask = 0;
+		g_inputs[i].startButtonState_MAYBE = 0;
+		g_inputs[i].lStickX = 0;
+		g_inputs[i].lStickY = 0;
+		g_inputs[i].rStickX1 = 0;
+		g_inputs[i].rStickX2 = 0;
+		g_inputs[i].rStickY1 = 0;
+		g_inputs[i].rStickY2 = 0;
+		g_inputs[i].lTrigger = 0;
+		g_inputs[i].rTrigger = 0;
+		g_inputs[i].lStickAngle = 0;
+		g_inputs[i].lStickMagnitude = 0;
 	}
 	g_lpMusashi->ReadControllers();
 }
