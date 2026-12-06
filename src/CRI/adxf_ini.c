@@ -14,7 +14,7 @@ typedef struct {
 
 extern ADXF_HSTRY adxf_cmd_hstry[256];
 extern Sint32 adxf_hstry_no;
-extern Uint16 adxf_cmd_ncall[];
+extern Uint16 adxf_cmd_ncall[16];
 
 
 
@@ -40,13 +40,14 @@ extern ADXF adxf_obj[16];
 extern Sint32 adxf_ocbi_fg;
 extern Sint32 adxf_ptinfo[256];
 extern Sint32 adxf_flno;
+extern ADXF *adxf_ldptnw_hn;
+extern Sint32 adxf_ldptnw_ptid;
 extern void ADXF_CloseAll(void);
 extern Sint32 adxf_init_cnt;
 extern char * const volatile adxf_build;
 
 // Address: 0x00141FE0
 // Status: matching
-// Quality: stand-in (the command counts are cleared with the number 32 and two words past it are written at word indexes through a cast over the Uint16 array)
 void ADXF_Init_MAYBE(void)
 {
 	(void)adxf_build;
@@ -54,33 +55,32 @@ void ADXF_Init_MAYBE(void)
 		memset(adxf_obj, 0, sizeof(adxf_obj));
 		memset(adxf_ptinfo, 0, sizeof(adxf_ptinfo));
 		memset(adxf_cmd_hstry, 0xff, sizeof(adxf_cmd_hstry));
-		memset(adxf_cmd_ncall, 0, 32);
+		memset(adxf_cmd_ncall, 0, sizeof(adxf_cmd_ncall));
 		adxf_hstry_no = 0;
 		adxf_ocbi_fg = 0;
-		((Sint32 *)adxf_cmd_ncall)[9] = 0;
-		((Sint32 *)adxf_cmd_ncall)[8] = 0;
-		adxf_flno = -1;
+		adxf_flno = 0;
+		adxf_ldptnw_hn = 0;
+		adxf_ldptnw_ptid = -1;
 	}
 	adxf_init_cnt++;
 }
 
 // Address: 0x00142060
 // Status: matching
-// Quality: stand-in (the command counts are cleared with the number 32 and two words past it are written at word indexes through a cast over the Uint16 array)
 void ADXF_Finish_MAYBE(void)
 {
 	adxf_init_cnt--;
 	if (adxf_init_cnt == 0) {
 		ADXF_CloseAll();
-		memset(adxf_cmd_ncall, 0, 32);
-		((Sint32 *)adxf_cmd_ncall)[8] = 0;
-		((Sint32 *)adxf_cmd_ncall)[9] = 0;
+		memset(adxf_cmd_ncall, 0, sizeof(adxf_cmd_ncall));
+		adxf_ldptnw_hn = 0;
+		adxf_flno = 0;
 		adxf_ocbi_fg = 0;
 		adxf_hstry_no = 0;
 		memset(adxf_cmd_hstry, 0xff, sizeof(adxf_cmd_hstry));
 		memset(adxf_ptinfo, 0, sizeof(adxf_ptinfo));
 		memset(adxf_obj, 0, sizeof(adxf_obj));
-		adxf_flno = -1;
+		adxf_ldptnw_ptid = -1;
 	}
 }
 
