@@ -45,9 +45,8 @@ __forceinline void PushCount(DWORD *pPush, DWORD method, DWORD count)
     pPush[0] = PUSHER_METHOD(method, count);
 }
 
-// The platform's pointer type (xmetal.h) and the pusher.hpp forms on it. Overloads of the
-// helpers above: a PPUSH argument selects these.
-typedef volatile DWORD *PPUSH;
+// The pusher.hpp forms on the platform's PPUSH. Overloads of the helpers above: a PPUSH
+// argument selects these.
 __forceinline void Push1(PPUSH pPush, DWORD method, DWORD value)
 {
     pPush[0] = PUSHER_METHOD(method, 1);
