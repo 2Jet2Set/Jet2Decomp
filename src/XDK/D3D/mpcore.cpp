@@ -166,7 +166,9 @@ inline void REG_WR32(VOID *Ptr, ULONG Addr, ULONG Val)
 
 namespace D3D {
 
-// Out-of-line copy at 0x00194520 is claimed in mphal.cpp, where it is called.
+// Address: 0x00194520
+// Status: matching
+// mphal.cpp calls it out of line.
 inline ULONG
 CMiniport::ReserveInstMem(ULONG blocks)
 {
