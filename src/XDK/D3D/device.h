@@ -146,6 +146,9 @@ struct NvNotification
     WORD Status;
 };
 
+// The push buffer is written through a volatile pointer (xmetal.h).
+typedef volatile DWORD *PPUSH;
+
 namespace D3D {
 extern "C" DWORD * WINAPI D3DDevice_MakeSpace();
 struct DISPLAYMODE
@@ -461,9 +464,9 @@ public:
             pStart = D3DDevice_MakeSpace();
         return pStart;
     }
-    __forceinline void EndPush(DWORD *pPush)
+    __forceinline void EndPush(PPUSH pPush)
     {
-        m_pPut = pPush;
+        m_pPut = (DWORD *)pPush;
     }
 };
 

@@ -150,9 +150,6 @@ extern "C" DWORD D3D__TextureState[4][32];
 #define NV097_SET_SPECULAR_PARAMS(i) (0x09e0 + (i) * 4)
 #define NV097_SET_BACK_SPECULAR_PARAMS(i) (0x1e28 + (i) * 4)
 
-typedef volatile DWORD *PPUSH;
-#define PPUSH_DEFINED
-
 // d3di.hpp color helpers. D3DVAL's outer parentheses matter: they make VC7 schedule
 // the 1/255 multiply after the next channel's integer setup.
 #define RGBA_GETRED(rgb)        (((rgb) >> 16) & 0xff)
