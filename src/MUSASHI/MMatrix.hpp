@@ -18,7 +18,7 @@ struct D3DVECTOR4 {
 extern D3DVECTOR4* g_lpMMatrix1Vector;
 
 // Address: 0x0022E600
-extern float** g_lpMMatrixLookAt;
+extern float * g_lpMMatrixLookAt;
 
 struct SMVersion { // This should probably be in a more general MUSASHI header
 	union {

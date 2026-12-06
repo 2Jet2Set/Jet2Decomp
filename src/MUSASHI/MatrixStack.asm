@@ -49,7 +49,7 @@ endm
 	extern ?g_fNegZeros@@3QBKB:dword
 	extern ?g_fThrees@@3QBMB:dword
 	extern ?g_lpMMatrix1Vector@@3PAUD3DVECTOR4@@A:dword
-	extern ?g_lpMMatrixLookAt@@3PAPAMA:dword
+	extern ?g_lpMMatrixLookAt@@3PAMA:dword
 	extern ?g_lpMatrixStackBase@@3PAMA:dword
 	extern ?g_lplpCurrentMatrix@@3PAPAMA:dword
 	extern ?s_lpSinCosTable@@3PAUMGLSINCOS@@A:dword
@@ -1021,7 +1021,7 @@ transform_vertex:
 	; lookAt = [xmm1, 0, xmm0]
 	;          [0,    1,    0]
 	;          [xmm2, 0, xmm1]
-	mov eax, [?g_lpMMatrixLookAt@@3PAPAMA]
+	mov eax, [?g_lpMMatrixLookAt@@3PAMA]
 	mov ecx, 000000000h ; 0.0f
 	mov edx, 03f800000h ; 1.0f
 	movss [eax + (0 * 16) + (0 * 4)], xmm1
@@ -1054,7 +1054,7 @@ transform_vertex:
 	; lookAt = [1,    0,    0]
 	;          [0, xmm1, xmm0]
 	;          [0, xmm2, xmm1]
-	mov eax, [?g_lpMMatrixLookAt@@3PAPAMA]
+	mov eax, [?g_lpMMatrixLookAt@@3PAMA]
 	mov edx, 03f800000h ; 1.0f
 	mov ecx, 000000000h ; 0.0f
 	mov   [eax + (0 * 16) + (0 * 4)], edx
@@ -1089,7 +1089,7 @@ above_ten_thirds:
 	; lookAt = [1,    0,    0]
 	;          [0, xmm1, xmm0]
 	;          [0, xmm2, xmm1]
-	mov eax, [?g_lpMMatrixLookAt@@3PAPAMA]
+	mov eax, [?g_lpMMatrixLookAt@@3PAMA]
 	mov edx, 03f800000h ; 1.0f
 	mov ecx, 000000000h ; 0.0f
 	mov   [eax + (0 * 16) + (0 * 4)], edx
@@ -1122,7 +1122,7 @@ above_ten_thirds:
 	; lookAt = [xmm1, 0, xmm0]
 	;          [0,    1,    0]
 	;          [xmm2, 0, xmm1]
-	mov eax, [?g_lpMMatrixLookAt@@3PAPAMA]
+	mov eax, [?g_lpMMatrixLookAt@@3PAMA]
 	mov ecx, 000000000h ; 0.0f
 	mov edx, 03f800000h ; 1.0f
 	movss [eax + (0 * 16) + (0 * 4)], xmm1
@@ -1159,7 +1159,7 @@ continue:
 	; lookAt = [cos(a), -sin(a), 0]
 	;          [sin(a),  cos(a), 0]
 	;          [0,       0,      1]
-	mov eax, [?g_lpMMatrixLookAt@@3PAPAMA]
+	mov eax, [?g_lpMMatrixLookAt@@3PAMA]
 	mov ecx, 0
 	mov edx, 03f800000h
 	mov  [eax + (0 * 16) + (2 * 4)], ecx
