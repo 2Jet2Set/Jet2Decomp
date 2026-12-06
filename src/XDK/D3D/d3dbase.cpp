@@ -1659,7 +1659,7 @@ void WINAPI D3DDevice_SetTexture(
     DWORD Stage,
     D3DBaseTexture* pTexture)
 {
-    DWORD *pPush;
+    PPUSH pPush;
 
     COUNT_API(API_D3DDEVICE_SETTEXTURE);
 
@@ -1682,7 +1682,7 @@ void WINAPI D3DDevice_SetTexture(
 
         // Disable the texture unit:
 
-        Push1V(pPush, NV097_SET_TEXTURE_CONTROL0(Stage), 0);
+        Push1(pPush, NV097_SET_TEXTURE_CONTROL0(Stage), 0);
 
         pDevice->EndPush(pPush + 2);
 
@@ -1707,7 +1707,7 @@ void WINAPI D3DDevice_SetTexture(
 
         // Tell the hardware where and what format:
 
-        Push2V(pPush,
+        Push2(pPush,
               NV097_SET_TEXTURE_OFFSET(Stage),
               pTexture->Data,
               pTexture->Format);
@@ -1723,11 +1723,11 @@ void WINAPI D3DDevice_SetTexture(
             // It's an image format, so we have to set the dimension and
             // stride:
 
-            Push1V(pPush,
+            Push1(pPush,
                   NV097_SET_TEXTURE_CONTROL1(Stage),
                   pitch << 16);
 
-            Push1V(pPush + 2,
+            Push1(pPush + 2,
                   NV097_SET_TEXTURE_IMAGE_RECT(Stage),
                   (width << 16) | height);
 
@@ -1755,7 +1755,7 @@ void WINAPI D3DDevice_SetTexture(
                 // Enable the texture unit, since we got here because the
                 // previously set texture was NULL:
 
-                Push1V(pPush,
+                Push1(pPush,
                       NV097_SET_TEXTURE_CONTROL0(Stage),
                       pDevice->m_TextureControl0Enabled[Stage]);
 

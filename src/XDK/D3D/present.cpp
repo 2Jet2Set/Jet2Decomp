@@ -465,7 +465,7 @@ static void SwapCopyBlt(CDevice *pDevice)
 // Status: matching
 static void SwapCopy(CDevice *pDevice, DWORD Flags)
 {
-    DWORD *pPush;
+    PPUSH pPush;
     SwapSavedState savedState;
 
     if (Flags & (D3DSWAP_COPY | D3DSWAP_BYPASSCOPY))
@@ -508,12 +508,12 @@ static void SwapCopy(CDevice *pDevice, DWORD Flags)
                 // Synchronized flips with one back-buffer: the blt is
                 // released at the next vblank.
 
-                Push1V(pPush, NV097_WAIT_FOR_IDLE, 0);
-                Push1V(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, pDevice->m_pFrameBuffer[1]->Data);
-                Push1V(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
-                Push1V(pPush + 6, NV097_FLIP_INCREMENT_WRITE, 0);
-                Push1V(pPush + 8, NV097_NO_OPERATION, 0);
-                Push1V(pPush + 10, NV097_FLIP_STALL, 0);
+                Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
+                Push1(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, pDevice->m_pFrameBuffer[1]->Data);
+                Push1(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
+                Push1(pPush + 6, NV097_FLIP_INCREMENT_WRITE, 0);
+                Push1(pPush + 8, NV097_NO_OPERATION, 0);
+                Push1(pPush + 10, NV097_FLIP_STALL, 0);
 
                 pPush += 12;
             }
@@ -521,9 +521,9 @@ static void SwapCopy(CDevice *pDevice, DWORD Flags)
             {
                 // Synchronized flips with two back-buffers.
 
-                Push1V(pPush, NV097_FLIP_INCREMENT_WRITE, 0);
-                Push1V(pPush + 2, NV097_NO_OPERATION, 0);
-                Push1V(pPush + 4, NV097_FLIP_STALL, 0);
+                Push1(pPush, NV097_FLIP_INCREMENT_WRITE, 0);
+                Push1(pPush + 2, NV097_NO_OPERATION, 0);
+                Push1(pPush + 4, NV097_FLIP_STALL, 0);
 
                 pPush += 6;
             }
@@ -554,20 +554,20 @@ static void SwapCopy(CDevice *pDevice, DWORD Flags)
 
             if (pDevice->m_SwapCount == 1)
             {
-                Push1V(pPush, NV097_WAIT_FOR_IDLE, 0);
+                Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
                 pPush += 2;
             }
 
-            Push1V(pPush, NV097_SET_ZSTENCIL_CLEAR_VALUE, flipAddress);
-            Push1V(pPush + 2, NV097_NO_OPERATION, NVX_FLIP_IMMEDIATE);
+            Push1(pPush, NV097_SET_ZSTENCIL_CLEAR_VALUE, flipAddress);
+            Push1(pPush + 2, NV097_NO_OPERATION, NVX_FLIP_IMMEDIATE);
 
             pPush += 4;
         }
         else if (pDevice->m_FrameBufferCount >= 3)
         {
-            Push1V(pPush, NV097_WAIT_FOR_IDLE, 0);
-            Push1V(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, flipAddress);
-            Push1V(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
+            Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
+            Push1(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, flipAddress);
+            Push1(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
 
             pPush += 6;
         }
@@ -602,30 +602,30 @@ static void SwapFlip(CDevice *pDevice)
     pBufferThis->Data = OldData;
     pBufferThis->Lock = OldLock;
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
     // Buffer one is always the one the DAC will be scanning from.
 
-    Push1V(pPush, NV097_WAIT_FOR_IDLE, 0);
-    Push1V(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, pDevice->m_pFrameBuffer[1]->Data);
+    Push1(pPush, NV097_WAIT_FOR_IDLE, 0);
+    Push1(pPush + 2, NV097_SET_ZSTENCIL_CLEAR_VALUE, pDevice->m_pFrameBuffer[1]->Data);
 
     if (pDevice->m_PresentationInterval == D3DPRESENT_INTERVAL_IMMEDIATE)
     {
-        Push1V(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_IMMEDIATE);
+        Push1(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_IMMEDIATE);
 
         pPush += 6;
     }
     else
     {
-        Push1V(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
-        Push1V(pPush + 6, NV097_FLIP_INCREMENT_WRITE, 0);
-        Push1V(pPush + 8, NV097_NO_OPERATION, 0);
+        Push1(pPush + 4, NV097_NO_OPERATION, NVX_FLIP_SYNCHRONIZED);
+        Push1(pPush + 6, NV097_FLIP_INCREMENT_WRITE, 0);
+        Push1(pPush + 8, NV097_NO_OPERATION, 0);
 
         pPush += 10;
 
         if (pDevice->m_pRenderTarget == pDevice->m_pFrameBuffer[0])
         {
-            Push1V(pPush, NV097_FLIP_STALL, 0);
+            Push1(pPush, NV097_FLIP_STALL, 0);
 
             pPush += 2;
         }
@@ -635,7 +635,7 @@ static void SwapFlip(CDevice *pDevice)
         }
     }
 
-    Push1V(pPush, 0x0210, pDevice->m_pFrameBuffer[0]->Data);
+    Push1(pPush, 0x0210, pDevice->m_pFrameBuffer[0]->Data);
 
     pDevice->EndPush(pPush + 2);
 }

@@ -652,9 +652,9 @@ AllDone:
     controlWords[18] = PUSHER_METHOD(NV097_SET_COMBINER_ALPHA_ICW, 8);
     controlWords[27] = PUSHER_METHOD(NV097_SET_COMBINER_ALPHA_OCW, 8);
 
-    DWORD *pPush = pDevice->StartPush();
+    PPUSH pPush = pDevice->StartPush();
 
-    Push1V(pPush, NV097_SET_COMBINER_CONTROL, usedStages);
+    Push1(pPush, NV097_SET_COMBINER_CONTROL, usedStages);
 
     memcpy((void*) (pPush + 2), &controlWords[0], sizeof(controlWords));
 
