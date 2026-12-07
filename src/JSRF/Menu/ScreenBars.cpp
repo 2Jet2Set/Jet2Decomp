@@ -151,9 +151,8 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F77F0
 // Status: matching
-// Quality: stand-in (the same x stores are written in every case, for the registers)
-// Every case writes its own x stores: VC7 counts the uses of 640.0f before it merges the copies, so 640.0f takes edx and
-// the place esi.
+// Every case writes its four inner vertices in full: VC7 counts the uses of 640.0f before it merges the copies, so
+// 640.0f takes edx and the place esi.
 // Places the outer vertices and the inner ones for the place target
 // (0: the bars are closed, 1 and 2: partly open; see Exec0Default).
 void CScreenBars::SetBarVertices() {
@@ -168,34 +167,34 @@ void CScreenBars::SetBarVertices() {
 	this->bottom[3].y = 480.0f;
 	switch (place) {
 	case 2:
-		this->top[2].y = 240.0f;
-		this->top[3].y = 240.0f;
-		this->bottom[0].y = 240.0f;
-		this->bottom[1].y = 240.0f;
 		this->top[2].x = 0.0f;
-		this->bottom[0].x = 0.0f;
+		this->top[2].y = 240.0f;
 		this->top[3].x = 640.0f;
+		this->top[3].y = 240.0f;
+		this->bottom[0].x = 0.0f;
+		this->bottom[0].y = 240.0f;
 		this->bottom[1].x = 640.0f;
+		this->bottom[1].y = 240.0f;
 		return;
 	case 1:
-		this->top[2].y = 100.0f;
-		this->top[3].y = 100.0f;
 		this->top[2].x = 0.0f;
+		this->top[2].y = 100.0f;
+		this->top[3].x = 640.0f;
+		this->top[3].y = 100.0f;
 		this->bottom[0].x = 0.0f;
 		this->bottom[0].y = 380.0f;
-		this->bottom[1].y = 380.0f;
-		this->top[3].x = 640.0f;
 		this->bottom[1].x = 640.0f;
+		this->bottom[1].y = 380.0f;
 		return;
 	case 0:
-		this->top[2].y = 0.0f;
-		this->top[3].y = 0.0f;
-		this->bottom[0].y = 480.0f;
-		this->bottom[1].y = 480.0f;
 		this->top[2].x = 0.0f;
-		this->bottom[0].x = 0.0f;
+		this->top[2].y = 0.0f;
 		this->top[3].x = 640.0f;
+		this->top[3].y = 0.0f;
+		this->bottom[0].x = 0.0f;
+		this->bottom[0].y = 480.0f;
 		this->bottom[1].x = 640.0f;
+		this->bottom[1].y = 480.0f;
 		return;
 	default:
 		return;
