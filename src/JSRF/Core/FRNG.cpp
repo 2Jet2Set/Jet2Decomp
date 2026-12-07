@@ -1,19 +1,17 @@
-// CompileFlags: /Ogityb2 /GF /GX /Gy
-// Layout: stand-in (/Ob2 for this unit alone; a game project is built with one set of flags)
 /* JSRF Decompilation: JSRF/Core/FRNG.cpp
 Object 0x00066920-0x0006698F: FRNG (global g_fRng at 0x00251F28), see
 FRNG.hpp. A linear congruential generator: state * 141 + 971, kept
 to 15 bits.
 
-Built with /Ob2: the constructor is expanded into g_fRng's initializer, which folds into zero storage, so g_fRng has
-none, as in the image; it is still compiled out of line, where SparksUpdate's g_stageObjectRng calls it.
+The constructor is inline: expanded into g_fRng's initializer, which folds into zero storage, so g_fRng has none, as in
+the image; defined ahead of that use, it is still compiled out of line, where SparksUpdate's g_stageObjectRng calls it.
 */
 
 #include "FRNG.hpp"
 
 // Address: 0x00066920
 // Status: matching
-FRNG::FRNG() {
+inline FRNG::FRNG() {
 	this->state = 0;
 }
 
