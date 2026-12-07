@@ -47,12 +47,31 @@ build.bat "JSRF - Jet Set Radio Future (USA).iso"
 ```
 
 The first run downloads what the build needs, about 170 MB, and checks each file against a pinned SHA-256: Python,
-7-Zip and Microsoft's XDK 4361 (its compiler, and the Macro Assembler 6.15.8803 that shipped beside it). A few minutes
-later:
+7-Zip and Microsoft's XDK 4361 (its compiler, and the Macro Assembler 6.15.8803 that shipped beside it). Then it shows
+its work. The disc gives only what source can't: Microsoft's signature, the title's keys and its art, 0.7% of the file
+and none of its code or data. Every other byte is compiled from `src/`, and the XBE is written from that link without
+the retail XBE open:
 
 ```text
-  .local\build\default.xbe
+1. The retail XBE on your disc
   SHA-256 fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c
+2. What source cannot give, taken from your disc: Microsoft's signing and the title's art
+  RSA signature                   256 bytes
+  title keys                      288 bytes
+  logo bitmap                     690 bytes
+  $$XTIMAGE (title images)     10,240 bytes
+  $$XSIMAGE (title images)      4,096 bytes
+3. Compiling every file under src/ with the 2002 compiler and linking it
+  831 source files, 822 objects, 7651 functions, 0 failed
+4. Writing the XBE from the linked image and step 2's file; the retail XBE is not opened
+  section           bytes  from
+  .text         1,555,248  compiled and linked from src/
+  ...
+  $$XSIMAGE         4,096  your disc (title images)
+  2,281,472 bytes written, 15,570 of them (0.7%) from your disc, none of them code or data
+5. Result
+  built   fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c  .local\build\default.xbe
+  retail  fd19055756719893c466302809b433b785ecf5732df0441286f3f605f0f3ef9c  .local\xbox\files\default.xbe
   Identical to the retail Jet Set Radio Future.
 ```
 
