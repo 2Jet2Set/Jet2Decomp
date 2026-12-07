@@ -189,13 +189,13 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 	memset(&settings, 0, sizeof(settings));
 	{
 		DSI3DL2LISTENER reverb = { -10000, -10000, 0.0f, 1.0f, 1.0f, -10000, 0.0f, -10000, 0.0f, 0.0f, 0.0f, 5000.0f };
-		DS3DListenerData listener;
+		Listener3DBlock listener;
 		memset(&listener, 0, sizeof(listener));
-		listener.dwSize = sizeof(listener);
-		listener.vOrientFront.z = 1.0f;
-		listener.vOrientTop.y = 1.0f;
-		listener.flDistanceFactor = 0.1f;
-		listener.flRolloffFactor = 0.2f;
+		listener.size = sizeof(listener);
+		listener.orientFront.z = 1.0f;
+		listener.orientTop.y = 1.0f;
+		listener.distanceFactor = 0.1f;
+		listener.rolloffFactor = 0.2f;
 		settings.size = sizeof(settings);
 		settings.flags = 0x100E0;
 		settings.blockKind = 3;
@@ -208,11 +208,11 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 		for (copy = 0; copy < wav->copies; copy++) {
 			for (UINT j = 0; j < wav->count; j++) {
 				if ((wav->entries[j].flags & 0x10000) == 0) {
-					DS3DBufferData buffer;
+					Buffer3DBlock buffer;
 					memset(&buffer, 0, sizeof(buffer));
-					buffer.dwSize = sizeof(buffer);
-					buffer.flMinDistance = wav->entries[j].minDistance;
-					buffer.flMaxDistance = wav->entries[j].range;
+					buffer.size = sizeof(buffer);
+					buffer.minDistance = wav->entries[j].minDistance;
+					buffer.maxDistance = wav->entries[j].range;
 					settings.flags = 0x300;
 					settings.block3D = &buffer;
 					g_soundCOM_MAYBE->ApplySoundParams(wav->id, wav->count * copy + 1 + j, &settings);

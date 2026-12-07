@@ -4,22 +4,10 @@ WavInfo it keeps, as far as the methods of their object use them. */
 #define CTRTSOUNDXBOX_HPP
 
 #include "../Event/Action.hpp"
+#include "../../MUSASHI/SoundParameters.hpp"
 #include <xtl.h>
 
 struct SoundBankRecord;
-
-// DS3DLISTENER of the XDK (0x40 bytes)
-// Layout: stand-in (a copy of the DS3DLISTENER that dsound.h declares)
-struct DS3DListenerData {
-	DWORD     dwSize;
-	D3DVECTOR vPosition;
-	D3DVECTOR vVelocity;
-	D3DVECTOR vOrientFront;
-	D3DVECTOR vOrientTop;
-	float     flDistanceFactor;
-	float     flRolloffFactor;
-	float     flDopplerFactor;
-};
 
 // The bank record of a sound file (0x3C bytes), made by AddWavInfo for each id
 struct WavInfo {
@@ -57,7 +45,7 @@ struct CTrtSoundXbox : CActBase {
 	UINT              menuOpen;              // set by SetMenuOpen
 	float             volume;                  // 0x3EB8, sound effect volume of the save data
 	D3DVECTOR         listener;                // 0x3EBC, the position of listener3D at the end of the last update
-	DS3DListenerData  listener3D;              // 0x3EC8, made from the camera by SetListenerFromCamera or SetListenerFromEvent
+	Listener3DBlock   listener3D;              // 0x3EC8, made from the camera by SetListenerFromCamera or SetListenerFromEvent
 	BYTE              pad_0x3F08[0x3F14 - 0x3F08];
 	int               echo_MAYBE;              // 0x3F14, -1, 0 or 1 (the sewers)
 	UINT              wavInfoArrCount;         // 0x3F18
