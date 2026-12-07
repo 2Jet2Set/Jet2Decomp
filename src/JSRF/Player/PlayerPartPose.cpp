@@ -39,13 +39,10 @@ void PointDrawAction::DrawListDefault(unsigned phase) {
 // 0xD8 (0xDA when the character has none) that the skating states play
 // (pose, currentPose, previousPose and the scratch poses up to 0x9BC) and puts the first of
 // them on the model.
-#define PART_AT(offset) ((PlayerPart *)((BYTE *)this->parts + (offset)))
-// Each field reads the part through this->parts again: stores through *slot can alias
-// the player's part pointer, so the original reloads parts after each store.
-// Caching that pointer changes both those loads and register allocation throughout.
 // Address: 0x0009CC40
 // Status: matching
-// Quality: stand-in (the parts stepped by their size through a byte offset cast)
+// Each field reads the part through this->parts again: the stores into the grid can alias
+// the player's part pointer, so parts is reloaded after each store.
 void CPlayer::attachCurrentPlayerFiles_MAYBE(UINT charId) {
 	UINT i = 0;
 	PlayerModel ** file = this->currentPlayerFiles;
@@ -55,41 +52,35 @@ void CPlayer::attachCurrentPlayerFiles_MAYBE(UINT charId) {
 		file++;
 	} while (i < 13);
 	this->shadowModel = (PlayerModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 2, 0);
-	i = 0;
 	this->overlayModel_MAYBE = (PlayerModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 1, 0);
-	int part = 0;
-	CClothGrid_MAYBE ** slot = &this->partObjects[0];
-	do {
+	for (UINT part = 0; part < 10; part++) {
 		Progress * model = (Progress *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 3, part);
 		if (model != NULL) {
-			*slot = new CClothGrid_MAYBE(model);
-			if (*slot != NULL) {
-				(*slot)->MakeGrid();
-				if (PART_AT(i)->shown != 0) {
-					(*slot)->gravity = PART_AT(i)->gravity;
-					(*slot)->velocityScale = PART_AT(i)->velocityScale;
-					(*slot)->anchorPull = PART_AT(i)->anchorPull;
-					(*slot)->windStrength = PART_AT(i)->windStrength;
-					(*slot)->winds[0].x = PART_AT(i)->firstWindX;
-					(*slot)->winds[0].y = PART_AT(i)->firstWindY;
-					(*slot)->winds[0].z = PART_AT(i)->firstWindZ;
-					(*slot)->winds[0].w = 0.0f;
-					(*slot)->winds[1].x = PART_AT(i)->lastWindX;
-					(*slot)->winds[1].y = PART_AT(i)->lastWindY;
-					(*slot)->winds[1].z = PART_AT(i)->lastWindZ;
-					(*slot)->winds[1].w = 0.0f;
-					(*slot)->wobbleStrength = PART_AT(i)->wobbleStrength;
-					model->height = PART_AT(i)->modelHeight;
-					(*slot)->PlaceNodesOnMeshes();
+			this->partObjects[part] = new CClothGrid_MAYBE(model);
+			if (this->partObjects[part] != NULL) {
+				this->partObjects[part]->MakeGrid();
+				if (this->parts[part].shown != 0) {
+					this->partObjects[part]->gravity = this->parts[part].gravity;
+					this->partObjects[part]->velocityScale = this->parts[part].velocityScale;
+					this->partObjects[part]->anchorPull = this->parts[part].anchorPull;
+					this->partObjects[part]->windStrength = this->parts[part].windStrength;
+					this->partObjects[part]->winds[0].x = this->parts[part].firstWindX;
+					this->partObjects[part]->winds[0].y = this->parts[part].firstWindY;
+					this->partObjects[part]->winds[0].z = this->parts[part].firstWindZ;
+					this->partObjects[part]->winds[0].w = 0.0f;
+					this->partObjects[part]->winds[1].x = this->parts[part].lastWindX;
+					this->partObjects[part]->winds[1].y = this->parts[part].lastWindY;
+					this->partObjects[part]->winds[1].z = this->parts[part].lastWindZ;
+					this->partObjects[part]->winds[1].w = 0.0f;
+					this->partObjects[part]->wobbleStrength = this->parts[part].wobbleStrength;
+					model->height = this->parts[part].modelHeight;
+					this->partObjects[part]->PlaceNodesOnMeshes();
 				}
 			}
 		} else {
-			*slot = NULL;
+			this->partObjects[part] = NULL;
 		}
-		part++;
-		i += sizeof(PlayerPart);
-		slot++;
-	} while (i < 10 * sizeof(PlayerPart));
+	}
 	i = 0;
 	Motion * * many = this->animationFiles;
 	do {
@@ -125,6 +116,7 @@ void CPlayer::attachCurrentPlayerFiles_MAYBE(UINT charId) {
 #undef PART_AT
 
 // Frees the poses that attachCurrentPlayerFiles_MAYBE made.
+
 // Address: 0x0009CF70
 // Status: matching
 void CPlayer::FreePoses() {
