@@ -554,7 +554,7 @@ HRESULT __stdcall CSoundSystem::ApplyGroupParams(UINT index, DWORD a, SoundParam
 // Address: 0x00168BC0
 // Status: matching
 // Forwards slot 0x6C to the manager of an index.
-HRESULT __stdcall CSoundSystem::AddSoundBlock(UINT index, DWORD a, DWORD b) {
+HRESULT __stdcall CSoundSystem::AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b) {
 	if (this->managers.size() != 0) {
 		if (index < this->managers.size()) {
 			CSoundManager * manager = this->managers[index];
