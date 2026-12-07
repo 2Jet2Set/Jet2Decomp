@@ -3,6 +3,7 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of MissionOverlay.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
+UNUSED(9003) REL(9003) REL(9003) NOP16 NOP1 END
 UNUSED(587) REL(587) REL(587) NOP256 NOP32 NOP4 END
 UNUSED(588) REL(588) REL(588) REL(588) NOP512 NOP32 NOP16 NOP2 NOP1 END
 UNUSED(589) REL(589) NOP256 NOP128 NOP32 NOP16 NOP8 NOP4 END

@@ -62,9 +62,9 @@ in, and the unreferenced out-of-line copies of the game's and MUSASHI's inline h
 real functions are found. For CRI, its SDK library names candidates ([CRI's own library](#cris-own-library)). For the
 XDK's libraries, the 4361 members of libcpmt's string (43 unused functions), ieeemisc and winsig haven't been checked.
 
-### Forms that cost a fold re-solve
+### Forms that change the linker's sort
 
-Several stand-ins have a more natural form that adds one function to the linker's sort:
+Several stand-ins have a more natural form that adds one function to the linker's sort or takes one out:
 
 - InterpolateEntries in MeshLists (0x15D1C0) reads the vertex buffer's vtable through a view before clearing `data`,
   which no form of a method call does. A helper that takes the buffer and makes the call, as `copyBlockBack` beside it
@@ -72,8 +72,8 @@ Several stand-ins have a more natural form that adds one function to the linker'
 - mw_rna.c's E1205 is held behind the version string for mwRnaFlush, and lsc.c's E0004 for LSC_EntryFname, two
   functions the link dropped. svm.c's unread buffer belongs to SVM_ItoA, dropped the same way.
 
-One entry more changes the kept copy of many sets of twins, and no single fold stand-in removed in its place restores
-them all, so each of these needs the fold solved again.
+One entry more or fewer changes the kept copy of many sets of twins, so each of these lands with the fold's stand-ins
+repaired for it ([Repairing the stand-ins after a change](layout.md#repairing-the-stand-ins-after-a-change)).
 
 ### Views, casts and written-out headers
 
@@ -93,9 +93,7 @@ header included.
 
 A helper that gives the bytes as plain `inline` is declared that way. The ones marked `__forceinline` don't, and no
 habit of the game explains forcing, so the original was likely a macro, a loop, or the body written out in a shape not
-yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). A macro is ruled out where the helper's
-out-of-line copy counts in the fold: CBatchBuffer's `SetTexture` written as a macro gives the function's bytes, but
-the missing COMDAT moves the keepers of the whole image, so the original had an inline function there. `copyBlockBack` is one of 16 `static
+yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). `copyBlockBack` is one of 16 `static
 __forceinline` helpers. MUSASHI's wrappers of the 3D sound calls are forced where the SDK's `dsound.h` has `__inline`.
 `__declspec(noinline)` keeps one call each in cri_cvfs.c (`toUpperStr`) and in D3D's mphal.cpp.
 

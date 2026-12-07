@@ -130,13 +130,11 @@ inline void SetTextureOps(UINT stage) {
 	}
 }
 
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void SetTexture(UINT stage, BatchDrawRecord * draw) {
-	if (g_texIndexPerStage[stage] != TextureIndex(draw->texture)) {
-		g_texIndexPerStage[stage] = TextureIndex(draw->texture);
-		g_pMGameGLInterface->setTextureByIndex(stage, TextureIndex(draw->texture));
+#define SET_TEXTURE(stage, tex) \
+	if (g_texIndexPerStage[stage] != TextureIndex(tex)) { \
+		g_texIndexPerStage[stage] = TextureIndex(tex); \
+		g_pMGameGLInterface->setTextureByIndex(stage, TextureIndex(tex)); \
 	}
-}
 
 inline void ClearTexture(UINT stage) {
 	if (g_texIndexPerStage[stage] != -1) {
@@ -156,10 +154,10 @@ void BatchDrawRecord::DrawBatch() {
 	SetTextureOps(1);
 	SetTextureOps(2);
 	SetTextureOps(3);
-	SetTexture(0, this);
-	SetTexture(1, this);
-	SetTexture(2, this);
-	SetTexture(3, this);
+	SET_TEXTURE(0, this->texture)
+	SET_TEXTURE(1, this->texture)
+	SET_TEXTURE(2, this->texture)
+	SET_TEXTURE(3, this->texture)
 
 	CVertexShader * a = g_lpMusashi->batchShader;
 	CPixelShader * b = g_lpMusashi->pixelShaders[8];
