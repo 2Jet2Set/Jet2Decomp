@@ -707,7 +707,7 @@ void CPlayer::UpdatePose() {
 		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & 1) && this->requestedAnimation == 0x11;
 		if ((STATE_AT(this, this->currentAnimation)->flags & 2) && !keepFrame && STATE_AT(this, this->requestedAnimation)->poseKind != 8) {
 			if (this->mirrored != 0) {
-				short * bone = (short *)this->previousPose->keys->rotation;
+				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
 					UINT angle = bone[1] + 0x8000 + this->angleY;
 					this->angleY = angle;
@@ -715,7 +715,7 @@ void CPlayer::UpdatePose() {
 					bone[1] = (short)0x8000;
 				}
 			} else {
-				short * bone = (short *)this->previousPose->keys->rotation;
+				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
 					UINT angle = bone[1] + this->angleY;
 					this->angleY = angle;
@@ -725,7 +725,7 @@ void CPlayer::UpdatePose() {
 			}
 		}
 		if (STATE_AT(this, this->requestedAnimation)->flags & 0x40) {
-			short * bone = (short *)this->previousPose->keys->rotation;
+			short * bone = (short *)this->previousPose->keys->arrays.rotation;
 			if (bone != 0) {
 				UINT angle = bone[1] + this->angleY;
 				this->angleY = angle;
