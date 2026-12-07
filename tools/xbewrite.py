@@ -7,7 +7,8 @@ signature, the title's keys, the logo bitmap and the two media sections ($$XTIMA
 
     python tools/xbewrite.py --extract        write config/xbe.json from the pinned XBE (no signature, keys or art)
     python tools/xbewrite.py --check          rebuild the XBE from its own sections; it must be byte-identical
-    python tools/xbewrite.py --from PE --out XBE   build from a linked image
+    python tools/xbewrite.py --save-inputs FILE    save what only the user's XBE has
+    python tools/xbewrite.py --from PE --inputs FILE --out XBE   build from a linked image, without opening the user's XBE
 """
 import argparse
 import hashlib
@@ -69,6 +70,25 @@ def build_inputs(xbe):
     logo = xbe[u32(xbe, 0x170) - BASE:u32(xbe, 0x170) - BASE + u32(xbe, 0x174)]
     return {'signature': xbe[4:0x104], 'certificate_keys': xbe[c + 0xB0:c + CERT_SIZE], 'logo': logo,
             'sections': {n: section_bytes(xbe, n) for n in INPUT_SECTIONS}}
+
+
+def save_inputs(inputs, path):
+    flat = {k: v.hex() for k, v in inputs.items() if k != 'sections'}
+    flat['sections'] = {n: d.hex() for n, d in inputs['sections'].items()}
+    Path(path).write_text(json.dumps(flat, indent=1) + '\n', encoding='utf-8')
+
+
+def load_inputs(path):
+    flat = json.loads(Path(path).read_text(encoding='utf-8'))
+    inputs = {k: bytes.fromhex(v) for k, v in flat.items() if k != 'sections'}
+    inputs['sections'] = {n: bytes.fromhex(d) for n, d in flat['sections'].items()}
+    return inputs
+
+
+def input_parts(inputs):
+    """Each piece the disc gives, with its size."""
+    return [('RSA signature', len(inputs['signature'])), ('title keys', len(inputs['certificate_keys'])),
+            ('logo bitmap', len(inputs['logo']))] + [(f'{n} (title images)', len(d)) for n, d in inputs['sections'].items()]
 
 
 def section_bytes(xbe, name):
@@ -173,8 +193,37 @@ def main():
     ap.add_argument('--check', action='store_true')
     ap.add_argument('--from', dest='source')
     ap.add_argument('--out')
+    ap.add_argument('--save-inputs', metavar='FILE')
+    ap.add_argument('--inputs', metavar='FILE')
     args = ap.parse_args()
+    if args.source and args.inputs:
+        # The retail XBE is not opened: everything but the inputs file comes from the linked image and config/xbe.json.
+        cfg = json.loads(CONFIG.read_text(encoding='utf-8'))
+        inputs = load_inputs(args.inputs)
+        import coff
+        pe = coff.PeImage(Path(args.source).read_bytes())
+        contents = {n: r for n, _, _, r in pe.sections}
+        built = write(cfg, inputs, contents)
+        Path(args.out).write_bytes(built)
+        disc = sum(n for _, n in input_parts(inputs))
+        print(f'  {"section":<12}{"bytes":>11}  from')
+        for s in cfg['sections']:
+            name = s['name']
+            if name in INPUT_SECTIONS:
+                print(f'  {name:<12}{len(inputs["sections"][name]):>11,}  your disc (title images)')
+            else:
+                print(f'  {name:<12}{raw_size(name, contents[name]):>11,}  compiled and linked from src/')
+        print(f'  header and certificate: generated from config/xbe.json, with {disc - sum(len(d) for d in inputs["sections"].values()):,}'
+              ' bytes of signature, keys and logo from your disc')
+        print(f'  {len(built):,} bytes written, {disc:,} of them ({100 * disc / len(built):.1f}%) from your disc, none of them code or data')
+        return 0
     xbe = paths.xbe_bytes()
+    if args.save_inputs:
+        inputs = build_inputs(xbe)
+        save_inputs(inputs, args.save_inputs)
+        for what, n in input_parts(inputs):
+            print(f'  {what:<26}{n:>9,} bytes')
+        return 0
     if args.extract:
         CONFIG.write_text(json.dumps(extract(xbe), indent=1) + '\n', encoding='utf-8')
         print('wrote', CONFIG.relative_to(paths.ROOT))
@@ -191,11 +240,7 @@ def main():
                     print(f'  first difference at {i:#x}: {a:#04x} original {b:#04x}')
                     break
         return 0 if same else 1
-    import coff
-    pe = coff.PeImage(Path(args.source).read_bytes())
-    contents = {n: r for n, _, _, r in pe.sections}
-    Path(args.out).write_bytes(write(cfg, inputs, contents))
-    return 0
+    ap.error('--from needs --inputs and --out')
 
 
 if __name__ == '__main__':

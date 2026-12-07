@@ -184,10 +184,14 @@ the one `.iso` beside `README.md`, through `tools/disc.py`), and copies XDK 4361
 `.local/xdk/4361` and the assembler into `.local/tools/masm`. Unless `-Xdk` and `-Masm` name copies of the user's
 own, both come out of archive.org's `2002-03 - 4361 - SDK.7z` in the `xbox-sdks` item: the XDK's installer
 (`March_XDKSetup4361.exe`, unpacked as a cabinet) and the Visual C++ 6.0 Processor Pack (`vcpp.exe`) that shipped
-beside it, unpacked with 7-Zip 24.09 from 7-zip.org. Every download is checked against a SHA-256 pinned in the
+beside it, unpacked with 7-Zip 26.06 from 7-zip.org. Every download is checked against a SHA-256 pinned in the
 script and kept in `.local/downloads`. The script checks the XBE, compiler and assembler against the SHA-256 hashes pinned in
-`config/project.json` (`cl_sha256` and `ml_sha256` for the compiler and assembler), and writes the manifests. Then it runs `match.py` over the whole tree (the output goes to `<LOCAL>/build/match.log`), writes
-`<LOCAL>/build/default.xbe` with `xbewrite.py` and compares its SHA-256 with the retail XBE's. `-SetupOnly` stops before
+`config/project.json` (`cl_sha256` and `ml_sha256` for the compiler and assembler), and writes the manifests. Then it shows its work in five numbered steps: the retail XBE's SHA-256; what
+source cannot give, saved from the disc to `<LOCAL>/build/from-disc.json` (the signature, keys, logo and the two title
+images, with their sizes); `match.py` over the whole tree (the output goes to `<LOCAL>/build/match.log`) and the linked
+image's SHA-256; `<LOCAL>/build/default.xbe` written from the linked image and that file alone, with where each section
+came from; and the two SHA-256s side by side. It deletes the previous outputs first, so nothing left from an earlier run
+can stand in. `-SetupOnly` stops before
 the build. The tests are in `tests/run_tests.py`.
 
 ## Assembly
@@ -303,9 +307,10 @@ objects gave the linker, which is open ([The release link](open.md#the-release-l
 
 ## Writing the XBE
 
-`python tools/xbewrite.py --from <BUILD>/truth/t.exe --out OUT.xbe` writes the XBE from the linked sections, and its
-SHA-256 equals the original's. The header comes from the section table and from `config/xbe.json` (`--extract` writes
-that file from the pinned XBE, leaving out the signature, keys and art). Anything source can't produce is read from the
+`python tools/xbewrite.py --save-inputs FILE` saves what only the user's XBE has, and `python tools/xbewrite.py --from
+<BUILD>/truth/t.exe --inputs FILE --out OUT.xbe` writes the XBE from the linked sections and that file without opening
+the user's XBE. Its SHA-256 equals the original's. The header comes from the section table and from `config/xbe.json` (`--extract` writes
+that file from the pinned XBE, leaving out the signature, keys and art). Anything source can't produce comes from the
 user's own `default.xbe` at build time and never committed: the RSA signature, the certificate keys, the logo bitmap,
 `$$XTIMAGE` and `$$XSIMAGE`. A section's raw size is its contents without trailing zeros, rounded to whole words, and
 its SHA-1 digest is computed. `--check` rebuilds the XBE from its own sections and confirms the result is

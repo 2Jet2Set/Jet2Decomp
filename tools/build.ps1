@@ -1,8 +1,8 @@
 # Build Jet Set Radio Future from source and check the XBE against the retail game's SHA-256. The one thing it needs
 # is an image of your own disc; everything else it downloads once, checks against a pinned SHA-256 and keeps under
 # JSRF_LOCAL (default: .local):
-#   Python 3.12        nuget.org's python package, unless .local already has a venv
-#   7-Zip 24.09        7-zip.org, to unpack the XDK
+#   Python 3.15        nuget.org's python package, unless .local already has a venv
+#   7-Zip 26.06        7-zip.org, to unpack the XDK
 #   XDK 4361           archive.org: the compiler, headers and libraries (xbox\bin\vc7, include, lib), and
 #                      ml.exe of Macro Assembler 6.15.8803 from the Visual C++ 6.0 Processor Pack shipped beside it
 # -Xdk and -Masm take a copy of your own instead: an XDK 4361 installation (holding xbox\bin\vc7) or a folder holding
@@ -45,8 +45,8 @@ if (-not (Test-Path $venvPy)) {
     $pyHome = Join-Path $local 'tools\python'
     $pyExe = Join-Path $pyHome 'tools\python.exe'
     if (-not (Test-Path -LiteralPath $pyExe)) {
-        $pkg = Get-Pinned 'https://www.nuget.org/api/v2/package/python/3.12.8' 'python.3.12.8.nupkg' `
-            '406856BE971D957E0BEE7A5CEFE20A5EC78D70A495E9E33CD0E53D31FAEC049D'
+        $pkg = Get-Pinned 'https://www.nuget.org/api/v2/package/python/3.15.2' 'python.3.15.2.nupkg' `
+            '294F5ED7AB97148FCBB57B8C06BA428F6D282C2BBAA266DBE3137284497998F0'
         New-Item -ItemType Directory -Force $pyHome | Out-Null
         & tar.exe -xf $pkg -C $pyHome
         if ($LASTEXITCODE -ne 0) { throw 'build: could not unpack Python' }
@@ -80,13 +80,16 @@ $cl = Join-Path $xdkDir 'vc7\CL.Exe'
 $ml = Join-Path $local 'tools\masm\ml.exe'
 $unpacked = Join-Path $local 'build\xdk-unpack'
 if ((-not $Xdk -and -not (Test-Path -LiteralPath $cl)) -or (-not $Masm -and -not (Test-Path -LiteralPath $ml))) {
-    # 7-Zip, out of its own installer with the bare 7zr.exe; the XDK's archive holds a solid RAR.
+    # 7-Zip, out of its MSI by an administrative install, which only unpacks; the XDK's archive holds a solid RAR.
     $sevenZip = Join-Path $local 'tools\7zip\7z.exe'
     if (-not (Test-Path -LiteralPath $sevenZip)) {
-        $7zr = Get-Pinned 'https://www.7-zip.org/a/7zr.exe' '7zr.exe' '256FECA8E274E5DA655E2A284FABAFD9F554365EB164862089DACD4E8276D282'
-        $setup = Get-Pinned 'https://www.7-zip.org/a/7z2409-x64.exe' '7z2409-x64.exe' 'BDD1A33DE78618D16EE4CE148B849932C05D0015491C34887846D431D29F308E'
-        & $7zr x -y "-o$(Split-Path -Parent $sevenZip)" $setup 7z.exe 7z.dll | Out-Null
-        if ($LASTEXITCODE -ne 0) { throw 'build: could not unpack 7-Zip' }
+        $msi = Get-Pinned 'https://www.7-zip.org/a/7z2606-x64.msi' '7z2606-x64.msi' '6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F'
+        $msiOut = Join-Path $local 'build\7zip-unpack'
+        $p = Start-Process msiexec.exe -Wait -PassThru -ArgumentList '/a', "`"$msi`"", '/qn', "TARGETDIR=`"$msiOut`""
+        if ($p.ExitCode -ne 0) { throw 'build: could not unpack 7-Zip' }
+        New-Item -ItemType Directory -Force (Split-Path -Parent $sevenZip) | Out-Null
+        Copy-Item (Join-Path $msiOut 'Files\7-Zip\7z.exe'), (Join-Path $msiOut 'Files\7-Zip\7z.dll') (Split-Path -Parent $sevenZip)
+        Remove-Item -Recurse -Force -LiteralPath $msiOut
     }
     $archive = Get-Pinned 'https://archive.org/download/xbox-sdks/2002-03%20-%204361%20-%20SDK.7z' 'xdk\xdk4361_sdk.7z' `
         '02D1879EC6EC5AF662919AD0920B5616CB1ABA857BB87ECC22311D3992D973FC'
@@ -162,21 +165,44 @@ foreach ($exe in $exes) {
 }
 if ($SetupOnly) { Write-Host 'build: set up'; exit 0 }
 
-# Compile and link the whole tree, then write the XBE from the linked image.
-Write-Host 'build: compiling and linking'
-$log = Join-Path $local 'build\match.log'
-New-Item -ItemType Directory -Force (Split-Path -Parent $log) | Out-Null
+# What follows is the proof, step by step: the retail hash, the little the disc gives that source cannot (signing
+# and art), the tree compiled and linked with nothing of the retail XBE in it, and an XBE written from that link
+# without the retail XBE open, whose hash is then compared.
+$build = Join-Path $local 'build'
+New-Item -ItemType Directory -Force $build | Out-Null
+$retailHash = (Get-FileHash -LiteralPath $xbe -Algorithm SHA256).Hash.ToLower()
+$out = Join-Path $build 'default.xbe'
+$linked = Join-Path $build 'truth\t.exe'
+$inputs = Join-Path $build 'from-disc.json'
+foreach ($old in $out, $linked, $inputs) { if (Test-Path -LiteralPath $old) { Remove-Item -LiteralPath $old } }
+
+Write-Host ''
+Write-Host '1. The retail XBE on your disc'
+Write-Host "  SHA-256 $retailHash"
+Write-Host ''
+Write-Host '2. What source cannot give, taken from your disc: Microsoft''s signing and the title''s art'
+& $venvPy tools\xbewrite.py --save-inputs $inputs
+if ($LASTEXITCODE -ne 0) { throw 'build: xbewrite.py --save-inputs failed' }
+Write-Host ''
+Write-Host '3. Compiling every file under src/ with the 2002 compiler and linking it'
+$log = Join-Path $build 'match.log'
 & $venvPy tools\match.py *> $log
 if ($LASTEXITCODE -ne 0) { throw "build: match.py failed, see $log" }
-Write-Host "build: $(Get-Content $log -Tail 1)"
-$out = Join-Path $local 'build\default.xbe'
-& $venvPy tools\xbewrite.py --from (Join-Path $local 'build\truth\t.exe') --out $out
+$summary = Get-Content $log -Tail 1 | ConvertFrom-Json
+$sources = @(Get-ChildItem -Recurse -File src -Include *.c, *.cpp, *.asm).Count
+Write-Host "  $sources source files, $($summary.units) objects, $($summary.match) functions, $($summary.units_failed) failed"
+Write-Host "  linked image: $linked"
+Write-Host "  SHA-256 $((Get-FileHash -LiteralPath $linked -Algorithm SHA256).Hash.ToLower()) (a PC-format image, not yet an XBE)"
+Write-Host ''
+Write-Host '4. Writing the XBE from the linked image and step 2''s file; the retail XBE is not opened'
+& $venvPy tools\xbewrite.py --from $linked --inputs $inputs --out $out
 if ($LASTEXITCODE -ne 0) { throw 'build: xbewrite.py failed' }
 $hash = (Get-FileHash -LiteralPath $out -Algorithm SHA256).Hash.ToLower()
 Write-Host ''
-Write-Host "  $out"
-Write-Host "  SHA-256 $hash"
-if ($hash -eq $config.xbox.xbe_sha256.ToLower()) {
+Write-Host '5. Result'
+Write-Host "  built   $hash  $out"
+Write-Host "  retail  $retailHash  $xbe"
+if ($hash -eq $retailHash) {
     Write-Host '  Identical to the retail Jet Set Radio Future.' -ForegroundColor Green
 } else {
     Write-Host '  Differs from the retail XBE.' -ForegroundColor Red
