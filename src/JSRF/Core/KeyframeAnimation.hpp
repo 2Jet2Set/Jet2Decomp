@@ -21,17 +21,6 @@ enum eANIMCHANNEL {
 
 #include "../Player/Motion.hpp"
 
-// The three arrays of an BoneKeys record as one view (TransformCollisionBones reads
-// them through it: the scale load goes through the address of translation)
-// Layout: stand-in (a view cast over the three array pointers of a BoneKeys record)
-struct AnimKeyArrays {
-	D3DVECTOR *   translation;
-	AngleTriple * rotation;
-	D3DVECTOR *   scale;
-};
-
-#include "../Player/Motion.hpp"
-
 // A position between two frames of the keys of a bone (0x14 bytes, every
 // caller reserves five words); kind is set only by DrawAnimated, for the
 // function of g_meshDrawFuncs the meshes of DrawMeshTreeAtKeys call

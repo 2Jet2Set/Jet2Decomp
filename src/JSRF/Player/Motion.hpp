@@ -13,13 +13,17 @@ struct AngleTriple {
 	short z;
 };
 
-// The keys of one bone (0x10 bytes): the channels that are present and
-// one array per channel with an element per frame
+// One array per channel with an element per frame
+struct KeyArrays {
+	D3DVECTOR *   translation; // 0x00
+	AngleTriple * rotation;    // 0x04
+	D3DVECTOR *   scale;       // 0x08
+};
+
+// The keys of one bone (0x10 bytes): the channels that are present and their arrays
 struct BoneKeys {
-	DWORD       channels;    // 0x00, eANIMCHANNEL bits
-	D3DVECTOR * translation; // 0x04
-	AngleTriple * rotation;  // 0x08
-	D3DVECTOR * scale;       // 0x0C
+	DWORD     channels; // 0x00, eANIMCHANNEL bits
+	KeyArrays arrays;   // 0x04
 };
 
 // An animation (made by AllocAnimation): the keys of every bone

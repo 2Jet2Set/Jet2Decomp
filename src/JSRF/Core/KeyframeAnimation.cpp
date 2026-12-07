@@ -164,13 +164,13 @@ static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple *
 // Translation of a bone with a second pose added on top (a missing one is zero).
 static void BoneTranslationAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * out, AnimCursor * layer) {
 	if (base->keys->channels & eANIMCHANNEL_TRANSLATION) {
-		D3DVECTOR * keys = base->keys->translation;
+		D3DVECTOR * keys = base->keys->arrays.translation;
 		vSubScaleAdd(out, &keys[base->from], &keys[base->to], base->t);
 	} else {
 		memset(out, 0, sizeof(*out));
 	}
 	if (layer->keys->channels & eANIMCHANNEL_TRANSLATION) {
-		D3DVECTOR * keys = layer->keys->translation;
+		D3DVECTOR * keys = layer->keys->arrays.translation;
 		D3DVECTOR   add;
 		vSubScaleAdd(&add, &keys[layer->from], &keys[layer->to], layer->t);
 		vSum(out, out, &add);
@@ -182,13 +182,13 @@ static void BoneTranslationAdded(AnimCursor * base, ProgressMesh * node, D3DVECT
 // Scale of a bone with a second pose added on top (a missing base is 1).
 static void BoneScaleAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * out, AnimCursor * layer) {
 	if (base->keys->channels & eANIMCHANNEL_SCALE) {
-		D3DVECTOR * keys = base->keys->scale;
+		D3DVECTOR * keys = base->keys->arrays.scale;
 		vSubScaleAdd(out, &keys[base->from], &keys[base->to], base->t);
 	} else {
 		out->x = out->y = out->z = 1.0f;
 	}
 	if (layer->keys->channels & eANIMCHANNEL_SCALE) {
-		D3DVECTOR * keys = layer->keys->scale;
+		D3DVECTOR * keys = layer->keys->arrays.scale;
 		D3DVECTOR   add;
 		vSubScaleAdd(&add, &keys[layer->from], &keys[layer->to], layer->t);
 		vSum(out, out, &add);
@@ -200,7 +200,7 @@ static void BoneScaleAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * o
 // Rotation of a bone with a second pose added on top (angles in three ints).
 static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, ProgressMesh * node) {
 	if (base->keys->channels & eANIMCHANNEL_ROTATION) {
-		AngleTriple * keys = base->keys->rotation;
+		AngleTriple * keys = base->keys->arrays.rotation;
 		if (base->from <= base->to) {
 			BlendAngles(out, &keys[base->from], &keys[base->to], base->t, 0);
 		} else {
@@ -211,7 +211,7 @@ static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, 
 	}
 	if (layer->keys->channels & eANIMCHANNEL_ROTATION) {
 		int add[3];
-		AngleTriple * keys = layer->keys->rotation;
+		AngleTriple * keys = layer->keys->arrays.rotation;
 		if (layer->from <= layer->to) {
 			BlendAngles(add, &keys[layer->from], &keys[layer->to], layer->t, 0);
 		} else {
@@ -250,16 +250,16 @@ static Motion * AllocAnimation(UINT frames, UINT bones) {
 	data->bones = bones;
 	if (bones > 0) {
 		for (UINT i = bones; i != 0; i--) {
-			keys->translation = (D3DVECTOR *)next;
+			keys->arrays.translation = (D3DVECTOR *)next;
 			next += frames * sizeof(D3DVECTOR);
-			keys->rotation = (AngleTriple *)next;
+			keys->arrays.rotation = (AngleTriple *)next;
 			next += (frames * 3 + (frames & 1)) * sizeof(short); // a whole number of dwords
-			keys->scale = (D3DVECTOR *)next;
+			keys->arrays.scale = (D3DVECTOR *)next;
 			next += frames * sizeof(D3DVECTOR);
 			keys++;
 		}
 		for (UINT i = 0; i < bones; i++) {
-			D3DVECTOR * scale = data->keys[i].scale;
+			D3DVECTOR * scale = data->keys[i].arrays.scale;
 			for (int j = 0; j < data->frames; j++) {
 				scale[j].x = scale[j].y = scale[j].z = 1.0f;
 			}
@@ -293,12 +293,12 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
 		BoneKeys * src = *in;
-		D3DVECTOR * dstTranslation = &dst->translation[frame];
-		AngleTriple * dstRotation = &dst->rotation[frame];
-		D3DVECTOR * dstScale = &dst->scale[frame];
+		D3DVECTOR * dstTranslation = &dst->arrays.translation[frame];
+		AngleTriple * dstRotation = &dst->arrays.rotation[frame];
+		D3DVECTOR * dstScale = &dst->arrays.scale[frame];
 		if (src->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &src->translation[cursor->from], &src->translation[cursor->to], cursor->t);
+			vSubScaleAdd(&v, &src->arrays.translation[cursor->from], &src->arrays.translation[cursor->to], cursor->t);
 			dst->channels |= eANIMCHANNEL_TRANSLATION;
 			*dstTranslation = v;
 		} else {
@@ -309,9 +309,9 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 			int angles[3];
 			int frames[2] = { cursor->from, cursor->to };
 			if (frames[0] <= frames[1]) {
-				BlendAngles(angles, &src->rotation[cursor->from], &src->rotation[cursor->to], cursor->t, 0);
+				BlendAngles(angles, &src->arrays.rotation[cursor->from], &src->arrays.rotation[cursor->to], cursor->t, 0);
 			} else {
-				BlendAngles(angles, &src->rotation[cursor->from], &src->rotation[cursor->to], cursor->t, 1);
+				BlendAngles(angles, &src->arrays.rotation[cursor->from], &src->arrays.rotation[cursor->to], cursor->t, 1);
 			}
 			dst->channels |= eANIMCHANNEL_ROTATION;
 			AngleTriple packed;
@@ -325,7 +325,7 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 		}
 		if (src->channels & eANIMCHANNEL_SCALE) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &src->scale[cursor->from], &src->scale[cursor->to], cursor->t);
+			vSubScaleAdd(&v, &src->arrays.scale[cursor->from], &src->arrays.scale[cursor->to], cursor->t);
 			dst->channels |= eANIMCHANNEL_SCALE;
 			*dstScale = v;
 		} else {
@@ -535,10 +535,10 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 		int to = rint((float)ceil(frame));
 		float t = frame - (float)from;
 		if (keys->channels & eANIMCHANNEL_TRANSLATION) {
-			vSubScaleAdd(&out->translation, &keys->translation[from], &keys->translation[to], t);
+			vSubScaleAdd(&out->translation, &keys->arrays.translation[from], &keys->arrays.translation[to], t);
 		}
 		if (keys->channels & eANIMCHANNEL_ROTATION) {
-			AngleTriple * keyRotation = keys->rotation;
+			AngleTriple * keyRotation = keys->arrays.rotation;
 			if (from <= to) {
 				BlendAngles(rotation, &keyRotation[from], &keyRotation[to], t, 0);
 			} else {
@@ -546,7 +546,7 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 			}
 		}
 		if (keys->channels & eANIMCHANNEL_SCALE) {
-			vSubScaleAdd(&out->scale, &keys->scale[from], &keys->scale[to], t);
+			vSubScaleAdd(&out->scale, &keys->arrays.scale[from], &keys->arrays.scale[to], t);
 		}
 		return TRUE;
 	}
@@ -562,19 +562,19 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
-		AngleTriple * dstRotation = dst->rotation;
-		D3DVECTOR * dstScale = dst->scale;
-		D3DVECTOR * dstTranslation = dst->translation;
+		AngleTriple * dstRotation = dst->arrays.rotation;
+		D3DVECTOR * dstScale = dst->arrays.scale;
+		D3DVECTOR * dstTranslation = dst->arrays.translation;
 		PushMatrix();
 		if (!(a->keys->channels & eANIMCHANNEL_TRANSLATION) && !(b->keys->channels & eANIMCHANNEL_TRANSLATION)) {
 			(*out)->channels &= ~eANIMCHANNEL_TRANSLATION;
 		} else {
 			D3DVECTOR * to = &dstTranslation[frame];
 			if (b->keys->channels & eANIMCHANNEL_TRANSLATION) {
-				D3DVECTOR * keys = b->keys->translation;
+				D3DVECTOR * keys = b->keys->arrays.translation;
 				vSubScaleAdd(to, &keys[b->from], &keys[b->to], b->t);
 			} else if (a->keys->channels & eANIMCHANNEL_TRANSLATION) {
-				D3DVECTOR * keys = a->keys->translation;
+				D3DVECTOR * keys = a->keys->arrays.translation;
 				vSubScaleAdd(to, &keys[a->from], &keys[a->to], a->t);
 			}
 			(*out)->channels |= eANIMCHANNEL_TRANSLATION;
@@ -584,14 +584,14 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		} else {
 			int angles[3];
 			if (b->keys->channels & eANIMCHANNEL_ROTATION) {
-				AngleTriple * keys = b->keys->rotation;
+				AngleTriple * keys = b->keys->arrays.rotation;
 				if (b->from <= b->to) {
 					BlendAngles(angles, &keys[b->from], &keys[b->to], b->t, 0);
 				} else {
 					BlendAngles(angles, &keys[b->from], &keys[b->to], b->t, 1);
 				}
 			} else if (a->keys->channels & eANIMCHANNEL_ROTATION) {
-				AngleTriple * keys = a->keys->rotation;
+				AngleTriple * keys = a->keys->arrays.rotation;
 				if (a->from <= a->to) {
 					BlendAngles(angles, &keys[a->from], &keys[a->to], a->t, 0);
 				} else {
@@ -608,10 +608,10 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		} else {
 			D3DVECTOR * to = &dstScale[frame];
 			if (b->keys->channels & eANIMCHANNEL_SCALE) {
-				D3DVECTOR * keys = b->keys->scale;
+				D3DVECTOR * keys = b->keys->arrays.scale;
 				vSubScaleAdd(to, &keys[b->from], &keys[b->to], b->t);
 			} else if (a->keys->channels & eANIMCHANNEL_SCALE) {
-				D3DVECTOR * keys = a->keys->scale;
+				D3DVECTOR * keys = a->keys->arrays.scale;
 				vSubScaleAdd(to, &keys[a->from], &keys[a->to], a->t);
 			}
 			(*out)->channels |= eANIMCHANNEL_SCALE;
@@ -639,20 +639,20 @@ void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		BoneKeys * dst = *out;
 		BoneKeys * aKeys = a->keys;
 		BoneKeys * bKeys = b->keys;
-		AngleTriple * dstRotation = dst->rotation;
-		D3DVECTOR * dstTranslation = dst->translation;
-		D3DVECTOR * dstScale = dst->scale;
+		AngleTriple * dstRotation = dst->arrays.rotation;
+		D3DVECTOR * dstTranslation = dst->arrays.translation;
+		D3DVECTOR * dstScale = dst->arrays.scale;
 		if (!(a->keys->channels & eANIMCHANNEL_TRANSLATION) && !(b->keys->channels & eANIMCHANNEL_TRANSLATION)) {
 			dst->channels &= ~eANIMCHANNEL_TRANSLATION;
 		} else {
-			BlendBoneTranslation(aKeys->translation, a, bKeys->translation, b, node, &dstTranslation[frame], t);
+			BlendBoneTranslation(aKeys->arrays.translation, a, bKeys->arrays.translation, b, node, &dstTranslation[frame], t);
 			dst->channels |= eANIMCHANNEL_TRANSLATION;
 		}
 		if (!(a->keys->channels & eANIMCHANNEL_ROTATION) && !(b->keys->channels & eANIMCHANNEL_ROTATION)) {
 			dst->channels &= ~eANIMCHANNEL_ROTATION;
 		} else {
 			int angles[3];
-			BlendBoneRotation(aKeys->rotation, a, bKeys->rotation, b, node, angles, t);
+			BlendBoneRotation(aKeys->arrays.rotation, a, bKeys->arrays.rotation, b, node, angles, t);
 			dstRotation[frame].x = (short)angles[0];
 			dstRotation[frame].y = (short)angles[1];
 			dstRotation[frame].z = (short)angles[2];
@@ -661,7 +661,7 @@ void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		if (!(a->keys->channels & eANIMCHANNEL_SCALE) && !(b->keys->channels & eANIMCHANNEL_SCALE)) {
 			dst->channels &= ~eANIMCHANNEL_SCALE;
 		} else {
-			BoneScaleBlend(aKeys->scale, a, bKeys->scale, b, node, &dstScale[frame], t);
+			BoneScaleBlend(aKeys->arrays.scale, a, bKeys->arrays.scale, b, node, &dstScale[frame], t);
 			dst->channels |= eANIMCHANNEL_SCALE;
 		}
 		*out += 1;
@@ -679,9 +679,9 @@ void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 // on top of the first, with a matrix level per bone.
 void PoseAdded(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
-		AngleTriple * dstRotation = (*out)->rotation;
-		D3DVECTOR * dstScale = (*out)->scale;
-		D3DVECTOR * dstTranslation = (*out)->translation;
+		AngleTriple * dstRotation = (*out)->arrays.rotation;
+		D3DVECTOR * dstScale = (*out)->arrays.scale;
+		D3DVECTOR * dstTranslation = (*out)->arrays.translation;
 		PushMatrix();
 		if (!(a->keys->channels & eANIMCHANNEL_TRANSLATION) && !(b->keys->channels & eANIMCHANNEL_TRANSLATION)) {
 			(*out)->channels &= ~eANIMCHANNEL_TRANSLATION;
@@ -748,8 +748,7 @@ BOOL PoseTreeAtTime(ProgressMesh * root, Motion * dst, int frame, Motion * src, 
 
 // Address: 0x0005E880
 // Status: matching
-// Quality: stand-in (the key arrays read through the AnimKeyArrays view cast over a BoneKeys record)
-// The three arrays are read through AnimKeyArrays: the original loads
+// The three arrays are read through a pointer to the record's arrays, which loads
 // the scale through (rec + 4) + 8.
 // Moves the matrix stack along a collision bone tree for the keys at a
 // cursor (translation, rotation and scale of each bone on top of its own),
@@ -757,7 +756,7 @@ BOOL PoseTreeAtTime(ProgressMesh * root, Motion * dst, int frame, Motion * src, 
 // cursor advances by a record per bone.
 void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 	for (; bone != NULL; bone = bone->next) {
-		AnimKeyArrays * arrays = (AnimKeyArrays *)&cursor->keys->translation;
+		KeyArrays * arrays = &cursor->keys->arrays;
 		D3DVECTOR * translation = arrays->translation;
 		AngleTriple * rotation = arrays->rotation;
 		D3DVECTOR * scale = arrays->scale;
@@ -801,9 +800,9 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 // meshes that have one. The cursor advances by a record per mesh.
 void DrawMeshTreeAtKeys(Progress * drawer, ProgressMesh * mesh, AnimCursor * cursor) {
 	for (; mesh != NULL; mesh = mesh->sibling) {
-		D3DVECTOR * translation = cursor->keys->translation;
-		AngleTriple * rotation = cursor->keys->rotation;
-		D3DVECTOR * scale = cursor->keys->scale;
+		D3DVECTOR * translation = cursor->keys->arrays.translation;
+		AngleTriple * rotation = cursor->keys->arrays.rotation;
+		D3DVECTOR * scale = cursor->keys->arrays.scale;
 		PushMatrix();
 		SetTranslateTransformedCoord(mesh->nodeMatrix.m);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
