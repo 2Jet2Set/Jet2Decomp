@@ -407,11 +407,33 @@ unused functions were moved this way from the array's end into their libraries' 
 of the first partition and has to keep its key, so the stand-ins behind SseHelpers' entries
 (`fold_SseHelpers_end.h`, included last) hold those slots.
 
-A slot added or dropped inside an object can't be repaired that way. Writing out CEventPlayer's helper `stepEnd7F`
-drops one (1, 64) slot and changes 59 sets. A slot of that key put back keeps every set only at 11 places, all inside
-CEventPlayer's own run of entries, and a stand-in can only stand at an object boundary. A getter given a body, or a
-helper turned into a macro, behaves the same way: one slot changes 57 to 98 sets. Forms like these can't land one at a
-time. They wait on the ranges being solved again with all of them in.
+### Repairing the stand-ins after a change
+
+A slot added or dropped inside an object (a helper written out or turned into a macro, a getter given a body) moves
+every slot behind it by one and changes 40 to 98 sets. The stand-ins are repaired for it without solving the ranges
+again, in three steps scored by the model, which sorts the array in 0.4 ms.
+
+1. **The length.** For a dropped entry, a stand-in of its key goes in at a gap near it; for an added one, a stand-in
+   comes out. Every slot outside the stretch between the two then holds what it held. How much the stretch costs
+   depends on its length: over 120 random drops, a slot of the same key put back one place away kept every set 93
+   times in 100, five places away 73 times, twelve 57, twenty 40 and eighty 8. A stand-in can stand only at an object
+   boundary, so a few sets are usually left wrong.
+2. **The partition that departs.** Each partition on the way to a set's key (298 of the sort's 1,296) is described by
+   its range, its pivot and the three entries it samples. The shallowest one that differs from the solved array's
+   names the key interval where something moved. It is nearly always a middle sample that became its neighbour,
+   because the stretch pushed a stream of poured entries along by one.
+3. **One edit at a time.** Every stand-in whose key lies in that interval is tried at every other gap and under every
+   other key, every other stand-in is tried under the interval's keys, and so are the stand-ins near the change and
+   near the wrong sets' copies. Keys are tried one per cell, a cell being the keys that no pivot on the way to a set
+   tells apart. An edit is scored by the sets it leaves wrong, then by the partitions that still differ, and the best
+   is kept until no set is wrong.
+
+BatchDrawRecord::DrawBatch's `SET_TEXTURE` macro is the example. As an inline helper it held a (10, 160) slot in
+CBatchBuffer's run, three places ahead of CPlayer's stand-ins. A stand-in of that key at the head of
+`fold_CPlayer.cpp` leaves one set wrong, 0x3E210: the partition of the keys from (2, 24) to (2, 35) samples
+CPathEnemy's deleting destructor in the middle where it sampled `length_error`'s constructor. Moving one (2, 33)
+stand-in from `fold_CMarquee.cpp` to `fold_MissionOverlay.cpp` brings the sample back, and the real link keeps every
+set.
 
 ### Other arrays
 
