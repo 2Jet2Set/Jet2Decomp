@@ -14,6 +14,7 @@ place among them (0x00062010) and the system's last, after its destructor.
 */
 
 #include "../Musashi.hpp"
+#include "../Mission/Progress.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Core/FRNG.hpp"
@@ -698,9 +699,9 @@ void CParticleSystem::SetMeshLight() {
 		TransformNormal(&direction.x, &direction.x);
 		vProd(&direction, &direction, -1.0f);
 		PopMatrix();
-		this->mesh->textureKey = TextureKeyForKind(g_effectKinds[this->effectKind].kind);
+		this->mesh->stage1Key = TextureKeyForKind(g_effectKinds[this->effectKind].kind);
 		this->regionHandle = g_stageRegions.FindRegion(&direction, this->regionHandle);
-		this->mesh->regionValue = g_stageRegions.GetRegionValue(&direction, this->regionHandle);
+		this->mesh->stage1AlphaOffset = g_stageRegions.GetRegionValue(&direction, this->regionHandle);
 	}
 }
 
@@ -1678,11 +1679,11 @@ void CParticleSystem::Exec0Default() {
 		if (this->meshFrames) {
 			p->frame = p->frame + 0.5f;
 			if (this->params.loopMeshFrames) {
-				if (p->frame >= (float)this->meshFrames->frameCount) {
+				if (p->frame >= (float)this->meshFrames->frames) {
 					p->frame = 0.0f;
 				}
 			} else {
-				float last = (float)this->meshFrames->frameCount - 1.0f;
+				float last = (float)this->meshFrames->frames - 1.0f;
 				if (p->frame >= last) {
 					p->frame = last;
 				}
@@ -2250,7 +2251,7 @@ void CParticleSystem::DrawKind3() {
 			int index = this->sortOrder[s];
 			Particle * p = this->particles[index];
 			DWORD colour = ParticleColour(index);
-			this->mesh->alpha = (float)(int)(colour >> 24) * 0.003921569f;
+			this->mesh->alphaOverride = (float)(int)(colour >> 24) * 0.003921569f;
 			PushMatrix();
 			if (this->params.alignToCamera_MAYBE) {
 				MultiMatrix(this->inverseRotation);
@@ -2287,9 +2288,9 @@ void CParticleSystem::DrawKind3() {
 			} while (i <= 2);
 			ScaleCoord(size);
 			if (this->meshFrames == NULL) {
-				this->mesh->draw(NULL, 0.0f);
+				this->mesh->Draw(NULL, 0.0f);
 			} else {
-				this->mesh->draw(this->meshFrames, p->frame);
+				this->mesh->Draw(this->meshFrames, p->frame);
 			}
 			PopMatrix();
 			n++;
@@ -2339,9 +2340,9 @@ void CParticleSystem::DrawKind3() {
 						} while (i <= 2);
 						ScaleCoord(size);
 						if (this->meshFrames == NULL) {
-							this->mesh->draw(NULL, 0.0f);
+							this->mesh->Draw(NULL, 0.0f);
 						} else {
-							this->mesh->draw(this->meshFrames, p->frame);
+							this->mesh->Draw(this->meshFrames, p->frame);
 						}
 						PopMatrix();
 						n++;
