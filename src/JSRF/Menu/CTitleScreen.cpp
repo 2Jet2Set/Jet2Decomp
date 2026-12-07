@@ -200,38 +200,40 @@ void CTitleScreen::PulsePressStart() {
 
 // Address: 0x0007DBD0
 // Status: matching
-// Quality: stand-in (the stick loops leave through gotos into the arms of the button tests)
-// The menu reads naturally as `if (any pad holds 0x1000 || AnyStickUp()) {...} else if (... 0x2000 ||
-// AnyStickDown()) {...} else if (any pad pressed 5) {...} else {...}` with the two stick loops as static inline
-// searches returning TRUE on a hit: that gives this function's bytes, but the two helpers are also emitted out of
-// line, and two more COMDATs move the fold's keepers across the image (the stand-ins would need solving again).
+// Up (a held 0x1000 or a stick pushed up) wins over down (0x2000 or the stick down); with neither, a press of A or
+// Start chooses the item, and 600 idle frames run the animation backward (state 5). The stick searches set flags,
+// tested behind them (the compiler threads them into jumps).
 void CTitleScreen::RunTitleMenu() {
 	this->menuFrames++;
-	if (!(g_inputs[0].heldButtonMask & 0x1000) && !(g_inputs[1].heldButtonMask & 0x1000) &&
-		!(g_inputs[2].heldButtonMask & 0x1000) && !(g_inputs[3].heldButtonMask & 0x1000)) {
+	BOOL up = FALSE;
+	BOOL down = FALSE;
+	if ((g_inputs[0].heldButtonMask & 0x1000) || (g_inputs[1].heldButtonMask & 0x1000) ||
+		(g_inputs[2].heldButtonMask & 0x1000) || (g_inputs[3].heldButtonMask & 0x1000)) {
+		up = TRUE;
+	} else {
 		for (UINT i = 0; i < 4; i++) {
 			if (g_inputs[i].lStickY <= -0.5f) {
-				goto up;
+				up = TRUE;
+				break;
 			}
 		}
-		if (!(g_inputs[0].heldButtonMask & 0x2000) && !(g_inputs[1].heldButtonMask & 0x2000) &&
-			!(g_inputs[2].heldButtonMask & 0x2000) && !(g_inputs[3].heldButtonMask & 0x2000)) {
+	}
+	if (!up) {
+		if ((g_inputs[0].heldButtonMask & 0x2000) || (g_inputs[1].heldButtonMask & 0x2000) ||
+			(g_inputs[2].heldButtonMask & 0x2000) || (g_inputs[3].heldButtonMask & 0x2000)) {
+			down = TRUE;
+		} else {
 			for (UINT i = 0; i < 4; i++) {
 				if (g_inputs[i].lStickY >= 0.5f) {
-					goto down;
+					down = TRUE;
+					break;
 				}
 			}
-			if (!(g_inputs[0].pressedButtonMask & 5) && !(g_inputs[1].pressedButtonMask & 5) &&
-				!(g_inputs[2].pressedButtonMask & 5) && !(g_inputs[3].pressedButtonMask & 5)) {
-				if (this->stateFrames++ >= 600) {
-					this->state = 5;
-					this->UpdateControllerConnections();
-					this->stateFrames = 0;
-					this->animFrame = (float)(*this->animation)->frames - 1.0f;
-				}
-				this->lastDirection = 0;
-				return;
-			}
+		}
+	}
+	if (!up && !down) {
+		if ((g_inputs[0].pressedButtonMask & 5) || (g_inputs[1].pressedButtonMask & 5) ||
+			(g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) {
 			for (UINT i = 0; i < 4; i++) {
 				if (g_inputs[i].pressedButtonMask & 5) {
 					g_activeController_MAYBE = i;
@@ -246,9 +248,18 @@ void CTitleScreen::RunTitleMenu() {
 			playSound(eSFXFILE_SYS, 0, NULL);
 			this->chosen = 1;
 			setMusic(0x1E, 0);
-			return;
+		} else {
+			if (this->stateFrames++ >= 600) {
+				this->state = 5;
+				this->UpdateControllerConnections();
+				this->stateFrames = 0;
+				this->animFrame = (float)(*this->animation)->frames - 1.0f;
+			}
+			this->lastDirection = 0;
 		}
-down:
+		return;
+	}
+	if (down) {
 		if (this->lastDirection != 2 || ++this->directionFrames > 10) {
 			this->menuCursor++;
 			if (this->menuCursor >= 3) {
@@ -263,7 +274,6 @@ down:
 			playSound(eSFXFILE_SYS, 3, NULL);
 		}
 	} else {
-up:
 		if (this->lastDirection != 1 || ++this->directionFrames > 10) {
 			this->menuCursor--;
 			if (this->menuCursor < 0) {
