@@ -104,24 +104,8 @@ struct TriangleVertex {
 	float v;
 };
 
-// The object of CParticleSystem::mesh (only the fields used here)
-struct ParticleFrames;
-// Layout: stand-in (a view of another class by offset: unnamed virtual slots and byte arrays between the members used)
-struct CParticleMesh {
-	virtual void UnusedSlot_0x00();
-	virtual void UnusedSlot_0x04();
-	virtual void UnusedSlot_0x08();
-	virtual void UnusedSlot_0x0C();
-	virtual void UnusedSlot_0x10();
-	virtual void draw(ParticleFrames * frames, float frame); // 0x14
-	BYTE  pad_0x04_[0x20];
-	DWORD flags;       // bit 3 is cleared before the particles are drawn
-	BYTE  pad_0x28[0x1C];
-	int   textureKey;       // texture stage key (TextureKeyForKind)
-	BYTE  pad_0x48[0x10];
-	float alpha;       // alpha of the particle being drawn
-	float regionValue;
-};
+struct Progress;
+struct Motion;
 
 // Counter of the systems made (0x001FB7D0) and a sum of memorySize (0x00251DC0)
 extern int g_systemCounter;
@@ -129,13 +113,6 @@ extern int g_systemCounter;
 extern D3DVECTOR g_unitQuadOffsets[4];
 // A scratch value of EmitParticle (the frame, the angle of a new particle)
 extern USHORT g_particleRandom;
-
-// The animation of the frames of the system (only the fields used here)
-// Layout: stand-in (a view of two words of the animation; the type itself is not known)
-struct ParticleFrames {
-	SHORT unused_0x00;
-	SHORT frameCount;   // number of frames
-};
 
 // What a slot of this->particles points at (0x88 bytes; only the fields used here)
 struct Particle {
@@ -252,8 +229,8 @@ struct ParticleParams {
 	int       uniformOffset;
 	BYTE      pad_0x64C[0xC];
 	UINT      textureKey;      // 0x7D4, texture key
-	CParticleMesh * mesh;
-	ParticleFrames * meshFrames;
+	Progress * mesh;
+	Motion *   meshFrames;
 	BYTE      pad_0x664[4];
 	struct ParticleParams * next; // 0x668, the settings of the system linked after this one
 };
@@ -325,8 +302,8 @@ struct CParticleSystem : CActBase {
 	BYTE      pad_0x1534[0x10];
 	float     fadeNear;     // 0x1544: distance up to which distanceFade is 1 (800 at the start)
 	float     fadeFar;     // 0x1548: distance from which distanceFade is 0 (1200 at the start)
-	CParticleMesh * mesh;     // 0x154C: kind 3: the object drawn per particle (params.mesh)
-	ParticleFrames * meshFrames;     // 0x1550: its animation (params.meshFrames)
+	Progress *      mesh;     // 0x154C: kind 3: the object drawn per particle (params.mesh)
+	Motion *        meshFrames;     // 0x1550: its animation (params.meshFrames)
 	int       memorySize;     // 0x1554: bytes the system counts in the total of CEffectManager::SystemSize
 
 	CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ParticleParams * settings, ParticleParams * endSettings, int size);
