@@ -1352,6 +1352,11 @@ use where the original keeps `step * size` in a callee-saved register.
   tests (a block left by a `goto`) and the copy-and-step of 0x2DBE0 wait for a fold re-solve.
 - Calls written in a destructor are bound directly ([Classes](smilebit.md#classes), `~CInputManager`). An `inline`
   member that is never called out of line isn't emitted, while a `static __forceinline` one leaves dead copies.
+- An `inline` constructor defined in the `.cpp` ahead of a global of its class is expanded into the global's
+  initializer (which then folds into zero storage) and still compiled out of line at its place for the other objects'
+  calls (FRNG). That is the whole of what `/Ob2` did there. An `inline` member function the unit expands keeps its copy
+  the same way (ScatterEffect's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
+  (CPlayerHolder's, which deletes) isn't expanded at all, so ScatterEffect and PlayerHelpers keep `/Ob2`.
 
 ## Exception handling
 
