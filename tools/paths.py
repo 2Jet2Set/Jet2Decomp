@@ -31,8 +31,11 @@ def _git_common_dir():
             if commondir.is_file():
                 return (gitdir / commondir.read_text().strip()).resolve()
             return gitdir.resolve()
-    result = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--path-format=absolute',
-                             '--git-common-dir'], capture_output=True, text=True, check=True)
+    try:
+        result = subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--path-format=absolute',
+                                 '--git-common-dir'], capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return git  # a downloaded copy of the tree: no git, and it is its own primary checkout
     return Path(result.stdout.strip())
 
 

@@ -178,9 +178,14 @@ run from the repository root with the project's Python, `.local/venv-win/Scripts
 `capstone==5.0.6`). A worktree shares the main checkout's `.local` through `JSRF_LOCAL` and builds in
 `<LOCAL>/build/wt-<folder name>`.
 
-`tools/build.ps1` does the whole job. It creates the venv, copies `default.xbe` off the user's disc image (`-Iso`,
-through `tools/disc.py`), copies XDK 4361's `vc7`, `include` and `lib` into `.local/xdk/4361` (`-Xdk`) and the
-assembler into `.local/tools/masm` (`-Masm`), checks all three against the SHA-256 hashes pinned in
+`build.bat` runs `tools/build.ps1`, which does the whole job from nothing but the user's disc image. It creates the
+venv (from nuget.org's `python` package when `.local` has none), copies `default.xbe` off the disc image (`-Iso`, or
+the one `.iso` beside `README.md`, through `tools/disc.py`), and copies XDK 4361's `vc7`, `include` and `lib` into
+`.local/xdk/4361` and the assembler into `.local/tools/masm`. Unless `-Xdk` and `-Masm` name copies of the user's
+own, both come out of archive.org's `2002-03 - 4361 - SDK.7z` in the `xbox-sdks` item: the XDK's installer
+(`March_XDKSetup4361.exe`, unpacked as a cabinet) and the Visual C++ 6.0 Processor Pack (`vcpp.exe`) that shipped
+beside it, unpacked with 7-Zip 24.09 from 7-zip.org. Every download is checked against a SHA-256 pinned in the
+script and kept in `.local/downloads`. The script checks the XBE, compiler and assembler against the SHA-256 hashes pinned in
 `config/project.json` (`cl_sha256` and `ml_sha256` for the compiler and assembler), and writes the manifests. Then it runs `match.py` over the whole tree (the output goes to `<LOCAL>/build/match.log`), writes
 `<LOCAL>/build/default.xbe` with `xbewrite.py` and compares its SHA-256 with the retail XBE's. `-SetupOnly` stops before
 the build. The tests are in `tests/run_tests.py`.

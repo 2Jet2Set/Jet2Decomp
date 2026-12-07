@@ -40,14 +40,15 @@ Shoutout KeybadeBlox and co, for their JSRF research and getting the decomp star
 
 ## Proof
 
-You need Windows, Python 3, an image of your own disc, the XDK 4361 and `ml.exe` of Macro Assembler 6.15.8803 (from
-the Visual C++ 6.0 Processor Pack). One command:
+You need Windows 10 or 11 and an image of your own disc. Drop the `.iso` on `build.bat`, or run:
 
 ```text
-powershell -ExecutionPolicy Bypass -File tools/build.ps1 -Iso "JSRF - Jet Set Radio Future (USA).iso" -Xdk "C:\Program Files\Microsoft Xbox SDK" -Masm C:\path\to\ml.exe
+build.bat "JSRF - Jet Set Radio Future (USA).iso"
 ```
 
-About a minute later:
+The first run downloads what the build needs, about 170 MB, and checks each file against a pinned SHA-256: Python,
+7-Zip and Microsoft's XDK 4361 (its compiler, and the Macro Assembler 6.15.8803 that shipped beside it). A few minutes
+later:
 
 ```text
   .local\build\default.xbe
@@ -55,4 +56,4 @@ About a minute later:
   Identical to the retail Jet Set Radio Future.
 ```
 
-After the first run, `tools/build.ps1` alone rebuilds.
+After the first run, `build.bat` alone rebuilds.
