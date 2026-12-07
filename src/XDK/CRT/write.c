@@ -1,37 +1,19 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* _write and _write_lk. lowio/write.c
    (Xbox, multithread build). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct { int osfhnd; char osfile; char pipech; int lockinitflag; char lock[28]; } ioinfo;
-#define NULL 0
-#define EBADF 9
-#define ENOSPC 28
-#define ERROR_ACCESS_DENIED 5L
-#define FOPEN 0x01
-#define FAPPEND 0x20
-#define FDEV 0x40
-#define FTEXT 0x80
-#define FILE_END 2
-#define BUF_SIZE 1025
-#define LF '\n'
-#define CR '\r'
-#define CTRLZ 26
-#define _pioinfo(i) (__pioinfo[(i) >> 5] + ((i) & 0x1f))
-#define _osfile(i) (_pioinfo(i)->osfile)
-#define _osfhnd(i) (_pioinfo(i)->osfhnd)
-#define errno (*_errno())
-#define _doserrno (*__doserrno())
-extern ioinfo *__pioinfo[];
-extern unsigned int _nhandle;
-int *__cdecl _errno(void);
-int *__cdecl __doserrno(void);
-int __cdecl _lock_fhandle(int);
-void __cdecl _unlock_fhandle(int);
-void __cdecl _dosmaperr(unsigned long);
-__int64 __cdecl _lseeki64_lk(int, __int64, int);
-int __stdcall WriteFile(void *, const void *, unsigned long, unsigned long *, void *);
-unsigned long __stdcall GetLastError(void);
-int __cdecl _write_lk(int, const void *, unsigned);
+#include "oscalls.h"
+#include <io.h>
+#include <errno.h>
+#include <stdlib.h>
+#include "msdos.h"
+#include "internal.h"
+#include "mtdll.h"
+
+#define BUF_SIZE    1025    /* size of LF translation buffer */
+
+#define LF          '\n'
+#define CR          '\r'
+#define CTRLZ       26
 
 // Address: 0x00181277
 // Status: matching

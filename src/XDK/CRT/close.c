@@ -1,27 +1,13 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* _close and _close_lk. lowio/close.c
    (multithread build). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef struct { int osfhnd; char osfile; char pipech; int lockinitflag; char lock[28]; } ioinfo;
-#define EBADF 9
-#define FOPEN 0x01
-#define INVALID_HANDLE_VALUE ((void *)-1)
-#define _pioinfo(i) (__pioinfo[(i) >> 5] + ((i) & 0x1f))
-#define _osfile(i) (_pioinfo(i)->osfile)
-#define errno (*_errno())
-#define _doserrno (*__doserrno())
-extern ioinfo *__pioinfo[];
-extern unsigned int _nhandle;
-int *__cdecl _errno(void);
-int *__cdecl __doserrno(void);
-int __cdecl _get_osfhandle(int);
-int __cdecl _free_osfhnd(int);
-int __cdecl _lock_fhandle(int);
-void __cdecl _unlock_fhandle(int);
-void __cdecl _dosmaperr(unsigned long);
-int __stdcall CloseHandle(void *);
-unsigned long __stdcall GetLastError(void);
-int __cdecl _close_lk(int);
+#include "oscalls.h"
+#include <io.h>
+#include <errno.h>
+#include <stdlib.h>
+#include "msdos.h"
+#include "internal.h"
+#include "mtdll.h"
 
 // Address: 0x0018297b
 // Status: matching

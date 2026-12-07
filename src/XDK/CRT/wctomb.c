@@ -1,11 +1,8 @@
-// CompileFlags: /O1giy /Ob2 /GF /Gy
+// CompileFlags: /O1giy /Ob2 /GF /Gy /D_MT
 /* wctomb: wide character to single-byte character, Xbox build (no locale
    tables). convert/wctomb.c. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned short wchar_t;
-#define EILSEQ 42
-#define errno (*_errno())
-int *__cdecl _errno(void);
+#include <stdlib.h>
+#include <errno.h>
 
 // Address: 0x0018167c
 // Status: matching

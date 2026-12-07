@@ -4,13 +4,11 @@
    handle selects the ASCII case fold). libcmt's wcsicmp.obj; the image keeps none of it: unused, dropped by
    /OPT:REF. */
 #include "fold_wcsicmp.h"
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned short wchar_t;
-extern unsigned int __lc_handle[6];
-#define LC_CTYPE 2
-#define _CLOCALEHANDLE 0
+#include <ctype.h>
+#include <string.h>
+#include "setlocal.h"
+// Layout: stand-in (a macro of the runtime's own ctype.h, which the XDK's copy leaves out, written out in the file)
 #define __ascii_towlower(c)     ( (((c) >= L'A') && ((c) <= L'Z')) ? ((c) - L'A' + L'a') : (c) )
-wchar_t __cdecl towlower(wchar_t);
 
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's wcsicmp.obj).
 int __cdecl _wcsicmp(const wchar_t *dst, const wchar_t *src) {

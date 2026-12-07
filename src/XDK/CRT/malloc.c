@@ -1,20 +1,9 @@
 // CompileFlags: /O1giy /Ob2 /GF /GX /Gy
 /* _heap_alloc, _nh_malloc and malloc. heap/malloc.c (WINHEAP build, small-block heap code absent in this XBE).
    malloc is _nh_malloc with the _newmode flag. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-typedef unsigned int size_t;
-#define NULL 0
-#define _HEAP_MAXREQ 0xFFFFFFE0
-#define __SYSTEM_HEAP 1
-#define BYTES_PER_PARA 16
-typedef void *HANDLE;
-extern int __active_heap;
-extern int _newmode;
-HANDLE __stdcall GetProcessHeap(void);
-void *__stdcall RtlAllocateHeap(HANDLE, unsigned long, unsigned long);
-#define _crtheap GetProcessHeap()
-#define HeapAlloc RtlAllocateHeap
-int __cdecl _callnewh(size_t);
+#include <malloc.h>
+#include "winheap.h"
+#include "internal.h"
 
 // Address: 0x0017c900
 // Status: matching
