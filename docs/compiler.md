@@ -801,6 +801,10 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   stand-in), and 0x8B3E0 flips the other way. When a type change moves `[a+b]`, bisect the old type against the new one
   read by read, testing casts and members apart. An anonymous union lets one definition serve both spellings of a
   nested member.
+- An array walked by a byte offset through a cast, `(T *)((BYTE *)p->array + offset)` with `offset += sizeof(T)`,
+  is a `for` loop over an index read as `p->array[i]`: VC7 reduces the index to the same byte offset and loads the base
+  first (0x9CC40). The same body in a `do`/`while` over the index loads the offset first in every spelling of the
+  declarations and reads, and a signed counter gives `jl` where the image has `jb`.
 - A written-out mask `(state & (7 << (k * 3))) == (7 << (k * 3))` in a plain `for` loop gives one operand order for the
   `and`; a mask variable or a stepped bit offset reverses it.
 - Inline `strcpy(path + strlen(path), src)` into a stack buffer is `sub eax, ecx; lea edx, [esp+eax+X]` only inside a
