@@ -214,11 +214,10 @@ void CVersusTagSelect::ReleaseTagSurfaces() {
 
 // Address: 0x00136830
 // Status: matching
-// Quality: stand-in (the stores of the two vertices are interleaved out of member order, for the schedule of one store)
 // Draws the five bars under the tags of the player: the one that is selected (the pulse of highlightAlpha in
 // red-free blue), the others in dark red; the bars are 102 units apart by player. A plain indexed loop: VC7
-// turns it into the walk over the y0 of g_vsTagRects and the quads that the original has; x1 is stored
-// between the colours, as the original schedules it.
+// turns it into the walk over the y0 of g_vsTagRects and the quads that the original has. The vertices are
+// written in member order with the offset written out in each y.
 void CVersusTagSelect::DrawSizeBars(int player) {
 	UINT selected = this->players[player].type;
 	if (selected >= 5) {
@@ -237,18 +236,17 @@ void CVersusTagSelect::DrawSizeBars(int player) {
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
 			g_barVertices[0].x = g_vsTagRects[i].x0;
-			int base = player * 0x66;
+			g_barVertices[0].y = (float)(player * 0x66) + g_vsTagRects[i].y0;
+			g_barVertices[0].colour = colour;
 			g_barVertices[0].specular_MAYBE = 0;
 			g_barVertices[0].u = 0;
 			g_barVertices[0].v = 0;
-			g_barVertices[0].y = (float)base + g_vsTagRects[i].y0;
+			g_barVertices[1].x = g_vsTagRects[i].x1;
+			g_barVertices[1].y = (float)(player * 0x66) + g_vsTagRects[i].y1;
+			g_barVertices[1].colour = colour;
 			g_barVertices[1].specular_MAYBE = 0;
 			g_barVertices[1].u = 0;
 			g_barVertices[1].v = 0;
-			g_barVertices[0].colour = colour;
-			g_barVertices[1].x = g_vsTagRects[i].x1;
-			g_barVertices[1].colour = colour;
-			g_barVertices[1].y = (float)base + g_vsTagRects[i].y1;
 			g_barQuads[player * 5 + i]->SetScale(110.0f, -0.1f);
 			g_barQuads[player * 5 + i]->WriteQuad(g_barVertices, 1);
 			g_barQuads[player * 5 + i]->EndBatch();
