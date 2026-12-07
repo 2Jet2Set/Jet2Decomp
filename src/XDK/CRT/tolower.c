@@ -1,12 +1,12 @@
 // CompileFlags: /O1giy /Ob2 /GF /GX /Gy
 /* tolower. convert/tolower.c (_XBOX): the
    locale API paths are absent, so the case test is the ctype.h isupper macro. */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define _UPPER 0x1
-extern int __mb_cur_max;
-extern unsigned short *_pctype;
-int __cdecl _isctype(int, int);
-#define isupper(_c) (__mb_cur_max > 1 ? _isctype(_c, _UPPER) : _pctype[_c] & _UPPER)
+#include <ctype.h>
+
+/* the functions are defined here, not the macros */
+#undef _tolower
+#undef tolower
+
 #define mklower(c) ((c) - 'A' + 'a')
 
 // Not in the image: unused, dropped by /OPT:REF (in libcmt's tolower.obj).

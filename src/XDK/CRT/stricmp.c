@@ -1,12 +1,11 @@
 // CompileFlags: /O1giy /Ob2 /GF /GX /Gy
 /* _stricmp. string/stricmp.c (_XBOX,
    single-thread locale test: the C locale handle selects __ascii_stricmp). */
-extern unsigned int __lc_handle[6];
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
-#define LC_CTYPE 2
-#define _CLOCALEHANDLE 0
+#include <string.h>
+#include <ctype.h>
+#include "setlocal.h"
+
 int __cdecl __ascii_stricmp(const char *, const char *);
-int __cdecl tolower(int);
 
 // Address: 0x0017d488
 // Status: matching

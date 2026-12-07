@@ -1,10 +1,10 @@
-// CompileFlags: /O1giy /Ob2 /GF /GX /Gy
+// CompileFlags: /O1giy /Ob2 /GF /GX /Gy /D_MBCS
 /* atol and atoi. convert/atox.c (_XBOX,
    so the plain single-thread whitespace test _ismbcspace is used). */
-// Layout: stand-in (the types, macros and prototypes of the library's own headers, written out in the file)
+#include <stdlib.h>
+#include <tchar.h>
+
 #define _tchartodigit(c) ((c) >= '0' && (c) <= '9' ? (c) - '0' : -1)
-int __cdecl _ismbcspace(unsigned int);
-#define _istspace(c) _ismbcspace(c)
 
 // Address: 0x0017c6eb
 // Status: matching
