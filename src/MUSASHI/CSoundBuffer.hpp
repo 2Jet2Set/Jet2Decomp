@@ -112,41 +112,14 @@ struct SoundBlock : SoundDesc {
 	template<class T> void operator delete(void *, T *) {}
 };
 
-// A 3D vector of the DirectSound blocks.
+// A 3D vector of the effect block.
 struct Vec3 {
 	float x;
 	float y;
 	float z;
 };
 
-// The first 3D block of the object (+0x15C, 0x40 bytes), and the one it hands out: DS3DLISTENER.
-struct Listener3DBlock {
-	DWORD    size;          // 0x00 0x40
-	Vec3     position;      // 0x04
-	Vec3     velocity;      // 0x10
-	Vec3     orientFront;   // 0x1C
-	Vec3     orientTop;     // 0x28
-	float    distanceFactor;   // 0x34
-	float    rolloffFactor;    // 0x38
-	float    dopplerFactor;    // 0x3C
-};
-
-// The second 3D block of the object (+0x19C, 0x4C bytes): DS3DBUFFER.
-struct Buffer3DBlock {
-	DWORD    size;          // 0x00 0x4C
-	Vec3     position;      // 0x04
-	Vec3     velocity;      // 0x10
-	DWORD    insideConeAngle;    // 0x1C
-	DWORD    outsideConeAngle;   // 0x20
-	Vec3     coneOrientation;    // 0x24
-	LONG     coneOutsideVolume;  // 0x30
-	float    minDistance;        // 0x34
-	float    maxDistance;        // 0x38
-	DWORD    mode;               // 0x3C
-	float    distanceFactor;     // 0x40
-	float    rolloffFactor;      // 0x44
-	float    dopplerFactor;      // 0x48
-};
+#include "SoundParameters.hpp"
 
 // The SDK's inline wrappers of the 3D calls, expanded here (docs/compiler.md).
 // Quality: stand-in (forced inline; the SDK's own wrappers are __inline)
@@ -168,10 +141,6 @@ __forceinline HRESULT SetListenerDopplerFactor(LPDIRECTSOUND dsound, float facto
 
 // Quality: stand-in (forced inline; the SDK's own wrapper is __inline)
 __forceinline HRESULT SetBufferConeAngles(LPDIRECTSOUNDBUFFER buffer, DWORD inside, DWORD outside, DWORD apply) { return IDirectSoundBuffer_SetConeAngles(buffer, inside, outside, apply); }
-
-// The request FillParams answers (0x48 bytes): flags select what is filled in.
-struct EffectBlock;
-#include "SoundParameters.hpp"
 
 // The effect block of the request (0x354 bytes). The data are read and written by the offsets
 // of DirectSound's GetEffectData and SetEffectData (the offsets are in the names' comments).

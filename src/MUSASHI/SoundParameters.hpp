@@ -9,6 +9,35 @@ the object's slot 7 (SoundBufferPlayback), which applies the parts its flags sel
 
 struct EffectBlock;
 
+// The first 3D block of the object (+0x15C, 0x40 bytes), and the one it hands out: DS3DLISTENER.
+struct Listener3DBlock {
+	DWORD     size;          // 0x00 0x40
+	D3DVECTOR position;      // 0x04
+	D3DVECTOR velocity;      // 0x10
+	D3DVECTOR orientFront;   // 0x1C
+	D3DVECTOR orientTop;     // 0x28
+	float     distanceFactor;   // 0x34
+	float     rolloffFactor;    // 0x38
+	float     dopplerFactor;    // 0x3C
+};
+
+// The second 3D block of the object (+0x19C, 0x4C bytes): DS3DBUFFER.
+struct Buffer3DBlock {
+	DWORD     size;          // 0x00 0x4C
+	D3DVECTOR position;      // 0x04
+	D3DVECTOR velocity;      // 0x10
+	DWORD     insideConeAngle;    // 0x1C
+	DWORD     outsideConeAngle;   // 0x20
+	D3DVECTOR coneOrientation;    // 0x24
+	LONG      coneOutsideVolume;  // 0x30
+	float     minDistance;        // 0x34
+	float     maxDistance;        // 0x38
+	DWORD     mode;               // 0x3C
+	float     distanceFactor;     // 0x40
+	float     rolloffFactor;      // 0x44
+	float     dopplerFactor;      // 0x48
+};
+
 struct SoundParameters {
 	DWORD            size;                // 0x00 0x48
 	DWORD            flags;               // 0x04
