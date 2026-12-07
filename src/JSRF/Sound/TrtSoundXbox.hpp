@@ -40,17 +40,6 @@ extern char * g_soundEffectDir;       // directory of the sound effect files
 extern ISoundSystem * g_soundCOM_MAYBE;
 int __stdcall LoadEffectsImage(DWORD * soundCOM_MAYBE, char * fpath, UINT * location);
 
-// DS3DBUFFER of the XDK (0x4C bytes; the sounds only set the size and the distances)
-// Layout: stand-in (a copy with pads of the DS3DBUFFER that dsound.h declares)
-struct DS3DBufferData {
-	DWORD     dwSize;
-	D3DVECTOR vPosition;
-	DWORD     pad_0x10[9];
-	float     flMinDistance;   // 0x34
-	float     flMaxDistance;   // 0x38
-	DWORD     pad_0x3C[4];
-};
-
 // The descriptions of the sounds of a bank, made by DescribeBank
 #include "../../MUSASHI/SoundCreationEntry.hpp"
 extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // PCM, 2 channels, 22050 Hz, 16 bits: one of the sound system's formats

@@ -196,24 +196,24 @@ void CTrtSoundXbox::SetListenerFromCamera() {
 	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
 	D3DVECTOR diff;
 	memset(&this->listener3D, 0, sizeof(this->listener3D));
-	this->listener3D.dwSize = sizeof(this->listener3D);
+	this->listener3D.size = sizeof(this->listener3D);
 	if (camera != NULL) {
-		this->listener3D.vPosition.x = camera->cameraPosition[0];
-		this->listener3D.vPosition.y = camera->cameraPosition[1];
-		this->listener3D.vPosition.z = camera->cameraPosition[2];
+		this->listener3D.position.x = camera->cameraPosition[0];
+		this->listener3D.position.y = camera->cameraPosition[1];
+		this->listener3D.position.z = camera->cameraPosition[2];
 		vDiff(&diff, (D3DVECTOR *)camera->cameraTarget, (D3DVECTOR *)camera->cameraPosition);
 		if (vNormalizedEx(&diff, &diff) > 0.0f) {
-			this->listener3D.vOrientFront = diff;
+			this->listener3D.orientFront = diff;
 		} else {
-			this->listener3D.vOrientFront.z = 1.0f;
+			this->listener3D.orientFront.z = 1.0f;
 		}
 	} else {
-		this->listener3D.vOrientFront.z = 1.0f;
+		this->listener3D.orientFront.z = 1.0f;
 	}
-	this->listener3D.vOrientTop.y = 1.0f;
-	this->listener.x = this->listener3D.vPosition.x;
-	this->listener.y = this->listener3D.vPosition.y;
-	this->listener.z = this->listener3D.vPosition.z;
+	this->listener3D.orientTop.y = 1.0f;
+	this->listener.x = this->listener3D.position.x;
+	this->listener.y = this->listener3D.position.y;
+	this->listener.z = this->listener3D.position.z;
 }
 
 // Address: 0x00118090
@@ -223,24 +223,24 @@ void CTrtSoundXbox::SetListenerFromEvent() {
 	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_EVENTCHILD1);
 	D3DVECTOR diff;
 	memset(&this->listener3D, 0, sizeof(this->listener3D));
-	this->listener3D.dwSize = sizeof(this->listener3D);
+	this->listener3D.size = sizeof(this->listener3D);
 	if (camera != NULL) {
-		this->listener3D.vPosition.x = camera->cameraPosition[0];
-		this->listener3D.vPosition.y = camera->cameraPosition[1];
-		this->listener3D.vPosition.z = camera->cameraPosition[2];
+		this->listener3D.position.x = camera->cameraPosition[0];
+		this->listener3D.position.y = camera->cameraPosition[1];
+		this->listener3D.position.z = camera->cameraPosition[2];
 		vDiff(&diff, (D3DVECTOR *)camera->cameraTarget, (D3DVECTOR *)camera->cameraPosition);
 		if (vNormalizedEx(&diff, &diff) > 0.0f) {
-			this->listener3D.vOrientFront = diff;
+			this->listener3D.orientFront = diff;
 		} else {
-			this->listener3D.vOrientFront.z = 1.0f;
+			this->listener3D.orientFront.z = 1.0f;
 		}
 	} else {
-		this->listener3D.vOrientFront.z = 1.0f;
+		this->listener3D.orientFront.z = 1.0f;
 	}
-	this->listener3D.vOrientTop.y = 1.0f;
-	this->listener.x = this->listener3D.vPosition.x;
-	this->listener.y = this->listener3D.vPosition.y;
-	this->listener.z = this->listener3D.vPosition.z;
+	this->listener3D.orientTop.y = 1.0f;
+	this->listener.x = this->listener3D.position.x;
+	this->listener.y = this->listener3D.position.y;
+	this->listener.z = this->listener3D.position.z;
 }
 
 // Address: 0x00118170

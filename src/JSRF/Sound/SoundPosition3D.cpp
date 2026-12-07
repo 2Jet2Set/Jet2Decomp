@@ -8,12 +8,12 @@ The object after TrtSoundXbox: the order the compiler emits TrtSoundXbox in ends
 // Status: matching
 // Gives the 3D position to the sound `index` of the bank `id`. The last argument is not read.
 void CTrtSoundXbox::SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int bank) {
-	DS3DBufferData buffer;
+	Buffer3DBlock buffer;
 	memset(&buffer, 0, sizeof(buffer));
-	buffer.dwSize = sizeof(buffer);
-	buffer.vPosition.x = position->x;
-	buffer.vPosition.y = position->y;
-	buffer.vPosition.z = position->z;
+	buffer.size = sizeof(buffer);
+	buffer.position.x = position->x;
+	buffer.position.y = position->y;
+	buffer.position.z = position->z;
 	SoundParameters settings;
 	memset(&settings, 0, sizeof(settings));
 	settings.block3D = &buffer;
