@@ -12,11 +12,10 @@ image though readEnemy is not held back: so freeEnemy and the initializers are t
 
 // Address: 0x00027CD0
 // Status: matching
-// Quality: stand-in (the 0x2000 case written out as a third copy of the first branch, for the argument registers)
 // VC7 gives a static function register arguments, chosen from its body: the original takes the
-// flags in eax and the Progress in ecx. That needs the 0x2000 case written out as a third copy of
-// the first branch (with `result = 4` before the stores); one `0x41 || 0x2000` test swaps the
-// registers.
+// flags in eax and the Progress in ecx. The 0x2000 case is written out as a third branch like the
+// first, each setting the result before the colour stores; one `0x41 || 0x2000` test, or the
+// result set after the stores, swaps the registers.
 // The texture stage 1 operation of a model from the flags of its record.
 static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 	UINT result;
@@ -26,9 +25,9 @@ static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 		} else if ((flags & 0x200) != 0) {
 			result = 3;
 		} else {
+			result = 4;
 			progress->stage1Colour.y = progress->stage1Colour.x = 0.25f;
 			progress->stage1Colour.z = progress->stage1Colour.w = 0.0f;
-			result = 4;
 		}
 	} else if ((flags & 0x2000) == 0) {
 		if ((flags & 0x800) != 0) {
@@ -36,9 +35,9 @@ static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 		} else if ((flags & 0x200) != 0) {
 			result = 0;
 		} else {
+			result = 1;
 			progress->stage1Colour.y = progress->stage1Colour.x = 0.25f;
 			progress->stage1Colour.z = progress->stage1Colour.w = 0.0f;
-			result = 1;
 		}
 	} else {
 		if ((flags & 0x800) != 0) {
