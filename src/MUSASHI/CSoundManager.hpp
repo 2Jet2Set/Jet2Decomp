@@ -8,6 +8,7 @@ g_soundCOM_MAYBE; SoundSystemFactory's CSoundSystem implements it. Slots 11 to 3
 #include <xtl.h>
 
 struct CSoundManager;
+struct SoundCreationRecord;
 struct SoundParameters;
 
 struct __declspec(novtable) ISoundSystem {
@@ -37,7 +38,7 @@ struct __declspec(novtable) ISoundSystem {
 	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall GetSoundPosition(UINT index, DWORD a, DWORD b, DWORD c) = 0;
 	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b) = 0;
-	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, DWORD b) = 0;
+	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b) = 0;
 	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, DWORD a, DWORD b, DWORD c) = 0;
 	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall GetSoundCurrentBlock(UINT index, DWORD a, DWORD b) = 0;

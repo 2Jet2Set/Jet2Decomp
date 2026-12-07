@@ -23,6 +23,7 @@ one group).
 #include <xtl.h>
 
 struct CSoundManager;
+struct SoundCreationRecord;
 struct SoundObject;
 struct SoundParameters;
 struct SoundSetup;
@@ -33,7 +34,7 @@ struct SoundObject {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;                 // 0x04
 	virtual ULONG __stdcall Release() = 0;                // 0x08
-	virtual HRESULT __stdcall InitFromDesc(void * record) = 0;   // 0x0C initializes from a creation record
+	virtual HRESULT __stdcall InitFromDesc(SoundCreationRecord * record) = 0;   // 0x0C initializes from a creation record
 	virtual void __stdcall unusedSlot_0x10() = 0;
 	virtual HRESULT __stdcall MakeCopy(DWORD a) = 0;
 	virtual HRESULT __stdcall FillParams(DWORD a) = 0;
@@ -51,7 +52,7 @@ struct SoundObject {
 	virtual HRESULT __stdcall NotImplemented_MAYBE(DWORD a) = 0;   // 0x48 the stub of the sound objects (E_NOTIMPL, CSoundBuffer slot 18)
 	virtual HRESULT __stdcall SetPaused(DWORD a) = 0;
 	virtual HRESULT __stdcall GetPosition(DWORD a, DWORD b) = 0;
-	virtual HRESULT __stdcall AddBlock(DWORD a) = 0;
+	virtual HRESULT __stdcall AddBlock(SoundCreationRecord * record) = 0;
 	virtual HRESULT __stdcall AddQueueEntry(DWORD a, DWORD b) = 0;
 	virtual HRESULT __stdcall StartQueueEntry(DWORD a) = 0;
 	virtual HRESULT __stdcall GetCurrentBlock(DWORD a) = 0;
@@ -101,7 +102,10 @@ struct SoundCreationRecord {
 	DWORD bufferFlags;         // 0x0C
 	union {
 		struct {
-			DWORD formatOrSource_MAYBE;     // 0x10
+			union {
+				DWORD formatOrSource_MAYBE;   // 0x10
+				SoundObject * object;         // 0x10 the object it is made from (flag 0x8000)
+			};
 			DWORD valueOrSize_MAYBE;     // 0x14
 			DWORD soundFormat_MAYBE;     // 0x18
 			WORD  sizeWord_MAYBE;     // 0x1C
@@ -146,7 +150,7 @@ struct CSoundManager {
 	virtual HRESULT __stdcall SetPaused(int index, DWORD paused);                 // slot 24
 	virtual HRESULT __stdcall GetPosition(DWORD index, DWORD position, DWORD flags);   // slot 25
 	virtual HRESULT __stdcall ApplyParamsToGroup(UINT group, SoundParameters * params);                // slot 26
-	virtual HRESULT __stdcall AddBlock(DWORD index, DWORD desc);               // slot 27
+	virtual HRESULT __stdcall AddBlock(DWORD index, SoundCreationRecord * record);   // slot 27
 	virtual HRESULT __stdcall AddQueueEntry(DWORD index, DWORD offset, DWORD flags);   // slot 28
 	virtual HRESULT __stdcall StartQueueEntry(DWORD index, DWORD entry);               // slot 29
 	virtual HRESULT __stdcall GetCurrentBlock(DWORD index, DWORD block);               // slot 30
@@ -269,7 +273,7 @@ struct CSoundSystem : public CSoundSystemBase {
 	virtual HRESULT __stdcall PauseSound(UINT index, DWORD a, DWORD b);   // 0x00168A90 forwards to slot 0x60
 	virtual HRESULT __stdcall GetSoundPosition(UINT index, DWORD a, DWORD b, DWORD c);   // 0x001687F0 slot 24, forwards to slot 0x64
 	virtual HRESULT __stdcall ApplyGroupParams(UINT index, DWORD a, SoundParameters * b);   // 0x00168B60 forwards to slot 0x68
-	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, DWORD b);   // 0x00168BC0 forwards to slot 0x6C
+	virtual HRESULT __stdcall AddSoundBlock(UINT index, DWORD a, SoundCreationRecord * b);   // 0x00168BC0 forwards to slot 0x6C
 	virtual HRESULT __stdcall AddSoundQueueEntry(UINT index, DWORD a, DWORD b, DWORD c);   // 0x00168C20 forwards to slot 0x70
 	virtual HRESULT __stdcall StartSoundQueueEntry(UINT index, DWORD a, DWORD b);   // 0x00168C80 forwards to slot 0x74
 	virtual HRESULT __stdcall GetSoundCurrentBlock(UINT index, DWORD a, DWORD b);   // 0x00168CE0 forwards to slot 0x78

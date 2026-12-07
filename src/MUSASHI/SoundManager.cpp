@@ -43,7 +43,6 @@ HRESULT __stdcall CSoundManager::MakeCopy(SoundObject * item, DWORD out) {
 
 // Address: 0x001695A0
 // Status: matching
-// Quality: stand-in (the record's object pointers are passed and stored as DWORD words)
 // The two interface pointers are locals of their blocks: the temporary of the `new`s then
 // shares the slot of `item`.
 // Slot 5 of the manager: creates a sound object from a 0x38 byte description (size field 0x38
@@ -125,7 +124,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				if (this->GetSound(desc->source, &item) >= 0) {
 					item->AddRef();
 					record.flags |= 0x8000;
-					record.formatOrSource_MAYBE = (DWORD)item;
+					record.object = item;
 					if (item != NULL) {
 						item->Release();
 					}
@@ -135,7 +134,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				SoundObject * existing;
 				hr = this->GetSound(desc->index, &existing);
 				if (hr >= 0) {
-					hr = existing->AddBlock((DWORD)&record);
+					hr = existing->AddBlock(&record);
 					if (hr >= 0 && !(desc->flags & 0x80000000)) {
 						hr = existing->CreateParts();
 					}
@@ -257,13 +256,13 @@ HRESULT __stdcall CSoundManager::GetFormat(DWORD index, DWORD format) {
 
 // Address: 0x00169AB0
 // Status: matching
-HRESULT __stdcall CSoundManager::AddBlock(DWORD index, DWORD desc) {
+HRESULT __stdcall CSoundManager::AddBlock(DWORD index, SoundCreationRecord * record) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		SoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->AddBlock(desc);
+			hr = item->AddBlock(record);
 			if (item != NULL) {
 				item->Release();
 			}
