@@ -13,13 +13,6 @@ destructor (which waits for the destructor).
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-struct PlayerStats;
-extern PlayerStats defaultStats_MAYBE;
-// Two vertex tables inside the block that the player's default stats open
-// Layout: stand-in (two vertex tables reached at byte offsets into the player's default stats)
-#define g_jumpCurvePoints ((BYTE *)&defaultStats_MAYBE + 0x1E0)
-#define g_spareBlendCurvePoints_MAYBE ((BYTE *)&defaultStats_MAYBE + 0x2B0)
-
 // Slots 4 to 6 of CFallingStageObjects: not in this object's code; the linker folded
 // the bodies with the identical ones of the other event slots at 0x000AECC0,
 // 0x000AEE80 and 0x000AE660. The draw one runs only without the action of

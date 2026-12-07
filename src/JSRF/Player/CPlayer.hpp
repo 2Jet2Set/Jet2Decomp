@@ -310,7 +310,6 @@ struct PlayerStats {
 	PlayerMoveStats move[2];       // 0xA8
 	BYTE                pad_0x1D8[0x1DC - 0x1D8];
 	float               gStamina;      // 0x1DC
-	BYTE                pad_0x1E0[0x32C - 0x1E0];
 };
 
 // Default parameters (0x002158B0), see CPlayer::restoreStats
