@@ -5,7 +5,7 @@ Awkwardly, the placement in the .xbe suggests this is not part of the C runtime
 It's been named xapi0 in analogy to crt0 in a C runtime.
 */
 
-#include "../CRT/stddef.h"
+#include <stddef.h>
 #include "../Win32.h"
 
 // Layout: stand-in (the types, macros and prototypes of the SDK's headers, written out in the file)

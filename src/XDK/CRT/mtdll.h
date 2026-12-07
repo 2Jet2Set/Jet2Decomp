@@ -5,6 +5,8 @@ The per-thread data of the multithread CRT: the _XBOX x86 part of mtdll.h. _getp
 #ifndef _INC_MTDLL
 #define _INC_MTDLL
 
+#include <stdio.h>
+
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -18,6 +20,52 @@ typedef unsigned int uintptr_t;
 typedef unsigned short wchar_t;
 #define _WCHAR_T_DEFINED
 #endif
+
+// The locks of _lock and _unlock (mlock.c)
+#define _SIGNAL_LOCK      0  // lock for signal()
+#define _IOB_SCAN_LOCK    1  // _iob[] table lock
+#define _TMPNAM_LOCK      2  // lock global tempnam variables
+#define _CONIO_LOCK       3  // lock for conio routines
+#define _HEAP_LOCK        4  // lock for heap allocator routines
+#define _UNDNAME_LOCK     5  // lock for unDName() routine
+#define _TIME_LOCK        6  // lock for time functions
+#define _ENV_LOCK         7  // lock for environment variables
+#define _EXIT_LOCK1       8  // lock #1 for exit code
+#define _POPEN_LOCK       9  // lock for _popen/_pclose database
+#define _LOCKTAB_LOCK    10  // lock to protect semaphore lock table
+#define _OSFHND_LOCK     11  // lock to protect _osfhnd array
+#define _SETLOCALE_LOCK  12  // lock for locale handles, etc.
+#define _MB_CP_LOCK      13  // lock for multibyte code page
+#define _TYPEINFO_LOCK   14  // lock for type_info access
+#define _DEBUG_LOCK      15  // lock for debug global structs
+
+#define _STREAM_LOCKS    16  // table of stream locks
+#define _LAST_STREAM_LOCK  (_STREAM_LOCKS + 19)  // the last stream lock, of _iob[19]
+#define _TOTAL_LOCKS       (_LAST_STREAM_LOCK + 1)
+
+#define _CRT_SPINCOUNT   4000
+
+void __cdecl _lock(int);
+void __cdecl _unlock(int);
+int  __cdecl _mtinitlocknum(int);
+
+#define _mlock(l)   _lock(l)
+#define _munlock(l) _unlock(l)
+
+// The locks of a stream and of a low-level file handle (file.c, osfinfo.c)
+void __cdecl _lock_file(FILE *);
+void __cdecl _lock_file2(int, void *);
+void __cdecl _unlock_file(FILE *);
+void __cdecl _unlock_file2(int, void *);
+int  __cdecl _lock_fhandle(int);
+void __cdecl _unlock_fhandle(int);
+
+#define _lock_str(s)        _lock_file(s)
+#define _lock_str2(i, s)    _lock_file2(i, s)
+#define _unlock_str(s)      _unlock_file(s)
+#define _unlock_str2(i, s)  _unlock_file2(i, s)
+#define _lock_fh(fh)        _lock_fhandle(fh)
+#define _unlock_fh(fh)      _unlock_fhandle(fh)
 
 // The multibyte code page of a thread (mbctype.c fills it in)
 typedef struct threadmbcinfostruct {

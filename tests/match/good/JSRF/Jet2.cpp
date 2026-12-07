@@ -4,7 +4,7 @@ Main function.
 
 #pragma bss_seg(".data")
 
-#include "../../../../src/XDK/CRT/stddef.h"
+#include <stddef.h>
 #include "../../../../src/JSRF/Event/Action.hpp"
 
 
