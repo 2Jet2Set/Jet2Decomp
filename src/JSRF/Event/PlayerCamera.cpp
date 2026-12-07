@@ -439,9 +439,9 @@ void PlayerCamera::UpdateMoving() {
 	if (this->eyePushedIn != 0) {
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->fpCameraPos, &this->trackingCameraPos, &hit, 0x33B7, -1)) {
 			if (g_collisionManager.NearestContact(&hit, &found)) {
-				this->trackingCameraPos = ((ObjectHitPoint *)found)->point;
+				this->trackingCameraPos = ((SegmentObjectHit *)found)->point;
 			} else {
-				this->trackingCameraPos = ((StageHitPoint *)found)->point;
+				this->trackingCameraPos = ((SegmentStageHit *)found)->point;
 			}
 		} else {
 			this->eyePushedIn = 0;
@@ -451,10 +451,10 @@ void PlayerCamera::UpdateMoving() {
 		this->eyePushedIn = 1;
 		if (g_collisionManager.NearestContact(&hit, &found)) {
 			if (found != NULL) {
-				this->trackingCameraPos = ((ObjectHitPoint *)found)->point;
+				this->trackingCameraPos = ((SegmentObjectHit *)found)->point;
 			}
 		} else if (found != NULL) {
-			this->trackingCameraPos = ((StageHitPoint *)found)->point;
+			this->trackingCameraPos = ((SegmentStageHit *)found)->point;
 		}
 	}
 	this->eyeDistanceXZ = DistanceXZ(&this->pos.x, &this->target.x);
