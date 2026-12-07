@@ -356,6 +356,10 @@ function returns after it.
   float array is copied as a struct, `*(D3DVECTOR *)arr = *p` (0x55DD0).
 - The quads of the counters and the mission clock copy their floats as plain assignments. A `D3DVECTOR` is copied
   field by field where the original has pairs of `mov`, and by struct assignment where it copies through a pointer.
+- Members read through the address of an inner one (`lea r, [rec + 4]` and then `[r]`, `[r + 4]`, `[r + 8]`) are a record
+  nested in the structure, taken by a pointer: BoneKeys holds `KeyArrays arrays` behind its channels, and
+  TransformCollisionBones reads `KeyArrays * arrays = &cursor->keys->arrays;` (0x5E880). The nested spelling
+  `keys->arrays.scale` gives every other user the code the flat members gave.
 - The two ends of a rail segment and their normals are local arrays, `D3DVECTOR ends[2]; D3DVECTOR normals[2];`
   (AdvanceGrind 0x8FE10), not a struct of four named vectors.
 - A pointer that each arm of a kind test walks is declared in each arm, `SourceVertex * src = (SourceVertex
