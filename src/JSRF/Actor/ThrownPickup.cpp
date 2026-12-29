@@ -31,7 +31,7 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 	this->bounces = 0;
 	memset(&this->query, 0, sizeof(this->query));
 	list.pickups = &pickup;
-	this->query.mask = 0xC3F;
+	this->query.mask = eSURFACEMASK_ENEMYFLOORS | eSURFACEMASK_ENEMYWALLS;
 	this->radius = 4.0f;
 	list.count = 1;
 	pickup.position = this->previous;
@@ -65,7 +65,7 @@ void CThrownPickup::Bounce() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits probe;
 		void * record;
-		if (g_collisionManager.TraceSphere(&this->query.results, &this->center, this->radius, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSphere(&this->query.results, &this->center, this->radius, &probe, eSURFACEMASK_ALL, -1)) {
 			int kind = g_collisionManager.NearestContact(&probe, &record);
 			if (kind == 0) {
 				SegmentStageHit * hit = (SegmentStageHit *)record;

@@ -121,7 +121,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].previous.y = this->objects[i].position.y;
 			this->objects[i].previous.z = this->objects[i].position.z;
 			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
-			this->objects[i].query.mask = 0xFFFF;
+			this->objects[i].query.mask = eSURFACEMASK_ALL;
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
 			if (this->objects[i].data.trailEffect != -1) {
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -177,7 +177,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].trailDirection.z = 0.0f;
 			this->objects[i].visibility = eMODELVISIBILITY_FULL;
 			this->objects[i].flags &= 0x7FFFFFFF;
-			this->objects[i].query.mask = 0xF;
+			this->objects[i].query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
@@ -217,7 +217,7 @@ void CShatteringStageObjects::Exec1Default() {
 		switch (this->objects[i].state) {
 		case STATE_FALL:
 			if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, 0xFFFF, -1)) {
+				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
 					if (g_collisionManager.NearestContact(&this->objects[i].traceHits, &found)) {
 						SegmentObjectHit * contact = (SegmentObjectHit *)found;
 						this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;

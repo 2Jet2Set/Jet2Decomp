@@ -153,7 +153,7 @@ CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	TransformNormal(&this->direction.x, &direction->x);
 	PopMatrix();
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0xFFFF;
+	this->query.mask = eSURFACEMASK_ALL;
 }
 
 // Address: 0x000C4960
@@ -256,7 +256,7 @@ void CKigurumiPiece::Exec1Default() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits probe;
 		void * hit;
-		if (g_collisionManager.TraceSphere(&this->query.results, &this->position, 4.0f, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSphere(&this->query.results, &this->position, 4.0f, &probe, eSURFACEMASK_ALL, -1)) {
 			int kind = g_collisionManager.NearestContact(&probe, &hit);
 			if (kind == 0) {
 				this->BounceOff(hit, TRUE);

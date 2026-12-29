@@ -340,7 +340,7 @@ void CLensFlare::QueueSunQueries() {
 		b.x = step.x * (float)(i + 1) + this->cameraPosition.x;
 		b.y = step.y * (float)(i + 1) + this->cameraPosition.y;
 		b.z = step.z * (float)(i + 1) + this->cameraPosition.z;
-		this->queries[i].mask = 0xFFFF;
+		this->queries[i].mask = eSURFACEMASK_ALL;
 		this->queries[i].bounds.min.x = a.x < b.x ? a.x : b.x;
 		this->queries[i].bounds.min.y = a.y < b.y ? a.y : b.y;
 		this->queries[i].bounds.min.z = a.z < b.z ? a.z : b.z;
@@ -361,7 +361,7 @@ BOOL CLensFlare::IsOccluded() {
 		if (query->results.stageResultCnt > 0 || query->results.objectResultCnt > 0) {
 			// a defect: from corner to corner of the box; that is the line only when its x, y and z
 			// all go the same way
-			if (g_collisionManager.TraceSegment(&query->results, &query->bounds.min, &query->bounds.max, &out, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&query->results, &query->bounds.min, &query->bounds.max, &out, eSURFACEMASK_ALL, -1)) {
 				return TRUE;
 			}
 		}

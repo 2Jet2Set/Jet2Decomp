@@ -1081,7 +1081,7 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = eSURFACE_FLOOR;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}
@@ -2184,7 +2184,7 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = eSURFACE_FLOOR;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}
@@ -2507,7 +2507,7 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
 				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = eSURFACE_FLOOR;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR2;
 					} else {
 						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}

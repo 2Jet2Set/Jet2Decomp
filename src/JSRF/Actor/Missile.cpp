@@ -76,7 +76,7 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 	this->segmentModel = file->models[5];
 	this->endModel = file->models[6];
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0x3F;
+	this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_WALLRIDE;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_missileSphere);
 	this->body.results = NULL;
 	this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
@@ -255,7 +255,7 @@ void CMissile::StopAtContact() {
 	void * hit;
 	if (this->body.results == NULL) {
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
-			if (g_collisionManager.TraceSegment(&this->query.results, &this->segmentStart, &this->segmentEnd, &probe, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&this->query.results, &this->segmentStart, &this->segmentEnd, &probe, eSURFACEMASK_ALL, -1)) {
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 					this->movedPlace = ((SegmentStageHit *)hit)->point;
 				} else {

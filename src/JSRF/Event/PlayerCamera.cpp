@@ -278,7 +278,7 @@ void PlayerCamera::EnterChase() {
 void PlayerCamera::QueryStage() {
 	this->getParentAction();
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->target, 1, 38.0f);
-	this->stageQuery.mask = 0x33B7;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 }
 
@@ -364,7 +364,7 @@ void PlayerCamera::UpdateMoving() {
 		if (player->speedForwards >= 0.92592591f) {
 			this->framesAtEdge = 0;
 		}
-		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->target, &ahead, &hit, 0x33B7, -1)) {
+		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->target, &ahead, &hit, eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS, -1)) {
 			if (player->groundY > player->position.y) {   // never here
 				this->cameraHeight += 0.5f;
 				if (this->cameraHeight > 30.0f) {
@@ -415,7 +415,7 @@ void PlayerCamera::UpdateMoving() {
 	this->finalEye.y += this->cameraHeight;
 	void * found;
 	if (this->eyePushedIn != 0) {
-		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->finalTarget, &this->finalEye, &hit, 0x33B7, -1)) {
+		if (g_collisionManager.TraceSegment(&this->stageQuery.results, &this->finalTarget, &this->finalEye, &hit, eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS, -1)) {
 			if (g_collisionManager.NearestContact(&hit, &found)) {
 				this->finalEye = ((SegmentObjectHit *)found)->point;
 			} else {
@@ -424,8 +424,8 @@ void PlayerCamera::UpdateMoving() {
 		} else {
 			this->eyePushedIn = 0;
 		}
-	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &last, &this->pos, &hit, 0x33B7, -1)
-		&& g_collisionManager.TraceSegment(&this->stageQuery.results, &this->finalTarget, &this->finalEye, &hit, 0x33B7, -1)) {
+	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &last, &this->pos, &hit, eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS, -1)
+		&& g_collisionManager.TraceSegment(&this->stageQuery.results, &this->finalTarget, &this->finalEye, &hit, eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS, -1)) {
 		this->eyePushedIn = 1;
 		if (g_collisionManager.NearestContact(&hit, &found)) {
 			if (found != NULL) {

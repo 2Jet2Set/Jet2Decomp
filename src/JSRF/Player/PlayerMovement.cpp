@@ -422,11 +422,11 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 		TransformVertex(&points[3].x, &this->probePoints[6].x);
 		TransformVertex(&points[4].x, &this->probePoints[7].x);
 		PopMatrix();
-		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
+		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 		if (count > 0) {
 			this->PushOut(&offset, contacts, count, plane);
 			vSum(&moved[0], &points[0], &offset);
@@ -435,7 +435,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 			vSum(&moved[3], &points[3], &offset);
 			vSum(&moved[4], &points[4], &offset);
 			vAdd(&pos, &offset);
-			UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
+			UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 			if (count2 > count) {
 				pos.x = next.x;
 				pos.y = next.y;
@@ -537,11 +537,11 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 		TransformVertex(&points[3].x, &this->probePoints[12].x);
 		TransformVertex(&points[4].x, &this->probePoints[13].x);
 		PopMatrix();
-		contactCount = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
-		contactCount = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
-		contactCount = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
-		contactCount = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
-		contactCount = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
+		contactCount = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		contactCount = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, contactCount, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		contactCount = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, contactCount, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		contactCount = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, contactCount, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		contactCount = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, contactCount, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 		if (contactCount > 0) {
 			this->PushOut(&offset, contacts, contactCount, NULL);
 			vSum(&moved[0], &points[0], &offset);
@@ -551,7 +551,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			vSum(&moved[4], &points[4], &offset);
 			vAdd(&pos, &offset);
 			UINT previousCount = contactCount;
-			contactCount = this->SweepBody(&moved[0], &points[0], contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
+			contactCount = this->SweepBody(&moved[0], &points[0], contacts, contactCount, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 			if (contactCount > previousCount) {
 				pos = next;
 				this->PushOut(&offset, contacts, contactCount, NULL);
@@ -571,11 +571,11 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				vSum(&dropped[2], &shifted[2], &vertical);
 				vSum(&dropped[3], &shifted[3], &vertical);
 				vSum(&dropped[4], &shifted[4], &vertical);
-				UINT count0 = this->SweepSphere(&shifted[0], &dropped[0], 0, ceiling, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
-				UINT count1 = this->SweepSphere(&shifted[1], &dropped[1], 0, ceiling, count0, 0x1124, this->stats->move[this->invincible].stepDistance);
-				UINT count2 = this->SweepSphere(&shifted[2], &dropped[2], 0, ceiling, count1, 0x1124, this->stats->move[this->invincible].stepDistance);
-				UINT count3 = this->SweepSphere(&shifted[3], &dropped[3], 0, ceiling, count2, 0x1124, this->stats->move[this->invincible].stepDistance);
-				UINT count4 = this->SweepSphere(&shifted[4], &dropped[4], 0, ceiling, count3, 0x1124, this->stats->move[this->invincible].stepDistance);
+				UINT count0 = this->SweepSphere(&shifted[0], &dropped[0], 0, ceiling, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+				UINT count1 = this->SweepSphere(&shifted[1], &dropped[1], 0, ceiling, count0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+				UINT count2 = this->SweepSphere(&shifted[2], &dropped[2], 0, ceiling, count1, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+				UINT count3 = this->SweepSphere(&shifted[3], &dropped[3], 0, ceiling, count2, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+				UINT count4 = this->SweepSphere(&shifted[4], &dropped[4], 0, ceiling, count3, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 				UINT count = this->DropSteepContacts(ceiling, count4);
 				if (count > 0) {
 					this->PushOut(&offset, ceiling, count, NULL);

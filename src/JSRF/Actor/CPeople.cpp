@@ -38,7 +38,7 @@ CPeople::CPeople(PeoplePathRecord * record) {
 	this->next = NULL;
 	this->flags = FLAG_HIDDEN;
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0xC37;
+	this->query.mask = (eSURFACEMASK_ENEMYFLOORS | eSURFACEMASK_ENEMYWALLS) & ~eSURFACE_STEP;
 }
 
 // Address: 0x000C2470
@@ -203,7 +203,7 @@ void CPeople::MoveOnGround() {
 		from.y = from.y + 3.0f;
 		to = this->target;
 		to.y = to.y - 1.0f;
-		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &probe, eSURFACEMASK_ALL, -1)) {
 			void * hit;
 			if (!g_collisionManager.NearestContact(&probe, &hit)) {
 				SegmentStageHit * tri = (SegmentStageHit *)hit;

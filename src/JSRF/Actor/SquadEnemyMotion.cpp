@@ -127,7 +127,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 void CSquadEnemy::ResolveSweptSphere() {
 	if (this->queries[1].results.stageResultCnt > 0 || this->queries[1].results.objectResultCnt > 0) {
 		SegmentHits hits;
-		if (g_collisionManager.TraceSweptSphere(&this->queries[1].results, (D3DVECTOR *)&this->sweepFrom, (D3DVECTOR *)&this->sweepTo, this->sweepFrom.w, &hits, 0xFFFF, 0, -1)) {
+		if (g_collisionManager.TraceSweptSphere(&this->queries[1].results, (D3DVECTOR *)&this->sweepFrom, (D3DVECTOR *)&this->sweepTo, this->sweepFrom.w, &hits, eSURFACEMASK_ALL, 0, -1)) {
 			D3DVECTOR target;
 			D3DVECTOR toTarget;
 			D3DVECTOR toSphere;
@@ -137,7 +137,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 			target.z = this->sweepTo.z;
 			float nearest = 10000.0f;
 			for (UINT i = 0; i < hits.stageCnt; i++) {
-				if ((hits.stage[i].flags & 0x824) && nearest > hits.stage[i].distance) {
+				if ((hits.stage[i].flags & eSURFACEMASK_ENEMYWALLS) && nearest > hits.stage[i].distance) {
 					nearest = hits.stage[i].distance;
 					D3DVECTOR * normal = &hits.stage[i].normal;
 					this->contactNormal = *normal;
@@ -145,7 +145,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 				}
 			}
 			for (UINT i = 0; i < hits.objectCnt; i++) {
-				if ((hits.object[i].flags & 0x824) && nearest > hits.object[i].distance) {
+				if ((hits.object[i].flags & eSURFACEMASK_ENEMYWALLS) && nearest > hits.object[i].distance) {
 					nearest = hits.object[i].distance;
 					D3DVECTOR * normal = &hits.object[i].normal;
 					this->contactNormal = *normal;
@@ -155,7 +155,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 			float nearestLow = 10000.0f;
 			for (UINT i = 0; i < hits.stageCnt; i++) {
 				SegmentStageHit * hit = &hits.stage[i];
-				if ((hit->flags & 0x41B) && nearestLow > hit->distance) {
+				if ((hit->flags & eSURFACEMASK_ENEMYFLOORS) && nearestLow > hit->distance) {
 					D3DVECTOR point = hit->point;
 					vAddProd(&point, &hit->normal, this->sweepFrom.w);
 					target.y = point.y;
@@ -164,7 +164,7 @@ void CSquadEnemy::ResolveSweptSphere() {
 			}
 			for (UINT i = 0; i < hits.objectCnt; i++) {
 				SegmentObjectHit * hit = &hits.object[i];
-				if ((hit->flags & 0x41B) && nearestLow > hit->distance) {
+				if ((hit->flags & eSURFACEMASK_ENEMYFLOORS) && nearestLow > hit->distance) {
 					D3DVECTOR point = hit->point;
 					vAddProd(&point, &hit->normal, this->sweepFrom.w);
 					target.y = point.y;
@@ -342,7 +342,7 @@ void CSquadEnemy::MarkPlayerContact() {
 // does not advance its pointer.
 void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphere) {
 	SegmentHits hits;
-	if (g_collisionManager.TraceSphere(&query->results, (D3DVECTOR *)sphere, sphere->w, &hits, 0xFFFF, -1)) {
+	if (g_collisionManager.TraceSphere(&query->results, (D3DVECTOR *)sphere, sphere->w, &hits, eSURFACEMASK_ALL, -1)) {
 		D3DVECTOR sum = { 0.0f, 0.0f, 0.0f };
 		SegmentStageHit * stage = hits.stage;
 		for (UINT i = 0; i < hits.stageCnt; i++) {
@@ -370,7 +370,7 @@ void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere
 	points[0].y = points[0].y + sphere->w;
 	points[1] = this->nextPosition;
 	points[1].y = points[1].y + sphere->w;
-	if (g_collisionManager.TraceSweptSphere(&query->results, &points[0], &points[1], sphere->w, &hits, 0xFFFF, 0, -1)) {
+	if (g_collisionManager.TraceSweptSphere(&query->results, &points[0], &points[1], sphere->w, &hits, eSURFACEMASK_ALL, 0, -1)) {
 		D3DVECTOR target;
 		D3DVECTOR * normal;
 		if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
@@ -513,7 +513,7 @@ void CSquadEnemy::PlaceFeet() {
 			to = *source;
 			from = *source;
 			from.y = from.y + 3.0f;
-			if (g_collisionManager.TraceSegment(&query->results, &from, &to, &hits, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&query->results, &from, &to, &hits, eSURFACEMASK_ALL, -1)) {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					feet[i] = ((SegmentStageHit *)hit)->point;
 					this->flags &= ~eMEMBERFLAG_ONOBJECT;
@@ -580,7 +580,7 @@ void CSquadEnemy::MoveToNextPosition() {
 			if (!(flags & eMEMBERFLAG_THROWN)) {
 				to.y = to.y - 1.0f;
 			}
-			if (g_collisionManager.TraceSegment(&this->queries[0].results, &from, &to, &hits, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&this->queries[0].results, &from, &to, &hits, eSURFACEMASK_ALL, -1)) {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					grounded = TRUE;
 					this->flags &= ~eMEMBERFLAG_ONOBJECT;

@@ -154,7 +154,7 @@ void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 
 // Address: 0x000B9D20
 // Status: matching
-// The nearest contact, in *out, NULL for none: the stage's, where flag 1 and eSURFACE_FLOOR go ahead,
+// The nearest contact, in *out, NULL for none: the stage's, where a floor goes ahead,
 // or an object's that is nearer still. Returns 1 for an object's.
 int PickContact(SegmentHits * list, void * * out) {
 	float flaggedDistance = -1.0f;
@@ -164,10 +164,10 @@ int PickContact(SegmentHits * list, void * * out) {
 	*out = NULL;
 	if (list->stageCnt > 0) {
 		UINT flags = list->stage[0].flags;
-		if ((flags & 1) || (flags & 2)) {
+		if ((flags & eSURFACE_FLOOR) || (flags & eSURFACE_FLOOR2)) {
 			flaggedDistance = list->stage[0].distance;
 		}
-		if (flags & 3) {
+		if (flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2)) {
 			flagged = 1;
 		}
 		nearest = list->stage[0].distance;
@@ -175,18 +175,18 @@ int PickContact(SegmentHits * list, void * * out) {
 		for (UINT i = 0; i < list->stageCnt; i++) {
 			if (list->stage[i].distance < nearest) {
 				if (flagged == 1) {
-					if (!(list->stage[i].flags & 1) && !(list->stage[i].flags & 2)) {
+					if (!(list->stage[i].flags & eSURFACE_FLOOR) && !(list->stage[i].flags & eSURFACE_FLOOR2)) {
 						continue;
 					}
 					flaggedDistance = list->stage[i].distance;
 				}
 				nearest = list->stage[i].distance;
 				*out = (void *)&list->stage[i];
-				if ((list->stage[i].flags & 1) || (list->stage[i].flags & 2)) {
+				if ((list->stage[i].flags & eSURFACE_FLOOR) || (list->stage[i].flags & eSURFACE_FLOOR2)) {
 					flaggedDistance = list->stage[i].distance;
 					flagged = 1;
 				}
-			} else if ((list->stage[i].flags & 2) || (list->stage[i].flags & 1)) {
+			} else if ((list->stage[i].flags & eSURFACE_FLOOR2) || (list->stage[i].flags & eSURFACE_FLOOR)) {
 				if (flaggedDistance > list->stage[i].distance || flaggedDistance == -1.0f) {
 					flaggedDistance = list->stage[i].distance;
 					*out = (void *)&list->stage[i];

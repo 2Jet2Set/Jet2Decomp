@@ -17,19 +17,34 @@ struct AABB {
 	D3DVECTOR max;
 };
 
-// The flags of a collision triangle; a query takes the triangles that have one of the bits of its mask
+// What a collision triangle is; a query takes the triangles that have one of the bits of its mask. In the files of
+// the stages a triangle has one bit.
 enum eSURFACE {
-	eSURFACE_FLOOR      = 1 <<  1,
+	eSURFACE_FLOOR      = 1 <<  0, // most of the ground
+	eSURFACE_FLOOR2     = 1 <<  1, // a floor too; the code treats the two alike
 	eSURFACE_WALL       = 1 <<  2,
+	eSURFACE_STEP       = 1 <<  3, // low and upright: a skating player goes over it
 	eSURFACE_SLIDE      = 1 <<  4, // the player stays upright on it, slowly, and can't dash or boost
 	eSURFACE_WALLRIDE   = 1 <<  5,
 	eSURFACE_GROUND     = 1 <<  6, // what CPlayer::FindGround looks for
 	eSURFACE_HALFPIPE   = 1 <<  7,
-	eSURFACE_YIELDS     = 1 <<  8, // the player drops its contact for one that hasn't the flag
-	eSURFACE_NOSTANDING = 1 <<  9, // CPlayer::FindFreePlace takes the player off it
-	eSURFACE_BYSLOPE    = 1 << 12, // of an object: becomes FLOOR or WALL by its slope
+	eSURFACE_CEILING    = 1 <<  8, // the player drops its contact for one with something else
+	eSURFACE_NOSTANDING = 1 <<  9, // narrow: CPlayer::FindFreePlace takes the player off it, and the ball cannot rest
+	eSURFACE_ENEMYFLOOR = 1 << 10, // these two are asked for by the enemies, the people and the cars only; no
+	eSURFACE_ENEMYWALL  = 1 << 11, // triangle of the files has them
+	eSURFACE_BYSLOPE    = 1 << 12, // of an object: becomes FLOOR2 or WALL by its slope
 	eSURFACE_THROWSUP   = 1 << 13, // a jump downhill goes up too
 	eSURFACE_RAILS      = 1 << 14  // in the mask of a query only: the rails too
+};
+
+// The masks that several queries share. The player stands on FLOORS and runs into WALLS.
+enum eSURFACEMASK {
+	eSURFACEMASK_FLOORS      = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_SLIDE | eSURFACE_HALFPIPE |
+	                           eSURFACE_NOSTANDING | eSURFACE_BYSLOPE | eSURFACE_THROWSUP,
+	eSURFACEMASK_WALLS       = eSURFACE_WALL | eSURFACE_WALLRIDE | eSURFACE_CEILING | eSURFACE_BYSLOPE,
+	eSURFACEMASK_ENEMYFLOORS = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_ENEMYFLOOR,
+	eSURFACEMASK_ENEMYWALLS  = eSURFACE_WALL | eSURFACE_WALLRIDE | eSURFACE_ENEMYWALL,
+	eSURFACEMASK_ALL         = 0xFFFF
 };
 
 struct CollisionTriangle {

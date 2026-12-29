@@ -143,7 +143,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].alpha = 0xFF;
 				this->objects[i].counter = 0;
 				this->objects[i].visibility = eMODELVISIBILITY_FULL;
-				this->objects[i].query.mask = 3;
+				this->objects[i].query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2;
 				this->objects[i].depth = 0.0f;
 				if (this->objects[i].collider.parts == NULL) {
 					break;
@@ -344,7 +344,7 @@ void CBouncingStageObjects::Exec1Default() {
 					}
 				}
 				if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].contacts, 0xFFFF, -1)) {
+					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].contacts, eSURFACEMASK_ALL, -1)) {
 						CollisionPlane plane;
 						void * found;
 						if (g_collisionManager.NearestContact(&this->objects[i].contacts, &found)) {

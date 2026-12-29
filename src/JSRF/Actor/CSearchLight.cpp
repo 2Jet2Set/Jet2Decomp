@@ -172,7 +172,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->cylinderQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->cylinderQuery.results = NULL;
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0xF3FF;
+	this->query.mask = eSURFACEMASK_ALL & ~(eSURFACE_ENEMYFLOOR | eSURFACE_ENEMYWALL);
 	if (((CMissionObject *)this->m_lpParent)->flags & eOBJECTFLAG_TAGGABLE) {
 		PushMatrix();
 		TranslateCoord(&this->position.x);
@@ -620,7 +620,7 @@ void CSearchLight::TraceBeam() {
 		float distance;
 		D3DVECTOR pointA;
 		D3DVECTOR pointB;
-		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeFrom, &this->probeTo, &hits, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeFrom, &this->probeTo, &hits, eSURFACEMASK_ALL, -1)) {
 			void * contact;
 			if (g_collisionManager.NearestContact(&hits, &contact) == 0) {
 				pointA = ((SegmentStageHit *)contact)->point;
@@ -631,7 +631,7 @@ void CSearchLight::TraceBeam() {
 			}
 			first = TRUE;
 		}
-		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeTo, &this->probeFrom, &hits, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &this->probeTo, &this->probeFrom, &hits, eSURFACEMASK_ALL, -1)) {
 			void * contact;
 			if (this->FindFarthestContact(&hits, &contact) == 0) {
 				pointB = ((SegmentStageHit *)contact)->point;

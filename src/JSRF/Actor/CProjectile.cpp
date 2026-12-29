@@ -55,7 +55,7 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 	this->shadowModel = (CShadowModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_SHADOWMODEL, 0);
 	this->radius = 10.0f;
 	memset(&this->stageQuery, 0, sizeof(this->stageQuery));
-	this->stageQuery.mask = 0xF3FF;
+	this->stageQuery.mask = eSURFACEMASK_ALL & ~(eSURFACE_ENEMYFLOOR | eSURFACE_ENEMYWALL);
 	this->projectileQuery.collider = g_collisionManager.createColliderSphere(&g_projectileCollider);
 	this->projectileQuery.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->projectileQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_EXPLOSION);
@@ -181,7 +181,7 @@ void CProjectile::PushOutOfStage() {
 	SegmentHits probe;
 	this->stageFrames++;
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0) {
-		if (g_collisionManager.TraceSphere(&this->stageQuery.results, &this->worldPosition, this->radius, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSphere(&this->stageQuery.results, &this->worldPosition, this->radius, &probe, eSURFACEMASK_ALL, -1)) {
 			int kind = g_collisionManager.NearestContact(&probe, &hit);
 			if (kind == 0) {
 				SegmentStageHit * record = (SegmentStageHit *)hit;

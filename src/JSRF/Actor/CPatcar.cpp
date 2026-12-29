@@ -152,7 +152,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	this->shape = &g_patcarSphere;
 	for (int i = 0; i < 4; i++) {
 		memset(&this->queries[i], 0, sizeof(this->queries[i]));
-		this->queries[i].mask = 0x43F;
+		this->queries[i].mask = eSURFACEMASK_ENEMYFLOORS | eSURFACE_WALL | eSURFACE_WALLRIDE;
 	}
 	this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
@@ -478,9 +478,9 @@ void CPatcar::SettleCorners() {
 		grounded[i] = FALSE;
 		if (this->queries[i].results.stageResultCnt > 0 || this->queries[i].results.objectResultCnt > 0) {
 			SegmentHits hits;
-			if (g_collisionManager.TraceSphere(&this->queries[i].results, &this->bounds[i], 7.0f, &hits, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSphere(&this->queries[i].results, &this->bounds[i], 7.0f, &hits, eSURFACEMASK_ALL, -1)) {
 				void * found;
-				BOOL second = this->FindHitWithFlags(&hits, &found, 0x413);
+				BOOL second = this->FindHitWithFlags(&hits, &found, eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_SLIDE | eSURFACE_ENEMYFLOOR);
 				if (found != NULL) {
 					float height;
 					if (!second) {
@@ -502,7 +502,7 @@ void CPatcar::SettleCorners() {
 						this->cornerFalls[i] = this->params->fallStep;
 					}
 				}
-				second = g_missionGeometry->NearestContactOffset(&normals[n], &hits, &found, 0x2C);
+				second = g_missionGeometry->NearestContactOffset(&normals[n], &hits, &found, eSURFACE_WALL | eSURFACE_STEP | eSURFACE_WALLRIDE);
 				if (found != NULL) {
 					D3DVECTOR * at;
 					if (!second) {

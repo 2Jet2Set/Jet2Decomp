@@ -43,7 +43,7 @@ CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * posi
 	this->collisionsOn = 1;
 	this->framesLeft = 0xB4;
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0xF3FF;
+	this->query.mask = eSURFACEMASK_ALL & ~(eSURFACE_ENEMYFLOOR | eSURFACE_ENEMYWALL);
 	this->cylinderQuery.collider = this->cylinder = g_collisionManager.createColliderCylinder(&g_shotCylinder);
 	this->cylinderQuery.results = NULL;
 	this->cylinderQuery.mask1 = 1 << eCOLLIDERTYPE_SHOT;
@@ -151,7 +151,7 @@ void CShot::Exec1Default() {
 		D3DVECTOR from = this->position;
 		D3DVECTOR to = this->destination;
 		SegmentHits probe;
-		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &probe, eSURFACEMASK_ALL, -1)) {
 			if (g_collisionManager.NearestContact(&probe, &record) == 0) {
 				this->destination = ((SegmentStageHit *)record)->point;
 				this->hitNormal = ((SegmentStageHit *)record)->normal;

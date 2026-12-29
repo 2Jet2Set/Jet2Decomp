@@ -68,7 +68,7 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	this->MakeRails();
 	for (int i = 0; i < 4; i++) {
 		memset(&this->queries[i], 0, sizeof(CollisionQuery));
-		this->queries[i].mask = 0x11F;
+		this->queries[i].mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_CEILING;
 		this->feet[i].w = 5.0f;
 		this->footStates[i] = 0;
 	}
@@ -458,7 +458,7 @@ void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
 		if ((this->queries[i].results.stageResultCnt > 0 || this->queries[i].results.objectResultCnt > 0)
-			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->feet[i], this->feet[i].w, &contacts, 0xFFFF, -1)) {
+			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->feet[i], this->feet[i].w, &contacts, eSURFACEMASK_ALL, -1)) {
 			this->footStates[i] = (1 < this->footStates[i]);
 		} else {
 			this->footStates[i] = (this->footStates[i] < 2) + 2;

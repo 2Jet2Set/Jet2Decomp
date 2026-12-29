@@ -54,7 +54,7 @@ void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 // Status: matching
 void CPlayer::AddStageQuery() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = 0x73FF;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_STEP | eSURFACE_GROUND | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 }
 
@@ -66,7 +66,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 	BOOL result = FALSE;
 	SegmentHits probe;
 	if (vDist(from, position) > 0.0f) {
-		int mask = this->ignoreHalfpipe ? 0x3213 : 0x3293;
+		int mask = this->ignoreHalfpipe ? eSURFACEMASK_FLOORS & ~eSURFACE_HALFPIPE : eSURFACEMASK_FLOORS;
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, from, position, &probe, mask, -1)) {
 			void * hit;
 			D3DVECTOR normal;
@@ -86,7 +86,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 				flags = ((SegmentStageHit *)hit)->flags;
 				MakePlane((float *)&this->groundPlane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
 			}
-			if (flags & 0x10) {
+			if (flags & eSURFACE_SLIDE) {
 				this->slopeAngle = 0;
 				this->slideSlopeAngle = this->SlopeAngle(angles[1], &normal);
 				this->angleFromUp = 0;
@@ -113,7 +113,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 // Status: matching
 void CPlayer::AddGroundStageQuery() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = 0x73F7;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 }
 
@@ -173,11 +173,11 @@ void CPlayer::TakeObjectRailSide() {
 // Status: matching
 void CPlayer::AddStageQueries() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
-	this->stageQuery.mask = 0x73F7;
+	this->stageQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
 	if (this->lipQueryOn) {
 		g_collisionManager.makeAABB(&this->lipQuery.bounds, &this->lipPoint, 1, this->stageQueryRadius);
-		this->lipQuery.mask = 0x73F7;
+		this->lipQuery.mask = eSURFACEMASK_FLOORS | eSURFACEMASK_WALLS | eSURFACE_GROUND | eSURFACE_RAILS;
 		g_collisionManager.addQuery(&this->lipQuery, -1);
 	}
 }
@@ -424,7 +424,7 @@ BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	BOOL result = FALSE;
 	SegmentHits probe;
 	if (vDist(from, position) > 0.0f &&
-	    g_collisionManager.TraceSegment(&this->stageQuery.results, from, position, &probe, 0x3293, -1)) {
+	    g_collisionManager.TraceSegment(&this->stageQuery.results, from, position, &probe, eSURFACEMASK_FLOORS, -1)) {
 		void * hit;
 		D3DVECTOR normal;
 		D3DVECTOR point;
@@ -443,7 +443,7 @@ BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			flags = ((SegmentStageHit *)hit)->flags;
 			MakePlane((float *)&this->groundPlane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
 		}
-		if (flags & 0x10) {
+		if (flags & eSURFACE_SLIDE) {
 			this->slopeAngle = 0;
 			this->slideSlopeAngle = this->SlopeAngle(angles[1], &normal);
 			this->angleFromUp = 0;
@@ -586,7 +586,7 @@ UINT CPlayer::DropSteepContacts(CollisionContact * contacts, UINT count) {
 // Status: matching
 // Sweeps a sphere from `from` to `to` and gathers what it touches in contacts, at most 20. A triangle joins the
 // contact whose plane it shares, or makes a new one; objects are skipped while skating to a target. A contact
-// wholly behind another goes. Of two behind each other the one with eSURFACE_YIELDS goes, else the one that
+// wholly behind another goes. Of two behind each other the ceiling goes, else the one that
 // faces the sweep less (the deeper one when there is hardly any sweep). Returns the new count.
 UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, CollisionContact * contacts, UINT count, UINT mask, float radius) {
 	SegmentHits hits;
@@ -705,14 +705,14 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 		for (j = i + 1; j < count; j++) {
 			if (this->AllBehindPlane(&contacts[i].plane, contacts[j].points, contacts[j].pointCount) &&
 			    this->AllBehindPlane(&contacts[j].plane, contacts[i].points, contacts[i].pointCount)) {
-				if ((contacts[i].flags & eSURFACE_YIELDS) && !(contacts[j].flags & eSURFACE_YIELDS)) {
+				if ((contacts[i].flags & eSURFACE_CEILING) && !(contacts[j].flags & eSURFACE_CEILING)) {
 					count--;
 					for (UINT n = i; n < count; n++) {
 						contacts[n] = contacts[n + 1];
 					}
 					i--;
 					break;
-				} else if ((contacts[j].flags & eSURFACE_YIELDS) && !(contacts[i].flags & eSURFACE_YIELDS)) {
+				} else if ((contacts[j].flags & eSURFACE_CEILING) && !(contacts[i].flags & eSURFACE_CEILING)) {
 					count--;
 					for (UINT n = j; n < count; n++) {
 						contacts[n] = contacts[n + 1];
@@ -888,14 +888,14 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 		for (j = i + 1; j < count; j++) {
 			if (contacts[i].madeBySphere == 0 &&
 			    this->AllBehindPlane(&contacts[i].plane, contacts[j].points, contacts[j].pointCount)) {
-				if ((contacts[i].flags & eSURFACE_YIELDS) && !(contacts[j].flags & eSURFACE_YIELDS)) {
+				if ((contacts[i].flags & eSURFACE_CEILING) && !(contacts[j].flags & eSURFACE_CEILING)) {
 					count--;
 					for (UINT n = i; n < count; n++) {
 						contacts[n] = contacts[n + 1];
 					}
 					i--;
 					break;
-				} else if ((contacts[j].flags & eSURFACE_YIELDS) && !(contacts[i].flags & eSURFACE_YIELDS)) {
+				} else if ((contacts[j].flags & eSURFACE_CEILING) && !(contacts[i].flags & eSURFACE_CEILING)) {
 					count--;
 					for (UINT n = j; n < count; n++) {
 						contacts[n] = contacts[n + 1];
@@ -1876,7 +1876,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	tri = NULL;
 	moved = NULL;
 	if (vDist(from, &points[0]) > 0.0f &&
-	    g_collisionManager.TraceSegment(&this->stageQuery.results, from, &points[0], &probe, 0x3293, -1)) {
+	    g_collisionManager.TraceSegment(&this->stageQuery.results, from, &points[0], &probe, eSURFACEMASK_FLOORS, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			result = ePLAYERMOVE_GROUND;
@@ -1901,7 +1901,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			MakePlane((float *)plane, (float *)&triangle->vertices[0], (float *)&triangle->vertices[1], (float *)&triangle->vertices[2]);
 			this->groundObjectId = -1;
 		}
-	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, 0x3293, -1)) {
+	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, eSURFACEMASK_FLOORS, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			result = ePLAYERMOVE_GROUND;
@@ -1930,7 +1930,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 		angles[0] = this->Pitch(&normal);
 		angles[2] = this->Roll(&normal);
 		this->downHeading = this->DownHeading(angles);
-		if (flags & 0x10) {
+		if (flags & eSURFACE_SLIDE) {
 			this->slopeAngle = 0;
 			this->slideSlopeAngle = this->SlopeAngle(angles[1], &normal);
 			this->angleFromUp = 0;
@@ -1939,7 +1939,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 		} else {
 			int turn = this->SlopeAngle(angles[1], &normal);
 			this->slopeAngle = turn;
-			if (flags & 0x2000) {
+			if (flags & eSURFACE_THROWSUP) {
 				this->slopeAngle = -ABS(turn);
 			}
 			this->slideSlopeAngle = 0;
@@ -2016,11 +2016,11 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 			RotateX(angles[0]);
 			RotateZ(angles[2]);
 			RotateY(angles[1]);
-			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[3], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
-			count = this->SweepSphere(&this->bodyPoints[1], &points[4], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-			count = this->SweepSphere(&this->bodyPoints[2], &points[5], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-			count = this->SweepSphere(&this->bodyPoints[3], &points[6], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-			count = this->SweepSphere(&this->bodyPoints[4], &points[7], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
+			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[3], 0, contacts, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+			count = this->SweepSphere(&this->bodyPoints[1], &points[4], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+			count = this->SweepSphere(&this->bodyPoints[2], &points[5], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+			count = this->SweepSphere(&this->bodyPoints[3], &points[6], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+			count = this->SweepSphere(&this->bodyPoints[4], &points[7], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 			PopMatrix();
 			if (count == 0) {
 				*position = points[0];

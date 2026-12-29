@@ -55,7 +55,7 @@ struct CollisionContact {
 	float            depth;      // 0x20
 	D3DVECTOR        points[20]; // 0x24
 	UINT             pointCount; // 0x114
-	UINT             flags;      // 0x118, surface flags (0x100 tested)
+	UINT             flags;      // 0x118, eSURFACE
 	UINT             attribute;  // 0x11C, surface kind
 	DWORD            madeBySphere; // 1 when made by SweepSphere, 0 by SweepBody
 };

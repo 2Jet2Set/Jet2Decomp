@@ -31,9 +31,9 @@ CRouteWalker::CRouteWalker() {
 	this->handle = -1;
 	memset(&this->direction, 0, sizeof(this->direction));
 	memset(&this->floor, 0, sizeof(this->floor));
-	this->floor.mask = 0x41B;
+	this->floor.mask = eSURFACEMASK_ENEMYFLOORS;
 	memset(&this->around, 0, sizeof(this->around));
-	this->around.mask = 0x824;
+	this->around.mask = eSURFACEMASK_ENEMYWALLS;
 	this->radius = 7.0f;
 }
 
@@ -515,7 +515,7 @@ void CRouteWalker::PlaceOnFloor() {
 			from.y += 3.0f;
 			D3DVECTOR to = this->position;
 			to.y -= 1.0f;
-			if (g_collisionManager.TraceSegment(&this->floor.results, &from, &to, &probe, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&this->floor.results, &from, &to, &probe, eSURFACEMASK_ALL, -1)) {
 				void * hit;
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 					this->position = ((SegmentStageHit *)hit)->point;
@@ -671,7 +671,7 @@ void CRouteWalker::QueueCollisionQueries() {
 void CRouteWalker::PushAwayFromContacts() {
 	SegmentHits contacts;
 	D3DVECTOR sum;
-	if (g_collisionManager.TraceSphere(&this->around.results, &this->center, this->radius, &contacts, 0xFFFF, -1)) {
+	if (g_collisionManager.TraceSphere(&this->around.results, &this->center, this->radius, &contacts, eSURFACEMASK_ALL, -1)) {
 		UINT i;
 		sum.x = 0.0f;
 		sum.y = 0.0f;

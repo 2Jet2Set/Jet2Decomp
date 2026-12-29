@@ -457,7 +457,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 	BOOL result = FALSE;
 	SegmentHits contacts;
 	D3DVECTOR sum;
-	if (g_collisionManager.TraceSphere(&query->results, position, 3.5f, &contacts, 0xFFFF, -1)) {
+	if (g_collisionManager.TraceSphere(&query->results, position, 3.5f, &contacts, eSURFACEMASK_ALL, -1)) {
 		UINT i;
 		sum.x = 0.0f;
 		sum.y = 0.0f;
@@ -465,7 +465,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 		SegmentStageHit * stage = contacts.stage;
 		for (i = 0; i < contacts.stageCnt; i++, stage++) {
 			vAdd(&sum, &stage->offset);
-			if (stage->flags & 0x2413) {
+			if (stage->flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_SLIDE | eSURFACE_ENEMYFLOOR | eSURFACE_THROWSUP)) {
 				result = TRUE;
 				if (this->owner->flags & FLAG_KNOCKED) {
 					this->position.y = stage->point.y;
@@ -475,7 +475,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 		SegmentObjectHit * object = contacts.object;
 		for (i = 0; i < contacts.objectCnt; i++) {   // a defect: object is never stepped, so the first counts for all
 			vAdd(&sum, &object->offset);
-			if (object->flags & 0x2413) {
+			if (object->flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_SLIDE | eSURFACE_ENEMYFLOOR | eSURFACE_THROWSUP)) {
 				result = TRUE;
 				if (this->owner->flags & FLAG_KNOCKED) {
 					this->position.y = object->point.y;
@@ -517,9 +517,9 @@ CManikin::CManikin(CMissionObject * owner) {
 	this->animation = ANIMATION_STAND;
 	this->phase = 0;
 	memset(this->queries, 0, sizeof(this->queries));
-	this->queries[0].mask = 0xBDFF;
-	this->queries[1].mask = 0xBDFF;
-	this->queries[2].mask = 0xBDFF;
+	this->queries[0].mask = eSURFACEMASK_ALL & ~(eSURFACE_NOSTANDING | eSURFACE_RAILS);
+	this->queries[1].mask = eSURFACEMASK_ALL & ~(eSURFACE_NOSTANDING | eSURFACE_RAILS);
+	this->queries[2].mask = eSURFACEMASK_ALL & ~(eSURFACE_NOSTANDING | eSURFACE_RAILS);
 	this->body.collider = g_collisionManager.createColliderSphere(&g_manikinSphere);
 	this->body.mask1 = 1 << eCOLLIDERTYPE_MANIKIN;
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;

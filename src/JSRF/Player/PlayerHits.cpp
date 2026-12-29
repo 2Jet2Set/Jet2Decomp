@@ -94,11 +94,11 @@ int CPlayer::MoveWallRide(int * out) {
 			TransformVertex(&points[3].x, &this->probePoints[26].x);
 			TransformVertex(&points[4].x, &this->probePoints[27].x);
 			PopMatrix();
-			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, 2.0f);
-			count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, 2.0f);
-			count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, 0x1124, 2.0f);
-			count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, 0x1124, 2.0f);
-			count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, 0x1124, 2.0f);
+			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, 2.0f);
+			count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, eSURFACEMASK_WALLS, 2.0f);
+			count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, eSURFACEMASK_WALLS, 2.0f);
+			count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, eSURFACEMASK_WALLS, 2.0f);
+			count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, eSURFACEMASK_WALLS, 2.0f);
 			if (count > 0) {
 				this->PushOut(&offset, contacts, count, NULL);
 				vSum(&moved[0], &points[0], &offset);
@@ -107,7 +107,7 @@ int CPlayer::MoveWallRide(int * out) {
 				vSum(&moved[3], &points[3], &offset);
 				vSum(&moved[4], &points[4], &offset);
 				vAdd(&pos, &offset);
-				UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, 0x1124, 2.0f);
+				UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, eSURFACEMASK_WALLS, 2.0f);
 				if (count2 > count) {
 					pos.x = next.x;
 					pos.y = next.y;
@@ -232,11 +232,11 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 		TransformVertex(&points[3].x, &this->probePoints[12].x);
 		TransformVertex(&points[4].x, &this->probePoints[13].x);
 		PopMatrix();
-		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
-		count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
+		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[2], &points[2], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[3], &points[3], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
+		count = this->SweepSphere(&this->bodyPoints[4], &points[4], 0, contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 		if (count > 0) {
 			this->PushOut(&ground, contacts, count, NULL);
 			vSum(&moved[0], &points[0], &ground);
@@ -245,7 +245,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 			vSum(&moved[3], &points[3], &ground);
 			vSum(&moved[4], &points[4], &ground);
 			vAdd(&pos, &ground);
-			UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
+			UINT count2 = this->SweepBody(&moved[0], &points[0], contacts, count, eSURFACEMASK_WALLS, this->stats->move[this->invincible].stepDistance);
 			if (count2 > count) {
 				pos.x = next.x;
 				pos.y = next.y;

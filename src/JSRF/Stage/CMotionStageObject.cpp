@@ -132,7 +132,7 @@ void CMotionStageObject::Exec0Default() {
 		this->alpha = 0xFF;
 		this->stateFrames = 0;
 		this->visibility = eMODELVISIBILITY_FULL;
-		this->query.mask = 0xF;
+		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			this->collider.parts->sphere.x = this->previous.x;
@@ -192,7 +192,7 @@ void CMotionStageObject::Exec0Default() {
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
 		g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
-		this->query.mask = 0xFFFF;
+		this->query.mask = eSURFACEMASK_ALL;
 		g_collisionManager.addQuery(&this->query, -1);
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
@@ -280,7 +280,7 @@ void CMotionStageObject::Exec1Default() {
 	case STATE_FALL:
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			void * found;
-			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->traceHits, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->traceHits, eSURFACEMASK_ALL, -1)) {
 				if (g_collisionManager.NearestContact(&this->traceHits, (void * *)&found)) {
 					SegmentObjectHit * contact = (SegmentObjectHit *)found;
 					this->position.x = contact->offset.x + this->position.x;
@@ -289,13 +289,13 @@ void CMotionStageObject::Exec1Default() {
 				} else {
 					SegmentStageHit * contact = (SegmentStageHit *)found;
 					this->position.x = contact->offset.x + this->position.x;
-					if (contact->flags & 3) {
+					if (contact->flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2)) {
 						this->position.y = FAbs(contact->offset.y) + this->position.y;
 					}
 					this->position.z = contact->offset.z + this->position.z;
 				}
 				for (UINT i = 0; i < this->query.results.stageResultCnt; i++) {
-					if (this->query.results.stageResults[i].flags & 3) {
+					if (this->query.results.stageResults[i].flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2)) {
 						this->velocity.x = 0.0f;
 						this->velocity.y = 0.0f;
 						this->velocity.z = 0.0f;

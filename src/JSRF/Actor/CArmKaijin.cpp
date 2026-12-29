@@ -270,7 +270,7 @@ void CArmKaijin::ResolveCollisions() {
 	if (state == STATE_EXTEND_ARM || state == STATE_EXTEND_ARM_TO_PLAYER) {
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			SegmentHits hits;
-			if (g_collisionManager.TraceSweptSphere(&this->query.results, &this->bounds[0], &this->bounds[1], 4.0f, &hits, 0xFFFF, 0, -1)) {
+			if (g_collisionManager.TraceSweptSphere(&this->query.results, &this->bounds[0], &this->bounds[1], 4.0f, &hits, eSURFACEMASK_ALL, 0, -1)) {
 				D3DVECTOR * point;
 				D3DVECTOR * normal;
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
@@ -316,7 +316,7 @@ void CArmKaijin::ResolveCollisions() {
 			walk[0] = this->owner->position;
 			walk[0].y = walk[0].y + 2.0f;
 			walk[1] = this->position;
-			if (g_collisionManager.TraceSegment(&this->query.results, &walk[0], &walk[1], &hits, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSegment(&this->query.results, &walk[0], &walk[1], &hits, eSURFACEMASK_ALL, -1)) {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					this->position = ((SegmentStageHit *)hit)->point;
 				} else {
@@ -553,7 +553,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	this->pose3 = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose1, 0, this->animation, 0.0f);
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0x13F;
+	this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_WALLRIDE | eSURFACE_CEILING;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_armKaijinBodySphere);
 	this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;

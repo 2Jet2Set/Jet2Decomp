@@ -432,7 +432,7 @@ void CFireKaijin::DropToGround() {
 		D3DVECTOR to = this->position;
 		to.y -= 1.0f;
 		SegmentHits probe;
-		if (g_collisionManager.TraceSegment(&this->floor.results, &from, &to, &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->floor.results, &from, &to, &probe, eSURFACEMASK_ALL, -1)) {
 			void * hit;
 			if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 				this->position = ((SegmentStageHit *)hit)->point;
@@ -503,9 +503,9 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->pose3 = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose1, 0, this->animation, 0.0f);
 	memset(&this->floor, 0, sizeof(this->floor));
-	this->floor.mask = 0x41B;
+	this->floor.mask = eSURFACEMASK_ENEMYFLOORS;
 	memset(&this->around, 0, sizeof(this->around));
-	this->around.mask = 0x824;
+	this->around.mask = eSURFACEMASK_ENEMYWALLS;
 	this->sphereRadius = 3.0f;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_fireKaijinSphere);
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;

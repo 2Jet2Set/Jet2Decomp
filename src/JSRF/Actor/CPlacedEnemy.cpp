@@ -105,7 +105,7 @@ CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Fla
 	this->savedPose = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->model->meshes, this->currentPose, 0, this->animation, 0.0f);
 	memset(&this->query, 0, sizeof(CollisionQuery));
-	this->query.mask = 0x41B;
+	this->query.mask = eSURFACEMASK_ENEMYFLOORS;
 	this->collider = NULL;
 	this->colliderTemplate = NULL;
 	this->sphereQuery.results = NULL;
@@ -783,7 +783,7 @@ void CPlacedEnemy::MoveAlongGround() {
 		if (!(this->flags & eMEMBERFLAG_THROWN)) {
 			to.y -= 1.0f;
 		}
-		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &out, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &from, &to, &out, eSURFACEMASK_ALL, -1)) {
 			if (g_collisionManager.NearestContact(&out, &hit) == 0) {
 				this->flags &= ~0x4000000;
 				this->target = ((SegmentStageHit *)hit)->point;

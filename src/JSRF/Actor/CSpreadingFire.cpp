@@ -43,7 +43,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	}
 	this->head++;
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0x3F;
+	this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_WALLRIDE;
 	for (int i = 0; i < 0x10; i++) {
 		this->spheres[i].collider = g_collisionManager.createColliderSphere(&g_flameSphere);
 		this->spheres[i].mask1 = 7;
@@ -75,7 +75,7 @@ void CSpreadingFire::AddFlame() {
 	D3DVECTOR * where;
 	SegmentHits probe;
 	if ((this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) &&
-	    g_collisionManager.TraceSegment(&this->query.results, &this->segmentFrom, &this->segmentTo, &probe, 0xFFFF, -1)) {
+	    g_collisionManager.TraceSegment(&this->query.results, &this->segmentFrom, &this->segmentTo, &probe, eSURFACEMASK_ALL, -1)) {
 		if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 			point = ((SegmentStageHit *)hit)->point;
 			normal = ((SegmentStageHit *)hit)->normal;

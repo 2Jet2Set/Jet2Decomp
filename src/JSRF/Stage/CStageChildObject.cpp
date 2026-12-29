@@ -125,7 +125,7 @@ void CStageChildObject::Exec0Default() {
 		this->alpha = 0xFF;
 		this->followFrame = 0;
 		this->visibility = eMODELVISIBILITY_FULL;
-		this->query.mask = 0xF;
+		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		this->frame = 0.0f;
 		break;
 	case STATE_REST:
@@ -229,7 +229,7 @@ void CStageChildObject::Exec0Default() {
 			this->previous.z = this->position.z;
 			if (!(this->data.flags & RECORD_PASSES)) {
 				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.w);
-				this->query.mask = 0xFFFF;
+				this->query.mask = eSURFACEMASK_ALL;
 				g_collisionManager.addQuery(&this->query, -1);
 			}
 			float reach = FAbs(this->radius * 0.7072136f);
@@ -299,7 +299,7 @@ void CStageChildObject::Exec1Default() {
 	case STATE_FLY:
 		if (!(this->data.flags & RECORD_PASSES)) {
 			if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
-				if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, 0xFFFF, -1)) {
+				if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, eSURFACEMASK_ALL, -1)) {
 					void * found;
 					if (!PickContact(&this->contacts, &found)) {
 						SegmentStageHit * contact = (SegmentStageHit *)found;

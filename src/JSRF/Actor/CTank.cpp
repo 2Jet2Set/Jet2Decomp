@@ -312,7 +312,7 @@ CTank::CTank(CMissionObject * owner) {
 	}
 	for (int i = 0; i < 4; i++) {
 		memset(&this->floors[i], 0, sizeof(this->floors[i]));
-		this->floors[i].mask = 0x43F;
+		this->floors[i].mask = eSURFACEMASK_ENEMYFLOORS | eSURFACE_WALL | eSURFACE_WALLRIDE;
 	}
 	this->sphereQueries[0].mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQueries[0].mask2 = 1 << eCOLLIDERTYPE_ENEMY;
@@ -869,8 +869,8 @@ void CTank::FollowFloor() {
 		onFloor[i] = 0;
 		void * found;
 		if ((this->floors[i].results.stageResultCnt > 0 || this->floors[i].results.objectResultCnt > 0) &&
-			g_collisionManager.TraceSphere(&this->floors[i].results, &this->corners[i], 8.0f, &lists, 0xFFFF, -1)) {
-			BOOL second = this->FindHitWithFlags(&lists, &found, 0x413);
+			g_collisionManager.TraceSphere(&this->floors[i].results, &this->corners[i], 8.0f, &lists, eSURFACEMASK_ALL, -1)) {
+			BOOL second = this->FindHitWithFlags(&lists, &found, eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_SLIDE | eSURFACE_ENEMYFLOOR);
 			if (found != NULL) {
 				float height;
 				if (!second) {
@@ -888,7 +888,7 @@ void CTank::FollowFloor() {
 					this->footFall[i] = this->params->fallStep;
 				}
 			}
-			second = this->FindHitWithFlags(&lists, &found, 0x24);
+			second = this->FindHitWithFlags(&lists, &found, eSURFACE_WALL | eSURFACE_WALLRIDE);
 			if (found != NULL) {
 				if (!second) {
 					vAdd(&sum, &((SegmentStageHit *)found)->offset);

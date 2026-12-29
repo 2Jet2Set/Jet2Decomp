@@ -41,21 +41,21 @@ CSquadEnemy::CSquadEnemy(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	}
 	this->flags = 0;
 	memset(&this->queries[0], 0, sizeof(CollisionQuery));
-	this->queries[0].mask = 0x41B;
+	this->queries[0].mask = eSURFACEMASK_ENEMYFLOORS;
 	memset(&this->queries[1], 0, sizeof(CollisionQuery));
-	this->queries[1].mask = 0x824;
+	this->queries[1].mask = eSURFACEMASK_ENEMYWALLS;
 	memset(&this->queries[2], 0, sizeof(CollisionQuery));
 	this->tag = -1;
 	this->point = -1;
 	this->bodyQuery.results = NULL;
 	this->tagFraction = 0.0f;
 	this->tagOffset = 0.0f;
-	this->queries[5].mask = 0x41B;
-	this->queries[4].mask = 0x41B;
-	this->queries[3].mask = 0x41B;
+	this->queries[5].mask = eSURFACEMASK_ENEMYFLOORS;
+	this->queries[4].mask = eSURFACEMASK_ENEMYFLOORS;
+	this->queries[3].mask = eSURFACEMASK_ENEMYFLOORS;
 	this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->bodyQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_KNOCKEDENEMY) | (1 << eCOLLIDERTYPE_BARRICADE);
-	this->queries[2].mask = 0x824;
+	this->queries[2].mask = eSURFACEMASK_ENEMYWALLS;
 }
 
 // Address: 0x000C7240
@@ -702,7 +702,7 @@ void CSquadEnemy::ClingToPlayer() {
 	this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_TOUCHED | eMEMBERFLAG_ATTACKS)) | eMEMBERFLAG_THROWN;
 	this->fall = -0.01f;
 	g_pointRegistry.SetPointEnabled(this->point, 1);
-	this->queries[1].mask &= 0xFFFFFBE4;
+	this->queries[1].mask &= ~eSURFACEMASK_ENEMYFLOORS;
 }
 
 // Address: 0x000C8140
@@ -886,7 +886,7 @@ found:
 	vAddProd(&this->nextPosition, direction, hit->depth + 1.0f);
 	this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES |
 		eMEMBERFLAG_TOUCHED | eMEMBERFLAG_ATTACKS)) | eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
-	this->queries[1].mask &= 0xFFFFFBE4;
+	this->queries[1].mask &= ~eSURFACEMASK_ENEMYFLOORS;
 	if (this->slot >= 0) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		if (player != NULL) {
@@ -968,7 +968,7 @@ void CSquadEnemy::HandleContacts() {
 		g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
 		this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES | eMEMBERFLAG_INPLACE)) |
 			eMEMBERFLAG_BOUNCED | eMEMBERFLAG_THROWN;
-		this->queries[1].mask &= 0xFFFFFBE4;
+		this->queries[1].mask &= ~eSURFACEMASK_ENEMYFLOORS;
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		this->model->Animate(this->pose1, 0.0f);
@@ -1069,7 +1069,7 @@ BOOL CSquadEnemy::TryGrabPlayer() {
 				this->fall = 0.0f;
 				this->speed = 0.0f;
 				g_pointRegistry.SetPointEnabled(this->point, 0);
-				this->queries[1].mask |= 0x41B;
+				this->queries[1].mask |= eSURFACEMASK_ENEMYFLOORS;
 				vCopy(&this->sweepTo, &this->position);
 				this->sweepTo.y += this->sweepTo.w;
 				return TRUE;

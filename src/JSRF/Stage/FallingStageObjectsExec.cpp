@@ -173,7 +173,7 @@ void CFallingStageObjects::Exec0Default() {
 			this->objects[i].alpha = 0xFF;
 			this->objects[i].fallFrames = 0;
 			this->objects[i].visibility = eMODELVISIBILITY_FULL;
-			this->objects[i].query.mask = 0xF;
+			this->objects[i].query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
@@ -377,7 +377,7 @@ void CFallingStageObjects::Exec1Default() {
 					hit = hit->next;
 				}
 				if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, 0xFFFF, -1)) {
+					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
 						CollisionPlane plane;
 						D3DVECTOR in;
 						D3DVECTOR out;

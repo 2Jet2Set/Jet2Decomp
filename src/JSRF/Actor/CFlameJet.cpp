@@ -35,7 +35,7 @@ CFlameJet::CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->tail = 0;
 	this->toggle = 1;
 	memset(&this->query, 0, sizeof(this->query));
-	this->query.mask = 0x3F;
+	this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP | eSURFACE_SLIDE | eSURFACE_WALLRIDE;
 	for (int i = 0; i < 0x10; i++) {
 		this->spheres[i].collider = g_collisionManager.createColliderSphere(&g_effectSphere);
 		this->spheres[i].mask1 = 7;
@@ -167,7 +167,7 @@ void CFlameJet::TestJetHit() {
 		SegmentHits probe;
 		segment[0] = this->effects[this->head].position;
 		segment[1] = this->effects[this->tail].position;
-		if (g_collisionManager.TraceSegment(&this->query.results, &segment[0], &segment[1], &probe, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSegment(&this->query.results, &segment[0], &segment[1], &probe, eSURFACEMASK_ALL, -1)) {
 			if (!(this->flags & 2)) {
 				void * hit;
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {

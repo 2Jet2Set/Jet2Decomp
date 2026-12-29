@@ -41,7 +41,7 @@ CRoboBomb::CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	memset(this->angles, 0, sizeof(this->angles));
 	memset(&this->query, 0, sizeof(this->query));
 	this->radius = 4.0f;
-	this->query.mask = 0xC3F;
+	this->query.mask = eSURFACEMASK_ENEMYFLOORS | eSURFACEMASK_ENEMYWALLS;
 }
 
 // Address: 0x000EB390
@@ -74,7 +74,7 @@ void CRoboBomb::PutQueryBox() {
 void CRoboBomb::MoveOutOfContact() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits hits;
-		if (g_collisionManager.TraceSphere(&this->query.results, &this->corner, this->radius, &hits, 0xFFFF, -1)) {
+		if (g_collisionManager.TraceSphere(&this->query.results, &this->corner, this->radius, &hits, eSURFACEMASK_ALL, -1)) {
 			float nearest = 1000.0f;
 			SegmentStageHit * best = NULL;
 			int kind = 0;

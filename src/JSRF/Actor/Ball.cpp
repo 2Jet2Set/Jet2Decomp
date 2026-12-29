@@ -111,7 +111,7 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF);
 	this->shadowModel = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_SHADOWMODEL, 0);
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
-	this->movementQuery.mask = 0xFFFF;
+	this->movementQuery.mask = eSURFACEMASK_ALL;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_ballCollider);
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_BALL;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
@@ -136,7 +136,7 @@ void CBall::ResolveCollision() {
 	BOOL isStageHit;
 	BOOL found = FALSE;
 	if ((this->movementQuery.results.stageResultCnt > 0 || this->movementQuery.results.objectResultCnt > 0) &&
-	    g_collisionManager.TraceSweptSphere(&this->movementQuery.results, &this->prevPosition, &this->position, 3.5f, &probe, 0xFFFF, 0, -1)) {
+	    g_collisionManager.TraceSweptSphere(&this->movementQuery.results, &this->prevPosition, &this->position, 3.5f, &probe, eSURFACEMASK_ALL, 0, -1)) {
 		isStageHit = g_collisionManager.NearestContact(&probe, &hit) == 0;
 		found = TRUE;
 	}
@@ -268,7 +268,7 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 		this->position = hit->point;
 		vAddProd(&this->position, &hit->normal, 3.6f);
 		normal = hit->normal;
-		if (hit->flags & 0x200) {
+		if (hit->flags & eSURFACE_NOSTANDING) {
 			canRest = FALSE;
 			if (vDot(&up, &normal) >= 0.999f) {
 				normal.x = g_fRng.get() * 0.1f + normal.x;
@@ -281,7 +281,7 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 		this->position = hit->point;
 		vAddProd(&this->position, &hit->normal, 3.6f);
 		normal = hit->normal;
-		if (hit->flags & 0x200) {
+		if (hit->flags & eSURFACE_NOSTANDING) {
 			canRest = FALSE;
 			if (vDot(&up, &normal) >= 0.999f) {
 				normal.x = g_fRng.get() * 0.1f + normal.x;

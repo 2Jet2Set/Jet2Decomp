@@ -124,7 +124,7 @@ void CKnockableObject::Exec0Default() {
 		this->alpha = 0xFF;
 		this->slideFrames = 0;
 		this->visibility = eMODELVISIBILITY_FULL;
-		this->query.mask = 0xF;
+		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		this->depth = 0.0f;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
@@ -261,7 +261,7 @@ void CKnockableObject::Exec1Default() {
 	case 3:
 	case 4: {
 		void * found;
-		if ((this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) && g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->hits, 0xFFFF, -1)) {
+		if ((this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) && g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->hits, eSURFACEMASK_ALL, -1)) {
 			if (g_collisionManager.NearestContact(&this->hits, (void * *)&found)) {
 				this->position.x = ((SegmentObjectHit *)found)->offset.x + this->position.x;
 				this->position.y = ((SegmentObjectHit *)found)->offset.y + this->position.y;
@@ -272,7 +272,7 @@ void CKnockableObject::Exec1Default() {
 				this->position.z = ((SegmentStageHit *)found)->offset.z + this->position.z;
 			}
 			for (UINT i = 0; i < this->query.results.stageResultCnt; i++) {
-				if (this->query.results.stageResults[i].flags & 3) {
+				if (this->query.results.stageResults[i].flags & (eSURFACE_FLOOR | eSURFACE_FLOOR2)) {
 					this->state = STATE_REST;
 				}
 			}

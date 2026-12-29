@@ -63,7 +63,7 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	this->shape = &g_harrierCollider;
 	this->objectCollision.collision = this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	memset(&this->floor, 0, sizeof(this->floor));
-	this->floor.mask = 0x43F;
+	this->floor.mask = eSURFACEMASK_ENEMYFLOORS | eSURFACE_WALL | eSURFACE_WALLRIDE;
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {

@@ -156,7 +156,7 @@ BOOL CMissionGeometry::IsPlayerReachable() {
 // Address: 0x000C1670
 // Status: matching
 BOOL CMissionGeometry::IsWallFlags(UINT flags) {
-	if ((flags & 0x24) == 0 && (flags & 0x800) == 0) {
+	if ((flags & (eSURFACE_WALL | eSURFACE_WALLRIDE)) == 0 && (flags & eSURFACE_ENEMYWALL) == 0) {
 		return FALSE;
 	}
 	return TRUE;

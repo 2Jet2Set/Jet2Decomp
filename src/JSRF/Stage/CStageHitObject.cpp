@@ -339,7 +339,7 @@ void CStageHitObject::UpdateKnocked() {
 		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->alpha = 0xFF;
-		this->query.mask = 0xF;
+		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
 		this->collider.parts->sphere.z = this->previous.z;
@@ -538,7 +538,7 @@ void CStageHitObject::UpdateFixed() {
 		this->depth = 0.0f;
 		this->state = STATE_REST;
 		this->alpha = 0xFF;
-		this->query.mask = 0xF;
+		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
 		this->collider.parts->sphere.z = this->previous.z;
@@ -596,7 +596,7 @@ void CStageHitObject::ResolveContact() {
 			D3DVECTOR in;
 			D3DVECTOR out;
 			void * found;
-			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, 0xFFFF, -1)) {
+			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, eSURFACEMASK_ALL, -1)) {
 				if (!PickContact(&this->contacts, &found)) {
 					SegmentStageHit * contact = (SegmentStageHit *)found;
 					MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
