@@ -3,7 +3,7 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of CStageCarObject.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
-UNUSED(325) NOP16 NOP1 END
+UNUSED(325) NOP16 NOP8 NOP2 END
 UNUSED(326) REL(326) NOP8 NOP4 NOP1 END
 UNUSED(327) REL(327) REL(327) REL(327) NOP256 NOP128 NOP64 NOP32 NOP16 NOP8 NOP2 NOP1 END
 UNUSED(328) REL(328) REL(328) REL(328) NOP256 NOP32 NOP16 NOP8 END

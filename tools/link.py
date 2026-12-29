@@ -28,29 +28,29 @@ GENERATED_TAIL = (0x186BA0, 0x18CB30)   # .text$x up to the end of .text$yd in t
 SEARCH = ('cri', 'xapilib', 'd3d8', 'dsound', 'xgraphics', 'xboxkrnl', 'sse', 'math', 'graphics', 'drawing', 'curves', 'input',
           'dinput', 'sound', 'riff', 'memstream', 'stream', 'event', 'thread', 'libcmt', 'libcpmt', 'uuid')
 # MUSASHI is a library for each component: the image has the objects of each in one run, which one library's search, that
-# loads what the game names before what those members name, does not give. A file that no line names is the graphics
-# library's
+# loads what the game names before what those members name, does not give.
 COMPONENTS = {
+    'graphics': 'DeviceCaps DeviceLights DeviceSetup GraphicsInitialize MGameGL',
     'math': 'CollisionPlane MMath MMatrix MatrixAngles MatrixQuaternions MatrixStack',
     'drawing': 'DrawObjects MeshLists QuadDrawing ShadowVolumes Tangents',
     'curves': 'CurveFactory Curves LinearCurve',
-    'input': """CControllerItem CInputDevice CInputTracker CMGameInput8 Controller DeviceObject InputManager InputManagerFactory
-        InputStateTables""",
-    'dinput': 'CDirectInput8 CDirectInput8Factory CGamepad InputEntryPoints',
-    'sound': """CMGameSound8 CPositionNotifier CSoundBuffer CStreamSound SoundBufferPlayback SoundFactoryFunctions SoundManager
+    'input': """CControllerItem CInputDevice CInputTracker CMGameInput8 Controller DeviceObject
+        InputManagerFactory InputStateTables""",
+    'dinput': 'CDirectInput8 CDirectInput8Factory CGamepad',
+    'sound': """CMGameSound8 CPositionNotifier CSoundBuffer CStreamSound SoundBufferPlayback SoundManager
         SoundSystemFactory StreamSoundControl StreamSoundOpen StreamSoundRelease""",
-    'riff': 'CWave RiffEntryPoints RiffFileFactory RiffReader',
-    'memstream': 'CMemStream MemStreamEntryPoints MemStreamFactory',
-    'stream': 'AsyncFile CMFile2 CWindowedStream FileStream LoopingStream StreamFactory StreamFactoryEntries',
-    'event': 'CEventGroup Event EventEntryPoints EventFactory EventFactoryCreate',
-    'thread': 'AlertableThreadEvents CAlertableThread Thread ThreadEntryPoints ThreadFactory',
+    'riff': 'CWave RiffFileFactory RiffReader',
+    'memstream': 'CMemStream MemStreamFactory',
+    'stream': 'AsyncFile CMFile2 CWindowedStream FileStream LoopingStream StreamFactory',
+    'event': 'CEventGroup Event EventFactory',
+    'thread': 'AlertableThreadEvents CAlertableThread Thread ThreadFactory',
 }
 # SseHelpers lies behind the runtime, so the search met it a round after MUSASHI's members that call it: a library of
 # its own, named ahead of MUSASHI's. xstring is the C++ library's one member.
 FOLDERS = (('CRI/', 'cri'), ('XDK/Xapi/', 'xapilib'), ('XDK/Usb/', 'xapilib'), ('XDK/Xpp/', 'xapilib'), ('XDK/D3D/', 'd3d8'),
            ('XDK/DSound/', 'dsound'), ('XDK/XGraphics/', 'xgraphics'), ('MUSASHI/SseHelpers.cpp', 'sse'),
            *((f'MUSASHI/{name}.', library) for library, names in COMPONENTS.items() for name in names.split()),
-           ('MUSASHI/', 'graphics'), ('XDK/CRT/xstring.cpp', 'libcpmt'), ('XDK/CRT/', 'libcmt'), ('XDK/Uuid/', 'uuid'))
+           ('XDK/CRT/xstring.cpp', 'libcpmt'), ('XDK/CRT/', 'libcmt'), ('XDK/Uuid/', 'uuid'))
 # Data-only objects that the data around them misplaces, each behind the object whose constants their strings follow in
 # .rdata (a constant claimed at its literal's address, or an object whose own data is only .bss, misleads the rule).
 # nlsdata2 follows _stricmp and heapinit follows strchr: the empty paragraph-aligned .data of each pads the words ahead of

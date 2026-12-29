@@ -177,33 +177,4 @@ struct CWave {
 	DWORD unused_0x24;                 // 0x24
 };
 
-extern LONG g_memStreamLockCount;          // [.data] the number of locks of the class factory CMemStreamFactory
-extern const IID CLSID_MemStream;        // the class id of CMemStream
-
-// ---- the class factory CMemStreamFactory (vtable 0x001E3E80) ----
-
-struct CMemStreamFactory {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
-	virtual ULONG __stdcall Release() {                                         // 0x001664D0, the one body of every class factory
-		if (_InterlockedDecrement((long *)&refCnt) == 0) {
-			delete this;
-			return 0;
-		}
-		return refCnt;
-	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
-	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
-	virtual ~CMemStreamFactory();                                                    // 0x00174960 scalar deleting destructor
-
-	CMemStreamFactory();
-
-	IUnknown * outer;
-	ULONG refCnt;
-};
-
-HRESULT __stdcall CreateMemStream(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall GetMemStreamClassObject(REFCLSID clsid, REFIID riid, void * * ppv);
-HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv);
-
 #endif

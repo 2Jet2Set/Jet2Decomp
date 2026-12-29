@@ -1,8 +1,7 @@
 /* JSRF Decompilation: MUSASHI/CWave.cpp
-MUSASHI, object 0x00173010-0x00174C11: the wave file reader of the sound library; see
-CWave.hpp. This file holds the file reader CMRIFFFile, the wave CWave, the chunk
-class CRiffChunk, the class factory CMemStreamFactory of the next object and the entry points that
-construct that factory.
+MUSASHI, 0x00173010-0x001730DF: the wave file reader of the sound library; see
+CWave.hpp. This file holds the first members of the file reader CMRIFFFile; the rest of the three classes
+is RiffReader.cpp.
 
 The functions of the file reader that forward to the file object (+0x0C) or to the chunk tree
 (+0x10) return CO_E_NOTINITIALIZED when the pointer is not set. The chunk class keeps its children
@@ -46,3 +45,15 @@ HRESULT __stdcall BuildChunkTree(CMRIFFFile * reader) {
 	root->Release();
 	return hr;
 }
+
+// Address: 0x001E3CF0
+extern const IID IID_CWave = { 0x588211a3, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+
+// Address: 0x001E3D00
+extern const IID IID_CRiffChunk = { 0x588211a2, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+
+// Address: 0x001E3D10
+extern const IID IID_CMRIFFFile = { 0x588211a1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x00, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+
+// Address: 0x001E3D20
+extern const IID CLSID_MRIFFFile = { 0x588211a0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x00, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };

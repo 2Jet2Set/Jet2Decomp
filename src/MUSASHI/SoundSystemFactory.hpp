@@ -1,11 +1,11 @@
 /* JSRF Decompilation: MUSASHI/SoundSystemFactory.hpp
-Declarations for SoundSystemFactory.cpp (MUSASHI, 0x00167E70-0x0016B71F): the class factory and
-the sound system of the library. CMGameSound8 (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) owns a vector of
+MUSASHI, 0x00167E70-0x0016B71F: the sound system of the library (its class factory is SoundSystemFactory.cpp's
+own). CMGameSound8 (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) owns a vector of
 sound managers, and creates them (slot 4) and forwards its slots to them; the manager
-ISoundSystem (vtable 0x001E3B00, 36 slots) of a DirectSound is the second half of the file.
+ISoundSystem (vtable 0x001E3B00, 36 slots) of a DirectSound follows.
 
 The objects are COM style: the methods are __stdcall members (the object is the first
-stack argument). The factory, the sound system (two bases, two vtables) and the manager are
+stack argument). The sound system (two bases, two vtables) and the manager are
 classes with virtual functions in slot order, so the compiler emits their vtables and the
 adjustor thunks of the sound system's second vtable.
 The manager: +0x0C holds the IDirectSound it was initialized with (0 before). +0x10 is a vector of the
@@ -103,44 +103,13 @@ struct CSoundManager {
 
 extern const IID CLSID_MGameSound8;
 
-HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall GetSoundClassObject(REFCLSID clsid, REFIID riid, void * * out);
-HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer);
-extern LONG g_soundLockCount;       // the number of locks of the class factory
 extern LONG g_libraryObjectCount;     // the number of the library's objects alive (each object counts itself)
 
 void * __cdecl operator new[](size_t);
 void __cdecl operator delete[](void *);
 
 struct CMGameSound8;
-
-// The factory of the sound system (vtable 0x001E38E4: QueryInterface 0x00179350, AddRef
-// 0x00177FE0, Release 0x001664D0, CreateInstance 0x00167E90, LockServer 0x00167FA0, scalar
-// deleting destructor 0x00167E70). Virtual functions in slot order, so the compiler emits the
-// vtable as data with its relocations. QueryInterface and AddRef are shared library bodies
-// (QueryInterface only declared); Release is the one body of
-// every class factory (0x001664D0, claimed in CDirectInput8Factory.cpp), defined here inline as the
-// same code. The scalar deleting destructor is generated (the destructor has nothing to do).
-struct CMGameSound8Factory {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
-	virtual ULONG __stdcall Release() {
-		if (_InterlockedDecrement((long *)&refCnt) == 0) {
-			delete this;
-			return 0;
-		}
-		return refCnt;
-	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // 0x00167E90 CreateInstance
-	virtual HRESULT __stdcall LockServer(BOOL lock);                              // 0x00167FA0 LockServer
-	virtual ~CMGameSound8Factory();                                                  // 0x00167E70 scalar deleting destructor
-
-	CMGameSound8Factory();
-
-	DWORD reserved;         // 0x04, zero, never read
-	ULONG refCnt;         // 0x08
-};
 
 // The vector of the sound managers of CMGameSound8 (Dinkumware's std::vector with an empty
 // allocator at +0); this instance has its own _Xlen, _Insert_n and resize in this object.

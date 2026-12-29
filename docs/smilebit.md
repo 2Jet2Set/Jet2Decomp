@@ -123,8 +123,8 @@ A slot that only a second interface declares, such as `GetBuffer` of CMemStream'
 sound system's `QueryDirectSound` (0x168400), is pure in the interface and overridden in the class. VC7 compiles the
 override with `this` at the interface and reaches the members at `this - 4`, with no adjustor thunk.
 
-Each class factory is two objects: the factory itself, and the object that makes the instances and holds the entry
-points. Each server's class object defines its object count with its lock count right behind it, the `g_cObj` and
+Each component has one object for its class factory: the names and ids of the class, the static functions that make the
+instances, the factory, whose constructor, destructor and IUnknown stand in the class, and the entry points. Each server's class object defines its object count with its lock count right behind it, the `g_cObj` and
 `g_cLock` pair that COM servers of the time declared. `LockServer` counts in a lock word of the factory object just
 ahead of it, so the lock count is never referenced.
 

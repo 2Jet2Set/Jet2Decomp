@@ -2,8 +2,7 @@
 Declarations for CStreamSound.cpp (MUSASHI, 0x0016FD10-0x0017300F): the stream sound object
 CStreamSound (vtable 0x001E3C08, 30 slots), the sibling of the sound object CSoundBuffer
 (CSoundBuffer.hpp) for sources that are streamed into a buffer two regions at a time, then
-the position notifier CPositionNotifier (vtable 0x001E3C80) and the class factory CMRIFFFileFactory
-(vtable 0x001E3CD8).
+the position notifier CPositionNotifier (vtable 0x001E3C80).
 */
 
 #ifndef CSTREAMSOUND_HPP
@@ -13,9 +12,7 @@ the position notifier CPositionNotifier (vtable 0x001E3C80) and the class factor
 
 #pragma intrinsic(_InterlockedIncrement)
 
-extern LONG g_riffLockCount;                 // [.data] the number of locks of the class factory CMRIFFFileFactory
 extern const IID IID_CPositionNotifier;
-extern const IID CLSID_MRIFFFile;        // the class id of the library (DllGetClassObject)
 
 // ---- the position notifier CPositionNotifier (the inner object of CStreamSound) ----
 
@@ -180,32 +177,6 @@ typedef char check2_0x720[MEMBER_OFFSET(CStreamSound, filter) == 0x720 ? 1 : -1]
 typedef char check2_0x838[MEMBER_OFFSET(CStreamSound, notifier) == 0x838 ? 1 : -1];
 typedef char check2_Desc[sizeof(SoundDesc) == 0x23C ? 1 : -1];
 
-// ---- the class factory CMRIFFFileFactory ----
-
-struct CMRIFFFileFactory {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
-	virtual ULONG __stdcall Release() {                                         // 0x001664D0, the one body of every class factory
-		if (_InterlockedDecrement((long *)&refCnt) == 0) {
-			delete this;
-			return 0;
-		}
-		return refCnt;
-	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
-	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
-	virtual ~CMRIFFFileFactory();                                                   // 0x00172C70 scalar deleting destructor
-
-	CMRIFFFileFactory();
-
-	DWORD reserved;
-	ULONG refCnt;
-};
-
-// The two classes the factory makes (constructors in the next objects)
 #include "CWave.hpp"
-
-HRESULT __stdcall CreateRiffFile(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall CreateWave(IUnknown * outer, IUnknown * * out);
 
 #endif

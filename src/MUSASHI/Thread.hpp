@@ -1,7 +1,7 @@
 /* JSRF Decompilation: MUSASHI/Thread.hpp
 Declarations for Thread.cpp (MUSASHI, 0x0017A9B0-0x0017B8AF): the thread object of the
 sound library, vtable 0x001E41D8 (13 slots, 0x50 bytes), the first class made by the class
-factory CMThreadFactory (ThreadFactory.hpp), with the Dinkumware helpers of its vector.
+factory CMThreadFactory (ThreadFactory.cpp), with the Dinkumware helpers of its vector.
 
 The object owns a thread (the handle at +0x0C), a critical section (+0x20), an event object
 that it asks for the handle to wait on (+0x3C, class CMEvent) and a vector of event

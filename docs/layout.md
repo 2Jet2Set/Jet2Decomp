@@ -65,8 +65,8 @@ The compiler's front end hands the back end the function bodies in one order:
   the `.cpp`. CTargetMarker's action constructor, unused but written in the class as CExplosion's is, holds `??_G`
   behind the destructor its `.cpp` defines first. A destructor defined first in the `.cpp` with nothing in the class
   keeps `??_G` in place, and an unused constructor written in the class sends `??_G` to the waiting list, where it waits
-  for the `.cpp`'s destructor. MUSASHI's factories declare their constructors in the class and define them inline in
-  the object that makes the factory.
+  for the `.cpp`'s destructor. MUSASHI's factories define `CreateInstance` and `LockServer` inline below the class for
+  the same reason: in the class body they come out ahead of `??_G`.
 - A constructor or destructor that only the compiler writes sits right behind its first user (`??_G` first, then the
   implicit destructor), and later users find it already made. A member whose type has a constructor gives every struct
   holding it one: `D3DXVECTOR3() {}` in d3dx8math.h gives `DS3DLISTENER` and `DS3DLISTENERPARAMS` implicit
@@ -171,9 +171,9 @@ Padding a unit with unused declarations after its includes moves no function.
   `/Ob1`.
 - Under `/Ob2` (MUSASHI's sound and input library) a plain destructor is expanded in `??_G`, and the link throws its
   own copy away, so only the order shows it. Compiled at its place and first to store the vtable, it puts `??_G` right
-  behind it (0x176D30, and behind `Release` in the factories 0x1664D0, 0x167E70 and 0x176150). Behind the constructor,
-  it makes `??_G` wait a pass (0x1655A0, 0x166CA0). In the class or `inline` it's compiled behind `??_G` and not
-  expanded, under either flag.
+  behind it (0x176D30). Behind the constructor, it makes `??_G` wait a pass (0x1655A0, 0x166CA0). In the class or
+  `inline` it's compiled behind `??_G` and not expanded, under either flag, except for an empty one in the class: the
+  factories' is expanded and leaves no copy (0x167E70, 0x176150).
 - A destructor defined right behind the constructor waits for the `??_G` that calls it, and comes out where the image
   has it (gpdsp). A destructor that calls a member defined behind it waits for that member, and `??_G`, behind the
   constructor, waits for the destructor, so a file written constructor, destructor, members takes three passes. A
@@ -283,7 +283,7 @@ What shows one object:
   original's size.
 - A function claimed in one file lying among the other file's functions, nearly always a waiting `??_G`. Join the
   constructor and destructor first. CEndingPictures, CLensFlare, CArmKaijin, the ADX stream manager, CSoundSources and
-  five MUSASHI class factories are whole this way.
+  MUSASHI's class factories are whole this way.
 - A constructor that waits for a member defined behind it: CCharacterSelectOverlay at 0x11AC40 (InitCells),
   CGraffitiCreator at 0x127E60, and CStageObjectManager with CStageSpawnGroup at 0xBAC20 (an inline member that frees
   the manager's slots).
@@ -529,9 +529,8 @@ the block where it is whichever copy is kept, and differ only in that operand; j
 3 of 134 sets wrong. The original's extra entries can only be unused functions with unwind code, and no
 single entry or pair of entries gives every set. The `src/*/unwind_*.cpp` files hold naked functions of the needed keys
 in section `.text$x`, with `// LinkBefore:`: (3,18) and (3,22) ahead of ActMan, (3,27) ahead of CCopSpawnView, (4,32)
-ahead of BestScoreRow, and (3,25) ahead of GraffitiPicker. MemStreamEntryPoints, a library member, includes its (3,25)
-as `unwind_MemStreamEntryPoints.h`. An entry swapped for a nameless one
-is no twin, and its set falsely looks solved.
+ahead of BestScoreRow, and (3,25) ahead of GraffitiPicker. MemStreamFactory, a library member, includes its (3,25)
+as `unwind_MemStreamFactory.h`. An entry swapped for a nameless one is no twin, and its set falsely looks solved.
 
 Of the libraries the game links, only libcpmt has unwind blocks at all (its string.obj holds the two the tree has), and
 in the XDK's libraries every block follows its function. The June 2001 linker keeps the same copies in every set and

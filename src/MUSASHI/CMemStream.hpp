@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CMemStream.hpp
 Declarations for CMemStream.cpp (MUSASHI, from 0x00174C20): the memory stream of the sound
-library, the object that the class factory CMemStreamFactory (CWave) makes.
+library, the object that the class factory CMemStreamFactory (MemStreamFactory.cpp) makes.
 
 It is a COM style object with two bases: the stream interface of 18 slots (vtable 0x001E3EA8, the
 primary base, at +0) and a second interface of four slots (vtable 0x001E3E98, at +4) that hands out

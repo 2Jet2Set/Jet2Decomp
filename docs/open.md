@@ -290,10 +290,9 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and
   one-instruction bodies that each caller's class declares as its own member (the managers' SetMember* functions,
   CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange, `_NoOp`),
-  the QueryInterface copies of the class factories, `_CallMemberFunction0`, the `std::string` and `logic_error` names,
-  AddCarToGroup, Clear, CGridCursor::SetState, ResetShadowColour (its caller pushes an
-  argument the definition doesn't take), SetWindowExitName (its third argument runs into
-  CMissionWindow::SetMarkerPart), and heap.c's Rtl critical section pointers (the `dllimport` form changes
+  `_CallMemberFunction0`, the `std::string` and `logic_error` names, AddCarToGroup, Clear, CGridCursor::SetState,
+  ResetShadowColour (its caller pushes an argument the definition doesn't take), SetWindowExitName (its third argument
+  runs into CMissionWindow::SetMarkerPart), and heap.c's Rtl critical section pointers (the `dllimport` form changes
   RtlAllocateHeap). 0x113E90 reaches the graffiti soul list's head through 0x43700, which lies in the list's own object
   and is called with ecx holding the list, so it is probably the list's getter, kept by the fold.
 

@@ -3,4 +3,4 @@
 // Layout: stand-in (unused functions the linker's sort of identical functions counts ahead of HayashiAnimations.cpp; docs/layout.md, "The fold")
 #include "../../fold.h"
 
-UNUSED(480) REL(480) REL(480) NOP32 END
+UNUSED(480) REL(480) REL(480) NOP16 NOP2 END

@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import link  # noqa: E402
 import truth  # noqa: E402
 import tryv  # noqa: E402
 
@@ -132,6 +133,13 @@ def test_no_guessed_names():
             text = p.read_text(encoding='utf-8', errors='replace')
             found += [f'{p.name}:{i}' for i, l in enumerate(text.splitlines(), 1) if guess.search(l)]
     assert not found, found[:10]
+
+
+def test_components():
+    """Every MUSASHI file has its library, and every name in COMPONENTS has its file."""
+    files = {p.stem for p in (ROOT / 'src/MUSASHI').iterdir() if p.suffix in ('.cpp', '.asm')}
+    named = [name for names in link.COMPONENTS.values() for name in names.split()] + ['SseHelpers']
+    assert sorted(files) == sorted(named), sorted(files ^ set(named))
 
 
 def main():
