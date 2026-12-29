@@ -240,9 +240,9 @@ BOOL CPointWalker::FindHitWithFlags(SegmentHits * lists, void ** found, DWORD ma
 	}
 	for (UINT i = 0; i < lists->objectCnt; i++) {
 		SegmentObjectHit * record = &lists->object[i];
-		if ((mask & record->tri.flags) && record->tri.distance < best) {
+		if ((mask & record->flags) && record->distance < best) {
 			second = TRUE;
-			best = record->tri.distance;
+			best = record->distance;
 			*found = record;
 		}
 	}

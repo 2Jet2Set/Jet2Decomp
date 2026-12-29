@@ -299,9 +299,9 @@ void CMotionStageObject::Exec1Default() {
 			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->traceHits, 0xFFFF, -1)) {
 				if (g_collisionManager.NearestContact(&this->traceHits, (void * *)&found)) {
 					SegmentObjectHit * contact = (SegmentObjectHit *)found;
-					this->position.x = contact->tri.offset.x + this->position.x;
-					this->position.y = FAbs(contact->tri.offset.y) + this->position.y;
-					this->position.z = contact->tri.offset.z + this->position.z;
+					this->position.x = contact->offset.x + this->position.x;
+					this->position.y = FAbs(contact->offset.y) + this->position.y;
+					this->position.z = contact->offset.z + this->position.z;
 				} else {
 					SegmentStageHit * contact = (SegmentStageHit *)found;
 					this->position.x = contact->offset.x + this->position.x;

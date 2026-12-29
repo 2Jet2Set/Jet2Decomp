@@ -267,9 +267,9 @@ void CKnockableObject::Exec1Default() {
 		void * found;
 		if ((this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) && g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->hits, 0xFFFF, -1)) {
 			if (g_collisionManager.NearestContact(&this->hits, (void * *)&found)) {
-				this->position.x = ((SegmentObjectHit *)found)->tri.offset.x + this->position.x;
-				this->position.y = ((SegmentObjectHit *)found)->tri.offset.y + this->position.y;
-				this->position.z = ((SegmentObjectHit *)found)->tri.offset.z + this->position.z;
+				this->position.x = ((SegmentObjectHit *)found)->offset.x + this->position.x;
+				this->position.y = ((SegmentObjectHit *)found)->offset.y + this->position.y;
+				this->position.z = ((SegmentObjectHit *)found)->offset.z + this->position.z;
 			} else {
 				this->position.x = ((SegmentStageHit *)found)->offset.x + this->position.x;
 				this->position.y = ((SegmentStageHit *)found)->offset.y + this->position.y;

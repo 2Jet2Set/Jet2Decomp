@@ -397,17 +397,17 @@ void CFallingStageObjects::Exec1Default() {
 							SegmentObjectHit * contact = (SegmentObjectHit *)found;
 							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
-								in.x = this->objects[i].velocity.x + contact->tri.point.x;
-								in.y = this->objects[i].velocity.y + contact->tri.point.y;
-								in.z = this->objects[i].velocity.z + contact->tri.point.z;
+								in.x = this->objects[i].velocity.x + contact->point.x;
+								in.y = this->objects[i].velocity.y + contact->point.y;
+								in.z = this->objects[i].velocity.z + contact->point.z;
 								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
-								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->tri.point.x;
-								this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity) + in.y) - contact->tri.point.y;
-								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->tri.point.z;
+								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
+								this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity) + in.y) - contact->point.y;
+								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;
 							}
-							this->objects[i].position.x = contact->tri.offset.x + this->objects[i].position.x;
-							this->objects[i].position.y = contact->tri.offset.y + this->objects[i].position.y;
-							this->objects[i].position.z = contact->tri.offset.z + this->objects[i].position.z;
+							this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;
+							this->objects[i].position.y = contact->offset.y + this->objects[i].position.y;
+							this->objects[i].position.z = contact->offset.z + this->objects[i].position.z;
 						} else {
 							SegmentStageHit * contact = (SegmentStageHit *)found;
 							MakePlane((float *)&plane, (float *)&contact->vertices[0], (float *)&contact->vertices[1], (float *)&contact->vertices[2]);

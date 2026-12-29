@@ -192,8 +192,8 @@ void CProjectile::PushOutOfStage() {
 				this->hitNormal = record->normal;
 			} else {
 				SegmentObjectHit * record = (SegmentObjectHit *)hit;
-				vAdd(&this->position, &record->tri.offset);
-				this->hitNormal = record->tri.normal;
+				vAdd(&this->position, &record->offset);
+				this->hitNormal = record->normal;
 			}
 			if (this->stageFrames > 120) {
 				this->state = 1;

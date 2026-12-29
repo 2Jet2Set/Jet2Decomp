@@ -885,8 +885,8 @@ void CTank::FollowFloor() {
 					height = stage->offset.y;
 				} else {
 					SegmentObjectHit * object = (SegmentObjectHit *)found;
-					vSum(&feet[i], &this->corners[i + 4], &object->tri.offset);
-					height = object->tri.offset.y;
+					vSum(&feet[i], &this->corners[i + 4], &object->offset);
+					height = object->offset.y;
 				}
 				this->footFall[i] = height;
 				onFloor[i] = 1;
@@ -899,7 +899,7 @@ void CTank::FollowFloor() {
 				if (!second) {
 					vAdd(&sum, &((SegmentStageHit *)found)->offset);
 				} else {
-					vAdd(&sum, &((SegmentObjectHit *)found)->tri.offset);
+					vAdd(&sum, &((SegmentObjectHit *)found)->offset);
 				}
 				count++;
 			}

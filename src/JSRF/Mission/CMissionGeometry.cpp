@@ -353,8 +353,8 @@ BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * conta
 		}
 	}
 	for (UINT i = 0; i < contacts->objectCnt; i++) {
-		if ((contacts->object[i].tri.flags & mask) != 0 && contacts->object[i].tri.distance < nearest) {
-			nearest = contacts->object[i].tri.distance;
+		if ((contacts->object[i].flags & mask) != 0 && contacts->object[i].distance < nearest) {
+			nearest = contacts->object[i].distance;
 			found = &contacts->object[i];
 			kind = 2;
 			objectHit = 1;
@@ -370,7 +370,7 @@ BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * conta
 	if (kind == 1) {
 		offset = ((SegmentStageHit *)found)->offset;
 	} else {
-		offset = ((SegmentObjectHit *)found)->tri.offset;
+		offset = ((SegmentObjectHit *)found)->offset;
 	}
 	D3DVECTOR average;
 	average = offset;
@@ -391,9 +391,9 @@ BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * conta
 		}
 	}
 	for (UINT i = 0; i < contacts->objectCnt; i++) {
-		if ((contacts->object[i].tri.flags & mask) != 0 && found != &contacts->object[i]) {
+		if ((contacts->object[i].flags & mask) != 0 && found != &contacts->object[i]) {
 			D3DVECTOR other;
-			vNormalized(&other, &contacts->object[i].tri.offset);
+			vNormalized(&other, &contacts->object[i].offset);
 			float dot = vDot(&other, &average);
 			float weight;
 			if (dot > 0.0f) {
@@ -401,7 +401,7 @@ BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * conta
 			} else {
 				weight = 1.0f;
 			}
-			vAddProd(out, &contacts->object[i].tri.offset, weight);
+			vAddProd(out, &contacts->object[i].offset, weight);
 		}
 	}
 	return objectHit;

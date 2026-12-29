@@ -362,13 +362,13 @@ void CBouncingStageObjects::Exec1Default() {
 							if (vDot(&plane.normal, &this->objects[i].velocity) < 0.0f) {
 								D3DVECTOR in;
 								D3DVECTOR out;
-								in.x = this->objects[i].velocity.x + contact->tri.point.x;
-								in.y = this->objects[i].velocity.y + contact->tri.point.y;
-								in.z = this->objects[i].velocity.z + contact->tri.point.z;
+								in.x = this->objects[i].velocity.x + contact->point.x;
+								in.y = this->objects[i].velocity.y + contact->point.y;
+								in.z = this->objects[i].velocity.z + contact->point.z;
 								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
-								this->objects[i].velocity.x = ((out.x - in.x) * 1.5f + in.x) - contact->tri.point.x;
-								this->objects[i].velocity.y = FAbs(((out.y - in.y) * (1.5f - this->objects[i].data.gravity) + in.y) - contact->tri.point.y);
-								this->objects[i].velocity.z = ((out.z - in.z) * 1.5f + in.z) - contact->tri.point.z;
+								this->objects[i].velocity.x = ((out.x - in.x) * 1.5f + in.x) - contact->point.x;
+								this->objects[i].velocity.y = FAbs(((out.y - in.y) * (1.5f - this->objects[i].data.gravity) + in.y) - contact->point.y);
+								this->objects[i].velocity.z = ((out.z - in.z) * 1.5f + in.z) - contact->point.z;
 							}
 						} else {
 							SegmentStageHit * contact = (SegmentStageHit *)found;

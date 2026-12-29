@@ -78,9 +78,9 @@ int CPlayer::MoveWallRide(int * out) {
 			void * hit;
 			int heading;
 			if (g_collisionManager.NearestContact(&probe, &hit)) {
-				normal = ((SegmentObjectHit *)hit)->tri.normal;
-				this->surfaceAttribute = ((SegmentObjectHit *)hit)->tri.attribute;
-				MakePlane((float *)&this->surfacePlane, (float *)&((SegmentObjectHit *)hit)->tri.vertices[0], (float *)&((SegmentObjectHit *)hit)->tri.vertices[1], (float *)&((SegmentObjectHit *)hit)->tri.vertices[2]);
+				normal = ((SegmentObjectHit *)hit)->normal;
+				this->surfaceAttribute = ((SegmentObjectHit *)hit)->attribute;
+				MakePlane((float *)&this->surfacePlane, (float *)&((SegmentObjectHit *)hit)->vertices[3], (float *)&((SegmentObjectHit *)hit)->vertices[4], (float *)&((SegmentObjectHit *)hit)->vertices[5]);
 			} else {
 				normal = ((SegmentStageHit *)hit)->normal;
 				this->surfaceAttribute = ((SegmentStageHit *)hit)->attribute;

@@ -718,7 +718,7 @@ void CRouteWalker::PushAwayFromContacts() {
 		}
 		SegmentObjectHit * object = contacts.object;
 		for (i = 0; i < contacts.objectCnt; i++, object++) {
-			vAdd(&sum, &object->tri.offset);
+			vAdd(&sum, &object->offset);
 		}
 		vProd(&sum, &sum, 1.0f / (float)(contacts.stageCnt + contacts.objectCnt));
 		vAdd(&this->position, &sum);

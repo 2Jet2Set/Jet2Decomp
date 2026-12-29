@@ -128,26 +128,17 @@ struct SegmentStageHit {
 	float     fromDistance;   // 0x54, of the start of a sweep to the plane
 };
 // A hit on a triangle of an object (0x84 bytes): the triangle at the current
-// frame, then the hit record of the previous one (whose plane was hit), and the
-// object. CPlayer reads the record as tri, 0xAC0B0 member by member; neither
-// compiles to the original with the other's spelling.
-// Layout: stand-in (the previous triangle's hit is declared twice in a union, as SegmentStageHit and as loose fields, for two spellings of its reads)
+// frame, then at the previous one, whose plane was hit, as SegmentStageHit has it
 struct SegmentObjectHit {
-	D3DVECTOR vertices[3];        // 0x00
-	union {
-		SegmentStageHit tri;      // 0x24
-		struct {
-			D3DVECTOR previous[3];
-			UINT      flags;      // 0x48
-			UINT      attribute;  // 0x4C
-			D3DVECTOR point;      // 0x50
-			float     distance;   // 0x5C
-			D3DVECTOR offset;     // 0x60
-			D3DVECTOR normal;     // 0x6C
-			float     fromDistance;
-		};
-	};
-	int       objectId;           // 0x7C
+	D3DVECTOR vertices[6];    // 0x00
+	UINT      flags;          // 0x48
+	UINT      attribute;      // 0x4C
+	D3DVECTOR point;          // 0x50
+	float     distance;       // 0x5C
+	D3DVECTOR offset;         // 0x60
+	D3DVECTOR normal;         // 0x6C
+	float     fromDistance;   // 0x78
+	int       objectId;       // 0x7C
 	UINT      unused_0x80;
 };
 struct SegmentHits {

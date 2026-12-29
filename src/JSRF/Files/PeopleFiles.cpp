@@ -34,10 +34,6 @@ void * FileManager::getPeople(UINT id, UINT y, UINT z) {
 
 // Address: 0x00030D70
 // Status: matching
-// Quality: stand-in (the section taken as an entry pointer, copied and stepped over its own header)
-// Source forms the bytes depend on: the section is reached as an entry pointer and
-// stepped over its 16-byte header with e++ (the original computes file + offset once
-// and copies it before the step).
 // Relocates the .bin of the People record in use: three sections, each a
 // table of pointers to the contents of its entries (the second and the third
 // are relocated with RelocateMotion). The cases are in descending order in the
@@ -45,69 +41,62 @@ void * FileManager::getPeople(UINT id, UINT y, UINT z) {
 void FileManager::ParsePeopleBin(FileSection * file) {
 	PeopleFile * rec = &this->peopleRecords[this->peopleId];
 	FileSectionEntry * entry = &file->first;
-	UINT i = 0;
-	FileSection * section;
-	FileSectionEntry * e;
-	if (file->count > 0) {
-		do {
-			e = (FileSectionEntry *)((BYTE *)file + entry->offset);
-			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
-			section = (FileSection *)e;
-			e++;
-			switch (i) {
-			case 2:
-				rec->sharedAnimationCount = section->count;
-				if (rec->sharedAnimationCount > 0) {
-					rec->sharedAnimations = (Motion **)operator new(rec->sharedAnimationCount * 4);
-					for (UINT j = 0; j < rec->sharedAnimationCount; j++) {
-						if (e->size > 0) {
-							rec->sharedAnimations[j] = (Motion *)((BYTE *)section + e->offset);
-							RelocateMotion(rec->sharedAnimations[j]);
-						} else {
-							rec->sharedAnimations[j] = NULL;
-						}
-						e = (FileSectionEntry *)((BYTE *)section + e->next);
+	for (UINT i = 0; i < file->count; i++) {
+		FileSectionEntry * e = (FileSectionEntry *)((BYTE *)file + entry->offset);
+		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
+		FileSection * section = (FileSection *)e++;
+		switch (i) {
+		case 2:
+			rec->sharedAnimationCount = section->count;
+			if (rec->sharedAnimationCount > 0) {
+				rec->sharedAnimations = (Motion **)operator new(rec->sharedAnimationCount * 4);
+				for (UINT j = 0; j < rec->sharedAnimationCount; j++) {
+					if (e->size > 0) {
+						rec->sharedAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+						RelocateMotion(rec->sharedAnimations[j]);
+					} else {
+						rec->sharedAnimations[j] = NULL;
 					}
-				} else {
-					rec->sharedAnimations = NULL;
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
-				break;
-			case 1:
-				rec->variantAnimationCount = section->count;
-				if (rec->variantAnimationCount > 0) {
-					rec->variantAnimations = (Motion **)operator new(rec->variantAnimationCount * 4);
-					for (UINT j = 0; j < rec->variantAnimationCount; j++) {
-						if (e->size > 0) {
-							rec->variantAnimations[j] = (Motion *)((BYTE *)section + e->offset);
-							RelocateMotion(rec->variantAnimations[j]);
-						} else {
-							rec->variantAnimations[j] = NULL;
-						}
-						e = (FileSectionEntry *)((BYTE *)section + e->next);
-					}
-				} else {
-					rec->variantAnimations = NULL;
-				}
-				break;
-			case 0:
-				rec->partTexturesCount = section->count;
-				if (rec->partTexturesCount > 0) {
-					rec->partTextures = (UINT **)operator new(rec->partTexturesCount * 4);
-					for (UINT k = 0; k < rec->partTexturesCount; k++) {
-						if (e->size > 0) {
-							rec->partTextures[k] = (UINT *)((BYTE *)section + e->offset);
-						} else {
-							rec->partTextures[k] = NULL;
-						}
-						e = (FileSectionEntry *)((BYTE *)section + e->next);
-					}
-				} else {
-					rec->partTextures = NULL;
-				}
-				break;
+			} else {
+				rec->sharedAnimations = NULL;
 			}
-			i++;
-		} while (i < file->count);
+			break;
+		case 1:
+			rec->variantAnimationCount = section->count;
+			if (rec->variantAnimationCount > 0) {
+				rec->variantAnimations = (Motion **)operator new(rec->variantAnimationCount * 4);
+				for (UINT j = 0; j < rec->variantAnimationCount; j++) {
+					if (e->size > 0) {
+						rec->variantAnimations[j] = (Motion *)((BYTE *)section + e->offset);
+						RelocateMotion(rec->variantAnimations[j]);
+					} else {
+						rec->variantAnimations[j] = NULL;
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			} else {
+				rec->variantAnimations = NULL;
+			}
+			break;
+		case 0:
+			rec->partTexturesCount = section->count;
+			if (rec->partTexturesCount > 0) {
+				rec->partTextures = (UINT **)operator new(rec->partTexturesCount * 4);
+				for (UINT k = 0; k < rec->partTexturesCount; k++) {
+					if (e->size > 0) {
+						rec->partTextures[k] = (UINT *)((BYTE *)section + e->offset);
+					} else {
+						rec->partTextures[k] = NULL;
+					}
+					e = (FileSectionEntry *)((BYTE *)section + e->next);
+				}
+			} else {
+				rec->partTextures = NULL;
+			}
+			break;
+		}
 	}
 }
 

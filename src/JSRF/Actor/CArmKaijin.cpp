@@ -304,9 +304,9 @@ void CArmKaijin::ResolveCollisions() {
 					this->hitPoint = *point;
 				} else {
 					SegmentObjectHit * object = (SegmentObjectHit *)hit;
-					point = &object->tri.point;
+					point = &object->point;
 					this->points[this->pointCount - 1] = *point;
-					normal = &object->tri.normal;
+					normal = &object->normal;
 					vAddProd(&this->points[this->pointCount - 1], normal, 5.0f);
 					this->normal = *normal;
 					this->hitPoint = *point;
@@ -341,7 +341,7 @@ void CArmKaijin::ResolveCollisions() {
 				if (g_collisionManager.NearestContact(&hits, &hit) == 0) {
 					this->position = ((SegmentStageHit *)hit)->point;
 				} else {
-					this->position = ((SegmentObjectHit *)hit)->tri.point;
+					this->position = ((SegmentObjectHit *)hit)->point;
 				}
 				if (!(this->owner->flags & 0x1000000)) {
 					this->owner->verticalSpeed = 0;

@@ -1176,22 +1176,22 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				out->vertices[0] = candidates->objectResults[i].vertices[0];
 				out->vertices[1] = candidates->objectResults[i].vertices[1];
 				out->vertices[2] = candidates->objectResults[i].vertices[2];
-				out->tri.vertices[0] = candidates->objectResults[i].vertices[3];
-				out->tri.vertices[1] = candidates->objectResults[i].vertices[4];
-				out->tri.vertices[2] = candidates->objectResults[i].vertices[5];
-				out->tri.flags = candidates->objectResults[i].flags;
-				out->tri.attribute = candidates->objectResults[i].attribute;
-				out->tri.distance = vDist(from, &hit);
+				out->vertices[3] = candidates->objectResults[i].vertices[3];
+				out->vertices[4] = candidates->objectResults[i].vertices[4];
+				out->vertices[5] = candidates->objectResults[i].vertices[5];
+				out->flags = candidates->objectResults[i].flags;
+				out->attribute = candidates->objectResults[i].attribute;
+				out->distance = vDist(from, &hit);
 				DistanceToPlane((float *)&projected, (float *)to, (float *)plane);
-				out->tri.point.x = hit.x;
-				out->tri.point.y = hit.y;
-				out->tri.point.z = hit.z;
-				out->tri.normal.x = plane->normal.x;
-				out->tri.normal.y = plane->normal.y;
-				out->tri.normal.z = plane->normal.z;
-				out->tri.offset.x = projected.x - to->x;
-				out->tri.offset.y = projected.y - to->y;
-				out->tri.offset.z = projected.z - to->z;
+				out->point.x = hit.x;
+				out->point.y = hit.y;
+				out->point.z = hit.z;
+				out->normal.x = plane->normal.x;
+				out->normal.y = plane->normal.y;
+				out->normal.z = plane->normal.z;
+				out->offset.x = projected.x - to->x;
+				out->offset.y = projected.y - to->y;
+				out->offset.z = projected.z - to->z;
 				out->objectId = candidates->objectResults[i].collisionId;
 				hits->objectCnt = hits->objectCnt + 1;
 				this->objectTraceCnt++;
@@ -1539,13 +1539,13 @@ int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 	if (hits->objectCnt > 0) {
 		if (best < 0.0f) {
 			object = 1;
-			best = hits->object[0].tri.distance;
+			best = hits->object[0].distance;
 			*nearest = hits->object;
 		}
 		for (UINT i = 0; i < hits->objectCnt; i++) {
-			if (hits->object[i].tri.distance < best) {
+			if (hits->object[i].distance < best) {
 				object = 1;
-				best = hits->object[i].tri.distance;
+				best = hits->object[i].distance;
 				*nearest = &hits->object[i];
 			}
 		}
@@ -2374,19 +2374,19 @@ objectHit:
 					out->vertices[0] = candidates->objectResults[i].vertices[0];
 					out->vertices[1] = candidates->objectResults[i].vertices[1];
 					out->vertices[2] = candidates->objectResults[i].vertices[2];
-					out->tri.vertices[0] = candidates->objectResults[i].vertices[3];
-					out->tri.vertices[1] = candidates->objectResults[i].vertices[4];
-					out->tri.vertices[2] = candidates->objectResults[i].vertices[5];
-					out->tri.flags = candidates->objectResults[i].flags;
-					out->tri.attribute = candidates->objectResults[i].attribute;
-					out->tri.distance = depth;
-					out->tri.point = closest;
-					out->tri.normal.x = plane->normal.x;
-					out->tri.normal.y = plane->normal.y;
-					out->tri.normal.z = plane->normal.z;
-					out->tri.offset.x = depth * plane->normal.x;
-					out->tri.offset.y = depth * plane->normal.y;
-					out->tri.offset.z = depth * plane->normal.z;
+					out->vertices[3] = candidates->objectResults[i].vertices[3];
+					out->vertices[4] = candidates->objectResults[i].vertices[4];
+					out->vertices[5] = candidates->objectResults[i].vertices[5];
+					out->flags = candidates->objectResults[i].flags;
+					out->attribute = candidates->objectResults[i].attribute;
+					out->distance = depth;
+					out->point = closest;
+					out->normal.x = plane->normal.x;
+					out->normal.y = plane->normal.y;
+					out->normal.z = plane->normal.z;
+					out->offset.x = depth * plane->normal.x;
+					out->offset.y = depth * plane->normal.y;
+					out->offset.z = depth * plane->normal.z;
 					hits->objectCnt = hits->objectCnt + 1;
 					this->objectTraceCnt++;
 				}
@@ -2838,20 +2838,20 @@ objectHit:
 				out->vertices[0] = candidates->objectResults[i].vertices[0];
 				out->vertices[1] = candidates->objectResults[i].vertices[1];
 				out->vertices[2] = candidates->objectResults[i].vertices[2];
-				out->tri.vertices[0] = candidates->objectResults[i].vertices[3];
-				out->tri.vertices[1] = candidates->objectResults[i].vertices[4];
-				out->tri.vertices[2] = candidates->objectResults[i].vertices[5];
-				out->tri.flags = candidates->objectResults[i].flags;
-				out->tri.attribute = candidates->objectResults[i].attribute;
-				out->tri.distance = depths[0];
-				out->tri.point = projFrom;
-				out->tri.normal.x = plane->normal.x;
-				out->tri.normal.y = plane->normal.y;
-				out->tri.normal.z = plane->normal.z;
-				out->tri.fromDistance = dFrom;
-				out->tri.offset.x = depths[0] * plane->normal.x;
-				out->tri.offset.y = depths[0] * plane->normal.y;
-				out->tri.offset.z = depths[0] * plane->normal.z;
+				out->vertices[3] = candidates->objectResults[i].vertices[3];
+				out->vertices[4] = candidates->objectResults[i].vertices[4];
+				out->vertices[5] = candidates->objectResults[i].vertices[5];
+				out->flags = candidates->objectResults[i].flags;
+				out->attribute = candidates->objectResults[i].attribute;
+				out->distance = depths[0];
+				out->point = projFrom;
+				out->normal.x = plane->normal.x;
+				out->normal.y = plane->normal.y;
+				out->normal.z = plane->normal.z;
+				out->fromDistance = dFrom;
+				out->offset.x = depths[0] * plane->normal.x;
+				out->offset.y = depths[0] * plane->normal.y;
+				out->offset.z = depths[0] * plane->normal.z;
 				hits->objectCnt = hits->objectCnt + 1;
 				this->objectTraceCnt++;
 			}

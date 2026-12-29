@@ -636,8 +636,8 @@ void CSearchLight::TraceBeam() {
 				pointA = ((SegmentStageHit *)first)->point;
 				distance = ((SegmentStageHit *)first)->distance;
 			} else {
-				pointA = ((SegmentObjectHit *)first)->tri.point;
-				distance = ((SegmentObjectHit *)first)->tri.distance;
+				pointA = ((SegmentObjectHit *)first)->point;
+				distance = ((SegmentObjectHit *)first)->distance;
 			}
 			first = 1;
 		}
@@ -645,7 +645,7 @@ void CSearchLight::TraceBeam() {
 			if (this->FindFarthestContact(&hits, (void * *)&second) == 0) {
 				pointB = ((SegmentStageHit *)second)->point;
 			} else {
-				pointB = ((SegmentObjectHit *)second)->tri.point;
+				pointB = ((SegmentObjectHit *)second)->point;
 			}
 			second = 1;
 			if (first != 0 && vDist(&this->probeFrom, &pointB) < distance) {
@@ -684,9 +684,9 @@ int CSearchLight::FindFarthestContact(SegmentHits * hits, void * * best) {
 	}
 	if (hits->objectCnt > 0) {
 		for (UINT i = 0; i < hits->objectCnt; i++) {
-			if (farthest < hits->object[i].tri.distance) {
+			if (farthest < hits->object[i].distance) {
 				object = 1;
-				farthest = hits->object[i].tri.distance;
+				farthest = hits->object[i].distance;
 				*best = &hits->object[i];
 			}
 		}

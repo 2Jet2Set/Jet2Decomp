@@ -483,11 +483,11 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 		}
 		SegmentObjectHit * object = contacts.object;
 		for (i = 0; i < contacts.objectCnt; i++) {
-			vAdd(&sum, &object->tri.offset);
-			if (object->tri.flags & 0x2413) {
+			vAdd(&sum, &object->offset);
+			if (object->flags & 0x2413) {
 				result = TRUE;
 				if (this->owner->flags & 0x10000) {
-					this->position.y = object->tri.point.y;
+					this->position.y = object->point.y;
 				}
 			}
 		}

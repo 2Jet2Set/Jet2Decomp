@@ -227,9 +227,9 @@ void CShatteringStageObjects::Exec1Default() {
 				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, 0xFFFF, -1)) {
 					if (g_collisionManager.NearestContact(&this->objects[i].traceHits, &found)) {
 						SegmentObjectHit * contact = (SegmentObjectHit *)found;
-						this->objects[i].position.x = contact->tri.offset.x + this->objects[i].position.x;
-						this->objects[i].position.y = contact->tri.offset.y + this->objects[i].position.y;
-						this->objects[i].position.z = contact->tri.offset.z + this->objects[i].position.z;
+						this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;
+						this->objects[i].position.y = contact->offset.y + this->objects[i].position.y;
+						this->objects[i].position.z = contact->offset.z + this->objects[i].position.z;
 					} else {
 						SegmentStageHit * contact = (SegmentStageHit *)found;
 						this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;

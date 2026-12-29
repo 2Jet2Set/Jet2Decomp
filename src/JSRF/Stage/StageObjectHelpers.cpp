@@ -225,13 +225,13 @@ int PickContact(SegmentHits * list, void * * out) {
 	if (list->objectCnt > 0) {
 		if (nearest < 0.0f) {
 			object = 1;
-			nearest = list->object[0].tri.distance;
+			nearest = list->object[0].distance;
 			*out = (void *)&list->object[0];
 		}
 		for (UINT i = 0; i < list->objectCnt; i++) {
-			if (list->object[i].tri.distance < nearest) {
+			if (list->object[i].distance < nearest) {
 				object = 1;
-				nearest = list->object[i].tri.distance;
+				nearest = list->object[i].distance;
 				*out = (void *)&list->object[i];
 			}
 		}

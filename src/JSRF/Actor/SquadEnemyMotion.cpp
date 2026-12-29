@@ -148,9 +148,9 @@ void CSquadEnemy::ResolveSweptSphere() {
 				}
 			}
 			for (UINT i = 0; i < hits.objectCnt; i++) {
-				if ((hits.object[i].tri.flags & 0x824) && nearest > hits.object[i].tri.distance) {
-					nearest = hits.object[i].tri.distance;
-					D3DVECTOR * normal = &hits.object[i].tri.normal;
+				if ((hits.object[i].flags & 0x824) && nearest > hits.object[i].distance) {
+					nearest = hits.object[i].distance;
+					D3DVECTOR * normal = &hits.object[i].normal;
 					this->contactNormal = *normal;
 					vAddProd(&target, normal, this->sweepFrom.w + 2.0f);
 				}
@@ -167,11 +167,11 @@ void CSquadEnemy::ResolveSweptSphere() {
 			}
 			for (UINT i = 0; i < hits.objectCnt; i++) {
 				SegmentObjectHit * hit = &hits.object[i];
-				if ((hit->tri.flags & 0x41B) && nearestLow > hit->tri.distance) {
-					D3DVECTOR point = hit->tri.point;
-					vAddProd(&point, &hit->tri.normal, this->sweepFrom.w);
+				if ((hit->flags & 0x41B) && nearestLow > hit->distance) {
+					D3DVECTOR point = hit->point;
+					vAddProd(&point, &hit->normal, this->sweepFrom.w);
 					target.y = point.y;
-					nearestLow = hit->tri.distance;
+					nearestLow = hit->distance;
 				}
 			}
 			this->sweepTo.x = target.x;
@@ -358,7 +358,7 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 		}
 		SegmentObjectHit * object = hits.object;
 		for (UINT i = 0; i < hits.objectCnt; i++) {
-			vAdd(&sum, &object->tri.offset);
+			vAdd(&sum, &object->offset);
 		}
 		vProd(&sum, &sum, 1.0f / (float)(hits.objectCnt + hits.stageCnt));
 		vAdd(&this->nextPosition, &sum);
@@ -395,8 +395,8 @@ void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere
 			this->nextPosition.z = target.z;
 			this->contactNormal = *normal;
 		} else {
-			target = ((SegmentObjectHit *)hit)->tri.point;
-			normal = &((SegmentObjectHit *)hit)->tri.normal;
+			target = ((SegmentObjectHit *)hit)->point;
+			normal = &((SegmentObjectHit *)hit)->normal;
 			vAddProd(&target, normal, sphere->w + 1.0f);
 			this->nextPosition.x = target.x;
 			this->nextPosition.z = target.z;
@@ -541,7 +541,7 @@ void CSquadEnemy::PlaceFeet() {
 					feet[i] = ((SegmentStageHit *)hit)->point;
 					this->flags &= ~0x10000000;
 				} else {
-					feet[i] = ((SegmentObjectHit *)hit)->tri.point;
+					feet[i] = ((SegmentObjectHit *)hit)->point;
 					this->flags |= 0x10000000;
 				}
 				this->footFall[i] = 0.0f;
@@ -611,7 +611,7 @@ void CSquadEnemy::MoveToNextPosition() {
 				} else {
 					grounded = TRUE;
 					this->flags |= 0x10000000;
-					this->nextPosition = ((SegmentObjectHit *)hit)->tri.point;
+					this->nextPosition = ((SegmentObjectHit *)hit)->point;
 				}
 			}
 		}

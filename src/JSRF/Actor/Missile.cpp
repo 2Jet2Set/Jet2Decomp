@@ -262,7 +262,7 @@ void CMissile::StopAtContact() {
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 					this->movedPlace = ((SegmentStageHit *)hit)->point;
 				} else {
-					this->movedPlace = ((SegmentObjectHit *)hit)->tri.point;
+					this->movedPlace = ((SegmentObjectHit *)hit)->point;
 				}
 				DWORD flags = this->contactFlags | 1;
 				this->state = 3;

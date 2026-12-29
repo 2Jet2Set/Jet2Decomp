@@ -301,12 +301,6 @@ void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 
 // Address: 0x00028500
 // Status: matching
-// Quality: stand-in (the record frame computed back from the reader's address by the raw offset 0x6F8)
-// The record's frame (this + id * 0x30, the table offset 0x278 kept in each field access) is
-// computed from the reader's address (this + 0x6F8): only that form gives the original's
-// prologue (lea ecx; shl ecx, 4; lea edi, [ecx+esi] before the state load) and its register
-// choices in every case. Built from `this` it loads the state first and shifts every
-// temporary; pointing at the record itself folds 0x278 out of the field offsets.
 // Reads the files of an enemy, one step per call: the sound effects (g_EnemySoundFileMap),
 // the pair of effect files (g_enemyEffectFiles, -1 for none), then
 // D:\Media\Enemy\<name>.dat (the models) and .bin (the motions and the collision trees).
@@ -314,60 +308,59 @@ void FileManager::ParseEnemyDat(EnemyModelFile * file) {
 // horizontal normals (SetHorizontalNormals).
 BOOL FileManager::readEnemy() {
 	char path[256];
-	EnemyReader & reader = this->enemyReader;
-	UINT id = reader.enemyId;
-	EnemyRecordFrame * record = (EnemyRecordFrame *)((BYTE *)&reader + id * 0x30 - 0x6F8);
-	switch (reader.state) {
+	UINT id = this->enemyReader.enemyId;
+	EnemyFile * record = &this->enemyRecords[id];
+	switch (this->enemyReader.state) {
 	case 0:
-		if (this->BeginReadFromPath(makeSoundEffectFilepath(g_EnemySoundFileMap[id]), &reader.file)) {
-			reader.state = 1;
+		if (this->BeginReadFromPath(makeSoundEffectFilepath(g_EnemySoundFileMap[id]), &this->enemyReader.file)) {
+			this->enemyReader.state = 1;
 		}
 		break;
 	case 1:
 		if (this->FinishRead()) {
-			AddWavInfo(g_EnemySoundFileMap[reader.enemyId], reader.file);
-			virtualFree(reader.file);
-			reader.state = 2;
+			AddWavInfo(g_EnemySoundFileMap[this->enemyReader.enemyId], this->enemyReader.file);
+			virtualFree(this->enemyReader.file);
+			this->enemyReader.state = 2;
 			return FALSE;
 		}
 		break;
 	case 2:
 		if (g_enemyEffectFiles[id] == -1) {
-			reader.state = 6;
+			this->enemyReader.state = 6;
 			return FALSE;
 		}
-		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 0), &reader.file)) {
-			reader.state = 3;
+		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 0), &this->enemyReader.file)) {
+			this->enemyReader.state = 3;
 			return FALSE;
 		}
 		break;
 	case 3:
 		if (this->FinishRead()) {
-			LoadEffects(g_enemyEffectFiles[reader.enemyId], &reader.file);
-			reader.state = 4;
+			LoadEffects(g_enemyEffectFiles[this->enemyReader.enemyId], &this->enemyReader.file);
+			this->enemyReader.state = 4;
 			return FALSE;
 		}
 		break;
 	case 4:
-		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 1), &reader.file)) {
-			reader.state = 5;
+		if (this->BeginReadFromPath(EffectFilePath(g_enemyEffectFiles[id], 1), &this->enemyReader.file)) {
+			this->enemyReader.state = 5;
 			return FALSE;
 		}
 		break;
 	case 5:
 		if (this->FinishRead()) {
-			RetainEffectBin(g_enemyEffectFiles[reader.enemyId], &reader.file);
-			reader.state = 6;
+			RetainEffectBin(g_enemyEffectFiles[this->enemyReader.enemyId], &this->enemyReader.file);
+			this->enemyReader.state = 6;
 			return FALSE;
 		}
 		break;
 	case 6:
-		if (record->record.present == 0) {
+		if (this->enemyRecords[id].present == 0) {
 			wsprintf(path, "D:\\Media\\Enemy\\%s.dat", enemyFilenames[id]);
-			if (!this->BeginReadFromPath(path, &reader.file)) {
+			if (!this->BeginReadFromPath(path, &this->enemyReader.file)) {
 				break;
 			}
-			reader.state = 7;
+			this->enemyReader.state = 7;
 		} else {
 			return TRUE;
 		}
@@ -375,34 +368,34 @@ BOOL FileManager::readEnemy() {
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyDat((EnemyModelFile *)reader.file);
-		virtualFree(reader.file);
-		reader.file = NULL;
-		reader.state = 8;
+		this->ParseEnemyDat((EnemyModelFile *)this->enemyReader.file);
+		virtualFree(this->enemyReader.file);
+		this->enemyReader.file = NULL;
+		this->enemyReader.state = 8;
 	case 8:
-		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", enemyFilenames[reader.enemyId]);
-		if (!this->BeginReadFromPath(path, (void **)&record->record.file)) {
+		wsprintf(path, "D:\\Media\\Enemy\\%s.bin", enemyFilenames[this->enemyReader.enemyId]);
+		if (!this->BeginReadFromPath(path, (void **)&record->file)) {
 			break;
 		}
-		reader.state = 9;
+		this->enemyReader.state = 9;
 	case 9:
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyBin(record->record.file);
-		reader.state = 10;
+		this->ParseEnemyBin(record->file);
+		this->enemyReader.state = 10;
 	case 10:
-		for (UINT i = 0; i < record->record.modelCount; i++) {
-			if (i < record->record.partTexturesCount) {
-				record->record.models[i]->partTextures = record->record.partTextures[i];
+		for (UINT i = 0; i < record->modelCount; i++) {
+			if (i < record->partTexturesCount) {
+				record->models[i]->partTextures = record->partTextures[i];
 			} else {
-				record->record.models[i]->partTextures = NULL;
+				record->models[i]->partTextures = NULL;
 			}
 		}
-		if (reader.enemyId == 12) {
+		if (this->enemyReader.enemyId == 12) {
 			this->SetHorizontalNormals();
 		}
-		record->record.present = TRUE;
+		record->present = TRUE;
 		return TRUE;
 	}
 	return FALSE;

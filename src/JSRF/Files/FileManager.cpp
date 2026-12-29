@@ -1909,13 +1909,9 @@ void FileManager::freeMissionBin(UINT fileId) {
 
 // Address: 0x00030850
 // Status: matching
-// Quality: stand-in (the file pointer copied to a local, and the record held in two locals, for the registers)
 // Reads the mission data file D:\Media\Mission\mssnCCNN.dat: one record per
 // tag of the mission, copied (0x50 bytes) into recordHeads and with a drawing record
 // built from the mesh behind it in drawRecords.
-// The file buffer is read into a local before the record cast: without it the
-// two table stores (recordHeads[index] =, drawRecords[index] =) swap ecx and edx (the
-// local renumbers VC7's temporaries).
 BOOL FileManager::readMissionDat() {
 	BOOL readOk;
 	char path[260];
@@ -1938,13 +1934,13 @@ BOOL FileManager::readMissionDat() {
 		memset(this->missionDatReading->drawRecords, 0, this->missionDatReading->count * 4);
 		{
 			void * file = this->missionDatFile;
-			MissionDatRecord * record = (MissionDatRecord *)file;
+			BYTE * p = (BYTE *)file;
 			HRESULT hr = g_batchBuffer.AllocBuffers();
 			if (hr >= 0) {
-				int index;
+				MissionDatRecord * record;
 				do {
-					MissionDatRecord * cur = record;
-					if (cur->index >= 0 && record->index < (int)this->missionDatReading->count) {
+					record = (MissionDatRecord *)p;
+					if (record->index >= 0 && record->index < (int)this->missionDatReading->count) {
 						this->missionDatReading->recordHeads[record->index] = new MissionDatRecordHead;
 						*this->missionDatReading->recordHeads[record->index] = *record;
 						FileSection * mesh = &record->mesh;
@@ -1952,9 +1948,8 @@ BOOL FileManager::readMissionDat() {
 						this->missionDatReading->drawRecords[record->index] = new BatchDrawRecord;
 						AppendBatchMesh(this->missionDatReading->drawRecords[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}
-					index = cur->index;
-					record = (MissionDatRecord *)((BYTE *)record + record->size);
-				} while (index >= 0);
+					p += record->size;
+				} while (record->index >= 0);
 				g_batchBuffer.CreateMeshHandle();
 			}
 		}

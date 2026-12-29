@@ -41,8 +41,8 @@ void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, 0x40, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
-			this->groundPoint = ((SegmentObjectHit *)hit)->tri.point;
-			this->groundAttribute = ((SegmentObjectHit *)hit)->tri.attribute;
+			this->groundPoint = ((SegmentObjectHit *)hit)->point;
+			this->groundAttribute = ((SegmentObjectHit *)hit)->attribute;
 		} else {
 			this->groundPoint = ((SegmentStageHit *)hit)->point;
 			this->groundAttribute = ((SegmentStageHit *)hit)->attribute;
@@ -78,11 +78,11 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 			UINT flags;
 			UINT attribute;
 			if (g_collisionManager.NearestContact(&probe, &hit)) {
-				point = ((SegmentObjectHit *)hit)->tri.point;
-				normal = ((SegmentObjectHit *)hit)->tri.normal;
-				attribute = ((SegmentObjectHit *)hit)->tri.attribute;
-				flags = ((SegmentObjectHit *)hit)->tri.flags;
-				MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->tri.vertices[0], (float *)&((SegmentObjectHit *)hit)->tri.vertices[1], (float *)&((SegmentObjectHit *)hit)->tri.vertices[2]);
+				point = ((SegmentObjectHit *)hit)->point;
+				normal = ((SegmentObjectHit *)hit)->normal;
+				attribute = ((SegmentObjectHit *)hit)->attribute;
+				flags = ((SegmentObjectHit *)hit)->flags;
+				MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->vertices[3], (float *)&((SegmentObjectHit *)hit)->vertices[4], (float *)&((SegmentObjectHit *)hit)->vertices[5]);
 			} else {
 				point = ((SegmentStageHit *)hit)->point;
 				normal = ((SegmentStageHit *)hit)->normal;
@@ -435,11 +435,11 @@ BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 		UINT flags;
 		UINT attribute;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
-			point = ((SegmentObjectHit *)hit)->tri.point;
-			normal = ((SegmentObjectHit *)hit)->tri.normal;
-			attribute = ((SegmentObjectHit *)hit)->tri.attribute;
-			flags = ((SegmentObjectHit *)hit)->tri.flags;
-			MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->tri.vertices[0], (float *)&((SegmentObjectHit *)hit)->tri.vertices[1], (float *)&((SegmentObjectHit *)hit)->tri.vertices[2]);
+			point = ((SegmentObjectHit *)hit)->point;
+			normal = ((SegmentObjectHit *)hit)->normal;
+			attribute = ((SegmentObjectHit *)hit)->attribute;
+			flags = ((SegmentObjectHit *)hit)->flags;
+			MakePlane((float *)&this->groundPlane, (float *)&((SegmentObjectHit *)hit)->vertices[3], (float *)&((SegmentObjectHit *)hit)->vertices[4], (float *)&((SegmentObjectHit *)hit)->vertices[5]);
 		} else {
 			point = ((SegmentStageHit *)hit)->point;
 			normal = ((SegmentStageHit *)hit)->normal;
@@ -657,39 +657,39 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 		if (!this->IsSkatingToTarget()) {
 			SegmentObjectHit * objects = hits.object;
 			for (i = 0; i < hits.objectCnt; i++) {
-				if (objects[i].tri.distance > 0.0f) {
-					MakePlane((float *)&plane, (float *)&objects[i].tri.vertices[0], (float *)&objects[i].tri.vertices[1], (float *)&objects[i].tri.vertices[2]);
+				if (objects[i].distance > 0.0f) {
+					MakePlane((float *)&plane, (float *)&objects[i].vertices[3], (float *)&objects[i].vertices[4], (float *)&objects[i].vertices[5]);
 				for (j = 0; j < count; j++) {
-						if (this->IsSamePlane(&contacts[j].plane, &plane, objects[i].tri.vertices)) {
+						if (this->IsSamePlane(&contacts[j].plane, &plane, &objects[i].vertices[3])) {
 							for (UINT k = 0; k < 3; k++) {
 								UINT used = contacts[j].pointCount;
 								UINT m;
 								for (m = 0; m < contacts[j].pointCount; m++) {
-									if (contacts[j].points[m].x == objects[i].tri.vertices[k].x &&
-									    contacts[j].points[m].y == objects[i].tri.vertices[k].y &&
-									    contacts[j].points[m].z == objects[i].tri.vertices[k].z) {
+									if (contacts[j].points[m].x == objects[i].vertices[k + 3].x &&
+									    contacts[j].points[m].y == objects[i].vertices[k + 3].y &&
+									    contacts[j].points[m].z == objects[i].vertices[k + 3].z) {
 										break;
 									}
 								}
 								if (m >= used && used < 20) {
-									contacts[j].points[used] = objects[i].tri.vertices[k];
+									contacts[j].points[used] = objects[i].vertices[k + 3];
 									contacts[j].pointCount++;
 								}
 							}
-							if (contacts[j].depth < objects[i].tri.distance) {
-								contacts[j].depth = objects[i].tri.distance;
+							if (contacts[j].depth < objects[i].distance) {
+								contacts[j].depth = objects[i].distance;
 							}
 							break;
 						}
 					}
 					if (j == count && count < 20) {
 						contacts[count].plane = plane;
-						contacts[count].depth = objects[i].tri.distance;
-						contacts[count].flags = objects[i].tri.flags;
-						contacts[count].attribute = objects[i].tri.attribute;
-						contacts[count].points[0] = objects[i].tri.vertices[0];
-						contacts[count].points[1] = objects[i].tri.vertices[1];
-						contacts[count].points[2] = objects[i].tri.vertices[2];
+						contacts[count].depth = objects[i].distance;
+						contacts[count].flags = objects[i].flags;
+						contacts[count].attribute = objects[i].attribute;
+						contacts[count].points[0] = objects[i].vertices[3];
+						contacts[count].points[1] = objects[i].vertices[4];
+						contacts[count].points[2] = objects[i].vertices[5];
 						contacts[count].pointCount = 3;
 						contacts[count].madeBySphere = 1;
 						count++;
@@ -836,24 +836,24 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 			if (!this->IsSkatingToTarget()) {
 				SegmentObjectHit * objects = hits.object;
 				for (i = 0; i < hits.objectCnt; i++) {
-					MakePlane((float *)&plane, (float *)&objects[i].tri.vertices[0], (float *)&objects[i].tri.vertices[1], (float *)&objects[i].tri.vertices[2]);
+					MakePlane((float *)&plane, (float *)&objects[i].vertices[3], (float *)&objects[i].vertices[4], (float *)&objects[i].vertices[5]);
 					float depth = radius - DistanceToPlane(NULL, (float *)&to[n], (float *)&plane);
 					if (depth < 0.0f) {
 						for (j = 0; j < count; j++) {
-							if (this->IsSamePlane(&contacts[j].plane, &plane, objects[i].tri.vertices)) {
+							if (this->IsSamePlane(&contacts[j].plane, &plane, &objects[i].vertices[3])) {
 								if (contacts[count].madeBySphere == 0) {
 									for (UINT k = 0; k < 3; k++) {
 										UINT used = contacts[j].pointCount;
 										UINT m;
 										for (m = 0; m < contacts[j].pointCount; m++) {
-											if (contacts[j].points[m].x == objects[i].tri.vertices[k].x &&
-											    contacts[j].points[m].y == objects[i].tri.vertices[k].y &&
-											    contacts[j].points[m].z == objects[i].tri.vertices[k].z) {
+											if (contacts[j].points[m].x == objects[i].vertices[k + 3].x &&
+											    contacts[j].points[m].y == objects[i].vertices[k + 3].y &&
+											    contacts[j].points[m].z == objects[i].vertices[k + 3].z) {
 												break;
 											}
 										}
 										if (m >= used && used < 20) {
-											contacts[j].points[used] = objects[i].tri.vertices[k];
+											contacts[j].points[used] = objects[i].vertices[k + 3];
 											contacts[j].pointCount++;
 										}
 									}
@@ -867,11 +867,11 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 						if (j == count && count < 20) {
 							contacts[count].depth = depth;
 							contacts[count].plane = plane;
-							contacts[count].flags = objects[i].tri.flags;
-							contacts[count].attribute = objects[i].tri.attribute;
-							contacts[count].points[0] = objects[i].tri.vertices[0];
-							contacts[count].points[1] = objects[i].tri.vertices[1];
-							contacts[count].points[2] = objects[i].tri.vertices[2];
+							contacts[count].flags = objects[i].flags;
+							contacts[count].attribute = objects[i].attribute;
+							contacts[count].points[0] = objects[i].vertices[3];
+							contacts[count].points[1] = objects[i].vertices[4];
+							contacts[count].points[2] = objects[i].vertices[5];
 							contacts[count].madeBySphere = 0;
 							contacts[count].pointCount = 3;
 							count++;
@@ -1830,8 +1830,8 @@ void CPlayer::TakeLockOn() {
 // of the original (LandOnGrindSurface passes them in the second probe's order);
 // the source keeps it.
 // Shape needed for the match: result = 1 opens all four arms (VC7 hoists it
-// above the object/stage branch of both probes); the object arms read
-// through a block-scope object pointer, copy the point directly and set
+// above the object/stage branch of both probes); each arm reads through a
+// block-scope pointer of its type, copies the point directly and sets
 // previous, tri and moved after the plane call (as in LandOnGrindSurface); hit is
 // declared in each probe's block; the forward vector of the heading and the
 // state-5 sweep delta are block locals of their own, so the hit point v is
@@ -1945,22 +1945,23 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			result = 1;
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
-			v = object->tri.point;
-			normal = object->tri.normal;
-			attribute = object->tri.attribute;
-			flags = object->tri.flags;
-			MakePlane((float *)plane, (float *)&object->tri.vertices[0], (float *)&object->tri.vertices[1], (float *)&object->tri.vertices[2]);
+			v = object->point;
+			normal = object->normal;
+			attribute = object->attribute;
+			flags = object->flags;
+			MakePlane((float *)plane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 			this->groundObjectId = object->objectId;
 			previous = object->vertices;
-			tri = object->tri.vertices;
-			moved = &object->tri.point;
+			tri = &object->vertices[3];
+			moved = &object->point;
 		} else {
 			result = 1;
-			v = ((SegmentStageHit *)hit)->point;
-			normal = ((SegmentStageHit *)hit)->normal;
-			attribute = ((SegmentStageHit *)hit)->attribute;
-			flags = ((SegmentStageHit *)hit)->flags;
-			MakePlane((float *)plane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
+			SegmentStageHit * triangle = (SegmentStageHit *)hit;
+			v = triangle->point;
+			normal = triangle->normal;
+			attribute = triangle->attribute;
+			flags = triangle->flags;
+			MakePlane((float *)plane, (float *)&triangle->vertices[0], (float *)&triangle->vertices[1], (float *)&triangle->vertices[2]);
 			this->groundObjectId = -1;
 		}
 	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, 0x3293, -1)) {
@@ -1968,22 +1969,23 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			result = 1;
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
-			v = object->tri.point;
-			normal = object->tri.normal;
-			attribute = object->tri.attribute;
-			flags = object->tri.flags;
-			MakePlane((float *)plane, (float *)&object->tri.vertices[0], (float *)&object->tri.vertices[1], (float *)&object->tri.vertices[2]);
+			v = object->point;
+			normal = object->normal;
+			attribute = object->attribute;
+			flags = object->flags;
+			MakePlane((float *)plane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 			this->groundObjectId = object->objectId;
-			previous = object->tri.vertices;
+			previous = &object->vertices[3];
 			tri = object->vertices;
-			moved = &object->tri.point;
+			moved = &object->point;
 		} else {
 			result = 1;
-			v = ((SegmentStageHit *)hit)->point;
-			normal = ((SegmentStageHit *)hit)->normal;
-			attribute = ((SegmentStageHit *)hit)->attribute;
-			flags = ((SegmentStageHit *)hit)->flags;
-			MakePlane((float *)plane, (float *)&((SegmentStageHit *)hit)->vertices[0], (float *)&((SegmentStageHit *)hit)->vertices[1], (float *)&((SegmentStageHit *)hit)->vertices[2]);
+			SegmentStageHit * triangle = (SegmentStageHit *)hit;
+			v = triangle->point;
+			normal = triangle->normal;
+			attribute = triangle->attribute;
+			flags = triangle->flags;
+			MakePlane((float *)plane, (float *)&triangle->vertices[0], (float *)&triangle->vertices[1], (float *)&triangle->vertices[2]);
 			this->groundObjectId = -1;
 		}
 	}
@@ -2373,14 +2375,14 @@ BOOL CPlayer::LandOnGrindSurface() {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
-			point = object->tri.point;
-			normal = object->tri.normal;
-			flags = object->tri.flags;
-			attribute = object->tri.attribute;
-			MakePlane((float *)&this->groundPlane, (float *)&object->tri.vertices[0], (float *)&object->tri.vertices[1], (float *)&object->tri.vertices[2]);
+			point = object->point;
+			normal = object->normal;
+			flags = object->flags;
+			attribute = object->attribute;
+			MakePlane((float *)&this->groundPlane, (float *)&object->vertices[3], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 			this->groundObjectId = object->objectId;
-			current = object->tri.vertices;
-			moved = &object->tri.point;
+			current = &object->vertices[3];
+			moved = &object->point;
 			previous = object->vertices;
 		} else {
 			point = ((SegmentStageHit *)hit)->point;

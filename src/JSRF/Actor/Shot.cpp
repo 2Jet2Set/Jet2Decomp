@@ -158,8 +158,8 @@ void CShot::Exec1Default() {
 				this->destination = ((SegmentStageHit *)record)->point;
 				this->hitNormal = ((SegmentStageHit *)record)->normal;
 			} else {
-				this->destination = ((SegmentObjectHit *)record)->tri.point;
-				this->hitNormal = ((SegmentObjectHit *)record)->tri.normal;
+				this->destination = ((SegmentObjectHit *)record)->point;
+				this->hitNormal = ((SegmentObjectHit *)record)->normal;
 			}
 			this->hit = 1;
 		}

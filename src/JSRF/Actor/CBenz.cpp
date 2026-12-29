@@ -396,8 +396,8 @@ void CBenz::SettleOnFloor() {
 						height = stage->offset.y;
 					} else {
 						SegmentObjectHit * object = (SegmentObjectHit *)found;
-						vSum(&feet[i], &this->bounds[4 + i], &object->tri.offset);
-						height = object->tri.offset.y;
+						vSum(&feet[i], &this->bounds[4 + i], &object->offset);
+						height = object->offset.y;
 					}
 					grounded[i] = TRUE;
 					if (height >= 0.0f) {
@@ -415,7 +415,7 @@ void CBenz::SettleOnFloor() {
 					if (!second) {
 						at = &((SegmentStageHit *)found)->point;
 					} else {
-						at = &((SegmentObjectHit *)found)->tri.point;
+						at = &((SegmentObjectHit *)found)->point;
 					}
 					if (this->cornerEffects[i] >= 0) {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

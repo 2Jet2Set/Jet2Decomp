@@ -50,13 +50,6 @@ struct CarObject {
 	CarObject *  next;             // 0x6C
 };
 
-// An enemy record seen from FileManager + id * 0x30, as readEnemy addresses it
-// Layout: stand-in (a pad of 0x278 bytes over FileManager, so that a record is reached from the reader's address)
-struct EnemyRecordFrame {
-	BYTE                  pad_0x00[0x278];
-	EnemyFile             record;     // 0x278
-};
-
 // The start of an enemy model file (the header ParseEnemyDat reads)
 struct EnemyModelFile {
 	DWORD pad_0x00[4];

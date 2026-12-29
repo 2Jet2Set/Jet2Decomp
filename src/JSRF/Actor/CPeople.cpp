@@ -229,19 +229,19 @@ void CPeople::MoveOnGround() {
 				}
 			} else {
 				SegmentObjectHit * object = (SegmentObjectHit *)hit;
-				if (g_missionGeometry->IsWallFlags(object->tri.flags)) {
+				if (g_missionGeometry->IsWallFlags(object->flags)) {
 					this->AlignToObjectHit(object);
 					SegmentObjectHit * objects = (&probe)->object;
 					for (UINT i = 0; i < (&probe)->objectCnt; i++) {
-						if (!g_missionGeometry->IsWallFlags(objects->tri.flags)) {
-							this->target.y = objects->tri.point.y;
+						if (!g_missionGeometry->IsWallFlags(objects->flags)) {
+							this->target.y = objects->point.y;
 							goto moved;
 						}
 					}
 				} else {
-					this->target.x = object->tri.point.x;
-					this->target.y = object->tri.point.y;
-					this->target.z = object->tri.point.z;
+					this->target.x = object->point.x;
+					this->target.y = object->point.y;
+					this->target.z = object->point.z;
 					goto moved;
 				}
 			}
@@ -479,13 +479,13 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 	PaddedVector slope;
 	PaddedVector side;
 	g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
-	slope.x = hit->tri.normal.x;
-	slope.z = hit->tri.normal.z;
+	slope.x = hit->normal.x;
+	slope.z = hit->normal.z;
 	forward.y = 0.0f;
 	slope.y = 0.0f;
-	this->target.x = slope.x * 3.0f + hit->tri.point.x;
-	this->target.y = hit->tri.point.y;
-	this->target.z = slope.z * 3.0f + hit->tri.point.z;
+	this->target.x = slope.x * 3.0f + hit->point.x;
+	this->target.y = hit->point.y;
+	this->target.z = slope.z * 3.0f + hit->point.z;
 	vVecProd(&side, &slope, &forward);
 	int angle = ATan(slope.x, slope.z);
 	if (side.y > 0.0f) {

@@ -280,10 +280,10 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 		}
 	} else {
 		SegmentObjectHit * hit = (SegmentObjectHit *)hitInfo;
-		this->position = hit->tri.point;
-		vAddProd(&this->position, &hit->tri.normal, 3.6f);
-		normal = hit->tri.normal;
-		if (hit->tri.flags & 0x200) {
+		this->position = hit->point;
+		vAddProd(&this->position, &hit->normal, 3.6f);
+		normal = hit->normal;
+		if (hit->flags & 0x200) {
 			canRest = FALSE;
 			if (vDot(&up, &normal) >= 0.999f) {
 				normal.x = g_fRng.get() * 0.1f + normal.x;

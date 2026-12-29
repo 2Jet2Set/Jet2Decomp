@@ -666,10 +666,10 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				void * hit;
 				if (g_collisionManager.NearestContact(&probe, &hit)) {
 					SegmentObjectHit * object = (SegmentObjectHit *)hit;
-					offset = object->tri.point;
-					vertical = object->tri.normal;
-					this->surfaceAttribute = object->tri.attribute;
-					MakePlane((float *)&this->surfacePlane, (float *)&object->vertices[0], (float *)&object->tri.vertices[1], (float *)&object->tri.vertices[2]);
+					offset = object->point;
+					vertical = object->normal;
+					this->surfaceAttribute = object->attribute;
+					MakePlane((float *)&this->surfacePlane, (float *)&object->vertices[0], (float *)&object->vertices[4], (float *)&object->vertices[5]);
 				} else {
 					SegmentStageHit * tri = (SegmentStageHit *)hit;
 					offset = tri->point;
