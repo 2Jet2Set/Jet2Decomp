@@ -100,23 +100,8 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 
 // Address: 0x00030F20
 // Status: matching
-// Builds the textures (first section) and the models (second section) of the
-// People record in use from its .dat. The model 0x27 has no draw setup of its
-// own (VC7 turns models[j] into models[0x27] in that arm).
-// Each section is reached as an entry pointer stepped over its 16-byte header
-// (e = file + offset; section = e; e++), as in ParsePeopleBin: this gives the
-// original frame and the section slots.
-// The record index read into a local (id) renumbers VC7's temporaries so that
-// the sub-section address is formed as [offset + section] (docs/compiler.md
-// section 7, the count of earlier copies); with `&this->peopleRecords[this->peopleId]`
-// it comes out [section + offset]. The data pointer is written out from section
-// and offset again rather than as &sub->first: VC7 then shares the sum and forms
-// it with lea (`mov ecx, [ebp]; lea eax, [ecx+ebx]`), as in BuildModels; from
-// sub it adds in place and the scratch registers after `new` rotate.
-// The flags of the new model are read before the 0x27 test and cleared in a
-// register in the other arm (`mov eax, [ecx+0x24]; je; and eax, ~2; mov [ecx+0x24],
-// eax`). VC7 sinks every plain read into the branch, so the read is volatile, as in
-// ParsePlayerDat.
+// Makes the textures (first section) and the models (second section) of the People record in use from its .dat.
+// The model 0x27 is the only one without skin, light and the texture of the characters.
 void FileManager::ParsePeopleDat(FileSection * file) {
 	UINT id = this->peopleId;
 	PeopleFile * rec = &this->peopleRecords[id];

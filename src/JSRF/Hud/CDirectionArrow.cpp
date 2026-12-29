@@ -8,7 +8,8 @@ CDirectionArrow, the arrow that shows a player the way.
 #include "../Player/CPlayer.hpp"
 // Address: 0x001022C0
 // Status: matching
-// Makes the arrow (mode 0: the model 0x78 with the caption of the kind captionKind; mode 1: 0x79 with the kind 0x27) and the CCaption that tells the end in captionDone.
+// Makes the arrow and the CCaption that tells the end in captionDone: in mode 0 the model 0x78 with the caption of
+// the kind captionKind, in mode 1 the model 0x79 with the kind 0x27.
 CDirectionArrow::CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int mode, UINT captionKind, D3DVECTOR * target) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;

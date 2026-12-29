@@ -122,23 +122,13 @@ void CClothGrid::PlaceNodesOnMeshes() {
 
 // Address: 0x00015520
 // Status: matching
-// delta is aligned as the frame shows; the same alignment on any other local gives
-// another frame. Each row loop has its own
-// column. vCopy leaves the first float use of up's members to the tests (z,
-// then x and y).
-// One step of the nodes. First every mesh puts its node at the anchor it has
-// now (and, if the object was just placed, the node there too). Then, unless
-// it was just placed: the node of each row's first column stays on its
-// anchor, the other nodes move by their velocity with gravity, a wobble that
-// grows with the speed and the column, a pull to the anchor and the winds on
-// the first and last row; the links of each row are brought back to their
-// lengths, the rows are kept apart by the length of their links, the
-// nodes are pushed out of the spheres of the list, and the velocities
-// are taken from the moves. The list is emptied.
+// One step of the nodes: moves them, then puts the links, the rows and the spheres right again and takes the
+// velocities from the moves. Just after the object was placed the nodes only go to their anchors. Empties the list of
+// spheres.
 void CClothGrid::StepNodes() {
 	float winds[2][4];
 	MGLROTATE rotation;
-	__declspec(align(32)) D3DVECTOR4 delta;
+	__declspec(align(32)) D3DVECTOR4 delta;   // the frame of the original has it aligned
 	D3DVECTOR4 side;
 	ClothGridNode * node;
 	UINT row;
@@ -146,6 +136,7 @@ void CClothGrid::StepNodes() {
 	int phase;
 	UINT k;
 	StoreMatrix(this->matrix);
+	// the anchors, where the object is now
 	for (i = 0; i < this->model->matrixCount; i++) {
 		PushMatrix();
 		TranslateCoord(&this->model->meshes[i].nodeMatrix.m[0]);
@@ -164,6 +155,8 @@ void CClothGrid::StepNodes() {
 		}
 	}
 	if ((this->flags & FLAG_PLACED) == 0) {
+		// the first node of each row stays at its anchor; the others move by their velocity, with gravity, a wobble that
+		// grows with the speed and the column, a pull to the anchor and the winds on the first and last row
 		node = this->nodes;
 		node->position.x = node->anchor.x;
 		node->position.y = node->anchor.y;
@@ -223,6 +216,7 @@ void CClothGrid::StepNodes() {
 				node++;
 			}
 		}
+		// each link of a row gets its length back
 		node = this->nodes + 1;
 		for (row = 0; row < this->rows; row++) {
 			for (UINT column = 0; column < this->columns - 1; column++) {
@@ -234,6 +228,7 @@ void CClothGrid::StepNodes() {
 			}
 			node++;
 		}
+		// two neighbours of adjacent rows share the way back to their distance
 		node = this->nodes + 1;
 		for (row = 0; row < this->rows - 1; row++) {
 			node++;
@@ -248,6 +243,7 @@ void CClothGrid::StepNodes() {
 				node++;
 			}
 		}
+		// out of the spheres
 		for (k = 0; k < this->sphereCount; k++) {
 			ModelMesh * mesh = this->model->meshes + 1;
 			node = this->nodes + 1;

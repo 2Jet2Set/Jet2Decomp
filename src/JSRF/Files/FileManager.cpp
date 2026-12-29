@@ -1524,15 +1524,8 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 
 // Address: 0x0002F7F0
 // Status: matching
-// Reads Misc.dat into the table being built (misc, this->miscFilesLoading): each
-// top level section holds a kind of data. The loops stop after the number of
-// entries the table has room for; the sections 4 to 7 take one entry.
-// The models of section 3 are set up case by case, equal ones too: the switch jumps through a table with an entry for
-// every j, which VC7 makes only for twelve bodies or more. The sections 5 and 7 have a switch with their one model,
-// since an if there leaves no j in the index of the model.
-// j is one function-scope counter (its stack slot comes
-// before the case cursors), and the texture keys of cases 0 and 1 take their
-// data pointer in a local (eax for the argument).
+// Makes the textures and models of Misc.dat, a section for each kind. A section stops at the number of entries its
+// table has room for.
 void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 	UINT j;
 	FileSectionEntry * entry = &file->first;
@@ -1603,6 +1596,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_CULLED, TRUE);
 						this->miscFilesLoading->models[j]->stage1Key = TextureKeyForKind(0);
 						this->miscFilesLoading->models[j]->partTextures = this->miscFilesLoading->partTextures[j];
+						// equal cases are written out: VC7 makes the jump table of the original from twelve bodies on
 						switch (j) {
 						case 0:
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
@@ -1695,6 +1689,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->gizaModels[j] = new CGizaModel;
+						// a defect without effect, here and in section 7: the flag goes to models[0], which has it
 						SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_CULLED, TRUE);
 						switch (j) {
 						case 0:

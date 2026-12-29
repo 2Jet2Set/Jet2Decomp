@@ -463,7 +463,7 @@ inline void GraffitiSoulList::Erase(GraffitiSoulNode * node) {
 
 // Address: 0x00043700
 // Status: matching
-// The first node. The linker folded every getter of a first member into this one, Language::Get with 190 calls among them.
+// The first node. Every other getter of a first member (Language::Get) is folded into this one.
 GraffitiSoulNode * GraffitiSoulList::GetHead() {
 	return this->head;
 }

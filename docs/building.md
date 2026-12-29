@@ -21,7 +21,7 @@ These words are used throughout the documents.
   ([The fold](layout.md#the-fold)).
 - **Waiting.** The compiler doesn't always emit a function where it's defined. A function that refers to something
   defined further down the file is held back and emitted at the end, in passes. This decides the order of functions
-  inside an object ([Where bytes land](layout.md)).
+  inside an object ([Reading an object's order](layout.md#reading-an-objects-order)).
 
 ## The retail XBE
 
@@ -105,55 +105,51 @@ unit under `src/JSRF`, whatever `// CompileFlags:` says, and without it 457 obje
 `/Zp4`: CStreamSound keeps 8-byte members on 8-byte boundaries beside the 4-byte packed LockRegion, so the
 `#pragma pack(push, 4)` around its stream and file structures is the library's own.
 
-No global flag is missing. `match.py --all-claims --extra-flags FLAG` adds one flag to every unit and checks every
-claim (run it from PowerShell, or with `MSYS_NO_PATHCONV=1`, because Git Bash turns `/G5` into a path). Every extra
-flag breaks matching functions: `/Os` breaks 5,283, `/G5` 4,582, `/Oa` 2,393, `/Ow` 1,799, `/Op` 757, `/Ob2` 53 and
-`/J` 28. `/G6`, `/G7` and `/GB` give identical objects, because the default already is the blended model. `/Ow` happens
-to give one function, 0x154C30, its register choice, but it breaks 24 other claims of the same object, so it was not
-that object's flag.
+No global flag is missing. `match.py --all-claims --extra-flags FLAG` adds one flag to every unit and checks every claim
+(run it from PowerShell, or with `MSYS_NO_PATHCONV=1`, because Git Bash turns `/G5` into a path). Every extra flag
+breaks matching functions: `/Os`, `/G5`, `/Oa` and `/Ow` thousands of them, `/Op` hundreds, `/Ob2` and `/J` some dozens.
+`/G6`, `/G7` and `/GB` give identical objects, because the default already is the blended model.
 
 Some objects have flags of their own:
 
-- **`/Ob2` in four game units.** `/Ob2` lets the compiler expand any function it likes, inline or not. CModel's
-  `??_G` at 0x4A6C0 matches only with it; CLensFlare, LightStack and FixedLightDirections, which lie beside it, build
-  with the project's flags. CPeople expands an empty destructor into `??_G` and still
-  keeps the destructor's own copy in the object (0xC2470), which only happens under `/Ob2`. FRNG's constructor is
-  expanded into the initializer of its global, which then folds into zero storage
-  ([`.bss` and commons](layout.md#bss-and-commons)). PlayerHelpers is the fourth. A game is normally built with one
-  set of flags for the whole project, so each of these four carries a stand-in mark until something explains it.
-- **`/Ob2` in 16 MUSASHI units:** InputManagerFactory and the input, sound and stream objects from DeviceObject on.
-  Under `/Ob2` a plain destructor is expanded inside the scalar deleting destructor and leaves no copy of its own.
-  CInputTracker, CGamepad, CWindowedStream, CDirectInput8Factory, SoundSystemFactory and StreamFactory need exactly that
-  for their function order, and 0x1734B0 is a function whose own bytes match only under `/Ob2`. These units are whole components of MUSASHI (input, sound, streams, events, threads and
-  their factories). MUSASHI reads as a set of libraries, one per component, each with its own flags, so these units
-  carry no mark.
+- **`/Ob2` in three game units.** `/Ob2` lets the compiler expand any function it likes, inline or not. CModel's `??_G`
+  at 0x4A6C0 matches only with it; CLensFlare, LightStack and FixedLightDirections, which lie beside it, build with the
+  project's flags. CPeople expands an empty destructor into `??_G` and still keeps the destructor's own copy in the
+  object (0xC2470), which only happens under `/Ob2`. PlayerHelpers is the third. A game is normally built with one set
+  of flags for the whole project, so each of the three carries a stand-in mark until something explains it.
+- **`/Ob2` in eight MUSASHI units:** CControllerItem, CGamepad, CInputTracker, CPositionNotifier, CWindowedStream,
+  DeviceObject, Event and FileStream. Their destructors are plain functions that `??_G` expands, which `/Ob1` never
+  does. MUSASHI is one library per component ([The libraries and the search](#the-libraries-and-the-search)), and a
+  library has flags of its own, so these units carry no mark. Every unit of the input, DirectInput, sound, memory
+  stream, stream, event and thread libraries matches under `/Ob2`, so each of these may have been built with `/O2` as a
+  whole. The graphics, curve and RIFF libraries have functions that match only under `/Ob1` (IsSameMaterial,
+  MakeCubicCurve, CWave::Open), and the mathematics and the drawing match under either.
 - **`/GX` in MUSASHI's graphics code** (0x14B7A0 to 0x15FAEF). This code has no exception frames, but without `/GX` 18
   claims in MGameGL, DeviceLights and DrawObjects break: `/GX` keeps a destructor from being expanded and keeps the
   null test after a `new` from being threaded. CurveFactory.cpp is the exception. It is built without `/GX`, because
   its creator functions don't guard a `new` whose constructor lives in another object, and it carries a mark because
   the rest of its component uses `/GX`.
-- **The libraries.** D3D is built with `/Ogityb1 /GF /GX /Gz /Gy`, DirectSound with
-  `/O1giy /Ob2 /GF /Gz /Gy`, XAPI and USB with `/O1giy /Gz /Gy`, and the C
-  runtime with `/O1giy` plus `/Ob0` to `/Ob2`, `/GF`, `/GX` and `/Gz` set per file. CRI's 48 `.c` files use `/O2 /Gy`
-  or `/O2 /Ob0 /Gy`. Nearly every library object has one COMDAT per function. Library code goes into named sections
-  (`D3D`, `DSOUND`, `XGRPH`, `.XPPCODE`, `.XPPCINIT`), and those objects carry linker directives of their own, such as
-  `/merge:D3D_RD=D3D` and `/section:D3D,ERW`, from the header each library's objects open with (D3D's `precomp.hpp`,
-  the others' `segments.h`). That is where the XBE's
-  `D3D`, `DSOUND`, `XGRPH` and `XPP` sections come from.
+- **The libraries.** D3D is built with `/Ogityb1 /GF /GX /Gz /Gy`, DirectSound with `/O1giy /Ob2 /GF /Gz /Gy`, XAPI and
+  USB with `/O1giy /Gz /Gy`, and the C runtime with `/O1giy` plus `/Ob0` to `/Ob2`, `/GF`, `/GX` and `/Gz` set per file.
+  CRI's `.c` files use `/O2 /Gy` or `/O2 /Ob0 /Gy`. Nearly every library object has one COMDAT per function. Library
+  code goes into named sections (`D3D`, `DSOUND`, `XGRPH`, `.XPPCODE`, `.XPPCINIT`), and those objects carry linker
+  directives of their own, such as `/merge:D3D_RD=D3D` and `/section:D3D,ERW`, from the header each library's objects
+  open with (D3D's `precomp.hpp`, the others' `segments.h`). That is where the XBE's `D3D`, `DSOUND`, `XGRPH` and `XPP`
+  sections come from.
 
-`// Pch: HEADER` in a unit's first 20 lines builds it the way a library with a precompiled header is built: HEADER
-first with `/Yc`, then the unit with `/Yu`. All of D3D is built this way, as the XDK's own objects show. The unit named
-after the header (`precomp.cpp`) is the one that makes it: it is compiled with `/Yc` itself, and its object is written on
-the build drive, because the symbol `/Yl` gives it spells the object's path. What a precompiled header does to an
-object's functions and data is in [Under a precompiled header](layout.md#under-a-precompiled-header).
+`// Pch: HEADER` in a unit's first 20 lines builds it the way a library with a precompiled header is built: HEADER first
+with `/Yc`, then the unit with `/Yu`. All of D3D is built this way, as the XDK's own objects show. The unit named after
+the header (`precomp.cpp`) is the one that makes it: it is compiled with `/Yc` itself, and its object is written on the
+build drive, because the symbol `/Yl` gives it spells the object's path. What a precompiled header does to an object's
+functions and data is in [Under a precompiled header](layout.md#under-a-precompiled-header).
 
 ## The build drive
 
-The compiler's front end keeps some internal lists in the order of its heap, and the lengths of the paths it sees
-shift that order. The paths that count are the compiler's own, the include path, the source path (and whether it is
-relative), the working directory and TMP. The adjustor thunks of CMGameSound8 and CMemStream come out in the
-original's order or the other way round depending on those lengths alone. The drive letter, the environment block and the output path
-make no difference.
+The compiler's front end keeps some internal lists in the order of its heap, and the lengths of the paths it sees shift
+that order. The paths that count are the compiler's own, the include path, the source path (and whether it is relative),
+the working directory and TMP. The adjustor thunks of CMGameSound8 and CMemStream come out in the original's order or
+the other way round depending on those lengths alone. The drive letter, the environment block and the output path make
+no difference.
 
 So `match.py` compiles every unit from a drive letter mapped onto `<BUILD>/drive` (`match.build_drive`: `subst` on
 Windows, a `dosdevices` link under Wine, which is untested). The drive holds the junctions `src` and `local` (which
@@ -183,21 +179,21 @@ run from the repository root with the project's Python, `.local/venv-win/Scripts
 `capstone==5.0.6`). A worktree shares the main checkout's `.local` through `JSRF_LOCAL` and builds in
 `<LOCAL>/build/wt-<folder name>`.
 
-`build.bat` runs `tools/build.ps1`, which does the whole job from nothing but the user's disc image. It creates the
-venv (from nuget.org's `python` package when `.local` has none), copies `default.xbe` off the disc image (`-Iso`, or
-the one `.iso` beside `README.md`, through `tools/disc.py`), and copies XDK 4361's `vc7`, `include` and `lib` into
-`.local/xdk/4361` and the assembler into `.local/tools/masm`. Unless `-Xdk` and `-Masm` name copies of the user's
-own, both come out of archive.org's `2002-03 - 4361 - SDK.7z` in the `xbox-sdks` item: the XDK's installer
-(`March_XDKSetup4361.exe`, unpacked as a cabinet) and the Visual C++ 6.0 Processor Pack (`vcpp.exe`) that shipped
-beside it, unpacked with 7-Zip 26.06 from 7-zip.org. Every download is checked against a SHA-256 pinned in the
-script and kept in `.local/downloads`. The script checks the XBE, compiler and assembler against the SHA-256 hashes pinned in
-`config/project.json` (`cl_sha256` and `ml_sha256` for the compiler and assembler), and writes the manifests. Then it shows its work in five numbered steps: the retail XBE's SHA-256; what
-source cannot give, saved from the disc to `<LOCAL>/build/from-disc.json` (the signature, keys, logo and the two title
-images, with their sizes); `match.py` over the whole tree (the output goes to `<LOCAL>/build/match.log`) and the linked
-image's SHA-256; `<LOCAL>/build/default.xbe` written from the linked image and that file alone, with where each section
-came from; and the two SHA-256s side by side. It deletes the previous outputs first, so nothing left from an earlier run
-can stand in. `-SetupOnly` stops before
-the build. The tests are in `tests/run_tests.py`.
+`build.bat` runs `tools/build.ps1`, which does the whole job from nothing but the user's disc image. It creates the venv
+(from nuget.org's `python` package when `.local` has none), copies `default.xbe` off the disc image (`-Iso`, or the one
+`.iso` beside `README.md`, through `tools/disc.py`), and copies XDK 4361's `vc7`, `include` and `lib` into
+`.local/xdk/4361` and the assembler into `.local/tools/masm`. Unless `-Xdk` and `-Masm` name copies of the user's own,
+both come out of archive.org's `2002-03 - 4361 - SDK.7z` in the `xbox-sdks` item: the XDK's installer
+(`March_XDKSetup4361.exe`, unpacked as a cabinet) and the Visual C++ 6.0 Processor Pack (`vcpp.exe`) that shipped beside
+it, unpacked with 7-Zip 26.06 from 7-zip.org. Every download is checked against a SHA-256 pinned in the script and kept
+in `.local/downloads`. The script checks the XBE, compiler and assembler against the SHA-256 hashes pinned in
+`config/project.json` (`cl_sha256` and `ml_sha256` for the compiler and assembler), and writes the manifests. Then it
+shows its work in five numbered steps: the retail XBE's SHA-256; what source cannot give, saved from the disc to
+`<LOCAL>/build/from-disc.json` (the signature, keys, logo and the two title images, with their sizes); `match.py` over
+the whole tree (the output goes to `<LOCAL>/build/match.log`) and the linked image's SHA-256;
+`<LOCAL>/build/default.xbe` written from the linked image and that file alone, with where each section came from; and
+the two SHA-256s side by side. It deletes the previous outputs first, so nothing left from an earlier run can stand in.
+`-SetupOnly` stops before the build. The tests are in `tests/run_tests.py`.
 
 ## Assembly
 
@@ -287,13 +283,13 @@ is open ([The release link](open.md#the-release-link)).
   `.bss` and between launch and xapiinit in `.rdata`), and mu's initializer, which comes ahead of d3dbase's in
   `.CRT$XCU`. Where objects go doesn't change the order of the sections themselves: with the USB objects ahead of
   D3D, the sections still come out `D3D`, `DSOUND`, `MMATRIX`, `XGRPH`, `XPP`.
-- **`/OPT:REF` with its default folding.** The original was linked with `/OPT:REF`: every one of the 5,827 game and
-  MUSASHI functions in the image is referenced from outside itself, and of the library functions only six aren't (the
-  entry point, and code from assembly or outside COMDATs). Folding was on too, because the image has one plain
-  `ret` where the compile has 41 functions with that body. An explicit `/OPT:ICF` would be wrong, since it also folds
-  identical exception tables and leaves 469 `FuncInfo` records where the original has 654. `rint` (0x14C690) and
-  `ROUND` (0x154C10) are the same two instructions but stay apart, because rint's `ALIGN 16` filler counts as part of
-  its body. Which copy of a folded function survives is in [The fold](layout.md#the-fold).
+- **`/OPT:REF` with its default folding.** The original was linked with `/OPT:REF`: every function of the game and
+  MUSASHI in the image is referenced from outside itself, and of the library functions only six aren't (the entry point,
+  and code from assembly or outside COMDATs). Folding was on too, because the image has one plain `ret` where the
+  compile has 41 functions with that body. An explicit `/OPT:ICF` would be wrong, since it also folds identical
+  exception tables and leaves 469 `FuncInfo` records where the original has 654. `rint` (0x14C690) and `ROUND`
+  (0x154C10) are the same two instructions but stay apart, because rint's `ALIGN 16` filler counts as part of its body.
+  Which copy of a folded function survives is in [The fold](layout.md#the-fold).
 - **`/subsystem:xbox`** keeps only the import thunks (`.idata$5`) in `.rdata` and starts each section on a 0x20
   boundary (`.text` ends at 0x18CB30 and `D3D` starts at 0x18CB40), as the original does. It ignores `/base`, so
   `rebase()` applies the relocations itself to move the image and its map to 0x10000, as the Xbox image builder does.
@@ -319,12 +315,12 @@ is open ([The release link](open.md#the-release-link)).
 
 `python tools/xbewrite.py --save-inputs FILE` saves what only the user's XBE has, and `python tools/xbewrite.py --from
 <BUILD>/truth/t.exe --inputs FILE --out OUT.xbe` writes the XBE from the linked sections and that file without opening
-the user's XBE. Its SHA-256 equals the original's. The header comes from the section table and from `config/xbe.json` (`--extract` writes
-that file from the pinned XBE, leaving out the signature, keys and art). Anything source can't produce comes from the
-user's own `default.xbe` at build time and never committed: the RSA signature, the certificate keys, the logo bitmap,
-`$$XTIMAGE` and `$$XSIMAGE`. A section's raw size is its contents without trailing zeros, rounded to whole words, and
-its SHA-1 digest is computed. `--check` rebuilds the XBE from its own sections and confirms the result is
-byte-identical (this is also a test).
+the user's XBE. Its SHA-256 equals the original's. The header comes from the section table and from `config/xbe.json`
+(`--extract` writes that file from the pinned XBE, leaving out the signature, keys and art). Anything source can't
+produce comes from the user's own `default.xbe` at build time and never committed: the RSA signature, the certificate
+keys, the logo bitmap, `$$XTIMAGE` and `$$XSIMAGE`. A section's raw size is its contents without trailing zeros, rounded
+to whole words, and its SHA-1 digest is computed. `--check` rebuilds the XBE from its own sections and confirms the
+result is byte-identical (this is also a test).
 
 To read the original, use `tools/xdis.py 0xADDR`, and the last link's map, `<LOCAL>/build/truth/t.map` (`link.Map`
 gives the name and object at each address).

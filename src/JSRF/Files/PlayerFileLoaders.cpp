@@ -11,7 +11,7 @@ common sounds and of its own.
 #include "../Core/KeyframeAnimation.hpp" // CameraAnimFile
 #include "../Sound/TrtSoundXbox.hpp"
 
-extern UINT g_PlayerSharedAnimsMap[24];             // SharedAnimsId of each player
+extern UINT g_PlayerSharedAnimsMap[24];             // of each player, an index in animationsNames
 extern char * animationsNames[6];          // file names of the shared animations
 extern char * g_pczPlayerFileNameMap[24];
 extern UINT g_PlayerSoundFileMap[24];  // the sound effect file of each player
@@ -230,22 +230,8 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 
 // Address: 0x00031950
 // Status: matching
-// Builds the player from its .dat (D:\Media\Player\<name>.dat): ten sections.
-// Even sections copy their entries (0: 13 blocks at 0x50, 2: 0xB8, 4: 0xC0,
-// 6: ten at 0xC8) and the odd ones build a model from each entry over the copy
-// of the section before it (1: 13 models, drawn with a second texture, 3: 0xBC,
-// 5: 0xC4, a skinned model, 7: ten more models at 0xF0 over the copies at 0xC8);
-// 8 and 9 register the textures (all of 8, the first of 9).
-// One function-scope entry counter j for all cases gives the original's stack slots.
-// The texture keys of cases 8 and 9 take their argument in a local (data), which puts it
-// in eax as in the original (the rule of 0x6A3C0); this also fixed the loop bottom.
-// The model local of case 1 (taken after the ~8 clear) moves the ~8 store and the reload
-// of the model ahead of the j != 0 branch, as in the original.
-// Case 1 reads the flags of the model before the j != 0 test and clears bit 2 in a
-// register (mov ecx, [eax + 0x24]; je; and ecx, ~4; mov [eax + 0x24], ecx). VC7 sinks
-// every plain form of that read into the branch (a flags local, assigned once or twice,
-// at function scope, a mask local, switch/goto/while forms of the test), so the read is
-// volatile; it also gives the ~8 clear ecx.
+// Builds the player from its .dat (D:\Media\Player\<name>.dat), ten sections: four pairs of part textures and the
+// models that use them (models, gizaModels, shadowModels, clothModels), the textures, and that of the ribbon.
 void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character) {
 	FileSectionEntry * entry = &file->first;
 	UINT j;

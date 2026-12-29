@@ -107,16 +107,9 @@ void CPointRegistry::ClearQueries() {
 
 // Address: 0x0006DBE0
 // Status: matching
-// pad is not used. The frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP");
-// the scratch pad is the one that others take a pointer to, but which it was is not certain.
-// The two segment points belong to the whole function, so the copy into
-// them stores each word before it loads the next; the bucket of the result
-// is a local, which loads this ahead of it.
-// For each query, finds the best point: enabled, of a type in the mask, not
-// not excluded by excludeOwner or by team, within the distance and height ranges and
-// within the direction cone. Queries with keepResult set record their value in
-// every point whose id is the previous result; the others pick the nearest
-// point (ties within 1.0 by distance) and record their value in it.
+// For each query, finds the best point: enabled, of a type in the mask, not excluded by its owner or team, within the
+// distances, the heights and the cone. A query with keepResult gives its value to the point it had before; the others
+// take the point nearest to the segment (within 1.0, the one nearest to the query) and give their value to that one.
 void CPointRegistry::RunQueries() {
 	struct {
 		D3DVECTOR a;
@@ -124,6 +117,8 @@ void CPointRegistry::RunQueries() {
 		D3DVECTOR b;
 		float     bw;
 	} segments;
+	// not used; the frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP"), which
+	// need not be this one
 	BYTE * pad = g_scratchPad;
 	for (PointQuery * query = this->queries; query != NULL; query = query->next) {
 		float bestDist = 1000.0f;
@@ -188,7 +183,7 @@ void CPointRegistry::RunQueries() {
 			} else {
 				D3DVECTOR nearest;
 				float score = DistanceToLine((float *)&nearest, (float *)&point->position, (float *)&segments);
-				if (point->id == query->result) {
+				if (point->id == query->result) {   // the previous result counts as 10 nearer
 					score -= 10.0f;
 					if (score < 0.0f) {
 						score = 0.0f;

@@ -9,7 +9,7 @@ lap of a race: a plate in the player's colour and the icon of the character.
 #include "../Hud/CCaption.hpp"   // CModel, Motion, FileGet, the matrix functions
 #include "RacePathManager.hpp"   // g_RacePathManager, CSysRacePathManagerMember
 
-#include "CMission.hpp"   // CMission, MissionBinLayout
+#include "CMission.hpp"   // CMission, MissionBin
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
 #include "../SharedTables.hpp"
 

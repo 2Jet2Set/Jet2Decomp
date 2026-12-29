@@ -123,10 +123,10 @@ Some readings recur often enough to list:
 
 ## Callee register knowledge
 
-*Unit-level.* VC7 compiles a unit callee first. When it assigns registers in a caller, it uses the actual register use of
-the same-unit callees compiled before it, so a caller can keep a value in ecx or edx across a call it knows leaves them
-alone. A function that is held back ([waiting](layout.md#the-back-ends-walk)) is compiled after its callees, wherever it
-stands in the file. Calls to empty functions are left out altogether.
+*Unit-level.* VC7 compiles a unit callee first. When it assigns registers in a caller, it uses the actual register use
+of the same-unit callees compiled before it, so a caller can keep a value in ecx or edx across a call it knows leaves
+them alone. A function that is held back ([waiting](layout.md#the-back-ends-walk)) is compiled after its callees,
+wherever it stands in the file. Calls to empty functions are left out altogether.
 
 Only plain functions are known this way. An `inline` function that is called and not expanded counts as unknown, just
 like a function of another object. With a constructor that calls its base's constructor, a known base gives `mov edx,
@@ -159,10 +159,10 @@ within one class (0x3D370).
   the wrong register use.
 - Put the function in the right object. `CActBase::CActBase` gives the original bytes alone, but differs at +0x06 as
   soon as `CActMan::RegisterAction`, a small leaf, is defined anywhere in the same unit, before it or after it. The
-  `drawAllPasses*` functions behave the same way with `CActMan::initSortDrawList`. That is why `Action.cpp` ends at 0x12210
-  and CActMan has an object of its own. 0x5D3B0 likewise decides seven functions of KeyframeAnimation. The cubic curve's
-  constructor at 0x15F280 treats its base's constructor at 0x15F1C0 as unknown, because the base ends its object at
-  0x15F1F0.
+  `drawAllPasses*` functions behave the same way with `CActMan::initSortDrawList`. That is why `Action.cpp` ends at
+  0x12210 and CActMan has an object of its own. 0x5D3B0 likewise decides seven functions of KeyframeAnimation. The cubic
+  curve's constructor at 0x15F280 treats its base's constructor at 0x15F1C0 as unknown, because the base ends its object
+  at 0x15F1F0.
 - A callee that is compiled after its caller counts as unknown even in the same object. CSaveMenu's GetHeaderIndex
   (0x67850) is defined in its class, so it is compiled late and ConfirmItem reloads ecx after calling it.
   `__declspec(noinline)` on a same-object callee has the same effect, and `#pragma inline_depth(0)` keeps a call to an
@@ -191,9 +191,10 @@ otherwise looks `__stdcall` is calling a `__thiscall` member that ignores `this`
 ([Classes](smilebit.md#classes)). A callee declared `void` or global where the original's callers use a return value
 or `this` changes allocation too (CharacterGridMenu's cursor functions return the neighbouring cell).
 
-Which callees a caller knows follows the order the unit is compiled in ([The back end's walk](layout.md#the-back-ends-walk)).
-Because identical functions are folded at link time, a call target in the image can also be the surviving copy of a
-function defined in the caller's own object, so a caller can have known a callee that seems to live elsewhere.
+Which callees a caller knows follows the order the unit is compiled in ([The back end's
+walk](layout.md#the-back-ends-walk)). Because identical functions are folded at link time, a call target in the image
+can also be the surviving copy of a function defined in the caller's own object, so a caller can have known a callee
+that seems to live elsewhere.
 
 ## Register assignment among variables
 
@@ -306,25 +307,24 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
   `mov ecx, [...]; test cl, 3` where one does.
 - **A store written in every arm counts in every arm**, even though the code ends up showing one. 0x165AB0 and 0x1656D0
   write `idle = false` in each arm, which puts `idle` in bl and makes the pointer to the counts be rebuilt with `lea`;
-  with a single store, `idle` scores -106 against -90 and stays in memory. 0xC0050 writes
-  `if (node == goal) { list[kept] = node; kept++; } else if (cost < best) { list[kept] = node; kept++; }`; with `||`
-  and one arm, the count (32) loses edx to the strength-reduced list offset (76). 0x16CFF0 erases from its `std::list`
-  in two arms. It also works the other way: 0xA71A0's tail is one store reached through a flag and a `goto`
-  (`BOOL keep = TRUE; ... if (!keep) this->unk_0x74 = NULL;`), scoring 191, where four written-out stores make `this`
-  outscore the loop's node (199 against 193).
+  with a single store, `idle` scores -106 against -90 and stays in memory. 0xC0050 writes `if (node == goal) {
+  list[kept] = node; kept++; } else if (cost < best) { list[kept] = node; kept++; }`; with `||` and one arm, the count
+  (32) loses edx to the strength-reduced list offset (76). 0x16CFF0 erases from its `std::list` in two arms. It also
+  works the other way: 0xA71A0's tail is one store under a flag (`BOOL keep = TRUE; ... if (!keep) this->routeEntry =
+  NULL;`), scoring 191, where four written-out stores make `this` outscore the loop's node (199 against 193).
 - **A failure tail written out at each test counts at each test.** The compiler merges the copies after allocation, so
-  `CloseHandle(hFile); return 0;` or `XCalculateSignatureEnd(hCalcSig, NULL); CloseHandle(hFile); return 0;` behind every
-  check looks like a `goto` to one tail. With the `goto`, the pointer that 0x12D120 and 0x12D6C0 hold in ebp across
-  their signature checks goes to the stack. The sign is a long function of checks with shared failure blocks in the
-  middle or at the end and a long-lived value in the wrong place; write every exit out, each test an `if` of its own.
-  One store more is enough: the save menu's four cursor moves (0x685E0 to 0x688B0) keep the cursor with
-  `if (n != start) { menus[0].cursor = n; return; }` and store it again behind the second search, and with that `n` goes
-  ahead of `start` in all four, where one shared store turns the two round in two of them.
+  `CloseHandle(hFile); return 0;` or `XCalculateSignatureEnd(hCalcSig, NULL); CloseHandle(hFile); return 0;` behind
+  every check looks like a `goto` to one tail. With the `goto`, the pointer that 0x12D120 and 0x12D6C0 hold in ebp
+  across their signature checks goes to the stack. The sign is a long function of checks with shared failure blocks in
+  the middle or at the end and a long-lived value in the wrong place; write every exit out, each test an `if` of its
+  own. One store more is enough: the save menu's four cursor moves (0x685E0 to 0x688B0) keep the cursor with `if (n !=
+  start) { menus[0].cursor = n; return; }` and store it again behind the second search, and with that `n` goes ahead of
+  `start` in all four, where one shared store turns the two round in two of them.
 - **A store written in both arms of a test counts in the test's block.** 0x13C070 (adxstmf_stat_exec) stores `st` into
-  `stm->unk_0x20` in each arm of `if (st <= 0)`; written once ahead of the test, the chunk's address scores 45 against
-  46 and loses ebx. A value spilled across a call while a pointer holds a callee-saved register needs that pointer to
-  be a local with enough uses (0x13C070). In 0x13B610 the state is set once behind the if/else, which keeps `sji` and
-  the header size across the copy and reloads `sjd`; set in both arms, `sjd` scores 41 against the size's 24.
+  `stm->reqSct` in each arm of `if (st <= 0)`; written once ahead of the test, the chunk's address scores 45 against 46
+  and loses ebx. A value spilled across a call while a pointer holds a callee-saved register needs that pointer to be a
+  local with enough uses (0x13C070). In 0x13B610 the state is set once behind the if/else, which keeps `sji` and the
+  header size across the copy and reloads `sjd`; set in both arms, `sjd` scores 41 against the size's 24.
 - **A flag set again where it is already set still counts.** 0xB8A60's second `ok = TRUE` leaves no code but raises
   `ok` from 31 to 34 against the turn locals, so `ok` takes edi and shares it with the 1 that state 0 stores. The order
   of state 0's statements then sets the numbering of its reads: with the state set first and the angles ahead of the
@@ -340,8 +340,8 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
 - **A call shared behind a switch.** 0x79520's case 3 ends with `break` into the call behind the switch. With a
   `return` of its own, the page (28) loses ecx to the page pointer (31).
 - **Nesting decides where a long-lived web is cut.** 0x54750 keeps `this` in ebx up to the 0x400 block when that test
-  stands at the top level behind the nest of `if (unk_0x264 == 0) {...}`. Nested inside it, `this` is cut at the
-  outermost test.
+  stands at the top level behind the nest of `if (transmissionActive == 0) {...}`. Nested inside it, `this` is cut at
+  the outermost test.
 - **Piece loads inside a loop are expensive.** In 0x14F340 the format, compared in a table search through a walking
   pointer, has two loads in the loop at 2 × weight 2 each, 8 in all, against references worth 8. The piece gets nothing,
   and the zero keeps its register to the end of the function. Written as `for (i = 2; i < 8; i++) ... table[i]`, the
@@ -401,9 +401,9 @@ point. So the register in `mov r, [m]; or r, c; mov [m], r` depends on what foll
 ### What changes the rotation
 
 - **A statement written on several paths** has a temporary in each copy, and each takes its turn before the copies are
-  merged. 0xDEE50 ends its state (`state = 0xB; owner->counter = 0;`) in three places, and 0x1008E0 writes state 1's wait
-  out in state 0. The sign is registers that are one turn off from some point on, and a jump into the middle of a
-  merged tail.
+  merged. 0xDEE50 ends its state (`state = STATE_END_CHASE; owner->timer = 0;`) in three places, and 0x1008E0 writes the
+  wait of the hidden bubble out in its first state too. The sign is registers that are one turn off from some point on,
+  and a jump into the middle of a merged tail.
 - **A local for a value passed once** belongs to the allocator and takes no turn, so read the value where it is passed.
   0x79BE0 draws in each arm with its string read in place. A string chosen in two arms and passed behind them gives
   the code one temporary more.
@@ -432,14 +432,14 @@ count and compares don't. Two things add a store the code doesn't show:
   stays an immediate. Identical zero stores in both arms are hoisted and make a zero register, so `and [mem], 0` in each
   arm means the two stores differed (0x1BE198).
 - **The final block copied into its predecessors** before allocation (0x10721C9D). This happens when the last block has
-  one or two statements (a returned value counts as one) and no call, and the number of predecessors times statements
-  is under 9. Two `return` statements end in an empty block, and then nothing is copied. A tail of three statements is
-  copied only after allocation, in phase 2 of the block move
-  ([Block layout](#block-layout-tail-merging-and-cross-jumping)), which is too late to count. 0x142940's last clear
-  counts twice this way. The copies are also where one path reloads what the others hold: 0xDBFA0 ends with one store
-  through `this->owner` behind `if (++counter > 0xB4) { if (yaw - owner->yaw == 0) state = 2; }`, with no `return`. The
-  store is copied to the three paths, two of which use the owner loaded for the test, while the path that took the
-  unequal branch reads it again.
+  one or two statements (a returned value counts as one) and no call, and the number of predecessors times statements is
+  under 9. Two `return` statements end in an empty block, and then nothing is copied. A tail of three statements is
+  copied only after allocation, in phase 2 of the block move ([Block
+  layout](#block-layout-tail-merging-and-cross-jumping)), which is too late to count. 0x142940's last clear counts twice
+  this way. The copies are also where one path reloads what the others hold: 0xDBFA0 ends with one store through
+  `this->owner` behind `if (++counter > 0xB4) { if (angles.y - owner->angles.y == 0) state = STATE_PATROL; }`, with no
+  `return`. The store is copied to the three paths, two of which use the owner loaded for the test, while the path that
+  took the unequal branch reads it again.
 
 **Symptom:** 0 or a small constant in a callee-saved register (`cmp reg, ebp`, or `push ebp` for a zero argument)
 where ours has immediates or `test`, or the reverse.
@@ -502,17 +502,17 @@ So which variable a value lives in moves registers throughout the function.
   0xBE4E0 calls through the expression where a `vtbl` local would hold a register. `w = w1; w /= blk;` and `w1 /= blk;`
   differ the same way.
 - 0x659C0 is an exception to the rule that a local read once becomes a temporary. Its rereads come from plain locals
-  read once (`UINT held = g[i].held; UINT start = g[i].start;`, the four mask statements, the down mask stored last), and
-  taking out or forcing any one of them moves every register.
+  read once (`UINT held = g[i].held; UINT start = g[i].start;`, the four mask statements, the down mask stored last),
+  and taking out or forcing any one of them moves every register.
 - **A member stored and read back.** `mov edx, [edi+0x18]; mov eax, edx` or `mov eax, ecx; mov eax, [eax+0xc]` is
   `this->m = file->m;` followed by a read of `this->m` (0xCE9D0, 0xF08E0, 0xE0440, 0x31560).
 - **A member read twice is not a local read twice.** A member loaded and then copied register to register was read once
   into the local and once beside it: `start = position; end = (position + count < size) ? position + count : size;`
-  (0x176850). `a->x + a->y` gives `lea eax, [ecx + edx]`, where a local gives `add` (0x16CFF0). `mov eax, edx;
-  mov cl, [eax]` is a pointer read from memory in both places. A list head read through a second path is not reused
-  (`streams.begin()` against `this->streamHead()`, 0x16CFF0). A factor read through the handle at both uses stays in a
-  callee-saved register, with the products computed ahead of the pushes (0x141A00). The reverse matters too: a member
-  read into a local and used twice is not the same as the member written twice, so sweep each such local on and off.
+  (0x176850). `a->x + a->y` gives `lea eax, [ecx + edx]`, where a local gives `add` (0x16CFF0). `mov eax, edx; mov cl,
+  [eax]` is a pointer read from memory in both places. A list's head read once through `begin()` and once through a
+  function of the class is not reused (0x16CFF0). A factor read through the handle at both uses stays in a callee-saved
+  register, with the products computed ahead of the pushes (0x141A00). The reverse matters too: a member read into a
+  local and used twice is not the same as the member written twice, so sweep each such local on and off.
 - **A local that never gets a register**, read from its slot at every use while the register it would have had holds a
   zero, has the uses beside its definition written with the variable it was set from (0x178F40: `total = got1`, then
   `position + got1`; 0x13E790).
@@ -542,15 +542,15 @@ So which variable a value lives in moves registers throughout the function.
   local for a range test keeps an earlier load ahead of it (0x4AF30).
 - **Aliasing.** A load that must stay behind stores goes through a pointer: `float * gains = this->gains;` (0x1162E0),
   and `float gain0 = gains[0]; gain0 * gain0` gives `fld st(0); fmulp`. `UINT * flags = &this->flags; *flags &= ~X;`
-  gives the in-memory `and`, and a store through a pointer to a member keeps stores in order in each arm where VC7
-  would otherwise merge two of them above the test (0x8E5A0). The pointer is one local for all the uses of a member that
-  the function reads and writes many times, and it holds the stores of the other members too: `float * pace =
-  &this->speed;` alone keeps the arrive distance and the heading ahead of the x87 code (0xCA2F0). Fields of a
-  sub-struct written through a pointer to it aren't told apart from the parent's members (0x1BD50A). Read through such a pointer, a field is read again after a store through
-  the parent (ADXB_EndDecode, 0x142BA0), and a field read through the pointer and again through the parent is two
-  values, so the first keeps a register (ADXB_EvokeDecode, 0x142A40). Where the original reads a member again that VC7
-  would merge, look for a struct inside the object and a pointer to it. A global reached as
-  `*(T *)((BYTE *)&g + 8)` keeps every pointer store in order around it, where plain statics don't (0xBE280), and a
+  gives the in-memory `and`, and a store through a pointer to a member keeps stores in order in each arm where VC7 would
+  otherwise merge two of them above the test (0x8E5A0). The pointer is one local for all the uses of a member that the
+  function reads and writes many times, and it holds the stores of the other members too: `float * pace = &this->speed;`
+  alone keeps the arrive distance and the heading ahead of the x87 code (0xCA2F0). Fields of a sub-struct written
+  through a pointer to it aren't told apart from the parent's members (0x1BD50A). Read through such a pointer, a field
+  is read again after a store through the parent (ADXB_EndDecode, 0x142BA0), and a field read through the pointer and
+  again through the parent is two values, so the first keeps a register (ADXB_EvokeDecode, 0x142A40). Where the original
+  reads a member again that VC7 would merge, look for a struct inside the object and a pointer to it. A global reached
+  as `*(T *)((BYTE *)&g + 8)` keeps every pointer store in order around it, where plain statics don't (0xBE280), and a
   cast of a member's address doesn't either. A member updated in place in each arm keeps the store before the join
   (0x666F0).
 - **Struct views and copies.** A struct copy written as a pointer-view store (`DWORD * dst; dst[0] = k;`) lets a member
@@ -605,12 +605,12 @@ reverse; failure epilogues at the end of the function.
   its then-arm.
 - **The next step behind a test of the result.** In MUSASHI's sound library, the work after an allocation sits behind
   `if (hr >= 0)`, which gives `hr = S_OK` a block of its own and sets the registers (0x1766D0, 0x178C40, 0x174CB0,
-  0x16C310, 0x179C70, 0x174760, 0x161B00). 0x174CB0 is
-  `if (data != NULL) hr = S_OK; else hr = E_OUTOFMEMORY; if (hr >= 0) { capacity = size; length = capacity; state = 3; }`;
-  with the stores in the allocation's own arm, the zero of the high word is a second `xor`. The signs are a success value
-  crossing a call in a callee-saved register (`xor ebx, ebx; call strncpy; mov eax, ebx`), a failure constant carried
-  across a call (`mov edi, 0x8007000E; call CloseHandle; mov eax, edi`), and an epilogue per path. A failure preset
-  with a `break` out of a search loads it ahead of the loop (`mov eax, E_FAIL`, 0x179DB0).
+  0x16C310, 0x179C70, 0x174760, 0x161B00). 0x174CB0 is `if (data != NULL) hr = S_OK; else hr = E_OUTOFMEMORY; if (hr >=
+  0) { capacity = size; length = capacity; state = 3; }`; with the stores in the allocation's own arm, the zero of the
+  high word is a second `xor`. The signs are a success value crossing a call in a callee-saved register (`xor ebx, ebx;
+  call strncpy; mov eax, ebx`), a failure constant carried across a call (`mov edi, 0x8007000E; call CloseHandle; mov
+  eax, edi`), and an epilogue per path. A failure preset with a `break` out of a search loads it ahead of the loop (`mov
+  eax, E_FAIL`, 0x179DB0).
 - **Where each result is set.** 0x16C310 has one result in the caller around the inline seek, and its seek is
   `(format->nBlockAlign > 0x40) ? format->nBlockAlign : 0x40` with the end as the member, since a local for either
   value moves the registers of one copy and keeps two copies from merging. 0x179C70 sets `*out = NULL; found = 0;
@@ -654,13 +654,13 @@ VC7 lays the frame out as follows (0x1075A6D7). A model of the rule gives 0x1892
 - **Bins** (0x1076B3BA). In list order, each local joins the most recent bin at least half its size that holds nothing
   live at the same time as it (the bin then takes the larger size and the summed count), or else opens a new bin.
   Address-taken locals share a bin only across disjoint scopes, such as sibling blocks or the two arms of an if/else,
-  and never a function-scope local with a block local. A second test of the same result after a block (`if (hr >= 0)
-  { ... } if (hr >= 0) { WORD * indices = NULL; ... }`) makes such a sibling where a bare block would otherwise be
-  needed (0x15B0B0). In a function that needs an exception frame for its own `new` with a constructor, block locals
-  share nothing; with that `new` in an inline function the frame is there and they share as elsewhere (0x1734B0). Spill
-  candidates, float locals in memory and `tv` conversion temporaries share by liveness. The first bin gets the lowest address. A spill's slot follows live ranges (0x1C3685). A
-  shared slot sits where its heaviest member would: 240 of 258 pairs agree with the best member's key, and 216 with the
-  summed counts.
+  and never a function-scope local with a block local. A second test of the same result after a block (`if (hr >= 0) {
+  ... } if (hr >= 0) { WORD * indices = NULL; ... }`) makes such a sibling where a bare block would otherwise be needed
+  (0x15B0B0). In a function that needs an exception frame for its own `new` with a constructor, block locals share
+  nothing; with that `new` in an inline function the frame is there and they share as elsewhere (0x1734B0). Spill
+  candidates, float locals in memory and `tv` conversion temporaries share by liveness. The first bin gets the lowest
+  address. A spill's slot follows live ranges (0x1C3685). A shared slot sits where its heaviest member would: 240 of 258
+  pairs agree with the best member's key, and 216 with the summed counts.
 - **Parameter homes** are tried first, in list order. A value whose life (from its first reference, not its
   declaration) starts after a parameter's last use takes that parameter's home; of two candidates, the one with more
   references wins. A struct larger than the slot never takes it, and a `new` temporary can. If a local took a home and
@@ -744,17 +744,17 @@ is never read at all is dropped before the compiler looks.
 - **Finding the symbol.** The aligned symbol has no user that reads a stack parameter without a frame, so a symbol with
   such a user is ruled out (`g_boostQuadVertices` would give 0xA2960 its frame but take the frame away from a
   constructor that has none). Where several fit and no address tells them apart, the function stays marked (0xA2960).
-- **The first declaration decides.** A symbol first declared while its class is only named (`class CDevice; extern CDevice
-  g_Device;` ahead of the class) or without the alignment counts as unaligned in every function of the unit, and the
-  storage is still aligned when the class is, by an aligned member. Direct3D_CreateDevice (0x18E460) names g_Device, whose
-  matrices are `align(16)`, and reads its parameters from esp. So a user without a frame rules a symbol out only where its
-  unit sees the aligned type first.
+- **The first declaration decides.** A symbol first declared while its class is only named (`class CDevice; extern
+  CDevice g_Device;` ahead of the class) or without the alignment counts as unaligned in every function of the unit, and
+  the storage is still aligned when the class is, by an aligned member. Direct3D_CreateDevice (0x18E460) names g_Device,
+  whose matrices are `align(16)`, and reads its parameters from esp. So a user without a frame rules a symbol out only
+  where its unit sees the aligned type first.
 - **An unused pointer to the aligned global**, `BYTE * pad = g_scratchPad;`, is such a reference: it gives the
-  frame and no code (0xC3A60), and leaves the `??_G` behind the function as it is. `#pragma optimize("y", off)`
-  gives the plain frame too, but it also catches what the compiler writes right behind the function, so a `??_G` behind
-  a constructor under the pragma gets the frame too (0xEDB00, 0xE3720). `if (0) _alloca(0);` gives the biased frame and adds `lea esp, [ebp-0x1c]` before the pops. SEH
-  frames keep locals in memory (heap.c). The XDK's asm helpers, inlined, keep an esp frame where the same asm written in
-  the caller forces a biased one (CDevice::Init, 0x192090).
+  frame and no code (0xC3A60), and leaves the `??_G` behind the function as it is. `#pragma optimize("y", off)` gives
+  the plain frame too, but it also catches what the compiler writes right behind the function, so a `??_G` behind a
+  constructor under the pragma gets the frame too (0xEDB00, 0xE3720). `if (0) _alloca(0);` gives the biased frame and
+  adds `lea esp, [ebp-0x1c]` before the pops. SEH frames keep locals in memory (heap.c). The XDK's asm helpers, inlined,
+  keep an esp frame where the same asm written in the caller forces a biased one (CDevice::Init, 0x192090).
 
 ## Address operand order and commutative operands
 
@@ -771,14 +771,15 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   its first pass: one per arithmetic value in code order, folded ones included. So an operation that leaves no code
   moves every later number. `this->reached = 1 - this->current` behind `this->current = 0` becomes a store of 1 and
   one number more.
-- **The depth of a member and the way a test is spelled count as values.** `cmd->header.writes.count` names one value more
-  than a flat `cmd->header.writeCount`, and over the cases of 0x585E0 that turns `[eax+ecx+0x544]` into `[ecx+eax+0x544]`.
-  At 0x4DB30 a list's offset read into a local ahead of its test turns `[ecx+esi+4]` round three lists further on; the same
-  statement for every list, `if (bin->list > 0) bin->list = (T *)((BYTE *)bin + (UINT)bin->list)`, is the original's. When only
-  such a pair is left, give the record the original's nesting and the statements ahead one spelling before anything else.
-  In a switch of a hundred cases the pairs of one case also turn with the way another reads its arguments: at 0x585E0 the 15
-  pairs of six cases follow from whether the player's path and recording are read through `cmd` or `calls[index]`. They
-  turn in groups, so compare all pairs of the function at once, not the first difference.
+- **The depth of a member and the way a test is spelled count as values.** `cmd->header.writes.count` names one value
+  more than a flat `cmd->header.writeCount`, and over the cases of 0x585E0 that turns `[eax+ecx+0x544]` into
+  `[ecx+eax+0x544]`. At 0x4DB30 a list's offset read into a local ahead of its test turns `[ecx+esi+4]` round three
+  lists further on; the same statement for every list, `if (bin->list > 0) bin->list = (T *)((BYTE *)bin +
+  (UINT)bin->list)`, is the original's. When only such a pair is left, give the record the original's nesting and the
+  statements ahead one spelling before anything else. In a switch of a hundred cases the pairs of one case also turn
+  with the way another reads its arguments: at 0x585E0 the 15 pairs of six cases follow from whether the player's path
+  and recording are read through `cmd` or `calls[index]`. They turn in groups, so compare all pairs of the function at
+  once, not the first difference.
 - **Two members of one structure** go by offset, higher first (with a hash of the base). `(p->pos - n + p->len)` loads
   `pos` (0x50) before `len` (0x28) in every spelling. Through a pointer parameter of an expanded function the base is
   the helper's own, and the order turns round.
@@ -818,13 +819,13 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   nothing else different. The entry test's jump past the tail is the compiler's (as in 0xC0050), and a route end written
   in both arms of the last test counts the 0 and the 4 into registers of their own.
 - An index of a table that follows the loop (`table = first + list`) is a counter of its own, stepped by the last
-  statement of the loop's body: `for (list = 0; list < lists; list++) { ...; table++; }` (0xEB950). As a sum of the loop's
-  counter, or stepped in the `for`, it turns `[ecx + edi]` round.
+  statement of the loop's body: `for (list = 0; list < lists; list++) { ...; table++; }` (0xEB950). As a sum of the
+  loop's counter, or stepped in the `for`, it turns `[ecx + edi]` round.
 - A loop's array read behind a local of the same element goes through the member at each use, not through the local
-  assigned again: `WavInfo * wav = this->banks[i]; if (wav->copies * wav->count <= n) return -1;`, then
-  `for (j = 0; j < this->banks[i]->copies; j++)` (0x118330, 0x1192E0). The compiler takes the first pass from `wav` and
-  reads the slot again at the end of the body. Two loops over records with an element test read it through
-  `Record * record = &wav->entries[j];`, which gives the array's base first (0x118D70).
+  assigned again: `WavInfo * wav = this->wavInfoArrs[bank]; if (wav->copies * wav->count <= index) return -1;`, then
+  `for (j = 0; j < this->wavInfoArrs[bank]->copies; j++)` (0x118330, 0x1192E0). The compiler takes the first pass from
+  `wav` and reads the slot again at the end of the body. Two loops over records with an element test read it through
+  `SoundBankRecord * record = &wav->entries[j];`, which gives the array's base first (0x118D70).
 - A local is a temporary of its own even when it only renames a parameter, and one more or less turns a later sum
   round: WavInfo's constructor (0x117BA0) needs `BYTE * file = (BYTE *)fileBuf;` for `lea ebp, [eax + edx + 4]` far
   below. Look for a cast written out at each use that one typed pointer would save.
@@ -842,20 +843,20 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - **One pointer for two loops.** Two walks of a list with one `ColliderResult * hit;` declared for the whole function,
   against a `hit` in each block, turn every `objects[i]` of the function round (0xAC0B0). Member names and the shape of
   the union they lie in do so as well, so sweep the scopes of the declarations before a type gets a second view.
-- **A negated factor.** `left.z * -normal.x - left.x * -normal.z` is `fchs` after each product and `fsubp`; the front end
-  moves the sign out of the product. `(-normal.x)` in parentheses keeps the sign with the factor (0xB99E0).
-- A walk that keeps the link reads the first node, then takes the link: `Node * event = this->events; Node * * link =
-  &this->events; while (event != NULL && event->id != id) { link = &event->next; event = *link; }` (0x38890). With the
-  link declared first, a sum far below turns round.
+- **A negated factor.** `left.z * -normal.x - left.x * -normal.z` is `fchs` after each product and `fsubp`; the front
+  end moves the sign out of the product. `(-normal.x)` in parentheses keeps the sign with the factor (0xB99E0).
+- A walk that keeps the link reads the first node, then takes the link: `TalkEventNode * event = this->talkEvents;
+  TalkEventNode ** link = &this->talkEvents; while (event != NULL && event->id != id) { link = &event->next; event =
+  *link; }` (0x38890). With the link declared first, a sum far below turns round.
 - Temporaries renumber. A pointer local at one use flips a later reload (0x169EF0), a temporary in one loop fixes a
   later loop (0x6AF00), and one `offset` local for the whole function fixes an unrolled copy (0x12C010).
 - **A pointer to a member renumbers every sum of the function**, the reads of other members included, wherever it
   stands. `int * page = &this->page; *page = this->pages[*page].parent;` (0x75D00) turns the parent's address round, and
-  `CModel * * sprites = this->sprites; D3DVECTOR * offset = &this->offset;` turns the pins' (0x114790), whose reads are
-  plain `settings->mapObjects[i]`. It is a habit of
-  the game (`float * frame = &this->animationFrame;`), so try it on each member the function uses when every `[a+b]` of
-  one array is reversed. The count is the whole function's: 38 operations that fold away anywhere in 0x114790 do the
-  same, copies and unused locals do nothing.
+  `CModel ** sprites = this->sprites; D3DVECTOR * offset = &this->offset;` would turn the pins' of 0x114790, with plain
+  reads of `settings->mapObjects[i]` in place of its helper. It is a habit of the game (`float * frame =
+  &this->animationFrame;`), so try it on each member the function uses when every `[a+b]` of one array is reversed. The
+  count is the whole function's: 38 operations that fold away anywhere in 0x114790 do the same, copies and unused locals
+  do nothing.
 - Parentheses round the three products or the three differences of a vector (`offset.x = (depth * normal.x);`) turn the
   `[a+b]` of a later loop, each set once: 0x1B5C0 has both. 0x1BE50 wants the record's array written out where a pointer
   to the record was, and its twenty distance tests all as `radius > DistanceToLine(...)`; one such test in the second
@@ -865,8 +866,8 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - `a->b.c` and the flat `a->c` give the same code but not the same weights. When a type change moves `[a+b]` in one
   function, the type can be right and that function's text wrong: with the hit on an object's triangle as one flat
   record, 0x8B3E0 wants a pointer of the right type in each arm (`SegmentStageHit * triangle = (SegmentStageHit *)hit;`)
-  where it had a cast at each read, and 0xAC0B0 wants one pointer declared for both of its walks. A member spelled twice in an
-  anonymous union is a sign of the same.
+  where it had a cast at each read, and 0xAC0B0 wants one pointer declared for both of its walks. A member spelled twice
+  in an anonymous union is a sign of the same.
 - **A pointer to an element and one read by its index.** `lea edi, [ecx + esi]` at the top, with `ecx` the index times
   the size, `esi` this, and the array's own offset in every displacement (`[edi + 0x278 + field]`), is
   `EnemyFile * record = &this->enemyRecords[id];` with one `this->enemyRecords[id].present` further down (0x28500). The
@@ -922,12 +923,12 @@ after the pushes of a call.
   original does for the grind settings of the player's effects (`grindSetting`, 0x94AB0).
 - **Compares.** A compare with the member first (`this->x < t`) keeps `t` in its slot. `x < c` gives `test ah, 5; jp`,
   and `<=` or `>=` give `test ah, 0x41`. `!(v.y < 0.0f)` is `test ah, 5; jnp` (0x18920), and `radius*radius >= sum` is
-  `test ah, 0x41; jnp` (0xC42E0). A float member tested for equality with a constant, `this->blend != 1.0f`, is an
+  `test ah, 0x41; jnp` (0xC42E0). A float member tested for equality with a constant, `this->accelFrame != 1.0f`, is an
   integer `cmp dword [mem], 0x3F800000` with no x87 code (0xD79E0, 0xE93C0).
 - **Divisions.** Divisions by one float local become one reciprocal, and the divisor written out at each use keeps the
   `fdiv`s (0x1EFC0). In a product with an element of a local array, a factor written out as a difference loads ahead of
-  the element and one kept in a local behind it, whatever the order in the source. A numerator in a local loads first, where a memory operand gives `fdivr`. A float argument pushed
-  with `fld` and `fstp` comes from a float local.
+  the element and one kept in a local behind it, whatever the order in the source. A numerator in a local loads first,
+  where a memory operand gives `fdivr`. A float argument pushed with `fld` and `fstp` comes from a float local.
 - **Doubles.** One float stored to two vertices (`fld st(1); fst [v0.x]`, later `fstp [v2.x]`) is
   `double left = x;` declared just before its first store (0x131720), so each store narrows the double and the narrowed
   copy stays on the x87 stack for the second vertex. The far-edge values can be float locals or written out with the
@@ -1004,11 +1005,11 @@ computes in. A later pass narrows the operation without deciding again.
 - **Float states.** A float render state is `FtoDW(1.0f)`, an inline function returning the bits, and its zeros are
   immediate stores where an integer 0 takes the zero register (0x1564B0). An immediate 0 stored while a register already
   holds 0 marks a float field (`= 0.0f`).
-- **Parameter widths.** An `unsigned char` shift count loads with `movzx`, and a 32-bit parameter loads with `mov` and is
-  used through `cl` (`CActMan::SortListByByte` takes a 32-bit count, and the `movzx` also moves its loop's alignment
+- **Parameter widths.** An `unsigned char` shift count loads with `movzx`, and a 32-bit parameter loads with `mov` and
+  is used through `cl` (`CActMan::SortListByByte` takes a 32-bit count, and the `movzx` also moves its loop's alignment
   padding). 16-bit arithmetic means an `unsigned short` local (0x2D480). A 16-bit push without `movzx` means a `WORD`
-  parameter (CTextRenderer). The original tests `al` after a BOOL helper through an explicit byte conversion at the
-  call (0x176170).
+  parameter (CTextRenderer). The original tests `al` after a BOOL helper through an explicit byte conversion at the call
+  (0x176170).
 - **Base pointers.** A base pointer pushed as the first stack argument with no null test is the `this` of a
   `__stdcall` member of that base, while a function taking the base pointer gets the derived-to-base null test
   (0x15F0F0). A second base of a new object reached with no null test is a call of the base's member on the object,
@@ -1093,10 +1094,10 @@ backward conditional jump to an exit comes from a later move or tail merge, neve
   TRUE; } if (!found) { miss } else { hit } end`. The flag threads after the order `[query][miss][hit][end]` is set, and
   the move gives `[query][hit][end; ret][miss; jmp end]`. The miss's first temporary is one turn ahead in the rotation
   ([Register assignment](#register-assignment-among-variables)).
-- Two blocks behind a chain of tests, each behind a flag (0x1626C0): both tests thread away and one move walks
-  `[axis; jmp D][hat; jmp H][slider; jmp D][H][D]`, leaving the slider jumping back to D. The move needs a statement that
-  stays (`hr = E`) between the last arm and the test, and the block behind the chain must not equal another arm's small
-  tail behind a `jmp`.
+- Two blocks behind a chain of tests, each behind a flag (0x1626C0): both tests thread away and one move walks `[axis;
+  jmp D][hat; jmp H][slider; jmp D][H][D]`, leaving the slider jumping back to D. The move needs a statement that stays
+  (`hr = E`) between the last arm and the test, and the block behind the chain must not equal another arm's small tail
+  behind a `jmp`.
 - `if (mode == 0) { bounce } else { thrown; } if (mode != 0) return; knock over;` pulls the knock-over up behind the
   bounce: the thrown code is numbered first and laid out last (0xD34B0).
 - One `return -1` behind a loop shows as two copies (0x6EA90: `jb loop; or eax, -1; ret` and `jge ok; or eax, -1; ret;
@@ -1121,10 +1122,10 @@ backward conditional jump to an exit comes from a later move or tail merge, neve
 
 ## Duplicated statements, repeated tests and the merge after allocation
 
-The allocator weighs registers on the code as written. Identical tails are merged, statements that both arms begin
-with are hoisted, and jumps are threaded through repeated tests only after registers are assigned. So a statement
-written in both arms gets other registers than the same statement written once, and a block layout that no nesting
-gives comes from a repeated test or a duplicated arm. Smilebit writes both often ([Control flow](smilebit.md#control-flow)).
+The allocator weighs registers on the code as written. Identical tails are merged, statements that both arms begin with
+are hoisted, and jumps are threaded through repeated tests only after registers are assigned. So a statement written in
+both arms gets other registers than the same statement written once, and a block layout that no nesting gives comes from
+a repeated test or a duplicated arm. Smilebit writes both often ([Control flow](smilebit.md#control-flow)).
 
 - **Hoisted late.** A compare that reads a register loaded before the moved statement (`mov eax, [m]; ...; cmp eax, 2;
   mov eax, [n]; lea eax, ...; jne`) is that statement written in both arms (0x142A40, 0x11DD10). Written once ahead of
@@ -1150,11 +1151,9 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   out-of-line sibling 0x40590 begins. The out-of-line sibling of an expanded block shows the locals the block had.
 - An `else` shared through a `&&` chain, with a register loaded above the last jump, is the test nested and the `else`
   written twice (0x10F670). `&&` lets a failed test thread into a shared `else` and reuse the earlier flags (0x1670B0).
-- `test eax, eax; movzx eax, dl; je; shr eax, 3; jmp; shr eax, 2; and eax, 1` is
-  `if (wall) { if (mask & 8) x = TRUE; else x = FALSE; } else { if (mask & 4) ... }`. Each inner test becomes an
-  extension, a shift and `and 1`, the `movzx` goes above the jump, and the tails merge. `((BYTE)mask >> 3) & 1` keeps a
-  `xor r, r; mov rl, dl` in each arm (0x18920). The runtime's `movzx` between a compare and its jump is `isspace` in
-  both arms of the macro's `?:` (strtoxl).
+- A `movzx` between a compare and its jump is a bit test written in both arms ([Integer
+  widths](#integer-widths-constants-and-bit-tests)); in the runtime's strtoxl it is `isspace`, in both arms of the
+  macro's `?:`.
 - A single `test 0xA` with the wrong registers around it is `(m & 8) || (m & 2)`, joined after allocation, so 0xA never
   competed for a register (0x134E00).
 - `fst x; jmp` into a join behind its `fld x` is the join's first statement written at the end of every arm (0xC1820).
@@ -1173,13 +1172,13 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   repeated `kind == 1` with the 1 in a register (0x138290).
 - **`goto`.** A label's block moves right behind the last `goto` to it, wherever it was written (0x176E30), so a first
   copy that is kept in place isn't a real `goto`. `je fail; jmp over`, where `jne over; jmp fail` is expected, is a real
-  `goto fail`: 0x2DBE0 has one in each case that can't open its file, with the block once at the end of the function.
-  A `found` set to TRUE in the first arm, the search in the `else` and `if (!found) continue;` behind both gives the
-  jumps that look like a `goto` to the code behind the search (0x1B5C0, 0x1BE50). A `goto` into the first arm gives
-  `if (A || (B && C))` with the then-arm first (0xD17F0, 0xD9220). Several jumps into one `else` arm that a test of a value already known on some paths
-  precedes are one `&&` condition with that arm as its `else`, and the arm's statement written again where the
-  then-arm ends the same way: the copies are cross-jumped, and a range test of a value one path has fixed is threaded
-  past (ADXT_ExecErrChk, 0x13D300: `stat >= 1 && stat <= 3 && ...` behind a `stat == 3` block).
+  `goto fail`: 0x2DBE0 has one in each case that can't open its file, with the block once at the end of the function. A
+  `found` set to TRUE in the first arm, the search in the `else` and `if (!found) continue;` behind both gives the jumps
+  that look like a `goto` to the code behind the search (0x1B5C0, 0x1BE50). A `goto` into the first arm gives `if (A ||
+  (B && C))` with the then-arm first (0xD17F0, 0xD9220). Several jumps into one `else` arm that a test of a value
+  already known on some paths precedes are one `&&` condition with that arm as its `else`, and the arm's statement
+  written again where the then-arm ends the same way: the copies are cross-jumped, and a range test of a value one path
+  has fixed is threaded past (ADXT_ExecErrChk, 0x13D300: `stat >= 1 && stat <= 3 && ...` behind a `stat == 3` block).
 - A search that returns the index or nothing is an inline function that returns the index from inside the loop and 0
   behind it, tested with `index != 0`, with the success code under the test and the failure behind it (0x14F340).
 - `setne dl; dec edx; and edx, 0x102; mov eax, edx` is `if (c) x = 0; else x = 0x102;`, while `x = c ? 0 : 0x102`
@@ -1248,13 +1247,13 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   of 120).
 - Arguments are evaluated last to first, and the order of a same-unit callee's parameters sets its callers' scheduling
   (putting 0x5D3B0's out parameter first moves 0x5D6F0, 0x5D900, 0x5E880 and 0x5E9B0).
-- Float conversions move a cut. A float local that takes a sum or a member before it is passed or multiplied
-  (`float reach = this->radius + 8.0f; TranslateZ(reach);`) leaves one conversion entry, and parentheses around a
-  product or negation that more arithmetic follows leave one per pair (`float x = (p[0] * 10.0f);` leaves two). A value
-  used twice, only stored, or returned by an inline function leaves none. 0x10CA60 needs four per digit (as do 0xEAFC0
-  and 0x111DF0), and a macro leaves its own parentheses: `float x = TO_PIXELS(p[0]); float y = -TO_PIXELS(p[1]);` with
-  `#define TO_PIXELS(units) ((units) * 10.0f)`. The sign is a swapped pair near entry 81 or 162. `x = (a - b);` can schedule differently from
-  `x = a - b;` (0x1191D0).
+- Float conversions move a cut. A float local that takes a sum or a member before it is passed or multiplied (`float
+  reach = this->radius + 8.0f; TranslateZ(reach);`) leaves one conversion entry, and parentheses around a product or
+  negation that more arithmetic follows leave one per pair (`float x = (p[0] * 10.0f);` leaves two). A value used twice,
+  only stored, or returned by an inline function leaves none. 0x10CA60 needs four per digit (as do 0xEAFC0 and
+  0x111DF0), and a macro leaves its own parentheses: `float x = TO_PIXELS(p[0]); float y = -TO_PIXELS(p[1]);` with
+  `#define TO_PIXELS(units) ((units) * 10.0f)`. The sign is a swapped pair near entry 81 or 162. `x = (a - b);` can
+  schedule differently from `x = a - b;` (0x1191D0).
 - Two instructions that feed only one call keep list order (`mov edx, [m]; add edx, K; lea ecx, [local]`). The `lea`
   comes between them only when it is earlier in the list: a first argument `this + K` that is used again gets a variable
   at the head of the statement (FindFreePlace, 0x8BB60), or the call is in a merged tail (0x90CA0).
@@ -1263,19 +1262,19 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
   `/Ob1`, so this is a marked stand-in). The sign (also in 0x18920) is a member read once across stores to locals and
   again after each call. What the helper holds moves registers outside it; the order of its parameters doesn't.
 - A member read back right behind its store is the stored register copied to the next scratch register. The local it
-  came from is pushed as is and joins allocation (0xDC290's `this->turn`).
+  came from is pushed as is and joins allocation (0xDC290's `this->turnSpeed`).
 - In 0x6DBE0, a struct local passed by address and declared in a loop body has a copy's loads scheduled three ahead of
   the stores; declared for the whole function, each store precedes the next load. `int bucket = best & 0xFF;` as a
   local is made behind the table base's load, and written in the subscript it is made ahead of it. A struct local at the
   top of a loop body changes the order of copies (0x22AF0).
 - Floats copied as words (`vCopy`, docs/smilebit.md) aren't float uses, and their stores mix with the x87 code behind
-  them (0x15520): the copy isn't carried into the arithmetic after it, which reads the destination from memory. `volatile`
-  stores keep source order and prevent `rep stosd`, and a plain store may move ahead of them. The XDK's push buffer
-  pointer is `typedef volatile DWORD *PPUSH`, and every function that takes or returns one has that type. `Push1` to
-  `Push3` store method and values through it, so the method stays ahead of a value still being worked out; the float
-  forms (`Push2f`, `Push4f`) store the values through `(float *)`, which lets them move. A fence is written through a plain
-  structure (SetFence, 0x191390), so its zeros come first. A pointer view for a store that may alias keeps a load next to
-  its ALU operation (0x4BF70).
+  them (0x15520): the copy isn't carried into the arithmetic after it, which reads the destination from memory.
+  `volatile` stores keep source order and prevent `rep stosd`, and a plain store may move ahead of them. The XDK's push
+  buffer pointer is `typedef volatile DWORD *PPUSH`, and every function that takes or returns one has that type. `Push1`
+  to `Push3` store method and values through it, so the method stays ahead of a value still being worked out; the float
+  forms (`Push2f`, `Push4f`) store the values through `(float *)`, which lets them move. A fence is written through a
+  plain structure (SetFence, 0x191390), so its zeros come first. A pointer view for a store that may alias keeps a load
+  next to its ALU operation (0x4BF70).
 - A copy of three ints as an unrolled `for` schedules differently from three statements (0x83F50, 0x836F0). A run of
   stores starts with the member read from a local structure (0x14F340).
 - Smaller levers: `a = b = x` against separate statements; raw dword copies, which stop forwarding into a following
@@ -1348,12 +1347,12 @@ loop or the reverse, an extra counter in a stack slot, or a test at the top. Wri
 VC7 makes walking pointers and counters out of indexed loops by itself, so a source that walks a pointer or steps an
 offset by hand is suspect whatever the bytes look like. Index the arrays first: `placements[i]` (0xBAE10),
 `this->points[i]` (0xD0410), `rects[7 + i]` (0x1387A0, 0x138290), `this->corners[i + 4]` and `feet[i]` (0xEF0E0),
-`points[index]` with `index += step` (0xC1820), parallel member arrays read as `this->sprites[i]`, `this->alpha[i]`
-and `this->size[i]` that the original reaches from one pointer at -0x30 and +0x10 (0x10E750, where an expression
-repeated in the three arguments of a call, not a local, gives the bytes), and products `row * 0x80` in the loop heads where the source stepped
-`y0 += 0x80` (0x12DFC0). The symptoms of a source that walks by hand are a pointer load or `lea` on the wrong side of the
-test, stack slots rotated between arguments, a spill of `point + 1`, a zero hoisted into ebp, or the step scaled at every
-use where the original keeps `step * size` in a callee-saved register.
+`points[index]` with `index += step` (0xC1820), parallel member arrays read as `this->sprites[i]`, `this->alpha[i]` and
+`this->size[i]` that the original reaches from one pointer at -0x30 and +0x10 (0x10E750, where an expression repeated in
+the three arguments of a call, not a local, gives the bytes), and products `row * 0x80` in the loop heads where the
+source stepped `y0 += 0x80` (0x12DFC0). The symptoms of a source that walks by hand are a pointer load or `lea` on the
+wrong side of the test, stack slots rotated between arguments, a spill of `point + 1`, a zero hoisted into ebp, or the
+step scaled at every use where the original keeps `step * size` in a callee-saved register.
 
 - **What is reduced** (0x12B530). `g * 24` in a loop over g becomes a variable stepping by 24 against a scaled bound,
   but a product of that variable is made where it stands, so `table[g * 24 + y][x - left]` makes `(g * 24 + y) * 24`
@@ -1477,8 +1476,8 @@ use where the original keeps `step * size` in a callee-saved register.
   a C++ declaration of `std::_Uninit_fill_n` (0x17ABC0). XAPI functions declared in a C++ namespace count as throwing
   where the C functions don't: after a local with a destructor, `XAPILIB::SetEvent` forces the store of -1 unless it is
   `__declspec(nothrow)` (0x17A3E0).
-- A callee declared `throw()` takes away the state store before an inlined member destructor (0x1743B0) and the store
-  of -1 behind a `new` (0xC6950, whose last call is PopMatrix; no other function shows how that one is declared). A member
+- A callee declared `throw()` takes away the state store before an inlined member destructor (0x1743B0) and the store of
+  -1 behind a `new` (0xC6950, whose last call is PopMatrix; no other function shows how that one is declared). A member
   destructor whose calls are proved not to throw sets no state, but a call through a member pointer always does
   (0x16E7E0). The store of -1 before a base destructor is left out when the callee is in the same file and visibly
   doesn't throw, so a missing one means the class hierarchy spans two objects (0xC2030). The scalar deleting destructor
@@ -1505,8 +1504,8 @@ use where the original keeps `step * size` in a callee-saved register.
   user written (CBenz). A file-local static that explains the scheduling also tells which object owns the
   data.
 - A static member of reference type (`const DWORD &CLASS::m_rValue = g_dwValue;`) is bound at compile time, and code
-  reads through the plain address. Behind a `#pragma data_seg` or `bss_seg` that names a section it is bound at start-up,
-  by a `_$E` function of the object (DSound's heap.cpp).
+  reads through the plain address. Behind a `#pragma data_seg` or `bss_seg` that names a section it is bound at
+  start-up, by a `_$E` function of the object (DSound's heap.cpp).
 - Data missing between two statics shows as `_DAT_x+0 is y, original z` with the bytes equal. Add it, and make it
   non-static when no code uses it, since an unreferenced static is thrown away (0xE45D0).
 

@@ -9,7 +9,7 @@ fewer anywhere can move it. docs/layout.md has the evidence.
     icfsim.py --list       the same, naming each group whose keeper the model gets wrong
 
 The objects are read in the order the linker read them: the command line's, then each library member as the search
-loaded it (link.objects()). The fold solvers import comdats, buckets, crt_qsort and compare from here.
+loaded it (link.objects()).
 """
 import argparse
 import re

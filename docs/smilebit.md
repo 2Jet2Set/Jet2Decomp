@@ -13,15 +13,15 @@ Addresses point at matched functions worth reading. Why each form gives the byte
 The game and MUSASHI are C++, built with exceptions and vtables and without RTTI (apart from what the STL brings), under
 the flags in [Flags](building.md#flags). A few objects have flags of their own, but very few. The game has no C files.
 
-The XBE has no symbols for the game or MUSASHI, so every class and function name in those folders was chosen during
-the decompilation, from the files a class loads, the text the image keeps and what the code does. CRI's names are real, because CRI's own SDK library keeps them, and so
-are Microsoft's.
+The XBE has no symbols for the game or MUSASHI, so every class and function name in those folders was chosen during the
+decompilation, from the files a class loads, the text the image keeps and what the code does. CRI's names are real,
+because CRI's own SDK library keeps them, and so are Microsoft's.
 
 ## Files and order
 
-Each object is one `.cpp`, named after its class, and it's written the way people write files: constructor,
-destructor, the operations, then the searches and getters those use. The compiler turns that order inside out, so the
-order of functions in the XBE is never the order of the source ([Reading an object's order](layout.md#reading-an-objects-order)).
+Each object is one `.cpp`, named after its class, and it's written the way people write files: constructor, destructor,
+the operations, then the searches and getters those use. The compiler turns that order inside out, so the order of
+functions in the XBE is never the order of the source ([Reading an object's order](layout.md#reading-an-objects-order)).
 
 A small helper is an `inline` function in the `.cpp`, written just behind the function that calls it. The constructor
 comes before the destructor.
@@ -41,17 +41,17 @@ slots, `Exec0X`, `Exec1X` and `DrawListX(unsigned phase)`, where X is Default, E
 UncoveredPause.
 
 - A child is created with `new X(this, id, flags)` and the pointer is thrown away, because the constructor links the
-  child into the tree. An object ends itself with `SetDelete(this)`, which happens in 184 places.
+  child into the tree. An object ends itself with `SetDelete(this)`.
 - Singletons are looked up by their fixed id, as in `g_lpActMan->GetAction(eACTID_SOUNDMANAGER)`, cast to the class and
-  tested for NULL (522 places). Global C functions wrap a manager's members this way: `AddWavInfo` (0x119670) looks up
-  the sound manager, returns 0 if there isn't one, and forwards the call.
+  tested for NULL. Global C functions wrap a manager's members this way: `AddWavInfo` (0x119670) looks up the sound
+  manager, returns 0 if there isn't one, and forwards the call.
 - An object's state is an `int state` member driven by a `switch` in `Exec0Default` or `Exec0Event`. Classes with
   multiple inheritance use a table of member function pointers instead, such as
   `RoboState g_roboStates[11] = { &CRobo::PlaceAtStart, ... }`, called as `(this->*g_roboStates[this->state])();`.
   These tables have 8-byte entries and a dynamic initializer, and they can hold functions nothing calls directly.
 - A constructor that stores the base's vtable, constructs a sub-object and only then stores its own vtable has that
-  sub-object as a second base class rather than a member. CRobo is
-  `struct CRobo : CMissionComponent, RoboFields, CRoboBase`. Members are constructed after the vtable store.
+  sub-object as a second base class rather than a member. CRobo is `struct CRobo : CMissionComponent, CRoboBase`.
+  Members are constructed after the vtable store.
 - A path node turned back into its object, `p ? p - 0x44 : 0`, is `static_cast<CSearchLight *>(node)` from the
   CMissionMember base that follows CActBase; a pointer already tested gives the bare subtraction (0xE5030).
 - A class that declares no destructor gets an implicit one. `~CDrawBase` (0x121D0) is nothing but `jmp ~CActBase`, and
@@ -64,8 +64,8 @@ UncoveredPause.
   their object emits them. The linker folds them all (0xB3DE0, 0xAECC0, 0xAEE80).
 - A member that ignores `this` is still a member. When a caller loads ecx before a call that otherwise looks like
   `__stdcall`, the callee is a `__thiscall` member, as with `CMissionObject::StopSoundHandle` and
-  `CMissionObject::IsSoundHandlePlaying`. In 0xC62B0, 0xC6460 and 0xC5B50 only the caller gives it away, through a temporary
-  that stays out of ecx before the call.
+  `CMissionObject::IsSoundHandlePlaying`. In 0xC62B0, 0xC6460 and 0xC5B50 only the caller gives it away, through a
+  temporary that stays out of ecx before the call.
 - A destructor that calls its own class's slots through the vtable it has just stored is calling an inline member,
   defined at that point, which makes those calls (`~CMGameInput8` and slot 16, 0x160C30). Calls written in the
   destructor itself are bound directly.
@@ -99,8 +99,8 @@ another object, is an inline virtual of this class with the same code (an `AddRe
 the middle of a hierarchy that never stores its own vtable is declared `__declspec(novtable)`. A class with a real
 vtable can be defined privately in its own unit while other units use a header's view of it (DirectInputWrapper).
 
-A method that ignores `this` and is called with `this + 4` belongs to a base class without data: the derived class brings
-the vtable, which goes in front of the base (`CMGameGL : CColourPacker`, `CDeviceLights : CColourPacker`).
+A method that ignores `this` and is called with `this + 4` belongs to a base class without data: the derived class
+brings the vtable, which goes in front of the base (`CMGameGL : CColourPacker`, `CDeviceLights : CColourPacker`).
 
 A function that fills a buffer declares one pointer, sets it to NULL and hands it to both locks, the vertices' and the
 indices', with a cast (`GetIndexData((WORD * *)&data, 0)`): there is no second store of NULL and one stack slot
@@ -124,9 +124,10 @@ sound system's `QueryDirectSound` (0x168400), is pure in the interface and overr
 override with `this` at the interface and reaches the members at `this - 4`, with no adjustor thunk.
 
 Each component has one object for its class factory: the names and ids of the class, the static functions that make the
-instances, the factory, whose constructor, destructor and IUnknown stand in the class, and the entry points. Each server's class object defines its object count with its lock count right behind it, the `g_cObj` and
-`g_cLock` pair that COM servers of the time declared. `LockServer` counts in a lock word of the factory object just
-ahead of it, so the lock count is never referenced.
+instances, the factory, whose constructor, destructor and IUnknown stand in the class, and the entry points. Each
+server's class object defines its object count with its lock count right behind it, the `g_cObj` and `g_cLock` pair that
+COM servers of the time declared. `LockServer` counts in a lock word of the factory object just ahead of it, so the lock
+count is never referenced.
 
 ### Global objects
 
@@ -189,9 +190,9 @@ An early `return`, a `goto done` or a `return` inside a loop would each move the
 path that can't happen, it stays unset here too.
 
 The same shape decides more than the pushes. The single exit and an `if (r < 0) break;` in a loop fix how copies are
-scheduled ahead of calls (0x178420, 0x178520). Identical `return hr;` tails are threaded to the last copy, while a single
-exit sends the jump to the first (0x16FAD0). An explicit `else` on the last path keeps a shared return where it stands
-(0x14DB70).
+scheduled ahead of calls (0x178420, 0x178520). Identical `return hr;` tails are threaded to the last copy, while a
+single exit sends the jump to the first (0x16FAD0). An explicit `else` on the last path keeps a shared return where it
+stands (0x14DB70).
 
 ### The game: early returns
 
@@ -369,8 +370,8 @@ function returns after it.
   (LoadedCharacter's gizaModels).
 - The quads of the counters and the mission clock copy their floats as plain assignments. A `D3DVECTOR` is copied
   field by field where the original has pairs of `mov`, and by struct assignment where it copies through a pointer.
-- Members read through the address of an inner one (`lea r, [rec + 4]` and then `[r]`, `[r + 4]`, `[r + 8]`) are a record
-  nested in the structure, taken by a pointer: BoneKeys holds `KeyArrays arrays` behind its channels, and
+- Members read through the address of an inner one (`lea r, [rec + 4]` and then `[r]`, `[r + 4]`, `[r + 8]`) are a
+  record nested in the structure, taken by a pointer: BoneKeys holds `KeyArrays arrays` behind its channels, and
   TransformCollisionBones reads `KeyArrays * arrays = &cursor->keys->arrays;` (0x5E880). The nested spelling
   `keys->arrays.scale` gives every other user the code the flat members gave.
 - The two ends of a rail segment and their normals are local arrays, `D3DVECTOR ends[2]; D3DVECTOR normals[2];`
@@ -478,19 +479,20 @@ function returns after it.
   the original's shift of the bit, and an `if` around the set doesn't match. In ParsePeopleDat (0x30F20) and
   ParsePlayerDat (0x31950) the macro at every flag puts the read of the next flag ahead of the test before it. The
   constructor of CStageObjectSet (0xB4FD0) clears flags without it.
-- A helper is plain `inline`. 98 of the 138 helpers match that way. `__forceinline` is used only where the compiler
-  would otherwise leave a helper out of line, and every forced one carries a stand-in mark, because no habit of the game
-  explains it. The compiler expands a helper at the first calls in a function and calls it once that function's
-  allowance is used up. So where the original has the body at a later call too, the body was written out there:
-  BlendVector's fourth blend in MoveAlongBlendedTrack, the player lookups of CMission::runListenerCmds, and freeParticle
-  in CParticleSystem::Exec0Default. The helper still needs one call that it expands, or its own copy is gone, and the
+- A helper is plain `inline`, and most helpers match that way. `__forceinline` is used only where the compiler would
+  otherwise leave a helper out of line, and a forced one is a stand-in, because no habit of the game explains it. The
+  compiler expands a helper at the first calls in a function and calls it once that function's allowance is used up. So
+  where the original has the body at a later call too, the body was written out there: BlendVector's fourth blend in
+  MoveAlongBlendedTrack, the player lookups of CMission::runListenerCmds, and freeParticle in
+  CParticleSystem::Exec0Default. The helper still needs one call that it expands, or its own copy is gone, and the
   linker's sort of identical functions counts that copy. A forced helper whose body is wanted at every use was a macro:
   `SET_TEXTURE` in BatchDrawRecord::DrawBatch. A form that adds or drops a helper's copy is landed with the fold's
-  stand-ins repaired for it ([Repairing the stand-ins after a change](layout.md#repairing-the-stand-ins-after-a-change));
-  the forms found for the other forced helpers, macros and bodies written out
-  ([Inline expansion](compiler.md#inline-expansion)), land the same way. A macro standing for a helper
-  copies an argument it indexes with into a block local, as the helper's parameter was (EditKeyNumber). An inline helper's arguments pass through stack slots (0x44F00, CLensFlare::ComputeFlareColours), and a
-  struct temporary aligned to 4 in the frame is a helper's by-value parameter.
+  stand-ins repaired for it ([Repairing the stand-ins after a
+  change](layout.md#repairing-the-stand-ins-after-a-change)); the forms found for the other forced helpers, macros and
+  bodies written out ([Inline expansion](compiler.md#inline-expansion)), land the same way. A macro standing for a
+  helper copies an argument it indexes with into a block local, as the helper's parameter was (EditKeyNumber). An inline
+  helper's arguments pass through stack slots (0x44F00, CLensFlare::ComputeFlareColours), and a struct temporary aligned
+  to 4 in the frame is a helper's by-value parameter.
 - Code that repeats a function of the same object is that function, defined `inline` in the `.cpp` and called. The
   compiler expands some calls and keeps the body for the others: deleteActionChild in the five recursiveExec1
   functions, and CPlayer's nine small members at 0x7E830.
@@ -511,14 +513,14 @@ function returns after it.
 - A call written in each arm with its own constant gives `push N; jmp common`. Assigning the constant to a variable per
   case and calling once gives something else.
 - MGameGL writes Direct3D's texture state directly through a helper modelled on the XDK's setter, which updates
-  `D3D__DirtyFlags` before the store (`setTextureState`, 0x14FEF0). With the store first, or one `|=` written per block, the compiler merges the updates. A
-  `DWORD * dirty = &D3D__DirtyFlags` pointer keeps the masks apart.
+  `D3D__DirtyFlags` before the store (`setTextureState`, 0x14FEF0). With the store first, or one `|=` written per block,
+  the compiler merges the updates. A `DWORD * dirty = &D3D__DirtyFlags` pointer keeps the masks apart.
 - A local of one type reused across several groups of `if`s is one block-scope variable per group, and a helper's
   struct written once as a local at the top fixes the order its members are copied in (0xD87E0).
-- `strlen` is the compiler's intrinsic (the `i` of `/Ogityb1`), called plainly from `<string.h>`. A hand-written loop gives the same loop but folds the start into `lea edx, [esp+N]` and sinks the subtraction past a
-  following test (0xFA7E0, 0xFB5C0, 0xFB680). A byte-copy loop of the form `lea edx, [dst]; mov eax, src; sub edx, src;
-  mov cl, [eax]; mov [edx+eax], cl; inc eax; test cl, cl` is the `strcpy` intrinsic. `memset` and `memcmp` occur as
-  intrinsics too.
+- `strlen` is the compiler's intrinsic (the `i` of `/Ogityb1`), called plainly from `<string.h>`. A hand-written loop
+  gives the same loop but folds the start into `lea edx, [esp+N]` and sinks the subtraction past a following test
+  (0xFA7E0, 0xFB5C0, 0xFB680). A byte-copy loop of the form `lea edx, [dst]; mov eax, src; sub edx, src; mov cl, [eax];
+  mov [edx+eax], cl; inc eax; test cl, cl` is the `strcpy` intrinsic. `memset` and `memcmp` occur as intrinsics too.
 - A call to a function of the same object that was compiled earlier uses what the compiler learned about that
   function's registers. Where the original saves a register around such a call anyway, the callee was compiled after
   the caller, or lives in another object ([Callee register knowledge](compiler.md#callee-register-knowledge)).
@@ -534,8 +536,8 @@ function returns after it.
 - Float literals are written plainly. The first object to use one defines it as its own `__real@` COMDAT, and
   functions that share an object's constant pool are compiled in one unit with all their users (CBenz).
 - Globals are used directly or through a local pointer to a part: `sdData * lpSaved = (sdData *)g_scratchPad`
-  (SaveDataResetTestRun, SaveDataRestoreTestRun). The scratch pad and six tables are `__declspec(align(32))`, which gives
-  every function that names them a frame pointer ([Frames with EBP](compiler.md#frames-with-ebp)).
+  (SaveDataResetTestRun, SaveDataRestoreTestRun). The scratch pad and six tables are `__declspec(align(32))`, which
+  gives every function that names them a frame pointer ([Frames with EBP](compiler.md#frames-with-ebp)).
 - Function statics occur, such as the screen quad of 0x50690 and the Professor K table of 0x51780. Tables of 16-byte
   elements are arrays of `D3DVECTOR4`-sized records, read with a register for x and base-plus-offset for y and z.
 - Drive paths are built as `char root[] = "X:\\"; root[0] = drive;`, which is an immediate store under `/GF`. Path

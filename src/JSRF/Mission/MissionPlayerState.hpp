@@ -40,7 +40,7 @@ struct MissionPlayerState {
 	D3DVECTOR      prevPosition;       // 0x88, a frame before
 	D3DVECTOR      olderPosition;       // two frames before
 	D3DVECTOR      olderPositionCopy;       // the same as olderPosition
-	UINT           playerMovement;       // eMOVESTATE
+	UINT           playerMovement;       // MovementState
 	UINT           prevMovement;       // the one before
 	float          playerSpeed;       // forwards
 	D3DVECTOR      moveVector;

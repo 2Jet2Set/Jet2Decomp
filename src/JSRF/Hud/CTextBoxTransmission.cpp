@@ -146,7 +146,8 @@ UINT CTextBoxTransmission::GetPriority() {
 
 // Address: 0x000FB5C0
 // Status: matching
-// Where the player's name ("$p") stands in the text of a row that has one. The same as CScrollingTransmission::NamePosition.
+// Where the player's name ("$p") stands in the text of a row that has one. The same as
+// CScrollingTransmission::NamePosition.
 int CTextBoxTransmission::NamePosition(int index) {
 	char buffer[0x100];
 	int result = NAME_NONE;

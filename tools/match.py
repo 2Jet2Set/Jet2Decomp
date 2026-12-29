@@ -2,7 +2,7 @@
 """Compile the source tree with the original compiler and verify every claimed function.
 
 Every src/**/*.cpp, src/**/*.c and src/**/*.asm is one translation unit. C and C++ are compiled with the pinned
-VC7 compiler (config/project.json: /Ogityb1 /GF /GX /Gy for C++, /O1giy for C; a unit may
+VC7 compiler (config/project.json: /Ogityb1 /GF /GX /Gy for C++, /O1giy /Gy for C; a unit may
 override with a `// CompileFlags: ...` comment in its first 20 lines). JSRF was built
 without link-time code generation, so each function's bytes depend only on its own
 translation unit; the link only says what lies where.

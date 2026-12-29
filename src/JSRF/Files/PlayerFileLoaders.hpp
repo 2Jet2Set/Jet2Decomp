@@ -47,7 +47,7 @@ enum eREADCURRENTPLAYERPROGRESS {
 
 // The animations that the players of one size class share
 struct LoadedSharedAnims {
-	UINT                id;                // 0x00, SharedAnimsId
+	UINT                id;                // 0x00, the size class: an index in animationsNames
 	int                 refCount;          // 0x04
 	FileSection *       buf;               // 0x08, D:\Media\Player\<size>.bin
 	Motion *            motions[0x149];   // 0x0C, relocated entries of the second section
@@ -64,7 +64,7 @@ struct LoadedCharacter {
 	UINT                 requested;        // 0x04, set by the initializer of a player
 	UINT                 charId;           // 0x08
 	BOOL                 hasAnims;         // 0x0C, holds a reference to the shared animations
-	UINT                 animsId;          // 0x10, SharedAnimsId
+	UINT                 animsId;          // 0x10, LoadedSharedAnims::id
 	BOOL                 hasCommonSounds;  // 0x14, counted in FileManager::commonSoundUsers
 	BOOL                 hasPlayerSounds;  // 0x18, counted in FileManager::playerSoundUsers[charId]
 	UINT                 pvFileId;         // 0x1C
