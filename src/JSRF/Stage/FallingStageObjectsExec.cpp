@@ -32,6 +32,7 @@ void CFallingStageObjects::DrawListEvent(unsigned phase) {
 	}
 }
 
+// Layout: stand-in (CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object; they stand here for their place in the linker's sort)
 // Address: 0x000A8740
 // Status: matching
 // Makes the three curves of the player (13, 11 and 11 points).

@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/data_0020C750.cpp
-Data only: tables used from several objects, between the data of two others.
+Data only: the table and the global at the end of the object of TalkTriggers.cpp.
 */
-// Layout: stand-in (data in a file named by its address; which object defines it is not known)
+// Layout: stand-in (the end of TalkTriggers.cpp in a file of its own, for the place of the registry's constructor in the linker's sort)
 
 #include "Mission/CTalkRegistry.hpp"
 

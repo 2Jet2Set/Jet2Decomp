@@ -107,7 +107,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 		if (this->graffitiBand != NULL) this->graffitiBand->Draw(NULL, 0.0f);
 		if (this->arrows != NULL) this->arrows->Draw(NULL, 0.0f);
 		if (this->title != NULL) {
-			unsigned length = strlen((*g_stageGoals[g_Language.Get()])[this->stage * 6]);
+			unsigned length = strlen(g_stageGoals[g_Language.Get()][this->stage][0]);
 			if (length != 0) {
 				if (this->flags & 0x2000000) {
 					this->title->SetPartColour(0xFF646464);
@@ -122,7 +122,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 				} else {
 					this->title->Draw(NULL, 0.0f);
 				}
-				drawText(90.0f, 170.0f, 1.265f, 0xFF005064, 0.8f, 0.8f, (*g_stageGoals[g_Language.Get()])[this->stage * 6]);
+				drawText(90.0f, 170.0f, 1.265f, 0xFF005064, 0.8f, 0.8f, g_stageGoals[g_Language.Get()][this->stage][0]);
 			} else {
 				this->title->SetPartColour(0xFF646464);
 				this->title->Draw(NULL, 0.0f);
@@ -133,7 +133,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 			if (this->linesBand != NULL) this->linesBand->Draw(NULL, 0.0f);
 			for (int i = 0; i < 5; i++) {
 				if (this->lines[i] != NULL) {
-					unsigned length = strlen((*g_stageGoals[g_Language.Get()])[i + this->stage * 6 + 1]);
+					unsigned length = strlen(g_stageGoals[g_Language.Get()][this->stage][i + 1]);
 					if (length != 0) {
 						BOOL grey = FALSE;
 						switch (i) {
@@ -157,7 +157,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 							this->lines[i]->Draw(NULL, 0.0f);
 						}
 						float y = (float)i * 29.0f;
-						drawText(90.0f, y + 260.0f, 1.265f, 0xFF005064, 0.8f, 0.8f, (*g_stageGoals[g_Language.Get()])[i + this->stage * 6 + 1]);
+						drawText(90.0f, y + 260.0f, 1.265f, 0xFF005064, 0.8f, 0.8f, g_stageGoals[g_Language.Get()][this->stage][i + 1]);
 					} else {
 						this->lines[i]->SetPartColour(0xFF646464);
 						this->lines[i]->Draw(NULL, 0.0f);

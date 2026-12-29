@@ -245,13 +245,13 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   sound system whose slots are DWORD forwarders.
 - **Data kept as words:** ModelShaders.cpp's words, which may be real shader constants.
 - **Data-only files.** Some objects of the game hold tables and no code, and their files are named by what they hold
-  (the song titles, the pause screen's goals, the key names, the trick names in `data_0021C9E0.cpp`). A
-  `data_XXXXXXXX` file is one whose object isn't known. Two moves wait for the next solution of the fold, because they put functions elsewhere
-  in the linker's array: `data_0020C750.cpp` (the talk registry with its constructor) is the end of TalkTriggers.cpp, and
-  CPlayer::CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object. CModel.cpp is two objects, the save manager with
-  `data_001F97A8.cpp` (its global, which comes last in an object's `.data`) and CModel with the draw tables of
-  `data_001F97B4.cpp`. Whether CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open. Nothing reads
-  g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
+  (the song titles, the pause screen's goals, the key names, the trick names in `data_0021C9E0.cpp`). A `data_XXXXXXXX`
+  file is one whose object isn't known. Two moves wait for the next solution of the fold, because they put functions
+  elsewhere in the linker's array: `data_0020C750.cpp` (the talk registry with its constructor) is the end of
+  TalkTriggers.cpp, and CPlayer::CreateCurves and ReleaseCurves are the code of PlayerParams.cpp's object. CModel.cpp is
+  two objects, the save manager with `data_001F97A8.cpp` (its global, which comes last in an object's `.data`) and
+  CModel with the draw tables of `data_001F97B4.cpp`. Whether CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have
+  code is open. Nothing reads g_effectQuads' padding and g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give
   ([Object boundaries](layout.md#object-boundaries)). From the lowest address: CacheCarEndingFiles and EventFiles,
