@@ -93,12 +93,33 @@ struct StageObjFile;
 struct StagePtrs;
 struct TalkEventNode;
 
+// How a model of an enemy's file is made and drawn (EnemyReader::modelFlags); the names are those of eMODELFLAG
+// and eMODELDRAW
+enum eENEMYMODEL {
+	eENEMYMODEL_SKINNED      = 1 <<  0,
+	eENEMYMODEL_OUTLINED     = 1 <<  1,
+	eENEMYMODEL_WHOLEONLY    = 1 <<  2,
+	eENEMYMODEL_SHADOW       = 1 <<  3, // CShadowModel
+	eENEMYMODEL_GIZA         = 1 <<  4, // CGizaModel
+	eENEMYMODEL_LAYERED      = 1 <<  6, // CLayeredModel
+	eENEMYMODEL_ONEMATRIX    = 1 <<  7, // a vertex moves with one matrix, without weights
+	eENEMYMODEL_SCALED       = 1 <<  8,
+	eENEMYMODEL_PLAIN        = 1 <<  9,
+	eENEMYMODEL_TOON         = 1 << 10, // not tested: what is neither plain nor by material
+	eENEMYMODEL_BYMATERIAL   = 1 << 11,
+	eENEMYMODEL_LIT          = 1 << 12,
+	eENEMYMODEL_PAINT        = 1 << 13, // CPaintModel
+	eENEMYMODEL_CULLED       = 1 << 14,
+	eENEMYMODEL_PLAINSHADERS = 1 << 15,
+	eENEMYMODEL_STAGELIGHT   = 1 << 16  // eTEXTUREKIND_STAGE
+};
+
 // The enemy being read
 struct EnemyReader {
 	UINT   enemyId;       // 0x6F8
 	UINT   state;         // 0x6FC, the read state (readEnemy); starts at 2 when g_EnemySoundFileMap has no sound effects for it, else 0
 	void * file;          // 0x700, the file being read
-	UINT * modelFlags;    // 0x704, the flags of each model (ParseEnemyDat)
+	UINT * modelFlags;    // 0x704, eENEMYMODEL of each model
 };
 
 struct EventState {

@@ -448,15 +448,15 @@ void CMission::ShowTextWindow1() {
 // Status: matching
 void CMission::WaitTextWindow1() {
 	switch (GetWindowState(1)) {
-	case 3:
+	case eWINDOWSTATE_WAITSLAST:
 		if (showText1PageFrames > 0) {
 			showText1PageFrames--;
 			return;
 		}
-	case 0:
+	case eWINDOWSTATE_NONE:
 		nextSwitcherFunction = STATE_START_YES_NO_CHOICE1;
 		break;
-	case 1:
+	case eWINDOWSTATE_WAITS:
 		if (showText1PageCountdown > 0) {
 			showText1PageCountdown--;
 			return;
@@ -503,15 +503,15 @@ void CMission::ShowTextWindow0() {
 // Status: matching
 void CMission::WaitTextWindow0() {
 	switch (GetWindowState(0)) {
-	case 3:
+	case eWINDOWSTATE_WAITSLAST:
 		if (transmissionPageFrames > 0) {
 			transmissionPageFrames--;
 			return;
 		}
-	case 0:
+	case eWINDOWSTATE_NONE:
 		nextSwitcherFunction = STATE_START_YES_NO_CHOICE0;
 		break;
-	case 1:
+	case eWINDOWSTATE_WAITS:
 		if (transmissionPageCountdown > 0) {
 			transmissionPageCountdown--;
 			return;
@@ -558,15 +558,15 @@ void CMission::ShowTextWindow2() {
 // Status: matching
 void CMission::WaitTextWindow2() {
 	switch (GetWindowState(2)) {
-	case 3:
+	case eWINDOWSTATE_WAITSLAST:
 		if (showTextPageFrames > 0) {
 			showTextPageFrames--;
 			return;
 		}
-	case 0:
+	case eWINDOWSTATE_NONE:
 		nextSwitcherFunction = STATE_START_YES_NO_CHOICE2;
 		break;
-	case 1:
+	case eWINDOWSTATE_WAITS:
 		if (showTextPageCountdown > 0) {
 			showTextPageCountdown--;
 			return;
@@ -4282,7 +4282,7 @@ void CMission::UpdateScriptTexts() {
 		}
 	} else if (showText1Active != 0) {
 		switch (GetWindowState(1)) {
-		case 3:
+		case eWINDOWSTATE_WAITSLAST:
 			if (showText1PageFrames > 0) {
 				showText1PageFrames--;
 			} else {
@@ -4290,7 +4290,7 @@ void CMission::UpdateScriptTexts() {
 				showText1Ended = 1;
 			}
 			break;
-		case 1:
+		case eWINDOWSTATE_WAITS:
 			if (showText1PageCountdown > 0) {
 				showText1PageCountdown--;
 			} else {
@@ -4298,7 +4298,7 @@ void CMission::UpdateScriptTexts() {
 				showText1PageCountdown = showText1PageFrames;
 			}
 			break;
-		case 0:
+		case eWINDOWSTATE_NONE:
 			showText1Active = 0;
 			break;
 		}
@@ -4346,7 +4346,7 @@ void CMission::UpdateScriptTexts() {
 		}
 	} else if (transmissionActive != 0) {
 		switch (GetWindowState(0)) {
-		case 3:
+		case eWINDOWSTATE_WAITSLAST:
 			if (transmissionPageFrames > 0) {
 				transmissionPageFrames--;
 			} else {
@@ -4354,7 +4354,7 @@ void CMission::UpdateScriptTexts() {
 				transmissionEnded = 1;
 			}
 			break;
-		case 1:
+		case eWINDOWSTATE_WAITS:
 			if (transmissionPageCountdown > 0) {
 				transmissionPageCountdown--;
 			} else {
@@ -4362,7 +4362,7 @@ void CMission::UpdateScriptTexts() {
 				transmissionPageCountdown = transmissionPageFrames;
 			}
 			break;
-		case 0:
+		case eWINDOWSTATE_NONE:
 			transmissionActive = 0;
 			break;
 		}
@@ -4405,7 +4405,7 @@ void CMission::UpdateScriptTexts() {
 		}
 	} else if (showTextActive != 0) {
 		switch (GetWindowState(2)) {
-		case 3:
+		case eWINDOWSTATE_WAITSLAST:
 			if (showTextPageFrames > 0) {
 				showTextPageFrames--;
 			} else {
@@ -4413,7 +4413,7 @@ void CMission::UpdateScriptTexts() {
 				showTextEnded = 1;
 			}
 			break;
-		case 1:
+		case eWINDOWSTATE_WAITS:
 			if (showTextPageCountdown > 0) {
 				showTextPageCountdown--;
 			} else {
@@ -4421,7 +4421,7 @@ void CMission::UpdateScriptTexts() {
 				showTextPageCountdown = showTextPageFrames;
 			}
 			break;
-		case 0:
+		case eWINDOWSTATE_NONE:
 			showTextActive = 0;
 			break;
 		}

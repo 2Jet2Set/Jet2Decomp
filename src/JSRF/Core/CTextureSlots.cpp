@@ -74,10 +74,10 @@ void CTextureSlots::SetKey101Index(UINT index) {
 // key100Handles and key101Handles.
 int CTextureSlots::getTexIndex(UINT key) {
 	switch (key) {
-	case 0x100:
+	case eTEXTUREKEY_CHARACTERLIGHT:
 		key = this->key100Handles[this->key100Index];
 		break;
-	case 0x101:
+	case eTEXTUREKEY_STAGELIGHT:
 		key = this->key101Handles[this->key101Index];
 		break;
 	}
@@ -245,7 +245,7 @@ UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 
 // Address: 0x0020CC40
 // The keys of the two pictures of the default marks
-static UINT g_fixedTextureKeys[2] = { 0x102, 0x103 };
+static UINT g_fixedTextureKeys[2] = { eTEXTUREKEY_MARK1, eTEXTUREKEY_MARK2 };
 
 // Address: 0x0018AF50
 // Status: matching

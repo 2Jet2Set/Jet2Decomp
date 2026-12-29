@@ -15,6 +15,27 @@ it.
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CMessageWindow : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_OPENS,
+		STATE_RUNS,
+		STATE_NEW_LINE,
+		STATE_CLOSES,
+		STATE_ENDS
+	};
+
+	// What the window and its text box tell each other
+	enum {
+		FLAG_LAST_LINE = 1 << 24, // the line that waits is the last
+		FLAG_WAITS     = 1 << 25, // the line is shown
+		FLAG_TURN_PAGE = 1 << 26, // asked of the text box, by RequestNextLine
+		FLAG_END       = 1 << 27, // asked of the text box, by RequestEnd
+		FLAG_NEW_LINE  = 1 << 28, // the text box has a new line
+		FLAG_WRITE     = 1 << 29, // and may write it
+		FLAG_ICON      = 1 << 30, // the icon of the character is there
+		FLAG_DONE      = 1 << 31  // the text box is gone
+	};
+
 	char *            text;         // 0x44, copy of the text, made with TextLength
 	CModel *  sprite;         // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 0 or 1)
 	D3DVECTOR         position;     // 0x4C, g_spriteOrigins[1][0]

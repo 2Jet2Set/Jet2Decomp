@@ -8,6 +8,7 @@ the first speaker's sound and moves the player's camera.
 #include "../Event/CFadeManager.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
+#include "../Hud/CMessageWindowManager.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
 extern FRNG g_fRng;
@@ -237,7 +238,7 @@ BOOL CTalkEvent::AdvanceLine() {
 	}
 	int speaker = g_talkWindows[file->lineStyles[file->language][line]];
 	switch (GetWindowState(speaker)) {
-	case 0: {
+	case eWINDOWSTATE_NONE: {
 		this->line++;
 		if (this->line >= (int)this->count) {
 			return TRUE;
@@ -278,8 +279,8 @@ BOOL CTalkEvent::AdvanceLine() {
 		}
 		break;
 	}
-	case 1:
-	case 3:
+	case eWINDOWSTATE_WAITS:
+	case eWINDOWSTATE_WAITSLAST:
 		if (this->mode < 0) {
 			if (this->delay == 0) {
 				this->delay = this->file->pageFrames[this->file->language][this->line][this->part];
@@ -438,10 +439,10 @@ void CTalkEvent::Exec0Default() {
 			// the first two modes change the camera once the speaker has talked; from mode 3 on it is set,
 			// and its motion starts over, on every frame
 			int talking = GetWindowState(speaker);
-			if (talking == 1 || talking == 3) {
+			if (talking == eWINDOWSTATE_WAITS || talking == eWINDOWSTATE_WAITSLAST) {
 				this->speakerStarted = TRUE;
 			}
-			if (this->cameraSet == 0 && this->speakerStarted && talking == 2) {
+			if (this->cameraSet == 0 && this->speakerStarted && talking == eWINDOWSTATE_WRITES) {
 				this->cameraSet = 1;
 				this->frame = 0.0f;
 				this->targetOffset = g_talkCameraSets[1].targetOffset;
@@ -454,7 +455,7 @@ void CTalkEvent::Exec0Default() {
 			this->targetOffset = g_talkCameraSets[1].targetOffset;
 			this->positionOffset = g_talkCameraSets[1].positionOffset;
 		}
-		if (done && GetWindowState(speaker) == 0 && --this->endWait <= 0) {
+		if (done && GetWindowState(speaker) == eWINDOWSTATE_NONE && --this->endWait <= 0) {
 			SetFadeEndColour(0, 1.0f / 60.0f);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);

@@ -19,7 +19,7 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 	StopVoiceLine();
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->portrait = g_charPortraitIds[characterIndex];
 	this->flagsLeft = flagsLeft;
 	this->sprite = NULL;
@@ -132,13 +132,13 @@ void CScrollingTransmission::DrawListDefault(unsigned phase) {
 
 // Address: 0x000FA780
 // Status: matching
-// Asks for another row: the window fades out (state 6) and then shows it.
+// Asks for another row: the window fades out and then shows it.
 void CScrollingTransmission::RequestRow(int index, int character, UINT flagsLeft) {
 	this->nextIndex = index;
 	this->nextCharacter = character;
 	this->nextFlagsLeft = flagsLeft;
 	this->nextPriority = g_transmissionTable[index].priority;
-	this->state = 6;
+	this->state = STATE_LEAVES;
 	playVoiceLine(0x39);
 	PauseVoiceLine(0);
 }
@@ -151,14 +151,13 @@ UINT CScrollingTransmission::GetPriority() {
 
 // Address: 0x000FA7E0
 // Status: matching
-// Where the player's name ("$p") stands in the text of a row of type 2 or 3: 0 there is none, 1 in the
-// first half, 2 in the second.
+// Where the player's name ("$p") stands in the text of a row that has one.
 int CScrollingTransmission::NamePosition(int index) {
 	char buffer[0x100];
-	int result = 0;
+	int result = NAME_NONE;
 	int name = -1;
 	DJKTransmissionInfo * row = &g_transmissionTable[index];
-	if (row->text != NULL && (row->type == 2 || row->type == 3)) {
+	if (row->text != NULL && (row->type == eTRANSMISSION_NAME || row->type == eTRANSMISSION_FLAGSLEFT)) {
 		char * src = row->text;
 		char * dst = buffer;
 		char c = *src;
@@ -196,78 +195,78 @@ int CScrollingTransmission::NamePosition(int index) {
 // Status: matching
 void CScrollingTransmission::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->count = 0;
-		if (g_transmissionTable[this->row].type != 1) {
+		if (g_transmissionTable[this->row].type != eTRANSMISSION_SOUND) {
 			PauseVoiceLine(1);
 			playVoiceLine(g_transmissionTable[this->row].index);
-			this->state = 1;
+			this->state = STATE_LOADS;
 			return;
 		}
-		this->state = 2;
+		this->state = STATE_STARTS;
 		return;
-	case 1:
+	case STATE_LOADS:
 		if (GetVoiceLine1State() != 2) {
 			return;
 		}
-		this->state = 2;
+		this->state = STATE_STARTS;
 		return;
-	case 2: {
+	case STATE_STARTS: {
 		DJKTransmissionInfo * row = &g_transmissionTable[this->row];
-		this->state = 3;
+		this->state = STATE_FIRST_SOUND;
 		switch (row->type) {
-		case 0:
+		case eTRANSMISSION_VOICE:
 			PauseVoiceLine(0);
 			return;
-		case 1:
+		case eTRANSMISSION_SOUND:
 			playSound(row->soundBank, row->index, NULL);
 			return;
-		case 2:
-			if (this->namePosition == 1) {
+		case eTRANSMISSION_NAME:
+			if (this->namePosition == NAME_FIRST_HALF) {
 				playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 				return;
 			}
-			if (this->namePosition == 2) {
+			if (this->namePosition == NAME_SECOND_HALF) {
 				PauseVoiceLine(0);
 				return;
 			}
 			return;
-		case 3:
+		case eTRANSMISSION_FLAGSLEFT:
 			playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 			return;
 		}
 		return;
 	}
-	case 3: {
+	case STATE_FIRST_SOUND: {
 		DJKTransmissionInfo * row = &g_transmissionTable[this->row];
 		switch (row->type) {
-		case 0:
+		case eTRANSMISSION_VOICE:
 			if (GetVoiceLine1State() == 0) {
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 1:
+		case eTRANSMISSION_SOUND:
 			if (IsSoundOfBankPlaying(row->soundBank, row->index) == 0) {
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 2:
-			if (this->namePosition == 1) {
+		case eTRANSMISSION_NAME:
+			if (this->namePosition == NAME_FIRST_HALF) {
 				if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait)) == 0) {
 					PauseVoiceLine(0);
-					this->state = 4;
+					this->state = STATE_SECOND_SOUND;
 				}
-			} else if (this->namePosition == 2) {
+			} else if (this->namePosition == NAME_SECOND_HALF) {
 				if (GetVoiceLine1State() == 0) {
 					playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
-					this->state = 4;
+					this->state = STATE_SECOND_SOUND;
 				}
 			}
 			break;
-		case 3:
+		case eTRANSMISSION_FLAGSLEFT:
 			if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait)) == 0) {
 				PauseVoiceLine(0);
-				this->state = 4;
+				this->state = STATE_SECOND_SOUND;
 			}
 			break;
 		}
@@ -277,54 +276,54 @@ void CScrollingTransmission::Exec0Default() {
 			this->count++;
 		}
 		if ((GetVoiceLine1State() == 0 && this->count >= 1) || this->count > 2) {
-			this->state = 8;
+			this->state = STATE_ENDS;
 		}
 		return;
 	}
-	case 4: {
+	case STATE_SECOND_SOUND: {
 		UINT type = g_transmissionTable[this->row].type;
-		if (type == 2) {
-			if (this->namePosition == 1) {
+		if (type == eTRANSMISSION_NAME) {
+			if (this->namePosition == NAME_FIRST_HALF) {
 				if (GetVoiceLine1State() == 0) {
-					this->state = 5;
+					this->state = STATE_WAITS;
 				}
-			} else if (this->namePosition == 2) {
+			} else if (this->namePosition == NAME_SECOND_HALF) {
 				if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait)) == 0) {
-					this->state = 5;
+					this->state = STATE_WAITS;
 				}
 			}
-		} else if (type == 3) {
+		} else if (type == eTRANSMISSION_FLAGSLEFT) {
 			if (GetVoiceLine1State() == 0) {
 				playVoiceLine(FlagsLeftLine(this->flagsLeft));
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 		}
 	}
 	// fall through
-	case 5:
+	case STATE_WAITS:
 		this->t = this->rate + this->t;
 		if (this->t > 1.0f) {
 			this->t = 0.0f;
 			this->count++;
 		}
 		if ((GetVoiceLine1State() == 0 && this->count >= 1) || this->count > 2) {
-			this->state = 8;
+			this->state = STATE_ENDS;
 		}
 		return;
-	case 8: {
+	case STATE_ENDS: {
 		CMessageWindowManager * owner = (CMessageWindowManager *)this->getParentAction();
 		owner->WindowEnded(6);
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	case 6:
+	case STATE_LEAVES:
 		this->t = (1.0f - this->t) * 0.5f + this->t;
 		if (GetVoiceLine1State() == 0 && this->t > 0.98f) {
-			this->state = 7;
+			this->state = STATE_NEXT_ROW;
 		}
 		return;
-	case 7: {
+	case STATE_NEXT_ROW: {
 		if (this->text != NULL) {
 			delete this->text;
 			this->text = NULL;
@@ -346,7 +345,7 @@ void CScrollingTransmission::Exec0Default() {
 		this->nextPriority = 0;
 		this->nextIndex = 0;
 		this->namePosition = this->NamePosition(this->row);
-		this->state = 0;
+		this->state = STATE_NEW;
 		return;
 	}
 	}
@@ -414,7 +413,7 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 		}
 		c = *src;
 	}
-	if (g_transmissionTable[this->row].type == 3) {
+	if (g_transmissionTable[this->row].type == eTRANSMISSION_FLAGSLEFT) {
 		strcpy(dst, g_transmissionTable[FlagsLeftLine(this->flagsLeft)].text);
 		dst[strlen(g_transmissionTable[FlagsLeftLine(this->flagsLeft)].text) - 6] = 0;
 	}

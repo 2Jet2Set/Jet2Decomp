@@ -13,20 +13,20 @@ EventFiles.cpp.
 // How stage 1 of the texture is combined, by the flags of the model's record.
 static UINT ChooseDrawMode(UINT flags, CModel * model) {
 	UINT result;
-	if (flags & 0x41) {
-		if ((flags & 0x800) != 0) {
+	if (flags & (eENEMYMODEL_LAYERED | eENEMYMODEL_SKINNED)) {
+		if ((flags & eENEMYMODEL_BYMATERIAL) != 0) {
 			result = eMODELDRAW_WHOLEBYMATERIAL;
-		} else if ((flags & 0x200) != 0) {
+		} else if ((flags & eENEMYMODEL_PLAIN) != 0) {
 			result = eMODELDRAW_WHOLE;
 		} else {
 			result = eMODELDRAW_WHOLETOON;
 			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
 			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
-	} else if ((flags & 0x2000) == 0) {
-		if ((flags & 0x800) != 0) {
+	} else if ((flags & eENEMYMODEL_PAINT) == 0) {
+		if ((flags & eENEMYMODEL_BYMATERIAL) != 0) {
 			result = eMODELDRAW_BYMATERIAL;
-		} else if ((flags & 0x200) != 0) {
+		} else if ((flags & eENEMYMODEL_PLAIN) != 0) {
 			result = eMODELDRAW_PLAIN;
 		} else {
 			result = eMODELDRAW_TOON;
@@ -34,9 +34,9 @@ static UINT ChooseDrawMode(UINT flags, CModel * model) {
 			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	} else {
-		if ((flags & 0x800) != 0) {
+		if ((flags & eENEMYMODEL_BYMATERIAL) != 0) {
 			result = eMODELDRAW_WHOLEBYMATERIAL;
-		} else if ((flags & 0x200) != 0) {
+		} else if ((flags & eENEMYMODEL_PLAIN) != 0) {
 			result = eMODELDRAW_WHOLE;
 		} else {
 			result = eMODELDRAW_WHOLETOON;
@@ -155,8 +155,7 @@ void FileManager::ParseEnemyBin(FileSection * file) {
 // Address: 0x00027F70
 // Status: matching
 // Loads the textures and the models of an enemy's .dat file into its record. modelFlags picks the class of
-// each model (8 CShadowModel, 0x10 CGizaModel, 0x40 CLayeredModel, 0x2000 CPaintModel, else CModel) and how
-// it is drawn.
+// each model and how it is drawn.
 void FileManager::ParseEnemyDat(FileSection * file) {
 	FileSectionEntry * item = SECTION_DATA(FileSectionEntry, file, &file->first);
 	EnemyFile * record = &this->enemyRecords[this->enemyReader.enemyId];
@@ -191,20 +190,20 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 				if (item->size > 0) {
 					ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, item)->first;
 					RelocateModel(SECTION_DATA(FileSection, section, item), data);
-					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
+					if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_SHADOW) != 0) {
 						CShadowModel * skin = new CShadowModel;
-						SET_MODEL_FLAG(skin, eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & 1);
+						SET_MODEL_FLAG(skin, eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
 						skin->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i] = skin;
-					} else if ((this->enemyReader.modelFlags[i] & 0x10) != 0) {
+					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_GIZA) != 0) {
 						CGizaModel * big = new CGizaModel;
 						big->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i] = big;
-					} else if ((this->enemyReader.modelFlags[i] & 0x40) != 0) {
+					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_LAYERED) != 0) {
 						CLayeredModel * shaded = new CLayeredModel;
-						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
+						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 						f = this->enemyReader.modelFlags[i];
-						if ((f & 0x80) == 0) {
+						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
 							f = f >> 8 & 1;
 						} else {
 							f = f >> 8 & 1 | 2;
@@ -212,13 +211,13 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 						shaded->shaderIndex = f;
 						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
 						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
-						shaded->stage23Key = 0x102;
+						shaded->stage23Key = eTEXTUREKEY_MARK1;
 						record->models[i] = shaded;
-					} else if ((this->enemyReader.modelFlags[i] & 0x2000) != 0) {
+					} else if ((this->enemyReader.modelFlags[i] & eENEMYMODEL_PAINT) != 0) {
 						CPaintModel * shaded = new CPaintModel;
-						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
+						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 						f = this->enemyReader.modelFlags[i];
-						if ((f & 0x80) == 0) {
+						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
 							f = f >> 8 & 1;
 						} else {
 							f = f >> 8 & 1 | 2;
@@ -226,33 +225,33 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 						shaded->shaderIndex = f;
 						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
 						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
-						shaded->stage2Key = 0x102;
+						shaded->stage2Key = eTEXTUREKEY_MARK1;
 						record->models[i] = shaded;
 					} else {
 						record->models[i] = new CModel;
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & 1);
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SKINNED);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 						f = this->enemyReader.modelFlags[i];
-						if ((f & 0x80) == 0) {
+						if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
 							f = f >> 8 & 1;
 						} else {
 							f = f >> 8 & 1 | 2;
 						}
 						record->models[i]->shaderIndex = f;
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & 0x8000);
-						SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & 2);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & eENEMYMODEL_PLAINSHADERS);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
 						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
 					}
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_SCALED, this->enemyReader.modelFlags[i] & 0x100);
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_CULLED, this->enemyReader.modelFlags[i] & 0x4000);
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & 2);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_SCALED, this->enemyReader.modelFlags[i] & eENEMYMODEL_SCALED);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_CULLED, this->enemyReader.modelFlags[i] & eENEMYMODEL_CULLED);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & eENEMYMODEL_OUTLINED);
 					if ((this->enemyReader.modelFlags[i] >> 16 & 1) == 0) {
-						record->models[i]->stage1Key = TextureKeyForKind(0);
+						record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 					} else {
-						record->models[i]->stage1Key = TextureKeyForKind(1);
+						record->models[i]->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 					}
-					SET_MODEL_FLAG(record->models[i], eMODELFLAG_LIT, this->enemyReader.modelFlags[i] & 0x1000);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_LIT, this->enemyReader.modelFlags[i] & eENEMYMODEL_LIT);
 				} else {
 					record->models[i] = NULL;
 				}

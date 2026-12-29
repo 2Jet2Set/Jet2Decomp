@@ -14,9 +14,17 @@ table and shows its text as a line that scrolls through a strip.
 #include "CMessageWindow.hpp" // CMessageWindow
 #include "../SharedTables.hpp"
 
+// What a transmission plays (DJKTransmissionInfo::type)
+enum eTRANSMISSION {
+	eTRANSMISSION_VOICE,
+	eTRANSMISSION_SOUND,
+	eTRANSMISSION_NAME,     // a voice line with the name of the character
+	eTRANSMISSION_FLAGSLEFT // that and the flags left
+};
+
 // One row (0x14 bytes) of the transmission tables (g_djkTransmissionInfo, by language)
 struct DJKTransmissionInfo {
-	UINT   type;    // 0 a voice line, 1 a sound, 2 a voice line with the character's name, 3 that and the flags left
+	UINT   type;    // eTRANSMISSION
 	UINT   index;   // sound class or voice line
 	DWORD  soundBank;
 	UINT   priority;
@@ -33,6 +41,25 @@ BOOL IsSoundOfBankPlaying(UINT id, UINT index);
 void playVoiceLine(UINT voiceLineId);
 
 struct CScrollingTransmission : CMessageWindow {
+	enum {
+		STATE_NEW,
+		STATE_LOADS,        // the voice line
+		STATE_STARTS,
+		STATE_FIRST_SOUND,
+		STATE_SECOND_SOUND, // the name and the voice line follow each other
+		STATE_WAITS,        // for the text
+		STATE_LEAVES,       // another row is asked for
+		STATE_NEXT_ROW,
+		STATE_ENDS
+	};
+
+	// Where the name of the character stands in the text (NamePosition)
+	enum {
+		NAME_NONE,
+		NAME_FIRST_HALF,
+		NAME_SECOND_HALF
+	};
+
 	CModel *    sprite;           // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEE)
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
@@ -48,7 +75,7 @@ struct CScrollingTransmission : CMessageWindow {
 	float               rate;           // 0xC8, 1 / FSat(width, 130, 260)
 	float               t;              // 0xCC
 	D3DRECT             view;           // 0xD0, viewport of the text
-	int                 namePosition;           // 0xE0, 0, 1 or 2 from NamePosition
+	int                 namePosition;           // 0xE0
 	int                 portrait;       // 0xE4, g_charPortraitIds[...]
 	UINT                flagsLeft;
 	int                 nextIndex;      // 0xEC, the row that RequestRow asks for

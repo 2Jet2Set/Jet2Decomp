@@ -158,7 +158,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 						SET_MODEL_FLAG(rec->models[j], eMODELFLAG_SKINNED, TRUE);
 						rec->models[j]->shaderIndex = 2;
 						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-						rec->models[j]->stage1Key = TextureKeyForKind(0);
+						rec->models[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 						rec->models[j]->stage1Transform.y = 0.25f;
 						rec->models[j]->stage1Transform.x = 0.25f;
 						rec->models[j]->stage1Transform.w = 0.0f;

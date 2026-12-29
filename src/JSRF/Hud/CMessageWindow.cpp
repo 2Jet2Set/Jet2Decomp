@@ -31,7 +31,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->sprite = NULL;
 	this->choices = choices;
 	this->flags = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
@@ -60,16 +60,15 @@ CMessageWindow::~CMessageWindow() {
 
 // Address: 0x000FDA20
 // Status: matching
-// State 1 makes the message box of the kind row (the position and the style
-// differ by kind), 2 waits for its flags, 3 asks for the next one, 4 waits for it
-// to end, 5 tells the creator and deletes the window.
+// Makes the message box of the kind row (the position and the style differ by kind), lets it write each new
+// line, waits for it to end, then tells the creator and deletes the window.
 void CMessageWindow::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 0;
-	case 1:
-		this->state = 2;
-		this->flags |= 0x20000000;
+	case STATE_NEW:
+		this->state = STATE_NEW;
+	case STATE_OPENS:
+		this->state = STATE_RUNS;
+		this->flags |= FLAG_WRITE;
 		this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		switch (this->row) {
 		case 0:
@@ -79,7 +78,7 @@ void CMessageWindow::Exec0Default() {
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 2:
-			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0xC0000000);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, CTextBox::STYLE_FROM_BOTTOM | CTextBox::STYLE_CENTRED);
 			break;
 		case 3:
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
@@ -88,29 +87,29 @@ void CMessageWindow::Exec0Default() {
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0);
 			break;
 		case 5:
-			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, 0x80000000);
+			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_messageBoxPlaces[this->row][0], g_messageBoxPlaces[this->row][1], 0xFFFFFF, this->text, this->charDelay, this->canSkip, this->choices, CTextBox::STYLE_CENTRED);
 			break;
 		}
 		break;
-	case 2:
-		if (this->flags & 0x80000000) {
+	case STATE_RUNS:
+		if (this->flags & FLAG_DONE) {
 			this->counter = 0;
-			this->state = 4;
-		} else if (this->flags & 0x10000000) {
+			this->state = STATE_CLOSES;
+		} else if (this->flags & FLAG_NEW_LINE) {
 			this->counter = 0;
-			this->state = 3;
+			this->state = STATE_NEW_LINE;
 		}
 		break;
-	case 3:
-		this->state = 2;
-		this->flags |= 0x20000000;
+	case STATE_NEW_LINE:
+		this->state = STATE_RUNS;
+		this->flags |= FLAG_WRITE;
 		break;
-	case 4:
-		if (!(this->flags & 0x40000000)) {
-			this->state = 5;
+	case STATE_CLOSES:
+		if (!(this->flags & FLAG_ICON)) {
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 5:
+	case STATE_ENDS:
 		CMessageWindowManager * creator = (CMessageWindowManager *)this->getParentAction();
 		creator->WindowEnded(this->row);
 		SetDelete(this);
@@ -162,17 +161,17 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 // Status: matching
 // Asks the window to end (unless it already does).
 void CMessageWindow::RequestEnd() {
-	if (this->state != 5) {
-		this->flags |= 0x8000000;
+	if (this->state != STATE_ENDS) {
+		this->flags |= FLAG_END;
 		this->counter = 0;
-		this->state = 4;
+		this->state = STATE_CLOSES;
 	}
 }
 
 // Address: 0x000FDDE0
 // Status: matching
 void CMessageWindow::RequestNextLine() {
-	this->flags |= 0x4000000;
+	this->flags |= FLAG_TURN_PAGE;
 }
 
 // Address: 0x000FDDF0

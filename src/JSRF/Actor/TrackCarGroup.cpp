@@ -12,7 +12,7 @@ not defined in their object. The class itself is the next object
 // Address: 0x000ACDB0
 // Status: matching
 // The car brakes: its body (partAngles[1][0]) dips while the car has speed left (speed, which deceleration eats) and unwinds
-// when it has none, clearing bit 30 of the flags once it is straight.
+// when it has none, clearing BRAKES once it is straight.
 void CTrackCar::Brake(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
 	this->drive.speed = this->drive.speed - this->deceleration;
@@ -26,7 +26,7 @@ void CTrackCar::Brake(CCarGroup * owner) {
 		this->partAngles[1][0] += 0x24;
 		if (this->partAngles[1][0] >= 0) {
 			this->partAngles[1][0] = 0;
-			this->drive.flags &= 0xBFFFFFFF;
+			this->drive.flags &= ~CarDrive::BRAKES;
 		}
 	}
 	this->drive.distance = this->drive.speed + this->drive.distance;
@@ -35,7 +35,7 @@ void CTrackCar::Brake(CCarGroup * owner) {
 // Address: 0x000ACE60
 // Status: matching
 // Speeds the car up by 0.02 a frame until it reaches its speed (spec.speed),
-// then clears bit 27 of the flags.
+// then clears ACCELERATES.
 void CTrackCar::Accelerate(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
 	if (this->drive.distance == 0.0f) {
@@ -46,7 +46,7 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 	this->drive.speed = this->drive.speed + 0.02f;
 	if (this->drive.speed >= this->spec.speed) {
 		this->drive.speed = this->spec.speed;
-		this->drive.flags &= 0xF7FFFFFF;
+		this->drive.flags &= ~CarDrive::ACCELERATES;
 	}
 	this->drive.distance = this->drive.speed + this->drive.distance;
 	this->RollWheels();
@@ -55,8 +55,8 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 // Address: 0x000ACEF0
 // Status: matching
 // Moves the car from its lane to the other and counts the two blend values up
-// (frontBlend always, rearBlend once the car is past blendStartDistance); bit 31 of the
-// flags is cleared when both have reached 1.
+// (frontBlend always, rearBlend once the car is past blendStartDistance); CHANGES_LANE
+// is cleared when both have reached 1.
 void CTrackCar::ChangeLane(CCarGroup * owner) {
 	owner->MoveAlongBlendedTrack(this);
 	// The comparison in a local fixes the order of the float loads.
@@ -74,7 +74,7 @@ void CTrackCar::ChangeLane(CCarGroup * owner) {
 		this->drive.rearBlend = this->drive.rearBlend + this->drive.blendStep;
 	}
 	if (fade >= 1.0f && this->drive.rearBlend >= 1.0f) {
-		this->drive.flags &= 0x7FFFFFFF;
+		this->drive.flags &= ~CarDrive::CHANGES_LANE;
 	}
 	this->RollWheels();
 }

@@ -298,8 +298,8 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								}
 								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 								character->models[j]->partTextures = character->partTextures[j];
-								character->models[j]->stage1Key = TextureKeyForKind(0);
-								character->models[j]->stage23Key = 0x102;
+								character->models[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+								character->models[j]->stage23Key = eTEXTUREKEY_MARK1;
 								character->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -349,7 +349,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								SET_MODEL_FLAG(character->gizaModels[j], eMODELFLAG_WHOLEONLY, TRUE);
 								character->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 								character->gizaModels[j]->partTextures = character->gizaPartTextures[j];
-								character->gizaModels[j]->stage1Key = TextureKeyForKind(0);
+								character->gizaModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -446,8 +446,8 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_SKINNED, TRUE);
 								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 								character->clothModels[j]->partTextures = this->pendingCharacter->clothPartTextures[j];
-								character->clothModels[j]->stage1Key = TextureKeyForKind(0);
-								character->clothModels[j]->stage23Key = 0x102;
+								character->clothModels[j]->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+								character->clothModels[j]->stage23Key = eTEXTUREKEY_MARK1;
 								character->clothModels[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_CULLED, FALSE);
 							}

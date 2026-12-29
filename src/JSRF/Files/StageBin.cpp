@@ -757,7 +757,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 				this->models[model].model->partTextures = this->models[model].partTextures;
 				if (kind == 2 || kind == 4) {
 					this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
-					this->models[model].model->stage1Key = 0x101;
+					this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 				} else {
 					if (node->textures != NULL && node->textures->specular != 0 &&
 					    node->textures->specular != 0xFFFFFF && node->textures->specular != 0xFF0000) {
@@ -772,11 +772,11 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 					case 0:
 						this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 						this->models[model].lighting = TRUE;
-						this->models[model].model->stage1Key = 0x101;
+						this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 						SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_LIT, TRUE);
 						break;
 					case 1:
-						this->models[model].model->stage1Key = 0x101;
+						this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 						break;
 					}
 				}

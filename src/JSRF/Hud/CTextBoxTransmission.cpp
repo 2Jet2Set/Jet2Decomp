@@ -30,7 +30,7 @@ CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eA
 	StopVoiceLine();
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->portrait = g_charPortraitIds[characterIndex];
 	this->flagsLeft = flagsLeft;
 	this->sprite = NULL;
@@ -69,7 +69,7 @@ CTextBoxTransmission::~CTextBoxTransmission() {
 // Status: matching
 // Draws the sprite once the message box is there.
 void CTextBoxTransmission::DrawListDefault(unsigned phase) {
-	if (this->state == 0 || this->state == 1) {
+	if (this->state == STATE_NEW || this->state == STATE_LOADS) {
 		return;
 	}
 	switch (phase) {
@@ -119,20 +119,20 @@ void CTextBoxTransmission::DrawListDefault(unsigned phase) {
 // Status: matching
 // Asks the window to end (unless it already ends).
 void CTextBoxTransmission::RequestEnd() {
-	if (this->state != 8) {
-		this->flags |= 0x8000000;
+	if (this->state != STATE_ENDS) {
+		this->flags |= FLAG_END;
 	}
 }
 
 // Address: 0x000FB550
 // Status: matching
-// Asks for another row: the window fades out (state 6) and then shows it.
+// Asks for another row: the window fades out and then shows it.
 void CTextBoxTransmission::RequestRow(int index, int character, UINT flagsLeft) {
 	this->nextIndex = index;
 	this->nextCharacter = character;
 	this->nextFlagsLeft = flagsLeft;
 	this->nextPriority = g_transmissionRows[index].priority;
-	this->state = 6;
+	this->state = STATE_LEAVES;
 	StopSoundOfBank(0xB, 1);
 	playVoiceLine(0x39);
 	PauseVoiceLine(0);
@@ -146,14 +146,13 @@ UINT CTextBoxTransmission::GetPriority() {
 
 // Address: 0x000FB5C0
 // Status: matching
-// Where the player's name ("$p") stands in the text of a row of type 2 or 3: 0 there is none, 1 in the first
-// half, 2 in the second. The same as CScrollingTransmission::NamePosition.
+// Where the player's name ("$p") stands in the text of a row that has one. The same as CScrollingTransmission::NamePosition.
 int CTextBoxTransmission::NamePosition(int index) {
 	char buffer[0x100];
-	int result = 0;
+	int result = NAME_NONE;
 	int name = -1;
 	DJKTransmissionInfo * row = &g_transmissionRows[index];
-	if (row->text != NULL && (row->type == 2 || row->type == 3)) {
+	if (row->text != NULL && (row->type == eTRANSMISSION_NAME || row->type == eTRANSMISSION_FLAGSLEFT)) {
 		char * src = row->text;
 		char * dst = buffer;
 		char c = *src;
@@ -189,152 +188,152 @@ int CTextBoxTransmission::NamePosition(int index) {
 
 // Address: 0x000FB9F0
 // Status: matching
-// States: 0 starts the voice line, 2 plays the sound and makes the message box, 3 and 4 wait for the voice, 5
-// for the text, 6 has the window closed, 7 takes the next row, 8 tells the manager and deletes the action.
+// Starts the voice line, plays the sound and makes the message box, then waits for the voice and the text. When
+// another row is asked for, the window is closed first. At the end it tells the manager and deletes the action.
 void CTextBoxTransmission::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		if (g_transmissionRows[this->row].type != 1) {
+	case STATE_NEW:
+		if (g_transmissionRows[this->row].type != eTRANSMISSION_SOUND) {
 			PauseVoiceLine(1);
 			playVoiceLine(g_transmissionRows[this->row].index);
-			this->state = 1;
+			this->state = STATE_LOADS;
 			return;
 		}
-		this->state = 2;
+		this->state = STATE_STARTS;
 		break;
-	case 1:
+	case STATE_LOADS:
 		if (GetVoiceLine1State() == 2) {
-			this->state = 2;
+			this->state = STATE_STARTS;
 		}
 		break;
-	case 2: {
+	case STATE_STARTS: {
 		DJKTransmissionInfo * row = &g_transmissionRows[this->row];
 		this->counter = 0;
-		this->state = 3;
+		this->state = STATE_FIRST_SOUND;
 		switch (row->type) {
-		case 0:
+		case eTRANSMISSION_VOICE:
 			PauseVoiceLine(0);
 			break;
-		case 1:
+		case eTRANSMISSION_SOUND:
 			this->sound = playSound(row->soundBank, row->index, NULL);
 			break;
-		case 2:
-			if (this->namePosition == 1) {
+		case eTRANSMISSION_NAME:
+			if (this->namePosition == NAME_FIRST_HALF) {
 				this->sound = playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
-			} else if (this->namePosition == 2) {
+			} else if (this->namePosition == NAME_SECOND_HALF) {
 				PauseVoiceLine(0);
 			}
 			break;
-		case 3:
+		case eTRANSMISSION_FLAGSLEFT:
 			this->sound = playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 			break;
 		}
 		if (this->text != NULL) {
-			this->flags |= 0x20000000;
+			this->flags |= FLAG_WRITE;
 			this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_transmissionBoxPosition[0], g_transmissionBoxPosition[1], 0xFFFFFF, this->text, 2, 0, 0, 0x20000000);
 			new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0x13);
 		}
 		break;
 	}
-	case 3: {
+	case STATE_FIRST_SOUND: {
 		this->counter++;
 		int done;
 		switch (g_transmissionRows[this->row].type) {
-		case 0:
+		case eTRANSMISSION_VOICE:
 			done = GetVoiceLine1State();
 			if (done == 0) {
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 1:
+		case eTRANSMISSION_SOUND:
 			done = IsSoundPlaying(this->sound);
 			if (done == 0) {
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 2:
-			if (this->namePosition == 1) {
+		case eTRANSMISSION_NAME:
+			if (this->namePosition == NAME_FIRST_HALF) {
 				if (IsSoundPlaying(this->sound) == 0) {
 					PauseVoiceLine(0);
-					this->state = 4;
+					this->state = STATE_SECOND_SOUND;
 				}
-			} else if (this->namePosition == 2 && GetVoiceLine1State() == 0) {
+			} else if (this->namePosition == NAME_SECOND_HALF && GetVoiceLine1State() == 0) {
 				this->sound = playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
-				this->state = 4;
+				this->state = STATE_SECOND_SOUND;
 			}
 			break;
-		case 3:
+		case eTRANSMISSION_FLAGSLEFT:
 			if (IsSoundPlaying(this->sound) == 0) {
 				PauseVoiceLine(0);
-				this->state = 4;
+				this->state = STATE_SECOND_SOUND;
 			}
 			break;
 		}
-		if (this->flags & 0x10000000) {
-			this->flags |= 0x20000000;
+		if (this->flags & FLAG_NEW_LINE) {
+			this->flags |= FLAG_WRITE;
 		}
 		break;
 	}
-	case 4: {
+	case STATE_SECOND_SOUND: {
 		this->counter++;
 		UINT type = g_transmissionRows[this->row].type;
-		if (type == 2) {
-			if (this->namePosition == 1) {
+		if (type == eTRANSMISSION_NAME) {
+			if (this->namePosition == NAME_FIRST_HALF) {
 				if (GetVoiceLine1State() == 0) {
-					this->state = 5;
+					this->state = STATE_WAITS;
 				}
-			} else if (this->namePosition == 2) {
+			} else if (this->namePosition == NAME_SECOND_HALF) {
 				if (IsSoundPlaying(this->sound) == 0) {
-					this->state = 5;
+					this->state = STATE_WAITS;
 				}
 			}
-		} else if (type == 3) {
+		} else if (type == eTRANSMISSION_FLAGSLEFT) {
 			if (GetVoiceLine1State() == 0) {
 				playVoiceLine(FlagsLeftLine(this->flagsLeft));
 				this->counter = 0x48;
-				this->state = 5;
+				this->state = STATE_WAITS;
 			}
 		}
-		if (this->flags & 0x10000000) {
-			this->flags |= 0x20000000;
+		if (this->flags & FLAG_NEW_LINE) {
+			this->flags |= FLAG_WRITE;
 		}
 		break;
 	}
-	case 5: {
+	case STATE_WAITS: {
 		CActBase * box = g_lpActMan->GetAction(this->messageBox);
 		CActBase * parent = this->getParentAction();
 		this->counter++;
 		if (box == NULL || parent == NULL) {
-			this->state = 8;
+			this->state = STATE_ENDS;
 			return;
 		}
 		UINT r = ((CMessageWindowManager *)parent)->WindowState(6);
-		if (r == 3) {
+		if (r == eWINDOWSTATE_WAITSLAST) {
 			if (this->counter > 0x78 && GetVoiceLine1State() == 0) {
 				this->counter = 0;
-				this->state = 8;
+				this->state = STATE_ENDS;
 			}
-		} else if (r == 1) {
+		} else if (r == eWINDOWSTATE_WAITS) {
 			this->counter = 0;
-			this->flags |= 0x20000000;
+			this->flags |= FLAG_WRITE;
 		} else if (this->counter > 0xB4) {
-			if (this->flags & 0x10000000) {
-				this->flags |= 0x20000000;   // the flag first: the other way round, the end of state 3 is shared
+			if (this->flags & FLAG_NEW_LINE) {
+				this->flags |= FLAG_WRITE;   // the flag first: the other way round, the end of state 3 is shared
 				this->counter = 0;
 			}
 		}
 		break;
 	}
-	case 6: {
+	case STATE_LEAVES: {
 		CActBase * parent = this->getParentAction();
 		if (parent != NULL) {
 			((CMessageWindowManager *)parent)->EndWindowOfKind(6);
-			this->state = 7;
+			this->state = STATE_NEXT_ROW;
 		}
 		break;
 	}
-	case 7:
+	case STATE_NEXT_ROW:
 		if (g_lpActMan->GetAction(this->messageBox) == NULL && GetVoiceLine1State() == 0) {
 			this->row = this->nextIndex;
 			this->portrait = g_charPortraitIds[this->nextCharacter];
@@ -345,11 +344,11 @@ void CTextBoxTransmission::Exec0Default() {
 				this->CopyRowText(this->portrait);
 			}
 			this->namePosition = this->NamePosition(this->row);
-			this->state = 0;
-			this->flags &= 0x77FFFFFF;
+			this->state = STATE_NEW;
+			this->flags &= ~(FLAG_DONE | FLAG_END);
 		}
 		break;
-	case 8: {
+	case STATE_ENDS: {
 		CMessageWindowManager * parent = (CMessageWindowManager *)this->getParentAction();
 		parent->WindowEnded(6);
 		SetDelete(this);
@@ -405,7 +404,7 @@ void CTextBoxTransmission::CopyRowText(int characterIndex) {
 			}
 			c = *src;
 		}
-		if (g_transmissionRows[this->row].type == 3) {
+		if (g_transmissionRows[this->row].type == eTRANSMISSION_FLAGSLEFT) {
 			strcpy(dst, g_transmissionRows[FlagsLeftLine(this->flagsLeft)].text);
 		}
 		int length = strlen(buffer);

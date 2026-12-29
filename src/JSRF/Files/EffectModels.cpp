@@ -76,7 +76,7 @@ void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 					} else {
 						model->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 					}
-					model->stage1Key = TextureKeyForKind(0);
+					model->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 					if (model->wholeMesh != NULL) {
 						model->drawMode = eMODELDRAW_WHOLETOON;
 						model->shaderIndex = 1;

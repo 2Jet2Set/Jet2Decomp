@@ -43,7 +43,7 @@ struct CarGroupSpec {
 // The record the id selects (FileGet(eFILETYPE_CAROBJ, file, 7, 0), 0x68 bytes),
 // copied to CCarGroup::group
 struct CarGroupRecord {
-	int   flags;          // bit 31: the cars are not on a track
+	int   flags;          // CarSpec::ONE_LANE for all its cars
 	int   unused_0x04;
 	int   trackKeys[2];   // 0x08, FileGet kind 0 (the track), -1 for none
 	int   unused_0x10;
@@ -112,7 +112,14 @@ struct CCarGroup : CActBase {
 // What the constructor of CTrackCar is given (0x18 bytes): the car's
 // settings, copied to CTrackCar::spec
 struct CarSpec {
-	UINT  flags;       // 0x00, bit 31: not on a track
+	// flags
+	enum {
+		TILTED_MODEL = 1 << 29, // it has a second model
+		ONE_WAY      = 1 << 30, // it is gone at the end of the track
+		ONE_LANE     = 1 << 31  // there is no other to change to
+	};
+
+	UINT  flags;       // 0x00
 	UINT  id;          // 0x04, file number * 0x400 + index in the file
 	int   soundCue;    // tag of the effect, -1 for none
 	DWORD unused_0x0C;
@@ -122,6 +129,15 @@ struct CarSpec {
 
 // How a car moves along its track (0x30 bytes, cleared whole by the constructor)
 struct CarDrive {
+	// flags
+	enum {
+		NEW          = 1 << 26, // not moved yet
+		ACCELERATES  = 1 << 27,
+		PARKED       = 1 << 28,
+		BRAKES       = 1 << 30,
+		CHANGES_LANE = 1 << 31
+	};
+
 	UINT  flags;              // 0x00
 	int   segmentIndex;       // 0x04
 	int   lane;               // 0x08, index into CCarGroup::tracks
@@ -138,6 +154,16 @@ struct CarDrive {
 
 // The action with vtable 0x001CD6E8
 struct CTrackCar : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_DRIVES,
+		STATE_CHANGES_LANE,
+		STATE_BRAKES,
+		STATE_PARKED,
+		STATE_ACCELERATES,
+		STATE_ENDS
+	};
+
 	int                       regionHandle;      // handle from CStageRegions::FindRegion
 	int                       unused_0x48;
 	int                       effectHandle;
@@ -152,7 +178,7 @@ struct CTrackCar : CActBase {
 	float                     depth;      // depth of the model, becomes the action's m_fZ
 	int                       unused_0xF0;
 	UINT                      state;         // 0xF4
-	UINT                      parkedFrames;      // frames in state 4
+	UINT                      parkedFrames;      // frames in STATE_PARKED
 	UINT                      fileIndex;     // 0xFC
 	int                       soundHandle;     // last result of PlayObjectSound
 	CollisionTreeNode *                    collisionFile;     // collision file (FileGet kind 5)
@@ -165,7 +191,7 @@ struct CTrackCar : CActBase {
 	ColliderBox           box;           // 0x178
 	CarSpec          spec;          // 0x190
 	CModel *                model;           // 0x1A8, FileGet kind 2; 0 while inactive
-	CModel *                tiltedModel;             // FileGet kind 3, only when spec.flags has bit 29
+	CModel *                tiltedModel;             // FileGet kind 3, only with TILTED_MODEL
 	CarDrive                  drive;         // 0x1B0
 	D3DVECTOR                 position;      // 0x1E0
 	int                       angles[3];     // 0x1EC

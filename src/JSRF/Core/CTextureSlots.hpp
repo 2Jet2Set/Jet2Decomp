@@ -7,6 +7,20 @@ CTextureSlots, the textures by key.
 
 #include <xtl.h>
 
+// The keys that are not from a file
+enum eTEXTUREKEY {
+	eTEXTUREKEY_CHARACTERLIGHT = 0x100, // the textures of the light region the camera is in
+	eTEXTUREKEY_STAGELIGHT,
+	eTEXTUREKEY_MARK1,                 // the two pictures of the default marks
+	eTEXTUREKEY_MARK2
+};
+
+// TextureKeyForKind, whose light a model takes
+enum eTEXTUREKIND {
+	eTEXTUREKIND_CHARACTER,
+	eTEXTUREKIND_STAGE
+};
+
 // A key with the texture slot of CMGameGL that it holds
 struct TextureSlot {
 	UINT                     key;      // 0x00

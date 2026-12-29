@@ -32,6 +32,21 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);
 
 #include "../Files/EffectAndStageObjFiles.hpp" // StageObjFile
+// How a model of a stage object file is made and drawn; the names are those of eMODELFLAG and eMODELDRAW
+enum eSTAGEOBJMODEL {
+	eSTAGEOBJMODEL_TEXTURE7     = 1 <<  4, // of the file, for the second texture
+	eSTAGEOBJMODEL_TEXTURE6     = 1 <<  5,
+	eSTAGEOBJMODEL_TEXTURE5     = 1 <<  6,
+	eSTAGEOBJMODEL_TEXTURE4     = 1 <<  7,
+	eSTAGEOBJMODEL_STAGELIGHT   = 1 << 11, // eTEXTUREKIND_STAGE
+	eSTAGEOBJMODEL_OUTLINED     = 1 << 25,
+	eSTAGEOBJMODEL_OWNTRANSFORM = 1 << 26, // of the second texture; without a texture above it is eTEXTUREKIND_CHARACTER
+	eSTAGEOBJMODEL_NOSHADERS    = 1 << 27, // the device alone draws it
+	eSTAGEOBJMODEL_BYMATERIAL   = 1 << 28,
+	eSTAGEOBJMODEL_TOON         = 1 << 29,
+	eSTAGEOBJMODEL_SKINNED      = 1 << 31
+};
+
 // Sets up the model `index` of a stage object file by the settings of its kind (cdecl)
 void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes);
 

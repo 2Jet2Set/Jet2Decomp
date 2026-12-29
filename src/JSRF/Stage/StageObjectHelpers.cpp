@@ -20,6 +20,7 @@ CStageObjectManager.hpp and CBouncingStageObjects.hpp.
 #include "CStageParentObject.hpp" // CStageParentObject
 #include "CClothStageObject.hpp" // CClothStageObject
 #include "../Sound/TrtSoundXbox.hpp"
+#include "../Core/CTextureSlots.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x000B99D0
@@ -348,28 +349,28 @@ static UINT ModelBitsFile1(UINT value) {
 	case 0xC1:
 	case 0xC2:
 	case 0xC3:
-		return 0xA0000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_SKINNED;
 	case 0x3F:
 	case 0x5B:
-		return 0x90000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL | eSTAGEOBJMODEL_SKINNED;
 	case 0x93:
 	case 0x94:
 	case 0xB1:
 	case 0xB2:
-		return 0x90000000;
+		return eSTAGEOBJMODEL_BYMATERIAL | eSTAGEOBJMODEL_SKINNED;
 	case 0x42:
 	case 0x44:
-		return 0x10000080;
+		return eSTAGEOBJMODEL_TEXTURE4 | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x4F:
 	case 0x50:
 	case 0xAD:
-		return 0x10000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0xBC:
 	case 0xBD:
 	case 0xBE:
-		return 0x8000000;
+		return eSTAGEOBJMODEL_NOSHADERS;
 	}
-	return 0x20000800;
+	return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON;
 }
 
 // Address: 0x000BA620
@@ -402,12 +403,12 @@ static UINT ModelBitsFile2(UINT value) {
 	case 0x64:
 	case 0x65:
 	case 0x66:
-		return 0x8000000;
+		return eSTAGEOBJMODEL_NOSHADERS;
 	case 0x40:
 	case 0x42:
 	case 0x43:
 	case 0x6B:
-		return 0x10000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x6:
 	case 0x12:
 	case 0x13:
@@ -415,19 +416,19 @@ static UINT ModelBitsFile2(UINT value) {
 	case 0x52:
 	case 0x6A:
 	case 0x78:
-		return 0xA0000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_SKINNED;
 	case 0x6E:
-		return 0x86000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_OUTLINED | eSTAGEOBJMODEL_OWNTRANSFORM | eSTAGEOBJMODEL_SKINNED;
 	case 0x14:
 	case 0x15:
 	case 0x54:
 	case 0x6C:
-		return 0x90000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL | eSTAGEOBJMODEL_SKINNED;
 	case 0x7D:
 	case 0x7E:
-		return 0x90000000;
+		return eSTAGEOBJMODEL_BYMATERIAL | eSTAGEOBJMODEL_SKINNED;
 	}
-	return 0x20000800;
+	return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON;
 }
 
 // Address: 0x000BA700
@@ -444,15 +445,15 @@ static UINT ModelBitsFile3(UINT value) {
 	case 0x43:
 	case 0x44:
 	case 0x6F:
-		return 0xA0000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_SKINNED;
 	case 0x0:
 	case 0x2:
 	case 0x4:
-		return 0x90000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL | eSTAGEOBJMODEL_SKINNED;
 	case 0x3:
 	case 0xB:
 	case 0x10:
-		return 0x10000000;
+		return eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x1:
 	case 0x8:
 	case 0xA:
@@ -492,19 +493,19 @@ static UINT ModelBitsFile3(UINT value) {
 	case 0x7A:
 	case 0x8A:
 	case 0x8B:
-		return 0x10000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x13:
 	case 0x1C:
-		return 0x18000800;
+		return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_NOSHADERS | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x5B:
-		return 0x10000080;
+		return eSTAGEOBJMODEL_TEXTURE4 | eSTAGEOBJMODEL_BYMATERIAL;
 	case 0x86:
 	case 0x87:
 	case 0x88:
 	case 0x89:
-		return 0x8000000;
+		return eSTAGEOBJMODEL_NOSHADERS;
 	}
-	return 0x20000800;
+	return eSTAGEOBJMODEL_STAGELIGHT | eSTAGEOBJMODEL_TOON;
 }
 
 // Address: 0x000BA800
@@ -625,10 +626,7 @@ int IsSortedModel(UINT modelKey) {
 
 // Address: 0x000BAA30
 // Status: matching
-// Makes the shared model of a stage object file by a word of flags that the file's number and the index
-// select. 0x80000000 and 0x20000000, 0x10000000 choose the draw mode, 0x2000000 gives an outline, 0x4000000
-// keeps the transformation of the second texture; 0xF00, 0x80 to 0x10 or 0x4000000 name the texture of stage
-// 1.
+// Makes the shared model of a stage object file by a word of flags that the file's number and the index select.
 void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	UINT bits;
 	switch (file->fileNumber) {
@@ -642,50 +640,50 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 		bits = ModelBitsFile3(index);
 		break;
 	case 4:
-		bits = 0x20000800;
+		bits = eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_STAGELIGHT;
 		break;
 	default:
 		if (index > 2 && index == 3) {
-			bits = 0xA2000800;
+			bits = eSTAGEOBJMODEL_SKINNED | eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_OUTLINED | eSTAGEOBJMODEL_STAGELIGHT;
 		} else if (index <= 2) {
-			bits = 0xA0000800;
+			bits = eSTAGEOBJMODEL_SKINNED | eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_STAGELIGHT;
 		} else {
-			bits = 0x20000800;
+			bits = eSTAGEOBJMODEL_TOON | eSTAGEOBJMODEL_STAGELIGHT;
 		}
 		break;
 	}
 	CModel * entry = file->models[index];
-	if (bits & 0x80000000) {
+	if (bits & eSTAGEOBJMODEL_SKINNED) {
 		SET_MODEL_FLAG(entry, eMODELFLAG_SKINNED, TRUE);
-		if ((bits & 0x2000000) == 0) {
+		if ((bits & eSTAGEOBJMODEL_OUTLINED) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);
 		} else {
 			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
-		if (bits & 0x20000000) {
+		if (bits & eSTAGEOBJMODEL_TOON) {
 			entry->drawMode = eMODELDRAW_WHOLETOON;
-			if ((bits & 0x4000000) == 0) {
+			if ((bits & eSTAGEOBJMODEL_OWNTRANSFORM) == 0) {
 				entry->stage1Transform.x = 0.25f;
 				entry->stage1Transform.y = 0.25f;
 				entry->stage1Transform.z = 0.0f;
 				entry->stage1Transform.w = 0.0f;
 			}
 		} else {
-			entry->drawMode = (bits & 0x10000000) ? eMODELDRAW_WHOLEBYMATERIAL : eMODELDRAW_WHOLE;
+			entry->drawMode = (bits & eSTAGEOBJMODEL_BYMATERIAL) ? eMODELDRAW_WHOLEBYMATERIAL : eMODELDRAW_WHOLE;
 		}
 	} else {
-		UINT held = bits & 0x10000000;
-		if (held == 0 && (bits & 0x8000000) == 0) {
+		UINT held = bits & eSTAGEOBJMODEL_BYMATERIAL;
+		if (held == 0 && (bits & eSTAGEOBJMODEL_NOSHADERS) == 0) {
 			SET_MODEL_FLAG(entry, eMODELFLAG_PLAINSHADERS, TRUE);
 		}
-		if ((bits & 0x2000000) == 0) {
+		if ((bits & eSTAGEOBJMODEL_OUTLINED) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);
 		} else {
 			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
-		if (bits & 0x20000000) {
+		if (bits & eSTAGEOBJMODEL_TOON) {
 			entry->drawMode = eMODELDRAW_TOON;
-			if ((bits & 0x4000000) == 0) {
+			if ((bits & eSTAGEOBJMODEL_OWNTRANSFORM) == 0) {
 				entry->stage1Transform.x = 0.25f;
 				entry->stage1Transform.y = 0.25f;
 				entry->stage1Transform.z = 0.0f;
@@ -695,23 +693,23 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 			entry->drawMode = held ? eMODELDRAW_BYMATERIAL : eMODELDRAW_PLAIN;
 		}
 	}
-	if (bits & 0x800) {
-		entry->stage1Key = TextureKeyForKind(1);
+	if (bits & eSTAGEOBJMODEL_STAGELIGHT) {
+		entry->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 	} else if (bits & 0x400) {
-		entry->stage1Key = TextureKeyForKind(1);
+		entry->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 	} else if (bits & 0x200) {
-		entry->stage1Key = TextureKeyForKind(1);
+		entry->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 	} else if (bits & 0x100) {
-		entry->stage1Key = TextureKeyForKind(1);
-	} else if (bits & 0x80) {
+		entry->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
+	} else if (bits & eSTAGEOBJMODEL_TEXTURE4) {
 		entry->stage1Key = file->textures1[4];
-	} else if (bits & 0x40) {
+	} else if (bits & eSTAGEOBJMODEL_TEXTURE5) {
 		entry->stage1Key = file->textures1[5];
-	} else if (bits & 0x20) {
+	} else if (bits & eSTAGEOBJMODEL_TEXTURE6) {
 		entry->stage1Key = file->textures1[6];
-	} else if (bits & 0x10) {
+	} else if (bits & eSTAGEOBJMODEL_TEXTURE7) {
 		entry->stage1Key = file->textures1[7];
-	} else if (!(bits & 0x8000) && (bits & 0x4000000)) {
-		entry->stage1Key = TextureKeyForKind(0);
+	} else if (!(bits & 0x8000) && (bits & eSTAGEOBJMODEL_OWNTRANSFORM)) {
+		entry->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 	}
 }

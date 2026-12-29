@@ -7,6 +7,8 @@ sounds, effects and looks, the camera, the subtitles, and the drawing of each ki
 #include "CEventCamera.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/KeyframeAnimation.hpp"
+#include "../Core/CTextureSlots.hpp"
+#include "../Hud/CMessageWindowManager.hpp"
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../Files/EnemyFile.hpp"
@@ -151,7 +153,7 @@ void CEventPlayer::Exec0Event() {
 				}
 			} else {
 				int finished = GetWindowState(this->textBox);
-				if (playing != 0 && finished == 0 && GetVoiceLineState(0) == 0 && GetVoiceLineState(1) == 0) {
+				if (playing != 0 && finished == eWINDOWSTATE_NONE && GetVoiceLineState(0) == 0 && GetVoiceLineState(1) == 0) {
 					this->EndEvent();
 					return;
 				}
@@ -1292,7 +1294,7 @@ void CEventPlayer::DrawTaggedAkumu(int entity, int phase, Motion * animation, fl
 		for (int i = 0; i < 1; i++) {   // without the loop it compiles differently
 			object->layerAlpha[i] = 2.0f;
 		}
-		object->stage23Key = 0x102;
+		object->stage23Key = eTEXTUREKEY_MARK1;
 		if (animation != 0) {
 			object->Draw(animation, frame);
 		} else {
@@ -1745,8 +1747,8 @@ int CEventPlayer::StepSubtitles() {
 	}
 	int status = GetWindowState(this->textBox);
 	switch (status) {
-	case 1:
-	case 3:
+	case eWINDOWSTATE_WAITS:
+	case eWINDOWSTATE_WAITSLAST:
 		if (this->pageCountdown <= 0) {
 			this->pageCountdown = data->pageFrames[data->language][this->line][this->page] - 1;
 			if (this->pageCountdown < 0) {
@@ -1757,7 +1759,7 @@ int CEventPlayer::StepSubtitles() {
 		if (this->pageCountdown <= 0) {
 			TurnPage(this->textBox);
 			this->page++;
-			if (status == 3) {
+			if (status == eWINDOWSTATE_WAITSLAST) {
 				if (this->line + 1 < (int)data->lineCounts[data->language]) {
 					this->lineWait = this->data->lineWaits[this->data->language][this->line + 1] - 1;
 				} else {
@@ -1770,7 +1772,7 @@ int CEventPlayer::StepSubtitles() {
 			}
 		}
 		break;
-	case 0: {
+	case eWINDOWSTATE_NONE: {
 		this->line++;
 		line = this->line;
 		if (line >= (int)data->lineCounts[data->language]) {
@@ -2246,10 +2248,10 @@ void CEventPlayer::SetDrawStates() {
 				if (part != NULL) {
 					switch (data->textureKeyKind[i]) {
 					case 0:
-						part->stage1Key = TextureKeyForKind(0);
+						part->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 						break;
 					case 1:
-						part->stage1Key = TextureKeyForKind(1);
+						part->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 						break;
 					case 2:
 						part->stage1Key = 0x299D7657;

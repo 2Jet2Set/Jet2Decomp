@@ -17,13 +17,13 @@ CCharacterIcon::CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x6C = 0;
 	this->frame = 0.0f;
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 2);
 	this->icon = (CModel *)FileGet(eFILETYPE_CHARICON, this->character, 0, 0);
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x14);
-	((CMessageWindow *)this->m_lpParent)->flags |= 0x40000000;
+	((CMessageWindow *)this->m_lpParent)->flags |= CMessageWindow::FLAG_ICON;
 }
 
 // Address: 0x000FF9B0
@@ -33,28 +33,27 @@ CCharacterIcon::~CCharacterIcon() {
 
 // Address: 0x000FF9C0
 // Status: matching
-// Runs the sprite's animation in a loop. State 0 and 1 go to 2, 2 waits until the
-// window asks for the icon to go (bit 31 of its flags), 4 clears the bit that shows
-// it and 5 deletes the action.
+// Runs the sprite's animation in a loop until the text box is gone; then the window is told that the icon goes
+// too.
 void CCharacterIcon::Exec0Default() {
 	CMessageWindow * owner = (CMessageWindow *)this->m_lpParent;
 	switch (this->state) {
-	case 0:
-		this->state = 0;
-	case 1:
-		this->state = 2;
+	case STATE_NEW:
+		this->state = STATE_NEW;
+	case STATE_START:
+		this->state = STATE_SHOWN;
 		break;
-	case 2:
-		if (owner->flags & 0x80000000) {
+	case STATE_SHOWN:
+		if (owner->flags & CMessageWindow::FLAG_DONE) {
 			this->unused_0x6C = 0;
-			this->state = 4;
+			this->state = STATE_LEAVES;
 		}
 		break;
-	case 4:
-		owner->flags &= ~0x40000000;
-		this->state = 5;
+	case STATE_LEAVES:
+		owner->flags &= ~CMessageWindow::FLAG_ICON;
+		this->state = STATE_ENDS;
 		break;
-	case 5:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

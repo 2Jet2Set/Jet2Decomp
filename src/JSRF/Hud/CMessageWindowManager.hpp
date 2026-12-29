@@ -19,6 +19,14 @@ struct PendingMessage {
 	UINT        unused_0x14;
 };
 
+// GetWindowState
+enum eWINDOWSTATE {
+	eWINDOWSTATE_NONE,
+	eWINDOWSTATE_WAITS,    // the line is shown
+	eWINDOWSTATE_WRITES,
+	eWINDOWSTATE_WAITSLAST // the last line is shown
+};
+
 struct CMessageWindowManager : CDrawBase {
 	UINT                              unused_0x98;
 	UINT                              unused_0x9C;

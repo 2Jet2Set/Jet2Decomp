@@ -13,8 +13,16 @@ begin with "$", and waits for the buttons.
 
 // A line of the message (0x114 bytes), as laid out by LayOutLines
 struct TextLine {
+	enum {
+		KIND_TEXT,
+		KIND_CHOICE,
+		KIND_BY_CHARACTER, // it names the line to go on with for each character
+		KIND_TIMED,        // goes on by itself
+		KIND_END
+	};
+
 	char  text[0x100];
-	int   kind;          // 0x100, 0 for a line, 1 a choice, 2 a name, 3 a wait, 4 the end
+	int   kind;          // 0x100
 	int   next;          // 0x104, lines to the next line
 	int   nextOther;     // 0x108, lines to the line of the other choice
 	float x;
@@ -33,8 +41,54 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 struct CChoiceBox;
 
 struct CTextBox : CActBase {
-	UINT               flags;       // flag bits: 0x80000000 a line is done
-	UINT               style;          // 0x48, constructor argument: 0x80000000 centre, 0x40000000 lines from the bottom
+	enum {
+		STATE_NEW,
+		STATE_WAITS_WINDOW,
+		STATE_WRITES,
+		STATE_LINE_DONE,
+		STATE_WAITS,        // for the button, or for a time
+		STATE_ASKS = 6,     // the choice box is open
+		STATE_FADES,
+		STATE_ENDS
+	};
+
+	enum {
+		FLAG_LINE_DONE = 1 << 31
+	};
+
+	enum {
+		STYLE_FROM_BOTTOM = 1 << 30, // the lines are counted up from the bottom
+		STYLE_CENTRED     = 1 << 31
+	};
+
+	// The codes of a text (CodeKind)
+	enum {
+		CODE_LETTER,
+		CODE_DOUBLE_BYTE,
+		CODE_OTHER,
+		CODE_COLOUR,          // $c
+		CODE_COLUMN = 5,      // $x
+		CODE_DOLLAR,          // $$
+		CODE_LINE_END,        // $r
+		CODE_END,             // $e
+		CODE_NUMBER,          // $v
+		CODE_JUMP,            // $j, to the line after this one
+		CODE_CHOICE,          // $s
+		CODE_NEW_LINE,        // $n
+		CODE_BY_CHARACTER,    // $p, the line depends on the character
+		CODE_CHARACTERS,      // $bc
+		CODE_CHARACTERS_LINE, // $bj
+		CODE_OTHERS_LINE,     // $bo
+		CODE_TIMED,           // $a
+		CODE_PART_MODEL0,     // $f, this and the next three set a global
+		CODE_PART_MODEL2,     // $m
+		CODE_PART_MODEL1,     // $h
+		CODE_CUE,             // $o
+		CODE_SOULS_LEFT       // $g
+	};
+
+	UINT               flags;       // 0x44
+	UINT               style;          // 0x48, constructor argument
 	char *             text;           // 0x4C, copy of the string
 	TextLine * lines;          // 0x50, one per '$r'
 	char               buffer[0x100];  // 0x54, the letters shown
@@ -71,7 +125,7 @@ struct CTextBox : CActBase {
 	void DrawListFreezeCam     (unsigned phase) { DrawListDefault(phase); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
-	int CodeKind(char * text);   // the kind of the code at text (0x10 is the end)
+	int CodeKind(char * text);
 	void CopyNextCode();
 	void ShowRestOfLine();
 	int FindCharacterLine(int line);

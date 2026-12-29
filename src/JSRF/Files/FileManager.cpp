@@ -1469,10 +1469,10 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 		switch (y) {
 		case eMISCDATA_TEXTURE:
 			switch (z) {
-			case 0x100:
-				return (void *)0x103;
-			case 0x101:
-				return (void *)0x102;
+			case eTEXTUREKEY_CHARACTERLIGHT:
+				return (void *)eTEXTUREKEY_MARK2;
+			case eTEXTUREKEY_STAGELIGHT:
+				return (void *)eTEXTUREKEY_MARK1;
 			}
 			return (void *)misc->textureKeysFirst[z];
 		case eMISCDATA_MODEL:

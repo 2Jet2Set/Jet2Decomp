@@ -34,7 +34,7 @@ CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x,
 	this->layoutLine = 0;
 	this->line = 0;
 	this->writePos = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->readPos = 0;
 	this->endLine = 0;
@@ -54,13 +54,12 @@ CTextBox::~CTextBox() {
 
 // Address: 0x000F8B10
 // Status: matching
-// State 1 waits for the window, 2 shows a letter every delay frames (the button shows the rest at once), 3
-// opens the choice box or goes to 4, which waits for the button (or 60 frames after a "$a") and takes the
-// next line. 6 waits for the choice, 7 fades out, 8 deletes the box.
+// A letter is shown every delay frames; the button shows the rest at once. A line that is done waits for the
+// button, or 60 frames after a "$a".
 void CTextBox::Exec0Default() {
 	CMessageWindow * owner = (CMessageWindow *)this->getParentAction();
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->choiceIndex = 0;
 		this->line = 0;
 		this->writePos = 0;
@@ -68,55 +67,55 @@ void CTextBox::Exec0Default() {
 		this->readPos = 0;
 		this->fade = 0xFF;
 		switch (this->lines[0].kind) {
-		case 0:
-		case 3:
+		case TextLine::KIND_TEXT:
+		case TextLine::KIND_TIMED:
 			this->CopyNextCode();
 			this->nextLine = this->line + this->lines[this->line].next;
 			break;
-		case 2:
+		case TextLine::KIND_BY_CHARACTER:
 			this->line = this->FindCharacterLine(0);
 			this->CopyNextCode();
 			this->nextLine = this->line + this->lines[this->line].next;
 			break;
 		}
-		this->state = 2;
-	case 1:
-		if (owner->flags & 0x20000000) {
-			this->state = 2;
-			owner->flags &= 0xCFFFFFFF;
+		this->state = STATE_WRITES;
+	case STATE_WAITS_WINDOW:
+		if (owner->flags & CMessageWindow::FLAG_WRITE) {
+			this->state = STATE_WRITES;
+			owner->flags &= ~(CMessageWindow::FLAG_WRITE | CMessageWindow::FLAG_NEW_LINE);
 		}
 		break;
-	case 2:
+	case STATE_WRITES:
 		this->counter++;
 		if (this->counter > this->delay) {
 			this->counter = 0;
 			this->CopyNextCode();
-			if (this->flags & 0x80000000) {
-				this->state = 3;
+			if (this->flags & FLAG_LINE_DONE) {
+				this->state = STATE_LINE_DONE;
 			}
 		}
 		if (this->canSkip != 0
 			&& ((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A)
 				|| (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A))) {
 			this->ShowRestOfLine();
-			this->state = 3;
+			this->state = STATE_LINE_DONE;
 		}
 		break;
-	case 3: {
+	case STATE_LINE_DONE: {
 		UINT next = this->line + this->lines[this->line].next;
-		if (this->lines[next].kind != 1) {
+		if (this->lines[next].kind != TextLine::KIND_CHOICE) {
 			this->counter = 0;
-			this->state = 4;
+			this->state = STATE_WAITS;
 		} else {
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
-			this->state = 6;
+			this->state = STATE_ASKS;
 		}
 		break;
 	}
-	case 4:
-		owner->flags |= 0x2000000;
-		if (this->lines[this->nextLine].kind == 4 || this->nextLine > this->lineCount) {
-			owner->flags |= 0x1000000;
+	case STATE_WAITS:
+		owner->flags |= CMessageWindow::FLAG_WAITS;
+		if (this->lines[this->nextLine].kind == TextLine::KIND_END || this->nextLine > this->lineCount) {
+			owner->flags |= CMessageWindow::FLAG_LAST_LINE;
 		}
 		if (this->canSkip != 0) {
 			owner->SetButtonPrompt(1);
@@ -130,14 +129,14 @@ void CTextBox::Exec0Default() {
 				this->AdvanceLine();
 			}
 		}
-		if (this->lines[this->line].kind == 3) {
+		if (this->lines[this->line].kind == TextLine::KIND_TIMED) {
 			this->counter++;
 			if (this->counter > 0x3C) {
 				this->AdvanceLine();
 			}
 		}
 		break;
-	case 6:
+	case STATE_ASKS:
 		if (this->done != 1) {
 			break;
 		}
@@ -158,51 +157,51 @@ void CTextBox::Exec0Default() {
 			this->writePos = 0;
 			this->counter = 0;
 			this->readPos = 0;
-			this->flags &= 0x7FFFFFFF;
+			this->flags &= ~FLAG_LINE_DONE;
 			UINT l = this->line;
 			switch (this->lines[l].kind) {
-			case 0:
-			case 3:
+			case TextLine::KIND_TEXT:
+			case TextLine::KIND_TIMED:
 				this->CopyNextCode();
 				this->nextLine = this->line + this->lines[this->line].next;
-				owner->flags |= 0x10000000;
-				this->state = 1;
+				owner->flags |= CMessageWindow::FLAG_NEW_LINE;
+				this->state = STATE_WAITS_WINDOW;
 				break;
-			case 2:
+			case TextLine::KIND_BY_CHARACTER:
 				this->line = this->FindCharacterLine(l) + l;
 				this->CopyNextCode();
 				this->nextLine = this->line + this->lines[this->line].next;
-				owner->flags |= 0x10000000;
-				this->state = 1;
+				owner->flags |= CMessageWindow::FLAG_NEW_LINE;
+				this->state = STATE_WAITS_WINDOW;
 				break;
-			case 1:
+			case TextLine::KIND_CHOICE:
 				new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
-				this->state = 6;
+				this->state = STATE_ASKS;
 				break;
-			case 4:
-				this->state = 7;
+			case TextLine::KIND_END:
+				this->state = STATE_FADES;
 				break;
 			}
 		}
 		break;
-	case 7:
+	case STATE_FADES:
 		this->fade -= 10;
 		if (this->fade < 0) {
 			this->fade = 0;
-			this->state = 8;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 8:
-		owner->flags |= 0x80000000;
+	case STATE_ENDS:
+		owner->flags |= CMessageWindow::FLAG_DONE;
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
 		break;
 	}
-	if ((owner->flags & 0x8000000) && this->state != 8) {
-		this->state = 7;
+	if ((owner->flags & CMessageWindow::FLAG_END) && this->state != STATE_ENDS) {
+		this->state = STATE_FADES;
 	}
-	if (owner->flags & 0x4000000) {
-		owner->flags &= ~0x4000000;
+	if (owner->flags & CMessageWindow::FLAG_TURN_PAGE) {
+		owner->flags &= ~CMessageWindow::FLAG_TURN_PAGE;
 		this->AdvanceLine();
 	}
 }
@@ -210,8 +209,8 @@ void CTextBox::Exec0Default() {
 // Address: 0x000F9090
 // Status: matching
 // Splits the text into lines at each "$r" and notes for each how it ends (kind) and which line follows
-// (next). With style 0x80000000 a line begins with "$xNNN", the column that centres it on the screen; with
-// 0x40000000 the lines are counted up from the bottom, 13 units each.
+// (next). With STYLE_CENTRED a line begins with "$xNNN", the column that centres it on the screen; with
+// STYLE_FROM_BOTTOM the lines are counted up from the bottom, 13 units each.
 void CTextBox::LayOutLines() {
 	char * p = this->text;
 	int pos = 0;                 // position in the line being built
@@ -235,7 +234,7 @@ void CTextBox::LayOutLines() {
 	int fieldPos;                // where the digits of the centring code go
 	char centre[0x100];
 	while (remaining != 0) {
-		if ((this->style & 0x80000000) && pos == 0) {
+		if ((this->style & STYLE_CENTRED) && pos == 0) {
 			this->lines[this->layoutLine].text[0] = '$';
 			this->lines[this->layoutLine].text[1] = 'x';
 			this->lines[this->layoutLine].text[2] = '0';
@@ -245,24 +244,24 @@ void CTextBox::LayOutLines() {
 			fieldPos = 2;
 		}
 		switch (this->CodeKind(p)) {
-		case 7:
+		case CODE_LINE_END:
 			this->lines[this->layoutLine].text[pos] = 0;
 			p += 2;
 			remaining -= 2;
 			pos = 0;
-			if (this->lines[this->layoutLine].kind != 1) {
+			if (this->lines[this->layoutLine].kind != TextLine::KIND_CHOICE) {
 				if (answerLine == 0) {
 					this->lines[this->layoutLine].next = 1;
 				} else {
 					this->lines[this->layoutLine].next = answerLine - this->layoutLine;
 				}
 			}
-			if (this->style & 0x40000000) {
+			if (this->style & STYLE_FROM_BOTTOM) {
 				lineNumber++;
 				this->lines[this->layoutLine].y = 240.0f - (UINT)lineNumber * 13.0f;
 				this->lines[this->layoutLine].x = this->x;
 			}
-			if (this->style & 0x80000000) {
+			if (this->style & STYLE_CENTRED) {
 				centre[centred] = 0;
 				// a defect: the width overwrites the count of letters left; the text ends early only if the next
 				// line has more letters than this one has pixels
@@ -276,35 +275,35 @@ void CTextBox::LayOutLines() {
 			answerLine = 0;
 			this->layoutLine++;
 			break;
-		case 9:
+		case CODE_NUMBER:
 			pos += this->WriteNumber(p[2], this->lines[this->layoutLine].text + pos);
 			p += 3;
 			remaining -= 3;
 			break;
-		case 10:
+		case CODE_JUMP:
 			answerLine = p[2];
 			p += 3;
 			remaining -= 3;
 			break;
-		case 0xB:
-			this->lines[this->layoutLine].kind = 1;
+		case CODE_CHOICE:
+			this->lines[this->layoutLine].kind = TextLine::KIND_CHOICE;
 			this->lines[this->layoutLine].next = p[2] - this->layoutLine;
 			this->lines[this->layoutLine].nextOther = p[3] - this->layoutLine;
 			p += 4;
 			remaining -= 4;
 			break;
-		case 8:
-			this->lines[this->layoutLine].kind = 4;
+		case CODE_END:
+			this->lines[this->layoutLine].kind = TextLine::KIND_END;
 			p += 2;
 			this->endLine = this->layoutLine;
 			remaining -= 2;
 			break;
-		case 0xC:
+		case CODE_NEW_LINE:
 			lineNumber++;
 			this->lines[this->layoutLine].text[pos++] = *p++;
 			this->lines[this->layoutLine].text[pos++] = *p++;
 			remaining -= 2;
-			if (this->style & 0x80000000) {
+			if (this->style & STYLE_CENTRED) {
 				centre[centred] = 0;
 				UINT width = rint(TextStringWidth(1.0f, centre));
 				float x = 320.0f - width * 0.5f;
@@ -322,23 +321,23 @@ void CTextBox::LayOutLines() {
 				centred = 0;
 			}
 			break;
-		case 0xD:
+		case CODE_BY_CHARACTER:
 			p += 2;
-			this->lines[this->layoutLine].kind = 2;
+			this->lines[this->layoutLine].kind = TextLine::KIND_BY_CHARACTER;
 			remaining -= 2;
 			break;
-		case 0x16:
+		case CODE_SOULS_LEFT:
 			pos += this->WriteSoulsLeft(p, this->lines[this->layoutLine].text + pos);
 			p += 4;
 			remaining -= 4;
 			break;
-		case 0x11:
+		case CODE_TIMED:
 			p += 2;
-			this->lines[this->layoutLine].kind = 3;
+			this->lines[this->layoutLine].kind = TextLine::KIND_TIMED;
 			remaining -= 2;
 			break;
 		default:
-			if (this->style & 0x80000000) {
+			if (this->style & STYLE_CENTRED) {
 				centre[centred++] = *p;
 			}
 			this->lines[this->layoutLine].text[pos++] = *p++;
@@ -353,11 +352,11 @@ void CTextBox::LayOutLines() {
 
 // Address: 0x000F8130
 // Status: matching
-// Draws the letters shown so far (states 2 to 7), at the place of the line.
+// Draws the letters shown so far, at the place of the line.
 void CTextBox::DrawListDefault(unsigned phase) {
-	if (this->state >= 2 && this->state <= 7) {
+	if (this->state >= STATE_WRITES && this->state <= STATE_FADES) {
 		D3DCOLOR colour = (this->fade << 24) | this->colour;
-		if (!(this->style & 0x40000000)) {
+		if (!(this->style & STYLE_FROM_BOTTOM)) {
 			drawText(this->x, this->y, 1.1f, colour, 1.0f, 1.0f, this->buffer);
 		} else {
 			drawText(this->x, this->lines[this->line].y, 1.1f, colour, 1.0f, 1.0f, this->buffer);
@@ -367,42 +366,42 @@ void CTextBox::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F81B0
 // Status: matching
-// The kind of the code at text: 0 a letter, 1 a double byte one, 2 to 0x16 a "$" code.
+// The kind of the letter or "$" code at text.
 int CTextBox::CodeKind(char * text) {
 	int kind;
 	WORD c = *text & 0xFF;
 	if (c >= 0x80 && c < 0xA0) {
-		kind = 1;
+		kind = CODE_DOUBLE_BYTE;
 	} else if (c == '$') {
 		switch (text[1]) {
-		case 'c': kind = 3; break;
-		case 'n': kind = 0xC; break;
-		case 'r': kind = 7; break;
-		case 'e': kind = 8; break;
-		case '$': kind = 6; break;
-		case 's': kind = 0xB; break;
-		case 'v': kind = 9; break;
-		case 'j': kind = 0xA; break;
-		case 'x': kind = 5; break;
-		case 'p': kind = 0xD; break;
+		case 'c': kind = CODE_COLOUR; break;
+		case 'n': kind = CODE_NEW_LINE; break;
+		case 'r': kind = CODE_LINE_END; break;
+		case 'e': kind = CODE_END; break;
+		case '$': kind = CODE_DOLLAR; break;
+		case 's': kind = CODE_CHOICE; break;
+		case 'v': kind = CODE_NUMBER; break;
+		case 'j': kind = CODE_JUMP; break;
+		case 'x': kind = CODE_COLUMN; break;
+		case 'p': kind = CODE_BY_CHARACTER; break;
 		case 'b':
 			switch (text[2]) {
-			case 'o': kind = 0x10; break;
-			case 'j': kind = 0xF; break;
-			case 'c': kind = 0xE; break;
+			case 'o': kind = CODE_OTHERS_LINE; break;
+			case 'j': kind = CODE_CHARACTERS_LINE; break;
+			case 'c': kind = CODE_CHARACTERS; break;
 			// a defect: with another third letter kind is not set
 			}
 			break;
-		case 'a': kind = 0x11; break;
-		case 'f': kind = 0x12; break;
-		case 'm': kind = 0x13; break;
-		case 'h': kind = 0x14; break;
-		case 'o': kind = 0x15; break;
-		case 'g': kind = 0x16; break;
-		default: kind = 2; break;
+		case 'a': kind = CODE_TIMED; break;
+		case 'f': kind = CODE_PART_MODEL0; break;
+		case 'm': kind = CODE_PART_MODEL2; break;
+		case 'h': kind = CODE_PART_MODEL1; break;
+		case 'o': kind = CODE_CUE; break;
+		case 'g': kind = CODE_SOULS_LEFT; break;
+		default: kind = CODE_OTHER; break;
 		}
 	} else {
-		kind = 0;
+		kind = CODE_LETTER;
 	}
 	return kind;
 }
@@ -410,19 +409,19 @@ int CTextBox::CodeKind(char * text) {
 // Address: 0x000F8360
 // Status: matching
 // Copies the code at readPos to the letters shown and goes on up to the next letter. "$f", "$m", "$h" and
-// "$o" set a global. Sets flag 0x80000000 at the end of the line.
+// "$o" set a global. Sets FLAG_LINE_DONE at the end of the line.
 void CTextBox::CopyNextCode() {
 	char * line = this->lines[this->line].text;
 	char * code = line + this->readPos;
 	switch (this->CodeKind(code)) {
-	case 0:
+	case CODE_LETTER:
 		this->buffer[this->writePos] = *code;
 		this->writePos++;
 		this->readPos++;
 		this->buffer[this->writePos] = 0;
 		break;
-	case 1:
-	case 6:
+	case CODE_DOUBLE_BYTE:
+	case CODE_DOLLAR:
 		this->buffer[this->writePos] = *code;
 		this->writePos++;
 		this->readPos++;
@@ -431,8 +430,8 @@ void CTextBox::CopyNextCode() {
 		this->readPos++;
 		this->buffer[this->writePos] = 0;
 		break;
-	case 2:
-	case 0xC:
+	case CODE_OTHER:
+	case CODE_NEW_LINE:
 		this->buffer[this->writePos] = *code;
 		this->writePos++;
 		this->readPos++;
@@ -441,7 +440,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos++;
 		this->CopyNextCode();
 		break;
-	case 3:
+	case CODE_COLOUR:
 		this->buffer[this->writePos] = *code;
 		this->writePos++;
 		this->readPos++;
@@ -468,7 +467,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos++;
 		this->CopyNextCode();
 		break;
-	case 5:
+	case CODE_COLUMN:
 		this->buffer[this->writePos] = *code;
 		this->writePos++;
 		this->readPos++;
@@ -486,7 +485,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos++;
 		this->CopyNextCode();
 		break;
-	case 0x12:
+	case CODE_PART_MODEL0:
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
@@ -494,7 +493,7 @@ void CTextBox::CopyNextCode() {
 		}
 		this->CopyNextCode();
 		break;
-	case 0x13:
+	case CODE_PART_MODEL2:
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
@@ -502,7 +501,7 @@ void CTextBox::CopyNextCode() {
 		}
 		this->CopyNextCode();
 		break;
-	case 0x14:
+	case CODE_PART_MODEL1:
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
@@ -510,7 +509,7 @@ void CTextBox::CopyNextCode() {
 		}
 		this->CopyNextCode();
 		break;
-	case 0x15: {
+	case CODE_CUE: {
 		this->readPos += 2;
 		int tens = line[this->readPos++];
 		int ones = line[this->readPos++];
@@ -520,7 +519,7 @@ void CTextBox::CopyNextCode() {
 	}
 	}
 	if (this->readPos > strlen(line)) {
-		this->flags |= 0x80000000;
+		this->flags |= FLAG_LINE_DONE;
 	}
 }
 
@@ -544,19 +543,19 @@ int CTextBox::FindCharacterLine(int line) {
 	ePLAYERCHARID character = (ePLAYERCHARID)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1);
 	char * p = this->lines[line].text;
 	int kind = this->CodeKind(p);
-	while (kind != 0x10) {
+	while (kind != CODE_OTHERS_LINE) {
 		switch (state) {
 		case 0:
-			if (kind == 0xE) {
+			if (kind == CODE_CHARACTERS) {
 				state = 1;
 				p += 2;
-			} else if (kind == 0xF) {
+			} else if (kind == CODE_CHARACTERS_LINE) {
 				state = 3;
 				p += 2;
 			}
 			break;
 		case 1:
-			if (kind == 0xF) {
+			if (kind == CODE_CHARACTERS_LINE) {
 				state = 3;
 				p += 2;
 			} else if (g_portraitCharIds[*p] == character) {
@@ -565,7 +564,7 @@ int CTextBox::FindCharacterLine(int line) {
 			}
 			break;
 		case 2:
-			if (kind == 0xF) {
+			if (kind == CODE_CHARACTERS_LINE) {
 				state = 3;
 				p += 2;
 			}
@@ -666,37 +665,37 @@ int CTextBox::WriteSoulsLeft(char * code, char * out) {
 void CTextBox::AdvanceLine() {
 	CMessageWindow * owner = (CMessageWindow *)this->getParentAction();
 	UINT next = this->nextLine;
-	if (this->lines[next].kind == 4 || next > this->lineCount) {
-		this->state = 7;
+	if (this->lines[next].kind == TextLine::KIND_END || next > this->lineCount) {
+		this->state = STATE_FADES;
 	} else {
 		this->line = this->line + this->lines[this->line].next;
 		this->writePos = 0;
 		this->counter = 0;
 		this->readPos = 0;
-		this->flags &= 0x7FFFFFFF;
+		this->flags &= ~FLAG_LINE_DONE;
 		UINT l = this->line;   // not set further up: there the function compiles differently
 		switch (this->lines[l].kind) {
-		case 0:
-		case 3:
+		case TextLine::KIND_TEXT:
+		case TextLine::KIND_TIMED:
 			this->CopyNextCode();
 			this->nextLine = this->line + this->lines[this->line].next;
-			owner->flags |= 0x10000000;
-			this->state = 1;
+			owner->flags |= CMessageWindow::FLAG_NEW_LINE;
+			this->state = STATE_WAITS_WINDOW;
 			break;
-		case 2:
+		case TextLine::KIND_BY_CHARACTER:
 			this->line = this->FindCharacterLine(l) + l;
 			this->CopyNextCode();
 			this->nextLine = this->line + this->lines[this->line].next;
-			owner->flags |= 0x10000000;
-			this->state = 1;
+			owner->flags |= CMessageWindow::FLAG_NEW_LINE;
+			this->state = STATE_WAITS_WINDOW;
 			break;
-		case 1:
+		case TextLine::KIND_CHOICE:
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->done, &this->choice, 0, NULL, 0);
-			this->state = 6;
+			this->state = STATE_ASKS;
 			break;
 		}
 	}
-	owner->flags &= 0xFCFFFFFF;
+	owner->flags &= ~(CMessageWindow::FLAG_WAITS | CMessageWindow::FLAG_LAST_LINE);
 	owner->SetButtonPrompt(0);
 }
 

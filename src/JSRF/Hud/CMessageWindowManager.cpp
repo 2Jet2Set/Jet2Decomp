@@ -178,21 +178,20 @@ void CMessageWindowManager::WindowEnded(int kind) {
 
 // Address: 0x000FE480
 // Status: matching
-// The state of the window of a kind: 0 none, 1 the line is shown and waits, 2 the letters run, 3 the last
-// line is shown and waits.
+// The state of the window of a kind, eWINDOWSTATE.
 UINT CMessageWindowManager::WindowState(int kind) {
 	eACTID id = this->windows[kind];
 	if (id != eACTID_NOTINDEXED) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(id);
 		if (window != NULL) {
-			if (window->flags & 0x2000000) {
-				return ((window->flags & 0x1000000) | 0x800000) >> 0x17;
+			if (window->flags & CMessageWindow::FLAG_WAITS) {
+				return window->flags & CMessageWindow::FLAG_LAST_LINE ? eWINDOWSTATE_WAITSLAST : eWINDOWSTATE_WAITS;
 			}
-			return 2;
+			return eWINDOWSTATE_WRITES;
 		}
 		this->windows[kind] = eACTID_NOTINDEXED;
 	}
-	return 0;
+	return eWINDOWSTATE_NONE;
 }
 
 // Address: 0x000FE4E0

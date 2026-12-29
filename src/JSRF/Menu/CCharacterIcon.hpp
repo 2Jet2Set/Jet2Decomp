@@ -16,6 +16,14 @@ and which live until the window lets them go.
 extern BOOL g_alphaBlendEnabled;
 
 struct CCharacterIcon : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_START,
+		STATE_SHOWN,
+		STATE_LEAVES = 4,
+		STATE_ENDS
+	};
+
 	int                   character;   // 0x44, constructor argument 4: the id of the icon (FileGet CHARICON)
 	CModel *    sprite;        // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 2)
 	CModel *    icon;          // 0x4C, FileGet(eFILETYPE_CHARICON, character, 0, 0)

@@ -42,8 +42,8 @@ IndexedFile * FileManager::getMarkDefault(UINT id, UINT y, UINT z) {
 // Status: matching
 void FileManager::freeMarkDefault(UINT id) {
 	this->markDefault.done = FALSE;
-	g_textureSlots.ReleaseTexture(0x102);
-	g_textureSlots.ReleaseTexture(0x103);
+	g_textureSlots.ReleaseTexture(eTEXTUREKEY_MARK1);
+	g_textureSlots.ReleaseTexture(eTEXTUREKEY_MARK2);
 	g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
 }
 

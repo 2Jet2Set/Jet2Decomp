@@ -32,13 +32,13 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->SetDeleteChild(this->m_lpChild);
 	} else {
 		this->spec = *spec;
-		if (((CCarGroup *)lpParent)->group.flags & 0x80000000) {
-			this->spec.flags |= 0x80000000;
+		if (((CCarGroup *)lpParent)->group.flags & CarSpec::ONE_LANE) {
+			this->spec.flags |= CarSpec::ONE_LANE;
 		} else {
-			this->spec.flags &= 0x7FFFFFFF;
+			this->spec.flags &= ~CarSpec::ONE_LANE;
 		}
 		memset(&this->drive, 0, sizeof(this->drive));
-		this->drive.flags = 0x4000000;
+		this->drive.flags = CarDrive::NEW;
 		this->drive.segmentIndex = 0;
 		this->drive.distance = startDistance;
 		this->drive.lane = 0;
@@ -51,7 +51,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->regionHandle = -1;
 		this->effectHandle = -1;
 		this->soundHandle = -1;
-		this->state = 0;
+		this->state = STATE_NEW;
 		this->unused_0xF0 = 0;
 		this->ResetCar();
 		this->fileIndex = this->spec.id >> 10;
@@ -66,7 +66,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		} else {
-			if (this->spec.flags & 0x20000000) {
+			if (this->spec.flags & CarSpec::TILTED_MODEL) {
 				this->tiltedModel = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_MODEL2, this->spec.id);
 			}
 			ObjectCollisionEntry * entry = &this->collisionEntry;
@@ -117,10 +117,8 @@ CTrackCar::~CTrackCar() {
 
 // Address: 0x000AD7C0
 // Status: matching
-// Keeps the last position, runs the state (0 sets the queries up, 1 follows
-// the owner's track, 2, 3 and 5 hand over to the owner's helpers, 4 retries
-// the effect every 600 frames, 6 asks the owner to remove it), then queues the
-// sphere and, while moving, the box collider.
+// Keeps the last position, follows the owner's track, plays its sound every 600 frames while it is parked, then
+// queues the sphere and, while moving, the box collider.
 void CTrackCar::Exec0Default() {
 	if (this->model == NULL) {
 		return;
@@ -133,9 +131,9 @@ void CTrackCar::Exec0Default() {
 	}
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->ResetCar();
-		this->state = 1;
+		this->state = STATE_DRIVES;
 		if (this->collider.parts != NULL) {
 			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 0x800;
@@ -147,13 +145,13 @@ void CTrackCar::Exec0Default() {
 			this->boxQuery.collider = &this->box;
 		}
 		// fall through
-	case 1:
+	case STATE_DRIVES:
 		owner->MoveAlongTrack(this);
-		if (this->drive.flags & 0x4000000) {
+		if (this->drive.flags & CarDrive::NEW) {
 			for (int i = 0; i < 3; i++) {
 				(&this->previous.x)[i] = (&this->position.x)[i];
 			}
-			this->drive.flags &= ~0x4000000;
+			this->drive.flags &= ~CarDrive::NEW;
 		}
 		this->drive.distance += this->spec.speed;
 		if (this->drive.distance >= (float)owner->tracks[this->drive.lane]->length - this->drive.lookAhead) {
@@ -161,29 +159,29 @@ void CTrackCar::Exec0Default() {
 			this->drive.segmentIndex = 0;
 			this->drive.lookAhead = 0.0f;
 			this->drive.lane = 0;
-			if (this->spec.flags & 0x40000000) {
-				this->state = 6;
+			if (this->spec.flags & CarSpec::ONE_WAY) {
+				this->state = STATE_ENDS;
 				break;
 			}
 		}
 		this->RollWheels();
 		break;
-	case 2:
+	case STATE_CHANGES_LANE:
 		this->ChangeLane(owner);
-		if (!(this->drive.flags & 0x80000000)) {
-			this->state = 1;
+		if (!(this->drive.flags & CarDrive::CHANGES_LANE)) {
+			this->state = STATE_DRIVES;
 			this->drive.lane = this->drive.lane == 0;
 		}
 		break;
-	case 3:
+	case STATE_BRAKES:
 		this->Brake(owner);
-		if (!(this->drive.flags & 0x40000000)) {
-			this->drive.flags |= 0x10000000;
-			this->state = 4;
+		if (!(this->drive.flags & CarDrive::BRAKES)) {
+			this->drive.flags |= CarDrive::PARKED;
+			this->state = STATE_PARKED;
 			this->parkedFrames = 0;
 		}
 		break;
-	case 4:
+	case STATE_PARKED:
 		if (++this->parkedFrames > 600) {
 			if (this->spec.soundCue != -1) {
 				this->soundHandle = PlayObjectSound(this->fileIndex, 1, this->spec.soundCue, &this->position, this->soundHandle);
@@ -191,13 +189,13 @@ void CTrackCar::Exec0Default() {
 			this->parkedFrames = 0;
 		}
 		break;
-	case 5:
+	case STATE_ACCELERATES:
 		this->Accelerate(owner);
-		if (!(this->drive.flags & 0x8000000)) {
-			this->state = 1;
+		if (!(this->drive.flags & CarDrive::ACCELERATES)) {
+			this->state = STATE_DRIVES;
 		}
 		break;
-	case 6:
+	case STATE_ENDS:
 		owner->DeleteCarByActID(this->m_ActID);
 		break;
 	}
@@ -233,7 +231,7 @@ void CTrackCar::Exec0Default() {
 // Looks for a contact with the player or an enemy in front of the object, between two directions
 // 20 degrees either side of its heading (0x1C71 = 40 degrees apart). Returns
 // 1 when one is on the side LaneSide expects, 2 when one is on the other
-// side (or the car is not on a track, bit 31 of spec.flags), else 0.
+// side (or the car has ONE_LANE), else 0.
 // side is read uninitialized when that bit is set (it is only compared on the
 // other path), as in the original.
 UINT CTrackCar::ContactSide(ColliderResult ** results) {
@@ -245,7 +243,7 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 	back.y = 0.0f;
 	back.z = -1.0f;
 	int side;
-	if (!(this->spec.flags & 0x80000000)) {
+	if (!(this->spec.flags & CarSpec::ONE_LANE)) {
 		side = this->LaneSide();
 	}
 	PushMatrix();
@@ -261,7 +259,7 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 			cross[0] = left.z * result->normal.x - left.x * result->normal.z;
 			cross[1] = right.x * result->normal.z - right.z * result->normal.x;
 			if (cross[0] > 0.0f && cross[1] > 0.0f) {
-				if (this->spec.flags & 0x80000000) {
+				if (this->spec.flags & CarSpec::ONE_LANE) {
 					return 2;
 				}
 				if (this->velocity.z * result->normal.x - this->velocity.x * result->normal.z < 0.0f) {
@@ -280,38 +278,36 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 
 // Address: 0x000ADD20
 // Status: matching
-// Reacts to the contacts of the sphere: in state 1 a contact (or the owner's
-// IsBlockedByCar returning 1) starts the effect and state 3; in state 4 the
-// object goes to state 5 once nothing touches it; in state 5 a new contact
-// sends it back to state 3.
+// Reacts to the contacts of the sphere: somebody or another car (IsBlockedByCar) in front makes the car play its
+// sound and brake; once parked it drives on when the way is free, and brakes again if it is not.
 void CTrackCar::Exec1Default() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	switch (this->state) {
-	case 5:
+	case STATE_ACCELERATES:
 		if (this->ContactSide(&this->sphereQuery.results) > 0 || owner->IsBlockedByCar(this) == 1) {
-			this->drive.flags = (this->drive.flags & ~0x8000000) | 0x40000000;
+			this->drive.flags = (this->drive.flags & ~CarDrive::ACCELERATES) | CarDrive::BRAKES;
 			this->deceleration = vNorm(&this->velocity) * 0.02f;
-			this->state = 3;
+			this->state = STATE_BRAKES;
 		}
 		break;
-	case 4:
+	case STATE_PARKED:
 		if (this->ContactSide(&this->sphereQuery.results) == 0 && owner->IsBlockedByCar(this) != 1) {
-			this->drive.flags = (this->drive.flags & ~0x10000000) | 0x8000000;
+			this->drive.flags = (this->drive.flags & ~CarDrive::PARKED) | CarDrive::ACCELERATES;
 			this->drive.speed = 0.0f;
-			this->state = 5;
+			this->state = STATE_ACCELERATES;
 		}
 		break;
-	case 1: {
+	case STATE_DRIVES: {
 		UINT contact = this->ContactSide(&this->sphereQuery.results);
 		int touched = owner->IsBlockedByCar(this);
 		if (touched == 1 || contact > 0) {
 			if (touched == 0 && this->spec.soundCue != -1) {
 				this->soundHandle = PlayObjectSound(this->fileIndex, 1, this->spec.soundCue, &this->position, this->soundHandle);
 			}
-			this->drive.flags |= 0x40000000;
+			this->drive.flags |= CarDrive::BRAKES;
 			this->drive.speed = this->spec.speed;
 			this->deceleration = vNorm(&this->velocity) * 0.02f;
-			this->state = 3;
+			this->state = STATE_BRAKES;
 		}
 		break;
 	}
