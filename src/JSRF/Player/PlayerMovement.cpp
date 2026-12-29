@@ -358,8 +358,8 @@ void CPlayer::TakePickups() {
 // Address: 0x0008EAA0
 // Status: matching
 // Moves the player one step (speedForwards along its heading, plus the push out of the stage) and resolves
-// the contacts of the five body points; *angle gets the DirectionClass of a contact. Returns an ePLAYERMOVE
-int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
+// the contacts of the five body points; *push gets the ePLAYERPUSH if there is one. Returns an ePLAYERMOVE
+int CPlayer::MoveStep(int * push, D3DVECTOR * from) {
 	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR pos;
 	int angles[3];
@@ -443,9 +443,9 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 				vAdd(&pos, &offset2);
 			}
 			if (from != NULL) {
-				*angle = this->DirectionClass(from, &pos);
+				*push = this->PushDirection(from, &pos);
 			} else {
-				*angle = this->DirectionClass(&next, &pos);
+				*push = this->PushDirection(&next, &pos);
 			}
 		}
 	}
@@ -480,9 +480,9 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 // Address: 0x0008F070
 // Status: matching
 // Moves the player through the air: looks for a rail ahead, sweeps the five body points and pushes them out
-// of what they hit (a push upwards is undone again), then looks for the stage and for a wall to ride. Returns
-// 0 in the air, 2 for a rail and 3 for a wall; on the stage the result of MoveStep.
-int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
+// of what they hit (a push upwards is undone again), then looks for the stage and for a wall to ride. *push
+// is as in MoveStep, and so is the result, which on the stage MoveStep itself gives.
+int CPlayer::MoveAirborne(int * push, D3DVECTOR * from) {
 	D3DVECTOR offset;
 	D3DVECTOR pos;
 	D3DVECTOR vertical;
@@ -598,9 +598,9 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				}
 			}
 			if (from != NULL) {
-				*angle = this->TargetDirectionClass(from, &pos, -this->pitch);
+				*push = this->PushDirectionAtPitch(from, &pos, -this->pitch);
 			} else {
-				*angle = this->TargetDirectionClass(&next, &pos, -this->pitch);
+				*push = this->PushDirectionAtPitch(&next, &pos, -this->pitch);
 			}
 		}
 		result = this->HitStage(&pos, this->angles, &this->bodyPoint5);
@@ -619,7 +619,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			PopMatrix();
 			savedSpeed = this->speedForwards;
 			this->speedForwards = 0.0f;
-			int movedResult = this->MoveStep(angle, NULL);
+			int movedResult = this->MoveStep(push, NULL);
 			this->speedForwards = savedSpeed;
 			return movedResult;
 		}
@@ -721,7 +721,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 // Address: 0x0008FE10
 // Status: matching
 // Moves on along the rail, with its tangent, its normal and the body points.
-int CPlayer::AdvanceGrind(int * angle) {
+int CPlayer::AdvanceGrind(int * push) {
 	float length;
 	float pos;
 	int prev;
@@ -888,7 +888,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	} else if (this->FindSideRail(&base, &next, &this->angles[0])) {
 		result = ePLAYERMOVE_RAIL;
 	} else {
-		return this->MoveStep(angle, &next);
+		return this->MoveStep(push, &next);
 	}
 	PushIdentityMatrix();
 	TranslateCoord(&next.x);

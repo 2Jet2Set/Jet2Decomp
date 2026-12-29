@@ -6,7 +6,7 @@ What PlayerStateTables.cpp needs; the methods are in CPlayer.hpp.
 #define PLAYERSTATETABLES_HPP
 
 #include "PlayerCombo.hpp"
-#include "PlayerHits.hpp" // PlayerContactMethod, PlayerAngleMethod
+#include "PlayerHits.hpp" // PlayerContactMethod, PlayerPushMethod
 #include "../Mission/RacePathManager.hpp" // CRumble (rumble player)
 #include "PlayerGrind.hpp" // GRIND
 
@@ -101,8 +101,9 @@ extern UINT g_xTrickAnimations[4];
 extern UINT g_yTrickAnimations[4];
 extern UINT g_grindPathAnimations[0x20];
 
+// For skating and the wall ride: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by ePLAYERPUSH
 extern PlayerContactMethod g_skateContactMethods[12];
-extern PlayerAngleMethod g_skateMoveResultMethods[4];
+extern PlayerPushMethod g_skateMoveResultMethods[4];
 extern PlayerMethod g_skateInAirByDirection[8];
 extern PlayerMethod g_skateOnGroundByDirection[8];
 extern PlayerMethod g_skateOnRailByDirection[8];
@@ -113,6 +114,6 @@ extern PlayerMethod g_wallrideOnRailByDirection[8];
 extern PlayerMethod g_wallrideOnWallByDirection[15];
 extern float g_boostAccelScale;
 extern PlayerContactMethod g_wallrideContactMethods[12];
-extern PlayerAngleMethod g_wallrideMoveResultMethods[4];
+extern PlayerPushMethod g_wallrideMoveResultMethods[4];
 
 #endif

@@ -15,38 +15,38 @@ void CPlayer::UpdateGrindState() {
 	Spray();
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	int result = AdvanceGrind(&angle);
+	int push = ePLAYERPUSH_NONE;
+	int result = AdvanceGrind(&push);
 	if (g_grindContactMethods[kind] != NULL && (this->*g_grindContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_grindMoveResultMethods[result] != NULL) {
-		(this->*g_grindMoveResultMethods[result])(angle);
+		(this->*g_grindMoveResultMethods[result])(push);
 	}
 }
 
 // Address: 0x00097D30
 // Status: matching
-void CPlayer::DispatchGrindInAir(int index) {
-	(this->*g_grindFallOffMethods[index])();
+void CPlayer::DispatchGrindInAir(int push) {
+	(this->*g_grindFallOffMethods[push])();
 }
 
 // Address: 0x00097D40
 // Status: matching
-void CPlayer::DispatchGrindOnGround(int index) {
-	(this->*g_grindLandMethods[index])();
+void CPlayer::DispatchGrindOnGround(int push) {
+	(this->*g_grindLandMethods[push])();
 }
 
 // Address: 0x00097D50
 // Status: matching
-void CPlayer::DispatchGrindOnRail(int index) {
-	(this->*g_grindRunMethods[index])();
+void CPlayer::DispatchGrindOnRail(int push) {
+	(this->*g_grindRunMethods[push])();
 }
 
 // Address: 0x00097D60
 // Status: matching
-void CPlayer::DispatchGrindOnWall(int index) {
-	(this->*g_grindWallrideMethods[index])();
+void CPlayer::DispatchGrindOnWall(int push) {
+	(this->*g_grindWallrideMethods[push])();
 }
 
 // Address: 0x00097D70
@@ -401,7 +401,7 @@ PlayerContactMethod g_grindContactMethods[12] = {
 };
 
 // Address: 0x0020E494
-PlayerAngleMethod g_grindMoveResultMethods[4] = {
+PlayerPushMethod g_grindMoveResultMethods[4] = {
 	&CPlayer::DispatchGrindInAir,
 	&CPlayer::DispatchGrindOnGround,
 	&CPlayer::DispatchGrindOnRail,

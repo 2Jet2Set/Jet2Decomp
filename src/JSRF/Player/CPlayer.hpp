@@ -97,6 +97,18 @@ enum ePLAYERMOVE {
 	ePLAYERMOVE_WALL
 };
 
+// Which way the walls pushed the player out in a step, as the player faces. Faster than 1.3888888 it is only
+// back or forward. The tables of methods under each ePLAYERMOVE are indexed by it
+enum ePLAYERPUSH {
+	ePLAYERPUSH_NONE,
+	ePLAYERPUSH_BACK         = 2,
+	ePLAYERPUSH_BACK_FAST,
+	ePLAYERPUSH_RIGHT,
+	ePLAYERPUSH_LEFT,
+	ePLAYERPUSH_FORWARD,
+	ePLAYERPUSH_FORWARD_FAST
+};
+
 // What FindPriorityContact finds
 enum ePLAYERCONTACT {
 	ePLAYERCONTACT_NONE,
@@ -1132,8 +1144,8 @@ struct CPlayer : CPlayerBase {
 	BOOL  IsPadPlayerAutoskating();
 	BOOL  IsComputerPlayer();
 	BOOL  IsSkatingToTarget();
-	int   DirectionClass(D3DVECTOR * from, D3DVECTOR * target);
-	int   TargetDirectionClass(D3DVECTOR * from, D3DVECTOR * target, int angleX);
+	int   PushDirection(D3DVECTOR * from, D3DVECTOR * to);
+	int   PushDirectionAtPitch(D3DVECTOR * from, D3DVECTOR * to, int angleX);
 	float StickMagnitude();
 	UINT  StickAngle();
 	UINT  GetButtons();
@@ -1227,9 +1239,9 @@ struct CPlayer : CPlayerBase {
 	int   FindFireContact(int * side, float * hitSpeed);
 	int   FindGunContact(int * side, float * hitSpeed);
 	void  TakePickups();
-	int   MoveStep(int * angle, D3DVECTOR * from);
-	int   MoveAirborne(int * angle, D3DVECTOR * from);
-	int   AdvanceGrind(int * angle);
+	int   MoveStep(int * push, D3DVECTOR * from);
+	int   MoveAirborne(int * push, D3DVECTOR * from);
+	int   AdvanceGrind(int * push);
 	// What a pickup sounds like
 	void  PlayCanPickup();
 	void  PlayStaminaPickup();
@@ -1241,10 +1253,10 @@ struct CPlayer : CPlayerBase {
 	// Skating, talking, the end of a mission, and what makes the player come back
 	void EnterSkate(int landingKind);
 	void UpdateSkateState();
-	void DispatchSkateInAir(int angle);
-	void DispatchSkateOnGround(int angle);
-	void DispatchSkateOnRail(int angle);
-	void DispatchSkateOnWall(int angle);
+	void DispatchSkateInAir(int push);
+	void DispatchSkateOnGround(int push);
+	void DispatchSkateOnRail(int push);
+	void DispatchSkateOnWall(int push);
 	int  UpdateSkateActions(int afterContact);
 	int  SkateOffEdge();
 	int  SkateStep();
@@ -1281,22 +1293,22 @@ struct CPlayer : CPlayerBase {
 	void StopLoopSounds();
 	void ReleaseCurves();
 	// PlayerHits.cpp
-	int  MoveWallRide(int * out);
-	int  MovePipeAir(int * heading, int wantsHandplant);
+	int  MoveWallRide(int * push);
+	int  MovePipeAir(int * push, int wantsHandplant);
 	int  FindPriorityContact(int * side, float * hitSpeed);
 	void UpdateLightHit();
-	void DispatchLightHitInAir(int direction);
-	void DispatchLightHitOnGround(int direction);
-	void DispatchLightHitOnRail(int direction);
-	void DispatchLightHitOnWall(int direction);
+	void DispatchLightHitInAir(int push);
+	void DispatchLightHitOnGround(int push);
+	void DispatchLightHitOnRail(int push);
+	void DispatchLightHitOnWall(int push);
 	void GroundCoast();
 	void GroundStop();
 	void UpdateAirHitFrame();
 	void UpdateHeavyHit();
-	void DispatchHeavyHitInAir(int direction);
-	void DispatchHeavyHitOnGround(int direction);
-	void DispatchHeavyHitOnRail(int direction);
-	void DispatchHeavyHitOnWall(int direction);
+	void DispatchHeavyHitInAir(int push);
+	void DispatchHeavyHitOnGround(int push);
+	void DispatchHeavyHitOnRail(int push);
+	void DispatchHeavyHitOnWall(int push);
 	void ApplyFallStep();
 	void EnterLightHit();
 	void SetJumpSteps(float distance, UINT riseFrames, UINT fallFrames);
@@ -1337,10 +1349,10 @@ struct CPlayer : CPlayerBase {
 	void UpdateHalfpipeSkateFrame();
 	void UpdateHalfpipeSkateState();
 	void UpdateAirborneState();
-	void DispatchJumpInAir(int index);
-	void DispatchJumpOnGround(int index);
-	void DispatchJumpOnRail(int index);
-	void DispatchJumpOnWall(int index);
+	void DispatchJumpInAir(int push);
+	void DispatchJumpOnGround(int push);
+	void DispatchJumpOnRail(int push);
+	void DispatchJumpOnWall(int push);
 	int UseItemWithoutButton();
 	int StartWallride();
 	void SetJumpCurve(float distance, UINT riseFrames, UINT fallFrames);
@@ -1513,10 +1525,10 @@ struct CPlayer : CPlayerBase {
 	void PlayReactionVoice4();
 	void RumbleHit();
 	void UpdateWallrideState();
-	void DispatchWallrideInAir(int angle);
-	void DispatchWallrideOnGround(int angle);
-	void DispatchWallrideOnRail(int angle);
-	void DispatchWallrideOnWall(int angle);
+	void DispatchWallrideInAir(int push);
+	void DispatchWallrideOnGround(int push);
+	void DispatchWallrideOnRail(int push);
+	void DispatchWallrideOnWall(int push);
 	int  LandOnGround();
 	int  LeaveWallride();
 	int  StartGrind();
@@ -1526,10 +1538,10 @@ struct CPlayer : CPlayerBase {
 	int  TickWallride();
 	// The grind, the halfpipe and the handplant
 	void  UpdateGrindState();
-	void  DispatchGrindInAir(int index);
-	void  DispatchGrindOnGround(int index);
-	void  DispatchGrindOnRail(int index);
-	void  DispatchGrindOnWall(int index);
+	void  DispatchGrindInAir(int push);
+	void  DispatchGrindOnGround(int push);
+	void  DispatchGrindOnRail(int push);
+	void  DispatchGrindOnWall(int push);
 	int   FallOffRail();
 	int   BumpOffRail();
 	void  UpdateGrindSpeed();
@@ -1543,10 +1555,10 @@ struct CPlayer : CPlayerBase {
 	void  SteerHalfpipe();
 	void  UpdateHandplantFrame();
 	void  UpdateHalfpipeAirState();
-	void  DispatchHalfpipeJumpInAir(int index);
-	void  DispatchHalfpipeJumpOnGround(int index);
-	void  DispatchHalfpipeJumpOnRail(int index);
-	void  DispatchHalfpipeJumpOnWall(int index);
+	void  DispatchHalfpipeJumpInAir(int push);
+	void  DispatchHalfpipeJumpOnGround(int push);
+	void  DispatchHalfpipeJumpOnRail(int push);
+	void  DispatchHalfpipeJumpOnWall(int push);
 	int   StartGrindAtVerticalSpeed();
 	void  UpdateHalfpipeAir();
 	void  UpdateHandplant();

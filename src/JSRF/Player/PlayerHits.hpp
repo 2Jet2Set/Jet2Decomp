@@ -11,11 +11,11 @@ What PlayerHits.cpp needs; the methods are in CPlayer.hpp.
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
 #include "PlayerMovement.hpp" // CAttachedEffect
 
-// For the light and the heavy hit: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by DirectionClass
+// For the light and the heavy hit: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by ePLAYERPUSH
 extern PlayerContactMethod g_lightHitContactMethods[12];
 extern PlayerContactMethod g_heavyHitContactMethods[12];
-extern PlayerAngleMethod   g_lightHitMoveResultMethods[4];
-extern PlayerAngleMethod   g_heavyHitMoveResultMethods[4];
+extern PlayerPushMethod    g_lightHitMoveResultMethods[4];
+extern PlayerPushMethod    g_heavyHitMoveResultMethods[4];
 extern PlayerMethod        g_lightHitInAirHandlers[8];
 extern PlayerMethod        g_lightHitOnGroundHandlers[8];
 extern PlayerMethod        g_lightHitOnRailHandlers[8];

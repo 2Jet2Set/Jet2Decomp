@@ -12,8 +12,8 @@ What AirborneState.cpp needs; the methods are in CPlayer.hpp.
 
 extern UINT          g_jumpFlags[10];  // eJUMPFLAG, by eJUMP
 extern PlayerContactMethod g_airborneContactMethods[12]; // by ePLAYERCONTACT
-extern PlayerAngleMethod   g_airborneMoveResultMethods[4]; // by ePLAYERMOVE
-extern PlayerMethod  g_airItemMethods[8];
+extern PlayerPushMethod    g_airborneMoveResultMethods[4]; // by ePLAYERMOVE
+extern PlayerMethod  g_airItemMethods[8]; // these four by ePLAYERPUSH
 extern PlayerMethod  g_airLandingMethods[8];
 extern PlayerMethod  g_airGrindMethods[8];
 extern PlayerMethod  g_airWallrideMethods[8];

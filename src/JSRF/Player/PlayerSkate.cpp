@@ -11,14 +11,14 @@ Skating on the ground: the movement state, the speed, the braking and the turnin
 void CPlayer::UpdateSkateState() {
 	int side;
 	float hitSpeed;
-	int angle;
+	int push;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
 	Bump();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	angle = 0;
-	int result = MoveStep(&angle, NULL);
+	push = ePLAYERPUSH_NONE;
+	int result = MoveStep(&push, NULL);
 	if ((UINT)CountHolders() >= 3) {
 		EnterDrop();
 		return;
@@ -27,33 +27,33 @@ void CPlayer::UpdateSkateState() {
 		return;
 	}
 	if (g_skateMoveResultMethods[result] != NULL) {
-		(this->*g_skateMoveResultMethods[result])(angle);
+		(this->*g_skateMoveResultMethods[result])(push);
 	}
 }
 
 // Address: 0x000A0860
 // Status: matching
-void CPlayer::DispatchSkateInAir(int angle) {
-	(this->*g_skateInAirByDirection[angle])();
+void CPlayer::DispatchSkateInAir(int push) {
+	(this->*g_skateInAirByDirection[push])();
 }
 
 // Address: 0x000A0870
 // Status: matching
-void CPlayer::DispatchSkateOnGround(int angle) {
-	(this->*g_skateOnGroundByDirection[angle])();
+void CPlayer::DispatchSkateOnGround(int push) {
+	(this->*g_skateOnGroundByDirection[push])();
 	SaveStart();
 }
 
 // Address: 0x000A0890
 // Status: matching
-void CPlayer::DispatchSkateOnRail(int angle) {
-	(this->*g_skateOnRailByDirection[angle])();
+void CPlayer::DispatchSkateOnRail(int push) {
+	(this->*g_skateOnRailByDirection[push])();
 }
 
 // Address: 0x000A08A0
 // Status: matching
-void CPlayer::DispatchSkateOnWall(int angle) {
-	(this->*g_skateOnWallByDirection[angle])();
+void CPlayer::DispatchSkateOnWall(int push) {
+	(this->*g_skateOnWallByDirection[push])();
 }
 
 // The skate state update before the speed is changed: the angle step, the falls that kill, the
@@ -604,7 +604,7 @@ PlayerContactMethod g_skateContactMethods[12] = {
 };
 
 // Address: 0x00215230
-PlayerAngleMethod g_skateMoveResultMethods[4] = {
+PlayerPushMethod g_skateMoveResultMethods[4] = {
 	&CPlayer::DispatchSkateInAir, &CPlayer::DispatchSkateOnGround, &CPlayer::DispatchSkateOnRail, &CPlayer::DispatchSkateOnWall,
 };
 

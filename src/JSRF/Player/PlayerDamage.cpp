@@ -84,8 +84,8 @@ void CPlayer::UpdateDrop() {
 	float hitSpeed;
 	FollowTagStamina();
 	FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	MoveStep(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	MoveStep(&push, NULL);
 	ClearOverlayState();
 	if (this->animationDone != 0) {
 		this->invulnerableTimer = this->params->invulnerableTime;
@@ -108,8 +108,8 @@ void CPlayer::UpdateCrawl() {
 	float hitSpeed;
 	FollowTagStamina();
 	FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	MoveStep(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	MoveStep(&push, NULL);
 	ClearOverlayState();
 	if (StickMagnitude() > 0.5f && this->animationLocked == 0) {
 		float step = (1.0f - FAbs(this->speedForwards) / this->stats->move[this->invincible].maxSkateSpeed) * this->stats->move[this->invincible].turnSpread + this->stats->move[this->invincible].turnBase;
@@ -150,8 +150,8 @@ void CPlayer::UpdateRise() {
 	float hitSpeed;
 	FollowTagStamina();
 	FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	MoveStep(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	MoveStep(&push, NULL);
 	ClearOverlayState();
 	if (this->animationDone != 0) {
 		EnterSkate(eLANDING_PLAIN);

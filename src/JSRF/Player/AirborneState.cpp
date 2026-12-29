@@ -17,38 +17,38 @@ void CPlayer::UpdateAirborneState() {
 	Spray();
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	int result = MoveAirborne(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	int result = MoveAirborne(&push, NULL);
 	if (g_airborneContactMethods[kind] != NULL && (this->*g_airborneContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_airborneMoveResultMethods[result] != NULL) {
-		(this->*g_airborneMoveResultMethods[result])(angle);
+		(this->*g_airborneMoveResultMethods[result])(push);
 	}
 }
 
 // Address: 0x00099D20
 // Status: matching
-void CPlayer::DispatchJumpInAir(int index) {
-	(this->*g_airItemMethods[index])();
+void CPlayer::DispatchJumpInAir(int push) {
+	(this->*g_airItemMethods[push])();
 }
 
 // Address: 0x00099D30
 // Status: matching
-void CPlayer::DispatchJumpOnGround(int index) {
-	(this->*g_airLandingMethods[index])();
+void CPlayer::DispatchJumpOnGround(int push) {
+	(this->*g_airLandingMethods[push])();
 }
 
 // Address: 0x00099D40
 // Status: matching
-void CPlayer::DispatchJumpOnRail(int index) {
-	(this->*g_airGrindMethods[index])();
+void CPlayer::DispatchJumpOnRail(int push) {
+	(this->*g_airGrindMethods[push])();
 }
 
 // Address: 0x00099D50
 // Status: matching
-void CPlayer::DispatchJumpOnWall(int index) {
-	(this->*g_airWallrideMethods[index])();
+void CPlayer::DispatchJumpOnWall(int push) {
+	(this->*g_airWallrideMethods[push])();
 }
 
 // Address: 0x00099D60
@@ -815,7 +815,7 @@ PlayerContactMethod g_airborneContactMethods[12] = {
 
 
 // Address: 0x0020E63C
-PlayerAngleMethod g_airborneMoveResultMethods[4] = {
+PlayerPushMethod g_airborneMoveResultMethods[4] = {
 	&CPlayer::DispatchJumpInAir,
 	&CPlayer::DispatchJumpOnGround,
 	&CPlayer::DispatchJumpOnRail,

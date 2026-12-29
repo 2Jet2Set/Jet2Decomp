@@ -2340,14 +2340,13 @@ BOOL CPlayer::IsSkatingToTarget() {
 
 // Address: 0x0007F5B0
 // Status: matching
-// Where the target is, seen from the player at from: 3 behind or 7 ahead when faster than 1.3888888, else 4
-// to the right, 5 to the left, 6 in front, 2 behind.
-int CPlayer::DirectionClass(D3DVECTOR * from, D3DVECTOR * target) {
+// The ePLAYERPUSH of a step that was to end at from and ended at to.
+int CPlayer::PushDirection(D3DVECTOR * from, D3DVECTOR * to) {
 	D3DVECTOR local;
 	float forward[3];
 	D3DVECTOR d;
 	D3DVECTOR dir;
-	vDiff(&d, target, from);
+	vDiff(&d, to, from);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -2361,31 +2360,31 @@ int CPlayer::DirectionClass(D3DVECTOR * from, D3DVECTOR * target) {
 	PopMatrix();
 	if (FAbs(this->speedForwards) > 1.3888888f) {
 		if (vDot(&dir, &d) < 0.0f) {
-			return 3;
+			return ePLAYERPUSH_BACK_FAST;
 		}
-		return 7;
+		return ePLAYERPUSH_FORWARD_FAST;
 	}
 	if (FAbs(local.x) > FAbs(local.z)) {
 		if (local.x > 0.0f) {
-			return 4;
+			return ePLAYERPUSH_RIGHT;
 		}
-		return 5;
+		return ePLAYERPUSH_LEFT;
 	}
 	if (local.z > 0.0f) {
-		return 6;
+		return ePLAYERPUSH_FORWARD;
 	}
-	return 2;
+	return ePLAYERPUSH_BACK;
 }
 
 // Address: 0x0007F6F0
 // Status: matching
-// As DirectionClass, with the player's heading and the pitch angleX.
-int CPlayer::TargetDirectionClass(D3DVECTOR * from, D3DVECTOR * target, int angleX) {
+// As PushDirection, for a player who is turned by the yaw and by the pitch angleX only.
+int CPlayer::PushDirectionAtPitch(D3DVECTOR * from, D3DVECTOR * to, int angleX) {
 	D3DVECTOR local;
 	float forward[3];
 	D3DVECTOR d;
 	D3DVECTOR dir;
-	vDiff(&d, target, from);
+	vDiff(&d, to, from);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -2398,20 +2397,20 @@ int CPlayer::TargetDirectionClass(D3DVECTOR * from, D3DVECTOR * target, int angl
 	PopMatrix();
 	if (FAbs(this->speedForwards) > 1.3888888f) {
 		if (vDot(&dir, &d) < 0.0f) {
-			return 3;
+			return ePLAYERPUSH_BACK_FAST;
 		}
-		return 7;
+		return ePLAYERPUSH_FORWARD_FAST;
 	}
 	if (FAbs(local.x) > FAbs(local.z)) {
 		if (local.x > 0.0f) {
-			return 4;
+			return ePLAYERPUSH_RIGHT;
 		}
-		return 5;
+		return ePLAYERPUSH_LEFT;
 	}
 	if (local.z > 0.0f) {
-		return 6;
+		return ePLAYERPUSH_FORWARD;
 	}
-	return 2;
+	return ePLAYERPUSH_BACK;
 }
 
 // Address: 0x0007F820

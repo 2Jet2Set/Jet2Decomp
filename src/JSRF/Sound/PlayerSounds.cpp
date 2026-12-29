@@ -373,43 +373,43 @@ void CPlayer::wallride(int unused) {
 void CPlayer::UpdateWallrideState() {
 	int side;
 	float hitSpeed;
-	int angle;
+	int push;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	angle = 0;
-	int result = MoveWallRide(&angle);
+	push = ePLAYERPUSH_NONE;
+	int result = MoveWallRide(&push);
 	if (g_wallrideContactMethods[kind] != NULL && (this->*g_wallrideContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_wallrideMoveResultMethods[result] != NULL) {
-		(this->*g_wallrideMoveResultMethods[result])(angle);
+		(this->*g_wallrideMoveResultMethods[result])(push);
 	}
 }
 
 // Address: 0x000A2610
 // Status: matching
-void CPlayer::DispatchWallrideInAir(int angle) {
-	(this->*g_wallrideInAirByDirection[angle])();
+void CPlayer::DispatchWallrideInAir(int push) {
+	(this->*g_wallrideInAirByDirection[push])();
 }
 
 // Address: 0x000A2620
 // Status: matching
-void CPlayer::DispatchWallrideOnGround(int angle) {
-	(this->*g_wallrideOnGroundByDirection[angle])();
+void CPlayer::DispatchWallrideOnGround(int push) {
+	(this->*g_wallrideOnGroundByDirection[push])();
 }
 
 // Address: 0x000A2630
 // Status: matching
-void CPlayer::DispatchWallrideOnRail(int angle) {
-	(this->*g_wallrideOnRailByDirection[angle])();
+void CPlayer::DispatchWallrideOnRail(int push) {
+	(this->*g_wallrideOnRailByDirection[push])();
 }
 
 // Address: 0x000A2640
 // Status: matching
-void CPlayer::DispatchWallrideOnWall(int angle) {
-	(this->*g_wallrideOnWallByDirection[angle])();
+void CPlayer::DispatchWallrideOnWall(int push) {
+	(this->*g_wallrideOnWallByDirection[push])();
 }
 
 // Address: 0x000A2650
@@ -521,7 +521,7 @@ PlayerContactMethod g_wallrideContactMethods[12] = {
 
 // By what MoveWallRide returns
 // Address: 0x002152F4
-PlayerAngleMethod g_wallrideMoveResultMethods[4] = {
+PlayerPushMethod g_wallrideMoveResultMethods[4] = {
 	&CPlayer::DispatchWallrideInAir, &CPlayer::DispatchWallrideOnGround, &CPlayer::DispatchWallrideOnRail, &CPlayer::DispatchWallrideOnWall,
 };
 

@@ -6,11 +6,11 @@ the air of a halfpipe.
 
 #include "PlayerHits.hpp"
 
-// One step of a wall ride along the heading. Returns 3 while the wall goes on and nothing touches the body; else
-// MoveAirborne makes the step, and *out is the side the body was hit from (TargetDirectionClass).
+// One step of a wall ride along the heading. Returns ePLAYERMOVE_WALL while the wall goes on and nothing
+// touches the body; else MoveAirborne makes the step, and *push is the ePLAYERPUSH if the body was pushed.
 // Address: 0x00090640
 // Status: matching
-int CPlayer::MoveWallRide(int * out) {
+int CPlayer::MoveWallRide(int * push) {
 	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR pos;
 	D3DVECTOR normal;
@@ -58,7 +58,6 @@ int CPlayer::MoveWallRide(int * out) {
 		side[2] = 0.0f;
 		TransformVertex(&ray[2].x, side);
 		PopMatrix();
-		int * angle = out;
 		BOOL wall = FALSE;
 		if (this->wallOnLeft) {
 			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[2], &probe, eSURFACE_WALLRIDE, -1)) {
@@ -119,11 +118,11 @@ int CPlayer::MoveWallRide(int * out) {
 				result = ePLAYERMOVE_WALL;
 			}
 			if (result != ePLAYERMOVE_WALL) {
-				*angle = this->TargetDirectionClass(&next, &pos, -this->savedPitch);
+				*push = this->PushDirectionAtPitch(&next, &pos, -this->savedPitch);
 			}
 		}
 		if (result != ePLAYERMOVE_WALL) {
-			return this->MoveAirborne(out, &next);
+			return this->MoveAirborne(push, &next);
 		}
 	}
 	PushIdentityMatrix();
@@ -144,8 +143,8 @@ int CPlayer::MoveWallRide(int * out) {
 // Address: 0x00090CA0
 // Status: matching
 // As MoveWallRide, for the air of a halfpipe: over the lip it keeps to the point MoveAlongLip gives, and tests
-// the move against lips, rails and the stage. Returns 2 when it catches a rail, 1 when it hits the stage.
-int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
+// the move against lips, rails and the stage. Returns an ePLAYERMOVE.
+int CPlayer::MovePipeAir(int * push, int wantsHandplant) {
 	D3DVECTOR pos;
 	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR ground;
@@ -253,7 +252,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 				this->PushOut(&offset2, contacts, count2, NULL);
 				vAdd(&pos, &offset2);
 			}
-			*heading = this->TargetDirectionClass(&next, &pos, -this->pitch);
+			*push = this->PushDirectionAtPitch(&next, &pos, -this->pitch);
 		}
 		result = this->HitStageDefault(&pos, this->angles, &this->bodyPoint5);
 		if (result == ePLAYERMOVE_AIR) {
@@ -391,37 +390,37 @@ void CPlayer::UpdateLightHit() {
 	float hitSpeed;
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	int result = MoveStep(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	int result = MoveStep(&push, NULL);
 	ClearOverlayState();
 	if (g_lightHitContactMethods[kind] != NULL && (this->*g_lightHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
-	(this->*g_lightHitMoveResultMethods[result])(angle);
+	(this->*g_lightHitMoveResultMethods[result])(push);
 }
 
 // Address: 0x00091600
 // Status: matching
-void CPlayer::DispatchLightHitInAir(int direction) {
-	(this->*g_lightHitInAirHandlers[direction])();
+void CPlayer::DispatchLightHitInAir(int push) {
+	(this->*g_lightHitInAirHandlers[push])();
 }
 
 // Address: 0x00091610
 // Status: matching
-void CPlayer::DispatchLightHitOnGround(int direction) {
-	(this->*g_lightHitOnGroundHandlers[direction])();
+void CPlayer::DispatchLightHitOnGround(int push) {
+	(this->*g_lightHitOnGroundHandlers[push])();
 }
 
 // Address: 0x00091620
 // Status: matching
-void CPlayer::DispatchLightHitOnRail(int direction) {
-	(this->*g_lightHitOnRailHandlers[direction])();
+void CPlayer::DispatchLightHitOnRail(int push) {
+	(this->*g_lightHitOnRailHandlers[push])();
 }
 
 // Address: 0x00091630
 // Status: matching
-void CPlayer::DispatchLightHitOnWall(int direction) {
-	(this->*g_lightHitOnWallHandlers[direction])();
+void CPlayer::DispatchLightHitOnWall(int push) {
+	(this->*g_lightHitOnWallHandlers[push])();
 }
 
 // Address: 0x00091640
@@ -494,37 +493,37 @@ void CPlayer::UpdateHeavyHit() {
 	float hitSpeed;
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	int result = MoveAirborne(&angle, NULL);
+	int push = ePLAYERPUSH_NONE;
+	int result = MoveAirborne(&push, NULL);
 	ClearOverlayState();
 	if (g_heavyHitContactMethods[kind] != NULL && (this->*g_heavyHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
-	(this->*g_heavyHitMoveResultMethods[result])(angle);
+	(this->*g_heavyHitMoveResultMethods[result])(push);
 }
 
 // Address: 0x000918B0
 // Status: matching
-void CPlayer::DispatchHeavyHitInAir(int direction) {
-	(this->*g_heavyHitInAirHandlers[direction])();
+void CPlayer::DispatchHeavyHitInAir(int push) {
+	(this->*g_heavyHitInAirHandlers[push])();
 }
 
 // Address: 0x000918C0
 // Status: matching
-void CPlayer::DispatchHeavyHitOnGround(int direction) {
-	(this->*g_heavyHitOnGroundHandlers[direction])();
+void CPlayer::DispatchHeavyHitOnGround(int push) {
+	(this->*g_heavyHitOnGroundHandlers[push])();
 }
 
 // Address: 0x000918D0
 // Status: matching
-void CPlayer::DispatchHeavyHitOnRail(int direction) {
-	(this->*g_heavyHitOnRailHandlers[direction])();
+void CPlayer::DispatchHeavyHitOnRail(int push) {
+	(this->*g_heavyHitOnRailHandlers[push])();
 }
 
 // Address: 0x000918E0
 // Status: matching
-void CPlayer::DispatchHeavyHitOnWall(int direction) {
-	(this->*g_heavyHitOnWallHandlers[direction])();
+void CPlayer::DispatchHeavyHitOnWall(int push) {
+	(this->*g_heavyHitOnWallHandlers[push])();
 }
 
 // Address: 0x000918F0
@@ -1242,7 +1241,7 @@ int g_vsItems[8] = { 1, 2, 3, 4, 6, 7, 8, 9 };
 
 
 // Address: 0x0020DB1C
-PlayerAngleMethod g_lightHitMoveResultMethods[4] = {
+PlayerPushMethod g_lightHitMoveResultMethods[4] = {
 	&CPlayer::DispatchLightHitInAir,
 	&CPlayer::DispatchLightHitOnGround,
 	&CPlayer::DispatchLightHitOnRail,
@@ -1298,7 +1297,7 @@ PlayerMethod g_lightHitOnWallHandlers[8] = {
 };
 
 // Address: 0x0020DBAC
-PlayerAngleMethod g_heavyHitMoveResultMethods[4] = {
+PlayerPushMethod g_heavyHitMoveResultMethods[4] = {
 	&CPlayer::DispatchHeavyHitInAir,
 	&CPlayer::DispatchHeavyHitOnGround,
 	&CPlayer::DispatchHeavyHitOnRail,

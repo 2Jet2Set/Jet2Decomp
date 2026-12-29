@@ -184,38 +184,38 @@ void CPlayer::UpdateHalfpipeAirState() {
 	FollowTagStamina();
 	int kind = FindPriorityContact(&side, &hitSpeed);
 	UINT buttons = (BYTE)GetButtons();
-	int angle = 0;
-	int result = MovePipeAir(&angle, buttons >> 4 & 1);
+	int push = ePLAYERPUSH_NONE;
+	int result = MovePipeAir(&push, buttons >> 4 & 1);
 	if (g_halfpipeAirContactMethods[kind] != NULL && (this->*g_halfpipeAirContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_halfpipeAirMoveResultMethods[result] != NULL) {
-		(this->*g_halfpipeAirMoveResultMethods[result])(angle);
+		(this->*g_halfpipeAirMoveResultMethods[result])(push);
 	}
 }
 
 // Address: 0x00098D80
 // Status: matching
-void CPlayer::DispatchHalfpipeJumpInAir(int index) {
-	(this->*g_halfpipeItemMethods[index])();
+void CPlayer::DispatchHalfpipeJumpInAir(int push) {
+	(this->*g_halfpipeItemMethods[push])();
 }
 
 // Address: 0x00098D90
 // Status: matching
-void CPlayer::DispatchHalfpipeJumpOnGround(int index) {
-	(this->*g_halfpipeLandingMethods[index])();
+void CPlayer::DispatchHalfpipeJumpOnGround(int push) {
+	(this->*g_halfpipeLandingMethods[push])();
 }
 
 // Address: 0x00098DA0
 // Status: matching
-void CPlayer::DispatchHalfpipeJumpOnRail(int index) {
-	(this->*g_halfpipeGrindMethods[index])();
+void CPlayer::DispatchHalfpipeJumpOnRail(int push) {
+	(this->*g_halfpipeGrindMethods[push])();
 }
 
 // Address: 0x00098DB0
 // Status: matching
-void CPlayer::DispatchHalfpipeJumpOnWall(int index) {
-	(this->*g_halfpipeWallrideMethods[index])();
+void CPlayer::DispatchHalfpipeJumpOnWall(int push) {
+	(this->*g_halfpipeWallrideMethods[push])();
 }
 
 // Address: 0x00098DC0
@@ -369,7 +369,7 @@ PlayerContactMethod g_halfpipeAirContactMethods[12] = {
 };
 
 // Address: 0x0020E554
-PlayerAngleMethod g_halfpipeAirMoveResultMethods[4] = {
+PlayerPushMethod g_halfpipeAirMoveResultMethods[4] = {
 	&CPlayer::DispatchHalfpipeJumpInAir,
 	&CPlayer::DispatchHalfpipeJumpOnGround,
 	&CPlayer::DispatchHalfpipeJumpOnRail,

@@ -43,8 +43,8 @@ void CPlayer::UpdateHalfpipeSkateState() {
 	Spray();
 	FollowTagStamina();
 	FindPriorityContact(&side, &hitSpeed);
-	int angle = 0;
-	switch (MoveStep(&angle, NULL)) {
+	int push = ePLAYERPUSH_NONE;
+	switch (MoveStep(&push, NULL)) {
 	case ePLAYERMOVE_RAIL:
 		if (GetButtons() & ePLAYERBUTTON_XTRICK) {
 			handplant();
