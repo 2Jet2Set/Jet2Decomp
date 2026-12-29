@@ -563,7 +563,8 @@ void FileManager::CopyTagToImage(UINT size, UINT gang) {
 }
 
 // Cases 5 and 8 of readMarkPressOrTex: copy the tag just read into the combined image and step to the next size or gang.
-// They are inlined in both arms of the custom-tag test; see the note on readMarkPressOrTex.
+// They are inlined in both arms of the custom-tag test: the standard arm keeps the code, and the custom arm is a stub
+// that jumps back into it.
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes, and the body written out in both arms takes the helper's copy out of the fold)
 static __forceinline void copyTagStepSize(FileManager * self) {
 	self->CopyTagToImage(self->tagSize, self->tagGangOrPlayer);
@@ -588,15 +589,9 @@ static __forceinline void copyTagStepGang(FileManager * self) {
 		self->tagReadState = 9;
 	}
 }
+
 // Address: 0x0002DBE0
 // Status: matching
-// Quality: stand-in (the copy-and-step called in both arms of the custom-tag test, and a goto from case 4 into the failure block of case 7)
-// The copy-and-step of cases 5 and 8 is an inlined helper called in both arms of the custom-tag test. That gives the
-// original layout: the standard arm keeps the code, and the custom arm is a stub after the case that jumps back into it;
-// written once, the zero stores are too few for ebp. Written out in each arm, the function matches, but the helpers'
-// copies leave the object and the fold of the whole image moves. The failure block is written out in cases 0 and 2 (the
-// compiler merges the copies); in case 4 it is `goto fail`, which gives `je fail; jmp state5`, where the block written
-// out there gives `jne state5; jmp fail`.
 // Reads the graffiti press (or tex) images: for each tag size and gang or
 // player it reads either the standard tag file or the custom one
 // (ReadCustomTagFile), falling back to the default tag (and flagging the failure) when
@@ -608,10 +603,7 @@ BOOL FileManager::readMarkPressOrTex() {
 	case 0:
 		wsprintf(path, g_chapterPressFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
-			this->AbandonRead();
-			this->tagImage.done = TRUE;
-			this->tagFallbackUsed = TRUE;
-			return TRUE;
+			goto fail;
 		}
 		this->tagReadState = 1;
 	case 1:
@@ -623,10 +615,7 @@ BOOL FileManager::readMarkPressOrTex() {
 	case 2:
 		wsprintf(path, g_chapterPressXlFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
-			this->AbandonRead();
-			this->tagImage.done = TRUE;
-			this->tagFallbackUsed = TRUE;
-			return TRUE;
+			goto fail;
 		}
 		this->tagReadState = 3;
 	case 3:
@@ -650,7 +639,9 @@ BOOL FileManager::readMarkPressOrTex() {
 			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->tagImage.multiplayer);
 			wsprintf(path, g_MarkPressTextFilenames[fallback]);
 			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
-				{ this->AbandonRead(); this->tagImage.done = TRUE; return TRUE; }
+				this->AbandonRead();
+				this->tagImage.done = TRUE;
+				return TRUE;
 			}
 		}
 		this->tagReadState = 5;
@@ -674,11 +665,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			wsprintf(path, g_MarkPressTextFilenames[tag]);
 			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
-				fail:
-				this->AbandonRead();
-				this->tagImage.done = TRUE;
-				this->tagFallbackUsed = TRUE;
-				return TRUE;
+				goto fail;
 			}
 		} else if (this->ReadCustomTagFile(tag) != 1) {
 			this->tagFallbackUsed = TRUE;
@@ -687,7 +674,9 @@ BOOL FileManager::readMarkPressOrTex() {
 			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->tagImage.multiplayer);
 			wsprintf(path, g_MarkPressTextFilenames[fallback]);
 			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
-				{ this->AbandonRead(); this->tagImage.done = TRUE; return TRUE; }
+				this->AbandonRead();
+				this->tagImage.done = TRUE;
+				return TRUE;
 			}
 		}
 		this->tagReadState = 8;
@@ -722,6 +711,12 @@ BOOL FileManager::readMarkPressOrTex() {
 		return TRUE;
 	}
 	return FALSE;
+
+fail:
+	this->AbandonRead();
+	this->tagImage.done = TRUE;
+	this->tagFallbackUsed = TRUE;
+	return TRUE;
 }
 
 // Address: 0x0002E170

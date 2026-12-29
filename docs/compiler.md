@@ -848,6 +848,10 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   the game (`float * frame = &this->animationFrame;`), so try it on each member the function uses when every `[a+b]` of
   one array is reversed. The count is the whole function's: 38 operations that fold away anywhere in 0x114790 do the
   same, copies and unused locals do nothing.
+- Parentheses round the three products or the three differences of a vector (`offset.x = (depth * normal.x);`) turn the
+  `[a+b]` of a later loop, each set once: 0x1B5C0 has both. 0x1BE50 wants the record's array written out where a pointer
+  to the record was, and its twenty distance tests all as `radius > DistanceToLine(...)`; one such test in the second
+  loop turns the order of two reloads in the first.
 - In 0x585E0, whether a case's local is its own or shared decides `[a+b]` at its use. 0x9E910's loops flip at different
   thresholds of one counter, and a named offset local fixes them one at a time.
 - `a->b.c` and the flat `a->c` give the same code but not the same weights. When a type change moves `[a+b]` in one
@@ -1160,8 +1164,10 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   repeated `kind == 1` with the 1 in a register (0x138290).
 - **`goto`.** A label's block moves right behind the last `goto` to it, wherever it was written (0x176E30), so a first
   copy that is kept in place isn't a real `goto`. `je fail; jmp over`, where `jne over; jmp fail` is expected, is a real
-  `goto fail` to a copy kept later (0x2DBE0). A `goto` into the first arm gives `if (A || (B && C))` with the then-arm
-  first (0xD17F0, 0xD9220). Several jumps into one `else` arm that a test of a value already known on some paths
+  `goto fail`: 0x2DBE0 has one in each case that can't open its file, with the block once at the end of the function.
+  A `found` set to TRUE in the first arm, the search in the `else` and `if (!found) continue;` behind both gives the
+  jumps that look like a `goto` to the code behind the search (0x1B5C0, 0x1BE50). A `goto` into the first arm gives
+  `if (A || (B && C))` with the then-arm first (0xD17F0, 0xD9220). Several jumps into one `else` arm that a test of a value already known on some paths
   precedes are one `&&` condition with that arm as its `else`, and the arm's statement written again where the
   then-arm ends the same way: the copies are cross-jumped, and a range test of a value one path has fixed is threaded
   past (ADXT_ExecErrChk, 0x13D300: `stat >= 1 && stat <= 3 && ...` behind a `stat == 3` block).
