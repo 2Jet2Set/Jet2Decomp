@@ -447,18 +447,12 @@ void CLensFlare::DrawPointSprites() {
 		g_pMGameGLInterface->UnprojectFromScreen(&position, this->projected, 10.0f);
 		if ((this->layers & LAYER_SUN) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE)) {
 			DrawPoint(0, &position, colour1, 9.0f, 0);
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
 			this->quadBuffer->DrawQuads(1);
 		}
 		if ((this->layers & LAYER_BEHIND) && (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN)) {
 			DrawPoint(0, &position, colour2, 9.0f, 0);
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
 			this->quadBuffer->DrawQuads(1);
 		}
 	} else {
@@ -468,10 +462,7 @@ void CLensFlare::DrawPointSprites() {
 		position.y += camera->finalEye.y;
 		position.z += camera->finalEye.z;
 		DrawPoint(0, &position, 0xFFFFFFFF, this->settings.size, 0);
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
 		this->quadBuffer->DrawQuads(1);
 	}
 }
@@ -514,10 +505,7 @@ void CLensFlare::DrawBillboardQuads() {
 	PopMatrix();
 	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_VISIBLE) {
 		WriteQuad(0, &center, colour1, this->settings.size, axes);
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer1Texture)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer1Texture);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer1Texture));
 		this->billboardVertices->LockVertices((BYTE * *)&lock, 0);
 		*(FlareQuad *)lock = *(FlareQuad *)this->billboardQuads;
 		this->billboardVertices->UnlockVertices();
@@ -530,10 +518,7 @@ void CLensFlare::DrawBillboardQuads() {
 	}
 	if (this->state == STATE_FADES_OUT || this->state == STATE_FADES_IN || this->state == STATE_HIDDEN) {
 		WriteQuad(0, &center, colour2, 15.0f, axes);
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
 		this->billboardVertices->LockVertices((BYTE * *)&lock, 0);
 		*(FlareQuad *)lock = *(FlareQuad *)this->billboardQuads;
 		this->billboardVertices->UnlockVertices();
@@ -611,10 +596,7 @@ void CLensFlare::DrawElements() {
 		this->elements[i] = g_flareElements[i];
 	}
 	this->elements[2] = g_flareElements[2];
-	if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->layer2Texture)) {
-		g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->layer2Texture);
-		g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
-	}
+	SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->layer2Texture));
 	for (i = 0; i < 3; i++) {
 		float     screen[2];
 		D3DVECTOR position;
@@ -670,18 +652,9 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 		this->screenOffsetX = this->projected[0] - 320.0f;
 		this->screenOffsetY = this->projected[1] - 240.0f;
 	}
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE(1, -1);
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();
@@ -730,19 +703,10 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 		g_pMGameGLInterface->ProjectToScreen(this->projected, &this->sunViewPosition);
 		this->screenOffsetX = this->projected[0] - 320.0f;
 		this->screenOffsetY = this->projected[1] - 240.0f;
-		if (g_alphaBlendEnabled != TRUE) {
-			g_alphaBlendEnabled = TRUE;
-			g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-		}
-		if (g_lighting != FALSE) {
-			g_lighting = FALSE;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_ALPHA_BLEND(TRUE);
+		SET_LIGHTING(FALSE);
 	}
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();

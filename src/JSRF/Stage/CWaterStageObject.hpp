@@ -10,7 +10,7 @@ CReflectionCamera, draws into a texture.
 #include "CMotionStageObjects.hpp" // ObjectCollisionNode, ObjectCollisionEntry, StageObjectPlacement
 #include "../Actor/TrackCarGroup.hpp" // ColliderBox
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery, ColliderResult
-#include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage, g_lighting
+#include "../Core/CBatchBuffer.hpp" // SET_TEXTURE, SET_LIGHTING
 #include "../Player/PlayerHelpers.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 

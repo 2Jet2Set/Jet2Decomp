@@ -141,10 +141,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 	g_lpActMan->DrawChildren();
 	blend = g_alphaBlendEnabled;
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
+	SET_ALPHA_BLEND(TRUE);
 	g_pMGameGLInterface->SetDepthBias(-24.9f);
 	PushIdentityMatrix();
 	TranslateCoord(&this->position);
@@ -201,10 +198,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	g_lightStack.PopPart();
 	PopMatrix();
 	g_pMGameGLInterface->SetDepthBias(0);
-	if (g_alphaBlendEnabled != blend) {
-		g_alphaBlendEnabled = blend;
-		g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-	}
+	SET_ALPHA_BLEND(blend);
 }
 
 // Address: 0x00079FB0

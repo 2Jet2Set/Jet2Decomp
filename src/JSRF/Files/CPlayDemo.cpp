@@ -401,10 +401,7 @@ void CDemoCamera::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	this->getParentAction();
 	if (phase == eDRAWPHASE_CAMERA && this->ready) {
-		if (g_texIndex != -1) {
-			g_texIndex = -1;
-			g_pMGameGLInterface->setRenderTargetFromArray(-1);
-		}
+		SET_RENDER_TARGET(-1);
 		g_pMGameGLInterface->setViewport(&viewport);
 		g_pMGameGLInterface->SetProjection(this->pose.fov, 1.0f, 5000.0f);
 		LookAt(&this->pose.eye, &this->pose.target, this->pose.roll);

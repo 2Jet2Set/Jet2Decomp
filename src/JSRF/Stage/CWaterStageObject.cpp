@@ -273,22 +273,10 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 		if (this->model != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
 			BOOL lighting = g_lighting;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
-			if (g_lighting != FALSE) {
-				g_lighting = FALSE;
-				g_pMGameGLInterface->setLighting(FALSE);
-			}
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->stage0Key)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->stage0Key);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->stage0Key));
-			}
-			if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-				g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-				g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-			}
+			SET_ALPHA_BLEND(TRUE);
+			SET_LIGHTING(FALSE);
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->stage0Key));
+			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 			PushMatrix();
 			LoadMatrix(&this->matrix);
 			CPixelShader * begin = g_lpMusashi->pixelShaders[10];
@@ -313,39 +301,21 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 			begin = g_lpMusashi->pixelShaders[10];
 			begin->DeselectPixelShader();
 			PopMatrix();
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
-			if (g_lighting != lighting) {
-				g_lighting = lighting;
-				g_pMGameGLInterface->setLighting(lighting);
-			}
+			SET_ALPHA_BLEND(blend);
+			SET_LIGHTING(lighting);
 		}
 		if (this->hasReflection != 0 && this->boxTouched == 1) {
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->reflectionTexture)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->reflectionTexture);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->reflectionTexture));
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
-			if (g_lighting != FALSE) {
-				g_lighting = FALSE;
-				g_pMGameGLInterface->setLighting(FALSE);
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->reflectionTexture));
+			SET_TEXTURE(1, -1);
+			SET_LIGHTING(FALSE);
 			g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			PushMatrix();
 			TranslateCoord(&this->reflectionPosition);
 			this->reflectionEntries->DrawBufferEntry(this->reflectionEntry);
 			PopMatrix();
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
@@ -379,10 +349,7 @@ void CReflectionCamera::Exec1Default() {
 void CReflectionCamera::DrawListDefault(unsigned phase) {
 	CWaterStageObject * owner = (CWaterStageObject *)this->getParentAction();
 	if (phase == eDRAWPHASE_CAMERA) {
-		if (g_texIndex != g_textureSlots.getTexIndex(owner->reflectionTexture)) {
-			g_texIndex = g_textureSlots.getTexIndex(owner->reflectionTexture);
-			g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(owner->reflectionTexture));
-		}
+		SET_RENDER_TARGET(g_textureSlots.getTexIndex(owner->reflectionTexture));
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 200.0f, 5000.0f);
 		IdentityMatrix();

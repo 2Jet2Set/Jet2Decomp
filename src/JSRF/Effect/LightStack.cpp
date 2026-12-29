@@ -135,10 +135,7 @@ void LightStack::ApplyPartLights(BOOL secondDirection) {
 	g_textureSlots.SetStageLightIndex(g_lightStack.currentPart->stageLightIndex);
 	SetStageAnimGroup(g_lightStack.currentPart->animGroup);
 	RotateLightVectors();
-	if (g_fogEnable != this->currentPart->fogEnable) {
-		g_fogEnable = this->currentPart->fogEnable;
-		g_pMGameGLInterface->setFogEnable(this->currentPart->fogEnable);
-	}
+	SET_FOG(this->currentPart->fogEnable);
 }
 
 // Address: 0x00046A30

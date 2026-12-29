@@ -52,14 +52,8 @@ CHomingTrail::~CHomingTrail() {
 // Status: matching
 void CHomingTrail::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_BLENDED3 && this->frames > 1) {
-		if (g_lighting) {
-			g_lighting = FALSE;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->texture)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->texture);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->texture));
-		}
+		SET_LIGHTING(FALSE);
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->texture));
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		for (int i = 0; i < 8; i++) {

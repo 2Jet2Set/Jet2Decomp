@@ -121,14 +121,8 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 			u = 0.5f;
 		}
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_ENDING, 0, eENDINGDATA_TEXTURE, index >> 1));
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
+		SET_TEXTURE(0, texIndex);
+		SET_TEXTURE(1, -1);
 		g_endingPictureVertices[index][0].x = x;
 		g_endingPictureVertices[index][0].y = y;
 		g_endingPictureVertices[index][0].colour = colour;
@@ -164,14 +158,8 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 // Status: matching
 void CEndingPictures::FillScreen(D3DCOLOR colour) {
 	if (g_endingFadeQuad->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
+		SET_TEXTURE(0, -1);
+		SET_TEXTURE(1, -1);
 		g_endingFadeVertices[0].x = -1.0f;
 		g_endingFadeVertices[0].y = -1.0f;
 		g_endingFadeVertices[0].specular = 0;
@@ -220,21 +208,12 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 	default:
 		return;
 	}
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(FALSE);
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
-	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-		g_textureOps[0] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-	}
+	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	for (UINT i = 0; i < 10; i++) {
 		if (this->pictureY[i] > -1100.0f && this->pictureY[i] < 490.0f) {

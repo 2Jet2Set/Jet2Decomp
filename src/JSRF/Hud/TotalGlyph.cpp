@@ -21,14 +21,8 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED2: {
-		if (g_texIndexPerStage[0] != this->texIndex) {
-			g_texIndexPerStage[0] = this->texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0,this->texIndex);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1,-1);
-		}
+		SET_TEXTURE(0, this->texIndex);
+		SET_TEXTURE(1, -1);
 		if (this->quad->BeginBatch() >= 0) {
 			for (int n=0;n<7;n++) {
 				if (this->next[n] == -1) {

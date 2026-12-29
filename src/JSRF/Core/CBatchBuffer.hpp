@@ -25,6 +25,43 @@ extern DWORD g_textureOps[4];       // by texture stage
 extern int g_texIndexPerStage[4];   // by texture stage
 extern int g_texIndex;              // the render target, -1 for the default one
 
+// Each sets one of them if it differs. The value stands there three times: a call given for it is made up to three times.
+#define SET_TEXTURE(stage, index) \
+	if (g_texIndexPerStage[stage] != (index)) { \
+		g_texIndexPerStage[stage] = (index); \
+		g_pMGameGLInterface->setTextureByIndex(stage, index); \
+	}
+#define SET_TEXTURE_OP(stage, op) \
+	if (g_textureOps[stage] != (op)) { \
+		g_textureOps[stage] = (op); \
+		g_pMGameGLInterface->setTextureOps(stage, op); \
+	}
+#define SET_ALPHA_BLEND(enable) \
+	if (g_alphaBlendEnabled != (enable)) { \
+		g_alphaBlendEnabled = (enable); \
+		g_pMGameGLInterface->setAlphaBlendEnabled(enable); \
+	}
+#define SET_LIGHTING(enable) \
+	if (g_lighting != (enable)) { \
+		g_lighting = (enable); \
+		g_pMGameGLInterface->setLighting(enable); \
+	}
+#define SET_SPECULAR(enable) \
+	if (g_specularEnable != (enable)) { \
+		g_specularEnable = (enable); \
+		g_pMGameGLInterface->setSpecularEnable(enable); \
+	}
+#define SET_FOG(enable) \
+	if (g_fogEnable != (enable)) { \
+		g_fogEnable = (enable); \
+		g_pMGameGLInterface->setFogEnable(enable); \
+	}
+#define SET_RENDER_TARGET(index) \
+	if (g_texIndex != (index)) { \
+		g_texIndex = (index); \
+		g_pMGameGLInterface->setRenderTargetFromArray(index); \
+	}
+
 extern UINT g_objectCount;          // meshes drawn in this frame, for the debug display
 
 

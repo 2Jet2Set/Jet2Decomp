@@ -724,14 +724,8 @@ void CModel::DrawMeshes(ModelMesh * mesh, int function) {
 // reloading the copy. The mesh pointer steps before the counter.
 void CModel::DrawOutlines(ModelMesh * meshes, ModelMesh * wholeMesh) {
 	PushMatrix();
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_texIndexPerStage[0] != -1) {
-		g_texIndexPerStage[0] = -1;
-		g_pMGameGLInterface->setTextureByIndex(0, -1);
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE(0, -1);
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
@@ -760,10 +754,7 @@ void CModel::DrawOutlineScaled(CModel * other, CVertexShader * context) {
 		values[1] = this->outlineWidth;
 		values[2] = 0.0f;
 		values[3] = 0.0f;
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		context->SetShaderConstant(2, values, 1);
 		context->SetShaderConstant(1, &this->outlineRed, 1);
 		g_pMGameGLInterface->SetCullMode(2);
@@ -793,18 +784,9 @@ void CModel::DrawMeshesAt(D3DMATRIX * matrices, int function) {
 void CModel::DrawOutlinesAt(D3DMATRIX * matrices) {
 	ModelMesh * meshes = this->meshes;
 	PushMatrix();
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_texIndexPerStage[0] != -1) {
-		g_texIndexPerStage[0] = -1;
-		g_pMGameGLInterface->setTextureByIndex(0, -1);
-	}
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE(0, -1);
+	SET_TEXTURE(1, -1);
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
 		if (meshes->outlineEntry != 0) {
@@ -1128,10 +1110,7 @@ void CModel::CreateShared(CMGameGL * gl, CBufferEntryList * device, ModelNode * 
 // Draw table 0: lit by flag 1; unlit meshes with flag 0x40 go through the
 // vertex shader context at CMusashi 0x520.
 void CModel::DrawPlain(Motion * anim, float frame) {
-	if (g_lighting != (this->flags & 1)) {
-		g_lighting = this->flags & 1;
-		g_pMGameGLInterface->setLighting(this->flags & 1);
-	}
+	SET_LIGHTING(this->flags & 1);
 	if (!(this->flags & 1) && (this->flags & 0x40)) {
 		CVertexShader * context = g_lpMusashi->plainShaders[0];
 		if (context->SelectShader() >= 0) {
@@ -1166,18 +1145,9 @@ void CModel::DrawPlain(Motion * anim, float frame) {
 // The transform is copied as words with v4Copy (as in the other draw functions): copied
 // as floats, VC7 adds stage1VOffset to stage1Transform.w directly instead of to the copy.
 void CModel::DrawToon(Motion * anim, float frame) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_textureOps[1] != this->stage1Operation) {
-		g_textureOps[1] = this->stage1Operation;
-		g_pMGameGLInterface->setTextureOps(1, this->stage1Operation);
-	}
-	if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-		g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-		g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE_OP(1, this->stage1Operation);
+	SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 	g_pMGameGLInterface->SetAddressMode(1, FALSE);
 	float transform[4];
 	v4Copy(transform, &this->stage1Transform);
@@ -1210,10 +1180,7 @@ void CModel::DrawToon(Motion * anim, float frame) {
 		}
 	}
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 	if (this->flags & 0x10) {
 		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
@@ -1223,10 +1190,7 @@ void CModel::DrawToon(Motion * anim, float frame) {
 // Status: matching
 // Draw table 2: unlit, mesh function 3, or 6 with flag 0x40.
 void CModel::DrawByMaterial(Motion * anim, float frame) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	if (!(this->flags & 0x40)) {
 		if (anim == 0) {
 			this->DrawMeshes(this->meshes, 3);
@@ -1247,10 +1211,7 @@ void CModel::DrawByMaterial(Motion * anim, float frame) {
 		DrawAnimated(this, this->meshes, anim, frame, 6);
 	}
 	g_pMGameGLInterface->setTexCoordIndex(1, 1);
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 	if (this->flags & 0x10) {
 		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
@@ -1262,10 +1223,7 @@ void CModel::DrawByMaterial(Motion * anim, float frame) {
 // texture stage 1 for kind 4, else 8 when lit, else 0), each part of
 // wholeMesh with its material colour and texture.
 void CModel::DrawWholeMesh(Motion * anim, float frame) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	this->Animate(anim, frame);
 	LoadMatrix(&this->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
@@ -1274,14 +1232,8 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 		if (this->drawMode == 4) {
 			context = contexts[4];
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
-			if (g_textureOps[1] != this->stage1Operation) {
-				g_textureOps[1] = this->stage1Operation;
-				g_pMGameGLInterface->setTextureOps(1, this->stage1Operation);
-			}
-			if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-				g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-				g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-			}
+			SET_TEXTURE_OP(1, this->stage1Operation);
+			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 		} else if (this->flags & 1) {
 			context = contexts[8];
 		} else {
@@ -1314,10 +1266,7 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 					diffuse[3] = this->alphaOverride;
 				}
 				context->SetShaderConstant(1, diffuse, 1);
-				if (g_texIndexPerStage[0] != PartTexture(this, part->partTextureIndex)) {
-					g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
-					g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
-				}
+				SET_TEXTURE(0, PartTexture(this, part->partTextureIndex));
 				(this->*drawEntryRange)(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				part++;
@@ -1326,10 +1275,7 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 		}
 		if (this->drawMode == 4) {
 			g_pMGameGLInterface->SetAddressMode(1, TRUE);
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(1, -1);
 		}
 		if (this->flags & 0x10) {
 			this->DrawOutlineScaled(this, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
@@ -1354,10 +1300,7 @@ void CModel::DrawWholeMesh(Motion * anim, float frame) {
 void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 	UINT i;
 	BOOL fogEnable = g_fogEnable;
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	this->Animate(anim, frame);
 	LoadMatrix(&this->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
@@ -1385,17 +1328,11 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 			if (this->alphaOverride >= 0.0f) {
 				diffuse[3] = this->alphaOverride;
 			}
-			if (g_texIndexPerStage[0] != PartTexture(this, part->partTextureIndex)) {
-				g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
-			}
+			SET_TEXTURE(0, PartTexture(this, part->partTextureIndex));
 			CVertexShader * context;
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				context = contexts[8];
 			} else {
 				switch (mode & 7) {
@@ -1415,10 +1352,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 						uv[5] = (float)frame * step;
 					}
 					context = contexts[7];
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					break;
 				}
 				case 4:
@@ -1429,26 +1363,14 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 				case 2:
 				case 3:
 					mode &= 7;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[mode];
 					break;
 				case 5:
 					mode = 5;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[5];
 					context->SetShaderConstant(3, NULL, 0x40);
 					break;
@@ -1469,28 +1391,18 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 					context = contexts[6];
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					mode = 6;
 					break;
 				}
 				case 0:
 					mode = 0;
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
-							g_fogEnable = FALSE;
-							g_pMGameGLInterface->setFogEnable(FALSE);
+						if (blend == 2 || blend == 5) {
+							SET_FOG(FALSE);
 						}
 					}
 					context = contexts[0];
@@ -1521,9 +1433,8 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 				g_objectCount++;
 				if (mode == 0 && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-					if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
-						g_fogEnable = fogEnable;
-						g_pMGameGLInterface->setFogEnable(fogEnable);
+					if (blend == 2 || blend == 5) {
+						SET_FOG(fogEnable);
 					}
 				}
 				context->ClearShaderHandle();
@@ -1532,10 +1443,7 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 				g_pMGameGLInterface->SetAddressMode(1, TRUE);
 			}
 		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
+		SET_TEXTURE(1, -1);
 		if (this->flags & 0x10) {
 			this->DrawOutlineScaled(this, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}
@@ -1547,25 +1455,13 @@ void CModel::DrawWholeMeshByMaterial(Motion * anim, float frame) {
 // Draw table 6: unlit, texture stage 1 from stage1Key with operation 2, mesh
 // function 4.
 void CModel::DrawVisibleParts(Motion * anim, float frame) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_textureOps[1] != 2) {
-		g_textureOps[1] = 2;
-		g_pMGameGLInterface->setTextureOps(1, 2);
-	}
-	if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-		g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-		g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE_OP(1, 2);
+	SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 	g_pMGameGLInterface->SetAddressMode(1, FALSE);
 	this->DrawMeshes(this->meshes, 4);
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 }
 
 // Address: 0x000497E0
@@ -1573,10 +1469,7 @@ void CModel::DrawVisibleParts(Motion * anim, float frame) {
 // Draw table 2 entry 0: as table 1 entry 0 (DrawPlain) at the matrices of
 // another CModel, always lit.
 void CModel::DrawPlainAt(CModel * other) {
-	if (g_lighting != TRUE) {
-		g_lighting = TRUE;
-		g_pMGameGLInterface->setLighting(TRUE);
-	}
+	SET_LIGHTING(TRUE);
 	if (!(this->flags & 0x40)) {
 		this->DrawMeshesAt(other->matrices, 1);
 	} else {
@@ -1601,18 +1494,9 @@ void CModel::DrawPlainAt(CModel * other) {
 // Draw table 2 entry 1: as DrawToon at the matrices of another CModel
 // (vertex shader context at CMusashi 0x524).
 void CModel::DrawToonAt(CModel * other) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_textureOps[1] != this->stage1Operation) {
-		g_textureOps[1] = this->stage1Operation;
-		g_pMGameGLInterface->setTextureOps(1, this->stage1Operation);
-	}
-	if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-		g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-		g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE_OP(1, this->stage1Operation);
+	SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 	g_pMGameGLInterface->SetAddressMode(1, FALSE);
 	float transform[4];
 	v4Copy(transform, &this->stage1Transform);
@@ -1635,10 +1519,7 @@ void CModel::DrawToonAt(CModel * other) {
 		}
 	}
 	g_pMGameGLInterface->SetAddressMode(1, TRUE);
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 	if (this->flags & 0x10) {
 		this->DrawOutlinesAt(other->matrices);
 	}
@@ -1649,20 +1530,14 @@ void CModel::DrawToonAt(CModel * other) {
 // Draw table 2 entry 2: unlit, mesh function 3 at the matrices of another
 // CModel.
 void CModel::DrawByMaterialAt(CModel * other) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	this->DrawMeshesAt(other->matrices, 3);
 	if (this->flags & 0x10) {
 		this->DrawOutlinesAt(other->matrices);
 	}
 	g_pMGameGLInterface->setTexCoordIndex(0, 0);
 	g_pMGameGLInterface->setTexCoordIndex(1, 1);
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 }
 
 // Address: 0x00049B20
@@ -1670,10 +1545,7 @@ void CModel::DrawByMaterialAt(CModel * other) {
 // Draw table 2 entries 3 and 4: as DrawWholeMesh at the matrix of another
 // CModel, without the matrix constants.
 void CModel::DrawWholeMeshAt(CModel * other) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	LoadMatrix(&other->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->modelShaders[this->shaderIndex];
@@ -1681,14 +1553,8 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 		if (this->drawMode == 4) {
 			context = contexts[4];
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
-			if (g_textureOps[1] != this->stage1Operation) {
-				g_textureOps[1] = this->stage1Operation;
-				g_pMGameGLInterface->setTextureOps(1, this->stage1Operation);
-			}
-			if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-				g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-				g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-			}
+			SET_TEXTURE_OP(1, this->stage1Operation);
+			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 		} else if (this->flags & 1) {
 			context = contexts[8];
 		} else {
@@ -1712,10 +1578,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 					diffuse[3] = this->alphaOverride;
 				}
 				context->SetShaderConstant(1, diffuse, 1);
-				if (g_texIndexPerStage[0] != PartTexture(this, part->partTextureIndex)) {
-					g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
-					g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
-				}
+				SET_TEXTURE(0, PartTexture(this, part->partTextureIndex));
 				(this->*drawEntryRange)(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				part++;
@@ -1724,10 +1587,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 		}
 		if (this->drawMode == 4) {
 			g_pMGameGLInterface->SetAddressMode(1, TRUE);
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(1, -1);
 		}
 		if (this->flags & 0x10) {
 			this->DrawOutlineScaled(other, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
@@ -1742,10 +1602,7 @@ void CModel::DrawWholeMeshAt(CModel * other) {
 void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 	UINT i;
 	BOOL fogEnable = g_fogEnable;
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	LoadMatrix(&other->matrices[0]);
 	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		ModelMeshPart * part = this->wholeMesh->parts;
@@ -1771,17 +1628,11 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 			if (this->alphaOverride >= 0.0f) {
 				diffuse[3] = this->alphaOverride;
 			}
-			if (g_texIndexPerStage[0] != PartTexture(this, part->partTextureIndex)) {
-				g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
-			}
+			SET_TEXTURE(0, PartTexture(this, part->partTextureIndex));
 			CVertexShader * context;
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				context = contexts[8];
 			} else {
 				switch (mode & 7) {
@@ -1801,10 +1652,7 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 						uv[5] = (float)frame * step;
 					}
 					context = contexts[7];
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					break;
 				}
 				case 4:
@@ -1815,26 +1663,14 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 				case 2:
 				case 3:
 					mode &= 7;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[mode];
 					break;
 				case 5:
 					mode = 5;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					context = contexts[5];
 					context->SetShaderConstant(3, NULL, 0x40);
 					break;
@@ -1855,28 +1691,18 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 					context = contexts[6];
 					g_pMGameGLInterface->SetAddressMode(1, FALSE);
 					stage1 = TRUE;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 					mode = 6;
 					break;
 				}
 				case 0:
 					mode = 0;
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == 2 || blend == 5) && g_fogEnable != FALSE) {
-							g_fogEnable = FALSE;
-							g_pMGameGLInterface->setFogEnable(FALSE);
+						if (blend == 2 || blend == 5) {
+							SET_FOG(FALSE);
 						}
 					}
 					context = contexts[0];
@@ -1890,9 +1716,8 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 				g_objectCount++;
 				if (mode == 0 && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-					if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
-						g_fogEnable = fogEnable;
-						g_pMGameGLInterface->setFogEnable(fogEnable);
+					if (blend == 2 || blend == 5) {
+						SET_FOG(fogEnable);
 					}
 				}
 				context->ClearShaderHandle();
@@ -1901,10 +1726,7 @@ void CModel::DrawWholeMeshByMaterialAt(CModel * other) {
 				g_pMGameGLInterface->SetAddressMode(1, TRUE);
 			}
 		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
+		SET_TEXTURE(1, -1);
 		if (this->flags & 0x10) {
 			this->DrawOutlineScaled(other, g_lpMusashi->modelOutlineShaders[this->shaderIndex]);
 		}

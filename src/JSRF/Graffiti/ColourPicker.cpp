@@ -264,10 +264,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 void CGraffitiMenu::DrawColourPicker() {
 	DrawColourPickerCursor();
 	if (g_pickerQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->pickerKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->pickerKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->pickerKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->pickerKey));
 		g_pickerPaletteQuad[0].x = 420.0f;
 		g_pickerPaletteQuad[0].y = 358.0f;
 		g_pickerPaletteQuad[0].colour = -1;

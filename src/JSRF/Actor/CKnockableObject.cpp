@@ -332,10 +332,7 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_SORTED2:
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->model != NULL) {
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
+				SET_ALPHA_BLEND(TRUE);
 				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
@@ -348,10 +345,7 @@ void CKnockableObject::DrawListDefault(unsigned phase) {
 				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->model->alphaOverride = 1.0f;
 				}
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 			break;
 		case eDRAWPHASE_DEPTH1:

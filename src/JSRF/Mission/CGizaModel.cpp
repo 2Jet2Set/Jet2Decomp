@@ -96,10 +96,7 @@ inline void CGizaModel::MakeWholeBuffer(ModelNode * node, ModelMesh * mesh) {
 // Draws the parts of the whole model by their materials, as CModel::DrawWholeMeshByMaterial does, at the
 // matrices of another model. The first shader that begins gets the constants for all of them.
 void CGizaModel::DrawPartsByMaterial(CModel * other) {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	float direction[4] = { 0.0f };
 	direction[0] = this->direction.x;
 	direction[1] = this->direction.y;
@@ -132,17 +129,11 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 		diffuse[1] = (float)((material[0] >> 8) & 0xFF) * (1.0f / 255.0f);
 		diffuse[2] = (float)(material[0] & 0xFF) * (1.0f / 255.0f);
 		diffuse[3] = (float)(material[0] >> 24) * (1.0f / 255.0f);
-		if (g_texIndexPerStage[0] != this->GetPartTexture(part->partTextureIndex)) {
-			g_texIndexPerStage[0] = this->GetPartTexture(part->partTextureIndex);
-			g_pMGameGLInterface->setTextureByIndex(0, this->GetPartTexture(part->partTextureIndex));
-		}
+		SET_TEXTURE(0, this->GetPartTexture(part->partTextureIndex));
 		CVertexShader * context;
 		material[1] &= 0xFFFFFF;
 		if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(1, -1);
 			context = contexts[eMODELSHADER_LIT];
 		} else {
 			switch (mode & 7) {
@@ -162,10 +153,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 					uv[5] = (float)frame * step;
 				}
 				context = contexts[eMODELSHADER_MOVING];
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				break;
 			}
 			case eMODELSHADER_TOON:
@@ -176,26 +164,14 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 			case eMODELSHADER_POSITIONXY:
 			case eMODELSHADER_POSITIONXZ:
 				mode &= 7;
-				if (g_textureOps[1] != g_materialTextureOps[blend]) {
-					g_textureOps[1] = g_materialTextureOps[blend];
-					g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-				}
-				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-				}
+				SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				context = contexts[mode];
 				break;
 			case eMODELSHADER_HIGHLIGHT:
 				mode = eMODELSHADER_HIGHLIGHT;
-				if (g_textureOps[1] != g_materialTextureOps[blend]) {
-					g_textureOps[1] = g_materialTextureOps[blend];
-					g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-				}
-				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-				}
+				SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				context = contexts[eMODELSHADER_HIGHLIGHT];
 				context->SetShaderConstant(3, NULL, 0x40);
 				break;
@@ -216,28 +192,18 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				context = contexts[eMODELSHADER_LIGHTAXES];
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				stage1 = TRUE;
-				if (g_textureOps[1] != g_materialTextureOps[blend]) {
-					g_textureOps[1] = g_materialTextureOps[blend];
-					g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-				}
-				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
-					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
-					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
-				}
+				SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+				SET_TEXTURE(1, g_textureSlots.getTexIndex(this->stage1Key));
 				mode = eMODELSHADER_LIGHTAXES;
 				break;
 			}
 			case eMODELSHADER_PLAIN:
 				mode = eMODELSHADER_PLAIN;
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				if (blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-					if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
-						g_fogEnable = FALSE;
-						g_pMGameGLInterface->setFogEnable(FALSE);
+					if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
+						SET_FOG(FALSE);
 					}
 				}
 				context = contexts[eMODELSHADER_PLAIN];
@@ -295,10 +261,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 	}
-	if (g_texIndexPerStage[1] != -1) {
-		g_texIndexPerStage[1] = -1;
-		g_pMGameGLInterface->setTextureByIndex(1, -1);
-	}
+	SET_TEXTURE(1, -1);
 }
 
 // Address: 0x0003E210

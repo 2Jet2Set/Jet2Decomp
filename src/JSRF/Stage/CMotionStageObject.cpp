@@ -356,10 +356,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->model != NULL) {
 				if (this->visibility == eMODELVISIBILITY_FADES) {
-					if (g_alphaBlendEnabled != TRUE) {
-						g_alphaBlendEnabled = TRUE;
-						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-					}
+					SET_ALPHA_BLEND(TRUE);
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
 				if (this->model->alphaOverride != 0.0f) {

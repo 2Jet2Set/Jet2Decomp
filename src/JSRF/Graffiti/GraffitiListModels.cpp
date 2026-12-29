@@ -42,22 +42,10 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			g_listMotion2Frame = 0.0f;
 		}
 	}
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-		g_textureOps[0] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-	}
-	if (g_textureOps[1] != eTEXTUREOP_DISABLE) {
-		g_textureOps[1] = eTEXTUREOP_DISABLE;
-		g_pMGameGLInterface->setTextureOps(1, eTEXTUREOP_DISABLE);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
+	SET_TEXTURE_OP(1, eTEXTUREOP_DISABLE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	if (g_cursorPulseRising == FALSE) {
 		g_cursorPulseLevel -= 8;
@@ -93,10 +81,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 			TranslateZ(menu->listDepth);
 			menu->listModels[i]->Draw(0, 0);
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			break;
 		case 0:

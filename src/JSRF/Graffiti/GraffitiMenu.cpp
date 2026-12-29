@@ -69,10 +69,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		}
 	}
 	new CGraffitiCamera(this, eACTID_GRAFFITICAMERA, eACTFLAG_CAMERA);
-	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-		g_textureOps[0] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-	}
+	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 }
 

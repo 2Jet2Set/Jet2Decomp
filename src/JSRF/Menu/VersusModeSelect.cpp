@@ -28,10 +28,7 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 	part.ambient = 0;
 	g_lightStack.SetPart(&part);
 	g_lightStack.ApplyPartLights(0);
-	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-		g_textureOps[0] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-	}
+	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	this->pulseRate = 1.0f;
 	this->pulse = 0.0f;
@@ -509,10 +506,7 @@ void CVersusModeSelect::DrawTeamSlots(float z) {
 			}
 			for (UINT column = 0; column < 4; column++) {
 				if (this->quads[8 + row * 4 + column]->BeginBatch() >= 0) {
-					if (g_texIndexPerStage[0] != -1) {
-						g_texIndexPerStage[0] = -1;
-						g_pMGameGLInterface->setTextureByIndex(0, -1);
-					}
+					SET_TEXTURE(0, -1);
 					MenuVertex v[2];
 					v[0].x = slotCorners[row * 4 + column].x;
 					v[0].y = slotCorners[row * 4 + column].y;
@@ -567,10 +561,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 			if (number != -1) {
 				if (this->quads[24 + i]->BeginBatch() >= 0) {
 					int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 2));
-					if (g_texIndexPerStage[0] != texIndex) {
-						g_texIndexPerStage[0] = texIndex;
-						g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-					}
+					SET_TEXTURE(0, texIndex);
 					MenuVertex v[4];
 					v[0].x = v[2].x = numberPositions[i].x;
 					v[0].y = v[1].y = numberPositions[i].y;
@@ -609,10 +600,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 			range[1] = 0.0f;
 			range[3] = 0.46875f;
 		}
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
+		SET_TEXTURE(0, texIndex);
 		MenuVertex v[4];
 		v[0].x = v[2].x = 0.0f;
 		v[0].y = v[1].y = 0.0f;
@@ -654,10 +642,7 @@ void CVersusModeSelect::DrawButtonHighlights(float z) {
 			continue;
 		}
 		if ((*quad)->BeginBatch() >= 0) {
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			MenuVertex v[2];
 			v[0].x = (float)rect->x0;
 			v[0].y = (float)rect->y0;
@@ -702,10 +687,7 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 			continue;
 		}
 		if ((*quad)->BeginBatch() >= 0) {
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			MenuVertex v[2];
 			v[0].x = (float)rect->x0 + inset;
 			v[0].y = (float)rect->y0 + inset;
@@ -750,10 +732,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 		this->lastStage = this->stage;
 		if (this->quads[2]->BeginBatch() >= 0) {
 			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 2));
-			if (g_texIndexPerStage[0] != texIndex) {
-				g_texIndexPerStage[0] = texIndex;
-				g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-			}
+			SET_TEXTURE(0, texIndex);
 			float shift = 0.0f;
 			if (g_Language.Get() != eLANGUAGE_JA) {
 				shift = -14.0f;
@@ -802,10 +781,7 @@ void CVersusModeSelect::DrawPanelShades(float z) {
 		for (UINT i = 0; i < 5; i++) {
 			if (i >= this->step) {
 				if (this->quads[3 + i]->BeginBatch() >= 0) {
-					if (g_texIndexPerStage[0] != -1) {
-						g_texIndexPerStage[0] = -1;
-						g_pMGameGLInterface->setTextureByIndex(0, -1);
-					}
+					SET_TEXTURE(0, -1);
 					MenuVertex v[2];
 					v[0].x = panels[i].x0;
 					v[0].y = panels[i].y0;
@@ -847,10 +823,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 	if (this->state == STATE_NO_PAD) {
 		if (this->quads[1]->BeginBatch() >= 0) {
 			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
-			if (g_texIndexPerStage[0] != texIndex) {
-				g_texIndexPerStage[0] = texIndex;
-				g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-			}
+			SET_TEXTURE(0, texIndex);
 			MenuVertex v[4];
 			v[0].x = v[2].x = 145.0f;
 			v[0].y = v[1].y = 140.0f;

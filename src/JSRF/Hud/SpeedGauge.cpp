@@ -145,18 +145,9 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 		if (owner->partFlags & eWINDOWPART_SPEED) {
 			g_pMGameGLInterface->SetAlphaTestEnable(FALSE);
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
-			if (g_texIndexPerStage[0] != this->texIndex) {
-				g_texIndexPerStage[0] = this->texIndex;
-				g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
-			}
+			SET_ALPHA_BLEND(TRUE);
+			SET_TEXTURE(1, -1);
+			SET_TEXTURE(0, this->texIndex);
 			if (this->outline != NULL) {
 				if (this->outline->BeginBatch() >= 0) {
 					this->outline->WriteQuad(this->lines, 2);
@@ -208,10 +199,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 				this->quad->SetDepth(1.6f, -0.001f);
 				this->quad->DrawQuads(state);
 			}
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 			g_pMGameGLInterface->SetAlphaTestEnable(TRUE);
 		}
 		break;

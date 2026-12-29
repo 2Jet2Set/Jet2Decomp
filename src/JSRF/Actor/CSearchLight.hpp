@@ -11,7 +11,7 @@ CSearchLight (vtable 0x001CED20, that of CMissionMember 0x001CED18), a search li
 #include "../Files/EnemyFile.hpp"
 #include "CRouteWalker.hpp" // CMissionComponent
 #include "../Effect/CLensFlare.hpp" // CQuadBatch, CModel
-#include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled
+#include "../Mission/RacePathManager.hpp" // SET_LIGHTING, SET_ALPHA_BLEND
 #include "../Player/CPeopleShared.hpp" // g_lightStack.currentPart
 #include "../../MUSASHI/MMatrix.hpp"
 

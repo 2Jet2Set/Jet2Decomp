@@ -129,19 +129,10 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		if (owner->partFlags & eWINDOWPART_CANS) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			if (this->quad != NULL) {
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
-				if (g_texIndexPerStage[0] != this->texIndex) {
-					g_texIndexPerStage[0] = this->texIndex;
-					g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
-				}
+				SET_TEXTURE(1, -1);
+				SET_TEXTURE(0, this->texIndex);
 				if (this->quad->BeginBatch() >= 0) {
 					for (int i = 0; i < 2; i++) {
 						this->vertices[0].x = (float)i * 16.0f + g_canCounterPlaces[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x + g_canCounterX;
@@ -205,10 +196,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 			}
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		break;
 	case eDRAWPHASE_DEPTH1:

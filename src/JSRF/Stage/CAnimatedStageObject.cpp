@@ -281,9 +281,8 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE2:
 		if (this->models[this->anim] != NULL) {
 			this->models[this->anim]->stage1VOffset = this->lightValue;
-			if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
+			if (this->data.flags & RECORD_BLENDED) {
+				SET_ALPHA_BLEND(TRUE);
 			}
 			PushMatrix();
 			TranslateCoord(&this->position);
@@ -291,9 +290,8 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 			ScaleCoord(this->scale);
 			this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 			PopMatrix();
-			if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
+			if (this->data.flags & RECORD_BLENDED) {
+				SET_ALPHA_BLEND(blend);
 			}
 		}
 		break;
@@ -301,15 +299,11 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		if (!(this->data.flags & RECORD_NO_FADE)) {
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
-				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
+				if (this->data.flags & RECORD_BLENDED) {
+					SET_ALPHA_BLEND(TRUE);
 				}
 				if (this->visibility == eMODELVISIBILITY_FADES) {
-					if (g_alphaBlendEnabled != TRUE) {
-						g_alphaBlendEnabled = TRUE;
-						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-					}
+					SET_ALPHA_BLEND(TRUE);
 					if (!(this->data.flags & RECORD_NO_FADE)) {
 						this->models[this->anim]->alphaOverride = DepthFade(this->depth);
 					}
@@ -323,24 +317,19 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 				if (this->visibility == eMODELVISIBILITY_FADES) {
 					this->models[this->anim]->alphaOverride = -1.0f;
 				}
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 		} else {
 			if (this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
-				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
+				if (this->data.flags & RECORD_BLENDED) {
+					SET_ALPHA_BLEND(TRUE);
 				}
 				PushMatrix();
 				LoadMatrix(&this->matrix);
 				this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 				PopMatrix();
-				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
+				if (this->data.flags & RECORD_BLENDED) {
+					SET_ALPHA_BLEND(blend);
 				}
 			}
 		}

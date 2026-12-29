@@ -1753,10 +1753,7 @@ void CParticleSystem::DrawPointSprites() {
 		this->vertexBuffer->LockVertices((BYTE * *)&data, D3DLOCK_NOOVERWRITE);
 		memcpy(data, this->points, n * sizeof(PointVertex));
 		this->vertexBuffer->UnlockVertices();
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->params.textureKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->params.textureKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->params.textureKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->params.textureKey));
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		if (this->params.alignToCamera) {
 			MultiMatrix(&this->inverseRotation);
@@ -1877,10 +1874,7 @@ void CParticleSystem::DrawQuads() {
 		}
 		g_effectQuads->RefillCopy((const DWORD *)this->quadCorners, n);
 		g_effectQuads->FillQuads((const QuadDesc *)this->quadVertices, n, sizeof(QuadVertex));
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->params.textureKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->params.textureKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->params.textureKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->params.textureKey));
 		g_effectQuads->DrawQuads(n);
 	}
 }
@@ -2030,10 +2024,7 @@ void CParticleSystem::DrawTriangles() {
 		this->vertexBuffer->LockVertices((BYTE * *)&data, D3DLOCK_NOOVERWRITE);
 		memcpy(data, this->triangleVertices, n * 6 * sizeof(TriangleVertex));
 		this->vertexBuffer->UnlockVertices();
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->params.textureKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->params.textureKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->params.textureKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->params.textureKey));
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		this->vertexBuffer->SelectVertexShader();
 		this->vertexBuffer->SetStreamSource(0);
@@ -2060,13 +2051,9 @@ void CParticleSystem::DrawMeshes() {
 	if (this->sortCount != 0) {
 		SET_MODEL_FLAG(this->mesh, eMODELFLAG_CULLED, FALSE);
 		if (this->params.meshFlags) {
-			if (g_lighting != 1) {
-				g_lighting = 1;
-				g_pMGameGLInterface->setLighting(TRUE);
-			}
-		} else if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
+			SET_LIGHTING(TRUE);
+		} else {
+			SET_LIGHTING(FALSE);
 		}
 		int n = 0;
 		int s;
@@ -2225,15 +2212,9 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	if (this->enabled == 0) {
 		return;
 	}
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
+	SET_ALPHA_BLEND(TRUE);
 	this->savedFogEnable = g_fogEnable;
-	if (g_fogEnable != FALSE) {
-		g_fogEnable = FALSE;
-		g_pMGameGLInterface->setFogEnable(FALSE);
-	}
+	SET_FOG(FALSE);
 	g_pMGameGLInterface->SetBlendFunc(g_blendFactors[this->params.blendMode][0], g_blendFactors[this->params.blendMode][1]);
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	PushMatrix();
@@ -2250,18 +2231,12 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	switch (this->params.kind) {
 	case ePARTICLEDRAW_POINTS:
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_LIGHTING(FALSE);
 		DrawPointSprites();
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		break;
 	case ePARTICLEDRAW_TRIANGLES:
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_LIGHTING(FALSE);
 		DrawTriangles();
 		break;
 	case ePARTICLEDRAW_MESHES:
@@ -2277,10 +2252,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		break;
 	case ePARTICLEDRAW_QUADS:
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_LIGHTING(FALSE);
 		DrawQuads();
 		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		break;
@@ -2288,10 +2260,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	PopMatrix();
 	g_pMGameGLInterface->SetDepthWriteEnable(TRUE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-	if (g_fogEnable != this->savedFogEnable) {
-		g_fogEnable = this->savedFogEnable;
-		g_pMGameGLInterface->setFogEnable(this->savedFogEnable);
-	}
+	SET_FOG(this->savedFogEnable);
 }
 
 // Address: 0x000651E0

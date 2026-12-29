@@ -94,17 +94,11 @@ void CTitleScreen::Exec0Default() {
 // Status: matching
 void CTitleScreen::DrawListDefault(unsigned) {
 	BOOL fog = g_fogEnable;
-	if (g_fogEnable) {
-		g_fogEnable = FALSE;
-		g_pMGameGLInterface->setFogEnable(FALSE);
-	}
+	SET_FOG(FALSE);
 	this->SetView();
 	(this->*g_titleStateDraws[this->state])();
 	g_pMGameGLInterface->SetDepthBias(0);
-	if (g_fogEnable != fog) {
-		g_fogEnable = fog;
-		g_pMGameGLInterface->setFogEnable(fog);
-	}
+	SET_FOG(fog);
 }
 
 // Address: 0x0007D700

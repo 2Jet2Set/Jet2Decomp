@@ -224,31 +224,19 @@ void StageBin::AdvanceBackdropMotions() {
 // Draws the sorted objects (type 1) in order.
 void StageBin::DrawSorted() {
 	StageDraw * draw = this->drawList;
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_specularEnable != TRUE) {
-		g_specularEnable = TRUE;
-		g_pMGameGLInterface->setSpecularEnable(TRUE);
-	}
+	SET_LIGHTING(FALSE);
+	SET_SPECULAR(TRUE);
 	for (; draw != NULL; draw = draw->next) {
 		PushMatrix();
 		MultiMatrix(&draw->object->matrix);
 		if (this->models[draw->object->model].model != NULL) {
-			if (g_lighting != this->models[draw->object->model].lighting) {
-				g_lighting = this->models[draw->object->model].lighting;
-				g_pMGameGLInterface->setLighting(this->models[draw->object->model].lighting);
-			}
+			SET_LIGHTING(this->models[draw->object->model].lighting);
 			this->models[draw->object->model].model->stage1VOffset = draw->object->stage1VOffset;
 			this->models[draw->object->model].model->Draw(0, 0);
 		}
 		PopMatrix();
 	}
-	if (g_specularEnable != FALSE) {
-		g_specularEnable = FALSE;
-		g_pMGameGLInterface->setSpecularEnable(FALSE);
-	}
+	SET_SPECULAR(FALSE);
 }
 
 // Address: 0x0006A8D0
@@ -810,14 +798,8 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 // (type 0) of the visible regions.
 void StageBin::DrawStatic() {
 	BOOL fog = g_fogEnable;
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_fogEnable != FALSE) {
-		g_fogEnable = FALSE;
-		g_pMGameGLInterface->setFogEnable(FALSE);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_FOG(FALSE);
 	PushMatrix();
 	D3DMATRIX matrix;
 	StoreMatrix(&matrix);
@@ -832,22 +814,10 @@ void StageBin::DrawStatic() {
 		}
 	}
 	PopMatrix();
-	if (g_fogEnable != fog) {
-		g_fogEnable = fog;
-		g_pMGameGLInterface->setFogEnable(fog);
-	}
-	if (g_alphaBlendEnabled != FALSE) {
-		g_alphaBlendEnabled = FALSE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(FALSE);
-	}
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_specularEnable != TRUE) {
-		g_specularEnable = TRUE;
-		g_pMGameGLInterface->setSpecularEnable(TRUE);
-	}
+	SET_FOG(fog);
+	SET_ALPHA_BLEND(FALSE);
+	SET_LIGHTING(FALSE);
+	SET_SPECULAR(TRUE);
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (k = 0; k < this->fileVisuals->groups[i].count; k++) {
@@ -855,10 +825,7 @@ void StageBin::DrawStatic() {
 				if (object->type == StageObject::TYPE_PLAIN) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
-						if (g_lighting != this->models[object->model].lighting) {
-							g_lighting = this->models[object->model].lighting;
-							g_pMGameGLInterface->setLighting(this->models[object->model].lighting);
-						}
+						SET_LIGHTING(this->models[object->model].lighting);
 						this->models[object->model].model->Draw(0, 0);
 					}
 					PopMatrix();
@@ -866,28 +833,16 @@ void StageBin::DrawStatic() {
 			}
 		}
 	}
-	if (g_specularEnable != FALSE) {
-		g_specularEnable = FALSE;
-		g_pMGameGLInterface->setSpecularEnable(FALSE);
-	}
+	SET_SPECULAR(FALSE);
 }
 
 // Address: 0x0006B8F0
 // Status: matching
 // Draws the transparent objects of the visible regions.
 void StageBin::DrawTransparent() {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_specularEnable != TRUE) {
-		g_specularEnable = TRUE;
-		g_pMGameGLInterface->setSpecularEnable(TRUE);
-	}
+	SET_LIGHTING(FALSE);
+	SET_ALPHA_BLEND(TRUE);
+	SET_SPECULAR(TRUE);
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
@@ -895,10 +850,7 @@ void StageBin::DrawTransparent() {
 				if (object->type == StageObject::TYPE_TRANSPARENT) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
-						if (g_lighting != this->models[object->model].lighting) {
-							g_lighting = this->models[object->model].lighting;
-							g_pMGameGLInterface->setLighting(this->models[object->model].lighting);
-						}
+						SET_LIGHTING(this->models[object->model].lighting);
 						this->models[object->model].model->Draw(0, 0);
 					}
 					PopMatrix();
@@ -906,24 +858,15 @@ void StageBin::DrawTransparent() {
 			}
 		}
 	}
-	if (g_specularEnable != FALSE) {
-		g_specularEnable = FALSE;
-		g_pMGameGLInterface->setSpecularEnable(FALSE);
-	}
+	SET_SPECULAR(FALSE);
 }
 
 // Address: 0x0006BA80
 // Status: matching
 // Draws the objects with their own matrix of the visible regions.
 void StageBin::DrawOwnMatrix() {
-	if (g_texIndexPerStage[0] != -1) {
-		g_texIndexPerStage[0] = -1;
-		g_pMGameGLInterface->setTextureByIndex(0, -1);
-	}
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_TEXTURE(0, -1);
+	SET_LIGHTING(FALSE);
 	for (UINT i = 0; i < this->fileVisuals->count; i++) {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {

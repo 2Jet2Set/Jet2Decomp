@@ -306,10 +306,7 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_SORTED2:
 			if (this->model != NULL) {
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
+				SET_ALPHA_BLEND(TRUE);
 				PushMatrix();
 				LoadMatrix(&this->matrix);
 				StoreMatrix(&this->model->matrices[0]);
@@ -348,10 +345,7 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 					PopMatrix();
 				}
 				PopMatrix();
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 			// fall through
 		case eDRAWPHASE_DEPTH1:

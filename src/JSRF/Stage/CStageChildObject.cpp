@@ -373,10 +373,7 @@ void CStageChildObject::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 			if ((this->flags & FLAG_SHOWN) && this->model != NULL) {
 				if (this->alpha < 0xFF) {
-					if (g_alphaBlendEnabled != TRUE) {
-						g_alphaBlendEnabled = TRUE;
-						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-					}
+					SET_ALPHA_BLEND(TRUE);
 					this->model->alphaOverride = (float)this->alpha * 0.003921569f;
 				}
 				PushMatrix();

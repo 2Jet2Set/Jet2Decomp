@@ -330,23 +330,14 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_SORTED2: {
-		if (g_alphaBlendEnabled != 1) {
-			g_alphaBlendEnabled = 1;
-			g_pMGameGLInterface->setAlphaBlendEnabled(1);
-		}
+		SET_ALPHA_BLEND(TRUE);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		for (int sheet = 0; sheet < 2; sheet++) {
 			const FontSheet * font = &g_fontSheets[sheet];
 			for (int page = 0; page < font->pages; page++) {
 				if (this->buffers[this->strIndex][sheet].count[page] > 0) {
-					if (g_texIndexPerStage[0] != this->buffers[this->strIndex][sheet].texture[page]) {
-						g_texIndexPerStage[0] = this->buffers[this->strIndex][sheet].texture[page];
-						g_pMGameGLInterface->setTextureByIndex(0, this->buffers[this->strIndex][sheet].texture[page]);
-					}
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(0, this->buffers[this->strIndex][sheet].texture[page]);
+					SET_TEXTURE(1, -1);
 					if (this->quad != NULL && this->quad->BeginBatch() >= 0) {
 						float z = this->buffers[this->strIndex][sheet].glyphs[page][0].z;
 						this->quad->SetDepth(z, 0);
@@ -397,10 +388,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 			}
 		}
 		this->unused_0x4B0E8[this->strIndex] = 0;
-		if (g_alphaBlendEnabled != alphaBlend) {
-			g_alphaBlendEnabled = alphaBlend;
-			g_pMGameGLInterface->setAlphaBlendEnabled(alphaBlend);
-		}
+		SET_ALPHA_BLEND(alphaBlend);
 		break;
 	}
 	case eDRAWPHASE_DEPTH1:

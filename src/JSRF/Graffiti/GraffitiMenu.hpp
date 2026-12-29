@@ -9,8 +9,8 @@ What GraffitiMenu.cpp and the pages of the graffiti menu need.
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include "../Event/ActSequence.hpp"
-#include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp), g_texIndexPerStage, rint, IsFadeOver
-#include "../Core/CBatchBuffer.hpp"   // g_textureOps
+#include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp), SET_TEXTURE, rint, IsFadeOver
+#include "../Core/CBatchBuffer.hpp"   // SET_TEXTURE_OP
 #include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox::PlaySound, drawTextNow
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>

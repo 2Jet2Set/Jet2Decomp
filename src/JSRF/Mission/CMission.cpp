@@ -6626,10 +6626,7 @@ CharPreviewTexture::~CharPreviewTexture() {
 // Draws the scene of the preview into its texture.
 void CharPreviewTexture::DrawListDefault(unsigned phase) {
 	if (cameraActive != 0 && phase == eDRAWPHASE_CAMERA) {
-		if (g_texIndex != g_textureSlots.getTexIndex(fromActMan)) {
-			g_texIndex = g_textureSlots.getTexIndex(fromActMan);
-			g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(fromActMan));
-		}
+		SET_RENDER_TARGET(g_textureSlots.getTexIndex(fromActMan));
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->setViewport(&m_Viewport);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);
@@ -6847,28 +6844,16 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 		CharPreviewTexture * preview = (CharPreviewTexture *)g_lpActMan->GetAction(eACTID_CHARPREVIEWTEXTURE);
 		if (preview != NULL) {
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(preview->fromActMan)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(preview->fromActMan);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(preview->fromActMan));
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(preview->fromActMan));
+			SET_TEXTURE(1, -1);
 			g_quadBatch->DrawQuad(previewQuad, 0);
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
 		break;
 	}
 	case eDRAWPHASE_CAMERA:
-		if (g_texIndex != -1) {
-			g_texIndex = -1;
-			g_pMGameGLInterface->setRenderTargetFromArray(-1);
-		}
+		SET_RENDER_TARGET(-1);
 		g_lpActMan->ClearScreen();
 		g_pMGameGLInterface->setViewport(&m_Viewport);
 		g_pMGameGLInterface->SetProjection(cameraFov, 1.0f, 5000.0f);

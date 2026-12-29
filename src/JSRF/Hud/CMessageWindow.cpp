@@ -130,10 +130,7 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		if (this->sprite != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			PushMatrix();
 			IdentityMatrix();
 			TranslateCoord(&this->position);
@@ -142,10 +139,7 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 			}
 			this->sprite->Draw(NULL, 0.0f);
 			PopMatrix();
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;

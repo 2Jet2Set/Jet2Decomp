@@ -83,10 +83,7 @@ CShockRing::~CShockRing() {
 void CShockRing::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_BLENDED3) {
 		CVertexShader * shader = g_lpMusashi->shockRingShader;
-		if (g_lighting != FALSE) {
-			g_lighting = FALSE;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_LIGHTING(FALSE);
 		TranslateCoord(&this->position);
 		if (shader->SelectShader() >= 0) {
 			D3DVECTOR4 first;
@@ -104,10 +101,7 @@ void CShockRing::DrawListDefault(unsigned phase) {
 			shader->SetShaderConstant(2, NULL, 2);
 			shader->SetShaderConstant(6, NULL, 3);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
-			if (g_texIndexPerStage[0] != this->model->GetPartTexture(this->model->meshes->parts->partTextureIndex)) {
-				g_texIndexPerStage[0] = this->model->GetPartTexture(this->model->meshes->parts->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, this->model->GetPartTexture(this->model->meshes->parts->partTextureIndex));
-			}
+			SET_TEXTURE(0, this->model->GetPartTexture(this->model->meshes->parts->partTextureIndex));
 			this->model->entryList->DrawBufferEntry(this->model->meshes->entry);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			shader->ClearShaderHandle();

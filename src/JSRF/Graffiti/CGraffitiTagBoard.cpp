@@ -221,10 +221,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 				menu->DrawPreviewQuadWithMenuAlpha(menu->tagSize);
 			}
 		}
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->setViewport(NULL);
@@ -244,10 +241,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			menu->RenderPictureUnlit(menu->tagSize);
 			menu->DrawPreviewQuadWithAlpha(menu->tagSize, menu->tagFade);
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}

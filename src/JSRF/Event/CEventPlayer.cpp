@@ -1575,10 +1575,7 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 	EventEntity * actor = this->entities[entity];
 	EventData * data = this->data;
 	Motion * animation = NULL;
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(1);
-	}
+	SET_ALPHA_BLEND(TRUE);
 	if (this->entities[entity]->record->motionCount != 0 && actor->motion != -1) {
 		animation = data->motions[actor->motion];
 	}

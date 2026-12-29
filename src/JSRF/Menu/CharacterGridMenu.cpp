@@ -692,10 +692,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 	};
 	if (this->quads[0]->BeginBatch() >= 0) {
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
+		SET_TEXTURE(0, texIndex);
 		MenuVertex v[4];
 		v[0].x = v[2].x = 145.0f;
 		v[0].y = v[1].y = 140.0f;
@@ -766,10 +763,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 			colour = (((0xFFFFFF00 | this->colourR) << 8 | this->colourG) << 8) | this->colourB;
 		}
 		if (this->quads[2 + i]->BeginBatch() >= 0) {
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			MenuVertex v[2];
 			v[0].x = g_choiceMenuBoxes[i].x0;
 			v[0].y = g_choiceMenuBoxes[i].y0;
@@ -787,10 +781,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 	}
 	if (this->quads[1]->BeginBatch() >= 0) {
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
+		SET_TEXTURE(0, texIndex);
 		MenuVertex v[4];
 		v[0].x = v[2].x = 144.0f;
 		v[0].y = v[1].y = 185.0f;

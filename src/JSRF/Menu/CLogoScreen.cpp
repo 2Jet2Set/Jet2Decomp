@@ -159,14 +159,8 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->clear(D3DCLEAR_TARGET);
 	this->quads->SetDepth(2.0f, 1.0f);
 	this->quads->AppendQuads(logoBuf, 1, 0);
-	if (g_lighting) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
-	if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(texKey)) {
-		g_texIndexPerStage[0] = g_textureSlots.getTexIndex(texKey);
-		g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(texKey));
-	}
+	SET_LIGHTING(FALSE);
+	SET_TEXTURE(0, g_textureSlots.getTexIndex(texKey));
 	this->quads->DrawQuads(1);
 }
 

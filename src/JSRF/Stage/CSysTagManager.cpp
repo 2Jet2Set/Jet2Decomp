@@ -706,10 +706,7 @@ void Tag::DrawPaint(UINT phase) {
 			PopMatrix();
 		}
 	}
-	if (g_lighting != 1) {
-		g_lighting = 1;
-		g_pMGameGLInterface->setLighting(1);
-	}
+	SET_LIGHTING(TRUE);
 	if (g_lpTagManager.IsTagActive(this->managerTagId)) {
 		TagView * view = NULL;
 		for (UINT i = 0; i < this->viewCount; i++) {
@@ -754,10 +751,7 @@ void Tag::DrawPaint(UINT phase) {
 			}
 		}
 	}
-	if (g_lighting != 0) {
-		g_lighting = 0;
-		g_pMGameGLInterface->setLighting(0);
-	}
+	SET_LIGHTING(FALSE);
 }
 
 // Address: 0x00040330

@@ -85,10 +85,7 @@ void CScrollingTransmission::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		if (this->sprite != NULL && this->text != NULL) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			PushMatrix();
 			IdentityMatrix();
 			TranslateCoord(&this->position);
@@ -117,10 +114,7 @@ void CScrollingTransmission::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setViewport(&screen);
 			g_lightStack.PopPart();
 			PopMatrix();
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		break;

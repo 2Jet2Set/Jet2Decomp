@@ -159,27 +159,15 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 	case eDRAWPHASE_AFTERCAMERA:
 		if (this->packed & 0xFF000000) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			g_fadeQuad[0].colour = this->packed;
 			g_fadeQuad[1].colour = this->packed;
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(0, -1);
+			SET_TEXTURE(1, -1);
 			g_quadBatch->SetDepth(1.51f, 0);
 			g_quadBatch->DrawQuad(g_fadeQuad, 1);
 			g_quadBatch->SetDepth(5.0f, 0);
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		break;
 	case eDRAWPHASE_CAMERA: {

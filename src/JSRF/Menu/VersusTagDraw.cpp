@@ -219,10 +219,7 @@ void CVersusTagSelect::DrawSizeMarks(int player) {
 			colour = 0xFF640000;
 		}
 		if (g_sizeMarkQuads[player * 5 + i]->BeginBatch() >= 0) {
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_sizeMarkVertices[0].x = g_sizeMarkRects[i].x0;
 			g_sizeMarkVertices[0].y = (float)(player * 0x66) + g_sizeMarkRects[i].y0;
 			g_sizeMarkVertices[0].colour = colour;
@@ -251,10 +248,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 	if (this->players[player].number < 0) {
 		float y = (float)(player * 0x66) + 36.0f;
 		if (g_playerBarQuads[player]->BeginBatch() >= 0) {
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_playerBarVertices[0].y = y;
 			g_playerBarVertices[0].colour = 0x96000000;
 			g_playerBarVertices[1].y = y + 102.0f;
@@ -292,10 +286,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 		row = 0;
 	}
 	if (g_playerBarQuads[player]->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		g_playerBarVertices[0].x = g_playerBarRects[row].x0;
 		float y = (float)(player * 0x66);
 		g_playerBarVertices[0].y = y + g_playerBarRects[row].y0;
@@ -324,10 +315,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 void CVersusTagSelect::DrawBackground() {
 	if (g_backgroundQuad->BeginBatch() >= 0) {
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
+		SET_TEXTURE(0, texIndex);
 		g_backgroundVertices[0].colour = 0xFFFFFFFF;
 		g_backgroundVertices[1].colour = 0xFFFFFFFF;
 		g_backgroundVertices[0].x = 0;
@@ -353,10 +341,7 @@ void CVersusTagSelect::DrawBackground() {
 void CVersusTagSelect::DrawMessageBox() {
 	if (g_messageBoxQuad->BeginBatch() >= 0) {
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
-		if (g_texIndexPerStage[0] != texIndex) {
-			g_texIndexPerStage[0] = texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-		}
+		SET_TEXTURE(0, texIndex);
 		g_messageBoxVertices[0].colour = 0xFFFFFFFF;
 		g_messageBoxVertices[1].colour = 0xFFFFFFFF;
 		g_messageBoxVertices[2].colour = 0xFFFFFFFF;
@@ -408,10 +393,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				float v = (selected * g_tagPictureSteps[i].y) + g_tagPictureStarts[i].y;
 
 				int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 4));
-				if (g_texIndexPerStage[0] != texIndex) {
-					g_texIndexPerStage[0] = texIndex;
-					g_pMGameGLInterface->setTextureByIndex(0, texIndex);
-				}
+				SET_TEXTURE(0, texIndex);
 				g_tagVertices[player][i][0].x = x;
 				g_tagVertices[player][i][0].y = y;
 				g_tagVertices[player][i][0].colour = 0xFFFFFFFF;
@@ -447,10 +429,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				x = g_tagPagePositions[i].x;
 				y = g_tagPagePositions[i].y;
 				y += player * 0x66;
-				if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + i])) {
-					g_texIndexPerStage[0] = g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + i]);
-					g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + i]));
-				}
+				SET_TEXTURE(0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + i]));
 				g_tagVertices[player][i][0].x = x;
 				g_tagVertices[player][i][0].y = y;
 				g_tagVertices[player][i][0].colour = 0xFFFFFFFF;
@@ -480,10 +459,7 @@ void CVersusTagSelect::DrawTags(int player) {
 			}
 			g_tagQuads[player * 5 + i]->EndBatch();
 			g_tagQuads[player * 5 + i]->DrawQuads(0xFFFFFFFF);
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
 	}

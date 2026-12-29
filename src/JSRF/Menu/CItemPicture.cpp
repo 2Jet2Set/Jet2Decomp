@@ -168,10 +168,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		if (owner->partFlags & eWINDOWPART_ITEM) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			g_pMGameGLInterface->SetDepthBias(-24.0f);
 			PushIdentityMatrix();
 			TranslateCoord(&this->offset);
@@ -248,10 +245,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 			g_lightStack.PopPart();
 			PopMatrix();
 			g_pMGameGLInterface->SetDepthBias(0.0f);
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		break;
 	case eDRAWPHASE_DEPTH1:

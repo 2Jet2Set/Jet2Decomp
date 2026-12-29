@@ -229,10 +229,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			break;
 		}
 		if (!(this->data.flags & RECORD_NO_FADE) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			if (this->alpha < 0xFF) {
 				this->shown->alphaOverride = (float)this->alpha * 0.003921569f;
 			} else {
@@ -241,13 +238,9 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		}
 		if (this->alpha >= 0xFF) {
 			if (this->data.flags & RECORD_BLENDED) {
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
-			} else if (g_alphaBlendEnabled != FALSE) {
-				g_alphaBlendEnabled = FALSE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(FALSE);
+				SET_ALPHA_BLEND(TRUE);
+			} else {
+				SET_ALPHA_BLEND(FALSE);
 			}
 		}
 		PushMatrix();
@@ -264,10 +257,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		if (!(this->data.flags & RECORD_NO_FADE) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
 			this->shown->alphaOverride = -1.0f;
 		}
-		if (g_alphaBlendEnabled != blend) {
-			g_alphaBlendEnabled = blend;
-			g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-		}
+		SET_ALPHA_BLEND(blend);
 		break;
 	case eDRAWPHASE_DEPTH1: {
 		PushMatrix();

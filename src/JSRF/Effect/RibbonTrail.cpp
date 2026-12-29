@@ -249,14 +249,8 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 			memcpy(out, g_scratchPad, i * 2 * sizeof(TrailVertex));
 			this->buffer->UnlockVertices();
 		}
-		if (g_lighting) {
-			g_lighting = FALSE;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->param.texKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->param.texKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->param.texKey));
-		}
+		SET_LIGHTING(FALSE);
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->param.texKey));
 		PushIdentityMatrix();
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);

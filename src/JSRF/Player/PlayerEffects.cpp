@@ -549,18 +549,9 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 				this->buffers[i]->UnlockVertices();
 			}
 		}
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_TEXTURE(0, -1);
+		SET_TEXTURE(1, -1);
+		SET_LIGHTING(FALSE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		for (UINT i = 0; i < 2; i++) {
@@ -570,10 +561,7 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 				this->buffers[i]->DrawTriangleStrip(this->counts[i] * 2 - 2);
 			}
 		}
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(TRUE);
-		}
+		SET_LIGHTING(TRUE);
 	}
 }
 
@@ -781,18 +769,9 @@ void CWallrideRibbon::DrawListDefault(unsigned phase) {
 				this->buffers[i]->UnlockVertices();
 			}
 		}
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_TEXTURE(0, -1);
+		SET_TEXTURE(1, -1);
+		SET_LIGHTING(FALSE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		g_pMGameGLInterface->setMaterial(7);
@@ -803,10 +782,7 @@ void CWallrideRibbon::DrawListDefault(unsigned phase) {
 				this->buffers[i]->DrawTriangleStrip(this->counts[i] * 2 - 2);
 			}
 		}
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(TRUE);
-		}
+		SET_LIGHTING(TRUE);
 	}
 }
 
@@ -888,27 +864,15 @@ inline void CFadingRibbon::DrawListDefault(unsigned phase) {
 			}
 			this->buffer->UnlockVertices();
 		}
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_TEXTURE(0, -1);
+		SET_TEXTURE(1, -1);
+		SET_LIGHTING(FALSE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawTriangleStrip(this->count * 2 - 2);
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(TRUE);
-		}
+		SET_LIGHTING(TRUE);
 	}
 }
 
@@ -961,27 +925,15 @@ inline void CFadingWallrideRibbon::DrawListDefault(unsigned phase) {
 			}
 			this->buffer->UnlockVertices();
 		}
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1, -1);
-		}
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(FALSE);
-		}
+		SET_TEXTURE(0, -1);
+		SET_TEXTURE(1, -1);
+		SET_LIGHTING(FALSE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawTriangleStrip(this->count * 2 - 2);
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(TRUE);
-		}
+		SET_LIGHTING(TRUE);
 	}
 }
 

@@ -5,7 +5,7 @@ CShockRing, the ring that CRobo drops.
 #ifndef SHOCKRING_HPP
 #define SHOCKRING_HPP
 
-#include "../Mission/CPaintModel.hpp" // CModel, g_lighting, g_texIndexPerStage
+#include "../Mission/CPaintModel.hpp" // CModel, SET_LIGHTING, SET_TEXTURE
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
 #include "../Files/EnemyFile.hpp"
 #include "CRobo.hpp" // CMissionObject, MakeShockRing

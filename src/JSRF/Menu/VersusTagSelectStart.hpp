@@ -9,7 +9,7 @@ CVersusTagCamera, the camera of the versus menu's tags, and the tables of CVersu
 #include <string.h>
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
-#include "../Core/CBatchBuffer.hpp"   // g_textureOps
+#include "../Core/CBatchBuffer.hpp"   // SET_TEXTURE_OP
 #include "CharacterGridMenu.hpp"   // CCharacterGrid::PlayMenuSound, CTrtSoundXbox::PlaySound, drawTextNow
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>

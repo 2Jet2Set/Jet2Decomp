@@ -60,14 +60,8 @@ void CLightBeams::Draw(unsigned phase) {
 		CSearchLight * node = static_cast<CSearchLight *>(first);
 		CActBase * player = g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		BOOL blend = g_alphaBlendEnabled;
-		if (g_lighting != 0) {
-			g_lighting = 0;
-			g_pMGameGLInterface->setLighting(0);
-		}
-		if (g_alphaBlendEnabled != 1) {
-			g_alphaBlendEnabled = 1;
-			g_pMGameGLInterface->setAlphaBlendEnabled(1);
-		}
+		SET_LIGHTING(FALSE);
+		SET_ALPHA_BLEND(TRUE);
 		LightSettings light = *g_lightStack.currentPart;
 		g_lightStack.PushPart();
 		g_pMGameGLInterface->setStencilEnable(1);
@@ -112,10 +106,7 @@ void CLightBeams::Draw(unsigned phase) {
 		g_pMGameGLInterface->SetDepthWriteEnable(1);
 		g_pMGameGLInterface->setStencilEnable(0);
 		g_lightStack.PopPart();
-		if (g_alphaBlendEnabled != blend) {
-			g_alphaBlendEnabled = blend;
-			g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-		}
+		SET_ALPHA_BLEND(blend);
 	}
 }
 

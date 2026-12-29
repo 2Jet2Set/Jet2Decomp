@@ -68,10 +68,7 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED2: {
 		BOOL lighting = g_lighting;
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(1);
-		}
+		SET_LIGHTING(TRUE);
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
@@ -124,10 +121,7 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 		g_lightStack.PopPart();
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		if (g_lighting != lighting) {
-			g_lighting = lighting;
-			g_pMGameGLInterface->setLighting(lighting);
-		}
+		SET_LIGHTING(lighting);
 		drawText(66.0f, 290.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveSettingsNames[g_Language.Get()][this->selected]);
 	}
 	case eDRAWPHASE_DEPTH2:

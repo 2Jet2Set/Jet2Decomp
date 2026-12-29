@@ -27,10 +27,7 @@ CVersusMenu::CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	part.ambient = 0;
 	g_lightStack.SetPart(&part);
 	g_lightStack.ApplyPartLights(0);
-	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-		g_textureOps[0] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-	}
+	SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	this->shownPage = 0;
 	this->previousPage = 0;

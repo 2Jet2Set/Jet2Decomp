@@ -654,10 +654,7 @@ void CMysteryTapeCollectView::DrawListFreezeCam(unsigned phase) {
 		g_lpActMan->DrawChildren();
 		break;
 	case eDRAWPHASE_CAMERA:
-		if (g_texIndex != -1) {
-			g_texIndex = -1;
-			g_pMGameGLInterface->setRenderTargetFromArray(-1);
-		}
+		SET_RENDER_TARGET(-1);
 		g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
 		LookAt(&this->cameraPosition, &this->cameraTarget, this->cameraRoll);

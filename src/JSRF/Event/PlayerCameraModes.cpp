@@ -114,25 +114,14 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			this->boostFrame = 0;
 			this->boostTextureInset = 0.0f;
 			this->boostAlpha = 0xFF;
-			if (g_texIndex != -1) {
-				g_texIndex = -1;
-				g_pMGameGLInterface->setRenderTargetFromArray(-1);
-			}
+			SET_RENDER_TARGET(-1);
 			g_pMGameGLInterface->setViewport(&this->m_Viewport);
 		} else {
 			this->boostFrame++;
 			if ((this->boostFrame & 1) == 0) {
-				int index = g_textureSlots.getTexIndex(this->boostTexture1);
-				if (g_texIndex != index) {
-					g_texIndex = g_textureSlots.getTexIndex(this->boostTexture1);
-					g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->boostTexture1));
-				}
+				SET_RENDER_TARGET(g_textureSlots.getTexIndex(this->boostTexture1));
 			} else {
-				int index = g_textureSlots.getTexIndex(this->boostTexture0);
-				if (g_texIndex != index) {
-					g_texIndex = g_textureSlots.getTexIndex(this->boostTexture0);
-					g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->boostTexture0));
-				}
+				SET_RENDER_TARGET(g_textureSlots.getTexIndex(this->boostTexture0));
 			}
 			g_lpActMan->ClearScreen();
 			g_pMGameGLInterface->setViewport(NULL);
@@ -189,26 +178,11 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			g_boostQuadVertices[3].v0 = 1.0f - this->boostTextureInset;
 			this->quadEntry = this->quadList->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_TEX2, &this->quadMesh, 0);
 			PushIdentityMatrix();
-			if (g_lighting != 0) {
-				g_lighting = 0;
-				g_pMGameGLInterface->setLighting(0);
-			}
-			if (g_specularEnable != 0) {
-				g_specularEnable = 0;
-				g_pMGameGLInterface->setSpecularEnable(0);
-			}
-			if (g_alphaBlendEnabled != 0) {
-				g_alphaBlendEnabled = 0;
-				g_pMGameGLInterface->setAlphaBlendEnabled(0);
-			}
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex((UINT)this->miscFile)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex((UINT)this->miscFile);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex((UINT)this->miscFile));
-			}
-			if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->boostTexture1)) {
-				g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->boostTexture1);
-				g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->boostTexture1));
-			}
+			SET_LIGHTING(FALSE);
+			SET_SPECULAR(FALSE);
+			SET_ALPHA_BLEND(FALSE);
+			SET_TEXTURE(0, g_textureSlots.getTexIndex((UINT)this->miscFile));
+			SET_TEXTURE(1, g_textureSlots.getTexIndex(this->boostTexture1));
 			if (g_lpMusashi->pixelShaders[9]->SelectPixelShader() >= 0) {
 				g_pMGameGLInterface->SetBumpEnvMatrix(1, (DWORD *)g_boostBumpMatrix);
 				g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 20.0f);
@@ -219,14 +193,8 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			}
 			PopMatrix();
 			PushIdentityMatrix();
-			if (g_lighting != 0) {
-				g_lighting = 0;
-				g_pMGameGLInterface->setLighting(0);
-			}
-			if (g_specularEnable != 0) {
-				g_specularEnable = 0;
-				g_pMGameGLInterface->setSpecularEnable(0);
-			}
+			SET_LIGHTING(FALSE);
+			SET_SPECULAR(FALSE);
 			if (this->boostFrame < 0x8C) {
 				this->boostAlpha = this->boostAlpha - 4;
 			} else {
@@ -243,68 +211,34 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			g_boostBlendVertices[2].colour = this->boostAlpha << 24 | 0xFFFFFF;
 			g_boostBlendVertices[3].colour = this->boostAlpha << 24 | 0xFFFFFF;
 			if (this->boostFrame == 1) {
-				if (g_alphaBlendEnabled != 0) {
-					g_alphaBlendEnabled = 0;
-					g_pMGameGLInterface->setAlphaBlendEnabled(0);
-				}
-			} else if (g_alphaBlendEnabled != 1) {
-				g_alphaBlendEnabled = 1;
-				g_pMGameGLInterface->setAlphaBlendEnabled(1);
+				SET_ALPHA_BLEND(FALSE);
+			} else {
+				SET_ALPHA_BLEND(TRUE);
 			}
 			this->quadBatch->SetDepth(1.45f, 1.0f);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
-			if (g_textureOps[0] != eTEXTUREOP_BLENDTEXTUREALPHA) {
-				g_textureOps[0] = eTEXTUREOP_BLENDTEXTUREALPHA;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_BLENDTEXTUREALPHA);
-			}
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->boostTexture0)) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->boostTexture0);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->boostTexture0));
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_BLENDTEXTUREALPHA);
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->boostTexture0));
+			SET_TEXTURE(1, -1);
 			this->quadBatch->DrawQuad(g_boostBlendVertices, 0);
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			PopMatrix();
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(1, -1);
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 		if ((this->overlay & 0xFF000000) != 0) {
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != 1) {
-				g_alphaBlendEnabled = 1;
-				g_pMGameGLInterface->setAlphaBlendEnabled(1);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			g_fadeOverlayQuad[0].colour = this->overlay;
 			g_fadeOverlayQuad[1].colour = this->overlay;
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(0, -1);
+			SET_TEXTURE(1, -1);
 			g_quadBatch->SetDepth(2.0f, 0);
 			g_quadBatch->DrawQuad(g_fadeOverlayQuad, 1);
 			g_quadBatch->SetDepth(5.0f, 0);
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 		}
 		g_lpActMan->DrawChildren();
 		break;

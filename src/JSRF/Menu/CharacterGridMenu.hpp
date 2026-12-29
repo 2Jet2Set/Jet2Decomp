@@ -8,7 +8,7 @@ menu's pages draw with them too.
 
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
-#include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
+#include "../Core/CBatchBuffer.hpp" // SET_TEXTURE
 #include <xtl.h>
 #include "../Hud/HudLayout.hpp"   // g_spriteOrigins
 

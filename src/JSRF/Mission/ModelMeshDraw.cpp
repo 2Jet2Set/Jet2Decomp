@@ -46,10 +46,7 @@ void DrawMeshWithMaterials(CModel * model, ModelMesh * mesh) {
 		ModelMeshPart * part = mesh->parts;
 		for (UINT i = 0; i < mesh->partCount; i++) {
 			g_objectCount++;
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			if (part->texture != -1) {
 				g_pMGameGLInterface->setMaterial(part->texture);
 			}
@@ -67,10 +64,7 @@ void DrawMeshTextured(CModel * model, ModelMesh * mesh) {
 		ModelMeshPart * part = mesh->parts;
 		for (UINT i = 0; i < mesh->partCount; i++) {
 			g_objectCount++;
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 			part++;
 		}
@@ -98,28 +92,16 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 			params[1] = (float)((material[1] >> 12) & 0xF) * (1.0f / 16.0f);
 			params[2] = (float)(material[1] & 0xF) * (1.0f / 16.0f);
 			params[3] = (float)((material[1] >> 4) & 0xF) * (1.0f / 16.0f);
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				if (model->flags & eMODELFLAG_LIT) {
-					if (g_lighting != TRUE) {
-						g_lighting = TRUE;
-						g_pMGameGLInterface->setLighting(TRUE);
-					}
+					SET_LIGHTING(TRUE);
 					g_pMGameGLInterface->setMaterial(part->texture);
 				}
 				model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
-				if (g_lighting != FALSE) {
-					g_lighting = FALSE;
-					g_pMGameGLInterface->setLighting(FALSE);
-				}
+				SET_LIGHTING(FALSE);
 			} else {
 				switch (mode & 7) {
 				case eMODELSHADER_MOVING: {
@@ -127,10 +109,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
 					float matrix[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					texCoordsChanged = TRUE;
 					if (mode == eMODELSHADER_MOVING) {
 						matrix[2] = (float)frame * step;
@@ -146,24 +125,12 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 				case eMODELSHADER_TOON: {
 					UINT stage = 1;
 					if (mode >= 8) {
-						if (g_textureOps[0] != g_materialTextureOps[blend]) {
-							g_textureOps[0] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(0, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != -1) {
-							g_texIndexPerStage[1] = -1;
-							g_pMGameGLInterface->setTextureByIndex(1, -1);
-						}
+						SET_TEXTURE_OP(0, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, -1);
 						stage = 0;
 					} else {
-						if (g_textureOps[1] != g_materialTextureOps[blend]) {
-							g_textureOps[1] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-							g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-							g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-						}
+						SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					}
 					params[3] += model->stage1VOffset;
 					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_CLAMP);
@@ -172,10 +139,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
 					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_WRAP);
-					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-						g_textureOps[0] = eTEXTUREOP_MODULATE;
-						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-					}
+					SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 					break;
 				}
 				case eMODELSHADER_NORMAL:
@@ -185,56 +149,29 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					UINT stage = 1;
 					if (mode >= 8) {
 						mode &= 7;
-						if (g_textureOps[0] != g_materialTextureOps[blend]) {
-							g_textureOps[0] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(0, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != -1) {
-							g_texIndexPerStage[1] = -1;
-							g_pMGameGLInterface->setTextureByIndex(1, -1);
-						}
+						SET_TEXTURE_OP(0, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, -1);
 						stage = 0;
 					} else {
-						if (g_textureOps[1] != g_materialTextureOps[blend]) {
-							g_textureOps[1] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-							g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-							g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-						}
+						SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					}
 					model->entryList->SetTextureTransformKind(stage, g_materialTextureOps[7 + mode]);
 					model->entryList->SetTextureTransform(stage, params);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
-					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-						g_textureOps[0] = eTEXTUREOP_MODULATE;
-						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-					}
+					SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 					break;
 				}
 				case eMODELSHADER_LIGHTAXES: {
 					UINT stage = 1;
 					if (mode >= 8) {
-						if (g_textureOps[0] != g_materialTextureOps[blend]) {
-							g_textureOps[0] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(0, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != -1) {
-							g_texIndexPerStage[1] = -1;
-							g_pMGameGLInterface->setTextureByIndex(1, -1);
-						}
+						SET_TEXTURE_OP(0, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, -1);
 						stage = 0;
 					} else {
-						if (g_textureOps[1] != g_materialTextureOps[blend]) {
-							g_textureOps[1] = g_materialTextureOps[blend];
-							g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-						}
-						if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-							g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-							g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-						}
+						SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+						SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					}
 					D3DVECTOR4 axes[2];
 					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, params[0]);
@@ -247,30 +184,22 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
 					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_WRAP);
-					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-						g_textureOps[0] = eTEXTUREOP_MODULATE;
-						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-					}
+					SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 					break;
 				}
 				case eMODELSHADER_PLAIN:
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
-							g_fogEnable = FALSE;
-							g_pMGameGLInterface->setFogEnable(FALSE);
+						if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
+							SET_FOG(FALSE);
 						}
 					}
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != fogEnable) {
-							g_fogEnable = fogEnable;
-							g_pMGameGLInterface->setFogEnable(fogEnable);
+						if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
+							SET_FOG(fogEnable);
 						}
 					}
 					break;
@@ -316,10 +245,7 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 		}
 		if (visible) {
 			g_objectCount++;
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 		}
 	}
@@ -337,10 +263,7 @@ void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 		context->SetShaderConstant(0xB, NULL, 2);
 		for (UINT i = 0; i < mesh->partCount; i++) {
 			g_objectCount++;
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			if (part->texture != -1) {
 				DWORD material;
 				float diffuse[4];
@@ -398,17 +321,11 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 			if (model->alphaOverride >= 0.0f) {
 				diffuse[3] = model->alphaOverride;
 			}
-			if (g_texIndexPerStage[0] != model->GetPartTexture(part->partTextureIndex)) {
-				g_texIndexPerStage[0] = model->GetPartTexture(part->partTextureIndex);
-				g_pMGameGLInterface->setTextureByIndex(0, model->GetPartTexture(part->partTextureIndex));
-			}
+			SET_TEXTURE(0, model->GetPartTexture(part->partTextureIndex));
 			CVertexShader * context;
 			material[1] &= 0xFFFFFF;
 			if (material[1] == 0xFFFFFF || material[1] == 0xFF0000) {
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE(1, -1);
 				context = contexts[eMODELSHADER_LIT];
 			} else {
 				switch (mode & 7) {
@@ -428,10 +345,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 						uv[5] = (float)frame * step;
 					}
 					context = contexts[eMODELSHADER_MOVING];
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					break;
 				}
 				case eMODELSHADER_TOON:
@@ -442,26 +356,14 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				case eMODELSHADER_POSITIONXY:
 				case eMODELSHADER_POSITIONXZ:
 					mode &= 7;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					context = contexts[mode];
 					break;
 				case eMODELSHADER_HIGHLIGHT:
 					mode = eMODELSHADER_HIGHLIGHT;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					context = contexts[eMODELSHADER_HIGHLIGHT];
 					context->SetShaderConstant(3, NULL, 0x40);
 					break;
@@ -482,28 +384,18 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					context = contexts[eMODELSHADER_LIGHTAXES];
 					g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 					stage1 = TRUE;
-					if (g_textureOps[1] != g_materialTextureOps[blend]) {
-						g_textureOps[1] = g_materialTextureOps[blend];
-						g_pMGameGLInterface->setTextureOps(1, g_materialTextureOps[blend]);
-					}
-					if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(model->stage1Key)) {
-						g_texIndexPerStage[1] = g_textureSlots.getTexIndex(model->stage1Key);
-						g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(model->stage1Key));
-					}
+					SET_TEXTURE_OP(1, g_materialTextureOps[blend]);
+					SET_TEXTURE(1, g_textureSlots.getTexIndex(model->stage1Key));
 					mode = eMODELSHADER_LIGHTAXES;
 					break;
 				}
 				case eMODELSHADER_PLAIN:
 					mode = eMODELSHADER_PLAIN;
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
+					SET_TEXTURE(1, -1);
 					if (blend > 0) {
 						g_pMGameGLInterface->SetBlendFunc(g_materialBlendFactors[blend][0], g_materialBlendFactors[blend][1]);
-						if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != FALSE) {
-							g_fogEnable = FALSE;
-							g_pMGameGLInterface->setFogEnable(FALSE);
+						if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
+							SET_FOG(FALSE);
 						}
 					}
 					context = contexts[eMODELSHADER_PLAIN];
@@ -529,9 +421,8 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				g_objectCount++;
 				if (mode == eMODELSHADER_PLAIN && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-					if ((blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) && g_fogEnable != fogEnable) {
-						g_fogEnable = fogEnable;
-						g_pMGameGLInterface->setFogEnable(fogEnable);
+					if (blend == eMATERIALBLEND_ADDCOLOUR || blend == eMATERIALBLEND_ADDALPHA) {
+						SET_FOG(fogEnable);
 					}
 				}
 				context->ClearShaderHandle();

@@ -112,18 +112,9 @@ void CSoulNumber::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED2:
 			if (((CMissionWindow *)owner)->partFlags & eWINDOWPART_SOULNUMBER) {
 				BOOL blend = g_alphaBlendEnabled;
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
-				if (g_texIndexPerStage[0] != this->texIndex) {
-					g_texIndexPerStage[0] = this->texIndex;
-					g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
-				}
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_ALPHA_BLEND(TRUE);
+				SET_TEXTURE(0, this->texIndex);
+				SET_TEXTURE(1, -1);
 				if (this->quad->BeginBatch() >= 0) {
 					for (int i = 0; i < 3; i++) {
 						this->vertices[0].colour = colour;
@@ -165,10 +156,7 @@ void CSoulNumber::DrawListDefault(unsigned phase) {
 					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);
 				}
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 			break;
 		case eDRAWPHASE_DEPTH1:

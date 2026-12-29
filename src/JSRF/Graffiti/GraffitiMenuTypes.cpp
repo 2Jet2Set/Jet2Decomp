@@ -1133,22 +1133,10 @@ void CGraffitiCreator::DrawScene() {
 		}
 	}
 	if (g_pMGameGLInterface->BeginScene() >= 0) {
-		if (g_alphaBlendEnabled != 1) {
-			g_alphaBlendEnabled = 1;
-			g_pMGameGLInterface->setAlphaBlendEnabled(1);
-		}
-		if (g_lighting != 1) {
-			g_lighting = 1;
-			g_pMGameGLInterface->setLighting(1);
-		}
-		if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-			g_textureOps[0] = eTEXTUREOP_MODULATE;
-			g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-		}
-		if (g_textureOps[1] != eTEXTUREOP_DISABLE) {
-			g_textureOps[1] = eTEXTUREOP_DISABLE;
-			g_pMGameGLInterface->setTextureOps(1, eTEXTUREOP_DISABLE);
-		}
+		SET_ALPHA_BLEND(TRUE);
+		SET_LIGHTING(TRUE);
+		SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
+		SET_TEXTURE_OP(1, eTEXTUREOP_DISABLE);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		g_pMGameGLInterface->setRenderTargetFromArray(-1);
 		g_pMGameGLInterface->setViewport(NULL);
@@ -1197,10 +1185,7 @@ void CGraffitiCreator::DrawScene() {
 					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_LIT, FALSE);
 					menu->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->wallModels[i]->Draw(0, 0);
-					if (g_texIndexPerStage[0] != -1) {
-						g_texIndexPerStage[0] = -1;
-						g_pMGameGLInterface->setTextureByIndex(0, -1);
-					}
+					SET_TEXTURE(0, -1);
 					g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 				}
 				menu->wallModels[i]->entryList->ResetTextureTransform(0);
@@ -1436,10 +1421,7 @@ void CGraffitiCreator::DrawPage() {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		this->RenderLetteringPage();
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		return;
@@ -1447,10 +1429,7 @@ void CGraffitiCreator::DrawPage() {
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		this->RenderPaintPage();
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		return;
@@ -1601,10 +1580,7 @@ void CGraffitiCreator::DrawSavePage() {
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			menu->RenderPictureUnlit(this->pickedSize);
 			menu->DrawPreviewQuadWithAlpha(this->pickedSize, menu->tagFade);
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
@@ -1632,10 +1608,7 @@ void CGraffitiCreator::DrawSavePage() {
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				menu->RenderPictureUnlit(this->pickedSize);
 				menu->DrawPreviewQuadWithMenuAlpha(this->pickedSize);
-				if (g_texIndexPerStage[0] != -1) {
-					g_texIndexPerStage[0] = -1;
-					g_pMGameGLInterface->setTextureByIndex(0, -1);
-				}
+				SET_TEXTURE(0, -1);
 				g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 			}
@@ -1653,14 +1626,8 @@ void CGraffitiCreator::DrawSavePage() {
 void CGraffitiCreator::RenderPaintPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_lighting != 1) {
-		g_lighting = 1;
-		g_pMGameGLInterface->setLighting(TRUE);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(TRUE);
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
@@ -1670,10 +1637,7 @@ void CGraffitiCreator::RenderPaintPage() {
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(0xFFFFFFFF);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
@@ -1698,14 +1662,8 @@ void CGraffitiCreator::RenderPaintPage() {
 void CGraffitiCreator::RenderLetteringPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
-	if (g_lighting != 0) {
-		g_lighting = 0;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(FALSE);
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
@@ -1715,10 +1673,7 @@ void CGraffitiCreator::RenderLetteringPage() {
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(0xFFFFFFFF);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();

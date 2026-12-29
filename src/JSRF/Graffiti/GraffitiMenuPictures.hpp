@@ -8,8 +8,8 @@ What GraffitiMenuPictures.cpp needs: the quads and the sizes of the pictures by 
 #include <string.h>
 #include "../Event/Action.hpp"
 #include "../Event/CFadeManager.hpp"
-#include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage, rint (CModel)
-#include "../Core/CBatchBuffer.hpp" // g_textureOps
+#include "../Mission/RacePathManager.hpp" // SET_LIGHTING, SET_ALPHA_BLEND, SET_TEXTURE, rint (CModel)
+#include "../Core/CBatchBuffer.hpp" // SET_TEXTURE_OP
 #include "../../MUSASHI/MMatrix.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 #include "../Hud/CTextRenderer.hpp"

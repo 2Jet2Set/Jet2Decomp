@@ -493,10 +493,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 	}
 	this->brushSurface->Unlock();
 	if (g_brushCursorQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->brushKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->brushKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->brushKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->brushKey));
 		int zoom = this->zoom;
 		float low = g_cursorMinOffset[this->brushSize] * g_cursorZoomScales[zoom];
 		float reach = g_cursorReach[this->brushSize] * g_cursorZoomScales[zoom];
@@ -579,10 +576,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 // Draws the canvas over the whole picture.
 void CGraffitiMenu::DrawEditorPicture() {
 	if (g_editorPictureQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->canvasKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->canvasKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->canvasKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->canvasKey));
 		this->canvasVertices[0].x = 0;
 		this->canvasVertices[0].y = 0;
 		this->canvasVertices[0].specular = 0;
@@ -619,10 +613,7 @@ void CGraffitiMenu::DrawEditorPicture() {
 // Draws the background of the canvas over the whole picture.
 void CGraffitiMenu::DrawCanvasBackground() {
 	if (g_canvasBackgroundQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[0])) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[0]);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
 		this->canvasBackgroundVertices[0].x = 0;
 		this->canvasBackgroundVertices[0].y = 0;
 		this->canvasBackgroundVertices[0].colour = 0xFFFFFFFF;
@@ -662,20 +653,11 @@ void CGraffitiMenu::DrawPictureBackground(int index) {
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
 		if (index == 0) {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[1])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[1]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[1]));
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->backgroundTextures[1]));
 		} else if (index == 1) {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[2])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[2]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[2]));
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->backgroundTextures[2]));
 		} else {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[0])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[0]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
-			}
+			SET_TEXTURE(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
 		}
 		g_pictureBackgroundVertices[index][0].x = x;
 		g_pictureBackgroundVertices[index][0].y = y;

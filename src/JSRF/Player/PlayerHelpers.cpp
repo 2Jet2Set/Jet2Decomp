@@ -1055,10 +1055,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			}
 			if (this->modelVisible) {
 				BOOL blend = g_alphaBlendEnabled;
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
+				SET_ALPHA_BLEND(TRUE);
 				for (UINT i = 0; i < 10; i++) {
 					if (this->partObjects[i] != NULL && this->parts[i].shown) {
 						CLayeredModel * m = (CLayeredModel *)this->partObjects[i]->model;
@@ -1081,10 +1078,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 						this->SetModelColour(this->partObjects[i]->model->wholeMesh, (DWORD)-1);
 					}
 				}
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 			if (this->throwPending == 0 && this->heldItem == ITEM_BALL) {
 				PushMatrix();
@@ -1094,10 +1088,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				PopMatrix();
 			}
 			BOOL blend = g_alphaBlendEnabled;
-			if (g_alphaBlendEnabled != TRUE) {
-				g_alphaBlendEnabled = TRUE;
-				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-			}
+			SET_ALPHA_BLEND(TRUE);
 			TransformVertex(&pts[2], &g_lpActMan->m_pCurrentDraw->lastCameraTarget);
 			TransformVertex(&pts[3], &pts[3]);   // never set, and not read again
 			float dist = vDist(&pts[2], &g_lpActMan->m_pCurrentDraw->cameraTarget);
@@ -1140,10 +1131,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				this->gizaModel->alphaOverride = 1.0f;
 				this->SetModelColour(this->gizaModel->wholeMesh, (DWORD)-1);
 			}
-			if (g_alphaBlendEnabled != blend) {
-				g_alphaBlendEnabled = blend;
-				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-			}
+			SET_ALPHA_BLEND(blend);
 			break;
 		}
 		case eDRAWPHASE_SORTED3:

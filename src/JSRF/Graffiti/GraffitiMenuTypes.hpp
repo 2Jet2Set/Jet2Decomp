@@ -10,8 +10,8 @@ What the files of the tag editor need: its quads, tables and texts.
 #include "../Files/SaveData.hpp"
 #include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
-#include "../Mission/RacePathManager.hpp"   // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage
-#include "../Core/CBatchBuffer.hpp"   // g_textureOps
+#include "../Mission/RacePathManager.hpp"   // SET_LIGHTING, SET_ALPHA_BLEND, SET_TEXTURE
+#include "../Core/CBatchBuffer.hpp"   // SET_TEXTURE_OP
 #include "GraffitiCamera.hpp"   // CGraffitiCamera (the camera of the menu scene)
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MGameGL.hpp"   // TextureDesc

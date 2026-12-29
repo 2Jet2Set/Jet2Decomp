@@ -68,10 +68,7 @@ void CFadeManager::DrawListDefault(unsigned) {
 	if (this->m_dwCurrentColour & 0xFF000000) {
 		g_fadeManagerQuad[0].colour = this->m_dwCurrentColour;
 		g_fadeManagerQuad[1].colour = this->m_dwCurrentColour;
-		if (g_texIndexPerStage[0] != -1) {
-			g_texIndexPerStage[0] = -1;
-			g_pMGameGLInterface->setTextureByIndex(0, -1);
-		}
+		SET_TEXTURE(0, -1);
 		g_quadBatch->SetDepth(1.0f, 0);
 		g_quadBatch->DrawQuad(g_fadeManagerQuad, 1);
 		g_quadBatch->SetDepth(5.0f, 0);

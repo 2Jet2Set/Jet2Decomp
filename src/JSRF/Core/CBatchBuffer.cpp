@@ -105,39 +105,24 @@ inline int TextureIndex(BatchTexture * tex) {
 }
 
 inline void SetTextureOps(UINT stage) {
-	if (g_textureOps[stage] != eTEXTUREOP_MODULATE) {
-		g_textureOps[stage] = eTEXTUREOP_MODULATE;
-		g_pMGameGLInterface->setTextureOps(stage, eTEXTUREOP_MODULATE);
-	}
+	SET_TEXTURE_OP(stage, eTEXTUREOP_MODULATE);
 }
 
-#define SET_TEXTURE(stage, tex) \
-	if (g_texIndexPerStage[stage] != TextureIndex(tex)) { \
-		g_texIndexPerStage[stage] = TextureIndex(tex); \
-		g_pMGameGLInterface->setTextureByIndex(stage, TextureIndex(tex)); \
-	}
-
 inline void ClearTexture(UINT stage) {
-	if (g_texIndexPerStage[stage] != -1) {
-		g_texIndexPerStage[stage] = -1;
-		g_pMGameGLInterface->setTextureByIndex(stage, -1);
-	}
+	SET_TEXTURE(stage, -1);
 }
 
 // Address: 0x00042EE0
 // Status: matching
 void BatchDrawRecord::DrawBatch() {
-	if (g_lighting != FALSE) {
-		g_lighting = FALSE;
-		g_pMGameGLInterface->setLighting(FALSE);
-	}
+	SET_LIGHTING(FALSE);
 	SetTextureOps(1);
 	SetTextureOps(2);
 	SetTextureOps(3);
-	SET_TEXTURE(0, this->texture)
-	SET_TEXTURE(1, this->texture)
-	SET_TEXTURE(2, this->texture)
-	SET_TEXTURE(3, this->texture)
+	SET_TEXTURE(0, TextureIndex(this->texture));
+	SET_TEXTURE(1, TextureIndex(this->texture));
+	SET_TEXTURE(2, TextureIndex(this->texture));
+	SET_TEXTURE(3, TextureIndex(this->texture));
 
 	CVertexShader * a = g_lpMusashi->batchShader;
 	CPixelShader * b = g_lpMusashi->pixelShaders[8];

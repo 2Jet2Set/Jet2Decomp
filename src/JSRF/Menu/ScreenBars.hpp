@@ -6,7 +6,7 @@ CScreenBars, two bars that slide in from the top and the bottom of the screen an
 #define SCREENBARS_HPP
 
 #include "../Event/Action.hpp"
-#include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
+#include "../Core/CBatchBuffer.hpp" // SET_TEXTURE
 #include "../../MUSASHI/MMath.hpp"
 
 // A vertex of the bars as the quad batch draws it

@@ -67,14 +67,8 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED2: {
-		if (g_texIndexPerStage[0] != this->texIndex) {
-			g_texIndexPerStage[0] = this->texIndex;
-			g_pMGameGLInterface->setTextureByIndex(0,this->texIndex);
-		}
-		if (g_texIndexPerStage[1] != -1) {
-			g_texIndexPerStage[1] = -1;
-			g_pMGameGLInterface->setTextureByIndex(1,-1);
-		}
+		SET_TEXTURE(0, this->texIndex);
+		SET_TEXTURE(1, -1);
 		if (this->state >= STATE_ROWS_TURN) {
 			this->quad->SetDepth(1.4f,0.0f);
 			for (int i=0;i<this->count;i++) {

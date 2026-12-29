@@ -95,14 +95,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
-			if (g_texIndexPerStage[0] != this->texIndex) {
-				g_texIndexPerStage[0] = this->texIndex;
-				g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(0, this->texIndex);
+			SET_TEXTURE(1, -1);
 			if (this->quad->BeginBatch() >= 0) {
 				int i;
 				int * digit;
@@ -113,10 +107,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				}
 				origin[1] = origin[1] + this->yOffset;
 				BOOL blend = g_alphaBlendEnabled;
-				if (g_alphaBlendEnabled != TRUE) {
-					g_alphaBlendEnabled = TRUE;
-					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-				}
+				SET_ALPHA_BLEND(TRUE);
 				for (i = 0; i < 4; i++) {
 					this->glyph[i].colour = this->colour;
 					this->glyph[i].specular = this->colour;
@@ -245,10 +236,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				this->saved = this->quad->EndBatch();
 				this->quad->SetDepth(1.4f, 0.0f);
 				this->quad->DrawQuads(this->saved);
-				if (g_alphaBlendEnabled != blend) {
-					g_alphaBlendEnabled = blend;
-					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-				}
+				SET_ALPHA_BLEND(blend);
 			}
 			break;
 		case eDRAWPHASE_DEPTH1:

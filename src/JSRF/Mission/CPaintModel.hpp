@@ -6,7 +6,7 @@ The loaders of the enemy, player and event files make them.
 #ifndef CPAINTMODEL_HPP
 #define CPAINTMODEL_HPP
 
-#include "RacePathManager.hpp" // CModel, g_lighting, g_texIndexPerStage and friends
+#include "RacePathManager.hpp" // CModel, SET_LIGHTING, SET_TEXTURE and friends
 #include <xtl.h>
 
 // A model that is drawn as if painted (vtable 0x001CA5A8)

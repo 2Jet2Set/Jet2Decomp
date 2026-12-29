@@ -301,10 +301,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE2:
 	case eDRAWPHASE_SORTED2: {
 		BOOL blend = g_alphaBlendEnabled;
-		if (g_alphaBlendEnabled != TRUE) {
-			g_alphaBlendEnabled = TRUE;
-			g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-		}
+		SET_ALPHA_BLEND(TRUE);
 		g_pMGameGLInterface->SetDepthBias(-22.0f);
 		PushIdentityMatrix();
 		TranslateCoord(&this->position);
@@ -338,14 +335,8 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 				badge->icon->Draw(NULL, 0.0f);
 				PopMatrix();
 				if (this->quad != NULL) {
-					if (g_texIndexPerStage[1] != -1) {
-						g_texIndexPerStage[1] = -1;
-						g_pMGameGLInterface->setTextureByIndex(1, -1);
-					}
-					if (g_texIndexPerStage[0] != this->texIndex) {
-						g_texIndexPerStage[0] = this->texIndex;
-						g_pMGameGLInterface->setTextureByIndex(0, this->texIndex);
-					}
+					SET_TEXTURE(1, -1);
+					SET_TEXTURE(0, this->texIndex);
 					if (this->quad->BeginBatch() >= 0) {
 						float x = TO_PIXELS(badge->platePosition.x);
 						float y = -TO_PIXELS(badge->platePosition.y);
@@ -396,10 +387,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		g_lightStack.PopPart();
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		if (g_alphaBlendEnabled != blend) {
-			g_alphaBlendEnabled = blend;
-			g_pMGameGLInterface->setAlphaBlendEnabled(blend);
-		}
+		SET_ALPHA_BLEND(blend);
 		break;
 	}
 	case eDRAWPHASE_DEPTH1:

@@ -479,6 +479,11 @@ function returns after it.
   the original's shift of the bit, and an `if` around the set doesn't match. In ParsePeopleDat (0x30F20) and
   ParsePlayerDat (0x31950) the macro at every flag puts the read of the next flag ahead of the test before it. The
   constructor of CStageObjectSet (0xB4FD0) clears flags without it.
+- The drawing state is set through one macro for each part of it: `SET_TEXTURE(stage, index)`, `SET_TEXTURE_OP`,
+  `SET_LIGHTING`, `SET_ALPHA_BLEND`, `SET_SPECULAR`, `SET_FOG` and `SET_RENDER_TARGET` in CBatchBuffer.hpp. A variable
+  holds what the device is set to, and the macro tests it, sets it and calls the device. Where the value is a call, the
+  original makes the call three times (CHomingTrail::DrawListDefault, 0xD02F0, looks the same texture up for the test,
+  for the variable and for the device); an inline's parameter would hold the first.
 - A helper is plain `inline`, and most helpers match that way. `__forceinline` is used only where the compiler would
   otherwise leave a helper out of line, and a forced one is a stand-in, because no habit of the game explains it. The
   compiler expands a helper at the first calls in a function and calls it once that function's allowance is used up. So

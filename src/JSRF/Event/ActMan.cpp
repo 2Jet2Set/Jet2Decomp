@@ -159,10 +159,7 @@ void CActMan::ActionExec() {
 // The helpers below draw by the state the game is in.
 
 static inline void setAlphaBlendOn() {
-	if (g_alphaBlendEnabled != TRUE) {
-		g_alphaBlendEnabled = TRUE;
-		g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
-	}
+	SET_ALPHA_BLEND(TRUE);
 }
 
 static inline void drawListByMode(CActMan * lpMan, CActBase * lpAct, unsigned phase) {
@@ -250,18 +247,14 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 	this->m_lplpDrawSortPtr = &g_lpActMan->m_lpDrawSortRoot;
 
 	for (UINT i = 0; i < 14; i++) {
-		if (g_specularEnable != FALSE) {
-			g_specularEnable = FALSE;
-			g_pMGameGLInterface->setSpecularEnable(FALSE);
-		}
+		SET_SPECULAR(FALSE);
 		if (drawFuncArgs[i].flagFilterAny &
 		    (eACTFLAG_BLENDED1 | eACTFLAG_SORTED1 | eACTFLAG_AFTERSORTED1 |
 		     eACTFLAG_BLENDED2 | eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2 |
 		     eACTFLAG_BLENDED3 | eACTFLAG_SORTED3 | eACTFLAG_AFTERSORTED3)) {
 			setAlphaBlendOn();
-		} else if (g_alphaBlendEnabled != FALSE) {
-			g_alphaBlendEnabled = FALSE;
-			g_pMGameGLInterface->setAlphaBlendEnabled(FALSE);
+		} else {
+			SET_ALPHA_BLEND(FALSE);
 		}
 
 		if (drawFuncArgs[i].flagFilterAny & (eACTFLAG_SHADOW1 | eACTFLAG_SHADOW2)) {
@@ -269,10 +262,7 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 			// with ?: or if and else this compiles differently
 			if (!((lpPlayDemo == NULL && this->m_bDrawShadows) ||
 			      (lpPlayDemo != NULL && this->m_bDrawDemoShadows))) continue;
-			if (g_lighting != FALSE) {
-				g_lighting = FALSE;
-				g_pMGameGLInterface->setLighting(FALSE);
-			}
+			SET_LIGHTING(FALSE);
 			if (g_lightBasePtr == NULL) continue;
 
 			if (drawFuncArgs[i].flagFilterAny & eACTFLAG_SHADOW1)
@@ -310,14 +300,8 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 			}
 
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
-			if (g_texIndexPerStage[1] != -1) {
-				g_texIndexPerStage[1] = -1;
-				g_pMGameGLInterface->setTextureByIndex(1, -1);
-			}
+			SET_TEXTURE(0, -1);
+			SET_TEXTURE(1, -1);
 
 			if (drawFuncArgs[i].flagFilterAny & eACTFLAG_SHADOW1) {
 				if (g_lightBasePtr->shadowColour1 == g_lightBasePtr->shadowColour2 &&
@@ -343,10 +327,7 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_KEEP, D3DCMP_NEVER, 1);
 			}
 		} else {
-			if (g_lighting != TRUE) {
-				g_lighting = TRUE;
-				g_pMGameGLInterface->setLighting(TRUE);
-			}
+			SET_LIGHTING(TRUE);
 			setAlphaBlendOn();
 			if (bTranslated) {
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
@@ -713,10 +694,7 @@ void CActMan::drawCameras() {
 		}
 
 		if (bDrewFirst) {
-			if (g_texIndex != -1) {
-				g_texIndex = -1;
-				g_pMGameGLInterface->setRenderTargetFromArray(-1);
-			}
+			SET_RENDER_TARGET(-1);
 			g_pMGameGLInterface->setClearColour(this->m_BgColor);
 			g_pMGameGLInterface->setViewport(NULL);
 			g_pMGameGLInterface->clear(0xffffffff);
@@ -746,10 +724,7 @@ void CActMan::drawCameras() {
 		}
 		this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpDrawNext;
 	}
-	if (g_texIndex != -1) {
-		g_texIndex = -1;
-		g_pMGameGLInterface->setRenderTargetFromArray(-1);
-	}
+	SET_RENDER_TARGET(-1);
 
 	if (g_pMGameGLInterface->BeginScene() < 0) return;
 
@@ -786,10 +761,7 @@ void CActMan::drawCameras() {
 	if (nSorted > 0) {
 		g_pMGameGLInterface->clear(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
 		BOOL bFog = g_fogEnable;
-		if (g_fogEnable != FALSE) {
-			g_fogEnable = FALSE;
-			g_pMGameGLInterface->setFogEnable(FALSE);
-		}
+		SET_FOG(FALSE);
 		this->m_pCurrentDraw = (CDrawBase *)g_lpActMan->m_lpDrawSortRoot;
 		while (this->m_pCurrentDraw != NULL) {
 			this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
@@ -808,10 +780,7 @@ void CActMan::drawCameras() {
 			}
 			this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpZSort;
 		}
-		if (g_fogEnable != bFog) {
-			g_fogEnable = bFog;
-			g_pMGameGLInterface->setFogEnable(bFog);
-		}
+		SET_FOG(bFog);
 	}
 
 	if (this->m_lpDrawRoot != NULL) {
@@ -909,23 +878,11 @@ void CActMan::RunFrame() {
 		this->draw();
 
 		if (this->m_bDrawProfilingInfo) {
-			if (g_texIndex != -1) {
-				g_texIndex = -1;
-				g_pMGameGLInterface->setRenderTargetFromArray(-1);
-			}
+			SET_RENDER_TARGET(-1);
 			if (g_pMGameGLInterface->BeginScene() >= 0) {
-				if (g_textureOps[0] != eTEXTUREOP_MODULATECOLOUR) {
-					g_textureOps[0] = eTEXTUREOP_MODULATECOLOUR;
-					g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATECOLOUR);
-				}
-				if (g_texIndexPerStage[0] != -1) {
-					g_texIndexPerStage[0] = -1;
-					g_pMGameGLInterface->setTextureByIndex(0, -1);
-				}
-				if (g_texIndexPerStage[1] != -1) {
-					g_texIndexPerStage[1] = -1;
-					g_pMGameGLInterface->setTextureByIndex(1, -1);
-				}
+				SET_TEXTURE_OP(0, eTEXTUREOP_MODULATECOLOUR);
+				SET_TEXTURE(0, -1);
+				SET_TEXTURE(1, -1);
 				g_lpTimesNewRoman->drawFormat(0x32, 300,   "Object=%d", g_objectCount);
 				g_objectCount = 0;
 				g_lpTimesNewRoman->drawFormat(0x32, 0x140, "Fps=%d", this->m_PerfCounters.fps);
@@ -933,10 +890,7 @@ void CActMan::RunFrame() {
 				g_lpTimesNewRoman->drawFormat(0x32, 0x168, "Tpf=%d", this->m_PerfCounters.frameTriangleCnt);
 				g_lpTimesNewRoman->drawFormat(0x32, 0x17C, "Exec =%dus", this->m_ExecPerfCount.QuadPart);
 				g_lpTimesNewRoman->drawFormat(0x32, 400,   "Draw =%dus", this->m_DrawPerfCount.QuadPart);
-				if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-					g_textureOps[0] = eTEXTUREOP_MODULATE;
-					g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-				}
+				SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 				DrawDebugExtras();
 				g_pMGameGLInterface->EndScene();
 			}

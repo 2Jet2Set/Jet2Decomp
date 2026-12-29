@@ -92,14 +92,8 @@ void CGraffitiMenu::SaveCanvas(int index) {
 // thumbnail and the whole of it.
 void CGraffitiMenu::CapturePicture(int index) {
 	WORD * pixels;
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(1);
-	}
-	if (g_lighting != 1) {
-		g_lighting = 1;
-		g_pMGameGLInterface->setLighting(1);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(TRUE);
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->renderKey)) >= 0) {
 		D3DRECT rect;
 		rect.x1 = 0;
@@ -115,17 +109,11 @@ void CGraffitiMenu::CapturePicture(int index) {
 		rect.y1 = 1;
 		g_pMGameGLInterface->setViewport(&rect);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			this->DrawEditorPicture();
-			if (g_texIndexPerStage[0] != -1) {
-				g_texIndexPerStage[0] = -1;
-				g_pMGameGLInterface->setTextureByIndex(0, -1);
-			}
+			SET_TEXTURE(0, -1);
 			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			this->DrawLayer();
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
@@ -204,10 +192,7 @@ void CGraffitiMenu::DrawPreviewQuad(int index, D3DCOLOR colour) {
 	CQuadBatch * quads = g_previewQuads[index];
 	float v = g_picturePositions[index].y;
 	if (quads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->pictureKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->pictureKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->pictureKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->pictureKey));
 		g_previewVertices[0].x = g_previewPlaces[index].x;
 		g_previewVertices[0].y = g_previewPlaces[index].y;
 		g_previewVertices[0].colour = colour;
@@ -307,10 +292,7 @@ void CGraffitiMenu::RestoreTagPixels(int backupIndex) {
 // Draws the tag of this size.
 void CGraffitiMenu::DrawTagQuad(int index, int customIndex, int unused) {
 	if (g_tagQuad->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->tagKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->tagKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->tagKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->tagKey));
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
 		g_tagQuadVertices[0].x = x;
@@ -348,10 +330,7 @@ void CGraffitiMenu::DrawTagQuad(int index, int customIndex, int unused) {
 // Status: matching
 void CGraffitiMenu::DrawPlainTagQuad(int index) {
 	if (g_tagQuad->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->tagKey)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->tagKey);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->tagKey));
-		}
+		SET_TEXTURE(0, g_textureSlots.getTexIndex(this->tagKey));
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
 		g_tagQuadVertices[0].x = x;
@@ -389,14 +368,8 @@ void CGraffitiMenu::DrawPlainTagQuad(int index) {
 // Status: matching
 // Draws the tag of this size and its letters into the texture of the previews.
 void CGraffitiMenu::RenderPicture(int index) {
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(1);
-	}
-	if (g_lighting != 1) {
-		g_lighting = 1;
-		g_pMGameGLInterface->setLighting(1);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(TRUE);
 	float u = g_picturePositions[index].x;
 	float v = g_picturePositions[index].y;
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey)) >= 0) {
@@ -409,10 +382,7 @@ void CGraffitiMenu::RenderPicture(int index) {
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			g_pMGameGLInterface->setClearColour(0);
 			g_pMGameGLInterface->clear(0xFFFFFFFF);
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);
 			if (this->tags[0].selected[index] >= 500) {
@@ -432,14 +402,8 @@ void CGraffitiMenu::RenderPicture(int index) {
 // Status: matching
 // The same without a clear and without lighting.
 void CGraffitiMenu::RenderPictureUnlit(int index) {
-	if (g_alphaBlendEnabled != 1) {
-		g_alphaBlendEnabled = 1;
-		g_pMGameGLInterface->setAlphaBlendEnabled(1);
-	}
-	if (g_lighting != 0) {
-		g_lighting = 0;
-		g_pMGameGLInterface->setLighting(0);
-	}
+	SET_ALPHA_BLEND(TRUE);
+	SET_LIGHTING(FALSE);
 	float u = g_picturePositions[index].x;
 	float v = g_picturePositions[index].y;
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey)) >= 0) {
@@ -451,10 +415,7 @@ void CGraffitiMenu::RenderPictureUnlit(int index) {
 		g_pMGameGLInterface->setViewport(&rect);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			g_pMGameGLInterface->clear(0xFFFFFFFF);
-			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
-				g_textureOps[0] = eTEXTUREOP_MODULATE;
-				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
-			}
+			SET_TEXTURE_OP(0, eTEXTUREOP_MODULATE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);
 			if (this->tags[0].selected[index] >= 500) {
