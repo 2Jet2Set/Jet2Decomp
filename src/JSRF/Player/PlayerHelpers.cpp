@@ -27,24 +27,9 @@ expand them, and the object still holds each one for its callers elsewhere.
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// The graphics settings by number, and GS_LERP, which takes v from the range (n, x) to the range (nv, xv), in
-// place.
-#define GS(x) g_graphicsSettings.getGraphicsSetting((eGRAPHICSSETTINGTYPE)(x))
+// A graphics setting, and GS_LERP, which takes v from the range (n, x) to the range (nv, xv), in place.
+#define GS(x) g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x)
 #define GS_LERP(v, n, x, nv, xv) { v -= GS(n); v /= GS(x) - GS(n); v = v * (GS(xv) - GS(nv)) + GS(nv); }
-enum {
-	GST_GIZA_CAMZ_ND     = 58,
-	GST_GIZA_CAMZ_XD     = 59,
-	GST_GIZA_CAMZ_NR     = 60,
-	GST_GIZA_CAMZ_XR     = 61,
-	GST_GIZA_CAMTRT_ND   = 63,
-	GST_GIZA_CAMTRT_XD   = 64,
-	GST_GIZA_CAMTRT_NR   = 65,
-	GST_GIZA_CAMTRT_XR   = 66,
-	GST_GIZA_CAMANG_XA   = 68,
-	GST_GIZA_CAMANG_NR   = 69,
-	GST_GIZA_CAMANG_XR   = 70,
-	GST_GIZA_MESH        = 71
-};
 
 // Scales a vector in place; s is worked out for each component.
 #define VSCALE(v, s) { (v).x = (v).x * (s); (v).y = (v).y * (s); (v).z = (v).z * (s); }
@@ -1119,33 +1104,33 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			TransformVertex((float *)&pts[2], g_lpActMan->m_pCurrentDraw->lastCameraTarget);
 			TransformVertex((float *)&pts[3], (float *)&pts[3]);   // never set, and not read again
 			float dist = vDist(&pts[2], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget);
-			if (dist < GS(GST_GIZA_CAMTRT_ND)) {
-				dist = GS(GST_GIZA_CAMTRT_NR);
-			} else if (dist > GS(GST_GIZA_CAMTRT_XD)) {
-				dist = GS(GST_GIZA_CAMTRT_XR);
+			if (dist < GS(GIZA_CAMTRT_ND)) {
+				dist = GS(GIZA_CAMTRT_NR);
+			} else if (dist > GS(GIZA_CAMTRT_XD)) {
+				dist = GS(GIZA_CAMTRT_XR);
 			} else {
-				GS_LERP(dist, GST_GIZA_CAMTRT_ND, GST_GIZA_CAMTRT_XD, GST_GIZA_CAMTRT_NR, GST_GIZA_CAMTRT_XR);
+				GS_LERP(dist, GIZA_CAMTRT_ND, GIZA_CAMTRT_XD, GIZA_CAMTRT_NR, GIZA_CAMTRT_XR);
 			}
 			D3DVECTOR4 v;
 			TransformVertex((float *)&v, (float *)&this->position);
-			if (v.z < GS(GST_GIZA_CAMZ_ND)) {
-				v.z = GS(GST_GIZA_CAMZ_NR);
-			} else if (v.z > GS(GST_GIZA_CAMZ_XD)) {
-				v.z = GS(GST_GIZA_CAMZ_XR);
+			if (v.z < GS(GIZA_CAMZ_ND)) {
+				v.z = GS(GIZA_CAMZ_NR);
+			} else if (v.z > GS(GIZA_CAMZ_XD)) {
+				v.z = GS(GIZA_CAMZ_XR);
 			} else {
-				GS_LERP(v.z, GST_GIZA_CAMZ_ND, GST_GIZA_CAMZ_XD, GST_GIZA_CAMZ_NR, GST_GIZA_CAMZ_XR);
+				GS_LERP(v.z, GIZA_CAMZ_ND, GIZA_CAMZ_XD, GIZA_CAMZ_NR, GIZA_CAMZ_XR);
 			}
 			vDiff(&d[0], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->lastCameraTarget, (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->lastCameraPosition);
 			vDiff(&d[1], (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraTarget, (D3DVECTOR *)g_lpActMan->m_pCurrentDraw->cameraPosition);
 			vNormalized(&d[0], &d[0]);
 			vNormalized(&d[1], &d[1]);
 			float scale = vDot(&d[0], &d[1]);
-			if (scale < GS(GST_GIZA_CAMANG_XA)) {
-				scale = GS(GST_GIZA_CAMANG_XR);
-			} else if (scale > GS(GST_GIZA_CAMANG_NR)) {
-				scale = GS(GST_GIZA_MESH);
+			if (scale < GS(GIZA_CAMANG_NA)) {
+				scale = GS(GIZA_CAMANG_NR);
+			} else if (scale > GS(GIZA_CAMANG_XA)) {
+				scale = GS(GIZA_CAMANG_XR);
 			} else {
-				GS_LERP(scale, GST_GIZA_CAMANG_XA, GST_GIZA_CAMANG_NR, GST_GIZA_CAMANG_XR, GST_GIZA_MESH);
+				GS_LERP(scale, GIZA_CAMANG_NA, GIZA_CAMANG_XA, GIZA_CAMANG_NR, GIZA_CAMANG_XR);
 			}
 			scale = scale * this->streakIntensity * v.z * dist;
 			if (this->modelVisible && scale > 0.0f && (getMissionFlags5Inverted() & eMISSIONEFFECT_STREAK)) {

@@ -29,6 +29,15 @@ struct PlayerStateEntry {
 		POSE_SKATE_THEN_FOLLOW        // with the sound of the skates
 	};
 
+	// trailKind: the graphics settings that shape the trail (GIZA_NO to GIZA_SDASH)
+	enum {
+		TRAIL_NO,
+		TRAIL_SPEED,
+		TRAIL_GRIND,
+		TRAIL_NORMAL,
+		TRAIL_SDASH
+	};
+
 	// flags
 	enum {
 		KEEPS_FRAME     = 1 <<  0, // when animation 0x11 follows
@@ -50,7 +59,7 @@ struct PlayerStateEntry {
 	float blendStep;  // a frame
 	UINT  followBlendKind;  // the same for the animation that follows
 	float followBlendStep;  // a frame
-	int   trailKind;  // the set of graphics settings (GST_GIZA_*) that shapes the trail
+	int   trailKind;  // the set of graphics settings that shapes the trail
 	int   popupRow;   // the row of popupTable that is shown, -1 for none
 	UINT  flags;     // 0x2C, nothing reads FALLS_BACKWARD
 };

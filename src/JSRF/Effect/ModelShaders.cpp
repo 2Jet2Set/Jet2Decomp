@@ -37,7 +37,7 @@ void CSaveMenu::InputMenu() {
 // Address: 0x000694A0
 // Status: matching
 float GraphicsSettings::getGraphicsSetting(eGRAPHICSSETTINGTYPE setting) {
-	if ((UINT)setting < eGRAPHICSSETTINGTYPE_COUNT) {
+	if ((UINT)setting < eGRAPHICSSETTINGTYPE_OWARI) {
 		return this->settings[setting];
 	}
 	return 0.0f;

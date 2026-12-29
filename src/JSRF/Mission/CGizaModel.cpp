@@ -261,20 +261,20 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				float m[16];
 				g_pMGameGLInterface->getTransform(1, (D3DMATRIX *)m, 0);
 				float depth = m[11] * other->matrices[0].m[14];
-				float alpha = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_CAMALPHA);
-				float meshBA = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_MESH_BA);
-				if (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_DIST) > 0.5f) {
-					float fog = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_FOG);
-					if (depth >= 0.0f && depth < fog) {
-						meshBA += 1.0f - depth / fog;
-						alpha = (depth / fog * 0.6f + 0.4f) * alpha;
+				float alpha = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_MESH_BA);
+				float meshAP = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_MESH_AP);
+				if (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_CAMALPHA_ENABLE) > 0.5f) {
+					float distance = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_CAMALPHA_DIST);
+					if (depth >= 0.0f && depth < distance) {
+						meshAP += 1.0f - depth / distance;
+						alpha = (depth / distance * 0.6f + 0.4f) * alpha;
 					}
 				}
 				float values[4];
-				values[0] = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_MESH_AP);
+				values[0] = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_MESH_IP);
 				values[1] = scale;
 				values[2] = alpha;
-				values[3] = meshBA;
+				values[3] = meshAP;
 				context->SetShaderConstant(0, constants, 1);
 				context->SetShaderConstant(4, values, 1);
 				context->SetShaderConstant(5, direction, 1);

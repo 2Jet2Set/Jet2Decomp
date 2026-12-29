@@ -624,8 +624,8 @@ void CPlayer::SetLayerAnimation(int clip, int frameCount) {
 // The entry of the movement table for a state
 #define STATE_AT(player, id) ((player)->GetStateEntry(id))
 
-// Graphics settings of the trail of the player (GST_GIZA_*, eGRAPHICSSETTINGTYPE)
-#define GIZA(x) g_graphicsSettings.getGraphicsSetting((eGRAPHICSSETTINGTYPE)(x))
+// A graphics setting of the trail of the player
+#define GIZA(x) g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GIZA_##x)
 
 // Makes the player's pose for this frame: takes over a newly requested animation, poses it by its poseKind
 // and blends it with the old pose, then lays the action, spray, layer, hold and carry animations over it
@@ -1159,37 +1159,37 @@ void CPlayer::UpdatePose() {
 		this->moveVector.z = 0.0f;
 	}
 	switch (STATE_AT(this, this->currentAnimation)->trailKind) {
-	case 0:
+	case PlayerStateEntry::TRAIL_NO:
 		giza = 0.0f;
-		shrink = GIZA(0x28);
+		shrink = GIZA(NO_T);
 		break;
-	case 1:
+	case PlayerStateEntry::TRAIL_SPEED:
 		if (this->speedForwards < this->stats->move[0].trickJumpThresh) {
 			giza = 0.0f;
 		} else {
-			giza = GIZA(0x2A) * this->moveLength * this->moveLength;
+			giza = GIZA(SPEED_R) * this->moveLength * this->moveLength;
 		}
-		shrink = GIZA(0x2C);
-		growth = GIZA(0x2B);
+		shrink = GIZA(SPEED_S);
+		growth = GIZA(SPEED_T);
 		break;
-	case 2:
+	case PlayerStateEntry::TRAIL_GRIND:
 		if (this->speedForwards < this->stats->move[0].trickJumpThresh) {
 			giza = 0.0f;
 		} else {
-			giza = GIZA(0x2E) * this->moveLength * this->moveLength;
+			giza = GIZA(GRIND_R) * this->moveLength * this->moveLength;
 		}
-		shrink = GIZA(0x30);
-		growth = GIZA(0x2F);
+		shrink = GIZA(GRIND_S);
+		growth = GIZA(GRIND_T);
 		break;
-	case 3:
-		giza = GIZA(0x32) * this->moveLength * this->moveLength;
-		shrink = GIZA(0x34);
-		growth = GIZA(0x33);
+	case PlayerStateEntry::TRAIL_NORMAL:
+		giza = GIZA(NORMAL_R) * this->moveLength * this->moveLength;
+		shrink = GIZA(NORMAL_S);
+		growth = GIZA(NORMAL_T);
 		break;
-	case 4:
-		giza = GIZA(0x36) * this->moveLength * this->moveLength;
-		shrink = GIZA(0x38);
-		growth = GIZA(0x37);
+	case PlayerStateEntry::TRAIL_SDASH:
+		giza = GIZA(SDASH_R) * this->moveLength * this->moveLength;
+		shrink = GIZA(SDASH_S);
+		growth = GIZA(SDASH_T);
 		break;
 	}
 	if (this->streakIntensity > giza) {
