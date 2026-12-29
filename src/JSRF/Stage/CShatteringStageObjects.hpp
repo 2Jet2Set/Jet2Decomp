@@ -35,7 +35,7 @@ struct ShatteringObjectRecord {
 	DWORD     unused_0x10;
 	float     gravity;           // gravity
 	DWORD     unused_0x18;
-	UINT      flags;              // 0x1C, bit 31 ends the object on its first contact
+	UINT      flags;              // 0x1C
 	D3DVECTOR trailOffset;              // place of the effect on the object
 	float     radius;           // radius, or 0 to take the model's
 };
@@ -77,6 +77,18 @@ struct ShatteringObject {
 // The action with vtable 0x001CD658: a set of placed stage objects that
 // stage objects of CFallingStageObjects and fade out
 struct CShatteringStageObjects : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FALL = 3,
+		STATE_GONE
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_AT_ONCE = 0x80000000 // breaks at the first touch, without a fall
+	};
+
 	ShatteringObject * objects; // 0x44
 	UINT           count;   // 0x48
 

@@ -362,16 +362,16 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						}
 						PopMatrix();
 					}
-					if ((this->items[i].record.flags & 0x1000000) || this->items[i].visible == 1) {
+					if ((this->items[i].record.flags & RECORD_NO_FADE) || this->items[i].visible == 1) {
 						if (this->items[i].model != NULL) {
-							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
+							if (!(this->items[i].record.flags & RECORD_NO_FADE) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 								this->items[i].model->alphaOverride = DepthFade(this->items[i].depth);
 							}
 							if (this->items[i].model->alphaOverride != 0.0f) {
 								PushMatrix();
 								LoadMatrix(this->items[i].poseMatrix);
 								this->items[i].model->stage1VOffset = this->items[i].lightValue;
-								if (this->items[i].record.flags & 0x40000000) {
+								if (this->items[i].record.flags & RECORD_FACES_CAMERA) {
 									for (UINT k = 0; k < this->items[i].model->matrixCount; k++) {
 										PushMatrix();
 										TranslateCoord(this->items[i].model->meshes[k].nodeMatrix.m);
@@ -380,11 +380,11 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 										StoreMatrix(this->items[i].model->matrices[k].m);
 										PopMatrix();
 									}
-									if (this->items[i].record.flags & 0x10000000) {
+									if (this->items[i].record.flags & RECORD_NO_CULLING) {
 										g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 									}
 									this->items[i].model->DrawAt(this->items[i].model);
-									if (this->items[i].record.flags & 0x10000000) {
+									if (this->items[i].record.flags & RECORD_NO_CULLING) {
 										g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 									}
 								} else {
@@ -400,7 +400,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 								}
 								PopMatrix();
 							}
-							if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
+							if (!(this->items[i].record.flags & RECORD_NO_FADE) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 								this->items[i].model->alphaOverride = -1.0f;
 							}
 						}
@@ -409,16 +409,16 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_SORTED1:
 			case eDRAWPHASE_SORTED2:
-				if ((this->items[i].record.flags & 0x1000000) || (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN)) {
+				if ((this->items[i].record.flags & RECORD_NO_FADE) || (this->items[i].visibility != eMODELVISIBILITY_FAR && this->items[i].visibility != eMODELVISIBILITY_HIDDEN)) {
 					if (this->items[i].model != NULL) {
-						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
+						if (!(this->items[i].record.flags & RECORD_NO_FADE) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 							this->items[i].model->alphaOverride = DepthFade(this->items[i].depth);
 						}
 						if (this->items[i].model->alphaOverride != 0.0f) {
 							PushMatrix();
 							LoadMatrix(this->items[i].poseMatrix);
 							this->items[i].model->stage1VOffset = this->items[i].lightValue;
-							if (this->items[i].record.flags & 0x40000000) {
+							if (this->items[i].record.flags & RECORD_FACES_CAMERA) {
 								for (UINT k = 0; k < this->items[i].model->matrixCount; k++) {
 									PushMatrix();
 									TranslateCoord(this->items[i].model->meshes[k].nodeMatrix.m);
@@ -427,11 +427,11 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 									StoreMatrix(this->items[i].model->matrices[k].m);
 									PopMatrix();
 								}
-								if (this->items[i].record.flags & 0x10000000) {
+								if (this->items[i].record.flags & RECORD_NO_CULLING) {
 									g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 								}
 								this->items[i].model->DrawAt(this->items[i].model);
-								if (this->items[i].record.flags & 0x10000000) {
+								if (this->items[i].record.flags & RECORD_NO_CULLING) {
 									g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 								}
 							} else {
@@ -447,7 +447,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 							}
 							PopMatrix();
 						}
-						if (!(this->items[i].record.flags & 0x1000000) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
+						if (!(this->items[i].record.flags & RECORD_NO_FADE) && this->items[i].visibility == eMODELVISIBILITY_FADES) {
 							this->items[i].model->alphaOverride = -1.0f;
 						}
 					}
@@ -488,7 +488,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 						PopMatrix();
 					}
 					this->m_fZ = this->items[i].depth;
-					if (this->items[i].record.flags & 0x40000000) {
+					if (this->items[i].record.flags & RECORD_FACES_CAMERA) {
 						this->m_fZ = 1.5f;
 					}
 				}
@@ -545,7 +545,7 @@ void CStageObjectSet::UpdateLoopingItem(UINT index) {
 		}
 		if (this->items[index].motion != NULL) {
 			this->items[index].frame += this->items[index].speed;
-			if (!(this->items[index].record.flags & 0x80000000)) {
+			if (!(this->items[index].record.flags & RECORD_BACK_AND_FORTH)) {
 				if (this->items[index].frame >= (float)this->items[index].motion->frames - 1.0f) {
 					this->items[index].frame = 0.0f;
 				}
@@ -560,7 +560,7 @@ void CStageObjectSet::UpdateLoopingItem(UINT index) {
 			}
 			if (this->items[index].record.collisionKey != -1 && this->items[index].collisionFile != NULL && !(this->items[index].record.flags & 0x800000)) {
 				float next = this->items[index].frame + this->items[index].speed;
-				if (!(this->items[index].record.flags & 0x80000000)) {
+				if (!(this->items[index].record.flags & RECORD_BACK_AND_FORTH)) {
 					if (next >= (float)this->items[index].motion->frames) {
 						next = 0.0f;
 					}

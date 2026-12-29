@@ -25,7 +25,7 @@ struct KnockableRecord {
 	DWORD     unused_0x0C;
 	float     liftScale;    // 0x10, scale of the lift of a strong hit
 	float     speedScale;   // 0x14, scale of the speed after a hit
-	UINT      flags;        // 0x18, bit 31: starts the motion at a random frame
+	UINT      flags;        // 0x18
 	DWORD     unused_0x1C;
 	DWORD     unused_0x20;
 	DWORD     unused_0x24;
@@ -35,7 +35,27 @@ struct KnockableRecord {
 
 // The action with vtable 0x001CDBA0 (0x208 bytes)
 struct CKnockableObject : CActBase {
-	UINT                  flags;       // 0x44, 0x40000000 no motion, 0x20000000 blending, 0x80000000 retired, 0x10000000 has collider
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_RISE = 3,
+		STATE_FALL,
+		STATE_START_OVER
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_DROPS     = 0x10000000, // once it has been seen
+		FLAG_BLENDS    = 0x20000000,
+		FLAG_NO_MOTION = 0x40000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_RANDOM_START = 0x80000000 // the frame of the motion, which it never blends
+	};
+
+	UINT                  flags;       // 0x44, also 0x80000000 once it falls, which nothing reads
 	int                   slideFrames;    // frames in state 3
 	int                   state;       // 0x4C
 	int                   regionVisible; // set by the draw list when its region is visible

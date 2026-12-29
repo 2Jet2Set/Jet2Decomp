@@ -20,7 +20,7 @@ extern BOOL g_alphaBlendEnabled;
 // Record of the stage object file (FileGet type 6, kind 5, entry 8, 0x20
 // bytes) that the placement selects
 struct StageHitEffectRecord {
-	UINT  flags;         // 0x00, bit 31 makes the effect once, bit 30 keeps it, bit 29 retires the object
+	UINT  flags;         // 0x00
 	int   modelKey;      // 0x04, FileGet kind 2, -1 for none
 	int   effectKey;     // 0x08, effect for CEffectManager::CreateEffect, -1 for none
 	int   collisionKey;  // 0x0C, FileGet kind 4, -1 for none
@@ -32,6 +32,20 @@ struct StageHitEffectRecord {
 
 // The action with vtable 0x001CDAE0 (0x1A0 bytes)
 struct CStageHitEffect : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_TOUCHED = 3,
+		STATE_OFF = 10
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_OFF         = 0x20000000,
+		RECORD_STAYS       = 0x40000000, // while anybody is in the sphere, moving or not
+		RECORD_EFFECT_EACH = 0x80000000  // a new one for each touch
+	};
+
 	int                      unused_0x44;
 	StageObjectPlacement    placement;     // 0x48
 	StageHitEffectRecord         data;          // 0x70
@@ -55,7 +69,7 @@ struct CStageHitEffect : CActBase {
 	int                      visibility;     // result of GetModelVisibility
 	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
-	int                      state;         // 0x14C, 10 is gone
+	int                      state;         // 0x14C
 	float                    radius;        // 0x150
 	ColliderSphereQuery      sphereQuery;   // 0x154
 	ColliderSphere           collider;      // 0x178

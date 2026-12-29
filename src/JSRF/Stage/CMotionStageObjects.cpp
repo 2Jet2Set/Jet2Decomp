@@ -51,9 +51,9 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 				} else {
 					this->objects[i].active = 1;
 					this->objects[i].kind = 0;
-					if (this->objects[i].data.flags & 1) {
+					if (this->objects[i].data.flags & RECORD_TWO_MOTIONS) {
 						this->objects[i].kind = 1;
-					} else if (this->objects[i].data.flags & 2) {
+					} else if (this->objects[i].data.flags & RECORD_BY_SIDE) {
 						this->objects[i].kind = 2;
 					}
 					this->objects[i].regionVisible = 0;
@@ -89,7 +89,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					this->objects[i].velocity.y = 0.0f;
 					this->objects[i].velocity.z = 0.0f;
 					this->objects[i].soundHandle = -1;
-					this->objects[i].state = 0;
+					this->objects[i].state = STATE_SET_UP;
 					this->objects[i].stateFrames = 0;
 					this->objects[i].stateFlags = 0;
 					this->objects[i].alpha = 0xFF;
@@ -106,7 +106,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 							this->objects[i].radius = this->objects[i].data.radius;
 						}
 					} else {
-						this->objects[i].state = 10;
+						this->objects[i].state = STATE_GONE;
 					}
 					this->objects[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 3, this->objects[i].data.motionKey);
 					switch (this->objects[i].kind) {
@@ -123,7 +123,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						this->objects[i].activeMotion = this->objects[i].motion;
 						break;
 					}
-					if (this->objects[i].data.flags & 0x200000) {
+					if (this->objects[i].data.flags & RECORD_BOX) {
 						this->objects[i].boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 7, this->objects[i].data.boxKey);
 						this->objects[i].boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 						this->objects[i].boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
@@ -206,7 +206,7 @@ void CMotionStageObjects::DrawListDefault(unsigned phase) {
 	for (i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0 && this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
 			this->objects[i].regionVisible = 1;
-			if (this->objects[i].state != 10) {
+			if (this->objects[i].state != STATE_GONE) {
 				switch (phase) {
 				case eDRAWPHASE_SORTED1:
 					if (this->objects[i].turnAngle == 0) {
@@ -427,8 +427,8 @@ void CMotionStageObjects::RunMotion(UINT index) {
 	float next;
 	switch (this->objects[index].state) {
 	// sets the entry up, then goes on as at rest
-	case 0:
-		this->objects[index].state = 1;
+	case STATE_SET_UP:
+		this->objects[index].state = STATE_REST;
 		this->objects[index].scale[0] = this->objects[index].placement.scale[0];
 		this->objects[index].scale[1] = this->objects[index].placement.scale[1];
 		this->objects[index].scale[2] = this->objects[index].placement.scale[2];
@@ -445,7 +445,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		this->objects[index].stateFrames = 0;
 		this->objects[index].visibility = eMODELVISIBILITY_FULL;
 		this->objects[index].depth = 0.0f;
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			PushMatrix();
 			TranslateCoord(&this->objects[index].position.x);
 			RotateCoord(this->objects[index].angles, 0);
@@ -481,9 +481,9 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		this->objects[index].regionHandle = g_stageRegions.FindRegion(&this->objects[index].position, this->objects[index].regionHandle);
 		this->objects[index].lightValue = g_stageRegions.GetLightValue(&this->objects[index].position, this->objects[index].regionHandle);
 	// at rest; with flag 0x800000 it starts when somebody stands on it
-	case 1:
+	case STATE_REST:
 		if (this->objects[index].regionVisible != 0 && this->objects[index].visible != 0) {
-			if (this->objects[index].data.flags & 0x200000) {
+			if (this->objects[index].data.flags & RECORD_BOX) {
 				g_collisionManager.BoxColliderBounds(&this->objects[index].boxCollider);
 				g_collisionManager.addColliderBoxQuery(&this->objects[index].boxQuery);
 			} else {
@@ -497,10 +497,10 @@ void CMotionStageObjects::RunMotion(UINT index) {
 				ScaleCoord(this->objects[index].placement.scale);
 				g_collisionManager.MoveObjectCollision(this->objects[index].collisionObject, this->objects[index].activeMotion, this->objects[index].frame);
 				PopMatrix();
-				if ((this->objects[index].data.flags & 0x800000) && this->objects[index].collisionObject->riderCnt > 0) {
+				if ((this->objects[index].data.flags & RECORD_STOOD_ON) && this->objects[index].collisionObject->riderCnt > 0) {
 					this->objects[index].frame = 0.0f;
-					this->objects[index].state = 3;
-					this->objects[index].stateFlags |= 0x40000000;
+					this->objects[index].state = STATE_PLAY;
+					this->objects[index].stateFlags |= FLAG_TOUCHED;
 					if (this->objects[index].data.soundCue != -1) {
 						this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 					}
@@ -510,31 +510,31 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// plays the motion; the flags say what follows
-	case 3:
+	case STATE_PLAY:
 		this->objects[index].frame += this->objects[index].frameStep;
 		limit = (float)this->objects[index].activeMotion->frames;
 		if (this->objects[index].frame >= limit) {
-			if (this->objects[index].data.flags & 0x80000000) {
+			if (this->objects[index].data.flags & RECORD_RESTS) {
 				this->objects[index].frame = 0.0f;
-				this->objects[index].state = 1;
-			} else if (this->objects[index].data.flags & 0x40000000) {
+				this->objects[index].state = STATE_REST;
+			} else if (this->objects[index].data.flags & RECORD_HOLDS) {
 				this->objects[index].frame = limit - 1.0f;
-				if (this->objects[index].data.flags & 0x1000000) {
-					this->objects[index].state = 5;
-				} else if (this->objects[index].data.flags & 0x100000) {
-					this->objects[index].state = 6;
-				} else if (this->objects[index].data.flags & 0x80000) {
+				if (this->objects[index].data.flags & RECORD_WAITS) {
+					this->objects[index].state = STATE_WAIT_AT_END;
+				} else if (this->objects[index].data.flags & RECORD_STAYS) {
+					this->objects[index].state = STATE_STAY_AT_END;
+				} else if (this->objects[index].data.flags & RECORD_STAYS_TURNED) {
 					this->objects[index].frame = (float)this->objects[index].activeMotion->frames - 1.0f;
-					this->objects[index].state = 7;
+					this->objects[index].state = STATE_STAY_TURNED;
 				} else {
-					this->objects[index].state = 1;
+					this->objects[index].state = STATE_REST;
 				}
 			} else {
 				this->objects[index].frame = this->objects[index].frame - 1.0f;
-				this->objects[index].state = 4;
+				this->objects[index].state = STATE_FADE_OUT;
 			}
 		}
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			g_collisionManager.BoxColliderBounds(&this->objects[index].boxCollider);
 			g_collisionManager.addColliderBoxQuery(&this->objects[index].boxQuery);
 		} else {
@@ -545,9 +545,9 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			next = this->objects[index].frame + 1.0f;
 			limit = (float)this->objects[index].activeMotion->frames;
 			if (next >= limit) {
-				if (this->objects[index].data.flags & 0x80000000) {
+				if (this->objects[index].data.flags & RECORD_RESTS) {
 					next = 0.0f;
-				} else if (this->objects[index].data.flags & 0x40000000) {
+				} else if (this->objects[index].data.flags & RECORD_HOLDS) {
 					next = limit - 1.0f;
 				} else {
 					next = next - 1.0f;
@@ -566,8 +566,8 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// at the end; goes back (8) when nobody stands on it
-	case 5:
-		if (this->objects[index].data.flags & 0x200000) {
+	case STATE_WAIT_AT_END:
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			g_collisionManager.BoxColliderBounds(&this->objects[index].boxCollider);
 			g_collisionManager.addColliderBoxQuery(&this->objects[index].boxQuery);
 		} else {
@@ -575,9 +575,9 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			g_collisionManager.addColliderSphereQuery(&this->objects[index].sphereQuery);
 		}
 		if (this->objects[index].data.collisionKey != -1) {
-			if (!((this->objects[index].data.flags & 0x800000) && this->objects[index].collisionObject->riderCnt > 0)) {
+			if (!((this->objects[index].data.flags & RECORD_STOOD_ON) && this->objects[index].collisionObject->riderCnt > 0)) {
 				this->objects[index].stateFlags &= ~0x40000000;
-				this->objects[index].state = 8;
+				this->objects[index].state = STATE_PLAY_BACK;
 			}
 			PushIdentityMatrix();
 			TranslateCoord(&this->objects[index].position.x);
@@ -589,7 +589,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// stays at the end
-	case 6:
+	case STATE_STAY_AT_END:
 		if (this->objects[index].data.collisionKey != -1) {
 			PushIdentityMatrix();
 			TranslateCoord(&this->objects[index].position.x);
@@ -601,10 +601,10 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// stays at the end, turned, until it is out of sight
-	case 7:
+	case STATE_STAY_TURNED:
 		if (this->objects[index].visible == 0) {
 			this->objects[index].frame = 0.0f;
-			this->objects[index].state = 1;
+			this->objects[index].state = STATE_REST;
 			this->objects[index].turnAngle = 0;
 		}
 		if (this->objects[index].data.collisionKey != -1) {
@@ -621,13 +621,13 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// plays the motion back; without flag 0x400000 it starts again when stepped on
-	case 8:
+	case STATE_PLAY_BACK:
 		this->objects[index].frame -= this->objects[index].frameStep;
 		if (this->objects[index].frame <= 0.0f) {
 			this->objects[index].frame = 0.0f;
-			this->objects[index].state = 1;
+			this->objects[index].state = STATE_REST;
 		}
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			g_collisionManager.BoxColliderBounds(&this->objects[index].boxCollider);
 			g_collisionManager.addColliderBoxQuery(&this->objects[index].boxQuery);
 		} else {
@@ -641,10 +641,10 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			ScaleCoord(this->objects[index].placement.scale);
 			g_collisionManager.MoveObjectCollision(this->objects[index].collisionObject, this->objects[index].activeMotion, this->objects[index].frame);
 			PopMatrix();
-			if (!(this->objects[index].data.flags & 0x400000) && (this->objects[index].data.flags & 0x800000) && this->objects[index].collisionObject->riderCnt > 0) {
+			if (!(this->objects[index].data.flags & RECORD_BACK_FIRST) && (this->objects[index].data.flags & RECORD_STOOD_ON) && this->objects[index].collisionObject->riderCnt > 0) {
 				this->objects[index].frame = 0.0f;
-				this->objects[index].state = 3;
-				this->objects[index].stateFlags |= 0x40000000;
+				this->objects[index].state = STATE_PLAY;
+				this->objects[index].stateFlags |= FLAG_TOUCHED;
 				if (this->objects[index].data.soundCue != -1) {
 					this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 				}
@@ -653,11 +653,11 @@ void CMotionStageObjects::RunMotion(UINT index) {
 		}
 		break;
 	// fades out and starts over
-	case 4:
+	case STATE_FADE_OUT:
 		this->objects[index].alpha -= 4;
 		if (this->objects[index].alpha < 0) {
 			this->objects[index].alpha = 0;
-			this->objects[index].state = 0;
+			this->objects[index].state = STATE_SET_UP;
 		}
 		break;
 	}
@@ -672,20 +672,20 @@ void CMotionStageObjects::RunMotion(UINT index) {
 // state 3 holds while the contact lasts (bit 30 marks that it was seen); state 5
 // returns to 8 once the contact is gone.
 void CMotionStageObjects::StartOnTouch(UINT index) {
-	if (this->objects[index].data.flags & 0x800000) {
+	if (this->objects[index].data.flags & RECORD_STOOD_ON) {
 		return;
 	}
 	ColliderResult * hit;
 	switch (this->objects[index].state) {
-	case 1:
+	case STATE_REST:
 		if (this->objects[index].regionVisible == 0 || this->objects[index].visible == 0) {
 			break;
 		}
-	case 8:
-		if (this->objects[index].state == 8 && (this->objects[index].data.flags & 0x400000)) {
+	case STATE_PLAY_BACK:
+		if (this->objects[index].state == STATE_PLAY_BACK && (this->objects[index].data.flags & RECORD_BACK_FIRST)) {
 			break;
 		}
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			hit = this->objects[index].boxQuery.results;
 		} else {
 			hit = this->objects[index].sphereQuery.results;
@@ -695,12 +695,12 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 				D3DVECTOR * normal = &hit->otherVelocity;
 				if (vNorm(normal) > 0.01f) {
 					this->objects[index].frame = 0.0f;
-					this->objects[index].state = 3;
-					this->objects[index].stateFlags |= 0x40000000;
+					this->objects[index].state = STATE_PLAY;
+					this->objects[index].stateFlags |= FLAG_TOUCHED;
 					if (this->objects[index].data.soundCue != -1) {
 						this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 					}
-					if (this->objects[index].data.flags & 0x80000) {
+					if (this->objects[index].data.flags & RECORD_STAYS_TURNED) {
 						this->objects[index].turnAngle = ATan(normal->x, hit->otherVelocity.z) + 0x4000;
 					}
 				}
@@ -708,11 +708,11 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 			}
 		}
 		break;
-	case 3:
-		if (this->objects[index].data.flags & 0x80000) {
+	case STATE_PLAY:
+		if (this->objects[index].data.flags & RECORD_STAYS_TURNED) {
 			break;
 		}
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			hit = this->objects[index].boxQuery.results;
 		} else {
 			hit = this->objects[index].sphereQuery.results;
@@ -720,18 +720,18 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 		for (; hit != NULL; hit = hit->next) {
 			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				float length = vNorm(&hit->otherVelocity);
-				if (!(this->objects[index].stateFlags & 0x40000000) && length > 0.01f) {
-					this->objects[index].state = 3;
+				if (!(this->objects[index].stateFlags & FLAG_TOUCHED) && length > 0.01f) {
+					this->objects[index].state = STATE_PLAY;
 					this->objects[index].frame = 0.0f;
-					this->objects[index].stateFlags |= 0x40000000;
+					this->objects[index].stateFlags |= FLAG_TOUCHED;
 				}
 				return;
 			}
 		}
 		this->objects[index].stateFlags &= ~0x40000000;
 		break;
-	case 5:
-		if (this->objects[index].data.flags & 0x200000) {
+	case STATE_WAIT_AT_END:
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			hit = this->objects[index].boxQuery.results;
 		} else {
 			hit = this->objects[index].sphereQuery.results;
@@ -742,7 +742,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 			}
 		}
 		this->objects[index].stateFlags &= ~0x40000000;
-		this->objects[index].state = 8;
+		this->objects[index].state = STATE_PLAY_BACK;
 		break;
 	}
 }
@@ -761,8 +761,8 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 	float frame = 0.0f;
 	float frame2 = 0.0f;
 	switch (this->objects[index].state) {
-	case 0:
-		this->objects[index].state = 1;
+	case STATE_SET_UP:
+		this->objects[index].state = STATE_REST;
 		this->objects[index].scale[0] = this->objects[index].placement.scale[0];
 		this->objects[index].scale[1] = this->objects[index].placement.scale[1];
 		this->objects[index].scale[2] = this->objects[index].placement.scale[2];
@@ -791,17 +791,17 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 		}
 		this->objects[index].regionHandle = g_stageRegions.FindRegion(&this->objects[index].position, this->objects[index].regionHandle);
 		this->objects[index].lightValue = g_stageRegions.GetLightValue(&this->objects[index].position, this->objects[index].regionHandle);
-	case 1:
+	case STATE_REST:
 		if (this->objects[index].regionVisible != 0 && this->objects[index].visible != 0 && this->objects[index].collisionObject->riderCnt > 0) {
 			this->objects[index].frame = 0.0f;
 			this->objects[index].frame2 = 0.0f;
-			this->objects[index].state = 3;
+			this->objects[index].state = STATE_PLAY;
 			if (this->objects[index].data.soundCue != -1) {
 				this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 			}
 		}
 		break;
-	case 3:
+	case STATE_PLAY:
 		this->objects[index].frame2 += 1.0f;
 		if ((float)this->objects[index].motion2->frames <= this->objects[index].frame2) {
 			this->objects[index].frame2 = (float)this->objects[index].motion2->frames - 1.0f;
@@ -810,7 +810,7 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 		if ((float)this->objects[index].motion->frames <= this->objects[index].frame) {
 			this->objects[index].frame = (float)this->objects[index].motion->frames - 1.0f;
 			this->objects[index].frame2 = 0.0f;
-			this->objects[index].state = 8;
+			this->objects[index].state = STATE_PLAY_BACK;
 		}
 		if (this->objects[index].data.collisionKey != -1) {
 			frame = this->objects[index].frame + 1.0f;
@@ -823,7 +823,7 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 			}
 		}
 		break;
-	case 8:
+	case STATE_PLAY_BACK:
 		this->objects[index].frame2 += 1.0f;
 		if ((float)this->objects[index].motion2->frames <= this->objects[index].frame2) {
 			this->objects[index].frame2 = (float)this->objects[index].motion2->frames;
@@ -832,7 +832,7 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 		if (this->objects[index].frame <= 0.0f) {
 			this->objects[index].frame = 0.0f;
 			this->objects[index].frame2 = 0.0f;
-			this->objects[index].state = 1;
+			this->objects[index].state = STATE_REST;
 		}
 		if (this->objects[index].data.collisionKey != -1) {
 			frame = this->objects[index].frame - 1.0f;
@@ -845,14 +845,14 @@ void CMotionStageObjects::RunTwoMotions(UINT index) {
 			}
 		}
 		break;
-	case 4:
+	case STATE_FADE_OUT:
 		this->objects[index].alpha -= 4;
 		if (this->objects[index].alpha < 0) {
 			this->objects[index].alpha = 0;
-			this->objects[index].state = 0;
+			this->objects[index].state = STATE_SET_UP;
 		}
 		break;
-	case 10:
+	case STATE_GONE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -891,19 +891,19 @@ void CMotionStageObjects::StartOnTouchBySide(UINT index) {
 	axis.y = 0.0f;
 	axis.z = 0.0f;
 	switch (this->objects[index].state) {
-	case 1:
+	case STATE_REST:
 		if (this->objects[index].regionVisible == 0 || this->objects[index].visible == 0) {
 			break;
 		}
-	case 8:
-		if (this->objects[index].state == 8 && (this->objects[index].data.flags & 0x400000)) {
+	case STATE_PLAY_BACK:
+		if (this->objects[index].state == STATE_PLAY_BACK && (this->objects[index].data.flags & RECORD_BACK_FIRST)) {
 			break;
 		}
-		if (this->objects[index].data.flags & 0x800000) {
+		if (this->objects[index].data.flags & RECORD_STOOD_ON) {
 			break;
 		}
 		ColliderResult * hit;
-		if (this->objects[index].data.flags & 0x200000) {
+		if (this->objects[index].data.flags & RECORD_BOX) {
 			hit = this->objects[index].boxQuery.results;
 		} else {
 			hit = this->objects[index].sphereQuery.results;
@@ -921,8 +921,8 @@ void CMotionStageObjects::StartOnTouchBySide(UINT index) {
 					}
 					PopMatrix();
 					this->objects[index].frame = 0.0f;
-					this->objects[index].state = 3;
-					this->objects[index].stateFlags |= 0x40000000;
+					this->objects[index].state = STATE_PLAY;
+					this->objects[index].stateFlags |= FLAG_TOUCHED;
 					if (this->objects[index].data.soundCue != -1) {
 						this->objects[index].soundHandle = PlayObjectSound(this->objects[index].fileIndex, 0, this->objects[index].data.soundCue, &this->objects[index].position, this->objects[index].soundHandle);
 					}

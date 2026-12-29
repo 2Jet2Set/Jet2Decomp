@@ -42,6 +42,12 @@ struct ChildEntry {
 
 // The action with vtable 0x001CD7B0
 struct CStageParentObject : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_GONE = 10
+	};
+
 	int                   unused_0x44;
 	int                   stateFrames;
 	int                   state;        // 0x4C

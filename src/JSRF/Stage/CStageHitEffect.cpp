@@ -50,7 +50,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->stateFrames = 0;
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
@@ -59,7 +59,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			if (this->model != NULL) {
 				this->radius = this->model->meshes->sphere.w;
 			} else {
-				this->state = 10;
+				this->state = STATE_OFF;
 			}
 		}
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
@@ -112,14 +112,14 @@ CStageHitEffect::~CStageHitEffect() {
 // region and the object are visible. State 3 (hit) queues it every frame.
 void CStageHitEffect::Exec0Default() {
 	switch (this->state) {
-	case 3:
+	case STATE_TOUCHED:
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		if (this->data.collisionKey != -1) {
 			g_collisionManager.registerObjectCollisions(&this->collisionEntry);
 		}
 		break;
-	case 0:
+	case STATE_SET_UP:
 		this->position.x = this->placement.position.x;
 		this->position.y = this->placement.position.y;
 		this->position.z = this->placement.position.z;
@@ -133,7 +133,7 @@ void CStageHitEffect::Exec0Default() {
 		this->spherePosition.y = this->placement.position.y;
 		this->spherePosition.z = this->placement.position.z;
 		this->homePosition.x = this->placement.position.x;
-		this->state = 1;
+		this->state = STATE_REST;
 		this->homePosition.y = this->placement.position.y;
 		this->homePosition.z = this->placement.position.z;
 		this->velocity.x = 0.0f;
@@ -149,8 +149,8 @@ void CStageHitEffect::Exec0Default() {
 				this->effect2 = effectManager->CreateEffect(this->data.effectKey2, &this->position, NULL);
 			}
 		}
-		if (this->data.flags & 0x20000000) {
-			this->state = 10;
+		if (this->data.flags & RECORD_OFF) {
+			this->state = STATE_OFF;
 			return;
 		}
 		this->collider.parts->sphere.x = this->spherePosition.x;
@@ -172,7 +172,7 @@ void CStageHitEffect::Exec0Default() {
 		}
 		this->region = g_stageRegions.FindRegion(&this->position, this->region);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->region);
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -207,7 +207,7 @@ inline void CStageHitEffect::Exec0Event() {
 void CStageHitEffect::Exec1Default() {
 	CEffectManager * effectManager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	switch (this->state) {
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit = this->sphereQuery.results;
 			while (hit != NULL) {
@@ -218,7 +218,7 @@ void CStageHitEffect::Exec1Default() {
 						at.y = this->position.y + this->data.effectHeight;
 						at.z = this->position.z;
 						if (effectManager != NULL && this->data.effectKey != -1) {
-							if (!(this->data.flags & 0x80000000)) {
+							if (!(this->data.flags & RECORD_EFFECT_EACH)) {
 								if (this->effect != -1) {
 									effectManager->SetPosition(this->effect, &at);
 									effectManager->SetEmissionStopped(this->effect, 0);
@@ -229,7 +229,7 @@ void CStageHitEffect::Exec1Default() {
 								effectManager->CreateEffect(this->data.effectKey, &at, NULL);
 							}
 						}
-						this->state = 3;
+						this->state = STATE_TOUCHED;
 					}
 					break;
 				}
@@ -237,7 +237,7 @@ void CStageHitEffect::Exec1Default() {
 			}
 		}
 		break;
-	case 3: {
+	case STATE_TOUCHED: {
 		ColliderResult * hit = this->sphereQuery.results;
 		if (hit != NULL) {
 			do {
@@ -245,14 +245,14 @@ void CStageHitEffect::Exec1Default() {
 					break;
 				}
 			} while (hit->otherType != eCOLLIDERTYPE_ENEMY);
-			if ((this->data.flags & 0x40000000) || vNorm(&hit->otherVelocity) > 0.01f) {
+			if ((this->data.flags & RECORD_STAYS) || vNorm(&hit->otherVelocity) > 0.01f) {
 				break;
 			}
 		}
-		if (!(this->data.flags & 0x80000000) && effectManager != NULL && this->effect != -1) {
+		if (!(this->data.flags & RECORD_EFFECT_EACH) && effectManager != NULL && this->effect != -1) {
 			effectManager->SetEmissionStopped(this->effect, 1);
 		}
-		this->state = 1;
+		this->state = STATE_REST;
 		break;
 	}
 	}

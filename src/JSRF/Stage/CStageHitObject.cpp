@@ -66,7 +66,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->lift = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->stateFrames = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
@@ -77,13 +77,13 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		if (this->data.model2Key != -1) {
 			this->model2 = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model2Key);
 		} else {
-			this->flags |= 0x40000000;
+			this->flags |= FLAG_ONE_MODEL;
 		}
 		this->shown = this->model;
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 		} else {
-			this->state = 7;
+			this->state = STATE_GONE;
 		}
 		this->frame = 0.0f;
 		if (this->data.motionKey != -1) {
@@ -137,7 +137,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 // Address: 0x000B9960
 // Status: matching
 void CStageHitObject::Exec0Default() {
-	if (!(this->data.flags & 0x80000000)) {
+	if (!(this->data.flags & RECORD_FIXED)) {
 		this->UpdateKnocked();
 	} else {
 		this->UpdateFixed();
@@ -147,10 +147,10 @@ void CStageHitObject::Exec0Default() {
 // Address: 0x000B9980
 // Status: matching
 void CStageHitObject::Exec1Default() {
-	if ((this->data.flags & 0x400000) && this->state == 3 && this->inView == 0) {
-		this->state = 7;
+	if ((this->data.flags & RECORD_PASSES) && this->state == STATE_FLY && this->inView == 0) {
+		this->state = STATE_GONE;
 	}
-	if (!(this->data.flags & 0x80000000)) {
+	if (!(this->data.flags & RECORD_FIXED)) {
 		this->ResolveContact();
 	} else {
 		this->BreakOnContact();
@@ -219,21 +219,21 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		return;
 	}
 	this->regionVisible = 1;
-	if (this->state == 7) {
+	if (this->state == STATE_GONE) {
 		return;
 	}
 	switch (phase) {
 	case eDRAWPHASE_SORTED1:
-		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FAR || this->visibility == eMODELVISIBILITY_HIDDEN)) {
+		if (!(this->data.flags & RECORD_NO_FADE) && (this->visibility == eMODELVISIBILITY_FAR || this->visibility == eMODELVISIBILITY_HIDDEN)) {
 			break;
 		}
 		if (this->shown == NULL) {
 			break;
 		}
-		if (this->flags & 0x10000000) {
+		if (this->flags & FLAG_GONE) {
 			break;
 		}
-		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
+		if (!(this->data.flags & RECORD_NO_FADE) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
 			if (g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -245,7 +245,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			}
 		}
 		if (this->alpha >= 0xFF) {
-			if (this->data.flags & 0x40000000) {
+			if (this->data.flags & RECORD_BLENDED) {
 				if (g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
@@ -257,16 +257,16 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		}
 		PushMatrix();
 		LoadMatrix(this->matrix);
-		if (this->data.flags & 0x10000000) {
+		if (this->data.flags & RECORD_NO_CULLING) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		}
 		this->shown->stage1VOffset = this->lightValue;
 		this->shown->Draw(this->motion, this->frame);
-		if (this->data.flags & 0x10000000) {
+		if (this->data.flags & RECORD_NO_CULLING) {
 			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		PopMatrix();
-		if (!(this->data.flags & 0x20000000) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
+		if (!(this->data.flags & RECORD_NO_FADE) && (this->visibility == eMODELVISIBILITY_FADES || this->alpha < 0xFF)) {
 			this->shown->alphaOverride = -1.0f;
 		}
 		if (g_alphaBlendEnabled != blend) {
@@ -277,7 +277,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_DEPTH1: {
 		PushMatrix();
 		TranslateCoord(&this->position.x);
-		if (!(this->data.flags & 0x4000000)) {
+		if (!(this->data.flags & RECORD_NO_LIFT)) {
 			TranslateY(this->lift * -1.0f);
 		}
 		RotateCoord(this->baseAngles, 0);
@@ -285,7 +285,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		ScaleCoord(this->scale);
 		float depth;
 		D3DVECTOR corner[8];
-		if (this->alpha < 0xFF && !(this->data.flags & 0x8000000)) {
+		if (this->alpha < 0xFF && !(this->data.flags & RECORD_DEPTH_OF_CENTRE)) {
 			for (int i = 0; i < 8; i++) {
 				TransformVertex(&corner[i].x, &this->data.corners[i].x);
 				if (i == 0) {
@@ -302,7 +302,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 			depth = corner[0].z;
 		}
 		this->visibility = GetModelVisibility(this->shown, &this->depth);
-		if ((this->data.flags & 0x400000) && (this->state != 3 || this->visibility == eMODELVISIBILITY_FULL || this->visibility == eMODELVISIBILITY_FADES)) {
+		if ((this->data.flags & RECORD_PASSES) && (this->state != STATE_FLY || this->visibility == eMODELVISIBILITY_FULL || this->visibility == eMODELVISIBILITY_FADES)) {
 			this->inView = 1;
 		}
 		if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN) {
@@ -324,8 +324,8 @@ void CStageHitObject::UpdateKnocked() {
 	BOOL ok = TRUE;
 	int spin;
 	switch (this->state) {
-	case 0: {
-		this->state = 1;
+	case STATE_SET_UP: {
+		this->state = STATE_REST;
 		D3DVECTOR * v = &this->position;
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
@@ -371,7 +371,7 @@ void CStageHitObject::UpdateKnocked() {
 		this->lightValue = g_stageRegions.GetLightValue(v, this->region);
 	}
 		// fall through
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey == -1) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
@@ -384,7 +384,7 @@ void CStageHitObject::UpdateKnocked() {
 		break;
 	case 2:
 		break;
-	case 3:
+	case STATE_FLY:
 		this->velocity.y = this->velocity.y - this->data.gravity;
 		if (this->velocity.y < -this->radius) {
 			this->velocity.y = -this->radius;
@@ -392,7 +392,7 @@ void CStageHitObject::UpdateKnocked() {
 		this->position.x = this->velocity.x + this->position.x;
 		this->position.y = this->velocity.y + this->position.y;
 		this->position.z = this->velocity.z + this->position.z;
-		if (!(this->data.flags & 0x1000000)) {
+		if (!(this->data.flags & RECORD_NO_TURN)) {
 			ok = TRUE;
 			if (FAbs(this->velocity.z) >= this->data.spinSpeedZ) {
 				spin = rint(this->velocity.z);
@@ -443,9 +443,9 @@ void CStageHitObject::UpdateKnocked() {
 				this->angles[1] = (int)(this->data.rest[1] * 182.04445f);
 			}
 		} else {
-			this->flags |= 0x20000000;
+			this->flags |= FLAG_ON_STAGE;
 		}
-		if ((this->flags & 0x20000000) && ok == TRUE
+		if ((this->flags & FLAG_ON_STAGE) && ok == TRUE
 			&& FAbs(this->previous.x - this->position.x) <= 0.001f
 			&& FAbs(this->previous.y - this->position.y) <= 0.002f
 			&& FAbs(this->previous.z - this->position.z) <= 0.001f) {
@@ -453,17 +453,17 @@ void CStageHitObject::UpdateKnocked() {
 			this->velocity.y = 0.0f;
 			this->velocity.z = 0.0f;
 			if (this->motions[1] == NULL) {
-				this->state = 6;
+				this->state = STATE_FADE_OUT;
 			} else if (this->motions[0] == NULL) {
 				this->motion = NULL;
-				this->state = 5;
+				this->state = STATE_PLAY_SECOND;
 			} else {
 				this->blendStartFrame = this->frame;
 				this->motion = this->blend;
 				this->frame = 0.0f;
 				this->blendWeight = 0.0f;
 				PoseTreeBlend(this->shown->meshes, this->blend, 0, this->motions[0], this->blendStartFrame, this->motions[1], 0, 0.0f);
-				this->state = 4;
+				this->state = STATE_BLEND;
 			}
 		} else {
 			if (this->motions[0] != NULL) {
@@ -475,11 +475,11 @@ void CStageHitObject::UpdateKnocked() {
 			this->previous.x = this->position.x;
 			this->previous.y = this->position.y;
 			this->previous.z = this->position.z;
-			if (!(this->data.flags & 0x400000)) {
+			if (!(this->data.flags & RECORD_PASSES)) {
 				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.w);
 				g_collisionManager.addQuery(&this->query, -1);
 			}
-			if (!(this->data.flags & 0x4000000)) {
+			if (!(this->data.flags & RECORD_NO_LIFT)) {
 				float extent[2];
 				extent[0] = FAbs(Cos(this->angles[0]) * this->data.corners[0].y * 1.4f);
 				extent[1] = FAbs(Sin(this->angles[2]) * this->data.corners[0].x * 1.4f);
@@ -492,27 +492,27 @@ void CStageHitObject::UpdateKnocked() {
 			}
 		}
 		break;
-	case 4:
+	case STATE_BLEND:
 		PoseTreeBlend(this->shown->meshes, this->blend, 0, this->motions[0], this->blendStartFrame, this->motions[1], 0, this->blendWeight);
 		this->blendWeight += 0.2f;
 		if (this->blendWeight >= 1.0f) {
 			this->motion = this->motions[1];
-			this->state = 5;
+			this->state = STATE_PLAY_SECOND;
 		}
 		break;
-	case 5:
+	case STATE_PLAY_SECOND:
 		this->frame += 1.0f;
 		if (this->frame >= (float)this->motions[1]->frames - 1.0f) {
 			this->frame = (float)this->motions[1]->frames - 1.0f;
-			this->state = 6;
+			this->state = STATE_FADE_OUT;
 		}
 		break;
-	case 6:
+	case STATE_FADE_OUT:
 		this->alpha -= 5;
 		if (this->alpha < 0) {
 			this->alpha = 0;
-			this->state = 7;
-			this->flags |= 0x10000000;
+			this->state = STATE_GONE;
+			this->flags |= FLAG_GONE;
 		}
 		break;
 	}
@@ -523,7 +523,7 @@ void CStageHitObject::UpdateKnocked() {
 // Status: matching
 void CStageHitObject::UpdateFixed() {
 	switch (this->state) {
-	case 0: {
+	case STATE_SET_UP: {
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
@@ -541,7 +541,7 @@ void CStageHitObject::UpdateFixed() {
 		this->stateFrames = 0;
 		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
-		this->state = 1;
+		this->state = STATE_REST;
 		this->alpha = 0xFF;
 		this->query.mask = 0xF;
 		this->collider.parts->sphere.x = this->previous.x;
@@ -570,7 +570,7 @@ void CStageHitObject::UpdateFixed() {
 		this->lightValue = g_stageRegions.GetLightValue(v, this->region);
 	}
 		// fall through
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey == -1) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
@@ -590,8 +590,8 @@ void CStageHitObject::UpdateFixed() {
 // where the object bounces off the stage it touches.
 void CStageHitObject::ResolveContact() {
 	switch (this->state) {
-	case 3: {
-		if (this->data.flags & 0x400000) {
+	case STATE_FLY: {
+		if (this->data.flags & RECORD_PASSES) {
 			this->inView = 0;
 			this->regionVisible = 0;
 			return;
@@ -618,7 +618,7 @@ void CStageHitObject::ResolveContact() {
 					this->position.y = contact->offset.y + this->position.y;
 					this->position.z = contact->offset.z + this->position.z;
 				}
-				this->flags |= 0x20000000;
+				this->flags |= FLAG_ON_STAGE;
 				this->velocity.x -= this->velocity.x * this->data.friction;
 				this->velocity.z -= this->velocity.z * this->data.friction;
 			}
@@ -626,7 +626,7 @@ void CStageHitObject::ResolveContact() {
 		this->lastPosition = this->previous;
 		break;
 	}
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit;
 			if (this->data.boxKey == -1) {
@@ -656,14 +656,14 @@ void CStageHitObject::ResolveContact() {
 				if (this->velocity.z >= 2.0f) {
 					this->velocity.z = 2.0f;
 				}
-				this->flags |= 0x80000000;
-				if (!(this->flags & 0x40000000)) {
+				this->flags |= FLAG_HIT;
+				if (!(this->flags & FLAG_ONE_MODEL)) {
 					this->shown = this->model2;
 				}
 				if (this->data.soundCue != -1) {
 					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.soundCue, &this->position, this->soundHandle);
 				}
-				this->state = 3;
+				this->state = STATE_FLY;
 			}
 		}
 		break;
@@ -674,7 +674,7 @@ void CStageHitObject::ResolveContact() {
 // Status: matching
 void CStageHitObject::BreakOnContact() {
 	switch (this->state) {
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit;
 			if (this->data.boxKey == -1) {
@@ -704,14 +704,14 @@ void CStageHitObject::BreakOnContact() {
 							v[i] = -1.5f;
 						}
 					}
-					this->flags |= 0x80000000;
-					if (!(this->flags & 0x40000000)) {
+					this->flags |= FLAG_HIT;
+					if (!(this->flags & FLAG_ONE_MODEL)) {
 						this->shown = this->model2;
 					}
-					if (this->data.flags & 0x800000) {
-						this->state = 7;
+					if (this->data.flags & RECORD_VANISHES) {
+						this->state = STATE_GONE;
 					} else {
-						this->state = 3;
+						this->state = STATE_FLY;
 					}
 					if (this->data.soundCue != -1) {
 						this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.soundCue, &this->position, this->soundHandle);

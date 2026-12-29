@@ -23,7 +23,7 @@ struct MotionStageRecord {
 	DWORD     unused_0x10;
 	float     hardHitLift;   // scale of the sideways speed when hit hard
 	float     hitSpeed;   // scale of the speed after a hit
-	DWORD     flags;   // bit 31: starts the motion at a random frame
+	DWORD     flags;
 	DWORD     unused_0x20;
 	DWORD     unused_0x24;
 	DWORD     unused_0x28;
@@ -52,7 +52,27 @@ void FreeAnimation(void * ptr);
 
 // The action with vtable 0x001CD878
 struct CMotionStageObject : CActBase {
-	UINT                  flags;       // 0x44, 0x40000000 no motion, 0x20000000 blending, 0x80000000 retired, 0x10000000 has collider
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_RISE = 3,
+		STATE_BLEND,     // into the second motion
+		STATE_FALL,
+		STATE_START_OVER
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_BLENDS    = 0x20000000,
+		FLAG_NO_MOTION = 0x40000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_RANDOM_START = 0x80000000 // the frame of the motion, which it never blends
+	};
+
+	UINT                  flags;       // 0x44, also 0x80000000 once it falls and 0x10000000 with a collider, which nothing reads
 	int                   stateFrames;    // frames in state 3
 	int                   state;       // 0x4C
 	int                   regionVisible; // set by the draw list when its region is visible

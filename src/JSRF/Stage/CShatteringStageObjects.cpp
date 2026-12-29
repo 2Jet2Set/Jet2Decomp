@@ -66,7 +66,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
-			this->objects[i].state = 0;
+			this->objects[i].state = STATE_SET_UP;
 			this->objects[i].fallFrames = 0;
 			this->objects[i].flags = 0;
 			this->objects[i].alpha = 0xFF;
@@ -111,7 +111,7 @@ CShatteringStageObjects::~CShatteringStageObjects() {
 void CShatteringStageObjects::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
-		case 3:
+		case STATE_FALL:
 			this->objects[i].velocity.y = this->objects[i].velocity.y - this->objects[i].data.gravity;
 			this->objects[i].position.x = this->objects[i].velocity.x + this->objects[i].position.x;
 			this->objects[i].position.y = this->objects[i].velocity.y + this->objects[i].position.y;
@@ -152,12 +152,12 @@ void CShatteringStageObjects::Exec0Default() {
 				this->objects[i].alpha -= 5;
 				if (this->objects[i].alpha < 0) {
 					this->objects[i].alpha = 0;
-					this->objects[i].state = 4;
+					this->objects[i].state = STATE_GONE;
 				}
 			}
 			break;
-		case 0:
-			this->objects[i].state = 1;
+		case STATE_SET_UP:
+			this->objects[i].state = STATE_REST;
 			for (int j = 0; j < 3; j++) {
 				this->objects[i].angles[j] = this->objects[i].placement.angles[j];
 				this->objects[i].scale[j] = this->objects[i].placement.scale[j];
@@ -199,7 +199,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
 			this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
 			// fall through
-		case 1:
+		case STATE_REST:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0 && this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
@@ -222,7 +222,7 @@ void CShatteringStageObjects::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
-		case 3:
+		case STATE_FALL:
 			if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
 				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, 0xFFFF, -1)) {
 					if (g_collisionManager.NearestContact(&this->objects[i].traceHits, &found)) {
@@ -248,12 +248,12 @@ void CShatteringStageObjects::Exec1Default() {
 					if (this->objects[i].data.soundCue != -1) {
 						this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, 0, &this->objects[i].position, this->objects[i].soundHandle);
 					}
-					this->objects[i].state = 4;
+					this->objects[i].state = STATE_GONE;
 				}
 			}
 			this->objects[i].lastPosition = this->objects[i].previous;
 			break;
-		case 1:
+		case STATE_REST:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
@@ -280,11 +280,11 @@ void CShatteringStageObjects::Exec1Default() {
 									this->objects[i].velocity.z = 2.0f;
 								}
 							}
-							if (this->objects[i].data.flags & 0x80000000) {
+							if (this->objects[i].data.flags & RECORD_AT_ONCE) {
 								this->objects[i].flags |= 0x80000000;
 								CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 								this->objects[i].impactEffectHandle = effects->CreateEffect(this->objects[i].data.impactEffect, &this->objects[i].position, NULL);
-								this->objects[i].state = 4;
+								this->objects[i].state = STATE_GONE;
 							} else {
 								if (this->objects[i].data.trailEffect != -1) {
 									D3DVECTOR place;
@@ -298,7 +298,7 @@ void CShatteringStageObjects::Exec1Default() {
 										this->objects[i].trailEffectHandle = effects->CreateEffect(this->objects[i].data.trailEffect, &place, NULL);
 									}
 								}
-								this->objects[i].state = 3;
+								this->objects[i].state = STATE_FALL;
 							}
 							break;
 						}
@@ -319,7 +319,7 @@ void CShatteringStageObjects::Exec1Default() {
 // phase 2 stores their matrix and depth, phase 3 draws the stored ones.
 void CShatteringStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->objects[i].state != 4 && this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
+		if (this->objects[i].state != STATE_GONE && this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_SORTED1:

@@ -79,6 +79,28 @@ struct TumblingObject {
 // The action with vtable 0x001CD6A0: a set of placed stage objects that are thrown when
 // touched, tip over, bounce, slide and come to rest
 struct CTumblingStageObjects : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FALL = 3,
+		STATE_WAIT_HIDDEN = 5,
+		STATE_SLIDE = 8,
+		STATE_GONE = 10
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_THROWN = 0x8000000,
+		FLAG_TRAIL  = 0x20000000, // has been made
+		FLAG_TILTED = 0x40000000  // as far as it goes
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_PART       = 0x10000000, // made by a CStageParentObject: hidden until it throws it
+		RECORD_NO_HEADING = 0x20000000  // of its placement or of who touched it
+	};
+
 	TumblingObject * objects; // 0x44
 	UINT           count;   // 0x48
 

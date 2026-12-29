@@ -28,7 +28,19 @@ struct StageCarRecord {
 
 // The action with vtable 0x001CDA60 (0x1BC bytes)
 struct CStageCarObject : CActBase {
-	UINT                     flags;        // 0x44, 0x40000000 when the collision file has a moving part
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FADE_OUT = 4, // and starts over
+		STATE_DELETE = 10
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_RIDDEN = 0x40000000
+	};
+
+	UINT                     flags;        // 0x44
 	StageObjectPlacement    placement;    // 0x48
 	StageCarRecord         data;         // 0x70
 	int                      handle;       // 0x90, from CStageRegions::FindRegion

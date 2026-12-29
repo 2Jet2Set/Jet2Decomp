@@ -57,7 +57,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->counter = 0;
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
@@ -74,7 +74,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->motion = this->motions[0];
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
-			if ((this->data.flags & 0x40000000) && this->model->drawMode == 2) {
+			if ((this->data.flags & RECORD_NO_FADE) && this->model->drawMode == 2) {
 				this->model->flags &= ~8;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
@@ -116,7 +116,7 @@ CAnimatedStageObject::~CAnimatedStageObject() {
 // file of the object.
 void CAnimatedStageObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_SET_UP:
 		this->position.x = this->placement.position.x;
 		this->position.y = this->placement.position.y;
 		this->position.z = this->placement.position.z;
@@ -135,7 +135,7 @@ void CAnimatedStageObject::Exec0Default() {
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 1;
+		this->state = STATE_WAIT;
 		this->alpha = 0xFF;
 		this->counter = 0;
 		this->visibility = eMODELVISIBILITY_FULL;
@@ -161,14 +161,14 @@ void CAnimatedStageObject::Exec0Default() {
 		if (this->data.anims[0].model == 0x86B) {
 			g_lpActMan->m_dwAnimFrame = 0x3B3760;
 		}
-		if (this->data.flags & 0x8000000) {
-			this->state = 3;
+		if (this->data.flags & RECORD_STARTS) {
+			this->state = STATE_PLAY_IN_TURN;
 			break;
 		}
 		// fall through
-	case 1:
+	case STATE_WAIT:
 		if (this->regionVisible != 0) {
-			if (!(this->data.flags & 0x20000000)) {
+			if (!(this->data.flags & RECORD_UNTOUCHED)) {
 				g_collisionManager.SphereColliderBounds(&this->collider);
 				g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 			}
@@ -180,13 +180,13 @@ void CAnimatedStageObject::Exec0Default() {
 			}
 		}
 		break;
-	case 3:
+	case STATE_PLAY_IN_TURN:
 		this->counter++;
 		if (this->counter >= this->data.anims[this->anim].frames) {
 			this->anim++;
 			this->frame = 0.0f;
 			if (this->anim >= this->data.animCount - 1) {
-				this->state = 8;
+				this->state = STATE_PLAY_LAST;
 			}
 			this->counter = 0;
 		}
@@ -197,19 +197,19 @@ void CAnimatedStageObject::Exec0Default() {
 			}
 		}
 		break;
-	case 4:
+	case STATE_FADE_OUT:
 		this->alpha -= 4;
 		if (this->alpha < 0) {
 			this->alpha = 0;
-			this->state = 0;
+			this->state = STATE_SET_UP;
 		}
 		break;
-	case 8:
+	case STATE_PLAY_LAST:
 		if (this->motions[this->anim] != NULL) {
 			this->frame += 1.0f;
 			float last = (float)this->motions[this->anim]->frames - 1.0f;
 			if (this->frame >= last) {
-				if (this->data.flags & 0x10000000) {
+				if (this->data.flags & RECORD_HOLDS_LAST) {
 					this->frame = last;
 				} else {
 					this->frame = 0.0f;
@@ -217,7 +217,7 @@ void CAnimatedStageObject::Exec0Default() {
 			}
 		}
 		break;
-	case 10:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -234,18 +234,18 @@ void CAnimatedStageObject::Exec0Default() {
 // to the next result (the original loops forever on a result of another
 // type).
 void CAnimatedStageObject::Exec1Default() {
-	if (!(this->data.flags & 0x20000000)) {
+	if (!(this->data.flags & RECORD_UNTOUCHED)) {
 		switch (this->state) {
-		case 1:
+		case STATE_WAIT:
 			if (this->regionVisible != 0 && this->sphereQuery.results != NULL) {
 				ColliderResult * result = this->sphereQuery.results;
 				while (result->otherType != eCOLLIDERTYPE_PLAYER && result->otherType != eCOLLIDERTYPE_ENEMY) {
 				}
 				if (vNorm(&result->otherVelocity) > 0.01f) {
-					this->state = 3;
+					this->state = STATE_PLAY_IN_TURN;
 					this->anim++;
 					if (this->anim >= this->data.animCount - 1) {
-						this->state = 8;
+						this->state = STATE_PLAY_LAST;
 					}
 					this->frame = 0.0f;
 					if (this->data.soundCue != -1) {
@@ -298,7 +298,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	case eDRAWPHASE_OPAQUE2:
 		if (this->models[this->anim] != NULL) {
 			this->models[this->anim]->stage1VOffset = this->lightValue;
-			if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
+			if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
 				g_alphaBlendEnabled = TRUE;
 				g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 			}
@@ -308,7 +308,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 			ScaleCoord(this->scale);
 			this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 			PopMatrix();
-			if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != blend) {
+			if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != blend) {
 				g_alphaBlendEnabled = blend;
 				g_pMGameGLInterface->setAlphaBlendEnabled(blend);
 			}
@@ -316,9 +316,9 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_SORTED1:
 	case eDRAWPHASE_SORTED2:
-		if (!(this->data.flags & 0x40000000)) {
+		if (!(this->data.flags & RECORD_NO_FADE)) {
 			if (this->visibility != eMODELVISIBILITY_FAR && this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
-				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
+				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
@@ -327,7 +327,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 						g_alphaBlendEnabled = TRUE;
 						g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 					}
-					if (!(this->data.flags & 0x40000000)) {
+					if (!(this->data.flags & RECORD_NO_FADE)) {
 						this->models[this->anim]->alphaOverride = DepthFade(this->depth);
 					}
 				}
@@ -347,7 +347,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 			}
 		} else {
 			if (this->visibility != eMODELVISIBILITY_HIDDEN && this->models[this->anim] != NULL) {
-				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != TRUE) {
+				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != TRUE) {
 					g_alphaBlendEnabled = TRUE;
 					g_pMGameGLInterface->setAlphaBlendEnabled(TRUE);
 				}
@@ -355,7 +355,7 @@ void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 				LoadMatrix(this->matrix);
 				this->models[this->anim]->Draw(this->motions[this->anim], this->frame);
 				PopMatrix();
-				if ((this->data.flags & 0x80000000) && g_alphaBlendEnabled != blend) {
+				if ((this->data.flags & RECORD_BLENDED) && g_alphaBlendEnabled != blend) {
 					g_alphaBlendEnabled = blend;
 					g_pMGameGLInterface->setAlphaBlendEnabled(blend);
 				}

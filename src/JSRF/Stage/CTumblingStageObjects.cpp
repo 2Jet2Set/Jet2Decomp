@@ -85,7 +85,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
-			this->objects[i].state = 0;
+			this->objects[i].state = STATE_SET_UP;
 			this->objects[i].fallFrames = 0;
 			this->objects[i].flags = 0;
 			this->objects[i].alpha = 0xFF;
@@ -153,10 +153,10 @@ void CTumblingStageObjects::Exec0Default() {
 	forward.z = 0.0f;
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
-		case 0:
-			this->objects[i].state = (this->objects[i].data.flags & 0x10000000) ? 5 : 1;
+		case STATE_SET_UP:
+			this->objects[i].state = (this->objects[i].data.flags & RECORD_PART) ? STATE_WAIT_HIDDEN : STATE_REST;
 			for (int j = 0; j < 3; j++) {
-				if (!(this->objects[i].data.flags & 0x20000000)) {
+				if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 					this->objects[i].angles[j] = this->objects[i].placement.angles[j];
 				} else {
 					this->objects[i].angles[j] = 0;
@@ -196,13 +196,13 @@ void CTumblingStageObjects::Exec0Default() {
 			this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
 			this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
 			// fall through
-		case 1:
+		case STATE_REST:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0 && this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			}
 			break;
-		case 3:
+		case STATE_FALL:
 			this->objects[i].velocity.y = this->objects[i].velocity.y - this->objects[i].data.gravity;
 			if (this->objects[i].velocity.y < -1.5f) {
 				this->objects[i].velocity.y = -1.5f;
@@ -231,16 +231,16 @@ void CTumblingStageObjects::Exec0Default() {
 			if (FAbs(this->objects[i].previous.x - this->objects[i].position.x) <= 0.1f
 				&& FAbs(this->objects[i].previous.y - this->objects[i].position.y) <= 0.005f
 				&& FAbs(this->objects[i].previous.z - this->objects[i].position.z) <= 0.1f
-				&& (this->objects[i].flags & 0x40000000)) {
+				&& (this->objects[i].flags & FLAG_TILTED)) {
 				this->objects[i].velocity.x = 0.0f;
 				this->objects[i].velocity.y = 0.0f;
 				this->objects[i].velocity.z = 0.0f;
-				if (!(this->objects[i].data.flags & 0x20000000) && !(this->objects[i].data.flags & 0x40000000)) {
-					this->objects[i].state = 8;
+				if (!(this->objects[i].data.flags & RECORD_NO_HEADING) && !(this->objects[i].data.flags & 0x40000000)) {
+					this->objects[i].state = STATE_SLIDE;
 				} else {
-					this->objects[i].state = 1;
+					this->objects[i].state = STATE_REST;
 				}
-				this->objects[i].flags &= 0xBFFFFFFF;
+				this->objects[i].flags &= ~FLAG_TILTED;
 				if (g_stageObjectRng.get() > 0.5f) {
 					forward.x = -1.0f;
 					this->objects[i].spinSpeed = -5.0f;
@@ -269,7 +269,7 @@ void CTumblingStageObjects::Exec0Default() {
 			if (this->objects[i].angles[0] >= (int)(this->objects[i].data.tiltAngle * 182.04445f)) {
 				this->objects[i].tiltsLeft--;
 				if (this->objects[i].tiltsLeft <= 0) {
-					this->objects[i].flags |= 0x40000000;
+					this->objects[i].flags |= FLAG_TILTED;
 					this->objects[i].angles[0] = (int)(this->objects[i].data.tiltAngle * 182.04445f);
 				}
 			}
@@ -285,7 +285,7 @@ void CTumblingStageObjects::Exec0Default() {
 			g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
 			break;
-		case 8:
+		case STATE_SLIDE:
 			this->objects[i].position.x = this->objects[i].velocity.x + this->objects[i].position.x;
 			this->objects[i].position.z = this->objects[i].velocity.z + this->objects[i].position.z;
 			this->objects[i].spinAngle += (int)(this->objects[i].spinSpeed * 182.04445f);
@@ -296,7 +296,7 @@ void CTumblingStageObjects::Exec0Default() {
 				this->objects[i].velocity.x = 0.0f;
 				this->objects[i].velocity.y = 0.0f;
 				this->objects[i].velocity.z = 0.0f;
-				this->objects[i].state = 1;
+				this->objects[i].state = STATE_REST;
 			}
 			this->objects[i].previous.x = this->objects[i].position.x;
 			this->objects[i].previous.y = this->objects[i].position.y;
@@ -310,11 +310,11 @@ void CTumblingStageObjects::Exec0Default() {
 			g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
 			break;
-		case 5:
-			if (this->objects[i].flags & 0x8000000) {
+		case STATE_WAIT_HIDDEN:
+			if (this->objects[i].flags & FLAG_THROWN) {
 				this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
 				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
-				this->objects[i].state = 3;
+				this->objects[i].state = STATE_FALL;
 			}
 			break;
 		}
@@ -331,16 +331,16 @@ void CTumblingStageObjects::Exec1Default() {
 	ColliderResult * hit;
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->objects[i].data.flags & 0x10000000) {
-			if (this->objects[i].state == 3 && this->objects[i].drawn == 0) {
-				this->objects[i].state = 10;
+		if (this->objects[i].data.flags & RECORD_PART) {
+			if (this->objects[i].state == STATE_FALL && this->objects[i].drawn == 0) {
+				this->objects[i].state = STATE_GONE;
 			}
 			this->objects[i].drawn = 0;
 			this->objects[i].regionVisible = 0;
 		} else {
 			switch (this->objects[i].state) {
-			case 3:
-			case 8: {
+			case STATE_FALL:
+			case STATE_SLIDE: {
 				hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
 					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
@@ -370,13 +370,13 @@ void CTumblingStageObjects::Exec1Default() {
 									this->objects[i].velocity.z = 1.7f;
 								}
 							}
-							this->objects[i].flags &= 0xBFFFFFFF;
+							this->objects[i].flags &= ~FLAG_TILTED;
 							this->objects[i].hitSpeed = n * 0.7f;
-							if (!(this->objects[i].data.flags & 0x20000000)) {
+							if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 								this->objects[i].angles[1] = ATan(-hit->normal.x, -hit->normal.z);
 							}
 							this->objects[i].spinAngle = 0;
-							this->objects[i].state = 3;
+							this->objects[i].state = STATE_FALL;
 							this->objects[i].flags |= 0x10000000;
 							if (this->objects[i].data.soundCue != -1) {
 								this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.soundCue, &this->objects[i].position, this->objects[i].soundHandle);
@@ -401,13 +401,13 @@ void CTumblingStageObjects::Exec1Default() {
 								in.z = this->objects[i].velocity.z + contact->point.z;
 								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
-								if (this->objects[i].state == 3) {
+								if (this->objects[i].state == STATE_FALL) {
 									this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity * 5.0f) + in.y) - contact->point.y;
 								}
 								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;
 							}
 							this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;
-							if (this->objects[i].state == 3) {
+							if (this->objects[i].state == STATE_FALL) {
 								this->objects[i].position.y = contact->offset.y + this->objects[i].position.y;
 							}
 							this->objects[i].position.z = contact->offset.z + this->objects[i].position.z;
@@ -422,18 +422,18 @@ void CTumblingStageObjects::Exec1Default() {
 								in.z = this->objects[i].velocity.z + contact->point.z;
 								DistanceToPlane((float *)&out, (float *)&in, (float *)&plane);
 								this->objects[i].velocity.x = ((out.x - in.x) + (out.x - in.x) + in.x) - contact->point.x;
-								if (this->objects[i].state == 3) {
+								if (this->objects[i].state == STATE_FALL) {
 									this->objects[i].velocity.y = ((out.y - in.y) * (2.0f - this->objects[i].data.gravity * 5.0f) + in.y) - contact->point.y;
 								}
 								this->objects[i].velocity.z = ((out.z - in.z) + (out.z - in.z) + in.z) - contact->point.z;
 							}
 							this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;
-							if (this->objects[i].state == 3) {
+							if (this->objects[i].state == STATE_FALL) {
 								this->objects[i].position.y = contact->offset.y + this->objects[i].position.y;
 							}
 							this->objects[i].position.z = contact->offset.z + this->objects[i].position.z;
 						}
-						if (this->objects[i].state == 3) {
+						if (this->objects[i].state == STATE_FALL) {
 							this->objects[i].velocity.x = this->objects[i].velocity.x - this->objects[i].data.friction * this->objects[i].velocity.x;
 							this->objects[i].velocity.z = this->objects[i].velocity.z - this->objects[i].data.friction * this->objects[i].velocity.z;
 						}
@@ -442,7 +442,7 @@ void CTumblingStageObjects::Exec1Default() {
 				this->objects[i].lastPosition = this->objects[i].previous;
 				break;
 			}
-			case 1: {
+			case STATE_REST: {
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
 					hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
@@ -474,14 +474,14 @@ void CTumblingStageObjects::Exec1Default() {
 									}
 								}
 								this->objects[i].hitSpeed = n * 0.7f;
-								if (!(this->objects[i].data.flags & 0x20000000)) {
+								if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 									this->objects[i].angles[1] = ATan(-hit->normal.x, -hit->normal.z);
 								}
 								this->objects[i].spinAngle = 0;
-								this->objects[i].flags &= 0xBFFFFFFF;
+								this->objects[i].flags &= ~FLAG_TILTED;
 								this->objects[i].flags |= 0x10000000;
-								this->objects[i].state = 3;
-								if (!(this->objects[i].flags & 0x20000000) && this->objects[i].data.trailEffect != -1) {
+								this->objects[i].state = STATE_FALL;
+								if (!(this->objects[i].flags & FLAG_TRAIL) && this->objects[i].data.trailEffect != -1) {
 									D3DVECTOR place;
 									PushMatrix();
 									TranslateCoord(&this->objects[i].position.x);
@@ -492,7 +492,7 @@ void CTumblingStageObjects::Exec1Default() {
 									if (effects != NULL) {
 										this->objects[i].trailEffectHandle = effects->CreateEffect(this->objects[i].data.trailEffect, &place, NULL);
 									}
-									this->objects[i].flags |= 0x20000000;
+									this->objects[i].flags |= FLAG_TRAIL;
 								}
 								if (this->objects[i].data.soundCue != -1) {
 									this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.soundCue, &this->objects[i].position, this->objects[i].soundHandle);
@@ -523,7 +523,7 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_SORTED1:
-				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
+				if (this->objects[i].state != STATE_WAIT_HIDDEN && this->objects[i].state != STATE_GONE && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
@@ -541,23 +541,23 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_DEPTH1:
 				switch (this->objects[i].state) {
-				case 5:
+				case STATE_WAIT_HIDDEN:
 					this->objects[i].drawn = 1;
 					break;
-				case 10:
+				case STATE_GONE:
 					break;
 				default:
 					PushMatrix();
 					TranslateCoord(&this->objects[i].position.x);
-					if (!(this->objects[i].data.flags & 0x20000000)) {
+					if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 						RotateCoord(this->objects[i].placement.angles, 0);
 					}
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
 					StoreMatrix(this->objects[i].matrix);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-					if (this->objects[i].data.flags & 0x10000000) {
-						if (this->objects[i].state != 3 || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
+					if (this->objects[i].data.flags & RECORD_PART) {
+						if (this->objects[i].state != STATE_FALL || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
@@ -570,22 +570,22 @@ void CTumblingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_BLENDED1:
 				switch (this->objects[i].state) {
-				case 5:
+				case STATE_WAIT_HIDDEN:
 					this->objects[i].drawn = 1;
 					break;
-				case 10:
+				case STATE_GONE:
 					break;
 				default:
 					PushMatrix();
 					TranslateCoord(&this->objects[i].position.x);
-					if (!(this->objects[i].data.flags & 0x20000000)) {
+					if (!(this->objects[i].data.flags & RECORD_NO_HEADING)) {
 						RotateCoord(this->objects[i].placement.angles, 0);
 					}
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-					if (this->objects[i].data.flags & 0x10000000) {
-						if (this->objects[i].state != 3 || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
+					if (this->objects[i].data.flags & RECORD_PART) {
+						if (this->objects[i].state != STATE_FALL || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {

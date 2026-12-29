@@ -109,7 +109,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
-			this->objects[i].state = 0;
+			this->objects[i].state = STATE_SET_UP;
 			this->objects[i].fallFrames = 0;
 			this->objects[i].flags = 0;
 			this->objects[i].alpha = 0xFF;
@@ -160,8 +160,8 @@ CFallingStageObjects::~CFallingStageObjects() {
 void CFallingStageObjects::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		switch (this->objects[i].state) {
-		case 0:
-			this->objects[i].state = (this->objects[i].data.flags & 0x8000000) ? 5 : 1;
+		case STATE_SET_UP:
+			this->objects[i].state = (this->objects[i].data.flags & RECORD_PART) ? STATE_WAIT_HIDDEN : STATE_REST;
 			for (int j = 0; j < 3; j++) {
 				this->objects[i].angles[j] = 0;
 				this->objects[i].scale[j] = this->objects[i].placement.scale[j];
@@ -175,7 +175,7 @@ void CFallingStageObjects::Exec0Default() {
 			this->objects[i].lastPosition.x = this->objects[i].placement.position.x;
 			this->objects[i].lastPosition.y = this->objects[i].placement.position.y;
 			this->objects[i].lastPosition.z = this->objects[i].placement.position.z;
-			if (this->objects[i].data.flags & 0x1000000) {
+			if (this->objects[i].data.flags & RECORD_ON_PLACE) {
 				this->objects[i].previous.y = this->objects[i].radius + this->objects[i].previous.y;
 				this->objects[i].lastPosition.y = this->objects[i].radius + this->objects[i].lastPosition.y;
 			}
@@ -212,7 +212,7 @@ void CFallingStageObjects::Exec0Default() {
 			this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
 			this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
 			break;
-		case 1:
+		case STATE_REST:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
@@ -221,7 +221,7 @@ void CFallingStageObjects::Exec0Default() {
 				}
 			}
 			break;
-		case 3: {
+		case STATE_FALL: {
 			this->objects[i].velocity.y = this->objects[i].velocity.y - this->objects[i].data.gravity;
 			float limit = -this->objects[i].radius;
 			if (this->objects[i].velocity.y < limit) {
@@ -234,19 +234,19 @@ void CFallingStageObjects::Exec0Default() {
 			if (FAbs(this->objects[i].previous.x - this->objects[i].position.x) <= 0.001f
 				&& FAbs(this->objects[i].previous.y - this->objects[i].position.y) <= 0.001f
 				&& FAbs(this->objects[i].previous.z - this->objects[i].position.z) <= 0.001f
-				&& (this->objects[i].flags & 0x80000000)) {
+				&& (this->objects[i].flags & FLAG_FLAT)) {
 				this->objects[i].position.y = oldY;
 				this->objects[i].velocity.x = 0.0f;
 				this->objects[i].velocity.y = 0.0f;
 				this->objects[i].velocity.z = 0.0f;
-				this->objects[i].state = 1;
+				this->objects[i].state = STATE_REST;
 			} else {
-				if (!(this->objects[i].data.flags & 0x4000000)) {
+				if (!(this->objects[i].data.flags & RECORD_NO_ROLL)) {
 					if (FAbs(this->objects[i].velocity.z) >= this->objects[i].data.rollThresholdZ) {
 						float turn = rint(this->objects[i].velocity.z) * 5.0f;
 						this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], (int)(turn * 182.04445f));
-						this->objects[i].flags &= 0x7FFFFFFF;
-					} else if (!(this->objects[i].flags & 0x80000000)) {
+						this->objects[i].flags &= ~FLAG_FLAT;
+					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.z > 0.0f) {
 							this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0x38E);
 						} else {
@@ -256,8 +256,8 @@ void CFallingStageObjects::Exec0Default() {
 					if (FAbs(this->objects[i].velocity.x) >= this->objects[i].data.rollThresholdX) {
 						float turn = rint(this->objects[i].velocity.x) * -5.0f;
 						this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], (int)(turn * 182.04445f));
-						this->objects[i].flags &= 0x7FFFFFFF;
-					} else if (!(this->objects[i].flags & 0x80000000)) {
+						this->objects[i].flags &= ~FLAG_FLAT;
+					} else if (!(this->objects[i].flags & FLAG_FLAT)) {
 						if (this->objects[i].velocity.x > 0.0f) {
 							this->objects[i].angles[2] = AddTurn(this->objects[i].angles[2], -0x38E);
 						} else {
@@ -266,15 +266,15 @@ void CFallingStageObjects::Exec0Default() {
 					}
 				}
 				if (this->CheckLyingFlat(i) == 1) {
-					this->objects[i].flags |= 0x80000000;
+					this->objects[i].flags |= FLAG_FLAT;
 				}
 				this->objects[i].previous.x = this->objects[i].position.x;
 				this->objects[i].previous.y = this->objects[i].position.y;
-				if (this->objects[i].data.flags & 0x1000000) {
+				if (this->objects[i].data.flags & RECORD_ON_PLACE) {
 					this->objects[i].previous.y = this->objects[i].radius + this->objects[i].previous.y;
 				}
 				this->objects[i].previous.z = this->objects[i].position.z;
-				if (!(this->objects[i].data.flags & 0x8000000)) {
+				if (!(this->objects[i].data.flags & RECORD_PART)) {
 					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
 					this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 					this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
@@ -299,11 +299,11 @@ void CFallingStageObjects::Exec0Default() {
 			}
 			break;
 		}
-		case 5:
-			if (this->objects[i].flags & 0x20000000) {
+		case STATE_WAIT_HIDDEN:
+			if (this->objects[i].flags & FLAG_THROWN) {
 				this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
 				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
-				this->objects[i].state = 3;
+				this->objects[i].state = STATE_FALL;
 			}
 			break;
 		}
@@ -315,15 +315,15 @@ void CFallingStageObjects::Exec0Default() {
 void CFallingStageObjects::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->objects[i].data.flags & 0x8000000) {
-			if (this->objects[i].state == 3 && this->objects[i].drawn == 0) {
-				this->objects[i].state = 10;
+		if (this->objects[i].data.flags & RECORD_PART) {
+			if (this->objects[i].state == STATE_FALL && this->objects[i].drawn == 0) {
+				this->objects[i].state = STATE_GONE;
 			}
 			this->objects[i].drawn = 0;
 			this->objects[i].regionVisible = 0;
 		} else {
 			switch (this->objects[i].state) {
-			case 1:
+			case STATE_REST:
 				if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
@@ -335,7 +335,7 @@ void CFallingStageObjects::Exec1Default() {
 									this->objects[i].velocity.x = 1.7f;
 								}
 							}
-							if (!(this->objects[i].data.flags & 0x2000000) && *(int *)&hit->normal.y != 0xFFC00000) {
+							if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != 0xFFC00000) {
 								this->objects[i].velocity.y = n;
 								if (this->objects[i].velocity.y >= 2.0f) {
 									this->objects[i].velocity.y = 2.0f;
@@ -347,7 +347,7 @@ void CFallingStageObjects::Exec1Default() {
 									this->objects[i].velocity.z = 1.7f;
 								}
 							}
-							this->objects[i].state = 3;
+							this->objects[i].state = STATE_FALL;
 							if (this->objects[i].data.soundCue != -1) {
 								this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.soundCue, &this->objects[i].position, this->objects[i].soundHandle);
 							}
@@ -357,7 +357,7 @@ void CFallingStageObjects::Exec1Default() {
 					}
 				}
 				break;
-			case 3: {
+			case STATE_FALL: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
 					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
@@ -368,7 +368,7 @@ void CFallingStageObjects::Exec1Default() {
 								this->objects[i].velocity.x = 1.7f;
 							}
 						}
-						if (!(this->objects[i].data.flags & 0x2000000) && *(int *)&hit->normal.y != 0xFFC00000) {
+						if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != 0xFFC00000) {
 							this->objects[i].velocity.y = n;
 							if (this->objects[i].velocity.y >= 2.0f) {
 								this->objects[i].velocity.y = 2.0f;
@@ -383,7 +383,7 @@ void CFallingStageObjects::Exec1Default() {
 						if (this->objects[i].data.soundCue != -1) {
 							this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.soundCue, &this->objects[i].position, this->objects[i].soundHandle);
 						}
-						this->objects[i].state = 3;
+						this->objects[i].state = STATE_FALL;
 						break;
 					}
 					hit = hit->next;
@@ -450,7 +450,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_SORTED1:
-				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
+				if (this->objects[i].state != STATE_WAIT_HIDDEN && this->objects[i].state != STATE_GONE && this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN && this->objects[i].model != NULL) {
 					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
@@ -468,10 +468,10 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_DEPTH1:
 				switch (this->objects[i].state) {
-				case 5:
+				case STATE_WAIT_HIDDEN:
 					this->objects[i].drawn = 1;
 					break;
-				case 10:
+				case STATE_GONE:
 					break;
 				default: {
 					PushMatrix();
@@ -481,8 +481,8 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					ScaleCoord(this->objects[i].scale);
 					StoreMatrix(this->objects[i].matrix);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-					if (this->objects[i].data.flags & 0x8000000) {
-						if (this->objects[i].state != 3 || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
+					if (this->objects[i].data.flags & RECORD_PART) {
+						if (this->objects[i].state != STATE_FALL || this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
@@ -496,10 +496,10 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_BLENDED1:
 				switch (this->objects[i].state) {
-				case 5:
+				case STATE_WAIT_HIDDEN:
 					this->objects[i].drawn = 1;
 					break;
-				case 10:
+				case STATE_GONE:
 					break;
 				default: {
 					PushMatrix();
@@ -508,8 +508,8 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
 					this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-					if (this->objects[i].data.flags & 0x8000000) {
-						if (this->objects[i].state == 3) {
+					if (this->objects[i].data.flags & RECORD_PART) {
+						if (this->objects[i].state == STATE_FALL) {
 							if (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 								this->objects[i].drawn = 1;
 								this->objects[i].inView = 1;
@@ -568,7 +568,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.normal.z = 0.0f;
 	TransformVertex(&axis.normal.x, &axis.normal.x);
 	if (AreParallel((float *)&axis, (float *)&up) == 1) {
-		this->objects[index].flags |= 0x80000000;
+		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;
 	}
@@ -577,7 +577,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.normal.z = 1.0f;
 	TransformVertex(&axis.normal.x, &axis.normal.x);
 	if (AreParallel((float *)&axis, (float *)&up) == 1) {
-		this->objects[index].flags |= 0x80000000;
+		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;
 	}
@@ -586,7 +586,7 @@ BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	axis.normal.z = 0.0f;
 	TransformVertex(&axis.normal.x, &axis.normal.x);
 	if (AreParallel((float *)&axis, (float *)&up) == 1) {
-		this->objects[index].flags |= 0x80000000;
+		this->objects[index].flags |= FLAG_FLAT;
 		PopMatrix();
 		return TRUE;
 	}

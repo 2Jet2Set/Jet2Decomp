@@ -45,7 +45,7 @@ struct StageObjectPlacement {
 
 // One object of CFallingStageObjects (0x1CC bytes)
 struct FallingObject {
-	UINT                  flags;          // 0x00, bit 31 is set when the object stopped
+	UINT                  flags;          // 0x00
 	DWORD                 fallFrames;
 	int                   state;          // 0x08
 	int                   regionVisible;
@@ -81,6 +81,28 @@ struct FallingObject {
 // The action with vtable 0x001CD608: a set of placed stage objects that fall,
 // bounce off the stage and rest
 struct CFallingStageObjects : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FALL = 3,
+		STATE_WAIT_HIDDEN = 5,
+		STATE_GONE = 10
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_THROWN = 0x20000000,
+		FLAG_FLAT   = 0x80000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_ON_PLACE = 0x1000000, // its sphere lies on the place, not around it
+		RECORD_NO_LIFT  = 0x2000000, // by a touch
+		RECORD_NO_ROLL  = 0x4000000,
+		RECORD_PART     = 0x8000000  // made by a CStageParentObject: hidden until it throws it
+	};
+
 	FallingObject * objects; // 0x44
 	UINT           count;   // 0x48
 

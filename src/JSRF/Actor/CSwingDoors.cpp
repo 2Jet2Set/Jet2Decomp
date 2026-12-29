@@ -75,7 +75,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	this->axisY = 0.0f;
 	this->axisZ = 1.0f;
 	this->touchSide = 1.0f;
-	this->state = 0;
+	this->state = STATE_SET_UP;
 	this->counter = 0;
 	this->flags = 0;
 	this->alpha = 0xFF;
@@ -117,8 +117,8 @@ CSwingDoors::~CSwingDoors() {
 // sphere every frame. State 5 deletes the action.
 void CSwingDoors::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_SHUT;
 		this->scale[0] = this->placement.scale[0];
 		this->scale[1] = this->placement.scale[1];
 		this->scale[2] = this->placement.scale[2];
@@ -143,54 +143,54 @@ void CSwingDoors::Exec0Default() {
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
-	case 1:
+	case STATE_SHUT:
 		if (this->regionVisible != 0 && this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
 		break;
-	case 2: {
+	case STATE_OPEN_UP: {
 		this->frames[0] += 1.0f;
 		float frame = this->frames[1] + 1.0f;
 		this->frames[1] = frame;
 		float count = this->motions[0]->frames;
 		if (this->frames[0] >= count) {
-			this->flags |= 0x20000000;
+			this->flags |= FLAG_FIRST_DONE;
 			this->frames[0] = count - 1.0f;
 		}
 		count = this->motions[1]->frames;
 		if (frame >= count) {
-			this->flags |= 0x10000000;
+			this->flags |= FLAG_SECOND_DONE;
 			this->frames[1] = count - 1.0f;
 		}
-		if ((this->flags & 0x20000000) && (this->flags & 0x10000000)) {
-			this->state = 3;
+		if ((this->flags & FLAG_FIRST_DONE) && (this->flags & FLAG_SECOND_DONE)) {
+			this->state = STATE_STAY_OPEN;
 		}
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		break;
 	}
-	case 3:
+	case STATE_STAY_OPEN:
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		break;
-	case 4: {
+	case STATE_SHUT_AGAIN: {
 		float frame = this->frames[0] -= 1.0f;
 		this->frames[1] -= 1.0f;
 		if (frame <= 0.0f) {
 			this->frames[0] = 0.0f;
-			this->flags |= 0x20000000;
+			this->flags |= FLAG_FIRST_DONE;
 		}
 		if (this->frames[1] <= 0.0f) {
 			this->frames[1] = 0.0f;
-			this->flags |= 0x10000000;
+			this->flags |= FLAG_SECOND_DONE;
 		}
-		if ((this->flags & 0x20000000) && (this->flags & 0x10000000)) {
-			this->state = 1;
+		if ((this->flags & FLAG_FIRST_DONE) && (this->flags & FLAG_SECOND_DONE)) {
+			this->state = STATE_SHUT;
 		}
 		break;
 	}
-	case 5:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -218,7 +218,7 @@ void CSwingDoors::Exec1Default() {
 	xAxis.z = 0.0f;
 	ColliderResult * result;
 	switch (this->state) {
-	case 1:
+	case STATE_SHUT:
 		if (this->regionVisible == 0) {
 			break;
 		}
@@ -233,29 +233,29 @@ void CSwingDoors::Exec1Default() {
 					this->touchSide = 1.0f;
 				}
 				PopMatrix();
-				this->state = 2;
-				this->flags = (this->flags & 0xCFFFFFFF) | 0x40000000;
+				this->state = STATE_OPEN_UP;
+				this->flags = (this->flags & ~(FLAG_FIRST_DONE | FLAG_SECOND_DONE)) | FLAG_TOUCHED;
 				PlayObjectSound(this->fileIndex, 0, 0x16, &this->position, -1);
 				break;
 			}
 		}
 		break;
-	case 2:
-	case 3:
+	case STATE_OPEN_UP:
+	case STATE_STAY_OPEN:
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
 			if (result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) {
 				float force = vNorm(&result->otherVelocity);
-				if (!(this->flags & 0x40000000) && force > 0.01f) {
-					this->state = 2;
-					this->flags |= 0x40000000;
+				if (!(this->flags & FLAG_TOUCHED) && force > 0.01f) {
+					this->state = STATE_OPEN_UP;
+					this->flags |= FLAG_TOUCHED;
 				} else {
-					this->flags |= 0x40000000;
+					this->flags |= FLAG_TOUCHED;
 				}
 				goto done;
 			}
 		}
-		this->state = 4;
-		this->flags &= 0x8FFFFFFF;
+		this->state = STATE_SHUT_AGAIN;
+		this->flags &= ~(FLAG_TOUCHED | FLAG_FIRST_DONE | FLAG_SECOND_DONE);
 		PlayObjectSound(this->fileIndex, 0, 0x16, &this->position, -1);
 		break;
 	}

@@ -51,7 +51,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->stateFrames = 0;
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
@@ -165,7 +165,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				for (i = 0; i < this->count0; i++) {
 					CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
 					if (objects != NULL) {
-						objects->SetObjectFlags(i, 0, 0x8000000, TRUE);
+						objects->SetObjectFlags(i, 0, CFallingStageObjects::RECORD_PART, TRUE);
 					}
 				}
 				delete placements0;
@@ -175,7 +175,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				for (i = 0; i < this->count2; i++) {
 					CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
 					if (objects != NULL) {
-						objects->SetObjectFlags(i, 0, 0x10000000, TRUE);
+						objects->SetObjectFlags(i, 0, CTumblingStageObjects::RECORD_PART, TRUE);
 					}
 				}
 				delete placements2;
@@ -185,7 +185,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				for (i = 0; i < this->count7; i++) {
 					CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
 					if (objects != NULL) {
-						objects->SetObjectFlags(i, 0, 0x400000, TRUE);
+						objects->SetObjectFlags(i, 0, CBouncingStageObjects::RECORD_PART, TRUE);
 					}
 				}
 				delete placements7;
@@ -248,8 +248,8 @@ inline void CStageParentObject::DrawListUncoveredPause(unsigned phase) {
 // visible (regionVisible, visible).
 void CStageParentObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_REST;
 		this->scale[0] = this->placement.scale[0];
 		this->scale[1] = this->placement.scale[1];
 		this->scale[2] = this->placement.scale[2];
@@ -292,7 +292,7 @@ void CStageParentObject::Exec0Default() {
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			if (this->data.boxKey != -1) {
 				g_collisionManager.BoxColliderBounds(&this->boxCollider);
@@ -317,7 +317,7 @@ inline void CStageParentObject::Exec0Event() {
 // degrees on every axis and 0 to 2.5 times as fast. The object itself is then gone (state 10).
 void CStageParentObject::Exec1Default() {
 	switch (this->state) {
-	case 1:
+	case STATE_REST:
 	if (this->regionVisible != 0 && this->visible != 0) {
 		ColliderResult * result;
 		if (this->data.boxKey != -1) {
@@ -351,7 +351,7 @@ void CStageParentObject::Exec1Default() {
 						case 7: {
 							CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
 							if (objects != NULL) {
-								objects->SetObjectFlags(index7, 1, 0x8000000, TRUE);
+								objects->SetObjectFlags(index7, 1, CBouncingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index7, 0, &direction);
 								index7++;
 							}
@@ -360,7 +360,7 @@ void CStageParentObject::Exec1Default() {
 						case 2: {
 							CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
 							if (objects != NULL) {
-								objects->SetObjectFlags(index2, 1, 0x8000000, TRUE);
+								objects->SetObjectFlags(index2, 1, CTumblingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index2, 0, &direction);
 								index2++;
 							}
@@ -369,7 +369,7 @@ void CStageParentObject::Exec1Default() {
 						case 0: {
 							CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
 							if (objects != NULL) {
-								objects->SetObjectFlags(index0, 1, 0x20000000, TRUE);
+								objects->SetObjectFlags(index0, 1, CFallingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index0, 0, &direction);
 							}
 							index0++;
@@ -380,7 +380,7 @@ void CStageParentObject::Exec1Default() {
 					if (this->data.soundCue != -1) {
 						this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.soundCue, &this->position, this->soundHandle);
 					}
-					this->state = 10;
+					this->state = STATE_GONE;
 				}
 				break;
 			}
@@ -401,7 +401,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 		return;
 	}
 	this->regionVisible = 1;
-	if (this->state != 10) {
+	if (this->state != STATE_GONE) {
 		switch (phase) {
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_SORTED2:

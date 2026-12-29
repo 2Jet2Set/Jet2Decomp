@@ -17,7 +17,7 @@ the methods (0x000B1290-0x000B2D3F, with the scalar deleting destructor at
 // Record of the stage object file (FileGet type 6, kind 5, 4) that the
 // placement of an object selects (0x38 bytes)
 struct MotionSetRecord {
-	UINT      flags;        // 0x00, bit 0 and bit 1 pick the kind of the object, bit 21 a box collider
+	UINT      flags;        // 0x00
 	DWORD     modelKey;     // 0x04, key of the model (FileGet kind 2)
 	int       motionKey;    // 0x08, key of the motion (FileGet kind 3)
 	float     radius;       // 0x0C, radius of the collision sphere, 0 to take the model's
@@ -33,7 +33,7 @@ struct MotionSetRecord {
 struct MotionStageEntry {
 	int                      active;       // 1 for an object of its own, 0 where a nested set took over
 	UINT                     kind;           // 0x04, 1 or 2 from the flags of the record
-	UINT                     stateFlags;       // bit 30: a contact was seen
+	UINT                     stateFlags;
 	StageObjectPlacement    placement;      // 0x0C
 	MotionSetRecord         data;           // 0x34
 	int                      regionHandle;
@@ -63,7 +63,7 @@ struct MotionStageEntry {
 	int                      visibility;      // result of GetModelVisibility
 	float                    depth;      // depth from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
-	int                      state;          // 0x144, 10 when there is no model
+	int                      state;          // 0x144
 	float                    radius;         // 0x148
 	UINT                     railCount;      // number of collision handles in rails
 	UINT *                   rails;      // rails (MakeRail), made for the model 0xC45
@@ -79,6 +79,37 @@ struct MotionStageEntry {
 
 // The action with vtable 0x001CD838
 struct CMotionStageObjects : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_PLAY = 3,
+		STATE_FADE_OUT,    // and starts over
+		STATE_WAIT_AT_END, // while somebody stands on it
+		STATE_STAY_AT_END,
+		STATE_STAY_TURNED, // until it is out of sight
+		STATE_PLAY_BACK,
+		STATE_GONE = 10
+	};
+
+	// Bits of stateFlags
+	enum {
+		FLAG_TOUCHED = 0x40000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_TWO_MOTIONS  = 0x1,        // added to one another
+		RECORD_BY_SIDE      = 0x2,        // the second motion when touched on the other side
+		RECORD_STAYS_TURNED = 0x80000,    // at the last frame, turned to who touched it
+		RECORD_STAYS        = 0x100000,   // at the last frame
+		RECORD_BOX          = 0x200000,   // the collider, a sphere without
+		RECORD_BACK_FIRST   = 0x400000,   // not touched while it plays back
+		RECORD_STOOD_ON     = 0x800000,   // starts when somebody stands on it, by a touch without
+		RECORD_WAITS        = 0x1000000,  // at the last frame while somebody stands on it, then plays back
+		RECORD_HOLDS        = 0x40000000, // the last frame
+		RECORD_RESTS        = 0x80000000  // at the end; fades out with neither of the two
+	};
+
 	MotionStageEntry * objects; // 0x44
 	UINT              count;   // 0x48
 

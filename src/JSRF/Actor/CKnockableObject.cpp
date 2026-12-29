@@ -49,7 +49,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->slideFrames = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
@@ -59,21 +59,21 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
 				this->motionFile = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey);
-				if (this->data.flags & 0x80000000) {
+				if (this->data.flags & RECORD_RANDOM_START) {
 					float random = g_stageObjectRng.get();
 					this->frame = (float)this->motionFile->frames * random;
 				}
 				this->blend = NewAnimation(this->motionFile, 1);
 				this->motion = this->motionFile;
 			} else {
-				this->flags |= 0x40000000;
+				this->flags |= FLAG_NO_MOTION;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->data.radius;
 			this->collider.partCnt = 1;
-			this->flags |= 0x10000000;
+			this->flags |= FLAG_DROPS;
 		} else {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -103,8 +103,8 @@ CKnockableObject::~CKnockableObject() {
 // fall; state 5 starts over.
 void CKnockableObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_REST;
 		for (int j = 0; j < 3; j++) {
 			this->angles[j] = this->placement.angles[j];
 			this->scale[j] = this->placement.scale[j];
@@ -140,17 +140,17 @@ void CKnockableObject::Exec0Default() {
 		this->region = g_stageRegions.FindRegion(&this->position, this->region);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->region);
 		// fall through
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
-			if (!(this->flags & 0x40000000) && !(this->data.flags & 0x80000000)) {
-				if (!(this->flags & 0x20000000) && this->frame != 0.0f) {
-					this->flags |= 0x20000000;
+			if (!(this->flags & FLAG_NO_MOTION) && !(this->data.flags & RECORD_RANDOM_START)) {
+				if (!(this->flags & FLAG_BLENDS) && this->frame != 0.0f) {
+					this->flags |= FLAG_BLENDS;
 					this->blendFrom = this->frame;
 					this->frame = 0.0f;
 					this->motion = this->blend;
 					this->blendAmount = 0.0f;
 				}
-				if (this->flags & 0x20000000) {
+				if (this->flags & FLAG_BLENDS) {
 					PoseTreeBlend(this->model->meshes, this->blend, 0, this->motionFile, this->blendFrom, this->motionFile, 0, this->blendAmount);
 					this->blendAmount = this->blendAmount + 0.02f;
 					if (this->blendAmount >= 1.0f) {
@@ -161,7 +161,7 @@ void CKnockableObject::Exec0Default() {
 			}
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
-			if (this->flags & 0x10000000) {
+			if (this->flags & FLAG_DROPS) {
 				this->flags &= ~0x10000000;
 				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
 				g_collisionManager.addQuery(&this->query, -1);
@@ -171,14 +171,14 @@ void CKnockableObject::Exec0Default() {
 				this->collider.parts->velocity = this->velocity;
 				g_collisionManager.SphereColliderBounds(&this->collider);
 				g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
-				this->state = 4;
+				this->state = STATE_FALL;
 				return;
 			}
 		}
 		break;
 	case 2:
 		break;
-	case 3:
+	case STATE_RISE:
 		this->velocity.x = this->velocity.x - this->velocity.x * this->data.friction * 0.5f;
 		this->velocity.y = this->velocity.y - this->velocity.y * this->data.friction;
 		this->velocity.z = this->velocity.z - this->velocity.z * this->data.friction;
@@ -189,8 +189,8 @@ void CKnockableObject::Exec0Default() {
 			this->velocity.x = 0.0f;
 			this->velocity.y = 0.0f;
 			this->velocity.z = 0.0f;
-			this->state = 4;
-			if (!(this->flags & 0x40000000)) {
+			this->state = STATE_FALL;
+			if (!(this->flags & FLAG_NO_MOTION)) {
 				this->flags |= 0x80000000;
 			}
 		}
@@ -211,7 +211,7 @@ void CKnockableObject::Exec0Default() {
 			this->frame = this->frame - (float)this->motion->frames;
 		}
 		break;
-	case 4: {
+	case STATE_FALL: {
 		float vz;
 		this->velocity.x = this->velocity.x - this->velocity.x * this->data.friction;
 		this->velocity.y = this->velocity.y - this->data.friction * 0.01f;
@@ -235,7 +235,7 @@ void CKnockableObject::Exec0Default() {
 		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
-		if (!(this->flags & 0x40000000)) {
+		if (!(this->flags & FLAG_NO_MOTION)) {
 			this->frame = this->frame + 0.75f;
 			if (this->frame > (float)this->motion->frames) {
 				this->frame = this->frame - (float)this->motion->frames;
@@ -243,8 +243,8 @@ void CKnockableObject::Exec0Default() {
 		}
 		break;
 	}
-	case 5:
-		this->state = 0;
+	case STATE_START_OVER:
+		this->state = STATE_SET_UP;
 		break;
 	}
 }
@@ -273,7 +273,7 @@ void CKnockableObject::Exec1Default() {
 			}
 			for (UINT i = 0; i < this->query.results.stageResultCnt; i++) {
 				if (this->query.results.stageResults[i].flags & 3) {
-					this->state = 1;
+					this->state = STATE_REST;
 				}
 			}
 		} else {
@@ -285,7 +285,7 @@ void CKnockableObject::Exec1Default() {
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x += vx * hit.strength * 0.2f;
-				if (this->state == 3) {
+				if (this->state == STATE_RISE) {
 					this->velocity.y = FAbs(hit.strength * this->data.liftScale * 0.01f) + this->velocity.y;
 				}
 				float vz = rotated.z * this->data.speedScale;
@@ -318,8 +318,8 @@ void CKnockableObject::Exec1Default() {
 				}
 				float vz = rotated.z * this->data.speedScale;
 				this->velocity.z = vz * hit.strength;
-				this->state = 3;
-				if (this->flags & 0x20000000) {
+				this->state = STATE_RISE;
+				if (this->flags & FLAG_BLENDS) {
 					this->flags &= ~0x20000000;
 					this->motion = this->motionFile;
 				}

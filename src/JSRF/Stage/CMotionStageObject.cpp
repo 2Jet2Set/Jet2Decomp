@@ -61,7 +61,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->stateFrames = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
@@ -72,7 +72,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
 				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey);
-				if (this->data.flags & 0x80000000) {
+				if (this->data.flags & RECORD_RANDOM_START) {
 					float random = g_stageObjectRng.get();
 					this->frame = (float)this->motions[0]->frames * random;
 				}
@@ -82,7 +82,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 				this->blend = NewAnimation(this->motions[0], 1);
 				this->motion = this->motions[0];
 			} else {
-				this->flags |= 0x40000000;
+				this->flags |= FLAG_NO_MOTION;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
@@ -115,8 +115,8 @@ CMotionStageObject::~CMotionStageObject() {
 // into the second motion (4) and falls (5). State 6 starts over.
 void CMotionStageObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_REST;
 		for (int j = 0; j < 3; j++) {
 			this->angles[j] = this->placement.angles[j];
 			this->scale[j] = this->placement.scale[j];
@@ -151,17 +151,17 @@ void CMotionStageObject::Exec0Default() {
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
-			if (!(this->flags & 0x40000000) && !(this->data.flags & 0x80000000)) {
-				if (!(this->flags & 0x20000000) && this->frame != 0.0f) {
-					this->flags |= 0x20000000;
+			if (!(this->flags & FLAG_NO_MOTION) && !(this->data.flags & RECORD_RANDOM_START)) {
+				if (!(this->flags & FLAG_BLENDS) && this->frame != 0.0f) {
+					this->flags |= FLAG_BLENDS;
 					this->blendFrame = this->frame;
 					this->frame = 0.0f;
 					this->motion = this->blend;
 					this->blendAmount = 0.0f;
 				}
-				if (this->flags & 0x20000000) {
+				if (this->flags & FLAG_BLENDS) {
 					PoseTreeBlend(this->model->meshes, this->blend, 0, this->motions[1], this->blendFrame, this->motions[0], 0, this->blendAmount);
 					this->blendAmount = this->blendAmount + 0.02f;
 					if (this->blendAmount >= 1.0f) {
@@ -176,7 +176,7 @@ void CMotionStageObject::Exec0Default() {
 		break;
 	case 2:
 		break;
-	case 3:
+	case STATE_RISE:
 		this->velocity.x = this->velocity.x - this->velocity.x * this->data.friction;
 		this->velocity.y = this->velocity.y - this->velocity.y * this->data.friction;
 		this->velocity.z = this->velocity.z - this->velocity.z * this->data.friction;
@@ -187,8 +187,8 @@ void CMotionStageObject::Exec0Default() {
 			this->velocity.x = 0.0f;
 			this->velocity.y = 0.0f;
 			this->velocity.z = 0.0f;
-			this->state = 4;
-			if (!(this->flags & 0x40000000)) {
+			this->state = STATE_BLEND;
+			if (!(this->flags & FLAG_NO_MOTION)) {
 				this->flags |= 0x80000000;
 			}
 		}
@@ -210,26 +210,26 @@ void CMotionStageObject::Exec0Default() {
 			this->frame = this->frame - (float)this->motion->frames;
 		}
 		break;
-	case 4:
-		if (!(this->flags & 0x40000000)) {
-			if (!(this->flags & 0x20000000) && this->frame != 0.0f) {
-				this->flags |= 0x20000000;
+	case STATE_BLEND:
+		if (!(this->flags & FLAG_NO_MOTION)) {
+			if (!(this->flags & FLAG_BLENDS) && this->frame != 0.0f) {
+				this->flags |= FLAG_BLENDS;
 				this->blendFrame = this->frame;
 				this->frame = 0.0f;
 				this->motion = this->blend;
 				this->blendAmount = 0.0f;
 			}
-			if (this->flags & 0x20000000) {
+			if (this->flags & FLAG_BLENDS) {
 				PoseTreeBlend(this->model->meshes, this->blend, 0, this->motions[0], this->blendFrame, this->motions[1], 0, this->blendAmount);
 				this->blendAmount = this->blendAmount + 0.02f;
 				if (this->blendAmount >= 1.0f) {
 					this->motion = this->motions[1];
-					this->state = 5;
+					this->state = STATE_FALL;
 					this->flags &= ~0x20000000;
 				}
 			} else {
 				this->motion = this->motions[1];
-				this->state = 5;
+				this->state = STATE_FALL;
 				this->flags &= ~0x20000000;
 			}
 		}
@@ -240,7 +240,7 @@ void CMotionStageObject::Exec0Default() {
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		break;
-	case 5:
+	case STATE_FALL:
 		this->velocity.x = this->velocity.x - this->velocity.x * this->data.friction;
 		this->velocity.y = this->velocity.y - this->data.friction * 0.01f;
 		this->velocity.z = this->velocity.z - this->velocity.z * this->data.friction;
@@ -261,15 +261,15 @@ void CMotionStageObject::Exec0Default() {
 		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
-		if (!(this->flags & 0x40000000)) {
+		if (!(this->flags & FLAG_NO_MOTION)) {
 			this->frame = this->frame + 0.75f;
 			if (this->frame > (float)this->motion->frames) {
 				this->frame = this->frame - (float)this->motion->frames;
 			}
 		}
 		break;
-	case 6:
-		this->state = 0;
+	case STATE_START_OVER:
+		this->state = STATE_SET_UP;
 		break;
 	}
 }
@@ -280,8 +280,8 @@ void CMotionStageObject::Exec0Default() {
 // States 3 and 5: contacts push the object out of the stage, and ground under it (flags 1 and 2) stops it.
 void CMotionStageObject::Exec1Default() {
 	switch (this->state) {
-	case 3:
-	case 5:
+	case STATE_RISE:
+	case STATE_FALL:
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			void * found;
 			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->radius, &this->traceHits, 0xFFFF, -1)) {
@@ -304,11 +304,11 @@ void CMotionStageObject::Exec1Default() {
 						this->velocity.y = 0.0f;
 						this->velocity.z = 0.0f;
 						// from 3 through 5 to 1 at once
-						if (this->state == 3) {
-							this->state = 5;
+						if (this->state == STATE_RISE) {
+							this->state = STATE_FALL;
 						}
-						if (this->state == 5) {
-							this->state = 1;
+						if (this->state == STATE_FALL) {
+							this->state = STATE_REST;
 						}
 					}
 				}
@@ -316,7 +316,7 @@ void CMotionStageObject::Exec1Default() {
 		}
 		this->lastPosition = this->previous;
 		break;
-	case 1:
+	case STATE_REST:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			CharacterHitInfo hit;
 			D3DVECTOR rotated;
@@ -333,9 +333,9 @@ void CMotionStageObject::Exec1Default() {
 				} else {
 					this->velocity.y = FAbs(side * hit.strength);
 				}
-				this->state = 3;
+				this->state = STATE_RISE;
 				this->velocity.z = rotated.z * side * hit.strength * this->data.hitSpeed;
-				if (this->flags & 0x20000000) {
+				if (this->flags & FLAG_BLENDS) {
 					this->flags &= ~0x20000000;
 					this->motion = this->motions[0];
 				}

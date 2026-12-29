@@ -32,6 +32,22 @@ struct SwingDoorRecord {
 
 // The action with vtable 0x001CD770
 struct CSwingDoors : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_SHUT,
+		STATE_OPEN_UP,
+		STATE_STAY_OPEN,
+		STATE_SHUT_AGAIN,
+		STATE_DELETE
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_SECOND_DONE = 0x10000000,
+		FLAG_FIRST_DONE  = 0x20000000,
+		FLAG_TOUCHED     = 0x40000000
+	};
+
 	UINT                  flags;       // 0x44
 	StageObjectPlacement placement;   // 0x48
 	SwingDoorRecord      data;       // 0x70

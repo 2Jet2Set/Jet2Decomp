@@ -21,7 +21,7 @@ int rint(float x);
 // Record of the stage object file (FileGet type 6, kind 5, entry 7, 0x40 bytes)
 // that the placement of an object selects
 struct BouncingStageRecord {
-	UINT  flags;        // 0x00, bit 22 retires the object once it rests
+	UINT  flags;        // 0x00
 	int   modelKey;     // 0x04, FileGet kind 2
 	DWORD pad_0x08[2];
 	float gravity;      // 0x10, taken off the vertical speed each frame; 1.5 less this is the share of it kept per contact
@@ -40,7 +40,7 @@ struct BouncingStageRecord {
 struct BouncingStageObject {
 	BOOL                  active;        // 0x00, 0 where a nested set took over
 	DWORD                 counter;
-	int                   state;         // 0x08, 1 rests, 3 moves, 10 is gone
+	int                   state;         // 0x08
 	int                   region;
 	float                 lightValue;       // copied to the model before it is drawn
 	int                   regionVisible; // set by the draw list when its region is visible
@@ -51,7 +51,7 @@ struct BouncingStageObject {
 	CModel *   model;           // 0x88
 	UINT                  fileIndex;     // 0x8C
 	int                   soundHandle;      // last result of PlayObjectSound
-	UINT                  flags;         // 0x94, 0x80000000 hit, 0x20000000 hit this frame
+	UINT                  flags;         // 0x94, also 0x80000000 once touched, which nothing reads
 	D3DVECTOR             position;      // 0x98
 	float                 lift;      // how far the model is lifted
 	int                   angles[3];     // 0xA8
@@ -73,6 +73,26 @@ struct BouncingStageObject {
 
 // The action with vtable 0x001CDAA0 (0x4C bytes)
 struct CBouncingStageObjects : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FALL = 3,
+		STATE_WAIT_HIDDEN = 5,
+		STATE_GONE = 10
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_THROWN   = 0x8000000,
+		FLAG_ON_STAGE = 0x20000000 // touched the stage in this frame
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_PART             = 0x400000,  // made by a CStageParentObject: hidden until it throws it
+		RECORD_TURNS_FROM_PLACE = 0x20000000 // its angles start at those of the placement
+	};
+
 	BouncingStageObject * objects; // 0x44
 	UINT              count;   // 0x48
 

@@ -80,7 +80,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].velocity.z = 0.0f;
 				this->objects[i].lift = 0;
 				this->objects[i].soundHandle = -1;
-				this->objects[i].state = 0;
+				this->objects[i].state = STATE_SET_UP;
 				this->objects[i].counter = 0;
 				this->objects[i].flags = 0;
 				this->objects[i].alpha = 0xFF;
@@ -118,9 +118,9 @@ void CBouncingStageObjects::Exec0Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0) {
 			switch (this->objects[i].state) {
-			case 0:
+			case STATE_SET_UP:
 				for (int j = 0; j < 3; j++) {
-					if (this->objects[i].data.flags & 0x20000000) {
+					if (this->objects[i].data.flags & RECORD_TURNS_FROM_PLACE) {
 						this->objects[i].angles[j] = this->objects[i].placement.angles[j];
 					} else {
 						this->objects[i].angles[j] = 0;
@@ -155,16 +155,16 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
-				this->objects[i].state = (this->objects[i].data.flags & 0x400000 | 0x100000) >> 0x14;
+				this->objects[i].state = (this->objects[i].data.flags & RECORD_PART | 0x100000) >> 0x14;
 				this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
 				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
-			case 1:
+			case STATE_REST:
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visible != 0) {
 					g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 					g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 				}
 				break;
-			case 3: {
+			case STATE_FALL: {
 				this->objects[i].velocity.y = this->objects[i].velocity.y - this->objects[i].data.gravity;
 				float low = -this->objects[i].radius;
 				if (this->objects[i].velocity.y < low) {
@@ -224,7 +224,7 @@ void CBouncingStageObjects::Exec0Default() {
 						this->objects[i].angles[1] = (int)(this->objects[i].data.rest[1] * 182.04445f);
 					}
 				}
-				if ((this->objects[i].flags & 0x20000000) && atRest == 1
+				if ((this->objects[i].flags & FLAG_ON_STAGE) && atRest == 1
 					&& FAbs(this->objects[i].previous.x - this->objects[i].position.x) <= 0.01f
 					&& FAbs(this->objects[i].previous.y - this->objects[i].position.y) <= 0.01f
 					&& FAbs(this->objects[i].previous.z - this->objects[i].position.z) <= 0.01f) {
@@ -232,7 +232,7 @@ void CBouncingStageObjects::Exec0Default() {
 					this->objects[i].velocity.y = 0.0f;
 					this->objects[i].velocity.z = 0.0f;
 					this->objects[i].position.y = oldY;
-					this->objects[i].state = 1;
+					this->objects[i].state = STATE_REST;
 				}
 				this->objects[i].previous.x = this->objects[i].position.x;
 				this->objects[i].previous.y = this->objects[i].position.y;
@@ -248,8 +248,8 @@ void CBouncingStageObjects::Exec0Default() {
 				this->SetRestLift(i);
 				break;
 			}
-			case 5:
-				if (this->objects[i].flags & 0x8000000) {
+			case STATE_WAIT_HIDDEN:
+				if (this->objects[i].flags & FLAG_THROWN) {
 					this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
 					this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
 					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
@@ -260,7 +260,7 @@ void CBouncingStageObjects::Exec0Default() {
 					this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 					g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 					g_collisionManager.addQuery(&this->objects[i].query, -1);
-					this->objects[i].state = 3;
+					this->objects[i].state = STATE_FALL;
 				}
 				break;
 			}
@@ -268,7 +268,7 @@ void CBouncingStageObjects::Exec0Default() {
 			if (cap <= this->objects[i].lift) {
 				this->objects[i].lift = cap;
 			}
-			this->objects[i].flags &= 0xDFFFFFFF;
+			this->objects[i].flags &= ~FLAG_ON_STAGE;
 		}
 	}
 }
@@ -319,7 +319,7 @@ void CBouncingStageObjects::Exec1Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].active != 0) {
 			switch (this->objects[i].state) {
-			case 3: {
+			case STATE_FALL: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				// never goes on to the next result, nor has to: the query finds only the player (type 0)
 				if (hit != NULL) {
@@ -383,7 +383,7 @@ void CBouncingStageObjects::Exec1Default() {
 						}
 						this->objects[i].velocity.x = this->objects[i].velocity.x - this->objects[i].data.friction * this->objects[i].velocity.x;
 						this->objects[i].velocity.z = this->objects[i].velocity.z - this->objects[i].data.friction * this->objects[i].velocity.z;
-						this->objects[i].flags |= 0x20000000;
+						this->objects[i].flags |= FLAG_ON_STAGE;
 					}
 				}
 				if (this->objects[i].velocity.x >= 2.0f) {
@@ -398,7 +398,7 @@ void CBouncingStageObjects::Exec1Default() {
 				this->objects[i].lastPosition = this->objects[i].previous;
 				break;
 			}
-			case 1:
+			case STATE_REST:
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visible != 0) {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
@@ -418,7 +418,7 @@ void CBouncingStageObjects::Exec1Default() {
 									this->objects[i].velocity.z = 2.0f;
 								}
 								this->objects[i].flags |= 0x80000000;
-								this->objects[i].state = 3;
+								this->objects[i].state = STATE_FALL;
 								if (this->objects[i].data.effect != -1) {
 									this->objects[i].soundHandle = PlayObjectSound(this->objects[i].fileIndex, 0, this->objects[i].data.effect, &this->objects[i].position, this->objects[i].soundHandle);
 								}
@@ -430,15 +430,15 @@ void CBouncingStageObjects::Exec1Default() {
 				}
 				break;
 			}
-			if (this->objects[i].data.flags & 0x400000) {
-				if (this->objects[i].state == 1 || this->objects[i].state == 3) {
+			if (this->objects[i].data.flags & RECORD_PART) {
+				if (this->objects[i].state == STATE_REST || this->objects[i].state == STATE_FALL) {
 					if (this->objects[i].inView == 0) {
-						this->objects[i].state = 10;
+						this->objects[i].state = STATE_GONE;
 					}
 				}
-			} else if (this->objects[i].state == 3) {
+			} else if (this->objects[i].state == STATE_FALL) {
 				if (this->objects[i].inView == 0) {
-					this->objects[i].state = 10;
+					this->objects[i].state = STATE_GONE;
 				}
 			}
 			this->objects[i].regionVisible = 0;
@@ -459,19 +459,19 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case eDRAWPHASE_BLENDED1:
-				if (this->objects[i].state != 5) {
-					if (this->objects[i].state != 10) {
+				if (this->objects[i].state != STATE_WAIT_HIDDEN) {
+					if (this->objects[i].state != STATE_GONE) {
 						PushMatrix();
 						TranslateCoord(&this->objects[i].position.x);
 						TranslateY(this->objects[i].lift * -1.0f);
-						if (!(this->objects[i].data.flags & 0x20000000)) {
+						if (!(this->objects[i].data.flags & RECORD_TURNS_FROM_PLACE)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
 						}
 						RotateCoord(this->objects[i].angles, 0);
 						RotateCoord(this->objects[i].extraAngles, 0);
 						ScaleCoord(this->objects[i].scale);
 						this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-						if (this->objects[i].state != 5 && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
+						if (this->objects[i].state != STATE_WAIT_HIDDEN && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
 							this->objects[i].inView = 1;
 						}
 						if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {
@@ -496,7 +496,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_SORTED1:
 			case eDRAWPHASE_SORTED2:
-				if (this->objects[i].state != 5 && this->objects[i].state != 10
+				if (this->objects[i].state != STATE_WAIT_HIDDEN && this->objects[i].state != STATE_GONE
 					&& this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN
 					&& this->objects[i].model != NULL) {
 					if (this->objects[i].visibility == eMODELVISIBILITY_FADES) {
@@ -514,12 +514,12 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 				break;
 			case eDRAWPHASE_DEPTH1:
 			case eDRAWPHASE_DEPTH2:
-				if (this->objects[i].state != 5) {
-					if (this->objects[i].state != 10) {
+				if (this->objects[i].state != STATE_WAIT_HIDDEN) {
+					if (this->objects[i].state != STATE_GONE) {
 						PushMatrix();
 						TranslateCoord(&this->objects[i].position.x);
 						TranslateY(this->objects[i].lift * -1.0f);
-						if (!(this->objects[i].data.flags & 0x20000000)) {
+						if (!(this->objects[i].data.flags & RECORD_TURNS_FROM_PLACE)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
 						}
 						RotateCoord(this->objects[i].angles, 0);
@@ -527,7 +527,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 						ScaleCoord(this->objects[i].scale);
 						StoreMatrix(this->objects[i].matrix);
 						this->objects[i].visibility = GetModelVisibility(this->objects[i].model, &this->objects[i].depth);
-						if (this->objects[i].state != 5 && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
+						if (this->objects[i].state != STATE_WAIT_HIDDEN && (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES)) {
 							this->objects[i].inView = 1;
 						}
 						if (this->objects[i].visibility != eMODELVISIBILITY_FAR && this->objects[i].visibility != eMODELVISIBILITY_HIDDEN) {

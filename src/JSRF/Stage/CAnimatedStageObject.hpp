@@ -34,6 +34,24 @@ struct AnimationSequence {
 
 // The action with vtable 0x001CD7F8
 struct CAnimatedStageObject : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_WAIT,
+		STATE_PLAY_IN_TURN = 3,
+		STATE_FADE_OUT,         // and starts over
+		STATE_PLAY_LAST = 8,
+		STATE_DELETE = 10
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_STARTS     = 0x8000000,  // at once
+		RECORD_HOLDS_LAST = 0x10000000, // frame of the last animation
+		RECORD_UNTOUCHED  = 0x20000000,
+		RECORD_NO_FADE    = 0x40000000,
+		RECORD_BLENDED    = 0x80000000
+	};
+
 	int                      unused_0x44;
 	StageObjectPlacement    placement;     // 0x48
 	AnimationSequence         data;          // 0x70

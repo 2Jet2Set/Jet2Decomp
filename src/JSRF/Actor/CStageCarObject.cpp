@@ -48,7 +48,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->counter = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
@@ -122,8 +122,8 @@ inline void CStageCarObject::DrawListEvent(unsigned phase) {
 // always; 4 fades it out and starts again; 10 deletes it.
 void CStageCarObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_REST;
 		this->position.x = this->placement.position.x;
 		this->position.y = this->placement.position.y;
 		this->position.z = this->placement.position.z;
@@ -162,11 +162,11 @@ void CStageCarObject::Exec0Default() {
 		g_collisionManager.PoseObject(this->collision);
 		PopMatrix();
 		this->handle = g_stageRegions.FindRegion(&this->position, this->handle);
-	case 1:
+	case STATE_REST:
 		if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
 			if (this->collision->riderCnt > 0) {
-				this->flags |= 0x40000000;   // a defect: set ahead of the test, so the sound never plays
-				if (!(this->flags & 0x40000000) && this->data.effect != -1) {
+				this->flags |= FLAG_RIDDEN;   // a defect: set ahead of the test, so the sound never plays
+				if (!(this->flags & FLAG_RIDDEN) && this->data.effect != -1) {
 					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
 				}
 			} else {
@@ -178,14 +178,14 @@ void CStageCarObject::Exec0Default() {
 	case 3:
 		g_collisionManager.registerObjectCollisions(&this->entry);
 		break;
-	case 4:
+	case STATE_FADE_OUT:
 		this->alpha -= 4;
 		if (this->alpha < 0) {
 			this->alpha = 0;
-			this->state = 0;
+			this->state = STATE_SET_UP;
 		}
 		break;
-	case 10:
+	case STATE_DELETE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

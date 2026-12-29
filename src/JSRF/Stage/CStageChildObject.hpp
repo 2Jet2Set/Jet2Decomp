@@ -18,7 +18,7 @@ CStageHitObject and CMotionStageObject (CMotionStageObject), plays a motion and 
 // Record of the stage object file (FileGet type 6, kind 5, 0x10) that the
 // placement selects (0x4C bytes)
 struct StageChildRecord {
-	UINT      flags;       // 0x00, bit 31 loops the motion, bit 30 has no motion, bit 29 spins freely
+	UINT      flags;       // 0x00
 	DWORD     modelKey;    // 0x04, FileGet kind 2
 	int       motionKey;   // 0x08, FileGet kind 3, -1 for none
 	int       motion2Key;  // 0x0C, FileGet kind 3, -1 for none
@@ -35,9 +35,33 @@ struct StageChildRecord {
 
 // The action with vtable 0x001CD950
 struct CStageChildObject : CActBase {
-	UINT                  flags;        // 0x44, 0x80000000 hit, 0x40000000 falling
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_WAIT,        // the frames of the record
+		STATE_FLY,
+		STATE_BLEND,       // into the second motion
+		STATE_PLAY_SECOND,
+		STATE_FADE_OUT,
+		STATE_GONE
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_FLIES = 0x40000000,
+		FLAG_SHOWN = 0x80000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_PASSES = 0x20000000, // through the stage, and goes when out of sight
+		RECORD_SHOWN  = 0x40000000, // before the parent is hit
+		RECORD_LOOPS  = 0x80000000
+	};
+
+	UINT                  flags;        // 0x44
 	int                   followFrame;     // frames in state 2
-	int                   state;        // 0x4C, 7 is gone
+	int                   state;        // 0x4C
 	StageObjectPlacement placement;    // 0x50
 	StageChildRecord      data;         // 0x78
 	int                   region;     // handle from CStageRegions::FindRegion

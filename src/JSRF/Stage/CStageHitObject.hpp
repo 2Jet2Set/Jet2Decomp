@@ -21,7 +21,7 @@ sphere.
 // Record of the stage object file (FileGet type 6, kind 5, 6) that the
 // placement selects (0xF0 bytes)
 struct StageHitRecord {
-	UINT      flags;          // 0x00, bit 31 selects the simple set of states
+	UINT      flags;          // 0x00
 	int       modelKey;       // 0x04, FileGet kind 2
 	int       model2Key;      // 0x08, the model shown after a hit, -1 for none
 	int       motionKey;      // 0x0C, FileGet kind 3, -1 for none
@@ -41,8 +41,39 @@ struct StageHitRecord {
 
 // The action with vtable 0x001CD998
 struct CStageHitObject : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_REST,
+		STATE_FLY = 3,
+		STATE_BLEND,       // into the second motion
+		STATE_PLAY_SECOND,
+		STATE_FADE_OUT,
+		STATE_GONE
+	};
+
+	// Bits of flags
+	enum {
+		FLAG_GONE      = 0x10000000,
+		FLAG_ON_STAGE  = 0x20000000, // touched the stage in this frame
+		FLAG_ONE_MODEL = 0x40000000,
+		FLAG_HIT       = 0x80000000
+	};
+
+	// Bits of the record's flags
+	enum {
+		RECORD_PASSES          = 0x400000,   // through the stage, and goes when out of sight
+		RECORD_VANISHES        = 0x800000,   // when hit
+		RECORD_NO_TURN         = 0x1000000,
+		RECORD_NO_LIFT         = 0x4000000,
+		RECORD_DEPTH_OF_CENTRE = 0x8000000,  // not of the nearest corner
+		RECORD_NO_CULLING      = 0x10000000,
+		RECORD_NO_FADE         = 0x20000000,
+		RECORD_BLENDED         = 0x40000000,
+		RECORD_FIXED           = 0x80000000
+	};
+
 	int                   stateFrames;
-	int                   state;         // 0x48, 7 is gone
+	int                   state;         // 0x48
 	int                   regionVisible; // 0x4C, set by the draw list when its region is visible
 	int                   inView;      // set when drawn in view this frame
 	int                   visible;       // 0x54, set when visible
@@ -78,7 +109,7 @@ struct CStageHitObject : CActBase {
 	ColliderBox       box;           // 0x1E8
 	StageObjectPlacement placement;     // 0x200
 	StageHitRecord      data;          // 0x228
-	UINT                  flags;         // 0x318, 0x80000000 hit, 0x40000000 no second model, 0x20000000 hit this frame, 0x10000000 gone
+	UINT                  flags;         // 0x318
 	D3DVECTOR             position;      // 0x31C
 	float                 lift;     // how far the model is lifted
 	int                   angles[3];     // 0x32C
