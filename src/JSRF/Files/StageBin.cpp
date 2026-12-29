@@ -409,8 +409,9 @@ CStageRegions g_stageRegions;
 
 // Address: 0x0006BB80
 // Status: matching
-// CStageRegions::`scalar_deleting_destructor', with the empty destructor inlined.
-// Layout: stand-in (the empty destructor defined inline outside the class at this point, for where the scalar deleting destructor is emitted)
+// CStageRegions::`scalar_deleting_destructor', with the empty destructor expanded in it. So the destructor is inline,
+// and it stands outside the class: in it, this function would be the first of the object. It waited for a destructor
+// that comes behind g_stageRegions, whose initializer has the first constructor; any place behind the global fits.
 inline CStageRegions::~CStageRegions() {
 }
 

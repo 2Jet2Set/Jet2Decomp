@@ -1187,10 +1187,11 @@ void CSaveData::SaveDataRestoreVsMission() {
 }
 
 // The destructor and the constructor of the one object, g_SaveData. Both are
-// expanded where the global is made and unmade and leave no copy; the scalar
-// deleting destructor follows the first of them, so it sits here, in front of
-// AddHighScore.
-// Layout: stand-in (the destructor and the constructor defined inline outside the class at this point, for where the scalar deleting destructor is emitted)
+// expanded where the global is made and unmade, so they are inline, and they
+// stand outside the class: in it, the scalar deleting destructor would be the
+// first function of the object. It follows the first of the two and lies in
+// front of AddHighScore, which puts them here, unless AddHighScore itself
+// waited for something behind it.
 inline CSaveData::~CSaveData() {
 }
 

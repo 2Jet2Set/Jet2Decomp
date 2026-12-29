@@ -1,9 +1,10 @@
 /* JSRF Decompilation: JSRF/Event/SetActionDelete.cpp
-SetActionDelete, in a file of its own because it stands behind the functions of ActMan.cpp.
+SetActionDelete. It is the head of RibbonTrail.cpp: its only caller, the ball, deletes its ribbon with it, and in
+ActMan.cpp it would come out ahead of the last functions wherever it stood.
 */
 
 
-// Layout: stand-in (one function in a file of its own for its place in the order of ActMan's functions)
+// Layout: stand-in (the head of RibbonTrail.cpp in a file of its own, for the place of its copy in the linker's sort)
 #include <stddef.h>
 #include "Action.hpp"
 

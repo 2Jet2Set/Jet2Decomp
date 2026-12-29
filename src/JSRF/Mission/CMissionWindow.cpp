@@ -33,8 +33,7 @@ MissionWindowParts.cpp.
 
 // Deletes the part with the id in the slot, when the id is set and the part still exists (the id
 // stays).
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void SetDeletePart(eACTID * slot) {
+inline void SetDeletePart(eACTID * slot) {
 	if (*slot != eACTID_NOTINDEXED) {
 		if (g_lpActMan->GetAction(*slot) != NULL) {
 			CActBase * part = g_lpActMan->GetAction(*slot);
@@ -46,13 +45,13 @@ __forceinline void SetDeletePart(eACTID * slot) {
 	}
 }
 
-// Deletes the part and forgets the id.
-inline void DeletePart(eACTID * slot) {
-	if (*slot != eACTID_NOTINDEXED) {
-		SetDeletePart(slot);
-		*slot = eACTID_NOTINDEXED;
-	}
-}
+// Deletes the part and takes a free id for the new one.
+#define RENEW_PART(part, min, max) \
+	do { \
+		SetDeletePart(&this->parts[part]); \
+		this->parts[part] = (eACTID)g_lpActMan->GetFreeActionID(min, max); \
+	} while (0)
+
 inline void ClosePart(CMissionWindow * window, int index, int how) {
 	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
@@ -525,19 +524,16 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {
 	case eWINDOWCOUNTER_COUNTDOWN:
-		SetDeletePart(&this->parts[17]);
-		this->parts[PART_COUNTDOWN] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART17_MIN, eACTID_MISSIONWINDOWPART17_MAX);
+		RENEW_PART(PART_COUNTDOWN, eACTID_MISSIONWINDOWPART17_MIN, eACTID_MISSIONWINDOWPART17_MAX);
 		new CCountdown(this, this->parts[PART_COUNTDOWN], eACTFLAG_SORTED2, count, CCountdown::FLAG_TELLS_WINDOW);
 		break;
 	case eWINDOWCOUNTER_NUMBERPAIR:
-		SetDeletePart(&this->parts[12]);
-		this->parts[PART_NUMBERPAIR] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART12_MIN, eACTID_MISSIONWINDOWPART12_MAX);
+		RENEW_PART(PART_NUMBERPAIR, eACTID_MISSIONWINDOWPART12_MIN, eACTID_MISSIONWINDOWPART12_MAX);
 		new CNumberPair(this, this->parts[PART_NUMBERPAIR], eACTFLAG_SORTED2, this->m_ActID, count, total);
 		break;
 	case eWINDOWCOUNTER_FINALLAP:
 		if ((this->partFlags & eWINDOWPART_LAPS) != 0) {
-			SetDeletePart(&this->parts[16]);
-			this->parts[PART_FINALLAP] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
+			RENEW_PART(PART_FINALLAP, eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
 			new CCaption(this, this->parts[PART_FINALLAP], eACTFLAG_SORTED2, eCAPTION_FINALLAP, NULL, eCAPTIONFLAG_INVIEWPORT | eCAPTIONFLAG_OFWINDOW | eCAPTIONFLAG_ISWINDOWPART, 0x78);
 		}
 		break;

@@ -26,6 +26,10 @@ tree.
 #define GS(x)  ((UINT)g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 #define GSF(x) (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 
+// Address: 0x0022FCE0
+// The first word of .bss, so one of the first objects defines it; this one has its class.
+CActMan * g_lpActMan = NULL;
+
 void __cdecl DisarmButtons();
 ULONGLONG __cdecl rdtsc();
 UINT __cdecl getVblankCount();

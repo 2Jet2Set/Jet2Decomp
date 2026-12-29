@@ -167,13 +167,18 @@ Padding a unit with unused declarations after its includes moves no function.
   0x7E830, 0x827B0's arctangents). Its header can declare it `inline` as well: an object that sees no body calls the one
   copy (TextLength, 0xFE690). It can also stand where a plain function would, ahead of its callers: FindTalkCharacter
   (0x6C610) lies among CTalkRegistry's functions, and TalkCharLive's behind it expand it, which makes the two classes
-  one object. A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives the same shape. An
-  empty destructor that `??_G` expands survives under `/Ob2` (0xC2470), and not as `inline` under `/Ob1`.
+  one object. A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives the same shape.
+- An `inline` destructor that `??_G` expands leaves its own copy under `/Ob1` only when the same object also uses it
+  directly: in the constructor or destructor of a derived class, for a local, a global or an array, or in a `throw`.
+  g_stageRegions keeps ~CStageRegions's that way. A derived class that is only declared, or whose bodies stand unused in
+  a header, doesn't count. ~CPeople (0xC2470) and ~CModel (0x48180) are expanded and kept in objects that show no such
+  use, so these are built with `/Ob2`, where a plain destructor is expanded and kept.
 - Under `/Ob2` (MUSASHI's sound and input library) a plain destructor is expanded in `??_G`, and the link throws its
   own copy away, so only the order shows it. Compiled at its place and first to store the vtable, it puts `??_G` right
   behind it (0x176D30). Behind the constructor, it makes `??_G` wait a pass (0x1655A0, 0x166CA0). In the class or
-  `inline` it's compiled behind `??_G` and not expanded, under either flag, except for an empty one in the class: the
-  factories' is expanded and leaves no copy (0x167E70, 0x176150).
+  `inline` it's expanded too, under either flag, while it's short enough ([Inline
+  expansion](compiler.md#inline-expansion)), and leaves no copy (the factories', 0x167E70 and 0x176150). A longer one is
+  compiled behind `??_G`, which calls it.
 - A destructor defined right behind the constructor waits for the `??_G` that calls it, and comes out where the image
   has it (gpdsp). A destructor that calls a member defined behind it waits for that member, and `??_G`, behind the
   constructor, waits for the destructor, so a file written constructor, destructor, members takes three passes. A
@@ -392,7 +397,7 @@ crossing lands where the kept copies of MGameGL's stubs put it. The keys between
 functions, which aren't padded to 16.
 
 Declaring a helper `static` doesn't take its copy out: it stays in the sort as a static COMDAT (measured with anyHeld, a
-`static __forceinline` in CSaveMenu, and with ApproachVector and ReadLastModelKind as `static inline`). Only an
+`static` helper of CSaveMenu, and with ApproachVector and ReadLastModelKind as `static inline`). Only an
 unreferenced function that isn't inline disappears when it's made `static`. A static function with a folded body still
 competes in the sort without appearing in the map (CRI's empty table entries took the place of 0x11C90).
 

@@ -1454,6 +1454,11 @@ step scaled at every use where the original keeps `step * size` in a callee-save
   The body written out in each arm gives the function too, where a `return` inside the helper becomes the end of an
   else-if chain (0x22200: with a return in each test, the tails stay apart), but the helper's own copy leaves the
   object and the fold moves.
+- **A block counts as a loop.** A plain `inline` that is too long where it's called, because the call stands behind
+  several conditions or returns, is expanded in a `do { ... } while (0)`, in a macro written as one, or in a block that is
+  left with `break`. A second block inside the first gives still more room; `while (TRUE) { ...; break; }` gives none.
+  The block leaves nothing in the code. MakeCounter (0x108280) deletes a part three conditions deep through a macro. A
+  condition written with `||`, or a flag set ahead of the `if`, costs less than the same number of nested `if`s.
 - Every helper function (not a member) the object defines, `static`, `inline` or `__forceinline`, expanded everywhere
   or not, leaves its copy as a COMDAT (CBatchBuffer's TextureIndex and ClearTexture, CMission's MoveKeyHighlight), and
   the fold counts each one ([The fold](layout.md#the-fold)). A macro, or the body written out in place,
@@ -1465,8 +1470,9 @@ step scaled at every use where the original keeps `step * size` in a callee-save
 - An `inline` constructor defined in the `.cpp` ahead of a global of its class is expanded into the global's
   initializer (which then folds into zero storage) and still compiled out of line at its place for the other objects'
   calls (FRNG). That is the whole of what `/Ob2` did there. An `inline` member function the unit expands keeps its copy
-  the same way (CPeople's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
-  (CPlayerStandIn's, which deletes) isn't expanded at all, so CPeople and PlayerHelpers keep `/Ob2`.
+  the same way (CPeople's StepFrame). An expanded destructor leaves one only when its object also uses it directly
+  ([The front end's list](layout.md#the-front-ends-list)), and CPlayerStandIn's, which looks up an action, deletes it
+  and frees a record, is too long for a plain `inline`. So CPeople, CModel and PlayerHelpers keep `/Ob2`.
 
 ## Exception handling
 

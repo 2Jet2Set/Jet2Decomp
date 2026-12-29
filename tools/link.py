@@ -145,8 +145,6 @@ def order(functions, data, every):
     # .bss (g_unusedObject) comes right behind it, follows it: its own lowest data says nothing about the code
     if 'JSRF/data_00231D40.cpp' in middle and 'JSRF/Player/Pickups.cpp' in middle:
         middle['JSRF/data_00231D40.cpp'] = middle['JSRF/Player/Pickups.cpp'] + 0.5
-    if 'JSRF/data_0022FCE0.cpp' in middle and 'JSRF/Stage/CSysColiManager.cpp' in middle:
-        middle['JSRF/data_0022FCE0.cpp'] = middle['JSRF/Stage/CSysColiManager.cpp'] - 0.1
     for u, after in BEHIND:
         if u in middle and after in middle:
             middle[u] = middle[after] + 1e-9
