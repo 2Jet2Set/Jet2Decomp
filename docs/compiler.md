@@ -1309,8 +1309,9 @@ loop or the reverse, an extra counter in a stack slot, or a test at the top. Wri
 - `while (x--)` on a struct field decrements it in memory at the top of the body and again on the exit path
   (0x1C3161).
 - A `jmp` over padding to an aligned label with no back edge (0x117060) is a loop whose back edge was taken away late:
-  `do { ... } while (mgr == NULL);` with `mgr` known to be non-null (a stand-in). A one-trip counted loop and
-  `do ... while (0)` are removed too early to leave it.
+  its test reads a member that the body has just set, `do { ...; mgr->streamFading[0] = 1; } while
+  (mgr->streamFading[0] == 0);`. A one-trip counted loop, `do ... while (0)`, a loop with an empty body and a test of a
+  value set ahead of the loop leave no label.
 - Loop tops are aligned to 16 only when the gap is small: gaps of 10 and 11 bytes are left unaligned, 9 gets a `jmp`
   over a 7-byte pad, and 3 a plain pad. A missing pad is no sign of another loop form (0x14F340).
 - `for (int k ...)` leaks into the enclosing scope (VC7's old rule), so a later loop reusing the name is the same

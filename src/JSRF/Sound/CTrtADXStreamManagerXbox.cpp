@@ -795,12 +795,9 @@ void PlaySong(int id, int fadeIn, int fadeOut) {
 
 // Address: 0x00117060
 // Status: matching
-// Quality: stand-in (a loop that never repeats around the fade stores; with Play called for the music, the loop gives no label)
-// The tail is a loop whose back edge the optimizer removes later, since mgr is known there: that leaves the jmp to an
-// aligned label after the `index >= 0` block. The loop is a stand-in for whatever made the label a loop head.
-// Loops of one iteration, or over the streams, go before the label is made.
 // Starts a jingle (music 10 to 19) on the second stream and fades the first one out
-// in the given number of frames.
+// in the given number of frames. The fade is set until it runs, which it does the first time; the code shows the loop
+// but not which of the values set in it the test reads.
 void StartJingle(int id, UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -825,7 +822,7 @@ void StartJingle(int id, UINT frames) {
 			mgr->fadeTarget[0] = 0.0f;
 			mgr->fadeStep[0] = 1.0f / (float)frames;
 			mgr->streamFading[0] = 1;
-		} while (mgr == NULL);
+		} while (mgr->streamFading[0] == 0);
 	}
 }
 
