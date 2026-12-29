@@ -54,7 +54,7 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			this->models[n]->flags &= ~8;
 			for (UINT i = 0; i < this->models[n]->matrixCount; i++) {
 				for (UINT j = 0; j < this->models[n]->meshes[i].partCount; j++) {
-					g_pMGameGLInterface->SetMaterialPart(this->models[n]->meshes[i].parts[j].texture, 4, 0xFFFFFF);
+					g_pMGameGLInterface->SetMaterialPart(this->models[n]->meshes[i].parts[j].texture, eMATERIALPART_AMBIENT, 0xFFFFFF);
 				}
 			}
 		}

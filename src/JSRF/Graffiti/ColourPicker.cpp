@@ -45,9 +45,9 @@ void CGraffitiMenu::CreateColourPicker() {
 	if (g_drawFactory->CreateQuadBatch(4, 0, &g_pickerQuads) < 0) {
 		g_pickerQuads = NULL;
 	}
-	g_pMGameGLInterface->SetAddressMode(0, 0);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->pickerKey = g_textureSlots.CreateBlankTextureKey(0x100);
-	g_pMGameGLInterface->SetAddressMode(0, 1);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pickerKey), 2, (CSurface **)&g_pickerSurface);
 	g_pickerSurface->Fill(0xFFFFFFFF);
 	g_pickerSurface->Lock((void **)&locked, 0, 0);

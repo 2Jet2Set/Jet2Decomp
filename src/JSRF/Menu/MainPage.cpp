@@ -199,16 +199,16 @@ void CMainPage::Exec0Default() {
 void CMainPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		DWORD material;
-		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, &material);
+		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, &material);
 		int c[4];
 		c[0] = material >> 24;
 		c[1] = (material >> 16) & 0xFF;
 		c[2] = (material >> 8) & 0xFF;
 		c[3] = material & 0xFF;
 		UINT tint = ((rint((float)(255 - c[2]) * amount) + c[2]) << 8) | ((rint((float)-c[1] * amount) + c[1]) << 16) | (rint((float)(255 - c[3]) * amount) + c[3]) | (c[0] << 24);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, tint);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, tint);
 		this->sprites[index]->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, material);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, material);
 	}
 }
 
@@ -218,16 +218,16 @@ void CMainPage::DrawSpriteLit(int index, float amount) {
 void CMainPage::DrawSpriteDim(int index) {
 	if (this->sprites[index] != NULL) {
 		DWORD material;
-		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, &material);
+		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, &material);
 		int c[4];
 		c[0] = material >> 24;
 		c[1] = (material >> 16) & 0xFF;
 		c[2] = (material >> 8) & 0xFF;
 		c[3] = material & 0xFF;
 		UINT tint = (((((c[0] << 8) | rint((float)c[1] * 0.5f)) << 8) | rint((float)c[2] * 0.5f)) << 8) | rint((float)c[3] * 0.5f);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, tint);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, tint);
 		this->sprites[index]->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, material);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, material);
 	}
 }
 

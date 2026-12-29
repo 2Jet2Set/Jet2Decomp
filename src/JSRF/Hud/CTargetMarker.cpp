@@ -190,7 +190,7 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 5);
 	this->alphaStep = 1.0f / 15.0f;
-	g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, 0xFFFFD600);
+	g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, eMATERIALPART_DIFFUSE, 0xFFFFD600);
 }
 
 // 0x001068C0 is the scalar deleting destructor (slot 0), generated here.

@@ -33,7 +33,7 @@ HRESULT CBatchBuffer::AllocBuffers() {
 		if (this->mesh.vertices != NULL) {
 			this->mesh.indices = (WORD *)operator new(0x80000);
 			if (this->mesh.indices != NULL) {
-				this->mesh.flags = 0x1206;
+				this->mesh.flags = D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4;
 				this->mesh.stride = 0x20;
 				this->mesh.primitiveKind = 0;
 				return 0;
@@ -47,7 +47,7 @@ HRESULT CBatchBuffer::AllocBuffers() {
 // Status: matching
 void CBatchBuffer::CreateMeshHandle() {
 	g_drawFactory->CreateEntryList(1, 0, &this->com);
-	this->handle = this->com->MakeEntryFromMesh(0x1206, &this->mesh, 0x100);
+	this->handle = this->com->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, &this->mesh, 0x100);
 	if (this->mesh.indices != NULL) {
 		operator delete(this->mesh.indices);
 	}
@@ -124,9 +124,9 @@ inline int TextureIndex(BatchTexture * tex) {
 }
 
 inline void SetTextureOps(UINT stage) {
-	if (g_textureOps[stage] != 2) {
-		g_textureOps[stage] = 2;
-		g_pMGameGLInterface->setTextureOps(stage, 2);
+	if (g_textureOps[stage] != eTEXTUREOP_MODULATE) {
+		g_textureOps[stage] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(stage, eTEXTUREOP_MODULATE);
 	}
 }
 

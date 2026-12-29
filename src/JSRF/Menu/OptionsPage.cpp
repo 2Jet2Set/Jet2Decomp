@@ -232,16 +232,16 @@ void COptionsPage::Exec0Default() {
 void COptionsPage::DrawSpriteTinted(CModel * sprite, float amount) {
 	if (sprite != NULL) {
 		DWORD material;
-		g_pMGameGLInterface->GetMaterialPart(sprite->meshes->parts[1].texture, 1, &material);
+		g_pMGameGLInterface->GetMaterialPart(sprite->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, &material);
 		int c[4];
 		c[0] = material >> 24;
 		c[1] = (material >> 16) & 0xFF;
 		c[2] = (material >> 8) & 0xFF;
 		c[3] = material & 0xFF;
 		UINT tint = ((rint((float)(130 - c[2]) * amount) + c[2]) << 8) | ((rint((float)(130 - c[1]) * amount) + c[1]) << 16) | (rint((float)(130 - c[3]) * amount) + c[3]) | (c[0] << 24);
-		g_pMGameGLInterface->SetMaterialPart(sprite->meshes->parts[1].texture, 1, tint);
+		g_pMGameGLInterface->SetMaterialPart(sprite->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, tint);
 		sprite->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetMaterialPart(sprite->meshes->parts[1].texture, 1, material);
+		g_pMGameGLInterface->SetMaterialPart(sprite->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, material);
 	}
 }
 

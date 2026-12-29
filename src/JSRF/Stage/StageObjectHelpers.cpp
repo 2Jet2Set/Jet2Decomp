@@ -154,7 +154,7 @@ void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 		UINT i = 0;
 		ModelMeshPart * part = mesh->parts;
 		for (; i < mesh->partCount; i++, part++) {
-			g_pMGameGLInterface->SetMaterialPart(part->texture, 1, materialData);
+			g_pMGameGLInterface->SetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, materialData);
 		}
 		if (mesh->child != NULL) {
 			SetMeshPartColour(mesh->child, materialData);

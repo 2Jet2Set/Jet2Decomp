@@ -2433,13 +2433,13 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	RotateQuaternion((MGLQUATERNION *)&q);
 	switch (this->params.kind) {
 	case 0:
-		g_pMGameGLInterface->SetCullMode(0);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		if (g_lighting != 0) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		DrawPointSprites();
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		break;
 	case 1:
 		if (g_lighting != 0) {
@@ -2450,23 +2450,23 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		break;
 	case 3:
 		if (this->params.meshFlags & 2) {
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		} else {
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		DrawMeshes();
 		if (this->params.meshFlags & 2) {
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		break;
 	case 2:
-		g_pMGameGLInterface->SetCullMode(0);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		if (g_lighting != 0) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		DrawQuads();
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		break;
 	}
 	PopMatrix();

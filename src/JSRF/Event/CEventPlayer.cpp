@@ -1238,11 +1238,11 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 		object->SetShaderConstants();
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		data->parts[kind][2]->DrawAt(object);
-		g_pMGameGLInterface->SetCullMode(0);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		object->Animate(animation, frame);
 		LoadMatrix(object->matrices->m);
 		data->parts[kind][4]->Draw(file->animations[19], actor->effectFrame);
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		break;
 	case 15:
@@ -1448,12 +1448,12 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[2];
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[4], actor->effectFrame);
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
@@ -1491,12 +1491,12 @@ void CEventPlayer::DrawGosousha(int entity, int phase, Motion * animation, float
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[3];
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[1], actor->effectFrame);
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}
@@ -1520,12 +1520,12 @@ void CEventPlayer::DrawSearchLight(int entity, int phase, Motion * animation, fl
 		EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 		if (file != NULL) {
 			CModel * effect = file->models[4];
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[2], actor->effectFrame);
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}

@@ -185,9 +185,9 @@ void CVersusTagSelect::ReleaseQuads() {
 void CVersusTagSelect::MakeTagSurfaces() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
-			g_pMGameGLInterface->SetAddressMode(0, 0);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			g_tagTextureKeys[player * 5 + size] = g_textureSlots.CreateRenderTargetKey(g_tagTextureSizes[size]);
-			g_pMGameGLInterface->SetAddressMode(0, 1);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + size]), 2, (CSurface **)&g_tagSurfaces[player * 5 + size]);
 			g_tagSurfaces[player * 5 + size]->Fill(0);
 		}
@@ -461,7 +461,7 @@ void CVersusTagSelect::DrawTags(int player) {
 			g_tagQuads[player * 5 + i]->EndBatch();
 			g_tagQuads[player * 5 + i]->DrawQuads(0xFFFFFFFF);
 		} else {
-			g_pMGameGLInterface->SetAddressMode(0, 0);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			if (g_tagQuads[player * 5 + i]->BeginBatch() >= 0) {
 				x = g_tagPagePositions[i].x;
 				y = g_tagPagePositions[i].y;
@@ -503,7 +503,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, 1);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
 	}
 }

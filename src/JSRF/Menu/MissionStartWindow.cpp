@@ -165,8 +165,8 @@ void CMissionStartWindow::DrawListDefault(unsigned pass) {
         if (this->background != NULL) {
             DWORD material0;
             DWORD material1;
-            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, 1, &material0);
-            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, 4, &material1);
+            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material0);
+            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, eMATERIALPART_AMBIENT, &material1);
             this->background->Draw(NULL, 0.0f);
         }
         g_pMGameGLInterface->SetDepthBias(-25.0f);

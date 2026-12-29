@@ -89,19 +89,19 @@ void CGraffitiMenu::CreateEditor() {
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_canvasBackgroundQuads) < 0) {
 		g_canvasBackgroundQuads = NULL;
 	}
-	g_pMGameGLInterface->SetAddressMode(0, 0);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->canvasKey = g_textureSlots.CreateBlankTextureKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
-	g_pMGameGLInterface->SetAddressMode(0, 1);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->canvasKey), 2, (CSurface **)&this->canvasSurface);
 	this->canvasSurface->Fill(0);
-	g_pMGameGLInterface->SetAddressMode(0, 0);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->renderKey = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
-	g_pMGameGLInterface->SetAddressMode(0, 1);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->renderKey), 2, (CSurface **)&this->renderSurface);
 	this->renderSurface->Fill(0);
-	g_pMGameGLInterface->SetAddressMode(0, 0);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	this->brushKey = g_textureSlots.CreateBlankTextureKey(0x20);
-	g_pMGameGLInterface->SetAddressMode(0, 1);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->brushKey), 2, (CSurface **)&this->brushSurface);
 	BYTE * pixels;
 	this->brushSurface->Lock((void **)&pixels, 0, 0);

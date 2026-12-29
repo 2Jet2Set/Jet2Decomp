@@ -38,6 +38,51 @@ struct WrapDescription {
 	DWORD reserved;
 };
 
+// The faces SetCullMode leaves out; any value but the three is taken as eCULLMODE_CCW
+enum eCULLMODE {
+	eCULLMODE_NONE = 0,
+	eCULLMODE_CCW  = 1,
+	eCULLMODE_CW   = 2
+};
+
+// SetAddressMode, for all of a stage's coordinates
+enum eADDRESSMODE {
+	eADDRESSMODE_CLAMP  = 0,
+	eADDRESSMODE_WRAP   = 1,
+	eADDRESSMODE_MIRROR = 2
+};
+
+// setTextureOps: how a stage puts its texture on the colour it is given. The operations named after the colour let
+// the alpha through.
+enum eTEXTUREOP {
+	eTEXTUREOP_DISABLE           = 0,
+	eTEXTUREOP_MODULATECOLOUR    = 1,
+	eTEXTUREOP_MODULATE          = 2,
+	eTEXTUREOP_ADDCOLOUR         = 3,
+	eTEXTUREOP_ADD               = 4,
+	eTEXTUREOP_SELECTTEXTURE     = 5,
+	eTEXTUREOP_BLENDTEXTUREALPHA = 6, // the colour alone
+	eTEXTUREOP_BUMPENVMAP        = 7, // the colour alone
+	eTEXTUREOP_BLENDFACTORCOLOUR = 8,
+	eTEXTUREOP_BLENDFACTOR       = 9
+};
+
+// The part of a material SetMaterialPart and GetMaterialPart take
+enum eMATERIALPART {
+	eMATERIALPART_DIFFUSE     = 0x1,
+	eMATERIALPART_SPECULAR    = 0x2,
+	eMATERIALPART_AMBIENT     = 0x4,
+	eMATERIALPART_EMISSIVE    = 0x8,
+	eMATERIALPART_POWER       = 0x10,
+	eMATERIALPART_PACKED      = 0x20, // all of it as a PackedMaterial
+	eMATERIALPART_D3DMATERIAL = 0x100 // all of it as a D3DMATERIAL8
+};
+
+// A bit of a vertex shader's format beside Direct3D's: the last blend weight is four bytes (D3DVSDT_PBYTE4)
+enum eVERTEXFORMAT {
+	eVERTEXFORMAT_LASTBETAPBYTE4 = 0x1000
+};
+
 // 0xE4 bytes. The global 0x002650D8 holds the one instance. The virtual methods are declared
 // in the order of the vtable 0x001E0F00 (121 slots), so the compiler emits it. Slots that the
 // original fills with the body of another slot or of another object (the stubs 0x0014D080,

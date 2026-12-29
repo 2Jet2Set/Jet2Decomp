@@ -948,9 +948,9 @@ void CActMan::RunFrame() {
 				g_pMGameGLInterface->setRenderTargetFromArray(-1);
 			}
 			if (g_pMGameGLInterface->BeginScene() >= 0) {
-				if (g_textureOps[0] != 1) {
-					g_textureOps[0] = 1;
-					g_pMGameGLInterface->setTextureOps(0, 1);
+				if (g_textureOps[0] != eTEXTUREOP_MODULATECOLOUR) {
+					g_textureOps[0] = eTEXTUREOP_MODULATECOLOUR;
+					g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATECOLOUR);
 				}
 				if (g_texIndexPerStage[0] != -1) {
 					g_texIndexPerStage[0] = -1;
@@ -967,9 +967,9 @@ void CActMan::RunFrame() {
 				g_lpTimesNewRoman->drawFormat(0x32, 0x168, "Tpf=%d", this->m_PerfCounters.frameTriangleCnt);
 				g_lpTimesNewRoman->drawFormat(0x32, 0x17C, "Exec =%dus", this->m_ExecPerfCount.QuadPart);
 				g_lpTimesNewRoman->drawFormat(0x32, 400,   "Draw =%dus", this->m_DrawPerfCount.QuadPart);
-				if (g_textureOps[0] != 2) {
-					g_textureOps[0] = 2;
-					g_pMGameGLInterface->setTextureOps(0, 2);
+				if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+					g_textureOps[0] = eTEXTUREOP_MODULATE;
+					g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 				}
 				DrawDebugExtras();
 				g_pMGameGLInterface->EndScene();

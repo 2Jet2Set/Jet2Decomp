@@ -125,18 +125,18 @@ void CGraffitiMenu::CapturePicture(int index) {
 		rect.y1 = 1;
 		g_pMGameGLInterface->setViewport(&rect);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
-			if (g_textureOps[0] != 2) {
-				g_textureOps[0] = 2;
-				g_pMGameGLInterface->setTextureOps(0, 2);
+			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+				g_textureOps[0] = eTEXTUREOP_MODULATE;
+				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 			}
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-			g_pMGameGLInterface->SetAddressMode(0, 0);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			this->DrawEditorPicture();
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, 1);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			this->DrawLayer();
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
 			g_pMGameGLInterface->setViewport(NULL);
@@ -428,9 +428,9 @@ void CGraffitiMenu::RenderPicture(int index) {
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			g_pMGameGLInterface->setClearColour(0);
 			g_pMGameGLInterface->clear(0xFFFFFFFF);
-			if (g_textureOps[0] != 2) {
-				g_textureOps[0] = 2;
-				g_pMGameGLInterface->setTextureOps(0, 2);
+			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+				g_textureOps[0] = eTEXTUREOP_MODULATE;
+				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 			}
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);
@@ -470,9 +470,9 @@ void CGraffitiMenu::RenderPictureUnlit(int index) {
 		g_pMGameGLInterface->setViewport(&rect);
 		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			g_pMGameGLInterface->clear(0xFFFFFFFF);
-			if (g_textureOps[0] != 2) {
-				g_textureOps[0] = 2;
-				g_pMGameGLInterface->setTextureOps(0, 2);
+			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+				g_textureOps[0] = eTEXTUREOP_MODULATE;
+				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 			}
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);

@@ -201,12 +201,12 @@ void CSystemPage::Exec0Default() {
 void CSystemPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		UINT colour;
-		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, (DWORD *)&colour);
+		g_pMGameGLInterface->GetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, (DWORD *)&colour);
 		int argb[4] = {colour >> 24, (colour >> 16) & 0xFF, (colour >> 8) & 0xFF, colour & 0xFF};
 		UINT tint = ((rint((float)(255 - argb[2]) * amount) + argb[2]) << 8) | ((rint((float)-argb[1] * amount) + argb[1]) << 16) | (rint((float)(255 - argb[3]) * amount) + argb[3]) | (argb[0] << 24);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, tint);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, tint);
 		this->sprites[index]->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, 1, colour);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, colour);
 	}
 }
 

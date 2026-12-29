@@ -52,13 +52,13 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	if (g_textureOps[0] != 2) {
-		g_textureOps[0] = 2;
-		g_pMGameGLInterface->setTextureOps(0, 2);
+	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+		g_textureOps[0] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 	}
-	if (g_textureOps[1] != 0) {
-		g_textureOps[1] = 0;
-		g_pMGameGLInterface->setTextureOps(1, 0);
+	if (g_textureOps[1] != eTEXTUREOP_DISABLE) {
+		g_textureOps[1] = eTEXTUREOP_DISABLE;
+		g_pMGameGLInterface->setTextureOps(1, eTEXTUREOP_DISABLE);
 	}
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	if (g_cursorPulseRising == FALSE) {
@@ -88,7 +88,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 		case 5:
 		case 6:
 			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
-			g_pMGameGLInterface->SetAddressMode(0, FALSE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			keys[1] = menu->pictureKey;
 			menu->listModels[i]->partTextures = keys;
 			menu->listModels[i]->flags &= ~1;
@@ -100,7 +100,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, TRUE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			break;
 		case 0:
 		case 1:

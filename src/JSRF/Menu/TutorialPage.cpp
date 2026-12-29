@@ -206,7 +206,7 @@ void CTutorialPage::DrawSpriteHighlight(int index, float amount) {
 		UINT i;
 		DWORD material;
 		for (i = 0; i < mesh->partCount; i++) {
-			g_pMGameGLInterface->GetMaterialPart(mesh->parts[i].texture, 1, &material);
+			g_pMGameGLInterface->GetMaterialPart(mesh->parts[i].texture, eMATERIALPART_DIFFUSE, &material);
 			if (material == 0xFF007FB2) {
 				break;
 			}
@@ -218,10 +218,10 @@ void CTutorialPage::DrawSpriteHighlight(int index, float amount) {
 		c[2] = (material >> 8) & 0xFF;
 		c[3] = material & 0xFF;
 		UINT tint = ((rint((float)(255 - c[2]) * amount) + c[2]) << 8) | ((rint((float)-c[1] * amount) + c[1]) << 16) | (rint((float)(255 - c[3]) * amount) + c[3]) | (c[0] << 24);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[i].texture, 1, tint);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[i].texture, eMATERIALPART_DIFFUSE, tint);
 		Scale(0.8f, 0.8f, 0.8f);
 		this->sprites[index]->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[i].texture, 1, material);
+		g_pMGameGLInterface->SetMaterialPart(this->sprites[index]->meshes->parts[i].texture, eMATERIALPART_DIFFUSE, material);
 	}
 }
 

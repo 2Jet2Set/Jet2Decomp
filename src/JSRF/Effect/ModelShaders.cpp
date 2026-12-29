@@ -118,7 +118,7 @@ void CMusashi::CreateShaders() {
 		g_pMGameGLInterface->CreateVertexShader(g_modelLayouts[i], (DWORD *)g_modelOutlinePrograms[i], 1, &this->modelOutlineShaders[i]);
 		g_pMGameGLInterface->CreateVertexShader(g_layeredLayouts[i], (DWORD *)g_scaledPrograms[i], 1, &this->layeredOutlineShaders[i]);
 		g_pMGameGLInterface->CreateVertexShader(g_paintLayouts[i], (DWORD *)g_scaledPrograms[i], 1, &this->paintOutlineShaders[i]);
-		g_pMGameGLInterface->CreateVertexShader(0x1116, (DWORD *)g_shadowPrograms[i], 1, &this->shadowShaders[i]);
+		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4, (DWORD *)g_shadowPrograms[i], 1, &this->shadowShaders[i]);
 	}
 	for (i = 0; i < 2; i++) {
 		for (j = 0; j < 9; j++) {
@@ -128,7 +128,7 @@ void CMusashi::CreateShaders() {
 	for (j = 0; j < 9; j++) {
 		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, (DWORD *)g_plainPrograms[j], 1, &this->plainShaders[j]);
 	}
-	g_pMGameGLInterface->CreateVertexShader(0x1206, g_batchProgram, 1, &this->batchShader);
+	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, g_batchProgram, 1, &this->batchShader);
 	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, g_shockRingProgram, 1, &this->shockRingShader);
 	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram0, 1, &this->pixelShaders[0]);
 	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram1, 1, &this->pixelShaders[1]);
@@ -166,7 +166,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 	UINT i;
 	ShadowVertex * vertices;
 	USHORT * indices;
-	desc.flags = 0x1116;
+	desc.flags = D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4;
 	desc.stride = 0x24;
 	desc.primitiveKind = nodes->model->primitiveKind;
 	desc.vertices = NULL;
@@ -190,7 +190,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 	}
 	desc.vertexCount = last->model->vertexCount + vertexCount;
 	desc.indexCount = last->model->indexCount + indexCount;
-	mesh->entry = this->entryList->MakeEntryFromMesh(0x1116, &desc, 0x100);
+	mesh->entry = this->entryList->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4, &desc, 0x100);
 	if (this->entryList->LockVertices(mesh->entry, (BYTE * *)&vertices, 0, 0) >= 0) {
 		if (this->entryList->LockIndices(mesh->entry, &indices, 0) >= 0) {
 			UINT base = 0;
@@ -2938,25 +2938,42 @@ BYTE g_pixelProgram10[244] = { 0x50, 0x53, 0x42, 0x30, 0, 0, 0, 0, 0x10, 0x10, 0
 
 // Address: 0x0020C39C
 DWORD g_modelLayouts[4] = {
-	0x1118, 0x1118, 0x1116, 0x1116
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX1 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
 extern DWORD g_gizaLayouts[2];
 // Address: 0x0020C3AC
-DWORD g_gizaLayouts[2] = { 0x1218, 0x1218 };
+DWORD g_gizaLayouts[2] = {
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4
+};
 
 // Address: 0x0020C3B4
 DWORD g_unusedLayouts[2] = {
-	0x1218, 0x1218
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4
 };
 
 extern DWORD g_layeredLayouts[4];
 // Address: 0x0020C3BC
-DWORD g_layeredLayouts[4] = { 0x1218, 0x1218, 0x1216, 0x1216 };
+DWORD g_layeredLayouts[4] = {
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4
+};
 
 extern DWORD g_paintLayouts[4];
 // Address: 0x0020C3CC
-DWORD g_paintLayouts[4] = { 0x1318, 0x1318, 0x1316, 0x1316 };
+DWORD g_paintLayouts[4] = {
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB2 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4,
+	D3DFVF_XYZB1 | D3DFVF_NORMAL | D3DFVF_TEX3 | eVERTEXFORMAT_LASTBETAPBYTE4
+};
 
 extern DWORD g_plainProgram0[50];
 extern DWORD g_plainProgram8[70];

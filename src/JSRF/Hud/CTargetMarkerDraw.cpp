@@ -64,9 +64,9 @@ void CTargetMarker::DrawListDefault(unsigned phase) {
 						Scale(this->scale, this->scale, 1.0f);
 						if (this->alpha > 0.0f) {
 							this->sprite->alphaOverride = this->alpha;
-							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, this->colour);
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, eMATERIALPART_DIFFUSE, this->colour);
 							this->sprite->Draw(this->animation, this->frame);
-							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, 0xFFFFD600);
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, eMATERIALPART_DIFFUSE, 0xFFFFD600);
 							this->sprite->alphaOverride = -1.0f;
 						}
 						g_lightStack.PopPart();

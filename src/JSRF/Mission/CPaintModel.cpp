@@ -124,7 +124,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 			g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 		}
-		g_pMGameGLInterface->SetAddressMode(1, FALSE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		pixel = g_lpMusashi->pixelShaders[4];
 	} else {
 		if (this->flags & 1) {
@@ -159,7 +159,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 			ModelMeshPart * part = this->wholeMesh->parts;
 			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
-				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
+				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
 				float diffuse[4];
 				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
 				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -182,7 +182,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 		vertex->ClearShaderHandle();
 	}
 	if (this->drawMode == 4) {
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		if (g_texIndexPerStage[1] != -1) {
 			g_texIndexPerStage[1] = -1;
 			g_pMGameGLInterface->setTextureByIndex(1, -1);
@@ -217,7 +217,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 	CVertexShader ** row = g_lpMusashi->paintShaders[this->shaderIndex];
 	for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 		DWORD material[5];
-		g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+		g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 		UINT bits = (material[1] >> 16) & 0xFF;
 		UINT mode = bits & 0xF;
 		UINT blend = bits >> 4 & 0xF;
@@ -276,7 +276,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 			}
 			case 4:
 				uv[3] += this->stage1VOffset;
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			case 1:
 			case 2:
 			case 3:
@@ -314,7 +314,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				uv[7] = axes[1].w;
 				vertex = row[6];
 				pixel = g_lpMusashi->pixelShaders[4 + g_paintPixelByBlend[blend]];
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
@@ -373,7 +373,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 			}
 			vertex->ClearShaderHandle();
 		}
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 	}
 	if (g_texIndexPerStage[1] != -1) {
 		g_texIndexPerStage[1] = -1;
@@ -522,7 +522,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 			g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 			g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
 		}
-		g_pMGameGLInterface->SetAddressMode(1, FALSE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		pixel = g_lpMusashi->pixelShaders[0];
 	} else {
 		if (this->flags & 1) {
@@ -565,7 +565,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 			ModelMeshPart * part = this->wholeMesh->parts;
 			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
-				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
+				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
 				float diffuse[4];
 				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
 				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -588,7 +588,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 		vertex->ClearShaderHandle();
 	}
 	if (this->drawMode == 4) {
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		if (g_texIndexPerStage[1] != -1) {
 			g_texIndexPerStage[1] = -1;
 			g_pMGameGLInterface->setTextureByIndex(1, -1);
@@ -630,7 +630,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 	CVertexShader ** row = g_lpMusashi->layeredShaders[this->shaderIndex];
 	for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 		DWORD material[5];
-		g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+		g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 		UINT bits = (material[1] >> 16) & 0xFF;
 		UINT mode = bits & 0xF;
 		UINT blend = bits >> 4 & 0xF;
@@ -689,7 +689,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 			}
 			case 4:
 				uv[3] += this->stage1VOffset;
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			case 1:
 			case 2:
 			case 3:
@@ -727,7 +727,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				uv[7] = axes[1].w;
 				vertex = row[6];
 				pixel = g_lpMusashi->pixelShaders[g_layeredPixelByBlend[blend]];
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				if (g_texIndexPerStage[1] != g_textureSlots.getTexIndex(this->stage1Key)) {
 					g_texIndexPerStage[1] = g_textureSlots.getTexIndex(this->stage1Key);
 					g_pMGameGLInterface->setTextureByIndex(1, g_textureSlots.getTexIndex(this->stage1Key));
@@ -794,7 +794,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 			}
 			vertex->ClearShaderHandle();
 		}
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 	}
 	if (g_texIndexPerStage[1] != -1) {
 		g_texIndexPerStage[1] = -1;

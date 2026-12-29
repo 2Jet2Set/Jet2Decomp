@@ -37,9 +37,9 @@ CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	part.ambient = 0;
 	g_lightStack.SetPart(&part);
 	g_lightStack.ApplyPartLights(0);
-	if (g_textureOps[0] != 2) {
-		g_textureOps[0] = 2;
-		g_pMGameGLInterface->setTextureOps(0, 2);
+	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+		g_textureOps[0] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 	}
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	this->pulseAlpha = 100;

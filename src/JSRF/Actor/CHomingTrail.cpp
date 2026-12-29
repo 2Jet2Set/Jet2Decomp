@@ -64,11 +64,11 @@ void CHomingTrail::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->texture));
 		}
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
-		g_pMGameGLInterface->SetCullMode(0);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		for (int i = 0; i < 8; i++) {
 			this->strips[i]->DrawStrip();
 		}
-		g_pMGameGLInterface->SetCullMode(1);
+		g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	}
 }

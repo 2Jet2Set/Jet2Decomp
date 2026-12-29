@@ -381,11 +381,11 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 										PopMatrix();
 									}
 									if (this->items[i].record.flags & 0x10000000) {
-										g_pMGameGLInterface->SetCullMode(0);
+										g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 									}
 									this->items[i].model->DrawAt(this->items[i].model);
 									if (this->items[i].record.flags & 0x10000000) {
-										g_pMGameGLInterface->SetCullMode(1);
+										g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 									}
 								} else {
 									this->items[i].model->Draw(this->items[i].motion, this->items[i].frame);
@@ -428,11 +428,11 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 									PopMatrix();
 								}
 								if (this->items[i].record.flags & 0x10000000) {
-									g_pMGameGLInterface->SetCullMode(0);
+									g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 								}
 								this->items[i].model->DrawAt(this->items[i].model);
 								if (this->items[i].record.flags & 0x10000000) {
-									g_pMGameGLInterface->SetCullMode(1);
+									g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 								}
 							} else {
 								this->items[i].model->Draw(this->items[i].motion, this->items[i].frame);

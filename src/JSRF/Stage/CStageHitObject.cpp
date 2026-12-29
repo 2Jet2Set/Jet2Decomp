@@ -258,12 +258,12 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		LoadMatrix(this->matrix);
 		if (this->data.flags & 0x10000000) {
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		}
 		this->shown->stage1VOffset = this->lightValue;
 		this->shown->Draw(this->motion, this->frame);
 		if (this->data.flags & 0x10000000) {
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		PopMatrix();
 		if (!(this->data.flags & 0x20000000) && (this->visibility == 1 || this->alpha < 0xFF)) {

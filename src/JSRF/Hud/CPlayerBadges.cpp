@@ -336,11 +336,11 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 			if (badge->sprite != NULL && badge->icon != NULL && badge->type != 0) {
 				DWORD material;
 				PushMatrix();
-				g_pMGameGLInterface->GetMaterialPart(badge->sprite->meshes->parts->texture, 1, &material);
-				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, 1, badge->colour);
+				g_pMGameGLInterface->GetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);
+				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, badge->colour);
 				Translate(badge->position[0], badge->position[1], badge->position[2] + 0.5f);
 				badge->sprite->Draw(NULL, 0.0f);
-				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, 1, material);
+				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, material);
 				PopMatrix();
 				PushMatrix();
 				TranslateNegativeCoord(badge->icon->meshes->nodeMatrix.m);

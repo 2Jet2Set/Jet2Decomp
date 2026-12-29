@@ -75,9 +75,9 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		}
 	}
 	new CGraffitiCamera(this, eACTID_GRAFFITICAMERA, (eACTFLAG)1);
-	if (g_textureOps[0] != 2) {
-		g_textureOps[0] = 2;
-		g_pMGameGLInterface->setTextureOps(0, 2);
+	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+		g_textureOps[0] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 	}
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 }
@@ -391,16 +391,16 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 					PopMatrix();
 				}
 				if (this->wallModels[i] != NULL) {
-					g_pMGameGLInterface->GetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, &material);
+					g_pMGameGLInterface->GetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, &material);
 					int c[4];
 					c[0] = material >> 24;
 					c[1] = (material >> 16) & 0xFF;
 					c[2] = (material >> 8) & 0xFF;
 					c[3] = material & 0xFF;
 					UINT tint = ((rint((float)(255 - c[2]) * g_wallTint) + c[2]) << 8) | ((rint((float)-c[1] * g_wallTint) + c[1]) << 16) | (rint((float)(255 - c[3]) * g_wallTint) + c[3]) | (c[0] << 24);
-					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, tint);
+					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, tint);
 					this->wallModels[i]->Draw(0, 0);
-					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, material);
+					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, material);
 				}
 			} else if (i == 7) {
 				this->wallModels[7]->flags &= ~1;

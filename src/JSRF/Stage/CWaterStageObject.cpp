@@ -342,7 +342,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 			}
 		}
 		if (this->hasReflection != 0 && this->boxTouched == 1) {
-			g_pMGameGLInterface->SetAddressMode(0, FALSE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->reflectionTexture)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->reflectionTexture);
 				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->reflectionTexture));
@@ -366,7 +366,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
-			g_pMGameGLInterface->SetAddressMode(0, TRUE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
 		break;
 	}

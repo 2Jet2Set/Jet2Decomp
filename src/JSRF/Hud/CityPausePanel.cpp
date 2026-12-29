@@ -260,8 +260,8 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         g_lightStack.ApplyPartLights(FALSE);
         if (this->background != NULL) {
             DWORD material[2];
-            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, 1, &material[1]);
-            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, 4, &material[0]);
+            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material[1]);
+            g_pMGameGLInterface->GetMaterialPart(this->background->meshes->parts->texture, eMATERIALPART_AMBIENT, &material[0]);
             this->background->Draw(NULL, 0.0f);
         }
         g_pMGameGLInterface->SetDepthBias(-25.0f);

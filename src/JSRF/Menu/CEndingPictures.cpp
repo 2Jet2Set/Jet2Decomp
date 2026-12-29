@@ -240,9 +240,9 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
-	if (g_textureOps[0] != 2) {
-		g_textureOps[0] = 2;
-		g_pMGameGLInterface->setTextureOps(0, 2);
+	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+		g_textureOps[0] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 	}
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	for (UINT i = 0; i < 10; i++) {

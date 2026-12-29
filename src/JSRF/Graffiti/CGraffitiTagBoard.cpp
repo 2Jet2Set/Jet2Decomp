@@ -205,8 +205,8 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 		menu->listShown[0x79] = 1;
 	}
 	if (g_pMGameGLInterface->BeginScene() >= 0) {
-		g_pMGameGLInterface->SetAddressMode(0, FALSE);
-		g_pMGameGLInterface->SetAddressMode(1, FALSE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		if (this->state == 8) {
 			menu->HideYesNoModels();
 			if (menu->padState == 0) {
@@ -227,8 +227,8 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
-		g_pMGameGLInterface->SetAddressMode(0, TRUE);
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		g_pMGameGLInterface->setViewport(NULL);
 		if (this->state == 2) {
 			CameraBlock camera;
@@ -243,16 +243,16 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			picker->DrawListModels(FALSE);
 		}
 		if (this->state == 6 || this->state == 7) {
-			g_pMGameGLInterface->SetAddressMode(0, FALSE);
-			g_pMGameGLInterface->SetAddressMode(1, FALSE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
+			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			menu->RenderPictureUnlit(menu->tagSize);
 			menu->DrawPreviewQuadWithAlpha(menu->tagSize, menu->tagFade);
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, TRUE);
-			g_pMGameGLInterface->SetAddressMode(1, TRUE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
+			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 		this->DrawStateHint();
 		if (this->state != 2) {

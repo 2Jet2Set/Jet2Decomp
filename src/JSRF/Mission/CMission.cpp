@@ -7177,7 +7177,7 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->setViewport(NULL);
 		CharPreviewTexture * preview = (CharPreviewTexture *)g_lpActMan->GetAction(eACTID_CHARPREVIEWTEXTURE);
 		if (preview != NULL) {
-			g_pMGameGLInterface->SetAddressMode(0, FALSE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(preview->fromActMan)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(preview->fromActMan);
 				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(preview->fromActMan));
@@ -7191,7 +7191,7 @@ void CharPreviewView::DrawListDefault(unsigned phase) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, TRUE);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 		}
 		break;
 	}

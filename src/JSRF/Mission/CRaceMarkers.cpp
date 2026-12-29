@@ -347,10 +347,10 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 			if (marker->sprite != NULL && marker->icon != NULL && marker->kind != 0) {
 				DWORD material;
 				PushMatrix();
-				g_pMGameGLInterface->GetMaterialPart(marker->sprite->meshes->parts->texture, 1, &material);
-				g_pMGameGLInterface->SetMaterialPart(marker->sprite->meshes->parts->texture, 1, marker->colour);
+				g_pMGameGLInterface->GetMaterialPart(marker->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);
+				g_pMGameGLInterface->SetMaterialPart(marker->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, marker->colour);
 				marker->sprite->Draw(marker->animation, marker->progress);
-				g_pMGameGLInterface->SetMaterialPart(marker->sprite->meshes->parts->texture, 1, material);
+				g_pMGameGLInterface->SetMaterialPart(marker->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, material);
 				PopMatrix();
 				PushMatrix();
 				marker->icon->Animate((Motion *)marker->iconAnim, marker->progress);

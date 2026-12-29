@@ -117,7 +117,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 		ModelMeshPart * part = mesh->parts;
 		for (UINT i = 0; i < mesh->partCount; i++, part++) {
 			DWORD material[5];
-			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 			UINT bits = material[1] >> 16 & 0xFF;
 			UINT mode = bits & 0xF;
 			UINT blend = bits >> 4 & 0xF;
@@ -194,15 +194,15 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 						}
 					}
 					params[3] += model->stage1VOffset;
-					g_pMGameGLInterface->SetAddressMode(stage, FALSE);
+					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_CLAMP);
 					model->entryList->SetTextureTransformKind(stage, 4);
 					model->entryList->SetTextureTransform(stage, params);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
-					g_pMGameGLInterface->SetAddressMode(stage, TRUE);
-					if (g_textureOps[0] != 2) {
-						g_textureOps[0] = 2;
-						g_pMGameGLInterface->setTextureOps(0, 2);
+					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_WRAP);
+					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+						g_textureOps[0] = eTEXTUREOP_MODULATE;
+						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 					}
 					break;
 				}
@@ -236,9 +236,9 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					model->entryList->SetTextureTransform(stage, params);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
-					if (g_textureOps[0] != 2) {
-						g_textureOps[0] = 2;
-						g_pMGameGLInterface->setTextureOps(0, 2);
+					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+						g_textureOps[0] = eTEXTUREOP_MODULATE;
+						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 					}
 					break;
 				}
@@ -271,13 +271,13 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					axes[1].w = params[3];
 					model->entryList->SetTextureTransformKind(stage, 6);
 					model->entryList->SetTextureTransform(stage, (float *)axes);
-					g_pMGameGLInterface->SetAddressMode(stage, FALSE);
+					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_CLAMP);
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					model->entryList->ResetTextureTransform(stage);
-					g_pMGameGLInterface->SetAddressMode(stage, TRUE);
-					if (g_textureOps[0] != 2) {
-						g_textureOps[0] = 2;
-						g_pMGameGLInterface->setTextureOps(0, 2);
+					g_pMGameGLInterface->SetAddressMode(stage, eADDRESSMODE_WRAP);
+					if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+						g_textureOps[0] = eTEXTUREOP_MODULATE;
+						g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 					}
 					break;
 				}
@@ -376,7 +376,7 @@ void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 			if (part->texture != -1) {
 				DWORD material;
 				float diffuse[4];
-				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
+				g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &material);
 				diffuse[0] = (float)((material >> 16) & 0xFF) * (1.0f / 255.0f);
 				diffuse[1] = (float)((material >> 8) & 0xFF) * (1.0f / 255.0f);
 				diffuse[2] = (float)(material & 0xFF) * (1.0f / 255.0f);
@@ -416,7 +416,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 		BOOL constantsSet = FALSE;
 		for (UINT i = 0; i < mesh->partCount; i++, part++) {
 			DWORD material[5];
-			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 			BOOL stage1 = FALSE;
 			UINT bits = material[1] >> 16 & 0xFF;
 			UINT mode = bits & 0xF;
@@ -473,7 +473,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				}
 				case 4:
 					uv[3] += model->stage1VOffset;
-					g_pMGameGLInterface->SetAddressMode(1, FALSE);
+					g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 					stage1 = TRUE;
 				case 1:
 				case 2:
@@ -517,7 +517,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 					uv[6] = axes[0].w;
 					uv[7] = axes[1].w;
 					context = contexts[6];
-					g_pMGameGLInterface->SetAddressMode(1, FALSE);
+					g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 					stage1 = TRUE;
 					if (g_textureOps[1] != g_materialTextureOps[blend]) {
 						g_textureOps[1] = g_materialTextureOps[blend];
@@ -574,7 +574,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				context->ClearShaderHandle();
 			}
 			if (stage1) {
-				g_pMGameGLInterface->SetAddressMode(1, TRUE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 			}
 		}
 	}
@@ -588,7 +588,11 @@ static void NoMeshFunction(CModel * model, ModelMesh * mesh) {
 // The texture stage operations, blend factors and frame lengths of each material blend, read by the
 // drawing code of several objects.
 // Address: 0x001CAEC0
-const DWORD g_materialTextureOps[14] = { 1, 1, 3, 5, 2, 4, 6, 0, 1, 2, 3, 4, 5, 6 };
+const DWORD g_materialTextureOps[14] = {
+	eTEXTUREOP_MODULATECOLOUR, eTEXTUREOP_MODULATECOLOUR, eTEXTUREOP_ADDCOLOUR, eTEXTUREOP_SELECTTEXTURE,
+	eTEXTUREOP_MODULATE, eTEXTUREOP_ADD, eTEXTUREOP_BLENDTEXTUREALPHA,
+	0, 1, 2, 3, 4, 5, 6 // the kinds of texture transform, by the material's mode
+};
 
 // Address: 0x001CAEF8
 const DWORD g_materialBlendFactors[7][2] = {

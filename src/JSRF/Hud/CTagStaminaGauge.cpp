@@ -80,13 +80,13 @@ void CTagStaminaGauge::DrawListDefault(unsigned phase) {
 					TranslateCoord(position);
 					float ratio = 1.0f - parent->lastTagStamina / parent->lastTagStaminaMax;
 					if (ratio >= 0.7f) {
-						g_pMGameGLInterface->GetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, &material[0]);
+						g_pMGameGLInterface->GetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, eMATERIALPART_DIFFUSE, &material[0]);
 						material[1] = 0xFFB40000;
-						g_pMGameGLInterface->SetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, material[1]);
+						g_pMGameGLInterface->SetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, eMATERIALPART_DIFFUSE, material[1]);
 					}
 					this->sprites[parent->lastTagKind]->Draw(this->animation, ratio);
 					if (ratio >= 0.7f) {
-						g_pMGameGLInterface->SetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, material[0]);
+						g_pMGameGLInterface->SetMaterialPart(this->sprites[parent->lastTagKind]->wholeMesh->parts[0].texture, eMATERIALPART_DIFFUSE, material[0]);
 					}
 					PopMatrix();
 					g_pMGameGLInterface->SetDepthBias(0.0f);

@@ -1467,13 +1467,13 @@ void CGraffitiCreator::DrawTagSizePage() {
 		g_lighting = 0;
 		g_pMGameGLInterface->setLighting(0);
 	}
-	if (g_textureOps[0] != 2) {
-		g_textureOps[0] = 2;
-		g_pMGameGLInterface->setTextureOps(0, 2);
+	if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+		g_textureOps[0] = eTEXTUREOP_MODULATE;
+		g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 	}
-	if (g_textureOps[1] != 0) {
-		g_textureOps[1] = 0;
-		g_pMGameGLInterface->setTextureOps(1, 0);
+	if (g_textureOps[1] != eTEXTUREOP_DISABLE) {
+		g_textureOps[1] = eTEXTUREOP_DISABLE;
+		g_pMGameGLInterface->setTextureOps(1, eTEXTUREOP_DISABLE);
 	}
 	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	for (int i = 0; i < 0x89; i++) {

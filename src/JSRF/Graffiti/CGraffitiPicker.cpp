@@ -69,7 +69,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	} else {
 		menu->listShown[0x79] = TRUE;
 	}
-	g_pMGameGLInterface->SetAddressMode(0, FALSE);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	if (this->state == 4) {
 		menu->HideYesNoModels();
 		menu->modelShown[0x20] = TRUE;
@@ -105,7 +105,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		g_texIndexPerStage[0] = -1;
 		g_pMGameGLInterface->setTextureByIndex(0, -1);
 	}
-	g_pMGameGLInterface->SetAddressMode(0, TRUE);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	g_pMGameGLInterface->setViewport(NULL);
 	if (this->state == 0x14) {
 		CameraBlock camera;
@@ -124,7 +124,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	if (menu->padState != 0) {
 		menu->showReconnectControllerMessage();
 	}
-	g_pMGameGLInterface->SetAddressMode(0, FALSE);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 	if (this->state != 0 && this->state != 1) {
 		for (int i = 0; i < 5; i++) {
 			menu->RenderPicture(i);
@@ -134,18 +134,18 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		g_texIndexPerStage[0] = -1;
 		g_pMGameGLInterface->setTextureByIndex(0, -1);
 	}
-	g_pMGameGLInterface->SetAddressMode(0, TRUE);
+	g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	if (this->state == 0x10 || this->state == 0x11) {
-		g_pMGameGLInterface->SetAddressMode(0, FALSE);
-		g_pMGameGLInterface->SetAddressMode(1, FALSE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		menu->RenderPictureUnlit(menu->tagSize);
 		menu->DrawPreviewQuadWithAlpha(menu->tagSize, menu->tagFade);
 		if (g_texIndexPerStage[0] != -1) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
-		g_pMGameGLInterface->SetAddressMode(0, TRUE);
-		g_pMGameGLInterface->SetAddressMode(1, TRUE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
+		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 	}
 	this->DrawPageCaption();
 	if (this->state == 4) {
@@ -158,7 +158,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		}
 	}
 	if (this->state != 0x14 && this->state != 0 && menu->padState == 0) {
-		g_pMGameGLInterface->SetAddressMode(0, FALSE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
 		state = this->state;
 		if (state != 0xC && state != 0xD && state != 0xE && state != 0x10 && state != 0x11 && state != 0xF &&
 			menu->tagType >= 0 && menu->tagType <= 4 && state != 4) {
@@ -168,7 +168,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
-		g_pMGameGLInterface->SetAddressMode(0, TRUE);
+		g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 	}
 	if (this->state != 0x12) {
 		if (menu->padState == 0) {

@@ -208,7 +208,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 				g_boostBlendVertices[3].x = (float)this->m_Viewport.x2;
 				g_boostBlendVertices[3].y = (float)this->m_Viewport.y2;
 			}
-			g_pMGameGLInterface->SetAddressMode(1, 0);
+			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 			this->quadList->FreeEntry(this->quadEntry);
 			if (this->boostAlpha > 0x3C) {
 				this->boostTextureInset = this->boostTextureInset + 0.0018f;
@@ -286,10 +286,10 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setAlphaBlendEnabled(1);
 			}
 			this->quadBatch->SetDepth(1.45f, 1.0f);
-			g_pMGameGLInterface->SetAddressMode(0, 0);
-			if (g_textureOps[0] != 6) {
-				g_textureOps[0] = 6;
-				g_pMGameGLInterface->setTextureOps(0, 6);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_CLAMP);
+			if (g_textureOps[0] != eTEXTUREOP_BLENDTEXTUREALPHA) {
+				g_textureOps[0] = eTEXTUREOP_BLENDTEXTUREALPHA;
+				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_BLENDTEXTUREALPHA);
 			}
 			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->boostTexture0)) {
 				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->boostTexture0);
@@ -300,21 +300,21 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setTextureByIndex(1, -1);
 			}
 			this->quadBatch->DrawQuad(g_boostBlendVertices, 0);
-			if (g_textureOps[0] != 2) {
-				g_textureOps[0] = 2;
-				g_pMGameGLInterface->setTextureOps(0, 2);
+			if (g_textureOps[0] != eTEXTUREOP_MODULATE) {
+				g_textureOps[0] = eTEXTUREOP_MODULATE;
+				g_pMGameGLInterface->setTextureOps(0, eTEXTUREOP_MODULATE);
 			}
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(0, 1);
+			g_pMGameGLInterface->SetAddressMode(0, eADDRESSMODE_WRAP);
 			PopMatrix();
 			if (g_texIndexPerStage[1] != -1) {
 				g_texIndexPerStage[1] = -1;
 				g_pMGameGLInterface->setTextureByIndex(1, -1);
 			}
-			g_pMGameGLInterface->SetAddressMode(1, 1);
+			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 		if ((this->overlay & 0xFF000000) != 0) {
 			BOOL blend = g_alphaBlendEnabled;

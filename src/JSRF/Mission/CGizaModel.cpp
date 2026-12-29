@@ -140,7 +140,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 	}
 	for (UINT i = 0; i < this->wholeMesh->partCount; i++, part++) {
 		DWORD material[5];
-		g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
+		g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_PACKED, material);
 		BOOL stage1 = FALSE;
 		UINT bits = material[1] >> 16 & 0xFF;
 		UINT mode = bits & 0xF;
@@ -194,7 +194,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 			}
 			case 4:
 				uv[3] += this->stage1VOffset;
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				stage1 = TRUE;
 			case 1:
 			case 2:
@@ -238,7 +238,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 				uv[6] = axes[0].w;
 				uv[7] = axes[1].w;
 				context = contexts[6];
-				g_pMGameGLInterface->SetAddressMode(1, FALSE);
+				g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 				stage1 = TRUE;
 				if (g_textureOps[1] != g_materialTextureOps[blend]) {
 					g_textureOps[1] = g_materialTextureOps[blend];
@@ -316,7 +316,7 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 			context->ClearShaderHandle();
 		}
 		if (stage1) {
-			g_pMGameGLInterface->SetAddressMode(1, TRUE);
+			g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_WRAP);
 		}
 	}
 	if (g_texIndexPerStage[1] != -1) {

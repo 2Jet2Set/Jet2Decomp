@@ -2052,9 +2052,9 @@ void CPlayer::SetModelColour(ModelMesh * mesh, DWORD colour) {
 		ModelMeshPart * part = mesh->parts;
 		for (UINT i = 0; i < mesh->partCount; i++, part++) {
 			DWORD current;
-			g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &current);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, &current);
 			colour = ((current ^ colour) & 0xFFFFFF) ^ current;
-			g_pMGameGLInterface->SetMaterialPart(part->texture, 1, colour);
+			g_pMGameGLInterface->SetMaterialPart(part->texture, eMATERIALPART_DIFFUSE, colour);
 		}
 		this->SetModelColour(mesh->child, colour);
 	}

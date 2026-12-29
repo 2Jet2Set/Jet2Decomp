@@ -87,8 +87,8 @@ int CMusashi::Init(UINT * instance, UINT window) {
 				&& (res = g_drawFactory->CreateQuadBatch(0x10, 0, &g_quadBatch)) >= 0) {
 				this->CreateShaders();
 				for (UINT stage = 0; stage < 4; stage++) {
-					g_textureOps[stage] = 2;
-					g_pMGameGLInterface->setTextureOps(stage, 2);
+					g_textureOps[stage] = eTEXTUREOP_MODULATE;
+					g_pMGameGLInterface->setTextureOps(stage, eTEXTUREOP_MODULATE);
 					g_texIndexPerStage[stage] = -1;
 				}
 				g_pMGameGLInterface->setFogEnable(FALSE);

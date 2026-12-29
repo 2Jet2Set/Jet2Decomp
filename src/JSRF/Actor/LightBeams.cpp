@@ -80,10 +80,10 @@ void CLightBeams::Draw(unsigned phase) {
 				PushMatrix();
 				LoadMatrix(node->matrix);
 				ScaleZ(node->length);
-				g_pMGameGLInterface->SetCullMode(2);
+				g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_ALWAYS, 1);
 				node->models[3]->Draw(0, 0);
-				g_pMGameGLInterface->SetCullMode(1);
+				g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_ALWAYS, 1);
 				node->models[3]->Draw(0, 0);
 				PopMatrix();
@@ -91,10 +91,10 @@ void CLightBeams::Draw(unsigned phase) {
 					TransformNormal(&light.lightDirection2.x, &node->normal.x);
 					g_lightStack.SetPart(&light);
 					g_lightStack.ApplyPartLights(TRUE);
-					g_pMGameGLInterface->SetCullMode(2);
+					g_pMGameGLInterface->SetCullMode(eCULLMODE_CW);
 					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_NOTEQUAL, 0);
 					player->DrawListDefault(0xF);
-					g_pMGameGLInterface->SetCullMode(1);
+					g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_NOTEQUAL, 0);
 					player->DrawListDefault(0x10);
 				}

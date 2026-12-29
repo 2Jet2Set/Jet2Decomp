@@ -291,7 +291,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		LoadMatrix(this->matrix);
 		if (this->touchSide <= 0.0f) {
-			g_pMGameGLInterface->SetCullMode(0);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_NONE);
 		}
 		if (this->models[0] != NULL) {
 			this->models[0]->stage1VOffset = this->lightValue;
@@ -315,7 +315,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		if (this->touchSide <= 0.0f) {
-			g_pMGameGLInterface->SetCullMode(1);
+			g_pMGameGLInterface->SetCullMode(eCULLMODE_CCW);
 		}
 		PopMatrix();
 		break;
