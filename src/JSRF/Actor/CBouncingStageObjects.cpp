@@ -321,7 +321,7 @@ void CBouncingStageObjects::Exec1Default() {
 			switch (this->objects[i].state) {
 			case 3: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
-				// the loop never goes on to the next result: the original hangs when the first one is of another type
+				// never goes on to the next result, nor has to: the query finds only the player (type 0)
 				if (hit != NULL) {
 					do {
 						if (hit->otherType == 0) {
