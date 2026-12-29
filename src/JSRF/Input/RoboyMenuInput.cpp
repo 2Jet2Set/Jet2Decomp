@@ -193,7 +193,7 @@ void CRoboyMenuFull::SelectItem() {
 	case eROBOYPAGE_SAVE:
 		break;
 	}
-	playSound(eSFXFILE_SYS, 0, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 }
 
 // Address: 0x00076660
@@ -212,7 +212,7 @@ void CRoboyMenuFull::GoBack() {
 	case 16:
 		this->SetPageChild(16, FALSE);
 		this->page = this->pages[this->page].parent;
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	case eROBOYPAGE_MUSIC: {
 		CGarageMusicPage * music = (CGarageMusicPage *)g_lpActMan->GetAction(this->children[CHILD_MUSIC]);
@@ -228,7 +228,7 @@ void CRoboyMenuFull::GoBack() {
 	case 7:
 		this->SetPageChild(7, FALSE);
 		this->page = this->pages[this->page].parent;
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	case eROBOYPAGE_OPTIONS:
 		g_SaveData.SetVolumeSettings(this->musicVolume, this->effectVolume);
@@ -244,7 +244,7 @@ void CRoboyMenuFull::GoBack() {
 		this->SetPageChild(parent, TRUE);
 		break;
 	}
-	playSound(eSFXFILE_SYS, 2, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 }
 
 // Address: 0x00076850

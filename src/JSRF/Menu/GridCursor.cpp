@@ -287,12 +287,12 @@ void CGridCursor::CancelSelection() {
 	if (this->picked != 0) {
 		this->picked = FALSE;
 		menu->SetPlayerPick(this->player, this->cell, 0);
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	}
 	if (this->lender == -1) {
 		menu->SetState(9);
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	}
 	CGridCursor * other = (CGridCursor *)g_lpActMan->GetAction(menu->cursorIds[this->lender]);
@@ -305,7 +305,7 @@ void CGridCursor::CancelSelection() {
 	other->state = 4;
 	this->lender = -1;
 	this->active = FALSE;
-	playSound(eSFXFILE_SYS, 2, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 }
 
 // Address: 0x00119DA0
@@ -315,7 +315,7 @@ void CGridCursor::MoveCursorRight() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 0);
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 	}
 }
 
@@ -325,7 +325,7 @@ void CGridCursor::MoveCursorLeft() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 1);
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 	}
 }
 
@@ -335,7 +335,7 @@ void CGridCursor::MoveCursorUp() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 2);
-		playSound(eSFXFILE_SYS, 3, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }
 
@@ -345,6 +345,6 @@ void CGridCursor::MoveCursorDown() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 3);
-		playSound(eSFXFILE_SYS, 3, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }

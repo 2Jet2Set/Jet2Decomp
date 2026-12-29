@@ -77,7 +77,7 @@ void CSaveMediaMenu::Exec0Default() {
 	case 3:
 		this->selected = menu->GetMenuCursor(eSAVEMENU_MEDIA);
 		if (this->selected != this->previous) {
-			playSound(eSFXFILE_SYS, 3, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 			this->previous = this->selected;
 			this->blend = 0.0f;
 			this->pulse = 0.5f;

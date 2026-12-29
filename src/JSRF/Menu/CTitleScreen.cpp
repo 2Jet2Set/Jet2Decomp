@@ -175,7 +175,7 @@ void CTitleScreen::PulsePressStart() {
 		this->state = 4;
 		this->stateFrames = 0;
 		this->pressSeen = 1;
-		playSound(eSFXFILE_SYS, 0, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 	}
 	this->models[2]->alphaOverride = this->fadeStep + this->models[2]->alphaOverride;
 	if (this->models[2]->alphaOverride > 1.0f) {
@@ -234,7 +234,7 @@ void CTitleScreen::RunTitleMenu() {
 			g_lpActMan->SetGlobal(eGLOBAL_TITLEMENUSELECTION, this->menuCursor);
 			this->lastDirection = 0;
 			SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
-			playSound(eSFXFILE_SYS, 0, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->chosen = 1;
 			setMusic(0x1E, 0);
 		} else {
@@ -260,7 +260,7 @@ void CTitleScreen::RunTitleMenu() {
 			this->stateFrames = 0;
 			this->lastDirection = 2;
 			this->directionFrames = 0;
-			playSound(eSFXFILE_SYS, 3, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}
 	} else {
 		if (this->lastDirection != 1 || ++this->directionFrames > 10) {
@@ -274,7 +274,7 @@ void CTitleScreen::RunTitleMenu() {
 			this->stateFrames = 0;
 			this->lastDirection = 1;
 			this->directionFrames = 0;
-			playSound(eSFXFILE_SYS, 3, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}
 	}
 }

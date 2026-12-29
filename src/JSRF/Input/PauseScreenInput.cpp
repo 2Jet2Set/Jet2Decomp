@@ -89,17 +89,17 @@ void CPauseScreen::SelectItem() {
 				}
 			}
 			this->ShowStageGoals(this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].id, this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].value, TRUE);
-			playSound(eSFXFILE_SYS, 0, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			break;
 		}
 		case ePAUSEPAGE_RETURN:
 			this->flags |= 0x40000000;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
-			playSound(eSFXFILE_SYS, 2, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 			break;
 		case ePAUSEPAGE_RESTART:
-			playSound(eSFXFILE_SYS, 0, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->state = STATE_ASKS;
 			this->closed = 0;
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->closed, (int *)&this->choice, 0, g_retryPrompts[g_Language.Get()], 0);
@@ -113,11 +113,11 @@ void CPauseScreen::SelectItem() {
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		break;
 	case 6:
 		this->page = ePAUSEPAGE_MAIN;
-		playSound(eSFXFILE_SYS, 0, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 		break;
 	}
 }
@@ -137,16 +137,16 @@ void CPauseScreen::GoBack() {
 		this->SetPageChildren(ePAUSEPAGE_CHARACTERS, FALSE);
 		this->page = ePAUSEPAGE_MAIN;
 		this->SetPageChildren(ePAUSEPAGE_MAIN, TRUE);
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	case ePAUSEPAGE_NOTEBOOK:
 		this->ShowStageGoals(0, 0, FALSE);
 		this->page = ePAUSEPAGE_MAIN;
 		this->SetPageChildren(ePAUSEPAGE_MAIN, TRUE);
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		return;
 	}
-	playSound(eSFXFILE_SYS, 2, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 }
 
 // Address: 0x000790D0
@@ -157,7 +157,7 @@ void CPauseScreen::PreviousMap() {
 		if (--this->shownMap < 0) {
 			this->shownMap = MAP_CITY;
 		}
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 		this->ShowMap(this->shownMap, TRUE);
 	}
 }
@@ -170,7 +170,7 @@ void CPauseScreen::NextMap() {
 		if (++this->shownMap > MAP_CITY) {
 			this->shownMap = MAP_STAGE;
 		}
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 		this->ShowMap(this->shownMap, TRUE);
 	}
 }
@@ -288,7 +288,7 @@ void CPauseScreen::MoveCursorUp() {
 		break;
 	}
 	}
-	playSound(eSFXFILE_SYS, 3, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 }
 
 // Address: 0x00079440
@@ -328,7 +328,7 @@ void CPauseScreen::MoveCursorDown() {
 		break;
 	}
 	}
-	playSound(eSFXFILE_SYS, 3, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 }
 
 // Address: 0x00079520
@@ -373,7 +373,7 @@ void CPauseScreen::MoveCursorLeft() {
 		break;
 	}
 	}
-	playSound(eSFXFILE_SYS, 8, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 }
 
 // Address: 0x00079630
@@ -416,11 +416,11 @@ void CPauseScreen::MoveCursorRight() {
 		}
 		pg->selection = sel;
 		this->ShowStageGoals(this->items[this->page][sel].id, this->items[this->page][sel].value, TRUE);
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 		return;
 	}
 	}
-	playSound(eSFXFILE_SYS, 8, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 }
 
 // Address: 0x00079740

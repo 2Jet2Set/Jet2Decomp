@@ -175,7 +175,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 				if (*this->choice < 0) {
 					*this->choice = 1;
 				}
-				playSound(eSFXFILE_SYS, 8, NULL);
+				playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			}
 			BOOL leftHeld = g_inputs[0].heldButtonMask & ePAD_LEFT || g_inputs[1].heldButtonMask & ePAD_LEFT
 			    || g_inputs[2].heldButtonMask & ePAD_LEFT || g_inputs[3].heldButtonMask & ePAD_LEFT;
@@ -186,7 +186,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 					if (*this->choice < 0) {
 						*this->choice = 1;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_LEFT].count = 0;
 					this->repeats[eREPEAT_LEFT].delay--;
 					if (this->repeats[eREPEAT_LEFT].delay < 10) {
@@ -204,7 +204,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 					if (*this->choice < 0) {
 						*this->choice = 1;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 				} else {
 					this->repeats[eREPEAT_STICKLEFT].count++;
 					if (this->repeats[eREPEAT_STICKLEFT].count > this->repeats[eREPEAT_STICKLEFT].delay) {
@@ -212,7 +212,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 						if (*this->choice < 0) {
 							*this->choice = 1;
 						}
-						playSound(eSFXFILE_SYS, 8, NULL);
+						playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 						this->repeats[eREPEAT_STICKLEFT].count = 0;
 						this->repeats[eREPEAT_STICKLEFT].delay--;
 						if (this->repeats[eREPEAT_STICKLEFT].delay < 10) {
@@ -230,7 +230,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 				if (*this->choice >= 2) {
 					*this->choice = 0;
 				}
-				playSound(eSFXFILE_SYS, 8, NULL);
+				playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			}
 			BOOL rightHeld = g_inputs[0].heldButtonMask & ePAD_RIGHT || g_inputs[1].heldButtonMask & ePAD_RIGHT
 			    || g_inputs[2].heldButtonMask & ePAD_RIGHT || g_inputs[3].heldButtonMask & ePAD_RIGHT;
@@ -241,7 +241,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_RIGHT].count = 0;
 					this->repeats[eREPEAT_RIGHT].delay--;
 					if (this->repeats[eREPEAT_RIGHT].delay < 10) {
@@ -259,7 +259,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					return;
 				}
 				this->repeats[eREPEAT_STICKRIGHT].count++;
@@ -268,7 +268,7 @@ void CChoiceBox::ReadChoiceAnyPad() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_STICKRIGHT].count = 0;
 					this->repeats[eREPEAT_STICKRIGHT].delay--;
 					if (this->repeats[eREPEAT_STICKRIGHT].delay < 10) {
@@ -284,13 +284,13 @@ void CChoiceBox::ReadChoiceAnyPad() {
 			*this->done = 1;
 			SetDelete(this);
 			SetDeleteChild(this->m_lpChild);
-			playSound(eSFXFILE_SYS, 2, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		}
 	} else {
 		*this->done = 1;
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
-		playSound(eSFXFILE_SYS, 1, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_SET, NULL);
 	}
 }
 
@@ -306,7 +306,7 @@ void CChoiceBox::ReadChoiceInput() {
 				if (*this->choice < 0) {
 					*this->choice = 1;
 				}
-				playSound(eSFXFILE_SYS, 8, NULL);
+				playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			}
 			if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 				this->repeats[eREPEAT_LEFT].count++;
@@ -315,7 +315,7 @@ void CChoiceBox::ReadChoiceInput() {
 					if (*this->choice < 0) {
 						*this->choice = 1;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_LEFT].count = 0;
 					this->repeats[eREPEAT_LEFT].delay--;
 					if (this->repeats[eREPEAT_LEFT].delay < 10) {
@@ -333,7 +333,7 @@ void CChoiceBox::ReadChoiceInput() {
 					if (*this->choice < 0) {
 						*this->choice = 1;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 				} else {
 					this->repeats[eREPEAT_STICKLEFT].count++;
 					if (this->repeats[eREPEAT_STICKLEFT].count > this->repeats[eREPEAT_STICKLEFT].delay) {
@@ -341,7 +341,7 @@ void CChoiceBox::ReadChoiceInput() {
 						if (*this->choice < 0) {
 							*this->choice = 1;
 						}
-						playSound(eSFXFILE_SYS, 8, NULL);
+						playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 						this->repeats[eREPEAT_STICKLEFT].count = 0;
 						this->repeats[eREPEAT_STICKLEFT].delay--;
 						if (this->repeats[eREPEAT_STICKLEFT].delay < 10) {
@@ -358,7 +358,7 @@ void CChoiceBox::ReadChoiceInput() {
 				if (*this->choice >= 2) {
 					*this->choice = 0;
 				}
-				playSound(eSFXFILE_SYS, 8, NULL);
+				playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			}
 			if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 				this->repeats[eREPEAT_RIGHT].count++;
@@ -367,7 +367,7 @@ void CChoiceBox::ReadChoiceInput() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_RIGHT].count = 0;
 					this->repeats[eREPEAT_RIGHT].delay--;
 					if (this->repeats[eREPEAT_RIGHT].delay < 10) {
@@ -385,7 +385,7 @@ void CChoiceBox::ReadChoiceInput() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					return;
 				}
 				this->repeats[eREPEAT_STICKRIGHT].count++;
@@ -394,7 +394,7 @@ void CChoiceBox::ReadChoiceInput() {
 					if (*this->choice >= 2) {
 						*this->choice = 0;
 					}
-					playSound(eSFXFILE_SYS, 8, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 					this->repeats[eREPEAT_STICKRIGHT].count = 0;
 					this->repeats[eREPEAT_STICKRIGHT].delay--;
 					if (this->repeats[eREPEAT_STICKRIGHT].delay < 10) {
@@ -410,13 +410,13 @@ void CChoiceBox::ReadChoiceInput() {
 			*this->done = 1;
 			SetDelete(this);
 			SetDeleteChild(this->m_lpChild);
-			playSound(eSFXFILE_SYS, 2, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		}
 	} else {
 		*this->done = 1;
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
-		playSound(eSFXFILE_SYS, 1, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_SET, NULL);
 	}
 }
 

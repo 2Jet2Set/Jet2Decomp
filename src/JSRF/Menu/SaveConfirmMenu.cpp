@@ -61,7 +61,7 @@ void CSaveConfirmMenu::Exec0Default() {
 	case 3:
 		this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 		if (this->selected != this->previous) {
-			playSound(eSFXFILE_SYS, 8, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			this->previous = this->selected;
 			this->blend = 0.0f;
 			this->pulse = 0.5f;

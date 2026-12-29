@@ -6,6 +6,7 @@ CGraffitiTagBoard's Exec0Default and DrawListDefault, the steps of the board of 
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
+#include "../Sound/CTrtSoundXbox.hpp"
 
 
 // Address: 0x00121980
@@ -64,7 +65,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			menu->cameraFrame = 298.0f;
 			menu->skipCamera = 1;
-			menu->PlayMenuSound(0);
+			menu->PlayMenuSound(eSYSSOUND_OK);
 		}
 		if (menu->padState != 0) {
 			menu->skipCamera = 1;
@@ -92,7 +93,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		break;
 	case STATE_NOT_READ:
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-			menu->PlayMenuSound(0);
+			menu->PlayMenuSound(eSYSSOUND_OK);
 			this->state = STATE_SCAN;
 		}
 		break;

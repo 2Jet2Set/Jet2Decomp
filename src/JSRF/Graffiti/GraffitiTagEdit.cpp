@@ -194,12 +194,12 @@ void CGraffitiMenu::StepPartFont() {
 		if (this->GetStickY() > 0) {
 			changed = TRUE;
 			font++;
-			this->PlayMenuSound(1);
+			this->PlayMenuSound(eSYSSOUND_SET);
 		}
 		if (this->GetStickY() < 0) {
 			changed = TRUE;
 			font--;
-			this->PlayMenuSound(1);
+			this->PlayMenuSound(eSYSSOUND_SET);
 		}
 		if (font < 0) {
 			font = count - 1;
@@ -298,7 +298,7 @@ void CGraffitiMenu::ClearPart() {
 	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 		return;
 	}
-	this->PlayMenuSound(0);
+	this->PlayMenuSound(eSYSSOUND_OK);
 	if (this->selectedPart < 0) {
 		this->ResetLayer();
 		return;
@@ -321,11 +321,11 @@ void CGraffitiMenu::ClearPart() {
 void CGraffitiMenu::StepPerspective() {
 	if (this->GetStickY() > 0 && this->view.perspective < 7) {
 		this->view.perspective++;
-		this->PlayMenuSound(1);
+		this->PlayMenuSound(eSYSSOUND_SET);
 	}
 	if (this->GetStickY() < 0 && this->view.perspective > 1) {
 		this->view.perspective--;
-		this->PlayMenuSound(1);
+		this->PlayMenuSound(eSYSSOUND_SET);
 	}
 }
 
@@ -474,12 +474,12 @@ void CGraffitiMenu::StepPartDesign() {
 	if (this->GetStickY() > 0) {
 		changed = TRUE;
 		design++;
-		this->PlayMenuSound(1);
+		this->PlayMenuSound(eSYSSOUND_SET);
 	}
 	if (this->GetStickY() < 0) {
 		changed = TRUE;
 		design--;
-		this->PlayMenuSound(1);
+		this->PlayMenuSound(eSYSSOUND_SET);
 	}
 	if (design >= 0x50) {
 		design = 0;
@@ -516,7 +516,7 @@ void CGraffitiMenu::SelectPart() {
 		this->holdRight = 0;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdRight > 25) {
 			this->holdRight = 20;
 		}
@@ -525,7 +525,7 @@ void CGraffitiMenu::SelectPart() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdLeft > 25) {
 			this->holdLeft = 20;
 		}
@@ -912,7 +912,7 @@ int CGraffitiMenu::InputKeyboard() {
 		this->keyboardHoldRight = 0;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->keyboardHoldRight > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		this->keyboardColumn++;
 		if (this->keyboardHoldRight > 25) {
 			this->keyboardHoldRight = 20;
@@ -927,7 +927,7 @@ int CGraffitiMenu::InputKeyboard() {
 			this->keyboardColumn++;
 		}
 	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->keyboardHoldLeft > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		this->keyboardColumn--;
 		if (this->keyboardHoldLeft > 25) {
 			this->keyboardHoldLeft = 20;
@@ -942,7 +942,7 @@ int CGraffitiMenu::InputKeyboard() {
 			this->keyboardColumn--;
 		}
 	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->keyboardHoldDown > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		this->keyboardRow++;
 		if (this->keyboardHoldDown > 25) {
 			this->keyboardHoldDown = 20;
@@ -959,7 +959,7 @@ int CGraffitiMenu::InputKeyboard() {
 			}
 		}
 	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) || this->keyboardHoldUp > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		this->keyboardRow--;
 		if (this->keyboardHoldUp > 25) {
 			this->keyboardHoldUp = 20;
@@ -993,7 +993,7 @@ int CGraffitiMenu::InputKeyboard() {
 		if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			return 0;
 		}
-		this->PlayMenuSound(1);
+		this->PlayMenuSound(eSYSSOUND_SET);
 		code = KEYBOARD_CODE();
 		switch (code) {
 		case -1:
@@ -1052,7 +1052,7 @@ int CGraffitiMenu::InputKeyboard() {
 			this->keyboardPart++;
 		}
 	} else {
-		this->PlayMenuSound(2);
+		this->PlayMenuSound(eSYSSOUND_BACK);
 		this->keyboardColumn = 17;
 		this->keyboardRow = 3;
 	}

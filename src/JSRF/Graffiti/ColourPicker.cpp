@@ -166,7 +166,7 @@ void CGraffitiMenu::InputColourPicker() {
 		this->holdRight = 0;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdLeft > 25) {
 			this->holdLeft = 20;
 		}
@@ -176,7 +176,7 @@ void CGraffitiMenu::InputColourPicker() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdRight > 25) {
 			this->holdRight = 20;
 		}
@@ -186,7 +186,7 @@ void CGraffitiMenu::InputColourPicker() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) || this->holdUp > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdUp > 25) {
 			this->holdUp = 20;
 		}
@@ -196,7 +196,7 @@ void CGraffitiMenu::InputColourPicker() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->holdDown > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdDown > 25) {
 			this->holdDown = 20;
 		}

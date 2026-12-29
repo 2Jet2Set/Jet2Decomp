@@ -244,7 +244,7 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 		}
 		this->state = 5;
 	}
-	playSound(eSFXFILE_SYS, 0, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 }
 
 // Address: 0x0007A080
@@ -253,7 +253,7 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 void CUncoveredPauseMenu::GoBack() {
 	if (this->state == 3 && this->mode == 0) {
 		this->state = 5;
-		playSound(eSFXFILE_SYS, 2, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 	}
 }
 
@@ -271,7 +271,7 @@ void CUncoveredPauseMenu::SelectPrevious() {
 		}
 		this->angle = 0;
 		this->state = 4;
-		playSound(eSFXFILE_SYS, 3, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }
 
@@ -289,7 +289,7 @@ void CUncoveredPauseMenu::SelectNext() {
 		}
 		this->angle = 0;
 		this->state = 4;
-		playSound(eSFXFILE_SYS, 3, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }
 
@@ -448,14 +448,14 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 			if (input->pressedButtonMask & ePAD_B) {
 				if (this->state == 3 && this->mode == 0) {
 					this->state = 5;
-					playSound(eSFXFILE_SYS, 2, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 				}
 				return;
 			}
 			if (input->pressedButtonMask & ePAD_BACK) {
 				if (this->state == 3 && this->mode == 0) {
 					this->state = 5;
-					playSound(eSFXFILE_SYS, 2, NULL);
+					playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 				}
 				return;
 			}

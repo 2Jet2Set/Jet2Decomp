@@ -159,7 +159,7 @@ void CSystemPage::Exec0Default() {
 	case 3:
 	this->selected = menu->PageSelection(eROBOYPAGE_SYSTEM);
 	if (this->selected != this->previous) {
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 		this->previous = this->selected;
 		this->amount = 0.0f;
 		this->flash = 0.5f;

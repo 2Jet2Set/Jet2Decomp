@@ -493,14 +493,14 @@ void CGraffitiMenu::Exec0Default() {
 				cursor--;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
-					sound->PlaySound(8, 3, NULL);
+					sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 				}
 			}
 			if (this->stickX > 0) {
 				cursor++;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
-					sound->PlaySound(8, 3, NULL);
+					sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 				}
 			}
 			if (cursor < 0) {
@@ -524,7 +524,7 @@ void CGraffitiMenu::Exec0Default() {
 				cursor--;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
-					sound->PlaySound(8, 3, NULL);
+					sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 				}
 				if (this->holdLeft > 25) {
 					this->holdLeft = 20;
@@ -534,7 +534,7 @@ void CGraffitiMenu::Exec0Default() {
 				cursor++;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
-					sound->PlaySound(8, 3, NULL);
+					sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 				}
 				if (this->holdRight > 25) {
 					this->holdRight = 20;
@@ -551,7 +551,7 @@ void CGraffitiMenu::Exec0Default() {
 			if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
-				sound->PlaySound(8, 0, NULL);
+				sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			}
 			this->state = STATE_OPEN_PAGE;
 			this->counter = 0;
@@ -560,7 +560,7 @@ void CGraffitiMenu::Exec0Default() {
 		} else {
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
-				sound->PlaySound(8, 2, NULL);
+				sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 			}
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);

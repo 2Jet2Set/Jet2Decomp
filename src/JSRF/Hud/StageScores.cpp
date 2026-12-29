@@ -141,7 +141,7 @@ void CStageScores::Exec0Default() {
 	case 3:
 		this->cell = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 		if (this->cell != this->previous) {
-			playSound(eSFXFILE_SYS, 3, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 			this->previous = this->cell;
 			for (int i = 0; i < 5; i++) {
 				if (g_lpActMan->GetAction(this->children[i]) != NULL) {

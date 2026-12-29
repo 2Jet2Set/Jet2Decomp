@@ -127,7 +127,7 @@ void CGarageMusicPage::Exec0Default() {
 	case 1:
 		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		if (this->selected != this->previous) {
-			playSound(eSFXFILE_SYS, 3, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 			this->previous = this->selected;
 		}
 		this->frame = this->frame + 1.0f;
@@ -194,7 +194,7 @@ void CGarageMusicPage::StartSongChange() {
 	if (this->movable != 0) {
 		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		if (this->playing != this->selected) {
-			playSound(eSFXFILE_SYS, 0, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->previous = this->selected;
 			this->state = 2;
 			this->movable = FALSE;

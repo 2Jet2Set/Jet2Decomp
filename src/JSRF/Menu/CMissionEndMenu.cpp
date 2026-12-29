@@ -279,7 +279,7 @@ void CMissionEndMenu::CursorUp() {
 			this->cursor--;
 		}
 	}
-	playSound(eSFXFILE_SYS, 3, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 }
 
 // Address: 0x00074360
@@ -297,7 +297,7 @@ void CMissionEndMenu::CursorDown() {
 			this->cursor++;
 		}
 	}
-	playSound(eSFXFILE_SYS, 3, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 }
 
 // Address: 0x000743C0
@@ -330,13 +330,13 @@ CMissionEndMenu::~CMissionEndMenu() {
 void CMissionEndMenu::PollPad() {
 	UINT pressed = g_inputs[this->controller].pressedButtonMask;
 	if (pressed & ePAD_A) {
-		playSound(eSFXFILE_SYS, 0, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 		this->stateFrames = 0;
 		this->CloseMenu();
 		return;
 	}
 	if (pressed & ePAD_START) {
-		playSound(eSFXFILE_SYS, 0, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 		this->stateFrames = 0;
 		this->CloseMenu();
 		return;

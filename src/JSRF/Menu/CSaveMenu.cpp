@@ -189,7 +189,7 @@ void CSaveMenu::ConfirmItem() {
 		}
 		break;
 	}
-	playSound(eSFXFILE_SYS, 0, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 }
 
 // Address: 0x00068570
@@ -210,7 +210,7 @@ void CSaveMenu::CancelMenu() {
 		SetFadeEndColour(0xFF000000, 1.0f / 12.0f);
 		break;
 	}
-	playSound(eSFXFILE_SYS, 2, NULL);
+	playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 }
 
 // Whether the cursor can stand on an item

@@ -189,7 +189,7 @@ void COptionsPage::Exec0Default() {
 	case 3:
 	this->selected = menu->PageSelection(eROBOYPAGE_OPTIONS);
 	if (this->selected != this->previous) {
-		playSound(eSFXFILE_SYS, 3, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		this->previous = this->selected;
 		this->flash = 0.5f;
 		this->step = 1.0f;
@@ -197,7 +197,7 @@ void COptionsPage::Exec0Default() {
 	for (int i = 0; i < 3; i++) {
 		this->values[i].value = menu->ItemValue(eROBOYPAGE_OPTIONS, i);
 		if (this->values[i].value != this->shown[i]) {
-			playSound(eSFXFILE_SYS, 8, NULL);
+			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 			this->shown[i] = this->values[i].value;
 		}
 	}

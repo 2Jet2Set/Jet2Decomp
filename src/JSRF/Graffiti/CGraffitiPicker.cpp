@@ -373,7 +373,7 @@ void CGraffitiPicker::Exec0Default() {
 			if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
-				menu->PlayMenuSound(0);
+				menu->PlayMenuSound(eSYSSOUND_OK);
 			}
 		}
 		if (menu->padState != 0) {
@@ -502,7 +502,7 @@ void CGraffitiPicker::Exec0Default() {
 	}
 	case STATE_NOT_READ:
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-			menu->PlayMenuSound(0);
+			menu->PlayMenuSound(eSYSSOUND_OK);
 			this->state = STATE_HIDE_TAG;
 		}
 		break;

@@ -35,14 +35,14 @@ int CGraffitiMenu::InputTagSizePage() {
 			this->holdRight = 0;
 		}
 		if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
 			}
 			this->tagType--;
 		}
 		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
 			}
@@ -62,7 +62,7 @@ int CGraffitiMenu::InputTagSizePage() {
 	this->listShown[0x17] = 1;
 	this->listShown[0x0B] = 1;
 	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
-		this->PlayMenuSound(2);
+		this->PlayMenuSound(eSYSSOUND_BACK);
 		return -1;
 	}
 	switch (this->tagType) {
@@ -92,7 +92,7 @@ int CGraffitiMenu::InputTagSizePage() {
 		break;
 	}
 	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
-		this->PlayMenuSound(0);
+		this->PlayMenuSound(eSYSSOUND_OK);
 		return 1;
 	}
 	return 0;
@@ -171,7 +171,7 @@ int CGraffitiMenu::InputBoardCell() {
 		this->page = 0;
 	} else {
 		if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
 			}
@@ -181,7 +181,7 @@ int CGraffitiMenu::InputBoardCell() {
 			}
 		}
 		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
 			}
@@ -192,7 +192,7 @@ int CGraffitiMenu::InputBoardCell() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) || this->holdUp > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdUp > 25) {
 			this->holdUp = 20;
 		}
@@ -204,7 +204,7 @@ int CGraffitiMenu::InputBoardCell() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->holdDown > 25) {
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (this->holdDown > 25) {
 			this->holdDown = 20;
 		}
@@ -223,14 +223,14 @@ int CGraffitiMenu::InputBoardCell() {
 	}
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		if (this->column >= 0 || (this->column == -1 && skipFlag == -1)) {
-			this->PlayMenuSound(0);
+			this->PlayMenuSound(eSYSSOUND_OK);
 			return 1;
 		}
 	}
 	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 		return 0;
 	}
-	this->PlayMenuSound(2);
+	this->PlayMenuSound(eSYSSOUND_BACK);
 	return -1;
 }
 
@@ -242,11 +242,11 @@ int CGraffitiMenu::InputEraseAllBox() {
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 			this->eraseAllBoxEntry = 0;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 			this->eraseAllBoxEntry = 1;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (this->eraseAllBoxEntry < 0 || this->eraseAllBoxEntry > 1) {
 			this->eraseAllBoxEntry = 1;
@@ -254,15 +254,15 @@ int CGraffitiMenu::InputEraseAllBox() {
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			if (this->eraseAllBoxEntry == 0) {
 				result = 1;
-				this->PlayMenuSound(0);
+				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
 				result = -1;
-				this->PlayMenuSound(2);
+				this->PlayMenuSound(eSYSSOUND_BACK);
 			}
 		}
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 			result = -1;
-			this->PlayMenuSound(2);
+			this->PlayMenuSound(eSYSSOUND_BACK);
 		}
 	}
 	this->modelShown[0x19] = 1;
@@ -605,11 +605,11 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 			this->leaveBoxEntry = 0;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 			this->leaveBoxEntry = 1;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (this->leaveBoxEntry < 0 || this->leaveBoxEntry > 1) {
 			this->leaveBoxEntry = 1;
@@ -617,15 +617,15 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			if (this->leaveBoxEntry == 0) {
 				result = 1;
-				this->PlayMenuSound(0);
+				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
 				result = -1;
-				this->PlayMenuSound(2);
+				this->PlayMenuSound(eSYSSOUND_BACK);
 			}
 		}
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 			result = -1;
-			this->PlayMenuSound(2);
+			this->PlayMenuSound(eSYSSOUND_BACK);
 		}
 	}
 	this->modelShown[0x20] = 1;

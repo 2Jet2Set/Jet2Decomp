@@ -55,7 +55,7 @@ int CVersusTagSelect::IsBackPressed() {
 			this->state = STATE_BACK;
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
-				sound->PlaySound(8, 2, 0);
+				sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_BACK, 0);
 			}
 			return 1;
 		}

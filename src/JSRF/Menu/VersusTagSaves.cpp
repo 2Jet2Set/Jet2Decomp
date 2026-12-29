@@ -188,20 +188,20 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 					this->repeat[player].left = 0x14;
 				}
 				p->state = PLAYER_CONFIRM;
-				this->PlayMenuSound(3);
+				this->PlayMenuSound(eSYSSOUND_CURSOR);
 				return;
 			}
 			if (this->repeat[player].right > 0x19) {
 				this->repeat[player].right = 0x14;
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			p->state = PLAYER_TAG;
 			return;
 		}
 		if (this->repeat[player].up > 0x19) {
 			this->repeat[player].up = 0x14;
 		}
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		row = set + 1;
 		entry++;
 		if (entry > 9) {
@@ -214,7 +214,7 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 		if (this->repeat[player].down > 0x19) {
 			this->repeat[player].down = 0x14;
 		}
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 		row = set + 1;
 		entry--;
 		if (entry < 0) {
@@ -241,17 +241,17 @@ void CVersusTagSelect::ReadConfirmInput(int player) {
 				this->repeat[player].left = 0x14;
 			}
 			this->players[player].state = PLAYER_TAG;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else {
 			if (this->repeat[player].right > 0x19) {
 				this->repeat[player].right = 0x14;
 			}
 			this->players[player].state = PLAYER_KIND;
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 	} else {
 		this->players[player].state = PLAYER_DONE;
-		this->PlayMenuSound(0);
+		this->PlayMenuSound(eSYSSOUND_OK);
 	}
 }
 
@@ -337,13 +337,13 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			this->repeat[player].down = 0x14;
 		}
 		direction = 1;
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 	} else if ((mask & ePAD_UP) || this->repeat[player].up > 0x19) {
 		if (this->repeat[player].up > 0x19) {
 			this->repeat[player].up = 0x14;
 		}
 		direction = 2;
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 	}
 	if (direction != 0) {
 		UINT type = p->type;
@@ -401,7 +401,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			if (this->repeat[player].left > 0x19) {
 				this->repeat[player].left = 0x14;
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			p->state = PLAYER_KIND;
 			return;
 		}
@@ -409,7 +409,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			this->repeat[player].right = 0x14;
 		}
 		p->state = PLAYER_CONFIRM;
-		this->PlayMenuSound(3);
+		this->PlayMenuSound(eSYSSOUND_CURSOR);
 	}
 }
 

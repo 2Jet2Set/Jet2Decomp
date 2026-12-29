@@ -188,7 +188,7 @@ void CGraffitiCreator::Exec0Default() {
 			if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
-				menu->PlayMenuSound(0);
+				menu->PlayMenuSound(eSYSSOUND_OK);
 			}
 			if (menu->padState != 0) {
 				menu->cameraFrame = 299.0f;
@@ -237,7 +237,7 @@ void CGraffitiCreator::Exec0Default() {
 		case eGRAFFITIPHASE_DISKFULL:
 			if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
-					menu->PlayMenuSound(2);
+					menu->PlayMenuSound(eSYSSOUND_BACK);
 					LD_LAUNCH_DASHBOARD launch;
 					launch.dwReason = XLD_LAUNCH_DASHBOARD_MEMORY;
 					launch.dwContext = 0;
@@ -247,7 +247,7 @@ void CGraffitiCreator::Exec0Default() {
 				}
 				return;
 			}
-			menu->PlayMenuSound(0);
+			menu->PlayMenuSound(eSYSSOUND_OK);
 			menu->phase = eGRAFFITIPHASE_INPUT;
 			this->ShowList();
 			this->pageOffset = 0;
@@ -414,7 +414,7 @@ void CGraffitiCreator::Exec0Default() {
 			case eGRAFFITIBOARD_NOTWRITTEN:
 			case eGRAFFITIBOARD_DISKFULL:
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-					menu->PlayMenuSound(0);
+					menu->PlayMenuSound(eSYSSOUND_OK);
 					menu->boardState = eGRAFFITIBOARD_SCAN;
 				}
 				break;
@@ -451,11 +451,11 @@ void CGraffitiCreator::Exec0Default() {
 				}
 				if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 					menu->pageBoxEntry = 0;
-					menu->PlayMenuSound(3);
+					menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				}
 				if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 					menu->pageBoxEntry = 1;
-					menu->PlayMenuSound(3);
+					menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				}
 				if (menu->pageBoxEntry < 0 || menu->pageBoxEntry > 1) {
 					menu->pageBoxEntry = 1;
@@ -463,14 +463,14 @@ void CGraffitiCreator::Exec0Default() {
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 					if (menu->pageBoxEntry == 0) {
 						choice = 1;
-						menu->PlayMenuSound(0);
+						menu->PlayMenuSound(eSYSSOUND_OK);
 					} else {
 						choice = -1;
-						menu->PlayMenuSound(2);
+						menu->PlayMenuSound(eSYSSOUND_BACK);
 					}
 				}
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
-					menu->PlayMenuSound(2);
+					menu->PlayMenuSound(eSYSSOUND_BACK);
 					menu->boardState = this->pickedSize == -1 ? 0 : 11;
 					// a defect, also twice below: for an empty cell pickedSize is -1 and
 					// the word in front is written
@@ -527,7 +527,7 @@ void CGraffitiCreator::Exec0Default() {
 			    (menu->screen != eGRAFFITISCREEN_ZOOM || menu->zoomAnimation == eGRAFFITIZOOM_REST) &&
 			    (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 				this->ShowList();
-				menu->PlayMenuSound(2);
+				menu->PlayMenuSound(eSYSSOUND_BACK);
 				return;
 			}
 		}
@@ -717,7 +717,7 @@ screen:
 		}
 		if (menu->padState == 0) {
 			if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) && menu->zoom > 0) {
-				menu->PlayMenuSound(3);
+				menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				menu->zoomAnimation = eGRAFFITIZOOM_OUT;
 				menu->scrollX *= 0.5f;
 				menu->zoom--;
@@ -728,7 +728,7 @@ screen:
 				menu->lastBrushY *= 0.5f;
 			}
 			if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) && menu->zoom < 2) {
-				menu->PlayMenuSound(3);
+				menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				menu->zoomAnimation = eGRAFFITIZOOM_IN;
 				menu->brushX += menu->brushX;
 				menu->zoom++;
@@ -758,7 +758,7 @@ screen:
 		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			return;
 		}
-		menu->PlayMenuSound(0);
+		menu->PlayMenuSound(eSYSSOUND_OK);
 		break;
 	default:
 		return;
@@ -793,7 +793,7 @@ void CGraffitiCreator::ReadEntryInput() {
 		menu->holdRight = 0;
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 0x19) {
-		menu->PlayMenuSound(3);
+		menu->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (menu->holdLeft > 0x19) {
 			menu->holdLeft = 0x14;
 		}
@@ -802,7 +802,7 @@ void CGraffitiCreator::ReadEntryInput() {
 		}
 	}
 	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 0x19) {
-		menu->PlayMenuSound(3);
+		menu->PlayMenuSound(eSYSSOUND_CURSOR);
 		if (menu->holdRight > 0x19) {
 			menu->holdRight = 0x14;
 		}
@@ -815,7 +815,7 @@ void CGraffitiCreator::ReadEntryInput() {
 	}
 	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-		menu->PlayMenuSound(0);
+		menu->PlayMenuSound(eSYSSOUND_OK);
 		WORD base = 0;
 		if (menu->mode == eGRAFFITIMODE_LETTERS) {
 			base = 8;
@@ -876,7 +876,7 @@ void CGraffitiCreator::ReadEntryInput() {
 		if (menu->mode == eGRAFFITIMODE_LETTERS) {
 			menu->mode = eGRAFFITIMODE_BRUSH;
 			this->cursor = this->mainCursor;
-			menu->PlayMenuSound(2);
+			menu->PlayMenuSound(eSYSSOUND_BACK);
 			return;
 		}
 		this->state = STATE_TOOL;
@@ -885,7 +885,7 @@ void CGraffitiCreator::ReadEntryInput() {
 		menu->scroll = -482.0f;
 		menu->phase = eGRAFFITIPHASE_INPUT;
 		menu->leaveBoxEntry = 1;
-		menu->PlayMenuSound(2);
+		menu->PlayMenuSound(eSYSSOUND_BACK);
 	}
 }
 

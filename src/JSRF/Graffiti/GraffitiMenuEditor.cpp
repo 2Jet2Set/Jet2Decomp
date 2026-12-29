@@ -35,7 +35,7 @@ void CGraffitiMenu::StepStamp() {
 			this->holdRight = 0;
 		}
 		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
 			}
@@ -45,7 +45,7 @@ void CGraffitiMenu::StepStamp() {
 			}
 			this->UnpackStamp();
 		} else if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
 			}

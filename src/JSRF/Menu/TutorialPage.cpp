@@ -161,7 +161,7 @@ void CTutorialPage::Exec0Default() {
 	case 3:
 	this->selected = menu->PageSelection(eROBOYPAGE_TUTORIAL);
 	if (this->selected != this->previous) {
-		playSound(eSFXFILE_SYS, 8, NULL);
+		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR2, NULL);
 		this->previous = this->selected;
 		this->flash = 0.5f;
 		this->amount = 0.0f;

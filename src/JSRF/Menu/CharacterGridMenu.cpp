@@ -100,7 +100,7 @@ void CCharacterGrid::Exec0Default() {
 				this->SetCharIdGlobals();
 				this->state = STATE_FINISH;
 				SetFadeEndColour(0xFF000000, 0.05f);
-				this->PlayMenuSound(1);
+				this->PlayMenuSound(eSYSSOUND_SET);
 				return;
 			case 1:
 				this->state = STATE_PICK;
@@ -113,7 +113,7 @@ void CCharacterGrid::Exec0Default() {
 						cursor->SetState(4);
 					}
 				}
-				this->PlayMenuSound(2);
+				this->PlayMenuSound(eSYSSOUND_BACK);
 				return;
 			case 2:
 				this->state = STATE_WAIT_MENU;
@@ -126,7 +126,7 @@ void CCharacterGrid::Exec0Default() {
 					this->cells[this->cursorCell[i]].picked = 0;
 					this->ready[i] = 0;
 				}
-				this->PlayMenuSound(1);
+				this->PlayMenuSound(eSYSSOUND_SET);
 				return;
 			}
 		}
@@ -143,7 +143,7 @@ void CCharacterGrid::Exec0Default() {
 			}
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
-				sound->PlaySound(8, 2, NULL);
+				sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 			}
 		} else if (buttons & eMENUBUTTON_LEFT) {
 			if (this->choice > 0) {
@@ -151,14 +151,14 @@ void CCharacterGrid::Exec0Default() {
 			} else {
 				this->choice = 2;
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else if (buttons & eMENUBUTTON_RIGHT) {
 			if (this->choice < 2) {
 				this->choice++;
 			} else {
 				this->choice = 0;
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		break;
 	}
@@ -166,7 +166,7 @@ void CCharacterGrid::Exec0Default() {
 		this->state = STATE_WAIT_MENU;
 		this->ReleaseQuads();
 		menu->RequestPage(eVERSUSPAGE_GAME);
-		this->PlayMenuSound(2);
+		this->PlayMenuSound(eSYSSOUND_BACK);
 		break;
 	case STATE_FINISH:
 		if (IsFadeOver()) {
@@ -1051,7 +1051,7 @@ BOOL CCharacterGrid::IsEveryPlayerReady() {
 void CCharacterGrid::PlayMenuSound(UINT soundId) {
 	CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sound != NULL) {
-		sound->PlaySound(8, soundId, NULL);
+		sound->PlaySound(eSFXFILE_SYS, soundId, NULL);
 	}
 }
 

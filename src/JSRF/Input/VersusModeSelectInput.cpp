@@ -14,7 +14,7 @@ The input of CVersusModeSelect, by step, its states and the order of its drawing
 	do { \
 		CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER); \
 		if (sound != NULL) { \
-			sound->PlaySound(8, (id), NULL); \
+			sound->PlaySound(eSFXFILE_SYS, (id), NULL); \
 		} \
 	} while (0)
 
@@ -28,12 +28,12 @@ void CVersusModeSelect::ReadKindInput() {
 		this->state = STATE_CANCELLED;
 		CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 		if (sound != NULL) {
-			sound->PlaySound(8, 2, NULL);
+			sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 		}
 	} else if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_LEFT) == 0 && (MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_RIGHT) == 0) {
 		if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_CONFIRM) != 0) {
 			this->step = STEP_GAME;
-			this->PlayMenuSound(0);
+			this->PlayMenuSound(eSYSSOUND_OK);
 		}
 	} else {
 		this->kind = (this->kind == eVERSUSKIND_BATTLE);
@@ -42,7 +42,7 @@ void CVersusModeSelect::ReadKindInput() {
 		}
 		CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 		if (sound != NULL) {
-			sound->PlaySound(8, 3, NULL);
+			sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}
 	}
 }
@@ -54,7 +54,7 @@ void CVersusModeSelect::ReadGameInput() {
 	UINT pressed = this->buttons;
 	if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_CANCEL) != 0) {
 		this->step = STEP_KIND;
-		PLAY_MENU_SOUND(2);
+		PLAY_MENU_SOUND(eSYSSOUND_BACK);
 	} else {
 		if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_LEFT) != 0) {
 			if (this->game == eVERSUSGAME_CITYRUSH) {
@@ -77,11 +77,11 @@ void CVersusModeSelect::ReadGameInput() {
 						this->stage = 0;
 					}
 				}
-				this->PlayMenuSound(0);
+				this->PlayMenuSound(eSYSSOUND_OK);
 			}
 			return;
 		}
-		PLAY_MENU_SOUND(3);
+		PLAY_MENU_SOUND(eSYSSOUND_CURSOR);
 	}
 }
 
@@ -95,7 +95,7 @@ void CVersusModeSelect::ReadStageInput() {
 	UINT pressed = this->buttons;
 	if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_CANCEL) != 0) {
 		this->step = STEP_GAME;
-		PLAY_MENU_SOUND(2);
+		PLAY_MENU_SOUND(eSYSSOUND_BACK);
 	} else if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_UP) == 0 && (MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_DOWN) == 0) {
 		if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_LEFT) != 0) {
 			if (this->stage > 0) {
@@ -113,7 +113,7 @@ void CVersusModeSelect::ReadStageInput() {
 					this->stage = 8;
 				}
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else if (MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_RIGHT) {
 			if (this->stage < 8) {
 				if (this->stage == 2) {
@@ -130,13 +130,13 @@ void CVersusModeSelect::ReadStageInput() {
 					this->stage = 3;
 				}
 			}
-			this->PlayMenuSound(3);
+			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_CONFIRM) != 0) {
 			for (int j = 0; j < 4; j++) { this->players[j] = 0; }
 			if (this->kind == eVERSUSKIND_BATTLE || this->game == eVERSUSGAME_BALLHOG) {
 				this->playerCount = 0;
 				this->step = STEP_PLAYERS;
-				this->PlayMenuSound(0);
+				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
 				int player = 0;
 				this->state = STATE_PICKED;
@@ -150,7 +150,7 @@ void CVersusModeSelect::ReadStageInput() {
 					shift += 8;
 					player++;
 				} while (shift < 0x20);
-				PLAY_MENU_SOUND(1);
+				PLAY_MENU_SOUND(eSYSSOUND_SET);
 			}
 		}
 	} else {
@@ -159,7 +159,7 @@ void CVersusModeSelect::ReadStageInput() {
 		} else if (this->stage > 2 && this->stage < 6 && (this->stageMask & (1 << (this->stage - 3)))) {
 			this->stage = this->stage - 3;
 		}
-		PLAY_MENU_SOUND(3);
+		PLAY_MENU_SOUND(eSYSSOUND_CURSOR);
 	}
 }
 
@@ -178,7 +178,7 @@ void CVersusModeSelect::ReadJoinInput() {
 				(this->kind == eVERSUSKIND_PRACTICE && this->game == eVERSUSGAME_BALLHOG && this->playerCount < 1)) {
 				this->step = STEP_PLAYERS;
 			}
-			PLAY_MENU_SOUND(2);
+			PLAY_MENU_SOUND(eSYSSOUND_BACK);
 		} else if ((this->buttons >> shift) & eMENUBUTTON_CANCEL) {
 			if (this->players[index] == 0) {
 				this->step = STEP_STAGE;
@@ -187,7 +187,7 @@ void CVersusModeSelect::ReadJoinInput() {
 				this->secondPlayer = -1;
 				this->playerCount = 0;
 				this->teams = 0;
-				PLAY_MENU_SOUND(2);
+				PLAY_MENU_SOUND(eSYSSOUND_BACK);
 				return;
 			}
 			this->players[index] = 0;
@@ -200,7 +200,7 @@ void CVersusModeSelect::ReadJoinInput() {
 				this->firstPlayer = this->secondPlayer;
 			}
 			this->secondPlayer = -1;
-			PLAY_MENU_SOUND(2);
+			PLAY_MENU_SOUND(eSYSSOUND_BACK);
 		} else if (((this->buttons >> shift) & eMENUBUTTON_CONFIRM) && this->players[index] == 0) {
 			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= 6) { // for two players at most
 				if (this->playerCount == 2) {
@@ -271,7 +271,7 @@ int CVersusModeSelect::ReadTeamsInput() {
 				this->state = STATE_PICKED;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
-					sound->PlaySound(8, 1, NULL);
+					sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_SET, NULL);
 				}
 				return 1;
 			}
@@ -284,7 +284,7 @@ moved:
 	{
 		CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 		if (sound != NULL) {
-			sound->PlaySound(8, 3, NULL);
+			sound->PlaySound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}
 	}
 	return 0;
