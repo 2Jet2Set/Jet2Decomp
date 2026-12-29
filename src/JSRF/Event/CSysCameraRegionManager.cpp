@@ -4,6 +4,12 @@ CSysCameraRegionManager, the regions in which the camera of a player is placed b
 
 #include "CSysCameraRegionManager.hpp"
 
+inline CSysCameraRegionManager::CSysCameraRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) {
+}
+
+inline CSysCameraRegionManager::~CSysCameraRegionManager() {
+}
+
 // Address: 0x00039920
 // Status: matching
 CameraRegion * CSysCameraRegionManager::AddCameraRegion(CameraRegionSource * source) {
@@ -84,10 +90,6 @@ void CSysCameraRegionManager::calledDuringExec() {
 			}
 		}
 	}
-}
-
-// Quality: stand-in (an empty destructor defined inline outside the class, behind its users, for where it is emitted)
-inline CSysCameraRegionManager::~CSysCameraRegionManager() {
 }
 
 // Address: 0x0018AD50

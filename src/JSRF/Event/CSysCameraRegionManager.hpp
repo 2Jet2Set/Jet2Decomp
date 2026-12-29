@@ -57,7 +57,7 @@ struct CSysCameraRegionManager {
 	CameraRegionMember * members;       // 0x0C
 	CameraRegionMember * * membersTail; // 0x10
 
-	CSysCameraRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members) { }
+	CSysCameraRegionManager();
 	virtual ~CSysCameraRegionManager();
 
 	CameraRegion * AddCameraRegion(CameraRegionSource * source);
