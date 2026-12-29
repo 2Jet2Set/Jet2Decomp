@@ -164,7 +164,7 @@ HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD c
 extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateThreadInstance(CLSID_MThread, outer, 1, IID_CAlertableThread, (void * *)out);
+		hr = CreateThreadInstance(CLSID_MThread, outer, CLSCTX_INPROC_SERVER, IID_CAlertableThread, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->StartThread(extra, callback, param, flags);
 			if (hr < 0) {

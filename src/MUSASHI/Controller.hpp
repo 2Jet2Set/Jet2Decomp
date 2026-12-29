@@ -49,8 +49,16 @@ extern const IID IID_CController;
 
 // ---- the controller object ----
 
-// A request handed to GetControllerStates: the size (0x1C), what to fetch (bits 0-3: one field of the
-// records, bit 4: the list) and the masks of the controllers that have a value.
+// What GetControllerStates is asked for: for each field of the records, whether masks shall have a bit for every
+// controller where it is not 0
+enum {
+	CONTROLLER_REQUEST_VALUE = 1,
+	CONTROLLER_REQUEST_HELD = 2,
+	CONTROLLER_REQUEST_SIGNAL = 4,
+	CONTROLLER_REQUEST_DOUBLE_PRESS = 8,
+	CONTROLLER_REQUEST_RECORDS = 0x10,         // the records themselves
+	CONTROLLER_REQUEST_LARGEST = 0x80000000,   // a controller's item with the largest value, else its first that is active
+};
 struct ControllerRequest {
 	DWORD size;       // 0x1C
 	DWORD flags;      // 0x04

@@ -117,7 +117,18 @@ extern LONG g_inputObjectCount;                      // the number of device obj
 extern DWORD g_mouseAxisOffsets[3];      // the offsets of the axes of a mouse
 extern DWORD g_joystickAxisOffsets[6];      // the offsets of the axes of a joystick
 
-struct ForceEffectDescription { DWORD type; DWORD params[6]; };
+// An effect that CreateEffectFromDesc makes, with the parameters of its function
+enum {
+	FORCE_EFFECT_RAMP = 1,
+	FORCE_EFFECT_CONSTANT = 2,
+	FORCE_EFFECT_SPRING = 3,
+	FORCE_EFFECT_SAWTOOTH = 4,
+	FORCE_EFFECT_TRIANGLE = 5,
+};
+struct ForceEffectDescription {
+	DWORD type;
+	DWORD params[6];
+};
 
 // The object that the device creates for itself (its tracker, InputDeviceClasses.hpp)
 struct CInputTracker;

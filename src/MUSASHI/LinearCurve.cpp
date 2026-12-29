@@ -340,9 +340,9 @@ HRESULT __stdcall CCubicCurve::Initialize(void * points, UINT stride, UINT count
 		return hr;
 	}
 	if (g_cubicCurveCount == 0) {
-		float (*weights)[4] = (float (*)[4])VirtualAlloc(NULL, 0x1000, 0x3000, 4);
+		float (*weights)[4] = (float (*)[4])VirtualAlloc(NULL, 256 * sizeof(*weights), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 		if (weights != NULL) {
-			memset(weights, 0, 0x1000);
+			memset(weights, 0, 256 * sizeof(*weights));
 		}
 		g_cubicWeights = (float *)weights;
 		if (weights != NULL) {
@@ -373,7 +373,7 @@ HRESULT __stdcall CCubicCurve::Initialize(void * points, UINT stride, UINT count
 // Status: matching
 void __stdcall CCubicCurve::ReleaseWeights() {
 	if (--g_cubicCurveCount == 0 && g_cubicWeights != NULL) {
-		VirtualFree(g_cubicWeights, 0, 0x8000);
+		VirtualFree(g_cubicWeights, 0, MEM_RELEASE);
 		g_cubicWeights = NULL;
 	}
 }

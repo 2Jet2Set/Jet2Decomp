@@ -15,7 +15,7 @@ HRESULT __stdcall CMThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == 0xC) {
 			if (parameters->flags & 1) {
-				parameters->value = this->waitAll;
+				parameters->waitAll = this->waitAll;
 			}
 			return S_OK;
 		}
@@ -128,7 +128,7 @@ HRESULT __stdcall CMThread::SetWaitAll(const ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == 0xC) {
 			if (parameters->flags & 1) {
-				this->waitAll = parameters->value;
+				this->waitAll = parameters->waitAll;
 				this->events[1]->SignalEvent();
 			}
 			return S_OK;

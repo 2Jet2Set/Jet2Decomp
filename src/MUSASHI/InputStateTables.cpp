@@ -90,12 +90,12 @@ const DWORD g_mouseOffsets[16] = {
 
 extern const StateMapping g_keyboardStateMapping;
 // Address: 0x001E1FC0
-const StateMapping g_keyboardStateMapping = { 0xC, 0x100, g_keyboardOffsets };
+const StateMapping g_keyboardStateMapping = { sizeof(StateMapping), 256, g_keyboardOffsets };
 
 extern const StateMapping g_joystickStateMapping;
 // Address: 0x001E1FCC
-const StateMapping g_joystickStateMapping = { 0xC, 0x50, g_joystickOffsets };
+const StateMapping g_joystickStateMapping = { sizeof(StateMapping), 80, g_joystickOffsets };
 
 extern const StateMapping g_mouseStateMapping;
 // Address: 0x001E1FD8
-const StateMapping g_mouseStateMapping = { 0xC, 0x10, g_mouseOffsets };
+const StateMapping g_mouseStateMapping = { sizeof(StateMapping), 16, g_mouseOffsets };

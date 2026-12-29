@@ -26,7 +26,7 @@ HRESULT __stdcall CMEvent::WaitForEvent(DWORD milliseconds) {
 	int result;
 	if (this->event != NULL) {
 		result = WaitForSingleObject(this->event, milliseconds);
-		if (result == 0) {
+		if (result == WAIT_OBJECT_0) {
 			return S_OK;
 		}
 		if (result == WAIT_TIMEOUT) {

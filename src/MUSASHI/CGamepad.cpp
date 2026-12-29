@@ -8,6 +8,8 @@ A pad as a device of DirectInput, over XInput (CGamepad.hpp).
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
+#define GAMEPAD_DPAD (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT | XINPUT_GAMEPAD_DPAD_RIGHT)
+
 HRESULT __stdcall CGamepad::Unacquire() {
 	return handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
@@ -59,9 +61,9 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 		this->handle = XInputOpen(&XDEVICE_TYPE_GAMEPAD_TABLE, this->port, 0, NULL);
 		if (this->handle != NULL) {
 			DWORD error = XInputGetCapabilities(this->handle, &this->capabilities);
-			if (error == 0) {
+			if (error == ERROR_SUCCESS) {
 				DWORD subtype = this->capabilities.SubType;
-				UINT type = (WORD)((BYTE)subtype << 8) | 0x80;
+				DWORD type = MAKEWORD(0x80, subtype);
 				memset(&this->instance, 0, sizeof(this->instance));
 				this->instance.guidInstance.Data1 = (DWORD)this->manager;
 				this->instance.dwSize = sizeof(DIDEVICEINSTANCE);
@@ -70,31 +72,31 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 				this->instance.guidProduct.Data1 = subtype;
 				*(DWORD *)&this->instance.guidProduct.Data2 = XDEVICE_TYPE_GAMEPAD->Reserved[0];
 				switch (subtype) {
-				case 1:
+				case XINPUT_DEVSUBTYPE_GC_GAMEPAD:
 					sprintf(this->instance.tszInstanceName, "Gamepad %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Standard game pad");
 					break;
-				case 2:
+				case XINPUT_DEVSUBTYPE_GC_GAMEPAD_ALT:
 					sprintf(this->instance.tszInstanceName, "Gamepad %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Alternative game pad");
 					break;
-				case 0x10:
+				case XINPUT_DEVSUBTYPE_GC_WHEEL:
 					sprintf(this->instance.tszInstanceName, "Wheel %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Standard Wheel");
 					break;
-				case 0x20:
+				case XINPUT_DEVSUBTYPE_GC_ARCADE_STICK:
 					sprintf(this->instance.tszInstanceName, "ArcadeStick %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Arcade Stick");
 					break;
-				case 0x21:
+				case XINPUT_DEVSUBTYPE_GC_DIGITAL_ARCADE_STICK:
 					sprintf(this->instance.tszInstanceName, "DigitalArcadeStick %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Digital Arcade Stick");
 					break;
-				case 0x30:
+				case XINPUT_DEVSUBTYPE_GC_FLIGHT_STICK:
 					sprintf(this->instance.tszInstanceName, "FlightStick %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Flight Stick");
 					break;
-				case 0x40:
+				case XINPUT_DEVSUBTYPE_GC_SNOWBOARD:
 					sprintf(this->instance.tszInstanceName, "SnowBoard %ld", this->port + 1);
 					lstrcpyA(this->instance.tszProductName, "Microsoft Xbox Snow Board");
 					break;
@@ -120,23 +122,23 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 				this->caps.dwFirmwareRevision = 0;
 				this->caps.dwHardwareRevision = 0;
 				this->caps.dwFFDriverVersion = 0;
-				if ((buttons & 0xf) != 0) {
+				if ((buttons & GAMEPAD_DPAD) != 0) {
 					this->caps.dwPOVs = 1;
 				}
-				if ((buttons & 0x10) != 0) {
+				if ((buttons & XINPUT_GAMEPAD_START) != 0) {
 					this->caps.dwButtons = 1;
 				}
-				if ((buttons & 0x20) != 0) {
+				if ((buttons & XINPUT_GAMEPAD_BACK) != 0) {
 					this->caps.dwButtons++;
 				}
-				if ((buttons & 0x40) != 0) {
+				if ((buttons & XINPUT_GAMEPAD_LEFT_THUMB) != 0) {
 					this->caps.dwButtons++;
 				}
-				if ((buttons & 0x80) != 0) {
+				if ((buttons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0) {
 					this->caps.dwButtons++;
 				}
 				for (int i = 0; i < 8; i++) {
-					if (this->capabilities.In.Gamepad.bAnalogButtons[i] > 0x1e) {
+					if (this->capabilities.In.Gamepad.bAnalogButtons[i] > XINPUT_GAMEPAD_MAX_CROSSTALK) {
 						this->caps.dwButtons++;
 					}
 				}
@@ -152,12 +154,12 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 				if (this->capabilities.In.Gamepad.sThumbRY != 0) {
 					this->caps.dwAxes++;
 				}
-				this->objectCount = 0x11;
+				this->objectCount = sizeof(g_gamepadObjects) / sizeof(g_gamepadObjects[0]);
 				this->objects = g_gamepadObjects;
 				for (UINT n = 0; n < this->objectCount; n++) {
 					const DIDEVICEOBJECTINSTANCE * object = &this->objects[n];
-					if ((BYTE)object->dwType == 3) {
-						this->axes[(WORD)(object->dwType >> 8)].object = object;
+					if (DIDFT_GETTYPE(object->dwType) == DIDFT_AXIS) {
+						this->axes[DIDFT_GETINSTANCE(object->dwType)].object = object;
 					}
 				}
 				hr = S_OK;
@@ -226,19 +228,19 @@ HRESULT __stdcall CGamepad::Poll() {
 	HRESULT result;
 	XINPUT_STATE xstate;
 	if (this->handle != NULL) {
-		if (memcmp(&this->feedback[0].Rumble, &this->feedback[1].Rumble, sizeof(XINPUT_RUMBLE)) != 0 && this->feedback[0].Header.dwStatus != 0x3e5) {
+		if (memcmp(&this->feedback[0].Rumble, &this->feedback[1].Rumble, sizeof(XINPUT_RUMBLE)) != 0 && this->feedback[0].Header.dwStatus != ERROR_IO_PENDING) {
 			this->feedback[0].Rumble = this->feedback[1].Rumble;
 			XInputSetState(this->handle, &this->feedback[0]);
 		}
 		DWORD error = XInputPoll(this->handle);
-		if (error == 0) {
+		if (error == ERROR_SUCCESS) {
 			result = S_OK;
 		} else {
 			result = HRESULT_FROM_WIN32(error);
 		}
 		if (result >= 0) {
 			error = XInputGetState(this->handle, &xstate);
-			if (error == 0) {
+			if (error == ERROR_SUCCESS) {
 				result = S_OK;
 			} else {
 				result = HRESULT_FROM_WIN32(error);
@@ -260,38 +262,38 @@ HRESULT __stdcall CGamepad::Poll() {
 				this->state.rglSlider[1] = -xstate.Gamepad.sThumbRY;
 			}
 			for (int i = 0; i < 8; i++) {
-				if (xstate.Gamepad.bAnalogButtons[i] > 0x1e) {
-					this->state.rgbButtons[i] = ((xstate.Gamepad.bAnalogButtons[i] - 0x1e) * 0xff) / 0xe1;
+				if (xstate.Gamepad.bAnalogButtons[i] > XINPUT_GAMEPAD_MAX_CROSSTALK) {
+					this->state.rgbButtons[i] = ((xstate.Gamepad.bAnalogButtons[i] - XINPUT_GAMEPAD_MAX_CROSSTALK) * 0xff) / (0xff - XINPUT_GAMEPAD_MAX_CROSSTALK);
 				}
 			}
-			if ((xstate.Gamepad.wButtons & 0x10) != 0) {
+			if ((xstate.Gamepad.wButtons & XINPUT_GAMEPAD_START) != 0) {
 				this->state.rgbButtons[8] = 0x80;
 			}
-			if ((xstate.Gamepad.wButtons & 0x20) != 0) {
+			if ((xstate.Gamepad.wButtons & XINPUT_GAMEPAD_BACK) != 0) {
 				this->state.rgbButtons[9] = 0x80;
 			}
-			if ((xstate.Gamepad.wButtons & 0x40) != 0) {
+			if ((xstate.Gamepad.wButtons & XINPUT_GAMEPAD_LEFT_THUMB) != 0) {
 				this->state.rgbButtons[10] = 0x80;
 			}
-			if ((xstate.Gamepad.wButtons & 0x80) != 0) {
+			if ((xstate.Gamepad.wButtons & XINPUT_GAMEPAD_RIGHT_THUMB) != 0) {
 				this->state.rgbButtons[11] = 0x80;
 			}
-			if ((xstate.Gamepad.wButtons & 0xf) == 1) {
+			if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == XINPUT_GAMEPAD_DPAD_UP) {
 				this->state.rgdwPOV[0] = 0;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 2) {
-				this->state.rgdwPOV[0] = 18000;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 8) {
-				this->state.rgdwPOV[0] = 9000;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 4) {
-				this->state.rgdwPOV[0] = 27000;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 9) {
-				this->state.rgdwPOV[0] = 4500;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 10) {
-				this->state.rgdwPOV[0] = 13500;
-			} else if ((xstate.Gamepad.wButtons & 0xf) == 5) {
-				this->state.rgdwPOV[0] = 31500;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == XINPUT_GAMEPAD_DPAD_DOWN) {
+				this->state.rgdwPOV[0] = 180 * DI_DEGREES;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == XINPUT_GAMEPAD_DPAD_RIGHT) {
+				this->state.rgdwPOV[0] = 90 * DI_DEGREES;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == XINPUT_GAMEPAD_DPAD_LEFT) {
+				this->state.rgdwPOV[0] = 270 * DI_DEGREES;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_RIGHT)) {
+				this->state.rgdwPOV[0] = 45 * DI_DEGREES;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_RIGHT)) {
+				this->state.rgdwPOV[0] = 135 * DI_DEGREES;
+			} else if ((xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_UP | XINPUT_GAMEPAD_DPAD_LEFT)) {
+				this->state.rgdwPOV[0] = 315 * DI_DEGREES;
 			} else {
-				this->state.rgdwPOV[0] = (xstate.Gamepad.wButtons & 0xf) == 6 ? 22500 : -1;
+				this->state.rgdwPOV[0] = (xstate.Gamepad.wButtons & GAMEPAD_DPAD) == (XINPUT_GAMEPAD_DPAD_DOWN | XINPUT_GAMEPAD_DPAD_LEFT) ? 225 * DI_DEGREES : -1;
 			}
 			this->state.rgdwPOV[1] = -1;
 			this->state.rgdwPOV[2] = -1;
@@ -407,8 +409,8 @@ HRESULT __stdcall CGamepad::GetProperty(REFGUID rguidProp, DIPROPHEADER * header
 							break;
 						}
 					}
-					if (object != NULL && (BYTE)object->dwType == 3) {
-						const AxisInfo * axis = &this->axes[(WORD)(object->dwType >> 8)];
+					if (object != NULL && DIDFT_GETTYPE(object->dwType) == DIDFT_AXIS) {
+						const AxisInfo * axis = &this->axes[DIDFT_GETINSTANCE(object->dwType)];
 						range->lMin = axis->min;
 						range->lMax = axis->max;
 						hr = S_OK;
@@ -443,8 +445,8 @@ HRESULT __stdcall CGamepad::GetProperty(REFGUID rguidProp, DIPROPHEADER * header
 							break;
 						}
 					}
-					if (object != NULL && (BYTE)object->dwType == 3) {
-						prop->dwData = this->axes[(WORD)(object->dwType >> 8)].deadzone;
+					if (object != NULL && DIDFT_GETTYPE(object->dwType) == DIDFT_AXIS) {
+						prop->dwData = this->axes[DIDFT_GETINSTANCE(object->dwType)].deadzone;
 						hr = S_OK;
 					} else {
 						hr = DIERR_NOTFOUND;
@@ -514,8 +516,8 @@ HRESULT __stdcall CGamepad::SetProperty(REFGUID rguidProp, const DIPROPHEADER * 
 							break;
 						}
 					}
-					if (object != NULL && (BYTE)object->dwType == 3) {
-						AxisInfo * axis = &this->axes[(WORD)(object->dwType >> 8)];
+					if (object != NULL && DIDFT_GETTYPE(object->dwType) == DIDFT_AXIS) {
+						AxisInfo * axis = &this->axes[DIDFT_GETINSTANCE(object->dwType)];
 						axis->min = range->lMin;
 						axis->max = range->lMax;
 						hr = S_OK;
@@ -557,8 +559,8 @@ HRESULT __stdcall CGamepad::SetProperty(REFGUID rguidProp, const DIPROPHEADER * 
 							break;
 						}
 					}
-					if (object != NULL && (BYTE)object->dwType == 3) {
-						this->axes[(WORD)(object->dwType >> 8)].deadzone = prop->dwData;
+					if (object != NULL && DIDFT_GETTYPE(object->dwType) == DIDFT_AXIS) {
+						this->axes[DIDFT_GETINSTANCE(object->dwType)].deadzone = prop->dwData;
 						hr = S_OK;
 					} else {
 						hr = DIERR_NOTFOUND;
@@ -704,21 +706,21 @@ extern const DIDATAFORMAT g_joystickDataFormat;
 
 // Address: 0x001E21D0
 const DIDEVICEOBJECTINSTANCE g_gamepadObjects[17] = {
-	{ 0x13C, { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x0, 0x3, 0x0, "ThumbLX", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x4, 0x103, 0x0, "ThumbLY", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x18, 0x203, 0x0, "ThumbRX", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x1c, 0x303, 0x0, "ThumbRY", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x30, 0xc, 0x0, "A Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x31, 0x10c, 0x0, "B Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x32, 0x20c, 0x0, "X Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x33, 0x30c, 0x0, "Y Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x34, 0x40c, 0x0, "Black Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x35, 0x50c, 0x0, "White Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x36, 0x60c, 0x0, "Left Trigger", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x37, 0x70c, 0x0, "Right Trigger", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x38, 0x80c, 0x0, "Start Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x39, 0x90c, 0x0, "Back Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x3a, 0xa0c, 0x0, "Left Thumb Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x3b, 0xb0c, 0x0, "Left Thumb Button", 0, 0, 0, 0, 0, 0, 0, 0, 0 },
-	{ 0x13C, { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, 0x20, 0x10, 0x0, "POV", 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_X, DIDFT_AXIS | DIDFT_MAKEINSTANCE(0), 0, "ThumbLX" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e1, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_Y, DIDFT_AXIS | DIDFT_MAKEINSTANCE(1), 0, "ThumbLY" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_SLIDER(0), DIDFT_AXIS | DIDFT_MAKEINSTANCE(2), 0, "ThumbRX" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02e4, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_SLIDER(1), DIDFT_AXIS | DIDFT_MAKEINSTANCE(3), 0, "ThumbRY" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(0), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(0), 0, "A Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(1), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(1), 0, "B Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(2), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(2), 0, "X Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(3), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(3), 0, "Y Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(4), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(4), 0, "Black Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(5), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(5), 0, "White Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(6), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(6), 0, "Left Trigger" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(7), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(7), 0, "Right Trigger" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(8), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(8), 0, "Start Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(9), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(9), 0, "Back Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(10), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(10), 0, "Left Thumb Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_BUTTON(11), DIDFT_BUTTON | DIDFT_MAKEINSTANCE(11), 0, "Left Thumb Button" },
+	{ sizeof(DIDEVICEOBJECTINSTANCE), { 0xa36d02f0, 0xc9f3, 0x11cf, { 0xbf, 0xc7, 0x44, 0x45, 0x53, 0x54, 0x00, 0x00 } }, DIJOFS_POV(0), DIDFT_POV | DIDFT_MAKEINSTANCE(0), 0, "POV" }
 };

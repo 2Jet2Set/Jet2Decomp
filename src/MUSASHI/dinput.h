@@ -21,8 +21,15 @@ CInputDevice) sits on them as it does on a PC's. Ids go by pointer, as in the he
 #define DI8DEVTYPE_MOUSE     0x12
 #define DI8DEVTYPE_KEYBOARD  0x13
 #define DI8DEVTYPE_JOYSTICK  0x14
+#define GET_DIDEVICE_TYPE(dwDevType)  LOBYTE(dwDevType)
 
 #define DIEDFL_ATTACHEDONLY  0x00000001
+
+#define DISCL_EXCLUSIVE      0x00000001
+#define DISCL_NONEXCLUSIVE   0x00000002
+#define DISCL_FOREGROUND     0x00000004
+
+#define DI_DEGREES           100
 
 // ---- effects ----
 
@@ -111,10 +118,13 @@ struct DIDEVCAPS {
 };
 
 // The type of an object: what it is, and its number in the bits above.
+#define DIDFT_ALL              0x00000000
 #define DIDFT_AXIS             0x00000003
 #define DIDFT_BUTTON           0x0000000C
 #define DIDFT_POV              0x00000010
 #define DIDFT_MAKEINSTANCE(n)  ((WORD)(n) << 8)
+#define DIDFT_GETTYPE(n)       LOBYTE(n)
+#define DIDFT_GETINSTANCE(n)   LOWORD((n) >> 8)
 
 // The way a device reports: the offset of each of its objects in the state.
 struct DIOBJECTDATAFORMAT {
@@ -216,8 +226,16 @@ struct DIJOYSTATE {
 	BYTE  rgbButtons[32];
 };
 
+#define DIMOFS_X          FIELD_OFFSET(DIMOUSESTATE2, lX)
+#define DIMOFS_Y          FIELD_OFFSET(DIMOUSESTATE2, lY)
+#define DIMOFS_Z          FIELD_OFFSET(DIMOUSESTATE2, lZ)
+
 #define DIJOFS_X          FIELD_OFFSET(DIJOYSTATE, lX)
 #define DIJOFS_Y          FIELD_OFFSET(DIJOYSTATE, lY)
+#define DIJOFS_Z          FIELD_OFFSET(DIJOYSTATE, lZ)
+#define DIJOFS_RX         FIELD_OFFSET(DIJOYSTATE, lRx)
+#define DIJOFS_RY         FIELD_OFFSET(DIJOYSTATE, lRy)
+#define DIJOFS_RZ         FIELD_OFFSET(DIJOYSTATE, lRz)
 #define DIJOFS_SLIDER(n)  (FIELD_OFFSET(DIJOYSTATE, rglSlider) + (n) * sizeof(LONG))
 #define DIJOFS_POV(n)     (FIELD_OFFSET(DIJOYSTATE, rgdwPOV) + (n) * sizeof(DWORD))
 #define DIJOFS_BUTTON(n)  (FIELD_OFFSET(DIJOYSTATE, rgbButtons) + (n))

@@ -22,11 +22,9 @@ extern const IID IID_IMemoryBuffer;
 // The flags of the stream
 #define STREAM_GROWABLE 1          // the buffer may be made larger
 
-// The flags of ReadData and WriteData
-#define XMO_LOOP    0x04           // go on at the start of the loop at its end
-#define XMO_REWIND  0x08           // read from the start
-#define XMO_FILL    0x10           // fill what is missing with silence; writing: the source is the byte to fill with
-#define XMO_STREAM  0x20           // the other side is a stream
+// Its state
+#define STREAM_OPEN     1
+#define STREAM_OWNED    2          // the buffer is its own
 
 // ---- the range list ----
 
@@ -108,7 +106,7 @@ struct CMemStream : public CMemStreamBase {
 	ULONGLONG     length;           // 0x20 of the data
 	ULONGLONG     position;         // 0x28
 	DWORD         flags;            // 0x30 STREAM_GROWABLE
-	DWORD         state;            // 0x34 bit 0 initialized, bit 1 the buffer is the stream's own
+	DWORD         state;            // 0x34 STREAM_*
 	DWORD         loopCount;        // 0x38 -1 loops for ever
 	DWORD         loopIndex;        // 0x3C
 	ULONGLONG     loopStart;        // 0x40

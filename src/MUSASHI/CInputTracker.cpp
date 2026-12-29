@@ -20,15 +20,15 @@ ULONG __stdcall CInputTracker::Release() {
 // Status: matching
 // The size of the counters of a device by its type.
 HRESULT __stdcall GetCountersSize(DWORD type, DWORD * size) {
-	switch ((BYTE)type) {
-	case 0x12:
-		*size = 0x1c;
+	switch (GET_DIDEVICE_TYPE(type)) {
+	case DI8DEVTYPE_MOUSE:
+		*size = 7 * sizeof(int);
 		return S_OK;
-	case 0x13:
-		*size = 0x400;
+	case DI8DEVTYPE_KEYBOARD:
+		*size = 256 * sizeof(int);
 		return S_OK;
 	default:
-		*size = 0xb0;
+		*size = 44 * sizeof(int);
 		return S_OK;
 	}
 }
@@ -159,7 +159,7 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 	}
 	// the hats (held[8..11]): down unless the value is the centered 0xFFFF
 	for (i = 0; i < this->caps.dwPOVs; i++) {
-		TRACK_HELD(held[8 + i], (WORD)state->joystick.rgdwPOV[i] != 0xFFFF);
+		TRACK_HELD(held[8 + i], LOWORD(state->joystick.rgdwPOV[i]) != 0xFFFF);
 	}
 	for (; i < 4; i++) {
 		held[8 + i] = 0;
@@ -242,10 +242,10 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 HRESULT __stdcall CInputTracker::UpdateState(const void * state) {
 	if (state != NULL) {
 		memcpy(&this->state, state, this->dataSize);
-		switch ((BYTE)this->caps.dwDevType) {
-		case 0x12:
+		switch (GET_DIDEVICE_TYPE(this->caps.dwDevType)) {
+		case DI8DEVTYPE_MOUSE:
 			return TrackMouse();
-		case 0x13:
+		case DI8DEVTYPE_KEYBOARD:
 			return TrackKeyboard();
 		default:
 			return TrackJoystick();
@@ -259,7 +259,7 @@ HRESULT __stdcall CInputTracker::UpdateState(const void * state) {
 // The frames in which a second press is a double press; 0 is the default.
 HRESULT __stdcall CInputTracker::SetDoublePressTime(DWORD doublePressTime) {
 	if (doublePressTime == 0) {
-		doublePressTime = 0x14;
+		doublePressTime = DEFAULT_DOUBLE_PRESS_TIME;
 	}
 	this->doublePressTime = doublePressTime;
 	return S_OK;
@@ -295,7 +295,7 @@ HRESULT __stdcall CInputTracker::QueryInterface(REFIID riid, void * * ppvObject)
 // Address: 0x00165DC0
 // Status: matching
 CInputTracker::CInputTracker(IUnknown * owner)
- : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0), doublePressTime(0x14) {
+ : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0), doublePressTime(DEFAULT_DOUBLE_PRESS_TIME) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

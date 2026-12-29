@@ -34,14 +34,14 @@ int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * locatio
 		hr = second->QueryDirectSound(g_directSound8, (void * *)&directSound);
 		if (hr >= 0) {
 			IFileStream * file;
-			hr = OpenStream(0, NULL, fpath, 0, 4, &file, NULL);
+			hr = OpenStream(0, NULL, fpath, 0, STREAM_OPEN_FILE, &file, NULL);
 			if (hr >= 0) {
 				ULONGLONG size;
 				hr = file->GetLength(&size);
 				if (hr >= 0) {
 					DWORD length = (DWORD)size;
 					BYTE * buffer = (BYTE *)operator new[](length);
-					hr = file->Read(buffer, length, 0, 2);
+					hr = file->Read(buffer, length, NULL, XMO_DIRECT);
 					if (hr >= 0) {
 						LPDSEFFECTIMAGEDESC desc;
 						hr = IDirectSound_DownloadEffectsImage(directSound, buffer, length, (LPCDSEFFECTIMAGELOC)location, &desc);
@@ -190,7 +190,7 @@ HRESULT __stdcall CMGameSound8::CreateDirectSound(DWORD window) {
 			DirectSoundUseFullHRTF();
 			DWORD level = this->window;
 			LPDIRECTSOUND sound = this->directSound;
-			hr = IDirectSound_SetCooperativeLevel(sound, (HWND)level, 3);
+			hr = IDirectSound_SetCooperativeLevel(sound, (HWND)level, DSSCL_EXCLUSIVE);
 			if (hr >= 0) {
 				IDirectSound_Compact(this->directSound);
 			}

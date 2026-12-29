@@ -7,6 +7,7 @@ A file of the title as the streams of the library read it: opened for reading on
 
 #include <string.h>
 #include "ClassFactory.hpp"
+#include "StreamParams.hpp"
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 

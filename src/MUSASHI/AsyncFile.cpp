@@ -44,11 +44,11 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 	} else if (path != NULL) {
 		hr = MakeEventGroup(NULL, TRUE, FALSE, NULL, &this->event, NULL);
 		if (hr >= 0) {
-			this->file = CreateFile(path, 0x80000000, 1, NULL, 3, 0x40000080, NULL);
+			this->file = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_OVERLAPPED, NULL);
 			if (this->file != INVALID_HANDLE_VALUE) {
 				DWORD high;
 				DWORD low = GetFileSize(this->file, &high);
-				if (low != (DWORD)-1) {
+				if (low != INVALID_FILE_SIZE) {
 					this->size.low = low;
 					this->size.high = high;
 					this->buffer = (BYTE *)HeapAlloc(GetProcessHeap(), 0, this->blockSize);
@@ -86,15 +86,15 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 // Status: matching
 HRESULT __stdcall CMFile2::Seek(int offset, DWORD origin) {
 	if (this->file != INVALID_HANDLE_VALUE) {
-		if (origin == 0) {
+		if (origin == FILE_BEGIN) {
 			this->position.value = (LONGLONG)offset;
 			return 0;
 		}
-		if (origin == 1) {
+		if (origin == FILE_CURRENT) {
 			this->position.value += (LONGLONG)offset;
 			return 0;
 		}
-		if (origin == 2) {
+		if (origin == FILE_END) {
 			this->position.value = this->size.value + (LONGLONG)offset;
 			return 0;
 		}
@@ -137,8 +137,8 @@ HRESULT __stdcall CAsyncFile::ReadOverlapped(ULONGLONG * start, void * buffer, D
 	this->transferred = 0;
 	this->event->ResetEventTree(0);
 	if (ReadFileEx(this->file, buffer, count, &this->overlapped, ReadCompleted)) {
-		hr = this->event->Wait((DWORD)-1, 0);
-	} else if (GetLastError() != 0x26) {
+		hr = this->event->Wait(INFINITE, NULL);
+	} else if (GetLastError() != ERROR_HANDLE_EOF) {
 		hr = HRESULT_FROM_WIN32(GetLastError());
 	}
 	if (done != NULL) {
@@ -155,9 +155,9 @@ HRESULT __stdcall CAsyncFile::Read(void * buffer, DWORD count, DWORD * done, DWO
 	HRESULT hr;
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (buffer != NULL && count != 0) {
-			if (flags & 2) {
-				DWORD whole = count / 0x800 * 0x800;
-				DWORD rest = count % 0x800;
+			if (flags & XMO_DIRECT) {
+				DWORD whole = count / DVD_SECTOR_SIZE * DVD_SECTOR_SIZE;
+				DWORD rest = count % DVD_SECTOR_SIZE;
 				DWORD got1 = 0;
 				DWORD got2 = 0;
 				hr = S_OK;
@@ -229,15 +229,15 @@ finish:
 
 HRESULT __stdcall CAsyncFile::Seek(int offset, DWORD origin) {
 	if (this->file != INVALID_HANDLE_VALUE) {
-		if (origin == 0) {
+		if (origin == FILE_BEGIN) {
 			this->position.value = (LONGLONG)offset;
 			return 0;
 		}
-		if (origin == 1) {
+		if (origin == FILE_CURRENT) {
 			this->position.value += (LONGLONG)offset;
 			return 0;
 		}
-		if (origin == 2) {
+		if (origin == FILE_END) {
 			this->position.value = this->size.value + (LONGLONG)offset;
 			return 0;
 		}
@@ -333,4 +333,4 @@ CAsyncFile::~CAsyncFile() {
 // Status: matching
 
 // Address: 0x0022EC08
-char g_failedFileName[260] = { 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+char g_failedFileName[MAX_PATH] = "xxxxxxxxx";

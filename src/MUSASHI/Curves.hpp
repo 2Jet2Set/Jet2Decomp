@@ -32,7 +32,7 @@ struct CLinearCurve : ICurve, CurveBase {
 // The base of the cubic curve; it can't be used by itself.
 
 struct CCubicCurveBase : ICurve, CurveBase {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) { return 0x8000FFFF; }
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) { return E_UNEXPECTED; }
 	virtual ULONG   __stdcall AddRef() { return ++refCnt; }
 	virtual ULONG   __stdcall Release() { return 0; }
 	virtual HRESULT __stdcall Initialize(void * points, UINT stride, UINT count) { return 0; }

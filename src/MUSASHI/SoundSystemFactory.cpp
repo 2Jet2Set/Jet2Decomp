@@ -143,7 +143,7 @@ HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD co
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateSoundInstance(CLSID_MGameSound8, outer, 1, IID_ISoundSystem, (void * *)out);
+		hr = CreateSoundInstance(CLSID_MGameSound8, outer, CLSCTX_INPROC_SERVER, IID_ISoundSystem, (void * *)out);
 		if (hr >= 0) {
 			CMGameSound8 * system = (CMGameSound8 *)*out;
 			hr = system->CreateDirectSound(window);

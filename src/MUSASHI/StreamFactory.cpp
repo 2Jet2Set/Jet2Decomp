@@ -201,7 +201,7 @@ HRESULT __stdcall CreateStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD c
 extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateStreamInstance(CLSID_MFile2, outer, 1, IID_IFileStream, (void * *)out);
+		hr = CreateStreamInstance(CLSID_MFile2, outer, CLSCTX_INPROC_SERVER, IID_IFileStream, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {

@@ -75,22 +75,22 @@ HRESULT __stdcall CLoopingStream::SetParams(StreamParams * params) {
 				return this->inner->SetWindow(params);
 			}
 			if (params->size == sizeof(StreamParams)) {
-				if (params->flags & 4) {
+				if (params->flags & STREAM_PARAM_LOOP_COUNT) {
 					this->loopCount = params->loopCount;
 				}
-				if (params->flags & 8) {
+				if (params->flags & STREAM_PARAM_LOOP_START) {
 					this->loopStart = params->loopStart;
 				}
-				if (params->flags & 0x10) {
+				if (params->flags & STREAM_PARAM_LOOP_END) {
 					this->loopEnd = params->loopEnd;
 				}
-				if (params->flags & 0x40) {
+				if (params->flags & STREAM_PARAM_LOOP_INDEX) {
 					this->loopIndex = params->loopIndex;
 				}
-				if (params->flags & 0x20) {
+				if (params->flags & STREAM_PARAM_SILENCE) {
 					this->silence = params->silence;
 				}
-				if (params->flags & 0x80) {
+				if (params->flags & STREAM_PARAM_BLOCK_ALIGN) {
 					this->blockAlign = params->blockAlign;
 				}
 				WindowParams window;
@@ -119,32 +119,32 @@ HRESULT __stdcall CLoopingStream::GetParams(StreamParams * params) {
 			window.flags = 3;
 			hr = this->inner->GetWindow(&window);
 			if (hr >= 0) {
-				if (params->flags & 1) {
+				if (params->flags & STREAM_PARAM_WINDOW_START) {
 					params->windowStart = window.windowStart;
 				}
-				if (params->flags & 2) {
+				if (params->flags & STREAM_PARAM_WINDOW_END) {
 					params->windowEnd = window.windowEnd;
 				}
-				if (params->flags & 4) {
+				if (params->flags & STREAM_PARAM_LOOP_COUNT) {
 					params->loopCount = this->loopCount;
 				}
-				if (params->flags & 8) {
+				if (params->flags & STREAM_PARAM_LOOP_START) {
 					params->loopStart = this->loopStart;
 				}
-				if (params->flags & 0x10) {
+				if (params->flags & STREAM_PARAM_LOOP_END) {
 					DWORD loopEnd = this->loopEnd;
 					if (loopEnd == 0) {
 						loopEnd = window.windowEnd;
 					}
 					params->loopEnd = loopEnd;
 				}
-				if (params->flags & 0x40) {
+				if (params->flags & STREAM_PARAM_LOOP_INDEX) {
 					params->loopIndex = this->loopIndex;
 				}
-				if (params->flags & 0x20) {
+				if (params->flags & STREAM_PARAM_SILENCE) {
 					params->silence = this->silence;
 				}
-				if (params->flags & 0x80) {
+				if (params->flags & STREAM_PARAM_BLOCK_ALIGN) {
 					params->blockAlign = this->blockAlign;
 				}
 			}
@@ -214,7 +214,7 @@ HRESULT __stdcall CLoopingStream::ReadWithoutLoop(void * buffer, DWORD size, DWO
 						}
 					}
 				}
-				if ((flags & 0x10) && got < size) {
+				if ((flags & XMO_FILL) && got < size) {
 					DWORD rest = size - got;
 					memset((BYTE *)buffer + got, this->silence, rest);
 					got += rest;
@@ -239,11 +239,11 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 	HRESULT hr;
 	if (this->inner != NULL) {
 		hr = S_OK;
-		if (flags & 8) {
-			hr = this->Seek(0, 0);
+		if (flags & XMO_REWIND) {
+			hr = this->Seek(0, FILE_BEGIN);
 		}
 		if (hr >= 0) {
-			if (flags & 4) {
+			if (flags & XMO_LOOP) {
 				WindowParams window;
 				memset(&window, 0, sizeof(window));
 				window.size = sizeof(WindowParams);
@@ -275,8 +275,8 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 								chunk = size - offset;
 								more = FALSE;
 							}
-							if ((chunk & 0x7FF) != 0 || (offset & 0x1F) != 0) {
-								readFlags = flags & ~2;
+							if ((chunk & (DVD_SECTOR_SIZE - 1)) != 0 || (offset & 0x1F) != 0) {
+								readFlags = flags & ~XMO_DIRECT;
 							}
 							if (chunk != 0) {
 								hr = this->ReadWithoutLoop((BYTE *)buffer + offset, chunk, &got, readFlags);
@@ -293,14 +293,14 @@ HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, 
 											memset((BYTE *)buffer + offset, this->silence, pad);
 											offset += pad;
 										} else {
-											hr = (HRESULT)0x8007046C;
+											hr = HRESULT_FROM_WIN32(ERROR_MAPPED_ALIGNMENT);
 										}
 									}
 								}
 								if (hr >= 0 && again) {
 									this->loopIndex++;
-									hr = this->inner->Seek(this->loopStart, 0);
-									if (flags & 0x40) {
+									hr = this->inner->Seek(this->loopStart, FILE_BEGIN);
+									if (flags & XMO_ONE_LOOP) {
 										if (offset < size) {
 											DWORD left = size - offset;
 											memset((BYTE *)buffer + offset, this->silence, left);

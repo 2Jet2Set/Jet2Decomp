@@ -19,21 +19,21 @@ HRESULT __stdcall CAlertableThread::RemoveEvent(CEventGroup * event) {
 					((CEventGroup *)*p)->Release();
 					*p = NULL;
 				}
-				((CEventGroup *)this->events[1])->SetEventTree(0);
+				((CEventGroup *)this->events[THREAD_EVENT_UPDATE])->SetEventTree(0);
 				break;
 			}
 		}
 	} else {
 		std::vector<void *> * list = &this->events;
-		if (list->size() > 2) {
-		for (std::vector<void *>::iterator p = this->events.begin() + 2; p != this->events.end(); ++p) {
+		if (list->size() > THREAD_EVENT_USER) {
+		for (std::vector<void *>::iterator p = this->events.begin() + THREAD_EVENT_USER; p != this->events.end(); ++p) {
 			if (*p != NULL) {
 				((CEventGroup *)*p)->Release();
 				*p = NULL;
 			}
 		}
-		list->resize(2, NULL);
-		((CEventGroup *)this->events[1])->SetEventTree(0);
+		list->resize(THREAD_EVENT_USER, NULL);
+		((CEventGroup *)this->events[THREAD_EVENT_UPDATE])->SetEventTree(0);
 		}
 	}
 	hr = S_OK;

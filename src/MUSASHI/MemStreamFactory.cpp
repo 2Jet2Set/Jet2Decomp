@@ -150,7 +150,7 @@ HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWOR
 // Status: matching
 // Makes a memory stream on the buffer (InitStream).
 HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemoryStream * * out, IUnknown * outer) {
-	HRESULT hr = CreateMemStreamInstance(CLSID_MemStream, outer, 1, IID_IMemoryStream, (void * *)out);
+	HRESULT hr = CreateMemStreamInstance(CLSID_MemStream, outer, CLSCTX_INPROC_SERVER, IID_IMemoryStream, (void * *)out);
 	if (hr >= 0) {
 		HRESULT result = ((CMemStream *)*out)->InitStream(buffer, length);
 		if (result < 0) {

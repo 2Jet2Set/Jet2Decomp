@@ -273,7 +273,7 @@ HRESULT __stdcall CEventGroup::Wait(DWORD milliseconds, DWORD * which) {
 			}
 		} else {
 			DWORD r = WaitForSingleObjectEx(this->event, milliseconds, TRUE);
-			if (r == 0) {
+			if (r == WAIT_OBJECT_0) {
 				if (which != NULL) {
 					*which = 0;
 				}

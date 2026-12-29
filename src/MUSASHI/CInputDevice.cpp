@@ -58,15 +58,15 @@ ULONG __stdcall CInputDevice::Release() {
 // Status: matching
 // Exclusive for a mouse, nonexclusive for the others, both in the foreground only.
 HRESULT __stdcall CInputDevice::GetCooperativeFlags(DWORD devType, DWORD * out) {
-	switch ((BYTE)devType) {
-	case 0x12:
-		*out = 5;
+	switch (GET_DIDEVICE_TYPE(devType)) {
+	case DI8DEVTYPE_MOUSE:
+		*out = DISCL_FOREGROUND | DISCL_EXCLUSIVE;
 		return S_OK;
-	case 0x13:
-		*out = 6;
+	case DI8DEVTYPE_KEYBOARD:
+		*out = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
 		return S_OK;
 	default:
-		*out = 6;
+		*out = DISCL_FOREGROUND | DISCL_NONEXCLUSIVE;
 		return S_OK;
 	}
 }
@@ -75,14 +75,14 @@ HRESULT __stdcall CInputDevice::GetCooperativeFlags(DWORD devType, DWORD * out) 
 // Status: matching
 // Where the state has an axis of a mouse or a joystick; a keyboard has none (S_FALSE).
 HRESULT __stdcall CInputDevice::GetAxisOffset(DIDEVCAPS * caps, UINT index, DWORD * out) {
-	switch ((BYTE)caps->dwDevType) {
-	case 0x12:
+	switch (GET_DIDEVICE_TYPE(caps->dwDevType)) {
+	case DI8DEVTYPE_MOUSE:
 		if (index < 3) {
 			*out = g_mouseAxisOffsets[index];
 			return S_OK;
 		}
 		break;
-	case 0x13:
+	case DI8DEVTYPE_KEYBOARD:
 		return S_FALSE;
 	default:
 		if (index < 6) {
@@ -124,7 +124,7 @@ HRESULT __stdcall CInputDevice::ReacquireDevice() {
 	IDirectInputDevice8 * device = this->native;
 	if (device != NULL) {
 		HRESULT hr;
-		if ((BYTE)this->info.caps.dwDevType == 0x13) {
+		if (GET_DIDEVICE_TYPE(this->info.caps.dwDevType) == DI8DEVTYPE_KEYBOARD) {
 			hr = device->Acquire();
 			if (hr < 0) {
 				this->native->Unacquire();
@@ -199,7 +199,7 @@ HRESULT __stdcall CInputDevice::GetGranularity(DWORD * out) {
 			DIPROPDWORD prop;
 			prop.diph.dwSize = sizeof(DIPROPDWORD);
 			prop.diph.dwHeaderSize = sizeof(DIPROPHEADER);
-			prop.diph.dwObj = 8;
+			prop.diph.dwObj = DIMOFS_Z;
 			prop.diph.dwHow = DIPH_BYOFFSET;
 			hr = this->ReadProperty(DIPROP_GRANULARITY, &prop.diph);
 			if (hr >= 0) {
@@ -231,11 +231,11 @@ HRESULT __stdcall CInputDevice::CreateEffectFromDesc(ForceEffectDescription * de
 	if (this->native != NULL) {
 		if (desc != NULL && out != NULL) {
 			switch (desc->type) {
-			case 1: hr = this->CreateRampForce(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
-			case 2: hr = this->CreateConstantForce(desc->params[0], desc->params[1], desc->params[2], out); break;
-			case 3: hr = this->CreateSpringEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
-			case 4: hr = this->CreateSawtoothEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
-			case 5: hr = this->CreateTriangleEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
+			case FORCE_EFFECT_RAMP: hr = this->CreateRampForce(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
+			case FORCE_EFFECT_CONSTANT: hr = this->CreateConstantForce(desc->params[0], desc->params[1], desc->params[2], out); break;
+			case FORCE_EFFECT_SPRING: hr = this->CreateSpringEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], out); break;
+			case FORCE_EFFECT_SAWTOOTH: hr = this->CreateSawtoothEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
+			case FORCE_EFFECT_TRIANGLE: hr = this->CreateTriangleEffect(desc->params[0], desc->params[1], desc->params[2], desc->params[3], desc->params[4], desc->params[5], out); break;
 			default: *out = NULL; hr = E_NOINTERFACE; break;
 			}
 			if (hr >= 0) hr = (*out)->Download();
@@ -478,16 +478,16 @@ HRESULT __stdcall CInputDevice::GetKeyValue(int object, DWORD * value, DWORD * r
 
 // Address: 0x001625F0
 // Status: matching
-// A button of the mouse that is down (0x201-0x204) is 0x80 of 0x80, an axis (0x205-0x207) its movement of 10000 and
-// a button by its strength (0x208-0x20B) what the state has, of 0xFF.
+// The value and the range of an input of a mouse: a button that is down is 0x80 of 0x80, an axis its movement of 10000
+// and an analog button what the state has, of 0xFF.
 HRESULT __stdcall CInputDevice::GetMouseValue(int object, DWORD * value, DWORD * range) {
 	DWORD v = 0;
 	DWORD r = 0;
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	DIDEVCAPS * caps = &this->info.caps;
 	if (object != 0) {
-		if (object >= 0x201 && object <= 0x204) {
-			UINT index = object - 0x201;
+		if (object >= INPUT_MOUSE_BUTTON && object <= INPUT_MOUSE_BUTTON + 3) {
+			UINT index = object - INPUT_MOUSE_BUTTON;
 			if (index < caps->dwButtons) {
 				BYTE button = this->state.mouse.rgbButtons[index];
 				if (button != 0) {
@@ -496,15 +496,15 @@ HRESULT __stdcall CInputDevice::GetMouseValue(int object, DWORD * value, DWORD *
 					hr = S_OK;
 				}
 			}
-		} else if (object >= 0x205 && object <= 0x207) {
-			UINT index = object - 0x205;
+		} else if (object >= INPUT_MOUSE_AXIS && object <= INPUT_MOUSE_AXIS + 2) {
+			UINT index = object - INPUT_MOUSE_AXIS;
 			if (index < caps->dwAxes) {
 				v = (&this->state.mouse.lX)[index];
 				r = 10000;
 				hr = S_OK;
 			}
-		} else if (object >= 0x208 && object <= 0x20B) {
-			UINT index = object - 0x208;
+		} else if (object >= INPUT_MOUSE_ANALOG_BUTTON && object <= INPUT_MOUSE_ANALOG_BUTTON + 3) {
+			UINT index = object - INPUT_MOUSE_ANALOG_BUTTON;
 			if (index < caps->dwButtons) {
 				BYTE button = this->state.mouse.rgbButtons[index];
 				if (button != 0) {
@@ -526,23 +526,17 @@ HRESULT __stdcall CInputDevice::GetMouseValue(int object, DWORD * value, DWORD *
 
 // Address: 0x001626C0
 // Status: matching
-// The value and the range of an object of a joystick:
-//   0x101-0x120  a button that is down, 0x80 of 0x80
-//   0x121-0x126  an axis, of 10000
-//   0x127-0x128  a slider, of 10000
-//   0x129-0x12C  the angle of a hat, of 36000
-//   0x12D-0x14C  a button by its strength, of 0xFF
-//   0x14D-0x158  an axis in one direction (first negative, then positive), its distance from the centre of 10000
-//   0x159-0x168  a hat in one of its four directions, 0x80 of 0x80 within 45 degrees of it
-//   0x169-0x16C  a slider in one direction, as an axis
+// The value and the range of an input of a joystick: a button that is down, and a hat within 45 degrees of a direction,
+// are 0x80 of 0x80; an axis or a slider is its position of 10000, one of its directions the distance from the centre; a
+// hat is its angle of 360 degrees, an analog button what the state has, of 0xFF.
 HRESULT __stdcall CInputDevice::GetJoystickValue(int object, DWORD * value, DWORD * range) {
 	DWORD v = 0;
 	DWORD r = 0;
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	DIDEVCAPS * caps = &this->info.caps;
 	if (object != 0) {
-		if (object >= 0x101 && object <= 0x120) {
-			UINT index = object - 0x101;
+		if (object >= INPUT_JOY_BUTTON && object <= INPUT_JOY_BUTTON + 31) {
+			UINT index = object - INPUT_JOY_BUTTON;
 			if (index < caps->dwButtons) {
 				BYTE button = this->state.joystick.rgbButtons[index];
 				if (button != 0) {
@@ -551,29 +545,29 @@ HRESULT __stdcall CInputDevice::GetJoystickValue(int object, DWORD * value, DWOR
 					hr = S_OK;
 				}
 			}
-		} else if (object >= 0x121 && object <= 0x126) {
-			UINT index = object - 0x121;
+		} else if (object >= INPUT_JOY_AXIS && object <= INPUT_JOY_AXIS + 5) {
+			UINT index = object - INPUT_JOY_AXIS;
 			if (index < caps->dwAxes) {
 				v = (&this->state.joystick.lX)[index];
 				r = 10000;
 				hr = S_OK;
 			}
-		} else if (object >= 0x127 && object <= 0x128) {
-			UINT index = object - 0x127;
+		} else if (object >= INPUT_JOY_SLIDER && object <= INPUT_JOY_SLIDER + 1) {
+			UINT index = object - INPUT_JOY_SLIDER;
 			if (index < 2) {
 				v = this->state.joystick.rglSlider[index];
 				r = 10000;
 				hr = S_OK;
 			}
-		} else if (object >= 0x129 && object <= 0x12C) {
-			UINT index = object - 0x129;
-			if (index < caps->dwPOVs && (WORD)this->state.joystick.rgdwPOV[index] != 0xFFFF) {
+		} else if (object >= INPUT_JOY_POV && object <= INPUT_JOY_POV + 3) {
+			UINT index = object - INPUT_JOY_POV;
+			if (index < caps->dwPOVs && LOWORD(this->state.joystick.rgdwPOV[index]) != 0xFFFF) {
 				v = this->state.joystick.rgdwPOV[index];
-				r = 36000;
+				r = 360 * DI_DEGREES;
 				hr = S_OK;
 			}
-		} else if (object >= 0x12D && object <= 0x14C) {
-			UINT index = object - 0x12D;
+		} else if (object >= INPUT_JOY_ANALOG_BUTTON && object <= INPUT_JOY_ANALOG_BUTTON + 31) {
+			UINT index = object - INPUT_JOY_ANALOG_BUTTON;
 			if (index < caps->dwButtons) {
 				BYTE button = this->state.joystick.rgbButtons[index];
 				if (button != 0) {
@@ -588,30 +582,30 @@ HRESULT __stdcall CInputDevice::GetJoystickValue(int object, DWORD * value, DWOR
 			int index;
 			int part;
 			int position;
-			if (object >= 0x14D && object <= 0x158) {
-				index = (object - 0x14D) / 2;
-				part = (object - 1) & 1;
+			if (object >= INPUT_JOY_AXIS_DIRECTION && object <= INPUT_JOY_AXIS_DIRECTION + 11) {
+				index = (object - INPUT_JOY_AXIS_DIRECTION) / 2;
+				part = (object - INPUT_JOY_AXIS_DIRECTION) & 1;
 				if ((UINT)index < caps->dwAxes) {
 					position = (&this->state.joystick.lX)[index];
 					half = TRUE;
 				}
-			} else if (object >= 0x159 && object <= 0x168) {
-				index = (object - 0x159) / 4;
-				part = (object - 1) & 3;
+			} else if (object >= INPUT_JOY_POV_DIRECTION && object <= INPUT_JOY_POV_DIRECTION + 15) {
+				index = (object - INPUT_JOY_POV_DIRECTION) / 4;
+				part = (object - INPUT_JOY_POV_DIRECTION) & 3;
 				if ((UINT)index < caps->dwPOVs) {
 					hat = TRUE;
 				}
-			} else if (object >= 0x169 && object <= 0x16C) {
-				index = (object - 0x169) / 2;
-				part = (object - 1) & 1;
+			} else if (object >= INPUT_JOY_SLIDER_DIRECTION && object <= INPUT_JOY_SLIDER_DIRECTION + 3) {
+				index = (object - INPUT_JOY_SLIDER_DIRECTION) / 2;
+				part = (object - INPUT_JOY_SLIDER_DIRECTION) & 1;
 				if (index < 2) {
 					position = this->state.joystick.rglSlider[index];
 					half = TRUE;
 				}
 			}
 			if (hat) {
-				int angle = (WORD)this->state.joystick.rgdwPOV[index];
-				if (angle >= part * 9000 - 4500 && angle <= part * 9000 + 4500) {
+				int angle = LOWORD(this->state.joystick.rgdwPOV[index]);
+				if (angle >= part * (90 * DI_DEGREES) - 45 * DI_DEGREES && angle <= part * (90 * DI_DEGREES) + 45 * DI_DEGREES) {
 					v = 0x80;
 					r = 0x80;
 					hr = S_OK;
@@ -641,10 +635,10 @@ HRESULT __stdcall CInputDevice::GetJoystickValue(int object, DWORD * value, DWOR
 HRESULT __stdcall CInputDevice::GetObjectValue(int object, DWORD * value, DWORD * range) {
 	if (this->native != NULL) {
 		if (object > 0) {
-			switch ((BYTE)this->info.caps.dwDevType) {
-			case 0x12:
+			switch (GET_DIDEVICE_TYPE(this->info.caps.dwDevType)) {
+			case DI8DEVTYPE_MOUSE:
 				return GetMouseValue(object, value, range);
-			case 0x13:
+			case DI8DEVTYPE_KEYBOARD:
 				return GetKeyValue(object, value, range);
 			default:
 				return GetJoystickValue(object, value, range);
@@ -715,7 +709,7 @@ HRESULT __stdcall CInputDevice::PassStateToObjects() {
 				int offset = object->instance.dwOfs;
 				DWORD entry = this->stateMapping.offsets[offset];
 				DWORD value, mapped;
-				if ((object->instance.dwType & 0xC) != 0) {
+				if ((object->instance.dwType & DIDFT_BUTTON) != 0) {
 					mapped = *(DWORD *)(entry + mapping);
 					value = values[offset];
 				} else {
@@ -770,16 +764,15 @@ HRESULT __stdcall CInputDevice::GetEffect(int index, IUnknown ** out) {
 
 // Address: 0x00162D80
 // Status: matching
-// Finds an object by its index (0), its type and instance (1), its usage (2) or the code of an input (3), the codes
-// that GetObjectValue takes. A mouse's code must be between 0x201 and 0x2FF and is then looked for between 0x101 and
-// 0x130, so it is never found.
+// A mouse's input must be between 0x201 and 0x2FF and is then looked for among those of a joystick, so it is never found.
+// The sliders are the axes 2 and 3 of a pad.
 HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			CDeviceObject * object;
 			std::vector<CDeviceObject *>::iterator it;
 			switch (how) {
-			case 2: {
+			case FIND_OBJECT_BY_USAGE: {
 				it = this->objects.begin();
 				std::vector<CDeviceObject *>::iterator last = this->objects.end();
 				for (; it != last; ++it) {
@@ -788,16 +781,16 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 				}
 				break;
 			}
-			case 1: {
+			case FIND_OBJECT_BY_TYPE: {
 				it = this->objects.begin();
 				std::vector<CDeviceObject *>::iterator last = this->objects.end();
 				for (; it != last; ++it) {
 					object = *it;
-					if (object != NULL && ((BYTE)object->instance.dwType & (BYTE)id) && (WORD)(object->instance.dwType >> 8) == (WORD)(id >> 8)) goto found;
+					if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & DIDFT_GETTYPE(id)) && DIDFT_GETINSTANCE(object->instance.dwType) == DIDFT_GETINSTANCE(id)) goto found;
 				}
 				break;
 			}
-			case 0:
+			case FIND_OBJECT_BY_INDEX:
 				if (id >= this->objects.size()) break;
 				object = this->objects[id];
 			found:
@@ -807,62 +800,62 @@ HRESULT __stdcall CInputDevice::FindObject(UINT id, DWORD how, IUnknown ** out) 
 					return S_OK;
 				}
 				break;
-			case 3:
-				switch ((BYTE)this->info.caps.dwDevType) {
+			case FIND_OBJECT_BY_INPUT:
+				switch (GET_DIDEVICE_TYPE(this->info.caps.dwDevType)) {
 				default: {
 					int mask;
 					int index = id;
 					if (id <= 0x100) break;
 					if (id >= 0x200) break;
-					if (id >= 0x101 && id <= 0x120) { mask = 0xC; index -= 0x101; }
-					else if (id >= 0x121 && id <= 0x126) { mask = 3; index -= 0x121; }
-					else if (id >= 0x127 && id <= 0x128) { mask = 3; index -= 0x125; }
-					else if (id >= 0x129 && id <= 0x12C) { index -= 0x129; mask = 0x10; }
-					else if (id >= 0x12D && id <= 0x14C) { mask = 0xC; index -= 0x12D; }
-					else if (id >= 0x14D && id <= 0x158) { mask = 3; index = (UINT)(index - 0x14D) >> 1; }
+					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 31) { mask = DIDFT_BUTTON; index -= INPUT_JOY_BUTTON; }
+					else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 5) { mask = DIDFT_AXIS; index -= INPUT_JOY_AXIS; }
+					else if (id >= INPUT_JOY_SLIDER && id <= INPUT_JOY_SLIDER + 1) { mask = DIDFT_AXIS; index -= INPUT_JOY_SLIDER - 2; }
+					else if (id >= INPUT_JOY_POV && id <= INPUT_JOY_POV + 3) { index -= INPUT_JOY_POV; mask = DIDFT_POV; }
+					else if (id >= INPUT_JOY_ANALOG_BUTTON && id <= INPUT_JOY_ANALOG_BUTTON + 31) { mask = DIDFT_BUTTON; index -= INPUT_JOY_ANALOG_BUTTON; }
+					else if (id >= INPUT_JOY_AXIS_DIRECTION && id <= INPUT_JOY_AXIS_DIRECTION + 11) { mask = DIDFT_AXIS; index = (UINT)(index - INPUT_JOY_AXIS_DIRECTION) >> 1; }
 					else {
-						if (id < 0x159) break;
-						if (id > 0x168) break;
-						index = (UINT)(index - 0x159) >> 2;
-						mask = 0x10;
+						if (id < INPUT_JOY_POV_DIRECTION) break;
+						if (id > INPUT_JOY_POV_DIRECTION + 15) break;
+						index = (UINT)(index - INPUT_JOY_POV_DIRECTION) >> 2;
+						mask = DIDFT_POV;
 					}
 					it = this->objects.begin();
 					std::vector<CDeviceObject *>::iterator last = this->objects.end();
 					for (; it != last; ++it) {
 						object = *it;
-						if (object != NULL && ((BYTE)object->instance.dwType & mask) && (WORD)(object->instance.dwType >> 8) == (UINT)index) goto found;
+						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) && DIDFT_GETINSTANCE(object->instance.dwType) == (UINT)index) goto found;
 					}
 					break;
 				}
-				case 0x13: {
+				case DI8DEVTYPE_KEYBOARD: {
 					if (id <= 0) break;
 					if (id >= 0x100) break;
 					it = this->objects.begin();
 					std::vector<CDeviceObject *>::iterator last = this->objects.end();
 					for (; it != last; ++it) {
 						object = *it;
-						if (object != NULL && (WORD)(object->instance.dwType >> 8) == id) goto found;
+						if (object != NULL && DIDFT_GETINSTANCE(object->instance.dwType) == id) goto found;
 					}
 					break;
 				}
-				case 0x12: {
+				case DI8DEVTYPE_MOUSE: {
 					int mask;
 					UINT index;
 					if (id <= 0x200) break;
 					if (id >= 0x300) break;
-					if (id >= 0x101 && id <= 0x104) { index = id - 0x101; mask = 0xC; }
-					else if (id >= 0x121 && id <= 0x123) { mask = 3; index = id - 0x121; }
+					if (id >= INPUT_JOY_BUTTON && id <= INPUT_JOY_BUTTON + 3) { index = id - INPUT_JOY_BUTTON; mask = DIDFT_BUTTON; }
+					else if (id >= INPUT_JOY_AXIS && id <= INPUT_JOY_AXIS + 2) { mask = DIDFT_AXIS; index = id - INPUT_JOY_AXIS; }
 					else {
-						if (id < 0x12D) break;
-						if (id > 0x130) break;
-						index = id - 0x12D;
-						mask = 0xC;
+						if (id < INPUT_JOY_ANALOG_BUTTON) break;
+						if (id > INPUT_JOY_ANALOG_BUTTON + 3) break;
+						index = id - INPUT_JOY_ANALOG_BUTTON;
+						mask = DIDFT_BUTTON;
 					}
 					it = this->objects.begin();
 					std::vector<CDeviceObject *>::iterator last = this->objects.end();
 					for (; it != last; ++it) {
 						object = *it;
-						if (object != NULL && ((BYTE)object->instance.dwType & mask) && (WORD)(object->instance.dwType >> 8) == index) goto found;
+						if (object != NULL && (DIDFT_GETTYPE(object->instance.dwType) & mask) && DIDFT_GETINSTANCE(object->instance.dwType) == index) goto found;
 					}
 					break;
 				}
@@ -967,11 +960,10 @@ CInputDevice::CInputDevice(IUnknown * owner)
 BOOL __stdcall AddDeviceObject(const DIDEVICEOBJECTINSTANCE * object, CInputDevice * device) {
 	HRESULT hr;
 	CDeviceObject * wrapper = new CDeviceObject(NULL);
-	CDeviceObject * kept = wrapper;
 	if (wrapper == NULL) hr = E_OUTOFMEMORY;
 	else {
 		hr = wrapper->SetDescription(object);
-		if (hr >= 0) device->objects.push_back(kept);
+		if (hr >= 0) device->objects.push_back(wrapper);
 		else wrapper->Release();
 	}
 	return hr >= 0;
@@ -1013,7 +1005,7 @@ HRESULT __stdcall CInputDevice::Initialize(DWORD manager, DWORD window, IDirectI
 					property.diph.dwObj = 0;
 					property.dwData = 2500;
 					device->SetProperty(DIPROP_DEADZONE, &property.diph);
-					device->EnumObjects((LPDIENUMDEVICEOBJECTSCALLBACK)AddDeviceObject, this, 0);
+					device->EnumObjects((LPDIENUMDEVICEOBJECTSCALLBACK)AddDeviceObject, this, DIDFT_ALL);
 					hr = device->Acquire();
 					if (hr >= 0) {
 						this->tracker = new CInputTracker(NULL);
@@ -1066,7 +1058,7 @@ extern DWORD g_joystickAxisOffsets[6];
 extern const DIDATAFORMAT g_joystickDataFormat;
 
 // Address: 0x0022EA74
-DWORD g_mouseAxisOffsets[3] = { 0, 4, 8 };
+DWORD g_mouseAxisOffsets[3] = { DIMOFS_X, DIMOFS_Y, DIMOFS_Z };
 
 // Address: 0x0022EA80
-DWORD g_joystickAxisOffsets[6] = { 0, 4, 8, 12, 16, 20 };
+DWORD g_joystickAxisOffsets[6] = { DIJOFS_X, DIJOFS_Y, DIJOFS_Z, DIJOFS_RX, DIJOFS_RY, DIJOFS_RZ };

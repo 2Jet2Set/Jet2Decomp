@@ -20,6 +20,37 @@ struct ControllerSetup;
 struct CController;
 struct ControllerRequest;
 
+// What an input is, as FindObject and GetObjectValue take it: the code of a key, or one of these and an index.
+enum {
+	INPUT_JOY_BUTTON = 0x101,            // 32: down or not
+	INPUT_JOY_AXIS = 0x121,              // 6
+	INPUT_JOY_SLIDER = 0x127,            // 2
+	INPUT_JOY_POV = 0x129,               // 4: the angle of a hat
+	INPUT_JOY_ANALOG_BUTTON = 0x12D,     // 32: how hard a button is pressed
+	INPUT_JOY_AXIS_DIRECTION = 0x14D,    // 2 for each axis: the way below and above the centre
+	INPUT_JOY_POV_DIRECTION = 0x159,     // 4 for each hat: up, right, down, left
+	INPUT_JOY_SLIDER_DIRECTION = 0x169,  // 2 for each slider
+	INPUT_MOUSE_BUTTON = 0x201,          // 4
+	INPUT_MOUSE_AXIS = 0x205,            // 3
+	INPUT_MOUSE_ANALOG_BUTTON = 0x208,   // 4
+};
+
+// What the id is that FindObject looks for
+enum {
+	FIND_OBJECT_BY_INDEX = 0,
+	FIND_OBJECT_BY_TYPE = 1,     // DIDFT_*, the instance with it
+	FIND_OBJECT_BY_USAGE = 2,
+	FIND_OBJECT_BY_INPUT = 3,    // INPUT_*
+};
+
+// What the key is that FindDevice looks for, in the second byte of kindAndIndex; else it is DIDEVTYPE_* or DI8DEVTYPE_*
+enum {
+	FIND_DEVICE_BY_NAME = 1,
+	FIND_DEVICE_BY_PRODUCT = 2,
+};
+
+enum { DEFAULT_DOUBLE_PRESS_TIME = 20 };   // frames
+
 // The tracker's data of a device: its state and, for each input, the frames held and since the press.
 struct TrackerInfo {
 	DWORD devType;

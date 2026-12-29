@@ -271,8 +271,8 @@ def _unit_key(unit, tool_fp, header_fp):
 # compiler sees every path on a drive letter mapped onto <BUILD>/drive (the junctions src and local, and the TMP
 # folder), the same length in every checkout; the letter, the environment and the object path do not matter. The
 # TMP folder's name is the one free length. Renames in the units' headers move the heap too and with it the
-# lengths that work: this name is in the middle of a run of them (66 to 97 characters).
-DRIVE_TMP = 'temporary-files-in-order-of-source' + '-' * 47
+# lengths that work: this name is in the middle of a run of them (98 to 150 characters).
+DRIVE_TMP = 'temporary-files-in-order-of-source' + '-' * 90
 _DRIVE = None
 
 

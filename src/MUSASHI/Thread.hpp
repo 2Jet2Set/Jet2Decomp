@@ -14,11 +14,20 @@ struct CMThread;
 struct CMEvent;
 typedef BOOL (__stdcall * EventCallback)(CMThread * self, DWORD index, DWORD param);
 
+// The events of a thread
+enum {
+	THREAD_EVENT_STOP,
+	THREAD_EVENT_UPDATE,
+	THREAD_EVENT_USER        // the first of the caller's
+};
+
 // What SetWaitAll and GetWaitAll take
+#define THREAD_PARAM_WAIT_ALL 1
+
 struct ThreadParameters {
 	DWORD size;
-	DWORD flags;         // bit 0: value counts
-	DWORD value;
+	DWORD flags;         // THREAD_PARAM_*
+	DWORD waitAll;
 };
 
 struct CMThread {
@@ -53,7 +62,7 @@ struct CMThread {
 	DWORD callbackParam;
 	CRITICAL_SECTION criticalSection;   // 0x20
 	CMEvent * doneEvent;  // 0x3C not set while the callback runs
-	std::vector<CMEvent *> events;  // 0x40 the one that ends the thread, the one that wakes it, the caller's
+	std::vector<CMEvent *> events;  // 0x40 THREAD_EVENT_*
 };
 
 HRESULT __stdcall WaitForEvents(CMThread * self, DWORD * signaled);

@@ -24,7 +24,7 @@ HRESULT __stdcall CMFile2::Open(const char * path) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else if (path != NULL) {
-		this->file = CreateFile(path, 0x80000000, 1, NULL, 3, 0x80, NULL);
+		this->file = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 		if (this->file != INVALID_HANDLE_VALUE) {
 			DWORD high;
 			DWORD low = GetFileSize(this->file, &high);
@@ -82,13 +82,13 @@ HRESULT __stdcall CMFile2::Read(void * buffer, DWORD count, DWORD * done, DWORD 
 	HRESULT hr;
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (buffer != NULL && count != 0) {
-			if (flags & 2) {
+			if (flags & XMO_DIRECT) {
 				long high = this->position.high;
-				if (SetFilePointer(this->file, this->position.low, &high, 0) == (DWORD)-1) {
+				if (SetFilePointer(this->file, this->position.low, &high, FILE_BEGIN) == INVALID_SET_FILE_POINTER) {
 					hr = HRESULT_FROM_WIN32(GetLastError());
 				} else {
-					DWORD whole = count / 0x800 * 0x800;
-					DWORD rest = count % 0x800;
+					DWORD whole = count / DVD_SECTOR_SIZE * DVD_SECTOR_SIZE;
+					DWORD rest = count % DVD_SECTOR_SIZE;
 					DWORD got1 = 0;
 					DWORD got2 = 0;
 					hr = S_OK;
@@ -125,7 +125,7 @@ HRESULT __stdcall CMFile2::Read(void * buffer, DWORD count, DWORD * done, DWORD 
 							long high = this->blockStart.high;
 							DWORD got;
 							hr = S_OK;
-							if (SetFilePointer(this->file, this->blockStart.low, &high, 0) == (DWORD)-1) {
+							if (SetFilePointer(this->file, this->blockStart.low, &high, FILE_BEGIN) == INVALID_SET_FILE_POINTER) {
 								hr = HRESULT_FROM_WIN32(GetLastError());
 							} else if (ReadFile(this->file, this->buffer, this->blockSize, &got, NULL)) {
 								this->blockEnd.value = this->blockStart.value + got;

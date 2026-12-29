@@ -27,8 +27,8 @@ ULONG __stdcall CAlertableThread::Release() {
 HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
-			if (parameters->flags & 1) {
-				parameters->value = this->waitAll;
+			if (parameters->flags & THREAD_PARAM_WAIT_ALL) {
+				parameters->waitAll = this->waitAll;
 			}
 			return S_OK;
 		}
@@ -101,7 +101,7 @@ HRESULT __stdcall CAlertableThread::QueryInterface(REFIID riid, void * * ppvObje
 // index counts the caller's events; S_FALSE for an empty place.
 HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 	if (this->thread != NULL) {
-		index += 2;
+		index += THREAD_EVENT_USER;
 		if (out != NULL) {
 			if (index < this->events.size()) {
 				CEventGroup * event = (CEventGroup *)this->events[index];
@@ -126,9 +126,9 @@ HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
-			if (parameters->flags & 1) {
-				this->waitAll = parameters->value;
-				((CEventGroup *)this->events[1])->SetEventTree(0);
+			if (parameters->flags & THREAD_PARAM_WAIT_ALL) {
+				this->waitAll = parameters->waitAll;
+				((CEventGroup *)this->events[THREAD_EVENT_UPDATE])->SetEventTree(0);
 			}
 			return S_OK;
 		}
@@ -141,7 +141,7 @@ HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadParameters * parameters) {
 // Status: matching
 CAlertableThread::~CAlertableThread() {
 	if (this->thread != NULL) {
-		((CEventGroup *)this->events[0])->SetEventTree(0);
+		((CEventGroup *)this->events[THREAD_EVENT_STOP])->SetEventTree(0);
 		ResumeThread(this->thread);
 		WaitForSingleObject(this->thread, INFINITE);
 		CloseHandle(this->thread);
@@ -204,7 +204,7 @@ HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signal
 			}
 			hr = S_OK;
 		} else {
-			hr = result == 0xC0 ? S_FALSE : E_FAIL;
+			hr = result == WAIT_IO_COMPLETION ? S_FALSE : E_FAIL;
 		}
 	} else {
 		hr = CO_E_NOTINITIALIZED;
@@ -223,15 +223,15 @@ DWORD __stdcall AlertableEventThreadProc(void * param) {
 	do {
 		HRESULT hr = WaitForAlertableEvents(self, &signaled);
 		if (hr == 0) {
-			if (signaled == 0) {
+			if (signaled == THREAD_EVENT_STOP) {
 				break;
 			}
-			if (signaled == 1) {
+			if (signaled == THREAD_EVENT_UPDATE) {
 				again = TRUE;
 				continue;
 			}
 			if (signaled < (DWORD)-1) {
-				signaled -= 2;
+				signaled -= THREAD_EVENT_USER;
 			}
 			self->doneEvent->ResetEventTree(0);
 			again = self->callback(self, signaled, self->param);
@@ -309,7 +309,7 @@ HRESULT __stdcall CAlertableThread::AddEvent(void * event) {
 		if (event != NULL) {
 			((CEventGroup *)event)->AddRef();
 			this->events.push_back(event);
-			((CEventGroup *)this->events[1])->SetEventTree(0);
+			((CEventGroup *)this->events[THREAD_EVENT_UPDATE])->SetEventTree(0);
 			return S_OK;
 		}
 		return E_INVALIDARG;

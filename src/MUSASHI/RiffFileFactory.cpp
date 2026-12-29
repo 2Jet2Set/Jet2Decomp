@@ -162,7 +162,7 @@ HRESULT __stdcall CreateRiffInstance(REFCLSID clsid, IUnknown * outer, DWORD con
 extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateRiffInstance(CLSID_MRIFFFile, outer, 1, IID_CWave, (void * *)out);
+		hr = CreateRiffInstance(CLSID_MRIFFFile, outer, CLSCTX_INPROC_SERVER, IID_CWave, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {

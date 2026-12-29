@@ -161,13 +161,13 @@ HRESULT __stdcall CController::FindDeviceByType(UINT type, BYTE index, CInputDev
 		if (device != NULL) {
 			if (type != 0) {
 				if (type == DIDEVTYPE_MOUSE) {
-					if ((BYTE)device->info.caps.dwDevType == DI8DEVTYPE_MOUSE) goto matched;
+					if (GET_DIDEVICE_TYPE(device->info.caps.dwDevType) == DI8DEVTYPE_MOUSE) goto matched;
 				} else if (type == DIDEVTYPE_KEYBOARD) {
-					if ((BYTE)device->info.caps.dwDevType == DI8DEVTYPE_KEYBOARD) goto matched;
+					if (GET_DIDEVICE_TYPE(device->info.caps.dwDevType) == DI8DEVTYPE_KEYBOARD) goto matched;
 				} else if (type == DIDEVTYPE_JOYSTICK) {
-					if ((BYTE)device->info.caps.dwDevType >= DI8DEVTYPE_JOYSTICK) goto matched;
+					if (GET_DIDEVICE_TYPE(device->info.caps.dwDevType) >= DI8DEVTYPE_JOYSTICK) goto matched;
 				}
-				if ((BYTE)device->info.caps.dwDevType != type) continue;
+				if (GET_DIDEVICE_TYPE(device->info.caps.dwDevType) != type) continue;
 			}
 matched:
 			if (count == index) {
@@ -184,19 +184,19 @@ matched:
 
 // Address: 0x00164080
 // Status: matching
-// The device at an index (key 0), or the index-th device that matches the key. The low byte is the index, the next one
-// what key is: 1 a product name, 2 a product, else a type.
+// The device at an index (key 0), or the index-th device that matches the key. The low byte of kindAndIndex is the index,
+// the next one what the key is.
 HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDevice * * out) {
 	if (this->manager != 0) {
 		if (out != NULL) {
 			UINT size = this->devices.size();
-			UINT index = (BYTE)kindAndIndex;
+			UINT index = LOBYTE(kindAndIndex);
 			if (index < size) {
 				if (key != 0) {
-					if ((BYTE)(kindAndIndex >> 8) == 1) {
+					if (HIBYTE(kindAndIndex) == FIND_DEVICE_BY_NAME) {
 						return FindDeviceByName((char *)key, index, out);
 					}
-					if ((BYTE)(kindAndIndex >> 8) == 2) {
+					if (HIBYTE(kindAndIndex) == FIND_DEVICE_BY_PRODUCT) {
 						return FindDeviceByProductId(*(const GUID *)key, index, out);
 					}
 					return FindDeviceByType(key, index, out);
@@ -292,13 +292,13 @@ HRESULT __stdcall CController::UpdateItems() {
 
 // Address: 0x00164350
 // Status: matching
-// The state of a controller: that of the item with the largest value when the top bit of mode is set, else that of the
-// first item that has one.
-HRESULT __stdcall CController::GetControllerState(int controller, ControllerRecord * out, int mode) {
+// The state of a controller: that of its item with the largest value (CONTROLLER_REQUEST_LARGEST), else that of the first
+// one that is not at rest.
+HRESULT __stdcall CController::GetControllerState(int controller, ControllerRecord * out, DWORD flags) {
 	if (this->manager != 0) {
 		if (controller < 0 || controller >= this->controllerCount || out == NULL) return E_INVALIDARG;
 		memset(out, 0, sizeof(*out));
-		if (mode & 0x80000000) {
+		if (flags & CONTROLLER_REQUEST_LARGEST) {
 			ItemListIt it = this->items.begin();
 			for (; it != this->items.end(); ++it) {
 				CControllerItem * item = *it;
@@ -385,12 +385,12 @@ HRESULT __stdcall CController::GetControllerStates(ControllerRequest * request) 
 			ControllerRecord * record = records;
 			for (; i < (UINT)this->controllerCount; i++, record++) {
 				GetControllerState(i, record, request->flags);
-				if ((request->flags & 1) && record->value) request->masks[0] |= 1 << i;
-				if ((request->flags & 2) && record->held) request->masks[1] |= 1 << i;
-				if ((request->flags & 4) && record->signal) request->masks[2] |= 1 << i;
-				if ((request->flags & 8) && record->doublePress) request->masks[3] |= 1 << i;
+				if ((request->flags & CONTROLLER_REQUEST_VALUE) && record->value) request->masks[0] |= 1 << i;
+				if ((request->flags & CONTROLLER_REQUEST_HELD) && record->held) request->masks[1] |= 1 << i;
+				if ((request->flags & CONTROLLER_REQUEST_SIGNAL) && record->signal) request->masks[2] |= 1 << i;
+				if ((request->flags & CONTROLLER_REQUEST_DOUBLE_PRESS) && record->doublePress) request->masks[3] |= 1 << i;
 			}
-			if (request->flags & 0x10) request->records = records;
+			if (request->flags & CONTROLLER_REQUEST_RECORDS) request->records = records;
 			hr = S_OK;
 		}
 	} else {
@@ -575,7 +575,7 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 			this->controllerCount = init->controllers;
 			lstrcpyA((char *)this->name, init->name);
 			this->records.resize(init->controllers);
-			hr = 1;
+			hr = S_FALSE;
 			for (UINT group = 0; group < init->groupCount; group++) {
 				CInputDevice * device;
 				ControllerGroup * g = &init->groups[group];
@@ -607,7 +607,7 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 						break;
 					}
 				} else {
-					hr = 1;
+					hr = S_FALSE;
 				}
 			}
 			if (hr < 0) {

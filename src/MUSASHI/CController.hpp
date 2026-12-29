@@ -35,7 +35,7 @@ struct CController {
 	IUnknown *      owner;              // 0x004 the outer object
 	ULONG           refCnt;             // 0x008
 	DWORD           manager;        // 0x00C set by Configure, 0 before
-	BYTE            name[0x104];        // 0x010
+	BYTE            name[MAX_PATH];        // 0x010
 	int             controllerCount;    // 0x114
 	DeviceVector devices;           // 0x118
 	ItemList    items;              // 0x128
@@ -46,7 +46,7 @@ struct CController {
 	HRESULT __stdcall FindDeviceByName(char * name, BYTE index, CInputDevice * * out);
 	HRESULT __stdcall FindDeviceByProductId(REFGUID guid, BYTE index, CInputDevice * * out);
 	HRESULT __stdcall FindDeviceByType(UINT type, BYTE index, CInputDevice * * out);
-	HRESULT __stdcall GetControllerState(int controller, ControllerRecord * out, int mode);
+	HRESULT __stdcall GetControllerState(int controller, ControllerRecord * out, DWORD flags);
 };
 
 #endif

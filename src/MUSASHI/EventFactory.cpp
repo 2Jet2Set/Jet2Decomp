@@ -164,7 +164,7 @@ HRESULT __stdcall CreateEventInstance(REFCLSID clsid, IUnknown * outer, DWORD co
 extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateEventInstance(CLSID_MEvent, outer, 1, IID_CMEvent, (void * *)out);
+		hr = CreateEventInstance(CLSID_MEvent, outer, CLSCTX_INPROC_SERVER, IID_CMEvent, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->attachNewEvent(manualReset, initialState);
 			if (hr < 0) {
@@ -185,7 +185,7 @@ extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEv
 extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateEventInstance(CLSID_MEvent, outer, 1, IID_CEventGroup, (void * *)out);
+		hr = CreateEventInstance(CLSID_MEvent, outer, CLSCTX_INPROC_SERVER, IID_CEventGroup, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->MakeEvent(attributes, manualReset, initialState, eventName);
 			if (hr < 0) {

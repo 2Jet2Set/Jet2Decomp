@@ -10,6 +10,14 @@ its wave (CWave). */
 
 struct SilentRange;
 
+// What a stream is opened on
+enum {
+	STREAM_OPEN_RESOURCE = 1,        // no stream does it: E_INVALIDARG
+	STREAM_OPEN_MEMORY = 2,          // the name is the buffer
+	STREAM_OPEN_FILE = 4,
+	STREAM_OPEN_THREAD = 8           // starts the thread that reads
+};
+
 struct __declspec(novtable) IFileStream {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;

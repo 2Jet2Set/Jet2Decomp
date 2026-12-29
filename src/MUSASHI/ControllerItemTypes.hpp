@@ -23,9 +23,13 @@ struct ControllerItemDescription {
 };
 
 // The part of the description that can be changed later.
+enum {
+	ITEM_PARAMETER_REPEAT = 1,       // the times of the auto repeat
+	ITEM_PARAMETER_DEAD_ZONE = 2,    // the dead zone and the limit
+};
 struct ControllerItemParameters {
 	DWORD dwSize;
-	DWORD dwFlags;          // 1: the auto repeat times, 2: the dead zone and limit
+	DWORD dwFlags;          // which of them, ITEM_PARAMETER_*
 	DWORD repeatDelay;
 	DWORD repeatInterval;
 	DWORD deadZone;
@@ -101,7 +105,7 @@ struct ControllerInit {
 	int   controllers;        // how many
 	UINT  groupCount;
 	ControllerGroup * groups;
-	char  name[0x104];
+	char  name[MAX_PATH];
 };
 
 #endif

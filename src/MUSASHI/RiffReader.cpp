@@ -322,8 +322,8 @@ HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char *
 											this->dataOffset = info.dataOffset;
 											this->format = format;
 											this->dataLength = info.size;
-											this->silence = format->wFormatTag != 1 ? 8 : (format->wBitsPerSample == 8 ? 0x80 : 0);
-											if (riff->FindChunk(FOURCC_smpl, 1, &smpl) >= 0) {
+											this->silence = format->wFormatTag != WAVE_FORMAT_PCM ? 8 : (format->wBitsPerSample == 8 ? 0x80 : 0);
+											if (riff->FindChunk(FOURCC_smpl, RIFF_ALL_LEVELS, &smpl) >= 0) {
 												if (smpl->GetInfo(&info) >= 0 && info.size == sizeof(SamplerChunk)) {
 													SamplerChunk sampler;
 													if (smpl->Read(&sampler, sizeof(sampler), NULL, 0) >= 0) {
@@ -336,7 +336,7 @@ HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char *
 														loop.loopStart = this->dataOffset + start;
 														loop.loopEnd = this->dataOffset + end;
 														loop.size = sizeof(loop);
-														loop.flags = 0x18;
+														loop.flags = STREAM_PARAM_LOOP_START | STREAM_PARAM_LOOP_END;
 														this->reader->SetParams(&loop);
 													}
 												}
@@ -345,7 +345,7 @@ HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char *
 													smpl = NULL;
 												}
 											}
-											this->reader->Seek(0, 0);
+											this->reader->Seek(0, FILE_BEGIN);
 											range.start.QuadPart = 0;
 											range.end.QuadPart = this->dataOffset;
 											range.fill = this->silence;
@@ -358,8 +358,8 @@ HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char *
 											memset(&region, 0, sizeof(region));
 											region.silence = this->silence;
 											region.size = sizeof(region);
-											region.flags = 0xA0;
-											region.blockAlign = 0x800;
+											region.flags = STREAM_PARAM_SILENCE | STREAM_PARAM_BLOCK_ALIGN;
+											region.blockAlign = DVD_SECTOR_SIZE;
 											this->reader->SetParams(&region);
 										}
 										if (data != NULL) {
@@ -442,10 +442,10 @@ HRESULT __stdcall CWave::Read(void * buffer, DWORD size, DWORD * done, DWORD fla
 	if (this->reader != NULL) {
 		if (buffer != NULL && size != 0) {
 			if (done == NULL) {
-				flags |= 0x10;
+				flags |= XMO_FILL;
 			}
-			if (this->format->wFormatTag != 1 && (flags & 4)) {
-				flags |= 0x40;
+			if (this->format->wFormatTag != WAVE_FORMAT_PCM && (flags & XMO_LOOP)) {
+				flags |= XMO_ONE_LOOP;
 			}
 			return this->reader->Read(buffer, size, done, flags);
 		}
@@ -573,13 +573,13 @@ HRESULT __stdcall CRiffChunk::ReadChunkInfo(IFileStream * stream, ChunkInfo * in
 						|| info->size == 0
 						|| id[0] == 0 || id[1] == 0 || id[2] == 0 || id[3] == 0
 						|| (type != NULL && (type[0] == 0 || type[1] == 0 || type[2] == 0 || type[3] == 0))) {
-						hr = 0x8007000B;
+						hr = HRESULT_FROM_WIN32(ERROR_BAD_FORMAT);
 					}
 				}
 			}
 		}
 	} else if (hr == 1) {
-		hr = 0x8007000B;
+		hr = HRESULT_FROM_WIN32(ERROR_BAD_FORMAT);
 	}
 	return hr;
 }
@@ -639,7 +639,7 @@ HRESULT __stdcall CRiffChunk::ReadChunk(IFileStream * stream, CRiffChunk * paren
 				hr = this->ReadChildren(stream, this->info.size - 4);
 			} else {
 				DWORD size = this->info.size + (this->info.size & 1);
-				hr = stream->Seek(size, 1);
+				hr = stream->Seek(size, FILE_CURRENT);
 			}
 			if (hr >= 0) {
 				this->parent = parent;
@@ -661,21 +661,21 @@ HRESULT __stdcall CRiffChunk::Seek(int offset, DWORD origin) {
 	if (hr < 0) {
 		return hr;
 	}
-	if (origin == 0) {
+	if (origin == FILE_BEGIN) {
 		this->position = offset;
 		if (this->position < 0) {
 			this->position = 0;
 		}
 		return S_OK;
 	}
-	if (origin == 1) {
+	if (origin == FILE_CURRENT) {
 		this->position += offset;
 		if (this->position < 0) {
 			this->position = 0;
 		}
 		return S_OK;
 	}
-	if (origin == 2) {
+	if (origin == FILE_END) {
 		this->position = offset + info.size;
 		if (this->position < 0) {
 			this->position = 0;
@@ -712,11 +712,11 @@ HRESULT __stdcall CRiffChunk::Read(void * buffer, DWORD size, DWORD * done, DWOR
 	HRESULT hr;
 	HRESULT result = this->GetInfo(&info);
 	if (result >= 0) {
-		if (flags & 8) {
+		if (flags & XMO_REWIND) {
 			this->position = 0;
 			flags &= ~8;
 		}
-		result = this->stream->Seek(this->position + info.dataOffset, 0);
+		result = this->stream->Seek(this->position + info.dataOffset, FILE_BEGIN);
 		if (result < 0) {
 			return result;
 		}
@@ -726,12 +726,12 @@ HRESULT __stdcall CRiffChunk::Read(void * buffer, DWORD size, DWORD * done, DWOR
 			return hr;
 		} else {
 			this->position += read;
-			if ((flags & 0x10) && read < size) {
+			if ((flags & XMO_FILL) && read < size) {
 				IFileStream * stream = this->stream;
 				DWORD missing = size - read;
 				memset(&desc, 0, sizeof(desc));
 				desc.size = sizeof desc;
-				desc.flags = 0x20;
+				desc.flags = STREAM_PARAM_SILENCE;
 				hr = stream->GetParams(&desc);
 				if (hr >= 0) {
 					memset(((BYTE *)buffer) + read, desc.silence, missing);
@@ -850,7 +850,7 @@ HRESULT __stdcall CRiffChunk::EnumChunks(DWORD id, DWORD flags, ChunkCallback ca
 			if (hr == 0) {
 				ChunkList::const_iterator it = this->children.begin();
 				if (it != this->children.end()) {
-					DWORD recurse = flags & 1;
+					DWORD recurse = flags & RIFF_ALL_LEVELS;
 					do {
 						CRiffChunk * child = *it;
 						if (recurse) {
@@ -891,7 +891,7 @@ HRESULT __stdcall CRiffChunk::FindChunk(DWORD id, DWORD flags, CRiffChunk * * ou
 				if (it != this->children.end()) {
 					do {
 						CRiffChunk * child = *it;
-						if (flags & 1) {
+						if (flags & RIFF_ALL_LEVELS) {
 							hr = child->FindChunk(id, flags, out);
 						} else if (id == child->info.id) {
 							child->AddRef();
@@ -956,7 +956,7 @@ HRESULT __stdcall CRiffChunk::MoveChild(CRiffChunk * a, CRiffChunk * b) {
 			} else if (a != b) {
 				ChunkIt nodeA;
 				ChunkIt nodeB;
-				hr = (HRESULT)0x800710D8L;
+				hr = DIERR_OBJECTNOTFOUND;
 				for (ChunkIt it = this->children.begin(); it != this->children.end(); ++it) {
 					if (*it == a) {
 						nodeA = it;

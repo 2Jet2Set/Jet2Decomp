@@ -40,11 +40,11 @@ HRESULT __stdcall CControllerItem::SetDescription(const ControllerItemDescriptio
 HRESULT __stdcall CControllerItem::SetParameters(const ControllerItemParameters * parameters) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
-			if (parameters->dwFlags & 2) {
+			if (parameters->dwFlags & ITEM_PARAMETER_DEAD_ZONE) {
 				this->description.deadZone = parameters->deadZone;
 				this->description.limit = parameters->limit;
 			}
-			if (parameters->dwFlags & 1) {
+			if (parameters->dwFlags & ITEM_PARAMETER_REPEAT) {
 				this->description.repeatDelay = parameters->repeatDelay;
 				this->description.repeatInterval = parameters->repeatInterval;
 			}
@@ -61,11 +61,11 @@ HRESULT __stdcall CControllerItem::GetParameters(ControllerItemParameters * para
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
 			DWORD flags = parameters->dwFlags;
-			if (flags & 2) {
+			if (flags & ITEM_PARAMETER_DEAD_ZONE) {
 				parameters->deadZone = this->description.deadZone;
 				parameters->limit = this->description.limit;
 			}
-			if (flags & 1) {
+			if (flags & ITEM_PARAMETER_REPEAT) {
 				parameters->repeatDelay = this->description.repeatDelay;
 				parameters->repeatInterval = this->description.repeatInterval;
 			}
@@ -239,7 +239,7 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 HRESULT __stdcall CControllerItem::SetDoublePressTime(DWORD doublePressTime) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (doublePressTime == 0) {
-			doublePressTime = 0x14;
+			doublePressTime = DEFAULT_DOUBLE_PRESS_TIME;
 		}
 		this->doublePressTime = doublePressTime;
 		return S_OK;
@@ -280,7 +280,7 @@ HRESULT __stdcall CControllerItem::QueryInterface(REFIID riid, void * * ppvObjec
 // Address: 0x00166330
 // Status: matching
 CControllerItem::CControllerItem(IUnknown * owner)
- : owner(owner), refCnt(1), value(0), held(0), doublePress(0), doublePressTime(0x14), signal(0), raw(0), rawLimit(0), reported(0) {
+ : owner(owner), refCnt(1), value(0), held(0), doublePress(0), doublePressTime(DEFAULT_DOUBLE_PRESS_TIME), signal(0), raw(0), rawLimit(0), reported(0) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

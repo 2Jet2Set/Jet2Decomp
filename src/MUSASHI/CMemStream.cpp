@@ -52,13 +52,13 @@ HRESULT __stdcall CMemStream::InitStream(void * buffer, DWORD size) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else if (buffer != NULL && size != 0) {
 		this->data = (BYTE *)buffer;
-		this->state = 1;
+		this->state = STREAM_OPEN;
 		this->capacity = size;
 		this->length = this->capacity;
 		hr = S_OK;
 	} else if (buffer == NULL && size == 0) {
-		this->flags = 1;
-		this->state = 1;
+		this->flags = STREAM_GROWABLE;
+		this->state = STREAM_OPEN;
 		hr = S_OK;
 	} else if (buffer == NULL) {
 		this->data = (BYTE *)HeapAlloc(GetProcessHeap(), 0, size);
@@ -70,11 +70,11 @@ HRESULT __stdcall CMemStream::InitStream(void * buffer, DWORD size) {
 		if (hr >= 0) {
 			this->capacity = size;
 			this->length = this->capacity;
-			this->state = 3;
+			this->state = STREAM_OPEN | STREAM_OWNED;
 		}
 	} else {
 		this->data = (BYTE *)buffer;
-		this->state = 1;
+		this->state = STREAM_OPEN;
 		this->capacity = (ULONGLONG)-1;
 		this->length = (ULONGLONG)-1;
 		hr = S_OK;
@@ -113,7 +113,7 @@ HRESULT __stdcall CMemStream::WriteData(const void * source, DWORD size, DWORD *
 						StreamParams params;
 						memset(&params, 0, sizeof(params));
 						params.size = sizeof(params);
-						params.flags = 0x20;
+						params.flags = STREAM_PARAM_SILENCE;
 						hr = stream->GetStreamParams(&params);
 						if (hr >= 0) {
 							memset(this->data + (DWORD)this->position, params.silence, size);
@@ -147,14 +147,14 @@ HRESULT __stdcall CMemStream::WriteData(const void * source, DWORD size, DWORD *
 // A position before the start is moved to the start.
 HRESULT __stdcall CMemStream::Seek(LONG offset, DWORD origin) {
 	if (this->state != 0) {
-		if (origin == 0) {
+		if (origin == FILE_BEGIN) {
 			this->position = offset;
 			if ((LONGLONG)this->position < 0) {
 				this->position = 0;
 			}
 			return S_OK;
 		}
-		if (origin == 1) {
+		if (origin == FILE_CURRENT) {
 			this->position += offset;
 			if ((LONGLONG)this->position < 0) {
 				this->position = 0;
@@ -268,28 +268,28 @@ HRESULT __stdcall CMemStream::SetStreamParams(StreamParams * params) {
 	HRESULT hr;
 	if (this->state != 0) {
 		if (params != NULL && params->size == sizeof(StreamParams)) {
-			if (params->flags & 0x01) {
+			if (params->flags & STREAM_PARAM_WINDOW_START) {
 				this->windowStart = params->windowStart;
 			}
-			if (params->flags & 0x02) {
+			if (params->flags & STREAM_PARAM_WINDOW_END) {
 				this->windowEnd = params->windowEnd;
 			}
-			if (params->flags & 0x04) {
+			if (params->flags & STREAM_PARAM_LOOP_COUNT) {
 				this->loopCount = params->loopCount;
 			}
-			if (params->flags & 0x08) {
+			if (params->flags & STREAM_PARAM_LOOP_START) {
 				this->loopStart = params->loopStart;
 			}
-			if (params->flags & 0x10) {
+			if (params->flags & STREAM_PARAM_LOOP_END) {
 				this->loopEnd = params->loopEnd;
 			}
-			if (params->flags & 0x40) {
+			if (params->flags & STREAM_PARAM_LOOP_INDEX) {
 				this->loopIndex = params->loopIndex;
 			}
-			if (params->flags & 0x20) {
+			if (params->flags & STREAM_PARAM_SILENCE) {
 				this->silence = params->silence;
 			}
-			if (params->flags & 0x80) {
+			if (params->flags & STREAM_PARAM_BLOCK_ALIGN) {
 				this->blockAlign = params->blockAlign;
 			}
 			hr = S_OK;
@@ -309,30 +309,30 @@ HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 	if (this->state != 0) {
 		if (params != NULL && params->size == sizeof(StreamParams)) {
 			DWORD flags = params->flags;
-			if (flags & 0x01) {
+			if (flags & STREAM_PARAM_WINDOW_START) {
 				params->windowStart = (DWORD)this->windowStart;
 			}
-			if (flags & 0x02) {
+			if (flags & STREAM_PARAM_WINDOW_END) {
 				ULONGLONG value = this->windowEnd ? this->windowEnd : this->length;
 				params->windowEnd = (DWORD)value;
 			}
-			if (flags & 0x04) {
+			if (flags & STREAM_PARAM_LOOP_COUNT) {
 				params->loopCount = this->loopCount;
 			}
-			if (flags & 0x08) {
+			if (flags & STREAM_PARAM_LOOP_START) {
 				params->loopStart = (DWORD)this->loopStart;
 			}
-			if (flags & 0x10) {
+			if (flags & STREAM_PARAM_LOOP_END) {
 				ULONGLONG value = this->loopEnd ? this->loopEnd : this->length;
 				params->loopEnd = (DWORD)value;
 			}
-			if (flags & 0x40) {
+			if (flags & STREAM_PARAM_LOOP_INDEX) {
 				params->loopIndex = this->loopIndex;
 			}
-			if (flags & 0x20) {
+			if (flags & STREAM_PARAM_SILENCE) {
 				params->silence = this->silence;
 			}
-			if (flags & 0x80) {
+			if (flags & STREAM_PARAM_BLOCK_ALIGN) {
 				params->blockAlign = this->blockAlign;
 			}
 			return S_OK;
@@ -435,12 +435,12 @@ HRESULT __stdcall CMemStream::ReadToStream(IMemoryStream * dest, DWORD size, DWO
 				ULONGLONG from = start < it->start.QuadPart ? it->start.QuadPart : start;
 				ULONGLONG to = stop > it->end.QuadPart ? it->end.QuadPart : stop;
 				if (from < to) {
-					dest->Seek(destStart.LowPart + ((DWORD)from - (DWORD)start), 0);
+					dest->Seek(destStart.LowPart + ((DWORD)from - (DWORD)start), FILE_BEGIN);
 					dest->WriteData(&it->fill, (DWORD)to - (DWORD)from, NULL, XMO_FILL);
 				}
 			}
 		}
-		dest->Seek(destStart.LowPart + limit, 0);
+		dest->Seek(destStart.LowPart + limit, FILE_BEGIN);
 		this->position += limit;
 		base += limit;
 		if (this->blockAlign != 0 && base % this->blockAlign != 0) {
@@ -469,7 +469,7 @@ HRESULT __stdcall CMemStream::ReadData(void * dest, DWORD size, DWORD * done, DW
 		if (dest != NULL && size != 0) {
 			DWORD got = 0;
 			if (flags & XMO_REWIND) {
-				this->Seek(0, 0);
+				this->Seek(0, FILE_BEGIN);
 			}
 			if (flags & XMO_LOOP) {
 				BOOL again = TRUE;
@@ -539,7 +539,7 @@ CMemStream::CMemStream(IUnknown * outer)
 // Address: 0x00175AF0
 // Status: matching
 CMemStream::~CMemStream() {
-	if ((this->state & 2) && this->data != NULL) {
+	if ((this->state & STREAM_OWNED) && this->data != NULL) {
 		HeapFree(GetProcessHeap(), 0, this->data);
 		this->data = NULL;
 	}
@@ -641,7 +641,7 @@ HRESULT __stdcall CMemStream::Clone(IUnknown * * out) {
 					copy->length = this->length;
 					copy->position = this->position;
 					copy->flags = this->flags;
-					copy->state = 3;
+					copy->state = STREAM_OPEN | STREAM_OWNED;
 					copy->loopCount = this->loopCount;
 					copy->loopIndex = this->loopIndex;
 					copy->loopStart = this->loopStart;

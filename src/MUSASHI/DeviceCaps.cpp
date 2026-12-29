@@ -147,13 +147,13 @@ UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callback, void * context) {
 	void * userContext = *(void * volatile *)&context;
 	UINT found = 0;
-	UINT count = Direct3D_GetAdapterModeCount(0);
+	UINT count = Direct3D_GetAdapterModeCount(D3DADAPTER_DEFAULT);
 	for (UINT mode = 0; mode < count; mode++) {
 		D3DDISPLAYMODE info;
 		memset(&info, 0, sizeof(info));
-		if (Direct3D_EnumAdapterModes(0, mode, &info) >= 0
-			&& (info.Format == 0x1E || info.Format == 0x11 || info.Format == 0x1C)) {
-			if (callback(&info, found, userContext) < 0) return 0x80004005;
+		if (Direct3D_EnumAdapterModes(D3DADAPTER_DEFAULT, mode, &info) >= 0
+			&& (info.Format == D3DFMT_LIN_X8R8G8B8 || info.Format == D3DFMT_LIN_R5G6B5 || info.Format == D3DFMT_LIN_X1R5G5B5)) {
+			if (callback(&info, found, userContext) < 0) return E_FAIL;
 			found++;
 		}
 	}
@@ -166,7 +166,7 @@ HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callba
 MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 	if (g_direct3D == 0) {
 		MGLCaps * result = NULL;
-		g_direct3D = Direct3DCreate8(0);
+		g_direct3D = Direct3DCreate8(D3D_SDK_VERSION);
 		if (g_direct3D != 0) {
 			UINT count = 0;
 			EnumerateDisplayModes(g_direct3D, CountDisplayMode, &count);
@@ -175,7 +175,7 @@ MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 				if (caps != NULL) {
 					EnumerateDisplayModes(g_direct3D, PackDisplayMode, caps->modes);
 					caps->modeCount = count;
-					if (Direct3D_GetDeviceCaps(0, D3DDEVTYPE_HAL, caps) >= 0) result = caps;
+					if (Direct3D_GetDeviceCaps(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, caps) >= 0) result = caps;
 					else GlobalFree(caps);
 				}
 			}
@@ -471,9 +471,9 @@ CapBit g_stencilOpCapBits[8] = {
 
 // Address: 0x0022E8D0
 CapBit g_addressCapBits[3] = {
-	{ D3DPTADDRESSCAPS_CLAMP, 0 },
-	{ D3DPTADDRESSCAPS_WRAP, 1 },
-	{ D3DPTADDRESSCAPS_MIRROR, 2 }
+	{ D3DPTADDRESSCAPS_CLAMP, eADDRESSMODE_CLAMP },
+	{ D3DPTADDRESSCAPS_WRAP, eADDRESSMODE_WRAP },
+	{ D3DPTADDRESSCAPS_MIRROR, eADDRESSMODE_MIRROR }
 };
 
 // Address: 0x0022E8E8
@@ -512,9 +512,9 @@ CapBit g_compareCapBits[8] = {
 
 // Address: 0x0022E998
 CapBit g_cullCapBits[3] = {
-	{ D3DPMISCCAPS_CULLCCW, 1 },
-	{ D3DPMISCCAPS_CULLCW, 2 },
-	{ D3DPMISCCAPS_CULLNONE, 0 }
+	{ D3DPMISCCAPS_CULLCCW, eCULLMODE_CCW },
+	{ D3DPMISCCAPS_CULLCW, eCULLMODE_CW },
+	{ D3DPMISCCAPS_CULLNONE, eCULLMODE_NONE }
 };
 
 // The counters the buffers count into; their constructors set it.

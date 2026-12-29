@@ -18,7 +18,7 @@ HRESULT __stdcall MakeLinearCurve(void * points, UINT stride, UINT count, ICurve
 		if (hr >= 0) {
 			hr = curve->Initialize(points, stride, count);
 			if (hr >= 0) {
-				return 0;
+				return S_OK;
 			}
 		}
 		delete curve;
@@ -56,7 +56,7 @@ HRESULT __stdcall MakeCubicCurve(void * points, UINT stride, UINT count, ICurve 
 		if (hr >= 0) {
 			hr = curve->Initialize(points, stride, count);
 			if (hr >= 0) {
-				return 0;
+				return S_OK;
 			}
 		}
 		delete curve;

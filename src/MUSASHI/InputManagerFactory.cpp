@@ -150,7 +150,7 @@ HRESULT __stdcall CreateInputManagerInstance(REFCLSID clsid, IUnknown * outer, D
 HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateInputManagerInstance(CLSID_MGameInput8, outer, 1, IID_IInputManager, (void * *)out);
+		hr = CreateInputManagerInstance(CLSID_MGameInput8, outer, CLSCTX_INPROC_SERVER, IID_IInputManager, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Initialize(instance, window, unused);
 			if (hr >= 0) {

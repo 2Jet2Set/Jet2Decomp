@@ -32,12 +32,12 @@ struct CAlertableThread {
 			handles[0] = this->thread;
 			handles[1] = event;
 			DWORD result = WaitForMultipleObjects(2, handles, FALSE, milliseconds);
-			if (result == 0) {
+			if (result == WAIT_OBJECT_0) {
 				CloseHandle(this->thread);
 				this->thread = NULL;
 				return E_FAIL;
 			}
-			if (result == 1) {
+			if (result == WAIT_OBJECT_0 + 1) {
 				return S_OK;
 			}
 			return result == WAIT_TIMEOUT ? S_FALSE : E_FAIL;
@@ -67,7 +67,7 @@ struct CAlertableThread {
 	void * param;                      // 0x1C
 	CRITICAL_SECTION criticalSection;  // 0x20
 	CEventGroup * doneEvent;          // 0x3C not set while the callback runs
-	std::vector<void *> events;        // 0x40 CEventGroup *: the one that ends the thread, the one that wakes it, the caller's
+	std::vector<void *> events;        // 0x40 CEventGroup *, THREAD_EVENT_*
 };
 
 HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signaled);

@@ -55,6 +55,9 @@ struct __declspec(novtable) IWaveStream : IMRIFFFile {
 	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength) = 0;
 };
 
+// EnumChunks and FindChunk: at any depth, not only among the children
+#define RIFF_ALL_LEVELS 1
+
 // Make an open stream and an open wave.
 extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer);
 extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer);
