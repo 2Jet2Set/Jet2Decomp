@@ -1,5 +1,4 @@
-/* Copyright (C) 1997-2001 Microsoft Corporation. All Rights Reserved.
-   Memory manager. */
+/* Memory manager. */
 #ifndef DSOUND_MEMMGR_H
 #define DSOUND_MEMMGR_H
 

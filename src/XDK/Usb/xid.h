@@ -5,21 +5,7 @@
    pointer. */
 #ifndef JSRF_XID_H
 #define JSRF_XID_H
-#include "usb.h"
-
-typedef struct _XINPUT_POLLING_PARAMETERS {
-    UCHAR fAutoPoll : 1; UCHAR fInterruptOut : 1; UCHAR ReservedMBZ1 : 6; UCHAR bInputInterval; UCHAR bOutputInterval; UCHAR ReservedMBZ2;
-} XINPUT_POLLING_PARAMETERS, *PXINPUT_POLLING_PARAMETERS;
-typedef struct _XINPUT_GAMEPAD {
-    USHORT wButtons; UCHAR bAnalogButtons[8]; short sThumbLX; short sThumbLY; short sThumbRX; short sThumbRY;
-} XINPUT_GAMEPAD;
-typedef struct _XINPUT_RUMBLE { USHORT wLeftMotorSpeed; USHORT wRightMotorSpeed; } XINPUT_RUMBLE;
-#pragma pack(push, 1)
-typedef struct _XINPUT_CAPABILITIES {
-    UCHAR SubType; USHORT Reserved; XINPUT_GAMEPAD In; XINPUT_RUMBLE Out;
-} XINPUT_CAPABILITIES;
-#pragma pack(pop)
-typedef struct _XINPUT_STATE { ULONG dwPacketNumber; XINPUT_GAMEPAD Gamepad; } XINPUT_STATE;
+#include "usbd.h"
 
 #pragma pack(push, 1)
 typedef struct _XID_REPORT_TYPE_INFO { UCHAR bCurrentSize; PVOID pDefaultValues; } XID_REPORT_TYPE_INFO;
@@ -103,8 +89,17 @@ typedef struct _XINPUT_FEEDBACK_HEADER_INTERNAL {
 } XINPUT_FEEDBACK_HEADER_INTERNAL;
 typedef struct _XINPUT_FEEDBACK_INTERNAL {
     ULONG dwStatus; PVOID hEvent; XINPUT_FEEDBACK_HEADER_INTERNAL Internal;
-} XINPUT_FEEDBACK_INTERNAL;
-typedef struct _XINPUT_FEEDBACK_HEADER { ULONG dwStatus; PVOID hEvent; UCHAR Reserved[58]; } XINPUT_FEEDBACK_HEADER;
-typedef struct _XINPUT_FEEDBACK { XINPUT_FEEDBACK_HEADER Header; XINPUT_RUMBLE Rumble; } XINPUT_FEEDBACK;
+} XINPUT_FEEDBACK_INTERNAL, *PXINPUT_FEEDBACK_INTERNAL;
+
+void __fastcall XID_ProcessGamepadData(PXID_OPEN_DEVICE OpenDevice);
+void __fastcall XID_ProcessNewKeyboardData(PXID_OPEN_DEVICE OpenDevice);
+void __fastcall XID_ProcessIRRemoteData(PXID_OPEN_DEVICE OpenDevice);
+void __stdcall XID_SyncComplete(PURB Urb, PKEVENT SyncEvent);
+DWORD __fastcall XID_fOpenDevice(UCHAR XidType, ULONG Port, PXID_OPEN_DEVICE *OpenDevice, PXINPUT_POLLING_PARAMETERS PollingParameters);
+void __fastcall XID_fCloseDevice(PXID_OPEN_DEVICE OpenDevice);
+DWORD __fastcall XID_fSendDeviceReport(PXID_OPEN_DEVICE OpenDevice, PXINPUT_FEEDBACK_INTERNAL OutputReport);
+
+extern "C" XPP_DEVICE_TYPE g_DeviceType_Keyboard;
+extern "C" XPP_DEVICE_TYPE g_DeviceType_IRDongle;
 
 #endif

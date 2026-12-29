@@ -2,7 +2,7 @@
    roothub, devsys). Layouts from the XDK 4361 debug library CodeView types. */
 #ifndef JSRF_OHCD_H
 #define JSRF_OHCD_H
-#include "usb.h"
+#include "usbd.h"
 
 typedef union _OHCI_ENDPOINT_CONTROL {
     ULONG ul;
@@ -66,8 +66,119 @@ typedef struct _OHCD_POOL {
 } OHCD_POOL;
 extern OHCD_POOL OHCD_GlobalPool;
 
-#define OHCD_PoolTDFromPhysicalAddress(PhysicalAddress) \
-            ((POHCD_TRANSFER_DESCRIPTOR)(OHCD_GlobalPool.VirtualToPhysical + (PhysicalAddress)))
+/* The pool's inline functions. */
+extern "C" {
+__inline OHCI_HCCA *__stdcall OHCD_PoolGetHcca(UCHAR HostControllerNumber)
+{
+    return OHCD_GlobalPool.Hcca[HostControllerNumber];
+}
+
+__inline OHCD_ENDPOINT *__stdcall OHCD_PoolAllocateEndpoint(void)
+{
+    OHCD_ENDPOINT *endpoint = OHCD_GlobalPool.FreeEndpoints;
+
+    if (endpoint != NULL) {
+        OHCD_GlobalPool.FreeEndpoints = endpoint->Next;
+    }
+    return endpoint;
+}
+
+__inline void __stdcall OHCD_PoolFreeEndpoint(OHCD_ENDPOINT *Endpoint)
+{
+    Endpoint->Next = OHCD_GlobalPool.FreeEndpoints;
+    OHCD_GlobalPool.FreeEndpoints = Endpoint;
+}
+
+/* The free list head is dereferenced without a NULL check (original defect). */
+__inline OHCD_TRANSFER_DESCRIPTOR *__stdcall OHCD_PoolAllocateTD(UCHAR HostControllerNumber)
+{
+    OHCD_TRANSFER_DESCRIPTOR *td = OHCD_GlobalPool.FreeTDs;
+
+    if (td != NULL) {
+        OHCD_GlobalPool.FreeTDs = td->NextFree;
+    }
+    td->HcTransferDescriptor.Format = 0;
+    td->HostControllerNumber = HostControllerNumber;
+    return td;
+}
+
+__inline void __stdcall OHCD_PoolFreeTD(OHCD_TRANSFER_DESCRIPTOR *TD)
+{
+    TD->HcTransferDescriptor.NextTD = 0xFFFFFFFF;
+    TD->HostControllerNumber = 0xFF;
+    TD->NextFree = OHCD_GlobalPool.FreeTDs;
+    OHCD_GlobalPool.FreeTDs = TD;
+}
+
+__inline OHCD_TRANSFER_DESCRIPTOR *__stdcall OHCD_PoolTDFromPhysicalAddress(ULONG PhysicalAddress)
+{
+    return (OHCD_TRANSFER_DESCRIPTOR *)(PhysicalAddress + OHCD_GlobalPool.VirtualToPhysical);
+}
+
+__inline ULONG __stdcall OHCD_PoolGetPhysicalAddress(PVOID VirtualAddress)
+{
+    return (ULONG)VirtualAddress - OHCD_GlobalPool.VirtualToPhysical;
+}
+
+__inline USHORT __stdcall OHCD_PoolGetControlQuota(void)
+{
+    return OHCD_GlobalPool.ControlQuota;
+}
+
+__inline BOOL __stdcall OHCD_PoolDebitControlTDQuota(USHORT Count)
+{
+    if (OHCD_GlobalPool.ControlQuotaRemaining < Count) {
+        return FALSE;
+    }
+    OHCD_GlobalPool.ControlQuotaRemaining -= Count;
+    return TRUE;
+}
+
+__inline void __stdcall OHCD_PoolCreditControlTDQuota(USHORT Count)
+{
+    OHCD_GlobalPool.ControlQuotaRemaining += Count;
+}
+
+__inline USHORT __stdcall OHCD_PoolGetBulkQuota(void)
+{
+    return OHCD_GlobalPool.BulkQuota;
+}
+
+__inline BOOL __stdcall OHCD_PoolDebitBulkTDQuota(USHORT Count)
+{
+    if (OHCD_GlobalPool.BulkQuotaRemaining < Count) {
+        return FALSE;
+    }
+    OHCD_GlobalPool.BulkQuotaRemaining -= Count;
+    return TRUE;
+}
+
+__inline void __stdcall OHCD_PoolCreditBulkTDQuota(USHORT Count)
+{
+    OHCD_GlobalPool.BulkQuotaRemaining += Count;
+}
+
+__inline ULONG_PTR __stdcall OHCD_IsochPoolAllocateEndpoint(void)
+{
+    ULONG_PTR endpointMemory = OHCD_GlobalPool.IsochFreeEndpoints;
+
+    if (endpointMemory != 0) {
+        OHCD_GlobalPool.IsochFreeEndpoints = *(PULONG_PTR)endpointMemory;
+    }
+    return endpointMemory;
+}
+
+__inline void __stdcall OHCD_IsochPoolFreeEndpoint(ULONG_PTR EndpointMemory)
+{
+    *(PULONG_PTR)EndpointMemory = OHCD_GlobalPool.IsochFreeEndpoints;
+    OHCD_GlobalPool.IsochFreeEndpoints = EndpointMemory;
+}
+
+__inline ULONG __stdcall OHCD_IsochPoolGetMaxBuffers(void)
+{
+    return OHCD_GlobalPool.IsochMaxBuffers;
+}
+}
 
 typedef union _HC_CONTROL_REGISTER {
     ULONG ul;
@@ -104,19 +215,6 @@ typedef union _HC_FRAME_INTERVAL {
     ULONG ul;
     struct { ULONG FrameInterval : 14; ULONG Reserved : 2; ULONG FSLargestDataPacket : 15; ULONG FrameIntervalToggle : 1; };
 } HC_FRAME_INTERVAL;
-typedef struct _PCI_DEVICE_ADDRESS { UCHAR Type; UCHAR Pad[3]; ULONG Base; ULONG Length; } PCI_DEVICE_ADDRESS;
-typedef struct _PCI_DEVICE_DESCRIPTOR {
-    ULONG Bus; ULONG Slot; USHORT VendorID; USHORT DeviceID; UCHAR BaseClass; UCHAR SubClass; UCHAR ProgIf; UCHAR Reserved[1];
-    struct {
-        PCI_DEVICE_ADDRESS Address[1];
-        struct { ULONG Vector; ULONG Affinity; UCHAR Irql; } Interrupt;
-    } ResourceData;
-} PCI_DEVICE_DESCRIPTOR;
-typedef struct _KINTERRUPT {
-    BOOLEAN (__stdcall *ServiceRoutine)(struct _KINTERRUPT *, PVOID);
-    PVOID ServiceContext; ULONG BusInterruptLevel; KIRQL Irql; BOOLEAN Connected; BOOLEAN ShareVector; UCHAR Mode;
-    ULONG ServiceCount; UCHAR DispatchCode[0x5C];
-} KINTERRUPT;
 extern KINTERRUPT OHCD_InterruptObject[1];
 typedef union _HC_RH_DESCRIPTOR_A { ULONG ul; struct { UCHAR NumberDownstreamPorts; UCHAR Flags; UCHAR Reserved; UCHAR PowerOnToPowerGoodTime; }; } HC_RH_DESCRIPTOR_A;
 typedef union _HC_RH_DESCRIPTOR_B { ULONG ul; struct { USHORT DeviceRemovable; USHORT PortPowerControlMask; }; } HC_RH_DESCRIPTOR_B;
@@ -139,12 +237,9 @@ typedef struct _OHCD_ENDPOINT_SCHEDULE {
     OHCD_INTERRUPT_SCHEDULE_NODE InterruptSchedule[64];
     OHCD_ENDPOINT *ControlHead; OHCD_ENDPOINT *BulkHead; USHORT BandwidthPeriodic; USHORT BandwidthTotal;
 } OHCD_ENDPOINT_SCHEDULE, *POHCD_ENDPOINT_SCHEDULE;
-typedef struct _HAL_SHUTDOWN_REGISTRATION {
-    void (__stdcall *NotificationRoutine)(struct _HAL_SHUTDOWN_REGISTRATION *); LONG Priority; LIST_ENTRY ListEntry;
-} HAL_SHUTDOWN_REGISTRATION;
 typedef struct _OHCD_ROOT_HUB_OBJECT {
     UCHAR NumberOfPorts; UCHAR DeviceDetectedBitmap; LARGE_INTEGER PowerOnToGoodTime;
-    void (__stdcall *ResetComplete)(LONG, PVOID); PVOID ResetContext; KTIMER ResetTimeoutTimer; KDPC ResetTimeoutDPC;
+    PFNHCD_RESET_COMPLETE ResetComplete; PVOID ResetContext; KTIMER ResetTimeoutTimer; KDPC ResetTimeoutDPC;
 } OHCD_ROOT_HUB_OBJECT;
 typedef struct _OHCD_DEVICE_EXTENSION {
     OHCI_OPERATIONAL_REGISTERS *OperationalRegisters;
@@ -162,15 +257,70 @@ typedef struct _OHCD_DEVICE_EXTENSION {
 } OHCD_DEVICE_EXTENSION, *POHCD_DEVICE_EXTENSION;
 
 extern "C" {
-USHORT __stdcall USBD_CalculateUsbBandwidth(USHORT MaxPacketSize, UCHAR EndpointType, UCHAR LowSpeed);
-void __stdcall OHCD_PoolFreeTD(OHCD_TRANSFER_DESCRIPTOR *TD);
-void __stdcall USBD_CompleteRequest(URB *Urb);
-ULONG __fastcall OHCD_Get32BitFrameNumber(OHCD_DEVICE_EXTENSION *DeviceExtension);
-void __fastcall OHCD_ScheduleRemoveEndpointControlOrBulk(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint);
-void __fastcall OHCD_ScheduleRemoveEndpointPeriodic(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint);
-__declspec(dllimport) KIRQL __stdcall KeRaiseIrqlToDpcLevel(void);
-__declspec(dllimport) KIRQL __fastcall KfRaiseIrql(KIRQL NewIrql);
-__declspec(dllimport) void __fastcall KfLowerIrql(KIRQL NewIrql);
+/* devsys, pool */
+ULONG __stdcall OHCD_DevSysCheckHardware(POHCD_DEVICE_EXTENSION DeviceExtension);
+void __stdcall OHCD_DevSysTakeControl(POHCD_DEVICE_EXTENSION DeviceExtension);
+void __fastcall OHCD_fPoolInit(PHCD_RESOURCE_REQUIREMENTS pResourceRequirements);
+
+/* ohcd */
+USBD_STATUS __fastcall OHCD_fOpenEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fCloseEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fGetEndpointState(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fSetEndpointState(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fAbortEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fDequeueControlTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fDequeueBulkTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fDequeueInterruptTransfer(POHCD_ENDPOINT Endpoint, PURB Urb);
+void __fastcall OHCD_fCancelQueuedUrbs(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_fPauseEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __stdcall OHCD_ShutDown(PHAL_SHUTDOWN_REGISTRATION ShutdownRegistration);
+
+/* isr */
+BOOLEAN __stdcall OHCD_InterruptService(PKINTERRUPT Interrupt, PVOID ServiceContext);
+void __stdcall OHCD_IsrDpc(PKDPC Dpc, PVOID DeviceExtensionPtr, PVOID Bogus1, PVOID Bogus2);
+ULONG __fastcall OHCD_Get32BitFrameNumber(POHCD_DEVICE_EXTENSION DeviceExtension);
+void __fastcall OHCD_fProcessDoneTD(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_TRANSFER_DESCRIPTOR TD);
+void __fastcall OHCD_fProcessFailedTD(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_TRANSFER_DESCRIPTOR TD);
+void __fastcall OHCD_fCompleteRequest(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint, PURB Urb);
+void __fastcall OHCD_fCreditTDQuota(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+BOOLEAN __fastcall OHCD_fProcessCancelPendingList(POHCD_DEVICE_EXTENSION DeviceExtension, ULONG CurrentFrame);
+BOOLEAN __fastcall OHCD_fProcessAbortPendingList(POHCD_DEVICE_EXTENSION DeviceExtension, ULONG CurrentFrame);
+BOOLEAN __fastcall OHCD_fProcessClosePendingList(POHCD_DEVICE_EXTENSION DeviceExtension, ULONG CurrentFrame);
+void __fastcall OHCD_fCleanEndpointTDs(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+
+/* schedule */
+void __fastcall OHCD_ScheduleInitialize(POHCD_DEVICE_EXTENSION DeviceExtension);
+USBD_STATUS __fastcall OHCD_ScheduleAddEndpointPeriodic(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_ScheduleRemoveEndpointPeriodic(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_ScheduleAddEndpointControlOrBulk(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_ScheduleRemoveEndpointControlOrBulk(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_HookNewEndpointToChildren(POHCD_DEVICE_EXTENSION DeviceExtension, ULONG PhysicalAddress, UCHAR Index);
+ULONG __fastcall OHCD_ReverseBits(ULONG Count, ULONG Value);
+
+/* transfer */
+USBD_STATUS __fastcall OHCD_fQueueTransferRequest(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fQueueInterruptTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint, PURB Urb);
+void __fastcall OHCD_fProgramInterruptTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint);
+USBD_STATUS __fastcall OHCD_fQueueBulkTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fProgramBulkTransfer(POHCD_DEVICE_EXTENSION DeviceExtension);
+USBD_STATUS __fastcall OHCD_fQueueControlTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fProgramControlTransfer(POHCD_DEVICE_EXTENSION DeviceExtension);
+USHORT __fastcall OHCD_fGetTDsRequired(PURB Urb, POHCD_ENDPOINT Endpoint);
+void __fastcall OHCD_fProgramTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_ENDPOINT Endpoint, PURB Urb);
+ULONG __fastcall OHCD_fMapTransfer(PVOID *CurrentVa, PULONG BytesRemaining, PULONG BytesMapped);
+
+/* roothub */
+void __fastcall OHCD_RootHubInitialize(POHCD_DEVICE_EXTENSION DeviceExtension);
+void __fastcall OHCD_RootHubProcessInterrupt(POHCD_DEVICE_EXTENSION DeviceExtension);
+
+/* isoch */
+USBD_STATUS __fastcall OHCD_fIsochOpenEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fIsochCloseEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fIsochCompleteCloseEndpoint(POHCD_DEVICE_EXTENSION DeviceExtension, PURB_CLOSE_ENDPOINT Urb);
+USBD_STATUS __fastcall OHCD_fIsochAttachBuffer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fIsochStartTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+USBD_STATUS __fastcall OHCD_fIsochStopTransfer(POHCD_DEVICE_EXTENSION DeviceExtension, PURB Urb);
+void __fastcall OHCD_fIsochProcessTD(POHCD_DEVICE_EXTENSION DeviceExtension, POHCD_TRANSFER_DESCRIPTOR TransferDescriptor);
 }
 
 #endif

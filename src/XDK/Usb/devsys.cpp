@@ -1,14 +1,9 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* OHCD devsys.c: taking the OHCI host controller away from the system management
    (SMM/BIOS) driver and bringing it out of suspend before the Xbox driver uses it.
    Hand decompiled from the 4134 XBE; names from the XDK 4361 debug library. */
 #include "segments.h"
 #include "ohcd.h"
-
-// Layout: stand-in (the kernel's function declared by hand in the file)
-extern "C" {
-__declspec(dllimport) LONG __stdcall KeDelayExecutionThread(char WaitMode, BOOLEAN Alertable, LARGE_INTEGER *Interval);
-}
 
 #pragma code_seg(".XPPCINIT")
 // Address: 0x001BD56B
@@ -42,7 +37,7 @@ extern "C" void __stdcall OHCD_DevSysTakeControl(OHCD_DEVICE_EXTENSION *DeviceEx
             control.HostControllerFunctionalState = HC_OPSTATE_USB_RESUME;
             registers->HcControl.ul = control.ul;
             interval.QuadPart = -200000;
-            KeDelayExecutionThread(0, FALSE, &interval);
+            KeDelayExecutionThread(KernelMode, FALSE, &interval);
         }
     }
 }

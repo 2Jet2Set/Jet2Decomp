@@ -1,4 +1,4 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* OHCD transfer.c: queuing and programming of control, bulk and interrupt
    transfers into transfer descriptors of the OHCI host controller driver.
    Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
@@ -7,67 +7,166 @@
    0xFE - n), the data TDs (Type 0), a status TD (Type 2, last) and a dummy tail TD
    (Type 3). Other transfers end in the dummy tail TD only. TD Flags bit 2 marks
    the last TD of an URB.
-   OHCD_PoolAllocateTD and the TD quota debits (0x1C35BA-0x1C3617) are __inline
-   functions of the pool header: the XDK 4361 xapilib.lib transfer.obj carries them
-   as pick-any COMDATs (with OHCD_PoolTDFromPhysicalAddress and the quota getters,
-   which the XBE does not contain), and the XBE copies sit directly before this
-   object's code. Being inline, VC7 does not use their register use in the callers
-   (with plain definitions it would keep the URB in ecx across the quota call in
-   OHCD_fProgramBulkTransfer/ControlTransfer). */
+   This object keeps the out-of-line copies of ohcd.h's OHCD_PoolAllocateTD and of the
+   two TD quota debits. */
 #include "segments.h"
 #include "ohcd.h"
 
-extern "C" {
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-__declspec(dllimport) ULONG __stdcall MmGetPhysicalAddress(PVOID BaseAddress);
-__declspec(dllimport) void __stdcall MmLockUnlockBufferPages(PVOID BaseAddress, ULONG NumberOfBytes, BOOLEAN UnlockPages);
-USHORT __fastcall OHCD_fGetTDsRequired(URB *Urb, OHCD_ENDPOINT *Endpoint);
-ULONG __fastcall OHCD_fMapTransfer(PVOID *CurrentVa, ULONG *BytesRemaining, ULONG *BytesMapped);
-void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb);
-void __fastcall OHCD_fProgramInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint);
-void __fastcall OHCD_fProgramBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension);
-void __fastcall OHCD_fProgramControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension);
-LONG __fastcall OHCD_fQueueInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb);
-LONG __fastcall OHCD_fQueueBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb);
-LONG __fastcall OHCD_fQueueControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb);
+// Address: 0x001C3B1B
+// Status: matching
+extern "C" LONG __fastcall OHCD_fQueueTransferRequest(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
+{
+    OHCD_ENDPOINT *endpoint = (OHCD_ENDPOINT *)Urb->CommonTransfer.EndpointHandle;
+    LONG status;
+    KIRQL oldIrql;
+
+    Urb->CommonTransfer.Hca.HcdTDCount = OHCD_fGetTDsRequired(Urb, endpoint);
+    oldIrql = KeRaiseIrqlToDpcLevel();
+    endpoint->QueuedUrbCount++;
+    Urb->CommonTransfer.Hca.HcdUrbLink = NULL;
+    Urb->CommonTransfer.Hca.HcdUrbFlags = 2;
+    switch (endpoint->EndpointType) {
+    case 0:
+        status = OHCD_fQueueControlTransfer(DeviceExtension, Urb);
+        break;
+    case 2:
+        status = OHCD_fQueueBulkTransfer(DeviceExtension, Urb);
+        break;
+    case 3:
+        status = OHCD_fQueueInterruptTransfer(DeviceExtension, endpoint, Urb);
+        break;
+    default:
+        status = USBD_STATUS_REQUEST_FAILED;
+        goto failed;
+    }
+    if (status < 0) {
+failed:
+        Urb->CommonTransfer.Hca.HcdUrbFlags = 0;
+        endpoint->QueuedUrbCount--;
+    }
+    KeLowerIrql(oldIrql);
+    return status;
+}
+
+// Address: 0x001C3A70
+// Status: matching
+extern "C" LONG __fastcall OHCD_fQueueInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb)
+{
+    if (Urb->CommonTransfer.Hca.HcdTDCount > 3) {
+        return USBD_STATUS_TRANSFER_TOO_LONG;
+    }
+    if (Endpoint->PendingUrbTailP != NULL) {
+        Endpoint->PendingUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
+    } else {
+        Endpoint->PendingUrbHeadP = Urb;
+    }
+    Endpoint->PendingUrbTailP = Urb;
+    OHCD_fProgramInterruptTransfer(DeviceExtension, Endpoint);
+    return USBD_STATUS_PENDING;
+}
+
+// Address: 0x001C3983
+// Status: matching
+extern "C" void __fastcall OHCD_fProgramInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
+{
+    while (Endpoint->PendingUrbHeadP != NULL) {
+        URB *urb = Endpoint->PendingUrbHeadP;
+
+        if (Endpoint->TDInUseCount + urb->CommonTransfer.Hca.HcdTDCount > 3) {
+            break;
+        }
+        Endpoint->PendingUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
+        if (Endpoint->PendingUrbHeadP == NULL) {
+            Endpoint->PendingUrbTailP = NULL;
+        }
+        Endpoint->TDInUseCount += urb->CommonTransfer.Hca.HcdTDCount;
+        OHCD_fProgramTransfer(DeviceExtension, Endpoint, urb);
+    }
+}
+
+// Address: 0x001C3AA3
+// Status: matching
+extern "C" LONG __fastcall OHCD_fQueueBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
+{
+    if (Urb->CommonTransfer.Hca.HcdTDCount > OHCD_PoolGetBulkQuota()) {
+        return USBD_STATUS_TRANSFER_TOO_LONG;
+    }
+    if (DeviceExtension->BulkUrbHeadP != NULL) {
+        DeviceExtension->BulkUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
+    } else {
+        DeviceExtension->BulkUrbHeadP = Urb;
+    }
+    DeviceExtension->BulkUrbTailP = Urb;
+    OHCD_fProgramBulkTransfer(DeviceExtension);
+    return USBD_STATUS_PENDING;
+}
+
+// Address: 0x001C39D6
+// Status: matching
+// Programs queued bulk URBs while the bulk TD quota lasts.
+extern "C" void __fastcall OHCD_fProgramBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension)
+{
+    while (DeviceExtension->BulkUrbHeadP != NULL) {
+        URB *urb = DeviceExtension->BulkUrbHeadP;
+
+        if (!(BOOLEAN)OHCD_PoolDebitBulkTDQuota(urb->CommonTransfer.Hca.HcdTDCount)) {
+            break;
+        }
+        DeviceExtension->BulkUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
+        if (DeviceExtension->BulkUrbHeadP == NULL) {
+            DeviceExtension->BulkUrbTailP = NULL;
+        }
+        OHCD_fProgramTransfer(DeviceExtension, (OHCD_ENDPOINT *)urb->CommonTransfer.EndpointHandle, urb);
+    }
+}
+
+// Address: 0x001C3ADF
+// Status: matching
+extern "C" LONG __fastcall OHCD_fQueueControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
+{
+    if (Urb->CommonTransfer.Hca.HcdTDCount > OHCD_PoolGetControlQuota()) {
+        return USBD_STATUS_TRANSFER_TOO_LONG;
+    }
+    if (DeviceExtension->ControlUrbHeadP != NULL) {
+        DeviceExtension->ControlUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
+    } else {
+        DeviceExtension->ControlUrbHeadP = Urb;
+    }
+    DeviceExtension->ControlUrbTailP = Urb;
+    OHCD_fProgramControlTransfer(DeviceExtension);
+    return USBD_STATUS_PENDING;
+}
+
+// Address: 0x001C3A23
+// Status: matching
+// Programs queued control URBs while the control TD quota lasts.
+extern "C" void __fastcall OHCD_fProgramControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension)
+{
+    while (DeviceExtension->ControlUrbHeadP != NULL) {
+        URB *urb = DeviceExtension->ControlUrbHeadP;
+
+        if (!(BOOLEAN)OHCD_PoolDebitControlTDQuota(urb->CommonTransfer.Hca.HcdTDCount)) {
+            break;
+        }
+        DeviceExtension->ControlUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
+        if (DeviceExtension->ControlUrbHeadP == NULL) {
+            DeviceExtension->ControlUrbTailP = NULL;
+        }
+        OHCD_fProgramTransfer(DeviceExtension, (OHCD_ENDPOINT *)urb->CommonTransfer.EndpointHandle, urb);
+    }
 }
 
 // Address: 0x001C35BA
 // Status: matching
-// The free list head is dereferenced without a NULL check (original defect).
-extern "C" __inline OHCD_TRANSFER_DESCRIPTOR *__stdcall OHCD_PoolAllocateTD(UCHAR HostControllerNumber)
-{
-    OHCD_TRANSFER_DESCRIPTOR *td = OHCD_GlobalPool.FreeTDs;
-
-    if (td != NULL) {
-        OHCD_GlobalPool.FreeTDs = td->NextFree;
-    }
-    td->HcTransferDescriptor.Format = 0;
-    td->HostControllerNumber = HostControllerNumber;
-    return td;
-}
+// Symbol: _OHCD_PoolAllocateTD@4
 
 // Address: 0x001C35DA
 // Status: matching
-extern "C" __inline BOOL __stdcall OHCD_PoolDebitControlTDQuota(USHORT Count)
-{
-    if (OHCD_GlobalPool.ControlQuotaRemaining < Count) {
-        return FALSE;
-    }
-    OHCD_GlobalPool.ControlQuotaRemaining -= Count;
-    return TRUE;
-}
+// Symbol: _OHCD_PoolDebitControlTDQuota@4
 
 // Address: 0x001C35F9
 // Status: matching
-extern "C" __inline BOOL __stdcall OHCD_PoolDebitBulkTDQuota(USHORT Count)
-{
-    if (OHCD_GlobalPool.BulkQuotaRemaining < Count) {
-        return FALSE;
-    }
-    OHCD_GlobalPool.BulkQuotaRemaining -= Count;
-    return TRUE;
-}
+// Symbol: _OHCD_PoolDebitBulkTDQuota@4
 
 // Address: 0x001C3618
 // Status: matching
@@ -89,22 +188,6 @@ extern "C" USHORT __fastcall OHCD_fGetTDsRequired(URB *Urb, OHCD_ENDPOINT *Endpo
         numTDsRequired += 3;
     }
     return numTDsRequired;
-}
-
-
-// Address: 0x001C364B
-// Status: matching
-extern "C" ULONG __fastcall OHCD_fMapTransfer(PVOID *CurrentVa, ULONG *BytesRemaining, ULONG *BytesMapped)
-{
-    ULONG physical = MmGetPhysicalAddress(*CurrentVa);
-
-    *BytesMapped = 0x1000 - ((ULONG)*CurrentVa & 0xFFF);
-    if (*BytesMapped > *BytesRemaining) {
-        *BytesMapped = *BytesRemaining;
-    }
-    *BytesRemaining -= *BytesMapped;
-    *CurrentVa = (UCHAR *)*CurrentVa + *BytesMapped;
-    return physical;
 }
 
 // Address: 0x001C3685
@@ -135,7 +218,7 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
     Endpoint->ProgrammedUrbCount++;
     Urb->CommonTransfer.Hca.HcdUrbFlags = (Urb->CommonTransfer.Hca.HcdUrbFlags & ~2) | 4;
     if (Endpoint->HcEndpointDescriptor.TailP != 0) {
-        td = (OHCD_TRANSFER_DESCRIPTOR *)(Endpoint->HcEndpointDescriptor.TailP + OHCD_GlobalPool.VirtualToPhysical);
+        td = OHCD_PoolTDFromPhysicalAddress(Endpoint->HcEndpointDescriptor.TailP);
     } else {
         td = OHCD_PoolAllocateTD(hostControllerNumber);
         Endpoint->HcEndpointDescriptor.HeadPHaltCarry = (td->PhysicalAddress & ~0xF) | (Endpoint->HcEndpointDescriptor.HeadPHaltCarry & 0xF);
@@ -257,148 +340,17 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
     }
 }
 
-
-
-// Address: 0x001C3983
+// Address: 0x001C364B
 // Status: matching
-extern "C" void __fastcall OHCD_fProgramInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
+extern "C" ULONG __fastcall OHCD_fMapTransfer(PVOID *CurrentVa, ULONG *BytesRemaining, ULONG *BytesMapped)
 {
-    while (Endpoint->PendingUrbHeadP != NULL) {
-        URB *urb = Endpoint->PendingUrbHeadP;
+    ULONG physical = MmGetPhysicalAddress(*CurrentVa);
 
-        if (Endpoint->TDInUseCount + urb->CommonTransfer.Hca.HcdTDCount > 3) {
-            break;
-        }
-        Endpoint->PendingUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
-        if (Endpoint->PendingUrbHeadP == NULL) {
-            Endpoint->PendingUrbTailP = NULL;
-        }
-        Endpoint->TDInUseCount += urb->CommonTransfer.Hca.HcdTDCount;
-        OHCD_fProgramTransfer(DeviceExtension, Endpoint, urb);
+    *BytesMapped = 0x1000 - ((ULONG)*CurrentVa & 0xFFF);
+    if (*BytesMapped > *BytesRemaining) {
+        *BytesMapped = *BytesRemaining;
     }
-}
-
-// Address: 0x001C39D6
-// Status: matching
-// Programs queued bulk URBs while the bulk TD quota lasts.
-extern "C" void __fastcall OHCD_fProgramBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension)
-{
-    while (DeviceExtension->BulkUrbHeadP != NULL) {
-        URB *urb = DeviceExtension->BulkUrbHeadP;
-
-        if (!(BOOLEAN)OHCD_PoolDebitBulkTDQuota(urb->CommonTransfer.Hca.HcdTDCount)) {
-            break;
-        }
-        DeviceExtension->BulkUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
-        if (DeviceExtension->BulkUrbHeadP == NULL) {
-            DeviceExtension->BulkUrbTailP = NULL;
-        }
-        OHCD_fProgramTransfer(DeviceExtension, (OHCD_ENDPOINT *)urb->CommonTransfer.EndpointHandle, urb);
-    }
-}
-
-// Address: 0x001C3A23
-// Status: matching
-// Programs queued control URBs while the control TD quota lasts.
-extern "C" void __fastcall OHCD_fProgramControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension)
-{
-    while (DeviceExtension->ControlUrbHeadP != NULL) {
-        URB *urb = DeviceExtension->ControlUrbHeadP;
-
-        if (!(BOOLEAN)OHCD_PoolDebitControlTDQuota(urb->CommonTransfer.Hca.HcdTDCount)) {
-            break;
-        }
-        DeviceExtension->ControlUrbHeadP = urb->CommonTransfer.Hca.HcdUrbLink;
-        if (DeviceExtension->ControlUrbHeadP == NULL) {
-            DeviceExtension->ControlUrbTailP = NULL;
-        }
-        OHCD_fProgramTransfer(DeviceExtension, (OHCD_ENDPOINT *)urb->CommonTransfer.EndpointHandle, urb);
-    }
-}
-
-// Address: 0x001C3A70
-// Status: matching
-extern "C" LONG __fastcall OHCD_fQueueInterruptTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint, URB *Urb)
-{
-    if (Urb->CommonTransfer.Hca.HcdTDCount > 3) {
-        return 0x80000500;
-    }
-    if (Endpoint->PendingUrbTailP != NULL) {
-        Endpoint->PendingUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
-    } else {
-        Endpoint->PendingUrbHeadP = Urb;
-    }
-    Endpoint->PendingUrbTailP = Urb;
-    OHCD_fProgramInterruptTransfer(DeviceExtension, Endpoint);
-    return 0x40000000;
-}
-
-// Address: 0x001C3AA3
-// Status: matching
-extern "C" LONG __fastcall OHCD_fQueueBulkTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
-{
-    if (Urb->CommonTransfer.Hca.HcdTDCount > OHCD_GlobalPool.BulkQuota) {
-        return 0x80000500;
-    }
-    if (DeviceExtension->BulkUrbHeadP != NULL) {
-        DeviceExtension->BulkUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
-    } else {
-        DeviceExtension->BulkUrbHeadP = Urb;
-    }
-    DeviceExtension->BulkUrbTailP = Urb;
-    OHCD_fProgramBulkTransfer(DeviceExtension);
-    return 0x40000000;
-}
-
-// Address: 0x001C3ADF
-// Status: matching
-extern "C" LONG __fastcall OHCD_fQueueControlTransfer(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
-{
-    if (Urb->CommonTransfer.Hca.HcdTDCount > OHCD_GlobalPool.ControlQuota) {
-        return 0x80000500;
-    }
-    if (DeviceExtension->ControlUrbHeadP != NULL) {
-        DeviceExtension->ControlUrbTailP->CommonTransfer.Hca.HcdUrbLink = Urb;
-    } else {
-        DeviceExtension->ControlUrbHeadP = Urb;
-    }
-    DeviceExtension->ControlUrbTailP = Urb;
-    OHCD_fProgramControlTransfer(DeviceExtension);
-    return 0x40000000;
-}
-
-// Address: 0x001C3B1B
-// Status: matching
-extern "C" LONG __fastcall OHCD_fQueueTransferRequest(OHCD_DEVICE_EXTENSION *DeviceExtension, URB *Urb)
-{
-    OHCD_ENDPOINT *endpoint = (OHCD_ENDPOINT *)Urb->CommonTransfer.EndpointHandle;
-    LONG status;
-    KIRQL oldIrql;
-
-    Urb->CommonTransfer.Hca.HcdTDCount = OHCD_fGetTDsRequired(Urb, endpoint);
-    oldIrql = KeRaiseIrqlToDpcLevel();
-    endpoint->QueuedUrbCount++;
-    Urb->CommonTransfer.Hca.HcdUrbLink = NULL;
-    Urb->CommonTransfer.Hca.HcdUrbFlags = 2;
-    switch (endpoint->EndpointType) {
-    case 0:
-        status = OHCD_fQueueControlTransfer(DeviceExtension, Urb);
-        break;
-    case 2:
-        status = OHCD_fQueueBulkTransfer(DeviceExtension, Urb);
-        break;
-    case 3:
-        status = OHCD_fQueueInterruptTransfer(DeviceExtension, endpoint, Urb);
-        break;
-    default:
-        status = 0x80000600;
-        goto failed;
-    }
-    if (status < 0) {
-failed:
-        Urb->CommonTransfer.Hca.HcdUrbFlags = 0;
-        endpoint->QueuedUrbCount--;
-    }
-    KfLowerIrql(oldIrql);
-    return status;
+    *BytesRemaining -= *BytesMapped;
+    *CurrentVa = (UCHAR *)*CurrentVa + *BytesMapped;
+    return physical;
 }

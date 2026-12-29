@@ -193,12 +193,12 @@ code does. What is left:
 ## The library files against the libraries' objects
 
 The XDK 4361 libraries' objects record, for every function, the file and line it was written at, and for every name,
-whether it is the file's own ([The XDK's libraries](#the-xdks-libraries)). One file is written from them so far,
-`src/XDK/DSound/epdsp.cpp`. They settle what the image can't: which tables are the file's own, which functions are
+whether it is the file's own ([The XDK's libraries](#the-xdks-libraries)). `src/XDK/Usb` is written from them,
+and `src/XDK/DSound/epdsp.cpp`. They settle what the image can't: which tables are the file's own, which functions are
 defined in the class and which in the `.cpp`, their access, and the order they were written in. With the data where the
 original had it, a size the code returns can be written as the sum it is (AC3GetTotalScratchSize).
 
-- Every other file of `src/XDK` (DSound, D3D, Xapi, Usb, Xpp, XGraphics, CRT) is unchecked. For each, our object's
+- Every other file of `src/XDK` (DSound, D3D, Xapi, Xpp, XGraphics, CRT) is unchecked. For each, our object's
   symbol table is compared with the member's (names, order, static or external, and the access and convention in the
   decorated names), and the functions are put in the order of the member's line records, in the header or the `.cpp`
   as recorded. What the library has and the image disagrees with belongs to the later revision and stays out.

@@ -2,91 +2,11 @@
    Layouts from the XDK 4361 debug library CodeView types. */
 #ifndef JSRF_MU_H
 #define JSRF_MU_H
-#include "usb.h"
+#include "usbd.h"
 
-typedef struct _IRP IRP, *PIRP;
-typedef struct _DRIVER_OBJECT DRIVER_OBJECT;
-typedef struct _DEVICE_OBJECT DEVICE_OBJECT;
 typedef struct _MU_DEVICE_EXTENSION MU_DEVICE_EXTENSION, *PMU_DEVICE_EXTENSION;
-typedef struct _STRING { USHORT Length; USHORT MaximumLength; char *Buffer; } STRING, ANSI_STRING;
-typedef struct _KDEVICE_QUEUE { short Type; UCHAR Size; UCHAR Busy; LIST_ENTRY DeviceListHead; } KDEVICE_QUEUE;
-struct _DEVICE_OBJECT {
-    short Type; USHORT Size; LONG ReferenceCount; DRIVER_OBJECT *DriverObject; DEVICE_OBJECT *MountedOrSelfDevice;
-    IRP *CurrentIrp; ULONG Flags; PVOID DeviceExtension; UCHAR DeviceType; UCHAR StartIoFlags; char StackSize;
-    UCHAR DeletePending; ULONG SectorSize; ULONG AlignmentRequirement; KDEVICE_QUEUE DeviceQueue; KEVENT DeviceLock;
-    ULONG StartIoKey;
-};
-struct _DRIVER_OBJECT {
-    void (__stdcall *DriverStartIo)(DEVICE_OBJECT *, IRP *);
-    void (__stdcall *DriverDeleteDevice)(DEVICE_OBJECT *);
-    LONG (__stdcall *DriverDismountVolume)(DEVICE_OBJECT *);
-    LONG (__stdcall *MajorFunction[14])(DEVICE_OBJECT *, IRP *);
-};
-typedef struct _DISK_GEOMETRY { LARGE_INTEGER Cylinders; ULONG MediaType; ULONG TracksPerCylinder; ULONG SectorsPerTrack; ULONG BytesPerSector; } DISK_GEOMETRY, *PDISK_GEOMETRY;
-typedef struct _PARTITION_INFORMATION {
-    LARGE_INTEGER StartingOffset;
-    LARGE_INTEGER PartitionLength;
-    ULONG HiddenSectors;
-    ULONG PartitionNumber;
-    UCHAR PartitionType;
-    BOOLEAN BootIndicator;
-    BOOLEAN RecognizedPartition;
-    BOOLEAN RewritePartition;
-} PARTITION_INFORMATION, *PPARTITION_INFORMATION;
-typedef struct _VERIFY_INFORMATION { LARGE_INTEGER StartingOffset; ULONG Length; } VERIFY_INFORMATION, *PVERIFY_INFORMATION;
 
-#define IOCTL_DISK_GET_DRIVE_GEOMETRY 0x00070000
-#define IOCTL_DISK_GET_PARTITION_INFO 0x00074004
-#define IOCTL_DISK_VERIFY 0x00070014
-
-#define STATUS_SUCCESS ((NTSTATUS)0x00000000L)
-#define STATUS_PENDING ((NTSTATUS)0x00000103L)
-#define STATUS_DATA_ERROR ((NTSTATUS)0xC000003EL)
-#define NT_SUCCESS(Status) ((NTSTATUS)(Status) >= 0)
-#define STATUS_INVALID_DEVICE_REQUEST ((NTSTATUS)0xC0000010L)
-#define STATUS_INVALID_PARAMETER ((NTSTATUS)0xC000000DL)
-#define STATUS_INSUFFICIENT_RESOURCES ((NTSTATUS)0xC000009AL)
-#define STATUS_DEVICE_NOT_CONNECTED ((NTSTATUS)0xC000009DL)
-#define STATUS_UNRECOGNIZED_MEDIA ((NTSTATUS)0xC000014FL)
-#define STATUS_REQUEST_ABORTED ((NTSTATUS)0xC0000240L)
-#define IO_NO_INCREMENT 0
-
-#define IRP_MJ_READ                     0x02
-#define IRP_MJ_WRITE                    0x03
-#define IRP_MJ_DEVICE_CONTROL           0x0a
-#define SL_PENDING_RETURNED             0x01
-#define SL_FSCACHE_REQUEST              0x80
-#define FixedMedia 12
-#define PAGE_READONLY 0x02
-#define PAGE_READWRITE 0x04
-
-/* Kernel I/O structures as used by the memory unit disk driver (4134 layouts). */
-#pragma pack(push, 4)
-typedef struct _IO_STACK_LOCATION {
-    UCHAR MajorFunction; UCHAR MinorFunction; UCHAR Flags; UCHAR Control;
-    union {
-        struct { ULONG Length; ULONG BufferOffset; LARGE_INTEGER ByteOffset; } Read;
-        struct { ULONG Length; ULONG BufferOffset; LARGE_INTEGER ByteOffset; } Write;
-        struct { ULONG OutputBufferLength; PVOID InputBuffer; ULONG InputBufferLength; ULONG IoControlCode; } DeviceIoControl;
-    } Parameters;
-    DEVICE_OBJECT *DeviceObject;
-    PVOID FileObject;
-    PVOID CompletionRoutine;
-    PVOID Context;
-} IO_STACK_LOCATION, *PIO_STACK_LOCATION;
-#pragma pack(pop)
-struct _IRP {
-    short Type; USHORT Size; ULONG Flags; LIST_ENTRY ThreadListEntry;
-    struct { LONG Status; ULONG Information; } IoStatus;
-    char StackCount; char CurrentLocation; UCHAR PendingReturned; UCHAR Cancel;
-    PVOID UserIosb; PVOID UserEvent; ULONGLONG Overlay;
-    PVOID UserBuffer; PVOID SegmentArray; ULONG LockedBufferLength;
-    struct {
-        ULONG DriverContext[5]; PVOID Thread; LIST_ENTRY ListEntry; IO_STACK_LOCATION *CurrentStackLocation; PVOID OriginalFileObject;
-    } Tail;
-};
 typedef struct _READ_CAPACITY_DATA { ULONG LogicalBlockAddress; USHORT LogicalBlocksPerMediaBlock; USHORT BytesPerLogicalBlock; } READ_CAPACITY_DATA, *PREAD_CAPACITY_DATA;
-#define NT_ERROR(Status) (((ULONG)(Status) >> 30) == 3)
 
 #pragma pack(push, 1)
 /* scsi.h's command descriptor block: the form the memory unit uses. */
@@ -141,9 +61,10 @@ typedef struct _MU_INSTANCE {
     IUsbDevice *Device; UCHAR InterfaceNumber; UCHAR BulkInEndpointAddress; UCHAR BulkOutEndpointAddress; UCHAR AddRemoveCount;
     MU_DEVICE_EXTENSION *DeviceExtension;
 } MU_INSTANCE;
+typedef VOID (__stdcall *PFMU_IO_COMPLETION)(PMU_DEVICE_EXTENSION DeviceExtension, NTSTATUS Status);
 typedef struct _MU_REQUEST_BLOCK {
     UCHAR *DataBuffer; ULONG TransferLength;
-    void (__stdcall *CompletionRoutine)(MU_DEVICE_EXTENSION *, LONG);
+    PFMU_IO_COMPLETION CompletionRoutine;
     USHORT TimeOutValue; UCHAR Retries; UCHAR Flags; ULONG UserStartOffset; ULONG UserEndOffset;
     CBW Cbw; CSW Csw;
     union { LONG FailedStatus; ULONG BytesSubmitted; };
@@ -228,34 +149,77 @@ extern MU_DRIVER_EXTENSION MU_DriverExtension;
    0x40000 default, bulk-in and bulk-out endpoint open. Mrb.Flags and DeviceFlags
    0x100/0x200/0x400: timeout armed, URB and secondary URB submitted. */
 
-extern "C" {
-__declspec(dllimport) PVOID __stdcall ExAllocatePool(ULONG NumberOfBytes);
-__declspec(dllimport) void __stdcall ExFreePool(PVOID Pointer);
-__declspec(dllimport) void __fastcall IofCompleteRequest(IRP *Irp, char PriorityBoost);
-__declspec(dllimport) void __stdcall IoStartNextPacket(DEVICE_OBJECT *DeviceObject);
-#define IoCompleteRequest(a, b) IofCompleteRequest(a, b)
-#define IoGetCurrentIrpStackLocation(Irp) ((Irp)->Tail.CurrentStackLocation)
-#define IoMarkIrpPending(Irp) (IoGetCurrentIrpStackLocation((Irp))->Control |= SL_PENDING_RETURNED)
 #define MU_COMPLETE_REQUEST(DeviceExtension, Irp, PriorityBoost) IoCompleteRequest((Irp), (PriorityBoost))
-__declspec(dllimport) void __stdcall IoStartPacket(DEVICE_OBJECT *DeviceObject, IRP *Irp, ULONG *Key);
-__declspec(dllimport) void __stdcall IoMarkIrpMustComplete(IRP *Irp);
-__declspec(dllimport) ULONG __stdcall MmQueryAddressProtect(PVOID VirtualAddress);
-__declspec(dllimport) void __stdcall MmSetAddressProtect(PVOID BaseAddress, ULONG NumberOfBytes, ULONG NewProtect);
-__declspec(dllimport) BOOLEAN __stdcall HalIsResetOrShutdownPending(void);
-__declspec(dllimport) KIRQL __stdcall KeRaiseIrqlToDpcLevel(void);
-__declspec(dllimport) void __fastcall KfLowerIrql(KIRQL NewIrql);
-__declspec(dllimport) void __stdcall KeInitializeDpc(KDPC *Dpc, void (__stdcall *DeferredRoutine)(KDPC *, PVOID, PVOID, PVOID), PVOID DeferredContext);
-__declspec(dllimport) void __stdcall KeInitializeTimerEx(KTIMER *Timer, ULONG Type);
-__declspec(dllimport) LONG __stdcall KeSetEvent(KEVENT *Event, LONG Increment, BOOLEAN Wait);
-__declspec(dllimport) LONG __stdcall KeWaitForSingleObject(PVOID Object, ULONG WaitReason, ULONG WaitMode, BOOLEAN Alertable, LARGE_INTEGER *Timeout);
-int __cdecl sprintf(char *buffer, const char *format, ...);
-}
+
 void __fastcall MU_fStartMrb(MU_DEVICE_EXTENSION *DeviceExtension);
 MU_DEVICE_EXTENSION *__stdcall MU_AcquireDeviceObject(void);
 void __stdcall MU_ReleaseDeviceObject(MU_DEVICE_EXTENSION *DeviceExtension);
 void __stdcall MU_MrbTimeout(KDPC *Dpc, PVOID DeferredContext, PVOID SystemArgument1, PVOID SystemArgument2);
 void __stdcall MU_CloseEndpointCompletion(URB *Urb, PVOID Context);
 void __fastcall MU_fCloseEndpoints(MU_DEVICE_EXTENSION *DeviceExtension);
+void __stdcall MU_StartIo(PDEVICE_OBJECT DeviceObject, PIRP Irp);
+NTSTATUS __stdcall MU_InternalIo(PDEVICE_OBJECT DeviceObject, PIRP Irp);
 extern "C" void __stdcall MU_CloseDeviceObject(ULONG Port, ULONG Slot);
+extern "C" NTSTATUS __stdcall MU_CreateDeviceObject(ULONG Port, ULONG Slot, PSTRING DeviceName);
+
+/* The number of the lowest bit that is set. */
+template <class T> UCHAR WhichBit(T data)
+{
+    UCHAR bit;
+    T mask;
+
+    for (bit = 0, mask = 1; bit < sizeof(T) * 8; bit++, mask <<= 1) {
+        if (data & mask) {
+            break;
+        }
+    }
+    return bit;
+}
+
+template <class T> BOOL IsPowerOf2(T data)
+{
+    return data > 1 && (data & (data - 1)) == 0;
+}
+
+__inline ULONG __stdcall ReverseEndian(ULONG Data)
+{
+    ULONG RetData;
+
+    ((PUCHAR)&RetData)[0] = ((PUCHAR)&Data)[3];
+    ((PUCHAR)&RetData)[1] = ((PUCHAR)&Data)[2];
+    ((PUCHAR)&RetData)[2] = ((PUCHAR)&Data)[1];
+    ((PUCHAR)&RetData)[3] = ((PUCHAR)&Data)[0];
+    return RetData;
+}
+
+__inline USHORT __stdcall ReverseEndian(USHORT Data)
+{
+    USHORT RetData;
+
+    ((PUCHAR)&RetData)[0] = ((PUCHAR)&Data)[1];
+    ((PUCHAR)&RetData)[1] = ((PUCHAR)&Data)[0];
+    return RetData;
+}
+
+/* The pool of device extensions, a list of the free ones. */
+__inline MU_DEVICE_EXTENSION *__stdcall MU_AcquireDeviceObject(void)
+{
+    MU_DEVICE_EXTENSION *deviceExtension = MU_DriverExtension.DeviceObjectFreeList;
+
+    if (deviceExtension != NULL) {
+        MU_DriverExtension.DeviceObjectFreeList = deviceExtension->NextFree;
+        deviceExtension->DeviceFlags = 0;
+        deviceExtension->NextFree = NULL;
+    }
+    return deviceExtension;
+}
+
+__inline void __stdcall MU_ReleaseDeviceObject(MU_DEVICE_EXTENSION *DeviceExtension)
+{
+    memset(&DeviceExtension->PendingIrp, 0, 0x160);
+    DeviceExtension->DeviceFlags = 4;
+    DeviceExtension->NextFree = MU_DriverExtension.DeviceObjectFreeList;
+    MU_DriverExtension.DeviceObjectFreeList = DeviceExtension;
+}
 
 #endif

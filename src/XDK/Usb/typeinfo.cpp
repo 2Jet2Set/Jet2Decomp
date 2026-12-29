@@ -1,13 +1,9 @@
-// CompileFlags: /O1giy /Ob1 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* xapilib typeinfo: what the XID class driver knows of each device type, its report sizes with their
    default values and its polling parameters. Data only; the section starts on the eight byte boundary
    the type table needs, right after the data of xid.cpp. */
 #include "segments.h"
 #include "xid.h"
-
-void __fastcall XID_ProcessGamepadData(XID_OPEN_DEVICE *OpenDevice);
-void __fastcall XID_ProcessNewKeyboardData(XID_OPEN_DEVICE *OpenDevice);
-void __fastcall XID_ProcessIRRemoteData(XID_OPEN_DEVICE *OpenDevice);
 
 #pragma data_seg(".XPP$Data")
 // Address: 0x001BC8D0

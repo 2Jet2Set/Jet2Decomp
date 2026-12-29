@@ -1,29 +1,73 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* USBD usbdev.c: IUsbDevice request submission, default endpoint sharing among the
    interfaces of a composite device, child links, status translation and the
    external (front panel) port number.
    Hand decompiled from the 4134 XBE; names and signatures from the XDK 4361 debug
    library. */
 #include "segments.h"
-#include "usb.h"
-
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-typedef struct _XBOX_HARDWARE_INFO { ULONG Flags; UCHAR GpuRevision; UCHAR McpRevision; UCHAR reserved[2]; } XBOX_HARDWARE_INFO;
-
-extern "C" {
-__declspec(dllimport) XBOX_HARDWARE_INFO XboxHardwareInfo;
-__declspec(dllimport) LONG __stdcall KeSetEvent(KEVENT *Event, LONG Increment, BOOLEAN Wait);
-__declspec(dllimport) LONG __stdcall KeWaitForSingleObject(PVOID Object, int WaitReason, char WaitMode, BOOLEAN Alertable, LARGE_INTEGER *Timeout);
-LONG __stdcall HCD_SubmitRequest(PVOID HcdExtension, URB *Urb);
-LONG __stdcall HCD_CancelRequest(PVOID HcdExtension, URB *Urb);
-VOID __stdcall USBD_CompleteRequest(URB *Urb);
-}
-
+#include "usbd.h"
 
 // Folded with 0x001BDF3C (xid.cpp's XID_SyncComplete) by identical-code folding
 void __stdcall USBD_SubmitSynchronousRequestComplete(URB *Urb, KEVENT *Event)
 {
-    KeSetEvent(Event, 0, FALSE);
+    KeSetEvent(Event, IO_NO_INCREMENT, FALSE);
+}
+
+// Address: 0x001C07BE
+// Status: matching
+LONG IUsbDevice::SubmitRequest(URB *Urb)
+{
+    UCHAR block = FALSE;
+    KEVENT SyncEvent;
+    LONG status;
+
+    if ((Urb->Header.Function & URB_FUNCTION_ASYNCHRONOUS) && Urb->Header.CompleteProc == NULL) {
+        block = TRUE;
+        SyncEvent.Header.Type = 0;
+        SyncEvent.Header.Size = 4;
+        SyncEvent.Header.SignalState = 0;
+        SyncEvent.Header.WaitListHead.Flink = SyncEvent.Header.WaitListHead.Blink = &SyncEvent.Header.WaitListHead;
+        Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_SubmitSynchronousRequestComplete;
+        Urb->Header.CompleteContext = &SyncEvent;
+    }
+    switch (Urb->Header.Function) {
+    case 2:
+        Urb->OpenEndpoint.FunctionAddress = m_Address;
+        Urb->OpenEndpoint.DataToggleBits = &m_DataToggleBits;
+        Urb->OpenEndpoint.LowSpeed = GetLowSpeed();
+        break;
+    case 9:
+        Urb->IsochOpenEndpoint.FunctionAddress = m_Address;
+        break;
+    case URB_FUNCTION_CONTROL_TRANSFER:
+        if (Urb->ControlTransfer.EndpointHandle == NULL) {
+            Urb->ControlTransfer.EndpointHandle = m_DefaultEndpoint;
+        }
+        if (Urb->ControlTransfer.SetupPacket.bRequest == 9) {
+            m_DataToggleBits = 0;
+        }
+        break;
+    case URB_FUNCTION_CLOSE_ENDPOINT:
+        Urb->CloseEndpoint.DataToggleBits = &m_DataToggleBits;
+        break;
+    case URB_FUNCTION_OPEN_DEFAULT_ENDPOINT:
+        status = OpenDefaultEndpoint(Urb);
+        goto done;
+    case URB_FUNCTION_CLOSE_DEFAULT_ENDPOINT:
+        status = CloseDefaultEndpoint(Urb);
+        goto done;
+    }
+    status = HCD_SubmitRequest(m_HostController->HcdExtension, Urb);
+done:
+    if (block) {
+        if ((status & 0xC0000000) == 0x40000000) {
+            KeWaitForSingleObject(&SyncEvent, Executive, KernelMode, FALSE, NULL);
+            status = Urb->Header.Status;
+        }
+        Urb->Header.CompleteProc = NULL;
+        Urb->Header.CompleteContext = NULL;
+    }
+    return status;
 }
 
 // Address: 0x001C0404
@@ -50,6 +94,17 @@ void *IUsbDevice::SetExtension(void *Extension)
     return old;
 }
 
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's usbdev.obj).
+UCHAR IUsbDevice::IsHardwareConnected() const
+{
+    const IUsbDevice *device = this;
+
+    if (m_Type == UDN_TYPE_INTERFACE) {
+        device = GetParent();
+    }
+    return device->GetParent() ? TRUE : FALSE;
+}
+
 // Address: 0x001C0428
 // Status: matching
 UCHAR IUsbDevice::GetInterfaceNumber() const
@@ -74,41 +129,41 @@ ULONG __stdcall IUsbDevice::Win32FromUsbdStatus(LONG UsbdStatus)
 
     switch (UsbdStatus) {
     default:
-        result = 0x1F;
+        result = ERROR_GEN_FAILURE;
         break;
-    case (LONG)0xC000000F:
-        result = 0x4C7;
+    case USBD_STATUS_CANCELED:
+        result = ERROR_CANCELLED;
         break;
-    case (LONG)0x80000000:
-    case (LONG)0xC0000000:
-    case (LONG)0xC0000001:
-    case (LONG)0xC0000002:
-    case (LONG)0xC0000003:
-    case (LONG)0xC0000004:
-    case (LONG)0xC0000005:
-    case (LONG)0xC0000006:
-    case (LONG)0xC0000007:
-    case (LONG)0xC0000008:
-    case (LONG)0xC0000009:
-    case (LONG)0xC000000A:
-    case (LONG)0xC000000B:
-    case (LONG)0xC000000C:
-    case (LONG)0xC000000D:
-    case (LONG)0xC000000E:
-    case (LONG)0xC0000010:
-        result = 0x45D;
+    case USBD_STATUS_ERROR:
+    case USBD_STATUS_HALTED:
+    case USBD_STATUS_CRC:
+    case USBD_STATUS_BTSTUFF:
+    case USBD_STATUS_DATA_TOGGLE_MISMATCH:
+    case USBD_STATUS_STALL_PID:
+    case USBD_STATUS_DEV_NOT_RESPONDING:
+    case USBD_STATUS_PID_CHECK_FAILURE:
+    case USBD_STATUS_UNEXPECTED_PID:
+    case USBD_STATUS_DATA_OVERRUN:
+    case USBD_STATUS_DATA_UNDERRUN:
+    case USBD_STATUS_RESERVED1:
+    case USBD_STATUS_RESERVED2:
+    case USBD_STATUS_BUFFER_OVERRUN:
+    case USBD_STATUS_BUFFER_UNDERRUN:
+    case USBD_STATUS_NOT_ACCESSED:
+    case USBD_STATUS_FIFO:
+        result = ERROR_IO_DEVICE;
         break;
-    case (LONG)0x80000100:
-        result = 0xE;
+    case USBD_STATUS_NO_MEMORY:
+        result = ERROR_OUTOFMEMORY;
         break;
-    case (LONG)0x80000800:
-        result = 0x5AA;
+    case USBD_STATUS_NO_BANDWIDTH:
+        result = ERROR_NO_SYSTEM_RESOURCES;
         break;
     case 0:
         result = 0;
         break;
-    case 0x40000000:
-        result = 0x3E5;
+    case USBD_STATUS_PENDING:
+        result = ERROR_IO_PENDING;
         break;
     }
     return result;
@@ -121,43 +176,55 @@ LONG __stdcall IUsbDevice::NtStatusFromUsbdStatus(LONG UsbdStatus)
     LONG result;
 
     switch (UsbdStatus) {
-    case (LONG)0xC000000F:
-        result = (LONG)0xC0000120;
+    case USBD_STATUS_CANCELED:
+        result = STATUS_CANCELLED;
         break;
-    case (LONG)0x80000000:
-    case (LONG)0xC0000000:
-    case (LONG)0xC0000001:
-    case (LONG)0xC0000002:
-    case (LONG)0xC0000003:
-    case (LONG)0xC0000004:
-    case (LONG)0xC0000005:
-    case (LONG)0xC0000006:
-    case (LONG)0xC0000007:
-    case (LONG)0xC0000008:
-    case (LONG)0xC0000009:
-    case (LONG)0xC000000A:
-    case (LONG)0xC000000B:
-    case (LONG)0xC000000C:
-    case (LONG)0xC000000D:
-    case (LONG)0xC000000E:
-    case (LONG)0xC0000010:
-        result = (LONG)0xC0000185;
+    case USBD_STATUS_ERROR:
+    case USBD_STATUS_HALTED:
+    case USBD_STATUS_CRC:
+    case USBD_STATUS_BTSTUFF:
+    case USBD_STATUS_DATA_TOGGLE_MISMATCH:
+    case USBD_STATUS_STALL_PID:
+    case USBD_STATUS_DEV_NOT_RESPONDING:
+    case USBD_STATUS_PID_CHECK_FAILURE:
+    case USBD_STATUS_UNEXPECTED_PID:
+    case USBD_STATUS_DATA_OVERRUN:
+    case USBD_STATUS_DATA_UNDERRUN:
+    case USBD_STATUS_RESERVED1:
+    case USBD_STATUS_RESERVED2:
+    case USBD_STATUS_BUFFER_OVERRUN:
+    case USBD_STATUS_BUFFER_UNDERRUN:
+    case USBD_STATUS_NOT_ACCESSED:
+    case USBD_STATUS_FIFO:
+        result = STATUS_IO_DEVICE_ERROR;
         break;
-    case (LONG)0x80000100:
-    case (LONG)0x80000800:
-        result = (LONG)0xC000009A;
+    case USBD_STATUS_NO_MEMORY:
+    case USBD_STATUS_NO_BANDWIDTH:
+        result = STATUS_INSUFFICIENT_RESOURCES;
         break;
     case 0:
         result = 0;
         break;
-    case 0x40000000:
-        result = 0x103;
+    case USBD_STATUS_PENDING:
+        result = STATUS_PENDING;
         break;
     default:
-        result = (LONG)0xC0000001;
+        result = STATUS_UNSUCCESSFUL;
         break;
     }
     return result;
+}
+
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's usbdev.obj).
+const USB_DEVICE_DESCRIPTOR8 *IUsbDevice::GetDeviceDescriptor() const
+{
+    return &g_DeviceTree.m_DeviceDescriptor;
+}
+
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's usbdev.obj).
+const USB_CONFIGURATION_DESCRIPTOR *IUsbDevice::GetConfigurationDescriptor() const
+{
+    return (USB_CONFIGURATION_DESCRIPTOR *)g_DeviceTree.m_ConfigurationDescriptorBuffer;
 }
 
 // Address: 0x001C0510
@@ -223,10 +290,10 @@ LONG IUsbDevice::OpenDefaultEndpoint(URB *Urb)
     Urb->OpenEndpoint.EndpointAddress = 0;
     Urb->OpenEndpoint.EndpointType = 0;
     Urb->OpenEndpoint.MaxPacketSize = m_MaxPacket0;
-    UCHAR lowSpeed = m_PortNumber >> 7;
+    UCHAR lowSpeed = GetLowSpeed();
     Urb->OpenEndpoint.DataToggleBits = NULL;
     Urb->OpenEndpoint.LowSpeed = lowSpeed;
-    Urb->Header.Function = 2;
+    Urb->Header.Function = URB_FUNCTION_OPEN_ENDPOINT;
     status = HCD_SubmitRequest(m_HostController->HcdExtension, Urb);
     if (status >= 0) {
         m_DefaultEndpoint = Urb->OpenEndpoint.EndpointHandle;
@@ -258,7 +325,7 @@ LONG IUsbDevice::CloseDefaultEndpoint(URB *Urb)
         GetParent()->m_DefaultEndpoint = NULL;
     }
     Urb->CloseEndpoint.DataToggleBits = NULL;
-    Urb->Header.Function = 0x43;
+    Urb->Header.Function = URB_FUNCTION_CLOSE_ENDPOINT;
     Urb->CloseEndpoint.EndpointHandle = endpoint;
     return HCD_SubmitRequest(m_HostController->HcdExtension, Urb);
 }
@@ -270,7 +337,7 @@ IUsbDevice *IUsbDevice::FindChild(UCHAR PortNumber) const
     IUsbDevice *child = GetFirstChild();
 
     while (child) {
-        if ((child->m_PortNumber & ~0x80) == (PortNumber & ~0x80)) {
+        if ((child->m_PortNumber & ~UDN_LOWSPEED_PORT) == (PortNumber & ~UDN_LOWSPEED_PORT)) {
             break;
         }
         child = child->GetSibling();
@@ -326,108 +393,18 @@ UCHAR IUsbDevice::RemoveChild(IUsbDevice *child)
     return moreChildren;
 }
 
-// Address: 0x001C0757
-// Status: matching
-void IUsbDevice::SetExternalPortWithoutHub(IUsbDevice **pParentArray, unsigned int DeviceIndex)
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's usbdev.obj).
+PNP_CLASS_ID IUsbDevice::GetClassId() const
 {
-    LONG port = (pParentArray[1]->m_PortNumber & 0x7F) - 1;
+    PNP_CLASS_ID classId;
 
-    m_ExternalPort = port;
-    if (port >= 4) {
-        m_ExternalPort = 0x20;
-        return;
-    }
-    m_ExternalPort = port ^ 2;
-    if (pParentArray[DeviceIndex]->m_Type == 1) {
-        if (DeviceIndex != 1) {
-            m_ExternalPort = 0x20;
-        }
-    } else if (DeviceIndex > 1) {
-        unsigned int hubPort = (pParentArray[2]->m_PortNumber & 0x7F) - 1;
-        if (hubPort > 3) {
-            m_ExternalPort = 0x20;
-        } else if (hubPort == 2) {
-            m_ExternalPort = (port ^ 2) + 0x10;
-        }
-    }
-}
-
-// Address: 0x001C07BE
-// Status: matching
-LONG IUsbDevice::SubmitRequest(URB *Urb)
-{
-    UCHAR block = FALSE;
-    KEVENT SyncEvent;
-    LONG status;
-
-    if ((Urb->Header.Function & 0x40) && Urb->Header.CompleteProc == NULL) {
-        block = TRUE;
-        SyncEvent.Header.Type = 0;
-        SyncEvent.Header.Size = 4;
-        SyncEvent.Header.SignalState = 0;
-        SyncEvent.Header.WaitListHead.Flink = SyncEvent.Header.WaitListHead.Blink = &SyncEvent.Header.WaitListHead;
-        Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBD_SubmitSynchronousRequestComplete;
-        Urb->Header.CompleteContext = &SyncEvent;
-    }
-    switch (Urb->Header.Function) {
-    case 2:
-        Urb->OpenEndpoint.FunctionAddress = m_Address;
-        Urb->OpenEndpoint.DataToggleBits = &m_DataToggleBits;
-        Urb->OpenEndpoint.LowSpeed = m_PortNumber >> 7;
-        break;
-    case 9:
-        Urb->IsochOpenEndpoint.FunctionAddress = m_Address;
-        break;
-    case 0x40:
-        if (Urb->ControlTransfer.EndpointHandle == NULL) {
-            Urb->ControlTransfer.EndpointHandle = m_DefaultEndpoint;
-        }
-        if (Urb->ControlTransfer.SetupPacket.bRequest == 9) {
-            m_DataToggleBits = 0;
-        }
-        break;
-    case 0x43:
-        Urb->CloseEndpoint.DataToggleBits = &m_DataToggleBits;
-        break;
-    case 0x82:
-        status = OpenDefaultEndpoint(Urb);
-        goto done;
-    case 0xC3:
-        status = CloseDefaultEndpoint(Urb);
-        goto done;
-    }
-    status = HCD_SubmitRequest(m_HostController->HcdExtension, Urb);
-done:
-    if (block) {
-        if ((status & 0xC0000000) == 0x40000000) {
-            KeWaitForSingleObject(&SyncEvent, 0, 0, 0, NULL);
-            status = Urb->Header.Status;
-        }
-        Urb->Header.CompleteProc = NULL;
-        Urb->Header.CompleteContext = NULL;
-    }
-    return status;
-}
-
-// Address: 0x001C08AB
-// Status: matching
-// The hub test is negated with the 0x20 store as its then-arm (BOOL form): VC7 then places that
-// block right after the second test, as the original does.
-void IUsbDevice::SetExternalPortWithHub(IUsbDevice **pParentArray, unsigned int DeviceIndex)
-{
-    IUsbDevice **top = &pParentArray[1];
-
-    BOOL external = !((*top)->m_Type == 1 && ((*top)->m_PortNumber & 0x7F) == 1);
-    if (external) {
-        m_ExternalPort = 0x20;
+    if (m_ClassSpecificType != 0xFF) {
+        classId = m_ClassDriver->ClassId;
+        classId.USB.bClassSpecificType = m_ClassSpecificType;
     } else {
-        if (DeviceIndex == 1) {
-            m_ExternalPort = 0;
-        } else {
-            *top = pParentArray[0];
-            SetExternalPortWithoutHub(top, DeviceIndex - 1);
-        }
+        classId.AsLong = -1;
     }
+    return classId;
 }
 
 // Address: 0x001C08ED
@@ -458,3 +435,49 @@ void IUsbDevice::SetExternalPort()
     }
 }
 
+// Address: 0x001C08AB
+// Status: matching
+// The hub test is negated with the 0x20 store as its then-arm (BOOL form): VC7 then places that
+// block right after the second test, as the original does.
+void IUsbDevice::SetExternalPortWithHub(IUsbDevice **pParentArray, unsigned int DeviceIndex)
+{
+    IUsbDevice **top = &pParentArray[1];
+
+    BOOL external = !((*top)->m_Type == 1 && (*top)->GetHubPort() == 1);
+    if (external) {
+        m_ExternalPort = 0x20;
+    } else {
+        if (DeviceIndex == 1) {
+            m_ExternalPort = 0;
+        } else {
+            *top = pParentArray[0];
+            SetExternalPortWithoutHub(top, DeviceIndex - 1);
+        }
+    }
+}
+
+// Address: 0x001C0757
+// Status: matching
+void IUsbDevice::SetExternalPortWithoutHub(IUsbDevice **pParentArray, unsigned int DeviceIndex)
+{
+    LONG port = pParentArray[1]->GetHubPort() - 1;
+
+    m_ExternalPort = port;
+    if (port >= 4) {
+        m_ExternalPort = 0x20;
+        return;
+    }
+    m_ExternalPort = port ^ 2;
+    if (pParentArray[DeviceIndex]->m_Type == 1) {
+        if (DeviceIndex != 1) {
+            m_ExternalPort = 0x20;
+        }
+    } else if (DeviceIndex > 1) {
+        unsigned int hubPort = pParentArray[2]->GetHubPort() - 1;
+        if (hubPort > 3) {
+            m_ExternalPort = 0x20;
+        } else if (hubPort == 2) {
+            m_ExternalPort = (port ^ 2) + 0x10;
+        }
+    }
+}

@@ -84,7 +84,9 @@ The compiler's front end hands the back end the function bodies in one order:
   sort for the whole image ([The fold](#the-fold)). Defined behind its caller, the caller waits for it instead.
 - Template instances sit at the end of the unit, in waves: first the members the unit's code names, then those their
   bodies use, and so on. Within a wave, each class's in-class members come in declaration order, then out-of-class
-  members and function templates by first use. `??_9` thunks come last.
+  members and function templates by first use. `??_9` thunks come last. The compiler gives a function template's
+  instance the name of a plain function (`?WhichBit@@YGEK@Z`), so in a library object a small select-any function
+  behind the first pass is a template, where the header's plain inline functions stand at the top (disk.cpp).
 - The two groups of adjustor thunks in CSoundSystem come out in an order set by the lengths of the paths given to the
   compiler, which is why every unit is built from the build drive
   ([The build drive](building.md#the-build-drive)).
@@ -116,7 +118,9 @@ The headers are Dinkumware 3.10; the older 3.09 set breaks matching functions in
    call order. A call that reaches a function already on the walk's stack holds nobody back. In a ring, the call let
    through is the one that closes the ring on that walk, decided by which function entering the ring is defined last.
    In 0x6FA70, `CCharacterGrid::SearchCellDir2` comes last, which lets through `SearchCellDir3`'s call to
-   `SearchNextRow`.
+   `SearchNextRow`. The callees of a function are taken in the order the unit declares them: in the USB stack's
+   tree.cpp, the calls of `AddComplete` in another order move nothing, and with `USBD_DeviceEnumNextPending` declared
+   ahead of `USBD_DeviceAbortEnum` most of the object comes out in another order.
 5. Without `/Gy`, the plain functions share one section where the first was compiled, and `??_G`, thunks and inline
    functions come out behind all of them. The units keep `/Gy`.
 
@@ -445,10 +449,12 @@ set.
   RemoveEntryList returns the entry and an empty list is seen from `RemoveEntryList(list.Flink)`. KeGetCurrentIrql is
   one public `__inline`, which XAPI's object defines first; 4361 has it static too, and with both static the
   `__AddRef` thunk is kept from mcpvoice.
-- **`.XPPCODE`** has its own array of about 220 entries. The body at 0x1BDF3C is xid.cpp's XID_SyncComplete, into which
-  usbdev's USBD_SubmitSynchronousRequestComplete folds. The linker keeps xid's copy once xid.cpp also has the
-  `__inline` XID_ClearEnumWatchdog, whose unreferenced copy the 4361 xid.obj has too. hub.cpp's data lands ahead of
-  typeinfo.cpp's in `.XPP$Data` by object order.
+- **`.XPPCODE`** has its own array of about 240 entries. The body at 0x1BDF3C is xid.cpp's XID_SyncComplete, into
+  which usbdev's USBD_SubmitSynchronousRequestComplete folds. The linker keeps xid's copy when the USB objects have
+  the inline functions and the unused members that the 4361 library's have: ohcd.h's pool functions, usbd.h's
+  accessors of IUsbDevice, the watchdog clears, the getters of usbdev and mu that nothing calls, and mountmu's two
+  public functions from a drive letter to a port and a slot. hub.cpp's data lands ahead of typeinfo.cpp's in
+  `.XPP$Data` by object order.
 
 ### Things the fold does that a model has to get right
 

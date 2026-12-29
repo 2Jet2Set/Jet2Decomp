@@ -1,16 +1,10 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* USBHUB hub.c: the USB hub class driver (device node state, port status handling,
    enumeration watchdog). Functions are in address order, as in the original object.
    Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
    4361 debug library. */
 #include "segments.h"
-#include "usb.h"
-
-extern "C" {
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-__declspec(dllimport) BOOLEAN __stdcall KeCancelTimer(KTIMER *Timer);
-__declspec(dllimport) BOOLEAN __stdcall KeSetTimer(KTIMER *Timer, LARGE_INTEGER DueTime, KDPC *Dpc);
-}
+#include "usbd.h"
 
 typedef struct _USBHUB_DEVICE_NODE {
     UCHAR InUse : 1; UCHAR RemovePending : 1; UCHAR PoweringPorts : 1; UCHAR NotResponding : 1; UCHAR Padding : 4;
@@ -29,34 +23,31 @@ typedef struct _USBHUB_INFO { USHORT NodeCount; USHORT NodesInUse; USBHUB_DEVICE
 
 extern USBHUB_ENUM_BLOCK GLOBAL_HubEnum;
 extern USBHUB_INFO GLOBAL_HubInfo;
-extern "C" __declspec(dllimport) void __stdcall KeInitializeTimerEx(KTIMER *Timer, ULONG Type);
+extern "C" void __stdcall USBHUB_Init(IUsbInit *Unused);
 void __stdcall USBHUB_WatchdogTimerProc(KDPC *Dpc, PVOID pvHubDevice, PVOID Unused1, PVOID Unused2);
 void __stdcall USBHUB_SetEnumWatchdog(ULONG dwReason);
+extern "C" void __stdcall USBHUB_AddDevice(IUsbDevice *HubDevice);
 void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_EnumHubStage2(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_EnumHubComplete(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_PoweringPorts(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_ChangeNotifyComplete(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_ClearInterruptStallComplete(URB *Urb, IUsbDevice *HubDevice);
-void __stdcall USBHUB_PortStatusChange2(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_PortStatusChange1(IUsbDevice *HubDevice);
+void __stdcall USBHUB_PortStatusChange2(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_HubStatusChange(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_ClearHubFeatureComplete(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_PortProcessChange(IUsbDevice *HubDevice);
 void __stdcall USBHUB_ClearPortFeatureComplete(URB *Urb, IUsbDevice *HubDevice);
-extern "C" void __stdcall USBHUB_AddDevice(IUsbDevice *HubDevice);
 extern "C" void __stdcall USBHUB_RemoveDevice(IUsbDevice *HubDevice);
 void __stdcall USBHUB_RemoveHubStage1(IUsbDevice *HubDevice);
 void __stdcall USBHUB_RemoveHubStage2(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_RemoveHubComplete(URB *Urb, IUsbDevice *HubDevice);
-void __stdcall USBHUB_DisableResetPort(IUsbDevice *HubDevice, UCHAR PortNumber, PVOID Context, UCHAR Disable);
 void __stdcall USBHUB_ResetComplete(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_DisableComplete(URB *Urb, IUsbDevice *HubDevice);
 void __stdcall USBHUB_RelatchPortSpeed(IUsbDevice *HubDevice);
-void __stdcall USBHUB_RelatchPortSpeedComplete(URB *Urb, IUsbDevice *HubDevice);
-extern "C" __declspec(dllimport) void __stdcall KeInitializeDpc(KDPC *Dpc, void (__stdcall *DeferredRoutine)(KDPC *, PVOID, PVOID, PVOID), PVOID DeferredContext);
 
-extern "C" void __stdcall USBHUB_Init(IUsbInit *Unused);
+void __stdcall USBHUB_RelatchPortSpeedComplete(URB *Urb, IUsbDevice *HubDevice);
 
 #pragma data_seg(".XPP$Data")
 // Address: 0x001BC970
@@ -83,7 +74,7 @@ extern "C" void __stdcall USBHUB_Init(IUsbInit *Unused)
 {
     GLOBAL_HubInfo.NodesInUse = 0;
     GLOBAL_HubInfo.NodeCount = 6;
-    KeInitializeTimerEx(&GLOBAL_HubEnum.WatchdogTimer, 0);
+    KeInitializeTimerEx(&GLOBAL_HubEnum.WatchdogTimer, NotificationTimer);
 }
 #pragma code_seg(".XPPCODE")
 
@@ -99,17 +90,17 @@ void __stdcall USBHUB_WatchdogTimerProc(KDPC *Dpc, PVOID pvHubDevice, PVOID Unus
         hubDevice->CancelRequest(&node->Urb);
         break;
     case 1:
-        hubDevice->ResetComplete((LONG)0x80000600, GLOBAL_HubEnum.ResetContext);
+        hubDevice->ResetComplete(USBD_STATUS_REQUEST_FAILED, GLOBAL_HubEnum.ResetContext);
         break;
     case 2:
-        hubDevice->DisableComplete((LONG)0x80000600, GLOBAL_HubEnum.ResetContext);
+        hubDevice->DisableComplete(USBD_STATUS_REQUEST_FAILED, GLOBAL_HubEnum.ResetContext);
         break;
     }
 }
 
 // Address: 0x001C16B5
 // Status: matching
-void __stdcall USBHUB_SetEnumWatchdog(ULONG dwReason)
+__inline void __stdcall USBHUB_SetEnumWatchdog(ULONG dwReason)
 {
     LARGE_INTEGER due;
 
@@ -119,6 +110,11 @@ void __stdcall USBHUB_SetEnumWatchdog(ULONG dwReason)
     }
     GLOBAL_HubEnum.WatchdogReason = dwReason;
     KeSetTimer(&GLOBAL_HubEnum.WatchdogTimer, due, &GLOBAL_HubEnum.WatchdogTimerDpc);
+}
+
+__inline void __stdcall USBHUB_ClearEnumWatchdog(void)
+{
+    KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
 }
 
 // Address: 0x001C213A
@@ -146,12 +142,12 @@ extern "C" void __stdcall USBHUB_AddDevice(IUsbDevice *HubDevice)
         node->NotResponding = FALSE;
         node->PortConnectedBitmap = 0;
         node->ErrorCount = 0;
-        node->Urb.Header.Length = 0x20;
-        node->Urb.Header.Function = 0x82;
+        node->Urb.Header.Length = sizeof(URB_OPEN_ENDPOINT);
+        node->Urb.Header.Function = URB_FUNCTION_OPEN_DEFAULT_ENDPOINT;
         node->Urb.Header.CompleteProc = NULL;
         HubDevice->SubmitRequest(&node->Urb);
-        node->Urb.Header.Length = 0x30;
-        node->Urb.Header.Function = 0x40;
+        node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+        node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
         node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_EnumHubStage1;
         node->Urb.Header.CompleteContext = HubDevice;
         node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -169,7 +165,7 @@ extern "C" void __stdcall USBHUB_AddDevice(IUsbDevice *HubDevice)
         USBHUB_SetEnumWatchdog(0);
         HubDevice->SubmitRequest(&node->Urb);
     } else {
-        HubDevice->AddComplete((LONG)0x80000100);
+        HubDevice->AddComplete(USBD_STATUS_NO_MEMORY);
     }
 }
 
@@ -184,7 +180,7 @@ void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice)
     ULONG offset;
     USB_ENDPOINT_DESCRIPTOR *endpoint;
 
-    KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+    USBHUB_ClearEnumWatchdog();
     if (Urb->Header.Status < 0) {
         USBHUB_RemoveHubStage2(Urb, HubDevice);
     } else {
@@ -200,8 +196,8 @@ void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice)
             node->InterruptEndpointMaxPacket = 4;
         }
         node->InterruptEndpointAddress = endpoint->bEndpointAddress;
-        Urb->Header.Length = 0x20;
-        Urb->Header.Function = 2;
+        Urb->Header.Length = sizeof(URB_OPEN_ENDPOINT);
+        Urb->Header.Function = URB_FUNCTION_OPEN_ENDPOINT;
         Urb->Header.CompleteProc = NULL;
         Urb->OpenEndpoint.EndpointAddress = endpoint->bEndpointAddress;
         Urb->OpenEndpoint.EndpointType = endpoint->bmAttributes & 3;
@@ -211,8 +207,8 @@ void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice)
             USBHUB_RemoveHubStage2(Urb, HubDevice);
         } else {
             node->InterruptEndpointHandle = Urb->OpenEndpoint.EndpointHandle;
-            Urb->Header.Length = 0x30;
-            Urb->Header.Function = 0x40;
+            Urb->Header.Length = sizeof(URB_CONTROL_TRANSFER);
+            Urb->Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
             Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_EnumHubStage2;
             Urb->Header.CompleteContext = HubDevice;
             Urb->ControlTransfer.EndpointHandle = NULL;
@@ -232,17 +228,16 @@ void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice)
     }
 }
 
-
 // Address: 0x001C1FD2
 // Status: matching
 void __stdcall USBHUB_EnumHubStage2(URB *Urb, IUsbDevice *HubDevice)
 {
-    KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+    USBHUB_ClearEnumWatchdog();
     if (Urb->Header.Status < 0) {
         USBHUB_RemoveHubStage1(HubDevice);
     } else {
-        Urb->Header.Length = 0x30;
-        Urb->Header.Function = 0x40;
+        Urb->Header.Length = sizeof(URB_CONTROL_TRANSFER);
+        Urb->Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
         Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_EnumHubComplete;
         Urb->Header.CompleteContext = HubDevice;
         Urb->ControlTransfer.EndpointHandle = NULL;
@@ -267,7 +262,7 @@ void __stdcall USBHUB_EnumHubComplete(URB *Urb, IUsbDevice *HubDevice)
 {
     USBHUB_DEVICE_NODE *node = (USBHUB_DEVICE_NODE *)HubDevice->GetExtension();
 
-    KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+    USBHUB_ClearEnumWatchdog();
     if (Urb->Header.Status < 0) {
         USBHUB_RemoveHubStage1(HubDevice);
     } else {
@@ -277,8 +272,8 @@ void __stdcall USBHUB_EnumHubComplete(URB *Urb, IUsbDevice *HubDevice)
         }
         HubDevice->AddComplete(0);
         node->PortProcessIndex = 1;
-        node->Urb.Header.Length = 0x30;
-        node->Urb.Header.Function = 0x40;
+        node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+        node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
         node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_PoweringPorts;
         node->Urb.Header.CompleteContext = HubDevice;
         node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -307,8 +302,8 @@ void __stdcall USBHUB_PoweringPorts(URB *Urb, IUsbDevice *HubDevice)
         node->Urb.ControlTransfer.InterruptDelay = 0;
         node->Urb.ControlTransfer.EndpointHandle = node->InterruptEndpointHandle;
         node->Urb.ControlTransfer.TransferBuffer = node->RequestBuffer;
-        node->Urb.Header.Length = 0x28;
-        node->Urb.Header.Function = 0x41;
+        node->Urb.Header.Length = sizeof(URB_BULK_OR_INTERRUPT_TRANSFER);
+        node->Urb.Header.Function = URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER;
         node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ChangeNotifyComplete;
         node->Urb.Header.CompleteContext = HubDevice;
         node->Urb.ControlTransfer.TransferBufferLength = node->InterruptEndpointMaxPacket;
@@ -342,8 +337,8 @@ void __stdcall USBHUB_ChangeNotifyComplete(URB *Urb, IUsbDevice *HubDevice)
             node->NotResponding = TRUE;
             HubDevice->DeviceNotResponding();
         } else {
-            Urb->Header.Length = 0x30;
-            Urb->Header.Function = 0x40;
+            Urb->Header.Length = sizeof(URB_CONTROL_TRANSFER);
+            Urb->Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
             Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ClearInterruptStallComplete;
             Urb->Header.CompleteContext = HubDevice;
             Urb->ControlTransfer.EndpointHandle = NULL;
@@ -375,13 +370,13 @@ void __stdcall USBHUB_ClearInterruptStallComplete(URB *Urb, IUsbDevice *HubDevic
         HubDevice->DeviceNotResponding();
     } else {
         Urb->Header.CompleteProc = NULL;
-        Urb->Header.Length = 0x18;
-        Urb->Header.Function = 5;
+        Urb->Header.Length = sizeof(URB_GET_SET_ENDPOINT_STATE);
+        Urb->Header.Function = URB_FUNCTION_SET_ENDPOINT_STATE;
         Urb->GetSetEndpointState.EndpointHandle = node->InterruptEndpointHandle;
         Urb->GetSetEndpointState.EndpointState = 4;
         HubDevice->SubmitRequest(Urb);
-        Urb->Header.Length = 0x28;
-        Urb->Header.Function = 0x41;
+        Urb->Header.Length = sizeof(URB_BULK_OR_INTERRUPT_TRANSFER);
+        Urb->Header.Function = URB_FUNCTION_BULK_OR_INTERRUPT_TRANSFER;
         Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ChangeNotifyComplete;
         Urb->Header.CompleteContext = HubDevice;
         Urb->ControlTransfer.EndpointHandle = node->InterruptEndpointHandle;
@@ -391,29 +386,6 @@ void __stdcall USBHUB_ClearInterruptStallComplete(URB *Urb, IUsbDevice *HubDevic
         Urb->ControlTransfer.ShortTransferOK = 1;
         Urb->ControlTransfer.InterruptDelay = 0;
         HubDevice->SubmitRequest(Urb);
-    }
-}
-
-// Address: 0x001C1AEB
-// Status: matching
-void __stdcall USBHUB_PortStatusChange2(URB *Urb, IUsbDevice *HubDevice)
-{
-    USBHUB_DEVICE_NODE *node = (USBHUB_DEVICE_NODE *)HubDevice->GetExtension();
-
-    if (node->RemovePending) {
-        USBHUB_RemoveHubStage1(HubDevice);
-    } else if (Urb->Header.Status >= 0) {
-        node->ErrorCount = 0;
-        USBHUB_PortProcessChange(HubDevice);
-    } else {
-        node->ErrorCount++;
-        if (node->ErrorCount > 3) {
-            node->NotResponding = TRUE;
-            HubDevice->DeviceNotResponding();
-        } else {
-            Urb->ControlTransfer.TransferBufferLength = 4;
-            HubDevice->SubmitRequest(Urb);
-        }
     }
 }
 
@@ -513,6 +485,29 @@ void __stdcall USBHUB_PortStatusChange1(IUsbDevice *HubDevice)
     HubDevice->SubmitRequest(&hubNode->Urb);
 }
 
+// Address: 0x001C1AEB
+// Status: matching
+void __stdcall USBHUB_PortStatusChange2(URB *Urb, IUsbDevice *HubDevice)
+{
+    USBHUB_DEVICE_NODE *node = (USBHUB_DEVICE_NODE *)HubDevice->GetExtension();
+
+    if (node->RemovePending) {
+        USBHUB_RemoveHubStage1(HubDevice);
+    } else if (Urb->Header.Status >= 0) {
+        node->ErrorCount = 0;
+        USBHUB_PortProcessChange(HubDevice);
+    } else {
+        node->ErrorCount++;
+        if (node->ErrorCount > 3) {
+            node->NotResponding = TRUE;
+            HubDevice->DeviceNotResponding();
+        } else {
+            Urb->ControlTransfer.TransferBufferLength = 4;
+            HubDevice->SubmitRequest(Urb);
+        }
+    }
+}
+
 // Address: 0x001C1C98
 // Status: matching
 void __stdcall USBHUB_HubStatusChange(URB *Urb, IUsbDevice *HubDevice)
@@ -545,8 +540,8 @@ void __stdcall USBHUB_HubStatusChange(URB *Urb, IUsbDevice *HubDevice)
             USBHUB_PortStatusChange1(HubDevice);
             return;
         }
-        node->Urb.Header.Length = 0x30;
-        node->Urb.Header.Function = 0x40;
+        node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+        node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
         node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ClearHubFeatureComplete;
         node->Urb.Header.CompleteContext = HubDevice;
         node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -600,13 +595,13 @@ void __stdcall USBHUB_PortProcessChange(IUsbDevice *HubDevice)
             LONG resetStatus = 0;
             PVOID context;
 
-            KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+            USBHUB_ClearEnumWatchdog();
             if ((node->PortStatus.Status & 2) && !(node->PortStatus.Status & 0x10)) {
                 if (node->PortStatus.Status & 0x200) {
                     resetStatus = 0x1000000;
                 }
             } else {
-                resetStatus = (LONG)0x80000600;
+                resetStatus = USBD_STATUS_REQUEST_FAILED;
             }
             context = GLOBAL_HubEnum.ResetContext;
             GLOBAL_HubEnum.ResetContext = NULL;
@@ -645,8 +640,8 @@ void __stdcall USBHUB_PortProcessChange(IUsbDevice *HubDevice)
         USBHUB_ClearPortFeatureComplete(&node->Urb, HubDevice);
         return;
     }
-    node->Urb.Header.Length = 0x30;
-    node->Urb.Header.Function = 0x40;
+    node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
     node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ClearPortFeatureComplete;
     node->Urb.Header.CompleteContext = HubDevice;
     node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -708,8 +703,8 @@ void __stdcall USBHUB_RemoveHubStage1(IUsbDevice *HubDevice)
 {
     USBHUB_DEVICE_NODE *node = (USBHUB_DEVICE_NODE *)HubDevice->GetExtension();
 
-    node->Urb.Header.Length = 0x1C;
-    node->Urb.Header.Function = 0x43;
+    node->Urb.Header.Length = sizeof(URB_CLOSE_ENDPOINT);
+    node->Urb.Header.Function = URB_FUNCTION_CLOSE_ENDPOINT;
     node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_RemoveHubStage2;
     node->Urb.Header.CompleteContext = HubDevice;
     node->Urb.CloseEndpoint.EndpointHandle = node->InterruptEndpointHandle;
@@ -720,8 +715,8 @@ void __stdcall USBHUB_RemoveHubStage1(IUsbDevice *HubDevice)
 // Status: matching
 void __stdcall USBHUB_RemoveHubStage2(URB *Urb, IUsbDevice *HubDevice)
 {
-    Urb->Header.Length = 0x1C;
-    Urb->Header.Function = 0xC3;
+    Urb->Header.Length = sizeof(URB_CLOSE_ENDPOINT);
+    Urb->Header.Function = URB_FUNCTION_CLOSE_DEFAULT_ENDPOINT;
     Urb->Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_RemoveHubComplete;
     Urb->Header.CompleteContext = HubDevice;
     HubDevice->SubmitRequest(Urb);
@@ -739,7 +734,7 @@ void __stdcall USBHUB_RemoveHubComplete(URB *Urb, IUsbDevice *HubDevice)
     if (node->RemovePending) {
         HubDevice->RemoveComplete();
     } else {
-        HubDevice->AddComplete((LONG)0x80000100);
+        HubDevice->AddComplete(USBD_STATUS_NO_MEMORY);
     }
 }
 
@@ -754,7 +749,7 @@ void __stdcall USBHUB_DisableResetPort(IUsbDevice *HubDevice, UCHAR PortNumber, 
     void (__stdcall *proc)(URB *, IUsbDevice *) = USBHUB_ResetComplete;
 
     if (node == NULL || node->PortCount < PortNumber) {
-        HubDevice->ResetComplete((LONG)0x80000300, Context);
+        HubDevice->ResetComplete(USBD_STATUS_INVALID_PARAMETER, Context);
         return;
     }
     GLOBAL_HubEnum.ResetContext = Context;
@@ -763,8 +758,8 @@ void __stdcall USBHUB_DisableResetPort(IUsbDevice *HubDevice, UCHAR PortNumber, 
         proc = USBHUB_DisableComplete;
         reason = 2;
     }
-    GLOBAL_HubEnum.ResetUrb.Header.Length = 0x30;
-    GLOBAL_HubEnum.ResetUrb.Header.Function = 0x40;
+    GLOBAL_HubEnum.ResetUrb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    GLOBAL_HubEnum.ResetUrb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
     GLOBAL_HubEnum.ResetUrb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))proc;
     GLOBAL_HubEnum.ResetUrb.Header.CompleteContext = HubDevice;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.EndpointHandle = NULL;
@@ -787,7 +782,7 @@ void __stdcall USBHUB_DisableResetPort(IUsbDevice *HubDevice, UCHAR PortNumber, 
 void __stdcall USBHUB_ResetComplete(URB *Urb, IUsbDevice *HubDevice)
 {
     if (Urb->Header.Status < 0) {
-        KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+        USBHUB_ClearEnumWatchdog();
         HubDevice->ResetComplete(Urb->Header.Status, GLOBAL_HubEnum.ResetContext);
     }
 }
@@ -796,7 +791,7 @@ void __stdcall USBHUB_ResetComplete(URB *Urb, IUsbDevice *HubDevice)
 // Status: matching
 void __stdcall USBHUB_DisableComplete(URB *Urb, IUsbDevice *HubDevice)
 {
-    KeCancelTimer(&GLOBAL_HubEnum.WatchdogTimer);
+    USBHUB_ClearEnumWatchdog();
     HubDevice->DisableComplete(Urb->Header.Status, GLOBAL_HubEnum.ResetContext);
 }
 
@@ -807,8 +802,8 @@ void __stdcall USBHUB_RelatchPortSpeed(IUsbDevice *HubDevice)
     USBHUB_DEVICE_NODE *node = (USBHUB_DEVICE_NODE *)HubDevice->GetExtension();
     USHORT port = node->PortProcessIndex;
 
-    node->Urb.Header.Length = 0x30;
-    node->Urb.Header.Function = 0x40;
+    node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
     node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_RelatchPortSpeedComplete;
     node->Urb.Header.CompleteContext = HubDevice;
     node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -842,8 +837,8 @@ void __stdcall USBHUB_RelatchPortSpeedComplete(URB *Urb, IUsbDevice *HubDevice)
     mask = 1 << (node->PortProcessIndex - 1);
     HubDevice->DeviceConnected(port, 5);
     node->PortConnectedBitmap |= mask;
-    node->Urb.Header.Length = 0x30;
-    node->Urb.Header.Function = 0x40;
+    node->Urb.Header.Length = sizeof(URB_CONTROL_TRANSFER);
+    node->Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
     node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ClearPortFeatureComplete;
     node->Urb.Header.CompleteContext = HubDevice;
     node->Urb.ControlTransfer.EndpointHandle = NULL;
@@ -859,6 +854,3 @@ void __stdcall USBHUB_RelatchPortSpeedComplete(URB *Urb, IUsbDevice *HubDevice)
     node->Urb.ControlTransfer.SetupPacket.wLength = 0;
     HubDevice->SubmitRequest(&node->Urb);
 }
-
-
-

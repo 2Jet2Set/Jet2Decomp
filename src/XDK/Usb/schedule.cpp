@@ -1,4 +1,4 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* OHCD schedule.c: the host controller's endpoint schedule (interrupt tree, control
    and bulk lists) and its bandwidth bookkeeping.
    Hand decompiled from the 4134 XBE; names and layouts from the XDK 4361 debug
@@ -21,7 +21,7 @@ extern "C" void __fastcall OHCD_ScheduleInitialize(OHCD_DEVICE_EXTENSION *Device
 {
     OHCD_ENDPOINT_SCHEDULE *schedule = &DeviceExtension->Schedule;
 
-    DeviceExtension->OperationalRegisters->HcHCCA = (ULONG)DeviceExtension->HCCA - OHCD_GlobalPool.VirtualToPhysical;
+    DeviceExtension->OperationalRegisters->HcHCCA = OHCD_PoolGetPhysicalAddress(DeviceExtension->HCCA);
     DeviceExtension->OperationalRegisters->HcPeriodCurrentED = 0;
     DeviceExtension->OperationalRegisters->HcControlHeadED = 0;
     DeviceExtension->OperationalRegisters->HcControlCurrentED = 0;
@@ -34,115 +34,6 @@ extern "C" void __fastcall OHCD_ScheduleInitialize(OHCD_DEVICE_EXTENSION *Device
     DeviceExtension->OperationalRegisters->HcLSThreshold = USBD_CalculateUsbBandwidth(8, 3, 1);
 }
 #pragma code_seg(".XPPCODE")
-
-extern "C" {
-void __fastcall OHCD_HookNewEndpointToChildren(OHCD_DEVICE_EXTENSION *DeviceExtension, ULONG PhysicalAddress, UCHAR Index);
-ULONG __fastcall OHCD_ReverseBits(ULONG Count, ULONG Value);
-}
-
-// Address: 0x001C2420
-// Status: matching
-extern "C" void __fastcall OHCD_ScheduleAddEndpointControlOrBulk(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
-{
-    OHCD_ENDPOINT **head;
-    ULONG *headRegister;
-
-    if (Endpoint->EndpointType == 0) {
-        head = &DeviceExtension->Schedule.ControlHead;
-        headRegister = &DeviceExtension->OperationalRegisters->HcControlHeadED;
-    } else {
-        head = &DeviceExtension->Schedule.BulkHead;
-        headRegister = &DeviceExtension->OperationalRegisters->HcBulkHeadED;
-    }
-    Endpoint->Next = *head;
-    *head = Endpoint;
-    if (Endpoint->Next == NULL) {
-        Endpoint->HcEndpointDescriptor.NextED = 0;
-    } else {
-        Endpoint->HcEndpointDescriptor.NextED = Endpoint->Next->PhysicalAddress;
-    }
-    *headRegister = Endpoint->PhysicalAddress;
-}
-
-// Address: 0x001C245D
-// Status: matching
-extern "C" void __fastcall OHCD_ScheduleRemoveEndpointControlOrBulk(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
-{
-    OHCD_ENDPOINT **head;
-    ULONG *headRegister;
-    OHCD_ENDPOINT *previous;
-    OHCD_ENDPOINT *current;
-
-    if (Endpoint->EndpointType == 0) {
-        head = &DeviceExtension->Schedule.ControlHead;
-        headRegister = &DeviceExtension->OperationalRegisters->HcControlHeadED;
-    } else {
-        head = &DeviceExtension->Schedule.BulkHead;
-        headRegister = &DeviceExtension->OperationalRegisters->HcBulkHeadED;
-    }
-    previous = NULL;
-    current = *head;
-    do {
-        if (Endpoint == current) {
-            break;
-        }
-        previous = current;
-        current = current->Next;
-    } while (current != NULL);
-    if (previous != NULL) {
-        previous->Next = current->Next;
-        previous->HcEndpointDescriptor.NextED = current->HcEndpointDescriptor.NextED;
-    } else {
-        *head = current->Next;
-        *headRegister = current->HcEndpointDescriptor.NextED;
-    }
-}
-
-// Address: 0x001C24AD
-// Status: matching
-extern "C" ULONG __fastcall OHCD_ReverseBits(ULONG Count, ULONG Value)
-{
-    ULONG result = 0;
-
-    if (Count > 0) {
-        do {
-            result = (Value & 1) + result * 2;
-            Value >>= 1;
-        } while (--Count != 0);
-    }
-    return result;
-}
-
-// Address: 0x001C24C3
-// Status: matching
-// Hooks the endpoint list at PhysicalAddress under both children of interrupt node
-// Index (recursing through empty nodes) or, for a leaf, into the HCCA table. The
-// second child is written Index << 1: spelled Index * 2 it is CSE'd with the first
-// child's Index * 2 + 1 and Index joins the child's callee-saved register.
-extern "C" void __fastcall OHCD_HookNewEndpointToChildren(OHCD_DEVICE_EXTENSION *DeviceExtension, ULONG PhysicalAddress, UCHAR Index)
-{
-    UCHAR pass;
-    UCHAR node;
-
-    if (Index >= 0x20) {
-        DeviceExtension->HCCA->InterruptTable[OHCD_ReverseBits(5, Index - 0x20)] = PhysicalAddress;
-        return;
-    }
-    for (pass = 0, node = Index * 2 + 1; pass < 2; pass++) {
-        OHCD_INTERRUPT_SCHEDULE_NODE *scheduleNode = &DeviceExtension->Schedule.InterruptSchedule[node];
-
-        if (scheduleNode->EndpointHead == NULL) {
-            OHCD_HookNewEndpointToChildren(DeviceExtension, PhysicalAddress, node);
-        } else {
-            scheduleNode->EndpointTail->HcEndpointDescriptor.NextED = PhysicalAddress;
-        }
-        node = Index << 1;
-        if (node == 0) {
-            break;
-        }
-    }
-}
-
 
 // Address: 0x001C253A
 // Status: matching
@@ -391,4 +282,107 @@ extern "C" void __fastcall OHCD_ScheduleRemoveEndpointPeriodic(POHCD_DEVICE_EXTE
                 schedule->InterruptSchedule[1].BandwidthChildren +
                 schedule->InterruptSchedule[1].Bandwidth;
     }
+}
+
+// Address: 0x001C2420
+// Status: matching
+extern "C" void __fastcall OHCD_ScheduleAddEndpointControlOrBulk(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
+{
+    OHCD_ENDPOINT **head;
+    ULONG *headRegister;
+
+    if (Endpoint->EndpointType == 0) {
+        head = &DeviceExtension->Schedule.ControlHead;
+        headRegister = &DeviceExtension->OperationalRegisters->HcControlHeadED;
+    } else {
+        head = &DeviceExtension->Schedule.BulkHead;
+        headRegister = &DeviceExtension->OperationalRegisters->HcBulkHeadED;
+    }
+    Endpoint->Next = *head;
+    *head = Endpoint;
+    if (Endpoint->Next == NULL) {
+        Endpoint->HcEndpointDescriptor.NextED = 0;
+    } else {
+        Endpoint->HcEndpointDescriptor.NextED = Endpoint->Next->PhysicalAddress;
+    }
+    *headRegister = Endpoint->PhysicalAddress;
+}
+
+// Address: 0x001C245D
+// Status: matching
+extern "C" void __fastcall OHCD_ScheduleRemoveEndpointControlOrBulk(OHCD_DEVICE_EXTENSION *DeviceExtension, OHCD_ENDPOINT *Endpoint)
+{
+    OHCD_ENDPOINT **head;
+    ULONG *headRegister;
+    OHCD_ENDPOINT *previous;
+    OHCD_ENDPOINT *current;
+
+    if (Endpoint->EndpointType == 0) {
+        head = &DeviceExtension->Schedule.ControlHead;
+        headRegister = &DeviceExtension->OperationalRegisters->HcControlHeadED;
+    } else {
+        head = &DeviceExtension->Schedule.BulkHead;
+        headRegister = &DeviceExtension->OperationalRegisters->HcBulkHeadED;
+    }
+    previous = NULL;
+    current = *head;
+    do {
+        if (Endpoint == current) {
+            break;
+        }
+        previous = current;
+        current = current->Next;
+    } while (current != NULL);
+    if (previous != NULL) {
+        previous->Next = current->Next;
+        previous->HcEndpointDescriptor.NextED = current->HcEndpointDescriptor.NextED;
+    } else {
+        *head = current->Next;
+        *headRegister = current->HcEndpointDescriptor.NextED;
+    }
+}
+
+// Address: 0x001C24C3
+// Status: matching
+// Hooks the endpoint list at PhysicalAddress under both children of interrupt node
+// Index (recursing through empty nodes) or, for a leaf, into the HCCA table. The
+// second child is written Index << 1: spelled Index * 2 it is CSE'd with the first
+// child's Index * 2 + 1 and Index joins the child's callee-saved register.
+extern "C" void __fastcall OHCD_HookNewEndpointToChildren(OHCD_DEVICE_EXTENSION *DeviceExtension, ULONG PhysicalAddress, UCHAR Index)
+{
+    UCHAR pass;
+    UCHAR node;
+
+    if (Index >= 0x20) {
+        DeviceExtension->HCCA->InterruptTable[OHCD_ReverseBits(5, Index - 0x20)] = PhysicalAddress;
+        return;
+    }
+    for (pass = 0, node = Index * 2 + 1; pass < 2; pass++) {
+        OHCD_INTERRUPT_SCHEDULE_NODE *scheduleNode = &DeviceExtension->Schedule.InterruptSchedule[node];
+
+        if (scheduleNode->EndpointHead == NULL) {
+            OHCD_HookNewEndpointToChildren(DeviceExtension, PhysicalAddress, node);
+        } else {
+            scheduleNode->EndpointTail->HcEndpointDescriptor.NextED = PhysicalAddress;
+        }
+        node = Index << 1;
+        if (node == 0) {
+            break;
+        }
+    }
+}
+
+// Address: 0x001C24AD
+// Status: matching
+extern "C" ULONG __fastcall OHCD_ReverseBits(ULONG Count, ULONG Value)
+{
+    ULONG result = 0;
+
+    if (Count > 0) {
+        do {
+            result = (Value & 1) + result * 2;
+            Value >>= 1;
+        } while (--Count != 0);
+    }
+    return result;
 }

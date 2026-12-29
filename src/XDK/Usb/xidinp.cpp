@@ -1,28 +1,9 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* xapilib xidinp.c: the XInput API (open, close, capabilities, state, feedback and
    polling of Xbox input devices) on top of the XID class driver. Hand decompiled from
    the 4134 XBE; names, layouts and signatures from the XDK 4361 debug library. */
 #include "segments.h"
 #include "xid.h"
-
-extern "C" {
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-__declspec(dllimport) KIRQL __stdcall KeRaiseIrqlToDpcLevel(void);
-__declspec(dllimport) void __fastcall KfLowerIrql(KIRQL NewIrql);
-__declspec(dllimport) LONG __stdcall KeWaitForSingleObject(PVOID Object, ULONG WaitReason, ULONG WaitMode, BOOLEAN Alertable, LARGE_INTEGER *Timeout);
-void *__cdecl memset(void *, int, unsigned int);
-void *__cdecl memcpy(void *, const void *, unsigned int);
-}
-#pragma intrinsic(memset, memcpy)
-void __stdcall XID_SyncComplete(URB *Urb, KEVENT *SyncEvent);
-DWORD __fastcall XID_fOpenDevice(UCHAR XidType, ULONG Port, PXID_OPEN_DEVICE *OpenDevice, PXINPUT_POLLING_PARAMETERS PollingParameters);
-ULONG __fastcall XID_fSendDeviceReport(XID_OPEN_DEVICE *OpenDevice, XINPUT_FEEDBACK_INTERNAL *OutputReport);
-void __fastcall XID_fCloseDevice(XID_OPEN_DEVICE *OpenDevice);
-
-extern "C" XPP_DEVICE_TYPE XDEVICE_TYPE_GAMEPAD_TABLE;
-extern "C" XPP_DEVICE_TYPE g_DeviceType_Keyboard;
-extern "C" XPP_DEVICE_TYPE g_DeviceType_IRDongle;
-extern "C" void __stdcall SetLastError(ULONG dwError);
 
 // Address: 0x001C3BA1
 // Status: matching
@@ -40,7 +21,7 @@ extern "C" void *__stdcall XInputOpen(XPP_DEVICE_TYPE *XppDeviceType, ULONG dwPo
     } else if (XppDeviceType == &g_DeviceType_IRDongle) {
         typeIndex = 2;
     } else {
-        SetLastError(0x57);
+        SetLastError(ERROR_INVALID_PARAMETER);
         return NULL;
     }
     if (pPollingParameters == NULL) {
@@ -81,7 +62,7 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     oldIrql = KeRaiseIrqlToDpcLevel();
     xidNode = openDevice->XidNode;
     if (xidNode == NULL || xidNode->PendingRemove) {
-        errorCode = 0x48F;
+        errorCode = ERROR_DEVICE_NOT_CONNECTED;
         goto done;
     }
     memset(pCapabilities, 0, sizeof(XINPUT_CAPABILITIES));
@@ -97,7 +78,7 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     event.Header.Size = 4;
     event.Header.SignalState = 0;
     urb.Hdr.Length = sizeof(URB_CONTROL_TRANSFER);
-    urb.Hdr.Function = 0x40;
+    urb.Hdr.Function = URB_FUNCTION_CONTROL_TRANSFER;
     urb.Hdr.CompleteProc = (void (__stdcall *)(URB *, PVOID))XID_SyncComplete;
     urb.Hdr.CompleteContext = &event;
     urb.EndpointHandle = NULL;
@@ -112,11 +93,11 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     urb.SetupPacket.wIndex = xidNode->InterfaceNumber;
     urb.SetupPacket.wLength = (USHORT)(reportSize + 2);
     xidNode->Device->SubmitRequest((URB *)&urb);
-    KfLowerIrql(oldIrql);
-    KeWaitForSingleObject(&event, 0, 0, FALSE, NULL);
+    KeLowerIrql(oldIrql);
+    KeWaitForSingleObject(&event, Executive, KernelMode, FALSE, NULL);
     oldIrql = KeRaiseIrqlToDpcLevel();
     if (openDevice->XidNode == NULL || xidNode->PendingRemove) {
-        errorCode = 0x48F;
+        errorCode = ERROR_DEVICE_NOT_CONNECTED;
         goto done;
     }
     if (urb.Hdr.Status < 0) {
@@ -125,7 +106,7 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     }
     reportSize = XID_TypeTable[xidNode->TypeIndex].pInputReportInfoList->bCurrentSize;
     urb.Hdr.Length = sizeof(URB_CONTROL_TRANSFER);
-    urb.Hdr.Function = 0x40;
+    urb.Hdr.Function = URB_FUNCTION_CONTROL_TRANSFER;
     urb.Hdr.CompleteProc = (void (__stdcall *)(URB *, PVOID))XID_SyncComplete;
     urb.Hdr.CompleteContext = &event;
     urb.EndpointHandle = NULL;
@@ -145,17 +126,17 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     event.Header.Size = 4;
     event.Header.SignalState = 0;
     xidNode->Device->SubmitRequest((URB *)&urb);
-    KfLowerIrql(oldIrql);
-    KeWaitForSingleObject(&event, 0, 0, FALSE, NULL);
+    KeLowerIrql(oldIrql);
+    KeWaitForSingleObject(&event, Executive, KernelMode, FALSE, NULL);
     oldIrql = KeRaiseIrqlToDpcLevel();
     if (openDevice->XidNode == NULL || xidNode->PendingRemove) {
-        errorCode = 0x48F;
+        errorCode = ERROR_DEVICE_NOT_CONNECTED;
     } else if (urb.Hdr.Status < 0) {
         errorCode = IUsbDevice::Win32FromUsbdStatus(urb.Hdr.Status);
     }
 done:
     pCapabilities->Reserved = 0;
-    KfLowerIrql(oldIrql);
+    KeLowerIrql(oldIrql);
     return errorCode;
 }
 
@@ -170,16 +151,16 @@ extern "C" ULONG __stdcall XInputGetState(void *hDevice, XINPUT_STATE *pState)
 
     oldIrql = KeRaiseIrqlToDpcLevel();
     if (openDevice->TypeIndex == 1) {
-        result = 0x57;
+        result = ERROR_INVALID_PARAMETER;
     } else {
         if (openDevice->XidNode == NULL || openDevice->XidNode->PendingRemove) {
-            errorCode = 0x48F;
+            errorCode = ERROR_DEVICE_NOT_CONNECTED;
         }
         pState->dwPacketNumber = openDevice->PacketNumber;
         memcpy(&pState->Gamepad, openDevice->Report, XID_TypeTable[openDevice->TypeIndex].pInputReportInfoList->bCurrentSize);
         result = errorCode;
     }
-    KfLowerIrql(oldIrql);
+    KeLowerIrql(oldIrql);
     return result;
 }
 
@@ -191,7 +172,7 @@ extern "C" ULONG __stdcall XInputSetState(void *hDevice, XINPUT_FEEDBACK *pFeedb
     XINPUT_FEEDBACK_INTERNAL *feedback = (XINPUT_FEEDBACK_INTERNAL *)pFeedback;
 
     if (openDevice->TypeIndex == 1) {
-        return 0x57;
+        return ERROR_INVALID_PARAMETER;
     }
     feedback->Internal.bReportId = 0;
     feedback->Internal.bSize = (UCHAR)(XID_TypeTable[openDevice->TypeIndex].pOutputReportInfoList->bCurrentSize + 2);
@@ -210,12 +191,12 @@ extern "C" ULONG __stdcall XInputPoll(void *hDevice)
     oldIrql = KeRaiseIrqlToDpcLevel();
     xidNode = openDevice->XidNode;
     if (xidNode == NULL || xidNode->PendingRemove) {
-        errorCode = 0x48F;
+        errorCode = ERROR_DEVICE_NOT_CONNECTED;
     } else if (!openDevice->AutoPoll && openDevice->OutstandingPoll == 0) {
         openDevice->OutstandingPoll = 1;
         openDevice->Urb.CommonTransfer.TransferBufferLength = xidNode->bMaxInputReportSize;
         xidNode->Device->SubmitRequest(&openDevice->Urb);
     }
-    KfLowerIrql(oldIrql);
+    KeLowerIrql(oldIrql);
     return errorCode;
 }

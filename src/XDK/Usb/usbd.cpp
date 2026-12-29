@@ -1,20 +1,10 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* USBD usbd.c: USB core entry points (host controller creation, URB completion,
    bandwidth calculation, class driver lookup).
    Hand decompiled from the 4134 XBE; names, layouts and signatures from the XDK
    4361 debug library. */
 #include "segments.h"
-#include "usb.h"
-
-extern "C" {
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-__declspec(dllimport) PVOID __stdcall ExAllocatePool(ULONG NumberOfBytes);
-void *__cdecl memset(void *, int, unsigned int);
-void __stdcall HCD_NewHostController(PVOID HcdExtension, UCHAR ControllerNumber, PVOID PciDevice);
-}
-#pragma intrinsic(memset)
-
-typedef struct _PCI_DEVICE_DESCRIPTOR PCI_DEVICE_DESCRIPTOR;
+#include "usbd.h"
 
 // Address: 0x00264854
 UCHAR GLOBAL_HostControllerCount;
@@ -24,7 +14,39 @@ UCHAR GLOBAL_HostControllerCount;
 extern "C" USB_CLASS_DRIVER_DESCRIPTION *USBD_BeginClassDescriptionTable;
 extern "C" USB_CLASS_DRIVER_DESCRIPTION *USBD_EndClassDescriptionTable[3];
 
+// The stack's own objects live in the kernel's pool.
+static __inline void *__cdecl operator new(size_t memSize)
+{
+    return ExAllocatePool(memSize);
+}
+
+static __inline void __cdecl operator delete(void *buffer)
+{
+    ExFreePool(buffer);
+}
+
 #pragma code_seg(".XPPCINIT")
+// Address: 0x001BCBCC
+// Status: matching
+extern "C" void __stdcall USBD_Init(ULONG dwPreallocTypeCount, XDEVICE_PREALLOC_TYPE *PreallocTypes)
+{
+    IUsbInit *pUsbInit;
+    USB_CLASS_DRIVER_DESCRIPTION **driver;
+
+    pUsbInit = new IUsbInit(dwPreallocTypeCount, PreallocTypes);
+    for (driver = &USBD_BeginClassDescriptionTable + 1; driver < USBD_EndClassDescriptionTable; driver++) {
+        if (*driver != NULL) {
+            (*driver)->Init(pUsbInit);
+        }
+    }
+    pUsbInit->Process();
+    HCD_DriverEntry(pUsbInit->GetHcdResourcePtr());
+    g_DeviceTree.Init(pUsbInit->GetNodeCount(), pUsbInit->GetMaxCompositeInterfaces());
+    delete pUsbInit;
+    GLOBAL_HostControllerCount = 0;
+    HCD_EnumHardware();
+}
+
 // Address: 0x001BCC5A
 // Status: matching
 extern "C" void __stdcall USBD_NewHostController(PCI_DEVICE_DESCRIPTOR *PciDevice, ULONG HcdDeviceExtensionSize)
@@ -49,32 +71,11 @@ extern "C" void __stdcall USBD_NewHostController(PCI_DEVICE_DESCRIPTOR *PciDevic
 
 // Address: 0x001BE9D9
 // Status: matching
-IUsbInit::IUsbInit(ULONG NumDeviceTypes, XDEVICE_PREALLOC_TYPE *DeviceTypes)
-{
-    m_NodeCount = 0;
-    m_MaxCompositeInterfaces = 0;
-    m_NumDeviceTypes = NumDeviceTypes;
-    m_pDeviceTypes = DeviceTypes;
-    memset(m_Direct, 0, sizeof(m_Direct));
-    memset(m_TopSlots, 0, sizeof(m_TopSlots));
-    memset(m_BottomSlots, 0, sizeof(m_BottomSlots));
-    memset(&m_HcdResources, 0, sizeof(m_HcdResources));
-}
+// Symbol: ??0IUsbInit@@QAE@KPAU_XDEVICE_PREALLOC_TYPE@@@Z
 
 // Address: 0x001BEA33
 // Status: matching
-IUsbDevice *CDeviceTree::AllocDevice()
-{
-    UCHAR index = m_FirstFree;
-
-    m_FirstFree = m_Devices[index].m_NextFree;
-    m_Devices[index].m_Parent = 0x80;
-    m_Devices[index].m_FirstChild = 0x80;
-    m_Devices[index].m_Sibling = 0x80;
-    m_Devices[index].m_ClassDriverExtension = NULL;
-    m_Devices[index].m_ClassSpecificType = 0xFF;
-    return &m_Devices[index];
-}
+// Symbol: ?AllocDevice@CDeviceTree@@QAEPAVIUsbDevice@@XZ
 
 // Address: 0x001BEA83
 // Status: matching
@@ -116,7 +117,6 @@ USB_CLASS_DRIVER_DESCRIPTION *__stdcall USBD_FindClassDriver(PNP_CLASS_ID ClassI
     }
     return NULL;
 }
-
 
 #pragma data_seg(".XPP$ClassA")
 // Address: 0x001BC7C0

@@ -1,4 +1,4 @@
-// CompileFlags: /O1giy /Ob0 /Gz /Gy
+// CompileFlags: /O1giy /Gz /Gy
 /* xapilib mu.c: memory unit class driver, device object management (acquire,
    create, close and release of one MU device object per port and slot, and the
    asynchronous close of its endpoints). Hand decompiled from the 4134 XBE; names,
@@ -7,47 +7,18 @@
    "\Device\MU_n" device object. */
 #include "segments.h"
 #include "mu.h"
-
-// Layout: stand-in (the kernel's and the SDK's prototypes and types, written out in the file)
-extern "C" void *__cdecl memset(void *, int, unsigned int);
-#pragma intrinsic(memset)
-
-extern "C" {
-__declspec(dllimport) void __stdcall RtlInitAnsiString(STRING *DestinationString, const char *SourceString);
-__declspec(dllimport) LONG __stdcall IoCreateDevice(DRIVER_OBJECT *DriverObject, ULONG DeviceExtensionSize, STRING *DeviceName, ULONG DeviceType, BOOLEAN Exclusive, DEVICE_OBJECT **DeviceObject);
-__declspec(dllimport) LONG __stdcall IoInvalidDeviceRequest(DEVICE_OBJECT *DeviceObject, IRP *Irp);
-}
+#include <stdio.h>
 
 extern DRIVER_OBJECT MU_DriverObject;
 extern USB_RESOURCE_REQUIREMENTS MU_gResourceRequirements;
 
-extern "C" XPP_DEVICE_TYPE XDEVICE_TYPE_MEMORY_UNIT_TABLE;
-
 // Address: 0x001BD68E
 // Status: matching
-// MU_AcquireDeviceObject and MU_ReleaseDeviceObject are inline: the retail mu.obj (XDK 4361
-// xapilib.lib) holds them as pick-any COMDATs.
-inline MU_DEVICE_EXTENSION *__stdcall MU_AcquireDeviceObject(void)
-{
-    MU_DEVICE_EXTENSION *deviceExtension = MU_DriverExtension.DeviceObjectFreeList;
-
-    if (deviceExtension != NULL) {
-        MU_DriverExtension.DeviceObjectFreeList = deviceExtension->NextFree;
-        deviceExtension->DeviceFlags = 0;
-        deviceExtension->NextFree = NULL;
-    }
-    return deviceExtension;
-}
+// Symbol: ?MU_AcquireDeviceObject@@YGPAU_MU_DEVICE_EXTENSION@@XZ
 
 // Address: 0x001BD6A9
 // Status: matching
-inline void __stdcall MU_ReleaseDeviceObject(MU_DEVICE_EXTENSION *DeviceExtension)
-{
-    memset(&DeviceExtension->PendingIrp, 0, 0x160);
-    DeviceExtension->DeviceFlags = 4;
-    DeviceExtension->NextFree = MU_DriverExtension.DeviceObjectFreeList;
-    MU_DriverExtension.DeviceObjectFreeList = DeviceExtension;
-}
+// Symbol: ?MU_ReleaseDeviceObject@@YGXPAU_MU_DEVICE_EXTENSION@@@Z
 
 #pragma code_seg(".XPPCINIT")
 // Class driver initialization: creates the pool of memory unit device objects (at
@@ -122,22 +93,22 @@ extern "C" void __stdcall MU_AddDevice(IUsbDevice *Device)
     if (endpointDescriptor) {
         muInstance->BulkInEndpointAddress = endpointDescriptor->bEndpointAddress;
         if (endpointDescriptor->wMaxPacketSize != 0x40) {
-            Device->AddComplete(0x80000400);
+            Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
             return;
         }
     } else {
-        Device->AddComplete(0x80000400);
+        Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
         return;
     }
     endpointDescriptor = Device->GetEndpointDescriptor(2, 0, 0);
     if (endpointDescriptor) {
         muInstance->BulkOutEndpointAddress = endpointDescriptor->bEndpointAddress;
         if (endpointDescriptor->wMaxPacketSize != 0x40) {
-            Device->AddComplete(0x80000400);
+            Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
             return;
         }
     } else {
-        Device->AddComplete(0x80000400);
+        Device->AddComplete(USBD_STATUS_UNSUPPORTED_DEVICE);
         return;
     }
     Device->SetExtension(muInstance);
@@ -145,6 +116,141 @@ extern "C" void __stdcall MU_AddDevice(IUsbDevice *Device)
     muInstance->InterfaceNumber = Device->GetInterfaceNumber();
     Device->SetClassSpecificType(0);
     Device->AddComplete(0);
+}
+
+// Address: 0x001BD853
+// Status: matching
+extern "C" void __stdcall MU_RemoveDevice(IUsbDevice *Device)
+{
+    MU_INSTANCE *muInstance = (MU_INSTANCE *)Device->GetExtension();
+    MU_DEVICE_EXTENSION *deviceExtension = muInstance->DeviceExtension;
+
+    if (deviceExtension != NULL && !(deviceExtension->DeviceFlags & 4)) {
+        deviceExtension->DeviceFlags |= 2;
+        MU_fCloseEndpoints(deviceExtension);
+    } else {
+        muInstance->Device->RemoveComplete();
+        muInstance->Device = NULL;
+    }
+}
+
+// Address: 0x001BD8F5
+// Status: matching
+// The close event is initialized field by field (type, size, signal state, wait list) and
+// the default-endpoint URB as length, completion, function: in that order the completion
+// NULL is an immediate store while the signal state takes the zero register.
+// Opens the default, bulk-in and bulk-out endpoints of the memory unit. On failure the
+// device object is closed again; on success the device name "\Device\MU_n" is formatted.
+extern "C" LONG __stdcall MU_CreateDeviceObject(ULONG Port, ULONG Slot, STRING *DeviceName)
+{
+    LONG status = 0;
+    MU_INSTANCE *muInstance = &MU_DriverExtension.Nodes[Port * 2 + Slot];
+    MU_DEVICE_EXTENSION *deviceExtension;
+    LONG usbdStatus;
+    KIRQL oldIrql;
+
+    oldIrql = KeRaiseIrqlToDpcLevel();
+    deviceExtension = MU_AcquireDeviceObject();
+    if (deviceExtension == NULL) {
+        status = STATUS_NO_MEMORY;
+        KeLowerIrql(oldIrql);
+        return status;
+    }
+    if (muInstance->Device == NULL) {
+        MU_ReleaseDeviceObject(deviceExtension);
+        status = STATUS_DEVICE_NOT_CONNECTED;
+        KeLowerIrql(oldIrql);
+        return status;
+    }
+    muInstance->DeviceExtension = deviceExtension;
+    deviceExtension->MuInstance = muInstance;
+    KeInitializeDpc(&deviceExtension->Mrb.TimeoutDpcObject, MU_MrbTimeout, deviceExtension);
+    KeInitializeTimerEx(&deviceExtension->Mrb.Timer, NotificationTimer);
+    deviceExtension->CloseEvent.Header.Type = 0;
+    deviceExtension->CloseEvent.Header.Size = 4;
+    deviceExtension->CloseEvent.Header.SignalState = FALSE;
+    deviceExtension->CloseEvent.Header.WaitListHead.Flink = deviceExtension->CloseEvent.Header.WaitListHead.Blink = &deviceExtension->CloseEvent.Header.WaitListHead;
+    deviceExtension->Urb.Header.Length = sizeof(URB_OPEN_ENDPOINT);
+    deviceExtension->Urb.Header.CompleteProc = NULL;
+    deviceExtension->Urb.Header.Function = URB_FUNCTION_OPEN_DEFAULT_ENDPOINT;
+
+    usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
+    if (usbdStatus >= 0) {
+        deviceExtension->DeviceFlags |= 0x10000;
+        deviceExtension->Urb.Header.CompleteProc = NULL;
+        deviceExtension->Urb.Header.Length = sizeof(URB_OPEN_ENDPOINT);
+        deviceExtension->Urb.Header.Function = URB_FUNCTION_OPEN_ENDPOINT;
+        deviceExtension->Urb.OpenEndpoint.EndpointAddress = muInstance->BulkInEndpointAddress;
+        deviceExtension->Urb.OpenEndpoint.Interval = 0;
+        deviceExtension->Urb.OpenEndpoint.EndpointType = 2;
+        deviceExtension->Urb.OpenEndpoint.MaxPacketSize = 0x40;
+        usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
+        if (usbdStatus >= 0) {
+            deviceExtension->DeviceFlags |= 0x20000;
+            deviceExtension->Urb.Header.CompleteProc = NULL;
+            deviceExtension->BulkInEndpointHandle = deviceExtension->Urb.OpenEndpoint.EndpointHandle;
+            deviceExtension->Urb.Header.Length = sizeof(URB_OPEN_ENDPOINT);
+            deviceExtension->Urb.Header.Function = URB_FUNCTION_OPEN_ENDPOINT;
+            deviceExtension->Urb.OpenEndpoint.EndpointAddress = muInstance->BulkOutEndpointAddress;
+            deviceExtension->Urb.OpenEndpoint.Interval = 0;
+            deviceExtension->Urb.OpenEndpoint.EndpointType = 2;
+            deviceExtension->Urb.OpenEndpoint.MaxPacketSize = 0x40;
+            usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
+            if (usbdStatus >= 0) {
+                deviceExtension->DeviceFlags |= 0x40000;
+                deviceExtension->BulkOutEndpointHandle = deviceExtension->Urb.OpenEndpoint.EndpointHandle;
+                goto opened;
+            }
+        }
+    }
+    status = IUsbDevice::NtStatusFromUsbdStatus(usbdStatus);
+opened:
+    KeLowerIrql(oldIrql);
+    if ((status & 0xC0000000) == 0xC0000000) {
+        MU_CloseDeviceObject(Port, Slot);
+    } else {
+        DeviceName->Length = 0xC;
+        sprintf(DeviceName->Buffer, "\\Device\\MU_%x", deviceExtension->DeviceObjectNumber);
+    }
+    return status;
+}
+
+// Address: 0x001BD888
+// Status: matching
+extern "C" void __stdcall MU_CloseDeviceObject(ULONG Port, ULONG Slot)
+{
+    MU_INSTANCE *muInstance = &MU_DriverExtension.Nodes[Port * 2 + Slot];
+    MU_DEVICE_EXTENSION *deviceExtension;
+    KIRQL oldIrql;
+
+    oldIrql = KeRaiseIrqlToDpcLevel();
+    deviceExtension = muInstance->DeviceExtension;
+    if (deviceExtension->MuInstance != NULL) {
+        deviceExtension->DeviceFlags |= 1;
+        MU_fCloseEndpoints(deviceExtension);
+        KeLowerIrql(oldIrql);
+        KeWaitForSingleObject(&deviceExtension->CloseEvent, Executive, KernelMode, FALSE, NULL);
+    } else {
+        muInstance->DeviceExtension = NULL;
+        KeLowerIrql(oldIrql);
+    }
+    MU_ReleaseDeviceObject(deviceExtension);
+}
+
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's mu.obj).
+extern "C" PDEVICE_OBJECT __stdcall MU_GetExistingDeviceObject(ULONG Port, ULONG Slot)
+{
+    return MU_DriverExtension.Nodes[Port * 2 + Slot].DeviceExtension->DeviceObject;
+}
+
+// Address: 0x001BD839
+// Status: matching
+void __fastcall MU_fCloseEndpoints(MU_DEVICE_EXTENSION *DeviceExtension)
+{
+    if (!(DeviceExtension->DeviceFlags & 0x80000)) {
+        DeviceExtension->DeviceFlags |= 0x80000;
+        MU_CloseEndpointCompletion(NULL, DeviceExtension);
+    }
 }
 
 // Address: 0x001BD767
@@ -168,7 +274,7 @@ void __stdcall MU_CloseEndpointCompletion(URB *Urb, PVOID Context)
         deviceExtension->CloseEndpointUrb.Hdr.Length = sizeof(URB_CLOSE_ENDPOINT);
         endpointHandle = deviceExtension->BulkOutEndpointHandle;
         deviceExtension->BulkOutEndpointHandle = NULL;
-        deviceExtension->CloseEndpointUrb.Hdr.Function = 0x43;
+        deviceExtension->CloseEndpointUrb.Hdr.Function = URB_FUNCTION_CLOSE_ENDPOINT;
         deviceExtension->CloseEndpointUrb.EndpointHandle = endpointHandle;
         deviceFlags &= ~0x40000;
         deviceExtension->CloseEndpointUrb.Hdr.CompleteContext = deviceExtension;
@@ -178,12 +284,12 @@ void __stdcall MU_CloseEndpointCompletion(URB *Urb, PVOID Context)
             endpointHandle = deviceExtension->BulkInEndpointHandle;
             deviceExtension->BulkInEndpointHandle = NULL;
             deviceExtension->CloseEndpointUrb.Hdr.Length = sizeof(URB_CLOSE_ENDPOINT);
-            deviceExtension->CloseEndpointUrb.Hdr.Function = 0x43;
+            deviceExtension->CloseEndpointUrb.Hdr.Function = URB_FUNCTION_CLOSE_ENDPOINT;
             deviceExtension->CloseEndpointUrb.EndpointHandle = endpointHandle;
             deviceFlags &= ~0x20000;
         } else {
             if (deviceFlags & 0x10000) {
-                deviceExtension->CloseEndpointUrb.Hdr.Function = 0xC3;
+                deviceExtension->CloseEndpointUrb.Hdr.Function = URB_FUNCTION_CLOSE_DEFAULT_ENDPOINT;
                 deviceFlags &= ~0x10000;
             } else {
                 deviceFlags &= ~0x80000;
@@ -191,7 +297,7 @@ void __stdcall MU_CloseEndpointCompletion(URB *Urb, PVOID Context)
                 deviceExtension->MuInstance = NULL;
                 if (deviceFlags & 1) {
                     muInstance->DeviceExtension = NULL;
-                    KeSetEvent(&deviceExtension->CloseEvent, 0, FALSE);
+                    KeSetEvent(&deviceExtension->CloseEvent, IO_NO_INCREMENT, FALSE);
                     deviceExtension->DeviceFlags &= ~1;
                 }
                 if (deviceExtension->DeviceFlags & 2) {
@@ -212,141 +318,8 @@ void __stdcall MU_CloseEndpointCompletion(URB *Urb, PVOID Context)
     muInstance->Device->SubmitRequest((URB *)(&deviceExtension->CloseEndpointUrb));
 }
 
-// Address: 0x001BD839
-// Status: matching
-void __fastcall MU_fCloseEndpoints(MU_DEVICE_EXTENSION *DeviceExtension)
-{
-    if (!(DeviceExtension->DeviceFlags & 0x80000)) {
-        DeviceExtension->DeviceFlags |= 0x80000;
-        MU_CloseEndpointCompletion(NULL, DeviceExtension);
-    }
-}
-
-// Address: 0x001BD853
-// Status: matching
-extern "C" void __stdcall MU_RemoveDevice(IUsbDevice *Device)
-{
-    MU_INSTANCE *muInstance = (MU_INSTANCE *)Device->GetExtension();
-    MU_DEVICE_EXTENSION *deviceExtension = muInstance->DeviceExtension;
-
-    if (deviceExtension != NULL && !(deviceExtension->DeviceFlags & 4)) {
-        deviceExtension->DeviceFlags |= 2;
-        MU_fCloseEndpoints(deviceExtension);
-    } else {
-        muInstance->Device->RemoveComplete();
-        muInstance->Device = NULL;
-    }
-}
-
-// Address: 0x001BD888
-// Status: matching
-extern "C" void __stdcall MU_CloseDeviceObject(ULONG Port, ULONG Slot)
-{
-    MU_INSTANCE *muInstance = &MU_DriverExtension.Nodes[Port * 2 + Slot];
-    MU_DEVICE_EXTENSION *deviceExtension;
-    KIRQL oldIrql;
-
-    oldIrql = KeRaiseIrqlToDpcLevel();
-    deviceExtension = muInstance->DeviceExtension;
-    if (deviceExtension->MuInstance != NULL) {
-        deviceExtension->DeviceFlags |= 1;
-        MU_fCloseEndpoints(deviceExtension);
-        KfLowerIrql(oldIrql);
-        KeWaitForSingleObject(&deviceExtension->CloseEvent, 0, 0, FALSE, NULL);
-    } else {
-        muInstance->DeviceExtension = NULL;
-        KfLowerIrql(oldIrql);
-    }
-    MU_ReleaseDeviceObject(deviceExtension);
-}
-
-// Address: 0x001BD8F5
-// Status: matching
-// The close event is initialized field by field (type, size, signal state, wait list) and
-// the default-endpoint URB as length, completion, function: in that order the completion
-// NULL is an immediate store while the signal state takes the zero register.
-// Opens the default, bulk-in and bulk-out endpoints of the memory unit. On failure the
-// device object is closed again; on success the device name "\Device\MU_n" is formatted.
-extern "C" LONG __stdcall MU_CreateDeviceObject(ULONG Port, ULONG Slot, STRING *DeviceName)
-{
-    LONG status = 0;
-    MU_INSTANCE *muInstance = &MU_DriverExtension.Nodes[Port * 2 + Slot];
-    MU_DEVICE_EXTENSION *deviceExtension;
-    LONG usbdStatus;
-    KIRQL oldIrql;
-
-    oldIrql = KeRaiseIrqlToDpcLevel();
-    deviceExtension = MU_AcquireDeviceObject();
-    if (deviceExtension == NULL) {
-        status = 0xC0000017;
-        KfLowerIrql(oldIrql);
-        return status;
-    }
-    if (muInstance->Device == NULL) {
-        MU_ReleaseDeviceObject(deviceExtension);
-        status = 0xC000009D;
-        KfLowerIrql(oldIrql);
-        return status;
-    }
-    muInstance->DeviceExtension = deviceExtension;
-    deviceExtension->MuInstance = muInstance;
-    KeInitializeDpc(&deviceExtension->Mrb.TimeoutDpcObject, MU_MrbTimeout, deviceExtension);
-    KeInitializeTimerEx(&deviceExtension->Mrb.Timer, 0);
-    deviceExtension->CloseEvent.Header.Type = 0;
-    deviceExtension->CloseEvent.Header.Size = 4;
-    deviceExtension->CloseEvent.Header.SignalState = FALSE;
-    deviceExtension->CloseEvent.Header.WaitListHead.Flink = deviceExtension->CloseEvent.Header.WaitListHead.Blink = &deviceExtension->CloseEvent.Header.WaitListHead;
-    deviceExtension->Urb.Header.Length = 0x20;
-    deviceExtension->Urb.Header.CompleteProc = NULL;
-    deviceExtension->Urb.Header.Function = 0x82;
-
-    usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
-    if (usbdStatus >= 0) {
-        deviceExtension->DeviceFlags |= 0x10000;
-        deviceExtension->Urb.Header.CompleteProc = NULL;
-        deviceExtension->Urb.Header.Length = 0x20;
-        deviceExtension->Urb.Header.Function = 2;
-        deviceExtension->Urb.OpenEndpoint.EndpointAddress = muInstance->BulkInEndpointAddress;
-        deviceExtension->Urb.OpenEndpoint.Interval = 0;
-        deviceExtension->Urb.OpenEndpoint.EndpointType = 2;
-        deviceExtension->Urb.OpenEndpoint.MaxPacketSize = 0x40;
-        usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
-        if (usbdStatus >= 0) {
-            deviceExtension->DeviceFlags |= 0x20000;
-            deviceExtension->Urb.Header.CompleteProc = NULL;
-            deviceExtension->BulkInEndpointHandle = deviceExtension->Urb.OpenEndpoint.EndpointHandle;
-            deviceExtension->Urb.Header.Length = 0x20;
-            deviceExtension->Urb.Header.Function = 2;
-            deviceExtension->Urb.OpenEndpoint.EndpointAddress = muInstance->BulkOutEndpointAddress;
-            deviceExtension->Urb.OpenEndpoint.Interval = 0;
-            deviceExtension->Urb.OpenEndpoint.EndpointType = 2;
-            deviceExtension->Urb.OpenEndpoint.MaxPacketSize = 0x40;
-            usbdStatus = muInstance->Device->SubmitRequest(&deviceExtension->Urb);
-            if (usbdStatus >= 0) {
-                deviceExtension->DeviceFlags |= 0x40000;
-                deviceExtension->BulkOutEndpointHandle = deviceExtension->Urb.OpenEndpoint.EndpointHandle;
-                goto opened;
-            }
-        }
-    }
-    status = IUsbDevice::NtStatusFromUsbdStatus(usbdStatus);
-opened:
-    KfLowerIrql(oldIrql);
-    if ((status & 0xC0000000) == 0xC0000000) {
-        MU_CloseDeviceObject(Port, Slot);
-    } else {
-        DeviceName->Length = 0xC;
-        sprintf(DeviceName->Buffer, "\\Device\\MU_%x", deviceExtension->DeviceObjectNumber);
-    }
-    return status;
-}
-
 // Address: 0x002617A0
 MU_DRIVER_EXTENSION MU_DriverExtension;
-
-
-void __stdcall MU_StartIo(DEVICE_OBJECT *DeviceObject, IRP *Irp);
-LONG __stdcall MU_InternalIo(DEVICE_OBJECT *DeviceObject, IRP *Irp);
 
 #pragma data_seg(".XPP$Data")
 // Address: 0x001BC7E0

@@ -145,3 +145,21 @@ extern "C" DWORD __stdcall XUnmountMU(DWORD dwPort, DWORD dwSlot)
     }
     return RtlNtStatusToDosError(Status);
 }
+
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's mountmu.obj).
+extern "C" DWORD __stdcall XMUPortFromDriveLetterA(CHAR chDrive)
+{
+    if (chDrive >= 'F' && chDrive <= 'M') {
+        return (chDrive - 'F') / 2;
+    }
+    return (DWORD)-1;
+}
+
+// Not in the image: unused, dropped by /OPT:REF (in xapilib's mountmu.obj).
+extern "C" DWORD __stdcall XMUSlotFromDriveLetterA(CHAR chDrive)
+{
+    if (chDrive >= 'F' && chDrive <= 'M') {
+        return (chDrive - 'F') % 2;
+    }
+    return (DWORD)-1;
+}

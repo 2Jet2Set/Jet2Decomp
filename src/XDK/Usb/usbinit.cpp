@@ -5,7 +5,7 @@
    Hand decompiled from the 4134 XBE; names and layouts from the XDK 4361 debug
    library. */
 #include "segments.h"
-#include "usb.h"
+#include "usbd.h"
 
 #pragma code_seg(".XPPCINIT")
 // Address: 0x001BCCD3
@@ -27,25 +27,20 @@ ULONG IUsbInit::GetMaxDeviceTypeCount(XPP_DEVICE_TYPE *XppDeviceType)
     }
     return 0;
 }
-#pragma code_seg(".XPPCODE")
-
-
-#pragma code_seg(".XPPCINIT")
-// The retail object keeps SetToMax as a static helper (the XDK 4361 xapilib.lib copy of
-// usbinit.obj has it with a register calling convention and no callers); VC7 inlines it at
-// every use, which only happens without /Ob0.
-static void SetToMax(UCHAR &dest, UCHAR src)
-{
-    if (src > dest) {
-        dest = src;
-    }
-}
 
 // Address: 0x001BCD0A
 // Status: matching
 int IUsbInit::UseDefaultCount()
 {
     return m_pDeviceTypes == NULL;
+}
+
+// Inlined at every use; the library's own object keeps an unused copy.
+static void SetToMax(UCHAR &dest, UCHAR src)
+{
+    if (src > dest) {
+        dest = src;
+    }
 }
 
 // Address: 0x001BCD16
