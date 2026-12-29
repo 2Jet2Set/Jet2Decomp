@@ -73,7 +73,7 @@ struct CEventCamera : CDrawBase {
 	void SetDrawChildren(int newDrawChildren);
 	void SetColour(UINT newColour);
 	void StartColourFade(UINT targetColour, float step);
-	DWORD PackColour(D3DVECTOR4 * v);               // folded into PlayerCamera::PackColour (0x000A4CF0)
+	DWORD PackColour(float * colour);               // folded into PlayerCamera::PackColour (0x000A4CF0)
 
 	virtual void Exec0Event();                      // 0x00023C50
 	virtual void Exec1Event();                      // 0x00023F10

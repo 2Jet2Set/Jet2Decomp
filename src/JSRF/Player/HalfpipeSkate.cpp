@@ -100,11 +100,11 @@ void CPlayer::ContinueHalfpipeSkate() {
 // Address: 0x00099590
 // Status: matching
 void CPlayer::UpdateHandplant() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	TakePickups();
 	FollowTagStamina();
-	FindPriorityContact(&first, &second);
+	FindPriorityContact(&side, &hitSpeed);
 	useItem(0);
 	switch (this->handplantPhase) {
 	case 0:
@@ -237,19 +237,3 @@ void CPlayer::UpdateHalfpipeAirFrame() {
 	this->PlaceBackTag();
 	this->SetupSphereQuery();
 }
-
-extern int g_comboValues2[2];
-
-extern int g_comboValues4[3];
-
-extern UINT g_comboListCount;
-
-// Address: 0x00257C68
-int g_comboValues0[1] = { 0 };
-
-// Address: 0x00257C6C
-int g_comboValues1[2] = { 0 };
-
-// Address: 0x00257C74
-int g_comboValues3[3] = { 0 };
-

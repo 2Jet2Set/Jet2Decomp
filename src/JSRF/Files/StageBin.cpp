@@ -40,10 +40,10 @@ void StageBin::ReleaseGroup(int group) {
 				UINT model = this->modelSets[i].list->models[j];
 				this->models[model].refs--;
 				if (this->models[model].refs <= 0) {
-					if (this->models[model].textures != NULL) {
-						operator delete(this->models[model].textures);
+					if (this->models[model].partTextures != NULL) {
+						operator delete(this->models[model].partTextures);
 					}
-					this->models[model].textures = NULL;
+					this->models[model].partTextures = NULL;
 					if (this->models[model].model != NULL) {
 						delete this->models[model].model;
 					}
@@ -114,7 +114,7 @@ void StageBin::LoadExtraModels(FileSection * file) {
 							this->backdropModels[n][k]->flags &= ~8;
 							this->backdropModels[n][k]->flags |= 8;
 							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)&data->first);
-							this->backdropModels[n][k]->partTextures = (UINT *)this->textures[n][k];
+							this->backdropModels[n][k]->partTextures = this->backdropPartTextures[n][k];
 							this->backdropModels[n][k]->drawMode = 0;
 						}
 						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
@@ -128,8 +128,8 @@ void StageBin::LoadExtraModels(FileSection * file) {
 						break;
 					}
 					if (sub->size != 0) {
-						void * texture = operator new(sub->size);
-						this->textures[n][k] = texture;
+						UINT * texture = (UINT *)operator new(sub->size);
+						this->backdropPartTextures[n][k] = texture;
 						memcpy(texture, (BYTE *)chunk + sub->offset, sub->size);
 					}
 					sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
@@ -665,7 +665,7 @@ StageBin::StageBin(void * stgBinBuf) {
 	for (i = 0; i < 10; i++) {
 		for (UINT k = 0; k < 5; k++) {
 			this->backdropModels[i][k] = NULL;
-			this->textures[i][k] = NULL;
+			this->backdropPartTextures[i][k] = NULL;
 			this->backdropMotions[i][k] = NULL;
 			this->backdropFrames[i][k] = 0.0f;
 		}
@@ -688,8 +688,6 @@ float g_backdropMotionIncrements[5] = { 0.005f, 0.05f, 0.1f, 0.25f, 0.5f };
 // Address: 0x0020C650
 LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, 0x80000000, 0, 0x80000000, 0, 0, { 0, 0, 0 }, 0.0f, 0, 0, 0 };
 
-extern DWORD g_keyIds[26];
-
 // Address: 0x0006B270
 // Status: matching
 StageBin::~StageBin() {
@@ -699,8 +697,8 @@ StageBin::~StageBin() {
 	}
 	for (i = 0; i < 10; i++) {
 		for (UINT k = 0; k < 5; k++) {
-			if (this->textures[i][k] != NULL) {
-				operator delete(this->textures[i][k]);
+			if (this->backdropPartTextures[i][k] != NULL) {
+				operator delete(this->backdropPartTextures[i][k]);
 			}
 			if (this->backdropModels[i][k] != NULL) {
 				delete this->backdropModels[i][k];
@@ -753,8 +751,8 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 			this->models[model].refs++;
 		} else {
 			this->models[model].kind = kind;
-			this->models[model].textures = operator new(textureCount * 4 + 4);
-			memcpy(this->models[model].textures, &record[4], record[4] * 4 + 4);
+			this->models[model].partTextures = (UINT *)operator new(textureCount * 4 + 4);
+			memcpy(this->models[model].partTextures, &record[4], record[4] * 4 + 4);
 			UINT * header = &record[textureCount + 5];
 			ModelNode * node = (ModelNode *)&record[textureCount + 9];
 			RelocateModel((FileSection *)header, node);
@@ -773,7 +771,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 				} else {
 					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				}
-				this->models[model].model->partTextures = (UINT *)this->models[model].textures;
+				this->models[model].model->partTextures = this->models[model].partTextures;
 				if (kind == 2 || kind == 4) {
 					this->models[model].model->drawMode = 2;
 					this->models[model].model->stage1Key = 0x101;

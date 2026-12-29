@@ -11,6 +11,7 @@ FileManager (FileManager.hpp) declares the methods and members.
 #include "FileManager.hpp"
 #include "../Mission/CPaintModel.hpp" // CLayeredModel
 #include "../Mission/RacePathManager.hpp" // CShadowModel
+#include "PlayerFile.hpp"
 
 // The steps of readPlayer, in nextCurrentCharReadSwitch.
 enum eREADPLAYERPROGRESS {
@@ -47,22 +48,6 @@ enum eREADCURRENTPLAYERPROGRESS {
 	eREADCURRENTPLAYERPROGRESS_FINISHED = 13         // the read is over
 };
 
-// The blocks of the first and the fourth section of an animations file
-struct PlayerStatsBlock {
-	BYTE pad_0x000[0xB40];
-	UINT colliderParts;    // offset from the block, relocated to a pointer
-};
-struct PlayerTablesEntry {
-	UINT offset; // 0x00, from the table, relocated to a pointer
-	UINT pad_0x04[3];
-};
-struct PlayerTables {
-	BYTE                      pad_0x000[0x904];
-	PlayerTablesEntry entries[30];     // 0x904
-	BYTE                      pad_0xAE4[0xAF0 - 0xAE4];
-	UINT                      count;       // 0xAF0
-};
-
 // A player's animations (0x550 bytes),
 // shared by the players of one size class; counted in references.
 struct LoadedSharedAnims {
@@ -70,8 +55,8 @@ struct LoadedSharedAnims {
 	int                 refCount;          // 0x04
 	FileSection *       buf;               // 0x08, D:\Media\Player\<size>.bin
 	Motion *            motions[0x149];   // 0x0C, relocated entries of the second section
-	PlayerStatsBlock * stats;      // 0x530, first section
-	PlayerTables * tables;         // 0x534, fourth section
+	PlayerStatsBlock *  stats;             // 0x530, first section
+	PlayerTables *      tables;            // 0x534, fourth section
 	CameraAnim *        cameraMotions[4]; // 0x538, third section
 	LoadedSharedAnims ** ptrToNextOfPrev;  // 0x548
 	LoadedSharedAnims *  next;             // 0x54C
@@ -88,21 +73,21 @@ struct LoadedCharacter {
 	BOOL                 hasCommonSounds;  // 0x14, counted in FileManager::commonSoundUsers
 	BOOL                 hasPlayerSounds;  // 0x18, counted in FileManager::playerSoundUsers[charId]
 	UINT                 pvFileId;         // 0x1C
-	DWORD                textureKey;       // 0x20
+	DWORD                ribbonTextureKeys[1]; // 0x20
 	DWORD                textureKeys[10];  // 0x24
 	UINT                 textureCount;     // 0x4C
-	void *               partTextures[13];       // 0x50, copies of the first .dat section
+	UINT *               partTextures[13];       // 0x50, copies of the first .dat section
 	CLayeredModel *       models[13];                // 0x84, built from the second .dat section
-	void *               gizaPartTextures;     // 0xB8
-	CGizaModel *       gizaModel;                      // 0xBC
-	void *               shadowPartTextures;   // 0xC0
-	CShadowModel *       shadowModel;            // 0xC4
-	void *               clothPartTextures[10];  // 0xC8
+	UINT *               gizaPartTextures[1];  // 0xB8
+	CGizaModel *         gizaModels[1];                      // 0xBC
+	UINT *               shadowPartTextures[1]; // 0xC0
+	CShadowModel *       shadowModels[1];            // 0xC4
+	UINT *               clothPartTextures[10];  // 0xC8
 	CLayeredModel *       clothModels[10];                 // 0xF0
 	FileSection *        binBuf;           // 0x118, D:\Media\Player\<name>.bin
 	Motion *             binMotions[0x149]; // 0x11C, relocated entries of the second .bin section
-	void *               binStats;        // 0x640
-	void *               binTables;       // 0x644
+	PlayerStatsBlock *   binStats;        // 0x640
+	PlayerTables *       binTables;       // 0x644
 	CameraAnim *         binCameraMotions[4]; // 0x648
 	LoadedCharacter **   ptrToNextOfPrev;  // 0x658
 	LoadedCharacter *    next;             // 0x65C

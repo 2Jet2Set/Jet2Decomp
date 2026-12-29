@@ -600,6 +600,3 @@ PauseItem g_pauseMainItems[5] = {
 	{ 3, 4, 1, 0, { 0, 0, 0, 0 } },
 	{ 4, 5, 1, 0, { 0, 0, 0, 0 } }
 };
-
-
-extern PauseItem g_menuItemTemplate[24];

@@ -28,7 +28,7 @@ void PlaySong(int id, int fadeIn, int fadeOut);
 void StartJingle(int id, UINT frames);
 void playVoiceLine(UINT voiceLineId);
 void PlayStreamEffect(int id);
-void PrepareVoiceStream(BOOL slot, int id);
+void PrepareVoiceStream(int slot, int id);
 void setMusic(int id, UINT fadeFrames);
 
 #include "CSoundSources.hpp"

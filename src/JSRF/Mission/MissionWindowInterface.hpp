@@ -9,7 +9,7 @@ window.
 #ifndef MISSIONWINDOWINTERFACE_HPP
 #define MISSIONWINDOWINTERFACE_HPP
 
-#include "CMissionWindow.hpp"   // CMissionWindow, eCLEARTYPE
+#include "CMissionWindow.hpp"   // CMissionWindow
 #include "CMission.hpp"   // CMission, MissionStats, CmdArg
 
 void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
@@ -19,7 +19,7 @@ void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on);
 void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int unused);
 void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode);
 void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int third);
-void __cdecl ShowWindowClearScreen(UINT ActID, eCLEARTYPE Type);
+void __cdecl ShowWindowClearScreen(UINT ActID, UINT clearType);
 void __cdecl ShowWindowMenu(UINT ActID, int kind);
 int  __cdecl IsWindowClearScreenGone(UINT ActID);
 int  __cdecl WindowMenuSelection(UINT windowID);

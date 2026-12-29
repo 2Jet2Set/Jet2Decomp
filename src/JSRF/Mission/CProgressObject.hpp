@@ -10,6 +10,7 @@ The class is in CProgress.hpp, which its callers include.
 #define CPROGRESSOBJECT_HPP
 
 #include "../Event/Action.hpp"
+#include "../Files/LoadedFiles.hpp"
 #include "../Player/Motion.hpp"
 #include "../Hud/Timer.hpp" // Timer, g_timer, ShowProblemWithDisc
 #include "../../MUSASHI/MMatrix.hpp"
@@ -17,15 +18,6 @@ The class is in CProgress.hpp, which its callers include.
 void pauseMusicVoiceStreams(BOOL paused);
 BOOL StopSound(int handle);
 UINT GetReadAttempts();
-
-// What FileGet(eFILETYPE_PROGRESS, 0, 0, 0) returns: two sprites and the
-// frame table (the frame count at +2)
-struct ProgressFile {
-	CModel * sprite0;    // 0x00
-	CModel * sprite1;    // 0x04
-	DWORD                unused_0x08;
-	Motion *              frames;   // 0x0C
-};
 
 // Bits of CProgress::flags
 #define PROGRESS_DISC_CHECK  0x01 // set after 15 seconds

@@ -10,15 +10,15 @@ A separate object: functions of HalfpipeSkateState call forward into it, and a f
 // Address: 0x00099CA0
 // Status: matching
 void CPlayer::UpdateAirborneState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	int result = MoveAirborne(&angle, NULL);
-	if (g_airborneContactMethods[kind] != NULL && (this->*g_airborneContactMethods[kind])(first, second)) {
+	if (g_airborneContactMethods[kind] != NULL && (this->*g_airborneContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_airborneMoveResultMethods[result] != NULL) {
@@ -765,9 +765,9 @@ inline BOOL CPlayer::methodReturn1() {
 // Address: 0x0009B3B0
 // Status: matching
 void CPlayer::UpdateTalkWaitState() {
-	int first;
-	int second;
-	FindPriorityContact(&first, &second);
+	int side;
+	float hitSpeed;
+	FindPriorityContact(&side, &hitSpeed);
 	ClearOverlayState();
 }
 
@@ -797,9 +797,9 @@ void CPlayer::UpdateTalkTurnFrame() {
 // Address: 0x0009B490
 // Status: matching
 void CPlayer::UpdateTalkTurnState() {
-	int first;
-	int second;
-	FindPriorityContact(&first, &second);
+	int side;
+	float hitSpeed;
+	FindPriorityContact(&side, &hitSpeed);
 }
 
 // Address: 0x0009B4B0
@@ -816,16 +816,16 @@ UINT g_jumpFlags[10] = { 0x98e1, 0xd961, 0x3b861, 0x10010, 0x9008, 0x802, 0x4902
 PlayerContactMethod g_airborneContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::AirPlayerContact,
-	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact,
-	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
-	(PlayerContactMethod)&CPlayer::AirExplosionContact,
-	(PlayerContactMethod)&CPlayer::FireContact,
-	(PlayerContactMethod)&CPlayer::AirGunContact,
-	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
+	&CPlayer::AirEnemyContact,
+	&CPlayer::AirEnemyContact,
+	&CPlayer::AirSlamContact,
+	&CPlayer::AirBarricadeContact,
+	&CPlayer::AirExplosionContact,
+	&CPlayer::FireContact,
+	&CPlayer::AirGunContact,
+	&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact
+	&CPlayer::AirSlamContact
 };
 
 

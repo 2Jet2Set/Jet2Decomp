@@ -40,7 +40,7 @@ void CBenz::UpdatePose() {
 void CBenz::UpdateContacts() {
 	this->SettleOnFloor();
 	if (!(this->owner->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->state = 6;
 			this->owner->CountDefeated(1);

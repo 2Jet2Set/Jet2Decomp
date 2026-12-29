@@ -81,7 +81,7 @@ void CHeli::UpdatePose() {
 // Catches the tag once it is hit, and moves the point of the object.
 void CHeli::UpdateContacts() {
 	if (!(this->owner->flags & 0x4000000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x4000000;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;

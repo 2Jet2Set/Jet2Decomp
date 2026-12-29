@@ -294,7 +294,7 @@ void CMissionWindow::CloseClearAndMenu() {
 // (a D3DVECTOR, or 0 for the camera target of the player), unless the list has one for that
 // kind and key already. The list is searched from the end for that sprite and for a free place; the
 // last free place found (the lowest) is taken. The marker of the kind 1 stays where the point was and is always shown.
-void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
+void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, int kind) {
 	int free = -1;
 	BOOL found = FALSE;
 	DWORD markerFlags = 0;
@@ -325,7 +325,7 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
 // Address: 0x00107D10
 // Status: matching
 // Deletes the sprites with the given key and kind.
-void CMissionWindow::RemoveSprites(UINT key, BOOL kind) {
+void CMissionWindow::RemoveSprites(UINT key, int kind) {
 	for (int i = 0; i < 16; i++) {
 		if (this->sprites[i].kind == kind && this->sprites[i].key == key && this->sprites[i].id != eACTID_NOTINDEXED) {
 			CActBase * sprite = g_lpActMan->GetAction(this->sprites[i].id);
@@ -342,7 +342,7 @@ void CMissionWindow::RemoveSprites(UINT key, BOOL kind) {
 // Address: 0x00107D70
 // Status: matching
 // Sets the speed of the animation of the sprites with the given key and kind.
-void CMissionWindow::SetSpriteSpeed(UINT key, BOOL fast, BOOL kind) {
+void CMissionWindow::SetSpriteSpeed(UINT key, BOOL fast, int kind) {
 	for (int i = 0; i < 16; i++) {
 		if (this->sprites[i].kind == kind && this->sprites[i].key == key && this->sprites[i].id != eACTID_NOTINDEXED) {
 			CActBase * sprite = g_lpActMan->GetAction(this->sprites[i].id);

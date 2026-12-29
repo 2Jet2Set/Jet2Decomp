@@ -76,7 +76,7 @@ void CEventPlayer::LoadEvent() {
 	EventSounds * sounds = &this->data->soundList;
 	StopVoiceLines();
 	if (sounds->count > 0) {
-		PrepareVoiceStream(FALSE, *sounds->list);
+		PrepareVoiceStream(0, *sounds->list);
 	}
 	CActBase * display = g_lpActMan->GetAction(eACTID_SCREENBARS);
 	if (this->data->lineCounts[this->data->language] != NULL) {
@@ -956,11 +956,11 @@ void CEventPlayer::StepClothGrids(UINT entity) {
 			model->LoadMeshMatrix(10);
 			actor->firstGrid->StepNodes();
 			model->LoadMeshMatrix(1);
-			TransformVertex(&point.x, g_clothSphereOffset1);
+			TransformVertex(&point.x, &g_clothSphereOffset1.x);
 			point.w = 3.1603f;
 			actor->secondGrid->AddSphere(&point);
 			model->LoadMeshMatrix(2);
-			TransformVertex(&point.x, g_clothSphereOffset2);
+			TransformVertex(&point.x, &g_clothSphereOffset2.x);
 			point.w = 3.4805f;
 			actor->secondGrid->AddSphere(&point);
 			model->LoadMeshMatrix(9);
@@ -2502,7 +2502,7 @@ void CEventPlayer::StepActors() {
 		D3DVECTOR direction;
 		EventEntity * actor = this->entities[i];
 		actor->prevPosition = actor->position;
-		this->SampleActor(i, this->frame, &actor->position, &actor->pathId, &actor->direction, (DWORD *)&actor->pathValue, 0);
+		this->SampleActor(i, this->frame, &actor->position, &actor->pathId, &actor->direction, &actor->pathValue, 0);
 		if (this->frame == 0) {
 			actor->prevPosition = actor->position;
 		}
@@ -2709,28 +2709,28 @@ EventPartSource g_partSources[25] = {
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
 	{ (eFILETYPE)-1, 0, 0xffffffff, -1 },
-	{ (eFILETYPE)5, 0xd, 1, -1 },
-	{ (eFILETYPE)5, 2, 0, -1 },
-	{ (eFILETYPE)5, 0xa, 0xb, -1 },
-	{ (eFILETYPE)5, 5, 0xa, -1 },
-	{ (eFILETYPE)5, 3, 4, -1 },
-	{ (eFILETYPE)5, 5, 5, -1 },
-	{ (eFILETYPE)5, 2, 3, -1 },
-	{ (eFILETYPE)5, 2, 0xf, -1 },
-	{ (eFILETYPE)5, 2, 0xf, -1 },
-	{ (eFILETYPE)0xc, 0, 0, -1 },
-	{ (eFILETYPE)5, 4, 8, 3 },
-	{ (eFILETYPE)5, 8, 0xc, 1 },
-	{ (eFILETYPE)5, 6, 0xd, -1 },
-	{ (eFILETYPE)5, 6, 0x15, -1 },
-	{ (eFILETYPE)5, 4, 8, 3 },
-	{ (eFILETYPE)5, 8, 0xc, 1 },
-	{ (eFILETYPE)5, 6, 0xd, -1 },
-	{ (eFILETYPE)5, 0x10, 0x13, 3 },
-	{ (eFILETYPE)5, 6, 0xd, -1 },
-	{ (eFILETYPE)5, 2, 3, -1 },
-	{ (eFILETYPE)5, 5, 2, 1 },
-	{ (eFILETYPE)5, 0x10, 0x13, 3 }
+	{ eFILETYPE_ENEMY, 0xd, 1, -1 },
+	{ eFILETYPE_ENEMY, 2, 0, -1 },
+	{ eFILETYPE_ENEMY, 0xa, 0xb, -1 },
+	{ eFILETYPE_ENEMY, 5, 0xa, -1 },
+	{ eFILETYPE_ENEMY, 3, 4, -1 },
+	{ eFILETYPE_ENEMY, 5, 5, -1 },
+	{ eFILETYPE_ENEMY, 2, 3, -1 },
+	{ eFILETYPE_ENEMY, 2, 0xf, -1 },
+	{ eFILETYPE_ENEMY, 2, 0xf, -1 },
+	{ eFILETYPE_PEOPLE, 0, 0, -1 },
+	{ eFILETYPE_ENEMY, 4, 8, 3 },
+	{ eFILETYPE_ENEMY, 8, 0xc, 1 },
+	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
+	{ eFILETYPE_ENEMY, 6, 0x15, -1 },
+	{ eFILETYPE_ENEMY, 4, 8, 3 },
+	{ eFILETYPE_ENEMY, 8, 0xc, 1 },
+	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
+	{ eFILETYPE_ENEMY, 0x10, 0x13, 3 },
+	{ eFILETYPE_ENEMY, 6, 0xd, -1 },
+	{ eFILETYPE_ENEMY, 2, 3, -1 },
+	{ eFILETYPE_ENEMY, 5, 2, 1 },
+	{ eFILETYPE_ENEMY, 0x10, 0x13, 3 }
 };
 
 typedef void (CEventPlayer::*DrawMoverFn)(int entity, int phase, Motion * animation, float frame);
@@ -2854,11 +2854,10 @@ char * g_soundBanks[57] = {
 float g_lastStagePosition[3] = { 144.77585f, -658.3994f, 46.67175f };
 
 // Address: 0x001EBEF0
-float g_clothSphereOffset2[3] = { -0.002f, 2.026f, -0.0081f };
+D3DVECTOR g_clothSphereOffset2 = { -0.002f, 2.026f, -0.0081f };
 
 // Address: 0x001EBEFC
-// Layout: stand-in (a three-float offset declared nine long to fill the space before the next data)
-float g_clothSphereOffset1[9] = { -0.002f, 0.3996f, -0.6527f };
+D3DVECTOR g_clothSphereOffset1 = { -0.002f, 0.3996f, -0.6527f };
 
 extern LightStack g_lightStack;
 // Address: 0x00230D94

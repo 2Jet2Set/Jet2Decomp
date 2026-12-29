@@ -1282,10 +1282,10 @@ void CTank::UpdateContacts() {
 		if (flags & 0x4000) {
 			if (!(flags & 0x2000000)) {
 				UINT touched = 0;
-				if (g_missionGeometry->UpdateTag((UINT *)&this->tags[0], &this->tagOffsets[0], &this->tagFractions[0])) {
+				if (g_missionGeometry->UpdateTag(&this->tags[0], &this->tagOffsets[0], &this->tagFractions[0])) {
 					touched = 1;
 				}
-				if (g_missionGeometry->UpdateTag((UINT *)&this->tags[1], &this->tagOffsets[1], &this->tagFractions[1])) {
+				if (g_missionGeometry->UpdateTag(&this->tags[1], &this->tagOffsets[1], &this->tagFractions[1])) {
 					touched++;
 				}
 				if (touched >= 2) {
@@ -1315,7 +1315,7 @@ void CTank::UpdateContacts() {
 					}
 					this->owner->RunCallback(0x29, &this->owner->position);
 				}
-			} else if (g_missionGeometry->UpdateTag((UINT *)&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
+			} else if (g_missionGeometry->UpdateTag(&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
 				this->clip = this->animations[10];
 				this->frame = 0.0f;
 				this->owner->flags |= 0x2000;

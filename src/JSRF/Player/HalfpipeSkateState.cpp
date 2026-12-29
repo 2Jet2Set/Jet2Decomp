@@ -41,12 +41,12 @@ void CPlayer::UpdateHalfpipeSkateFrame() {
 // Status: matching
 // Quality: stand-in (a goto into another case that only shapes the code)
 void CPlayer::UpdateHalfpipeSkateState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
-	FindPriorityContact(&first, &second);
+	FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	switch (MoveStep(&angle, NULL)) {
 	case 2:

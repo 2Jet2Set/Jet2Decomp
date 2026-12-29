@@ -15,10 +15,6 @@ The methods are declared in CPlayer (JSRF/Player/CPlayer.hpp).
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
 #include "PlayerMovement.hpp" // CAttachedEffect
 
-typedef void (CPlayer::*PlayerMethod)();
-typedef int  (CPlayer::*PlayerContactMethod)(int side, int hitSpeed);
-typedef void (CPlayer::*PlayerAngleMethod)(int direction);
-
 // Tables of CPlayer methods; the first two are indexed by the result of
 // FindPriorityContact (contact kind) and MoveStep / MoveAirborne
 extern PlayerContactMethod g_lightHitContactMethods[12];
@@ -54,7 +50,8 @@ extern PlayerIntMethod g_airMiscHandlers[12], g_gunContactHandlers[12], g_airGun
 extern PlayerIntMethod g_airExplosionHandlers[12], g_unusedGroundEnemyMidHandlers[12], g_unusedGroundEnemySoftHandlers[12], g_groundEnemyMidHandlers[12];
 extern PlayerIntMethod g_groundEnemySoftHandlers[12], g_unusedAirEnemyMidHandlers[12], g_unusedAirEnemySoftHandlers[12], g_airEnemyMidHandlers[12];
 extern PlayerIntMethod g_airEnemySoftHandlers[12], g_barricadeContactHandlers[12], g_airBarricadeHandlers[12], g_groundRammedHandlers[12];
-extern PlayerIntMethod g_airRammedHandlers[12], g_unusedSkateContactMethods[12];
+extern PlayerIntMethod g_airRammedHandlers[12];
+extern PlayerContactMethod g_unusedSkateContactMethods[12];
 
 // Signed difference of two 16-bit angles (cdecl)
 int AngleDiff(int a, int b);

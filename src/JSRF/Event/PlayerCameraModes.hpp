@@ -12,6 +12,7 @@ in JSRF/Mission/CTalkEvent.hpp (PlayerCamera) and JSRF/Player/CPlayer.hpp
 
 #include <math.h>
 #include "../Player/PlayerHelpers.hpp" // CPlayer, PlayerCamera, PlayerSetup
+#include "../Hud/ScreenVertex.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 // Angle helpers (cdecl): TurnAngle moves the first 16-bit angle towards
@@ -119,14 +120,5 @@ int  FlagsTaken();
 extern UINT g_padIndices[8];
 int  xyToAngle(float x, float y);
 UINT Random();
-
-struct ScreenQuadVertex {
-	float x;
-	float y;
-	DWORD colour;
-	float unused_0x0C;
-	float u;        // 0x10
-	float v;        // 0x14
-};
 
 #endif

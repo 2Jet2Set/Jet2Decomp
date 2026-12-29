@@ -1,13 +1,12 @@
-/* JSRF Decompilation: JSRF/data_002254B0.cpp
-Data only: tables used from several objects, between the data of two others.
+/* JSRF Decompilation: JSRF/Menu/SongTitles.cpp
+Data only: the titles and the credits of the songs of the garage's music page. An object of its own: the
+strings lie behind CCharacterSelectOverlay's constants, where only another object's can lie, and ahead of the
+strings of MainPage's tables, which one object would put first (the last table's strings come out first).
 */
-// Layout: stand-in (data in a file named by its address; which object defines it is not known)
 
 #include <xtl.h>
-#include "Menu/GarageMusicPage.hpp"
+#include "GarageMusicPage.hpp"
 
-
-extern char * g_songTitles[30];
 // Address: 0x002254B0
 char * g_songTitles[30] = {
 	"HUMMING THE BASSLINE $n(D.S.Remix)",
@@ -42,7 +41,6 @@ char * g_songTitles[30] = {
 	"GRACE & GLORY $n(B.B.Rights Mix)"
 };
 
-extern char * g_songCredits[30];
 // Address: 0x00225528
 char * g_songCredits[30] = {
 	"HIDEKI NAGANUMA $nremixed by $nDEAVID SOUL",

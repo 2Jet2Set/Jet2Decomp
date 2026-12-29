@@ -145,11 +145,11 @@ void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int t
 
 // Address: 0x00106F10
 // Status: matching
-void __cdecl ShowWindowClearScreen(UINT ActID, eCLEARTYPE Type) {
+void __cdecl ShowWindowClearScreen(UINT ActID, UINT clearType) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->ShowClearScreen(Type);
+			window->ShowClearScreen(clearType);
 		}
 	}
 }
@@ -207,16 +207,16 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 				if (point != NULL) {
 					switch (operation) {
 					case 0:
-						window->AddSprite(key, (D3DVECTOR *)point, FALSE);
+						window->AddSprite(key, (D3DVECTOR *)point, 0);
 						break;
 					case 1:
-						window->SetSpriteSpeed(key, TRUE, FALSE);
+						window->SetSpriteSpeed(key, TRUE, 0);
 						break;
 					case 2:
-						window->SetSpriteSpeed(key, FALSE, FALSE);
+						window->SetSpriteSpeed(key, FALSE, 0);
 						break;
 					case 3:
-						window->RemoveSprites(key, FALSE);
+						window->RemoveSprites(key, 0);
 						break;
 					}
 				}
@@ -227,23 +227,23 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 
 // Address: 0x001070A0
 // Status: matching
-// The same four calls as UpdatePlayerWindowSprite, with a point given by the caller and the flag set.
+// The same four calls as UpdatePlayerWindowSprite, with a point given by the caller and sprites of the kind 1.
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (operation) {
 			case 0:
-				window->AddSprite(key, point, TRUE);
+				window->AddSprite(key, point, 1);
 				break;
 			case 1:
-				window->SetSpriteSpeed(key, TRUE, TRUE);
+				window->SetSpriteSpeed(key, TRUE, 1);
 				break;
 			case 2:
-				window->SetSpriteSpeed(key, FALSE, TRUE);
+				window->SetSpriteSpeed(key, FALSE, 1);
 				break;
 			case 3:
-				window->RemoveSprites(key, TRUE);
+				window->RemoveSprites(key, 1);
 				break;
 			}
 		}

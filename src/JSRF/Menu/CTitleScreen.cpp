@@ -13,6 +13,7 @@ DrawMenuItems.
 */
 
 #include "CTitleScreen.hpp"
+#include "../Files/LoadedFiles.hpp"
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Event/CFadeManager.hpp"
 #include "../Mission/CProgress.hpp"
@@ -83,8 +84,8 @@ CTitleScreen::CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->padConnected = 0;
 	this->saveExists = g_XboxSaveManager.SaveDataExists(NULL);
 	TitleFile * file = (TitleFile *)FileGet(eFILETYPE_TITLE, 0, 0, 0);
-	this->titleSprites = file->sprites;
-	this->animation = file->animation;
+	this->models = file->models;
+	this->motions = file->motions;
 	g_lpProgress->Hide();
 }
 
@@ -128,7 +129,7 @@ void CTitleScreen::WaitOneSecond() {
 		this->stateFrames = 0;
 		this->animFrame = 0;
 		this->fadeStep = 1.0f / 60.0f;
-		this->titleSprites->sprites[2]->alphaOverride = 0;
+		this->models[2]->alphaOverride = 0;
 	}
 }
 
@@ -139,16 +140,16 @@ void CTitleScreen::PlayAnimationForward() {
 	this->animFrame = frame;
 	if (!(g_inputs[0].pressedButtonMask & 5) && !(g_inputs[1].pressedButtonMask & 5) &&
 		!(g_inputs[2].pressedButtonMask & 5) && !(g_inputs[3].pressedButtonMask & 5)) {
-		float last = (float)(*this->animation)->frames - 1.0f;
+		float last = (float)(*this->motions)->frames - 1.0f;
 		if (last <= frame) {
 			this->state = 2;
 			this->stateFrames = 0;
-			this->animFrame = (float)(*this->animation)->frames - 1.0f;
+			this->animFrame = (float)(*this->motions)->frames - 1.0f;
 		}
 	} else {
 		this->state = 3;
 		this->stateFrames = 0;
-		this->animFrame = (float)(*this->animation)->frames - 1.0f;
+		this->animFrame = (float)(*this->motions)->frames - 1.0f;
 	}
 }
 
@@ -179,7 +180,7 @@ void CTitleScreen::PulsePressStart() {
 			this->UpdateControllerConnections();
 			this->stateFrames = 0;
 			this->pressSeen = 1;
-			this->animFrame = (float)(*this->animation)->frames - 1.0f;
+			this->animFrame = (float)(*this->motions)->frames - 1.0f;
 		}
 	} else {
 		this->state = 4;
@@ -187,13 +188,13 @@ void CTitleScreen::PulsePressStart() {
 		this->pressSeen = 1;
 		playSound(eSFXFILE_SYS, 0, NULL);
 	}
-	this->titleSprites->sprites[2]->alphaOverride = this->fadeStep + this->titleSprites->sprites[2]->alphaOverride;
-	if (this->titleSprites->sprites[2]->alphaOverride > 1.0f) {
-		this->titleSprites->sprites[2]->alphaOverride = 1.0f;
+	this->models[2]->alphaOverride = this->fadeStep + this->models[2]->alphaOverride;
+	if (this->models[2]->alphaOverride > 1.0f) {
+		this->models[2]->alphaOverride = 1.0f;
 		this->fadeStep = -1.0f / 60.0f;
 	}
-	if (this->titleSprites->sprites[2]->alphaOverride < 0.0f) {
-		this->titleSprites->sprites[2]->alphaOverride = 0;
+	if (this->models[2]->alphaOverride < 0.0f) {
+		this->models[2]->alphaOverride = 0;
 		this->fadeStep = 1.0f / 60.0f;
 	}
 }
@@ -253,7 +254,7 @@ void CTitleScreen::RunTitleMenu() {
 				this->state = 5;
 				this->UpdateControllerConnections();
 				this->stateFrames = 0;
-				this->animFrame = (float)(*this->animation)->frames - 1.0f;
+				this->animFrame = (float)(*this->motions)->frames - 1.0f;
 			}
 			this->lastDirection = 0;
 		}
@@ -301,14 +302,14 @@ void CTitleScreen::PlayAnimationBackward() {
 			this->state = 6;
 			this->stateFrames = 0;
 			this->animFrame = 0;
-			this->titleSprites->sprites[1]->alphaOverride = 0;
+			this->models[1]->alphaOverride = 0;
 			this->fadeStep = 1.0f / 60.0f;
 		}
 	} else {
 		this->state = 3;
 		this->stateFrames = 0;
-		this->animFrame = (float)(*this->animation)->frames - 1.0f;
-		this->titleSprites->sprites[2]->alphaOverride = 0;
+		this->animFrame = (float)(*this->motions)->frames - 1.0f;
+		this->models[2]->alphaOverride = 0;
 	}
 }
 
@@ -319,17 +320,17 @@ void CTitleScreen::PulseUntilPress() {
 		(g_inputs[2].pressedButtonMask & 0xFFF) || (g_inputs[3].pressedButtonMask & 0xFFF) ||
 		this->UpdateControllerConnections()) {
 		this->state = 3;
-		this->titleSprites->sprites[2]->alphaOverride = 0;
+		this->models[2]->alphaOverride = 0;
 		this->stateFrames = 0;
-		this->animFrame = (float)(*this->animation)->frames - 1.0f;
+		this->animFrame = (float)(*this->motions)->frames - 1.0f;
 	}
-	this->titleSprites->sprites[1]->alphaOverride = this->fadeStep + this->titleSprites->sprites[1]->alphaOverride;
-	if (this->titleSprites->sprites[1]->alphaOverride > 1.0f) {
-		this->titleSprites->sprites[1]->alphaOverride = 1.0f;
+	this->models[1]->alphaOverride = this->fadeStep + this->models[1]->alphaOverride;
+	if (this->models[1]->alphaOverride > 1.0f) {
+		this->models[1]->alphaOverride = 1.0f;
 		this->fadeStep = -1.0f / 60.0f;
 	}
-	if (this->titleSprites->sprites[1]->alphaOverride < 0.0f) {
-		this->titleSprites->sprites[1]->alphaOverride = 0;
+	if (this->models[1]->alphaOverride < 0.0f) {
+		this->models[1]->alphaOverride = 0;
 		this->fadeStep = 1.0f / 60.0f;
 	}
 }
@@ -350,7 +351,7 @@ void CTitleScreen::DeleteDemoWhenReady() {
 // Address: 0x0007D890
 // Status: matching
 inline void CTitleScreen::DrawAnimationFrame() {
-	this->titleSprites->sprites[3]->Draw(*this->animation, this->animFrame);
+	this->models[3]->Draw(*this->motions, this->animFrame);
 }
 
 // Address: 0x0007DFA0
@@ -363,27 +364,27 @@ void CTitleScreen::DrawPressStartScreen() {
 // Address: 0x0007DFD0
 // Status: matching
 void CTitleScreen::DrawMenuScreen() {
-	this->titleSprites->sprites[3]->Draw(*this->animation, (float)(*this->animation)->frames - 1.0f);
+	this->models[3]->Draw(*this->motions, (float)(*this->motions)->frames - 1.0f);
 	this->DrawMenuItems();
 }
 
 // Address: 0x0007D8B0
 // Status: matching
 void CTitleScreen::DrawLogoParts() {
-	this->titleSprites->sprites[0]->Draw(NULL, 0);
-	this->titleSprites->sprites[1]->Draw(NULL, 0);
+	this->models[0]->Draw(NULL, 0);
+	this->models[1]->Draw(NULL, 0);
 }
 
 // Address: 0x0007D8E0
 // Status: matching
 void CTitleScreen::DrawAnimationAtStart() {
-	this->titleSprites->sprites[3]->Draw(NULL, 0);
+	this->models[3]->Draw(NULL, 0);
 }
 
 // Address: 0x0007D8F0
 // Status: matching
 inline void CTitleScreen::DrawPressStart() {
-	this->titleSprites->sprites[2]->Draw(NULL, 0);
+	this->models[2]->Draw(NULL, 0);
 }
 
 // Address: 0x0007D900
@@ -391,14 +392,14 @@ inline void CTitleScreen::DrawPressStart() {
 void CTitleScreen::DrawMenuItems() {
 	for (int i = 0; i < 3; i++) {
 		if (i != this->menuCursor) {
-			this->titleSprites->sprites[4 + i]->SetPartColour(0xFF646464);
+			this->models[4 + i]->SetPartColour(0xFF646464);
 		} else {
-			this->titleSprites->sprites[4 + i]->SetPartColour(0xFFFFA000);
+			this->models[4 + i]->SetPartColour(0xFFFFA000);
 		}
 	}
-	this->titleSprites->sprites[4]->Draw(NULL, 0);
-	this->titleSprites->sprites[5]->Draw(NULL, 0);
-	this->titleSprites->sprites[6]->Draw(NULL, 0);
+	this->models[4]->Draw(NULL, 0);
+	this->models[5]->Draw(NULL, 0);
+	this->models[6]->Draw(NULL, 0);
 }
 
 // Address: 0x0007D970

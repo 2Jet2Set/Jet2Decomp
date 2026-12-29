@@ -247,15 +247,15 @@ void CMissionWindow::CloseWindow() {
 
 // Address: 0x00109300
 // Status: matching
-// Shows the clear screen of the kind ClearType (1-21; the flag word of the screen is chosen by the
+// Shows the clear screen of the kind clearType (1-21; the flag word of the screen is chosen by the
 // kind), after closing the old clear screen and the menu. Does nothing when that screen is already
 // shown. The kinds 16 and 17 make the screen a child of the manager 0x1163 and close the other
 // windows too; the others keep the id of the screen at 0x8C.
-void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
+void CMissionWindow::ShowClearScreen(UINT clearType) {
 	CActBase * parent = this;
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (this->parts[18] != eACTID_NOTINDEXED) {
-		if (this->shownKind == ClearType) {
+		if (this->shownKind == clearType) {
 			return;
 		}
 		CActBase * clear = g_lpActMan->GetAction(this->parts[18]);
@@ -268,7 +268,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 		if (menu != NULL) {
 			menu->CloseFromOwner();
 		}
-		if ((UINT)ClearType >= 16 && (UINT)ClearType <= 17) {
+		if (clearType >= 16 && clearType <= 17) {
 			this->windowFlags |= 0x10000000;
 			this->parts[19] = eACTID_NOTINDEXED;
 		}
@@ -278,7 +278,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 	this->windowFlags &= 0x7FFFFFFF;
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART18_MIN, eACTID_MISSIONWINDOWPART18_MAX);
 	UINT flags;
-	switch (ClearType) {
+	switch (clearType) {
 	case 1:
 		flags = 0xC002000;
 		this->parts[18] = id;
@@ -376,7 +376,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 		flags = 0;
 		break;
 	}
-	this->lastClearType = ClearType;
+	this->lastClearType = clearType;
 	if ((flags & 0x8000) != 0) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		manager->SetPadAction(this->parts[18], this->pad);

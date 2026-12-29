@@ -52,9 +52,9 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 	D3DVECTOR right;
 	while (contact != NULL) {
 		if (contact->otherType == 0 || contact->otherType == 1) {
-			float strength = vNorm(&contact->otherOffset);
+			float strength = vNorm(&contact->otherVelocity);
 			if (strength > 0.5f) {
-				int angle = ATan(-(contact->otherOffset.x), -(contact->otherOffset.z));
+				int angle = ATan(-(contact->otherVelocity.x), -(contact->otherVelocity.z));
 				PushMatrix();
 				IdentityMatrix();
 				RotateY(angle - 0x4000);
@@ -69,9 +69,9 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 					out->normal.x = contact->normal.x;
 					out->normal.y = contact->normal.y;
 					out->normal.z = contact->normal.z;
-					out->direction.x = contact->otherOffset.x;
-					out->direction.y = contact->otherOffset.y;
-					out->direction.z = contact->otherOffset.z;
+					out->direction.x = contact->otherVelocity.x;
+					out->direction.y = contact->otherVelocity.y;
+					out->direction.z = contact->otherVelocity.z;
 					out->angle = angle;
 					out->strength = strength;
 					out->offCentre = (out->normal.x * out->direction.z) - (out->direction.x * out->normal.z);

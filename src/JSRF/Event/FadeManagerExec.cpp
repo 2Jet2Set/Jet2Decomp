@@ -20,8 +20,8 @@ void CFadeManager::Exec0Default() {
 	if (this->m_bFadeOver == 0) {
 		int reached = 0;
 		for (int i = 0; i < 4; i++) {
-			float * start = &(&this->m_fColour.x)[i];
-			float * end = &(&this->m_fEndColour.x)[i];
+			float * start = &this->m_fColour[i];
+			float * end = &this->m_fEndColour[i];
 			if (*start == *end) {
 				reached++;
 			}
@@ -43,6 +43,6 @@ void CFadeManager::Exec0Default() {
 		if (reached == 4) {
 			this->m_bFadeOver = 1;
 		}
-		this->m_dwCurrentColour = this->PackColour(&this->m_fColour);
+		this->m_dwCurrentColour = this->PackColour(this->m_fColour);
 	}
 }

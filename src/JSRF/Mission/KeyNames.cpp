@@ -1,10 +1,10 @@
-/* JSRF Decompilation: JSRF/data_0020CF20.cpp
-Data only: tables used from several objects, between the data of two others.
+/* JSRF Decompilation: JSRF/Mission/KeyNames.cpp
+Data only: the names of the ways to start the game and of the keys that the key recorder shows. An object of its
+own: the strings lie behind CClearScreen's vtable, where only another object's can lie, and ahead of the strings
+of CMissionEndMenu's tables, which one object would put first (the last table's strings come out first).
 */
-// Layout: stand-in (data in a file named by its address; which object defines it is not known)
 
-#include <xtl.h>
-
+#include "KeyNames.hpp"
 
 // Address: 0x0020CF20
 char * g_modeNames[8] = {
@@ -18,7 +18,6 @@ char * g_modeNames[8] = {
 	"Staff Roll "
 };
 
-extern char * keyStrings[26];
 // Address: 0x0020CF40
 char * keyStrings[26] = {
 	"Non",

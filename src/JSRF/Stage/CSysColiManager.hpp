@@ -180,7 +180,7 @@ struct CollisionQuery {
 // and a bounding sphere (x, y, z, radius)
 struct ColliderSpherePart {
 	D3DVECTOR4 sphere;
-	D3DVECTOR  offset;  // 0x10, the movement since the previous frame
+	D3DVECTOR  velocity; // 0x10, the movement since the previous frame
 	UINT       type;    // 0x1C, collision kind set by the owner
 	UINT       subtype; // 0x20, owner-specific tag
 };
@@ -199,7 +199,7 @@ struct ColliderCylinderPart {
 	D3DVECTOR from;
 	D3DVECTOR to;      // 0x0C
 	float     radius;  // 0x18
-	D3DVECTOR offset;  // 0x1C, the movement of the centre
+	D3DVECTOR velocity; // 0x1C, the movement of the centre
 	UINT      type;   // 0x28
 	UINT      subtype;   // 0x2C
 };
@@ -216,7 +216,7 @@ struct ColliderCylinder {
 };
 struct ColliderBoxPart {
 	D3DVECTOR corners[8];
-	D3DVECTOR offset;  // 0x60
+	D3DVECTOR velocity; // 0x60
 	UINT      type;    // 0x6C
 	UINT      subtype; // 0x70
 };
@@ -235,7 +235,7 @@ struct ColliderBox {
 // What a collider test reports to one of the two queries (0x3C bytes): the
 // other collider's part, this collider's part, how deep they overlap and the
 // direction away from the other part. The subtypes are read a byte at a time
-// by CPlayer (the low byte selects the surface kind). otherType 0 is the player, 1 an enemy; the offsets are the movement of the parts since the previous frame.
+// by CPlayer (the low byte selects the surface kind). otherType 0 is the player, 1 an enemy; the velocities are the movement of the parts since the previous frame.
 struct ColliderResult {
 	UINT             otherType;    // 0x00
 	union {
@@ -247,7 +247,7 @@ struct ColliderResult {
 			UINT     otherTeam : 8;
 		};
 	};
-	D3DVECTOR        otherOffset;  // 0x08
+	D3DVECTOR        otherVelocity;  // 0x08
 	UINT             selfType;     // 0x14
 	union {
 		UINT         selfSubtype;  // 0x18
@@ -258,7 +258,7 @@ struct ColliderResult {
 			UINT     unused_0x1B : 8;
 		};
 	};
-	D3DVECTOR        selfOffset;   // 0x1C
+	D3DVECTOR        selfVelocity;   // 0x1C
 	float            depth;        // 0x28
 	union {
 		D3DVECTOR    normal;       // 0x2C

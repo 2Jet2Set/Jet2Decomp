@@ -10,7 +10,6 @@ EXTERNDEF ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PB
 EXTERNDEF ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z:NEAR
 EXTERNDEF ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ:NEAR
 EXTERNDEF ?SetRegionsFollowEye@CEventCamera@@QAEXH@Z:NEAR
-EXTERNDEF ?ShowWindowClearScreen@@YAXIW4eCLEARTYPE@@@Z:NEAR
 EXTERNDEF ?DrawListDefault@CActBase@@UAEXI@Z:NEAR
 EXTERNDEF ?Exec0Default@CActBase@@UAEXXZ:NEAR
 EXTERNDEF ?PlayMenuSound@CCharacterGrid@@QAEXI@Z:NEAR
@@ -38,8 +37,6 @@ EXTERNDEF __imp__RtlLeaveCriticalSection@4:NEAR
 ALIAS <??0logic_error@std@@QAE@ABUstring@1@@Z> = <??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z>
 ALIAS <??1string@std@@QAE@XZ> = <??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ>
 ALIAS <??1BatchDrawRecord@@QAE@XZ> = <?Exec0Default@CActBase@@UAEXXZ>
-; Layout: stand-in (one function declared with two signatures)
-ALIAS <?ShowWindowClearScreen@@YAXII@Z> = <?ShowWindowClearScreen@@YAXIW4eCLEARTYPE@@@Z>
 ALIAS <?Nop0Arg@CGraffitiMenu@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?PlayMenuSound@CGraffitiMenu@@QAEXI@Z> = <?PlayMenuSound@CCharacterGrid@@QAEXI@Z>
 ALIAS <?PlayMenuSound@CVersusModeSelect@@QAEXI@Z> = <?PlayMenuSound@CCharacterGrid@@QAEXI@Z>

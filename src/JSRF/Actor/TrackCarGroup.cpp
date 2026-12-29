@@ -15,21 +15,21 @@ not defined in their object. The class itself is the next object
 // when it has none, clearing bit 30 of the flags once it is straight.
 void CTrackCar::Brake(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
-	this->speed = this->speed - this->deceleration;
-	if (this->speed > 0.0f && this->deceleration > 0.0f) {
+	this->drive.speed = this->drive.speed - this->deceleration;
+	if (this->drive.speed > 0.0f && this->deceleration > 0.0f) {
 		this->partAngles[1][0] += -0x5B;
 		if (this->partAngles[1][0] <= -0x222) {
 			this->partAngles[1][0] = -0x222;
 		}
 	} else {
-		this->speed = 0.0f;
+		this->drive.speed = 0.0f;
 		this->partAngles[1][0] += 0x24;
 		if (this->partAngles[1][0] >= 0) {
 			this->partAngles[1][0] = 0;
-			this->flags &= 0xBFFFFFFF;
+			this->drive.flags &= 0xBFFFFFFF;
 		}
 	}
-	this->distance = this->speed + this->distance;
+	this->drive.distance = this->drive.speed + this->drive.distance;
 }
 
 // Address: 0x000ACE60
@@ -38,17 +38,17 @@ void CTrackCar::Brake(CCarGroup * owner) {
 // then clears bit 27 of the flags.
 void CTrackCar::Accelerate(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
-	if (this->distance == 0.0f) {
+	if (this->drive.distance == 0.0f) {
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
 	}
-	this->speed = this->speed + 0.02f;
-	if (this->speed >= this->spec.speed) {
-		this->speed = this->spec.speed;
-		this->flags &= 0xF7FFFFFF;
+	this->drive.speed = this->drive.speed + 0.02f;
+	if (this->drive.speed >= this->spec.speed) {
+		this->drive.speed = this->spec.speed;
+		this->drive.flags &= 0xF7FFFFFF;
 	}
-	this->distance = this->speed + this->distance;
+	this->drive.distance = this->drive.speed + this->drive.distance;
 	this->RollWheels();
 }
 
@@ -60,21 +60,21 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 void CTrackCar::ChangeLane(CCarGroup * owner) {
 	owner->MoveAlongBlendedTrack(this);
 	// The comparison in a local fixes the order of the float loads.
-	int stopped = this->distance == 0.0f;
+	int stopped = this->drive.distance == 0.0f;
 	if (stopped) {
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
 	}
-	float distance = this->speed + this->distance;
-	this->distance = distance;
-	float fade = this->frontBlend + this->blendStep;
-	this->frontBlend = fade;
-	if (this->blendStartDistance < distance) {
-		this->rearBlend = this->rearBlend + this->blendStep;
+	float distance = this->drive.speed + this->drive.distance;
+	this->drive.distance = distance;
+	float fade = this->drive.frontBlend + this->drive.blendStep;
+	this->drive.frontBlend = fade;
+	if (this->drive.blendStartDistance < distance) {
+		this->drive.rearBlend = this->drive.rearBlend + this->drive.blendStep;
 	}
-	if (fade >= 1.0f && this->rearBlend >= 1.0f) {
-		this->flags &= 0x7FFFFFFF;
+	if (fade >= 1.0f && this->drive.rearBlend >= 1.0f) {
+		this->drive.flags &= 0x7FFFFFFF;
 	}
 	this->RollWheels();
 }

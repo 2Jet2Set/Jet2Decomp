@@ -1564,7 +1564,7 @@ void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphe
 	for (UINT i = 0; i < out->partCnt; i++, u++, v++) {
 		D3DVECTOR previous = *(D3DVECTOR *)u;
 		TransformVertex(&u->sphere.x, &v->sphere.x);
-		vDiff(&u->offset, (D3DVECTOR *)u, &previous);
+		vDiff(&u->velocity, (D3DVECTOR *)u, &previous);
 	}
 	this->SphereColliderBounds(out);
 }
@@ -1579,7 +1579,7 @@ void CSysColiManager::TransformCylinderCollider(ColliderCylinder * out, Collider
 		D3DVECTOR previous = u->from;
 		TransformVertex(&u->from.x, &v->from.x);
 		TransformVertex(&u->to.x, &v->to.x);
-		vDiff(&u->offset, &u->from, &previous);
+		vDiff(&u->velocity, &u->from, &previous);
 	}
 	this->CylinderColliderBounds(out);
 }
@@ -1788,10 +1788,10 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
@@ -1809,10 +1809,10 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.next = NULL;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
@@ -1847,10 +1847,10 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
@@ -1867,10 +1867,10 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.next = NULL;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
@@ -1903,10 +1903,10 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
@@ -1924,10 +1924,10 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.next = NULL;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
@@ -1963,10 +1963,10 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
@@ -1983,10 +1983,10 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;
@@ -2020,10 +2020,10 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
@@ -2040,10 +2040,10 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;
@@ -2077,10 +2077,10 @@ void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.selfVelocity = a->collider->parts[i].velocity;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherVelocity = b->collider->parts[j].velocity;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
@@ -2097,10 +2097,10 @@ void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.selfVelocity = b->collider->parts[j].velocity;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
+						COLLIDER_RESULT.otherVelocity = a->collider->parts[i].velocity;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;

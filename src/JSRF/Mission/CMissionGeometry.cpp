@@ -95,8 +95,8 @@ void CMissionGeometry::ReflectContact(D3DVECTOR * out, ColliderResult * contact,
 	D3DVECTOR u;
 	D3DVECTOR v;
 	D3DVECTOR w;
-	vProd(&u, &contact->selfOffset, a);
-	vProd(&v, &contact->otherOffset, b);
+	vProd(&u, &contact->selfVelocity, a);
+	vProd(&v, &contact->otherVelocity, b);
 	D3DVECTOR * normal = &contact->normal;
 	float dotU = vDot(&u, normal);
 	float dotV = vDot(&v, normal);

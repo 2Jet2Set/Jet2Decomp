@@ -18,8 +18,8 @@ CFadeManager::CFadeManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | (eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST));
 	this->m_dwZSort = 10;
 	for (int i = 0; i < 4; i++) {
-		(&this->m_fColour.x)[i] = 0.0f;
-		(&this->m_fEndColour.x)[i] = 0.0f;
+		this->m_fColour[i] = 0.0f;
+		this->m_fEndColour[i] = 0.0f;
 	}
 	this->m_dwCurrentColour = 0;
 	this->m_bFadeOver = 1;
@@ -51,10 +51,10 @@ void CFadeManager::DrawListDefault(unsigned) {
 // Status: matching
 void CFadeManager::SetStartColour(DWORD packed) {
 	this->m_bFadeOver = 1;
-	this->m_fColour.x = (packed >> 24) * (1.0f / 255.0f);
-	this->m_fColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
-	this->m_fColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
-	this->m_fColour.w = (packed & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour[0] = (packed >> 24) * (1.0f / 255.0f);
+	this->m_fColour[1] = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour[2] = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour[3] = (packed & 0xFF) * (1.0f / 255.0f);
 	this->m_dwCurrentColour = packed;
 }
 
@@ -62,25 +62,24 @@ void CFadeManager::SetStartColour(DWORD packed) {
 // Status: matching
 void CFadeManager::SetEndColour(DWORD packed, float fSpeed) {
 	this->m_bFadeOver = 0;
-	this->m_fEndColour.x = (packed >> 24) * (1.0f / 255.0f);
-	this->m_fEndColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
-	this->m_fEndColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
-	this->m_fEndColour.w = (packed & 0xFF) * (1.0f / 255.0f);
+	this->m_fEndColour[0] = (packed >> 24) * (1.0f / 255.0f);
+	this->m_fEndColour[1] = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
+	this->m_fEndColour[2] = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
+	this->m_fEndColour[3] = (packed & 0xFF) * (1.0f / 255.0f);
 	this->m_fSpeed = fSpeed;
 }
 
 // Clamps the four channels to 0..1 and packs them as A8R8G8B8: the same code as
 // PlayerCamera::PackColour, into which the linker folds it.
-DWORD CFadeManager::PackColour(D3DVECTOR4 * v) {
-	float * c = (float *)v;
+DWORD CFadeManager::PackColour(float * colour) {
 	for (UINT i = 0; i < 4; i++) {
-		c[i] = fmin(c[i], 1.0f);
-		c[i] = fmax(c[i], 0.0f);
+		colour[i] = fmin(colour[i], 1.0f);
+		colour[i] = fmax(colour[i], 0.0f);
 	}
-	DWORD packed = (int)(v->x * 255.0f);
-	packed = (packed << 8) | (int)(v->y * 255.0f);
-	packed = (packed << 8) | (int)(v->z * 255.0f);
-	packed = (packed << 8) | (int)(v->w * 255.0f);
+	DWORD packed = (int)(colour[0] * 255.0f);
+	packed = (packed << 8) | (int)(colour[1] * 255.0f);
+	packed = (packed << 8) | (int)(colour[2] * 255.0f);
+	packed = (packed << 8) | (int)(colour[3] * 255.0f);
 	return packed;
 }
 

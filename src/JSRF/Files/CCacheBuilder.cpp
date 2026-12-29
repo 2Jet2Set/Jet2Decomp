@@ -57,7 +57,7 @@ void CCacheBuilder::Exec0Default() {
 					this->currentTable = this->nextTable;
 					this->pathIndex = 0;
 					if (this->cacheTablePaths != NULL) {
-						FileFree((eFILETYPE)eFILETYPE_CACHE, 0);
+						FileFree(eFILETYPE_CACHE, 0);
 					}
 					this->cacheTablePaths = NULL;
 					this->state = eCACHESTATE_QUEUETABLE;
@@ -99,7 +99,7 @@ void CCacheBuilder::Exec0Default() {
 	}
 	case eCACHESTATE_QUEUEFILE:
 		if (!this->cacheTablePathExists(this->pathIndex)) {
-			if (!FileQueue((eFILETYPE)eFILETYPE_CACHETABLEENTRY, (UINT)this->cacheTablePaths[this->pathIndex])) {
+			if (!FileQueue(eFILETYPE_CACHETABLEENTRY, (UINT)this->cacheTablePaths[this->pathIndex])) {
 				return;
 			}
 			this->state = 3;
@@ -108,15 +108,15 @@ void CCacheBuilder::Exec0Default() {
 			return;
 		}
 	case 3:
-		if (!FileCheck((eFILETYPE)eFILETYPE_CACHETABLEENTRY, 0)) {
+		if (!FileCheck(eFILETYPE_CACHETABLEENTRY, 0)) {
 			return;
 		}
-		if (FileGet((eFILETYPE)eFILETYPE_CACHETABLEENTRY, 0, 0, 0) == NULL) {
+		if (FileGet(eFILETYPE_CACHETABLEENTRY, 0, 0, 0) == NULL) {
 			this->state = eCACHESTATE_PICKTABLE;
 			return;
 		}
 		this->state = 4;
-		FileFree((eFILETYPE)eFILETYPE_CACHETABLEENTRY, 0);
+		FileFree(eFILETYPE_CACHETABLEENTRY, 0);
 	case 4:
 		this->SetDoneBit(this->pathIndex, 1);
 		if (!this->IsTableDone()) {
@@ -141,15 +141,15 @@ void CCacheBuilder::Exec0Default() {
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	case eCACHESTATE_QUEUETABLE:
-		if (!FileQueue((eFILETYPE)eFILETYPE_CACHE, this->currentTable)) {
+		if (!FileQueue(eFILETYPE_CACHE, this->currentTable)) {
 			return;
 		}
 		this->state = eCACHESTATE_READTABLE;
 	case eCACHESTATE_READTABLE: {
-		if (!FileCheck((eFILETYPE)eFILETYPE_CACHE, 0)) {
+		if (!FileCheck(eFILETYPE_CACHE, 0)) {
 			return;
 		}
-		SCacheTable * cacheTbl = (SCacheTable *)FileGet((eFILETYPE)eFILETYPE_CACHE, 0, 0, 0);
+		SCacheTable * cacheTbl = (SCacheTable *)FileGet(eFILETYPE_CACHE, 0, 0, 0);
 		if (cacheTbl != NULL) {
 			this->pathCnt = cacheTbl->count;
 			this->cacheTablePaths = cacheTbl->paths;
@@ -174,7 +174,7 @@ CCacheBuilder::~CCacheBuilder() {
 	if (this->state == 3) {
 		freeCurrentFile();
 	}
-	FileFree((eFILETYPE)eFILETYPE_CACHE, 0);
+	FileFree(eFILETYPE_CACHE, 0);
 	this->cacheTablePaths = NULL;
 }
 

@@ -80,10 +80,10 @@ void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBa
 // Address: 0x00093240
 // Status: matching
 void CPlayer::UpdateDrop() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	FollowTagStamina();
-	FindPriorityContact(&first, &second);
+	FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	MoveStep(&angle, NULL);
 	ClearOverlayState();
@@ -109,10 +109,10 @@ void CPlayer::UpdateDrop() {
 // Address: 0x000932E0
 // Status: matching
 void CPlayer::UpdateCrawl() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	FollowTagStamina();
-	FindPriorityContact(&first, &second);
+	FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	MoveStep(&angle, NULL);
 	ClearOverlayState();
@@ -151,10 +151,10 @@ void CPlayer::UpdateGroundHitFrame() {
 // Address: 0x000934C0
 // Status: matching
 void CPlayer::UpdateRise() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	FollowTagStamina();
-	FindPriorityContact(&first, &second);
+	FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	MoveStep(&angle, NULL);
 	ClearOverlayState();
@@ -575,39 +575,39 @@ int CPlayer::AirGunHitRight
 
 // Address: 0x00093F60
 // Status: matching
-void CPlayer::SlamContact(int side, int unused) {
+int CPlayer::SlamContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 2, 1);
 	this->angles[1] = this->contactAngle;
 	PlayReactionVoice2();
-	(this->*g_slamContactHandlers[side])();
+	return (this->*g_slamContactHandlers[side])();
 }
 
 // Address: 0x00093FB0
 // Status: matching
-void CPlayer::AirSlamContact(int side, int unused) {
+int CPlayer::AirSlamContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 2, 1);
 	this->angles[1] = this->contactAngle;
-	(this->*g_airMiscHandlers[side])();
+	return (this->*g_airMiscHandlers[side])();
 }
 
 // Address: 0x00094000
 // Status: matching
-void CPlayer::ExplosionContact(int side, int unused) {
+int CPlayer::ExplosionContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angles[1] = this->contactAngle;
-	(this->*g_explosionContactHandlers[side])();
+	return (this->*g_explosionContactHandlers[side])();
 }
 
 // Address: 0x00094050
 // Status: matching
-void CPlayer::AirExplosionContact(int side, int unused) {
+int CPlayer::AirExplosionContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angles[1] = this->contactAngle;
-	(this->*g_airExplosionHandlers[side])();
+	return (this->*g_airExplosionHandlers[side])();
 }
 
 // Address: 0x000940A0
@@ -661,26 +661,25 @@ int CPlayer::AirEnemyContact(int side, float hitSpeed) {
 
 // Address: 0x000941F0
 // Status: matching
-void CPlayer::BarricadeContact(int side, int unused) {
+int CPlayer::BarricadeContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageBarricade, 2, 4, 1);
 	this->angles[1] = this->contactAngle;
-	(this->*g_barricadeContactHandlers[side])();
+	return (this->*g_barricadeContactHandlers[side])();
 }
 
 // Address: 0x00094240
 // Status: matching
-void CPlayer::AirBarricadeContact(int side, int unused) {
+int CPlayer::AirBarricadeContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 4, 1);
 	this->angles[1] = this->contactAngle;
-	(this->*g_airBarricadeHandlers[side])();
+	return (this->*g_airBarricadeHandlers[side])();
 }
 
 // Address: 0x00094290
 // Status: matching
-int CPlayer::FireContact
-(int side, int unused) {
+int CPlayer::FireContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageFire, 4, 3, 1);
 	this->burnTimer = 0xB4;

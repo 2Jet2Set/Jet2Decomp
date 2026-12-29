@@ -120,6 +120,22 @@ struct CarSpec {
 	float speed;
 };
 
+// How a car moves along its track (0x30 bytes, cleared whole by the constructor)
+struct CarDrive {
+	UINT  flags;              // 0x00
+	int   segmentIndex;       // 0x04
+	int   lane;               // 0x08, index into CCarGroup::tracks
+	float distance;           // 0x0C, along the track
+	float length;             // 0x10
+	float lookAhead;          // 0x14
+	float speed;              // 0x18
+	float blendStartDistance; // 0x1C
+	float unused_0x20;
+	float frontBlend;         // 0x24
+	float rearBlend;          // 0x28
+	float blendStep;          // 0x2C
+};
+
 // The action with vtable 0x001CD6E8
 struct CTrackCar : CActBase {
 	int                       regionHandle;      // handle from CStageRegions::FindRegion
@@ -150,18 +166,7 @@ struct CTrackCar : CActBase {
 	CarSpec          spec;          // 0x190
 	CModel *                model;           // 0x1A8, FileGet kind 2; 0 while inactive
 	CModel *                tiltedModel;             // FileGet kind 3, only when spec.flags has bit 29
-	UINT                      flags;         // 0x1B0
-	int                       segmentIndex;
-	int                       lane;     // index into CCarGroup::tracks
-	float                     distance;
-	float                     length;
-	float                     lookAhead;
-	float                     speed;
-	float                     blendStartDistance;
-	float                     unused_0x1D0;
-	float                     frontBlend;
-	float                     rearBlend;
-	float                     blendStep;
+	CarDrive                  drive;         // 0x1B0
 	D3DVECTOR                 position;      // 0x1E0
 	int                       angles[3];     // 0x1EC
 	float                     scale[3];      // 0x1F8

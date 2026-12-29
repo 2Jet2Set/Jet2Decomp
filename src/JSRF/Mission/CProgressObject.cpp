@@ -23,7 +23,7 @@ CProgress::CProgress(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDra
 	this->flags = 0;
 	this->sound = -1;
 	this->file = (ProgressFile *)FileGet(eFILETYPE_PROGRESS, 0, 0, 0);
-	Motion * frames = this->file->frames;
+	Motion * frames = this->file->motion;
 	this->frame = 0.0f;
 	this->frames = frames;
 }
@@ -77,8 +77,8 @@ void CProgress::DrawListDefault(unsigned phase) {
 		IdentityMatrix();
 		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
 		TranslateCoord((float *)&g_progressOffset);
-		this->file->sprite0->Draw(this->frames, this->frame);
-		this->file->sprite1->Draw(NULL, 0.0f);
+		this->file->models[0]->Draw(this->frames, this->frame);
+		this->file->models[1]->Draw(NULL, 0.0f);
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 	}
 }
@@ -106,8 +106,8 @@ void CProgress::DrawListUncoveredPause(UINT phase) {
 		IdentityMatrix();
 		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
 		TranslateCoord((float *)&g_progressOffsetUncovered);
-		this->file->sprite0->Draw(this->frames, this->frame);
-		this->file->sprite1->Draw(NULL, 0.0f);
+		this->file->models[0]->Draw(this->frames, this->frame);
+		this->file->models[1]->Draw(NULL, 0.0f);
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 	}
 }

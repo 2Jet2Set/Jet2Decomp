@@ -6,21 +6,7 @@ The resources a mission loads and frees (g_ResourceManager, CMission).
 #define CRESOURCEMANAGER_HPP
 
 #include <xtl.h>
-
-enum eRESTYPE {
-	eRESTYPE_CURRENTPLAYER      = 0x1,
-	eRESTYPE_CHARACTER          = 0x2,
-	eRESTYPE_ENEMY        = 0x5,
-	eRESTYPE_STAGEOBJECT        = 0x6,
-	eRESTYPE_TALKEVENT          = 0x8,
-	eRESTYPE_EVENT              = 0x9,
-	eRESTYPE_DISPSPRNORM1       = 0xa,
-	eRESTYPE_MISC               = 0xb,
-	eRESTYPE_PEOPLE             = 0xc,
-	eRESTYPE_CHARICON           = 0xd,
-	eRESTYPE_PARTICLEANDSOUNDFX = 0xe,
-	eRESTYPE_MAP                = 0xf,
-};
+#include "Files.hpp"
 
 union OffPtr {
 	void * p;
@@ -33,15 +19,15 @@ struct OffCnt {
 };
 
 struct Resource {
-	eRESTYPE resType;
-	DWORD    dwResId;
-	OffCnt   conditions;
-	OffCnt   writes;
-	UINT     unused_0x18[2];
+	eFILETYPE resType;
+	DWORD     dwResId;
+	OffCnt    conditions;
+	OffCnt    writes;
+	UINT      unused_0x18[2];
 };
 
 struct ResourceNode {
-	eRESTYPE       resType;
+	eFILETYPE      resType;
 	DWORD          dwResId;
 	ResourceNode * lpNext;
 	ResourceNode ** lpPrevious;
@@ -54,8 +40,8 @@ struct CResourceManager {
 	CResourceManager();
 	virtual ~CResourceManager();
 
-	void RegisterResource(eRESTYPE resType, DWORD dwResId);
-	void FreeResource(eRESTYPE resType, DWORD dwResId);
+	void RegisterResource(eFILETYPE resType, DWORD dwResId);
+	void FreeResource(eFILETYPE resType, DWORD dwResId);
 	void FreeUnusedResources(Resource* lpResources, UINT count);
 	void FreeAllResources();
 	void FreeOtherCharacters(UINT * keepIds, UINT idCount);

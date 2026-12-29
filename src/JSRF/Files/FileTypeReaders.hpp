@@ -27,9 +27,9 @@ struct CarObject {
 	UINT          textures1Count;   // 0x10
 	DWORD *       textures2;        // 0x14, section 1 of the .dat: texture handles
 	UINT          textures2Count;   // 0x18
-	void **       partTextures1;    // 0x1C, section 1 of the .bin
+	UINT **       partTextures1;    // 0x1C, section 1 of the .bin
 	UINT          partTextures1Count; // 0x20
-	void **       partTextures2;    // 0x24, section 2 of the .bin
+	UINT **       partTextures2;    // 0x24, section 2 of the .bin
 	UINT          partTextures2Count; // 0x28
 	CModel **   models1;            // 0x2C, section 2 of the .dat: models, drawn with partTextures1[i]
 	UINT          models1Count;     // 0x30
@@ -100,7 +100,7 @@ struct GarageRecord {
 	UINT                textures1Count;   // 0x08
 	DWORD *             textures2;        // 0x0C, .dat section 1
 	UINT                textures2Count;   // 0x10
-	void **             partTextures;     // 0x14, .bin section 0, by model
+	UINT **             partTextures;     // 0x14, .bin section 0, by model
 	UINT                partTexturesCount; // 0x18
 	CModel **         models;             // 0x1C, .dat section 2
 	UINT                modelCount;       // 0x20

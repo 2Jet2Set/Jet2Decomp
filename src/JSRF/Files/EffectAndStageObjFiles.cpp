@@ -395,14 +395,14 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->partTextures = (void **)operator new(section->count << 2);
+		this->stageObjPending->partTextures = (UINT **)operator new(section->count << 2);
 		this->stageObjState = 6;
 	case 6:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					this->stageObjPending->partTextures[i] = (void *)entry->offset;
+					this->stageObjPending->partTextures[i] = (UINT *)entry->offset;
 				} else {
 					this->stageObjPending->partTextures[i] = NULL;
 				}
@@ -671,7 +671,7 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 				RelocateModel((FileSection *)entry->offset, nodes);
 				this->stageObjPending->models[i] = new CModel;
 				SetupStageObjectModel(this->stageObjPending, i, nodes);
-				this->stageObjPending->models[i]->partTextures = (UINT *)this->stageObjPending->partTextures[i];
+				this->stageObjPending->models[i]->partTextures = this->stageObjPending->partTextures[i];
 			} else {
 				this->stageObjPending->models[i] = NULL;
 			}
@@ -770,4 +770,3 @@ void FileManager::freeStageObj(UINT id) {
 
 // Address: 0x002313A8
 char g_effectPathBuffer[260] = { 0 };
-

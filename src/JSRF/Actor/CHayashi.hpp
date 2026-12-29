@@ -86,7 +86,7 @@ struct CHayashi : CRouteWalker {
 	float                walkBlend;     // 0x1D0, how much of the second walk animation
 	BYTE                 pad_0x1D4[0xCC];
 	ColliderSphereQuery  sphereQuery;   // 0x2A0, the collider is at 0x2A8
-	int                  tag;           // 0x2C4, -1 for none
+	UINT                 tag;           // 0x2C4, -1 for none
 	float                tagFraction;     // 0x2C8
 	float                tagOffset;     // 0x2CC
 	int                  point;         // 0x2D0, -1 for none

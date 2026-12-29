@@ -372,16 +372,16 @@ void CPlayer::wallride(int unused) {
 // Address: 0x000A2590
 // Status: matching
 void CPlayer::UpdateWallrideState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	int angle;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	angle = 0;
 	int result = MoveWallRide(&angle);
-	if (g_wallrideContactMethods[kind] != NULL && (this->*g_wallrideContactMethods[kind])(first, second)) {
+	if (g_wallrideContactMethods[kind] != NULL && (this->*g_wallrideContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_wallrideMoveResultMethods[result] != NULL) {
@@ -506,20 +506,19 @@ int CPlayer::TickWallride() {
 }
 
 // Address: 0x002152C4
-// Layout: stand-in (member functions of other signatures cast into the type of the table)
 PlayerContactMethod g_wallrideContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::AirPlayerContact,
 	0,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
-	(PlayerContactMethod)&CPlayer::AirExplosionContact,
+	&CPlayer::AirBarricadeContact,
+	&CPlayer::AirExplosionContact,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
+	&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact
+	&CPlayer::AirSlamContact
 };
 
 // The second state's dispatchers.

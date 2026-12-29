@@ -76,7 +76,7 @@ UINT GetJingleState();
 UINT GetVoiceLine1State();
 void StopEffectStream();
 void SetEffectVolume(float volume);
-void ResumeVoiceStream(BOOL index);
+void ResumeVoiceStream(int slot);
 UINT GetVoiceLineState(int which);
 void FadeStream(int slot, UINT mode, float target, UINT frames);
 

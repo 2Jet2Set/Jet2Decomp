@@ -44,7 +44,7 @@ struct CManikin : CMissionComponent {
 	ColliderSphereQuery body;        // 0x64
 	CollisionQuery      queries[3];  // 0x88
 	D3DVECTOR           probes[3];   // 0x154
-	int                 tag;         // 0x178
+	UINT                tag;         // 0x178
 	float               tagFraction; // 0x17C, how much of the tag is sprayed (UpdateTag), drawn on the model
 	float               tagOffset;         // 0x180
 

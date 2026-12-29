@@ -23,6 +23,7 @@ struct TagQuery {
 };
 
 #include "../Files/SaveData.hpp"
+#include "../Files/MissionDatFile.hpp"
 #include "../Player/CPlayer.hpp" // CModel
 #include <xtl.h>
 #include "CSysBoxRegionManager.hpp"
@@ -164,15 +165,6 @@ struct CSysTagManager {
 };
 extern CSysTagManager g_lpTagManager;
 
-// Record of the mission data file (FileGet type 0x1D, kind 0) that a Tag reads:
-// the model type 0..5 and a matrix. Kind 1 is a draw record, BatchDrawRecord
-// (CBatchBuffer).
-struct TagMssnDat1 {
-	DWORD pad_0x00[2];
-	UINT  type;       // 0x08, index of the model in Tag::miscFiles
-	DWORD unused_0x0C;
-	float matrix[16]; // 0x10
-};
 struct BatchDrawRecord;
 
 // The action with ID 0xEB (vtable 0x001CD9E0, 0xB0 bytes, CStageObjectManager): the manager
@@ -231,8 +223,8 @@ struct Tag : CActBase {
 	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
 	float             miscFile7Frame;// animation frame of miscFile7
 	BatchTexture      texture;      // 0x84, the draw record's texture; key: FileGet(eFILETYPE_MISC, 0, 0, 0x101, 0x100 or 1)
-	TagMssnDat1 *     mssnDatData1; // 0x8C, FileGet(0x1D, mssnID, 0, idInMssnDat)
-	BatchDrawRecord *   mssnDatData2; // 0x90, FileGet(0x1D, mssnID, 1, idInMssnDat)
+	MissionDatRecordHead * mssnDatData1; // 0x8C, FileGet(eFILETYPE_MISSIONDAT, mssnID, 0, idInMssnDat)
+	BatchDrawRecord *   mssnDatData2; // 0x90, FileGet(eFILETYPE_MISSIONDAT, mssnID, 1, idInMssnDat)
 	TagView       views[4];     // 0x94
 	UINT              viewCount;    // 0x184
 	int               regionHandle;  // handle from CStageRegions::FindRegion

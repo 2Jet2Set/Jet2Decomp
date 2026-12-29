@@ -13,6 +13,7 @@ misc-file models the same way CPickupList does.
 #include "../../MUSASHI/CollisionPlane.hpp"
 #include "Motion.hpp"
 #include "../Files/SaveData.hpp" // eFLAGLIST
+#include "../Files/PlayerFile.hpp"
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include <xtl.h>
 #include "../Files/CResourceManager.hpp"
@@ -231,93 +232,6 @@ enum ItemId {
 	ITEM_EMPTY        = 11
 };
 
-// One of the two movement parameter blocks of PlayerStats (0x98 bytes at
-// 0xA8 and 0x140); CPlayer::invincible selects the block.
-struct PlayerMoveStats {
-	float trickJumpThresh; // 0x00 (PlayerStats 0xA8)
-	float boostSpeed;      // 0x04
-	float flatSkateSpeed;  // 0x08
-	float skateAccel;      // 0x0C
-	float maxSkateSpeed;   // 0x10
-	BYTE  pad_0x14[0x18 - 0x14];
-	int   uphillMaxSlope;        // slope above which the speed is cut (ApproachTargetSpeed)
-	float uphillSpeedLoss;
-	int   uphillStartSlope;      // slope above which the speed starts to be cut
-	int   downhillMaxSlope;
-	float downhillSpeedGain;
-	int   downhillStartSlope;
-	int   steerAngle;      // angle of the pipe beyond which the player turns
-	float steerMinSpeed;
-	int   steerRate;
-	BYTE  pad_0x3C[0x40 - 0x3C];
-	int   sharpAngle;      // angle of the pipe beyond which the turn is sharp
-	float sharpMinSpeed;
-	int   sharpTurnRate;
-	BYTE  pad_0x4C[0x58 - 0x4C];
-	int   angleLimit;        // angle limit (PlayerStats 0x100)
-	float turnBase;
-	float turnSpread;
-	float boostTurnBase;
-	float boostTurnSpread;
-	float pipeTurnBase;    // turn step of the halfpipe skating
-	float pipeTurnSpread;
-	float pipeBoostTurnBase;
-	float pipeBoostTurnSpread;
-	int   turnDeadZone;    // angle limit in the air
-	int   cornering;       // turn per frame in the air
-	int   brakeAngle;      // angle beyond which the player brakes in the air
-	float stepDistance;    // step distance and contact radius (PlayerStats 0x130)
-	float wallProbe[2]; // two floats: the sideways probe (PlayerStats 0x134) and the wall offset (0x138)
-	float railSearchRadius; // radius of the rail and wall search (PlayerStats 0x13C)
-};
-
-// Character parameters (0x32C bytes), from
-// FileGet(eFILETYPE_CURRENT_PLAYER, charID, 6, 0)
-struct PlayerStats {
-	int                 maxStamina;    // 0x00
-	int                 weight;               // 0x04, weight on the object stood on and the rail (AddRider, AddRailRider)
-	float               voiceSeconds;
-	int                 maxCans;       // 0x0C
-	float               sprayDelay;    // 0x10
-	float               dropTime;      // 0x14, drop time of EnterDrop
-	float               dropRate;      // 0x18, crawl drop rate
-	float               dropRateHeld;  // 0x1C, crawl drop rate with the button held
-	int                 tiredStamina;  // 0x20
-	int                 damageRam;     // 0x24
-	int                 damageHold;    // 0x28
-	int                 damageSlam;    // 0x2C
-	int                 damageBarricade; // 0x30
-	int                 damageFire;    // 0x34
-	int                 damageGun;     // 0x38
-	int                 damageExplosion; // 0x3C
-	int                 damageFall;    // 0x40, also the damage of CrashLand
-	int                 damageReverseHit;  // 0x44, damage of the hits that turn the speed round
-	int                 damageStageFall; // 0x48, damage of the stage fall
-	int                 cansToBoost;   // 0x4C
-	BYTE                pad_0x50[0x54 - 0x50];
-	float               heldTopSpeed;            // 0x54, top speed while CountHolders is nonzero
-	BYTE                pad_0x58[0x5C - 0x58];
-	float               jumpHeight;    // 0x5C, height of the jump
-	UINT                jumpFrames;    // 0x60
-	float               grindWallrideStartSpeedMultiplier; // 0x64
-	BYTE                pad_0x68[0x6C - 0x68];
-	float               fallLimit;     // 0x6C, largest fall speed of ApplyFallStep
-	BYTE                pad_0x70[0x78 - 0x70];
-	float               riseShare;     // 0x78
-	int                 minRiseFrames; // 0x7C, frames before the rise may stop
-	float               maxFallSpeed;  // 0x80, largest fall speed
-	float               airAccel;      // 0x84, speed gained in the air
-	float               airBrake;      // 0x88, speed lost in the air
-	int                 heldRiseFrames;     // 0x8C
-	float               knockHeight;   // 0x90
-	UINT                knockFrames;   // 0x94
-	float               airTrickSpeed; // 0x98
-	BYTE                pad_0x9C[0xA8 - 0x9C];
-	PlayerMoveStats move[2];       // 0xA8
-	BYTE                pad_0x1D8[0x1DC - 0x1D8];
-	float               gStamina;      // 0x1DC
-};
-
 // Default parameters (0x002158B0), see CPlayer::UseDefaultStats
 extern PlayerStats g_defaultStats;
 
@@ -400,41 +314,12 @@ struct PlayerParams {
 struct ColliderCylinder;
 struct CSysRacePathManagerMember;
 
-struct AnimationPartRecord {
-	BYTE models[3];
-	BYTE flags;
-};
-
-// Sets of animation flag bytes of the frames: the four bytes of a frame give the three models
-// of partModels and flags for animationFlags
-struct PlayerFlagList {
-	int    animation;
-	BYTE * flags;
-	UINT   count;
-	int    unused_0x0C;
-};
-
-struct FrameFlagLists {
-	PlayerFlagList lists[31];
-	UINT           count;
-};
-
-// A point of the character file on a mesh of the model
-struct AttachPoint {
-	D3DVECTOR position;
-	UINT      mesh;
-};
-
-struct GrindPathRow {
-	float values[12];
-};
-
 struct CPlayer : CPlayerBase {
 	struct AttachPoint * attachPoints; // 0x4C, current player file 6 + 0x1328
 	struct AnimationPartRecord * animationParts; // 0x50, current player file 6 + 0xB58
 	struct PlayerPart * parts; // 0x54, current player file 6 + 0x1648, ten parts
-	int *     comboStarts;     // 0x58, combo starts of the player file 7
-	void *    popupTable;
+	int *     comboStarts;     // 0x58, current player file 7
+	UINT (*   popupTable)[2]; // 0x5C, current player file 7 + 0x40
 	D3DVECTOR * backTagCorners; // 0x60, current player file 7 + 0x240
 	GrindPathRow * grindPathRows;       // 0x64, current player file 7 + 0x300
 	struct FrameFlagLists * frameFlagLists; // 0x68, current player file 7 + 0x900
@@ -462,9 +347,7 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR triangleMove; // 0x190
 	int       triangleTurn; // 0x19C
 	D3DVECTOR triangleOffset; // 0x1A0
-	float     stagePushX; // 0x1AC, push out of the stage (TakePlayerContact)
-	float     stagePushY; // 0x1B0
-	float     stagePushZ; // 0x1B4
+	D3DVECTOR contactPush; // 0x1AC, push out of another player (TakePlayerContact)
 	BOOL      hasPointRailBonus; // 0x1B8
 	float     stageQueryRadius; // 0x1BC
 	CollisionQuery stageQuery; // 0x1C0, the stage around the player (radius stageQueryRadius)
@@ -985,7 +868,7 @@ struct CPlayer : CPlayerBase {
 	void  PlayProfKGoodJob();
 	void  playSpraySound();
 	void  PlayTagFinished();
-	int   TakePlayerContact(int * side, float * speed, float scale);
+	int   TakePlayerContact(int * side, float * hitSpeed, float scale);
 	UINT  SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, struct CollisionContact * contacts, UINT count, UINT mask, float radius);
 	UINT  SweepBody(D3DVECTOR * from, D3DVECTOR * to, struct CollisionContact * contacts, UINT count, UINT mask, float radius);
 	int   FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * from, struct CollisionPlane * plane);
@@ -995,13 +878,13 @@ struct CPlayer : CPlayerBase {
 	BOOL  LandOnGrindSurface();
 	int   MoveAlongLip(D3DVECTOR * out);
 	// Defined in JSRF/PlayerMovement (contacts of the sphere query by kind)
-	int   FindEnemyContact(int * side, float * depth);
-	int   FindSlamContact(int * side, float * depth);
-	int   FindTrainOrFootContact(int * side, float * depth);
-	int   FindBarricadeContact(int * side, float * depth);
-	int   FindExplosionContact(int * side, float * depth);
-	int   FindFireContact(int * side, float * depth);
-	int   FindGunContact(int * side, float * depth);
+	int   FindEnemyContact(int * side, float * hitSpeed);
+	int   FindSlamContact(int * side, float * hitSpeed);
+	int   FindTrainOrFootContact(int * side, float * hitSpeed);
+	int   FindBarricadeContact(int * side, float * hitSpeed);
+	int   FindExplosionContact(int * side, float * hitSpeed);
+	int   FindFireContact(int * side, float * hitSpeed);
+	int   FindGunContact(int * side, float * hitSpeed);
 	void  TakePickups();
 	int   MoveStep(int * angle, D3DVECTOR * from);
 	int   MoveAirborne(int * angle, D3DVECTOR * from);
@@ -1061,7 +944,7 @@ struct CPlayer : CPlayerBase {
 	// 0x00090640-0x00092A79 (PlayerHits)
 	int  MoveWallRide(int * out);
 	int  MovePipeAir(int * heading, int wantsHandplant);
-	int  FindPriorityContact(int * side, int * speed);
+	int  FindPriorityContact(int * side, float * hitSpeed);
 	void UpdateLightHit();
 	void DispatchLightHitInAir(int direction);
 	void DispatchLightHitOnGround(int direction);
@@ -1209,14 +1092,14 @@ struct CPlayer : CPlayerBase {
 	void GroundPlayerContact(int side, float hitSpeed);
 	void AirPlayerContact(int side, float hitSpeed);
 	int GrindPlayerContact(int side, float hitSpeed);
-	int ResetBoost(int side, int hitSpeed);
-	void GrindRammedContact(int side, int hitSpeed);
-	void GunContact(int side, int hitSpeed);
-	void AirGunContact(int side, int hitSpeed);
+	int ResetBoost(int side, float hitSpeed);
+	void GrindRammedContact(int side, float hitSpeed);
+	int GunContact(int side, float hitSpeed);
+	int AirGunContact(int side, float hitSpeed);
 	void EnterDrop();
-	int ResetBoostToFlatSkate(int side, int hitSpeed);
-	void GroundRammedContact(int side, int hitSpeed);
-	void AirRammedContact(int side, int hitSpeed);
+	int ResetBoostToFlatSkate(int side, float hitSpeed);
+	void GroundRammedContact(int side, float hitSpeed);
+	void AirRammedContact(int side, float hitSpeed);
 	void UpdateDrop();
 	void UpdateCrawl();
 	void UpdateGroundHitFrame();
@@ -1261,16 +1144,16 @@ struct CPlayer : CPlayerBase {
 	int AirGunHitRandomSide();
 	int AirGunHitLeft();
 	int AirGunHitRight();
-	void SlamContact(int side, int unused);
-	void AirSlamContact(int side, int unused);
-	void ExplosionContact(int side, int unused);
-	void AirExplosionContact(int side, int unused);
+	int SlamContact(int side, float hitSpeed);
+	int AirSlamContact(int side, float hitSpeed);
+	int ExplosionContact(int side, float hitSpeed);
+	int AirExplosionContact(int side, float hitSpeed);
 	int GroundEnemyContact(int side, float hitSpeed);
 	void LoseSpeed();
 	int AirEnemyContact(int side, float hitSpeed);
-	void BarricadeContact(int side, int unused);
-	void AirBarricadeContact(int side, int unused);
-	int FireContact(int side, int unused);
+	int BarricadeContact(int side, float hitSpeed);
+	int AirBarricadeContact(int side, float hitSpeed);
+	int FireContact(int side, float hitSpeed);
 	int GroundRamPush();
 	int SlowRamFlinchLeft();
 	int SlowRamFlinchRight();

@@ -151,7 +151,7 @@ void CSwitch::Exec0Default() {
 // the kind 2 starts an effect above it and tells the save data.
 void CSwitch::Exec1Default() {
 	if (!(this->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags |= 0x2000;
 			this->RemoveFromOwner();
 			this->animation = this->animation2;

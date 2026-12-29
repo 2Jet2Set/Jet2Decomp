@@ -425,9 +425,9 @@ void CPlayer::ShowGrindPopup(int animation, int nameGroup) {
 	if (row != -1) {
 		UINT value;
 		if (this->facingBackwards != 0) {
-			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
+			value = g_trickNameIds[this->popupTable[row][1]];
 		} else {
-			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];
+			value = g_trickNameIds[this->popupTable[row][0]];
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
@@ -474,9 +474,9 @@ void CPlayer::ShowAirTrickPopup(int animation) {
 	if (row != -1) {
 		UINT value;
 		if (this->facingBackwards != 0) {
-			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
+			value = g_trickNameIds[this->popupTable[row][1]];
 		} else {
-			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];
+			value = g_trickNameIds[this->popupTable[row][0]];
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
@@ -549,7 +549,7 @@ void CPlayer::wallrideHandplantScore() {
 void CPlayer::ShowHandplantPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		if (((int (*)[2])this->popupTable)[0x3F][0] != 0) {
+		if (this->popupTable[0x3F][0] != 0) {
 			ShowWindowPopup(cam->windowID, 0, 1, 3, 0);
 		} else {
 			ShowWindowPopup(cam->windowID, 0, 0, 3, 0);
@@ -575,5 +575,3 @@ void CPlayer::EndCombo() {
 
 // Address: 0x0020E6F8
 int comboMultipliers[9][2] = { { 1, 1 }, { 2, 2 }, { 4, 4 }, { 8, 8 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 }, { 8, 0x10 } };
-
-

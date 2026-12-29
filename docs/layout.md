@@ -542,6 +542,16 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   run not aligned to 8, opens the next object (0x221A48, 0x2259B0, 0x1F7088, 0x1FA1D8). An object whose `.bss` holds
   such a table starts its `.bss` on 8: svm.obj's opens at 0x2615E8, behind mw_snd.obj's single word, with its 0xE0-byte
   table 0x10 in.
+- A table belongs to the object that its neighbours, its alignment and the place of its strings leave, and then to the
+  one whose class reads it. `.data` and `.bss` have the same order of objects, so one settles the other: the player's
+  parameters (0x215790) and the zero ones among the combo lists they end with (0x257C68) are one object with
+  CPlayer::CreateCurves, and the word ahead of those in `.bss` is the last of CPlayerInput's.
+- Tables with equal counts, one behind the other, are parallel tables of one index: 18 glyphs, their 18 places and
+  their 18 sizes (HudLayout.cpp). The 8-byte alignment shows where each begins, also where the code reads it only
+  through later elements.
+- The two-corner quads that the screen is faded with are `align(32)` (0x1EBFE0, 0x215740). One leaves a gap ahead of
+  itself inside its object, and puts the whole `.data` of its object on 32: the zeros between CEventPlayer's last
+  vector and CEventCamera's viewports (0x1EBF08) are that gap, not the tail of an array.
 - A definition inside another's extent is a member read as a global (`g_fontSheets[0].cellHeight`). Overlapping
   definitions are one table of the wider type. A loop's end pointer (`cmp edi, 0x2259ac`) counts as a use.
 - An inline constructor folds into `.data`, including any constant stores ahead of a call, and a vtable pointer in
@@ -597,7 +607,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   vtable, so give the base an empty constructor and destructor.
 - Global data comes out last definition first, with each initializer's strings last first, ahead of the functions'
   constants. A string two definitions share is made by the first that names it, so two tables' strings can interleave,
-  which two objects can't (data_0020CF20.cpp). A run of table strings in an order one object can't give belongs to two
+  which two objects can't (KeyNames.cpp). A run of table strings in an order one object can't give belongs to two
   objects (the retry and continue prompts are CMissionEndMenu's own table, the pause menu's entries
   CUncoveredPauseMenu's).
 - A function's statics come out when it compiles, ahead of its constants, in reverse of the order its code names them

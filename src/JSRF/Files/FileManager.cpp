@@ -74,7 +74,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 	case 5:
 	case 6:
 		this->returnChapterNo = 10;
-		this->multiplayer = TRUE;
+		this->tagImage.multiplayer = TRUE;
 		this->tagReadState = 0;
 		for (UINT gang = 0; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
@@ -86,7 +86,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 	case 1:
 	case 2:
 	case 4:
-		this->multiplayer = FALSE;
+		this->tagImage.multiplayer = FALSE;
 		this->tagReadState = 4;
 		g_customTagPixels = (DWORD *)operator new(0x100000);
 		for (UINT gang = 1; gang < this->tagGangCount; gang++) {
@@ -97,13 +97,13 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 		}
 		break;
 	case 7:
-		this->multiplayer = TRUE;
+		this->tagImage.multiplayer = TRUE;
 		this->tagReadState = 4;
 		this->tagGangCount = 4;
 		g_customTagPixels = (DWORD *)operator new(0x100000);
 		break;
 	default:
-		this->multiplayer = FALSE;
+		this->tagImage.multiplayer = FALSE;
 		this->tagReadState = 0;
 		for (UINT gang = 0; gang < this->tagGangCount; gang++) {
 			for (UINT tag = 0; tag < 5; tag++) {
@@ -113,7 +113,7 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 		}
 	}
 	void * buffer = operator new(0x100000);
-	this->tagDone = 0;
+	this->tagImage.done = 0;
 	g_combinedImage = (DWORD *)buffer;
 	return TRUE;
 }
@@ -121,13 +121,13 @@ BOOL FileManager::initMarkPressOrTex(UINT id) {
 // Address: 0x0002D460
 // Status: matching
 UINT FileManager::checkMarkPressOrTex(UINT id) {
-	return this->tagDone;
+	return this->tagImage.done;
 }
 
 // Address: 0x0002D470
 // Status: matching
 void * FileManager::getMarkPressOrTex(UINT id, UINT y, UINT z) {
-	return &this->tagFile;
+	return &this->tagImage;
 }
 
 // Address: 0x0002D480
@@ -307,7 +307,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 // Status: matching
 BOOL FileManager::WriteCombinedImage() {
 	HANDLE hFile;
-	if (this->multiplayer == 0) {
+	if (this->tagImage.multiplayer == 0) {
 		hFile = CreateFile(g_combinedImageFileNames[0], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	} else {
 		hFile = CreateFile(g_combinedImageFileNames[1], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -318,7 +318,7 @@ BOOL FileManager::WriteCombinedImage() {
 	DWORD written;
 	WriteFile(hFile, g_combinedImage, 0x100000, &written, NULL);
 	CloseHandle(hFile);
-	VirtualFree(this->tagFile, 0, MEM_RELEASE);
+	VirtualFree(this->tagImage.file, 0, MEM_RELEASE);
 	return TRUE;
 }
 
@@ -326,7 +326,7 @@ BOOL FileManager::WriteCombinedImage() {
 // Status: matching
 BOOL FileManager::WriteCombinedXlImage() {
 	HANDLE hFile;
-	if (this->multiplayer == 0) {
+	if (this->tagImage.multiplayer == 0) {
 		hFile = CreateFile(g_combinedImageFileNames[2], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 	} else {
 		hFile = CreateFile(g_combinedImageFileNames[3], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -337,7 +337,7 @@ BOOL FileManager::WriteCombinedXlImage() {
 	DWORD written;
 	WriteFile(hFile, g_combinedImage, 0x100000, &written, NULL);
 	CloseHandle(hFile);
-	VirtualFree(this->tagFile, 0, MEM_RELEASE);
+	VirtualFree(this->tagImage.file, 0, MEM_RELEASE);
 	return TRUE;
 }
 
@@ -351,9 +351,9 @@ BOOL FileManager::WriteTagTexture(UINT index) {
 		return FALSE;
 	}
 	DWORD written;
-	WriteFile(hFile, this->tagFile, 0x100000, &written, NULL);
+	WriteFile(hFile, this->tagImage.file, 0x100000, &written, NULL);
 	CloseHandle(hFile);
-	VirtualFree(this->tagFile, 0, MEM_RELEASE);
+	VirtualFree(this->tagImage.file, 0, MEM_RELEASE);
 	return TRUE;
 }
 
@@ -365,20 +365,20 @@ BOOL FileManager::WriteTagTexture(UINT index) {
 // tag size (x, y, width, height from g_tagRects, in blocks of 128 x 32) of the
 // gang or player into the 1024-wide image at g_combinedImage.
 void FileManager::CopyTagToImage(UINT size, UINT gang) {
-	DWORD * file = (DWORD *)this->tagFile;
+	DWORD * file = (DWORD *)this->tagImage.file;
 	UINT y = g_tagRects[size][1] + gang * 2;
 	UINT w = g_tagRects[size][2];
 	UINT h = g_tagRects[size][3];
 	UINT x = g_tagRects[size][0];
 	UINT n = 0;
-	if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
+	if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 		for (UINT row = y * 32; row < (y + h) * 32; row++) {
 			for (UINT col = x * 128; col < (x + w) * 128; col++) {
 				g_combinedImage[row * 1024 + col] = file[n];
 				n++;
 			}
 		}
-		VirtualFree(this->tagFile, 0, MEM_RELEASE);
+		VirtualFree(this->tagImage.file, 0, MEM_RELEASE);
 		return;
 	}
 	for (UINT row = y * 32; row < (y + h) * 32; row++) {
@@ -434,56 +434,56 @@ BOOL FileManager::readMarkPressOrTex() {
 	switch (this->tagReadState) {
 	case 0:
 		wsprintf(path, g_chapterPressFileNames[this->returnChapterNo]);
-		if (!this->BeginReadFromPath(path, &this->tagFile)) {
+		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 			this->AbandonRead();
-			this->tagDone = TRUE;
+			this->tagImage.done = TRUE;
 			this->tagFallbackUsed = TRUE;
 			return TRUE;
 		}
 		this->tagReadState = 1;
 	case 1:
 		if (this->FinishRead()) {
-			this->WriteTagTexture(this->multiplayer << 1);
+			this->WriteTagTexture(this->tagImage.multiplayer << 1);
 			this->tagReadState = 2;
 		}
 		break;
 	case 2:
 		wsprintf(path, g_chapterPressXlFileNames[this->returnChapterNo]);
-		if (!this->BeginReadFromPath(path, &this->tagFile)) {
+		if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 			this->AbandonRead();
-			this->tagDone = TRUE;
+			this->tagImage.done = TRUE;
 			this->tagFallbackUsed = TRUE;
 			return TRUE;
 		}
 		this->tagReadState = 3;
 	case 3:
 		if (this->FinishRead()) {
-			this->WriteTagTexture(this->multiplayer * 2 + 1);
+			this->WriteTagTexture(this->tagImage.multiplayer * 2 + 1);
 			this->tagReadState = 10;
 			return FALSE;
 		}
 		break;
 	case 4: {
-		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer);
-		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
+		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer);
+		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			wsprintf(path, g_MarkPressTextFilenames[tag]);
-			if (!this->BeginReadFromPath(path, &this->tagFile)) {
+			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 				goto fail;
 			}
 		} else if (this->ReadCustomTagFile(tag) != 1) {
 			this->tagFallbackUsed = TRUE;
 			DWORD fallback = g_defaultTagIds[this->tagGangOrPlayer][this->tagSize];
-			g_SaveData.SetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, fallback, this->multiplayer);
-			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->multiplayer);
+			g_SaveData.SetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, fallback, this->tagImage.multiplayer);
+			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->tagImage.multiplayer);
 			wsprintf(path, g_MarkPressTextFilenames[fallback]);
-			if (!this->BeginReadFromPath(path, &this->tagFile)) {
-				{ this->AbandonRead(); this->tagDone = TRUE; return TRUE; }
+			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
+				{ this->AbandonRead(); this->tagImage.done = TRUE; return TRUE; }
 			}
 		}
 		this->tagReadState = 5;
 	}
 	case 5:
-		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
+		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			if (!this->FinishRead()) {
 				return FALSE;
 			}
@@ -497,30 +497,30 @@ BOOL FileManager::readMarkPressOrTex() {
 		this->tagReadState = 7;
 		return FALSE;
 	case 7: {
-		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer);
-		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
+		DWORD tag = g_SaveData.GetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer);
+		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			wsprintf(path, g_MarkPressTextFilenames[tag]);
-			if (!this->BeginReadFromPath(path, &this->tagFile)) {
+			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
 				fail:
 				this->AbandonRead();
-				this->tagDone = TRUE;
+				this->tagImage.done = TRUE;
 				this->tagFallbackUsed = TRUE;
 				return TRUE;
 			}
 		} else if (this->ReadCustomTagFile(tag) != 1) {
 			this->tagFallbackUsed = TRUE;
 			DWORD fallback = g_defaultTagIds[this->tagGangOrPlayer][this->tagSize];
-			g_SaveData.SetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, fallback, this->multiplayer);
-			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->multiplayer);
+			g_SaveData.SetSelectedTag(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, fallback, this->tagImage.multiplayer);
+			g_SaveData.SetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, FALSE, this->tagImage.multiplayer);
 			wsprintf(path, g_MarkPressTextFilenames[fallback]);
-			if (!this->BeginReadFromPath(path, &this->tagFile)) {
-				{ this->AbandonRead(); this->tagDone = TRUE; return TRUE; }
+			if (!this->BeginReadFromPath(path, &this->tagImage.file)) {
+				{ this->AbandonRead(); this->tagImage.done = TRUE; return TRUE; }
 			}
 		}
 		this->tagReadState = 8;
 	}
 	case 8:
-		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
+		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->tagImage.multiplayer)) {
 			if (!this->FinishRead()) {
 				return FALSE;
 			}
@@ -545,7 +545,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		if (this->tagFallbackUsed != 0) {
 			showUnableToLoadGraffiti(-1);
 		}
-		this->tagDone = TRUE;
+		this->tagImage.done = TRUE;
 		return TRUE;
 	}
 	return FALSE;
@@ -555,21 +555,21 @@ BOOL FileManager::readMarkPressOrTex() {
 // Status: matching
 BOOL FileManager::initMark(UINT id) {
 	this->markReadState = 0;
-	this->markRead = FALSE;
+	this->mark.read = FALSE;
 	return TRUE;
 }
 
 // Address: 0x0002E190
 // Status: matching
 BOOL FileManager::checkMark(UINT id) {
-	return this->markRead;
+	return this->mark.read;
 }
 
 // Address: 0x0002E1A0
 // Status: matching
 void * FileManager::getMark(UINT id, UINT y, UINT z) {
-	if (this->markRead != 0) {
-		return this->markFiles;
+	if (this->mark.read != 0) {
+		return &this->mark;
 	}
 	return NULL;
 }
@@ -1014,7 +1014,7 @@ BOOL FileManager::readMark() {
 			wsprintf(path, "A:\\Media\\Mark\\List_spa.bin");
 			break;
 		}
-		if (!this->BeginReadFromPath(path, (void **)&this->listBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.listBin)) {
 			return FALSE;
 		}
 		this->markReadState = 1;
@@ -1022,7 +1022,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetListBins(this->listBin);
+		this->SetListBins(this->mark.listBin);
 		this->markReadState = 2;
 	case 2:
 		switch (g_Language.Get()) {
@@ -1054,7 +1054,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 4;
 	case 4:
 		wsprintf(path, "A:\\Media\\Mark\\model.bin");
-		if (!this->BeginReadFromPath(path, (void **)&this->modelBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.modelBin)) {
 			return FALSE;
 		}
 		this->markReadState = 5;
@@ -1062,7 +1062,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetModelBins(this->modelBin);
+		this->SetModelBins(this->mark.modelBin);
 		this->markReadState = 6;
 	case 6:
 		wsprintf(path, "A:\\Media\\Mark\\model.dat");
@@ -1078,7 +1078,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 8;
 	case 8:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.bin");
-		if (!this->BeginReadFromPath(path, (void **)&this->wallBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.wallBin)) {
 			return FALSE;
 		}
 		this->markReadState = 9;
@@ -1086,7 +1086,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetWallBins(this->wallBin);
+		this->SetWallBins(this->mark.wallBin);
 		this->markReadState = 10;
 	case 10:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.dat");
@@ -1102,7 +1102,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 12;
 	case 12:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.bin");
-		if (!this->BeginReadFromPath(path, (void **)&this->keyboard1Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.keyboard1Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 13;
@@ -1110,11 +1110,11 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetKeyboard1Bins(this->keyboard1Bin);
+		this->SetKeyboard1Bins(this->mark.keyboard1Bin);
 		this->markReadState = 14;
 	case 14:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard2.bin");
-		if (!this->BeginReadFromPath(path, (void **)&this->keyboard2Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.keyboard2Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 15;
@@ -1122,7 +1122,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetKeyboard2Bins(this->keyboard2Bin);
+		this->SetKeyboard2Bins(this->mark.keyboard2Bin);
 		this->markReadState = 16;
 	case 16:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.dat");
@@ -1138,7 +1138,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 18;
 	case 18:
 		wsprintf(path, "A:\\Media\\Mark\\font1.bin");
-		if (!this->BeginReadFromPath(path, (void **)&this->font1Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->mark.font1Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 19;
@@ -1146,7 +1146,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetFont1Bins(this->font1Bin);
+		this->SetFont1Bins(this->mark.font1Bin);
 		this->markReadState = 20;
 	case 20:
 		wsprintf(path, "A:\\Media\\Mark\\font1.dat");
@@ -1217,7 +1217,7 @@ BOOL FileManager::readMark() {
 		this->SetCameraDat(this->cameraDat);
 		this->markReadState = 28;
 	case 28:
-		this->markRead = TRUE;
+		this->mark.read = TRUE;
 		return TRUE;
 	default:
 		return FALSE;
@@ -1229,46 +1229,46 @@ BOOL FileManager::readMark() {
 // Frees the Mark files that readMark keeps (texDat was freed by readMark
 // itself).
 void FileManager::freeMark(UINT id) {
-	this->markRead = FALSE;
-	if (this->listBin != NULL) {
-		VirtualFree(this->listBin, 0, MEM_RELEASE);
-		this->listBin = NULL;
+	this->mark.read = FALSE;
+	if (this->mark.listBin != NULL) {
+		VirtualFree(this->mark.listBin, 0, MEM_RELEASE);
+		this->mark.listBin = NULL;
 	}
 	if (this->listDat != NULL) {
 		VirtualFree(this->listDat, 0, MEM_RELEASE);
 		this->listDat = NULL;
 	}
-	if (this->modelBin != NULL) {
-		VirtualFree(this->modelBin, 0, MEM_RELEASE);
-		this->modelBin = NULL;
+	if (this->mark.modelBin != NULL) {
+		VirtualFree(this->mark.modelBin, 0, MEM_RELEASE);
+		this->mark.modelBin = NULL;
 	}
 	if (this->modelDat != NULL) {
 		VirtualFree(this->modelDat, 0, MEM_RELEASE);
 		this->modelDat = NULL;
 	}
-	if (this->wallBin != NULL) {
-		VirtualFree(this->wallBin, 0, MEM_RELEASE);
-		this->wallBin = NULL;
+	if (this->mark.wallBin != NULL) {
+		VirtualFree(this->mark.wallBin, 0, MEM_RELEASE);
+		this->mark.wallBin = NULL;
 	}
 	if (this->wallDat != NULL) {
 		VirtualFree(this->wallDat, 0, MEM_RELEASE);
 		this->wallDat = NULL;
 	}
-	if (this->keyboard1Bin != NULL) {
-		VirtualFree(this->keyboard1Bin, 0, MEM_RELEASE);
-		this->keyboard1Bin = NULL;
+	if (this->mark.keyboard1Bin != NULL) {
+		VirtualFree(this->mark.keyboard1Bin, 0, MEM_RELEASE);
+		this->mark.keyboard1Bin = NULL;
 	}
-	if (this->keyboard2Bin != NULL) {
-		VirtualFree(this->keyboard2Bin, 0, MEM_RELEASE);
-		this->keyboard2Bin = NULL;
+	if (this->mark.keyboard2Bin != NULL) {
+		VirtualFree(this->mark.keyboard2Bin, 0, MEM_RELEASE);
+		this->mark.keyboard2Bin = NULL;
 	}
 	if (this->keyboard1Dat != NULL) {
 		VirtualFree(this->keyboard1Dat, 0, MEM_RELEASE);
 		this->keyboard1Dat = NULL;
 	}
-	if (this->font1Bin != NULL) {
-		VirtualFree(this->font1Bin, 0, MEM_RELEASE);
-		this->font1Bin = NULL;
+	if (this->mark.font1Bin != NULL) {
+		VirtualFree(this->mark.font1Bin, 0, MEM_RELEASE);
+		this->mark.font1Bin = NULL;
 	}
 	if (this->font1Dat != NULL) {
 		VirtualFree(this->font1Dat, 0, MEM_RELEASE);
@@ -1394,7 +1394,7 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 
 // Address: 0x0002F7F0
 // Status: matching
-// Quality: stand-in (identical cases written apart and a switch of one case, for the jump table; single members indexed as arrays through (&member)[j])
+// Quality: stand-in (identical cases written apart and a switch of one case, for the jump table)
 // Reads Misc.dat into the table being built (misc, this->miscFilesLoading): each
 // top level section holds a kind of data. The loops stop after the number of
 // entries the table has room for; the sections 4 to 7 take one entry.
@@ -1456,7 +1456,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						misc->partTextures[j] = operator new(e->size);
+						misc->partTextures[j] = (UINT *)operator new(e->size);
 						memcpy(misc->partTextures[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -1479,7 +1479,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						this->miscFilesLoading->models[j]->stage1Key = TextureKeyForKind(0);
-						this->miscFilesLoading->models[j]->partTextures = (UINT *)this->miscFilesLoading->partTextures[j];
+						this->miscFilesLoading->models[j]->partTextures = this->miscFilesLoading->partTextures[j];
 						switch (j) {
 						case 0:
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
@@ -1557,8 +1557,8 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						(&misc->gizaPartTextures)[j] = operator new(e->size);
-						memcpy((&misc->gizaPartTextures)[j], (BYTE *)section + e->offset, e->size);
+						misc->gizaPartTextures[j] = (UINT *)operator new(e->size);
+						memcpy(misc->gizaPartTextures[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -1582,7 +1582,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						switch (j) {
 						case 0:
 							this->miscFilesLoading->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->gizaModels[j]->partTextures = (UINT *)this->miscFilesLoading->gizaPartTextures;
+							this->miscFilesLoading->gizaModels[j]->partTextures = this->miscFilesLoading->gizaPartTextures[j];
 							this->miscFilesLoading->gizaModels[j]->stage1Key = TextureKeyForKind(j);
 						}
 					}
@@ -1599,8 +1599,8 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						(&misc->shadowPartTextures)[j] = operator new(e->size);
-						memcpy((&misc->shadowPartTextures)[j], (BYTE *)section + e->offset, e->size);
+						misc->shadowPartTextures[j] = (UINT *)operator new(e->size);
+						memcpy(misc->shadowPartTextures[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -1626,7 +1626,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 							this->miscFilesLoading->shadowModels[j]->flags &= ~2;
 							this->miscFilesLoading->shadowModels[j]->flags |= 2;
 							this->miscFilesLoading->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->shadowModels[j]->partTextures = (UINT *)misc->shadowPartTextures;
+							this->miscFilesLoading->shadowModels[j]->partTextures = misc->shadowPartTextures[j];
 						}
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -1735,14 +1735,14 @@ void FileManager::freeMisc(UINT id) {
 				delete this->miscFiles->models[k];
 			}
 		}
-		if (this->miscFiles->gizaPartTextures != NULL) {
-			operator delete(this->miscFiles->gizaPartTextures);
+		if (this->miscFiles->gizaPartTextures[0] != NULL) {
+			operator delete(this->miscFiles->gizaPartTextures[0]);
 		}
 		if (this->miscFiles->gizaModels[0] != NULL) {
 			delete this->miscFiles->gizaModels[0];
 		}
-		if (this->miscFiles->shadowPartTextures != NULL) {
-			operator delete(this->miscFiles->shadowPartTextures);
+		if (this->miscFiles->shadowPartTextures[0] != NULL) {
+			operator delete(this->miscFiles->shadowPartTextures[0]);
 		}
 		if (this->miscFiles->shadowModels[0] != NULL) {
 			delete this->miscFiles->shadowModels[0];

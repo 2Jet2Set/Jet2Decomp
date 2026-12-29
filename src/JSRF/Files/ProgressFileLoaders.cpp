@@ -23,15 +23,15 @@ BOOL FileManager::initEmptyFile(UINT id) {
 // Status: matching
 // Check of the file type 27.
 BOOL FileManager::CheckFile27(UINT id) {
-	return this->file27Done;
+	return this->file27.done;
 }
 
 // Address: 0x00033820
 // Status: matching
 // Getter of the file type 27: the address of its members, once it is set.
 void * FileManager::GetFile27(UINT id, UINT y, UINT z) {
-	if (this->file27Done) {
-		return &this->file27File;
+	if (this->file27.done) {
+		return &this->file27;
 	}
 	return NULL;
 }
@@ -40,15 +40,15 @@ void * FileManager::GetFile27(UINT id, UINT y, UINT z) {
 // Status: matching
 // Check of the file type 28.
 BOOL FileManager::CheckFile28(UINT id) {
-	return this->file28Done;
+	return this->file28.done;
 }
 
 // Address: 0x00033850
 // Status: matching
 // Getter of the file type 28: the address of its members, once it is set.
 void * FileManager::GetFile28(UINT id, UINT y, UINT z) {
-	if (this->file28Done) {
-		return &this->file28File;
+	if (this->file28.done) {
+		return &this->file28;
 	}
 	return NULL;
 }
@@ -65,15 +65,15 @@ BOOL FileManager::initProgress(UINT id) {
 // Status: matching
 // Check of the Progress file: whether it is read.
 BOOL FileManager::checkProgress(UINT id) {
-	return this->progressRead;
+	return this->progress.read;
 }
 
 // Address: 0x000338A0
 // Status: matching
 // Getter of the Progress file: the three models and the motion, once read.
 void * FileManager::getProgress(UINT id, UINT y, UINT z) {
-	if (this->progressRead != 0) {
-		return this->progressModels;
+	if (this->progress.read != 0) {
+		return &this->progress;
 	}
 	return NULL;
 }
@@ -83,15 +83,15 @@ void * FileManager::getProgress(UINT id, UINT y, UINT z) {
 // Free function of the Progress file: forgets that it is read and deletes the motion and
 // the models.
 void FileManager::freeProgress(UINT id) {
-	this->progressRead = 0;
-	if (this->progressMotion != NULL) {
-		operator delete(this->progressMotion);
-		this->progressMotion = NULL;
+	this->progress.read = 0;
+	if (this->progress.motion != NULL) {
+		operator delete(this->progress.motion);
+		this->progress.motion = NULL;
 	}
 	for (UINT i = 0; i < 3; i++) {
-		if (this->progressModels[i] != NULL) {
-			delete this->progressModels[i];
-			this->progressModels[i] = NULL;
+		if (this->progress.models[i] != NULL) {
+			delete this->progress.models[i];
+			this->progress.models[i] = NULL;
 		}
 	}
 }
@@ -117,24 +117,24 @@ void FileManager::BuildProgressModels(FileSection * file) {
 			if (entry->size > 0) {
 				ModelNode * data = (ModelNode *)&((FileSection *)((BYTE *)file + entry->offset))->first;
 				RelocateModel((FileSection *)((BYTE *)file + entry->offset), data);
-				this->progressModels[i] = new CModel;
-				this->progressModels[i]->flags &= ~0x40;
-				this->progressModels[i]->flags |= 0x40;
-				this->progressModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				this->progressModels[i]->flags &= ~1;
-				this->progressModels[i]->flags &= ~8;
+				this->progress.models[i] = new CModel;
+				this->progress.models[i]->flags &= ~0x40;
+				this->progress.models[i]->flags |= 0x40;
+				this->progress.models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
+				this->progress.models[i]->flags &= ~1;
+				this->progress.models[i]->flags &= ~8;
 			} else {
-				this->progressModels[i] = NULL;
+				this->progress.models[i] = NULL;
 			}
 			break;
 		case 3: {
 			UINT size = entry->size;
 			if (size > 0) {
-				this->progressMotion = (Motion *)operator new(size);
-				memcpy(this->progressMotion, (BYTE *)file + entry->offset, size);
-				RelocateMotion(this->progressMotion);
+				this->progress.motion = (Motion *)operator new(size);
+				memcpy(this->progress.motion, (BYTE *)file + entry->offset, size);
+				RelocateMotion(this->progress.motion);
 			} else {
-				this->progressMotion = NULL;
+				this->progress.motion = NULL;
 			}
 		}
 		}
@@ -148,7 +148,7 @@ BOOL FileManager::readProgress() {
 	char path[256];
 	switch (this->progressReadStatus) {
 	case 0:
-		if (this->progressRead != 0) {
+		if (this->progress.read != 0) {
 			return TRUE;
 		}
 		wsprintf(path, "A:\\Media\\Progress\\Progress.dat");
@@ -165,7 +165,7 @@ BOOL FileManager::readProgress() {
 		this->progressBuf = NULL;
 		this->progressReadStatus = 2;
 	case 2:
-		this->progressRead = 1;
+		this->progress.read = 1;
 		return TRUE;
 	}
 	return FALSE;

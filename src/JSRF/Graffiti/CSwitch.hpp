@@ -39,7 +39,7 @@ struct CSwitch : CActBase, CMissionMember {
 	Motion *                  animation2;  // 0xD4
 	float                    frame;    // 0xD8, the frame of animation
 	ObjectCollisionEntry entry;       // 0xDC
-	int                      tag;         // 0xE4, -1 for none
+	UINT                     tag;         // 0xE4, -1 for none
 	float                    tagFraction;    // 0xE8
 	float                    tagOffset;          // 0xEC
 

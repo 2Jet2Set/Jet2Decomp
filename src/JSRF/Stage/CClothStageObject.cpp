@@ -143,7 +143,7 @@ void CClothStageObject::Exec0Default() {
 		this->collider.parts->sphere.x = this->spherePosition.x;
 		this->collider.parts->sphere.y = this->data.sphereHeight + this->spherePosition.y;
 		this->collider.parts->sphere.z = this->spherePosition.z;
-		this->collider.parts->offset = this->velocity;
+		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.mask2 = 3;
 		this->sphereQuery.mask1 = 0x800;
 		this->sphereQuery.collider = &this->collider;

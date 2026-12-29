@@ -220,14 +220,14 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->partTextures = (void **)operator new(section->count * 4);
+		reader.cur->partTextures = (UINT **)operator new(section->count * 4);
 		reader.state = 6;
 	case 6:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->partTextures[i] = (void *)entry->offset;
+					reader.cur->partTextures[i] = (UINT *)entry->offset;
 				} else {
 					reader.cur->partTextures[i] = NULL;
 				}
@@ -394,7 +394,7 @@ BOOL FileManager::readGarage() {
 						break;
 					}
 					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-					reader.cur->models[i]->partTextures = (UINT *)reader.cur->partTextures[i];
+					reader.cur->models[i]->partTextures = reader.cur->partTextures[i];
 					if (reader.cur->id == 0) {
 						switch (i) {
 						case 0xD:

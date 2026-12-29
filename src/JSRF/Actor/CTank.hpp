@@ -70,7 +70,7 @@ struct CTank : CPointWalker {
 	D3DVECTOR                corners[8];      // 0x2E8
 	ObjectCollisionEntry entry;           // 0x348
 	UINT                     rail;            // 0x350, MakeRail
-	int                      tags[3];         // 0x354
+	UINT                     tags[3];         // 0x354
 	float                    tagFractions[2]; // 0x360, the glow of the side tags (0 and 1)
 	float                    bodyTagFraction;      // 0x368
 	float                    tagOffsets[2];   // 0x36C, the paint of the side tags

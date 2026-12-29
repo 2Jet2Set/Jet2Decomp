@@ -75,20 +75,20 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->cameraActID = slot->cameraActID;
 	this->params = &g_playerParams;
 
-	PlayerStats * stats = (PlayerStats *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 6, 0);
-	this->probePoints = (D3DVECTOR *)((BYTE *)stats + 0x1E0);
-	this->colliderSphereTemplate = (ColliderSphere *)((BYTE *)stats + 0xB40);
-	this->characterStats = stats;
-	this->stats = stats;
-	this->animationParts = (AnimationPartRecord *)((BYTE *)stats + 0xB58);
-	this->attachPoints = (AttachPoint *)((BYTE *)stats + 0x1328);
-	this->parts = (PlayerPart *)((BYTE *)stats + 0x1648);
-	BYTE * file7 = (BYTE *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 7, 0);
-	this->popupTable = file7 + 0x40;
-	this->comboStarts = (int *)file7;
-	this->backTagCorners = (D3DVECTOR *)(file7 + 0x240);
-	this->grindPathRows = (GrindPathRow *)(file7 + 0x300);
-	this->frameFlagLists = (FrameFlagLists *)(file7 + 0x900);
+	PlayerStatsBlock * stats = (PlayerStatsBlock *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 6, 0);
+	this->probePoints = stats->probePoints;
+	this->colliderSphereTemplate = &stats->collider;
+	this->characterStats = &stats->stats;
+	this->stats = &stats->stats;
+	this->animationParts = stats->animationParts;
+	this->attachPoints = stats->attachPoints;
+	this->parts = stats->parts;
+	PlayerTables * tables = (PlayerTables *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 7, 0);
+	this->popupTable = tables->popupTable;
+	this->comboStarts = tables->comboStarts;
+	this->backTagCorners = tables->backTagCorners;
+	this->grindPathRows = tables->grindPathRows;
+	this->frameFlagLists = &tables->frameFlagLists;
 	this->LoadCharacterFiles(slot->charId);
 
 	this->frameCounter = 0;
@@ -1759,9 +1759,9 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->triangleOffset.x = 0;
 	this->triangleOffset.y = 0;
 	this->triangleOffset.z = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	this->lastPosition = this->position;
 	this->moveVector.x = 0.0f;
 	this->moveVector.y = 0.0f;
@@ -3083,9 +3083,3 @@ MovementStateFunc g_movementStateMethods[28] = {
 
 // Address: 0x0020D918
 UINT g_holdBoneIndices[3] = { 0xc, 7, 0x10 };
-
-extern PlayerParams g_playerParams;
-
-extern PlayerStats g_defaultStats;
-
-extern ColliderCylinderPart g_playerCylinderParts[1];

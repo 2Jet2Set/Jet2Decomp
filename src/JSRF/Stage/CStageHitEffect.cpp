@@ -47,9 +47,9 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->position.x = 0.0f;
 		this->position.y = 0.0f;
 		this->position.z = 0.0f;
-		this->colliderOffset.x = 0.0f;
-		this->colliderOffset.y = 0.0f;
-		this->colliderOffset.z = 0.0f;
+		this->velocity.x = 0.0f;
+		this->velocity.y = 0.0f;
+		this->velocity.z = 0.0f;
 		this->state = 0;
 		this->stateFrames = 0;
 		this->unused_0x44 = 0;
@@ -136,9 +136,9 @@ void CStageHitEffect::Exec0Default() {
 		this->state = 1;
 		this->homePosition.y = this->placement.position.y;
 		this->homePosition.z = this->placement.position.z;
-		this->colliderOffset.x = 0.0f;
-		this->colliderOffset.y = 0.0f;
-		this->colliderOffset.z = 0.0f;
+		this->velocity.x = 0.0f;
+		this->velocity.y = 0.0f;
+		this->velocity.z = 0.0f;
 		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
@@ -156,7 +156,7 @@ void CStageHitEffect::Exec0Default() {
 		this->collider.parts->sphere.x = this->spherePosition.x;
 		this->collider.parts->sphere.y = this->spherePosition.y;
 		this->collider.parts->sphere.z = this->spherePosition.z;
-		this->collider.parts->offset = this->colliderOffset;
+		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
 		this->sphereQuery.mask2 = 3;
 		this->sphereQuery.mask1 = 0x800;
@@ -212,7 +212,7 @@ void CStageHitEffect::Exec1Default() {
 			ColliderResult * hit = this->sphereQuery.results;
 			while (hit != NULL) {
 				if (hit->otherType == 0 || hit->otherType == 1) {
-					if (vNorm(&hit->otherOffset) > 0.01f) {
+					if (vNorm(&hit->otherVelocity) > 0.01f) {
 						D3DVECTOR at;
 						at.x = this->position.x;
 						at.y = this->position.y + this->data.effectHeight;
@@ -245,7 +245,7 @@ void CStageHitEffect::Exec1Default() {
 					break;
 				}
 			} while (hit->otherType != 1);
-			if ((this->data.flags & 0x40000000) || vNorm(&hit->otherOffset) > 0.01f) {
+			if ((this->data.flags & 0x40000000) || vNorm(&hit->otherVelocity) > 0.01f) {
 				break;
 			}
 		}

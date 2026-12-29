@@ -599,7 +599,7 @@ void CFireKaijin::Update() {
 void CFireKaijin::LateUpdate() {
 	this->DropToGround();
 	if (!(this->owner->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->owner->flags &= ~0x1008000;
 			this->state = 11;
@@ -907,4 +907,3 @@ void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record) {
 // Address: 0x000D9410
 // Status: matching
 // CFireKaijin::`scalar_deleting_destructor', generated with the vtable.
-

@@ -25,15 +25,15 @@ and SetPipeTurnLimit of this object.
 // Address: 0x00097CB0
 // Status: matching
 void CPlayer::UpdateGrindState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	int result = AdvanceGrind(&angle);
-	if (g_grindContactMethods[kind] != NULL && (this->*g_grindContactMethods[kind])(first, second)) {
+	if (g_grindContactMethods[kind] != NULL && (this->*g_grindContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_grindMoveResultMethods[result] != NULL) {
@@ -418,20 +418,19 @@ done:
 }
 
 // Address: 0x0020E464
-// Layout: stand-in (member functions of other signatures cast into the type of the table)
 PlayerContactMethod g_grindContactMethods[12] = {
 	0,
-	(PlayerContactMethod)&CPlayer::GrindPlayerContact,
+	&CPlayer::GrindPlayerContact,
 	0,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
-	(PlayerContactMethod)&CPlayer::AirExplosionContact,
+	&CPlayer::AirBarricadeContact,
+	&CPlayer::AirExplosionContact,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::ResetBoost,
+	&CPlayer::ResetBoost,
 	(PlayerContactMethod)&CPlayer::GrindRammedContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact
+	&CPlayer::AirSlamContact
 };
 
 // Address: 0x0020E494

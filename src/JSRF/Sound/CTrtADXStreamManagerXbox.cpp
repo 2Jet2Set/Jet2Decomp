@@ -470,13 +470,13 @@ void SetEffectVolume(float volume) {
 
 // Address: 0x00116950
 // Status: matching
-void ResumeVoiceStream(BOOL index) {
+void ResumeVoiceStream(int slot) {
 	// Address: 0x001D7768
 	// Symbol: ?resumeStreamTypes@?1??ResumeVoiceStream@@YAXH@Z@4QBW4AdxType@@B
 	static const AdxType resumeStreamTypes[2] = { (AdxType)4, (AdxType)5 };
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->SetPause(resumeStreamTypes[index], FALSE);
+		mgr->SetPause(resumeStreamTypes[slot], FALSE);
 	}
 }
 
@@ -889,7 +889,7 @@ void PlayStreamEffect(int id) {
 // Address: 0x00117280
 // Status: matching
 // Loads the voice line id on one of the two voice-line streams (prepareStreamTypes gives their types), paused.
-void PrepareVoiceStream(BOOL slot, int id) {
+void PrepareVoiceStream(int slot, int id) {
 	// Address: 0x001D7770
 	// Symbol: ?prepareStreamTypes@?1??PrepareVoiceStream@@YAXHH@Z@4QBW4AdxType@@B
 	static const AdxType prepareStreamTypes[2] = { (AdxType)4, (AdxType)5 };

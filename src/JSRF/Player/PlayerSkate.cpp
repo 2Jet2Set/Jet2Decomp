@@ -9,21 +9,21 @@ The object after PlayerStateTables: the order the compiler emits PlayerStateTabl
 // Address: 0x000A07C0
 // Status: matching
 void CPlayer::UpdateSkateState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	int angle;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
 	Bump();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	angle = 0;
 	int result = MoveStep(&angle, NULL);
 	if ((UINT)CountHolders() >= 3) {
 		EnterDrop();
 		return;
 	}
-	if (g_skateContactMethods[kind] != NULL && (this->*g_skateContactMethods[kind])(first, second)) {
+	if (g_skateContactMethods[kind] != NULL && (this->*g_skateContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_skateMoveResultMethods[result] != NULL) {
@@ -559,7 +559,7 @@ void CPlayer::UpdateSkate() {
 				this->idleTimer = 0;
 			} else {
 				this->idleTimer++;
-				if ((GetButtons() & 0x540004) == 0 && vNorm(&this->triangleMove) == 0.0f && vNorm((D3DVECTOR *)&this->stagePushX) == 0.0f) {
+				if ((GetButtons() & 0x540004) == 0 && vNorm(&this->triangleMove) == 0.0f && vNorm(&this->contactPush) == 0.0f) {
 					this->standingIdle = 1;
 				}
 			}
@@ -598,20 +598,19 @@ void CPlayer::UpdateSkate() {
 // The methods for the result of the move and what each does for the eight directions.
 
 // Address: 0x00215200
-// Layout: stand-in (member functions of other signatures cast into the type of the table)
 PlayerContactMethod g_skateContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::GroundPlayerContact,
-	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
-	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
-	(PlayerContactMethod)&CPlayer::SlamContact,
-	(PlayerContactMethod)&CPlayer::BarricadeContact,
-	(PlayerContactMethod)&CPlayer::ExplosionContact,
-	(PlayerContactMethod)&CPlayer::FireContact,
-	(PlayerContactMethod)&CPlayer::GunContact,
-	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
+	&CPlayer::GroundEnemyContact,
+	&CPlayer::GroundEnemyContact,
+	&CPlayer::SlamContact,
+	&CPlayer::BarricadeContact,
+	&CPlayer::ExplosionContact,
+	&CPlayer::FireContact,
+	&CPlayer::GunContact,
+	&CPlayer::ResetBoostToFlatSkate,
 	(PlayerContactMethod)&CPlayer::GroundRammedContact,
-	(PlayerContactMethod)&CPlayer::SlamContact
+	&CPlayer::SlamContact
 };
 
 // Address: 0x00215230

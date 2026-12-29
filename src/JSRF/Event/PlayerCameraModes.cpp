@@ -31,10 +31,8 @@ inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 #define EASE_OUT(t) (1.0f - (1.0f - (t)) * (1.0f - (t)))
 
 
-extern __declspec(align(8)) ScreenQuadVertex g_boostBlendVertices[4];
-extern ScreenQuadVertex g_fadeOverlayVertices[3];
-// Layout: stand-in (the fade quad reached one vertex into a three-vertex array declared over the data before it)
-#define g_fadeOverlayQuad (g_fadeOverlayVertices + 1)
+extern ScreenVertex g_boostBlendVertices[4];
+extern __declspec(align(32)) ScreenVertex g_fadeOverlayQuad[2];
 extern float g_boostBumpMatrix[];
 
 extern BOOL  g_lighting;
@@ -141,7 +139,6 @@ extern PlayerCameraModeFunc cameraModeFunctions[15];
 // inside the overlay test.
 // Address: 0x000A2960
 // Status: matching
-// Quality: stand-in (the frame says a table used here is declared aligned; which of three, and by how much, is not known)
 void PlayerCamera::DrawListDefault(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	D3DRECT * viewport;
@@ -1048,18 +1045,17 @@ void PlayerCamera::SetFade(UINT colour, float step) {
 
 // Address: 0x000A4CF0
 // Status: matching
-// Symbol: ?PackColour@PlayerCamera@@QAEKPAUD3DVECTOR4@@@Z
+// Symbol: ?PackColour@PlayerCamera@@QAEKPAM@Z
 // Clamps the four channels to 0..1 and packs them as A8R8G8B8.
-DWORD PlayerCamera::PackColour(D3DVECTOR4 * v) {
-	float * c = (float *)v;
+DWORD PlayerCamera::PackColour(float * colour) {
 	for (UINT i = 0; i < 4; i++) {
-		c[i] = fmin(c[i], 1.0f);
-		c[i] = fmax(c[i], 0.0f);
+		colour[i] = fmin(colour[i], 1.0f);
+		colour[i] = fmax(colour[i], 0.0f);
 	}
-	DWORD packed = (int)(v->x * 255.0f);
-	packed = (packed << 8) | (int)(v->y * 255.0f);
-	packed = (packed << 8) | (int)(v->z * 255.0f);
-	packed = (packed << 8) | (int)(v->w * 255.0f);
+	DWORD packed = (int)(colour[0] * 255.0f);
+	packed = (packed << 8) | (int)(colour[1] * 255.0f);
+	packed = (packed << 8) | (int)(colour[2] * 255.0f);
+	packed = (packed << 8) | (int)(colour[3] * 255.0f);
 	return packed;
 }
 
@@ -1126,7 +1122,7 @@ BoostQuadVertex g_boostQuadVertices[4] = {
 };
 
 // Address: 0x002154C8
-ScreenQuadVertex g_boostBlendVertices[4] = {
+ScreenVertex g_boostBlendVertices[4] = {
 	{ 0.0f, 0.0f, 0xFFFFFFFF, 0.0f, 0.0f, 64.0f },
 	{ 640.0f, 0.0f, 0xFFFFFFFF, 0.0f, 512.0f, 64.0f },
 	{ 0.0f, 480.0f, 0xFFFFFFFF, 0.0f, 0.0f, 448.0f },
@@ -1203,10 +1199,8 @@ D3DRECT g_viewportsByPlayerCount[5][4] = {
 	{ { 0, 0, 320, 240 }, { 320, 0, 640, 240 }, { 0, 240, 320, 480 }, { 320, 240, 640, 480 } }
 };
 
-// Address: 0x00215728
-// Layout: stand-in (the first row is 0x18 bytes no code reads; the quad is the two rows behind it, at a multiple of 32)
-ScreenQuadVertex g_fadeOverlayVertices[3] = {
-	{ 0.0f, 0.0f, 0, 0.0f, 0.0f, 0.0f },
+// Address: 0x00215740
+__declspec(align(32)) ScreenVertex g_fadeOverlayQuad[2] = {
 	{ 0.0f, 0.0f, 0xFFFFFFFF, 0.0f, 0.0f, 0.0f },
 	{ 640.0f, 480.0f, 0xFFFFFFFF, 0.0f, 1.0f, 1.0f }
 };

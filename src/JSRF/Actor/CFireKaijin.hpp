@@ -87,7 +87,7 @@ struct CFireKaijin : CMissionComponent {
 	ColliderSphereQuery sphereQuery; // 0x184, the collider is at 0x18C
 	BYTE                pad_0x1A8[0x0C];
 	float               sphereRadius;         // 0x1B4
-	int                 tag;         // 0x1B8, -1 for none
+	UINT                tag;         // 0x1B8, -1 for none
 	float               tagFraction;         // 0x1BC
 	float               tagOffset;         // 0x1C0
 	int                 point;       // 0x1C4

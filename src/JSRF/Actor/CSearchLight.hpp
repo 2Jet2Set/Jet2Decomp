@@ -80,7 +80,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	ColliderCylinderQuery    cylinderQuery;  // 0x1EC
 	UINT                     shortRail;      // 0x210, a rail (MakeRail)
 	UINT                     longRail;      // 0x214
-	int                      tag;            // 0x218
+	UINT                     tag;            // 0x218
 	float                    tagFraction;            // 0x21C
 	float                    tagOffset;            // 0x220
 	int                      turnSound;          // 0x224

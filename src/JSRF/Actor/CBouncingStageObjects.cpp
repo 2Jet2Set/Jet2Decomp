@@ -154,7 +154,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
-				this->objects[i].collider.parts->offset = this->objects[i].velocity;
+				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				this->objects[i].sphereQuery.mask2 = 1;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
@@ -245,7 +245,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
-				this->objects[i].collider.parts->offset = this->objects[i].velocity;
+				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 				g_collisionManager.addQuery(&this->objects[i].query, -1);
 				this->SetRestLift(i);
@@ -260,7 +260,7 @@ void CBouncingStageObjects::Exec0Default() {
 					this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 					this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 					this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
-					this->objects[i].collider.parts->offset = this->objects[i].velocity;
+					this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 					g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 					g_collisionManager.addQuery(&this->objects[i].query, -1);
 					this->objects[i].state = 3;
@@ -337,7 +337,7 @@ void CBouncingStageObjects::Exec1Default() {
 							break;
 						}
 					} while (hit->otherType != 1);
-					float n = vNorm(&hit->otherOffset);
+					float n = vNorm(&hit->otherVelocity);
 					if (n > 0.01f) {
 						float dx = -(n * hit->normal.x);
 						this->objects[i].velocity.x = dx + this->objects[i].velocity.x;
@@ -412,7 +412,7 @@ void CBouncingStageObjects::Exec1Default() {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
 						if (hit->otherType == 0 || hit->otherType == 1) {
-							float n = vNorm(&hit->otherOffset);
+							float n = vNorm(&hit->otherVelocity);
 							if (n > 0.01f) {
 								this->objects[i].velocity.x = -(n * hit->normal.x);
 								if (this->objects[i].velocity.x >= 2.0f) {

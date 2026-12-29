@@ -13,12 +13,6 @@ handlers of the dialogue and respawn states.
 
 #include "../../MUSASHI/CurveBase.hpp"
 
-// Methods called through the tables of the player's states (by kind of
-// contact, by item)
-typedef void (CPlayer::*PlayerMethod)();
-typedef int  (CPlayer::*PlayerContactMethod)(int first, int second);
-typedef void (CPlayer::*PlayerAngleMethod)(int angle);
-
 // Tables beside the throw tables of the items (PlayerCombo)
 extern UINT          g_jumpFlags[10];  // flags of SetUpJump by kind of jump
 extern PlayerContactMethod g_airborneContactMethods[12]; // by the first contact kind of FindPriorityContact

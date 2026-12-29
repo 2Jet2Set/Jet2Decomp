@@ -1,14 +1,12 @@
-/* JSRF Decompilation: JSRF/data_00221B68.cpp
-Data only: tables used from several objects, between the data of two others: the pause screens' messages by
-language, the "back" line and the table of the message tables, then the grid of the menu items. Their strings
-lie behind CharacterPortraits's vtable and constants in the image, where the next object's data comes out, the
-last table's first.
+/* JSRF Decompilation: JSRF/Menu/PauseScreenTables.cpp
+Data only: the pause screen's tables: the goals of the stages by language, the "back" line, the grid of the menu
+items and the places of the marks on the goals. Their strings lie behind CharacterPortraits's vtable and
+constants in the image, where the next object's data comes out, the last table's first.
 */
-// Layout: stand-in (data in a file named by its address; which object defines it is not known)
 
 #include <xtl.h>
-#include "Menu/PauseScreen.hpp"
-
+#include "PauseScreen.hpp"
+#include "PauseScreenTables.hpp"
 
 // Address: 0x00221B68
 char * g_stageGoalsJapanese[84] = {
@@ -112,7 +110,6 @@ char * (* g_stageGoals[5])[84] = {
 	&g_stageGoalsJapanese, &g_stageGoalsEnglish, &g_stageGoalsFrench, &g_stageGoalsGerman, &g_stageGoalsSpanish
 };
 
-extern PauseItem g_menuItemTemplate[24];
 // Address: 0x00222220
 PauseItem g_menuItemTemplate[24] = {
 	{ 8, 0, 0, 0, { 3, 1, 0x14, 4 } },
@@ -139,4 +136,63 @@ PauseItem g_menuItemTemplate[24] = {
 	{ 0x13, 0, 0, 0, { 0x14, 0x16, 0x11, 1 } },
 	{ 0x16, 0, 0, 0, { 0x15, 0x17, 0x12, 2 } },
 	{ 0x17, 0, 0, 0, { 0x16, 0x14, 0x13, 3 } }
+};
+
+// Address: 0x00222520
+D3DVECTOR g_pausePositionsJapanese[6] = {
+	{ 32.0f, -26.652645f, -8.860849f },
+	{ 32.0f, -29.552643f, -8.860849f },
+	{ 32.0f, -32.45268f, -8.860849f },
+	{ 32.0f, -35.352684f, -8.860849f },
+	{ 32.0f, -38.25265f, -8.860849f },
+	{ 32.0f, -18.5526f, -8.860849f }
+};
+
+// Address: 0x00222568
+D3DVECTOR g_pausePositionsEnglish[6] = {
+	{ 32.0f, -27.071745f, -8.860849f },
+	{ 32.0f, -29.971756f, -8.860849f },
+	{ 32.0f, -32.87175f, -8.860849f },
+	{ 32.0f, -35.771736f, -8.860849f },
+	{ 32.0f, -38.671726f, -8.860849f },
+	{ 32.0f, -19.37172f, -8.860849f }
+};
+
+// Address: 0x002225B0
+D3DVECTOR g_pausePositionsFrench[6] = {
+	{ 32.0f, -27.071745f, -8.860849f },
+	{ 32.0f, -29.971756f, -8.860849f },
+	{ 32.0f, -32.87175f, -8.860849f },
+	{ 32.0f, -35.771736f, -8.860849f },
+	{ 32.0f, -38.671726f, -8.860849f },
+	{ 32.0f, -19.37172f, -8.860849f }
+};
+
+// Address: 0x002225F8
+D3DVECTOR g_pausePositionsGerman[6] = {
+	{ 32.0f, -27.071745f, -8.860849f },
+	{ 32.0f, -29.971756f, -8.860849f },
+	{ 32.0f, -32.87175f, -8.860849f },
+	{ 32.0f, -35.771736f, -8.860849f },
+	{ 32.0f, -38.671726f, -8.860849f },
+	{ 32.0f, -19.37172f, -8.860849f }
+};
+
+// Address: 0x00222640
+D3DVECTOR g_pausePositionsSpanish[6] = {
+	{ 32.0f, -27.071745f, -8.860849f },
+	{ 32.0f, -29.971756f, -8.860849f },
+	{ 32.0f, -32.87175f, -8.860849f },
+	{ 32.0f, -35.771736f, -8.860849f },
+	{ 32.0f, -38.671726f, -8.860849f },
+	{ 32.0f, -19.37172f, -8.860849f }
+};
+
+// Address: 0x00222688
+D3DVECTOR * g_pausePositions[5] = {
+	g_pausePositionsJapanese,
+	g_pausePositionsEnglish,
+	g_pausePositionsFrench,
+	g_pausePositionsGerman,
+	g_pausePositionsSpanish
 };

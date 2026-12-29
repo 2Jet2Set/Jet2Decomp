@@ -38,13 +38,13 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		} else {
 			this->spec.flags &= 0x7FFFFFFF;
 		}
-		memset(&this->flags, 0, 0x30);
-		this->flags = 0x4000000;
-		this->segmentIndex = 0;
-		this->distance = startDistance;
-		this->lane = 0;
-		this->length = 0.0f;
-		this->lookAhead = 0.0f;
+		memset(&this->drive, 0, sizeof(this->drive));
+		this->drive.flags = 0x4000000;
+		this->drive.segmentIndex = 0;
+		this->drive.distance = startDistance;
+		this->drive.lane = 0;
+		this->drive.length = 0.0f;
+		this->drive.lookAhead = 0.0f;
 		this->model = NULL;
 		this->tiltedModel = NULL;
 		this->unused_0x48 = 0;
@@ -61,7 +61,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->model->drawMode = 5;
 			ModelMesh * front = FindNthMesh(this->model->meshes, 1);
 			ModelMesh * rear = FindNthMesh(this->model->meshes, 3);
-			this->length = FAbs(rear->nodeMatrix.m[2] - front->nodeMatrix.m[2]);
+			this->drive.length = FAbs(rear->nodeMatrix.m[2] - front->nodeMatrix.m[2]);
 		}
 		if (this->model == NULL) {
 			this->SetDelete(this);
@@ -83,7 +83,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			memset(this->collider.parts, 0, sizeof(ColliderSpherePart));
 			this->collider.parts->type = 3;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->length * 2.5f;
+			this->collider.parts->sphere.w = this->drive.length * 2.5f;
 			this->collider.partCnt = 1;
 			memset(&this->boxQuery, 0, sizeof(this->boxQuery));
 			memset(&this->box, 0, sizeof(this->box));
@@ -150,18 +150,18 @@ void CTrackCar::Exec0Default() {
 		// fall through
 	case 1:
 		owner->MoveAlongTrack(this);
-		if (this->flags & 0x4000000) {
+		if (this->drive.flags & 0x4000000) {
 			for (int i = 0; i < 3; i++) {
 				(&this->previous.x)[i] = (&this->position.x)[i];
 			}
-			this->flags &= ~0x4000000;
+			this->drive.flags &= ~0x4000000;
 		}
-		this->distance += this->spec.speed;
-		if (this->distance >= (float)owner->tracks[this->lane]->length - this->lookAhead) {
-			this->distance = 0.0f;
-			this->segmentIndex = 0;
-			this->lookAhead = 0.0f;
-			this->lane = 0;
+		this->drive.distance += this->spec.speed;
+		if (this->drive.distance >= (float)owner->tracks[this->drive.lane]->length - this->drive.lookAhead) {
+			this->drive.distance = 0.0f;
+			this->drive.segmentIndex = 0;
+			this->drive.lookAhead = 0.0f;
+			this->drive.lane = 0;
 			if (this->spec.flags & 0x40000000) {
 				this->state = 6;
 				break;
@@ -171,15 +171,15 @@ void CTrackCar::Exec0Default() {
 		break;
 	case 2:
 		this->ChangeLane(owner);
-		if (!(this->flags & 0x80000000)) {
+		if (!(this->drive.flags & 0x80000000)) {
 			this->state = 1;
-			this->lane = this->lane == 0;
+			this->drive.lane = this->drive.lane == 0;
 		}
 		break;
 	case 3:
 		this->Brake(owner);
-		if (!(this->flags & 0x40000000)) {
-			this->flags |= 0x10000000;
+		if (!(this->drive.flags & 0x40000000)) {
+			this->drive.flags |= 0x10000000;
 			this->state = 4;
 			this->parkedFrames = 0;
 		}
@@ -194,7 +194,7 @@ void CTrackCar::Exec0Default() {
 		break;
 	case 5:
 		this->Accelerate(owner);
-		if (!(this->flags & 0x8000000)) {
+		if (!(this->drive.flags & 0x8000000)) {
 			this->state = 1;
 		}
 		break;
@@ -210,7 +210,7 @@ void CTrackCar::Exec0Default() {
 	this->collider.parts->sphere.x = this->position.x;
 	this->collider.parts->sphere.y = this->position.y;
 	this->collider.parts->sphere.z = this->position.z;
-	this->collider.parts->offset = this->velocity;
+	this->collider.parts->velocity = this->velocity;
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PushMatrix();
 	IdentityMatrix();
@@ -221,7 +221,7 @@ void CTrackCar::Exec0Default() {
 		for (int i = 0; i < 8; i++) {
 			TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 		}
-		this->box.parts->offset = this->velocity;
+		this->box.parts->velocity = this->velocity;
 		g_collisionManager.BoxColliderBounds(&this->box);
 		g_collisionManager.addColliderBoxQuery(&this->boxQuery);
 	}
@@ -290,15 +290,15 @@ void CTrackCar::Exec1Default() {
 	switch (this->state) {
 	case 5:
 		if (this->ContactSide(&this->sphereQuery.results) > 0 || owner->IsBlockedByCar(this) == 1) {
-			this->flags = (this->flags & ~0x8000000) | 0x40000000;
+			this->drive.flags = (this->drive.flags & ~0x8000000) | 0x40000000;
 			this->deceleration = vNorm(&this->velocity) * 0.02f;
 			this->state = 3;
 		}
 		break;
 	case 4:
 		if (this->ContactSide(&this->sphereQuery.results) == 0 && owner->IsBlockedByCar(this) != 1) {
-			this->flags = (this->flags & ~0x10000000) | 0x8000000;
-			this->speed = 0.0f;
+			this->drive.flags = (this->drive.flags & ~0x10000000) | 0x8000000;
+			this->drive.speed = 0.0f;
 			this->state = 5;
 		}
 		break;
@@ -309,8 +309,8 @@ void CTrackCar::Exec1Default() {
 			if (touched == 0 && this->spec.soundCue != -1) {
 				this->soundHandle = PlayObjectSound(this->fileIndex, 1, this->spec.soundCue, &this->position, this->soundHandle);
 			}
-			this->flags |= 0x40000000;
-			this->speed = this->spec.speed;
+			this->drive.flags |= 0x40000000;
+			this->drive.speed = this->spec.speed;
 			this->deceleration = vNorm(&this->velocity) * 0.02f;
 			this->state = 3;
 		}
@@ -441,14 +441,14 @@ void CTrackCar::RollWheels() {
 int CTrackCar::LaneSide() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	D3DVECTOR p[3];
-	if (this->lane == 0) {
-		owner->PointOnTrackAt(1, this->distance + this->lookAhead, &p[0]);
-		owner->PointOnTrackAt(0, this->distance + this->lookAhead, &p[1]);
-		owner->PointOnTrackAt(0, this->distance, &p[2]);
+	if (this->drive.lane == 0) {
+		owner->PointOnTrackAt(1, this->drive.distance + this->drive.lookAhead, &p[0]);
+		owner->PointOnTrackAt(0, this->drive.distance + this->drive.lookAhead, &p[1]);
+		owner->PointOnTrackAt(0, this->drive.distance, &p[2]);
 	} else {
-		owner->PointOnTrackAt(0, this->distance + this->lookAhead, &p[0]);
-		owner->PointOnTrackAt(1, this->distance + this->lookAhead, &p[1]);
-		owner->PointOnTrackAt(1, this->distance, &p[2]);
+		owner->PointOnTrackAt(0, this->drive.distance + this->drive.lookAhead, &p[0]);
+		owner->PointOnTrackAt(1, this->drive.distance + this->drive.lookAhead, &p[1]);
+		owner->PointOnTrackAt(1, this->drive.distance, &p[2]);
 	}
 	float offset[2][2];
 	offset[1][0] = p[1].x - p[2].x;

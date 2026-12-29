@@ -181,7 +181,7 @@ void CPlacedEnemy::Exec1Default() {
 	this->MoveAlongGround();
 	this->position = this->target;
 	if (!(this->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags &= 0xFEDF7FFF;
 			this->flags |= 0x2000;
 			this->state = 0xF;

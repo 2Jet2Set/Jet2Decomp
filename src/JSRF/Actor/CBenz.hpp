@@ -51,7 +51,7 @@ struct CBenz : CPointWalker {
 	ColliderSphereQuery     body;           // 0x220
 	D3DVECTOR               bounds[8];      // 0x244
 	ObjectCollisionEntry entry;         // 0x2A4
-	int                     tag;            // 0x2AC
+	UINT                    tag;            // 0x2AC
 	float                   tagFraction;      // 0x2B0
 	float                   tagOffset;           // 0x2B4
 	int                     point;          // 0x2B8

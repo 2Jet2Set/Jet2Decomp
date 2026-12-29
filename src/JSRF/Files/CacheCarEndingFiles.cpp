@@ -375,14 +375,14 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->partTextures1 = (void **)operator new(section->count * 4);
+		reader.cur->partTextures1 = (UINT **)operator new(section->count * 4);
 		reader.state = 9;
 	case 9:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->partTextures1[i] = (void *)entry->offset;
+					reader.cur->partTextures1[i] = (UINT *)entry->offset;
 				} else {
 					reader.cur->partTextures1[i] = NULL;
 				}
@@ -401,14 +401,14 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->partTextures2 = (void **)operator new(section->count * 4);
+		reader.cur->partTextures2 = (UINT **)operator new(section->count * 4);
 		reader.state = 0xC;
 	case 0xC:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->partTextures2[i] = (void *)entry->offset;
+					reader.cur->partTextures2[i] = (UINT *)entry->offset;
 				} else {
 					reader.cur->partTextures2[i] = NULL;
 				}
@@ -620,7 +620,7 @@ BOOL FileManager::readCarObj() {
 					reader.cur->models1[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 					reader.cur->models1[i]->stage1Key = reader.cur->textures1[0];
 					reader.cur->models1[i]->drawMode = 2;
-					reader.cur->models1[i]->partTextures = (UINT *)reader.cur->partTextures1[i];
+					reader.cur->models1[i]->partTextures = reader.cur->partTextures1[i];
 				} else {
 					reader.cur->models1[i] = NULL;
 				}
@@ -651,7 +651,7 @@ BOOL FileManager::readCarObj() {
 					reader.cur->models2[i] = new CModel;
 					reader.cur->models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 					reader.cur->models2[i]->drawMode = 2;
-					reader.cur->models2[i]->partTextures = (UINT *)reader.cur->partTextures2[i];
+					reader.cur->models2[i]->partTextures = reader.cur->partTextures2[i];
 				} else {
 					reader.cur->models2[i] = NULL;
 				}
@@ -850,7 +850,7 @@ void FileManager::freeCarObj(UINT id) {
 // Address: 0x00027860
 // Status: matching
 BOOL FileManager::initEnding(UINT id) {
-	this->ending.state = 0;
+	this->endingState = 0;
 	for (UINT i = 0; i < 5; i++) {
 		this->ending.textures[i] = 0;
 	}
@@ -872,9 +872,9 @@ void * FileManager::getEnding(UINT id, UINT y, UINT z) {
 	if (this->ending.read != 0) {
 		switch (y) {
 		case 0:
-			return &this->ending.texFile;
+			return &this->ending;
 		case 1:
-			return &this->ending.demo;
+			return &this->endingDemo;
 		case 2:
 			return (void *)this->ending.textures[z];
 		}
@@ -907,26 +907,26 @@ void FileManager::MakeEndingTextures(FileSection * file) {
 // Keeps the header of playdemo01.dat and relocates the pointers of its entries
 // (offsets from the start of the file).
 void FileManager::KeepEndingPlayDemo(DemoFile * file) {
-	this->ending.demo.count = file->count;
-	this->ending.demo.missionCode = file->missionCode;
-	this->ending.demo.charIds[0] = file->charIds[0];
-	this->ending.demo.charIds[1] = file->charIds[1];
-	this->ending.demo.charIds[2] = file->charIds[2];
-	this->ending.demo.charIds[3] = file->charIds[3];
-	this->ending.demo.entries = file->entries;
-	for (UINT i = 0; i < this->ending.demo.count; i++) {
+	this->endingDemo.count = file->count;
+	this->endingDemo.missionCode = file->missionCode;
+	this->endingDemo.charIds[0] = file->charIds[0];
+	this->endingDemo.charIds[1] = file->charIds[1];
+	this->endingDemo.charIds[2] = file->charIds[2];
+	this->endingDemo.charIds[3] = file->charIds[3];
+	this->endingDemo.entries = file->entries;
+	for (UINT i = 0; i < this->endingDemo.count; i++) {
 		for (UINT k = 0; k < 4; k++) {
-			if (this->ending.demo.entries[i].players[k] != NULL) {
-				this->ending.demo.entries[i].players[k] = (PlayerStart *)((BYTE *)this->ending.demo.entries[i].players[k] + (UINT)file);
-				this->ending.demo.entries[i].players[k]->inputRecord = (DWORD *)(this->ending.demo.entries[i].players[k] + 1);
+			if (this->endingDemo.entries[i].players[k] != NULL) {
+				this->endingDemo.entries[i].players[k] = (PlayerStart *)((BYTE *)this->endingDemo.entries[i].players[k] + (UINT)file);
+				this->endingDemo.entries[i].players[k]->inputRecord = (DWORD *)(this->endingDemo.entries[i].players[k] + 1);
 			}
 		}
-		if (this->ending.demo.entries[i].cameras != NULL) {
-			this->ending.demo.entries[i].cameras = (DemoCamEntry *)((BYTE *)this->ending.demo.entries[i].cameras + (UINT)file);
-			for (UINT t = 0; t < this->ending.demo.entries[i].cameraCount; t++) {
-				if (this->ending.demo.entries[i].cameras[t].keys != NULL) {
-					this->ending.demo.entries[i].cameras[t].keys = (CameraAnim *)((BYTE *)this->ending.demo.entries[i].cameras[t].keys + (UINT)file);
-					RelocateCameraMotion(this->ending.demo.entries[i].cameras[t].keys);
+		if (this->endingDemo.entries[i].cameras != NULL) {
+			this->endingDemo.entries[i].cameras = (DemoCamEntry *)((BYTE *)this->endingDemo.entries[i].cameras + (UINT)file);
+			for (UINT t = 0; t < this->endingDemo.entries[i].cameraCount; t++) {
+				if (this->endingDemo.entries[i].cameras[t].keys != NULL) {
+					this->endingDemo.entries[i].cameras[t].keys = (CameraAnim *)((BYTE *)this->endingDemo.entries[i].cameras[t].keys + (UINT)file);
+					RelocateCameraMotion(this->endingDemo.entries[i].cameras[t].keys);
 				}
 			}
 		}
@@ -939,19 +939,19 @@ void FileManager::KeepEndingPlayDemo(DemoFile * file) {
 // language. The language switch has no default: the path is then unset.
 BOOL FileManager::readEnding() {
 	char path[256];
-	switch (this->ending.state) {
+	switch (this->endingState) {
 	case 0:
 		wsprintf(path, "A:\\Media\\Ending\\playdemo01.dat");
-		if (!this->BeginReadFromPath(path, (void **)&this->ending.demo.file)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->endingDemo.file)) {
 			return FALSE;
 		}
-		this->ending.state = 1;
+		this->endingState = 1;
 	case 1:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->KeepEndingPlayDemo(this->ending.demo.file);
-		this->ending.state = 2;
+		this->KeepEndingPlayDemo(this->endingDemo.file);
+		this->endingState = 2;
 	case 2:
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
@@ -973,14 +973,14 @@ BOOL FileManager::readEnding() {
 		if (!this->BeginReadFromPath(path, (void **)&this->ending.texFile)) {
 			return FALSE;
 		}
-		this->ending.state = 3;
+		this->endingState = 3;
 	case 3:
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeEndingTextures(this->ending.texFile);
 		VirtualFree(this->ending.texFile, 0, MEM_RELEASE);
-		this->ending.state = 4;
+		this->endingState = 4;
 	case 4:
 		this->ending.read = TRUE;
 		return TRUE;
@@ -995,9 +995,9 @@ BOOL FileManager::readEnding() {
 // Status: matching
 // Frees the ending files.
 void FileManager::freeEnding(UINT id) {
-	if (this->ending.demo.file != NULL) {
-		VirtualFree(this->ending.demo.file, 0, MEM_RELEASE);
-		this->ending.demo.file = NULL;
+	if (this->endingDemo.file != NULL) {
+		VirtualFree(this->endingDemo.file, 0, MEM_RELEASE);
+		this->endingDemo.file = NULL;
 	}
 	for (UINT i = 0; i < 5; i++) {
 		if (this->ending.textures[i] != 0) {

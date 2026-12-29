@@ -15,21 +15,6 @@ of the units at 0x000FBFD0-0x0010D820).
 
 #include "../Hud/CCaption.hpp"   // CModel, FileGet
 
-// The kind of a clear screen; the window shows one of them
-enum eCLEARTYPE {
-	eCLEARTYPE_CLEARED             = 0,
-	eCLEARTYPE_GRAFFITICLEARED     = 1,
-	eCLEARTYPE_CLEAREDWITHTIME     = 2,
-	eCLEARTYPE_YOUWIN1             = 3,
-	eCLEARTYPE_YOUWIN2             = 4,
-	eCLEARTYPE_YOUWINWITHPLACE     = 5,
-	eCLEARTYPE_YOUWIN3             = 6,
-	eCLEARTYPE_TESTRUNWITHTIME1    = 7,
-	eCLEARTYPE_TESTRUNWITHSCORE    = 8,
-	eCLERATYPE_TESTRUNWITHTIME2    = 9,
-	eCLEARTYPE_YOUWINWITHBIGTIME   = 10,
-};
-
 // One of the sixteen sprites that follow a point (16 bytes at 0xA4): a CTargetMarker
 struct SpriteSlot {
 	int    kind;       // 0x00, -1 when free
@@ -85,7 +70,7 @@ struct CMissionWindow : CActBase {
 	int    trick;
 	int    trickKind;
 	BYTE   pad_0x16E4[0x16F0 - 0x16E4];
-	int    shownKind;      // the eCLEARTYPE or menu type shown
+	int    shownKind;      // the kind of the clear screen or the menu shown
 	int    lastClearType;
 	DWORD  unused_0x16F8;
 	DWORD  unused_0x16FC;
@@ -111,9 +96,9 @@ struct CMissionWindow : CActBase {
 	int  IsClearScreenGone();
 	int  MenuClosedEntry();
 	void CloseClearAndMenu();
-	void AddSprite(UINT key, D3DVECTOR * point, BOOL kind);
-	void RemoveSprites(UINT key, BOOL kind);
-	void SetSpriteSpeed(UINT key, BOOL fast, BOOL kind);
+	void AddSprite(UINT key, D3DVECTOR * point, int kind);
+	void RemoveSprites(UINT key, int kind);
+	void SetSpriteSpeed(UINT key, BOOL fast, int kind);
 	int  IsSpriteOn(UINT id);
 	void StartCanAnimation();
 	void StartCanPowerUp(int count);
@@ -129,7 +114,7 @@ struct CMissionWindow : CActBase {
 	void SetPlayerWord(UINT field, int val);
 	void SetParts(UINT mask, int enabled);
 	void CloseWindow();
-	void ShowClearScreen(eCLEARTYPE ClearType);
+	void ShowClearScreen(UINT clearType);
 	void ShowMenu(int kind);
 	void SetSprayCans(UINT cans);
 	void SetPartFlags(UINT mask, int enabled);

@@ -504,7 +504,7 @@ struct StageBinFile {
 // A model of the stage (0x14 bytes)
 struct StageModel {
 	DWORD      kind;
-	void *     textures; // 0x04
+	UINT *     partTextures; // 0x04
 	BOOL       lighting; // 0x08
 	CModel * model;      // 0x0C
 	int        refs;     // 0x10
@@ -556,7 +556,7 @@ struct StageBin {
 	StageDraw *       buckets[256]; // 0x2C
 	StageDraw * *     bucketTails[256]; // 0x42C
 	CModel *            backdropModels[10][5]; // 0x82C
-	void *                textures[10][5];   // 0x8F4
+	UINT *                backdropPartTextures[10][5];   // 0x8F4
 	struct Motion *       backdropMotions[10][5];
 	float                 backdropFrames[10][5];
 	void *                stageTBinBuf;      // 0xB4C

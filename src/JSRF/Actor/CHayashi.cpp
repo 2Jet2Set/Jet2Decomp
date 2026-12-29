@@ -307,7 +307,7 @@ void CHayashi::LateUpdate() {
 		} else {
 			this->groundHeight = this->position.y;
 		}
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->owner->flags &= ~0x8208000;
 			this->state = 0x1E;
@@ -1136,7 +1136,7 @@ void CHayashi::BounceOffBarricade() {
 		vNegate(&this->push, &contact->normal);
 		this->push.y = 0.0f;
 		if (this->push.x == 0.0f && this->push.z == 0.0f) {
-			vNegate(&this->push, &contact->selfOffset);
+			vNegate(&this->push, &contact->selfVelocity);
 		} else {
 			vNormalized(&this->push, &this->push);
 		}

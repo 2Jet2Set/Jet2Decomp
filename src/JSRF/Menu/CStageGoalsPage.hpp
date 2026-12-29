@@ -14,12 +14,7 @@ itself when that object is gone.
 #include "CUncoveredPauseMenu.hpp"   // g_Language, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The goals of the stages by language: six strings per stage (the main goal, then five more)
-extern char * (* g_stageGoals[5])[84];
-// By language: the positions of the grey marks of the lines (12 bytes each, the first is the title's),
-// and the hint at the foot of the screen
-extern D3DVECTOR * g_pausePositions[5];
-extern char * g_backLineTexts[5];
+#include "PauseScreenTables.hpp"
 
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 

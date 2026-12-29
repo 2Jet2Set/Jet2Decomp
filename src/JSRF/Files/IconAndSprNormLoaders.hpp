@@ -25,7 +25,7 @@ struct CharIconRecord {
 	UINT                  id;               // 0x00, the number of the file charNN.dat
 	BOOL                  current;          // 0x04, loaded for the current players (freed with them)
 	DWORD                 textureKeys[2];   // 0x08
-	void *                partTextures[3];  // 0x10, copies of the contents of the second section
+	UINT *                partTextures[3];  // 0x10, copies of the contents of the second section
 	CModel *            models[3];          // 0x1C, built from the third section
 	CharIconRecord ** ptrToNextOfPrev;  // 0x28
 	CharIconRecord *  next;             // 0x2C
@@ -37,7 +37,7 @@ struct CharIconRecord {
 struct SprNormFiles {
 	DWORD *        textures;      // 0x00, texture handles
 	UINT           textureCount;  // 0x04
-	void **        partTextures;  // 0x08, one entry per entry of the section (null if empty)
+	UINT **        partTextures;  // 0x08, one entry per entry of the section (null if empty)
 	UINT           partTexturesCount; // 0x0C
 	CModel **    models;          // 0x10
 	UINT           modelCount;    // 0x14

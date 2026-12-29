@@ -7,7 +7,7 @@ CPlayer methods 0x0008E130-0x0009063F.
 
 // Address: 0x0008E130
 // Status: matching
-int CPlayer::FindEnemyContact(int * side, float * length) {
+int CPlayer::FindEnemyContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	float longest = 0.0f;
 	ColliderResult * deepest = NULL;
@@ -19,7 +19,7 @@ int CPlayer::FindEnemyContact(int * side, float * length) {
 				depth = contact->depth;
 				deepest = contact;
 			}
-			float n = vNorm(&contact->otherOffset);
+			float n = vNorm(&contact->otherVelocity);
 			if (n > longest) {
 				longest = n;
 			}
@@ -27,20 +27,20 @@ int CPlayer::FindEnemyContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 		if (deepest->otherCondition == 1) {
 			result = 2;
 		}
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return this->invulnerableTimer > 0 ? 0 : result;
 }
 
 // Address: 0x0008E200
 // Status: matching
-int CPlayer::FindSlamContact(int * side, float * length) {
+int CPlayer::FindSlamContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	float longest = 0.0f;
 	ColliderResult * deepest = NULL;
@@ -51,7 +51,7 @@ int CPlayer::FindSlamContact(int * side, float * length) {
 				depth = contact->depth;
 				deepest = contact;
 			}
-			float n = vNorm(&contact->otherOffset);
+			float n = vNorm(&contact->otherVelocity);
 			if (n > longest) {
 				longest = n;
 			}
@@ -59,17 +59,17 @@ int CPlayer::FindSlamContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return 4;
 }
 
 // Address: 0x0008E2C0
 // Status: matching
-int CPlayer::FindTrainOrFootContact(int * side, float * length) {
+int CPlayer::FindTrainOrFootContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	float longest = 0.0f;
 	ColliderResult * deepest = NULL;
@@ -80,7 +80,7 @@ int CPlayer::FindTrainOrFootContact(int * side, float * length) {
 				depth = contact->depth;
 				deepest = contact;
 			}
-			float n = vNorm(&contact->otherOffset);
+			float n = vNorm(&contact->otherVelocity);
 			if (n > longest) {
 				longest = n;
 			}
@@ -88,17 +88,17 @@ int CPlayer::FindTrainOrFootContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return 11;
 }
 
 // Address: 0x0008E380
 // Status: matching
-int CPlayer::FindBarricadeContact(int * side, float * length) {
+int CPlayer::FindBarricadeContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
@@ -112,17 +112,17 @@ int CPlayer::FindBarricadeContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return 5;
 }
 
 // Address: 0x0008E400
 // Status: matching
-int CPlayer::FindExplosionContact(int * side, float * length) {
+int CPlayer::FindExplosionContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
@@ -136,17 +136,17 @@ int CPlayer::FindExplosionContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return 6;
 }
 
 // Address: 0x0008E480
 // Status: matching
-int CPlayer::FindFireContact(int * side, float * length) {
+int CPlayer::FindFireContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
@@ -160,17 +160,17 @@ int CPlayer::FindFireContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return this->invulnerableTimer > 0 ? 0 : 7;
 }
 
 // Address: 0x0008E510
 // Status: matching
-int CPlayer::FindGunContact(int * side, float * length) {
+int CPlayer::FindGunContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
@@ -184,10 +184,10 @@ int CPlayer::FindGunContact(int * side, float * length) {
 	}
 	if (deepest != NULL) {
 		*side = ContactSide(deepest);
-		*length = vNorm(&deepest->otherOffset);
+		*hitSpeed = vNorm(&deepest->otherVelocity);
 	} else {
 		*side = 0;
-		*length = 0.0f;
+		*hitSpeed = 0.0f;
 	}
 	return this->invulnerableTimer > 0 ? 0 : 8;
 }
@@ -384,7 +384,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	TransformVertex(&body.x, &this->probePoints[0].x);
 	PopMatrix();
 	TranslateCoord(&this->triangleMove.x);
-	TranslateCoord(&this->stagePushX);
+	TranslateCoord(&this->contactPush.x);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
@@ -395,9 +395,9 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	pos = next;
 	angles[0] = this->angles[0];
 	angles[1] = this->angles[1];
@@ -513,7 +513,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
 	TranslateCoord(&this->triangleOffset.x);
-	TranslateCoord(&this->stagePushX);
+	TranslateCoord(&this->contactPush.x);
 	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
 	Translate(0.0f, this->verticalSpeed, this->speedForwards);
@@ -523,9 +523,9 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	pos = next;
 	if (this->skipRailSearch == 0) {
 		if (this->FindRailAhead(&pos, this->angles, &this->bodyPoint5) ||
@@ -742,7 +742,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	D3DVECTOR normals[2];
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
-	TranslateCoord(&this->stagePushX);
+	TranslateCoord(&this->contactPush.x);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
 	RotateY(this->angles[1]);
@@ -752,9 +752,9 @@ int CPlayer::AdvanceGrind(int * angle) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	GrindPathNode * points;
 	int count;
 	if (this->railOnStage != 0) {
@@ -914,5 +914,3 @@ int CPlayer::AdvanceGrind(int * angle) {
 	this->groundY = this->position.y;
 	return 2;
 }
-
-extern D3DVECTOR g_bodyPoint6Offset;

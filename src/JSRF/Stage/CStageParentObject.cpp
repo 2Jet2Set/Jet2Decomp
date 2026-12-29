@@ -284,7 +284,7 @@ void CStageParentObject::Exec0Default() {
 				TransformVertex(&this->boxCollider.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 			}
 			PopMatrix();
-			this->boxCollider.parts->offset = this->velocity;
+			this->boxCollider.parts->velocity = this->velocity;
 			this->boxQuery.mask2 = 1;
 			this->boxQuery.mask1 = 0x800;
 			this->boxQuery.collider = &this->boxCollider;
@@ -293,7 +293,7 @@ void CStageParentObject::Exec0Default() {
 			this->collider.parts->sphere.x = this->sphereCenter.x;
 			this->collider.parts->sphere.y = this->sphereCenter.y;
 			this->collider.parts->sphere.z = this->sphereCenter.z;
-			this->collider.parts->offset = this->velocity;
+			this->collider.parts->velocity = this->velocity;
 			this->sphereQuery.mask2 = 1;
 			this->sphereQuery.mask1 = 0x800;
 			this->sphereQuery.collider = &this->collider;
@@ -343,7 +343,7 @@ void CStageParentObject::Exec1Default() {
 		}
 		for (; result != NULL; result = result->next) {
 			if (result->otherType == 0) {
-				D3DVECTOR * normal = &result->otherOffset;
+				D3DVECTOR * normal = &result->otherVelocity;
 				float length = vNorm(normal);
 				if (length > 0.01f) {
 

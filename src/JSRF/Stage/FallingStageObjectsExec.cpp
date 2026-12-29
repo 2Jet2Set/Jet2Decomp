@@ -191,7 +191,7 @@ void CFallingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
-				this->objects[i].collider.parts->offset = this->objects[i].velocity;
+				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				this->objects[i].sphereQuery.mask2 = 3;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
@@ -278,7 +278,7 @@ void CFallingStageObjects::Exec0Default() {
 					this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 					this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 					this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
-					this->objects[i].collider.parts->offset = this->objects[i].velocity;
+					this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
 					g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 					g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
@@ -327,7 +327,7 @@ void CFallingStageObjects::Exec1Default() {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
 						if (hit->otherType == 0 || hit->otherType == 1) {
-							float n = vNorm(&hit->otherOffset);
+							float n = vNorm(&hit->otherVelocity);
 							if (*(int *)&hit->normal.x != 0xFFC00000) {
 								this->objects[i].velocity.x = n * hit->normal.x * -2.5f;
 								if (this->objects[i].velocity.x >= 1.7f) {
@@ -360,7 +360,7 @@ void CFallingStageObjects::Exec1Default() {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
 					if (hit->otherType == 0 || hit->otherType == 1) {
-						float n = vNorm(&hit->otherOffset) * 0.7f;
+						float n = vNorm(&hit->otherVelocity) * 0.7f;
 						if (*(int *)&hit->normal.x != 0xFFC00000) {
 							this->objects[i].velocity.x -= n * hit->normal.x + n * hit->normal.x;
 							if (this->objects[i].velocity.x >= 1.7f) {
@@ -642,18 +642,3 @@ inline void CFallingStageObjects::DrawListFreezeCam(unsigned phase) {
 inline void CFallingStageObjects::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
-
-// Address: 0x00215C10
-float g_blendCurvePoints[11][4] = {
-	{ 0, 0, 0, 0 },
-	{ 0, 0.015f, 0, 0 },
-	{ 0, 0.058f, 0, 0 },
-	{ 0, 0.125f, 0, 0 },
-	{ 0, 0.214f, 0, 0 },
-	{ 0, 0.32f, 0, 0 },
-	{ 0, 0.441f, 0, 0 },
-	{ 0, 0.572f, 0, 0 },
-	{ 0, 0.712f, 0, 0 },
-	{ 0, 0.855f, 0, 0 },
-	{ 0, 1.0f, 0, 0 }
-};

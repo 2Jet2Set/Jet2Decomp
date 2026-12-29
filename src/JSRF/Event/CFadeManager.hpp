@@ -7,8 +7,8 @@ FadeManagerExec): fades the screen from one colour to another. */
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CFadeManager : CDrawBase {
-	D3DVECTOR4 m_fColour;          // 0x98, (a, r, g, b)
-	D3DVECTOR4 m_fEndColour;       // 0xA8
+	float      m_fColour[4];       // 0x98, (a, r, g, b)
+	float      m_fEndColour[4];    // 0xA8
 	float      m_fSpeed;           // 0xB8
 	DWORD      m_dwCurrentColour;  // 0xBC
 	BOOL       m_bFadeOver;        // 0xC0, the colour is set, not fading
@@ -16,7 +16,7 @@ struct CFadeManager : CDrawBase {
 	virtual ~CFadeManager();                          // 0x000243F0, scalar deleting destructor 0x000246E0
 	void SetStartColour(DWORD packed);
 	void SetEndColour(DWORD packed, float fSpeed);
-	DWORD PackColour(D3DVECTOR4 * v);               // folded into PlayerCamera::PackColour (0x000A4CF0)
+	DWORD PackColour(float * colour);               // folded into PlayerCamera::PackColour (0x000A4CF0)
 
 	void Exec0Default();
 	void DrawListDefault(unsigned);

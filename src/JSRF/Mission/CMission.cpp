@@ -64,7 +64,7 @@ UINT Random();
 
 // The debug font
 #include "../../MUSASHI/CMGameGLFont.hpp"
-extern char * keyStrings[];
+#include "KeyNames.hpp"
 
 #include "../Sound/CSoundSources.hpp"
 
@@ -1227,21 +1227,21 @@ CMission::~CMission() {
 		CMission * next = nextMission();
 		if (next != NULL) {
 			if (next->stageId != stageId) {
-				g_ResourceManager.FreeResource((eRESTYPE)3, stageId);
+				g_ResourceManager.FreeResource(eFILETYPE_STAGE1, stageId);
 			}
 			if (next->missionId != missionId) {
-				g_ResourceManager.FreeResource((eRESTYPE)0, missionId);
-				g_ResourceManager.FreeResource((eRESTYPE)0x1D, missionId);
+				g_ResourceManager.FreeResource(eFILETYPE_MISSIONBIN, missionId);
+				g_ResourceManager.FreeResource(eFILETYPE_MISSIONDAT, missionId);
 			}
 			if (next->setupProgress == 1) {
 				next->nextSwitcherFunction = 3;
 			}
 		} else {
 			if (keepStage == 0) {
-				g_ResourceManager.FreeResource((eRESTYPE)3, stageId);
+				g_ResourceManager.FreeResource(eFILETYPE_STAGE1, stageId);
 			}
-			g_ResourceManager.FreeResource((eRESTYPE)0, missionId);
-			g_ResourceManager.FreeResource((eRESTYPE)0x1D, missionId);
+			g_ResourceManager.FreeResource(eFILETYPE_MISSIONBIN, missionId);
+			g_ResourceManager.FreeResource(eFILETYPE_MISSIONDAT, missionId);
 		}
 	}
 }
@@ -1280,7 +1280,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 						ePLAYERCHARID chars[9];
 						UINT n = CollectNearbyCharacters(chars);
 						for (UINT k = 0; k < n; k++) {
-							resources[resourceCnt].resType = (eRESTYPE)2;
+							resources[resourceCnt].resType = eFILETYPE_PLAYER;
 							resources[resourceCnt].dwResId = chars[k];
 							resourceCnt++;
 						}
@@ -1491,7 +1491,7 @@ void CMission::Exec0UncoveredPause() {
 // takes it (state 3, or 2 when the constructor argument is set).
 void CMission::WaitMssnBin() {
 	if (FileCheck(eFILETYPE_MISSIONBIN, missionId)) {
-		g_ResourceManager.RegisterResource((eRESTYPE)0, missionId);
+		g_ResourceManager.RegisterResource(eFILETYPE_MISSIONBIN, missionId);
 		bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, missionId, 0, 0);
 		stageId = bin->stageId;
 		setupProgress = 1;
@@ -1504,7 +1504,7 @@ void CMission::WaitMssnBin() {
 // State 4: when the mission data is loaded, registers it as a resource.
 void CMission::WaitMssnDat() {
 	if (FileCheck(eFILETYPE_MISSIONDAT, missionId)) {
-		g_ResourceManager.RegisterResource((eRESTYPE)0x1D, missionId);
+		g_ResourceManager.RegisterResource(eFILETYPE_MISSIONDAT, missionId);
 		nextSwitcherFunction = 5;
 	}
 }
@@ -1532,7 +1532,7 @@ void CMission::ReadResourceList() {
 					ePLAYERCHARID chars[9];
 					UINT n = CollectNearbyCharacters(chars);
 					for (UINT k = 0; k < n; k++) {
-						resources[resourceCnt].resType = (eRESTYPE)2;
+						resources[resourceCnt].resType = eFILETYPE_PLAYER;
 						resources[resourceCnt].dwResId = chars[k];
 						resourceCnt++;
 					}
@@ -1565,9 +1565,9 @@ void CMission::ReadResourceList() {
 // is set while it loads) and registered when it has arrived.
 void CMission::LoadResources() {
 	if (resourceLoading != 0) {
-		if (FileCheck((eFILETYPE)resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
+		if (FileCheck(resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
 			DWORD id = resources[resourcePendingIndex].dwResId;
-			eRESTYPE type = resources[resourcePendingIndex].resType;
+			eFILETYPE type = resources[resourcePendingIndex].resType;
 			g_ResourceManager.RegisterResource(type, id);
 			resourcePendingIndex++;
 			resourceLoading = 0;
@@ -1592,7 +1592,7 @@ void CMission::LoadResources() {
 		if (IsReadPending()) {
 			return;
 		}
-		if (!FileQueue((eFILETYPE)resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
+		if (!FileQueue(resources[resourcePendingIndex].resType, resources[resourcePendingIndex].dwResId)) {
 			return;
 		}
 		resourceLoading = 1;
@@ -1606,7 +1606,7 @@ void CMission::LoadResources() {
 // State 10: when the stage file is loaded, registers it as a resource and takes it.
 void CMission::WaitStage1() {
 	if (FileCheck(eFILETYPE_STAGE1, bin->stageId)) {
-		g_ResourceManager.RegisterResource((eRESTYPE)3, bin->stageId);
+		g_ResourceManager.RegisterResource(eFILETYPE_STAGE1, bin->stageId);
 		stageFile = FileGet(eFILETYPE_STAGE1, bin->stageId, 0, 0);
 		nextSwitcherFunction = 0xB;
 	}
@@ -1627,7 +1627,7 @@ void CMission::StartEvent() {
 // returns to the state saved by the command.
 void CMission::EndEvent() {
 	g_SaveData.WriteStateFlags((DWORD *)currentBlockingCmd->header.writes.offset.p, currentBlockingCmd->header.writes.count);
-	g_ResourceManager.FreeResource((eRESTYPE)9, currentBlockingCmd->args[0].i);
+	g_ResourceManager.FreeResource(eFILETYPE_EVENT, currentBlockingCmd->args[0].i);
 	SkipPlayerInputs();
 	nextSwitcherFunction = returnSwitcherFunction;
 }
@@ -2429,7 +2429,7 @@ void CMission::WaitCanThrow() {
 			child->SetDeleteChild(child->m_lpChild);
 		}
 	} else {
-		g_ResourceManager.FreeResource((eRESTYPE)1, 0);
+		g_ResourceManager.FreeResource(eFILETYPE_CURRENT_PLAYER, 0);
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_lpActMan->GetGlobal(eGLOBAL_SELECTEDCHARID));
 		nextSwitcherFunction = 0x71;
 	}
@@ -2440,8 +2440,8 @@ void CMission::WaitCanThrow() {
 // When the current player file is loaded, registers it as a resource, ends
 // the child and goes on to state 0x73.
 void CMission::RegisterPlayerFile() {
-	if (FileCheck((eFILETYPE)1, 0)) {
-		g_ResourceManager.RegisterResource((eRESTYPE)1, 0);
+	if (FileCheck(eFILETYPE_CURRENT_PLAYER, 0)) {
+		g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
 		CActBase * child = g_lpActMan->GetAction(childActID);
 		if (child != NULL) {
 			child->SetDelete(child);
@@ -5177,7 +5177,7 @@ inline CResourceManager::~CResourceManager() {
 // Address: 0x0004D8C0
 // Status: matching
 // Appends a node for the resource to the list.
-inline void CResourceManager::RegisterResource(eRESTYPE resType, DWORD dwResId) {
+inline void CResourceManager::RegisterResource(eFILETYPE resType, DWORD dwResId) {
 	ResourceNode * node = new ResourceNode;
 	node->resType = resType;
 	node->dwResId = dwResId;
@@ -5191,7 +5191,7 @@ inline void CResourceManager::RegisterResource(eRESTYPE resType, DWORD dwResId) 
 // Address: 0x0004D900
 // Status: matching
 // Frees a resource and unlinks its node.
-void CResourceManager::FreeResource(eRESTYPE resType, DWORD dwResId) {
+void CResourceManager::FreeResource(eFILETYPE resType, DWORD dwResId) {
 	ResourceNode * node = m_lpFront;
 	if (node != NULL) {
 		while (node->resType != resType || node->dwResId != dwResId) {
@@ -5200,7 +5200,7 @@ void CResourceManager::FreeResource(eRESTYPE resType, DWORD dwResId) {
 				return;
 			}
 		}
-		FileFree((eFILETYPE)node->resType, node->dwResId);
+		FileFree(node->resType, node->dwResId);
 		*node->lpPrevious = node->lpNext;
 		ResourceNode * next = node->lpNext;
 		if (next != NULL) {
@@ -5220,7 +5220,7 @@ void CResourceManager::FreeResource(eRESTYPE resType, DWORD dwResId) {
 void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
-		eRESTYPE type = node->resType;
+		eFILETYPE type = node->resType;
 		ResourceNode * next = node->lpNext;
 		switch ((UINT)type) {
 		case 0:
@@ -5255,7 +5255,7 @@ void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 				}
 				FreeResource(node->resType, node->dwResId);
 			} else {
-				FreeResource(eRESTYPE_CHARACTER, node->dwResId);
+				FreeResource(eFILETYPE_PLAYER, node->dwResId);
 			}
 			break;
 		}
@@ -5286,7 +5286,7 @@ void CResourceManager::FreeAllResources() {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
 		ResourceNode * next = node->lpNext;
-		FileFree((eFILETYPE)node->resType, node->dwResId);
+		FileFree(node->resType, node->dwResId);
 		delete node;
 		node = next;
 	}
@@ -5301,7 +5301,7 @@ void CResourceManager::FreeOtherCharacters(UINT * keepIds, UINT idCount) {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
 		ResourceNode * next = node->lpNext;
-		if (node->resType == eRESTYPE_CHARACTER) {
+		if (node->resType == eFILETYPE_PLAYER) {
 			UINT k;
 			for (k = 0; k < idCount; k++) {
 				if (node->dwResId == keepIds[k]) {
@@ -5309,7 +5309,7 @@ void CResourceManager::FreeOtherCharacters(UINT * keepIds, UINT idCount) {
 				}
 			}
 			if (k >= idCount) {
-				FreeResource(eRESTYPE_CHARACTER, node->dwResId);
+				FreeResource(eFILETYPE_PLAYER, node->dwResId);
 			}
 		}
 		node = next;
@@ -6618,7 +6618,7 @@ void CCharacterSelect::Exec0Default() {
 		break;
 	case 3:
 		if (FileCheck(eFILETYPE_PLAYER, pendingChars[pendingIndex])) {
-			g_ResourceManager.RegisterResource(eRESTYPE_CHARACTER, pendingChars[pendingIndex]);
+			g_ResourceManager.RegisterResource(eFILETYPE_PLAYER, pendingChars[pendingIndex]);
 			pendingIndex++;
 			loadStep = 2;
 		}
@@ -6850,7 +6850,7 @@ BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(slot + i) % charCount]].charId;
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
-			if (node->resType == eRESTYPE_CHARACTER && node->dwResId == resId) {
+			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
 				break;
 			}
 		}
@@ -6862,7 +6862,7 @@ BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 		DWORD resId = ((CharPreview *)charPreviews->offset.p)[previewIndices[(charCount * 9 - i + slot) % charCount]].charId;
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
-			if (node->resType == eRESTYPE_CHARACTER && node->dwResId == resId) {
+			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
 				break;
 			}
 		}
@@ -6895,7 +6895,7 @@ UINT CCharacterSelect::CollectPendingChars(int slot) {
 		}
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
-			if (node->resType == eRESTYPE_CHARACTER && node->dwResId == resId) {
+			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
 				break;
 			}
 		}
@@ -6919,7 +6919,7 @@ UINT CCharacterSelect::CollectPendingChars(int slot) {
 		}
 		ResourceNode * node;
 		for (node = g_ResourceManager.m_lpFront; node != NULL; node = node->lpNext) {
-			if (node->resType == eRESTYPE_CHARACTER && node->dwResId == resId) {
+			if (node->resType == eFILETYPE_PLAYER && node->dwResId == resId) {
 				break;
 			}
 		}
@@ -8317,59 +8317,59 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	}
 	switch (cmd->header.opcode) {
 	case CMD_FREECURRENTPLAYER:
-		g_ResourceManager.FreeResource(eRESTYPE_CURRENTPLAYER, 0);
+		g_ResourceManager.FreeResource(eFILETYPE_CURRENT_PLAYER, 0);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREECHARACTER:
-		g_ResourceManager.FreeResource(eRESTYPE_CHARACTER, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_PLAYER, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEENEMY:
-		g_ResourceManager.FreeResource(eRESTYPE_ENEMY, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_ENEMY, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREESTAGEOBJ:
-		g_ResourceManager.FreeResource(eRESTYPE_STAGEOBJECT, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_STAGEOBJ, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREECAROBJ:
-		g_ResourceManager.FreeResource((eRESTYPE)7, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_CAROBJ, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREETALKEVENT:
-		g_ResourceManager.FreeResource(eRESTYPE_TALKEVENT, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_TALKEVENT, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEEVENT:
-		g_ResourceManager.FreeResource(eRESTYPE_EVENT, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_EVENT, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREESPRNORM:
-		g_ResourceManager.FreeResource(eRESTYPE_DISPSPRNORM1, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_SPRNORM, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEMISC:
-		g_ResourceManager.FreeResource(eRESTYPE_MISC, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_MISC, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEPEOPLE:
-		g_ResourceManager.FreeResource(eRESTYPE_PEOPLE, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_PEOPLE, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREECHARICON:
-		g_ResourceManager.FreeResource(eRESTYPE_CHARICON, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_CHARICON, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEEFFECT:
-		g_ResourceManager.FreeResource(eRESTYPE_PARTICLEANDSOUNDFX, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_EFFECT, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREEMAP:
-		g_ResourceManager.FreeResource(eRESTYPE_MAP, cmd->args[0].i);
+		g_ResourceManager.FreeResource(eFILETYPE_MAP, cmd->args[0].i);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_FREECURRENTCHARICON:
-		g_ResourceManager.FreeResource((eRESTYPE)0x10, 0);
+		g_ResourceManager.FreeResource(eFILETYPE_CURRENT_CHARICON, 0);
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SPAWNPLAYER: {
@@ -9552,7 +9552,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x2C:
 			if (FileCheck(eFILETYPE_CURRENT_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_CURRENTPLAYER, 0);
+				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_PLAYER, 0);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9560,7 +9560,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x2D:
 			if (FileCheck(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_CHARACTER, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_PLAYER, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9568,7 +9568,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x2E:
 			if (FileCheck(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_ENEMY, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9576,7 +9576,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x2F:
 			if (FileCheck(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_STAGEOBJECT, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_STAGEOBJ, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9584,7 +9584,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x30:
 			if (FileCheck(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource((eRESTYPE)7, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_CAROBJ, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9592,7 +9592,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x31:
 			if (FileCheck(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_TALKEVENT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9600,7 +9600,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x32:
 			if (FileCheck(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_EVENT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9608,7 +9608,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x33:
 			if (FileCheck(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_DISPSPRNORM1, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_SPRNORM, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9616,7 +9616,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x34:
 			if (FileCheck(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_MISC, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9624,7 +9624,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x35:
 			if (FileCheck(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_PEOPLE, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9632,7 +9632,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x36:
 			if (FileCheck(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9640,7 +9640,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x37:
 			if (FileCheck(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_PARTICLEANDSOUNDFX, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_EFFECT, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9648,7 +9648,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x38:
 			if (FileCheck(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource(eRESTYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i);
+				g_ResourceManager.RegisterResource(eFILETYPE_MAP, calls[pendingNonblockingCmdIndex].args[0].i);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}
@@ -9656,7 +9656,7 @@ void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 		case 0x39:
 			if (FileCheck(eFILETYPE_CURRENT_CHARICON, calls[pendingNonblockingCmdIndex].args[0].i)) {
 				g_SaveData.WriteStateFlags((DWORD *)calls[pendingNonblockingCmdIndex].header.writes.offset.p, calls[pendingNonblockingCmdIndex].header.writes.count);
-				g_ResourceManager.RegisterResource((eRESTYPE)0x10, 0);
+				g_ResourceManager.RegisterResource(eFILETYPE_CURRENT_CHARICON, 0);
 				hasPendingLoaderCmd = 0;
 				pendingNonblockingCmdIndex = 0;
 			}

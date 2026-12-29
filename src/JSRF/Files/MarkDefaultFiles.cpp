@@ -18,10 +18,10 @@ char * g_markDefaultFileNames[4] = {
 // Status: matching
 BOOL FileManager::initMarkDefault(UINT id) {
 	this->markDefaultState = 0;
-	this->markDefaultDone = FALSE;
-	this->markDefaultIndex = id;
+	this->markDefault.done = FALSE;
+	this->markDefault.index = id;
 	if (g_lpActMan->GetGlobal(eGLOBAL_MARKDEFAULTLOADED) != 0) {
-		this->markDefaultDone = TRUE;
+		this->markDefault.done = TRUE;
 		this->markDefaultState = 4;
 	}
 	return TRUE;
@@ -30,20 +30,20 @@ BOOL FileManager::initMarkDefault(UINT id) {
 // Address: 0x0002D010
 // Status: matching
 BOOL FileManager::checkMarkDefault(UINT id) {
-	return this->markDefaultDone;
+	return this->markDefault.done;
 }
 
 // Address: 0x0002D020
 // Status: matching
 void * FileManager::getMarkDefault(UINT id, UINT y, UINT z) {
-	if (this->markDefaultDone != FALSE) return &this->markDefaultFile;
+	if (this->markDefault.done != FALSE) return &this->markDefault;
 	return NULL;
 }
 
 // Address: 0x0002D040
 // Status: matching
 void FileManager::freeMarkDefault(UINT id) {
-	this->markDefaultDone = FALSE;
+	this->markDefault.done = FALSE;
 	g_textureSlots.ReleaseTexture(0x102);
 	g_textureSlots.ReleaseTexture(0x103);
 	g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
@@ -59,52 +59,52 @@ BOOL FileManager::readMarkDefault() {
 	char path[256];
 	switch (this->markDefaultState) {
 	case 0: {
-		if (this->markDefaultIndex == 0) {
+		if (this->markDefault.index == 0) {
 			wsprintf(path, g_markDefaultFileNames[0]);
 		} else {
 			wsprintf(path, g_markDefaultFileNames[2]);
 		}
-		if (!this->BeginReadFromPath(path, &this->markDefaultFile)) {
+		if (!this->BeginReadFromPath(path, &this->markDefault.file)) {
 			this->AbandonRead();
-			this->markDefaultDone = TRUE;
+			this->markDefault.done = TRUE;
 			return TRUE;
 		}
 		this->markDefaultState = 1;
 	}
 	case 1:
 		if (this->FinishRead()) {
-			g_textureSlots.LoadFixedKeyTexture(0, (int)this->markDefaultFile);
-			VirtualFree(this->markDefaultFile, 0, MEM_RELEASE);
-			this->markDefaultFile = NULL;
+			g_textureSlots.LoadFixedKeyTexture(0, (int)this->markDefault.file);
+			VirtualFree(this->markDefault.file, 0, MEM_RELEASE);
+			this->markDefault.file = NULL;
 			this->markDefaultState = 2;
 		}
 		break;
 	case 2: {
-		if (this->markDefaultIndex == 0) {
+		if (this->markDefault.index == 0) {
 			wsprintf(path, g_markDefaultFileNames[1]);
 		} else {
 			wsprintf(path, g_markDefaultFileNames[3]);
 		}
-		if (this->BeginReadFromPath(path, &this->markDefaultFile)) {
+		if (this->BeginReadFromPath(path, &this->markDefault.file)) {
 			this->markDefaultState = 3;
 		} else {
 			this->AbandonRead();
-			this->markDefaultDone = TRUE;
+			this->markDefault.done = TRUE;
 			return TRUE;
 		}
 	}
 	case 3:
 		if (this->FinishRead()) {
-			g_textureSlots.LoadFixedKeyTexture(1, (int)this->markDefaultFile);
-			VirtualFree(this->markDefaultFile, 0, MEM_RELEASE);
-			this->markDefaultFile = NULL;
+			g_textureSlots.LoadFixedKeyTexture(1, (int)this->markDefault.file);
+			VirtualFree(this->markDefault.file, 0, MEM_RELEASE);
+			this->markDefault.file = NULL;
 			this->markDefaultState = 4;
 			return FALSE;
 		}
 		break;
 	case 4:
 		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 1);
-		this->markDefaultDone = TRUE;
+		this->markDefault.done = TRUE;
 		return TRUE;
 	}
 	return FALSE;

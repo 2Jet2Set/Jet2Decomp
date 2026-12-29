@@ -9,16 +9,7 @@ draw-tree action that makes it.
 
 #include "../Event/Action.hpp"
 #include "../Effect/CLensFlare.hpp" // CModel
-
 #include "../Player/Motion.hpp"
-struct TitleSprites {
-	CModel * sprites[7];   // 0 and 1: logo parts, 2: press start, 3: the animated logo, 4 to 6: menu entries
-};
-struct TitleFile {
-	TitleSprites *    sprites;       // 0x00
-	DWORD                 pad_0x04[5];
-	Motion ** animation;     // 0x18
-};
 
 // The title screen (vtable 0x001CCEF8). A state machine: Exec0Default calls
 // the entry of the exec table for the state (+0x44) and counts frames (+0x48);
@@ -38,8 +29,8 @@ struct CTitleScreen : CActBase {
 	BOOL              chosen;  // set when an entry was chosen
 	BOOL              saveExists;  // CXboxSaveManager::SaveDataExists, entry 1 is skipped without
 	UINT              padConnected;  // bit per connected pad
-	TitleSprites * titleSprites; // from the title file
-	Motion ** animation; // from the title file
+	CModel ** models;  // of the title file: 0 and 1 the logo's parts, 2 press start, 3 the animated logo, 4 to 6 the menu's items
+	Motion ** motions; // of the title file
 
 	CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTitleScreen();

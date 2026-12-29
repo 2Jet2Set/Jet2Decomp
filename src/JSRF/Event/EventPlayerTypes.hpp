@@ -93,7 +93,7 @@ struct CEventPlayer : CActBase {
 	BYTE             pad_0x9C[0xB0 - 0x9C];
 	int              textBox;      // 0xB0, window of the subtitle box (g_subtitleBoxes, 5 for the second box)
 	int              page;         // 0xB4, page of the line showing
-	BOOL             voiceSlot;             // the voice stream that starts next (PlayVoiceStreams)
+	int              voiceSlot;             // the voice stream that starts next (PlayVoiceStreams)
 	
 	float *          depths;       // 0xBC, depth of each visible actor
 	int *            order;        // 0xC0, the actors by depth
@@ -188,8 +188,8 @@ extern void (CEventPlayer::*g_drawMovers[])(int entity, int phase, Motion * anim
 
 // Calls on other objects and globals
 void StopVoiceLines();
-void ResumeVoiceStream(BOOL index);
-void PrepareVoiceStream(BOOL slot, int id);
+void ResumeVoiceStream(int slot);
+void PrepareVoiceStream(int slot, int id);
 UINT GetVoiceLineState(int which);
 void FadeStream(int slot, UINT mode, float target, UINT frames);
 Motion * NewAnimation(Motion * anim, UINT frames);
@@ -246,8 +246,8 @@ void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
 // Two points of the stage, read as three floats
-extern float g_clothSphereOffset2[3];
-extern float g_clothSphereOffset1[9];
+extern D3DVECTOR g_clothSphereOffset2;
+extern D3DVECTOR g_clothSphereOffset1;
 extern float g_lastStagePosition[3];
 #include "../Effect/LightStack.hpp"
 

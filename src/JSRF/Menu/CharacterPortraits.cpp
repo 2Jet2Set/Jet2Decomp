@@ -8,12 +8,10 @@ of the characters.
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../SharedTables.hpp"
+#include "PauseScreenTables.hpp"
 
 
 extern float g_portraitPositions[24][3];
-
-// The hint of the page by language
-extern char * g_backLineTexts[5];
 
 // Inline: the body of 0x00113CD0 (slot 1), which another object holds
 inline void CCharacterPortraits::Exec0Default() {

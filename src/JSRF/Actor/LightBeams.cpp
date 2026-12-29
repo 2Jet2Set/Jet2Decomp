@@ -13,7 +13,7 @@ void CSearchLight::Exec1Default() {
 			this->TraceBeam();
 			this->length = vDist(&this->probeFrom, &this->probeTo);
 		}
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags |= 0x2000;
 			this->state = 4;
 			this->releasePoint = 1;

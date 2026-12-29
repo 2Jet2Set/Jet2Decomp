@@ -248,7 +248,6 @@ inline void makeCacheDirectory(const char * path) {
 
 // Address: 0x000257D0
 // Status: matching
-// Quality: stand-in (runs of members cleared by memsets of a counted number of words that span several members)
 FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	this->readPending = 0;
 	this->pathFilePending = 0;
@@ -342,22 +341,22 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->garages.file = 0;
 	this->garages.subState = 0;
 	makeCacheDirectory("D:\\Media\\Garage\\");
-	memset(&this->titleModels, 0, 10 * sizeof(DWORD)); // up to titleLoaded
+	memset(&this->title, 0, sizeof(this->title));
 	makeCacheDirectory("A:\\Media\\Title\\");
-	memset(&this->ending, 0, 7 * sizeof(DWORD)); // up to read
+	memset(&this->ending, 0, sizeof(this->ending));
 	this->logoTexCount = 0;
 	this->logoFile = 0;
-	memset(this->progressModels, 0, 5 * sizeof(DWORD));  // up to progressRead
+	memset(&this->progress, 0, sizeof(this->progress));
 	makeCacheDirectory("A:\\Media\\Progress\\");
-	memset(this->markFiles, 0, 16 * sizeof(DWORD));            // up to markRead
+	memset(&this->mark, 0, sizeof(this->mark));
 	makeCacheDirectory("A:\\Media\\Mark\\");
-	memset(&this->markTexFile, 0, 3 * sizeof(DWORD)); // up to markTexIndex
+	memset(&this->markTex, 0, sizeof(this->markTex));
 	makeCacheDirectory("Z:\\Media\\Mark\\DEFAULT\\");
-	memset(&this->tagFile, 0, 3 * sizeof(DWORD)); // tagFile, tagDone, multiplayer
-	memset(&this->markDefaultFile, 0, 3 * sizeof(DWORD)); // markDefaultFile, markDefaultDone, markDefaultIndex
+	memset(&this->tagImage, 0, sizeof(this->tagImage));
+	memset(&this->markDefault, 0, sizeof(this->markDefault));
 	makeCacheDirectory("Z:\\Media\\Mark\\DEFAULT\\");
-	memset(&this->file27File, 0, 3 * sizeof(DWORD)); // file27File, file27Done, file27Index
-	memset(&this->file28File, 0, 3 * sizeof(DWORD)); // file28File, file28Done, file28Index
+	memset(&this->file27, 0, sizeof(this->file27));
+	memset(&this->file28, 0, sizeof(this->file28));
 	this->cacheTableEntryReadDone = 0;
 	this->cacheTableEntryBuf = NULL;
 	this->cacheTableFileBuf = NULL;
@@ -559,4 +558,3 @@ FileFreer FileManager::fileFreers[33] = {
 	(FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::freeMissionDat,
 	(FileFreer)&FileManager::freeCacheTableEntry, (FileFreer)&FileManager::freeCacheTable, (FileFreer)&FileManager::freeDmCacheTable,
 };
-

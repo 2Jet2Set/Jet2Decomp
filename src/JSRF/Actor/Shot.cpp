@@ -127,7 +127,7 @@ void CShot::Exec0Default() {
 		cylinder->radius = vNorm(&points[1]) + cylinder->parts->radius;
 		vAdd(&points[0], &points[1]);
 		cylinder = this->cylinder;
-		vDiff(&cylinder->parts->offset, &points[0], &cylinder->centre);
+		vDiff(&cylinder->parts->velocity, &points[0], &cylinder->centre);
 		this->cylinder->centre = points[0];
 		this->cylinder->parts->from = this->destination;
 		this->cylinder->parts->to = this->position;

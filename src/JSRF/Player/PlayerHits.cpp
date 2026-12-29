@@ -32,7 +32,7 @@ int CPlayer::MoveWallRide(int * out) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
 	TranslateCoord(&this->triangleMove.x);
-	TranslateCoord(&this->stagePushX);
+	TranslateCoord(&this->contactPush.x);
 	RotateY(this->angles[1]);
 	RotateX(-this->savedPitch);
 	TransformVertex(&body.x, &this->probePoints[22].x);
@@ -43,9 +43,9 @@ int CPlayer::MoveWallRide(int * out) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	pos = next;
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
@@ -191,7 +191,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
 		TranslateCoord(&this->triangleOffset.x);
-		TranslateCoord(&this->stagePushX);
+		TranslateCoord(&this->contactPush.x);
 		RotateY(this->lipHeading);
 		Translate(0.0f, this->verticalSpeed, this->speedForwards);
 		TransformVertex(&step.x, NULL);
@@ -208,9 +208,9 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	if (this->lipQueryOn == 0 && this->verticalSpeed > 0.0f) {
 		if (this->FindLip(&step, &this->position)) {
 			this->lipQueryOn = 1;
@@ -293,7 +293,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 
 // Address: 0x00091380
 // Status: matching
-int CPlayer::FindPriorityContact(int * side, int * speed) {
+int CPlayer::FindPriorityContact(int * side, float * hitSpeed) {
 	if (IsTalkWaitOrTurn()) {
 		return 0;
 	}
@@ -317,9 +317,9 @@ int CPlayer::FindPriorityContact(int * side, int * speed) {
 				case 0:
 				case 2:
 				case 3:
-					return TakePlayerContact(side, (float *)speed, 0.5f);
+					return TakePlayerContact(side, hitSpeed, 0.5f);
 				case 1:
-					TakePlayerContact(side, (float *)speed, 1.0f);
+					TakePlayerContact(side, hitSpeed, 1.0f);
 					return 0;
 				default:
 					return 0;
@@ -328,43 +328,43 @@ int CPlayer::FindPriorityContact(int * side, int * speed) {
 				switch (c->selfCondition) {
 				case 1: case 3: return 0;
 				}
-				return FindEnemyContact(side, (float *)speed);
+				return FindEnemyContact(side, hitSpeed);
 			case 4:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindSlamContact(side, (float *)speed);
+				return FindSlamContact(side, hitSpeed);
 			case 5:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindTrainOrFootContact(side, (float *)speed);
+				return FindTrainOrFootContact(side, hitSpeed);
 			case 9:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindBarricadeContact(side, (float *)speed);
+				return FindBarricadeContact(side, hitSpeed);
 			case 6:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindExplosionContact(side, (float *)speed);
+				return FindExplosionContact(side, hitSpeed);
 			case 7:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindFireContact(side, (float *)speed);
+				return FindFireContact(side, hitSpeed);
 			case 8:
 				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
-				return FindGunContact(side, (float *)speed);
+				return FindGunContact(side, hitSpeed);
 			}
 		}
 	}
@@ -374,14 +374,14 @@ int CPlayer::FindPriorityContact(int * side, int * speed) {
 // Address: 0x00091580
 // Status: matching
 void CPlayer::UpdateLightHit() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	int result = MoveStep(&angle, NULL);
 	ClearOverlayState();
-	if (g_lightHitContactMethods[kind] != NULL && (this->*g_lightHitContactMethods[kind])(first, second)) {
+	if (g_lightHitContactMethods[kind] != NULL && (this->*g_lightHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	(this->*g_lightHitMoveResultMethods[result])(angle);
@@ -477,14 +477,14 @@ void CPlayer::UpdateAirHitFrame() {
 // Address: 0x00091830
 // Status: matching
 void CPlayer::UpdateHeavyHit() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	int result = MoveAirborne(&angle, NULL);
 	ClearOverlayState();
-	if (g_heavyHitContactMethods[kind] != NULL && (this->*g_heavyHitContactMethods[kind])(first, second)) {
+	if (g_heavyHitContactMethods[kind] != NULL && (this->*g_heavyHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	(this->*g_heavyHitMoveResultMethods[result])(angle);
@@ -1149,7 +1149,7 @@ int CPlayer::GrindPlayerContact(int side, float hitSpeed) {
 
 // Address: 0x00092E40
 // Status: matching
-int CPlayer::ResetBoost(int side, int hitSpeed) {
+int CPlayer::ResetBoost(int side, float hitSpeed) {
 	this->boostTimer = 0;
 	this->speedForwards = this->params->speedLimit;
 	return 0;
@@ -1157,23 +1157,23 @@ int CPlayer::ResetBoost(int side, int hitSpeed) {
 
 // Address: 0x00092E70
 // Status: matching
-void CPlayer::GrindRammedContact(int side, int hitSpeed) {
+void CPlayer::GrindRammedContact(int side, float hitSpeed) {
 	(this->*g_grindRammedHandlers[side])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 }
 
 // Address: 0x00092E90
 // Status: matching
-void CPlayer::GunContact(int side, int hitSpeed) {
+int CPlayer::GunContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	(this->*g_gunContactHandlers[side])();
+	return (this->*g_gunContactHandlers[side])();
 }
 
 // Address: 0x00092EB0
 // Status: matching
-void CPlayer::AirGunContact(int side, int hitSpeed) {
+int CPlayer::AirGunContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	(this->*g_airGunContactHandlers[side])();
+	return (this->*g_airGunContactHandlers[side])();
 }
 
 // Address: 0x00092ED0
@@ -1195,7 +1195,7 @@ void CPlayer::EnterDrop() {
 
 // Address: 0x00092F60
 // Status: matching
-int CPlayer::ResetBoostToFlatSkate(int side, int hitSpeed) {
+int CPlayer::ResetBoostToFlatSkate(int side, float hitSpeed) {
 	this->boostTimer = 0;
 	this->speedForwards = this->stats->move[this->invincible].flatSkateSpeed;
 	return 0;
@@ -1203,7 +1203,7 @@ int CPlayer::ResetBoostToFlatSkate(int side, int hitSpeed) {
 
 // Address: 0x00092F90
 // Status: matching
-void CPlayer::GroundRammedContact(int side, int hitSpeed) {
+void CPlayer::GroundRammedContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	(this->*g_groundRammedHandlers[side])();
 	this->invulnerableTimer = this->params->invulnerableTime;
@@ -1211,7 +1211,7 @@ void CPlayer::GroundRammedContact(int side, int hitSpeed) {
 
 // Address: 0x00092FC0
 // Status: matching
-void CPlayer::AirRammedContact(int side, int hitSpeed) {
+void CPlayer::AirRammedContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	(this->*g_airRammedHandlers[side])();
 	this->invulnerableTimer = this->params->invulnerableTime;
@@ -1461,7 +1461,7 @@ PlayerIntMethod g_groundRammedHandlers[12] = { &CPlayer::TurnTiredKnockBackward,
 PlayerIntMethod g_airRammedHandlers[12] = { &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::TurnTiredKnockBackwardInAir, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush, &CPlayer::AirTiredRamPush };
 
 // Address: 0x0020E3EC
-PlayerIntMethod g_unusedSkateContactMethods[12] = { 0, (PlayerIntMethod)&CPlayer::GroundPlayerContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::GroundEnemyContact, (PlayerIntMethod)&CPlayer::SlamContact, (PlayerIntMethod)&CPlayer::BarricadeContact, (PlayerIntMethod)&CPlayer::ExplosionContact, (PlayerIntMethod)&CPlayer::FireContact, (PlayerIntMethod)&CPlayer::GunContact, (PlayerIntMethod)&CPlayer::ResetBoostToFlatSkate, (PlayerIntMethod)&CPlayer::GroundRammedContact, (PlayerIntMethod)&CPlayer::SlamContact };
+PlayerContactMethod g_unusedSkateContactMethods[12] = { 0, (PlayerContactMethod)&CPlayer::GroundPlayerContact, &CPlayer::GroundEnemyContact, &CPlayer::GroundEnemyContact, &CPlayer::SlamContact, &CPlayer::BarricadeContact, &CPlayer::ExplosionContact, &CPlayer::FireContact, &CPlayer::GunContact, &CPlayer::ResetBoostToFlatSkate, (PlayerContactMethod)&CPlayer::GroundRammedContact, &CPlayer::SlamContact };
 
 // Address: 0x00257BF8
 // Layout: stand-in (12 bytes of the original's .bss that no code reads, ahead of the contact tables; they are

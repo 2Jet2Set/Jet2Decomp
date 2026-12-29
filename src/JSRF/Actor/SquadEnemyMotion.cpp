@@ -66,19 +66,19 @@ void CSquadEnemy::UpdateCollisionQueries() {
 		}
 		if (this->flags & 0x2000000) {
 			D3DVECTOR points[2];
-			D3DVECTOR * source = &this->foot0;
+			D3DVECTOR * source = &this->feet[0];
 			points[1] = *source;
 			points[0] = *source;
 			points[0].y += 3.0f;
 			g_collisionManager.PointsBounds(&this->queries[3].bounds, points, 2);
 			g_collisionManager.addQuery(&this->queries[3], this->m_ActID);
-			source = &this->foot1;
+			source = &this->feet[1];
 			points[1] = *source;
 			points[0] = *source;
 			points[0].y += 3.0f;
 			g_collisionManager.PointsBounds(&this->queries[4].bounds, points, 2);
 			g_collisionManager.addQuery(&this->queries[4], this->m_ActID);
-			source = &this->foot2;
+			source = &this->feet[2];
 			points[1] = *source;
 			points[0] = *source;
 			points[0].y += 3.0f;
@@ -531,7 +531,7 @@ void CSquadEnemy::PlaceFeet() {
 	this->flags |= 0x80;
 	for (int i = 0; i < 3; i++) {
 		CollisionQuery * query = &this->queries[3 + i];
-		D3DVECTOR * source = &(&this->foot0)[i];
+		D3DVECTOR * source = &this->feet[i];
 		if (query->results.stageResultCnt > 0 || query->results.objectResultCnt > 0) {
 			to = *source;
 			from = *source;

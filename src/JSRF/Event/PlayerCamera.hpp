@@ -107,7 +107,7 @@ struct PlayerCamera : CDrawBase {
 	void SetViewportRect(D3DRECT * viewport);
 	// Also called on CFadeManager and CEventCamera (all CDrawBase): it
 	// belongs to a common base, declared here until that is settled
-	DWORD PackColour(struct D3DVECTOR4 * v);
+	DWORD PackColour(float * colour);
 	void LockOnCamera(D3DVECTOR * eye, D3DVECTOR * target);
 	void GraffitiCamera(D3DVECTOR * eye, D3DVECTOR * target);
 	void EnterAnimation();

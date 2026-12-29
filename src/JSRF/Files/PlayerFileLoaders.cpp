@@ -101,8 +101,8 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 				if (section->first.size != 0) {
 					anims->stats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
 					PlayerStatsBlock * stats = anims->stats;
-					if (stats->colliderParts != 0) {
-						stats->colliderParts += (UINT)stats;
+					if (stats->collider.parts != NULL) {
+						stats->collider.parts = (ColliderSpherePart *)((BYTE *)stats->collider.parts + (UINT)stats);
 					}
 				}
 			}
@@ -147,10 +147,10 @@ void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims
 				if (section->first.size != 0) {
 					anims->tables = (PlayerTables *)((BYTE *)section + section->first.offset);
 					PlayerTables * tables = anims->tables;
-					if (tables->count != 0) {
-						for (UINT k = 0; k < tables->count; k++) {
-							if (tables->entries[k].offset != 0) {
-								tables->entries[k].offset += (UINT)tables;
+					if (tables->frameFlagLists.count != 0) {
+						for (UINT k = 0; k < tables->frameFlagLists.count; k++) {
+							if (tables->frameFlagLists.lists[k].flags != NULL) {
+								tables->frameFlagLists.lists[k].flags += (UINT)tables;
 							}
 						}
 					}
@@ -176,9 +176,9 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
 					character->binStats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
-					PlayerStatsBlock * stats = (PlayerStatsBlock *)character->binStats;
-					if (stats->colliderParts != 0) {
-						stats->colliderParts += (UINT)stats;
+					PlayerStatsBlock * stats = character->binStats;
+					if (stats->collider.parts != NULL) {
+						stats->collider.parts = (ColliderSpherePart *)((BYTE *)stats->collider.parts + (UINT)stats);
 					}
 				}
 			}
@@ -222,11 +222,11 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
 					character->binTables = (PlayerTables *)((BYTE *)section + section->first.offset);
-					PlayerTables * tables = (PlayerTables *)character->binTables;
-					if (tables->count != 0) {
-						for (UINT k = 0; k < tables->count; k++) {
-							if (tables->entries[k].offset != 0) {
-								tables->entries[k].offset += (UINT)tables;
+					PlayerTables * tables = character->binTables;
+					if (tables->frameFlagLists.count != 0) {
+						for (UINT k = 0; k < tables->frameFlagLists.count; k++) {
+							if (tables->frameFlagLists.lists[k].flags != NULL) {
+								tables->frameFlagLists.lists[k].flags += (UINT)tables;
 							}
 						}
 					}
@@ -239,16 +239,14 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 
 // Address: 0x00031950
 // Status: matching
-// Quality: stand-in (the model's flags read through a volatile cast, to keep the read ahead of the test of j; single members indexed as arrays)
+// Quality: stand-in (the model's flags read through a volatile cast, to keep the read ahead of the test of j)
 // Builds the player from its .dat (D:\Media\Player\<name>.dat): ten sections.
 // Even sections copy their entries (0: 13 blocks at 0x50, 2: 0xB8, 4: 0xC0,
 // 6: ten at 0xC8) and the odd ones build a model from each entry over the copy
 // of the section before it (1: 13 models, drawn with a second texture, 3: 0xBC,
 // 5: 0xC4, a skinned model, 7: ten more models at 0xF0 over the copies at 0xC8);
 // 8 and 9 register the textures (all of 8, the first of 9).
-// One function-scope entry counter j for all cases gives the original's stack slots; the
-// single-model sections (3, 5) are indexed like arrays, `(&character->gizaModel)[j]`, which
-// gives the strength-reduced pointer (esi, with [esi - 4] for the copy).
+// One function-scope entry counter j for all cases gives the original's stack slots.
 // The texture keys of cases 8 and 9 take their argument in a local (data), which puts it
 // in eax as in the original (the rule of 0x6A3C0); this also fixed the loop bottom.
 // The model local of case 1 (taken after the ~8 clear) moves the ~8 store and the reload
@@ -270,7 +268,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
-					void ** out;
+					UINT ** out;
 					if (section->count > 0) {
 						out = character->partTextures;
 						do {
@@ -278,7 +276,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								break;
 							}
 							if (e->size != 0) {
-								*out = operator new(e->size);
+								*out = (UINT *)operator new(e->size);
 								memcpy(*out, (BYTE *)section + e->offset, e->size);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -313,7 +311,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 									character->models[j]->flags |= 4;
 								}
 								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-								character->models[j]->partTextures = (UINT *)character->partTextures[j];
+								character->models[j]->partTextures = character->partTextures[j];
 								character->models[j]->stage1Key = TextureKeyForKind(0);
 								character->models[j]->stage23Key = 0x102;
 								character->models[j]->drawMode = 5;
@@ -329,15 +327,15 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
-					void ** out;
+					UINT ** out;
 					if (section->count > 0) {
-						out = &character->gizaPartTextures;
+						out = character->gizaPartTextures;
 						do {
 							if (j >= 1) {
 								break;
 							}
 							if (e->size != 0) {
-								*out = operator new(e->size);
+								*out = (UINT *)operator new(e->size);
 								memcpy(*out, (BYTE *)section + e->offset, e->size);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -361,12 +359,12 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
-								(&character->gizaModel)[j] = new CGizaModel;
-								(&character->gizaModel)[j]->flags &= ~4;
-								(&character->gizaModel)[j]->flags |= 4;
-								(&character->gizaModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-								(&character->gizaModel)[j]->partTextures = (UINT *)(&character->gizaPartTextures)[j];
-								(&character->gizaModel)[j]->stage1Key = TextureKeyForKind(0);
+								character->gizaModels[j] = new CGizaModel;
+								character->gizaModels[j]->flags &= ~4;
+								character->gizaModels[j]->flags |= 4;
+								character->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
+								character->gizaModels[j]->partTextures = character->gizaPartTextures[j];
+								character->gizaModels[j]->stage1Key = TextureKeyForKind(0);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -379,15 +377,15 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
-					void ** out;
+					UINT ** out;
 					if (section->count > 0) {
-						out = &character->shadowPartTextures;
+						out = character->shadowPartTextures;
 						do {
 							if (j >= 1) {
 								break;
 							}
 							if (e->size != 0) {
-								*out = operator new(e->size);
+								*out = (UINT *)operator new(e->size);
 								memcpy(*out, (BYTE *)section + e->offset, e->size);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -411,11 +409,11 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
-								(&character->shadowModel)[j] = new CShadowModel;
-								(&character->shadowModel)[j]->flags &= ~2;
-								(&character->shadowModel)[j]->flags |= 2;
-								(&character->shadowModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-								(&character->shadowModel)[j]->partTextures = (UINT *)(&character->shadowPartTextures)[j];
+								character->shadowModels[j] = new CShadowModel;
+								character->shadowModels[j]->flags &= ~2;
+								character->shadowModels[j]->flags |= 2;
+								character->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
+								character->shadowModels[j]->partTextures = character->shadowPartTextures[j];
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -428,7 +426,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
-					void ** out;
+					UINT ** out;
 					if (section->count > 0) {
 						out = character->clothPartTextures;
 						do {
@@ -436,7 +434,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								break;
 							}
 							if (e->size != 0) {
-								*out = operator new(e->size);
+								*out = (UINT *)operator new(e->size);
 								memcpy(*out, (BYTE *)section + e->offset, e->size);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -464,7 +462,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								character->clothModels[j]->flags &= ~2;
 								character->clothModels[j]->flags |= 2;
 								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-								character->clothModels[j]->partTextures = (UINT *)this->pendingCharacter->clothPartTextures[j];
+								character->clothModels[j]->partTextures = this->pendingCharacter->clothPartTextures[j];
 								character->clothModels[j]->stage1Key = TextureKeyForKind(0);
 								character->clothModels[j]->stage23Key = 0x102;
 								character->clothModels[j]->drawMode = 5;
@@ -500,7 +498,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 					j = 0;
 					DWORD * out;
 					if (section->count > 0) {
-						out = &character->textureKey;
+						out = character->ribbonTextureKeys;
 						do {
 							if (j >= 1) {
 								break;
@@ -718,9 +716,9 @@ haveAnims:
 	case 0:
 		return ch->models[z];
 	case 1:
-		return ch->shadowModel;
+		return ch->shadowModels[0];
 	case 2:
-		return ch->gizaModel;
+		return ch->gizaModels[0];
 	case 3:
 		return ch->clothModels[z];
 	case 4:
@@ -732,7 +730,7 @@ haveAnims:
 		}
 		break;
 	case 5:
-		return (void *)(&ch->textureKey)[z];
+		return (void *)ch->ribbonTextureKeys[z];
 	case 6:
 		if (ch->binStats != NULL) {
 			return ch->binStats;
@@ -813,8 +811,8 @@ void FileManager::freeCurrentPlayer(UINT id) {
 		if (this->pendingCharacter->binBuf != NULL) {
 			VirtualFree(this->pendingCharacter->binBuf, 0, MEM_RELEASE);
 		}
-		if (this->pendingCharacter->textureKey != 0) {
-			g_textureSlots.ReleaseTexture(this->pendingCharacter->textureKey);
+		if (this->pendingCharacter->ribbonTextureKeys[0] != 0) {
+			g_textureSlots.ReleaseTexture(this->pendingCharacter->ribbonTextureKeys[0]);
 		}
 		for (UINT i = 0; i < this->pendingCharacter->textureCount; i++) {
 			if (this->pendingCharacter->textureKeys[i] != 0) {
@@ -829,17 +827,17 @@ void FileManager::freeCurrentPlayer(UINT id) {
 				delete this->pendingCharacter->models[i];
 			}
 		}
-		if (this->pendingCharacter->gizaPartTextures != NULL) {
-			operator delete(this->pendingCharacter->gizaPartTextures);
+		if (this->pendingCharacter->gizaPartTextures[0] != NULL) {
+			operator delete(this->pendingCharacter->gizaPartTextures[0]);
 		}
-		if (this->pendingCharacter->gizaModel != NULL) {
-			delete this->pendingCharacter->gizaModel;
+		if (this->pendingCharacter->gizaModels[0] != NULL) {
+			delete this->pendingCharacter->gizaModels[0];
 		}
-		if (this->pendingCharacter->shadowPartTextures != NULL) {
-			operator delete(this->pendingCharacter->shadowPartTextures);
+		if (this->pendingCharacter->shadowPartTextures[0] != NULL) {
+			operator delete(this->pendingCharacter->shadowPartTextures[0]);
 		}
-		if (this->pendingCharacter->shadowModel != NULL) {
-			delete this->pendingCharacter->shadowModel;
+		if (this->pendingCharacter->shadowModels[0] != NULL) {
+			delete this->pendingCharacter->shadowModels[0];
 		}
 		for (i = 0; i < 10; i++) {
 			if (this->pendingCharacter->clothPartTextures[i] != NULL) {
@@ -903,8 +901,8 @@ void FileManager::freeCurrentPlayer(UINT id) {
 			if (ptr->binBuf != NULL) {
 				VirtualFree(ptr->binBuf, 0, MEM_RELEASE);
 			}
-			if (ptr->textureKey != 0) {
-				g_textureSlots.ReleaseTexture(ptr->textureKey);
+			if (ptr->ribbonTextureKeys[0] != 0) {
+				g_textureSlots.ReleaseTexture(ptr->ribbonTextureKeys[0]);
 			}
 			UINT n = 0;
 			if (ptr->textureCount > 0) {
@@ -923,17 +921,17 @@ void FileManager::freeCurrentPlayer(UINT id) {
 					delete ptr->models[k];
 				}
 			}
-			if (ptr->gizaPartTextures != NULL) {
-				operator delete(ptr->gizaPartTextures);
+			if (ptr->gizaPartTextures[0] != NULL) {
+				operator delete(ptr->gizaPartTextures[0]);
 			}
-			if (ptr->gizaModel != NULL) {
-				delete ptr->gizaModel;
+			if (ptr->gizaModels[0] != NULL) {
+				delete ptr->gizaModels[0];
 			}
-			if (ptr->shadowPartTextures != NULL) {
-				operator delete(ptr->shadowPartTextures);
+			if (ptr->shadowPartTextures[0] != NULL) {
+				operator delete(ptr->shadowPartTextures[0]);
 			}
-			if (ptr->shadowModel != NULL) {
-				delete ptr->shadowModel;
+			if (ptr->shadowModels[0] != NULL) {
+				delete ptr->shadowModels[0];
 			}
 			for (UINT k = 0; k < 10; k++) {
 				if (ptr->clothPartTextures[k] != NULL) {

@@ -362,8 +362,11 @@ function returns after it.
   entry = part + 1;`, where `&((FileSection *)(part + 1))->first` lays out the registers differently (readEvent,
   0x2AD60), and data packed behind an entry is walked by one byte cursor stepped by the `sizeof` of each chunk
   (`p += sizeof(WavFileHead)`, WavInfo 0x117BA0): typed locals for each chunk let the compiler fold the steps into
-  displacements. Neighbouring fields are indexed as an array, `(&item.a)[j]` (0xB6ED0, PlayerFileLoaders), and a
-  float array is copied as a struct, `*(D3DVECTOR *)arr = *p` (0x55DD0).
+  displacements. A float array is copied as a struct, `*(D3DVECTOR *)arr = *p` (0x55DD0).
+- Members reached by an index from the first one's address, or passed to a function that takes a pointer to it, are an
+  array: the three angles of CPlayer, the four floats of a fade's colour (PackColour takes them as `float *`), the feet
+  of CSquadEnemy. An array can have one element where the loop that fills it stops at a count, `if (j >= 1) break;`
+  (LoadedCharacter's gizaModels).
 - The quads of the counters and the mission clock copy their floats as plain assignments. A `D3DVECTOR` is copied
   field by field where the original has pairs of `mov`, and by struct assignment where it copies through a pointer.
 - Members read through the address of an inner one (`lea r, [rec + 4]` and then `[r]`, `[r + 4]`, `[r + 8]`) are a record
@@ -537,6 +540,9 @@ function returns after it.
   and guarded (`if (this->box.parts != NULL) delete this->box.parts;` in ~CTrackCar).
 - A constructor clears ranges of members with `memset` (`CPlayerBase::CPlayerBase`), writes constant sizes and flags
   before copying fields, and stores runs into one struct in the header's member order (0x161B0, 0x15480).
+- Where a constructor's `memset` spans several members and a getter returns the first one's address, the members are a
+  struct held as one member and cleared whole: FileManager's title, ending, progress and mark files, each with its
+  models, its motions and its "read" flag (LoadedFiles.hpp), and CTrackCar's drive.
 
 ## The STL
 

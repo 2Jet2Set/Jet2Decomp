@@ -118,7 +118,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	ColliderSphere *     colliderTemplate;      // 0x180, the template of the collider
 	CollisionQuery       query;          // 0x184
 	ColliderSphereQuery  sphereQuery;    // 0x1C8
-	int                  tag;            // 0x1EC, in g_lpTagManager, -1 for none
+	UINT                 tag;            // 0x1EC, in g_lpTagManager, -1 for none
 	float                tagFraction;            // 0x1F0
 	float                tagOffset;            // 0x1F4
 	int                  gunSound;              // 0x1F8, a sound of the owner

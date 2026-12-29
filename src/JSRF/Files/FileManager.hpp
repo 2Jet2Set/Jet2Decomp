@@ -14,6 +14,8 @@ and by offset otherwise.
 #include "../Event/Action.hpp"
 #include "../Hud/Timer.hpp" // CModel
 #include "MotionFile.hpp"
+#include "MissionDatFile.hpp"
+#include "LoadedFiles.hpp"
 #include "EnemyFile.hpp"
 #include "CCacheBuilder.hpp" // SCacheTable
 #include "../Core/CBatchBuffer.hpp" // CBatchBuffer, BatchDrawRecord (after CLensFlare.hpp, see the note there)
@@ -34,19 +36,6 @@ struct LoadedMissionBin {
 	MissionBin *        buf;
 	LoadedMissionBin ** ptrToNextOfPrev;
 	LoadedMissionBin *  next;
-};
-
-// A record of the mission data file (D:\Media\Mission\mssnCCNN.dat): the first
-// 0x50 bytes are copied, the mesh behind them is relocated and drawn with an
-// BatchDrawRecord
-// Layout: stand-in (the record's members behind the size are one pad to 0x50)
-struct MissionDatRecordHead {
-	int                 index;      // 0x00, negative at the end of the list
-	UINT                size;       // 0x04, bytes to the next record
-	BYTE                pad_0x08[0x50 - 0x08];
-};
-struct MissionDatRecord : MissionDatRecordHead {
-	FileSection         mesh;       // 0x50, a section whose first entry is relocated (0x60)
 };
 
 // The mission data read by FileManager::readMissionDat (0x18 bytes): the id,
@@ -76,11 +65,11 @@ struct MiscFiles {
 	DWORD        textureKeysFirst[3]; // 0x04, texture keys
 	DWORD        textures[10];  // 0x10, texture keys
 	UINT         textureCount;  // 0x38
-	void *       partTextures[18];  // 0x3C, the third section, by model
+	UINT *       partTextures[18];  // 0x3C, the third section, by model
 	CModel *   models[18];      // 0x84
-	void *       gizaPartTextures; // 0xCC, the fifth section
+	UINT *       gizaPartTextures[1]; // 0xCC, the fifth section
 	CGizaModel * gizaModels[1];              // 0xD0
-	void *       shadowPartTextures; // 0xD4, the seventh section
+	UINT *       shadowPartTextures[1]; // 0xD4, the seventh section
 	CShadowModel * shadowModels[1];     // 0xD8
 	Motion *     motions[9];       // 0xDC, relocated by RelocateMotion
 	CameraAnim * cameraMotions[5];  // 0x100, relocated by RelocateCameraMotion
@@ -171,17 +160,6 @@ struct GarageReader {
 	FileSection *       section;          // 0x1740
 	FileSectionEntry *  entry;            // 0x1744, the next section of the file
 	BOOL                pending;          // 0x1748, 0 once the garage is loaded
-};
-
-// FileManager + 0x179C: the ending files (A:\Media\Ending\playdemo01.dat and
-// tex_<language>.dat)
-struct EndingReader {
-	FileSection * texFile;       // 0x179C, tex_xxx.dat, freed after MakeEndingTextures
-	DWORD  textures[5];   // 0x17A0, the texture handles of tex_xxx.dat
-	BOOL   read;          // 0x17B4
-	UINT   state;         // 0x17B8
-	DWORD  unused_0x17BC;
-	LoadedDemo demo;      // 0x17C0, playdemo01.dat
 };
 
 struct FileManager : CActBase {
@@ -309,37 +287,22 @@ struct FileManager : CActBase {
 	DWORD unused_0x16BC;        // 0x16BC
 	DWORD effectQueued[25]; // 0x16C0
 	GarageReader garages; // 0x1724
-	CModel ** titleModels;   // 0x174C, .dat section 1
-	UINT titleModelCount; // 0x1750
-	void ** titlePartTextures; // 0x1754, .bin section 0, by model
-	UINT titlePartTexturesCount; // 0x1758
-	DWORD * titleTextures; // 0x175C, .dat section 0
-	UINT titleTextureCount; // 0x1760
-	Motion ** titleMotions; // 0x1764, .bin section 1, relocated by RelocateMotion
-	UINT titleMotionCount; // 0x1768
-	FileSection * titleBin; // 0x176C
-	BOOL titleLoaded; // 0x1770
+	TitleFile title; // 0x174C
 	UINT titleState; // 0x1774
 	FileSection * titleDat; // 0x1778
 	LoadedDemo playdemo; // 0x177C, playdemoNN.dat
-	EndingReader ending; // 0x179C
+	EndingFile ending; // 0x179C
+	UINT endingState; // 0x17B8
+	DWORD unused_0x17BC;
+	LoadedDemo endingDemo; // 0x17C0, playdemo01.dat
 	DWORD logoTextures[2]; // 0x17E0
 	UINT logoTexCount; // 0x17E8
 	UINT logoState; // 0x17EC
 	FileSection * logoFile; // 0x17F0
-	CModel * progressModels[3];    // 0x17F4, built from the first three sections of Progress.dat
-	Motion * progressMotion; // 0x1800, the fourth section
-	BOOL progressRead; // 0x1804
+	ProgressFile progress; // 0x17F4
 	UINT progressReadStatus; // 0x1808
 	FileSection * progressBuf; // 0x180C, A:\Media\Progress\Progress.dat
-	DWORD                    markFiles[9];                           // 0x1810, zeroed with the 7 members after it
-	FileSection *            listBin;                      // 0x1834, A:\Media\Mark\List_xxx.bin
-	FileSection *            modelBin;                     // 0x1838
-	FileSection *            wallBin;                      // 0x183C
-	FileSection *            keyboard1Bin;                 // 0x1840
-	FileSection *            keyboard2Bin;                 // 0x1844
-	FileSection *            font1Bin;                     // 0x1848
-	BOOL                     markRead;                     // 0x184C
+	MarkFile mark; // 0x1810
 	UINT                     markReadState;                // 0x1850
 	FileSection *            listDat;                      // 0x1854
 	FileSection *            modelDat;                     // 0x1858
@@ -349,32 +312,22 @@ struct FileManager : CActBase {
 	FileSection *            texDat;                       // 0x1868
 	FileSection *            motionDat;                    // 0x186C
 	FileSection *            cameraDat;                    // 0x1870
-	void * markTexFile; // 0x1874
-	BOOL markTexLoaded; // 0x1878
-	UINT markTexIndex; // 0x187C
+	IndexedFile markTex; // 0x1874
 	UINT markTexState; // 0x1880
 	BYTE pad_0x1884[0x1888 - 0x1884];
-	void *                   tagFile;                   // a Mark file being copied
-	UINT                     tagDone;                   // set when the images of the tag are written, cleared by initMarkPressOrTex
-	BOOL                     multiplayer;                  // 0x1890
+	TagImageFile tagImage; // 0x1888
 	UINT                     tagGangOrPlayer;              // 0x1894
 	UINT                     tagSize;                      // 0x1898
 	UINT                     tagReadState;
 	UINT                     tagGangCount;                   // the number of players or gangs
 	UINT                     tagFallbackUsed;
 	UINT                     returnChapterNo;              // 0x18A8
-	void *                   markDefaultFile;                   // the file of readMarkDefault
-	BOOL                     markDefaultDone;                   // its read is done
-	BOOL                     markDefaultIndex;
+	IndexedFile markDefault; // 0x18AC
 	UINT                     markDefaultState;                   // its read state
 	BYTE pad_0x18BC[0x18C0 - 0x18BC];
-	void * file27File; // 0x18C0, the file types 27 and 28 have no reader: these stay zero
-	BOOL file27Done;
-	UINT file27Index;
+	IndexedFile file27; // 0x18C0, the file types 27 and 28 have no reader: these stay zero
 	BYTE pad_0x18CC[0x18DC - 0x18CC];
-	void * file28File; // 0x18DC
-	BOOL file28Done;
-	UINT file28Index;
+	IndexedFile file28; // 0x18DC
 	BYTE pad_0x18E8[0x18F4 - 0x18E8];
 	BOOL cacheTableEntryReadDone; // 0x18F4
 	UINT cacheTableEntryReadState; // 0x18F8

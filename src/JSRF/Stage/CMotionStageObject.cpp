@@ -147,7 +147,7 @@ void CMotionStageObject::Exec0Default() {
 			this->collider.parts->sphere.x = this->previous.x;
 			this->collider.parts->sphere.y = this->previous.y;
 			this->collider.parts->sphere.z = this->previous.z;
-			this->collider.parts->offset = this->velocity;
+			this->collider.parts->velocity = this->velocity;
 			this->sphereQuery.mask2 = 3;
 			this->sphereQuery.mask1 = 8;
 			this->sphereQuery.collider = &this->collider;
@@ -206,7 +206,7 @@ void CMotionStageObject::Exec0Default() {
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
 		this->collider.parts->sphere.z = this->previous.z;
-		this->collider.parts->offset = this->velocity;
+		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		this->stateFrames++;
@@ -241,7 +241,7 @@ void CMotionStageObject::Exec0Default() {
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
 		this->collider.parts->sphere.z = this->previous.z;
-		this->collider.parts->offset = this->velocity;
+		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		break;
@@ -263,7 +263,7 @@ void CMotionStageObject::Exec0Default() {
 		this->collider.parts->sphere.x = this->previous.x;
 		this->collider.parts->sphere.y = this->previous.y;
 		this->collider.parts->sphere.z = this->previous.z;
-		this->collider.parts->offset = this->velocity;
+		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		if (!(this->flags & 0x40000000)) {

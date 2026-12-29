@@ -53,7 +53,7 @@ struct CHarrier : CPointWalker {
 	CollisionQuery           floor;         // 0xC4
 	ColliderSphereQuery      sphereQuery;   // 0x108
 	ObjectCollisionEntry objectCollision; // 0x12C
-	int                      tag;           // 0x134
+	UINT                     tag;           // 0x134
 	float                    tagFraction;     // 0x138
 	float                    tagOffset;          // 0x13C
 	int                      point;         // 0x140

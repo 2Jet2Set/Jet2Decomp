@@ -19,7 +19,8 @@ struct EffectKind {
 	int secondRecordIndex;
 	ParticleParams * settings;
 	ParticleParams * endSettings;
-	DWORD unused_0x10[2];
+	int unused_0x10;
+	int * unused_0x14;
 	float radius;     // of the sphere a system of the kind is culled by
 	DWORD flags;
 	BYTE kind;
@@ -54,7 +55,7 @@ struct StageObjFile {
 	UINT          textures1Count; // 0x0C
 	DWORD *       textures2;      // 0x10, .dat section 1: texture handles
 	UINT          textures2Count; // 0x14
-	void **       partTextures;   // 0x18, .bin section 0
+	UINT **       partTextures;   // 0x18, .bin section 0
 	UINT          partTexturesCount; // 0x1C
 	CModel **   models;           // 0x20, .dat section 2 (their +0x60 is partTextures[i])
 	UINT          modelCount;     // 0x24

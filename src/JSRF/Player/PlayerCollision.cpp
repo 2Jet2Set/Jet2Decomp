@@ -1501,7 +1501,7 @@ int CPlayer::PlayerContactSide(ColliderResult * contact) {
 		break;
 	case 3:
 	case 4:
-		if (vDot(&dir, &contact->otherOffset) < 0.0f) {
+		if (vDot(&dir, &contact->otherVelocity) < 0.0f) {
 			switch (contact->selfPart) {
 			case 1:
 				result = 0;
@@ -1567,7 +1567,7 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 	TransformNormal(&dir.x, forward);
 	PopMatrix();
 	if (vDot(&contact->normal, &dir) >= 0.0f) {
-		if (vDot(&contact->selfOffset, &contact->otherOffset) <= 0.0f) {
+		if (vDot(&contact->selfVelocity, &contact->otherVelocity) <= 0.0f) {
 			switch (contact->selfPart) {
 			case 1:
 			case 2:
@@ -1597,7 +1597,7 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 		}
 	} else {
-		if (vDot(&contact->selfOffset, &contact->otherOffset) <= 0.0f) {
+		if (vDot(&contact->selfVelocity, &contact->otherVelocity) <= 0.0f) {
 			switch (contact->selfPart) {
 			case 1:
 			case 2:
@@ -2449,9 +2449,9 @@ int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 	this->triangleMove.y = 0.0f;
 	this->triangleMove.z = 0.0f;
 	this->triangleTurn = 0;
-	this->stagePushX = 0;
-	this->stagePushY = 0;
-	this->stagePushZ = 0;
+	this->contactPush.x = 0;
+	this->contactPush.y = 0;
+	this->contactPush.z = 0;
 	if (this->lipOnStage) {
 		points = (this->lipPath)->nodes;
 		count = (this->lipPath)->nodeCnt;
@@ -3023,10 +3023,10 @@ void CPlayer::Spray() {
 // Address: 0x0008DF80
 // Status: matching
 // Takes the deepest contact with another player: pushes the player out of it
-// (stagePushX, never down), and gives its side (PlayerContactSide), the speed of the
+// (contactPush, never down), and gives its side (PlayerContactSide), the speed of the
 // hit and the other's contactController and contactTeam. Returns 0 for no contact, 9 when
 // the player boosts into the other, 10 when the other boosts into the player, else 1.
-int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
+int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 	D3DVECTOR dir;
 	float depth = 0.0f;
 	float push = 0.0f;
@@ -3041,7 +3041,7 @@ int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
 					dir = contact->normal;
 					best = contact;
 				}
-				float length = vNorm(&contact->otherOffset);
+				float length = vNorm(&contact->otherVelocity);
 				if (length > push) {
 					push = length;
 				}
@@ -3049,11 +3049,11 @@ int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
 			contact = contact->next;
 		} while (contact != NULL);
 		if (best != NULL) {
-			this->stagePushX = -(dir.x * depth * scale);
-			this->stagePushY = -(dir.y * depth * scale);
-			this->stagePushZ = -(dir.z * depth * scale);
-			if (this->stagePushY < 0.0f) {
-				this->stagePushY = 0;
+			this->contactPush.x = -(dir.x * depth * scale);
+			this->contactPush.y = -(dir.y * depth * scale);
+			this->contactPush.z = -(dir.z * depth * scale);
+			if (this->contactPush.y < 0.0f) {
+				this->contactPush.y = 0;
 			}
 		}
 	}
@@ -3067,7 +3067,7 @@ int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
 			result = 0;
 			break;
 		case 2:
-			*speed = 1.6203704f;
+			*hitSpeed = 1.6203704f;
 			break;
 		case 3:
 			switch (best->selfCondition) {
@@ -3078,12 +3078,12 @@ int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
 				result = 0;
 				break;
 			case 3:
-				*speed = 1.6203704f;
+				*hitSpeed = 1.6203704f;
 				break;
 			}
 			break;
 		default:
-			*speed = vNorm(&best->otherOffset);
+			*hitSpeed = vNorm(&best->otherVelocity);
 			switch (best->selfCondition) {
 			case 2:
 				result = 0;
@@ -3098,10 +3098,13 @@ int CPlayer::TakePlayerContact(int * side, float * speed, float scale) {
 		this->contactTeam = best->otherTeam;
 	} else {
 		*side = 0;
-		*speed = 0;
+		*hitSpeed = 0;
 	}
 	return result;
 }
+
+// Address: 0x0020DAA0
+D3DVECTOR g_bodyPoint6Offset = { 0.0f, 5.0f, 0.0f };
 
 // Address: 0x0020DAAC
 UINT g_sphereColliderPartIds[12] = { 1, 1, 1, 4, 4, 4, 3, 3, 3, 2, 2, 2 };

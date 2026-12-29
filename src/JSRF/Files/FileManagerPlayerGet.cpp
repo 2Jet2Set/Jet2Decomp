@@ -44,9 +44,9 @@ haveAnims:
 	case 0:
 		return ch->models[z];
 	case 1:
-		return ch->shadowModel;
+		return ch->shadowModels[0];
 	case 2:
-		return ch->gizaModel;
+		return ch->gizaModels[0];
 	case 3:
 		return ch->clothModels[z];
 	case 4:
@@ -135,8 +135,8 @@ void FileManager::freePlayer(UINT id) {
 		if (this->pendingCharacter->binBuf != NULL) {
 			VirtualFree(this->pendingCharacter->binBuf, 0, MEM_RELEASE);
 		}
-		if (this->pendingCharacter->textureKey != 0) {
-			g_textureSlots.ReleaseTexture(this->pendingCharacter->textureKey);
+		if (this->pendingCharacter->ribbonTextureKeys[0] != 0) {
+			g_textureSlots.ReleaseTexture(this->pendingCharacter->ribbonTextureKeys[0]);
 		}
 		for (UINT i = 0; i < this->pendingCharacter->textureCount; i++) {
 			if (this->pendingCharacter->textureKeys[i] != 0) {
@@ -144,7 +144,7 @@ void FileManager::freePlayer(UINT id) {
 			}
 		}
 		for (UINT k = 0; k < 13; k++) {
-			void * copy = this->pendingCharacter->partTextures[k];
+			UINT * copy = this->pendingCharacter->partTextures[k];
 			if (copy != NULL) {
 				operator delete(copy);
 			}
@@ -152,17 +152,17 @@ void FileManager::freePlayer(UINT id) {
 				delete this->pendingCharacter->models[k];
 			}
 		}
-		if (this->pendingCharacter->gizaPartTextures != NULL) {
-			operator delete(this->pendingCharacter->gizaPartTextures);
+		if (this->pendingCharacter->gizaPartTextures[0] != NULL) {
+			operator delete(this->pendingCharacter->gizaPartTextures[0]);
 		}
-		if (this->pendingCharacter->gizaModel != NULL) {
-			delete this->pendingCharacter->gizaModel;
+		if (this->pendingCharacter->gizaModels[0] != NULL) {
+			delete this->pendingCharacter->gizaModels[0];
 		}
-		if (this->pendingCharacter->shadowPartTextures != NULL) {
-			operator delete(this->pendingCharacter->shadowPartTextures);
+		if (this->pendingCharacter->shadowPartTextures[0] != NULL) {
+			operator delete(this->pendingCharacter->shadowPartTextures[0]);
 		}
-		if (this->pendingCharacter->shadowModel != NULL) {
-			delete this->pendingCharacter->shadowModel;
+		if (this->pendingCharacter->shadowModels[0] != NULL) {
+			delete this->pendingCharacter->shadowModels[0];
 		}
 		for (UINT k = 0; k < 10; k++) {
 			if (this->pendingCharacter->clothPartTextures[k] != NULL) {
@@ -235,8 +235,8 @@ void FileManager::freePlayer(UINT id) {
 		if (ptr->binBuf != NULL) {
 			VirtualFree(ptr->binBuf, 0, MEM_RELEASE);
 		}
-		if (ptr->textureKey != 0) {
-			g_textureSlots.ReleaseTexture(ptr->textureKey);
+		if (ptr->ribbonTextureKeys[0] != 0) {
+			g_textureSlots.ReleaseTexture(ptr->ribbonTextureKeys[0]);
 		}
 		UINT n = 0;
 		if (ptr->textureCount > 0) {
@@ -255,17 +255,17 @@ void FileManager::freePlayer(UINT id) {
 				delete ptr->models[k];
 			}
 		}
-		if (ptr->gizaPartTextures != NULL) {
-			operator delete(ptr->gizaPartTextures);
+		if (ptr->gizaPartTextures[0] != NULL) {
+			operator delete(ptr->gizaPartTextures[0]);
 		}
-		if (ptr->gizaModel != NULL) {
-			delete ptr->gizaModel;
+		if (ptr->gizaModels[0] != NULL) {
+			delete ptr->gizaModels[0];
 		}
-		if (ptr->shadowPartTextures != NULL) {
-			operator delete(ptr->shadowPartTextures);
+		if (ptr->shadowPartTextures[0] != NULL) {
+			operator delete(ptr->shadowPartTextures[0]);
 		}
-		if (ptr->shadowModel != NULL) {
-			delete ptr->shadowModel;
+		if (ptr->shadowModels[0] != NULL) {
+			delete ptr->shadowModels[0];
 		}
 		for (UINT k = 0; k < 10; k++) {
 			if (ptr->clothPartTextures[k] != NULL) {

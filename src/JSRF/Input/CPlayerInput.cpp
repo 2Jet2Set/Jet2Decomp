@@ -24,7 +24,8 @@ inline void CopyVector(D3DVECTOR * dst, D3DVECTOR * src) {
 	*dst = *src;
 }
 
-extern int g_searchNodeCount;
+// Address: 0x00257C64
+int g_searchNodeCount;
 
 // Address: 0x000A6980
 // Status: matching
@@ -1060,53 +1061,5 @@ inline BOOL CPlayerInput::AreSectionsOpen(int * sectionIndices, int sectionCount
 // Status: matching
 // CPlayerInput::`scalar deleting destructor', generated with the vtable.
 
-extern D3DVECTOR g_wallrideEyeOffset;
-
-extern UINT g_wallrideFov;
-
-extern D3DVECTOR g_grindEyeOffset;
-
-extern D3DVECTOR g_verticalGrindEyeOffset;
-
-extern D3DVECTOR g_verticalGrindTargetOffset;
-
-extern UINT g_cameraFov;
-
-extern UINT g_unusedFov;
-
-extern D3DVECTOR g_playerTargetOffset;
-
-extern BoostQuadVertex g_boostQuadVertices[4];
-
-extern ScreenQuadVertex g_boostBlendVertices[4];
-
-extern WORD g_boostQuadIndices[6];
-
-extern float g_boostBumpMatrix[4];
-
-extern D3DVECTOR g_lockOnOffsets[2];
-
-extern D3DVECTOR g_graffitiOffsets[2];
-
-extern D3DVECTOR g_halfpipeAirEyeOffset;
-
-extern D3DVECTOR g_halfpipeAirTargetOffset;
-
-extern D3DVECTOR g_handplantEyeOffset;
-
-extern D3DVECTOR g_handplantTargetOffset;
-
-extern PlayerCameraModeFunc g_modeEnterFunctions[15];
-
-extern PlayerCameraModeFunc g_modeExec0Functions[15];
-
-extern PlayerCameraModeFunc cameraModeFunctions[15];
-
-extern D3DRECT g_viewportsByPlayerCount[5][4];
-
-extern ScreenQuadVertex g_fadeOverlayVertices[3];
-
-extern UINT g_padIndices[8];
 // Address: 0x00215770
 UINT g_padIndices[8] = { 0, 1, 2, 3, 4, 0, 0, 0 };
-

@@ -106,9 +106,9 @@ void CSquadEnemy::Exec0Default() {
 			if (this->flags & 0x2000000) {
 				RotateX(this->angles.x);
 				RotateZ(this->angles.z);
-				TransformVertex(&this->foot0.x, &g_footOffsets[0].x);
-				TransformVertex(&this->foot1.x, &g_footOffsets[1].x);
-				TransformVertex(&this->foot2.x, &g_footOffsets[2].x);
+				TransformVertex(&this->feet[0].x, &g_footOffsets[0].x);
+				TransformVertex(&this->feet[1].x, &g_footOffsets[1].x);
+				TransformVertex(&this->feet[2].x, &g_footOffsets[2].x);
 			}
 			this->model->Animate(this->pose1, 0.0f);
 			this->UpdateCollisionQueries();
@@ -144,7 +144,7 @@ void CSquadEnemy::Exec1Default() {
 		this->ResolveSweptSphere();
 	}
 	if (this->owner->flags & 0x4000) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags = (this->flags & 0xFEDF7FFF) | 0x2000;
 			this->state = 0x1A;
 			this->animation_state = 0x18;
@@ -873,7 +873,7 @@ found:
 	vNegate(direction, &hit->normal);
 	this->direction.y = 0.0f;
 	if (this->direction.x == 0.0f && this->direction.z == 0.0f) {
-		vNegate(direction, &hit->selfOffset);
+		vNegate(direction, &hit->selfVelocity);
 	} else {
 		vNormalized(direction, direction);
 	}

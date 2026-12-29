@@ -60,7 +60,7 @@ struct CHeli : CPointWalker {
 	ColliderSphere *         collider;      // 0xE4
 	ColliderSphere *         shape;         // 0xE8
 	ColliderSphereQuery      sphereQuery;   // 0xEC
-	int                      tag;           // 0x110
+	UINT                     tag;           // 0x110
 	float                    tagFraction;          // 0x114
 	float                    tagOffset;           // 0x118
 	int                      point;         // 0x11C

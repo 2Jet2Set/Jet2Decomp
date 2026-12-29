@@ -130,12 +130,12 @@ BOOL FileManager::readMap() {
 		entry = &this->mapSection->first;
 		section = this->mapSection;
 		this->mapCurrentSection = section;
-		this->mapPending->partTextures = (void **)operator new(section->count * 4);
+		this->mapPending->partTextures = (UINT **)operator new(section->count * 4);
 		this->mapState = 6;
 	case 6:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				this->mapPending->partTextures[i] = (void *)entry->offset;
+				this->mapPending->partTextures[i] = (UINT *)entry->offset;
 			} else {
 				this->mapPending->partTextures[i] = NULL;
 			}
@@ -263,7 +263,7 @@ BOOL FileManager::readMap() {
 					}
 					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, nodes);
 				}
-				this->mapPending->models[i]->partTextures = (UINT *)this->mapPending->partTextures[i];
+				this->mapPending->models[i]->partTextures = this->mapPending->partTextures[i];
 			} else {
 				this->mapPending->models[i] = NULL;
 			}

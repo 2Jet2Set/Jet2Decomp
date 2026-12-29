@@ -181,16 +181,16 @@ void CPlayer::UpdateHandplantFrame() {
 // Address: 0x00098CF0
 // Status: matching
 void CPlayer::UpdateHalfpipeAirState() {
-	int first;
-	int second;
+	int side;
+	float hitSpeed;
 	TakePickups();
 	Spray();
 	FollowTagStamina();
-	int kind = FindPriorityContact(&first, &second);
+	int kind = FindPriorityContact(&side, &hitSpeed);
 	UINT buttons = (BYTE)GetButtons();
 	int angle = 0;
 	int result = MovePipeAir(&angle, buttons >> 4 & 1);
-	if (g_halfpipeAirContactMethods[kind] != NULL && (this->*g_halfpipeAirContactMethods[kind])(first, second)) {
+	if (g_halfpipeAirContactMethods[kind] != NULL && (this->*g_halfpipeAirContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
 	if (g_halfpipeAirMoveResultMethods[result] != NULL) {
@@ -359,20 +359,19 @@ void CPlayer::UpdateHalfpipeAir() {
 }
 
 // Address: 0x0020E524
-// Layout: stand-in (member functions of other signatures cast into the type of the table)
 PlayerContactMethod g_halfpipeAirContactMethods[12] = {
 	0,
 	(PlayerContactMethod)&CPlayer::AirPlayerContact,
-	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirEnemyContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact,
-	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
-	(PlayerContactMethod)&CPlayer::AirExplosionContact,
-	(PlayerContactMethod)&CPlayer::FireContact,
-	(PlayerContactMethod)&CPlayer::AirGunContact,
-	(PlayerContactMethod)&CPlayer::ResetBoost,
+	&CPlayer::AirEnemyContact,
+	&CPlayer::AirEnemyContact,
+	&CPlayer::AirSlamContact,
+	&CPlayer::AirBarricadeContact,
+	&CPlayer::AirExplosionContact,
+	&CPlayer::FireContact,
+	&CPlayer::AirGunContact,
+	&CPlayer::ResetBoost,
 	(PlayerContactMethod)&CPlayer::AirRammedContact,
-	(PlayerContactMethod)&CPlayer::AirSlamContact
+	&CPlayer::AirSlamContact
 };
 
 // Address: 0x0020E554

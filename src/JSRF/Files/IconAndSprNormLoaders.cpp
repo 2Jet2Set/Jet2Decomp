@@ -137,7 +137,7 @@ BOOL FileManager::readCharIcon() {
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				this->pendingIcon->partTextures[j] = operator new(entry->size * 4);
+				this->pendingIcon->partTextures[j] = (UINT *)operator new(entry->size * 4);
 				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
 				this->pendingIcon->partTextures[j] = NULL;
@@ -163,7 +163,7 @@ BOOL FileManager::readCharIcon() {
 				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
-				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
+				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
 				this->pendingIcon->models[j] = NULL;
@@ -323,7 +323,7 @@ BOOL FileManager::readCurrentCharIcon() {
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				this->pendingIcon->partTextures[j] = operator new(entry->size * 4);
+				this->pendingIcon->partTextures[j] = (UINT *)operator new(entry->size * 4);
 				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
 				this->pendingIcon->partTextures[j] = NULL;
@@ -349,7 +349,7 @@ BOOL FileManager::readCurrentCharIcon() {
 				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
-				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
+				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
 				this->pendingIcon->models[j] = NULL;
@@ -574,12 +574,12 @@ BOOL FileManager::readSprNorm() {
 		RelocateSection(this->sprNormSection);
 		entry = &this->sprNormSection->first;
 		section = this->sprNormSection;
-		this->sprNormPending->partTextures = (void **)operator new(section->count << 2);
+		this->sprNormPending->partTextures = (UINT **)operator new(section->count << 2);
 		this->sprNormReadState = 6;
 	case 6:
 		for (UINT j = 0; j < section->count; j++) {
 			if (entry->size != 0) {
-				this->sprNormPending->partTextures[j] = (void *)entry->offset;
+				this->sprNormPending->partTextures[j] = (UINT *)entry->offset;
 			} else {
 				this->sprNormPending->partTextures[j] = NULL;
 			}
@@ -719,7 +719,7 @@ BOOL FileManager::readSprNorm() {
 					this->sprNormPending->models[i]->shaderIndex = 3;
 				}
 				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, nodes);
-				this->sprNormPending->models[i]->partTextures = (UINT *)this->sprNormPending->partTextures[i];
+				this->sprNormPending->models[i]->partTextures = this->sprNormPending->partTextures[i];
 				switch (i) {
 				case 0: case 2: case 3: case 4: case 0xEE: case 0xF0:
 					this->sprNormPending->models[i]->stage1Key = this->sprNormPending->textures[1];

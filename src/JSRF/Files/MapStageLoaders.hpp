@@ -9,7 +9,7 @@ struct MapRecord {
 	UINT id;
 	DWORD * textures;
 	UINT textureCount;
-	void ** partTextures;
+	UINT ** partTextures;
 	UINT partTexturesCount;
 	CModel ** models;
 	UINT modelCount;

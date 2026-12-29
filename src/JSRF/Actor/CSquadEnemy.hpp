@@ -46,11 +46,9 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	D3DVECTOR     lastPosition;      // 0xDC
 	float         verticalSpeed;      // 0xE8
 	int           counter;       // 0xEC
-	float         footFall[3];   // 0xF0, a fall speed for each of the vectors at 0x108 (PlaceFeet)
+	float         footFall[3];   // 0xF0, a fall speed for each of the feet (PlaceFeet)
 	D3DVECTOR     contactNormal;      // 0xFC
-	D3DVECTOR     foot0;     // 0x108
-	D3DVECTOR     foot1;     // 0x114
-	D3DVECTOR     foot2;     // 0x120
+	D3DVECTOR     feet[3];       // 0x108
 	D3DVECTOR     direction;     // 0x12C
 	float         draggedDistance; // 0x138
 	int           slot;          // 0x13C, index of the player's hold, -1 for none
@@ -95,7 +93,7 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	CollisionQuery queries[6];   // 0x1F8, 0x44 bytes each
 	ColliderSphereQuery bodyQuery;   // 0x390, the body sphere of the object
 	CRouteWalker * walker;   // 0x3B4, the walk of the squad
-	int           tag;           // 0x3B8, in g_lpTagManager, -1 for none
+	UINT          tag;           // 0x3B8, in g_lpTagManager, -1 for none
 	float         tagFraction;           // 0x3BC
 	float         tagOffset;           // 0x3C0
 	SquadEnemyState * states; // 0x3C4

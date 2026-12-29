@@ -190,8 +190,8 @@ char * g_grfFileNames[175] = {
 // loads the argument into edx first; written last it takes eax and the zero edx.
 BOOL FileManager::initMarkTex(UINT index) {
 	this->markTexState = 0;
-	this->markTexIndex = index;
-	this->markTexLoaded = 0;
+	this->markTex.index = index;
+	this->markTex.done = 0;
 	return TRUE;
 }
 
@@ -199,15 +199,15 @@ BOOL FileManager::initMarkTex(UINT index) {
 // Status: matching
 // Whether the Mark texture file is read.
 DWORD FileManager::checkMarkTex(DWORD id) {
-	return this->markTexLoaded;
+	return this->markTex.done;
 }
 
 // Address: 0x00038DD0
 // Status: matching
 // The Mark texture file once it is read.
 void * FileManager::getMarkTex(DWORD id, DWORD y, DWORD z) {
-	if (this->markTexLoaded != 0) {
-		return &this->markTexFile;
+	if (this->markTex.done != 0) {
+		return &this->markTex;
 	}
 	return NULL;
 }
@@ -218,11 +218,11 @@ void * FileManager::getMarkTex(DWORD id, DWORD y, DWORD z) {
 // above 0xAF have none).
 BOOL FileManager::readMarkTex() {
 	char path[256];
-	if (this->markTexIndex < 0xAF) {
+	if (this->markTex.index < 0xAF) {
 		switch (this->markTexState) {
 		case 0:
-			wsprintf(path, g_grfFileNames[this->markTexIndex]);
-			if (!this->BeginReadFromPath(path, &this->markTexFile)) {
+			wsprintf(path, g_grfFileNames[this->markTex.index]);
+			if (!this->BeginReadFromPath(path, &this->markTex.file)) {
 				return FALSE;
 			}
 			this->markTexState = 1;
@@ -237,7 +237,7 @@ BOOL FileManager::readMarkTex() {
 			return FALSE;
 		}
 	}
-	this->markTexLoaded = TRUE;
+	this->markTex.done = TRUE;
 	return TRUE;
 }
 
@@ -245,6 +245,6 @@ BOOL FileManager::readMarkTex() {
 // Status: matching
 // Frees the Mark texture file.
 void FileManager::freeMarkTex(DWORD id) {
-	this->markTexLoaded = FALSE;
-	VirtualFree(this->markTexFile, 0, MEM_RELEASE);
+	this->markTex.done = FALSE;
+	VirtualFree(this->markTex.file, 0, MEM_RELEASE);
 }
