@@ -71,7 +71,7 @@ struct CCharacterGrid : CDrawBase {
 	void GetCellTexMatrix(int cell, float * out);
 	void GetCellVTexMatrix(int cell, float * out);
 	void SetPlayerPick(int player, int cell, DWORD picked);
-	void SetState(DWORD state);   // the body is CRoboyMenuFull's, folded with it
+	void SetState(DWORD state);
 	int MoveCursor(int player, int cell, int direction);
 	int MoveCursorRight(int player, int cell, UINT flags);
 	int MoveCursorLeft(int player, int cell, UINT flags);
@@ -89,7 +89,6 @@ struct CCharacterGrid : CDrawBase {
 	// Plays the sound of the system file eSFXFILE_SYS
 	void PlayMenuSound(UINT soundId);
 
-	// In the next objects (0x00070BD0, 0x00071360)
 	CCharacterGrid(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT unused);
 	virtual ~CCharacterGrid();
 	virtual void Exec0Default();

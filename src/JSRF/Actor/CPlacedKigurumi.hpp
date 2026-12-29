@@ -19,8 +19,8 @@ struct CPlacedKigurumi : CPlacedEnemy {
 	CPlacedKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
 		: CPlacedEnemy(lpParent, ActID, Flags, record) {
 	}
-	virtual void PlaceAtStart(); // 0x000E2BF0
-	virtual void HandleContacts();   // 0x000E2D60
+	virtual void PlaceAtStart();
+	virtual void HandleContacts();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

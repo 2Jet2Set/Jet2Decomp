@@ -29,13 +29,11 @@ struct CGridCursor : CActBase {
 	float *          statValues;     // seven values per group of cells
 	D3DVECTOR        position;    // 0x8C, g_spriteOrigins[1][0]
 
-	CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cellIndex, BOOL active);   // 0x001196A0
-	virtual ~CGridCursor();                                       // 0x001197F0, scalar deleting destructor 0x00119EA0
-	virtual void Exec0Default();                                   // 0x00119EC0
-	virtual void DrawListDefault(unsigned phase);                // 0x001199C0
+	CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cellIndex, BOOL active);
+	virtual ~CGridCursor();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// The state setter; the link folds it into CLightingAction::setColour (0x0003E430), which
-	// stores at 0x44 too, and the menu's calls reach that copy
 	void SetState(UINT state);
 	BOOL ReadPad();
 	void TakeOverPad(int padSlot, int lender);

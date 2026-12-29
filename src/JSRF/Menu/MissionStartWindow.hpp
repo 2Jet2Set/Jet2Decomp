@@ -43,7 +43,5 @@ struct CMissionStartWindow : CActBase {
     BOOL CheckReconnect();
 };
 
-// The next object's constructor is at 0x111DF0; its vtable at 0x1D27C8
-// and 0x188-byte allocation establish its identity and size.
 #include "../Mission/CMissionMap.hpp"
 #endif

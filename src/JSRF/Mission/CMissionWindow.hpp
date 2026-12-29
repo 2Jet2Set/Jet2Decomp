@@ -72,10 +72,10 @@ struct CMissionWindow : CActBase {
 	DWORD  windowFlags;      // flag bits
 	DWORD  menuEntry;      // set by CMissionEndMenu::CloseMenu
 
-	CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId);   // 0x001074B0
-	virtual ~CMissionWindow();                                       // 0x00107620, scalar deleting destructor 0x00108820
-	virtual void Exec0Default();                                   // 0x00108840
-	virtual void DrawListDefault(unsigned phase);                // 0x00107680
+	CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId);
+	virtual ~CMissionWindow();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

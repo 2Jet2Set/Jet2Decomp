@@ -128,16 +128,16 @@ struct CLensFlare : CActBase {
 	void UpdateSunPosition();
 	int  UpdateVisibility();
 
-	virtual void Exec0Default();          // 0x000465B0
-	virtual void Exec1Default();          // 0x00046630
-	virtual void DrawListDefault(unsigned); // 0x00045DC0
-	virtual void Exec0Event();            // inline, folded into 0x000AECC0
-	virtual void Exec1Event();            // 0x00045DB0
-	virtual void DrawListEvent(unsigned); // 0x00045FB0
-	virtual void Exec1FreezeCam();        // inline, folded into 0x000AEE80
-	virtual void DrawListFreezeCam(unsigned);      // inline, 0x000461A0
-	virtual void Exec1UncoveredPause();   // inline, folded into 0x000AEE80
-	virtual void DrawListUncoveredPause(unsigned); // inline, folded into 0x000461A0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned);
+	virtual void Exec1FreezeCam();
+	virtual void DrawListFreezeCam(unsigned);
+	virtual void Exec1UncoveredPause();
+	virtual void DrawListUncoveredPause(unsigned);
 };
 
 #include "../Event/CSunFlareSpawner.hpp"

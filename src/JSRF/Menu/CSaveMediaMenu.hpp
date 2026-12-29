@@ -29,13 +29,12 @@ struct CSaveMediaMenu : CActBase {
 	DWORD            unused_0xB0;
 	BYTE             pad_0xB4[0xD8 - 0xB4];
 
-	CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode);  // 0x0011E100
-	virtual ~CSaveMediaMenu();                                      // 0x0011E2A0, scalar deleting destructor 0x0011E8C0
-	virtual void Exec0Default();                                   // 0x0011E2B0
-	virtual void DrawListDefault(unsigned phase);                // 0x0011E420
+	CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode);
+	virtual ~CSaveMediaMenu();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

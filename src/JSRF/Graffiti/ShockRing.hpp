@@ -21,13 +21,13 @@ struct CShockRing : CActBase {
 	CModel *          model;         // 0x5C
 	ColliderSphereQuery body;        // 0x60
 
-	CShockRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);   // 0x000EAD20
-	virtual ~CShockRing();                                       // 0x000EADE0, scalar deleting destructor 0x000EB1E0
-	virtual void Exec0Default();                                   // 0x000EB200
-	virtual void Exec1Default();                                   // inline, an empty body folded into 0x00011C90
-	virtual void DrawListDefault(unsigned phase);                // 0x000EAE40
-	virtual void DrawListFreezeCam(unsigned phase);              // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CShockRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
+	virtual ~CShockRing();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void PlaceColliderSpheres();
 };

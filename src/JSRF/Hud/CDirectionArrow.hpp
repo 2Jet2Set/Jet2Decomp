@@ -32,10 +32,10 @@ struct CDirectionArrow : CActBase {
 	eACTID            captionId;      // 0xAC, the CCaption it made
 	int               captionDone;    // 0xB0, set by the caption when it ends
 
-	CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int mode, UINT captionKind, D3DVECTOR * target); // 0x001022C0
-	virtual ~CDirectionArrow();                                   // 0x00102480, scalar deleting destructor 0x001026E0
-	virtual void Exec0Default();                                   // 0x00102700
-	virtual void DrawListDefault(unsigned phase);                // 0x00102490
+	CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int mode, UINT captionKind, D3DVECTOR * target);
+	virtual ~CDirectionArrow();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0UncoveredPause()   { Exec0Default(); }

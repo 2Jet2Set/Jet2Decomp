@@ -89,15 +89,15 @@ struct CStageHitObject : CActBase {
 	D3DVECTOR             velocity;      // 0x368
 
 	CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
-	virtual ~CStageHitObject();                               // 0x000B8610
-	virtual void Exec0Default();                           // 0x000B9960
-	virtual void Exec1Default();                           // 0x000B9980
-	virtual void DrawListDefault(unsigned phase);        // 0x000B86E0
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CStageHitObject();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void UpdateKnocked();
 	void UpdateFixed();

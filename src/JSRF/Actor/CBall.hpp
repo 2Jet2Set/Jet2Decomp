@@ -76,9 +76,9 @@ struct CBall : CActBase {
 	void ResolveCollision();
 	void ResolveMovement();
 
-	virtual void Exec0Default();            // 0x00085480
-	virtual void Exec1Default();            // 0x000854B0
-	virtual void DrawListDefault(unsigned); // 0x000854E0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned);
 	void Nop0Arg() { }   // what the table holds for a state with nothing to do
 };
 

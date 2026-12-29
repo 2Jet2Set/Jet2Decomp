@@ -89,11 +89,11 @@ struct CFallingStageObjects : CActBase {
 	virtual void Exec0Default();
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned phase);
-	virtual void Exec0Event();                 // folded into 0x000AECC0
-	virtual void Exec1Event();                 // folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase); // folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	BOOL CheckLyingFlat(UINT index);
 	void SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set);

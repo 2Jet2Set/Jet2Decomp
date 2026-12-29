@@ -14,10 +14,10 @@ struct CBallMarker : CActBase {
 	float            frame;       // 0x4C
 	D3DVECTOR        position;    // 0x50, set by g_CarriedBall
 
-	CBallMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);       // 0x000F7280
-	virtual ~CBallMarker();                                                // 0x000F7320, scalar deleting destructor 0x000F74C0
-	virtual void Exec0Default();                                        // 0x000F7390
-	virtual void DrawListDefault(unsigned phase);                     // 0x000F73D0
+	CBallMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CBallMarker();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 };
 
 #endif

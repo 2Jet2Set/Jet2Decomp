@@ -26,7 +26,7 @@ they are declared __fastcall with a dummy second parameter.
 #include "../../MUSASHI/CPixelShader.hpp"
 
 extern BOOL g_lighting;
-extern DWORD g_textureOps[4];   // 0x00251D44, one per stage; stage 0 is not written here
+extern DWORD g_textureOps[4];   // one per stage; stage 0 is not written here
 extern int g_texIndexPerStage[4];
 extern UINT g_objectCount;
 
@@ -46,13 +46,12 @@ struct BatchDrawRecord {
 	float              pos[11][2];  // 0x0C
 	float              pos2[11][2]; // 0x64
 
-	BatchDrawRecord();   // 0x00042E80; operator new is followed by this call
-	~BatchDrawRecord();  // empty, folded into 0x00011C90 (the shared empty body Nop0Arg)
+	BatchDrawRecord();
+	~BatchDrawRecord();  // empty
 	void DrawBatch();
 };
 
-// The batch buffer at 0x001F90C0; vtable 0x001CA670 has only the scalar
-// deleting destructor.
+// The batch buffer (vtable 0x001CA670); its only virtual function is the destructor
 struct CBatchBuffer {
 	CBufferEntryList *    com;      // 0x04, the drawing list
 	BufferEntry * handle;   // 0x08, its entry for the batch

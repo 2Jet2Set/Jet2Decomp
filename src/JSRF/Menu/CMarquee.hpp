@@ -26,10 +26,10 @@ struct CMarquee : CActBase {
 	int    state;    // 0x6C
 	int    unused_0x70;
 
-	CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text);     // 0x000F97D0
-	virtual ~CMarquee();                                       // 0x000F9820, scalar deleting destructor 0x000F9890
-	virtual void Exec0Default();                                   // 0x000F9830
-	virtual void DrawListDefault(unsigned phase);                // inline, folded from 0x00115F40
+	CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text);
+	virtual ~CMarquee();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// run in the other passes as in the default pass
 	void Exec0Event()          { Exec0Default(); }

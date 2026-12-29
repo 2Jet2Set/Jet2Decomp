@@ -31,10 +31,10 @@ struct CMessageWindow : CActBase {
 	eACTID            messageBox;   // 0x88, id of the message box
 	int               iconCharacter; // constructor argument 5, the character of the icon
 
-	CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices);   // 0x000FD870
-	virtual ~CMessageWindow();                                       // 0x000FD9B0, scalar deleting destructor 0x000FDF10
-	virtual void Exec0Default();                                   // 0x000FDA20
-	virtual void DrawListDefault(unsigned phase);                // 0x000FDCD0
+	CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices);
+	virtual ~CMessageWindow();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 	virtual void RequestEnd();                                   // slot 16
 
 	// Inline slots

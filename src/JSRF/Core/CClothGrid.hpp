@@ -31,7 +31,7 @@ struct CClothGrid {
 	UINT            rows;         // 0x110
 	UINT            flags;        // 0x114, bit 0: put the nodes on their anchors
 
-	CClothGrid(CModel * model);           // 0x00015420
+	CClothGrid(CModel * model);
 	virtual ~CClothGrid();
 	void PlaceNodesOnMeshes();
 	void StepNodes();

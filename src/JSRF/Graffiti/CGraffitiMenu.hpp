@@ -228,12 +228,11 @@ struct CGraffitiMenu : CActBase {
 	float                 posY;                     // 0x4178
 	float                 posScale;                 // 0x417C
 
-	CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00127590
-	virtual ~CGraffitiMenu();                                             // 0x00126AC0, scalar deleting destructor 0x001277F0
-	virtual void Exec0Default();                                          // 0x00127810
-	virtual void DrawListDefault(unsigned phase);                       // 0x00127080
+	CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CGraffitiMenu();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Defined in the objects 0x00120420 and 0x00122240
 	void CreateTextures();
 	void FreeTextures();
 	void CreatePreviewQuads();
@@ -259,7 +258,6 @@ struct CGraffitiMenu : CActBase {
 	int  InputKeyboard();
 	void DrawHintIcon(BOOL back);
 
-	// Defined in the objects 0x0012B530, 0x0012C9D0 and 0x001302B0
 	void CreateColourPicker();
 	void FreeColourPicker();
 	void ClearColourPicker();
@@ -323,11 +321,10 @@ struct CGraffitiMenu : CActBase {
 	void MessageItalian(UINT message);
 	void ShowSaveMessage(int message);
 	int  InputLeaveBox(int unused);
-	void showReconnectControllerMessage();   // 0x00134490
+	void showReconnectControllerMessage();
 
-	// More members of the objects 0x00120420, 0x00122240 and 0x00126AC0
-	void Nop0Arg();   // the shared empty body
-	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8); the body is CCharacterGrid's, folded with it
+	void Nop0Arg();
+	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8)
 	void DrawSavedLayer(int index);
 	void DrawPreviewQuad(int index, D3DCOLOR colour);
 	void CopyFilePicture(int layer);

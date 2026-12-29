@@ -68,7 +68,7 @@ struct EventEntity {
 	int                     voiceLine;    // -1 when made
 	float                   speed;    // distance of the actor to its last position (StepPlayerActor)
 
-	// 0x0001E4D0, made with operator new(0xA8) for each record of the event
+	// made with operator new(0xA8) for each record of the event
 	EventEntity(EventEntityRecord * record);
 };
 
@@ -110,8 +110,8 @@ struct CEventPlayer : CActBase {
 	int              lineWait;     // 0x100, frames to wait before the next line
 	int              line;         // 0x104, index of the line showing (-1 before the first)
 
-	CEventPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);   // 0x0001E540
-	virtual ~CEventPlayer();                                                          // 0x00022990, scalar deleting destructor 0x00023380
+	CEventPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);
+	virtual ~CEventPlayer();
 
 	void PatchActors();
 	float MapThroughCurve(int curve, float t);
@@ -122,7 +122,7 @@ struct CEventPlayer : CActBase {
 	void  SamplePath(int entity, int segment, int frame, D3DVECTOR * position, D3DVECTOR * direction, DWORD * value);
 	int   SampleActor(int entity, UINT frame, D3DVECTOR * position, int * pathId, D3DVECTOR * direction, DWORD * value, int useScene);
 	int   ActorHeading(int entity);
-	void EndEvent();                             // 0x0001E8C0
+	void EndEvent();
 	void LoadMotion(UINT index);
 	void LoadActorParts(UINT kind);
 	void UseFixedTextureKey(UINT entity);
@@ -170,11 +170,11 @@ struct CEventPlayer : CActBase {
 	void StepActors();
 	void LoadEventData(void * unused);
 
-	void SortActors();                         // 0x000231E0
-	void LoadEvent();                         // 0x000233A0
+	void SortActors();
+	void LoadEvent();
 
-	virtual void Exec0Event();                   // 0x00023790
-	virtual void DrawListEvent(unsigned phase);  // 0x000232A0
+	virtual void Exec0Event();
+	virtual void DrawListEvent(unsigned phase);
 	void Nop1Arg(UINT entity) { }   // what the mover tables hold for a mover with nothing to do
 };
 
@@ -262,8 +262,7 @@ struct CopSpawnData {
 };
 
 // The camera view shown when cops spawn (id 0x1DDF, vtable 0x001C45C8, 0xD8
-// bytes): the same camera as CGraffitiSoulSpawnView (GraffitiSoulViews), whose
-// methods the linker folded with this class's.
+// bytes): the same camera as CGraffitiSoulSpawnView (GraffitiSoulViews).
 struct CCopSpawnView : CDrawBase {
 	D3DVECTOR position;     // 0x98, the camera target
 	D3DVECTOR cameraPos1;   // 0xA4
@@ -279,15 +278,15 @@ struct CCopSpawnView : CDrawBase {
 	CCopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CopSpawnData * mssnData);
 	virtual ~CCopSpawnView();
 
-	// Folded into 0x00042890 of GraffitiSoulViews (same body, other class)
+	// The same as CGraffitiSoulSpawnView::PlaceCamera
 	void PlaceCamera();
 
-	virtual void Exec0FreezeCam();   // inline, folded into 0x00042880 (GraffitiSoulViews)
-	virtual void Exec1FreezeCam();   // 0x0001E3C0
-	virtual void DrawListFreezeCam(unsigned phase);   // 0x0001E1A0
+	virtual void Exec0FreezeCam();
+	virtual void Exec1FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
 };
 
-int createCopSpawnView(CActBase * mssn, CopSpawnData * mssnData);   // 0x0001E460
+int createCopSpawnView(CActBase * mssn, CopSpawnData * mssnData);
 
 int AngleDiff(int a, int b);   // GraffitiSoulViews.hpp
 void __cdecl EndEffect(int handle);
@@ -301,6 +300,6 @@ void pauseMusicVoiceStreams(BOOL paused);
 void PauseVoiceLine(int paused);
 int TextureKeyForKind(int kind);   // FileManager.hpp
 
-UINT findInEventMappingArray(UINT targetId);   // 0x0002ABC0
+UINT findInEventMappingArray(UINT targetId);
 
 #endif

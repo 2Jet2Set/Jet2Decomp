@@ -12,8 +12,8 @@ The titles of the save screens and the places of the items; the class is in CSav
 
 #include "CSaveMenu.hpp"
 
-// Title of each save screen by language, indexed by the mode (0x002259D8), the text of the screen
-// by language (0x001F9754), and the 13 places of the items and decorations (0x002259F0)
+// The title of each save screen by mode and language, the text of the screen by language, and the 13 places of the
+// items and decorations
 extern char ** g_saveScreenTitles[5];
 extern char ** g_saveMediaNames[5];
 extern D3DVECTOR g_saveMediaMenuPlaces[13];

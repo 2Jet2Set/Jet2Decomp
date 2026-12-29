@@ -9,7 +9,7 @@ and the functions that hand it a string.
 #include "../Event/Action.hpp"
 #include <xtl.h>
 
-// The font sheets, two of 0x28 bytes at 0x001F8B20. Glyph n of the sheet is
+// The font sheets, two of 0x28 bytes. Glyph n of the sheet is
 // split into the page n / perPage, the row (n % perPage) / cols and the column
 // (n % perPage) % cols.
 struct FontSheet {
@@ -28,12 +28,11 @@ extern FontSheet g_fontSheets[2];
 
 // Ranges of the Shift-JIS codes (five lower bounds, then the offsets of the
 // ASCII and half-width ranges at [5] and [6]), and the first glyph of each
-// range and the glyph counts, at 0x001F8B70 and 0x001F8B80.
+// range and the glyph counts.
 extern WORD g_codeRangeBounds[8];
 extern int  g_glyphRangeStart[7];
 
-// Table of Shift-JIS codes by glyph (0x001F7088) and the Latin glyph widths
-// (0x001F8640, 0x9C entries of 8 bytes)
+// Table of Shift-JIS codes by glyph, and the Latin glyph widths
 struct FontCode {
 	WORD code;
 	WORD glyph;
@@ -96,9 +95,9 @@ struct CTextRenderer : CActBase {
 	int             alphas[2];      // 0x4B128
 	int             strIndex;       // 0x4B130, 0 for the text, 1 for the text drawn at once
 
-	CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0003C150
-	virtual ~CTextRenderer();                                      // 0x0003C2B0, scalar deleting destructor 0x0003CA00
-	virtual void DrawListDefault(unsigned drawPass);                // 0x0003C310
+	CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CTextRenderer();
+	virtual void DrawListDefault(unsigned drawPass);
 
 	// Exec0 and draw passes of the other states
 	void Exec0Event()          { Exec0Default(); }

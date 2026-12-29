@@ -69,14 +69,14 @@ struct CStageChildObject : CActBase {
 
 	CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
 	virtual ~CStageChildObject();
-	virtual void Exec0Default();                           // 0x000B7870
-	virtual void Exec1Default();                           // 0x000B7FE0
-	virtual void DrawListDefault(unsigned phase);        // 0x000B74B0
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void InheritParentMotion();
 	void SetParent(eACTID parent);

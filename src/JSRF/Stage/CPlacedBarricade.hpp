@@ -28,11 +28,11 @@ struct CPlacedBarricade : CActBase {
 	ObjectCollisionEntry objectCollision; // 0x78
 
 	CPlacedBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * placement);
-	virtual ~CPlacedBarricade();                                // 0x000DB520, scalar deleting destructor 0x000DB820
-	virtual void Exec0Default();                            // 0x000DB580
-	virtual void DrawListDefault(unsigned phase);         // 0x000DB5B0
-	virtual void DrawListFreezeCam(unsigned phase);       // 0x000DB690
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CPlacedBarricade();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 // The factory: makes an effect for each placement of the record

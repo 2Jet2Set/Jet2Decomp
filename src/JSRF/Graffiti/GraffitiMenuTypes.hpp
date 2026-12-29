@@ -44,8 +44,7 @@ extern CQuadBatch * g_canvasBackgroundQuads;
 // ---------------------------------------------------------------------------------------------
 // Tables
 
-// Names of the texts by language: sets of six pointers (graffitiMenuStrings,
-// 0x00227B18, is the first)
+// Names of the texts by language: sets of six pointers
 extern char ** graffitiMenuStrings[6];
 extern char ** g_okHintTexts[6];
 extern char ** g_backHintTexts[6];   // the lines of the text on the first page; the hints
@@ -53,7 +52,7 @@ extern char ** g_saveHintTexts[];    // the hints at the bottom
 extern char ** g_entryHintTexts[6];
 extern char ** g_eraseWarningTexts[6];
 extern char ** g_screenDescriptions[];    // the lines of the pages
-// The request to reconnect the controller, by language and port (0x0022C6CC, VersusTagSelectStart's data)
+// The request to reconnect the controller, by language and port (VersusTagSelectStart's data)
 extern char ** reconnectController[6];
 extern UINT g_activeController;
 

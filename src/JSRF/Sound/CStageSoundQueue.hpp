@@ -37,9 +37,9 @@ struct CStageSoundQueue : CActBase {
 	UINT          count;       // 0x4C, entries used (at most 32)
 	QueuedSound sounds[32]; // 0x50
 
-	CStageSoundQueue(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag); // 0x001179F0
-	virtual ~CStageSoundQueue(); // 0x00117A30
-	virtual void Exec0Default();   // 0x00117AB0
+	CStageSoundQueue(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CStageSoundQueue();
+	virtual void Exec0Default();
 };
 
 void __cdecl QueueStageSound(UINT sound, D3DVECTOR * position);

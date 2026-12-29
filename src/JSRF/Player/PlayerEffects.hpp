@@ -25,8 +25,8 @@ struct CPlayerEffects : CActBase {
 	CPlayerEffects(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CPlayerEffects();
 
-	virtual void Exec1Default(); // 0x00094AB0
-	virtual void Exec1Event();   // 0x00096F60, one body with CWindEffect::Exec1Event (identical-code folding)
+	virtual void Exec1Default();
+	virtual void Exec1Event();
 };
 
 // The player's wind effect (vtable 0x001CD2E0, 0x54 bytes): one effect of
@@ -40,8 +40,8 @@ struct CWindEffect : CActBase {
 	CWindEffect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CWindEffect();
 
-	virtual void Exec1Default(); // 0x00096070
-	virtual void Exec1Event();   // 0x00096F60, folded with the body of CPlayerEffects::Exec1Event
+	virtual void Exec1Default();
+	virtual void Exec1Event();
 };
 
 // The ribbons of the player's skates (vtables 0x001CD320 and 0x001CD3A0, 0x1E9C
@@ -78,10 +78,10 @@ struct CSkateRibbon : CActBase {
 	CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CSkateRibbon();
 
-	virtual void Exec1Default();                  // 0x000973D0
-	virtual void DrawListDefault(unsigned phase); // 0x00096560
-	virtual void Exec1Event();                    // 0x00096F60, folded
-	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
 };
 
 // The fading copy of one side of a CSkateRibbon (vtable 0x001CD360)
@@ -96,10 +96,10 @@ struct CFadingRibbon : CActBase {
 	CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbon * source, int side);
 	virtual ~CFadingRibbon();
 
-	virtual void Exec1Default();                  // 0x00096980, one body with CFadingWallrideRibbon
-	virtual void DrawListDefault(unsigned phase); // 0x00096F80, one body with CFadingWallrideRibbon
-	virtual void Exec1Event();                    // 0x00096F60, folded
-	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
 };
 
 struct CWallrideRibbon : CActBase {
@@ -114,10 +114,10 @@ struct CWallrideRibbon : CActBase {
 	CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CWallrideRibbon();
 
-	virtual void Exec1Default();                  // 0x00097870
-	virtual void DrawListDefault(unsigned phase); // 0x00096B60
-	virtual void Exec1Event();                    // 0x00096F60, folded
-	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
 };
 
 // The fading copy of one side of a CWallrideRibbon (vtable 0x001CD3E0)
@@ -132,10 +132,10 @@ struct CFadingWallrideRibbon : CActBase {
 	CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CWallrideRibbon * source, int side);
 	virtual ~CFadingWallrideRibbon();
 
-	virtual void Exec1Default();                  // 0x00096980, one body with CFadingRibbon
-	virtual void DrawListDefault(unsigned phase); // 0x00096F80, one body with CFadingRibbon
-	virtual void Exec1Event();                    // 0x00096F60, folded
-	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
 };
 
 // An effect for a trick, a hit, a pickup or an item (vtable 0x001CD420, 0x50 bytes): keeps
@@ -148,8 +148,8 @@ struct CAttachedEffect : CActBase {
 	CAttachedEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point);
 	virtual ~CAttachedEffect();
 
-	virtual void Exec0Default(); // 0x000972C0
-	virtual void Exec0Event();   // 0x00097350
+	virtual void Exec0Default();
+	virtual void Exec0Event();
 };
 
 #endif

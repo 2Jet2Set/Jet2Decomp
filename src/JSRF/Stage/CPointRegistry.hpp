@@ -62,8 +62,7 @@ float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 float __fastcall DistanceXZ(float * point, float * query);
 // Nearest point on the segments of a query (third argument)
 
-// Registered points and the queries that search them each frame (global
-// 0x00251F78, vtable 0x001CC618, 0x818 bytes)
+// Registered points and the queries that search them each frame (vtable 0x001CC618, 0x818 bytes)
 struct CPointRegistry {
 	struct RegisteredPoint *   buckets[256];     // 0x004, by the low byte of the id
 	struct RegisteredPoint * * bucketTails[256]; // 0x404

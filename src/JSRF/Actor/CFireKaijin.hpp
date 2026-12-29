@@ -87,12 +87,12 @@ struct CFireKaijin : CMissionComponent {
 	int                 releasePoint; // 0x1C8
 	int                 handle;      // 0x1CC, the sound that RunCallback started, -1 for none
 
-	CFireKaijin(CMissionObject * owner);          // 0x000D8A40
-	virtual ~CFireKaijin();                             // 0x000D8CA0, scalar deleting destructor 0x000D9410
-	virtual void Update();                             // 0x000D8D80
-	virtual void LateUpdate();                                   // 0x000D8E90
-	virtual void Draw(unsigned phase);             // 0x000D7EC0
-	virtual void DrawFreezeCam(unsigned phase);               // 0x000D8130
+	CFireKaijin(CMissionObject * owner);
+	virtual ~CFireKaijin();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
 
 	// States, by number in g_fireKaijinStates
 	void PlaceAtStart();

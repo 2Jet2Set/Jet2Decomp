@@ -30,15 +30,15 @@ struct CPeopleList : CActBase {
 	PeopleElement * first;               // 0x44
 	DWORD             unused_0x48;
 
-	CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table);   // 0x000C3860
-	virtual ~CPeopleList();                               // 0x000C3970
-	virtual void Exec0Default();                           // 0x000C39E0
-	virtual void Exec1Default();                           // 0x000C3A20
-	virtual void DrawListDefault(unsigned phase);        // 0x000C3A60
-	virtual void Exec0FreezeCam();                         // inline, folded into 0x000AECC0
-	virtual void Exec1FreezeCam();                         // inline, folded into 0x000AEE80
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table);
+	virtual ~CPeopleList();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0FreezeCam();
+	virtual void Exec1FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 #endif

@@ -16,8 +16,8 @@ struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
 struct CZako : CSquadEnemy {
-	CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags); // 0x000F4820
-	virtual ~CZako();                                       // 0x000F4A30, scalar deleting destructor 0x000F4C60
+	CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CZako();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

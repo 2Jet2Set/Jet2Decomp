@@ -15,7 +15,7 @@ struct CEndingPicturesParent : CDrawBase {
 	CEndingPicturesParent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CEndingPicturesParent();
 	virtual void Exec0Default();
-	virtual void DrawListDefault(unsigned);  // inline, folded into 0x0007E020
+	virtual void DrawListDefault(unsigned);
 };
 
 #endif

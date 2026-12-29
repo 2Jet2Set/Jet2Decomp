@@ -46,11 +46,11 @@ struct CHomingTrail : CActBase {
 	DWORD           texture;      // 0x8C
 
 	CHomingTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
-	virtual ~CHomingTrail();                                // 0x000CFA90, scalar deleting destructor 0x000D02D0
-	virtual void Exec0Default();                            // 0x000D05C0
-	virtual void DrawListDefault(unsigned phase);         // 0x000D02F0
-	virtual void DrawListFreezeCam(unsigned phase);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CHomingTrail();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void SetEndpoints(D3DVECTOR * start, D3DVECTOR * end);
 	BOOL IsNotEnded();
@@ -69,7 +69,7 @@ struct CHomingTrailStrip {
 	CVertexBuffer *    buffer;        // 0x1DA8
 
 	CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction, int phase);
-	virtual ~CHomingTrailStrip();                                // 0x000CFC70, scalar deleting destructor 0x000D03F0
+	virtual ~CHomingTrailStrip();
 
 	void DrawStrip();
 	void ExtendTrail();

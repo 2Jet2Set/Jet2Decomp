@@ -36,10 +36,10 @@ struct CStageGoalsPage : CDrawBase {
 	DWORD             unused_0xF8;
 	DWORD             unused_0xFC;
 
-	CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int stage, DWORD flags); // 0x00115510
-	virtual ~CStageGoalsPage();                                  // 0x00114FD0, scalar deleting destructor 0x00115750
-	virtual void Exec0CoveredPause();                              // 0x00114FE0
-	virtual void DrawListCoveredPause(unsigned phase);           // 0x00115030
+	CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int stage, DWORD flags);
+	virtual ~CStageGoalsPage();
+	virtual void Exec0CoveredPause();
+	virtual void DrawListCoveredPause(unsigned phase);
 
 	// Inline slots (the events and the frozen camera call Exec0Default; the frozen camera draws nothing)
 	void Exec0Event()                    { Exec0Default(); }

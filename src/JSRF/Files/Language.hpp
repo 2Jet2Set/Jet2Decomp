@@ -27,8 +27,8 @@ struct Language {
 		}
 	}
 	~Language();
-	eLANGUAGE Get(); // 0x00043700 (a folded getter, see CPlayer)
-	UINT GetId();       // the body is CCarriedBall::IsActive's, folded with it
+	eLANGUAGE Get();
+	UINT GetId();
 };
 extern Language g_Language;
 

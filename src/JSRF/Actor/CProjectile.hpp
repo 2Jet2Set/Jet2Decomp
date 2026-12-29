@@ -61,15 +61,15 @@ struct CProjectile : CActBase {
 	CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual ~CProjectile();
 
-	virtual void Exec0Default();            // 0x000864E0
-	virtual void Exec1Default();            // 0x000865D0
-	virtual void DrawListDefault(unsigned); // 0x000865E0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned);
 
 	// Flying (Exec0Default in state 0), and its Exec1Default; empty here
 	virtual void UpdateFlight() {}
 	virtual void CheckHit() {}
 	// Draws the giza model (DrawListDefault phase 8)
-	virtual void DrawGiza(unsigned phase);    // 0x000866F0
+	virtual void DrawGiza(unsigned phase);
 
 	void PushOutOfStage();
 	void QueryAfterDelay();
@@ -81,19 +81,17 @@ struct CProjectile : CActBase {
 // and homes in on a player
 struct CMine : CProjectile {
 	CMine(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual void UpdateFlight();                  // 0x00086940
-	virtual void CheckHit();                  // 0x00086960
-	virtual void DrawGiza(unsigned phase) {}    // folded into Nop1Arg
+	virtual void UpdateFlight();
+	virtual void CheckHit();
+	virtual void DrawGiza(unsigned phase) {}
 };
 
-// CFallingProjectile and CHomingProjectile share CheckHit (0x00086AA0): the copy of
-// CFallingProjectile is inline and the linker folded it into the other. A common
-// base class does not fit: the constructor of CHomingProjectile calls the
-// CProjectile constructor directly and its unwind code destroys that base.
+// CFallingProjectile and CHomingProjectile have the same CheckHit, each its own. No class stands between them and
+// CProjectile: the constructor of CHomingProjectile calls CProjectile's directly.
 struct CFallingProjectile : CProjectile {
 	CFallingProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual void UpdateFlight();                  // 0x00086D90
-	virtual void CheckHit() {                 // folded into CHomingProjectile::CheckHit
+	virtual void UpdateFlight();
+	virtual void CheckHit() {
 		this->PushOutOfStage();
 		if (this->projectileQuery.resultCnt > 0) {
 			this->state = 1;
@@ -107,8 +105,8 @@ struct CHomingProjectile : CProjectile {
 	BOOL   rising; // rising: turns horizontally under gravity until it starts to fall
 
 	CHomingProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction, eACTID target);
-	virtual void UpdateFlight();                  // 0x00086FA0
-	virtual void CheckHit();                  // 0x00086AA0
+	virtual void UpdateFlight();
+	virtual void CheckHit();
 
 	void TurnTowardsTarget(struct CPlayer * target);
 };

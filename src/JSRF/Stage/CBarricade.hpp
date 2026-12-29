@@ -47,12 +47,12 @@ struct CBarricade : CActBase {
 	ColliderSphereQuery      query;       // 0x7C, the collider is at 0x84
 
 	CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * placement);
-	virtual ~CBarricade();                                // 0x000D5FA0, scalar deleting destructor 0x000D62A0
-	virtual void Exec0Default();                            // 0x000D6020
-	virtual void Exec1Default();                            // 0x000D6090
-	virtual void DrawListDefault(unsigned phase);         // 0x000D6130
-	virtual void DrawListFreezeCam(unsigned phase);       // 0x000D6190
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CBarricade();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 void __cdecl MakeBarricade(CActBase * parent, PlacementList * list);

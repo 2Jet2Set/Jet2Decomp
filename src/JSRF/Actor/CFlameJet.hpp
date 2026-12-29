@@ -32,10 +32,10 @@ struct CFlameJet : CActBase {
 	CollisionQuery      query;       // 0x6F8
 	ColliderSphereQuery spheres[0x10]; // 0x73C, the collider is at +8 of each
 
-	CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);     // 0x000DAC90
-	virtual ~CFlameJet();                                // 0x000DAD60, scalar deleting destructor 0x000DB310
-	virtual void Exec0Default();                         // 0x000DB330
-	virtual void Exec1Default();                         // 0x000DB3D0
+	CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CFlameJet();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
 
 	void Stop();
 	void SetNextEffect(D3DVECTOR * position, D3DVECTOR * velocity);

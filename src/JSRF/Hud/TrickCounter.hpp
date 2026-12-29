@@ -27,10 +27,10 @@ struct CTrickCounter : CActBase {
 	eACTID          ownerId;         // 0x138, the object that counts
 	float           slide;           // 0x13C, 0 hidden to the left, 1 in place
 
-	CTrickCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, eACTID ownerId);   // 0x00101BE0
-	virtual ~CTrickCounter();                                       // 0x00101D60, scalar deleting destructor 0x001022A0
-	virtual void Exec0Default();                                   // 0x00101DC0
-	virtual void DrawListDefault(unsigned phase);                // 0x00101F20
+	CTrickCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, eACTID ownerId);
+	virtual ~CTrickCounter();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

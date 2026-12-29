@@ -43,10 +43,10 @@ struct CCanCounter : CActBase {
 	float              position[3]; // 0xF4
 	eACTID             ownerId;     // 0x100, constructor argument 4
 
-	CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010D820
-	virtual ~CCanCounter();                                       // 0x0010D9D0, scalar deleting destructor 0x0010E100
-	virtual void Exec0Default();                                   // 0x0010DA30
-	virtual void DrawListDefault(unsigned phase);                // 0x0010DC60
+	CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CCanCounter();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

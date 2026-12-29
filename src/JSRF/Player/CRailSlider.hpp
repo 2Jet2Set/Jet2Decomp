@@ -41,15 +41,15 @@ struct CRailSlider : CActBase {
 	ColliderSphereQuery body;          // 0xE4
 	int                 sound;         // 0x108, a sound (StopSound)
 
-	CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);   // 0x000F3E60
-	virtual ~CRailSlider();                                       // 0x000F3F70, scalar deleting destructor 0x000F4460
-	virtual void Exec0Default();                                   // 0x000F4480
-	virtual void Exec1Default();                                   // 0x000F44E0
-	virtual void DrawListDefault(unsigned phase);                // 0x000F3FE0
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000F4050
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
+	virtual ~CRailSlider();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
-	// The five states (table at 0x0021B2DC, in the order of Exec0Default)
+	// The five states
 	void Start();
 	void LookForRail();
 	void Slide();

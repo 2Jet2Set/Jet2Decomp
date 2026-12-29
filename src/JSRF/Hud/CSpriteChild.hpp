@@ -34,12 +34,12 @@ struct CSpriteChild : CActBase {
 
 	CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileIndex, UINT spriteIndex,
 		int animIndex, D3DVECTOR * offset, int * rotation, D3DVECTOR * scale, SpriteTexMatrix * spriteSource,
-		float depth, int flags);   // 0x000F7C50
-	virtual ~CSpriteChild();                                       // 0x000F7E80, scalar deleting destructor 0x000F80A0
-	virtual void Exec0Default();                                   // 0x000F7E90
-	virtual void DrawListDefault(unsigned phase);                // 0x000F7F00
+		float depth, int flags);
+	virtual ~CSpriteChild();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Not overridden: inline (COMDAT), folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

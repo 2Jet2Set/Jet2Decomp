@@ -24,10 +24,10 @@ struct CTrickName : CActBase {
 	float   alpha;          // 0x60
 	float   slide;          // 0x64, 0 hidden to the left, 1 in place
 
-	CTrickName(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row);   // 0x00104490
-	virtual ~CTrickName();                                       // 0x001044F0, scalar deleting destructor 0x00104790
-	virtual void Exec0Default();                                   // 0x00104500
-	virtual void DrawListDefault(unsigned phase);                // 0x001045D0
+	CTrickName(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row);
+	virtual ~CTrickName();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

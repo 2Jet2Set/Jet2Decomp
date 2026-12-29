@@ -77,15 +77,15 @@ struct CBouncingStageObjects : CActBase {
 	UINT              count;   // 0x48
 
 	CBouncingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count);
-	virtual ~CBouncingStageObjects();                               // 0x000BC0C0
-	virtual void Exec0Default();                           // 0x000BCF40
-	virtual void Exec1Default();                           // 0x000BC160
-	virtual void DrawListDefault(unsigned phase);        // 0x000BC7E0
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CBouncingStageObjects();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void SetRestLift(UINT index);
 	void SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set);

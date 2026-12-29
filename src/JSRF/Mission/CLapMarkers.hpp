@@ -12,7 +12,7 @@ markers), and the progress is counted in laps of the whole race.
 
 #include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_charPortraitIds, g_charIconIds
 
-// Limits x to min..max (fastcall, 0x0014CC60)
+// Limits x to min..max (fastcall)
 int __fastcall clamp(int x, int min, int max);
 
 // The block that FillPauseSummary fills from the mission; the fifth of its pause options is the number of laps
@@ -44,10 +44,10 @@ struct CLapMarkers : CActBase {
 	UINT             playerCount;    // 0x118, number of markers to show
 	float            raceLength;     // 0x11C, the length of the lap times the laps
 
-	CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010B740
-	virtual ~CLapMarkers();                  // 0x0010BA40, scalar deleting destructor 0x0010C260
-	virtual void Exec0Default();                                   // 0x0010BA50
-	virtual void DrawListDefault(unsigned phase);                // 0x0010BF90
+	CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CLapMarkers();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

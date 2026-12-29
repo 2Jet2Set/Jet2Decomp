@@ -17,7 +17,7 @@ What GraffitiMenu.cpp and the pages need; the classes are in their own headers.
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
 
-// Names of the pages by language (char **[6]; 0x00227B18)
+// Names of the pages by language
 extern char ** graffitiMenuStrings[6];
 
 // The other pages of the menu, made by Exec0Default (constructors only)

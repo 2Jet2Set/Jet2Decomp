@@ -124,50 +124,50 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	int                  gunSound;              // 0x1F8, a sound of the owner
 	int                  secondGunSound;        // 0x1FC
 
-	CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record); // 0x000F5E70
-	virtual ~CPlacedEnemy();                                       // 0x000F60C0, scalar deleting destructor 0x000F6A10
-	virtual void Exec0Default();                                   // 0x000F61D0
-	virtual void Exec1Default();                                   // 0x000F62B0
-	virtual void DrawListDefault(unsigned phase);                // 0x000F4DD0
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000F4FF0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
-	virtual void PlaceAtStart();                      // 0x000F51A0
-	virtual void WaitUntilOutOfView();                // 0x000F5310
-	virtual void Stand();                             // 0x000F5380
-	virtual void RaiseGun();                          // 0x000F53E0
-	virtual void ShootAhead();                        // 0x000F63E0
-	virtual void ShootAtPlayer();                     // 0x000F6480
-	virtual void LowerGun();                          // 0x000F6500
-	virtual void LieForward();                        // 0x000F54C0
-	virtual void GetUpForward();                      // 0x000F5510
-	virtual void LieBackward();                       // 0x000F5550
-	virtual void GetUpBackward();                      // 0x000F55A0
-	virtual void FlyRight();                           // 0x000F6580
-	virtual void LandRight();                          // 0x000F55E0
-	virtual void FlyLeft();                            // 0x000F6620
-	virtual void LandLeft();                           // 0x000F5600
-	virtual void Tagged();                             // 0x000F5620
-	virtual void StartFatalFall();                     // 0x000F66C0
-	virtual void FatalFall();                          // 0x000F6700
-	virtual void Vanish();                             // 0x000F5640
-	virtual void HandleContacts();                            // 0x000F6770
-	virtual void PlayStand();                                  // 0x000F6B70
-	virtual void PlayRaiseGun();                               // 0x000F6BF0
-	virtual void PlayShoot();                                  // 0x000F6C40
-	virtual void PlayShootTurning();                           // 0x000F6C90
-	virtual void PlayLowerGun();                               // 0x000F6D60
-	virtual void PlayGetUpForward();                           // 0x000F6DD0
-	virtual void PlayGetUpBackward();                          // 0x000F6E30
-	virtual void PlayFlyRight();                               // 0x000F6E90
-	virtual void PlayLandRight();                              // 0x000F6F00
-	virtual void PlayFlyLeft();                                // 0x000F6F70
-	virtual void PlayLandLeft();                                // 0x000F6FE0
-	virtual void PlayTagged();                                  // 0x000F7050
-	virtual void HoldLastFrame();                               // 0x000F70E0
-	virtual void PlayFallForward();                             // 0x000F7120
-	virtual void PlayFallForwardLanding();                      // 0x000F7180
-	virtual void PlayFallBackward();                            // 0x000F71D0
-	virtual void PlayFallBackwardLanding();                     // 0x000F7230
+	CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record);
+	virtual ~CPlacedEnemy();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitUntilOutOfView();
+	virtual void Stand();
+	virtual void RaiseGun();
+	virtual void ShootAhead();
+	virtual void ShootAtPlayer();
+	virtual void LowerGun();
+	virtual void LieForward();
+	virtual void GetUpForward();
+	virtual void LieBackward();
+	virtual void GetUpBackward();
+	virtual void FlyRight();
+	virtual void LandRight();
+	virtual void FlyLeft();
+	virtual void LandLeft();
+	virtual void Tagged();
+	virtual void StartFatalFall();
+	virtual void FatalFall();
+	virtual void Vanish();
+	virtual void HandleContacts();
+	virtual void PlayStand();
+	virtual void PlayRaiseGun();
+	virtual void PlayShoot();
+	virtual void PlayShootTurning();
+	virtual void PlayLowerGun();
+	virtual void PlayGetUpForward();
+	virtual void PlayGetUpBackward();
+	virtual void PlayFlyRight();
+	virtual void PlayLandRight();
+	virtual void PlayFlyLeft();
+	virtual void PlayLandLeft();
+	virtual void PlayTagged();
+	virtual void HoldLastFrame();
+	virtual void PlayFallForward();
+	virtual void PlayFallForwardLanding();
+	virtual void PlayFallBackward();
+	virtual void PlayFallBackwardLanding();
 
 	// Not virtual
 	void TurnTowardPlayer();
@@ -181,7 +181,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	void UpdateAnimation();
 };
 
-// The sound for an event of the owner (stored in it by the factory 0x000F6930)
+// The sound for an event of the owner (stored in it by MakePlacedEnemy)
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position);
 
 // Makes the objects of a mission object

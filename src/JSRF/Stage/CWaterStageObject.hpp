@@ -45,9 +45,9 @@ struct WaterRecord {
 // it renders the scene as seen from under the surface into a texture. It takes the place of the reflection from its parent every frame.
 struct CReflectionCamera : CDrawBase {
 	inline CReflectionCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
-	virtual ~CReflectionCamera();                  // 0x000BE8F0
-	virtual void Exec1Default();                    // 0x000BE900
-	virtual void DrawListDefault(unsigned phase); // 0x000BE930
+	virtual ~CReflectionCamera();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 };
 
 // The action with vtable 0x001CDB20 (0x320 bytes)
@@ -94,14 +94,14 @@ struct CWaterStageObject : CActBase {
 	D3DVECTOR                cameraAt;
 
 	CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
-	virtual ~CWaterStageObject();                           // 0x000BE1B0
-	virtual void Exec0Default();                           // 0x000BE280
-	virtual void Exec1Default();                           // 0x000BE480
-	virtual void DrawListDefault(unsigned phase);        // 0x000BE4E0
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000B3DE0
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
+	virtual ~CWaterStageObject();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
 };
 
 #endif

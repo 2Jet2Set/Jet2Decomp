@@ -41,7 +41,7 @@ struct CAttackMachine {
 	virtual void Exec1() = 0;
 	virtual void DrawList(unsigned phase) {}
 	virtual void DrawListFreezeCam(unsigned phase) {}
-	virtual ~CAttackMachine() {}                                          // 0x000C4070
+	virtual ~CAttackMachine() {}
 };
 
 struct CSquadAttack : CAttackMachine {
@@ -51,8 +51,8 @@ struct CSquadAttack : CAttackMachine {
 	CMissionMember *    current; // 0x10
 	MissionStateParams * params;   // 0x14
 
-	CSquadAttack();                                                   // 0x000C4090
-	virtual void Exec0();                                     // 0x000C3D90
+	CSquadAttack();
+	virtual void Exec0();
 	virtual void Exec1() {}
 	void Start();
 	void WaitForChase();
@@ -70,8 +70,8 @@ struct CChainAttack : CAttackMachine {
 	HayashiAttackParams * params;  // 0x14
 	int                      turnCounter; // 0x18
 
-	CChainAttack();                                                   // 0x000C44D0
-	virtual void Exec0();                                     // 0x000C41B0
+	CChainAttack();
+	virtual void Exec0();
 	virtual void Exec1() {}
 	void StartAtFirstMember();
 	void WaitForChase();

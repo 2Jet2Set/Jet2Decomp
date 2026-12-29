@@ -35,7 +35,7 @@ struct MenuVertex {
 // Only the slots used by the menu are named, by offset.
 #include "../../MUSASHI/CQuadBatch.hpp"
 
-// A box of the choice menu by two corners, table at 0x0020CDE0
+// A box of the choice menu by two corners
 struct MenuBox {
 	float x0;
 	float y0;
@@ -43,7 +43,7 @@ struct MenuBox {
 	float y1;
 };
 
-// Entry of the label table at 0x0020CC90: shown when the language matches
+// Entry of g_padPromptLabels: shown when the language matches
 // and the owner is the menu's current owner or -1; the table ends with a
 // language of -1
 struct MenuLabel {
@@ -52,8 +52,7 @@ struct MenuLabel {
 	char * text;
 };
 
-// Cursor move functions at 0x0020CC7C (right, left, up, down), indexed
-// by direction and called by MoveCursor; defined in data_0020CC6C.cpp
+// Cursor move functions (right, left, up, down), indexed by direction and called by MoveCursor
 struct CCharacterGrid;
 typedef int (CCharacterGrid::* MenuMoveFunc)(int player, int cell, UINT flags);
 extern MenuMoveFunc g_gridMoveFuncs[];
@@ -62,8 +61,7 @@ extern UINT g_menuRepeatFrames;
 
 #include "CCharacterGrid.hpp"
 
-// Sprite object (vtable 0x001CCA38, size 0xCC): its destructor, Exec0Default
-// and DrawListDefault are in the next object, only the constructor is here.
+// Sprite object (vtable 0x001CCA38, size 0xCC).
 // image and anim are files from FileGet (types 0xD, 0xF, 0x12 or 0xA
 // by kind); a negative flagBits sets bit 0 of the first one's flags.
 struct SpriteTexMatrix {
@@ -102,8 +100,7 @@ struct CGridSprite : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 
-	// Not overridden: execute and draw as in the Default state. Inline
-	// (COMDAT), folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

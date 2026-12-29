@@ -17,7 +17,7 @@ struct TextureSlot {
 	TextureSlot *   next;     // 0x10, bucket link
 	TextureSlot *   freeNext; // 0x14
 };
-// Texture slots by key (global 0x00252790, 0x1040 bytes): keys hash by their
+// Texture slots by key (0x1040 bytes): keys hash by their
 // low byte; each key takes a node of the pool and one of 500 slots that
 // CMGameGL loads.
 struct CTextureSlots {

@@ -14,7 +14,7 @@ The titles and the credits of the songs; the class is in CGarageMusicPage.hpp.
 
 void setMusic(int id, UINT fadeFrames);
 
-// The titles (0x002254B0) and the credits (0x00225528) of the songs
+// The titles and the credits of the songs
 extern char * g_songTitles[30];
 extern char * g_songCredits[30];
 

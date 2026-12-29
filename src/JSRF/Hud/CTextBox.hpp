@@ -59,10 +59,10 @@ struct CTextBox : CActBase {
 	int                fade;           // 0x19C, 255 at first
 	UINT               canSkip;        // 0x1A0, constructor argument
 
-	CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x, float y, UINT colour, char * text, UINT delay, UINT canSkip, int * choices, UINT style);   // 0x000F96A0
-	virtual ~CTextBox();                                       // 0x000F80C0, scalar deleting destructor 0x000F8AF0
-	virtual void Exec0Default();                                   // 0x000F8B10
-	virtual void DrawListDefault(unsigned phase);                // 0x000F8130
+	CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x, float y, UINT colour, char * text, UINT delay, UINT canSkip, int * choices, UINT style);
+	virtual ~CTextBox();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
@@ -71,7 +71,7 @@ struct CTextBox : CActBase {
 	void DrawListFreezeCam     (unsigned phase) { DrawListDefault(phase); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
-	int CodeKind(char * text);   // 0x000F81B0, the kind of the code at text (0x10 is the end)
+	int CodeKind(char * text);   // the kind of the code at text (0x10 is the end)
 	void CopyNextCode();
 	void ShowRestOfLine();
 	int FindCharacterLine(int line);

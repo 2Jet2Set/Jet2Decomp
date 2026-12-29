@@ -22,7 +22,7 @@ struct BallParams {
 	float bounceFactor; // 0x10, factor applied to the speed after a bounce
 };
 
-// Global object at 0x001EB938 that CBall notifies
+// Global object that CBall notifies
 #include "../Player/CCarriedBall.hpp"
 
 struct CBall;

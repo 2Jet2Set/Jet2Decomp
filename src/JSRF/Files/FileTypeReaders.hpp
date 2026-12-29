@@ -53,8 +53,8 @@ struct CarObject {
 #include "../Event/EventMapping.hpp"
 #include "Language.hpp"
 
-// The initializers of the enemies (the table at 0x001EC370) set modelFlags to a flags table (one per enemy: the
-// flags of each of its models, see ParseEnemyDat)
+// The initializers of the enemies set modelFlags to a table with the flags of each of the models of that enemy
+// (see ParseEnemyDat)
 typedef void (FileManager::*EnemyInitializer)();
 extern EnemyInitializer enemyInitializers[24];
 extern int g_EnemySoundFileMap[24];

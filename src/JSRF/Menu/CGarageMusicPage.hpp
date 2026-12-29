@@ -31,17 +31,16 @@ struct CGarageMusicPage : CActBase {
 	UINT             state;        // 0x98, 0 starts, 1 follows the cursor, 2 ends idleAnim, 3 runs changeAnim and starts the song
 	DWORD            unused_0x9C;
 
-	CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0011F3C0
-	virtual ~CGarageMusicPage();                                       // 0x0011F530, scalar deleting destructor 0x0011F7B0
-	virtual void Exec0Default();                                   // 0x0011F540
-	virtual void DrawListDefault(unsigned phase);                // 0x0011F7D0
+	CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CGarageMusicPage();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	void StripLineBreaks(char * source, char * dest);
 	void StartSongChange();
 	BOOL IsMovable();
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

@@ -28,7 +28,7 @@ struct WavInfo {
 	SoundBankRecord * entries;     // 0x38
 
 	WavInfo(UINT id, void * fileBuf, UINT copies);
-	~WavInfo();                   // 0x00117E10
+	~WavInfo();
 };
 
 // The sound manager (action id 4, 0x431C bytes)

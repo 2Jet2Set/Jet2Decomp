@@ -65,14 +65,14 @@ struct CMissionObjectManager : CActBase {
 	int unused_0x4C;  // 0x4C
 
 	CMissionObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
-	virtual ~CMissionObjectManager();                  // 0x000C0D90
-	virtual void Exec0Default();                            // 0x000C0470
-	virtual void Exec1Default();                            // 0x000C0490
-	virtual void DrawListDefault(unsigned phase);         // 0x000C04A0
-	virtual void Exec0FreezeCam();                          // folded into 0x000AECC0
-	virtual void Exec1FreezeCam();                          // folded into 0x000AEE80
-	virtual void DrawListFreezeCam(unsigned phase);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CMissionObjectManager();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0FreezeCam();
+	virtual void Exec1FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void InitSingletons();
 	void GetCounts(int * outDefeated, int * outTotal);

@@ -30,15 +30,14 @@ struct CBestScoreRow : CActBase {
 	UINT          state;        // 0xD0, 0 and 1 start, 3 runs
 	DWORD         unused_0xD4;
 
-	CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int rank, int testRun, UINT stgIndex);   // 0x0011F1C0
-	virtual ~CBestScoreRow();                                       // 0x0011EDA0, scalar deleting destructor 0x0011F3A0
-	virtual void Exec0Default();                                   // 0x0011EDB0
-	virtual void DrawListDefault(unsigned phase);                // 0x0011EDE0
+	CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int rank, int testRun, UINT stgIndex);
+	virtual ~CBestScoreRow();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	void SplitTime();
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

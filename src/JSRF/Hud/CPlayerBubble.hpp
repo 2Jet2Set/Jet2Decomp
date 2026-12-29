@@ -29,10 +29,10 @@ struct CPlayerBubble : CActBase {
 	int               shown;        // 0x8C, 1 when the sprite is drawn
 	eACTID            ownerId;      // 0x90, constructor argument 4
 
-	CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int kind);   // 0x001005F0
-	virtual ~CPlayerBubble();                                       // 0x00100710, scalar deleting destructor 0x00100D60
-	virtual void Exec0Default();                                   // 0x00100770
-	virtual void DrawListDefault(unsigned phase);                // 0x00100D80
+	CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int kind);
+	virtual ~CPlayerBubble();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

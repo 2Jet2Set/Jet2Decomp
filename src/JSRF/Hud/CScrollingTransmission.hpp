@@ -57,10 +57,10 @@ struct CScrollingTransmission : CMessageWindow {
 	UINT                nextFlagsLeft;        // 0xF8
 	UINT                unused_0xFC;       // not used (the creator allocates 0x100 bytes)
 
-	CScrollingTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft); // 0x000FAB60
-	virtual ~CScrollingTransmission();                                    // 0x000FA500, scalar deleting destructor 0x000FAD80
-	virtual void Exec0Default();                                   // 0x000FADA0
-	virtual void DrawListDefault(unsigned phase);                // 0x000FA580
+	CScrollingTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft);
+	virtual ~CScrollingTransmission();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }

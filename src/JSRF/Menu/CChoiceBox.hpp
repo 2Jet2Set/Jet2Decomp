@@ -36,10 +36,10 @@ struct CChoiceBox : CActBase {
 	char *              message;        // 0x84, copy of the text
 	RepeatTimer  repeats[10];    // 0x88
 
-	CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage); // 0x000F98B0
-	virtual ~CChoiceBox();                                       // 0x000F9A80, scalar deleting destructor 0x000FA440
-	virtual void Exec0Default();                                   // 0x000FA460
-	virtual void DrawListDefault(unsigned phase);                // 0x000F9AE0
+	CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage);
+	virtual ~CChoiceBox();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
@@ -52,8 +52,8 @@ struct CChoiceBox : CActBase {
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
 	void ReadChoiceAnyPad();
-	void ReadChoiceInput();                                           // 0x000FA070, the same for the active controller
-	BOOL ShowMissingPad();                                           // 0x000FA390, a disconnected pad
+	void ReadChoiceInput();                                           // the same for the active controller
+	BOOL ShowMissingPad();                                           // a disconnected pad
 };
 
 #endif

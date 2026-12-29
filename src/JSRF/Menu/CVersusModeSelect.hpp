@@ -55,10 +55,10 @@ struct CVersusModeSelect : CActBase {
 	UINT             fadeAlpha;            // 0x3D8
 	int              fadingOut;            // 0x3DC
 
-	CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00139970, size 0x3E0
-	virtual ~CVersusModeSelect();                                              // 0x001379E0, scalar deleting destructor 0x00139B30
-	virtual void Exec0Default();                                          // 0x0013A340
-	virtual void DrawListDefault(unsigned drawPass);                         // 0x0013A240
+	CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // size 0x3E0
+	virtual ~CVersusModeSelect();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned drawPass);
 
 	void MergePadButtons();
 	void MakeQuads();
@@ -83,7 +83,7 @@ struct CVersusModeSelect : CActBase {
 	void ReadStageInput();
 	void ReadJoinInput();
 	int  ReadTeamsInput();
-	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8); the body is CCharacterGrid's, folded with it
+	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8)
 };
 
 #endif

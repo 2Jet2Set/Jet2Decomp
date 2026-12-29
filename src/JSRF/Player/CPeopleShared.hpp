@@ -19,7 +19,7 @@ struct Motion;
 
 // The destructor is the only virtual function: the vtable has one slot
 struct CPeopleShared {
-	virtual ~CPeopleShared();                           // 0x000C3D70
+	virtual ~CPeopleShared();
 	UINT             count;         // 0x04, players found
 	D3DVECTOR        positions[4];  // 0x08
 	float            speeds[4];     // 0x38, the speeds of the players
@@ -31,7 +31,7 @@ struct CPeopleShared {
 	Motion **        variantAnimations; // 0xC4
 	Motion **        sharedAnimations;  // 0xC8
 
-	CPeopleShared();                                      // 0x000C3B60
+	CPeopleShared();
 	void CopyPlayers();                               // the positions, angles and speeds of the players
 	void SetShadowAngle();                                      // the heading of the direction at g_lightStack.currentPart
 };

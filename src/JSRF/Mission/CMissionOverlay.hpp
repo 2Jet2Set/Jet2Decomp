@@ -39,11 +39,11 @@ struct CMissionOverlay : CDrawBase {
 	OverlayMapObject  mapObjects[192]; // 0x14C, added by AddMapObject
 	UINT           mapObjectCnt;    // 0xD4C
 
-	CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x000FF230
-	virtual ~CMissionOverlay();                                              // 0x000FEC60, scalar deleting destructor 0x000FF370
-	virtual void Exec0Default();                                                        // 0x000FECC0
-	virtual void Exec1Default();                                                        // 0x000FEDB0
-	virtual void DrawListDefault(unsigned pass);                                     // 0x000FEDC0
+	CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CMissionOverlay();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned pass);
 
 	// Inline slots
 	void DrawListEvent         (unsigned pass) { DrawListDefault(pass); }

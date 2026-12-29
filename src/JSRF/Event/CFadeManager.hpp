@@ -13,10 +13,10 @@ struct CFadeManager : CDrawBase {
 	DWORD      m_dwCurrentColour;  // 0xBC
 	BOOL       m_bFadeOver;        // 0xC0, the colour is set, not fading
 
-	virtual ~CFadeManager();                          // 0x000243F0, scalar deleting destructor 0x000246E0
+	virtual ~CFadeManager();
 	void SetStartColour(DWORD packed);
 	void SetEndColour(DWORD packed, float fSpeed);
-	DWORD PackColour(float * colour);               // folded into PlayerCamera::PackColour (0x000A4CF0)
+	DWORD PackColour(float * colour);
 
 	void Exec0Default();
 	void DrawListDefault(unsigned);

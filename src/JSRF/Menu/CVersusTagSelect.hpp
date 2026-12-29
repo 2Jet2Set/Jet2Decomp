@@ -66,10 +66,10 @@ struct CVersusTagSelect : CActBase {
 	BYTE         highlightFading;               // 0x739, set while it goes down
 	BYTE         pad_0x73A[0x73C - 0x73A];
 
-	CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x001346F0
-	virtual ~CVersusTagSelect();                                              // 0x00134880, scalar deleting destructor 0x00134D50
-	virtual void Exec0Default();                                          // 0x00134F00
-	virtual void DrawListDefault(unsigned phase);                       // 0x00134B30
+	CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CVersusTagSelect();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	int  HasAllPads();
 	void ResetPicks();
@@ -100,7 +100,7 @@ struct CVersusTagSelect : CActBase {
 	void MakeTagSurfaces();
 	void ReleaseTagSurfaces();
 	void DrawSizeMarks(int player);
-	void PlayMenuSound(UINT soundId);   // the body is CCharacterGrid's, folded with it
+	void PlayMenuSound(UINT soundId);
 	void DrawPlayerBar(int player);
 	void DrawBackground();
 	void DrawMessageBox();

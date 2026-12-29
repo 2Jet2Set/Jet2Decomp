@@ -5,7 +5,7 @@ CPlacedEnemy and PlacedEnemyAnimations read. */
 
 #include <xtl.h>
 
-// Record of the table at 0x0021C270 (23 records, 0x14 bytes): the flags of a stage
+// Record of g_stageFlagRecords (0x14 bytes): the flags of a stage
 // in eFLAGLIST_RIDDLETAPE, read by the constructor of CPauseScreen and FillStageItems
 struct StageFlagRecord {
 	DWORD presentFlag;  // flag tested by the constructor

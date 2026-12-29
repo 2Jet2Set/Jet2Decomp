@@ -41,11 +41,11 @@ struct CManikin : CMissionComponent {
 	float               tagFraction; // 0x17C, how much of the tag is sprayed (UpdateTag), drawn on the model
 	float               tagOffset;         // 0x180
 
-	CManikin(CMissionObject * owner);                // 0x000E5FF0
-	virtual ~CManikin();                                   // 0x000E6100, scalar deleting destructor 0x000E68E0
-	virtual void Update();                                   // 0x000E6180
-	virtual void LateUpdate();                                         // 0x000E6900
-	virtual void Draw(unsigned phase);                   // 0x000E5450
+	CManikin(CMissionObject * owner);
+	virtual ~CManikin();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
 
 	// The states that g_manikinStateList lists by number
 	void Place();
@@ -67,7 +67,7 @@ struct CManikin : CMissionComponent {
 	void PlayLandSideBehind();
 	void PlayKnockSideAhead();
 	void PlayLandSideAhead();
-	// The turns that pick the state from the contact (0x000E6590)
+	// The turns that pick the state from the contact
 	void StartKnockAhead(ColliderResult * hit);
 	void StartKnockBehind(ColliderResult * hit);
 	void StartKnockSideBehind(ColliderResult * hit);
@@ -90,7 +90,7 @@ typedef void (CManikin::*ManikinState)();
 extern ManikinState g_manikinStateList[16];
 extern ManikinState g_manikinAnimationStates[13];
 
-// The factory (0x000E6820): makes the component of a mission object
+// The factory: makes the component of a mission object
 void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record);
 
 #endif

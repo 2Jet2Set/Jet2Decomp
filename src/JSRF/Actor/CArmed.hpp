@@ -20,11 +20,11 @@ Motion * NewAnimation(Motion * anim, UINT frames);
 struct CArmed : CSquadEnemy {
 	int armour;           // 0x3CC, 0 once a boosting player has knocked it off, set again by Reset
 
-	CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags); // 0x000D4590
-	virtual ~CArmed();                                       // 0x000D47B0, scalar deleting destructor 0x000D5150
-	virtual void Reset();                                       // 0x000D47D0
-	virtual void WaitForPlayer();                                     // 0x000D47F0
-	virtual void HandleContacts();                                       // 0x000D4860
+	CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CArmed();
+	virtual void Reset();
+	virtual void WaitForPlayer();
+	virtual void HandleContacts();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

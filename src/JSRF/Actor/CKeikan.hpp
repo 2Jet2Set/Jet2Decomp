@@ -16,8 +16,8 @@ struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
 struct CKeikan : CSquadEnemy {
-	CKeikan(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags); // 0x000E1C10
-	virtual ~CKeikan();                                       // 0x000E1E20, scalar deleting destructor 0x000E2050
+	CKeikan(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CKeikan();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

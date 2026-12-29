@@ -17,10 +17,10 @@ struct CGridLabel : CActBase {
 	D3DVECTOR *      playerPositions;     // FileGet(eFILETYPE_GARAGE, 1, 4, 2): positions
 	D3DVECTOR        position;     // 0x5C
 
-	CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cursorId);   // 0x00119F70
-	virtual ~CGridLabel();                                       // 0x0011A020, scalar deleting destructor 0x0011A1F0
-	virtual void Exec0Default();                                   // 0x0011A030
-	virtual void DrawListDefault(unsigned phase);                // 0x0011A070
+	CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cursorId);
+	virtual ~CGridLabel();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 };
 
 #endif

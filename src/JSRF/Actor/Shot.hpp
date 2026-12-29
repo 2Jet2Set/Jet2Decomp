@@ -30,46 +30,43 @@ struct CShot : CActBase {
 	ColliderCylinder * cylinder; // 0xFC, the collider of the query (from CSysColiManager::createColliderCylinder)
 
 	CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual ~CShot();                                       // 0x000C4E50, scalar deleting destructor 0x000C57E0
-	virtual void Exec0Default();                           // 0x000C4EB0
-	virtual void Exec1Default();                           // 0x000C5040
-	virtual void DrawListDefault(unsigned phase);        // 0x000C5170
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CShot();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 	virtual void Advance() {}
 	virtual void OnHit() {}
 	virtual void DrawModel() {}
 };
 
-// The derived classes add no members (0x100 bytes). Their inline slots are
-// folded by the linker where identical: 0x000C55F0 (slot 0x40 of 0x1CDEB0,
-// 0x1CDF00 and 0x1CDFA0), 0x000C5380 (slot 0x44 of 0x1CDEB0 and 0x1CDF00) and
-// 0x000C5270 (slot 0x48 of all four).
+// The derived classes add no members.
 struct CRifleShot : CShot {
 	CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual void Advance();
 	virtual void OnHit();
-	virtual void DrawModel();   // 0x000C5270
+	virtual void DrawModel();
 };
 
 struct CHeliShot : CShot {
 	CHeliShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual void Advance();
-	virtual void OnHit();   // 0x000C5380
+	virtual void OnHit();
 	virtual void DrawModel();
 };
 
 struct CTankShell : CShot {
 	CTankShell(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual void Advance();   // 0x000C5490
-	virtual void OnHit();   // 0x000C54B0
+	virtual void Advance();
+	virtual void OnHit();
 	virtual void DrawModel();
 };
 
 struct CHayashiShot : CShot {
 	CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual void Advance();   // 0x000C55F0
-	virtual void OnHit();   // 0x000C5610
+	virtual void Advance();
+	virtual void OnHit();
 	virtual void DrawModel();
 };
 

@@ -59,19 +59,19 @@ struct CPointWalker : CMissionComponent {
 	WalkPoint *     points;     // 0x70
 	PointWalkerState * states;     // 0x74
 
-	virtual void  Update();                                // 0x000CD1E0
-	virtual void  LateUpdate();                                      // 0x000CD200
-	virtual void  PlaceAtStart();                          // 0x000CD210
-	virtual void  WaitForPlayer();                         // 0x000CD800
-	virtual void  Patrol();                                // 0x000CD850
+	virtual void  Update();
+	virtual void  LateUpdate();
+	virtual void  PlaceAtStart();
+	virtual void  WaitForPlayer();
+	virtual void  Patrol();
 	virtual void  UpdatePose() = 0;
 	virtual void  UpdateContacts() = 0;
-	virtual float WalkTowardPoint();                                // 0x000CD440
-	virtual float WalkTowardPointXZ();                                // 0x000CD4F0
-	virtual BOOL  TurnTowardPoint(int * angles, float distance, float * direction);  // 0x000CD390
+	virtual float WalkTowardPoint();
+	virtual float WalkTowardPointXZ();
+	virtual BOOL  TurnTowardPoint(int * angles, float distance, float * direction);
 
-	CPointWalker();                                          // 0x000CD7D0
-	virtual ~CPointWalker();                                 // empty, folded into 0x000E7EB0; scalar deleting destructor 0x000CD890
+	CPointWalker();
+	virtual ~CPointWalker();                                 // empty
 
 	void AdjustSpeed(float limit);
 	void ChooseWalkDirection();

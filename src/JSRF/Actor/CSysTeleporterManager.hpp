@@ -40,7 +40,6 @@ struct CSysTeleporterManager {
 	void freeTeleporter(Teleporter * teleporter);
 	// Makes a teleporter from the mission bin record (0x60 bytes); called by CMission::runNonblockingCmd
 	Teleporter * AddTeleporter(TeleporterSource * source);
-	// The body is CSysPortalManager::SetMemberLine's, folded with it
 	void SetMemberLine(TeleporterMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 
 };

@@ -17,7 +17,7 @@ int IsFadeOver();
 #include "../Mission/CProgress.hpp"
 extern CProgress * g_lpProgress;
 
-// Quad objects and vertices of the ending pictures (0x00072760 draws them)
+// Quad objects and vertices of the ending pictures (CEndingPictures::DrawListDefault draws them)
 extern MenuVertex g_endingPictureVertices[10][4]; // one quad per picture
 extern MenuVertex g_endingFadeVertices[2];     // the full screen fade
 extern CQuadBatch * g_endingPictureQuads[10];    // the ten pictures

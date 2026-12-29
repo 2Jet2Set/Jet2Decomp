@@ -86,15 +86,15 @@ struct CTank : CPointWalker {
 	int                      gunSound;          // 0x3C0, a sound of the driver's gun
 	int                      secondGunSound;    // 0x3C4, a sound of the driver's gun
 
-	CTank(CMissionObject * owner);         // 0x000EDC30
-	virtual ~CTank();                            // 0x000EF940, scalar deleting destructor 0x000F0670
-	virtual void Draw(unsigned phase);            // 0x000EDF40
-	virtual void DrawFreezeCam(unsigned phase);              // 0x000EE220
-	virtual void PlaceAtStart();                      // 0x000EE4C0
-	virtual void WaitForPlayer();                     // 0x000EE5A0
-	virtual void Patrol();                            // 0x000EE600
-	virtual void UpdatePose();                               // 0x000EFB20
-	virtual void UpdateContacts();                          // 0x000EFFF0
+	CTank(CMissionObject * owner);
+	virtual ~CTank();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer();
+	virtual void Patrol();
+	virtual void UpdatePose();
+	virtual void UpdateContacts();
 
 	// States, by number in g_tankStates (the first three are the slots above)
 	void WatchPlayer();
@@ -103,7 +103,7 @@ struct CTank : CPointWalker {
 	void RiseOut();
 	void TurnDriverToPlayer();
 	void FinishFall();
-	void EmptyState() {}                              // the empty states 9 to 11, folded into 0x00011C90
+	void EmptyState() {}                              // the empty states 9 to 11
 	// The stages, from entry 11
 	void StartCannon();
 	void FireCannon();

@@ -22,9 +22,9 @@ struct CStage : CActBase {
 	virtual ~CStage();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
-	virtual void DrawListEvent(unsigned);           // inline, folded into 0x000B3DE0
-	virtual void DrawListFreezeCam(unsigned);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned);  // inline, folded into 0x000B3DE0
+	virtual void DrawListEvent(unsigned);
+	virtual void DrawListFreezeCam(unsigned);
+	virtual void DrawListUncoveredPause(unsigned);
 };
 
 #endif

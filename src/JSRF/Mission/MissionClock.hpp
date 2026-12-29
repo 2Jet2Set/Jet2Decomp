@@ -38,10 +38,10 @@ struct CMissionClock : CActBase {
 	eACTID          ownerId;        // 0x16C, constructor argument 7
 	int             player;         // 0x170, the owner's viewport (CMissionWindow::GetViewportIndex)
 
-	CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD frames, int kind, DWORD wholeSeconds, eACTID ownerId, DWORD flags);   // 0x0010E8F0
-	virtual ~CMissionClock();                  // 0x0010EAB0, scalar deleting destructor 0x0010F4E0
-	virtual void Exec0Default();                                   // 0x0010EB10
-	virtual void DrawListDefault(unsigned phase);                // 0x0010EC10
+	CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD frames, int kind, DWORD wholeSeconds, eACTID ownerId, DWORD flags);
+	virtual ~CMissionClock();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }
@@ -53,7 +53,7 @@ struct CMissionClock : CActBase {
 	void SetTimeFromCounter();
 };
 
-// The method that sets the time, by kind (0x0010F3F0 for 0, 1 and 4-6, 0x0010F410 for 2 and 3)
+// The method that sets the time, by kind: SetTimeFromTotal for 0, 1 and 4 to 6, SetTimeFromCounter for 2 and 3
 extern void (CMissionClock::* g_missionClockMethods[7])();
 
 // Hides (hidden) or shows the clock

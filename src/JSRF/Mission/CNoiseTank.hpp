@@ -43,10 +43,10 @@ struct CNoiseTank : CActBase, CMissionMember {
 	int                 pointId;    // 0xFC
 	int                 releasePoint;        // 0x100
 
-	CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseTankRecord * record, UINT index);   // 0x000E7A60
-	virtual ~CNoiseTank();                                       // 0x000E76F0, scalar deleting destructor 0x000E7C80
-	virtual void Exec0Default();                                   // 0x000E7770
-	virtual void Exec1Default();                                   // 0x000E7CA0
+	CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseTankRecord * record, UINT index);
+	virtual ~CNoiseTank();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
 
 	void DrawMember();
 	void WaitUntilOutOfView();
@@ -64,9 +64,8 @@ extern NoiseTankState g_noiseTankStates[];
 struct CNoiseTankDrawer : CMissionComponent {
 	virtual void Update() {}
 	virtual void LateUpdate() {}
-	virtual void Draw(unsigned phase);                 // 0x000E7A00
-	virtual void DrawFreezeCam(unsigned phase);                   // inline, folded into 0x000AEE80
-	// No destructor of its own: the compiler's is 0x000E7EB0, the scalar deleting destructor is folded into 0x000CD890
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
 };
 
 // The sound for an event of the owner (stored in it by the factory)

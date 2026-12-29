@@ -17,8 +17,8 @@ struct CarryEntry {
 };
 
 struct CCarriedBall {
-	DWORD          active;          // 0x04, set by Activate, read by the folded getter at 0x000149D0
-	int            state;           // 0x08, 2: carried by a player; read by the folded getter at 0x000149E0
+	DWORD          active;          // 0x04, set by Activate, read by IsActive
+	int            state;           // 0x08, 2: carried by a player; read by GetState
 	D3DVECTOR      position;        // 0x0C, where the object is
 	int            unused_0x18;       // 0x18, -1 after the reset, never read
 	UINT           controllerIndex; // 0x1C, of the carrier

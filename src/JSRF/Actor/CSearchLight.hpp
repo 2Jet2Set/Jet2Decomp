@@ -41,12 +41,12 @@ struct CLightBeams : CMissionComponent {
 	CQuadBatch * buffer;     // 0x30
 	BYTE              pad_0x34[8];
 
-	CLightBeams();                                             // 0x000E5380
+	CLightBeams();
 	virtual void Update() {}
 	virtual void LateUpdate() {}
-	virtual void Draw(unsigned phase);                 // 0x000E5030
-	virtual void DrawFreezeCam(unsigned phase);                   // inline, folded into 0x000AEE80
-	virtual ~CLightBeams();                                    // 0x000E53D0, scalar deleting destructor 0x000E5430
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual ~CLightBeams();
 };
 
 struct CSearchLight : CActBase, CMissionMember {
@@ -84,13 +84,13 @@ struct CSearchLight : CActBase, CMissionMember {
 	int                      turnSound;          // 0x224
 	int                      gunSound;       // 0x228
 
-	CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PathRecord * record);   // 0x000E45D0
-	virtual ~CSearchLight();                                       // 0x000E3830, scalar deleting destructor 0x000E48F0
-	virtual void Exec0Default();                                   // 0x000E4910
-	virtual void Exec1Default();                                   // 0x000E4F10
-	virtual void DrawListDefault(unsigned phase);                // 0x000E3930
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000E3BB0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PathRecord * record);
+	virtual ~CSearchLight();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void EnterAimAtPlayer();
 	void EnterSweep();
@@ -104,7 +104,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	void TraceBeam();
 
 	// Not virtual
-	void StayFinished();                                     // the empty state 5, folded into 0x00011C90
+	void StayFinished();                                     // the empty state 5
 };
 
 // The state functions of the members, by state number (filled at start-up)

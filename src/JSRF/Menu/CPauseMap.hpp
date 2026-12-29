@@ -31,11 +31,11 @@ struct CPauseMap : CDrawBase {
 	int               pathIndex;     // 0x18C
 	D3DVECTOR *       path;          // 0x190, FileGet(eFILETYPE_MAP, file, 3, variant + 1)
 
-	CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00114250
-	virtual ~CPauseMap();                                       // 0x00113C40, scalar deleting destructor 0x001145D0
-	virtual void Exec0Default();                                   // 0x00113CD0, shared by three panels
-	virtual void Exec0CoveredPause();                              // 0x001145F0
-	virtual void DrawListCoveredPause(unsigned phase);           // 0x00114A80
+	CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CPauseMap();
+	virtual void Exec0Default();                                   // shared by three panels
+	virtual void Exec0CoveredPause();
+	virtual void DrawListCoveredPause(unsigned phase);
 
 	// Inline slots (the events and the frozen camera call Exec0Default; the frozen camera draws nothing)
 	void Exec0Event();

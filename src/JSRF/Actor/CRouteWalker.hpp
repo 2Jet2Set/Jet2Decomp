@@ -67,22 +67,22 @@ struct CRouteWalker : CRouteWalkerBase {
 	D3DVECTOR        center;      // 0xF8
 	float            radius;      // 0x104
 
-	CRouteWalker();                                                // 0x000CC620
-	virtual ~CRouteWalker();                                       // 0x000CC680, scalar deleting destructor 0x000CD030
-	virtual void Update();                                       // 0x000CC6E0
-	virtual void LateUpdate();                                             // 0x000CD050
-	virtual void PlaceAtStart();                                       // 0x000CBCD0
-	virtual void WaitForPlayer();                                     // 0x000CBD90
-	virtual void LocateInGraph();                                       // 0x000CBE60
-	virtual void SlowAndWait();                                       // 0x000CBF20
-	virtual void PatrolRoute();                                       // 0x000CC910
-	virtual void WalkToTarget();                                        // 0x000CD060
-	virtual void ApproachTarget();                                       // 0x000CD140
-	virtual void ChasePlayer();                                       // 0x000CD1A0
-	virtual void EndChase();                                       // 0x000CBF90
-	virtual void StartLeaving();                                         // 0x000CBFC0
-	virtual void Leave();                                             // 0x000CCA40
-	virtual void WaitIdle();                                       // 0x000CC020
+	CRouteWalker();
+	virtual ~CRouteWalker();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer();
+	virtual void LocateInGraph();
+	virtual void SlowAndWait();
+	virtual void PatrolRoute();
+	virtual void WalkToTarget();
+	virtual void ApproachTarget();
+	virtual void ChasePlayer();
+	virtual void EndChase();
+	virtual void StartLeaving();
+	virtual void Leave();
+	virtual void WaitIdle();
 
 	// Not virtual
 	BOOL  WalkRoute();

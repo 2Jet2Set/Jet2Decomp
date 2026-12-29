@@ -70,15 +70,15 @@ struct CAnimatedStageObject : CActBase {
 	ObjectCollisionEntry collisionEntry;     // registered each frame with CSysColiManager
 
 	CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
-	virtual ~CAnimatedStageObject();                               // 0x000B0190
-	virtual void Exec0Default();                           // 0x000B0210
-	virtual void Exec1Default();                           // 0x000B0600
-	virtual void DrawListDefault(unsigned phase);        // 0x000B06E0
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CAnimatedStageObject();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 #endif

@@ -10,8 +10,7 @@ from 0xE8, derived from CPointWalker.
 
 #include "CBenz.hpp" // CBenz, CPointWalker, WalkPoint, SegmentHits, FindHitWithFlags
 
-// The sound callback that the factory stores in the owner (0x000E7EC0), the
-// counterpart of PlayBenzSound
+// The sound callback that the factory stores in the owner, the counterpart of PlayBenzSound
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position);
 
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
@@ -47,28 +46,28 @@ struct CPatcar : CPointWalker {
 	int                     sound;         // 0x2CC
 	int                     cornerSounds[4];      // 0x2D0
 
-	CPatcar(CMissionObject * owner);                 // 0x000E7F50
-	virtual ~CPatcar();                                    // 0x000E8170, scalar deleting destructor 0x000E91E0
-	virtual void Draw(unsigned phase);                    // 0x000E8280
-	virtual void DrawFreezeCam(unsigned phase);                      // 0x000E8500
-	virtual void PlaceAtStart();                              // 0x000E86F0
-	virtual void WaitForPlayer();                             // folded into 0x000D6A00
-	virtual void Patrol();                                    // folded into 0x000D7950
-	virtual void UpdatePose();                                       // 0x000E9200
-	virtual void UpdateContacts();                                  // 0x000E92B0
+	CPatcar(CMissionObject * owner);
+	virtual ~CPatcar();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer();
+	virtual void Patrol();
+	virtual void UpdatePose();
+	virtual void UpdateContacts();
 
 	void SlideAway();
 	void BlowUp();
-	void Remove();                                              // folded into 0x000D6C50
+	void Remove();
 	void QueueCollision();
 	void SettleCorners();
-	void WalkToPlayer();                                        // 0x000E90A0
-	BOOL IsPlayerNearRoute(BOOL updateIndex);                   // folded into 0x000D7540
+	void WalkToPlayer();
+	BOOL IsPlayerNearRoute(BOOL updateIndex);
 	void ChasePlayer();
 	void BlendAnimations();
 };
 
-// The factory (0x000E9150): makes the object for a mission object
+// The factory: makes the object for a mission object
 void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record);
 
 #endif

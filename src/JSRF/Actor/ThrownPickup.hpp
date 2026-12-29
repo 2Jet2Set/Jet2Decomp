@@ -36,8 +36,8 @@ struct CThrownPickup : CActBase {
 	float          radius;      // 0xCC
 
 	CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * velocity, DWORD type);
-	virtual void Exec0Default();  // 0x000C6A90
-	virtual void Exec1Default();  // 0x000C6B50
+	virtual void Exec0Default();
+	virtual void Exec1Default();
 
 	void PlaceQueryBox();
 	void Bounce();

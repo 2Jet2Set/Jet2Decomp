@@ -30,10 +30,10 @@ struct CCountdown : CActBase {
 	int                state;          // 0xB0, 0 starts, 1 waits for the voice line, 2 shows, 3 waits, 4 fades out, 5 ends
 	UINT               counter;        // 0xB4
 
-	CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mode, UINT flags);   // 0x0010E120
-	virtual ~CCountdown();                                         // 0x0010E2C0, scalar deleting destructor 0x0010E8D0
-	virtual void Exec0Default();                                   // 0x0010E2D0
-	virtual void DrawListDefault(unsigned phase);                // 0x0010E750
+	CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mode, UINT flags);
+	virtual ~CCountdown();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the other states do nothing, except that the uncovered pause runs the default ones)
 	void Exec0UncoveredPause();

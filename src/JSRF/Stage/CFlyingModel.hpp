@@ -72,15 +72,15 @@ struct CFlyingModel : CActBase {
 	void *           buffer;        // 0x18C, freed by the destructor
 	DWORD            unused_0x190[5]; // 0x190
 
-	CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int type, int modelKind, float throwAngle);   // 0x00100F40
-	virtual ~CFlyingModel();                                       // 0x00101100, scalar deleting destructor 0x00101BC0
-	virtual void Exec0Default();                                   // 0x00101180
-	virtual void Exec1Default();                                   // 0x00101190
-	virtual void DrawListDefault(unsigned phase);                // 0x001011A0
+	CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int type, int modelKind, float throwAngle);
+	virtual ~CFlyingModel();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// The base bodies do nothing in the other states; the slots 4-15 are not overridden
 
-	void Nop0Arg() {}     // Exec1 of type 0 (folded with 0x00011C90)
+	void Nop0Arg() {}     // Exec1 of type 0
 	void AllocCurvePoints();
 	void LaunchFromPlayer();
 	void MoveAlongCurve();

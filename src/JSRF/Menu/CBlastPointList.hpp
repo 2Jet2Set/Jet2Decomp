@@ -25,20 +25,20 @@ struct CBlastPoint {
 	CBlastPoint *  next; // 0x1C
 
 	CBlastPoint(D3DVECTOR * place);
-	virtual void WaitForPlayer();                      // 0x000DAA70
-	virtual void CountDown();                          // 0x000DAAB0
-	virtual void Explode();                            // 0x000DAAE0
-	virtual void Finish();                             // 0x000DAB00
-	virtual ~CBlastPoint();                        // scalar deleting destructor 0x000DAC00
-	virtual void UpdateState();                             // 0x000DAA40
+	virtual void WaitForPlayer();
+	virtual void CountDown();
+	virtual void Explode();
+	virtual void Finish();
+	virtual ~CBlastPoint();
+	virtual void UpdateState();
 };
 
 struct CBlastPointList : CActBase {
 	CBlastPoint * first; // 0x44
 
-	CBlastPointList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MissionRecord * record); // 0x000DAB10
-	virtual ~CBlastPointList();                        // 0x000DA940, scalar deleting destructor 0x000DABE0
-	virtual void Exec0Default();                         // 0x000DA9B0
+	CBlastPointList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MissionRecord * record);
+	virtual ~CBlastPointList();
+	virtual void Exec0Default();
 };
 
 // Makes the list of places of a record

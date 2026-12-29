@@ -24,10 +24,8 @@ and the helper object that its factory makes with it.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// The object whose four states are at 0x000DF1F0-0x000DF2E0: a point that is
-// shown by a scale (0 to 1) and follows the player's place. Its table is at
-// 0x00217AA8 (entries 34 to 37 of g_hayashiStates) and its class is not known (no
-// vtable or constructor is in this object); the name is its first state.
+// A point that is shown by a scale (0 to 1) and follows the player's place. Its four states are the entries 34 to 37
+// of g_hayashiStates; the original's class is not known.
 struct CPlayerPoint : CActBase {
 	int       state;      // 0x44
 	BYTE      pad_0x48[8];
@@ -93,22 +91,22 @@ struct CHayashi : CRouteWalker {
 	int                  releasePoint;        // 0x2D4
 	BYTE                 pad_0x2D8[4];
 
-	CHayashi(CMissionObject * owner);          // 0x000DCBC0
-	virtual ~CHayashi();                             // 0x000DCDD0, scalar deleting destructor 0x000DE030
-	virtual void Update();                             // 0x000DE8A0
-	virtual void LateUpdate();                                   // 0x000DCE90
-	virtual void Draw(unsigned phase);             // 0x000DCFF0
-	virtual void DrawFreezeCam(unsigned phase);               // 0x000DD370
-	virtual void PlaceAtStart();                             // 0x000DD670
-	virtual void WaitForPlayer();                           // 0x000DD7A0
-	virtual void LocateInGraph();                             // 0x000DE9E0
-	virtual void PatrolRoute();                             // 0x000DEBB0
-	virtual void WalkToTarget();                              // 0x000DEC50
-	virtual void ApproachTarget();                             // 0x000DECD0
-	virtual void ChasePlayer();                             // 0x000DEE50
-	virtual void EndChase();                             // 0x000DF070
-	virtual void StartLeaving();                               // 0x000DD830
-	virtual void Leave();                                   // 0x000DD8A0
+	CHayashi(CMissionObject * owner);
+	virtual ~CHayashi();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer();
+	virtual void LocateInGraph();
+	virtual void PatrolRoute();
+	virtual void WalkToTarget();
+	virtual void ApproachTarget();
+	virtual void ChasePlayer();
+	virtual void EndChase();
+	virtual void StartLeaving();
+	virtual void Leave();
 
 	// States, by number in g_hayashiStates (the ones in this object's first part)
 	void LandForward();
@@ -125,7 +123,7 @@ struct CHayashi : CRouteWalker {
 	void FlyLeft();
 	void StartFatalFall();
 	void FatalFall();
-	void PlayNothing() {}                              // the empty animation 2, folded into 0x00011C90
+	void PlayNothing() {}                              // the empty animation 2
 	void WaitAtPost();
 	void ReturnToGraph();
 	void AimAtPlayer();
@@ -176,13 +174,11 @@ struct CHayashi : CRouteWalker {
 	void slide();
 };
 
-// The state functions by state number (66 entries, 0x00217A20; the ones that
-// are not in this object's first part are thunks of the base or functions of
-// the part after 0x000DEB3F)
+// The state functions by state number, and the animations by theirs
 extern HayashiState g_hayashiStates[38];
 extern HayashiState g_hayashiAnimations[28];
 
-// The place in the model that a thrown object starts from (0x00217A10)
+// The place in the model that a thrown object starts from
 extern D3DVECTOR g_shotOffset;
 
 // The helper object made with the machine (0x1C bytes, vtable 0x001CDDCC)

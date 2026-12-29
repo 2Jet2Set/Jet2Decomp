@@ -12,7 +12,7 @@ cells of the character table, and the previous, the current and the next charact
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
-// One of the 24 cells (0x20 bytes) at +0xE4, copied from the table at 0x00225110
+// One of the 24 cells (0x20 bytes), copied from g_charSelectCells
 struct CharSelectCell {
 	int   id;           // 0x00, the portrait: index into g_portraitCharIds and the sprites
 	DWORD unused_0x04;
@@ -42,8 +42,7 @@ struct CCharacterSelectOverlay : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }

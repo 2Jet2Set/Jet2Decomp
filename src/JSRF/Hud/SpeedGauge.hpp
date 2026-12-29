@@ -8,7 +8,7 @@ CSpeedGauge, the speed in a player's window: a bar that fills up and goes from b
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
 
-// Truncates to an int (cdecl, 0x0014C6A0)
+// Truncates to an int (cdecl)
 int __cdecl tint(float x);
 
 // Cells of the second table of parts (x, y, glyph, width, height; 32 bytes each): 0 and 6 are used
@@ -24,10 +24,10 @@ struct CSpeedGauge : CActBase {
 	float           maximum;        // 0x1D4, owner's GetPlayerWord(2)
 	eACTID          ownerId;        // 0x1D8, constructor argument 4
 
-	CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId); // 0x0010CF70
-	virtual ~CSpeedGauge();                                    // 0x0010D300, scalar deleting destructor 0x0010D800
-	virtual void Exec0Default();                                   // 0x0010D380
-	virtual void DrawListDefault(unsigned phase);                // 0x0010D480
+	CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CSpeedGauge();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

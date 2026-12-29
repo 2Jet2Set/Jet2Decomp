@@ -33,10 +33,10 @@ struct CRacePlace : CActBase {
 	int             alpha;          // 0x128, 0xFF
 	eACTID          ownerId;        // 0x12C, constructor argument 4
 
-	CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);          // 0x00102920
-	virtual ~CRacePlace();                                              // 0x00102B90, scalar deleting destructor 0x00103020
-	virtual void Exec0Default();                                   // 0x00102BF0
-	virtual void DrawListDefault(unsigned phase);                // 0x00102DB0
+	CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CRacePlace();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

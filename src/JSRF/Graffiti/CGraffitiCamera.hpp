@@ -14,9 +14,9 @@ struct CGraffitiCamera : CDrawBase {
 	D3DVECTOR farTarget;
 	BYTE      pad_0x11C[0x138 - 0x11C]; // the graffiti menu allocates 0x138 bytes
 
-	CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00120370
-	virtual ~CGraffitiCamera();                                              // 0x00120170, scalar deleting destructor 0x00120400
-	virtual void DrawListDefault(unsigned phase);                       // 0x00120180
+	CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CGraffitiCamera();
+	virtual void DrawListDefault(unsigned phase);
 
 	void SetFarViewCamera();
 };

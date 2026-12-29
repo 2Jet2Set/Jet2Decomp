@@ -30,9 +30,7 @@ float __cdecl    fmax(float a, float b);
 eACTID MakeWindow(CActBase * parent);
 void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
 
-// Camera presets: an eye offset and a field of view (0x2153A0), the
-// eye and target offsets of the lock-on and graffiti cameras (0x2153E8,
-// 0x00215400) and the camera offsets of the modes (0x2153DC to 0x21543C)
+// The camera's presets: fields of view, and the offsets of eye and target from the player by mode
 extern D3DVECTOR g_wallrideEyeOffset;
 extern UINT      g_wallrideFov;
 extern UINT      g_cameraFov;
@@ -47,8 +45,7 @@ extern D3DVECTOR g_halfpipeAirTargetOffset;
 extern D3DVECTOR g_handplantEyeOffset;
 extern D3DVECTOR g_handplantTargetOffset;
 
-// A screen vertex of the fade quad (0x1C bytes); the camera keeps four at
-// 0x00215458 and six 16-bit indices at 0x00215528
+// A screen vertex of the fade quad (0x1C bytes)
 struct BoostQuadVertex {
 	float x;
 	float y;
@@ -64,8 +61,7 @@ extern WORD             g_boostQuadIndices[6];
 // Viewports by the number of player cameras (GetGlobal 12) and screen
 extern D3DRECT g_viewportsByPlayerCount[5][4];
 
-// Camera mode functions: run when a mode is entered (0x00215534), each
-// Exec0Default (0x00215570) and each Exec1Default (cameraModeFunctions)
+// The functions of the camera's modes: run when a mode is entered, in each Exec0Default and in each Exec1Default
 typedef void (PlayerCamera::*PlayerCameraModeFunc)();
 extern PlayerCameraModeFunc g_modeEnterFunctions[15];
 extern PlayerCameraModeFunc g_modeExec0Functions[15];

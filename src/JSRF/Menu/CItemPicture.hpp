@@ -30,9 +30,9 @@ struct CItemPicture : CActBase {
 	eACTID      ownerId;     // 0xB4
 
 	CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
-	virtual ~CItemPicture();                                         // 0x00109B60, scalar deleting destructor 0x0010A0C0
-	virtual void Exec0Default();                                   // 0x0010A0E0
-	virtual void DrawListDefault(unsigned phase);                // 0x00109B70
+	virtual ~CItemPicture();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

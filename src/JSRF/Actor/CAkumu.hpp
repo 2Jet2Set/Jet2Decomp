@@ -85,12 +85,12 @@ struct CAkumu : CMissionComponent {
 	int                 soundHandle;    // 0x138
 	UINT                tagStage;    // 0x13C
 
-	CAkumu(CMissionObject * owner);              // 0x000CE9D0
-	virtual ~CAkumu();                                 // 0x000CEC70, scalar deleting destructor 0x000CFA70
-	virtual void Update();                                 // 0x000CED90
-	virtual void LateUpdate();                                       // 0x000CDAC0
-	virtual void Draw(unsigned phase);                       // 0x000CDCF0
-	virtual void DrawFreezeCam(unsigned phase);                         // 0x000CDE90
+	CAkumu(CMissionObject * owner);
+	virtual ~CAkumu();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
 
 	// States (g_akumuStates)
 	void Start();

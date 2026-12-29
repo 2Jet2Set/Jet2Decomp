@@ -19,9 +19,7 @@ runs the four effects/animations of the model of the object with the vtable
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-// What the state machine reads of the object with the vtable 0x001CF02C (made
-// together with it by the factory 0x000F1FC0, CTrain defines the rest)
-
+// The state machine of a train, made together with its CTrain by MakeTrain
 struct CTrainMachine : CAttackMachine {
 	CMissionObject *   owner; // 0x04
 	int              state;       // 0x08
@@ -41,9 +39,9 @@ struct CTrainMachine : CAttackMachine {
 	int              ribbonSounds[4]; // 0x94
 	int              gunSounds[2]; // 0xA4
 
-	CTrainMachine(CMissionObject * owner);                 // 0x000F2710
-	virtual ~CTrainMachine();                                    // 0x000F2770, scalar deleting destructor 0x000F2BF0
-	virtual void Exec0();                                    // 0x000F2C10
+	CTrainMachine(CMissionObject * owner);
+	virtual ~CTrainMachine();
+	virtual void Exec0();
 	virtual void Exec1() {}
 
 	void ChooseAttack();

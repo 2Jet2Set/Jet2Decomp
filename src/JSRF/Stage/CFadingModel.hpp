@@ -34,10 +34,10 @@ struct CFadingModel : CActBase {
 	int        handles[4];   // 0x98, the effects that follow the model
 
 	CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT kind);
-	virtual void Exec0Default();                           // 0x000C4670
-	virtual void DrawListDefault(unsigned phase);        // 0x000C47F0
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 // The action with vtable 0x001CDE20 (0xC0 bytes)
@@ -55,11 +55,11 @@ struct CKigurumiPiece : CActBase {
 	CollisionQuery query;      // 0x7C
 
 	CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading);
-	virtual void Exec0Default();                           // 0x000C4960
-	virtual void Exec1Default();                           // 0x000C4C60
-	virtual void DrawListDefault(unsigned phase);        // 0x000C4A10
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void BounceOff(void * hit, BOOL stage);
 };

@@ -27,10 +27,10 @@ struct CNumberPair : CActBase {
 	float           alpha;           // 0x134
 	eACTID          ownerId;         // 0x138, constructor argument 4
 
-	CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int first, int second);   // 0x00103D60
-	virtual ~CNumberPair();                                       // 0x00103F50, scalar deleting destructor 0x00104470
-	virtual void Exec0Default();                                   // 0x00103FB0
-	virtual void DrawListDefault(unsigned phase);                // 0x001040B0
+	CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int first, int second);
+	virtual ~CNumberPair();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

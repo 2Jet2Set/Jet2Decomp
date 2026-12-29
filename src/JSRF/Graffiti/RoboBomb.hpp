@@ -29,12 +29,12 @@ struct CRoboBomb : CActBase {
 	float           radius;      // 0xD8
 	float           speed;       // 0xDC
 
-	CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);      // 0x000EB290
-	virtual void Exec0Default();                                   // 0x000EB630
-	virtual void Exec1Default();                                   // 0x000EB740
-	virtual void DrawListDefault(unsigned phase);                // 0x000EB390
-	virtual void DrawListFreezeCam(unsigned phase);              // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CRoboBomb(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void PutQueryBox();
 	void MoveOutOfContact();

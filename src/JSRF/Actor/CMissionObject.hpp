@@ -56,8 +56,8 @@ struct CMissionMember {
 	CMissionMember * prev;      // 0x70
 	CMissionMember * next;      // 0x74
 
-	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index); // 0x000C6090, makes the member the first or the next of the list
-	virtual void RemoveFromOwner();                                                  // 0x000C60C0, takes the member out of the list
+	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index); // makes the member the first or the next of the list
+	virtual void RemoveFromOwner();                                                  // takes the member out of the list
 };
 
 // The mission object (vtable 0x001CDFF0, 0xEC bytes); only the fields that the
@@ -97,15 +97,15 @@ struct CMissionObject : CActBase {
 	int       (__cdecl * callback)(int event, D3DVECTOR * position); // 0xE8, the sound and event callback of the kind
 
 	CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
-	virtual ~CMissionObject();                       // 0x000C6150, scalar deleting destructor 0x000C6670
-	virtual void Exec0Default();                           // 0x000C58A0
-	virtual void Exec1Default();                           // 0x000C5910
-	virtual void DrawListDefault(unsigned phase);         // 0x000C5940
-	virtual void DrawListFreezeCam(unsigned phase);       // 0x000C5970
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CMissionObject();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	BOOL IsPlayerInRegion();
-	BOOL IsInRange(float distance);         // returns TRUE, folded into 0x00033800
+	BOOL IsInRange(float distance);         // returns TRUE
 	BOOL StartRoute();
 	int  UpdateRoute();
 	void CountDefeated(int count);

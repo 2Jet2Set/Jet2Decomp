@@ -28,13 +28,12 @@ struct CSaveSlots : CActBase {
 	UINT             state;        // 0x98, 0 and 1 start, 3 runs
 	DWORD            unused_0x9C;
 
-	CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int source);             // 0x0011DA60
-	virtual ~CSaveSlots();                                       // 0x0011DC20, scalar deleting destructor 0x0011E0E0
-	virtual void Exec0Default();                                   // 0x0011DC30
-	virtual void DrawListDefault(unsigned phase);                // 0x0011DD10
+	CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int source);
+	virtual ~CSaveSlots();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

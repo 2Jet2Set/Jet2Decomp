@@ -125,7 +125,7 @@ struct CSysTagManagerChild {
 	TagData                  bin;                    // 0x118, copy of the mission file's record
 };
 
-// The tag manager, global g_lpTagManager (0x002314B0, 0x820 bytes)
+// The tag manager, global g_lpTagManager (0x820 bytes)
 struct CSysTagManager {
 	UINT                     nextTagID;            // 0x04, starts at 1
 	CSysTagManagerChild *    byID[256];            // 0x08, chain heads by id & 0xFF
@@ -187,7 +187,7 @@ struct CStageObjectManager : CActBase {
 	// Deletes the cars of the CCarGroup with this action ID, unless it has no track
 	void   DeleteCarGroupCars(eACTID ActID);
 	// Makes a car for the CCarGroup with this action ID (CCarGroup::AddCar); 0 without one
-	void   SetDrawInEvents(BOOL newDrawInEvents);   // folded into 0x00023AB0
+	void   SetDrawInEvents(BOOL newDrawInEvents);
 	int    AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed);
 	// Makes a CCarGroup (CStageObjectManager) in the first free slot; returns its action ID or 0
 	int    AddCarSet(UINT id, int makeCars);
@@ -233,9 +233,9 @@ struct Tag : CActBase {
 	Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);
 	virtual ~Tag();
 
-	virtual void Exec0Default();                        // 0x0003FEC0
-	virtual void DrawListDefault(unsigned phase);       // 0x000402C0
-	virtual void DrawListEvent(unsigned phase);         // 0x00040300
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListEvent(unsigned phase);
 	virtual void DrawListFreezeCam(unsigned phase)      { DrawListDefault(phase); }
 	virtual void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 

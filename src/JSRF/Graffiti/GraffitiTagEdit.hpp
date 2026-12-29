@@ -48,7 +48,7 @@ extern BYTE g_cursorBlinkFrame;
 // Per tag size: the model shown when all parts of the second kind are selected
 extern int  g_allPartsModels[];
 
-// The buffers of the page that picks a graffiti (0x001244E0)
+// The buffers of the page that picks a graffiti
 extern WORD * g_tagBufferSS;
 extern WORD * g_tagBufferS;
 extern WORD * g_tagBufferM;

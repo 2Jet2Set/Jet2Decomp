@@ -32,11 +32,11 @@ struct CTextBoxTransmission : CMessageWindow {
 	UINT                nextFlagsLeft;  // 0xDC
 	int                 sound;          // 0xE0, the sound queued by playSound
 
-	CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft);    // 0x000FB870
-	virtual ~CTextBoxTransmission();                                        // 0x000FB300, scalar deleting destructor 0x000FB9D0
-	virtual void Exec0Default();                                   // 0x000FB9F0
-	virtual void DrawListDefault(unsigned phase);                // 0x000FB380
-	virtual void RequestEnd();                                   // slot 16, 0x000FB530
+	CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft);
+	virtual ~CTextBoxTransmission();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void RequestEnd();
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }

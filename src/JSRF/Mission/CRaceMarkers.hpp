@@ -18,7 +18,7 @@ length), laid out by the number of players. A relative of CPlayerBadges
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
 #include "../SharedTables.hpp"
 
-// The object at 0x001EB938: the player and the team of the ball
+// g_CarriedBall: the player and the team of the ball
 #include "../Player/CCarriedBall.hpp"
 // One marker (0x28 bytes)
 struct RaceMarker {
@@ -52,10 +52,10 @@ struct CRaceMarkers : CActBase {
 	int              carrierPlayer;  // 0x120, -1 none
 	int              carrierTeam;    // 0x124, -1 none
 
-	CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010ABD0
-	virtual ~CRaceMarkers();                  // 0x0010AF00, scalar deleting destructor 0x0010B720
-	virtual void Exec0Default();                                   // 0x0010AF10
-	virtual void DrawListDefault(unsigned phase);                // 0x0010B430
+	CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CRaceMarkers();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

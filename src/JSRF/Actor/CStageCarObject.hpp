@@ -65,14 +65,14 @@ struct CStageCarObject : CActBase {
 	ObjectCollisionEntry entry;        // 0x1B4, registered each frame
 
 	CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement, int stageID, int unused, int unused2);
-	virtual ~CStageCarObject();                               // 0x000BB710
-	virtual void Exec0Default();                           // 0x000BB7B0
-	virtual void DrawListDefault(unsigned phase);        // 0x000BBA40
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CStageCarObject();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 #endif

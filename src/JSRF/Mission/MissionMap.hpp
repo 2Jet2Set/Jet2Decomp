@@ -22,7 +22,6 @@ void FillPauseSummary(struct MissionStats * out);
 
 #include "CMissionMap.hpp"
 
-// The object at 0x001EB938
 #include "../Player/CCarriedBall.hpp"
 
 // The 0x1167 object: the panels below ask it for the current page

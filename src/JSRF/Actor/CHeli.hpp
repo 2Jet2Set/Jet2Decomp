@@ -69,16 +69,16 @@ struct CHeli : CPointWalker {
 	int                      gunSound;      // 0x130
 	int                      hitSound;      // 0x134
 
-	CHeli(CMissionObject * owner);          // 0x000E0440
-	virtual ~CHeli();                             // 0x000E05E0, scalar deleting destructor 0x000E1430
-	virtual void Draw(unsigned phase);             // 0x000E0710
-	virtual void DrawFreezeCam(unsigned phase);               // 0x000E08A0
-	virtual void PlaceAtStart();                       // 0x000E0A20
-	virtual void WaitForPlayer() {}                    // inline, folded into 0x00011C90
-	virtual void Patrol();                             // 0x000E1780
-	virtual void UpdatePose();                                // 0x000E1450
-	virtual void UpdateContacts();                           // 0x000E16F0
-	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);  // 0x000E1000
+	CHeli(CMissionObject * owner);
+	virtual ~CHeli();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer() {}
+	virtual void Patrol();
+	virtual void UpdatePose();
+	virtual void UpdateContacts();
+	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
 
 	// States, by number in g_heliStates (the first three are the virtual slots)
 	void FlyToPoint();
@@ -92,7 +92,7 @@ struct CHeli : CPointWalker {
 	void Rearm();
 
 	// Not virtual
-	void HoldFire();                               // the empty state 9, folded into 0x00011C90
+	void HoldFire();                               // the empty state 9
 	void AimGunAtPlayer();
 	BOOL IsPlayerNearOtherEnd();
 	BOOL TurnToStartHeading();

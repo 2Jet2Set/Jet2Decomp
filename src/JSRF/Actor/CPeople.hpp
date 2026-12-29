@@ -35,8 +35,7 @@ struct PeoplePathRecord {
 	Angles      angles;    // 0x08
 };
 
-// Tables of the effects (0x00215E90: a sound per kind; 0x00216008: a speed
-// per variant), and a float read by TurnToPathPoint
+// Tables of the effects (a sound per kind, a speed per variant), and a float read by TurnToPathPoint
 struct PeopleSound {
 	short unused_0x00;
 	short soundID;   // 0x02
@@ -59,23 +58,23 @@ struct CPeople;
 typedef void (CPeople::*PeopleState)();
 
 struct CPeople {
-	virtual void Place();                          // state 0: sets the object up, 0x000C2630
-	virtual void WaitUnseen();                     // state 1, 0x000C2700
-	virtual void Walk();                           // state 2, 0x000C3800
-	virtual void Stand();                          // state 3, 0x000C30C0
-	virtual void PlayToEnd();                      // state 4, 0x000C3100
-	virtual void StartFleeing();                   // state 5, 0x000C3140
-	virtual void Flee();                           // state 6, 0x000C31B0
-	virtual void PlayLanding();                    // state 7, 0x000C3350
-	virtual void StayLanded();                     // state 8, 0x000C33C0
-	virtual ~CPeople();                                      // 0x000C2470, the scalar deleting destructor is 0x000C2FC0
-	virtual void Update();                         // 0x000C2480
-	virtual void TryFlee();                          // 0x000C36F0
-	virtual void Draw();                         // 0x000C2FE0
-	virtual void DrawFaded();                         // 0x000C2500
-	virtual void DrawShadow();                               // 0x000C2560
-	virtual void DrawOutline();                                  // 0x000C25D0
-	virtual BOOL IsPlayerComing();                      // 0x000C2AA0
+	virtual void Place();                          // state 0: sets the object up
+	virtual void WaitUnseen();                     // state 1
+	virtual void Walk();                           // state 2
+	virtual void Stand();                          // state 3
+	virtual void PlayToEnd();                      // state 4
+	virtual void StartFleeing();                   // state 5
+	virtual void Flee();                           // state 6
+	virtual void PlayLanding();                    // state 7
+	virtual void StayLanded();                     // state 8
+	virtual ~CPeople();
+	virtual void Update();
+	virtual void TryFlee();
+	virtual void Draw();
+	virtual void DrawFaded();
+	virtual void DrawShadow();
+	virtual void DrawOutline();
+	virtual BOOL IsPlayerComing();
 
 	D3DVECTOR        position;      // 0x04
 	D3DVECTOR        target;        // 0x10, where the object goes
@@ -104,7 +103,7 @@ struct CPeople {
 	CollisionQuery   query;         // 0x84
 	CPeople *   next;                       // 0xC8, the list of CPeopleList
 
-	CPeople(BYTE * record);                                                      // 0x000C2420
+	CPeople(BYTE * record);
 	void QueryCollisions();
 	void AlignToStageHit(SegmentStageHit * hit);
 	void AlignToObjectHit(SegmentObjectHit * hit);
@@ -121,18 +120,18 @@ extern PeopleState g_peopleStates[9];
 struct CPeopleBird : CPeople {
 	int handle;                                                          // 0xCC, in the effect manager
 
-	CPeopleBird(BYTE * record);                                                    // 0x000C2010
-	virtual ~CPeopleBird();                                                        // 0x000C2030
-	virtual void StartFleeing();                                       // 0x000C20D0
-	virtual void Flee();                                               // 0x000C21B0
-	virtual void TryFlee();                                              // 0x000C20A0
-	virtual void DrawShadow() {}                                                 // inline, folded into 0x00011C90
-	virtual void DrawOutline() {}                                                    // inline, folded into 0x00011C90
-	virtual BOOL IsPlayerComing();                                          // 0x000C22C0
+	CPeopleBird(BYTE * record);
+	virtual ~CPeopleBird();
+	virtual void StartFleeing();
+	virtual void Flee();
+	virtual void TryFlee();
+	virtual void DrawShadow() {}
+	virtual void DrawOutline() {}
+	virtual BOOL IsPlayerComing();
 };
 
 struct CPeopleWalker : CPeople {
-	CPeopleWalker(BYTE * record);                                                     // 0x000C23D0
+	CPeopleWalker(BYTE * record);
 };
 
 #endif

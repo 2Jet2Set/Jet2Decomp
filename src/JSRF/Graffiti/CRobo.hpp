@@ -15,10 +15,8 @@ CRobo and CRoboBase, the part that it shares with CPlacedRobo.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// The helper object that sits at 0x30 of the component (0x6C bytes; its
-// constructor is 0x000EB830, and its other methods are in the range after
-// CRobo). Only what the component reads is named; the constructor
-// writes -1 over the first six words.
+// The helper object that sits at 0x30 of the component (0x6C bytes). Only what the component reads is named; the
+// constructor writes -1 over the first six words.
 struct CRoboBase {
 	DWORD roboKind;
 	UINT  rails[5];
@@ -28,7 +26,7 @@ struct CRoboBase {
 	float tagFraction[4];
 	float tagOffset[4];
 
-	CRoboBase(DWORD kind);                 // 0x000EB830
+	CRoboBase(DWORD kind);
 	void MakeRails();
 	void FreeRails();
 	void PlaceRails(CModel * model);
@@ -82,12 +80,12 @@ struct CRobo : CMissionComponent, CRoboBase {
 	int                 point;       // 0x1EC
 	int                 releasePoint;         // 0x1F0
 
-	CRobo(CMissionObject * owner);                 // 0x000EA3B0
-	virtual ~CRobo();                                    // 0x000EA570, scalar deleting destructor 0x000EACB0
-	virtual void Update();                                    // 0x000EA6A0
-	virtual void LateUpdate();                                          // 0x000E96E0
-	virtual void Draw(unsigned phase);                    // 0x000E97F0
-	virtual void DrawFreezeCam(unsigned phase);                      // 0x000E9A40
+	CRobo(CMissionObject * owner);
+	virtual ~CRobo();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
 
 	// The states that g_roboStates lists by number
 	void PlaceAtStart();
@@ -107,7 +105,7 @@ struct CRobo : CMissionComponent, CRoboBase {
 	void GetChargePlaces(D3DVECTOR out[5]);
 	void FollowFeet();
 	BOOL WalkToNextPoint();
-	void RunPhase();                                        // 0x000ED010, in RoboPhases
+	void RunPhase();                                        // in RoboPhases
 
 	// The phases that g_roboPhases lists by number (RoboPhases)
 	void PlayWalk();
@@ -124,12 +122,11 @@ typedef void (CRobo::*RoboState)();
 extern RoboState g_roboStates[11];
 extern RoboState g_roboPhases[7];
 
-// Called by the states with a place (0x000EB160), and the sound callback that
-// the factory stores in the owner (0x000EB750)
+// Called by the states with a place, and the sound callback that the factory stores in the owner
 void __cdecl MakeShockRing(CMissionObject * object, D3DVECTOR * position);
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position);
 
-// The factory (0x000EAC20): makes the component of a mission object
+// The factory: makes the component of a mission object
 void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record);
 
 #endif

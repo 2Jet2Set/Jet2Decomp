@@ -153,7 +153,6 @@ struct CPlayerInput : CActBase {
 	// Defined in JSRF/PlayerCameraModes
 	virtual ~CPlayerInput();
 	virtual void Exec0Default();
-	// Slot 4 is folded into 0x000AECC0
 	virtual void Exec0Event() { this->Exec0Default(); }
 	void ResetState();
 	void StartMemberState(struct PlayerStart * member);
@@ -250,7 +249,7 @@ enum ItemId {
 	ITEM_EMPTY        = 11
 };
 
-// Default parameters (0x002158B0), see CPlayer::UseDefaultStats
+// Default parameters, see CPlayer::UseDefaultStats
 extern PlayerStats g_defaultStats;
 
 // The tuning of the player's movement, timers and speeds (g_playerParams)
@@ -771,13 +770,13 @@ struct CPlayer : CPlayerBase {
 
 	CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, struct PlayerSetup * slot);
 	virtual ~CPlayer();
-	virtual void Exec0Default();                    // 0x00080340
-	virtual void Exec1Default();                    // 0x00080BD0
-	virtual void DrawListDefault(unsigned);         // 0x00082770
-	virtual void Exec1Event();                      // 0x0007EA00
-	virtual void DrawListEvent(unsigned);           // 0x00082790
-	virtual void DrawListFreezeCam(unsigned);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned);  // inline, folded into 0x000B3DE0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned);
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned);
+	virtual void DrawListFreezeCam(unsigned);
+	virtual void DrawListUncoveredPause(unsigned);
 
 	// Defined in JSRF/PlayerHelpers
 	void  SetModelColour(struct ModelMesh * mesh, DWORD colour);
@@ -959,7 +958,7 @@ struct CPlayer : CPlayerBase {
 	void UpdatePose();
 	void StopLoopSounds();
 	void ReleaseCurves();
-	// 0x00090640-0x00092A79 (PlayerHits)
+	// PlayerHits
 	int  MoveWallRide(int * out);
 	int  MovePipeAir(int * heading, int wantsHandplant);
 	int  FindPriorityContact(int * side, float * hitSpeed);
@@ -1011,7 +1010,7 @@ struct CPlayer : CPlayerBase {
 	void ApplyDeceleration();
 	void StopFallVoice();
 	int  IsFallingBackward();
-	// 0x00099AA0-0x0009B4C5 (HalfpipeSkateState, AirborneState) and its callees
+	// HalfpipeSkateState, AirborneState
 	int ResolveHalfpipeLanding();
 	void UpdateHalfpipeSkateFrame();
 	void UpdateHalfpipeSkateState();
@@ -1068,7 +1067,7 @@ struct CPlayer : CPlayerBase {
 	void PlaySkateSound(int kind);
 	float EntryAnimationFrames(int animationId);
 	void PlayPlayerCue(UINT cue);
-	// 0x0009B4D0-0x0009C3B1 (PlayerCombo) and its callees
+	// PlayerCombo
 	void UpdateClearOverlay();
 	int ThrowBombOrBall(int isBall, int targetId);
 	int PlaceMine();
@@ -1085,9 +1084,9 @@ struct CPlayer : CPlayerBase {
 	void wallrideHandplantScore();
 	void ShowHandplantPopup();
 	void EndCombo();
-	// 0x0009C3C0 object (PlayerItems)
+	// PlayerItems
 	Motion * EntryAnimation(int animationId, int ignoreTired);
-	UINT GetAnimationFlags(int animationId); // field at 0x14 of the 24-byte entry of the animation table at 0x0020E910
+	UINT GetAnimationFlags(int animationId); // moveFlags of the entry in g_playerAnimEntries
 	void PlaySelectVoice();
 	void PlayDefeatVoice();
 	void PlayInvisibleEnable();
@@ -1104,9 +1103,9 @@ struct CPlayer : CPlayerBase {
 	void PoseFirstThenFollow();
 	void PoseFirstThenFollowSlope();
 	void PoseFirstThenFollowLean();
-	int IsAnimationOnce(int animationId); // field at 0x00 of the 24-byte entry of the animation table at 0x0020E920
+	int IsAnimationOnce(int animationId);
 	Motion * EntryAnimationVariant(int animationId, int variant);
-	// 0x00092A80-0x00094AAF (PlayerHits)
+	// PlayerHits
 	void GroundPlayerContact(int side, float hitSpeed);
 	void AirPlayerContact(int side, float hitSpeed);
 	int GrindPlayerContact(int side, float hitSpeed);
@@ -1203,7 +1202,7 @@ struct CPlayer : CPlayerBase {
 	void UpdateWallrideFrame();
 	int  UpdateWallride();
 	int  TickWallride();
-	// 0x00097CB0-0x000980FF (PlayerGrind)
+	// PlayerGrind
 	void  UpdateGrindState();
 	void  DispatchGrindInAir(int index);
 	void  DispatchGrindOnGround(int index);
@@ -1213,7 +1212,6 @@ struct CPlayer : CPlayerBase {
 	int   BumpOffRail();
 	void  UpdateGrindSpeed();
 	float SlopeFactor();
-	// 0x00098100-0x00099A9F (PlayerGrind)
 	int   UpdateGrind();
 	void  SteerDownhill(int turnRate);
 	void  ApproachSlopeRatio();
@@ -1249,9 +1247,9 @@ struct CPickupList : CActBase {
 	void GetModels();
 	virtual ~CPickupList();
 
-	virtual void Exec0Default();                        // 0x00043370
-	virtual void Exec1Default();                        // 0x000433C0
-	virtual void DrawListDefault(unsigned phase);       // 0x00043EC0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 	virtual void DrawListFreezeCam(unsigned phase)      { DrawListDefault(phase); }
 	virtual void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 };
@@ -1266,8 +1264,8 @@ struct CMysteryTapeCollectView : CDrawBase {
 	CMysteryTapeCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwTapeID);
 	virtual ~CMysteryTapeCollectView();
 
-	virtual void Exec0FreezeCam(); // 0x000439F0
-	virtual void DrawListFreezeCam(unsigned phase); // folded into 0x0001E1A0
+	virtual void Exec0FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
 };
 
 // A camera: what SampleCameraAnim starts from and what it fills
@@ -1288,7 +1286,7 @@ struct CameraBlockFile {
 	CameraBlock camera;     // 0x08
 };
 
-// List of graffiti souls spawned by CSpawnedGraffitiSoul, at 0x001F9138: nodes are
+// List of graffiti souls spawned by CSpawnedGraffitiSoul: nodes are
 // appended at the tail and get increasing ids.
 struct GraffitiSoulNode {
 	GraffitiSoul             soul;
@@ -1307,7 +1305,7 @@ struct GraffitiSoulList {
 	void RemoveObject(UINT id);
 	UINT Add(GraffitiSoul * soul);
 	void Erase(GraffitiSoulNode * node);
-	GraffitiSoulNode * GetHead(); // the body is Language::Get's, folded with it
+	GraffitiSoulNode * GetHead();
 };
 
 // Action class with vtable 0x001CA6C8: an object at a position that stays
@@ -1328,9 +1326,9 @@ struct CMysteryTape : CActBase {
 	CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MysteryTapePlacement * param);
 	virtual ~CMysteryTape();
 
-	virtual void Exec0Default();                  // 0x000438C0
-	virtual void Exec1Default();                  // 0x00043910
-	virtual void DrawListDefault(unsigned phase); // 0x000445A0
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 	virtual void Exec0FreezeCam()                       { Exec0Default(); }
 	virtual void Exec1FreezeCam()                       { Exec1Default(); }
 	virtual void DrawListFreezeCam(unsigned phase)      { DrawListDefault(phase); }
@@ -1358,9 +1356,9 @@ struct CSpawnedGraffitiSoul : CActBase {
 	CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, GraffitiSoul * soul);
 	virtual ~CSpawnedGraffitiSoul();
 
-	virtual void Exec0Default();                  // 0x00043660
-	virtual void Exec1Default();                  // 0x000436C0
-	virtual void DrawListDefault(unsigned phase); // 0x00044400
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 	virtual void Exec0FreezeCam()                       { Exec0Default(); }
 	virtual void Exec1FreezeCam()                       { Exec1Default(); }
 	virtual void DrawListFreezeCam(unsigned phase)      { DrawListDefault(phase); }

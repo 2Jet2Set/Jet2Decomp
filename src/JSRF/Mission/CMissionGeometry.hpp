@@ -47,7 +47,7 @@ struct PathWalker {
 // The class with vtable 0x001CDC58: the destructor is its only virtual function
 struct CMissionGeometry {
 	CMissionGeometry();
-	virtual ~CMissionGeometry();                                                // scalar deleting destructor 0x000C1F00
+	virtual ~CMissionGeometry();
 
 	void  DirectionFromAngles(int * angles, float * out);
 	int   GetVisibility(CModel * object,D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit);
@@ -57,7 +57,7 @@ struct CMissionGeometry {
 	void  ReflectContact(D3DVECTOR * out, ColliderResult * contact, float a, float b);
 	void  TurnToSide(float * direction, int * angles, int halfTurn);
 	BOOL  IsPlayerReachable();
-	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // returns FALSE, folded into 0x00157F10
+	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // returns FALSE
 	BOOL  IsWallFlags(UINT flags);
 	void  UpdatePointSprite(int point);
 	void  ReleasePoint(int * point);

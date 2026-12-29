@@ -57,10 +57,10 @@ struct MissionPlayerState {
 	SoundRequest entries[0x40];  // 0xD8
 	UINT           entryCount;      // 0x6D8, count of entries
 
-	MissionPlayerState();                                                       // 0x000C0E00
-	~MissionPlayerState();                                                      // 0x000C0EB0
+	MissionPlayerState();
+	~MissionPlayerState();
 	void SetLightAngle();
-	void Exec1();                                                               // empty, folded into 0x00011C90
+	void Exec1();                                                               // empty
 	void PlayRequests();
 	UINT GetSoundRequest(int sound);
 	void UpdateFromPlayer();

@@ -70,15 +70,15 @@ struct CKnockableObject : CActBase {
 	ColliderSphere        collider;    // 0x1F0
 
 	CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);
-	virtual ~CKnockableObject();                               // 0x000BF340
-	virtual void Exec0Default();                           // 0x000BF3B0
-	virtual void Exec1Default();                           // 0x000BFA20
-	virtual void DrawListDefault(unsigned phase);        // 0x000BFD70
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CKnockableObject();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 #endif

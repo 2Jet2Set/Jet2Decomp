@@ -59,7 +59,7 @@ struct CPauseScreen : CDrawBase {
 	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();
 	virtual void DrawListCoveredPause(unsigned);
-	// Slots 13 and 15: not overridden in the vtable (0x00011C90/0x00011C80 no-ops)
+	// Nothing is done or drawn in the UncoveredPause state
 
 	void FillMainItems();
 	void FillStageItems();

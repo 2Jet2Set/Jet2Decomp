@@ -33,10 +33,10 @@ struct CMissionEndMenu : CActBase {
 	CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID creator, DWORD flags);
 	virtual ~CMissionEndMenu();
 	virtual void Exec0Default();
-	virtual void Exec0Event();                      // inline, folded into 0x000AECC0
-	virtual void DrawListEvent(unsigned);           // inline, folded into 0x000B3DE0
-	virtual void Exec0CoveredPause();               // inline, folded into 0x000AECC0
-	virtual void DrawListCoveredPause(unsigned);    // inline, folded into 0x000B3DE0
+	virtual void Exec0Event();
+	virtual void DrawListEvent(unsigned);
+	virtual void Exec0CoveredPause();
+	virtual void DrawListCoveredPause(unsigned);
 
 	void ConfirmPad();
 	void CloseMenu();

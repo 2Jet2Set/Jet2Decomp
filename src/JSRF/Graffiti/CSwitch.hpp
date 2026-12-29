@@ -41,13 +41,13 @@ struct CSwitch : CActBase, CMissionMember {
 	float                    tagFraction;    // 0xE8
 	float                    tagOffset;          // 0xEC
 
-	CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord * record, UINT index);   // 0x000ED7E0
-	virtual ~CSwitch();                                       // 0x000ED420, scalar deleting destructor 0x000EDA10
-	virtual void Exec0Default();                                   // 0x000ED4D0
-	virtual void Exec1Default();                                   // 0x000ED570
-	virtual void DrawListDefault(unsigned phase);                // 0x000ED670
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000ED730
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord * record, UINT index);
+	virtual ~CSwitch();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 // Makes a member for each entry of the record of a mission object

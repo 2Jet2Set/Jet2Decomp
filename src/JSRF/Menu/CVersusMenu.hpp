@@ -12,10 +12,10 @@ struct CVersusMenu : CActBase {
 	int  requestedPage;   // 0x4C, the page asked for (0 none, 4 start the mission, 5 leave)
 	DWORD unused_0x50;  // ActSequence allocates 0x54 bytes
 
-	CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00137570
-	virtual ~CVersusMenu();                                             // 0x001377C0, scalar deleting destructor 0x00137930
-	virtual void Exec0Default();                                         // 0x00137950
-	void SetVsMission();                                                 // 0x00137890, does not use this
+	CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CVersusMenu();
+	virtual void Exec0Default();
+	void SetVsMission();                                                 // does not use this
 	void RequestPage(int page);
 	int  ShownPage();
 };

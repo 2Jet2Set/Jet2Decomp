@@ -19,12 +19,12 @@ struct CLastStage : CActBase {
 	float       frames[4];  // 0x4C, the frame of each
 	int         effect;     // 0x5C, the handle of the effect that CEffectManager::CreateEffect started
 
-	CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);   // 0x000E34F0
-	virtual ~CLastStage();                                       // 0x000E35A0, scalar deleting destructor 0x000E3700
-	virtual void Exec0Default();                                   // 0x000E3600
-	virtual void DrawListDefault(unsigned phase);                // 0x000E3640
-	virtual void DrawListFreezeCam(unsigned phase);              // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CLastStage();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 // Makes the action

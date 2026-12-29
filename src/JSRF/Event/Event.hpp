@@ -14,8 +14,8 @@ struct Event : CActBase {
 	int   eventId;     // 0x48
 	DWORD pad_0x4C[6];
 
-	Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);   // 0x00024240
-	virtual ~Event();                                                          // 0x00024330, scalar deleting destructor 0x000243D0
+	Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId);
+	virtual ~Event();
 };
 
 #endif

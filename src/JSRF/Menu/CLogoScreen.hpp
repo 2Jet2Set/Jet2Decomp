@@ -31,7 +31,7 @@ struct CLogoScreen : CDrawBase {
 	virtual ~CLogoScreen();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
-	virtual void DrawListFreezeCam(unsigned); // inline, folded into 0x00011C80
+	virtual void DrawListFreezeCam(unsigned);
 };
 
 void StartLogos(struct CActSequence* lpSeq);

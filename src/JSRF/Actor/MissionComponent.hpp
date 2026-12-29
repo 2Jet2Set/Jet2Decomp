@@ -22,7 +22,7 @@ struct CMissionComponent {
 	virtual void LateUpdate();
 	virtual void Draw(unsigned phase) {}
 	virtual void DrawFreezeCam(unsigned phase);
-	virtual ~CMissionComponent();                                             // scalar deleting destructor 0x000CC600
+	virtual ~CMissionComponent();
 };
 
 inline CMissionComponent::~CMissionComponent() {

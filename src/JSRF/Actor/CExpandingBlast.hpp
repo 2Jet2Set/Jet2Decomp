@@ -30,11 +30,11 @@ struct CExpandingBlast : CActBase {
 	ColliderSphereQuery  query;       // 0x74, the collider is at 0x7C
 
 	CExpandingBlast(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
-	virtual ~CExpandingBlast();                               // 0x000D07A0, scalar deleting destructor 0x000D0A60
-	virtual void Exec0Default();                            // 0x000D0800
-	virtual void DrawListDefault(unsigned phase);         // 0x000D08F0
-	virtual void DrawListFreezeCam(unsigned phase);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	virtual ~CExpandingBlast();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 int MakeExpandingBlast(CActBase * parent, D3DVECTOR * position);

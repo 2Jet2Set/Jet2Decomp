@@ -22,12 +22,12 @@ struct CTower : CActBase {
 	float                   frames[2];   // 0x68
 	int                     effects[2];  // 0x70, handles of CEffectManager::CreateEffect
 
-	CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * record);   // 0x000F08E0
-	virtual ~CTower();                                // 0x000F0A40, scalar deleting destructor 0x000F0CD0
-	virtual void Exec0Default();                            // 0x000F0AC0
-	virtual void DrawListDefault(unsigned phase);         // 0x000F0B00
-	virtual void DrawListFreezeCam(unsigned phase);       // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);  // inline, folded into 0x000B3DE0
+	CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * record);
+	virtual ~CTower();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
 #endif

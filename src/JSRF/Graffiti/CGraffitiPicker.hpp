@@ -18,10 +18,10 @@ struct CGraffitiPicker : CActBase {
 	GraffitiTags tags[4];    // 0x58, a copy of CGraffitiMenu::tags made by the constructor
 	int              backupIndex;         // 0xF8, 0 or 1 for a custom tag, 2 or 3 for the others (1 more from tag size 4): given to the two copies of the picture
 
-	CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x001244E0
-	virtual ~CGraffitiPicker();                                              // 0x00124700, scalar deleting destructor 0x00124B00
-	virtual void Exec0Default();                                          // 0x00125100
-	virtual void DrawListDefault(unsigned phase);                       // 0x00124BD0
+	CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CGraffitiPicker();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	BOOL WriteTagFile(int size);
 	void ShowCollectedTags();

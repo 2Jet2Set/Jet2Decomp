@@ -13,11 +13,10 @@ Timer, the message box CMessageBox with ShowMessage, and the portals of a stage 
 #include "../Actor/CSysPortalManager.hpp"
 #include "../SharedTables.hpp"
 
-// Timer (data type CTimer, vtable 0x001CC620, global g_timer
-// 0x0020CC48): the performance counter frequency
+// Timer (data type CTimer, vtable 0x001CC620, global g_timer): the performance counter frequency
 struct Timer {
 	DWORD         unused_0x04;
-	LARGE_INTEGER frequency; // 0x08, set by initPerformanceCounter (0x0018AF70)
+	LARGE_INTEGER frequency; // 0x08, set by initPerformanceCounter
 
 	Timer();
 	virtual ~Timer();
@@ -44,14 +43,14 @@ struct CMessageBox : CDrawBase {
 	virtual ~CMessageBox();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
-	virtual void Exec0Event();                         // inline, folded into 0x000AECC0
-	virtual void DrawListEvent(unsigned phase);        // inline, folded into 0x000B3DE0
-	virtual void Exec0CoveredPause();                  // inline, folded into 0x000AECC0
-	virtual void DrawListCoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
-	virtual void Exec0FreezeCam();                     // inline, folded into 0x000AECC0
-	virtual void DrawListFreezeCam(unsigned phase);    // inline, folded into 0x000B3DE0
-	virtual void Exec0UncoveredPause();                // inline, folded into 0x000AECC0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual void Exec0Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void Exec0CoveredPause();
+	virtual void DrawListCoveredPause(unsigned phase);
+	virtual void Exec0FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void Exec0UncoveredPause();
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void CheckAnyPadInput();
 	void CheckOwnerPadInput();

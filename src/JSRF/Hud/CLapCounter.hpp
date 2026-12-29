@@ -32,10 +32,10 @@ struct CLapCounter : CActBase {
 	int             alpha;          // 0x1EC, 0xFF
 	eACTID          ownerId;        // 0x1F0, constructor argument 4
 
-	CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);            // 0x00103040
-	virtual ~CLapCounter();                                                // 0x00103560, scalar deleting destructor 0x00103D40
-	virtual void Exec0Default();                                   // 0x001035C0
-	virtual void DrawListDefault(unsigned phase);                // 0x00103AE0
+	CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CLapCounter();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

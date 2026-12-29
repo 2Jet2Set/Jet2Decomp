@@ -15,8 +15,8 @@ struct CEffectManager : CActBase {
 	int  waitingForFile;     // 1 until Exec0Default has found the file
 	CEffectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int unused);
 	virtual ~CEffectManager();
-	virtual void Exec0Default();                       // 0x00060AC0
-	virtual void Exec0Event();                         // inline, folded into 0x000AECC0
+	virtual void Exec0Default();
+	virtual void Exec0Event();
 	virtual void Exec0FreezeCam();                     // the same body
 
 	int  CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * direction);

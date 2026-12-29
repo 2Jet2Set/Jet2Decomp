@@ -19,8 +19,7 @@ int AngleDiff(int a, int b);
 // Camera view for a graffiti soul appearing; vtable 0x001CA5F0, size 0xD8.
 // The camera moves from the soul's first appearance camera position to the
 // second while looking at the soul, then holds for a while and deletes
-// itself. CCopSpawnView (vtable 0x001C45C8) has the same four camera
-// methods; the linker folded them (slots 10 to 12 of both vtables).
+// itself. CCopSpawnView has the same four camera methods.
 struct CGraffitiSoulSpawnView : CDrawBase {
 	D3DVECTOR position;         // 0x98, GraffitiSoul::position, the camera target
 	D3DVECTOR cameraPos1;       // 0xA4, GraffitiSoul::appearCameraPos1
@@ -38,15 +37,14 @@ struct CGraffitiSoulSpawnView : CDrawBase {
 
 	void PlaceCamera();
 
-	virtual void Exec0FreezeCam(); // 0x00042880
+	virtual void Exec0FreezeCam();
 
-	virtual void Exec1FreezeCam(); // inline, folded into 0x0001E3C0 (see the .cpp)
-	virtual void DrawListFreezeCam(unsigned phase); // folded into 0x0001E1A0
+	virtual void Exec1FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
 };
 
 // Camera view for a graffiti soul being collected; vtable 0x001CA630, size
-// 0xA8. Its Exec0FreezeCam is identical to CMysteryTapeCollectView's and was
-// folded into it (0x000439F0).
+// 0xA8. Its Exec0FreezeCam is the same as CMysteryTapeCollectView's.
 struct CGraffitiSoulCollectView : CDrawBase {
 	void * m_lpvMiscFile; // 0x98, FileGet(eFILETYPE_MISC, 0, 5, 0)
 	float  animFrame;      // frame value of the camera animation
@@ -56,8 +54,8 @@ struct CGraffitiSoulCollectView : CDrawBase {
 	CGraffitiSoulCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwSoulID);
 	virtual ~CGraffitiSoulCollectView();
 
-	virtual void Exec0FreezeCam(); // inline, folded into 0x000439F0 (see the .cpp)
-	virtual void DrawListFreezeCam(unsigned phase); // folded into 0x0001E1A0
+	virtual void Exec0FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
 };
 
 void createGraffitiSoulCollectView(CActBase * lpParent, DWORD dwSoulID);

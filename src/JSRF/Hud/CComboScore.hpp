@@ -30,10 +30,10 @@ struct CComboScore : CActBase {
 	float           alpha2;         // 0x11C
 	eACTID          ownerId;        // 0x120, constructor argument 5: the object that counts
 
-	CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId);      // 0x000FFB90
-	virtual ~CComboScore();                                          // 0x000FFD10, scalar deleting destructor 0x001005D0
-	virtual void Exec0Default();                                   // 0x000FFD70
-	virtual void DrawListDefault(unsigned phase);                // 0x000FFFD0
+	CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId);
+	virtual ~CComboScore();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

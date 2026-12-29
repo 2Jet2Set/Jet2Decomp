@@ -41,10 +41,10 @@ struct CStaminaGauge : CActBase {
 	UINT            ticks;          // 0x2B0, number of tick marks: 46, 30 with more than one camera
 	eACTID          ownerId;        // 0x2B4, constructor argument 4
 
-	CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId); // 0x001052D0
-	virtual ~CStaminaGauge();                                    // 0x00105A00, scalar deleting destructor 0x00106370
-	virtual void Exec0Default();                                   // 0x00105A60
-	virtual void DrawListDefault(unsigned phase);                // 0x001060B0
+	CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CStaminaGauge();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

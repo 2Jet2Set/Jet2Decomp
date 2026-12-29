@@ -13,7 +13,7 @@ the character and a number (flags or tags).
 
 // The score of a player (cdecl, CClearScreen)
 UINT PlayerFlagCount(UINT playerIndex);
-// Limits x to min..max (fastcall, 0x0014CC60)
+// Limits x to min..max (fastcall)
 int __fastcall clamp(int x, int min, int max);
 
 // The mission, the race state and the player records it reads (CMission, CPlayerInput, CPlayer)
@@ -25,7 +25,7 @@ extern const float g_badgeIconOffsets[][3];
 
 // One badge (0x104 bytes)
 struct PlayerBadge {
-	float           position[6];    // 0x00, two places from the table at 0x001D2160 / 0x001D2220: the number's plate and the icon
+	float           position[6];    // 0x00, two places: the number's plate and the icon
 	DWORD           pad_0x18[3];
 	MenuVertex  digits[2][4];   // 0x24, the two digits of the number
 	CModel * sprite;          // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81 + type), the plate
@@ -54,13 +54,13 @@ struct CPlayerBadges : CActBase {
 	float           position[3];    // 0x480
 	eACTID          ownerId;        // 0x48C, constructor argument 4
 
-	CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010C2B0
-	virtual ~CPlayerBadges();                  // 0x0010C5B0, scalar deleting destructor 0x0010CF50
-	virtual void Exec0Default();                                   // 0x0010C610
-	virtual void DrawListDefault(unsigned phase);                // 0x0010CA60
+	CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CPlayerBadges();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// The remainder of a division by ten (a method that does not use this); the last digit of a number
-	int RemainderOfTen(int number);                                 // 0x0010C280
+	int RemainderOfTen(int number);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }

@@ -19,10 +19,10 @@ Motion * NewAnimation(Motion * anim, UINT frames);
 struct CKigurumi : CSquadEnemy {
 	int armour;           // 0x3CC, 0 once a boosting player has knocked it off, set again by Reset
 
-	CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags); // 0x000E2260
-	virtual ~CKigurumi();                                       // 0x000E2470, scalar deleting destructor 0x000E2A00
-	virtual void Reset();                                       // 0x000E2490
-	virtual void HandleContacts();                                       // 0x000E24B0
+	CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CKigurumi();
+	virtual void Reset();
+	virtual void HandleContacts();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

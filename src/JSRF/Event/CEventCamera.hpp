@@ -38,8 +38,7 @@ extern __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2];   // CFadeManage
 // Viewports by index (D3DRECT, 0x10 bytes)
 extern D3DRECT g_viewports[];
 
-// PlayerCamera has the body of PackColour (0x000A4CF0); the callers of the other
-// classes are the same function folded into it
+// For PackColour, which each of the camera classes has
 #include "PlayerCamera.hpp"
 
 // The camera and screen fade of an event (id 0x1DDC, vtable 0x001C4C88, 0xFC
@@ -62,8 +61,8 @@ struct CEventCamera : CDrawBase {
 	int       fov;          // 0xF4
 	DWORD     unused_0xF8;
 
-	CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused);   // 0x00024150
-	virtual ~CEventCamera();                                                           // 0x000239D0, scalar deleting destructor 0x00024220
+	CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused);
+	virtual ~CEventCamera();
 
 	void SetFrom(D3DVECTOR * point);
 	void SetTo(D3DVECTOR * point);
@@ -73,11 +72,11 @@ struct CEventCamera : CDrawBase {
 	void SetDrawChildren(int newDrawChildren);
 	void SetColour(UINT newColour);
 	void StartColourFade(UINT targetColour, float step);
-	DWORD PackColour(float * colour);               // folded into PlayerCamera::PackColour (0x000A4CF0)
+	DWORD PackColour(float * colour);
 
-	virtual void Exec0Event();                      // 0x00023C50
-	virtual void Exec1Event();                      // 0x00023F10
-	virtual void DrawListEvent(unsigned phase);   // 0x00023F20
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
 };
 
 #include "Event.hpp"

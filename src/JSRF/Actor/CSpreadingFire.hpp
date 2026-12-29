@@ -36,9 +36,9 @@ struct CSpreadingFire : CActBase {
 	int                 handle;      // 0x6C0, the sound that RequestSound started
 
 	CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);
-	virtual ~CSpreadingFire();                          // 0x000DA360, scalar deleting destructor 0x000DA6E0
-	virtual void Exec0Default();                         // 0x000DA8D0
-	virtual void Exec1Default();                         // 0x000DA700, a tail call of 0x000DA3E0
+	virtual ~CSpreadingFire();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
 
 	void AddFlame();
 	int  PickFlame();

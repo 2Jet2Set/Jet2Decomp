@@ -15,7 +15,7 @@ the title screen and the ending, with its camera CDemoCamera.
 #include "../Hud/HudLayout.hpp"
 
 
-// Key strings by language (char ** [5] at 0x0020D2A4)
+// Key strings by language
 extern char ** g_uncoveredMenuTexts[5];
 extern int g_texIndex;
 

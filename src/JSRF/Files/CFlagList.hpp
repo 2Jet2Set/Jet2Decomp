@@ -47,14 +47,14 @@ struct CFlagList : CActBase {
 	CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * lpBinFlagList);
 	virtual ~CFlagList();
 
-	virtual void Exec0Default();                        // 0x0003BBA0
-	virtual void Exec1Default();                        // 0x0003BC80
-	virtual void DrawListDefault(unsigned phase);       // 0x0003C060
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Same test as CActBase::GetFadeInView with other distances
-	int  GetFlagFade(float * out);                     // 0x0003BCD0
+	int  GetFlagFade(float * out);
 	// Hands the next flag to the player (controllerIndex, team)
-	BOOL TakeFlag(int controllerIndex, int team, UINT flagIndex); // 0x0003BD80
+	BOOL TakeFlag(int controllerIndex, int team, UINT flagIndex);
 };
 
 void SpawnFlags(CActBase * mssn, OffCnt * lpFlagList);

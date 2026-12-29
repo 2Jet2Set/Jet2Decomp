@@ -68,7 +68,6 @@ struct CSysExitNameRegionManager {
 	ExitNameMember * AddMember();
 	void RemoveMember(void * member);
 	void TestMembers();
-	// The body is CSysBoxRegionManager::SetMemberPosition's, folded with it
 	void SetMemberPosition(ExitNameMember * member, D3DVECTOR * position);
 };
 extern CSysExitNameRegionManager g_ExitNameRegionManager;

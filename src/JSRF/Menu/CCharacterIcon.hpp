@@ -26,10 +26,10 @@ struct CCharacterIcon : CActBase {
 	UINT                  state;       // 0x68
 	UINT                  unused_0x6C;
 
-	CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int character);   // 0x000FF8E0
-	virtual ~CCharacterIcon();                                       // 0x000FF9B0, scalar deleting destructor 0x000FFB70
-	virtual void Exec0Default();                                   // 0x000FF9C0
-	virtual void DrawListDefault(unsigned phase);                // 0x000FFA80
+	CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int character);
+	virtual ~CCharacterIcon();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }

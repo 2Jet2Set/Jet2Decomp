@@ -7,7 +7,7 @@ The places of the players' tags in the character grid; the class is in CGridLabe
 
 #include "GridCursor.hpp"   // CGridCursor (the cursor), CCharacterGridTypes.hpp
 
-// Three positions (12 bytes each) of the tags of the four players, at 0x00224FF8
+// The places of the tags of the four players
 extern D3DVECTOR g_playerTagPositions[];
 
 #include "CGridLabel.hpp"

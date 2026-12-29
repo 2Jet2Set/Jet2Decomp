@@ -30,7 +30,7 @@ struct CSoundSources : CActBase {
 	virtual ~CSoundSources();
 	virtual void Exec0Default();
 	virtual void Exec0Event();
-	// the other passes call Exec0Event (inline, folded into 0x00023F10)
+	// the other passes call Exec0Event
 	void Exec0CoveredPause()   { Exec0Event(); }
 	void Exec0FreezeCam()      { Exec0Event(); }
 	void Exec0UncoveredPause() { Exec0Event(); }

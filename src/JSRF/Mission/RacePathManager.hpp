@@ -90,7 +90,6 @@ struct CSysRacePathManager {
 	void RemoveMember(CSysRacePathManagerMember * member);
 	void UpdateMembers();
 	int  getLapLength();
-	// The body is CSysPlaneRegionManager::SetMemberSegment's, folded with it
 	void SetMemberSegment(CSysRacePathManagerMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 };
 extern CSysRacePathManager g_RacePathManager;
@@ -107,7 +106,7 @@ struct RumblePattern {
 	RumbleKey * left;
 	RumbleKey * right;
 };
-// Built-in patterns at 0x001FB93C, indexed by the pattern number Start takes
+// Built-in patterns, indexed by the pattern number Start takes
 extern RumblePattern * g_rumblePatterns[];
 
 // The controller device
@@ -115,7 +114,7 @@ extern RumblePattern * g_rumblePatterns[];
 
 extern UINT g_activeController;
 
-// The rumble player at 0x00251F2C, one pattern per controller
+// The rumble player, one pattern per controller
 struct CRumble {
 	RumblePattern * pattern[4]; // 0x00
 	float               time[4];    // 0x10, frames since the start
@@ -549,8 +548,8 @@ struct StageBin {
 	int                   animGroup;
 	StageBinFile *    fileBuf;           // 0xC48
 
-	Collisions * GetCollisions();   // the body is CCarriedBall::GetState's, folded with it
-	GrindPathGroup ** GetRails();   // the body is CSaveData::GetSpawnPosIndex's, folded with it
+	Collisions * GetCollisions();
+	GrindPathGroup ** GetRails();
 
 	StageBin(void * stgBinBuf);
 	virtual ~StageBin();
@@ -572,8 +571,7 @@ struct StageBin {
 	float ListSorted();
 };
 
-// CTalkRegistry (0x14 bytes, no vtable) at 0x0020C750: talk
-// characters and the trigger regions tested against them
+// CTalkRegistry (0x14 bytes, no vtable): talk characters and the trigger regions tested against them
 struct TalkTrigger {
 	D3DVECTOR         position;
 	int               index;

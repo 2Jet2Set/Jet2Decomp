@@ -25,8 +25,8 @@ struct CGraffitiCreator : CActBase {
 	GraffitiTags tags[4];    // 0x8C, the selected tags of the four players, given back to the menu
 	int              partCount;  // 0x12C, the parts the tag is made of (the first three rows)
 
-	CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);     // 0x00128FD0
-	virtual ~CGraffitiCreator();                                                // 0x00127E60, scalar deleting destructor 0x00129160
+	CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CGraffitiCreator();
 	void ReadEntryInput();
 	void ShowEntries();
 	void DrawScrollingText(int index);
@@ -41,8 +41,8 @@ struct CGraffitiCreator : CActBase {
 	int  InputTagSize();
 	void DrawNumber(int number, float x, float y);
 	void DrawTagSizePage();
-	virtual void Exec0Default();                                               // 0x00129180
-	virtual void DrawListDefault(unsigned phase);                            // 0x0012B280
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 };
 
 #endif

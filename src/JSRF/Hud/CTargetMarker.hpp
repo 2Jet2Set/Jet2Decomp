@@ -33,10 +33,10 @@ struct CTargetMarker : CActBase {
 	// the class it holds the scalar deleting destructor back behind the destructor.
 	// Layout: stand-in (a constructor nothing calls, kept to hold the scalar deleting destructor back)
 	CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {}
-	CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, D3DVECTOR * position, DWORD flags);  // 0x001067A0
-	virtual ~CTargetMarker();                                      // 0x00106390, scalar deleting destructor 0x001068C0
-	virtual void Exec0Default();                                   // 0x001063A0
-	virtual void DrawListDefault(unsigned phase);                // 0x001068E0
+	CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, D3DVECTOR * position, DWORD flags);
+	virtual ~CTargetMarker();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

@@ -83,15 +83,15 @@ struct CMotionStageObjects : CActBase {
 	UINT              count;   // 0x48
 
 	CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count);
-	virtual ~CMotionStageObjects();                               // 0x000B1130
-	virtual void Exec0Default();                           // 0x000B1290
-	virtual void Exec1Default();                           // 0x000B12D0
-	virtual void DrawListDefault(unsigned phase);        // 0x000B2D20
-	virtual void Exec0Event();                             // inline, folded into 0x000AECC0
-	virtual void Exec1Event();                             // inline, folded into 0x000AEE80
-	virtual void DrawListEvent(unsigned phase);          // inline, folded into 0x000AE660
-	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
+	virtual ~CMotionStageObjects();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void Exec1Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void DrawEntry(UINT index);
 	void DrawTurnedEntry(UINT index);
@@ -104,9 +104,7 @@ struct CMotionStageObjects : CActBase {
 	void Nop1Arg(unsigned unused);      // what the table holds for a state with nothing to do
 };
 
-// The update functions of the three kinds (0x000B1770, 0x000B24D0 and
-// 0x000B1770; 0x000B2270, 0x00011C80, which does nothing, and 0x000B2B60),
-// called with the index of the entry
+// The two update functions of each of the three kinds, called with the index of the entry
 typedef void (CMotionStageObjects::* MotionEntryUpdate)(UINT index);
 extern MotionEntryUpdate g_firstUpdateMethods[3];
 extern MotionEntryUpdate g_secondUpdateMethods[3];

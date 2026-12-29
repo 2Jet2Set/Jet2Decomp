@@ -41,7 +41,7 @@ struct CCacheBuilder : CActBase {
 	CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CCacheBuilder();
 	virtual void Exec0Default();
-	virtual void Exec0Event()          { this->Exec0Default(); } // folded into 0x000AECC0
+	virtual void Exec0Event()          { this->Exec0Default(); }
 	virtual void Exec0CoveredPause()   { this->Exec0Default(); }
 	virtual void Exec0FreezeCam()      { this->Exec0Default(); }
 	virtual void Exec0UncoveredPause() { this->Exec0Default(); }

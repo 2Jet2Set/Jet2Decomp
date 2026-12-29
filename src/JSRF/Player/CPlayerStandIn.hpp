@@ -19,7 +19,7 @@ struct CPlayerStandIn {
 
 	// The callers pass a fourth argument (0) that is not used
 	CPlayerStandIn(UINT charId, D3DVECTOR * position, int * rotationAngles, int unused);
-	virtual ~CPlayerStandIn();  // expanded into the scalar deleting destructor (0x00084160)
+	virtual ~CPlayerStandIn();
 
 	void     PlayAnimation(int animation);
 	void     SetPose(Motion * pose, float blendSeconds, float frame);

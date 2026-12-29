@@ -22,7 +22,6 @@ struct CSysPortalManager {
 	void freePortal(struct Portal * portal);
 	struct PortalMember * AddMember();
 	void TestMembers();
-	// Folded into the same method of CSysTeleporterManager (0x0001DEF0)
 	void RemoveMember(void * memberToUnlink);
 	// Also called on g_TeleporterManager and g_DeathWarpManager (CPlayer::
 	// Exec0Default, PlayerHelpers); does not use this

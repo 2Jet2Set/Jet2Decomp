@@ -58,8 +58,8 @@ struct CTalkEvent : CActBase {
 	virtual ~CTalkEvent();
 	virtual void Exec0Default();
 	virtual void Exec1Default();
-	virtual void Exec0Event();  // inline, folded into 0x000AECC0
-	virtual void Exec1Event();  // inline, folded into 0x000AEE80
+	virtual void Exec0Event();
+	virtual void Exec1Event();
 
 	void LoadEventFile();
 	BOOL AdvanceLine();

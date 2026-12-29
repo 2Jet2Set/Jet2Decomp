@@ -41,8 +41,7 @@ struct LightStack {
 	// Called by CPickupList (CPlayer) with a position and -1
 	float LightValue(D3DVECTOR * position, int region);
 	void  PushPart();
-	// Copies the default part (0x001F9358) to out; this is not used, but
-	// every caller passes g_lightStack in ecx
+	// Copies the default part to out; uses nothing of this object
 	void  CopyDefaultPart(LightSettings * out);
 	void  SetBasePart(LightSettings * settings);
 	void  SetPart(LightSettings * settings);

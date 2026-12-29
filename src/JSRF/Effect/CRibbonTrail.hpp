@@ -37,10 +37,10 @@ struct CRibbonTrail : CActBase {
 	virtual ~CRibbonTrail();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
-	virtual void Exec0Event()                { this->Exec0Default(); }                // folded into 0x000AECC0
-	virtual void DrawListEvent(unsigned phase) { this->DrawListDefault(phase); }      // folded into 0x000B3DE0
-	virtual void Exec0FreezeCam()            { this->Exec0Default(); }                // folded into 0x000AECC0
-	virtual void DrawListFreezeCam(unsigned phase) { this->DrawListDefault(phase); }  // folded into 0x000B3DE0
+	virtual void Exec0Event()                { this->Exec0Default(); }
+	virtual void DrawListEvent(unsigned phase) { this->DrawListDefault(phase); }
+	virtual void Exec0FreezeCam()            { this->Exec0Default(); }
+	virtual void DrawListFreezeCam(unsigned phase) { this->DrawListDefault(phase); }
 
 	void AddPoint();
 	void AddPointInView();

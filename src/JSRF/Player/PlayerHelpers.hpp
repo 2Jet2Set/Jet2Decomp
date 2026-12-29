@@ -124,7 +124,7 @@ struct CPointSprite : CActBase {
 	CPointSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int point);
 	virtual ~CPointSprite();
 
-	virtual void DrawListDefault(unsigned phase); // 0x0009CBE0
+	virtual void DrawListDefault(unsigned phase);
 };
 
 UINT getMissionFlags5Inverted();
@@ -140,10 +140,9 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 typedef void (CPlayer::*MovementStateFunc)();
 extern MovementStateFunc g_movementFrameMethods[28];
 
-// Exec1Default functions of the movement states (0x0020D8A8, after
-// g_movementFrameMethods)
+// Exec1Default functions of the movement states
 extern MovementStateFunc g_movementStateMethods[28];
-// Bone indices of the three positions CPlayer::Exec1Default keeps (0x0020D918)
+// Bone indices of the three positions CPlayer::Exec1Default keeps
 extern UINT g_holdBoneIndices[3];
 
 #include "../Mission/MissionWindowInterface.hpp"   // SetWindowExitName, SetWindowItemRoulette
@@ -151,7 +150,7 @@ extern UINT g_holdBoneIndices[3];
 void SetPauseMenuFlag(int kind, BOOL set);
 void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
 
-// The object at 0x001EB938 that spawns the ball
+// The object that spawns the ball
 #include "CCarriedBall.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
 

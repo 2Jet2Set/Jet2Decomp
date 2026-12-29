@@ -35,12 +35,12 @@ struct CScreenBars : CActBase {
 	float                depth;      // 0x128, constructor argument, the sort key
 	float                alpha;      // 0x12C, the alpha
 
-	CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float depth, UINT closeFlags);   // 0x000F7990
-	virtual ~CScreenBars();                                       // 0x000F74E0, scalar deleting destructor 0x000F7AD0
-	virtual void Exec0Default();                                   // 0x000F7540
-	virtual void DrawListDefault(unsigned phase);                // 0x000F7720
+	CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float depth, UINT closeFlags);
+	virtual ~CScreenBars();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots, folded into 0x000AECC0 and 0x000B3DE0
+	// Execute and draw as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

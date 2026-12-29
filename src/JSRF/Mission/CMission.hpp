@@ -68,7 +68,7 @@ struct CPlayerSlots : CActBase {
 	CPlayerSlots(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags);
 	virtual ~CPlayerSlots();
 	virtual void Exec0Default();
-	virtual void Exec0Event(); // inline, folded into 0x000AECC0
+	virtual void Exec0Event();
 };
 
 // A mission command. The
@@ -735,7 +735,7 @@ struct CCharacterSelect : CActBase {
 
 	CCharacterSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt * charPreviewList, Coordinates * coords, void * playerPaths1, void * playerPaths2, void * playerPaths3);
 	virtual ~CCharacterSelect();
-	virtual void Exec0Default(); // 0x00058480
+	virtual void Exec0Default();
 	UINT FindSelectedSlot();
 	int  AssignFreeSlot(int preview);
 	BOOL IsCharResourcesLoaded(int slot);

@@ -29,12 +29,12 @@ struct CRibbon : CActBase {
 	float               frame;         // 0x760
 	ColliderSphereQuery bodies[75];    // 0x764
 
-	CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * firstPoint);   // 0x000F37B0
-	virtual ~CRibbon();                                       // 0x000F38B0, scalar deleting destructor 0x000F3E40
-	virtual void Exec0Default();                                   // 0x000F3920
-	virtual void DrawListDefault(unsigned phase);                // 0x000F3A20
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000F3BB0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * firstPoint);
+	virtual ~CRibbon();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void AddPoint(D3DVECTOR * point);
 };

@@ -37,14 +37,12 @@ struct CSaveMenu : CDrawBase {
 	void Exec0Default();
 	void DrawListDefault(unsigned);
 
-	// Not overridden: execute and draw as in the Default state. Inline
-	// (COMDAT), folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
-	// Nothing drawn in the FreezeCam state (CDrawBase draws); folded into
-	// 0x00011C80
+	// Nothing drawn in the FreezeCam state (CDrawBase draws)
 	void DrawListFreezeCam(unsigned) {}
 
 	int  GetMenuCursor(int menu);

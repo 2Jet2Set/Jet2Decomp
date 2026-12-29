@@ -45,7 +45,7 @@ enum eMENUBUTTON {
 	eMENUBUTTON_RIGHT   = 0x80
 };
 
-// Pad state, one per controller at 0x00251DE0 (stride 0x40)
+// Pad state, one per controller (stride 0x40)
 struct Inputs {
 	UINT  downButtonMask;      // 0x00
 	UINT  heldButtonMask;      // 0x04
@@ -66,7 +66,7 @@ struct Inputs {
 };
 
 extern Inputs g_inputs[4];
-// The pad state of the active controller (0x00251EE0), right after g_inputs
+// The pad state of the active controller, right after g_inputs
 extern Inputs g_activeControllerInput;
 
 extern CMusashi * g_lpMusashi;

@@ -76,9 +76,8 @@ struct QuadCorner {
 	float u;
 	float v;
 };
-// The corners of the unit quad (0x001CAFA8: (-0.5, 0.5), (0.5, 0.5), (-0.5,
-// -0.5), (0.5, -0.5) with the texture coordinates (0,0), (1,0), (0,1), (1,1));
-// the copy in the quad buffer gets its texture coordinates from the frame
+// The corners of the unit quad, each with its corner of the texture. The copy in the quad buffer gets its
+// texture coordinates from the frame.
 extern const QuadCorner g_unitQuad[4];
 
 // A point of kind 0 (0x10 bytes): position and colour
@@ -108,7 +107,7 @@ struct TriangleVertex {
 struct CModel;
 struct Motion;
 
-// Counter of the systems made (0x001FB7D0) and a sum of memorySize (0x00251DC0)
+// Counter of the systems made and a sum of memorySize
 extern int g_systemCounter;
 // The offsets of the corners of the unit quad (-0.5, 0.5, 0), (0.5, 0.5, 0), (-0.5, -0.5, 0), (0.5, -0.5, 0)
 extern D3DVECTOR g_unitQuadOffsets[4];
@@ -221,13 +220,13 @@ struct CParticleSystem : CActBase {
 
 	CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ParticleParams * settings, ParticleParams * endSettings, int size);
 	virtual ~CParticleSystem();
-	virtual void Exec0Default();                       // 0x00062F50
-	virtual void DrawListDefault(unsigned phase);      // 0x00064E30
-	virtual void Exec0Event();                         // 0x0005FD70
-	virtual void DrawListEvent(unsigned phase);        // 0x00060200
-	virtual void Exec0FreezeCam();                     // 0x0005FD90
-	virtual void DrawListFreezeCam(unsigned phase);    // inline, folded into 0x000B3DE0
-	virtual void Exec0UncoveredPause();                // inline, folded into 0x000AECC0
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void Exec0Event();
+	virtual void DrawListEvent(unsigned phase);
+	virtual void Exec0FreezeCam();
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void Exec0UncoveredPause();
 	virtual void DrawListUncoveredPause(unsigned phase); // the same body as DrawListFreezeCam
 	// Methods without a class of their own; they are thiscall on the system
 	void Allocate();

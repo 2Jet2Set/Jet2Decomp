@@ -21,10 +21,10 @@ struct CRankRoulette : CActBase {
 	D3DVECTOR         position;      // 0x74, g_spriteOrigins[1][0]
 	float             fade;          // 0x80, 0 to 1 in state 3
 
-	CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT rank, UINT spin);     // 0x0010F870
-	virtual ~CRankRoulette();                                       // 0x0010F950, scalar deleting destructor 0x0010FD10
-	virtual void Exec0Default();                                   // 0x0010F960
-	virtual void DrawListDefault(unsigned phase);                // 0x0010FA60
+	CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT rank, UINT spin);
+	virtual ~CRankRoulette();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the events call Exec0Default and DrawListDefault; the other slots are the base bodies)
 	void Exec0Event()                    { Exec0Default(); }

@@ -19,10 +19,10 @@ struct CMissionEndLabel : CActBase {
 	UINT              shownCursor;   // 0x68, cursor of the parent when the timer started
 	float             timer;         // 0x6C, in seconds, up to half a second
 
-	CMissionEndLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0010F500
-	virtual ~CMissionEndLabel();                                       // 0x0010F610, scalar deleting destructor 0x0010F850
-	virtual void Exec0Default();                                   // 0x0010F620
-	virtual void DrawListDefault(unsigned phase);                // 0x0010F670
+	CMissionEndLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CMissionEndLabel();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes call Exec0Default; the draw passes of the events and the covered pause call DrawListDefault)
 	void Exec0Event();

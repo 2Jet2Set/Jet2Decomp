@@ -11,7 +11,7 @@ struct CTitleScreenHost : CDrawBase {
 	CTitleScreenHost(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTitleScreenHost();
 	virtual void DrawListDefault(unsigned);
-	virtual void DrawListFreezeCam(unsigned); // inline, folded into 0x00011C80
+	virtual void DrawListFreezeCam(unsigned);
 };
 
 #endif

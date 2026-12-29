@@ -25,13 +25,12 @@ struct CStageScores : CActBase {
 	int              alpha;        // 0x80, 0-255 in steps of 4
 	eACTID           children[5];  // 0x84
 
-	CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag);   // 0x0011A8B0
-	virtual ~CStageScores();                                           // 0x0011A210, scalar deleting destructor 0x0011AC20
-	virtual void Exec0Default();                                       // 0x0011A2C0
-	virtual void DrawListDefault(unsigned phase);                    // 0x0011A490
+	CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CStageScores();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 

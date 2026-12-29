@@ -78,12 +78,12 @@ struct PlayerCamera : CDrawBase {
 	eACTID    windowID;            // 0x23C
 
 	PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, struct PlayerSetup * setup);
-	virtual ~PlayerCamera();                    // 0x000A2820
-	virtual void Exec0Default();                // 0x000A5070
-	virtual void Exec1Default();                // 0x000A28B0
-	virtual void DrawListDefault(unsigned);     // 0x000A2960
-	virtual void DrawListFreezeCam(unsigned);         // inline, folded into the empty Nop1Arg
-	virtual void DrawListUncoveredPause(unsigned);    // inline, folded into 0x000B3DE0
+	virtual ~PlayerCamera();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned);
+	virtual void DrawListFreezeCam(unsigned);
+	virtual void DrawListUncoveredPause(unsigned);
 
 	void SetFade(UINT colour, float step);
 	static void SetOverlaySprayCans(eACTID overlay, int cans); // cdecl, shows the can count

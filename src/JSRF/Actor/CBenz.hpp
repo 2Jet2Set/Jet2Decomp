@@ -59,15 +59,15 @@ struct CBenz : CPointWalker {
 	int                     handle;         // 0x2CC
 	int                     sounds[4];      // 0x2D0
 
-	CBenz(CMissionObject * owner);                 // 0x000D6350
-	virtual ~CBenz();                                    // 0x000D6530, scalar deleting destructor 0x000D77B0
-	virtual void Draw(unsigned phase);                    // 0x000D6640
-	virtual void DrawFreezeCam(unsigned phase);                      // 0x000D6830
-	virtual void PlaceAtStart();                              // 0x000D6980
-	virtual void WaitForPlayer();                             // 0x000D6A00
-	virtual void Patrol();                                    // 0x000D7950
-	virtual void UpdatePose();                                       // 0x000D77D0
-	virtual void UpdateContacts();                                  // 0x000D7880
+	CBenz(CMissionObject * owner);
+	virtual ~CBenz();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer();
+	virtual void Patrol();
+	virtual void UpdatePose();
+	virtual void UpdateContacts();
 
 	void SlideAway();
 	void StopTagged();
@@ -76,8 +76,8 @@ struct CBenz : CPointWalker {
 	void Remove();
 	void QueueFootQueries();
 	void SettleOnFloor();
-	void WalkToPlayer();                                        // folded into the same method of CPatcar (0x000E90A0)
-	BOOL IsPlayerNearRoute(BOOL updateIndex);                   // 0x000D7540
+	void WalkToPlayer();
+	BOOL IsPlayerNearRoute(BOOL updateIndex);
 	void ChasePlayer();                                   // a state of the table
 	void UpdateAnimations();
 };

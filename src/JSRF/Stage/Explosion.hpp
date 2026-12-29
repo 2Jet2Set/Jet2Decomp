@@ -19,24 +19,24 @@ struct CExplosion : CActBase {
 	ColliderSphereQuery query;    // 0x4C, the collider is at 0x54
 
 	CExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags) : CActBase(lpParent, ActID, Flags) {}
-	virtual ~CExplosion();                                   // 0x000C6B90, scalar deleting destructor 0x000C71F0
-	virtual void Exec0Default();                            // 0x000C6BF0
+	virtual ~CExplosion();
+	virtual void Exec0Default();
 };
 
 struct CLargeExplosion : CExplosion {
-	CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);   // 0x000C6C40
+	CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
 };
 
 struct CSmallExplosion : CExplosion {
-	CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);    // 0x000C6D60
+	CSmallExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
 };
 
 struct CLargeExplosion2 : CExplosion {
-	CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);   // 0x000C6E70
+	CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
 };
 
 struct CSmallExplosion2 : CExplosion {
-	CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);    // 0x000C6F90
+	CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
 };
 
 void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);

@@ -48,13 +48,13 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	CollisionQuery           queries[4];     // 0x264
 	int                      pointSprite;      // 0x374, a point of CPointRegistry and CMissionGeometry, -1 for none
 
-	CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD * record);         // 0x000ECB50
-	virtual ~CPlacedRobo();                                       // 0x000EBD60, scalar deleting destructor 0x000ECD90
-	virtual void Exec0Default();                                   // 0x000ECDB0
-	virtual void Exec1Default();                                   // 0x000ECE70
-	virtual void DrawListDefault(unsigned phase);                // 0x000EBE70
-	virtual void DrawListFreezeCam(unsigned phase);              // 0x000EC0B0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD * record);
+	virtual ~CPlacedRobo();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void Start();
 	void TurnToNextSide();

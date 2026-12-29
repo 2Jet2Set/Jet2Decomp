@@ -61,16 +61,16 @@ struct CHarrier : CPointWalker {
 	int                      hoverSound;    // 0x154
 	int                      flySound;      // 0x158
 
-	CHarrier(CMissionObject * owner);          // 0x000DB8F0
-	virtual ~CHarrier();                             // 0x000DBA90, scalar deleting destructor 0x000DC470
-	virtual void Draw(unsigned phase);             // 0x000DBBA0
-	virtual void DrawFreezeCam(unsigned phase);               // 0x000DBD80
-	virtual void PlaceAtStart();                       // 0x000DBF00
-	virtual void WaitForPlayer() {}                    // inline, folded into 0x00011C90
-	virtual void Patrol();                             // 0x000DBF40
-	virtual void UpdatePose();                                // 0x000DC490
-	virtual void UpdateContacts();                           // 0x000DC750
-	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);  // 0x000DC290
+	CHarrier(CMissionObject * owner);
+	virtual ~CHarrier();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual void PlaceAtStart();
+	virtual void WaitForPlayer() {}
+	virtual void Patrol();
+	virtual void UpdatePose();
+	virtual void UpdateContacts();
+	virtual BOOL TurnTowardPoint(int * angles, float distance, float * direction);
 
 	// States, by number in g_harrierStates (the first three are in the base object)
 	void WatchPlayer();
@@ -83,7 +83,7 @@ struct CHarrier : CPointWalker {
 	void Rearm();
 
 	// Not virtual
-	void HoldFire() {}                             // the empty state 8, folded into 0x00011C90
+	void HoldFire() {}                             // the empty state 8
 	void UpdateCollision();
 	BOOL IsPlayerInAttackRange();
 };

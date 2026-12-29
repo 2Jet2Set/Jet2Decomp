@@ -26,7 +26,7 @@ void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 // the sound for an event of the owner
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position);
 
-// The factory: makes the component of a mission object (0x000D39C0)
+// The factory: makes the component of a mission object
 struct MissionRecord;
 void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
 
@@ -111,12 +111,12 @@ struct CArmKaijin : CMissionComponent {
 	int                   releasePoint;         // 0xFF8, 1 asks the draw to release the point
 	int                   handle;        // 0xFFC
 
-	CArmKaijin(CMissionObject * owner);                 // 0x000D27F0
-	virtual ~CArmKaijin();                                    // 0x000D2AA0, scalar deleting destructor 0x000D3A40
-	virtual void Update();                                    // 0x000D2B90
-	virtual void LateUpdate();                                          // 0x000D2C50
-	virtual void Draw(unsigned phase);                    // 0x000D2D80
-	virtual void DrawFreezeCam(unsigned phase);                      // 0x000D3040
+	CArmKaijin(CMissionObject * owner);
+	virtual ~CArmKaijin();
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
 
 	void PlaceAtStart();
 	void Fall();
@@ -136,9 +136,7 @@ struct CArmKaijin : CMissionComponent {
 	int  AddArmPoint(D3DVECTOR * target, int unused);
 	void ShortenArm(UINT count);
 
-	// The states that g_armKaijinStates lists after the scalar deleting destructor
-	// (0x000D3A60 ... 0x000D4440, this object) and the
-	// animation 0x000D5170 (the next object)
+	// The states of g_armKaijinStates
 	void ChooseNextArm();
 	void WaitForTurn();
 	void StartArm();

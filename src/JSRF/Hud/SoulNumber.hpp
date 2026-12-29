@@ -28,10 +28,10 @@ struct CSoulNumber : CActBase {
 	int             alpha;           // 0x130, 0xFF to 0
 	eACTID          ownerId;         // 0x134, the object that counts
 
-	CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId);      // 0x001047B0
-	virtual ~CSoulNumber();                                          // 0x00104930, scalar deleting destructor 0x00104DE0
-	virtual void Exec0Default();                                   // 0x00104990
-	virtual void DrawListDefault(unsigned phase);                // 0x00104AB0
+	CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId);
+	virtual ~CSoulNumber();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; slot 10, Exec0FreezeCam, is the base no-op)
 	void Exec0Event()          { Exec0Default(); }

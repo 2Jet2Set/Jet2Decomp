@@ -60,10 +60,10 @@ struct CClearScreen : CActBase {
 	CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eACTID windowId, UINT flags);
 	virtual ~CClearScreen();
 	virtual void Exec0Default();
-	virtual void Exec0Event();                      // inline, folded into 0x000AECC0
-	virtual void DrawListEvent(unsigned);           // inline, folded into 0x000B3DE0
-	virtual void Exec0CoveredPause();               // inline, folded into 0x000AECC0
-	virtual void DrawListCoveredPause(unsigned);    // inline, folded into 0x000B3DE0
+	virtual void Exec0Event();
+	virtual void DrawListEvent(unsigned);
+	virtual void Exec0CoveredPause();
+	virtual void DrawListCoveredPause(unsigned);
 
 	BOOL IsAPressed();
 	void FinishChildren();

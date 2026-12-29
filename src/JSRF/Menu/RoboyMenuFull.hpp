@@ -14,7 +14,7 @@ The items are arrays that the constructor fills; a page without items has none.
 #include <xtl.h>
 #include "../SharedTables.hpp"
 
-// One page of the menu (0x10 bytes; table at 0x0020CFC0)
+// One page of the menu (0x10 bytes), an entry of g_roboyMenuPages
 struct RoboyMenuPage {
 	int id;        // 0x00, the page's own index
 	int count;     // 0x04, number of items
@@ -42,7 +42,6 @@ struct RoboyMenuRecord {
 	int   page;     // copied to the item's page
 };
 
-// Pages table at 0x0020CFC0 (17 pages)
 extern RoboyMenuPage g_roboyMenuPages[17];
 // Items of page 0 (six), copied by the constructor
 extern RoboyMenuItem g_roboyMenuRootItems[6];

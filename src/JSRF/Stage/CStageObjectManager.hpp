@@ -18,7 +18,7 @@ spawn records, and the constructors of classes that are not recovered yet
 #include "../Actor/CKnockableObject.hpp" // CKnockableObject
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Empty in this build, folded into the empty body at 0x00011C90
+// Empty in this build
 void StageObjectManagerCreated(CStageObjectManager * manager);
 void MakeUnusedObject(UINT id, D3DVECTOR * position);
 

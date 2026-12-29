@@ -48,13 +48,13 @@ struct CMissile : CActBase {
 	ColliderSphereQuery body;          // 0x588
 	int                 handle;        // 0x5AC
 
-	CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int objectId);      // 0x000E69E0
-	virtual ~CMissile();                                          // 0x000E6C30, scalar deleting destructor 0x000E7450
-	virtual void Exec0Default();                                   // 0x000E7470
-	virtual void Exec1Default();                                   // 0x000E7540
-	virtual void DrawListDefault(unsigned phase);                // 0x000E7550
-	virtual void DrawListFreezeCam(unsigned phase);              // inline, folded into 0x000B3DE0
-	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
+	CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int objectId);
+	virtual ~CMissile();
+	virtual void Exec0Default();
+	virtual void Exec1Default();
+	virtual void DrawListDefault(unsigned phase);
+	virtual void DrawListFreezeCam(unsigned phase);
+	virtual void DrawListUncoveredPause(unsigned phase);
 
 	// The states that g_missileStates lists by number
 	void Start();

@@ -20,15 +20,14 @@ struct CSaveConfirmMenu : CActBase {
 	float      pulse;        // 0x7C, counts down from 0.5 and grows the selected button
 	int        message;      // 0x80, index in saveScreenMessages, or -1 for none
 
-	CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0011E8E0
-	virtual ~CSaveConfirmMenu();                                       // 0x0011E9D0, scalar deleting destructor 0x0011ED80
-	virtual void Exec0Default();                                   // 0x0011E9E0
-	virtual void DrawListDefault(unsigned phase);                // 0x0011EAF0
+	CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CSaveConfirmMenu();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	void SetMessage(int messageIndex);
 
-	// Not overridden: execute and draw as in the Default state. Inline (COMDAT),
-	// folded by the linker into 0x000AECC0 and 0x000B3DE0.
+	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

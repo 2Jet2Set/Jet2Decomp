@@ -33,10 +33,10 @@ struct CScoreCounter : CActBase {
 	float           slide;           // 0x174, how far the digits have rolled (19 pixels at the end)
 	eACTID          ownerId;         // 0x178, constructor argument 4
 
-	CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010A390
-	virtual ~CScoreCounter();                                       // 0x0010A580, scalar deleting destructor 0x0010ABB0
-	virtual void Exec0Default();                                   // 0x0010A5E0
-	virtual void DrawListDefault(unsigned phase);                // 0x0010A750
+	CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
+	virtual ~CScoreCounter();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }

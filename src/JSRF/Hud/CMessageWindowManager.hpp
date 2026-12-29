@@ -29,9 +29,9 @@ struct CMessageWindowManager : CDrawBase {
 	int                               textNumbers[5][16];    // 0x184, read by GetTextNumber
 	BYTE                              pad_0x2C4[0x344 - 0x2C4]; // CMissionManager allocates 0x344 bytes
 
-	CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x000FE740
-	virtual ~CMessageWindowManager();                         // 0x000FDF30, scalar deleting destructor 0x000FE880
-	virtual void DrawListDefault(unsigned phase);                // slot 3, the body of 0x000FEDC0 (see MissionOverlay.cpp)
+	CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CMessageWindowManager();
+	virtual void DrawListDefault(unsigned phase);                // the same as CMissionOverlay::DrawListDefault
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }

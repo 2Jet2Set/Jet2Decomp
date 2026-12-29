@@ -19,9 +19,9 @@ struct CTagStaminaGauge : CActBase {
 	D3DVECTOR         unused_0x68;              // zero
 	float             screen[2];      // 0x74, the place of the tag on the screen (CMGameGL slot 0x90)
 
-	CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag); // 0x00104E00
-	virtual ~CTagStaminaGauge();                                    // 0x00104EE0, scalar deleting destructor 0x00105050
-	virtual void DrawListDefault(unsigned phase);                // 0x00105070
+	CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CTagStaminaGauge();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots (the Exec0 passes of the other states call Exec0Default, the base no-op)
 	void Exec0Event()          { Exec0Default(); }

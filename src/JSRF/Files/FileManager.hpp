@@ -74,8 +74,7 @@ struct MiscFiles {
 struct FileManager;
 struct LoadedCharacter;
 struct LoadedSharedAnims;
-// The five tables at 0x001EC068 (init), 0x001EC0F0 (read), 0x001EC178 (check),
-// 0x001EC200 (get) and 0x001EC288 (free), indexed by the file type
+// The entries of the five tables by file type: fileInitializers, fileReaders, fileCheckers, fileGetters, fileFreers
 typedef BOOL   (FileManager::*FileInitializer)(UINT id);
 typedef BOOL   (FileManager::*FileReader)();
 typedef BOOL   (FileManager::*FileChecker)(UINT id);
@@ -337,7 +336,7 @@ struct FileManager : CActBase {
 	FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~FileManager();
 	virtual void Exec0Default();
-	virtual void Exec0Event()          { this->Exec0Default(); } // folded into 0x000AECC0
+	virtual void Exec0Event()          { this->Exec0Default(); }
 	virtual void Exec0CoveredPause()   { this->Exec0Default(); }
 	virtual void Exec0FreezeCam()      { this->Exec0Default(); }
 
@@ -604,7 +603,7 @@ char * makeSoundEffectFilepath(int id);
 UINT AddWavInfo(UINT id, void * fileBuf);
 BOOL ReleaseWavInfo(UINT id);
 
-// The wrapper of VirtualFree (cdecl, 0x000243B0)
+// The wrapper of VirtualFree (cdecl)
 void virtualFree(void * ptr);
 
 #endif

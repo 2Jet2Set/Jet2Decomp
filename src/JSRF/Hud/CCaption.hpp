@@ -33,10 +33,10 @@ struct CCaption : CActBase {
 	int               viewportIndex;  // the viewport of the owner, an index into g_captionDrawOffsets (four per camera mode)
 	float             scale;          // 0xA8
 
-	CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kind, void * done, UINT flags, UINT delay);       // 0x000FBFD0
-	virtual ~CCaption();                                           // 0x000FC1A0, scalar deleting destructor 0x000FD850
-	virtual void Exec0Default();                                   // 0x000FC250
-	virtual void DrawListDefault(unsigned phase);                // 0x000FC370
+	CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kind, void * done, UINT flags, UINT delay);
+	virtual ~CCaption();
+	virtual void Exec0Default();
+	virtual void DrawListDefault(unsigned phase);
 
 	// Inline slots
 	void Exec0Event()          { Exec0Default(); }

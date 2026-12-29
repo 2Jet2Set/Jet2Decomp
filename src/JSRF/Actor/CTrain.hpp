@@ -40,12 +40,12 @@ struct CTrain : CMissionComponent {
 	int                      point;         // 0x19C
 	int                      sounds[3];     // 0x1A0
 
-	CTrain(CMissionObject * owner);          // 0x000F1820
-	virtual void Update();                             // 0x000F1C30
-	virtual void LateUpdate();                                   // 0x000F0DE0
-	virtual void Draw(unsigned phase);             // 0x000F0F70
-	virtual void DrawFreezeCam(unsigned phase);               // 0x000F1170
-	virtual ~CTrain();                             // 0x000F1AE0, scalar deleting destructor 0x000F2070
+	CTrain(CMissionObject * owner);
+	virtual void Update();
+	virtual void LateUpdate();
+	virtual void Draw(unsigned phase);
+	virtual void DrawFreezeCam(unsigned phase);
+	virtual ~CTrain();
 
 	// Not virtual
 	void PoseModels();

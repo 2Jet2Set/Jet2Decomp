@@ -20,8 +20,7 @@ What StageScores.cpp needs; the class is in CStageScores.hpp.
 extern UINT g_activeController;
 void showCharacterJoinMessage(int character, int controller);
 
-// Positions of the preview sprite by cell (12 bytes each, 0x00225028) and the texts under the stage
-// (a char ** by language, 0x002250F8)
+// The place of the preview sprite by cell, and by language the two lines on the buttons (A starts, B goes back)
 extern D3DVECTOR g_stageCellPositions[];
 extern char ** g_pressStart[5];
 

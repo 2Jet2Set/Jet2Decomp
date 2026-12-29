@@ -30,11 +30,9 @@ struct CRoboyMenuFull : CDrawBase {
 	virtual ~CRoboyMenuFull();
 	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();
-	// Slot 9: folded into the identical CPauseScreen::DrawListCoveredPause
-	// (0x00077730, next object)
+	// The same as CPauseScreen::DrawListCoveredPause
 	virtual void DrawListCoveredPause(unsigned);
-	// Slots 13 and 15: inline, folded into 0x000AECC0 (a virtual call of slot
-	// 1) and 0x000B3DE0 (a virtual call of slot 3)
+	// Execute and draw as in the Default state
 	virtual void Exec0UncoveredPause();
 	virtual void DrawListUncoveredPause(unsigned);
 
