@@ -806,7 +806,7 @@ void CPlayer::UpdateTalkTurnState() {
 // Status: matching
 void CPlayer::EnterCutscene() {
 	this->movementState = MOVESTATE_CUTSCENE;
-	this->cameraMode = 0;
+	this->cameraMode = CAMMODE_CUTSCENE;
 }
 
 // Address: 0x0020E5E4

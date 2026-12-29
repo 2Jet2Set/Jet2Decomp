@@ -571,11 +571,11 @@ void PlayerCamera::ExecCutscene() {
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, (float)floor(this->animationFrame), &out);
 		if (AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.2f, 1)) {
-			player->cameraMode = 3;
+			player->cameraMode = CAMMODE_DEFAULT;
 		}
 	} else {
 		out = in;
-		player->cameraMode = 3;
+		player->cameraMode = CAMMODE_DEFAULT;
 	}
 	PopMatrix();
 	this->finalEye.x = out.position.x;
@@ -614,7 +614,7 @@ void PlayerCamera::ExecVictory() {
 		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
 	} else {
 		out = in;
-		player->cameraMode = 3;
+		player->cameraMode = CAMMODE_DEFAULT;
 	}
 	PopMatrix();
 	this->finalEye.x = out.position.x;
@@ -653,7 +653,7 @@ void PlayerCamera::ExecGameOver() {
 		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
 	} else {
 		out = in;
-		player->cameraMode = 3;
+		player->cameraMode = CAMMODE_DEFAULT;
 	}
 	PopMatrix();
 	this->finalEye.x = out.position.x;

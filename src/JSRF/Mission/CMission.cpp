@@ -59,8 +59,7 @@ extern CQuadBatch * g_quadBatch;
 void __cdecl ClearGameFlags();
 void __cdecl createNextMission(UINT chapter, UINT mssnDigits34, BOOL loadOnly);
 inline CMission * nextMission();
-struct MissionManagerChildEB;
-inline MissionManagerChildEB * stageObjectManager();
+inline CStageObjectManager * stageObjectManager();
 UINT Random();
 
 // The debug font
@@ -1127,7 +1126,7 @@ void CMission::WaitTestRunMusic() {
 // Status: matching
 // The state is stored through the block pointer (`member->state = 0xA`, after the entry
 // address): a store that may alias the bin keeps the base load next to the add,
-// which VC7 then folds (`add ebx,[ecx+0x3c]`); `victoryStarts.state = 0xA`
+// which VC7 then folds (`add ebx,[ecx+0x3c]`); `victoryStarts[0].state = 0xA`
 // lets the load move above the store and stay unfolded.
 // End of a test run: copies the child 0xB block of player 0 (the one the
 // command's index belongs to) into victoryStarts, marks it as state
@@ -1136,15 +1135,15 @@ void CMission::WaitTestRunMusic() {
 void CMission::ShowTestRunClear() {
 	int coordIndex = currentBlockingCmd->args[0].i;
 	CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-	victoryStarts = child->perPlayer[0];
+	victoryStarts[0] = child->perPlayer[0];
 	if (coordIndex >= 0) {
 		Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-		PlayerStart * member = &victoryStarts;
+		PlayerStart * member = &victoryStarts[0];
 		member->state = 0xA;
 		vCopy(&member->startPosition, &coord->startPos);
 		vCopy(&member->startAngleX, coord->startAngles);
 	}
-	g_lpActMan->SetGlobal(eGLOBAL_PLAYERSTART_BASE, (DWORD)&victoryStarts);
+	g_lpActMan->SetGlobal(eGLOBAL_PLAYERSTART_BASE, (DWORD)victoryStarts);
 	g_lpActMan->SetGlobal(eGLOBAL_ENDPOS, 0);
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 	if (state != NULL) {
@@ -1668,7 +1667,7 @@ void CMission::StartVictoryDance() {
 		int coordIndex = currentBlockingCmd->args[1].i;
 		int slot = currentBlockingCmd->args[0].i;
 		CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-		PlayerStart * member = &victoryStarts + slot;
+		PlayerStart * member = &victoryStarts[slot];
 		*member = child->perPlayer[slot];
 		if (coordIndex >= 0) {
 			Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -1790,7 +1789,7 @@ void CMission::ShowRaceResults() {
 				int coordIndex = currentBlockingCmd->args[0].i;
 				int slot = state->controllerIndex;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-				PlayerStart * member = &victoryStarts + slot;
+				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -1911,7 +1910,7 @@ void CMission::ShowFlagResults() {
 				int coordIndex = currentBlockingCmd->args[1].i + next;
 				next++;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-				PlayerStart * member = &victoryStarts + slot;
+				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -2060,7 +2059,7 @@ void CMission::ShowBallResults() {
 				int coordIndex = currentBlockingCmd->args[1].i + next;
 				next++;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-				PlayerStart * member = &victoryStarts + slot;
+				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -2125,7 +2124,7 @@ void CMission::ShowBackTagResults() {
 				int coordIndex = currentBlockingCmd->args[1].i + next;
 				next++;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-				PlayerStart * member = &victoryStarts + slot;
+				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -2202,7 +2201,7 @@ void CMission::ShowTagResults() {
 				int coordIndex = currentBlockingCmd->args[1].i + next;
 				next++;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
-				PlayerStart * member = &victoryStarts + slot;
+				PlayerStart * member = &victoryStarts[slot];
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
@@ -3614,9 +3613,9 @@ void CMission::handleMssnExit(UINT exitIndex) {
 
 // Address: 0x000540B0
 // Status: matching
-// Finds (or makes, with the manager's action 0xEB) the car set with the given key and passes the four values on to the manager.
-void CMission::AddCarToSet(int key, DWORD flags, DWORD carId, DWORD startDistance, DWORD speed) {
-	MissionManagerChildEB * manager = stageObjectManager();
+// Finds (or has the stage object manager make) the car set with the given key and adds a car to it.
+void CMission::AddCarToSet(int key, UINT flags, UINT carId, float startDistance, float speed) {
+	CStageObjectManager * manager = stageObjectManager();
 	if (manager != NULL) {
 		MissionCarSet * node = carSets;
 		while (node != NULL && node->key != key) {
@@ -3624,7 +3623,7 @@ void CMission::AddCarToSet(int key, DWORD flags, DWORD carId, DWORD startDistanc
 		}
 		if (node == NULL) {
 			node = (MissionCarSet *)operator new(sizeof(MissionCarSet));
-			node->actID = (eACTID)((CStageObjectManager *)manager)->AddCarSet(key, 0);
+			node->actID = (eACTID)manager->AddCarSet(key, 0);
 			node->key = key;
 			node->next = NULL;
 			*carSetsTail = node;
@@ -4308,8 +4307,8 @@ inline BOOL CMission::IsWinningTeam(UINT team) {
 }
 
 // The manager that makes the car sets.
-inline MissionManagerChildEB * stageObjectManager() {
-	return (MissionManagerChildEB *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+inline CStageObjectManager * stageObjectManager() {
+	return (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 }
 
 // Address: 0x0004C1A0
@@ -4353,11 +4352,11 @@ void CMission::CreateStage() {
 // Removes the car set with the given key: asks the
 // stage object manager to drop its cars, deletes the action and unlinks the node.
 void CMission::RemoveCarSet(eACTID key) {
-	CActBase * manager = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+	CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	if (manager != NULL) {
 		for (MissionCarSet * node = carSets; node != NULL; node = node->next) {
 			if (node->key == (int)key) {
-				((CStageObjectManager *)manager)->DeleteCarGroupCars(node->actID);
+				manager->DeleteCarGroupCars(node->actID);
 				CActBase * act = g_lpActMan->GetAction(node->actID);
 				if (act != NULL) {
 					act->SetDelete(act);
@@ -4378,17 +4377,17 @@ void CMission::RemoveCarSet(eACTID key) {
 
 // Address: 0x0004C350
 // Status: matching
-// Drops every car set: asks the manager action 0xEB to
-// drop it, deletes the action and frees the node. 0x4CEB0 ends with a tail jump
+// Drops every car set: asks the stage object manager to
+// drop its cars, deletes the action and frees the node. 0x4CEB0 ends with a tail jump
 // to this.
 void CMission::RemoveAllCarSets() {
-	CActBase * manager = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+	CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 	MissionCarSet * node = carSets;
 	if (node != NULL) {
 		do {
 			MissionCarSet * next = node->next;
 			if (manager != NULL) {
-				((CStageObjectManager *)manager)->DeleteCarGroupCars(node->actID);
+				manager->DeleteCarGroupCars(node->actID);
 			}
 			CActBase * act = g_lpActMan->GetAction(node->actID);
 			if (act != NULL) {
@@ -9337,7 +9336,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case 166:
-		AddCarToSet(cmd->args[0].i, 0, cmd->args[3].i, cmd->args[2].i, cmd->args[1].i);
+		AddCarToSet(cmd->args[0].i, 0, cmd->args[3].i, cmd->args[2].f, cmd->args[1].f);
 		WriteListenerFlags(cmd);
 		break;
 	case 167:

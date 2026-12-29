@@ -422,8 +422,7 @@ struct CMission : CActBase {
 	DWORD * deathWarpsAllocated;               // 0x8C
 	DWORD * teleportersAllocated;              // 0x90
 	DWORD * challengeRegionListsAllocated;     // 0x94
-	D3DVECTOR endPositions[4];                 // 0x98
-	BYTE   pad_0xC8[0x218 - 0xC8];
+	D3DVECTOR endPositions[32];                // 0x98, by player slot
 	ActIdList * enemyGroupListsAllocated; // 0x218, only the items are used
 	ActIdList * objectListsAllocated;      // 0x21C
 	ActIdList * stationaryCarsListsAllocated; // 0x220
@@ -461,10 +460,8 @@ struct CMission : CActBase {
 	int    yesNoResponses[4];                  // 0x2A0
 	UINT   nextImmediateCmdIndex;              // 0x2B0
 	UINT   returnSwitcherFunction;             // 0x2B4
-	PlayerStart perPlayer[4];                  // 0x2B8
-	BYTE   pad_0x388[0x938 - 0x388];
-	PlayerStart victoryStarts;                   // 0x938
-	BYTE   pad_0x96C[0xFB8 - 0x96C];
+	PlayerStart perPlayer[32];                 // 0x2B8, by player slot
+	PlayerStart victoryStarts[32];             // 0x938
 	Cmd *  currentBlockingCmd;                 // 0xFB8
 	UINT   frameCountdown;                       // 0xFBC
 	DWORD  inputSkipFrames;                     // 0xFC0, frames left in which every player is held each frame
@@ -552,7 +549,7 @@ struct CMission : CActBase {
 	void RestartWithNewPlayer();
 	void DeleteWhenNextMssnReady();
 	void handleMssnExit(UINT exitIndex);
-	void AddCarToSet(int key, DWORD flags, DWORD carId, DWORD startDistance, DWORD speed);
+	void AddCarToSet(int key, UINT flags, UINT carId, float startDistance, float speed);
 	BOOL IsWinningTeam(UINT team);
 	BOOL CheckLapsComplete(int lapCount, DWORD dwPathIndex);
 
@@ -920,11 +917,6 @@ namespace missionSteps {
 }
 
 #include "../../MUSASHI/CQuadBatch.hpp"
-
-// The manager action 0xEB that RemoveCarSet asks to drop an entry.
-struct MissionManagerChildEB : CActBase {
-	void AddCarToGroup(eACTID actID, DWORD flags, DWORD carId, DWORD startDistance, DWORD speed);
-};
 
 void ResetPlayerGlobals();
 

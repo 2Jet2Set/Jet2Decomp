@@ -246,8 +246,8 @@ void CPlayer::LoadGrindPathStep() {
 // Address: 0x000A0610
 // Status: matching
 void CPlayer::EnterSkate(int landingKind) {
-	if (this->cameraMode != 9) {
-		this->cameraMode = 3;
+	if (this->cameraMode != CAMMODE_LOCKON) {
+		this->cameraMode = CAMMODE_DEFAULT;
 	}
 	this->dashTimer = 0;
 	this->dashCooldown = 0;

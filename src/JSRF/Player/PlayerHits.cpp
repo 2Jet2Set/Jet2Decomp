@@ -630,7 +630,7 @@ void CPlayer::UpdateDrown() {
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->deathWarpSection;
 		}
-		this->cameraMode = 3;
+		this->cameraMode = CAMMODE_DEFAULT;
 		this->requestedAnimation = 0x9E;
 		this->movementState = 0xC;
 		SetCameraFade(0, 1.0f / 60.0f);
@@ -670,7 +670,7 @@ void CPlayer::UpdatePitToStart() {
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->startSection;
 		}
-		this->cameraMode = 3;
+		this->cameraMode = CAMMODE_DEFAULT;
 		this->requestedAnimation = 0x9F;
 		this->movementState = MOVESTATE_RESPAWNATSTART;
 		SetCameraFade(0, 1.0f / 60.0f);
@@ -700,7 +700,7 @@ void CPlayer::UpdatePit() {
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->deathWarpSection;
 		}
-		this->cameraMode = 3;
+		this->cameraMode = CAMMODE_DEFAULT;
 		this->requestedAnimation = 0x9F;
 		this->movementState = 0x10;
 		SetCameraFade(0, 1.0f / 60.0f);
@@ -712,7 +712,7 @@ void CPlayer::UpdatePit() {
 // Address: 0x00091EB0
 // Status: matching
 int CPlayer::ReverseLightHit() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
 	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
@@ -726,7 +726,7 @@ int CPlayer::ReverseLightHit() {
 // Address: 0x00091F30
 // Status: matching
 int CPlayer::ReverseHitDamaged() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
 	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
@@ -742,7 +742,7 @@ int CPlayer::ReverseHitDamaged() {
 // Status: matching
 int CPlayer::ReverseHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.3f;
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
@@ -758,7 +758,7 @@ int CPlayer::ReverseHeavyHit() {
 // Status: matching
 int CPlayer::ReverseHalfHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.5f;
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
@@ -773,7 +773,7 @@ int CPlayer::ReverseHalfHeavyHit() {
 // Address: 0x00092100
 // Status: matching
 int CPlayer::KnockBackward() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
@@ -790,7 +790,7 @@ int CPlayer::KnockBackward() {
 // Address: 0x000921A0
 // Status: matching
 int CPlayer::ReverseFromFrontHit() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = this->speedForwards / this->params->decelDivisor;
 	this->skipRailSearch = 1;
 	this->movementState = 9;
@@ -803,7 +803,7 @@ int CPlayer::ReverseFromFrontHit() {
 // Address: 0x00092200
 // Status: matching
 int CPlayer::ReverseFromSideHit() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = this->speedForwards / this->params->decelDivisor;
 	this->skipRailSearch = 1;
 	this->movementState = 9;
@@ -816,7 +816,7 @@ int CPlayer::ReverseFromSideHit() {
 // Address: 0x00092260
 // Status: matching
 int CPlayer::KnockForward() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
@@ -833,7 +833,7 @@ int CPlayer::KnockForward() {
 // Address: 0x00092300
 // Status: matching
 int CPlayer::BrakeFromRearHit() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
 	this->skipRailSearch = 1;
 	this->movementState = 9;
@@ -845,7 +845,7 @@ int CPlayer::BrakeFromRearHit() {
 // Address: 0x00092350
 // Status: matching
 int CPlayer::BrakeFromRearSideHit() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
 	this->skipRailSearch = 1;
 	this->movementState = 9;
@@ -857,7 +857,7 @@ int CPlayer::BrakeFromRearSideHit() {
 // Address: 0x000923A0
 // Status: matching
 int CPlayer::KnockBackwardInAir() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
@@ -873,7 +873,7 @@ int CPlayer::KnockBackwardInAir() {
 // Status: matching
 int CPlayer::FallFromFrontHit() {
 	this->speedForwards = this->speedForwards * 0.3f;
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
@@ -887,7 +887,7 @@ int CPlayer::FallFromFrontHit() {
 // Address: 0x00092490
 // Status: matching
 int CPlayer::KnockForwardInAir() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
@@ -902,7 +902,7 @@ int CPlayer::KnockForwardInAir() {
 // Status: matching
 int CPlayer::FallFromRearHit() {
 	this->speedForwards = this->speedForwards * 0.3f;
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = 0.0f;
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
@@ -916,7 +916,7 @@ int CPlayer::FallFromRearHit() {
 // Address: 0x00092580
 // Status: matching
 int CPlayer::Drown() {
-	this->cameraMode = 11;
+	this->cameraMode = CAMMODE_STAGEFALL;
 	this->respawnTimer = 60;
 	PlayDrownSound();
 	CEffectManager * mission = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -944,7 +944,7 @@ int CPlayer::Drown() {
 // Address: 0x00092690
 // Status: matching
 int CPlayer::PitFallToStart() {
-	this->cameraMode = 11;
+	this->cameraMode = CAMMODE_STAGEFALL;
 	this->respawnTimer = 60;
 	this->requestedAnimation = 0x80;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
@@ -963,7 +963,7 @@ int CPlayer::PitFallToStart() {
 // Address: 0x00092750
 // Status: matching
 int CPlayer::PitFall() {
-	this->cameraMode = 11;
+	this->cameraMode = CAMMODE_STAGEFALL;
 	this->respawnTimer = 60;
 	this->requestedAnimation = 0x80;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
@@ -1044,7 +1044,7 @@ void CPlayer::EnterHeavyHit() {
 // Address: 0x00092A00
 // Status: matching
 int CPlayer::CrashLand() {
-	this->cameraMode = 3;
+	this->cameraMode = CAMMODE_DEFAULT;
 	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
 	this->skipRailSearch = 1;
 	ApplyDeceleration();

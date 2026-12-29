@@ -195,6 +195,7 @@ struct CStageObjectManager : CActBase {
 	// Deletes the cars of the CCarGroup with this action ID, unless it has no track
 	void   DeleteCarGroupCars(eACTID ActID);
 	// Makes a car for the CCarGroup with this action ID (CCarGroup::AddCar); 0 without one
+	void   SetDrawInEvents(BOOL newDrawInEvents);   // folded into 0x00023AB0
 	int    AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed);
 	// Makes a CCarGroup (CStageObjectManager) in the first free slot; returns its action ID or 0
 	int    AddCarSet(UINT id, int makeCars);

@@ -422,7 +422,7 @@ void CPlayerInput::Exec0Default() {
 	input.buttons = 0;
 	if (this->cutsceneActive != 0) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-		if (player != NULL && player->cameraMode != 0 && g_lpActMan->GetGlobal((eGLOBAL)436) == 0) {
+		if (player != NULL && player->cameraMode != CAMMODE_CUTSCENE && g_lpActMan->GetGlobal((eGLOBAL)436) == 0) {
 			this->cutsceneActive = 0;
 			player->EnterSkate(0);
 		}

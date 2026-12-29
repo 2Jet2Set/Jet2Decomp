@@ -9,6 +9,7 @@
 EXTERNDEF ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z:NEAR
 EXTERNDEF ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z:NEAR
 EXTERNDEF ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ:NEAR
+EXTERNDEF ?SetRegionsFollowEye@CEventCamera@@QAEXH@Z:NEAR
 EXTERNDEF ?ShowWindowClearScreen@@YAXIW4eCLEARTYPE@@@Z:NEAR
 EXTERNDEF ?DrawListDefault@CActBase@@UAEXI@Z:NEAR
 EXTERNDEF ?Exec0Default@CActBase@@UAEXXZ:NEAR
@@ -16,7 +17,6 @@ EXTERNDEF ?PlayMenuSound@CCharacterGrid@@QAEXI@Z:NEAR
 EXTERNDEF ?SetState@CRoboyMenuFull@@QAEXK@Z:NEAR
 EXTERNDEF ?Get@Language@@QAE?AW4eLANGUAGE@@XZ:NEAR
 EXTERNDEF ?setColour@CLightingAction@@QAEXK@Z:NEAR
-EXTERNDEF ?AddCarToGroup@CStageObjectManager@@QAEHW4eACTID@@IIMM@Z:NEAR
 EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
@@ -52,8 +52,7 @@ ALIAS <?SetMemberPosition@CSysExitNameRegionManager@@QAEXPAUExitNameMember@@PAU_
 ALIAS <?SetMemberSegment@CSysRacePathManager@@QAEXPAUCSysRacePathManagerMember@@PAU_D3DVECTOR@@1@Z> = <?SetMemberSegment@CSysPlaneRegionManager@@QAEXPAXPAU_D3DVECTOR@@1@Z>
 ALIAS <?GetHead@GraffitiSoulList@@QAEPAUGraffitiSoulNode@@XZ> = <?Get@Language@@QAE?AW4eLANGUAGE@@XZ>
 ALIAS <?SetState@CGridCursor@@QAEXI@Z> = <?setColour@CLightingAction@@QAEXK@Z>
-; Layout: stand-in (a member of the stage object manager named a second time as a member of the class CMission casts the manager to)
-ALIAS <?AddCarToGroup@MissionManagerChildEB@@QAEXW4eACTID@@KKKK@Z> = <?AddCarToGroup@CStageObjectManager@@QAEHW4eACTID@@IIMM@Z>
+ALIAS <?SetDrawInEvents@CStageObjectManager@@QAEXH@Z> = <?SetRegionsFollowEye@CEventCamera@@QAEXH@Z>
 ; Layout: stand-in (assign named on the constructor from a C string, for a string type of our own)
 ALIAS <?assign@string@std@@QAEPAU12@PBD@Z> = <??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z>
 ALIAS <?GetCharacters@CTalkRegistry@@QAEPAUTalkCharacterNode@@XZ> = <?IsActive@CCarriedBall@@QAEKXZ>

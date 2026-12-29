@@ -103,9 +103,9 @@ void CEventPlayer::LoadEvent() {
 	}
 	camera->SetRegionsFollowEye(this->data->regionsFollowEye);
 	if (this->data->drawStageObjects == 0) {
-		CEventCamera * other = (CEventCamera *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-		if (other != NULL) {
-			other->SetRegionsFollowEye(0);
+		CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+		if (manager != NULL) {
+			manager->SetDrawInEvents(FALSE);
 		}
 	}
 	this->PatchActors();

@@ -198,6 +198,7 @@ enum MovementState {
 };
 
 enum CameraMode {
+	CAMMODE_CUTSCENE           = 0,
 	CAMMODE_VICTORY            = 1,
 	CAMMODE_GAMEOVER           = 2,
 	CAMMODE_DEFAULT            = 3,
@@ -206,12 +207,11 @@ enum CameraMode {
 	CAMMODE_HALFPIPEAIR        = 6,
 	CAMMODE_HANDPLANT          = 7,
 	CAMMODE_LOCKON             = 9,
-	CAMMODE_CAMERAREGION = 10,
-	CAMMODE_STAGEFALL              = 11,
+	CAMMODE_CAMERAREGION       = 10,
+	CAMMODE_STAGEFALL          = 11,
 	CAMMODE_TALK               = 12,
 	CAMMODE_GRAFFITI           = 13,
-	CAMMODE_FIRSTPERSON        = 14,
-	CAMMODE_TRANSPARENT        = 16
+	CAMMODE_FIRSTPERSON        = 14
 };
 
 enum ItemId {
