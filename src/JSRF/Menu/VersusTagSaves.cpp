@@ -525,7 +525,7 @@ int CVersusTagSelect::ReadTagFile(char drive, int driveSlot, int slot) {
 		this->WriteSaveName(1, slot);
 	}
 	char path[304];
-	if (XCreateSaveGame(root, g_vsSaveGameName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, g_vsSaveGameName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
@@ -613,7 +613,7 @@ int CVersusTagSelect::ReadTagHeader(char drive, int driveSlot, int slot) {
 		this->WriteSaveName(1, slot);
 	}
 	char path[304];
-	if (XCreateSaveGame(root, g_vsSaveGameName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, g_vsSaveGameName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {

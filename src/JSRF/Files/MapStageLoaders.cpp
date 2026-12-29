@@ -21,10 +21,10 @@ void FileManager::freeSprNorm(UINT id) {
 			for (UINT i = 0; i < this->sprNormPending->textureCount; i++) g_textureSlots.ReleaseTexture(this->sprNormPending->textures[i]);
 			delete[] this->sprNormPending->textures; this->sprNormPending->textures = NULL;
 		}
-		if (this->sprNormPending->file != NULL) VirtualFree(this->sprNormPending->file, 0, 0x8000);
+		if (this->sprNormPending->file != NULL) VirtualFree(this->sprNormPending->file, 0, MEM_RELEASE);
 		if (this->sprNormPending->entryList != 0) ((CBufferEntryList *)this->sprNormPending->entryList)->Release();
 		delete this->sprNormPending; this->sprNormPending = NULL;
-		if (this->sprNormFileBuf != NULL) { VirtualFree(this->sprNormFileBuf, 0, 0x8000); this->sprNormFileBuf = NULL; }
+		if (this->sprNormFileBuf != NULL) { VirtualFree(this->sprNormFileBuf, 0, MEM_RELEASE); this->sprNormFileBuf = NULL; }
 	}
 	if (this->sprNormLoaded != NULL) {
 		if (this->sprNormLoaded->motions != NULL) { delete[] this->sprNormLoaded->motions; this->sprNormLoaded->motions = NULL; }
@@ -37,7 +37,7 @@ void FileManager::freeSprNorm(UINT id) {
 			for (UINT i = 0; i < this->sprNormLoaded->textureCount; i++) g_textureSlots.ReleaseTexture(this->sprNormLoaded->textures[i]);
 			delete[] this->sprNormLoaded->textures; this->sprNormLoaded->textures = NULL;
 		}
-		if (this->sprNormLoaded->file != NULL) VirtualFree(this->sprNormLoaded->file, 0, 0x8000);
+		if (this->sprNormLoaded->file != NULL) VirtualFree(this->sprNormLoaded->file, 0, MEM_RELEASE);
 		if (this->sprNormLoaded->entryList != 0) ((CBufferEntryList *)this->sprNormLoaded->entryList)->Release();
 		delete this->sprNormLoaded; this->sprNormLoaded = NULL;
 	}
@@ -320,9 +320,9 @@ void FileManager::freeMap(UINT id) {
 			for (UINT i = 0; i < this->mapPending->textureCount; i++) g_textureSlots.ReleaseTexture(this->mapPending->textures[i]);
 			delete[] this->mapPending->textures; this->mapPending->textures = NULL;
 		}
-		if (this->mapPending->file != NULL) { VirtualFree(this->mapPending->file, 0, 0x8000); this->mapPending->file = NULL; }
+		if (this->mapPending->file != NULL) { VirtualFree(this->mapPending->file, 0, MEM_RELEASE); this->mapPending->file = NULL; }
 		delete this->mapPending; this->mapPending = NULL;
-		if (this->mapFile != NULL) { VirtualFree(this->mapFile, 0, 0x8000); this->mapFile = NULL; }
+		if (this->mapFile != NULL) { VirtualFree(this->mapFile, 0, MEM_RELEASE); this->mapFile = NULL; }
 	}
 	for (MapRecord * p = this->mapList; p != NULL; p = p->next) {
 		if (p->id != id) continue;
@@ -337,7 +337,7 @@ void FileManager::freeMap(UINT id) {
 			for (UINT i = 0; i < p->textureCount; i++) g_textureSlots.ReleaseTexture(p->textures[i]);
 			delete[] p->textures; p->textures = NULL;
 		}
-		if (p->file != NULL) { VirtualFree(p->file, 0, 0x8000); p->file = NULL; }
+		if (p->file != NULL) { VirtualFree(p->file, 0, MEM_RELEASE); p->file = NULL; }
 		*p->prevNext = p->next;
 		if (p->next != NULL) p->next->prevNext = p->prevNext;
 		else this->mapTail = p->prevNext;
@@ -468,7 +468,7 @@ BOOL FileManager::readStage1() {
 	case eREADSTAGE1PROGRESS_PARSEEXTRAMODELS:
 		if (!FinishRead()) break;
 		this->stagePending->stageBin->LoadExtraModels(this->stageFileBuf);
-		VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
+		VirtualFree(this->stageFileBuf, 0, MEM_RELEASE); this->stageFileBuf = NULL;
 		this->stgBinLoadState = eREADSTAGE1PROGRESS_READMODELSET;
 		this->stageNextModelSet = this->stagePending->stageBin->fileBuf->modelSetStarts[0];
 		this->stageModelSetEnd = this->stagePending->stageBin->fileBuf->modelSetStarts[1];
@@ -481,7 +481,7 @@ BOOL FileManager::readStage1() {
 	case eREADSTAGE1PROGRESS_PARSEMODELSET:
 		if (FinishRead()) {
 			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
-			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
+			VirtualFree(this->stageFileBuf, 0, MEM_RELEASE); this->stageFileBuf = NULL;
 			this->stageNextModelSet++; this->stgBinLoadState = eREADSTAGE1PROGRESS_READMODELSET;
 		}
 		break;
@@ -501,7 +501,7 @@ void FileManager::freeStage1(char * path) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) {
 		if (p->stageId != (UINT)path) continue;
 		delete p->stageBin;
-		if (p->stageBinFileBuf != NULL) VirtualFree(p->stageBinFileBuf, 0, 0x8000);
+		if (p->stageBinFileBuf != NULL) VirtualFree(p->stageBinFileBuf, 0, MEM_RELEASE);
 		*p->prevNext = p->next;
 		if (p->next != NULL) p->next->prevNext = p->prevNext;
 		else this->stagesTail = p->prevNext;
@@ -524,7 +524,7 @@ BOOL FileManager::readStage2() {
 	case eREADSTAGE2PROGRESS_PARSEMODELSET:
 		if (FinishRead()) {
 			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
-			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
+			VirtualFree(this->stageFileBuf, 0, MEM_RELEASE); this->stageFileBuf = NULL;
 			this->stageNextModelSet++; this->stgBinLoadState = eREADSTAGE2PROGRESS_READMODELSET;
 		}
 		break;

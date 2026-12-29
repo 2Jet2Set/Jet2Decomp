@@ -112,7 +112,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 // Address: 0x00030F20
 // Status: matching
 // Makes the textures (first section) and the models (second section) of the People record in use from its .dat.
-// The model 0x27 is the only one without skin, light and the texture of the characters.
+// The shadow of the people is the only one without skin, light and the texture of the characters.
 void FileManager::ParsePeopleDat(FileSection * file) {
 	UINT id = this->peopleId;
 	PeopleFile * rec = &this->peopleRecords[id];
@@ -150,7 +150,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 					RelocateModel(sub, data);
 					rec->models[j] = new CModel;
 					SET_MODEL_FLAG(rec->models[j], eMODELFLAG_CULLED, FALSE);
-					if (j != 0x27) {
+					if (j != ePEOPLE_SHADOW) {
 						SET_MODEL_FLAG(rec->models[j], eMODELFLAG_SKINNED, TRUE);
 						rec->models[j]->shaderIndex = 2;
 						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);

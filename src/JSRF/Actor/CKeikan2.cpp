@@ -86,7 +86,7 @@ inline void CSquadEnemy::LandLeft() {
 // Status: matching
 // The steps of the squad are all that it has sounds for.
 int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition) {
-	g_missionGeometry->GetSoundGroup(0x1C);
+	g_missionGeometry->GetSoundGroup(eMISSIONOBJECTKIND_KEIKAN2);
 	int id = -1;
 	switch (event) {
 	case eENEMYSOUND_WALK:
@@ -100,7 +100,7 @@ int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition) {
 		break;
 	}
 	if (id != -1) {
-		return g_missionPlayer->RequestSound(0x22, id, soundPosition);
+		return g_missionPlayer->RequestSound(eSFXFILE_E_CMN, id, soundPosition);
 	}
 	return -1;
 }

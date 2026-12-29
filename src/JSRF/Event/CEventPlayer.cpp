@@ -2250,10 +2250,10 @@ void CEventPlayer::SetDrawStates() {
 				CModel * part = data->parts[i][j];
 				if (part != NULL) {
 					switch (data->textureKeyKind[i]) {
-					case 0:
+					case eTEXTUREKIND_CHARACTER:
 						part->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 						break;
-					case 1:
+					case eTEXTUREKIND_STAGE:
 						part->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 						break;
 					case 2:

@@ -390,7 +390,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 	drive[0] = 'U';
 	FormatGraffitiName(id);
 	char path[304];
-	if (XCreateSaveGame(drive, g_graffitiSaveName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(drive, g_graffitiSaveName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return FALSE;
 	}
 	for (int i = 0; i < 1; i++) {

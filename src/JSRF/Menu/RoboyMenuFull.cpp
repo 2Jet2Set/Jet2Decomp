@@ -7,6 +7,7 @@ CRoboyMenuFull, the full garage menu, and resetHighScores. Its input is in Input
 #include "../Event/CFadeManager.hpp"
 #include "../Files/Files.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
+#include "../Sound/CTrtADXStreamManagerXbox.hpp" // eSONG
 
 // Address: 0x00075A30
 // Status: matching
@@ -329,7 +330,7 @@ void CRoboyMenuFull::FillMusicItems() {
 			this->items[eROBOYPAGE_MUSIC][i].page = 0;
 			this->items[eROBOYPAGE_MUSIC][i].enabled = TRUE;
 			this->items[eROBOYPAGE_MUSIC][i].value = 0;
-			this->items[eROBOYPAGE_MUSIC][i].value = i + 0x1E;
+			this->items[eROBOYPAGE_MUSIC][i].value = i + eSONG_G_PARK;
 			this->items[eROBOYPAGE_MUSIC][i].enabled = TRUE;
 			if (this->items[eROBOYPAGE_MUSIC][i].enabled) {
 				this->items[eROBOYPAGE_MAIN][eROBOYITEM_MUSIC].enabled = TRUE;

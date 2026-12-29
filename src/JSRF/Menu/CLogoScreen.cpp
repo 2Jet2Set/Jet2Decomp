@@ -23,7 +23,7 @@ extern MenuVertex * legalLogoBufs[];
 // Status: matching
 CLogoScreen::CLogoScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	this->logoDisplayState = 0;
+	this->logoDisplayState = STATE_SEGA_FADES_IN;
 	this->logoSustainedFramecount = 0;
 	this->skipAttempted = 0;
 	this->cacheBuilderStarted = 0;
@@ -58,10 +58,10 @@ void CLogoScreen::Exec0Default() {
 	}
 	UINT logoDisplayState = this->logoDisplayState;
 	switch (logoDisplayState) {
-	case 0:
-	case 3:
-	case 6:
-	case 9:
+	case STATE_SEGA_FADES_IN:
+	case STATE_SMILEBIT_FADES_IN:
+	case STATE_ADX_FADES_IN:
+	case STATE_DOLBY_FADES_IN:
 		if (IsFadeOver()) {
 			this->logoSustainedFramecount = 0;
 			this->logoDisplayState = this->logoDisplayState + 1;
@@ -72,10 +72,10 @@ void CLogoScreen::Exec0Default() {
 			SetFadeEndColour(0xFF000000, 0.008333334f);
 		}
 		break;
-	case 1:
-	case 4:
-	case 7:
-	case 10:
+	case STATE_SEGA_STAYS:
+	case STATE_SMILEBIT_STAYS:
+	case STATE_ADX_STAYS:
+	case STATE_DOLBY_STAYS:
 		this->logoSustainedFramecount++;
 		if (this->logoSustainedFramecount > 120) {
 			this->logoDisplayState = logoDisplayState + 1;
@@ -86,10 +86,10 @@ void CLogoScreen::Exec0Default() {
 			SetFadeEndColour(0xFF000000, 0.008333334f);
 		}
 		break;
-	case 2:
-	case 5:
-	case 8:
-	case 11:
+	case STATE_SEGA_FADES_OUT:
+	case STATE_SMILEBIT_FADES_OUT:
+	case STATE_ADX_FADES_OUT:
+	case STATE_DOLBY_FADES_OUT:
 		if (IsFadeOver()) {
 			this->logoDisplayState = this->logoDisplayState + 1;
 			SetFadeEndColour(0, 0.008333334f);
@@ -97,28 +97,28 @@ void CLogoScreen::Exec0Default() {
 			this->skipAttempted = 0;
 		}
 		break;
-	case 12:
+	case STATE_LEGAL_FADES_IN:
 		if (IsFadeOver()) {
 			this->logoSustainedFramecount = 0;
 			this->logoDisplayState = this->logoDisplayState + 1;
 		}
 		break;
-	case 13:
+	case STATE_LEGAL_STAYS:
 		this->logoSustainedFramecount++;
 		if (this->logoSustainedFramecount > 720) {
-			this->logoDisplayState = 14;
+			this->logoDisplayState = STATE_LEGAL_FADES_OUT;
 			SetFadeEndColour(0xFF000000, 0.008333334f);
 		} else if (this->logoSustainedFramecount > 420 && this->skipAttempted != 0) {
-			this->logoDisplayState = 14;
+			this->logoDisplayState = STATE_LEGAL_FADES_OUT;
 			SetFadeEndColour(0xFF000000, 0.008333334f);
 		}
 		break;
-	case 14:
+	case STATE_LEGAL_FADES_OUT:
 		if (IsFadeOver()) {
-			this->logoDisplayState = 15;
+			this->logoDisplayState = STATE_END;
 		}
 		break;
-	case 15:
+	case STATE_END:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -135,23 +135,23 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 	UINT logoIndex = this->logoDisplayState / 3;
 	const void * logoBuf;
 	switch (logoIndex) {
-	case 0:
+	case LOGO_SEGA:
 		if (this->language == eLANGUAGE_JA) {
 			logoBuf = segaLogoBuf_ja;
 		} else {
 			logoBuf = segaLogoBuf_en;
 		}
 		break;
-	case 1:
+	case LOGO_SMILEBIT:
 		logoBuf = smilebitLogoBuf;
 		break;
-	case 2:
+	case LOGO_ADX:
 		logoBuf = adxLogoBufs[this->adxLogoBufIndex];
 		break;
-	case 3:
+	case LOGO_DOLBY:
 		logoBuf = dolbyLogoBuf;
 		break;
-	case 4:
+	case LOGO_LEGAL:
 		logoBuf = legalLogoBufs[this->language];
 		texKey = this->legalTexKey;
 	}

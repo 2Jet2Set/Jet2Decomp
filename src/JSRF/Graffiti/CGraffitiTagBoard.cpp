@@ -120,7 +120,7 @@ void CGraffitiTagBoard::Exec0Default() {
 			}
 			if (menu->slotGood[menu->tagIndex]) {
 				this->state = STATE_LOAD_TAG;
-				menu->pageBoxEntry = 1;
+				menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 			}
 		} else if (menu->driveSlot == eGRAFFITIDRIVE_HARDDISK) {
 			if (menu->column == -1 && --menu->page < 0) {
@@ -141,7 +141,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		menu->savedSelected[0] = menu->tags[0].selected[menu->tagSize];
 		menu->tags[0].selected[menu->tagSize] = menu->tagIndex;
 		this->state = STATE_SHOW_TAG;
-		menu->pageBoxEntry = 1;
+		menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 		menu->tagFade = 0.0f;
 		break;
 	case STATE_SHOW_TAG:
@@ -210,7 +210,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			if (menu->padState == 0) {
 				menu->modelShown[0x20] = 1;
 				menu->modelShown[0x24] = 1;
-				if (menu->pageBoxEntry == 0) {
+				if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
 					menu->modelShown[0x23] = 1;
 					menu->modelShown[0x1E] = 1;
 				} else {

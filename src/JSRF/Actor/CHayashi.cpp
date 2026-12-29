@@ -99,7 +99,7 @@ HayashiState g_hayashiStates[38] = {
 // The sound for an event of the owner, -1 for none; some pick one of two at random.
 int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 	D3DVECTOR * position = origin;
-	int group = g_missionGeometry->GetSoundGroup(1);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_HAYASHI);
 	int kind;
 	switch (event) {
 	case eENEMYSOUND_NOTICE:

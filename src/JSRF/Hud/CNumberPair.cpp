@@ -89,7 +89,7 @@ void CNumberPair::Exec0Default() {
 		}
 		break;
 	case STATE_ENDS:
-		owner->ForgetPart(0xC);
+		owner->ForgetPart(CMissionWindow::PART_NUMBERPAIR);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

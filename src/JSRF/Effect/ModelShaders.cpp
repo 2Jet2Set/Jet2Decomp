@@ -50,7 +50,7 @@ GraphicsSettings::GraphicsSettings() {
 	UINT i;
 	UINT j;
 	this->settingsArrSizeInBytes = 19 * 5 * sizeof(float);
-	this->settings = (float *)VirtualAlloc(NULL, 19 * 5 * sizeof(float), 0x3000, 4);
+	this->settings = (float *)VirtualAlloc(NULL, 19 * 5 * sizeof(float), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	memset(this->settings, 0, this->settingsArrSizeInBytes);
 	for (i = 0; i < 19; i++) {
 		for (j = 0; j < 5; j++) {

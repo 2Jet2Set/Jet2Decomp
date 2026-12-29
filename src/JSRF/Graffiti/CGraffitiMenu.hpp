@@ -137,6 +137,12 @@ enum eKEYBOARDPAGE {
 };
 
 struct CGraffitiMenu : CActBase {
+	// The entries of a box that asks
+	enum {
+		ANSWER_YES,
+		ANSWER_NO
+	};
+
 	// The pages to pick from (cursor): CGraffitiPicker, CGraffitiCreator, CGraffitiTagBoard
 	enum {
 		PAGE_PICKER,
@@ -313,9 +319,9 @@ struct CGraffitiMenu : CActBase {
 	UINT                  repeatYDown;              // 0x1124
 	UINT                  repeatXLeft;              // 0x1128
 	UINT                  repeatXRight;             // 0x112C
-	int                   leaveBoxEntry;            // 0x1130, 0 yes, 1 no
-	int                   eraseAllBoxEntry;            // 0x1134
-	int                   pageBoxEntry;               // 0x1138
+	int                   leaveBoxEntry;            // 0x1130, ANSWER_
+	int                   eraseAllBoxEntry;            // 0x1134, ANSWER_
+	int                   pageBoxEntry;               // 0x1138, ANSWER_
 	DWORD                 unused_0x113C;            // 0x113C
 	UINT *                font1Keys[370];           // 0x1140, font1.bin, the texture keys of the glyphs
 	CModel *            font1Models[370];           // 0x1708, font1.dat, the glyphs

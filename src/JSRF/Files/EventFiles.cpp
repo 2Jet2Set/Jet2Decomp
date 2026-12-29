@@ -817,7 +817,7 @@ static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 				} else {
 					model->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				}
-				if (info->textureKeyKind[i] == 0) model->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
+				if (info->textureKeyKind[i] == eTEXTUREKIND_CHARACTER) model->stage1Key = TextureKeyForKind(eTEXTUREKIND_CHARACTER);
 				else model->stage1Key = TextureKeyForKind(eTEXTUREKIND_STAGE);
 				if (model->wholeMesh != 0) model->drawMode = g_eventDrawModesWithSecondMesh[info->drawMode[i]];
 				else model->drawMode = g_eventDrawModesWithoutSecondMesh[info->drawMode[i]];

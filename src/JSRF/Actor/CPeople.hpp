@@ -12,13 +12,14 @@ effect, CPeopleWalker nothing.
 #include "../Player/PlayerCollision.hpp" // SegmentStageHit, SegmentObjectHit, SegmentHits
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry
 #include "../Player/CPeopleShared.hpp" // CPeopleShared
+#include "../Files/EnemyFile.hpp" // ePEOPLE
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "../../MUSASHI/PaddedVector.hpp"
 
 struct PeoplePathRecord {
-	BYTE        kind;      // 0x00, 0xFF ends the table
+	BYTE        kind;      // 0x00, ePEOPLE, 0xFF ends the table
 	BYTE        variant;   // 0x01, index into the tables of speeds and of animations
 	BYTE        playLandingFirst;
 	BYTE        count;     // 0x03, the points of the path

@@ -230,7 +230,7 @@ inline void CTankShell::Advance() {
 inline void CTankShell::OnHit() {
 	if (this->hit != 0) {
 		MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
-		g_missionPlayer->RequestSound(0x2B, 3, &this->position);
+		g_missionPlayer->RequestSound(eSFXFILE_E_TANK, 3, &this->position);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -267,7 +267,7 @@ inline void CHayashiShot::OnHit() {
 		if (effects != NULL) {
 			effects->CreateEffect(eEFFECT_SHOTHIT, &this->position, &this->hitNormal);
 		}
-		g_missionPlayer->RequestSound(0x25, 0x10, &this->position);
+		g_missionPlayer->RequestSound(eSFXFILE_E_HAYA_G, 0x10, &this->position);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}

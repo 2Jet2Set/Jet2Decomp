@@ -6,9 +6,16 @@ stop on their number.
 #define CRESULTCOUNTERS_HPP
 #include "../Menu/CharacterGridMenu.hpp"
 struct CounterRow {
+    enum {
+        STATE_WAITS,
+        STATE_SHOWN,
+        STATE_TURNS,
+        STATE_DONE
+    };
+
     int character;              // 0x00
     int value;                  // 0x04, score or tags
-    int state;                  // 0x08
+    int state;                  // 0x08, STATE_
     UINT counter;               // 0x0C, frames of the step
     int digitCount;             // 0x10
     int digit;                  // 0x14, the one that stops next

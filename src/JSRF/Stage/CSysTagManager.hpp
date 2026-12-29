@@ -73,6 +73,11 @@ struct TagData {
 
 // A tag as CSysTagManager keeps it. Behind it stand its marks, as in the mission file and as they are now,
 // and the copies of the optional blocks of its TagData.
+// What the three bits of a mark hold when it has no player or gang
+enum eMARK {
+	eMARK_UNPAINTED = 7
+};
+
 struct CSysTagManagerChild {
 	TagData *                data;                   // 0x00, bin
 	TagVolume            volume;                 // 0x04, that of data, transformed
@@ -80,7 +85,7 @@ struct CSysTagManagerChild {
 	UINT                     GMarkCnt;               // 0x98
 	UINT                     id;                     // 0x9C, CSysTagManager::nextTagID << 4
 	BOOL                     active;               // can be painted
-	DWORD                    frontTagState;          // 0xA4, 3 bits a mark
+	DWORD                    frontTagState;          // 0xA4, 3 bits a mark: who painted it, or eMARK_UNPAINTED
 	DWORD                    backTagState;           // 0xA8
 	DWORD                    delayedFrontTagState;   // 0xAC
 	DWORD                    delayedBackTagState;     // backTagState as it was 60 frames ago, from CSprayTagTimer
@@ -233,9 +238,15 @@ struct Tag : CActBase {
 
 // A tag of a mission's list
 struct MssnBinTag {
-	UINT kind;        // 0 a Tag, 1 and 2 an object of CStageObjectManager
+	enum {
+		KIND_TAG,
+		KIND_STAGEOBJECT, // of CStageObjectManager
+		KIND_STAGEOBJECT2 // the same
+	};
+
+	UINT kind;        // KIND_
 	UINT tagIndex;
-	TagData * data;   // for kind 0
+	TagData * data;   // of a Tag
 };
 struct MssnBinTagList {
 	MssnBinTag * tags;
@@ -244,7 +255,7 @@ struct MssnBinTagList {
 
 // The action that was made for a tag of the list
 struct TagMeta {
-	DWORD  kind;  // 0 a Tag, 1 and 2 an object of CStageObjectManager
+	DWORD  kind;  // MssnBinTag::KIND_
 	eACTID actID;
 };
 

@@ -171,7 +171,7 @@ void CCountdown::Exec0Default() {
     case STATE_ENDS:
         if (this->flags & FLAG_TELLS_WINDOW) {
             CActBase * parent = this->getParentAction();
-            if (parent != NULL) ((CMissionWindow *)parent)->ForgetPart(0x11);
+            if (parent != NULL) ((CMissionWindow *)parent)->ForgetPart(CMissionWindow::PART_COUNTDOWN);
         }
         this->SetDelete(this);
         this->SetDeleteChild(this->m_lpChild);

@@ -94,7 +94,7 @@ void CRoboBomb::MoveOutOfContact() {
 				vAdd(&this->target, &((SegmentObjectHit *)best)->offset);
 				this->state = STATE_LIES;
 			}
-			g_missionPlayer->RequestSound(0x2C, 5, &this->target);
+			g_missionPlayer->RequestSound(eSFXFILE_E_ROBO, 5, &this->target);
 		}
 	}
 	this->position = this->target;
@@ -134,7 +134,7 @@ void CRoboBomb::Exec0Default() {
 	case STATE_LIES:
 		if (++this->counter > 0xB4) {
 			MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
-			g_missionPlayer->RequestSound(0x2C, 6, &this->position);
+			g_missionPlayer->RequestSound(eSFXFILE_E_ROBO, 6, &this->position);
 			this->state = STATE_ENDS;
 		}
 		break;

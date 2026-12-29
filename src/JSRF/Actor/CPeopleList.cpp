@@ -7,7 +7,7 @@ CPeopleList, the action that runs and draws the people of a stage.
 
 // Address: 0x000C3860
 // Status: matching
-// The list ends at kind 0xFF or above 0x30. The kinds 0x21 and 0x22 are birds.
+// The list ends at kind 0xFF or one above the models.
 CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PeoplePathRecord * table)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_SORTED2);
@@ -20,12 +20,12 @@ CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Peop
 	}
 	BYTE next;
 	do {
-		if (record->kind >= 0x31) {
+		if (record->kind >= ePEOPLE_COUNT) {
 			break;
 		}
 		if (record->variant < 0x28) {
 			PeopleElement * element;
-			if (record->kind == 0x21 || record->kind == 0x22) {
+			if (record->kind == ePEOPLE_PIGEON || record->kind == ePEOPLE_CROW) {
 				element = new CPeopleBird(record);
 			} else {
 				element = new CPeopleWalker(record);
@@ -96,7 +96,7 @@ void CPeopleList::DrawListDefault(unsigned phase) {
 		PopMatrix();
 	}
 	element = this->first;
-	g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 	for (; element != NULL; element = element->next) {
 		if ((element->flags & CPeople::FLAG_HIDDEN) == 0 && element->visibility == CPeople::VISIBILITY_SHOWN) {
 			PushMatrix();
@@ -104,7 +104,7 @@ void CPeopleList::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	for (element = this->first; element != NULL; element = element->next) {
 		if ((element->flags & CPeople::FLAG_HIDDEN) == 0 && element->visibility == CPeople::VISIBILITY_SHOWN && element->cameraDistance <= 50.0f) {
 			PushMatrix();

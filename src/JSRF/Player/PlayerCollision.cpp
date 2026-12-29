@@ -2540,22 +2540,22 @@ void CPlayer::Bump() {
 // The reaction for a contact with a player (PlayerContactKind).
 void CPlayer::BumpPlayer() {
 	switch (this->PlayerContactKind()) {
-	case 2:
+	case ePLAYERBUMP_FRONTLEFT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTLEFT;
 		break;
-	case 3:
+	case ePLAYERBUMP_FRONTRIGHT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTRIGHT;
 		break;
-	case 4:
+	case ePLAYERBUMP_LEFT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPLEFT;
 		break;
-	case 5:
+	case ePLAYERBUMP_RIGHT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPRIGHT;
 		break;
-	case 6:
+	case ePLAYERBUMP_REARLEFT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPREARLEFT;
 		break;
-	case 7:
+	case ePLAYERBUMP_REARRIGHT:
 		this->requestedAnimation = ePLAYERANIMATION_BUMPREARRIGHT;
 		break;
 	default:
@@ -2817,7 +2817,7 @@ void CPlayer::Spray() {
 						UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 					}
 					for (i = 0; i < tag->GMarkCnt; i++) {
-						if (((tag->frontTagState >> (i * 3)) & 7) == 7) {
+						if (((tag->frontTagState >> (i * 3)) & 7) == eMARK_UNPAINTED) {
 							break;
 						}
 					}

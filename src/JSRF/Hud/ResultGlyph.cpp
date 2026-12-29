@@ -31,7 +31,7 @@ void CResultCounters::Exec0Default() {
 			if (this->index >= this->count-1) {
 				this->rows[this->index].state++;
 				// a defect without effect: only the last row, not each
-				for (int i=0;i<this->count;i++) this->rows[this->index].state = 2;
+				for (int i=0;i<this->count;i++) this->rows[this->index].state = CounterRow::STATE_TURNS;
 				this->ResetRows();
 				this->state = STATE_ROWS_TURN;
 				return;
@@ -45,7 +45,7 @@ void CResultCounters::Exec0Default() {
 		int done = 0;
 		for (int i=0;i<this->count;i++) {
 			this->StepRow(i);
-			if (this->rows[i].state == 3) done++;
+			if (this->rows[i].state == CounterRow::STATE_DONE) done++;
 		}
 		if (done >= this->count) this->state = STATE_DONE;
 		break;
@@ -162,7 +162,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->setViewport(&viewport);
 		for (int i=0;i<this->count;i++) {
-			if (this->rows[i].state >= 1) {
+			if (this->rows[i].state >= CounterRow::STATE_SHOWN) {
 				drawText(170.0f,g_resultRowY[i],1.1f,0xFFFFFFFF,1.0f,1.0f,charNames[g_Language.Get()][this->rows[i].character]);
 			}
 		}

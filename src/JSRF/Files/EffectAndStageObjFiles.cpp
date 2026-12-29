@@ -76,7 +76,7 @@ static inline BOOL createRecord(int index, FileSectionEntry * part, ParticlePara
 // Reads the .dat of effect file id: makes the shared records that are not there yet and adds a
 // user to each. Frees the file.
 void LoadEffects(int id, FileSection ** buf) {
-	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
+	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, MEM_RELEASE); *buf = NULL; return; }
 	{
 		FileSectionEntry * current = &(*buf)->first;
 		if ((UINT)id <= 5) {
@@ -116,14 +116,14 @@ void LoadEffects(int id, FileSection ** buf) {
 			g_effectSharedRecords[index].references++;
 		}
 	}
-	VirtualFree(*buf, 0, 0x8000); *buf = NULL;
+	VirtualFree(*buf, 0, MEM_RELEASE); *buf = NULL;
 }
 
 // Address: 0x00036E60
 // Status: matching
 // Keeps the .bin of effect file id and binds its part textures and motions to the shared records.
 void RetainEffectBin(int id, FileSection ** buf) {
-	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, 0x8000); *buf = NULL; return; }
+	if (g_effectFileStates[id].loaded) { VirtualFree(*buf, 0, MEM_RELEASE); *buf = NULL; return; }
 	{
 		FileSectionEntry * current = &(*buf)->first;
 		g_effectFileStates[id].file = *buf;
@@ -136,7 +136,7 @@ void RetainEffectBin(int id, FileSection ** buf) {
 		}
 		g_effectFileStates[id].loaded = TRUE; return;
 	}
-	VirtualFree(*buf, 0, 0x8000); *buf = NULL;
+	VirtualFree(*buf, 0, MEM_RELEASE); *buf = NULL;
 }
 
 // Address: 0x00036F10
@@ -169,7 +169,7 @@ void ReleaseEffects(int id) {
 			}
 		}
 	}
-	if (g_effectFileStates[id].file != NULL) { VirtualFree(g_effectFileStates[id].file, 0, 0x8000); g_effectFileStates[id].file = NULL; }
+	if (g_effectFileStates[id].file != NULL) { VirtualFree(g_effectFileStates[id].file, 0, MEM_RELEASE); g_effectFileStates[id].file = NULL; }
 	for (int k = 0; k < 2; k++) {
 		if (g_effectFileStates[id].textures[k] != 0) {
 			g_textureSlots.ReleaseTexture(g_effectFileStates[id].textures[k]);
@@ -724,11 +724,11 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] this->stageObjPending->textures1;
 			this->stageObjPending->textures1 = NULL;
 		}
-		if (this->stageObjPending->bin != NULL) { VirtualFree(this->stageObjPending->bin, 0, 0x8000); this->stageObjPending->bin = NULL; }
+		if (this->stageObjPending->bin != NULL) { VirtualFree(this->stageObjPending->bin, 0, MEM_RELEASE); this->stageObjPending->bin = NULL; }
 		if (this->stageObjPending->device != NULL) this->stageObjPending->device->Release();
 		delete this->stageObjPending;
 		this->stageObjPending = NULL;
-		if (this->stageObjFileBuf != NULL) { VirtualFree(this->stageObjFileBuf, 0, 0x8000); this->stageObjFileBuf = NULL; }
+		if (this->stageObjFileBuf != NULL) { VirtualFree(this->stageObjFileBuf, 0, MEM_RELEASE); this->stageObjFileBuf = NULL; }
 	}
 	for (StageObjFile * file = this->stageObjList; file != NULL; file = file->next) {
 		if (file->id != id) continue;
@@ -755,7 +755,7 @@ void FileManager::freeStageObj(UINT id) {
 			delete[] file->textures1;
 			file->textures1 = NULL;
 		}
-		if (file->bin != NULL) { VirtualFree(file->bin, 0, 0x8000); file->bin = NULL; }
+		if (file->bin != NULL) { VirtualFree(file->bin, 0, MEM_RELEASE); file->bin = NULL; }
 		if (file->device != NULL) file->device->Release();
 		*file->ptrToNextOfPrev = file->next;
 		if (file->next != NULL) file->next->ptrToNextOfPrev = file->ptrToNextOfPrev;

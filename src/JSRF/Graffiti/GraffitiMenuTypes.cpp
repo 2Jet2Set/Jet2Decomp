@@ -388,7 +388,7 @@ void CGraffitiCreator::Exec0Default() {
 						}
 					} else {
 						menu->boardState = eGRAFFITIBOARD_ASK;
-						menu->pageBoxEntry = 1;
+						menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 						if (menu->driveSlot < eGRAFFITIDRIVE_HARDDISK) {
 							menu->cellIndex = menu->row * 7 + menu->column;
 							menu->fromHardDisk = 0;
@@ -450,18 +450,18 @@ void CGraffitiCreator::Exec0Default() {
 					goto screen;
 				}
 				if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
-					menu->pageBoxEntry = 0;
+					menu->pageBoxEntry = CGraffitiMenu::ANSWER_YES;
 					menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				}
 				if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
-					menu->pageBoxEntry = 1;
+					menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 					menu->PlayMenuSound(eSYSSOUND_CURSOR);
 				}
 				if (menu->pageBoxEntry < 0 || menu->pageBoxEntry > 1) {
-					menu->pageBoxEntry = 1;
+					menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 				}
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-					if (menu->pageBoxEntry == 0) {
+					if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
 						choice = 1;
 						menu->PlayMenuSound(eSYSSOUND_OK);
 					} else {
@@ -845,13 +845,13 @@ void CGraffitiCreator::ReadEntryInput() {
 			break;
 		case eGRAFFITISCREEN_SAVE:
 			menu->unused_0x113C = 0;
-			menu->pageBoxEntry = 1;
+			menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 			break;
 		case eGRAFFITISCREEN_LEAVE:
-			menu->leaveBoxEntry = 1;
+			menu->leaveBoxEntry = CGraffitiMenu::ANSWER_NO;
 			break;
 		case eGRAFFITISCREEN_ERASEALL:
-			menu->eraseAllBoxEntry = 1;
+			menu->eraseAllBoxEntry = CGraffitiMenu::ANSWER_NO;
 			break;
 		case eGRAFFITISCREEN_KEYBOARD:
 			menu->keyboardPage = eKEYBOARDPAGE_LETTERS;
@@ -884,7 +884,7 @@ void CGraffitiCreator::ReadEntryInput() {
 		menu->zoomAnimation = eGRAFFITIZOOM_REST;
 		menu->scroll = -482.0f;
 		menu->phase = eGRAFFITIPHASE_INPUT;
-		menu->leaveBoxEntry = 1;
+		menu->leaveBoxEntry = CGraffitiMenu::ANSWER_NO;
 		menu->PlayMenuSound(eSYSSOUND_BACK);
 	}
 }
@@ -1617,7 +1617,7 @@ void CGraffitiCreator::DrawSavePage() {
 		menu->HideYesNoModels();
 		menu->modelShown[0x20] = 1;
 		menu->modelShown[0x24] = 1;
-		if (menu->pageBoxEntry == 0) {
+		if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
 			menu->modelShown[0x23] = 1;
 			menu->modelShown[0x1E] = 1;
 		} else {

@@ -116,18 +116,18 @@ int CGraffitiMenu::InputSaveBox() {
 	int result = 0;
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
-			this->pageBoxEntry = 0;
+			this->pageBoxEntry = ANSWER_YES;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
-			this->pageBoxEntry = 1;
+			this->pageBoxEntry = ANSWER_NO;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
-			this->pageBoxEntry = 1;
+			this->pageBoxEntry = ANSWER_NO;
 		}
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-			if (this->pageBoxEntry == 0) {
+			if (this->pageBoxEntry == ANSWER_YES) {
 				result = 1;
 				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
@@ -142,7 +142,7 @@ int CGraffitiMenu::InputSaveBox() {
 	}
 	this->modelShown[0x27] = 1;
 	this->modelShown[0x2B] = 1;
-	if (this->pageBoxEntry == 0) {
+	if (this->pageBoxEntry == ANSWER_YES) {
 		this->modelShown[0x2A] = 1;
 		this->modelShown[0x25] = 1;
 	} else {
@@ -158,18 +158,18 @@ int CGraffitiMenu::InputSaveBox() {
 int CGraffitiMenu::InputYesNo() {
 	int result = 0;
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
-		this->pageBoxEntry = 0;
+		this->pageBoxEntry = ANSWER_YES;
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
 	}
 	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
-		this->pageBoxEntry = 1;
+		this->pageBoxEntry = ANSWER_NO;
 		this->PlayMenuSound(eSYSSOUND_CURSOR);
 	}
 	if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
-		this->pageBoxEntry = 1;
+		this->pageBoxEntry = ANSWER_NO;
 	}
 	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-		if (this->pageBoxEntry == 0) {
+		if (this->pageBoxEntry == ANSWER_YES) {
 			result = 1;
 			this->PlayMenuSound(eSYSSOUND_OK);
 		} else {
@@ -260,7 +260,7 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 	char root[] = "X:\\";
 	root[0] = drive;
 	char path[304];
-	if (XCreateSaveGame(root, saveGameName, OPEN_ALWAYS, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, saveGameName, OPEN_ALWAYS, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	char * end = path + strlen(path);
@@ -401,7 +401,7 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	root[0] = drive;
 	MakeSaveName(fromHardDisk, slot);
 	char path[304];
-	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
@@ -576,7 +576,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	root[0] = drive;
 	MakeSaveName(fromHardDisk, slot);
 	char path[304];
-	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {
@@ -751,7 +751,7 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 	root[0] = drive;
 	MakeSaveName(fromHardDisk, slot);
 	char path[304];
-	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, 0x104) != ERROR_SUCCESS) {
+	if (XCreateSaveGame(root, g_saveGameName, OPEN_EXISTING, 0, path, MAX_PATH) != ERROR_SUCCESS) {
 		return 0;
 	}
 	for (int i = 0; i < 1; i++) {

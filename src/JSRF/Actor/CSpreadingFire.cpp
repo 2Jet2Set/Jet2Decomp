@@ -27,7 +27,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	vNormalized(&this->direction, &this->direction);
 	memset(this->flames, 0, sizeof(this->flames));
 	for (int i = 0; i < 0x3C; i++) {
-		this->flames[i].state = 2;
+		this->flames[i].state = Flame::STATE_NEW;
 	}
 	this->flames[this->head].position = *position;
 	D3DVECTOR up;
@@ -47,7 +47,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 		this->spheres[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->spheres[i].results = NULL;
 	}
-	this->handle = g_missionPlayer->RequestSound(0x2E, 0xE, position);
+	this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 0xE, position);
 }
 
 // Address: 0x000DA360
@@ -101,14 +101,14 @@ void CSpreadingFire::AddFlame() {
 	if (IsSoundPlaying(this->handle)) {
 		g_missionPlayer->MoveRequest(this->handle, where);
 	} else {
-		this->handle = g_missionPlayer->RequestSound(0x2E, 0xE, where);
+		this->handle = g_missionPlayer->RequestSound(eSFXFILE_E_FIRE_K, 0xE, where);
 	}
 	this->head++;
 	if (this->head >= 0x3C) {
 		this->head = 0;
 	}
 	if (this->head == this->tail) {
-		this->flames[this->tail].state = 2;
+		this->flames[this->tail].state = Flame::STATE_NEW;
 		this->tail++;
 		if (this->tail >= 0x3C) {
 			this->tail = 0;
@@ -119,11 +119,11 @@ void CSpreadingFire::AddFlame() {
 // Address: 0x000DA5B0
 // Status: matching
 // The flame to spread from: the one with the lowest state, the oldest first. When all are used up, those with
-// the state 2 start again; -1 when none is left, which ends the spreading.
+// STATE_NEW start again; -1 when none is left, which ends the spreading.
 int CSpreadingFire::PickFlame() {
 	UINT index;
 	int best = -1;
-	UINT lowest = 2;
+	UINT lowest = Flame::STATE_NEW;
 	for (index = this->tail; index != this->head; ) {
 		UINT state = this->flames[index].state;
 		if (state < lowest) {
@@ -140,11 +140,11 @@ int CSpreadingFire::PickFlame() {
 			}
 		}
 	}
-	if (lowest == 2) {
+	if (lowest == Flame::STATE_NEW) {
 		for (index = this->tail; index != this->head; ) {
 			UINT * slot = &this->flames[index].state;
-			if (*slot == 2) {
-				*slot = 0;
+			if (*slot == Flame::STATE_NEW) {
+				*slot = Flame::STATE_READY;
 			}
 			UINT state = *slot;
 			if (state < lowest) {
@@ -166,10 +166,10 @@ int CSpreadingFire::PickFlame() {
 	default:
 		this->state = STATE_BURNS;
 		return best;
-	case 1:
-		this->flames[best].state = 4;
+	case Flame::STATE_SPREAD_ONCE:
+		this->flames[best].state = Flame::STATE_SPENT;
 		return best;
-	case 0:
+	case Flame::STATE_READY:
 		this->flames[best].state++;
 		return best;
 	}

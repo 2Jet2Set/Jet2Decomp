@@ -83,11 +83,11 @@ BOOL FileManager::FinishRead() {
 					*thisPath = 'Z';
 					strcpy(pathBuf, thisPath);
 					strcat(pathBuf, "~");
-					HANDLE file = CreateFile(pathBuf, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x80, NULL);
+					HANDLE file = CreateFile(pathBuf, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 					this->file = file;
 					if (file != INVALID_HANDLE_VALUE) {
 						CloseHandle(file);
-						file = CreateFile(thisPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0x60000000, NULL);
+						file = CreateFile(thisPath, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
 						this->file = file;
 						if (file != INVALID_HANDLE_VALUE) {
 							DWORD sectorMask = XGetDiskSectorSize("D:\\") - 1;
@@ -369,7 +369,7 @@ BOOL FileManager::BeginReadFromPath(char * filePath, void ** buf) {
 			this->pathFileShouldBeCached = 1;
 			HANDLE find = FindFirstFile(pathTemp, &wfd);
 			if (find == INVALID_HANDLE_VALUE) {
-				HANDLE file = CreateFile(pathFinal, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0x60000000, NULL);
+				HANDLE file = CreateFile(pathFinal, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
 				this->file = file;
 				if (file != INVALID_HANDLE_VALUE) {
 					readSize = GetFileSize(file, NULL);
@@ -389,7 +389,7 @@ BOOL FileManager::BeginReadFromPath(char * filePath, void ** buf) {
 			if (pathTemp[0] == 'A') {
 				pathTemp[0] = 'D';
 			}
-			HANDLE file = CreateFile(pathTemp, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0x60000000, NULL);
+			HANDLE file = CreateFile(pathTemp, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_FLAG_OVERLAPPED | FILE_FLAG_NO_BUFFERING, NULL);
 			this->file = file;
 			if (file != INVALID_HANDLE_VALUE) {
 				this->fileSize = GetFileSize(file, NULL);

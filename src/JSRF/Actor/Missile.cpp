@@ -93,7 +93,7 @@ void CMissile::Exec0Default() {
 			g_missionPlayer->MoveRequest(this->handle, &this->segmentEnd);
 		} else {
 			// a defect: the handle isn't kept, so another copy of the sound starts in each frame
-			g_missionPlayer->RequestSound(0x2A, 3, &this->segmentEnd);
+			g_missionPlayer->RequestSound(eSFXFILE_E_HARRI, 3, &this->segmentEnd);
 		}
 		TransformVertex(&this->trail[this->trailIndex].x, &g_missileTip.x);
 		if ((UINT)++this->trailIndex >= 0x5F) {
@@ -191,7 +191,7 @@ void CMissile::FlyStraight() {
 void CMissile::Burst() {
 	MakeExplosion(NULL, &this->place, eEXPLOSION_SMALL);
 	this->state = STATE_FADE_TRAIL;
-	g_missionPlayer->RequestSound(0x2A, 4, &this->segmentEnd);
+	g_missionPlayer->RequestSound(eSFXFILE_E_HARRI, 4, &this->segmentEnd);
 	this->counter = 0;
 }
 

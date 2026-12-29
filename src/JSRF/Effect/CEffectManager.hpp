@@ -92,6 +92,8 @@ enum eEFFECT {
 	eEFFECT_AKUMUTRAIL       = 0x56,
 	eEFFECT_AKUMUHITONCE     = 0x57, // stays at the head
 	eEFFECT_AKUMUHITTWICE    = 0x58,
+	eEFFECT_CROWFLEES        = 0x5C,
+	eEFFECT_PIGEONFLEES      = 0x5D,
 	eEFFECT_WRECK            = 0x7B,
 	eEFFECT_SMALLWRECK       = 0x7C,
 	eEFFECT_WRECKPART        = 0x7D,

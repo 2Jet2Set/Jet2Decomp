@@ -13,11 +13,17 @@ with a sound that follows the newest flame.
 #include "../Stage/CPointRegistry.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-// One flame: where it is and how often the fire spread from it (0: not yet, 1: once,
-// 4: twice, 2: new, waits for the others)
+// One flame: where it is and how often the fire spread from it
 struct Flame {
+	enum {
+		STATE_READY,
+		STATE_SPREAD_ONCE,
+		STATE_NEW,         // waits until the older ones are spent
+		STATE_SPENT = 4
+	};
+
 	D3DVECTOR position;  // 0x00
-	UINT      state;     // 0x0C
+	UINT      state;     // 0x0C, STATE_
 };
 
 struct CSpreadingFire : CActBase {

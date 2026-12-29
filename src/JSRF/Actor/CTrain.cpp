@@ -247,7 +247,7 @@ static D3DVECTOR g_lastSparkPlace[1] = {
 // Status: matching
 // The sound for an event of the owner
 int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(13);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_TRAIN);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_TRAINRUNS:

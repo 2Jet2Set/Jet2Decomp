@@ -100,7 +100,7 @@ static D3DVECTOR g_shortRailPoints[2] = {
 // Status: matching
 // The sound for an event of the owner
 int __cdecl PlaySearchLightSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(0x10);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_SEARCHLIGHT);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_ATTACK:

@@ -625,7 +625,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 CClearScreen::~CClearScreen() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL && !(this->statusFlags & eCLEARSTATUS_CLOSEDBYOWNER)) {
-		owner->ForgetPart(0x12);
+		owner->ForgetPart(CMissionWindow::PART_CLEARSCREEN);
 		owner->windowFlags |= CMissionWindow::WINDOW_CLEAR_SCREEN_GONE;
 	}
 	CActBase * act = g_lpActMan->GetAction(eACTID_SCREENBARS);

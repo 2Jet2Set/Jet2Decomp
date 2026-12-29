@@ -129,7 +129,7 @@ inline void CSquadEnemy::LandLeft() {
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayKeikanSound(int event, D3DVECTOR * soundPosition) {
-	int group = g_missionGeometry->GetSoundGroup(0);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_KEIKAN);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_WALK:

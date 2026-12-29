@@ -28,6 +28,23 @@ struct EnemyFile {
 	BOOL          present;           // 0x2C
 };
 
+// The models of a PeopleFile, which are the kinds of CPeople. The kinds without a name are people.
+enum ePEOPLE {
+	ePEOPLE_PIGEON       = 0x21,
+	ePEOPLE_CROW,
+	ePEOPLE_SHADOW       = 0x27, // of a person or a bird
+	ePEOPLE_DOG1,
+	ePEOPLE_DOG2,
+	ePEOPLE_DOG3,
+	ePEOPLE_DOG4,
+	ePEOPLE_CAT1,
+	ePEOPLE_CAT2,
+	ePEOPLE_CAT3,
+	ePEOPLE_CAT4,
+	ePEOPLE_ANIMALSHADOW,        // of a dog or a cat
+	ePEOPLE_COUNT
+};
+
 struct PeopleFile {
 	CModel **     models;            // 0x00, the .dat sections
 	UINT          modelCount;        // 0x04

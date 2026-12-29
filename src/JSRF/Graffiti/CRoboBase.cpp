@@ -9,7 +9,7 @@ CRoboBase: the grind rails, the tags and the paint of a robo. And the sound call
 // Status: matching
 // Plays the sound of an event of the robo and returns its handle.
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(0xC);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_ROBO);
 	UINT kind;
 	switch (id) {
 	case eENEMYSOUND_FOOTUP:

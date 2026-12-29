@@ -8737,7 +8737,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		break;
 	case CMD_UNPAINTTAGS: {
 		for (UINT i = 0; i < bin->tagLists[cmd->args[0].i].count; i++) {
-			g_SaveData.SetTagCovered(stageId, bin->tagLists[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, 7);
+			g_SaveData.SetTagCovered(stageId, bin->tagLists[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, eMARK_UNPAINTED);
 		}
 		WriteListenerFlags(cmd);
 		break;

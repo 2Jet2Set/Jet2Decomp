@@ -129,7 +129,7 @@ inline void CSquadEnemy::LandLeft() {
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
-	int group = g_missionGeometry->GetSoundGroup(5);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_KIGURUMI);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_NOTICE:

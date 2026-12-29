@@ -9,7 +9,7 @@ CAkumu, a boss that slams, punches and jumps at the player; its animation states
 // Status: matching
 // The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(0x13);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_AKUMU);
 	int variant = -1;
 	switch (kind) {
 	case eENEMYSOUND_NOTICE:

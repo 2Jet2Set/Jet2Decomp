@@ -17,7 +17,7 @@ extern HarrierRecord g_harrierRecord;
 // The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayHarrierSound(int event, D3DVECTOR * point) {
 	D3DVECTOR * position = point;
-	int group = g_missionGeometry->GetSoundGroup(7);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_HARRIER);
 	int kind;
 	switch (event) {
 	case eENEMYSOUND_HOVER:
@@ -330,7 +330,7 @@ void CHarrier::UpdateCollision() {
 	UINT i = 0;
 	// a defect: actId stays on the first rider, so no other is tested
 	while (i < this->objectCollision.collision->riderCnt) {
-		if (*actId == 0x2C) {
+		if (*actId == eACTID_PLAYER_MIN) {
 			this->owner->flags |= FLAG_RIDDEN;
 			if (this->count > 1) {
 				this->state = STATE_TURN_TO_POINT;

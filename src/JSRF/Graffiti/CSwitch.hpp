@@ -26,7 +26,11 @@ struct SwitchRecords {
 
 // A thing that plays an animation once its tag is painted, a member of a mission object
 struct CSwitch : CActBase, CMissionMember {
-	UINT                     kind;        // 0xBC, 2: a noise tank
+	enum {
+		KIND_NOISETANK = 2
+	};
+
+	UINT                     kind;        // 0xBC, KIND_
 	int                      effect;      // 0xC0, a handle, -1 for none
 	UINT                     id;          // 0xC4, the number of the noise tank
 	CModel *               model;         // 0xC8

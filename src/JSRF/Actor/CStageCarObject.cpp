@@ -230,7 +230,7 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 					}
 					if (this->fade > 0.0f) {
 						for (j = 0; j < tag->GMarkCnt; j++) {
-							if (((tag->frontTagState >> j * 3) & 7) == 7) {
+							if (((tag->frontTagState >> j * 3) & 7) == eMARK_UNPAINTED) {
 								D3DVECTOR position;
 								position.x = (tag->marks[j].position.x - this->tagPosition.x) * this->fade + this->tagPosition.x;
 								position.y = (tag->marks[j].position.y - this->tagPosition.y) * this->fade + this->tagPosition.y;

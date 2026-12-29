@@ -241,7 +241,7 @@ static D3DVECTOR g_tankEffectPlaces[2] = {
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayTankSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(8);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_TANK);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_WALK:

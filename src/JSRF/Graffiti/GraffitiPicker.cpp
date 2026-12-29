@@ -75,7 +75,7 @@ CGraffitiPicker::~CGraffitiPicker() {
 // file itself: closed behind the switch the function compiles differently.
 BOOL CGraffitiPicker::WriteTagFile(int size) {
 	if (size <= eTAGTYPE_XL && size >= eTAGTYPE_SS) {
-		HANDLE file = CreateFile(g_tagFiles[size].path, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, 4, 0x80, NULL);
+		HANDLE file = CreateFile(g_tagFiles[size].path, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
 		if (file != INVALID_HANDLE_VALUE) {
 			DWORD written;
 			// a defect: a write that fails leaves the file open

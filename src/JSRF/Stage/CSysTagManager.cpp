@@ -268,7 +268,7 @@ UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 			for (marksPainted = 0; marksPainted < marksTotal; marksPainted++) {
 				UINT state = ((delayed != 0 ? tag->delayedFrontTagState : tag->frontTagState) >> marksPainted * 3) & 7;
 				// the same test twice: with one it compiles differently
-				if (state == 7 || state == 7) {
+				if (state == eMARK_UNPAINTED || state == eMARK_UNPAINTED) {
 					break;
 				}
 			}
@@ -315,7 +315,7 @@ BOOL CSysTagManager::allTagsFinished(BOOL delayed) {
 			for (marksPainted = 0; marksPainted < marksTotal; marksPainted++) {
 				UINT state = ((delayed != 0 ? tag->delayedFrontTagState : tag->frontTagState) >> marksPainted * 3) & 7;
 				// the same test twice: with one it compiles differently
-				if (state == 7 || state == 7) {
+				if (state == eMARK_UNPAINTED || state == eMARK_UNPAINTED) {
 					break;
 				}
 			}
@@ -442,7 +442,7 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	}
 	CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->managerTagId);
 	for (UINT i = 0; i < tag->GMarkCnt; i++) {
-		if (((tag->frontTagState >> i * 3) & 7) != 7) {
+		if (((tag->frontTagState >> i * 3) & 7) != eMARK_UNPAINTED) {
 			tag->marks[i].paintFade = 1.5f;
 		}
 	}
@@ -498,7 +498,7 @@ void Tag::Exec0Default() {
 			}
 		}
 		for (i = 0; i < tag->GMarkCnt; i++) {
-			if (((tag->frontTagState >> i * 3) & 7) != 7) {
+			if (((tag->frontTagState >> i * 3) & 7) != eMARK_UNPAINTED) {
 				float * p = &tag->marks[i].paintFade;
 				if (*p < 1.5f) {
 					*p = *p + 0.05f;
@@ -548,7 +548,7 @@ void Tag::Exec0Default() {
 			}
 		}
 		for (i = 0; i < tag->GMarkCnt; i++) {
-			if (((tag->frontTagState >> i * 3) & 7) != 7) {
+			if (((tag->frontTagState >> i * 3) & 7) != eMARK_UNPAINTED) {
 				float * p = &tag->marks[i].paintFade;
 				if (*p < 1.5f) {
 					*p = *p + 0.05f;
@@ -610,7 +610,7 @@ void Tag::RegisterView() {
 		this->views[this->viewCount].distance = 1000.0f;
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->managerTagId);
 		for (i = 0; i < tag->GMarkCnt; i++) {
-			if (((tag->frontTagState >> i * 3) & 7) != 7) {
+			if (((tag->frontTagState >> i * 3) & 7) != eMARK_UNPAINTED) {
 				this->views[this->viewCount].marks[i] = 0.0f;
 			} else {
 				this->views[this->viewCount].marks[i] = 1.0f;
@@ -682,7 +682,7 @@ void Tag::DrawPaint(UINT phase) {
 			for (UINT i = 0; i < tag->GMarkCnt; i++) {
 				float level;
 				UINT state = (tag->frontTagState >> i * 3) & 7;
-				if (state == 7) {
+				if (state == eMARK_UNPAINTED) {
 					this->mssnDatData2->paintFades[i][1] = 0.0f;
 					this->mssnDatData2->paintStates[i][1] = 1.75f;
 				} else {
@@ -691,7 +691,7 @@ void Tag::DrawPaint(UINT phase) {
 					this->mssnDatData2->paintStates[i][1] = level;
 				}
 				state = (tag->backTagState >> i * 3) & 7;
-				if (state == 7) {
+				if (state == eMARK_UNPAINTED) {
 					this->mssnDatData2->paintFades[i][0] = 0.0f;
 					this->mssnDatData2->paintStates[i][0] = 1.75f;
 				} else {
@@ -771,24 +771,24 @@ TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID,
 	this->tags = new TagMeta[this->len];
 	for (UINT i = 0; i < this->len; i++) {
 		switch (this->mssnBinTagList->tags[i].kind) {
-		case 0:
-			this->tags[i].kind = 0;
+		case MssnBinTag::KIND_TAG:
+			this->tags[i].kind = MssnBinTag::KIND_TAG;
 			this->tags[i].actID = allocateTag(this, this->missionID, this->stageID, this->mssnBinTagList->tags[i].tagIndex, this->mssnBinTagList->tags[i].data);
 			break;
-		case 1: {
+		case MssnBinTag::KIND_STAGEOBJECT: {
 			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			if (manager != NULL) {
 				TagData * data = this->mssnBinTagList->tags[i].data;
-				this->tags[i].kind = 1;
+				this->tags[i].kind = MssnBinTag::KIND_STAGEOBJECT;
 				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&data, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
 			break;
 		}
-		case 2: {
+		case MssnBinTag::KIND_STAGEOBJECT2: {
 			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			if (manager != NULL) {
 				TagData * data = this->mssnBinTagList->tags[i].data;
-				this->tags[i].kind = 2;
+				this->tags[i].kind = MssnBinTag::KIND_STAGEOBJECT2;
 				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&data, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
 			break;
@@ -813,7 +813,7 @@ TagList::~TagList() {
 // Status: matching
 void TagList::SetMode(UINT val) {
 	for (UINT i = 0; i < this->len; i++) {
-		if (this->tags[i].kind == 0) {
+		if (this->tags[i].kind == MssnBinTag::KIND_TAG) {
 			Tag * tag = (Tag *)g_lpActMan->GetAction(this->tags[i].actID);
 			if (tag != NULL) {
 				tag->mode = val;

@@ -74,7 +74,7 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 		menu->HideYesNoModels();
 		menu->modelShown[0x20] = TRUE;
 		menu->modelShown[0x24] = TRUE;
-		if (menu->pageBoxEntry == 0) {
+		if (menu->pageBoxEntry == CGraffitiMenu::ANSWER_YES) {
 			menu->modelShown[0x23] = TRUE;
 			menu->modelShown[0x1E] = TRUE;
 		} else {
@@ -469,7 +469,7 @@ void CGraffitiPicker::Exec0Default() {
 			}
 			menu->tagIndex += menu->tagType * 28;
 		}
-		menu->pageBoxEntry = 1;
+		menu->pageBoxEntry = CGraffitiMenu::ANSWER_NO;
 		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			menu->tagSize = menu->slotTagSize[menu->tagIndex];
 		} else {

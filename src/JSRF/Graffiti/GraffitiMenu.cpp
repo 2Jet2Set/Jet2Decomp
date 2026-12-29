@@ -159,11 +159,11 @@ CGraffitiMenu::~CGraffitiMenu() {
 // order it compiles differently.
 void CGraffitiMenu::ResetEditing() {
 	this->inputEnabled = 1;
-	this->leaveBoxEntry = 1;
+	this->leaveBoxEntry = ANSWER_NO;
 	this->colourR = 0xFF;
 	this->colourG = 0;
-	this->eraseAllBoxEntry = 1;
-	this->pageBoxEntry = 1;
+	this->eraseAllBoxEntry = ANSWER_NO;
+	this->pageBoxEntry = ANSWER_NO;
 	this->okIconZ = 100.0f;
 	this->backIconZ = 100.0f;
 	this->colourB = 0;

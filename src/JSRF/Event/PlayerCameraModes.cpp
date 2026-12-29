@@ -51,14 +51,14 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	g_pMGameGLInterface->UnprojectFromScreen(&g_boostQuadVertices[3].x, &g_boostQuadVertices[3].x, 2.45f);
 	this->quadMesh.vertices = (BYTE *)g_boostQuadVertices;
 	this->quadMesh.vertexCount = 4;
-	this->quadMesh.flags = 0x202;
+	this->quadMesh.flags = D3DFVF_XYZ | D3DFVF_TEX2;
 	this->quadMesh.stride = sizeof(BoostQuadVertex);
 	this->quadMesh.indices = g_boostQuadIndices;
 	this->quadMesh.indexCount = 6;
 	this->drawFactory = g_drawFactory;
 	this->drawFactory->CreateEntryList(1, 0, &this->quadList);
 	this->drawFactory->CreateQuadBatch(1, 0, &this->quadBatch);
-	this->quadEntry = this->quadList->MakeEntryFromMesh(0x202, &this->quadMesh, 0);
+	this->quadEntry = this->quadList->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_TEX2, &this->quadMesh, 0);
 	PopMatrix();
 	this->boostFrame = 0;
 	for (int i = 0; i < 4; i++) {
@@ -187,7 +187,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 			g_boostQuadVertices[2].v0 = 1.0f - this->boostTextureInset;
 			g_boostQuadVertices[3].u0 = 1.0f - this->boostTextureInset;
 			g_boostQuadVertices[3].v0 = 1.0f - this->boostTextureInset;
-			this->quadEntry = this->quadList->MakeEntryFromMesh(0x202, &this->quadMesh, 0);
+			this->quadEntry = this->quadList->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_TEX2, &this->quadMesh, 0);
 			PushIdentityMatrix();
 			if (g_lighting != 0) {
 				g_lighting = 0;

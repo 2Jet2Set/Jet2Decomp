@@ -21,7 +21,7 @@ extern PlacedEnemyDelays g_placedEnemyDelays;
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(3);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_ZAKO);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_NOTICE:

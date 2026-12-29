@@ -20,7 +20,7 @@ extern GrindPathNode g_railStartNode;
 // Status: matching
 // The sound for an event of the owner, -1 for none
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(0xB);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_ARMKAIJIN);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_NOTICE:

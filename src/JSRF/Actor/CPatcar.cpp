@@ -11,7 +11,7 @@ CPatcar, a patrol car. It repeats the code of CBenz with a file, parameters and 
 // Address: 0x000E7EC0
 // Status: matching
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(2);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_PATCAR);
 	UINT kind;
 	switch (id) {
 	case 0x1B:

@@ -103,7 +103,7 @@ void CPeople::StartFleeing() {
 
 // Address: 0x000C31B0
 // Status: matching
-// Variant 3 ends at frame 23, the kinds 0x28 to 0x2F at frame 17.
+// Variant 3 ends at frame 23, the dogs and cats at frame 17.
 void CPeople::Flee() {
 	if (!(this->flags & FLAG_SEEN)) {
 		this->state = STATE_PLACE;
@@ -135,7 +135,7 @@ void CPeople::Flee() {
 			this->state = STATE_STAY_LANDED;
 		}
 	}
-	if (this->kind == 0x2C || this->kind == 0x2D || this->kind == 0x2E || this->kind == 0x2F) {
+	if (this->kind == ePEOPLE_CAT1 || this->kind == ePEOPLE_CAT2 || this->kind == ePEOPLE_CAT3 || this->kind == ePEOPLE_CAT4) {
 		if (this->frame >= 17.0f) {
 			this->speed = 0.0f;
 			this->angles.y = this->heading;
@@ -143,7 +143,7 @@ void CPeople::Flee() {
 			this->frame = 0.0f;
 			this->state = STATE_STAY_LANDED;
 		}
-	} else if (this->kind == 0x28 || this->kind == 0x29 || this->kind == 0x2A || this->kind == 0x2B) {
+	} else if (this->kind == ePEOPLE_DOG1 || this->kind == ePEOPLE_DOG2 || this->kind == ePEOPLE_DOG3 || this->kind == ePEOPLE_DOG4) {
 		if (this->frame >= 17.0f) {
 			this->speed = 0.0f;
 			this->angles.y = this->heading;
@@ -357,10 +357,10 @@ void CPeople::DrawShadow() {
 	if (this->record->variant < 0x10 || this->record->variant > 0x15) {
 		TranslateCoord(&this->position.x);
 		RotateY(g_peopleShared->shadowAngle);
-		if (this->kind < 0x28) {
-			g_peopleShared->models[39]->Draw(0, 0);
+		if (this->kind < ePEOPLE_DOG1) {
+			g_peopleShared->models[ePEOPLE_SHADOW]->Draw(0, 0);
 		} else {
-			g_peopleShared->models[48]->Draw(0, 0);
+			g_peopleShared->models[ePEOPLE_ANIMALSHADOW]->Draw(0, 0);
 		}
 	}
 }
@@ -539,9 +539,9 @@ void CPeople::TurnToPlayerSide(int angle) {
 	int turned = angle + 0x8000;
 	if (this->nearestSide > 0.0f) {
 		this->angles.y = turned + 0x4000;
-		if (this->kind == 0x2C || this->kind == 0x2D || this->kind == 0x2E || this->kind == 0x2F) {
+		if (this->kind == ePEOPLE_CAT1 || this->kind == ePEOPLE_CAT2 || this->kind == ePEOPLE_CAT3 || this->kind == ePEOPLE_CAT4) {
 			this->animation = g_peopleShared->sharedAnimations[17];
-		} else if (this->kind == 0x28 || this->kind == 0x29 || this->kind == 0x2A || this->kind == 0x2B) {
+		} else if (this->kind == ePEOPLE_DOG1 || this->kind == ePEOPLE_DOG2 || this->kind == ePEOPLE_DOG3 || this->kind == ePEOPLE_DOG4) {
 			this->animation = g_peopleShared->sharedAnimations[15];
 		} else if (this->variant == 0) {
 			this->animation = g_peopleShared->sharedAnimations[5];
@@ -559,9 +559,9 @@ void CPeople::TurnToPlayerSide(int angle) {
 		}
 	} else {
 		this->angles.y = turned - 0x4000;
-		if (this->kind == 0x2C || this->kind == 0x2D || this->kind == 0x2E || this->kind == 0x2F) {
+		if (this->kind == ePEOPLE_CAT1 || this->kind == ePEOPLE_CAT2 || this->kind == ePEOPLE_CAT3 || this->kind == ePEOPLE_CAT4) {
 			this->animation = g_peopleShared->sharedAnimations[16];
-		} else if (this->kind == 0x28 || this->kind == 0x29 || this->kind == 0x2A || this->kind == 0x2B) {
+		} else if (this->kind == ePEOPLE_DOG1 || this->kind == ePEOPLE_DOG2 || this->kind == ePEOPLE_DOG3 || this->kind == ePEOPLE_DOG4) {
 			this->animation = g_peopleShared->sharedAnimations[14];
 		} else if (this->variant == 0) {
 			this->animation = g_peopleShared->sharedAnimations[4];

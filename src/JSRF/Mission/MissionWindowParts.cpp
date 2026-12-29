@@ -151,19 +151,19 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 	} else {
 		if ((mask & eWINDOWPART_SPEED) != 0) {
-			DeletePart(&this->parts[0]);
+			DeletePart(&this->parts[PART_SPEED]);
 		}
 		if ((mask & eWINDOWPART_STAMINA) != 0) {
-			DeletePart(&this->parts[1]);
+			DeletePart(&this->parts[PART_STAMINA]);
 		}
 		if ((mask & eWINDOWPART_TAGSTAMINA) != 0) {
-			DeletePart(&this->parts[2]);
+			DeletePart(&this->parts[PART_TAGSTAMINA]);
 		}
 		if ((mask & eWINDOWPART_ITEM) != 0) {
-			DeletePart(&this->parts[3]);
+			DeletePart(&this->parts[PART_ITEM]);
 		}
 		if ((mask & eWINDOWPART_CANS) != 0) {
-			DeletePart(&this->parts[4]);
+			DeletePart(&this->parts[PART_CANS]);
 		}
 		// a defect: only the flag is cleared, the part stays
 		if ((mask & eWINDOWPART_TAGSIZE) != 0) {
@@ -196,10 +196,10 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			this->parts[PART_WRONGWAY] = eACTID_NOTINDEXED;
 		}
 		if ((mask & eWINDOWPART_RACEPLACE) != 0) {
-			DeletePart(&this->parts[10]);
+			DeletePart(&this->parts[PART_RACEPLACE]);
 		}
 		if ((mask & eWINDOWPART_LAPS) != 0) {
-			DeletePart(&this->parts[11]);
+			DeletePart(&this->parts[PART_LAPS]);
 		}
 		if ((mask & eWINDOWPART_TALK) != 0) {
 			this->playerBubbleFlags &= ~BUBBLE_TALK;
@@ -208,7 +208,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			this->playerBubbleFlags &= ~BUBBLE_START;
 		}
 		if ((mask & eWINDOWPART_EXITMARKER) != 0) {
-			DeletePart(&this->parts[9]);
+			DeletePart(&this->parts[PART_EXITMARKER]);
 			this->windowFlags &= ~WINDOW_EXIT_SHOWN;
 			if (this->parts[PART_WRONGWAY] != eACTID_NOTINDEXED) {
 				SetPartMask(this, PART_WRONGWAY, CCaption::DRAW_FADES_OUT, FALSE);
@@ -216,7 +216,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			}
 		}
 		if ((mask & eWINDOWPART_FLAGMARKER) != 0) {
-			DeletePart(&this->parts[15]);
+			DeletePart(&this->parts[PART_FLAGMARKER]);
 		}
 	}
 }
@@ -224,8 +224,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 // Address: 0x001091D0
 // Status: matching
 // Closes the window: every part goes (SetParts), the messages of the manager (id 0x1163) are
-// cleared, and the three parts that SetParts does not know (the counter, the counter of
-// CNumberPair and the CCaption of the clear screen) are deleted by hand.
+// cleared, and the three parts that SetParts does not know are deleted by hand.
 void CMissionWindow::CloseWindow() {
 	this->partFlags = 0;
 	SetParts(-1, 0);
@@ -233,9 +232,9 @@ void CMissionWindow::CloseWindow() {
 	if (manager != NULL) {
 		manager->ClearObjectsIfReady();
 	}
-	DeletePart(&this->parts[17]);
-	DeletePart(&this->parts[12]);
-	DeletePart(&this->parts[16]);
+	DeletePart(&this->parts[PART_COUNTDOWN]);
+	DeletePart(&this->parts[PART_NUMBERPAIR]);
+	DeletePart(&this->parts[PART_FINALLAP]);
 	this->windowFlags &= ~WINDOW_EXIT_SHOWN;
 }
 

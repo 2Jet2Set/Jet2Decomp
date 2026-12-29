@@ -170,7 +170,7 @@ struct EventData {
 	int *     isLoaded;         // 0x68, by kind: 0, it is not drawn
 	int *     hasOutline;       // 0x6C, by kind
 	int *     drawMode;         // 0x70, eEVENTDRAW by kind
-	UINT *    textureKeyKind;   // 0x74, by kind: 0, 1 as TextureKeyForKind, 2 a fixed texture
+	UINT *    textureKeyKind;   // 0x74, by kind: eTEXTUREKIND, or 2 for a fixed texture
 	int *     isLayered;        // 0x78, by kind: the first model is a CLayeredModel or a CPaintModel
 	int *     playerSlot;       // 0x7C, by kind: the player whose character it is, -1 none
 	int *     hasShadowModel;   // 0x80, by kind

@@ -233,7 +233,7 @@ void CTitleScreen::RunTitleMenu() {
 			SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->chosen = 1;
-			setMusic(0x1E, 0);
+			setMusic(eSONG_G_PARK, 0);
 		} else {
 			if (this->stateFrames++ >= 600) {
 				this->state = STATE_PLAY_BACKWARD;

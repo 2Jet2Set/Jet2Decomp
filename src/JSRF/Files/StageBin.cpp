@@ -648,7 +648,7 @@ StageBin::StageBin(void * stgBinBuf) {
 	for (i = 0; i < this->fileVisuals->count; i++) {
 		objects += this->fileVisuals->groups[i].count;
 	}
-	this->draws = (StageDraw *)VirtualAlloc(NULL, objects * sizeof(StageDraw), 0x3000, 4);
+	this->draws = (StageDraw *)VirtualAlloc(NULL, objects * sizeof(StageDraw), MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 	this->stageTBinBuf = NULL;
 	for (i = 0; i < 10; i++) {
 		for (UINT k = 0; k < 5; k++) {
@@ -681,7 +681,7 @@ LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f,
 StageBin::~StageBin() {
 	UINT i;
 	if (this->draws != NULL) {
-		VirtualFree(this->draws, 0, 0x8000);
+		VirtualFree(this->draws, 0, MEM_RELEASE);
 	}
 	for (i = 0; i < 10; i++) {
 		for (UINT k = 0; k < 5; k++) {
@@ -694,7 +694,7 @@ StageBin::~StageBin() {
 		}
 	}
 	if (this->stageTBinBuf != NULL) {
-		VirtualFree(this->stageTBinBuf, 0, 0x8000);
+		VirtualFree(this->stageTBinBuf, 0, MEM_RELEASE);
 	}
 	for (i = 0; i < this->extraTextureCount; i++) {
 		g_textureSlots.ReleaseTexture(this->extraTextures[i]);

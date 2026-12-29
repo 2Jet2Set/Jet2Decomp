@@ -118,17 +118,17 @@ CCaption::~CCaption() {
 			// the call stands in each branch: once behind them it compiles differently
 			owner = (CMissionWindow *)this->getParentAction();
 			if (owner != NULL) {
-				owner->ForgetPart(0x10);
+				owner->ForgetPart(CMissionWindow::PART_FINALLAP);
 			}
 		} else if (this->flags & eCAPTIONFLAG_OFCLEARSCREEN) {
 			owner = (CMissionWindow *)g_lpActMan->GetAction(((CClearScreen *)this->getParentAction())->ownerId);
 			if (owner != NULL) {
-				owner->ForgetPart(0x10);
+				owner->ForgetPart(CMissionWindow::PART_FINALLAP);
 			}
 		} else if (this->flags & eCAPTIONFLAG_OFENDMENU) {
 			owner = (CMissionWindow *)g_lpActMan->GetAction(((CMissionEndMenu *)this->getParentAction())->creatorId);
 			if (owner != NULL) {
-				owner->ForgetPart(0x10);
+				owner->ForgetPart(CMissionWindow::PART_FINALLAP);
 			}
 		}
 	}

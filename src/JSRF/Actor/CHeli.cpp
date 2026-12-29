@@ -93,7 +93,7 @@ static int g_heliEffectIds[2] = { eEFFECT_HELISHOT, eEFFECT_HELISHOT2 };
 // The sound for an event of the owner, -1 for those it has none for
 int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition) {
 	D3DVECTOR * position = soundPosition;
-	int group = g_missionGeometry->GetSoundGroup(6);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_HELI);
 	int kind;
 	switch (event) {
 	case eENEMYSOUND_FLY:

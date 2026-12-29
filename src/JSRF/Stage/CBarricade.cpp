@@ -85,7 +85,7 @@ void CBarricade::Exec1Default() {
 			}
 			this->counter = 0x3C;
 		}
-		g_missionPlayer->RequestSound(0x22, 7, &point);
+		g_missionPlayer->RequestSound(eSFXFILE_E_CMN, 7, &point);
 	}
 }
 

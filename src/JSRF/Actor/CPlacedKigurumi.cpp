@@ -81,7 +81,7 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(5);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_KIGURUMI);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_NOTICE:

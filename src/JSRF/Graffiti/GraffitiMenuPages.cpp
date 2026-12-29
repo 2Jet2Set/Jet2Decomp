@@ -241,18 +241,18 @@ int CGraffitiMenu::InputEraseAllBox() {
 	int result = 0;
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
-			this->eraseAllBoxEntry = 0;
+			this->eraseAllBoxEntry = ANSWER_YES;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
-			this->eraseAllBoxEntry = 1;
+			this->eraseAllBoxEntry = ANSWER_NO;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (this->eraseAllBoxEntry < 0 || this->eraseAllBoxEntry > 1) {
-			this->eraseAllBoxEntry = 1;
+			this->eraseAllBoxEntry = ANSWER_NO;
 		}
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-			if (this->eraseAllBoxEntry == 0) {
+			if (this->eraseAllBoxEntry == ANSWER_YES) {
 				result = 1;
 				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
@@ -267,7 +267,7 @@ int CGraffitiMenu::InputEraseAllBox() {
 	}
 	this->modelShown[0x19] = 1;
 	this->modelShown[0x1D] = 1;
-	if (this->eraseAllBoxEntry == 0) {
+	if (this->eraseAllBoxEntry == ANSWER_YES) {
 		this->modelShown[0x1C] = 1;
 		this->modelShown[0x17] = 1;
 	} else {
@@ -603,18 +603,18 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 	int result = 0;
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
-			this->leaveBoxEntry = 0;
+			this->leaveBoxEntry = ANSWER_YES;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
-			this->leaveBoxEntry = 1;
+			this->leaveBoxEntry = ANSWER_NO;
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		}
 		if (this->leaveBoxEntry < 0 || this->leaveBoxEntry > 1) {
-			this->leaveBoxEntry = 1;
+			this->leaveBoxEntry = ANSWER_NO;
 		}
 		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
-			if (this->leaveBoxEntry == 0) {
+			if (this->leaveBoxEntry == ANSWER_YES) {
 				result = 1;
 				this->PlayMenuSound(eSYSSOUND_OK);
 			} else {
@@ -629,7 +629,7 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 	}
 	this->modelShown[0x20] = 1;
 	this->modelShown[0x24] = 1;
-	if (this->leaveBoxEntry == 0) {
+	if (this->leaveBoxEntry == ANSWER_YES) {
 		this->modelShown[0x23] = 1;
 		this->modelShown[0x1E] = 1;
 	} else {

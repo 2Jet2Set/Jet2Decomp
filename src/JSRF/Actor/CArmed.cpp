@@ -117,7 +117,7 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(4);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_ARMED);
 	int id;
 	switch (event) {
 	case eENEMYSOUND_WALK:

@@ -16,7 +16,35 @@ CLogoScreen, the logos at the start of the game.
 struct CDrawFactory;
 
 struct CLogoScreen : CDrawBase {
-	UINT                 logoDisplayState;         // 0x98, three steps for each logo
+	enum {
+		LOGO_SEGA,
+		LOGO_SMILEBIT,
+		LOGO_ADX,
+		LOGO_DOLBY,
+		LOGO_LEGAL
+	};
+
+	// Three states for each logo, and the last
+	enum {
+		STATE_SEGA_FADES_IN,
+		STATE_SEGA_STAYS,
+		STATE_SEGA_FADES_OUT,
+		STATE_SMILEBIT_FADES_IN,
+		STATE_SMILEBIT_STAYS,
+		STATE_SMILEBIT_FADES_OUT,
+		STATE_ADX_FADES_IN,
+		STATE_ADX_STAYS,
+		STATE_ADX_FADES_OUT,
+		STATE_DOLBY_FADES_IN,
+		STATE_DOLBY_STAYS,
+		STATE_DOLBY_FADES_OUT,
+		STATE_LEGAL_FADES_IN,
+		STATE_LEGAL_STAYS,
+		STATE_LEGAL_FADES_OUT,
+		STATE_END
+	};
+
+	UINT                 logoDisplayState;         // 0x98, STATE_
 	UINT                 logoSustainedFramecount;  // 0x9C
 	BOOL                 skipAttempted;            // 0xA0
 	BOOL                 cacheBuilderStarted;      // 0xA4

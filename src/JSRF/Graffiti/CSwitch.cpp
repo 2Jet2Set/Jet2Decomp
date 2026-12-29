@@ -71,7 +71,7 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 		this->animation = file->animations[0];
 		this->animation2 = file->animations[2];
 		break;
-	case 2:
+	case KIND_NOISETANK:
 		this->model = file->models[4];
 		this->painted = (CLayeredModel *)file->models[5];
 		this->animation = file->animations[2];
@@ -86,7 +86,7 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 	TranslateCoord(&this->position.x);
 	RotateCoord(&this->angles.x, 0);
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[record->kind], -1);
-	if (record->kind == 2 && g_SaveData.GetNoiseTankDone(index)) {
+	if (record->kind == KIND_NOISETANK && g_SaveData.GetNoiseTankDone(index)) {
 		this->tag = -1;
 		this->tagFraction = 1.0f;
 		this->tagOffset = 0.0f;
@@ -140,7 +140,7 @@ void CSwitch::Exec0Default() {
 
 // Address: 0x000ED570
 // Status: matching
-// Once the tag is painted shows the second model. Kind 2 is a noise tank: an effect starts above it and the
+// Once the tag is painted shows the second model. Above a noise tank an effect starts, and the
 // save data keeps that it is done.
 void CSwitch::Exec1Default() {
 	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
@@ -149,7 +149,7 @@ void CSwitch::Exec1Default() {
 			this->RemoveFromOwner();
 			this->animation = this->animation2;
 			this->frame = 0.0f;
-			if (this->kind == 2) {
+			if (this->kind == KIND_NOISETANK) {
 				D3DVECTOR place = this->position;
 				place.y += 21.0f;
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

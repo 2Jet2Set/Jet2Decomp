@@ -76,7 +76,7 @@ static D3DVECTOR g_trailStartOffset = { 0.17f, -6.5f, -1.07f };
 // The sound for an event of the owner; some pick one of a few at random.
 int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition) {
 	D3DVECTOR * position = soundPosition;
-	int group = g_missionGeometry->GetSoundGroup(10);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_FIREKAIJIN);
 	int kind;
 	switch (event) {
 	case eENEMYSOUND_WALK:

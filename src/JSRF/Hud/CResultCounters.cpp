@@ -17,7 +17,7 @@ CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, U
 	this->layout = layout;
 	for (int i=0;i<4;i++) {
 		this->rows[i].character = -1;
-		this->rows[i].state = 0;
+		this->rows[i].state = CounterRow::STATE_WAITS;
 		this->rows[i].value = 0;
 	}
 	this->state = STATE_NEW;
@@ -88,7 +88,7 @@ void CResultCounters::ResetRows() {
 // Status: matching
 // Turns the digit of a row by a step of five frames; after a full turn it stops on its place, from the right.
 void CResultCounters::StepRow(int row) {
-	if (this->rows[row].character != -1 && this->rows[row].state != 3) {
+	if (this->rows[row].character != -1 && this->rows[row].state != CounterRow::STATE_DONE) {
 		this->rows[row].counter++;
 		this->rows[row].slide = ((float)this->rows[row].counter * 0.2f) * g_fontSheets[0].cellHeight;
 		if (this->rows[row].counter >= 5) {
@@ -106,7 +106,7 @@ void CResultCounters::StepRow(int row) {
 			if (this->rows[row].cycles > 0 && this->rows[row].current == this->rows[row].digits[this->rows[row].digit]) {
 				if (this->rows[row].digit < 0) {
 					this->rows[row].digit = 0;
-					this->rows[row].state = 3;
+					this->rows[row].state = CounterRow::STATE_DONE;
 				}
 				this->rows[row].cycles = 0;
 				this->rows[row].digit--;
@@ -131,7 +131,7 @@ void CResultCounters::FinishRows() {
 		for (int i=0;i<this->count;i++) {
 			WriteDigits(this->rows[i].value,2,this->rows[i].shown,0);
 			for (int n=0;n<2;n++) this->rows[i].next[n] = -1;
-			this->rows[i].state = 3;
+			this->rows[i].state = CounterRow::STATE_DONE;
 		}
 		this->state = STATE_DONE;
 	}

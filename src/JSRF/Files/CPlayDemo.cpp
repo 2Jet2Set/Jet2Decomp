@@ -140,9 +140,9 @@ void CPlayDemo::Exec0Default() {
 			if (IsMissionLoaded()) {
 				this->loading = FALSE;
 				if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
-					setMusic(0x1B, 0);
+					setMusic(eSONG_ENDING_S, 0);
 				} else {
-					setMusic(0, 0);
+					setMusic(eSONG_TITLE, 0);
 				}
 			}
 		} else if (GetMusicState() == eSTREAMSTATE_PLAYS) {

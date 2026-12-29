@@ -75,26 +75,26 @@ int CTrtADXStreamManagerXbox::getAdxIndex(AdxType type, int id) {
 
 // Address: 0x00116170
 // Status: matching
-// Chooses which of its two sets a stage plays: the other one after an ordinary song (0x1E to 0x3B), the first
+// Chooses which of its two sets a stage plays: the other one after a song of the garage, the first
 // one after the title and the DJ's music.
 void CTrtADXStreamManagerXbox::UpdateSongFlag(int number) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		int song = mgr->currentSongId;
-		if (song != -1 && song != 0 && song != 0x14 && song != 0x15 && (song < 0x1E || song >= 0x3C)
-			&& number >= 0x1E && number < 0x3C) {
+		if (song != -1 && song != eSONG_TITLE && song != eSONG_DJ_DEMO1 && song != eSONG_CLR_DJ1 && (song < eSONG_G_PARK || song >= eSONG_S_SET_01A)
+			&& number >= eSONG_G_PARK && number < eSONG_S_SET_01A) {
 			mgr->altSongFlag ^= 1;
 		}
-		if (number == 0x1A) {
+		if (number == eSONG_SET_04) {
 			mgr->altSongFlag ^= 1;
 		}
-		if (song == 0x43 && number >= 0x1E && number < 0x3C) {
+		if (song == eSONG_S_SET_06 && number >= eSONG_G_PARK && number < eSONG_S_SET_01A) {
 			mgr->altSongFlag = 1;
 		}
-		if (number >= 0x14 && number <= 0x15) {
+		if (number >= eSONG_DJ_DEMO1 && number <= eSONG_CLR_DJ1) {
 			mgr->altSongFlag = 0;
 		}
-		if (number == 0) {
+		if (number == eSONG_TITLE) {
 			mgr->altSongFlag = 0;
 		}
 	}
@@ -677,7 +677,7 @@ HRESULT StartADX() {
 	if (hr >= 0) {
 		hr = a->QueryDirectSound(g_directSound8, (void * *)&b);
 		if (hr >= 0) {
-			hr = IDirectSound_SetCooperativeLevel(b, NULL, 2);
+			hr = IDirectSound_SetCooperativeLevel(b, NULL, DSSCL_PRIORITY);
 			if (hr >= 0) {
 				ADXXB_SetupDvdFs(NULL);
 				ADXXB_SetupSound(b);
@@ -699,17 +699,16 @@ HRESULT StartADX() {
 
 // Address: 0x00117350
 // Status: matching
-// Plays the music `id`: 10 to 19 are jingles, 0x50 to 0x52 a random song of a list, from 100 on the
-// set of a stage. Above 1, fadeFrames lets the song before fade out; for a jingle it is the time in
-// which the music goes down.
+// Plays the music `id`, an eSONG; 10 to 19 are jingles. Above 1, fadeFrames lets the song before
+// fade out; for a jingle it is the time in which the music goes down.
 void setMusic(int id, UINT fadeFrames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		if (id >= 10 && id <= 0x13) {
+		if (id >= eSONG_CLEAR && id <= 0x13) {
 			StartJingle(id, fadeFrames);
 			return;
 		}
-		if (id < 100) {
+		if (id < eSONG_STAGE) {
 			mgr->sameSongAllowed = 0;
 		}
 		if (mgr->sameSongAllowed == 0 && id == mgr->currentSongId) {
@@ -717,22 +716,22 @@ void setMusic(int id, UINT fadeFrames) {
 		}
 		mgr->UpdateSongFlag(id);
 		int song = id;
-		if (id >= 100) {
+		if (id >= eSONG_STAGE) {
 			if (mgr->altSongFlag != 0) {
-				song = g_stageSongs[id - 100].alternative;
+				song = g_stageSongs[id - eSONG_STAGE].alternative;
 			} else {
-				song = g_stageSongs[id - 100].normal;
+				song = g_stageSongs[id - eSONG_STAGE].normal;
 			}
 			if (song < 0) {
-				song = g_stageSongs[id - 100].normal;
+				song = g_stageSongs[id - eSONG_STAGE].normal;
 			}
 			if (mgr->sameSongAllowed == 0 && song == mgr->currentSongId) {
 				return;
 			}
 			mgr->stageSongPicked = 1;
 			mgr->sameSongAllowed = 0;
-		} else if (id >= 0x50) {
-			int choice = id - 0x50;
+		} else if (id >= eSONG_RANDOM) {
+			int choice = id - eSONG_RANDOM;
 			UINT count = g_randomSongChoices[choice].count;
 			int pick = (int)(g_fRng.get() * (float)count);
 			if (pick >= (int)count) {   // never
@@ -906,83 +905,92 @@ void PrepareVoiceStream(int slot, int id) {
 // CTrtADXStreamManagerXbox::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x001D37B0
-// The two sets of each stage, for the ids from 100 on
+// The two sets of each stage, for the ids from eSONG_STAGE on
 const StageSongs g_stageSongs[8] = {
-	{ 0x3c, 0x3d },
-	{ 0x3e, 0x3f },
-	{ 0x40, 0x4b },
-	{ 0x41, 0x42 },
-	{ 0x43, 0x44 },
-	{ 0x45, 0x46 },
-	{ 0x47, 0x48 },
-	{ 0x49, 0x4a }
+	{ eSONG_S_SET_01A, eSONG_S_SET_01B },
+	{ eSONG_S_SET_02A, eSONG_S_SET_02B },
+	{ eSONG_S_SET_03A, eSONG_S_SET_03B },
+	{ eSONG_S_SET_05A, eSONG_S_SET_05B },
+	{ eSONG_S_SET_06, eSONG_SET_06 },
+	{ eSONG_S_SET_07A, eSONG_S_SET_07B },
+	{ eSONG_S_SET_08A, eSONG_S_SET_08B },
+	{ eSONG_S_SET_09A, eSONG_S_SET_09B }
 };
 
 // Address: 0x001D37F0
-// The lists of songs for the ids 0x50 to 0x52
+// The lists of songs for the ids from eSONG_RANDOM on
 const RandomSongs g_randomSongChoices[3] = {
-	{ 8, { 0x24, 0x30, 0x38, 0x2c, 0x2d, 0x39, 0x3a, 0x21, 0, 0 } },
-	{ 9, { 0x33, 0x29, 0x2f, 0x22, 0x23, 0x32, 0x36, 0x31, 0x2b, 0 } },
-	{ 5, { 0x25, 0x27, 0x37, 0x34, 0x28, 0, 0, 0, 0, 0 } }
+	{ 8, {
+		eSONG_BOUNCE, eSONG_OLDIES, eSONG_LIKEIT, eSONG_LETMOM, eSONG_LOVELOVE,
+		eSONG_SWEET, eSONG_THATS, eSONG_BABY_T, 0, 0
+	} },
+	{ 9, {
+		eSONG_SCRAPPY, eSONG_INTENT, eSONG_MODEL, eSONG_BIRTHDAY, eSONG_BOKFRESH,
+		eSONG_ROCKITON, eSONG_WHATBOUT, eSONG_POOMPOOM, eSONG_LATCHULA, 0
+	} },
+	{ 5, {
+		eSONG_BUTTRFLY, eSONG_DEALER, eSONG_PATHETIC, eSONG_SNEAKMAN, eSONG_FUTURE,
+		0, 0, 0, 0, 0
+	} }
 };
 
 // Address: 0x001D3878
 const FileMapping musicMapping[56] = {
-	{ 0, "D:\\Media\\Z_ADX\\BGM\\title.adx" },
-	{ 0xa, "D:\\Media\\Z_ADX\\BGM\\clear.adx" },
-	{ 0xb, "D:\\Media\\Z_ADX\\BGM\\g_over.adx" },
-	{ 0x14, "D:\\Media\\Z_ADX\\BGM\\dj_demo1.adx" },
-	{ 0x15, "D:\\Media\\Z_ADX\\BGM\\clr_dj1.adx" },
-	{ 0x19, "D:\\Media\\Z_ADX\\BGM\\grace.adx" },
-	{ 0x1a, "D:\\Media\\Z_ADX\\BGM\\set_04.adx" },
-	{ 0x1b, "D:\\Media\\Z_ADX\\BGM\\ending_s.adx" },
-	{ 0x1c, "D:\\Media\\Z_ADX\\BGM\\ending_l.adx" },
-	{ 0x1e, "D:\\Media\\Z_ADX\\BGM\\g_park.adx" },
-	{ 0x1f, "D:\\Media\\Z_ADX\\BGM\\aisle10.adx" },
-	{ 0x20, "D:\\Media\\Z_ADX\\BGM\\answer.adx" },
-	{ 0x21, "D:\\Media\\Z_ADX\\BGM\\baby_t.adx" },
-	{ 0x22, "D:\\Media\\Z_ADX\\BGM\\birthday.adx" },
-	{ 0x23, "D:\\Media\\Z_ADX\\BGM\\bokfresh.adx" },
-	{ 0x24, "D:\\Media\\Z_ADX\\BGM\\bounce.adx" },
-	{ 0x25, "D:\\Media\\Z_ADX\\BGM\\buttrfly.adx" },
-	{ 0x26, "D:\\Media\\Z_ADX\\BGM\\concept.adx" },
-	{ 0x27, "D:\\Media\\Z_ADX\\BGM\\dealer.adx" },
-	{ 0x28, "D:\\Media\\Z_ADX\\BGM\\future.adx" },
-	{ 0x29, "D:\\Media\\Z_ADX\\BGM\\intent.adx" },
-	{ 0x2a, "D:\\Media\\Z_ADX\\BGM\\koto.adx" },
-	{ 0x2b, "D:\\Media\\Z_ADX\\BGM\\latchula.adx" },
-	{ 0x2c, "D:\\Media\\Z_ADX\\BGM\\letmom.adx" },
-	{ 0x2d, "D:\\Media\\Z_ADX\\BGM\\lovelove.adx" },
-	{ 0x2e, "D:\\Media\\Z_ADX\\BGM\\mic.adx" },
-	{ 0x2f, "D:\\Media\\Z_ADX\\BGM\\model.adx" },
-	{ 0x30, "D:\\Media\\Z_ADX\\BGM\\oldies.adx" },
-	{ 0x31, "D:\\Media\\Z_ADX\\BGM\\poompoom.adx" },
-	{ 0x32, "D:\\Media\\Z_ADX\\BGM\\rockiton.adx" },
-	{ 0x33, "D:\\Media\\Z_ADX\\BGM\\scrappy.adx" },
-	{ 0x34, "D:\\Media\\Z_ADX\\BGM\\sneakman.adx" },
-	{ 0x35, "D:\\Media\\Z_ADX\\BGM\\victory.adx" },
-	{ 0x36, "D:\\Media\\Z_ADX\\BGM\\whatbout.adx" },
-	{ 0x37, "D:\\Media\\Z_ADX\\BGM\\pathetic.adx" },
-	{ 0x38, "D:\\Media\\Z_ADX\\BGM\\likeit.adx" },
-	{ 0x39, "D:\\Media\\Z_ADX\\BGM\\sweet.adx" },
-	{ 0x3a, "D:\\Media\\Z_ADX\\BGM\\thats.adx" },
-	{ 0x3b, "D:\\Media\\Z_ADX\\BGM\\grace.adx" },
-	{ 0x3c, "D:\\Media\\Z_ADX\\BGM\\s_set_01a.adx" },
-	{ 0x3d, "D:\\Media\\Z_ADX\\BGM\\s_set_01b.adx" },
-	{ 0x3e, "D:\\Media\\Z_ADX\\BGM\\s_set_02a.adx" },
-	{ 0x3f, "D:\\Media\\Z_ADX\\BGM\\s_set_02b.adx" },
-	{ 0x40, "D:\\Media\\Z_ADX\\BGM\\s_set_03a.adx" },
-	{ 0x41, "D:\\Media\\Z_ADX\\BGM\\s_set_05a.adx" },
-	{ 0x42, "D:\\Media\\Z_ADX\\BGM\\s_set_05b.adx" },
-	{ 0x43, "D:\\Media\\Z_ADX\\BGM\\s_set_06.adx" },
-	{ 0x44, "D:\\Media\\Z_ADX\\BGM\\set_06.adx" },
-	{ 0x45, "D:\\Media\\Z_ADX\\BGM\\s_set_07a.adx" },
-	{ 0x46, "D:\\Media\\Z_ADX\\BGM\\s_set_07b.adx" },
-	{ 0x47, "D:\\Media\\Z_ADX\\BGM\\s_set_08a.adx" },
-	{ 0x48, "D:\\Media\\Z_ADX\\BGM\\s_set_08b.adx" },
-	{ 0x49, "D:\\Media\\Z_ADX\\BGM\\s_set_09a.adx" },
-	{ 0x4a, "D:\\Media\\Z_ADX\\BGM\\s_set_09b.adx" },
-	{ 0x4b, "D:\\Media\\Z_ADX\\BGM\\s_set_03b.adx" },
+	{ eSONG_TITLE, "D:\\Media\\Z_ADX\\BGM\\title.adx" },
+	{ eSONG_CLEAR, "D:\\Media\\Z_ADX\\BGM\\clear.adx" },
+	{ eSONG_G_OVER, "D:\\Media\\Z_ADX\\BGM\\g_over.adx" },
+	{ eSONG_DJ_DEMO1, "D:\\Media\\Z_ADX\\BGM\\dj_demo1.adx" },
+	{ eSONG_CLR_DJ1, "D:\\Media\\Z_ADX\\BGM\\clr_dj1.adx" },
+	{ eSONG_GRACE, "D:\\Media\\Z_ADX\\BGM\\grace.adx" },
+	{ eSONG_SET_04, "D:\\Media\\Z_ADX\\BGM\\set_04.adx" },
+	{ eSONG_ENDING_S, "D:\\Media\\Z_ADX\\BGM\\ending_s.adx" },
+	{ eSONG_ENDING_L, "D:\\Media\\Z_ADX\\BGM\\ending_l.adx" },
+	{ eSONG_G_PARK, "D:\\Media\\Z_ADX\\BGM\\g_park.adx" },
+	{ eSONG_AISLE10, "D:\\Media\\Z_ADX\\BGM\\aisle10.adx" },
+	{ eSONG_ANSWER, "D:\\Media\\Z_ADX\\BGM\\answer.adx" },
+	{ eSONG_BABY_T, "D:\\Media\\Z_ADX\\BGM\\baby_t.adx" },
+	{ eSONG_BIRTHDAY, "D:\\Media\\Z_ADX\\BGM\\birthday.adx" },
+	{ eSONG_BOKFRESH, "D:\\Media\\Z_ADX\\BGM\\bokfresh.adx" },
+	{ eSONG_BOUNCE, "D:\\Media\\Z_ADX\\BGM\\bounce.adx" },
+	{ eSONG_BUTTRFLY, "D:\\Media\\Z_ADX\\BGM\\buttrfly.adx" },
+	{ eSONG_CONCEPT, "D:\\Media\\Z_ADX\\BGM\\concept.adx" },
+	{ eSONG_DEALER, "D:\\Media\\Z_ADX\\BGM\\dealer.adx" },
+	{ eSONG_FUTURE, "D:\\Media\\Z_ADX\\BGM\\future.adx" },
+	{ eSONG_INTENT, "D:\\Media\\Z_ADX\\BGM\\intent.adx" },
+	{ eSONG_KOTO, "D:\\Media\\Z_ADX\\BGM\\koto.adx" },
+	{ eSONG_LATCHULA, "D:\\Media\\Z_ADX\\BGM\\latchula.adx" },
+	{ eSONG_LETMOM, "D:\\Media\\Z_ADX\\BGM\\letmom.adx" },
+	{ eSONG_LOVELOVE, "D:\\Media\\Z_ADX\\BGM\\lovelove.adx" },
+	{ eSONG_MIC, "D:\\Media\\Z_ADX\\BGM\\mic.adx" },
+	{ eSONG_MODEL, "D:\\Media\\Z_ADX\\BGM\\model.adx" },
+	{ eSONG_OLDIES, "D:\\Media\\Z_ADX\\BGM\\oldies.adx" },
+	{ eSONG_POOMPOOM, "D:\\Media\\Z_ADX\\BGM\\poompoom.adx" },
+	{ eSONG_ROCKITON, "D:\\Media\\Z_ADX\\BGM\\rockiton.adx" },
+	{ eSONG_SCRAPPY, "D:\\Media\\Z_ADX\\BGM\\scrappy.adx" },
+	{ eSONG_SNEAKMAN, "D:\\Media\\Z_ADX\\BGM\\sneakman.adx" },
+	{ eSONG_VICTORY, "D:\\Media\\Z_ADX\\BGM\\victory.adx" },
+	{ eSONG_WHATBOUT, "D:\\Media\\Z_ADX\\BGM\\whatbout.adx" },
+	{ eSONG_PATHETIC, "D:\\Media\\Z_ADX\\BGM\\pathetic.adx" },
+	{ eSONG_LIKEIT, "D:\\Media\\Z_ADX\\BGM\\likeit.adx" },
+	{ eSONG_SWEET, "D:\\Media\\Z_ADX\\BGM\\sweet.adx" },
+	{ eSONG_THATS, "D:\\Media\\Z_ADX\\BGM\\thats.adx" },
+	{ eSONG_GRACE2, "D:\\Media\\Z_ADX\\BGM\\grace.adx" },
+	{ eSONG_S_SET_01A, "D:\\Media\\Z_ADX\\BGM\\s_set_01a.adx" },
+	{ eSONG_S_SET_01B, "D:\\Media\\Z_ADX\\BGM\\s_set_01b.adx" },
+	{ eSONG_S_SET_02A, "D:\\Media\\Z_ADX\\BGM\\s_set_02a.adx" },
+	{ eSONG_S_SET_02B, "D:\\Media\\Z_ADX\\BGM\\s_set_02b.adx" },
+	{ eSONG_S_SET_03A, "D:\\Media\\Z_ADX\\BGM\\s_set_03a.adx" },
+	{ eSONG_S_SET_05A, "D:\\Media\\Z_ADX\\BGM\\s_set_05a.adx" },
+	{ eSONG_S_SET_05B, "D:\\Media\\Z_ADX\\BGM\\s_set_05b.adx" },
+	{ eSONG_S_SET_06, "D:\\Media\\Z_ADX\\BGM\\s_set_06.adx" },
+	{ eSONG_SET_06, "D:\\Media\\Z_ADX\\BGM\\set_06.adx" },
+	{ eSONG_S_SET_07A, "D:\\Media\\Z_ADX\\BGM\\s_set_07a.adx" },
+	{ eSONG_S_SET_07B, "D:\\Media\\Z_ADX\\BGM\\s_set_07b.adx" },
+	{ eSONG_S_SET_08A, "D:\\Media\\Z_ADX\\BGM\\s_set_08a.adx" },
+	{ eSONG_S_SET_08B, "D:\\Media\\Z_ADX\\BGM\\s_set_08b.adx" },
+	{ eSONG_S_SET_09A, "D:\\Media\\Z_ADX\\BGM\\s_set_09a.adx" },
+	{ eSONG_S_SET_09B, "D:\\Media\\Z_ADX\\BGM\\s_set_09b.adx" },
+	{ eSONG_S_SET_03B, "D:\\Media\\Z_ADX\\BGM\\s_set_03b.adx" },
 	{ -1, 0 }
 };
 

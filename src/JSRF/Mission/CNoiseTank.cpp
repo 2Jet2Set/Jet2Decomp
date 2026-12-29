@@ -62,7 +62,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 // The sound for an event of the owner (the callback that MakeNoiseTank stores
 // in it).
 int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(0xF);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_NOISETANK);
 	int id;
 	switch (eventId) {
 	case eENEMYSOUND_BLOWUP:

@@ -15,7 +15,7 @@ extern CarWalkParams g_benzParams;
 // Address: 0x000D62C0
 // Status: matching
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
-	int group = g_missionGeometry->GetSoundGroup(9);
+	int group = g_missionGeometry->GetSoundGroup(eENEMY_BENZ);
 	UINT kind;
 	switch (id) {
 	case 0x1B:

@@ -14,6 +14,67 @@ typedef ADX_TALK * ADXT;
 #define ADXT_STAT_STOP    0
 #define ADXT_STAT_PLAYEND 5
 
+// The music, each by its file in Z_ADX/BGM, and what setMusic turns into one
+enum eSONG {
+	eSONG_TITLE,
+	eSONG_CLEAR     = 0xA,  // 10 to 19 are played beside the music (StartJingle)
+	eSONG_G_OVER,
+	eSONG_DJ_DEMO1  = 0x14,
+	eSONG_CLR_DJ1,
+	eSONG_GRACE     = 0x19,
+	eSONG_SET_04,
+	eSONG_ENDING_S,
+	eSONG_ENDING_L,
+	eSONG_G_PARK    = 0x1E, // the songs of the garage begin
+	eSONG_AISLE10,
+	eSONG_ANSWER,
+	eSONG_BABY_T,
+	eSONG_BIRTHDAY,
+	eSONG_BOKFRESH,
+	eSONG_BOUNCE,
+	eSONG_BUTTRFLY,
+	eSONG_CONCEPT,
+	eSONG_DEALER,
+	eSONG_FUTURE,
+	eSONG_INTENT,
+	eSONG_KOTO,
+	eSONG_LATCHULA,
+	eSONG_LETMOM,
+	eSONG_LOVELOVE,
+	eSONG_MIC,
+	eSONG_MODEL,
+	eSONG_OLDIES,
+	eSONG_POOMPOOM,
+	eSONG_ROCKITON,
+	eSONG_SCRAPPY,
+	eSONG_SNEAKMAN,
+	eSONG_VICTORY,
+	eSONG_WHATBOUT,
+	eSONG_PATHETIC,
+	eSONG_LIKEIT,
+	eSONG_SWEET,
+	eSONG_THATS,
+	eSONG_GRACE2,
+	eSONG_S_SET_01A,        // the stages' sets begin (g_stageSongs)
+	eSONG_S_SET_01B,
+	eSONG_S_SET_02A,
+	eSONG_S_SET_02B,
+	eSONG_S_SET_03A,
+	eSONG_S_SET_05A,
+	eSONG_S_SET_05B,
+	eSONG_S_SET_06,
+	eSONG_SET_06,
+	eSONG_S_SET_07A,
+	eSONG_S_SET_07B,
+	eSONG_S_SET_08A,
+	eSONG_S_SET_08B,
+	eSONG_S_SET_09A,
+	eSONG_S_SET_09B,
+	eSONG_S_SET_03B,
+	eSONG_RANDOM    = 0x50, // any song of the first list of g_randomSongChoices, then the other two
+	eSONG_STAGE     = 100   // the set of the first stage, then those of the other seven
+};
+
 // What a stream plays. The four streams are music, music or voice, voice, and effects.
 enum AdxType {
 	ADXTYPE_MUSIC      = 1,
@@ -55,7 +116,7 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	int    musicAdxType;            // 0x78, the stream that plays the music, 0 or 1
 	UINT   streamState[4]; // 0x7C, MUSIC_
 	float  streamVolumes[4]; // 0x8C, 0 to 1
-	int    currentSongId;           // 0x9C
+	int    currentSongId;           // 0x9C, eSONG
 	int    effectId;               // 0xA0
 	int    otherMusicStarting;      // 1 until the other music stream has loaded
 	DWORD  streamFades[2];          // 0xA8, by music stream: it fades when the music goes over

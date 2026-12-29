@@ -53,7 +53,7 @@ CLargeExplosion::CLargeExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	TranslateCoord(&position->x);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
-	g_missionPlayer->RequestSound(0x22, 3, position);
+	g_missionPlayer->RequestSound(eSFXFILE_E_CMN, 3, position);
 }
 
 // Address: 0x000C6D60
@@ -92,7 +92,7 @@ CLargeExplosion2::CLargeExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	TranslateCoord(&position->x);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &sphere);
 	PopMatrix();
-	g_missionPlayer->RequestSound(0x22, 3, position);
+	g_missionPlayer->RequestSound(eSFXFILE_E_CMN, 3, position);
 }
 
 // Address: 0x000C6F90
