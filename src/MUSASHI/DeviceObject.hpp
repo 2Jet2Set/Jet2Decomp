@@ -11,7 +11,7 @@ The class is in CDeviceObject.hpp, which the device includes.
 #include <string.h>
 #include "CGamepad.hpp"
 
-extern const IID IID_CDeviceObject;     // the interface id of CDeviceObject
+extern const IID IID_CDeviceObject;
 extern LONG g_inputObjectCount;          // the number of device objects alive
 
 #include "CDeviceObject.hpp"

@@ -11,7 +11,7 @@ set-up functions InitLineBuffer and InitPointBuffer. The vertex builders WriteWi
 BuildQuadVertices are hand written SSE in the original (naked asm here): the first are cdecl with six
 (five) stack words, BuildQuadVertices takes ecx, edx and a stack word, and its second block starts at
 a 16 byte boundary (a `mov edi, edi` pads it). The constants they read are twelve separate copies of
-0.5f and of the sign mask in .rdata after CDrawFactory::iid (0x001E1768-0x001E1797,
+0.5f and of the sign mask in .rdata after IID_CDrawFactory (0x001E1768-0x001E1797,
 g_halfWriteWidePointX ...), declared extern. The draw buffer slots reach the graphics object through slots
 0x70, 0x108 and 0x11C and the vertex buffer through 0x4C-0x54 and 0x64; a tail call to slot 0x108
 ends the draw functions (VC7 makes it a jmp). A vector append copies four words through a local
@@ -37,7 +37,7 @@ second colour word one word further on. CheckMeshLayout is static (not inlined i
 The object does not end at 0x0015E8CF: the draw functions of CBufferEntryList follow in
 0x0015E8D0-0x0015F17F (MakeEntryFromMesh ... InitKeys). It ends at 0x0015F18F:
 CLinearCurve::CLinearCurve is a constructor that stores the vtable 0x001E1798 (the next object's class family), and
-the data of this object (vtables, the interface ids up to CDrawFactory::iid, then the floats above)
+the data of this object (vtables, the interface ids up to IID_CDrawFactory, then the floats above)
 ends at 0x001E1797 where that vtable begins.
 */
 #include "fold_MeshLists.h"
@@ -54,27 +54,27 @@ static inline void * AllocateZeroed(UINT size) {
 // The interface ids in the original's address order (0x001E16A8-0x001E1767): VC7 places them in definition
 // order, and a function using two of them (CreateShadowVolumeList) checks their relative offsets.
 // Address: 0x001E16A8
-const IID g_iidCTextQuad = { 0x3DC251B9, 0xCF98, 0x4ECD, { 0xB6, 0xB4, 0xBE, 0x88, 0x0E, 0xCB, 0x37, 0x48 } };
-const IID CQuadBatch::iid = { 0x84EE01AB, 0x0D8C, 0x4736, { 0xB5, 0x89, 0xBE, 0x2F, 0xFB, 0xD7, 0x85, 0x05 } };
+const IID IID_CTextQuad = { 0x3DC251B9, 0xCF98, 0x4ECD, { 0xB6, 0xB4, 0xBE, 0x88, 0x0E, 0xCB, 0x37, 0x48 } };
+const IID IID_CQuadBatch = { 0x84EE01AB, 0x0D8C, 0x4736, { 0xB5, 0x89, 0xBE, 0x2F, 0xFB, 0xD7, 0x85, 0x05 } };
 // Address: 0x001E16C8
-const IID g_iidWideSegmentBuffer = { 0x35155249, 0xBBED, 0x40FC, { 0xBC, 0xD2, 0x63, 0x5A, 0xF0, 0x48, 0xAD, 0x6E } };
+const IID IID_CWideSegmentBuffer = { 0x35155249, 0xBBED, 0x40FC, { 0xBC, 0xD2, 0x63, 0x5A, 0xF0, 0x48, 0xAD, 0x6E } };
 // Address: 0x001E16D8
-const IID g_iidWideLineBuffer = { 0x72E8E386, 0xA85D, 0x4C95, { 0x91, 0xD2, 0xA2, 0x97, 0xA1, 0x6B, 0x49, 0x7D } };
+const IID IID_CWideLineBuffer = { 0x72E8E386, 0xA85D, 0x4C95, { 0x91, 0xD2, 0xA2, 0x97, 0xA1, 0x6B, 0x49, 0x7D } };
 // Address: 0x001E16E8
-const IID g_iidThinLineBuffer = { 0xE006E8D7, 0xA54F, 0x46C3, { 0x8F, 0x0F, 0x72, 0xE1, 0x19, 0xD8, 0xB1, 0x40 } };
+const IID IID_CThinLineBuffer = { 0xE006E8D7, 0xA54F, 0x46C3, { 0x8F, 0x0F, 0x72, 0xE1, 0x19, 0xD8, 0xB1, 0x40 } };
 // Address: 0x001E16F8
-const IID g_iidPointSpriteBuffer = { 0x0335ACA7, 0x09EA, 0x443B, { 0xA8, 0x9E, 0xA6, 0xD7, 0xDA, 0x58, 0xC3, 0x20 } };
+const IID IID_CPointSpriteBuffer = { 0x0335ACA7, 0x09EA, 0x443B, { 0xA8, 0x9E, 0xA6, 0xD7, 0xDA, 0x58, 0xC3, 0x20 } };
 // Address: 0x001E1708
-const IID g_iidPlainPointBuffer = { 0xF095A984, 0x8897, 0x43F7, { 0x8B, 0xD2, 0x3B, 0xCA, 0xBE, 0x87, 0x35, 0x83 } };
+const IID IID_CPlainPointBuffer = { 0xF095A984, 0x8897, 0x43F7, { 0x8B, 0xD2, 0x3B, 0xCA, 0xBE, 0x87, 0x35, 0x83 } };
 // Address: 0x001E1718
-const IID g_iidCQuadBuffer = { 0xFD215E54, 0x0014, 0x4A1D, { 0xB6, 0xC5, 0x04, 0xFA, 0x3B, 0x2F, 0x36, 0xF4 } };
+const IID IID_CQuadBuffer = { 0xFD215E54, 0x0014, 0x4A1D, { 0xB6, 0xC5, 0x04, 0xFA, 0x3B, 0x2F, 0x36, 0xF4 } };
 // Address: 0x001E1728
-const IID g_iidCShaderShadowList = { 0x164C2DCE, 0xCAC2, 0x411E, { 0x99, 0xAA, 0x37, 0x45, 0xCC, 0x7D, 0x53, 0xCA } };
+const IID IID_CShaderShadowList = { 0x164C2DCE, 0xCAC2, 0x411E, { 0x99, 0xAA, 0x37, 0x45, 0xCC, 0x7D, 0x53, 0xCA } };
 // Address: 0x001E1738
-const IID g_iidCShadowList = { 0x7C987345, 0xCB07, 0x4F0F, { 0xBD, 0xEF, 0x9C, 0xE4, 0xAE, 0xDA, 0xB6, 0xB3 } };
+const IID IID_CShadowList = { 0x7C987345, 0xCB07, 0x4F0F, { 0xBD, 0xEF, 0x9C, 0xE4, 0xAE, 0xDA, 0xB6, 0xB3 } };
 // Address: 0x001E1748
-const IID g_iidCBufferEntryList = { 0x0F40423A, 0x4FE6, 0x459E, { 0x90, 0xF4, 0x33, 0x17, 0x3E, 0x68, 0x11, 0x08 } };
-const IID CDrawFactory::iid = { 0xF8F9C979, 0xD766, 0x44B6, { 0xAD, 0x4D, 0xC0, 0x7A, 0x13, 0x40, 0x51, 0x7B } };
+const IID IID_CBufferEntryList = { 0x0F40423A, 0x4FE6, 0x459E, { 0x90, 0xF4, 0x33, 0x17, 0x3E, 0x68, 0x11, 0x08 } };
+const IID IID_CDrawFactory = { 0xF8F9C979, 0xD766, 0x44B6, { 0xAD, 0x4D, 0xC0, 0x7A, 0x13, 0x40, 0x51, 0x7B } };
 
 // 16-byte comparison of two interface ids (the compiler expands it to repe cmpsd)
 static inline BOOL SameIID(const IID * a, const IID * b) {
@@ -115,7 +115,7 @@ void ReleaseShadowVolumeShader() {
 // Address: 0x0015B010
 // Status: matching
 HRESULT __stdcall CShaderShadowList::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidCShaderShadowList)) {
+	if (SameIID(riid, &IID_CShaderShadowList)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -266,7 +266,7 @@ void __stdcall CShaderShadowList::RedrawShadowVolume(MeshEntry * entry) {
 HRESULT __stdcall AllocateEntries(CShaderShadowList * self, UINT count, DWORD unused) {
 	if (count != 0) {
 		UINT size = count * sizeof(ShaderShadowEntry);
-		BYTE * buffer = (BYTE *)VirtualAlloc(NULL, size, 0x3000, 4);
+		MeshEntry * buffer = (MeshEntry *)VirtualAlloc(NULL, size, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 		if (buffer != NULL) {
 			memset(buffer, 0, size);
 			self->entries = buffer;
@@ -395,7 +395,7 @@ HRESULT __stdcall CThinLineBuffer::AppendVector(const DWORD * vector) {
 // Address: 0x0015B5C0
 // Status: matching
 HRESULT __stdcall CThinLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidThinLineBuffer)) {
+	if (SameIID(riid, &IID_CThinLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -595,7 +595,7 @@ HRESULT __stdcall CWideLineBuffer::AppendVector(const DWORD * vector) {
 // Address: 0x0015B9A0
 // Status: matching
 HRESULT __stdcall CWideLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidWideLineBuffer)) {
+	if (SameIID(riid, &IID_CWideLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -877,7 +877,7 @@ void __stdcall CWideSegmentBuffer::DrawList(UINT pointCount) {
 // Address: 0x0015BDF0
 // Status: matching
 HRESULT __stdcall CWideSegmentBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidWideSegmentBuffer)) {
+	if (SameIID(riid, &IID_CWideSegmentBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1089,7 +1089,7 @@ void __stdcall CPlainPointBuffer::DrawPoints(UINT vectorCount) {
 // Address: 0x0015C120
 // Status: matching
 HRESULT __stdcall CPlainPointBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidPlainPointBuffer)) {
+	if (SameIID(riid, &IID_CPlainPointBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1143,7 +1143,7 @@ void __stdcall CPointSpriteBuffer::DrawPoints(UINT vectorCount) {
 // Address: 0x0015C240
 // Status: matching
 HRESULT __stdcall CPointSpriteBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidPointSpriteBuffer)) {
+	if (SameIID(riid, &IID_CPointSpriteBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1463,17 +1463,16 @@ static inline BufferEntry * freeEntry(CBufferEntryList * self) {
 
 // Address: 0x0015C730
 // Status: matching
-// Quality: stand-in (the index lock writes through the vertex pointer cast to WORD * *, only to share its stack slot)
 // The free entry comes from the inline freeEntry (keeps the `cmp eax, ebp` NULL test of the original) and
 // indexTotal is declared with vertexTotal (its home is written only before the totals loop). The memory
-// block comes from AllocateZeroed (the original tests the pointer twice) and the index lock reuses
-// `vertices` (one slot for both locks). `data` is declared before the final `res >= 0` test: the failed
+// block comes from AllocateZeroed (the original tests the pointer twice). One pointer, `locked`, takes both
+// locks, as in the other functions that fill a buffer. `data` is declared before the final `res >= 0` test: the failed
 // locks then jump to that test (past the NULL store) and the zero for `buffer` is made only after the
 // totals loop (declared inside, the zero register is hoisted above the loop and its zero-trip test
 // compares with it). `cursor += bytes` once after the part lock, `last` declared after `dest`, the block
 // size written at both uses (a `size` local takes the other slot of the pair) and the old protection in
 // the block that protects the memory, apart from the copy loop (its slot is then the dead home of
-// partCount) give the original's frame. A pointer of its own for the index lock makes the frame 0x3C.
+// partCount) give the original's frame.
 // Joins the entries `parts` (all of the same layout) into one new entry of the list: a vertex buffer
 // that holds their vertices one after the other and their indices (triangle strips, which it joins
 // with degenerate triangles) and, when the first has one, a read-only memory block with their
@@ -1521,10 +1520,10 @@ BufferEntry * __stdcall CBufferEntryList::JoinEntries(BufferEntry * * parts, UIN
 		CVertexBuffer * buffer = NULL;
 		HRESULT res = g_drawGraphics->CreateBuffers(layout, vertexTotal, indexTotal, bufferFlags, &buffer);
 		if (res >= 0) {
-			BYTE * vertices = NULL;
-			res = buffer->LockVertices(&vertices, 0);
+			BYTE * locked = NULL;
+			res = buffer->LockVertices(&locked, 0);
 			if (res >= 0) {
-				BYTE * cursor = vertices;
+				BYTE * cursor = locked;
 				for (UINT i = 0; i < partCount; i++) {
 					CVertexBuffer * part = parts[i]->buffer;
 					UINT bytes = part->GetBufferProperty(3) * stride;
@@ -1538,9 +1537,9 @@ BufferEntry * __stdcall CBufferEntryList::JoinEntries(BufferEntry * * parts, UIN
 				}
 				buffer->UnlockVertices();
 				if (res >= 0 && indexTotal != 0) {
-					res = buffer->GetIndexData((WORD * *)&vertices, 0);
+					res = buffer->GetIndexData((WORD * *)&locked, 0);
 					if (res >= 0) {
-						WORD * dest = (WORD *)vertices;
+						WORD * dest = (WORD *)locked;
 						DWORD last = 0;
 						UINT offset = 0;
 						UINT previous = 0;

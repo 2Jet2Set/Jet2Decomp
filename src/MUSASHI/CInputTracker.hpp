@@ -16,7 +16,7 @@ The class is in InputDeviceClasses.hpp, which the device includes.
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-extern const IID IID_CInputTracker;     // the interface id of CInputTracker
+extern const IID IID_CInputTracker;
 extern LONG g_inputObjectCount;          // the number of device objects alive
 
 // The size of the counters of a device type (GetCountersSize).

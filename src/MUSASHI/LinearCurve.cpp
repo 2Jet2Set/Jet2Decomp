@@ -159,7 +159,7 @@ void __stdcall CLinearCurve::GetPoint(D3DVECTOR4 * out, float t) {
 // Address: 0x0015F580
 // Status: matching
 HRESULT __stdcall CLinearCurve::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (!memcmp(riid, &g_iidLinearCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
+	if (!memcmp(riid, &IID_CLinearCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -344,7 +344,7 @@ void __stdcall CCubicCurve::GetPoint(D3DVECTOR4 * out, float t) {
 // Address: 0x0015F800
 // Status: matching
 HRESULT __stdcall CCubicCurve::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (!memcmp(riid, &g_iidCubicCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
+	if (!memcmp(riid, &IID_CCubicCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -448,10 +448,10 @@ bool __cdecl IsSameIID(const IID * a, const IID * b) {
 
 // The interface ids of the two curves, behind their vtables.
 // Address: 0x001E1804
-const IID g_iidCubicCurve = { 0xc0399bc9, 0x594e, 0x4d5d, { 0xa8, 0x31, 0xf8, 0x9f, 0x9d, 0xee, 0x3a, 0x95 } };
+const IID IID_CCubicCurve = { 0xc0399bc9, 0x594e, 0x4d5d, { 0xa8, 0x31, 0xf8, 0x9f, 0x9d, 0xee, 0x3a, 0x95 } };
 
 // Address: 0x001E1814
-const IID g_iidLinearCurve = { 0x7a333cdb, 0x8a29, 0x4b21, { 0xa3, 0x7f, 0x75, 0x3, 0x10, 0x83, 0x88, 0x3 } };
+const IID IID_CLinearCurve = { 0x7a333cdb, 0x8a29, 0x4b21, { 0xa3, 0x7f, 0x75, 0x3, 0x10, 0x83, 0x88, 0x3 } };
 
 // The counts and the shared weights of the curves, and the vertical blank count.
 // Address: 0x00265154

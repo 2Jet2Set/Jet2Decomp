@@ -21,8 +21,8 @@ struct CPixelShader;
 struct TextureDesc;
 struct ViewDesc;
 
-// Members of a helper class of the library (0x00156xxx) that ignore this: an empty base of the
-// light object (at offset 4, behind the vtable), and called on offset 4 of the graphics object.
+// What the graphics object and the light object (CDeviceLights) have in common: the packing of a colour. It has no
+// data and stands behind their vtables, at +4.
 struct CColourPacker {
 	DWORD PackColour(D3DVECTOR4 * v);                 // 0x00156050
 	DWORD PackColourRGB(D3DVECTOR * v);                 // 0x001560C0
@@ -43,12 +43,8 @@ struct WrapDescription {
 // original fills with the body of another slot or of another object (the stubs 0x0014D080,
 // 0x001504B0 and 0x00150FD0 twice each, the E_NOTIMPL stub 0x00167CB0) are separate
 // virtual functions with the same body, defined in MGameGL.cpp.
-struct CMGameGL {
-	union {
-		SGraphicsPerformanceCounters perfCounters;         // 0x04
-		// Layout: stand-in (a made-up helper class laid over the counters in a union, so the packing functions are called with this at offset 4)
-		CColourPacker              sub;                    // the packing helpers are called on it
-	};
+struct CMGameGL : CColourPacker {
+	SGraphicsPerformanceCounters   perfCounters;           // 0x04
 	UINT                           cumulativeTriangleCount; // 0x1C
 	float                          perfFreq;               // 0x20
 	D3DSurface *                   backBuffer;             // 0x24
@@ -221,9 +217,7 @@ struct CMGameGL {
 	void    ClearDefaultViewport();                                        // empty in this build, folded with CActBase's empty Exec
 	HRESULT FreeMaterial(UINT index);                                        // 0x00150BB0
 	HRESULT AllocMaterials(MGLCLASS * params);                                      // 0x00150EE0
-	HRESULT __stdcall ResetShadowColour();                                   // 0x00151130
-	// Layout: stand-in (a second declaration of one function with another signature, for one caller's push)
-	HRESULT ResetShadowColour(MGLCLASS * params);                            // 0x00151130, as SetDefaultState calls it: this in ecx and the object it initializes on the stack; the body ignores both
+	HRESULT ResetShadowColour(MGLCLASS * params);                            // 0x00151130
 	HRESULT SaveGammaRamp(MGLCLASS * params);                                 // 0x00152170
 	void    UpdateViewVolume();                                              // 0x00153A90
 	HRESULT UpdateProjection();                                                  // 0x00153EC0
@@ -253,8 +247,6 @@ struct CMGameGL {
 	int FindDepthFormat(MGLCLASS * params, DWORD format, BOOL * stencil);
 	HRESULT CreateOrResetDevice(MGLCLASS * params, BOOL create);
 	HRESULT SetDefaultState(MGLCLASS * params);
-
-	static const IID iid;                                  // 0x001E13E0
 };
 
 extern CMGameGL * g_pMGameGLInterface;

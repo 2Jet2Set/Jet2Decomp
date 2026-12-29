@@ -193,9 +193,10 @@ struct CWrappedBuffer : CBufferBase {
 	HRESULT WrapBuffers(WrapDescription * desc);                                  // 0x0014D640
 };
 
-extern const IID g_iidVertexShader;      // the IID of CVertexShader
-extern const IID g_iidWrappedBuffer;      // the IID of CWrappedBuffer
-extern const IID g_iidVertexBuffer;      // the IID of CVertexBuffer
+extern const IID IID_CMGameGL;
+extern const IID IID_CVertexShader;
+extern const IID IID_CWrappedBuffer;
+extern const IID IID_CVertexBuffer;
 
 #include "CVertexShader.hpp"
 
@@ -205,9 +206,9 @@ extern const IID g_iidVertexBuffer;      // the IID of CVertexBuffer
 
 void __cdecl RestoreGammaRamp();                // 0x001521B0
 
-extern const IID g_iidBackBuffer;                 // the IIDs CSurface answers to
-extern const IID g_iidTextureSurface;
-extern const IID g_iidImageSurface;
+extern const IID IID_CBackBuffer;                 // the IIDs CSurface answers to
+extern const IID IID_CTextureSurface;
+extern const IID IID_CImageSurface;
 
 // The light table of the device (0x00264E70, g_lightTableCount entries, allocated by the light
 // object): the device light number of an entry is its position + 1.
@@ -260,8 +261,8 @@ struct CDeviceLights : CColourPacker {
 #include "CPixelShader.hpp"
 #include "MMath.hpp"
 
-extern const IID g_iidPixelShader;      // the IID of CPixelShader
-extern const IID g_iidDeviceLights;      // the IID of CDeviceLights
+extern const IID IID_CPixelShader;
+extern const IID IID_CDeviceLights;
 
 float __cdecl ReciprocalEstimate(float x);                                    // 0x00186A90
 void __fastcall TransformVertex(float * out, float * v);                // 0x001BAB20

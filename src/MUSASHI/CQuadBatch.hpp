@@ -10,6 +10,8 @@ models with the one in g_quadBatch. */
 
 struct CVertexBuffer;
 
+extern const IID IID_CQuadBatch;     // 0x001E16B8
+
 // The objects CreateQuadBatch makes (vtable 0x001E144C): a list of textured quads in one vertex
 // buffer with an index buffer.
 struct CQuadBatch {
@@ -42,8 +44,6 @@ struct CQuadBatch {
 	BYTE * cursor;                                   // 0x1C, the locked vertices, the next quad's place
 	DWORD written;                                   // 0x20, the quads of the batch so far
 	ULONG refCnt;                                    // 0x24
-
-	static const IID iid;                            // 0x001E16B8
 };
 
 #endif

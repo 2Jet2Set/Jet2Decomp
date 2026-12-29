@@ -99,6 +99,13 @@ another object, is an inline virtual of this class with the same code (an `AddRe
 the middle of a hierarchy that never stores its own vtable is declared `__declspec(novtable)`. A class with a real
 vtable can be defined privately in its own unit while other units use a header's view of it (DirectInputWrapper).
 
+A method that ignores `this` and is called with `this + 4` belongs to a base class without data: the derived class brings
+the vtable, which goes in front of the base (`CMGameGL : CColourPacker`, `CDeviceLights : CColourPacker`).
+
+A function that fills a buffer declares one pointer, sets it to NULL and hands it to both locks, the vertices' and the
+indices', with a cast (`GetIndexData((WORD * *)&data, 0)`): there is no second store of NULL and one stack slot
+(CQuadBatch::Init, CShadowList::MakeEntry, CBufferEntryList::JoinEntries).
+
 ### MUSASHI's sound, input and stream library
 
 This part of MUSASHI is real COM. Its interfaces are `__declspec(novtable)` structs of pure `virtual __stdcall` slots.

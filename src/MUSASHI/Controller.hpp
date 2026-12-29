@@ -45,7 +45,7 @@ struct ControllerRecord {
 	template<class T> void operator delete(void *, T *) {}
 };
 
-extern const IID IID_CController;     // the IID of CController
+extern const IID IID_CController;
 
 // ---- the controller object ----
 

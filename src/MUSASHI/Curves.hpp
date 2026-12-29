@@ -86,8 +86,8 @@ int __cdecl tint(float x);                                                     /
 extern int   g_cubicCurveCount;     // the number of cubic curve objects (they share the weights)
 extern float * g_cubicWeights;   // the weights of the cubic curves
 extern float g_weightScratch;     // scratch float of the weight computation
-extern const IID g_iidLinearCurve; // the interface id of CLinearCurve
-extern const IID g_iidCubicCurve; // the interface id of CCubicCurve
+extern const IID IID_CLinearCurve;
+extern const IID IID_CCubicCurve;
 
 // 0 selects the counting callback, -1 removes the callback (LinearCurve)
 void __stdcall setVBlankCallback(D3DVBLANKCALLBACK callback);

@@ -17,6 +17,8 @@ struct CPointBuffer;
 struct CQuadBuffer;
 struct CBufferEntryList;
 
+extern const IID IID_CDrawFactory;     // 0x001E1758
+
 struct CDrawFactory {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00156D60
 	virtual ULONG __stdcall AddRef() { return ++refCnt; }                            // 0x001532F0 (shared body)
@@ -39,8 +41,6 @@ struct CDrawFactory {
 	void __stdcall Shutdown();                                                   // 0x0015A110
 
 	ULONG refCnt;                                    // 0x04
-
-	static const IID iid;                            // 0x001E1758
 };
 
 // The maker of MUSASHI's drawing objects

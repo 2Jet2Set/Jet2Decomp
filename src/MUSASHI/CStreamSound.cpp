@@ -283,7 +283,7 @@ HRESULT __stdcall CStreamSound::GetLength(LONGLONG * length, DWORD flags) {
 // Slot 0 of both sound objects: answers for its own interface ids, else asks the owner.
 HRESULT __stdcall CStreamSound::QueryInterface(const IID * riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_SoundObject)) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundObject)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;

@@ -15,6 +15,8 @@ struct FontGlyph {
 	DWORD unused_0x0C;
 };
 
+extern const IID IID_CMGameGLFont;     // 0x001E1340
+
 // The bitmap font: vtable 0x001E1248. The virtual methods are declared in slot order (the
 // compiler emits the vtable); AddRef is the shared body 0x0014D4A0 (CBufferBase::AddRef, the
 // count is at 0x20 in both), defined in MGameGL.cpp.
@@ -24,7 +26,6 @@ struct CMGameGLFont {
 	int                textureIndex;        // 0x18
 	float              scale;               // 0x1C
 	ULONG              refCnt;              // 0x20
-	static const IID   iid;                 // 0x001E1340
 
 	CMGameGLFont();
 	~CMGameGLFont();

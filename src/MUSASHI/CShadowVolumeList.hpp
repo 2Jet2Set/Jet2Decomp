@@ -46,8 +46,7 @@ struct CShadowVolumeList {
 	void __stdcall FreeEntries();                                                    // 0x00157FC0
 
 	ULONG refCnt;                                    // 0x04
-	// Layout: stand-in (the base serves both lists, MeshEntry records of 0x14 bytes in CShadowList and ShaderShadowEntry records of 0x10 in CShaderShadowList, so the entries are bytes here and cast at each use)
-	BYTE * entries;                                  // 0x08, count entries of 0x14 bytes
+	MeshEntry * entries;                             // 0x08; CShaderShadowList keeps its own records here (ShaderShadowEntry)
 	UINT count;                                      // 0x0C
 };
 

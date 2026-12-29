@@ -17,7 +17,7 @@ throws, which the original does not.
 HRESULT __stdcall MakeLinearCurve(void * points, UINT stride, UINT count, ICurve * * out) {
 	CLinearCurve * curve = new CLinearCurve;
 	if (curve != NULL) {
-		HRESULT hr = curve->QueryInterface(&g_iidLinearCurve, (void * *)out);
+		HRESULT hr = curve->QueryInterface(&IID_CLinearCurve, (void * *)out);
 		if (hr >= 0) {
 			hr = curve->Initialize(points, stride, count);
 			if (hr >= 0) {
@@ -58,7 +58,7 @@ ULONG __stdcall CLinearCurve::Release() {
 HRESULT __stdcall MakeCubicCurve(void * points, UINT stride, UINT count, ICurve * * out) {
 	CCubicCurve * curve = new CCubicCurve;
 	if (curve != NULL) {
-		HRESULT hr = curve->QueryInterface(&g_iidCubicCurve, (void * *)out);
+		HRESULT hr = curve->QueryInterface(&IID_CCubicCurve, (void * *)out);
 		if (hr >= 0) {
 			hr = curve->Initialize(points, stride, count);
 			if (hr >= 0) {

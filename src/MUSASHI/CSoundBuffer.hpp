@@ -126,14 +126,14 @@ struct QueueEntry {
 // The queue here and the list of entries at +0x3D0 of the stream object CStreamSound.
 typedef std::list<QueueEntry> QueueList;
 
-extern const IID IID_SoundObject;   // the interface id of the sound objects
+extern const IID IID_ISoundObject;   // the interface id of the sound objects
 
 struct CSoundBuffer {
 	// Slot 0 QueryInterface: one body for both sound objects (the same code as CStreamSound's
 	// 0x00170170, defined in CStreamSound.cpp), written inline here.
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) {
 		HRESULT hr;
-		if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_SoundObject)) {
+		if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundObject)) {
 			*ppvObject = this;
 			this->AddRef();
 			hr = S_OK;

@@ -66,14 +66,14 @@ struct QuadVertexRec {
 };
 
 // The IIDs of two interfaces of this part of the object.
-extern const IID g_iidCTextQuad; // CTextQuad
-extern const IID g_iidCShadowList;     // CShadowList
-extern const IID g_iidCShaderShadowList; // CShaderShadowList
-extern const IID g_iidWideSegmentBuffer;  // CWideSegmentBuffer
-extern const IID g_iidWideLineBuffer;        // CWideLineBuffer
-extern const IID g_iidThinLineBuffer;       // CThinLineBuffer
-extern const IID g_iidPointSpriteBuffer;           // CPointSpriteBuffer
-extern const IID g_iidPlainPointBuffer;      // CPlainPointBuffer
+extern const IID IID_CTextQuad;
+extern const IID IID_CShadowList;
+extern const IID IID_CShaderShadowList;
+extern const IID IID_CWideSegmentBuffer;
+extern const IID IID_CWideLineBuffer;
+extern const IID IID_CThinLineBuffer;
+extern const IID IID_CPointSpriteBuffer;
+extern const IID IID_CPlainPointBuffer;
 
 // The objects CDrawFactory::CreateTextQuad makes (vtable 0x001E141C): a textured quad of four
 // vertices on a render target texture.
@@ -305,8 +305,8 @@ struct CPointSpriteBuffer : CPointBuffer {
 // VirtualProtect (0x00145A99), not in the headers.
 
 // The IIDs of the two classes below.
-extern const IID g_iidCQuadBuffer;     // CQuadBuffer
-extern const IID g_iidCBufferEntryList;     // CBufferEntryList
+extern const IID IID_CQuadBuffer;
+extern const IID IID_CBufferEntryList;
 
 // What the quad buffers CQuadBuffer are handed for one quad (0x20 bytes, read by BuildQuadVertices):
 // a position, the rotation as an angle index into the table g_sinCosTable, the colour, the index of
@@ -422,7 +422,7 @@ void WriteWidePointsAdvanceY(float * dest, const float * source, UINT count, int
 void WriteWideSegments(float * dest, const float * source, UINT count, int stride, const float * table, float width);   // 0x0015BE30
 void WriteWideSegmentsAdvance(float * dest, const float * source, UINT count, int stride, const float * table, float width);   // 0x0015BF30
 // The constants those builders read (in the original each has its own copy in .rdata after
-// CDrawFactory::iid): half sizes 0.5f and the mask of the sign bit.
+// IID_CDrawFactory): half sizes 0.5f and the mask of the sign bit.
 extern const float g_halfWriteWidePointX;
 extern const float g_halfWriteWidePointY;
 extern const float g_halfWriteWidePointAdvanceX;

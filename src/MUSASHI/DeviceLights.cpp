@@ -225,13 +225,13 @@ ULONG __stdcall CDeviceLights::AddRef() {
 	return ++this->refCount;
 }
 
-extern const IID g_iidPixelShader;
-extern const IID g_iidDeviceLights;
+extern const IID IID_CPixelShader;
+extern const IID IID_CDeviceLights;
 
 // Address: 0x00153300
 // Status: matching
 HRESULT __stdcall CDeviceLights::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &g_iidDeviceLights, sizeof(IID)) == 0) {
+	if (memcmp(riid, &IID_CDeviceLights, sizeof(IID)) == 0) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
@@ -384,7 +384,7 @@ ULONG __stdcall CDeviceLights::Release() {
 HRESULT __stdcall CMGameGL::CreateLights(UINT count, CDeviceLights * * out) {
 	CDeviceLights * lights = new CDeviceLights;
 	if (lights != NULL) {
-		HRESULT hr = lights->QueryInterface((IID *)&g_iidDeviceLights, (void * *)out);
+		HRESULT hr = lights->QueryInterface((IID *)&IID_CDeviceLights, (void * *)out);
 		if (hr >= 0) {
 			hr = lights->AllocLightTable(count);
 			if (hr >= 0) {
@@ -431,7 +431,7 @@ ULONG __stdcall CPixelShader::AddRef() {
 // Address: 0x001537C0
 // Status: matching
 HRESULT __stdcall CPixelShader::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &g_iidPixelShader, sizeof(IID)) == 0) {
+	if (memcmp(riid, &IID_CPixelShader, sizeof(IID)) == 0) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
@@ -533,7 +533,7 @@ HRESULT __stdcall CMGameGL::CreatePixelShader(DWORD * data, int mode, CPixelShad
 		CPixelShader * shader = new CPixelShader;
 		HRESULT hr;
 		if (shader != NULL) {
-			hr = shader->QueryInterface((IID *)&g_iidPixelShader, (void * *)&shader);
+			hr = shader->QueryInterface((IID *)&IID_CPixelShader, (void * *)&shader);
 			if (hr >= 0) {
 				hr = shader->LoadPixelShader(data, mode);
 				if (hr >= 0) {

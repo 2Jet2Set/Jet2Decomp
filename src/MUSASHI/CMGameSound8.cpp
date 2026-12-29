@@ -34,7 +34,7 @@ inline ULONG __stdcall CMGameSound8Base::AddRef() {
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateSoundInstance(&CLSID_MGameSound8, outer, 1, &g_iidSoundSystem, (void * *)out);
+		hr = CreateSoundInstance(&CLSID_MGameSound8, outer, 1, &IID_ISoundSystem, (void * *)out);
 		if (hr >= 0) {
 			CMGameSound8 * system = (CMGameSound8 *)*out;
 			hr = system->CreateDirectSound(window);
@@ -59,7 +59,7 @@ HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * o
 int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location) {
 	ISoundDirectSound * second;
 	LPDIRECTSOUND directSound;
-	HRESULT hr = ((IUnknown *)soundSystem)->QueryInterface(g_iidSoundDirectSound, (void * *)&second);
+	HRESULT hr = ((IUnknown *)soundSystem)->QueryInterface(IID_ISoundDirectSound, (void * *)&second);
 	if (hr >= 0) {
 		hr = second->QueryDirectSound(&g_directSound8, (void * *)&directSound);
 		if (hr >= 0) {
@@ -186,12 +186,12 @@ HRESULT __stdcall CMGameSound8::CopySoundItem(UINT managerIndex, UINT itemIndex,
 // QueryInterface: IUnknown and the interface of the vtable 0x001E3A70 give the object, the
 // interface 0x001E391c the second vtable at +4; everything else goes to the outer object.
 HRESULT __stdcall CMGameSound8::QueryInterface(const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &g_iidSoundSystem)) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundSystem)) {
 		*out = this;
 		this->AddRef();
 		return S_OK;
 	}
-	if (SameIID(riid, &g_iidSoundDirectSound)) {
+	if (SameIID(riid, &IID_ISoundDirectSound)) {
 		ISoundDirectSound * second = this;
 		*out = second;
 		second->AddRef();

@@ -22,12 +22,13 @@ struct RampCopy {
 	BYTE   entries[256];
 };
 
+extern const IID IID_CGammaRamp;     // 0x001E1350
+
 struct CGammaRamp {
 	D3DGAMMARAMP       currentRamp;         // 0x004
 	D3DGAMMARAMP       originalRamp;        // 0x304
 	RampCopy *         lockedChannel;       // 0x604
 	ULONG              refCnt;              // 0x608
-	static const IID   iid;                 // 0x001E1350
 
 	CGammaRamp();
 	~CGammaRamp();
