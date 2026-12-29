@@ -1,21 +1,11 @@
-/* JSRF Decompilation: JSRF/data_0021B950.cpp
+/* JSRF Decompilation: JSRF/SharedTables.cpp
 Data only: the tables the whole game shares (stage and character names, the ranks, the score tables). Used from everywhere, they sit together between the data of two objects.
 Their strings come out ahead of data_0021C9E0's in .rdata: two objects, cut ahead of the trick names (the image's strings run
 from 0x21C620 down to 0x21B950, then from 0x21D57C down; one object would put the later tables' strings first).
 */
 
-#include "Menu/PauseScreen.hpp"
+#include "SharedTables.hpp"
 
-
-
-#include <xtl.h>
-
-
-extern char * g_testRunRankNamesJapanese[8];
-extern char * g_testRunRankNamesEnglish[8];
-extern char * g_testRunRankNamesFrench[8];
-extern char * g_testRunRankNamesGerman[8];
-extern char * g_testRunRankNamesSpanish[8];
 // Address: 0x0021B950
 char * g_stageNamesJapanese[14] = {
 	"\203V\203u\203\204\203^\201[\203~\203i\203\213",
@@ -255,8 +245,6 @@ char * g_charNamesSpanish[24] = {
 	"Zero Beat"
 };
 
-extern char ** charNames[5];
-
 // Address: 0x0021BC60
 char ** charNames[5] = {
 	g_charNamesJapanese,
@@ -275,15 +263,11 @@ D3DVECTOR g_cityMapTarget = { 0.0f, 0.0f, -18.5f };
 // Address: 0x0021BD98
 D3DVECTOR g_stageCameraPositions[23] = { { -1.22f, -0.8f, 12.461f }, { -2.253f, 1.4f, 41.35f }, { -6.963f, -0.9f, 49.861f }, { -2.109f, 0.5f, 27.061f }, { 1.555f, -0.4f, 23.224f }, { 0.463f, 0.0f, 27.672f }, { -3.601f, 0.0f, 50.943f }, { -5.627f, 2.5f, 31.296f }, { 1.063f, 0.0f, 17.612f }, { -0.532f, 2.0f, 23.727f }, { 3.785f, 0.0f, 43.966f }, { -0.915f, 0.0f, 10.991f }, { -0.525f, 0.6f, 33.294f }, { -6.664f, -2.0f, 92.1f }, { -0.285f, 0.4f, 2.618f }, { -0.656f, -0.2f, 17.018f }, { -1.22f, -0.8f, 12.461f }, { 0.144f, 0.0f, -1.616f }, { 0.274f, -0.6f, -3.883f }, { 0.0f, 0.0f, 0.0f }, { -1.867f, 0.0f, 15.356f }, { -2.704f, 0.0f, 25.466f }, { -0.265f, 0.0f, 3.746f } };
 
-extern D3DVECTOR g_cityMapEye;
-
 // Address: 0x0021BEAC
 D3DVECTOR g_cityMapEye = { -2.639f, -2.1f, 43.081f };
 
 // Address: 0x0021BEB8
 D3DVECTOR g_stageCameraAngles[23] = { { -68.714f, 0.0f, 0.0f }, { -68.22f, 0.0f, 0.0f }, { -92.444f, 16.804f, -93.235f }, { -68.776f, 0.0f, 0.0f }, { -57.541f, 0.0f, 0.0f }, { -53.591f, 0.0f, 10.481f }, { -69.016f, 0.0f, 0.0f }, { -101.646f, 7.811f, -88.099f }, { -24.62f, 0.0f, 0.0f }, { -54.679f, 0.0f, 0.0f }, { -52.701f, 0.0f, 0.0f }, { -69.505f, 0.0f, 0.0f }, { -66.539f, 0.0f, 0.0f }, { -47.069f, 0.0f, 0.0f }, { -29.262f, 0.0f, 0.0f }, { -75.048f, 0.0f, 0.0f }, { -68.714f, 0.0f, 0.0f }, { -63.776f, 0.0f, 0.0f }, { -83.848f, 0.0f, 0.0f }, { -63.973f, 0.0f, 0.0f }, { -60.71f, 0.0f, 0.0f }, { -63.578f, 0.0f, 0.0f }, { -64.666f, 0.0f, 0.0f } };
-
-extern D3DVECTOR g_cityMapAngles;
 
 // Address: 0x0021BFCC
 D3DVECTOR g_cityMapAngles = { 14.139f, -11.173f, 0.0f };
@@ -325,8 +309,6 @@ UINT tagIdsImmortals[5] = { 0xd, 0x20, 0x41, 0x58, 0x75 };
 
 // Address: 0x0021C25C
 UINT tagIdsZeroBeat[5] = { 0x13, 0x2f, 0x4a, 0x59, 0x77 };
-
-extern StageFlagRecord g_stageFlagRecords[23];
 
 // Address: 0x0021C270
 StageFlagRecord g_stageFlagRecords[23] = {
@@ -394,32 +376,7 @@ ePLAYERCHARID g_portraitCharIds[24] = {
 UINT g_charIconIds[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x12, 0x22, 0x23, 0x27, 0x28, 0x29 };
 
 // Address: 0x0021C510
-ePLAYERCHARID g_charPortraitIds[24] = {
-	ePLAYERCHARID_BEAT,
-	ePLAYERCHARID_GUM,
-	ePLAYERCHARID_CORN,
-	ePLAYERCHARID_COMBO,
-	ePLAYERCHARID_YOYO,
-	ePLAYERCHARID_BOOGIE,
-	ePLAYERCHARID_GARAM,
-	ePLAYERCHARID_JAZZ,
-	ePLAYERCHARID_SODA,
-	ePLAYERCHARID_RHYTH,
-	ePLAYERCHARID_NT3000,
-	ePLAYERCHARID_POTTS,
-	ePLAYERCHARID_POISONJAM,
-	ePLAYERCHARID_DOOMRIDERS,
-	ePLAYERCHARID_IMMORTALS,
-	ePLAYERCHARID_RAPID99,
-	ePLAYERCHARID_NOISETANK,
-	ePLAYERCHARID_GOUJI,
-	ePLAYERCHARID_AKUMU,
-	ePLAYERCHARID_CLUTCH,
-	ePLAYERCHARID_CUBE,
-	ePLAYERCHARID_LOVESHOCKERS,
-	ePLAYERCHARID_ZEROBEAT,
-	ePLAYERCHARID_ROBOY
-};
+int g_charPortraitIds[24] = { 0, 2, 1, 3, 6, 9, 8, 21, 5, 4, 7, 17, 12, 15, 14, 16, 13, 18, 22, 20, 10, 11, 23, 19 };
 
 // Address: 0x0021C570
 char * hasJoinedYou[5] = {
@@ -498,7 +455,6 @@ char ** g_lpszTestRunRankNames[5] = {
 	g_testRunRankNamesGerman,
 	g_testRunRankNamesSpanish
 };
-
 
 // Address: 0x0021C638
 DWORD g_dwJetGraffitiScoresPerStage[6][13] = { { 0x11940, 0x11940, 0x11940, 0x23280, 0x189c0, 0x2a300, 0x11940, 0x1c200, 0x23280, 0x1c200, 0x1c200, 0x7080, 0x11940 }, { 0xd2f0, 0xd2f0, 0xd2f0, 0x1a5e0, 0x12750, 0x1fa40, 0xd2f0, 0x15180, 0x1a5e0, 0x15180, 0x15180, 0x5460, 0xd2f0 }, { 0x6270, 0x7e90, 0x7e90, 0xa8c0, 0x9ab0, 0x12750, 0x7e90, 0x8ca0, 0xc4e0, 0xa8c0, 0xa8c0, 0x2a30, 0x6270 }, { 0x5460, 0x6270, 0x6270, 0x9ab0, 0x7e90, 0xfd20, 0x6270, 0x7e90, 0xa8c0, 0x8ca0, 0x8ca0, 0x2328, 0x5460 }, { 0x4650, 0x4650, 0x4650, 0x8ca0, 0x6270, 0xa8c0, 0x4650, 0x7080, 0x8ca0, 0x7080, 0x7080, 0x1c20, 0x4650 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 } };

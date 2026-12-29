@@ -13,6 +13,7 @@ and the scalar deleting destructor at 0x00023380 is generated with the vtable by
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../Files/EnemyFile.hpp"
+#include "../Files/EffectAndStageObjFiles.hpp" // EffectRecordList
 #include "../Mission/CPaintModel.hpp" // CLayeredModel
 #include "../Mission/RacePathManager.hpp" // CShadowModel
 
@@ -2062,7 +2063,7 @@ void CEventPlayer::RunEffectCues(UINT entity) {
 	float point[3];
 	for (UINT i = 0; i < effects->count; i++) {
 		if (effects->start[i] == this->frame) {
-			actor->effectHandles[i] = MakeEventEffect((ParticleParams *)this->data->effectFiles[effects->kind[i]].head, 0, 0);
+			actor->effectHandles[i] = MakeEventEffect(this->data->effectFiles[effects->kind[i]].records, 0, 0);
 		}
 		if (effects->stop[i] == this->frame) {
 			StopEffectEmission(actor->effectHandles[i]);

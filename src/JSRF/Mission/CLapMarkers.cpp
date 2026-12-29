@@ -24,7 +24,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->iconAnims[i] = NULL;
 		this->progress[i] = 0.0f;
 		this->colours[i] = 0;
-		this->characters[i] = 0;
+		this->portraits[i] = 0;
 		this->kinds[i] = 0;
 		this->slots[i] = 0;
 		this->players[i] = 0;
@@ -197,7 +197,7 @@ void CLapMarkers::Exec0Default() {
 			} else if (this->slots[i] == 2) {
 				this->colours[i] = 0xFF009696;
 			}
-			this->icons[i] = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->characters[i]], 0, 0);
+			this->icons[i] = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->portraits[i]], 0, 0);
 			if (this->icons[i] != NULL) {
 				this->icons[i]->flags &= ~1;
 				this->icons[i]->flags |= 1;
@@ -234,7 +234,7 @@ void CLapMarkers::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->characters[i] = g_charPortraitIds[player->charID];
+					this->portraits[i] = g_charPortraitIds[player->charID];
 					this->players[i] = player->controllerIndex;
 					found++;
 				}
@@ -274,11 +274,11 @@ void CLapMarkers::Exec0Default() {
 						if (this->kinds[n] == 0) {
 							this->kinds[n] = this->kinds[i];
 							this->slots[n] = this->slots[i];
-							this->characters[n] = this->characters[i];
+							this->portraits[n] = this->portraits[i];
 							this->players[n] = this->players[i];
 							this->kinds[i] = 0;
 							this->slots[i] = 0;
-							this->characters[i] = 0;
+							this->portraits[i] = 0;
 							this->players[i] = 0;
 							break;
 						}

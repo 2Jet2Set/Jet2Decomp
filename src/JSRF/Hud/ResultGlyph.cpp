@@ -8,7 +8,7 @@ The object after CResultCounters: the order the compiler emits CResultCounters i
 #include "../Mission/CRaceMarkers.hpp"
 #include "../Stage/CSysTagManager.hpp"
 #include "../Files/Language.hpp"
-extern char ** charNames[5];
+#include "../SharedTables.hpp"
 UINT PlayerFlagCount(UINT playerIndex);
 void FillTextGlyph(char * str, struct TextGlyph * out);
 extern D3DRECT g_resultViewports[];

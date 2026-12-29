@@ -7,7 +7,6 @@ CDirectionArrow (vtable 0x001D1DD0, 16 slots), an arrow (a model of the game fil
 #define CDIRECTIONARROW_HPP
 
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, CCaption (CCaption.hpp), CharacterGridMenu.hpp
-extern D3DVECTOR g_spriteOrigin;
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -17,7 +16,7 @@ int  __cdecl ATan(float x, float y);
 
 struct CDirectionArrow : CActBase {
 	UINT              unused_0x44;    // 0
-	D3DVECTOR         origin;         // 0x48, g_spriteOrigin
+	D3DVECTOR         origin;         // 0x48, g_spriteOrigins[1][0]
 	eACTID            ownerId;        // 0x54, constructor argument 4: the window of the player (CMissionWindow)
 	int               mode;           // 0x58, constructor argument 5: 0 points at the given target, 1 at the current flag, up and down too
 	UINT              captionKind;    // 0x5C, constructor argument 6: the kind of the CCaption (mode 0)

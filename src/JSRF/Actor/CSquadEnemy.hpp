@@ -11,6 +11,8 @@ of CSquadEnemy are from the start of the whole object.
 #ifndef CSQUADENEMY_HPP
 #define CSQUADENEMY_HPP
 
+#include "../Files/EnemyFile.hpp"
+#include "../Mission/CPaintModel.hpp" // CPaintModel, CLayeredModel, CShadowModel
 #include "../Mission/MissionMachine.hpp" // CSquadAttack
 #include "../Mission/MissionObjectManager.hpp" // CMissionObject, g_missionPlayer, g_missionGeometry
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vProd, vNegate
@@ -30,22 +32,6 @@ BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float 
 void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
 int rint(float x);
 float __fastcall DistanceSquaredXZ(D3DVECTOR * from, D3DVECTOR * to);
-
-// The model: a CModel with more fields
-struct EnemyModel : CModel {
-	float tagFraction;         // 0x74
-	float secondTagFraction;   // 0x78
-	float tagOffset;           // 0x7C
-	float fourthTagFraction;   // 0x80
-	DWORD unused_0x84;
-	float tagOffsets[4];       // 0x88, the paint of the tags on the model
-};
-
-// The file entry of the animations: a table of animation pointers (the index
-// is the offset divided by four; 0x3C holds the one that is played at rest)
-struct AnimationTable {
-	Motion * entries[0x28];
-};
 
 struct CRouteWalker;
 
@@ -83,9 +69,9 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	float         blink;    // 0x178
 	float         fadeLevel;    // 0x17C
 	int           barricadeHits;  // 0x180
-	EnemyModel * model;   // 0x184
-	EnemyModel * shadowModel;      // 0x188
-	AnimationTable * file;        // 0x18C
+	CLayeredModel * model;   // 0x184
+	CModel * shadowModel;      // 0x188
+	Motion **  animations;        // 0x18C
 	Motion *       animation;     // 0x190
 	Motion *       blendAnimation;     // 0x194
 	Motion *       overlay;     // 0x198

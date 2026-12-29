@@ -9,6 +9,7 @@ serves it) and the scalar deleting destructor (slot 0).
 #include "BestScoreRow.hpp"
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
+#include "../SharedTables.hpp"
 
 // The graphics interface's vtable is read again at every call.
 
@@ -149,15 +150,6 @@ void CBestScoreRow::SplitTime() {
 // Status: matching
 // CBestScoreRow::`scalar_deleting_destructor', generated with the vtable.
 
-extern char * g_testRunRankNamesJapanese[8];
-
-extern char * g_testRunRankNamesEnglish[8];
-
-extern char * g_testRunRankNamesFrench[8];
-
-extern char * g_testRunRankNamesGerman[8];
-
-extern char * g_testRunRankNamesSpanish[8];
 
 // Address: 0x00225A8C
 char * g_bestScoreRankLabels[5] = {
@@ -170,4 +162,3 @@ char * g_bestScoreRankLabels[5] = {
 
 // Address: 0x00225AA0
 D3DVECTOR g_bestScorePlaces[5] = { { 30.527334f, -11.30529f, -0.190021f }, { 30.527334f, -16.805288f, -0.190021f }, { 30.527334f, -22.305288f, -0.190021f }, { 30.527334f, -27.805288f, -0.190021f }, { 30.527334f, -33.30529f, -0.190021f } };
-

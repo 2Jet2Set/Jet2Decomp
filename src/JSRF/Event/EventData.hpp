@@ -14,6 +14,7 @@ struct CModel;
 struct CShadowModel;
 struct CClothGrid;
 struct CameraAnim;
+struct EffectRecordList;
 struct Motion;
 
 // The sound cues of an actor (0x24 bytes)
@@ -128,20 +129,6 @@ struct EventSounds {
 	int * list;       // 0x08
 };
 
-// An effect file of the event (8 bytes): its records, read into one list
-struct EventEffect {
-	BYTE pad_0x00[0x658];
-	DWORD textureKey; // 0x658
-	CModel * mesh;    // 0x65C
-	DWORD unused_0x660;
-	EventEffect ** ptrToNextOfPrev; // 0x664
-	EventEffect * next; // 0x668
-};
-struct EventEffectList {
-	EventEffect * head;
-	EventEffect ** tail;
-};
-
 // The data of an event (0x1B0 bytes); FileGet(eFILETYPE_EVENT, id, 0, 0) returns it
 struct EventData {
 	UINT      eventId;
@@ -213,7 +200,7 @@ struct EventData {
 	EventFades fades;           // 0x188
 	EventSounds soundList;      // 0x19C
 	UINT      effectFileCount;
-	EventEffectList * effectFiles;   // 0x1AC
+	EffectRecordList * effectFiles; // 0x1AC
 };
 
 #endif

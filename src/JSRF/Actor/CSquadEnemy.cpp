@@ -33,9 +33,9 @@ static D3DVECTOR g_footOffsets[3] = { { -3.0f, 0.0f, -8.0f }, { 3.0f, 0.0f, -8.0
 CSquadEnemy::CSquadEnemy(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
-	void ** file = (void **)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (file != NULL) {
-		this->shadowModel = **(EnemyModel ***)file;
+		this->shadowModel = file->models[0];
 	} else {
 		this->shadowModel = NULL;
 	}
@@ -227,10 +227,10 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		}
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;
-		EnemyModel * model = this->model;
+		CLayeredModel * model = this->model;
 		if (!(this->flags & 0x1000)) {
-			model->tagFraction = this->tagFraction;
-			model->tagOffset = this->tagOffset;
+			model->layerAlpha[0] = this->tagFraction;
+			model->layerV[0] = this->tagOffset;
 			model->Draw(this->pose1, 0.0f);
 		} else {
 			model->Draw(this->pose1, 0.0f);
@@ -281,14 +281,14 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 		}
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;
-		AdvanceMotionFrame(this->file->entries[15], &this->frame, 0.5f, FALSE);
-		EnemyModel * model = this->model;
+		AdvanceMotionFrame(this->animations[15], &this->frame, 0.5f, FALSE);
+		CLayeredModel * model = this->model;
 		if (!(this->flags & 0x1000)) {
-			model->tagFraction = this->tagFraction;
-			model->tagOffset = this->tagOffset;
-			model->Draw(this->file->entries[15], this->frame);
+			model->layerAlpha[0] = this->tagFraction;
+			model->layerV[0] = this->tagOffset;
+			model->Draw(this->animations[15], this->frame);
 		} else {
-			model->Draw(this->file->entries[15], this->frame);
+			model->Draw(this->animations[15], this->frame);
 		}
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)

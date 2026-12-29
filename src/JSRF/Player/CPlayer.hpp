@@ -24,6 +24,7 @@ misc-file models the same way CPickupList does.
 #include "../Stage/CPointRegistry.hpp"
 #include "../Mission/RacePathManager.hpp"
 struct TeleporterMember;
+struct CameraAnim;
 struct SectionRegion;
 struct ChallengeMember;
 
@@ -506,9 +507,7 @@ struct CPlayer : CPlayerBase {
 	float     respawnStepX; // 0x3E8
 	float     respawnStepY; // 0x3EC
 	float     respawnStepZ; // 0x3F0
-	int       deathWarpAngleX; // 0x3F4
-	int       deathWarpAngleY; // 0x3F8
-	int       deathWarpAngleZ; // 0x3FC
+	int       deathWarpAngles[3]; // 0x3F4
 	int       deathWarpSection; // 0x400
 	D3DVECTOR startPosition; // 0x404, position saved by SaveStart
 	int       startAngles[3]; // 0x410, angles saved by SaveStart
@@ -572,8 +571,7 @@ struct CPlayer : CPlayerBase {
 	float      actionFrame; // 0xA30
 	float     actionWeight; // 0xA34
 	int       carryAnimation; // 0xA38
-	// Layout: stand-in (a float frame declared as an int and read through casts)
-	int       carryFrame; // 0xA3C
+	float     carryFrame; // 0xA3C
 	UINT      region; // 0xA40
 	DWORD     modelColour; // 0xA44, model colour
 	UINT      autoBoostDelay; // 0xA48
@@ -712,12 +710,8 @@ struct CPlayer : CPlayerBase {
 	int       team; // 0xCA0
 	D3DVECTOR position; // 0xCA4
 	D3DVECTOR lastPosition; // 0xCB0
-	int       angleX; // 0xCBC
-	UINT      angleY; // 0xCC0
-	int       angleZ; // 0xCC4
-	int       drawAngleX;  // 0xCC8
-	int       drawAngleY;  // 0xCCC
-	int       drawAngleZ;  // 0xCD0
+	int       angles[3]; // 0xCBC
+	int       drawAngles[3];  // 0xCC8
 	float     speedForwards; // 0xCD4
 	float     maxSkateSpeed; // 0xCD8
 	float     verticalSpeed; // 0xCDC
@@ -737,7 +731,7 @@ struct CPlayer : CPlayerBase {
 	float     modelShaderValue3;  // 0xE1C
 	int       invulnerableTimer; // 0xE20
 	int       flashTimer; // 0xE24
-	void *    cameraAnimations[4];       // 0xE28
+	CameraAnim * cameraAnimations[4]; // 0xE28
 	int       sprayPlaying; // 0xE38
 	int       sprayingTag;          // 0xE3C
 	D3DVECTOR graffitiCamPos; // 0xE40

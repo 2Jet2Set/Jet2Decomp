@@ -10,7 +10,7 @@ box (CTextBox) of the kind given in row and waits for its flags.
 #define CMESSAGEWINDOW_HPP
 
 #include "../Event/Action.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, g_spriteOrigin
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel
 #include "CTextBox.hpp" // CTextBox, TextLength
 #include "CMessageWindowManager.hpp" // CMessageWindowManager
 #include "../Menu/CCharacterIcon.hpp" // CCharacterIcon, made by the constructor for the type 0
@@ -19,7 +19,7 @@ box (CTextBox) of the kind given in row and waits for its flags.
 struct CMessageWindow : CActBase {
 	char *            text;         // 0x44, copy of the text, made with TextLength
 	CModel *  sprite;         // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 0 or 1)
-	D3DVECTOR         position;     // 0x4C, g_spriteOrigin
+	D3DVECTOR         position;     // 0x4C, g_spriteOrigins[1][0]
 	BYTE              pad_0x58[0x64 - 0x58];
 	UINT              state;        // 0x64
 	UINT              counter;      // 0x68

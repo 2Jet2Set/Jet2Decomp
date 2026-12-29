@@ -15,13 +15,13 @@ struct MapObject {
 };
 
 struct PauseOptions {
-	BOOL               missionKind;      // 0x00
-	char *             pauseMarquee;     // 0x04, in the current language
-	UINT               mapObjectCnt;     // 0x08
-	MapObject * mapObjects;       // 0x0C, from the bin
-	UINT               lapCount;         // 0x10
-	DWORD              unused_0x14;        // 0x14, set by CMission::setPauseOptions
-	DWORD              unused_0x18;        // 0x18
+	UINT        missionKind;  // 0x00
+	char *      pauseMarquee; // 0x04, in the current language
+	UINT        mapObjectCnt; // 0x08
+	MapObject * mapObjects;   // 0x0C, from the bin
+	UINT        lapCount;     // 0x10
+	DWORD       unused_0x14;  // 0x14, set by CMission::setPauseOptions
+	DWORD       unused_0x18;  // 0x18
 };
 
 struct MissionStats {

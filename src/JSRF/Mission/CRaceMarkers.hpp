@@ -16,9 +16,7 @@ length), laid out by the number of players. A relative of CPlayerBadges
 
 #include "CMission.hpp"   // CMission, MissionBinLayout
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
-extern ePLAYERCHARID g_charPortraitIds[24];
-// Icons of the characters by character id
-extern UINT g_charIconIds[24];
+#include "../SharedTables.hpp"
 
 // The object at 0x001EB938: the player and the team of the ball
 #include "../Player/CCarriedBall.hpp"
@@ -31,7 +29,7 @@ struct RaceMarker {
 	D3DCOLOR         colour;      // 0x10
 	int              kind;        // 0x14, 0 none, 1-6: which plate
 	int              team;        // 0x18, 1 or 2, which tint the plate; 0 without teams
-	int              character;   // 0x1C, id of the character, -1 none
+	int              portrait;    // 0x1C, of the character, -1 none
 	UINT             player;      // 0x20, the controller index of the player
 	float            progress;    // 0x24, section of the path over its length
 };

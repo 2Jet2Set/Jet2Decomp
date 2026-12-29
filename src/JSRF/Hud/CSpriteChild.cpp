@@ -123,9 +123,9 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->unused_0xA4 = 0;
 	this->frame = 0;
 	this->unused_0x48 = 0;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->state = 0;
 	this->unused_0xAC = 0;
 	switch (kind) {

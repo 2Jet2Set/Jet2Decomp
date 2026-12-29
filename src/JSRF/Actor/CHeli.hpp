@@ -8,7 +8,7 @@ walks a list of points and aims at the player, derived from CPointWalker.
 #define CHELI_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, max, vDist
-#include "CSquadEnemy.hpp" // EnemyModel, NewAnimation
+#include "CSquadEnemy.hpp" // NewAnimation
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
@@ -19,22 +19,6 @@ walks a list of points and aims at the player, derived from CPointWalker.
 #include "Shot.hpp" // SpawnShot
 BOOL SampleBonePose(struct Motion * anim, float frame, UINT bone, struct AnimPose * out);
 int  __cdecl ATan(float a, float b);
-
-// What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_HELI, 0, 0) returns
-struct HeliFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	struct HeliAnimations * animations;  // 0x18
-};
-
-// The animations: one that is played at rest and a table of pairs
-struct HeliAnimations {
-	Motion * rest;          // 0x00
-	Motion * fireAnim;       // 0x04, the shot
-	Motion * gunPitchAnim;  // 0x08, the gun
-	BYTE    pad_0x0C[0x8];
-	Motion * entries[1];    // 0x14, two for each point
-};
 
 // The timings and the range of the attack (0x24 bytes, g_heliRecord)
 struct HeliRecord {
@@ -64,8 +48,8 @@ struct CHeli : CPointWalker {
 	int                      mode;          // 0xA0, indexes the table from entry 9
 	D3DVECTOR4               viewSphere;        // 0xA4, the model's place in view space
 	int                      modeFrames;      // 0xB4, a countdown
-	EnemyModel * *    models;        // 0xB8
-	HeliAnimations *      animations;     // 0xBC
+	CModel **    models;        // 0xB8
+	Motion **       animations; // 0xBC, 0 at rest, 1 the shot, 2 the gun, from 5 on two for each point
 	Motion *                   blend;         // 0xC0
 	Motion *                  pointAnimation;      // 0xC4, the animation that plays
 	float                    animationFrame;      // 0xC8, its frame

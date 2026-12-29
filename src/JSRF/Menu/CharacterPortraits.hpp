@@ -12,7 +12,6 @@ screen with the portraits of the characters.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp"
 
-extern D3DVECTOR g_spriteOrigin;
 
 float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);

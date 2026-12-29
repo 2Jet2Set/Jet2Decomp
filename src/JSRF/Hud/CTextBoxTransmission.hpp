@@ -17,12 +17,12 @@ struct CTextBoxTransmission : CMessageWindow {
 	CModel *    sprite;           // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0)
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
-	D3DVECTOR           position;       // 0x9C, g_spriteOrigin
+	D3DVECTOR           position;       // 0x9C, g_spriteOrigins[1][0]
 	UINT                pad_0xA8[3];
 	char *              text;           // 0xB4, copy of the text of the row
 	UINT                priority;       // 0xB8, field 0xC of the row
 	UINT                namePosition;   // 0xBC, 0 to 2 from NamePosition
-	ePLAYERCHARID       character;      // 0xC0, g_charPortraitIds[...]
+	int                 portrait;       // 0xC0, g_charPortraitIds[...]
 	UINT                flagsLeft;      // 0xC4, constructor argument 7
 	UINT                counter;        // 0xC8
 	eACTID              messageBox;     // 0xCC, the message box that shows the text

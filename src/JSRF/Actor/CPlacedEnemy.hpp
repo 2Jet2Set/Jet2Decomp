@@ -8,7 +8,7 @@ CPlacedKigurumi), with the sound callback that its factory stores in the owner.
 #ifndef CPLACEDENEMY_HPP
 #define CPLACEDENEMY_HPP
 
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, g_missionPlayer, g_missionGeometry
+#include "CSquadEnemy.hpp" // g_missionPlayer, g_missionGeometry
 #include "../Files/EnemyFile.hpp"
 #include "Shot.hpp" // SpawnShot
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
@@ -72,12 +72,6 @@ struct PlacedEnemyDelays {
 	int   unused_0x20;
 };
 
-// The animations of the file of the object (FileGet type 0x18 or 0x19, 0x33
-// entries are read)
-struct PlacedEnemyAnims {
-	Motion * entries[0x33];
-};
-
 struct CPlacedEnemy;
 typedef void (CPlacedEnemy::*PlacedEnemyState)();
 extern PlacedEnemyState g_placedEnemyAnimationTable[17];   // the functions of the animations, indexed by animState
@@ -101,9 +95,9 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	PlacedEnemyDelays * delays;         // 0x11C
 	D3DVECTOR            startPosition;      // 0x120, where it starts
 	int                  startHeading;      // 0x12C, how it faces at the start
-	EnemyModel *  model;          // 0x130
-	EnemyModel *  shadowModel;            // 0x134
-	PlacedEnemyAnims * file;           // 0x138
+	CLayeredModel *  model;          // 0x130
+	CModel *  shadowModel;            // 0x134
+	Motion **  animations;           // 0x138
 	Motion *              animation;      // 0x13C
 	Motion *       blendFrom;      // 0x140, the animation to blend from
 	Motion *              turnAnim;      // 0x144, a second animation

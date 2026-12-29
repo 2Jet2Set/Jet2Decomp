@@ -8,7 +8,7 @@ CSquadEnemy.
 #ifndef CARMED_HPP
 #define CARMED_HPP
 
-#include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
+#include "CSquadEnemy.hpp" // CSquadEnemy
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel

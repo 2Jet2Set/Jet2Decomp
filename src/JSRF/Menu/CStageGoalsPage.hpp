@@ -11,7 +11,7 @@ itself when that object is gone.
 #define CSTAGEGOALSPAGE_HPP
 
 #include "../Hud/CCaption.hpp"   // CCaption, CModel, Motion, FileGet
-#include "CUncoveredPauseMenu.hpp"   // g_spriteOrigin, g_Language, TextStringWidth
+#include "CUncoveredPauseMenu.hpp"   // g_Language, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The goals of the stages by language: six strings per stage (the main goal, then five more)
@@ -41,7 +41,7 @@ struct CStageGoalsPage : CDrawBase {
 	DWORD             unused_0xE0;
 	int               stage;          // 0xE4, constructor argument 4
 	DWORD             flags;          // 0xE8, constructor argument 5: bit 25 greys the title, bits 26-30 the lines
-	D3DVECTOR         position;       // 0xEC, g_spriteOrigin
+	D3DVECTOR         position;       // 0xEC, g_spriteOrigins[1][0]
 	DWORD             unused_0xF8;
 	DWORD             unused_0xFC;
 

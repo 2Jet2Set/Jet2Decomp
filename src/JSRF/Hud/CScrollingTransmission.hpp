@@ -11,10 +11,11 @@ transmission table of the language (DJKTransmissionInfo) as a line that scrolls 
 
 #include <string.h>
 #include "../Event/Action.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, drawTextNow, g_spriteOrigin
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, drawTextNow
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Sound/CharacterSoundTables.hpp"
 #include "CMessageWindow.hpp" // CMessageWindow
+#include "../SharedTables.hpp"
 
 // One row (0x14 bytes) of the transmission tables (g_djkTransmissionInfo, by language)
 struct DJKTransmissionInfo {
@@ -26,9 +27,6 @@ struct DJKTransmissionInfo {
 };
 extern DJKTransmissionInfo * g_djkTransmissionInfo[5];
 
-extern ePLAYERCHARID g_portraitCharIds[24];
-extern ePLAYERCHARID g_charPortraitIds[24];
-extern char ** charNames[5];
 
 // The sound queue and voice lines (cdecl)
 void StopVoiceLine();
@@ -41,7 +39,7 @@ struct CScrollingTransmission : CMessageWindow {
 	CModel *    sprite;           // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEE)
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
-	D3DVECTOR           position;       // 0x9C, g_spriteOrigin
+	D3DVECTOR           position;       // 0x9C, g_spriteOrigins[1][0]
 	UINT                count;          // 0xA8, how often t wrapped
 	float               x;              // 0xAC
 	float               y;              // 0xB0
@@ -54,7 +52,7 @@ struct CScrollingTransmission : CMessageWindow {
 	float               t;              // 0xCC
 	D3DRECT             view;           // 0xD0, viewport of the text
 	int                 namePosition;           // 0xE0, 0, 1 or 2 from NamePosition
-	ePLAYERCHARID       character;      // 0xE4, g_charPortraitIds[...]
+	int                 portrait;       // 0xE4, g_charPortraitIds[...]
 	UINT                flagsLeft;
 	int                 nextIndex;      // 0xEC, the row that RequestRow asks for
 	UINT                nextPriority;   // 0xF0

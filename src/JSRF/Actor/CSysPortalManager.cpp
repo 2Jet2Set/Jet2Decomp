@@ -6,6 +6,7 @@ The object after Timer: the order the compiler emits Timer in ends there.
 #include "../Hud/Timer.hpp"
 #include "../Player/Motion.hpp"
 #include "../Files/Language.hpp"
+#include "../SharedTables.hpp"
 
 // Address: 0x0018AF90
 // Status: matching
@@ -241,16 +242,3 @@ inline CSysPortalManager::~CSysPortalManager() {
 // Status: matching
 // CSysPortalManager::`scalar_deleting_destructor'. It waits for the destructor
 // and ends the object.
-
-extern char * g_charNamesJapanese[24];
-
-extern char * g_charNamesEnglish[24];
-
-extern char * g_charNamesFrench[24];
-
-extern char * g_charNamesGerman[24];
-
-extern char * g_charNamesSpanish[24];
-
-extern char * hasJoinedYou[5];
-

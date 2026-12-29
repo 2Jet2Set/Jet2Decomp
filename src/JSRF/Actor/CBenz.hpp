@@ -22,15 +22,6 @@ from CPointWalker.
 
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position);
 
-// What the object reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BENZ, 0, 0) returns
-struct CarFile {
-	CModel * *  models;         // 0x00
-	BYTE          pad_0x04[0x14];
-	Motion * *     animations;   // 0x18
-	BYTE          pad_0x1C[4];
-	CollisionTreeNode * *      collisions;   // 0x20
-};
-
 // The parameters of the walk and one more word (0x30 bytes, g_benzParams)
 struct CarWalkParams {
 	PointWalkParams walk;          // 0x00

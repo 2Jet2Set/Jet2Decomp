@@ -12,6 +12,7 @@ helpers and input handlers, its creator SpawnMenuFromFlags and two globals
 #include "../Player/CPlayer.hpp"
 #include "../Mission/CMission.hpp"
 #include "../Mission/CMissionOverlay.hpp"
+#include "../SharedTables.hpp"
 
 // Address: 0x00078520
 // Status: matching
@@ -77,7 +78,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 				this->players[this->playerCount].charId = -1;
 			}
 			this->players[this->playerCount].position = player->position;
-			this->players[this->playerCount].angle = player->angleY;
+			this->players[this->playerCount].angle = player->angles[1];
 			this->playerCount++;
 		}
 	}
@@ -600,6 +601,5 @@ PauseItem g_pauseMainItems[5] = {
 	{ 4, 5, 1, 0, { 0, 0, 0, 0 } }
 };
 
-extern ePLAYERCHARID g_portraitCharIds[24];
 
 extern PauseItem g_menuItemTemplate[24];

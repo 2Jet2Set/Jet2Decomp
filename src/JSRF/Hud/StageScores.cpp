@@ -9,6 +9,7 @@ IsStageComplete (jump table 0x0011A88C and byte table 0x0011A898 after it), the 
 #include "StageScores.hpp"
 #include "../Files/Files.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
+#include "../SharedTables.hpp"
 
 // The graphics interface's vtable is read again at every call.
 
@@ -328,25 +329,6 @@ BOOL CStageScores::IsStageComplete() {
 // Status: matching
 // CStageScores::`scalar_deleting_destructor', generated with the vtable.
 
-extern char * g_stageNamesJapanese[14];
-
-extern char * g_stageNamesEnglish[14];
-
-extern char * g_stageNamesFrench[14];
-
-extern char * g_stageNamesGerman[14];
-
-extern char * g_stageNamesSpanish[14];
-
-extern char ** stageNames[5];
-
-extern int g_iStageToCharIdArrayIndex[14];
-
-extern UINT tagIdsPoisonJam[5];
-
-extern UINT tagIdsImmortals[5];
-
-extern UINT tagIdsZeroBeat[5];
 
 // Address: 0x00225028
 D3DVECTOR g_stageCellPositions[14] = {
@@ -398,7 +380,6 @@ char * g_pressStartEs[2] = {
 };
 
 
-
 extern char * g_pressStartJa[2];
 extern char * g_pressStartEn[2];
 extern char * g_pressStartFr[2];
@@ -412,5 +393,3 @@ char ** g_pressStart[5] = {
 	g_pressStartDe,
 	g_pressStartEs
 };
-
-

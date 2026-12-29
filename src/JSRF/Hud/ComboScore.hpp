@@ -20,10 +20,7 @@ struct GlyphPosition {
 	float y;
 };
 
-#include "HudGlyph.hpp"
-// The glyphs at 0x002206A8, the y of the row of the window by its kind (8 bytes each) at 0x00220B1C
-extern HudGlyph g_hudDigitGlyphs[];
-extern float g_textRowPositions[45][2];
+#include "HudLayout.hpp"
 
 #include "CComboScore.hpp"
 

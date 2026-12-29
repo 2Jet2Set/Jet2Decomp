@@ -14,11 +14,11 @@ file, with its camera child CDemoCamera (vtable 0x001CCE70).
 #include "../Mission/CMissionOverlay.hpp"
 
 #include "CEndingPicturesParent.hpp"
+#include "../Hud/HudLayout.hpp"
 
 
 // Key strings by language (char ** [5] at 0x0020D2A4)
 extern char ** g_uncoveredMenuTexts[5];
-extern D3DVECTOR g_spriteOrigin;
 extern int g_texIndex;
 
 float __fastcall Cos(int x);
@@ -37,7 +37,7 @@ struct CUncoveredPauseMenu : CDrawBase {
 	UINT             alpha;         // 0xBC, of the selected string
 	UINT             alphaNext;     // 0xC0, of the next selected string
 	float            frame;         // 0xC4
-	D3DVECTOR        position;      // 0xC8, g_spriteOrigin
+	D3DVECTOR        position;      // 0xC8, g_spriteOrigins[1][0]
 	int              selection;     // 0xD4
 	int              selectionNext; // 0xD8
 	float            fade;          // 0xDC, 0 to 1 while the selection changes

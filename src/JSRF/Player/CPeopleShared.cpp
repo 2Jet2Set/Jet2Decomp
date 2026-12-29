@@ -26,7 +26,6 @@ CPeopleShared::CPeopleShared() {
 
 // Address: 0x000C3BE0
 // Status: matching
-// Quality: stand-in (a member is read or written through a pointer cast to another type)
 // Takes the position, speed and angles of the first four players found, and
 // the direction (0, 0, 1) turned by the angles.
 void CPeopleShared::CopyPlayers() {
@@ -37,16 +36,16 @@ void CPeopleShared::CopyPlayers() {
 		if (player != NULL) {
 			this->positions[this->count] = player->position;
 			this->speeds[this->count] = player->speedForwards;
-			this->angles[this->count] = *(PlayerAngles *)&player->angleX;
+			memcpy(&this->angles[this->count], player->angles, sizeof(player->angles));
 			PushIdentityMatrix();
 			float forward[4];
 			forward[0] = 0.0f;
 			forward[1] = 0.0f;
 			forward[2] = 1.0f;
 			forward[3] = 0.0f;
-			RotateX(player->angleX);
-			RotateZ(player->angleZ);
-			RotateY(player->angleY);
+			RotateX(player->angles[0]);
+			RotateZ(player->angles[2]);
+			RotateY(player->angles[1]);
 			TransformNormal(this->directions[this->count], forward);
 			PopMatrix();
 		}

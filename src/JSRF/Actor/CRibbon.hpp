@@ -12,7 +12,7 @@ points to and which CreateRibbon makes.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Mission/CMissionGeometry.hpp" // vLerp, vAddProd
 #include "../Player/PlayerHelpers.hpp" // vDiff
-#include "CSquadEnemy.hpp" // AnimationTable
+#include "CSquadEnemy.hpp"
 #include "../Event/Action.hpp"
 #include "../Player/Motion.hpp"
 #include "../../MUSASHI/MMatrix.hpp"

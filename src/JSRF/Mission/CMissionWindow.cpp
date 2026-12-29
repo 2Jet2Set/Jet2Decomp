@@ -29,6 +29,7 @@ window of the mission manager (the actions 0x115E-0x1162).
 #include "../Hud/CComboScore.hpp"
 #include "../Stage/CPointRegistry.hpp"
 #include "../Effect/LightStack.hpp"
+#include "../SharedTables.hpp"
 
 // Deletes the part with the id in the slot, when the id is set and the part still exists (the id
 // stays).
@@ -460,7 +461,6 @@ void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled)
 	}
 }
 
-extern ePLAYERCHARID g_charPortraitIds[24];
 
 // The inline copy of CloseHudPart (the window, the index of the part, how it closes).
 

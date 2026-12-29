@@ -4,6 +4,7 @@ CCityMap, 0x00113700-0x00113C20.
 
 #include "../Mission/MissionMap.hpp"
 #include "../Files/Files.hpp"
+#include "../SharedTables.hpp"
 
 // Address: 0x00113A30
 // Status: matching
@@ -159,5 +160,3 @@ void CCityMap::Exec0Default() {
         this->SetDeleteChild(this->m_lpChild);
     }
 }
-
-extern D3DVECTOR g_cityMapTarget;

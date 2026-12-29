@@ -13,12 +13,8 @@ CTrickCounter (TrickCounter) and CComboScore (ComboScore) count other things.
 // Plays a sound (CSpriteChild, whose header cannot be included together with the quad object)
 void __cdecl PlaySystemSound(UINT soundId);
 
-// The label (glyph 1 of the table at g_tricksLabelGlyph), and the places of the digits and of the label
-extern HudGlyph g_getNumberLabelGlyph;
-extern float g_counterDigitOffsets[][2];
-extern float g_counterFrameX;
-extern float g_counterFrameWidth;
-extern float g_counterFrameHeight;
+// Where the digits are put
+extern float g_counterDigitOffsets[3][2];
 
 struct CSoulNumber : CActBase {
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 4)

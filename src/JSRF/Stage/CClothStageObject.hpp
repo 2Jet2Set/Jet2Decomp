@@ -18,7 +18,7 @@ void GetRotationCoord(int * out, int unused);
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 
 // Record of the stage object file (FileGet type 6, kind 5, 0x11) that the
-// placement selects (0x68 bytes). gravity to wind1Z are handed to the
+// placement selects (0x68 bytes). gravity to lastWind are handed to the
 // CClothGrid.
 struct OneModelRecord {
 	DWORD     unused_0x00;
@@ -35,13 +35,9 @@ struct OneModelRecord {
 	float     wobbleStrength;
 	float     windStrength;
 	float     sphereHeight;      // height of the collision sphere above the position
-	float     wind0X;
-	float     wind0Y;
-	float     wind0Z;
+	float     firstWind[3];
 	DWORD     unused_0x54;
-	float     wind1X;
-	float     wind1Y;
-	float     wind1Z;
+	float     lastWind[3];
 	DWORD     unused_0x64;
 };
 

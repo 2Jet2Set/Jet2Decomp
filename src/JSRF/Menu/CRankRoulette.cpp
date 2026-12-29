@@ -15,9 +15,9 @@ CRankRoulette::CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag) {
 	this->rank = rank;
 	this->spin = spin;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->state = 0;
 	this->index = 0;
 	this->fade = 0.0f;

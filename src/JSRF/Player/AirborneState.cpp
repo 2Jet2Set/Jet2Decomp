@@ -148,8 +148,8 @@ void CPlayer::StartLanding() {
 // Status: matching
 void CPlayer::SetTakeoffPitch() {
 	int turn = this->slopeAngle;
-	this->angleX = 0;
-	this->angleZ = 0;
+	this->angles[0] = 0;
+	this->angles[2] = 0;
 	if (turn > 0) {
 		if (this->speedForwards < 0.0f) {
 			this->pitch = 0;
@@ -188,19 +188,19 @@ void CPlayer::TurnToStick() {
 	if (StickMagnitude() > 0.5f) {
 		UINT direction = StickAngle();
 		if (this->tagOutline) {
-			direction = FollowTagOutline(this->angleY);
+			direction = FollowTagOutline(this->angles[1]);
 		}
 		PlayerParams * params = this->params;
-		int diff = (int)(AngleDiff(direction, this->angleY) * params->turnScale);
+		int diff = (int)(AngleDiff(direction, this->angles[1]) * params->turnScale);
 		int size = diff < 0 ? -diff : diff;
 		if (size < params->turnLimit) {
 			int step = params->turnStep;
 			if (diff > step) {
-				this->angleY -= step;
+				this->angles[1] -= step;
 			} else if (diff < -step) {
-				this->angleY += step;
+				this->angles[1] += step;
 			} else {
-				this->angleY -= diff;
+				this->angles[1] -= diff;
 			}
 		}
 	}
@@ -431,19 +431,19 @@ void CPlayer::UpdateAir() {
 			to.y = target[1] - this->position.y;
 			to.z = target[2] - this->position.z;
 			PushIdentityMatrix();
-			RotateX(this->angleX);
-			RotateZ(this->angleZ);
+			RotateX(this->angles[0]);
+			RotateZ(this->angles[2]);
 			TransposeMatrix();
 			TransformNormal(&local.x, &to.x);
 			PopMatrix();
 			int angle = ATan(local.x, local.z);
-			this->angleY = TurnAngle(this->angleY, angle, this->stats->move[this->invincible].cornering);
+			this->angles[1] = TurnAngle(this->angles[1], angle, this->stats->move[this->invincible].cornering);
 		} else if (StickMagnitude() > 0.5f) {
 			UINT direction = StickAngle();
 			if (this->tagOutline) {
-				direction = FollowTagOutline(this->angleY);
+				direction = FollowTagOutline(this->angles[1]);
 			}
-			int diff = AngleDiff(direction, this->angleY);
+			int diff = AngleDiff(direction, this->angles[1]);
 			int size = diff < 0 ? -diff : diff;
 			PlayerStats * s = this->stats;
 			int brake = s->move[this->invincible].brakeAngle;
@@ -455,10 +455,10 @@ void CPlayer::UpdateAir() {
 					}
 				}
 				if (diff < -s->move[this->invincible].turnDeadZone) {
-					this->angleY += s->move[this->invincible].cornering;
+					this->angles[1] += s->move[this->invincible].cornering;
 				}
 				if (diff > s->move[this->invincible].turnDeadZone) {
-					this->angleY -= s->move[this->invincible].cornering;
+					this->angles[1] -= s->move[this->invincible].cornering;
 				}
 			} else {
 				this->speedForwards = this->speedForwards - s->airBrake;
@@ -486,8 +486,8 @@ void CPlayer::UpdateAir() {
 void CPlayer::SetUpJump(UINT flags) {
 	this->airTop = this->position.y;
 	this->bodyPoint5 = this->position;
-	this->angleX = 0;
-	this->angleZ = 0;
+	this->angles[0] = 0;
+	this->angles[2] = 0;
 	this->pitch = 0;
 	this->jumpHeld = 0;
 	this->airFrames = 0;
@@ -622,11 +622,11 @@ void CPlayer::SetUpJump(UINT flags) {
 		} else {
 			this->airAnim = 0x76;
 		}
-		this->angleY = this->grindYaw;
+		this->angles[1] = this->grindYaw;
 		this->speedForwards = this->speedForwards * 0.5f;
-		this->drawAngleX = 0;
-		this->drawAngleZ = 0;
-		this->drawAngleY = this->grindYaw;
+		this->drawAngles[0] = 0;
+		this->drawAngles[2] = 0;
+		this->drawAngles[1] = this->grindYaw;
 		this->requestedAnimation = this->airAnim;
 		playShortVoice();
 	}
@@ -640,7 +640,7 @@ void CPlayer::SetUpJump(UINT flags) {
 		}
 		if (this->verticalGrind) {
 			this->pitch = 0;
-			this->angleY = this->grindYaw;
+			this->angles[1] = this->grindYaw;
 			PlayerStats * s = this->stats;
 			SetFallCurve(s->jumpHeight, (int)((float)s->jumpFrames * s->riseShare), (int)((1.0f - s->riseShare) * (float)s->jumpFrames));
 			this->airPhase = 2;
@@ -731,8 +731,8 @@ void CPlayer::talk() {
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 	this->currentAnimation = 0;
 	this->layersDisabled = 1;
-	this->angleY = this->talkAngle;
-	this->drawAngleY = this->talkAngle;
+	this->angles[1] = this->talkAngle;
+	this->drawAngles[1] = this->talkAngle;
 	this->cameraMode = CAMMODE_TALK;
 }
 
@@ -777,8 +777,8 @@ void CPlayer::EnterTalkTurn() {
 	this->movementState = MOVESTATE_TALKTURN;
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 	this->currentAnimation = 0;
-	this->angleY = this->talkAngle;
-	this->drawAngleY = this->talkAngle;
+	this->angles[1] = this->talkAngle;
+	this->drawAngles[1] = this->talkAngle;
 }
 
 // Address: 0x0009B430

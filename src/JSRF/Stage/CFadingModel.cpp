@@ -11,14 +11,6 @@ that make them (0x000C4B70, 0x000C4BE0).
 
 struct SegmentHits;
 
-// The enemy file of the fading models: the table of models at 0x00 and the
-// table of animations at 0x18
-struct FadingModelFile {
-	CModel ** models;        // 0x00
-	BYTE        pad_0x04[0x14];
-	Motion **   animations;  // 0x18
-};
-
 // Address: 0x000C4510
 // Status: matching
 // Takes the model and the animation of the kind from the enemy file and, if
@@ -27,7 +19,7 @@ struct FadingModelFile {
 // that follow the model.
 CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT kind)
 	: CActBase(lpParent, ActID, Flags) {
-	FadingModelFile * file = (FadingModelFile *)FileGet(eFILETYPE_ENEMY, g_fadingModelFiles[kind], 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, g_fadingModelFiles[kind], 0, 0);
 	this->model = file->models[g_fadingModelModels[kind]];
 	this->animation = file->animations[g_fadingModelAnimations[kind]];
 	this->frame = 0.0f;

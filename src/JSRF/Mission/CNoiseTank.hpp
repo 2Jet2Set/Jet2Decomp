@@ -8,7 +8,7 @@ mission object, and the machine of the group (CNoiseTankDrawer).
 #ifndef CNOISETANK_HPP
 #define CNOISETANK_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // EnemyModel, CModel, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // CModel, AddMapObject
 #include "../Files/EnemyFile.hpp"
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
@@ -31,18 +31,11 @@ struct NoiseTankRecords {
 	NoiseTankRecord * records;   // 0x10
 };
 
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0) returns
-struct NoiseTankFile {
-	CModel * *  models;         // 0x00
-	BYTE          pad_0x04[0x14];
-	Motion * *     animations;   // 0x18, two
-};
-
 struct CNoiseTank : CActBase, CMissionMember {
 	int                 state;      // 0xBC, index of the state function in g_noiseTankStates
 	int                 counter;    // 0xC0
 	UINT                index;      // 0xC4, of the tank in CSaveData::m_dwNoiseTanks
-	EnemyModel * model;      // 0xC8
+	CModel * model;      // 0xC8
 	CModel *          shadowModel;          // 0xCC
 	Motion *             animation;  // 0xD0
 	float               frame;      // 0xD4, a random start

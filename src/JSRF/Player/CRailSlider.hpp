@@ -10,7 +10,7 @@ is complete (0x000F3E60-0x000F46AB).
 
 #include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include "CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Actor/CSquadEnemy.hpp" // AnimationTable
+#include "../Actor/CSquadEnemy.hpp"
 #include "PlayerHelpers.hpp" // StopSound
 #include "../Stage/CPointRegistry.hpp" // vNormalized
 #include "../Mission/CMissionGeometry.hpp" // PathWalker, CMissionGeometry
@@ -65,11 +65,5 @@ struct CRailSlider : CActBase {
 
 // Spawns the action at a position with a direction
 void __cdecl MakeRailSlider(D3DVECTOR * position, D3DVECTOR * direction);
-
-struct RailSliderFile {
-	CModel * *   models;         // 0x00
-	BYTE           pad_0x04[0x14];
-	AnimationTable * animation;    // 0x18
-};
 
 #endif

@@ -9,11 +9,8 @@ D:\Media\Disp\charicon\charNN.dat) and the SprNorm sprite files (eFILETYPE 10).
 #include "IconAndSprNormLoaders.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
+#include "../SharedTables.hpp"
 
-
-
-extern UINT g_charIconIds[24];                  // the icon file of each portrait
-extern ePLAYERCHARID g_charPortraitIds[24];      // the portrait of each character
 
 // Address: 0x00033B40
 // Status: matching
@@ -760,7 +757,3 @@ BOOL FileManager::readSprNorm() {
 	}
 	return FALSE;
 }
-
-extern UINT g_charIconIds[24];
-
-extern ePLAYERCHARID g_charPortraitIds[24];

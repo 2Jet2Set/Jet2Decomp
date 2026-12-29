@@ -12,6 +12,7 @@ integers of its creator.
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Hud/RepeatTimer.hpp" // RepeatTimer, a button that repeats when held
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Hud/HudLayout.hpp"
 BOOL IsMessageBoxAbsent();
 void showReconnectNMessage(UINT controllerId);
 
@@ -19,7 +20,6 @@ float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 int rint(float x);
 extern char * whichIsChosen[5];
-extern D3DVECTOR g_spriteOrigin;
 extern UINT g_activeController;
 
 struct CChoiceBox : CActBase {
@@ -31,7 +31,7 @@ struct CChoiceBox : CActBase {
 	float               alpha;          // 0x5C, 0 at first; the draw scales it to 0-255
 	int *               done;       // set to 1 when the box is closed
 	int *               choice;         // 0x64, 0 or 1
-	D3DVECTOR           position;       // 0x68, g_spriteOrigin
+	D3DVECTOR           position;       // 0x68, g_spriteOrigins[1][0]
 	BYTE                pad_0x74[8];
 	int                 state;
 	int                 unused_0x80;

@@ -7,7 +7,7 @@ factory 0x000E27F0 makes for a mission object, derived from CSquadEnemy.
 #ifndef CKIGURUMI_HPP
 #define CKIGURUMI_HPP
 
-#include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
+#include "CSquadEnemy.hpp" // CSquadEnemy
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel

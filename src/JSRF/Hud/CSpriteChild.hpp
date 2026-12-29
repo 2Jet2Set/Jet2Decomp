@@ -15,7 +15,7 @@ constructor, and the helpers in front of it.
 struct CSpriteChild : CActBase {
 	int              flags;
 	DWORD            unused_0x48;
-	D3DVECTOR        position;     // g_spriteOrigin
+	D3DVECTOR        position;     // g_spriteOrigins[1][0]
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	int              rotation[3];

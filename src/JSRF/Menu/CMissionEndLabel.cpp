@@ -27,9 +27,9 @@ CMissionEndLabel::CMissionEndLabel(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->noiseBottom = NULL;
 	this->restartIcon = NULL;
 	this->returnIcon = NULL;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->unused_0x60 = 0;
 	this->unused_0x64 = 0;
 	this->shownCursor = owner->cursor;

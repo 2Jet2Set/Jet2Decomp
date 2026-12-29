@@ -10,7 +10,11 @@ generated with the global.
 #include "../Actor/Ball.hpp" // CreateBall
 #include "CCarriedBall.hpp"
 
-extern int g_ballThrowKinds[4];       // the kinds of throw ThrowBall passes to CBall::Throw
+// Address: 0x001EB928
+// The kinds of throw CCarriedBall::ThrowBall passes to CBall::Throw: to a team mate, then by mode
+int g_ballThrowKinds[4] = {
+	1, 2, 3, 4
+};
 
 // Address: 0x00014960
 // Status: matching
@@ -281,4 +285,3 @@ inline CCarriedBall::~CCarriedBall() {
 // Symbol: _$E2
 // Address: 0x001EB938
 CCarriedBall g_CarriedBall;
-

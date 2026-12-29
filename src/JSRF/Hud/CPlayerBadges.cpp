@@ -205,7 +205,7 @@ void CPlayerBadges::Exec0Default() {
 				badge->position[3] = g_badgeIconOffsets[i + this->layout * 4][0];
 				badge->position[4] = g_badgeIconOffsets[i + this->layout * 4][1];
 				badge->position[5] = g_badgeIconOffsets[i + this->layout * 4][2];
-				badge->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->character], 0, 0);
+				badge->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->portrait], 0, 0);
 				if (badge->sprite != NULL) {
 					badge->sprite->flags &= ~1;
 					badge->sprite->flags |= 1;
@@ -247,7 +247,7 @@ void CPlayerBadges::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->badges[i].character = g_charPortraitIds[player->charID];
+					this->badges[i].portrait = g_charPortraitIds[player->charID];
 					this->badges[i].player = player->controllerIndex;
 					found++;
 				}
@@ -281,12 +281,12 @@ void CPlayerBadges::Exec0Default() {
 						if (this->badges[n].type == 0) {
 							this->badges[n].type = this->badges[i].type;
 							this->badges[n].kind = this->badges[i].kind;
-							this->badges[n].character = this->badges[i].character;
+							this->badges[n].portrait = this->badges[i].portrait;
 							this->badges[n].player = this->badges[i].player;
 							this->badges[i].type = 0;
 							this->badges[i].kind = 0;
 							this->badges[i].player = 0;
-							this->badges[i].character = -1;
+							this->badges[i].portrait = -1;
 							break;
 						}
 					}

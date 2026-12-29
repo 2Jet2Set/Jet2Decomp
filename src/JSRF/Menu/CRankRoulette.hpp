@@ -11,7 +11,6 @@ holds it.
 #include "../Hud/CCaption.hpp"   // CModel, LightStack, sprites and FileGet
 #include "../../MUSASHI/MMatrix.hpp"
 
-extern D3DVECTOR g_spriteOrigin;
 
 struct CRankRoulette : CActBase {
 	UINT              rank;          // 0x44, constructor argument 4: the picture it stops at (0: the first)
@@ -21,7 +20,7 @@ struct CRankRoulette : CActBase {
 	UINT              state;         // 0x68, 0 starts, 1 steps, 2 steps up to rank, 3 fades, 4 holds, 5 deletes
 	UINT              counter;       // 0x6C, frames of a step (10)
 	UINT              loops;         // 0x70, rounds of the six sprites (4)
-	D3DVECTOR         position;      // 0x74, g_spriteOrigin
+	D3DVECTOR         position;      // 0x74, g_spriteOrigins[1][0]
 	float             fade;          // 0x80, 0 to 1 in state 3
 
 	CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT rank, UINT spin);     // 0x0010F870

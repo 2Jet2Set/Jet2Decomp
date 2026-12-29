@@ -11,8 +11,8 @@ of its parent moves.
 #include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp), Language
 #include "../Hud/CTextBox.hpp"   // TextStringWidth, drawText
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../Hud/HudLayout.hpp"
 
-extern D3DVECTOR g_spriteOrigin;
 
 // The texts of the entries, by language: return to the title, retry, return to the garage
 extern char * * g_missionEndTexts[];

@@ -10,6 +10,7 @@ time and waits for the buttons. */
 #include <stdlib.h>
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
+#include "../SharedTables.hpp"
 
 // A line of the message (0x114 bytes), as laid out by LayOutLines
 struct TextLine {
@@ -21,8 +22,6 @@ struct TextLine {
 	float y;
 };
 
-// The numbers of the characters by the index that a text code gives
-extern ePLAYERCHARID g_portraitCharIds[24];
 
 // Width of the game text, string helpers (cdecl)
 UINT TextLength(char * text);

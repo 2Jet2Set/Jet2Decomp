@@ -48,50 +48,50 @@ CSpeedGauge::CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 			this->lines[i].colour = -1;
 			this->lines[i].specular = 0xFFFFFF;
 		}
-		this->vertices[0][0].x = g_gaugeOffsets[4][0];
-		this->vertices[0][0].y = g_gaugeOffsets[4][1];
-		this->vertices[0][1].x = g_gaugeSizes[4][0] + this->vertices[0][0].x;
+		this->vertices[0][0].x = g_hudGlyphPositions[eHUDGLYPH_SPEEDFRAME][0];
+		this->vertices[0][0].y = g_hudGlyphPositions[eHUDGLYPH_SPEEDFRAME][1];
+		this->vertices[0][1].x = g_hudGlyphSizes[eHUDGLYPH_SPEEDFRAME][0] + this->vertices[0][0].x;
 		this->vertices[0][1].y = this->vertices[0][0].y;
 		this->vertices[0][2].x = this->vertices[0][0].x;
-		this->vertices[0][2].y = g_gaugeSizes[4][1] + this->vertices[0][0].y;
+		this->vertices[0][2].y = g_hudGlyphSizes[eHUDGLYPH_SPEEDFRAME][1] + this->vertices[0][0].y;
 		this->vertices[0][3].x = this->vertices[0][1].x;
 		this->vertices[0][3].y = this->vertices[0][2].y;
-		this->vertices[0][0].u = g_hudGlyphs[4].u0;
-		this->vertices[0][0].v = g_hudGlyphs[4].v0;
-		this->vertices[0][1].u = g_hudGlyphs[4].u1;
-		this->vertices[0][1].v = g_hudGlyphs[4].v0;
-		this->vertices[0][2].u = g_hudGlyphs[4].u0;
-		this->vertices[0][2].v = g_hudGlyphs[4].v1;
-		this->vertices[0][3].u = g_hudGlyphs[4].u1;
-		this->vertices[0][3].v = g_hudGlyphs[4].v1;
-		this->lines[0].x = g_gaugeOffsets[5][0];
-		this->lines[0].y = g_gaugeOffsets[5][1];
-		this->lines[1].x = g_gaugeSizes[5][0] + this->lines[0].x;
+		this->vertices[0][0].u = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].u0;
+		this->vertices[0][0].v = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].v0;
+		this->vertices[0][1].u = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].u1;
+		this->vertices[0][1].v = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].v0;
+		this->vertices[0][2].u = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].u0;
+		this->vertices[0][2].v = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].v1;
+		this->vertices[0][3].u = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].u1;
+		this->vertices[0][3].v = g_hudGlyphs[eHUDGLYPH_SPEEDFRAME].v1;
+		this->lines[0].x = g_hudGlyphPositions[eHUDGLYPH_SPEEDOUTLINE][0];
+		this->lines[0].y = g_hudGlyphPositions[eHUDGLYPH_SPEEDOUTLINE][1];
+		this->lines[1].x = g_hudGlyphSizes[eHUDGLYPH_SPEEDOUTLINE][0] + this->lines[0].x;
 		this->lines[1].y = this->lines[0].y;
 		this->lines[2].x = this->lines[0].x;
-		this->lines[2].y = g_gaugeSizes[5][1] + this->lines[0].y;
+		this->lines[2].y = g_hudGlyphSizes[eHUDGLYPH_SPEEDOUTLINE][1] + this->lines[0].y;
 		this->lines[3].x = this->lines[1].x;
 		this->lines[3].y = this->lines[2].y;
-		this->lines[0].u = g_hudGlyphs[5].u0;
-		this->lines[0].v = g_hudGlyphs[5].v0;
-		this->lines[1].u = g_hudGlyphs[5].u1;
-		this->lines[1].v = g_hudGlyphs[5].v0;
-		this->lines[2].u = g_hudGlyphs[5].u0;
-		this->lines[2].v = g_hudGlyphs[5].v1;
-		this->lines[3].u = g_hudGlyphs[5].u1;
-		this->lines[3].v = g_hudGlyphs[5].v1;
+		this->lines[0].u = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].u0;
+		this->lines[0].v = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].v0;
+		this->lines[1].u = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].u1;
+		this->lines[1].v = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].v0;
+		this->lines[2].u = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].u0;
+		this->lines[2].v = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].v1;
+		this->lines[3].u = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].u1;
+		this->lines[3].v = g_hudGlyphs[eHUDGLYPH_SPEEDOUTLINE].v1;
 		this->vertices[1][0].x = this->vertices[0][0].x;
 		this->vertices[1][0].y = this->vertices[0][0].y;
 		this->vertices[1][2].x = this->vertices[0][0].x;
 		this->vertices[1][2].y = this->vertices[0][2].y;
-		this->vertices[1][0].u = g_hudGlyphs[3].u0;
-		this->vertices[1][0].v = g_hudGlyphs[3].v0;
-		this->vertices[1][1].u = g_hudGlyphs[3].u1;
-		this->vertices[1][1].v = g_hudGlyphs[3].v0;
-		this->vertices[1][2].u = g_hudGlyphs[3].u0;
-		this->vertices[1][2].v = g_hudGlyphs[3].v1;
-		this->vertices[1][3].u = g_hudGlyphs[3].u1;
-		this->vertices[1][3].v = g_hudGlyphs[3].v1;
+		this->vertices[1][0].u = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].u0;
+		this->vertices[1][0].v = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].v0;
+		this->vertices[1][1].u = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].u1;
+		this->vertices[1][1].v = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].v0;
+		this->vertices[1][2].u = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].u0;
+		this->vertices[1][2].v = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].v1;
+		this->vertices[1][3].u = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].u1;
+		this->vertices[1][3].v = g_hudGlyphs[eHUDGLYPH_SPEEDFILL].v1;
 		this->vertices[1][1].x = this->vertices[1][0].x;
 		this->vertices[1][1].y = this->vertices[1][0].y;
 		this->vertices[1][3].x = this->vertices[1][1].x;
@@ -121,7 +121,7 @@ CSpeedGauge::~CSpeedGauge() {
 // as an integer). The value comes back from GetPlayerWord as the bits of a float; assigning the float local to the
 // field gives the original's ecx copy stored after the compare.
 // Follows the value of the owner: the right side of the fill moves with value / maximum of the full
-// width (g_gaugeSizes[3]) and the colour of the right side goes from green to blue with the ratio.
+// width (g_hudGlyphSizes[eHUDGLYPH_SPEEDFILL]) and the colour of the right side goes from green to blue with the ratio.
 void CSpeedGauge::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	int raw = owner->GetPlayerWord(3);
@@ -131,7 +131,7 @@ void CSpeedGauge::Exec0Default() {
 		this->value = this->maximum;
 	}
 	float ratio = this->value / this->maximum;
-	float fill = g_gaugeSizes[3][0] * ratio;
+	float fill = g_hudGlyphSizes[eHUDGLYPH_SPEEDFILL][0] * ratio;
 	this->vertices[1][1].x = fill + this->vertices[1][0].x;
 	this->vertices[1][1].y = this->vertices[1][0].y;
 	this->vertices[1][3].x = this->vertices[1][1].x;

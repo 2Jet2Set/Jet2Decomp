@@ -11,19 +11,13 @@
 #include "RacePathManager.hpp"   // g_talkRegistry, TalkCharacterNode
 #include "../Hud/CDirectionArrow.hpp"   // CurrentFlagPosition
 #include "../Files/Language.hpp"
+#include "../SharedTables.hpp"
 
 // FillPauseSummary's block: the mission's pause options, from the 0x114 dword of its output
 #include "MissionStats.hpp"
 
-// Per stage number (12 bytes each): where the map sits, what it looks at, its angles
-// (in degrees) and the number of points of its path
-extern D3DVECTOR g_stageCameraPositions[];
-extern D3DVECTOR g_stageCameraTargets[];
-extern D3DVECTOR g_stageCameraAngles[];
-extern int g_stagePathCounts[];
 
 void FillPauseSummary(struct MissionStats * out);
-
 
 
 #include "CMissionMap.hpp"
@@ -44,7 +38,4 @@ extern char ** g_stagePanelTexts[5];
 
 #include "../Menu/CCityMap.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-extern D3DVECTOR g_cityMapEye;
-extern D3DVECTOR g_cityMapTarget;
-extern D3DVECTOR g_cityMapAngles;
 #endif

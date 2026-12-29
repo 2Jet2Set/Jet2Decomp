@@ -19,11 +19,6 @@ extern float g_lapDigitY;
 extern float g_lapsDigitX;
 extern float g_lapsDigitY;
 extern float g_lapLayoutOffsets[][3];
-extern float g_slashX;
-extern float g_slashY;
-extern float g_slashWidth;
-extern float g_slashHeight;
-extern HudGlyph g_slashGlyph;
 
 struct CLapCounter : CActBase {
 	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 4)

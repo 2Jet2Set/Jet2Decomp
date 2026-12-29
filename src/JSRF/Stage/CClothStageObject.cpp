@@ -79,14 +79,14 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				this->cloth->velocityScale = this->data.velocityScale;
 				this->cloth->anchorPull = this->data.anchorPull;
 				this->cloth->windStrength = this->data.windStrength;
-				this->cloth->winds[0].x = this->data.wind0X;
-				this->cloth->winds[0].y = this->data.wind0Y;
-				this->cloth->winds[0].z = this->data.wind0Z;
-				this->cloth->winds[0].w = 0.0f;
-				this->cloth->winds[1].x = this->data.wind1X;
-				this->cloth->winds[1].y = this->data.wind1Y;
-				this->cloth->winds[1].z = this->data.wind1Z;
-				this->cloth->winds[1].w = 0.0f;
+				this->cloth->winds[0][0] = this->data.firstWind[0];
+				this->cloth->winds[0][1] = this->data.firstWind[1];
+				this->cloth->winds[0][2] = this->data.firstWind[2];
+				this->cloth->winds[0][3] = 0.0f;
+				this->cloth->winds[1][0] = this->data.lastWind[0];
+				this->cloth->winds[1][1] = this->data.lastWind[1];
+				this->cloth->winds[1][2] = this->data.lastWind[2];
+				this->cloth->winds[1][3] = 0.0f;
 				this->cloth->wobbleStrength = this->data.wobbleStrength;
 				this->cloth->PlaceNodesOnMeshes();
 			}

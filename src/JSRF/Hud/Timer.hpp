@@ -13,6 +13,7 @@ ShowMessage and its callers, and CSysPortalManager (CSysPortalManager.hpp).
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 #include "../Actor/CSysPortalManager.hpp"
+#include "../SharedTables.hpp"
 
 // Timer (data type CTimer, vtable 0x001CC620, global g_timer
 // 0x0020CC48): the performance counter frequency
@@ -85,8 +86,5 @@ extern CSysPortalManager g_PortalManager;
 // Dot product (fastcall)
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
-// Character names and the "has joined you" format per language
-extern char ** charNames[5];
-extern char *  hasJoinedYou[5];
 
 #endif

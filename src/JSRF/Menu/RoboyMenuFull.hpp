@@ -20,6 +20,7 @@ calls) are declared; the sizes are those of the operator new calls.
 #include "../Files/SaveData.hpp"
 #include "../Mission/RacePathManager.hpp" // RepeatTimer, g_rumble, controller helpers
 #include <xtl.h>
+#include "../SharedTables.hpp"
 
 // One page of the menu (0x10 bytes; table at 0x0020CFC0)
 struct RoboyMenuPage {
@@ -69,15 +70,6 @@ extern RoboyMenuItem g_roboyMenuRootItems[6];
 void resetHighScores();
 void showInsufficientMemory(int controller);
 
-extern int g_iStageIndexToId[24];
-extern int g_iJetGraffitiStageIds[13];
-extern int g_iJetTechStageIds[13];
-extern int g_iJetDashStageIds[13];
-extern int g_iJetFlagStageIds[13];
-extern DWORD g_dwJetGraffitiScoresPerStage[6][13];
-extern DWORD g_dwJetTechScoresPerStage[6][13];
-extern DWORD g_dwJetDashScoresPerStage[6][6];
-extern DWORD g_dwJetFlagScoresPerStage[6][7];
 
 void CreateFullRoboyMenu(void* unused, DWORD inGarage);
 

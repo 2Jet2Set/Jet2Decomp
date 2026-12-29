@@ -14,7 +14,7 @@ number (0-0x2C) and that run through eight states: 0-14 messages (FINISH, GAME O
 
 struct CCaption : CActBase {
 	UINT              drawFlags;       // 0x10000000 fading in, 0x20000000 fading out, 0x40000000 moved by g_captionDrawOffsets
-	D3DVECTOR         position;       // 0x48, g_spriteOrigin
+	D3DVECTOR         position;       // 0x48, g_spriteOrigins[1][0]
 	int               kind;           // 0x54, constructor argument 4
 	int               type;           // 0x58, 0, 1 or 2 by kind: the tables of the states
 	UINT              flags;          // 0x5C, constructor argument 6; 0x10000000-0x08000000 say which action is the owner

@@ -37,14 +37,14 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	} else {
 		this->colour = this->type != 3 ? 0xFFFFFFFF : 0xFF6496FF;
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
-		this->separator[0].u = g_hudGlyphs[2].u0;
-		this->separator[0].v = g_hudGlyphs[2].v0;
-		this->separator[1].u = g_hudGlyphs[2].u1;
-		this->separator[1].v = g_hudGlyphs[2].v0;
-		this->separator[2].u = g_hudGlyphs[2].u0;
-		this->separator[2].v = g_hudGlyphs[2].v1;
-		this->separator[3].u = g_hudGlyphs[2].u1;
-		this->separator[3].v = g_hudGlyphs[2].v1;
+		this->separator[0].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
+		this->separator[0].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
+		this->separator[1].u = g_hudGlyphs[eHUDGLYPH_COLON].u1;
+		this->separator[1].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
+		this->separator[2].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
+		this->separator[2].v = g_hudGlyphs[eHUDGLYPH_COLON].v1;
+		this->separator[3].u = g_hudGlyphs[eHUDGLYPH_COLON].u1;
+		this->separator[3].v = g_hudGlyphs[eHUDGLYPH_COLON].v1;
 		WriteDigits(0, 2, this->digits[0], 0);
 		WriteDigits(0, 2, this->digits[1], 0);
 		WriteDigits(0, 2, this->digits[2], 0);
@@ -240,11 +240,11 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				do {
 					this->separator[0].x = origin[0] + g_clockSeparatorPositions[i + this->type * 2][0];
 					this->separator[0].y = origin[1] + g_clockSeparatorPositions[i + this->type * 2][1];
-					float width = g_gaugeSizes[2][0];
+					float width = g_hudGlyphSizes[eHUDGLYPH_COLON][0];
 					this->separator[1].x = width + this->separator[0].x;
 					this->separator[1].y = this->separator[0].y;
 					this->separator[2].x = this->separator[0].x;
-					float height = g_gaugeSizes[2][1];
+					float height = g_hudGlyphSizes[eHUDGLYPH_COLON][1];
 					this->separator[2].y = height + this->separator[0].y;
 					this->separator[3].x = this->separator[1].x;
 					this->separator[3].y = this->separator[2].y;
@@ -315,3 +315,51 @@ void __cdecl SetClockHidden(CMissionClock * clock, BOOL hidden) {
 // Address: 0x0010F4E0
 // Status: matching
 // CMissionClock::`scalar_deleting_destructor', generated with the vtable.
+
+// Address: 0x00221430
+float g_clockMinutePositions[14][2] = {
+	{ 246.0f, 42.0f }, { 271.0f, 42.0f }, { 188.0f, 203.0f }, { 204.0f, 203.0f }, { 246.0f, 42.0f }, { 271.0f, 42.0f },
+	{ 246.0f, 42.0f }, { 271.0f, 42.0f }, { 278.0f, 203.0f }, { 294.0f, 203.0f }, { 188.0f, 203.0f }, { 204.0f, 203.0f },
+	{ 246.0f, 203.0f }, { 271.0f, 203.0f }
+};
+
+// Address: 0x002214A0
+float g_clockSecondPositions[14][2] = {
+	{ 303.0f, 42.0f }, { 328.0f, 42.0f }, { 236.0f, 203.0f }, { 252.0f, 203.0f }, { 303.0f, 42.0f }, { 328.0f, 42.0f },
+	{ 303.0f, 42.0f }, { 328.0f, 42.0f }, { 326.0f, 203.0f }, { 342.0f, 203.0f }, { 236.0f, 203.0f }, { 252.0f, 203.0f },
+	{ 303.0f, 203.0f }, { 328.0f, 203.0f }
+};
+
+// Address: 0x00221510
+float g_clockHundredthPositions[14][2] = {
+	{ 363.0f, 42.0f }, { 379.0f, 42.0f }, { 284.0f, 203.0f }, { 300.0f, 203.0f }, { 361.0f, 42.0f }, { 377.0f, 42.0f },
+	{ 361.0f, 42.0f }, { 377.0f, 42.0f }, { 374.0f, 203.0f }, { 390.0f, 203.0f }, { 284.0f, 203.0f }, { 300.0f, 203.0f },
+	{ 361.0f, 203.0f }, { 377.0f, 203.0f }
+};
+
+// Address: 0x00221580
+float g_clockSeparatorPositions[14][2] = {
+	{ 291.0f, 46.0f }, { 349.0f, 46.0f }, { 220.0f, 203.0f }, { 268.0f, 203.0f }, { 291.0f, 46.0f }, { 349.0f, 46.0f },
+	{ 291.0f, 46.0f }, { 349.0f, 46.0f }, { 310.0f, 203.0f }, { 358.0f, 203.0f }, { 220.0f, 207.0f }, { 268.0f, 207.0f },
+	{ 291.0f, 207.0f }, { 349.0f, 207.0f }
+};
+
+// Address: 0x002215F0
+float g_clockOrigins[20][3] = {
+	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+	{ 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+	{ -180.0f, 50.0f, 0.0f }, { 120.0f, 50.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+	{ -180.0f, -60.0f, 0.0f }, { 120.0f, -60.0f, 0.0f }, { 0.0f, 170.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+	{ -180.0f, -60.0f, 0.0f }, { 120.0f, -60.0f, 0.0f }, { -180.0f, 170.0f, 0.0f }, { 120.0f, 170.0f, 0.0f }
+};
+
+// Address: 0x002216E0
+void (CMissionClock::* g_missionClockMethods[7])() = {
+	&CMissionClock::SetTimeFromTotal,
+	&CMissionClock::SetTimeFromTotal,
+	&CMissionClock::SetTimeFromCounter,
+	&CMissionClock::SetTimeFromCounter,
+	&CMissionClock::SetTimeFromTotal,
+	&CMissionClock::SetTimeFromTotal,
+	&CMissionClock::SetTimeFromTotal
+};

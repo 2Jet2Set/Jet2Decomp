@@ -308,7 +308,7 @@ void CPlayer::TakePickups() {
 					this->requestedAnimation = 0xC6;
 					this->animationLocked = 1;
 					this->carryAnimation = 0x10F;
-					this->carryFrame = 0;
+					this->carryFrame = 0.0f;
 				} else {
 					if (contact->otherSubtype == 1) {
 						this->passedBall = TRUE;
@@ -319,14 +319,14 @@ void CPlayer::TakePickups() {
 					case 7:
 					case 10:
 						this->carryAnimation = 0x10B;
-						this->carryFrame = 0;
+						this->carryFrame = 0.0f;
 						break;
 					case 2:
 					case 5:
 					case 8:
 					case 11:
 						this->carryAnimation = 0x10C;
-						this->carryFrame = 0;
+						this->carryFrame = 0.0f;
 						break;
 					default: {
 						UINT r = this->playerRNG(30);
@@ -343,7 +343,7 @@ void CPlayer::TakePickups() {
 						} else {
 							this->carryAnimation = 0x10A;
 						}
-						this->carryFrame = 0;
+						this->carryFrame = 0.0f;
 						break;
 					}
 					}
@@ -378,16 +378,16 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
 	PushMatrix();
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TransformVertex(&body.x, &this->probePoints[0].x);
 	PopMatrix();
 	TranslateCoord(&this->triangleMove.x);
 	TranslateCoord(&this->stagePushX);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TranslateZ(this->speedForwards);
 	TransformVertex(&next.x, NULL);
 	PopMatrix();
@@ -399,9 +399,9 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	this->stagePushY = 0;
 	this->stagePushZ = 0;
 	pos = next;
-	angles[0] = this->angleX;
-	angles[1] = this->angleY;
-	angles[2] = this->angleZ;
+	angles[0] = this->angles[0];
+	angles[1] = this->angles[1];
+	angles[2] = this->angles[2];
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		CollisionPlane * plane;
 		result = this->FindRailOrGround(&pos, angles, &body, &this->groundPlane);
@@ -460,14 +460,14 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	} else if (result == 1) {
 		this->FindGround(&pos, angles);
 	}
-	this->angleX = angles[0];
-	this->angleY = angles[1];
-	this->angleZ = angles[2];
+	this->angles[0] = angles[0];
+	this->angles[1] = angles[1];
+	this->angles[2] = angles[2];
 	PushIdentityMatrix();
 	TranslateCoord(&pos.x);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TransformVertex(&this->position.x, NULL);
 	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[3].x);
 	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[4].x);
@@ -514,7 +514,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	TranslateCoord(&this->position.x);
 	TranslateCoord(&this->triangleOffset.x);
 	TranslateCoord(&this->stagePushX);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
 	Translate(0.0f, this->verticalSpeed, this->speedForwards);
 	TransformVertex(&next.x, &this->probePoints[8].x);
@@ -528,15 +528,15 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	this->stagePushZ = 0;
 	pos = next;
 	if (this->skipRailSearch == 0) {
-		if (this->FindRailAhead(&pos, &this->angleX, &this->bodyPoint5) ||
-		    this->FindRailAhead(&pos, &this->angleX, &this->bodyPoint6)) {
+		if (this->FindRailAhead(&pos, this->angles, &this->bodyPoint5) ||
+		    this->FindRailAhead(&pos, this->angles, &this->bodyPoint6)) {
 			return 2;
 		}
 	}
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
 		TranslateCoord(&pos.x);
-		RotateY(this->angleY);
+		RotateY(this->angles[1]);
 		RotateX(-this->pitch);
 		Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
 		TransformVertex(&points[0].x, &this->probePoints[9].x);
@@ -611,9 +611,9 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				*angle = this->TargetDirectionClass(&next, &pos, -this->pitch);
 			}
 		}
-		result = this->HitStage(&pos, &this->angleX, &this->bodyPoint5);
+		result = this->HitStage(&pos, this->angles, &this->bodyPoint5);
 		if (result == 0) {
-			result = this->HitStage(&pos, &this->angleX, &this->bodyPoint6);
+			result = this->HitStage(&pos, this->angles, &this->bodyPoint6);
 		}
 		if (result == 1) {
 			PushIdentityMatrix();
@@ -634,7 +634,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	}
 	if ((contacts[0].flags & 0x20) && contactCount > 0 && this->skipRailSearch == 0) {
 		int heading = this->HeadingOnPlane(&contacts[0].plane);
-		int difference = AngleDiff(this->angleY, heading);
+		int difference = AngleDiff(this->angles[1], heading);
 		int limit = this->params->railHeadingLimit;
 		if (difference < limit && difference > -limit) {
 			// The original computes and discards this angle.
@@ -696,7 +696,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 					}
 				}
 				if (take) {
-					this->angleY = heading;
+					this->angles[1] = heading;
 					this->savedPitch = this->pitch;
 					result = 3;
 					pos = wallPos;
@@ -709,7 +709,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	this->bodyPoint5 = pos;
 	PushIdentityMatrix();
 	TranslateCoord(&pos.x);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
 	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset.x);
 	Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
@@ -743,9 +743,9 @@ int CPlayer::AdvanceGrind(int * angle) {
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
 	TranslateCoord(&this->stagePushX);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TransformVertex(&base.x, NULL);
 	PopMatrix();
 	this->triangleMove.x = 0.0f;
@@ -894,16 +894,16 @@ int CPlayer::AdvanceGrind(int * angle) {
 		} else {
 			this->verticalGrind = 0;
 		}
-	} else if (this->FindSideRail(&base, &next, &this->angleX)) {
+	} else if (this->FindSideRail(&base, &next, &this->angles[0])) {
 		result = 2;
 	} else {
 		return this->MoveStep(angle, &next);
 	}
 	PushIdentityMatrix();
 	TranslateCoord(&next.x);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TransformVertex(&this->position.x, NULL);
 	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[17].x);
 	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[18].x);
@@ -916,4 +916,3 @@ int CPlayer::AdvanceGrind(int * angle) {
 }
 
 extern D3DVECTOR g_bodyPoint6Offset;
-

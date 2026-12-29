@@ -1155,9 +1155,9 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 	this->unused_0xA4 = 0;
 	this->animFrame = 0;
 	this->unused_0x48 = 0;
-	this->basePosition.x = g_spriteOrigin.x;
-	this->basePosition.y = g_spriteOrigin.y;
-	this->basePosition.z = g_spriteOrigin.z;
+	this->basePosition.x = g_spriteOrigins[1][0].x;
+	this->basePosition.y = g_spriteOrigins[1][0].y;
+	this->basePosition.z = g_spriteOrigins[1][0].z;
 	this->animState = 0;
 	this->unused_0xAC = 0;
 	switch (kind) {
@@ -1269,10 +1269,6 @@ void CGridSprite::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
-
-
-
 
 
 // Address: 0x002577D0

@@ -38,17 +38,17 @@ CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eA
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 	this->state = 0;
-	this->character = g_charPortraitIds[characterIndex];
+	this->portrait = g_charPortraitIds[characterIndex];
 	this->flagsLeft = flagsLeft;
 	this->sprite = NULL;
 	g_transmissionRows = rows;
 	this->priority = rows[this->row].priority;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->text = NULL;
 	if (rows[this->row].text != NULL) {
-		this->CopyRowText(this->character);
+		this->CopyRowText(this->portrait);
 	}
 	this->namePosition = this->NamePosition(this->row);
 	this->counter = 0;
@@ -235,13 +235,13 @@ void CTextBoxTransmission::Exec0Default() {
 			break;
 		case 2:
 			if (this->namePosition == 1) {
-				this->sound = playSound(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character), NULL);
+				this->sound = playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 			} else if (this->namePosition == 2) {
 				PauseVoiceLine(0);
 			}
 			break;
 		case 3:
-			this->sound = playSound(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character), NULL);
+			this->sound = playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 			break;
 		}
 		if (this->text != NULL) {
@@ -275,7 +275,7 @@ void CTextBoxTransmission::Exec0Default() {
 					this->state = 4;
 				}
 			} else if (this->namePosition == 2 && GetVoiceLine1State() == 0) {
-				this->sound = playSound(CharacterSoundFile(this->character), CharacterEndNameSoundIndex(this->character), NULL);
+				this->sound = playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
 				this->state = 4;
 			}
 			break;
@@ -352,12 +352,12 @@ void CTextBoxTransmission::Exec0Default() {
 	case 7:
 		if (g_lpActMan->GetAction(this->messageBox) == NULL && GetVoiceLine1State() == 0) {
 			this->row = this->nextIndex;
-			this->character = g_charPortraitIds[this->nextCharacter];
+			this->portrait = g_charPortraitIds[this->nextCharacter];
 			this->flagsLeft = this->nextFlagsLeft;
 			this->priority = this->nextPriority;
 			this->text = NULL;
 			if (g_transmissionRows[this->row].text != NULL) {
-				this->CopyRowText(this->character);
+				this->CopyRowText(this->portrait);
 			}
 			this->namePosition = this->NamePosition(this->row);
 			this->state = 0;

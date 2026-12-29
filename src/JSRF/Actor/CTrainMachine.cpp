@@ -431,7 +431,7 @@ void CTrainMachine::Exec0() {
 		if (this->body->clips[i] != NULL) {
 			if (this->effectStates[i] == 1) {
 				if (AdvanceMotionFrame(this->body->clips[i], &this->body->frames[i], 0.5f, TRUE)) {
-					this->body->clips[i] = this->body->animations->entries[i + 6];
+					this->body->clips[i] = this->body->animations[i + 6];
 					this->body->frames[i] = 0.0f;
 					this->effectStates[i] = 2;
 				}
@@ -467,8 +467,8 @@ void CTrainMachine::Exec0() {
 			}
 			if (this->gunStates[i] == 1) {
 				if (AdvanceMotionFrame(this->body->gunClips[i], &this->body->gunFrames[i], 0.5f, TRUE)) {
-					this->body->gunClips[i] = this->body->animations->entries[i + 12];
-					this->body->secondGunClips[i] = this->body->animations->entries[i + 16];
+					this->body->gunClips[i] = this->body->animations[i + 12];
+					this->body->secondGunClips[i] = this->body->animations[i + 16];
 					this->body->gunFrames[i] = 0.0f;
 					this->gunStates[i] = 2;
 					this->owner->StopSoundHandle(&this->gunSounds[i]);
@@ -791,7 +791,7 @@ void CTrainMachine::ShootBothGuns() {
 inline void CTrainMachine::SetEffectState(int index, BOOL finish) {
 	if (finish == 0) {
 		if (this->effectStates[index] != 2) {
-			this->body->clips[index] = this->body->animations->entries[index + 2];
+			this->body->clips[index] = this->body->animations[index + 2];
 			if (this->effectStates[index] == 0) {
 				this->body->frames[index] = 0.0f;
 			}
@@ -807,7 +807,7 @@ inline void CTrainMachine::SetEffectState(int index, BOOL finish) {
 		}
 	} else {
 		if (this->effectStates[index] != 0) {
-			this->body->clips[index] = this->body->animations->entries[index + 2];
+			this->body->clips[index] = this->body->animations[index + 2];
 			if (this->effectStates[index] == 2) {
 				this->body->frames[index] = (float)this->body->clips[index]->frames - 1.0f;
 			}
@@ -822,8 +822,8 @@ void CTrainMachine::SetGunState(int index, BOOL finish) {
 	D3DVECTOR position;
 	if (finish == 0) {
 		if (this->gunStates[index] != 2) {
-			this->body->gunClips[index] = this->body->animations->entries[index + 10];
-			this->body->secondGunClips[index] = this->body->animations->entries[index + 14];
+			this->body->gunClips[index] = this->body->animations[index + 10];
+			this->body->secondGunClips[index] = this->body->animations[index + 14];
 			if (this->gunStates[index] == 0) {
 				this->body->gunFrames[index] = 0.0f;
 			}
@@ -836,8 +836,8 @@ void CTrainMachine::SetGunState(int index, BOOL finish) {
 			this->owner->RunCallback(0x3D, &position);
 		}
 	} else if (this->gunStates[index] != 0) {
-		this->body->gunClips[index] = this->body->animations->entries[index + 10];
-		this->body->secondGunClips[index] = this->body->animations->entries[index + 14];
+		this->body->gunClips[index] = this->body->animations[index + 10];
+		this->body->secondGunClips[index] = this->body->animations[index + 14];
 		if (this->gunStates[index] == 2) {
 			this->body->gunFrames[index] = (float)this->body->gunClips[index]->frames - 1.0f;
 		}

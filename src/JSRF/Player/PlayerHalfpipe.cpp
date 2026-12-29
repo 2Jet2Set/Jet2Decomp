@@ -10,7 +10,7 @@ The object after PlayerGrind: the order the compiler emits PlayerGrind in ends t
 // Status: matching
 void CPlayer::SteerDownhill(int turnRate) {
 	int target = this->downHeading;
-	this->angleY = TurnAngle(this->angleY, target, turnRate / 60);
+	this->angles[1] = TurnAngle(this->angles[1], target, turnRate / 60);
 }
 
 // Address: 0x000987A0
@@ -68,11 +68,11 @@ void CPlayer::UpdateHalfpipeSpeed() {
 // Address: 0x00098910
 // Status: matching
 void CPlayer::SaveHandplantAngles() {
-	this->handplantAngleX = this->angleX;
-	this->handplantAngleZ = this->angleZ;
+	this->handplantAngleX = this->angles[0];
+	this->handplantAngleZ = this->angles[2];
 	this->handplantDownHeading = this->downHeading;
 	this->handplantFacing = this->downHeading + 0x8000;
-	this->handplantAngleY = this->downHeading - AngleDiff(this->downHeading, this->angleY);
+	this->handplantAngleY = this->downHeading - AngleDiff(this->downHeading, this->angles[1]);
 }
 
 // Address: 0x00098970
@@ -82,7 +82,7 @@ void CPlayer::SetPipeTurnLimit() {
 	if (this->angleFromUp > 0x1555) {
 		int back = this->downHeading + 0x8000;
 		this->pipeBackHeading = back;
-		int diff = AngleDiff(this->angleY, back);
+		int diff = AngleDiff(this->angles[1], back);
 		if (diff < -0x222) {
 			this->pipeTurnSide = 1;
 			return;
@@ -107,7 +107,7 @@ void CPlayer::SteerHalfpipe() {
 		}
 		int yaw = StickAngle();
 		if (this->tagOutline != NULL) {
-			yaw = FollowTagOutline(this->angleY);
+			yaw = FollowTagOutline(this->angles[1]);
 		}
 		float down[3];
 		down[0] = Sin(yaw) * 10.0f;
@@ -115,31 +115,31 @@ void CPlayer::SteerHalfpipe() {
 		down[2] = Cos(yaw) * 10.0f;
 		D3DVECTOR heading;
 		PushIdentityMatrix();
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
 		TransposeMatrix();
 		TransformNormal((float *)&heading, down);
 		PopMatrix();
 		if (vNorm(&heading) > 0.1f) {
 			int target = ATan(heading.x, heading.z);
-			this->angleY = TurnAngle(this->angleY, target, (int)(turn * 1820.0f));
+			this->angles[1] = TurnAngle(this->angles[1], target, (int)(turn * 1820.0f));
 		}
-		int diff = AngleDiff(this->angleY, this->downHeading);
+		int diff = AngleDiff(this->angles[1], this->downHeading);
 		if (diff < 0) {
-			diff = -AngleDiff(this->angleY, this->downHeading);
+			diff = -AngleDiff(this->angles[1], this->downHeading);
 		} else {
-			diff = AngleDiff(this->angleY, this->downHeading);
+			diff = AngleDiff(this->angles[1], this->downHeading);
 		}
 		if (diff > 0x4000) {
 			switch (this->pipeTurnSide) {
 			case 1:
-				if (AngleDiff(this->angleY, this->pipeBackHeading) > 0) {
-					this->angleY = this->pipeBackHeading + 0x222;
+				if (AngleDiff(this->angles[1], this->pipeBackHeading) > 0) {
+					this->angles[1] = this->pipeBackHeading + 0x222;
 				}
 				break;
 			case 2:
-				if (AngleDiff(this->angleY, this->pipeBackHeading) < 0) {
-					this->angleY = this->pipeBackHeading - 0x222;
+				if (AngleDiff(this->angles[1], this->pipeBackHeading) < 0) {
+					this->angles[1] = this->pipeBackHeading - 0x222;
 				}
 				break;
 			}
@@ -156,9 +156,9 @@ void CPlayer::handplant() {
 	this->handplantPhase = 0;
 	this->requestedAnimation = 120;
 	this->leavingHandplant = 0;
-	this->angleX = this->handplantAngleX;
-	this->angleZ = this->handplantAngleZ;
-	this->angleY = this->handplantFacing;
+	this->angles[0] = this->handplantAngleX;
+	this->angles[2] = this->handplantAngleZ;
+	this->angles[1] = this->handplantFacing;
 	playLongVoice();
 	ShowHandplantPopup();
 	wallrideHandplantScore();
@@ -343,7 +343,7 @@ void CPlayer::UpdateHalfpipeAir() {
 	}
 	if ((this->verticalSpeed < 0.0f ? -this->verticalSpeed : this->verticalSpeed) < this->halfpipeMinRiseSpeed) {
 		int turn = AngleDiff(this->halfpipeAirYaws[0], this->halfpipeAirYaws[1]);
-		this->angleY = (int)(turn * this->airTurnBlend) + this->halfpipeAirYaws[0];
+		this->angles[1] = (int)(turn * this->airTurnBlend) + this->halfpipeAirYaws[0];
 		this->airTurnBlend = this->airTurnBlend + (1.0f / 60.0f);
 		if (this->airTurnBlend > 1.0f) {
 			this->airTurnBlend = 1.0f;
@@ -357,6 +357,23 @@ void CPlayer::UpdateHalfpipeAir() {
 		this->airTop = this->position.y;
 	}
 }
+
+// Address: 0x0020E524
+// Layout: stand-in (member functions of other signatures cast into the type of the table)
+PlayerContactMethod g_halfpipeAirContactMethods[12] = {
+	0,
+	(PlayerContactMethod)&CPlayer::AirPlayerContact,
+	(PlayerContactMethod)&CPlayer::AirEnemyContact,
+	(PlayerContactMethod)&CPlayer::AirEnemyContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact,
+	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
+	(PlayerContactMethod)&CPlayer::AirExplosionContact,
+	(PlayerContactMethod)&CPlayer::FireContact,
+	(PlayerContactMethod)&CPlayer::AirGunContact,
+	(PlayerContactMethod)&CPlayer::ResetBoost,
+	(PlayerContactMethod)&CPlayer::AirRammedContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact
+};
 
 // Address: 0x0020E554
 PlayerAngleMethod g_halfpipeAirMoveResultMethods[4] = {

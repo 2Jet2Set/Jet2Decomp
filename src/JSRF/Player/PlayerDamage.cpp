@@ -119,10 +119,10 @@ void CPlayer::UpdateCrawl() {
 	if (StickMagnitude() > 0.5f && this->animationLocked == 0) {
 		float step = (1.0f - FAbs(this->speedForwards) / this->stats->move[this->invincible].maxSkateSpeed) * this->stats->move[this->invincible].turnSpread + this->stats->move[this->invincible].turnBase;
 		this->speedForwards = 0.23148148f;
-		int turn = AngleDiff(StickAngle(), this->angleY);
+		int turn = AngleDiff(StickAngle(), this->angles[1]);
 		int size = turn < 0 ? -turn : turn;
 		SmoothStick(turn, (float)size / this->stats->move[this->invincible].angleLimit);
-		this->angleY = TurnAngle(this->angleY, StickAngle(), (int)(step * 1820.0f));
+		this->angles[1] = TurnAngle(this->angles[1], StickAngle(), (int)(step * 1820.0f));
 		this->requestedAnimation = 0xA8;
 	} else {
 		this->speedForwards = 0.0f;
@@ -480,7 +480,7 @@ BOOL CPlayer::methodReturn0() {
 // Status: matching
 int CPlayer::TurnTiredKnockBackward
 () {
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->tiredTimer = 0xB4;
@@ -493,7 +493,7 @@ int CPlayer::TurnTiredKnockBackwardInAir
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	this->tiredTimer = 0xB4;
 	return KnockBackwardInAir();
 }
@@ -578,7 +578,7 @@ int CPlayer::AirGunHitRight
 void CPlayer::SlamContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 2, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	PlayReactionVoice2();
 	(this->*g_slamContactHandlers[side])();
 }
@@ -588,7 +588,7 @@ void CPlayer::SlamContact(int side, int unused) {
 void CPlayer::AirSlamContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 2, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	(this->*g_airMiscHandlers[side])();
 }
 
@@ -597,7 +597,7 @@ void CPlayer::AirSlamContact(int side, int unused) {
 void CPlayer::ExplosionContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	(this->*g_explosionContactHandlers[side])();
 }
 
@@ -606,7 +606,7 @@ void CPlayer::ExplosionContact(int side, int unused) {
 void CPlayer::AirExplosionContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	(this->*g_airExplosionHandlers[side])();
 }
 
@@ -664,7 +664,7 @@ int CPlayer::AirEnemyContact(int side, float hitSpeed) {
 void CPlayer::BarricadeContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageBarricade, 2, 4, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	(this->*g_barricadeContactHandlers[side])();
 }
 
@@ -673,7 +673,7 @@ void CPlayer::BarricadeContact(int side, int unused) {
 void CPlayer::AirBarricadeContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, 4, 1);
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	(this->*g_airBarricadeHandlers[side])();
 }
 
@@ -808,7 +808,7 @@ int CPlayer::GroundTiredRamPush() {
 	this->ramTimer = 0x3C;
 	this->tiredTimer = 0xB4;
 	this->ramSpeed = this->speedForwards;
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
@@ -824,7 +824,7 @@ int CPlayer::AirTiredRamPush() {
 	this->ramTimer = 0x3C;
 	this->tiredTimer = 0xB4;
 	this->ramSpeed = this->speedForwards;
-	this->angleY = this->contactAngle;
+	this->angles[1] = this->contactAngle;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);

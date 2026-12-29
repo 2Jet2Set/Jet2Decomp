@@ -82,9 +82,9 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	this->anims[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x29);
 	this->anims[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2A);
 	this->anims[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2B);
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	if (this->sprites[0] != NULL) {
 		this->sprites[0]->flags &= ~1;
 		this->sprites[0]->flags |= 1;

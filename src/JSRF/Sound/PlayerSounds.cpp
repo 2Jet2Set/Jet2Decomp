@@ -505,6 +505,23 @@ int CPlayer::TickWallride() {
 	return 1;
 }
 
+// Address: 0x002152C4
+// Layout: stand-in (member functions of other signatures cast into the type of the table)
+PlayerContactMethod g_wallrideContactMethods[12] = {
+	0,
+	(PlayerContactMethod)&CPlayer::AirPlayerContact,
+	0,
+	0,
+	0,
+	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
+	(PlayerContactMethod)&CPlayer::AirExplosionContact,
+	0,
+	0,
+	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
+	(PlayerContactMethod)&CPlayer::AirRammedContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact
+};
+
 // The second state's dispatchers.
 // Address: 0x002152F4
 PlayerAngleMethod g_wallrideMoveResultMethods[4] = {
@@ -534,6 +551,3 @@ PlayerMethod g_wallrideOnWallByDirection[15] = {
 	(PlayerMethod)&CPlayer::UpdateWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride,
 	(PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride,
 };
-
-
-

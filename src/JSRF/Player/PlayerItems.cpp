@@ -177,12 +177,12 @@ int CPlayer::useItem(int fromButton) {
 						toTarget.y = this->lockonCamPos.y - this->position.y;
 						toTarget.z = this->lockonCamPos.z - this->position.z;
 						PushIdentityMatrix();
-						RotateX(this->angleX);
-						RotateZ(this->angleZ);
+						RotateX(this->angles[0]);
+						RotateZ(this->angles[2]);
 						TransposeMatrix();
 						TransformNormal(&local.x, &toTarget.x);
 						PopMatrix();
-						this->angleY = ATan(local.x, local.z);
+						this->angles[1] = ATan(local.x, local.z);
 						this->lockDashed = 1;
 						break;
 					}

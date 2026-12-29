@@ -37,7 +37,7 @@ struct CPauseScreen : CDrawBase {
 	DWORD               missionIdCopy;            // copy of missionId
 	BOOL                hasCityMap;   // any of stageOpen set
 	int                 shownMap;  // 0 the map of the stage, 1 the map of the city
-	ePLAYERCHARID       player1Portrait; // portrait of the character of player 1
+	int                 player1Portrait; // portrait of the character of player 1
 	DWORD               unused_0x150;
 	BOOL                stageOpen[23];
 	DWORD               soulCount;    // soul count

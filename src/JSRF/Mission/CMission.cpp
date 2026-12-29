@@ -1141,7 +1141,7 @@ void CMission::ShowTestRunClear() {
 		PlayerStart * member = &victoryStarts[0];
 		member->state = 0xA;
 		vCopy(&member->startPosition, &coord->startPos);
-		vCopy(&member->startAngleX, coord->startAngles);
+		vCopy(member->startAngles, coord->startAngles);
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_PLAYERSTART_BASE, (DWORD)victoryStarts);
 	g_lpActMan->SetGlobal(eGLOBAL_ENDPOS, 0);
@@ -1673,7 +1673,7 @@ void CMission::StartVictoryDance() {
 			Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 			member->state = 0xA;
 			vCopy(&member->startPosition, &coord->startPos);
-			vCopy(&member->startAngleX, coord->startAngles);
+			vCopy(member->startAngles, coord->startAngles);
 		}
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -1795,7 +1795,7 @@ void CMission::ShowRaceResults() {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 					member->state = 0xA;
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -1916,7 +1916,7 @@ void CMission::ShowFlagResults() {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 					member->state = 0xA;
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -2065,7 +2065,7 @@ void CMission::ShowBallResults() {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 					member->state = 0xA;
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -2130,7 +2130,7 @@ void CMission::ShowBackTagResults() {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 					member->state = 0xA;
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -2207,7 +2207,7 @@ void CMission::ShowTagResults() {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 					member->state = 0xA;
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + slot), (DWORD)member);
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + slot), 0);
@@ -6739,7 +6739,7 @@ void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
 				vCopy(&member->startPosition, &coord->startPos);
-				vCopy(&member->startAngleX, coord->startAngles);
+				vCopy(member->startAngles, coord->startAngles);
 				break;
 			}
 			}
@@ -6811,7 +6811,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
 				vCopy(&member->startPosition, &coord->startPos);
-				vCopy(&member->startAngleX, coord->startAngles);
+				vCopy(member->startAngles, coord->startAngles);
 				break;
 			}
 			}
@@ -7074,7 +7074,7 @@ void CharPreviewTexture::Exec0Default() {
 		if (player == NULL) {
 			continue;
 		}
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject == NULL) {
 			continue;
 		}
@@ -7082,7 +7082,7 @@ void CharPreviewTexture::Exec0Default() {
 		CameraBlock in;
 		CameraBlock out;
 		PushIdentityMatrix();
-		TranslateCoord(subject->origin);
+		TranslateCoord(&subject->position.x);
 		in.position.x  = 0.0f;
 		in.position.y  = 0.0f;
 		in.position.z  = 0.0f;
@@ -7128,7 +7128,7 @@ void CharPreviewView::Exec0Default() {
 		if (player == NULL) {
 			continue;
 		}
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject == NULL) {
 			continue;
 		}
@@ -7136,7 +7136,7 @@ void CharPreviewView::Exec0Default() {
 		CameraBlock in;
 		CameraBlock out;
 		PushIdentityMatrix();
-		TranslateCoord(subject->origin);
+		TranslateCoord(&subject->position.x);
 		in.position.x  = 0.0f;
 		in.position.y  = 0.0f;
 		in.position.z  = 0.0f;
@@ -7175,8 +7175,8 @@ void CharPreviewView::Exec0Default() {
 // GetAction, the locals passed to the plane and vAdd calls) every copy is
 // serialized. Out pointers to the caller's locals do not do it either.
 // Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void PosePreviewCamera(PreviewedPlayer * subject, float * eyeOut, float * targetOut) {
-	D3DVECTOR * subjectPos = (D3DVECTOR *)subject->origin;
+__forceinline void PosePreviewCamera(CPlayer * subject, float * eyeOut, float * targetOut) {
+	D3DVECTOR * subjectPos = &subject->position;
 	D3DVECTOR target = *subjectPos;
 	D3DVECTOR eye;
 	switch (subject->cameraRegionMode) {
@@ -7186,7 +7186,7 @@ __forceinline void PosePreviewCamera(PreviewedPlayer * subject, float * eyeOut, 
 		break;
 	case 1:
 		target.y += 14.0f;
-		DistanceToPlane((float *)&eye, (float *)&target, (float *)subject->cameraRegionPlane);
+		DistanceToPlane((float *)&eye, (float *)&target, (float *)subject->cameraRegionSettings);
 		break;
 	case 2:
 		eye = *subjectPos;
@@ -7221,8 +7221,8 @@ void CharPreviewView::Exec1Default() {
 		if (player == NULL) {
 			continue;
 		}
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
-		if (subject == NULL || subject->cameraRegionActive == NULL) {
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		if (subject == NULL || subject->cameraRegionActive == 0) {
 			continue;
 		}
 		PosePreviewCamera(subject, cameraPosition, cameraTarget);
@@ -7320,7 +7320,7 @@ void CSelectedCharCamera::Exec0Default() {
 		if (player == NULL) {
 			continue;
 		}
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject == NULL) {
 			continue;
 		}
@@ -7328,11 +7328,11 @@ void CSelectedCharCamera::Exec0Default() {
 		CameraBlock in;
 		CameraBlock out;
 		PushIdentityMatrix();
-		TranslateCoord(subject->origin);
-		RotateX(subject->angles[0]);
-		RotateZ(subject->angles[2]);
-		RotateY(subject->angles[1] + 0x8000);
-		void * path = subject->cameraPath;
+		TranslateCoord(&subject->position.x);
+		RotateX(subject->drawAngles[0]);
+		RotateZ(subject->drawAngles[2]);
+		RotateY(subject->drawAngles[1] + 0x8000);
+		CameraAnim * path = subject->cameraAnimations[0];
 		in.position.x  = 0.0f;
 		in.position.y  = 0.0f;
 		in.position.z  = 0.0f;
@@ -7342,8 +7342,8 @@ void CSelectedCharCamera::Exec0Default() {
 		in.roll    = 0x3555;
 		in.fov    = 0;
 		if (path != NULL) {
-			SampleCameraAnim(&in, (CameraAnim *)path, cameraFrame, &out);
-			AdvanceFrame((CameraAnim *)path, &cameraFrame, 1.0f, 1);
+			SampleCameraAnim(&in, path, cameraFrame, &out);
+			AdvanceFrame(path, &cameraFrame, 1.0f, 1);
 		} else {
 			out = in;
 		}
@@ -7415,19 +7415,19 @@ void CCanThrow::Exec0Event() {
 			float up[3]   = { 0.0f, 1.3888888f, 0.0f };
 			CActBase * owner = g_lpActMan->GetAction(standIn->stateID);
 			if (owner != NULL) {
-				PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)owner)->childActID);
+				CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)owner)->childActID);
 				if (subject != NULL) {
-					position[0] = subject->position.x;
-					position[1] = subject->position.y;
-					position[2] = subject->position.z;
+					position[0] = subject->attachPointsWorld[3].x;
+					position[1] = subject->attachPointsWorld[3].y;
+					position[2] = subject->attachPointsWorld[3].z;
 					PushIdentityMatrix();
-					TranslateCoord(subject->origin);
-					RotateX(subject->angles[0]);
-					RotateZ(subject->angles[2]);
-					RotateY(subject->angles[1] + 0x8000);
+					TranslateCoord(&subject->position.x);
+					RotateX(subject->drawAngles[0]);
+					RotateZ(subject->drawAngles[2]);
+					RotateY(subject->drawAngles[1] + 0x8000);
 					TransformNormal(velocity, up);
 					PopMatrix();
-					new CThrownCan(this, childActID, eACTFLAG_NONE, (D3DVECTOR *)position, velocity, subject->angles);
+					new CThrownCan(this, childActID, eACTFLAG_NONE, (D3DVECTOR *)position, velocity, subject->drawAngles);
 				}
 			}
 			standIn->PlayAnimation(0xC0);
@@ -7513,18 +7513,18 @@ void CCanThrowCamera::DrawListEvent(unsigned phase) {
 	CCanThrow * parent = (CCanThrow *)getParentAction();
 	CActBase * player = g_lpActMan->GetAction(parent->standIn->stateID);
 	if (player != NULL) {
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject != NULL) {
 			PushIdentityMatrix();
-			TranslateCoord(subject->origin);
-			RotateX(subject->angles[0]);
-			RotateZ(subject->angles[2]);
-			RotateY(subject->angles[1] + 0x8000);
+			TranslateCoord(&subject->position.x);
+			RotateX(subject->drawAngles[0]);
+			RotateZ(subject->drawAngles[2]);
+			RotateY(subject->drawAngles[1] + 0x8000);
 			float offset[3] = { 0.0f, 18.0f, 40.0f };
 			TransformVertex(cameraPosition, offset);
-			cameraTarget[0] = subject->position.x;
-			cameraTarget[1] = subject->position.y;
-			cameraTarget[2] = subject->position.z;
+			cameraTarget[0] = subject->attachPointsWorld[3].x;
+			cameraTarget[1] = subject->attachPointsWorld[3].y;
+			cameraTarget[2] = subject->attachPointsWorld[3].z;
 			cameraFov = 0x2000;
 			cameraRoll = 0xAAA;
 			PopMatrix();
@@ -7774,12 +7774,12 @@ void CFallingCan::Exec0Event() {
 	D3DVECTOR goal = target;
 	CActBase * player = g_lpActMan->GetAction(parent->standIn->stateID);
 	if (player != NULL) {
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject != NULL) {
-			TranslateCoord(subject->origin);
-			RotateX(subject->angles[0]);
-			RotateZ(subject->angles[2]);
-			RotateY(subject->angles[1] + 0x8000);
+			TranslateCoord(&subject->position.x);
+			RotateX(subject->drawAngles[0]);
+			RotateZ(subject->drawAngles[2]);
+			RotateY(subject->drawAngles[1] + 0x8000);
 			float offset[3] = { 0.5f, 17.0f, 0.0f };
 			TransformVertex((float *)&goal, offset);
 		}
@@ -7829,19 +7829,19 @@ void CCanCatchCamera::Exec1Event() {
 	CCanCatch * parent = (CCanCatch *)getParentAction();
 	CActBase * player = g_lpActMan->GetAction(parent->standIn->stateID);
 	if (player != NULL) {
-		PreviewedPlayer * subject = (PreviewedPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
+		CPlayer * subject = (CPlayer *)g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 		if (subject != NULL) {
 			cameraActive = 1;
 			PushIdentityMatrix();
-			TranslateCoord(subject->origin);
-			RotateX(subject->angles[0]);
-			RotateZ(subject->angles[2]);
-			RotateY(subject->angles[1] + 0x8000);
+			TranslateCoord(&subject->position.x);
+			RotateX(subject->drawAngles[0]);
+			RotateZ(subject->drawAngles[2]);
+			RotateY(subject->drawAngles[1] + 0x8000);
 			float offset[3] = { 0.0f, 18.0f, 40.0f };
 			TransformVertex(cameraPosition, offset);
-			cameraTarget[0] = subject->position.x;
-			cameraTarget[1] = subject->position.y;
-			cameraTarget[2] = subject->position.z;
+			cameraTarget[0] = subject->attachPointsWorld[3].x;
+			cameraTarget[1] = subject->attachPointsWorld[3].y;
+			cameraTarget[2] = subject->attachPointsWorld[3].z;
 			cameraFov = 0x2000;
 			cameraRoll = 0xAAA;
 			PopMatrix();
@@ -8431,7 +8431,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					case COORDTYPE_START:
 					case COORDTYPE_STARTDEST: {
 						vCopy(&member->startPosition, &coord->startPos);
-						vCopy(&member->startAngleX, coord->startAngles);
+						vCopy(member->startAngles, coord->startAngles);
 						break;
 					}
 					}
@@ -8497,7 +8497,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 							case COORDTYPE_START:
 							case COORDTYPE_STARTDEST: {
 								vCopy(&freeMember->startPosition, &coord->startPos);
-								vCopy(&freeMember->startAngleX, coord->startAngles);
+								vCopy(freeMember->startAngles, coord->startAngles);
 								break;
 							}
 							}
@@ -8555,7 +8555,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
 				vCopy(&member->startPosition, &coord->startPos);
-				vCopy(&member->startAngleX, coord->startAngles);
+				vCopy(member->startAngles, coord->startAngles);
 				break;
 			}
 			}
@@ -8602,7 +8602,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
 				vCopy(&member->startPosition, &coord->startPos);
-				vCopy(&member->startAngleX, coord->startAngles);
+				vCopy(member->startAngles, coord->startAngles);
 				break;
 			}
 			}
@@ -8644,7 +8644,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				case COORDTYPE_START:
 				case COORDTYPE_STARTDEST: {
 					vCopy(&member->startPosition, &coord->startPos);
-					vCopy(&member->startAngleX, coord->startAngles);
+					vCopy(member->startAngles, coord->startAngles);
 					break;
 				}
 				}
@@ -8686,7 +8686,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			case COORDTYPE_START:
 			case COORDTYPE_STARTDEST: {
 				vCopy(&member->startPosition, &coord->startPos);
-				vCopy(&member->startAngleX, coord->startAngles);
+				vCopy(member->startAngles, coord->startAngles);
 				break;
 			}
 			}

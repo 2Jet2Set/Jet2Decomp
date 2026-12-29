@@ -41,9 +41,9 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
     MissionStats out;
     FillPauseSummary(&out);
     this->settings = out.pauseOptions;
-    this->position.x = g_spriteOrigin.x;
-    this->position.y = g_spriteOrigin.y;
-    this->position.z = g_spriteOrigin.z;
+    this->position.x = g_spriteOrigins[1][0].x;
+    this->position.y = g_spriteOrigins[1][0].y;
+    this->position.z = g_spriteOrigins[1][0].z;
     this->state = 0;
     this->unused_0x84 = 0;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);

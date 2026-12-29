@@ -15,9 +15,6 @@ extern char ** airTrickNames[5];
 extern char ** grindTrickNames[5];
 extern char ** invertTrickNames[5];
 
-// Where the text of the window of each row sits (x, y)
-extern float g_textRowPositions[][2];
-
 struct CTrickName : CActBase {
 	int     trick;          // 0x44, the parent's word at 0x16DC (the index of the trick)
 	DWORD   unused_0x48;

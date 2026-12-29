@@ -12,17 +12,15 @@ of players.
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Stage/CSysTagManager.hpp"   // g_lpTagManager
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
+#include "../SharedTables.hpp"
 
 // The score of a player (cdecl, CClearScreen)
 UINT PlayerFlagCount(UINT playerIndex);
 // Limits x to min..max (fastcall, 0x0014CC60)
 int __fastcall clamp(int x, int min, int max);
-// Icons of the characters by character id
-extern UINT g_charIconIds[24];
 
 // The mission, the race state and the player records it reads (CMission, CPlayerInput, CPlayer)
 #include "../Mission/CRaceMarkers.hpp"
-extern ePLAYERCHARID g_charPortraitIds[24];
 // A sprite file by offset: the texture of its mesh
 // The places of the badges: three floats per (badge + 4 * layout), twelve bytes each
 extern const float g_badgePlateOffsets[][3];
@@ -35,7 +33,7 @@ struct PlayerBadge {
 	MenuVertex  digits[2][4];   // 0x24, the two digits of the number
 	CModel * sprite;          // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81 + type), the plate
 	CModel * icon;            // 0xE8, FileGet(eFILETYPE_CHARICON, ...)
-	int             character;      // 0xEC, id of the character, -1 none
+	int             portrait;       // 0xEC, of the character, -1 none
 	D3DCOLOR        colour;         // 0xF0
 	int             number;         // 0xF4, 0 to 99
 	int             type;           // 0xF8, 0 none, 1-5 and 7: which plate

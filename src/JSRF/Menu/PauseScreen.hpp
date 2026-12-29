@@ -14,6 +14,7 @@ for the cursor of the grid pages.
 #include "CUncoveredPauseMenu.hpp"  // CUncoveredPauseMenu
 #include "CChoiceBox.hpp"  // CChoiceBox
 #include "CStageGoalsPage.hpp"
+#include "../SharedTables.hpp"
 
 // One item of a page (0x20 bytes)
 struct PauseItem {
@@ -24,8 +25,6 @@ struct PauseItem {
 	int   link[4]; // 0x10, neighbouring items: left, right, up, down
 };
 
-#include "../Mission/StageFlagRecord.hpp"
-extern StageFlagRecord g_stageFlagRecords[23];
 
 // Pages (7), items of page 0 (4 or 2) and page 1 (24), copied by the
 // constructor and FillMainItems / FillCharacterItems
@@ -36,8 +35,6 @@ extern PauseItem g_menuItemTemplate[24];
 // Message by language for the CChoiceBox child of SelectItem
 extern char * g_retryPrompts[];
 
-extern ePLAYERCHARID g_portraitCharIds[24];
-extern ePLAYERCHARID g_charPortraitIds[24];
 
 #include "../Mission/MissionStats.hpp"
 void FillPauseSummary(struct MissionStats * out);

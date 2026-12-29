@@ -9,15 +9,13 @@ window: minutes, seconds and hundredths as three pairs of glyph quads and a sepa
 
 #include "../Hud/CRacePlace.hpp"   // the quad object and the glyph tables
 
-extern HudGlyph g_hudGlyphs[];
-extern float g_gaugeSizes[][2];
 // Where the clock sits: x and y of the origin per (player + 4 * cameras allocated), 12 bytes each
-extern float g_clockOrigins[][3];
+extern float g_clockOrigins[20][3];
 // Offsets of the glyphs by (pair + 2 * type): minutes, seconds, hundredths, separator (8 bytes each)
-extern float g_clockMinutePositions[][2];
-extern float g_clockSecondPositions[][2];
-extern float g_clockHundredthPositions[][2];
-extern float g_clockSeparatorPositions[][2];
+extern float g_clockMinutePositions[14][2];
+extern float g_clockSecondPositions[14][2];
+extern float g_clockHundredthPositions[14][2];
+extern float g_clockSeparatorPositions[14][2];
 
 struct CMissionClock : CActBase {
 	DWORD           flags;          // 0x44, constructor argument 8: bit 31 follows the window of the owner's player
@@ -56,7 +54,7 @@ struct CMissionClock : CActBase {
 };
 
 // The method that sets the time, by kind (0x0010F3F0 for 0, 1 and 4-6, 0x0010F410 for 2 and 3)
-extern void (CMissionClock::* g_missionClockMethods[])();
+extern void (CMissionClock::* g_missionClockMethods[7])();
 
 // Hides (hidden) or shows the clock
 void __cdecl SetClockHidden(CMissionClock * clock, BOOL hidden);

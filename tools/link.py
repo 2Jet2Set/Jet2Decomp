@@ -126,7 +126,7 @@ def order(functions, data, every):
     # of __lc_clike and _amblksiz. constpow follows tenpow, the user of its tables: ulldvrm's empty paragraph-aligned .data
     # then comes ahead of the tables, which start on a paragraph, and not between them and xstring's type descriptor
     for u, after in (('JSRF/data_001CC118.cpp', 'JSRF/Menu/CSaveMenu.cpp'), ('JSRF/data_0021D5D0.cpp', 'JSRF/Hud/CScrollingTransmission.cpp'),
-                     ('JSRF/data_0021B950.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/data_0021B950.cpp'),
+                     ('JSRF/SharedTables.cpp', 'JSRF/Menu/ScreenBars.cpp'), ('JSRF/data_0021C9E0.cpp', 'JSRF/SharedTables.cpp'),
                      ('XDK/CRT/nlsdata2.c', 'XDK/CRT/_stricmp.asm'),
                      ('XDK/CRT/heapinit.c', 'XDK/CRT/strchr.asm'),
                      ('XDK/CRT/constpow.c', 'XDK/CRT/tenpow.c')):
@@ -139,9 +139,6 @@ def order(functions, data, every):
     for k, u in enumerate(('XDK/Uuid/unknwn.c', 'XDK/Uuid/cguid.c')):
         if u in middle and 'XDK/CRT/xstring.cpp' in middle:
             middle[u] = middle['XDK/CRT/xstring.cpp'] + 1e-7 * (k + 1)
-    # .data opens with this one
-    if 'JSRF/data_001EB86C.cpp' in middle:
-        middle['JSRF/data_001EB86C.cpp'] = -0.5
     # the end of .bss, after the libraries' code: XGRPH's statics, CRI's commons, XAPI's
     top = max(v for v in middle.values() if v < (1 << 39))
     for i, u in enumerate(('XDK/XGraphics/s3_intrf.cpp',) + COMMONS):

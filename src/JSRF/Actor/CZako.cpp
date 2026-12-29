@@ -188,11 +188,11 @@ extern SquadEnemyState g_zakoAnimationStateTable[30];
 CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ZAKO, 0, 0);
-	this->model = (EnemyModel *)file->models[0];
-	this->file = (AnimationTable *)file->animations;
+	this->model = (CLayeredModel *)file->models[0];
+	this->animations = file->animations;
 	this->animationPhase = 0;
 	this->animation_state = this->lastAnimationState = 6;
-	this->animation = this->file->entries[15];
+	this->animation = this->animations[15];
 	this->secondFrame = 0.0f;
 	this->frame = 0.0f;
 	this->overlayFrame = 0.0f;
@@ -203,9 +203,9 @@ CZako::CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->typeFlags = g_zakoTypeFlags;
 	this->states = g_zakoStateTable;
 	this->animationStates = g_zakoAnimationStateTable;
-	this->pose1 = NewAnimation(this->file->entries[0], 1);
-	this->pose2 = NewAnimation(this->file->entries[0], 1);
-	this->blendPose = NewAnimation(this->file->entries[0], 1);
+	this->pose1 = NewAnimation(this->animations[0], 1);
+	this->pose2 = NewAnimation(this->animations[0], 1);
+	this->blendPose = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->model->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->bodyQuery.collider = g_collisionManager.createColliderSphere(&g_zakoBody);
 	this->colliderTemplate = &g_zakoBody;

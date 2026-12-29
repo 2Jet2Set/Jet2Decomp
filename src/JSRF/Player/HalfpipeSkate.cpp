@@ -63,7 +63,7 @@ void CPlayer::UpdateHalfpipeSkate() {
 			SteerHalfpipe();
 		} else {
 			int target = this->downHeading;
-			this->angleY = TurnAngle(this->angleY, target, this->stats->move[this->invincible].sharpTurnRate / 60);
+			this->angles[1] = TurnAngle(this->angles[1], target, this->stats->move[this->invincible].sharpTurnRate / 60);
 		}
 		this->halfpipePushFrame = 0x77;
 	} else if (this->angleFromUp > this->stats->move[this->invincible].steerAngle) {
@@ -124,7 +124,7 @@ void CPlayer::UpdateHandplant() {
 	}
 	case 2:
 		if (this->animationDone != 0) {
-			this->angleY = this->handplantAngleY;
+			this->angles[1] = this->handplantAngleY;
 			this->leavingHandplant = 1;
 			StartHalfpipeSkate(0, 0, 0, this->halfpipeBaseSpeed + 0.9259259f);
 			this->handplantCount++;
@@ -146,9 +146,9 @@ void CPlayer::halfpipeAir() {
 	this->fallStep = this->fallStep * 0.6f;
 	this->halfpipeMinRiseSpeed = this->fallStep * 30.0f;
 	PushIdentityMatrix();
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	forward.z = this->speedForwards;
 	forward.x = 0;
 	forward.y = 0;
@@ -182,11 +182,11 @@ void CPlayer::halfpipeAir() {
 		}
 	}
 	this->requestedAnimation = this->airAnim;
-	this->halfpipeAirYaws[0] = this->angleY;
+	this->halfpipeAirYaws[0] = this->angles[1];
 	this->halfpipeAirVelocity.x = velocity.x;
 	this->halfpipeAirVelocity.y = 0;
 	this->halfpipeAirVelocity.z = velocity.z;
-	this->halfpipeAirYaws[1] = this->downHeading - AngleDiff(this->downHeading, this->angleY + 0x8000);
+	this->halfpipeAirYaws[1] = this->downHeading - AngleDiff(this->downHeading, this->angles[1] + 0x8000);
 	this->speedForwards = FSqrt(this->halfpipeAirVelocity.z * this->halfpipeAirVelocity.z + this->halfpipeAirVelocity.x * this->halfpipeAirVelocity.x);
 	int heading = ATan(this->groundPlane.normal.x, this->groundPlane.normal.z);
 	int side = heading + 0x4000;

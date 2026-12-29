@@ -224,7 +224,7 @@ void CRaceMarkers::Exec0Default() {
 			} else if (marker->team == 2) {
 				marker->colour = 0xFF009696;
 			}
-			marker->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->character], 0, 0);
+			marker->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->portrait], 0, 0);
 			if (marker->icon != NULL) {
 				marker->icon->flags &= ~1;
 				marker->icon->flags |= 1;
@@ -255,7 +255,7 @@ void CRaceMarkers::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->markers[i].character = g_charPortraitIds[player->charID];
+					this->markers[i].portrait = g_charPortraitIds[player->charID];
 					this->markers[i].player = player->controllerIndex;
 					found++;
 				}

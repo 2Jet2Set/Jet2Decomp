@@ -136,10 +136,9 @@ BOOL IsSoundPlaying(int handle);
 BOOL StopSound(int handle);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
-// Exec functions of the movement states (MovementStateFunc *[27]; a NULL
-// entry does nothing)
+// Exec functions of the movement states (a NULL entry does nothing)
 typedef void (CPlayer::*MovementStateFunc)();
-extern MovementStateFunc g_movementFrameMethods[27];
+extern MovementStateFunc g_movementFrameMethods[28];
 
 // Exec1Default functions of the movement states (0x0020D8A8, after
 // g_movementFrameMethods)
@@ -147,10 +146,7 @@ extern MovementStateFunc g_movementStateMethods[28];
 // Bone indices of the three positions CPlayer::Exec1Default keeps (0x0020D918)
 extern UINT g_holdBoneIndices[3];
 
-// Overlay helpers (cdecl)
-void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on);
-void __cdecl SetWindowItemRoulette(UINT ActID, int stop);
-BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
+#include "../Mission/MissionWindowInterface.hpp"   // SetWindowExitName, SetWindowItemRoulette
 // Defined in JSRF/PauseScreen (declared there too)
 void SetPauseMenuFlag(int kind, BOOL set);
 void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
@@ -176,13 +172,9 @@ struct PlayerPart {
 	float velocityScale;
 	float anchorPull;
 	float windStrength;
-	float firstWindX;
-	float firstWindY;
-	float firstWindZ;
+	float firstWind[3];
 	DWORD unused_0x1C;
-	float lastWindX;
-	float lastWindY;
-	float lastWindZ;
+	float lastWind[3];
 	DWORD unused_0x2C;
 	float modelOutlineDepth; // the outlineDepth of the part's model
 	UINT  node;             // 0x34

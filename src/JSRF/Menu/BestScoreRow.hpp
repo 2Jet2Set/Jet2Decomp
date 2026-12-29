@@ -14,12 +14,9 @@ grade. The class is in CBestScoreRow.hpp.
 #include "../Effect/CLensFlare.hpp"   // CModel
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
+#include "../SharedTables.hpp"
 
 int __cdecl tint(float x);
-extern int g_iStageIndexToId[24];
-extern ePLAYERCHARID g_charPortraitIds[24];
-extern char ** charNames[5];
-extern char ** g_lpszTestRunRankNames[5];
 
 // The labels of the five rows (0x00225A8C) and the places of their portraits (0x00225AA0)
 extern char * g_bestScoreRankLabels[5];

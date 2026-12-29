@@ -15,6 +15,7 @@ CMusashi is declared in CMusashi.hpp.
 #include "../MUSASHI/MMath.hpp"
 #include "../MUSASHI/MMatrix.hpp"
 #include "Effect/CEffectManager.hpp"
+#include "Effect/ParticleParams.hpp"
 
 #include "../MUSASHI/MGLCLASS.hpp"
 
@@ -147,94 +148,6 @@ struct Particle {
 		this->velocity.z = speed * this->direction.z;
 	}
 };
-
-// The settings the system copies in (0x66C bytes; SetParams gets them by
-// value). Offsets are relative to the start of the block; this + 0x17C. The
-// block exists three times in the system: the settings in force (0x17C) and,
-// for a system that changes over time, the settings it starts from (0x7E8) and
-// ends with (0xE54); BlendSettings blends the two into the first.
-// Layout: stand-in (0x440 bytes of the settings held as byte arrays named by offset; what they are is not known)
-struct ParticleParams {
-	BYTE      pad_0x00[0x100];
-	D3DVECTOR position;      // 0x27C in the object
-	D3DVECTOR direction;      // 0x288, normalized by the copy
-	float     wind[3];   // blended
-	BYTE      pad_0x124[0x18];
-	float     sizes[9];   // blended: [0], [1], [3], [4], [6] and [7]
-	float     sizeRange[3];
-	int       colours[12];  // blended
-	int       sizeTimes[4][3]; // 0x318: the keyframe times of the size, per axis
-	int       sizeModes[2][3]; // 0x348: how the size moves between them (0 linear, 1 sine, 2 cosine)
-	int       colourTimes[4]; // 0x360: the keyframe times of the colour
-	int       colourModes[2]; // 0x370: how the colour moves between them
-	float     spawnRadius;      // blended
-	float     spawnRange[3];   // 0x37C: two ranges (0x378-0x37C, 0x380-0x384)
-	BYTE      pad_0x20C[4];
-	int       emitRate;      // blended (with trailLength: the number of particles)
-	int       emitDuration;      // 0x390
-	float     spread;      // blended
-	int       life;      // blended
-	float     speed;      // blended
-	float     speedRange;
-	float     inheritMotion;
-	float     accel;
-	float     gravity;
-	float     bounce;
-	float     windFactor;
-	int       frameColumns;      // 0x3B8, columns of the frames in the texture
-	int       frameRows;      // 0x3BC, rows
-	int       frameLength;      // blended
-	int       randomFrame;
-	int       count;          // 0x24C -> 0x3C8, number of particles
-	int       collide;
-	int       blendMode;      // 0x3D0, index of the blend factors in g_blendFactors
-	int       trailMode;      // 0x3D4, 0: the trail is a line from the last position, else the recorded trail
-	int       trailLength;      // blended
-	float     trailScale;      // blended
-	int       kind;           // 0x264 -> 0x3E0, what is drawn: 0 point sprites, 1 triangles, 2 quads, 3 meshes
-	float     floorFriction;      // blended
-	int       randomAngle;
-	float     rotationSpeed[4];   // 0x3EC
-	float     rotationAccel[4];
-	float     baseAngles[3];
-	float     spin[3];
-	float     spinAccel[3];
-	float     directionTurnSpeed[3];   // 0x430
-	float     directionTurnAccel[3];
-	float     bounceRange;      // blended
-	int       trailFade;      // blended
-	float     windFactorRange;
-	float     sizeScale;      // blended
-	int       startDelay;      // 0x458
-	BYTE      pad_0x2E0[0x300];
-	int       loopFrames;      // 0x75C
-	int       spreadByDistance;
-	int       radialSpawn;            // 0x764
-	int       facing;      // 0x768, 1: inverseRotation follows the position, 2: faces the direction
-	int       alignToCamera;            // 0x76C, nonzero: inverseRotation is applied
-	BYTE      pad_0x5F4[8];
-	int       localSpace;      // 0x778
-	int       loopMeshFrames;
-	int       meshFlags;      // 0x780, lighting for the meshes
-	UINT      lifeRange;
-	UINT      emitDurationRange;      // 0x788
-	float     accelRange;
-	int       startDelayRange;      // 0x790
-	UINT      trailLengthRange;
-	float     trailScaleRange;
-	UINT      frameLengthRange;
-	float     spinRange[3];
-	float     spinAccelRange[3];
-	float     baseAnglesRange[3];
-	int       uniformSize;
-	BYTE      pad_0x64C[0xC];
-	UINT      textureKey;      // 0x7D4, texture key
-	CModel * mesh;
-	Motion *   meshFrames;
-	BYTE      pad_0x664[4];
-	struct ParticleParams * next; // 0x668, the settings of the system linked after this one
-};
-typedef char ParticleParams_size_check[sizeof(ParticleParams) == 0x66C ? 1 : -1];
 
 // A particle system. An action (vtable 0x001CB040, 0x1558 bytes plus the
 // arrays of its particles) that CEffectManager keeps as its

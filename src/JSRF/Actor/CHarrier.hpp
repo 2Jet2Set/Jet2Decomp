@@ -8,7 +8,7 @@ walks a list of points and turns toward the player, derived from CPointWalker.
 #define CHARRIER_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max, vDist
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
+#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
@@ -20,15 +20,6 @@ walks a list of points and turns toward the player, derived from CPointWalker.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
-
-// What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_HARRIER, 0, 0) returns
-struct HarrierFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
-	BYTE                   pad_0x1C[4];
-	CollisionTreeNode * *               collisions;   // 0x20
-};
 
 // The timings and the range of the attack (0x24 bytes, g_harrierRecord)
 struct HarrierRecord {
@@ -55,7 +46,7 @@ struct CHarrier : CPointWalker {
 	D3DVECTOR4               viewSphere;        // 0x9C, the model's place in view space
 	int                      countdown;      // 0xAC, a countdown
 	UINT                     nextPlace;     // 0xB0, the next of four places
-	EnemyModel * *    models;        // 0xB4
+	CModel **    models;        // 0xB4
 	ColliderSphere *         collider;      // 0xB8
 	ColliderSphere *         shape;         // 0xBC
 	ObjectCollisionNode *                   collision;     // 0xC0

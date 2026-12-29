@@ -315,7 +315,7 @@ int CPlayer::UpdateGrind() {
 		StartHalfpipeSkate(1, 0, 0, 0.0f);
 		return 1;
 	}
-	int turn = AngleDiff(StickAngle(), this->angleY);
+	int turn = AngleDiff(StickAngle(), this->angles[1]);
 	if (turn < 0) {
 		turn = -turn;
 	}
@@ -416,6 +416,23 @@ done:
 	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 1, this->speedForwards);
 	return 1;
 }
+
+// Address: 0x0020E464
+// Layout: stand-in (member functions of other signatures cast into the type of the table)
+PlayerContactMethod g_grindContactMethods[12] = {
+	0,
+	(PlayerContactMethod)&CPlayer::GrindPlayerContact,
+	0,
+	0,
+	0,
+	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
+	(PlayerContactMethod)&CPlayer::AirExplosionContact,
+	0,
+	0,
+	(PlayerContactMethod)&CPlayer::ResetBoost,
+	(PlayerContactMethod)&CPlayer::GrindRammedContact,
+	(PlayerContactMethod)&CPlayer::AirSlamContact
+};
 
 // Address: 0x0020E494
 PlayerAngleMethod g_grindMoveResultMethods[4] = {

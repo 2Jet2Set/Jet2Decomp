@@ -293,7 +293,7 @@ int __cdecl PlayTankSound(int event, D3DVECTOR * position) {
 // Address: 0x000EDC30
 // Status: matching
 CTank::CTank(CMissionObject * owner) {
-	TankFile * file = (TankFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TANK, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TANK, 0, 0);
 	this->models = file->models;
 	this->animations = file->animations;
 	this->state = 0;
@@ -301,7 +301,7 @@ CTank::CTank(CMissionObject * owner) {
 	this->walkFrame = 0.0f;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->states = (PointWalkerState *)g_tankStates;
-	this->pose = NewAnimation(this->animations->entries[0], 1);
+	this->pose = NewAnimation(this->animations[0], 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_tankBody);
 	this->shape = &g_tankBody;
 	for (int i = 1; i < 5; i++) {
@@ -317,7 +317,7 @@ CTank::CTank(CMissionObject * owner) {
 	this->sphereQueries[0].mask1 = 2;
 	this->sphereQueries[0].mask2 = 2;
 	this->sphereQueries[0].collider = this->collider;
-	this->entry.collision = this->collision = g_collisionManager.MakeObject(*file->collisions, owner->m_ActID);
+	this->entry.collision = this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	GrindPathNode * points = (GrindPathNode *)&g_scratchPad;
 	points[0] = g_tankRailStart;
 	points[1] = g_tankRailStart;
@@ -371,7 +371,7 @@ void CTank::Draw(unsigned phase) {
 			this->point = -1;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
-		EnemyModel * model = this->models[0];
+		CPaintModel * model = (CPaintModel *)this->models[0];
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
@@ -391,14 +391,14 @@ void CTank::Draw(unsigned phase) {
 			g_missionGeometry->DrawTagMarker(this->tags[0]);
 			g_missionGeometry->DrawTagMarker(this->tags[1]);
 		}
-		model->tagFraction = this->tagFractions[0] + this->tagFractions[0];
-		model->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
-		model->tagOffsets[0] = this->tagOffsets[0];
-		model->tagOffsets[1] = this->tagOffsets[1];
+		model->paintAmount[0] = this->tagFractions[0] + this->tagFractions[0];
+		model->paintAmount[1] = this->tagFractions[1] + this->tagFractions[1];
+		model->paintOffset[0] = this->tagOffsets[0];
+		model->paintOffset[1] = this->tagOffsets[1];
 		model->stage1VOffset = this->light;
 		model->Draw(this->pose, 0.0f);
 		if (this->owner->flags & 0x2000000) {
-			EnemyModel * second = this->models[1];
+			CLayeredModel * second = (CLayeredModel *)this->models[1];
 			PopMatrix();
 			PushMatrix();
 			TranslateCoord(&this->place.x);
@@ -408,8 +408,8 @@ void CTank::Draw(unsigned phase) {
 			if (!(this->owner->flags & 0x1000)) {
 				g_missionGeometry->DrawTagMarker(this->tags[2]);
 			}
-			second->tagFraction = this->bodyTagFraction;
-			second->tagOffset = this->bodyTagOffset;
+			second->layerAlpha[0] = this->bodyTagFraction;
+			second->layerV[0] = this->bodyTagOffset;
 			second->stage1VOffset = this->light;
 			second->Draw(this->clip, this->frame);
 			PopMatrix();
@@ -442,7 +442,7 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
-		EnemyModel * model = this->models[0];
+		CPaintModel * model = (CPaintModel *)this->models[0];
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
@@ -462,14 +462,14 @@ void CTank::DrawFreezeCam(unsigned phase) {
 			g_missionGeometry->DrawTagMarker(this->tags[0]);
 			g_missionGeometry->DrawTagMarker(this->tags[1]);
 		}
-		model->tagFraction = this->tagFractions[0] + this->tagFractions[0];
-		model->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
-		model->tagOffsets[0] = this->tagOffsets[0];
-		model->tagOffsets[1] = this->tagOffsets[1];
+		model->paintAmount[0] = this->tagFractions[0] + this->tagFractions[0];
+		model->paintAmount[1] = this->tagFractions[1] + this->tagFractions[1];
+		model->paintOffset[0] = this->tagOffsets[0];
+		model->paintOffset[1] = this->tagOffsets[1];
 		model->stage1VOffset = this->light;
 		model->Draw(0, 0);
 		if (this->owner->flags & 0x2000000) {
-			EnemyModel * second = this->models[1];
+			CLayeredModel * second = (CLayeredModel *)this->models[1];
 			PopMatrix();
 			PushMatrix();
 			TranslateCoord(&this->place.x);
@@ -479,8 +479,8 @@ void CTank::DrawFreezeCam(unsigned phase) {
 			if (!(this->owner->flags & 0x1000)) {
 				g_missionGeometry->DrawTagMarker(this->tags[2]);
 			}
-			second->tagFraction = this->bodyTagFraction;
-			second->tagOffset = this->bodyTagOffset;
+			second->layerAlpha[0] = this->bodyTagFraction;
+			second->layerV[0] = this->bodyTagOffset;
 			second->stage1VOffset = this->light;
 			second->Draw(0, 0);
 			PopMatrix();
@@ -517,7 +517,7 @@ void CTank::PlaceAtStart() {
 	this->footFall[1] = -0.01f;
 	this->footFall[0] = -0.01f;
 	this->timer = 0;
-	this->clip = this->animations->entries[7];
+	this->clip = this->animations[7];
 	this->frame = 0.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
@@ -575,7 +575,7 @@ void CTank::ShowDriver() {
 	TransformNormal(&direction.x, &direction.x);
 	PopMatrix();
 	g_missionGeometry->TurnTowards(&this->angles.x, &direction, 0x8000);
-	this->clip = this->animations->entries[7];
+	this->clip = this->animations[7];
 	this->frame = 0.0f;
 	this->frames[2] = 0.0f;
 	this->record = &g_tankShootRecord;
@@ -587,7 +587,7 @@ void CTank::ShowDriver() {
 void CTank::RiseOut() {
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->state = 7;
-		this->clip = this->animations->entries[8];
+		this->clip = this->animations[8];
 		this->stage = 0;
 		this->frame = 0.0f;
 		this->owner->flags &= 0xFFFFEFFF;
@@ -644,12 +644,12 @@ void CTank::StartCannon() {
 // Status: matching
 void CTank::FireCannon() {
 	if (this->frames[0] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[6], &this->frames[0], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[6], &this->frames[0], 0.5f, TRUE)) {
 			this->frames[0] = -1.0f;
 		}
 	}
 	if (this->frames[1] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[2], &this->frames[1], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[2], &this->frames[1], 0.5f, TRUE)) {
 			this->frames[1] = -1.0f;
 		}
 	}
@@ -711,13 +711,13 @@ void CTank::FireCannon() {
 void CTank::Rearm() {
 	float * first = &this->frames[0];
 	if (*first >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[6], first, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[6], first, 0.5f, TRUE)) {
 			*first = -1.0f;
 		}
 	}
 	float * second = &this->frames[1];
 	if (*second >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[2], second, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[2], second, 0.5f, TRUE)) {
 			*second = -1.0f;
 		}
 	}
@@ -733,12 +733,12 @@ void CTank::Rearm() {
 // Status: matching
 void CTank::StartBarrelSwing() {
 	if (this->frames[0] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[6], &this->frames[0], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[6], &this->frames[0], 0.5f, TRUE)) {
 			this->frames[0] = -1.0f;
 		}
 	}
 	if (this->frames[1] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[2], &this->frames[1], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[2], &this->frames[1], 0.5f, TRUE)) {
 			this->frames[1] = -1.0f;
 		}
 	}
@@ -752,12 +752,12 @@ void CTank::StartBarrelSwing() {
 // Status: matching
 void CTank::SwingBarrel() {
 	if (this->frames[0] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[6], &this->frames[0], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[6], &this->frames[0], 0.5f, TRUE)) {
 			this->frames[0] = -1.0f;
 		}
 	}
 	if (this->frames[1] >= 0.0f) {
-		if (AdvanceMotionFrame(this->animations->entries[2], &this->frames[1], 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animations[2], &this->frames[1], 0.5f, TRUE)) {
 			this->frames[1] = -1.0f;
 		}
 	}
@@ -1316,7 +1316,7 @@ void CTank::UpdateContacts() {
 					this->owner->RunCallback(0x29, &this->owner->position);
 				}
 			} else if (g_missionGeometry->UpdateTag((UINT *)&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
-				this->clip = this->animations->entries[10];
+				this->clip = this->animations[10];
 				this->frame = 0.0f;
 				this->owner->flags |= 0x2000;
 				this->owner->CountDefeated(1);

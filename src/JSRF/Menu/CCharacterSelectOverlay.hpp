@@ -30,8 +30,8 @@ extern char ** statNames[5];
 struct CCharacterSelectOverlay : CActBase {
 	UINT                  state;          // 0x44
 	DWORD                 unused_0x48;
-	D3DVECTOR             position;       // 0x4C, g_spriteOrigin
-	ePLAYERCHARID         portrait;       // 0x58, g_charPortraitIds[global 0xD]
+	D3DVECTOR             position;       // 0x4C, g_spriteOrigins[1][0]
+	int                   portrait;       // 0x58, g_charPortraitIds[global 0xD]
 	int                   cursor;         // 0x5C, the cell that is picked
 	CModel * portraits[24];   // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
 	CModel * stats[7];        // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)

@@ -9,7 +9,7 @@ and the helper object that its factory makes with it.
 #define CHAYASHI_HPP
 
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams, CMissionObject
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
+#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
@@ -23,13 +23,6 @@ and the helper object that its factory makes with it.
 
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
-
-// What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_HAYASHI, 0, 0) returns
-struct HayashiFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
-};
 
 // The object whose four states are at 0x000DF1F0-0x000DF2E0: a point that is
 // shown by a scale (0 to 1) and follows the player's place. Its table is at
@@ -70,11 +63,11 @@ struct CHayashi : CRouteWalker {
 	float                groundHeight;  // 0x174, the height at the last frame on the ground
 	int                  effect;           // 0x178, -1
 	UINT                 hits;          // 0x17C
-	EnemyModel * * models;       // 0x180
+	CModel ** models;       // 0x180
 	int                  index1;        // 0x184, the models that follow the first
 	int                  index2;        // 0x188
 	int                  index3;        // 0x18C
-	AnimationTable *       file;          // 0x190
+	Motion **        animations;          // 0x190
 	Motion *              animation;     // 0x194
 	Motion *               blend;         // 0x198, a second animation or pose to blend with, NULL for none
 	Motion *              overlay;       // 0x19C, NULL for none

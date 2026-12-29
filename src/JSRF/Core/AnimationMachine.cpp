@@ -72,10 +72,10 @@ void CAkumu::PoseModel() {
 void CAkumu::PlayStand() {
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
-			this->currentAnimation = this->animation->entries[1];
+			this->currentAnimation = this->animations[1];
 			this->face = this->models[5];
 		} else {
-			this->currentAnimation = this->animation->entries[0];
+			this->currentAnimation = this->animations[0];
 			this->face = this->models[4];
 		}
 		this->frame = 0.0f;
@@ -101,20 +101,20 @@ void CAkumu::PlayWalk() {
 	}
 	if (dist == 0.0f) {
 		if (this->owner->flags & 0x2000000) {
-			this->currentAnimation = this->animation->entries[1];
+			this->currentAnimation = this->animations[1];
 		} else {
-			this->currentAnimation = this->animation->entries[0];
+			this->currentAnimation = this->animations[0];
 		}
 		this->blend = NULL;
 		AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, FALSE);
 		return;
 	}
 	if (this->owner->flags & 0x2000000) {
-		this->currentAnimation = this->animation->entries[5];
-		this->blend = this->animation->entries[4];
+		this->currentAnimation = this->animations[5];
+		this->blend = this->animations[4];
 	} else {
-		this->currentAnimation = this->animation->entries[3];
-		this->blend = this->animation->entries[2];
+		this->currentAnimation = this->animations[3];
+		this->blend = this->animations[2];
 	}
 	AdvanceMotionFrame(this->currentAnimation, &this->approachFrame, 0.5f, FALSE);
 	this->frame = this->blendFrame = this->approachFrame;
@@ -129,7 +129,7 @@ void CAkumu::PlayWalk() {
 // Status: matching
 void CAkumu::PlayPunch() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[6];
+		this->currentAnimation = this->animations[6];
 		this->face = this->models[6];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -144,7 +144,7 @@ void CAkumu::PlayPunch() {
 // Status: matching
 void CAkumu::PlayStartTrail() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[11];
+		this->currentAnimation = this->animations[11];
 		this->face = this->models[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -159,7 +159,7 @@ void CAkumu::PlayStartTrail() {
 // Status: matching
 void CAkumu::PlayChargeTrail() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[12];
+		this->currentAnimation = this->animations[12];
 		this->face = this->models[7];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -174,7 +174,7 @@ void CAkumu::PlayChargeTrail() {
 // Status: matching
 void CAkumu::PlayFireTrail() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[13];
+		this->currentAnimation = this->animations[13];
 		this->face = this->models[7];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -187,7 +187,7 @@ void CAkumu::PlayFireTrail() {
 // Status: matching
 void CAkumu::PlayEndTrail() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[14];
+		this->currentAnimation = this->animations[14];
 		this->face = this->models[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -202,7 +202,7 @@ void CAkumu::PlayEndTrail() {
 // Status: matching
 void CAkumu::PlayStartBlast() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[7];
+		this->currentAnimation = this->animations[7];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -217,7 +217,7 @@ void CAkumu::PlayStartBlast() {
 // Status: matching
 void CAkumu::PlayChargeBlast() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[8];
+		this->currentAnimation = this->animations[8];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -232,7 +232,7 @@ void CAkumu::PlayChargeBlast() {
 // Status: matching
 void CAkumu::PlayFireBlast() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[9];
+		this->currentAnimation = this->animations[9];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -245,7 +245,7 @@ void CAkumu::PlayFireBlast() {
 // Status: matching
 void CAkumu::PlayRest() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[10];
+		this->currentAnimation = this->animations[10];
 		this->face = this->models[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -260,7 +260,7 @@ void CAkumu::PlayRest() {
 // Status: matching
 void CAkumu::PlayGetUpBackward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[15];
+		this->currentAnimation = this->animations[15];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -275,7 +275,7 @@ void CAkumu::PlayGetUpBackward() {
 // Status: matching
 void CAkumu::PlayGetUpForward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[16];
+		this->currentAnimation = this->animations[16];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -290,7 +290,7 @@ void CAkumu::PlayGetUpForward() {
 // Status: matching
 void CAkumu::PlayFlyBackward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[19];
+		this->currentAnimation = this->animations[19];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -305,7 +305,7 @@ void CAkumu::PlayFlyBackward() {
 // Status: matching
 void CAkumu::PlayLandBackward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[20];
+		this->currentAnimation = this->animations[20];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -320,7 +320,7 @@ void CAkumu::PlayLandBackward() {
 // Status: matching
 void CAkumu::PlayFlyForward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[17];
+		this->currentAnimation = this->animations[17];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -335,7 +335,7 @@ void CAkumu::PlayFlyForward() {
 // Status: matching
 void CAkumu::PlayLandForward() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[18];
+		this->currentAnimation = this->animations[18];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -350,7 +350,7 @@ void CAkumu::PlayLandForward() {
 // Status: matching
 void CAkumu::PlayFlyRight() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[23];
+		this->currentAnimation = this->animations[23];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -365,7 +365,7 @@ void CAkumu::PlayFlyRight() {
 // Status: matching
 void CAkumu::PlayLandRight() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[24];
+		this->currentAnimation = this->animations[24];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -380,7 +380,7 @@ void CAkumu::PlayLandRight() {
 // Status: matching
 void CAkumu::PlayFlyLeft() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[21];
+		this->currentAnimation = this->animations[21];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -395,7 +395,7 @@ void CAkumu::PlayFlyLeft() {
 // Status: matching
 void CAkumu::PlayLandLeft() {
 	if (this->animationPhase == 0) {
-		this->currentAnimation = this->animation->entries[22];
+		this->currentAnimation = this->animations[22];
 		this->face = this->models[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;

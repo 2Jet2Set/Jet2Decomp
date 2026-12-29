@@ -23,7 +23,7 @@ own, and the few members of Inputs and Language that it needs are here.
 #include "../Files/SaveData.hpp"
 #include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
 #include <xtl.h>
-
+#include "../Hud/HudLayout.hpp"   // g_spriteOrigins
 
 
 // Draws a string; cdecl, x/y in 640x480 pixels
@@ -72,8 +72,6 @@ typedef int (CCharacterGrid::* MenuMoveFunc)(int player, int cell, UINT flags);
 extern MenuMoveFunc g_gridMoveFuncs[];
 // Pad auto-repeat countdown (frames), read and written by ReadMenuButtons
 extern UINT g_menuRepeatFrames;
-// Three floats copied into every sprite object at +0x4C
-extern D3DVECTOR g_spriteOrigin;
 
 #include "CCharacterGrid.hpp"
 
@@ -91,7 +89,7 @@ struct SpriteTexMatrix {
 struct CGridSprite : CActBase {
 	int              flags;
 	DWORD            unused_0x48;
-	D3DVECTOR        basePosition;     // g_spriteOrigin
+	D3DVECTOR        basePosition;     // g_spriteOrigins[1][0]
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	D3DVECTOR        rotation;

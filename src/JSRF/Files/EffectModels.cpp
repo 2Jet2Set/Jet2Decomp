@@ -9,15 +9,15 @@ EH block is distinct from the following object's EH block at 0x1870D6.
 // Address: 0x00036880
 // Status: matching
 // Copies each fixed-size record, allocating the linked successors.
-FileSection * CopyEffectRecords(FileSection * file, EffectRecord * record) {
+FileSection * CopyEffectRecords(FileSection * file, ParticleParams * record) {
 	DWORD * p = (DWORD *)file + 1;
 	UINT count = *p++;
 	for (UINT i = 0; i < count; i++) {
 		p++;
-		memcpy(record, p, sizeof(EffectRecord));
-		p = (DWORD *)((BYTE *)p + sizeof(EffectRecord));
+		memcpy(record, p, sizeof(ParticleParams));
+		p = (DWORD *)((BYTE *)p + sizeof(ParticleParams));
 		if (i < count - 1) {
-			record->next = new EffectRecord;
+			record->next = new ParticleParams;
 			record = record->next;
 		}
 	}
@@ -27,14 +27,14 @@ FileSection * CopyEffectRecords(FileSection * file, EffectRecord * record) {
 // Address: 0x00036900
 // Status: matching
 // Assigns the texture of each section to the records referring to its index.
-void AssignEffectTextures(EffectRecord * records, FileSection * file) {
+void AssignEffectTextures(ParticleParams * records, FileSection * file) {
 	file = (FileSection *)((BYTE *)file + 0x10);
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
-		for (EffectRecord * p = records; p != NULL; p = p->next) {
-			if (p->textureIndex == i) p->texture = g_textureSlots.ParseTexture(entry);
+		for (ParticleParams * p = records; p != NULL; p = p->next) {
+			if (p->textureIndex == i) p->textureKey = g_textureSlots.ParseTexture(entry);
 		}
 		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
 	}
@@ -48,17 +48,17 @@ void AssignEffectTextures(EffectRecord * records, FileSection * file) {
 // for both, as the original). The `|= 2` written in both arms is merged back by VC7
 // after the load of stage1Textured, which gives the original's order (written once
 // before the if, the test folds into cmp [mem] and the flag store comes first).
-void CreateEffectModels(EffectRecord * records, FileSection * file) {
+void CreateEffectModels(ParticleParams * records, FileSection * file) {
 	file = (FileSection *)((BYTE *)file + 0x10);
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry += 2;
 		RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
-		for (EffectRecord * p = records; p != NULL; p = p->next) {
-			if (p->modelIndex == i) {
+		for (ParticleParams * p = records; p != NULL; p = p->next) {
+			if (p->meshIndex == i) {
 				CModel * model = new CModel;
-				p->model = model;
+				p->mesh = model;
 				model->stage1Transform.y = 0.25f;
 				model->stage1Transform.x = 0.25f;
 				model->stage1Transform.w = 0.0f;

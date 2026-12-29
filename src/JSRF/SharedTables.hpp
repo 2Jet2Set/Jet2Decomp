@@ -1,0 +1,56 @@
+/* JSRF Decompilation: JSRF/SharedTables.hpp
+The tables the whole game shares (see SharedTables.cpp): the names of the stages and the characters by language, the
+maps' cameras, the stages of the test runs, the portraits and the scores. */
+
+#ifndef SHAREDTABLES_HPP
+#define SHAREDTABLES_HPP
+
+#include "Files/SaveData.hpp"   // ePLAYERCHARID
+#include "Mission/StageFlagRecord.hpp"
+
+// By language, then by stage number and by character
+extern char ** stageNames[5];
+extern char ** charNames[5];
+
+// The camera of a stage's map: what it looks at, where it sits and its angles in degrees; the city map has its own
+extern D3DVECTOR g_stageCameraTargets[23];
+extern D3DVECTOR g_cityMapTarget;
+extern D3DVECTOR g_stageCameraPositions[23];
+extern D3DVECTOR g_cityMapEye;
+extern D3DVECTOR g_stageCameraAngles[23];
+extern D3DVECTOR g_cityMapAngles;
+// Number of points of the path of each stage
+extern int g_stagePathCounts[48];
+
+// The id of each stage, and the stages that have each test run
+extern int g_iStageIndexToId[24];
+extern int g_iJetGraffitiStageIds[13];
+extern int g_iJetTechStageIds[13];
+extern int g_iJetDashStageIds[13];
+extern int g_iJetFlagStageIds[13];
+
+// The portrait of the character that a stage unlocks, and the tags that come with some characters
+extern int g_iStageToCharIdArrayIndex[14];
+extern UINT tagIdsPoisonJam[5];
+extern UINT tagIdsImmortals[5];
+extern UINT tagIdsZeroBeat[5];
+
+extern StageFlagRecord g_stageFlagRecords[23];
+
+// Portraits are numbered in the order of the character page: the character of each portrait, the icon file of each
+// portrait and the portrait of each character
+extern ePLAYERCHARID g_portraitCharIds[24];
+extern UINT g_charIconIds[24];
+extern int g_charPortraitIds[24];
+
+// By language: "has joined you" with the character's name, and the names of the ranks
+extern char * hasJoinedYou[5];
+extern char ** g_lpszTestRunRankNames[5];
+
+// The scores of the ranks by rank, then by stage of the test run
+extern DWORD g_dwJetGraffitiScoresPerStage[6][13];
+extern DWORD g_dwJetTechScoresPerStage[6][13];
+extern DWORD g_dwJetDashScoresPerStage[6][6];
+extern DWORD g_dwJetFlagScoresPerStage[6][7];
+
+#endif

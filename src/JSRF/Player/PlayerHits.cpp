@@ -33,7 +33,7 @@ int CPlayer::MoveWallRide(int * out) {
 	TranslateCoord(&this->position.x);
 	TranslateCoord(&this->triangleMove.x);
 	TranslateCoord(&this->stagePushX);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->savedPitch);
 	TransformVertex(&body.x, &this->probePoints[22].x);
 	Translate(0.0f, 0.0f, this->speedForwards);
@@ -50,7 +50,7 @@ int CPlayer::MoveWallRide(int * out) {
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
 		TranslateCoord(&pos.x);
-		RotateY(this->angleY);
+		RotateY(this->angles[1]);
 		RotateX(-this->savedPitch);
 		TranslateCoord(&this->probePoints[22].x);
 		TransformVertex(&ray[0].x, NULL);
@@ -133,7 +133,7 @@ int CPlayer::MoveWallRide(int * out) {
 	}
 	PushIdentityMatrix();
 	TranslateCoord(&pos.x);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->savedPitch);
 	Translate(-this->probePoints[22].x, -this->probePoints[22].y, -this->probePoints[22].z);
 	TransformVertex(&this->position.x, NULL);
@@ -177,9 +177,9 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 			PopMatrix();
 			PushIdentityMatrix();
 			TranslateCoord(&step.x);
-			RotateX(this->angleX);
-			RotateZ(this->angleZ);
-			RotateY(this->angleY);
+			RotateX(this->angles[0]);
+			RotateZ(this->angles[2]);
+			RotateY(this->angles[1]);
 			TransformVertex(&next.x, &this->probePoints[8].x);
 			PopMatrix();
 			onWall = TRUE;
@@ -198,9 +198,9 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 		PopMatrix();
 		PushIdentityMatrix();
 		TranslateCoord(&step.x);
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1]);
 		TransformVertex(&next.x, &this->probePoints[8].x);
 		PopMatrix();
 	}
@@ -230,9 +230,9 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		PushIdentityMatrix();
 		TranslateCoord(&pos.x);
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1]);
 		Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
 		TransformVertex(&points[0].x, &this->probePoints[9].x);
 		TransformVertex(&points[1].x, &this->probePoints[10].x);
@@ -263,17 +263,17 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 			}
 			*heading = this->TargetDirectionClass(&next, &pos, -this->pitch);
 		}
-		result = this->HitStageDefault(&pos, &this->angleX, &this->bodyPoint5);
+		result = this->HitStageDefault(&pos, this->angles, &this->bodyPoint5);
 		if (result == 0) {
-			result = this->HitStageDefault(&pos, &this->angleX, &this->bodyPoint6);
+			result = this->HitStageDefault(&pos, this->angles, &this->bodyPoint6);
 		}
 	}
 	this->bodyPoint5 = pos;
 	PushIdentityMatrix();
 	TranslateCoord(&pos.x);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset.x);
 	Translate(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
 	TransformVertex(&this->position.x, NULL);
@@ -429,9 +429,9 @@ void CPlayer::GroundCoast() {
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
-			this->angleY = TurnAngle(this->angleY, this->downHeading, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, 0x38E);
 		} else {
-			this->angleY = TurnAngle(this->angleY, this->downHeading + 0x8000, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + 0x8000, 0x38E);
 		}
 	} else {
 		ApplyDeceleration();
@@ -456,9 +456,9 @@ void CPlayer::GroundStop() {
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
-			this->angleY = TurnAngle(this->angleY, this->downHeading, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading, 0x38E);
 		} else {
-			this->angleY = TurnAngle(this->angleY, this->downHeading + 0x8000, 0x38E);
+			this->angles[1] = TurnAngle(this->angles[1], this->downHeading + 0x8000, 0x38E);
 		}
 	} else {
 		this->speedForwards = 0.0f;
@@ -570,8 +570,8 @@ void CPlayer::SetFallStep(float distance, UINT fallFrames) {
 // esi, where the ternary forms give setcc code.
 void CPlayer::SetPitchFromSlope() {
 	int contact = this->slopeAngle;
-	this->angleX = 0;
-	this->angleZ = 0;
+	this->angles[0] = 0;
+	this->angles[2] = 0;
 	if (this->groundObjectHeld != 0) {
 		if (contact <= 0) {
 			if (this->speedForwards < 0.0f) {
@@ -623,9 +623,9 @@ void CPlayer::UpdateDrown() {
 		state->playerMember->startPosition.x = this->deathWarpPosition.x;
 		state->playerMember->startPosition.y = this->deathWarpPosition.y;
 		state->playerMember->startPosition.z = this->deathWarpPosition.z;
-		state->playerMember->startAngleX = this->deathWarpAngleX;
-		state->playerMember->startAngleY = this->deathWarpAngleY;
-		state->playerMember->startAngleZ = this->deathWarpAngleZ;
+		state->playerMember->startAngles[0] = this->deathWarpAngles[0];
+		state->playerMember->startAngles[1] = this->deathWarpAngles[1];
+		state->playerMember->startAngles[2] = this->deathWarpAngles[2];
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->deathWarpSection;
@@ -663,9 +663,9 @@ void CPlayer::UpdatePitToStart() {
 		state->playerMember->startPosition.x = this->startPosition.x;
 		state->playerMember->startPosition.y = this->startPosition.y;
 		state->playerMember->startPosition.z = this->startPosition.z;
-		state->playerMember->startAngleX = this->startAngles[0];
-		state->playerMember->startAngleY = this->startAngles[1];
-		state->playerMember->startAngleZ = this->startAngles[2];
+		state->playerMember->startAngles[0] = this->startAngles[0];
+		state->playerMember->startAngles[1] = this->startAngles[1];
+		state->playerMember->startAngles[2] = this->startAngles[2];
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->startSection;
@@ -693,9 +693,9 @@ void CPlayer::UpdatePit() {
 		state->playerMember->startPosition.x = this->deathWarpPosition.x;
 		state->playerMember->startPosition.y = this->deathWarpPosition.y;
 		state->playerMember->startPosition.z = this->deathWarpPosition.z;
-		state->playerMember->startAngleX = this->deathWarpAngleX;
-		state->playerMember->startAngleY = this->deathWarpAngleY;
-		state->playerMember->startAngleZ = this->deathWarpAngleZ;
+		state->playerMember->startAngles[0] = this->deathWarpAngles[0];
+		state->playerMember->startAngles[1] = this->deathWarpAngles[1];
+		state->playerMember->startAngles[2] = this->deathWarpAngles[2];
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
 			this->racePathMember->section = this->deathWarpSection;
@@ -935,9 +935,9 @@ int CPlayer::Drown() {
 	this->respawnStepZ = (z - this->lastPosition.z) * 0.5f;
 	PlayProfKDrown();
 	this->respawnPosition = this->deathWarpPosition;
-	this->respawnAngles[0] = this->deathWarpAngleX;
-	this->respawnAngles[1] = this->deathWarpAngleY;
-	this->respawnAngles[2] = this->deathWarpAngleZ;
+	this->respawnAngles[0] = this->deathWarpAngles[0];
+	this->respawnAngles[1] = this->deathWarpAngles[1];
+	this->respawnAngles[2] = this->deathWarpAngles[2];
 	return 1;
 }
 
@@ -973,9 +973,9 @@ int CPlayer::PitFall() {
 	this->respawnStepZ = this->position.z - this->lastPosition.z;
 	PlayProfKPit();
 	this->respawnPosition = this->deathWarpPosition;
-	this->respawnAngles[0] = this->deathWarpAngleX;
-	this->respawnAngles[1] = this->deathWarpAngleY;
-	this->respawnAngles[2] = this->deathWarpAngleZ;
+	this->respawnAngles[0] = this->deathWarpAngles[0];
+	this->respawnAngles[1] = this->deathWarpAngles[1];
+	this->respawnAngles[2] = this->deathWarpAngles[2];
 	return 1;
 }
 
@@ -1002,9 +1002,9 @@ void CPlayer::ThrowHeldBall() {
 	forward.z = 1.0f;
 	if (this->heldItem == 10) {
 		PushIdentityMatrix();
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1]);
 		TransformNormal(&direction.x, &forward.x);
 		PopMatrix();
 		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[12], &direction, this->bodyPoints, 3);

@@ -27,19 +27,19 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 	this->state = 0;
-	this->character = g_charPortraitIds[characterIndex];
+	this->portrait = g_charPortraitIds[characterIndex];
 	this->flagsLeft = flagsLeft;
 	this->sprite = NULL;
 	g_transmissionTable = rows;
 	this->priority = rows[this->row].priority;
 	this->count = 0;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->text = NULL;
 	float w = 0.0f;
 	if (rows[this->row].text != NULL) {
-		w = this->CopyRowText(this->character);
+		w = this->CopyRowText(this->portrait);
 	}
 	this->width = w + 475.0f;
 	this->rate = 1.0f / FSat(w, 130.0f, 260.0f);
@@ -235,7 +235,7 @@ void CScrollingTransmission::Exec0Default() {
 			return;
 		case 2:
 			if (this->namePosition == 1) {
-				playSound(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character), NULL);
+				playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 				return;
 			}
 			if (this->namePosition == 2) {
@@ -244,7 +244,7 @@ void CScrollingTransmission::Exec0Default() {
 			}
 			return;
 		case 3:
-			playSound(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character), NULL);
+			playSound(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait), NULL);
 			return;
 		}
 		return;
@@ -264,19 +264,19 @@ void CScrollingTransmission::Exec0Default() {
 			break;
 		case 2:
 			if (this->namePosition == 1) {
-				if (IsSoundOfBankPlaying(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character)) == 0) {
+				if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait)) == 0) {
 					PauseVoiceLine(0);
 					this->state = 4;
 				}
 			} else if (this->namePosition == 2) {
 				if (GetVoiceLine1State() == 0) {
-					playSound(CharacterSoundFile(this->character), CharacterEndNameSoundIndex(this->character), NULL);
+					playSound(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait), NULL);
 					this->state = 4;
 				}
 			}
 			break;
 		case 3:
-			if (IsSoundOfBankPlaying(CharacterSoundFile(this->character), CharacterNameSoundIndex(this->character)) == 0) {
+			if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterNameSoundIndex(this->portrait)) == 0) {
 				PauseVoiceLine(0);
 				this->state = 4;
 			}
@@ -300,7 +300,7 @@ void CScrollingTransmission::Exec0Default() {
 					this->state = 5;
 				}
 			} else if (this->namePosition == 2) {
-				if (IsSoundOfBankPlaying(CharacterSoundFile(this->character), CharacterEndNameSoundIndex(this->character)) == 0) {
+				if (IsSoundOfBankPlaying(CharacterSoundFile(this->portrait), CharacterEndNameSoundIndex(this->portrait)) == 0) {
 					this->state = 5;
 				}
 			}
@@ -343,12 +343,12 @@ void CScrollingTransmission::Exec0Default() {
 		int index = this->nextIndex;
 		this->row = index;
 		this->priority = this->nextPriority;
-		this->character = g_charPortraitIds[this->nextCharacter];
+		this->portrait = g_charPortraitIds[this->nextCharacter];
 		this->flagsLeft = this->nextFlagsLeft;
 		this->text = NULL;
 		float w = 0.0f;
 		if (g_transmissionTable[index].text != NULL) {
-			w = this->CopyRowText(this->character);
+			w = this->CopyRowText(this->portrait);
 		}
 		this->width = w + 475.0f;
 		this->rate = 1.0f / FSat(w, 130.0f, 260.0f);
@@ -442,4 +442,3 @@ float CScrollingTransmission::CopyRowText(int characterIndex) {
 // Address: 0x000FAD80
 // Status: matching
 // CScrollingTransmission::`scalar_deleting_destructor', generated with the vtable.
-

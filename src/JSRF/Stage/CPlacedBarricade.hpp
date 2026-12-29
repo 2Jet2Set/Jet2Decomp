@@ -8,7 +8,7 @@ that plays an animation and has an object collision.
 #define CPLACEDBARRICADE_HPP
 
 #include <math.h>
-#include "CBarricade.hpp" // BarricadeFile, PlacementRecord, PlacementList, CModel
+#include "CBarricade.hpp" // PlacementRecord, PlacementList, CModel
 #include "CFallingStageObjects.hpp" // ObjectCollisionEntry
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"

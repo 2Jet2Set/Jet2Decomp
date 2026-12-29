@@ -61,7 +61,7 @@ void CPlayer::DispatchSkateOnWall(int angle) {
 // Address: 0x000A08B0
 // Status: matching
 int CPlayer::UpdateSkateActions(int afterContact) {
-	this->angleY += this->triangleTurn;
+	this->angles[1] += this->triangleTurn;
 	if (this->dead != 0 && this->willPlayVictoryDance == 0) {
 		die(0x16);
 		return 1;
@@ -90,12 +90,12 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 				delta.y = this->lockonCamPos.y - this->position.y;
 				delta.z = this->lockonCamPos.z - this->position.z;
 				PushIdentityMatrix();
-				RotateX(this->angleX);
-				RotateZ(this->angleZ);
+				RotateX(this->angles[0]);
+				RotateZ(this->angles[2]);
 				TransposeMatrix();
 				TransformNormal(&local.x, &delta.x);
 				PopMatrix();
-				this->angleY = ATan(local.x, local.z);
+				this->angles[1] = ATan(local.x, local.z);
 			}
 		} else if (this->stickFlicked != 0 && this->dashCooldown == 0) {
 			this->dashTimer = this->params->dashTime;
@@ -315,22 +315,22 @@ void CPlayer::UpdateSkate() {
 			delta.y = point->position.y - this->position.y;
 			delta.z = point->position.z - this->position.z;
 			PushIdentityMatrix();
-			RotateX(this->angleX);
-			RotateZ(this->angleZ);
+			RotateX(this->angles[0]);
+			RotateZ(this->angles[2]);
 			TransposeMatrix();
 			TransformNormal(&local.x, &delta.x);
 			PopMatrix();
 			target = ATan(local.x, local.z);
-			difference = AngleDiff(target, this->angleY);
+			difference = AngleDiff(target, this->angles[1]);
 			SmoothStick(difference, (float)ABS(difference) / (float)MOVEROW(this)->angleLimit);
-			this->angleY = TurnAngle(this->angleY, target, 0x71C);
+			this->angles[1] = TurnAngle(this->angles[1], target, 0x71C);
 			if (!IsTurnOverLimit()) {
 				this->turningAround = 0;
 			}
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & 0x10) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angleY, this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else if (this->boostTimer == 0) {
 					this->requestedAnimation = 7;
 				}
@@ -342,19 +342,19 @@ void CPlayer::UpdateSkate() {
 		delta.y = this->graffitiCamPos.y - this->position.y;
 		delta.z = this->graffitiCamPos.z - this->position.z;
 		PushIdentityMatrix();
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
 		TransposeMatrix();
 		TransformNormal(&local.x, &delta.x);
 		PopMatrix();
 		target = ATan(local.x, local.z);
-		difference = AngleDiff(target, this->angleY);
+		difference = AngleDiff(target, this->angles[1]);
 		SmoothStick(difference, (float)ABS(difference) / (float)MOVEROW(this)->angleLimit);
-		this->angleY = TurnAngle(this->angleY, target, 0x71C);
+		this->angles[1] = TurnAngle(this->angles[1], target, 0x71C);
 		ApproachTargetSpeed();
 		if (this->animationLocked == 0) {
 			if (this->surfaceFlags & 0x10) {
-				this->requestedAnimation = (ABS(AngleDiff(this->angleY, this->downHeading)) < 0x4000) + 0xB;
+				this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 			} else if (this->boostTimer == 0) {
 				this->requestedAnimation = 7;
 			}
@@ -414,8 +414,8 @@ void CPlayer::UpdateSkate() {
 				this->sliding = 0;
 			} else {
 				if (this->tagOutline != 0) {
-					target = FollowTagOutline(this->angleY);
-					difference = AngleDiff(target, this->angleY);
+					target = FollowTagOutline(this->angles[1]);
+					difference = AngleDiff(target, this->angles[1]);
 					if (difference > 0) {
 						this->skateLean = this->skateLean + 0.1f;
 						if (this->skateLean > 1.0f) {
@@ -427,7 +427,7 @@ void CPlayer::UpdateSkate() {
 							this->skateLean = -1.0f;
 						}
 					}
-					this->angleY = TurnAngle(this->angleY, target, 0x111);
+					this->angles[1] = TurnAngle(this->angles[1], target, 0x111);
 					this->stickReleased = 0;
 				} else {
 					if (LeanToStick()) {
@@ -446,7 +446,7 @@ void CPlayer::UpdateSkate() {
 							}
 						}
 					}
-					this->angleY += (int)(this->skateLean * -182.0f);
+					this->angles[1] += (int)(this->skateLean * -182.0f);
 				}
 				if (this->speedForwards <= 0.23148148f) {
 					this->sliding = 0;
@@ -468,18 +468,18 @@ void CPlayer::UpdateSkate() {
 		} else {
 			target = StickAngle();
 			if (this->tagOutline != 0) {
-				target = FollowTagOutline(this->angleY);
+				target = FollowTagOutline(this->angles[1]);
 			}
-			difference = AngleDiff(target, this->angleY);
+			difference = AngleDiff(target, this->angles[1]);
 			SmoothStick(difference, (float)ABS(difference) / (float)MOVEROW(this)->angleLimit);
-			this->angleY = TurnAngle(this->angleY, target, (int)(turn * 1820.0f));
+			this->angles[1] = TurnAngle(this->angles[1], target, (int)(turn * 1820.0f));
 			if (!IsTurnOverLimit()) {
 				this->turningAround = 0;
 			}
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & 0x10) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angleY, this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else if (this->boostTimer == 0) {
 					this->requestedAnimation = 7;
 				}
@@ -499,8 +499,8 @@ void CPlayer::UpdateSkate() {
 		ApplyDeceleration();
 		UpdateStickReleased();
 		if (this->tagOutline != 0) {
-			target = FollowTagOutline(this->angleY);
-			difference = AngleDiff(target, this->angleY);
+			target = FollowTagOutline(this->angles[1]);
+			difference = AngleDiff(target, this->angles[1]);
 			if (difference > 0) {
 				this->skateLean = this->skateLean + 0.1f;
 				if (this->skateLean > 1.0f) {
@@ -512,7 +512,7 @@ void CPlayer::UpdateSkate() {
 					this->skateLean = -1.0f;
 				}
 			}
-			this->angleY = TurnAngle(this->angleY, target, 0x111);
+			this->angles[1] = TurnAngle(this->angles[1], target, 0x111);
 		} else {
 			if (this->skateLean > 0.0f) {
 				this->skateLean = this->skateLean - 0.1f;
@@ -526,7 +526,7 @@ void CPlayer::UpdateSkate() {
 					this->skateLean = 0.0f;
 				}
 			}
-			this->angleY += (int)(this->skateLean * -182.0f);
+			this->angles[1] += (int)(this->skateLean * -182.0f);
 		}
 		if (this->speedForwards <= 0.23148148f || IsSlideButtonPressed() != 0 || this->autoskateNoTag != 0) {
 			this->sliding = 0;
@@ -549,7 +549,7 @@ void CPlayer::UpdateSkate() {
 		if (this->speedForwards != 0.0f) {
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & 0x10) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angleY, this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else {
 					this->requestedAnimation = 4;
 				}
@@ -596,6 +596,23 @@ void CPlayer::UpdateSkate() {
 }
 
 // The methods for the result of the move and what each does for the eight directions.
+
+// Address: 0x00215200
+// Layout: stand-in (member functions of other signatures cast into the type of the table)
+PlayerContactMethod g_skateContactMethods[12] = {
+	0,
+	(PlayerContactMethod)&CPlayer::GroundPlayerContact,
+	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
+	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
+	(PlayerContactMethod)&CPlayer::SlamContact,
+	(PlayerContactMethod)&CPlayer::BarricadeContact,
+	(PlayerContactMethod)&CPlayer::ExplosionContact,
+	(PlayerContactMethod)&CPlayer::FireContact,
+	(PlayerContactMethod)&CPlayer::GunContact,
+	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
+	(PlayerContactMethod)&CPlayer::GroundRammedContact,
+	(PlayerContactMethod)&CPlayer::SlamContact
+};
 
 // Address: 0x00215230
 PlayerAngleMethod g_skateMoveResultMethods[4] = {

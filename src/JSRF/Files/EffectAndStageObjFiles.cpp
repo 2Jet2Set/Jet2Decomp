@@ -21,28 +21,28 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes);
 // Address: 0x00036AF0
 // Status: matching
 // Binds model data to every record with the section's model index.
-void BindEffectModels(EffectRecord * records, FileSection * file) {
+void BindEffectModels(ParticleParams * records, FileSection * file) {
 	file = (FileSection *)((BYTE *)file + 0x10);
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
-		for (EffectRecord * p = records; p != NULL; p = p->next) if (p->modelIndex == i) p->model->partTextures = (UINT *)((BYTE *)entry);
+		for (ParticleParams * p = records; p != NULL; p = p->next) if (p->meshIndex == i) p->mesh->partTextures = (UINT *)((BYTE *)entry);
 		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
 	}
 }
 
 // Address: 0x00036B50
 // Status: matching
-// Relocates and binds the sprite section of each effect record.
-void BindEffectSprites(EffectRecord * records, FileSection * file) {
+// Relocates each animation and binds it to the records with its index.
+void BindEffectAnimations(ParticleParams * records, FileSection * file) {
 	file = (FileSection *)((BYTE *)file + 0x10);
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
 		RelocateMotion((Motion *)entry);
-		for (EffectRecord * p = records; p != NULL; p = p->next) if (p->modelIndex == i) p->sprites = (BYTE *)entry;
+		for (ParticleParams * p = records; p != NULL; p = p->next) if (p->meshIndex == i) p->meshFrames = (Motion *)entry;
 		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
 	}
 }
@@ -59,7 +59,7 @@ char * EffectFilePath(int id, int kind) {
 
 // One step of reading a shared record from its sections (no address: the original expands
 // these two in place).
-static inline void parsePart(int kind, EffectRecord * record, FileSectionEntry * data) {
+static inline void parsePart(int kind, ParticleParams * record, FileSectionEntry * data) {
 	switch (kind) {
 	case 0: CopyEffectRecords((FileSection *)(data + 2), record); break;
 	case 1: AssignEffectTextures(record, (FileSection *)data); break;
@@ -68,14 +68,14 @@ static inline void parsePart(int kind, EffectRecord * record, FileSectionEntry *
 }
 
 // Makes the shared record of an effect the first time it is needed.
-static inline BOOL createRecord(int index, FileSectionEntry * data, EffectRecord ** out) {
+static inline BOOL createRecord(int index, FileSectionEntry * data, ParticleParams ** out) {
 	BOOL created = FALSE;
 	if (g_effectSharedRecords[index].records == NULL) {
 		created = TRUE;
-		EffectRecord * record = (EffectRecord *)operator new(0x66C);
+		ParticleParams * record = (ParticleParams *)operator new(sizeof(ParticleParams));
 		g_effectSharedRecords[index].records = record;
 		*out = record;
-		memset(record, 0, 0x66C);
+		memset(record, 0, sizeof(ParticleParams));
 		parsePart(0, record, data);
 	}
 	return created;
@@ -99,7 +99,7 @@ void LoadEffects(int id, void ** buf) {
 		}
 		int index;
 		for (UINT i = 0; (index = g_effectRecordIds[id][i]) >= 0; i++) {
-			EffectRecord * record;
+			ParticleParams * record;
 			FileSectionEntry * section = current;
 			current++;
 			BOOL created = createRecord(index, current, &record);
@@ -113,10 +113,10 @@ void LoadEffects(int id, void ** buf) {
 					if (g_effectKinds[j].recordIndex == index) {
 						g_effectKinds[j].settings = record;
 						if (record->stage1Textured == 1) {
-							for (EffectRecord * p = record; p != NULL; p = p->next) if (p->model != NULL) {
-								p->model->stage1Key = TextureKeyForKind(g_effectKinds[j].kind);
-								p->model->stage1Transform.x = g_effectKinds[j].scale; p->model->stage1Transform.y = g_effectKinds[j].scale;
-								p->model->stage1Transform.z = 0.0f; p->model->stage1Transform.w = 0.0f;
+							for (ParticleParams * p = record; p != NULL; p = p->next) if (p->mesh != NULL) {
+								p->mesh->stage1Key = TextureKeyForKind(g_effectKinds[j].kind);
+								p->mesh->stage1Transform.x = g_effectKinds[j].scale; p->mesh->stage1Transform.y = g_effectKinds[j].scale;
+								p->mesh->stage1Transform.z = 0.0f; p->mesh->stage1Transform.w = 0.0f;
 							}
 						}
 					}
@@ -138,10 +138,10 @@ void RetainEffectBin(int id, void ** buf) {
 		FileSection * current = (FileSection *)((BYTE *)*buf + 0x10);
 		g_effectFileStates[id].file = *buf;
 		for (UINT i = 0; g_effectRecordIds[id][i] != -1; i++) {
-			EffectRecord * records = g_effectSharedRecords[g_effectRecordIds[id][i]].records;
+			ParticleParams * records = g_effectSharedRecords[g_effectRecordIds[id][i]].records;
 			BindEffectModels(records, current);
 			current = (FileSection *)((BYTE *)*buf + current->count);
-			BindEffectSprites(records, current);
+			BindEffectAnimations(records, current);
 			current = (FileSection *)((BYTE *)*buf + current->count);
 		}
 		g_effectFileStates[id].loaded = TRUE; return;
@@ -159,12 +159,12 @@ void ReleaseEffects(int id) {
 	UINT i = 0;
 	for (index = g_effectRecordIds[id][0]; index >= 0; index = g_effectRecordIds[id][++i]) {
 		if (g_effectSharedRecords[index].references > 0 && --g_effectSharedRecords[index].references <= 0) {
-			EffectRecord * record = g_effectSharedRecords[index].records;
+			ParticleParams * record = g_effectSharedRecords[index].records;
 			if (record != NULL) {
 				do {
-					if (record->model != NULL) delete record->model;
-					g_textureSlots.ReleaseTexture(record->texture);
-					EffectRecord * next = record->next;
+					if (record->mesh != NULL) delete record->mesh;
+					g_textureSlots.ReleaseTexture(record->textureKey);
+					ParticleParams * next = record->next;
 					operator delete(record);
 					record = next;
 				} while (record != NULL);

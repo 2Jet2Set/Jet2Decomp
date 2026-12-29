@@ -4,8 +4,6 @@ The object after CharacterPortraits: the order the compiler emits CharacterPortr
 
 #include "../Menu/CharacterPortraits.hpp"
 
-extern ePLAYERCHARID g_portraitCharIds[24];
-extern char ** charNames[5];
 
 // Address: 0x00115DD0
 // Status: matching

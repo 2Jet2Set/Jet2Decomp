@@ -4,6 +4,7 @@ FileManager's enemy free function and the event file readers.
 
 #include <string.h>
 #include "FileTypeReaders.hpp"
+#include "EffectAndStageObjFiles.hpp"
 #include "../Event/ActSequence.hpp"
 #include "../Player/PlayerItems.hpp"   // PlayerPart
 #include "../Core/CTextureSlots.hpp"
@@ -297,7 +298,6 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 
 // Address: 0x00028C60
 // Status: matching
-// Quality: stand-in (three of the count tests go through BOOL locals, for the operand order of one strcpy)
 // Builds the scene of an event (EventData) from the contents of its .dat file: a header
 // (duration, the actors), then for each actor the tables of paths, animations, follows
 // and other tracks, and after the actors the tables of the scene itself and the names
@@ -308,9 +308,7 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 // Stack slots: one function-scope counter i for the actor loop and the scene loops and one
 // function-scope length for the three name loops give the original's three temporaries
 // (block-scope counters swap the actor index and the strength-reduced actor offset, and the
-// scene counters with length); i declared before name and the three BOOL tests (has94,
-// hasF8, has44) give the [esi + eax] operand order of the strcpy after
-// the 0x18 byte block. The name after the block is copied from filePos + 6 before filePos
+// scene counters with length). The name after the block is copied from filePos + 6 before filePos
 // advances, which puts add ebx, 0x18 after the rep movsd.
 static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE lang) {
 	UINT i;
@@ -414,8 +412,7 @@ static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE 
 			filePos += 3;
 		}
 		actor->turnCount = *filePos++;
-		BOOL has94 = actor->turnCount != 0;
-		if (has94) {
+		if (actor->turnCount != 0) {
 			actor->turnValues = (int *)operator new(actor->turnCount * 4);
 			actor->turnKeys = (UINT *)operator new(actor->turnCount * 4);
 			actor->turnEased = (int *)operator new(actor->turnCount * 4);
@@ -481,8 +478,7 @@ static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE 
 			actor->lookValue[j] = *filePos++;
 		}
 		actor->effects.count = *filePos++;
-		BOOL hasF8 = actor->effects.count != 0;
-		if (hasF8) {
+		if (actor->effects.count != 0) {
 			actor->effects.start = (UINT *)operator new(actor->effects.count * 4);
 			actor->effects.stop = (UINT *)operator new(actor->effects.count * 4);
 			actor->effects.kind = (UINT *)operator new(actor->effects.count * 4);
@@ -577,8 +573,7 @@ static void parseEventDatScene(UINT * fileBuf, EventData * eventInfo, eLANGUAGE 
 	}
 	eventInfo->motionFileCount = *filePos++;
 	eventInfo->extraMotionCount = *filePos++;
-	BOOL has44 = eventInfo->motionFileCount != 0;
-	if (has44) {
+	if (eventInfo->motionFileCount != 0) {
 		eventInfo->motionNames = (char **)operator new(eventInfo->motionFileCount * 4);
 		eventInfo->motionFromEnemy = (int *)operator new(eventInfo->motionFileCount * 4);
 		eventInfo->unused_0x54 = (UINT *)operator new(eventInfo->motionFileCount * 4);
@@ -982,7 +977,6 @@ static void BindEventMotions(EventData * info, void * file) {
 
 // Address: 0x0002AAA0
 // Status: matching
-// Quality: stand-in (the winds copied through (&x)[j])
 // The wind vectors are copied by a three-step loop that VC7 unrolls (the
 // interleaved order of the copies and the zero stores after the last one come
 // from it; written-out stores schedule the zeros earlier).
@@ -1001,11 +995,11 @@ static void CreateClothGrids(EventData * info) {
 				owned->windStrength = record->windStrength;
 				// The two wind vectors, w cleared.
 				for (int j = 0; j < 3; j++) {
-					(&owned->winds[0].x)[j] = (&record->firstWindX)[j];
-					(&owned->winds[1].x)[j] = (&record->lastWindX)[j];
+					owned->winds[0][j] = record->firstWind[j];
+					owned->winds[1][j] = record->lastWind[j];
 				}
-				owned->winds[0].w = 0.0f;
-				owned->winds[1].w = 0.0f;
+				owned->winds[0][3] = 0.0f;
+				owned->winds[1][3] = 0.0f;
 				owned->wobbleStrength = record->wobbleStrength;
 				info->clothModels[i]->outlineDepth = record->modelOutlineDepth;
 				owned->PlaceNodesOnMeshes();
@@ -1031,19 +1025,19 @@ static void parseEventDatEffects(EventData * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	info->effectFileCount = ((FileSection *)file)->count;
 	if (info->effectFileCount > 0) {
-		info->effectFiles = (EventEffectList *)operator new(info->effectFileCount * 8);
+		info->effectFiles = (EffectRecordList *)operator new(info->effectFileCount * 8);
 		memset(info->effectFiles, 0, info->effectFileCount * 8);
 		FileSectionEntry * entry = &((FileSection *)file)->first;
 		for (UINT i = 0; i < info->effectFileCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry++;
-			info->effectFiles[i].head = (EventEffect *)operator new(sizeof(EventEffect));
-			EventEffect * effect = info->effectFiles[i].head;
-			memset(effect, 0, sizeof(EventEffect));
-			CopyEffectRecords((FileSection *)(entry + 4), (EffectRecord *)effect);
+			info->effectFiles[i].records = (ParticleParams *)operator new(sizeof(ParticleParams));
+			ParticleParams * effect = info->effectFiles[i].records;
+			memset(effect, 0, sizeof(ParticleParams));
+			CopyEffectRecords((FileSection *)(entry + 4), effect);
 			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)entry + entry[1].next);
-			AssignEffectTextures((EffectRecord *)effect, (FileSection *)sub);
-			CreateEffectModels((EffectRecord *)effect, (FileSection *)((BYTE *)entry + sub->next));
+			AssignEffectTextures(effect, (FileSection *)sub);
+			CreateEffectModels(effect, (FileSection *)((BYTE *)entry + sub->next));
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 		}
 	}
@@ -1059,10 +1053,10 @@ static void BindEventEffects(EventData * info, void * file) {
 		for (UINT i = 0; i < info->effectFileCount; i++) {
 			FileSectionEntry * cur = entry;
 			entry++;
-			EventEffect * effect = info->effectFiles[i].head;
+			ParticleParams * effect = info->effectFiles[i].records;
 			FileSectionEntry * sub = (FileSectionEntry *)((BYTE *)(entry + 1));
-			BindEffectModels((EffectRecord *)effect, (FileSection *)sub);
-			BindEffectSprites((EffectRecord *)effect, (FileSection *)((BYTE *)entry + sub->next));
+			BindEffectModels(effect, (FileSection *)sub);
+			BindEffectAnimations(effect, (FileSection *)((BYTE *)entry + sub->next));
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 		}
 	}
@@ -1225,11 +1219,11 @@ void FileManager::freeEvent(UINT id) {
 		ReleaseWavInfo(info->eventId + 100);
 		if (info->effectFileCount > 0) {
 			for (i = 0; i < info->effectFileCount; i++) {
-				EventEffect * effect = info->effectFiles[i].head;
+				ParticleParams * effect = info->effectFiles[i].records;
 				while (effect != NULL) {
 					if (effect->mesh != NULL) delete effect->mesh;
 					g_textureSlots.ReleaseTexture(effect->textureKey);
-					EventEffect * next = effect->next;
+					ParticleParams * next = effect->next;
 					operator delete(effect);
 					effect = next;
 				}

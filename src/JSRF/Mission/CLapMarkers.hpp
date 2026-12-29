@@ -32,7 +32,7 @@ struct CLapMarkers : CActBase {
 	UINT             laps;           // 0xB8, the laps of the race (3 when the mission has none)
 	int              kinds[4];       // 0xBC, 0 none, 1-6: which plate
 	int              slots[4];       // 0xCC, 1 and 2 tint the plate
-	int              characters[4];  // 0xDC, id of the character
+	int              portraits[4];   // 0xDC, of the characters
 	UINT             players[4];     // 0xEC, the controller index of the player
 	int              layout;         // 0xFC, 0 or 1: which animations
 	eACTID           ownerId;        // 0x100, constructor argument 4

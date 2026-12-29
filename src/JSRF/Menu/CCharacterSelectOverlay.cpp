@@ -18,8 +18,8 @@ Exec0Default a pass later.
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
+#include "../SharedTables.hpp"
 
-extern char ** charNames[5];
 
 // The graphics interface's vtable is read again at every call.
 
@@ -30,9 +30,9 @@ CCharacterSelectOverlay::CCharacterSelectOverlay(CActBase * lpParent, eACTID Act
 	this->state = 0;
 	this->unused_0x48 = 0;
 	g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 0);
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->portrait = g_charPortraitIds[g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)];
 	this->InitCells();
 	this->cursor = 0;

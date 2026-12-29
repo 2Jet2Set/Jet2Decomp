@@ -5,7 +5,6 @@ starts a new object at 0x0010E8F0. */
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Files.hpp"
 
-extern D3DVECTOR g_spriteOrigin;
 
 // Address: 0x0010E120
 // Status: matching
@@ -16,9 +15,9 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     this->mode = mode;
     this->unused_0x48 = 0;
     if (mode == 0) g_lpActMan->SetGlobal((eGLOBAL)0x1B4, 1);
-    this->position.x = g_spriteOrigin.x;
-    this->position.y = g_spriteOrigin.y;
-    this->position.z = g_spriteOrigin.z;
+    this->position.x = g_spriteOrigins[1][0].x;
+    this->position.y = g_spriteOrigins[1][0].y;
+    this->position.z = g_spriteOrigins[1][0].z;
     this->state = 0;
     this->counter = 0;
     for (int i = 0; i < 4; i++) {

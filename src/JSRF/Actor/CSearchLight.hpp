@@ -8,7 +8,7 @@ the group (CLightBeams, its methods follow 0x000E5030).
 #ifndef CSEARCHLIGHT_HPP
 #define CSEARCHLIGHT_HPP
 
-#include "CSquadEnemy.hpp" // AnimationTable, EnemyModel, g_missionPlayer, g_missionGeometry
+#include "CSquadEnemy.hpp" // g_missionPlayer, g_missionGeometry
 #include "Shot.hpp" // ColliderCylinderQuery
 #include "../Files/EnemyFile.hpp"
 #include "CRouteWalker.hpp" // CMissionComponent
@@ -33,15 +33,6 @@ struct PathRecords {
 	BYTE             pad_0x00[0x0C];
 	UINT             count;     // 0x0C
 	PathRecord * records;   // 0x10
-};
-
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0) returns
-struct SearchLightFile {
-	CModel **   models;         // 0x00
-	BYTE          pad_0x04[0x14];
-	AnimationTable * animation;   // 0x18
-	BYTE          pad_0x1C[4];
-	CollisionTreeNode * * collision; // 0x20
 };
 
 // The machine of the group (vtable 0x001CED6C, 0x3C bytes): brightens the screen
@@ -78,7 +69,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	D3DVECTOR *              points;         // 0x15C
 	UINT                     pointCount;     // 0x160
 	CModel **              models;           // 0x164
-	AnimationTable *           file;           // 0x168
+	Motion **            animations;           // 0x168
 	Motion *           pose;           // 0x16C, the pose the model is animated with
 	Motion *           startPose;      // 0x170, copy of pose that the blend at the end starts from
 	float                    glowFrame;              // 0x174

@@ -227,7 +227,7 @@ void CPlacedKigurumi::HandleContacts() {
 				TransformVertex(&side.x, NULL);
 				SpawnKigurumiPiece(0, &side, &this->moveDirection, this->angles.y);
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
-				this->model = (EnemyModel *)file->models[3];
+				this->model = (CLayeredModel *)file->models[3];
 				this->flags &= ~0x1000;
 				this->armour = 0;
 				this->owner->RunCallback(0x10, &side);

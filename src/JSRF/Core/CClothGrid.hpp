@@ -19,7 +19,7 @@ struct CClothGrid {
 	float           anchorPull;   // 0x0C, 0.01, pull of the anchor
 	float           wobbleStrength; // 0x10, 0.1, strength of the wobble
 	float           windStrength; // 0x14, push of the winds on the first and last row
-	D3DVECTOR4      winds[2];     // 0x18, for the first and the last row
+	float           winds[2][4];    // 0x18, for the first and the last row
 	CModel *      model;          // 0x38
 	int             wobblePhase;  // 0x3C, phase of the wobble
 	FRNG            random;       // 0x40

@@ -7,7 +7,7 @@ factory 0x000F4A50 makes for a mission object, derived from CSquadEnemy.
 #ifndef CZAKO_HPP
 #define CZAKO_HPP
 
-#include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
+#include "CSquadEnemy.hpp" // CSquadEnemy
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"

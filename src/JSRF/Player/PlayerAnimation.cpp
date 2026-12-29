@@ -64,14 +64,14 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 					this->partObjects[part]->velocityScale = this->parts[part].velocityScale;
 					this->partObjects[part]->anchorPull = this->parts[part].anchorPull;
 					this->partObjects[part]->windStrength = this->parts[part].windStrength;
-					this->partObjects[part]->winds[0].x = this->parts[part].firstWindX;
-					this->partObjects[part]->winds[0].y = this->parts[part].firstWindY;
-					this->partObjects[part]->winds[0].z = this->parts[part].firstWindZ;
-					this->partObjects[part]->winds[0].w = 0.0f;
-					this->partObjects[part]->winds[1].x = this->parts[part].lastWindX;
-					this->partObjects[part]->winds[1].y = this->parts[part].lastWindY;
-					this->partObjects[part]->winds[1].z = this->parts[part].lastWindZ;
-					this->partObjects[part]->winds[1].w = 0.0f;
+					this->partObjects[part]->winds[0][0] = this->parts[part].firstWind[0];
+					this->partObjects[part]->winds[0][1] = this->parts[part].firstWind[1];
+					this->partObjects[part]->winds[0][2] = this->parts[part].firstWind[2];
+					this->partObjects[part]->winds[0][3] = 0.0f;
+					this->partObjects[part]->winds[1][0] = this->parts[part].lastWind[0];
+					this->partObjects[part]->winds[1][1] = this->parts[part].lastWind[1];
+					this->partObjects[part]->winds[1][2] = this->parts[part].lastWind[2];
+					this->partObjects[part]->winds[1][3] = 0.0f;
 					this->partObjects[part]->wobbleStrength = this->parts[part].wobbleStrength;
 					model->outlineDepth = this->parts[part].modelOutlineDepth;
 					this->partObjects[part]->PlaceNodesOnMeshes();
@@ -89,9 +89,9 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 		many++;
 	} while (i < 0x149);
 	i = 0;
-	void ** also = this->cameraAnimations;
+	CameraAnim ** also = this->cameraAnimations;
 	do {
-		*also = FileGet(eFILETYPE_CURRENT_PLAYER, charId, 8, i);
+		*also = (CameraAnim *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 8, i);
 		i++;
 		also++;
 	} while (i < 4);
@@ -338,7 +338,7 @@ void CPlayer::PoseBySlope() {
 // Address: 0x0009D990
 // Status: matching
 void CPlayer::PoseSlideSlopeUp() {
-	int turn = ABS(AngleDiff(this->angleY, this->downHeading));
+	int turn = ABS(AngleDiff(this->angles[1], this->downHeading));
 	float rate;
 	if (this->speedForwards < 0.23148148f) {
 		rate = 0.5f;
@@ -698,7 +698,7 @@ void CPlayer::SetLayerAnimation(int clip, int frameCount) {
 // `(x + 0.0f)` and `(1.0f * x)` match too, while `x * 1.0f * k` and `1.0f * x * k` without the parentheses do not.
 // Address: 0x0009E910
 // Status: matching
-// Quality: stand-in (the attach points reached by raw byte offsets, the carry frame read through casts, a factor of 1.0f and a declspec-aligned local that only schedule the code, and a goto into a case)
+// Quality: stand-in (the attach points reached by raw byte offsets, the carry frame set to 0 as an int, a factor of 1.0f and a declspec-aligned local that only schedule the code, and a goto into a case)
 void CPlayer::UpdatePose() {
 	float oldFrame = this->animationFrame;
 	this->animationFlags = 0;
@@ -709,17 +709,17 @@ void CPlayer::UpdatePose() {
 			if (this->facingBackwards != 0) {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
-					UINT angle = bone[1] + 0x8000 + this->angleY;
-					this->angleY = angle;
-					this->drawAngleY = angle;
+					UINT angle = bone[1] + 0x8000 + this->angles[1];
+					this->angles[1] = angle;
+					this->drawAngles[1] = angle;
 					bone[1] = (short)0x8000;
 				}
 			} else {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
 				if (bone != 0) {
-					UINT angle = bone[1] + this->angleY;
-					this->angleY = angle;
-					this->drawAngleY = angle;
+					UINT angle = bone[1] + this->angles[1];
+					this->angles[1] = angle;
+					this->drawAngles[1] = angle;
 					bone[1] = 0;
 				}
 			}
@@ -727,9 +727,9 @@ void CPlayer::UpdatePose() {
 		if (STATE_AT(this, this->requestedAnimation)->flags & 0x40) {
 			short * bone = (short *)this->previousPose->keys->arrays.rotation;
 			if (bone != 0) {
-				UINT angle = bone[1] + this->angleY;
-				this->angleY = angle;
-				this->drawAngleY = angle;
+				UINT angle = bone[1] + this->angles[1];
+				this->angles[1] = angle;
+				this->drawAngles[1] = angle;
 				bone[1] = 0;
 			}
 			this->speedForwards = this->speedForwards * -1.0f;
@@ -1114,12 +1114,12 @@ void CPlayer::UpdatePose() {
 				}
 				flags = flags | frameFlags->flags;
 				if (IsAnimationOnce(this->carryAnimation) == 0) {
-					AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), (float *)&this->carryFrame, 0.5f, FALSE);
-				} else if (AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), (float *)&this->carryFrame, 0.5f, TRUE)) {
+					AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), &this->carryFrame, 0.5f, FALSE);
+				} else if (AdvanceMotionFrame(EntryAnimation(this->carryAnimation, 0), &this->carryFrame, 0.5f, TRUE)) {
 					this->carryAnimation = 0x10F;
-					this->carryFrame = 0;
+					*(int *)&this->carryFrame = 0;
 				}
-				PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, EntryAnimation(this->carryAnimation, 0), *(float *)&this->carryFrame);
+				PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, EntryAnimation(this->carryAnimation, 0), this->carryFrame);
 				break;
 			}
 			}
@@ -1137,9 +1137,9 @@ void CPlayer::UpdatePose() {
 	}
 
 	// The angles follow their targets
-	this->drawAngleX = TurnAngle(this->drawAngleX, this->angleX, ABS(AngleDiff(this->drawAngleX, this->angleX)) / 5);
-	this->drawAngleY = TurnAngle(this->drawAngleY, this->angleY, 0x71C);
-	this->drawAngleZ = TurnAngle(this->drawAngleZ, this->angleZ, ABS(AngleDiff(this->drawAngleZ, this->angleZ)) / 5);
+	this->drawAngles[0] = TurnAngle(this->drawAngles[0], this->angles[0], ABS(AngleDiff(this->drawAngles[0], this->angles[0])) / 5);
+	this->drawAngles[1] = TurnAngle(this->drawAngles[1], this->angles[1], 0x71C);
+	this->drawAngles[2] = TurnAngle(this->drawAngles[2], this->angles[2], ABS(AngleDiff(this->drawAngles[2], this->angles[2])) / 5);
 
 	// The sounds of the movement flags
 	if (this->animationFlags & 3) {
@@ -1183,9 +1183,9 @@ void CPlayer::UpdatePose() {
 	// The pose is drawn once to place the bones, then the points of the player follow them
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
-	RotateX(this->drawAngleX);
-	RotateZ(this->drawAngleZ);
-	RotateY(this->drawAngleY + 0x8000);
+	RotateX(this->drawAngles[0]);
+	RotateZ(this->drawAngles[2]);
+	RotateY(this->drawAngles[1] + 0x8000);
 	this->models[0]->Animate(this->pose, 0.0f);
 	PopMatrix();
 	UINT point = 0;
@@ -1315,17 +1315,19 @@ BYTE g_slideSlopeUpSoundFramesB[0x1C] = { 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 // Address: 0x0020E7B0
 BYTE g_slideSlopeDownSoundFrames[0x1C] = { 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
+// The points of two curves from 0 to 1, one that slows down and one that speeds up; nothing reads them
 // Address: 0x0020E7D0
-float g_unusedEaseCurvePoints[67] = {
-	0.0f, 0.0f, 0.0f, 0.184f, 0.0f, 0.0f, 0.35f, 0.0f,
-	0.0f, 0.5f, 0.0f, 0.0f, 0.629f, 0.0f, 0.0f, 0.741f,
-	0.0f, 0.0f, 0.833f, 0.0f, 0.0f, 0.905f, 0.0f, 0.0f,
-	0.958f, 0.0f, 0.0f, 0.99f, 0.0f, 0.0f, 1.0f, 0.0f,
-	0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.01f, 0.0f, 0.0f,
-	0.027f, 0.0f, 0.0f, 0.064f, 0.0f, 0.0f, 0.121f, 0.0f,
-	0.0f, 0.199f, 0.0f, 0.0f, 0.301f, 0.0f, 0.0f, 0.43f,
-	0.0f, 0.0f, 0.588f, 0.0f, 0.0f, 0.777f, 0.0f, 0.0f,
-	1.0f, 0.0f, 0.0f
+float g_unusedEaseOutPoints[11][3] = {
+	{ 0.0f, 0.0f, 0.0f }, { 0.184f, 0.0f, 0.0f }, { 0.35f, 0.0f, 0.0f }, { 0.5f, 0.0f, 0.0f },
+	{ 0.629f, 0.0f, 0.0f }, { 0.741f, 0.0f, 0.0f }, { 0.833f, 0.0f, 0.0f }, { 0.905f, 0.0f, 0.0f },
+	{ 0.958f, 0.0f, 0.0f }, { 0.99f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }
+};
+
+// Address: 0x0020E858
+float g_unusedEaseInPoints[11][3] = {
+	{ 0.0f, 0.0f, 0.0f }, { 0.01f, 0.0f, 0.0f }, { 0.027f, 0.0f, 0.0f }, { 0.064f, 0.0f, 0.0f },
+	{ 0.121f, 0.0f, 0.0f }, { 0.199f, 0.0f, 0.0f }, { 0.301f, 0.0f, 0.0f }, { 0.43f, 0.0f, 0.0f },
+	{ 0.588f, 0.0f, 0.0f }, { 0.777f, 0.0f, 0.0f }, { 1.0f, 0.0f, 0.0f }
 };
 
 // Address: 0x0020E8DC
@@ -1342,4 +1344,3 @@ UINT g_partModel1Variants[4] = {
 UINT g_partModel2Variants[4] = {
 	9, 0xa, 0xb, 0xc
 };
-

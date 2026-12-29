@@ -8,8 +8,6 @@ The ADX stream manager: music, voice lines and effects on CRI ADX streams.
 #include "../Core/FRNG.hpp"
 #include "../Files/Language.hpp"
 
-extern ePLAYERCHARID g_portraitCharIds[24];
-extern char ** charNames[5];
 
 // Address: 0x00115FC0
 // Status: matching

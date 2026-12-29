@@ -69,11 +69,6 @@ struct EnemyModelFile {
 #include "../Event/EventData.hpp"
 #include "../Event/EventMapping.hpp"
 #include "Language.hpp"
-struct FileSection * CopyEffectRecords(struct FileSection * file, struct EffectRecord * record);
-void AssignEffectTextures(struct EffectRecord * records, struct FileSection * file);
-void CreateEffectModels(struct EffectRecord * records, struct FileSection * file);
-void BindEffectModels(struct EffectRecord * records, struct FileSection * file);
-void BindEffectSprites(struct EffectRecord * records, struct FileSection * file);
 
 // The initializers of the enemies (the table at 0x001EC370) set modelFlags to a flags table (one per enemy: the
 // flags of each of its models, see ParseEnemyDat)

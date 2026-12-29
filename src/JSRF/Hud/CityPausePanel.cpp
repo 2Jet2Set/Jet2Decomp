@@ -178,9 +178,9 @@ CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG Act
         this->corners = NULL;
         this->heldSoulsSprite = NULL;
         this->soulCountSprite = NULL;
-        this->position.x = g_spriteOrigin.x;
-        this->position.y = g_spriteOrigin.y;
-        this->position.z = g_spriteOrigin.z;
+        this->position.x = g_spriteOrigins[1][0].x;
+        this->position.y = g_spriteOrigins[1][0].y;
+        this->position.z = g_spriteOrigins[1][0].z;
         this->unused_0x1A8 = 0;
         this->unused_0x1AC = 0;
         this->selection = owner->GetPageSelection(0);

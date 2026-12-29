@@ -41,9 +41,9 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 		strcpy(this->message, whichIsChosen[g_Language.Get()]);
 	}
 	this->alpha = 0.0f;
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->state = 0;
 	this->unused_0x80 = 0;
 	*this->done = 0;
@@ -457,4 +457,3 @@ char * whichIsChosen[5] = {
 	"Which is chosen?(Ger)",
 	"Which is chosen?(Esp)"
 };
-

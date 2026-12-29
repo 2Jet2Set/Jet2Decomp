@@ -2,36 +2,23 @@
 #ifndef EFFECTANDSTAGEOBJFILES_HPP
 #define EFFECTANDSTAGEOBJFILES_HPP
 #include "FileManager.hpp"
+#include "../Effect/ParticleParams.hpp"
 
-// The file copies the first 0x66C bytes verbatim; the last word links copies.
-struct EffectRecord {
-	BYTE pad_0x00[0x5F4];
-	int secondBuffer;
-	int stage1Textured;
-	BYTE pad_0x5FC[0x64C - 0x5FC];
-	UINT textureIndex;
-	UINT modelIndex;
-	DWORD unused_0x654;
-	DWORD texture;
-	CModel * model;
-	void * sprites;
-	DWORD unused_0x664;
-	EffectRecord * next;
-};
 struct EffectFileState {
 	DWORD textures[2];
 	void * file;
 	BOOL loaded;
 };
+// The records of an effect, linked by ParticleParams::next
 struct EffectRecordList {
-	EffectRecord * records;
-	UINT references;
+	ParticleParams * records;
+	UINT             references; // files loaded that hold the effect
 };
 struct EffectKind {
 	int recordIndex;
 	int secondRecordIndex;
-	EffectRecord * settings;
-	EffectRecord * endSettings;
+	ParticleParams * settings;
+	ParticleParams * endSettings;
 	DWORD unused_0x10[2];
 	float radius;     // of the sphere a system of the kind is culled by
 	DWORD flags;
@@ -47,11 +34,11 @@ extern char g_effectPathBuffer[260];
 extern int g_effectReadState;
 extern EffectKind g_effectKinds[133];
 
-struct FileSection * CopyEffectRecords(struct FileSection * file, struct EffectRecord * record);
-void AssignEffectTextures(struct EffectRecord * records, struct FileSection * file);
-void CreateEffectModels(struct EffectRecord * records, struct FileSection * file);
-void BindEffectModels(EffectRecord * records, FileSection * file);
-void BindEffectSprites(EffectRecord * records, FileSection * file);
+struct FileSection * CopyEffectRecords(struct FileSection * file, ParticleParams * record);
+void AssignEffectTextures(ParticleParams * records, struct FileSection * file);
+void CreateEffectModels(ParticleParams * records, struct FileSection * file);
+void BindEffectModels(ParticleParams * records, FileSection * file);
+void BindEffectAnimations(ParticleParams * records, FileSection * file);
 char * EffectFilePath(int id, int kind);
 void LoadEffects(int id, void ** buf);
 void RetainEffectBin(int id, void ** buf);

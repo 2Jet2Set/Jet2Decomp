@@ -19,17 +19,13 @@ struct HudCell {
 	float       width;
 	float       height;
 };
-extern HudCell g_hudCells[];
+extern HudCell g_hudCells[6];
 
 // Where the window of each camera layout sits: x, y and a third value per (player + 4 * cameras
 // allocated), 12 bytes each
-extern float g_gaugeLayoutOffsets[][3];
-// Offsets and sizes by the slot of the window (8 bytes each)
-extern float g_gaugeOffsets[][2];
-extern float g_gaugeSizes[][2];
-// Glyphs of the frame of the gauge by slot; the fill scale by character
-extern HudGlyph g_hudGlyphs[];
-extern float g_gaugeWidthScales[];
+extern float g_gaugeLayoutOffsets[20][3];
+// The fill scale by character
+extern float g_gaugeWidthScales[24];
 
 struct CStaminaGauge : CActBase {
 	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 4)
@@ -42,7 +38,7 @@ struct CStaminaGauge : CActBase {
 	float           valueAtStart;            // the value at the start
 	DWORD           unused_0x2A0;
 	int             player;         // 0x2A4, the owner's viewport (CMissionWindow::GetViewportIndex)
-	int             slot;           // 0x2A8, 0 or 12 with more than one camera: the row of the offset tables
+	int             slot;           // 0x2A8, 0 or 12 with more than one camera: from eHUDGLYPH_GAUGE on
 	int             cell;           // 0x2AC, 0 or 3: the first row of the table of parts
 	UINT            ticks;          // 0x2B0, number of tick marks: 46, 30 with more than one camera
 	eACTID          ownerId;        // 0x2B4, constructor argument 4

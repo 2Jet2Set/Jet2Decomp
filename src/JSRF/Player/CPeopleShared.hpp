@@ -12,16 +12,10 @@ are and the directions they face. A single instance (the pointer at
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "../Effect/LightStack.hpp"
+#include "../Actor/CMissionObject.hpp" // Angles
 
 struct CModel;
 struct Motion;
-
-// Three angles of a player (CPlayer::angleX, angleY, angleZ)
-struct PlayerAngles {
-	int x;
-	int y;
-	int z;
-};
 
 // The destructor is the only virtual function: the vtable has one slot
 struct CPeopleShared {
@@ -29,7 +23,7 @@ struct CPeopleShared {
 	UINT             count;         // 0x04, players found
 	D3DVECTOR        positions[4];  // 0x08
 	float            speeds[4];     // 0x38, the speeds of the players
-	PlayerAngles angles[4];     // 0x48
+	Angles           angles[4];     // 0x48
 	float            directions[4][4]; // 0x78, (0, 0, 1) turned by the angles
 	int              shadowAngle;   // 0xB8, heading the shadows of the people fall in
 	FRNG             random;        // 0xBC, seeded with 0x7B

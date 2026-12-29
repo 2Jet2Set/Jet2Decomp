@@ -9,7 +9,7 @@ object (0xD4).
 #ifndef CMANIKIN_HPP
 #define CMANIKIN_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // EnemyModel, ColliderResult, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // ColliderResult, AddMapObject
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, TagData
@@ -21,14 +21,6 @@ object (0xD4).
 
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_MANIKIN, 0, 0) returns: the models at 0x00 and
-// the table of the animations at 0x18
-struct ManikinFile {
-	EnemyModel * *  models;      // 0x00
-	BYTE                   pad_0x04[0x14];
-	Motion * *              animations;  // 0x18
-};
 
 struct CManikin : CMissionComponent {
 	CMissionObject *      owner; // 0x04
@@ -45,7 +37,7 @@ struct CManikin : CMissionComponent {
 	D3DVECTOR           velocity;    // 0x40
 	int                 point;       // 0x4C
 	float               distance;    // 0x50, the distance from the mission object to the component (LateUpdate)
-	EnemyModel * model;       // 0x54
+	CLayeredModel * model;       // 0x54
 	Motion * *           animations;  // 0x58
 	Motion *             clip;        // 0x5C
 	float               frame;       // 0x60

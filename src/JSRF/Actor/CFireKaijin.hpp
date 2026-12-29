@@ -8,7 +8,7 @@ follows a list of points, derived from the abstract base CMissionComponent.
 #define CFIREKAIJIN_HPP
 
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CollisionQuery
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
+#include "CSquadEnemy.hpp" // PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "CFlameJet.hpp" // CFlameJet
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
@@ -27,13 +27,6 @@ struct RoutePoint {
 	float       length;   // 0x0C, the distance to the next point
 	UINT        targetCount;   // 0x10, how many places the flame is aimed at from the stop
 	D3DVECTOR * targets;    // 0x14, the places of the stop
-};
-
-// What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_FIREKAIJIN, 0, 0) returns
-struct RouteFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
 };
 
 struct CFireKaijin;
@@ -67,10 +60,10 @@ struct CFireKaijin : CMissionComponent {
 	int                 flameAction;    // 0x98, -1 for none
 	int                 effectHandle;    // 0x9C
 	int                 flameOn;    // 0xA0
-	EnemyModel * * models;    // 0xA4
-	EnemyModel * shadowModel; // 0xA8, NULL for none
+	CModel ** models;    // 0xA4
+	CModel * shadowModel; // 0xA8, NULL for none
 	int                 index;       // 0xAC, the model that the file's animations use
-	AnimationTable *      file;        // 0xB0
+	Motion **       animations;        // 0xB0
 	Motion *             animation;   // 0xB4
 	Motion *              blend;       // 0xB8, a second animation or pose to blend with, NULL for none
 	Motion *             overlay1;    // 0xBC, NULL for none

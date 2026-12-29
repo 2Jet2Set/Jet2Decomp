@@ -10,17 +10,7 @@ abstract CMissionComponent. Its factory also makes the state machine CTrainMachi
 #ifndef CTRAIN_HPP
 #define CTRAIN_HPP
 
-#include "CTank.hpp" // CMissionComponent, g_missionPlayer, g_missionGeometry, EnemyModel, AnimationTable, ColliderSphereQuery, ObjectCollisionEntry
-
-// What the object reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0)
-// returns
-struct TrainFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
-	BYTE                   pad_0x1C[4];
-	CollisionTreeNode * *               collisions;   // 0x20
-};
+#include "CTank.hpp" // CMissionComponent, g_missionPlayer, g_missionGeometry, ColliderSphereQuery, ObjectCollisionEntry
 
 struct CTrain : CMissionComponent {
 	CMissionObject *           owner; // 0x04
@@ -31,10 +21,10 @@ struct CTrain : CMissionComponent {
 	int trailEffects[4];   // 0x54
 	int tagEffects[4];   // 0x64
 	int                      trailStopped;      // 0x74
-	EnemyModel *           model;         // 0x78
-	EnemyModel *           model2;        // 0x7C
-	EnemyModel *           wreckModel;    // 0x80, posed instead of model2 once the owner is beaten
-	AnimationTable *           animations;    // 0x84
+	CModel *           model;         // 0x78
+	CPaintModel *           model2;        // 0x7C
+	CPaintModel *           wreckModel;    // 0x80, posed instead of model2 once the owner is beaten
+	Motion **            animations;    // 0x84
 	Motion *                  clips[4];      // 0x88
 	Motion *                  gunClips[2];   // 0x98
 	Motion *                  secondGunClips[2]; // 0xA0

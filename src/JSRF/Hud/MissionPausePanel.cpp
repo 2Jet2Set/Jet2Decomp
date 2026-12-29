@@ -24,9 +24,9 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->introSprite = NULL;
         this->introAnim = NULL;
         this->introFrame = 0.0f;
-        this->position.x = g_spriteOrigin.x;
-        this->position.y = g_spriteOrigin.y;
-        this->position.z = g_spriteOrigin.z;
+        this->position.x = g_spriteOrigins[1][0].x;
+        this->position.y = g_spriteOrigins[1][0].y;
+        this->position.z = g_spriteOrigins[1][0].z;
         this->unused_0x190 = 0;
         this->unused_0x194 = 0;
         this->selection = owner->GetPageSelection(0);

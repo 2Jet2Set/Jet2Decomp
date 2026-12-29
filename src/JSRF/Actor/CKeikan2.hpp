@@ -7,7 +7,7 @@ factory 0x000E32C0 makes for a mission object, derived from CSquadEnemy.
 #ifndef CKEIKAN2_HPP
 #define CKEIKAN2_HPP
 
-#include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
+#include "CSquadEnemy.hpp" // CSquadEnemy
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"

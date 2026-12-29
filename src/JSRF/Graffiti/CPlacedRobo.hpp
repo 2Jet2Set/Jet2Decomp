@@ -13,16 +13,6 @@ object CPlacedRobo (vtable 0x001CEF20, 0x378 bytes), which the factory
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0) returns: the models at 0x00,
-// the table of the animations at 0x18 and the collision objects at 0x20
-struct PlacedRoboFile {
-	CModel * *   models;         // 0x00
-	BYTE           pad_0x04[0x14];
-	AnimationTable * animation;    // 0x18
-	BYTE           pad_0x1C[4];
-	CollisionTreeNode * *       collisions;   // 0x20
-};
-
 // What the factory reads of the record of a mission object: a count and the
 // entries that it hands to the members
 struct PlacedRoboRecords {
@@ -42,7 +32,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	UINT                     column;      // 0x138, 0 to 2
 	CModel * *             models;           // 0x13C
 	CModel *               model;            // 0x140
-	AnimationTable *           file;           // 0x144
+	Motion **            animations;           // 0x144
 	Motion *                  animation;      // 0x148
 	Motion *                  animation2;     // 0x14C, 0 for none
 	Motion *                   pose;           // 0x150

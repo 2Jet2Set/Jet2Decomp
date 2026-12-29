@@ -7,26 +7,18 @@ plays two animations and is drawn with the parts of its model posed.
 #ifndef CTOWER_HPP
 #define CTOWER_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // EnemyModel, AnimationTable, CEffectManager, Angles
+#include "../Actor/CSquadEnemy.hpp" // CEffectManager, Angles
 #include "../Graffiti/RoboBomb.hpp" // RotateCoord
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "CBarricade.hpp" // PlacementRecord, PlacementList
 
-// What the action reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_TOWER, 0, 0)
-// returns: the models at 0x00 and the table of the animations at 0x18
-struct TowerFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
-};
-
 struct CTower : CActBase {
 	D3DVECTOR               position;    // 0x44
 	Angles              angles;      // 0x50
-	EnemyModel * *   models;      // 0x5C
+	CModel **   models;      // 0x5C
 	float                   light;       // 0x60, from LightStack::LightValue
-	AnimationTable *          animations;  // 0x64
+	Motion **           animations;  // 0x64
 	float                   frames[2];   // 0x68
 	int                     effects[2];  // 0x70, handles of CEffectManager::CreateEffect
 

@@ -9,7 +9,8 @@ files, type 10), faded in, pulsed and faded out by a state machine.
 
 #include "../Hud/CTargetMarker.hpp"   // CMissionWindow, and the models (CModel)
 
-extern float g_textRowPositions[45][2];
+// Where the pictures sit by (player + 4 * cameras allocated)
+extern float g_itemPictureOffsets[20][3];
 
 struct CItemPicture : CActBase {
 	CModel *  models[12];    // 0x44, FileGet(10, 0, 1, n): the models 0x41, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x3D, 0x45 (0x64), 0x46 (0x68), 0x3B (0x6C), 0x47 (0x70)

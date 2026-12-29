@@ -19,16 +19,8 @@ test runs are done. The class is in CStageScores.hpp.
 #include "../Menu/CRoboyMenuFull.hpp"
 
 #include "../Menu/CBestScoreRow.hpp"
+#include "../SharedTables.hpp"
 
-// The stage number to the id of the stage (0x0021C098), the character that a stage unlocks (0x0021C1FC)
-// and the tags that come with some characters
-extern int g_iStageIndexToId[24];
-extern int g_iStageToCharIdArrayIndex[14];
-extern UINT tagIdsPoisonJam[5];
-extern UINT tagIdsImmortals[5];
-extern UINT tagIdsZeroBeat[5];
-extern char ** stageNames[5];
-extern ePLAYERCHARID g_portraitCharIds[24];
 extern UINT g_activeController;
 void showCharacterJoinMessage(int character, int controller);
 

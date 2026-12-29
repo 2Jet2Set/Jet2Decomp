@@ -10,7 +10,6 @@
 #include "CTextRenderer.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
-extern char ** charNames[5];
 UINT PlayerFlagCount(UINT playerIndex);
 void FillTextGlyph(char * str, struct TextGlyph * out);
 extern D3DRECT g_resultViewports[];
@@ -162,4 +161,3 @@ float g_resultDigitX[2] = {400.0f,426.0f};
 
 // Address: 0x00221754
 float g_resultRowY[4] = {200.0f,240.0f,280.0f,320.0f};
-

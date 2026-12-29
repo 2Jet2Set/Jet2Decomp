@@ -12,12 +12,7 @@ numbers; the quad object and the tables are those of CRacePlace.
 #include "CRacePlace.hpp"   // the quad object and the glyph tables
 
 // Where the glyphs of the four digits are put (x, and a y that nothing reads)
-extern HudGlyph g_tricksLabelGlyph;
-extern float g_trickDigitPositions[][2];
-extern HudGlyph g_lapAndPlaceGlyphs[];
-extern float g_labelFrameWidth;
-extern float g_labelFrameHeight;
-extern float g_textRowPositions[45][2];
+extern float g_trickDigitPositions[4][2];
 
 struct CTrickCounter : CActBase {
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24

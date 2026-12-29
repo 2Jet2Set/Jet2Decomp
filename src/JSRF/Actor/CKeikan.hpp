@@ -7,7 +7,7 @@ factory 0x000E1E40 makes for a mission object, derived from CSquadEnemy.
 #ifndef CKEIKAN_HPP
 #define CKEIKAN_HPP
 
-#include "CSquadEnemy.hpp" // CSquadEnemy, EnemyModel, AnimationTable
+#include "CSquadEnemy.hpp" // CSquadEnemy
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams
 #include "../Files/EnemyFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"

@@ -8,7 +8,7 @@ CMissile (vtable 0x001CEDA0, 0x5B0 bytes), a missile that flies straight and the
 #define MISSILE_HPP
 
 #include <string.h>
-#include "CSquadEnemy.hpp" // EnemyModel, CModel
+#include "CSquadEnemy.hpp" // CModel
 #include "../Files/EnemyFile.hpp"
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd
 #include "../Mission/MissionObjectManager.hpp" // g_missionPlayer, g_missionGeometry

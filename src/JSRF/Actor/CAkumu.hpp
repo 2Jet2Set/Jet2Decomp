@@ -13,7 +13,7 @@ abstract base CMissionComponent. The offsets of the fields come from the states.
 #include "../Effect/CLensFlare.hpp"  // CModel
 #include "../Player/CPlayer.hpp"  // ColliderSphereQuery, CClothGrid, CPlayer
 #include "../Stage/CFallingStageObjects.hpp"  // ColliderResult
-#include "CSquadEnemy.hpp"  // EnemyModel, AddMapObject, PoseTreeAtTime, FreeAnimation
+#include "CSquadEnemy.hpp"  // AddMapObject, PoseTreeAtTime, FreeAnimation
 #include "../Player/Motion.hpp"
 #include "CExpandingBlast.hpp"  // MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
 #include "../Stage/CPointRegistry.hpp"  // DistanceXZ
@@ -62,7 +62,7 @@ struct CAkumu : CMissionComponent {
 	CModel *          face;                    // 0x5C, one of parts 4-7, chosen by the animation state
 	CClothGrid *   cloth1;                 // 0x60
 	CClothGrid *   cloth2;                 // 0x64
-	AnimationTable *     animation;   // 0x68
+	Motion **      animations;   // 0x68
 	Motion *             currentAnimation;     // 0x6C
 	Motion *      blend;     // 0x70, a second animation to blend with, NULL for none
 	Motion *      overlay;   // 0x74

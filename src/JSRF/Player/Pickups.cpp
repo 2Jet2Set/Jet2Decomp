@@ -661,9 +661,9 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->drawAngleX);
-	RotateZ(player->drawAngleZ);
-	RotateY(player->drawAngleY + 0x8000);
+	RotateX(player->drawAngles[0]);
+	RotateZ(player->drawAngles[2]);
+	RotateY(player->drawAngles[1] + 0x8000);
 
 	void * file = this->m_lpvMiscFile;
 	in.position.x  = 0.0f;

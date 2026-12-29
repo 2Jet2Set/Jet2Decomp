@@ -32,7 +32,7 @@ struct PeoplePathRecord {
 	BYTE        playLandingFirst;
 	BYTE        count;     // 0x03, points of the path
 	D3DVECTOR * path;      // 0x04
-	PlayerAngles angles; // 0x08
+	Angles      angles;    // 0x08
 };
 
 // Tables of the effects (0x00215E90: a sound per kind; 0x00216008: a speed
@@ -48,7 +48,7 @@ struct PeopleSpeed {
 	float speed;
 	DWORD unused_0x04;
 };
-extern PeopleSpeed g_peopleSpeeds[];
+extern PeopleSpeed g_peopleSpeeds[40];
 
 // Cdecl helpers of the sound queue (IsSoundOfBankPlaying tells whether the sound
 // id of the bank index is playing)
@@ -79,7 +79,7 @@ struct CPeople {
 
 	D3DVECTOR        position;      // 0x04
 	D3DVECTOR        target;        // 0x10, where the object goes
-	PlayerAngles angles;        // 0x1C
+	Angles           angles;        // 0x1C
 	float            speed;         // 0x28
 	float            vy;            // 0x2C
 	UINT             flags;         // 0x30

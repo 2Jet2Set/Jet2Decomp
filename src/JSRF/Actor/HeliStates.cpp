@@ -99,7 +99,7 @@ void CHeli::UpdateContacts() {
 // State 2: when the object has turned to the start of the animation of the point, it starts it (state 3).
 void CHeli::Patrol() {
 	if (this->TurnToStartHeading()) {
-		this->pointAnimation = this->animations->entries[this->nearest + this->pointIndex * 2];
+		this->pointAnimation = this->animations[5 + this->nearest + this->pointIndex * 2];
 		this->animationFrame = 0.0f;
 		this->owner->flags |= 0x1000000;
 		this->state = 3;

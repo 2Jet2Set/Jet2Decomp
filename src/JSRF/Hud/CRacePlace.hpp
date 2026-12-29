@@ -18,20 +18,13 @@ g_drawFactory makes, and the tables of glyph coordinates.
 extern BOOL g_alphaBlendEnabled;
 
 #include "HudQuad.hpp"
-
-#include "HudGlyph.hpp"
-extern HudGlyph g_hudLargeDigitGlyphs[];
-extern HudGlyph g_lapAndPlaceGlyphs[];
-extern HudGlyph g_hudDigitGlyphs[];
+#include "HudLayout.hpp"
 
 // Where the window of each camera layout sits: x and y of the origin per
 // (player + 4 * cameras allocated), 12 bytes each
 extern float g_placeDigitX;
 extern float g_placeDigitY;
-extern float g_placeLayoutOffsets[][3];
-// Offsets by the camera layout (8 bytes each)
-extern float g_labelOffsets[][2];
-extern float g_labelSizes[][2];
+extern float g_placeLayoutOffsets[20][3];
 
 struct CRacePlace : CActBase {
 	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 3)

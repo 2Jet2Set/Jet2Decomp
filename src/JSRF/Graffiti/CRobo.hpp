@@ -8,7 +8,7 @@ and a helper object, derived from CMissionComponent.
 #ifndef CROBO_HPP
 #define CROBO_HPP
 
-#include "../Actor/CSquadEnemy.hpp" // EnemyModel, ColliderResult, AddMapObject
+#include "../Actor/CSquadEnemy.hpp" // ColliderResult, AddMapObject
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
@@ -41,16 +41,6 @@ struct CRoboBase {
 	UINT CountPaintedTags(UINT * flags);
 	void SetModelPaint(CModel * model);
 	void DrawTags(CModel * model);
-};
-
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0) returns: the models at 0x00,
-// the table of the animations at 0x18 and the collisions at 0x20
-struct RoboFile {
-	CModel * *  models;         // 0x00
-	BYTE          pad_0x04[0x14];
-	Motion * * animations;  // 0x18
-	BYTE          pad_0x1C[4];
-	CollisionTreeNode * *      collisions;   // 0x20
 };
 
 // The fields from 0x04 to 0x2F. The component derives from CMissionComponent, from

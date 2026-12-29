@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/data_0021C9E0.cpp
-Data only: the trick name tables (air, grind, invert) and what lies among them, in one object behind data_0021B950: its strings
+Data only: the trick name tables (air, grind, invert) and what lies among them, in one object behind SharedTables: its strings
 follow that object's in .rdata.
 */
 
@@ -845,4 +845,3 @@ char ** invertTrickNames[5] = {
 	g_invertTrickNamesGerman,
 	g_invertTrickNamesSpanish
 };
-

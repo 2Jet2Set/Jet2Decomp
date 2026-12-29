@@ -363,9 +363,9 @@ void PlayerCamera::PlaceBehindPlayer(D3DVECTOR * eye, D3DVECTOR * target) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
-	RotateY(player->angleY);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
+	RotateY(player->angles[1]);
 	PushMatrix();
 	Translate(0.0f, 14.0f, 0.0f);
 	TransformVertex(&target->x, NULL);
@@ -422,8 +422,8 @@ void PlayerCamera::ChaseCameraKeepDistance(D3DVECTOR * eye, D3DVECTOR * target) 
 	offset.z = 0.0f;
 	PushMatrix();
 	Translate(player->position.x, baseY, player->position.z);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
 	TransformVertex(&out.x, &offset.x);
 	PopMatrix();
 	eye->x = newEye.x;
@@ -439,8 +439,8 @@ void PlayerCamera::ChaseCameraKeepDistance(D3DVECTOR * eye, D3DVECTOR * target) 
 	offset.z = 0.0f;
 	PushMatrix();
 	Translate(player->position.x, baseY, player->position.z);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
 	TransformVertex(&out.x, &offset.x);
 	PopMatrix();
 	target->x = newTarget.x;
@@ -478,9 +478,9 @@ void PlayerCamera::GrindCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 			angle = TurnAngle(angle, to, 0x222);
 		}
 	} else {
-		RotateX(player->angleX);
-		RotateZ(player->angleZ);
-		RotateY(player->angleY + 0x8000);
+		RotateX(player->angles[0]);
+		RotateZ(player->angles[2]);
+		RotateY(player->angles[1] + 0x8000);
 		TransformVertex(&behind.x, &g_grindEyeOffset.x);
 		TransformVertex(&target->x, &g_playerTargetOffset.x);
 		angle = ATan(this->pos.x - target->x, this->pos.z - target->z);
@@ -518,9 +518,9 @@ void PlayerCamera::WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 	D3DVECTOR behind;
 	PushMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
-	RotateY(player->angleY + 0x8000);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
+	RotateY(player->angles[1] + 0x8000);
 	TransformVertex(&behind.x, &offset.x);
 	TransformVertex(&target->x, &g_playerTargetOffset.x);
 	PopMatrix();
@@ -556,9 +556,9 @@ void PlayerCamera::ExecCutscene() {
 	CameraBlock out;
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->drawAngleX);
-	RotateZ(player->drawAngleZ);
-	RotateY(player->drawAngleY + 0x8000);
+	RotateX(player->drawAngles[0]);
+	RotateZ(player->drawAngles[2]);
+	RotateY(player->drawAngles[1] + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -567,10 +567,10 @@ void PlayerCamera::ExecCutscene() {
 	in.target.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->cameraAnimations[this->animationIndex + 2];
+	CameraAnim * file = player->cameraAnimations[this->animationIndex + 2];
 	if (file != NULL) {
-		SampleCameraAnim(&in, (CameraAnim *)file, (float)floor(this->animationFrame), &out);
-		if (AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.2f, 1)) {
+		SampleCameraAnim(&in, file, (float)floor(this->animationFrame), &out);
+		if (AdvanceFrame(file, &this->animationFrame, 1.2f, 1)) {
 			player->cameraMode = CAMMODE_DEFAULT;
 		}
 	} else {
@@ -597,9 +597,9 @@ void PlayerCamera::ExecVictory() {
 	CameraBlock out;
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->drawAngleX);
-	RotateZ(player->drawAngleZ);
-	RotateY(player->drawAngleY + 0x8000);
+	RotateX(player->drawAngles[0]);
+	RotateZ(player->drawAngles[2]);
+	RotateY(player->drawAngles[1] + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -608,10 +608,10 @@ void PlayerCamera::ExecVictory() {
 	in.target.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->cameraAnimations[0];
+	CameraAnim * file = player->cameraAnimations[0];
 	if (file != NULL) {
-		SampleCameraAnim(&in, (CameraAnim *)file, this->animationFrame, &out);
-		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
+		SampleCameraAnim(&in, file, this->animationFrame, &out);
+		AdvanceFrame(file, &this->animationFrame, 1.0f, 1);
 	} else {
 		out = in;
 		player->cameraMode = CAMMODE_DEFAULT;
@@ -636,9 +636,9 @@ void PlayerCamera::ExecGameOver() {
 	CameraBlock out;
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->drawAngleX);
-	RotateZ(player->drawAngleZ);
-	RotateY(player->drawAngleY + 0x8000);
+	RotateX(player->drawAngles[0]);
+	RotateZ(player->drawAngles[2]);
+	RotateY(player->drawAngles[1] + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -647,10 +647,10 @@ void PlayerCamera::ExecGameOver() {
 	in.target.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->cameraAnimations[1];
+	CameraAnim * file = player->cameraAnimations[1];
 	if (file != NULL) {
-		SampleCameraAnim(&in, (CameraAnim *)file, this->animationFrame, &out);
-		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
+		SampleCameraAnim(&in, file, this->animationFrame, &out);
+		AdvanceFrame(file, &this->animationFrame, 1.0f, 1);
 	} else {
 		out = in;
 		player->cameraMode = CAMMODE_DEFAULT;
@@ -677,8 +677,8 @@ void PlayerCamera::EnterHalfpipeAir() {
 	D3DVECTOR to;
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
 	RotateY(player->halfpipeAirYaws[1] + 0x8000);
 	TransformVertex(&p.x, &g_halfpipeAirEyeOffset.x);
 	PopMatrix();
@@ -714,8 +714,8 @@ void PlayerCamera::UpdateHalfpipeAir() {
 	float height = (this->halfpipeAirHeightTo - this->halfpipeAirHeightFrom) * tHeight + this->halfpipeAirHeightFrom;
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
 	TransformVertex(&this->finalTarget.x, &g_halfpipeAirTargetOffset.x);
 	PopMatrix();
 	D3DVECTOR base;
@@ -922,9 +922,9 @@ void PlayerCamera::EnterFirstPerson() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	PushIdentityMatrix();
 	TranslateCoord(&player->position.x);
-	RotateX(player->angleX);
-	RotateZ(player->angleZ);
-	RotateY(player->angleY);
+	RotateX(player->angles[0]);
+	RotateZ(player->angles[2]);
+	RotateY(player->angles[1]);
 	Translate(0.0f, 14.0f, 0.0f);
 	TransformVertex(&this->finalTarget.x, NULL);
 	PopMatrix();

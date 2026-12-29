@@ -15,20 +15,13 @@ static ColliderSpherePart g_ribbonBodyPart = { { 0.0f, 2.0f, 0.0f, 2.0f }, { 0.0
 // Address: 0x0021B23C
 static ColliderSphere g_ribbonBody = { &g_ribbonBodyPart, 1, { 0.0f, 2.0f, 0.0f, 2.0f } };
 
-// What the ribbon reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0) returns
-struct RibbonFile {
-	CModel * *   models;         // 0x00
-	BYTE           pad_0x04[0x14];
-	AnimationTable * animation;    // 0x18
-};
-
 // Address: 0x000F37B0
 // Status: matching
 CRibbon::CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * firstPoint)
 	: CActBase(lpParent, ActID, Flags) {
-	RibbonFile * file = (RibbonFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0);
 	this->model = file->models[2];
-	this->animation = file->animation->entries[0x12];
+	this->animation = file->animations[0x12];
 	this->frame = 0.0f;
 	if (firstPoint != NULL) {
 		this->points[0] = *firstPoint;

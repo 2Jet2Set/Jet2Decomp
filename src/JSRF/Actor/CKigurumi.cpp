@@ -200,11 +200,11 @@ extern SquadEnemyState g_kigurumiAnimationStateTable[];
 CKigurumi::CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
-	this->model = (EnemyModel *)file->models[0];
-	this->file = (AnimationTable *)file->animations;
+	this->model = (CLayeredModel *)file->models[0];
+	this->animations = file->animations;
 	this->animationPhase = 0;
 	this->animation_state = this->lastAnimationState = 6;
-	this->animation = this->file->entries[15];
+	this->animation = this->animations[15];
 	this->secondFrame = 0.0f;
 	this->frame = 0.0f;
 	this->overlayFrame = 0.0f;
@@ -215,9 +215,9 @@ CKigurumi::CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->typeFlags = g_kigurumiTypeFlags;
 	this->states = g_kigurumiStateTable;
 	this->animationStates = g_kigurumiAnimationStateTable;
-	this->pose1 = NewAnimation(this->file->entries[0], 1);
-	this->pose2 = NewAnimation(this->file->entries[0], 1);
-	this->blendPose = NewAnimation(this->file->entries[0], 1);
+	this->pose1 = NewAnimation(this->animations[0], 1);
+	this->pose2 = NewAnimation(this->animations[0], 1);
+	this->blendPose = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->model->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->bodyQuery.collider = g_collisionManager.createColliderSphere(&g_kigurumiCollider);
 	this->colliderTemplate = &g_kigurumiCollider;
@@ -312,7 +312,7 @@ void CKigurumi::HandleContacts() {
 			TransformVertex(&forward.x, NULL);
 			SpawnKigurumiPiece(0, &forward, &this->direction, this->angles.y);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
-			this->model = (EnemyModel *)file->models[1];
+			this->model = (CLayeredModel *)file->models[1];
 			this->flags &= ~0x1000;
 			this->armour = 0;
 			this->owner->RunCallback(0x10, &forward);

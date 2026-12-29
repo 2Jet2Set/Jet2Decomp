@@ -9,7 +9,7 @@ manager, derived from CPointWalker.
 #define CTANK_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max
-#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, NewAnimation
+#include "CSquadEnemy.hpp" // NewAnimation
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "CArmKaijin.hpp"
@@ -25,15 +25,6 @@ manager, derived from CPointWalker.
 #include "../Player/Motion.hpp"
 
 int  __cdecl ATan(float a, float b);
-
-// What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_TANK, 0, 0) returns
-struct TankFile {
-	EnemyModel * *  models;       // 0x00
-	BYTE                   pad_0x04[0x14];
-	AnimationTable *         animations;   // 0x18
-	BYTE                   pad_0x1C[4];
-	CollisionTreeNode * *               collisions;   // 0x20
-};
 
 // The timings and the range of a kind of attack (0x20 bytes, g_tankCannonRecord and
 // g_tankShootRecord)
@@ -65,8 +56,8 @@ struct CTank : CPointWalker {
 	int                      swayAngle;       // 0xE8, the sway of the head
 	int                      swayStep;        // 0xEC, the step of the sway
 	int                      timer;           // 0xF0
-	EnemyModel * *    models;          // 0xF4
-	AnimationTable *           animations;      // 0xF8
+	CModel **    models;          // 0xF4
+	Motion **            animations;      // 0xF8
 	Motion *                   pose;            // 0xFC
 	float                    walkFrame;       // 0x100, the frame of the walk
 	BYTE                     pad_0x104[8];

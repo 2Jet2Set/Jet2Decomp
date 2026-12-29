@@ -7,9 +7,8 @@ of the characters.
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
+#include "../SharedTables.hpp"
 
-extern ePLAYERCHARID g_portraitCharIds[24];
-extern char ** charNames[5];
 
 extern float g_portraitPositions[24][3];
 
@@ -37,9 +36,9 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	this->position.x = g_spriteOrigin.x;
-	this->position.y = g_spriteOrigin.y;
-	this->position.z = g_spriteOrigin.z;
+	this->position.x = g_spriteOrigins[1][0].x;
+	this->position.y = g_spriteOrigins[1][0].y;
+	this->position.z = g_spriteOrigins[1][0].z;
 	this->state = 0;
 	this->unused_0xCC = 0;
 	this->frames[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
@@ -203,4 +202,3 @@ float g_portraitPositions[24][3] = {
 	{13.0f, -31.0f, -2.634386f}, {24.0f, -31.0f, -2.634386f}, {35.0f, -31.0f, -2.634386f}, {46.0f, -31.0f, -2.634386f},
 	{13.0f, -36.0f, -2.634386f}, {24.0f, -36.0f, -2.634386f}, {35.0f, -36.0f, -2.634386f}, {46.0f, -36.0f, -2.634386f},
 };
-

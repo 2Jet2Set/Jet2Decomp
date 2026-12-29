@@ -15,18 +15,9 @@ animation with a collision sphere and an object collision.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
+#include "../Files/EnemyFile.hpp"
 #include "../Actor/CMissionObject.hpp" // Angles
 
-
-// What the effect reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0)
-// returns
-struct BarricadeFile {
-	CModel * *  models;         // 0x00
-	BYTE          pad_0x04[0x14];
-	Motion * *     animations;   // 0x18
-	BYTE          pad_0x1C[4];
-	CollisionTreeNode * *      collisions;   // 0x20
-};
 
 // A placement of the effect or of a glow prop (0x1C bytes)
 struct PlacementRecord {

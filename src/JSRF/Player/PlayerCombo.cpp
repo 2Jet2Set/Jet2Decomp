@@ -51,9 +51,9 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		this->ballTarget = -1;
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1]);
 		vectors[1].x = 0.0f;
 		vectors[1].y = 0.0f;
 		vectors[1].z = 100.0f;
@@ -80,9 +80,9 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 		}
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1]);
 		InverseMatrix();
 		TransformVertex(&vectors[1].x, &vectors[0].x);
 		PopMatrix();
@@ -230,9 +230,9 @@ int CPlayer::PlaceMine() {
 	this->projectileTarget = -1;
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	D3DVECTOR offset;
 	D3DVECTOR behind;
 	offset.x = 0.0f;

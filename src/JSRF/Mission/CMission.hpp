@@ -37,9 +37,7 @@ struct PlayerStart {
 	DWORD     startFlags;
 	float     startSpeed; // speed at the start (ResetAtStart)
 	D3DVECTOR startPosition;
-	DWORD     startAngleX;
-	DWORD     startAngleY;
-	DWORD     startAngleZ;
+	int       startAngles[3];
 	DWORD     movementState;
 	DWORD     recordOffset;
 	DWORD *   inputRecord;
@@ -745,24 +743,6 @@ struct CCharacterSelect : CActBase {
 	int  IsSelectedAnimationDone();
 	void RebuildSlotTables(int slot);
 	void PlaceSelectedPlayer(int entry);
-};
-
-// Partial view of the player a player state's childActID names.
-// Layout: stand-in (a padded view cast over the player to reach its members)
-struct PreviewedPlayer : CActBase {
-	BYTE      pad_0x44[0xCA4 - 0x44];
-	float     origin[3];
-	BYTE      pad_0xCB0[0xCC8 - 0xCB0];
-	int       angles[3];  // 0xCC8, rotation about X, Y, Z
-	BYTE      pad_0xCD4[0xD04 - 0xCD4];
-	D3DVECTOR position;   // 0xD04
-	BYTE      pad_0xD10[0xE28 - 0xD10];
-	void *    cameraPath; // 0xE28, read by SampleCameraAnim (the character select preview)
-	BYTE      pad_0xE2C[0xEC8 - 0xE2C];
-	void *    cameraRegionActive; // non-null when the pose below is valid
-	UINT      cameraRegionMode; // how cameraRegionPosition relates to the position: 0 offset, 1 plane, 2 added
-	D3DVECTOR cameraRegionPosition;
-	BYTE      cameraRegionPlane[0x30]; // a TrianglePlane (RacePathManager.hpp)
 };
 
 struct CharPreviewTexture : CDrawBase {

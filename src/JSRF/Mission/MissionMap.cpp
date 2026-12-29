@@ -7,6 +7,7 @@
 #include "MissionMap.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Files.hpp"
+#include "../SharedTables.hpp"
 
 // Address: 0x00111DF0
 // Status: matching
@@ -249,11 +250,3 @@ void CMissionMap::SetState(int state) {
 // Status: matching
 // Symbol: ??_GCMissionMap@@UAEPAXI@Z
 // Compiler-generated scalar deleting destructor.
-
-extern D3DVECTOR g_stageCameraTargets[23];
-
-extern D3DVECTOR g_stageCameraPositions[23];
-
-extern D3DVECTOR g_stageCameraAngles[23];
-
-extern int g_stagePathCounts[48];

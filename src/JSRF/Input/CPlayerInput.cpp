@@ -449,9 +449,9 @@ void CPlayerInput::Exec0Default() {
 				this->playerMember->startPosition.x = player->teleporterMember->start.x;
 				this->playerMember->startPosition.y = player->teleporterMember->start.y;
 				this->playerMember->startPosition.z = player->teleporterMember->start.z;
-				this->playerMember->startAngleX = 0;
-				this->playerMember->startAngleY = xyToAngle(this->autoskateTarget.x - this->playerMember->startPosition.x, this->autoskateTarget.z - this->playerMember->startPosition.z);
-				this->playerMember->startAngleZ = 0;
+				this->playerMember->startAngles[0] = 0;
+				this->playerMember->startAngles[1] = xyToAngle(this->autoskateTarget.x - this->playerMember->startPosition.x, this->autoskateTarget.z - this->playerMember->startPosition.z);
+				this->playerMember->startAngles[2] = 0;
 				player->ResetAtStart(this->playerMember, this->willPlayVictoryDance);
 				player->teleported = 1;
 				player->teleportCameraPosition = player->teleporterMember->cameraPosition;
@@ -743,17 +743,17 @@ void CPlayerInput::Exec0Default() {
 			this->playerMember->startPosition.x = player->respawnPosition.x;
 			this->playerMember->startPosition.y = player->respawnPosition.y;
 			this->playerMember->startPosition.z = player->respawnPosition.z;
-			this->playerMember->startAngleX = player->respawnAngles[0];
-			this->playerMember->startAngleY = player->respawnAngles[1];
-			this->playerMember->startAngleZ = player->respawnAngles[2];
+			this->playerMember->startAngles[0] = player->respawnAngles[0];
+			this->playerMember->startAngles[1] = player->respawnAngles[1];
+			this->playerMember->startAngles[2] = player->respawnAngles[2];
 			break;
 		default:
 			this->playerMember->startPosition.x = player->position.x;
 			this->playerMember->startPosition.y = player->position.y;
 			this->playerMember->startPosition.z = player->position.z;
-			this->playerMember->startAngleX = player->angleX;
-			this->playerMember->startAngleY = player->angleY;
-			this->playerMember->startAngleZ = player->angleZ;
+			this->playerMember->startAngles[0] = player->angles[0];
+			this->playerMember->startAngles[1] = player->angles[1];
+			this->playerMember->startAngles[2] = player->angles[2];
 			break;
 		}
 		this->playerMember->movementState = 0;
@@ -816,14 +816,14 @@ void CPlayerInput::TurnTowards(D3DVECTOR * point, int state, int animation) {
 		D3DVECTOR d;
 		vDiff(&d, point, &player->position);
 		PushIdentityMatrix();
-		RotateX(player->angleX);
-		RotateZ(player->angleZ);
+		RotateX(player->angles[0]);
+		RotateZ(player->angles[2]);
 		TransposeMatrix();
 		TransformNormal(&local.x, &d.x);
 		PopMatrix();
 		player->talkAngle = ATan(local.x, local.z);
-		player->drawAngleX = player->angleX;
-		player->drawAngleZ = player->angleZ;
+		player->drawAngles[0] = player->angles[0];
+		player->drawAngles[2] = player->angles[2];
 		player->speedForwards = 0.0f;
 		player->verticalSpeed = 0.0f;
 	}

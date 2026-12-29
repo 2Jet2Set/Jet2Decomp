@@ -7,22 +7,12 @@ object CSwitch (vtable 0x001CEF68, 0xF0 bytes), which the factory
 #ifndef CSWITCH_HPP
 #define CSWITCH_HPP
 
-#include "CRobo.hpp" // ObjectCollisionEntry, CEffectManager, EnemyModel
+#include "CRobo.hpp" // ObjectCollisionEntry, CEffectManager
 #include "RoboBomb.hpp" // RotateCoord
 #include "../Stage/CSysTagManager.hpp" // TagData, TagMarkSource, g_lpTagManager
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
-
-// The file FileGet(eFILETYPE_ENEMY, eENEMY_SWITCH, 0, 0) returns: the models at 0x00,
-// the table of the animations at 0x18 and the collision objects at 0x20
-struct SwitchFile {
-	CModel * *   models;         // 0x00
-	BYTE           pad_0x04[0x14];
-	AnimationTable * animation;    // 0x18
-	BYTE           pad_0x1C[4];
-	CollisionTreeNode * *       collisions;   // 0x20
-};
 
 // An entry of the record of a mission object (0x1C bytes): where it stands,
 // how it faces and which kind it is (0, 1 or 2)
@@ -44,7 +34,7 @@ struct CSwitch : CActBase, CMissionMember {
 	int                      effect;      // 0xC0, a handle of CEffectManager::CreateEffect, -1 for none
 	UINT                     id;          // 0xC4, the index of the record, for the kind 2
 	CModel *               model;         // 0xC8
-	EnemyModel *      painted;     // 0xCC, the model once the tag is painted
+	CLayeredModel *      painted;     // 0xCC, the model once the tag is painted
 	Motion *                  animation;   // 0xD0
 	Motion *                  animation2;  // 0xD4
 	float                    frame;    // 0xD8, the frame of animation

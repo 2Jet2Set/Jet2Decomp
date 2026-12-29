@@ -13,17 +13,12 @@ The class shares its drawing with CMissionMap (MissionMap), the map of a running
 #include "../Hud/CCaption.hpp"   // CCaption, CModel, FileGet
 #include "../Mission/MissionMap.hpp"   // CMissionMap and the map file it shares with this class
 #include "../Stage/CSysTagManager.hpp"   // CSysTagManagerChild, g_lpTagManager
-#include "CUncoveredPauseMenu.hpp"   // g_spriteOrigin, RacePathManager (LightStack, g_talkRegistry)
+#include "CUncoveredPauseMenu.hpp"   // RacePathManager (LightStack, g_talkRegistry)
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "CPauseScreen.hpp"
+#include "../SharedTables.hpp"
 
-// Tables by stage number (12 bytes each): where the camera sits, what it looks at, its angles
-extern D3DVECTOR g_stageCameraPositions[];
-extern D3DVECTOR g_stageCameraTargets[];
-extern D3DVECTOR g_stageCameraAngles[];
-// Number of points of the path of each stage
-extern int g_stagePathCounts[];
 
 extern CCarriedBall g_CarriedBall;
 extern struct GraffitiSoulList g_graffitiSoulList;

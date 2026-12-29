@@ -26,7 +26,7 @@ struct CGridCursor : CActBase {
 	D3DVECTOR *      playerPositions;    // a position per player
 	D3DVECTOR *      statPositions;     // seven positions per player
 	float *          statValues;     // seven values per group of cells
-	D3DVECTOR        position;    // 0x8C, g_spriteOrigin
+	D3DVECTOR        position;    // 0x8C, g_spriteOrigins[1][0]
 
 	CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cellIndex, BOOL active);   // 0x001196A0
 	virtual ~CGridCursor();                                       // 0x001197F0, scalar deleting destructor 0x00119EA0

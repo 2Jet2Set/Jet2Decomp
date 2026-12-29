@@ -19,8 +19,8 @@ CClothGrid::CClothGrid(CModel * model) {
 	this->sphereCount = 0;
 	this->gravity = 0.0f;
 	this->windStrength = 0.0f;
-	this->winds[0].x = this->winds[0].y = this->winds[0].z = 0.0f;
-	this->winds[1].x = this->winds[1].y = this->winds[1].z = 0.0f;
+	this->winds[0][0] = this->winds[0][1] = this->winds[0][2] = 0.0f;
+	this->winds[1][0] = this->winds[1][1] = this->winds[1][2] = 0.0f;
 	this->velocityScale = 0.6f;
 	this->anchorPull = 0.01f;
 	this->wobbleStrength = 0.1f;
@@ -152,7 +152,7 @@ void CClothGrid::PlaceNodesOnMeshes() {
 // nodes are pushed out of the spheres of the list, and the velocities
 // are taken from the moves. The list is emptied.
 void CClothGrid::StepNodes() {
-	D3DVECTOR4 winds[2];
+	float winds[2][4];
 	MGLROTATE rotation;
 	__declspec(align(32)) D3DVECTOR4 delta;
 	D3DVECTOR4 side;
@@ -167,8 +167,8 @@ void CClothGrid::StepNodes() {
 		TranslateCoord(&this->model->meshes[i].nodeMatrix.m[0]);
 		TransformVertex(&this->nodes[i].anchor.x, NULL);
 		TransformNormal(&this->nodes[i].up.x, &this->nodes[i].alongDir.x);
-		TransformNormal(&winds[0].x, &this->winds[0].x);
-		TransformNormal(&winds[1].x, &this->winds[1].x);
+		TransformNormal(winds[0], this->winds[0]);
+		TransformNormal(winds[1], this->winds[1]);
 		PopMatrix();
 		if (this->flags & 1) {
 			this->nodes[i].position.x = this->nodes[i].anchor.x;
@@ -232,9 +232,9 @@ void CClothGrid::StepNodes() {
 				vDiff((D3DVECTOR *)&delta, &node->anchor, &node->position);
 				vAddProd(&node->position, (D3DVECTOR *)&delta, this->anchorPull);
 				if (row == 0) {
-					vAddProd(&node->position, (D3DVECTOR *)&winds[0], speed * this->windStrength);
+					vAddProd(&node->position, (D3DVECTOR *)winds[0], speed * this->windStrength);
 				} else if (row == this->rows - 1) {
-					vAddProd(&node->position, (D3DVECTOR *)&winds[1], speed * this->windStrength);
+					vAddProd(&node->position, (D3DVECTOR *)winds[1], speed * this->windStrength);
 				}
 				node++;
 			}

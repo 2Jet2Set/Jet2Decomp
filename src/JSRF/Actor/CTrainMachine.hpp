@@ -12,7 +12,7 @@ runs the four effects/animations of the model of the object with the vtable
 #include "../Mission/MissionMachine.hpp" // CAttackMachine, CMissionObject
 #include "../Effect/CLensFlare.hpp" // CModel
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
-#include "CSquadEnemy.hpp" // AnimationTable
+#include "CSquadEnemy.hpp"
 #include "CTrain.hpp"
 #include "CRibbon.hpp" // CRibbon, CreateRibbon
 #include "../Player/CRailSlider.hpp" // CRailSlider, MakeRailSlider

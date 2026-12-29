@@ -140,7 +140,7 @@ void CPlayer::TakeRailSide() {
 		vDiff(&d, &to, &from);
 	}
 	int angle = ATan(d.x, d.z);
-	this->railSide = AngleDiff(angle, this->angleY) < 0;
+	this->railSide = AngleDiff(angle, this->angles[1]) < 0;
 	if (this->railPath->flags & 1) {
 		this->hasPointRailBonus = TRUE;
 	} else {
@@ -166,7 +166,7 @@ void CPlayer::TakeObjectRailSide() {
 		vDiff(&d, &to, &from);
 	}
 	int angle = ATan(d.x, d.z);
-	this->railSide = AngleDiff(angle, this->angleY) < 0;
+	this->railSide = AngleDiff(angle, this->angles[1]) < 0;
 	if (this->railObjectPath->flags & 1) {
 		this->hasPointRailBonus = TRUE;
 	} else {
@@ -1009,9 +1009,9 @@ void CPlayer::PushOut(D3DVECTOR * out, CollisionContact * contacts, UINT count, 
 void CPlayer::QueueCylinder() {
 	PushMatrix();
 	TranslateCoord(&this->position.x);
-	RotateX(this->drawAngleX);
-	RotateZ(this->drawAngleZ);
-	RotateY(this->drawAngleY + 0x8000);
+	RotateX(this->drawAngles[0]);
+	RotateZ(this->drawAngles[2]);
+	RotateY(this->drawAngles[1] + 0x8000);
 	g_collisionManager.TransformCylinderCollider(this->colliderCylinder1, this->colliderCylinderTemplate);
 	g_collisionManager.addColliderCylinderQuery(&this->cylinderQuery);
 	PopMatrix();
@@ -1149,9 +1149,9 @@ void CPlayer::PlaceBackTag() {
 		offset[2] = 0.0f;
 		PushIdentityMatrix();
 		TranslateCoord(&this->position.x);
-		RotateX(this->angleX);
-		RotateZ(this->angleZ);
-		RotateY(this->angleY + 0x8000);
+		RotateX(this->angles[0]);
+		RotateZ(this->angles[2]);
+		RotateY(this->angles[1] + 0x8000);
 		g_lpTagManager.RefreshTag(this->backTagId);
 		TransformVertex(&point.x, offset);
 		PopMatrix();
@@ -1190,9 +1190,9 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 	D3DVECTOR local;
 	PushMatrix();
 	TranslateCoord(&this->position.x);
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY + 0x8000);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1] + 0x8000);
 	InverseMatrix();
 	TransformVertex(&local.x, &target->x);
 	PopMatrix();
@@ -1406,9 +1406,9 @@ void CPlayer::SetupSphereQuery() {
 	this->sphereQuery.mask2 |= 0x400000;
 	PushMatrix();
 	TranslateCoord(&this->position.x);
-	RotateX(this->drawAngleX);
-	RotateZ(this->drawAngleZ);
-	RotateY(this->drawAngleY);
+	RotateX(this->drawAngles[0]);
+	RotateZ(this->drawAngles[2]);
+	RotateY(this->drawAngles[1]);
 	g_collisionManager.TransformSphereCollider(this->colliderSphere1, this->colliderSphereTemplate);
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PopMatrix();
@@ -1430,9 +1430,9 @@ int CPlayer::PlayerContactSide(ColliderResult * contact) {
 	D3DVECTOR dir;
 	int result;
 	PushIdentityMatrix();
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -1558,9 +1558,9 @@ int CPlayer::ContactSide(ColliderResult * contact) {
 	D3DVECTOR dir;
 	int result;
 	PushIdentityMatrix();
-	RotateX(this->angleX);
-	RotateZ(this->angleZ);
-	RotateY(this->angleY);
+	RotateX(this->angles[0]);
+	RotateZ(this->angles[2]);
+	RotateY(this->angles[1]);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
 	forward[2] = 1.0f;
@@ -1686,7 +1686,7 @@ void CPlayer::QueueLockOn() {
 			dir.y = 0.0f;
 			dir.z = 1.0f;
 			PushIdentityMatrix();
-			RotateY(this->angleY);
+			RotateY(this->angles[1]);
 			TransformNormal(&this->lockOnQuery.segmentEnd.x, &dir.x);
 			PopMatrix();
 			this->lockOnQuery.value = this->cameraActID;
@@ -1720,7 +1720,7 @@ void CPlayer::QueueLockOn() {
 			dir.y = 0.0f;
 			dir.z = 1.0f;
 			PushIdentityMatrix();
-			RotateY(this->angleY);
+			RotateY(this->angles[1]);
 			TransformNormal(&this->lockOnQuery.direction.x, &dir.x);
 			TransformNormal(&this->lockOnQuery.segmentEnd.x, &dir.x);
 			PopMatrix();
@@ -2113,7 +2113,7 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	D3DVECTOR segment[2];
 	PushIdentityMatrix();
 	TranslateCoord(&from->x);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
 	forward[0] = 0.0f;
 	forward[1] = 0.0f;
@@ -2132,7 +2132,7 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	PopMatrix();
 	PushIdentityMatrix();
 	TranslateCoord(&point->x);
-	RotateY(this->angleY);
+	RotateY(this->angles[1]);
 	RotateX(-this->pitch);
 	if (this->speedForwards >= 0.0f) {
 		Translate(0.0f, 0.0f, this->stats->move[this->invincible].stepDistance);
@@ -2391,15 +2391,15 @@ BOOL CPlayer::LandOnGrindSurface() {
 			this->groundObjectId = -1;
 		}
 		this->position = point;
-		this->angleX = this->Pitch(&normal);
-		this->angleZ = this->Roll(&normal);
-		this->downHeading = this->angleY = this->DownHeading(&this->angleX);
-		this->slopeAngle = this->SlopeAngle(this->angleY, &normal);
+		this->angles[0] = this->Pitch(&normal);
+		this->angles[2] = this->Roll(&normal);
+		this->downHeading = this->angles[1] = this->DownHeading(&this->angles[0]);
+		this->slopeAngle = this->SlopeAngle(this->angles[1], &normal);
 		this->slideSlopeAngle = 0;
 		this->angleFromUp = this->AngleFromUp(&normal);
 		if (current != NULL && previous != NULL && moved != NULL) {
 			this->MapBetweenTriangles(&this->triangleMove, current, previous, moved);
-			this->triangleTurn = this->TriangleTurn(current, previous, &this->angleX);
+			this->triangleTurn = this->TriangleTurn(current, previous, &this->angles[0]);
 		} else {
 			this->triangleMove.x = 0.0f;
 			this->triangleMove.y = 0.0f;
