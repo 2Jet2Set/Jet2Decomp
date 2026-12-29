@@ -107,8 +107,8 @@ static int g_keikanTypeFlags = 0x2239;
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218110
 static ColliderSpherePart g_keikanColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KEIKAN },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KEIKAN }
 };
 // Address: 0x00218158
 static ColliderSphere g_keikanCollider = { g_keikanColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };

@@ -10,12 +10,12 @@ and the factory that makes one per placement (0x000D6200).
 // The six spheres of the collider and the collider itself
 // Address: 0x00216E28
 static ColliderSpherePart g_barricadeSphereParts[6] = {
-	{ { -7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 0 },
-	{ { 7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 1 },
-	{ { -7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 2 },
-	{ { 7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 3 },
-	{ { -7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 4 },
-	{ { 7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 5 }
+	{ { -7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 0 },
+	{ { 7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 1 },
+	{ { -7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 2 },
+	{ { 7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 3 },
+	{ { -7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 4 },
+	{ { 7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 5 }
 };
 // Address: 0x00216F00
 static ColliderSphere g_barricadeSphere = { g_barricadeSphereParts, 6, { 0.0f, 35.0f, 0.0f, 35.0f } };
@@ -37,8 +37,8 @@ CBarricade::CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Placem
 	this->objectCollision.collision = g_collisionManager.MakeObject(file->collisions[0], -1);
 	this->query.collider = g_collisionManager.createColliderSphere(&g_barricadeSphere);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_barricadeSphere);
-	this->query.mask1 = 0x200;
-	this->query.mask2 = 7;
+	this->query.mask1 = 1 << eCOLLIDERTYPE_BARRICADE;
+	this->query.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_KNOCKEDENEMY);
 	this->query.results = NULL;
 	PopMatrix();
 	this->light = g_lightStack.LightValue(&this->position, -1);
@@ -84,7 +84,7 @@ void CBarricade::Exec1Default() {
 		if (this->counter <= 0) {
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x44, &point, NULL);
+				effects->CreateEffect(eEFFECT_BARRICADE, &point, NULL);
 			}
 			this->counter = 0x3C;
 		}

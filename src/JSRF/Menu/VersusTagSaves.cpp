@@ -166,7 +166,7 @@ void CVersusTagSelect::DrawTagNumber(int player) {
 // The set of tag kinds: -1 in Graffiti Wars (global 0x1B6 is 3), else 0. Inline, as ReadKindRowInput holds it
 // expanded.
 inline int CVersusTagSelect::GetKindSet() {
-	return (g_lpActMan->GetGlobal((eGLOBAL)0x1B6) != 3) - 1;
+	return (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != 3) - 1;
 }
 
 // Address: 0x001354C0
@@ -350,7 +350,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 		UINT type = p->type;
 		if (type >= 5) {
 			int kind;
-			if (g_lpActMan->GetGlobal((eGLOBAL)0x1B6) != 3) {
+			if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != 3) {
 				kind = 0;
 			} else {
 				kind = p->type - 5;

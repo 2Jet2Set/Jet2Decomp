@@ -10,7 +10,7 @@ and the function that makes one (0x000D09E0).
 // The sphere of the collider (the radius at 0x0C of the bounds is set by the
 // constructor and scaled by every update)
 // Address: 0x002166F4
-static ColliderSpherePart g_blastSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 6, 0x13 };
+static ColliderSpherePart g_blastSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_AKUMU };
 // Address: 0x00216718
 static ColliderSphere g_blastSphere = { &g_blastSpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.0f } };
 
@@ -30,8 +30,8 @@ CExpandingBlast::CExpandingBlast(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->angle = 0;
 	g_blastSphere.bounds.w = this->model1->wholeMesh->sphere.w;
 	this->query.collider = g_collisionManager.createColliderSphere(&g_blastSphere);
-	this->query.mask1 = 0x40;
-	this->query.mask2 = 1;
+	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
+	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->query.results = NULL;
 	PushIdentityMatrix();
 	TranslateCoord(&this->position.x);

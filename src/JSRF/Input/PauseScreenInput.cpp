@@ -16,10 +16,10 @@ CPauseScreen, 0x00078B50-0x00079740.
 // created one.
 BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId) {
 	DWORD flags;
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B4) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_COUNTDOWN) != 0) {
 		return FALSE;
 	}
-	flags = g_lpActMan->GetGlobal((eGLOBAL)0x1B3);
+	flags = g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUFLAGS);
 	if (flags & 0x80000000) {
 		if (flags & 1) {
 			new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 1, missionId);
@@ -56,7 +56,7 @@ void CPauseScreen::SelectItem() {
 		playSound(eSFXFILE_SYS, 0, NULL);
 		break;
 	case 1:
-		g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 1);
 		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[1][this->pages[1].selection].id]);
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
@@ -68,7 +68,7 @@ void CPauseScreen::SelectItem() {
 		this->page = this->items[0][selection].page;
 		switch (this->page) {
 		case 1:
-			g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 0);
 			this->SetPageChildren(0, FALSE);
 			for (i = 0; i < 24; i++) {
 				if (this->items[1][i].enabled) {

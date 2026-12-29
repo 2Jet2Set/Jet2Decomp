@@ -69,7 +69,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 				this->flags |= 0x40000000;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->collider.parts->type = 3;
+			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->data.radius;
 			this->collider.partCnt = 1;
@@ -132,7 +132,7 @@ void CKnockableObject::Exec0Default() {
 			this->collider.parts->sphere.y = this->previous.y;
 			this->collider.parts->sphere.z = this->previous.z;
 			this->collider.parts->velocity = this->velocity;
-			this->sphereQuery.mask2 = 3;
+			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 0x800;
 			this->sphereQuery.collider = &this->collider;
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);

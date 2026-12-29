@@ -19,7 +19,7 @@ BOOL CClearScreen::IsAPressed() {
 // Address: 0x000729B0
 // Status: matching
 void CClearScreen::FinishChildren() {
-	this->revealFlags |= 0x40000000;
+	this->revealFlags |= eCLEARREVEAL_ALLATONCE;
 	if (this->childIds[0] != 0) {
 		CRankRoulette * a = (CRankRoulette *)g_lpActMan->GetAction(this->childIds[0]);
 		if (a != NULL) {

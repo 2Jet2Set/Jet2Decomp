@@ -63,7 +63,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			}
 		}
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-		this->collider.parts->type = 3;
+		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->data.radius;
 		this->collider.partCnt = 1;
@@ -158,7 +158,7 @@ void CStageHitEffect::Exec0Default() {
 		this->collider.parts->sphere.z = this->spherePosition.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
-		this->sphereQuery.mask2 = 3;
+		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.collisionKey != -1) {
 			PushMatrix();
@@ -211,7 +211,7 @@ void CStageHitEffect::Exec1Default() {
 		if (this->regionVisible != 0 && this->visible != 0) {
 			ColliderResult * hit = this->sphereQuery.results;
 			while (hit != NULL) {
-				if (hit->otherType == 0 || hit->otherType == 1) {
+				if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 					if (vNorm(&hit->otherVelocity) > 0.01f) {
 						D3DVECTOR at;
 						at.x = this->position.x;
@@ -241,10 +241,10 @@ void CStageHitEffect::Exec1Default() {
 		ColliderResult * hit = this->sphereQuery.results;
 		if (hit != NULL) {
 			do {
-				if (hit->otherType == 0) {
+				if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 					break;
 				}
-			} while (hit->otherType != 1);
+			} while (hit->otherType != eCOLLIDERTYPE_ENEMY);
 			if ((this->data.flags & 0x40000000) || vNorm(&hit->otherVelocity) > 0.01f) {
 				break;
 			}

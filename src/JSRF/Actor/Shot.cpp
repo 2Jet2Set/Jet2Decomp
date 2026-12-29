@@ -48,8 +48,8 @@ CShot::CShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * posi
 	this->query.mask = 0xF3FF;
 	this->cylinderQuery.collider = this->cylinder = g_collisionManager.createColliderCylinder(&g_shotCylinder);
 	this->cylinderQuery.results = NULL;
-	this->cylinderQuery.mask1 = 0x100;
-	this->cylinderQuery.mask2 = 1;
+	this->cylinderQuery.mask1 = 1 << eCOLLIDERTYPE_SHOT;
+	this->cylinderQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 }
 
 // Address: 0x000C4E50
@@ -74,7 +74,7 @@ void CRifleShot::OnHit() {
 	if (this->hit != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x1F, &this->position, &this->hitNormal);
+			effects->CreateEffect(eEFFECT_SHOTHIT, &this->position, &this->hitNormal);
 		}
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -194,7 +194,7 @@ CRifleShot::CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[3];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x1D, position, direction);
+		effects->CreateEffect(eEFFECT_MUZZLEFLASH, position, direction);
 	}
 }
 
@@ -218,7 +218,7 @@ CHeliShot::CHeliShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x2D, position, direction);
+		effects->CreateEffect(eEFFECT_HELISHOT, position, direction);
 	}
 }
 
@@ -229,7 +229,7 @@ inline void CHeliShot::OnHit() {
 	if (this->hit != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x1F, &this->position, &this->hitNormal);
+			effects->CreateEffect(eEFFECT_SHOTHIT, &this->position, &this->hitNormal);
 		}
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -247,7 +247,7 @@ CTankShell::CTankShell(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 	this->cylinder->parts->radius = 2.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x2A, position, direction);
+		effects->CreateEffect(eEFFECT_TANKSHELL, position, direction);
 	}
 }
 
@@ -278,13 +278,13 @@ CHayashiShot::CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3
 	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x28, position, direction);
+		effects->CreateEffect(eEFFECT_HAYASHISHOT, position, direction);
 	}
 	D3DVECTOR behind = *position;
 	vAddProd(&behind, direction, -2.0f);
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x29, &behind, NULL);
+		effects->CreateEffect(eEFFECT_HAYASHISHOTBACK, &behind, NULL);
 	}
 }
 
@@ -301,7 +301,7 @@ inline void CHayashiShot::OnHit() {
 	if (this->hit != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x1F, &this->position, &this->hitNormal);
+			effects->CreateEffect(eEFFECT_SHOTHIT, &this->position, &this->hitNormal);
 		}
 		g_missionPlayer->RequestSound(0x25, 0x10, &this->position);
 		this->SetDelete(this);
@@ -361,7 +361,7 @@ inline void CHeliShot::Advance() {
 
 // Address: 0x002161CC
 ColliderCylinderPart g_shotCylinderParts[1] = {
-	{ { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f }, 1.0f, { 0.0f, 0.0f, 0.0f }, 8, 0 }
+	{ { 0.0f, 0.0f, -1.0f }, { 0.0f, 0.0f, 1.0f }, 1.0f, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SHOT, 0 }
 };
 
 extern ColliderCylinderPart g_shotCylinderParts[1];

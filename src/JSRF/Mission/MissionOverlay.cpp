@@ -69,7 +69,7 @@ CMissionOverlay::~CMissionOverlay() {
 void CMissionOverlay::Exec0Default() {
 	if (this->allConfirmed != 0 && IsMessageBoxAbsent() && !(this->choiceFlags & 0x80000000)) {
 		for (UINT i = 0; i < 4; i++) {
-			if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START))) {
+			if ((int)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i)) > 0 && (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START))) {
 				this->allConfirmed = 0;
 				this->padsReset = 1;
 				this->count = 0;
@@ -218,21 +218,21 @@ void CMissionOverlay::SetVersusGlobals() {
 		FillPauseSummary(&out);
 		if (out.pauseOptions != NULL) {
 			switch (out.pauseOptions->missionKind) {
-			case 7:
-				g_lpActMan->SetGlobal((eGLOBAL)0x1B6, 6);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BC, 1);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BD, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BE, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BF, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BA, 1);
+			case eMISSIONTYPE_BALL:
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, 6);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD1, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, 1);
 				break;
-			case 4:
-				g_lpActMan->SetGlobal((eGLOBAL)0x1B6, 5);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BC, 1);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BD, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BE, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BF, 0);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1BA, 4);
+			case eMISSIONTYPE_FLAGS:
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, 5);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD1, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, 4);
 				break;
 			}
 		}

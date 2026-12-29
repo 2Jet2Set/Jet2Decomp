@@ -11,7 +11,7 @@ to it and fades out when it is no longer fed.
 
 // The collider sphere of the bodies
 // Address: 0x0021B218
-static ColliderSpherePart g_ribbonBodyPart = { { 0.0f, 2.0f, 0.0f, 2.0f }, { 0.0f, 0.0f, 0.0f }, 9, 0xD };
+static ColliderSpherePart g_ribbonBodyPart = { { 0.0f, 2.0f, 0.0f, 2.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, eENEMY_TRAIN };
 // Address: 0x0021B23C
 static ColliderSphere g_ribbonBody = { &g_ribbonBodyPart, 1, { 0.0f, 2.0f, 0.0f, 2.0f } };
 
@@ -33,8 +33,8 @@ CRibbon::CRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * 
 	this->alpha = 1.0f;
 	for (int i = 0; i < 75; i++) {
 		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_ribbonBody);
-		this->bodies[i].mask1 = 0x200;
-		this->bodies[i].mask2 = 0x400;
+		this->bodies[i].mask1 = 1 << eCOLLIDERTYPE_BARRICADE;
+		this->bodies[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->bodies[i].results = NULL;
 	}
 }

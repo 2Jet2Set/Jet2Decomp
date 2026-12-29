@@ -77,7 +77,7 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 					PushIdentityMatrix();
 					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
 					LookAt(camera->cameraPosition, camera->cameraTarget, camera->cameraRoll);
-					TransformVertex(position, &((CPlayer *)parent)->attachPointsWorld[2].x);
+					TransformVertex(position, &((CPlayer *)parent)->attachPointsWorld[ePLAYERPOINT_BUBBLE].x);
 					if (position[2] > 1.0f) {
 						front = TRUE;
 					}
@@ -125,7 +125,7 @@ void CPlayerBubble::Exec0Default() {
 // Where the sprite goes: the player's point on the 640x480 screen as an offset from the middle of the
 // player's view (one to four cameras), in the units of the sprites.
 void CPlayerBubble::PlaceSprite(float * out) {
-	switch (g_lpActMan->GetGlobal((eGLOBAL)12)) {
+	switch (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)) {
 	case 4:
 		switch (this->player) {
 		case 0:

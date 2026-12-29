@@ -363,8 +363,8 @@ void CPlacedEnemy::PlaceAtStart() {
 	this->collider = g_collisionManager.createColliderSphere(&g_placedEnemyCollider);
 	this->colliderTemplate = &g_placedEnemyCollider;
 	this->sphereQuery.collider = this->collider;
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
 
@@ -641,7 +641,7 @@ void CPlacedEnemy::Vanish() {
 // Slot 35, which the states tail-call: is thrown to a side by the first contact with the player when the player is fast enough, with the hit effect and sound; otherwise it clears the bit 0x800000 of the flags.
 void CPlacedEnemy::HandleContacts() {
 	for (ColliderResult * hit = this->sphereQuery.results; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			g_missionGeometry->ReflectContact(&this->moveDirection, hit, 0.0f, 1.0f);
 			if (this->moveDirection.x != 0.0f || this->moveDirection.z != 0.0f) {
 				this->moveDirection.y = 0.0f;
@@ -663,7 +663,7 @@ void CPlacedEnemy::HandleContacts() {
 					TransformVertex(&vertex.x, NULL);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
-						effects->CreateEffect(0x24, &vertex, NULL);
+						effects->CreateEffect(eEFFECT_KNOCKEDENEMY, &vertex, NULL);
 					}
 					this->owner->RunCallback(0x10, &vertex);
 					PopMatrix();
@@ -712,7 +712,7 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	SpawnShot(NULL, &point, &direction, 0);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x1D, &point, NULL);
+		effects->CreateEffect(eEFFECT_MUZZLEFLASH, &point, NULL);
 	}
 }
 

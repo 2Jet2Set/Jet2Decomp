@@ -69,9 +69,9 @@ static HeliRecord g_heliRecord = {
 // The sphere of the collider: three parts of radius 20 along the z axis
 // Address: 0x00217D60
 static ColliderSpherePart g_heliColliderParts[3] = {
-	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 6 },
-	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 6 },
-	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 6 }
+	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
+	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
+	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI }
 };
 // Address: 0x00217DCC
 static ColliderSphere g_heliCollider = { g_heliColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
@@ -94,7 +94,7 @@ HeliState g_heliStates[13] = {
 
 // The effects of the shots
 // Address: 0x00217E30
-static int g_heliEffectIds[2] = { 0x2D, 0x2E };
+static int g_heliEffectIds[2] = { eEFFECT_HELISHOT, eEFFECT_HELISHOT2 };
 
 // Address: 0x000E03A0
 // Status: matching
@@ -144,8 +144,8 @@ CHeli::CHeli(CMissionObject * owner) {
 	this->blend = NewAnimation(this->animations[0], 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_heliCollider);
 	this->shape = &g_heliCollider;
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_heliTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
@@ -345,12 +345,12 @@ void CHeli::BlowUp() {
 	PushMatrix();
 	TranslateCoord(&this->owner->position.x);
 	RotateCoord(&this->owner->angles.x, 0);
-	SpawnFadingModel(3);
+	SpawnFadingModel(eFADINGMODEL_HELI);
 	PopMatrix();
 	MakeExplosion(NULL, &this->owner->position, 2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x2F, &this->owner->position, NULL);
+		effects->CreateEffect(eEFFECT_HELIEXPLOSION, &this->owner->position, NULL);
 	}
 	this->state = 7;
 	this->counter = 0;

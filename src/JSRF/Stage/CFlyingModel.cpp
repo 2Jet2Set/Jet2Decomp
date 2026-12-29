@@ -315,17 +315,17 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				float dir[2];
 				dir[0] = Cos((int)(this->throwAngle * 182.04444885f)) * 50.0f;
 				dir[1] = Sin((int)(this->throwAngle * 182.04444885f)) * 50.0f;
-				this->points[0].x = screen[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][0];
-				this->points[0].y = screen[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][1];
+				this->points[0].x = screen[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
+				this->points[0].y = screen[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 				this->points[0].z = 80.0f;
-				this->points[1].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][2];
-				this->points[1].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][3];
+				this->points[1].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][2];
+				this->points[1].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][3];
 				this->points[1].z = 100.0f;
-				this->points[2].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][4];
-				this->points[2].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][5];
+				this->points[2].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][4];
+				this->points[2].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][5];
 				this->points[2].z = 80.0f;
-				this->points[3].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][6];
-				this->points[3].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal((eGLOBAL)12) * 4][7];
+				this->points[3].x = dir[0] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][6];
+				this->points[3].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][7];
 				this->points[3].z = 0.0f;
 				if (MakeCubicCurve(this->points, 0x10, 4, &this->curve) < 0) {
 					this->state = 6;

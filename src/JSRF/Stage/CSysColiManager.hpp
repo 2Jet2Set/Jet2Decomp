@@ -19,6 +19,21 @@ struct AABB {
 	D3DVECTOR max;
 };
 
+// The flags of a collision triangle; a query takes the triangles that have one of the bits of its mask
+enum eSURFACE {
+	eSURFACE_FLOOR      = 1 <<  1,
+	eSURFACE_WALL       = 1 <<  2,
+	eSURFACE_SLIDE      = 1 <<  4, // the player stays upright on it, slowly, and can't dash or boost
+	eSURFACE_WALLRIDE   = 1 <<  5,
+	eSURFACE_GROUND     = 1 <<  6, // what CPlayer::FindGround looks for
+	eSURFACE_HALFPIPE   = 1 <<  7,
+	eSURFACE_YIELDS     = 1 <<  8, // the player drops its contact for one that hasn't the flag
+	eSURFACE_NOSTANDING = 1 <<  9, // CPlayer::FindFreePlace takes the player off it
+	eSURFACE_BYSLOPE    = 1 << 12, // of an object: becomes FLOOR or WALL by its slope
+	eSURFACE_THROWSUP   = 1 << 13, // a jump downhill goes up too
+	eSURFACE_RAILS      = 1 << 14  // in the mask of a query only: the rails too
+};
+
 struct CollisionTriangle {
 	UINT vertexIndices; // three 10-bit indices
 	UINT flags;
@@ -58,10 +73,25 @@ struct GrindPathNode {
 	D3DVECTOR normal;
 };
 
+enum eGRINDPATH {
+	eGRINDPATH_POINT = 1 << 0,
+	eGRINDPATH_LIP   = 1 << 1  // of a halfpipe
+};
+
+// What FindRails looks for: at least one of the places and one of RAILS and LIPS
+enum eFINDRAILS {
+	eFINDRAILS_STAGE     = 1 << 0,
+	eFINDRAILS_OBJECTS   = 1 << 1,
+	eFINDRAILS_RAILBACKS = 1 << 2, // rails from behind too
+	eFINDRAILS_LIPBACKS  = 1 << 3,
+	eFINDRAILS_RAILS     = 1 << 4,
+	eFINDRAILS_LIPS      = 1 << 5
+};
+
 struct GrindPath {
 	GrindPathNode * nodes;   // 0x00
 	UINT            nodeCnt; // 0x04
-	UINT            flags;   // 0x08, bit 0: a point rail, bit 1: the lip of a halfpipe
+	UINT            flags;   // 0x08
 	AABB            bounds;  // 0x0C
 };
 
@@ -119,7 +149,7 @@ struct ObjectCollisionTriangle {
 // record of a hit on a stage triangle (0x58 bytes)
 struct SegmentStageHit {
 	D3DVECTOR vertices[3];
-	UINT      flags;          // 0x24, surface flags (0x10: steep)
+	UINT      flags;          // 0x24, eSURFACE
 	UINT      attribute;      // 0x28, surface kind
 	D3DVECTOR point;          // 0x2C
 	float     distance;       // 0x38, from the start of the segment
@@ -165,6 +195,35 @@ struct CollisionQuery {
 	AABB                  bounds;
 	CollisionQueryResults results;
 	CollisionQuery *      next;
+};
+
+// What a part of a collider is. A query's mask1 has the bits (1 << type) of what it is itself, its mask2 those of
+// what it looks for.
+enum eCOLLIDERTYPE {
+	eCOLLIDERTYPE_PLAYER,
+	eCOLLIDERTYPE_ENEMY,
+	eCOLLIDERTYPE_KNOCKEDENEMY,      // an enemy that is thrown along
+	eCOLLIDERTYPE_OBJECT,            // of the stage, or a car
+	eCOLLIDERTYPE_SLAM,
+	eCOLLIDERTYPE_TRAIN,             // or the foot of CArmKaijin
+	eCOLLIDERTYPE_EXPLOSION,
+	eCOLLIDERTYPE_FIRE,
+	eCOLLIDERTYPE_SHOT,
+	eCOLLIDERTYPE_BARRICADE,         // or a ribbon of the train
+	eCOLLIDERTYPE_MANIKIN,
+	eCOLLIDERTYPE_BALL         = 12,
+	eCOLLIDERTYPE_TAKESCANS,         // this and the other TAKES are in masks only: a player who can take one now
+	eCOLLIDERTYPE_CAN,
+	eCOLLIDERTYPE_TAKESSTAMINACANS,
+	eCOLLIDERTYPE_STAMINACAN,
+	eCOLLIDERTYPE_TAKESSOULS,
+	eCOLLIDERTYPE_GRAFFITISOUL,
+	eCOLLIDERTYPE_TAKESVSITEMS,
+	eCOLLIDERTYPE_VSITEM,
+	eCOLLIDERTYPE_TAKESFLAGS,
+	eCOLLIDERTYPE_FLAG,
+	eCOLLIDERTYPE_TAKESTAPES,
+	eCOLLIDERTYPE_MYSTERYTAPE
 };
 
 // Colliders: the parts

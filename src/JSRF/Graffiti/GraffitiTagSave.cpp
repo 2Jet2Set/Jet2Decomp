@@ -1213,7 +1213,7 @@ DWORD __stdcall ScanThread(void * unused) {
 		menu->slotTagSize[i] = 0xFF;
 		menu->CheckTagSave(0x55, 1, i);
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	ExitThread(0);
 }
 
@@ -1221,7 +1221,7 @@ DWORD __stdcall ScanThread(void * unused) {
 // Status: matching
 // Starts ScanThread.
 int CGraffitiMenu::StartScan(UINT slot) {
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 0);
 	DWORD threadId;
 	CreateThread(NULL, 0, ScanThread, NULL, 0, &threadId);
 	return 1;

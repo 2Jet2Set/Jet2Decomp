@@ -76,8 +76,8 @@ void CPlayerSlots::Exec0Default() {
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + i), 0);
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + i), 0);
 	}
-	UINT players = g_lpActMan->GetGlobal((eGLOBAL)0xB);
-	if (players >= 2 && players <= 3) {
+	UINT players = g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE);
+	if (players >= eMISSIONMODE_KEYRECORDER && players <= eMISSIONMODE_KEYRECORDERMISSION) {
 		eACTID id = eACTID_PLAYERINPUT_MIN;
 		for (UINT k = 0; k < 4; k++) {
 			PlayerStart * src = (PlayerStart *)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + k));

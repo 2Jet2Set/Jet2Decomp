@@ -897,15 +897,15 @@ void CPlayer::UpdatePose() {
 		}
 	}
 	if (this->movementState == 0x19) {
-		DWORD value = g_lpActMan->GetGlobal((eGLOBAL)0x193);
+		DWORD value = g_lpActMan->GetGlobal(eGLOBAL_TALKPARTMODEL0);
 		if (value != 0xFFFFFFFF) {
 			this->partModels[0] = g_partModel0Variants[value];
 		}
-		value = g_lpActMan->GetGlobal((eGLOBAL)0x194);
+		value = g_lpActMan->GetGlobal(eGLOBAL_TALKPARTMODEL1);
 		if (value != 0xFFFFFFFF) {
 			this->partModels[1] = g_partModel1Variants[value];
 		}
-		value = g_lpActMan->GetGlobal((eGLOBAL)0x195);
+		value = g_lpActMan->GetGlobal(eGLOBAL_TALKPARTMODEL2);
 		if (value != 0xFFFFFFFF) {
 			this->partModels[2] = g_partModel2Variants[value];
 		}

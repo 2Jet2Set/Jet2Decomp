@@ -57,7 +57,7 @@ void CTotalCounter::Exec0Default() {
 	case 0:
 		this->state = 1;
 	case 1:
-		if (parent->revealFlags & 0x800000) {
+		if (parent->revealFlags & eCLEARREVEAL_TOTAL) {
 			this->digit = 6;
 			this->cycles = 0;
 			this->current = 0;
@@ -89,7 +89,7 @@ void CTotalCounter::Exec0Default() {
 			if (this->cycles > 0 && this->shown[this->digit] == this->digits[this->digit]) {
 				this->digit--;
 				if (this->digit < 0) {
-					parent->revealFlags |= 0x10000;
+					parent->revealFlags |= eCLEARREVEAL_TOTALDONE;
 					this->digit = 0;
 					this->state = 3;
 				}
@@ -113,11 +113,11 @@ void CTotalCounter::Exec0Default() {
 		for (int n=0;n<7;n++) {
 			this->next[n] = -1;
 		}
-		parent->revealFlags |= 0x10000;
+		parent->revealFlags |= eCLEARREVEAL_TOTALDONE;
 		this->state = 3;
 		break;
 	}
-	if (parent->revealFlags & 0x40000000) this->state = 4;
+	if (parent->revealFlags & eCLEARREVEAL_ALLATONCE) this->state = 4;
 }
 
 // Address: 0x00110B20

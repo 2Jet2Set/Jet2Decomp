@@ -67,8 +67,8 @@ PlacedEnemyDelays g_placedEnemyDelays = { 120, 1, 100.0f, 6, 6, 1, 30, 90, 0 };
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x0021B808
 static ColliderSpherePart g_placedEnemyColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 24 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 24 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, 24 },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, 24 }
 };
 // Address: 0x0021B850
 ColliderSphere g_placedEnemyCollider = { g_placedEnemyColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };

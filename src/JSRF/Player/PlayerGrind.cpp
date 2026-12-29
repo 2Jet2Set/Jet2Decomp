@@ -299,7 +299,7 @@ int CPlayer::UpdateGrind() {
 		Jump(2);
 		return 1;
 	}
-	if ((GetButtons() & ePLAYERBUTTON_SLIDEPRESSED) && (this->railFlags & 2) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
+	if ((GetButtons() & ePLAYERBUTTON_SLIDEPRESSED) && (this->railFlags & eGRINDPATH_LIP) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
 		StartHalfpipeSkate(1, 0, 0, 0.0f);
 		return 1;
 	}

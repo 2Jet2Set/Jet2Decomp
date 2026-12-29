@@ -88,7 +88,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			}
 			this->model->flags &= ~8;
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->collider.parts->type = 3;
+			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->radius;
 			this->collider.partCnt = 1;
@@ -140,7 +140,7 @@ void CClothStageObject::Exec0Default() {
 		this->collider.parts->sphere.y = this->data.sphereHeight + this->spherePosition.y;
 		this->collider.parts->sphere.z = this->spherePosition.z;
 		this->collider.parts->velocity = this->velocity;
-		this->sphereQuery.mask2 = 3;
+		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
 		this->sphereQuery.collider = &this->collider;
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
@@ -175,7 +175,7 @@ void CClothStageObject::Exec1Default() {
 	case 8: {
 		ColliderResult * result;
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
-			if (result->otherType == 0) {
+			if (result->otherType == eCOLLIDERTYPE_PLAYER) {
 				D3DVECTOR point;
 				D3DVECTOR contact;
 				struct {

@@ -7,9 +7,9 @@ CShockRing, the ring that CRobo drops: it grows, fades and hits the player.
 
 // Address: 0x00219260
 static ColliderSpherePart g_shockRingSpheres[3] = {
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 6, 0xC },
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 6, 0xC },
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 6, 0xC }
+	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
+	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
+	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO }
 };
 // Address: 0x002192CC
 static ColliderSphere g_shockRingSphere = { g_shockRingSpheres, 3, { 0.0f, 0.0f, 0.0f, 4.5f } };
@@ -33,8 +33,8 @@ CShockRing::CShockRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 	this->alpha = 1.0f;
 	this->unused_0x58 = 0.0f;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_shockRingSphere);
-	this->body.mask1 = 0x40;
-	this->body.mask2 = 0x400;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 }
 
 // Address: 0x000EB1E0

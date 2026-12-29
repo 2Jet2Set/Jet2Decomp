@@ -201,7 +201,7 @@ void CCharacterGrid::Exec0Default() {
 // Gives each player who has a pad a start cell, then makes the pictures of the unlocked characters, the
 // cursors, the labels and the quads.
 void CCharacterGrid::InitMenu() {
-	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	for (int i = 0; i < 4; i++) {
 		this->cursorCell[i] = -1;
 		this->ready[i] = 0;

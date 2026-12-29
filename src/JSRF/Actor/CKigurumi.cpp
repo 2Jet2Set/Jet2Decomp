@@ -108,8 +108,8 @@ static int g_kigurumiTypeFlags = 0x2239;
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218448
 static ColliderSpherePart g_kigurumiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 5 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 5 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI }
 };
 // Address: 0x00218490
 static ColliderSphere g_kigurumiCollider = { g_kigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -256,7 +256,7 @@ void CKigurumi::HandleContacts() {
 	D3DVECTOR forward;
 	D3DVECTOR side;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			if (this->owner->flags & 1) {
 				this->owner->flags |= 0x800;
 			}
@@ -305,7 +305,7 @@ void CKigurumi::HandleContacts() {
 			TransformVertex(&forward.x, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x27, &forward, NULL);
+				effects->CreateEffect(eEFFECT_KNOCKEDARMOUR, &forward, NULL);
 			}
 			this->model->LoadMeshMatrix(0xB);
 			TransformVertex(&forward.x, NULL);
@@ -319,7 +319,7 @@ void CKigurumi::HandleContacts() {
 			PopMatrix();
 			return;
 		}
-		if (hit->otherType == 1) {
+		if (hit->otherType == eCOLLIDERTYPE_ENEMY) {
 			vProd(&this->direction, &hit->normal, hit->depth * -0.5f);
 			this->nextPosition.x += this->direction.x;
 			this->nextPosition.z += this->direction.z;

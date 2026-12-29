@@ -66,9 +66,9 @@ HarrierRecord g_harrierRecord = {
 // The sphere of the collider: three parts of radius 20 along the z axis
 // Address: 0x002176B8
 static ColliderSpherePart g_harrierColliderParts[3] = {
-	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 7 },
-	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 7 },
-	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, 1, 7 }
+	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
+	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
+	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER }
 };
 // Address: 0x00217724
 ColliderSphere g_harrierCollider = { g_harrierColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
@@ -127,7 +127,7 @@ void CHarrier::UpdatePose() {
 				D3DVECTOR vertex;
 				TransformVertex(&vertex.x, &source->x);
 				if (handle[0] < 0 || effects->IsOver(handle[0]) != 0) {
-					handle[0] = effects->CreateEffect(0x30, &vertex, &normal);
+					handle[0] = effects->CreateEffect(eEFFECT_HARRIERHOVER, &vertex, &normal);
 					effects->SetBlend(handle[0], 1.0f);
 				} else {
 					effects->SetPosition(handle[0], &vertex);
@@ -163,7 +163,7 @@ void CHarrier::UpdatePose() {
 				effects->SetPosition(handle[0], &vertex);
 				effects->SetDirection(handle[0], &normal);
 			} else {
-				handle[0] = effects->CreateEffect(0x31, &vertex, &normal);
+				handle[0] = effects->CreateEffect(eEFFECT_HARRIERFLY, &vertex, &normal);
 				effects->SetBlend(handle[0], 1.0f);
 			}
 			if (handle[-2] >= 0) {

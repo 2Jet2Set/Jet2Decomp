@@ -16,7 +16,7 @@ CCharacterSelectOverlay::CCharacterSelectOverlay(CActBase * lpParent, eACTID Act
 	CActBase(lpParent, ActID, Flags) {
 	this->state = 0;
 	this->unused_0x48 = 0;
-	g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 0);
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
@@ -107,7 +107,7 @@ void CCharacterSelectOverlay::Exec0Default() {
 		break;
 	case 6:
 		if (IsFadeOver()) {
-			g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 2);
+			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 2);
 			this->state = 7;
 		}
 		break;
@@ -133,7 +133,7 @@ void CCharacterSelectOverlay::ReadInput() {
 		this->ConfirmCharacter();
 		return;
 	}
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B0) == 1) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTCANCEL) == 1) {
 		if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 			this->CancelSelect();
 			return;
@@ -408,9 +408,9 @@ void CCharacterSelectOverlay::InitCells() {
 // Status: matching
 // Confirm: keeps the character under the cursor in global 0xD and closes (state 7).
 void CCharacterSelectOverlay::ConfirmCharacter() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1AD) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_portraitCharIds[this->cells[this->cursor].id]);
-		g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 1);
 		this->state = 7;
 	}
 }
@@ -419,7 +419,7 @@ void CCharacterSelectOverlay::ConfirmCharacter() {
 // Status: matching
 // Cancel: fades out (state 6).
 void CCharacterSelectOverlay::CancelSelect() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1AD) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		SetFadeEndColour(0xFF000000, (1.0f / 60.0f));
 		this->state = 6;
 	}
@@ -429,7 +429,7 @@ void CCharacterSelectOverlay::CancelSelect() {
 // Status: matching
 // Moves the cursor to the previous unlocked cell.
 void CCharacterSelectOverlay::MoveCursorPrev() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1AD) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		this->cursor--;
 		if (this->cursor < 0) {
 			this->cursor = 23;
@@ -448,7 +448,7 @@ void CCharacterSelectOverlay::MoveCursorPrev() {
 // Status: matching
 // Moves the cursor to the next unlocked cell.
 void CCharacterSelectOverlay::MoveCursorNext() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1AD) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		this->cursor++;
 		if (this->cursor >= 24) {
 			this->cursor = 0;
@@ -467,10 +467,10 @@ void CCharacterSelectOverlay::MoveCursorNext() {
 // Status: matching
 void SetCancelAllowed(int allowed) {
 	if (allowed != 0) {
-		g_lpActMan->SetGlobal((eGLOBAL)0x1B0, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTCANCEL, 1);
 		return;
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B0, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTCANCEL, 0);
 }
 
 // Address: 0x00225110

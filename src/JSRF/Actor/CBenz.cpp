@@ -70,8 +70,8 @@ CBenz::CBenz(CMissionObject * owner) {
 		memset(&this->queries[i], 0, sizeof(this->queries[i]));
 		this->queries[i].mask = 0x43F;
 	}
-	this->body.mask1 = 0x10;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
 	if (owner->flags & 0x4000) {
@@ -271,7 +271,7 @@ void CBenz::SlideAway() {
 void CBenz::StopTagged() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x36, &this->owner->position, NULL);
+		effects->CreateEffect(eEFFECT_BENZSTOP, &this->owner->position, NULL);
 	}
 	this->state = 7;
 	this->counter = 0;
@@ -300,7 +300,7 @@ void CBenz::BlowUp() {
 		MakeExplosion(NULL, &this->owner->position, 1);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x38, &this->owner->position, NULL);
+			effects->CreateEffect(eEFFECT_BENZEXPLOSION, &this->owner->position, NULL);
 		}
 		this->counter = 0;
 		this->state = 9;
@@ -309,7 +309,7 @@ void CBenz::BlowUp() {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
-		SpawnFadingModel(1);
+		SpawnFadingModel(eFADINGMODEL_BENZ);
 		PopMatrix();
 		this->owner->RunCallback(0x22, &this->owner->position);
 	}
@@ -412,7 +412,7 @@ void CBenz::SettleOnFloor() {
 					} else {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL) {
-							this->cornerEffects[i] = effects->CreateEffect(0x35, at, NULL);
+							this->cornerEffects[i] = effects->CreateEffect(eEFFECT_CARSCRAPE, at, NULL);
 						}
 					}
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {

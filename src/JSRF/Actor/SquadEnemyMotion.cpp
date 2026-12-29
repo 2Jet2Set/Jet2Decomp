@@ -42,13 +42,13 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			if (this->speed != 0.0f) {
 				g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
 				if (this->flags & 0x200000) {
-					this->bodyQuery.mask1 = 4;
-					this->bodyQuery.collider->parts[0].type = 2;
-					this->bodyQuery.collider->parts[1].type = 2;
+					this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_KNOCKEDENEMY;
+					this->bodyQuery.collider->parts[0].type = eCOLLIDERTYPE_KNOCKEDENEMY;
+					this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_KNOCKEDENEMY;
 				} else {
-					this->bodyQuery.mask1 = 2;
-					this->bodyQuery.collider->parts[0].type = 1;
-					this->bodyQuery.collider->parts[1].type = 1;
+					this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+					this->bodyQuery.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+					this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 				}
 				g_collisionManager.addColliderSphereQuery(&this->bodyQuery);
 			} else {
@@ -56,9 +56,9 @@ void CSquadEnemy::UpdateCollisionQueries() {
 			}
 		} else {
 			g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
-			this->bodyQuery.mask1 = 2;
-			this->bodyQuery.collider->parts[0].type = 1;
-			this->bodyQuery.collider->parts[1].type = 1;
+			this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+			this->bodyQuery.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+			this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 			g_collisionManager.addColliderSphereQuery(&this->bodyQuery);
 		}
 		if (this->flags & 0x2000000) {
@@ -208,9 +208,9 @@ void CSquadEnemy::AddSweepQuery() {
 	g_collisionManager.makeAABB(&this->queries[1].bounds, points, 2, this->sweepFrom.w);
 	g_collisionManager.addQuery(&this->queries[1], -1);
 	g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
-	this->bodyQuery.mask1 = 2;
-	this->bodyQuery.collider->parts[0].type = 1;
-	this->bodyQuery.collider->parts[1].type = 1;
+	this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->bodyQuery.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+	this->bodyQuery.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 	g_collisionManager.addColliderSphereQuery(&this->bodyQuery);
 }
 
@@ -328,7 +328,7 @@ void CSquadEnemy::MarkPlayerContact() {
 	UINT flags = this->flags;
 	if (!(flags & 4)) {
 		for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 0) {
+			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				this->flags = flags | 4;
 				return;
 			}

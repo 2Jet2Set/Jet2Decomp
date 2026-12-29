@@ -137,7 +137,7 @@ CCaption::~CCaption() {
 // Starts the fade in when the camera mode allows it, runs the state of the type,
 // then fades in or out by 0.05 per frame.
 void CCaption::Exec0Default() {
-	if (this->state == 0 && (this->flags & 0x10000000) && g_lpActMan->GetGlobal((eGLOBAL)12) > 1) {
+	if (this->state == 0 && (this->flags & 0x10000000) && g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 		switch (this->kind) {
 		case 0x2C:
 			this->scale = 1.6f;
@@ -643,7 +643,7 @@ void CCaption::DrawSingle() {
 			this->backModel->SetPartColour((rint(this->backAlpha * 255.0f) << 24) | 0xFFFFFF);
 		}
 		if (this->drawFlags & 0x40000000) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			TranslateCoord(this->backModel->meshes->nodeMatrix.m);
 			TranslateCoord(&this->backModel->meshes->sphere.x);
 			Scale(this->scale, this->scale, this->scale);
@@ -660,7 +660,7 @@ void CCaption::DrawSingle() {
 			this->models[0]->alphaOverride = this->alpha;
 		}
 		if (this->drawFlags & 0x40000000) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
 			TranslateCoord(&this->models[0]->meshes->sphere.x);
 			Scale(this->scale, this->scale, this->scale);
@@ -690,7 +690,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & 0x40000000) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->backModel->Draw(this->animation, this->frame);
 		PopMatrix();
@@ -704,7 +704,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & 0x40000000) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->models[2]->Draw(0, 0);
 		PopMatrix();
@@ -720,7 +720,7 @@ void CCaption::DrawLayered() {
 			PushMatrix();
 			TranslateZ(0.1f);
 			if (this->drawFlags & 0x40000000) {
-				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 			}
 			if (this->kind != 0x2C) {
 				this->models[0]->Draw(this->animation3, this->frame3);
@@ -746,7 +746,7 @@ void CCaption::DrawLayered() {
 			}
 			PushMatrix();
 			if (this->drawFlags & 0x40000000) {
-				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+				TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 				TranslateCoord(this->models[0]->meshes->nodeMatrix.m);
 				TranslateCoord(&this->models[0]->meshes->sphere.x);
 				Scale(this->scale, this->scale, this->scale);
@@ -771,7 +771,7 @@ void CCaption::DrawLayered() {
 		}
 		PushMatrix();
 		if (this->drawFlags & 0x40000000) {
-			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
+			TranslateCoord(&g_captionDrawOffsets[this->viewportIndex + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4].x);
 		}
 		this->models[1]->Draw(0, 0);
 		PopMatrix();

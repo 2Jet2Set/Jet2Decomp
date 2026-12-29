@@ -221,7 +221,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				TranslateCoord(position);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[7] != NULL) this->sprites[7]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
 					this->sprites[6]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();
@@ -237,7 +237,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[9] != NULL) this->sprites[9]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
 					this->sprites[6]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();

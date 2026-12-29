@@ -11,7 +11,7 @@ and the strip CHomingTrailStrip (vtable 0x001CE3F8) of which it owns eight.
 
 // The sphere of the colliders of the strips (radius 1 in a sphere of radius 2)
 // Address: 0x002166B8
-static ColliderSpherePart g_trailSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
+static ColliderSpherePart g_trailSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU };
 // Address: 0x002166DC
 static ColliderSphere g_trailSphere = { &g_trailSpherePart, 1, { 0.0f, 0.0f, 0.0f, 2.0f } };
 
@@ -112,8 +112,8 @@ CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction
 	this->phase = phase;
 	for (int i = 0; i < 10; i++) {
 		this->queries[i].collider = g_collisionManager.createColliderSphere(&g_trailSphere);
-		this->queries[i].mask1 = 0x10;
-		this->queries[i].mask2 = 0x400;
+		this->queries[i].mask1 = 1 << eCOLLIDERTYPE_SLAM;
+		this->queries[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->queries[i].results = NULL;
 	}
 	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x4B0, 0, 0, &this->buffer);
@@ -121,7 +121,7 @@ CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction
 	vNegate((D3DVECTOR *)inverse, direction);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
-		this->handle = manager->CreateEffect(0x83, &this->points[0], (D3DVECTOR *)inverse);
+		this->handle = manager->CreateEffect(eEFFECT_HOMINGTRAIL, &this->points[0], (D3DVECTOR *)inverse);
 	}
 }
 

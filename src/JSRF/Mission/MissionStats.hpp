@@ -14,6 +14,16 @@ struct MapObject {
 	D3DVECTOR position; // 0x04, in hundredths
 };
 
+enum eMISSIONTYPE {
+	eMISSIONTYPE_FLAGS       = 4,
+	eMISSIONTYPE_TAGS,
+	eMISSIONTYPE_BALL        = 7,
+	eMISSIONTYPE_JETGRAFFITI = 9, // this and the next three: the test runs
+	eMISSIONTYPE_JETTECH,
+	eMISSIONTYPE_JETDASH,
+	eMISSIONTYPE_JETFLAG
+};
+
 struct PauseOptions {
 	UINT        missionKind;  // 0x00
 	char *      pauseMarquee; // 0x04, in the current language

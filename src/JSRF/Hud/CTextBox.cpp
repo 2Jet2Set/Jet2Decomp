@@ -490,7 +490,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
-		g_lpActMan->SetGlobal((eGLOBAL)0x193, c - '0');
+		g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL0, c - '0');
 		}
 		this->CopyNextCode();
 		break;
@@ -498,7 +498,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
-		g_lpActMan->SetGlobal((eGLOBAL)0x195, c - '0');
+		g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL2, c - '0');
 		}
 		this->CopyNextCode();
 		break;
@@ -506,7 +506,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos += 2;
 		{
 		int c = line[this->readPos++];
-		g_lpActMan->SetGlobal((eGLOBAL)0x194, c - '0');
+		g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL1, c - '0');
 		}
 		this->CopyNextCode();
 		break;
@@ -514,7 +514,7 @@ void CTextBox::CopyNextCode() {
 		this->readPos += 2;
 		int tens = line[this->readPos++];
 		int ones = line[this->readPos++];
-		g_lpActMan->SetGlobal((eGLOBAL)0x196, (tens - '0') * 10 + (ones - '0'));
+		g_lpActMan->SetGlobal(eGLOBAL_TALKCUE, (tens - '0') * 10 + (ones - '0'));
 		this->CopyNextCode();
 		break;
 	}

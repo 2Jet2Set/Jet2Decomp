@@ -98,7 +98,7 @@ void CMissionEndLabel::DrawListDefault(unsigned phase) {
 		}
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		if (this->missionKind >= 9 && this->missionKind <= 12) {
+		if (this->missionKind >= eMISSIONTYPE_JETGRAFFITI && this->missionKind <= eMISSIONTYPE_JETFLAG) {
 			if (owner->cursor == 0) {
 				float width = TextStringWidth(0.8f, g_missionEndTexts[g_Language.Get()][2]);
 				drawText(580.0f - width, 410.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_missionEndTexts[g_Language.Get()][2]);

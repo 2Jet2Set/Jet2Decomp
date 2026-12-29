@@ -263,7 +263,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->requestedAnimation = node;
 			ShowAirTrickPopup(node);
 			airScore(2);
-			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xD, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x2D;
@@ -288,7 +288,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;
 			this->maxAirComboTime = 0x57;
-			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xD, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			this->airAnim = 0x6A;
 			this->airYTricks++;
 			this->airTricks++;

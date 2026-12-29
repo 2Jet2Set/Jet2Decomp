@@ -78,7 +78,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 				this->model->flags &= ~8;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->collider.parts->type = 3;
+			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->radius;
 			this->collider.partCnt = 1;
@@ -145,7 +145,7 @@ void CAnimatedStageObject::Exec0Default() {
 		this->collider.parts->sphere.y = this->sphereCenter.y;
 		this->collider.parts->sphere.z = this->sphereCenter.z;
 		this->collider.parts->velocity = this->velocity;
-		this->sphereQuery.mask2 = 3;
+		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
 		this->sphereQuery.collider = &this->collider;
 		PushMatrix();
@@ -239,7 +239,7 @@ void CAnimatedStageObject::Exec1Default() {
 		case 1:
 			if (this->regionVisible != 0 && this->sphereQuery.results != NULL) {
 				ColliderResult * result = this->sphereQuery.results;
-				while (result->otherType != 0 && result->otherType != 1) {
+				while (result->otherType != eCOLLIDERTYPE_PLAYER && result->otherType != eCOLLIDERTYPE_ENEMY) {
 				}
 				if (vNorm(&result->otherVelocity) > 0.01f) {
 					this->state = 3;

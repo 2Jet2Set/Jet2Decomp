@@ -64,11 +64,11 @@ char ** g_uncoveredMenuTexts[5] = {
 // Status: matching
 CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode) : CDrawBase(lpParent, ActID, ActFlag) {
 	CMissionOverlay * child;
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUCLOSED, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x19C, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x19D, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_RETURNTOVERSUSMENU, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_RETURNTOTITLE, 0);
 	child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (child != NULL) {
 		child->SetChoicesOpen(1);
@@ -127,7 +127,7 @@ CUncoveredPauseMenu::~CUncoveredPauseMenu() {
 	if (child != NULL) {
 		child->SetChoicesOpen(0);
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUCLOSED, 1);
 }
 
 // Address: 0x00079BE0
@@ -218,7 +218,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 	int i;
 	for (i = 0; i < 4; i++) {
-		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && !g_inputs[i].connected) {
+		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i)) > 0 && !g_inputs[i].connected) {
 			showReconnectNAndStartAsActiveMessage(i);
 			g_activeController = i;
 			this->state = 7;
@@ -240,11 +240,11 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 1);
 		this->state = 5;
 	} else if (this->selection == 2) {
-		g_lpActMan->SetGlobal((eGLOBAL)0x19C, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_RETURNTOVERSUSMENU, 1);
 		this->state = 5;
 	} else if (this->selection == 1) {
 		if (this->mode == 1) {
-			g_lpActMan->SetGlobal((eGLOBAL)0x19D, 1);
+			g_lpActMan->SetGlobal(eGLOBAL_RETURNTOTITLE, 1);
 		}
 		this->state = 5;
 	}
@@ -439,7 +439,7 @@ void CUncoveredPauseMenu::ReadInput() {
 void CUncoveredPauseMenu::ReadAllControllers() {
 	int i;
 	for (i = 0; i < 4; i++) {
-		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0) {
+		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i)) > 0) {
 			Inputs * input = &g_inputs[i];
 			if (input->pressedButtonMask & ePAD_A) {
 				this->ConfirmSelection();

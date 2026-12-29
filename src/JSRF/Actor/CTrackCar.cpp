@@ -80,7 +80,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			memset(&this->collider, 0, sizeof(this->collider));
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 			memset(this->collider.parts, 0, sizeof(ColliderSpherePart));
-			this->collider.parts->type = 3;
+			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->drive.length * 2.5f;
 			this->collider.partCnt = 1;
@@ -90,7 +90,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			if (this->boxTemplate != NULL) {
 				this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 				memset(this->box.parts, 0, sizeof(ColliderBoxPart));
-				this->box.parts->type = 4;
+				this->box.parts->type = eCOLLIDERTYPE_SLAM;
 				this->box.parts->subtype = 0;
 				this->box.partCnt = 1;
 			} else {
@@ -137,13 +137,13 @@ void CTrackCar::Exec0Default() {
 		this->ResetCar();
 		this->state = 1;
 		if (this->collider.parts != NULL) {
-			this->sphereQuery.mask2 = 3;
+			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 0x800;
 			this->sphereQuery.collider = &this->collider;
 		}
 		if (this->boxTemplate != NULL) {
-			this->boxQuery.mask2 = 3;
-			this->boxQuery.mask1 = 0x10;
+			this->boxQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
+			this->boxQuery.mask1 = 1 << eCOLLIDERTYPE_SLAM;
 			this->boxQuery.collider = &this->box;
 		}
 		// fall through
@@ -256,7 +256,7 @@ UINT CTrackCar::ContactSide(ColliderResult ** results) {
 	TransformVertex(&right.x, &back.x);
 	PopMatrix();
 	for (ColliderResult * result = *results; result != NULL; result = result->next) {
-		if (result->otherType == 0 || result->otherType == 1) {
+		if (result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) {
 			float cross[2];
 			cross[0] = left.z * result->normal.x - left.x * result->normal.z;
 			cross[1] = right.x * result->normal.z - right.z * result->normal.x;

@@ -16,7 +16,7 @@ after it. Data is 0x00218E04-0x00218E6F.
 // The sphere of the collider: one part of radius 3
 // Address: 0x00218E04
 static ColliderSpherePart g_missileSphereParts[1] = {
-	{ { 0.0f, 0.0f, -9.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0x12 }
+	{ { 0.0f, 0.0f, -9.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_EFFECT }
 };
 // Address: 0x00218E28
 static ColliderSphere g_missileSphere = { g_missileSphereParts, 1, { 0.0f, 0.0f, -9.0f, 3.0f } };
@@ -79,8 +79,8 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 	this->query.mask = 0x3F;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_missileSphere);
 	this->body.results = NULL;
-	this->body.mask1 = 2;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->handle = -1;
 }
 

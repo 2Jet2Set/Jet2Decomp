@@ -186,7 +186,7 @@ void CPlayDemo::Exec0Default() {
 		if (this->first) {
 			if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
 				new CEndingPicturesParent(this, eACTID_ENDINGPICTURESPARENT, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
-			} else if (g_lpActMan->GetGlobal((eGLOBAL)9) == 0) {
+			} else if (g_lpActMan->GetGlobal(eGLOBAL_DEMOWITHOUTTITLE) == 0) {
 				new CTitleScreenHost(this, eACTID_TITLESCREENHOST, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 			}
 			this->first = FALSE;

@@ -22,7 +22,7 @@ void CreateFullRoboyMenu(void * unused, DWORD inGarage) {
 		SetFadeEndColour(0xFF000000, 1/12.f);
 	}
 	if (g_lpActMan->GetAction(eACTID_ROBOYMENUFULL) == NULL) {
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A9, inGarage);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYINGARAGE, inGarage);
 		new CRoboyMenuFull(g_lpActMan->GetAction(eACTID_ACTSEQUENCE), eACTID_ROBOYMENUFULL, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST));
 	}
 }
@@ -37,10 +37,10 @@ void CRoboyMenuFull::SelectItem() {
 	case 0:
 		switch (this->pages[0].selection) {
 		case 3:
-			g_lpActMan->SetGlobal((eGLOBAL)0x1A3, 0);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
-			g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 1);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1A7, 1);
+			g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
+			g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_MENU);
+			g_lpActMan->SetGlobal(eGLOBAL_OPENGRAFFITIMENU, 1);
 			this->state = 7;
 			SetFadeEndColour(0xFF000000, 1/12.f);
 			break;
@@ -57,9 +57,9 @@ void CRoboyMenuFull::SelectItem() {
 				}
 			}
 			if (this->inGarage == 0) {
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A3, this->page);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
-				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, this->page);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_MENU);
 				this->state = 7;
 			} else {
 				this->SetPageChild(this->page, TRUE);
@@ -68,13 +68,13 @@ void CRoboyMenuFull::SelectItem() {
 		}
 		case 1:
 			this->SetPageChild(0, FALSE);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1A3, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, 0);
 			if (this->inGarage != 0) {
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A4, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, 1);
 			} else {
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A4, 0);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, 0);
 			}
-			g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 2);
+			g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_CHARACTERSELECT);
 			this->state = 7;
 			break;
 		case 5:
@@ -88,9 +88,9 @@ void CRoboyMenuFull::SelectItem() {
 				}
 			}
 			if (this->inGarage == 0) {
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A3, this->page);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
-				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, this->page);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_MENU);
 				this->state = 7;
 			} else {
 				this->SetPageChild(this->page, TRUE);
@@ -147,9 +147,9 @@ void CRoboyMenuFull::SelectItem() {
 			this->page = 13;
 			this->pages[13].selection = 0;
 			if (this->inGarage == 0) {
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A3, this->page);
-				g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
-				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, this->page);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
+				g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_MENU);
 				this->state = 7;
 			} else {
 				this->SetPageChild(this->page, TRUE);
@@ -180,19 +180,19 @@ void CRoboyMenuFull::SelectItem() {
 	case 9:
 	case 10:
 	case 11:
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A3, this->page);
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, this->page);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
 		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDCHAPTER, this->items[this->page][this->pages[this->page].selection].value);
 		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, this->items[this->page][this->pages[this->page].selection].page);
-		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_MENU);
 		this->state = 7;
 		break;
 	case 3:
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A3, 3);
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A4, this->pages[this->page].selection);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, 3);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, this->pages[this->page].selection);
 		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDCHAPTER, 0x22);
 		g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, this->pages[this->page].selection);
-		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 3);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_TUTORIAL);
 		this->state = 7;
 		break;
 	case 2:
@@ -211,9 +211,9 @@ void CRoboyMenuFull::GoBack() {
 	int parent;
 	switch (this->page) {
 	case 0:
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A3, 0);
-		g_lpActMan->SetGlobal((eGLOBAL)0x1A4, 0);
-		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYPAGE, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYSELECTION, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_ROBOYEXITTYPE, eROBOYEXIT_CLOSED);
 		this->state = 7;
 		SetFadeEndColour(0xFF000000, 1/12.f);
 		break;

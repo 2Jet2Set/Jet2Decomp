@@ -62,12 +62,12 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			if (this->data.boxKey != -1) {
 				this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 7, this->data.boxKey);
 				this->boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
-				this->boxCollider.parts->type = 3;
+				this->boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->boxCollider.parts->subtype = 0;
 				this->boxCollider.partCnt = 1;
 			} else {
 				this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-				this->collider.parts->type = 3;
+				this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->collider.parts->subtype = 0;
 				this->collider.parts->sphere.w = this->radius;
 				this->collider.partCnt = 1;
@@ -276,7 +276,7 @@ void CStageParentObject::Exec0Default() {
 			}
 			PopMatrix();
 			this->boxCollider.parts->velocity = this->velocity;
-			this->boxQuery.mask2 = 1;
+			this->boxQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->boxQuery.mask1 = 0x800;
 			this->boxQuery.collider = &this->boxCollider;
 		} else {
@@ -285,7 +285,7 @@ void CStageParentObject::Exec0Default() {
 			this->collider.parts->sphere.y = this->sphereCenter.y;
 			this->collider.parts->sphere.z = this->sphereCenter.z;
 			this->collider.parts->velocity = this->velocity;
-			this->sphereQuery.mask2 = 1;
+			this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->sphereQuery.mask1 = 0x800;
 			this->sphereQuery.collider = &this->collider;
 		}
@@ -326,7 +326,7 @@ void CStageParentObject::Exec1Default() {
 			result = this->sphereQuery.results;
 		}
 		for (; result != NULL; result = result->next) {
-			if (result->otherType == 0) {
+			if (result->otherType == eCOLLIDERTYPE_PLAYER) {
 				D3DVECTOR * normal = &result->otherVelocity;
 				float length = vNorm(normal);
 				if (length > 0.01f) {

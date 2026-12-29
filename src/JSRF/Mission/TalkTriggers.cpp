@@ -245,7 +245,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 				}
 			}
 		} else {
-			this->actIds[i] = (eACTID)-1;
+			this->actIds[i] = eACTID_NOTINDEXED;
 		}
 	}
 	this->marker = g_pointRegistry.AddPoint(2, TRUE, -1, -1);
@@ -335,7 +335,7 @@ void TalkCharLive::SetTalking(D3DVECTOR * target, BOOL talking) {
 int newTalkCharLive(CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent) {
 	int id = g_lpActMan->GetFreeActionID(eACTID_TALKCHAR_MIN, eACTID_TALKCHAR_MAX);
 	if (id >= 0) {
-		new TalkCharLive(mssn, (eACTID)id, (eACTFLAG)0, talkChar, talkCharIndex, talkEvent);
+		new TalkCharLive(mssn, (eACTID)id, eACTFLAG_NONE, talkChar, talkCharIndex, talkEvent);
 	}
 	return id;
 }

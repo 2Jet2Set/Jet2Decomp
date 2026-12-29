@@ -41,7 +41,7 @@ int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out)
 	D3DVECTOR left;
 	D3DVECTOR right;
 	while (contact != NULL) {
-		if (contact->otherType == 0 || contact->otherType == 1) {
+		if (contact->otherType == eCOLLIDERTYPE_PLAYER || contact->otherType == eCOLLIDERTYPE_ENEMY) {
 			float strength = vNorm(&contact->otherVelocity);
 			if (strength > 0.5f) {
 				// the brackets here and in offCentre decide the order of the loads

@@ -23,7 +23,7 @@ CLastStage::CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	}
 	CActBase * manager = g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
-		this->effect = ((CEffectManager *)manager)->CreateEffect(0x82, &g_lastStagePlace, NULL);
+		this->effect = ((CEffectManager *)manager)->CreateEffect(eEFFECT_LASTSTAGE, &g_lastStagePlace, NULL);
 	}
 }
 

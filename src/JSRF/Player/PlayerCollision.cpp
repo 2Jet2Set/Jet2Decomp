@@ -38,7 +38,7 @@ void CPlayer::FindGround(D3DVECTOR * position, int * angles) {
 	down[2] = 0.0f;
 	TransformVertex(&to.x, down);
 	PopMatrix();
-	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, 0x40, -1)) {
+	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &from, &to, &probe, eSURFACE_GROUND, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			this->groundPoint = ((SegmentObjectHit *)hit)->point;
@@ -136,7 +136,7 @@ void CPlayer::TakeRailSide() {
 	}
 	int angle = ATan(d.x, d.z);
 	this->railSide = AngleDiff(angle, this->angles[1]) < 0;
-	if (this->railPath->flags & 1) {
+	if (this->railPath->flags & eGRINDPATH_POINT) {
 		this->hasPointRailBonus = TRUE;
 	} else {
 		this->hasPointRailBonus = FALSE;
@@ -162,7 +162,7 @@ void CPlayer::TakeObjectRailSide() {
 	}
 	int angle = ATan(d.x, d.z);
 	this->railSide = AngleDiff(angle, this->angles[1]) < 0;
-	if (this->railObjectPath->flags & 1) {
+	if (this->railObjectPath->flags & eGRINDPATH_POINT) {
 		this->hasPointRailBonus = TRUE;
 	} else {
 		this->hasPointRailBonus = FALSE;
@@ -204,7 +204,8 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant)
 	TransformNormal(&dir.x, forward);
 	dir.y = 0.0f;
 	PopMatrix();
-	UINT mask = wantsHandplant ? 0x37 : 0x17;
+	UINT mask = wantsHandplant ? eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS
+	                           : eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS;
 	if ((vDist(from, point) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, mask, -1)) ||
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
@@ -276,9 +277,11 @@ BOOL CPlayer::FindLip(D3DVECTOR * point, D3DVECTOR * from) {
 	dir.y = 0.0f;
 	PopMatrix();
 	if ((vDist(from, point) > 0.0f &&
-	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x2B, -1)) ||
+	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) ||
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
-	     g_collisionManager.FindRails(&this->stageQuery.results, &segment[0], &segment[1], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x2B, -1))) {
+	     g_collisionManager.FindRails(&this->stageQuery.results, &segment[0], &segment[1], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1))) {
 		BOOL found = FALSE;
 		float best = 100.0f;
 		UINT i;
@@ -340,7 +343,8 @@ BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	TransformVertex(&points[2].x, &this->probePoints[16].x);
 	PopMatrix();
 	if (vDist(from, &points[0]) > 0.0f &&
-	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0, 0x23, -1)) {
+	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS, -1)) {
 		BOOL found = FALSE;
 		float best = 100.0f;
 		UINT i;
@@ -377,7 +381,8 @@ BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	}
 	vDiff(&dir, &points[0], from);
 	vNormalized(&dir, &dir);
-	if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x23, -1)) {
+	if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_LIPS, -1)) {
 		BOOL found = FALSE;
 		float best = 100.0f;
 		UINT i;
@@ -708,14 +713,14 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 		for (j = i + 1; j < count; j++) {
 			if (this->AllBehindPlane(&contacts[i].plane, contacts[j].points, contacts[j].pointCount) &&
 			    this->AllBehindPlane(&contacts[j].plane, contacts[i].points, contacts[i].pointCount)) {
-				if ((contacts[i].flags & 0x100) && !(contacts[j].flags & 0x100)) {
+				if ((contacts[i].flags & eSURFACE_YIELDS) && !(contacts[j].flags & eSURFACE_YIELDS)) {
 					count--;
 					for (UINT n = i; n < count; n++) {
 						contacts[n] = contacts[n + 1];
 					}
 					i--;
 					break;
-				} else if ((contacts[j].flags & 0x100) && !(contacts[i].flags & 0x100)) {
+				} else if ((contacts[j].flags & eSURFACE_YIELDS) && !(contacts[i].flags & eSURFACE_YIELDS)) {
 					count--;
 					for (UINT n = j; n < count; n++) {
 						contacts[n] = contacts[n + 1];
@@ -891,14 +896,14 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 		for (j = i + 1; j < count; j++) {
 			if (contacts[i].madeBySphere == 0 &&
 			    this->AllBehindPlane(&contacts[i].plane, contacts[j].points, contacts[j].pointCount)) {
-				if ((contacts[i].flags & 0x100) && !(contacts[j].flags & 0x100)) {
+				if ((contacts[i].flags & eSURFACE_YIELDS) && !(contacts[j].flags & eSURFACE_YIELDS)) {
 					count--;
 					for (UINT n = i; n < count; n++) {
 						contacts[n] = contacts[n + 1];
 					}
 					i--;
 					break;
-				} else if ((contacts[j].flags & 0x100) && !(contacts[i].flags & 0x100)) {
+				} else if ((contacts[j].flags & eSURFACE_YIELDS) && !(contacts[i].flags & eSURFACE_YIELDS)) {
 					count--;
 					for (UINT n = j; n < count; n++) {
 						contacts[n] = contacts[n + 1];
@@ -1001,28 +1006,28 @@ UINT CPlayer::EnemyContactKind() {
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
-			if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherCondition != 2) {
+			if ((contact->otherType == eCOLLIDERTYPE_ENEMY || contact->otherType == eCOLLIDERTYPE_MANIKIN) && contact->otherCondition != 2) {
 				mask = 1 << contact->selfPart;
 			}
 			contact = contact->next;
 		} while (contact != NULL);
 		if (mask != 0) {
-			if (mask == 8) {
+			if (mask == 1 << ePLAYERPART_LEFT) {
 				return 4;
 			}
-			if (mask == 0x10) {
+			if (mask == 1 << ePLAYERPART_RIGHT) {
 				return 5;
 			}
-			if (mask == 0xA) {
+			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_LEFT))) {
 				return 2;
 			}
-			if (mask == 0x12) {
+			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_RIGHT))) {
 				return 3;
 			}
-			if (mask == 0xC) {
+			if (mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_LEFT))) {
 				return 6;
 			}
-			return mask == 0x14 ? 7 : 1;
+			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? 7 : 1;
 		}
 	}
 	return 0;
@@ -1034,7 +1039,7 @@ UINT CPlayer::EnemyContactKind() {
 BOOL CPlayer::CylinderTouchesEnemy() {
 	ColliderResult * contact;
 	for (contact = this->cylinderQuery.results; contact != NULL; contact = contact->next) {
-		if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherCondition != 2) {
+		if ((contact->otherType == eCOLLIDERTYPE_ENEMY || contact->otherType == eCOLLIDERTYPE_MANIKIN) && contact->otherCondition != 2) {
 			return TRUE;
 		}
 	}
@@ -1049,28 +1054,28 @@ UINT CPlayer::PlayerContactKind() {
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
-			if (contact->otherType == 0) {
+			if (contact->otherType == eCOLLIDERTYPE_PLAYER) {
 				mask = 1 << contact->selfPart;
 			}
 			contact = contact->next;
 		} while (contact != NULL);
 		if (mask != 0) {
-			if (mask == 8) {
+			if (mask == 1 << ePLAYERPART_LEFT) {
 				return 4;
 			}
-			if (mask == 0x10) {
+			if (mask == 1 << ePLAYERPART_RIGHT) {
 				return 5;
 			}
-			if (mask == 0xA) {
+			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_LEFT))) {
 				return 2;
 			}
-			if (mask == 0x12) {
+			if (mask == ((1 << ePLAYERPART_FRONT) | (1 << ePLAYERPART_RIGHT))) {
 				return 3;
 			}
-			if (mask == 0xC) {
+			if (mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_LEFT))) {
 				return 6;
 			}
-			return mask == 0x14 ? 7 : 1;
+			return mask == ((1 << ePLAYERPART_REAR) | (1 << ePLAYERPART_RIGHT)) ? 7 : 1;
 		}
 	}
 	return 0;
@@ -1238,7 +1243,7 @@ int CPlayer::SprayAnimation(D3DVECTOR * target) {
 void CPlayer::CreatePaintEffect(D3DVECTOR * position) {
 	CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (child != NULL) {
-		child->CreateEffect(0xC, position, NULL);
+		child->CreateEffect(eEFFECT_PAINTMARK, position, NULL);
 	}
 }
 
@@ -1339,38 +1344,41 @@ void CPlayer::UpdateTalkTrigger(int canStart) {
 void CPlayer::SetupSphereQuery() {
 	UINT id;
 	if (this->IsTalkWaitOrTurn()) {
-		id = ((this->team << 8 | this->controllerIndex) << 16) | 0x100;
+		id = ((this->team << 8 | this->controllerIndex) << 16) | ePLAYERCONDITION_TALKING << 8;
 	} else if (this->invincible) {
-		id = ((this->team << 8 | this->controllerIndex) << 16) | 0x200;
+		id = ((this->team << 8 | this->controllerIndex) << 16) | ePLAYERCONDITION_INVINCIBLE << 8;
 	} else if (this->boostTimer > 0) {
-		id = ((this->team << 8 | this->controllerIndex) << 16) | 0x300;
+		id = ((this->team << 8 | this->controllerIndex) << 16) | ePLAYERCONDITION_BOOSTING << 8;
 	} else {
 		id = (this->team << 8 | this->controllerIndex) << 16;
 	}
-	this->sphereQuery.mask1 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_PLAYER;
 	for (UINT i = 0; i < this->colliderSphere1->partCnt; i++) {
-		this->colliderSphere1->parts[i].type = 0;
+		this->colliderSphere1->parts[i].type = eCOLLIDERTYPE_PLAYER;
 		this->colliderSphere1->parts[i].subtype = g_sphereColliderPartIds[i] | id;
 	}
-	this->sphereQuery.mask2 = 0x17F3;
+	this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_SLAM) |
+		(1 << eCOLLIDERTYPE_TRAIN) | (1 << eCOLLIDERTYPE_EXPLOSION) | (1 << eCOLLIDERTYPE_FIRE) |
+		(1 << eCOLLIDERTYPE_SHOT) | (1 << eCOLLIDERTYPE_BARRICADE) | (1 << eCOLLIDERTYPE_MANIKIN) |
+		(1 << eCOLLIDERTYPE_BALL);
 	if (!this->IsAutoskating()) {
-		this->sphereQuery.mask1 |= 0x820000;
-		this->sphereQuery.mask2 |= 0x1040000;
+		this->sphereQuery.mask1 |= (1 << eCOLLIDERTYPE_TAKESSOULS) | (1 << eCOLLIDERTYPE_TAKESTAPES);
+		this->sphereQuery.mask2 |= (1 << eCOLLIDERTYPE_GRAFFITISOUL) | (1 << eCOLLIDERTYPE_MYSTERYTAPE);
 	}
 	if (this->cans < this->cansMax) {
-		this->sphereQuery.mask1 |= 0x2000;
-		this->sphereQuery.mask2 |= 0x4000;
+		this->sphereQuery.mask1 |= 1 << eCOLLIDERTYPE_TAKESCANS;
+		this->sphereQuery.mask2 |= 1 << eCOLLIDERTYPE_CAN;
 	}
 	if (this->stamina < this->staminaMax) {
-		this->sphereQuery.mask1 |= 0x8000;
-		this->sphereQuery.mask2 |= 0x10000;
+		this->sphereQuery.mask1 |= 1 << eCOLLIDERTYPE_TAKESSTAMINACANS;
+		this->sphereQuery.mask2 |= 1 << eCOLLIDERTYPE_STAMINACAN;
 	}
 	if (this->heldItem < ITEM_BOOSTDASH && this->heldItem != ITEM_BALL) {
-		this->sphereQuery.mask1 |= 0x80000;
-		this->sphereQuery.mask2 |= 0x100000;
+		this->sphereQuery.mask1 |= 1 << eCOLLIDERTYPE_TAKESVSITEMS;
+		this->sphereQuery.mask2 |= 1 << eCOLLIDERTYPE_VSITEM;
 	}
-	this->sphereQuery.mask1 |= 0x200000;
-	this->sphereQuery.mask2 |= 0x400000;
+	this->sphereQuery.mask1 |= 1 << eCOLLIDERTYPE_TAKESFLAGS;
+	this->sphereQuery.mask2 |= 1 << eCOLLIDERTYPE_FLAG;
 	PushMatrix();
 	TranslateCoord(&this->position.x);
 	RotateX(this->drawAngles[0]);
@@ -1830,13 +1838,16 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			delta.y = points[3].y - points[0].y;
 			delta.z = points[3].z - points[0].z;
 			// the radius is read from the next move record; for an invincible player that is unused_0x1D8
-			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible + 1].trickJumpThresh, &hits, &delta, 0, 0x3F, -1)) {
+			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible + 1].trickJumpThresh, &hits, &delta, 0,
+				eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) {
 				rail = TRUE;
 			}
 		} else {
-			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x3B, -1)) {
+			if (g_collisionManager.FindRails(&this->stageQuery.results, &points[0], &points[3], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+				eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) {
 				rail = TRUE;
-			} else if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x3B, -1)) {
+			} else if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+				eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS, -1)) {
 				rail = TRUE;
 			}
 		}
@@ -2016,7 +2027,7 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 		TransformVertex(&points[5].x, &this->probePoints[5].x);
 		TransformVertex(&points[6].x, &this->probePoints[6].x);
 		TransformVertex(&points[7].x, &this->probePoints[7].x);
-		if (!g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, 0x200, -1)) {
+		if (!g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, eSURFACE_NOSTANDING, -1)) {
 			PushIdentityMatrix();
 			TranslateCoord(&points[0].x);
 			RotateX(angles[0]);
@@ -2092,7 +2103,8 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	if (!(this->position.y < this->takeoffY)) {
 		up.y = 1.0f;
 	}
-	UINT mask = this->railFrontOnly ? 0x33 : 0x3F;
+	UINT mask = this->railFrontOnly ? eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_LIPS
+	                                : eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_RAILBACKS | eFINDRAILS_LIPS | eFINDRAILS_LIPBACKS;
 	if ((vDist(from, point) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, &up, mask, -1)) ||
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
@@ -2162,7 +2174,8 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	TransformVertex(&points[2].x, &this->probePoints[16].x);
 	PopMatrix();
 	if (vDist(from, &points[0]) > 0.0f &&
-	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0, 0x33, -1)) {
+	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_LIPS, -1)) {
 		BOOL found = FALSE;
 		float best = 100.0f;
 		UINT i;
@@ -2201,7 +2214,8 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	}
 	vDiff(&dir, &points[0], from);
 	vNormalized(&dir, &dir);
-	if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, 0x33, -1)) {
+	if (g_collisionManager.FindRails(&this->stageQuery.results, &points[1], &points[2], this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0,
+		eFINDRAILS_STAGE | eFINDRAILS_OBJECTS | eFINDRAILS_RAILS | eFINDRAILS_LIPS, -1)) {
 		BOOL found = FALSE;
 		float best = 100.0f;
 		UINT i;
@@ -2299,7 +2313,7 @@ BOOL CPlayer::LandOnGrindSurface() {
 	moved = NULL;
 	current = NULL;
 	previous = NULL;
-	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &seg[0], &seg[1], &probe, 0x80, -1)) {
+	if (g_collisionManager.TraceSegment(&this->stageQuery.results, &seg[0], &seg[1], &probe, eSURFACE_HALFPIPE, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
@@ -2792,7 +2806,7 @@ void CPlayer::Spray() {
 					D3DVECTOR * markPoint = &tag->marks[best].position;
 					CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (child != NULL) {
-						child->CreateEffect(0xC, markPoint, NULL);
+						child->CreateEffect(eEFFECT_PAINTMARK, markPoint, NULL);
 					}
 					if (this->sprayTagId != tag->id) {
 						this->sprayTarget.x = tag->marks[best].cameraPosition.x;
@@ -2928,7 +2942,7 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
-			if (contact->otherType == 0) {
+			if (contact->otherType == eCOLLIDERTYPE_PLAYER) {
 				if (contact->depth > depth) {
 					depth = contact->depth;
 					dir = contact->normal;
@@ -2956,21 +2970,21 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 	if (best != NULL) {
 		*side = this->PlayerContactSide(best);
 		switch (best->otherCondition) {
-		case 1:
+		case ePLAYERCONDITION_TALKING:
 			result = 0;
 			break;
-		case 2:
+		case ePLAYERCONDITION_INVINCIBLE:
 			*hitSpeed = 1.6203704f;
 			break;
-		case 3:
+		case ePLAYERCONDITION_BOOSTING:
 			switch (best->selfCondition) {
-			case 0:
+			case ePLAYERCONDITION_NORMAL:
 				result = 10;
 				break;
-			case 2:
+			case ePLAYERCONDITION_INVINCIBLE:
 				result = 0;
 				break;
-			case 3:
+			case ePLAYERCONDITION_BOOSTING:
 				*hitSpeed = 1.6203704f;
 				break;
 			}
@@ -2978,10 +2992,10 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 		default:
 			*hitSpeed = vNorm(&best->otherVelocity);
 			switch (best->selfCondition) {
-			case 2:
+			case ePLAYERCONDITION_INVINCIBLE:
 				result = 0;
 				break;
-			case 3:
+			case ePLAYERCONDITION_BOOSTING:
 				result = 9;
 				break;
 			}
@@ -3000,6 +3014,11 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 D3DVECTOR g_bodyPoint6Offset = { 0.0f, 5.0f, 0.0f };
 
 // Address: 0x0020DAAC
-UINT g_sphereColliderPartIds[12] = { 1, 1, 1, 4, 4, 4, 3, 3, 3, 2, 2, 2 };
+UINT g_sphereColliderPartIds[12] = {
+	ePLAYERPART_FRONT, ePLAYERPART_FRONT, ePLAYERPART_FRONT,
+	ePLAYERPART_RIGHT, ePLAYERPART_RIGHT, ePLAYERPART_RIGHT,
+	ePLAYERPART_LEFT, ePLAYERPART_LEFT, ePLAYERPART_LEFT,
+	ePLAYERPART_REAR, ePLAYERPART_REAR, ePLAYERPART_REAR
+};
 
 extern int g_vsItems[8];

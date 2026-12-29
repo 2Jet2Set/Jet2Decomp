@@ -9,7 +9,7 @@ painted.
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x0021A0EC
-static ColliderSpherePart g_bodySpherePart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
+static ColliderSpherePart g_bodySpherePart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
 // Address: 0x0021A110
 static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
 
@@ -59,8 +59,8 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	this->pose = NewAnimation(this->animations[0], 1);
 	for (int i = 0; i < 4; i++) {
 		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_placedRoboFootSphere);
-		this->bodies[i].mask1 = 0x10;
-		this->bodies[i].mask2 = 1;
+		this->bodies[i].mask1 = 1 << eCOLLIDERTYPE_SLAM;
+		this->bodies[i].mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 		this->bodies[i].results = NULL;
 	}
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], this->m_ActID);
@@ -305,9 +305,9 @@ void CPlacedRobo::Start() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 4; i++) {
-			this->footEffects[i] = effects->CreateEffect(0x3B, NULL, NULL);
+			this->footEffects[i] = effects->CreateEffect(eEFFECT_ROBOFOOT, NULL, NULL);
 		}
-		this->topEffect = effects->CreateEffect(0x3C, NULL, NULL);
+		this->topEffect = effects->CreateEffect(eEFFECT_ROBOTOP, NULL, NULL);
 	}
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
@@ -351,7 +351,7 @@ void CPlacedRobo::LaunchBombs() {
 		SpawnRoboBombs(&place, this->column, this->index);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x3D, &place, NULL);
+			effects->CreateEffect(eEFFECT_ROBOBOMBS, &place, NULL);
 		}
 		this->owner->RunCallback(0x32, &place);
 		if (++this->column > 2) {
@@ -479,7 +479,7 @@ void CPlacedRobo::FollowFeet() {
 	for (int i = 0; i < 4; i++) {
 		switch (this->footStates[i]) {
 		case 1:
-			effects->CreateEffect(0x3A, (D3DVECTOR *)&this->feet[i], NULL);
+			effects->CreateEffect(eEFFECT_ROBOSTEP, (D3DVECTOR *)&this->feet[i], NULL);
 			effects->SetEmissionStopped(this->footEffects[i], 0);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);

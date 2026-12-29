@@ -64,6 +64,55 @@ struct MysteryTapePlacement {
 extern CModel * g_miscFile1Pointers[18];
 extern Motion * g_miscFile4Pointers[9];   // the motions of the misc file (kind 4)
 
+enum ePICKUP {
+	ePICKUP_YELLOWCAN,  // one can
+	ePICKUP_BLUECAN,    // five cans
+	ePICKUP_REDCAN,     // stamina
+	ePICKUP_REDCAN2,    // the same
+	ePICKUP_VSITEM = 5
+};
+
+// The part of the player's sphere collider that a contact names: the low byte of its subtype
+enum ePLAYERPART {
+	ePLAYERPART_FRONT = 1,
+	ePLAYERPART_REAR,
+	ePLAYERPART_LEFT,
+	ePLAYERPART_RIGHT
+};
+
+// And the second byte, which says what a contact with the player does
+enum ePLAYERCONDITION {
+	ePLAYERCONDITION_NORMAL,
+	ePLAYERCONDITION_TALKING,
+	ePLAYERCONDITION_INVINCIBLE,
+	ePLAYERCONDITION_BOOSTING
+};
+
+// The points of the player's model that others follow (attachPoints)
+enum ePLAYERPOINT {
+	ePLAYERPOINT_FOOT0,
+	ePLAYERPOINT_FOOT1,
+	ePLAYERPOINT_BUBBLE,
+	ePLAYERPOINT_BOOST0  = 5,
+	ePLAYERPOINT_BOOST1,
+	ePLAYERPOINT_BODY    = 11,
+	ePLAYERPOINT_THROW,
+	ePLAYERPOINT_RIBBONA = 15,
+	ePLAYERPOINT_RIBBONB = 17,
+	ePLAYERPOINT_BALL    = 19  // carried
+};
+
+// What DealDamage shows of a hit
+enum eHITEFFECT {
+	eHITEFFECT_NONE,
+	eHITEFFECT_RAM,
+	eHITEFFECT_SLAM,      // and a fall
+	eHITEFFECT_FIRE,
+	eHITEFFECT_BARRICADE,
+	eHITEFFECT_SHOT,      // and an explosion
+	eHITEFFECT_TIREDRAM
+};
+
 // One entry of CPickupList's array (0x54
 // bytes). Position and type are copied from a MissionBinPickup; the other
 // fields are set at spawn time.

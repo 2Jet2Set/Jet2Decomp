@@ -107,8 +107,8 @@ static int g_zakoTypeFlags = 0x2239;
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x0021B5C8
 static ColliderSpherePart g_zakoBodyParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 3 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 3 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO }
 };
 // Address: 0x0021B610
 static ColliderSphere g_zakoBody = { g_zakoBodyParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };

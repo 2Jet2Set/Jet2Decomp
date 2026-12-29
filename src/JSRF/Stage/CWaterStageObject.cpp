@@ -152,7 +152,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				do {
 					this->boxPart = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, 7, index + g_waterRecord.boxKey);
 					box->parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
-					box->parts->type = 3;
+					box->parts->type = eCOLLIDERTYPE_OBJECT;
 					box->parts->subtype = 0;
 					box->partCnt = 1;
 					PushIdentityMatrix();
@@ -164,8 +164,8 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 					PopMatrix();
 					box->parts->velocity = velocity;
 					query->collider = box;
-					query->mask2 = 1;
-					query->mask1 = 8;
+					query->mask2 = 1 << eCOLLIDERTYPE_PLAYER;
+					query->mask1 = 1 << eCOLLIDERTYPE_OBJECT;
 					index++;
 					box++;
 					query++;
@@ -260,7 +260,7 @@ void CWaterStageObject::Exec1Default() {
 	if (this->hasReflection != 0 && this->playersFound <= 2) {
 		this->boxTouched = 0;
 		for (int i = 0; i < this->boxCount; i++) {
-			if (this->boxQueries[i].results != NULL && this->boxQueries[i].results->otherType == 0) {
+			if (this->boxQueries[i].results != NULL && this->boxQueries[i].results->otherType == eCOLLIDERTYPE_PLAYER) {
 				this->boxTouched = 1;
 			}
 		}

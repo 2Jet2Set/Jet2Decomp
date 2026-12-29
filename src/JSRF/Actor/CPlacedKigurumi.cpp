@@ -72,8 +72,8 @@ PlacedEnemyDelays g_placedKigurumiDelays = { 120, 1, 100.0f, 6, 6, 1, 30, 90, 0 
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218688
 static ColliderSpherePart g_placedKigurumiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0x19 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0x19 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONKIND_PLACEDKIGURUMI },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONKIND_PLACEDKIGURUMI }
 };
 // Address: 0x002186D0
 static ColliderSphere g_placedKigurumiCollider = { g_placedKigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -179,8 +179,8 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->collider = g_collisionManager.createColliderSphere(&g_placedKigurumiCollider);
 	this->colliderTemplate = &g_placedKigurumiCollider;
 	this->sphereQuery.collider = this->collider;
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
 
@@ -196,7 +196,7 @@ void CPlacedKigurumi::HandleContacts() {
 	}
 	ColliderResult * hit = this->sphereQuery.results;
 	while (hit != NULL) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			g_missionGeometry->ReflectContact(&this->moveDirection, hit, 0.1f, 1.0f);
 			if (this->moveDirection.x != 0.0f || this->moveDirection.z != 0.0f) {
 				this->moveDirection.y = 0.0f;
@@ -220,7 +220,7 @@ void CPlacedKigurumi::HandleContacts() {
 				TransformVertex(&side.x, NULL);
 				CEffectManager * sounds = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (sounds != NULL) {
-					sounds->CreateEffect(0x27, &side, NULL);
+					sounds->CreateEffect(eEFFECT_KNOCKEDARMOUR, &side, NULL);
 				}
 				this->model->LoadMeshMatrix(0xB);
 				TransformVertex(&side.x, NULL);

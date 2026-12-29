@@ -462,7 +462,7 @@ void CTalkEvent::Exec0Default() {
 				this->frame = 0.0f;
 				this->targetOffset = g_talkCameraSets[1].targetOffset;
 				this->positionOffset = g_talkCameraSets[1].positionOffset;
-				g_lpActMan->SetGlobal((eGLOBAL)0x197, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_HIDETALKINGPLAYER, 1);
 			}
 		} else if (this->mode >= 3) {
 			this->cameraSet = 1;

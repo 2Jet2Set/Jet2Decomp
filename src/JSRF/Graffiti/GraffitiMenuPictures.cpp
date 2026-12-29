@@ -504,7 +504,7 @@ CGraffitiTagBoard::CGraffitiTagBoard(CActBase * lpParent, eACTID ActID, eACTFLAG
 	menu->CreateTextures();
 	menu->CreatePictureBackgroundQuads();
 	menu->CreatePreviewQuads();
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	for (int i = 0; i < 4; i++) {
 		this->tags[i].selected[0] = menu->tags[i].selected[0];
 		this->tags[i].selected[1] = menu->tags[i].selected[1];

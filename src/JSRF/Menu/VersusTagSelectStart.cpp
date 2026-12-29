@@ -60,22 +60,22 @@ CVersusTagSelect::~CVersusTagSelect() {
 int CVersusTagSelect::HasAllPads() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT present[4];
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1C0) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD1) != 0) {
 		present[0] = devices & 1;
 	} else {
 		present[0] = 1;
 	}
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1C1) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD2) != 0) {
 		present[1] = devices & 2;
 	} else {
 		present[1] = 1;
 	}
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1C2) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD3) != 0) {
 		present[2] = devices & 4;
 	} else {
 		present[2] = 1;
 	}
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1C3) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSSTARTS_PAD4) != 0) {
 		present[3] = devices & 8;
 	} else {
 		present[3] = 1;
@@ -129,7 +129,7 @@ void CVersusTagSelect::ResetPicks() {
 // the game), puts every player in state 0 and runs its step once, then sets up the rest.
 void CVersusTagSelect::StartSelection() {
 	for (int i = 0; i < 4; i++) {
-		DWORD number = g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i));
+		DWORD number = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i));
 		if (number >= 0xFF000000) {
 			this->players[i].number = -1;
 		} else if (number == 0) {

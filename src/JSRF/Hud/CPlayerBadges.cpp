@@ -28,9 +28,9 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
 	memset(this->badges, 0, sizeof(this->badges));
-	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
+	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
+	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	switch (this->teamSetup) {
 	case 0:
 	case 5:
@@ -101,7 +101,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	}
 	default:
 		for (int i = 0; i < 4; i++) {
-			DWORD value = g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i));
+			DWORD value = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i));
 			switch (value) {
 			case 0:
 				this->badges[i].type = 5;

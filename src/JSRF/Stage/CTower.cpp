@@ -37,10 +37,10 @@ CTower::CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecor
 		TranslateCoord(&this->position.x);
 		PushMatrix();
 		TransformVertex(&vertex.x, &g_towerFarPoint.x);
-		this->effects[0] = effects->CreateEffect(0x80, &vertex, NULL);
+		this->effects[0] = effects->CreateEffect(eEFFECT_TOWERFAR, &vertex, NULL);
 		PopMatrix();
 		TransformVertex(&vertex.x, &g_towerNearPoint.x);
-		this->effects[1] = effects->CreateEffect(0x81, &vertex, NULL);
+		this->effects[1] = effects->CreateEffect(eEFFECT_TOWERNEAR, &vertex, NULL);
 		PopMatrix();
 	}
 	this->light = g_lightStack.LightValue(&this->position, -1);

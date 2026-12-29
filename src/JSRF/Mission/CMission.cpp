@@ -95,6 +95,7 @@ void __cdecl OpenBars(float frames);
 void __cdecl CloseBars(float frames);
 int  __cdecl IsWindowClearScreenGone(UINT ActID);
 // The event that plays a cut scene
+#include "../Event/ActSequence.hpp"
 #include "../Event/Event.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/CTextureSlots.hpp"
@@ -372,7 +373,7 @@ void CMission::WaitGameOverChoice() {
 					nextSwitcherFunction = 0x6B;
 					break;
 				case 0:
-					g_lpActMan->SetGlobal((eGLOBAL)0x199, 10);
+					g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTitle);
 					nextSwitcherFunction = 0x63;
 					break;
 				}
@@ -1173,12 +1174,12 @@ void CMission::OpenUncoveredPause() {
 // Address: 0x0004C120
 // Status: matching
 void CMission::WaitUncoveredPauseClosed() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A1) != 0) {
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x19C) != 0) {
-			g_lpActMan->SetGlobal((eGLOBAL)0x199, 0x38);
+	if (g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUCLOSED) != 0) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOVERSUSMENU) != 0) {
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareVsMenu);
 			nextSwitcherFunction = 0x63;
-		} else if (g_lpActMan->GetGlobal((eGLOBAL)0x19D) != 0) {
-			g_lpActMan->SetGlobal((eGLOBAL)0x199, 10);
+		} else if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOTITLE) != 0) {
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTitle);
 			nextSwitcherFunction = 0x63;
 		} else {
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
@@ -1204,7 +1205,7 @@ CMission::~CMission() {
 	}
 	EndAllEffects();
 	ClearSoundSources();
-	if (g_lpActMan->GetGlobal((eGLOBAL)0xB) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE) == eMISSIONMODE_GAME) {
 		CMission * next = nextMission();
 		if (next != NULL) {
 			if (next->stageId != stageId) {
@@ -1372,7 +1373,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 			mysteryTapesAllocated = (DWORD *)table;
 			memset(table, 0, bin->mysteryTapes.count * sizeof(DWORD));
 		}
-		g_lpActMan->SetGlobal((eGLOBAL)0x19F, bin->pickupRespawnSeconds);
+		g_lpActMan->SetGlobal(eGLOBAL_PICKUPRESPAWNSECONDS, bin->pickupRespawnSeconds);
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
 		((StageBin *)stageFile)->SetKeyHandles();
 		g_CarriedBall.Reset();
@@ -1385,7 +1386,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		winningTeamCount = 0;
 		CreateStage();
 		SetFadeEndColour(0, (1.0f / 60.0f));
-		g_lpActMan->SetGlobal((eGLOBAL)10, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 0);
 	}
 	return setupProgress;
 }
@@ -1665,11 +1666,11 @@ void CMission::StartVictoryDance() {
 void CMission::StartTalkEvent() {
 	ClearGameFlags();
 	SetOverlayObjectFlags(0xFFFFFFFF, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x193, 0xFFFFFFFF);
-	g_lpActMan->SetGlobal((eGLOBAL)0x194, 0xFFFFFFFF);
-	g_lpActMan->SetGlobal((eGLOBAL)0x195, 0xFFFFFFFF);
-	g_lpActMan->SetGlobal((eGLOBAL)0x196, 0xFFFFFFFF);
-	g_lpActMan->SetGlobal((eGLOBAL)0x197, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL0, 0xFFFFFFFF);
+	g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL1, 0xFFFFFFFF);
+	g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL2, 0xFFFFFFFF);
+	g_lpActMan->SetGlobal(eGLOBAL_TALKCUE, 0xFFFFFFFF);
+	g_lpActMan->SetGlobal(eGLOBAL_HIDETALKINGPLAYER, 0);
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2215,7 +2216,7 @@ void CMission::EndInstantExit() {
 	SkipPlayerInputs();
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 1) {
-		g_lpActMan->SetGlobal((eGLOBAL)10, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 1);
 		if (this != NULL) {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);
@@ -2250,7 +2251,7 @@ void CMission::StartCutExit() {
 void CMission::EndCutExit() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 1) {
-		g_lpActMan->SetGlobal((eGLOBAL)10, 0);
+		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 0);
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
 		if (this != NULL) {
 			SetDelete(this);
@@ -2292,7 +2293,7 @@ void CMission::exitNextChapter() {
 	if (g_SaveData.GetReturnChapterNo() == 9) {
 		SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTMISSIONDIGITS34, 0xFFFFFFFF);
-		g_lpActMan->SetGlobal((eGLOBAL)0x199, 0x34);
+		g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareEnding);
 		nextSwitcherFunction = 0x66;
 		return;
 	}
@@ -2322,7 +2323,7 @@ void CMission::EndFadeExit() {
 	if (IsFadeOver()) {
 		CMission * next = nextMission();
 		if (next != NULL && next->setupProgress >= 1) {
-			g_lpActMan->SetGlobal((eGLOBAL)10, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 0);
 			if (this != NULL) {
 				SetDelete(this);
 				SetDeleteChild(m_lpChild);
@@ -2349,7 +2350,7 @@ void CMission::RestartMission() {
 void CMission::WaitRestart() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 2) {
-		g_lpActMan->SetGlobal((eGLOBAL)10, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 1);
 		CMissionManager * mgr = (CMissionManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 		mgr->resetPlayerGlobals = 1;
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
@@ -2432,7 +2433,7 @@ void CMission::DeleteWhenNextMssnReady() {
 	CMission * next = nextMission();
 	if (next != NULL && next->setupProgress >= 2) {
 		g_lpActMan->setCoveredPauseNextFrame(FALSE);
-		g_lpActMan->SetGlobal((eGLOBAL)10, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_NOLOADINGSCREEN, 1);
 		if (this != NULL) {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);
@@ -2522,7 +2523,7 @@ void CMission::LeaveCharacterSelect() {
 // Status: matching
 // Leaves the mission as the Roboy menu's exit type says (global 0x1AA): 1, 2 and 3 (tutorial) leave through the exits in the arguments 0, 1 and 2; any other type writes the command's flags and goes to state 0xF.
 void CMission::LeaveByRoboyExit() {
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A2) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYMENUCLOSED) != 0) {
 		switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYEXITTYPE)) {
 		default:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
@@ -2530,20 +2531,20 @@ void CMission::LeaveByRoboyExit() {
 				currentBlockingCmd->header.writes.count);
 			nextSwitcherFunction = 0xF;
 			break;
-		case 3:
+		case eROBOYEXIT_TUTORIAL:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
 			keepStage = 1;
 			g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 0);
-			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, 0x20);
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTutorial);
 			handleMssnExit(currentBlockingCmd->args[2].i);
 			break;
-		case 2:
+		case eROBOYEXIT_CHARACTERSELECT:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
 			handleMssnExit(currentBlockingCmd->args[1].i);
 			break;
-		case 1:
+		case eROBOYEXIT_MENU:
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
-			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, 0x14);
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_LoadFullRoboyMenu);
 			handleMssnExit(currentBlockingCmd->args[0].i);
 			break;
 		}
@@ -2890,7 +2891,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 		case CMD_LISTENLAPSCOMPLETE: {
 			int lapCount = cmd->args[0].i;
 			if (lapCount == 0) {
-				lapCount = g_lpActMan->GetGlobal((eGLOBAL)0x1A0);
+				lapCount = g_lpActMan->GetGlobal(eGLOBAL_LAPCOUNT);
 			}
 			if (CheckLapsComplete(lapCount, cmd->args[1].i)) {
 				WriteListenerFlags(cmd);
@@ -3378,16 +3379,16 @@ int CMission::startBlockingCall() {
 				return calls[i].header.opcode;
 			// waits for the answer in global 0x1AF; 2 leaves for state 0x63
 			case 0xF6: {
-				DWORD answer = g_lpActMan->GetGlobal((eGLOBAL)0x1AF);
+				DWORD answer = g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTRESULT);
 				if (answer != 0) {
 					if (answer == 2) {
 						if (idDigits34 == 0x61) {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
-							g_lpActMan->SetGlobal((eGLOBAL)0x199, 0xE);
+							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareHandleTitleMenuSelection);
 							nextSwitcherFunction = 0x63;
 						} else {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
-							g_lpActMan->SetGlobal((eGLOBAL)0x199, 0x14);
+							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_LoadFullRoboyMenu);
 							nextSwitcherFunction = 0x63;
 						}
 						return -1;
@@ -6013,7 +6014,7 @@ void __fastcall missionSteps::loadNextMission(CMissionManager * manager) {
 void __fastcall missionSteps::waitOldMissionGone(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	if (g_lpActMan->GetAction(eACTID_MISSION) == NULL) {
-		if (g_lpActMan->GetGlobal((eGLOBAL)10) != 0) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_NOLOADINGSCREEN) != 0) {
 			g_lpProgress->Show(1, 0);
 			mgr->execSwitchValue = 5;
 			return;
@@ -6235,7 +6236,7 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + i), (DWORD)mgr->playerBlocks[i]);
 			}
 		}
-		g_lpActMan->SetGlobal((eGLOBAL)11, 3);
+		g_lpActMan->SetGlobal(eGLOBAL_MISSIONMODE, eMISSIONMODE_KEYRECORDERMISSION);
 		// Arguments are evaluated right to left: loadOnly, digits 3 and 4, chapter.
 		MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
@@ -6466,7 +6467,7 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 		highlightedSlot = 0;
 	}
 	RebuildSlotTables(highlightedSlot);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1AD, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 0);
 	loadStep = 0;
 }
 
@@ -6494,7 +6495,7 @@ void CCharacterSelect::Exec0Default() {
 			RebuildSlotTables(selected);
 			if (!IsCharResourcesLoaded(highlightedSlot)) {
 				loadStep = 1;
-				g_lpActMan->SetGlobal((eGLOBAL)0x1AD, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 1);
 			}
 		}
 		break;
@@ -6511,7 +6512,7 @@ void CCharacterSelect::Exec0Default() {
 				loadStep = 3;
 			}
 		} else {
-			g_lpActMan->SetGlobal((eGLOBAL)0x1AD, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERLOADING, 0);
 			loadStep = 0;
 		}
 		break;
@@ -6721,7 +6722,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xED), 0xFFFFFFFF);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), 0xFFFFFFFF);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), 0);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), 1);
 		return slot;
@@ -7269,7 +7270,7 @@ CCanThrow::CCanThrow(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVECT
 	this->pos = pos;
 	this->rotation = rotation;
 	childActID = eACTID_NOTINDEXED;
-	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal((eGLOBAL)0xD), this->pos, this->rotation, 0);
+	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1), this->pos, this->rotation, 0);
 }
 
 // Address: 0x00050B70
@@ -7571,7 +7572,7 @@ CCanCatch::CCanCatch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTO
 	this->pos = pos;
 	this->rotation = rotation;
 	childActID = eACTID_NOTINDEXED;
-	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal((eGLOBAL)0xD), this->pos, this->rotation, 0);
+	standIn = new CPlayerStandIn(g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1), this->pos, this->rotation, 0);
 	childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 	float flightStart[3] = { 0.0f, 52.77778f, 0.0f };
 	D3DVECTOR world;
@@ -8210,7 +8211,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case CMD_SPAWNPLAYER: {
-		UINT mode = g_lpActMan->GetGlobal((eGLOBAL)0xB);
+		UINT mode = g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE);
 		slot = cmd->args[0].i;
 		int charId;
 		PlayerStart * preset = (PlayerStart *)g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_KEYRECORD_BASE));
@@ -8222,7 +8223,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			return;
 		}
 		switch (mode) {
-		case 1:
+		case eMISSIONMODE_DEMO:
 			g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_SPAWNPOSINDEX_BASE));
 			member->startFlags = 0;
 			if (preset != NULL) {
@@ -8235,9 +8236,9 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
 			}
 			break;
-		case 0:
-		case 2:
-		case 3: {
+		case eMISSIONMODE_GAME:
+		case eMISSIONMODE_KEYRECORDER:
+		case eMISSIONMODE_KEYRECORDERMISSION: {
 			int spawnIndex = g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_SPAWNPOSINDEX_BASE));
 			D3DVECTOR * endPosition = NULL;
 			member->startFlags = 0;
@@ -8291,7 +8292,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), cmd->args[1].i + 4);
 				}
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), charId);
-				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xED), cmd->args[2].i - 1);
+				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), cmd->args[2].i - 1);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), (UINT)cmd->args[5].i & 0xFFFF);
 			}
@@ -8415,7 +8416,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		} else {
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), cmd->args[3].i + 4);
 		}
-		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xED), cmd->args[4].i - 1);
+		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), cmd->args[4].i - 1);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), (UINT)cmd->args[5].i & 0xFFFF);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), 0);
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), (UINT)cmd->args[5].i >> 16);
@@ -8498,7 +8499,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), (DWORD)endPosition);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
-			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xED), 0xFFFFFFFF);
+			g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CAMERAANIMATION_BASE), 0xFFFFFFFF);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[2].i);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x12D), cmd->args[3].i);
 			g_lpActMan->SetGlobal((eGLOBAL)(slot + 0xCD), cmd->args[4].i);
@@ -9592,13 +9593,13 @@ void CMission::OpenPauseMenu() {
 void CMission::WaitPauseMenu() {
 	runListenerCmds((Cmd *)bin->listenerCmds.offset.p, bin->listenerCmds.count);
 	runNonblockingCmdsWithWait();
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A1) != 0) {
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x1AE) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUCLOSED) != 0) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_CHANGECHARACTER) != 0) {
 			nextSwitcherFunction = 0x6F;
 			return;
 		}
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x19C) != 0) {
-			g_lpActMan->SetGlobal((eGLOBAL)0x199, 0x38);
+		if (g_lpActMan->GetGlobal(eGLOBAL_RETURNTOVERSUSMENU) != 0) {
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareVsMenu);
 			nextSwitcherFunction = 0x63;
 			return;
 		}

@@ -90,7 +90,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 		this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motion0Key);
 		this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motion1Key);
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-		this->collider.parts->type = 3;
+		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->radius;
 		this->collider.partCnt = 1;
@@ -135,7 +135,7 @@ void CSwingDoors::Exec0Default() {
 			this->collider.parts->sphere.y = this->position.y;
 			this->collider.parts->sphere.z = this->position.z;
 			this->collider.parts->velocity = this->velocity;
-			this->sphereQuery.mask2 = 3;
+			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 0x800;
 			this->sphereQuery.collider = &this->collider;
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -223,7 +223,7 @@ void CSwingDoors::Exec1Default() {
 			break;
 		}
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
-			if ((result->otherType == 0 || result->otherType == 1) && vNorm(&result->otherVelocity) > 0.1f) {
+			if ((result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) && vNorm(&result->otherVelocity) > 0.1f) {
 				PushIdentityMatrix();
 				RotateY(this->angles[1]);
 				TransformVertex(&xAxis.x, &xAxis.x);
@@ -243,7 +243,7 @@ void CSwingDoors::Exec1Default() {
 	case 2:
 	case 3:
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
-			if (result->otherType == 0 || result->otherType == 1) {
+			if (result->otherType == eCOLLIDERTYPE_PLAYER || result->otherType == eCOLLIDERTYPE_ENEMY) {
 				float force = vNorm(&result->otherVelocity);
 				if (!(this->flags & 0x40000000) && force > 0.01f) {
 					this->state = 2;

@@ -23,7 +23,7 @@ CSystemPage::CSystemPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->unused_0x8C = 0;
 	this->selected = menu->PageSelection(1);
 	this->previous = this->selected;
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x11);
 		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x10);
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0xF);

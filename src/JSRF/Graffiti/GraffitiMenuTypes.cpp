@@ -82,10 +82,10 @@ CGraffitiCreator::~CGraffitiCreator() {
 // 0x1C9 says that it is done.
 void SaveThread() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	DWORD first = g_lpActMan->GetGlobal((eGLOBAL)0x1C6);
-	DWORD second = g_lpActMan->GetGlobal((eGLOBAL)0x1C7);
+	DWORD first = g_lpActMan->GetGlobal(eGLOBAL_TAGHARDDISK);
+	DWORD second = g_lpActMan->GetGlobal(eGLOBAL_TAGCELL);
 	menu->SaveTag(first, second);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C9, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSAVEDONE, 1);
 	ExitThread(0);
 }
 
@@ -327,7 +327,7 @@ void CGraffitiCreator::Exec0Default() {
 				}
 				break;
 			case 13:
-				if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+				if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 					SetFadeEndColour(0, 1.0f / 60.0f);
 					menu->SaveCanvas(this->tagSize);
 					menu->CapturePicture(this->tagSize);
@@ -480,9 +480,9 @@ void CGraffitiCreator::Exec0Default() {
 					if (choice == 1) {
 						DWORD threadId;
 						menu->boardState = 6;
-						g_lpActMan->SetGlobal((eGLOBAL)0x1C6, menu->fromHardDisk);
-						g_lpActMan->SetGlobal((eGLOBAL)0x1C7, menu->cellIndex);
-						g_lpActMan->SetGlobal((eGLOBAL)0x1C9, 0);
+						g_lpActMan->SetGlobal(eGLOBAL_TAGHARDDISK, menu->fromHardDisk);
+						g_lpActMan->SetGlobal(eGLOBAL_TAGCELL, menu->cellIndex);
+						g_lpActMan->SetGlobal(eGLOBAL_TAGSAVEDONE, 0);
 						CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)SaveThread, NULL, 0, &threadId);
 						return;
 					}
@@ -494,7 +494,7 @@ void CGraffitiCreator::Exec0Default() {
 				}
 				break;
 			case 6:
-				if (g_lpActMan->GetGlobal((eGLOBAL)0x1C9)) {
+				if (g_lpActMan->GetGlobal(eGLOBAL_TAGSAVEDONE)) {
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
 					SetFadeEndColour(0xFF000000, 0.05f);
 					menu->boardState = 2;

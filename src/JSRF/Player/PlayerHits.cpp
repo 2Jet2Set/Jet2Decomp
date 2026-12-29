@@ -59,11 +59,11 @@ int CPlayer::MoveWallRide(int * out) {
 		int * angle = out;
 		BOOL wall = FALSE;
 		if (this->wallOnLeft) {
-			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[2], &probe, 0x20, -1)) {
+			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[2], &probe, eSURFACE_WALLRIDE, -1)) {
 				wall = TRUE;
 			}
 		} else {
-			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[1], &probe, 0x20, -1)) {
+			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &ray[0], &ray[1], &probe, eSURFACE_WALLRIDE, -1)) {
 				wall = TRUE;
 			}
 		}
@@ -300,60 +300,81 @@ int CPlayer::FindPriorityContact(int * side, float * hitSpeed) {
 				continue;
 			}
 			switch (kind) {
-			case 0:
+			case eCOLLIDERTYPE_PLAYER:
 				switch (c->selfCondition) {
-				case 1: return 0;
+				case ePLAYERCONDITION_TALKING:
+					return 0;
 				}
 				switch (c->otherCondition) {
-				case 0:
-				case 2:
-				case 3:
+				case ePLAYERCONDITION_NORMAL:
+				case ePLAYERCONDITION_INVINCIBLE:
+				case ePLAYERCONDITION_BOOSTING:
 					return TakePlayerContact(side, hitSpeed, 0.5f);
-				case 1:
+				case ePLAYERCONDITION_TALKING:
 					TakePlayerContact(side, hitSpeed, 1.0f);
 					return 0;
 				default:
 					return 0;
 				}
-			case 1:
+			case eCOLLIDERTYPE_ENEMY:
 				switch (c->selfCondition) {
-				case 1: case 3: return 0;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_BOOSTING:
+					return 0;
 				}
 				return FindEnemyContact(side, hitSpeed);
-			case 4:
+			case eCOLLIDERTYPE_SLAM:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindSlamContact(side, hitSpeed);
-			case 5:
+			case eCOLLIDERTYPE_TRAIN:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindTrainOrFootContact(side, hitSpeed);
-			case 9:
+			case eCOLLIDERTYPE_BARRICADE:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindBarricadeContact(side, hitSpeed);
-			case 6:
+			case eCOLLIDERTYPE_EXPLOSION:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindExplosionContact(side, hitSpeed);
-			case 7:
+			case eCOLLIDERTYPE_FIRE:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindFireContact(side, hitSpeed);
-			case 8:
+			case eCOLLIDERTYPE_SHOT:
 				switch (c->selfCondition) {
-				case 0: break;
-				case 1: case 2: return 0;
+				case ePLAYERCONDITION_NORMAL:
+					break;
+				case ePLAYERCONDITION_TALKING:
+				case ePLAYERCONDITION_INVINCIBLE:
+					return 0;
 				}
 				return FindGunContact(side, hitSpeed);
 			}
@@ -625,7 +646,7 @@ void CPlayer::UpdateDrown() {
 		this->movementState = 0xC;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -665,7 +686,7 @@ void CPlayer::UpdatePitToStart() {
 		this->movementState = MOVESTATE_RESPAWNATSTART;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -695,7 +716,7 @@ void CPlayer::UpdatePit() {
 		this->movementState = 0x10;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -724,7 +745,7 @@ int CPlayer::ReverseHitDamaged() {
 	this->movementState = 9;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x95;
-	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -740,7 +761,7 @@ int CPlayer::ReverseHeavyHit() {
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -756,7 +777,7 @@ int CPlayer::ReverseHalfHeavyHit() {
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	DealDamage(this->stats->damageReverseHit, 2, 2, 1);
+	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -911,7 +932,7 @@ int CPlayer::Drown() {
 	PlayDrownSound();
 	CEffectManager * mission = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (mission != NULL) {
-		mission->CreateEffect(0x18, &this->deathWarpHit, NULL);
+		mission->CreateEffect(eEFFECT_SPLASH, &this->deathWarpHit, NULL);
 	}
 	this->requestedAnimation = 0x9D;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
@@ -977,7 +998,7 @@ void CPlayer::dropBall() {
 	direction.y = 1.0f;
 	direction.z = 0.0f;
 	if (this->heldItem == 10) {
-		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[12], &direction, this->bodyPoints, 2);
+		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 2);
 		this->heldItem = -1;
 	}
 }
@@ -997,7 +1018,7 @@ void CPlayer::ThrowHeldBall() {
 		RotateY(this->angles[1]);
 		TransformNormal(&direction.x, &forward.x);
 		PopMatrix();
-		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[12], &direction, this->bodyPoints, 3);
+		g_CarriedBall.ThrowBall(this->controllerIndex, -1, &this->attachPointsWorld[ePLAYERPOINT_THROW], &direction, this->bodyPoints, 3);
 		this->heldItem = -1;
 	}
 }
@@ -1041,7 +1062,7 @@ int CPlayer::CrashLand() {
 	this->movementState = 9;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x81;
-	DealDamage(this->stats->damageFall, 3, 2, 1);
+	DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
 	ThrowHeldBall();
 	return 1;
 }
@@ -1205,7 +1226,16 @@ void CPlayer::AirRammedContact(int side, float hitSpeed) {
 }
 
 // Address: 0x0020DADC
-UINT g_contactTypeOrder[8] = { 6, 9, 7, 5, 4, 8, 0, 1 };
+UINT g_contactTypeOrder[8] = {
+	eCOLLIDERTYPE_EXPLOSION,
+	eCOLLIDERTYPE_BARRICADE,
+	eCOLLIDERTYPE_FIRE,
+	eCOLLIDERTYPE_TRAIN,
+	eCOLLIDERTYPE_SLAM,
+	eCOLLIDERTYPE_SHOT,
+	eCOLLIDERTYPE_PLAYER,
+	eCOLLIDERTYPE_ENEMY
+};
 
 extern int g_vsItems[8];
 // Address: 0x0020DAFC

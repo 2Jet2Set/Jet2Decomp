@@ -57,7 +57,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	for (i = 0; i < 10 * 28; i++) {
 		this->slotGood[i] = 0;
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	for (i = 0; i < 128; i++) {
 		this->modelShown[i] = 0;
 		this->frame[i] = 0.0f;
@@ -463,7 +463,7 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	case 2:
-		if (IsFadeOver() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (IsFadeOver() && g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 3;
 		}

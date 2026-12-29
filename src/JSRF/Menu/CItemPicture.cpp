@@ -65,7 +65,7 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 void CItemPicture::Exec0Default() {
 	switch (this->state) {
 	case 0:
-		if (g_lpActMan->GetGlobal((eGLOBAL)12) > 1) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 			this->scale = 1.4f;
 		}
 		this->state = 2;

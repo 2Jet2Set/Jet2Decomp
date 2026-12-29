@@ -220,7 +220,7 @@ void CGraffitiPicker::Exec0Default() {
 		menu->ResetBoardCursor();
 		return;
 	case 1:
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			this->state = 0x16;
 			this->step = 0;
 		}
@@ -413,7 +413,7 @@ void CGraffitiPicker::Exec0Default() {
 		this->state = 0xB;
 		return;
 	case 0xB:
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			this->ShowSavedTags();
 			this->state = 3;
 		}

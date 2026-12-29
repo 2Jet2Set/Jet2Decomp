@@ -156,7 +156,7 @@ void CPlayer::SetTakeoffPitch() {
 		this->pitch = turn;
 		return;
 	}
-	if (this->surfaceFlags & 0x2000) {
+	if (this->surfaceFlags & eSURFACE_THROWSUP) {
 		this->pitch = -turn;
 		return;
 	}
@@ -247,7 +247,7 @@ void CPlayer::UpdateAir() {
 			this->requestedAnimation = this->airAnim;
 			ShowAirTrickPopup(this->airAnim);
 			airScore(2);
-			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xD, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			playLongVoice();
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x2D;
@@ -271,7 +271,7 @@ void CPlayer::UpdateAir() {
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x3E;
 			this->maxAirComboTime = 0x57;
-			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0xD, 0xB);
+			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
 			this->airAnim = 0x6A;
 			this->airYTricks++;
 			this->airTricks++;
@@ -775,10 +775,10 @@ void CPlayer::UpdateTalkTurnFrame() {
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 	SetupSphereQuery();
 	ClearOverlayState();
-	DWORD global = g_lpActMan->GetGlobal((eGLOBAL)0x196);
+	DWORD global = g_lpActMan->GetGlobal(eGLOBAL_TALKCUE);
 	if (global != 0xFFFFFFFF) {
 		PlayPlayerCue(global);
-		g_lpActMan->SetGlobal((eGLOBAL)0x196, 0xFFFFFFFF);
+		g_lpActMan->SetGlobal(eGLOBAL_TALKCUE, 0xFFFFFFFF);
 	}
 }
 

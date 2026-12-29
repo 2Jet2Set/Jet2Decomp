@@ -79,8 +79,8 @@ static HayashiAttackParams g_hayashiAttackParams = {
 
 // Address: 0x002179B0
 static ColliderSpherePart g_hayashiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 1 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 1 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI }
 };
 
 // Address: 0x002179F8
@@ -206,8 +206,8 @@ CHayashi::CHayashi(CMissionObject * owner) {
 	this->pose3 = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose1, 0, this->animation, 0.0f);
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_hayashiCollider);
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 0x201;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_BARRICADE);
 	this->sphereQuery.results = NULL;
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_hayashiTag, -1, -1, TRUE, 3.0f, 2, owner->m_ActID, -1);
@@ -1023,7 +1023,7 @@ void CHayashi::Tagged() {
 		vertex.y = this->owner->position.y + 1.0f;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x26, &vertex, NULL);
+			effects->CreateEffect(eEFFECT_BEATENENEMY, &vertex, NULL);
 		}
 	}
 }
@@ -1068,7 +1068,7 @@ void CHayashi::FatalFall() {
 		vertex.y = this->owner->position.y + 1.0f;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x26, &vertex, NULL);
+			effects->CreateEffect(eEFFECT_BEATENENEMY, &vertex, NULL);
 		}
 		g_lpTagManager.RemoveTag(this->tag);
 		this->tag = -1;
@@ -1117,7 +1117,7 @@ void CHayashi::BounceOffBarricade() {
 	ColliderResult * hit = this->sphereQuery.results;
 	if (hit != NULL) {
 		for (; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 9) {
+			if (hit->otherType == eCOLLIDERTYPE_BARRICADE) {
 				goto found;
 			}
 		}
@@ -1175,7 +1175,7 @@ void CHayashi::ReactToBodyHit() {
 		return;
 	}
 	for (; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			goto found;
 		}
 	}
@@ -1347,13 +1347,13 @@ void CHayashi::QueueSphereQuery() {
 			this->sphereQuery.results = NULL;
 		} else {
 			if ((flags & 0x200000) && this->owner->speed != 0.0f) {
-				this->sphereQuery.mask1 = 4;
-				this->sphereQuery.collider->parts[0].type = 2;
-				this->sphereQuery.collider->parts[1].type = 2;
+				this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_KNOCKEDENEMY;
+				this->sphereQuery.collider->parts[0].type = eCOLLIDERTYPE_KNOCKEDENEMY;
+				this->sphereQuery.collider->parts[1].type = eCOLLIDERTYPE_KNOCKEDENEMY;
 			} else {
-				this->sphereQuery.mask1 = 2;
-				this->sphereQuery.collider->parts[0].type = 1;
-				this->sphereQuery.collider->parts[1].type = 1;
+				this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+				this->sphereQuery.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+				this->sphereQuery.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 			}
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}

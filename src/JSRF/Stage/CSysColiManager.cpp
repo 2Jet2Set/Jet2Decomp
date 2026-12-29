@@ -315,7 +315,7 @@ void CSysColiManager::QueryStage() {
 		cellX0 >>= 7;
 		cellX1 >>= 7;
 		cellZ1 >>= 7;
-		if ((query->mask & 0x4000) != 0) {
+		if ((query->mask & eSURFACE_RAILS) != 0) {
 			for (int z = floorZ >> 7; z <= cellZ1; z++) {
 				for (int x = cellX0; x <= cellX1; x++) {
 					UINT cell = (z & 0x1F) * 0x20 + (x & 0x1F);
@@ -1130,11 +1130,11 @@ BOOL CSysColiManager::TraceSegment(CollisionQueryResults * candidates, D3DVECTOR
 				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
-				if ((candidates->objectResults[i].flags & 0x1000) != 0) {
+				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = 2;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR;
 					} else {
-						candidates->objectResults[i].flags = 4;
+						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}
 					if ((candidates->objectResults[i].flags & mask) == 0) {
 						continue;
@@ -1352,21 +1352,21 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 		localB.z = localA.z;
 		dirB = &localB;
 	}
-	if ((mask & 1) != 0) {
+	if ((mask & eFINDRAILS_STAGE) != 0) {
 		for (i = 0; i < candidates->stageGrindPathResultCnt; i++) {
-			if (!(((mask & 0x10) != 0 && (candidates->stageGrindPathResults[i]->flags & 2) == 0)
-				|| ((mask & 0x20) != 0 && (candidates->stageGrindPathResults[i]->flags & 2) != 0))) {
+			if (!(((mask & eFINDRAILS_RAILS) != 0 && (candidates->stageGrindPathResults[i]->flags & eGRINDPATH_LIP) == 0)
+				|| ((mask & eFINDRAILS_LIPS) != 0 && (candidates->stageGrindPathResults[i]->flags & eGRINDPATH_LIP) != 0))) {
 				continue;
 			}
 			GrindPath * path = candidates->stageGrindPathResults[i];
-			if ((candidates->stageGrindPathResults[i]->flags & 2) != 0) {
-				if ((mask & 8) != 0) {
+			if ((candidates->stageGrindPathResults[i]->flags & eGRINDPATH_LIP) != 0) {
+				if ((mask & eFINDRAILS_LIPBACKS) != 0) {
 					allowBack = TRUE;
 				} else {
 					allowBack = FALSE;
 				}
 			} else {
-				if ((mask & 4) != 0) {
+				if ((mask & eFINDRAILS_RAILBACKS) != 0) {
 					allowBack = TRUE;
 				} else {
 					allowBack = FALSE;
@@ -1416,7 +1416,7 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 	}
 	hits->object = NULL;
 	hits->objectCnt = 0;
-	if ((mask & 2) != 0) {
+	if ((mask & eFINDRAILS_OBJECTS) != 0) {
 		for (i = 0; i < candidates->objectGrindPathResultCnt; i++) {
 			if (objectId < 0 || candidates->objectGrindPathResults[i].objectId < 0 || objectId != candidates->objectGrindPathResults[i].objectId) {
 				UINT id = candidates->objectGrindPathResults[i].id;
@@ -1424,15 +1424,15 @@ BOOL CSysColiManager::FindRails(CollisionQueryResults * candidates, D3DVECTOR * 
 				ObjectGrindPathNode * rail;
 				for (rail = g_collisionManager.objectGrindPathLists[bucket]; rail != NULL; rail = rail->bucketNext) {
 					if (rail->id == id) {
-						if (rail->active != 0 && (((mask & 0x10) != 0 && (rail->flags & 2) == 0) || ((mask & 0x20) != 0 && (rail->flags & 2) != 0))) {
-							if ((rail->flags & 2) != 0) {
-								if ((mask & 8) != 0) {
+						if (rail->active != 0 && (((mask & eFINDRAILS_RAILS) != 0 && (rail->flags & eGRINDPATH_LIP) == 0) || ((mask & eFINDRAILS_LIPS) != 0 && (rail->flags & eGRINDPATH_LIP) != 0))) {
+							if ((rail->flags & eGRINDPATH_LIP) != 0) {
+								if ((mask & eFINDRAILS_LIPBACKS) != 0) {
 									allowBack = TRUE;
 								} else {
 									allowBack = FALSE;
 								}
 							} else {
-								if ((mask & 4) != 0) {
+								if ((mask & eFINDRAILS_RAILBACKS) != 0) {
 									allowBack = TRUE;
 								} else {
 									allowBack = FALSE;
@@ -2835,7 +2835,7 @@ void CSysColiManager::QueryObjects() {
 			}
 		}
 		for (ObjectGrindPathNode * rail = this->objectGrindPaths; rail != NULL; rail = rail->next) {
-			if (rail->active != 0 && (query->mask & 0x4000) != 0 &&
+			if (rail->active != 0 && (query->mask & eSURFACE_RAILS) != 0 &&
 			    (query->objectId < 0 || rail->objectId < 0 || query->objectId != rail->objectId) &&
 			    !(rail->bounds.min.x > query->bounds.max.x || rail->bounds.max.x < query->bounds.min.x ||
 			      rail->bounds.min.z > query->bounds.max.z || rail->bounds.max.z < query->bounds.min.z ||

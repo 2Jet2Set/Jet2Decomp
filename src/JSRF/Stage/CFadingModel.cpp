@@ -38,12 +38,12 @@ CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UI
 		switch (kind) {
 		case 3:
 			for (int i = 0; i < 2; i++) {
-				this->handles[i] = manager->CreateEffect(0x7D, (D3DVECTOR *)&position, NULL);
+				this->handles[i] = manager->CreateEffect(eEFFECT_WRECKPART, (D3DVECTOR *)&position, NULL);
 			}
 			break;
 		case 2:
 			for (int i = 0; i < 4; i++) {
-				this->handles[i] = manager->CreateEffect(0x7D, (D3DVECTOR *)&position, NULL);
+				this->handles[i] = manager->CreateEffect(eEFFECT_WRECKPART, (D3DVECTOR *)&position, NULL);
 			}
 			break;
 		}
@@ -279,7 +279,7 @@ void CKigurumiPiece::Exec1Default() {
 }
 
 // Address: 0x0021616C
-int g_fadingModelEffects[6] = { 0x7c, 0x7b, 0x7b, 0x7b, 0x7c, 0x7b };
+int g_fadingModelEffects[6] = { eEFFECT_SMALLWRECK, eEFFECT_WRECK, eEFFECT_WRECK, eEFFECT_WRECK, eEFFECT_SMALLWRECK, eEFFECT_WRECK };
 
 // Address: 0x00216184
 int g_fadingModelAnimations[6] = { 0x28, 4, 0, 4, 2, 5 };
@@ -288,4 +288,4 @@ int g_fadingModelAnimations[6] = { 0x28, 4, 0, 4, 2, 5 };
 int g_fadingModelModels[6] = { 2, 3, 3, 4, 1, 4 };
 
 // Address: 0x002161B4
-int g_fadingModelFiles[6] = { 4, 9, 7, 6, 0xf, 2 };
+int g_fadingModelFiles[6] = { eENEMY_ARMED, eENEMY_BENZ, eENEMY_HARRIER, eENEMY_HELI, eENEMY_NOISETANK, eENEMY_PATCAR };

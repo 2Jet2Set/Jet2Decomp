@@ -64,8 +64,8 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	this->objectCollision.collision = this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	memset(&this->floor, 0, sizeof(this->floor));
 	this->floor.mask = 0x43F;
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -262,12 +262,12 @@ void CHarrier::BlowUp() {
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
-	SpawnFadingModel(2);
+	SpawnFadingModel(eFADINGMODEL_HARRIER);
 	PopMatrix();
 	MakeExplosion(NULL, &this->owner->position, 2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x32, &this->owner->position, NULL);
+		effects->CreateEffect(eEFFECT_HARRIEREXPLOSION, &this->owner->position, NULL);
 	}
 	this->state = 6;
 	this->counter = 0;

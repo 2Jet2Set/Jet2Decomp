@@ -28,9 +28,9 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->position[0] = -32.0f;
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
-	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
+	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
+	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	if (this->teamSetup >= 5 && this->teamSetup <= 6) {
 		int present = 0;
 		UINT absent = 0;
@@ -70,7 +70,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		}
 	} else {
 		for (int i = 0; i < 4; i++) {
-			switch (g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i))) {
+			switch (g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i))) {
 			case 3:
 				this->markers[i].kind = 3;
 				break;

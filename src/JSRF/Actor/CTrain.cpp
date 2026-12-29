@@ -196,11 +196,11 @@ static TagData g_rightTag2 = {
 // second in front of it
 // Address: 0x0021AF48
 static ColliderSpherePart g_backProbePart[1] = {
-	{ { 0.0f, 20.0f, -75.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, 5, 13 }
+	{ { 0.0f, 20.0f, -75.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
 };
 // Address: 0x0021AF6C
 static ColliderSpherePart g_frontProbePart[1] = {
-	{ { 0.0f, 20.0f, 36.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, 5, 13 }
+	{ { 0.0f, 20.0f, 36.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
 };
 // Address: 0x0021AF90
 static ColliderSphere g_backProbe = { g_backProbePart, 1, { 0.0f, 20.0f, -75.0f, 25.0f } };
@@ -320,7 +320,7 @@ void CTrain::LateUpdate() {
 					TransformVertex(&place.x, &g_tagHitPlaces[i].x);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
-						effects->CreateEffect(0x22, &place, NULL);
+						effects->CreateEffect(eEFFECT_SMALLEXPLOSION2, &place, NULL);
 					}
 					this->owner->StopSoundHandle(&this->sounds[0]);
 					this->owner->StopSoundHandle(&this->sounds[1]);
@@ -576,7 +576,7 @@ void CTrain::UpdateWreck() {
 			if (this->tagEffects[i] != 0) {
 				effects->SetPosition(this->tagEffects[i], &place);
 			} else {
-				this->tagEffects[i] = effects->CreateEffect(0x34, &place, NULL);
+				this->tagEffects[i] = effects->CreateEffect(eEFFECT_TRAINTAG, &place, NULL);
 			}
 		}
 	}
@@ -608,12 +608,12 @@ CTrain::CTrain(CMissionObject * owner) {
 	memset(this->gunFrames, 0, sizeof(this->gunFrames));
 	for (int i = 0; i < 2; i++) {
 		this->queries[i].collider = g_collisionManager.createColliderSphere(&g_backProbe);
-		this->queries[i].mask1 = 0x20;
-		this->queries[i].mask2 = 0x400;
+		this->queries[i].mask1 = 1 << eCOLLIDERTYPE_TRAIN;
+		this->queries[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->queries[i].results = NULL;
 		this->queries[i + 2].collider = g_collisionManager.createColliderSphere(&g_frontProbe);
-		this->queries[i + 2].mask1 = 0x20;
-		this->queries[i + 2].mask2 = 0x400;
+		this->queries[i + 2].mask1 = 1 << eCOLLIDERTYPE_TRAIN;
+		this->queries[i + 2].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->queries[i + 2].results = NULL;
 	}
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
@@ -697,7 +697,7 @@ void CTrain::Update() {
 			if (*effect != 0) {
 				effects->SetPosition(*effect, &place);
 			} else {
-				*effect = effects->CreateEffect(0x4C, &place, NULL);
+				*effect = effects->CreateEffect(eEFFECT_TRAINSPARKS, &place, NULL);
 			}
 			effect++;
 			v++;
@@ -705,7 +705,7 @@ void CTrain::Update() {
 		if (effects->IsOver(this->sparkEffects[3])) {
 			if (g_missionPlayer->random->get() < 0.01f) {
 				TransformVertex(&place.x, &g_lastSparkPlace[0].x);
-				this->sparkEffects[3] = effects->CreateEffect(0x4D, &place, NULL);
+				this->sparkEffects[3] = effects->CreateEffect(eEFFECT_TRAINSPARKS2, &place, NULL);
 			}
 		} else {
 			TransformVertex(&place.x, &g_lastSparkPlace[0].x);
@@ -721,7 +721,7 @@ void CTrain::Update() {
 				if (this->trailEffects[i] != 0) {
 					effects->SetPosition(this->trailEffects[i], &place);
 				} else {
-					this->trailEffects[i] = effects->CreateEffect(0x4E, &place, NULL);
+					this->trailEffects[i] = effects->CreateEffect(eEFFECT_TRAINTRAIL, &place, NULL);
 				}
 			}
 			this->trailStopped = 0;
@@ -739,7 +739,7 @@ void CTrain::Update() {
 				if (this->tagEffects[i] != 0) {
 					effects->SetPosition(this->tagEffects[i], &place);
 				} else {
-					this->tagEffects[i] = effects->CreateEffect(0x34, &place, NULL);
+					this->tagEffects[i] = effects->CreateEffect(eEFFECT_TRAINTAG, &place, NULL);
 				}
 			}
 		}

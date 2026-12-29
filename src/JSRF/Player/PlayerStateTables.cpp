@@ -279,7 +279,7 @@ void CPlayer::EnterSkate(int landingKind) {
 		break;
 	case 9:
 		this->requestedAnimation = 0x7F;
-		DealDamage(this->stats->damageFall, 3, 2, 1);
+		DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
 		CreateLandingEffect();
 		this->speedForwards = this->speedForwards * 0.5f;
 		this->animationLocked = 1;

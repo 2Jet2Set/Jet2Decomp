@@ -5,6 +5,7 @@ CTitleScreen, the title screen. CTitleScreenHost, which makes it, is in CTitleSc
 #include "CTitleScreen.hpp"
 #include "../Files/LoadedFiles.hpp"
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
+#include "../Event/ActSequence.hpp"
 #include "../Event/CFadeManager.hpp"
 #include "../Mission/CProgress.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
@@ -229,7 +230,7 @@ void CTitleScreen::RunTitleMenu() {
 				}
 			}
 			this->state = 7;
-			g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, 14);
+			g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareHandleTitleMenuSelection);
 			g_lpActMan->SetGlobal(eGLOBAL_TITLEMENUSELECTION, this->menuCursor);
 			this->lastDirection = 0;
 			SetFadeEndColour(0xFF000000, 1.0f / 60.0f);

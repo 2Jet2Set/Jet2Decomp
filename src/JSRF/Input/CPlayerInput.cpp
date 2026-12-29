@@ -423,12 +423,12 @@ void CPlayerInput::Exec0Default() {
 	input.buttons = 0;
 	if (this->cutsceneActive != 0) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-		if (player != NULL && player->cameraMode != CAMMODE_CUTSCENE && g_lpActMan->GetGlobal((eGLOBAL)436) == 0) {
+		if (player != NULL && player->cameraMode != CAMMODE_CUTSCENE && g_lpActMan->GetGlobal(eGLOBAL_COUNTDOWN) == 0) {
 			this->cutsceneActive = 0;
 			player->EnterSkate(0);
 		}
 	} else {
-		int animation = g_lpActMan->GetGlobal((eGLOBAL)(this->controllerIndex + 237));
+		int animation = g_lpActMan->GetGlobal((eGLOBAL)(this->controllerIndex + eGLOBAL_CAMERAANIMATION_BASE));
 		if (animation >= 0) {
 			this->cutsceneActive = 1;
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
@@ -439,8 +439,8 @@ void CPlayerInput::Exec0Default() {
 			if (camera != NULL) {
 				camera->animationIndex = animation;
 			}
-			g_lpActMan->SetGlobal((eGLOBAL)(this->controllerIndex + 237), -1);
-		} else if (g_lpActMan->GetGlobal((eGLOBAL)436)) {
+			g_lpActMan->SetGlobal((eGLOBAL)(this->controllerIndex + eGLOBAL_CAMERAANIMATION_BASE), -1);
+		} else if (g_lpActMan->GetGlobal(eGLOBAL_COUNTDOWN)) {
 			this->cutsceneActive = 1;
 		}
 		if (this->cutsceneActive == 0 && this->skipInput == 0) {
@@ -688,8 +688,8 @@ void CPlayerInput::Exec0Default() {
 			this->atRecordStart = FALSE;
 		} else if (--this->recordFramesLeft == 0) {
 			if (this->record->frames & 0x8000) {
-				UINT sequence = g_lpActMan->GetGlobal((eGLOBAL)11);
-				if (sequence >= 2 && sequence <= 3) {
+				UINT sequence = g_lpActMan->GetGlobal(eGLOBAL_MISSIONMODE);
+				if (sequence >= eMISSIONMODE_KEYRECORDER && sequence <= eMISSIONMODE_KEYRECORDERMISSION) {
 					this->SetDelete(this);
 					this->SetDeleteChild(this->m_lpChild);
 				} else {

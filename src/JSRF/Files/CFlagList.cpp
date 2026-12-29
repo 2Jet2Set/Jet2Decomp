@@ -15,7 +15,7 @@ them, and the functions that make it and reach it by its id.
 extern __declspec(selectany) const char * const g_saveSlotFormat = "%s %d";
 
 // Address: 0x001F7048
-static ColliderSpherePart g_flagColliderPart = { { 5.0f, 2.5f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, 0, 0 };
+static ColliderSpherePart g_flagColliderPart = { { 5.0f, 2.5f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
 
 // Address: 0x001F706C
 // Template for the flag colliders: one sphere
@@ -49,9 +49,9 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt
 		this->flags[i].query.collider = g_collisionManager.createColliderSphere(&g_flagCollider);
 		TranslateCoord(&this->flags[i].position.x);
 		g_collisionManager.TransformSphereCollider(this->flags[i].query.collider, &g_flagCollider);
-		this->flags[i].query.mask1 = 0x400000;
-		this->flags[i].query.mask2 = 0x200000;
-		this->flags[i].query.collider->parts->type = 0x16;
+		this->flags[i].query.mask1 = 1 << eCOLLIDERTYPE_FLAG;
+		this->flags[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESFLAGS;
+		this->flags[i].query.collider->parts->type = eCOLLIDERTYPE_FLAG;
 		this->flags[i].query.collider->parts->subtype = i;
 		PopMatrix();
 	}

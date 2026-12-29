@@ -133,7 +133,7 @@ void CSaveMenu::ShowMenu(int which, BOOL create) {
 		if (create) {
 			if (this->children[0] == 0) {
 				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CSaveMediaMenu(this, this->children[0], (eACTFLAG)0x100, this->mode);
+				new CSaveMediaMenu(this, this->children[0], eACTFLAG_SORTED2, this->mode);
 			}
 		} else {
 			child = g_lpActMan->GetAction(this->children[0]);
@@ -149,9 +149,9 @@ void CSaveMenu::ShowMenu(int which, BOOL create) {
 			if (this->children[1] == 0) {
 				this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				if (this->menus[0].cursor == 0) {
-					new CSaveSlots(this, this->children[1], (eACTFLAG)0x100, this->mode, 0);
+					new CSaveSlots(this, this->children[1], eACTFLAG_SORTED2, this->mode, 0);
 				} else {
-					new CSaveSlots(this, this->children[1], (eACTFLAG)0x100, this->mode, 1);
+					new CSaveSlots(this, this->children[1], eACTFLAG_SORTED2, this->mode, 1);
 				}
 			}
 		} else {
@@ -167,7 +167,7 @@ void CSaveMenu::ShowMenu(int which, BOOL create) {
 		if (create) {
 			if (this->children[2] == 0) {
 				this->children[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CSaveConfirmMenu(this, this->children[2], (eACTFLAG)0x100);
+				new CSaveConfirmMenu(this, this->children[2], eACTFLAG_SORTED2);
 			}
 		} else {
 			child = g_lpActMan->GetAction(this->children[2]);

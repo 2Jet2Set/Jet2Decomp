@@ -81,7 +81,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 		StartHalfpipeSkate(1, 0, 0, 0);
 		return 0;
 	}
-	if (IsFacingBackwards() == 0 && (this->surfaceFlags & 0x10) == 0) {
+	if (IsFacingBackwards() == 0 && (this->surfaceFlags & eSURFACE_SLIDE) == 0) {
 		if (useItem(1)) {
 			if (this->lockedOn != 0) {
 				D3DVECTOR local;
@@ -106,12 +106,12 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 	}
 	if (this->boostTimer > 0) {
 		this->requestedAnimation = 7;
-		if (this->surfaceFlags & 0x10) {
+		if (this->surfaceFlags & eSURFACE_SLIDE) {
 			this->boostTimer = 0;
 		}
 		this->animationLocked = 0;
 	} else if (this->dashTimer > 0) {
-		if (StickMagnitude() == 1.0f && (this->surfaceFlags & 0x10) == 0) {
+		if (StickMagnitude() == 1.0f && (this->surfaceFlags & eSURFACE_SLIDE) == 0) {
 			this->dashTimer--;
 		} else {
 			this->dashTimer = 0;
@@ -321,7 +321,7 @@ void CPlayer::UpdateSkate() {
 			}
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
-				if (this->surfaceFlags & 0x10) {
+				if (this->surfaceFlags & eSURFACE_SLIDE) {
 					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else if (this->boostTimer == 0) {
 					this->requestedAnimation = 7;
@@ -345,7 +345,7 @@ void CPlayer::UpdateSkate() {
 		this->angles[1] = TurnAngle(this->angles[1], target, 0x71C);
 		ApproachTargetSpeed();
 		if (this->animationLocked == 0) {
-			if (this->surfaceFlags & 0x10) {
+			if (this->surfaceFlags & eSURFACE_SLIDE) {
 				this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 			} else if (this->boostTimer == 0) {
 				this->requestedAnimation = 7;
@@ -470,7 +470,7 @@ void CPlayer::UpdateSkate() {
 			}
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
-				if (this->surfaceFlags & 0x10) {
+				if (this->surfaceFlags & eSURFACE_SLIDE) {
 					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else if (this->boostTimer == 0) {
 					this->requestedAnimation = 7;
@@ -540,7 +540,7 @@ void CPlayer::UpdateSkate() {
 		ApproachTargetSpeed();
 		if (this->speedForwards != 0.0f) {
 			if (this->animationLocked == 0) {
-				if (this->surfaceFlags & 0x10) {
+				if (this->surfaceFlags & eSURFACE_SLIDE) {
 					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
 				} else {
 					this->requestedAnimation = 4;
@@ -568,7 +568,7 @@ void CPlayer::UpdateSkate() {
 			}
 		}
 	}
-	if (this->surfaceFlags & 0x10) {
+	if (this->surfaceFlags & eSURFACE_SLIDE) {
 		PlayerParams * params = this->params;
 		float limit;
 		if (this->slideSlopeAngle >= 0) {

@@ -25,11 +25,11 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->state = 0;
 	this->closed = 0;
 	this->choice = 0;
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUCLOSED, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x19C, 0);
-	g_lpActMan->SetGlobal((eGLOBAL)0x19D, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_RETURNTOVERSUSMENU, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_RETURNTOTITLE, 0);
 	this->mode = mode;
 	this->missionId = missionId;
 	this->page = 0;
@@ -379,7 +379,7 @@ void CPauseScreen::ShowStageGoals(int stage, DWORD stageFlags, BOOL create) {
 // Sets or clears one bit of global 0x1B3: kind 0 bit 31, 1 bit 0, 2 bit 30,
 // 3 bit 29.
 void SetPauseMenuFlag(int kind, BOOL set) {
-	DWORD flags = g_lpActMan->GetGlobal((eGLOBAL)0x1B3);
+	DWORD flags = g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUFLAGS);
 	switch (kind) {
 	case 0:
 		if (set) {
@@ -410,7 +410,7 @@ void SetPauseMenuFlag(int kind, BOOL set) {
 		}
 		break;
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B3, flags);
+	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUFLAGS, flags);
 }
 
 // Address: 0x00078080
@@ -425,10 +425,10 @@ void CreateUncoveredPause(CActBase * lpParent) {
 CPauseScreen::~CPauseScreen() {
 	int i;
 	if (this->mode == 1) {
-		g_lpActMan->SetGlobal((eGLOBAL)0x1B3, g_lpActMan->GetGlobal((eGLOBAL)0x1B3) & ~1);
+		g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUFLAGS, g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUFLAGS) & ~1);
 	}
 	g_lpActMan->setCoveredPauseNextFrame(FALSE);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUCLOSED, 1);
 	g_lpActMan->SetFallbackBgColor(0x72B1, FALSE);
 	PauseAllSounds(0);
 	PauseVoiceLine(0);

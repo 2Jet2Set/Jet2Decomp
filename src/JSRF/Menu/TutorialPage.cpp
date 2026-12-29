@@ -28,7 +28,7 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	int page = menu->PageSelection(3);
 	this->selected = page;
 	this->previous = page;
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x14);
 		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x15);
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x13);

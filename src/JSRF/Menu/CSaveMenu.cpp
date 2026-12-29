@@ -51,7 +51,7 @@ void CSaveMenu::Exec0Default() {
 	case 5:
 		if (!LoadSlot(this->menus[1].cursor)) {
 			ShowMessage(ioMessages[g_Language.Get()][8], 0x78, 0x28000000, -1);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1B1, 1);
+			g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 1);
 			for (int i = 0; i < 4; i++) {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), -1);
 			}

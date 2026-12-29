@@ -23,7 +23,7 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	int page = menu->PageSelection(0);
 	this->selected = page;
 	this->previous = page;
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		for (int i = 0; i < 6; i++) {
 			this->sprites[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 8 + i);
 		}

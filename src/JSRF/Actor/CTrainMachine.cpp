@@ -347,7 +347,7 @@ void CTrainMachine::Shoot(int index) {
 	TransformVertex(&position.x, &g_shotEffectPlace.x);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x53, &position, &direction);
+		effects->CreateEffect(eEFFECT_TRAINSHOT, &position, &direction);
 	}
 	PopMatrix();
 	this->owner->RunCallback(0x3E, &position);

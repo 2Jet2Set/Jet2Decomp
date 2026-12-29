@@ -160,7 +160,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->colliderCylinder1 = cylinder;
 	this->cylinderQuery.collider = cylinder;
 	this->cylinderQuery.mask1 = 0x800;
-	this->cylinderQuery.mask2 = 0x402;
+	this->cylinderQuery.mask2 = (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_MANIKIN);
 	memset(&this->tagQuery, 0, sizeof(this->tagQuery));
 	memset(&this->talkTrigger, 0, sizeof(this->talkTrigger));
 	this->tagOverlayShown = 0;
@@ -350,7 +350,7 @@ CPlayer::~CPlayer() {
 	g_lpTagManager.RemoveTag(this->backTagId);
 	if (this->controllerIndex == 0 && this->cameraActID != eACTID_NOTINDEXED) {
 		g_lpActMan->SetGlobal(eGLOBAL_SAVEDCANCOUNT, this->cans);
-		g_lpActMan->SetGlobal((eGLOBAL)(this->charID + 0x151), this->stamina);
+		g_lpActMan->SetGlobal((eGLOBAL)(this->charID + eGLOBAL_STAMINA_BASE), this->stamina);
 	}
 }
 
@@ -478,7 +478,7 @@ void CPlayer::Exec0Default() {
 	g_RacePathManager.SetMemberSegment(this->racePathMember, &this->lastPosition, &this->position);
 	g_CameraRegionManager.SetMemberPosition(this->cameraRegionMember, &this->position);
 	g_routeSectionManager.MoveMember(this->routeSectionMember, &this->lastPosition, &this->position);
-	g_pointRegistry.SetPointPosition(this->ownLockOnPoint, &this->attachPointsWorld[11]);
+	g_pointRegistry.SetPointPosition(this->ownLockOnPoint, &this->attachPointsWorld[ePLAYERPOINT_BODY]);
 	if (this->IsInPlay()) {
 		if (this->invisible) {
 			g_pointRegistry.SetPointEnabled(this->ownLockOnPoint, FALSE);
@@ -763,10 +763,10 @@ void CPlayer::Exec1Default() {
 					live->SetTalking(&this->position, TRUE);
 				}
 			}
-			g_lpActMan->SetGlobal((eGLOBAL)0x193, (DWORD)-1);
-			g_lpActMan->SetGlobal((eGLOBAL)0x194, (DWORD)-1);
-			g_lpActMan->SetGlobal((eGLOBAL)0x195, (DWORD)-1);
-			g_lpActMan->SetGlobal((eGLOBAL)0x196, (DWORD)-1);
+			g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL0, (DWORD)-1);
+			g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL1, (DWORD)-1);
+			g_lpActMan->SetGlobal(eGLOBAL_TALKPARTMODEL2, (DWORD)-1);
+			g_lpActMan->SetGlobal(eGLOBAL_TALKCUE, (DWORD)-1);
 		}
 	}
 
@@ -775,7 +775,7 @@ void CPlayer::Exec1Default() {
 			this->holdDamageTimer = this->params->holdDamageTime;
 		}
 	} else if (this->CountHolders() != 0 && this->holdDamageTimer > 0 && --this->holdDamageTimer == 0) {
-		this->DealDamage(this->stats->damageHold, 1, 1, 1);
+		this->DealDamage(this->stats->damageHold, 1, eHITEFFECT_RAM, 1);
 	}
 
 	if (this->heldItem == ITEM_BALL) {
@@ -847,18 +847,18 @@ void CPlayer::Exec1Default() {
 			if (this->throwTimer == 0 || this->currentAnimation != this->throwAnimation) {
 				this->throwPending = 0;
 				if (this->throwsBall == 0) {
-					ThrowProjectile(&this->attachPointsWorld[12], &this->throwDirection, this->projectileTarget, this->projectileType);
+					ThrowProjectile(&this->attachPointsWorld[ePLAYERPOINT_THROW], &this->throwDirection, this->projectileTarget, this->projectileType);
 				} else {
-					g_CarriedBall.ThrowBall(this->controllerIndex, this->ballTarget, &this->attachPointsWorld[12], &this->throwDirection, this->bodyPoints, this->ballMode);
+					g_CarriedBall.ThrowBall(this->controllerIndex, this->ballTarget, &this->attachPointsWorld[ePLAYERPOINT_THROW], &this->throwDirection, this->bodyPoints, this->ballMode);
 				}
 				this->PlayThrowVoice();
 			}
 		} else if (this->actionFramesLeft == 0 || this->throwTimer == 0) {
 			this->throwPending = 0;
 			if (this->throwsBall == 0) {
-				ThrowProjectile(&this->attachPointsWorld[12], &this->throwDirection, this->projectileTarget, this->projectileType);
+				ThrowProjectile(&this->attachPointsWorld[ePLAYERPOINT_THROW], &this->throwDirection, this->projectileTarget, this->projectileType);
 			} else {
-				g_CarriedBall.ThrowBall(this->controllerIndex, this->ballTarget, &this->attachPointsWorld[12], &this->throwDirection, this->bodyPoints, this->ballMode);
+				g_CarriedBall.ThrowBall(this->controllerIndex, this->ballTarget, &this->attachPointsWorld[ePLAYERPOINT_THROW], &this->throwDirection, this->bodyPoints, this->ballMode);
 			}
 			this->PlayThrowVoice();
 		}
@@ -965,7 +965,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 	if (!g_stageRegions.IsVisible(g_stageRegions.FindRegion(&pts[1], this->region))) {
 		return;
 	}
-	if (this->movementState == MOVESTATE_TALK && g_lpActMan->GetGlobal((eGLOBAL)0x197)) {
+	if (this->movementState == MOVESTATE_TALK && g_lpActMan->GetGlobal(eGLOBAL_HIDETALKINGPLAYER)) {
 		return;
 	}
 	PushMatrix();
@@ -1113,8 +1113,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			}
 			if (this->throwPending == 0 && this->heldItem == ITEM_BALL) {
 				PushMatrix();
-				this->model(0)->LoadMeshMatrix(this->attachPoints[19].mesh);
-				TranslateCoord((float *)&this->attachPoints[19].position);
+				this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_BALL].mesh);
+				TranslateCoord((float *)&this->attachPoints[ePLAYERPOINT_BALL].position);
 				((CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xF))->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
@@ -1176,7 +1176,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				CRibbonTrail * effect;
 				if (this->ballRibbonOn) {
 					PushMatrix();
-					this->model(0)->LoadMeshMatrix(this->attachPoints[19].mesh);
+					this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_BALL].mesh);
 					effect = (CRibbonTrail *)g_lpActMan->GetAction(this->ballRibbon);
 					if (effect != NULL) {
 						effect->AddPoint();
@@ -1185,14 +1185,14 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				}
 				if (this->ribbonsOn) {
 					PushMatrix();
-					this->model(0)->LoadMeshMatrix(this->attachPoints[15].mesh);
+					this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_RIBBONA].mesh);
 					effect = (CRibbonTrail *)g_lpActMan->GetAction(this->ribbonA);
 					if (effect != NULL) {
 						effect->AddPoint();
 					}
 					PopMatrix();
 					PushMatrix();
-					this->model(0)->LoadMeshMatrix(this->attachPoints[17].mesh);
+					this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_RIBBONB].mesh);
 					effect = (CRibbonTrail *)g_lpActMan->GetAction(this->ribbonB);
 					if (effect != NULL) {
 						effect->AddPoint();
@@ -1653,7 +1653,7 @@ void CPlayer::PushOut3(D3DVECTOR * out, CollisionContact * contacts) {
 // Address: 0x000836A0
 // Status: matching
 BOOL CPlayer::IsOnHalfpipe() {
-	if (this->surfaceFlags & 0x80) {
+	if (this->surfaceFlags & eSURFACE_HALFPIPE) {
 		if (this->angleFromUp < 0x1555 && this->IsTurnOverLimit()) {
 			return FALSE;
 		}
@@ -2060,7 +2060,7 @@ void CPlayer::CreateLandingEffect() {
 	PopMatrix();
 	CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (child != NULL) {
-		child->CreateEffect(1, &this->position, &dir);
+		child->CreateEffect(eEFFECT_LANDING, &this->position, &dir);
 	}
 }
 

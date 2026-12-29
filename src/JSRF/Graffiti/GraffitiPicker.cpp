@@ -21,7 +21,7 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	menu->CreateTextures();
 	menu->CreatePictureBackgroundQuads();
 	menu->CreatePreviewQuads();
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	menu->tags[0].selected[0] = g_SaveData.GetSelectedTag(0, eTAGTYPE_SS, FALSE);
 	menu->tags[0].selected[1] = g_SaveData.GetSelectedTag(0, eTAGTYPE_S, FALSE);
 	menu->tags[0].selected[2] = g_SaveData.GetSelectedTag(0, eTAGTYPE_M, FALSE);

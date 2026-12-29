@@ -31,9 +31,9 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->position[0] = -32.0f;
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
-	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
+	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
+	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	switch ((int)this->teamSetup) {
 	case 0:
 	case 5:
@@ -95,7 +95,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		break;
 	default:
 		for (int i = 0; i < 4; i++) {
-			switch (g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i))) {
+			switch (g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i))) {
 			case 3:
 				this->kinds[i] = 3;
 				break;

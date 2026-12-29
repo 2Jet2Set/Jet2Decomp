@@ -16,9 +16,9 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 
 	this->inputEnabled = TRUE;
 	this->state = 0;
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A2, 0);
-	this->inGarage = g_lpActMan->GetGlobal((eGLOBAL)0x1A9);
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
+	g_lpActMan->SetGlobal(eGLOBAL_ROBOYMENUCLOSED, 0);
+	this->inGarage = g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE);
+	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_MAP, 0, 3, 6);
 	} else {
 		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_GARAGE, 0, 4, 0);
@@ -41,8 +41,8 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->items[10] = (RoboyMenuItem *)operator new(6 * sizeof(RoboyMenuItem));
 	this->items[11] = (RoboyMenuItem *)operator new(7 * sizeof(RoboyMenuItem));
 	this->FillStageItems();
-	this->page = g_lpActMan->GetGlobal((eGLOBAL)0x1A3);
-	this->pages[this->page].selection = g_lpActMan->GetGlobal((eGLOBAL)0x1A4);
+	this->page = g_lpActMan->GetGlobal(eGLOBAL_ROBOYPAGE);
+	this->pages[this->page].selection = g_lpActMan->GetGlobal(eGLOBAL_ROBOYSELECTION);
 	for (i = 0; i < 10; i++) {
 		this->timers[i].count = 0;
 		this->timers[i].delay = 15;
@@ -75,7 +75,7 @@ CRoboyMenuFull::~CRoboyMenuFull() {
 			operator delete(this->items[i]);
 		}
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1A2, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_ROBOYMENUCLOSED, 1);
 }
 
 // Address: 0x00074DE0

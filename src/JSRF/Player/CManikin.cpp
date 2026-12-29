@@ -57,8 +57,8 @@ static TagData g_manikinTag = {
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00218D30
 static ColliderSpherePart g_manikinSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 0xA, 0x17 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 0xA, 0x17 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_MANIKIN, eENEMY_MANIKIN },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_MANIKIN, eENEMY_MANIKIN }
 };
 // Address: 0x00218D78
 static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -529,8 +529,8 @@ CManikin::CManikin(CMissionObject * owner) {
 	this->queries[1].mask = 0xBDFF;
 	this->queries[2].mask = 0xBDFF;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_manikinSphere);
-	this->body.mask1 = 0x400;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_MANIKIN;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->body.results = NULL;
 	this->tag = g_lpTagManager.AddTag(&g_manikinTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, FALSE);
@@ -741,7 +741,7 @@ void CManikin::KnockSideAhead() {
 void CManikin::ReactToContact() {
 	ColliderResult * hit = this->body.results;
 	while (hit != NULL) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			break;
 		}
 		hit = hit->next;

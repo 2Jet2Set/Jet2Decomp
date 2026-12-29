@@ -197,13 +197,13 @@ void CArmKaijin::QueryCollisions() {
 			hard = player != NULL && player->boostTimer > 0;
 		}
 		if (hard) {
-			this->body.mask1 = 2;
-			this->body.collider->parts[0].type = 1;
-			this->body.collider->parts[1].type = 1;
+			this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+			this->body.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+			this->body.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 		} else {
-			this->body.mask1 = 0x10;
-			this->body.collider->parts[0].type = 4;
-			this->body.collider->parts[1].type = 4;
+			this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+			this->body.collider->parts[0].type = eCOLLIDERTYPE_SLAM;
+			this->body.collider->parts[1].type = eCOLLIDERTYPE_SLAM;
 		}
 		PushMatrix();
 		this->models[0]->Animate(this->pose1, 0.0f);
@@ -295,7 +295,7 @@ void CArmKaijin::ResolveCollisions() {
 					this->owner->flags = flags | 0x4000000;
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
-						effects->CreateEffect(0x4A, &this->hitPoint, NULL);
+						effects->CreateEffect(eEFFECT_ARMKAIJINHIT, &this->hitPoint, NULL);
 					}
 				} else {
 					D3DVECTOR direction = this->endDirection;
@@ -501,17 +501,17 @@ void CArmKaijin::CreateEffects() {
 	TransformVertex(&vertex.x, &g_effectPoints[0].x);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x49, &vertex, NULL);
+		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
 	}
 	TransformVertex(&vertex.x, &g_effectPoints[1].x);
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x49, &vertex, NULL);
+		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
 	}
 	TransformVertex(&vertex.x, &g_effectPoints[2].x);
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x49, &vertex, NULL);
+		effects->CreateEffect(eEFFECT_ARMKAIJIN, &vertex, NULL);
 	}
 }
 
@@ -555,13 +555,13 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0x13F;
 	this->body.collider = g_collisionManager.createColliderSphere(&g_armKaijinBodySphere);
-	this->body.mask1 = 2;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->body.results = NULL;
 	this->feet.collider = g_collisionManager.createColliderSphere(&g_armKaijinFootSphere);
-	this->feet.mask2 = 1;
+	this->feet.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->feet.results = NULL;
-	this->feet.mask1 = 0x20;
+	this->feet.mask1 = 1 << eCOLLIDERTYPE_TRAIN;
 	GrindPathNode * points = (GrindPathNode *)&g_scratchPad;
 	points[0] = g_railStartNode;
 	memcpy(&points[1], &points[0], 299 * sizeof(GrindPathNode));
@@ -650,13 +650,13 @@ D3DVECTOR4 g_armKaijinOrigin = { 0.0f, -1.5478f, 0.0f, 0.0f };
 // feet (one part, 0x00216970)
 // Address: 0x00216910
 static ColliderSpherePart g_armKaijinBodyParts[2] = {
-	{ { 0.0f, 5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xB },
-	{ { 0.0f, -5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xB }
+	{ { 0.0f, 5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN },
+	{ { 0.0f, -5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN }
 };
 // Address: 0x00216958
 ColliderSphere g_armKaijinBodySphere = { g_armKaijinBodyParts, 2, { 0.0f, 0.0f, 0.0f, 10.0f } };
 // Address: 0x00216970
-static ColliderSpherePart g_armKaijinFootPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 5, 0xB };
+static ColliderSpherePart g_armKaijinFootPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_ARMKAIJIN };
 // Address: 0x00216994
 ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
 
@@ -1356,7 +1356,7 @@ void CArmKaijin::ReactToBodyHit() {
 		return;
 	}
 	for (; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			goto found;
 		}
 	}

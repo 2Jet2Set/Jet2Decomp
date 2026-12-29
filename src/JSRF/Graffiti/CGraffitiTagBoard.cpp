@@ -46,7 +46,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		menu->slotScanned[menu->driveSlot] = menu->StartScan(menu->driveSlot);
 		break;
 	case 1:
-		if (IsFadeOver() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (IsFadeOver() && g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 2;
 			menu->cameraFrame = 0.0f;
@@ -84,7 +84,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		this->state = 11;
 		break;
 	case 11:
-		if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (g_lpActMan->GetGlobal(eGLOBAL_TAGSCANDONE)) {
 			menu->ResetBoardCursor();
 			picker->ShowSavedTags();
 			this->state = 4;

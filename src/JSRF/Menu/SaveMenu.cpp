@@ -73,7 +73,7 @@ SaveSlot * CSaveMenu::GetSlots() {
 // Status: matching
 CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, SXboxSaveInfoHeader * headers) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B1, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 0);
 	this->mode = mode;
 	if (headers != NULL) {
 		memcpy(this->headers, headers, sizeof(this->headers));

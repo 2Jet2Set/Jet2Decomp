@@ -11,7 +11,7 @@ follows the newest one. The data 0x00217480-0x002174B7
 // The collider of a flame: one sphere of radius 10
 // Address: 0x00217480
 static ColliderSpherePart g_flameSphereParts[1] = {
-	{ { 0.0f, 10.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, 7, 10 }
+	{ { 0.0f, 10.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
 };
 // Address: 0x002174A4
 static ColliderSphere g_flameSphere = { g_flameSphereParts, 1, { 0.0f, 10.0f, 0.0f, 10.0f } };
@@ -39,7 +39,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	up.z = 0.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x48, position, &up);
+		effects->CreateEffect(eEFFECT_SPREADINGFIRE, position, &up);
 	}
 	this->head++;
 	memset(&this->query, 0, sizeof(this->query));
@@ -47,7 +47,7 @@ CSpreadingFire::CSpreadingFire(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	for (int i = 0; i < 0x10; i++) {
 		this->spheres[i].collider = g_collisionManager.createColliderSphere(&g_flameSphere);
 		this->spheres[i].mask1 = 7;
-		this->spheres[i].mask2 = 0x400;
+		this->spheres[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->spheres[i].results = NULL;
 	}
 	this->handle = g_missionPlayer->RequestSound(0x2E, 0xE, position);
@@ -86,7 +86,7 @@ void CSpreadingFire::AddFlame() {
 		this->flames[this->head].position = point;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x48, &point, &normal);
+			effects->CreateEffect(eEFFECT_SPREADINGFIRE, &point, &normal);
 			where = &point;
 		} else {
 			where = &point;
@@ -99,7 +99,7 @@ void CSpreadingFire::AddFlame() {
 		this->flames[this->head].position = *where;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x48, where, &normal);
+			effects->CreateEffect(eEFFECT_SPREADINGFIRE, where, &normal);
 		}
 	}
 	if (IsSoundPlaying(this->handle)) {

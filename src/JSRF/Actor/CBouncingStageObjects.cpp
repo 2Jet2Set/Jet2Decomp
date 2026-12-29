@@ -90,7 +90,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 					this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
 				}
 				this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-				this->objects[i].collider.parts->type = 3;
+				this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->objects[i].collider.parts->subtype = 0;
 				this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
 				this->objects[i].collider.partCnt = 1;
@@ -152,7 +152,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
-				this->objects[i].sphereQuery.mask2 = 1;
+				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
 				this->objects[i].state = (this->objects[i].data.flags & 0x400000 | 0x100000) >> 0x14;
@@ -324,10 +324,10 @@ void CBouncingStageObjects::Exec1Default() {
 				// never goes on to the next result, nor has to: the query finds only the player (type 0)
 				if (hit != NULL) {
 					do {
-						if (hit->otherType == 0) {
+						if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 							break;
 						}
-					} while (hit->otherType != 1);
+					} while (hit->otherType != eCOLLIDERTYPE_ENEMY);
 					float n = vNorm(&hit->otherVelocity);
 					if (n > 0.01f) {
 						float dx = -(n * hit->normal.x);
@@ -402,7 +402,7 @@ void CBouncingStageObjects::Exec1Default() {
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visible != 0) {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
-						if (hit->otherType == 0 || hit->otherType == 1) {
+						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 							float n = vNorm(&hit->otherVelocity);
 							if (n > 0.01f) {
 								this->objects[i].velocity.x = -(n * hit->normal.x);

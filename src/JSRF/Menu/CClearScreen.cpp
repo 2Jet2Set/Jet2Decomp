@@ -30,12 +30,12 @@ extern DWORD g_dwTestRunStageIndices[4][14];
 // Hands the pad to the CMissionOverlay once (SetPadAction and ConfirmPad with this
 // actor id and padId) and remembers it in statusFlags.
 void CClearScreen::ConfirmPad() {
-	if (!(this->statusFlags & 0x20000000)) {
+	if (!(this->statusFlags & eCLEARSTATUS_PADGIVENBACK)) {
 		CMissionOverlay * child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		if (child != NULL) {
 			child->SetPadAction(this->m_ActID, this->padId);
 			child->ConfirmPad(this->m_ActID, this->padId);
-			this->statusFlags |= 0x20000000;
+			this->statusFlags |= eCLEARSTATUS_PADGIVENBACK;
 		}
 	}
 }
@@ -47,88 +47,88 @@ void CClearScreen::ConfirmPad() {
 // and 0xE the counters. After the last comes 0x10, which waits for A, or with option 0x8000 0x11, which gives
 // the pad back.
 UINT CClearScreen::NextState(UINT current) {
-	UINT state = 0;
+	UINT state = eCLEARSTATE_START;
 	UINT kind = 4;
 	int extra = -1;
 	switch (current) {
-	case 0:
-		if (this->options & 0x40000000) {
-			state = 1;
+	case eCLEARSTATE_START:
+		if (this->options & eCLEAROPTION_BARS) {
+			state = eCLEARSTATE_BARS;
 			SetBarsTarget(state);
-			if (this->options & 0x80000000) {
+			if (this->options & eCLEAROPTION_BARSATONCE) {
 				SetBarsFrames(1.0f);
 			} else {
 				SetBarsFrames(60.0f);
 			}
 			break;
 		}
-		if (this->options & 0x10000000) {
+		if (this->options & eCLEAROPTION_CAPTION7) {
 			kind = 7;
-		} else if (this->options & 0x10000) {
+		} else if (this->options & eCLEAROPTION_CAPTION0) {
 			kind = 0;
 			extra = 0xB4;
-		} else if (this->options & 0x4000000) {
+		} else if (this->options & eCLEAROPTION_CAPTION13) {
 			kind = 0xD;
-		} else if (this->options & 0x4000) {
+		} else if (this->options & eCLEAROPTION_CAPTION14) {
 			kind = 0xE;
-		} else if (this->options & 0x80) {
+		} else if (this->options & eCLEAROPTION_CAPTION2) {
 			kind = 2;
-		} else if (this->options & 0x40) {
+		} else if (this->options & eCLEAROPTION_CAPTION11) {
 			kind = 0xB;
-		} else if (this->options & 0x20) {
+		} else if (this->options & eCLEAROPTION_CAPTION5) {
 			kind = 5;
 		}
 		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
-		state = 2;
+		state = eCLEARSTATE_CAPTION;
 		break;
-	case 1:
-		if (this->options & 0x10000000) {
+	case eCLEARSTATE_BARS:
+		if (this->options & eCLEAROPTION_CAPTION7) {
 			kind = 7;
-		} else if (this->options & 0x10000) {
+		} else if (this->options & eCLEAROPTION_CAPTION0) {
 			kind = 0;
 			extra = 0xB4;
-		} else if (this->options & 0x4000000) {
+		} else if (this->options & eCLEAROPTION_CAPTION13) {
 			kind = 0xD;
-		} else if (this->options & 0x4000) {
+		} else if (this->options & eCLEAROPTION_CAPTION14) {
 			kind = 0xE;
-		} else if (this->options & 0x80) {
+		} else if (this->options & eCLEAROPTION_CAPTION2) {
 			kind = 2;
-		} else if (this->options & 0x40) {
+		} else if (this->options & eCLEAROPTION_CAPTION11) {
 			kind = 0xB;
-		} else if (this->options & 0x20) {
+		} else if (this->options & eCLEAROPTION_CAPTION5) {
 			kind = 5;
 		}
 		new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, kind, &this->childReady, 0x14000000, extra);
-		state = 2;
+		state = eCLEARSTATE_CAPTION;
 		break;
-	case 2:
-		if (this->options & 0x8000000) {
+	case eCLEARSTATE_CAPTION:
+		if (this->options & eCLEAROPTION_STAGENAME) {
 			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
-			state = 3;
-		} else if (this->options & 0x2000000) {
+			state = eCLEARSTATE_STAGENAME;
+		} else if (this->options & eCLEAROPTION_RANK) {
 			this->childReady = 0;
 			new CCaption(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->rank + 0x27, &this->childReady, 0x14000000, -1);
-			state = 4;
-		} else if (this->options & 0x1000000) {
-			this->revealFlags |= 0x10000000;
-			state = 5;
+			state = eCLEARSTATE_RANK;
+		} else if (this->options & eCLEAROPTION_TIME) {
+			this->revealFlags |= eCLEARREVEAL_TIME;
+			state = eCLEARSTATE_TIME;
 			SetClockHidden((CMissionClock *)(g_lpActMan->GetAction((eACTID)this->clockId)), 0);
-		} else if (this->options & 0x400000) {
-			this->revealFlags |= 0x8000000;
-			state = 6;
-		} else if (this->options & 0x200000) {
-			this->revealFlags |= 0x4000000;
-			state = 7;
-		} else if (this->options & 0x100000) {
-			this->revealFlags |= 0x1000000;
-			state = 8;
-		} else if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
-		} else if (this->options & 0x400) {
+		} else if (this->options & eCLEAROPTION_SCORE) {
+			this->revealFlags |= eCLEARREVEAL_SCORE;
+			state = eCLEARSTATE_SCORE;
+		} else if (this->options & eCLEAROPTION_STAMINA) {
+			this->revealFlags |= eCLEARREVEAL_STAMINA;
+			state = eCLEARSTATE_STAMINA;
+		} else if (this->options & eCLEAROPTION_CANS) {
+			this->revealFlags |= eCLEARREVEAL_CANS;
+			state = eCLEARSTATE_CANS;
+		} else if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
+		} else if (this->options & eCLEAROPTION_TAGCOUNTS) {
 			if (this->childIds[1] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[1]);
 				if (old != NULL) {
@@ -138,8 +138,8 @@ UINT CClearScreen::NextState(UINT current) {
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 1, 0);
-			state = 0xD;
-		} else if (this->options & 0x200) {
+			state = eCLEARSTATE_TAGCOUNTS;
+		} else if (this->options & eCLEAROPTION_FLAGCOUNTS) {
 			if (this->childIds[1] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[1]);
 				if (old != NULL) {
@@ -149,64 +149,64 @@ UINT CClearScreen::NextState(UINT current) {
 			}
 			this->childIds[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CResultCounters(this, this->childIds[1], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), 0, 0);
-			state = 0xE;
+			state = eCLEARSTATE_FLAGCOUNTS;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 4:
-		if (this->options & 0x1000000) {
-			this->revealFlags |= 0x10000000;
-			state = 5;
+	case eCLEARSTATE_RANK:
+		if (this->options & eCLEAROPTION_TIME) {
+			this->revealFlags |= eCLEARREVEAL_TIME;
+			state = eCLEARSTATE_TIME;
 			SetClockHidden((CMissionClock *)(g_lpActMan->GetAction((eACTID)this->clockId)), 0);
-		} else if (this->options & 0x400000) {
-			this->revealFlags |= 0x8000000;
-			state = 6;
-		} else if (this->options & 0x200000) {
-			this->revealFlags |= 0x4000000;
-			state = 7;
-		} else if (this->options & 0x100000) {
-			this->revealFlags |= 0x1000000;
-			state = 8;
-		} else if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
+		} else if (this->options & eCLEAROPTION_SCORE) {
+			this->revealFlags |= eCLEARREVEAL_SCORE;
+			state = eCLEARSTATE_SCORE;
+		} else if (this->options & eCLEAROPTION_STAMINA) {
+			this->revealFlags |= eCLEARREVEAL_STAMINA;
+			state = eCLEARSTATE_STAMINA;
+		} else if (this->options & eCLEAROPTION_CANS) {
+			this->revealFlags |= eCLEARREVEAL_CANS;
+			state = eCLEARSTATE_CANS;
+		} else if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 5:
-		if (this->options & 0x400000) {
-			this->revealFlags |= 0x8000000;
-			state = 6;
-		} else if (this->options & 0x200000) {
-			this->revealFlags |= 0x4000000;
-			state = 7;
-		} else if (this->options & 0x100000) {
-			this->revealFlags |= 0x1000000;
-			state = 8;
-		} else if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
-		} else if (this->options & 0x800000) {
+	case eCLEARSTATE_TIME:
+		if (this->options & eCLEAROPTION_SCORE) {
+			this->revealFlags |= eCLEARREVEAL_SCORE;
+			state = eCLEARSTATE_SCORE;
+		} else if (this->options & eCLEAROPTION_STAMINA) {
+			this->revealFlags |= eCLEARREVEAL_STAMINA;
+			state = eCLEARSTATE_STAMINA;
+		} else if (this->options & eCLEAROPTION_CANS) {
+			this->revealFlags |= eCLEARREVEAL_CANS;
+			state = eCLEARSTATE_CANS;
+		} else if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
+		} else if (this->options & eCLEAROPTION_TIMERANK) {
 			if (this->childIds[0] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[0]);
 				if (old != NULL) {
@@ -216,93 +216,93 @@ UINT CClearScreen::NextState(UINT current) {
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->timeRank, 1);
-			state = 0xB;
+			state = eCLEARSTATE_TIMERANK;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 6:
-		if (this->options & 0x200000) {
-			this->revealFlags |= 0x4000000;
-			state = 7;
-		} else if (this->options & 0x100000) {
-			this->revealFlags |= 0x1000000;
-			state = 8;
-		} else if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
+	case eCLEARSTATE_SCORE:
+		if (this->options & eCLEAROPTION_STAMINA) {
+			this->revealFlags |= eCLEARREVEAL_STAMINA;
+			state = eCLEARSTATE_STAMINA;
+		} else if (this->options & eCLEAROPTION_CANS) {
+			this->revealFlags |= eCLEARREVEAL_CANS;
+			state = eCLEARSTATE_CANS;
+		} else if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 7:
-		if (this->options & 0x100000) {
-			this->revealFlags |= 0x1000000;
-			state = 8;
-		} else if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
+	case eCLEARSTATE_STAMINA:
+		if (this->options & eCLEAROPTION_CANS) {
+			this->revealFlags |= eCLEARREVEAL_CANS;
+			state = eCLEARSTATE_CANS;
+		} else if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 8:
-		if (this->options & 0x80000) {
-			this->revealFlags |= 0x2000000;
-			state = 9;
-		} else if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
+	case eCLEARSTATE_CANS:
+		if (this->options & eCLEAROPTION_ITEMS) {
+			this->revealFlags |= eCLEARREVEAL_ITEMS;
+			state = eCLEARSTATE_ITEMS;
+		} else if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 9:
-		if (this->options & 0x40000) {
-			this->revealFlags |= 0x800000;
-			state = 10;
+	case eCLEARSTATE_ITEMS:
+		if (this->options & eCLEAROPTION_TOTAL) {
+			this->revealFlags |= eCLEARREVEAL_TOTAL;
+			state = eCLEARSTATE_TOTAL;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 10:
-		if (this->options & 0x20000) {
+	case eCLEARSTATE_TOTAL:
+		if (this->options & eCLEAROPTION_SCORERANK) {
 			if (this->childIds[0] != 0) {
 				CActBase * old = g_lpActMan->GetAction(this->childIds[0]);
 				if (old != NULL) {
@@ -312,29 +312,29 @@ UINT CClearScreen::NextState(UINT current) {
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CRankRoulette(this, this->childIds[0], (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->scoreRank, 1);
-			state = 0xC;
+			state = eCLEARSTATE_SCORERANK;
 		} else {
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				state = 0x10;
+				state = eCLEARSTATE_WAITSFORA;
 			} else {
-				state = 0x11;
+				state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 			}
 		}
 		break;
-	case 3:
-	case 15:
-		if (!(this->options & 0x8000)) {
+	case eCLEARSTATE_STAGENAME:
+	case eCLEARSTATE_SKIPPED:
+		if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 			this->frameCount = 0;
-			state = 0x10;
+			state = eCLEARSTATE_WAITSFORA;
 		} else {
-			state = 0x11;
+			state = eCLEARSTATE_PADGIVENBACK;
 			this->ConfirmPad();
 		}
 		break;
-	case 16:
-		state = 0x12;
+	case eCLEARSTATE_WAITSFORA:
+		state = eCLEARSTATE_OVER;
 	}
 	return state;
 }
@@ -343,7 +343,7 @@ UINT CClearScreen::NextState(UINT current) {
 // Status: matching
 // Called by the mission window that made the screen, to close it with its children.
 void CClearScreen::Close() {
-	this->statusFlags |= 0x40000000;
+	this->statusFlags |= eCLEARSTATUS_CLOSEDBYOWNER;
 	SetDelete(this);
 	SetDeleteChild(this->m_lpChild);
 }
@@ -357,13 +357,13 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 	int ids[4];
 	MissionStats info;
 	switch (clearType) {
-	case 5:
+	case eMISSIONTYPE_TAGS:
 		FillPauseSummary(&info);
 		if (info.totalTags > info.finishedTags) {
 			return FALSE;
 		}
 		break;
-	case 4:
+	case eMISSIONTYPE_FLAGS:
 		if (!AllFlagsTaken()) {
 			return FALSE;
 		}
@@ -377,10 +377,10 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 			if (p != NULL) {
 				ids[player] = p->charID;
 				switch (clearType) {
-				case 5:
+				case eMISSIONTYPE_TAGS:
 					counts[player] = g_lpTagManager.countTagsByPlayer(player, 0);
 					break;
-				case 4:
+				case eMISSIONTYPE_FLAGS:
 					counts[player] = PlayerFlagCount(player);
 					break;
 				}
@@ -412,8 +412,8 @@ DWORD CClearScreen::FindStageIndex() {
 	CMission * mssn = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mssn != NULL) {
 		this->stageId = mssn->stageId;
-		if (this->clearType >= 9) {
-			return g_dwTestRunStageIndices[this->clearType - 9][StageIndex(this->stageId)];
+		if (this->clearType >= eMISSIONTYPE_JETGRAFFITI) {
+			return g_dwTestRunStageIndices[this->clearType - eMISSIONTYPE_JETGRAFFITI][StageIndex(this->stageId)];
 		}
 	}
 	return 0;
@@ -429,12 +429,12 @@ void CClearScreen::AddPlayerHighScore() {
 	highScore.m_Character = (ePLAYERCHARID)g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1);
 	int clear = this->clearType;
 	switch (clear) {
-	case 9:
-	case 11:
-	case 12:
+	case eMISSIONTYPE_JETGRAFFITI:
+	case eMISSIONTYPE_JETDASH:
+	case eMISSIONTYPE_JETFLAG:
 		highScore.m_dwScore = this->finishTime;
 		break;
-	case 10:
+	case eMISSIONTYPE_JETTECH:
 		highScore.m_dwScore = this->totalScore;
 	}
 	highScore.m_dwScoreRank = this->scoreRank;
@@ -445,7 +445,7 @@ void CClearScreen::AddPlayerHighScore() {
 	highScore.m_dwHour = time.wHour;
 	highScore.m_dwMinute = time.wMinute;
 	highScore.m_dwSecond = time.wSecond;
-	g_SaveData.AddHighScore(this->stageId, (eTESTRUN)(clear - 9), &highScore);
+	g_SaveData.AddHighScore(this->stageId, (eTESTRUN)(clear - eMISSIONTYPE_JETGRAFFITI), &highScore);
 }
 
 // Address: 0x00073500
@@ -487,13 +487,13 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	}
 	this->finishTimeTimes10 = this->finishTime * 10;
 	this->statusFlags = 0;
-	this->state = 0;
+	this->state = eCLEARSTATE_START;
 	this->frameCount = 0;
 	this->totalScore = this->playerScore;
 	this->scoreRank = 0;
 	this->timeRank = 0;
 	switch (this->clearType) {
-	case 9:
+	case eMISSIONTYPE_JETGRAFFITI:
 		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
@@ -517,7 +517,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		}
 		this->AddPlayerHighScore();
 		break;
-	case 10:
+	case eMISSIONTYPE_JETTECH:
 		if (this->totalScore >= g_dwJetTechScoresPerStage[0][this->scoreIndex]) {
 			this->scoreRank = 0;
 		}
@@ -538,7 +538,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		}
 		this->AddPlayerHighScore();
 		break;
-	case 11:
+	case eMISSIONTYPE_JETDASH:
 		if (this->finishTime <= g_dwJetDashScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
@@ -562,7 +562,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		}
 		this->AddPlayerHighScore();
 		break;
-	case 12:
+	case eMISSIONTYPE_JETFLAG:
 		if (this->finishTime <= g_dwJetFlagScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
@@ -586,21 +586,23 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		}
 		this->AddPlayerHighScore();
 		break;
-	case 4:
-	case 5:
-		if (!(this->options & 0x600) && this->IsOnlyPlayerCounted(this->clearType, param)) {
-			this->options = (this->options & 0xCBFEBF3F) | 0x20;
+	case eMISSIONTYPE_FLAGS:
+	case eMISSIONTYPE_TAGS:
+		if (!(this->options & (eCLEAROPTION_TAGCOUNTS | eCLEAROPTION_FLAGCOUNTS)) && this->IsOnlyPlayerCounted(this->clearType, param)) {
+			this->options = (this->options &
+			                 ~(eCLEAROPTION_CAPTION0 | eCLEAROPTION_CAPTION2 | eCLEAROPTION_CAPTION4 | eCLEAROPTION_CAPTION7 |
+			                   eCLEAROPTION_CAPTION11 | eCLEAROPTION_CAPTION13 | eCLEAROPTION_CAPTION14)) | eCLEAROPTION_CAPTION5;
 		}
 	}
-	if (this->finishTime == 0 && (this->originalOptions & 0x8000)) {
-		this->options &= 0xFEFFFFFF;
+	if (this->finishTime == 0 && (this->originalOptions & eCLEAROPTION_GIVESPADBACK)) {
+		this->options &= ~eCLEAROPTION_TIME;
 	}
-	if ((this->options & 0x40000000)
+	if ((this->options & eCLEAROPTION_BARS)
 		&& g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) == 1
 		&& g_lpActMan->GetAction(eACTID_SCREENBARS) == NULL) {
 		new CScreenBars(this, eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 4.0f, 0);
 	}
-	if (this->options & 0x40000) {
+	if (this->options & eCLEAROPTION_TOTAL) {
 		new CTotalCounter(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 2, this->totalScore, 1, &this->childReady);
 	}
 	this->clockId = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -630,7 +632,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 // Closes the creator object and the children the screen made.
 CClearScreen::~CClearScreen() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
-	if (owner != NULL && !(this->statusFlags & 0x40000000)) {
+	if (owner != NULL && !(this->statusFlags & eCLEARSTATUS_CLOSEDBYOWNER)) {
 		owner->ForgetPart(0x12);
 		owner->windowFlags |= 0x80000000;
 	}
@@ -648,12 +650,12 @@ CClearScreen::~CClearScreen() {
 			}
 		}
 	}
-	if ((this->options & 0x8000) && !(this->statusFlags & 0x20000000)) {
+	if ((this->options & eCLEAROPTION_GIVESPADBACK) && !(this->statusFlags & eCLEARSTATUS_PADGIVENBACK)) {
 		CMissionOverlay * child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		if (child != NULL) {
 			child->SetPadAction(this->m_ActID, this->padId);
 			child->ConfirmPad(this->m_ActID, this->padId);
-			this->statusFlags |= 0x20000000;
+			this->statusFlags |= eCLEARSTATUS_PADGIVENBACK;
 		}
 	}
 	SetMenuOpen(0);
@@ -674,177 +676,177 @@ void CClearScreen::Exec0Default() {
 			owner->CloseWindow();
 		}
 		switch (this->state) {
-		case 0:
+		case eCLEARSTATE_START:
 			this->frameCount = 0;
 			this->revealFlags = 0;
-			this->state = this->NextState(0);
-		case 1:
+			this->state = this->NextState(eCLEARSTATE_START);
+		case eCLEARSTATE_BARS:
 			this->frameCount++;
-			if (!(this->options & 0x80000000)) {
+			if (!(this->options & eCLEAROPTION_BARSATONCE)) {
 				if (this->frameCount > 0x3C) {
 					this->frameCount = 0;
-					this->revealFlags |= 0x20000000;
+					this->revealFlags |= eCLEARREVEAL_BARSDONE;
 					this->state = this->NextState(this->state);
 					return;
 				}
 				break;
 			} else {
-				this->revealFlags |= 0x20000000;
+				this->revealFlags |= eCLEARREVEAL_BARSDONE;
 				this->frameCount = 0;
 				this->state = this->NextState(this->state);
 				return;
 			}
-		case 2:
+		case eCLEARSTATE_CAPTION:
 			if (this->childReady == 1) {
-				this->state = this->NextState(2);
+				this->state = this->NextState(eCLEARSTATE_CAPTION);
 				return;
 			}
 			break;
-		case 3:
+		case eCLEARSTATE_STAGENAME:
 			if (this->childReady == 1) {
-				this->state = this->NextState(3);
+				this->state = this->NextState(eCLEARSTATE_STAGENAME);
 				return;
 			}
 			break;
-		case 4:
+		case eCLEARSTATE_RANK:
 			if (this->childReady == 1) {
-				this->state = this->NextState(4);
+				this->state = this->NextState(eCLEARSTATE_RANK);
 				return;
 			}
 			break;
-		case 5:
-			this->state = this->NextState(5);
+		case eCLEARSTATE_TIME:
+			this->state = this->NextState(eCLEARSTATE_TIME);
 			return;
-		case 7:
-			if (this->revealFlags & 0x100000) {
+		case eCLEARSTATE_STAMINA:
+			if (this->revealFlags & eCLEARREVEAL_STAMINADONE) {
 				this->totalScore += this->staminaBonus;
-				this->state = this->NextState(7);
+				this->state = this->NextState(eCLEARSTATE_STAMINA);
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
-		case 6:
-			if (this->revealFlags & 0x80000) {
+		case eCLEARSTATE_SCORE:
+			if (this->revealFlags & eCLEARREVEAL_SCOREDONE) {
 				this->totalScore += this->playerScore;
-				this->state = this->NextState(6);
+				this->state = this->NextState(eCLEARSTATE_SCORE);
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
-		case 9:
-			if (this->revealFlags & 0x40000) {
+		case eCLEARSTATE_ITEMS:
+			if (this->revealFlags & eCLEARREVEAL_ITEMSDONE) {
 				this->totalScore += this->itemBonus;
-				this->state = this->NextState(9);
+				this->state = this->NextState(eCLEARSTATE_ITEMS);
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
-		case 8:
-			if (this->revealFlags & 0x20000) {
+		case eCLEARSTATE_CANS:
+			if (this->revealFlags & eCLEARREVEAL_CANSDONE) {
 				this->totalScore += this->cansBonus;
-				this->state = this->NextState(8);
+				this->state = this->NextState(eCLEARSTATE_CANS);
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
-		case 10:
-			if (this->revealFlags & 0x10000) {
-				this->state = this->NextState(10);
+		case eCLEARSTATE_TOTAL:
+			if (this->revealFlags & eCLEARREVEAL_TOTALDONE) {
+				this->state = this->NextState(eCLEARSTATE_TOTAL);
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
-		case 11:
-		case 12: {
+		case eCLEARSTATE_TIMERANK:
+		case eCLEARSTATE_SCORERANK: {
 			CRankRoulette * a = (CRankRoulette *)g_lpActMan->GetAction(this->childIds[0]);
 			if (a != NULL) {
 				if (a->IsRankShown()) {
-					if (!(this->options & 0x8000)) {
+					if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 						this->frameCount = 0;
-						this->state = 0x10;
+						this->state = eCLEARSTATE_WAITSFORA;
 					} else {
-						this->state = 0x11;
+						this->state = eCLEARSTATE_PADGIVENBACK;
 						this->ConfirmPad();
 					}
 				}
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
 		}
-		case 13:
-		case 14: {
+		case eCLEARSTATE_TAGCOUNTS:
+		case eCLEARSTATE_FLAGCOUNTS: {
 			CResultCounters * b = (CResultCounters *)g_lpActMan->GetAction(this->childIds[1]);
 			if (b != NULL) {
 				if (b->IsFinished()) {
-					if (!(this->options & 0x8000)) {
+					if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 						this->frameCount = 0;
-						this->state = 0x10;
+						this->state = eCLEARSTATE_WAITSFORA;
 					} else {
-						this->state = 0x11;
+						this->state = eCLEARSTATE_PADGIVENBACK;
 						this->ConfirmPad();
 					}
 				}
 			}
 			if (this->IsAPressed() == 1) {
 				this->FinishChildren();
-				this->state = 0xF;
+				this->state = eCLEARSTATE_SKIPPED;
 				return;
 			}
 			break;
 		}
-		case 15:
-			if (this->options & 0x40000) {
-				if (!(this->revealFlags & 0x10000)) {
+		case eCLEARSTATE_SKIPPED:
+			if (this->options & eCLEAROPTION_TOTAL) {
+				if (!(this->revealFlags & eCLEARREVEAL_TOTALDONE)) {
 					break;
 				}
-				if (!(this->options & 0x8000)) {
+				if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 					this->frameCount = 0;
-					this->state = 0x10;
+					this->state = eCLEARSTATE_WAITSFORA;
 					return;
 				}
-				this->state = 0x11;
+				this->state = eCLEARSTATE_PADGIVENBACK;
 				this->ConfirmPad();
 				return;
 			}
-			if (!(this->options & 0x8000)) {
+			if (!(this->options & eCLEAROPTION_GIVESPADBACK)) {
 				this->frameCount = 0;
-				this->state = 0x10;
+				this->state = eCLEARSTATE_WAITSFORA;
 				return;
 			}
-			this->state = 0x11;
+			this->state = eCLEARSTATE_PADGIVENBACK;
 			this->ConfirmPad();
 			return;
-		case 16:
+		case eCLEARSTATE_WAITSFORA:
 			this->frameCount++;
-			if ((this->options & 0x2000) && this->frameCount > 300 && owner != NULL) {
-				this->state = 0x12;
+			if ((this->options & eCLEAROPTION_CLOSESITSELF) && this->frameCount > 300 && owner != NULL) {
+				this->state = eCLEARSTATE_OVER;
 				return;
 			}
-			if (!(this->options & 0x100) && this->IsAPressed() == 1 && owner != NULL) {
-				this->state = 0x12;
+			if (!(this->options & eCLEAROPTION_NOBUTTON) && this->IsAPressed() == 1 && owner != NULL) {
+				this->state = eCLEARSTATE_OVER;
 				return;
 			}
 			break;
-		case 18:
+		case eCLEARSTATE_OVER:
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}

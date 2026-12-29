@@ -372,6 +372,22 @@ enum eDRAWMODE {
 	eDRAWMODE_NO
 };
 
+// What the mission manager does first
+enum eMISSIONMODE {
+	eMISSIONMODE_GAME,
+	eMISSIONMODE_DEMO,
+	eMISSIONMODE_KEYRECORDER,       // its menu
+	eMISSIONMODE_KEYRECORDERMISSION // and the mission it records
+};
+
+// How the Roboy menu is left
+enum eROBOYEXIT {
+	eROBOYEXIT_CLOSED,
+	eROBOYEXIT_MENU,            // for what the page of the menu shows
+	eROBOYEXIT_CHARACTERSELECT,
+	eROBOYEXIT_TUTORIAL
+};
+
 enum eGLOBAL {
 	eGLOBAL_NEXTSEQUENCEMETHOD             =   0,
 
@@ -381,18 +397,22 @@ enum eGLOBAL {
 	eGLOBAL_MENUSELECTEDCHAPTER            =   5,
 	eGLOBAL_MENUSELECTEDMISSIONDIGITS34    =   6,
 
+	eGLOBAL_DEMO                           =   8, // number of the playdemo file
+	eGLOBAL_DEMOWITHOUTTITLE               =   9,
+	eGLOBAL_NOLOADINGSCREEN                =  10,
+	eGLOBAL_MISSIONMODE                    =  11, // eMISSIONMODE
 	eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED =  12,
 	eGLOBAL_CHARID_P1                      =  13,
 	eGLOBAL_CHARID_P2                      =  14,
 	eGLOBAL_CHARID_P3                      =  15,
 	eGLOBAL_CHARID_P4                      =  16,
 
-	eGLOBAL_CHARID_BASE              =  45,
+	eGLOBAL_CHARID_BASE                    =  45,
 
 	eGLOBAL_SPAWNPOSINDEX_BASE             =  77,
 
 	eGLOBAL_SPAWNPOSINDEX_MAX              = 108,
-	eGLOBAL_PLAYERSTART_BASE   = 109,
+	eGLOBAL_PLAYERSTART_BASE               = 109,
 
 	eGLOBAL_ENDPOS                         = 141,
 
@@ -400,30 +420,72 @@ enum eGLOBAL {
 
 	eGLOBAL_CONTROLLER_MAX                 = 204,
 
-	eGLOBAL_KEYRECORD_BASE              = 333,
+	eGLOBAL_CAMERAANIMATION_BASE           = 237, // -1 for none
 
-	eGLOBAL_KEYRECORD_MAX               = 336,
-	eGLOBAL_STAMINA_BASE               = 337,
-	eGLOBAL_STAMINA_MAX                = 368,
+	eGLOBAL_KEYRECORD_BASE                 = 333,
+
+	eGLOBAL_KEYRECORD_MAX                  = 336,
+	eGLOBAL_STAMINA_BASE                   = 337,
+
+	eGLOBAL_STAMINA_MAX                    = 368,
 
 	eGLOBAL_SAVEDCANCOUNT                  = 370,
-	eGLOBAL_DIALOGUEANIMATION_BASE    = 371,
+	eGLOBAL_DIALOGUEANIMATION_BASE         = 371,
 
-	eGLOBAL_TAGSPAWNPOSINDEX        = 408,
+	eGLOBAL_TALKPARTMODEL0                 = 403, // the parts that a talking player shows, -1 for its own
+	eGLOBAL_TALKPARTMODEL1                 = 404,
+	eGLOBAL_TALKPARTMODEL2                 = 405,
+	eGLOBAL_TALKCUE                        = 406, // a sound for the talking player, -1 for none
+	eGLOBAL_HIDETALKINGPLAYER              = 407,
+	eGLOBAL_TAGSPAWNPOSINDEX               = 408,
 	eGLOBAL_NEXTDIRECTORSWITCHERFUNC2      = 409,
 	eGLOBAL_FREEMARK                       = 410,
-	eGLOBAL_RESTARTMISSION              = 411,
-
+	eGLOBAL_RESTARTMISSION                 = 411,
+	eGLOBAL_RETURNTOVERSUSMENU             = 412,
+	eGLOBAL_RETURNTOTITLE                  = 413,
 	eGLOBAL_MISSIONFLAGS1                  = 414,
+	eGLOBAL_PICKUPRESPAWNSECONDS           = 415,
+	eGLOBAL_LAPCOUNT                       = 416,
+	eGLOBAL_PAUSEMENUCLOSED                = 417,
+	eGLOBAL_ROBOYMENUCLOSED                = 418,
+	eGLOBAL_ROBOYPAGE                      = 419, // where the Roboy menu opens
+	eGLOBAL_ROBOYSELECTION                 = 420,
 
-	eGLOBAL_GARAGEINDEX              = 424,
-
+	eGLOBAL_OPENGRAFFITIMENU               = 423,
+	eGLOBAL_GARAGEINDEX                    = 424,
+	eGLOBAL_ROBOYINGARAGE                  = 425,
 	eGLOBAL_ROBOYEXITTYPE                  = 426,
 
-	eGLOBAL_SELECTEDCHARID                     = 428,
-
+	eGLOBAL_SELECTEDCHARID                 = 428,
+	eGLOBAL_CHARACTERLOADING               = 429,
+	eGLOBAL_CHANGECHARACTER                = 430,
+	eGLOBAL_CHARACTERSELECTRESULT          = 431, // 1 confirmed, 2 cancelled
+	eGLOBAL_CHARACTERSELECTCANCEL          = 432, // whether it may be cancelled
+	eGLOBAL_GAMELOADED                     = 433,
 	eGLOBAL_SAVELOADERR                    = 434,
-	eGLOBAL_MARKDEFAULTLOADED        = 453,
+	eGLOBAL_PAUSEMENUFLAGS                 = 435,
+	eGLOBAL_COUNTDOWN                      = 436, // 1 while the players wait for the start
+	eGLOBAL_VERSUSKIND                     = 437,
+	eGLOBAL_VERSUSGAME                     = 438,
+	eGLOBAL_VERSUSMISSION                  = 439, // from 1
+	eGLOBAL_VERSUSPLAYERS                  = 440,
+
+	eGLOBAL_VERSUSTEAMS                    = 442,
+	eGLOBAL_VERSUSLEFT                     = 443, // 1 unless a mission starts
+	eGLOBAL_VERSUSNUMBER_PAD1              = 444, // number of the player, -1 for none
+	eGLOBAL_VERSUSNUMBER_PAD2              = 445,
+	eGLOBAL_VERSUSNUMBER_PAD3              = 446,
+	eGLOBAL_VERSUSNUMBER_PAD4              = 447,
+	eGLOBAL_VERSUSSTARTS_PAD1              = 448, // whether the pad has a player when the game starts
+	eGLOBAL_VERSUSSTARTS_PAD2              = 449,
+	eGLOBAL_VERSUSSTARTS_PAD3              = 450,
+	eGLOBAL_VERSUSSTARTS_PAD4              = 451,
+
+	eGLOBAL_MARKDEFAULTLOADED              = 453,
+	eGLOBAL_TAGHARDDISK                    = 454, // where SaveThread saves the tag
+	eGLOBAL_TAGCELL                        = 455,
+	eGLOBAL_TAGSCANDONE                    = 456,
+	eGLOBAL_TAGSAVEDONE                    = 457,
 
 	eGLOBAL_ISENDING                       = 459,
 	eGLOBAL_TITLEMENUSELECTION             = 460,

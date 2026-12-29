@@ -58,7 +58,7 @@ static TagData g_searchLightTag = {
 // A sphere collider that no code of this object uses
 // Address: 0x00218A48
 ColliderSpherePart g_spareSphereParts[1] = {
-	{ { 0.0f, 5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0x10 }
+	{ { 0.0f, 5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
 };
 // Address: 0x00218A6C
 ColliderSphere g_spareSphere = { g_spareSphereParts, 1, { 0.0f, 5.0f, 0.0f, 5.0f } };
@@ -66,7 +66,7 @@ ColliderSphere g_spareSphere = { g_spareSphereParts, 1, { 0.0f, 5.0f, 0.0f, 5.0f
 // The cylinder that the members register for their collisions
 // Address: 0x00218A84
 static ColliderCylinderPart g_memberCylinderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, 3, 0x10 }
+	{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
 };
 // Address: 0x00218AB4
 static ColliderCylinder g_memberCylinder = { g_memberCylinderParts, 1, { 0.0f, 0.0f, 0.0f, 10.0f } };
@@ -168,8 +168,8 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	rail.nodeCnt = 3;
 	this->longRail = g_collisionManager.MakeRail(&rail, -1);
 	this->cylinderQuery.collider = g_collisionManager.createColliderCylinder(&g_memberCylinder);
-	this->cylinderQuery.mask1 = 8;
-	this->cylinderQuery.mask2 = 1;
+	this->cylinderQuery.mask1 = 1 << eCOLLIDERTYPE_OBJECT;
+	this->cylinderQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->cylinderQuery.results = NULL;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0xF3FF;

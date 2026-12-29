@@ -36,7 +36,7 @@ extern UINT g_pickupColliderTag;
 D3DRECT g_fullScreenRect = { 0, 0, 640, 480 };
 
 // Address: 0x001F90FC
-static ColliderSpherePart g_pickupColliderPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 0, 0 };
+static ColliderSpherePart g_pickupColliderPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
 
 // Address: 0x001F9120
 // Template for the pickup colliders: one sphere of radius 3
@@ -89,27 +89,27 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffC
 		g_collisionManager.TransformSphereCollider(this->allocatedPickups[i].query.collider, &g_colliderSphereTemplatePickup);
 
 		switch (this->allocatedPickups[i].type) {
-			case 0:
-			case 1:
-				this->allocatedPickups[i].query.mask1 = 0x4000;
-				this->allocatedPickups[i].query.mask2 = 0x2000;
-				this->allocatedPickups[i].query.collider->parts->type = 0xE;
+			case ePICKUP_YELLOWCAN:
+			case ePICKUP_BLUECAN:
+				this->allocatedPickups[i].query.mask1 = 1 << eCOLLIDERTYPE_CAN;
+				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESCANS;
+				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_CAN;
 				break;
-			case 2:
-			case 3:
-				this->allocatedPickups[i].query.mask1 = 0x10000;
-				this->allocatedPickups[i].query.mask2 = 0x8000;
-				this->allocatedPickups[i].query.collider->parts->type = 0x10;
+			case ePICKUP_REDCAN:
+			case ePICKUP_REDCAN2:
+				this->allocatedPickups[i].query.mask1 = 1 << eCOLLIDERTYPE_STAMINACAN;
+				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESSTAMINACANS;
+				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_STAMINACAN;
 				break;
 			case 4:
-				this->allocatedPickups[i].query.mask1 = 0x100000;
-				this->allocatedPickups[i].query.mask2 = 0x80000;
-				this->allocatedPickups[i].query.collider->parts->type = 0x14;
+				this->allocatedPickups[i].query.mask1 = 1 << eCOLLIDERTYPE_VSITEM;
+				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESVSITEMS;
+				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_VSITEM;
 				break;
-			case 5:
-				this->allocatedPickups[i].query.mask1 = 0x100000;
-				this->allocatedPickups[i].query.mask2 = 0x80000;
-				this->allocatedPickups[i].query.collider->parts->type = 0x14;
+			case ePICKUP_VSITEM:
+				this->allocatedPickups[i].query.mask1 = 1 << eCOLLIDERTYPE_VSITEM;
+				this->allocatedPickups[i].query.mask2 = 1 << eCOLLIDERTYPE_TAKESVSITEMS;
+				this->allocatedPickups[i].query.collider->parts->type = eCOLLIDERTYPE_VSITEM;
 				break;
 		}
 
@@ -168,22 +168,22 @@ void CPickupList::Exec1Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->allocatedPickups[i].visible) {
 			switch (this->allocatedPickups[i].type) {
-				case 0:
+				case ePICKUP_YELLOWCAN:
 					AdvanceMotionFrame(g_miscFile4Pointers[0], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
-				case 1:
+				case ePICKUP_BLUECAN:
 					AdvanceMotionFrame(g_miscFile4Pointers[0], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
-				case 2:
+				case ePICKUP_REDCAN:
 					AdvanceMotionFrame(g_miscFile4Pointers[2], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
-				case 3:
+				case ePICKUP_REDCAN2:
 					AdvanceMotionFrame(g_miscFile4Pointers[2], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
 				case 4:
 					AdvanceMotionFrame(g_miscFile4Pointers[1], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					break;
-				case 5:
+				case ePICKUP_VSITEM:
 					AdvanceMotionFrame(g_miscFile4Pointers[5], &this->allocatedPickups[i].model0Frame, 0.5f, FALSE);
 					AdvanceMotionFrame(g_miscFile4Pointers[6], &this->allocatedPickups[i].model1Frame, 0.5f, FALSE);
 					break;
@@ -191,13 +191,13 @@ void CPickupList::Exec1Default() {
 
 			if (this->allocatedPickups[i].drawn && this->allocatedPickups[i].query.results != NULL) {
 				switch (this->allocatedPickups[i].type) {
-					case 5:
+					case ePICKUP_VSITEM:
 						this->allocatedPickups[i].hideFrames = 120;
 						this->allocatedPickups[i].visible = FALSE;
 						break;
-					case 0:
-					case 1:
-						this->allocatedPickups[i].hideFrames = g_lpActMan->GetGlobal((eGLOBAL)0x19F) * 60;
+					case ePICKUP_YELLOWCAN:
+					case ePICKUP_BLUECAN:
+						this->allocatedPickups[i].hideFrames = g_lpActMan->GetGlobal(eGLOBAL_PICKUPRESPAWNSECONDS) * 60;
 						if (this->allocatedPickups[i].hideFrames == 0) {
 							this->allocatedPickups[i].hideFrames = 7200;
 						}
@@ -245,28 +245,28 @@ void CPickupList::DrawListDefault(unsigned phase) {
 				TranslateCoord(&this->allocatedPickups[i].position.x);
 				Scale(this->allocatedPickups[i].scale, this->allocatedPickups[i].scale, this->allocatedPickups[i].scale);
 				switch (this->allocatedPickups[i].type) {
-					case 0:
+					case ePICKUP_YELLOWCAN:
 						if (GetFadeInView(&g_miscFile1Pointers[0]->alphaOverride)) {
 							g_miscFile1Pointers[0]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[0]->Draw(g_miscFile4Pointers[0], this->allocatedPickups[i].model0Frame);
 							this->allocatedPickups[i].drawn = TRUE;
 						}
 						break;
-					case 1:
+					case ePICKUP_BLUECAN:
 						if (GetFadeInView(&g_miscFile1Pointers[1]->alphaOverride)) {
 							g_miscFile1Pointers[1]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[1]->Draw(g_miscFile4Pointers[0], this->allocatedPickups[i].model0Frame);
 							this->allocatedPickups[i].drawn = TRUE;
 						}
 						break;
-					case 2:
+					case ePICKUP_REDCAN:
 						if (GetFadeInView(&g_miscFile1Pointers[3]->alphaOverride)) {
 							g_miscFile1Pointers[3]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[3]->Draw(g_miscFile4Pointers[2], this->allocatedPickups[i].model0Frame);
 							this->allocatedPickups[i].drawn = TRUE;
 						}
 						break;
-					case 3:
+					case ePICKUP_REDCAN2:
 						if (GetFadeInView(&g_miscFile1Pointers[3]->alphaOverride)) {
 							g_miscFile1Pointers[3]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[3]->Draw(g_miscFile4Pointers[2], this->allocatedPickups[i].model0Frame);
@@ -280,7 +280,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 							this->allocatedPickups[i].drawn = TRUE;
 						}
 						break;
-					case 5:
+					case ePICKUP_VSITEM:
 						if (GetFadeInView(&g_miscFile1Pointers[0]->alphaOverride)) {
 							g_miscFile1Pointers[12]->stage1VOffset = this->allocatedPickups[i].light;
 							g_miscFile1Pointers[12]->Draw(g_miscFile4Pointers[5], this->allocatedPickups[i].model0Frame);
@@ -304,7 +304,7 @@ void CPickupList::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				TranslateCoord(&this->allocatedPickups[i].position.x);
 				Scale(this->allocatedPickups[i].scale, this->allocatedPickups[i].scale, this->allocatedPickups[i].scale);
-				if (this->allocatedPickups[i].type == 5 && this->allocatedPickups[i].drawn) {
+				if (this->allocatedPickups[i].type == ePICKUP_VSITEM && this->allocatedPickups[i].drawn) {
 					g_miscFile1Pointers[13]->stage1VOffset = this->allocatedPickups[i].light;
 					g_miscFile1Pointers[13]->Draw(g_miscFile4Pointers[6], this->allocatedPickups[i].model1Frame);
 				}
@@ -362,9 +362,9 @@ CSpawnedGraffitiSoul::CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACT
 	this->query.collider = g_collisionManager.createColliderSphere(&g_colliderSphereTemplatePickup);
 	TranslateCoord(&soul->position.x);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_colliderSphereTemplatePickup);
-	this->query.mask1 = 0x40000;
-	this->query.mask2 = 0x20000;
-	this->query.collider->parts->type    = 0x12;
+	this->query.mask1 = 1 << eCOLLIDERTYPE_GRAFFITISOUL;
+	this->query.mask2 = 1 << eCOLLIDERTYPE_TAKESSOULS;
+	this->query.collider->parts->type    = eCOLLIDERTYPE_GRAFFITISOUL;
 	this->query.collider->parts->subtype = this->nodeId;
 	PopMatrix();
 
@@ -517,9 +517,9 @@ CMysteryTape::CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, My
 	TranslateCoord(&this->position.x);
 	g_collisionManager.TransformSphereCollider(this->query.collider, &g_colliderSphereTemplatePickup);
 	PopMatrix();
-	this->query.mask1 = 0x1000000;
-	this->query.mask2 = 0x800000;
-	this->query.collider->parts->type    = 0x18;
+	this->query.mask1 = 1 << eCOLLIDERTYPE_MYSTERYTAPE;
+	this->query.mask2 = 1 << eCOLLIDERTYPE_TAKESTAPES;
+	this->query.collider->parts->type    = eCOLLIDERTYPE_MYSTERYTAPE;
 	this->query.collider->parts->subtype = this->flagIndex;
 
 	this->notCollected = !g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, this->flagIndex);

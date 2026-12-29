@@ -112,8 +112,8 @@ static int g_armedTypeFlags = 0x2239;
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00216D68
 static ColliderSpherePart g_armedSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 4 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 4 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMED },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMED }
 };
 // Address: 0x00216DB0
 static ColliderSphere g_armedSphere = { g_armedSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -311,7 +311,7 @@ void CArmed::HandleContacts() {
 	D3DVECTOR forward;
 	D3DVECTOR side;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			if (this->owner->flags & 1) {
 				this->owner->flags |= 0x800;
 			}
@@ -360,10 +360,10 @@ void CArmed::HandleContacts() {
 			TransformVertex(&forward.x, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x27, &forward, NULL);
+				effects->CreateEffect(eEFFECT_KNOCKEDARMOUR, &forward, NULL);
 			}
 			this->model->LoadMeshMatrix(0);
-			SpawnFadingModel(0);
+			SpawnFadingModel(eFADINGMODEL_ARMOUR);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 			this->model = (CLayeredModel *)file->models[1];
 			this->flags &= ~0x1000;
@@ -375,7 +375,7 @@ void CArmed::HandleContacts() {
 			PopMatrix();
 			return;
 		}
-		if (hit->otherType == 1) {
+		if (hit->otherType == eCOLLIDERTYPE_ENEMY) {
 			vProd(&this->direction, &hit->normal, hit->depth * -0.5f);
 			this->nextPosition.x += this->direction.x;
 			this->nextPosition.z += this->direction.z;

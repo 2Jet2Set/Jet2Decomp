@@ -105,7 +105,7 @@ CTagStaminaGauge::~CTagStaminaGauge() {
 // Where the sprite goes, as CPlayerBubble::PlaceSprite: the tag's point on the 640x480 screen as an offset
 // from the middle of the player's view.
 void CTagStaminaGauge::PlaceSprite(float * out) {
-	switch (g_lpActMan->GetGlobal((eGLOBAL)12)) {
+	switch (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)) {
 	case 4:
 		switch (this->player) {
 		case 0:

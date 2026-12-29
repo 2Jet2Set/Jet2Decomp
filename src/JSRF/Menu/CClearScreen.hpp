@@ -25,10 +25,83 @@ rank, enters it in the save data and shows the lines of the result one after the
 #include "../Hud/CTotalCounter.hpp"   // results message
 struct CMissionClock;
 
+// The steps of the clear screen: NextState goes through those that the options name
+enum eCLEARSTATE {
+	eCLEARSTATE_START,
+	eCLEARSTATE_BARS,
+	eCLEARSTATE_CAPTION,
+	eCLEARSTATE_STAGENAME,
+	eCLEARSTATE_RANK,
+	eCLEARSTATE_TIME,
+	eCLEARSTATE_SCORE,
+	eCLEARSTATE_STAMINA,
+	eCLEARSTATE_CANS,
+	eCLEARSTATE_ITEMS,
+	eCLEARSTATE_TOTAL,
+	eCLEARSTATE_TIMERANK,
+	eCLEARSTATE_SCORERANK,
+	eCLEARSTATE_TAGCOUNTS,
+	eCLEARSTATE_FLAGCOUNTS,
+	eCLEARSTATE_SKIPPED,      // to the end by A
+	eCLEARSTATE_WAITSFORA,
+	eCLEARSTATE_PADGIVENBACK,
+	eCLEARSTATE_OVER
+};
+
+// What the clear screen shows; the numbers are the kinds of CCaption
+enum eCLEAROPTION {
+	eCLEAROPTION_CAPTION5     = 1 <<  5,
+	eCLEAROPTION_CAPTION11    = 1 <<  6,
+	eCLEAROPTION_CAPTION2     = 1 <<  7,
+	eCLEAROPTION_NOBUTTON     = 1 <<  8, // A does not close it
+	eCLEAROPTION_FLAGCOUNTS   = 1 <<  9,
+	eCLEAROPTION_TAGCOUNTS    = 1 << 10,
+	eCLEAROPTION_CLOSESITSELF = 1 << 13, // after 300 frames
+	eCLEAROPTION_CAPTION14    = 1 << 14,
+	eCLEAROPTION_GIVESPADBACK = 1 << 15,
+	eCLEAROPTION_CAPTION0     = 1 << 16,
+	eCLEAROPTION_SCORERANK    = 1 << 17,
+	eCLEAROPTION_TOTAL        = 1 << 18,
+	eCLEAROPTION_ITEMS        = 1 << 19,
+	eCLEAROPTION_CANS         = 1 << 20,
+	eCLEAROPTION_STAMINA      = 1 << 21,
+	eCLEAROPTION_SCORE        = 1 << 22,
+	eCLEAROPTION_TIMERANK     = 1 << 23,
+	eCLEAROPTION_TIME         = 1 << 24,
+	eCLEAROPTION_RANK         = 1 << 25,
+	eCLEAROPTION_CAPTION13    = 1 << 26,
+	eCLEAROPTION_STAGENAME    = 1 << 27,
+	eCLEAROPTION_CAPTION7     = 1 << 28,
+	eCLEAROPTION_CAPTION4     = 1 << 29, // as with no caption bit
+	eCLEAROPTION_BARS         = 1 << 30,
+	eCLEAROPTION_BARSATONCE   = 1 << 31
+};
+
+enum eCLEARREVEAL {
+	eCLEARREVEAL_TOTALDONE   = 1 << 16,
+	eCLEARREVEAL_CANSDONE    = 1 << 17,
+	eCLEARREVEAL_ITEMSDONE   = 1 << 18,
+	eCLEARREVEAL_SCOREDONE   = 1 << 19,
+	eCLEARREVEAL_STAMINADONE = 1 << 20,
+	eCLEARREVEAL_TOTAL       = 1 << 23,
+	eCLEARREVEAL_CANS        = 1 << 24,
+	eCLEARREVEAL_ITEMS       = 1 << 25,
+	eCLEARREVEAL_STAMINA     = 1 << 26,
+	eCLEARREVEAL_SCORE       = 1 << 27,
+	eCLEARREVEAL_TIME        = 1 << 28,
+	eCLEARREVEAL_BARSDONE    = 1 << 29,
+	eCLEARREVEAL_ALLATONCE   = 1 << 30
+};
+
+enum eCLEARSTATUS {
+	eCLEARSTATUS_PADGIVENBACK  = 1 << 29,
+	eCLEARSTATUS_CLOSEDBYOWNER = 1 << 30
+};
+
 // The clear screen (vtable 0x001CCB68, 0xBC bytes)
 struct CClearScreen : CActBase {
-	DWORD statusFlags;      // flag bits (0x20000000: results reported, 0x40000000: closing)
-	DWORD options;      // option bits, from the constructor argument
+	DWORD statusFlags;      // eCLEARSTATUS
+	DWORD options;      // eCLEAROPTION, from the constructor argument
 	DWORD originalOptions;      // copy of the constructor argument
 	DWORD unused_0x50;
 	DWORD childReady;      // set by an object it creates; 1 when ready
@@ -45,15 +118,15 @@ struct CClearScreen : CActBase {
 	DWORD stageIndex;
 	DWORD stageId;      // stage id
 	DWORD scoreIndex;      // stage index
-	DWORD clearType;      // clear type (4-5 mission, 9-12 test runs)
-	UINT  state;      // state
+	DWORD clearType;      // eMISSIONTYPE
+	UINT  state;      // eCLEARSTATE
 	DWORD frameCount;      // frame counter
 	DWORD unused_0x98;
 	DWORD clockId;      // action id of the CMissionClock
 	DWORD controllerId;      // player
 	int   padId;
 	eACTID childIds[2];  // action ids of two children
-	DWORD revealFlags;      // flag bits
+	DWORD revealFlags;      // eCLEARREVEAL
 	DWORD totalScore;
 	eACTID ownerId;     // action id of the creator
 

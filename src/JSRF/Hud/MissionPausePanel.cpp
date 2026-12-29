@@ -45,7 +45,7 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
             } else {
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
             }
-            if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
+            if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
                 this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
                 this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
             }

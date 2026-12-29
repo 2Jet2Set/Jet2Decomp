@@ -1219,12 +1219,12 @@ void __cdecl EndAllEffects() {
 // settings link to (next), each numbered in the linkedHandle of the one before. Returns its handle, or -1
 // when effect 6 is not allowed or the systems would take more than 0x200000 bytes. Kind 7 is made as 9.
 int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * direction) {
-	if (kind == 6) {
+	if (kind == eEFFECT_BOOST) {
 		if ((getMissionFlags5Inverted() & 0x80) == 0) {
 			return -1;
 		}
-	} else if (kind == 7) {
-		kind = 9;
+	} else if (kind == eEFFECT_SKATERIBBON) {
+		kind = eEFFECT_WALLRIDERIBBON;
 	}
 	int size = SystemSize(settings);
 	if ((UINT)(s_systemsSize + size) > 0x200000) {
@@ -2418,7 +2418,7 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 	if (settings == NULL) {
 		return -1;
 	}
-	if (kind == 6) {
+	if (kind == eEFFECT_BOOST) {
 		if ((getMissionFlags5Inverted() & 0x80) == 0) {
 			return -1;
 		}
@@ -2427,8 +2427,8 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * dir
 	if ((UINT)(s_systemsSize + size) > 0x200000) {
 		return -1;
 	}
-	if (kind == 7) {
-		kind = 9;
+	if (kind == eEFFECT_SKATERIBBON) {
+		kind = eEFFECT_WALLRIDERIBBON;
 	}
 	CParticleSystem * system = new CParticleSystem(this, eACTID_NOTINDEXED, eACTFLAG_SORTED3, settings, endSettings, size);
 	system->effectKind = kind;
@@ -2472,12 +2472,12 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 	if (kind >= 0x84 || settings == NULL) {
 		return -1;
 	}
-	if (kind == 6) {
+	if (kind == eEFFECT_BOOST) {
 		if ((getMissionFlags5Inverted() & 0x80) == 0) {
 			return -1;
 		}
-	} else if (kind == 7) {
-		kind = 9;
+	} else if (kind == eEFFECT_SKATERIBBON) {
+		kind = eEFFECT_WALLRIDERIBBON;
 	}
 	int size = SystemSize(settings);
 	if ((UINT)(s_systemsSize + size) > 0x200000) {

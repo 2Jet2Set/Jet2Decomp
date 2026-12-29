@@ -57,12 +57,12 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 	memset(&this->stageQuery, 0, sizeof(this->stageQuery));
 	this->stageQuery.mask = 0xF3FF;
 	this->projectileQuery.collider = g_collisionManager.createColliderSphere(&g_projectileCollider);
-	this->projectileQuery.mask1 = 0x40;
-	this->projectileQuery.mask2 = 0x41;
+	this->projectileQuery.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
+	this->projectileQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_EXPLOSION);
 	this->projectileQuery.resultCnt = 0;
 	this->blastQuery.collider = g_collisionManager.createColliderSphere(&g_blastCollider);
-	this->blastQuery.mask1 = 0x40;
-	this->blastQuery.mask2 = 1;
+	this->blastQuery.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
+	this->blastQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->blastQuery.resultCnt = 0;
 }
 
@@ -103,7 +103,7 @@ void CProjectile::Exec0Default() {
 		{
 			CEffectManager * child = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (child != NULL) {
-				child->CreateEffect(0x14, &this->prevPosition, NULL);
+				child->CreateEffect(eEFFECT_BLAST, &this->prevPosition, NULL);
 			}
 		}
 		playSound(eSFXFILE_P_CMN, 0x15, &this->prevPosition);
@@ -455,7 +455,7 @@ void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, in
 
 // Address: 0x0020DA18
 ColliderSpherePart g_projectileColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0 }
+	{ { 0.0f, 0.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, 0 }
 };
 
 extern ColliderSpherePart g_projectileColliderParts[1];
@@ -464,7 +464,7 @@ ColliderSphere g_projectileCollider = { g_projectileColliderParts, 1, { { 0.0f, 
 
 // Address: 0x0020DA54
 ColliderSpherePart g_blastColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 12.5f }, { 0.0f, 0.0f, 0.0f }, 6, 0 }
+	{ { 0.0f, 0.0f, 0.0f, 12.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, 0 }
 };
 
 extern ColliderSpherePart g_blastColliderParts[1];

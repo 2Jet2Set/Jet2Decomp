@@ -533,7 +533,7 @@ void Tag::Exec0Default() {
 				up.z = 0.0f;
 				TransformNormal(&normal.x, &up.x);
 				if (this->effectHandle < 0) {
-					this->effectHandle = act->CreateEffect(0x1C, &position, &normal);
+					this->effectHandle = act->CreateEffect(eEFFECT_GRAFFITISTOP, &position, &normal);
 				}
 				PopMatrix();
 				this->UpdateViews();

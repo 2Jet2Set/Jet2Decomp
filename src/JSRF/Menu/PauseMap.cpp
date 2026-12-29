@@ -181,7 +181,7 @@ void CPauseMap::DrawSoulMarkers() {
 // Draws sprite 6 at the ball when the mission is of kind 7.
 void CPauseMap::DrawBallMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
-	if (owner->pauseOptions->missionKind == 7) {
+	if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL) {
 		D3DVECTOR p;
 		if (g_CarriedBall.GetPosition(&p)) {
 			PushMatrix();
@@ -205,7 +205,7 @@ inline void CPauseMap::Exec0Event() {
 // Draws sprite 5 at the current flag when the mission is of kind 4 or 12.
 void CPauseMap::DrawFlagMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
-	if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
+	if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
 		D3DVECTOR p;
 		if (CurrentFlagPosition(&p)) {
 			PushMatrix();

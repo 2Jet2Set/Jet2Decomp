@@ -14,7 +14,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     this->flags = flags;
     this->mode = mode;
     this->unused_0x48 = 0;
-    if (mode == 0) g_lpActMan->SetGlobal((eGLOBAL)0x1B4, 1);
+    if (mode == 0) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 1);
     this->position.x = g_spriteOrigins[1][0].x;
     this->position.y = g_spriteOrigins[1][0].y;
     this->position.z = g_spriteOrigins[1][0].z;
@@ -91,7 +91,7 @@ void CCountdown::Exec0Default() {
         this->counter++;
         switch (this->mode) {
         case 0:
-            if (this->counter == 240) g_lpActMan->SetGlobal((eGLOBAL)0x1B4, 0);
+            if (this->counter == 240) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 0);
             this->alpha[this->index] += (1.0f / 60.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
             this->size[this->index] -= (1.0f / 60.0f);
@@ -126,7 +126,7 @@ void CCountdown::Exec0Default() {
         this->counter++;
         switch (this->mode) {
         case 0:
-            if (this->counter == 240) g_lpActMan->SetGlobal((eGLOBAL)0x1B4, 0);
+            if (this->counter == 240) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 0);
             this->alpha[this->index] += (1.0f / 60.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
             this->size[this->index] -= (1.0f / 60.0f);

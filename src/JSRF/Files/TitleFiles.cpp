@@ -216,7 +216,7 @@ BOOL FileManager::readTitle() {
 		this->MakeTitleBinTables(this->title.bin);
 		this->titleState = 4;
 	case 4:
-		wsprintf(path, "A:\\Media\\Title\\playdemo%02d.dat", g_lpActMan->GetGlobal((eGLOBAL)8));
+		wsprintf(path, "A:\\Media\\Title\\playdemo%02d.dat", g_lpActMan->GetGlobal(eGLOBAL_DEMO));
 		if (!this->BeginReadFromPath(path, (void **)&this->playdemo.file)) {
 			return FALSE;
 		}

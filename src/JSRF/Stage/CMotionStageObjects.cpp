@@ -126,12 +126,12 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					if (this->objects[i].data.flags & 0x200000) {
 						this->objects[i].boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 7, this->objects[i].data.boxKey);
 						this->objects[i].boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
-						this->objects[i].boxCollider.parts->type = 3;
+						this->objects[i].boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].boxCollider.parts->subtype = 0;
 						this->objects[i].boxCollider.partCnt = 1;
 					} else {
 						this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-						this->objects[i].collider.parts->type = 3;
+						this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].collider.parts->subtype = 0;
 						this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
 						this->objects[i].collider.partCnt = 1;
@@ -455,7 +455,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			}
 			PopMatrix();
 			this->objects[index].boxCollider.parts->velocity = this->objects[index].velocity;
-			this->objects[index].boxQuery.mask2 = 1;
+			this->objects[index].boxQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->objects[index].boxQuery.mask1 = 0x800;
 			this->objects[index].boxQuery.collider = &this->objects[index].boxCollider;
 		} else {
@@ -464,7 +464,7 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			this->objects[index].collider.parts->sphere.y = this->objects[index].sphereCenter.y;
 			this->objects[index].collider.parts->sphere.z = this->objects[index].sphereCenter.z;
 			this->objects[index].collider.parts->velocity = this->objects[index].velocity;
-			this->objects[index].sphereQuery.mask2 = 1;
+			this->objects[index].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->objects[index].sphereQuery.mask1 = 0x800;
 			this->objects[index].sphereQuery.collider = &this->objects[index].collider;
 		}
@@ -691,7 +691,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 			hit = this->objects[index].sphereQuery.results;
 		}
 		for (; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 0) {
+			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				D3DVECTOR * normal = &hit->otherVelocity;
 				if (vNorm(normal) > 0.01f) {
 					this->objects[index].frame = 0.0f;
@@ -718,7 +718,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 			hit = this->objects[index].sphereQuery.results;
 		}
 		for (; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 0) {
+			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				float length = vNorm(&hit->otherVelocity);
 				if (!(this->objects[index].stateFlags & 0x40000000) && length > 0.01f) {
 					this->objects[index].state = 3;
@@ -737,7 +737,7 @@ void CMotionStageObjects::StartOnTouch(UINT index) {
 			hit = this->objects[index].sphereQuery.results;
 		}
 		for (; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 0) {
+			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				return;
 			}
 		}
@@ -909,7 +909,7 @@ void CMotionStageObjects::StartOnTouchBySide(UINT index) {
 			hit = this->objects[index].sphereQuery.results;
 		}
 		for (; hit != NULL; hit = hit->next) {
-			if (hit->otherType == 0) {
+			if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 				if (vNorm(&hit->otherVelocity) > 0.01f) {
 					PushIdentityMatrix();
 					RotateY(this->objects[index].angles[1]);

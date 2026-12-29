@@ -94,7 +94,7 @@ void CTargetMarker::SetPace(BOOL fast) {
 // Where the sprite goes, as CPlayerBubble::PlaceSprite: its point on the 640x480 screen as an offset from the
 // middle of the player's view.
 void CTargetMarker::PlaceSprite(float * out) {
-	switch (g_lpActMan->GetGlobal((eGLOBAL)12)) {
+	switch (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)) {
 	default:
 		out[0] = this->screen[0] * 0.1f;
 		out[1] = this->screen[1] * -0.1f;

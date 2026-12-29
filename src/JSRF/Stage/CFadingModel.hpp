@@ -24,6 +24,15 @@ extern int g_fadingModelModels[6];  // index of the model in the file
 extern int g_fadingModelFiles[6];  // the file (FileGet type 5)
 
 // The action with vtable 0x001CDDE0 (0xA8 bytes)
+enum eFADINGMODEL {
+	eFADINGMODEL_ARMOUR,
+	eFADINGMODEL_BENZ,
+	eFADINGMODEL_HARRIER,
+	eFADINGMODEL_HELI,
+	eFADINGMODEL_NOISETANK,
+	eFADINGMODEL_PATCAR
+};
+
 struct CFadingModel : CActBase {
 	CModel * model;          // 0x44
 	Motion *    animation;    // 0x48

@@ -51,9 +51,9 @@ int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
 // player 0.
 int CVersusTagSelect::SavePicks() {
 	g_pickBuffer = operator new(0x80000);
-	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B5) == 1) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSKIND) == 1) {
 		for (UINT player = 0; player < 4; player++) {
-			if (g_lpActMan->GetGlobal((eGLOBAL)(player + 0x1C0)) != 0) {
+			if (g_lpActMan->GetGlobal((eGLOBAL)(player + eGLOBAL_VERSUSSTARTS_PAD1)) != 0) {
 				if (player != 0) {
 					PlayerTags temp;
 					UINT size = 0;

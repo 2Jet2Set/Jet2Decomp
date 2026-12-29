@@ -10,7 +10,7 @@ CVersusMenu, the versus menu: its pages (the game, the characters, the tags) and
 CVersusMenu::CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BB, 1);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 1);
 	new CVersusCamera(this, eACTID_VERSUSCAMERA, eACTFLAG_CAMERA);
 	new CVersusModeSelect(this, eACTID_VERSUSMODESELECT, eACTFLAG_AFTERSORTED2);
 	new CCharacterGrid(this, eACTID_ROBOYMENUFULL, eACTFLAG_AFTERSORTED2, 1);
@@ -56,12 +56,12 @@ void CVersusMenu::Exec0Default() {
 		switch (request) {
 		case 4:
 			this->SetVsMission();
-			g_lpActMan->SetGlobal((eGLOBAL)0x1BB, 0);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 0);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			return;
 		case 5:
-			g_lpActMan->SetGlobal((eGLOBAL)0x1BB, 1);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 1);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			return;
@@ -80,7 +80,7 @@ void CVersusMenu::Exec0Default() {
 // With the team settings 5 and 6 (global 0x1BA), puts the characters of the players that picked
 // one (non-negative) in the first places of the character globals 13-16 and clears the others.
 CVersusMenu::~CVersusMenu() {
-	DWORD teams = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	DWORD teams = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	if (teams >= 5 && teams <= 6) {
 		DWORD characters[4];
 		eGLOBAL global = eGLOBAL_CHARID_P1;
@@ -107,7 +107,7 @@ CVersusMenu::~CVersusMenu() {
 // Status: matching
 // Sets the chapter and the mission of the selection of the menu (global 0x1B7, 1 to 111; 0 on a bad one).
 void CVersusMenu::SetVsMission() {
-	UINT index = g_lpActMan->GetGlobal((eGLOBAL)0x1B7) - 1;
+	UINT index = g_lpActMan->GetGlobal(eGLOBAL_VERSUSMISSION) - 1;
 	if (index >= 0x6F) {
 		index = 0;
 	}

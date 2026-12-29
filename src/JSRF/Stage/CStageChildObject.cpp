@@ -78,7 +78,7 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				this->blend = NewAnimation(this->motions[0], this->model->matrixCount);
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->collider.parts->type = 0;
+			this->collider.parts->type = eCOLLIDERTYPE_PLAYER;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->radius;
 			this->collider.partCnt = 1;

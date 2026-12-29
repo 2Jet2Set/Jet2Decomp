@@ -97,7 +97,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
 			}
 			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->objects[i].collider.parts->type = 3;
+			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			if (this->objects[i].data.flags & 0x80000000) {
 				this->objects[i].collider.parts->sphere.w = this->objects[i].radius * 1.5f;
@@ -189,7 +189,7 @@ void CTumblingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
-				this->objects[i].sphereQuery.mask2 = 1;
+				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
 			}
@@ -343,7 +343,7 @@ void CTumblingStageObjects::Exec1Default() {
 			case 8: {
 				hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
-					if (hit->otherType == 0 || hit->otherType == 1) {
+					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						float n = vNorm(&hit->otherVelocity);
 						if (n > 0.01f) {
 							if (*(int *)&hit->normal.x != 0xFFC00000) {
@@ -446,7 +446,7 @@ void CTumblingStageObjects::Exec1Default() {
 				if (this->objects[i].regionVisible != 0 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
 					hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
-						if (hit->otherType == 0 || hit->otherType == 1) {
+						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 							float n = vNorm(&hit->otherVelocity);
 							if (n > 0.01f) {
 								if (*(int *)&hit->normal.x != 0xFFC00000) {

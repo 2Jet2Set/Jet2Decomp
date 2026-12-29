@@ -436,7 +436,7 @@ BOOL CChoiceBox::ShowMissingPad() {
 			}
 		} else {
 			for (int n = 0; n < 4; n++) {
-				if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + 0x1BC)) > 0 && g_inputs[n].connected == 0) {
+				if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + eGLOBAL_VERSUSNUMBER_PAD1)) > 0 && g_inputs[n].connected == 0) {
 					showReconnectNMessage(n);
 					this->state = 2;
 					return TRUE;

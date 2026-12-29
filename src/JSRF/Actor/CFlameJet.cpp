@@ -19,7 +19,7 @@ object starts at 0x000DB3E0 (CPlacedBarricade).
 // The collider of the effects: one sphere of radius 3
 // Address: 0x002174CC
 static ColliderSpherePart g_effectSphereParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 7, 10 }
+	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
 };
 // Address: 0x002174F0
 static ColliderSphere g_effectSphere = { g_effectSphereParts, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
@@ -39,7 +39,7 @@ CFlameJet::CFlameJet(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	for (int i = 0; i < 0x10; i++) {
 		this->spheres[i].collider = g_collisionManager.createColliderSphere(&g_effectSphere);
 		this->spheres[i].mask1 = 7;
-		this->spheres[i].mask2 = 0x400;
+		this->spheres[i].mask2 = 1 << eCOLLIDERTYPE_MANIKIN;
 		this->spheres[i].results = NULL;
 	}
 }
@@ -79,7 +79,7 @@ void CFlameJet::EmitEffect() {
 	if (this->toggle != 0) {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
-			this->effects[this->head].handle = manager->CreateEffect(0x46, &this->effects[this->head].position, &this->effects[this->head].velocity);
+			this->effects[this->head].handle = manager->CreateEffect(eEFFECT_FLAMEJET, &this->effects[this->head].position, &this->effects[this->head].velocity);
 		}
 		UINT next = this->head + 1;
 		if (next >= 0x3C) {

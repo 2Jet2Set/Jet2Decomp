@@ -946,8 +946,8 @@ void CVersusModeSelect::SetGameGlobals() {
 	// Symbol: ?padFlagOffsets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// By the pad + the team set * 4
 	static DWORD padFlagOffsets[28] = { 0, 1, 2, 3, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B6, gameGlobals[this->game]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B5, this->kind);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, gameGlobals[this->game]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSKIND, this->kind);
 	int row = 0;
 	DWORD count;
 	if (this->kind == 1) {
@@ -967,10 +967,10 @@ void CVersusModeSelect::SetGameGlobals() {
 			row = 0xD;
 		}
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B7, row + 1);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B8, this->playerCount);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSMISSION, row + 1);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSPLAYERS, this->playerCount);
 	DWORD set = teamSets[this->teams + this->kind * 4];
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BA, set);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, set);
 	int slots[4];
 	DWORD next = 1;
 	for (UINT i = 0; i < 4; i++) {
@@ -994,10 +994,10 @@ void CVersusModeSelect::SetGameGlobals() {
 			}
 		}
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BC, slots[0]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BD, slots[1]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BE, slots[2]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1BF, slots[3]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD1, slots[0]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, slots[1]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, slots[2]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, slots[3]);
 	for (int i = 0, base = 0; base < 0x24; i++) {
 		for (int j = 0; j < 4; j++) {
 			g_SaveData.WriteStateFlagUnpacked(eFLAGLIST_CHAPTER, j + i * 8, 0);
@@ -1060,10 +1060,10 @@ void CVersusModeSelect::SetGameGlobals() {
 			}
 			break;
 		default:
-			g_lpActMan->SetGlobal((eGLOBAL)0x1C0, start[0]);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1C1, start[1]);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1C2, start[2]);
-			g_lpActMan->SetGlobal((eGLOBAL)0x1C3, start[3]);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD1, start[0]);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD2, start[1]);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD3, start[2]);
+			g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD4, start[3]);
 			return;
 		}
 	} else {
@@ -1073,10 +1073,10 @@ void CVersusModeSelect::SetGameGlobals() {
 			}
 		}
 	}
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C0, start[0]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C1, start[1]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C2, start[2]);
-	g_lpActMan->SetGlobal((eGLOBAL)0x1C3, start[3]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD1, start[0]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD2, start[1]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD3, start[2]);
+	g_lpActMan->SetGlobal(eGLOBAL_VERSUSSTARTS_PAD4, start[3]);
 }
 
 // Address: 0x00139B30

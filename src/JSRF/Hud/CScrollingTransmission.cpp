@@ -38,7 +38,7 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 	this->rate = 1.0f / FSat(w, 130.0f, 260.0f);
 	this->t = 0.0f;
 	this->namePosition = this->NamePosition(this->row);
-	g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	int cameras = g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED);
 	this->view.x2 = 0x246;
 	this->view.x1 = 0x6B;

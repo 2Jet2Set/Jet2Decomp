@@ -65,8 +65,8 @@ static TagData g_fireKaijinTag = {
 // The sphere of the collider: two parts of radius 4 and a bound of 9
 // Address: 0x00217318
 static ColliderSpherePart g_fireKaijinSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 10 },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 10 }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN }
 };
 // Address: 0x00217360
 static ColliderSphere g_fireKaijinSphere = { g_fireKaijinSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -512,8 +512,8 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->around.mask = 0x824;
 	this->sphereRadius = 3.0f;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_fireKaijinSphere);
-	this->sphereQuery.mask1 = 2;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->sphereQuery.results = NULL;
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_fireKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
@@ -663,7 +663,7 @@ void CFireKaijin::PlaceAtStart() {
 	this->ChooseNextPoint();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		this->effectHandle = effects->CreateEffect(0x47, NULL, NULL);
+		this->effectHandle = effects->CreateEffect(eEFFECT_FIREKAIJIN, NULL, NULL);
 	}
 	this->flameOn = 0;
 	this->light = g_lightStack.LightValue(&this->owner->position, -1);
@@ -845,7 +845,7 @@ void CFireKaijin::ReactToBodyHit() {
 		return;
 	}
 	do {
-		if (contact->otherType == 0) {
+		if (contact->otherType == eCOLLIDERTYPE_PLAYER) {
 			goto found;
 		}
 		contact = contact->next;

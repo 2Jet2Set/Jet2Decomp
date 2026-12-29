@@ -105,9 +105,9 @@ static CarWalkParams g_patcarParams = {
 // The three spheres of the collider and the collider itself
 // Address: 0x00219060
 static ColliderSpherePart g_patcarSphereParts[3] = {
-	{ { -8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 4, 2 },
-	{ { 0.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 4, 2 },
-	{ { 8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 4, 2 }
+	{ { -8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
+	{ { 0.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
+	{ { 8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR }
 };
 // Address: 0x002190CC
 static ColliderSphere g_patcarSphere = { g_patcarSphereParts, 3, { 0.0f, 3.0f, -15.0f, 11.0f } };
@@ -154,8 +154,8 @@ CPatcar::CPatcar(CMissionObject * owner) {
 		memset(&this->queries[i], 0, sizeof(this->queries[i]));
 		this->queries[i].mask = 0x43F;
 	}
-	this->body.mask1 = 0x10;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
 	if (owner->flags & 0x4000) {
@@ -402,7 +402,7 @@ void CPatcar::BlowUp() {
 		MakeExplosion(NULL, &this->owner->position, 1);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x37, &this->owner->position, NULL);
+			effects->CreateEffect(eEFFECT_PATCAREXPLOSION, &this->owner->position, NULL);
 		}
 		this->counter = 0;
 		this->state = 9;
@@ -411,7 +411,7 @@ void CPatcar::BlowUp() {
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
-		SpawnFadingModel(5);
+		SpawnFadingModel(eFADINGMODEL_PATCAR);
 		PopMatrix();
 		this->owner->RunCallback(0x22, &this->owner->position);
 	}
@@ -518,7 +518,7 @@ void CPatcar::SettleCorners() {
 					} else {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL) {
-							this->cornerEffects[i] = effects->CreateEffect(0x35, at, NULL);
+							this->cornerEffects[i] = effects->CreateEffect(eEFFECT_CARSCRAPE, at, NULL);
 						}
 					}
 					if (this->owner->IsSoundHandlePlaying(this->cornerSounds[i])) {

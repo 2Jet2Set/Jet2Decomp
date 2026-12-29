@@ -160,8 +160,8 @@ static TankRecord g_tankShootRecord = {
 // The sphere of the body: two parts of radius 13 along the z axis
 // Address: 0x0021A798
 static ColliderSpherePart g_tankBodyParts[2] = {
-	{ { 0.0f, 10.0f, -10.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, 1, 8 },
-	{ { 0.0f, 10.0f, 16.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, 1, 8 }
+	{ { 0.0f, 10.0f, -10.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK },
+	{ { 0.0f, 10.0f, 16.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK }
 };
 // Address: 0x0021A7E0
 static ColliderSphere g_tankBody = { g_tankBodyParts, 2, { 0.0f, 10.0f, 3.0f, 26.0f } };
@@ -169,7 +169,7 @@ static ColliderSphere g_tankBody = { g_tankBodyParts, 2, { 0.0f, 10.0f, 3.0f, 26
 // The sphere of each of the four probes
 // Address: 0x0021A7F8
 static ColliderSpherePart g_tankProbeParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, 4, 8 }
+	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_TANK }
 };
 // Address: 0x0021A81C
 static ColliderSphere g_tankProbe = { g_tankProbeParts, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
@@ -306,16 +306,16 @@ CTank::CTank(CMissionObject * owner) {
 	this->shape = &g_tankBody;
 	for (int i = 1; i < 5; i++) {
 		this->sphereQueries[i].collider = g_collisionManager.createColliderSphere(&g_tankProbe);
-		this->sphereQueries[i].mask1 = 0x10;
-		this->sphereQueries[i].mask2 = 1;
+		this->sphereQueries[i].mask1 = 1 << eCOLLIDERTYPE_SLAM;
+		this->sphereQueries[i].mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 		this->sphereQueries[i].results = NULL;
 	}
 	for (int i = 0; i < 4; i++) {
 		memset(&this->floors[i], 0, sizeof(this->floors[i]));
 		this->floors[i].mask = 0x43F;
 	}
-	this->sphereQueries[0].mask1 = 2;
-	this->sphereQueries[0].mask2 = 2;
+	this->sphereQueries[0].mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->sphereQueries[0].mask2 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQueries[0].collider = this->collider;
 	this->entry.collision = this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	GrindPathNode * points = (GrindPathNode *)&g_scratchPad;
@@ -521,11 +521,11 @@ void CTank::PlaceAtStart() {
 	this->frame = 0.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		this->effects[0] = effects->CreateEffect(0x2C, NULL, NULL);
+		this->effects[0] = effects->CreateEffect(eEFFECT_TANK, NULL, NULL);
 	}
 	effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		this->effects[1] = effects->CreateEffect(0x2C, NULL, NULL);
+		this->effects[1] = effects->CreateEffect(eEFFECT_TANK, NULL, NULL);
 	}
 	memset(this->effects2, 0, sizeof(this->effects2));
 }
@@ -1300,7 +1300,7 @@ void CTank::UpdateContacts() {
 						int n = 4;
 						do {
 							TransformVertex(&vertex.x, &corner->x);
-							*handle = effects->CreateEffect(0x2B, (D3DVECTOR *)&vertex, NULL);
+							*handle = effects->CreateEffect(eEFFECT_TANKSTOP, (D3DVECTOR *)&vertex, NULL);
 							handle++;
 							corner++;
 							n--;
@@ -1418,7 +1418,7 @@ void CTank::ShootAtPlayer() {
 					if (effects != NULL) {
 						TransformVertex(&target.x, &g_tankMuzzlePoints[1].x);
 						vSub(&target, &muzzle);
-						effects->CreateEffect(0x1D, &muzzle, &target);
+						effects->CreateEffect(eEFFECT_MUZZLEFLASH, &muzzle, &target);
 					}
 					if (--this->repeatsLeft == 0) {
 						this->stage = 8;

@@ -113,8 +113,8 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
 	this->movementQuery.mask = 0xFFFF;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_ballCollider);
-	this->sphereQuery.mask1 = 0x1000;
-	this->sphereQuery.mask2 = 1;
+	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_BALL;
+	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->sphereQuery.resultCnt = 0;
 	g_ballRibbonParam.texKey = (UINT)FileGet(eFILETYPE_MISC, 0, 0, 2);
 	this->ribbonId = g_lpActMan->GetFreeActionID(eACTID_BALLRIBBON_MIN, eACTID_BALLRIBBON_MAX);
@@ -569,7 +569,7 @@ void CreateBall(CActBase * parent, eACTID type) {
 
 // Address: 0x0020D924
 ColliderSpherePart g_ballColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.5f }, { 0.0f, 0.0f, 0.0f }, 0xc, 0 }
+	{ { 0.0f, 0.0f, 0.0f, 3.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BALL, 0 }
 };
 
 extern ColliderSpherePart g_ballColliderParts[1];

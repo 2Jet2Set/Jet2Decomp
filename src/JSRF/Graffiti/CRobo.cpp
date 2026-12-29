@@ -8,7 +8,7 @@ painted.
 #include "../Files/Files.hpp"
 
 // Address: 0x0021916C
-static ColliderSpherePart g_roboFootPart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
+static ColliderSpherePart g_roboFootPart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
 // Address: 0x00219190
 static ColliderSphere g_roboFootSphere = { &g_roboFootPart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
 
@@ -207,9 +207,9 @@ void CRobo::PlaceAtStart() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 4; i++) {
-			this->footEffects[i] = effects->CreateEffect(0x3B, NULL, NULL);
+			this->footEffects[i] = effects->CreateEffect(eEFFECT_ROBOFOOT, NULL, NULL);
 		}
-		this->topEffect = effects->CreateEffect(0x3C, NULL, NULL);
+		this->topEffect = effects->CreateEffect(eEFFECT_ROBOTOP, NULL, NULL);
 	} else {
 		memset(this->footEffects, 0, sizeof(this->footEffects));
 		this->topEffect = 0;
@@ -268,7 +268,7 @@ void CRobo::StartWreckEffects() {
 			for (int i = 0; i < 3; i++, handle++, mark++) {
 				D3DVECTOR4 place;
 				TransformVertex(&place.x, &mark->x);
-				*handle = effects->CreateEffect(0x3C, (D3DVECTOR *)&place, NULL);
+				*handle = effects->CreateEffect(eEFFECT_ROBOTOP, (D3DVECTOR *)&place, NULL);
 			}
 			PopMatrix();
 		}
@@ -352,7 +352,7 @@ void CRobo::FollowFeet() {
 			TransformVertex(&corner.x, &g_roboFootOffsets[i].x);
 			if (corner.y - this->owner->position.y < 3.0f) {
 				if (this->footUp[i] != 0) {
-					effects->CreateEffect(0x3A, &corner, NULL);
+					effects->CreateEffect(eEFFECT_ROBOSTEP, &corner, NULL);
 					effects->SetEmissionStopped(this->footEffects[i], 0);
 					this->footUp[i] = 0;
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
@@ -424,8 +424,8 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 	this->pose = NewAnimation(this->animations[0], 1);
 	for (int i = 0; i < 4; i++) {
 		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_roboFootSphere);
-		this->bodies[i].mask1 = 0x10;
-		this->bodies[i].mask2 = 1;
+		this->bodies[i].mask1 = 1 << eCOLLIDERTYPE_SLAM;
+		this->bodies[i].mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 		this->bodies[i].results = NULL;
 	}
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
@@ -560,23 +560,23 @@ void CRobo::StartCharge() {
 		this->GetChargePlaces(marks);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			this->chargeEffects[0] = effects->CreateEffect(0x3F, &marks[0], NULL);
+			this->chargeEffects[0] = effects->CreateEffect(eEFFECT_ROBOCHARGECENTRE, &marks[0], NULL);
 		}
 		effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			this->chargeEffects[1] = effects->CreateEffect(0x3E, &marks[1], NULL);
+			this->chargeEffects[1] = effects->CreateEffect(eEFFECT_ROBOCHARGE, &marks[1], NULL);
 		}
 		effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			this->chargeEffects[2] = effects->CreateEffect(0x3E, &marks[2], NULL);
+			this->chargeEffects[2] = effects->CreateEffect(eEFFECT_ROBOCHARGE, &marks[2], NULL);
 		}
 		effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			this->chargeEffects[3] = effects->CreateEffect(0x3E, &marks[3], NULL);
+			this->chargeEffects[3] = effects->CreateEffect(eEFFECT_ROBOCHARGE, &marks[3], NULL);
 		}
 		effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			this->chargeEffects[4] = effects->CreateEffect(0x3E, &marks[4], NULL);
+			this->chargeEffects[4] = effects->CreateEffect(eEFFECT_ROBOCHARGE, &marks[4], NULL);
 		}
 		this->chargeSound = this->owner->RunCallback(0x35, &marks[0]);
 	}
@@ -617,7 +617,7 @@ void CRobo::Charge() {
 			this->GetChargeCentre(&place);
 			effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x40, &place, &down);
+				effects->CreateEffect(eEFFECT_ROBOCHARGED, &place, &down);
 				return;
 			}
 		} else {
@@ -642,13 +642,13 @@ void CRobo::DropFirstRing() {
 		this->ringsDropped = 1;
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
-			effects->CreateEffect(0x41, &place, NULL);
+			effects->CreateEffect(eEFFECT_ROBORING, &place, NULL);
 		}
 		if (++this->round < 5) {
 			this->GetChargeCentre(&place);
 			effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				this->chargeEffects[0] = effects->CreateEffect(0x3F, &place, NULL);
+				this->chargeEffects[0] = effects->CreateEffect(eEFFECT_ROBOCHARGECENTRE, &place, NULL);
 			}
 		}
 		this->owner->StopSoundHandle(&this->chargeSound);

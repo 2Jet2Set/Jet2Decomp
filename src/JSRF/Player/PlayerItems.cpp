@@ -219,7 +219,7 @@ int CPlayer::useItem(int fromButton) {
 					this->heldItem = ITEM_NONE;
 					break;
 				case ITEM_INVINCIBILITY:
-					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x15, 0xB);
+					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_INVINCIBILITY, ePLAYERPOINT_BODY);
 					this->powerupTimer = 600;
 					this->invincible = 1;
 					this->invisible = 0;

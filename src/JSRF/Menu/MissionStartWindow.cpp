@@ -72,7 +72,7 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
         } else {
             new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
         }
-        if (this->settings->missionKind == 4 || this->settings->missionKind == 12) {
+        if (this->settings->missionKind == eMISSIONTYPE_FLAGS || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
             this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
             this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
         }
@@ -242,7 +242,7 @@ BOOL CMissionStartWindow::CheckReconnect() {
             UINT n = 0;
             BOOL * connected = &g_inputs[0].connected;
             do {
-                if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + 0x1BC)) > 0 && *connected == 0) {
+                if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + eGLOBAL_VERSUSNUMBER_PAD1)) > 0 && *connected == 0) {
                     showReconnectNMessage(n);
                     this->previousState = this->state;
                     this->state = 3;

@@ -154,7 +154,7 @@ void CSwitch::Exec1Default() {
 				place.y += 21.0f;
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (effects != NULL) {
-					this->effect = effects->CreateEffect(0x7E, &place, NULL);
+					this->effect = effects->CreateEffect(eEFFECT_NOISETANKDONE, &place, NULL);
 				}
 				g_SaveData.SetNoiseTankDone(this->id);
 			}

@@ -138,7 +138,7 @@ void CMissionMap::DrawTalkMarkers() {
 // Status: matching
 // Draws the ball marker at the position of the ball spawner (kind 7).
 void CMissionMap::DrawBallMarker() {
-    if (this->settings->missionKind == 7) {
+    if (this->settings->missionKind == eMISSIONTYPE_BALL) {
         D3DVECTOR v;
         if (g_CarriedBall.GetPosition(&v)) {
             PushMatrix();
@@ -157,7 +157,7 @@ void CMissionMap::DrawBallMarker() {
 // Status: matching
 // Draws the marker of the current flag (kinds 4 and 0xC).
 void CMissionMap::DrawFlagMarker() {
-    if (this->settings->missionKind == 4 || this->settings->missionKind == 0xC) {
+    if (this->settings->missionKind == eMISSIONTYPE_FLAGS || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
         D3DVECTOR v;
         if (CurrentFlagPosition(&v)) {
             PushMatrix();

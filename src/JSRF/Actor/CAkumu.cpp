@@ -420,7 +420,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 			PopMatrix();
 			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (manager) {
-				manager->CreateEffect(0x7F, &place, NULL);
+				manager->CreateEffect(eEFFECT_AKUMUHIT, &place, NULL);
 			}
 			if (this->hits == 1) {
 				if (this->headEffect >= 0) {
@@ -431,7 +431,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect = manager->CreateEffect(0x57, &place, NULL);
+					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT1, &place, NULL);
 				}
 				this->owner->RunCallback(0x45, &place);
 				return TRUE;
@@ -445,7 +445,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect = manager->CreateEffect(0x58, &place, NULL);
+					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT2, &place, NULL);
 				}
 				this->owner->RunCallback(0x46, &place);
 			}
@@ -467,13 +467,13 @@ void CAkumu::UpdateColliders() {
 		// The boost test in a local puts the no-boost block first, as in the original.
 		int hasBoost = player != NULL && player->boostTimer > 0;
 		if (!hasBoost) {
-			this->body.mask1 = 0x10;
-			this->body.collider->parts[0].type = 4;
-			this->body.collider->parts[1].type = 4;
+			this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+			this->body.collider->parts[0].type = eCOLLIDERTYPE_SLAM;
+			this->body.collider->parts[1].type = eCOLLIDERTYPE_SLAM;
 		} else {
-			this->body.mask1 = 2;
-			this->body.collider->parts[0].type = 1;
-			this->body.collider->parts[1].type = 1;
+			this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+			this->body.collider->parts[0].type = eCOLLIDERTYPE_ENEMY;
+			this->body.collider->parts[1].type = eCOLLIDERTYPE_ENEMY;
 		}
 		g_collisionManager.TransformSphereCollider(this->body.collider, &g_bodySphere);
 		g_collisionManager.addColliderSphereQuery(&this->body);
@@ -610,16 +610,16 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->pose2 = NewAnimation(this->animations[0], 1);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose1, 0, this->currentAnimation, 0.0f);
 	this->body.collider = g_collisionManager.createColliderSphere(&g_bodySphere);
-	this->body.mask1 = 0x10;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->body.results = NULL;
 	this->handL.collider = g_collisionManager.createColliderSphere(&g_handSphere);
-	this->handL.mask1 = 0x10;
-	this->handL.mask2 = 1;
+	this->handL.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+	this->handL.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->handL.results = NULL;
 	this->handR.collider = g_collisionManager.createColliderSphere(&g_handSphere);
-	this->handR.mask1 = 0x10;
-	this->handR.mask2 = 1;
+	this->handR.mask1 = 1 << eCOLLIDERTYPE_SLAM;
+	this->handR.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->handR.results = NULL;
 	this->tag = g_lpTagManager.AddTag(&g_akumuTag, -1, -1, 1, 7.0f, 2, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, 0);
@@ -677,8 +677,8 @@ TagData g_akumuTag = {
 
 // Address: 0x00216538
 ColliderSpherePart g_bodySphereParts[2] = {
-	{ { 0.0f, 28.0f, 0.0f, 8.0f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 },
-	{ { 0.0f, 8.0f, 0.0f, 8.0f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 }
+	{ { 0.0f, 28.0f, 0.0f, 8.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU },
+	{ { 0.0f, 8.0f, 0.0f, 8.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU }
 };
 
 extern ColliderSpherePart g_bodySphereParts[2];
@@ -687,7 +687,7 @@ ColliderSphere g_bodySphere = { g_bodySphereParts, 2, { { 0.0f, 18.0f, 0.0f, 18.
 
 // Address: 0x00216598
 ColliderSpherePart g_handSphereParts[1] = {
-	{ { 0.0f, -5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 }
+	{ { 0.0f, -5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU }
 };
 
 extern ColliderSpherePart g_handSphereParts[1];
@@ -906,14 +906,14 @@ void CAkumu::WindUpPunch() {
 		TransformVertex(&place.x, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA = manager->CreateEffect(0x54, &place, NULL);
+			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUPUNCH, &place, NULL);
 		}
 		this->models[0]->LoadMeshMatrix(0x13);
 		TranslateY(-5.0f);
 		TransformVertex(&place.x, NULL);
 		manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectB = manager->CreateEffect(0x54, &place, NULL);
+			this->handEffectB = manager->CreateEffect(eEFFECT_AKUMUPUNCH, &place, NULL);
 		}
 		PopMatrix();
 		this->owner->RunCallback(0x44, &this->owner->position);
@@ -941,7 +941,7 @@ void CAkumu::StartTrail() {
 		PopMatrix();
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA = manager->CreateEffect(0x55, &place, NULL);
+			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUCHARGE, &place, NULL);
 		}
 		this->owner->RunCallback(0x40, &place);
 	}
@@ -976,7 +976,7 @@ void CAkumu::ChargeTrail() {
 		}
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA = manager->CreateEffect(0x56, &place, NULL);
+			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUTRAIL, &place, NULL);
 		}
 		this->owner->RunCallback(0x43, &this->owner->position);
 	} else {

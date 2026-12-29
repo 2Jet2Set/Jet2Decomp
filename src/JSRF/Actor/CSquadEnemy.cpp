@@ -53,8 +53,8 @@ CSquadEnemy::CSquadEnemy(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->queries[5].mask = 0x41B;
 	this->queries[4].mask = 0x41B;
 	this->queries[3].mask = 0x41B;
-	this->bodyQuery.mask1 = 2;
-	this->bodyQuery.mask2 = 0x207;
+	this->bodyQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->bodyQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_KNOCKEDENEMY) | (1 << eCOLLIDERTYPE_BARRICADE);
 	this->queries[2].mask = 0x824;
 }
 
@@ -768,7 +768,7 @@ void CSquadEnemy::Tagged() {
 		vertex.y = this->position.y + 1.0f;
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
-			manager->CreateEffect(0x26, &vertex, NULL);
+			manager->CreateEffect(eEFFECT_BEATENENEMY, &vertex, NULL);
 		}
 	}
 }
@@ -809,7 +809,7 @@ void CSquadEnemy::FatalFall() {
 		vertex.y = this->position.y + 1.0f;
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
-			manager->CreateEffect(0x26, &vertex, NULL);
+			manager->CreateEffect(eEFFECT_BEATENENEMY, &vertex, NULL);
 		}
 		g_lpTagManager.RemoveTag(this->tag);
 		this->tag = -1;
@@ -852,7 +852,7 @@ void CSquadEnemy::BounceOffBarricade() {
 		return;
 	}
 	for (; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 9) {
+		if (hit->otherType == eCOLLIDERTYPE_BARRICADE) {
 			goto found;
 		}
 	}
@@ -912,7 +912,7 @@ void CSquadEnemy::HandleContacts() {
 	D3DVECTOR forward;
 	D3DVECTOR cross;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
-		if (hit->otherType == 0) {
+		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			CMissionObject * owner = this->owner;
 			if (owner->flags & 1) {
 				owner->flags |= 0x800;
@@ -936,11 +936,11 @@ void CSquadEnemy::HandleContacts() {
 			this->nextPosition.z = this->direction.z + this->nextPosition.z;
 			break;
 		}
-		if (hit->otherType == 1) {
+		if (hit->otherType == eCOLLIDERTYPE_ENEMY) {
 			vProd(&this->direction, &hit->normal, hit->depth * -0.5f);
 			this->nextPosition.x = this->nextPosition.x + this->direction.x;
 			this->nextPosition.z = this->direction.z + this->nextPosition.z;
-		} else if (hit->otherType == 2) {
+		} else if (hit->otherType == eCOLLIDERTYPE_KNOCKEDENEMY) {
 			g_missionGeometry->ReflectContact(&this->direction, hit, 0.5f, 0.5f);
 			if (this->direction.x != 0.0f || this->direction.y != 0.0f || this->direction.z != 0.0f) {
 				speed = vNormalizedEx(&this->direction, &this->direction);
@@ -978,7 +978,7 @@ void CSquadEnemy::HandleContacts() {
 		TransformVertex(&forward.x, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
-			manager->CreateEffect(0x24, &forward, NULL);
+			manager->CreateEffect(eEFFECT_KNOCKEDENEMY, &forward, NULL);
 		}
 		this->model->LoadMeshMatrix(0xB);
 		TransformVertex(&forward.x, NULL);

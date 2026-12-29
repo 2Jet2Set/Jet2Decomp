@@ -123,7 +123,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 			}
 			this->objects[i].radius = this->objects[i].data.radiusScale * this->objects[i].placement.scale[0];
 			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-			this->objects[i].collider.parts->type = 3;
+			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
 			this->objects[i].collider.partCnt = 1;
@@ -193,7 +193,7 @@ void CFallingStageObjects::Exec0Default() {
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
 				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
-				this->objects[i].sphereQuery.mask2 = 3;
+				this->objects[i].sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 				this->objects[i].sphereQuery.mask1 = 0x800;
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
@@ -327,7 +327,7 @@ void CFallingStageObjects::Exec1Default() {
 				if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
-						if (hit->otherType == 0 || hit->otherType == 1) {
+						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 							float n = vNorm(&hit->otherVelocity);
 							if (*(int *)&hit->normal.x != 0xFFC00000) {
 								this->objects[i].velocity.x = n * hit->normal.x * -2.5f;
@@ -360,7 +360,7 @@ void CFallingStageObjects::Exec1Default() {
 			case 3: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
-					if (hit->otherType == 0 || hit->otherType == 1) {
+					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						float n = vNorm(&hit->otherVelocity) * 0.7f;
 						if (*(int *)&hit->normal.x != 0xFFC00000) {
 							this->objects[i].velocity.x -= n * hit->normal.x + n * hit->normal.x;

@@ -14,7 +14,7 @@ int CPlayer::FindEnemyContact(int * side, float * hitSpeed) {
 	int result = 3;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 1) {
+		if (contact->otherType == eCOLLIDERTYPE_ENEMY) {
 			if (contact->depth > depth) {
 				depth = contact->depth;
 				deepest = contact;
@@ -46,7 +46,7 @@ int CPlayer::FindSlamContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 4) {
+		if (contact->otherType == eCOLLIDERTYPE_SLAM) {
 			if (contact->depth > depth) {
 				depth = contact->depth;
 				deepest = contact;
@@ -75,7 +75,7 @@ int CPlayer::FindTrainOrFootContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 5) {
+		if (contact->otherType == eCOLLIDERTYPE_TRAIN) {
 			if (contact->depth > depth) {
 				depth = contact->depth;
 				deepest = contact;
@@ -103,7 +103,7 @@ int CPlayer::FindBarricadeContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 9) {
+		if (contact->otherType == eCOLLIDERTYPE_BARRICADE) {
 			if (depth < contact->depth) {
 				deepest = contact;
 				depth = contact->depth;
@@ -127,7 +127,7 @@ int CPlayer::FindExplosionContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 6) {
+		if (contact->otherType == eCOLLIDERTYPE_EXPLOSION) {
 			if (depth < contact->depth) {
 				deepest = contact;
 				depth = contact->depth;
@@ -151,7 +151,7 @@ int CPlayer::FindFireContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 7) {
+		if (contact->otherType == eCOLLIDERTYPE_FIRE) {
 			if (depth < contact->depth) {
 				deepest = contact;
 				depth = contact->depth;
@@ -175,7 +175,7 @@ int CPlayer::FindGunContact(int * side, float * hitSpeed) {
 	ColliderResult * deepest = NULL;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
-		if (contact->otherType == 8) {
+		if (contact->otherType == eCOLLIDERTYPE_SHOT) {
 			if (depth < contact->depth) {
 				deepest = contact;
 				depth = contact->depth;
@@ -205,11 +205,11 @@ void CPlayer::TakePickups() {
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
 		UINT type = contact->otherType;
 		switch (type) {
-		case 0xE:
-		case 0x10:
-		case 0x12:
-		case 0x14:
-		case 0x18: {
+		case eCOLLIDERTYPE_CAN:
+		case eCOLLIDERTYPE_STAMINACAN:
+		case eCOLLIDERTYPE_GRAFFITISOUL:
+		case eCOLLIDERTYPE_VSITEM:
+		case eCOLLIDERTYPE_MYSTERYTAPE: {
 			UINT i;
 			for (i = 0; i < count; i++) {
 				if (ids[i] == contact->otherSubtype) {
@@ -221,7 +221,7 @@ void CPlayer::TakePickups() {
 			}
 			ids[count++] = contact->otherSubtype;
 			switch (type) {
-			case 0x12: {
+			case eCOLLIDERTYPE_GRAFFITISOUL: {
 				GraffitiSoulNode * node = g_graffitiSoulList.FindNode(contact->otherSubtype);
 				if (node != NULL) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
@@ -229,43 +229,43 @@ void CPlayer::TakePickups() {
 						ShowWindowPopup(cam->windowID, 3, node->soul.soulId, 0, 0);
 					}
 					createGraffitiSoulCollectView(this, node->soul.soulId);
-					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
+					new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);
 					this->PlayProfKGotGraffitiSoul();
 				}
 				break;
 			}
-			case 0x18:
+			case eCOLLIDERTYPE_MYSTERYTAPE:
 				createMysteryTapeCollectView(contact->otherSubtype);
-				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
+				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);
 				break;
 			default:
 				switch (contact->otherSubtype & 0xFF) {
-				case 0: // yellow can
+				case ePICKUP_YELLOWCAN:
 					this->cans++;
 					if (this->cans >= this->cansMax) {
 						this->cans = this->cansMax;
 					}
 					this->PlayCanPickup();
 					break;
-				case 1: // blue can
+				case ePICKUP_BLUECAN:
 					this->cans += 5;
 					if (this->cans >= this->cansMax) {
 						this->cans = this->cansMax;
 					}
 					this->PlayCanPickup();
 					break;
-				case 2: // red cans
-				case 3:
+				case ePICKUP_REDCAN:
+				case ePICKUP_REDCAN2:
 					if (this->stamina < this->staminaMax) {
 						this->stamina += this->params->canStamina;
 						if (this->stamina > this->staminaMax) {
 							this->stamina = this->staminaMax;
 						}
-						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x13, 0xB);
+						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_STAMINACAN, ePLAYERPOINT_BODY);
 						this->PlayStaminaPickup();
 					}
 					break;
-				case 5: // vs. item
+				case ePICKUP_VSITEM:
 					if (this->vsItemPicture == 0) {
 						this->heldItem = ITEM_NONE;
 						PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
@@ -279,7 +279,7 @@ void CPlayer::TakePickups() {
 						this->heldItem = this->rollVsItem();
 						this->itemDelay = 0x78;
 						this->PlayVsItemPickup();
-						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
+						new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);
 					}
 					break;
 				}
@@ -287,13 +287,13 @@ void CPlayer::TakePickups() {
 			}
 			break;
 		}
-		case 0x16:
+		case eCOLLIDERTYPE_FLAG:
 			if (GiveActiveFlag(this->controllerIndex, this->team, contact->otherSubtype)) {
 				this->PlayFlagGet();
-				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, 0x16, 0xB);
+				new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_PICKUP, ePLAYERPOINT_BODY);
 			}
 			break;
-		case 0xC:
+		case eCOLLIDERTYPE_BALL:
 			if (g_CarriedBall.PickUp(this->controllerIndex, this->team)) {
 				int * carry = &this->carryAnimation;
 				this->heldItem = ITEM_BALL;
@@ -453,7 +453,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 			}
 		}
 	}
-	if (this->surfaceFlags & 0x200) {
+	if (this->surfaceFlags & eSURFACE_NOSTANDING) {
 		this->FindFreePlace(&pos, angles);
 		result = 0;
 	} else if (result == 1) {
@@ -628,7 +628,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 		}
 	}
 	// contacts[0] is read ahead of the test that there is one
-	if ((contacts[0].flags & 0x20) && contactCount > 0 && this->skipRailSearch == 0) {
+	if ((contacts[0].flags & eSURFACE_WALLRIDE) && contactCount > 0 && this->skipRailSearch == 0) {
 		int heading = this->HeadingOnPlane(&contacts[0].plane);
 		int difference = AngleDiff(this->angles[1], heading);
 		int limit = this->params->railHeadingLimit;
@@ -651,10 +651,10 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			TransformVertex(&points[2].x, &probeOffset.x);
 			PopMatrix();
 			BOOL wall = FALSE;
-			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[1], &probe, 0x20, -1)) {
+			if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[1], &probe, eSURFACE_WALLRIDE, -1)) {
 				this->wallOnLeft = 0;
 				wall = TRUE;
-			} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[2], &probe, 0x20, -1)) {
+			} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[0], &points[2], &probe, eSURFACE_WALLRIDE, -1)) {
 				this->wallOnLeft = 1;
 				wall = TRUE;
 			}

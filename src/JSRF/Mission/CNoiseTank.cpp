@@ -13,8 +13,8 @@ overrides only the slots below.
 // The sphere that the members register for their collisions: two parts
 // Address: 0x00218E70
 static ColliderSpherePart g_noiseTankSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xF },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xF }
+	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK },
+	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK }
 };
 // Address: 0x00218EB8
 static ColliderSphere g_noiseTankSphere = { g_noiseTankSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
@@ -38,8 +38,8 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	}
 	this->frame = g_fRng.get() * ((float)this->animation->frames - 1.0f);
 	this->body.collider = g_collisionManager.createColliderSphere(&g_noiseTankSphere);
-	this->body.mask1 = 2;
-	this->body.mask2 = 1;
+	this->body.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
+	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->body.results = NULL;
 	PushMatrix();
 	TranslateCoord(&this->position.x);
@@ -163,13 +163,13 @@ void CNoiseTank::Vanish() {
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
-	SpawnFadingModel(4);
+	SpawnFadingModel(eFADINGMODEL_NOISETANK);
 	PopMatrix();
 	D3DVECTOR effect = this->position;
 	effect.y += 10.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
-		effects->CreateEffect(0x45, &effect, NULL);
+		effects->CreateEffect(eEFFECT_NOISETANKVANISH, &effect, NULL);
 	}
 	this->owner->RunCallback(3, &effect);
 }

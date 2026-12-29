@@ -98,14 +98,14 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->blend = NewAnimation(this->motions[0], this->shown->matrixCount);
 		}
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
-		this->collider.parts->type = 3;
+		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->radius;
 		this->collider.partCnt = 1;
 		if (this->data.boxKey != -1) {
 			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 7, this->data.boxKey);
 			this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
-			this->box.parts->type = 3;
+			this->box.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->box.parts->subtype = 0;
 			this->box.partCnt = 1;
 		}
@@ -350,7 +350,7 @@ void CStageHitObject::UpdateKnocked() {
 		this->collider.parts->sphere.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
-		this->sphereQuery.mask2 = 1;
+		this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
@@ -363,8 +363,8 @@ void CStageHitObject::UpdateKnocked() {
 			}
 			PopMatrix();
 			this->box.parts->velocity = this->velocity;
-			this->boxQuery.mask2 = 1;
-			this->boxQuery.mask1 = 8;
+			this->boxQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
+			this->boxQuery.mask1 = 1 << eCOLLIDERTYPE_OBJECT;
 			this->boxQuery.collider = &this->box;
 		}
 		this->region = g_stageRegions.FindRegion(v, this->region);
@@ -549,7 +549,7 @@ void CStageHitObject::UpdateFixed() {
 		this->collider.parts->sphere.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
-		this->sphereQuery.mask2 = 3;
+		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
@@ -562,8 +562,8 @@ void CStageHitObject::UpdateFixed() {
 			}
 			PopMatrix();
 			this->box.parts->velocity = this->velocity;
-			this->boxQuery.mask2 = 1;
-			this->boxQuery.mask1 = 8;
+			this->boxQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
+			this->boxQuery.mask1 = 1 << eCOLLIDERTYPE_OBJECT;
 			this->boxQuery.collider = &this->box;
 		}
 		this->region = g_stageRegions.FindRegion(v, this->region);
@@ -636,7 +636,7 @@ void CStageHitObject::ResolveContact() {
 			}
 			if (hit != NULL) {
 				for (; hit != NULL; hit = hit->next) {
-					if (hit->otherType == 0) {
+					if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 						break;
 					}
 				}
@@ -684,7 +684,7 @@ void CStageHitObject::BreakOnContact() {
 			}
 			if (hit != NULL) {
 				for (; hit != NULL; hit = hit->next) {
-					if (hit->otherType == 0 || hit->otherType == 1) {
+					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						break;
 					}
 				}
