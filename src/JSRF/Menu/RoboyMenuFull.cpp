@@ -339,82 +339,58 @@ void CRoboyMenuFull::FillMusicItems() {
 	}
 }
 
+// Fills a page with the records of its test run, count of them from first on. A stage with all souls held enables its
+// item, the one of the page on page 6 and the test runs on the main page.
+// A macro is one form of several: the four loops written out, with the page, its item and the count in locals that go
+// on from loop to loop, give the same code. With numbers in their place the last loop reads in another order.
+#define FILL_STAGE_PAGE(PAGE, first, count) \
+	do { \
+		int page = PAGE; \
+		for (i = 0; i < count; i++) { \
+			this->items[page][i].id = this->file[first + i].stageIndex; \
+			this->items[page][i].page = this->file[first + i].page; \
+			this->items[page][i].enabled = FALSE; \
+			this->items[page][i].value = this->file[first + i].value; \
+			if (complete[this->file[first + i].stageIndex] == TRUE) { \
+				this->items[page][i].enabled = TRUE; \
+				this->items[eROBOYPAGE_MAIN][eROBOYITEM_TESTRUNS].enabled = TRUE; \
+				this->items[eROBOYPAGE_TESTRUNS][page - eROBOYPAGE_JETGRAFFITI].enabled = TRUE; \
+			} \
+		} \
+	} while (0)
+
 // Address: 0x000756E0
 // Status: matching
-// Quality: stand-in (a copy of this in a local is used for the items and this for the file)
-// Items of page 6 and pages 8 to 11 (only in chapter 9): one flag per stage
-// for "all souls held", then the four pages from the four runs of file
-// records; an item whose stage is complete is enabled and enables item 5 of
-// page 0 and its page's item of page 6.
+// After the ending, the test runs' page and the four pages of their stages. An item is enabled where all souls of its
+// stage are held.
 void CRoboyMenuFull::FillStageItems() {
 	BOOL complete[14];
 	int i;
-	CRoboyMenuFull * self = this;
-	if (self->items[6] != NULL && g_SaveData.GetReturnChapterNo() == eCHAPTER_AFTERENDING) {
+	if (this->items[eROBOYPAGE_TESTRUNS] != NULL && g_SaveData.GetReturnChapterNo() == eCHAPTER_AFTERENDING) {
 		for (i = 0; i < 14; i++) {
 			DWORD total = g_SaveData.GetTotalSoulsInStage(g_iStageIndexToId[i]);
 			complete[i] = total == g_SaveData.GetHeldSoulsInStage(g_iStageIndexToId[i]);
 		}
-		self->items[6][0].id = 0;
-		self->items[6][0].page = 8;
-		self->items[6][0].enabled = FALSE;
-		self->items[6][0].value = -1;
-		self->items[6][1].id = 1;
-		self->items[6][1].page = 9;
-		self->items[6][1].enabled = FALSE;
-		self->items[6][1].value = -1;
-		self->items[6][2].id = 2;
-		self->items[6][2].page = 10;
-		self->items[6][2].enabled = FALSE;
-		self->items[6][2].value = -1;
-		self->items[6][3].id = 3;
-		self->items[6][3].page = 11;
-		self->items[6][3].enabled = FALSE;
-		self->items[6][3].value = -1;
-		for (i = 0; i < 13; i++) {
-			self->items[8][i].id = this->file[i].stageIndex;
-			self->items[8][i].page = this->file[i].page;
-			self->items[8][i].enabled = FALSE;
-			self->items[8][i].value = this->file[i].value;
-			if (complete[this->file[i].stageIndex] == TRUE) {
-				self->items[8][i].enabled = TRUE;
-				self->items[0][5].enabled = TRUE;
-				self->items[6][0].enabled = TRUE;
-			}
-		}
-		for (i = 0; i < 13; i++) {
-			self->items[9][i].id = this->file[i + 13].stageIndex;
-			self->items[9][i].page = this->file[i + 13].page;
-			self->items[9][i].enabled = FALSE;
-			self->items[9][i].value = this->file[i + 13].value;
-			if (complete[this->file[i + 13].stageIndex] == TRUE) {
-				self->items[9][i].enabled = TRUE;
-				self->items[0][5].enabled = TRUE;
-				self->items[6][1].enabled = TRUE;
-			}
-		}
-		for (i = 0; i < 6; i++) {
-			self->items[10][i].id = this->file[26 + i].stageIndex;
-			self->items[10][i].page = this->file[26 + i].page;
-			self->items[10][i].enabled = FALSE;
-			self->items[10][i].value = this->file[26 + i].value;
-			if (complete[this->file[26 + i].stageIndex] == TRUE) {
-				self->items[10][i].enabled = TRUE;
-				self->items[0][5].enabled = TRUE;
-				self->items[6][2].enabled = TRUE;
-			}
-		}
-		for (i = 0; i < 7; i++) {
-			self->items[11][i].id = this->file[i + 32].stageIndex;
-			self->items[11][i].page = this->file[i + 32].page;
-			self->items[11][i].enabled = FALSE;
-			self->items[11][i].value = this->file[i + 32].value;
-			if (complete[this->file[i + 32].stageIndex] == TRUE) {
-				self->items[11][i].enabled = TRUE;
-				self->items[0][5].enabled = TRUE;
-				self->items[6][3].enabled = TRUE;
-			}
-		}
+		this->items[eROBOYPAGE_TESTRUNS][0].id = 0;
+		this->items[eROBOYPAGE_TESTRUNS][0].page = eROBOYPAGE_JETGRAFFITI;
+		this->items[eROBOYPAGE_TESTRUNS][0].enabled = FALSE;
+		this->items[eROBOYPAGE_TESTRUNS][0].value = -1;
+		this->items[eROBOYPAGE_TESTRUNS][1].id = 1;
+		this->items[eROBOYPAGE_TESTRUNS][1].page = eROBOYPAGE_JETTECH;
+		this->items[eROBOYPAGE_TESTRUNS][1].enabled = FALSE;
+		this->items[eROBOYPAGE_TESTRUNS][1].value = -1;
+		this->items[eROBOYPAGE_TESTRUNS][2].id = 2;
+		this->items[eROBOYPAGE_TESTRUNS][2].page = eROBOYPAGE_JETDASH;
+		this->items[eROBOYPAGE_TESTRUNS][2].enabled = FALSE;
+		this->items[eROBOYPAGE_TESTRUNS][2].value = -1;
+		this->items[eROBOYPAGE_TESTRUNS][3].id = 3;
+		this->items[eROBOYPAGE_TESTRUNS][3].page = eROBOYPAGE_JETFLAG;
+		this->items[eROBOYPAGE_TESTRUNS][3].enabled = FALSE;
+		this->items[eROBOYPAGE_TESTRUNS][3].value = -1;
+		FILL_STAGE_PAGE(eROBOYPAGE_JETGRAFFITI, 0, 13);
+		FILL_STAGE_PAGE(eROBOYPAGE_JETTECH, 13, 13);
+		FILL_STAGE_PAGE(eROBOYPAGE_JETDASH, 26, 6);
+		FILL_STAGE_PAGE(eROBOYPAGE_JETFLAG, 32, 7);
 	}
 }
 

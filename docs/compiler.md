@@ -785,6 +785,13 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   sixth; the arrays of one behind them, walked by `for (k = 0; k < 1; k++)`, turn the sixth back. None of twenty other
   wordings of the fourth loop turns its pair. So with a single turned pair among several loops, try the counters
   shared and apart before anything else.
+- **A macro's local counts at each use.** In FillStageItems (0x756E0) four loops of one text differ in the order of
+  their pairs: three have index and base, the last base and index. With numbers in the loops no wording gives that,
+  nor does a forced inline with arguments. A macro with `int page = PAGE;` in it does: each use has a local of its
+  own, and `items[6][page - 8]` is a value that is folded. So does the text written out when the page, the item and
+  the count are locals that go on from loop to loop. Dead locals show what is at work: their number turns the first
+  two loops, wherever they stand, and not the last. So where copies of one text differ only in such pairs, write the
+  text once, as a macro, and try which of its arguments are its locals.
 - **Two members of one structure** go by offset, higher first (with a hash of the base). `(p->pos - n + p->len)` loads
   `pos` (0x50) before `len` (0x28) in every spelling. Through a pointer parameter of an expanded function the base is
   the helper's own, and the order turns round.

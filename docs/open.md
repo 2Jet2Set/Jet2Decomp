@@ -168,8 +168,6 @@ g_fadeOverlayQuad can carry it.
   references to the corners, used alike for x and y, leave one store too early in every combination.
 - PoseFromCursor (0x5DAB0): the two frames in an array decide a stack slot; about 2,000 forms without it leave a
   branch turned round at best.
-- FillStageItems (0x756E0): the address pairs of three loops turn as one group. Items read through a small accessor leave
-  the last loop's alone; the counters, one helper for the four loops and some 1,000 mixes of plain wordings don't settle it.
 - CStreamSound's FinishRegion (0x170A50): a read's result is used again on the way out and folds to `S_OK`. It matches
   with `return hr == 0x8000000A ? S_OK : hr;`. A test that the compiler removes only late still counts in the
   allocator and leaves no code, whereas a test of a local under a test of the same local is removed early.
