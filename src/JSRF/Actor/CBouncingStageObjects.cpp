@@ -299,7 +299,8 @@ void CBouncingStageObjects::Exec1Default() {
 			switch (this->objects[i].state) {
 			case STATE_FALL: {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
-				// never goes on to the next result, nor has to: the query finds only the player (type 0)
+				// never goes on to hit->next, so it does not end when the first result is a flame: the mask1 of CFlameJet's
+				// and CSpreadingFire's spheres is 7, and a search for the player finds them too
 				if (hit != NULL) {
 					do {
 						if (hit->otherType == eCOLLIDERTYPE_PLAYER) {

@@ -227,6 +227,7 @@ void CAnimatedStageObject::Exec1Default() {
 			if (this->regionVisible != 0 && this->sphereQuery.results != NULL) {
 				ColliderResult * result = this->sphereQuery.results;
 				while (result->otherType != eCOLLIDERTYPE_PLAYER && result->otherType != eCOLLIDERTYPE_ENEMY) {
+					// does not end when the first result is a flame (CBouncingStageObjects::Exec1Default)
 				}
 				if (vNorm(&result->otherVelocity) > 0.01f) {
 					this->state = STATE_PLAY_IN_TURN;

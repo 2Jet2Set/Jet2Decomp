@@ -8,7 +8,6 @@ Save data and closely-related runtime data.
 #include <xtl.h>
 
 
-// Data structure actually saved to disk
 // Numeric IDs of playable characters, used in a few places (e.g. SaveData)
 enum ePLAYERCHARID {
     ePLAYERCHARID_BEAT,
@@ -37,6 +36,7 @@ enum ePLAYERCHARID {
     ePLAYERCHARID_ZEROBEAT
 };
 
+// Data structure actually saved to disk
 struct sdData {
 	DWORD m_dwReturnChapterNo;
 	DWORD m_dwReturnMissionNo;

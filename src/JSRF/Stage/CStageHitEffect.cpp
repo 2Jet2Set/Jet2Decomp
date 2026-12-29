@@ -230,7 +230,8 @@ void CStageHitEffect::Exec1Default() {
 	case STATE_TOUCHED: {
 		ColliderResult * hit = this->sphereQuery.results;
 		if (hit != NULL) {
-			// never goes on to hit->next; the query finds only players and enemies
+			// never goes on to hit->next, so it does not end when the first result is a flame
+			// (CBouncingStageObjects::Exec1Default)
 			do {
 				if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 					break;
