@@ -527,18 +527,18 @@ void CGraffitiMenu::Exec0Default() {
 				cursor = 0;
 			}
 		} else {
-			if (g_activeControllerInput.heldButtonMask & 0x4000) {
+			if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 				this->holdLeft++;
 			} else {
 				this->holdLeft = 0;
 			}
-			if (g_activeControllerInput.heldButtonMask & 0x8000) {
+			if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 				this->holdRight++;
 			} else {
 				this->holdRight = 0;
 			}
 			cursor = this->cursor;
-			if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+			if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
 				cursor--;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
@@ -548,7 +548,7 @@ void CGraffitiMenu::Exec0Default() {
 					this->holdLeft = 20;
 				}
 			}
-			if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+			if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
 				cursor++;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
@@ -565,8 +565,8 @@ void CGraffitiMenu::Exec0Default() {
 			}
 		}
 		this->cursor = cursor;
-		if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
-			if (g_activeControllerInput.pressedButtonMask & 5) {
+		if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
+			if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
 				sound->PlaySound(8, 0, NULL);
@@ -681,7 +681,7 @@ void CGraffitiMenu::WatchControllers() {
 		break;
 	}
 	case 2:
-		if (g_inputs[g_activeController].releasedButtonMask & 1) {
+		if (g_inputs[g_activeController].releasedButtonMask & ePAD_START) {
 			this->padState = 0;
 		}
 		break;

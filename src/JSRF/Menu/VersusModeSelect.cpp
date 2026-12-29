@@ -80,43 +80,43 @@ CVersusModeSelect::~CVersusModeSelect() {
 void CVersusModeSelect::MergePadButtons() {
 	this->buttons = 0;
 	for (UINT pad = 0; pad < 4; pad++) {
-		if ((g_inputs[pad].pressedButtonMask & 1) || (g_inputs[pad].pressedButtonMask & 4)) {
-			this->buttons |= 5 << pad * 8;
+		if ((g_inputs[pad].pressedButtonMask & ePAD_START) || (g_inputs[pad].pressedButtonMask & ePAD_A)) {
+			this->buttons |= eMENUBUTTON_CONFIRM << pad * 8;
 		}
-		if (g_inputs[pad].pressedButtonMask & 10) {
-			this->buttons |= 10 << pad * 8;
+		if (g_inputs[pad].pressedButtonMask & (ePAD_B | ePAD_BACK)) {
+			this->buttons |= eMENUBUTTON_CANCEL << pad * 8;
 		}
-		if (g_inputs[pad].pressedButtonMask & 0x1000) {
+		if (g_inputs[pad].pressedButtonMask & ePAD_UP) {
 			this->repeatDelay = 15;
-			this->buttons |= 0x10 << pad * 8;
+			this->buttons |= eMENUBUTTON_UP << pad * 8;
 		}
-		if (g_inputs[pad].pressedButtonMask & 0x2000) {
+		if (g_inputs[pad].pressedButtonMask & ePAD_DOWN) {
 			this->repeatDelay = 15;
-			this->buttons |= 0x20 << pad * 8;
+			this->buttons |= eMENUBUTTON_DOWN << pad * 8;
 		}
-		if (g_inputs[pad].pressedButtonMask & 0x4000) {
+		if (g_inputs[pad].pressedButtonMask & ePAD_LEFT) {
 			this->repeatDelay = 15;
-			this->buttons |= 0x40 << pad * 8;
+			this->buttons |= eMENUBUTTON_LEFT << pad * 8;
 		}
-		if (g_inputs[pad].pressedButtonMask & 0x8000) {
+		if (g_inputs[pad].pressedButtonMask & ePAD_RIGHT) {
 			this->repeatDelay = 15;
-			this->buttons |= 0x80 << pad * 8;
+			this->buttons |= eMENUBUTTON_RIGHT << pad * 8;
 		}
-		if ((g_inputs[pad].heldButtonMask & 0x1000) && this->repeatDelay == 0) {
+		if ((g_inputs[pad].heldButtonMask & ePAD_UP) && this->repeatDelay == 0) {
 			this->repeatDelay = 10;
-			this->buttons |= 0x10 << pad * 8;
+			this->buttons |= eMENUBUTTON_UP << pad * 8;
 		}
-		if ((g_inputs[pad].heldButtonMask & 0x2000) && this->repeatDelay == 0) {
+		if ((g_inputs[pad].heldButtonMask & ePAD_DOWN) && this->repeatDelay == 0) {
 			this->repeatDelay = 10;
-			this->buttons |= 0x20 << pad * 8;
+			this->buttons |= eMENUBUTTON_DOWN << pad * 8;
 		}
-		if ((g_inputs[pad].heldButtonMask & 0x4000) && this->repeatDelay == 0) {
+		if ((g_inputs[pad].heldButtonMask & ePAD_LEFT) && this->repeatDelay == 0) {
 			this->repeatDelay = 10;
-			this->buttons |= 0x40 << pad * 8;
+			this->buttons |= eMENUBUTTON_LEFT << pad * 8;
 		}
-		if ((g_inputs[pad].heldButtonMask & 0x8000) && this->repeatDelay == 0) {
+		if ((g_inputs[pad].heldButtonMask & ePAD_RIGHT) && this->repeatDelay == 0) {
 			this->repeatDelay = 10;
-			this->buttons |= 0x80 << pad * 8;
+			this->buttons |= eMENUBUTTON_RIGHT << pad * 8;
 		}
 	}
 	if (this->repeatDelay > 0) {

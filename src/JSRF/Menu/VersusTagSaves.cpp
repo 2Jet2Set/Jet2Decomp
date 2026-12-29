@@ -187,10 +187,10 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 	VsPlayer * p = &this->players[player];
 	int row;
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
-	if ((mask & 0x2000) == 0 && this->repeat[player].down <= 0x19) {
-		if ((mask & 0x1000) == 0 && this->repeat[player].up <= 0x19) {
-			if (!(mask & 0x8000) && this->repeat[player].right <= 0x19) {
-				if ((mask & 0x4000) == 0 && this->repeat[player].left <= 0x19) {
+	if ((mask & ePAD_DOWN) == 0 && this->repeat[player].down <= 0x19) {
+		if ((mask & ePAD_UP) == 0 && this->repeat[player].up <= 0x19) {
+			if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
+				if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
 					return;
 				}
 				if (this->repeat[player].left > 0x19) {
@@ -241,9 +241,9 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 // left goes to state 4 and right to state 2, each with the sound 3.
 void CVersusTagSelect::ReadConfirmInput(int player) {
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
-	if ((mask & 5) == 0) {
-		if (!(mask & 0x8000) && this->repeat[player].right <= 0x19) {
-			if ((mask & 0x4000) == 0 && this->repeat[player].left <= 0x19) {
+	if ((mask & (ePAD_A | ePAD_START)) == 0) {
+		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
+			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
 				return;
 			}
 			if (this->repeat[player].left > 0x19) {
@@ -344,13 +344,13 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 	VsPlayer * p = &this->players[player];
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	int direction = 0;
-	if ((mask & 0x2000) || this->repeat[player].down > 0x19) {
+	if ((mask & ePAD_DOWN) || this->repeat[player].down > 0x19) {
 		if (this->repeat[player].down > 0x19) {
 			this->repeat[player].down = 0x14;
 		}
 		direction = 1;
 		this->PlayMenuSound(3);
-	} else if ((mask & 0x1000) || this->repeat[player].up > 0x19) {
+	} else if ((mask & ePAD_UP) || this->repeat[player].up > 0x19) {
 		if (this->repeat[player].up > 0x19) {
 			this->repeat[player].up = 0x14;
 		}
@@ -406,8 +406,8 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			}
 		}
 	} else {
-		if (!(mask & 0x8000) && this->repeat[player].right <= 0x19) {
-			if ((mask & 0x4000) == 0 && this->repeat[player].left <= 0x19) {
+		if (!(mask & ePAD_RIGHT) && this->repeat[player].right <= 0x19) {
+			if ((mask & ePAD_LEFT) == 0 && this->repeat[player].left <= 0x19) {
 				return;
 			}
 			if (this->repeat[player].left > 0x19) {
@@ -434,22 +434,22 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 void CVersusTagSelect::StepPlayer(int player) {
 	int number = this->players[player].number;
 	if (number >= 0) {
-		if (g_inputs[g_playerControllers[player]].heldButtonMask & 0x1000) {
+		if (g_inputs[g_playerControllers[player]].heldButtonMask & ePAD_UP) {
 			this->repeat[player].up++;
 		} else {
 			this->repeat[player].up = 0;
 		}
-		if (g_inputs[g_playerControllers[player]].heldButtonMask & 0x2000) {
+		if (g_inputs[g_playerControllers[player]].heldButtonMask & ePAD_DOWN) {
 			this->repeat[player].down++;
 		} else {
 			this->repeat[player].down = 0;
 		}
-		if (g_inputs[g_playerControllers[player]].heldButtonMask & 0x4000) {
+		if (g_inputs[g_playerControllers[player]].heldButtonMask & ePAD_LEFT) {
 			this->repeat[player].left++;
 		} else {
 			this->repeat[player].left = 0;
 		}
-		if (g_inputs[g_playerControllers[player]].heldButtonMask & 0x8000) {
+		if (g_inputs[g_playerControllers[player]].heldButtonMask & ePAD_RIGHT) {
 			this->repeat[player].right++;
 		} else {
 			this->repeat[player].right = 0;

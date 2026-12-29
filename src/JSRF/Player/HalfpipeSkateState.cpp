@@ -49,14 +49,14 @@ void CPlayer::UpdateHalfpipeSkateState() {
 	int angle = 0;
 	switch (MoveStep(&angle, NULL)) {
 	case 2:
-		if (GetButtons() & 0x10) {
+		if (GetButtons() & ePLAYERBUTTON_XTRICK) {
 			handplant();
 		} else {
 			grind(0);
 		}
 		break;
 	case 1:
-		if (GetButtons() & 0x10000) {
+		if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 			if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
 				halfpipeAir();
 				break;

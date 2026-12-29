@@ -138,25 +138,25 @@ void CCharacterSelectOverlay::Exec0Default() {
 // an auto-repeat: repeat[n].count counts the frames held and repeat[n].delay the frames to the
 // next step, which shrinks from 15 to 10 by one every step.
 void CCharacterSelectOverlay::ReadInput() {
-	if (g_activeControllerInput.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->ConfirmCharacter();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_START) {
 		this->ConfirmCharacter();
 		return;
 	}
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B0) == 1) {
-		if (g_activeControllerInput.pressedButtonMask & 8) {
+		if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 			this->CancelSelect();
 			return;
 		}
-		if (g_activeControllerInput.pressedButtonMask & 2) {
+		if (g_activeControllerInput.pressedButtonMask & ePAD_BACK) {
 			this->CancelSelect();
 			return;
 		}
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		this->repeat[0].count++;
 		if (this->repeat[0].count > this->repeat[0].delay) {
 			int delay = this->repeat[0].delay - 1;
@@ -188,7 +188,7 @@ void CCharacterSelectOverlay::ReadInput() {
 		this->repeat[4].count = -1;
 		this->repeat[4].delay = 15;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		this->repeat[1].count++;
 		if (this->repeat[1].count > this->repeat[1].delay) {
 			int delay = this->repeat[1].delay - 1;
@@ -220,10 +220,10 @@ void CCharacterSelectOverlay::ReadInput() {
 		this->repeat[5].count = -1;
 		this->repeat[5].delay = 15;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->MoveCursorPrev();
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		this->repeat[3].count++;
 		if (this->repeat[3].count > this->repeat[3].delay) {
 			this->MoveCursorPrev();
@@ -256,10 +256,10 @@ void CCharacterSelectOverlay::ReadInput() {
 		this->repeat[7].count = -1;
 		this->repeat[7].delay = 15;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->MoveCursorNext();
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		this->repeat[2].count++;
 		if (this->repeat[2].count > this->repeat[2].delay) {
 			this->MoveCursorNext();

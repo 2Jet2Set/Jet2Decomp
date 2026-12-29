@@ -443,38 +443,38 @@ static __forceinline BOOL anyHeld(UINT mask) {
 // after `delay` frames, the delay shrinking to 10.
 void CSaveMenu::InputLoad() {
 	UINT i;
-	if (anyPressed(4)) {
+	if (anyPressed(ePAD_A)) {
 		ConfirmItem();
 		for (i = 0; i < 4; i++) {
-			if (g_inputs[i].pressedButtonMask & 5) {
+			if (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START)) {
 				goto found;
 			}
 		}
 		return;
 	}
-	if (anyPressed(1)) {
+	if (anyPressed(ePAD_START)) {
 		ConfirmItem();
 		for (i = 0; i < 4; i++) {
-			if (g_inputs[i].pressedButtonMask & 5) {
+			if (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START)) {
 				goto found;
 			}
 		}
 		return;
 	}
-	if (anyPressed(8)) {
+	if (anyPressed(ePAD_B)) {
 		CancelMenu();
 		return;
 	}
-	if (anyPressed(2)) {
+	if (anyPressed(ePAD_BACK)) {
 		CancelMenu();
 		return;
 	}
 
-	if (anyPressed(0x1000)) {
+	if (anyPressed(ePAD_UP)) {
 		MoveCursorUp();
 		return;
 	}
-	if (anyHeld(0x1000)) {
+	if (anyHeld(ePAD_UP)) {
 		if (++this->repeat[0].count > this->repeat[0].delay) {
 			MoveCursorUp();
 			this->repeat[0].count = 0;
@@ -506,11 +506,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[4].delay = 15;
 	}
 
-	if (anyPressed(0x2000)) {
+	if (anyPressed(ePAD_DOWN)) {
 		MoveCursorDown();
 		return;
 	}
-	if (anyHeld(0x2000)) {
+	if (anyHeld(ePAD_DOWN)) {
 		if (++this->repeat[1].count > this->repeat[1].delay) {
 			MoveCursorDown();
 			this->repeat[1].count = 0;
@@ -542,11 +542,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[5].delay = 15;
 	}
 
-	if (anyPressed(0x4000)) {
+	if (anyPressed(ePAD_LEFT)) {
 		MoveCursorLeft();
 		return;
 	}
-	if (anyHeld(0x4000)) {
+	if (anyHeld(ePAD_LEFT)) {
 		if (++this->repeat[3].count > this->repeat[3].delay) {
 			MoveCursorLeft();
 			this->repeat[3].count = 0;
@@ -578,11 +578,11 @@ void CSaveMenu::InputLoad() {
 		this->repeat[7].delay = 15;
 	}
 
-	if (anyPressed(0x8000)) {
+	if (anyPressed(ePAD_RIGHT)) {
 		MoveCursorRight();
 		return;
 	}
-	if (anyHeld(0x8000)) {
+	if (anyHeld(ePAD_RIGHT)) {
 		if (++this->repeat[2].count > this->repeat[2].delay) {
 			MoveCursorRight();
 			this->repeat[2].count = 0;
@@ -622,28 +622,28 @@ found:
 // Status: matching
 // Menu input from the active controller only (save mode).
 void CSaveMenu::InputSave() {
-	if (g_activeControllerInput.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		ConfirmItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_START) {
 		ConfirmItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 		CancelMenu();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_BACK) {
 		CancelMenu();
 		return;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_UP) {
 		MoveCursorUp();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		if (++this->repeat[0].count > this->repeat[0].delay) {
 			MoveCursorUp();
 			this->repeat[0].count = 0;
@@ -675,11 +675,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[4].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_DOWN) {
 		MoveCursorDown();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		if (++this->repeat[1].count > this->repeat[1].delay) {
 			MoveCursorDown();
 			this->repeat[1].count = 0;
@@ -711,11 +711,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[5].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		MoveCursorLeft();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		if (++this->repeat[3].count > this->repeat[3].delay) {
 			MoveCursorLeft();
 			this->repeat[3].count = 0;
@@ -747,11 +747,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[7].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		MoveCursorRight();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		if (++this->repeat[2].count > this->repeat[2].delay) {
 			MoveCursorRight();
 			this->repeat[2].count = 0;

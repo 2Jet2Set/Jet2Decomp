@@ -69,7 +69,7 @@ CMissionOverlay::~CMissionOverlay() {
 void CMissionOverlay::Exec0Default() {
 	if (this->allConfirmed != 0 && IsMessageBoxAbsent() && !(this->choiceFlags & 0x80000000)) {
 		for (UINT i = 0; i < 4; i++) {
-			if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && (g_inputs[i].pressedButtonMask & 5)) {
+			if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START))) {
 				this->allConfirmed = 0;
 				this->padsReset = 1;
 				this->count = 0;

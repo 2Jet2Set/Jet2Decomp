@@ -145,7 +145,7 @@ int CPlayer::useItem(int fromButton) {
 	BOOL found;
 	if (this->heldItem < ITEM_BOOSTDASH) {
 		if (fromButton != 0
-		    && ((GetButtons() & 0x20000) || (IsComputerPlayer() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & 1)))
+		    && ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (IsComputerPlayer() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & 1)))
 		    && this->boostTimer == 0 && this->throwCooldown == 0 && cansGreaterOrEqual(this->stats->cansToBoost)) {
 			subtractCans(this->stats->cansToBoost);
 			this->boostTimer = this->params->boostTime;
@@ -211,7 +211,7 @@ int CPlayer::useItem(int fromButton) {
 			if (ThrowBombOrBall(1, target)) {
 				this->heldItem = ITEM_NONE;
 			}
-		} else if ((GetButtons() & 0x20000) || (this->itemDelay == 0 && IsComputerPlayer() && (ParentNodeFlags() & 0x20))) {
+		} else if ((GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) || (this->itemDelay == 0 && IsComputerPlayer() && (ParentNodeFlags() & 0x20))) {
 			if (this->vsItemPicture == 0) {
 				switch (this->heldItem) {
 				case ITEM_BOOSTDASH:

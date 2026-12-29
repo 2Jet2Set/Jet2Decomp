@@ -489,28 +489,28 @@ void CRoboyMenuFull::PollController() {
 	if (!this->inputEnabled) {
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_START) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_BACK) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_UP) {
 		this->CursorUp();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->CursorUp();
 			this->timers[0].count = 0;
@@ -542,11 +542,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_DOWN) {
 		this->CursorDown();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->CursorDown();
 			this->timers[1].count = 0;
@@ -578,11 +578,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->CursorLeft();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->CursorLeft();
 			this->timers[3].count = 0;
@@ -614,11 +614,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->CursorRight();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->CursorRight();
 			this->timers[2].count = 0;

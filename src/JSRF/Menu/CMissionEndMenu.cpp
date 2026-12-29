@@ -347,31 +347,31 @@ CMissionEndMenu::~CMissionEndMenu() {
 // is a stick at rest.
 void CMissionEndMenu::PollPad() {
 	UINT pressed = g_inputs[this->controller].pressedButtonMask;
-	if (pressed & 4) {
+	if (pressed & ePAD_A) {
 		playSound(eSFXFILE_SYS, 0, NULL);
 		this->stateFrames = 0;
 		this->CloseMenu();
 		return;
 	}
-	if (pressed & 1) {
+	if (pressed & ePAD_START) {
 		playSound(eSFXFILE_SYS, 0, NULL);
 		this->stateFrames = 0;
 		this->CloseMenu();
 		return;
 	}
-	if (pressed & 8) {
+	if (pressed & ePAD_B) {
 		this->stateFrames = 0;
 		return;
 	}
-	if (pressed & 2) {
+	if (pressed & ePAD_BACK) {
 		this->stateFrames = 0;
 		return;
 	}
 	if (this->flags & 1) {
-		if (pressed & 0x1000) {
+		if (pressed & ePAD_UP) {
 			this->CursorUp();
 		}
-		if (g_inputs[this->controller].heldButtonMask & 0x1000) {
+		if (g_inputs[this->controller].heldButtonMask & ePAD_UP) {
 			if (++this->repeats[0].count > this->repeats[0].delay) {
 				this->CursorUp();
 				int lim = this->repeats[0].delay - 1;
@@ -402,10 +402,10 @@ void CMissionEndMenu::PollPad() {
 			this->repeats[4].count = -1;
 			this->repeats[4].delay = 15;
 		}
-		if (g_inputs[this->controller].pressedButtonMask & 0x2000) {
+		if (g_inputs[this->controller].pressedButtonMask & ePAD_DOWN) {
 			this->CursorDown();
 		}
-		if (g_inputs[this->controller].heldButtonMask & 0x2000) {
+		if (g_inputs[this->controller].heldButtonMask & ePAD_DOWN) {
 			if (++this->repeats[1].count > this->repeats[1].delay) {
 				this->CursorDown();
 				int lim = this->repeats[1].delay - 1;

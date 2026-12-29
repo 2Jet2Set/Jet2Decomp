@@ -247,11 +247,11 @@ void CGraffitiMenu::StepPartFont() {
 // the stick turns it about the other two axes.
 void CGraffitiMenu::InputTurn() {
 	if (this->selectedPart < 0) {
-		if (g_activeControllerInput.heldButtonMask & 0x200) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
 			if (--this->view.angleZ < 0) {
 				this->view.angleZ = 0x167;
 			}
-		} else if (g_activeControllerInput.heldButtonMask & 0x100) {
+		} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
 			if (++this->view.angleZ > 0x167) {
 				this->view.angleZ = 0;
 			}
@@ -281,9 +281,9 @@ void CGraffitiMenu::InputTurn() {
 		}
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x200) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
 		this->parts[this->selectedPart].angleZ -= 0x16C;
-	} else if (g_activeControllerInput.heldButtonMask & 0x100) {
+	} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
 		this->parts[this->selectedPart].angleZ += 0x16C;
 	}
 	if (g_activeControllerInput.lStickMagnitude < 0.2) {
@@ -300,7 +300,7 @@ void CGraffitiMenu::InputTurn() {
 // On a confirm button: clears the selected part, and resets the layer when no part is left
 // (or when nothing was selected).
 void CGraffitiMenu::ClearPart() {
-	if (!(g_activeControllerInput.pressedButtonMask & 5)) {
+	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 		return;
 	}
 	this->PlayMenuSound(0);
@@ -341,9 +341,9 @@ void CGraffitiMenu::StepPerspective() {
 // parts are scaled, their places scale with them.
 void CGraffitiMenu::InputScale() {
 	float d = 0.0f;
-	if (g_activeControllerInput.heldButtonMask & 0x200) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
 		d = 0.01f;
-	} else if (g_activeControllerInput.heldButtonMask & 0x100) {
+	} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
 		d = -0.01f;
 	}
 	if (this->selectedPart < 0) {
@@ -423,9 +423,9 @@ void CGraffitiMenu::InputScale() {
 void CGraffitiMenu::InputMove() {
 	float d = 0.0f;
 	if (this->parts[this->selectedPart].id >= 0 || this->selectedPart < 0) {
-		if (g_activeControllerInput.heldButtonMask & 0x200) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
 			d = -0.05f;
-		} else if (g_activeControllerInput.heldButtonMask & 0x100) {
+		} else if (g_activeControllerInput.heldButtonMask & ePAD_LTRIGGER) {
 			d = 0.05f;
 		}
 		if (this->selectedPart < 0) {
@@ -512,17 +512,17 @@ void CGraffitiMenu::StepPartDesign() {
 // below part 0 come -1 and, on screen 9 only, -2. Then shows the model of the selection.
 void CGraffitiMenu::SelectPart() {
 	int lowest = this->screen != 9 ? -1 : -2;
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		this->holdLeft++;
 	} else {
 		this->holdLeft = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		this->holdRight++;
 	} else {
 		this->holdRight = 0;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdRight > 25) {
 			this->holdRight = 20;
@@ -531,7 +531,7 @@ void CGraffitiMenu::SelectPart() {
 			this->selectedPart = lowest;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdLeft > 25) {
 			this->holdLeft = 20;
@@ -909,27 +909,27 @@ int CGraffitiMenu::InputKeyboard() {
 			}
 		}
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		this->keyboardHoldUp++;
 	} else {
 		this->keyboardHoldUp = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		this->keyboardHoldDown++;
 	} else {
 		this->keyboardHoldDown = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		this->keyboardHoldLeft++;
 	} else {
 		this->keyboardHoldLeft = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		this->keyboardHoldRight++;
 	} else {
 		this->keyboardHoldRight = 0;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->keyboardHoldRight > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->keyboardHoldRight > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardColumn++;
 		if (this->keyboardHoldRight > 25) {
@@ -944,7 +944,7 @@ int CGraffitiMenu::InputKeyboard() {
 		while (KEYBOARD_CODE() == 0x386) {
 			this->keyboardColumn++;
 		}
-	} else if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->keyboardHoldLeft > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->keyboardHoldLeft > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardColumn--;
 		if (this->keyboardHoldLeft > 25) {
@@ -959,7 +959,7 @@ int CGraffitiMenu::InputKeyboard() {
 		while (KEYBOARD_CODE() == 0x386) {
 			this->keyboardColumn--;
 		}
-	} else if ((g_activeControllerInput.pressedButtonMask & 0x2000) || this->keyboardHoldDown > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->keyboardHoldDown > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardRow++;
 		if (this->keyboardHoldDown > 25) {
@@ -976,7 +976,7 @@ int CGraffitiMenu::InputKeyboard() {
 				this->keyboardRow = 0;
 			}
 		}
-	} else if ((g_activeControllerInput.pressedButtonMask & 0x1000) || this->keyboardHoldUp > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) || this->keyboardHoldUp > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardRow--;
 		if (this->keyboardHoldUp > 25) {
@@ -1002,13 +1002,13 @@ int CGraffitiMenu::InputKeyboard() {
 			this->keyboardColumn = 17;
 		}
 	}
-	if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
+	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 		int code = KEYBOARD_CODE();
 		if (code >= 800) {
 			code = -1;
 		}
 		this->keyGlyph = code;
-		if (!(g_activeControllerInput.pressedButtonMask & 5)) {
+		if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			return 0;
 		}
 		this->PlayMenuSound(1);

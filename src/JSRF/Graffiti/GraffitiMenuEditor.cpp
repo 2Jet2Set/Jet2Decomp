@@ -32,17 +32,17 @@ void CGraffitiMenu::UnpackStamp() {
 // unpacks the new stamp. Marks four flags of the menu either way.
 void CGraffitiMenu::StepStamp() {
 	if (this->padState == 0) {
-		if (g_activeControllerInput.heldButtonMask & 0x4000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 			this->holdLeft++;
 		} else {
 			this->holdLeft = 0;
 		}
-		if (g_activeControllerInput.heldButtonMask & 0x8000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 			this->holdRight++;
 		} else {
 			this->holdRight = 0;
 		}
-		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
@@ -52,7 +52,7 @@ void CGraffitiMenu::StepStamp() {
 				this->stamp = 0;
 			}
 			this->UnpackStamp();
-		} else if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+		} else if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
@@ -188,7 +188,7 @@ void CGraffitiMenu::FreeEditor() {
 // Status: matching
 // Steps the brush size back with the button 0x100, wrapping from the first to the last (five sizes).
 void CGraffitiMenu::StepBrushSize() {
-	if (g_activeControllerInput.pressedButtonMask & 0x100) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LTRIGGER) {
 		this->brushSize--;
 		if (this->brushSize < 0) {
 			this->brushSize = 4;

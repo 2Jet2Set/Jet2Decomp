@@ -62,7 +62,7 @@ void CGraffitiTagBoard::Exec0Default() {
 			this->state = 3;
 			break;
 		}
-		if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
+		if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			menu->cameraFrame = 298.0f;
 			menu->skipCamera = 1;
 			menu->PlayMenuSound(0);
@@ -92,7 +92,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		}
 		break;
 	case 12:
-		if (g_activeControllerInput.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			menu->PlayMenuSound(0);
 			this->state = 10;
 		}

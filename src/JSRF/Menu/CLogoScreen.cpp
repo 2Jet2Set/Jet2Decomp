@@ -59,8 +59,8 @@ CLogoScreen::~CLogoScreen() {
 // Status: matching
 void CLogoScreen::Exec0Default() {
 	g_lpActMan->DrawChildren();
-	if ((g_inputs[0].pressedButtonMask & 5) || (g_inputs[1].pressedButtonMask & 5) ||
-		(g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) {
+	if ((g_inputs[0].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[1].pressedButtonMask & (ePAD_A | ePAD_START)) ||
+		(g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) {
 		this->skipAttempted = 1;
 	}
 	UINT logoDisplayState = this->logoDisplayState;

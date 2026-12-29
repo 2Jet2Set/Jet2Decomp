@@ -336,7 +336,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 								break;
 							}
 						default:
-							input->buttons |= 1;
+							input->buttons |= ePLAYERBUTTON_JUMP;
 						}
 						this->nodeFlags = node->flags;
 						break;
@@ -354,7 +354,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[n])) {
 				PathNode * node = &graph->nodes[n];
 				if (this->AreSectionsOpen(node->sectionIndices, node->sectionCount) && node->kind == 3) {
-					input->buttons |= 2;
+					input->buttons |= ePLAYERBUTTON_BOOST;
 					return;
 				}
 			}
@@ -378,7 +378,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 						break;
 					}
 				default:
-					input->buttons |= 1;
+					input->buttons |= ePLAYERBUTTON_JUMP;
 				}
 				this->nodeFlags = node->flags;
 				break;
@@ -395,7 +395,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			for (UINT m = 0; m < graph->nodeCount; m++) {
 				PathNode * button = &graph->nodes[m];
 				if (button->kind == 3 && IsInVolume(&player->position, (D3DVECTOR *)button) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
-					input->buttons |= 2;
+					input->buttons |= ePLAYERBUTTON_BOOST;
 					return;
 				}
 			}
@@ -507,26 +507,26 @@ void CPlayerInput::Exec0Default() {
 					UINT held = g_inputs[pad].heldButtonMask;
 					input.buttons = 0;
 					input.frames = 1;
-					if (held & 4) {
-						input.buttons = 1;
+					if (held & ePAD_A) {
+						input.buttons = ePLAYERBUTTON_JUMP;
 					}
-					if (held & 8) {
-						input.buttons |= 2;
+					if (held & ePAD_B) {
+						input.buttons |= ePLAYERBUTTON_BOOST;
 					}
-					if (held & 0x20) {
-						input.buttons |= 0x10;
+					if (held & ePAD_X) {
+						input.buttons |= ePLAYERBUTTON_XTRICK;
 					}
-					if (held & 0x40) {
-						input.buttons |= 8;
+					if (held & ePAD_Y) {
+						input.buttons |= ePLAYERBUTTON_YTRICK;
 					}
-					if (held & 0x200) {
-						input.buttons |= 4;
+					if (held & ePAD_RTRIGGER) {
+						input.buttons |= ePLAYERBUTTON_SPRAY;
 					}
-					if (held & 0x400) {
-						input.buttons |= 0x20;
+					if (held & ePAD_LTHUMB) {
+						input.buttons |= ePLAYERBUTTON_SLIDE;
 					}
-					if (g_inputs[pad].pressedButtonMask & 0x100) {
-						this->buttonMask |= 0x400000;
+					if (g_inputs[pad].pressedButtonMask & ePAD_LTRIGGER) {
+						this->buttonMask |= ePLAYERBUTTON_CAMERAPRESSED;
 					}
 					// Dead zone of the right stick: 0 below 0.25, 1 above 0.7,
 					// linear between
@@ -714,23 +714,23 @@ void CPlayerInput::Exec0Default() {
 	this->stickMagnitude = (int)input.stickMagnitude * 1.52590219e-05f;
 	this->buttonMask |= input.buttons;
 	UINT pressed = ~this->lastInput.buttons & input.buttons;
-	if (pressed & 1) {
-		this->buttonMask |= 0x10000;
+	if (pressed & ePLAYERBUTTON_JUMP) {
+		this->buttonMask |= ePLAYERBUTTON_JUMPPRESSED;
 	}
-	if (pressed & 2) {
-		this->buttonMask |= 0x20000;
+	if (pressed & ePLAYERBUTTON_BOOST) {
+		this->buttonMask |= ePLAYERBUTTON_BOOSTPRESSED;
 	}
-	if (pressed & 8) {
-		this->buttonMask |= 0x80000;
+	if (pressed & ePLAYERBUTTON_YTRICK) {
+		this->buttonMask |= ePLAYERBUTTON_YTRICKPRESSED;
 	}
-	if (pressed & 0x10) {
-		this->buttonMask |= 0x100000;
+	if (pressed & ePLAYERBUTTON_XTRICK) {
+		this->buttonMask |= ePLAYERBUTTON_XTRICKPRESSED;
 	}
-	if (pressed & 4) {
-		this->buttonMask |= 0x40000;
+	if (pressed & ePLAYERBUTTON_SPRAY) {
+		this->buttonMask |= ePLAYERBUTTON_SPRAYPRESSED;
 	}
-	if (pressed & 0x20) {
-		this->buttonMask |= 0x200000;
+	if (pressed & ePLAYERBUTTON_SLIDE) {
+		this->buttonMask |= ePLAYERBUTTON_SLIDEPRESSED;
 	}
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {

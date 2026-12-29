@@ -269,15 +269,15 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 // does any connected controller with flag 0x200000; with bit 31, X or Y go to
 // the dashboard (XLaunchNewImageA, reason 2).
 void CMessageBox::CheckAnyPadInput() {
-	if (((g_inputs[0].pressedButtonMask & 4) || (g_inputs[1].pressedButtonMask & 4) ||
-	     (g_inputs[2].pressedButtonMask & 4) || (g_inputs[3].pressedButtonMask & 4)) &&
+	if (((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A) ||
+	     (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A)) &&
 	    (this->flags & 0x8000000)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if (((g_inputs[0].pressedButtonMask & 1) || (g_inputs[1].pressedButtonMask & 1) ||
-	     (g_inputs[2].pressedButtonMask & 1) || (g_inputs[3].pressedButtonMask & 1)) &&
+	if (((g_inputs[0].pressedButtonMask & ePAD_START) || (g_inputs[1].pressedButtonMask & ePAD_START) ||
+	     (g_inputs[2].pressedButtonMask & ePAD_START) || (g_inputs[3].pressedButtonMask & ePAD_START)) &&
 	    (this->flags & 0x20000000)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -292,15 +292,15 @@ void CMessageBox::CheckAnyPadInput() {
 			}
 		}
 	}
-	if (((g_inputs[0].pressedButtonMask & 8) || (g_inputs[1].pressedButtonMask & 8) ||
-	     (g_inputs[2].pressedButtonMask & 8) || (g_inputs[3].pressedButtonMask & 8)) &&
+	if (((g_inputs[0].pressedButtonMask & ePAD_B) || (g_inputs[1].pressedButtonMask & ePAD_B) ||
+	     (g_inputs[2].pressedButtonMask & ePAD_B) || (g_inputs[3].pressedButtonMask & ePAD_B)) &&
 	    (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = 2;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
-	} else if (((g_inputs[0].pressedButtonMask & 2) || (g_inputs[1].pressedButtonMask & 2) ||
-	            (g_inputs[2].pressedButtonMask & 2) || (g_inputs[3].pressedButtonMask & 2)) &&
+	} else if (((g_inputs[0].pressedButtonMask & ePAD_BACK) || (g_inputs[1].pressedButtonMask & ePAD_BACK) ||
+	            (g_inputs[2].pressedButtonMask & ePAD_BACK) || (g_inputs[3].pressedButtonMask & ePAD_BACK)) &&
 	           (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
@@ -316,12 +316,12 @@ void CMessageBox::CheckAnyPadInput() {
 void CMessageBox::CheckOwnerPadInput() {
 	int controller = this->controller;
 	UINT pressed = g_inputs[controller].pressedButtonMask;
-	if ((pressed & 4) && (this->flags & 0x8000000)) {
+	if ((pressed & ePAD_A) && (this->flags & 0x8000000)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if ((pressed & 1) && (this->flags & 0x20000000)) {
+	if ((pressed & ePAD_START) && (this->flags & 0x20000000)) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
@@ -334,12 +334,12 @@ void CMessageBox::CheckOwnerPadInput() {
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	if ((pressed & 8) && (this->flags & 0x80000000)) {
+	if ((pressed & ePAD_B) && (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = 2;
 		XLaunchNewImage(NULL, (LAUNCH_DATA *)&launch);
-	} else if ((pressed & 2) && (this->flags & 0x80000000)) {
+	} else if ((pressed & ePAD_BACK) && (this->flags & 0x80000000)) {
 		LD_LAUNCH_DASHBOARD launch;
 		memset(&launch, 0, sizeof(launch));
 		launch.dwReason = 2;

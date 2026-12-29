@@ -10,7 +10,7 @@ CClearScreen, 0x00072990-0x000729B0.
 // Status: matching
 BOOL CClearScreen::IsAPressed() {
 	BOOL pressed = FALSE;
-	if (g_inputs[this->controllerId].pressedButtonMask & 4) {
+	if (g_inputs[this->controllerId].pressedButtonMask & ePAD_A) {
 		pressed = TRUE;
 	}
 	return pressed;

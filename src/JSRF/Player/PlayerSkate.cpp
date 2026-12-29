@@ -73,7 +73,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 			return 1;
 		}
 	}
-	if (GetButtons() & 0x10000) {
+	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 		Jump(0);
 		return 0;
 	}
@@ -363,7 +363,7 @@ void CPlayer::UpdateSkate() {
 				spin = TRUE;
 			}
 		} else {
-			if (this->boostTimer == 0 && (GetButtons() & 0x80000)) {
+			if (this->boostTimer == 0 && (GetButtons() & ePLAYERBUTTON_YTRICKPRESSED)) {
 				spin = TRUE;
 			}
 		}
@@ -551,7 +551,8 @@ void CPlayer::UpdateSkate() {
 				this->idleTimer = 0;
 			} else {
 				this->idleTimer++;
-				if ((GetButtons() & 0x540004) == 0 && vNorm(&this->triangleMove) == 0.0f && vNorm(&this->contactPush) == 0.0f) {
+				if ((GetButtons() & (ePLAYERBUTTON_SPRAY | ePLAYERBUTTON_SPRAYPRESSED | ePLAYERBUTTON_XTRICKPRESSED | ePLAYERBUTTON_CAMERAPRESSED)) == 0
+				    && vNorm(&this->triangleMove) == 0.0f && vNorm(&this->contactPush) == 0.0f) {
 					this->standingIdle = 1;
 				}
 			}

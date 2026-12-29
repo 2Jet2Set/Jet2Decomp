@@ -370,7 +370,7 @@ void CGraffitiPicker::Exec0Default() {
 				menu->skipCamera = 1;
 				return;
 			}
-			if (g_activeControllerInput.pressedButtonMask & 5) {
+			if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
 				menu->PlayMenuSound(0);
@@ -501,7 +501,7 @@ void CGraffitiPicker::Exec0Default() {
 		break;
 	}
 	case 0x12:
-		if (g_activeControllerInput.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			menu->PlayMenuSound(0);
 			this->state = 0x11;
 		}

@@ -165,7 +165,7 @@ void CEventPlayer::Exec0Event() {
 				}
 			}
 		}
-		if (g_SaveData.GetEventSeen(this->eventId) && (g_activeControllerInput.pressedButtonMask & 5)) {
+		if (g_SaveData.GetEventSeen(this->eventId) && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			this->EndEvent();
 		}
 		break;

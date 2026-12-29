@@ -173,16 +173,20 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 // Input of the box for any pad: the same as ReadChoiceInput over g_inputs[0-3] (a button counts if any pad
 // has it).
 void CChoiceBox::ReadChoiceAnyPad() {
-	if (!(g_inputs[0].pressedButtonMask & 5 || g_inputs[1].pressedButtonMask & 5 || g_inputs[2].pressedButtonMask & 5 || g_inputs[3].pressedButtonMask & 5)) {
-		if (!(g_inputs[0].pressedButtonMask & 0xA || g_inputs[1].pressedButtonMask & 0xA || g_inputs[2].pressedButtonMask & 0xA || g_inputs[3].pressedButtonMask & 0xA)) {
-			if (g_inputs[0].pressedButtonMask & 0x4000 || g_inputs[1].pressedButtonMask & 0x4000 || g_inputs[2].pressedButtonMask & 0x4000 || g_inputs[3].pressedButtonMask & 0x4000) {
+	if (!(g_inputs[0].pressedButtonMask & (ePAD_A | ePAD_START) || g_inputs[1].pressedButtonMask & (ePAD_A | ePAD_START)
+	    || g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START) || g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) {
+		if (!(g_inputs[0].pressedButtonMask & (ePAD_B | ePAD_BACK) || g_inputs[1].pressedButtonMask & (ePAD_B | ePAD_BACK)
+		    || g_inputs[2].pressedButtonMask & (ePAD_B | ePAD_BACK) || g_inputs[3].pressedButtonMask & (ePAD_B | ePAD_BACK))) {
+			if (g_inputs[0].pressedButtonMask & ePAD_LEFT || g_inputs[1].pressedButtonMask & ePAD_LEFT
+			    || g_inputs[2].pressedButtonMask & ePAD_LEFT || g_inputs[3].pressedButtonMask & ePAD_LEFT) {
 				(*this->choice)--;
 				if (*this->choice < 0) {
 					*this->choice = 1;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			BOOL leftHeld = g_inputs[0].heldButtonMask & 0x4000 || g_inputs[1].heldButtonMask & 0x4000 || g_inputs[2].heldButtonMask & 0x4000 || g_inputs[3].heldButtonMask & 0x4000;
+			BOOL leftHeld = g_inputs[0].heldButtonMask & ePAD_LEFT || g_inputs[1].heldButtonMask & ePAD_LEFT
+			    || g_inputs[2].heldButtonMask & ePAD_LEFT || g_inputs[3].heldButtonMask & ePAD_LEFT;
 			if (leftHeld) {
 				this->repeats[3].count++;
 				if (this->repeats[3].count > this->repeats[3].delay) {
@@ -228,14 +232,16 @@ void CChoiceBox::ReadChoiceAnyPad() {
 				this->repeats[7].count = -1;
 				this->repeats[7].delay = 15;
 			}
-			if (g_inputs[0].pressedButtonMask & 0x8000 || g_inputs[1].pressedButtonMask & 0x8000 || g_inputs[2].pressedButtonMask & 0x8000 || g_inputs[3].pressedButtonMask & 0x8000) {
+			if (g_inputs[0].pressedButtonMask & ePAD_RIGHT || g_inputs[1].pressedButtonMask & ePAD_RIGHT
+			    || g_inputs[2].pressedButtonMask & ePAD_RIGHT || g_inputs[3].pressedButtonMask & ePAD_RIGHT) {
 				(*this->choice)++;
 				if (*this->choice >= 2) {
 					*this->choice = 0;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			BOOL rightHeld = g_inputs[0].heldButtonMask & 0x8000 || g_inputs[1].heldButtonMask & 0x8000 || g_inputs[2].heldButtonMask & 0x8000 || g_inputs[3].heldButtonMask & 0x8000;
+			BOOL rightHeld = g_inputs[0].heldButtonMask & ePAD_RIGHT || g_inputs[1].heldButtonMask & ePAD_RIGHT
+			    || g_inputs[2].heldButtonMask & ePAD_RIGHT || g_inputs[3].heldButtonMask & ePAD_RIGHT;
 			if (rightHeld) {
 				this->repeats[2].count++;
 				if (this->repeats[2].count > this->repeats[2].delay) {
@@ -301,16 +307,16 @@ void CChoiceBox::ReadChoiceAnyPad() {
 // Input of the box for the active controller (the same as ReadChoiceAnyPad over the four pads, which
 // the mission action chooses when it flags a multi-pad session).
 void CChoiceBox::ReadChoiceInput() {
-	if (!(g_activeControllerInput.pressedButtonMask & 5)) {
-		if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
-			if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
+		if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
+			if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 				(*this->choice)--;
 				if (*this->choice < 0) {
 					*this->choice = 1;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			if (g_activeControllerInput.heldButtonMask & 0x4000) {
+			if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 				this->repeats[3].count++;
 				if (this->repeats[3].count > this->repeats[3].delay) {
 					(*this->choice)--;
@@ -355,14 +361,14 @@ void CChoiceBox::ReadChoiceInput() {
 				this->repeats[7].count = -1;
 				this->repeats[7].delay = 15;
 			}
-			if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+			if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 				(*this->choice)++;
 				if (*this->choice >= 2) {
 					*this->choice = 0;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			if (g_activeControllerInput.heldButtonMask & 0x8000) {
+			if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 				this->repeats[2].count++;
 				if (this->repeats[2].count > this->repeats[2].delay) {
 					(*this->choice)++;

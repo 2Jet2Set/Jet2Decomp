@@ -211,10 +211,10 @@ void CMissionStartWindow::WaitForAPress() {
         if (mission != NULL) {
             BOOL pressed = FALSE;
             if (((CMission *)mission)->bin->multipleControllers == 0) {
-                if (g_activeControllerInput.pressedButtonMask & 4) pressed = TRUE;
-                else if (g_activeControllerInput.pressedButtonMask & 1) pressed = TRUE;
-            } else if ((g_inputs[0].pressedButtonMask & 5) || (g_inputs[1].pressedButtonMask & 5) ||
-                       (g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) pressed = TRUE;
+                if (g_activeControllerInput.pressedButtonMask & ePAD_A) pressed = TRUE;
+                else if (g_activeControllerInput.pressedButtonMask & ePAD_START) pressed = TRUE;
+            } else if ((g_inputs[0].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[1].pressedButtonMask & (ePAD_A | ePAD_START)) ||
+                       (g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) pressed = TRUE;
             if (pressed) {
                 playSound(eSFXFILE_SYS, 0, NULL);
                 if ((this->confirmFlags & 0x80000000) == 0) {

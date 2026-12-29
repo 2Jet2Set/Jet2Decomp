@@ -112,7 +112,7 @@ void CCharacterGrid::Exec0Default() {
 		this->ArePadsConnected();
 		this->AdvancePulse();
 		BYTE buttons = this->ReadMenuButtons();
-		if (buttons & 5) {
+		if (buttons & eMENUBUTTON_CONFIRM) {
 			switch (this->choice) {
 			case 0:
 				this->SetCharIdGlobals();
@@ -148,7 +148,7 @@ void CCharacterGrid::Exec0Default() {
 				return;
 			}
 		}
-		if (buttons & 0xA) {
+		if (buttons & eMENUBUTTON_CANCEL) {
 			this->state = STATE_PICK;
 			for (int i = 0; i < 4; i++) {
 				CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
@@ -163,14 +163,14 @@ void CCharacterGrid::Exec0Default() {
 			if (sound != NULL) {
 				sound->PlaySound(8, 2, NULL);
 			}
-		} else if (buttons & 0x40) {
+		} else if (buttons & eMENUBUTTON_LEFT) {
 			if (this->choice > 0) {
 				this->choice--;
 			} else {
 				this->choice = 2;
 			}
 			this->PlayMenuSound(3);
-		} else if (buttons & 0x80) {
+		} else if (buttons & eMENUBUTTON_RIGHT) {
 			if (this->choice < 2) {
 				this->choice++;
 			} else {
@@ -608,43 +608,43 @@ UINT CCharacterGrid::ReadMenuButtons() {
 	UINT repeat = g_menuRepeatFrames;
 	for (UINT i = 0; i < 4; i++) {
 		UINT pressed = g_inputs[i].pressedButtonMask;
-		if ((pressed & 0x1) || (pressed & 0x4)) {
-			buttons |= 0x5;
+		if ((pressed & ePAD_START) || (pressed & ePAD_A)) {
+			buttons |= eMENUBUTTON_CONFIRM;
 		}
-		if ((pressed & 0x2) || (pressed & 0x8)) {
-			buttons |= 0xA;
+		if ((pressed & ePAD_BACK) || (pressed & ePAD_B)) {
+			buttons |= eMENUBUTTON_CANCEL;
 		}
-		if (pressed & 0x1000) {
-			buttons |= 0x10;
+		if (pressed & ePAD_UP) {
+			buttons |= eMENUBUTTON_UP;
 			repeat = 15;
 		}
-		if (pressed & 0x2000) {
-			buttons |= 0x20;
+		if (pressed & ePAD_DOWN) {
+			buttons |= eMENUBUTTON_DOWN;
 			repeat = 15;
 		}
-		if (pressed & 0x4000) {
-			buttons |= 0x40;
+		if (pressed & ePAD_LEFT) {
+			buttons |= eMENUBUTTON_LEFT;
 			repeat = 15;
 		}
-		if (pressed & 0x8000) {
-			buttons |= 0x80;
+		if (pressed & ePAD_RIGHT) {
+			buttons |= eMENUBUTTON_RIGHT;
 			repeat = 15;
 		}
 		UINT held = g_inputs[i].heldButtonMask;
-		if ((held & 0x1000) && repeat == 0) {
-			buttons |= 0x10;
+		if ((held & ePAD_UP) && repeat == 0) {
+			buttons |= eMENUBUTTON_UP;
 			repeat = 10;
 		}
-		if ((held & 0x2000) && repeat == 0) {
-			buttons |= 0x20;
+		if ((held & ePAD_DOWN) && repeat == 0) {
+			buttons |= eMENUBUTTON_DOWN;
 			repeat = 10;
 		}
-		if ((held & 0x4000) && repeat == 0) {
-			buttons |= 0x40;
+		if ((held & ePAD_LEFT) && repeat == 0) {
+			buttons |= eMENUBUTTON_LEFT;
 			repeat = 10;
 		}
-		if ((held & 0x8000) && repeat == 0) {
-			buttons |= 0x80;
+		if ((held & ePAD_RIGHT) && repeat == 0) {
+			buttons |= eMENUBUTTON_RIGHT;
 			repeat = 10;
 		}
 	}

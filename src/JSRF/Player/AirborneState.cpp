@@ -237,7 +237,7 @@ void CPlayer::UpdateAir() {
 			this->comboIndex++;
 		}
 	}
-	if (((GetButtons() & 0x100000) || xTrick) && this->airComboOpen) {
+	if (((GetButtons() & ePLAYERBUTTON_XTRICKPRESSED) || xTrick) && this->airComboOpen) {
 		if (this->airComboTimer < this->minAirComboTime || this->airComboTimer > this->maxAirComboTime) {
 			PlayTrickFail();
 			this->airComboOpen = 0;
@@ -257,7 +257,7 @@ void CPlayer::UpdateAir() {
 			this->airTricks++;
 		}
 	}
-	if (((GetButtons() & 0x80000) || yTrick) && this->airComboOpen) {
+	if (((GetButtons() & ePLAYERBUTTON_YTRICKPRESSED) || yTrick) && this->airComboOpen) {
 		if (this->airComboTimer < this->minAirComboTime || this->airComboTimer > this->maxAirComboTime) {
 			PlayTrickFail();
 			this->airComboOpen = 0;
@@ -687,7 +687,7 @@ void CPlayer::Jump(int jumpKind) {
 // Status: matching
 void CPlayer::UpdateAirFrame() {
 	if (this->jumpHeld != 0) {
-		this->jumpHeld = GetButtons() & 1;
+		this->jumpHeld = GetButtons() & ePLAYERBUTTON_JUMP;
 	}
 	UpdateAir();
 	AddStageQuery();

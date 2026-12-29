@@ -138,8 +138,8 @@ void CTitleScreen::WaitOneSecond() {
 void CTitleScreen::PlayAnimationForward() {
 	float frame = this->animFrame + 1.0f;
 	this->animFrame = frame;
-	if (!(g_inputs[0].pressedButtonMask & 5) && !(g_inputs[1].pressedButtonMask & 5) &&
-		!(g_inputs[2].pressedButtonMask & 5) && !(g_inputs[3].pressedButtonMask & 5)) {
+	if (!(g_inputs[0].pressedButtonMask & (ePAD_A | ePAD_START)) && !(g_inputs[1].pressedButtonMask & (ePAD_A | ePAD_START)) &&
+		!(g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) && !(g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) {
 		float last = (float)(*this->motions)->frames - 1.0f;
 		if (last <= frame) {
 			this->state = 2;
@@ -156,8 +156,8 @@ void CTitleScreen::PlayAnimationForward() {
 // Address: 0x0007D7F0
 // Status: matching
 void CTitleScreen::WaitForPress() {
-	if (!(g_inputs[0].pressedButtonMask & 1) && !(g_inputs[1].pressedButtonMask & 1) &&
-		!(g_inputs[2].pressedButtonMask & 1) && !(g_inputs[3].pressedButtonMask & 1)) {
+	if (!(g_inputs[0].pressedButtonMask & ePAD_START) && !(g_inputs[1].pressedButtonMask & ePAD_START) &&
+		!(g_inputs[2].pressedButtonMask & ePAD_START) && !(g_inputs[3].pressedButtonMask & ePAD_START)) {
 		if (this->stateFrames++ >= 180) {
 			this->stateFrames = 0;
 			this->state = 3;
@@ -173,8 +173,8 @@ void CTitleScreen::WaitForPress() {
 // Address: 0x0007DAE0
 // Status: matching
 void CTitleScreen::PulsePressStart() {
-	if (!(g_inputs[0].pressedButtonMask & 1) && !(g_inputs[1].pressedButtonMask & 1) &&
-		!(g_inputs[2].pressedButtonMask & 1) && !(g_inputs[3].pressedButtonMask & 1)) {
+	if (!(g_inputs[0].pressedButtonMask & ePAD_START) && !(g_inputs[1].pressedButtonMask & ePAD_START) &&
+		!(g_inputs[2].pressedButtonMask & ePAD_START) && !(g_inputs[3].pressedButtonMask & ePAD_START)) {
 		if (this->stateFrames++ >= 420) {
 			this->state = 5;
 			this->UpdateControllerConnections();
@@ -208,8 +208,8 @@ void CTitleScreen::RunTitleMenu() {
 	this->menuFrames++;
 	BOOL up = FALSE;
 	BOOL down = FALSE;
-	if ((g_inputs[0].heldButtonMask & 0x1000) || (g_inputs[1].heldButtonMask & 0x1000) ||
-		(g_inputs[2].heldButtonMask & 0x1000) || (g_inputs[3].heldButtonMask & 0x1000)) {
+	if ((g_inputs[0].heldButtonMask & ePAD_UP) || (g_inputs[1].heldButtonMask & ePAD_UP) ||
+		(g_inputs[2].heldButtonMask & ePAD_UP) || (g_inputs[3].heldButtonMask & ePAD_UP)) {
 		up = TRUE;
 	} else {
 		for (UINT i = 0; i < 4; i++) {
@@ -220,8 +220,8 @@ void CTitleScreen::RunTitleMenu() {
 		}
 	}
 	if (!up) {
-		if ((g_inputs[0].heldButtonMask & 0x2000) || (g_inputs[1].heldButtonMask & 0x2000) ||
-			(g_inputs[2].heldButtonMask & 0x2000) || (g_inputs[3].heldButtonMask & 0x2000)) {
+		if ((g_inputs[0].heldButtonMask & ePAD_DOWN) || (g_inputs[1].heldButtonMask & ePAD_DOWN) ||
+			(g_inputs[2].heldButtonMask & ePAD_DOWN) || (g_inputs[3].heldButtonMask & ePAD_DOWN)) {
 			down = TRUE;
 		} else {
 			for (UINT i = 0; i < 4; i++) {
@@ -233,10 +233,10 @@ void CTitleScreen::RunTitleMenu() {
 		}
 	}
 	if (!up && !down) {
-		if ((g_inputs[0].pressedButtonMask & 5) || (g_inputs[1].pressedButtonMask & 5) ||
-			(g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) {
+		if ((g_inputs[0].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[1].pressedButtonMask & (ePAD_A | ePAD_START)) ||
+			(g_inputs[2].pressedButtonMask & (ePAD_A | ePAD_START)) || (g_inputs[3].pressedButtonMask & (ePAD_A | ePAD_START))) {
 			for (UINT i = 0; i < 4; i++) {
-				if (g_inputs[i].pressedButtonMask & 5) {
+				if (g_inputs[i].pressedButtonMask & (ePAD_A | ePAD_START)) {
 					g_activeController = i;
 					break;
 				}
@@ -295,8 +295,8 @@ void CTitleScreen::RunTitleMenu() {
 // Status: matching
 void CTitleScreen::PlayAnimationBackward() {
 	this->animFrame -= 1.0f;
-	if (!(g_inputs[0].pressedButtonMask & 0xFFF) && !(g_inputs[1].pressedButtonMask & 0xFFF) &&
-		!(g_inputs[2].pressedButtonMask & 0xFFF) && !(g_inputs[3].pressedButtonMask & 0xFFF) &&
+	if (!(g_inputs[0].pressedButtonMask & ePAD_ANYBUTTON) && !(g_inputs[1].pressedButtonMask & ePAD_ANYBUTTON) &&
+		!(g_inputs[2].pressedButtonMask & ePAD_ANYBUTTON) && !(g_inputs[3].pressedButtonMask & ePAD_ANYBUTTON) &&
 		!this->UpdateControllerConnections()) {
 		if (this->animFrame <= 0.0f) {
 			this->state = 6;
@@ -316,8 +316,8 @@ void CTitleScreen::PlayAnimationBackward() {
 // Address: 0x0007DED0
 // Status: matching
 void CTitleScreen::PulseUntilPress() {
-	if ((g_inputs[0].pressedButtonMask & 0xFFF) || (g_inputs[1].pressedButtonMask & 0xFFF) ||
-		(g_inputs[2].pressedButtonMask & 0xFFF) || (g_inputs[3].pressedButtonMask & 0xFFF) ||
+	if ((g_inputs[0].pressedButtonMask & ePAD_ANYBUTTON) || (g_inputs[1].pressedButtonMask & ePAD_ANYBUTTON) ||
+		(g_inputs[2].pressedButtonMask & ePAD_ANYBUTTON) || (g_inputs[3].pressedButtonMask & ePAD_ANYBUTTON) ||
 		this->UpdateControllerConnections()) {
 		this->state = 3;
 		this->models[2]->alphaOverride = 0;

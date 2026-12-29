@@ -51,16 +51,16 @@ void __stdcall readInput(void) {
 		int hat = pad->hat;
 		if (hat != -1) {
 			if (hat <= 0x1194 || hat >= 0x7B0C) {
-				down |= 0x1000;
+				down |= ePAD_UP;
 			}
 			if (hat >= 0x34BC && hat <= 0x57E4) {
-				down |= 0x2000;
+				down |= ePAD_DOWN;
 			}
 			if (hat >= 0x57E4 && hat <= 0x7B0C) {
-				down |= 0x4000;
+				down |= ePAD_LEFT;
 			}
 			if (hat >= 0x1194 && hat <= 0x34BC) {
-				down |= 0x8000;
+				down |= ePAD_RIGHT;
 			}
 		}
 		UINT held = g_inputs[i].heldButtonMask;

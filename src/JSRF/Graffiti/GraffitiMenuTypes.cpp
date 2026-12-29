@@ -194,7 +194,7 @@ void CGraffitiCreator::Exec0Default() {
 				menu->cameraFrame = 299.0f;
 				return;
 			}
-			if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
+			if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
 				menu->PlayMenuSound(0);
@@ -244,8 +244,8 @@ void CGraffitiCreator::Exec0Default() {
 			this->state = 5;
 			break;
 		case 6:
-			if (!(g_activeControllerInput.pressedButtonMask & 5)) {
-				if (g_activeControllerInput.pressedButtonMask & 0xA) {
+			if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
+				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 					menu->PlayMenuSound(2);
 					LD_LAUNCH_DASHBOARD launch;
 					launch.dwReason = 2;
@@ -422,7 +422,7 @@ void CGraffitiCreator::Exec0Default() {
 			case 7:
 			case 8:
 			case 9:
-				if (g_activeControllerInput.pressedButtonMask & 5) {
+				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 					menu->PlayMenuSound(0);
 					menu->boardState = 3;
 				}
@@ -458,18 +458,18 @@ void CGraffitiCreator::Exec0Default() {
 				if (menu->padState != 0) {
 					goto screen;
 				}
-				if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+				if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 					menu->pageBoxEntry = 0;
 					menu->PlayMenuSound(3);
 				}
-				if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+				if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 					menu->pageBoxEntry = 1;
 					menu->PlayMenuSound(3);
 				}
 				if (menu->pageBoxEntry < 0 || menu->pageBoxEntry > 1) {
 					menu->pageBoxEntry = 1;
 				}
-				if (g_activeControllerInput.pressedButtonMask & 5) {
+				if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 					if (menu->pageBoxEntry == 0) {
 						choice = 1;
 						menu->PlayMenuSound(0);
@@ -478,7 +478,7 @@ void CGraffitiCreator::Exec0Default() {
 						menu->PlayMenuSound(2);
 					}
 				}
-				if (g_activeControllerInput.pressedButtonMask & 0xA) {
+				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 					menu->PlayMenuSound(2);
 					menu->boardState = this->pickedSize == -1 ? 0 : 11;
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
@@ -532,7 +532,7 @@ void CGraffitiCreator::Exec0Default() {
 			menu->StepEditor();
 			if (menu->mode != 4 && menu->screen != 6 && menu->screen != 8 &&
 			    (menu->screen != 3 || menu->zoomAnimation == 0) &&
-			    (g_activeControllerInput.pressedButtonMask & 0xA)) {
+			    (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
 				this->ShowList();
 				menu->PlayMenuSound(2);
 				return;
@@ -723,7 +723,7 @@ screen:
 			return;
 		}
 		if (menu->padState == 0) {
-			if ((g_activeControllerInput.pressedButtonMask & 0x4000) && menu->zoom > 0) {
+			if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) && menu->zoom > 0) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 2;
 				menu->scrollX *= 0.5f;
@@ -734,7 +734,7 @@ screen:
 				menu->lastBrushX *= 0.5f;
 				menu->lastBrushY *= 0.5f;
 			}
-			if ((g_activeControllerInput.pressedButtonMask & 0x8000) && menu->zoom < 2) {
+			if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) && menu->zoom < 2) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 1;
 				menu->brushX += menu->brushX;
@@ -762,7 +762,7 @@ screen:
 		menu->sceneY = g_scenePositions[this->tagSize + menu->zoom * 5].y;
 		menu->sceneDepth = g_scenePositions[this->tagSize + menu->zoom * 5].depth;
 		menu->zoomAnimation = 0;
-		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & 5)) {
+		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 			return;
 		}
 		menu->PlayMenuSound(0);
@@ -790,17 +790,17 @@ void CGraffitiCreator::ReadEntryInput() {
 			last = 0;
 		}
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		menu->holdLeft++;
 	} else {
 		menu->holdLeft = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		menu->holdRight++;
 	} else {
 		menu->holdRight = 0;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 0x19) {
 		menu->PlayMenuSound(3);
 		if (menu->holdLeft > 0x19) {
 			menu->holdLeft = 0x14;
@@ -809,7 +809,7 @@ void CGraffitiCreator::ReadEntryInput() {
 			this->cursor = last;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 0x19) {
 		menu->PlayMenuSound(3);
 		if (menu->holdRight > 0x19) {
 			menu->holdRight = 0x14;
@@ -821,8 +821,8 @@ void CGraffitiCreator::ReadEntryInput() {
 	if (this->cursor > last) {
 		this->cursor = 0;
 	}
-	if (!(g_activeControllerInput.pressedButtonMask & 0x0A)) {
-	if (g_activeControllerInput.pressedButtonMask & 0x05) {
+	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK))) {
+	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		menu->PlayMenuSound(0);
 		WORD base = 0;
 		if (menu->mode == 3) {

@@ -123,7 +123,7 @@ void CPlayer::UpdateCrawl() {
 		this->speedForwards = 0.0f;
 		this->requestedAnimation = 0xA7;
 	}
-	if (GetButtons() & 0x10000) {
+	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 		this->dropFrames -= this->stats->dropRateHeld * 60.0f;
 	} else {
 		this->dropFrames -= this->stats->dropRate * 60.0f;

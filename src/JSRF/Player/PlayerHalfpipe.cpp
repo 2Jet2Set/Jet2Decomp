@@ -169,7 +169,7 @@ void CPlayer::UpdateHandplantFrame() {
 	PlaceBackTag();
 	UpdateTalkTrigger(0);
 	SetupSphereQuery();
-	if (this->handplantHeld != 0 && !(GetButtons() & 0x10)) {
+	if (this->handplantHeld != 0 && !(GetButtons() & ePLAYERBUTTON_XTRICK)) {
 		this->handplantHeld = 0;
 	}
 }
@@ -252,7 +252,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->comboIndex = index + 1;
 		}
 	}
-	if (((GetButtons() & 0x100000) || xTrick) && this->airComboOpen != 0) {
+	if (((GetButtons() & ePLAYERBUTTON_XTRICKPRESSED) || xTrick) && this->airComboOpen != 0) {
 		if (this->airComboTimer < this->minAirComboTime || this->airComboTimer > this->maxAirComboTime) {
 			PlayTrickFail();
 			this->airComboOpen = 0;
@@ -273,7 +273,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->airTricks++;
 		}
 	}
-	if (((GetButtons() & 0x80000) || yTrick) && this->airComboOpen != 0) {
+	if (((GetButtons() & ePLAYERBUTTON_YTRICKPRESSED) || yTrick) && this->airComboOpen != 0) {
 		if (this->airComboTimer < this->minAirComboTime || this->airComboTimer > this->maxAirComboTime) {
 			PlayTrickFail();
 			this->airComboOpen = 0;

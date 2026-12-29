@@ -291,7 +291,7 @@ int CPlayer::UpdateGrind() {
 		}
 		return 1;
 	}
-	if (GetButtons() & 0x10000) {
+	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 		if (this->verticalGrind != 0) {
 			Jump(3);
 			return 1;
@@ -299,7 +299,7 @@ int CPlayer::UpdateGrind() {
 		Jump(2);
 		return 1;
 	}
-	if ((GetButtons() & 0x200000) && (this->railFlags & 2) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
+	if ((GetButtons() & ePLAYERBUTTON_SLIDEPRESSED) && (this->railFlags & 2) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
 		StartHalfpipeSkate(1, 0, 0, 0.0f);
 		return 1;
 	}
@@ -332,7 +332,7 @@ int CPlayer::UpdateGrind() {
 			yTrick = TRUE;
 		}
 	}
-	if ((GetButtons() & 0x80000) || yTrick) {
+	if ((GetButtons() & ePLAYERBUTTON_YTRICKPRESSED) || yTrick) {
 		if (this->trickLockout == 0) {
 			timer = this->grindComboTimer;
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
@@ -354,7 +354,7 @@ int CPlayer::UpdateGrind() {
 			this->trickLockout = 1;
 		}
 	} else {
-		if (!(GetButtons() & 0x100000) && !xTrick) {
+		if (!(GetButtons() & ePLAYERBUTTON_XTRICKPRESSED) && !xTrick) {
 			goto done;
 		}
 		if (this->trickLockout == 0) {

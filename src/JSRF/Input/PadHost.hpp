@@ -14,7 +14,37 @@ reads from CMusashi once per frame (g_inputs).
 #include "PadState.hpp"
 
 
-// Pad state, one per controller at 0x00251DE0 (stride 0x40)
+// The buttons of a pad in the masks of Inputs (readInput)
+enum ePAD {
+	ePAD_START     = 1 <<  0,
+	ePAD_BACK      = 1 <<  1,
+	ePAD_A         = 1 <<  2,
+	ePAD_B         = 1 <<  3,
+	ePAD_BLACK     = 1 <<  4,
+	ePAD_X         = 1 <<  5,
+	ePAD_Y         = 1 <<  6,
+	ePAD_WHITE     = 1 <<  7,
+	ePAD_LTRIGGER  = 1 <<  8,
+	ePAD_RTRIGGER  = 1 <<  9,
+	ePAD_LTHUMB    = 1 << 10,
+	ePAD_RTHUMB    = 1 << 11,
+	ePAD_UP        = 1 << 12,
+	ePAD_DOWN      = 1 << 13,
+	ePAD_LEFT      = 1 << 14,
+	ePAD_RIGHT     = 1 << 15,
+	ePAD_ANYBUTTON = 0xFFF // all but the directions
+};
+
+// What the versus menus make of them: a byte per pad
+enum eMENUBUTTON {
+	eMENUBUTTON_CONFIRM = 0x05, // A or START
+	eMENUBUTTON_CANCEL  = 0x0A, // B or BACK
+	eMENUBUTTON_UP      = 0x10,
+	eMENUBUTTON_DOWN    = 0x20,
+	eMENUBUTTON_LEFT    = 0x40,
+	eMENUBUTTON_RIGHT   = 0x80
+};
+
 // Pad state, one per controller at 0x00251DE0 (stride 0x40)
 struct Inputs {
 	UINT  downButtonMask;      // 0x00

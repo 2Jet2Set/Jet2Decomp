@@ -306,24 +306,24 @@ void CUncoveredPauseMenu::SelectNext() {
 // Input from the active controller (mode 0). Up and down only run their
 // repeat timers; left and right change the selection.
 void CUncoveredPauseMenu::ReadInput() {
-	if (g_activeControllerInput.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->ConfirmSelection();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_START) {
 		this->ConfirmSelection();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_BACK) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->timers[0].count = 0;
 			if (--this->timers[0].delay < 10) {
@@ -348,7 +348,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->timers[1].count = 0;
 			if (--this->timers[1].delay < 10) {
@@ -373,10 +373,10 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->SelectPrevious();
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->SelectPrevious();
 			this->timers[3].count = 0;
@@ -404,10 +404,10 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->SelectNext();
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->SelectNext();
 			this->timers[2].count = 0;
@@ -445,22 +445,22 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 	for (i = 0; i < 4; i++) {
 		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0) {
 			Inputs * input = &g_inputs[i];
-			if (input->pressedButtonMask & 4) {
+			if (input->pressedButtonMask & ePAD_A) {
 				this->ConfirmSelection();
 				return;
 			}
-			if (input->pressedButtonMask & 1) {
+			if (input->pressedButtonMask & ePAD_START) {
 				this->ConfirmSelection();
 				return;
 			}
-			if (input->pressedButtonMask & 8) {
+			if (input->pressedButtonMask & ePAD_B) {
 				if (this->state == 3 && this->mode == 0) {
 					this->state = 5;
 					playSound(eSFXFILE_SYS, 2, NULL);
 				}
 				return;
 			}
-			if (input->pressedButtonMask & 2) {
+			if (input->pressedButtonMask & ePAD_BACK) {
 				if (this->state == 3 && this->mode == 0) {
 					this->state = 5;
 					playSound(eSFXFILE_SYS, 2, NULL);
@@ -468,7 +468,7 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 				return;
 			}
 
-			if (input->heldButtonMask & 0x1000) {
+			if (input->heldButtonMask & ePAD_UP) {
 				if (++this->timers[0].count > this->timers[0].delay) {
 					this->timers[0].count = 0;
 					if (--this->timers[0].delay < 10) {
@@ -493,7 +493,7 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 				this->timers[4].delay = 15;
 			}
 
-			if (input->heldButtonMask & 0x2000) {
+			if (input->heldButtonMask & ePAD_DOWN) {
 				if (++this->timers[1].count > this->timers[1].delay) {
 					this->timers[1].count = 0;
 					if (--this->timers[1].delay < 10) {
@@ -518,10 +518,10 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 				this->timers[5].delay = 15;
 			}
 
-			if (input->pressedButtonMask & 0x4000) {
+			if (input->pressedButtonMask & ePAD_LEFT) {
 				this->SelectPrevious();
 			}
-			if (input->heldButtonMask & 0x4000) {
+			if (input->heldButtonMask & ePAD_LEFT) {
 				if (++this->timers[3].count > this->timers[3].delay) {
 					this->SelectPrevious();
 					this->timers[3].count = 0;
@@ -549,10 +549,10 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 				this->timers[7].delay = 15;
 			}
 
-			if (input->pressedButtonMask & 0x8000) {
+			if (input->pressedButtonMask & ePAD_RIGHT) {
 				this->SelectNext();
 			}
-			if (input->heldButtonMask & 0x8000) {
+			if (input->heldButtonMask & ePAD_RIGHT) {
 				if (++this->timers[2].count > this->timers[2].delay) {
 					this->SelectNext();
 					this->timers[2].count = 0;

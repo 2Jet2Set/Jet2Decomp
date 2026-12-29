@@ -63,17 +63,17 @@ void CGridCursor::Exec0Default() {
 			break;
 		case 1:
 			this->ReadPad();
-			if (this->buttons & 5) {
+			if (this->buttons & eMENUBUTTON_CONFIRM) {
 				this->ConfirmCell();
-			} else if (this->buttons & 10) {
+			} else if (this->buttons & eMENUBUTTON_CANCEL) {
 				this->CancelSelection();
-			} else if (this->buttons & 0x10) {
+			} else if (this->buttons & eMENUBUTTON_UP) {
 				this->MoveCursorUp();
-			} else if (this->buttons & 0x20) {
+			} else if (this->buttons & eMENUBUTTON_DOWN) {
 				this->MoveCursorDown();
-			} else if (this->buttons & 0x40) {
+			} else if (this->buttons & eMENUBUTTON_LEFT) {
 				this->MoveCursorLeft();
-			} else if (this->buttons & 0x80) {
+			} else if (this->buttons & eMENUBUTTON_RIGHT) {
 				this->MoveCursorRight();
 			}
 			break;
@@ -104,42 +104,42 @@ BOOL CGridCursor::ReadPad() {
 	}
 	this->buttons = 0;
 	if (this->padLent == 0) {
-		if ((g_inputs[this->slot].pressedButtonMask & 1) || (g_inputs[this->slot].pressedButtonMask & 4)) {
-			this->buttons = 5;
+		if ((g_inputs[this->slot].pressedButtonMask & ePAD_START) || (g_inputs[this->slot].pressedButtonMask & ePAD_A)) {
+			this->buttons = eMENUBUTTON_CONFIRM;
 		}
-		if ((g_inputs[this->slot].pressedButtonMask & 2) || (g_inputs[this->slot].pressedButtonMask & 8)) {
-			this->buttons |= 10;
+		if ((g_inputs[this->slot].pressedButtonMask & ePAD_BACK) || (g_inputs[this->slot].pressedButtonMask & ePAD_B)) {
+			this->buttons |= eMENUBUTTON_CANCEL;
 		}
-		if (g_inputs[this->slot].pressedButtonMask & 0x1000) {
-			this->buttons |= 0x10;
+		if (g_inputs[this->slot].pressedButtonMask & ePAD_UP) {
+			this->buttons |= eMENUBUTTON_UP;
 			this->repeat = 15;
 		}
-		if (g_inputs[this->slot].pressedButtonMask & 0x2000) {
-			this->buttons |= 0x20;
+		if (g_inputs[this->slot].pressedButtonMask & ePAD_DOWN) {
+			this->buttons |= eMENUBUTTON_DOWN;
 			this->repeat = 15;
 		}
-		if (g_inputs[this->slot].pressedButtonMask & 0x4000) {
-			this->buttons |= 0x40;
+		if (g_inputs[this->slot].pressedButtonMask & ePAD_LEFT) {
+			this->buttons |= eMENUBUTTON_LEFT;
 			this->repeat = 15;
 		}
-		if (g_inputs[this->slot].pressedButtonMask & 0x8000) {
-			this->buttons |= 0x80;
+		if (g_inputs[this->slot].pressedButtonMask & ePAD_RIGHT) {
+			this->buttons |= eMENUBUTTON_RIGHT;
 			this->repeat = 15;
 		}
-		if ((g_inputs[this->slot].heldButtonMask & 0x1000) && this->repeat == 0) {
-			this->buttons |= 0x10;
+		if ((g_inputs[this->slot].heldButtonMask & ePAD_UP) && this->repeat == 0) {
+			this->buttons |= eMENUBUTTON_UP;
 			this->repeat = 10;
 		}
-		if ((g_inputs[this->slot].heldButtonMask & 0x2000) && this->repeat == 0) {
-			this->buttons |= 0x20;
+		if ((g_inputs[this->slot].heldButtonMask & ePAD_DOWN) && this->repeat == 0) {
+			this->buttons |= eMENUBUTTON_DOWN;
 			this->repeat = 10;
 		}
-		if ((g_inputs[this->slot].heldButtonMask & 0x4000) && this->repeat == 0) {
-			this->buttons |= 0x40;
+		if ((g_inputs[this->slot].heldButtonMask & ePAD_LEFT) && this->repeat == 0) {
+			this->buttons |= eMENUBUTTON_LEFT;
 			this->repeat = 10;
 		}
-		if ((g_inputs[this->slot].heldButtonMask & 0x8000) && this->repeat == 0) {
-			this->buttons |= 0x80;
+		if ((g_inputs[this->slot].heldButtonMask & ePAD_RIGHT) && this->repeat == 0) {
+			this->buttons |= eMENUBUTTON_RIGHT;
 			this->repeat = 10;
 		}
 		if (this->repeat > 0) {

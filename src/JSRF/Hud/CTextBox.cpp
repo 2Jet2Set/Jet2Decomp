@@ -104,8 +104,8 @@ void CTextBox::Exec0Default() {
 			}
 		}
 		if (this->canSkip != 0
-			&& ((g_inputs[0].pressedButtonMask & 4) || (g_inputs[1].pressedButtonMask & 4)
-				|| (g_inputs[2].pressedButtonMask & 4) || (g_inputs[3].pressedButtonMask & 4))) {
+			&& ((g_inputs[0].pressedButtonMask & ePAD_A) || (g_inputs[1].pressedButtonMask & ePAD_A)
+				|| (g_inputs[2].pressedButtonMask & ePAD_A) || (g_inputs[3].pressedButtonMask & ePAD_A))) {
 			this->ShowRestOfLine();
 			this->state = 3;
 		}
@@ -128,13 +128,13 @@ void CTextBox::Exec0Default() {
 		}
 		if (this->canSkip != 0) {
 			owner->SetButtonPrompt(1);
-			if (g_inputs[0].pressedButtonMask & 4) {
+			if (g_inputs[0].pressedButtonMask & ePAD_A) {
 				this->AdvanceLine();
-			} else if (g_inputs[1].pressedButtonMask & 4) {
+			} else if (g_inputs[1].pressedButtonMask & ePAD_A) {
 				this->AdvanceLine();
-			} else if (g_inputs[2].pressedButtonMask & 4) {
+			} else if (g_inputs[2].pressedButtonMask & ePAD_A) {
 				this->AdvanceLine();
-			} else if (g_inputs[3].pressedButtonMask & 4) {
+			} else if (g_inputs[3].pressedButtonMask & ePAD_A) {
 				this->AdvanceLine();
 			}
 		}

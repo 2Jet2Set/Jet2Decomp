@@ -395,7 +395,7 @@ void CPlayer::Exec0Default() {
 		}
 	}
 
-	if (this->GetButtons() & 0x400000) {
+	if (this->GetButtons() & ePLAYERBUTTON_CAMERAPRESSED) {
 		this->placeCameraBehind = 1;
 	}
 
@@ -821,7 +821,7 @@ void CPlayer::Exec1Default() {
 	if (this->vsItemPicture != 0) {
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			if (this->GetButtons() & 0x20000) {
+			if (this->GetButtons() & ePLAYERBUTTON_BOOSTPRESSED) {
 				SetWindowItemRoulette(cam->windowID, TRUE);
 				this->vsItemPicture = 0;
 			}
@@ -2546,7 +2546,7 @@ BOOL CPlayer::IsSlideButtonPressed() {
 	} else {
 		mask = 0;
 	}
-	if (mask & 0x200000) {
+	if (mask & ePLAYERBUTTON_SLIDEPRESSED) {
 		state = (CPlayerInput *)this->getParentAction();
 		if (state->state < 3 || state->state > 5) {
 			return TRUE;

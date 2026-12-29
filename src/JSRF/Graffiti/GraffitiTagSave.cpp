@@ -126,18 +126,18 @@ static float g_listMotionFrame = 0.0f;
 int CGraffitiMenu::InputSaveBox() {
 	int result = 0;
 	if (this->padState == 0) {
-		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+		if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 			this->pageBoxEntry = 0;
 			this->PlayMenuSound(3);
 		}
-		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+		if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 			this->pageBoxEntry = 1;
 			this->PlayMenuSound(3);
 		}
 		if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
 			this->pageBoxEntry = 1;
 		}
-		if (g_activeControllerInput.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 			if (this->pageBoxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
@@ -146,7 +146,7 @@ int CGraffitiMenu::InputSaveBox() {
 				this->PlayMenuSound(2);
 			}
 		}
-		if (g_activeControllerInput.pressedButtonMask & 0xA) {
+		if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 			result = -1;
 			this->PlayMenuSound(2);
 		}
@@ -168,18 +168,18 @@ int CGraffitiMenu::InputSaveBox() {
 // The same input as InputSaveBox without the models and without the check of the controller.
 int CGraffitiMenu::InputYesNoBare() {
 	int result = 0;
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->pageBoxEntry = 0;
 		this->PlayMenuSound(3);
 	}
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->pageBoxEntry = 1;
 		this->PlayMenuSound(3);
 	}
 	if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
 		this->pageBoxEntry = 1;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 5) {
+	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		if (this->pageBoxEntry == 0) {
 			result = 1;
 			this->PlayMenuSound(0);
@@ -188,7 +188,7 @@ int CGraffitiMenu::InputYesNoBare() {
 			this->PlayMenuSound(2);
 		}
 	}
-	if (g_activeControllerInput.pressedButtonMask & 0xA) {
+	if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 		result = -1;
 		this->PlayMenuSound(2);
 	}
@@ -1274,34 +1274,34 @@ int CGraffitiCreator::InputTagSize() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int selected = this->tagSize;
 	if (menu->padState == 0) {
-		if (g_activeControllerInput.heldButtonMask & 0x1000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 			menu->holdUp++;
 		} else {
 			menu->holdUp = 0;
 		}
-		if (g_activeControllerInput.heldButtonMask & 0x2000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 			menu->holdDown++;
 		} else {
 			menu->holdDown = 0;
 		}
-		if (g_activeControllerInput.heldButtonMask & 0x4000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 			menu->holdLeft++;
 		} else {
 			menu->holdLeft = 0;
 		}
-		if (g_activeControllerInput.heldButtonMask & 0x8000) {
+		if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 			menu->holdRight++;
 		} else {
 			menu->holdRight = 0;
 		}
-		if ((g_activeControllerInput.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
+		if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || menu->holdLeft > 0x19) {
 			if (menu->holdLeft > 0x19) {
 				menu->holdLeft = 0x14;
 			}
 			selected--;
 			menu->PlayMenuSound(3);
 		}
-		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
+		if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || menu->holdRight > 0x19) {
 			if (menu->holdRight > 0x19) {
 				menu->holdRight = 0x14;
 			}
@@ -1343,8 +1343,8 @@ int CGraffitiCreator::InputTagSize() {
 		break;
 	}
 	if (menu->padState == 0) {
-		if (!(g_activeControllerInput.pressedButtonMask & 5)) {
-			if (g_activeControllerInput.pressedButtonMask & 0xA) {
+		if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
+			if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 				menu->PlayMenuSound(2);
 				return -1;
 			}

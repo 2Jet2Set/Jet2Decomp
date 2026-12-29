@@ -155,27 +155,27 @@ void CGraffitiMenu::ClearColourPicker() {
 // repeats after 25 frames; the picker is 16 columns of shades by 8 rows, and the colour is read from
 // the table at its position.
 void CGraffitiMenu::InputColourPicker() {
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		this->holdUp++;
 	} else {
 		this->holdUp = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		this->holdDown++;
 	} else {
 		this->holdDown = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		this->holdLeft++;
 	} else {
 		this->holdLeft = 0;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		this->holdRight++;
 	} else {
 		this->holdRight = 0;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_LEFT) || this->holdLeft > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdLeft > 25) {
 			this->holdLeft = 20;
@@ -185,7 +185,7 @@ void CGraffitiMenu::InputColourPicker() {
 			this->pickerColumn = 15.0f;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) || this->holdRight > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdRight > 25) {
 			this->holdRight = 20;
@@ -195,7 +195,7 @@ void CGraffitiMenu::InputColourPicker() {
 			this->pickerColumn = 0;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x1000) || this->holdUp > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) || this->holdUp > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdUp > 25) {
 			this->holdUp = 20;
@@ -205,7 +205,7 @@ void CGraffitiMenu::InputColourPicker() {
 			this->pickerRow = 7.0f;
 		}
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x2000) || this->holdDown > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) || this->holdDown > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdDown > 25) {
 			this->holdDown = 20;

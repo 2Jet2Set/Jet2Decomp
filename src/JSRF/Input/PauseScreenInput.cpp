@@ -435,28 +435,28 @@ void CPauseScreen::MoveCursorRight() {
 // Reads the active controller, like CRoboyMenuFull::PollController; buttons
 // 0x100 and 0x200 switch the map (shownMap).
 void CPauseScreen::ReadInput() {
-	if (g_activeControllerInput.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_A) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_START) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_B) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_BACK) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_UP) {
 		this->MoveCursorUp();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->MoveCursorUp();
 			this->timers[0].count = 0;
@@ -488,11 +488,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_DOWN) {
 		this->MoveCursorDown();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->MoveCursorDown();
 			this->timers[1].count = 0;
@@ -524,11 +524,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->MoveCursorLeft();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->MoveCursorLeft();
 			this->timers[3].count = 0;
@@ -560,11 +560,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->MoveCursorRight();
 		return;
 	}
-	if (g_activeControllerInput.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->MoveCursorRight();
 			this->timers[2].count = 0;
@@ -596,11 +596,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[6].delay = 15;
 	}
 
-	if (g_activeControllerInput.pressedButtonMask & 0x100) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_LTRIGGER) {
 		this->PreviousMap();
 		return;
 	}
-	if (g_activeControllerInput.pressedButtonMask & 0x200) {
+	if (g_activeControllerInput.pressedButtonMask & ePAD_RTRIGGER) {
 		this->NextMap();
 	}
 }

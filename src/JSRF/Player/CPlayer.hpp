@@ -81,6 +81,24 @@ struct Pickup {
 	ColliderSphereQuery query;     // 0x30, masks by type
 };
 
+// The buttons of a player (CPlayerInput::buttonMask), from the pad, a recording or the route of a computer player. A
+// record holds the first six; the ones from bit 16 on are set in the frame the button goes down.
+enum ePLAYERBUTTON {
+	ePLAYERBUTTON_JUMP          = 1 <<  0, // A
+	ePLAYERBUTTON_BOOST         = 1 <<  1, // B, also uses the item held
+	ePLAYERBUTTON_SPRAY         = 1 <<  2, // the right trigger, also talks
+	ePLAYERBUTTON_YTRICK        = 1 <<  3,
+	ePLAYERBUTTON_XTRICK        = 1 <<  4,
+	ePLAYERBUTTON_SLIDE         = 1 <<  5, // the left stick pressed
+	ePLAYERBUTTON_JUMPPRESSED   = 1 << 16,
+	ePLAYERBUTTON_BOOSTPRESSED  = 1 << 17,
+	ePLAYERBUTTON_SPRAYPRESSED  = 1 << 18,
+	ePLAYERBUTTON_YTRICKPRESSED = 1 << 19,
+	ePLAYERBUTTON_XTRICKPRESSED = 1 << 20,
+	ePLAYERBUTTON_SLIDEPRESSED  = 1 << 21,
+	ePLAYERBUTTON_CAMERAPRESSED = 1 << 22  // the left trigger: the camera goes behind the player or locks on
+};
+
 // The input of one frame as CPlayerInput records and replays it (8
 // bytes; the player state's +0x44 and the recorded runs it points to)
 struct InputRecord {

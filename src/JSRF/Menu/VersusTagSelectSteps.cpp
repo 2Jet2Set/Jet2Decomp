@@ -40,16 +40,16 @@ int CVersusTagSelect::IsBackPressed() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == 3) {
 		int count = 0;
-		if (this->players[0].number >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[0]].pressedButtonMask & 2))) {
+		if (this->players[0].number >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_BACK))) {
 			count = 1;
 		}
-		if (this->players[1].number >= 0 && this->players[1].state != 1 && ((g_inputs[g_playerControllers[1]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[1]].pressedButtonMask & 2))) {
+		if (this->players[1].number >= 0 && this->players[1].state != 1 && ((g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
-		if (this->players[2].number >= 0 && this->players[2].state != 1 && ((g_inputs[g_playerControllers[2]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[2]].pressedButtonMask & 2))) {
+		if (this->players[2].number >= 0 && this->players[2].state != 1 && ((g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
-		if (this->players[3].number >= 0 && this->players[3].state != 1 && ((g_inputs[g_playerControllers[3]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[3]].pressedButtonMask & 2))) {
+		if (this->players[3].number >= 0 && this->players[3].state != 1 && ((g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
 		if (count != 0) {

@@ -2381,7 +2381,7 @@ void CMission::StartCanThrow() {
 // global names.
 void CMission::WaitCanThrow() {
 	BOOL pressed = FALSE;
-	if (g_activeControllerInput.pressedButtonMask & 5) {
+	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		pressed = TRUE;
 	}
 	CActBase * child = g_lpActMan->GetAction(childActID);
@@ -2500,7 +2500,7 @@ void CMission::EndCharacterSelect() {
 // Leaves the character select: a button press (bits 1 or 4) or a finished
 // selection starts the fade out (selectFadeStarted), and when the fade is over the mission leaves through the exit in argument 1.
 void CMission::LeaveCharacterSelect() {
-	if (selectButtonPressed == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
+	if (selectButtonPressed == 0 && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 		selectButtonPressed = 1;
 	}
 	CCharacterSelect * select = (CCharacterSelect *)g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
@@ -3399,7 +3399,7 @@ int CMission::startBlockingCall() {
 			}
 			// ends the mission once the event has been seen and a button is pressed
 			case 0xF9:
-				if (g_SaveData.GetEventSeen(calls[i].args[0].i) && (g_activeControllerInput.pressedButtonMask & 5)) {
+				if (g_SaveData.GetEventSeen(calls[i].args[0].i) && (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 					CmdArg args[16];
 					args[0].i = 0;
 					args[1].i = 1;
@@ -4234,7 +4234,7 @@ inline CStageObjectManager * stageObjectManager() {
 // the child action; goes on when the child is gone.
 void CMission::WaitCanCatch() {
 	BOOL pressed = FALSE;
-	if (g_activeControllerInput.pressedButtonMask & 5) {
+	if (g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START)) {
 		pressed = TRUE;
 	}
 	CActBase * child = g_lpActMan->GetAction(childActID);
@@ -5754,7 +5754,7 @@ BOOL FindPressedController(UINT * out) {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL && state->controller != -1 && state->state == 0
-			&& (g_inputs[state->controller].pressedButtonMask & 1) && g_inputs[state->controller].connected != 0) {
+			&& (g_inputs[state->controller].pressedButtonMask & ePAD_START) && g_inputs[state->controller].connected != 0) {
 			*out = state->controller;
 			if (*out == 4) {
 				*out = g_activeController;
@@ -5811,12 +5811,12 @@ struct MissionKeyRecorderFields {
 // that player's key number with left and right, from 0 to 99: on the press, and on every frame once held for
 // 16.
 static inline void MoveKeyHighlight(CMissionManager * mgr) {
-	if ((g_activeControllerInput.pressedButtonMask & 0x1000) != 0 && mgr->highlightedPlayer > 0) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
 		mgr->highlightedPlayer = mgr->highlightedPlayer - 1;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x2000) != 0 && mgr->highlightedPlayer < 3) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) != 0 && mgr->highlightedPlayer < 3) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
 		mgr->highlightedPlayer = mgr->highlightedPlayer + 1;
@@ -5824,12 +5824,12 @@ static inline void MoveKeyHighlight(CMissionManager * mgr) {
 }
 
 static inline void MoveKeyHighlight(MissionKeyRecorderFields * mgr) {
-	if ((g_activeControllerInput.pressedButtonMask & 0x1000) != 0 && mgr->highlightedPlayer > 0) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_UP) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
 		mgr->highlightedPlayer = mgr->highlightedPlayer - 1;
 	}
-	if ((g_activeControllerInput.pressedButtonMask & 0x2000) != 0 && mgr->highlightedPlayer < 3) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_DOWN) != 0 && mgr->highlightedPlayer < 3) {
 		mgr->decrementHeldFrames = 0;
 		mgr->incrementHeldFrames = 0;
 		mgr->highlightedPlayer = mgr->highlightedPlayer + 1;
@@ -6140,7 +6140,7 @@ void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 	EditKeyNumber(mgr, 1, mgr->keyStringIndices[1] > 0);
 	EditKeyNumber(mgr, 2, mgr->keyStringIndices[2] > 0);
 	EditKeyNumber(mgr, 3, mgr->keyStringIndices[3] > 0);
-	if ((g_activeControllerInput.pressedButtonMask & 4) != 0) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_A) != 0) {
 		BOOL failed = FALSE;
 		for (UINT i = 0; i < 4; i++) {
 			if (mgr->keyStringIndices[i] > 0) {
@@ -6302,7 +6302,7 @@ void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 	EditKeyNumber(mgr, 1, mgr->keyRecorded[1] != 0);
 	EditKeyNumber(mgr, 2, mgr->keyRecorded[2] != 0);
 	EditKeyNumber(mgr, 3, mgr->keyRecorded[3] != 0);
-	if ((g_activeControllerInput.pressedButtonMask & 4) != 0) {
+	if ((g_activeControllerInput.pressedButtonMask & ePAD_A) != 0) {
 		for (UINT i = 0; i < 4; i++) {
 			if (mgr->keyRecorded[i] != 0 && mgr->keyNumbers[i] > 0) {
 				char path[260];

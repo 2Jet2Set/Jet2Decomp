@@ -1322,7 +1322,7 @@ void CPlayer::UpdateTalkTrigger(int canStart) {
 		this->talkTrigger.position.x = this->position.x;
 		this->talkTrigger.position.y = this->position.y;
 		this->talkTrigger.position.z = this->position.z;
-		if (this->GetButtons() & 0x40000) {
+		if (this->GetButtons() & ePLAYERBUTTON_SPRAYPRESSED) {
 			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 1, this->talking, canStart, this->talkCharacter);
 		} else {
 			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 0, this->talking, canStart, this->talkCharacter);
@@ -1738,7 +1738,7 @@ void CPlayer::TakeLockOn() {
 		} else if (this->lockedOn && this->cameraMode != CAMMODE_LOCKON) {
 			this->lockedOn = 0;
 			this->cameraMode = CAMMODE_DEFAULT;
-		} else if (this->GetButtons() & 0x400000) {
+		} else if (this->GetButtons() & ePLAYERBUTTON_CAMERAPRESSED) {
 			if (this->lockedOn) {
 				this->lockedOn = 0;
 				this->cameraMode = CAMMODE_DEFAULT;
@@ -2591,7 +2591,7 @@ void CPlayer::Spray() {
 		this->sprayDelay--;
 	}
 	if (this->talkTrigger.entered == 0 && this->talking == 0) {
-		if ((this->GetButtons() & 4) || this->sprayHeldLong || this->autoskateSpraying) {
+		if ((this->GetButtons() & ePLAYERBUTTON_SPRAY) || this->sprayHeldLong || this->autoskateSpraying) {
 			wantSpray = TRUE;
 			if (this->sprayDelay == 0) {
 				if (this->cansGreaterOrEqual(1)) {
