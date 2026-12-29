@@ -22,8 +22,6 @@ int   rint(float x);
 #include "../../MUSASHI/CurveBase.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
-void * __stdcall AllocAligned16(UINT size);
-void   __stdcall FreeAligned16(void * block);
 int TestModelVisible(struct CModel * model, float * out);
 
 // One control point of the curve (16 bytes)

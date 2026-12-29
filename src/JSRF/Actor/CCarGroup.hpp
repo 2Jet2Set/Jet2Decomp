@@ -14,9 +14,6 @@ deleting destructor, and the methods the cars call.
 
 int rint(float x);
 
-void * __stdcall AllocAligned16(UINT size);
-void   __stdcall FreeAligned16(void * block);
-
 // Makes a curve of count points of stride bytes (three floats each)
 
 #endif

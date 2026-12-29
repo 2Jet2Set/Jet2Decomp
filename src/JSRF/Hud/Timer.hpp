@@ -27,15 +27,6 @@ struct Timer {
 };
 extern Timer g_timer;
 
-// Relocation and material helpers (stdcall; RelocateModel and
-// RelocateMotion are also declared in RacePathManager.hpp)
-int __stdcall CreateMaterial(void * material);
-void __stdcall ReleaseMaterial(UINT handle);
-void  __stdcall RelocateCameraMotion(void * data);
-void * __stdcall AllocAligned16(UINT size);
-void  __stdcall FreeAligned16(void * block);
-
-#include "../Player/Motion.hpp"
 // CMessageBox (vtable 0x001CC660, 0xD0 bytes, action id
 // 0x12B0): a message box made by ShowMessage
 struct CMessageBox : CDrawBase {

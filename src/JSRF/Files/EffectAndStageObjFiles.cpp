@@ -41,7 +41,7 @@ void BindEffectSprites(EffectRecord * records, FileSection * file) {
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry++;
-		RelocateMotion((BYTE *)entry);
+		RelocateMotion((Motion *)entry);
 		for (EffectRecord * p = records; p != NULL; p = p->next) if (p->modelIndex == i) p->sprites = (BYTE *)entry;
 		entry = (FileSectionEntry *)((BYTE *)file + previous->next);
 	}
@@ -422,14 +422,14 @@ BOOL FileManager::readStageObj() {
 		entry = &this->stageObjSection->first;
 		section = this->stageObjSection;
 		this->stageObjCurrentSection = section;
-		this->stageObjPending->motions = (void **)operator new(section->count << 2);
+		this->stageObjPending->motions = (Motion **)operator new(section->count << 2);
 		this->stageObjState = 9;
 	case 9:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					this->stageObjPending->motions[i] = (void *)entry->offset;
+					this->stageObjPending->motions[i] = (Motion *)entry->offset;
 					RelocateMotion(this->stageObjPending->motions[i]);
 				} else {
 					this->stageObjPending->motions[i] = NULL;
@@ -667,10 +667,10 @@ this->stageObjPending->pathsAndChildren = (void **)operator new(section->count <
 		g_drawFactory->CreateEntryList(total, 0, &this->stageObjPending->device);
 		for (i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				void * nodes = (void *)(entry->offset + 0x10);
-				RelocateModel((void *)entry->offset, nodes);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, nodes);
 				this->stageObjPending->models[i] = new CModel;
-				SetupStageObjectModel(this->stageObjPending, i, (ModelNode *)nodes);
+				SetupStageObjectModel(this->stageObjPending, i, nodes);
 				this->stageObjPending->models[i]->partTextures = (UINT *)this->stageObjPending->partTextures[i];
 			} else {
 				this->stageObjPending->models[i] = NULL;

@@ -53,8 +53,7 @@ void FileManager::freeLogo(DWORD id) {
 // Status: matching
 // Indexing the texture array by i (strength-reduced by VC7) saves ebx only after the guard.
 // Makes the textures of the logo file (0xFFFFFFFF when a section has no data).
-void FileManager::MakeLogoTextures(void * logoBuf) {
-	FileSection * file = (FileSection *)logoBuf;
+void FileManager::MakeLogoTextures(FileSection * file) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		if (entry->size > 0) {
@@ -77,7 +76,7 @@ BOOL FileManager::readLogo() {
 	switch (this->logoState) {
 	case 0:
 		wsprintf(path, "A:\\Media\\Title\\%s", logoFilenames[g_Language.Get()]);
-		if (!this->BeginReadFromPath(path, &this->logoFile)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->logoFile)) {
 			return FALSE;
 		}
 		this->logoState = 1;

@@ -808,7 +808,7 @@ static void parseEventDatModels(EventInfo * info, void * file) {
 			if (info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
 			entry += 2;
-				RelocateModel((BYTE *)(entry - 1), entry);
+				RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 				info->partCount[i]++;
 				if (info->isLayered[i] == 0) {
 					info->parts[i][0] = new CModel;
@@ -850,7 +850,7 @@ static void parseEventDatShadows(EventInfo * info, void * file) {
 			if (info->hasShadowModel[i] != 0 && info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
 			entry += 2;
-				RelocateModel((BYTE *)(entry - 1), entry);
+				RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 				info->shadowModels[i] = new CShadowModel;
 				info->shadowModels[i]->flags &= ~2;
 				info->shadowModels[i]->flags |= 2;
@@ -883,7 +883,7 @@ static void parseEventDatLookModels(EventInfo * info, void * file, int kind) {
 		for (UINT i = 0; i < info->lookModelCnts[kind]; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
-			RelocateModel((BYTE *)(entry - 1), entry);
+			RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 			models[i] = new CModel;
 			models[i]->flags &= ~2;
 			models[i]->flags |= 2;
@@ -912,7 +912,7 @@ static void parseEventDatClothModels(EventInfo * info, void * file) {
 		for (UINT i = 0; i < info->clothCnt; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
-			RelocateModel((BYTE *)(entry - 1), entry);
+			RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 			info->clothModels[i] = new CModel;
 			CModel * model = info->clothModels[i];
 			model->flags &= ~2;
@@ -975,7 +975,7 @@ static void BindEventMotions(EventInfo * info, void * file) {
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	for (UINT i = 0; i < info->motionFileCnt + info->extraMotionCnt; i++) {
 		if (info->motionFromEnemy[i] == 0) {
-			info->motions[i] = (BYTE *)(entry + 1);
+			info->motions[i] = (Motion *)(entry + 1);
 			RelocateMotion(info->motions[i]);
 			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 		}
@@ -1154,8 +1154,8 @@ BOOL FileManager::readEvent() {
 		break;
 	case 2:
 		if (info->kindCnt != 0) info->partTextures = (UINT **)operator new(info->kindCnt * 4);
-		if (info->motionFileCnt != 0) info->motions = (void **)operator new((info->motionFileCnt + info->extraMotionCnt) * 4);
-		if (info->sceneAnimationCnt != 0) info->sceneAnimations = (void **)operator new(info->sceneAnimationCnt * 4);
+		if (info->motionFileCnt != 0) info->motions = (Motion **)operator new((info->motionFileCnt + info->extraMotionCnt) * 4);
+		if (info->sceneAnimationCnt != 0) info->sceneAnimations = (CameraAnim **)operator new(info->sceneAnimationCnt * 4);
 		memset(info->partTextures, 0, info->kindCnt * 4);
 		memset(info->motions, 0, info->motionFileCnt * 4);
 		memset(info->sceneAnimations, 0, info->sceneAnimationCnt * 4);
@@ -1186,8 +1186,8 @@ BOOL FileManager::readEvent() {
 			part++;
 			FileSectionEntry * entry = part + 1;
 			for (int i = 0; i < (int)info->sceneAnimationCnt; i++) {
-				info->sceneAnimations[i] = (BYTE *)(entry + 1);
-				info->sceneAnimations[i] = (BYTE *)info->sceneAnimations[i] + 8;
+				info->sceneAnimations[i] = (CameraAnim *)(entry + 1);
+				info->sceneAnimations[i] = (CameraAnim *)((BYTE *)info->sceneAnimations[i] + 8);
 				RelocateCameraMotion(info->sceneAnimations[i]);
 				entry = (FileSectionEntry *)((BYTE *)part + entry->next);
 			}

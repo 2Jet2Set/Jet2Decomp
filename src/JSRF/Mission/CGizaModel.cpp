@@ -14,10 +14,10 @@ classes of CPaintModel point at the same body.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../CMusashi.hpp"
 #include "../Core/CTextureSlots.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../Core/FRNG.hpp"
 
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
-void * __stdcall AllocAligned16(UINT size);
 extern const DWORD g_materialTextureOps[];
 extern const DWORD g_materialBlendFactors[][2];
 extern const DWORD g_materialAnimPeriods[];

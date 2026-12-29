@@ -88,10 +88,10 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 // Status: matching
 CPlayDemo::CPlayDemo(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused) : CActBase(lpParent, ActID, ActFlag) {
 	if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
-		this->file = (DemoFile *)FileGet(eFILETYPE_ENDING, 0, 1, 0);
+		this->file = (LoadedDemo *)FileGet(eFILETYPE_ENDING, 0, 1, 0);
 		this->faded = TRUE;
 	} else {
-		this->file = (DemoFile *)FileGet(eFILETYPE_TITLE, 0, 1, 0);
+		this->file = (LoadedDemo *)FileGet(eFILETYPE_TITLE, 0, 1, 0);
 		this->faded = FALSE;
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, this->file->charIds[0] - 1);
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P2, this->file->charIds[1] - 1);
@@ -115,7 +115,7 @@ CPlayDemo::CPlayDemo(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD 
 
 // Address: 0x0007B850
 // Status: matching
-CDemoCamera::CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, void * entries, DWORD entryCount) : CDrawBase(lpParent, ActID, ActFlag) {
+CDemoCamera::CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DemoCamEntry * entries, DWORD entryCount) : CDrawBase(lpParent, ActID, ActFlag) {
 	this->entries = entries;
 	this->entry = 0;
 	this->entryFrame = 0;
@@ -176,7 +176,7 @@ void CPlayDemo::Exec0Default() {
 	if (this->index < this->file->count) {
 		g_lpActMan->SetGlobal((eGLOBAL)1, 1);
 		for (i = 0; i < 4; i++) {
-			g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + i), this->file->entries[this->index].globals[i]);
+			g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + i), (DWORD)this->file->entries[this->index].players[i]);
 		}
 		this->timer = this->file->entries[this->index].frames;
 		if (this->first) {
@@ -185,7 +185,7 @@ void CPlayDemo::Exec0Default() {
 			MissionCreate(g_lpActMan->GetGlobal(eGLOBAL_CHAPTER), g_lpActMan->GetGlobal(eGLOBAL_MISSIONDIGITS34), FALSE);
 			setupMssnFromBin(TRUE);
 		}
-		new CDemoCamera(this, eACTID_DEMOCAMERA, (eACTFLAG)1, this->file->entries[this->index].cameraEntries, this->file->entries[this->index].cameraCount);
+		new CDemoCamera(this, eACTID_DEMOCAMERA, (eACTFLAG)1, this->file->entries[this->index].cameras, this->file->entries[this->index].cameraCount);
 		if (this->first) {
 			if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
 				new CEndingPicturesParent(this, eACTID_ENDINGPICTURESPARENT, (eACTFLAG)0x10003);
@@ -232,7 +232,7 @@ CDemoCamera::~CDemoCamera() {
 // with the position at 0xCA4 and the angle at 0xCC0): bits 0-3 apply the
 // transform of the player of the mode (below 4), bits 4-7 put the target at
 // the average position of the players they select.
-#define ENTRY (((DemoCamEntry *)this->entries)[this->entry])
+#define ENTRY (this->entries[this->entry])
 #define PLAYER_ID(manager, slot) (((CPlayerSlots *)(manager))->stateIDs[slot])
 #define PLAYER_POS(act) (&((CPlayer *)(act))->position.x)
 void CDemoCamera::Exec0Default() {
@@ -247,7 +247,7 @@ void CDemoCamera::Exec0Default() {
 
 	this->ready = FALSE;
 	this->SaveLastCamera();
-	camera = *(DemoCameraPose *)&ENTRY.eye;
+	camera = ENTRY.pose;
 	counted = 0;
 	mask = 0;
 	average = FALSE;
@@ -278,23 +278,23 @@ void CDemoCamera::Exec0Default() {
 
 	if (ENTRY.keys) {
 		if (ENTRY.flags & 0x100) {
-			float length = (float)ENTRY.keys->count;
+			float length = (float)ENTRY.keys->frames;
 			if (length <= this->keyTime) this->keyTime -= length;
 		} else {
-			float last = (float)(ENTRY.keys->count - 1);
+			float last = (float)(ENTRY.keys->frames - 1);
 			if (last <= this->keyTime) this->keyTime = last;
 		}
 		CameraBlock in;
-		in.position.x = ENTRY.eye.x;
-		in.position.y = ENTRY.eye.y;
-		in.position.z = ENTRY.eye.z;
-		in.direction.x = ENTRY.target.x - ENTRY.eye.x;
-		in.direction.y = ENTRY.target.y - ENTRY.eye.y;
-		in.direction.z = ENTRY.target.z - ENTRY.eye.z;
-		in.roll = ENTRY.roll;
-		in.fov = ENTRY.fov;
+		in.position.x = ENTRY.pose.eye.x;
+		in.position.y = ENTRY.pose.eye.y;
+		in.position.z = ENTRY.pose.eye.z;
+		in.direction.x = ENTRY.pose.target.x - ENTRY.pose.eye.x;
+		in.direction.y = ENTRY.pose.target.y - ENTRY.pose.eye.y;
+		in.direction.z = ENTRY.pose.target.z - ENTRY.pose.eye.z;
+		in.roll = ENTRY.pose.roll;
+		in.fov = ENTRY.pose.fov;
 		CameraBlock out;
-		SampleCameraAnim(&in, (CameraAnim *)ENTRY.keys, this->keyTime, &out);
+		SampleCameraAnim(&in, ENTRY.keys, this->keyTime, &out);
 		camera.eye.x    = out.position.x;
 		camera.eye.y    = out.position.y;
 		camera.eye.z    = out.position.z;
@@ -305,8 +305,8 @@ void CDemoCamera::Exec0Default() {
 		camera.roll = out.roll;
 		this->keyTime += 0.5f;
 	} else {
-		TransformVertex(&camera.eye.x, &ENTRY.eye.x);
-		TransformVertex(&camera.target.x, &ENTRY.target.x);
+		TransformVertex(&camera.eye.x, &ENTRY.pose.eye.x);
+		TransformVertex(&camera.target.x, &ENTRY.pose.target.x);
 	}
 
 	if (ENTRY.flags & 0xF0) {
@@ -385,7 +385,7 @@ void CDemoCamera::Exec0Default() {
 	this->ready = TRUE;
 	if (average && !averaged) this->ready = FALSE;
 	if (followed && !followedOk) this->ready = FALSE;
-	*(DemoCameraPose *)&this->eye = camera;
+	this->pose = camera;
 
 	this->entryFrame++;
 	while (this->entryFrame > ENTRY.frames) {
@@ -398,14 +398,14 @@ void CDemoCamera::Exec0Default() {
 		}
 	}
 
-	this->cameraPosition[0] = this->eye.x;
-	this->cameraPosition[1] = this->eye.y;
-	this->cameraPosition[2] = this->eye.z;
-	this->cameraTarget[0] = this->target.x;
-	this->cameraTarget[1] = this->target.y;
-	this->cameraTarget[2] = this->target.z;
-	this->cameraFov = this->fov;
-	this->cameraRoll = this->roll;
+	this->cameraPosition[0] = this->pose.eye.x;
+	this->cameraPosition[1] = this->pose.eye.y;
+	this->cameraPosition[2] = this->pose.eye.z;
+	this->cameraTarget[0] = this->pose.target.x;
+	this->cameraTarget[1] = this->pose.target.y;
+	this->cameraTarget[2] = this->pose.target.z;
+	this->cameraFov = this->pose.fov;
+	this->cameraRoll = this->pose.roll;
 }
 #undef ENTRY
 #undef PLAYER_ID
@@ -423,8 +423,8 @@ void CDemoCamera::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
 		}
 		g_pMGameGLInterface->setViewport(&viewport);
-		g_pMGameGLInterface->SetProjection(this->fov, 1.0f, 5000.0f);
-		LookAt(&this->eye.x, &this->target.x, this->roll);
+		g_pMGameGLInterface->SetProjection(this->pose.fov, 1.0f, 5000.0f);
+		LookAt(&this->pose.eye.x, &this->pose.target.x, this->pose.roll);
 		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
 		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);

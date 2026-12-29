@@ -154,7 +154,7 @@ struct ModelMeshPart {
 	int    texture;  // 0x10, -1 for none
 	DWORD  unused_0x14;
 	DWORD  unused_0x18;
-	void * partSphere;   // 0x1C, four floats (a sphere) or NULL
+	D3DVECTOR4 * partSphere;   // 0x1C, or NULL
 };
 
 // One matrix of CModel::matrices

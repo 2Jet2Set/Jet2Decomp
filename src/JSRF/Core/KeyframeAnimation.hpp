@@ -81,6 +81,7 @@ struct CameraPath {
 struct CameraAnim {
 	CameraPath * path;   // 0x00
 	UINT             frames; // 0x04, length
+	short            version; // 0x08, 0x1C1 (RelocateCameraMotion)
 };
 
 // Camera of an animation at a frame: in is copied to out, then the keyed

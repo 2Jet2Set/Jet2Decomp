@@ -68,11 +68,11 @@ struct PlayerTables {
 struct LoadedSharedAnims {
 	UINT                id;                // 0x00, SharedAnimsId
 	int                 refCount;          // 0x04
-	void *              buf;               // 0x08, D:\Media\Player\<size>.bin
-	void *              motions[0x149];   // 0x0C, relocated entries of the second section
+	FileSection *       buf;               // 0x08, D:\Media\Player\<size>.bin
+	Motion *            motions[0x149];   // 0x0C, relocated entries of the second section
 	PlayerStatsBlock * stats;      // 0x530, first section
 	PlayerTables * tables;         // 0x534, fourth section
-	void *              cameraMotions[4]; // 0x538, third section
+	CameraAnim *        cameraMotions[4]; // 0x538, third section
 	LoadedSharedAnims ** ptrToNextOfPrev;  // 0x548
 	LoadedSharedAnims *  next;             // 0x54C
 };
@@ -99,11 +99,11 @@ struct LoadedCharacter {
 	CShadowModel *       shadowModel;            // 0xC4
 	void *               clothPartTextures[10];  // 0xC8
 	CLayeredModel *       clothModels[10];                 // 0xF0
-	void *               binBuf;           // 0x118, D:\Media\Player\<name>.bin
-	void *               binMotions[0x149]; // 0x11C, relocated entries of the second .bin section
+	FileSection *        binBuf;           // 0x118, D:\Media\Player\<name>.bin
+	Motion *             binMotions[0x149]; // 0x11C, relocated entries of the second .bin section
 	void *               binStats;        // 0x640
 	void *               binTables;       // 0x644
-	void *               binCameraMotions[4]; // 0x648
+	CameraAnim *         binCameraMotions[4]; // 0x648
 	LoadedCharacter **   ptrToNextOfPrev;  // 0x658
 	LoadedCharacter *    next;             // 0x65C
 };

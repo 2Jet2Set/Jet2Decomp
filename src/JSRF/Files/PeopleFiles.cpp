@@ -62,7 +62,7 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 					for (UINT j = 0; j < rec->collisionCount; j++) {
 						if (e->size > 0) {
 							rec->collisions[j] = (BYTE *)section + e->offset;
-							RelocateMotion(rec->collisions[j]);
+							RelocateMotion((Motion *)rec->collisions[j]);
 						} else {
 							rec->collisions[j] = NULL;
 						}
@@ -75,10 +75,10 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 			case 1:
 				rec->animationCount = section->count;
 				if (rec->animationCount > 0) {
-					rec->animations = (void **)operator new(rec->animationCount * 4);
+					rec->animations = (Motion **)operator new(rec->animationCount * 4);
 					for (UINT j = 0; j < rec->animationCount; j++) {
 						if (e->size > 0) {
-							rec->animations[j] = (BYTE *)section + e->offset;
+							rec->animations[j] = (Motion *)((BYTE *)section + e->offset);
 							RelocateMotion(rec->animations[j]);
 						} else {
 							rec->animations[j] = NULL;
@@ -164,7 +164,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 			for (UINT j = 0; j < rec->modelCount; j++) {
 				if (e->size > 0) {
 					FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-					void * data = (BYTE *)section + e->offset + 0x10;
+					ModelNode * data = (ModelNode *)((BYTE *)section + e->offset + 0x10);
 					RelocateModel(sub, data);
 					rec->models[j] = new CModel;
 					rec->models[j]->flags &= ~8;
@@ -173,14 +173,14 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 						rec->models[j]->flags = flags & ~2;
 						rec->models[j]->flags |= 2;
 						rec->models[j]->shaderIndex = 2;
-						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						rec->models[j]->stage1Key = TextureKeyForKind(0);
 						rec->models[j]->stage1Transform.y = 0.25f;
 						rec->models[j]->stage1Transform.x = 0.25f;
 						rec->models[j]->stage1Transform.w = 0.0f;
 						rec->models[j]->stage1Transform.z = 0.0f;
 					} else {
-						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						rec->models[j]->flags &= ~1;
 					}
 				} else {
@@ -209,7 +209,7 @@ BOOL FileManager::readPeople() {
 	case 0:
 		if (this->peopleRecords[0].present == 0) {
 			wsprintf(path, "D:\\Media\\People\\%s.dat", g_peopleFileNames[this->peopleId]);
-			if (!this->BeginReadFromPath(path, &this->peopleFile)) {
+			if (!this->BeginReadFromPath(path, (void **)&this->peopleFile)) {
 				return FALSE;
 			}
 			this->peopleState = 1;
@@ -220,7 +220,7 @@ BOOL FileManager::readPeople() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParsePeopleDat((FileSection *)this->peopleFile);
+		this->ParsePeopleDat(this->peopleFile);
 		VirtualFree(this->peopleFile, 0, MEM_RELEASE);
 		this->peopleFile = NULL;
 		this->peopleState = 2;

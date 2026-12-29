@@ -3,10 +3,10 @@ CLayeredModel, 0x000425D0-0x000427C0.
 */
 
 #include "CPaintModel.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
-void * __stdcall AllocAligned16(UINT size);
 
 // Address: 0x000425D0
 // Status: matching

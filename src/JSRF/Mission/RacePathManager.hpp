@@ -18,6 +18,7 @@ fields are OffPtr (CResourceManager.hpp).
 #include "../Effect/CLensFlare.hpp" // CModel
 #include <xtl.h>
 #include "../Files/CResourceManager.hpp"
+#include "../Files/FileSection.hpp"
 #include "../Stage/CSysBoxRegionManager.hpp"
 #include "../Event/CSysCameraRegionManager.hpp"
 #include "../Stage/CSysChallengeRegionManager.hpp"
@@ -533,22 +534,6 @@ struct StageDraw {
 	StageDraw *   next;   // 0x0C
 };
 
-// A chunk of the stage texture file: a list of sub chunks
-struct BinEntry {
-	DWORD offset; // from the chunk
-	DWORD next;   // offset of the next entry from the chunk
-	DWORD size;
-	DWORD unused_0x0C;
-};
-struct BinChunk {
-	DWORD        unused_0x00;
-	UINT         count;     // 0x04
-	DWORD        pad_0x08[2];
-	BinEntry first;     // 0x10
-};
-
-void __stdcall RelocateMotion(void * file);
-void __stdcall RelocateModel(void * table, void * models);
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
@@ -581,7 +566,7 @@ struct StageBin {
 	StageDraw * *     bucketTails[256]; // 0x42C
 	CModel *            backdropModels[10][5]; // 0x82C
 	void *                textures[10][5];   // 0x8F4
-	short *               backdropMotions[10][5];
+	struct Motion *       backdropMotions[10][5];
 	float                 backdropFrames[10][5];
 	void *                stageTBinBuf;      // 0xB4C
 	DWORD                 extraTextures[40];
@@ -599,8 +584,8 @@ struct StageBin {
 
 	BOOL IsGroupLoaded(int group);
 	void ReleaseGroup(int group);
-	void KeepBackdropMotions(void * stageTBinBuf);
-	void LoadExtraModels(void * stageTBinBuf);
+	void KeepBackdropMotions(FileSection * file);
+	void LoadExtraModels(FileSection * file);
 	void SetAnimGroup(int group);
 	StageVisuals * GetVisuals();
 	void SetKeyHandles();

@@ -91,8 +91,7 @@ LoadedSharedAnims * FileManager::GetLoadedSharedAnims(UINT id) {
 // the third the camera motions (relocated with RelocateCameraMotion).
 // The two blocks are stored in the record and read back into their locals: with `stats` and `tables` set first and
 // then stored, VC7 swaps the file and the section index between eax and ecx.
-void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
-	FileSection * file = (FileSection *)buf;
+void FileManager::ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		switch (i) {
@@ -117,7 +116,7 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 						break;
 					}
 					if (e->size != 0) {
-						void * data = (BYTE *)section + e->offset;
+						Motion * data = (Motion *)((BYTE *)section + e->offset);
 						RelocateMotion(data);
 						anims->motions[j] = data;
 					}
@@ -134,7 +133,7 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 						break;
 					}
 					if (e->size != 0) {
-						void * data = (BYTE *)section + e->offset + 8;
+						CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
 						RelocateCameraMotion(data);
 						anims->cameraMotions[j] = data;
 					}
@@ -168,8 +167,7 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 // sections as the animations file, kept at 0x640, 0x11C, 0x648 and 0x644 of the
 // record; the first and the fourth sections are laid out as in the animations
 // file. Written the way of ParseSharedAnims: the blocks are stored in the record and read back.
-void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
-	FileSection * file = (FileSection *)buf;
+void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		switch (i) {
@@ -194,7 +192,7 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 						break;
 					}
 					if (e->size != 0) {
-						void * data = (BYTE *)section + e->offset;
+						Motion * data = (Motion *)((BYTE *)section + e->offset);
 						RelocateMotion(data);
 						character->binMotions[j] = data;
 					}
@@ -211,7 +209,7 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 						break;
 					}
 					if (e->size != 0) {
-						void * data = (BYTE *)section + e->offset + 8;
+						CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
 						RelocateCameraMotion(data);
 						character->binCameraMotions[j] = data;
 					}
@@ -241,7 +239,7 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 
 // Address: 0x00031950
 // Status: matching
-// Quality: stand-in (the model's flags read through a volatile cast, to keep the read ahead of the test of j; single members indexed as arrays; a copy of this)
+// Quality: stand-in (the model's flags read through a volatile cast, to keep the read ahead of the test of j; single members indexed as arrays)
 // Builds the player from its .dat (D:\Media\Player\<name>.dat): ten sections.
 // Even sections copy their entries (0: 13 blocks at 0x50, 2: 0xB8, 4: 0xC0,
 // 6: ten at 0xC8) and the odd ones build a model from each entry over the copy
@@ -260,21 +258,16 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 // every plain form of that read into the branch (a flags local, assigned once or twice,
 // at function scope, a mask local, switch/goto/while forms of the test), so the read is
 // volatile; it also gives the ~8 clear ecx.
-// Case 7 reads the pending player through self, a copy of this: through this, VC7
-// forms the copy address as (pending + iv) + offset instead of the original's
-// (pending + offset) + iv.
-void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character) {
-	FileManager * self = this;
-	FileSection * root = (FileSection *)charDatBuf;
-	FileSectionEntry * entry = &root->first;
+void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character) {
+	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
 	UINT j;
-	if (root->count > 0) {
+	if (file->count > 0) {
 		do {
 			switch (i) {
 			case 0:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					void ** out;
@@ -297,7 +290,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 1:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					if (section->count > 0) {
@@ -307,7 +300,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							}
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								void * data = &sub->first;
+								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->models[j] = new CLayeredModel;
 								character->models[j]->flags &= ~2;
@@ -319,7 +312,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 									model->flags = flags & ~4;
 									character->models[j]->flags |= 4;
 								}
-								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 								character->models[j]->partTextures = (UINT *)character->partTextures[j];
 								character->models[j]->stage1Key = TextureKeyForKind(0);
 								character->models[j]->stage23Key = 0x102;
@@ -333,7 +326,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 2:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					void ** out;
@@ -356,7 +349,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 3:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					if (section->count > 0) {
@@ -366,12 +359,12 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							}
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								void * data = &sub->first;
+								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								(&character->gizaModel)[j] = new CGizaModel;
 								(&character->gizaModel)[j]->flags &= ~4;
 								(&character->gizaModel)[j]->flags |= 4;
-								(&character->gizaModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								(&character->gizaModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 								(&character->gizaModel)[j]->partTextures = (UINT *)(&character->gizaPartTextures)[j];
 								(&character->gizaModel)[j]->stage1Key = TextureKeyForKind(0);
 							}
@@ -383,7 +376,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 4:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					void ** out;
@@ -406,7 +399,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 5:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					if (section->count > 0) {
@@ -416,12 +409,12 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							}
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								void * data = &sub->first;
+								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								(&character->shadowModel)[j] = new CShadowModel;
 								(&character->shadowModel)[j]->flags &= ~2;
 								(&character->shadowModel)[j]->flags |= 2;
-								(&character->shadowModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								(&character->shadowModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 								(&character->shadowModel)[j]->partTextures = (UINT *)(&character->shadowPartTextures)[j];
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -432,7 +425,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 6:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					void ** out;
@@ -455,7 +448,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 7:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					if (section->count > 0) {
@@ -465,13 +458,13 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							}
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-								void * data = &sub->first;
+								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->clothModels[j] = new CLayeredModel;
 								character->clothModels[j]->flags &= ~2;
 								character->clothModels[j]->flags |= 2;
-								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
-								character->clothModels[j]->partTextures = (UINT *)self->pendingCharacter->clothPartTextures[j];
+								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
+								character->clothModels[j]->partTextures = (UINT *)this->pendingCharacter->clothPartTextures[j];
 								character->clothModels[j]->stage1Key = TextureKeyForKind(0);
 								character->clothModels[j]->stage23Key = 0x102;
 								character->clothModels[j]->drawMode = 5;
@@ -485,7 +478,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 8:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					if (section->count > 0) {
@@ -502,7 +495,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 				break;
 			case 9:
 				if (entry->size != 0) {
-					FileSection * section = (FileSection *)((BYTE *)root + entry->offset);
+					FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 					FileSectionEntry * e = &section->first;
 					j = 0;
 					DWORD * out;
@@ -523,9 +516,9 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 					}
 				}
 			}
-			entry = (FileSectionEntry *)((BYTE *)root + entry->next);
+			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 			i++;
-		} while (i < root->count);
+		} while (i < file->count);
 	}
 }
 
@@ -555,7 +548,7 @@ BOOL FileManager::readCurrentPlayer() {
 	}
 	case eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", animationsNames[g_PlayerSharedAnimsMap[this->characterId]]);
-		if (!this->BeginReadFromPath(pathBuf, &this->pendingSharedAnims->buf)) {
+		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingSharedAnims->buf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSESHAREDANIMS;
@@ -575,7 +568,7 @@ BOOL FileManager::readCurrentPlayer() {
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READBIN;
 	case eREADCURRENTPLAYERPROGRESS_READBIN:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", g_pczPlayerFileNameMap[this->characterId]);
-		if (!this->BeginReadFromPath(pathBuf, &this->pendingCharacter->binBuf)) {
+		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingCharacter->binBuf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEBIN;
@@ -595,7 +588,7 @@ BOOL FileManager::readCurrentPlayer() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParsePlayerDat(this->currentPlayerTempFileBuf, this->pendingCharacter);
+		this->ParsePlayerDat((FileSection *)this->currentPlayerTempFileBuf, this->pendingCharacter);
 		virtualFree(this->currentPlayerTempFileBuf);
 		this->currentPlayerTempFileBuf = NULL;
 		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READPCMN;
@@ -1005,7 +998,7 @@ BOOL FileManager::readPlayer() {
 	}
 	case eREADPLAYERPROGRESS_READSHAREDANIMS:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", animationsNames[g_PlayerSharedAnimsMap[this->characterId & 0xFF]]);
-		if (!this->BeginReadFromPath(pathBuf, &this->pendingSharedAnims->buf)) {
+		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingSharedAnims->buf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSESHAREDANIMS;
@@ -1025,7 +1018,7 @@ BOOL FileManager::readPlayer() {
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READBIN;
 	case eREADPLAYERPROGRESS_READBIN:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", g_pczPlayerFileNameMap[this->characterId & 0xFF]);
-		if (!this->BeginReadFromPath(pathBuf, &this->pendingCharacter->binBuf)) {
+		if (!this->BeginReadFromPath(pathBuf, (void **)&this->pendingCharacter->binBuf)) {
 			return FALSE;
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEBIN;
@@ -1045,7 +1038,7 @@ BOOL FileManager::readPlayer() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParsePlayerDat(this->currentPlayerTempFileBuf, this->pendingCharacter);
+		this->ParsePlayerDat((FileSection *)this->currentPlayerTempFileBuf, this->pendingCharacter);
 		VirtualFree(this->currentPlayerTempFileBuf, 0, MEM_RELEASE);
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READPCMN;
 	case eREADPLAYERPROGRESS_READPCMN:

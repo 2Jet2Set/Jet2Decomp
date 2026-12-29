@@ -105,23 +105,22 @@ void FileManager::freeProgress(UINT id) {
 // next = ...): VC7 then enters the loop by a jump over that copy, as the original does.
 // Advancing entry in the for increment or at the bottom reloads it there instead and
 // swaps the registers of i and this.
-void FileManager::BuildProgressModels(void * fileBuf) {
-	BYTE * file = (BYTE *)fileBuf;
-	FileSectionEntry * next = &((FileSection *)file)->first;
-	for (UINT i = 0; i < ((FileSection *)file)->count; i++) {
+void FileManager::BuildProgressModels(FileSection * file) {
+	FileSectionEntry * next = &file->first;
+	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * entry = next;
-		next = (FileSectionEntry *)(file + entry->next);
+		next = (FileSectionEntry *)((BYTE *)file + entry->next);
 		switch (i) {
 		case 0:
 		case 1:
 		case 2:
 			if (entry->size > 0) {
-				FileSectionEntry * data = &((FileSection *)(file + entry->offset))->first;
-				RelocateModel(file + entry->offset, data);
+				ModelNode * data = (ModelNode *)&((FileSection *)((BYTE *)file + entry->offset))->first;
+				RelocateModel((FileSection *)((BYTE *)file + entry->offset), data);
 				this->progressModels[i] = new CModel;
 				this->progressModels[i]->flags &= ~0x40;
 				this->progressModels[i]->flags |= 0x40;
-				this->progressModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				this->progressModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				this->progressModels[i]->flags &= ~1;
 				this->progressModels[i]->flags &= ~8;
 			} else {
@@ -131,8 +130,8 @@ void FileManager::BuildProgressModels(void * fileBuf) {
 		case 3: {
 			UINT size = entry->size;
 			if (size > 0) {
-				this->progressMotion = operator new(size);
-				memcpy(this->progressMotion, file + entry->offset, size);
+				this->progressMotion = (Motion *)operator new(size);
+				memcpy(this->progressMotion, (BYTE *)file + entry->offset, size);
 				RelocateMotion(this->progressMotion);
 			} else {
 				this->progressMotion = NULL;
@@ -153,7 +152,7 @@ BOOL FileManager::readProgress() {
 			return TRUE;
 		}
 		wsprintf(path, "A:\\Media\\Progress\\Progress.dat");
-		if (!this->BeginReadFromPath(path, &this->progressBuf)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->progressBuf)) {
 			return FALSE;
 		}
 		this->progressReadStatus = 1;

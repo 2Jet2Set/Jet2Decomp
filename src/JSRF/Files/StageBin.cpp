@@ -4,6 +4,8 @@ StageBin, CStageRegions, CTalkRegistry, 0x0006A1B0-0x0006C6E0.
 
 #include <string.h>
 #include "../Mission/RacePathManager.hpp"
+#include "../Hud/Timer.hpp"
+#include "MotionFile.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/CTextureSlots.hpp"
@@ -61,27 +63,26 @@ void StageBin::ReleaseGroup(int group) {
 // Address: 0x0006A300
 // Status: matching
 // Keeps the motions of the backdrop (five per group).
-void StageBin::KeepBackdropMotions(void * stageTBinBuf) {
-	this->stageTBinBuf = stageTBinBuf;
-	BinChunk * file = (BinChunk *)stageTBinBuf;
-	BinEntry * entry = &file->first;
+void StageBin::KeepBackdropMotions(FileSection * file) {
+	this->stageTBinBuf = file;
+	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		if (entry->size != 0) {
-			BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-			BinEntry * sub = &chunk->first;
+			FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+			FileSectionEntry * sub = &chunk->first;
 			for (UINT k = 0; k < chunk->count; k++) {
 				if (k >= 5) {
 					break;
 				}
 				if (sub->size != 0) {
-					BYTE * data = (BYTE *)chunk + sub->offset;
+					Motion * data = (Motion *)((BYTE *)chunk + sub->offset);
 					RelocateMotion(data);
-					this->backdropMotions[i][k] = (short *)data;
+					this->backdropMotions[i][k] = data;
 				}
-				sub = (BinEntry *)((BYTE *)chunk + sub->next);
+				sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 			}
 		}
-		entry = (BinEntry *)((BYTE *)file + entry->next);
+		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 	}
 }
 
@@ -91,38 +92,37 @@ void StageBin::KeepBackdropMotions(void * stageTBinBuf) {
 // inline, VC7 computes it in ecx/edx instead of eax.
 // Loads the stage's extra models: chunks 0-19 in pairs (textures, then the
 // models drawn with them), chunks 20-22 textures for g_textureSlots.
-void StageBin::LoadExtraModels(void * stageTBinBuf) {
-	BinChunk * file = (BinChunk *)stageTBinBuf;
-	BinEntry * entry = &file->first;
+void StageBin::LoadExtraModels(FileSection * file) {
+	FileSectionEntry * entry = &file->first;
 	UINT k;
 	for (UINT i = 0; i < file->count; i++) {
 		if (i < 20) {
 			UINT n = i >> 1;
 			if (i & 1) {
 				if (entry->size != 0) {
-					BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-					BinEntry * sub = &chunk->first;
+					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 5) {
 							break;
 						}
 						if (sub->size != 0) {
-							BYTE * data = (BYTE *)chunk + sub->offset;
-							RelocateModel(data, data + 0x10);
+							FileSection * data = (FileSection *)((BYTE *)chunk + sub->offset);
+							RelocateModel(data, (ModelNode *)&data->first);
 							this->backdropModels[n][k] = new CModel;
 							this->backdropModels[n][k]->flags &= ~2;
 							this->backdropModels[n][k]->flags &= ~8;
 							this->backdropModels[n][k]->flags |= 8;
-							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)(data + 0x10));
+							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)&data->first);
 							this->backdropModels[n][k]->partTextures = (UINT *)this->textures[n][k];
 							this->backdropModels[n][k]->drawMode = 0;
 						}
-						sub = (BinEntry *)((BYTE *)chunk + sub->next);
+						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 					}
 				}
 			} else if (entry->size != 0) {
-				BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-				BinEntry * sub = &chunk->first;
+				FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+				FileSectionEntry * sub = &chunk->first;
 				for (k = 0; k < chunk->count; k++) {
 					if (k >= 5) {
 						break;
@@ -132,15 +132,15 @@ void StageBin::LoadExtraModels(void * stageTBinBuf) {
 						this->textures[n][k] = texture;
 						memcpy(texture, (BYTE *)chunk + sub->offset, sub->size);
 					}
-					sub = (BinEntry *)((BYTE *)chunk + sub->next);
+					sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 				}
 			}
 		} else {
 			switch (i) {
 			case 22:
 				if (entry->size != 0) {
-					BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-					BinEntry * sub = &chunk->first;
+					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 10) {
 							break;
@@ -148,14 +148,14 @@ void StageBin::LoadExtraModels(void * stageTBinBuf) {
 						if (sub->size != 0) {
 							this->key101Handles[k] = g_textureSlots.ParseTexture((BYTE *)chunk + sub->offset);
 						}
-						sub = (BinEntry *)((BYTE *)chunk + sub->next);
+						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 					}
 				}
 				break;
 			case 21:
 				if (entry->size != 0) {
-					BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-					BinEntry * sub = &chunk->first;
+					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 10) {
 							break;
@@ -164,14 +164,14 @@ void StageBin::LoadExtraModels(void * stageTBinBuf) {
 							BYTE * data = (BYTE *)chunk + sub->offset;
 							this->key100Handles[k] = g_textureSlots.ParseTexture(data);
 						}
-						sub = (BinEntry *)((BYTE *)chunk + sub->next);
+						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 					}
 				}
 				break;
 			case 20:
 				if (entry->size != 0) {
-					BinChunk * chunk = (BinChunk *)((BYTE *)file + entry->offset);
-					BinEntry * sub = &chunk->first;
+					FileSection * chunk = (FileSection *)((BYTE *)file + entry->offset);
+					FileSectionEntry * sub = &chunk->first;
 					for (k = 0; k < chunk->count; k++) {
 						if (k >= 5) {
 							break;
@@ -181,13 +181,13 @@ void StageBin::LoadExtraModels(void * stageTBinBuf) {
 							this->extraTextures[this->extraTextureCount] = g_textureSlots.ParseTexture(data);
 							this->extraTextureCount++;
 						}
-						sub = (BinEntry *)((BYTE *)chunk + sub->next);
+						sub = (FileSectionEntry *)((BYTE *)chunk + sub->next);
 					}
 				}
 				break;
 			}
 		}
-		entry = (BinEntry *)((BYTE *)file + entry->next);
+		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 	}
 }
 
@@ -217,7 +217,7 @@ void StageBin::SetKeyHandles() {
 void StageBin::AdvanceBackdropMotions() {
 	for (UINT k = 0; k < 5; k++) {
 		if (this->backdropMotions[this->animGroup][k] != NULL) {
-			AdvanceMotionFrame((Motion *)this->backdropMotions[this->animGroup][k], &this->backdropFrames[this->animGroup][k], g_backdropMotionIncrements[k], FALSE);
+			AdvanceMotionFrame(this->backdropMotions[this->animGroup][k], &this->backdropFrames[this->animGroup][k], g_backdropMotionIncrements[k], FALSE);
 		}
 	}
 }
@@ -757,7 +757,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 			memcpy(this->models[model].textures, &record[4], record[4] * 4 + 4);
 			UINT * header = &record[textureCount + 5];
 			ModelNode * node = (ModelNode *)&record[textureCount + 9];
-			RelocateModel(header, node);
+			RelocateModel((FileSection *)header, node);
 			if (node->textures != NULL) {
 				node->textures->ambient = 0xFFFFFF;
 				node->textures->emissive = 0;
@@ -842,7 +842,7 @@ void StageBin::DrawStatic() {
 	UINT k;
 	for (k = 0; k < 5; k++) {
 		if (this->backdropModels[this->animGroup][k] != NULL) {
-			this->backdropModels[this->animGroup][k]->Draw((Motion *)this->backdropMotions[this->animGroup][k], this->backdropFrames[this->animGroup][k]);
+			this->backdropModels[this->animGroup][k]->Draw(this->backdropMotions[this->animGroup][k], this->backdropFrames[this->animGroup][k]);
 		}
 	}
 	PopMatrix();

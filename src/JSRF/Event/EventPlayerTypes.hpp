@@ -24,6 +24,8 @@ each actor needs and the update steps them.
 #include "../Player/Motion.hpp"
 #include "../Mission/CModel.hpp"
 
+struct CameraAnim;
+
 // The sound cues of an actor (0x24 bytes)
 struct EventCues {
 	UINT      count;
@@ -272,7 +274,7 @@ struct EventData {
 	struct PlayerModel * * secondLookModels;         // 0xC0, second slot
 	struct PlayerModel * * thirdLookModels;         // 0xC4, third slot
 	BYTE    pad_0xC8[0xD0 - 0xC8];
-	void ** sceneAnimations;         // 0xD0, by resource: the animation file
+	CameraAnim ** sceneAnimations;         // 0xD0, by resource: the animation file
 	BYTE    pad_0xD4[0xE8 - 0xD4];
 	UINT    lineCounts[5];      // by language: the number of lines of the subtitles
 	int *   lineCharacters[5]; // the character of each line (StepSubtitles reads the first of the five)

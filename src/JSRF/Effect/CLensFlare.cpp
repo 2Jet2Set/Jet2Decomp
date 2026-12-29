@@ -27,6 +27,7 @@ written once as an inline helper.
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 #include "../../MUSASHI/CMGameGL.hpp"
 #include "../Event/PlayerCamera.hpp"
@@ -38,10 +39,6 @@ UINT  getMissionFlags5Inverted();
 void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
-void __stdcall ReleaseMaterial(UINT handle);
-void __stdcall FreeAligned16(void * block);
-int __stdcall CreateMaterial(void * material);
-void * __stdcall AllocAligned16(UINT size);
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 extern const DWORD g_materialTextureOps[]; // texture stage 1 operations by material blend

@@ -60,23 +60,7 @@ struct CUncoveredPauseMenu : CDrawBase {
 	void ReadAllControllers();
 };
 
-// One entry of the demo file (0x1C bytes)
-struct DemoEntry {
-	UINT  frames;      // 0x00
-	DWORD globals[4];  // 0x04, globals 0x14D-0x150
-	void * cameraEntries;
-	DWORD cameraCount;
-};
-// The demo file (FileGet(eFILETYPE_TITLE or eFILETYPE_ENDING, 0, 1, 0))
-struct DemoFile {
-	UINT            count;        // 0x00
-	union {                       // 0x04: mission digits 3-4 in the low
-		DWORD       missionCode;     // byte, the chapter in the next
-		BYTE        bytes[4];
-	};
-	int             charIds[4];   // 0x08, character id + 1 of players 1-4
-	DemoEntry * entries;      // 0x18
-};
+struct CameraAnim;
 
 // Eye and target of the camera of a demo entry, with the two values that
 // follow them (the 0x20 bytes at CDemoCamera::eye)
@@ -86,37 +70,53 @@ struct DemoCameraPose {
 	DWORD     fov;        // passed to slot 0x7C of the graphics object
 	int       roll;     // for LookAt
 };
-// Animation of the camera of an entry (read by SampleCameraAnim)
-struct DemoCamKeys {
-	DWORD unused_0x00;
-	UINT  count;        // 0x04, number of frames
-};
 // One entry of the camera path (0x30 bytes), see CDemoCamera::Exec0Default
 struct DemoCamEntry {
 	UINT             frames;   // 0x00, frames to stay on this entry
 	UINT             flags;    // 0x04
 	UINT             mode;     // 0x08, below 4: attached to that player
-	DemoCamKeys * keys;    // 0x0C, animation of the camera, or NULL
-	D3DVECTOR        eye;      // 0x10
-	D3DVECTOR        target;   // 0x1C
-	DWORD            fov;              // 0x28
-	DWORD            roll;        // 0x2C
+	CameraAnim *     keys;     // 0x0C, animation of the camera, or NULL
+	DemoCameraPose   pose;     // 0x10
+};
+// One entry of a playdemo file (0x1C bytes). The pointers are offsets from the start of the file until
+// FileManager relocates them; the record of the input of a player lies behind its start.
+struct DemoEntry {
+	UINT                 frames;      // 0x00, how long the entry plays
+	struct PlayerStart * players[4];  // 0x04, globals 0x14D-0x150
+	DemoCamEntry *       cameras;     // 0x14
+	UINT                 cameraCount; // 0x18
+};
+// A playdemo file (A:\Media\Ending\playdemo01.dat, A:\Media\Title\playdemoNN.dat)
+struct DemoFile {
+	UINT      count;
+	DWORD     missionCode;   // 0x04, mission digits 3-4 in the low byte, the chapter in the next
+	int       charIds[4];    // 0x08, character id + 1 of players 1-4
+	DemoEntry entries[1];    // 0x18
+};
+// A playdemo file read by FileManager (FileGet(eFILETYPE_TITLE or eFILETYPE_ENDING, 0, 1, 0)): its header
+// and its relocated entries (0x20 bytes)
+struct LoadedDemo {
+	UINT        count;        // 0x00
+	union {                   // 0x04
+		DWORD   missionCode;
+		BYTE    bytes[4];
+	};
+	int         charIds[4];   // 0x08
+	DemoEntry * entries;      // 0x18
+	DemoFile *  file;         // 0x1C
 };
 
 // Camera of a demo entry (vtable 0x001CCE70, 0xD0 bytes)
 struct CDemoCamera : CDrawBase {
-	void *    entries;
+	DemoCamEntry * entries;
 	DWORD     entryCount;
 	DWORD     entry;
 	DWORD     entryFrame;
 	float     keyTime;     // position along the keys of the entry
 	BOOL      ready;     // set when the camera is ready
-	D3DVECTOR eye;     // eye
-	D3DVECTOR target;     // target
-	DWORD     fov;            // passed to slot 0x7C
-	int       roll;      // for LookAt
+	DemoCameraPose pose;
 
-	CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, void * entries, DWORD entryCount);
+	CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DemoCamEntry * entries, DWORD entryCount);
 	virtual ~CDemoCamera();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
@@ -127,7 +127,7 @@ struct CDemoCamera : CDrawBase {
 struct CPlayDemo : CActBase {
 	UINT           index;   // 0x44, current entry
 	UINT           timer;   // 0x48, frames left of the entry
-	DemoFile * file;    // 0x4C
+	LoadedDemo *   file;    // 0x4C
 	BOOL           first;   // 0x50
 	BOOL           loading; // 0x54
 	BOOL           waiting; // 0x58

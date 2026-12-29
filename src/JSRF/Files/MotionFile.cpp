@@ -3,80 +3,48 @@ The object after Timer: the order the compiler emits Timer in ends there.
 */
 
 #include <string.h>
+#include "MotionFile.hpp"
 #include "../Hud/Timer.hpp"
 #include "../Event/CFadeManager.hpp"
 #include "FileManager.hpp"
+#include "../Core/KeyframeAnimation.hpp" // CameraAnim
 #include "../Input/PadHost.hpp"
 
 extern UINT g_materialRefs[0x1000];
-// The keys of one bone of a RelocMotion (0x10 bytes): the three offsets follow the channels
-struct RelocBoneKeys {
-	DWORD unused_0x00;
-	DWORD offset[3];
-};
-
-// A motion relocated by RelocateMotion: the keys of its bones are at the offset in +4
-struct RelocMotion {
-	BYTE          unused_0x00;
-	BYTE          count;      // 0x01
-	WORD          unused_0x02;
-	RelocBoneKeys * entries;  // 0x04, an offset until relocated
-};
-
-// One part of a node (0x20 bytes); its last dword is an offset
-struct RelocEntry {
-	DWORD   pad_0x00[7];
-	DWORD   offset;   // 0x1C, -1 or 0xCDCDCDCD when unset
-};
-
-// One node of a model relocated by RelocateModel (0x80 bytes)
-struct RelocNode {
-	DWORD * header;   // its first and fifth dwords are offsets too
-	DWORD   textures;
-	DWORD   pad_0x08[22];
-	DWORD   child;
-	DWORD   sibling;
-	DWORD   pad_0x68[2];
-	RelocEntry * entries;   // entryCount entries of 0x20 bytes
-	UINT    entryCount;
-	DWORD   pad_0x78[2];
-};
 
 // Address: 0x0006E970
 // Status: matching
-// Turns the offsets of the nodes of a model (count at +4 of table) into
-// pointers; offsets -1 and 0xCDCDCDCD (unset) in the 0x20-byte parts become
-// null.
-void __stdcall RelocateModel(void * table, void * nodes) {
+// Turns the offsets of the nodes of a model (section->count of them) into pointers; the
+// offsets -1 and 0xCDCDCDCD (unset) of the spheres of the parts become null.
+void __stdcall RelocateModel(FileSection * section, ModelNode * nodes) {
 	DWORD base = (DWORD)nodes;
-	RelocNode * node = (RelocNode *)nodes;
-	FileSection * section = (FileSection *)table;
+	ModelNode * node = nodes;
 	for (UINT i = 0; i < section->count; node++, i++) {
-		if (node->header != NULL) {
-			DWORD * header = (DWORD *)((DWORD)node->header + base);
-			node->header = header;
-			header[0] += base;
-			header[4] += base;
+		if (node->model != NULL) {
+			MeshDescription * model = (MeshDescription *)((DWORD)node->model + base);
+			node->model = model;
+			model->vertices += base;
+			model->indices = (WORD *)((DWORD)model->indices + base);
 		}
-		if (node->textures != 0) {
-			node->textures += base;
+		if (node->textures != NULL) {
+			node->textures = (PackedMaterial *)((DWORD)node->textures + base);
 		}
-		if (node->child != 0) {
-			node->child += base;
+		if (node->child != NULL) {
+			node->child = (ModelNode *)((DWORD)node->child + base);
 		}
-		if (node->sibling != 0) {
-			node->sibling += base;
+		if (node->sibling != NULL) {
+			node->sibling = (ModelNode *)((DWORD)node->sibling + base);
 		}
-		if (node->entries != NULL) {
-			node->entries = (RelocEntry *)((DWORD)node->entries + base);
-			for (UINT j = 0; j < node->entryCount; j++) {
-				DWORD * offset = &node->entries[j].offset;
-				if (*offset == 0xFFFFFFFF) {
-					*offset = 0;
-				} else if (*offset == 0xCDCDCDCD) {
-					*offset = 0;
-				} else if (*offset != 0) {
-					*offset += base;
+		if (node->parts != NULL) {
+			node->parts = (ModelMeshPart *)((DWORD)node->parts + base);
+			for (UINT j = 0; j < node->partCount; j++) {
+				D3DVECTOR4 ** sphere = &node->parts[j].partSphere;
+				if (*sphere == (D3DVECTOR4 *)0xFFFFFFFF) {
+					*sphere = NULL;
+				} else if (*sphere == (D3DVECTOR4 *)0xCDCDCDCD) {
+					*sphere = NULL;
+				} else if (*sphere != NULL) {
+					*sphere = (D3DVECTOR4 *)((DWORD)*sphere + base);
 				}
 			}
 		}
@@ -85,17 +53,15 @@ void __stdcall RelocateModel(void * table, void * nodes) {
 
 // Address: 0x0006EA40
 // Status: matching
-// Relocates a motion: byte 1 counts the 16-byte records of its bones at the offset in +4;
-// each holds three offsets after its first dword.
-void __stdcall RelocateMotion(void * data) {
-	RelocMotion * file = (RelocMotion *)data;
-	DWORD base = (DWORD)file;
-	RelocBoneKeys * entry = (RelocBoneKeys *)((DWORD)file->entries + base);
-	file->entries = entry;
-	for (UINT i = 0; i < file->count; i++, entry++) {
-		entry->offset[0] += base;
-		entry->offset[1] += base;
-		entry->offset[2] += base;
+// Turns the offsets of the keys of a motion into pointers.
+void __stdcall RelocateMotion(Motion * motion) {
+	DWORD base = (DWORD)motion;
+	BoneKeys * keys = (BoneKeys *)((DWORD)motion->keys + base);
+	motion->keys = keys;
+	for (UINT i = 0; i < motion->bones; i++, keys++) {
+		keys->arrays.translation = (D3DVECTOR *)((DWORD)keys->arrays.translation + base);
+		keys->arrays.rotation = (AngleTriple *)((DWORD)keys->arrays.rotation + base);
+		keys->arrays.scale = (D3DVECTOR *)((DWORD)keys->arrays.scale + base);
 	}
 }
 
@@ -133,49 +99,29 @@ void __stdcall ReleaseMaterial(UINT handle) {
 	}
 }
 
-// A camera motion file (version 0x1C1 at +8): offset of a header
-struct MotionKey {
-	float position[3];
-	float z;         // negated on load
-};
-struct MotionHeader {
-	MotionKey * positionKeys; // 0x00
-	MotionKey * directionKeys; // 0x04
-	DWORD           rollKeys;    // offset
-	DWORD           fovKeys;     // offset
-	UINT            positionCount;   // 0x10
-	UINT            directionCount; // 0x14
-};
-struct MotionFile {
-	MotionHeader * header;
-	DWORD              unused_0x04;
-	short              version; // 0x08
-};
-
 // Address: 0x0006EB20
 // Status: matching
-// Relocates a camera motion file (version 0x1C1) and negates the z of its
-// positions and directions; other versions print a debug message ("only 4-parameter camera
+// Turns the offsets of the keys of a camera animation (version 0x1C1) into pointers and negates the z of its
+// positions and targets; other versions print a debug message ("only 4-parameter camera
 // motions are supported").
 // The keys pointer is relocated first in the source: relocated last, the loop
 // counter and the key pointer swap esi and edx.
-void __stdcall RelocateCameraMotion(void * data) {
-	MotionFile * file = (MotionFile *)data;
-	if (file->version == 0x1C1) {
-		DWORD base = (DWORD)file;
-		MotionHeader * header = (MotionHeader *)((DWORD)file->header + base);
-		file->header = header;
-		header->positionKeys = (MotionKey *)((DWORD)header->positionKeys + base);
-		header->directionKeys = (MotionKey *)((DWORD)header->directionKeys + base);
-		header->rollKeys += base;
-		header->fovKeys += base;
+void __stdcall RelocateCameraMotion(CameraAnim * anim) {
+	if (anim->version == 0x1C1) {
+		DWORD base = (DWORD)anim;
+		CameraPath * path = (CameraPath *)((DWORD)anim->path + base);
+		anim->path = path;
+		path->position = (CameraKeyVector *)((DWORD)path->position + base);
+		path->target = (CameraKeyVector *)((DWORD)path->target + base);
+		path->roll = (CameraKeyValue *)((DWORD)path->roll + base);
+		path->fov = (CameraKeyValue *)((DWORD)path->fov + base);
 		UINT i;
-		MotionKey * key;
-		for (i = 0, key = header->positionKeys; i < header->positionCount; i++, key++) {
-			key->z *= -1.0f;
+		CameraKeyVector * key;
+		for (i = 0, key = path->position; i < path->positionCount; i++, key++) {
+			key->value.z *= -1.0f;
 		}
-		for (i = 0, key = header->directionKeys; i < header->directionCount; i++, key++) {
-			key->z *= -1.0f;
+		for (i = 0, key = path->target; i < path->targetCount; i++, key++) {
+			key->value.z *= -1.0f;
 		}
 		return;
 	}

@@ -71,7 +71,7 @@ struct StageObjFile {
 	UINT          partTexturesCount; // 0x1C
 	CModel **   models;           // 0x20, .dat section 2 (their +0x60 is partTextures[i])
 	UINT          modelCount;     // 0x24
-	void **       motions;        // 0x28, .bin section 1, relocated by RelocateMotion
+	Motion **     motions;        // 0x28, .bin section 1, relocated by RelocateMotion
 	UINT          motionCount;    // 0x2C
 	void **       collisionTrees; // 0x30, .bin section 2, relocated by RelocateTree
 	UINT          collisionTreeCount; // 0x34
@@ -87,44 +87,9 @@ struct StageObjFile {
 	StageObjFile *  next;     // 0x5C
 };
 
-// A talk event (0xDC bytes, a list node of FileManager + 0x1584): the text of
-// a talk (D:\Media\Event\TalkEvent) in the language that was current when it
-// was read, with the camera animations of TalkCam.bin. The arrays of five are
-// indexed by language (eLANGUAGE); a talk has lines, a line has pages.
-struct TalkEventNode {
-	int            id;                 // 0x00
-	UINT           language;           // 0x04
-	DWORD          flags;              // 0x08
-	UINT           lineCounts[5];      // 0x0C
-	UINT *         lineCharacters[5];
-	UINT *         lineStyles[5];
-	UINT *         secondBoxFlags[5];
-	UINT *         pageCounts[5];      // 0x5C, by line: the number of pages
-	UINT *         lineWaits[5];
-	UINT **        pageFrames[5];      // 0x84, by line and page: the frames it stays
-	DWORD          charDelay;                 // 2 or 4 (Japanese)
-	DWORD          unused_0x9C;
-	DWORD          unused_0xA0;
-	char **        texts;              // 0xA4, the text of each line in the current language
-	void *         anims[4];           // 0xA8, the camera animations (TalkCam.bin)
-	void *         animInputs[4];      // 0xB8
-	DWORD          roll;
-	DWORD          readPending;
-	TalkEventNode * next;              // 0xD0
-	TalkEventNode * prev;              // 0xD4
-	void *         camFile;            // 0xD8, TalkCam.bin
-};
-
-// The mapping from talk event ids to files
-struct TalkEventMapping {
-	int    id;       // -1 ends the table
-	char * filename;
-	DWORD  roll;
-};
-extern TalkEventMapping talkEventMapping[301];
+#include "TalkEventFiles.hpp"
 extern char * g_grfFileNames[175];
 extern char * g_titleFileNames[6];
 extern char * logoFilenames[6];
-UINT getTalkEventMappingIndex(UINT id);
 
 #endif

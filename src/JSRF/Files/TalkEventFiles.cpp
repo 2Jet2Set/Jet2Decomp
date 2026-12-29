@@ -520,10 +520,10 @@ BOOL FileManager::readTalkEvent() {
 			for (int i = 0; i < 4; i++) {
 				FileSectionEntry * cur = entry;
 				entry += 2;
-				(*link)->anims[i] = (BYTE *)(entry + 1) + 8;
+				(*link)->anims[i] = (CameraAnim *)((BYTE *)(entry + 1) + 8);
 				RelocateCameraMotion((*link)->anims[i]);
 				FileSectionEntry * input = (FileSectionEntry *)((BYTE *)(*link)->camFile + entry->next + cur->offset);
-				(*link)->animInputs[i] = (BYTE *)(input + 1) + 8;
+				(*link)->animInputs[i] = (CameraBlock *)((BYTE *)(input + 1) + 8);
 				entry = (FileSectionEntry *)((BYTE *)(*link)->camFile + input->next + cur->offset);
 			}
 			this->talkEventState = 9;

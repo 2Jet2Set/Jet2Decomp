@@ -54,7 +54,7 @@ void CreateEffectModels(EffectRecord * records, FileSection * file) {
 	for (UINT i = 0; i < file->count; i++) {
 		FileSectionEntry * previous = entry;
 		entry += 2;
-		RelocateModel(entry - 1, entry);
+		RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 		for (EffectRecord * p = records; p != NULL; p = p->next) {
 			if (p->modelIndex == i) {
 				CModel * model = new CModel;

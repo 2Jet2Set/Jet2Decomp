@@ -54,23 +54,22 @@ void * FileManager::getTitle(UINT id, int kind, DWORD z) {
 // Makes the tables of the sections of the title .bin file: the first section
 // is the part textures of the models (a pointer or 0), the second the motions,
 // relocated by RelocateMotion.
-void FileManager::MakeTitleBinTables(void * fileBuf) {
-	FileSection * file = (FileSection *)fileBuf;
+void FileManager::MakeTitleBinTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
 	for (UINT section = 0; section < file->count; section++) {
-		FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)fileBuf + fileEntry->offset);
+		FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + fileEntry->offset);
 		FileSection * data = (FileSection *)entry;
 		entry++;
-		fileEntry = (FileSectionEntry *)((BYTE *)fileBuf + fileEntry->next);
+		fileEntry = (FileSectionEntry *)((BYTE *)file + fileEntry->next);
 		UINT i;
 		switch (section) {
 		case 1:
 			this->titleMotionCount = data->count;
 			if (this->titleMotionCount > 0) {
-				this->titleMotions = (void **)operator new(this->titleMotionCount * 4);
+				this->titleMotions = (Motion **)operator new(this->titleMotionCount * 4);
 				for (i = 0; i < this->titleMotionCount; i++) {
 					if (entry->size > 0) {
-						this->titleMotions[i] = (BYTE *)data + entry->offset;
+						this->titleMotions[i] = (Motion *)((BYTE *)data + entry->offset);
 						RelocateMotion(this->titleMotions[i]);
 					} else {
 						this->titleMotions[i] = NULL;
@@ -108,11 +107,10 @@ void FileManager::MakeTitleBinTables(void * fileBuf) {
 // variable is reused for the second section.
 // Makes the tables of the sections of the title .dat file: the textures
 // (0xFFFFFFFF when a section has no data) and the models.
-void FileManager::MakeTitleDatTables(void * fileBuf) {
-	FileSection * file = (FileSection *)fileBuf;
+void FileManager::MakeTitleDatTables(FileSection * file) {
 	FileSectionEntry * fileEntry = &file->first;
-	FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)fileBuf + fileEntry->offset);
-	FileSectionEntry * secondEntry = (FileSectionEntry *)((BYTE *)fileBuf + fileEntry->next);
+	FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + fileEntry->offset);
+	FileSectionEntry * secondEntry = (FileSectionEntry *)((BYTE *)file + fileEntry->next);
 	FileSection * section = (FileSection *)entry;
 	entry++;
 	UINT i = 0;
@@ -130,7 +128,7 @@ void FileManager::MakeTitleDatTables(void * fileBuf) {
 	} else {
 		this->titleTextures = NULL;
 	}
-	entry = (FileSectionEntry *)((BYTE *)fileBuf + secondEntry->offset);
+	entry = (FileSectionEntry *)((BYTE *)file + secondEntry->offset);
 	section = (FileSection *)entry;
 	entry++;
 	this->titleModelCount = section->count;
@@ -138,12 +136,12 @@ void FileManager::MakeTitleDatTables(void * fileBuf) {
 		this->titleModels = (CModel **)operator new(this->titleModelCount * 4);
 		for (i = 0; i < this->titleModelCount; i++) {
 			if (entry->size > 0) {
-				BYTE * data = (BYTE *)section + entry->offset + 0x10;
-				RelocateModel((BYTE *)section + entry->offset, data);
+				ModelNode * data = (ModelNode *)((BYTE *)section + entry->offset + 0x10);
+				RelocateModel((FileSection *)((BYTE *)section + entry->offset), data);
 				this->titleModels[i] = new CModel;
 				this->titleModels[i]->flags &= ~0x40;
 				this->titleModels[i]->flags |= 0x40;
-				this->titleModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				this->titleModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				this->titleModels[i]->flags &= ~1;
 				this->titleModels[i]->flags &= ~8;
 			} else {
@@ -161,27 +159,26 @@ void FileManager::MakeTitleDatTables(void * fileBuf) {
 // Keeps the header of the title playdemo file and relocates the pointers of
 // its entries (offsets from the start of the file); the same as KeepEndingPlayDemo
 // does for the ending.
-void FileManager::KeepTitlePlayDemo(void * fileBuf) {
-	UINT * demo = (UINT *)fileBuf;
-	this->playdemo.count = demo[0];
-	this->playdemo.chapterAndMission = demo[1];
-	this->playdemo.charId0 = demo[2];
-	this->playdemo.charId1 = demo[3];
-	this->playdemo.charId2 = demo[4];
-	this->playdemo.charId3 = demo[5];
-	this->playdemo.entries = (EndingEntry *)(demo + 6);
+void FileManager::KeepTitlePlayDemo(DemoFile * file) {
+	this->playdemo.count = file->count;
+	this->playdemo.missionCode = file->missionCode;
+	this->playdemo.charIds[0] = file->charIds[0];
+	this->playdemo.charIds[1] = file->charIds[1];
+	this->playdemo.charIds[2] = file->charIds[2];
+	this->playdemo.charIds[3] = file->charIds[3];
+	this->playdemo.entries = file->entries;
 	for (UINT i = 0; i < this->playdemo.count; i++) {
 		for (UINT k = 0; k < 4; k++) {
 			if (this->playdemo.entries[i].players[k] != NULL) {
-				this->playdemo.entries[i].players[k] = (EndingPlayer *)((BYTE *)this->playdemo.entries[i].players[k] + (UINT)demo);
-				this->playdemo.entries[i].players[k]->inputRecord = &this->playdemo.entries[i].players[k]->firstInput;
+				this->playdemo.entries[i].players[k] = (PlayerStart *)((BYTE *)this->playdemo.entries[i].players[k] + (UINT)file);
+				this->playdemo.entries[i].players[k]->inputRecord = (DWORD *)(this->playdemo.entries[i].players[k] + 1);
 			}
 		}
 		if (this->playdemo.entries[i].cameras != NULL) {
-			this->playdemo.entries[i].cameras = (EndingCamera *)((BYTE *)this->playdemo.entries[i].cameras + (UINT)demo);
+			this->playdemo.entries[i].cameras = (DemoCamEntry *)((BYTE *)this->playdemo.entries[i].cameras + (UINT)file);
 			for (UINT t = 0; t < this->playdemo.entries[i].cameraCount; t++) {
 				if (this->playdemo.entries[i].cameras[t].keys != NULL) {
-					this->playdemo.entries[i].cameras[t].keys = (BYTE *)this->playdemo.entries[i].cameras[t].keys + (UINT)demo;
+					this->playdemo.entries[i].cameras[t].keys = (CameraAnim *)((BYTE *)this->playdemo.entries[i].cameras[t].keys + (UINT)file);
 					RelocateCameraMotion(this->playdemo.entries[i].cameras[t].keys);
 				}
 			}
@@ -202,7 +199,7 @@ BOOL FileManager::readTitle() {
 			return TRUE;
 		}
 		wsprintf(path, "A:\\Media\\Title\\%s.dat", g_titleFileNames[g_Language.Get()]);
-		if (!this->BeginReadFromPath(path, &this->titleDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->titleDat)) {
 			return FALSE;
 		}
 		this->titleState = 1;
@@ -216,7 +213,7 @@ BOOL FileManager::readTitle() {
 		this->titleState = 2;
 	case 2:
 		wsprintf(path, "A:\\Media\\Title\\%s.bin", g_titleFileNames[g_Language.Get()]);
-		if (!this->BeginReadFromPath(path, &this->titleBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->titleBin)) {
 			return FALSE;
 		}
 		this->titleState = 3;
@@ -228,7 +225,7 @@ BOOL FileManager::readTitle() {
 		this->titleState = 4;
 	case 4:
 		wsprintf(path, "A:\\Media\\Title\\playdemo%02d.dat", g_lpActMan->GetGlobal((eGLOBAL)8));
-		if (!this->BeginReadFromPath(path, &this->playdemo.file)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->playdemo.file)) {
 			return FALSE;
 		}
 		this->titleState = 5;

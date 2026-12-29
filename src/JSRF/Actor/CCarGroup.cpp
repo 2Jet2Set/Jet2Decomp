@@ -5,6 +5,7 @@ the parent of the cars CTrackCar).
 
 #include "CCarGroup.hpp"
 #include "../Files/Files.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x000B3E10

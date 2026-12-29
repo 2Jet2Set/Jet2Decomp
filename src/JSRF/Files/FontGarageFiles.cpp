@@ -183,7 +183,7 @@ BOOL FileManager::readGarage() {
 	char datPath[256];
 	FileSection * section;
 	FileSectionEntry * entry;
-	void * data;
+	ModelNode * data;
 	UINT i;
 	eLANGUAGE language;
 	GarageRecord * obj;
@@ -246,14 +246,14 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->animations = (void **)operator new(section->count * 4);
+		reader.cur->animations = (Motion **)operator new(section->count * 4);
 		reader.state = 9;
 	case 9:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->animations[i] = (void *)entry->offset;
+					reader.cur->animations[i] = (Motion *)entry->offset;
 					RelocateMotion(reader.cur->animations[i]);
 				} else {
 					reader.cur->animations[i] = NULL;
@@ -371,8 +371,8 @@ BOOL FileManager::readGarage() {
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					data = (BYTE *)entry->offset + 0x10;
-					RelocateModel((void *)entry->offset, data);
+					data = (ModelNode *)(entry->offset + 0x10);
+					RelocateModel((FileSection *)entry->offset, data);
 					reader.cur->models[i] = new CModel;
 					switch (reader.cur->id) {
 					case 1:
@@ -393,7 +393,7 @@ BOOL FileManager::readGarage() {
 						}
 						break;
 					}
-					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 					reader.cur->models[i]->partTextures = (UINT *)reader.cur->partTextures[i];
 					if (reader.cur->id == 0) {
 						switch (i) {

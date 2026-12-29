@@ -153,12 +153,12 @@ BOOL FileManager::readMap() {
 		entry = &this->mapSection->first;
 		section = this->mapSection;
 		this->mapCurrentSection = section;
-		this->mapPending->motions = (void **)operator new(section->count * 4);
+		this->mapPending->motions = (Motion **)operator new(section->count * 4);
 		this->mapState = 9;
 	case 9:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				this->mapPending->motions[i] = (void *)entry->offset;
+				this->mapPending->motions[i] = (Motion *)entry->offset;
 				RelocateMotion(this->mapPending->motions[i]);
 			} else {
 				this->mapPending->motions[i] = NULL;
@@ -247,11 +247,11 @@ BOOL FileManager::readMap() {
 	case 0x15:
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				void * nodes = (void *)(entry->offset + 0x10);
-				RelocateModel((void *)entry->offset, nodes);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, nodes);
 				this->mapPending->models[i] = new CModel;
 				if (this->mapPending->id != 0) {
-					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)nodes);
+					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, nodes);
 				} else {
 					switch (i - 1) {
 					case 0: case 1: case 2: case 3: case 4: case 5: case 6:
@@ -261,7 +261,7 @@ BOOL FileManager::readMap() {
 						this->mapPending->models[i]->flags &= ~0x40;
 						this->mapPending->models[i]->flags |= 0x40;
 					}
-					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)nodes);
+					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, nodes);
 				}
 				this->mapPending->models[i]->partTextures = (UINT *)this->mapPending->partTextures[i];
 			} else {
@@ -423,7 +423,7 @@ BOOL FileManager::readStage1() {
 		this->stgBinLoadState = 3;
 	case 3:
 		if (!FinishRead()) break;
-		this->stagePending->stageBin->KeepBackdropMotions(this->stageFileBuf);
+		this->stagePending->stageBin->KeepBackdropMotions((FileSection *)this->stageFileBuf);
 		this->stageFileBuf = NULL; this->stgBinLoadState = 4;
 	case 4:
 		makeStagePath(path, "t.dat");
@@ -431,7 +431,7 @@ BOOL FileManager::readStage1() {
 		this->stgBinLoadState = 5;
 	case 5:
 		if (!FinishRead()) break;
-		this->stagePending->stageBin->LoadExtraModels(this->stageFileBuf);
+		this->stagePending->stageBin->LoadExtraModels((FileSection *)this->stageFileBuf);
 		VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
 		this->stgBinLoadState = 6;
 		this->stageNextModelSet = this->stagePending->stageBin->fileBuf->modelSetStarts[0];

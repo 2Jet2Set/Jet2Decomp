@@ -446,7 +446,7 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 	TranslateCoord(&origin->x);
 	memset(&in, 0, sizeof(in));
 	RotateY((int)(record->sceneAngle[index].y * (65536.0f / 360.0f)));
-	SampleCameraAnim(&in, (CameraAnim *)this->data->sceneAnimations[index],
+	SampleCameraAnim(&in, this->data->sceneAnimations[index],
 	             (float)record->sceneFrame[index] + ((float)frame - (float)record->sceneStart[index]) * record->sceneSpeed[index] * 0.5f,
 	             &result);
 	PopMatrix();

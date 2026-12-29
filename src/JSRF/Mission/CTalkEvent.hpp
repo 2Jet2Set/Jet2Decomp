@@ -10,32 +10,7 @@ Types of the object at 0x0006CEE0-0x0006DA7F: CTalkEvent, the action that plays 
 #include "../Player/CPlayer.hpp" // CPlayer, CameraBlock
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
-
-// Camera animation of a talk event (first dword unknown, then the frame count)
-struct TalkEventAnim {
-	DWORD headerUnused;
-	UINT  frameCount; // 0x04
-};
-
-// A loaded talk event file (FileGet(8, id)). The arrays of five are indexed
-// by language (it also selects the row of the names).
-struct TalkEventFile {
-	DWORD               headerUnused;
-	int                 language;         // 0x04
-	DWORD               flags;            // 0x08, bit 1: no text
-	UINT                lineCount[5];     // 0x0C
-	int *               lineCharacters[5]; // 0x20, the character of each line ([0] is used)
-	int *               lineStyles[5];    // 0x34, index into g_talkWindows per line
-	int *               secondBoxFlags[5];  // 0x48, per line: window 4 becomes 5
-	DWORD               lineUnused[10];   // 0x5C
-	int * *             lineDelays[5];    // 0x84, frames per line and part
-	DWORD               charDelay;        // 0x98, passed to ShowMessageWithResponses
-	DWORD               pairUnused[2];    // 0x9C
-	char * *            lineStrings;      // 0xA4, copied per line to the action
-	TalkEventAnim *     anims[4];         // 0xA8
-	CameraBlock *   animInputs[4];    // 0xB8
-	int                 roll;             // 0xC8, 1, 2 or 3: camera roll
-};
+#include "../Files/TalkEventFiles.hpp"
 
 #include "../Event/PlayerCamera.hpp"
 
@@ -55,16 +30,16 @@ struct CTalkEvent : CActBase {
 	DWORD               active;         // 0x50, 1
 	int *               responses;      // 0x54, the mission's yes/no responses, passed to ShowMessageWithResponses
 	int                 state;          // 0x58
-	TalkEventFile *     file;           // 0x5C
+	TalkEventNode *     file;           // 0x5C
 	UINT                count;          // 0x60, lines
-	char * *            lineStrings;    // 0x64, per line, from file->lineStrings
+	char * *            lineStrings;    // 0x64, per line, from file->texts
 	int                 line;           // 0x68
 	int                 part;           // 0x6C, part of the line
-	int *               lineCharacters; // 0x70, file->lineCharacters[0]
+	UINT *              lineCharacters; // 0x70, file->lineCharacters[0]
 	int                 delay;          // 0x74, frames left of the part
 	int                 startWait;      // 0x78, frames before the first line (30)
 	int                 endWait;        // 0x7C, frames after the last line (30)
-	TalkEventAnim *     anims[4];       // 0x80
+	CameraAnim *        anims[4];       // 0x80
 	CameraBlock *   animInputs[4];  // 0x90
 	D3DVECTOR           positionOffset; // 0xA0, camera position offset
 	D3DVECTOR           targetOffset;   // 0xAC, offset of the camera target
@@ -99,7 +74,6 @@ void TurnPage(int window);
 int  GetWindowState(int window);
 void ShowTextMessage(int window, int textId, UINT charDelay, char * str, int canSkip);
 void ShowMessageWithResponses(int window, int textId, UINT charDelay, char * str, BOOL canSkip, int * responses);
-UINT getTalkEventMappingIndex(UINT id);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 #endif

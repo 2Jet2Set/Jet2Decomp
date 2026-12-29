@@ -12,7 +12,8 @@ and by offset otherwise.
 #define FILEMANAGER_HPP
 
 #include "../Event/Action.hpp"
-#include "../Hud/Timer.hpp" // CModel, RelocateCameraMotion, RelocateModel, RelocateMotion
+#include "../Hud/Timer.hpp" // CModel
+#include "MotionFile.hpp"
 #include "CCacheBuilder.hpp" // SCacheTable
 #include "../Core/CBatchBuffer.hpp" // CBatchBuffer, BatchDrawRecord (after CLensFlare.hpp, see the note there)
 #include <xtl.h>
@@ -21,26 +22,7 @@ and by offset otherwise.
 #include "../Mission/CGizaModel.hpp"
 #include "../Mission/CMission.hpp" // MissionBin
 
-// File sections ///////////////////////////////////////////////////////////////
-
-// The Mark and Misc files are trees of sections. A section starts with a
-// header (the count at +4) and its first entry at +0x10; every entry holds the
-// offset of its data and the offset of the next entry, both from the start of
-// the section that holds the entry, and the size of the data (0: no data).
-// The loaders walk the entries and replace the offsets by pointers.
-struct FileSectionEntry {
-	UINT offset;  // 0x00
-	UINT next;    // 0x04
-	UINT size;    // 0x08
-	UINT unused_0x0C;
-};
-struct FileSection {
-	UINT             unused_0x00;
-	UINT             count; // 0x04
-	UINT             unused_0x08;
-	UINT             unused_0x0C;
-	FileSectionEntry first; // 0x10
-};
+struct EnemyModelFile;
 
 // Mission files ///////////////////////////////////////////////////////////////
 
@@ -88,7 +70,7 @@ int TextureKeyForKind(int kind);
 // The Misc table (0x114 bytes, FileManager::miscFiles), built by readMisc from
 // Misc.bin (the section offsets) and Misc.dat (the contents)
 struct MiscFiles {
-	void *       fileBuf;       // 0x00, Misc.bin, freed with the table
+	FileSection * fileBuf;       // 0x00, Misc.bin, freed with the table
 	DWORD        textureKeysFirst[3]; // 0x04, texture keys
 	DWORD        textures[10];  // 0x10, texture keys
 	UINT         textureCount;  // 0x38
@@ -98,8 +80,8 @@ struct MiscFiles {
 	CGizaModel * gizaModels[1];              // 0xD0
 	void *       shadowPartTextures; // 0xD4, the seventh section
 	CShadowModel * shadowModels[1];     // 0xD8
-	void *       motions[9];       // 0xDC, relocated by RelocateMotion
-	void *       cameraMotions[5];  // 0x100, relocated by RelocateCameraMotion
+	Motion *     motions[9];       // 0xDC, relocated by RelocateMotion
+	CameraAnim * cameraMotions[5];  // 0x100, relocated by RelocateCameraMotion
 };
 
 // FileManager /////////////////////////////////////////////////////////////////
@@ -113,7 +95,7 @@ struct PeopleRecord {
 	UINT          partTexturesCount; // 0x0C
 	DWORD *       textureKeys;   // 0x10, keys of the textures, -1 for none
 	UINT          textureCount;  // 0x14
-	void **       animations;    // 0x18, second section of the .bin, relocated
+	Motion **     animations;    // 0x18, second section of the .bin, relocated
 	UINT          animationCount; // 0x1C
 	void **       collisions;      // 0x20, third section of the .bin: collision trees of an enemy, motions of the people
 	UINT          collisionCount;   // 0x24
@@ -136,7 +118,6 @@ typedef void   (FileManager::*FileFreer)(UINT id);
 
 struct CarObject;
 struct CharIconRecord;
-struct EndingEntry;
 struct FileSection;
 struct FileSectionEntry;
 struct GarageRecord;
@@ -148,19 +129,6 @@ struct SprNormFiles;
 struct StageObjFile;
 struct StagePtrs;
 struct TalkEventNode;
-
-// The header of the playdemo file of the title, kept as that of the ending
-// (EndingReader, below) is
-struct PlaydemoFiles {
-	UINT   count;               // 0x177C
-	DWORD  chapterAndMission;
-	DWORD  charId0;
-	DWORD  charId1;
-	DWORD  charId2;
-	DWORD  charId3;
-	EndingEntry * entries; // 0x1794
-	void * file;                // 0x1798, playdemoNN.dat
-};
 
 // FileManager + 0x6F8: the enemy being read
 struct EnemyReader {
@@ -225,16 +193,12 @@ struct GarageReader {
 // FileManager + 0x179C: the ending files (A:\Media\Ending\playdemo01.dat and
 // tex_<language>.dat)
 struct EndingReader {
-	void * texFile;       // 0x179C, tex_xxx.dat, freed after MakeEndingTextures
+	FileSection * texFile;       // 0x179C, tex_xxx.dat, freed after MakeEndingTextures
 	DWORD  textures[5];   // 0x17A0, the texture handles of tex_xxx.dat
 	BOOL   read;          // 0x17B4
 	UINT   state;         // 0x17B8
 	DWORD  unused_0x17BC;
-	UINT   count;         // 0x17C0, the header of playdemo01.dat
-	DWORD  chapterAndMission; // 0x17C4
-	int    charIds[4];    // 0x17C8
-	EndingEntry * entries; // 0x17D8
-	void * file;          // 0x17DC, playdemo01.dat
+	LoadedDemo demo;      // 0x17C0, playdemo01.dat
 };
 
 struct FileManager : CActBase {
@@ -291,7 +255,7 @@ struct FileManager : CActBase {
 	PeopleRecord    peopleRecords[1];                 // 0x708, indexed by the people id
 	UINT                     peopleId;                     // 0x738
 	UINT                     peopleState;                  // 0x73C, read state
-	void *                   peopleFile;                   // 0x740, the .dat
+	FileSection *            peopleFile;                   // 0x740, the .dat
 	void *                   peopleSound;                  // 0x744, the sound effect file
 	EventState eventState; // 0x748
 	void * eventFileBuf; // 0x750
@@ -309,7 +273,7 @@ struct FileManager : CActBase {
 	MiscFiles *          miscFiles;                   // the Misc files loaded
 	MiscFiles *          miscFilesLoading;                   // the Misc files being loaded
 	UINT                     miscReadState;                   // read state
-	void *                   miscDat;                   // Misc.dat
+	FileSection *            miscDat;                   // Misc.dat
 	FontReader fonts; // 0x1598
 	StageObjFile * stageObjList; // 0x15C8
 	StageObjFile ** stageObjTail; // 0x15CC
@@ -328,7 +292,7 @@ struct FileManager : CActBase {
 	SprNormFiles * sprNormPending; // 0x1600
 	UINT sprNormReadState; // 0x1604
 	BYTE pad_0x1608[0x160C - 0x1608];
-	void * sprNormFileBuf; // 0x160C
+	FileSection * sprNormFileBuf; // 0x160C
 	FileSection * sprNormSection; // 0x1610, the section being built
 	FileSectionEntry * sprNormNextSection; // 0x1614, its entry in the file
 	BOOL sprNormReadPending; // 0x1618
@@ -340,7 +304,7 @@ struct FileManager : CActBase {
 	UINT iconId; // 0x1664, the icon asked for; the player index while reading the current players
 	UINT iconReadState; // 0x1668
 	DWORD unused_0x166C;   // 0x166C
-	void * iconFileBuf; // 0x1670, D:\Media\Disp\charicon\charNN.dat
+	FileSection * iconFileBuf; // 0x1670, D:\Media\Disp\charicon\charNN.dat
 	FileSection * iconSection; // 0x1674, the section being built
 	FileSectionEntry * iconNextSection; // 0x1678, its entry in the file
 	BOOL iconReadPending; // 0x167C
@@ -368,40 +332,40 @@ struct FileManager : CActBase {
 	UINT titlePartTexturesCount; // 0x1758
 	DWORD * titleTextures; // 0x175C, .dat section 0
 	UINT titleTextureCount; // 0x1760
-	void ** titleMotions; // 0x1764, .bin section 1, relocated by RelocateMotion
+	Motion ** titleMotions; // 0x1764, .bin section 1, relocated by RelocateMotion
 	UINT titleMotionCount; // 0x1768
-	void * titleBin; // 0x176C
+	FileSection * titleBin; // 0x176C
 	BOOL titleLoaded; // 0x1770
 	UINT titleState; // 0x1774
-	void * titleDat; // 0x1778
-	PlaydemoFiles playdemo; // 0x177C
+	FileSection * titleDat; // 0x1778
+	LoadedDemo playdemo; // 0x177C, playdemoNN.dat
 	EndingReader ending; // 0x179C
 	DWORD logoTextures[2]; // 0x17E0
 	UINT logoTexCount; // 0x17E8
 	UINT logoState; // 0x17EC
-	void * logoFile; // 0x17F0
+	FileSection * logoFile; // 0x17F0
 	CModel * progressModels[3];    // 0x17F4, built from the first three sections of Progress.dat
-	void * progressMotion; // 0x1800, the fourth section
+	Motion * progressMotion; // 0x1800, the fourth section
 	BOOL progressRead; // 0x1804
 	UINT progressReadStatus; // 0x1808
-	void * progressBuf; // 0x180C, A:\Media\Progress\Progress.dat
+	FileSection * progressBuf; // 0x180C, A:\Media\Progress\Progress.dat
 	DWORD                    markFiles[9];                           // 0x1810, zeroed with the 7 members after it
-	void *                   listBin;                      // 0x1834, A:\Media\Mark\List_xxx.bin
-	void *                   modelBin;                     // 0x1838
-	void *                   wallBin;                      // 0x183C
-	void *                   keyboard1Bin;                 // 0x1840
-	void *                   keyboard2Bin;                 // 0x1844
-	void *                   font1Bin;                     // 0x1848
+	FileSection *            listBin;                      // 0x1834, A:\Media\Mark\List_xxx.bin
+	FileSection *            modelBin;                     // 0x1838
+	FileSection *            wallBin;                      // 0x183C
+	FileSection *            keyboard1Bin;                 // 0x1840
+	FileSection *            keyboard2Bin;                 // 0x1844
+	FileSection *            font1Bin;                     // 0x1848
 	BOOL                     markRead;                     // 0x184C
 	UINT                     markReadState;                // 0x1850
-	void *                   listDat;                      // 0x1854
-	void *                   modelDat;                     // 0x1858
-	void *                   wallDat;                      // 0x185C
-	void *                   keyboard1Dat;                 // 0x1860
-	void *                   font1Dat;                     // 0x1864
-	void *                   texDat;                       // 0x1868
-	void *                   motionDat;                    // 0x186C
-	void *                   cameraDat;                    // 0x1870
+	FileSection *            listDat;                      // 0x1854
+	FileSection *            modelDat;                     // 0x1858
+	FileSection *            wallDat;                      // 0x185C
+	FileSection *            keyboard1Dat;                 // 0x1860
+	FileSection *            font1Dat;                     // 0x1864
+	FileSection *            texDat;                       // 0x1868
+	FileSection *            motionDat;                    // 0x186C
+	FileSection *            cameraDat;                    // 0x1870
 	void * markTexFile; // 0x1874
 	BOOL markTexLoaded; // 0x1878
 	UINT markTexIndex; // 0x187C
@@ -487,15 +451,15 @@ struct FileManager : CActBase {
 	BOOL initEnding(UINT id);
 	BOOL checkEnding(UINT id);
 	void * getEnding(UINT id, UINT y, UINT z);
-	void MakeEndingTextures(void * file);
-	void KeepEndingPlayDemo(void * file);
+	void MakeEndingTextures(FileSection * file);
+	void KeepEndingPlayDemo(DemoFile * file);
 	BOOL readEnding();
 	void freeEnding(UINT id);
 	BOOL initEnemy(UINT id);
 	BOOL checkEnemy(UINT id);
 	void * getEnemy(UINT id, UINT y, UINT z);
-	void ParseEnemyBin(void * file);
-	void ParseEnemyDat(void * file);
+	void ParseEnemyBin(FileSection * file);
+	void ParseEnemyDat(EnemyModelFile * file);
 
 	// Loaders of the Mark files (called by readMark with the file; the first
 	// seven are in front of this object). They do not read this.
@@ -512,13 +476,13 @@ struct FileManager : CActBase {
 	BOOL initMark(UINT id);
 	BOOL checkMark(UINT id);
 	void * getMark(UINT id, UINT y, UINT z);
-	void BuildListModels(void * file);
-	void SetListBins(void * file);
-	void BuildModels(void * file);
-	void SetModelBins(void * file);
-	void BuildWallModels(void * file);
-	void SetWallBins(void * file);
-	void BuildKeyboard1Models(void * file);
+	void BuildListModels(FileSection * file);
+	void SetListBins(FileSection * file);
+	void BuildModels(FileSection * file);
+	void SetModelBins(FileSection * file);
+	void BuildWallModels(FileSection * file);
+	void SetWallBins(FileSection * file);
+	void BuildKeyboard1Models(FileSection * file);
 	void SetKeyboard1Bins(FileSection * file);
 	void SetKeyboard2Bins(FileSection * file);
 	void BuildFont1Models(FileSection * file);
@@ -560,9 +524,9 @@ struct FileManager : CActBase {
 	BOOL initPlayer(UINT id);
 	BOOL checkPlayer(UINT id);
 	LoadedSharedAnims * GetLoadedSharedAnims(UINT id);
-	void ParseSharedAnims(void * file, LoadedSharedAnims * anims);
-	void ParsePlayerBin(void * file, LoadedCharacter * character);
-	void ParsePlayerDat(void * charDatBuf, LoadedCharacter * character);
+	void ParseSharedAnims(FileSection * file, LoadedSharedAnims * anims);
+	void ParsePlayerBin(FileSection * file, LoadedCharacter * character);
+	void ParsePlayerDat(FileSection * file, LoadedCharacter * character);
 	BOOL readCurrentPlayer();
 	void * getCurrentPlayer(UINT id, UINT y, UINT z);
 	void freeCurrentPlayer(UINT id);
@@ -581,7 +545,7 @@ struct FileManager : CActBase {
 	BOOL checkProgress(UINT id);
 	void * getProgress(UINT id, UINT y, UINT z);
 	void freeProgress(UINT id);
-	void BuildProgressModels(void * fileBuf);
+	void BuildProgressModels(FileSection * file);
 	BOOL readProgress();
 	BOOL initCharIcon(UINT id);
 	BOOL checkCharIcon(UINT id);
@@ -692,16 +656,16 @@ struct FileManager : CActBase {
 	BOOL initTitle(DWORD id);
 	DWORD checkTitle(DWORD id);
 	void * getTitle(UINT id, int kind, DWORD z);
-	void MakeTitleBinTables(void * fileBuf);
-	void MakeTitleDatTables(void * fileBuf);
-	void KeepTitlePlayDemo(void * fileBuf);
+	void MakeTitleBinTables(FileSection * file);
+	void MakeTitleDatTables(FileSection * file);
+	void KeepTitlePlayDemo(DemoFile * file);
 	BOOL readTitle();
 	void freeTitle(DWORD id);
 	BOOL initLogo(DWORD id);
 	BOOL checkLogo(DWORD id);
 	void * getLogo(UINT id, DWORD y, DWORD z);
 	void freeLogo(DWORD id);
-	void MakeLogoTextures(void * logoBuf);
+	void MakeLogoTextures(FileSection * file);
 	BOOL readLogo();
 };
 

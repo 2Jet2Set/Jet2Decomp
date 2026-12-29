@@ -162,10 +162,10 @@ BOOL FileManager::readCharIcon() {
 	case 8:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				void * node = (void *)(entry->offset + 0x10);
-				RelocateModel((void *)entry->offset, node);
+				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
-				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)node);
+				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
@@ -198,15 +198,15 @@ BOOL FileManager::readCharIcon() {
 		this->pendingIcon->id = this->iconId;
 		this->pendingIcon->current = FALSE;
 		wsprintf(path, "D:\\Media\\Disp\\charicon\\char%02d.dat", this->pendingIcon->id);
-		if (this->BeginReadFromPath(path, &this->iconFileBuf)) {
+		if (this->BeginReadFromPath(path, (void **)&this->iconFileBuf)) {
 			this->iconReadState = 0xB;
 		}
 		break;
 	}
 	case 0xB:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->iconFileBuf);
-			this->iconNextSection = &((FileSection *)this->iconFileBuf)->first;
+			RelocateSection(this->iconFileBuf);
+			this->iconNextSection = &(this->iconFileBuf)->first;
 			this->iconReadState = 0;
 		}
 		break;
@@ -348,10 +348,10 @@ BOOL FileManager::readCurrentCharIcon() {
 	case 8:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				void * node = (void *)(entry->offset + 0x10);
-				RelocateModel((void *)entry->offset, node);
+				ModelNode * node = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, node);
 				this->pendingIcon->models[j] = new CModel;
-				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)node);
+				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
@@ -372,8 +372,8 @@ BOOL FileManager::readCurrentCharIcon() {
 		break;
 	case 0xC:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->iconFileBuf);
-			this->iconNextSection = &((FileSection *)this->iconFileBuf)->first;
+			RelocateSection(this->iconFileBuf);
+			this->iconNextSection = &(this->iconFileBuf)->first;
 			this->iconReadState = 0;
 		}
 		break;
@@ -388,7 +388,7 @@ BOOL FileManager::readCurrentCharIcon() {
 					this->pendingIcon->id = icon;
 					this->pendingIcon->current = TRUE;
 					wsprintf(path, "D:\\Media\\Disp\\charicon\\char%02d.dat", this->pendingIcon->id);
-					if (this->BeginReadFromPath(path, &this->iconFileBuf)) {
+					if (this->BeginReadFromPath(path, (void **)&this->iconFileBuf)) {
 						this->iconReadState = 0xC;
 					}
 					break;
@@ -558,14 +558,14 @@ BOOL FileManager::readSprNorm() {
 		default:
 			strcpy(binPath, "D:\\Media\\Disp\\SprNorm.bin");
 		}
-		if (this->BeginReadFromPath(binPath, &this->sprNormFileBuf)) {
+		if (this->BeginReadFromPath(binPath, (void **)&this->sprNormFileBuf)) {
 			this->sprNormReadState = 2;
 		}
 		break;
 	case 2:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->sprNormFileBuf);
-			this->sprNormNextSection = &((FileSection *)this->sprNormFileBuf)->first;
+			RelocateSection(this->sprNormFileBuf);
+			this->sprNormNextSection = &(this->sprNormFileBuf)->first;
 			this->sprNormReadState = 4;
 		}
 		break;
@@ -599,12 +599,12 @@ BOOL FileManager::readSprNorm() {
 		RelocateSection(this->sprNormSection);
 		entry = &this->sprNormSection->first;
 		section = this->sprNormSection;
-		this->sprNormPending->motions = (void **)operator new(section->count << 2);
+		this->sprNormPending->motions = (Motion **)operator new(section->count << 2);
 		this->sprNormReadState = 9;
 	case 9:
 		for (UINT j = 0; j < section->count; j++) {
 			if (entry->size != 0) {
-				this->sprNormPending->motions[j] = (void *)entry->offset;
+				this->sprNormPending->motions[j] = (Motion *)entry->offset;
 				RelocateMotion(this->sprNormPending->motions[j]);
 			} else {
 				this->sprNormPending->motions[j] = NULL;
@@ -635,14 +635,14 @@ BOOL FileManager::readSprNorm() {
 		default:
 			strcpy(datPath, "D:\\Media\\Disp\\SprNorm.dat");
 		}
-		if (this->BeginReadFromPath(datPath, &this->sprNormFileBuf)) {
+		if (this->BeginReadFromPath(datPath, (void **)&this->sprNormFileBuf)) {
 			this->sprNormReadState = 0xB;
 		}
 		break;
 	case 0xB:
 		if (this->FinishRead()) {
-			RelocateSection((FileSection *)this->sprNormFileBuf);
-			this->sprNormNextSection = &((FileSection *)this->sprNormFileBuf)->first;
+			RelocateSection(this->sprNormFileBuf);
+			this->sprNormNextSection = &(this->sprNormFileBuf)->first;
 			this->sprNormReadState = 0xD;
 		}
 		break;
@@ -689,8 +689,8 @@ BOOL FileManager::readSprNorm() {
 		g_drawFactory->CreateEntryList(total, 0, (CBufferEntryList **)&this->sprNormPending->entryList);
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
-				void * nodes = (void *)(entry->offset + 0x10);
-				RelocateModel((void *)entry->offset, nodes);
+				ModelNode * nodes = (ModelNode *)(entry->offset + 0x10);
+				RelocateModel((FileSection *)entry->offset, nodes);
 				this->sprNormPending->models[i] = new CModel;
 				switch (i) {
 				case 5: case 6: case 7: case 8: case 9: case 0xB:
@@ -721,7 +721,7 @@ BOOL FileManager::readSprNorm() {
 					this->sprNormPending->models[i]->flags |= 2;
 					this->sprNormPending->models[i]->shaderIndex = 3;
 				}
-				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, (ModelNode *)nodes);
+				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, nodes);
 				this->sprNormPending->models[i]->partTextures = (UINT *)this->sprNormPending->partTextures[i];
 				switch (i) {
 				case 0: case 2: case 3: case 4: case 0xEE: case 0xF0:

@@ -13,7 +13,7 @@ struct MapRecord {
 	UINT partTexturesCount;
 	CModel ** models;
 	UINT modelCount;
-	void ** motions;
+	Motion ** motions;
 	UINT motionCount;
 	void ** tables;
 	UINT tableCount;

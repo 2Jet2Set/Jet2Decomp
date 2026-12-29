@@ -11,6 +11,7 @@ the curve, 8 floats per player and camera count; read, not written, here).
 
 #include "CFlyingModel.hpp"
 #include "../Files/Files.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../Player/CPlayer.hpp"
 #include "../Event/PlayerCamera.hpp"
 

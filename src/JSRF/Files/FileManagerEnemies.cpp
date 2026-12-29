@@ -97,12 +97,12 @@ void * FileManager::getEnemy(UINT id, UINT y, UINT z) {
 // Reads the sections of the enemy's .bin file (sections of the file at 0, 1 and 2) into
 // its record: the first section's entries are kept as they are, those of the second are
 // relocated by RelocateMotion, the third's by the collision manager.
-void FileManager::ParseEnemyBin(void * file) {
+void FileManager::ParseEnemyBin(FileSection * file) {
 	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+	FileSectionEntry * entry = &file->first;
 	UINT n = 0;
 	UINT count;
-	if (((FileSection *)file)->count > 0) {
+	if (file->count > 0) {
 		do {
 			FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + entry->offset);
 			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
@@ -147,10 +147,10 @@ void FileManager::ParseEnemyBin(void * file) {
 				count = section->count;
 				record->animationCount = count;
 				if (count > 0) {
-					record->animations = (void **)operator new(count << 2);
+					record->animations = (Motion **)operator new(count << 2);
 					for (UINT k = 0; k < record->animationCount; k++) {
 						if (item->size > 0) {
-							record->animations[k] = (BYTE *)section + item->offset;
+							record->animations[k] = (Motion *)((BYTE *)section + item->offset);
 							RelocateMotion(record->animations[k]);
 						} else {
 							record->animations[k] = NULL;
@@ -163,7 +163,7 @@ void FileManager::ParseEnemyBin(void * file) {
 				break;
 			}
 			n++;
-		} while (n < ((FileSection *)file)->count);
+		} while (n < file->count);
 	}
 }
 
@@ -180,15 +180,14 @@ void FileManager::ParseEnemyBin(void * file) {
 // class of each model follows the flags of the enemy (modelFlags): the skinned model
 // (8), the larger model (0x10), the two shader models (0x40 and 0x2000) or the plain
 // CModel, and the flags set what they draw.
-void FileManager::ParseEnemyDat(void * file) {
-	EnemyModelFile * header = (EnemyModelFile *)file;
-	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + header->texturesOffset);
+void FileManager::ParseEnemyDat(EnemyModelFile * file) {
+	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + file->texturesOffset);
 	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
 	UINT i;
 	BYTE * section = (BYTE *)item++;
 	UINT f;
 	UINT count = ((FileSection *)section)->count;
-	UINT * modelsOffset = (UINT *)((BYTE *)file + header->modelsOffsetOffset);
+	UINT * modelsOffset = (UINT *)((BYTE *)file + file->modelsOffsetOffset);
 	record->textureCount = count;
 	if (count > 0) {
 		record->textureKeys = new DWORD[count];
@@ -213,17 +212,17 @@ void FileManager::ParseEnemyDat(void * file) {
 		if (record->modelCount > 0) {
 			do {
 				if (item->size > 0) {
-					void * data = section + item->offset + 0x10;
-					RelocateModel(section + item->offset, data);
+					ModelNode * data = (ModelNode *)(section + item->offset + 0x10);
+					RelocateModel((FileSection *)(section + item->offset), data);
 					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
 						CShadowModel * skin = new CShadowModel;
 						skin->flags &= ~2;
 						skin->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
-						skin->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						skin->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i] = skin;
 					} else if ((this->enemyReader.modelFlags[i] & 0x10) != 0) {
 						CGizaModel * big = new CGizaModel;
-						big->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						big->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i] = big;
 					} else if ((this->enemyReader.modelFlags[i] & 0x40) != 0) {
 						CLayeredModel * shaded = new CLayeredModel;
@@ -236,7 +235,7 @@ void FileManager::ParseEnemyDat(void * file) {
 							f = f >> 8 & 1 | 2;
 						}
 						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
 						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
 						shaded->stage23Key = 0x102;
 						record->models[i] = shaded;
@@ -251,7 +250,7 @@ void FileManager::ParseEnemyDat(void * file) {
 							f = f >> 8 & 1 | 2;
 						}
 						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
 						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
 						shaded->stage2Key = 0x102;
 						record->models[i] = shaded;
@@ -272,7 +271,7 @@ void FileManager::ParseEnemyDat(void * file) {
 						record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 9 & 0x40;
 						record->models[i]->flags &= ~0x10;
 						record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 2) << 3;
-						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
 					}
 					record->models[i]->flags &= ~0x80;
@@ -376,7 +375,7 @@ BOOL FileManager::readEnemy() {
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyDat(reader.file);
+		this->ParseEnemyDat((EnemyModelFile *)reader.file);
 		virtualFree(reader.file);
 		reader.file = NULL;
 		reader.state = 8;
@@ -390,7 +389,7 @@ BOOL FileManager::readEnemy() {
 		if (!this->FinishRead()) {
 			break;
 		}
-		this->ParseEnemyBin(record->record.file);
+		this->ParseEnemyBin((FileSection *)record->record.file);
 		reader.state = 10;
 	case 10:
 		for (UINT i = 0; i < record->record.modelCount; i++) {

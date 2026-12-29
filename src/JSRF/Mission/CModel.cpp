@@ -25,6 +25,7 @@ written once as a inline helper.
 #include <string.h>
 #include "../Effect/CLensFlare.hpp"
 #include "../Files/SaveData.hpp"
+#include "../Files/MotionFile.hpp"
 #include "../../MUSASHI/MMath.hpp"
 #include "../Effect/LightStack.hpp"
 #include "../CMusashi.hpp"
@@ -39,10 +40,6 @@ UINT  getMissionFlags5Inverted();
 void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
-void __stdcall ReleaseMaterial(UINT handle);
-void __stdcall FreeAligned16(void * block);
-int __stdcall CreateMaterial(void * material);
-void * __stdcall AllocAligned16(UINT size);
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 extern const DWORD g_materialTextureOps[]; // texture stage 1 operations by material blend
@@ -516,7 +513,7 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 			if (part->partSphere != NULL) {
 				D3DVECTOR4 * copy = (D3DVECTOR4 *)operator new(sizeof(D3DVECTOR4));
 				mesh->parts[i].partSphere = copy;
-				*copy = *(D3DVECTOR4 *)part->partSphere;
+				*copy = *part->partSphere;
 			}
 		}
 	} else {

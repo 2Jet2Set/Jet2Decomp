@@ -4,6 +4,7 @@ The object after Timer: the order the compiler emits Timer in ends there.
 
 #include <string.h>
 #include "../Hud/Timer.hpp"
+#include "../Player/Motion.hpp"
 #include "../Files/Language.hpp"
 
 // Address: 0x0018AF90

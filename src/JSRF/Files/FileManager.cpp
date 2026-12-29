@@ -576,18 +576,17 @@ void * FileManager::getMark(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002E1C0
 // Status: matching
-void FileManager::BuildListModels(void * file) {
+void FileManager::BuildListModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	UINT i = 0;
-	FileSection * section = (FileSection *)file;
-	FileSectionEntry * entry = &section->first;
-	if (section->count > 0) {
+	FileSectionEntry * entry = &file->first;
+	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
+				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
 				RelocateModel(sub, data);
 				menu->listModels[i] = new CModel;
 				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
@@ -595,24 +594,23 @@ void FileManager::BuildListModels(void * file) {
 					menu->listModels[i]->flags |= 0x40;
 					menu->listModels[i]->alphaOverride = 1.0f;
 				}
-				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->listModels[i]->partTextures = menu->listKeys[i];
 			} else {
 				menu->listModels[i] = NULL;
 			}
 			i++;
-		} while (i < section->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E2F0
 // Status: matching
-void FileManager::SetListBins(void * file) {
+void FileManager::SetListBins(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSection * section = (FileSection *)file;
 	UINT i = 0;
-	FileSectionEntry * entry = &section->first;
-	if (section->count > 0) {
+	FileSectionEntry * entry = &file->first;
+	if (file->count > 0) {
 		UINT ** out = menu->listKeys;
 		do {
 			FileSectionEntry * cur = entry;
@@ -624,26 +622,23 @@ void FileManager::SetListBins(void * file) {
 			}
 			i++;
 			out++;
-		} while (i < section->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E350
 // Status: matching
-// No section local here: with `FileSection * section = (FileSection *)file` (as
-// in 0x2E1C0) the lea of file + cur->offset swaps to [ebx + edx]; casting file at
-// each use gives the original [edx + ebx] (docs/smilebit.md).
-void FileManager::BuildModels(void * file) {
+void FileManager::BuildModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
-	if (((FileSection *)file)->count > 0) {
+	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				FileSectionEntry * data = (FileSectionEntry *)(cur->offset + (BYTE *)file + 0x10);
+				ModelNode * data = (ModelNode *)(cur->offset + (BYTE *)file + 0x10);
 				RelocateModel(sub, data);
 				menu->models[i] = new CModel;
 				if (i < 0x5E && i != 0x30) {
@@ -651,24 +646,23 @@ void FileManager::BuildModels(void * file) {
 					menu->models[i]->flags |= 0x40;
 					menu->models[i]->alphaOverride = 1.0f;
 				}
-				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->models[i]->partTextures = menu->modelKeys[i];
 			} else {
 				menu->models[i] = NULL;
 			}
 			i++;
-		} while (i < ((FileSection *)file)->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E460
 // Status: matching
-void FileManager::SetModelBins(void * file) {
+void FileManager::SetModelBins(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSection * section = (FileSection *)file;
 	UINT i = 0;
-	FileSectionEntry * entry = &section->first;
-	if (section->count > 0) {
+	FileSectionEntry * entry = &file->first;
+	if (file->count > 0) {
 		UINT ** out = menu->modelKeys;
 		do {
 			FileSectionEntry * cur = entry;
@@ -680,26 +674,23 @@ void FileManager::SetModelBins(void * file) {
 			}
 			i++;
 			out++;
-		} while (i < section->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E4C0
 // Status: matching
-// No section local here: with `FileSection * section = (FileSection *)file` (as
-// in 0x2E1C0) the lea of file + cur->offset swaps to [ebx + edx]; casting file at
-// each use gives the original [edx + ebx] (docs/smilebit.md).
-void FileManager::BuildWallModels(void * file) {
+void FileManager::BuildWallModels(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSectionEntry * entry = &((FileSection *)file)->first;
+	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
-	if (((FileSection *)file)->count > 0) {
+	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				FileSectionEntry * data = (FileSectionEntry *)(cur->offset + (BYTE *)file + 0x10);
+				ModelNode * data = (ModelNode *)(cur->offset + (BYTE *)file + 0x10);
 				RelocateModel(sub, data);
 				menu->wallModels[i] = new CModel;
 				if (i == 9 || i == 10 || i == 11) {
@@ -707,24 +698,23 @@ void FileManager::BuildWallModels(void * file) {
 					menu->wallModels[i]->flags |= 0x40;
 					menu->wallModels[i]->alphaOverride = 1.0f;
 				}
-				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->wallModels[i]->partTextures = menu->wallKeys[i];
 			} else {
 				menu->wallModels[i] = NULL;
 			}
 			i++;
-		} while (i < ((FileSection *)file)->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E5D0
 // Status: matching
-void FileManager::SetWallBins(void * file) {
+void FileManager::SetWallBins(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSection * section = (FileSection *)file;
 	UINT i = 0;
-	FileSectionEntry * entry = &section->first;
-	if (section->count > 0) {
+	FileSectionEntry * entry = &file->first;
+	if (file->count > 0) {
 		UINT ** out = menu->wallKeys;
 		do {
 			FileSectionEntry * cur = entry;
@@ -736,36 +726,35 @@ void FileManager::SetWallBins(void * file) {
 			}
 			i++;
 			out++;
-		} while (i < section->count);
+		} while (i < file->count);
 	}
 }
 
 // Address: 0x0002E630
 // Status: matching
-void FileManager::BuildKeyboard1Models(void * file) {
+void FileManager::BuildKeyboard1Models(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	FileSection * section = (FileSection *)file;
-	FileSectionEntry * entry = &section->first;
+	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
-	if (section->count > 0) {
+	if (file->count > 0) {
 		do {
 			FileSectionEntry * cur = entry;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
-				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
+				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
 				RelocateModel(sub, data);
 				menu->keyboard[i] = new CModel;
 				menu->keyboard[i]->flags &= ~0x40;
 				menu->keyboard[i]->flags |= 0x40;
 				menu->keyboard[i]->alphaOverride = 1.0f;
-				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
 			} else {
 				menu->keyboard[i] = NULL;
 			}
 			i++;
-		} while (i < section->count);
+		} while (i < file->count);
 	}
 }
 
@@ -825,18 +814,18 @@ void FileManager::BuildFont1Models(FileSection * file) {
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			if (cur->size > 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + cur->offset);
-				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
+				ModelNode * data = (ModelNode *)((BYTE *)file + cur->offset + 0x10);
 				RelocateModel(section, data);
 				menu->font1Models[i] = new CModel;
 				menu->font1Models[i]->flags &= ~0x10;
 				menu->font1Models[i]->flags |= 0x10;
 				menu->font1Models[i]->outlineWidth = 0.04f;
 				menu->font1Models[i]->outlineDepth = 0.08f;
-				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models2[i] = new CModel;
 				menu->font1Models2[i]->flags &= ~0x40;
 				menu->font1Models2[i]->flags |= 0x40;
-				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models[i]->partTextures = menu->font1Keys[i];
 				menu->font1Models[i]->flags &= ~1;
 			} else {
@@ -1025,7 +1014,7 @@ BOOL FileManager::readMark() {
 			wsprintf(path, "A:\\Media\\Mark\\List_spa.bin");
 			break;
 		}
-		if (!this->BeginReadFromPath(path, &this->listBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->listBin)) {
 			return FALSE;
 		}
 		this->markReadState = 1;
@@ -1053,7 +1042,7 @@ BOOL FileManager::readMark() {
 			wsprintf(path, "A:\\Media\\Mark\\List_spa.dat");
 			break;
 		}
-		if (!this->BeginReadFromPath(path, &this->listDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->listDat)) {
 			return FALSE;
 		}
 		this->markReadState = 3;
@@ -1065,7 +1054,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 4;
 	case 4:
 		wsprintf(path, "A:\\Media\\Mark\\model.bin");
-		if (!this->BeginReadFromPath(path, &this->modelBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->modelBin)) {
 			return FALSE;
 		}
 		this->markReadState = 5;
@@ -1077,7 +1066,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 6;
 	case 6:
 		wsprintf(path, "A:\\Media\\Mark\\model.dat");
-		if (!this->BeginReadFromPath(path, &this->modelDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->modelDat)) {
 			return FALSE;
 		}
 		this->markReadState = 7;
@@ -1089,7 +1078,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 8;
 	case 8:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.bin");
-		if (!this->BeginReadFromPath(path, &this->wallBin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->wallBin)) {
 			return FALSE;
 		}
 		this->markReadState = 9;
@@ -1101,7 +1090,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 10;
 	case 10:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.dat");
-		if (!this->BeginReadFromPath(path, &this->wallDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->wallDat)) {
 			return FALSE;
 		}
 		this->markReadState = 11;
@@ -1113,7 +1102,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 12;
 	case 12:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.bin");
-		if (!this->BeginReadFromPath(path, &this->keyboard1Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->keyboard1Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 13;
@@ -1121,11 +1110,11 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetKeyboard1Bins((FileSection *)this->keyboard1Bin);
+		this->SetKeyboard1Bins(this->keyboard1Bin);
 		this->markReadState = 14;
 	case 14:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard2.bin");
-		if (!this->BeginReadFromPath(path, &this->keyboard2Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->keyboard2Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 15;
@@ -1133,11 +1122,11 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetKeyboard2Bins((FileSection *)this->keyboard2Bin);
+		this->SetKeyboard2Bins(this->keyboard2Bin);
 		this->markReadState = 16;
 	case 16:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.dat");
-		if (!this->BeginReadFromPath(path, &this->keyboard1Dat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->keyboard1Dat)) {
 			return FALSE;
 		}
 		this->markReadState = 17;
@@ -1149,7 +1138,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 18;
 	case 18:
 		wsprintf(path, "A:\\Media\\Mark\\font1.bin");
-		if (!this->BeginReadFromPath(path, &this->font1Bin)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->font1Bin)) {
 			return FALSE;
 		}
 		this->markReadState = 19;
@@ -1157,11 +1146,11 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetFont1Bins((FileSection *)this->font1Bin);
+		this->SetFont1Bins(this->font1Bin);
 		this->markReadState = 20;
 	case 20:
 		wsprintf(path, "A:\\Media\\Mark\\font1.dat");
-		if (!this->BeginReadFromPath(path, &this->font1Dat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->font1Dat)) {
 			return FALSE;
 		}
 		this->markReadState = 21;
@@ -1169,7 +1158,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildFont1Models((FileSection *)this->font1Dat);
+		this->BuildFont1Models(this->font1Dat);
 		this->markReadState = 22;
 	case 22:
 		switch (g_Language.Get()) {
@@ -1189,7 +1178,7 @@ BOOL FileManager::readMark() {
 			wsprintf(path, "A:\\Media\\Mark\\tex_spa.dat");
 			break;
 		}
-		if (!this->BeginReadFromPath(path, &this->texDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->texDat)) {
 			return FALSE;
 		}
 		this->markReadState = 23;
@@ -1197,7 +1186,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParseMarkTextures((FileSection *)this->texDat);
+		this->ParseMarkTextures(this->texDat);
 		if (this->texDat != NULL) {
 			virtualFree(this->texDat);
 			this->texDat = NULL;
@@ -1205,7 +1194,7 @@ BOOL FileManager::readMark() {
 		this->markReadState = 24;
 	case 24:
 		wsprintf(path, "A:\\Media\\Mark\\motion.dat");
-		if (!this->BeginReadFromPath(path, &this->motionDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->motionDat)) {
 			return FALSE;
 		}
 		this->markReadState = 25;
@@ -1213,11 +1202,11 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetMotionDat((FileSection *)this->motionDat);
+		this->SetMotionDat(this->motionDat);
 		this->markReadState = 26;
 	case 26:
 		wsprintf(path, "A:\\Media\\Mark\\camera.dat");
-		if (!this->BeginReadFromPath(path, &this->cameraDat)) {
+		if (!this->BeginReadFromPath(path, (void **)&this->cameraDat)) {
 			return FALSE;
 		}
 		this->markReadState = 27;
@@ -1225,7 +1214,7 @@ BOOL FileManager::readMark() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetCameraDat((FileSection *)this->cameraDat);
+		this->SetCameraDat(this->cameraDat);
 		this->markReadState = 28;
 	case 28:
 		this->markRead = TRUE;
@@ -1357,13 +1346,13 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
-						void ** out = misc->motions;
+						Motion ** out = misc->motions;
 						do {
 							if (j >= 9) {
 								break;
 							}
 							if (e->size != 0) {
-								void * data = (BYTE *)section + e->offset;
+								Motion * data = (Motion *)((BYTE *)section + e->offset);
 								RelocateMotion(data);
 								*out = data;
 							}
@@ -1380,13 +1369,13 @@ void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
-						void ** out = misc->cameraMotions;
+						CameraAnim ** out = misc->cameraMotions;
 						do {
 							if (j >= 5) {
 								break;
 							}
 							if (e->size != 0) {
-								void * data = (BYTE *)section + e->offset + 8;
+								CameraAnim * data = (CameraAnim *)((BYTE *)section + e->offset + 8);
 								RelocateCameraMotion(data);
 								*out = data;
 							}
@@ -1484,7 +1473,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 					}
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-						void * data = &sub->first;
+						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->models[j] = new CModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
@@ -1493,27 +1482,27 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						this->miscFilesLoading->models[j]->partTextures = (UINT *)this->miscFilesLoading->partTextures[j];
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 1:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 3:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 4:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 5:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 6:
@@ -1523,35 +1512,35 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						case 10:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 0xB:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 0xC:
 						case 0xD:
 						case 0xE:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 0x10:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 0x11:
 							this->miscFilesLoading->models[j]->flags &= ~0x40;
 							this->miscFilesLoading->models[j]->flags |= 0x40;
 						case 0xF:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 2:
 						default:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							break;
 						}
 					}
@@ -1585,14 +1574,14 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 					}
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-						void * data = &sub->first;
+						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->gizaModels[j] = new CGizaModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->gizaModels[j]->partTextures = (UINT *)this->miscFilesLoading->gizaPartTextures;
 							this->miscFilesLoading->gizaModels[j]->stage1Key = TextureKeyForKind(j);
 						}
@@ -1627,7 +1616,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 					}
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
-						void * data = &sub->first;
+						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->shadowModels[j] = new CShadowModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
@@ -1636,7 +1625,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						case 0:
 							this->miscFilesLoading->shadowModels[j]->flags &= ~2;
 							this->miscFilesLoading->shadowModels[j]->flags |= 2;
-							this->miscFilesLoading->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->shadowModels[j]->partTextures = (UINT *)misc->shadowPartTextures;
 						}
 					}
@@ -1655,7 +1644,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 BOOL FileManager::readMisc() {
 	switch (this->miscReadState) {
 	case 0:
-		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.bin",&this->miscFilesLoading->fileBuf)) {
+		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.bin", (void **)&this->miscFilesLoading->fileBuf)) {
 			return FALSE;
 		}
 		this->miscReadState = 1;
@@ -1663,10 +1652,10 @@ BOOL FileManager::readMisc() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParseMiscBin((FileSection *)this->miscFilesLoading->fileBuf, this->miscFilesLoading);
+		this->ParseMiscBin(this->miscFilesLoading->fileBuf, this->miscFilesLoading);
 		this->miscReadState = 2;
 	case 2:
-		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.dat",&this->miscDat)) {
+		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.dat", (void **)&this->miscDat)) {
 			return FALSE;
 		}
 		this->miscReadState = 3;
@@ -1674,7 +1663,7 @@ BOOL FileManager::readMisc() {
 		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ParseMiscDat((FileSection *)this->miscDat, this->miscFilesLoading);
+		this->ParseMiscDat(this->miscDat, this->miscFilesLoading);
 		VirtualFree(this->miscDat, 0, MEM_RELEASE);
 		this->miscDat = NULL;
 		this->miscFiles = this->miscFilesLoading;
@@ -1959,7 +1948,7 @@ BOOL FileManager::readMissionDat() {
 						this->missionDatReading->recordHeads[record->index] = new MissionDatRecordHead;
 						*this->missionDatReading->recordHeads[record->index] = *record;
 						FileSection * mesh = &record->mesh;
-						RelocateModel(mesh, &mesh->first);
+						RelocateModel(mesh, (ModelNode *)&mesh->first);
 						this->missionDatReading->drawRecords[record->index] = new BatchDrawRecord;
 						AppendBatchMesh(this->missionDatReading->drawRecords[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}

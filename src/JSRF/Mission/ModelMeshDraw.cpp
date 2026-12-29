@@ -317,8 +317,8 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 // Address: 0x0005C840
 // Status: matching
 // Mesh function 4: draws the parts of a mesh whose sphere is visible, and
-// those of its parts that have a sphere of their own (part->partSphere, four
-// floats), each tested after the mesh matrix is set. The sphere of the mesh
+// those of its parts that have a sphere of their own (part->partSphere),
+// each tested after the mesh matrix is set. The sphere of the mesh
 // is tested first, unconditionally, with the matrix current on entry.
 void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 	D3DVECTOR4 sphere;
@@ -336,14 +336,13 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 	for (UINT i = 0; i < mesh->partCount; i++, part++) {
 		BOOL visible = TRUE;
 		if (part->partSphere != NULL) {
-			float * source = (float *)part->partSphere;
-			float centre[4];
-			centre[0] = source[0];
-			centre[1] = source[1];
-			centre[2] = source[2];
-			centre[3] = source[3];
-			TransformVertex(centre, centre);
-			visible = g_pMGameGLInterface->SphereVisibility((D3DVECTOR4 *)centre);
+			D3DVECTOR4 partSphere;
+			partSphere.x = part->partSphere->x;
+			partSphere.y = part->partSphere->y;
+			partSphere.z = part->partSphere->z;
+			partSphere.w = part->partSphere->w;
+			TransformVertex(&partSphere.x, &partSphere.x);
+			visible = g_pMGameGLInterface->SphereVisibility(&partSphere);
 		}
 		if (visible) {
 			g_objectCount++;

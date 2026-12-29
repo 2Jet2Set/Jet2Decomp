@@ -50,37 +50,6 @@ struct CarObject {
 	CarObject *  next;             // 0x6C
 };
 
-// The preset of a player of the ending (a PlayerStart of playdemo01.dat,
-// handed to the mission through globals 0x14D to 0x150, followed by the record of its
-// input, that its +0x2C points to)
-struct EndingPlayer {
-	BYTE   pad_0x00[0x2C];
-	void * inputRecord;   // 0x2C, set to &firstInput
-	BYTE   pad_0x30[4];
-	BYTE   firstInput;    // 0x34
-};
-// A camera of an entry (0x30 bytes, the layout of DemoCamEntry)
-struct EndingCamera {
-	BYTE   pad_0x00[0xC];
-	void * keys;      // 0x0C, an offset, then a pointer, relocated by RelocateCameraMotion
-	BYTE   pad_0x10[0x30 - 0x10];
-};
-// An entry of playdemo01.dat (0x1C bytes, DemoEntry); the pointers are offsets from
-// the start of the file until KeepEndingPlayDemo relocates them
-struct EndingEntry {
-	UINT                frames;       // 0x00, how long the entry plays
-	EndingPlayer *    players[4];   // 0x04
-	EndingCamera * cameras;      // 0x14
-	UINT                cameraCount;  // 0x18
-};
-// The start of playdemo01.dat (DemoFile)
-struct EndingFile {
-	UINT   count;
-	DWORD  chapterAndMission;         // 0x04, mission digits 3-4 in the low byte, the chapter in the next
-	int    charIds[4];                // 0x08, character id + 1 of players 1-4
-	EndingEntry entries[1];       // 0x18
-};
-
 // An enemy record seen from FileManager + id * 0x30, as readEnemy addresses it
 // Layout: stand-in (a pad of 0x278 bytes over FileManager, so that a record is reached from the reader's address)
 struct EnemyRecordFrame {
@@ -226,7 +195,7 @@ struct EventInfo {
 	UINT *     unused_0x54;
 	UINT *     motionEnemyIndex;
 	void **    motionHeaders;              // 0x18 bytes each
-	void **    motions;
+	Motion **  motions;
 	UINT       kindCnt;            // count
 	void *     isLoaded;
 	UINT *     hasOutline;
@@ -250,7 +219,7 @@ struct EventInfo {
 	CModel ** lookModels[3];
 	UINT       sceneAnimationCnt;            // count
 	char **    sceneAnimationNames;            // names
-	void **    sceneAnimations;
+	CameraAnim ** sceneAnimations;
 	UINT       textureCnt;
 	DWORD *    textures;
 	DWORD      unused_0xDC;
@@ -315,7 +284,7 @@ struct GarageRecord {
 	UINT                partTexturesCount; // 0x18
 	CModel **         models;             // 0x1C, .dat section 2
 	UINT                modelCount;       // 0x20
-	void **             animations;       // 0x24, .bin section 1, relocated by RelocateMotion
+	Motion **           animations;       // 0x24, .bin section 1, relocated by RelocateMotion
 	UINT                animationCount;   // 0x28
 	void **             tables;           // 0x2C, .bin section 2
 	UINT                tableCount;       // 0x30
