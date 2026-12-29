@@ -47,12 +47,12 @@ UncoveredPause.
   the sound manager, returns 0 if there isn't one, and forwards the call.
 - An object's state is an `int state` member driven by a `switch` in `Exec0Default` or `Exec0Event`. Classes with
   multiple inheritance use a table of member function pointers instead, such as
-  `SprayerState g_sprayerStates[11] = { &CSprayer::State0, ... }`, called as `(this->*g_sprayerStates[this->state])();`.
+  `RoboState g_roboStates[11] = { &CRobo::State0, ... }`, called as `(this->*g_roboStates[this->state])();`.
   These tables have 8-byte entries and a dynamic initializer, and they can hold functions nothing calls directly.
 - A constructor that stores the base's vtable, constructs a sub-object and only then stores its own vtable has that
-  sub-object as a second base class rather than a member. CSprayer is
-  `struct CSprayer : CMissionComponent_MAYBE, SprayerFields, CSpray`. Members are constructed after the vtable store.
-- A path node turned back into its object, `p ? p - 0x44 : 0`, is `static_cast<CPathThrower_MAYBE *>(node)` from the
+  sub-object as a second base class rather than a member. CRobo is
+  `struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray`. Members are constructed after the vtable store.
+- A path node turned back into its object, `p ? p - 0x44 : 0`, is `static_cast<CSearchLight *>(node)` from the
   CPathNode base that follows CActBase; a pointer already tested gives the bare subtraction (0xE5030).
 - A class that declares no destructor gets an implicit one. `~CDrawBase` (0x121D0) is nothing but `jmp ~CActBase`, and
   derived destructors call `~CActBase` directly. An empty destructor written by hand would store a vtable first.
@@ -481,7 +481,7 @@ function returns after it.
   together, move the keepers of [the fold](layout.md#the-fold), so the stand-ins stay until that is made up some
   other way.
 - A block that matches one arm of a same-object function taking a flag is that function called with a constant:
-  `CHoverMember_MAYBE::SetSoundsPlaying(FALSE)` in a destructor, `CEffectSequence::SetEffectKind(x, TRUE)` (0xF2090).
+  `CPlacedEnemy::SetSoundsPlaying(FALSE)` in a destructor, `CTrainMachine::SetEffectKind(x, TRUE)` (0xF2090).
 - An inlined compare loop whose completion leaves the outer loop is a helper returning BOOL, forced inline (0x18920).
 - Where a function that also exists out of line is expanded in the same object, the expanded copy is a helper with the
   same parameters. Written so, its parameter copies give the original's `mov reg, eax; push reg` and memory compares
@@ -510,7 +510,7 @@ function returns after it.
   tells you which object owns the data (0x12E240, 0x12F600, 0x2DA70, and 0x154C30's timers). Summing table entries in
   a loop keeps the compiler from moving the sum below a test (0x12DF40).
 - Float literals are written plainly. The first object to use one defines it as its own `__real@` COMDAT, and
-  functions that share an object's constant pool are compiled in one unit with all their users (CBouncingWalker).
+  functions that share an object's constant pool are compiled in one unit with all their users (CBenz).
 - Globals are used directly or through a local pointer to a part: `sdData * lpSaved = &g_scratchPad.saveData`
   (SaveDataResetTestRun, SaveDataRestoreTestRun). The scratch pad and six tables are `__declspec(align(32))`, which gives
   every function that names them a frame pointer ([Frames with EBP](compiler.md#frames-with-ebp)).

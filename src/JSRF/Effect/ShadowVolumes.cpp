@@ -1,13 +1,13 @@
 /* JSRF Decompilation: JSRF/Effect/ShadowVolumes.cpp
-CPathThrower_MAYBE, CShadowVolumes, 0x000E4F10-0x000E5430.
+CSearchLight, CShadowVolumes, 0x000E4F10-0x000E5430.
 */
 
-#include "../Actor/CPathThrower_MAYBE.hpp"
+#include "../Actor/CSearchLight.hpp"
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 // Address: 0x000E4F10
 // Status: matching
-void CPathThrower_MAYBE::Exec1Default() {
+void CSearchLight::Exec1Default() {
 	if (!(this->flags & 0x2000)) {
 		if ((UINT)this->state <= 2) {
 			this->PushOutOfWalls();
@@ -57,7 +57,7 @@ void CShadowVolumes::Draw(unsigned phase) {
 		this->buffer->SetScale(1.0f, 1.0f);
 		this->buffer->AppendQuads(g_darkenScreenCorners, 1, 0);
 		CPathNode * first = this->owner->first;
-		CPathThrower_MAYBE * node = static_cast<CPathThrower_MAYBE *>(first);
+		CSearchLight * node = static_cast<CSearchLight *>(first);
 		CActBase * player = g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		BOOL blend = g_alphaBlendEnabled;
 		if (g_lighting != 0) {
@@ -106,7 +106,7 @@ void CShadowVolumes::Draw(unsigned phase) {
 			if (node->next == 0) {
 				break;
 			}
-			node = static_cast<CPathThrower_MAYBE *>(node->next);
+			node = static_cast<CSearchLight *>(node->next);
 		}
 		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		g_pMGameGLInterface->SetDepthWriteEnable(1);

@@ -5,7 +5,7 @@ scalar deleting destructor 0x000CD890 (0x000CD8AD):
 the constructor 0x000CD7D0 and the slots 0x000CD800, 0x000CD850 follow the
 helpers, and the destructor body is the one of the base CMissionComponent_MAYBE (0x000E7EB0,
 which the scalar deleting destructor calls). The next function, 0x000CD8B0, is
-the callback of the object of CChaseWalker_MAYBE. 0x000CD310 is not a slot: it is
+the callback of the object of CAkumu. 0x000CD310 is not a slot: it is
 called from 0x000CD850 and from objects that derive from the class. 0x000CD720
 is a plain function (stdcall, three arguments) between the methods; 0x000CD5C0
 is called by the slots 0x000CD800 and 0x000CD850 and by classes of other

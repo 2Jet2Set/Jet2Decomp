@@ -1,44 +1,44 @@
 /* JSRF Decompilation: JSRF/Core/AnimationMachine.cpp
-Object 0x000D0A80-0x000D143F: the animation state machine of CChaseWalker_MAYBE
+Object 0x000D0A80-0x000D143F: the animation state machine of CAkumu
 (PoseModel, which its Update calls every frame) and its 21 animation states.
 */
 
-#include "../Actor/CChaseWalker_MAYBE.hpp"
+#include "../Actor/CAkumu.hpp"
 #include "KeyframeAnimation.hpp"
 
-typedef void (CChaseWalker_MAYBE::*ChaseWalkerAnimationState)();
+typedef void (CAkumu::*AkumuAnimationState)();
 
 // The state functions by state number
 // Address: 0x00216730
-static ChaseWalkerAnimationState g_stateHandlers[21] = {
-	&CChaseWalker_MAYBE::AnimationState0,
-	&CChaseWalker_MAYBE::AnimationState1,
-	&CChaseWalker_MAYBE::AnimationState2,
-	&CChaseWalker_MAYBE::AnimationState3,
-	&CChaseWalker_MAYBE::AnimationState4,
-	&CChaseWalker_MAYBE::AnimationState5,
-	&CChaseWalker_MAYBE::AnimationState6,
-	&CChaseWalker_MAYBE::AnimationState7,
-	&CChaseWalker_MAYBE::AnimationState8,
-	&CChaseWalker_MAYBE::AnimationState9,
-	&CChaseWalker_MAYBE::AnimationState10,
-	&CChaseWalker_MAYBE::AnimationState11,
-	&CChaseWalker_MAYBE::AnimationState12,
-	&CChaseWalker_MAYBE::AnimationState13,
-	&CChaseWalker_MAYBE::AnimationState14,
-	&CChaseWalker_MAYBE::AnimationState15,
-	&CChaseWalker_MAYBE::AnimationState16,
-	&CChaseWalker_MAYBE::AnimationState17,
-	&CChaseWalker_MAYBE::AnimationState18,
-	&CChaseWalker_MAYBE::AnimationState19,
-	&CChaseWalker_MAYBE::AnimationState20
+static AkumuAnimationState g_stateHandlers[21] = {
+	&CAkumu::AnimationState0,
+	&CAkumu::AnimationState1,
+	&CAkumu::AnimationState2,
+	&CAkumu::AnimationState3,
+	&CAkumu::AnimationState4,
+	&CAkumu::AnimationState5,
+	&CAkumu::AnimationState6,
+	&CAkumu::AnimationState7,
+	&CAkumu::AnimationState8,
+	&CAkumu::AnimationState9,
+	&CAkumu::AnimationState10,
+	&CAkumu::AnimationState11,
+	&CAkumu::AnimationState12,
+	&CAkumu::AnimationState13,
+	&CAkumu::AnimationState14,
+	&CAkumu::AnimationState15,
+	&CAkumu::AnimationState16,
+	&CAkumu::AnimationState17,
+	&CAkumu::AnimationState18,
+	&CAkumu::AnimationState19,
+	&CAkumu::AnimationState20
 };
 
 // Address: 0x000D0A80
 // Status: matching
 // Runs the state function and poses the model: the pose of the current
 // animation, the blend with a second one and the overlay.
-void CChaseWalker_MAYBE::PoseModel() {
+void CAkumu::PoseModel() {
 	if (!(this->owner->flags & 0x120)) {
 		int state = this->animationState;
 		if (state != this->previousAnimationState) {
@@ -69,7 +69,7 @@ void CChaseWalker_MAYBE::PoseModel() {
 
 // Address: 0x000D0BA0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState0() {
+void CAkumu::AnimationState0() {
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
 			this->currentAnimation = this->animation->entries[1];
@@ -87,7 +87,7 @@ void CChaseWalker_MAYBE::AnimationState0() {
 
 // Address: 0x000D0C10
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState1() {
+void CAkumu::AnimationState1() {
 	float dist = DistanceXZ(&this->owner->position.x, &this->position.x);
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
@@ -127,7 +127,7 @@ void CChaseWalker_MAYBE::AnimationState1() {
 
 // Address: 0x000D0D40
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState2() {
+void CAkumu::AnimationState2() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[6];
 		this->overlayPart_MAYBE = this->parts[6];
@@ -142,7 +142,7 @@ void CChaseWalker_MAYBE::AnimationState2() {
 
 // Address: 0x000D0DA0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState3() {
+void CAkumu::AnimationState3() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[11];
 		this->overlayPart_MAYBE = this->parts[4];
@@ -157,7 +157,7 @@ void CChaseWalker_MAYBE::AnimationState3() {
 
 // Address: 0x000D0E00
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState4() {
+void CAkumu::AnimationState4() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[12];
 		this->overlayPart_MAYBE = this->parts[7];
@@ -172,7 +172,7 @@ void CChaseWalker_MAYBE::AnimationState4() {
 
 // Address: 0x000D0E60
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState5() {
+void CAkumu::AnimationState5() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[13];
 		this->overlayPart_MAYBE = this->parts[7];
@@ -185,7 +185,7 @@ void CChaseWalker_MAYBE::AnimationState5() {
 
 // Address: 0x000D0EB0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState6() {
+void CAkumu::AnimationState6() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[14];
 		this->overlayPart_MAYBE = this->parts[4];
@@ -200,7 +200,7 @@ void CChaseWalker_MAYBE::AnimationState6() {
 
 // Address: 0x000D0F10
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState7() {
+void CAkumu::AnimationState7() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[7];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -215,7 +215,7 @@ void CChaseWalker_MAYBE::AnimationState7() {
 
 // Address: 0x000D0F70
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState8() {
+void CAkumu::AnimationState8() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[8];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -230,7 +230,7 @@ void CChaseWalker_MAYBE::AnimationState8() {
 
 // Address: 0x000D0FD0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState9() {
+void CAkumu::AnimationState9() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[9];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -243,7 +243,7 @@ void CChaseWalker_MAYBE::AnimationState9() {
 
 // Address: 0x000D1020
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState10() {
+void CAkumu::AnimationState10() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[10];
 		this->overlayPart_MAYBE = this->parts[4];
@@ -258,7 +258,7 @@ void CChaseWalker_MAYBE::AnimationState10() {
 
 // Address: 0x000D1080
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState11() {
+void CAkumu::AnimationState11() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[15];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -273,7 +273,7 @@ void CChaseWalker_MAYBE::AnimationState11() {
 
 // Address: 0x000D10E0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState12() {
+void CAkumu::AnimationState12() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[16];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -288,7 +288,7 @@ void CChaseWalker_MAYBE::AnimationState12() {
 
 // Address: 0x000D1140
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState13() {
+void CAkumu::AnimationState13() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[19];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -303,7 +303,7 @@ void CChaseWalker_MAYBE::AnimationState13() {
 
 // Address: 0x000D11A0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState14() {
+void CAkumu::AnimationState14() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[20];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -318,7 +318,7 @@ void CChaseWalker_MAYBE::AnimationState14() {
 
 // Address: 0x000D1200
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState15() {
+void CAkumu::AnimationState15() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[17];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -333,7 +333,7 @@ void CChaseWalker_MAYBE::AnimationState15() {
 
 // Address: 0x000D1260
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState16() {
+void CAkumu::AnimationState16() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[18];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -348,7 +348,7 @@ void CChaseWalker_MAYBE::AnimationState16() {
 
 // Address: 0x000D12C0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState17() {
+void CAkumu::AnimationState17() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[23];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -363,7 +363,7 @@ void CChaseWalker_MAYBE::AnimationState17() {
 
 // Address: 0x000D1320
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState18() {
+void CAkumu::AnimationState18() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[24];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -378,7 +378,7 @@ void CChaseWalker_MAYBE::AnimationState18() {
 
 // Address: 0x000D1380
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState19() {
+void CAkumu::AnimationState19() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[21];
 		this->overlayPart_MAYBE = this->parts[5];
@@ -393,7 +393,7 @@ void CChaseWalker_MAYBE::AnimationState19() {
 
 // Address: 0x000D13E0
 // Status: matching
-void CChaseWalker_MAYBE::AnimationState20() {
+void CAkumu::AnimationState20() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[22];
 		this->overlayPart_MAYBE = this->parts[5];

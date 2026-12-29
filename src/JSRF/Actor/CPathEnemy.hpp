@@ -124,7 +124,7 @@ struct CPathEnemy : CActBase, CPathNode {
 	virtual void DrawListFreezeCam(unsigned phase);              // 0x000C7720
 	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
 	virtual void Reset();                                // 0x000C7910
-	virtual void Start_MAYBE();                                // folded into CFlockMember's, 0x000D47F0
+	virtual void Start_MAYBE();                                // folded into CArmed's, 0x000D47F0
 	virtual void WaitForAnimEnd();                                // 0x000C7A70
 	virtual void FollowPath();                                // 0x000C7AB0
 	virtual void StartHop();                                // 0x000C7B30

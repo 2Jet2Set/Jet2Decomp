@@ -697,7 +697,7 @@ void CEventPlayer::LoadActorFile(UINT kind) {
 	EventFile * file = (EventFile *)FileGet(eFILETYPE_EVENT, this->data->eventId, 0, 0);
 	switch (file->fromEnemy[kind]) {
 	case 1: {
-		EventEnemyFile * enemy = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0, 0, 0);
+		EventEnemyFile * enemy = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0);
 		if (enemy != NULL) {
 			this->data->resources[kind] = enemy->list[file->enemyIndex[kind]];
 		}
@@ -904,7 +904,7 @@ void CEventPlayer::RandomCountdown(UINT entity) {
 void CEventPlayer::AdvanceActorAnimation(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	if (entity > 1 && this->data->moverFlags[actor->record->kind] != 0) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0xC, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0);
 		if (file != NULL) {
 			addModOrClamp((Motion *)file->list[19], &actor->effectFrame, 0.5f, 0);
 		}
@@ -917,7 +917,7 @@ void CEventPlayer::AdvanceActorAnimation(UINT entity) {
 void CEventPlayer::AdvanceFile11Animation(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	if (entity > 1 && this->data->moverFlags[actor->record->kind] != 0) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x11, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0);
 		if (file != NULL) {
 			addModOrClamp((Motion *)file->list[1], &actor->effectFrame, 0.5f, 0);
 		}
@@ -930,7 +930,7 @@ void CEventPlayer::AdvanceFile11Animation(UINT entity) {
 void CEventPlayer::AdvanceFile10Animation(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	if (entity > 1 && this->data->moverFlags[actor->record->kind] != 0) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x10, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 		if (file != NULL) {
 			addModOrClamp((Motion *)file->list[2], &actor->effectFrame, 0.5f, 0);
 		}
@@ -946,7 +946,7 @@ void CEventPlayer::DrawOwnedParts(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	EventData * data = this->data;
 	EventEnemyFile * file = NULL;
-	file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x14, 0, 0);
+	file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_LASTSTAGE, 0, 0);
 	if (data->moverFlags[actor->record->kind] != 0) {
 		Progress * progress = data->parts[actor->record->kind]->object[2];
 		if (actor->resource != -1) {
@@ -987,7 +987,7 @@ void CEventPlayer::DrawOwnedParts(UINT entity) {
 void CEventPlayer::AdvanceFile2Animation(UINT entity) {
 	EventEntity * actor = this->entities[entity];
 	if (entity > 1 && this->data->moverFlags[actor->record->kind] != 0) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 2, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 		if (file != NULL) {
 			addModOrClamp((Motion *)file->list[4], &actor->effectFrame, 0.5f, 0);
 		}
@@ -1000,7 +1000,7 @@ void CEventPlayer::AdvanceFile2Animation(UINT entity) {
 // player source (the heading from its x and z), with additive blending
 // while it clears its animation.
 void CEventPlayer::DrawFacingObject() {
-	EventPartFile * file = (EventPartFile *)FileGet(eFILETYPE_ENEMY, 0x12, 0, 0);
+	EventPartFile * file = (EventPartFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	LightSettings * source = g_lightStack.ptrIntoArray1;
 	if (file == NULL) {
 		return;
@@ -1227,7 +1227,7 @@ void CEventPlayer::SetSecondPartAnimation(int entity, int state, Motion * animat
 void CEventPlayer::DrawMover14(int entity, int state, Motion * animation, float frame) {
 	EventData * data = this->data;
 	EventEntity * actor = this->entities[entity];
-	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0xC, 0, 0);
+	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0);
 	if (file == NULL) {
 		return;
 	}
@@ -1354,7 +1354,7 @@ void CEventPlayer::DrawMover19(int entity, int state, Motion * animation, float 
 void CEventPlayer::DrawMover20(int entity, int state, Motion * animation, float frame) {
 	EventData * data = this->data;
 	EventEntity * actor = this->entities[entity];
-	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x14, 0, 0);
+	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_LASTSTAGE, 0, 0);
 	UINT kind = actor->record->kind;
 	switch ((UINT)state) {
 	case 8: {
@@ -1405,7 +1405,7 @@ void CEventPlayer::DrawMover20(int entity, int state, Motion * animation, float 
 void CEventPlayer::DrawMover24(int entity, int state, Motion * animation, float frame) {
 	EventData * data = this->data;
 	EventEntity * actor = this->entities[entity];
-	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x14, 0, 0);
+	EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_LASTSTAGE, 0, 0);
 	if (file == NULL) {
 		return;
 	}
@@ -1467,7 +1467,7 @@ void CEventPlayer::DrawMover23(int entity, int state, Motion * animation, float 
 		}
 		break;
 	case 13: {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 2, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 		if (file != NULL) {
 			EventResourceObject * effect = file->objects[2];
 			g_pMGameGLInterface->SetCullMode(0);
@@ -1510,7 +1510,7 @@ void CEventPlayer::DrawMover25(int entity, int state, Motion * animation, float 
 		}
 	}
 	if (state == 13) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x11, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0);
 		if (file != NULL) {
 			EventResourceObject * effect = file->objects[3];
 			g_pMGameGLInterface->SetCullMode(0);
@@ -1539,7 +1539,7 @@ void CEventPlayer::DrawMover26(int entity, int state, Motion * animation, float 
 		}
 	}
 	if (state == 13) {
-		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, 0x10, 0, 0);
+		EventEnemyFile * file = (EventEnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 		if (file != NULL) {
 			EventResourceObject * effect = file->objects[4];
 			g_pMGameGLInterface->SetCullMode(0);

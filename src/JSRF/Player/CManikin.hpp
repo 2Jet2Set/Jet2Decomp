@@ -22,7 +22,7 @@ object (0xD4).
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
-// The file FileGet(eFILETYPE_ENEMY, 0x17, 0, 0) returns: the models at 0x00 and
+// The file FileGet(eFILETYPE_ENEMY, eENEMY_MANIKIN, 0, 0) returns: the models at 0x00 and
 // the table of the animations at 0x18
 struct ManikinFile {
 	EnemyModel * *  models;      // 0x00

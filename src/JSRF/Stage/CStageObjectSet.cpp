@@ -759,76 +759,72 @@ StageItemUpdate g_itemUpdateMethods[2] = {
 
 struct PlacementList;
 struct ObjectiveGroupRecord;
-struct SprayMemberRecords;
-struct TagTargetRecords;
-struct HoverRecords;
+struct PlacedRoboRecords;
+struct SwitchRecords;
+struct PlacedEnemyRecords;
 struct PathRecords;
-void MakeFlockBirds_MAYBE(CFlock * owner);
-void __cdecl MakePlacements(CActBase * parent, PlacementList * param);
-void __cdecl MakePlacedEffects(CActBase * parent, PlacementList * param);
-void __cdecl MakeGlowProps_MAYBE(CActBase * lpParent, PlacementList * record);
+void MakeKeikan2(CFlock * owner);
+void __cdecl MakeBarricade(CActBase * parent, PlacementList * param);
+void __cdecl MakePlacedBarricade(CActBase * parent, PlacementList * param);
+void __cdecl MakeTower(CActBase * lpParent, PlacementList * record);
 void __cdecl MakePlaceList(CActBase * parent, MissionRecord * record);
-void MakeAnimationSet(CActBase * lpParent);
+void MakeLastStage(CActBase * lpParent);
 void __cdecl MakeObjectiveGroup(CFlock * owner, ObjectiveGroupRecord * record);
-void __cdecl MakeSprayMembers(CFlock * owner, SprayMemberRecords * record);
-void __cdecl MakeTagTargets(CFlock * owner, TagTargetRecords * record);
-void __cdecl MakeObjectChain(CFlock * owner, HoverRecords * record);
-void __cdecl MakeHoverMembers(CFlock * owner, HoverRecords * record);
-void __cdecl MakeStateMachine(CFlock * object, MissionRecord * record);
-void __cdecl MakeComponent(CFlock * object, MissionRecord * record);
-void __cdecl MakeWalker(CFlock * object, MissionRecord * record);
-void __cdecl MakeAnimMachine(CFlock * owner, MissionRecord * record);
-void __cdecl MakeThrowingWalker(CFlock * owner, MissionRecord * record);
-void __cdecl MakeBounceMachine(CFlock * owner, MissionRecord * record);
-void __cdecl MakeAimingWalker(CFlock * owner, MissionRecord * record);
+void __cdecl MakePlacedRobo(CFlock * owner, PlacedRoboRecords * record);
+void __cdecl MakeSwitch(CFlock * owner, SwitchRecords * record);
+void __cdecl MakePlacedKigurumi(CFlock * owner, PlacedEnemyRecords * record);
+void __cdecl MakePlacedEnemy(CFlock * owner, PlacedEnemyRecords * record);
+void __cdecl MakeAkumu(CFlock * object, MissionRecord * record);
+void __cdecl MakeArmKaijin(CFlock * object, MissionRecord * record);
+void __cdecl MakeBenz(CFlock * object, MissionRecord * record);
+void __cdecl MakeFireKaijin(CFlock * owner, MissionRecord * record);
+void __cdecl MakeHarrier(CFlock * owner, MissionRecord * record);
+void __cdecl MakeHayashi(CFlock * owner, MissionRecord * record);
+void __cdecl MakeHeli(CFlock * owner, MissionRecord * record);
 void __cdecl MakeManikin(CFlock * object, MissionRecord * record);
-void __cdecl MakePaintWalker_MAYBE(CFlock * object, MissionRecord * record);
-void __cdecl MakeSprayer(CFlock * object, MissionRecord * record);
-void __cdecl MakeTagWalker_MAYBE(CFlock * owner, MissionRecord * record);
-void __cdecl MakePathGroup(CFlock * owner, PathRecords * record);
-void MakeFlock(CFlock * owner);
-void MakeBirdRoute(CFlock * owner);
-void MakeHiddenBirds_MAYBE(CFlock * owner);
-void CreateFlock(CFlock * owner);
-void __cdecl MakeEffectSequence(CFlock * owner);
+void __cdecl MakePatcar(CFlock * object, MissionRecord * record);
+void __cdecl MakeRobo(CFlock * object, MissionRecord * record);
+void __cdecl MakeTank(CFlock * owner, MissionRecord * record);
+void __cdecl MakeSearchLight(CFlock * owner, PathRecords * record);
+void MakeArmed(CFlock * owner);
+void MakeKeikan(CFlock * owner);
+void MakeKigurumi(CFlock * owner);
+void MakeZako(CFlock * owner);
+void __cdecl MakeTrain(CFlock * owner);
 
 // The makers of the mission objects by kind; the ones that take other records are cast to the common type
 // Layout: stand-in (the mission's table, defined in this file)
 // Address: 0x00215D68
-MissionSpawnFunc g_missionSpawnFuncs[28] = {
-	(MissionSpawnFunc)MakeBirdRoute,
-	MakeBounceMachine,
-	MakePaintWalker_MAYBE,
-	(MissionSpawnFunc)CreateFlock,
-	(MissionSpawnFunc)MakeFlock,
-	(MissionSpawnFunc)MakeHiddenBirds_MAYBE,
-	MakeAimingWalker,
-	MakeThrowingWalker,
-	MakeTagWalker_MAYBE,
-	MakeWalker,
-	MakeAnimMachine,
-	MakeComponent,
-	MakeSprayer,
-	(MissionSpawnFunc)MakeEffectSequence,
+MissionSpawnFunc g_missionSpawnFuncs[eMISSIONKIND_NUM] = {
+	(MissionSpawnFunc)MakeKeikan,
+	MakeHayashi,
+	MakePatcar,
+	(MissionSpawnFunc)MakeZako,
+	(MissionSpawnFunc)MakeArmed,
+	(MissionSpawnFunc)MakeKigurumi,
+	MakeHeli,
+	MakeHarrier,
+	MakeTank,
+	MakeBenz,
+	MakeFireKaijin,
+	MakeArmKaijin,
+	MakeRobo,
+	(MissionSpawnFunc)MakeTrain,
 	0,
 	(MissionSpawnFunc)MakeObjectiveGroup,
-	(MissionSpawnFunc)MakePathGroup,
-	(MissionSpawnFunc)MakePlacements,
+	(MissionSpawnFunc)MakeSearchLight,
+	(MissionSpawnFunc)MakeBarricade,
 	(MissionSpawnFunc)MakePlaceList,
-	MakeStateMachine,
-	(MissionSpawnFunc)MakeAnimationSet,
-	(MissionSpawnFunc)MakeGlowProps_MAYBE,
-	(MissionSpawnFunc)MakeTagTargets,
+	MakeAkumu,
+	(MissionSpawnFunc)MakeLastStage,
+	(MissionSpawnFunc)MakeTower,
+	(MissionSpawnFunc)MakeSwitch,
 	MakeManikin,
-	(MissionSpawnFunc)MakeHoverMembers,
-	(MissionSpawnFunc)MakeObjectChain,
-	(MissionSpawnFunc)MakePlacedEffects,
-	(MissionSpawnFunc)MakeSprayMembers
-};
-
-// Address: 0x00215DD8
-void (__cdecl * g_eventCallbacks_MAYBE[1])(CFlock * owner) = {
-	MakeFlockBirds_MAYBE
+	(MissionSpawnFunc)MakePlacedEnemy,
+	(MissionSpawnFunc)MakePlacedKigurumi,
+	(MissionSpawnFunc)MakePlacedBarricade,
+	(MissionSpawnFunc)MakePlacedRobo,
+	(MissionSpawnFunc)MakeKeikan2
 };
 
 extern float g_unitZ[4];

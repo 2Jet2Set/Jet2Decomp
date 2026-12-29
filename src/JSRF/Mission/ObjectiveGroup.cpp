@@ -1,14 +1,14 @@
 /* JSRF Decompilation: JSRF/Mission/ObjectiveGroup.cpp
-CObjectiveTarget, CMemberDrawer, 0x000E7CA0-0x000E7EB0.
+CNoiseTank, CMemberDrawer, 0x000E7CA0-0x000E7EB0.
 */
 
-#include "CObjectiveTarget.hpp"
+#include "CNoiseTank.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x000E7CA0
 // Status: matching
 // Slot 2: once the sphere has touched something, plays the sound and counts the objective.
-void CObjectiveTarget::Exec1Default() {
+void CNoiseTank::Exec1Default() {
 	if (this->state == 1) {
 		if (this->body.results != NULL) {
 			this->state = 2;
@@ -21,7 +21,7 @@ void CObjectiveTarget::Exec1Default() {
 // Address: 0x000E7CF0
 // Status: matching
 // The member's idle state: plays its animation in a loop and, while it is not hidden, keeps it colliding.
-void CObjectiveTarget::LoopIdle() {
+void CNoiseTank::LoopIdle() {
 	addModOrClamp(this->animation, &this->frame, 0.5f, 0);
 	if ((float)this->animation->frames - 1.0f < this->frame) {
 		this->frame = 0.0f;
@@ -44,13 +44,13 @@ void __cdecl MakeObjectiveGroup(CFlock * owner, ObjectiveGroupRecord * record) {
 	DWORD objective = entry->flags / 10;
 	for (UINT i = 0; i < record->count; i++, entry++, objective++) {
 		if (!g_SaveData.GetMiscObjective(objective)) {
-			CObjectiveTarget * member = new CObjectiveTarget(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0, entry, objective);
+			CNoiseTank * member = new CNoiseTank(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0, entry, objective);
 			// The original does not test the new member for NULL before it takes the path node.
 			member->AddToPath(prev, owner, i);
 			prev = member;
 		}
 	}
-	owner->callback = PlayObjectiveSound;
+	owner->callback = PlayNoiseTankSound;
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x100);
 	CMemberDrawer * machine = new CMemberDrawer;
 	owner->walker = machine;

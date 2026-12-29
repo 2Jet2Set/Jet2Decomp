@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Effect/CRibbon.hpp
 Declarations for the object at 0x000F37B0 (see CRibbon.cpp): the action
 CRibbon (vtable 0x001CF058, 0x11F0 bytes), a ribbon of marks drawn along
-a list of points, derived from CActBase, which the states of CEffectSequence add
+a list of points, derived from CActBase, which the states of CTrainMachine add
 points to and which CreateRibbon makes.
 */
 

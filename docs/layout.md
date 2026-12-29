@@ -148,7 +148,7 @@ Padding a unit with unused declarations after its includes moves no function.
 - Users of a template instance, of a `??_9` thunk or of `new T` with a compiler-written constructor wait until the end
   of the unit. An original that has such users in place didn't use the template there.
 - The `??_9` thunks of a table of member pointers stand at the end of the first pass. In the middle of one class's run
-  they say it's one object and where pass one ends (0xCBCD0 to 0xCD1DF), and a function behind them waited (`MakeFlock`,
+  they say it's one object and where pass one ends (0xCBCD0 to 0xCD1DF), and a function behind them waited (`MakeArmed`,
   0xD4F40).
 - An `inline` member held late is an ordinary member defined ahead of something it calls (0x86FA0). A function the
   object both expands and keeps out of line is an `inline` defined behind its callers, which wait for it (CPlayer
@@ -261,7 +261,7 @@ What shows one object:
   SpawnPlayer (0x56830, 0x568F0). Written as one object it emits in the original's order, and `.text` has the
   original's size.
 - A function claimed in one file lying among the other file's functions, nearly always a waiting `??_G`. Join the
-  constructor and destructor first. CEndingPictures, CLensFlare, CTrailWalker, the ADX stream manager, CSoundSources and
+  constructor and destructor first. CEndingPictures, CLensFlare, CArmKaijin, the ADX stream manager, CSoundSources and
   five MUSASHI class factories are whole this way.
 - A constructor that waits for a member defined behind it: CCharacterSelectOverlay at 0x11AC40 (InitCells),
   CGraffitiTagSelect at 0x127E60, and CStageObjectManager with CStageSpawnGroup at 0xBAC20 (an inline member that frees
@@ -463,8 +463,8 @@ set.
   bytes need the destructor of the first or second class with that `??_G`, or the fourth class's `??_G` with that
   destructor. Only the array changes that; no source order does.
 - `??_9` thunks are named by vtable offset alone (`??_9@$BLI@AE` is 0xB8), so the first object's is kept by name. A lone
-  thunk is the one slot its object's tables use that no earlier object's do (0xF5E60, slot 46, puts CFlockMember's
-  tables at the end of HoverMember_MAYBE).
+  thunk is the one slot its object's tables use that no earlier object's do (0xF5E60, slot 46, puts CArmed's
+  tables at the end of CPlacedEnemy).
 - A system header's inline functions come out at the top of a unit, in the header's order, wherever the unit uses them,
   and their places count. With d3d8.h's two buffer methods and two texture releases at the top of MGameGL's list, the
   image's keepers move in five other places, so the unit has copies of its own further down (a stand-in). The places of
@@ -616,8 +616,8 @@ data note is read from the `data` rows of `match.py UNIT --json`.
 
 - The XBE has no `.bss` section. It is the zero tail of `.data`.
 - A plain `T x;` in C++ is placed by a hash of its name, so reordering definitions changes nothing and renaming does
-  (the four state tables only order as `g_<class>StateList` and `g_<class>AnimationStates`). An explicit zero (`= 0`,
-  `= { 0 }`, `static` ones too) keeps definition order. A class with a constructor can't take one, and a global made by
+  (the state tables of CPathEnemy's five subclasses only order as `g_<class>StateTable` and
+  `g_<class>AnimationStateTable`). An explicit zero (`= 0`, `= { 0 }`, `static` ones too) keeps definition order. A class with a constructor can't take one, and a global made by
   a dynamic initializer comes behind its object's explicit zeros. Two zeroed `BYTE x[22]` lie 24 bytes apart, and the
   two 16-character save names, into which the code writes 12 characters each, lie 0x20 apart with the next word 0x20
   behind the second. A zeroed array starts on 8 even when its elements need 4, so four bytes between two arrays are

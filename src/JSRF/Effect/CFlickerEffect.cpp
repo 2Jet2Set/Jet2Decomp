@@ -17,7 +17,7 @@ static ColliderSphere g_flickerSphere = { &g_flickerSpherePart, 1, { 0.0f, 0.0f,
 // Address: 0x000D0680
 // Status: matching
 CFlickerEffect::CFlickerEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position) : CActBase(lpParent, ActID, Flags) {
-	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, 0x13, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->model1 = file->models[14];
 	this->model2 = file->models[15];
 	this->data = file->data;

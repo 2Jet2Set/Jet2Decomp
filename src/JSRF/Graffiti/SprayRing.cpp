@@ -33,7 +33,7 @@ static D3DVECTOR g_sprayRingCorners[3] = {
 // Status: matching
 CSprayRing::CSprayRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position)
 	: CActBase(lpParent, ActID, Flags) {
-	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, 0xC, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0);
 	this->model = file->models[5];
 	this->position = *position;
 	this->radiusFade.x = 0.0f;

@@ -32,7 +32,7 @@ static int g_pieceFanTurns[12] = { 0x4000, -30947, -1820, 0x8000, -14563, 0x38E3
 // Status: matching
 CFlyingPiece::CFlyingPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
-	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, 0xC, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0);
 	this->model = file->models[3];
 	this->target = *position;
 	this->position = *position;

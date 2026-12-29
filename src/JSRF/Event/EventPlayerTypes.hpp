@@ -178,7 +178,7 @@ struct EventResource {
 // whether the kind is made from the first enemy file, and its index there
 struct EventFile {
 	BYTE  pad_0x00[0x50];
-	int * fromEnemy;     // 0x50, by kind: 1 when the part is taken from FileGet(eFILETYPE_ENEMY, 0, 0, 0)
+	int * fromEnemy;     // 0x50, by kind: 1 when the part is taken from FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0)
 	BYTE  pad_0x54[4];
 	int * enemyIndex;    // 0x58
 };
@@ -190,7 +190,7 @@ struct EventPartFile {
 	UINT                       count;
 };
 
-// FileGet(eFILETYPE_ENEMY, 0, 0, 0) (read by offset): the list of the objects
+// FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0) (read by offset): the list of the objects
 // that kinds taken from it use
 struct EventEnemyFile {
 	struct EventResourceObject ** objects;   // 0x00

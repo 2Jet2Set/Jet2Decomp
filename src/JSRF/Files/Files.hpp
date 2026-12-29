@@ -47,6 +47,34 @@ enum eFILETYPE {
 	eFILETYPE_NUM
 };
 
+// The files of eFILETYPE_ENEMY, in the order of their names (enemyFilenames)
+enum eENEMY {
+	eENEMY_KEIKAN,            // a policeman
+	eENEMY_HAYASHI,           // Captain Hayashi
+	eENEMY_PATCAR,            // a patrol car
+	eENEMY_ZAKO,
+	eENEMY_ARMED,             // an armed soldier
+	eENEMY_KIGURUMI,          // a man in a costume
+	eENEMY_HELI,
+	eENEMY_HARRIER,
+	eENEMY_TANK,
+	eENEMY_BENZ,
+	eENEMY_FIREKAIJIN,
+	eENEMY_ARMKAIJIN,
+	eENEMY_ROBO,
+	eENEMY_TRAIN,
+	eENEMY_UNUSED14,          // no file
+	eENEMY_NOISETANK,
+	eENEMY_SEARCHLIGHT,
+	eENEMY_BARRICADE,
+	eENEMY_EFFECT,
+	eENEMY_AKUMU,
+	eENEMY_LASTSTAGE,
+	eENEMY_TOWER,
+	eENEMY_SWITCH,
+	eENEMY_MANIKIN,
+};
+
 void   initFileManager(struct CActRoot* parent);
 BOOL   FileCheck(enum eFILETYPE fileType, UINT id);
 BOOL   FileExists(char* path);

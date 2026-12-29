@@ -1,5 +1,5 @@
 /* The records of the table at 0x0021C270, which the 0x1167 object (PauseScreen) and the state machines of
-HoverMember_MAYBE and HoverAnimations_MAYBE read. */
+CPlacedEnemy and PlacedEnemyAnimations read. */
 #ifndef SPECIALFLAGRECORD_HPP
 #define SPECIALFLAGRECORD_HPP
 

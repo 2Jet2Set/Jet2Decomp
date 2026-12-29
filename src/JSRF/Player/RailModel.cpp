@@ -16,7 +16,7 @@ extern ColliderSphere g_railSliderBody;
 // Status: matching
 CRailSlider::CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
-	RailSliderFile * file = (RailSliderFile *)FileGet(eFILETYPE_ENEMY, 0xD, 0, 0);
+	RailSliderFile * file = (RailSliderFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0);
 	this->state = 0;
 	this->position = *position;
 	this->target = *position;

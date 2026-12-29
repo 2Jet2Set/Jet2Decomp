@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/CSpray.cpp
 Object 0x000EB750-0x000EBD52: the sound callback of the component
-CSprayer (0x000EB750, with its jump table at 0x000EB7D0) and the methods
+CRobo (0x000EB750, with its jump table at 0x000EB7D0) and the methods
 of the helper CSpray that the component derives from (0x000EB830 to
 0x000EBCF0): the colliders of the spray, its four tags and the poses of the
 model.
@@ -14,7 +14,7 @@ model.
 // Status: matching
 // The sound callback of the component: the event picks the kind of the effect
 // (the sound is the one of the owner table, 0x22 for the first event).
-int __cdecl RequestSpraySound(int id, D3DVECTOR * position) {
+int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
 	int sound = g_missionGeometry->GetSoundGroup(0xC);
 	UINT kind;
 	switch (id) {

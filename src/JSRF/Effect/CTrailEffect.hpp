@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Effect/CTrailEffect.hpp
 Declarations for the object at 0x000DAC90 (see CTrailEffect.cpp): the action
 CTrailEffect (vtable 0x001CE6F8, at least 0x97C bytes) that keeps a ring of
-effects, made by MakeTrailAction and fed by the machine CStopWalker_MAYBE.
+effects, made by MakeTrailAction and fed by the machine CFireKaijin.
 */
 
 #ifndef CTRAILEFFECT_HPP

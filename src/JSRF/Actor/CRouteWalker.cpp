@@ -404,7 +404,7 @@ RouteWalkerState g_routeWalkerStates[16] = {
 
 // Address: 0x002163D8
 // The chase tag's mark (0xA8 bytes), read by CChaseWalker's tag record
-TagMarkSource g_chaseTagMark_MAYBE = {
+TagMarkSource g_akumuTagMark = {
 	{ {
 		{ -30.0f, -18.226965f, -39.858143f },
 		{ -30.0f, 21.773045f, -39.858143f },

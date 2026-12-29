@@ -10,9 +10,9 @@ CMusashi in the pass 11, derived from CActBase.
 #include "../Mission/CWeightedProgress_MAYBE.hpp" // Progress, g_lighting, g_texIndexPerStage
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
 #include "../Effect/CMotionTrail.hpp" // EnemyFile
-#include "CSprayer.hpp" // CFlock, MakeSprayRing, vDiff, vNormalized
+#include "CRobo.hpp" // CFlock, MakeSprayRing, vDiff, vNormalized
 #include "../Stage/CFadingModel.hpp" // vMultNorm
-#include "../Actor/CAimingWalker.hpp" // ATan
+#include "../Actor/CHeli.hpp" // ATan
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CSprayRing : CActBase {

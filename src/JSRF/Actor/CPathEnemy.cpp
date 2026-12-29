@@ -12,7 +12,7 @@ constructor waits for the node's constructor, which the compiler writes, and hea
 deleting destructor behind it; ten states wait for the functions at the end of the file, six of them only for
 the inline step along the direction; Exec0Default waits a pass more, for Bounce.
 
-Identical bodies the linker folds: slot 17 into CFlockMember's override 0x000D47F0 (CFlockMember),
+Identical bodies the linker folds: slot 17 into CArmed's override 0x000D47F0 (CArmed),
 slots 27 and 38 into 0x000C7CD0, 32 and 36 into 0x000C7DB0. Slot 15 is folded into 0x000B3DE0 like the other classes.
 */
 
@@ -33,7 +33,7 @@ static D3DVECTOR g_footOffsets[3] = { { -3.0f, 0.0f, -8.0f }, { 3.0f, 0.0f, -8.0
 CPathEnemy::CPathEnemy(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
-	void ** file = (void **)FileGet(eFILETYPE_ENEMY, 0x12, 0, 0);
+	void ** file = (void **)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (file != NULL) {
 		this->extraModel_MAYBE = **(EnemyModel ***)file;
 	} else {
@@ -211,7 +211,7 @@ void CPathEnemy::DrawListDefault(unsigned phase) {
 			return;
 		}
 		this->flags &= ~0x40000;
-		if (this->owner->kind != 0x1C) {
+		if (this->owner->kind != eMISSIONKIND_KEIKAN2) {
 			if (this->visibility == 1) {
 				this->model->flags &= ~0x10;
 				this->model->flags |= 0x10;
@@ -343,7 +343,7 @@ void CPathEnemy::Reset() {
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
 
-// Folded with CFlockMember's copy (0x000D47F0), which the linker keeps.
+// Folded with CArmed's copy (0x000D47F0), which the linker keeps.
 void CPathEnemy::Start_MAYBE() {
 	if (!(this->flags & 0x100)) {
 		if (this->point != -1) {

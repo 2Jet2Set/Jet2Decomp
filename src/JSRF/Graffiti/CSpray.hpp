@@ -1,15 +1,15 @@
 /* JSRF Decompilation: JSRF/Graffiti/CSpray.hpp
 Declarations for the object at 0x000EB750 (see CSpray.cpp): the sound
-callback of the component CSprayer and the methods of its helper
-CSpray (declared in CSprayer.hpp), with the data they read.
+callback of the component CRobo and the methods of its helper
+CSpray (declared in CRobo.hpp), with the data they read.
 */
 
 #ifndef CSPRAY_HPP
 #define CSPRAY_HPP
 
-#include "CSprayer.hpp" // CSpray, RequestSpraySound
+#include "CRobo.hpp" // CSpray, PlayRoboSound
 #include "../Stage/CSysTagManager.hpp" // TagData, g_lpTagManager
-#include "../Actor/CTrailWalker.hpp"
+#include "../Actor/CArmKaijin.hpp"
 #include "../Player/PlayerMethodsTwo.hpp" // ObjectGrindPathNode
 #include "../Mission/CWeightedProgress_MAYBE.hpp" // the model of the helper
 

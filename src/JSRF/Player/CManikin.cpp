@@ -516,7 +516,7 @@ void __cdecl MakeManikin(CFlock * object, MissionRecord * record) {
 // Address: 0x000E5FF0
 // Status: matching
 CManikin::CManikin(CFlock * owner) {
-	ManikinFile * file = (ManikinFile *)FileGet(eFILETYPE_ENEMY, 0x17, 0, 0);
+	ManikinFile * file = (ManikinFile *)FileGet(eFILETYPE_ENEMY, eENEMY_MANIKIN, 0, 0);
 	this->model = file->models[0];
 	this->animations = file->animations;
 	this->clip = this->animations[0];

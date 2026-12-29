@@ -145,7 +145,7 @@ inline void CFadingModel::DrawListUncoveredPause(unsigned phase) {
 // quarter either way by the parity of the position).
 CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading_MAYBE)
 	: CActBase(lpParent, ActID, Flags) {
-	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, 5, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 	this->model = file->models[4];
 	this->position = *position;
 	this->tilt_MAYBE = 0;

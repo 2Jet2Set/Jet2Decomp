@@ -17,7 +17,7 @@ a moving point in eight directions, and the strip CMotionTrailStrip (vtable
 
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
-// What the effect reads of the file FileGet(eFILETYPE_ENEMY, 0x13, 0, 0)
+// What the effect reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0)
 // returns: the keys of the textures of eight frames (0x0C) and, after them,
 // the texture of the strip (0x2C)
 struct EnemyFileData {
@@ -32,7 +32,7 @@ struct EnemyFileAnimation {
 	short * animation;
 };
 
-// The file FileGet(eFILETYPE_ENEMY, 0x13, 0, 0) returns
+// The file FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0) returns
 struct EnemyFile {
 	Progress **         models;   // 0x00, the models are at 0x38 and 0x3C of the table
 	BYTE                pad_0x04[0x0C];

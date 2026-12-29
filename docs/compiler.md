@@ -1393,7 +1393,7 @@ use where the original keeps `step * size` in a callee-saved register.
   call earlier in the function.
 - Constant data used together (interface ids) is defined in address order. Float literals that an object defines first
   are its own `__real@` COMDATs. Functions that share an object's constant pool are compiled in one unit with every
-  user written (CBouncingWalker). A file-local static that explains the scheduling also tells which object owns the
+  user written (CBenz). A file-local static that explains the scheduling also tells which object owns the
   data.
 - Data missing between two statics shows as `_DAT_x+0 is y, original z` with the bytes equal. Add it, and make it
   non-static when no code uses it, since an unreferenced static is thrown away (0xE45D0).

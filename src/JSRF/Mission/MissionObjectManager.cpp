@@ -5,6 +5,7 @@ Object 0x000C0470-0x000C0DFD: the action CMissionObjectManager (vtable
 
 #include <string.h>
 #include "MissionObjectManager.hpp"
+#include "../Files/Files.hpp" // eENEMY
 #include "../Effect/CEffectList.hpp"
 
 // Address: 0x000C0470
@@ -265,7 +266,7 @@ void CMissionObjectManager::FreeSingletons() {
 
 // Address: 0x000C0B30
 // Status: matching
-// Makes a mission object from a record (kinds 1 to 0x1B select how its
+// Makes a mission object from a record (its kind selects how its
 // fields are set) and appends it to the list of its kind; the function of the
 // kind in g_missionSpawnFuncs finishes it. Returns the action ID, or -1 without a
 // function for the kind or without data.
@@ -292,37 +293,37 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 		object->flags = 0x4101;
 	}
 	switch (record->kind) {
-	case 2:
-	case 6:
-	case 7:
-	case 8:
-	case 9:
-	case 0xb:
+	case eENEMY_PATCAR:
+	case eENEMY_HELI:
+	case eENEMY_HARRIER:
+	case eENEMY_TANK:
+	case eENEMY_BENZ:
+	case eENEMY_ARMKAIJIN:
 		this->SetupStill(object, record);
 		break;
-	case 1:
+	case eENEMY_HAYASHI:
 		this->SetupRouteLift_MAYBE(object, record);
 		break;
-	case 10:
-	case 0xc:
+	case eENEMY_FIREKAIJIN:
+	case eENEMY_ROBO:
 		this->SetupFacing(object, record);
 		break;
-	case 0xd:
-	case 0xf:
-	case 0x10:
-	case 0x12:
-	case 0x13:
-	case 0x16:
-	case 0x18:
-	case 0x19:
-	case 0x1b:
+	case eENEMY_TRAIN:
+	case eENEMY_NOISETANK:
+	case eENEMY_SEARCHLIGHT:
+	case eENEMY_EFFECT:
+	case eENEMY_AKUMU:
+	case eENEMY_SWITCH:
+	case eMISSIONKIND_PLACEDZAKO:
+	case eMISSIONKIND_PLACEDKIGURUMI:
+	case eMISSIONKIND_PLACEDROBO:
 		this->SetCountFromRecord(object, record);
 		break;
-	case 0x11:
-	case 0x14:
-	case 0x15:
-	case 0x17:
-	case 0x1a:
+	case eENEMY_BARRICADE:
+	case eENEMY_LASTSTAGE:
+	case eENEMY_TOWER:
+	case eENEMY_MANIKIN:
+	case eMISSIONKIND_PLACEDBARRICADE:
 		this->SetEmpty(object, record);
 		break;
 	default:
@@ -330,7 +331,7 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 		break;
 	}
 	this->totalCount += object->memberCount;
-	if (object->kind < 0x18) {
+	if (object->kind < eMISSIONKIND_PLACEDZAKO) {
 		MissionObjectNode * head = g_missionPlayer->lists[object->kind];
 		if (head == NULL) {
 			MissionObjectNode * node = new MissionObjectNode;

@@ -74,7 +74,7 @@ CThrownShot::CThrownShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DV
 	for (int i = 0; i < 95; i++) {
 		trail[i] = place;
 	}
-	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, 7, 0, 0);
+	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_HARRIER, 0, 0);
 	this->bodyModel = file->models[2];
 	this->headModel = file->models[4];
 	this->segmentModel = file->models[5];
