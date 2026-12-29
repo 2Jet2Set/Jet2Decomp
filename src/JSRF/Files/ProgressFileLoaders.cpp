@@ -109,11 +109,11 @@ void FileManager::BuildProgressModels(FileSection * file) {
 				ModelNode * data = (ModelNode *)&(SECTION_DATA(FileSection, file, entry))->first;
 				RelocateModel(SECTION_DATA(FileSection, file, entry), data);
 				this->progress.models[i] = new CModel;
-				this->progress.models[i]->flags &= ~0x40;
-				this->progress.models[i]->flags |= 0x40;
+				this->progress.models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+				this->progress.models[i]->flags |= eMODELFLAG_PLAINSHADERS;
 				this->progress.models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				this->progress.models[i]->flags &= ~1;
-				this->progress.models[i]->flags &= ~8;
+				this->progress.models[i]->flags &= ~eMODELFLAG_LIT;
+				this->progress.models[i]->flags &= ~eMODELFLAG_CULLED;
 			} else {
 				this->progress.models[i] = NULL;
 			}

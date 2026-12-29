@@ -45,8 +45,8 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 		} else {
 			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, owner->GetItemId(1, i) + 0xD6);
 			if (this->portraits[i] != NULL) {
-				this->portraits[i]->flags &= ~1;
-				this->portraits[i]->flags |= 1;
+				this->portraits[i]->flags &= ~eMODELFLAG_LIT;
+				this->portraits[i]->flags |= eMODELFLAG_LIT;
 			}
 		}
 	}

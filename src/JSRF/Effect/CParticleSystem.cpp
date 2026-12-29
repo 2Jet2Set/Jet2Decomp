@@ -2071,7 +2071,7 @@ void CParticleSystem::DrawMeshes() {
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	CollectVisible();
 	if (this->sortCount != 0) {
-		this->mesh->flags &= ~8;
+		this->mesh->flags &= ~eMODELFLAG_CULLED;
 		if (this->params.meshFlags) {
 			if (g_lighting != 1) {
 				g_lighting = 1;

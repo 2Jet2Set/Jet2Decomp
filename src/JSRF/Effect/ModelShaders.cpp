@@ -144,7 +144,7 @@ void CMusashi::CreateShaders() {
 // Address: 0x00069A30
 // Status: matching
 CShadowModel::CShadowModel() {
-	this->flags |= 0x1000;
+	this->flags |= eMODELFLAG_SHADOW;
 	this->unused_0x78 = 0x80000000;
 	this->shadowLength = 150.0f;
 	this->shadowOffset = 0.5f;
@@ -248,7 +248,7 @@ inline int CShadowModel::Free() {
 // Status: matching
 // Frees the buffers of a mesh, its children and its siblings.
 void CShadowModel::FreeMesh(ModelMesh * mesh) {
-	if (this->flags & 2) {
+	if (this->flags & eMODELFLAG_SKINNED) {
 		if (mesh->entry != 0) {
 			this->entryList->FreeEntry(mesh->entry);
 		}
@@ -336,7 +336,7 @@ void CShadowModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * node
 	}
 	this->matrixCount = nodeCount;
 	if (nodeCount > 0) {
-		if (this->flags & 2) {
+		if (this->flags & eMODELFLAG_SKINNED) {
 			source->CreateEntryList(modelCount, 0, &this->entryList);
 			this->wholeMesh = new ModelMesh;
 			this->CreateSingleBuffer(gl, nodes, this->wholeMesh);
@@ -376,7 +376,7 @@ void CShadowModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * node
 void CShadowModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();
-		if (this->flags & 2) {
+		if (this->flags & eMODELFLAG_SKINNED) {
 			DrawSingleBuffer(g_pMGameGLInterface, other->matrices);
 		} else if (this->drawPassNext) {
 			DrawShadowVolumes(g_pMGameGLInterface, other);

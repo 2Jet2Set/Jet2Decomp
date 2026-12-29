@@ -758,8 +758,8 @@ void FileManager::BuildListModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->listModels[i] = new CModel;
 				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
-					menu->listModels[i]->flags &= ~0x40;
-					menu->listModels[i]->flags |= 0x40;
+					menu->listModels[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+					menu->listModels[i]->flags |= eMODELFLAG_PLAINSHADERS;
 					menu->listModels[i]->alphaOverride = 1.0f;
 				}
 				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -810,8 +810,8 @@ void FileManager::BuildModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->models[i] = new CModel;
 				if (i < 0x5E && i != 0x30) {
-					menu->models[i]->flags &= ~0x40;
-					menu->models[i]->flags |= 0x40;
+					menu->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+					menu->models[i]->flags |= eMODELFLAG_PLAINSHADERS;
 					menu->models[i]->alphaOverride = 1.0f;
 				}
 				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -862,8 +862,8 @@ void FileManager::BuildWallModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->wallModels[i] = new CModel;
 				if (i == 9 || i == 10 || i == 11) {
-					menu->wallModels[i]->flags &= ~0x40;
-					menu->wallModels[i]->flags |= 0x40;
+					menu->wallModels[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+					menu->wallModels[i]->flags |= eMODELFLAG_PLAINSHADERS;
 					menu->wallModels[i]->alphaOverride = 1.0f;
 				}
 				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -913,8 +913,8 @@ void FileManager::BuildKeyboard1Models(FileSection * file) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->keyboard[i] = new CModel;
-				menu->keyboard[i]->flags &= ~0x40;
-				menu->keyboard[i]->flags |= 0x40;
+				menu->keyboard[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+				menu->keyboard[i]->flags |= eMODELFLAG_PLAINSHADERS;
 				menu->keyboard[i]->alphaOverride = 1.0f;
 				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
@@ -985,17 +985,17 @@ void FileManager::BuildFont1Models(FileSection * file) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(section, data);
 				menu->font1Models[i] = new CModel;
-				menu->font1Models[i]->flags &= ~0x10;
-				menu->font1Models[i]->flags |= 0x10;
+				menu->font1Models[i]->flags &= ~eMODELFLAG_OUTLINED;
+				menu->font1Models[i]->flags |= eMODELFLAG_OUTLINED;
 				menu->font1Models[i]->outlineWidth = 0.04f;
 				menu->font1Models[i]->outlineDepth = 0.08f;
 				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models2[i] = new CModel;
-				menu->font1Models2[i]->flags &= ~0x40;
-				menu->font1Models2[i]->flags |= 0x40;
+				menu->font1Models2[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+				menu->font1Models2[i]->flags |= eMODELFLAG_PLAINSHADERS;
 				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models[i]->partTextures = menu->font1Keys[i];
-				menu->font1Models[i]->flags &= ~1;
+				menu->font1Models[i]->flags &= ~eMODELFLAG_LIT;
 			} else {
 				menu->font1Models[i] = NULL;
 			}

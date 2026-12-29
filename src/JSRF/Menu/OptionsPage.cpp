@@ -34,48 +34,48 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	}
 	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3A);
 	if (this->sprites[0] != NULL) {
-		this->sprites[0]->flags &= ~1;
+		this->sprites[0]->flags &= ~eMODELFLAG_LIT;
 	}
 	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x39);
 	if (this->sprites[1] != NULL) {
-		this->sprites[1]->flags &= ~1;
+		this->sprites[1]->flags &= ~eMODELFLAG_LIT;
 	}
 	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x38);
 	if (this->sprites[2] != NULL) {
-		this->sprites[2]->flags &= ~1;
+		this->sprites[2]->flags &= ~eMODELFLAG_LIT;
 	}
 	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~1;
-		this->pageTitle->flags |= 1;
-		this->pageTitle->flags &= ~8;
+		this->pageTitle->flags &= ~eMODELFLAG_LIT;
+		this->pageTitle->flags |= eMODELFLAG_LIT;
+		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
 	if (this->background != NULL) {
-		this->background->flags &= ~1;
-		this->background->flags |= 1;
+		this->background->flags &= ~eMODELFLAG_LIT;
+		this->background->flags |= eMODELFLAG_LIT;
 	}
 	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->animFrame = 0.0f;
 	this->icons[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3B);
 	if (this->icons[0] != NULL) {
-		this->icons[0]->flags &= ~1;
-		this->icons[0]->flags |= 1;
+		this->icons[0]->flags &= ~eMODELFLAG_LIT;
+		this->icons[0]->flags |= eMODELFLAG_LIT;
 	}
 	this->icons[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3C);
 	if (this->icons[1] != NULL) {
-		this->icons[1]->flags &= ~1;
-		this->icons[1]->flags |= 1;
+		this->icons[1]->flags &= ~eMODELFLAG_LIT;
+		this->icons[1]->flags |= eMODELFLAG_LIT;
 	}
 	this->sliders[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3D);
 	if (this->sliders[0] != NULL) {
-		this->sliders[0]->flags &= ~1;
-		this->sliders[0]->flags |= 1;
+		this->sliders[0]->flags &= ~eMODELFLAG_LIT;
+		this->sliders[0]->flags |= eMODELFLAG_LIT;
 	}
 	this->sliders[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3E);
 	if (this->sliders[1] != NULL) {
-		this->sliders[1]->flags &= ~1;
-		this->sliders[1]->flags |= 1;
+		this->sliders[1]->flags &= ~eMODELFLAG_LIT;
+		this->sliders[1]->flags |= eMODELFLAG_LIT;
 	}
 	this->sliderAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 1);
 	this->unused_0xA4 = 0;

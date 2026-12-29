@@ -25,6 +25,23 @@ enum eMODELVISIBILITY {
 	eMODELVISIBILITY_HIDDEN // out of view
 };
 
+// CModel::flags
+enum eMODELFLAG {
+	eMODELFLAG_LIT          = 1 <<  0,
+	eMODELFLAG_SKINNED      = 1 <<  1, // the vertices hold the indices of the matrices that move them
+	eMODELFLAG_WHOLEONLY    = 1 <<  2, // no meshes of its nodes and no matrices
+	eMODELFLAG_CULLED       = 1 <<  3, // out of view it is not drawn
+	eMODELFLAG_OUTLINED     = 1 <<  4,
+	eMODELFLAG_QUADS        = 1 <<  5,
+	eMODELFLAG_PLAINSHADERS = 1 <<  6, // draw it, not the device alone
+	eMODELFLAG_SCALED       = 1 <<  7, // by the matrix: so is the sphere of the test
+	eMODELFLAG_SHARED       = 1 <<  8, // the entries belong to somebody else
+	eMODELFLAG_GIZA         = 1 <<  9, // CGizaModel
+	eMODELFLAG_LAYERED      = 1 << 10, // CLayeredModel
+	eMODELFLAG_PAINT        = 1 << 11, // CPaintModel
+	eMODELFLAG_SHADOW       = 1 << 12  // CShadowModel
+};
+
 // Model drawing object (0x74 bytes, vtable 0x001CAA8C)
 struct CModel {
 	union {
@@ -38,7 +55,7 @@ struct CModel {
 	DWORD                shaderIndex;      // 0x18, row of the shader contexts and vertex formats
 	UINT                 matrixCount;      // 0x1C, one per mesh
 	ModelMatrix * matrices;            // 0x20, one per mesh; freed with FreeAligned16
-	DWORD                flags;            // 0x24
+	DWORD                flags;            // 0x24, eMODELFLAG
 	float                outlineRed;       // 0x28, colour of the second buffer: red,
 	float                outlineGreen;     // 0x2C, green,
 	float                outlineBlue;      // 0x30, blue

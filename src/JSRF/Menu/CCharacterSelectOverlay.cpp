@@ -47,21 +47,21 @@ found:
 	for (int i = 0; i < 24; i++) {
 		this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i);
 		if (this->portraits[i] != NULL) {
-			this->portraits[i]->flags &= ~1;
-			this->portraits[i]->flags |= 1;
+			this->portraits[i]->flags &= ~eMODELFLAG_LIT;
+			this->portraits[i]->flags |= eMODELFLAG_LIT;
 		}
 	}
 	for (int i = 0; i < 7; i++) {
 		this->stats[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i);
 		if (this->stats[i] != NULL) {
-			this->stats[i]->flags &= ~1;
-			this->stats[i]->flags |= 1;
+			this->stats[i]->flags &= ~eMODELFLAG_LIT;
+			this->stats[i]->flags |= eMODELFLAG_LIT;
 		}
 	}
 	this->frame = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x17);
 	if (this->frame != NULL) {
-		this->frame->flags &= ~1;
-		this->frame->flags |= 1;
+		this->frame->flags &= ~eMODELFLAG_LIT;
+		this->frame->flags |= eMODELFLAG_LIT;
 	}
 	this->values = (float *)FileGet(eFILETYPE_MAP, 0, 3, 0);
 	SetFadeStartColour(0xFF000000);

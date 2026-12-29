@@ -85,10 +85,10 @@ enum eENEMYSOUND {
 	eENEMYSOUND_BLAST,
 	eENEMYSOUND_TRAIL,
 	eENEMYSOUND_PUNCH,
-	eENEMYSOUND_RAMMED1,
-	eENEMYSOUND_RAMMED2,
-	eENEMYSOUND_TAGGED1,
-	eENEMYSOUND_TAGGED2
+	eENEMYSOUND_RAMMEDONCE,
+	eENEMYSOUND_RAMMEDTWICE,
+	eENEMYSOUND_TAGGED1,            // a tenth of its tag is painted, or seven
+	eENEMYSOUND_TAGGED2             // four tenths are
 };
 
 // Where the motion of an enemy's animation is (animationPhase)

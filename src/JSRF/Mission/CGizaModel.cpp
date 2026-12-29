@@ -29,7 +29,7 @@ extern DWORD g_textureOps[4];
 // Address: 0x0003D790
 // Status: matching
 CGizaModel::CGizaModel() {
-	this->flags |= 0x200;
+	this->flags |= eMODELFLAG_GIZA;
 	this->baseAlpha = 0.94f;
 	this->fogFade = 0.6f;
 	this->scale = 20.0f;
@@ -66,7 +66,7 @@ void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes)
 		}
 	}
 	this->matrixCount = nodeCount;
-	if (nodeCount > 0 && !(this->flags & 4)) {
+	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
 		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
 		ModelMesh * cursor = this->meshes;
@@ -81,7 +81,7 @@ void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes)
 			cursor++;
 		}
 	}
-	this->flags &= ~0x10;
+	this->flags &= ~eMODELFLAG_OUTLINED;
 }
 
 // Address: 0x0003E3C0

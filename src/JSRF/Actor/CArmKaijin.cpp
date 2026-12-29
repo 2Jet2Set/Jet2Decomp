@@ -1188,16 +1188,16 @@ void CArmKaijin::Draw(unsigned phase) {
 			PopMatrix();
 		} else {
 			if (this->visibility == eVISIBILITY_NEAR) {
-				model->flags |= 0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
-				this->models[this->layerIndex]->flags |= 0x10;
+				model->flags |= eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags |= eMODELFLAG_OUTLINED;
 			} else if (this->visibility == eVISIBILITY_MIDDLE) {
-				model->flags |= 0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
-				this->models[this->layerIndex]->flags |= 0x10;
+				model->flags |= eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags |= eMODELFLAG_OUTLINED;
 			} else {
-				model->flags &= ~0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
+				model->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
 			}
 			if (this->owner->flags & 0x8000) {
 				g_missionGeometry->DrawTagMarker(this->tag);
@@ -1254,16 +1254,16 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 			PopMatrix();
 		} else {
 			if (this->visibility == eVISIBILITY_NEAR) {
-				model->flags |= 0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
-				this->models[this->layerIndex]->flags |= 0x10;
+				model->flags |= eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags |= eMODELFLAG_OUTLINED;
 			} else if (this->visibility == eVISIBILITY_MIDDLE) {
-				model->flags |= 0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
-				this->models[this->layerIndex]->flags |= 0x10;
+				model->flags |= eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags |= eMODELFLAG_OUTLINED;
 			} else {
-				model->flags &= ~0x10;
-				this->models[this->layerIndex]->flags &= ~0x10;
+				model->flags &= ~eMODELFLAG_OUTLINED;
+				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
 			}
 			((CLayeredModel *)model)->layerAlpha[0] = this->tagFraction;
 			((CLayeredModel *)model)->layerV[0] = this->tagOffset;

@@ -61,7 +61,7 @@ void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 				model->stage1Transform.w = 0.0f;
 				model->stage1Transform.z = 0.0f;
 				if (p->stage1Textured == 0) {
-					model->flags |= 2;
+					model->flags |= eMODELFLAG_SKINNED;
 					model->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 					if (model->wholeMesh != NULL) {
 						model->drawMode = 3;
@@ -70,7 +70,7 @@ void CreateEffectModels(ParticleParams * records, FileSectionEntry * part) {
 						model->drawMode = 0;
 					}
 				} else {
-					model->flags |= 2;
+					model->flags |= eMODELFLAG_SKINNED;
 					if (p->secondBuffer == 1) {
 						model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 					} else {

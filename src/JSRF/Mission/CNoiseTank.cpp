@@ -121,13 +121,13 @@ void CNoiseTank::DrawMember() {
 		return;
 	}
 	if (visibility == eVISIBILITY_NEAR) {
-		this->model->flags &= ~0x10;
-		this->model->flags |= 0x10;
+		this->model->flags &= ~eMODELFLAG_OUTLINED;
+		this->model->flags |= eMODELFLAG_OUTLINED;
 	} else if (visibility == eVISIBILITY_MIDDLE) {
-		this->model->flags &= ~0x10;
-		this->model->flags |= 0x10;
+		this->model->flags &= ~eMODELFLAG_OUTLINED;
+		this->model->flags |= eMODELFLAG_OUTLINED;
 	} else {
-		this->model->flags = this->model->flags & ~0x10;
+		this->model->flags = this->model->flags & ~eMODELFLAG_OUTLINED;
 	}
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);

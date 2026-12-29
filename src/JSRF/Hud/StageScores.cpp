@@ -60,22 +60,22 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		break;
 	}
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~1;
-		this->pageTitle->flags &= ~8;
+		this->pageTitle->flags &= ~eMODELFLAG_LIT;
+		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
 	}
 	if (this->preview != NULL) {
-		this->preview->flags &= ~1;
-		this->preview->flags |= 1;
+		this->preview->flags &= ~eMODELFLAG_LIT;
+		this->preview->flags |= eMODELFLAG_LIT;
 	}
 	this->cellMarker = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 13);
 	if (this->cellMarker != NULL) {
-		this->cellMarker->flags &= ~1;
-		this->cellMarker->flags &= ~8;
+		this->cellMarker->flags &= ~eMODELFLAG_LIT;
+		this->cellMarker->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x42);
 	if (this->background != NULL) {
-		this->background->flags &= ~1;
-		this->background->flags |= 1;
+		this->background->flags &= ~eMODELFLAG_LIT;
+		this->background->flags |= eMODELFLAG_LIT;
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->frame = 0.0f;

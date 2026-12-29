@@ -228,9 +228,9 @@ void CPatcar::Draw(unsigned phase) {
 		this->owner->flags &= ~0x400000;
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
-			model->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		} else {
 			this->owner->flags |= 0x400000;
 			return;
@@ -284,9 +284,9 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
-			model->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		} else {
 			return;
 		}

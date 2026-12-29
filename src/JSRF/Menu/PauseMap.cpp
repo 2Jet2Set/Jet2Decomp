@@ -48,19 +48,19 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->unused_0x174 = 0.0f;
 	this->map = (CModel *)FileGet(eFILETYPE_MAP, owner->file, 1, variant + 2);
 	if (this->map != NULL) {
-		this->map->flags &= ~1;
-		this->map->flags |= 1;
+		this->map->flags &= ~eMODELFLAG_LIT;
+		this->map->flags |= eMODELFLAG_LIT;
 	}
 	for (int i = 0; i < 12; i++) {
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6C + i);
-		this->sprites[i]->flags &= ~1;
-		this->sprites[i]->flags |= 1;
+		this->sprites[i]->flags &= ~eMODELFLAG_LIT;
+		this->sprites[i]->flags |= eMODELFLAG_LIT;
 	}
 	for (int i = 12; i < 35; i++) {
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xB2 + i);
 		if (this->sprites[i] != NULL) {
-			this->sprites[i]->flags &= ~1;
-			this->sprites[i]->flags |= 1;
+			this->sprites[i]->flags &= ~eMODELFLAG_LIT;
+			this->sprites[i]->flags |= eMODELFLAG_LIT;
 		}
 	}
 	this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);

@@ -36,13 +36,13 @@ CStageGoalsPage::CStageGoalsPage(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	}
 	this->arrows = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9E);
 	if (this->arrows != NULL) {
-		this->arrows->flags &= ~1;
-		this->arrows->flags |= 1;
+		this->arrows->flags &= ~eMODELFLAG_LIT;
+		this->arrows->flags |= eMODELFLAG_LIT;
 	}
 	this->clearedStamp = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFF);
 	if (this->clearedStamp != NULL) {
-		this->clearedStamp->flags &= ~1;
-		this->clearedStamp->flags |= 1;
+		this->clearedStamp->flags &= ~eMODELFLAG_LIT;
+		this->clearedStamp->flags |= eMODELFLAG_LIT;
 	}
 	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
 	this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);

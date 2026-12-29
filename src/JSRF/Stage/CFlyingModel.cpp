@@ -88,11 +88,11 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		break;
 	}
 	if (this->model != NULL) {
-		this->model->flags &= ~8;
+		this->model->flags &= ~eMODELFLAG_CULLED;
 		this->radius = this->model->meshes->sphere.w;
 	}
 	if (this->model2 != NULL) {
-		this->model2->flags &= ~8;
+		this->model2->flags &= ~eMODELFLAG_CULLED;
 	}
 	(this->*g_flyingModelStarts[this->type])();
 	this->scale[0] = 1.0f;

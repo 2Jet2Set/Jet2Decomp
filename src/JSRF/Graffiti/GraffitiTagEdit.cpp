@@ -781,7 +781,7 @@ void CGraffitiMenu::DrawLayer() {
 						int glyph = this->GlyphModel();
 						this->font1Models2[glyph]->partTextures = keys;
 						this->font1Models2[glyph]->drawMode = 0;
-						this->font1Models2[glyph]->flags &= ~1;
+						this->font1Models2[glyph]->flags &= ~eMODELFLAG_LIT;
 						this->font1Models2[glyph]->alphaOverride = 0.7f;
 						this->font1Models2[glyph]->Draw(0, 0);
 						g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -801,7 +801,7 @@ void CGraffitiMenu::DrawLayer() {
 		Scale(0.15f, 0.15f, 0.15f);
 		g_pMGameGLInterface->SetDepthBias(-2.0f);
 		this->models[model]->drawMode = 0;
-		this->models[model]->flags &= ~1;
+		this->models[model]->flags &= ~eMODELFLAG_LIT;
 		this->models[model]->SetPartColour((g_cursorBlinkLevel | 0xFFFFFF00) << 16);
 		this->models[model]->Draw(0, 0);
 		g_pMGameGLInterface->SetDepthBias(0.0f);

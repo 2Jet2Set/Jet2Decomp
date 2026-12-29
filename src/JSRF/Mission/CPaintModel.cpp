@@ -58,7 +58,7 @@ struct PassWeightVertexSmall {
 // Address: 0x00040540
 // Status: matching
 CPaintModel::CPaintModel() {
-	this->flags |= 0x800;
+	this->flags |= eMODELFLAG_PAINT;
 	this->drawMode = 5;
 	for (UINT i = 0; i < 5; i++) {
 		this->paintAmount[i] = 0.0f;
@@ -125,7 +125,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		pixel = g_lpMusashi->pixelShaders[4];
 	} else {
-		if (this->flags & 1) {
+		if (this->flags & eMODELFLAG_LIT) {
 			vertex = row[8];
 		} else {
 			vertex = row[0];
@@ -190,7 +190,7 @@ void CPaintModel::DrawParts(ModelMatrix * matrices) {
 		g_texIndexPerStage[2] = -1;
 		g_pMGameGLInterface->setTextureByIndex(2, -1);
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlineScaled(this, g_lpMusashi->paintOutlineShaders[this->shaderIndex]);
 	}
 }
@@ -381,7 +381,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 		g_texIndexPerStage[2] = -1;
 		g_pMGameGLInterface->setTextureByIndex(2, -1);
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlineScaled(this, g_lpMusashi->layeredOutlineShaders[this->shaderIndex]);
 	}
 }
@@ -408,7 +408,7 @@ void CPaintModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes
 		}
 	}
 	this->matrixCount = nodeCount;
-	if (nodeCount > 0 && !(this->flags & 4)) {
+	if (nodeCount > 0 && !(this->flags & eMODELFLAG_WHOLEONLY)) {
 		this->meshes = new ModelMesh[nodeCount];
 		this->matrices = (ModelMatrix *)AllocAligned16(nodeCount * sizeof(ModelMatrix));
 		ModelMesh * cursor = this->meshes;
@@ -483,7 +483,7 @@ void CPaintModel::DrawAt(CModel * other) {
 // Address: 0x000416C0
 // Status: matching
 CLayeredModel::CLayeredModel() {
-	this->flags |= 0x400;
+	this->flags |= eMODELFLAG_LAYERED;
 	this->useStage3 = 0;
 	this->layerAlpha[1] = 0;
 	this->layerAlpha[0] = 0;
@@ -523,7 +523,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 		g_pMGameGLInterface->SetAddressMode(1, eADDRESSMODE_CLAMP);
 		pixel = g_lpMusashi->pixelShaders[0];
 	} else {
-		if (this->flags & 1) {
+		if (this->flags & eMODELFLAG_LIT) {
 			vertex = row[8];
 		} else {
 			vertex = row[0];
@@ -600,7 +600,7 @@ void CLayeredModel::DrawParts(ModelMatrix * matrices, CModel * other) {
 		g_texIndexPerStage[3] = -1;
 		g_pMGameGLInterface->setTextureByIndex(3, -1);
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlineScaled(other, g_lpMusashi->layeredOutlineShaders[this->shaderIndex]);
 	}
 }
@@ -806,7 +806,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 		g_texIndexPerStage[3] = -1;
 		g_pMGameGLInterface->setTextureByIndex(3, -1);
 	}
-	if (this->flags & 0x10) {
+	if (this->flags & eMODELFLAG_OUTLINED) {
 		this->DrawOutlineScaled(other, g_lpMusashi->layeredOutlineShaders[this->shaderIndex]);
 	}
 }

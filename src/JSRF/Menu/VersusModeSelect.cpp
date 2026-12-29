@@ -315,7 +315,7 @@ void CVersusModeSelect::DrawMotionSprite(float z) {
 		TranslateZ(z);
 		ProportionalScale(0.07f);
 		this->model->drawMode = 0;
-		this->model->flags &= ~1;
+		this->model->flags &= ~eMODELFLAG_LIT;
 		this->model->Draw(this->motion, this->frame);
 		this->model->entryList->ResetTextureTransform(0);
 		PopMatrix();

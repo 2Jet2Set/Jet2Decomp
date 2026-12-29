@@ -75,7 +75,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if ((this->data.flags & RECORD_NO_FADE) && this->model->drawMode == 2) {
-				this->model->flags &= ~8;
+				this->model->flags &= ~eMODELFLAG_CULLED;
 			}
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;

@@ -168,16 +168,16 @@ void CFireKaijin::Draw(unsigned phase) {
 			return;
 		}
 		if (this->visibility == eVISIBILITY_NEAR) {
-			model->flags |= 0x10;
-			this->models[this->index]->flags &= ~0x10;
-			this->models[this->index]->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			model->flags |= 0x10;
-			this->models[this->index]->flags &= ~0x10;
-			this->models[this->index]->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
-			this->models[this->index]->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		if (this->owner->flags & 0x8000) {
 			g_missionGeometry->DrawTagMarker(this->tag);
@@ -220,16 +220,16 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 			return;
 		}
 		if (this->visibility == eVISIBILITY_NEAR) {
-			model->flags |= 0x10;
-			this->models[this->index]->flags &= ~0x10;
-			this->models[this->index]->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			model->flags |= 0x10;
-			this->models[this->index]->flags &= ~0x10;
-			this->models[this->index]->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
-			this->models[this->index]->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;

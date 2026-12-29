@@ -803,10 +803,10 @@ static void parseEventDatModels(EventData * info, FileSectionEntry * part) {
 					((CLayeredModel *)info->parts[i][0])->stage23Key = 0x102;
 				}
 				CModel * model = info->parts[i][0];
-				model->flags &= ~2;
-				model->flags |= 2;
-				model->flags &= ~8;
-				model->flags &= ~4;
+				model->flags &= ~eMODELFLAG_SKINNED;
+				model->flags |= eMODELFLAG_SKINNED;
+				model->flags &= ~eMODELFLAG_CULLED;
+				model->flags &= ~eMODELFLAG_WHOLEONLY;
 				if (info->hasOutline[i] != 0) {
 					model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				} else {
@@ -838,8 +838,8 @@ static void parseEventDatShadows(EventData * info, FileSectionEntry * part) {
 				entry += 2;
 				RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 				info->shadowModels[i] = new CShadowModel;
-				info->shadowModels[i]->flags &= ~2;
-				info->shadowModels[i]->flags |= 2;
+				info->shadowModels[i]->flags &= ~eMODELFLAG_SKINNED;
+				info->shadowModels[i]->flags |= eMODELFLAG_SKINNED;
 				info->shadowModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				entry = NEXT_ENTRY(part, cur);
 			}
@@ -867,10 +867,10 @@ static void parseEventDatLookModels(EventData * info, FileSectionEntry * part, i
 			entry += 2;
 			RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 			models[i] = new CModel;
-			models[i]->flags &= ~2;
-			models[i]->flags |= 2;
-			models[i]->flags &= ~8;
-			models[i]->flags &= ~4;
+			models[i]->flags &= ~eMODELFLAG_SKINNED;
+			models[i]->flags |= eMODELFLAG_SKINNED;
+			models[i]->flags &= ~eMODELFLAG_CULLED;
+			models[i]->flags &= ~eMODELFLAG_WHOLEONLY;
 			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			models[i]->stage1Key = TextureKeyForKind(0);
 			models[i]->drawMode = models[i]->wholeMesh != 0 ? 5 : 2;
@@ -897,10 +897,10 @@ static void parseEventDatClothModels(EventData * info, FileSectionEntry * part) 
 			RelocateModel((FileSection *)(entry - 1), (ModelNode *)entry);
 			info->clothModels[i] = new CModel;
 			CModel * model = info->clothModels[i];
-			model->flags &= ~2;
-			model->flags |= 2;
-			model->flags &= ~8;
-			model->flags &= ~4;
+			model->flags &= ~eMODELFLAG_SKINNED;
+			model->flags |= eMODELFLAG_SKINNED;
+			model->flags &= ~eMODELFLAG_CULLED;
+			model->flags &= ~eMODELFLAG_WHOLEONLY;
 			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			model->stage1Key = TextureKeyForKind(0);
 			model->drawMode = model->wholeMesh != 0 ? 5 : 2;

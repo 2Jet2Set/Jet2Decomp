@@ -42,10 +42,10 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 	case eENEMYSOUND_REST:
 		variant = 7;
 		break;
-	case eENEMYSOUND_RAMMED1:
+	case eENEMYSOUND_RAMMEDONCE:
 		variant = 8;
 		break;
-	case eENEMYSOUND_RAMMED2:
+	case eENEMYSOUND_RAMMEDTWICE:
 		variant = 9;
 		break;
 	case eENEMYSOUND_TAGGED1:
@@ -431,9 +431,9 @@ BOOL CAkumu::ReactToBoostTouch() {
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT1, &place, NULL);
+					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHITONCE, &place, NULL);
 				}
-				this->owner->RunCallback(eENEMYSOUND_RAMMED1, &place);
+				this->owner->RunCallback(eENEMYSOUND_RAMMEDONCE, &place);
 				return TRUE;
 			}
 			if (this->hits == 2) {
@@ -445,9 +445,9 @@ BOOL CAkumu::ReactToBoostTouch() {
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHIT2, &place, NULL);
+					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHITTWICE, &place, NULL);
 				}
-				this->owner->RunCallback(eENEMYSOUND_RAMMED2, &place);
+				this->owner->RunCallback(eENEMYSOUND_RAMMEDTWICE, &place);
 			}
 			return TRUE;
 		}

@@ -239,13 +239,13 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		}
 		this->flags &= ~eMEMBERFLAG_OUTOFVIEW;
 		if (this->visibility == eVISIBILITY_NEAR) {
-			this->model->flags &= ~0x10;
-			this->model->flags |= 0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
+			this->model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			this->model->flags &= ~0x10;
-			this->model->flags |= 0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
+			this->model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			this->model->flags &= ~0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;
@@ -291,13 +291,13 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 			return;
 		}
 		if (this->visibility == eVISIBILITY_NEAR) {
-			this->model->flags &= ~0x10;
-			this->model->flags |= 0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
+			this->model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			this->model->flags &= ~0x10;
-			this->model->flags |= 0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
+			this->model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			this->model->flags &= ~0x10;
+			this->model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;

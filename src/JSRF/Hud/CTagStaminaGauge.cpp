@@ -23,7 +23,7 @@ CTagStaminaGauge::CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	for (int i = 0; i < 3; i++) {
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFB + i);
 		if (this->sprites[i] != NULL) {
-			this->sprites[i]->flags &= ~1;
+			this->sprites[i]->flags &= ~eMODELFLAG_LIT;
 			this->sprites[i]->drawMode = 5;
 		}
 	}

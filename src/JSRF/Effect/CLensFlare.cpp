@@ -606,10 +606,10 @@ void CLensFlare::DrawSunModel() {
 	ComputeFlareColours(&colour1, &colour2);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_AMBIENT, 0);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_EMISSIVE, 0xFFFFFF);
-	this->sunModel->flags &= ~8;
+	this->sunModel->flags &= ~eMODELFLAG_CULLED;
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_AMBIENT, 0);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_EMISSIVE, 0xFFFFFF);
-	this->sunModel->flags &= ~8;
+	this->sunModel->flags &= ~eMODELFLAG_CULLED;
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_DIFFUSE, colour1);
 	g_pMGameGLInterface->SetMaterialPart(this->sunModel->meshes->parts->texture, eMATERIALPART_DIFFUSE, colour2);
 	g_pMGameGLInterface->UnprojectFromScreen(&screen.x, this->projected, 10.0f);

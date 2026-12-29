@@ -804,11 +804,11 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 			data->parts[kind][j]->outlineAlpha = 1.0f;
 			if (data->hasOutline[kind] != 0) {
 				if (j != source->shadowPart) {
-					data->parts[kind][j]->flags &= ~0x10;
-					data->parts[kind][j]->flags |= 0x10;
+					data->parts[kind][j]->flags &= ~eMODELFLAG_OUTLINED;
+					data->parts[kind][j]->flags |= eMODELFLAG_OUTLINED;
 				}
 			} else {
-				data->parts[kind][j]->flags &= ~0x10;
+				data->parts[kind][j]->flags &= ~eMODELFLAG_OUTLINED;
 			}
 		}
 	}
@@ -1028,7 +1028,7 @@ void CEventPlayer::DrawNoiseTank(int entity, int phase, Motion * animation, floa
 	EventEntity * actor = this->entities[entity];
 	if (actor->drawPhase == phase) {
 		CModel * object = this->data->parts[actor->record->kind][0];
-		object->flags |= 0x10;
+		object->flags |= eMODELFLAG_OUTLINED;
 		object->alphaOverride = 1.0f;
 		if (animation != 0) {
 			object->Draw(animation, actor->motionFrame);
@@ -1388,7 +1388,7 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 	EventEntity * actor = this->entities[entity];
 	UINT kind = actor->record->kind;
 	CModel * object = data->parts[kind][0];
-	object->flags &= ~0x10;
+	object->flags &= ~eMODELFLAG_OUTLINED;
 	switch (phase) {
 	case eDRAWPHASE_SORTED2:
 		if (animation != 0) {
@@ -1415,7 +1415,7 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 	case eDRAWPHASE_SHADOWDECR1: {
 		float offset[3] = { 0.0f, 6.0f, 0.0f };
 		TranslateCoord(offset);
-		data->parts[kind][1]->flags &= ~0x10;
+		data->parts[kind][1]->flags &= ~eMODELFLAG_OUTLINED;
 		CModel * second = data->parts[kind][1];
 		if (data->hasShadowModel[kind] != 0) {
 			second->Draw(0, 0);

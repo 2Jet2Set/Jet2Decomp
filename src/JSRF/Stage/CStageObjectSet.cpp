@@ -102,15 +102,15 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					case 0x494:
 					case 0x4B1:
 					case 0x4B2:
-						this->items[i].model->flags &= ~1;
+						this->items[i].model->flags &= ~eMODELFLAG_LIT;
 						break;
 					case 0x868:
 					case 0xC1A:
-						this->items[i].model->flags &= ~8;
+						this->items[i].model->flags &= ~eMODELFLAG_CULLED;
 						break;
 					case 0xC1C:
-						this->items[i].model->flags &= ~1;
-						this->items[i].model->flags &= ~8;
+						this->items[i].model->flags &= ~eMODELFLAG_LIT;
+						this->items[i].model->flags &= ~eMODELFLAG_CULLED;
 						break;
 					}
 				}

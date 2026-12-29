@@ -200,14 +200,14 @@ void CPlayerBadges::Exec0Default() {
 				badge->position[5] = g_badgeIconOffsets[i + this->layout * 4][2];
 				badge->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->portrait], 0, 0);
 				if (badge->sprite != NULL) {
-					badge->sprite->flags &= ~1;
-					badge->sprite->flags |= 1;
-					badge->sprite->flags &= ~8;
+					badge->sprite->flags &= ~eMODELFLAG_LIT;
+					badge->sprite->flags |= eMODELFLAG_LIT;
+					badge->sprite->flags &= ~eMODELFLAG_CULLED;
 				}
 				if (badge->icon != NULL) {
-					badge->icon->flags &= ~1;
-					badge->icon->flags |= 1;
-					badge->icon->flags &= ~8;
+					badge->icon->flags &= ~eMODELFLAG_LIT;
+					badge->icon->flags |= eMODELFLAG_LIT;
+					badge->icon->flags &= ~eMODELFLAG_CULLED;
 				}
 				for (int v = 0; v < 4; v++) {
 					badge->digits[0][v].colour = 0xFFFFFFFF;

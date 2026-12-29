@@ -366,8 +366,8 @@ BOOL FileManager::readGarage() {
 					case 1:
 						switch (i) {
 						case 3: case 4: case 5: case 6: case 8: case 9:
-							reader.cur->models[i]->flags &= ~0x40;
-							reader.cur->models[i]->flags |= 0x40;
+							reader.cur->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+							reader.cur->models[i]->flags |= eMODELFLAG_PLAINSHADERS;
 						}
 						break;
 					case 0:
@@ -376,8 +376,8 @@ BOOL FileManager::readGarage() {
 						case 0x38: case 0x39: case 0x3A: case 0x3B: case 0x3C:
 						case 0x44: case 0x45: case 0x46: case 0x47: case 0x48: case 0x49:
 						case 0x4C: case 0x4D: case 0x50: case 0x51:
-							reader.cur->models[i]->flags &= ~0x40;
-							reader.cur->models[i]->flags |= 0x40;
+							reader.cur->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
+							reader.cur->models[i]->flags |= eMODELFLAG_PLAINSHADERS;
 						}
 						break;
 					}
@@ -390,8 +390,8 @@ BOOL FileManager::readGarage() {
 							reader.cur->models[i]->drawMode = 2;
 						}
 					}
-					reader.cur->models[i]->flags &= ~1;
-					reader.cur->models[i]->flags &= ~8;
+					reader.cur->models[i]->flags &= ~eMODELFLAG_LIT;
+					reader.cur->models[i]->flags &= ~eMODELFLAG_CULLED;
 				} else {
 					reader.cur->models[i] = NULL;
 				}

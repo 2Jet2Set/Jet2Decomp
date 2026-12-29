@@ -251,9 +251,9 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		// kept in shown: tested in the if itself, the two arms would change places
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
-			model->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		} else {
 			return;
 		}

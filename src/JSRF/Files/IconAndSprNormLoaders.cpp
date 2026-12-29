@@ -153,7 +153,7 @@ BOOL FileManager::readCharIcon() {
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
-				this->pendingIcon->models[j]->flags &= ~1;
+				this->pendingIcon->models[j]->flags &= ~eMODELFLAG_LIT;
 			} else {
 				this->pendingIcon->models[j] = NULL;
 			}
@@ -329,7 +329,7 @@ BOOL FileManager::readCurrentCharIcon() {
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
-				this->pendingIcon->models[j]->flags &= ~1;
+				this->pendingIcon->models[j]->flags &= ~eMODELFLAG_LIT;
 			} else {
 				this->pendingIcon->models[j] = NULL;
 			}

@@ -86,24 +86,24 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
 	if (this->sprites[0] != NULL) {
-		this->sprites[0]->flags &= ~1;
-		this->sprites[0]->flags |= 1;
-		this->sprites[0]->flags &= ~8;
+		this->sprites[0]->flags &= ~eMODELFLAG_LIT;
+		this->sprites[0]->flags |= eMODELFLAG_LIT;
+		this->sprites[0]->flags &= ~eMODELFLAG_CULLED;
 	}
 	if (this->sprites[1] != NULL) {
-		this->sprites[1]->flags &= ~1;
-		this->sprites[1]->flags |= 1;
-		this->sprites[1]->flags &= ~8;
+		this->sprites[1]->flags &= ~eMODELFLAG_LIT;
+		this->sprites[1]->flags |= eMODELFLAG_LIT;
+		this->sprites[1]->flags &= ~eMODELFLAG_CULLED;
 	}
 	if (this->sprites[2] != NULL) {
-		this->sprites[2]->flags &= ~1;
-		this->sprites[2]->flags |= 1;
-		this->sprites[2]->flags &= ~8;
+		this->sprites[2]->flags &= ~eMODELFLAG_LIT;
+		this->sprites[2]->flags |= eMODELFLAG_LIT;
+		this->sprites[2]->flags &= ~eMODELFLAG_CULLED;
 	}
 	if (this->sprites[3] != NULL) {
-		this->sprites[3]->flags &= ~1;
-		this->sprites[3]->flags |= 1;
-		this->sprites[3]->flags &= ~8;
+		this->sprites[3]->flags &= ~eMODELFLAG_LIT;
+		this->sprites[3]->flags |= eMODELFLAG_LIT;
+		this->sprites[3]->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->frame = 0.0f;
 	for (int i = 0; i < 3; i++) {

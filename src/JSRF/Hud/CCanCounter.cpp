@@ -37,9 +37,9 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C);
 	if (this->sprite != NULL) {
-		this->sprite->flags &= ~1;
-		this->sprite->flags |= 1;
-		this->sprite->flags &= ~8;
+		this->sprite->flags &= ~eMODELFLAG_LIT;
+		this->sprite->flags |= eMODELFLAG_LIT;
+		this->sprite->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 6);
 	this->frame = 0.0f;

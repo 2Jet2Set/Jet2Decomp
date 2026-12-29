@@ -90,9 +90,9 @@ void CRobo::Draw(unsigned phase) {
 		CModel * model = this->model;
 		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
 		if (this->viewSphere.z < 600.0f) {
-			model->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;
@@ -147,9 +147,9 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 		CModel * model = this->model;
 		TransformVertex(&this->viewSphere.x, &model->wholeMesh->sphere.x);
 		if (this->viewSphere.z < 600.0f) {
-			model->flags |= 0x10;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;

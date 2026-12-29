@@ -376,11 +376,11 @@ void CTank::Draw(unsigned phase) {
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
 		if (this->visibility == eVISIBILITY_NEAR) {
-			visible = model->flags | 0x10;
+			visible = model->flags | eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			visible = model->flags | 0x10;
+			visible = model->flags | eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			visible = model->flags & ~0x10;
+			visible = model->flags & ~eMODELFLAG_OUTLINED;
 		} else {
 			this->owner->flags |= 0x400000;
 			return;
@@ -447,11 +447,11 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		DWORD visible;
 		if (this->visibility == eVISIBILITY_NEAR) {
-			visible = model->flags | 0x10;
+			visible = model->flags | eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			visible = model->flags | 0x10;
+			visible = model->flags | eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			visible = model->flags & ~0x10;
+			visible = model->flags & ~eMODELFLAG_OUTLINED;
 		} else {
 			this->owner->flags |= 0x400000;
 			return;

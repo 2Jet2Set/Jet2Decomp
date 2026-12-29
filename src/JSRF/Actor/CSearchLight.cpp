@@ -264,13 +264,13 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 			return;
 		}
 		if (visible == eVISIBILITY_NEAR) {
-			model->flags &= ~0x10;
-			model->flags |= 0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (visible == eVISIBILITY_MIDDLE) {
-			model->flags &= ~0x10;
-			model->flags |= 0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;
@@ -332,13 +332,13 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 			return;
 		}
 		if (visible == eVISIBILITY_NEAR) {
-			model->flags &= ~0x10;
-			model->flags |= 0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (visible == eVISIBILITY_MIDDLE) {
-			model->flags &= ~0x10;
-			model->flags |= 0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
+			model->flags |= eMODELFLAG_OUTLINED;
 		} else {
-			model->flags &= ~0x10;
+			model->flags &= ~eMODELFLAG_OUTLINED;
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;

@@ -39,13 +39,13 @@ CCityMap::CCityMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDrawB
             if (owner->stageOpen[i] == 1) {
                 this->stagePieces[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xA7);
                 if (this->stagePieces[i] != NULL) {
-                    this->stagePieces[i]->flags &= ~1;
-                    this->stagePieces[i]->flags |= 1;
+                    this->stagePieces[i]->flags &= ~eMODELFLAG_LIT;
+                    this->stagePieces[i]->flags |= eMODELFLAG_LIT;
                 }
                 this->stageNames[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xBE);
                 if (this->stageNames[i] != NULL) {
-                    this->stageNames[i]->flags &= ~1;
-                    this->stageNames[i]->flags |= 1;
+                    this->stageNames[i]->flags &= ~eMODELFLAG_LIT;
+                    this->stageNames[i]->flags |= eMODELFLAG_LIT;
                 }
             }
         }

@@ -23,11 +23,11 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->previous = this->selected;
 	this->buttons[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A);
 	if (this->buttons[0] != NULL) {
-		this->buttons[0]->flags &= ~1;
+		this->buttons[0]->flags &= ~eMODELFLAG_LIT;
 	}
 	this->buttons[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9B);
 	if (this->buttons[1] != NULL) {
-		this->buttons[1]->flags &= ~1;
+		this->buttons[1]->flags &= ~eMODELFLAG_LIT;
 	}
 	this->blend = 0.0f;
 	this->step = 1.0f;

@@ -26,15 +26,15 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	if (this->source == 0) {
 		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
 		if (this->headerSprite != NULL) {
-			this->headerSprite->flags &= ~1;
-			this->headerSprite->flags |= 1;
+			this->headerSprite->flags &= ~eMODELFLAG_LIT;
+			this->headerSprite->flags |= eMODELFLAG_LIT;
 		}
 		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x26);
 	} else {
 		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x95);
 		if (this->headerSprite != NULL) {
-			this->headerSprite->flags &= ~1;
-			this->headerSprite->flags |= 1;
+			this->headerSprite->flags &= ~eMODELFLAG_LIT;
+			this->headerSprite->flags |= eMODELFLAG_LIT;
 		}
 		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x27);
 	}
@@ -42,20 +42,20 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	for (int i = 0; i < 3; i++) {
 		this->slots[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x97 + i);
 		if (this->slots[i] != NULL) {
-			this->slots[i]->flags &= ~1;
-			this->slots[i]->flags |= 1;
+			this->slots[i]->flags &= ~eMODELFLAG_LIT;
+			this->slots[i]->flags |= eMODELFLAG_LIT;
 		}
 	}
 	this->modeTitle = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->mode + 0x91);
 	if (this->modeTitle != NULL) {
-		this->modeTitle->flags &= ~1;
-		this->modeTitle->flags |= 1;
-		this->modeTitle->flags &= ~8;
+		this->modeTitle->flags &= ~eMODELFLAG_LIT;
+		this->modeTitle->flags |= eMODELFLAG_LIT;
+		this->modeTitle->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x96);
 	if (this->background != NULL) {
-		this->background->flags &= ~1;
-		this->background->flags |= 1;
+		this->background->flags &= ~eMODELFLAG_LIT;
+		this->background->flags |= eMODELFLAG_LIT;
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x15);
 	this->backgroundFrame = 0.0f;

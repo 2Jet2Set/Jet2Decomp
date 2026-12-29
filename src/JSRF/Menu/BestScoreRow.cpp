@@ -36,13 +36,13 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->unused_0xD4 = 0;
 	this->rowFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, this->row + 0xE);
 	if (this->rowFrame != NULL) {
-		this->rowFrame->flags &= ~1;
-		this->rowFrame->flags &= ~8;
+		this->rowFrame->flags &= ~eMODELFLAG_LIT;
+		this->rowFrame->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->portrait = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, g_charPortraitIds[this->character] + 0x1D);
 	if (this->portrait != NULL) {
-		this->portrait->flags &= ~1;
-		this->portrait->flags &= ~8;
+		this->portrait->flags &= ~eMODELFLAG_LIT;
+		this->portrait->flags &= ~eMODELFLAG_CULLED;
 		PushIdentityMatrix();
 		TranslateNegativeCoord((float *)&this->portrait->meshes->nodeMatrix);
 		TranslateCoord(&g_bestScorePlaces[this->row].x);

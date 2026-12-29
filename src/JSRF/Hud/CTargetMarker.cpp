@@ -178,8 +178,8 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->scale = 10.0f;
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3A);
 	if (this->sprite != NULL) {
-		this->sprite->flags &= ~1;
-		this->sprite->flags |= 1;
+		this->sprite->flags &= ~eMODELFLAG_LIT;
+		this->sprite->flags |= eMODELFLAG_LIT;
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 5);
 	this->alphaStep = 1.0f / 15.0f;

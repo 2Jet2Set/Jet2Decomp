@@ -44,19 +44,19 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 		this->overlay = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x52);
 	}
 	if (this->sprites[1] != NULL) {
-		this->sprites[1]->flags &= ~1;
+		this->sprites[1]->flags &= ~eMODELFLAG_LIT;
 	}
 	if (this->sprites[0] != NULL) {
-		this->sprites[0]->flags &= ~1;
+		this->sprites[0]->flags &= ~eMODELFLAG_LIT;
 	}
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~1;
-		this->pageTitle->flags |= 1;
-		this->pageTitle->flags &= ~8;
+		this->pageTitle->flags &= ~eMODELFLAG_LIT;
+		this->pageTitle->flags |= eMODELFLAG_LIT;
+		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
 	}
 	if (this->background != NULL) {
-		this->background->flags &= ~1;
-		this->background->flags |= 1;
+		this->background->flags &= ~eMODELFLAG_LIT;
+		this->background->flags |= eMODELFLAG_LIT;
 	}
 	this->animFrame = 0.0f;
 	this->amount = 0.0f;

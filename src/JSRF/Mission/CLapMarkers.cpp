@@ -121,9 +121,9 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	}
 	this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
 	if (this->frame != NULL) {
-		this->frame->flags &= ~1;
-		this->frame->flags |= 1;
-		this->frame->flags &= ~8;
+		this->frame->flags &= ~eMODELFLAG_LIT;
+		this->frame->flags |= eMODELFLAG_LIT;
+		this->frame->flags &= ~eMODELFLAG_CULLED;
 	}
 	this->phase = 0;
 }
@@ -198,14 +198,14 @@ void CLapMarkers::Exec0Default() {
 			}
 			this->icons[i] = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->portraits[i]], 0, 0);
 			if (this->icons[i] != NULL) {
-				this->icons[i]->flags &= ~1;
-				this->icons[i]->flags |= 1;
-				this->icons[i]->flags &= ~8;
+				this->icons[i]->flags &= ~eMODELFLAG_LIT;
+				this->icons[i]->flags |= eMODELFLAG_LIT;
+				this->icons[i]->flags &= ~eMODELFLAG_CULLED;
 			}
 			if (this->sprites[i] != NULL) {
-				this->sprites[i]->flags &= ~1;
-				this->sprites[i]->flags |= 1;
-				this->sprites[i]->flags &= ~8;
+				this->sprites[i]->flags &= ~eMODELFLAG_LIT;
+				this->sprites[i]->flags |= eMODELFLAG_LIT;
+				this->sprites[i]->flags &= ~eMODELFLAG_CULLED;
 			}
 		}
 		this->phase = 2;
