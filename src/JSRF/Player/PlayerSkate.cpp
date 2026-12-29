@@ -63,13 +63,13 @@ void CPlayer::DispatchSkateOnWall(int angle) {
 int CPlayer::UpdateSkateActions(int afterContact) {
 	this->angles[1] += this->triangleTurn;
 	if (this->dead != 0 && this->willPlayVictoryDance == 0) {
-		die(0x16);
+		die(ePLAYERANIMATION_DIE);
 		return 1;
 	}
 	if (this->hasBackTag != 0) {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->backTagId);
 		if (tag != NULL && tag->stamina <= 0.0f && this->willPlayVictoryDance == 0) {
-			die(0x15);
+			die(ePLAYERANIMATION_LOSE);
 			return 1;
 		}
 	}
@@ -105,7 +105,7 @@ int CPlayer::UpdateSkateActions(int afterContact) {
 		useItem(0);
 	}
 	if (this->boostTimer > 0) {
-		this->requestedAnimation = 7;
+		this->requestedAnimation = ePLAYERANIMATION_SKATEFAST;
 		if (this->surfaceFlags & eSURFACE_SLIDE) {
 			this->boostTimer = 0;
 		}
@@ -230,18 +230,18 @@ void CPlayer::StartBraking() {
 	this->braking = 1;
 	if (this->speedForwards <= 0.0f) {
 		this->deceleration = -(this->speedForwards / this->params->brakeReverseDecelDivisor);
-		this->requestedAnimation = 0x12;
+		this->requestedAnimation = ePLAYERANIMATION_BRAKEBACKWARDS;
 		return;
 	}
 	PlayerParams * params = this->params;
 	if (this->speedForwards < params->brakeSlowSpeed) {
 		this->deceleration = -(this->speedForwards / params->brakeSlowDecelDivisor);
-		this->requestedAnimation = 0xF;
+		this->requestedAnimation = ePLAYERANIMATION_BRAKESLOW;
 		return;
 	}
 	if (this->speedForwards < params->brakeMidSpeed) {
 		this->deceleration = -(this->speedForwards / params->brakeMidDecelDivisor);
-		this->requestedAnimation = 0xE;
+		this->requestedAnimation = ePLAYERANIMATION_BRAKEMIDDLE;
 		return;
 	}
 	float quotient;
@@ -251,7 +251,7 @@ void CPlayer::StartBraking() {
 		quotient = this->speedForwards / params->brakeDecelDivisor;
 	}
 	this->deceleration = -quotient;
-	this->requestedAnimation = 0x10;
+	this->requestedAnimation = ePLAYERANIMATION_BRAKEFAST;
 	PlaySlideSound();
 }
 
@@ -279,7 +279,7 @@ void CPlayer::UpdateSkate() {
 	int difference;
 	RegisteredPoint * point;
 	if (this->victoryAnimationRequested != 0 && this->victoryAnimationStarted == 0) {
-		this->requestedAnimation = 0xB8;
+		this->requestedAnimation = ePLAYERANIMATION_SHORTVICTORY;
 		this->animationLocked = 1;
 		this->victoryAnimationStarted = 1;
 	}
@@ -319,9 +319,9 @@ void CPlayer::UpdateSkate() {
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & eSURFACE_SLIDE) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000 ? ePLAYERANIMATION_SLIPDOWN : ePLAYERANIMATION_SLIPUP;
 				} else if (this->boostTimer == 0) {
-					this->requestedAnimation = 7;
+					this->requestedAnimation = ePLAYERANIMATION_SKATEFAST;
 				}
 			}
 		}
@@ -343,9 +343,9 @@ void CPlayer::UpdateSkate() {
 		ApproachTargetSpeed();
 		if (this->animationLocked == 0) {
 			if (this->surfaceFlags & eSURFACE_SLIDE) {
-				this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
+				this->requestedAnimation = ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000 ? ePLAYERANIMATION_SLIPDOWN : ePLAYERANIMATION_SLIPUP;
 			} else if (this->boostTimer == 0) {
-				this->requestedAnimation = 7;
+				this->requestedAnimation = ePLAYERANIMATION_SKATEFAST;
 			}
 		}
 	} else if (StickMagnitude() > 0.0f) {
@@ -356,7 +356,7 @@ void CPlayer::UpdateSkate() {
 		}
 		BOOL spin = FALSE;
 		if (IsComputerPlayer()) {
-			if (this->facingBackwards != 0 && this->animationLocked == 0 && this->currentAnimation != 0x11) {
+			if (this->facingBackwards != 0 && this->animationLocked == 0 && this->currentAnimation != ePLAYERANIMATION_TURNROUND) {
 				spin = TRUE;
 			}
 		} else {
@@ -368,10 +368,10 @@ void CPlayer::UpdateSkate() {
 			this->braking = 0;
 			this->brakeAnimationActive = 0;
 			this->turningAround = 1;
-			if (this->currentAnimation != 0x11) {
+			if (this->currentAnimation != ePLAYERANIMATION_TURNROUND) {
 				this->turnCount++;
 			}
-			this->requestedAnimation = 0x11;
+			this->requestedAnimation = ePLAYERANIMATION_TURNROUND;
 			this->animationLocked = 1;
 		}
 		if (this->braking != 0) {
@@ -384,18 +384,18 @@ void CPlayer::UpdateSkate() {
 				ApplyDeceleration();
 				if (this->animationDone != 0) {
 					this->braking = 0;
-					this->requestedAnimation = (this->heldItem != ITEM_BALL) - 1 & 0xB9;
+					this->requestedAnimation = this->heldItem == ITEM_BALL ? ePLAYERANIMATION_STANDWITHBALL : ePLAYERANIMATION_STAND;
 				}
 			}
 		} else if (this->sliding != 0) {
 			if (this->animationLocked == 0) {
-				this->requestedAnimation = 0x83;
+				this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 			}
 			UpdateStickReleased();
 			ApplyDeceleration();
 			if (IsStickRealigned() || IsSlideButtonPressed() || this->autoskateNoTag != 0) {
 				this->sliding = 0;
-				this->requestedAnimation = 0x84;
+				this->requestedAnimation = ePLAYERANIMATION_SLIDEEND;
 				this->animationLocked = 1;
 			} else if (IsTurnOverLimit() && this->turningAround == 0) {
 				StartBraking();
@@ -448,7 +448,7 @@ void CPlayer::UpdateSkate() {
 			this->skateLean = 0.0f;
 			this->speedForwards = this->speedForwards - this->params->slideSpeedLoss;
 			this->deceleration = -(this->speedForwards / this->params->slideDecelDivisor);
-			this->requestedAnimation = 0x83;
+			this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 			this->animationLocked = 0;
 			PlaySlideSound();
 		} else if (IsTurnOverLimit() && this->turningAround == 0) {
@@ -468,9 +468,9 @@ void CPlayer::UpdateSkate() {
 			ApproachTargetSpeed();
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & eSURFACE_SLIDE) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000 ? ePLAYERANIMATION_SLIPDOWN : ePLAYERANIMATION_SLIPUP;
 				} else if (this->boostTimer == 0) {
-					this->requestedAnimation = 7;
+					this->requestedAnimation = ePLAYERANIMATION_SKATEFAST;
 				}
 			}
 		}
@@ -479,11 +479,11 @@ void CPlayer::UpdateSkate() {
 		ApplyDeceleration();
 		if (this->animationDone != 0) {
 			this->braking = 0;
-			this->requestedAnimation = 0;
+			this->requestedAnimation = ePLAYERANIMATION_STAND;
 		}
 	} else if (this->sliding != 0) {
 		if (this->animationLocked == 0) {
-			this->requestedAnimation = 0x83;
+			this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 		}
 		ApplyDeceleration();
 		UpdateStickReleased();
@@ -527,7 +527,7 @@ void CPlayer::UpdateSkate() {
 		this->skateLean = 0.0f;
 		this->speedForwards = this->speedForwards - this->params->slideSpeedLoss;
 		this->deceleration = -(this->speedForwards / this->params->slideDecelDivisor);
-		this->requestedAnimation = 0x83;
+		this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 		this->animationLocked = 0;
 		PlaySlideSound();
 	} else {
@@ -538,9 +538,9 @@ void CPlayer::UpdateSkate() {
 		if (this->speedForwards != 0.0f) {
 			if (this->animationLocked == 0) {
 				if (this->surfaceFlags & eSURFACE_SLIDE) {
-					this->requestedAnimation = (ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000) + 0xB;
+					this->requestedAnimation = ABS(AngleDiff(this->angles[1], this->downHeading)) < 0x4000 ? ePLAYERANIMATION_SLIPDOWN : ePLAYERANIMATION_SLIPUP;
 				} else {
-					this->requestedAnimation = 4;
+					this->requestedAnimation = ePLAYERANIMATION_ROLL;
 				}
 			}
 		} else {
@@ -555,11 +555,11 @@ void CPlayer::UpdateSkate() {
 			}
 			if (this->animationLocked == 0) {
 				if (this->heldItem == ITEM_BALL) {
-					this->requestedAnimation = this->idleTimer < (UINT)this->params->idleTime ? 0xB9 : 0xBA;
+					this->requestedAnimation = this->idleTimer < (UINT)this->params->idleTime ? ePLAYERANIMATION_STANDWITHBALL : ePLAYERANIMATION_IDLEWITHBALL;
 				} else if (this->idleTimer < (UINT)this->params->idleTime) {
-					this->requestedAnimation = 0;
+					this->requestedAnimation = ePLAYERANIMATION_STAND;
 				} else {
-					this->requestedAnimation = this->idleTimer < (UINT)this->params->longIdleTime ? 2 : 3;
+					this->requestedAnimation = this->idleTimer < (UINT)this->params->longIdleTime ? ePLAYERANIMATION_IDLE : ePLAYERANIMATION_LONGIDLE;
 				}
 				PlayProfKLongIdle();
 			}

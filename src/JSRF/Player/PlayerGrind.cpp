@@ -219,7 +219,7 @@ void CPlayer::grind(int unused) {
 		this->autoGrindTricks = 0;
 		return;
 	}
-	die(0x16);
+	die(ePLAYERANIMATION_DIE);
 }
 
 void CPlayer::UpdateGrindFrame() {

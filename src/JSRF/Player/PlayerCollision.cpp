@@ -2477,36 +2477,36 @@ void CPlayer::Bump() {
 		UINT kind = this->EnemyContactKind();
 		if (kind != 0) {
 			switch (this->currentAnimation) {
-			case 0x87:
-				this->requestedAnimation = 0x88;
+			case ePLAYERANIMATION_NEARENEMY2:
+				this->requestedAnimation = ePLAYERANIMATION_NEARENEMY2BUMP;
 				this->PlayShoutVoice();
 				break;
-			case 0x85:
-				this->requestedAnimation = 0x86;
+			case ePLAYERANIMATION_NEARENEMY1:
+				this->requestedAnimation = ePLAYERANIMATION_NEARENEMY1BUMP;
 				this->PlayShoutVoice();
 				break;
 			default:
 				switch (kind) {
 				case 1:
-					this->requestedAnimation = this->playerRNG(100) < 50 ? 0x8F : 0x90;
+					this->requestedAnimation = this->playerRNG(100) < 50 ? ePLAYERANIMATION_BUMP1 : ePLAYERANIMATION_BUMP2;
 					break;
 				case 2:
-					this->requestedAnimation = 0x8A;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTLEFT;
 					break;
 				case 3:
-					this->requestedAnimation = 0x89;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTRIGHT;
 					break;
 				case 4:
-					this->requestedAnimation = 0x8E;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPLEFT;
 					break;
 				case 5:
-					this->requestedAnimation = 0x8D;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPRIGHT;
 					break;
 				case 6:
-					this->requestedAnimation = 0x8C;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPREARLEFT;
 					break;
 				case 7:
-					this->requestedAnimation = 0x8B;
+					this->requestedAnimation = ePLAYERANIMATION_BUMPREARRIGHT;
 					break;
 				}
 				break;
@@ -2515,9 +2515,9 @@ void CPlayer::Bump() {
 			this->PlayBump();
 			int animation;
 			if (this->playerRNG(100) < 50) {
-				animation = 0x85;
+				animation = ePLAYERANIMATION_NEARENEMY1;
 			} else {
-				animation = 0x87;
+				animation = ePLAYERANIMATION_NEARENEMY2;
 			}
 			this->bumpAnimation = animation;
 			contact = TRUE;
@@ -2525,9 +2525,9 @@ void CPlayer::Bump() {
 			if (!this->bumped) {
 				int animation;
 				if (this->playerRNG(100) < 50) {
-					animation = 0x85;
+					animation = ePLAYERANIMATION_NEARENEMY1;
 				} else {
-					animation = 0x87;
+					animation = ePLAYERANIMATION_NEARENEMY2;
 				}
 				this->bumpAnimation = animation;
 				this->PlayThrowVoice();
@@ -2546,25 +2546,25 @@ void CPlayer::Bump() {
 void CPlayer::BumpPlayer() {
 	switch (this->PlayerContactKind()) {
 	case 2:
-		this->requestedAnimation = 0x8A;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTLEFT;
 		break;
 	case 3:
-		this->requestedAnimation = 0x89;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPFRONTRIGHT;
 		break;
 	case 4:
-		this->requestedAnimation = 0x8E;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPLEFT;
 		break;
 	case 5:
-		this->requestedAnimation = 0x8D;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPRIGHT;
 		break;
 	case 6:
-		this->requestedAnimation = 0x8C;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPREARLEFT;
 		break;
 	case 7:
-		this->requestedAnimation = 0x8B;
+		this->requestedAnimation = ePLAYERANIMATION_BUMPREARRIGHT;
 		break;
 	default:
-		this->requestedAnimation = this->playerRNG(100) < 50 ? 0x8F : 0x90;
+		this->requestedAnimation = this->playerRNG(100) < 50 ? ePLAYERANIMATION_BUMP1 : ePLAYERANIMATION_BUMP2;
 		break;
 	}
 }

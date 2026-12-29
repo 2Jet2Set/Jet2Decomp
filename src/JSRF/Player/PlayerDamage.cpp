@@ -118,10 +118,10 @@ void CPlayer::UpdateCrawl() {
 		int size = turn < 0 ? -turn : turn;
 		SmoothStick(turn, (float)size / this->stats->move[this->invincible].angleLimit);
 		this->angles[1] = TurnAngle(this->angles[1], StickAngle(), (int)(step * 1820.0f));
-		this->requestedAnimation = 0xA8;
+		this->requestedAnimation = ePLAYERANIMATION_CRAWL;
 	} else {
 		this->speedForwards = 0.0f;
-		this->requestedAnimation = 0xA7;
+		this->requestedAnimation = ePLAYERANIMATION_LIE;
 	}
 	if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 		this->dropFrames -= this->stats->dropRatePressed * 60.0f;
@@ -130,7 +130,7 @@ void CPlayer::UpdateCrawl() {
 	}
 	if (this->dropFrames <= 0.0f) {
 		this->speedForwards = 0.0f;
-		this->requestedAnimation = 0xA9;
+		this->requestedAnimation = ePLAYERANIMATION_RISE;
 		this->movementState = MOVESTATE_RISE;
 	}
 }
@@ -165,7 +165,7 @@ int CPlayer::ReverseRamHitFront
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
 	this->skipRailSearch = 1;
-	this->requestedAnimation = 0x91;
+	this->requestedAnimation = ePLAYERANIMATION_HITSIDE;
 	this->speedForwards = this->speedForwards * -1.0f;
 	this->animationLocked = 1;
 	dropBall();
@@ -181,7 +181,7 @@ int CPlayer::ReverseRamFlinchLeft
 	this->hitRecoverFrames = 0x78;
 	this->speedForwards = this->speedForwards * -1.0f;
 	this->skipRailSearch = 1;
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 0);
@@ -196,7 +196,7 @@ int CPlayer::ReverseRamFlinchRight
 	this->hitRecoverFrames = 0x78;
 	this->speedForwards = this->speedForwards * -1.0f;
 	this->skipRailSearch = 1;
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 0);
@@ -214,7 +214,7 @@ int CPlayer::ReverseLightContact
 // Status: matching
 int CPlayer::FlinchLeft
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	return 0;
 }
@@ -223,7 +223,7 @@ int CPlayer::FlinchLeft
 // Status: matching
 int CPlayer::FlinchRight
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	return 0;
 }
@@ -288,7 +288,7 @@ int CPlayer::DropBallReverseHalfHeavy
 // Status: matching
 int CPlayer::DropBallFlinchLeft
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 1);
@@ -299,7 +299,7 @@ int CPlayer::DropBallFlinchLeft
 // Status: matching
 int CPlayer::DropBallFlinchRight
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 1);
@@ -326,7 +326,7 @@ int CPlayer::RamReverseHeavy
 // Status: matching
 int CPlayer::RamFlinchLeft
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 0);
 	return 0;
@@ -336,7 +336,7 @@ int CPlayer::RamFlinchLeft
 // Status: matching
 int CPlayer::RamFlinchRight
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 0);
 	return 0;
@@ -413,7 +413,7 @@ int CPlayer::ReverseLightDrop
 // Status: matching
 int CPlayer::HalfSpeedHitRear
 () {
-	this->requestedAnimation = 0xA3;
+	this->requestedAnimation = ePLAYERANIMATION_PUSHED;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageRam, 1, eHITEFFECT_RAM, 1);
@@ -424,7 +424,7 @@ int CPlayer::HalfSpeedHitRear
 // Status: matching
 int CPlayer::HalfSpeedHitSide
 () {
-	this->requestedAnimation = 0xA4;
+	this->requestedAnimation = ePLAYERANIMATION_HITLEFT;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 1);
@@ -438,7 +438,7 @@ int CPlayer::StopHitAir
 	this->speedForwards = 0.0f;
 	this->verticalSpeed = 0.0f;
 	this->airFrames = 0;
-	this->requestedAnimation = 0xA0;
+	this->requestedAnimation = ePLAYERANIMATION_AIRHIT;
 	this->animationLocked = 1;
 	this->airPhase = AIRPHASE_FALLS;
 	DealDamage(this->stats->damageRam, 1, eHITEFFECT_RAM, 1);
@@ -449,7 +449,7 @@ int CPlayer::StopHitAir
 // Status: matching
 int CPlayer::AirHitLeft
 () {
-	this->requestedAnimation = 0xA1;
+	this->requestedAnimation = ePLAYERANIMATION_AIRHITLEFT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 1);
 	return 0;
@@ -459,7 +459,7 @@ int CPlayer::AirHitLeft
 // Status: matching
 int CPlayer::AirHitRight
 () {
-	this->requestedAnimation = 0xA2;
+	this->requestedAnimation = ePLAYERANIMATION_AIRHITRIGHT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageRam, 0, eHITEFFECT_RAM, 1);
 	return 0;
@@ -509,7 +509,7 @@ int CPlayer::GunHitRandomSide
 () {
 	UINT roll = playerRNG(100);
 	this->speedForwards = this->speedForwards * 0.5f;
-	this->requestedAnimation = roll < 0x32 ? 0xA4 : 0xA5;
+	this->requestedAnimation = roll < 0x32 ? ePLAYERANIMATION_HITLEFT : ePLAYERANIMATION_HITRIGHT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
 	return 0;
@@ -519,7 +519,7 @@ int CPlayer::GunHitRandomSide
 // Status: matching
 int CPlayer::GunHitLeft
 () {
-	this->requestedAnimation = 0xA4;
+	this->requestedAnimation = ePLAYERANIMATION_HITLEFT;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
@@ -530,7 +530,7 @@ int CPlayer::GunHitLeft
 // Status: matching
 int CPlayer::GunHitRight
 () {
-	this->requestedAnimation = 0xA5;
+	this->requestedAnimation = ePLAYERANIMATION_HITRIGHT;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
@@ -542,7 +542,7 @@ int CPlayer::GunHitRight
 int CPlayer::AirGunHitRandomSide
 () {
 	UINT roll = playerRNG(100);
-	this->requestedAnimation = roll < 0x32 ? 0xA1 : 0xA2;
+	this->requestedAnimation = roll < 0x32 ? ePLAYERANIMATION_AIRHITLEFT : ePLAYERANIMATION_AIRHITRIGHT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
 	return 0;
@@ -552,7 +552,7 @@ int CPlayer::AirGunHitRandomSide
 // Status: matching
 int CPlayer::AirGunHitLeft
 () {
-	this->requestedAnimation = 0xA1;
+	this->requestedAnimation = ePLAYERANIMATION_AIRHITLEFT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
 	return 0;
@@ -562,7 +562,7 @@ int CPlayer::AirGunHitLeft
 // Status: matching
 int CPlayer::AirGunHitRight
 () {
-	this->requestedAnimation = 0xA2;
+	this->requestedAnimation = ePLAYERANIMATION_AIRHITRIGHT;
 	this->animationLocked = 1;
 	DealDamage(this->stats->damageGun, 0, eHITEFFECT_SHOT, 1);
 	return 0;
@@ -686,7 +686,7 @@ int CPlayer::FireContact(int side, float hitSpeed) {
 // Status: matching
 int CPlayer::GroundRamPush
 () {
-	this->requestedAnimation = 0xA3;
+	this->requestedAnimation = ePLAYERANIMATION_PUSHED;
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
 	this->animationLocked = 1;
@@ -699,7 +699,7 @@ int CPlayer::GroundRamPush
 // Status: matching
 int CPlayer::SlowRamFlinchLeft
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->LoseSpeed();
 	PassBall(this->contactController, this->contactTeam);
@@ -711,7 +711,7 @@ int CPlayer::SlowRamFlinchLeft
 // Status: matching
 int CPlayer::SlowRamFlinchRight
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->LoseSpeed();
 	PassBall(this->contactController, this->contactTeam);
@@ -723,7 +723,7 @@ int CPlayer::SlowRamFlinchRight
 // Status: matching
 int CPlayer::AirRamPush
 () {
-	this->requestedAnimation = 0x94;
+	this->requestedAnimation = ePLAYERANIMATION_HITREAR;
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
 	this->animationLocked = 1;
@@ -736,7 +736,7 @@ int CPlayer::AirRamPush
 // Status: matching
 int CPlayer::RamPushFlinchLeft
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA4);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITLEFT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
@@ -749,7 +749,7 @@ int CPlayer::RamPushFlinchLeft
 // Status: matching
 int CPlayer::RamPushFlinchRight
 () {
-	PlayerStateEntry * a = GetStateEntry(0xA5);
+	PlayerStateEntry * a = GetStateEntry(ePLAYERANIMATION_HITRIGHT);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
@@ -763,7 +763,7 @@ int CPlayer::RamPushFlinchRight
 int CPlayer::SlowRamHitFront
 () {
 	this->LoseSpeed();
-	this->requestedAnimation = 0x91;
+	this->requestedAnimation = ePLAYERANIMATION_HITSIDE;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, eHITEFFECT_RAM, 0);
@@ -793,7 +793,7 @@ int CPlayer::LoseSpeedDamage
 // Address: 0x00094660
 // Status: matching
 int CPlayer::GroundTiredRamPush() {
-	this->requestedAnimation = 0xA3;
+	this->requestedAnimation = ePLAYERANIMATION_PUSHED;
 	this->speedForwards = this->stats->move[0].flatSkateSpeed;
 	this->ramTimer = 0x3C;
 	this->tiredTimer = 0xB4;
@@ -808,7 +808,7 @@ int CPlayer::GroundTiredRamPush() {
 // Address: 0x000946F0
 // Status: matching
 int CPlayer::AirTiredRamPush() {
-	this->requestedAnimation = 0x94;
+	this->requestedAnimation = ePLAYERANIMATION_HITREAR;
 	this->speedForwards = this->stats->move[0].flatSkateSpeed;
 	this->ramTimer = 0x3C;
 	this->tiredTimer = 0xB4;

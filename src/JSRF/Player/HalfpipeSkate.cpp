@@ -22,7 +22,7 @@ void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLandin
 	this->slopeRatio = fmin(this->slopeRatio, 1.0f);
 	SaveHandplantAngles();
 	this->halfpipePushFrame = 0;
-	this->requestedAnimation = 9;
+	this->requestedAnimation = ePLAYERANIMATION_HALFPIPE;
 	if (takeSpeed != 0) {
 		this->leavingHandplant = 0;
 		this->halfpipeSpeed = this->speedForwards;
@@ -75,7 +75,7 @@ void CPlayer::UpdateHalfpipeSkate() {
 	}
 	UpdateHalfpipeSpeed();
 	if (this->halfpipePushFrame == 0) {
-		this->requestedAnimation = 10;
+		this->requestedAnimation = ePLAYERANIMATION_HALFPIPEPUSH;
 		this->animationLocked = 1;
 		this->lastAngleFromUp = this->angleFromUp;
 		return;
@@ -87,7 +87,7 @@ void CPlayer::UpdateHalfpipeSkate() {
 // Status: matching
 void CPlayer::ContinueHalfpipeSkate() {
 	if (this->animationLocked == 0) {
-		this->requestedAnimation = 9;
+		this->requestedAnimation = ePLAYERANIMATION_HALFPIPE;
 	}
 	useItem(1);
 	ApproachSlopeRatio();
@@ -106,7 +106,7 @@ void CPlayer::UpdateHandplant() {
 	switch (this->handplantPhase) {
 	case 0:
 		if (this->animationDone != 0) {
-			this->requestedAnimation = 0x79;
+			this->requestedAnimation = ePLAYERANIMATION_HANDPLANTHOLD;
 			this->handplantPhase = 1;
 		}
 		break;
@@ -114,7 +114,7 @@ void CPlayer::UpdateHandplant() {
 		UINT frames = this->handplantFrames - 1;
 		this->handplantFrames = frames;
 		if (frames == 0 || (this->handplantHeld == 0 && frames < 174.0)) {
-			this->requestedAnimation = 0x7A;
+			this->requestedAnimation = ePLAYERANIMATION_HANDPLANTEND;
 			this->handplantPhase = 2;
 		}
 		break;
@@ -162,9 +162,9 @@ void CPlayer::halfpipeAir() {
 	this->maxAirComboTime = 0;
 	if (this->verticalSpeed < this->halfpipeMinRiseSpeed) {
 		this->verticalSpeed = this->halfpipeMinRiseSpeed;
-		this->airAnim = 0x6A;
+		this->airAnim = ePLAYERANIMATION_JUMPFAST;
 	} else if (this->verticalSpeed < this->stats->airTrickSpeed) {
-		this->airAnim = 0x6A;
+		this->airAnim = ePLAYERANIMATION_JUMPFAST;
 	} else {
 		this->airTrickPlaying = 1;
 		this->airAnim = NextJumpTrickAnimation();

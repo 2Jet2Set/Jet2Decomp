@@ -1654,8 +1654,8 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 		this->stickAngleHistory[i] = 0;
 	}
 	this->animationLocked = 0;
-	this->requestedAnimation = 0;
-	this->currentAnimation = 0;
+	this->requestedAnimation = ePLAYERANIMATION_STAND;
+	this->currentAnimation = ePLAYERANIMATION_STAND;
 	this->eventAnimation = 0;
 	this->invulnerableTimer = 0;
 	this->flashTimer = 0;
@@ -1814,7 +1814,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->airState = AIRSTATE_JUMP;
 	this->airStartY = 0.0f;
 	this->airFrames = 0;
-	this->airAnim = 0;
+	this->airAnim = ePLAYERANIMATION_STAND;
 	this->takeoffY = 0.0f;
 	this->riseStep = 0.0f;
 	this->fallStep = 0.0f;
@@ -2715,14 +2715,14 @@ void CPlayer::SaveStart() {
 // Status: matching
 void CPlayer::EnterEvent() {
 	this->movementState = MOVESTATE_EVENT;
-	this->currentAnimation = 0;
+	this->currentAnimation = ePLAYERANIMATION_STAND;
 }
 
 // Address: 0x0007FFB0
 // Status: matching
 void CPlayer::SetEventPose(Motion * pose, float blendSeconds, float frame) {
 	this->eventFrame = frame;
-	this->eventAnimation = 0xC3;
+	this->eventAnimation = ePLAYERANIMATION_EVENT;
 	this->transitionSeconds = blendSeconds;
 	if (blendSeconds > 0.0f) {
 		this->transitionWeight = 0.0f;

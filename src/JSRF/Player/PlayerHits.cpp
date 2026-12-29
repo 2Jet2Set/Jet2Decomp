@@ -433,12 +433,12 @@ void CPlayer::GroundCoast() {
 		}
 	} else if (this->animationDone) {
 		if (this->dead && !this->willPlayVictoryDance) {
-			die(0x16);
+			die(ePLAYERANIMATION_DIE);
 		} else if (!this->tiredTimer) {
 			EnterSkate(eLANDING_PLAIN);
 		} else {
 			this->hitAnimationOver = 1;
-			this->requestedAnimation = 1;
+			this->requestedAnimation = ePLAYERANIMATION_TIRED;
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
@@ -460,12 +460,12 @@ void CPlayer::GroundStop() {
 		}
 	} else if (this->animationDone) {
 		if (this->dead && !this->willPlayVictoryDance) {
-			die(0x16);
+			die(ePLAYERANIMATION_DIE);
 		} else if (!this->tiredTimer) {
 			EnterSkate(eLANDING_PLAIN);
 		} else {
 			this->hitAnimationOver = 1;
-			this->requestedAnimation = 1;
+			this->requestedAnimation = ePLAYERANIMATION_TIRED;
 		}
 	} else if (IsOnHalfpipe()) {
 		if (this->speedForwards >= 0.0f) {
@@ -543,7 +543,7 @@ void CPlayer::EnterLightHit() {
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = IsFallingBackward() ? 0x98 : 0x9B;
+	this->requestedAnimation = IsFallingBackward() ? ePLAYERANIMATION_LANDBACKWARD : ePLAYERANIMATION_LANDFORWARD;
 }
 
 // The same as SetJumpCurve.
@@ -641,7 +641,7 @@ void CPlayer::UpdateDrown() {
 			this->racePathMember->section = this->deathWarpSection;
 		}
 		this->cameraMode = CAMMODE_DEFAULT;
-		this->requestedAnimation = 0x9E;
+		this->requestedAnimation = ePLAYERANIMATION_CLIMB;
 		this->movementState = MOVESTATE_CLIMB;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
@@ -681,7 +681,7 @@ void CPlayer::UpdatePitToStart() {
 			this->racePathMember->section = this->startSection;
 		}
 		this->cameraMode = CAMMODE_DEFAULT;
-		this->requestedAnimation = 0x9F;
+		this->requestedAnimation = ePLAYERANIMATION_RESPAWN;
 		this->movementState = MOVESTATE_RESPAWNATSTART;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
@@ -711,7 +711,7 @@ void CPlayer::UpdatePit() {
 			this->racePathMember->section = this->deathWarpSection;
 		}
 		this->cameraMode = CAMMODE_DEFAULT;
-		this->requestedAnimation = 0x9F;
+		this->requestedAnimation = ePLAYERANIMATION_RESPAWN;
 		this->movementState = MOVESTATE_RESPAWN;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
@@ -729,7 +729,7 @@ int CPlayer::ReverseLightHit() {
 	ApplyDeceleration();
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = IsOnHalfpipe() ? 0x95 : 0x91;
+	this->requestedAnimation = IsOnHalfpipe() ? ePLAYERANIMATION_HITFRONT : ePLAYERANIMATION_HITSIDE;
 	return 1;
 }
 
@@ -743,7 +743,7 @@ int CPlayer::ReverseHitDamaged() {
 	ApplyDeceleration();
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x95;
+	this->requestedAnimation = ePLAYERANIMATION_HITFRONT;
 	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
@@ -759,7 +759,7 @@ int CPlayer::ReverseHeavyHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x96;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
 	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
@@ -775,7 +775,7 @@ int CPlayer::ReverseHalfHeavyHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x96;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
 	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
 	return 1;
 }
@@ -792,7 +792,7 @@ int CPlayer::KnockBackward() {
 	this->triangleOffset = this->triangleMove;
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x96;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
 	this->triangleOffset.y = 0;
 	return 1;
 }
@@ -805,7 +805,7 @@ int CPlayer::ReverseFromFrontHit() {
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x95;
+	this->requestedAnimation = ePLAYERANIMATION_HITFRONT;
 	this->speedForwards = this->speedForwards * -1.0f;
 	return 1;
 }
@@ -818,7 +818,7 @@ int CPlayer::ReverseFromSideHit() {
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x91;
+	this->requestedAnimation = ePLAYERANIMATION_HITSIDE;
 	this->speedForwards = this->speedForwards * -1.0f;
 	return 1;
 }
@@ -835,7 +835,7 @@ int CPlayer::KnockForward() {
 	this->triangleOffset = this->triangleMove;
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x99;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKFORWARD;
 	this->triangleOffset.y = 0;
 	return 1;
 }
@@ -848,7 +848,7 @@ int CPlayer::BrakeFromRearHit() {
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x94;
+	this->requestedAnimation = ePLAYERANIMATION_HITREAR;
 	return 1;
 }
 
@@ -860,7 +860,7 @@ int CPlayer::BrakeFromRearSideHit() {
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x92;
+	this->requestedAnimation = ePLAYERANIMATION_HITREARSIDE;
 	return 1;
 }
 
@@ -875,7 +875,7 @@ int CPlayer::KnockBackwardInAir() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x96;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
 	return 1;
 }
 
@@ -890,7 +890,7 @@ int CPlayer::FallFromFrontHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x95;
+	this->requestedAnimation = ePLAYERANIMATION_HITFRONT;
 	return 1;
 }
 
@@ -904,7 +904,7 @@ int CPlayer::KnockForwardInAir() {
 	SetJumpSteps(this->stats->knockHeight, this->stats->knockFrames >> 1, this->stats->knockFrames >> 1);
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x99;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKFORWARD;
 	return 1;
 }
 
@@ -919,7 +919,7 @@ int CPlayer::FallFromRearHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = 0x99;
+	this->requestedAnimation = ePLAYERANIMATION_KNOCKFORWARD;
 	return 1;
 }
 
@@ -933,7 +933,7 @@ int CPlayer::Drown() {
 	if (mission != NULL) {
 		mission->CreateEffect(eEFFECT_SPLASH, &this->deathWarpHit, NULL);
 	}
-	this->requestedAnimation = 0x9D;
+	this->requestedAnimation = ePLAYERANIMATION_DROWN;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	float x = this->deathWarpHit.x;
 	this->position.x = x;
@@ -956,7 +956,7 @@ int CPlayer::Drown() {
 int CPlayer::PitFallToStart() {
 	this->cameraMode = CAMMODE_STAGEFALL;
 	this->respawnTimer = 60;
-	this->requestedAnimation = 0x80;
+	this->requestedAnimation = ePLAYERANIMATION_LONGFALL;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	this->respawnStepX = this->position.x - this->lastPosition.x;
 	this->movementState = MOVESTATE_PITTOSTART;
@@ -975,7 +975,7 @@ int CPlayer::PitFallToStart() {
 int CPlayer::PitFall() {
 	this->cameraMode = CAMMODE_STAGEFALL;
 	this->respawnTimer = 60;
-	this->requestedAnimation = 0x80;
+	this->requestedAnimation = ePLAYERANIMATION_LONGFALL;
 	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	this->respawnStepX = this->position.x - this->lastPosition.x;
 	this->movementState = MOVESTATE_PIT;
@@ -1048,7 +1048,7 @@ void CPlayer::EnterHeavyHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
-	this->requestedAnimation = IsFallingBackward() ? 0x97 : 0x9A;
+	this->requestedAnimation = IsFallingBackward() ? ePLAYERANIMATION_FALLBACKWARD : ePLAYERANIMATION_FALLFORWARD;
 }
 
 // Address: 0x00092A00
@@ -1060,7 +1060,7 @@ int CPlayer::CrashLand() {
 	ApplyDeceleration();
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
-	this->requestedAnimation = 0x81;
+	this->requestedAnimation = ePLAYERANIMATION_CRASH;
 	DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
 	ThrowHeldBall();
 	return 1;
@@ -1187,7 +1187,7 @@ int CPlayer::AirGunContact(int side, float hitSpeed) {
 // Status: matching
 void CPlayer::EnterDrop() {
 	if (this->dead != 0 && this->willPlayVictoryDance == 0) {
-		die(0x16);
+		die(ePLAYERANIMATION_DIE);
 		return;
 	}
 	this->movementState = MOVESTATE_DROP;
@@ -1197,7 +1197,7 @@ void CPlayer::EnterDrop() {
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
 	this->dropFade = 1.0f;
 	this->invulnerableTimer = this->params->invulnerableTime;
-	this->requestedAnimation = 0xA6;
+	this->requestedAnimation = ePLAYERANIMATION_DROP;
 }
 
 // Address: 0x00092F60

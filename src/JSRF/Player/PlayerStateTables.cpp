@@ -127,7 +127,7 @@ int CPlayer::PickComboAnimation() {
 		return g_comboStartAnimations[value];
 	}
 	this->grindComboStep = 0;
-	int animation = this->grindComboSide != 0 ? 0x4C : 0x48;
+	int animation = this->grindComboSide != 0 ? ePLAYERANIMATION_GRINDFRONT2 : ePLAYERANIMATION_GRINDFRONT1;
 	return animation;
 }
 
@@ -143,11 +143,11 @@ int CPlayer::TurnAroundAnimation() {
 		return g_turnComboAnimations[this->grindComboStep];
 	}
 	this->facingBackwards = 1;
-	if (this->currentAnimation != 0x48 && this->currentAnimation != 0x4C) {
-		this->currentAnimation = 0;
+	if (this->currentAnimation != ePLAYERANIMATION_GRINDFRONT1 && this->currentAnimation != ePLAYERANIMATION_GRINDFRONT2) {
+		this->currentAnimation = ePLAYERANIMATION_STAND;
 		return g_turnComboAnimations[this->grindComboStep];
 	}
-	this->currentAnimation = 0;
+	this->currentAnimation = ePLAYERANIMATION_STAND;
 	int value = this->comboStarts[this->grindComboSide + 2];
 	this->grindComboStep = value;
 	return g_comboSideAnimations[this->grindComboSide + value * 2];
@@ -156,7 +156,7 @@ int CPlayer::TurnAroundAnimation() {
 // Address: 0x000A0490
 // Status: matching
 int CPlayer::AdvanceComboAnimation() {
-	if (this->currentAnimation != 0x48 && this->currentAnimation != 0x4C) {
+	if (this->currentAnimation != ePLAYERANIMATION_GRINDFRONT1 && this->currentAnimation != ePLAYERANIMATION_GRINDFRONT2) {
 		this->grindComboStep = this->grindComboStep + 1;
 		if ((UINT)this->grindComboStep >= 6) {
 			this->grindComboStep = 0;
@@ -249,31 +249,31 @@ void CPlayer::EnterSkate(int landingKind) {
 	this->stickReleased = 0;
 	switch (landingKind) {
 	case eLANDING_HIGH:
-		this->requestedAnimation = 0x6C;
+		this->requestedAnimation = ePLAYERANIMATION_LANDHIGH;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case eLANDING_MIDDLE:
-		this->requestedAnimation = 0x6F;
+		this->requestedAnimation = ePLAYERANIMATION_LANDMIDDLE;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case eLANDING_LOW:
-		this->requestedAnimation = 0x72;
+		this->requestedAnimation = ePLAYERANIMATION_LANDLOW;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case eLANDING_LONGFALL:
-		this->requestedAnimation = 0x7F;
+		this->requestedAnimation = ePLAYERANIMATION_LANDLONGFALL;
 		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case eLANDING_HURT:
-		this->requestedAnimation = 0x7F;
+		this->requestedAnimation = ePLAYERANIMATION_LANDLONGFALL;
 		DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
 		CreateLandingEffect();
 		this->speedForwards = this->speedForwards * 0.5f;
@@ -815,25 +815,36 @@ UINT g_trickNameIds[98] = {
 
 
 // Address: 0x002150C8
-UINT g_comboStartAnimations[6] = { 0x18, 0x20, 0x28, 0x30, 0x38, 0x40 };
+UINT g_comboStartAnimations[6] = {
+	ePLAYERANIMATION_GRIND1, ePLAYERANIMATION_GRIND2, ePLAYERANIMATION_GRIND3, ePLAYERANIMATION_GRIND4,
+	ePLAYERANIMATION_GRIND5, ePLAYERANIMATION_GRIND6
+};
 
 // Address: 0x002150E0
 UINT g_comboSideAnimations[12] = {
-	0x19, 0x1a, 0x21, 0x22, 0x29, 0x2a, 0x31, 0x32, 0x39, 0x3a, 0x41, 0x42
+	ePLAYERANIMATION_GRIND1SIDE1, ePLAYERANIMATION_GRIND1SIDE2, ePLAYERANIMATION_GRIND2SIDE1,
+	ePLAYERANIMATION_GRIND2SIDE2, ePLAYERANIMATION_GRIND3SIDE1, ePLAYERANIMATION_GRIND3SIDE2,
+	ePLAYERANIMATION_GRIND4SIDE1, ePLAYERANIMATION_GRIND4SIDE2, ePLAYERANIMATION_GRIND5SIDE1,
+	ePLAYERANIMATION_GRIND5SIDE2, ePLAYERANIMATION_GRIND6SIDE1, ePLAYERANIMATION_GRIND6SIDE2
 };
 
 // Address: 0x00215110
 UINT g_turnComboAnimations[6] = {
-	0x1b, 0x23, 0x2b, 0x33, 0x3b, 0x43
+	ePLAYERANIMATION_GRIND1TURN, ePLAYERANIMATION_GRIND2TURN, ePLAYERANIMATION_GRIND3TURN,
+	ePLAYERANIMATION_GRIND4TURN, ePLAYERANIMATION_GRIND5TURN, ePLAYERANIMATION_GRIND6TURN
 };
 
 // Address: 0x00215128
 UINT g_comboFollowAnimations[6] = {
-	0x1c, 0x24, 0x2c, 0x34, 0x3c, 0x44
+	ePLAYERANIMATION_GRIND1NEXT, ePLAYERANIMATION_GRIND2NEXT, ePLAYERANIMATION_GRIND3NEXT,
+	ePLAYERANIMATION_GRIND4NEXT, ePLAYERANIMATION_GRIND5NEXT, ePLAYERANIMATION_GRIND6NEXT
 };
 
 // Address: 0x00215140
-UINT g_jumpTrickAnimations[4] = { 0x5a, 0x5b, 0x5c, 0x5d };
+UINT g_jumpTrickAnimations[4] = {
+	ePLAYERANIMATION_JUMPTRICK1, ePLAYERANIMATION_JUMPTRICK2, ePLAYERANIMATION_JUMPTRICK3,
+	ePLAYERANIMATION_JUMPTRICK4
+};
 
 // Address: 0x00215150
 DWORD g_unusedTrickAnimations[4] = {
@@ -841,10 +852,25 @@ DWORD g_unusedTrickAnimations[4] = {
 };
 
 // Address: 0x00215160
-UINT g_xTrickAnimations[4] = { 0x5e, 0x5f, 0x60, 0x61 };
+UINT g_xTrickAnimations[4] = {
+	ePLAYERANIMATION_XTRICK1, ePLAYERANIMATION_XTRICK2, ePLAYERANIMATION_XTRICK3, ePLAYERANIMATION_XTRICK4
+};
 
 // Address: 0x00215170
-UINT g_yTrickAnimations[4] = { 0x66, 0x67, 0x68, 0x69 };
+UINT g_yTrickAnimations[4] = {
+	ePLAYERANIMATION_YTRICK1, ePLAYERANIMATION_YTRICK2, ePLAYERANIMATION_YTRICK3, ePLAYERANIMATION_YTRICK4
+};
 
 // Address: 0x00215180
-UINT g_grindPathAnimations[0x20] = { 0x18, 0x1b, 0x19, 0x1a, 0x1c, 0x20, 0x23, 0x21, 0x22, 0x24, 0x28, 0x2b, 0x29, 0x2a, 0x2c, 0x30, 0x33, 0x31, 0x32, 0x34, 0x38, 0x3b, 0x39, 0x3a, 0x3c, 0x40, 0x43, 0x41, 0x42, 0x44, 0x48, 0x4c };
+UINT g_grindPathAnimations[0x20] = {
+	ePLAYERANIMATION_GRIND1, ePLAYERANIMATION_GRIND1TURN, ePLAYERANIMATION_GRIND1SIDE1,
+	ePLAYERANIMATION_GRIND1SIDE2, ePLAYERANIMATION_GRIND1NEXT, ePLAYERANIMATION_GRIND2, ePLAYERANIMATION_GRIND2TURN,
+	ePLAYERANIMATION_GRIND2SIDE1, ePLAYERANIMATION_GRIND2SIDE2, ePLAYERANIMATION_GRIND2NEXT,
+	ePLAYERANIMATION_GRIND3, ePLAYERANIMATION_GRIND3TURN, ePLAYERANIMATION_GRIND3SIDE1,
+	ePLAYERANIMATION_GRIND3SIDE2, ePLAYERANIMATION_GRIND3NEXT, ePLAYERANIMATION_GRIND4, ePLAYERANIMATION_GRIND4TURN,
+	ePLAYERANIMATION_GRIND4SIDE1, ePLAYERANIMATION_GRIND4SIDE2, ePLAYERANIMATION_GRIND4NEXT,
+	ePLAYERANIMATION_GRIND5, ePLAYERANIMATION_GRIND5TURN, ePLAYERANIMATION_GRIND5SIDE1,
+	ePLAYERANIMATION_GRIND5SIDE2, ePLAYERANIMATION_GRIND5NEXT, ePLAYERANIMATION_GRIND6, ePLAYERANIMATION_GRIND6TURN,
+	ePLAYERANIMATION_GRIND6SIDE1, ePLAYERANIMATION_GRIND6SIDE2, ePLAYERANIMATION_GRIND6NEXT,
+	ePLAYERANIMATION_GRINDFRONT1, ePLAYERANIMATION_GRINDFRONT2
+};

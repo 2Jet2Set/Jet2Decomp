@@ -156,7 +156,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 			this->throwTimer = 6;
 		}
 		this->requestedAnimation = this->throwAnimation;
-		this->currentAnimation = 0;
+		this->currentAnimation = ePLAYERANIMATION_STAND;
 		this->animationLocked = 1;
 	} else {
 		this->throwWaitsForAnimation = 0;

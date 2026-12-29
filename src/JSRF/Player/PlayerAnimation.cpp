@@ -638,7 +638,7 @@ void CPlayer::UpdatePose() {
 	this->animationFlags = 0;
 	if (this->requestedAnimation != this->currentAnimation) {
 		PoseTreeAtTime(this->models[0]->meshes, this->previousPose, 0, this->pose, 0.0f);
-		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::KEEPS_FRAME) && this->requestedAnimation == 0x11;
+		BOOL keepFrame = (STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::KEEPS_FRAME) && this->requestedAnimation == ePLAYERANIMATION_TURNROUND;
 		if ((STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::TURNS_AFTER) && !keepFrame && STATE_AT(this, this->requestedAnimation)->poseKind != 8) {
 			if (this->facingBackwards != 0) {
 				short * bone = (short *)this->previousPose->keys->arrays.rotation;
@@ -671,21 +671,21 @@ void CPlayer::UpdatePose() {
 		}
 		this->blendWeight = STATE_AT(this, this->requestedAnimation)->blendStep;
 		int previous = this->currentAnimation;
-		if ((this->currentAnimation == 6 && this->requestedAnimation == 7) || (this->currentAnimation == 7 && this->requestedAnimation == 6)) {
+		if ((this->currentAnimation == ePLAYERANIMATION_SKATE && this->requestedAnimation == ePLAYERANIMATION_SKATEFAST) || (this->currentAnimation == ePLAYERANIMATION_SKATEFAST && this->requestedAnimation == ePLAYERANIMATION_SKATE)) {
 			this->blendWeight = 1.0f;
 		} else {
 			if (!keepFrame) {
 				this->animationFrame = 0.0f;
 			}
-			if (this->requestedAnimation == 7) {
+			if (this->requestedAnimation == ePLAYERANIMATION_SKATEFAST) {
 				this->fastSkateBlend = 1.0f;
 			}
-			if (this->requestedAnimation == 6) {
+			if (this->requestedAnimation == ePLAYERANIMATION_SKATE) {
 				this->fastSkateBlend = 0.0f;
 			}
 		}
 		this->blendPhase = 0;
-		if (this->requestedAnimation == 4) {
+		if (this->requestedAnimation == ePLAYERANIMATION_ROLL) {
 			int speed = ABS(this->slopeAngle);
 			if (speed < 0x18E3) {
 				this->slopeBlend = (float)speed * 0.00015696124f;
@@ -693,7 +693,7 @@ void CPlayer::UpdatePose() {
 				this->slopeBlend = 1.0f;
 			}
 		}
-		if (this->requestedAnimation != 0x13) {
+		if (this->requestedAnimation != ePLAYERANIMATION_JUMPTURN) {
 			if (STATE_AT(this, previous)->flags & PlayerStateEntry::BACKWARDS_AFTER) {
 				this->facingBackwards = 1;
 			} else if (STATE_AT(this, this->currentAnimation)->flags & PlayerStateEntry::FORWARDS_AFTER) {
@@ -830,7 +830,7 @@ void CPlayer::UpdatePose() {
 		break;
 	}
 
-	if (this->currentAnimation == 0xC3) {
+	if (this->currentAnimation == ePLAYERANIMATION_EVENT) {
 		if (this->transitionWeight < 1.0f) {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->previousPose, 0.0f, this->currentPose, 0.0f, this->transitionWeight);
 			this->transitionWeight = 1.0f / (this->transitionSeconds * 60.0f) + this->transitionWeight;
@@ -1037,11 +1037,11 @@ void CPlayer::UpdatePose() {
 		}
 		if (this->carryAnimation > 0) {
 			switch (this->currentAnimation) {
-			case 0xB9:
-			case 0xBA:
-			case 0xC4:
-			case 0xC5:
-			case 0xC6:
+			case ePLAYERANIMATION_STANDWITHBALL:
+			case ePLAYERANIMATION_IDLEWITHBALL:
+			case ePLAYERANIMATION_CATCHBALL1:
+			case ePLAYERANIMATION_CATCHBALL2:
+			case ePLAYERANIMATION_TAKEBALL:
 				break;
 			default: {
 				AnimationPartRecord * frameFlags = &this->animationParts[this->carryAnimation];

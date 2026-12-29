@@ -76,7 +76,7 @@ void CPlayer::victory() {
 	this->invincible = 0;
 	StopLoopSounds();
 	this->cameraMode = CAMMODE_VICTORY;
-	this->requestedAnimation = 0x17;
+	this->requestedAnimation = ePLAYERANIMATION_VICTORY;
 	ClearOverlayState();
 	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_VICTORY;
 }
@@ -122,7 +122,7 @@ void CPlayer::lose() {
 	this->invincible = 0;
 	StopLoopSounds();
 	this->cameraMode = CAMMODE_GAMEOVER;
-	this->requestedAnimation = 0x15;
+	this->requestedAnimation = ePLAYERANIMATION_LOSE;
 	ClearOverlayState();
 	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_LOST;
 }

@@ -441,7 +441,7 @@ void CSkateRibbon::Exec1Default() {
 	}
 	for (UINT i = 0; i < 2; i++) {
 		UINT frame = (UINT)player->animationFrame;
-		if (player->movementState == MOVESTATE_SKATE && player->currentAnimation == 7 && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
+		if (player->movementState == MOVESTATE_SKATE && player->currentAnimation == ePLAYERANIMATION_SKATEFAST && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
 			CollisionPlane * plane = &player->groundPlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;

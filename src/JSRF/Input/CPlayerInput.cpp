@@ -592,7 +592,7 @@ void CPlayerInput::Exec0Default() {
 			case ePLAYERINPUT_DEAD: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 				if (player != NULL && player->movementState != MOVESTATE_DEAD) {
-					player->die(22);
+					player->die(ePLAYERANIMATION_DIE);
 				}
 				break;
 			}

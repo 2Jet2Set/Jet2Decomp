@@ -304,7 +304,7 @@ void CPlayer::TakePickups() {
 					this->vsItemPicture = 0;
 				}
 				if (contact->otherSubtype == 0 && this->movementState == MOVESTATE_SKATE) {
-					this->requestedAnimation = 0xC6;
+					this->requestedAnimation = ePLAYERANIMATION_TAKEBALL;
 					this->animationLocked = 1;
 					*carry = 0x10F;
 					this->carryFrame = 0.0f;
@@ -332,10 +332,10 @@ void CPlayer::TakePickups() {
 						if (this->movementState == MOVESTATE_SKATE && !this->IsFacingBackwards() && r < 20) {
 							this->animationLocked = 1;
 							if (r < 10) {
-								this->requestedAnimation = 0xC4;
+								this->requestedAnimation = ePLAYERANIMATION_CATCHBALL1;
 								*carry = 0x10F;
 							} else {
-								this->requestedAnimation = 0xC5;
+								this->requestedAnimation = ePLAYERANIMATION_CATCHBALL2;
 								*carry = 0x10F;
 							}
 						} else {

@@ -150,7 +150,7 @@ void CPlayer::handplant() {
 	this->cameraMode = CAMMODE_HANDPLANT;
 	this->handplantFrames = 180;
 	this->handplantPhase = 0;
-	this->requestedAnimation = 120;
+	this->requestedAnimation = ePLAYERANIMATION_HANDPLANT;
 	this->leavingHandplant = 0;
 	this->angles[0] = this->handplantAngleX;
 	this->angles[2] = this->handplantAngleZ;
@@ -234,7 +234,7 @@ int CPlayer::StartGrindAtVerticalSpeed() {
 void CPlayer::UpdateHalfpipeAir() {
 	BOOL expired = FALSE;
 	if (this->airTrickPlaying != 0 && this->animationDone != 0) {
-		this->requestedAnimation = 0x7E;
+		this->requestedAnimation = ePLAYERANIMATION_FALL;
 	}
 	BOOL yTrick = FALSE;
 	BOOL xTrick = FALSE;
@@ -266,7 +266,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->airComboTimer = 0;
 			this->minAirComboTime = 0x2D;
 			this->maxAirComboTime = 0x44;
-			this->airAnim = 0x6A;
+			this->airAnim = ePLAYERANIMATION_JUMPFAST;
 			this->airXTricks++;
 			this->airTricks++;
 		}
@@ -287,7 +287,7 @@ void CPlayer::UpdateHalfpipeAir() {
 			this->minAirComboTime = 0x3E;
 			this->maxAirComboTime = 0x57;
 			new CAttachedEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE, eEFFECT_AIRTRICK, ePLAYERPOINT_BODY);
-			this->airAnim = 0x6A;
+			this->airAnim = ePLAYERANIMATION_JUMPFAST;
 			this->airYTricks++;
 			this->airTricks++;
 		}
@@ -302,14 +302,14 @@ void CPlayer::UpdateHalfpipeAir() {
 			break;
 		}
 		if (!expired) {
-			this->requestedAnimation = 0x7E;
+			this->requestedAnimation = ePLAYERANIMATION_FALL;
 		}
 		this->airState = AIRSTATE_FALL;
 		this->airStartY = this->position.y;
 		break;
 	case AIRSTATE_FALL:
 		if (this->airStartY - this->position.y > 25.0f) {
-			this->requestedAnimation = 0x7E;
+			this->requestedAnimation = ePLAYERANIMATION_FALL;
 			this->airStartY = this->position.y;
 			this->airState = AIRSTATE_FALL2;
 		}
@@ -317,14 +317,14 @@ void CPlayer::UpdateHalfpipeAir() {
 	case AIRSTATE_FALL2:
 		if (this->airStartY - this->position.y > 200.0f) {
 			this->airStartY = this->position.y;
-			this->requestedAnimation = 0x9C;
+			this->requestedAnimation = ePLAYERANIMATION_FALLVOICE;
 			this->airState = AIRSTATE_FALL3;
 			StartFallVoice();
 		}
 		break;
 	case AIRSTATE_FALL3:
 		if (this->airStartY - this->position.y > 125.0f) {
-			this->requestedAnimation = 0x80;
+			this->requestedAnimation = ePLAYERANIMATION_LONGFALL;
 			this->airState = AIRSTATE_FALL4;
 			this->airStartY = this->position.y;
 		}
