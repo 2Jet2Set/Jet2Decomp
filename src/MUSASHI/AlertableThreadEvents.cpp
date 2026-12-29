@@ -1,13 +1,14 @@
 /* JSRF Decompilation: MUSASHI/AlertableThreadEvents.cpp
-The object after CAlertableThread: the order the compiler emits CAlertableThread in ends there.
+The object after CAlertableThread: the order the compiler emits CAlertableThread in ends there. It has the class's last
+function.
 */
 
 #include "CAlertableThread.hpp"
 
 // Address: 0x0017BE70
 // Status: matching
-// Slot 6: removes an event, or, with none, all the events of the user (from index 2 on); wakes the
-// thread up.
+// Lets go of an event, NULL of all the caller's. An original defect: a single one leaves its place empty, and the next
+// wait asks the event there for its handle.
 HRESULT __stdcall CAlertableThread::RemoveEvent(CEventGroup * event) {
 	HRESULT hr;
 	if (this->thread != NULL) {

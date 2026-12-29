@@ -1,9 +1,8 @@
 /* JSRF Decompilation: MUSASHI/InputManagerFactory.cpp
-0x0015FA30-0x0015FD3F: the class factory of the input manager (vtable 0x001E185C), the function that makes it and the
-entry points.
+The class factory of the input library's manager and the library's entry point.
 
-Order. The creators are static and stand ahead of the class, CreateInstance and LockServer are inline below it: in the
-class body they would come out ahead of its scalar deleting destructor (docs/layout.md, "The front end's list").
+CreateInstance and LockServer are inline below the class: in its body they would come out ahead of its scalar deleting
+destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_InputManagerFactory.h"
@@ -14,7 +13,7 @@ class body they would come out ahead of its scalar deleting destructor (docs/lay
 // Status: matching
 // Symbol: ?IsSameIID@@YA_NABU_GUID@@0@Z
 
-// The names the factory's class goes by; no code reads them.
+// No code reads these.
 // Address: 0x0022EA10
 const char * g_inputManagerProgIds[3] = { "MGameInput8", "MUSASHI.MGameInput8", "MUSASHI.MGameInput8.1" };
 
@@ -37,7 +36,6 @@ static HRESULT __stdcall NewInputManager(IUnknown * outer, CMGameInput8 * * out)
 	return E_INVALIDARG;
 }
 
-// The class factory of the input manager.
 class CMGameInput8Factory : public IClassFactory {
 public:
 	CMGameInput8Factory() : outer(NULL), refCnt(1) {}
@@ -85,7 +83,6 @@ private:
 
 // Address: 0x0015FA80
 // Status: matching
-// IUnknown and IID_IInputManager give the manager.
 inline HRESULT __stdcall CMGameInput8Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IInputManager)) {
@@ -110,7 +107,7 @@ inline HRESULT __stdcall CMGameInput8Factory::LockServer(BOOL lock) {
 
 // Address: 0x0015FBC0
 // Status: matching
-// DllGetClassObject: the class factory of the manager.
+// The library's DllGetClassObject.
 HRESULT __stdcall GetInputManagerClassObject(REFCLSID clsid, REFIID riid, void * * ppv) {
 	if (IsSameIID(clsid, CLSID_MGameInput8)) {
 		CMGameInput8Factory * factory = new CMGameInput8Factory;
@@ -126,8 +123,7 @@ HRESULT __stdcall GetInputManagerClassObject(REFCLSID clsid, REFIID riid, void *
 
 // Address: 0x0015FC40
 // Status: matching
-// CoCreateInstance for the manager: gets the class factory, makes the object and asks it for
-// the interface (the context is not used).
+// The library's CoCreateInstance; the context is not used.
 HRESULT __stdcall CreateInputManagerInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv) {
 	IClassFactory * factory;
 	HRESULT hr = GetInputManagerClassObject(clsid, IID_IClassFactory, (void * *)&factory);
@@ -150,8 +146,7 @@ HRESULT __stdcall CreateInputManagerInstance(REFCLSID clsid, IUnknown * outer, D
 
 // Address: 0x0015FCC0
 // Status: matching
-// The entry point of the wrapper (DirectInput8Create shaped): makes the manager and initializes it; the manager is
-// released again when that fails.
+// Makes the manager, initializes it and looks for devices. A manager that fails is let go again.
 HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
@@ -173,5 +168,3 @@ HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused,
 	}
 	return hr;
 }
-
-// The locks of the server (LockServer).

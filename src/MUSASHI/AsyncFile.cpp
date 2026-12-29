@@ -1,19 +1,11 @@
 /* JSRF Decompilation: MUSASHI/AsyncFile.cpp
-MUSASHI, from 0x00178C40: the asynchronous file object CAsyncFile (vtable 0x001E406C) and, in
-the middle of it, the slots 5, 7 and 9 of the file object CMFile2 (CMFile2.cpp);
-see AsyncFile.hpp.
-
-Original defects. The error path of 0x00178E70 for ERROR_HANDLE_EOF (0x26) returns an
-uninitialized result that the original keeps in the stack slot of the object argument (so it
-returns the object pointer).
+The file that is read with overlapped reads, CAsyncFile (AsyncFile.hpp), and three functions of CMFile2.
 */
 
 #include "fold_AsyncFile.h"
 #include <string.h>
 #include "AsyncFile.hpp"
 
-// Release: the last reference deletes the object. Folded into the identical Release of the file
-// object (0x001766A0).
 ULONG __stdcall CAsyncFile::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -24,13 +16,10 @@ ULONG __stdcall CAsyncFile::Release() {
 	return this->refCnt;
 }
 
-// AddRef. Folded into the shared body 0x00177FE0.
 ULONG __stdcall CAsyncFile::AddRef() {
 	return _InterlockedIncrement((long *)&this->refCnt);
 }
 
-// Slot 6, the position; S_FALSE at the end of the file. Folded into the file object's body
-// (0x00176800).
 HRESULT __stdcall CAsyncFile::GetPosition(ULONGLONG * position) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (position != NULL) {
@@ -46,10 +35,8 @@ HRESULT __stdcall CAsyncFile::GetPosition(ULONGLONG * position) {
 
 // Address: 0x00178C40
 // Status: matching
-// Slot 3, open: makes the event object, opens the file for overlapped reads (CreateFile with
-// FILE_FLAG_OVERLAPPED), takes its size, allocates the block buffer and keeps the name. A file that
-// cannot be opened gives the error code 0x8022EC08 (the address of the name buffer with the high
-// bit: the name of the file is left in g_failedFileName).
+// Opens the file and takes its size. When it can't be opened its name is left in g_failedFileName and the result is that
+// array's address with the top bit set.
 HRESULT __stdcall CAsyncFile::Open(const char * path) {
 	HRESULT hr;
 	if (this->file != INVALID_HANDLE_VALUE) {
@@ -97,7 +84,6 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 
 // Address: 0x00178D80
 // Status: matching
-// Slot 5 of the file object, seek: from the start (0), the current position (1) or the end (2).
 HRESULT __stdcall CMFile2::Seek(int offset, DWORD origin) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (origin == 0) {
@@ -119,7 +105,6 @@ HRESULT __stdcall CMFile2::Seek(int offset, DWORD origin) {
 
 // Address: 0x00178E00
 // Status: matching
-// Slot 7 of the file object, the length.
 HRESULT __stdcall CMFile2::GetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
@@ -133,8 +118,7 @@ HRESULT __stdcall CMFile2::GetLength(ULONGLONG * length) {
 
 // Address: 0x00178E40
 // Status: matching
-// The completion routine of the overlapped reads: stores the byte count in the object (the
-// hEvent member of the structure) and sets the event object.
+// Called when an overlapped read is done; hEvent is the file.
 void __stdcall ReadCompleted(DWORD error, DWORD bytes, OVERLAPPED * overlapped) {
 	CAsyncFile * self = (CAsyncFile *)overlapped->hEvent;
 	self->transferred = bytes;
@@ -143,8 +127,7 @@ void __stdcall ReadCompleted(DWORD error, DWORD bytes, OVERLAPPED * overlapped) 
 
 // Address: 0x00178E70
 // Status: matching
-// Starts an overlapped read of count bytes at the 64 bit offset and waits for it (the completion
-// routine sets the event). ERROR_HANDLE_EOF is not an error here.
+// Reads and waits until the read is done. A read at the end of the file is no error, but its result is never set.
 HRESULT __stdcall CAsyncFile::ReadOverlapped(ULONGLONG * start, void * buffer, DWORD count, DWORD * done) {
 	HRESULT hr;
 	memset(&this->overlapped, 0, sizeof(this->overlapped));
@@ -166,14 +149,7 @@ HRESULT __stdcall CAsyncFile::ReadOverlapped(ULONGLONG * start, void * buffer, D
 
 // Address: 0x00178F40
 // Status: matching
-// The read of the overlapped file object: the shape of the file object read 0x00176850, with the
-// overlapped read ReadOverlapped (at a 64 bit offset) in place of SetFilePointer and ReadFile, which
-// also drops the error translation. With flag 2 the read goes straight to the file in two steps
-// (the whole blocks of 0x800 bytes, then the rest); otherwise it is served from the block buffer,
-// which is refilled (aligned to the block size) when the position lies outside it; a refill that
-// fails clears the block. The read stops at the end of the file; a read that starts at the end
-// fails with E_FAIL. The result is 1 when fewer bytes than asked for were read. The number of
-// bytes read goes to *done.
+// As CMFile2::Read, with overlapped reads.
 HRESULT __stdcall CAsyncFile::Read(void * buffer, DWORD count, DWORD * done, DWORD flags) {
 	DWORD total = 0;
 	HRESULT hr;
@@ -251,7 +227,6 @@ finish:
 	return hr;
 }
 
-// Slot 5, seek. Folded into the file object's slot 5 (0x00178D80).
 HRESULT __stdcall CAsyncFile::Seek(int offset, DWORD origin) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (origin == 0) {
@@ -273,7 +248,6 @@ HRESULT __stdcall CAsyncFile::Seek(int offset, DWORD origin) {
 
 // Address: 0x001791C0
 // Status: matching
-// Slot 8, the name; the file object's copy (CMFile2) folds into it.
 HRESULT __stdcall CAsyncFile::GetName(char * name, DWORD size) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (name != NULL && size != 0) {
@@ -286,7 +260,6 @@ HRESULT __stdcall CAsyncFile::GetName(char * name, DWORD size) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// Slot 7, the length. Folded into the file object's slot 7 (0x00178E00).
 HRESULT __stdcall CAsyncFile::GetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
@@ -298,7 +271,6 @@ HRESULT __stdcall CAsyncFile::GetLength(ULONGLONG * length) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// Slot 9, sets the length. Folded into the file object's slot 9 (0x00179210).
 HRESULT __stdcall CAsyncFile::SetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
@@ -312,7 +284,6 @@ HRESULT __stdcall CAsyncFile::SetLength(ULONGLONG * length) {
 
 // Address: 0x00179210
 // Status: matching
-// Slot 9 of the file object, sets the length.
 HRESULT __stdcall CMFile2::SetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
@@ -339,8 +310,6 @@ CAsyncFile::CAsyncFile(IUnknown * outer) : outer(outer), refCnt(1), file(INVALID
 
 // Address: 0x00179250
 // Status: matching
-// The destructor body: releases the event, frees the block buffer, closes the file and releases
-// the outer object.
 CAsyncFile::~CAsyncFile() {
 	if (this->event != NULL) {
 		this->event->Release();
@@ -362,7 +331,6 @@ CAsyncFile::~CAsyncFile() {
 
 // Address: 0x00179330
 // Status: matching
-// CAsyncFile::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0022EC08
 char g_failedFileName[260] = { 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0x78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };

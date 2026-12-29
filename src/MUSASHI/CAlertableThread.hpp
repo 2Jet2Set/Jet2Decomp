@@ -1,17 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CAlertableThread.hpp
-Declarations for CAlertableThread.cpp (MUSASHI, 0x0017B6A0-0x0017BF3A): the second thread object of
-the sound library, vtable 0x001E420C (15 slots), the last class before the C runtime (0x0017BF40).
-
-It is the twin of CMThread (Thread.hpp) with an alertable wait: the same layout
-(+0x04 outer object, +0x08 reference count, +0x0C thread, +0x10 its id, +0x14 wait for all,
-+0x18 callback, +0x1C its argument, +0x20 critical section, +0x3C the event reset while the
-callback runs, +0x40 the vector of events), but its events are the event groups CEventGroup
-(CEventGroup.hpp, made by MakeEventGroup), whose slots 6 and 7 take one more argument; the
-vector and the slots that fill it handle them as plain pointers. Index 0 of the vector ends
-the thread, index 1 wakes it up to rebuild the wait set, from 2 on the events of the user. The
-slots 5, 8, 9 and 11 have the bodies of the slots of CMThread, and the linker keeps one copy of
-each: of 5 and 8 this class's (CAlertableThread.cpp), of 9 and 11 CMThread's; here 9 and 11 are inline
-copies.
+CMThread (Thread.hpp) with event groups and a wait in which completion routines can run.
 */
 
 #ifndef CALERTABLETHREAD_HPP
@@ -21,22 +9,22 @@ copies.
 #include "Thread.hpp"
 #include "CEventGroup.hpp"
 
-extern const IID IID_CAlertableThread;     // the interface id of the thread object (besides IUnknown)
+extern const IID IID_CAlertableThread;
 
 struct CAlertableThread;
 typedef BOOL (__stdcall * AlertCallback)(CAlertableThread * self, DWORD index, void * param);
 
 struct CAlertableThread {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0017B7D0
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
-	virtual ULONG __stdcall Release();                                          // shared body 0x0017B6A0
-	virtual HRESULT __stdcall StartThread(void * extra, AlertCallback callback, void * param, DWORD flags);   // slot 3: starts the thread
-	virtual HRESULT __stdcall AddEvent(void * event);                       // slot 4: adds an event
-	virtual HRESULT __stdcall GetEvent(DWORD index, CEventGroup * * out);     // slot 5: gets an event
-	virtual HRESULT __stdcall RemoveEvent(CEventGroup * event);               // slot 6: removes an event, or all
-	virtual HRESULT __stdcall SetWaitAll(ThreadParameters * parameters);  // slot 7
-	virtual HRESULT __stdcall GetWaitAll(ThreadParameters * parameters);  // slot 8: reads the wait-for-all flag
-	virtual HRESULT __stdcall Wait(DWORD milliseconds) {                    // slot 9 (body 0x0017A9B0)
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall StartThread(void * extra, AlertCallback callback, void * param, DWORD flags);
+	virtual HRESULT __stdcall AddEvent(void * event);
+	virtual HRESULT __stdcall GetEvent(DWORD index, CEventGroup * * out);
+	virtual HRESULT __stdcall RemoveEvent(CEventGroup * event);
+	virtual HRESULT __stdcall SetWaitAll(ThreadParameters * parameters);
+	virtual HRESULT __stdcall GetWaitAll(ThreadParameters * parameters);
+	virtual HRESULT __stdcall Wait(DWORD milliseconds) {
 		if (this->thread != NULL) {
 			HANDLE event;
 			this->doneEvent->GetEvent(&event);
@@ -56,30 +44,30 @@ struct CAlertableThread {
 		}
 		return CO_E_NOTINITIALIZED;
 	}
-	virtual HRESULT __stdcall Resume();                                   // slot 10
-	virtual HRESULT __stdcall Suspend() {                                      // slot 11 (body 0x0017AA80)
+	virtual HRESULT __stdcall Resume();
+	virtual HRESULT __stdcall Suspend() {
 		if (this->thread != NULL) {
 			SuspendThread(this->thread);
 			return S_OK;
 		}
 		return CO_E_NOTINITIALIZED;
 	}
-	virtual HRESULT __stdcall SetPriority(int priority);                       // slot 12
-	virtual HRESULT __stdcall SetEventState(DWORD index, BOOL set, DWORD a);     // slot 13
-	virtual ~CAlertableThread();                                                    // slot 14: 0x0017BA00 scalar deleting destructor, 0x0017B910 destructor
+	virtual HRESULT __stdcall SetPriority(int priority);
+	virtual HRESULT __stdcall SetEventState(DWORD index, BOOL set, DWORD a);
+	virtual ~CAlertableThread();
 
-	CAlertableThread(IUnknown * outer);                                             // 0x0017BA20
+	CAlertableThread(IUnknown * outer);
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
 	HANDLE thread;                     // 0x0C
 	DWORD threadId;                    // 0x10
-	BOOL waitAll;                      // 0x14
+	BOOL waitAll;                      // 0x14 the thread waits for all events at once
 	AlertCallback callback;        // 0x18
 	void * param;                      // 0x1C
 	CRITICAL_SECTION criticalSection;  // 0x20
-	CEventGroup * doneEvent;          // 0x3C
-	std::vector<void *> events;        // 0x40 (CEventGroup *)
+	CEventGroup * doneEvent;          // 0x3C not set while the callback runs
+	std::vector<void *> events;        // 0x40 CEventGroup *: the one that ends the thread, the one that wakes it, the caller's
 };
 
 HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signaled);

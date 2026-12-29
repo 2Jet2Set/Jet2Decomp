@@ -1,20 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CWave.hpp
-Declarations for CWave.cpp (MUSASHI, from 0x00173010): the wave file reader of the sound
-library. Three COM style classes that were made for each other:
-
-  CWave (vtable 0x001E3D88, 23 slots) the wave: it parses a RIFF WAVE through a file
-               reader, keeps the WAVEFORMATEX, the position and length of the data chunk and
-               the byte that fills silence, and forwards the transport slots to its reader;
-  CMRIFFFile (vtable 0x001E3D30, 22 slots) the file reader: wraps a file object (+0x0C, made by
-               OpenStream) and the tree of RIFF chunks (+0x10) built from it;
-  CRiffChunk (vtable 0x001E3DE4, 14 slots) one RIFF chunk: header, parent, read position and the
-               list of child chunks.
-
-The methods are __stdcall members (the object is the first stack argument). The classes declare
-every slot in order so that the compiler emits the vtables; the slots of the file reader that
-point at the shared forwarding bodies (0x001773A0 and the like, one body for the folded
-copies) are inline functions here with that body, or defined in RiffReader.cpp where the
-fold needs them to come out.
+A RIFF file: CMRIFFFile is the stream of the file with the tree of its chunks, CRiffChunk one chunk, CWave a RIFF file
+that holds a wave, with the format and the place of its data.
 */
 
 #ifndef CWAVE_HPP
@@ -29,10 +15,10 @@ fold needs them to come out.
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-extern LONG g_riffObjectCount;          // [.data] the number of reader, wave and chunk objects alive
-extern const IID IID_CWave;     // the interface id of the wave (CWave)
-extern const IID IID_CRiffChunk;     // the interface id of the chunk (CRiffChunk)
-extern const IID IID_CMRIFFFile;    // the interface id of the file reader (CMRIFFFile)
+extern LONG g_riffObjectCount;          // the files, waves and chunks alive
+extern const IID IID_CWave;
+extern const IID IID_CRiffChunk;
+extern const IID IID_CMRIFFFile;
 
 #define FOURCC_RIFF MAKEFOURCC('R', 'I', 'F', 'F')
 #define FOURCC_WAVE MAKEFOURCC('W', 'A', 'V', 'E')
@@ -41,13 +27,13 @@ extern const IID IID_CMRIFFFile;    // the interface id of the file reader (CMRI
 #define FOURCC_smpl MAKEFOURCC('s', 'm', 'p', 'l')
 #define FOURCC_LIST MAKEFOURCC('L', 'I', 'S', 'T')
 
-// The header of a chunk (0x14 bytes at +0x18 of the chunk, as getinfo hands it out).
+// The header of a chunk
 struct ChunkInfo {
-	DWORD id;            // 0x00 the four character code
-	DWORD size;          // 0x04 the size of the data (computed from the children when it is 0)
-	DWORD type;          // 0x08 the form type of a RIFF or LIST chunk
-	DWORD dataOffset;      // 0x0C the position of the stream after the header (the wave's data offset)
-	DWORD unused_0x10;      // 0x10
+	DWORD id;            // 0x00 FOURCC_*
+	DWORD size;          // 0x04 of the data; 0 until it is asked for when the chunk was changed
+	DWORD type;          // 0x08 the form of a RIFF or LIST chunk
+	DWORD dataOffset;      // 0x0C where the data is in the file
+	DWORD unused_0x10;
 };
 
 struct CRiffChunk;
@@ -57,114 +43,111 @@ typedef ChunkList::iterator ChunkIt;
 
 typedef int (__stdcall * ChunkCallback)(CRiffChunk * chunk, DWORD param);
 
-// A RIFF file (0x001E3D10): a stream with a tree of chunks.
+// A RIFF file: a stream with a tree of chunks.
 struct __declspec(novtable) IMRIFFFile : IFileStream {
-	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) = 0;   // 0x48
-	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) = 0;                 // 0x4C
-	virtual HRESULT __stdcall NotImplemented(DWORD a) = 0;                                             // 0x50
+	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) = 0;
+	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) = 0;
+	virtual HRESULT __stdcall NotImplemented(DWORD a) = 0;
 };
 
-// A wave (0x001E3CF0): the RIFF file whose data has a format. A sound reads its blocks from it.
+// A wave: the RIFF file whose data has a format. A sound reads its blocks from it.
 struct __declspec(novtable) IWaveStream : IMRIFFFile {
-	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength) = 0;   // 0x54
+	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength) = 0;
 };
 
-// The entry points that make an open file object and an open wave.
+// Make an open stream and an open wave.
 extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer);
 extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer);
 
-// A RIFF chunk. The children are kept in the list at +0x2C.
 struct CRiffChunk {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // slot 0 QueryInterface
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
-	virtual ULONG __stdcall Release();                                      // slot 2 Release
-	virtual HRESULT __stdcall ReadChunk(IFileStream * stream, CRiffChunk * parent);   // slot 3
-	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) const;   // slot 4
-	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);   // slot 5
-	virtual HRESULT __stdcall GetInfo(ChunkInfo * info);                // slot 6
-	virtual HRESULT __stdcall GetParent(CRiffChunk * * out);                // slot 7
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);            // slot 8
-	virtual HRESULT __stdcall GetPosition(int * position);                      // slot 9
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 10
-	virtual HRESULT __stdcall MoveChild(CRiffChunk * a, CRiffChunk * b);                    // slot 11
-	virtual HRESULT __stdcall RemoveChild(CRiffChunk * child);                // slot 12
-	virtual ~CRiffChunk();                                                     // slot 13: 0x00174440 scalar deleting destructor
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall ReadChunk(IFileStream * stream, CRiffChunk * parent);
+	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) const;
+	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);
+	virtual HRESULT __stdcall GetInfo(ChunkInfo * info);
+	virtual HRESULT __stdcall GetParent(CRiffChunk * * out);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(int * position);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall MoveChild(CRiffChunk * a, CRiffChunk * b);
+	virtual HRESULT __stdcall RemoveChild(CRiffChunk * child);
+	virtual ~CRiffChunk();
 
-	CRiffChunk(IUnknown * outer);                                              // 0x00174310
+	CRiffChunk(IUnknown * outer);
 
 	HRESULT __stdcall ReadChunkInfo(IFileStream * stream, ChunkInfo * info);
-	HRESULT __stdcall ReadChildren(IFileStream * stream, DWORD length);   // 0x00174550 reads the children
+	HRESULT __stdcall ReadChildren(IFileStream * stream, DWORD length);
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
 	IFileStream * stream;          // 0x0C
 	CRiffChunk * parent;             // 0x10
-	int position;                      // 0x14 the read position in the data
+	int position;                      // 0x14 in the data
 	ChunkInfo info;                // 0x18
 	ChunkList children;            // 0x2C
 };
 
-// The file reader. Its slots forward to the file object (+0x0C) and the chunk tree (+0x10).
 struct CMRIFFFile {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);  // slot 0 QueryInterface
-	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
-	virtual ULONG __stdcall Release();                                      // slot 2 Release, not in this unit
-	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 4
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);        // folded into 0x001773A0
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position) { if (stream != NULL) return stream->GetPosition(position); return CO_E_NOTINITIALIZED; }   // 0x001773C0
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length) { if (stream != NULL) return stream->GetLength(length); return CO_E_NOTINITIALIZED; }   // 0x001773E0
-	virtual HRESULT __stdcall GetName(char * name, DWORD size);             // slot 8
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (stream != NULL) return stream->SetLength(length); return CO_E_NOTINITIALIZED; }   // 0x001775E0
-	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc);                   // slot 10
-	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc);                   // slot 11
-	virtual HRESULT __stdcall AddRange(SilentRange * range);                   // slot 12
-	virtual HRESULT __stdcall RemoveRange(SilentRange * range);                             // slot 13
-	virtual HRESULT __stdcall GetStatus(DWORD * status);                             // slot 14
-	virtual HRESULT __stdcall Poll(DWORD timeout);                             // slot 15
-	virtual HRESULT __stdcall Finish();                                    // slot 16
-	virtual HRESULT __stdcall SetRunning(DWORD start);                             // slot 17
-	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param);   // slot 18
-	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);   // slot 19
-	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }            // 0x001504B0
-	virtual ~CMRIFFFile();                                                    // slot 21: 0x00173420 scalar deleting destructor
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef();
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position) { if (stream != NULL) return stream->GetPosition(position); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length) { if (stream != NULL) return stream->GetLength(length); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall GetName(char * name, DWORD size);
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (stream != NULL) return stream->SetLength(length); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc);
+	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc);
+	virtual HRESULT __stdcall AddRange(SilentRange * range);
+	virtual HRESULT __stdcall RemoveRange(SilentRange * range);
+	virtual HRESULT __stdcall GetStatus(DWORD * status);
+	virtual HRESULT __stdcall Poll(DWORD timeout);
+	virtual HRESULT __stdcall Finish();
+	virtual HRESULT __stdcall SetRunning(DWORD start);
+	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param);
+	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);
+	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }
+	virtual ~CMRIFFFile();
 
-	CMRIFFFile(IUnknown * outer);                                             // 0x00173440
+	CMRIFFFile(IUnknown * outer);
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
 	IFileStream * stream;          // 0x0C
-	CRiffChunk * chunks;             // 0x10 the root of the chunk tree
-	char name[0x104];                  // 0x14 the name of the file
+	CRiffChunk * chunks;             // 0x10 the first chunk, the others are in it
+	char name[0x104];                  // 0x14 of the file
 };
 
-// The wave.
 struct CWave {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);  // slot 0 QueryInterface
-	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
-	virtual ULONG __stdcall Release();                                      // slot 2 Release
-	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 4
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);        // folded into 0x001773A0
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);           // folded into 0x001773C0
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length);             // folded into 0x001773E0
-	virtual HRESULT __stdcall GetName(char * name, DWORD size);        // folded into 0x00177400
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (reader != NULL) return reader->SetLength(length); return CO_E_NOTINITIALIZED; }   // 0x001775E0
-	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->SetParams(desc); return CO_E_NOTINITIALIZED; }   // 0x00173210
-	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->GetParams(desc); return CO_E_NOTINITIALIZED; }   // 0x00173230
-	virtual HRESULT __stdcall AddRange(SilentRange * range) { if (reader != NULL) return reader->AddRange(range); return CO_E_NOTINITIALIZED; }   // 0x00173250
-	virtual HRESULT __stdcall RemoveRange(SilentRange * range) { if (reader != NULL) return reader->RemoveRange(range); return CO_E_NOTINITIALIZED; }   // 0x00173270
-	virtual HRESULT __stdcall GetStatus(DWORD * status) { if (reader != NULL) return reader->GetStatus(status); return CO_E_NOTINITIALIZED; }   // 0x00173290
-	virtual HRESULT __stdcall Poll(DWORD timeout);                        // folded into 0x001732B0
-	virtual HRESULT __stdcall Finish();                               // folded into 0x001732D0
-	virtual HRESULT __stdcall SetRunning(DWORD start);                        // folded into 0x001732F0
-	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param);   // slot 18
-	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);   // slot 19
-	virtual HRESULT __stdcall NotImplemented(DWORD a);                             // slot 20
-	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength);   // slot 21
-	virtual ~CWave();                                                     // slot 22: 0x00173B10 scalar deleting destructor
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef();
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length);
+	virtual HRESULT __stdcall GetName(char * name, DWORD size);
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length) { if (reader != NULL) return reader->SetLength(length); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall SetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->SetParams(desc); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall GetParams(ExtStreamParams * desc) { if (reader != NULL) return reader->GetParams(desc); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall AddRange(SilentRange * range) { if (reader != NULL) return reader->AddRange(range); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall RemoveRange(SilentRange * range) { if (reader != NULL) return reader->RemoveRange(range); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall GetStatus(DWORD * status) { if (reader != NULL) return reader->GetStatus(status); return CO_E_NOTINITIALIZED; }
+	virtual HRESULT __stdcall Poll(DWORD timeout);
+	virtual HRESULT __stdcall Finish();
+	virtual HRESULT __stdcall SetRunning(DWORD start);
+	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param);
+	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);
+	virtual HRESULT __stdcall NotImplemented(DWORD a);
+	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength);
+	virtual ~CWave();
 
-	CWave(IUnknown * outer);                                              // 0x00173B30
+	CWave(IUnknown * outer);
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
@@ -172,9 +155,9 @@ struct CWave {
 	WAVEFORMATEX * format;             // 0x10
 	DWORD dataLength;                  // 0x14
 	DWORD dataOffset;                  // 0x18
-	BYTE  silence;                     // 0x1C the byte that fills silence (0x80 for 8 bit PCM)
-	DWORD unused_0x20;                 // 0x20
-	DWORD unused_0x24;                 // 0x24
+	BYTE  silence;                     // 0x1C the byte of silence
+	DWORD unused_0x20;
+	DWORD unused_0x24;
 };
 
 #endif

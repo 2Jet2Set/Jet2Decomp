@@ -1,12 +1,10 @@
 /* JSRF Decompilation: MUSASHI/CAlertableThread.cpp
-MUSASHI, 0x0017B6A0-0x0017BF3A: the second thread object of the sound library, CAlertableThread
-(vtable 0x001E420C, see CAlertableThread.hpp), the last class before the C runtime (0x0017BF40).
+The thread with an alertable wait, CAlertableThread (CAlertableThread.hpp).
 */
 
 #include "fold_CAlertableThread.h"
 #include "CAlertableThread.hpp"
 
-// Releases the event group a pointer points at and clears the pointer.
 static inline void SafeRelease(CEventGroup * * pointer) {
 	if (*pointer != NULL) {
 		(*pointer)->Release();
@@ -16,7 +14,6 @@ static inline void SafeRelease(CEventGroup * * pointer) {
 
 // Address: 0x0017B6A0
 // Status: matching
-// The linker folded this with the Release of the looping stream of LoopingStream, which has the same body.
 ULONG __stdcall CAlertableThread::Release() {
 	if (_InterlockedDecrement((long *)&refCnt) == 0) {
 		delete this;
@@ -27,7 +24,6 @@ ULONG __stdcall CAlertableThread::Release() {
 
 // Address: 0x0017B6D0
 // Status: matching
-// Slot 8: reads the wait-for-all flag. CMThread's copy folds into this one.
 HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
@@ -43,7 +39,6 @@ HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadParameters * parameters) {
 
 // Address: 0x0017B710
 // Status: matching
-// Slot 10: resets the event +0x3C and resumes the thread.
 HRESULT __stdcall CAlertableThread::Resume() {
 	if (this->thread != NULL) {
 		this->doneEvent->ResetEventTree(0);
@@ -55,7 +50,6 @@ HRESULT __stdcall CAlertableThread::Resume() {
 
 // Address: 0x0017B740
 // Status: matching
-// Slot 12: sets the priority of the thread.
 HRESULT __stdcall CAlertableThread::SetPriority(int priority) {
 	if (this->thread != NULL) {
 		return SetThreadPriority(this->thread, priority) ? S_OK : E_FAIL;
@@ -65,7 +59,7 @@ HRESULT __stdcall CAlertableThread::SetPriority(int priority) {
 
 // Address: 0x0017B770
 // Status: matching
-// Slot 13: sets (or resets) the event of the user with the index.
+// index counts the caller's events.
 HRESULT __stdcall CAlertableThread::SetEventState(DWORD index, BOOL set, DWORD a) {
 	HRESULT hr;
 	if (this->thread != NULL) {
@@ -89,7 +83,6 @@ HRESULT __stdcall CAlertableThread::SetEventState(DWORD index, BOOL set, DWORD a
 
 // Address: 0x0017B7D0
 // Status: matching
-// QueryInterface: answers IUnknown and the interface of the thread object.
 HRESULT __stdcall CAlertableThread::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CAlertableThread)) {
@@ -105,8 +98,7 @@ HRESULT __stdcall CAlertableThread::QueryInterface(REFIID riid, void * * ppvObje
 
 // Address: 0x0017B840
 // Status: matching
-// Slot 5: hands out the event of the user with the index (reference added); an empty place gives
-// S_FALSE. CMThread's copy folds into this one.
+// index counts the caller's events; S_FALSE for an empty place.
 HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 	if (this->thread != NULL) {
 		index += 2;
@@ -130,7 +122,7 @@ HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 
 // Address: 0x0017B8C0
 // Status: matching
-// Slot 7: sets the wait-for-all flag and wakes the thread up.
+// Tells the thread whether to wait for all events at once.
 HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
 		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
@@ -147,8 +139,6 @@ HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadParameters * parameters) {
 
 // Address: 0x0017B910
 // Status: matching
-// Stops the thread (the first event is set, the thread resumed, waited for and its handle
-// closed), releases the events, the vector, the event +0x3C and the outer object.
 CAlertableThread::~CAlertableThread() {
 	if (this->thread != NULL) {
 		((CEventGroup *)this->events[0])->SetEventTree(0);
@@ -176,7 +166,6 @@ CAlertableThread::~CAlertableThread() {
 
 // Address: 0x0017BA00
 // Status: matching
-// CAlertableThread::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0017BA20
 // Status: matching
@@ -191,9 +180,7 @@ CAlertableThread::CAlertableThread(IUnknown * outer)
 
 // Address: 0x0017BAB0
 // Status: matching
-// The alertable wait: the handles of the events are taken under the critical section. The index
-// of the signalled one comes back in `signaled`; an interrupted wait (a completion routine ran)
-// gives S_FALSE.
+// Waits for the events; signaled is the one that was set. S_FALSE when a completion routine ran.
 HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signaled) {
 	HRESULT hr;
 	if (self->events.size() != 0) {
@@ -227,9 +214,8 @@ HRESULT __stdcall WaitForAlertableEvents(CAlertableThread * self, DWORD * signal
 
 // Address: 0x0017BC00
 // Status: matching
-// The thread: ends on the event 0, wakes up again on the event 1 (and after an interrupted wait);
-// for the others it resets the event +0x3C, calls back with the index of the user event and sets
-// it again; it ends when the callback returns 0.
+// The thread: calls back for each of the caller's events that is set, until the callback returns 0 or the first event
+// ends it. The second one makes it wait anew, with the events there are now.
 DWORD __stdcall AlertableEventThreadProc(void * param) {
 	CAlertableThread * self = (CAlertableThread *)param;
 	BOOL again = TRUE;
@@ -262,10 +248,6 @@ DWORD __stdcall AlertableEventThreadProc(void * param) {
 
 // Address: 0x0017BC70
 // Status: matching
-// One result and one return, with the release at the end of the callback block written in both arms: VC7 merges them.
-// Slot 3: starts the thread. The events are the one that ends it (0), the one that wakes it up (1)
-// and `extra` as the first of the user (2). The event +0x3C is made first. A failure releases
-// what was made.
 HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback callback, void * param, DWORD flags) {
 	HRESULT hr;
 	if (this->thread != NULL) {
@@ -322,7 +304,6 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 
 // Address: 0x0017BE20
 // Status: matching
-// Slot 4: adds an event and wakes the thread up to wait on it too.
 HRESULT __stdcall CAlertableThread::AddEvent(void * event) {
 	if (this->thread != NULL) {
 		if (event != NULL) {

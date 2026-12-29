@@ -1,6 +1,6 @@
 // CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CPositionNotifier.cpp
-CPositionNotifier, 0x00172820-0x00172C30.
+Tells when a sound has come to a point of its data, CPositionNotifier (CStreamSound.hpp).
 */
 
 #include "CStreamSound.hpp"
@@ -23,7 +23,6 @@ HRESULT __stdcall CPositionNotifier::SetWatchedObject(ISoundObject * object) {
 
 // Address: 0x00172850
 // Status: matching
-// Clears the 64 bit position at +0x28.
 HRESULT __stdcall CPositionNotifier::ClearLastPosition() {
 	this->last = 0;
 	return S_OK;
@@ -31,16 +30,9 @@ HRESULT __stdcall CPositionNotifier::ClearLastPosition() {
 
 // Address: 0x00172870
 // Status: matching
-// The end-minus-margin threshold uses a 64-bit local; the DWORD subtraction wraps before
-// widening. Compute the margin before retaining the byte rate, and assign the time threshold
-// in each sign-bit branch, so the flags test can finish before loading the time.
-// Slot 4: the check of the notifier. Reads the position of the stream object it watches (in
-// bytes, slot 20) with its format (slot 17) and the loop points (slot 6, flags 0x2808000) and
-// collects the points passed since the last check: 0x10 the end (+0x30 of the request), 0x20
-// the loop end (+0x24), 0x40 and 0x80 the same less a margin of a thirtieth of a second, 1
-// the time of the description (milliseconds, or bytes with the sign bit). A point is passed
-// when the last position is before it and the new one is past it or wrapped around. Then the
-// event is signalled (flag 2) and the callback called (flag 4) with what fired.
+// Finds the points the sound has passed since the last check (the end, the end of the loop, both a thirtieth of a second
+// early, the caller's time) and sets the event or calls back with them. An original defect: the caller's time is
+// milliseconds times 1000 divided by the bytes per second.
 HRESULT __stdcall CPositionNotifier::CheckPoints() {
 	WAVEFORMATEX * format;
 	DWORD rate;
@@ -111,7 +103,7 @@ HRESULT __stdcall CPositionNotifier::CheckPoints() {
 
 // Address: 0x00172AD0
 // Status: matching
-// Sets the description (0x18 bytes); NULL clears it, another size is rejected.
+// NULL clears it.
 HRESULT __stdcall CPositionNotifier::SetDescription(const NotifyDescription * description) {
 	if (description == NULL) {
 		memset(&this->description, 0, sizeof(this->description));
@@ -126,7 +118,6 @@ HRESULT __stdcall CPositionNotifier::SetDescription(const NotifyDescription * de
 
 // Address: 0x00172B20
 // Status: matching
-// Hands out the description; the caller's dwSize must be 0x18.
 HRESULT __stdcall CPositionNotifier::GetDescription(NotifyDescription * description) {
 	if (description != NULL && description->size == sizeof(NotifyDescription)) {
 		*description = this->description;
@@ -137,8 +128,6 @@ HRESULT __stdcall CPositionNotifier::GetDescription(NotifyDescription * descript
 
 // Address: 0x00172B50
 // Status: matching
-// QueryInterface: IUnknown and the interface id of the class give the object itself, anything
-// else goes to the object it was made for.
 HRESULT __stdcall CPositionNotifier::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CPositionNotifier)) {
@@ -168,9 +157,6 @@ CPositionNotifier::CPositionNotifier(IUnknown * owner)
 
 // Address: 0x00172C30
 // Status: matching
-// The scalar deleting destructor, with this destructor expanded in it: the object is compiled
-// with /Ob2, as /O2 gives, and the destructor's own copy, which nothing calls, is left out by the
-// linker. It waits for the destructor behind the constructor and so comes out last.
 CPositionNotifier::~CPositionNotifier() {
 	if (owner != NULL) {
 		owner->Release();
@@ -179,7 +165,5 @@ CPositionNotifier::~CPositionNotifier() {
 	_InterlockedDecrement(&g_libraryObjectCount);
 }
 
-// ---- the class factory CMRIFFFileFactory ----
 
-// CMRIFFFileFactory::`scalar_deleting_destructor', generated with the vtable.
 

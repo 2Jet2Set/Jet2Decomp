@@ -1,9 +1,8 @@
 /* JSRF Decompilation: MUSASHI/ThreadFactory.cpp
-0x0017A610-0x0017A9AF: the class factory of the threads (vtable 0x001E4190), the functions that make its two classes
-and the entry points.
+The class factory of the threads and the library's entry point for them.
 
-Order. The creators are static and stand ahead of the class, CreateInstance and LockServer are inline below it: in the
-class body they would come out ahead of its scalar deleting destructor (docs/layout.md, "The front end's list").
+CreateInstance and LockServer are inline below the class: in its body they would come out ahead of its scalar deleting
+destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_ThreadFactory.h"
@@ -14,7 +13,7 @@ class body they would come out ahead of its scalar deleting destructor (docs/lay
 
 extern const IID CLSID_MThread;
 
-// The names the factory's class goes by; no code reads them.
+// No code reads these.
 // Address: 0x0022ED18
 const char * g_threadProgIds[3] = { "MThread", "MUSASHI.MThread", "MUSASHI.MThread.1" };
 
@@ -23,7 +22,6 @@ LONG g_threadLockCount = 0;
 
 // Address: 0x0017A6D0
 // Status: matching
-// Makes a thread for the outer object.
 static HRESULT __stdcall CreateThreadObject(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CMThread * object = new CMThread(outer);
@@ -39,7 +37,6 @@ static HRESULT __stdcall CreateThreadObject(IUnknown * outer, IUnknown * * out) 
 
 // Address: 0x0017A770
 // Status: matching
-// Makes an alertable thread for the outer object.
 static HRESULT __stdcall CreateAlertableThreadObject(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CAlertableThread * object = new CAlertableThread(outer);
@@ -53,7 +50,6 @@ static HRESULT __stdcall CreateAlertableThreadObject(IUnknown * outer, IUnknown 
 	return E_INVALIDARG;
 }
 
-// The class factory of the threads.
 class CMThreadFactory : public IClassFactory {
 public:
 	CMThreadFactory() : outer(NULL), refCnt(1) {}
@@ -101,7 +97,6 @@ private:
 
 // Address: 0x0017A630
 // Status: matching
-// IUnknown and IID_CMThread give a thread, IID_CAlertableThread an alertable one.
 inline HRESULT __stdcall CMThreadFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMThread)) {
 		return CreateThreadObject(outer, (IUnknown * *)out);
@@ -126,7 +121,7 @@ inline HRESULT __stdcall CMThreadFactory::LockServer(BOOL lock) {
 
 // Address: 0x0017A840
 // Status: matching
-// DllGetClassObject: the class factory for its class id.
+// The library's DllGetClassObject for the threads.
 HRESULT __stdcall GetThreadClassObject(REFCLSID clsid, REFIID riid, void * * out) {
 	if (IsSameIID(clsid, CLSID_MThread)) {
 		CMThreadFactory * factory = new CMThreadFactory;
@@ -142,8 +137,7 @@ HRESULT __stdcall GetThreadClassObject(REFCLSID clsid, REFIID riid, void * * out
 
 // Address: 0x0017A8C0
 // Status: matching
-// CoCreateInstance for the class: gets the factory, creates the object and asks it for the
-// interface (the context is not used).
+// CoCreateInstance for the threads; the context is not used.
 HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
 	HRESULT hr = GetThreadClassObject(clsid, IID_IClassFactory, (void * *)&factory);
@@ -166,7 +160,7 @@ HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD c
 
 // Address: 0x0017A940
 // Status: matching
-// The entry point that makes an alertable thread and starts it; the thread is released again when that fails.
+// Makes an alertable thread and starts it.
 extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {

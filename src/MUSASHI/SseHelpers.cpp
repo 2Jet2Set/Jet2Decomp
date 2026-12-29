@@ -1,8 +1,5 @@
 /* JSRF Decompilation: MUSASHI/SseHelpers.cpp
-MUSASHI, 0x00186950-0x00186B80: the last object of the library, hand written SSE and x87 helpers
-(the same kind as DeviceSetup.cpp and MMath.cpp: scalar SSE with fixed registers and no frame,
-which this compiler cannot produce). See SseHelpers.hpp.
-
+The vectors, colours and floats of the drawing code in SSE and x87 assembly.
 */
 
 #include "fold_SseHelpers.h"
@@ -10,7 +7,7 @@ which this compiler cannot produce). See SseHelpers.hpp.
 
 // Address: 0x00186950
 // Status: matching
-// out = u * v, component by component.
+// out = u * v by component
 __declspec(naked) D3DVECTOR * __fastcall elementMul(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v) {
 __asm {
 	mov eax, dword ptr [esp+4]
@@ -30,7 +27,7 @@ __asm {
 
 // Address: 0x00186990
 // Status: matching
-// out = a * b + c, component by component.
+// out = a * b + c by component
 __declspec(naked) void __fastcall ElementMulAdd(float * out, float * a, float * b, float * c) {
 __asm {
 	mov eax, dword ptr [esp+4]
@@ -54,8 +51,7 @@ __asm {
 
 // Address: 0x001869E0
 // Status: matching
-// out = (red, green, blue) of the packed colour, each divided by 255 (as the reciprocal estimate
-// rcpss, multiplied).
+// The red, green and blue of a D3DCOLOR from 0 to 1
 __declspec(naked) void __fastcall UnpackColourRGB(D3DVECTOR * out, UINT packed) {
 __asm {
 	mov eax, 0xFF
@@ -84,7 +80,7 @@ __asm {
 
 // Address: 0x00186A30
 // Status: matching
-// out = (red, green, blue, alpha) of the packed colour, each divided by 255 (rcpss).
+// The red, green, blue and alpha of a D3DCOLOR from 0 to 1
 __declspec(naked) void __fastcall UnpackColour(D3DVECTOR4 * out, UINT packed) {
 __asm {
 	mov eax, 0xFF
@@ -118,7 +114,7 @@ __asm {
 
 // Address: 0x00186A90
 // Status: matching
-// The reciprocal estimate 1 / x (rcpss, about 12 bits), returned in st(0) through g_floatResults.
+// 1 / x to about 12 bits
 __declspec(naked) float __cdecl ReciprocalEstimate(float x) {
 __asm {
 	rcpss xmm0, dword ptr [esp+4]
@@ -131,8 +127,7 @@ __asm {
 
 // Address: 0x00186AB0
 // Status: matching
-// x raised to the power exponent with the x87 instructions: 2 ^ (exponent * log2 x), split into
-// the integer and fractional parts for f2xm1 and fscale.
+// x to the power of exponent: 2 ^ (exponent * log2 x), whole and fraction apart for fscale and f2xm1
 __declspec(naked) float __cdecl FloatPow(float x, float exponent) {
 __asm {
 	fld dword ptr [esp+8]
@@ -155,8 +150,7 @@ __asm {
 
 // Address: 0x00186AD0
 // Status: matching
-// The unit normal of the triangle (a, b, c): the cross product of (b - a) and (c - b), scaled by
-// the reciprocal square root estimate rsqrtss of its squared length.
+// The normal of the triangle, of length 1 to about 12 bits
 __declspec(naked) void __fastcall TriangleNormal(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTOR * b, const D3DVECTOR * c) {
 __asm {
 	mov eax, dword ptr [esp+4]

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/MMath.hpp
-Smilebit's MUSASHI math library (vectors, random numbers, the sine/cosine table).
+The mathematics library: vectors, random numbers and the table of sines and cosines.
 */
 
 #ifndef MMATH_HPP
@@ -8,17 +8,15 @@ Smilebit's MUSASHI math library (vectors, random numbers, the sine/cosine table)
 #include <xtl.h>
 #include "MMatrix.hpp"
 
-// The export block of the library: MMath_ExportLibrary fills it from the
-// globals, MMath_ImportLibrary restores the table pointer from it.
+// What the library hands to another copy of itself (MMath_ExportLibrary, MMath_ImportLibrary)
 struct SMMathExport {
 	SMVersion     version;
 	MGLSINCOS *   m_lpSinCosTable;
-	unsigned int  m_reserved;             // written, never read back
+	unsigned int  m_reserved;             // no code reads it
 };
 
 // [.rdata] Address: 0x001E0EA0, 0x001E0EA4, 0x001E0EA8
-// 65536 / (2 pi): radians to the 16-bit angle unit (three copies, one per
-// ASin, ACos and ATan)
+// 65536 / (2 pi): from radians to angles of 16 bits; ASin, ACos and ATan have one each
 extern const float g_radToU16Angle1;
 extern const float g_radToU16Angle2;
 extern const float g_radToU16Angle3;
@@ -35,8 +33,7 @@ extern MGLSINCOS * s_lpSinCosTable;
 // Address: 0x00264BA8
 extern SMMathExport g_MMathExport;
 // Address: 0x00264BB4
-// Scratch floats: the float-returning functions store their result here and
-// load it back onto the x87 stack.
+// The functions that return a float store it here and load it onto the x87 stack.
 extern float g_floatResults[8];
 
 void           __cdecl SeedRandom(unsigned int seed);
@@ -82,26 +79,26 @@ int         __fastcall clamp(int x, int min, int max);
 float       __cdecl  FSat(float x, float min, float max);
 void        __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
 
-// Copies a vector as three words, so that it never passes through the x87 stack
+// Copies a vector as three words, never through the x87 stack
 #define vCopy(out, v) \
 	(((DWORD *)(out))[0] = ((DWORD *)(v))[0], \
 	 ((DWORD *)(out))[1] = ((DWORD *)(v))[1], \
 	 ((DWORD *)(out))[2] = ((DWORD *)(v))[2])
 
-// Clears a vector as three words, the same way
+// Clears a vector the same way
 #define vZero(v) \
 	(((DWORD *)(v))[0] = 0, \
 	 ((DWORD *)(v))[1] = 0, \
 	 ((DWORD *)(v))[2] = 0)
 
-// Copies a four-float vector (a colour, a matrix row) as four words, the same way
+// Copies four floats (a colour, a row of a matrix) the same way
 #define v4Copy(out, v) \
 	(((DWORD *)(out))[0] = ((DWORD *)(v))[0], \
 	 ((DWORD *)(out))[1] = ((DWORD *)(v))[1], \
 	 ((DWORD *)(out))[2] = ((DWORD *)(v))[2], \
 	 ((DWORD *)(out))[3] = ((DWORD *)(v))[3])
 
-// Copies a matrix as sixteen words, the same way
+// Copies a matrix the same way
 #define mCopy(out, m) \
 	(((DWORD *)(out))[0] = ((DWORD *)(m))[0], ((DWORD *)(out))[1] = ((DWORD *)(m))[1], \
 	 ((DWORD *)(out))[2] = ((DWORD *)(m))[2], ((DWORD *)(out))[3] = ((DWORD *)(m))[3], \

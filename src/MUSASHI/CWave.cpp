@@ -1,11 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CWave.cpp
-MUSASHI, 0x00173010-0x001730DF: the wave file reader of the sound library; see
-CWave.hpp. This file holds the first members of the file reader CMRIFFFile; the rest of the three classes
-is RiffReader.cpp.
-
-The functions of the file reader that forward to the file object (+0x0C) or to the chunk tree
-(+0x10) return CO_E_NOTINITIALIZED when the pointer is not set. The chunk class keeps its children
-in a std::list.
+The first functions of a RIFF file's reader; the rest is in RiffReader.cpp.
 */
 
 #include "fold_CWave.h"
@@ -13,11 +7,9 @@ in a std::list.
 
 HRESULT __stdcall BuildChunkTree(CMRIFFFile * reader);
 
-// ---- the file reader CMRIFFFile ----
 
 // Address: 0x00173010
 // Status: matching
-// Slot 2, Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CMRIFFFile::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -30,8 +22,7 @@ ULONG __stdcall CMRIFFFile::Release() {
 
 // Address: 0x00173040
 // Status: matching
-// Builds the chunk tree of the reader: a chunk with no outer object reads the reader itself
-// (the reader has the slots of the file object) and is kept in +0x10.
+// Reads the file's chunks, through the reader itself.
 HRESULT __stdcall BuildChunkTree(CMRIFFFile * reader) {
 	CRiffChunk * root = new CRiffChunk(NULL);
 	if (root == NULL) {

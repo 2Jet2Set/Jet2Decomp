@@ -1,8 +1,5 @@
 /* JSRF Decompilation: MUSASHI/DeviceObject.hpp
-Declarations for DeviceObject.cpp (MUSASHI, 0x00165350-0x0016556E): the description of one
-object (a button or an axis) of a device of the input wrapper, CDeviceObject (vtable 0x001E1FE4).
-
-The class is in CDeviceObject.hpp, which the device includes.
+Declarations for DeviceObject.cpp.
 */
 
 #ifndef DEVICEOBJECT_HPP
@@ -12,7 +9,7 @@ The class is in CDeviceObject.hpp, which the device includes.
 #include "CGamepad.hpp"
 
 extern const IID IID_CDeviceObject;
-extern LONG g_inputObjectCount;          // the number of device objects alive
+extern LONG g_inputObjectCount;          // the objects of the input library alive
 
 #include "CDeviceObject.hpp"
 

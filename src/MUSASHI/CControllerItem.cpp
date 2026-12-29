@@ -1,7 +1,6 @@
 // CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CControllerItem.cpp
-MUSASHI, object 0x00165E90-0x001664CA: the input items CControllerItem of the controller object of
-the input wrapper, see CControllerItem.hpp.
+The inputs of a controller of the input library, CControllerItem (CControllerItem.hpp).
 */
 
 #include "fold_CControllerItem.h"
@@ -9,7 +8,6 @@ the input wrapper, see CControllerItem.hpp.
 
 // Address: 0x00165E90
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CControllerItem::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		delete this;
@@ -20,7 +18,7 @@ ULONG __stdcall CControllerItem::Release() {
 
 // Address: 0x00165EC0
 // Status: matching
-// Sets what the item is made from; the number of objects is those before the first 0.
+// What the item is made from. Its objects end at the first 0.
 HRESULT __stdcall CControllerItem::SetDescription(const ControllerItemDescription * description) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		return CO_E_ALREADYINITIALIZED;
@@ -39,7 +37,6 @@ HRESULT __stdcall CControllerItem::SetDescription(const ControllerItemDescriptio
 
 // Address: 0x00165F20
 // Status: matching
-// Sets the dead zone and limit (flag 2) and the auto repeat times (flag 1).
 HRESULT __stdcall CControllerItem::SetParameters(const ControllerItemParameters * parameters) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
@@ -60,7 +57,6 @@ HRESULT __stdcall CControllerItem::SetParameters(const ControllerItemParameters 
 
 // Address: 0x00165F70
 // Status: matching
-// Gets what SetParameters sets.
 HRESULT __stdcall CControllerItem::GetParameters(ControllerItemParameters * parameters) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
@@ -100,7 +96,6 @@ HRESULT __stdcall CControllerItem::GetState(ControllerItemState * state) {
 
 // Address: 0x00166020
 // Status: matching
-// Gets what the item is made from.
 HRESULT __stdcall CControllerItem::GetDescription(ControllerItemDescription * description) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (description != NULL && description->dwSize == sizeof(ControllerItemDescription)) {
@@ -114,12 +109,9 @@ HRESULT __stdcall CControllerItem::GetDescription(ControllerItemDescription * de
 
 // Address: 0x00166060
 // Status: matching
-// Update. With a device it asks the device for the raw value and range of each object and notes
-// which objects answered with a nonzero value (the first one also gives the raw value and range
-// of the item). Without one (the call that ends the update) it scales the raw value of the first
-// object to -10000..10000 between the dead zone and the limit, counts the frames held and
-// the frames since the press, negated by a second press within the time (as the tracker of
-// CInputTracker.cpp does), and gives the signal: 1 on the press and on every repeat, -1 on the release, else 0.
+// With a device: notes which of the item's objects the device reports, and what the first one gives. Without one, at the
+// end of an update: scales that to -10000..10000 between the dead zone and the limit, 0 unless every object has been
+// reported, and counts the frames and gives the signal from it.
 HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (device != NULL) {
@@ -243,7 +235,7 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 
 // Address: 0x00166240
 // Status: matching
-// The frames within which a second press is a double press (0 gives the default, 0x14).
+// The frames in which a second press is a double press; 0 is the default.
 HRESULT __stdcall CControllerItem::SetDoublePressTime(DWORD doublePressTime) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (doublePressTime == 0) {
@@ -270,7 +262,6 @@ HRESULT __stdcall CControllerItem::GetDoublePressTime(DWORD * doublePressTime) {
 
 // Address: 0x001662A0
 // Status: matching
-// QueryInterface as CDeviceObject's, with this class's interface id.
 HRESULT __stdcall CControllerItem::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IControllerItem)) {
@@ -299,8 +290,6 @@ CControllerItem::CControllerItem(IUnknown * owner)
 
 // Address: 0x001663A0
 // Status: matching
-// The scalar deleting destructor, with this destructor expanded in it; the destructor's own copy,
-// which nothing calls, is left out by the linker.
 CControllerItem::~CControllerItem() {
 	if (owner != NULL) {
 		owner->Release();
@@ -311,7 +300,7 @@ CControllerItem::~CControllerItem() {
 
 // Address: 0x001663E0
 // Status: matching
-// Makes a copy of the item: a new item with the same description, handed out with a reference.
+// A new item with the same description.
 HRESULT __stdcall CControllerItem::Clone(IUnknown * * out) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (out != NULL) {

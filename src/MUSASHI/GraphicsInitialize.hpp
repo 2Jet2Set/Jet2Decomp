@@ -1,12 +1,11 @@
-/* Graphics initialization and resource bookkeeping, continuation of MGameGL. */
+/* The part of the graphics library that starts it and that keeps its resources, on top of MGameGL.hpp */
 #ifndef GRAPHICSINITIALIZE_HPP
 #define GRAPHICSINITIALIZE_HPP
 #include "MGameGL.hpp"
-// rint of MMath.hpp (the header clashes with the library declarations below)
 int __cdecl rint(float x);
 
 #include "MGLCLASS.hpp"
-// Aligned to 32 bytes, so a function that uses it and reads a stack parameter keeps a frame pointer (setTransform)
+// Aligned to 32 bytes: a function that uses it and reads a parameter from the stack keeps a frame pointer (setTransform).
 extern __declspec(align(32)) D3DMATRIX g_identityMatrix;
 extern DWORD g_memoryFormats[16];
 extern DWORD g_linearFormats[16];
@@ -15,16 +14,13 @@ extern DWORD g_recreating;
 extern void ** g_resources;
 extern UINT g_resourceCount;
 
-// The device capabilities as getCapabilities hands them out: D3DCAPS8 (0xD4 bytes) followed by the number of
-// display modes and one packed word for each (PackDisplayMode).
+// The capabilities as getCapabilities hands them out, with the display modes packed by PackDisplayMode
 struct MGLCaps : D3DCAPS8 {
 	UINT  modeCount;        // 0xD4
 	DWORD modes[1];         // 0xD8
 };
-// The tables of QueryCaps: a Direct3D constant (value) and the capability bit that says it is
-// supported (mask), in the [.data] of this object.
+// A constant of Direct3D and the bit that says that it is supported (QueryCaps)
 struct CapBit { DWORD mask; DWORD value; };
-// Capability bit tables of CMGameGL::QueryCaps.
 extern CapBit g_textureOpCapBits[26];
 extern CapBit g_stencilOpCapBits[8];
 extern CapBit g_addressCapBits[3];

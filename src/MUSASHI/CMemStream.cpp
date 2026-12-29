@@ -1,16 +1,8 @@
 /* JSRF Decompilation: MUSASHI/CMemStream.cpp
-MUSASHI, from 0x00174C20: the memory stream CMemStream of the sound library; see
-CMemStream.hpp.
+The memory stream, CMemStream (CMemStream.hpp).
 
-Order. The constructor is defined ahead of the destructor: the scalar deleting destructor stands
-behind it, waits for the destructor and so comes out behind the constructor, a pass after the
-destructor and its thunks.
-
-The adjustor thunks of the second vtable are AddRef, Release, QueryInterface in the image (0x00175BA0 Release,
-0x00175BB0 QueryInterface; the AddRef thunk is folded into 0x00168FF0). With the three members in one class the
-front end makes them in that vtable's order, QueryInterface first. AddRef and Release are overridden in a novtable
-base, as in the sound system (CMGameSound8.cpp), and QueryInterface in the class; the base holds no data, since
-the constructor stores outer behind the vtables. The base's thunks come first here whatever the paths.
+AddRef and Release are overridden in a base of their own, as in the sound system (CMGameSound8.cpp): in the class the
+adjustor thunks of the second interface would come out in that interface's order, QueryInterface first.
 */
 
 #include "CMemStream.hpp"
@@ -25,7 +17,6 @@ ULONG __stdcall CMemStreamBase::AddRef() {
 // Address: 0x00174C40
 // Status: matching
 // Symbol: ?Release@CMemStreamBase@@UAGKXZ
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CMemStreamBase::Release() {
 	if (_InterlockedDecrement(&((CMemStream *)this)->refCnt) == 0) {
 		if (this != NULL) {
@@ -38,7 +29,6 @@ ULONG __stdcall CMemStreamBase::Release() {
 
 // Address: 0x00174C70
 // Status: matching
-// Slot 3 of the second interface: hands out the buffer and its size.
 HRESULT __stdcall CMemStream::GetBuffer(void * * data, DWORD * capacity) {
 	if (this->state != 0) {
 		if (data != NULL) {
@@ -54,8 +44,8 @@ HRESULT __stdcall CMemStream::GetBuffer(void * * data, DWORD * capacity) {
 
 // Address: 0x00174CB0
 // Status: matching
-// Slot 3: sets the stream up once, with a buffer of the caller (of the given size, or of unknown
-// size when the size is 0), a growable empty stream (neither) or a buffer made here.
+// Takes the caller's buffer, of that size or of a size not told (0), or makes one of that size. With neither the stream is
+// empty and grows.
 HRESULT __stdcall CMemStream::InitStream(void * buffer, DWORD size) {
 	HRESULT hr;
 	if (this->state != 0) {
@@ -94,16 +84,9 @@ HRESULT __stdcall CMemStream::InitStream(void * buffer, DWORD size) {
 
 // Address: 0x00174D70
 // Status: matching
-// One result and one return (the result lives in edx, every exit is `mov eax, edx`), the failed
-// calls skip the rest through nested `if (hr >= 0)`. The argument checks are two arms that both
-// set E_INVALIDARG: VC7 merges them into the copy of the first arm, which the later tests jump
-// back to (three arms, or one condition, put the merged block after the last test).
-// Slot 5: writes size bytes at the position. The source is memory, a byte to fill with (XMO_FILL;
-// a null source means the silence byte) or another stream (XMO_STREAM: read from it, or for both
-// flags the silence byte that it reports). A write beyond the length grows it (STREAM_GROWABLE
-// streams) or is cut at the length. As in the original, the flags parameter is reused as the
-// count that the read of the other stream reports, and the fill from a stream does not move the
-// position.
+// Writes memory, one byte again and again (XMO_FILL, silence for a NULL source) or what another stream gives
+// (XMO_STREAM; with both flags that stream's silence, and the position stays then). Beyond the end the stream grows or
+// the rest is dropped.
 HRESULT __stdcall CMemStream::WriteData(const void * source, DWORD size, DWORD * written, DWORD flags) {
 	HRESULT hr;
 	if (this->state != 0) {
@@ -161,8 +144,7 @@ HRESULT __stdcall CMemStream::WriteData(const void * source, DWORD size, DWORD *
 
 // Address: 0x00174F60
 // Status: matching
-// Slot 6: seeks (origin 0 from the start, 1 from the position); a position before the start
-// clamps to 0.
+// A position before the start is moved to the start.
 HRESULT __stdcall CMemStream::Seek(LONG offset, DWORD origin) {
 	if (this->state != 0) {
 		if (origin == 0) {
@@ -186,7 +168,7 @@ HRESULT __stdcall CMemStream::Seek(LONG offset, DWORD origin) {
 
 // Address: 0x00174FE0
 // Status: matching
-// Slot 7: the position; S_FALSE when it is at or beyond the end of the buffer.
+// S_FALSE when the position is at the end of the buffer.
 HRESULT __stdcall CMemStream::GetPosition(ULONGLONG * position) {
 	if (this->state != 0) {
 		if (position != NULL) {
@@ -202,7 +184,6 @@ HRESULT __stdcall CMemStream::GetPosition(ULONGLONG * position) {
 
 // Address: 0x00175030
 // Status: matching
-// Slot 8: the length of the data.
 HRESULT __stdcall CMemStream::GetLength(ULONGLONG * length) {
 	if (this->state != 0) {
 		if (length != NULL) {
@@ -216,7 +197,7 @@ HRESULT __stdcall CMemStream::GetLength(ULONGLONG * length) {
 
 // Address: 0x00175070
 // Status: matching
-// Slot 9: sets the length. A length beyond the buffer reallocates it (growable streams only).
+// A stream that can't grow keeps to its buffer.
 HRESULT __stdcall CMemStream::SetLength(ULONGLONG * length) {
 	if (this->state != 0) {
 		if (*length > this->length) {
@@ -248,7 +229,6 @@ HRESULT __stdcall CMemStream::SetLength(ULONGLONG * length) {
 
 // Address: 0x00175170
 // Status: matching
-// Slot 10: makes sure the length is at least the given one.
 HRESULT __stdcall CMemStream::EnsureLength(ULONGLONG * length) {
 	if (this->state != 0) {
 		if (*length > this->length) {
@@ -261,7 +241,7 @@ HRESULT __stdcall CMemStream::EnsureLength(ULONGLONG * length) {
 
 // Address: 0x001751B0
 // Status: matching
-// Slot 11: cuts the buffer of a growable stream down to the length of the data.
+// Gives back what a growable stream has beyond its data.
 HRESULT __stdcall CMemStream::ShrinkToLength() {
 	if (this->state != 0) {
 		if (this->length < this->capacity && (this->flags & STREAM_GROWABLE)) {
@@ -284,7 +264,6 @@ HRESULT __stdcall CMemStream::ShrinkToLength() {
 
 // Address: 0x00175250
 // Status: matching
-// Slot 12: sets the members of the parameters block that its flags select.
 HRESULT __stdcall CMemStream::SetStreamParams(StreamParams * params) {
 	HRESULT hr;
 	if (this->state != 0) {
@@ -325,8 +304,7 @@ HRESULT __stdcall CMemStream::SetStreamParams(StreamParams * params) {
 
 // Address: 0x00175300
 // Status: matching
-// Slot 13: fills the members of the parameters block that its flags select (a window end or loop end
-// of zero reads as the length).
+// The end of the window or the loop, when it is 0, is given as the length.
 HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 	if (this->state != 0) {
 		if (params != NULL && params->size == sizeof(StreamParams)) {
@@ -367,8 +345,6 @@ HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 // Address: 0x001753D0
 // Status: matching
 // Symbol: ?QueryInterface@CMemStream@@UAGJABU_GUID@@PAPAX@Z
-// IUnknown, the stream interface and the second interface (at +4); anything else goes to the
-// outer object.
 HRESULT __stdcall CMemStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IMemoryStream)) {
@@ -391,12 +367,8 @@ HRESULT __stdcall CMemStream::QueryInterface(REFIID riid, void * * ppvObject) {
 
 // Address: 0x001754C0
 // Status: matching
-// Reads limit bytes at the position into memory at *done in dest (the part that the silent
-// ranges cover is overwritten with their fill byte), moves the position, pads to the block
-// alignment with the silence byte and reports the new count in *done. The clipping is written
-// as conditional expressions (min/max style), the end of a range as a second variable, the loop
-// with the list's begin()/end() (the end node is reread each pass); the compare and add
-// operands are in the original's order (`stop >= start of range`, `limit + position`).
+// Reads limit bytes into dest from *done on, with the ranges as their bytes, and pads to blockAlign with silence. done
+// counts on.
 HRESULT __stdcall CMemStream::ReadToMemory(void * dest, DWORD size, DWORD * done, DWORD limit) {
 	if (limit > 0) {
 		DWORD base = 0;
@@ -442,12 +414,7 @@ HRESULT __stdcall CMemStream::ReadToMemory(void * dest, DWORD size, DWORD * done
 
 // Address: 0x001756E0
 // Status: matching
-// The same read into another stream: writes the data at its current position, then the fill bytes
-// of the silent ranges over the parts they cover, and pads to the block alignment. Written like
-// 0x001754C0 (conditional-expression clipping, begin()/end() loop, operand order of the
-// original); `written` is zeroed before the position is asked for, and the seeks read the low
-// word of the position through its LowPart: with a cast of the whole position VC7 adds the
-// position first.
+// ReadToMemory into another stream. The position's low part through the union: a cast of the whole adds in another order.
 HRESULT __stdcall CMemStream::ReadToStream(IMemoryStream * dest, DWORD size, DWORD * done, DWORD limit) {
 	if (limit > 0) {
 		DWORD base = 0;
@@ -495,13 +462,8 @@ HRESULT __stdcall CMemStream::ReadToStream(IMemoryStream * dest, DWORD size, DWO
 
 // Address: 0x00175900
 // Status: matching
-// Slot 4: reads size bytes at the position into memory or, with XMO_STREAM, into another stream.
-// XMO_REWIND starts from 0; XMO_LOOP wraps at the end of the loop (loopEnd, or the length) as
-// often as loopCount allows (-1 loops forever) and continues at loopStart; XMO_FILL fills what could
-// not be delivered with the silence byte. The count reported is always size. The stream test is
-// written out at each use: VC7 keeps its value in the dead size slot, computed in each branch.
-// The remaining length is 64-bit ((ULONGLONG)size - got, an sbb of two zeros) before the position
-// is added.
+// Reads into memory or, with XMO_STREAM, into another stream. With XMO_LOOP it goes back to loopStart at the end of the
+// loop until loopCount is reached. The count given back is always size.
 HRESULT __stdcall CMemStream::ReadData(void * dest, DWORD size, DWORD * done, DWORD flags) {
 	if (this->state != 0) {
 		if (dest != NULL && size != 0) {
@@ -591,16 +553,13 @@ CMemStream::~CMemStream() {
 // Address: 0x00175BA0
 // Symbol: ?Release@CMemStreamBase@@W3AGKXZ
 // Status: matching
-// Release adjustor thunk of the second vtable (this - 4), generated with the vtable.
 
 // Address: 0x00175BB0
 // Symbol: ?QueryInterface@CMemStream@@W3AGJABU_GUID@@PAPAX@Z
 // Status: matching
-// QueryInterface adjustor thunk of the second vtable (this - 4), generated with the vtable.
 
 // Address: 0x00175C90
 // Status: matching
-// CMemStream::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00175CB0
 // Status: matching
@@ -608,7 +567,6 @@ CMemStream::~CMemStream() {
 
 // Address: 0x00175D60
 // Status: matching
-// Slot 14: adds a range at the end of the list.
 HRESULT __stdcall CMemStream::AddRange(SilentRange * range) {
 	if (this->state != 0) {
 		if (range != NULL) {
@@ -620,8 +578,7 @@ HRESULT __stdcall CMemStream::AddRange(SilentRange * range) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// Cuts a node down to end and gives rest what lies behind the removed range. The end comes by value: it is read
-// ahead of the two copies into rest and stored behind them, and nothing read for the tests is used again.
+// The end by value: it is read ahead of the two copies into rest and stored behind them.
 static inline void splitRange(SilentRange * node, SilentRange * rest, const SilentRange * range, ULARGE_INTEGER end) {
 	rest->start = node->end;
 	rest->end = range->end;
@@ -631,10 +588,8 @@ static inline void splitRange(SilentRange * node, SilentRange * rest, const Sile
 // Address: 0x00175DC0
 // Status: matching
 // Quality: stand-in (the split of a node goes through a helper made for it that takes the node's start by value, only to order the loads and stores)
-// Slot 15: takes a range away from the list: a node that lies inside the range is erased, one that
-// overlaps its start or its end is trimmed; for a range inside a node the original makes a new node
-// from the node's end to the range's end and then cuts the node itself down to its start (the new
-// node is erased again by the next pass). A NULL range clears the list and fails.
+// Takes the range out of the ranges that are read as another byte, NULL all of them (and fails). An original defect: a
+// range inside a stored one leaves nothing of it, its two ends are taken for each other.
 HRESULT __stdcall CMemStream::RemoveRange(SilentRange * range) {
 	if (this->state != 0) {
 		if (range != NULL) {
@@ -666,9 +621,6 @@ HRESULT __stdcall CMemStream::RemoveRange(SilentRange * range) {
 
 // Address: 0x00175F60
 // Status: matching
-// Slot 16: makes a copy of the object: a new object (constructed without an outer object) with a
-// heap copy of the data, the same fields and the same ranges; the result is handed out with a
-// reference of its own.
 HRESULT __stdcall CMemStream::Clone(IUnknown * * out) {
 	HRESULT hr;
 	if (this->state != 0) {
@@ -716,6 +668,6 @@ HRESULT __stdcall CMemStream::Clone(IUnknown * * out) {
 // Address: 0x002651B0
 LONG g_memStreamCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_memStreamLockCount.
+// LockServer counts in g_memStreamLockCount; nothing uses this one.
 // Address: 0x002651B4
 LONG g_memStreamServerLocks = 0;

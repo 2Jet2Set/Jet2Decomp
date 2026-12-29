@@ -1,19 +1,13 @@
 /* JSRF Decompilation: MUSASHI/CEventGroup.cpp
-MUSASHI, 0x00179A20-0x0017A5BF: the event group, vtable 0x001E4130, see CEventGroup.hpp.
+The event with others below it, CEventGroup (CEventGroup.hpp).
 
-Order. The file is written constructor, destructor, members. The destructor calls the member that
-drops the children, defined behind it, and waits for it; the scalar deleting destructor, behind the
-constructor, waits for the destructor and comes out a pass later still, behind the vector's _Xlen
-that the destructor's pass brings. Two vectors of pointers give two instances of each helper with
-the same code; the fill the image keeps (0x00179B60) is the children vector's, the first to come out.
+Constructor and destructor stand first: the destructor waits for RemoveChild, which it calls, and the scalar deleting
+destructor for the destructor.
 */
 
 #include "fold_CEventGroup.h"
 #include "CEventGroup.hpp"
 
-// SetEvent is a C function of XAPI: under /GX VC7 assumes that it cannot throw. Declared as a C++
-// function it may, and the wait 0x0017A3E0 then keeps an unwind state and the stores of the
-// handle vector's destructor alive after the wait (the original has neither).
 
 // Address: 0x0017A2A0
 // Status: matching
@@ -26,9 +20,6 @@ CEventGroup::CEventGroup(IUnknown * outer) : outer(outer), refCnt(1), event(NULL
 
 // Address: 0x00179E50
 // Status: matching
-// The destructor (the scalar deleting destructor 0x00179F80 calls it): drops the children,
-// closes the event, lets go of the outer object and counts the group off. The name and the
-// list of children are destroyed after it.
 CEventGroup::~CEventGroup() {
 	this->CEventGroup::RemoveChild(NULL);
 	if (this->event != NULL) {
@@ -44,11 +35,9 @@ CEventGroup::~CEventGroup() {
 
 // Address: 0x00179F80
 // Status: matching
-// CEventGroup::`scalar_deleting_destructor': generated with the vtable.
 
 // Address: 0x00179A20
 // Status: matching
-// Hands out the event handle.
 HRESULT __stdcall CEventGroup::GetEvent(HANDLE * out) {
 	if (this->event != NULL) {
 		if (out != NULL) {
@@ -62,8 +51,6 @@ HRESULT __stdcall CEventGroup::GetEvent(HANDLE * out) {
 
 // Address: 0x00179A50
 // Status: matching
-// QueryInterface: IUnknown and the interface 0x001E40DC give the object; everything else goes
-// to the outer object.
 HRESULT __stdcall CEventGroup::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CEventGroup)) {
@@ -89,7 +76,7 @@ HRESULT __stdcall CEventGroup::QueryInterface(REFIID riid, void * * ppvObject) {
 
 // Address: 0x00179B80
 // Status: matching
-// Sets the event; with the argument 1 the children's events are set too.
+// Sets the event, with recurse 1 the ones below it too.
 HRESULT __stdcall CEventGroup::SetEventTree(DWORD recurse) {
 	if (this->event != NULL) {
 		SetEvent(this->event);
@@ -107,7 +94,7 @@ HRESULT __stdcall CEventGroup::SetEventTree(DWORD recurse) {
 
 // Address: 0x00179BD0
 // Status: matching
-// Resets the event; with the argument 1 the children's events are reset too.
+// Resets the event, with recurse 1 the ones below it too.
 HRESULT __stdcall CEventGroup::ResetEventTree(DWORD recurse) {
 	if (this->event != NULL) {
 		ResetEvent(this->event);
@@ -125,7 +112,7 @@ HRESULT __stdcall CEventGroup::ResetEventTree(DWORD recurse) {
 
 // Address: 0x00179C20
 // Status: matching
-// Copies the name out; the buffer must hold the whole name.
+// An original defect: a buffer of the name's length passes, with no place for the final 0.
 HRESULT __stdcall CEventGroup::GetName(char * buffer, UINT size) {
 	if (buffer != NULL && size != 0) {
 		if (size >= this->name.size()) {
@@ -139,9 +126,7 @@ HRESULT __stdcall CEventGroup::GetName(char * buffer, UINT size) {
 
 // Address: 0x00179C70
 // Status: matching
-// Hands out a child (with a reference): the index-th child whose name is the given one, or
-// without a name the child at the index. The original writes through the output pointer
-// without testing it on the failure path (a null pointer is a crash there).
+// The index-th child, or the index-th one of that name. An original defect: a missing out is written to.
 HRESULT __stdcall CEventGroup::GetChild(const char * name, UINT index, CEventGroup * * out) {
 	HRESULT hr;
 	if (this->event != NULL) {
@@ -191,10 +176,7 @@ HRESULT __stdcall CEventGroup::GetChild(const char * name, UINT index, CEventGro
 
 // Address: 0x00179DB0
 // Status: matching
-// One result variable for both branches, set to E_FAIL before the search and left with `break`
-// (the original loads E_FAIL into eax before the loop), with the list end cached.
-// Removes a child (releases it and clears its place); without a child it releases all of them
-// and frees the list.
+// Lets go of a child, NULL of all of them. Its place stays, empty.
 HRESULT __stdcall CEventGroup::RemoveChild(CEventGroup * child) {
 	HRESULT hr;
 	if (child != NULL) {
@@ -230,8 +212,7 @@ HRESULT __stdcall CEventGroup::RemoveChild(CEventGroup * child) {
 
 // Address: 0x00179FA0
 // Status: matching
-// Creates the event (once) and remembers its name. The error of CreateEvent is read and
-// dropped (the result is always success, a defect of the original).
+// Makes the event, once. An original defect: the result is S_OK when that fails too.
 HRESULT __stdcall CEventGroup::MakeEvent(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName) {
 	if (this->event == NULL) {
 		if (eventName != NULL) {
@@ -248,8 +229,7 @@ HRESULT __stdcall CEventGroup::MakeEvent(void * attributes, BOOL manualReset, BO
 // Address: 0x0017A000
 // Status: matching
 // Symbol: ?_Insert_n@?$vector@PAXV?$allocator@PAX@std@@@std@@IAEXV?$_Ptrit@PAXHPAPAXAAPAXPAPAXAAPAX@2@IABQAX@Z
-// Unlike the other instances of _Insert_n for pointers, this one has no try block around the
-// fill off the end: _Ufill was compiled before it here and is known not to throw.
+// Without the try block of the other instances for pointers: _Ufill was compiled before it here and is known not to throw.
 
 // Address: 0x0017A330
 // Status: matching
@@ -257,7 +237,6 @@ HRESULT __stdcall CEventGroup::MakeEvent(void * attributes, BOOL manualReset, BO
 
 // Address: 0x0017A3A0
 // Status: matching
-// Collects the event handles of the group and its children.
 void CEventGroup::CollectHandles(std::vector<void *> * handles) {
 	handles->push_back(this->event);
 	for (std::vector<CEventGroup *>::iterator it = this->children.begin(); it != this->children.end(); ++it) {
@@ -269,9 +248,8 @@ void CEventGroup::CollectHandles(std::vector<void *> * handles) {
 
 // Address: 0x0017A3E0
 // Status: matching
-// Waits for the group's event or, with children, for any event of the tree (S_FALSE for a
-// timeout or an abandoned wait); the index of the signalled handle goes to `which`. A failed
-// wait sets the event again.
+// Waits for the event or, with children, for any event of the tree; which is the one that was set. S_FALSE when the time
+// is up or a completion routine ran. A wait that fails sets the event.
 HRESULT __stdcall CEventGroup::Wait(DWORD milliseconds, DWORD * which) {
 	HRESULT hr;
 	if (this->event != NULL) {
@@ -321,7 +299,6 @@ HRESULT __stdcall CEventGroup::Wait(DWORD milliseconds, DWORD * which) {
 
 // Address: 0x0017A5C0
 // Status: matching
-// Adds a child (with a reference); a group cannot be its own child.
 HRESULT __stdcall CEventGroup::AddChild(CEventGroup * child) {
 	if (this->event != NULL) {
 		if (child != NULL && child != this) {

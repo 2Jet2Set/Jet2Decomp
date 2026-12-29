@@ -1,4 +1,4 @@
-/* MGLCLASS: the initialization parameters of MUSASHI's graphics (MGameGL), copied as fourteen DWORDs. */
+/* What MUSASHI's graphics are started with (CMGameGL). */
 #ifndef MGLCLASS_HPP
 #define MGLCLASS_HPP
 
@@ -15,7 +15,7 @@ struct MGLCLASS {
 	DWORD depthEnabled;
 	DWORD stencilBuffer;
 	DWORD vsync;
-	UINT textureSlots; // number of texture slots
+	UINT textureSlots;
 	DWORD materialCount;
 	void * m_MMath;
 	void * m_MMatrix;

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/DeviceCaps.cpp
-CMGameGL, CBufferBase, CColourPacker, 0x001554F0-0x001560C0.
+What the graphics hardware can do, the drawing functions that the buffers share, and the packing of colours.
 */
 
 #include "fold_DeviceCaps.h"
@@ -7,7 +7,6 @@ CMGameGL, CBufferBase, CColourPacker, 0x001554F0-0x001560C0.
 
 // Address: 0x001554F0
 // Status: matching
-// Callback of EnumerateDisplayModes that counts the display modes.
 HRESULT __stdcall CountDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * context) {
 	++*(UINT *)context;
 	return 0;
@@ -15,9 +14,8 @@ HRESULT __stdcall CountDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * con
 
 // Address: 0x00155500
 // Status: matching
-// Callback of EnumerateDisplayModes that packs a display mode into one word: width, height, and 0x20 for
-// the format 0x1E (otherwise 0x10). The original writes every mode to the same word, ignoring
-// the index (a defect of the original; getCapabilities passes the first slot of the list).
+// Packs a display mode into a word: width, height and the depth in bits. An original defect: every mode goes into the same
+// word, the first one of the list.
 HRESULT __stdcall PackDisplayMode(D3DDISPLAYMODE * mode, UINT index, void * context) {
 	DWORD value = (mode->Height & 0xFFF) | (mode->Width << 12);
 	value <<= 8;
@@ -35,8 +33,8 @@ void __stdcall CMGameGL::FreeCapabilities(void * allocation) {
 
 // Address: 0x00155560
 // Status: matching
-// Asks whether the device capabilities (caps, from getCapabilities) support the Direct3D value
-// `value` of the kind `query`; other queries return a capability itself.
+// Whether the device can do what query asks for, value being the constant of Direct3D meant; for some queries the
+// capability itself.
 UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 	if (caps != NULL && caps != (D3DCAPS8 *)-1) {
 		UINT i;
@@ -144,11 +142,8 @@ UINT __stdcall CMGameGL::QueryCaps(D3DCAPS8 * caps, UINT query, UINT value) {
 // Address: 0x001559D0
 // Status: matching
 // Quality: stand-in (volatile, see note)
-// The original loads the context into ebp in the prologue; VC7 otherwise sinks the load to the loop. The volatile read
-// holds it at the top.
-// Calls `callback` for each display mode of the adapter whose format is one of the three the
-// game accepts (0x1E, 0x11, 0x1C); a failing callback fails the enumeration. The first argument
-// is not used.
+// The volatile read keeps the load of the context ahead of the loop.
+// Calls back for each display mode in one of the three formats that the game takes. A callback that fails ends it.
 HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callback, void * context) {
 	void * userContext = *(void * volatile *)&context;
 	UINT found = 0;
@@ -167,12 +162,7 @@ HRESULT __cdecl EnumerateDisplayModes(void * adapter, AdapterModeCallback callba
 
 // Address: 0x00155A60
 // Status: matching
-// The block has a single exit (`result != NULL ? result : -1`) and the library-in-use return is
-// a separate `return -1` after it. Merged returns (an early `if (...) return -1`, or a shared
-// final `return -1`) make VC7 push edi before the first branch instead of inside the block.
-// Reads the capabilities of the Direct3D device before the device exists: a block that
-// QueryCaps interprets (the caller frees it with FreeCapabilities), or -1 when the
-// library is already in use.
+// The capabilities of the device, before there is one: FreeCapabilities frees them. -1 when there is a Direct3D already.
 MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 	if (g_direct3D == 0) {
 		MGLCaps * result = NULL;
@@ -196,9 +186,6 @@ MGLCaps * __stdcall CMGameGL::getCapabilities(DWORD unused) {
 	return (MGLCaps *)-1;
 }
 
-// The vtable slots below are members of CBufferBase, the base of the three buffer classes
-// (0x001E10E8, 0x001E1150, 0x001E11B8). g_perfCounters points at the performance counters
-// of the graphics object (frameTriangleCnt, then the count of draw calls).
 
 // Address: 0x00155B20
 // Status: matching
@@ -209,8 +196,7 @@ HRESULT __stdcall CBufferBase::SetStreamSource(UINT stream) {
 
 // Address: 0x00155B40
 // Status: matching
-// Selects the vertex shader (or fixed function format) of the buffer, unless the shader calls
-// have cleared it.
+// Selects the buffer's vertex format, unless a shader is selected.
 HRESULT __stdcall CBufferBase::SelectVertexShader() {
 	if (g_selectedShader == 0) {
 		if (g_currentShader != this->vertexFormat) {
@@ -337,7 +323,6 @@ HRESULT __stdcall CBufferBase::DrawPointList(UINT points) {
 
 // Address: 0x00155E30
 // Status: matching
-// Locks the whole vertex buffer.
 HRESULT __stdcall CBufferBase::LockVertices(BYTE * * data, DWORD flags) {
 	D3DVertexBuffer_Lock(this->vertexBuffer, 0, 0, data, flags);
 	return 0;
@@ -345,8 +330,8 @@ HRESULT __stdcall CBufferBase::LockVertices(BYTE * * data, DWORD flags) {
 
 // Address: 0x00155E50
 // Status: matching
-// Properties of the buffer object: 1 vertex format, 2 vertex size, 3 vertex count, 4 index count,
-// 5 and 6 the vertex and index buffer (with a reference added). 0 when the buffer is missing.
+// 1 vertex format, 2 vertex size, 3 vertex count, 4 index count, 5 and 6 the vertex and the index buffer, with a reference;
+// 0 when the buffer isn't there
 DWORD __stdcall CBufferBase::GetBufferProperty(UINT query) {
 	switch (query) {
 	case 1: return this->vertexFormat;
@@ -369,7 +354,7 @@ DWORD __stdcall CBufferBase::GetBufferProperty(UINT query) {
 	return 0;
 }
 
-// The pending index data pointer of the device.
+// Where the device keeps the indices of the buffer that is set
 #define MGL_INDEX_DATA (D3D__IndexData)
 
 // Address: 0x00155EF0
@@ -416,7 +401,6 @@ HRESULT __stdcall CBufferBase::DrawIndexedTriangleStrip(UINT triangles, UINT fir
 
 // Address: 0x00156030
 // Status: matching
-// The data pointer of the index buffer; the third argument is not used.
 HRESULT __stdcall CBufferBase::GetIndexData(WORD * * data, DWORD unused) {
 	*data = (WORD *)this->indexBuffer->Data;
 	return 0;
@@ -424,7 +408,7 @@ HRESULT __stdcall CBufferBase::GetIndexData(WORD * * data, DWORD unused) {
 
 // Address: 0x00156050
 // Status: matching
-// Packs a colour (x, y, z, w in 0..1) into the four bytes w, x, y, z of a D3DCOLOR.
+// The D3DCOLOR of a colour from 0 to 1, whose w is the alpha
 DWORD CColourPacker::PackColour(D3DVECTOR4 * v) {
 	int x = rint(v->x * 255.0f);
 	int y = rint(v->y * 255.0f);
@@ -435,7 +419,7 @@ DWORD CColourPacker::PackColour(D3DVECTOR4 * v) {
 
 // Address: 0x001560C0
 // Status: matching
-// Packs a colour (x, y, z in 0..1) into the bytes x, y, z of a D3DCOLOR.
+// The same without an alpha
 DWORD CColourPacker::PackColourRGB(D3DVECTOR * v) {
 	int x = rint(v->x * 255.0f);
 	int y = rint(v->y * 255.0f);
@@ -533,7 +517,6 @@ CapBit g_cullCapBits[3] = {
 	{ D3DPMISCCAPS_CULLNONE, 0 }
 };
 
-// The performance counters the buffer classes count into (g_perfCounters); their constructors set it to
-// (argument + 4).
+// The counters the buffers count into; their constructors set it.
 // Address: 0x002650EC
 SGraphicsPerformanceCounters * g_perfCounters;

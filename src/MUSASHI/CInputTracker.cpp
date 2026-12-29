@@ -1,7 +1,6 @@
 // CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CInputTracker.cpp
-MUSASHI, object 0x00165570-0x00165E8E: the input state tracker CInputTracker of a device of the
-input wrapper, see CInputTracker.hpp.
+The tracker of a device of the input library, CInputTracker (CInputTracker.hpp).
 */
 
 #include "fold_CInputTracker.h"
@@ -9,7 +8,6 @@ input wrapper, see CInputTracker.hpp.
 
 // Address: 0x00165570
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CInputTracker::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		delete this;
@@ -20,8 +18,7 @@ ULONG __stdcall CInputTracker::Release() {
 
 // Address: 0x001655A0
 // Status: matching
-// The size of the second buffer of a device by its type: 0x12 (mouse) 0x1C, 0x13 (keyboard)
-// 0x400, anything else (joystick) 0xB0.
+// The size of the counters of a device by its type.
 HRESULT __stdcall GetCountersSize(DWORD type, DWORD * size) {
 	switch ((BYTE)type) {
 	case 0x12:
@@ -38,7 +35,7 @@ HRESULT __stdcall GetCountersSize(DWORD type, DWORD * size) {
 
 // Address: 0x001655E0
 // Status: matching
-// Initialize: asks the device for its type, capabilities and the size of its state.
+// Takes the device to track: its type, its capabilities and the size of its state.
 HRESULT __stdcall CInputTracker::AttachDevice(CInputDevice * device) {
 	if (this->device != NULL) {
 		return CO_E_ALREADYINITIALIZED;
@@ -63,7 +60,6 @@ HRESULT __stdcall CInputTracker::AttachDevice(CInputDevice * device) {
 	return hr;
 }
 
-// AddRef: the shared library body 0x00177FE0.
 ULONG __stdcall CInputTracker::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }
@@ -84,15 +80,9 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 	return E_INVALIDARG;
 }
 
-// The counting rules of the tracker, shared by the three update functions. They are macros
-// because the original has them expanded in each loop and the register allocation of the
-// functions depends on it (inline functions with the same text gave a different frame). A held
-// count goes up from 1 while the input is down, becomes its negative in the frame after release
-// and then 0; any of that clears `idle`. The count is read in each branch, not into a temporary
-// first: that is what makes VC7 load the input byte into a register (`mov dl, [..]; test dl, dl`)
-// and the count after the test, as the original does. `idle` is cleared in each of the three branches that count:
-// with one store behind the first two, `idle` comes after the held pointer when the registers are given out and
-// stays in memory, where the original has it in bl and makes the held pointer again at each use.
+// How the tracker counts: the held count goes up from 1 while the input is down, is negated in the frame after the
+// release and is then 0. Any of that ends the idle time. The frames of the three functions show that these are macros and
+// that each branch clears `idle`.
 #define TRACK_HELD(count, down) \
 	do { \
 		if (down) { \
@@ -111,8 +101,8 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 		} \
 	} while (0)
 
-// The double press count follows the held count: it starts at the press (1, or the negative of its
-// value on a second press), counts on while held and falls back to 0 past the double press time.
+// The double press count is 1 at the press and goes up until the double press time is past; a second press in that time
+// makes it negative for that frame.
 #define TRACK_DOUBLE_PRESS(doublePress, held, doublePressTime) \
 	do { \
 		if ((held) == 1) { \
@@ -133,9 +123,7 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 
 // Address: 0x001656D0
 // Status: matching
-// The state is read through a local, as in the two other update functions. The loop bodies are for loops and the
-// zero fill a loop that VC7 turns into rep stosd.
-// Joystick: the same counting for the buttons, axes, sliders and hats of a DIJOYSTATE2.
+// The counters of a DIJOYSTATE stand in the order of its members: axes, sliders, hats, buttons.
 HRESULT __stdcall CInputTracker::TrackJoystick() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
@@ -191,8 +179,6 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 
 // Address: 0x001659E0
 // Status: matching
-// The keys are read through a pointer to the state (`[i + this]` addressing).
-// Keyboard: counts the frames each of the 256 keys has been held.
 HRESULT __stdcall CInputTracker::TrackKeyboard() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
@@ -216,7 +202,6 @@ HRESULT __stdcall CInputTracker::TrackKeyboard() {
 
 // Address: 0x00165AB0
 // Status: matching
-// Mouse: the same counting for the buttons and the three axes.
 HRESULT __stdcall CInputTracker::TrackMouse() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
@@ -253,7 +238,7 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 
 // Address: 0x00165C70
 // Status: matching
-// Update: takes the state of the device and counts the frames by the type of the device.
+// Takes the state of the device and counts by the device's type.
 HRESULT __stdcall CInputTracker::UpdateState(const void * state) {
 	if (state != NULL) {
 		memcpy(&this->state, state, this->dataSize);
@@ -271,7 +256,7 @@ HRESULT __stdcall CInputTracker::UpdateState(const void * state) {
 
 // Address: 0x00165CD0
 // Status: matching
-// The frames within which a second press is a double press (0 gives the default, 0x14).
+// The frames in which a second press is a double press; 0 is the default.
 HRESULT __stdcall CInputTracker::SetDoublePressTime(DWORD doublePressTime) {
 	if (doublePressTime == 0) {
 		doublePressTime = 0x14;
@@ -292,7 +277,6 @@ HRESULT __stdcall CInputTracker::GetDoublePressTime(DWORD * doublePressTime) {
 
 // Address: 0x00165D30
 // Status: matching
-// QueryInterface as CDeviceObject's, with this class's interface id.
 HRESULT __stdcall CInputTracker::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CInputTracker)) {
@@ -324,9 +308,6 @@ CInputTracker::CInputTracker(IUnknown * owner)
 
 // Address: 0x00165E50
 // Status: matching
-// The scalar deleting destructor, with this destructor expanded in it: the object is compiled
-// with /Ob2, as /O2 gives, and the destructor's own copy, which nothing calls, is left out by the
-// linker. It waits for the destructor behind the constructor and so comes out last.
 CInputTracker::~CInputTracker() {
 	if (owner != NULL) {
 		owner->Release();

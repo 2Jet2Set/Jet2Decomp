@@ -1,14 +1,8 @@
 /* JSRF Decompilation: MUSASHI/MMatrix.cpp
-Smilebit's stack-based matrix math library.
+The matrix library: a stack of matrices, on whose top matrix the functions work.
 
-The idea is that there's a stack of matrices, and the various functions can
-push new ones onto the stack, pop the top matrix from the stack, or perform
-calculations with the matrix on top of the stack (potentially modifying it in
-place).
-
-The functions not using __stdcall were written in assembly: MatrixStack.asm and
-MatrixQuaternions.asm, around the C functions here. The fill between them is an assembler's.
-The two constant tables are read only by them.
+The functions that are not __stdcall are assembly, in MatrixStack.asm and MatrixQuaternions.asm; the fill between them is
+the assembler's. Only they read the constants here.
 */
 
 #pragma code_seg("MMATRIX")
@@ -21,8 +15,7 @@ The two constant tables are read only by them.
 extern __declspec(align(16)) float const g_zeroVector[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
 
 // Address: 0x001E0EE0
-// Declared as DWORD because -0.f still emits a positive zero, and the type
-// doesn't matter since it's only accessed via asm
+// The bits of -0.0f: the compiler makes a positive zero of the literal.
 extern __declspec(align(16)) DWORD const g_fNegZeros[] = { 0x80000000, 0x80000000, 0x80000000, 0x80000000 };
 
 // Address: 0x001E0EF0
@@ -51,15 +44,7 @@ float * g_lpMatrixStackHead = 0;
 // Address: 0x001BB690
 // Status: matching
 HRESULT __stdcall MMatrix_Initialize(DWORD dwMatrixCount) {
-/*
-Initialize the matrix stack used by MMatrix functions, allocating as many
-matrices for it as requested
-
-Actually allocates slightly more than requested and sets the head of
-the stack two elements above the base.  These extra matrices "under"
-the stack appear to be used as scratch space by MMatrix functions.
-*/
-	// Allocate matrices
+// Makes a stack of at least so many matrices, all identities, with two for the assembly's own use below it.
 	DWORD  i    = (dwMatrixCount + 1) & 0xFFFFFFFE; // Round up
 	FLOAT *mats = (FLOAT *)VirtualAlloc(
 		NULL,
@@ -70,7 +55,6 @@ the stack appear to be used as scratch space by MMatrix functions.
 	if (mats != NULL) {
 		FLOAT *mat = mats + 2 * 16;
 
-		// Initialize each matrix to identity
 		for (; i > 0; i--) {
 			FLOAT *entry = mat;
 
@@ -86,7 +70,6 @@ the stack appear to be used as scratch space by MMatrix functions.
 			mat += 16;
 		}
 
-		// The current matrix is the third, the two below it are scratch space
 		g_lpMatrixStackAllocation = mats;
 		g_lpMatrixStackHead       = mats + 32;
 		g_lpMatrixStackBase       = mats;
@@ -113,9 +96,6 @@ void __stdcall MMatrix_Uninitialize() {
 // Address: 0x001BB750
 // Status: matching
 SMVersion * __stdcall MMatrix_ExportLibrary() {
-/* Save the values of a couple MMatrix globals
-Seems to serve to save the state of the matrix stack.
-*/
 	g_MMatrixExport.m_lplpCurrentMatrix = g_lplpCurrentMatrix;
 	g_MMatrixExport.m_Version.m_dwVersion = 0x200;
 	g_MMatrixExport.m_lpMatrixStack = g_lpMatrixStackBase;
@@ -125,12 +105,7 @@ Seems to serve to save the state of the matrix stack.
 // Address: 0x001BB780
 // Status: matching
 DWORD __stdcall MMatrix_ImportLibrary(SMMatrixExport * lpState) {
-/* Set the values of a couple MMatrix globals
-Seems to serve to restore the state of the matrix stack.  A version check is
-included, seeming to suggest one could build in multiple versions
-simultaneously, and this would protect against saving the state of one and
-restoring it into another.
-*/
+// Takes the stack of another copy of the library, if that has the version of this one.
 	if (lpState->m_Version.m_wVersionMinor == 0) {
 		if ((lpState->m_Version).m_cVersionMajor == 2) {
 			g_lplpCurrentMatrix = lpState->m_lplpCurrentMatrix;

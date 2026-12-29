@@ -1,16 +1,15 @@
 /* JSRF Decompilation: MUSASHI/MemStreamFactory.cpp
-0x00174960-0x00174C1F: the class factory of the memory stream (vtable 0x001E3E80), the function that makes it and the
-entry points.
+The class factory of the memory stream and the library's entry point for it.
 
-Order. The creators are static and stand ahead of the class, CreateInstance and LockServer are inline below it: in the
-class body they would come out ahead of its scalar deleting destructor (docs/layout.md, "The front end's list").
+CreateInstance and LockServer are inline below the class: in its body they would come out ahead of its scalar deleting
+destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_MemStreamFactory.h"
 #include "unwind_MemStreamFactory.h"
 #include "CWave.hpp"
 
-// The names the factory's class goes by; no code reads them.
+// No code reads these.
 // Address: 0x0022EBF0
 const char * g_memStreamProgIds[3] = { "MemStream", "MUSASHI.MemStream", "MUSASHI.MemStream.1" };
 
@@ -28,7 +27,6 @@ LONG g_memStreamLockCount = 0;
 
 // Address: 0x001749F0
 // Status: matching
-// Makes a memory stream for the outer object.
 static HRESULT __stdcall CreateMemStream(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CMemStream * object = new CMemStream(outer);
@@ -42,7 +40,6 @@ static HRESULT __stdcall CreateMemStream(IUnknown * outer, IUnknown * * out) {
 	return E_INVALIDARG;
 }
 
-// The class factory of the memory streams.
 class CMemStreamFactory : public IClassFactory {
 public:
 	CMemStreamFactory() : outer(NULL), refCnt(1) {}
@@ -90,7 +87,6 @@ private:
 
 // Address: 0x00174980
 // Status: matching
-// IUnknown and IID_IMemoryStream give the memory stream.
 inline HRESULT __stdcall CMemStreamFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
 	if (!IsSameIID(riid, IID_IUnknown) && !IsSameIID(riid, IID_IMemoryStream)) {
 		*out = NULL;
@@ -99,7 +95,6 @@ inline HRESULT __stdcall CMemStreamFactory::CreateInstance(IUnknown * outer, REF
 	return CreateMemStream(outer, (IUnknown * *)out);
 }
 
-// The names the factory's class goes by; no code reads them. Their strings lie ahead of the factory's vtable.
 
 // Address: 0x00174A90
 // Status: matching
@@ -114,7 +109,7 @@ inline HRESULT __stdcall CMemStreamFactory::LockServer(BOOL lock) {
 
 // Address: 0x00174AC0
 // Status: matching
-// DllGetClassObject: the class factory of the memory stream.
+// The library's DllGetClassObject for the memory stream.
 HRESULT __stdcall GetMemStreamClassObject(REFCLSID clsid, REFIID riid, void * * ppv) {
 	if (IsSameIID(clsid, CLSID_MemStream)) {
 		CMemStreamFactory * factory = new CMemStreamFactory;
@@ -130,8 +125,7 @@ HRESULT __stdcall GetMemStreamClassObject(REFCLSID clsid, REFIID riid, void * * 
 
 // Address: 0x00174B40
 // Status: matching
-// CoCreateInstance for the memory stream: gets the class factory, makes the object and asks it for
-// the interface (the context is not used).
+// CoCreateInstance for the memory stream; the context is not used.
 HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv) {
 	IClassFactory * factory;
 	HRESULT hr = GetMemStreamClassObject(clsid, IID_IClassFactory, (void * *)&factory);
@@ -154,7 +148,7 @@ HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWOR
 
 // Address: 0x00174BC0
 // Status: matching
-// The entry point: makes a memory stream and gives it the buffer.
+// Makes a memory stream on the buffer (InitStream).
 HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemoryStream * * out, IUnknown * outer) {
 	HRESULT hr = CreateMemStreamInstance(CLSID_MemStream, outer, 1, IID_IMemoryStream, (void * *)out);
 	if (hr >= 0) {

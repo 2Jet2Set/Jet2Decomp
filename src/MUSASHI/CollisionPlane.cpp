@@ -1,21 +1,9 @@
 /* JSRF Decompilation: MUSASHI/CollisionPlane.cpp
-Object 0x0014B7A0-0x0014C29F: MUSASHI's collision geometry helpers (sphere and line tests, a
-triangle containment test, plane and line construction). Smilebit wrote these in SSE assembly:
-the register use (xmm4-xmm6 skipping xmm3, xmm7 as a spare) and the hand-placed early exits are
-not compiler output, so the bodies are __asm blocks like MMatrix. They are __declspec(naked)
-because several contain their own `push ebx` or `ret N`, and the compiler's own epilogue would
-double them.
+Planes, triangles, segments and lines in space (CollisionPlane.hpp), written in assembly. The functions are naked: some have
+a `push` or a `ret N` of their own.
 
-Every routine ends in `ALIGN 16`. The original pads each routine to 16 bytes with the
-assembler's `jmp`/`lea` alignment filler (not int3), and the blocks inside a routine are
-aligned the same way (the routines with early exits, 0x0014B9B0 on). Without the trailing
-ALIGN the next routine would not start on a 16-byte boundary in our object, so the alignment
-inside it would come out different.
-
-The two copies of the constants (one writable, one const) are used by different functions:
-0x0014BCB0 and 0x0014BE90 read the .data ones, 0x0014C250 the .rdata ones. They look like a
-file-scope `float` and a `const float` of the same value; kept as separate symbols because the
-bytes of each user pin which one it reads.
+Each ends in ALIGN 16, whose fill is the assembler's; without it the alignment within the next one comes out otherwise. The
+constants are there twice, constant and writable, and each has its readers.
 */
 
 #include "CollisionPlane.hpp"

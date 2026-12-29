@@ -1,28 +1,27 @@
 /* JSRF Decompilation: MUSASHI/CollisionPlane.hpp
-MUSASHI's collision geometry (CollisionPlane.cpp): a plane, a plane through three points and a segment, all of SSE
-vectors padded to 16 bytes, and the helpers that test and build them. */
+Planes, triangles, segments and lines in space, tested and built with SSE; every vector is padded to 16 bytes. */
 
 #ifndef COLLISIONPLANE_HPP
 #define COLLISIONPLANE_HPP
 
 #include <xtl.h>
 
-// A plane: a point on it, its distance term and the unit normal (0x20 bytes)
+// A plane: a point on it, the unit normal and its distance from the origin
 struct CollisionPlane {
 	D3DVECTOR point;    // 0x00
-	float     distance; // 0x0C, dot(point, normal)
+	float     distance; // 0x0C dot(point, normal)
 	D3DVECTOR normal;   // 0x10
 	DWORD     unused_0x1C;
 };
 
-// A plane through three points (0x30 bytes), built by MakeTriangle
+// The plane of a triangle, whose first corner is the point
 struct TrianglePlane : CollisionPlane {
-	void *    cornerB;      // second and third point (MakeTriangle)
+	void *    cornerB;
 	void *    cornerC;
 	DWORD     pad_0x28[2];
 };
 
-// The line where two planes meet (0x20 bytes, filled by IntersectPlanes): a point and a direction
+// The line where two planes meet (IntersectPlanes)
 struct PlaneLine {
 	D3DVECTOR point;     // 0x00
 	DWORD     unused_0x0C;
@@ -30,7 +29,6 @@ struct PlaneLine {
 	DWORD     unused_0x1C;
 };
 
-// A segment (0x30 bytes): the start, the direction and the end
 struct SegmentRecord {
 	D3DVECTOR start;     // 0x00
 	DWORD     unused_0x0C;
@@ -42,7 +40,7 @@ struct SegmentRecord {
 	SegmentRecord() {}
 };
 
-// The helpers take their points, planes and segments as float pointers.
+// The points, planes and segments are given as float pointers.
 BOOL __fastcall IsPointBetween(float * segment, float * point);
 float __fastcall DistanceToLine(float * out, float * point, float * segment);
 void __cdecl MakeSegment(float * out, float * from, float * to);

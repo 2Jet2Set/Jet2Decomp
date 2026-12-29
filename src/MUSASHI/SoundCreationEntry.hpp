@@ -1,8 +1,6 @@
 /* JSRF Decompilation: MUSASHI/SoundCreationEntry.hpp
-The description of a sound object that the sound manager's slot 5 makes an object from (0x38 bytes, SoundSystemFactory);
-which fields are valid is told by the flag bits. The game's sound system (CTrtSoundXbox, SoundBankPlay) hands the
-manager a list of them per bank: a head (flags 0x2003) with the format of the bank, then one per sound (0x18503) and
-one per copy of a sound (0x18007). */
+What a sound manager makes a sound from; the flags say which of the fields count. The game gives the manager a list of them
+for a bank: a head with the format of the bank, one for each sound and one for each copy of a sound (SoundBankPlay.cpp). */
 
 #ifndef SOUNDCREATIONENTRY_HPP
 #define SOUNDCREATIONENTRY_HPP

@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/ISoundSystem.hpp
-The interface of MUSASHI's sound system (class 0x001E395C, interface 0x001E394C), as the game holds it in
-g_soundSystem; SoundSystemFactory's CMGameSound8 implements it. Slots 11 to 34 forward to a sound manager by index. */
+The interface of the sound system, which CMGameSound8 implements and the game holds in g_soundSystem. The functions from
+FillSoundParams on are those of a sound (CSoundManager); index is the manager's. */
 
 #ifndef ISOUNDSYSTEM_HPP
 #define ISOUNDSYSTEM_HPP
@@ -13,9 +13,9 @@ struct SoundParameters;
 struct NotifyDescription;
 
 struct __declspec(novtable) ISoundSystem {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out) = 0;   // QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
-	virtual ULONG   __stdcall Release() = 0;                                  // Release
+	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall CreateDirectSound(DWORD window) = 0;
 	virtual HRESULT __stdcall CreateManager(UINT index, void * setup, CSoundManager * * out) = 0;
 	virtual HRESULT __stdcall GetManager(UINT index, CSoundManager * * out) = 0;

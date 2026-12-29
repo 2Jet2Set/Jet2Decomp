@@ -1,7 +1,6 @@
 /* JSRF Decompilation: MUSASHI/InputInterfaces.hpp
-The interfaces of the input wrapper's manager (CMGameInput8) and of its device objects (CInputDevice): their
-virtual members without the destructor slot each class adds. The game makes the manager with CreateInputManager, opens a
-device for each connected pad and reads its state through the tracker's description. */
+The interfaces of the input library's manager (CMGameInput8) and of its devices (CInputDevice). The game makes the
+manager with CreateInputManager, opens a device for each connected pad and reads its state from the tracker's data. */
 
 #ifndef INPUTINTERFACES_HPP
 #define INPUTINTERFACES_HPP
@@ -21,8 +20,7 @@ struct ControllerSetup;
 struct CController;
 struct ControllerRequest;
 
-// What GetTrackerInfo hands out: the type of the device, the size of the state and of the
-// second buffer, and the arrays of the tracker.
+// The tracker's data of a device: its state and, for each input, the frames held and since the press.
 struct TrackerInfo {
 	DWORD devType;
 	DWORD dataSize;
@@ -48,13 +46,13 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall SetAxisRange(int axis, int min, int max) = 0;
 	virtual HRESULT __stdcall ReacquireDevice() = 0;
 	virtual HRESULT __stdcall NotImplemented(DWORD unused) = 0;
-	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info) = 0;               // slot 14: the state
+	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info) = 0;
 	virtual HRESULT __stdcall FindObject(UINT id, DWORD how, IUnknown * * out) = 0;
 	virtual HRESULT __stdcall RemoveObject(CDeviceObject * object) = 0;
 	virtual HRESULT __stdcall AddObject(CDeviceObject * object) = 0;
 	virtual HRESULT __stdcall ApplyCooperativeLevel(DWORD hwnd, DWORD flags) = 0;
 	virtual HRESULT __stdcall OpenControlPanel() = 0;
-	virtual HRESULT __stdcall WriteProperty(REFGUID rguidProp, const DIPROPHEADER * header) = 0;   // slot 20: sets a property
+	virtual HRESULT __stdcall WriteProperty(REFGUID rguidProp, const DIPROPHEADER * header) = 0;
 	virtual HRESULT __stdcall ReadProperty(REFGUID rguidProp, DIPROPHEADER * header) = 0;
 	virtual HRESULT __stdcall GetObjectValue(int object, DWORD * value, DWORD * range) = 0;
 	virtual HRESULT __stdcall GetDeviceCaps(DWORD * devType, DIDEVCAPS * caps) = 0;
@@ -64,7 +62,7 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall GetGranularity(DWORD * out) = 0;
 };
 extern const IID IID_IInputDevice;
-extern const IID g_rumbleProperty;     // the property that sets the gain of the force feedback
+extern const IID g_rumbleProperty;     // the property of a gamepad that sets its motors: left lMin, right lMax, of 10000
 
 struct __declspec(novtable) IInputManager {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
@@ -72,8 +70,8 @@ struct __declspec(novtable) IInputManager {
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD window, DWORD unused) = 0;
 	virtual HRESULT __stdcall SetEnumInterval(UINT interval) = 0;
-	virtual HRESULT __stdcall PollDevices(UINT * deviceCount, UINT * controllerCount) = 0; // slot 5
-	virtual HRESULT __stdcall FindDevice(void * key, UINT kindAndIndex, IInputDevice * * out) = 0;   // slot 6: a device
+	virtual HRESULT __stdcall PollDevices(UINT * deviceCount, UINT * controllerCount) = 0;
+	virtual HRESULT __stdcall FindDevice(void * key, UINT kindAndIndex, IInputDevice * * out) = 0;
 	virtual HRESULT __stdcall RemoveDevice(IUnknown * device) = 0;
 	virtual HRESULT __stdcall CreateController(void * entry, DWORD * out) = 0;
 	virtual HRESULT __stdcall AddController(CController * controller) = 0;
@@ -88,7 +86,7 @@ struct __declspec(novtable) IInputManager {
 };
 extern const IID IID_IInputManager;
 
-// The entry point of the wrapper (DirectInput8Create shaped): makes the manager and initializes it.
-HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer);   // 0x0015FCC0
+// Makes the manager and initializes it.
+HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer);
 
 #endif

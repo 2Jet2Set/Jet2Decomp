@@ -1,25 +1,11 @@
 /* JSRF Decompilation: MUSASHI/RiffReader.cpp
-CMRIFFFile, CWave, CRiffChunk, 0x001730E0-0x00174960.
+A RIFF file, its chunks and the wave in it: CMRIFFFile, CRiffChunk, CWave (CWave.hpp).
 
-Order. In the first two classes QueryInterface lies between the destructor and the scalar deleting
-destructor: it is an inline function, as one written in the class is, and comes out with the
-vtable's functions when the destructor stores the vtable. The third class is written constructor
-and destructor first: both wait for the list, the destructor also for the clearing member it calls,
-so they come out behind the members, in that order, with the scalar deleting destructor behind them.
-The members that add children (the reading of the children, slot 3 that calls it, and slot 11) wait
-for the list's insert, which waits for _Incsize and its length_error, and come out last. Their
-insert brings the list's second _Buynode, folded into its twin 0x0016E330, in behind the first
-(0x00174220).
-The list's erase 0x001741E0 lies behind the three members that walk the children: slot 4, which
-changes nothing, is a const member and walks them through the list's const iterators. That puts
-the const iterator's constructor ahead of the iterator's among the list's functions, so begin()
-and end() are ready a pass sooner and the walking members with them. Slot 11 default-constructs
-its two node iterators for the same reason: built from a null node they name the iterator's
-constructor in the object's own code, ahead of the const iterator's, and the walking members come
-out a pass late.
-The slots of the reader and the wave that fold into shared bodies have no copy in the image, so where
-they stand is free: those not left in the class are defined where the fold of identical functions
-needs them to come out (docs/layout.md, "The fold").
+Order. QueryInterface of the first two classes is inline and comes out with the scalar deleting destructor. CRiffChunk's
+constructor and destructor stand first and wait for the list, so they come out behind its members. EnumChunks is a const
+member and walks the children through const iterators, and MoveChild default-constructs its two iterators: both put the
+functions of the list where the original has them. The members of CMRIFFFile and CWave that fold into another class's
+stand where the fold needs them (docs/layout.md, "The fold").
 */
 
 #include "CWave.hpp"
@@ -28,11 +14,7 @@ HRESULT __stdcall BuildChunkTree(CMRIFFFile * reader);
 
 // Address: 0x001730E0
 // Status: matching
-// A failed open returns at once; the rest is in the else arm, and its failure branch returns hr
-// itself before the final return: with one return after the if, VC7 holds the first result in
-// esi instead of returning it in eax.
-// Opens the file (OpenStream makes the file object), takes its name and builds the chunk
-// tree (BuildChunkTree); a failure drops the file object again.
+// Opens the file and reads its chunks.
 HRESULT __stdcall CMRIFFFile::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	if (this->stream != NULL) {
@@ -57,7 +39,6 @@ HRESULT __stdcall CMRIFFFile::Open(DWORD module, const char * directory, const c
 
 // Address: 0x00173160
 // Status: matching
-// Slot 18: forwards to slot 4 of the chunk tree.
 HRESULT __stdcall CMRIFFFile::EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) {
 	if (this->chunks != NULL) {
 		return this->chunks->EnumChunks(id, flags, callback, param);
@@ -67,7 +48,6 @@ HRESULT __stdcall CMRIFFFile::EnumChunks(DWORD id, DWORD flags, ChunkCallback ca
 
 // Address: 0x00173180
 // Status: matching
-// Slot 19: forwards to slot 5 of the chunk tree (finds a chunk by its code).
 HRESULT __stdcall CMRIFFFile::FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) {
 	if (this->chunks != NULL) {
 		return this->chunks->FindChunk(id, flags, out);
@@ -77,7 +57,6 @@ HRESULT __stdcall CMRIFFFile::FindChunk(DWORD id, DWORD flags, CRiffChunk * * ou
 
 // Address: 0x001731A0
 // Status: matching
-// Slot 4: forwards to the read of the file object.
 HRESULT __stdcall CMRIFFFile::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	if (this->stream != NULL) {
 		return this->stream->Read(buffer, size, done, flags);
@@ -87,7 +66,6 @@ HRESULT __stdcall CMRIFFFile::Read(void * buffer, DWORD size, DWORD * done, DWOR
 
 // Address: 0x001731C0
 // Status: matching
-// Slot 8: copies the name of the file.
 HRESULT __stdcall CMRIFFFile::GetName(char * name, DWORD size) {
 	if (this->stream != NULL) {
 		if (name != NULL && size != 0) {
@@ -102,7 +80,6 @@ HRESULT __stdcall CMRIFFFile::GetName(char * name, DWORD size) {
 
 // Address: 0x00173210
 // Status: matching
-// Slot 10: forwards to slot 10 of the file object.
 HRESULT __stdcall CMRIFFFile::SetParams(ExtStreamParams * desc) {
 	if (this->stream != NULL) {
 		return this->stream->SetParams(desc);
@@ -110,14 +87,12 @@ HRESULT __stdcall CMRIFFFile::SetParams(ExtStreamParams * desc) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// AddRef. Folded into the shared body 0x00177FE0.
 ULONG __stdcall CMRIFFFile::AddRef() {
 	return _InterlockedIncrement((long *)&this->refCnt);
 }
 
 // Address: 0x00173230
 // Status: matching
-// Slot 11: forwards to slot 11 of the file object.
 HRESULT __stdcall CMRIFFFile::GetParams(ExtStreamParams * desc) {
 	if (this->stream != NULL) {
 		return this->stream->GetParams(desc);
@@ -127,7 +102,6 @@ HRESULT __stdcall CMRIFFFile::GetParams(ExtStreamParams * desc) {
 
 // Address: 0x00173250
 // Status: matching
-// Slot 12: forwards to slot 12 of the file object.
 HRESULT __stdcall CMRIFFFile::AddRange(SilentRange * range) {
 	if (this->stream != NULL) {
 		return this->stream->AddRange(range);
@@ -137,7 +111,6 @@ HRESULT __stdcall CMRIFFFile::AddRange(SilentRange * range) {
 
 // Address: 0x00173270
 // Status: matching
-// Slot 13: forwards to slot 13 of the file object.
 HRESULT __stdcall CMRIFFFile::RemoveRange(SilentRange * range) {
 	if (this->stream != NULL) {
 		return this->stream->RemoveRange(range);
@@ -147,7 +120,6 @@ HRESULT __stdcall CMRIFFFile::RemoveRange(SilentRange * range) {
 
 // Address: 0x00173290
 // Status: matching
-// Slot 14: forwards to slot 14 of the file object.
 HRESULT __stdcall CMRIFFFile::GetStatus(DWORD * status) {
 	if (this->stream != NULL) {
 		return this->stream->GetStatus(status);
@@ -157,7 +129,6 @@ HRESULT __stdcall CMRIFFFile::GetStatus(DWORD * status) {
 
 // Address: 0x001732B0
 // Status: matching
-// Slot 15: forwards to slot 15 of the file object.
 HRESULT __stdcall CMRIFFFile::Poll(DWORD timeout) {
 	if (this->stream != NULL) {
 		return this->stream->Poll(timeout);
@@ -167,7 +138,6 @@ HRESULT __stdcall CMRIFFFile::Poll(DWORD timeout) {
 
 // Address: 0x001732D0
 // Status: matching
-// Slot 16: forwards to slot 16 of the file object.
 HRESULT __stdcall CMRIFFFile::Finish() {
 	if (this->stream != NULL) {
 		return this->stream->Finish();
@@ -177,7 +147,6 @@ HRESULT __stdcall CMRIFFFile::Finish() {
 
 // Address: 0x001732F0
 // Status: matching
-// Slot 17: forwards to slot 17 of the file object.
 HRESULT __stdcall CMRIFFFile::SetRunning(DWORD start) {
 	if (this->stream != NULL) {
 		return this->stream->SetRunning(start);
@@ -185,7 +154,6 @@ HRESULT __stdcall CMRIFFFile::SetRunning(DWORD start) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// Slot 5: forwards to the seek of the file object. Folded into the shared body 0x001773A0.
 HRESULT __stdcall CMRIFFFile::Seek(int offset, DWORD origin) {
 	if (this->stream != NULL) {
 		return this->stream->Seek(offset, origin);
@@ -195,7 +163,6 @@ HRESULT __stdcall CMRIFFFile::Seek(int offset, DWORD origin) {
 
 // Address: 0x00173370
 // Status: matching
-// Anything but IUnknown and the interfaces of the reader goes to the outer object.
 inline HRESULT __stdcall CMRIFFFile::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMRIFFFile) || IsSameIID(riid, IID_IFileStream)) {
@@ -213,7 +180,6 @@ inline HRESULT __stdcall CMRIFFFile::QueryInterface(REFIID riid, void * * ppvObj
 
 // Address: 0x00173310
 // Status: matching
-// Releases the chunk tree, the file object and the outer object.
 CMRIFFFile::~CMRIFFFile() {
 	if (this->chunks != NULL) {
 		this->chunks->Release();
@@ -232,10 +198,7 @@ CMRIFFFile::~CMRIFFFile() {
 
 // Address: 0x00173420
 // Status: matching
-// CMRIFFFile::`scalar_deleting_destructor', generated with the vtable.
 
-// The wave's AddRef and its slots 5 to 8, which forward to the file reader. Each is folded into
-// the shared body of the same slot: 0x00177FE0, 0x001773A0, 0x001773C0, 0x001773E0, 0x00177400.
 ULONG __stdcall CWave::AddRef() {
 	return _InterlockedIncrement((long *)&this->refCnt);
 }
@@ -277,11 +240,9 @@ CMRIFFFile::CMRIFFFile(IUnknown * outer) : outer(outer), refCnt(1), stream(NULL)
 	_InterlockedIncrement(&g_riffObjectCount);
 }
 
-// ---- the wave CWave ----
 
 // Address: 0x00173480
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CWave::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -292,7 +253,7 @@ ULONG __stdcall CWave::Release() {
 	return this->refCnt;
 }
 
-// The sampler chunk of a wave file with its first loop (0x3C bytes).
+// The chunk of a sampler ('smpl') with its first loop
 struct SamplerChunk {
 	DWORD manufacturer;
 	DWORD product;
@@ -315,12 +276,8 @@ struct SamplerChunk {
 // Status: matching
 // Quality: stand-in (a union local where the loop points and the ranges are block locals: those share their place only
 // with the allocation in an inline function)
-// Opens the file reader on the file, finds the RIFF chunk, checks that it is a WAVE and reads
-// the format chunk (kept in a heap block of at least 0x12 bytes), the position and length of the
-// data chunk and the loop points of the sampler chunk when there is one (turned into byte
-// offsets aligned to the block size), and hands the file object the regions of the data and the
-// silence byte. The sampler block reads the format through the member again, which keeps the
-// format pointer out of the registers.
+// Opens the file and finds its format and its data. The loop of a sampler's chunk becomes the stream's loop, in whole
+// blocks; what lies before and behind the data is read as silence, and reads are padded to whole sectors.
 HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags) {
 	HRESULT hr;
 	CRiffChunk * riff;
@@ -444,7 +401,6 @@ HRESULT __stdcall CWave::Open(DWORD module, const char * directory, const char *
 
 // Address: 0x001738D0
 // Status: matching
-// Slot 21: hands out the format and the position and length of the data.
 HRESULT __stdcall CWave::GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, DWORD * dataLength) {
 	if (this->reader != NULL) {
 		if (format != NULL) {
@@ -463,7 +419,6 @@ HRESULT __stdcall CWave::GetFormat(WAVEFORMATEX * * format, DWORD * dataOffset, 
 
 // Address: 0x00173910
 // Status: matching
-// Slot 18: forwards to slot 18 of the file reader.
 HRESULT __stdcall CWave::EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) {
 	if (this->reader != NULL) {
 		return this->reader->EnumChunks(id, flags, callback, param);
@@ -473,7 +428,6 @@ HRESULT __stdcall CWave::EnumChunks(DWORD id, DWORD flags, ChunkCallback callbac
 
 // Address: 0x00173930
 // Status: matching
-// Slot 19: forwards to slot 19 of the file reader.
 HRESULT __stdcall CWave::FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) {
 	if (this->reader != NULL) {
 		return this->reader->FindChunk(id, flags, out);
@@ -483,8 +437,7 @@ HRESULT __stdcall CWave::FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) {
 
 // Address: 0x00173950
 // Status: matching
-// Slot 4: reads from the file reader. Without a count of bytes done the read must be complete
-// (flag 0x10); for a format that is not PCM the flag 4 becomes 0x40.
+// Without done the caller can't see a short read, so the rest is filled. A packed format stops at the end of the loop.
 HRESULT __stdcall CWave::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	if (this->reader != NULL) {
 		if (buffer != NULL && size != 0) {
@@ -503,7 +456,6 @@ HRESULT __stdcall CWave::Read(void * buffer, DWORD size, DWORD * done, DWORD fla
 
 // Address: 0x001739C0
 // Status: matching
-// Slot 20: forwards to slot 20 of the file reader.
 HRESULT __stdcall CWave::NotImplemented(DWORD a) {
 	if (this->reader != NULL) {
 		return this->reader->NotImplemented(a);
@@ -530,7 +482,6 @@ inline HRESULT __stdcall CWave::QueryInterface(REFIID riid, void * * ppvObject) 
 
 // Address: 0x001739E0
 // Status: matching
-// Releases the file reader, frees the format and releases the outer object.
 CWave::~CWave() {
 	if (this->reader != NULL) {
 		this->reader->Release();
@@ -549,7 +500,6 @@ CWave::~CWave() {
 
 // Address: 0x00173B10
 // Status: matching
-// CWave::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00173B30
 // Status: matching
@@ -560,12 +510,9 @@ CWave::CWave(IUnknown * outer) : outer(outer), refCnt(1), reader(NULL), format(N
 	_InterlockedIncrement(&g_riffObjectCount);
 }
 
-// ---- the chunk CRiffChunk ----
 
 // Address: 0x00174310
 // Status: matching
-// The header is zeroed with memset (`lea eax, [esi+0x18]; xor edx, edx` and the stores through
-// eax), not field by field.
 CRiffChunk::CRiffChunk(IUnknown * outer) : outer(outer), refCnt(1), stream(NULL), parent(NULL), position(0) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
@@ -576,7 +523,6 @@ CRiffChunk::CRiffChunk(IUnknown * outer) : outer(outer), refCnt(1), stream(NULL)
 
 // Address: 0x001743B0
 // Status: matching
-// Removes the children, releases the outer object; the list goes with the members.
 CRiffChunk::~CRiffChunk() {
 	this->RemoveChild(NULL);
 	if (this->outer != NULL) {
@@ -588,7 +534,6 @@ CRiffChunk::~CRiffChunk() {
 
 // Address: 0x00173B80
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CRiffChunk::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -601,9 +546,8 @@ ULONG __stdcall CRiffChunk::Release() {
 
 // Address: 0x00173BB0
 // Status: matching
-// Reads the header of the chunk at the position of the stream: code and size (8 bytes), for a
-// RIFF or LIST chunk the form type too; checks that the codes are four non zero characters and that
-// the data ends inside the file. This does not use the object.
+// Reads the header of the chunk at the stream's position. A chunk whose codes are not four characters or that goes
+// beyond the file is an error.
 HRESULT __stdcall CRiffChunk::ReadChunkInfo(IFileStream * stream, ChunkInfo * info) {
 	HRESULT hr;
 	ULONGLONG position;
@@ -642,9 +586,7 @@ HRESULT __stdcall CRiffChunk::ReadChunkInfo(IFileStream * stream, ChunkInfo * in
 
 // Address: 0x00174550
 // Status: matching
-// Reads the children of a chunk that holds a list (RIFF, LIST): while the stream position is
-// inside the data (length bytes from where it starts) it makes a chunk, lets it read itself from
-// the stream (slot 3) and appends it. Any failure removes all the children again.
+// Reads chunks until length bytes of the stream are used up. An error takes all children away again.
 HRESULT __stdcall CRiffChunk::ReadChildren(IFileStream * stream, DWORD length) {
 	ULONGLONG start;
 	ULONGLONG position;
@@ -685,8 +627,7 @@ fail:
 
 // Address: 0x001746E0
 // Status: matching
-// Slot 3: takes the stream, reads the header of the chunk and then either the children (a
-// RIFF or LIST chunk, read by 0x00174550) or skips the data (padded to an even size).
+// Takes the chunk at the stream's position: reads its children, or skips its data (an odd size has a byte of padding).
 HRESULT __stdcall CRiffChunk::ReadChunk(IFileStream * stream, CRiffChunk * parent) {
 	HRESULT hr;
 	if (this->stream != NULL) {
@@ -713,7 +654,7 @@ HRESULT __stdcall CRiffChunk::ReadChunk(IFileStream * stream, CRiffChunk * paren
 
 // Address: 0x00173CF0
 // Status: matching
-// Slot 8: sets the read position (origin 0 start, 1 current, 2 end of the data), not below 0.
+// A position before the start is moved to the start.
 HRESULT __stdcall CRiffChunk::Seek(int offset, DWORD origin) {
 	ChunkInfo info;
 	HRESULT hr = this->GetInfo(&info);
@@ -747,7 +688,7 @@ HRESULT __stdcall CRiffChunk::Seek(int offset, DWORD origin) {
 
 // Address: 0x00173D70
 // Status: matching
-// Slot 9: hands out the read position; S_OK while there is data left, S_FALSE at the end.
+// S_FALSE at the end of the data.
 HRESULT __stdcall CRiffChunk::GetPosition(int * position) {
 	ChunkInfo info;
 	HRESULT hr = this->GetInfo(&info);
@@ -762,8 +703,7 @@ HRESULT __stdcall CRiffChunk::GetPosition(int * position) {
 
 // Address: 0x00173DB0
 // Status: matching
-// Slot 10: reads from the data of the chunk at the read position (flag 8 starts at the
-// beginning). With flag 0x10 a short read is filled up with the silence byte of the file object.
+// Reads the data. With XMO_FILL a short read is filled with the stream's silence.
 HRESULT __stdcall CRiffChunk::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	int count;
 	ChunkInfo info;
@@ -809,7 +749,7 @@ HRESULT __stdcall CRiffChunk::Read(void * buffer, DWORD size, DWORD * done, DWOR
 
 // Address: 0x00173ED0
 // Status: matching
-// Slot 7: hands out the parent chunk (with a reference); S_FALSE without one.
+// S_FALSE for a chunk without one.
 HRESULT __stdcall CRiffChunk::GetParent(CRiffChunk * * out) {
 	if (this->stream != NULL) {
 		if (out != NULL) {
@@ -826,8 +766,6 @@ HRESULT __stdcall CRiffChunk::GetParent(CRiffChunk * * out) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// The wave's slot 17: forwards to slot 17 of the file reader. Folded into CMRIFFFile::SetRunning
-// (0x001732F0).
 HRESULT __stdcall CWave::SetRunning(DWORD start) {
 	if (this->reader != NULL) {
 		return this->reader->SetRunning(start);
@@ -852,8 +790,6 @@ HRESULT __stdcall CRiffChunk::QueryInterface(REFIID riid, void * * ppvObject) {
 	return hr;
 }
 
-// The wave's slots 16 and 15: forward to the same slots of the file reader. Folded into
-// CMRIFFFile::Finish (0x001732D0) and CMRIFFFile::Poll (0x001732B0).
 HRESULT __stdcall CWave::Finish() {
 	if (this->reader != NULL) {
 		return this->reader->Finish();
@@ -870,9 +806,8 @@ HRESULT __stdcall CWave::Poll(DWORD timeout) {
 
 // Address: 0x00173FC0
 // Status: matching
-// Slot 6: hands out the header. A chunk that has no size (a container made by the program) gets
-// the sum of its children: data, the header of 8 bytes and a pad byte for odd sizes, 4 bytes
-// more for the form type.
+// The header. A size of 0 is worked out from the children: each has a header of 8 bytes and is padded to an even size,
+// and the form is 4 bytes more.
 HRESULT __stdcall CRiffChunk::GetInfo(ChunkInfo * info) {
 	ChunkInfo childInfo;
 	if (this->stream != NULL) {
@@ -901,11 +836,8 @@ HRESULT __stdcall CRiffChunk::GetInfo(ChunkInfo * info) {
 
 // Address: 0x00174060
 // Status: matching
-// One result variable with nested ifs, one return, and a break out of the loop give the lazy
-// pushes of the original. A const member: see the note on the order at the top of the file.
-// Slot 4: calls the callback for the chunks with the code (any with 0), the chunk itself first;
-// with flag 1 the children are searched through their own slot 4. It stops at the first
-// callback that returns 0 and returns 1 then.
+// Calls back for the chunks of that code (0 all), this one first, until the callback returns 0; S_FALSE then. Bit 0 of
+// flags asks for the children's children too. const for the order of the list's functions (see the top).
 HRESULT __stdcall CRiffChunk::EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param) const {
 	HRESULT hr;
 	if (this->stream != NULL) {
@@ -944,11 +876,7 @@ HRESULT __stdcall CRiffChunk::EnumChunks(DWORD id, DWORD flags, ChunkCallback ca
 
 // Address: 0x00174120
 // Status: matching
-// The loop has the shape of slot 4 (0x00174060): the iterator tested once before a do-while, one
-// result variable and a single return; the flag is tested in the loop (the compiler hoists it
-// into a stack slot itself).
-// Slot 5: finds the chunk with the code (this one, a child, with flag 1 any below) and hands it
-// out with a reference; DIERR_OBJECTNOTFOUND when there is none.
+// The chunk of that code: this one, a child or, with bit 0 of flags, one below a child.
 HRESULT __stdcall CRiffChunk::FindChunk(DWORD id, DWORD flags, CRiffChunk * * out) {
 	HRESULT hr;
 	if (this->stream != NULL) {
@@ -997,9 +925,8 @@ HRESULT __stdcall CRiffChunk::FindChunk(DWORD id, DWORD flags, CRiffChunk * * ou
 
 // Address: 0x00174760
 // Status: matching
-// Slot 11: moves the child `b` of a RIFF or LIST chunk to follow the child `a` (to the front when
-// `a` is this chunk, to the end when it is NULL). The chunk loses its size. The first two cases
-// erase and relink inline; the third finds both nodes and uses 0x001741E0 and 0x00174510.
+// Moves the child b behind the child a, to the front when a is this chunk, to the end when it is NULL. An original defect:
+// behind another child it gets a reference too many.
 HRESULT __stdcall CRiffChunk::MoveChild(CRiffChunk * a, CRiffChunk * b) {
 	HRESULT hr;
 	if (this->info.id != FOURCC_RIFF && this->info.id != FOURCC_LIST) {
@@ -1057,10 +984,7 @@ HRESULT __stdcall CRiffChunk::MoveChild(CRiffChunk * a, CRiffChunk * b) {
 
 // Address: 0x00174240
 // Status: matching
-// Slot 12: removes a child (releasing it) or, with NULL, all of them. The chunk loses its size.
-// The result is DIERR_OBJECTNOTFOUND when a child was given, found or not: the original returns
-// the constant it preset for the failure. One result variable for both branches keeps that
-// constant in a register (ebx); the loops compare against end() each time (head reloaded).
+// Lets go of a child, NULL of all of them. An original defect: for one child the result is always DIERR_OBJECTNOTFOUND.
 HRESULT __stdcall CRiffChunk::RemoveChild(CRiffChunk * child) {
 	HRESULT hr;
 	if (child != NULL) {
@@ -1090,7 +1014,6 @@ HRESULT __stdcall CRiffChunk::RemoveChild(CRiffChunk * child) {
 
 // Address: 0x00174440
 // Status: matching
-// CRiffChunk::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00174460
 // Status: matching
@@ -1103,6 +1026,6 @@ HRESULT __stdcall CRiffChunk::RemoveChild(CRiffChunk * child) {
 // Address: 0x002651A4
 LONG g_riffObjectCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_riffLockCount.
+// LockServer counts in g_riffLockCount; nothing uses this one.
 // Address: 0x002651A8
 LONG g_riffServerLocks = 0;

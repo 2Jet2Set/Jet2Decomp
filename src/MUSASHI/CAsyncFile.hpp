@@ -1,7 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CAsyncFile.hpp
-The asynchronous file object of the sound library (vtable 0x001E406C, 0x158 bytes, AsyncFile): the members of the
-file object CMFile2 up to +0x13C, then the byte count of the last read, an event object and the OVERLAPPED of the
-read. The windowed stream (CWindowedStream) makes one for the stream it wraps. */
+CMFile2 with overlapped reads: the members of CMFile2 and what a read in progress needs. */
 
 #ifndef CASYNCFILE_HPP
 #define CASYNCFILE_HPP
@@ -11,7 +9,6 @@ read. The windowed stream (CWindowedStream) makes one for the stream it wraps. *
 struct CEventGroup;
 
 #pragma pack(push, 4)
-// The interface of CAsyncFile: its virtual members without the destructor.
 struct __declspec(novtable) IAsyncFile {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
@@ -26,7 +23,7 @@ struct __declspec(novtable) IAsyncFile {
 };
 
 struct CAsyncFile : public IAsyncFile {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) {          // shared body 0x00176C10
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) {
 		HRESULT hr;
 		if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IBufferedFile)) {
 			*ppvObject = this;
@@ -40,19 +37,19 @@ struct CAsyncFile : public IAsyncFile {
 		}
 		return hr;
 	}
-	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
-	virtual ULONG __stdcall Release();                                   // folded into 0x001766A0
-	virtual HRESULT __stdcall Open(const char * path);                  // slot 3: opens the file for overlapped reads
-	virtual HRESULT __stdcall Read(void * buffer, DWORD count, DWORD * done, DWORD flags);   // slot 4: reads
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);           // slot 5, folded into 0x00178D80
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);        // slot 6, folded into 0x00176800
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length);            // slot 7, folded into 0x00178E00
-	virtual HRESULT __stdcall GetName(char * name, DWORD size);            // slot 8: 0x001791C0
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length);            // slot 9, folded into 0x00179210
-	virtual ~CAsyncFile();                                                    // slot 10: 0x00179330 scalar deleting destructor
+	virtual ULONG __stdcall AddRef();
+	virtual ULONG __stdcall Release();
+	virtual HRESULT __stdcall Open(const char * path);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD count, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length);
+	virtual HRESULT __stdcall GetName(char * name, DWORD size);
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length);
+	virtual ~CAsyncFile();
 
-	CAsyncFile(IUnknown * outer);                                             // 0x001792C0
-	HRESULT __stdcall ReadOverlapped(ULONGLONG * start, void * buffer, DWORD count, DWORD * done);   // starts an overlapped read
+	CAsyncFile(IUnknown * outer);
+	HRESULT __stdcall ReadOverlapped(ULONGLONG * start, void * buffer, DWORD count, DWORD * done);
 
 	IUnknown * outer;        // 0x04
 	ULONG refCnt;            // 0x08
@@ -64,8 +61,8 @@ struct CAsyncFile : public IAsyncFile {
 	Offset64 blockStart; // 0x28
 	Offset64 blockEnd;   // 0x30
 	char path[0x104];        // 0x38
-	DWORD transferred;       // 0x13C bytes delivered by the last overlapped read
-	CEventGroup * event;      // 0x140
+	DWORD transferred;       // 0x13C the bytes of the last read
+	CEventGroup * event;      // 0x140 set when a read is done
 	OVERLAPPED overlapped;   // 0x144
 };
 #pragma pack(pop)

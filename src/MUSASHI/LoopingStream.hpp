@@ -1,9 +1,5 @@
 /* JSRF Decompilation: MUSASHI/LoopingStream.hpp
-Declarations for LoopingStream.cpp (MUSASHI, from 0x001772C0): the looping stream of the sound
-library, vtable 0x001E3FE4 (15 slots), the class the factory CMFile2Factory makes as its third.
-It wraps a windowed stream (CWindowedStream, CWindowedStream.hpp) and turns it into a stream with
-loops: a count of loops, the loop start and end, a block alignment and a byte that fills what
-cannot be read. It also keeps a list of ranges of the stream that are read as a fill byte each.
+A file's stream that loops, over a window of the file (CWindowedStream). Parts of it can be read as one byte each.
 */
 
 #ifndef LOOPINGSTREAM_HPP
@@ -12,10 +8,10 @@ cannot be read. It also keeps a list of ranges of the stream that are read as a 
 #include "CWindowedStream.hpp"
 #include "Controller.hpp"
 
-extern const IID IID_CLoopingStream;     // the interface id of the looping stream (the third class of the factory CMFile2Factory)
+extern const IID IID_CLoopingStream;
 
 
-// A position in the stream (8 bytes): the whole value, or its two halves.
+// An offset in the stream, whole or as its two halves
 union StreamPos {
 	ULONGLONG QuadPart;
 	struct {
@@ -23,54 +19,51 @@ union StreamPos {
 		DWORD HighPart;
 	};
 };
-// A range of the stream that is read as the byte `value` (24 bytes, copied with rep movsd).
+// A part of the stream that is read as one byte
 struct FillRange {
 	StreamPos start;  // 0x00
-	StreamPos end;    // 0x08 0 means the end of the window
+	StreamPos end;    // 0x08 0 the end of the window
 	BYTE value;          // 0x10
 };
 
 typedef std::list<FillRange> FillRangeList;
-// The looping stream. QueryInterface answers IUnknown and its own interface id (0x001E3F54) and
-// hands everything else to the outer object. The Release (0x0017B6A0, the same body as the
-// others) is outside this unit.
 struct CLoopingStream {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00177600
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
-	virtual ULONG __stdcall Release() {                                         // 0x0017B6A0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
 			delete this;
 			return 0;
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall Open(const char * path);                  // slot 3: makes and opens the wrapped stream
-	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);   // slot 4: reads
-	virtual HRESULT __stdcall Seek(int offset, DWORD origin);           // slot 5
-	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);               // slot 6
-	virtual HRESULT __stdcall GetLength(ULONGLONG * length);                 // slot 7
-	virtual HRESULT __stdcall GetName(char * name, DWORD size);            // slot 8
-	virtual HRESULT __stdcall SetLength(ULONGLONG * length);                 // slot 9
-	virtual HRESULT __stdcall SetParams(StreamParams * params);              // slot 10: sets the window and the loop
-	virtual HRESULT __stdcall GetParams(StreamParams * params);              // slot 11: gets them
-	virtual HRESULT __stdcall AddRange(FillRange * range);              // slot 12: adds a range
-	virtual HRESULT __stdcall RemoveRange(FillRange * range);              // slot 13: removes a range
-	virtual ~CLoopingStream();                                                    // slot 14: 0x00177CE0 scalar deleting destructor
+	virtual HRESULT __stdcall Open(const char * path);
+	virtual HRESULT __stdcall Read(void * buffer, DWORD size, DWORD * done, DWORD flags);
+	virtual HRESULT __stdcall Seek(int offset, DWORD origin);
+	virtual HRESULT __stdcall GetPosition(ULONGLONG * position);
+	virtual HRESULT __stdcall GetLength(ULONGLONG * length);
+	virtual HRESULT __stdcall GetName(char * name, DWORD size);
+	virtual HRESULT __stdcall SetLength(ULONGLONG * length);
+	virtual HRESULT __stdcall SetParams(StreamParams * params);
+	virtual HRESULT __stdcall GetParams(StreamParams * params);
+	virtual HRESULT __stdcall AddRange(FillRange * range);
+	virtual HRESULT __stdcall RemoveRange(FillRange * range);
+	virtual ~CLoopingStream();
 
-	CLoopingStream(IUnknown * outer);                                             // 0x00177C40
+	CLoopingStream(IUnknown * outer);
 
-	HRESULT __stdcall ReadWithoutLoop(void * buffer, DWORD size, DWORD * done, DWORD flags);   // reads without looping
+	HRESULT __stdcall ReadWithoutLoop(void * buffer, DWORD size, DWORD * done, DWORD flags);
 
 	IUnknown * outer;        // 0x04
 	ULONG refCnt;            // 0x08
-	CWindowedStream * inner;    // 0x0C the wrapped stream
+	CWindowedStream * inner;    // 0x0C
 	DWORD loopCount;         // 0x10 -1 loops for ever
 	DWORD loopStart;         // 0x14
-	DWORD loopEnd;           // 0x18 0 means the end of the window
+	DWORD loopEnd;           // 0x18 0 the end of the window
 	DWORD loopIndex;         // 0x1C the loops done
-	DWORD blockAlign;        // 0x20 the block alignment
-	BYTE silence;            // 0x24 the byte that fills
-	FillRangeList ranges;    // 0x28 the ranges that are read as `value`
+	DWORD blockAlign;        // 0x20
+	BYTE silence;            // 0x24 the byte of silence
+	FillRangeList ranges;    // 0x28
 };
 
 #endif

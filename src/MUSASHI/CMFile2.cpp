@@ -1,10 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CMFile2.cpp
-MUSASHI, object from 0x001766A0: the file object of the sound library (vtable 0x001E3F84), see
-CMFile2.hpp. This file holds the slots that live next to its constructor: Release
-0x001766A0, open 0x001766D0, position 0x00176800, read 0x00176850, the name (folded into
-CAsyncFile's 0x001791C0), the destructor
-body 0x00176BB0, QueryInterface 0x00176C10, the constructor 0x00176CA0 and the scalar deleting
-destructor 0x00176D10.
+A file read through a buffer of one block, CMFile2 (CMFile2.hpp). Three of its functions are in AsyncFile.cpp.
 */
 
 #include "fold_CMFile2.h"
@@ -12,7 +7,6 @@ destructor 0x00176D10.
 
 // Address: 0x001766A0
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CMFile2::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		if (this != NULL) {
@@ -25,9 +19,6 @@ ULONG __stdcall CMFile2::Release() {
 
 // Address: 0x001766D0
 // Status: matching
-// Opens the file for reading (CreateFile: read access, shared read, existing file), takes its
-// size, allocates the block buffer and keeps the name. Win32 errors become HRESULTs
-// (HRESULT_FROM_WIN32, which evaluates GetLastError() again for each use).
 HRESULT __stdcall CMFile2::Open(const char * path) {
 	HRESULT hr;
 	if (this->file != INVALID_HANDLE_VALUE) {
@@ -67,7 +58,7 @@ HRESULT __stdcall CMFile2::Open(const char * path) {
 
 // Address: 0x00176800
 // Status: matching
-// Hands out the read position; the result is 1 when the position is at or past the end.
+// S_FALSE when the position is at the end.
 HRESULT __stdcall CMFile2::GetPosition(ULONGLONG * position) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (position != NULL) {
@@ -83,13 +74,9 @@ HRESULT __stdcall CMFile2::GetPosition(ULONGLONG * position) {
 
 // Address: 0x00176850
 // Status: matching
-// The refill tests SetFilePointer's failure first and the read's success first (`== (DWORD)-1`, then
-// `else if (ReadFile(...))`); written the other way round the zero of the refill takes ebp instead of esi.
-// Reads count bytes at the position. With flag 2 the read goes straight to the file in two
-// steps (the whole blocks of 0x800 bytes, then the rest); otherwise it is served from the block
-// buffer, which is refilled (aligned to the block size) when the position lies outside it. The
-// read stops at the end of the file; a read that starts at the end fails with E_FAIL. The result
-// is 1 when fewer bytes than asked for were read. The number of bytes read goes to *done.
+// Reads from the block in the buffer and fetches the next one when the position leaves it. With XMO_DIRECT the bytes go
+// straight to the caller, the whole sectors of a DVD first. A read stops at the end of the file, S_FALSE then; one that
+// starts there fails with E_FAIL.
 HRESULT __stdcall CMFile2::Read(void * buffer, DWORD count, DWORD * done, DWORD flags) {
 	DWORD total = 0;
 	HRESULT hr;
@@ -177,7 +164,6 @@ finish:
 	return hr;
 }
 
-// Slot 8, the name. Folded into the identical slot of CAsyncFile (0x001791C0).
 HRESULT __stdcall CMFile2::GetName(char * name, DWORD size) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (name != NULL && size != 0) {
@@ -205,7 +191,6 @@ CMFile2::CMFile2(IUnknown * outer) : outer(outer), refCnt(1), file(INVALID_HANDL
 
 // Address: 0x00176BB0
 // Status: matching
-// Frees the block buffer, closes the file and releases the outer object.
 CMFile2::~CMFile2() {
 	if (this->buffer != NULL) {
 		HeapFree(GetProcessHeap(), 0, this->buffer);
@@ -223,8 +208,6 @@ CMFile2::~CMFile2() {
 
 // Address: 0x00176C10
 // Status: matching
-// QueryInterface: IUnknown and the interface 0x001E3F64 give the object; everything else goes
-// to the outer object.
 HRESULT __stdcall CMFile2::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IBufferedFile)) {
@@ -242,12 +225,11 @@ HRESULT __stdcall CMFile2::QueryInterface(REFIID riid, void * * ppvObject) {
 
 // Address: 0x00176D10
 // Status: matching
-// CMFile2::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x002651BC
 LONG g_streamObjectCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_streamLockCount.
+// LockServer counts in g_streamLockCount; nothing uses this one.
 // Address: 0x002651C0
 LONG g_streamServerLocks = 0;
 

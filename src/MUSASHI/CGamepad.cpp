@@ -1,10 +1,6 @@
 // CompileFlags: /Ogityb2 /GF /GX /Gy
 /* JSRF Decompilation: MUSASHI/CGamepad.cpp
-MUSASHI, 0x00166CA0-0x00167E6B: the controller object of the input wrapper (vtable 0x001E3828),
-a DirectInput8 shaped device on top of XInput, see CGamepad.hpp.
-
-The vtable slots 0x00167630, 0x00167670, 0x00167C30, 0x00167C50 and 0x00167C70 are not called
-directly by any function.
+A pad as a device of DirectInput, over XInput (CGamepad.hpp).
 */
 
 #include "fold_CGamepad.h"
@@ -12,46 +8,36 @@ directly by any function.
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-// The error code of a Win32 error (HRESULT_FROM_WIN32).
-
-// Needs the device to be open and does nothing else; the body of the slots 0x1C and 0x20 too.
 HRESULT __stdcall CGamepad::Unacquire() {
 	return handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
-// Not implemented; folded into 0x00167CC0.
 HRESULT __stdcall CGamepad::CreateEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x00167CB0.
 HRESULT __stdcall CGamepad::GetEffectInfo(DIEFFECTINFO * info, REFGUID rguid) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001504B0.
 HRESULT __stdcall CGamepad::SendForceFeedbackCommand(DWORD flags) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x00167CC0.
 HRESULT __stdcall CGamepad::SendDeviceData(DWORD size, const DIDEVICEOBJECTDATA * data, DWORD * count, DWORD flags) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001526D0.
 HRESULT __stdcall CGamepad::SetActionMap(DIACTIONFORMAT * format, const char * userName, DWORD flags) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001504B0.
 HRESULT __stdcall CGamepad::GetImageInfo(DIDEVICEIMAGEINFOHEADER * header) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00166CA0
 // Status: matching
-// Release: the last reference deletes the object through the scalar deleting destructor.
 ULONG __stdcall CGamepad::Release() {
 	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
 		delete this;
@@ -62,14 +48,8 @@ ULONG __stdcall CGamepad::Release() {
 
 // Address: 0x00166CD0
 // Status: matching
-// One result and one return, with the end of the failure path written in both arms. The rest of what the original needs: the
-// subtype as a DWORD with `(WORD)((BYTE)subtype << 8) | 0x80` for the type, one lstrcpyA per
-// case (cross-jumped), default case last, GUID_NULL copied for guidFFDriver, `& 0x80` for the
-// fourth button, `(WORD)` for the axis index.
-// Opens the XInput device of the port and describes it as DirectInput does: the instance (name,
-// type from the XInput subtype, the manager and port as instance id), the capabilities (counts
-// of the axes, buttons and hats from what the XInput capabilities offer) and the pointers from
-// the axes to their objects. Failing opens give the Win32 error as an HRESULT.
+// Opens the pad in the port and describes it as DirectInput does: the name and the type from XInput's subtype, the
+// axes, buttons and hats from its capabilities.
 HRESULT __stdcall CGamepad::OpenDevice() {
 	HRESULT hr;
 	if (this->handle != NULL) {
@@ -199,12 +179,7 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 
 // Address: 0x001670B0
 // Status: matching
-// One condition for the version and the id, then `else if (version > 0x800)`, one result variable
-// assigned in every arm: VC7 threads the failed id test to the E_FAIL arm and reuses the flags of
-// the version compare there. With direct returns `this` goes to edx; with the id tests nested
-// under the version test the second compare is repeated or becomes an sbb select.
-// Initialize: takes the manager and the port from the id the manager made for it, then opens
-// the device. Only the DirectInput version 0x800 is served.
+// rguid is the id that CDirectInput8 makes, a GamepadId.
 HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, REFGUID rguid) {
 	const GamepadId * ident = (const GamepadId *)&rguid;
 	HRESULT hr;
@@ -225,7 +200,8 @@ HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, REFGUID rguid
 
 // Address: 0x00167110
 // Status: matching
-// EnumObjects: calls back for each object whose type is in the mask until the callback stops.
+// Calls back for each object whose type is in flags until the callback stops it. DIDFT_ALL, which CInputDevice asks
+// with, is 0 and finds none.
 HRESULT __stdcall CGamepad::EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags) {
 	if (this->handle != NULL) {
 		if (callback != NULL) {
@@ -243,11 +219,9 @@ HRESULT __stdcall CGamepad::EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, 
 
 // Address: 0x00167180
 // Status: matching
-// Poll: sends the rumble the game asked for, polls and reads the XInput state and converts it to
-// the DirectInput state: the sticks (the vertical axes inverted), the analog buttons scaled above
-// the threshold 0x1E to 0..255, the digital buttons to 0x80, the pad to a hat direction in
-// hundredths of degrees; then the axes are cut at their deadzone and scaled to their range.
-// The event is set when the first axis changed (or when the poll failed after a good one).
+// Sends the speeds of the motors when they changed, reads the pad and gives its state as DirectInput does: the
+// vertical axes point down, the analog buttons go from 0 to 255, the direction pad is a hat. An axis within its dead
+// zone is at rest; then it is scaled to its range. The event is set when the X axis moved or the pad is lost.
 HRESULT __stdcall CGamepad::Poll() {
 	HRESULT result;
 	XINPUT_STATE xstate;
@@ -347,19 +321,17 @@ HRESULT __stdcall CGamepad::Poll() {
 	return DIERR_NOTINITIALIZED;
 }
 
-// Not implemented; folded into 0x00167CC0.
 HRESULT __stdcall CGamepad::WriteEffectToFile(const char * fileName, DWORD count, DIFILEEFFECT * effects, DWORD flags) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x00167CC0.
 HRESULT __stdcall CGamepad::EnumEffectsInFile(const char * fileName, void * callback, void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x001675A0
 // Status: matching
-// GetDeviceState: copies the state out; the size has to be the one of the data format.
+// size must be that of the data format.
 HRESULT __stdcall CGamepad::GetDeviceState(DWORD size, void * data) {
 	if (this->handle != NULL) {
 		UINT length = this->dataFormat.dwDataSize;
@@ -374,7 +346,6 @@ HRESULT __stdcall CGamepad::GetDeviceState(DWORD size, void * data) {
 
 // Address: 0x001675F0
 // Status: matching
-// GetCapabilities.
 HRESULT __stdcall CGamepad::GetCapabilities(DIDEVCAPS * caps) {
 	if (this->handle != NULL) {
 		if (caps != NULL && caps->dwSize == sizeof(DIDEVCAPS)) {
@@ -388,7 +359,6 @@ HRESULT __stdcall CGamepad::GetCapabilities(DIDEVCAPS * caps) {
 
 // Address: 0x00167630
 // Status: matching
-// GetDeviceInfo.
 HRESULT __stdcall CGamepad::GetDeviceInfo(DIDEVICEINSTANCE * instance) {
 	if (this->handle != NULL) {
 		if (instance != NULL && instance->dwSize == sizeof(DIDEVICEINSTANCE)) {
@@ -400,14 +370,12 @@ HRESULT __stdcall CGamepad::GetDeviceInfo(DIDEVICEINSTANCE * instance) {
 	return DIERR_NOTINITIALIZED;
 }
 
-// Not implemented; folded into 0x001526D0.
 HRESULT __stdcall CGamepad::EnumCreatedEffectObjects(void * callback, void * ref, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00167670
 // Status: matching
-// SetDataFormat.
 HRESULT __stdcall CGamepad::SetDataFormat(const DIDATAFORMAT * format) {
 	if (this->handle != NULL) {
 		if (format != NULL && format->dwSize == sizeof(DIDATAFORMAT)) {
@@ -421,11 +389,8 @@ HRESULT __stdcall CGamepad::SetDataFormat(const DIDATAFORMAT * format) {
 
 // Address: 0x001676B0
 // Status: matching
-// GetProperty: the range (property 4) and the deadzone (property 5) of an axis, addressed by
-// the offset (how 1) or by the id of the object (how 2), and the gain of the force feedback.
-// One result variable and nested tests (the failures are laid out at the end); the object
-// search breaks out with the pointer (its NULL test stays), the axis search walks a pointer.
-// The motor speeds are scaled with a signed division (int promotion of the WORD).
+// The range and the dead zone of one axis and the speeds of the motors. DIPH_BYID looks for the offset too, where
+// DirectInput has the object's type and instance.
 HRESULT __stdcall CGamepad::GetProperty(REFGUID rguidProp, DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
@@ -516,15 +481,13 @@ HRESULT __stdcall CGamepad::GetProperty(REFGUID rguidProp, DIPROPHEADER * header
 	return hr;
 }
 
-// Not implemented; folded into 0x001526D0.
 HRESULT __stdcall CGamepad::BuildActionMap(DIACTIONFORMAT * format, const char * userName, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x001678F0
 // Status: matching
-// SetProperty: the counterpart of GetProperty; how 0 (the whole device) sets all eight axes.
-// Written in the same shape as GetProperty (one result variable, nested tests).
+// As GetProperty; DIPH_DEVICE sets all axes.
 HRESULT __stdcall CGamepad::SetProperty(REFGUID rguidProp, const DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
@@ -634,7 +597,7 @@ HRESULT __stdcall CGamepad::SetProperty(REFGUID rguidProp, const DIPROPHEADER * 
 
 // Address: 0x00167C30
 // Status: matching
-// SetEventNotification: the event that Poll sets when the first axis changed.
+// Poll sets the event.
 HRESULT __stdcall CGamepad::SetEventNotification(HANDLE event) {
 	if (this->handle != NULL) {
 		this->eventHandle = event;
@@ -645,21 +608,18 @@ HRESULT __stdcall CGamepad::SetEventNotification(HANDLE event) {
 
 // Address: 0x00167C50
 // Status: matching
-// Needs the device to be open and does nothing else.
 HRESULT __stdcall CGamepad::SetCooperativeLevel(DWORD hwnd, DWORD flags) {
 	return this->handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
 // Address: 0x00167C70
 // Status: matching
-// Needs the device to be open and does nothing else.
 HRESULT __stdcall CGamepad::GetObjectInfo(DIDEVICEOBJECTINSTANCE * instance, DWORD object, DWORD how) {
 	return this->handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
 
 // Address: 0x00167C90
 // Status: matching
-// Body of the slots 0x1C and 0x20: needs the device to be open and does nothing else.
 HRESULT __stdcall CGamepad::Acquire() {
 	return this->handle != NULL ? S_OK : DIERR_NOTINITIALIZED;
 }
@@ -667,38 +627,30 @@ HRESULT __stdcall CGamepad::Acquire() {
 // Address: 0x00167CB0
 // Status: matching
 // Symbol: ?RunControlPanel@CGamepad@@UAGJKK@Z
-// Not implemented (two arguments). The linker keeps this copy for every class of MUSASHI that has
-// the same stub, CMGameGL among them (DeviceSetup).
 HRESULT __stdcall CGamepad::RunControlPanel(DWORD hwndOwner, DWORD flags) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00167CC0
 // Status: matching
-// Not implemented (four arguments; the slots 0x28 and 0x48).
 HRESULT __stdcall CGamepad::GetDeviceData(DWORD size, DIDEVICEOBJECTDATA * data, DWORD * count, DWORD flags) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001504B0.
 HRESULT __stdcall CGamepad::GetForceFeedbackState(DWORD * state) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001504B0.
 HRESULT __stdcall CGamepad::Escape(DIEFFESCAPE * escape) {
 	return E_NOTIMPL;
 }
 
-// Not implemented; folded into 0x001526D0.
 HRESULT __stdcall CGamepad::EnumEffects(void * callback, void * ref, DWORD type) {
 	return E_NOTIMPL;
 }
 
 // Address: 0x00167CD0
 // Status: matching
-// QueryInterface: IUnknown and the interface of the controller give the object itself; anything
-// else goes to the outer object.
 HRESULT __stdcall CGamepad::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IDirectInputDevice8)) {
@@ -733,9 +685,6 @@ CGamepad::CGamepad(IUnknown * outer)
 
 // Address: 0x00167E20
 // Status: matching
-// The scalar deleting destructor, with this destructor expanded in it: the object is compiled
-// with /Ob2, as /O2 gives, and the destructor's own copy, which nothing calls, is left out by the
-// linker. It waits for the destructor behind the constructor and so comes out last.
 CGamepad::~CGamepad() {
 	if (handle != NULL) {
 		XInputClose(handle);
@@ -747,7 +696,6 @@ CGamepad::~CGamepad() {
 	_InterlockedDecrement((long *)&g_directInputCount);
 }
 
-// AddRef: the shared library body 0x00177FE0.
 ULONG __stdcall CGamepad::AddRef() {
 	return _InterlockedIncrement((long *)&refCnt);
 }

@@ -1,7 +1,6 @@
 /* JSRF Decompilation: MUSASHI/ControllerItemTypes.hpp
-An input of a controller of the input wrapper (vtable 0x001E202C, CControllerItem): a button or a trigger/axis made
-from one to eight device objects, which the controller object (CController) keeps in its list at +0x128 and reads
-the state of. */
+An input of a controller of the input library and what the caller describes it with. A controller (CController) keeps
+its items in a list. */
 
 #ifndef CONTROLLERITEMTYPES_HPP
 #define CONTROLLERITEMTYPES_HPP
@@ -10,22 +9,22 @@ the state of. */
 
 #pragma intrinsic(_InterlockedIncrement)
 
-// What the item is made from (0x5C bytes, copied in and out whole).
+// What an item is made from.
 struct ControllerItemDescription {
-	DWORD dwSize;           // 0x00 0x5C
-	int   controller;       // 0x04 the controller index it belongs to
-	DWORD repeatDelay;         // 0x08 auto repeat: frames before the first repeat
-	DWORD repeatInterval;         // 0x0C auto repeat: frames between repeats
-	int   deadZone;         // 0x10 scaled values up to this are 0
-	int   limit;            // 0x14 scaled values from this on are 10000
-	DWORD objects[8];       // 0x18 the device objects it reads (0 ends the list)
-	BYTE  userData[0x20];         // 0x38
+	DWORD dwSize;           // 0x00
+	int   controller;       // 0x04 the index of its controller
+	DWORD repeatDelay;         // 0x08 the frames before the first repeat
+	DWORD repeatInterval;         // 0x0C the frames between repeats, 0 none
+	int   deadZone;         // 0x10 values up to this are 0
+	int   limit;            // 0x14 values from this on are 10000
+	DWORD objects[8];       // 0x18 what it reads (CInputDevice::GetObjectValue), 0 ends the list
+	BYTE  userData[0x20];         // 0x38 handed out with the state
 	DWORD userValue;               // 0x58
 };
 
-// The dead zone, the limit and the auto repeat times that SetParameters sets and GetParameters reads (0x18 bytes).
+// The part of the description that can be changed later.
 struct ControllerItemParameters {
-	DWORD dwSize;           // 0x18
+	DWORD dwSize;
 	DWORD dwFlags;          // 1: the auto repeat times, 2: the dead zone and limit
 	DWORD repeatDelay;
 	DWORD repeatInterval;
@@ -33,7 +32,6 @@ struct ControllerItemParameters {
 	DWORD limit;
 };
 
-// What GetState hands out.
 struct ControllerItemState {
 	int   value;            // the scaled value
 	DWORD held;
@@ -43,7 +41,6 @@ struct ControllerItemState {
 	DWORD userValue;
 };
 
-// The interface of CControllerItem: its virtual members without the destructor.
 struct __declspec(novtable) IControllerItem {
 	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
@@ -61,12 +58,12 @@ struct __declspec(novtable) IControllerItem {
 extern const IID IID_IControllerItem;
 
 struct CControllerItem : public IControllerItem {
-	CControllerItem(IUnknown * owner);                                                  // 0x00166330
-	virtual ~CControllerItem();                                                         // 0x001663A0 scalar deleting destructor
+	CControllerItem(IUnknown * owner);
+	virtual ~CControllerItem();
 
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x001662A0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
-	virtual ULONG __stdcall Release();                                               // 0x00165E90
+	virtual ULONG __stdcall Release();
 	virtual HRESULT __stdcall SetDescription(const ControllerItemDescription * description);
 	virtual HRESULT __stdcall SetParameters(const ControllerItemParameters * parameters);
 	virtual HRESULT __stdcall GetParameters(ControllerItemParameters * parameters);
@@ -77,35 +74,34 @@ struct CControllerItem : public IControllerItem {
 	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);
 	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);
 
-	IUnknown * owner;                  // 0x04 the controller object that made it, AddRef'ed
+	IUnknown * owner;                  // 0x04 the outer object
 	ULONG refCnt;                      // 0x08
-	int value;                         // 0x0C the scaled value, -10000 to 10000
-	int held;                          // 0x10 frames held (negative in the frame after release)
-	int doublePress;                        // 0x14
-	int doublePressTime;               // 0x18 the frames a double press may take (default 0x14)
+	int value;                         // 0x0C -10000 to 10000
+	int held;                          // 0x10 the frames held, negative in the frame after the release
+	int doublePress;                        // 0x14 the frames since the press, negative at a double press
+	int doublePressTime;               // 0x18 the frames a double press may take
 	int signal;                        // 0x1C 1 on a press and on a repeat, -1 on a release
-	int raw;                           // 0x20 the raw value of the first object
+	int raw;                           // 0x20 what the first object gives
 	int rawLimit;                      // 0x24 its range
-	DWORD reported;                    // 0x28 the objects that have reported in this update
-	UINT count;                        // 0x2C the number of objects
+	DWORD reported;                    // 0x28 a bit for each object reported in this update
+	UINT count;                        // 0x2C the objects it has
 	ControllerItemDescription description;   // 0x30
 };
 
-// The caller's description of the controllers (0x114 bytes): the count of controllers, the name
-// and the groups of inputs wanted, each a list of item descriptions (CControllerItem.hpp).
+// The controllers a caller wants: a group of items for each device.
 struct ControllerGroup {
 	DWORD unused_0x00;
-	DWORD key;           // the first argument of slot 6 of the device source
-	DWORD kindAndIndex;           // the second
-	UINT  itemCount;          // 0x0C
-	ControllerItemDescription * items; // 0x10 itemCount descriptions
+	DWORD key;           // the device, as IInputManager::FindDevice takes it
+	DWORD kindAndIndex;
+	UINT  itemCount;
+	ControllerItemDescription * items;
 };
 struct ControllerInit {
-	DWORD dwSize;             // 0x114
-	int   controllers;        // 0x04
-	UINT  groupCount;         // 0x08
-	ControllerGroup * groups;   // 0x0C
-	char  name[0x104];        // 0x10
+	DWORD dwSize;
+	int   controllers;        // how many
+	UINT  groupCount;
+	ControllerGroup * groups;
+	char  name[0x104];
 };
 
 #endif

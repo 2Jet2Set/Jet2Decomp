@@ -1,9 +1,8 @@
 /* JSRF Decompilation: MUSASHI/SoundSystemFactory.cpp
-0x00167E70-0x0016812F: the class factory of the sound system (vtable 0x001E38E4), the function that makes it and the
-entry points.
+The class factory of the sound system and the library's entry point for it.
 
-Order. The creators are static and stand ahead of the class, CreateInstance and LockServer are inline below it: in the
-class body they would come out ahead of its scalar deleting destructor (docs/layout.md, "The front end's list").
+CreateInstance and LockServer are inline below the class: in its body they would come out ahead of its scalar deleting
+destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_SoundSystemFactory.h"
@@ -11,7 +10,7 @@ class body they would come out ahead of its scalar deleting destructor (docs/lay
 #include "CStreamSound.hpp"
 #include "CEventGroup.hpp"
 
-// The names the factory's class goes by; no code reads them.
+// No code reads these.
 // Address: 0x0022EBB8
 const char * g_soundProgIds[3] = { "MGameSound8", "MUSASHI.MGameSound8", "MUSASHI.MGameSound8.1" };
 
@@ -20,7 +19,6 @@ LONG g_soundLockCount = 0;
 
 // Address: 0x00167F00
 // Status: matching
-// Makes the sound system for the outer object.
 static HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CMGameSound8 * system = new CMGameSound8(outer);
@@ -34,7 +32,6 @@ static HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out) {
 	return E_INVALIDARG;
 }
 
-// The class factory of the sound system.
 class CMGameSound8Factory : public IClassFactory {
 public:
 	CMGameSound8Factory() : outer(NULL), refCnt(1) {}
@@ -82,7 +79,6 @@ private:
 
 // Address: 0x00167E90
 // Status: matching
-// IUnknown and IID_ISoundSystem give the sound system.
 inline HRESULT __stdcall CMGameSound8Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_ISoundSystem)) {
 		return NewSoundSystem(outer, (IUnknown * *)out);
@@ -104,7 +100,7 @@ inline HRESULT __stdcall CMGameSound8Factory::LockServer(BOOL lock) {
 
 // Address: 0x00167FD0
 // Status: matching
-// Hands out the class factory of the sound system for its class id (DllGetClassObject).
+// The library's DllGetClassObject for the sound system.
 HRESULT __stdcall GetSoundClassObject(REFCLSID clsid, REFIID riid, void * * out) {
 	if (IsSameIID(clsid, CLSID_MGameSound8)) {
 		CMGameSound8Factory * factory = new CMGameSound8Factory;
@@ -120,8 +116,7 @@ HRESULT __stdcall GetSoundClassObject(REFCLSID clsid, REFIID riid, void * * out)
 
 // Address: 0x00168050
 // Status: matching
-// CoCreateInstance for the sound system: gets the factory, creates the object (its reference
-// lives in the dead stack slot of the class id argument) and asks it for the interface.
+// CoCreateInstance for the sound system; the context is not used.
 HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
 	HRESULT hr = GetSoundClassObject(clsid, IID_IClassFactory, (void * *)&factory);
@@ -144,8 +139,7 @@ HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD co
 
 // Address: 0x001680D0
 // Status: matching
-// The entry point that makes the sound system and initializes it with the window (slot 3); drops it again when that
-// fails.
+// Makes the sound system; window is the window DirectSound cooperates with.
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/MMatrix.hpp
-Smilebit's stack-based matrix math library.
+The matrix library: a stack of matrices, on whose top matrix the functions work.
 */
 
 #ifndef MMATRIX_HPP
@@ -7,20 +7,18 @@ Smilebit's stack-based matrix math library.
 
 #include <xtl.h>
 
-// The four floats of a vector or a sphere, as MUSASHI passes them around
+// A vector or a sphere
 struct D3DVECTOR4 {
 	float x, y, z, w;
 };
 
-// These should be moved to another MUSASHI related object
-// [.data]
 // Address: 0x0022E5B0
 extern D3DVECTOR4* g_lpMMatrix1Vector;
 
 // Address: 0x0022E600
 extern float * g_lpMMatrixLookAt;
 
-struct SMVersion { // This should probably be in a more general MUSASHI header
+struct SMVersion {
 	union {
 		DWORD m_dwVersion;
 		struct {

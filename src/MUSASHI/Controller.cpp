@@ -1,7 +1,6 @@
 // Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/Controller.cpp
-MUSASHI, object 0x00163B90-0x0016534F: the controller object CController of the input wrapper
-(vtable 0x001E19E0), see Controller.hpp.
+The controllers of the input library, CController (CController.hpp).
 */
 
 #include "stdafx.h"
@@ -13,40 +12,36 @@ MUSASHI, object 0x00163B90-0x0016534F: the controller object CController of the 
 // Status: matching
 // Quality: stand-in (the last reference calls a scalar deleting destructor written out by hand where delete this is plainly meant)
 ULONG __stdcall CController::Release() {
- if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
-  if (this != NULL) {
-   this->Destroy(1);
-  }
-  return 0;
- }
- return this->refCnt;
+	if (_InterlockedDecrement((long *)&this->refCnt) == 0) {
+		if (this != NULL) {
+			this->Destroy(1);
+		}
+		return 0;
+	}
+	return this->refCnt;
 }
 
 // Address: 0x00163BC0
 // Status: matching
-// Creates a list entry for a valid controller index and hands out its initial reference.
+// Makes an item for one of the controllers.
 HRESULT __stdcall CController::CreateItem(ControllerItemDescription * entry, IUnknown ** out) {
- if (this->manager != 0) {
-  if (out != NULL && entry != NULL && (UINT)entry->controller < (UINT)this->controllerCount) {
-   CControllerItem * item = new CControllerItem(NULL);
-   if (item == NULL) return E_OUTOFMEMORY;
-   HRESULT hr = item->SetDescription(entry);
-   if (hr >= 0) { item->AddRef(); *out = (IUnknown *)item; }
-   item->Release();
-   return hr;
-  }
-  return E_INVALIDARG;
- }
- return CO_E_NOTINITIALIZED;
+	if (this->manager != 0) {
+		if (out != NULL && entry != NULL && (UINT)entry->controller < (UINT)this->controllerCount) {
+			CControllerItem * item = new CControllerItem(NULL);
+			if (item == NULL) return E_OUTOFMEMORY;
+			HRESULT hr = item->SetDescription(entry);
+			if (hr >= 0) { item->AddRef(); *out = (IUnknown *)item; }
+			item->Release();
+			return hr;
+		}
+		return E_INVALIDARG;
+	}
+	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x00163CD0
 // Status: matching
-// Slot 15: creates one device object for each of the count entries (slot 7), hands each to
-// slot 8 and drops the reference it got back. Stops at the first failure; *done is the number
-// of entries that went through. hr is never set when the loop does not run (count is nonzero
-// there, so the path is dead); the original reads the uninitialized value. Written with one
-// result variable and a single return, which places the callee-saved pushes as the original.
+// Makes and adds an item for each entry, up to the first that fails; done is how many went through.
 HRESULT __stdcall CController::CreateItems(UINT count, ControllerItemDescription * entries, UINT * done) {
 	HRESULT hr;
 	UINT n;
@@ -84,7 +79,6 @@ HRESULT __stdcall CController::CreateItems(UINT count, ControllerItemDescription
 // Status: matching
 // Symbol: ?size@?$vector@UControllerRecord@@V?$allocator@UControllerRecord@@@std@@@std@@QBEIXZ
 
-// SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd)
 // Address: 0x00163DB0
 // Status: matching
 HRESULT __stdcall CController::QueryInterface(REFIID riid, void * * ppvObject) {
@@ -112,8 +106,7 @@ HRESULT __stdcall CController::QueryInterface(REFIID riid, void * * ppvObject) {
 
 // Address: 0x00163EB0
 // Status: matching
-// Finds the index-th device (counting the devices with that name) whose product name is name
-// and hands it out with a reference.
+// The index-th device of that product name.
 HRESULT __stdcall CController::FindDeviceByName(char * name, BYTE index, CInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	UINT count = 0;
@@ -135,7 +128,7 @@ HRESULT __stdcall CController::FindDeviceByName(char * name, BYTE index, CInputD
 
 // Address: 0x00163F30
 // Status: matching
-// The same by the id of the product.
+// The index-th device of that product.
 HRESULT __stdcall CController::FindDeviceByProductId(REFGUID guid, BYTE index, CInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	*out = NULL;
@@ -157,8 +150,8 @@ HRESULT __stdcall CController::FindDeviceByProductId(REFGUID guid, BYTE index, C
 
 // Address: 0x00163FD0
 // Status: matching
-// The same by the type of the device (the low byte of the device type): 0 any, 2 and 3 the
-// mouse and the keyboard (0x12, 0x13), 4 any joystick type (0x14 and above), else the number.
+// The index-th device of a type: 0 any, DIDEVTYPE_MOUSE, _KEYBOARD and _JOYSTICK (every device but these two), else the
+// exact type.
 HRESULT __stdcall CController::FindDeviceByType(UINT type, BYTE index, CInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	UINT count = 0;
@@ -191,9 +184,8 @@ matched:
 
 // Address: 0x00164080
 // Status: matching
-// Slot 5: hands out a device by its position (key 0), or the index-th device matching the key
-// (bits 8-15 of the index: 1 name, 2 product id, else type). The size comes from size() (the
-// first pointer is read again for the lookup) and the kind byte is shifted out at each test.
+// The device at an index (key 0), or the index-th device that matches the key. The low byte is the index, the next one
+// what key is: 1 a product name, 2 a product, else a type.
 HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDevice * * out) {
 	if (this->manager != 0) {
 		if (out != NULL) {
@@ -238,8 +230,7 @@ HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDev
 
 // Address: 0x001641E0
 // Status: matching
-// Slot 9: hands out the index-th object of a controller, with a reference. A negative
-// controller counts over all the objects of the list.
+// The index-th item of a controller, -1 of all of them.
 HRESULT __stdcall CController::GetItem(int controller, UINT index, CControllerItem * * out) {
 	HRESULT hr;
 	if (this->manager != 0) {
@@ -282,142 +273,135 @@ HRESULT __stdcall CController::GetItem(int controller, UINT index, CControllerIt
 
 // Address: 0x001642D0
 // Status: matching
-// Offers every device to each list object, followed by the null end marker.
+// Offers every device to each item, and NULL when it has seen them all.
 HRESULT __stdcall CController::UpdateItems() {
- if (this->manager != 0) {
- for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
-  CControllerItem * item = *it;
-  if (item != NULL) {
-   for (DeviceVector::iterator it = this->devices.begin(); it != this->devices.end(); ++it) {
-    if (*it != NULL) item->UpdateState(*it);
-   }
-   item->UpdateState(NULL);
-  }
- }
- return S_OK;
- }
- return CO_E_NOTINITIALIZED;
+	if (this->manager != 0) {
+		for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
+			CControllerItem * item = *it;
+			if (item != NULL) {
+				for (DeviceVector::iterator it = this->devices.begin(); it != this->devices.end(); ++it) {
+					if (*it != NULL) item->UpdateState(*it);
+				}
+				item->UpdateState(NULL);
+			}
+		}
+		return S_OK;
+	}
+	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x00164350
 // Status: matching
-// The first-state search leaves its loop with `break` (a `return` inside the loop makes the compiler push edi in the prologue instead of after the argument guards).
-// the sign of mode is tested as a bit (jns).
-// Negative mode selects the largest magnitude; otherwise the first nonzero four-field state.
+// The state of a controller: that of the item with the largest value when the top bit of mode is set, else that of the
+// first item that has one.
 HRESULT __stdcall CController::GetControllerState(int controller, ControllerRecord * out, int mode) {
- if (this->manager != 0) {
- if (controller < 0 || controller >= this->controllerCount || out == NULL) return E_INVALIDARG;
- memset(out, 0, sizeof(*out));
- if (mode & 0x80000000) {
-  ItemListIt it = this->items.begin();
-  for (; it != this->items.end(); ++it) {
-   CControllerItem * item = *it;
-   if (item != NULL && item->description.controller == controller && abs(item->value) > abs(out->value)) {
-    out->value = item->value;
-    out->held = item->held;
-    out->signal = item->signal;
-    out->doublePress = item->doublePress;
-    out->userData = item->description.userData;
-    out->userValue = item->description.userValue;
-   }
-  }
- } else {
-  ItemListIt it = this->items.begin();
-  for (; it != this->items.end(); ++it) {
-   CControllerItem * item = *it;
-   if (item != NULL && item->description.controller == controller) {
-    out->value = item->value;
-    out->held = item->held;
-    out->signal = item->signal;
-    out->doublePress = item->doublePress;
-    out->userData = item->description.userData;
-    out->userValue = item->description.userValue;
-    if (out->value || out->held || out->signal || out->doublePress) break;
-   }
-  }
- }
- return S_OK;
- }
- return CO_E_NOTINITIALIZED;
+	if (this->manager != 0) {
+		if (controller < 0 || controller >= this->controllerCount || out == NULL) return E_INVALIDARG;
+		memset(out, 0, sizeof(*out));
+		if (mode & 0x80000000) {
+			ItemListIt it = this->items.begin();
+			for (; it != this->items.end(); ++it) {
+				CControllerItem * item = *it;
+				if (item != NULL && item->description.controller == controller && abs(item->value) > abs(out->value)) {
+					out->value = item->value;
+					out->held = item->held;
+					out->signal = item->signal;
+					out->doublePress = item->doublePress;
+					out->userData = item->description.userData;
+					out->userValue = item->description.userValue;
+				}
+			}
+		} else {
+			ItemListIt it = this->items.begin();
+			for (; it != this->items.end(); ++it) {
+				CControllerItem * item = *it;
+				if (item != NULL && item->description.controller == controller) {
+					out->value = item->value;
+					out->held = item->held;
+					out->signal = item->signal;
+					out->doublePress = item->doublePress;
+					out->userData = item->description.userData;
+					out->userValue = item->description.userValue;
+					if (out->value || out->held || out->signal || out->doublePress) break;
+				}
+			}
+		}
+		return S_OK;
+	}
+	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x001644C0
 // Status: matching
-// The parameter check is the inner test and the walk uses the inline begin() of the list.
-// Broadcasts slot 4 to all objects of the specified controller.
+// Sets the dead zone and the repeat times of all items of a controller.
 HRESULT __stdcall CController::SetControllerParameters(int controller, const ControllerItemParameters * param) {
- if (this->manager != 0) {
-  if (param != NULL) {
-   for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
-    CControllerItem * item = *it;
-    if (item != NULL && item->description.controller == controller) item->SetParameters(param);
-   }
-   return S_OK;
-  }
-  return E_INVALIDARG;
- }
- return CO_E_NOTINITIALIZED;
+	if (this->manager != 0) {
+		if (param != NULL) {
+			for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
+				CControllerItem * item = *it;
+				if (item != NULL && item->description.controller == controller) item->SetParameters(param);
+			}
+			return S_OK;
+		}
+		return E_INVALIDARG;
+	}
+	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x00164530
 // Status: matching
-// Reads slot 5 from the first object of the specified controller. One result variable assigned
-// on every path and a single return: this is what places push esi, push edi before the
-// initialization test and push ebx after it (docs/compiler.md, callee-saved push placement).
+// The dead zone and the repeat times of the first item of a controller.
 HRESULT __stdcall CController::GetControllerParameters(int controller, ControllerItemParameters * param) {
- HRESULT hr;
- if (this->manager != 0) {
-  if (param != NULL) {
-   hr = DIERR_OBJECTNOTFOUND;
-   for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
-    CControllerItem * item = *it;
-    if (item != NULL && item->description.controller == controller) { hr = item->GetParameters(param); break; }
-   }
-  } else {
-   hr = E_INVALIDARG;
-  }
- } else {
-  hr = CO_E_NOTINITIALIZED;
- }
- return hr;
+	HRESULT hr;
+	if (this->manager != 0) {
+		if (param != NULL) {
+			hr = DIERR_OBJECTNOTFOUND;
+			for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
+				CControllerItem * item = *it;
+				if (item != NULL && item->description.controller == controller) { hr = item->GetParameters(param); break; }
+			}
+		} else {
+			hr = E_INVALIDARG;
+		}
+	} else {
+		hr = CO_E_NOTINITIALIZED;
+	}
+	return hr;
 }
 
 // Address: 0x001645B0
 // Status: matching
-// One result variable and a single return (hr) place the branches as the original (see 0x163CD0).
-// Refreshes the per-controller records and builds requested nonzero-state masks.
+// Gets the state of every controller and, for each field asked for, the controllers where it is not 0.
 HRESULT __stdcall CController::GetControllerStates(ControllerRequest * request) {
- HRESULT hr;
- ControllerRecord * records;
- UINT i = 0;
- if (this->manager != 0) {
-  if (request == NULL || request->size != sizeof(ControllerRequest)) {
-   hr = E_INVALIDARG;
-  } else {
-   records = &*this->records.begin();
-   request->masks[0] = 0; request->masks[1] = 0; request->masks[2] = 0; request->masks[3] = 0; request->records = NULL;
-   ControllerRecord * record = records;
-   for (; i < (UINT)this->controllerCount; i++, record++) {
-    GetControllerState(i, record, request->flags);
-    if ((request->flags & 1) && record->value) request->masks[0] |= 1 << i;
-    if ((request->flags & 2) && record->held) request->masks[1] |= 1 << i;
-    if ((request->flags & 4) && record->signal) request->masks[2] |= 1 << i;
-    if ((request->flags & 8) && record->doublePress) request->masks[3] |= 1 << i;
-   }
-   if (request->flags & 0x10) request->records = records;
-   hr = S_OK;
-  }
- } else {
-  hr = CO_E_NOTINITIALIZED;
- }
- return hr;
+	HRESULT hr;
+	ControllerRecord * records;
+	UINT i = 0;
+	if (this->manager != 0) {
+		if (request == NULL || request->size != sizeof(ControllerRequest)) {
+			hr = E_INVALIDARG;
+		} else {
+			records = &*this->records.begin();
+			request->masks[0] = 0; request->masks[1] = 0; request->masks[2] = 0; request->masks[3] = 0; request->records = NULL;
+			ControllerRecord * record = records;
+			for (; i < (UINT)this->controllerCount; i++, record++) {
+				GetControllerState(i, record, request->flags);
+				if ((request->flags & 1) && record->value) request->masks[0] |= 1 << i;
+				if ((request->flags & 2) && record->held) request->masks[1] |= 1 << i;
+				if ((request->flags & 4) && record->signal) request->masks[2] |= 1 << i;
+				if ((request->flags & 8) && record->doublePress) request->masks[3] |= 1 << i;
+			}
+			if (request->flags & 0x10) request->records = records;
+			hr = S_OK;
+		}
+	} else {
+		hr = CO_E_NOTINITIALIZED;
+	}
+	return hr;
 }
 
 // Address: 0x001646C0
 // Status: matching
-// Original defect: hr is never set when the list has no object; the uninitialized result
-// comes back (in the original binary it happens to be the count argument's slot). One result
-// variable and a single return place the pushes as the original (see 0x163CD0).
+// Without an item in the list the result is never set.
 HRESULT __stdcall CController::GetItemDescriptions(UINT count, ControllerItemDescription * entries, UINT * done) {
 	HRESULT hr;
 	if (this->manager != 0) {
@@ -452,32 +436,30 @@ HRESULT __stdcall CController::GetItemDescriptions(UINT count, ControllerItemDes
 
 // Address: 0x001647B0
 // Status: matching
-// Releases a matching list entry, or releases and erases all entries for a null argument.
-// Single return as RemoveDevice. The loops walk list iterators (begin()/end() members): with
-// raw node pointers VC7 merges the reloads of the head that the original repeats.
+// Lets go of an item, NULL of all of them. Its place stays, empty.
 HRESULT __stdcall CController::RemoveItem(CControllerItem * item) {
- HRESULT hr;
- if (item != NULL) {
-  hr = DIERR_OBJECTNOTFOUND;
-  ItemListIt it = this->items.begin();
-  ItemListIt last = this->items.end();
-  for (; it != last; ++it) {
-   if (*it == item) {
-    CControllerItem * value = *it;
-    if (value != NULL) { value->Release(); *it = NULL; }
-    hr = S_OK;
-    break;
-   }
-  }
- } else {
-  for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
-   CControllerItem * value = *it;
-   if (value != NULL) { value->Release(); *it = NULL; }
-  }
-  this->items.clear();
-  hr = S_OK;
- }
- return hr;
+	HRESULT hr;
+	if (item != NULL) {
+		hr = DIERR_OBJECTNOTFOUND;
+		ItemListIt it = this->items.begin();
+		ItemListIt last = this->items.end();
+		for (; it != last; ++it) {
+			if (*it == item) {
+				CControllerItem * value = *it;
+				if (value != NULL) { value->Release(); *it = NULL; }
+				hr = S_OK;
+				break;
+			}
+		}
+	} else {
+		for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
+			CControllerItem * value = *it;
+			if (value != NULL) { value->Release(); *it = NULL; }
+		}
+		this->items.clear();
+		hr = S_OK;
+	}
+	return hr;
 }
 
 // Address: 0x00164880
@@ -490,49 +472,45 @@ HRESULT __stdcall CController::RemoveItem(CControllerItem * item) {
 
 // Address: 0x00164900
 // Status: matching
-// Releases one device slot or clears the device vector entirely. One result variable and a
-// single return (docs/compiler.md, pushes); the search caches the end pointer after the start.
+// Lets go of a device, NULL of all of them. Its place stays, empty.
 HRESULT __stdcall CController::RemoveDevice(CInputDevice * device) {
- HRESULT hr;
- if (device != NULL) {
-  hr = DIERR_OBJECTNOTFOUND;
-  DeviceVector::iterator it = this->devices.begin();
-  DeviceVector::iterator last = this->devices.end();
-  for (; it != last; it++) {
-   if (*it == device) {
-    CInputDevice * value = *it;
-    if (value != NULL) { value->Release(); *it = NULL; }
-    hr = S_OK;
-    break;
-   }
-  }
- } else {
-  for (DeviceVector::iterator it = this->devices.begin(); it != this->devices.end(); ++it) {
-   CInputDevice * value = *it;
-   if (value != NULL) { value->Release(); *it = NULL; }
-  }
-  this->devices.clear();
-  hr = S_OK;
- }
- return hr;
+	HRESULT hr;
+	if (device != NULL) {
+		hr = DIERR_OBJECTNOTFOUND;
+		DeviceVector::iterator it = this->devices.begin();
+		DeviceVector::iterator last = this->devices.end();
+		for (; it != last; it++) {
+			if (*it == device) {
+				CInputDevice * value = *it;
+				if (value != NULL) { value->Release(); *it = NULL; }
+				hr = S_OK;
+				break;
+			}
+		}
+	} else {
+		for (DeviceVector::iterator it = this->devices.begin(); it != this->devices.end(); ++it) {
+			CInputDevice * value = *it;
+			if (value != NULL) { value->Release(); *it = NULL; }
+		}
+		this->devices.clear();
+		hr = S_OK;
+	}
+	return hr;
 }
 
 // Address: 0x001649C0
 // Status: matching
-// The vtable as in the constructor (its slots 3, 4 and 8 as members). The body
-// destroys the records vector itself
-// and the member destructor does it again, as the original (an explicit destructor call).
+// Destroys records twice, the second time as a member.
 CController::~CController() {
- RemoveItem(NULL);
- RemoveDevice(NULL);
- this->records.~vector();
- if (this->owner != NULL) { this->owner->Release(); this->owner = NULL; }
- _InterlockedDecrement(&g_inputObjectCount);
+	RemoveItem(NULL);
+	RemoveDevice(NULL);
+	this->records.~vector();
+	if (this->owner != NULL) { this->owner->Release(); this->owner = NULL; }
+	_InterlockedDecrement(&g_inputObjectCount);
 }
 
 // Address: 0x00164AD0
 // Status: matching
-// Maximum node count is checked before increasing the list's size.
 // Symbol: ?_Incsize@?$list@PAUCControllerItem@@V?$allocator@PAUCControllerItem@@@std@@@std@@IAEXI@Z
 
 // Address: 0x00164B80
@@ -543,9 +521,9 @@ CController::~CController() {
 // Status: matching
 // Quality: stand-in (the scalar deleting destructor written out by hand as a virtual member; the class plainly has a virtual destructor)
 CController * CController::Destroy(BYTE flags) {
- this->~CController();
- if (flags & 1) operator delete(this);
- return this;
+	this->~CController();
+	if (flags & 1) operator delete(this);
+	return this;
 }
 
 // Address: 0x00164C20
@@ -558,18 +536,15 @@ CController * CController::Destroy(BYTE flags) {
 
 // Address: 0x00164FD0
 // Status: matching
-// The vtable 0x001E19E0 comes from the class defined at the top of this unit; its slots 3, 4
-// and 8 are members defined below.
 CController::CController(IUnknown * owner)
- : owner(owner), refCnt(1), manager(0), controllerCount(0) {
- if (this->owner != NULL) this->owner->AddRef();
- memset(this->name, 0, sizeof(this->name));
- _InterlockedIncrement(&g_inputObjectCount);
+	: owner(owner), refCnt(1), manager(0), controllerCount(0) {
+	if (this->owner != NULL) this->owner->AddRef();
+	memset(this->name, 0, sizeof(this->name));
+	_InterlockedIncrement(&g_inputObjectCount);
 }
 
 // Address: 0x00165090
 // Status: matching
-// Slot 8: adds an item (with a reference of its own) to the list at the back.
 HRESULT __stdcall CController::AddItem(CControllerItem * item) {
 	if (this->manager != 0) {
 		if (item != NULL) {
@@ -588,11 +563,8 @@ HRESULT __stdcall CController::AddItem(CControllerItem * item) {
 
 // Address: 0x00165130
 // Status: matching
-// One result and one return (the failures break out, the undo follows the loop): that puts source in edi after the
-// already-initialized test.
-// Slot 3, Initialize: takes the device source and the description of the controllers, makes
-// the devices (slot 6 of the source) and from them the items (slots 4 and 7/8 of the object);
-// any failure undoes it (slots 10 and 6 with NULL) and leaves the object uninitialized.
+// Finds the device of each group and makes the group's items. A group is left out when its device is missing or an
+// earlier group has it; any other failure undoes everything.
 HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * init) {
 	HRESULT hr;
 	if (this->manager != 0) {

@@ -1,9 +1,8 @@
 /* JSRF Decompilation: MUSASHI/EventFactory.cpp
-0x00179350-0x001797DF: the class factory of the events (vtable 0x001E40C4), the functions that make its two classes
-and the entry points.
+The class factory of the events and the library's entry points for them.
 
-Order. The creators are static and stand ahead of the class, CreateInstance and LockServer are inline below it: in the
-class body they would come out ahead of its scalar deleting destructor (docs/layout.md, "The front end's list").
+CreateInstance and LockServer are inline below the class: in its body they would come out ahead of its scalar deleting
+destructor (docs/layout.md, "The front end's list").
 */
 
 #include "fold_EventFactory.h"
@@ -13,7 +12,7 @@ class body they would come out ahead of its scalar deleting destructor (docs/lay
 
 extern const IID CLSID_MEvent;
 
-// The names the factory's class goes by; no code reads them.
+// No code reads these.
 // Address: 0x0022ED0C
 const char * g_eventProgIds[3] = { "MEvent", "MUSASHI.MEvent", "MUSASHI.MEvent.1" };
 
@@ -22,7 +21,6 @@ LONG g_eventLockCount = 0;
 
 // Address: 0x001794A0
 // Status: matching
-// Makes an event for the outer object.
 static HRESULT __stdcall CreateEventObject(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CMEvent * object = new CMEvent(outer);
@@ -38,7 +36,6 @@ static HRESULT __stdcall CreateEventObject(IUnknown * outer, IUnknown * * out) {
 
 // Address: 0x00179540
 // Status: matching
-// Makes an event group for the outer object.
 static HRESULT __stdcall CreateEventGroup(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CEventGroup * object = new CEventGroup(outer);
@@ -52,7 +49,6 @@ static HRESULT __stdcall CreateEventGroup(IUnknown * outer, IUnknown * * out) {
 	return E_INVALIDARG;
 }
 
-// The class factory of the events.
 class CMEventFactory : public IClassFactory {
 public:
 	CMEventFactory() : outer(NULL), refCnt(1) {}
@@ -102,7 +98,6 @@ private:
 
 // Address: 0x00179400
 // Status: matching
-// IUnknown and IID_CMEvent give an event, IID_CEventGroup a group.
 inline HRESULT __stdcall CMEventFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMEvent)) {
 		return CreateEventObject(outer, (IUnknown * *)out);
@@ -127,7 +122,7 @@ inline HRESULT __stdcall CMEventFactory::LockServer(BOOL lock) {
 
 // Address: 0x00179610
 // Status: matching
-// Hands out the class factory for its class id (DllGetClassObject).
+// The library's DllGetClassObject for the events.
 HRESULT __stdcall GetEventClassObject(REFCLSID clsid, REFIID riid, void * * out) {
 	if (IsSameIID(clsid, CLSID_MEvent)) {
 		CMEventFactory * factory = new CMEventFactory;
@@ -143,8 +138,7 @@ HRESULT __stdcall GetEventClassObject(REFCLSID clsid, REFIID riid, void * * out)
 
 // Address: 0x00179690
 // Status: matching
-// CoCreateInstance for the class: gets the factory, creates the object and asks it for the
-// interface.
+// CoCreateInstance for the events; the context is not used.
 HRESULT __stdcall CreateEventInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
 	HRESULT hr = GetEventClassObject(clsid, IID_IClassFactory, (void * *)&factory);
@@ -167,7 +161,6 @@ HRESULT __stdcall CreateEventInstance(REFCLSID clsid, IUnknown * outer, DWORD co
 
 // Address: 0x00179710
 // Status: matching
-// The entry point that makes an event and initializes it (slot 3); the event is released again when that fails.
 extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
@@ -189,7 +182,6 @@ extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEv
 
 // Address: 0x00179770
 // Status: matching
-// The same for an event group.
 extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {

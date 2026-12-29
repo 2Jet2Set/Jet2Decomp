@@ -1,7 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CDirectInput8.hpp
-Declarations for CDirectInput8.cpp (MUSASHI, 0x001667D0-0x00166C9F): the manager of the input
-wrapper, a DirectInput8 shaped object (vtable 0x001E21A0) that owns the four CGamepad objects
-of the gamepad ports. The class has virtual functions in slot order: the compiler emits its vtable.
+DirectInput over XInput, which the Xbox has in its place: the pads of the four ports are its devices (CGamepad).
 */
 
 #ifndef CDIRECTINPUT8_HPP
@@ -11,35 +9,28 @@ of the gamepad ports. The class has virtual functions in slot order: the compile
 
 extern BOOL g_initDevicesDone;
 
-// The manager has virtual functions in slot order, so the compiler emits the vtable 0x001E21A0 as
-// data with its relocations. Slots that share a body in the original (identical code folded)
-// are separate functions here, defined inline as the same code (each named for its slot): the
-// not-implemented stubs 0x001504B0 (one argument) and 0x001526D0 (three arguments) of other
-// objects, and the CGamepad's 0x00167CB0 and 0x00167CC0. AddRef is the shared library body
-// 0x00177FE0. The scalar deleting destructor 0x00166C80 is generated with the vtable and calls
-// the destructor 0x00166B50.
 struct CDirectInput8 : public IDirectInput8 {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out);              // 0x00 0x00166BA0 QueryInterface
-	virtual ULONG   __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // 0x04 0x00177FE0
-	virtual ULONG   __stdcall Release();                                            // 0x08 0x001667D0 Release
-	virtual HRESULT __stdcall CreateDevice(REFGUID rguid, IDirectInputDevice8 * * out, IUnknown * outer);    // 0x0C 0x00166940
-	virtual HRESULT __stdcall EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags);    // 0x10
-	virtual HRESULT __stdcall GetDeviceStatus(REFGUID rguidInstance) { return E_NOTIMPL; }                       // 0x14 (0x001504B0)
-	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD flags) { return E_NOTIMPL; }              // 0x18 (0x00167CB0)
-	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD version);                       // 0x1C 0x00166800
-	virtual HRESULT __stdcall FindDevice(REFGUID rguidClass, const char * name, GUID * instance) { return E_NOTIMPL; }     // 0x20 (0x001526D0)
-	virtual HRESULT __stdcall EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback, void * ref, DWORD flags);  // 0x24 0x00166B40 not implemented
-	virtual HRESULT __stdcall ConfigureDevices(void * callback, DICONFIGUREDEVICESPARAMS * params, DWORD flags, void * ref) { return E_NOTIMPL; }   // 0x28 (0x00167CC0)
-	virtual ~CDirectInput8();                                                             // 0x2C: 0x00166B50, scalar deleting destructor 0x00166C80
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out);
+	virtual ULONG   __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG   __stdcall Release();
+	virtual HRESULT __stdcall CreateDevice(REFGUID rguid, IDirectInputDevice8 * * out, IUnknown * outer);
+	virtual HRESULT __stdcall EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags);
+	virtual HRESULT __stdcall GetDeviceStatus(REFGUID rguidInstance) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD flags) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD version);
+	virtual HRESULT __stdcall FindDevice(REFGUID rguidClass, const char * name, GUID * instance) { return E_NOTIMPL; }
+	virtual HRESULT __stdcall EnumDevicesBySemantics(const char * userName, DIACTIONFORMAT * format, void * callback, void * ref, DWORD flags);
+	virtual HRESULT __stdcall ConfigureDevices(void * callback, DICONFIGUREDEVICESPARAMS * params, DWORD flags, void * ref) { return E_NOTIMPL; }
+	virtual ~CDirectInput8();
 
-	CDirectInput8(IUnknown * outer);                                              // 0x00166C30
+	CDirectInput8(IUnknown * outer);
 
-	IUnknown * outer;                 // 0x04 the object it was created from (AddRef'ed)
+	IUnknown * outer;                 // 0x04 the outer object
 	ULONG refCnt;                     // 0x08
-	DWORD version;                    // 0x0C the DirectInput version it was initialized with (0 before)
-	DWORD instance;                      // 0x10 the first argument of the initialization
-	DWORD unused_0x14;                   // 0x14 zeroed by the constructor
-	CGamepad * gamepads[4];      // 0x18 one per gamepad port
+	DWORD version;                    // 0x0C set by Initialize, 0 before
+	DWORD instance;                      // 0x10
+	DWORD unused_0x14;                   // 0x14
+	CGamepad * gamepads[4];      // 0x18 by port
 };
 
 #endif

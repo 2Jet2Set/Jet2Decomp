@@ -1,5 +1,6 @@
 /* JSRF Decompilation: MUSASHI/InputStateTables.cpp
-The object after Controller: the order the compiler emits Controller in ends there.
+The object after Controller: the order the compiler emits Controller in ends there. It has the last function of
+CController and the tables of the devices.
 */
 
 #include "Controller.hpp"
@@ -7,8 +8,7 @@ The object after Controller: the order the compiler emits Controller in ends the
 
 // Address: 0x001652E0
 // Status: matching
-// Slot 4: adds a device (with a reference of its own) to the vector of devices unless it is there
-// already (then 1).
+// S_FALSE when the device is there already.
 HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
 	if (this->manager != 0) {
 		if (device != NULL) {
@@ -26,10 +26,7 @@ HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
 	return CO_E_NOTINITIALIZED;
 }
 
-// The object tables and data formats of the devices (Initialize of the device object copies one): the
-// image has them behind the controller object's vtable, at the head of this object's read-only data.
-// The offsets of the axes in the state of a mouse and of a joystick (DIMOUSESTATE2 and
-// DIJOYSTATE2 start with lX, lY, lZ, lRx, lRy, lRz).
+// Where the tracker counts each place of a state (CInputDevice::PassStateToObjects), as offsets into its counters.
 // .rdata opens at 0x1C4160, a multiple of 32, with tables aligned to 8: one of its constants is aligned to 32.
 // Layout: stand-in (the alignment stands on this table, the first of its object's and on a multiple of 32; the image does not show which constant has it)
 extern __declspec(align(32)) const DWORD g_keyboardOffsets[256];

@@ -1,11 +1,9 @@
 // CompileFlags: /Ogityb1 /GF /Gy
 /* JSRF Decompilation: MUSASHI/CurveFactory.cpp
-MUSASHI, 0x0015F1F0-0x0015F38F: what makes and frees the curve objects: the two creators the game
-calls, the constructor of the cubic curve and both Release functions. See Curves.hpp.
+Makes the curves and lets go of them.
 
-The object is built without /GX. The constructors of the linear curve and of the cubic curve's
-base are in another object, and with /GX each creator guards its `new` against a constructor that
-throws, which the original does not.
+Built without /GX: with it each `new` here is guarded against a constructor that throws, as the constructors are in another
+object.
 */
 
 #include "fold_CurveFactory.h"
@@ -13,7 +11,6 @@ throws, which the original does not.
 
 // Address: 0x0015F1F0
 // Status: matching
-// Makes a linear curve over a table of keys (points, stride, count) and hands out its interface.
 HRESULT __stdcall MakeLinearCurve(void * points, UINT stride, UINT count, ICurve * * out) {
 	CLinearCurve * curve = new CLinearCurve;
 	if (curve != NULL) {
@@ -34,13 +31,11 @@ HRESULT __stdcall MakeLinearCurve(void * points, UINT stride, UINT count, ICurve
 
 // Address: 0x0015F280
 // Status: matching
-// Constructor of the cubic curve.
 CCubicCurve::CCubicCurve() {
 }
 
 // Address: 0x0015F2A0
 // Status: matching
-// Release of the linear curve: the last reference counts the curve out and deletes it.
 ULONG __stdcall CLinearCurve::Release() {
 	ULONG count = this->refCnt - 1;
 	this->refCnt = count;
@@ -54,7 +49,6 @@ ULONG __stdcall CLinearCurve::Release() {
 
 // Address: 0x0015F2D0
 // Status: matching
-// Makes a cubic curve over a table of keys and hands out its interface.
 HRESULT __stdcall MakeCubicCurve(void * points, UINT stride, UINT count, ICurve * * out) {
 	CCubicCurve * curve = new CCubicCurve;
 	if (curve != NULL) {
@@ -75,7 +69,6 @@ HRESULT __stdcall MakeCubicCurve(void * points, UINT stride, UINT count, ICurve 
 
 // Address: 0x0015F360
 // Status: matching
-// Release of the cubic curve: the last reference lets go of the shared weights and deletes it.
 ULONG __stdcall CCubicCurve::Release() {
 	ULONG count = this->refCnt - 1;
 	this->refCnt = count;

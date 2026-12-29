@@ -1,10 +1,5 @@
 /* JSRF Decompilation: MUSASHI/Event.hpp
-Declarations for Event.cpp (MUSASHI, 0x001797E0-0x00179A1B): the event object of the
-sound library, vtable 0x001E410C (9 slots), made by the entry point MakeEvent
-and constructed by CreateEventObject.
-
-The object wraps a Win32 event: slot 3 creates it, slot 4 hands the handle out, slot 5 waits
-for it, slots 6 and 7 set and reset it, the destructor closes it.
+An event of Windows as an object (MakeEvent makes one).
 */
 
 #ifndef EVENT_HPP
@@ -14,23 +9,22 @@ for it, slots 6 and 7 set and reset it, the destructor closes it.
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
-// HRESULT_FROM_WIN32 as the original's headers expand it (the error is read once per use).
 
-extern const IID IID_CMEvent;    // the interface id of the event object
-extern LONG g_eventObjectCount;          // the number of event objects alive (this class and the one of CEventGroup)
+extern const IID IID_CMEvent;
+extern LONG g_eventObjectCount;          // the events and event groups alive
 
 struct CMEvent {
-	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179900
-	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
-	virtual ULONG __stdcall Release() {                                         // shared body 0x00165570
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);
+	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
+	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
 			delete this;
 			return 0;
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall attachNewEvent(BOOL manualReset, BOOL initialState);   // 0x001797E0
-	virtual HRESULT __stdcall GetEvent(HANDLE * out) {                      // 0x00179A20 the handle (the code of CEventGroup's slot 4)
+	virtual HRESULT __stdcall attachNewEvent(BOOL manualReset, BOOL initialState);
+	virtual HRESULT __stdcall GetEvent(HANDLE * out) {
 		if (this->event != NULL) {
 			if (out != NULL) {
 				*out = this->event;
@@ -40,19 +34,19 @@ struct CMEvent {
 		}
 		return CO_E_NOTINITIALIZED;
 	}
-	virtual HRESULT __stdcall WaitForEvent(DWORD milliseconds);                 // 0x00179840 waits
-	virtual HRESULT __stdcall SignalEvent();                                   // 0x001798C0 sets the event
-	virtual HRESULT __stdcall ClearSignal();                                   // 0x001798E0 resets the event
-	virtual ~CMEvent();                                                   // 0x001799D0 scalar deleting destructor
+	virtual HRESULT __stdcall WaitForEvent(DWORD milliseconds);
+	virtual HRESULT __stdcall SignalEvent();
+	virtual HRESULT __stdcall ClearSignal();
+	virtual ~CMEvent();
 
-	CMEvent(IUnknown * outer);                                            // 0x00179990
+	CMEvent(IUnknown * outer);
 
 	IUnknown * outer;      // 0x04
 	ULONG refCnt;          // 0x08
 	HANDLE event;          // 0x0C
 };
 
-// Makes an object and its event; `outer` is the object that holds it, or NULL.
+// Makes an event; outer is the object that holds it, or NULL.
 extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer);
 
 #endif

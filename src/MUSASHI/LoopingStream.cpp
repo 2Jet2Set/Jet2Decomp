@@ -1,13 +1,5 @@
 /* JSRF Decompilation: MUSASHI/LoopingStream.cpp
-MUSASHI, object from 0x001772C0: the looping stream CLoopingStream (vtable 0x001E3FE4) of the
-sound library, see LoopingStream.hpp. This file holds the part of the object up to 0x00177DAF:
-the slots 3 to 11, the helper that reads without looping, the QueryInterface, the node and the
-_Incsize of its list of ranges, the destructor body 0x00177B80, the constructor 0x00177C40 and
-the scalar deleting destructor 0x00177CE0. The slots 12 and 13 (0x00177DB0, 0x00177E40) follow
-and end the object at 0x00177FDF: 0x00177FE0 is the shared AddRef body (the slot 1 of every
-class of the library, defined inline in the classes), which the linker kept once, and is not
-claimed here.
-
+A file's stream that loops, CLoopingStream (LoopingStream.hpp).
 */
 
 #include "fold_LoopingStream.h"
@@ -15,9 +7,6 @@ claimed here.
 
 // Address: 0x001772C0
 // Status: matching
-// Slot 3: makes the windowed stream (no outer object) and opens it with the path. The stream
-// that is already open counts as success. A failure drops the stream again. The unwind
-// handler is at 0x0018AABB.
 HRESULT __stdcall CLoopingStream::Open(const char * path) {
 	HRESULT hr;
 	if (this->inner != NULL) {
@@ -42,7 +31,6 @@ HRESULT __stdcall CLoopingStream::Open(const char * path) {
 
 // Address: 0x001773A0
 // Status: matching
-// Slot 5: forwards to the windowed stream.
 HRESULT __stdcall CLoopingStream::Seek(int offset, DWORD origin) {
 	if (this->inner != NULL) {
 		return this->inner->Seek(offset, origin);
@@ -52,7 +40,6 @@ HRESULT __stdcall CLoopingStream::Seek(int offset, DWORD origin) {
 
 // Address: 0x001773C0
 // Status: matching
-// Slot 6: forwards to the windowed stream.
 HRESULT __stdcall CLoopingStream::GetPosition(ULONGLONG * position) {
 	if (this->inner != NULL) {
 		return this->inner->GetPosition(position);
@@ -62,7 +49,6 @@ HRESULT __stdcall CLoopingStream::GetPosition(ULONGLONG * position) {
 
 // Address: 0x001773E0
 // Status: matching
-// Slot 7: forwards to the windowed stream.
 HRESULT __stdcall CLoopingStream::GetLength(ULONGLONG * length) {
 	if (this->inner != NULL) {
 		return this->inner->GetLength(length);
@@ -72,7 +58,6 @@ HRESULT __stdcall CLoopingStream::GetLength(ULONGLONG * length) {
 
 // Address: 0x00177400
 // Status: matching
-// Slot 8: forwards to the windowed stream.
 HRESULT __stdcall CLoopingStream::GetName(char * name, DWORD size) {
 	if (this->inner != NULL) {
 		return this->inner->GetName(name, size);
@@ -82,9 +67,7 @@ HRESULT __stdcall CLoopingStream::GetName(char * name, DWORD size) {
 
 // Address: 0x00177420
 // Status: matching
-// Slot 10: sets the description. A description of size 0x10 (the window) goes to the windowed
-// stream as it is; one of size 0x28 sets the loop members of this stream for the flags that
-// are set and hands the window part on.
+// Takes WindowParams, which are for the window alone, or StreamParams.
 HRESULT __stdcall CLoopingStream::SetParams(StreamParams * params) {
 	if (this->inner != NULL) {
 		if (params != NULL) {
@@ -125,8 +108,7 @@ HRESULT __stdcall CLoopingStream::SetParams(StreamParams * params) {
 
 // Address: 0x001774F0
 // Status: matching
-// Slot 11: gets the description (see slot 10). The window comes from the windowed stream; a
-// loop end of 0 is reported as the window end.
+// As SetParams. A loop end of 0 is given as the end of the window.
 HRESULT __stdcall CLoopingStream::GetParams(StreamParams * params) {
 	HRESULT hr;
 	if (this->inner != NULL) {
@@ -177,7 +159,6 @@ HRESULT __stdcall CLoopingStream::GetParams(StreamParams * params) {
 
 // Address: 0x001775E0
 // Status: matching
-// Slot 9: forwards to the windowed stream.
 HRESULT __stdcall CLoopingStream::SetLength(ULONGLONG * length) {
 	if (this->inner != NULL) {
 		return this->inner->SetLength(length);
@@ -187,7 +168,6 @@ HRESULT __stdcall CLoopingStream::SetLength(ULONGLONG * length) {
 
 // Address: 0x00177600
 // Status: matching
-// Answers IUnknown and its own interface id, anything else goes to the outer object.
 HRESULT __stdcall CLoopingStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
 	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CLoopingStream)) {
@@ -205,14 +185,8 @@ HRESULT __stdcall CLoopingStream::QueryInterface(REFIID riid, void * * ppvObject
 
 // Address: 0x00177690
 // Status: matching
-// The range end is a conditional
-// expression (the nonzero end is the fall-through), the clamps are written `position < start ?
-// start : position` and `readEnd > end ? end : readEnd` (the order of the 64 bit jumps follows
-// the comparison), and the fill adds the rest to the count (`got += rest`, not `got = size`).
-// Reads without looping: the read of the windowed stream, then every range of the list that
-// overlaps the bytes read is overwritten with its value (a range that ends at 0 ends at the
-// window end), and with flag 0x10 the bytes that could not be read are filled with the silence
-// byte (the count read is then the count asked for).
+// Reads from the window, overwrites what lies in one of the ranges with the range's byte, and with XMO_FILL fills what
+// is missing with silence.
 HRESULT __stdcall CLoopingStream::ReadWithoutLoop(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	HRESULT hr;
 	if (this->inner != NULL) {
@@ -258,20 +232,9 @@ HRESULT __stdcall CLoopingStream::ReadWithoutLoop(void * buffer, DWORD size, DWO
 
 // Address: 0x00177870
 // Status: matching
-// One result and one return: any return inside the wrapped-stream test pushes ebx at entry
-// (the original pushes it after the test). A failed position read goes to the loop condition
-// (nested `if (hr >= 0)`, not `break`), which puts the condition after the return. The pad test
-// and the else arms are in the original's order (`offset + pad <= size` first, the loop end as
-// a conditional expression, chunk before more), `loopEnd >= position` orders the 64 bit jumps,
-// and the final fill adds the rest (`offset += left`).
-// Slot 4: reads. Flag 8 rewinds first. Without flag 4 it is the plain read above. With flag 4
-// the read loops: a read that would pass the loop end (the loop end, or the window end for 0) is
-// cut there and, after the loop count was raised and the stream sought to the loop start, goes
-// on with the rest of the buffer, until the maximum of loops is reached (-1 never). Reads that
-// are not a multiple of 0x800 bytes at a position that is not a multiple of 0x20 lose flag 2.
-// After a read the position is padded with the silence byte to the block alignment; if the pad
-// does not fit into the buffer the result is 0x8007046C. Flag 0x40 fills the rest of the buffer
-// with the silence byte after a loop and stops.
+// Reads, and with XMO_LOOP goes back to loopStart at the end of the loop until loopCount is reached. XMO_REWIND starts
+// from 0, XMO_ONE_LOOP fills the rest with silence after one loop. Every read is padded with silence to blockAlign; a pad
+// that does not fit is an error. A read that is not one of whole sectors can't be direct.
 HRESULT __stdcall CLoopingStream::Read(void * buffer, DWORD size, DWORD * done, DWORD flags) {
 	HRESULT hr;
 	if (this->inner != NULL) {
@@ -383,8 +346,6 @@ CLoopingStream::CLoopingStream(IUnknown * outer)
 
 // Address: 0x00177B80
 // Status: matching
-// Removes the ranges, releases the wrapped stream and the outer object; the list goes with the
-// members.
 CLoopingStream::~CLoopingStream() {
 	this->ranges.clear();
 	if (this->inner != NULL) {
@@ -400,7 +361,6 @@ CLoopingStream::~CLoopingStream() {
 
 // Address: 0x00177CE0
 // Status: matching
-// CLoopingStream::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00177D00
 // Status: matching
@@ -408,8 +368,7 @@ CLoopingStream::~CLoopingStream() {
 
 // Address: 0x00177DB0
 // Status: matching
-// Slot 12: appends a range (copied) to the list; a range that ends at 0 is first given the end
-// of the window. No range, or no wrapped stream, fails.
+// A range that ends at 0 goes to the end of the stream.
 HRESULT __stdcall CLoopingStream::AddRange(FillRange * range) {
 	if (this->inner != NULL) {
 		if (range != NULL) {
@@ -428,14 +387,8 @@ HRESULT __stdcall CLoopingStream::AddRange(FillRange * range) {
 // Address: 0x00177E40
 // Status: matching
 // Quality: stand-in (the node's start is saved in a union local only to keep a register live)
-// The node's start is saved in a union by QuadPart and copied whole into the node's end. Without
-// the saved start the list's iterator takes another register; with struct copies of the ranges
-// the arguments of the node allocator are in another order.
-// Slot 13: removes a range from the list. No range empties the list (and fails). Every stored
-// range that the removed one covers goes; one that covers it (from inside, on both sides) is
-// cut at its start and the rest, a node from its old end to the removed end, is linked in
-// before it (the original stores the start of the range as its new end there and keeps going
-// from the new node); one that overlaps on a side is trimmed on that side.
+// Takes the range out of the ranges that are read as another byte, NULL all of them (and fails). An original defect: a
+// range inside a stored one leaves nothing of it, its two ends are taken for each other.
 HRESULT __stdcall CLoopingStream::RemoveRange(FillRange * range) {
 	if (this->inner != NULL) {
 		if (range != NULL) {
