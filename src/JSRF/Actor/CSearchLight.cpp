@@ -292,9 +292,9 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		RotateZ(this->angles.z);
 		this->models[4]->Draw(this->animations[2], this->glowFrame);
 		LoadMatrix(this->matrix);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		this->models[2]->Draw(0, 0);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		break;
 	}
 }
@@ -353,9 +353,9 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 			return;
 		}
 		LoadMatrix(this->matrix);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		this->models[2]->Draw(0, 0);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		break;
 	}
 }

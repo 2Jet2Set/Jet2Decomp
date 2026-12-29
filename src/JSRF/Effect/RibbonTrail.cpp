@@ -78,7 +78,7 @@ CRibbonTrail::CRibbonTrail(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->liveCount = 0;
 	this->dyingCount = 0;
 	this->enabled = TRUE;
-	g_pMGameGLInterface->CreateBuffers(0x142, this->param.maxPoints * 2, 0, 0, &this->buffer);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, this->param.maxPoints * 2, 0, 0, &this->buffer);
 }
 
 // Address: 0x00014700
@@ -263,12 +263,12 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->param.texKey));
 		}
 		PushIdentityMatrix();
-		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawTriangleStrip(i * 2 - 2);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		PopMatrix();
 	}
 }

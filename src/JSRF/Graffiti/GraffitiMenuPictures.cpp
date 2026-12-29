@@ -129,7 +129,7 @@ void CGraffitiMenu::CapturePicture(int index) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			g_pMGameGLInterface->SetAddressMode(0, 0);
 			this->DrawEditorPicture();
 			if (g_texIndexPerStage[0] != -1) {
@@ -432,7 +432,7 @@ void CGraffitiMenu::RenderPicture(int index) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);
 			if (this->tags[0].selected[index] >= 500) {
 				this->DrawTagQuad(index, this->tags[0].selected[index] - 500, 0);
@@ -474,7 +474,7 @@ void CGraffitiMenu::RenderPictureUnlit(int index) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			this->DrawPictureBackground(index);
 			if (this->tags[0].selected[index] >= 500) {
 				this->DrawTagQuad(index, this->tags[0].selected[index] - 500, 0);

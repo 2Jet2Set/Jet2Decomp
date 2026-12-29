@@ -63,13 +63,13 @@ void CHomingTrail::DrawListDefault(unsigned phase) {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->texture);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->texture));
 		}
-		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		g_pMGameGLInterface->SetCullMode(0);
 		for (int i = 0; i < 8; i++) {
 			this->strips[i]->DrawStrip();
 		}
 		g_pMGameGLInterface->SetCullMode(1);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	}
 }
 
@@ -118,7 +118,7 @@ CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction
 		this->queries[i].mask2 = 0x400;
 		this->queries[i].results = NULL;
 	}
-	g_pMGameGLInterface->CreateBuffers(0x142, 0x4B0, 0, 0, &this->buffer);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x4B0, 0, 0, &this->buffer);
 	float inverse[4];
 	vNegate((D3DVECTOR *)inverse, direction);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);

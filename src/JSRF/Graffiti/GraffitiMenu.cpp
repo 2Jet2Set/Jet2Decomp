@@ -79,7 +79,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		g_textureOps[0] = 2;
 		g_pMGameGLInterface->setTextureOps(0, 2);
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 }
 
 // Address: 0x00227718

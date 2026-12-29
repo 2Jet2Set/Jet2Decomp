@@ -344,15 +344,15 @@ void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 					all.bottom = -1;
 					g_pMGameGLInterface->DrawScreenQuad(&all);
 					g_pMGameGLInterface->setStencilEnable(TRUE);
-					g_pMGameGLInterface->setStencilSettings(0, 0x207, 1);
+					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_ZERO, D3DCMP_ALWAYS, 1);
 				} else {
 					g_pMGameGLInterface->DrawScreenQuad(NULL);
-					g_pMGameGLInterface->clear(2);
+					g_pMGameGLInterface->clear(D3DCLEAR_STENCIL);
 				}
 			} else {
 				g_pMGameGLInterface->DrawScreenQuad(NULL);
 				g_pMGameGLInterface->setStencilEnable(FALSE);
-				g_pMGameGLInterface->setStencilSettings(0x1e00, 0x200, 1);
+				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_KEEP, D3DCMP_NEVER, 1);
 			}
 		} else {
 			if (g_lighting != TRUE) {
@@ -813,7 +813,7 @@ void CActMan::drawCameras() {
 
 	// Phase 4: the sorted cameras, with fog off
 	if (nSorted > 0) {
-		g_pMGameGLInterface->clear(3);
+		g_pMGameGLInterface->clear(D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL);
 		BOOL bFog = g_fogEnable;
 		if (g_fogEnable != FALSE) {
 			g_fogEnable = FALSE;

@@ -369,7 +369,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 			g_alphaBlendEnabled = 1;
 			g_pMGameGLInterface->setAlphaBlendEnabled(1);
 		}
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		for (int sheet = 0; sheet < 2; sheet++) {
 			const FontSheet * font = &g_fontSheets[sheet];
 			for (int page = 0; page < font->pages; page++) {

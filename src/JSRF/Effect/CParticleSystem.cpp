@@ -443,12 +443,12 @@ void CParticleSystem::Allocate() {
 	memset(this->previousRadii, 0, this->params.count * sizeof(float));
 	switch (this->params.kind) {
 	case 0:
-		g_pMGameGLInterface->CreateBuffers(0x42, this->params.count, 0, 0, &this->vertexBuffer);
+		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE, this->params.count, 0, 0, &this->vertexBuffer);
 		this->points = (PointVertex *)operator new(this->params.count * sizeof(PointVertex));
 		memset(this->points, 0, this->params.count * sizeof(PointVertex));
 		break;
 	case 1:
-		g_pMGameGLInterface->CreateBuffers(0x142, this->params.count * 6, 0, 0, &this->vertexBuffer);
+		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, this->params.count * 6, 0, 0, &this->vertexBuffer);
 		this->triangleVertices = (TriangleVertex *)operator new(this->params.count * 6 * sizeof(TriangleVertex));
 		memset(this->triangleVertices, 0, this->params.count * 6 * sizeof(TriangleVertex));
 		break;
@@ -1904,7 +1904,7 @@ void CParticleSystem::DrawPointSprites() {
 				}
 			}
 		}
-		this->vertexBuffer->LockVertices((BYTE * *)&data, 0x20);
+		this->vertexBuffer->LockVertices((BYTE * *)&data, D3DLOCK_NOOVERWRITE);
 		memcpy(data, this->points, n * sizeof(PointVertex));
 		this->vertexBuffer->UnlockVertices();
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->params.textureKey)) {
@@ -2200,7 +2200,7 @@ void CParticleSystem::DrawTriangles() {
 		}
 		PopMatrix();
 		float * data;
-		this->vertexBuffer->LockVertices((BYTE * *)&data, 0x20);
+		this->vertexBuffer->LockVertices((BYTE * *)&data, D3DLOCK_NOOVERWRITE);
 		memcpy(data, this->triangleVertices, n * 6 * sizeof(TriangleVertex));
 		this->vertexBuffer->UnlockVertices();
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->params.textureKey)) {
@@ -2471,7 +2471,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	}
 	PopMatrix();
 	g_pMGameGLInterface->SetDepthWriteEnable(TRUE);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	if (g_fogEnable != this->savedFogEnable) {
 		g_fogEnable = this->savedFogEnable;
 		g_pMGameGLInterface->setFogEnable(this->savedFogEnable);
@@ -2668,7 +2668,11 @@ static inline void freeParticle(Particle * particle) {
 
 extern const UINT g_blendFactors[3][2];
 // Address: 0x001CAF90
-const UINT g_blendFactors[3][2] = { { 0x302, 0x303 }, { 0x302, 1 }, { 0x306, 0 } };
+const UINT g_blendFactors[3][2] = {
+	{ D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA },
+	{ D3DBLEND_SRCALPHA, D3DBLEND_ONE },
+	{ D3DBLEND_DESTCOLOR, D3DBLEND_ZERO }
+};
 
 // Address: 0x001CAFA8
 const QuadCorner g_unitQuad[4] = {

@@ -397,10 +397,10 @@ void CHayashi::Draw(unsigned phase) {
 		this->models[this->index3]->DrawAt(this->models[0]);
 		PopMatrix();
 		if (this->visibility == 2 || this->visibility == 1) {
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->models[12]->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}
@@ -463,10 +463,10 @@ void CHayashi::DrawFreezeCam(unsigned phase) {
 		this->models[this->index3]->DrawAt(this->models[0]);
 		PopMatrix();
 		if (this->visibility == 2 || this->visibility == 1) {
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->models[12]->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}

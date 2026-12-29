@@ -83,25 +83,25 @@ void CRifleShot::OnHit() {
 
 void CHayashiShot::DrawModel() {
 	g_pMGameGLInterface->SetCullMode(0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	this->model->Draw(0, 0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetCullMode(1);
 }
 
 void CTankShell::DrawModel() {
 	g_pMGameGLInterface->SetCullMode(0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	this->model->Draw(0, 0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetCullMode(1);
 }
 
 void CHeliShot::DrawModel() {
 	g_pMGameGLInterface->SetCullMode(0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	this->model->Draw(0, 0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetCullMode(1);
 }
 
@@ -204,9 +204,9 @@ CRifleShot::CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVEC
 // draws the model with the additive blend.
 inline void CRifleShot::DrawModel() {
 	g_pMGameGLInterface->SetCullMode(0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	this->model->Draw(0, 0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetCullMode(1);
 }
 

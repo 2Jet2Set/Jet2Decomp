@@ -428,8 +428,8 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 2; j++) {
 			this->handles[i][j] = -1;
@@ -614,7 +614,7 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		for (UINT i = 0; i < 2; i++) {
 			if (this->counts[i] > 1) {
 				this->buffers[i]->SelectVertexShader();
@@ -656,7 +656,7 @@ CFadingRibbon::CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
 	this->framesLeft = 0x168;
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
 // CFadingRibbon::`scalar_deleting_destructor', generated with the vtable.
@@ -696,8 +696,8 @@ CWallrideRibbon::CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[0]);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffers[1]);
 	for (int i = 0; i < 2; i++) {
 		for (int j = 0; j < 2; j++) {
 			this->handles[i][j] = -1;
@@ -860,7 +860,7 @@ void CWallrideRibbon::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		g_pMGameGLInterface->setMaterial(7);
 		for (UINT i = 0; i < 2; i++) {
 			if (this->counts[i] > 1) {
@@ -890,7 +890,7 @@ CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, 
 		this->alphas[i][1] = source->alphas[side][i][1];
 	}
 	this->framesLeft = 0x168;
-	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
+	g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
 // CFadingWallrideRibbon::`scalar_deleting_destructor', generated with the vtable.
@@ -975,7 +975,7 @@ inline void CFadingRibbon::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawTriangleStrip(this->count * 2 - 2);
@@ -1048,7 +1048,7 @@ inline void CFadingWallrideRibbon::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawTriangleStrip(this->count * 2 - 2);

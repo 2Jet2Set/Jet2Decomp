@@ -17,7 +17,7 @@ and the scalar deleting destructor 0x00139B30 follow).
 // The five choices (0x4C-0x5C, adjacent words) and the four players are cleared by loops: VC7 unrolls them
 // completely, each through a fresh zero register (xor edx,edx / xor eax,eax), where single stores reuse the
 // zero kept in edi.
-// Sets up the page: the lighting of the 2D pass, the blend (0x302, 0x303), the buttons, the sprite and its
+// Sets up the page: the lighting of the 2D pass, the blend, the buttons, the sprite and its
 // motion from the garage file (type 0x12).
 CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
@@ -40,7 +40,7 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 		g_textureOps[0] = 2;
 		g_pMGameGLInterface->setTextureOps(0, 2);
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	this->pulseRate = 1.0f;
 	this->pulse = 0.0f;
 	this->colour[3] = 100;

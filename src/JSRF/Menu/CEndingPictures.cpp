@@ -244,7 +244,7 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 		g_textureOps[0] = 2;
 		g_pMGameGLInterface->setTextureOps(0, 2);
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	for (UINT i = 0; i < 10; i++) {
 		if (this->pictureY[i] > -1100.0f && this->pictureY[i] < 490.0f) {
 			this->DrawImageHalf(i, 64.0f, this->pictureY[i], ((UINT)(BYTE)(int)this->pictureAlpha << 24) | 0xFFFFFF);

@@ -135,14 +135,14 @@ void CRobo::Draw(unsigned phase) {
 	}
 	case 0xD:
 		if (!(this->owner->flags & 0x2000000)) {
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(0);
 			LoadMatrix((float *)this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case 0xC:
@@ -185,14 +185,14 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 	}
 	case 0xD:
 		if (!(this->owner->flags & 0x2000000)) {
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(0);
 			LoadMatrix((float *)this->model->matrices);
 			this->models[4]->Draw(this->animations[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	case 0xC:

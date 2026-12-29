@@ -163,7 +163,7 @@ void CLogoScreen::DrawListDefault(unsigned phase) {
 		texKey = this->legalTexKey;
 	}
 	g_pMGameGLInterface->setClearColour(g_logoBgColours[logoIndex]);
-	g_pMGameGLInterface->clear(0xF0);
+	g_pMGameGLInterface->clear(D3DCLEAR_TARGET);
 	this->quads->SetDepth(2.0f, 1.0f);
 	this->quads->AppendQuads(logoBuf, 1, 0);
 	if (g_lighting) {

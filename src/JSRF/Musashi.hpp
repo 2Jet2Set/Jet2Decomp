@@ -270,8 +270,7 @@ int __cdecl MakeEventEffect(struct ParticleParams * settings, D3DVECTOR * positi
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);
 
-// The pairs of blend factors DrawListDefault picks from by params.blendMode
-// (source, destination): (0x302, 0x303), (0x302, 1), (0x306, 0)
+// The pairs of blend factors (source, destination) DrawListDefault picks from by params.blendMode
 extern const UINT g_blendFactors[3][2];
 
 // The buffer of quads the action 0xE8 makes in its constructor and releases in its destructor

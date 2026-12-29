@@ -295,7 +295,7 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 					}
 					model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 					if (blend > 0) {
-						g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+						g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 						if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
 							g_fogEnable = fogEnable;
 							g_pMGameGLInterface->setFogEnable(fogEnable);
@@ -565,7 +565,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 				model->entryList->DrawEntryRange(mesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				if (mode == 0 && blend > 0) {
-					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+					g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 					if ((blend == 2 || blend == 5) && g_fogEnable != fogEnable) {
 						g_fogEnable = fogEnable;
 						g_pMGameGLInterface->setFogEnable(fogEnable);
@@ -591,7 +591,15 @@ static void NoMeshFunction(CModel * model, ModelMesh * mesh) {
 const DWORD g_materialTextureOps[14] = { 1, 1, 3, 5, 2, 4, 6, 0, 1, 2, 3, 4, 5, 6 };
 
 // Address: 0x001CAEF8
-const DWORD g_materialBlendFactors[7][2] = { { 0x302, 0x303 }, { 0x300, 0 }, { 0x300, 1 }, { 0x300, 0x306 }, { 0x302, 0x303 }, { 0x302, 1 }, { 0x302, 0x304 } };
+const DWORD g_materialBlendFactors[7][2] = {
+	{ D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA },
+	{ D3DBLEND_SRCCOLOR, D3DBLEND_ZERO },
+	{ D3DBLEND_SRCCOLOR, D3DBLEND_ONE },
+	{ D3DBLEND_SRCCOLOR, D3DBLEND_DESTCOLOR },
+	{ D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA },
+	{ D3DBLEND_SRCALPHA, D3DBLEND_ONE },
+	{ D3DBLEND_SRCALPHA, D3DBLEND_DESTALPHA }
+};
 
 // Address: 0x001CAF30
 const DWORD g_materialAnimPeriods[16] = { 1, 2, 4, 8, 0xf, 0x1e, 0x3c, 0x5a, 0x78, 0xb4, 0xd2, 0xf0, 0x258, 0xe10, 0x8ca0, 0x34bc0 };

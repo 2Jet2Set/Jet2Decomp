@@ -95,7 +95,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 		case 0xD: {
 			float frame = this->frame;
 			this->model->alphaOverride = this->alpha;
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			for (UINT i = 1; i < this->count; i++) {
 				D3DVECTOR mid = this->points[i];
 				D3DVECTOR diff;
@@ -111,7 +111,7 @@ void CRibbon::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				AdvanceMotionFrame(this->animation, &frame, 0.5f, FALSE);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			break;
 		}
 		}
@@ -134,7 +134,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 		case 0xD: {
 			float frame = this->frame;
 			this->model->alphaOverride = this->alpha;
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			for (UINT i = 1; i < this->count; i++) {
 				D3DVECTOR mid = this->points[i];
 				D3DVECTOR diff;
@@ -150,7 +150,7 @@ void CRibbon::DrawListFreezeCam(unsigned phase) {
 				PopMatrix();
 				AdvanceMotionFrame(this->animation, &frame, 0.5f, FALSE);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 			break;
 		}

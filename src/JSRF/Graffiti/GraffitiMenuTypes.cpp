@@ -1189,7 +1189,7 @@ void CGraffitiCreator::DrawScene() {
 			g_textureOps[1] = 0;
 			g_pMGameGLInterface->setTextureOps(1, 0);
 		}
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		g_pMGameGLInterface->setRenderTargetFromArray(-1);
 		g_pMGameGLInterface->setViewport(NULL);
 		float x = 0.0f;
@@ -1717,7 +1717,7 @@ void CGraffitiCreator::RenderPaintPage() {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
 			menu->DrawLayer();
@@ -1764,7 +1764,7 @@ void CGraffitiCreator::RenderLetteringPage() {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
 			menu->DrawLayer();

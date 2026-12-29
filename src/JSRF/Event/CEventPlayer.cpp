@@ -1014,9 +1014,9 @@ void CEventPlayer::DrawShadow() {
 	}
 	PushMatrix();
 	RotateY(angle);
-	g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 	object->Draw(0, 0);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	PopMatrix();
 }
 
@@ -1236,14 +1236,14 @@ void CEventPlayer::DrawRobo(int entity, int phase, Motion * animation, float fra
 		break;
 	case 13:
 		object->SetShaderConstants();
-		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 		data->parts[kind][2]->DrawAt(object);
 		g_pMGameGLInterface->SetCullMode(0);
 		object->Animate(animation, frame);
 		LoadMatrix(object->matrices->m);
 		data->parts[kind][4]->Draw(file->animations[19], actor->effectFrame);
 		g_pMGameGLInterface->SetCullMode(1);
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		break;
 	case 15:
 	case 16:
@@ -1278,7 +1278,7 @@ void CEventPlayer::DrawRoboWreck(int entity, int phase, Motion * animation, floa
 		} else {
 			object->Draw(0, 0);
 		}
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		object->SetShaderConstants();
 		data->parts[kind][0]->DrawAt(object);
 	}
@@ -1404,7 +1404,7 @@ void CEventPlayer::DrawAkumu(int entity, int phase, Motion * animation, float fr
 		actor->firstGrid->DrawModel();
 		actor->secondGrid->DrawModel();
 		PushMatrix();
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		PushMatrix();
 		LoadMatrix(this->matrix);
 		TranslateCoord(g_lastStagePosition);
@@ -1449,12 +1449,12 @@ void CEventPlayer::DrawPatcar(int entity, int phase, Motion * animation, float f
 		if (file != NULL) {
 			CModel * effect = file->models[2];
 			g_pMGameGLInterface->SetCullMode(0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[4], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}
@@ -1492,12 +1492,12 @@ void CEventPlayer::DrawGosousha(int entity, int phase, Motion * animation, float
 		if (file != NULL) {
 			CModel * effect = file->models[3];
 			g_pMGameGLInterface->SetCullMode(0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[1], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}
 }
@@ -1521,12 +1521,12 @@ void CEventPlayer::DrawSearchLight(int entity, int phase, Motion * animation, fl
 		if (file != NULL) {
 			CModel * effect = file->models[4];
 			g_pMGameGLInterface->SetCullMode(0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			object->Animate(animation, frame);
 			LoadMatrix(object->matrices->m);
 			effect->Draw(file->animations[2], actor->effectFrame);
 			g_pMGameGLInterface->SetCullMode(1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}
 }
@@ -1644,14 +1644,14 @@ void CEventPlayer::DrawActor(int entity, int phase) {
 	if (data->isLoaded[kind] != 0) {
 		if (phase == 8 || phase == 0xD) {
 			if (data->drawMode[kind] == 3) {
-				g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			} else {
-				g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 		}
 		(this->*g_drawMovers[actor->mover])(entity, phase, animation, actor->motionFrame);
 		if (phase == 8 || phase == 0xD) {
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 	}
 }

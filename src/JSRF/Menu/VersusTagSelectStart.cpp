@@ -41,7 +41,7 @@ CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		g_textureOps[0] = 2;
 		g_pMGameGLInterface->setTextureOps(0, 2);
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	this->pulseAlpha = 100;
 	this->pulseRed = 100;
 	this->pulseGreen = 100;

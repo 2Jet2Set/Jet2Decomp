@@ -263,9 +263,9 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
 			RotateY(g_missionPlayer->lightAngle);
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}
@@ -313,9 +313,9 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
 			RotateY(g_missionPlayer->lightAngle);
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}

@@ -126,10 +126,10 @@ void CMusashi::CreateShaders() {
 		}
 	}
 	for (j = 0; j < 9; j++) {
-		g_pMGameGLInterface->CreateVertexShader(0x112, (DWORD *)g_plainPrograms[j], 1, &this->plainShaders[j]);
+		g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, (DWORD *)g_plainPrograms[j], 1, &this->plainShaders[j]);
 	}
 	g_pMGameGLInterface->CreateVertexShader(0x1206, g_batchProgram, 1, &this->batchShader);
-	g_pMGameGLInterface->CreateVertexShader(0x112, g_shockRingProgram, 1, &this->shockRingShader);
+	g_pMGameGLInterface->CreateVertexShader(D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_TEX1, g_shockRingProgram, 1, &this->shockRingShader);
 	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram0, 1, &this->pixelShaders[0]);
 	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram1, 1, &this->pixelShaders[1]);
 	g_pMGameGLInterface->CreatePixelShader((DWORD *)g_pixelProgram2, 1, &this->pixelShaders[2]);

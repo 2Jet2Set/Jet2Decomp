@@ -60,7 +60,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 		g_textureOps[1] = 0;
 		g_pMGameGLInterface->setTextureOps(1, 0);
 	}
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	if (g_cursorPulseRising == FALSE) {
 		g_cursorPulseLevel -= 8;
 		if (g_cursorPulseLevel <= 0x60) {

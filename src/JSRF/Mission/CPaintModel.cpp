@@ -369,7 +369,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 				pixel->DeselectPixelShader();
 			}
 			if (mode == 0 && blend > 0) {
-				g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 			vertex->ClearShaderHandle();
 		}
@@ -790,7 +790,7 @@ void CLayeredModel::DrawPartsByMaterial(ModelMatrix * matrices, CModel * other) 
 				pixel->DeselectPixelShader();
 			}
 			if (mode == 0 && blend > 0) {
-				g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 			vertex->ClearShaderHandle();
 		}

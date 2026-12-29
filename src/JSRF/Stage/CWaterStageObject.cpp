@@ -142,7 +142,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			desc.indices = indices;
 			desc.indexCount = 6;
 			g_drawFactory->CreateEntryList(1, 0, &this->reflectionEntries);
-			this->reflectionEntry = this->reflectionEntries->MakeEntryFromMesh(0x142, &desc, 0);
+			this->reflectionEntry = this->reflectionEntries->MakeEntryFromMesh(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, &desc, 0);
 		}
 		if (g_waterRecord.kind == 1) {
 			this->boxCount = g_waterRecord.boxCount;
@@ -356,7 +356,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 				g_pMGameGLInterface->setLighting(FALSE);
 			}
 			g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			PushMatrix();
 			TranslateCoord(&this->reflectionPosition.x);
 			this->reflectionEntries->DrawBufferEntry(this->reflectionEntry);
@@ -365,7 +365,7 @@ void CWaterStageObject::DrawListDefault(unsigned phase) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			g_pMGameGLInterface->SetAddressMode(0, TRUE);
 		}
 		break;

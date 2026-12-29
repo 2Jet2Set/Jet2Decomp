@@ -74,17 +74,17 @@ void CLightBeams::Draw(unsigned phase) {
 		g_pMGameGLInterface->SetDepthWriteEnable(0);
 		while (node != NULL) {
 			if ((node->flags & 0x1002000) == 0) {
-				g_pMGameGLInterface->clear(2);
-				g_pMGameGLInterface->SetBlendFunc(0, 1);
-				g_pMGameGLInterface->SetDepthFunc(0x206);
+				g_pMGameGLInterface->clear(D3DCLEAR_STENCIL);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_ZERO, D3DBLEND_ONE);
+				g_pMGameGLInterface->SetDepthFunc(D3DCMP_GREATEREQUAL);
 				PushMatrix();
 				LoadMatrix(node->matrix);
 				ScaleZ(node->length);
 				g_pMGameGLInterface->SetCullMode(2);
-				g_pMGameGLInterface->setStencilSettings(0x1E02, 0x207, 1);
+				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_ALWAYS, 1);
 				node->models[3]->Draw(0, 0);
 				g_pMGameGLInterface->SetCullMode(1);
-				g_pMGameGLInterface->setStencilSettings(0x1E03, 0x207, 1);
+				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_ALWAYS, 1);
 				node->models[3]->Draw(0, 0);
 				PopMatrix();
 				if (node->state == 2) {
@@ -92,15 +92,15 @@ void CLightBeams::Draw(unsigned phase) {
 					g_lightStack.SetPart(&light);
 					g_lightStack.ApplyPartLights(TRUE);
 					g_pMGameGLInterface->SetCullMode(2);
-					g_pMGameGLInterface->setStencilSettings(0x1E02, 0x205, 0);
+					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_INCRSAT, D3DCMP_NOTEQUAL, 0);
 					player->DrawListDefault(0xF);
 					g_pMGameGLInterface->SetCullMode(1);
-					g_pMGameGLInterface->setStencilSettings(0x1E03, 0x205, 0);
+					g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_DECRSAT, D3DCMP_NOTEQUAL, 0);
 					player->DrawListDefault(0x10);
 				}
-				g_pMGameGLInterface->SetDepthFunc(0x203);
-				g_pMGameGLInterface->setStencilSettings(0x1E00, 0x202, 1);
-				g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+				g_pMGameGLInterface->SetDepthFunc(D3DCMP_LESSEQUAL);
+				g_pMGameGLInterface->setStencilSettings(D3DSTENCILOP_KEEP, D3DCMP_EQUAL, 1);
+				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 				this->buffer->DrawQuads(1);
 			}
 			if (node->next == 0) {
@@ -108,7 +108,7 @@ void CLightBeams::Draw(unsigned phase) {
 			}
 			node = static_cast<CSearchLight *>(node->next);
 		}
-		g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+		g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		g_pMGameGLInterface->SetDepthWriteEnable(1);
 		g_pMGameGLInterface->setStencilEnable(0);
 		g_lightStack.PopPart();

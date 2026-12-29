@@ -192,10 +192,10 @@ void CFireKaijin::Draw(unsigned phase) {
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 2 || this->visibility == 1)) {
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}
@@ -241,10 +241,10 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 2 || this->visibility == 1)) {
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			RotateY(g_missionPlayer->lightAngle);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}

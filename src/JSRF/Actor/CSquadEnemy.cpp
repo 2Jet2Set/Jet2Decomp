@@ -239,9 +239,9 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
 			&& !(this->flags & 0x2000000) && this->state != 0x17) {
 			RotateY(g_missionPlayer->lightAngle);
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}
@@ -294,9 +294,9 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
 			&& !(this->flags & 0x2000000) && this->state != 0x17) {
 			RotateY(g_missionPlayer->lightAngle);
-			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
-			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 		}
 		break;
 	}

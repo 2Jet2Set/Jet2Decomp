@@ -589,7 +589,7 @@ void CLensFlare::DrawBillboardQuads() {
 		*(FlareQuad *)lock = *(FlareQuad *)this->billboardQuads;
 		this->billboardVertices->UnlockVertices();
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		g_pMGameGLInterface->setMaterial(7);
 		this->billboardVertices->SelectVertexShader();
 		this->billboardVertices->SetStreamSource(0);
@@ -605,7 +605,7 @@ void CLensFlare::DrawBillboardQuads() {
 		*(FlareQuad *)lock = *(FlareQuad *)this->billboardQuads;
 		this->billboardVertices->UnlockVertices();
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		g_pMGameGLInterface->SetVertexShader(0x142, 0x18);
+		g_pMGameGLInterface->SetVertexShader(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, 0x18);
 		g_pMGameGLInterface->setMaterial(7);
 		this->billboardVertices->SelectVertexShader();
 		this->billboardVertices->SetStreamSource(0);
@@ -755,7 +755,7 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 		g_pMGameGLInterface->setTextureByIndex(1, -1);
 	}
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();
 	if (this->state != 0 || this->fixedView == TRUE) {
 		switch (this->drawStyle) {
@@ -774,7 +774,7 @@ void CLensFlare::DrawListDefault(unsigned drawPass) {
 		DrawElements();
 	}
 	PopMatrix();
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetDepthWriteEnable(TRUE);
 }
 
@@ -817,7 +817,7 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 		g_pMGameGLInterface->setTextureByIndex(1, -1);
 	}
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
-	g_pMGameGLInterface->SetBlendFunc(0x302, 1);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 	PushMatrix();
 	if (this->state != 0) {
 		switch (this->drawStyle) {
@@ -836,7 +836,7 @@ void CLensFlare::DrawListEvent(unsigned drawPass) {
 		DrawElements();
 	}
 	PopMatrix();
-	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
+	g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 	g_pMGameGLInterface->SetDepthWriteEnable(TRUE);
 }
 
