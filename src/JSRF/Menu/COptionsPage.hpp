@@ -9,7 +9,7 @@ COptionsPage, the page of the full garage menu with the options: three sprites, 
 
 struct COptionsPage : CActBase {
 	DWORD            unused_0x44;
-	int              selected;      // the menu's page 13 selection, PageSelection(13)
+	int              selected;      // the item under the cursor
 	int              previous;      // same, the one that is shown
 	union {                  // 0x50, ItemValue(13, i); the first is the highlighted icon, the others are
 		int   value;         //       the frames of the sliders, read as floats by DrawListDefault

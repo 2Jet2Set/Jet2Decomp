@@ -11,11 +11,11 @@ CRoboyMenuFull: its states while it covers the game.
 // Status: matching
 void CRoboyMenuFull::Exec0CoveredPause() {
 	switch (this->state) {
-	case 3:
-		if (this->page != 12) {
+	case STATE_RUNS:
+		if (this->page != eROBOYPAGE_SAVE) {
 			if (!g_inputs[g_activeController].connected) {
 				showReconnectNMessage(g_activeController);
-				this->state = 5;
+				this->state = STATE_MESSAGE;
 				return;
 			}
 			this->PollController();
@@ -28,13 +28,13 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 			this->SetPageChild(*page, TRUE);
 		}
 		break;
-	case 5:
+	case STATE_MESSAGE:
 		if (IsMessageBoxAbsent()) {
-			this->state = 3;
+			this->state = STATE_RUNS;
 			return;
 		}
 		break;
-	case 7:
+	case STATE_CLOSES:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1/12.f);
 			this->SetDelete(this);

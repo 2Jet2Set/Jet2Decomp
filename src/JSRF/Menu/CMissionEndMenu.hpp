@@ -40,7 +40,7 @@ struct CMissionEndMenu : CActBase {
 	};
 
 	// Count starts at 0 and delay at 15, each repeat lowers the delay by one down to 10
-	RepeatTimer repeats[10]; // 0: d-pad up, 1: d-pad down, 4: stick up, 5: stick down
+	RepeatTimer repeats[10]; // by eREPEAT
 	UINT   state;
 	UINT   stateFrames;  // frame counter of the state
 	DWORD  flags;        // eENDOPTION, from the constructor argument

@@ -10,7 +10,7 @@ sprites and a background.
 
 struct CSystemPage : CActBase {
 	DWORD            unused_0x44;
-	int              selected;      // the menu's page 1 selection, PageSelection(1)
+	int              selected;      // the item under the cursor
 	int              previous;      // same, the one that is shown
 	CModel * pageTitle;       // 0x50
 	CModel * sprites[2];      // 0x54

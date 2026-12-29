@@ -20,7 +20,7 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->state = 0;
 	this->unused_0x9C = 0;
 	this->movable = TRUE;
-	this->selected = menu->PageSelection(5);
+	this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 	this->previous = this->selected;
 	this->playing = this->selected;
 	this->songSprite = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x40);
@@ -89,7 +89,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		g_lightStack.PopPart();
-		wsprintf(number, "%d", menu->ItemId(5, this->selected) + 1);
+		wsprintf(number, "%d", menu->ItemId(eROBOYPAGE_MUSIC, this->selected) + 1);
 		float numberWidth = TextStringWidth(1.0f, number);
 		drawText(200.0f - numberWidth, 138.0f, 1.1f, 0xFFFFFFFF, 1.0f, 1.0f, number);
 		drawText(58.0f, 178.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, g_songTitles[this->selected]);
@@ -120,12 +120,12 @@ void CGarageMusicPage::Exec0Default() {
 	switch (this->state) {
 	case 0:
 		this->state = 1;
-		this->selected = menu->PageSelection(5);
+		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		this->previous = this->selected;
 		this->frame = 0.0f;
 		this->backgroundFrame = 0.0f;
 	case 1:
-		this->selected = menu->PageSelection(5);
+		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, 3, NULL);
 			this->previous = this->selected;
@@ -151,7 +151,7 @@ void CGarageMusicPage::Exec0Default() {
 			this->anim = this->idleAnim;
 			this->playing = this->selected;
 			this->movable = TRUE;
-			setMusic(menu->ItemValue(5, this->selected), 0);
+			setMusic(menu->ItemValue(eROBOYPAGE_MUSIC, this->selected), 0);
 			this->state = 1;
 		}
 		break;
@@ -192,7 +192,7 @@ void CGarageMusicPage::StripLineBreaks(char * source, char * dest) {
 void CGarageMusicPage::StartSongChange() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	if (this->movable != 0) {
-		this->selected = menu->PageSelection(5);
+		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		if (this->playing != this->selected) {
 			playSound(eSFXFILE_SYS, 0, NULL);
 			this->previous = this->selected;

@@ -25,7 +25,7 @@ struct RoboyMenuPage {
 // One item of a page (0x10 bytes)
 struct RoboyMenuItem {
 	int  id;       // 0x00
-	int  page;     // 0x04, page opened by the item (page 0 and 6)
+	int  page;     // 0x04, page opened by the item
 	BOOL enabled;  // 0x08
 	union {        // 0x0C, setting or selection value
 		int   value;
@@ -34,7 +34,7 @@ struct RoboyMenuItem {
 };
 
 // Record of the file loaded by the constructor (FileGet), 0x10 bytes: the
-// items of pages 8 to 11 are built from four runs of these
+// items of the four test runs are built from four runs of these
 struct RoboyMenuRecord {
 	DWORD unused_0x00;
 	int   stageIndex; // 0x04, index into the per-stage completion flags
@@ -43,7 +43,7 @@ struct RoboyMenuRecord {
 };
 
 extern RoboyMenuPage g_roboyMenuPages[17];
-// Items of page 0 (six), copied by the constructor
+// Items of the main page, copied by the constructor
 extern RoboyMenuItem g_roboyMenuRootItems[6];
 
 // Children of the menu, created and deleted by SetPageChild (constructors

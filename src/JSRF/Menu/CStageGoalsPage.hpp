@@ -14,6 +14,17 @@ five more, those that are done greyed and stamped. It deletes itself when the pa
 
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
+// CStageGoalsPage::flags, which goals of the stage are done
+enum eGOALFLAG {
+	eGOALFLAG_MAINDONE   = 1 << 25,
+	eGOALFLAG_FIFTHDONE  = 1 << 26,
+	eGOALFLAG_FOURTHDONE = 1 << 27,
+	eGOALFLAG_THIRDDONE  = 1 << 28,
+	eGOALFLAG_SECONDDONE = 1 << 29,
+	eGOALFLAG_FIRSTDONE  = 1 << 30,
+	eGOALFLAG_SHOWFIVE   = 1 << 31  // the five others
+};
+
 struct CStageGoalsPage : CDrawBase {
 	CModel *  noiseBottom;      // 0x98, FileGet(eFILETYPE_SPRNORM, 0, 1, 4)
 	CModel *  graffitiBand;           // 0x9C, 0x9F
@@ -31,7 +42,7 @@ struct CStageGoalsPage : CDrawBase {
 	float             unused_0xDC;         // 0.5
 	DWORD             unused_0xE0;
 	int               stage;          // 0xE4, constructor argument 4
-	DWORD             flags;          // 0xE8, constructor argument 5: bit 25 greys the title, bits 26-30 the lines
+	DWORD             flags;          // 0xE8, eGOALFLAG
 	D3DVECTOR         position;       // 0xEC, g_spriteOrigins[1][0]
 	DWORD             unused_0xF8;
 	DWORD             unused_0xFC;

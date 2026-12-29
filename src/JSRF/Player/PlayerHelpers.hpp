@@ -143,8 +143,7 @@ extern MovementStateFunc g_movementStateMethods[28];
 extern UINT g_holdBoneIndices[3];
 
 #include "../Mission/MissionWindowInterface.hpp"   // SetWindowExitName, SetWindowItemRoulette
-// Defined in JSRF/PauseScreen (declared there too)
-void SetPauseMenuFlag(int kind, BOOL set);
+#include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
 void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
 
 // The object that spawns the ball

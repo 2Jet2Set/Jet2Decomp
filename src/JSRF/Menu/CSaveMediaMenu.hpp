@@ -9,7 +9,7 @@ to.
 
 
 struct CSaveMediaMenu : CActBase {
-	UINT             mode;         // 0x44, constructor argument
+	UINT             mode;         // 0x44, eSAVEMODE
 	DWORD            unused_0x48;
 	int              selected;     // 0x4C, item under the cursor
 	int              previous;     // 0x50, the item of the last frame

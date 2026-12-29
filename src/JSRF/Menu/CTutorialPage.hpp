@@ -10,7 +10,7 @@ description.
 
 struct CTutorialPage : CActBase {
 	DWORD            unused_0x44;
-	int              selected;      // the menu's page 3 selection, PageSelection(3)
+	int              selected;      // the item under the cursor
 	int              previous;      // same, the one that is shown
 	CModel * pageTitle;       // 0x50, FileGet(eFILETYPE_MAP, 0, 1, 0x13) or (eFILETYPE_GARAGE, 0, 2, 0x4F)
 	CModel * sprites[2];      // 0x54, the two pictures a tutorial entry can show

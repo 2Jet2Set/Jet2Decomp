@@ -20,7 +20,7 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0xA8 = 0;
-	int page = menu->PageSelection(0);
+	int page = menu->PageSelection(eROBOYPAGE_MAIN);
 	this->selected = page;
 	this->previous = page;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
@@ -97,7 +97,7 @@ void CMainPage::DrawListDefault(unsigned pass) {
 		}
 		for (int i = 0; i < 6; i++) {
 			if (i != this->selected && this->sprites[i] != NULL) {
-				if (menu->IsItemEnabled(0, i) == 1) {
+				if (menu->IsItemEnabled(eROBOYPAGE_MAIN, i) == 1) {
 					this->sprites[i]->Draw(NULL, 0.0f);
 				} else {
 					this->DrawSpriteDim(i);
@@ -152,12 +152,12 @@ void CMainPage::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->previous = this->selected = menu->PageSelection(0);
+		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_MAIN);
 		this->animFrame = 0.0f;
 		this->amount = 0.0f;
 		this->flash = 0.5f;
 	case 3:
-	this->selected = menu->PageSelection(0);
+	this->selected = menu->PageSelection(eROBOYPAGE_MAIN);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->previous = this->selected;

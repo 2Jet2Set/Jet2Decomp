@@ -125,23 +125,32 @@ extern CRumble g_rumble;
 
 // One of the three menus of CSaveMenu (0x10 bytes; CSaveMenu::menus)
 struct SaveMenuList {
-	DWORD id;       // 0, 1, 2
+	DWORD id;       // eSAVEMENU
 	int   count;    // 0x04, number of items
 	int   cursor;   // 0x08
 	int   parentMenu;       // 0x0C, the menu this one returns to, -1 for the first
 };
+
+// The neighbours of an item, where the cursor moves to (SaveMenuItem::link, PauseItem::link)
+enum eITEMLINK {
+	eITEMLINK_LEFT,
+	eITEMLINK_RIGHT,
+	eITEMLINK_UP,
+	eITEMLINK_DOWN
+};
+
 // An item of a menu (0x20 bytes)
 struct SaveMenuItem {
 	int   index;    // 0x00
 	int   next;     // 0x04, menu to go to
 	BOOL  enabled;  // 0x08
-	DWORD slotUsed;       // 0x0C, set for the items of menu 1
-	int   link[4];  // 0x10, neighbouring items of menu 0 (cursor moves)
+	DWORD slotUsed;       // 0x0C, set for the slots
+	int   link[4];  // 0x10, by eITEMLINK, in the menu of the places
 };
 #include "../Hud/RepeatTimer.hpp"
-// Items of menu 0 (nine), copied by the constructor
+// The nine places to save to, copied by the constructor
 extern SaveMenuItem g_saveMenuItemTemplate[9];
-// Header index of each item of menu 0
+// Header index of each place
 extern int g_saveMenuHeaderIndices[];
 
 // Start of the save file buffer; three encoded saves follow at 0x4C

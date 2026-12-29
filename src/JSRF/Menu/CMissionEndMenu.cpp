@@ -51,8 +51,8 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 		this->repeats[i].count = 0;
 		this->repeats[i].delay = 15;
 	}
-	this->repeats[4].count = -1;
-	this->repeats[5].count = -1;
+	this->repeats[eREPEAT_STICKUP].count = -1;
+	this->repeats[eREPEAT_STICKDOWN].count = -1;
 	for (int i = 0; i < 10; i++) {
 		this->entryEnabled[i] = 0;
 	}
@@ -354,69 +354,69 @@ void CMissionEndMenu::PollPad() {
 			this->CursorUp();
 		}
 		if (g_inputs[this->controller].heldButtonMask & ePAD_UP) {
-			if (++this->repeats[0].count > this->repeats[0].delay) {
+			if (++this->repeats[eREPEAT_UP].count > this->repeats[eREPEAT_UP].delay) {
 				this->CursorUp();
-				int lim = this->repeats[0].delay - 1;
-				this->repeats[0].count = 0;
-				this->repeats[0].delay = lim;
-				if (this->repeats[0].delay < 10) {
-					this->repeats[0].delay = 10;
+				int lim = this->repeats[eREPEAT_UP].delay - 1;
+				this->repeats[eREPEAT_UP].count = 0;
+				this->repeats[eREPEAT_UP].delay = lim;
+				if (this->repeats[eREPEAT_UP].delay < 10) {
+					this->repeats[eREPEAT_UP].delay = 10;
 				}
 			}
 		} else {
-			this->repeats[0].count = 0;
-			this->repeats[0].delay = 15;
+			this->repeats[eREPEAT_UP].count = 0;
+			this->repeats[eREPEAT_UP].delay = 15;
 		}
 		if (g_inputs[this->controller].lStickY <= -0.5f) {
-			if (this->repeats[4].count == -1) {
-				this->repeats[4].count = 0;
+			if (this->repeats[eREPEAT_STICKUP].count == -1) {
+				this->repeats[eREPEAT_STICKUP].count = 0;
 				this->CursorUp();
-			} else if (++this->repeats[4].count > this->repeats[4].delay) {
+			} else if (++this->repeats[eREPEAT_STICKUP].count > this->repeats[eREPEAT_STICKUP].delay) {
 				this->CursorUp();
-				int lim = this->repeats[4].delay - 1;
-				this->repeats[4].count = 0;
-				this->repeats[4].delay = lim;
-				if (this->repeats[4].delay < 10) {
-					this->repeats[4].delay = 10;
+				int lim = this->repeats[eREPEAT_STICKUP].delay - 1;
+				this->repeats[eREPEAT_STICKUP].count = 0;
+				this->repeats[eREPEAT_STICKUP].delay = lim;
+				if (this->repeats[eREPEAT_STICKUP].delay < 10) {
+					this->repeats[eREPEAT_STICKUP].delay = 10;
 				}
 			}
 		} else {
-			this->repeats[4].count = -1;
-			this->repeats[4].delay = 15;
+			this->repeats[eREPEAT_STICKUP].count = -1;
+			this->repeats[eREPEAT_STICKUP].delay = 15;
 		}
 		if (g_inputs[this->controller].pressedButtonMask & ePAD_DOWN) {
 			this->CursorDown();
 		}
 		if (g_inputs[this->controller].heldButtonMask & ePAD_DOWN) {
-			if (++this->repeats[1].count > this->repeats[1].delay) {
+			if (++this->repeats[eREPEAT_DOWN].count > this->repeats[eREPEAT_DOWN].delay) {
 				this->CursorDown();
-				int lim = this->repeats[1].delay - 1;
-				this->repeats[1].count = 0;
-				this->repeats[1].delay = lim;
-				if (this->repeats[1].delay < 10) {
-					this->repeats[1].delay = 10;
+				int lim = this->repeats[eREPEAT_DOWN].delay - 1;
+				this->repeats[eREPEAT_DOWN].count = 0;
+				this->repeats[eREPEAT_DOWN].delay = lim;
+				if (this->repeats[eREPEAT_DOWN].delay < 10) {
+					this->repeats[eREPEAT_DOWN].delay = 10;
 				}
 			}
 		} else {
-			this->repeats[1].count = 0;
-			this->repeats[1].delay = 15;
+			this->repeats[eREPEAT_DOWN].count = 0;
+			this->repeats[eREPEAT_DOWN].delay = 15;
 		}
 		if (g_inputs[this->controller].lStickY >= 0.5f) {
-			if (this->repeats[5].count == -1) {
-				this->repeats[5].count = 0;
+			if (this->repeats[eREPEAT_STICKDOWN].count == -1) {
+				this->repeats[eREPEAT_STICKDOWN].count = 0;
 				this->CursorDown();
-			} else if (++this->repeats[5].count > this->repeats[5].delay) {
+			} else if (++this->repeats[eREPEAT_STICKDOWN].count > this->repeats[eREPEAT_STICKDOWN].delay) {
 				this->CursorDown();
-				int lim = this->repeats[5].delay - 1;
-				this->repeats[5].count = 0;
-				this->repeats[5].delay = lim;
-				if (this->repeats[5].delay < 10) {
-					this->repeats[5].delay = 10;
+				int lim = this->repeats[eREPEAT_STICKDOWN].delay - 1;
+				this->repeats[eREPEAT_STICKDOWN].count = 0;
+				this->repeats[eREPEAT_STICKDOWN].delay = lim;
+				if (this->repeats[eREPEAT_STICKDOWN].delay < 10) {
+					this->repeats[eREPEAT_STICKDOWN].delay = 10;
 				}
 			}
 		} else {
-			this->repeats[5].count = -1;
-			this->repeats[5].delay = 15;
+			this->repeats[eREPEAT_STICKDOWN].count = -1;
+			this->repeats[eREPEAT_STICKDOWN].delay = 15;
 		}
 	}
 }

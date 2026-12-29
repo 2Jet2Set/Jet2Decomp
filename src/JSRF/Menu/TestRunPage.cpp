@@ -22,7 +22,7 @@ CTestRunPage::CTestRunPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0x9C = 0;
-	int page = menu->PageSelection(6);
+	int page = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 	this->selected = page;
 	this->previous = page;
 	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
@@ -91,7 +91,7 @@ void CTestRunPage::DrawListDefault(unsigned pass) {
 		}
 		for (int i = 0; i < 4; i++) {
 			if (i != this->selected && this->sprites[i] != NULL) {
-				if (menu->IsItemEnabled(6, i) == 1) {
+				if (menu->IsItemEnabled(eROBOYPAGE_TESTRUNS, i) == 1) {
 					this->sprites[i]->Draw(NULL, 0.0f);
 				} else {
 					this->DrawSpriteDim(i);
@@ -145,12 +145,12 @@ void CTestRunPage::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->previous = this->selected = menu->PageSelection(6);
+		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 		this->animFrame = 0.0f;
 		this->amount = 0.0f;
 		this->flash = 0.5f;
 	case 3:
-	this->selected = menu->PageSelection(6);
+	this->selected = menu->PageSelection(eROBOYPAGE_TESTRUNS);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->previous = this->selected;

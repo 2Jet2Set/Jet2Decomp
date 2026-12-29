@@ -14,10 +14,10 @@ The items of the pause screen and the functions that make it; the class is in CP
 // One item of a page (0x20 bytes)
 struct PauseItem {
 	int   id;      // 0x00
-	int   page;    // 0x04, page opened by the item (page 0)
+	int   page;    // 0x04, page opened by the item
 	BOOL  enabled; // 0x08
 	DWORD value;   // 0x0C
-	int   link[4]; // 0x10, neighbouring items: left, right, up, down
+	int   link[4]; // 0x10, by eITEMLINK
 };
 
 
@@ -48,7 +48,6 @@ void showReconnectNAndStartMessage(UINT controllerId);
 
 #include "CPauseScreen.hpp"
 
-void SetPauseMenuFlag(int kind, BOOL set);
 void CreateUncoveredPause(CActBase * lpParent);
 BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId);
 

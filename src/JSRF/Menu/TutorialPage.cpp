@@ -25,7 +25,7 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0xAC = 0;
-	int page = menu->PageSelection(3);
+	int page = menu->PageSelection(eROBOYPAGE_TUTORIAL);
 	this->selected = page;
 	this->previous = page;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
@@ -97,7 +97,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		}
 		for (int i = 0; i < 13; i++) {
 			int pick;
-			if (i != this->selected && (pick = menu->ItemValue(3, i)) >= 0 && pick <= 1 && this->sprites[pick] != NULL) {
+			if (i != this->selected && (pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, i)) >= 0 && pick <= 1 && this->sprites[pick] != NULL) {
 				PushMatrix();
 				TranslateCoord(g_tutorialPlaces[i]);
 				Scale(0.8f, 0.8f, 0.8f);
@@ -105,7 +105,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 				PopMatrix();
 			}
 		}
-		int pick = menu->ItemValue(3, this->selected);
+		int pick = menu->ItemValue(eROBOYPAGE_TUTORIAL, this->selected);
 		if (pick >= 0 && pick <= 1) {
 			PushMatrix();
 			TranslateCoord(g_tutorialPlaces[this->selected]);
@@ -154,12 +154,12 @@ void CTutorialPage::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->previous = this->selected = menu->PageSelection(3);
+		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_TUTORIAL);
 		this->animFrame = 0.0f;
 		this->amount = 0.0f;
 		this->flash = 0.5f;
 	case 3:
-	this->selected = menu->PageSelection(3);
+	this->selected = menu->PageSelection(eROBOYPAGE_TUTORIAL);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->previous = this->selected;

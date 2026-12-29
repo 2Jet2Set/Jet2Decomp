@@ -12,7 +12,7 @@ struct CSaveSlots : CActBase {
 	int              selected;     // 0x48, slot under the cursor
 	int              previous;     // 0x4C, the slot of the last frame
 	DWORD            source;
-	UINT             mode;         // 0x54, constructor argument
+	UINT             mode;         // 0x54, eSAVEMODE
 	CModel * modeTitle;
 	CModel *       slots[3];       // 0x5C, a picture per slot
 	CModel * headerSprite;

@@ -17,19 +17,19 @@ BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId) {
 		return FALSE;
 	}
 	flags = g_lpActMan->GetGlobal(eGLOBAL_PAUSEMENUFLAGS);
-	if (flags & 0x80000000) {
-		if (flags & 1) {
-			new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 1, missionId);
+	if (flags & ePAUSEMENUFLAG_CITY) {
+		if (flags & ePAUSEMENUFLAG_CITYFULL) {
+			new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), CPauseScreen::MODE_CITY_FULL, missionId);
 		} else {
-			new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 0, missionId);
+			new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), CPauseScreen::MODE_CITY, missionId);
 		}
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
 		return TRUE;
-	} else if (flags & 0x40000000) {
-		new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 2, missionId);
+	} else if (flags & ePAUSEMENUFLAG_MISSION) {
+		new CPauseScreen(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), CPauseScreen::MODE_MISSION, missionId);
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
 		return TRUE;
-	} else if (flags & 0x20000000) {
+	} else if (flags & ePAUSEMENUFLAG_UNCOVERED) {
 		new CUncoveredPauseMenu(lpParent, eACTID_PAUSESCREEN, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), 0);
 		g_lpActMan->setUncoveredPauseNextFrame(TRUE);
 		return TRUE;
@@ -44,79 +44,79 @@ void CPauseScreen::SelectItem() {
 	SXboxSaveInfoHeader headers[9];
 	int i;
 	switch (this->page) {
-	case 0: {
-		int selection = this->pages[0].selection; // written out in the next line it compiles differently
-		this->page = this->items[0][selection].page;
+	case ePAUSEPAGE_MAIN: {
+		int selection = this->pages[ePAUSEPAGE_MAIN].selection; // written out in the next line it compiles differently
+		this->page = this->items[ePAUSEPAGE_MAIN][selection].page;
 		switch (this->page) {
-		case 1:
+		case ePAUSEPAGE_CHARACTERS:
 			g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 0);
-			this->SetPageChildren(0, FALSE);
+			this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
 			for (i = 0; i < 24; i++) {
-				if (this->items[1][i].enabled) {
-					this->pages[1].selection = i;
+				if (this->items[ePAUSEPAGE_CHARACTERS][i].enabled) {
+					this->pages[ePAUSEPAGE_CHARACTERS].selection = i;
 					break;
 				}
 			}
 			this->SetPageChildren(this->page, TRUE);
 			break;
-		case 2:
+		case ePAUSEPAGE_SAVE:
 			if (g_XboxSaveManager.CanSave(headers)) {
-				this->SetPageChildren(0, FALSE);
-				CreateSaveMenu(0, headers);
+				this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
+				CreateSaveMenu(eSAVEMODE_SAVE, headers);
 			} else {
-				this->state = 5;
+				this->state = STATE_MESSAGE;
 				showInsufficientMemory(g_activeController);
 			}
 			break;
-		case 3: {
+		case ePAUSEPAGE_NOTEBOOK: {
 			DWORD kind;
-			this->SetPageChildren(0, FALSE);
+			this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
 			this->SetPageChildren(this->page, TRUE);
 			kind = StageIndex(this->stageId);
 			if (kind == 11 || (kind > 13 && kind <= 22)) {
 				for (i = 0; i < 23; i++) {
-					if (this->items[3][i].enabled == TRUE) {
-						this->pages[3].selection = i;
+					if (this->items[ePAUSEPAGE_NOTEBOOK][i].enabled == TRUE) {
+						this->pages[ePAUSEPAGE_NOTEBOOK].selection = i;
 						break;
 					}
 				}
 			} else {
 				for (i = 0; i < 23; i++) {
-					if (this->items[3][i].id == (int)StageIndex(this->stageId)) {
-						this->pages[3].selection = i;
+					if (this->items[ePAUSEPAGE_NOTEBOOK][i].id == (int)StageIndex(this->stageId)) {
+						this->pages[ePAUSEPAGE_NOTEBOOK].selection = i;
 						break;
 					}
 				}
 			}
-			this->ShowStageGoals(this->items[this->page][this->pages[3].selection].id, this->items[this->page][this->pages[3].selection].value, TRUE);
+			this->ShowStageGoals(this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].id, this->items[this->page][this->pages[ePAUSEPAGE_NOTEBOOK].selection].value, TRUE);
 			playSound(eSFXFILE_SYS, 0, NULL);
 			break;
 		}
-		case 4:
+		case ePAUSEPAGE_RETURN:
 			this->flags |= 0x40000000;
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			playSound(eSFXFILE_SYS, 2, NULL);
 			break;
-		case 5:
+		case ePAUSEPAGE_RESTART:
 			playSound(eSFXFILE_SYS, 0, NULL);
-			this->state = 6;
+			this->state = STATE_ASKS;
 			this->closed = 0;
 			new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, (int *)&this->closed, (int *)&this->choice, 0, g_retryPrompts[g_Language.Get()], 0);
 			break;
 		}
 		break;
 	}
-	case 1:
+	case ePAUSEPAGE_CHARACTERS:
 		g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 1);
-		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[1][this->pages[1].selection].id]);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[ePAUSEPAGE_CHARACTERS][this->pages[ePAUSEPAGE_CHARACTERS].selection].id]);
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		playSound(eSFXFILE_SYS, 2, NULL);
 		break;
 	case 6:
-		this->page = 0;
+		this->page = ePAUSEPAGE_MAIN;
 		playSound(eSFXFILE_SYS, 0, NULL);
 		break;
 	}
@@ -127,22 +127,22 @@ void CPauseScreen::SelectItem() {
 // Goes back to the main page, or closes the screen from there.
 void CPauseScreen::GoBack() {
 	switch (this->page) {
-	case 0:
-		this->SetPageChildren(0, FALSE);
+	case ePAUSEPAGE_MAIN:
+		this->SetPageChildren(ePAUSEPAGE_MAIN, FALSE);
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
-	case 1:
-		this->SetPageChildren(1, FALSE);
-		this->page = 0;
-		this->SetPageChildren(0, TRUE);
+	case ePAUSEPAGE_CHARACTERS:
+		this->SetPageChildren(ePAUSEPAGE_CHARACTERS, FALSE);
+		this->page = ePAUSEPAGE_MAIN;
+		this->SetPageChildren(ePAUSEPAGE_MAIN, TRUE);
 		playSound(eSFXFILE_SYS, 2, NULL);
 		return;
-	case 3:
+	case ePAUSEPAGE_NOTEBOOK:
 		this->ShowStageGoals(0, 0, FALSE);
-		this->page = 0;
-		this->SetPageChildren(0, TRUE);
+		this->page = ePAUSEPAGE_MAIN;
+		this->SetPageChildren(ePAUSEPAGE_MAIN, TRUE);
 		playSound(eSFXFILE_SYS, 2, NULL);
 		return;
 	}
@@ -152,10 +152,10 @@ void CPauseScreen::GoBack() {
 // Address: 0x000790D0
 // Status: matching
 void CPauseScreen::PreviousMap() {
-	if (this->page == 0 && this->hasCityMap && (this->mode == 0 || this->mode == 1)) {
+	if (this->page == ePAUSEPAGE_MAIN && this->hasCityMap && (this->mode == MODE_CITY || this->mode == MODE_CITY_FULL)) {
 		this->ShowMap(this->shownMap, FALSE);
 		if (--this->shownMap < 0) {
-			this->shownMap = 1;
+			this->shownMap = MAP_CITY;
 		}
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->ShowMap(this->shownMap, TRUE);
@@ -165,10 +165,10 @@ void CPauseScreen::PreviousMap() {
 // Address: 0x00079140
 // Status: matching
 void CPauseScreen::NextMap() {
-	if (this->page == 0 && this->hasCityMap && (this->mode == 0 || this->mode == 1)) {
+	if (this->page == ePAUSEPAGE_MAIN && this->hasCityMap && (this->mode == MODE_CITY || this->mode == MODE_CITY_FULL)) {
 		this->ShowMap(this->shownMap, FALSE);
-		if (++this->shownMap > 1) {
-			this->shownMap = 0;
+		if (++this->shownMap > MAP_CITY) {
+			this->shownMap = MAP_STAGE;
 		}
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->ShowMap(this->shownMap, TRUE);
@@ -188,7 +188,7 @@ int CPauseScreen::FindEnabledInGrid(int page, int start, int stop) {
 			if (items[cur].enabled) {
 				return cur;
 			}
-			cur = items[cur].link[3];
+			cur = items[cur].link[eITEMLINK_DOWN];
 			if (cur == stop) {
 				return stop;
 			}
@@ -196,7 +196,7 @@ int CPauseScreen::FindEnabledInGrid(int page, int start, int stop) {
 				break;
 			}
 		}
-		start = items[start].link[0];
+		start = items[start].link[eITEMLINK_LEFT];
 	}
 }
 
@@ -206,12 +206,12 @@ int CPauseScreen::FindEnabledInGrid(int page, int start, int stop) {
 int CPauseScreen::FindEnabledDown(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
-		cur = this->items[page][cur].link[3];
+		cur = this->items[page][cur].link[eITEMLINK_DOWN];
 		if (cur == stop) {
 			return stop;
 		}
 		if (cur == start) {
-			return this->FindEnabledInGrid(page, this->items[page][start].link[1], stop);
+			return this->FindEnabledInGrid(page, this->items[page][start].link[eITEMLINK_RIGHT], stop);
 		}
 	}
 	return cur;
@@ -223,12 +223,12 @@ int CPauseScreen::FindEnabledDown(int page, int start, int stop) {
 int CPauseScreen::FindEnabledRight(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
-		cur = this->items[page][cur].link[1];
+		cur = this->items[page][cur].link[eITEMLINK_RIGHT];
 		if (cur == stop) {
 			return stop;
 		}
 		if (cur == start) {
-			return this->FindEnabledInGrid(page, this->items[page][start].link[2], stop);
+			return this->FindEnabledInGrid(page, this->items[page][start].link[eITEMLINK_UP], stop);
 		}
 	}
 	return cur;
@@ -240,12 +240,12 @@ int CPauseScreen::FindEnabledRight(int page, int start, int stop) {
 int CPauseScreen::FindEnabledRightDown(int page, int start, int stop) {
 	int cur = start;
 	while (!this->items[page][cur].enabled) {
-		cur = this->items[page][cur].link[1];
+		cur = this->items[page][cur].link[eITEMLINK_RIGHT];
 		if (cur == stop) {
 			return stop;
 		}
 		if (cur == start) {
-			return this->FindEnabledInGrid(page, this->items[page][start].link[3], stop);
+			return this->FindEnabledInGrid(page, this->items[page][start].link[eITEMLINK_DOWN], stop);
 		}
 	}
 	return cur;
@@ -256,35 +256,35 @@ int CPauseScreen::FindEnabledRightDown(int page, int start, int stop) {
 // To the enabled item above, on the main page and on the page of the characters.
 void CPauseScreen::MoveCursorUp() {
 	switch (this->page) {
-	case 0: {
+	case ePAUSEPAGE_MAIN: {
 		RoboyMenuPage * pg = this->pages;
-		int sel = pg[0].selection - 1;
+		int sel = pg[ePAUSEPAGE_MAIN].selection - 1;
 		if (sel < 0) {
-			sel = pg[0].count - 1;
+			sel = pg[ePAUSEPAGE_MAIN].count - 1;
 		}
-		while (!this->items[0][sel].enabled) {
+		while (!this->items[ePAUSEPAGE_MAIN][sel].enabled) {
 			if (--sel < 0) {
-				sel = pg[0].count - 1;
+				sel = pg[ePAUSEPAGE_MAIN].count - 1;
 			}
 		}
-		pg[0].selection = sel;
+		pg[ePAUSEPAGE_MAIN].selection = sel;
 		break;
 	}
-	case 1: {
-		PauseItem * items = this->items[1];
+	case ePAUSEPAGE_CHARACTERS: {
+		PauseItem * items = this->items[ePAUSEPAGE_CHARACTERS];
 		RoboyMenuPage * pg = this->pages;
-		int cur = pg[1].selection;
-		int n = items[cur].link[2];
+		int cur = pg[ePAUSEPAGE_CHARACTERS].selection;
+		int n = items[cur].link[eITEMLINK_UP];
 		PauseItem * p = &items[n];
 		while (!p->enabled) {
-			n = p->link[2];
+			n = p->link[eITEMLINK_UP];
 			if (n == cur) {
-				n = this->FindEnabledRight(1, items[cur].link[2], cur);
+				n = this->FindEnabledRight(ePAUSEPAGE_CHARACTERS, items[cur].link[eITEMLINK_UP], cur);
 				break;
 			}
 			p = &items[n];
 		}
-		pg[1].selection = n;
+		pg[ePAUSEPAGE_CHARACTERS].selection = n;
 		break;
 	}
 	}
@@ -296,35 +296,35 @@ void CPauseScreen::MoveCursorUp() {
 // To the enabled item below, as MoveCursorUp.
 void CPauseScreen::MoveCursorDown() {
 	switch (this->page) {
-	case 0: {
+	case ePAUSEPAGE_MAIN: {
 		RoboyMenuPage * pg = this->pages;
-		int sel = pg[0].selection + 1;
-		if (sel >= pg[0].count) {
+		int sel = pg[ePAUSEPAGE_MAIN].selection + 1;
+		if (sel >= pg[ePAUSEPAGE_MAIN].count) {
 			sel = 0;
 		}
-		while (!this->items[0][sel].enabled) {
-			if (++sel >= pg[0].count) {
+		while (!this->items[ePAUSEPAGE_MAIN][sel].enabled) {
+			if (++sel >= pg[ePAUSEPAGE_MAIN].count) {
 				sel = 0;
 			}
 		}
-		pg[0].selection = sel;
+		pg[ePAUSEPAGE_MAIN].selection = sel;
 		break;
 	}
-	case 1: {
-		PauseItem * items = this->items[1];
+	case ePAUSEPAGE_CHARACTERS: {
+		PauseItem * items = this->items[ePAUSEPAGE_CHARACTERS];
 		RoboyMenuPage * pg = this->pages;
-		int cur = pg[1].selection;
-		int n = items[cur].link[3];
+		int cur = pg[ePAUSEPAGE_CHARACTERS].selection;
+		int n = items[cur].link[eITEMLINK_DOWN];
 		PauseItem * p = &items[n];
 		while (!p->enabled) {
-			n = p->link[3];
+			n = p->link[eITEMLINK_DOWN];
 			if (n == cur) {
-				n = this->FindEnabledRightDown(1, items[cur].link[3], cur);
+				n = this->FindEnabledRightDown(ePAUSEPAGE_CHARACTERS, items[cur].link[eITEMLINK_DOWN], cur);
 				break;
 			}
 			p = &items[n];
 		}
-		pg[1].selection = n;
+		pg[ePAUSEPAGE_CHARACTERS].selection = n;
 		break;
 	}
 	}
@@ -337,24 +337,24 @@ void CPauseScreen::MoveCursorDown() {
 // with its goals, on the map.
 void CPauseScreen::MoveCursorLeft() {
 	switch (this->page) {
-	case 1: {
-		PauseItem * items = this->items[1];
+	case ePAUSEPAGE_CHARACTERS: {
+		PauseItem * items = this->items[ePAUSEPAGE_CHARACTERS];
 		RoboyMenuPage * pg = this->pages;
-		int cur = pg[1].selection;
-		int n = items[cur].link[0];
+		int cur = pg[ePAUSEPAGE_CHARACTERS].selection;
+		int n = items[cur].link[eITEMLINK_LEFT];
 		PauseItem * p = &items[n];
 		while (!p->enabled) {
-			n = p->link[0];
+			n = p->link[eITEMLINK_LEFT];
 			if (n == cur) {
-				n = this->FindEnabledInGrid(1, items[cur].link[0], cur);
+				n = this->FindEnabledInGrid(ePAUSEPAGE_CHARACTERS, items[cur].link[eITEMLINK_LEFT], cur);
 				break;
 			}
 			p = &items[n];
 		}
-		pg[1].selection = n;
+		pg[ePAUSEPAGE_CHARACTERS].selection = n;
 		break;
 	}
-	case 3: {
+	case ePAUSEPAGE_NOTEBOOK: {
 		RoboyMenuPage * pg;
 		int sel;
 		this->ShowStageGoals(0, 0, FALSE);
@@ -381,24 +381,24 @@ void CPauseScreen::MoveCursorLeft() {
 // To the item on the right or to the next stage, as MoveCursorLeft.
 void CPauseScreen::MoveCursorRight() {
 	switch (this->page) {
-	case 1: {
-		PauseItem * items = this->items[1];
+	case ePAUSEPAGE_CHARACTERS: {
+		PauseItem * items = this->items[ePAUSEPAGE_CHARACTERS];
 		RoboyMenuPage * pg = this->pages;
-		int cur = pg[1].selection;
-		int n = items[cur].link[1];
+		int cur = pg[ePAUSEPAGE_CHARACTERS].selection;
+		int n = items[cur].link[eITEMLINK_RIGHT];
 		PauseItem * p = &items[n];
 		while (!p->enabled) {
-			n = p->link[1];
+			n = p->link[eITEMLINK_RIGHT];
 			if (n == cur) {
-				n = this->FindEnabledDown(1, items[cur].link[1], cur);
+				n = this->FindEnabledDown(ePAUSEPAGE_CHARACTERS, items[cur].link[eITEMLINK_RIGHT], cur);
 				break;
 			}
 			p = &items[n];
 		}
-		pg[1].selection = n;
+		pg[ePAUSEPAGE_CHARACTERS].selection = n;
 		break;
 	}
-	case 3: {
+	case ePAUSEPAGE_NOTEBOOK: {
 		RoboyMenuPage * pg;
 		int sel;
 		int count;
@@ -449,35 +449,35 @@ void CPauseScreen::ReadInput() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
-		if (++this->timers[0].count > this->timers[0].delay) {
+		if (++this->timers[eREPEAT_UP].count > this->timers[eREPEAT_UP].delay) {
 			this->MoveCursorUp();
-			this->timers[0].count = 0;
-			if (--this->timers[0].delay < 10) {
-				this->timers[0].delay = 10;
+			this->timers[eREPEAT_UP].count = 0;
+			if (--this->timers[eREPEAT_UP].delay < 10) {
+				this->timers[eREPEAT_UP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[0].count = 0;
-		this->timers[0].delay = 15;
+		this->timers[eREPEAT_UP].count = 0;
+		this->timers[eREPEAT_UP].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY <= -0.5f) {
-		if (this->timers[4].count == -1) {
-			this->timers[4].count = 0;
+		if (this->timers[eREPEAT_STICKUP].count == -1) {
+			this->timers[eREPEAT_STICKUP].count = 0;
 			this->MoveCursorUp();
 			return;
 		}
-		if (++this->timers[4].count > this->timers[4].delay) {
+		if (++this->timers[eREPEAT_STICKUP].count > this->timers[eREPEAT_STICKUP].delay) {
 			this->MoveCursorUp();
-			this->timers[4].count = 0;
-			if (--this->timers[4].delay < 10) {
-				this->timers[4].delay = 10;
+			this->timers[eREPEAT_STICKUP].count = 0;
+			if (--this->timers[eREPEAT_STICKUP].delay < 10) {
+				this->timers[eREPEAT_STICKUP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[4].count = -1;
-		this->timers[4].delay = 15;
+		this->timers[eREPEAT_STICKUP].count = -1;
+		this->timers[eREPEAT_STICKUP].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_DOWN) {
@@ -485,35 +485,35 @@ void CPauseScreen::ReadInput() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
-		if (++this->timers[1].count > this->timers[1].delay) {
+		if (++this->timers[eREPEAT_DOWN].count > this->timers[eREPEAT_DOWN].delay) {
 			this->MoveCursorDown();
-			this->timers[1].count = 0;
-			if (--this->timers[1].delay < 10) {
-				this->timers[1].delay = 10;
+			this->timers[eREPEAT_DOWN].count = 0;
+			if (--this->timers[eREPEAT_DOWN].delay < 10) {
+				this->timers[eREPEAT_DOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[1].count = 0;
-		this->timers[1].delay = 15;
+		this->timers[eREPEAT_DOWN].count = 0;
+		this->timers[eREPEAT_DOWN].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY >= 0.5f) {
-		if (this->timers[5].count == -1) {
-			this->timers[5].count = 0;
+		if (this->timers[eREPEAT_STICKDOWN].count == -1) {
+			this->timers[eREPEAT_STICKDOWN].count = 0;
 			this->MoveCursorDown();
 			return;
 		}
-		if (++this->timers[5].count > this->timers[5].delay) {
+		if (++this->timers[eREPEAT_STICKDOWN].count > this->timers[eREPEAT_STICKDOWN].delay) {
 			this->MoveCursorDown();
-			this->timers[5].count = 0;
-			if (--this->timers[5].delay < 10) {
-				this->timers[5].delay = 10;
+			this->timers[eREPEAT_STICKDOWN].count = 0;
+			if (--this->timers[eREPEAT_STICKDOWN].delay < 10) {
+				this->timers[eREPEAT_STICKDOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[5].count = -1;
-		this->timers[5].delay = 15;
+		this->timers[eREPEAT_STICKDOWN].count = -1;
+		this->timers[eREPEAT_STICKDOWN].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
@@ -521,35 +521,35 @@ void CPauseScreen::ReadInput() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
-		if (++this->timers[3].count > this->timers[3].delay) {
+		if (++this->timers[eREPEAT_LEFT].count > this->timers[eREPEAT_LEFT].delay) {
 			this->MoveCursorLeft();
-			this->timers[3].count = 0;
-			if (--this->timers[3].delay < 10) {
-				this->timers[3].delay = 10;
+			this->timers[eREPEAT_LEFT].count = 0;
+			if (--this->timers[eREPEAT_LEFT].delay < 10) {
+				this->timers[eREPEAT_LEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[3].count = 0;
-		this->timers[3].delay = 15;
+		this->timers[eREPEAT_LEFT].count = 0;
+		this->timers[eREPEAT_LEFT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX <= -0.5f) {
-		if (this->timers[7].count == -1) {
-			this->timers[7].count = 0;
+		if (this->timers[eREPEAT_STICKLEFT].count == -1) {
+			this->timers[eREPEAT_STICKLEFT].count = 0;
 			this->MoveCursorLeft();
 			return;
 		}
-		if (++this->timers[7].count > this->timers[7].delay) {
+		if (++this->timers[eREPEAT_STICKLEFT].count > this->timers[eREPEAT_STICKLEFT].delay) {
 			this->MoveCursorLeft();
-			this->timers[7].count = 0;
-			if (--this->timers[7].delay < 10) {
-				this->timers[7].delay = 10;
+			this->timers[eREPEAT_STICKLEFT].count = 0;
+			if (--this->timers[eREPEAT_STICKLEFT].delay < 10) {
+				this->timers[eREPEAT_STICKLEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[7].count = -1;
-		this->timers[7].delay = 15;
+		this->timers[eREPEAT_STICKLEFT].count = -1;
+		this->timers[eREPEAT_STICKLEFT].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
@@ -557,35 +557,35 @@ void CPauseScreen::ReadInput() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
-		if (++this->timers[2].count > this->timers[2].delay) {
+		if (++this->timers[eREPEAT_RIGHT].count > this->timers[eREPEAT_RIGHT].delay) {
 			this->MoveCursorRight();
-			this->timers[2].count = 0;
-			if (--this->timers[2].delay < 10) {
-				this->timers[2].delay = 10;
+			this->timers[eREPEAT_RIGHT].count = 0;
+			if (--this->timers[eREPEAT_RIGHT].delay < 10) {
+				this->timers[eREPEAT_RIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[2].count = 0;
-		this->timers[2].delay = 15;
+		this->timers[eREPEAT_RIGHT].count = 0;
+		this->timers[eREPEAT_RIGHT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX >= 0.5f) {
-		if (this->timers[6].count == -1) {
-			this->timers[6].count = 0;
+		if (this->timers[eREPEAT_STICKRIGHT].count == -1) {
+			this->timers[eREPEAT_STICKRIGHT].count = 0;
 			this->MoveCursorRight();
 			return;
 		}
-		if (++this->timers[6].count > this->timers[6].delay) {
+		if (++this->timers[eREPEAT_STICKRIGHT].count > this->timers[eREPEAT_STICKRIGHT].delay) {
 			this->MoveCursorRight();
-			this->timers[6].count = 0;
-			if (--this->timers[6].delay < 10) {
-				this->timers[6].delay = 10;
+			this->timers[eREPEAT_STICKRIGHT].count = 0;
+			if (--this->timers[eREPEAT_STICKRIGHT].delay < 10) {
+				this->timers[eREPEAT_STICKRIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->timers[6].count = -1;
-		this->timers[6].delay = 15;
+		this->timers[eREPEAT_STICKRIGHT].count = -1;
+		this->timers[eREPEAT_STICKRIGHT].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LTRIGGER) {

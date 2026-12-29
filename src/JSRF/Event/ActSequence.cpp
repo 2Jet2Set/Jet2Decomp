@@ -372,7 +372,7 @@ void CActSequence::PrepareHandleTitleMenuSelection() {
 // Status: matching
 void CActSequence::PrepareLoadGameMenu() {
 	if (FileCheck(eFILETYPE_SPRNORM, 0)) {
-		CreateSaveMenu(1, NULL);
+		CreateSaveMenu(eSAVEMODE_LOAD, NULL);
 		m_NextMethod = eSEQUENCE_WaitEndLoadGameMenu;
 		g_lpProgress->Hide();
 	}
@@ -518,9 +518,9 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
 
 			switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYPAGE)) {
-				case 0:
+				case eROBOYPAGE_MAIN:
 					switch (g_lpActMan->GetGlobal(eGLOBAL_ROBOYSELECTION)) {
-						case 1:
+						case eROBOYITEM_CHARACTERS:
 							// the characters
 							ResetPlayerGlobals();
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
@@ -530,7 +530,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 							m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 							return;
 
-						case 3:
+						case eROBOYITEM_GRAFFITI:
 							// the graffiti editor
 							m_NextMethod = eSEQUENCE_PrepareGraffitiMenu;
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_LoadFullRoboyMenu);
@@ -547,23 +547,23 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 					m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 					break;
 
-				case 3:
+				case eROBOYPAGE_TUTORIAL:
 					// a tutorial
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareTutorial);
 					m_NextMethod = eSEQUENCE_PrepareTutorial;
 					return;
 
-				case 8:
-				case 9:
-				case 10:
-				case 11:
+				case eROBOYPAGE_JETGRAFFITI:
+				case eROBOYPAGE_JETTECH:
+				case eROBOYPAGE_JETDASH:
+				case eROBOYPAGE_JETFLAG:
 					// the test runs
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareTestRun);
 					m_NextMethod = eSEQUENCE_PrepareTestRun;
 					return;
 
-				case 2:
-					// page 2 has no way out in CRoboyMenuFull::SelectItem
+				case eROBOYPAGE_CHARACTERS:
+					// has no way out in CRoboyMenuFull::SelectItem
 					ResetPlayerGlobals();
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
@@ -901,7 +901,7 @@ void CActSequence::StartEndingSaveMenu() {
 		g_SaveData.SetReturnMissionNo(0);
 		g_SaveData.SetSpawnPosIndex(0);
 
-		CreateSaveMenu(0, NULL);
+		CreateSaveMenu(eSAVEMODE_SAVE, NULL);
 		g_lpProgress->Hide();
 	}
 }

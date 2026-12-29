@@ -10,24 +10,24 @@ are done, it unlocks the stage's character.
 
 // Address: 0x0011A8B0
 // Status: matching
-// Takes the page picked on page 6 of the menu and makes its five score rows. Once the story is done (chapter
+// Takes the test run picked in the menu and makes its five score rows. Once the story is done (chapter
 // 9), a complete stage unlocks its character, some with their tags.
 CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(parent, ActID, ActFlag) {
 	int i;
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
-	switch (menu->PageSelection(6)) {
-	case 1:
-		this->page = 1;
+	switch (menu->PageSelection(eROBOYPAGE_TESTRUNS)) {
+	case eTESTRUN_TECH:
+		this->page = eTESTRUN_TECH;
 		break;
-	case 2:
-		this->page = 2;
+	case eTESTRUN_DASH:
+		this->page = eTESTRUN_DASH;
 		break;
-	case 3:
-		this->page = 3;
+	case eTESTRUN_FLAG:
+		this->page = eTESTRUN_FLAG;
 		break;
 	default:
-		this->page = 0;
+		this->page = eTESTRUN_GRAFFITI;
 		break;
 	}
 	this->cellMarker = NULL;
@@ -38,23 +38,23 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->state = 0;
 	this->unused_0x7C = 0;
 	this->alpha = 0;
-	int selected = menu->PageSelection(this->page + 8);
+	int selected = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 	this->cell = selected;
 	this->previous = selected;
 	switch (this->page) {
-	case 0:
+	case eTESTRUN_GRAFFITI:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
 		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
 		break;
-	case 1:
+	case eTESTRUN_TECH:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
 		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x19);
 		break;
-	case 2:
+	case eTESTRUN_DASH:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 12);
 		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x17);
 		break;
-	case 3:
+	case eTESTRUN_FLAG:
 		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 11);
 		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x13);
 		break;
@@ -80,11 +80,11 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	memset(this->children, 0, sizeof(this->children));
 	for (i = 0; i < 5; i++) {
 		this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-		new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(6),
-			menu->ItemId(menu->PageSelection(6) + 8, this->cell));
+		new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(eROBOYPAGE_TESTRUNS),
+			menu->ItemId(menu->PageSelection(eROBOYPAGE_TESTRUNS) + eROBOYPAGE_JETGRAFFITI, this->cell));
 	}
 	if (g_SaveData.GetReturnChapterNo() == 9 && this->IsStageComplete()) {
-		int stage = menu->ItemId(this->page + 8, this->cell);
+		int stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
 		if (!g_SaveData.IsCharacterUnlocked(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]])) {
 			g_SaveData.UnlockCharacter(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]]);
 			showCharacterJoinMessage(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]], g_activeController);
@@ -134,12 +134,12 @@ void CStageScores::Exec0Default() {
 	case 1:
 		this->state = 3;
 		{
-			int selected = menu->PageSelection(this->page + 8);
+			int selected = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 			this->cell = selected;
 			this->previous = selected;
 		}
 	case 3:
-		this->cell = menu->PageSelection(this->page + 8);
+		this->cell = menu->PageSelection(this->page + eROBOYPAGE_JETGRAFFITI);
 		if (this->cell != this->previous) {
 			playSound(eSFXFILE_SYS, 3, NULL);
 			this->previous = this->cell;
@@ -152,8 +152,8 @@ void CStageScores::Exec0Default() {
 					}
 				}
 				this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(6),
-					menu->ItemId(menu->PageSelection(6) + 8, this->cell));
+				new CBestScoreRow(this, this->children[i], eACTFLAG_SORTED2, i + 1, menu->PageSelection(eROBOYPAGE_TESTRUNS),
+					menu->ItemId(menu->PageSelection(eROBOYPAGE_TESTRUNS) + eROBOYPAGE_JETGRAFFITI, this->cell));
 			}
 		}
 		break;
@@ -216,9 +216,9 @@ void CStageScores::DrawListDefault(unsigned phase) {
 		g_lightStack.PopPart();
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		UINT stage = menu->ItemId(this->page + 8, this->cell);
+		UINT stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
 		float width = TextStringWidth(0.75f, stageNames[g_Language.Get()][stage]);
-		stage = menu->ItemId(this->page + 8, this->cell);
+		stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
 		drawText(580.0f - width, 56.0f, 1.0f, 0xFFFFFFFF, 0.75f, 0.75f, stageNames[g_Language.Get()][stage]);
 		drawText(300.0f, 404.0f, 1.0f, (this->alpha << 24) | 0xFFFFFF, 0.75f, 0.75f, *g_pressStart[g_Language.Get()]);
 	}
@@ -237,7 +237,7 @@ BOOL CStageScores::IsStageComplete() {
 	if (menu == NULL) {
 		return FALSE;
 	}
-	UINT stage = menu->ItemId(this->page + 8, this->cell);
+	UINT stage = menu->ItemId(this->page + eROBOYPAGE_JETGRAFFITI, this->cell);
 	STestRunScoreUnpacked score;
 	g_SaveData.GetHighScore(g_iStageIndexToId[stage], eTESTRUN_GRAFFITI, 0, &score);
 	if (score.m_dwTimeRank < 5) {

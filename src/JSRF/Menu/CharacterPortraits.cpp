@@ -40,10 +40,10 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 	this->frames[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
 	this->frames[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD5);
 	for (int i = 0; i < 24; i++) {
-		if (!owner->IsItemEnabled(1, i) && !owner->GetItemValue(1, i)) {
+		if (!owner->IsItemEnabled(ePAUSEPAGE_CHARACTERS, i) && !owner->GetItemValue(ePAUSEPAGE_CHARACTERS, i)) {
 			this->portraits[i] = NULL;
 		} else {
-			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, owner->GetItemId(1, i) + 0xD6);
+			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, owner->GetItemId(ePAUSEPAGE_CHARACTERS, i) + 0xD6);
 			if (this->portraits[i] != NULL) {
 				SET_MODEL_FLAG(this->portraits[i], eMODELFLAG_LIT, TRUE);
 			}
@@ -75,10 +75,10 @@ void CCharacterPortraits::Exec0CoveredPause() {
 	switch (this->state) {
 	case 1:
 		this->state = 3;
-		this->prev = this->cur = menu->GetPageSelection(1);
+		this->prev = this->cur = menu->GetPageSelection(ePAUSEPAGE_CHARACTERS);
 		this->blend = 0.0f;
 	case 3:
-		this->cur = menu->GetPageSelection(1);
+		this->cur = menu->GetPageSelection(ePAUSEPAGE_CHARACTERS);
 		if (this->cur != this->prev) {
 			this->prev = this->cur;
 			this->blend = 0.0f;
@@ -150,8 +150,8 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 			PushMatrix();
 			TranslateNegativeCoord((float *)&(*portrait)->meshes->nodeMatrix);
 			TranslateCoord(place);
-			if (menu->GetPageSelection(1) != i) {
-				if (menu->GetItemValue(1, i) == 0) {
+			if (menu->GetPageSelection(ePAUSEPAGE_CHARACTERS) != i) {
+				if (menu->GetItemValue(ePAUSEPAGE_CHARACTERS, i) == 0) {
 					(*portrait)->Draw(NULL, 0.0f);
 				} else {
 					(*portrait)->SetPartColour(0xFF404040);
@@ -166,9 +166,9 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 				(*portrait)->SetPartColour(0xFF94FFDB);
 			}
 			PopMatrix();
-			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(1, i)]]);
+			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 			float half = width * 0.5f;
-			drawText(place[0] * 10.0f - half, (float)(place[1] * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(1, i)]]);
+			drawText(place[0] * 10.0f - half, (float)(place[1] * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(ePAUSEPAGE_CHARACTERS, i)]]);
 		}
 		g_lightStack.PopPart();
 		PopMatrix();

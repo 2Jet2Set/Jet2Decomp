@@ -26,11 +26,11 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0xC8 = 0;
-	int page = menu->PageSelection(13);
+	int page = menu->PageSelection(eROBOYPAGE_OPTIONS);
 	this->selected = page;
 	this->previous = page;
 	for (int i = 0; i < 3; i++) {
-		this->shown[i] = this->values[i].value = menu->ItemValue(13, i);
+		this->shown[i] = this->values[i].value = menu->ItemValue(eROBOYPAGE_OPTIONS, i);
 	}
 	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3A);
 	if (this->sprites[0] != NULL) {
@@ -180,14 +180,14 @@ void COptionsPage::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->previous = this->selected = menu->PageSelection(13);
+		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_OPTIONS);
 		for (int i = 0; i < 3; i++) {
-			this->shown[i] = this->values[i].value = menu->ItemValue(13, i);
+			this->shown[i] = this->values[i].value = menu->ItemValue(eROBOYPAGE_OPTIONS, i);
 		}
 		this->animFrame = 0.0f;
 		this->flash = 0.5f;
 	case 3:
-	this->selected = menu->PageSelection(13);
+	this->selected = menu->PageSelection(eROBOYPAGE_OPTIONS);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, 3, NULL);
 		this->previous = this->selected;
@@ -195,7 +195,7 @@ void COptionsPage::Exec0Default() {
 		this->step = 1.0f;
 	}
 	for (int i = 0; i < 3; i++) {
-		this->values[i].value = menu->ItemValue(13, i);
+		this->values[i].value = menu->ItemValue(eROBOYPAGE_OPTIONS, i);
 		if (this->values[i].value != this->shown[i]) {
 			playSound(eSFXFILE_SYS, 8, NULL);
 			this->shown[i] = this->values[i].value;

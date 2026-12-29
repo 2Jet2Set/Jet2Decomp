@@ -9,13 +9,13 @@ rows (CBestScoreRow).
 
 
 struct CStageScores : CActBase {
-	UINT             page;         // 0x44, 0-3, from the menu's page 6 selection; the page of the menu is 8 + page
+	UINT             page;         // 0x44, eTESTRUN
 	DWORD            unused_0x48;
 	int              cell;         // 0x4C, selected item of the page
 	int              previous;     // 0x50, the cell that the rows were made for
-	CModel * pageTitle;       // FileGet(eFILETYPE_GARAGE, 0, 2, 10, 12 or 11), by page
+	CModel * pageTitle;       // FileGet(eFILETYPE_GARAGE, 0, 2, 10, 12 or 11), by the test run
 	CModel * cellMarker;       // FileGet(eFILETYPE_GARAGE, 0, 2, 13)
-	CModel * preview;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x15, 0x19, 0x17 or 0x13), by page
+	CModel * preview;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x15, 0x19, 0x17 or 0x13), by the test run
 	CModel * background;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x42)
 	Motion * backgroundAnim;     // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
 	float            frame;        // 0x68, of the animation backgroundAnim

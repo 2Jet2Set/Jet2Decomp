@@ -29,7 +29,7 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->position.z = g_spriteOrigins[1][0].z;
         this->unused_0x190 = 0;
         this->unused_0x194 = 0;
-        this->selection = owner->GetPageSelection(0);
+        this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
         this->timer = 0.0f;
         this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
         this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
@@ -69,8 +69,8 @@ void CMissionPausePanel::Exec0CoveredPause() {
     if (this->timer >= 0.5f) this->timer = 0.0f;
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner != NULL) {
-        if (this->selection != owner->GetPageSelection(0)) {
-            this->selection = owner->GetPageSelection(0);
+        if (this->selection != owner->GetPageSelection(ePAUSEPAGE_MAIN)) {
+            this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
             this->timer = 0.0f;
         }
         this->cornersFrame = this->cornersFrame + 1.0f;
@@ -101,16 +101,16 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
         if (this->noiseBottom != NULL) this->noiseBottom->Draw(NULL, 0.0f);
         if (this->corners != NULL) this->corners->Draw(this->cornersAnim, this->cornersFrame);
         if (this->returnIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 3)) this->returnIcon->SetPartColour(0xFF505050);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RETURN)) this->returnIcon->SetPartColour(0xFF505050);
             else if (this->selection == 0) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->returnIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 3) || this->selection == 0) this->returnIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RETURN) || this->selection == 0) this->returnIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->restartIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 4)) this->restartIcon->SetPartColour(0xFF505050);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RESTART)) this->restartIcon->SetPartColour(0xFF505050);
             else if (this->selection == 1) this->restartIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->restartIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 4) || this->selection == 1) this->restartIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RESTART) || this->selection == 1) this->restartIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->unusedSprite != NULL) this->unusedSprite->Draw(NULL, 0.0f);
         if (this->introSprite != NULL) {
@@ -123,7 +123,7 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
             this->introSprite->alphaOverride = saved;
             PopMatrix();
         }
-        if (owner->shownMap == 0 && StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
+        if (owner->shownMap == CPauseScreen::MAP_STAGE && StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
             if (this->stick != NULL) {
                 PushMatrix();
                 Translate(6.465473f, -31.199984f, 0.0f);
@@ -134,8 +134,8 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
         }
         PopMatrix();
         g_pMGameGLInterface->SetDepthBias(0.0f);
-        float width = TextStringWidth(0.8f, g_stagePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
-        drawText(580.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_stagePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
+        float width = TextStringWidth(0.8f, g_stagePanelTexts[g_Language.Get()][owner->GetPageSelection(ePAUSEPAGE_MAIN)]);
+        drawText(580.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_stagePanelTexts[g_Language.Get()][owner->GetPageSelection(ePAUSEPAGE_MAIN)]);
         break;
     }
     case eDRAWPHASE_DEPTH2:

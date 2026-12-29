@@ -110,7 +110,7 @@ void CPlayerBubble::DrawListDefault(unsigned phase) {
 // Status: matching
 CPlayerBubble::~CPlayerBubble() {
 	if (this->kind == 2) {
-		SetPauseMenuFlag(1, FALSE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 	}
 }
 
@@ -328,14 +328,14 @@ void CPlayerBubble::StepStartButton() {
 		this->frame = 0.0f;
 		this->state = 1;
 	case 1:
-		SetPauseMenuFlag(1, FALSE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 		if (owner->playerBubbleFlags & 0x20000000) {
 			this->shown = 1;
 			this->state = 2;
 		}
 		break;
 	case 2: {
-		SetPauseMenuFlag(1, TRUE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
@@ -349,7 +349,7 @@ void CPlayerBubble::StepStartButton() {
 		return;
 	}
 	case 3: {
-		SetPauseMenuFlag(1, TRUE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 		this->frame += 1.0f;
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
@@ -363,7 +363,7 @@ void CPlayerBubble::StepStartButton() {
 		return;
 	}
 	case 5:
-		SetPauseMenuFlag(1, FALSE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 		this->frame -= 2.0f;
 		if (this->frame <= 0.0f) {
 			this->frame = 0.0f;

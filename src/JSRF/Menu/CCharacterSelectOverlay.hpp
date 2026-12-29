@@ -35,7 +35,7 @@ struct CCharacterSelectOverlay : CActBase {
 	CModel * frame;           // 0xDC, FileGet(eFILETYPE_MAP, 0, 1, 0x17)
 	float *               values;         // 0xE0, FileGet(eFILETYPE_MAP, 0, 3, 0): seven per cell
 	CharSelectCell    cells[24];      // 0xE4
-	RepeatTimer       repeat[10];     // d-pad up, down, right, left, then the stick
+	RepeatTimer       repeat[10];     // by eREPEAT
 
 	CCharacterSelectOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CCharacterSelectOverlay();

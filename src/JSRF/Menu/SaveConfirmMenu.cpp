@@ -19,7 +19,7 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->state = 0;
 	this->unused_0x70 = 0;
 	this->message = -1;
-	this->selected = menu->GetMenuCursor(2);
+	this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 	this->previous = this->selected;
 	this->buttons[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A);
 	if (this->buttons[0] != NULL) {
@@ -54,12 +54,12 @@ void CSaveConfirmMenu::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->selected = menu->GetMenuCursor(2);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 		this->previous = this->selected;
 		this->blend = 0.0f;
 		this->pulse = 0.5f;
 	case 3:
-		this->selected = menu->GetMenuCursor(2);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_CONFIRM);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, 8, NULL);
 			this->previous = this->selected;

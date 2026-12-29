@@ -18,7 +18,7 @@ struct CSaveConfirmMenu : CActBase {
 	float      blend;        // 0x74, 0 to 1 and back
 	float      step;         // 0x78, direction of blend
 	float      pulse;        // 0x7C, counts down from 0.5 and grows the selected button
-	int        message;      // 0x80, index in saveScreenMessages, or -1 for none
+	int        message;      // 0x80, eSAVETEXT, or -1 for none
 
 	CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CSaveConfirmMenu();

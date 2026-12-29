@@ -48,13 +48,13 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			new CBallMarker(g_lpActMan->GetAction(eACTID_MISSION), this->children[3], eACTFLAG_OPAQUE1);
 		}
 		if (kinds & 0x20000000) {
-			SetPauseMenuFlag(0, 1);
+			SetPauseMenuFlag(ePAUSEMENU_CITY, 1);
 		}
 		if (kinds & 0x10000000) {
-			SetPauseMenuFlag(2, 1);
+			SetPauseMenuFlag(ePAUSEMENU_MISSION, 1);
 		}
 		if (kinds & 0x8000000) {
-			SetPauseMenuFlag(3, 1);
+			SetPauseMenuFlag(ePAUSEMENU_UNCOVERED, 1);
 		}
 	} else {
 		if ((kinds & 0x80000000) && this->children[0] != eACTID_ACTSEQUENCE) {
@@ -100,13 +100,13 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			this->children[3] = eACTID_ACTSEQUENCE;
 		}
 		if (kinds & 0x20000000) {
-			SetPauseMenuFlag(0, 0);
+			SetPauseMenuFlag(ePAUSEMENU_CITY, 0);
 		}
 		if (kinds & 0x10000000) {
-			SetPauseMenuFlag(2, 0);
+			SetPauseMenuFlag(ePAUSEMENU_MISSION, 0);
 		}
 		if (kinds & 0x8000000) {
-			SetPauseMenuFlag(3, 0);
+			SetPauseMenuFlag(ePAUSEMENU_UNCOVERED, 0);
 		}
 		if (kinds & 1) {
 			ClearWindows();

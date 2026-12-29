@@ -7,8 +7,7 @@ talking face, 2 the START button, during which flag 1 of the pause menu is set.
 #define CPLAYERBUBBLE_HPP
 
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, and CharacterGridMenu.hpp (CModel, Motion)
-
-void SetPauseMenuFlag(int kind, BOOL set);
+#include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
 
 struct CPlayerBubble : CActBase {
 	int               state;        // 0x44, of the state function

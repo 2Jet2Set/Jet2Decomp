@@ -9,7 +9,7 @@ CTestRunPage, a page of the full garage menu: a background, the title and a row 
 
 struct CTestRunPage : CActBase {
 	DWORD            unused_0x44;
-	int              selected;      // the menu's page 6 selection, PageSelection(6)
+	int              selected;      // the item under the cursor
 	int              previous;      // same, the one that is shown
 	CModel * pageTitle;       // 0x50, FileGet(eFILETYPE_GARAGE, 0, 2, 0x1C)
 	CModel * sprites[4];      // 0x54, FileGet(eFILETYPE_GARAGE, 0, 2, n)

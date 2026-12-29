@@ -20,7 +20,7 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0x9C = 0;
-	int slot = menu->GetMenuCursor(1);
+	int slot = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 	this->selected = slot;
 	this->previous = slot;
 	if (this->source == 0) {
@@ -72,12 +72,12 @@ void CSaveSlots::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->selected = menu->GetMenuCursor(1);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 		this->previous = this->selected;
 		this->headerFrame = 0.0f;
 		this->backgroundFrame = 0.0f;
 	case 3:
-		this->selected = menu->GetMenuCursor(1);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_SLOTS);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, 3, NULL);
 			this->previous = this->selected;
@@ -144,7 +144,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 				if (this->selected == i) {
 					this->slots[i]->Draw(0, 0);
 				} else {
-					if (menu->IsItemEnabled(1, i)) {
+					if (menu->IsItemEnabled(eSAVEMENU_SLOTS, i)) {
 						this->slots[i]->SetPartColour(0xFF646464);
 						this->slots[i]->Draw(0, 0);
 					} else {
@@ -159,26 +159,26 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 			char text[32];
 			if (saved && saved[i].used) {
 				float top = (float)i * 76.0f;
-				drawText(290.0f, top + 132.0f, 1.1f, 0xFF000000, 0.7f, 0.7f, saveScreenMessages[g_Language.Get()][i + 1]);
-				wsprintf(text, "%s %d", saveScreenMessages[g_Language.Get()][8], saved[i].chapter);
+				drawText(290.0f, top + 132.0f, 1.1f, 0xFF000000, 0.7f, 0.7f, saveScreenMessages[g_Language.Get()][i + eSAVETEXT_DATA1]);
+				wsprintf(text, "%s %d", saveScreenMessages[g_Language.Get()][eSAVETEXT_CHAPTER], saved[i].chapter);
 				drawText(290.0f, top + 150.0f, 1.1f, 0xFF000000, 0.75f, 0.75f, text);
 				UINT minutes = saved[i].playtime / 60 % 60;
 				UINT hours = saved[i].playtime / 60 / 60;
 				if (hours > 99) {
 					hours = 99;
 				}
-				wsprintf(text, "%s %02d:%02d", saveScreenMessages[g_Language.Get()][9], hours, minutes);
+				wsprintf(text, "%s %02d:%02d", saveScreenMessages[g_Language.Get()][eSAVETEXT_PLAYTIME], hours, minutes);
 				drawText(290.0f, top + 168.0f, 1.1f, 0xFF000000, 0.75f, 0.75f, text);
-			} else if (this->mode == 0) {
-				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][0]);
+			} else if (this->mode == eSAVEMODE_SAVE) {
+				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
 			} else {
-				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][0]);
+				drawText(290.0f, (float)i * 76.0f + 132.0f, 1.1f, 0xFF000000, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_NEWDATA]);
 			}
 		}
 		g_lightStack.PopPart();
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
-		drawText(86.0f, 90.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][4]);
+		drawText(86.0f, 90.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, saveScreenMessages[g_Language.Get()][eSAVETEXT_PICK]);
 	}
 	case eDRAWPHASE_DEPTH2:
 		this->m_fZ = 1.0f;

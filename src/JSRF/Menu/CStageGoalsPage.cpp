@@ -69,9 +69,8 @@ void CStageGoalsPage::Exec0CoveredPause() {
 
 // Address: 0x00115030
 // Status: matching
-// Draws the sprites of the page, the main goal of the stage and, when the top bit of the flags is set, its
-// five other goals. The bits below it mark the goals that are done, which are grey and stamped; one without a
-// text is grey too.
+// Draws the sprites of the page, the main goal of the stage and its five other goals. A goal that is done is
+// grey and stamped; one without a text is grey too.
 void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 	g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	switch (phase) {
@@ -98,7 +97,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 		if (this->title != NULL) {
 			unsigned length = strlen(g_stageGoals[g_Language.Get()][this->stage][0]);
 			if (length != 0) {
-				if (this->flags & 0x2000000) {
+				if (this->flags & eGOALFLAG_MAINDONE) {
 					this->title->SetPartColour(0xFF646464);
 					this->title->Draw(NULL, 0.0f);
 					this->title->SetPartColour(-1);
@@ -118,7 +117,7 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 				this->title->SetPartColour(-1);
 			}
 		}
-		if (this->flags & 0x80000000) {
+		if (this->flags & eGOALFLAG_SHOWFIVE) {
 			if (this->linesBand != NULL) this->linesBand->Draw(NULL, 0.0f);
 			for (int i = 0; i < 5; i++) {
 				if (this->lines[i] != NULL) {
@@ -126,11 +125,11 @@ void CStageGoalsPage::DrawListCoveredPause(unsigned phase) {
 					if (length != 0) {
 						BOOL grey = FALSE;
 						switch (i) {
-						case 0: if (this->flags & 0x40000000) grey = TRUE; break;
-						case 1: if (this->flags & 0x20000000) grey = TRUE; break;
-						case 2: if (this->flags & 0x10000000) grey = TRUE; break;
-						case 3: if (this->flags & 0x8000000) grey = TRUE; break;
-						case 4: if (this->flags & 0x4000000) grey = TRUE; break;
+						case 0: if (this->flags & eGOALFLAG_FIRSTDONE) grey = TRUE; break;
+						case 1: if (this->flags & eGOALFLAG_SECONDDONE) grey = TRUE; break;
+						case 2: if (this->flags & eGOALFLAG_THIRDDONE) grey = TRUE; break;
+						case 3: if (this->flags & eGOALFLAG_FOURTHDONE) grey = TRUE; break;
+						case 4: if (this->flags & eGOALFLAG_FIFTHDONE) grey = TRUE; break;
 						}
 						if (grey) {
 							this->lines[i]->SetPartColour(0xFF646464);

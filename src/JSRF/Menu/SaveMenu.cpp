@@ -22,12 +22,12 @@ int CSaveMenu::GetHeaderIndex(int item) {
 void CSaveMenu::SetSlotsUsed(int source) {
 	SaveFile * data = this->m_lpvSaveData;
 	switch (source) {
-	case 1:
+	case SOURCE_NEW:
 		for (int i = 0; i < 3; i++) {
 			this->slots[i].used = FALSE;
 		}
 		break;
-	case 0:
+	case SOURCE_FILE:
 		this->slots[0].used = data->slots[0].used;
 		this->slots[1].used = data->slots[1].used;
 		this->slots[2].used = data->slots[2].used;
@@ -86,41 +86,41 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 	this->slots[0].used = FALSE;
 	this->slots[1].used = FALSE;
 	this->slots[2].used = FALSE;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	memset(this->lists, 0, sizeof(this->lists));
 	this->menus = (SaveMenuList *)operator new(3 * sizeof(SaveMenuList));
 	InitMenus();
-	this->lists[0] = (SaveMenuItem *)operator new(this->menus[0].count * sizeof(SaveMenuItem));
-	if (this->lists[0] != NULL) {
-		memcpy(this->lists[0], g_saveMenuItemTemplate, sizeof(g_saveMenuItemTemplate));
+	this->lists[eSAVEMENU_MEDIA] = (SaveMenuItem *)operator new(this->menus[eSAVEMENU_MEDIA].count * sizeof(SaveMenuItem));
+	if (this->lists[eSAVEMENU_MEDIA] != NULL) {
+		memcpy(this->lists[eSAVEMENU_MEDIA], g_saveMenuItemTemplate, sizeof(g_saveMenuItemTemplate));
 		switch (this->mode) {
-		case 1:
+		case eSAVEMODE_LOAD:
 			if (this->headers[8].signState > 0) {
-				this->lists[0][0].enabled = TRUE;
+				this->lists[eSAVEMENU_MEDIA][0].enabled = TRUE;
 			}
 			break;
-		case 0:
+		case eSAVEMODE_SAVE:
 			if (this->headers[8].spaceAvailable == TRUE || this->headers[8].signState > 0) {
-				this->lists[0][0].enabled = TRUE;
+				this->lists[eSAVEMENU_MEDIA][0].enabled = TRUE;
 			}
 			break;
 		}
 	}
-	this->lists[1] = (SaveMenuItem *)operator new(this->menus[1].count * sizeof(SaveMenuItem));
-	this->menus[0].cursor = 0;
-	this->current = 1;
-	this->menus[1].cursor = 0;
+	this->lists[eSAVEMENU_SLOTS] = (SaveMenuItem *)operator new(this->menus[eSAVEMENU_SLOTS].count * sizeof(SaveMenuItem));
+	this->menus[eSAVEMENU_MEDIA].cursor = 0;
+	this->current = eSAVEMENU_SLOTS;
+	this->menus[eSAVEMENU_SLOTS].cursor = 0;
 	if (this->headers[g_saveMenuHeaderIndices[0]].signState > 0) {
 		this->noSaveFile = 0;
-		AllocSaveFile(0);
+		AllocSaveFile(SOURCE_FILE);
 	} else {
 		this->noSaveFile = 1;
-		SetSlotsUsed(1);
+		SetSlotsUsed(SOURCE_NEW);
 	}
 	FillSlotMenu(this->noSaveFile);
-	if (this->mode == 1) {
-		while (this->lists[1][this->menus[this->current].cursor].enabled == FALSE) {
+	if (this->mode == eSAVEMODE_LOAD) {
+		while (this->lists[eSAVEMENU_SLOTS][this->menus[this->current].cursor].enabled == FALSE) {
 			this->menus[this->current].cursor++;
 		}
 	}
@@ -129,8 +129,8 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 		this->repeat[i].count = 0;
 		this->repeat[i].delay = 15;
 	}
-	this->repeat[4].count = -1;
-	this->repeat[5].count = -1;
+	this->repeat[eREPEAT_STICKUP].count = -1;
+	this->repeat[eREPEAT_STICKDOWN].count = -1;
 	for (i = 0; i < 3; i++) {
 		this->children[i] = (eACTID)0;
 	}
@@ -173,7 +173,7 @@ SXboxSaveInfoHeader * CSaveMenu::GetHeader(int item) {
 
 // Address: 0x00067A40
 // Status: matching
-// Allocates the buffer of the save file anew: source 0 reads the saved file into it, 1 starts an empty one.
+// Allocates the buffer of the save file anew, for the saved file or an empty one.
 BOOL CSaveMenu::AllocSaveFile(int source) {
 	DWORD size = g_SaveData.GetSaveDataSize();
 	DWORD total = size * 3 + sizeof(SaveFile);
@@ -187,7 +187,7 @@ BOOL CSaveMenu::AllocSaveFile(int source) {
 		return FALSE;
 	}
 	switch (source) {
-	case 1:
+	case SOURCE_NEW:
 		memset(data, 0, total);
 		this->slotData[0] = (BYTE *)this->m_lpvSaveData + sizeof(SaveFile);
 		for (i = 1; i < 3; i++) {
@@ -201,7 +201,7 @@ BOOL CSaveMenu::AllocSaveFile(int source) {
 			data->slots[i].used = FALSE;
 		}
 		break;
-	case 0:
+	case SOURCE_FILE:
 		if (!g_XboxSaveManager.LoadGame('U', data, (DWORD)g_saveFileName)) {
 			return FALSE;
 		}
@@ -209,7 +209,7 @@ BOOL CSaveMenu::AllocSaveFile(int source) {
 		for (i = 1; i < 3; i++) {
 			this->slotData[i] = this->slotData[i - 1] + size;
 		}
-		SetSlotsUsed(0);
+		SetSlotsUsed(SOURCE_FILE);
 		break;
 	}
 	return TRUE;

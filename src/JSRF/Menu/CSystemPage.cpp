@@ -21,7 +21,7 @@ CSystemPage::CSystemPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0x8C = 0;
-	this->selected = menu->PageSelection(1);
+	this->selected = menu->PageSelection(eROBOYPAGE_SYSTEM);
 	this->previous = this->selected;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x11);
@@ -152,12 +152,12 @@ void CSystemPage::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->previous = this->selected = menu->PageSelection(1);
+		this->previous = this->selected = menu->PageSelection(eROBOYPAGE_SYSTEM);
 		this->animFrame = 0.0f;
 		this->amount = 0.0f;
 		this->flash = 0.5f;
 	case 3:
-	this->selected = menu->PageSelection(1);
+	this->selected = menu->PageSelection(eROBOYPAGE_SYSTEM);
 	if (this->selected != this->previous) {
 		playSound(eSFXFILE_SYS, 8, NULL);
 		this->previous = this->selected;

@@ -19,74 +19,74 @@ extern UINT g_objectCount;
 // Status: matching
 void CSaveMenu::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_NEW:
+		this->state = STATE_OPENS;
 		break;
-	case 1:
+	case STATE_OPENS:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1.0f / 12.0f);
-			this->state = 2;
+			this->state = STATE_CHOOSES;
 		}
 		break;
-	case 2:
+	case STATE_CHOOSES:
 		if (this->inputEnabled) {
 			InputMenu();
 		}
 		break;
-	case 4:
+	case STATE_SAVES:
 		if (this->noSaveFile == 1) {
-			AllocSaveFile(1);
+			AllocSaveFile(SOURCE_NEW);
 		}
-		RecordSlot(this->menus[1].cursor);
+		RecordSlot(this->menus[eSAVEMENU_SLOTS].cursor);
 		if (Save()) {
 			this->noSaveFile = 0;
-			SetSlotsUsed(0);
+			SetSlotsUsed(SOURCE_FILE);
 			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		} else {
 			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVEFAILED], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 		}
-		this->state = 3;
+		this->state = STATE_MESSAGE;
 		this->counter++;
 		break;
-	case 5:
-		if (!LoadSlot(this->menus[1].cursor)) {
+	case STATE_LOADS:
+		if (!LoadSlot(this->menus[eSAVEMENU_SLOTS].cursor)) {
 			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADED], 0x78, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
 			g_lpActMan->SetGlobal(eGLOBAL_GAMELOADED, 1);
 			for (int i = 0; i < 4; i++) {
 				g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), -1);
 			}
-			this->state = 7;
+			this->state = STATE_LOADED;
 			this->counter++;
 		} else {
 			ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_CANTLOAD], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
-			this->state = 3;
+			this->state = STATE_MESSAGE;
 			this->counter++;
 		}
 		break;
-	case 3:
+	case STATE_MESSAGE:
 		if (IsMessageBoxAbsent()) {
-			this->state = 2;
+			this->state = STATE_CHOOSES;
 		}
 		break;
 	case 6:
 		if (IsMessageBoxAbsent()) {
-			ShowMenu(1, FALSE);
-			this->current = 0;
-			ShowMenu(0, TRUE);
+			ShowMenu(eSAVEMENU_SLOTS, FALSE);
+			this->current = eSAVEMENU_MEDIA;
+			ShowMenu(eSAVEMENU_MEDIA, TRUE);
 			this->menus[this->current].cursor = 0;
 			while (this->lists[this->current][this->menus[this->current].cursor].enabled == FALSE) {
 				this->menus[this->current].cursor++;
 			}
-			this->state = 2;
+			this->state = STATE_CHOOSES;
 		}
 		break;
-	case 7:
+	case STATE_LOADED:
 		if (IsMessageBoxAbsent()) {
-			this->state = 8;
+			this->state = STATE_CLOSES;
 			SetFadeEndColour(0xFF000000, 1.0f / 12.0f);
 		}
 		break;
-	case 8:
+	case STATE_CLOSES:
 		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1.0f / 12.0f);
 			for (int i = 0; i < 3; i++) {
@@ -123,67 +123,67 @@ void CSaveMenu::ConfirmItem() {
 	char name[0x40];
 	CActBase * child;
 	switch (this->current) {
-	case 2:
-		child = g_lpActMan->GetAction(this->children[2]);
+	case eSAVEMENU_CONFIRM:
+		child = g_lpActMan->GetAction(this->children[eSAVEMENU_CONFIRM]);
 		if (child != NULL) {
 			((CSaveConfirmMenu *)child)->SetMessage(-1);
 		}
 		if (this->menus[this->current].cursor == 0) {
-			if (this->mode == 0) {
-				int item = this->menus[0].cursor;
+			if (this->mode == eSAVEMODE_SAVE) {
+				int item = this->menus[eSAVEMENU_MEDIA].cursor;
 				if (item == 0) {
 					ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_SAVING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
-					this->state = 4;
+					this->state = STATE_SAVES;
 				} else {
 					int header = item - 1;
 					// not reached, as only the hard disk can be chosen: Nop3Arg does nothing and leaves name unset
 					g_XboxSaveManager.Nop3Arg(header, (int)this->headers[header].saveName, name);
 					wsprintf(text, ioMessages[g_Language.Get()][eIOMESSAGE_SAVINGTOUNIT], name);
 					ShowMessage(text, -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
-					this->state = 4;
+					this->state = STATE_SAVES;
 				}
 				this->counter = 0;
 			} else {
 				ShowMessage(ioMessages[g_Language.Get()][eIOMESSAGE_LOADING], -1, eMESSAGEFLAG_STARTCLOSES | eMESSAGEFLAG_ACLOSES, -1);
-				this->state = 5;
+				this->state = STATE_LOADS;
 				this->counter = 0;   // set in each arm: once behind them it compiles differently
 			}
 		}
 		ShowMenu(this->current, FALSE);
-		this->current = 1;
+		this->current = eSAVEMENU_SLOTS;
 		break;
-	case 1:
-		this->current = this->lists[1][this->menus[1].cursor].next;
+	case eSAVEMENU_SLOTS:
+		this->current = this->lists[eSAVEMENU_SLOTS][this->menus[eSAVEMENU_SLOTS].cursor].next;
 		this->menus[this->current].cursor = 1;
 		ShowMenu(this->current, TRUE);
-		child = g_lpActMan->GetAction(this->children[2]);
+		child = g_lpActMan->GetAction(this->children[eSAVEMENU_CONFIRM]);
 		if (child != NULL) {
-			if (this->mode == 0) {
-				if (this->slots[this->menus[1].cursor].used == TRUE) {
-					((CSaveConfirmMenu *)child)->SetMessage(7);
+			if (this->mode == eSAVEMODE_SAVE) {
+				if (this->slots[this->menus[eSAVEMENU_SLOTS].cursor].used == TRUE) {
+					((CSaveConfirmMenu *)child)->SetMessage(eSAVETEXT_OVERWRITE);
 				} else {
-					((CSaveConfirmMenu *)child)->SetMessage(6);
+					((CSaveConfirmMenu *)child)->SetMessage(eSAVETEXT_CREATENEW);
 				}
 			} else {
-				((CSaveConfirmMenu *)child)->SetMessage(5);
+				((CSaveConfirmMenu *)child)->SetMessage(eSAVETEXT_LOADTHIS);
 			}
 		}
 		break;
-	case 0:
-		if (this->headers[GetHeaderIndex(this->menus[0].cursor)].signState > 0) {
+	case eSAVEMENU_MEDIA:
+		if (this->headers[GetHeaderIndex(this->menus[eSAVEMENU_MEDIA].cursor)].signState > 0) {
 			this->noSaveFile = 0;
-			AllocSaveFile(0);
+			AllocSaveFile(SOURCE_FILE);
 		} else {
 			this->noSaveFile = 1;
-			SetSlotsUsed(1);
+			SetSlotsUsed(SOURCE_NEW);
 		}
 		ShowMenu(this->current, FALSE);
-		this->current = this->lists[0][this->menus[0].cursor].next;
+		this->current = this->lists[eSAVEMENU_MEDIA][this->menus[eSAVEMENU_MEDIA].cursor].next;
 		ShowMenu(this->current, TRUE);
 		FillSlotMenu(this->noSaveFile);
 		this->menus[this->current].cursor = 0;
-		if (this->mode == 1) {
-			while (this->lists[1][this->menus[this->current].cursor].enabled == FALSE) {
+		if (this->mode == eSAVEMODE_LOAD) {
+			while (this->lists[eSAVEMENU_SLOTS][this->menus[this->current].cursor].enabled == FALSE) {
 				this->menus[this->current].cursor++;
 			}
 		}
@@ -197,16 +197,16 @@ void CSaveMenu::ConfirmItem() {
 // Cancel: closes the confirmation menu, or leaves the save menu.
 void CSaveMenu::CancelMenu() {
 	switch (this->current) {
-	case 2:
-		ShowMenu(2, FALSE);
-		this->current = 1;
+	case eSAVEMENU_CONFIRM:
+		ShowMenu(eSAVEMENU_CONFIRM, FALSE);
+		this->current = eSAVEMENU_SLOTS;
 		break;
-	case 0:
-		this->state = 8;
+	case eSAVEMENU_MEDIA:
+		this->state = STATE_CLOSES;
 		SetFadeEndColour(0xFF000000, 1.0f / 12.0f);
 		break;
-	case 1:
-		this->state = 8;
+	case eSAVEMENU_SLOTS:
+		this->state = STATE_CLOSES;
 		SetFadeEndColour(0xFF000000, 1.0f / 12.0f);
 		break;
 	}
@@ -220,54 +220,53 @@ static inline BOOL itemEnabled(SaveMenuItem & item) {
 
 // Address: 0x000685E0
 // Status: matching
-// Moves the cursor along link[2] (menu 0) or to the previous enabled slot
-// (menu 1). In menu 0, when no other enabled item lies that way, the
-// search continues along link[1] from the neighbour.
+// To the item above in the menu of the places, or to the previous enabled slot. When no other enabled place
+// lies that way, the search goes on to the right from the neighbour.
 void CSaveMenu::MoveCursorUp() {
 	switch (this->current) {
-	case 1: {
+	case eSAVEMENU_SLOTS: {
 		SaveMenuList * menus = this->menus;
-		int c = menus[1].cursor;
+		int c = menus[eSAVEMENU_SLOTS].cursor;
 		if (--c < 0) {
-			c = menus[1].count - 1;
+			c = menus[eSAVEMENU_SLOTS].count - 1;
 		}
-		while (this->lists[1][c].enabled == FALSE) {
+		while (this->lists[eSAVEMENU_SLOTS][c].enabled == FALSE) {
 			if (--c < 0) {
-				c = menus[1].count - 1;
+				c = menus[eSAVEMENU_SLOTS].count - 1;
 			}
 		}
-		menus[1].cursor = c;
+		menus[eSAVEMENU_SLOTS].cursor = c;
 		break;
 	}
-	case 0: {
-		SaveMenuItem * items = this->lists[0];
+	case eSAVEMENU_MEDIA: {
+		SaveMenuItem * items = this->lists[eSAVEMENU_MEDIA];
 		SaveMenuList * menus = this->menus;
-		int start = menus[0].cursor;
-		int n = items[start].link[2];
+		int start = menus[eSAVEMENU_MEDIA].cursor;
+		int n = items[start].link[eITEMLINK_UP];
 		while (!itemEnabled(items[n])) {
-			n = items[n].link[2];
+			n = items[n].link[eITEMLINK_UP];
 		}
 		if (n != start) {
-			menus[0].cursor = n;
+			menus[eSAVEMENU_MEDIA].cursor = n;
 			return;
 		}
-		int k = items[n != 0 ? items[start].link[2] : 2].link[1];
+		int k = items[n != 0 ? items[start].link[eITEMLINK_UP] : 2].link[eITEMLINK_RIGHT];
 		while (!itemEnabled(items[k])) {
-			k = items[k].link[1];
+			k = items[k].link[eITEMLINK_RIGHT];
 			if (n != 0) {
-				if (k == items[start].link[2]) {
+				if (k == items[start].link[eITEMLINK_UP]) {
 					goto keep;
 				}
-			} else if (k == items[2].link[1]) {
+			} else if (k == items[2].link[eITEMLINK_RIGHT]) {
 				goto keep;
 			}
 		}
 		if (k != -1) {
-			menus[0].cursor = k;
+			menus[eSAVEMENU_MEDIA].cursor = k;
 			return;
 		}
 	keep:
-		menus[0].cursor = n;
+		menus[eSAVEMENU_MEDIA].cursor = n;
 		break;
 	}
 	}
@@ -277,49 +276,49 @@ void CSaveMenu::MoveCursorUp() {
 // Status: matching
 void CSaveMenu::MoveCursorDown() {
 	switch (this->current) {
-	case 1: {
+	case eSAVEMENU_SLOTS: {
 		SaveMenuList * menus = this->menus;
-		int c = menus[1].cursor;
-		if (++c >= menus[1].count) {
+		int c = menus[eSAVEMENU_SLOTS].cursor;
+		if (++c >= menus[eSAVEMENU_SLOTS].count) {
 			c = 0;
 		}
-		while (this->lists[1][c].enabled == FALSE) {
-			if (++c >= menus[1].count) {
+		while (this->lists[eSAVEMENU_SLOTS][c].enabled == FALSE) {
+			if (++c >= menus[eSAVEMENU_SLOTS].count) {
 				c = 0;
 			}
 		}
-		menus[1].cursor = c;
+		menus[eSAVEMENU_SLOTS].cursor = c;
 		break;
 	}
-	case 0: {
-		SaveMenuItem * items = this->lists[0];
+	case eSAVEMENU_MEDIA: {
+		SaveMenuItem * items = this->lists[eSAVEMENU_MEDIA];
 		SaveMenuList * menus = this->menus;
-		int start = menus[0].cursor;
-		int n = items[start].link[3];
+		int start = menus[eSAVEMENU_MEDIA].cursor;
+		int n = items[start].link[eITEMLINK_DOWN];
 		while (!itemEnabled(items[n])) {
-			n = items[n].link[3];
+			n = items[n].link[eITEMLINK_DOWN];
 		}
 		if (n != start) {
-			menus[0].cursor = n;
+			menus[eSAVEMENU_MEDIA].cursor = n;
 			return;
 		}
-		int k = items[n != 0 ? items[start].link[3] : 2].link[1];
+		int k = items[n != 0 ? items[start].link[eITEMLINK_DOWN] : 2].link[eITEMLINK_RIGHT];
 		while (!itemEnabled(items[k])) {
-			k = items[k].link[1];
+			k = items[k].link[eITEMLINK_RIGHT];
 			if (n != 0) {
-				if (k == items[start].link[2]) {
+				if (k == items[start].link[eITEMLINK_UP]) {
 					goto keep;
 				}
-			} else if (k == items[2].link[1]) {
+			} else if (k == items[2].link[eITEMLINK_RIGHT]) {
 				goto keep;
 			}
 		}
 		if (k != -1) {
-			menus[0].cursor = k;
+			menus[eSAVEMENU_MEDIA].cursor = k;
 			return;
 		}
 	keep:
-		menus[0].cursor = n;
+		menus[eSAVEMENU_MEDIA].cursor = n;
 		break;
 	}
 	}
@@ -329,41 +328,41 @@ void CSaveMenu::MoveCursorDown() {
 // Status: matching
 void CSaveMenu::MoveCursorLeft() {
 	switch (this->current) {
-	case 2:
+	case eSAVEMENU_CONFIRM:
 		this->menus[this->current].cursor--;
 		if (this->menus[this->current].cursor < 0) {
 			this->menus[this->current].cursor = this->menus[this->current].count - 1;
 		}
 		break;
-	case 0: {
-		SaveMenuItem * items = this->lists[0];
+	case eSAVEMENU_MEDIA: {
+		SaveMenuItem * items = this->lists[eSAVEMENU_MEDIA];
 		SaveMenuList * menus = this->menus;
-		int start = menus[0].cursor;
-		int n = items[start].link[0];
+		int start = menus[eSAVEMENU_MEDIA].cursor;
+		int n = items[start].link[eITEMLINK_LEFT];
 		while (!itemEnabled(items[n])) {
-			n = items[n].link[0];
+			n = items[n].link[eITEMLINK_LEFT];
 		}
 		if (n != start) {
-			menus[0].cursor = n;
+			menus[eSAVEMENU_MEDIA].cursor = n;
 			return;
 		}
-		int k = items[n != 0 ? items[start].link[2] : 2].link[0];
+		int k = items[n != 0 ? items[start].link[eITEMLINK_UP] : 2].link[eITEMLINK_LEFT];
 		while (!itemEnabled(items[k])) {
-			k = items[k].link[1];
+			k = items[k].link[eITEMLINK_RIGHT];
 			if (n != 0) {
-				if (k == items[start].link[0]) {
+				if (k == items[start].link[eITEMLINK_LEFT]) {
 					goto keep;
 				}
-			} else if (k == items[2].link[0]) {
+			} else if (k == items[2].link[eITEMLINK_LEFT]) {
 				goto keep;
 			}
 		}
 		if (k != -1) {
-			menus[0].cursor = k;
+			menus[eSAVEMENU_MEDIA].cursor = k;
 			return;
 		}
 	keep:
-		menus[0].cursor = n;
+		menus[eSAVEMENU_MEDIA].cursor = n;
 		break;
 	}
 	}
@@ -373,41 +372,41 @@ void CSaveMenu::MoveCursorLeft() {
 // Status: matching
 void CSaveMenu::MoveCursorRight() {
 	switch (this->current) {
-	case 2:
+	case eSAVEMENU_CONFIRM:
 		this->menus[this->current].cursor++;
 		if (this->menus[this->current].cursor > this->menus[this->current].count - 1) {
 			this->menus[this->current].cursor = 0;
 		}
 		break;
-	case 0: {
-		SaveMenuItem * items = this->lists[0];
+	case eSAVEMENU_MEDIA: {
+		SaveMenuItem * items = this->lists[eSAVEMENU_MEDIA];
 		SaveMenuList * menus = this->menus;
-		int start = menus[0].cursor;
-		int n = items[start].link[1];
+		int start = menus[eSAVEMENU_MEDIA].cursor;
+		int n = items[start].link[eITEMLINK_RIGHT];
 		while (!itemEnabled(items[n])) {
-			n = items[n].link[1];
+			n = items[n].link[eITEMLINK_RIGHT];
 		}
 		if (n != start) {
-			menus[0].cursor = n;
+			menus[eSAVEMENU_MEDIA].cursor = n;
 			return;
 		}
-		int k = items[n != 0 ? items[start].link[2] : 8].link[1];
+		int k = items[n != 0 ? items[start].link[eITEMLINK_UP] : 8].link[eITEMLINK_RIGHT];
 		while (!itemEnabled(items[k])) {
-			k = items[k].link[1];
+			k = items[k].link[eITEMLINK_RIGHT];
 			if (n != 0) {
-				if (k == items[start].link[2]) {
+				if (k == items[start].link[eITEMLINK_UP]) {
 					goto keep;
 				}
-			} else if (k == items[8].link[1]) {
+			} else if (k == items[8].link[eITEMLINK_RIGHT]) {
 				goto keep;
 			}
 		}
 		if (k != -1) {
-			menus[0].cursor = k;
+			menus[eSAVEMENU_MEDIA].cursor = k;
 			return;
 		}
 	keep:
-		menus[0].cursor = n;
+		menus[eSAVEMENU_MEDIA].cursor = n;
 		break;
 	}
 	}
@@ -463,35 +462,35 @@ void CSaveMenu::InputLoad() {
 		return;
 	}
 	if (anyHeld(ePAD_UP)) {
-		if (++this->repeat[0].count > this->repeat[0].delay) {
+		if (++this->repeat[eREPEAT_UP].count > this->repeat[eREPEAT_UP].delay) {
 			MoveCursorUp();
-			this->repeat[0].count = 0;
-			if (--this->repeat[0].delay < 10) {
-				this->repeat[0].delay = 10;
+			this->repeat[eREPEAT_UP].count = 0;
+			if (--this->repeat[eREPEAT_UP].delay < 10) {
+				this->repeat[eREPEAT_UP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[0].count = 0;
-		this->repeat[0].delay = 15;
+		this->repeat[eREPEAT_UP].count = 0;
+		this->repeat[eREPEAT_UP].delay = 15;
 	}
 	if (ANY_STICK(lStickY, <= -0.5f)) {
-		if (this->repeat[4].count == -1) {
-			this->repeat[4].count = 0;
+		if (this->repeat[eREPEAT_STICKUP].count == -1) {
+			this->repeat[eREPEAT_STICKUP].count = 0;
 			MoveCursorUp();
 			return;
 		}
-		if (++this->repeat[4].count > this->repeat[4].delay) {
+		if (++this->repeat[eREPEAT_STICKUP].count > this->repeat[eREPEAT_STICKUP].delay) {
 			MoveCursorUp();
-			this->repeat[4].count = 0;
-			if (--this->repeat[4].delay < 10) {
-				this->repeat[4].delay = 10;
+			this->repeat[eREPEAT_STICKUP].count = 0;
+			if (--this->repeat[eREPEAT_STICKUP].delay < 10) {
+				this->repeat[eREPEAT_STICKUP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[4].count = -1;
-		this->repeat[4].delay = 15;
+		this->repeat[eREPEAT_STICKUP].count = -1;
+		this->repeat[eREPEAT_STICKUP].delay = 15;
 	}
 
 	if (anyPressed(ePAD_DOWN)) {
@@ -499,35 +498,35 @@ void CSaveMenu::InputLoad() {
 		return;
 	}
 	if (anyHeld(ePAD_DOWN)) {
-		if (++this->repeat[1].count > this->repeat[1].delay) {
+		if (++this->repeat[eREPEAT_DOWN].count > this->repeat[eREPEAT_DOWN].delay) {
 			MoveCursorDown();
-			this->repeat[1].count = 0;
-			if (--this->repeat[1].delay < 10) {
-				this->repeat[1].delay = 10;
+			this->repeat[eREPEAT_DOWN].count = 0;
+			if (--this->repeat[eREPEAT_DOWN].delay < 10) {
+				this->repeat[eREPEAT_DOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[1].count = 0;
-		this->repeat[1].delay = 15;
+		this->repeat[eREPEAT_DOWN].count = 0;
+		this->repeat[eREPEAT_DOWN].delay = 15;
 	}
 	if (ANY_STICK(lStickY, >= 0.5f)) {
-		if (this->repeat[5].count == -1) {
-			this->repeat[5].count = 0;
+		if (this->repeat[eREPEAT_STICKDOWN].count == -1) {
+			this->repeat[eREPEAT_STICKDOWN].count = 0;
 			MoveCursorDown();
 			return;
 		}
-		if (++this->repeat[5].count > this->repeat[5].delay) {
+		if (++this->repeat[eREPEAT_STICKDOWN].count > this->repeat[eREPEAT_STICKDOWN].delay) {
 			MoveCursorDown();
-			this->repeat[5].count = 0;
-			if (--this->repeat[5].delay < 10) {
-				this->repeat[5].delay = 10;
+			this->repeat[eREPEAT_STICKDOWN].count = 0;
+			if (--this->repeat[eREPEAT_STICKDOWN].delay < 10) {
+				this->repeat[eREPEAT_STICKDOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[5].count = -1;
-		this->repeat[5].delay = 15;
+		this->repeat[eREPEAT_STICKDOWN].count = -1;
+		this->repeat[eREPEAT_STICKDOWN].delay = 15;
 	}
 
 	if (anyPressed(ePAD_LEFT)) {
@@ -535,35 +534,35 @@ void CSaveMenu::InputLoad() {
 		return;
 	}
 	if (anyHeld(ePAD_LEFT)) {
-		if (++this->repeat[3].count > this->repeat[3].delay) {
+		if (++this->repeat[eREPEAT_LEFT].count > this->repeat[eREPEAT_LEFT].delay) {
 			MoveCursorLeft();
-			this->repeat[3].count = 0;
-			if (--this->repeat[3].delay < 10) {
-				this->repeat[3].delay = 10;
+			this->repeat[eREPEAT_LEFT].count = 0;
+			if (--this->repeat[eREPEAT_LEFT].delay < 10) {
+				this->repeat[eREPEAT_LEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[3].count = 0;
-		this->repeat[3].delay = 15;
+		this->repeat[eREPEAT_LEFT].count = 0;
+		this->repeat[eREPEAT_LEFT].delay = 15;
 	}
 	if (ANY_STICK(lStickX, <= -0.5f)) {
-		if (this->repeat[7].count == -1) {
-			this->repeat[7].count = 0;
+		if (this->repeat[eREPEAT_STICKLEFT].count == -1) {
+			this->repeat[eREPEAT_STICKLEFT].count = 0;
 			MoveCursorLeft();
 			return;
 		}
-		if (++this->repeat[7].count > this->repeat[7].delay) {
+		if (++this->repeat[eREPEAT_STICKLEFT].count > this->repeat[eREPEAT_STICKLEFT].delay) {
 			MoveCursorLeft();
-			this->repeat[7].count = 0;
-			if (--this->repeat[7].delay < 10) {
-				this->repeat[7].delay = 10;
+			this->repeat[eREPEAT_STICKLEFT].count = 0;
+			if (--this->repeat[eREPEAT_STICKLEFT].delay < 10) {
+				this->repeat[eREPEAT_STICKLEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[7].count = -1;
-		this->repeat[7].delay = 15;
+		this->repeat[eREPEAT_STICKLEFT].count = -1;
+		this->repeat[eREPEAT_STICKLEFT].delay = 15;
 	}
 
 	if (anyPressed(ePAD_RIGHT)) {
@@ -571,35 +570,35 @@ void CSaveMenu::InputLoad() {
 		return;
 	}
 	if (anyHeld(ePAD_RIGHT)) {
-		if (++this->repeat[2].count > this->repeat[2].delay) {
+		if (++this->repeat[eREPEAT_RIGHT].count > this->repeat[eREPEAT_RIGHT].delay) {
 			MoveCursorRight();
-			this->repeat[2].count = 0;
-			if (--this->repeat[2].delay < 10) {
-				this->repeat[2].delay = 10;
+			this->repeat[eREPEAT_RIGHT].count = 0;
+			if (--this->repeat[eREPEAT_RIGHT].delay < 10) {
+				this->repeat[eREPEAT_RIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[2].count = 0;
-		this->repeat[2].delay = 15;
+		this->repeat[eREPEAT_RIGHT].count = 0;
+		this->repeat[eREPEAT_RIGHT].delay = 15;
 	}
 	if (ANY_STICK(lStickX, >= 0.5f)) {
-		if (this->repeat[6].count == -1) {
-			this->repeat[6].count = 0;
+		if (this->repeat[eREPEAT_STICKRIGHT].count == -1) {
+			this->repeat[eREPEAT_STICKRIGHT].count = 0;
 			MoveCursorRight();
 			return;
 		}
-		if (++this->repeat[6].count > this->repeat[6].delay) {
+		if (++this->repeat[eREPEAT_STICKRIGHT].count > this->repeat[eREPEAT_STICKRIGHT].delay) {
 			MoveCursorRight();
-			this->repeat[6].count = 0;
-			if (--this->repeat[6].delay < 10) {
-				this->repeat[6].delay = 10;
+			this->repeat[eREPEAT_STICKRIGHT].count = 0;
+			if (--this->repeat[eREPEAT_STICKRIGHT].delay < 10) {
+				this->repeat[eREPEAT_STICKRIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[6].count = -1;
-		this->repeat[6].delay = 15;
+		this->repeat[eREPEAT_STICKRIGHT].count = -1;
+		this->repeat[eREPEAT_STICKRIGHT].delay = 15;
 	}
 	return;
 found:
@@ -632,35 +631,35 @@ void CSaveMenu::InputSave() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
-		if (++this->repeat[0].count > this->repeat[0].delay) {
+		if (++this->repeat[eREPEAT_UP].count > this->repeat[eREPEAT_UP].delay) {
 			MoveCursorUp();
-			this->repeat[0].count = 0;
-			if (--this->repeat[0].delay < 10) {
-				this->repeat[0].delay = 10;
+			this->repeat[eREPEAT_UP].count = 0;
+			if (--this->repeat[eREPEAT_UP].delay < 10) {
+				this->repeat[eREPEAT_UP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[0].count = 0;
-		this->repeat[0].delay = 15;
+		this->repeat[eREPEAT_UP].count = 0;
+		this->repeat[eREPEAT_UP].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY <= -0.5f) {
-		if (this->repeat[4].count == -1) {
-			this->repeat[4].count = 0;
+		if (this->repeat[eREPEAT_STICKUP].count == -1) {
+			this->repeat[eREPEAT_STICKUP].count = 0;
 			MoveCursorUp();
 			return;
 		}
-		if (++this->repeat[4].count > this->repeat[4].delay) {
+		if (++this->repeat[eREPEAT_STICKUP].count > this->repeat[eREPEAT_STICKUP].delay) {
 			MoveCursorUp();
-			this->repeat[4].count = 0;
-			if (--this->repeat[4].delay < 10) {
-				this->repeat[4].delay = 10;
+			this->repeat[eREPEAT_STICKUP].count = 0;
+			if (--this->repeat[eREPEAT_STICKUP].delay < 10) {
+				this->repeat[eREPEAT_STICKUP].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[4].count = -1;
-		this->repeat[4].delay = 15;
+		this->repeat[eREPEAT_STICKUP].count = -1;
+		this->repeat[eREPEAT_STICKUP].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_DOWN) {
@@ -668,35 +667,35 @@ void CSaveMenu::InputSave() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
-		if (++this->repeat[1].count > this->repeat[1].delay) {
+		if (++this->repeat[eREPEAT_DOWN].count > this->repeat[eREPEAT_DOWN].delay) {
 			MoveCursorDown();
-			this->repeat[1].count = 0;
-			if (--this->repeat[1].delay < 10) {
-				this->repeat[1].delay = 10;
+			this->repeat[eREPEAT_DOWN].count = 0;
+			if (--this->repeat[eREPEAT_DOWN].delay < 10) {
+				this->repeat[eREPEAT_DOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[1].count = 0;
-		this->repeat[1].delay = 15;
+		this->repeat[eREPEAT_DOWN].count = 0;
+		this->repeat[eREPEAT_DOWN].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY >= 0.5f) {
-		if (this->repeat[5].count == -1) {
-			this->repeat[5].count = 0;
+		if (this->repeat[eREPEAT_STICKDOWN].count == -1) {
+			this->repeat[eREPEAT_STICKDOWN].count = 0;
 			MoveCursorDown();
 			return;
 		}
-		if (++this->repeat[5].count > this->repeat[5].delay) {
+		if (++this->repeat[eREPEAT_STICKDOWN].count > this->repeat[eREPEAT_STICKDOWN].delay) {
 			MoveCursorDown();
-			this->repeat[5].count = 0;
-			if (--this->repeat[5].delay < 10) {
-				this->repeat[5].delay = 10;
+			this->repeat[eREPEAT_STICKDOWN].count = 0;
+			if (--this->repeat[eREPEAT_STICKDOWN].delay < 10) {
+				this->repeat[eREPEAT_STICKDOWN].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[5].count = -1;
-		this->repeat[5].delay = 15;
+		this->repeat[eREPEAT_STICKDOWN].count = -1;
+		this->repeat[eREPEAT_STICKDOWN].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
@@ -704,35 +703,35 @@ void CSaveMenu::InputSave() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
-		if (++this->repeat[3].count > this->repeat[3].delay) {
+		if (++this->repeat[eREPEAT_LEFT].count > this->repeat[eREPEAT_LEFT].delay) {
 			MoveCursorLeft();
-			this->repeat[3].count = 0;
-			if (--this->repeat[3].delay < 10) {
-				this->repeat[3].delay = 10;
+			this->repeat[eREPEAT_LEFT].count = 0;
+			if (--this->repeat[eREPEAT_LEFT].delay < 10) {
+				this->repeat[eREPEAT_LEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[3].count = 0;
-		this->repeat[3].delay = 15;
+		this->repeat[eREPEAT_LEFT].count = 0;
+		this->repeat[eREPEAT_LEFT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX <= -0.5f) {
-		if (this->repeat[7].count == -1) {
-			this->repeat[7].count = 0;
+		if (this->repeat[eREPEAT_STICKLEFT].count == -1) {
+			this->repeat[eREPEAT_STICKLEFT].count = 0;
 			MoveCursorLeft();
 			return;
 		}
-		if (++this->repeat[7].count > this->repeat[7].delay) {
+		if (++this->repeat[eREPEAT_STICKLEFT].count > this->repeat[eREPEAT_STICKLEFT].delay) {
 			MoveCursorLeft();
-			this->repeat[7].count = 0;
-			if (--this->repeat[7].delay < 10) {
-				this->repeat[7].delay = 10;
+			this->repeat[eREPEAT_STICKLEFT].count = 0;
+			if (--this->repeat[eREPEAT_STICKLEFT].delay < 10) {
+				this->repeat[eREPEAT_STICKLEFT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[7].count = -1;
-		this->repeat[7].delay = 15;
+		this->repeat[eREPEAT_STICKLEFT].count = -1;
+		this->repeat[eREPEAT_STICKLEFT].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
@@ -740,35 +739,35 @@ void CSaveMenu::InputSave() {
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
-		if (++this->repeat[2].count > this->repeat[2].delay) {
+		if (++this->repeat[eREPEAT_RIGHT].count > this->repeat[eREPEAT_RIGHT].delay) {
 			MoveCursorRight();
-			this->repeat[2].count = 0;
-			if (--this->repeat[2].delay < 10) {
-				this->repeat[2].delay = 10;
+			this->repeat[eREPEAT_RIGHT].count = 0;
+			if (--this->repeat[eREPEAT_RIGHT].delay < 10) {
+				this->repeat[eREPEAT_RIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[2].count = 0;
-		this->repeat[2].delay = 15;
+		this->repeat[eREPEAT_RIGHT].count = 0;
+		this->repeat[eREPEAT_RIGHT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX >= 0.5f) {
-		if (this->repeat[6].count == -1) {
-			this->repeat[6].count = 0;
+		if (this->repeat[eREPEAT_STICKRIGHT].count == -1) {
+			this->repeat[eREPEAT_STICKRIGHT].count = 0;
 			MoveCursorRight();
 			return;
 		}
-		if (++this->repeat[6].count > this->repeat[6].delay) {
+		if (++this->repeat[eREPEAT_STICKRIGHT].count > this->repeat[eREPEAT_STICKRIGHT].delay) {
 			MoveCursorRight();
-			this->repeat[6].count = 0;
-			if (--this->repeat[6].delay < 10) {
-				this->repeat[6].delay = 10;
+			this->repeat[eREPEAT_STICKRIGHT].count = 0;
+			if (--this->repeat[eREPEAT_STICKRIGHT].delay < 10) {
+				this->repeat[eREPEAT_STICKRIGHT].delay = 10;
 			}
 			return;
 		}
 	} else {
-		this->repeat[6].count = -1;
-		this->repeat[6].delay = 15;
+		this->repeat[eREPEAT_STICKRIGHT].count = -1;
+		this->repeat[eREPEAT_STICKRIGHT].delay = 15;
 	}
 }
 

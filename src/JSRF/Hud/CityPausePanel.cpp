@@ -182,7 +182,7 @@ CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG Act
         this->position.z = g_spriteOrigins[1][0].z;
         this->unused_0x1A8 = 0;
         this->unused_0x1AC = 0;
-        this->selection = owner->GetPageSelection(0);
+        this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
         this->timer = 0.0f;
         this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
         this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
@@ -222,8 +222,8 @@ void CCityPausePanel::Exec0CoveredPause() {
     if (this->timer <= 0.0f) this->timer = 1.0f;
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner != NULL) {
-        if (this->selection != owner->GetPageSelection(0)) {
-            this->selection = owner->GetPageSelection(0);
+        if (this->selection != owner->GetPageSelection(ePAUSEPAGE_MAIN)) {
+            this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
             this->timer = 0.0f;
         }
         this->cornersFrame = this->cornersFrame + 1.0f;
@@ -267,35 +267,35 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         if (this->noiseBottom != NULL) this->noiseBottom->Draw(NULL, 0.0f);
         if (this->corners != NULL) this->corners->Draw(this->cornersAnim, this->cornersFrame);
         if (this->charactersIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 0)) this->charactersIcon->SetPartColour(0xFF505050);
-            else if (this->selection == 0) this->charactersIcon->SetPartColour(alpha | 0xFFFFFF00);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_CHARACTERS)) this->charactersIcon->SetPartColour(0xFF505050);
+            else if (this->selection == ePAUSEITEM_CHARACTERS) this->charactersIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->charactersIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 0) || this->selection == 0) this->charactersIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_CHARACTERS) || this->selection == ePAUSEITEM_CHARACTERS) this->charactersIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->saveIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 1)) this->saveIcon->SetPartColour(0xFF505050);
-            else if (this->selection == 1) this->saveIcon->SetPartColour(alpha | 0xFFFFFF00);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_SAVE)) this->saveIcon->SetPartColour(0xFF505050);
+            else if (this->selection == ePAUSEITEM_SAVE) this->saveIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->saveIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 1) || this->selection == 1) this->saveIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_SAVE) || this->selection == ePAUSEITEM_SAVE) this->saveIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->notebookIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 2)) this->notebookIcon->SetPartColour(0xFF505050);
-            else if (this->selection == 2) this->notebookIcon->SetPartColour(alpha | 0xFFFFFF00);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_NOTEBOOK)) this->notebookIcon->SetPartColour(0xFF505050);
+            else if (this->selection == ePAUSEITEM_NOTEBOOK) this->notebookIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->notebookIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 2) || this->selection == 2) this->notebookIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_NOTEBOOK) || this->selection == ePAUSEITEM_NOTEBOOK) this->notebookIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->returnIcon != NULL) {
-            if (!owner->IsItemEnabled(0, 3)) this->returnIcon->SetPartColour(0xFF505050);
-            else if (this->selection == 3) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RETURN)) this->returnIcon->SetPartColour(0xFF505050);
+            else if (this->selection == ePAUSEITEM_RETURN) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->returnIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 3) || this->selection == 3) this->returnIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(ePAUSEPAGE_MAIN, ePAUSEITEM_RETURN) || this->selection == ePAUSEITEM_RETURN) this->returnIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->unusedSprite != NULL) this->unusedSprite->Draw(NULL, 0.0f);
         if (this->soulCountSprite != NULL) this->soulCountSprite->Draw(NULL, 0.0f);
         char text[16];
         wsprintf(text, "%d", owner->soulCount);
         drawText(540.0f, 84.0f, 1.1f, -1, 0.8f, 0.8f, text);
-        if (owner->shownMap == 0) {
+        if (owner->shownMap == CPauseScreen::MAP_STAGE) {
             if (this->heldSoulsSprite != NULL) this->heldSoulsSprite->Draw(NULL, 0.0f);
             wsprintf(text, "%d", owner->heldSouls);
             drawText(116.0f, 352.0f, 1.1f, -1, 0.8f, 0.8f, text);
@@ -329,8 +329,8 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         g_lightStack.PopPart();
         PopMatrix();
         g_pMGameGLInterface->SetDepthBias(0.0f);
-        float width = TextStringWidth(0.8f, g_pausePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
-        drawText(576.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_pausePanelTexts[g_Language.Get()][owner->GetPageSelection(0)]);
+        float width = TextStringWidth(0.8f, g_pausePanelTexts[g_Language.Get()][owner->GetPageSelection(ePAUSEPAGE_MAIN)]);
+        drawText(576.0f - width, 410.0f, 1.1f, -1, 0.8f, 0.8f, g_pausePanelTexts[g_Language.Get()][owner->GetPageSelection(ePAUSEPAGE_MAIN)]);
         break;
     }
     case eDRAWPHASE_DEPTH2:

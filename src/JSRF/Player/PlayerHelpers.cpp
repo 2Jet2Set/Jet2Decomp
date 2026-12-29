@@ -701,7 +701,7 @@ void CPlayer::Exec1Default() {
 	if (this->tagQuery.atGraffitiStop != 0 && this->controllerIndex == 0) {
 		if (this->tagMenuShown == 0) {
 			this->tagMenuShown = 1;
-			SetPauseMenuFlag(1, TRUE);
+			SetPauseMenuFlag(ePAUSEMENU_CITYFULL, TRUE);
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
 				SetWindowParts(cam->windowID, 0x1000, TRUE);
@@ -713,7 +713,7 @@ void CPlayer::Exec1Default() {
 		}
 	} else if (this->tagMenuShown != 0) {
 		this->tagMenuShown = 0;
-		SetPauseMenuFlag(1, FALSE);
+		SetPauseMenuFlag(ePAUSEMENU_CITYFULL, FALSE);
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
 			SetWindowParts(cam->windowID, 0x1000, FALSE);

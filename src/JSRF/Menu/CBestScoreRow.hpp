@@ -12,7 +12,7 @@ struct CBestScoreRow : CActBase {
 	DWORD         unused_0x44;
 	UINT          stage;        // 0x48, constructor argument: index of the stage
 	UINT          row;          // 0x4C, rank shown (the constructor's rank - 1)
-	int           kind;         // 0x50, eTESTRUN of the list: 1 is Jet Tech (scored in points)
+	int           kind;         // 0x50, eTESTRUN of the list
 	DWORD         stageId;      // 0x54, g_iStageIndexToId[stage]
 	ePLAYERCHARID character;    // 0x58, who made the score
 	DWORD         score;        // 0x5C, points or frames

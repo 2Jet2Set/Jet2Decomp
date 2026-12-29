@@ -316,115 +316,115 @@ void CUncoveredPauseMenu::ReadInput() {
 	}
 
 	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
-		if (++this->timers[0].count > this->timers[0].delay) {
-			this->timers[0].count = 0;
-			if (--this->timers[0].delay < 10) {
-				this->timers[0].delay = 10;
+		if (++this->timers[eREPEAT_UP].count > this->timers[eREPEAT_UP].delay) {
+			this->timers[eREPEAT_UP].count = 0;
+			if (--this->timers[eREPEAT_UP].delay < 10) {
+				this->timers[eREPEAT_UP].delay = 10;
 			}
 		}
 	} else {
-		this->timers[0].count = 0;
-		this->timers[0].delay = 15;
+		this->timers[eREPEAT_UP].count = 0;
+		this->timers[eREPEAT_UP].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY <= -0.5f) {
-		if (this->timers[4].count == -1) {
-			this->timers[4].count = 0;
-		} else if (++this->timers[4].count > this->timers[4].delay) {
-			this->timers[4].count = 0;
-			if (--this->timers[4].delay < 10) {
-				this->timers[4].delay = 10;
+		if (this->timers[eREPEAT_STICKUP].count == -1) {
+			this->timers[eREPEAT_STICKUP].count = 0;
+		} else if (++this->timers[eREPEAT_STICKUP].count > this->timers[eREPEAT_STICKUP].delay) {
+			this->timers[eREPEAT_STICKUP].count = 0;
+			if (--this->timers[eREPEAT_STICKUP].delay < 10) {
+				this->timers[eREPEAT_STICKUP].delay = 10;
 			}
 		}
 	} else {
-		this->timers[4].count = -1;
-		this->timers[4].delay = 15;
+		this->timers[eREPEAT_STICKUP].count = -1;
+		this->timers[eREPEAT_STICKUP].delay = 15;
 	}
 
 	if (g_activeControllerInput.heldButtonMask & ePAD_DOWN) {
-		if (++this->timers[1].count > this->timers[1].delay) {
-			this->timers[1].count = 0;
-			if (--this->timers[1].delay < 10) {
-				this->timers[1].delay = 10;
+		if (++this->timers[eREPEAT_DOWN].count > this->timers[eREPEAT_DOWN].delay) {
+			this->timers[eREPEAT_DOWN].count = 0;
+			if (--this->timers[eREPEAT_DOWN].delay < 10) {
+				this->timers[eREPEAT_DOWN].delay = 10;
 			}
 		}
 	} else {
-		this->timers[1].count = 0;
-		this->timers[1].delay = 15;
+		this->timers[eREPEAT_DOWN].count = 0;
+		this->timers[eREPEAT_DOWN].delay = 15;
 	}
 	if (g_activeControllerInput.lStickY >= 0.5f) {
-		if (this->timers[5].count == -1) {
-			this->timers[5].count = 0;
-		} else if (++this->timers[5].count > this->timers[5].delay) {
-			this->timers[5].count = 0;
-			if (--this->timers[5].delay < 10) {
-				this->timers[5].delay = 10;
+		if (this->timers[eREPEAT_STICKDOWN].count == -1) {
+			this->timers[eREPEAT_STICKDOWN].count = 0;
+		} else if (++this->timers[eREPEAT_STICKDOWN].count > this->timers[eREPEAT_STICKDOWN].delay) {
+			this->timers[eREPEAT_STICKDOWN].count = 0;
+			if (--this->timers[eREPEAT_STICKDOWN].delay < 10) {
+				this->timers[eREPEAT_STICKDOWN].delay = 10;
 			}
 		}
 	} else {
-		this->timers[5].count = -1;
-		this->timers[5].delay = 15;
+		this->timers[eREPEAT_STICKDOWN].count = -1;
+		this->timers[eREPEAT_STICKDOWN].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->SelectPrevious();
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
-		if (++this->timers[3].count > this->timers[3].delay) {
+		if (++this->timers[eREPEAT_LEFT].count > this->timers[eREPEAT_LEFT].delay) {
 			this->SelectPrevious();
-			this->timers[3].count = 0;
-			if (--this->timers[3].delay < 10) {
-				this->timers[3].delay = 10;
+			this->timers[eREPEAT_LEFT].count = 0;
+			if (--this->timers[eREPEAT_LEFT].delay < 10) {
+				this->timers[eREPEAT_LEFT].delay = 10;
 			}
 		}
 	} else {
-		this->timers[3].count = 0;
-		this->timers[3].delay = 15;
+		this->timers[eREPEAT_LEFT].count = 0;
+		this->timers[eREPEAT_LEFT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX <= -0.5f) {
-		if (this->timers[7].count == -1) {
-			this->timers[7].count = 0;
+		if (this->timers[eREPEAT_STICKLEFT].count == -1) {
+			this->timers[eREPEAT_STICKLEFT].count = 0;
 			this->SelectPrevious();
-		} else if (++this->timers[7].count > this->timers[7].delay) {
+		} else if (++this->timers[eREPEAT_STICKLEFT].count > this->timers[eREPEAT_STICKLEFT].delay) {
 			this->SelectPrevious();
-			this->timers[7].count = 0;
-			if (--this->timers[7].delay < 10) {
-				this->timers[7].delay = 10;
+			this->timers[eREPEAT_STICKLEFT].count = 0;
+			if (--this->timers[eREPEAT_STICKLEFT].delay < 10) {
+				this->timers[eREPEAT_STICKLEFT].delay = 10;
 			}
 		}
 	} else {
-		this->timers[7].count = -1;
-		this->timers[7].delay = 15;
+		this->timers[eREPEAT_STICKLEFT].count = -1;
+		this->timers[eREPEAT_STICKLEFT].delay = 15;
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & ePAD_RIGHT) {
 		this->SelectNext();
 	}
 	if (g_activeControllerInput.heldButtonMask & ePAD_RIGHT) {
-		if (++this->timers[2].count > this->timers[2].delay) {
+		if (++this->timers[eREPEAT_RIGHT].count > this->timers[eREPEAT_RIGHT].delay) {
 			this->SelectNext();
-			this->timers[2].count = 0;
-			if (--this->timers[2].delay < 10) {
-				this->timers[2].delay = 10;
+			this->timers[eREPEAT_RIGHT].count = 0;
+			if (--this->timers[eREPEAT_RIGHT].delay < 10) {
+				this->timers[eREPEAT_RIGHT].delay = 10;
 			}
 		}
 	} else {
-		this->timers[2].count = 0;
-		this->timers[2].delay = 15;
+		this->timers[eREPEAT_RIGHT].count = 0;
+		this->timers[eREPEAT_RIGHT].delay = 15;
 	}
 	if (g_activeControllerInput.lStickX >= 0.5f) {
-		if (this->timers[6].count == -1) {
-			this->timers[6].count = 0;
+		if (this->timers[eREPEAT_STICKRIGHT].count == -1) {
+			this->timers[eREPEAT_STICKRIGHT].count = 0;
 			this->SelectNext();
-		} else if (++this->timers[6].count > this->timers[6].delay) {
+		} else if (++this->timers[eREPEAT_STICKRIGHT].count > this->timers[eREPEAT_STICKRIGHT].delay) {
 			this->SelectNext();
-			this->timers[6].count = 0;
-			if (--this->timers[6].delay < 10) {
-				this->timers[6].delay = 10;
+			this->timers[eREPEAT_STICKRIGHT].count = 0;
+			if (--this->timers[eREPEAT_STICKRIGHT].delay < 10) {
+				this->timers[eREPEAT_STICKRIGHT].delay = 10;
 			}
 		}
 	} else {
-		this->timers[6].count = -1;
-		this->timers[6].delay = 15;
+		this->timers[eREPEAT_STICKRIGHT].count = -1;
+		this->timers[eREPEAT_STICKRIGHT].delay = 15;
 	}
 }
 
@@ -461,115 +461,115 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 			}
 
 			if (input->heldButtonMask & ePAD_UP) {
-				if (++this->timers[0].count > this->timers[0].delay) {
-					this->timers[0].count = 0;
-					if (--this->timers[0].delay < 10) {
-						this->timers[0].delay = 10;
+				if (++this->timers[eREPEAT_UP].count > this->timers[eREPEAT_UP].delay) {
+					this->timers[eREPEAT_UP].count = 0;
+					if (--this->timers[eREPEAT_UP].delay < 10) {
+						this->timers[eREPEAT_UP].delay = 10;
 					}
 				}
 			} else {
-				this->timers[0].count = 0;
-				this->timers[0].delay = 15;
+				this->timers[eREPEAT_UP].count = 0;
+				this->timers[eREPEAT_UP].delay = 15;
 			}
 			if (input->lStickY <= -0.5f) {
-				if (this->timers[4].count == -1) {
-					this->timers[4].count = 0;
-				} else if (++this->timers[4].count > this->timers[4].delay) {
-					this->timers[4].count = 0;
-					if (--this->timers[4].delay < 10) {
-						this->timers[4].delay = 10;
+				if (this->timers[eREPEAT_STICKUP].count == -1) {
+					this->timers[eREPEAT_STICKUP].count = 0;
+				} else if (++this->timers[eREPEAT_STICKUP].count > this->timers[eREPEAT_STICKUP].delay) {
+					this->timers[eREPEAT_STICKUP].count = 0;
+					if (--this->timers[eREPEAT_STICKUP].delay < 10) {
+						this->timers[eREPEAT_STICKUP].delay = 10;
 					}
 				}
 			} else {
-				this->timers[4].count = -1;
-				this->timers[4].delay = 15;
+				this->timers[eREPEAT_STICKUP].count = -1;
+				this->timers[eREPEAT_STICKUP].delay = 15;
 			}
 
 			if (input->heldButtonMask & ePAD_DOWN) {
-				if (++this->timers[1].count > this->timers[1].delay) {
-					this->timers[1].count = 0;
-					if (--this->timers[1].delay < 10) {
-						this->timers[1].delay = 10;
+				if (++this->timers[eREPEAT_DOWN].count > this->timers[eREPEAT_DOWN].delay) {
+					this->timers[eREPEAT_DOWN].count = 0;
+					if (--this->timers[eREPEAT_DOWN].delay < 10) {
+						this->timers[eREPEAT_DOWN].delay = 10;
 					}
 				}
 			} else {
-				this->timers[1].count = 0;
-				this->timers[1].delay = 15;
+				this->timers[eREPEAT_DOWN].count = 0;
+				this->timers[eREPEAT_DOWN].delay = 15;
 			}
 			if (input->lStickY >= 0.5f) {
-				if (this->timers[5].count == -1) {
-					this->timers[5].count = 0;
-				} else if (++this->timers[5].count > this->timers[5].delay) {
-					this->timers[5].count = 0;
-					if (--this->timers[5].delay < 10) {
-						this->timers[5].delay = 10;
+				if (this->timers[eREPEAT_STICKDOWN].count == -1) {
+					this->timers[eREPEAT_STICKDOWN].count = 0;
+				} else if (++this->timers[eREPEAT_STICKDOWN].count > this->timers[eREPEAT_STICKDOWN].delay) {
+					this->timers[eREPEAT_STICKDOWN].count = 0;
+					if (--this->timers[eREPEAT_STICKDOWN].delay < 10) {
+						this->timers[eREPEAT_STICKDOWN].delay = 10;
 					}
 				}
 			} else {
-				this->timers[5].count = -1;
-				this->timers[5].delay = 15;
+				this->timers[eREPEAT_STICKDOWN].count = -1;
+				this->timers[eREPEAT_STICKDOWN].delay = 15;
 			}
 
 			if (input->pressedButtonMask & ePAD_LEFT) {
 				this->SelectPrevious();
 			}
 			if (input->heldButtonMask & ePAD_LEFT) {
-				if (++this->timers[3].count > this->timers[3].delay) {
+				if (++this->timers[eREPEAT_LEFT].count > this->timers[eREPEAT_LEFT].delay) {
 					this->SelectPrevious();
-					this->timers[3].count = 0;
-					if (--this->timers[3].delay < 10) {
-						this->timers[3].delay = 10;
+					this->timers[eREPEAT_LEFT].count = 0;
+					if (--this->timers[eREPEAT_LEFT].delay < 10) {
+						this->timers[eREPEAT_LEFT].delay = 10;
 					}
 				}
 			} else {
-				this->timers[3].count = 0;
-				this->timers[3].delay = 15;
+				this->timers[eREPEAT_LEFT].count = 0;
+				this->timers[eREPEAT_LEFT].delay = 15;
 			}
 			if (input->lStickX <= -0.5f) {
-				if (this->timers[7].count == -1) {
-					this->timers[7].count = 0;
+				if (this->timers[eREPEAT_STICKLEFT].count == -1) {
+					this->timers[eREPEAT_STICKLEFT].count = 0;
 					this->SelectPrevious();
-				} else if (++this->timers[7].count > this->timers[7].delay) {
+				} else if (++this->timers[eREPEAT_STICKLEFT].count > this->timers[eREPEAT_STICKLEFT].delay) {
 					this->SelectPrevious();
-					this->timers[7].count = 0;
-					if (--this->timers[7].delay < 10) {
-						this->timers[7].delay = 10;
+					this->timers[eREPEAT_STICKLEFT].count = 0;
+					if (--this->timers[eREPEAT_STICKLEFT].delay < 10) {
+						this->timers[eREPEAT_STICKLEFT].delay = 10;
 					}
 				}
 			} else {
-				this->timers[7].count = -1;
-				this->timers[7].delay = 15;
+				this->timers[eREPEAT_STICKLEFT].count = -1;
+				this->timers[eREPEAT_STICKLEFT].delay = 15;
 			}
 
 			if (input->pressedButtonMask & ePAD_RIGHT) {
 				this->SelectNext();
 			}
 			if (input->heldButtonMask & ePAD_RIGHT) {
-				if (++this->timers[2].count > this->timers[2].delay) {
+				if (++this->timers[eREPEAT_RIGHT].count > this->timers[eREPEAT_RIGHT].delay) {
 					this->SelectNext();
-					this->timers[2].count = 0;
-					if (--this->timers[2].delay < 10) {
-						this->timers[2].delay = 10;
+					this->timers[eREPEAT_RIGHT].count = 0;
+					if (--this->timers[eREPEAT_RIGHT].delay < 10) {
+						this->timers[eREPEAT_RIGHT].delay = 10;
 					}
 				}
 			} else {
-				this->timers[2].count = 0;
-				this->timers[2].delay = 15;
+				this->timers[eREPEAT_RIGHT].count = 0;
+				this->timers[eREPEAT_RIGHT].delay = 15;
 			}
 			if (input->lStickX >= 0.5f) {
-				if (this->timers[6].count == -1) {
-					this->timers[6].count = 0;
+				if (this->timers[eREPEAT_STICKRIGHT].count == -1) {
+					this->timers[eREPEAT_STICKRIGHT].count = 0;
 					this->SelectNext();
-				} else if (++this->timers[6].count > this->timers[6].delay) {
+				} else if (++this->timers[eREPEAT_STICKRIGHT].count > this->timers[eREPEAT_STICKRIGHT].delay) {
 					this->SelectNext();
-					this->timers[6].count = 0;
-					if (--this->timers[6].delay < 10) {
-						this->timers[6].delay = 10;
+					this->timers[eREPEAT_STICKRIGHT].count = 0;
+					if (--this->timers[eREPEAT_STICKRIGHT].delay < 10) {
+						this->timers[eREPEAT_STICKRIGHT].delay = 10;
 					}
 				}
 			} else {
-				this->timers[6].count = -1;
-				this->timers[6].delay = 15;
+				this->timers[eREPEAT_STICKRIGHT].count = -1;
+				this->timers[eREPEAT_STICKRIGHT].delay = 15;
 			}
 		}
 	}

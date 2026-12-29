@@ -19,7 +19,7 @@ CSaveMediaMenu::CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0xB0 = 0;
-	this->selected = menu->GetMenuCursor(0);
+	this->selected = menu->GetMenuCursor(eSAVEMENU_MEDIA);
 	this->previous = this->selected;
 	this->hardDisk = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
 	if (this->hardDisk != NULL) {
@@ -69,13 +69,13 @@ void CSaveMediaMenu::Exec0Default() {
 	case 0:
 	case 1:
 		this->state = 3;
-		this->selected = menu->GetMenuCursor(0);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_MEDIA);
 		this->previous = this->selected;
 		this->frame = 0.0f;
 		this->blend = 0.0f;
 		this->pulse = 0.5f;
 	case 3:
-		this->selected = menu->GetMenuCursor(0);
+		this->selected = menu->GetMenuCursor(eSAVEMENU_MEDIA);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, 3, NULL);
 			this->previous = this->selected;
@@ -147,7 +147,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 		if (this->hardDisk) {
 			PushMatrix();
 			TranslateCoord(&g_saveMediaMenuPlaces[0].x);
-			if (menu->IsItemEnabled(0, 0)) {
+			if (menu->IsItemEnabled(eSAVEMENU_MEDIA, 0)) {
 				if (this->selected == 0) {
 					float scale = (0.5f - this->pulse) + 1.0f;
 					PushMatrix();
@@ -177,7 +177,7 @@ void CSaveMediaMenu::DrawListDefault(unsigned phase) {
 			do {
 				PushMatrix();
 				TranslateCoord(&g_saveMediaMenuPlaces[i].x);
-				if (menu->IsItemEnabled(0, i)) {
+				if (menu->IsItemEnabled(eSAVEMENU_MEDIA, i)) {
 					if (this->selected == i) {
 						float scale = (0.5f - this->pulse) + 1.0f;
 						PushMatrix();

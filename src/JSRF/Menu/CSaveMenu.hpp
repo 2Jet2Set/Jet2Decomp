@@ -13,19 +13,60 @@ struct SaveMenuList;
 struct SaveMenuItem;
 struct SaveFile;
 
+// The menus of CSaveMenu
+enum eSAVEMENU {
+	eSAVEMENU_MEDIA,  // the hard disk and the memory units
+	eSAVEMENU_SLOTS,
+	eSAVEMENU_CONFIRM
+};
+
+enum eSAVEMODE {
+	eSAVEMODE_SAVE,
+	eSAVEMODE_LOAD
+};
+
+// saveScreenMessages[language]
+enum eSAVETEXT {
+	eSAVETEXT_NEWDATA,
+	eSAVETEXT_DATA1,         // this and the next two: the slots
+	eSAVETEXT_PICK      = 4,
+	eSAVETEXT_LOADTHIS,
+	eSAVETEXT_CREATENEW,
+	eSAVETEXT_OVERWRITE,
+	eSAVETEXT_CHAPTER,
+	eSAVETEXT_PLAYTIME
+};
+
 struct CSaveMenu : CDrawBase {
+	enum {
+		STATE_NEW,
+		STATE_OPENS,
+		STATE_CHOOSES,
+		STATE_MESSAGE,    // until the message is closed
+		STATE_SAVES,
+		STATE_LOADS,
+		STATE_LOADED = 7,
+		STATE_CLOSES
+	};
+
+	// Where the slots come from
+	enum {
+		SOURCE_FILE,
+		SOURCE_NEW
+	};
+
 	DWORD               state;          // 0x98
 	DWORD               unused_0x9C;
 	int                 counter;        // 0xA0
-	int                 mode;           // 0xA4, constructorArg1: 0 save, 1 load
-	int                 current;        // 0xA8, current menu
+	int                 mode;           // 0xA4, eSAVEMODE
+	int                 current;        // 0xA8, eSAVEMENU
 	BYTE                pad_0xAC[0x334 - 0xAC];
 	BOOL                inputEnabled;       // 0x334, set by the constructor; InputMenu runs only while it is set
 	int                 unused_0x338;
 	SaveMenuList *  menus;          // 0x33C, three
 	SaveMenuItem *  lists[3];       // 0x340
 	SXboxSaveInfoHeader headers[9];     // 0x34C
-	RepeatTimer     repeat[10];     // d-pad up, down, right, left, then the stick
+	RepeatTimer     repeat[10];     // by eREPEAT
 	eACTID              children[3];    // 0x66C
 	SaveFile *      m_lpvSaveData;  // 0x678
 	BYTE *              slotData[3];    // 0x67C
