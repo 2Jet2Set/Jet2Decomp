@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CTextBoxTransmission.hpp
-Declarations for the object at 0x000FB300 (see CTextBoxTransmission.cpp): the action
-CTextBoxTransmission (vtable 0x001D1B20, 17 slots, 0xE4 bytes), a transmission window with the frame of the message window: it types the text of one entry of the transmission table of the language (DJKTransmissionInfo) in a text box (CTextBox) and plays its sound or voice line. It derives from CMessageWindow, like CScrollingTransmission; CMessageWindowManager makes this one during the story and that one after it.
+CTextBoxTransmission, a transmission window: it plays the sound or voice line of a row of the transmission
+table and has a CTextBox write its text.
 */
 
 #ifndef CTEXTBOXTRANSMISSION_HPP

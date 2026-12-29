@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/SpeedGauge.cpp
-Object 0x0010CF70-0x0010D81D: the action CSpeedGauge (vtable 0x001D2328, 16 slots; the exception
-handler 0x00189C48 serves its constructor and its destructor).
+CSpeedGauge, the speed in a player's window.
 */
 
 #include "SpeedGauge.hpp"
@@ -9,14 +8,8 @@ handler 0x00189C48 serves its constructor and its destructor).
 
 // Address: 0x0010CF70
 // Status: matching
-// The frame's y copy is a float assignment and its other corners raw copies (each sum before the
-// copy of its result); the outline comes before the fill, whose corners are float assignments
-// (the y values stay on the x87 stack across the texture coordinates).
-// Makes the two quad objects and the three quads of the bar (frame, fill, cap) and the four
-// vertices of the outline at the gauge places 4 and 5. Without a quad
-// object (g_drawFactory refuses) the action deletes itself. Owner selectors 2 and 3 return
-// float bits through eax; reinterpret the local result before storing the float member.
-// This also reproduces the stores to a reused argument slot in the original.
+// Makes the frame, the fill and the cap of the bar and the four corners of the outline. Without a quad batch
+// the action deletes itself.
 CSpeedGauge::CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -24,6 +17,7 @@ CSpeedGauge::CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->outline = NULL;
 	this->texIndex = -1;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
+		// GetPlayerWord returns these two as the bits of a float
 	int maximum = owner->GetPlayerWord(2);
 	this->maximum = *(float *)&maximum;
 	int value = owner->GetPlayerWord(3);
@@ -116,12 +110,7 @@ CSpeedGauge::~CSpeedGauge() {
 
 // Address: 0x0010D380
 // Status: matching
-// The corners are set one vertex after the other, x before y: the sum for the right side first, then the three raw
-// copies. The copies are of words (plain float copies make the copy of x an fst/fstp where the original reloads it
-// as an integer). The value comes back from GetPlayerWord as the bits of a float; assigning the float local to the
-// field gives the original's ecx copy stored after the compare.
-// Follows the value of the owner: the right side of the fill moves with value / maximum of the full
-// width (g_hudGlyphSizes[eHUDGLYPH_SPEEDFILL]) and the colour of the right side goes from green to blue with the ratio.
+// Follows the speed of the owner: the fill is as long as value / maximum, its right end goes from blue to red.
 void CSpeedGauge::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	int raw = owner->GetPlayerWord(3);
@@ -143,11 +132,8 @@ void CSpeedGauge::Exec0Default() {
 
 // Address: 0x0010D480
 // Status: matching
-// Passes 0, 3, 5 and 8 draw while the owner shows its gauge (bit 25 of its word at 0x16AC): the
-// outline from its four vertices, then the bar from two quads at the places of the table at
-// g_fillBarCells (cells 0 and 6), the frame and the fill. Pass 2 and 7 sort the gauge in front.
-// The state that ends the quads is read uninitialised when no quad object can draw (the original
-// has the same defect: it keeps the value of its register).
+// Draws the outline, the frame and the fill while the owner shows them. A defect: state is not set when
+// the quads cannot be drawn.
 void CSpeedGauge::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	UINT state;

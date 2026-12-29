@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/TrickCounter.cpp
-Object 0x00101BE0-0x001022BD: the action CTrickCounter (vtable 0x001D1D90, 16
-slots; the exception handler 0x00189888 serves its constructor and its
-destructor).
+CTrickCounter, the number of tricks in a combo.
 */
 
 #include "TrickCounter.hpp"
@@ -10,8 +8,7 @@ destructor).
 
 // Address: 0x00101BE0
 // Status: matching
-// Makes the counter of the number kind of the owner ownerId. Without a quad
-// object (g_drawFactory refuses) the action deletes itself.
+// Without a quad batch the action deletes itself.
 CTrickCounter::CTrickCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -59,9 +56,8 @@ CTrickCounter::~CTrickCounter() {
 
 // Address: 0x00101DC0
 // Status: matching
-// Follows the number of the owner: a new number makes the digits again and slides the
-// counter in. The states: 0 starts (falls into 2), 2 slides in (0.1 per frame),
-// 3 waits 0x78 frames, 5 fades out (1/30 per frame), 6 deletes.
+// Follows the number of the owner: a new one slides the counter in. States: 0 starts (falls into 2), 2 slides
+// in (0.1 a frame), 3 waits 120 frames, 5 fades out (1/30 a frame), 6 deletes.
 void CTrickCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
@@ -114,10 +110,7 @@ void CTrickCounter::Exec0Default() {
 
 // Address: 0x00101F20
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the four digits as glyph quads (the owner must show the
-// counter: bit 0x20000000 of its word at 0x16AC) and the label; passes 2 and 7 sort
-// the action in front. As in CComboScore the original copies the y of the row, the
-// x of the glyph and the copies of them as dwords.
+// Draws the four digits and the label while the owner shows them.
 void CTrickCounter::DrawListDefault(unsigned phase) {
 	CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
@@ -195,8 +188,6 @@ void CTrickCounter::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-
-// 0x001022A0 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x001022A0
 // Status: matching

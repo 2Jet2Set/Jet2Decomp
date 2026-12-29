@@ -1,14 +1,7 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuPages.cpp
-Object 0x00132D60-0x001346EF: members of the graffiti menu CGraffitiMenu (the action eACTID_GRAFFITIMENU)
-for its pages and message boxes. They read the pad on the tag size page (0x132D60), reset and move the
-cursor of the board (0x132F60, 0x132FB0), read a two-entry box (0x133280), hide and draw the models of the
-yes/no box (0x133350, 0x133370), draw
-the numbers (0x133450-0x133750) and the message boxes of the save and load pages in the six languages
-(0x133850-0x134320), read the pad on another two-entry box (0x1343C0) and show the "reconnect the
-controller" message (0x134490). Functions are in original address order.
-
-The texts are in Windows-1252 and Shift-JIS bytes (the two-byte space 0x81 0x40 in the German text);
-they are spelled with octal escapes.
+CGraffitiMenu's input of the tag sizes and the board, its boxes with yes and no, its numbers and the messages
+of the save and load pages in six languages. The texts are Windows-1252 and Shift-JIS, written with octal
+escapes.
 */
 
 #include "GraffitiMenuTypes.hpp"
@@ -17,9 +10,8 @@ they are spelled with octal escapes.
 
 // Address: 0x00132D60
 // Status: matching
-// The page that picks the tag size (0 to 5): left and right move through the six entries (with the repeat of
-// a held direction), B or Back (0xA) leaves with -1, A or Start (5) accepts with 1. The entry picked
-// is shown in the list and the others are flagged.
+// Picks the tag size, or the player's own tags (5), with left and right. Returns 1 for A or START, -1 for B
+// or BACK and 0 while nothing is chosen.
 int CGraffitiMenu::InputTagSizePage() {
 	if (this->padState == 0) {
 		if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
@@ -108,7 +100,8 @@ int CGraffitiMenu::InputTagSizePage() {
 
 // Address: 0x00132F60
 // Status: matching
-// Puts the cursor of the board back at its first cell (for a custom tag at column -1, or 0 on the hard disk, drive 8).
+// Puts the cursor on the first cell of the board, or in front of it for tags on a
+// memory unit (driveSlot below 8).
 void CGraffitiMenu::ResetBoardCursor() {
 	if (this->tagType == 5) {
 		this->column = (this->driveSlot == 8) - 1;
@@ -123,12 +116,9 @@ void CGraffitiMenu::ResetBoardCursor() {
 
 // Address: 0x00132FB0
 // Status: matching
-// The reset of the cell (the body of ResetBoardCursor) is written here with only the column
-// in the if/else and the shared row and page stores after it: that gives the original immediate store of
-// column 0. minColumn = 0 before the first store picks the original registers.
-// The page that picks a cell of the board (7 columns by 4 rows; for a custom tag the column -1, which
-// turns the page back, and on the hard disk 7, which turns it on): the direction buttons move the cursor with the
-// repeat of a held direction, A or Start accepts (1) on a cell, B or Back leaves (-1), otherwise 0.
+// Moves the cursor over the 7 by 4 cells of the board, and for the player's own tags to the arrows beside
+// them that turn the page (columns -1 and 7). Returns as InputTagSizePage. The cursor is reset by hand: with
+// ResetBoardCursor the function compiles differently.
 int CGraffitiMenu::InputBoardCell() {
 	int minColumn;
 	int maxColumn;
@@ -246,8 +236,7 @@ int CGraffitiMenu::InputBoardCell() {
 
 // Address: 0x00133280
 // Status: matching
-// The input of a two-entry box like InputSaveBox (0 yes, 1 no; 1 for the first entry, -1 for the second or
-// for cancel) with the models 0x17/0x18/0x19/0x1B/0x1C/0x1D of this box.
+// The box that asks whether to erase all: 1 for yes, -1 for no or B, 0 while nothing is chosen.
 int CGraffitiMenu::InputEraseAllBox() {
 	int result = 0;
 	if (this->padState == 0) {
@@ -290,8 +279,7 @@ int CGraffitiMenu::InputEraseAllBox() {
 
 // Address: 0x00133350
 // Status: matching
-// Clears the flags of the models 0x1E-0x24 (the yes/no box), seven bytes. A loop over the models
-// (which VC7 turns into the inline clear) takes the address first as the original does; memset does not.
+// Hides the box with yes and no. A loop: with memset it compiles differently.
 void CGraffitiMenu::HideYesNoModels() {
 	for (int i = 0x1E; i <= 0x24; i++) {
 		this->modelShown[i] = 0;
@@ -300,8 +288,7 @@ void CGraffitiMenu::HideYesNoModels() {
 
 // Address: 0x00133370
 // Status: matching
-// Draws the models of the yes/no box that are shown, at the depth 102 with the offset -10 of the graphics slot 0x84;
-// the models 0x1F and 0x23 are drawn with the draw kind 2 and the others with the kind 0 and no colour.
+// Draws the box with yes and no; the lit ones, 0x1F and 0x23, are blended.
 void CGraffitiMenu::DrawYesNoModels() {
 	for (int i = 0x1E; i <= 0x24; i++) {
 		if (this->modelShown[i]) {
@@ -327,11 +314,7 @@ void CGraffitiMenu::DrawYesNoModels() {
 
 // Address: 0x00133450
 // Status: matching
-// The digits are the else-if chain of DrawCellDigits; with the nested if VC7 keeps the white colour in ebx for
-// the whole function.
-// Draws "NO." and the number of the cell under the cursor (1 to 28 for each page, as three digits) at the
-// bottom, then the kind of tag of that cell when it can be picked. The colours fade in with alpha: white for
-// the number and green for the kind.
+// Draws "NO.", the number of the cell under the cursor and, when it holds a good save, the size of its tag.
 void CGraffitiMenu::DrawCellNumber() {
 	D3DCOLOR white;
 	D3DCOLOR green;
@@ -373,9 +356,8 @@ void CGraffitiMenu::DrawCellNumber() {
 
 // Address: 0x00133640
 // Status: matching
-// Draws the number of the cell under the cursor of the page of collected tags (row, tag size and column) as
-// three digits, white, with no "NO.". The digits are an else-if chain with hundreds = 0 in both lower arms
-// (VC7 hoists it above the test of 10); a nested if with one hundreds = 0 swaps esi and edi.
+// Draws the number of the collected tag under the cursor. The digits are split in three arms: with one if
+// inside the other it compiles differently.
 void CGraffitiMenu::DrawCellDigits() {
 	int number = (this->row + this->tagType * 4) * 7 + 1 + this->column;
 	int ones;
@@ -401,7 +383,7 @@ void CGraffitiMenu::DrawCellDigits() {
 
 // Address: 0x00133750
 // Status: matching
-// Draws a number up to 999 as three digits (black, big) at (x, y), the digits 10 and 20 to the right.
+// Draws a number up to 999 as three digits.
 void CGraffitiMenu::DrawNumber(UINT number, float x, float y) {
 	UINT hundreds;
 	UINT tens;
@@ -426,9 +408,8 @@ void CGraffitiMenu::DrawNumber(UINT number, float x, float y) {
 
 // Address: 0x00133850
 // Status: matching
-// The text of the message box of the save and load pages in Japanese, by message (0 write failed,
-// 1 cannot load GRAFFITI with the number, 2 saving, 3 loading, 4 not enough free blocks). The identical
-// ends of cases 2 and 3 (and of 0 and 1) are merged by the compiler into one tail, so each case is written out.
+// The messages of the save and load pages, in Japanese: 0 the save failed, 1 the tag cannot be loaded, 2
+// saving, 3 loading, 4 the disk is full.
 void CGraffitiMenu::MessageJapanese(UINT message) {
 	switch (message) {
 	case 4:
@@ -458,7 +439,7 @@ void CGraffitiMenu::MessageJapanese(UINT message) {
 
 // Address: 0x00133A50
 // Status: matching
-// The same in English.
+// The same in English
 void CGraffitiMenu::MessageEnglish(UINT message) {
 	switch (message) {
 	case 4:
@@ -489,7 +470,7 @@ void CGraffitiMenu::MessageEnglish(UINT message) {
 
 // Address: 0x00133C80
 // Status: matching
-// The same in French.
+// The same in French; message 3 has no text
 void CGraffitiMenu::MessageFrench(UINT message) {
 	switch (message) {
 	case 4:
@@ -519,8 +500,7 @@ void CGraffitiMenu::MessageFrench(UINT message) {
 
 // Address: 0x00133EA0
 // Status: matching
-// The message box in German for the case message of the messages 0-4: 1 the graffiti could not be
-// loaded (shown with the number of the slot), 4 not enough blocks to save, the others are empty.
+// The same in German; the messages 0, 2 and 3 have no text
 void CGraffitiMenu::MessageGerman(UINT message) {
 	switch (message) {
 	case 4:
@@ -545,7 +525,7 @@ void CGraffitiMenu::MessageGerman(UINT message) {
 
 // Address: 0x00134020
 // Status: matching
-// The same message box in Spanish.
+// The same in Spanish; the messages 0, 2 and 3 have no text
 void CGraffitiMenu::MessageSpanish(UINT message) {
 	switch (message) {
 	case 4:
@@ -570,7 +550,7 @@ void CGraffitiMenu::MessageSpanish(UINT message) {
 
 // Address: 0x001341A0
 // Status: matching
-// The same message box in Italian.
+// The same in Italian; the messages 0, 2 and 3 have no text
 void CGraffitiMenu::MessageItalian(UINT message) {
 	switch (message) {
 	case 4:
@@ -595,7 +575,7 @@ void CGraffitiMenu::MessageItalian(UINT message) {
 
 // Address: 0x00134320
 // Status: matching
-// Shows the message box message in the language of the game (the six texts, one per language).
+// Draws the message of the save and load pages in the language of the game.
 void CGraffitiMenu::ShowSaveMessage(int message) {
 	switch (g_Language.Get()) {
 	case eLANGUAGE_JA:
@@ -620,10 +600,7 @@ void CGraffitiMenu::ShowSaveMessage(int message) {
 
 // Address: 0x001343C0
 // Status: matching
-// The input of a two-entry box (0 yes, 1 no) as InputSaveBox reads it (left and right pick the
-// entry, A or start confirm it: 1 for the first entry, -1 for the second; B or back cancel: -1;
-// 0 while nothing is chosen; a lost controller blocks the input), with the models of this box.
-// The argument is not used.
+// The box that asks whether to leave the page: 1 for yes, -1 for no or B, 0 while nothing is chosen.
 int CGraffitiMenu::InputLeaveBox(int unused) {
 	int result = 0;
 	if (this->padState == 0) {
@@ -666,11 +643,7 @@ int CGraffitiMenu::InputLeaveBox(int unused) {
 
 // Address: 0x00134490
 // Status: matching
-// Draws the request to reconnect a lost controller: the model of the message box (hidden other
-// than by the frame it is set to), then the text. The text of the controller (the active one) is
-// in reconnectController by language; the languages other than Japanese and French put the
-// English line "Please reconnect the controller" above it. As the original has it, the German,
-// Spanish and Italian lines are both drawn at y = 162.
+// Draws the box that asks to reconnect the active controller.
 void CGraffitiMenu::showReconnectControllerMessage() {
 	PushIdentityMatrix();
 	g_pMGameGLInterface->SetDepthBias(-10.0f);
@@ -699,6 +672,7 @@ void CGraffitiMenu::showReconnectControllerMessage() {
 		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_DE:
+		// a defect, also in the two languages below: both lines are drawn at the same height
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
 		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;

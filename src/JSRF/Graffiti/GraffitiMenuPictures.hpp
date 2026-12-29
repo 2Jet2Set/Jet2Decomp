@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuPictures.hpp
-Declarations for the object at 0x00120420 (see GraffitiMenuPictures.cpp): members of CGraffitiMenu (the
-object with the id eACTID_GRAFFITIMENU) and the small action
-CGraffitiTagBoard (vtable 0x001D9118, its constructor and destructor) that prepares them.
+What GraffitiMenuPictures.cpp needs: the quads and the sizes of the pictures by tag size.
 */
 
 #ifndef GRAFFITIMENUPICTURES_HPP

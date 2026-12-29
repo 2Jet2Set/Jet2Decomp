@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CityPausePanel.cpp
-CMissionMap, CCityPausePanel, 0x00112110-0x00113020.
+CMissionMap, the map of a mission, and CCityPausePanel, the options of the pause screen in the city.
 */
 
 #include "../Mission/MissionMap.hpp"
@@ -24,7 +24,7 @@ void CMissionMap::Exec0Default() {
 
 // Address: 0x00112150
 // Status: matching
-// Draws the items of the mission: pins projected to the screen, and lines between pairs of points.
+// Draws the pins and the lines of the mission.
 void CMissionMap::DrawMapItems() {
     float screen[2];
     float origin[3];
@@ -105,8 +105,7 @@ void CMissionMap::DrawMapItems() {
 
 // Address: 0x00112470
 // Status: matching
-// Draws the stage map in pass 0, 8 and 0x13 with its own camera, light and the markers.
-// Pass 7 sets the depth.
+// Draws the map with its own camera and light, and the markers on it.
 void CMissionMap::DrawListDefault(unsigned pass) {
     if (this->state != 2) {
         D3DVECTOR zero = {0.0f, 0.0f, 0.0f};
@@ -159,7 +158,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
 
 // Address: 0x00112680
 // Status: matching
-// Loads the sprites of the options and of the soul counts; closes itself when the 0x1167 object is gone.
+// Loads the sprites. Without the pause screen the panel deletes itself.
 CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner == NULL) {
@@ -218,7 +217,7 @@ CCityPausePanel::~CCityPausePanel() {
 
 // Address: 0x001128C0
 // Status: matching
-// Counts the timer and steps the three animations while the 0x1167 object exists.
+// Steps the three animations.
 void CCityPausePanel::Exec0CoveredPause() {
     this->timer = this->timer - (1.0f / 60.0f);
     if (this->timer <= 0.0f) this->timer = 1.0f;
@@ -239,7 +238,7 @@ void CCityPausePanel::Exec0CoveredPause() {
 
 // Address: 0x001129E0
 // Status: matching
-// Draws the four options, the selected one in a changing tint, the soul and tag counts and the texts.
+// Draws the four options, the selected one in a pulsing tint, the soul and tag counts and the texts.
 void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
@@ -344,7 +343,6 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
 // Address: 0x00113020
 // Status: matching
 // Symbol: ??_GCCityPausePanel@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
 
 // Address: 0x00221968
 char * g_pausePanelTextsJa[6] = {

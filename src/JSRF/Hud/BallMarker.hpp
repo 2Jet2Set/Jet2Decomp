@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/BallMarker.hpp
-Declarations for the object at 0x000F7280 (see BallMarker.cpp): the action CBallMarker (vtable 0x001CF2F8, 16 slots), an animated sprite of the game files drawn at the ball while it is in play. The destructor clears the id that CMissionOverlay keeps of it.
+What BallMarker.cpp needs; the class is in CBallMarker.hpp.
 */
 
 #ifndef BALLMARKER_HPP

@@ -1,4 +1,7 @@
-/* Object 0x00110710-0x00110EDF: the seven-digit total result counter. */
+/* JSRF Decompilation: JSRF/Hud/CTotalCounter.hpp
+CTotalCounter, the total on the clear screen (CClearScreen): seven digits that turn until they stop on their
+number.
+*/
 #ifndef CTOTALCOUNTER_HPP
 #define CTOTALCOUNTER_HPP
 #include "../Menu/CharacterGridMenu.hpp"

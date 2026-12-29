@@ -1,9 +1,7 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindow.hpp
-Declarations for the object at 0x000FD870 (see CMessageWindow.cpp): the action
-CMessageWindow (vtable 0x001D1BA8, 17 slots, 0x90 bytes), the part of a
-transmission window that the windows of CScrollingTransmission and CTextBoxTransmission share.
-It keeps a copy of a text and a sprite, and while it runs it makes a message
-box (CTextBox) of the kind given in row and waits for its flags.
+CMessageWindow, a window with a text: it keeps a copy of the text, draws the sprite of its kind and has a
+CTextBox write the text. The transmission windows CScrollingTransmission and CTextBoxTransmission derive from
+it.
 */
 
 #ifndef CMESSAGEWINDOW_HPP

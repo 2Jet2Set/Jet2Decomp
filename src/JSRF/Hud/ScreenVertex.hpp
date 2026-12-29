@@ -1,6 +1,7 @@
-/* A vertex of the screen rectangles drawn through g_quadBatch (0x18 bytes): the screen position, the colour
-and the texture coordinates. The event and screen fades draw rectangles of two, ShadowVolumes's volumes darken the
-screen with four. */
+/* JSRF Decompilation: JSRF/Hud/ScreenVertex.hpp
+A vertex of the rectangles drawn over the screen through g_quadBatch: the fades of the events and the screen,
+and the shadow volumes' darkening.
+*/
 #ifndef SCREENVERTEX_HPP
 #define SCREENVERTEX_HPP
 

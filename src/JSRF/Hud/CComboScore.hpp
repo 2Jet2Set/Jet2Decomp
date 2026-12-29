@@ -1,5 +1,6 @@
-/* The trick score, the multiplier and the combo score shown in a player's window (vtable 0x001D1CB0,
-ComboScore): three groups of digit sprites and a label. */
+/* JSRF Decompilation: JSRF/Hud/CComboScore.hpp
+CComboScore, the trick score, the multiplier and the combo score in a player's window.
+*/
 #ifndef CCOMBOSCORE_HPP
 #define CCOMBOSCORE_HPP
 

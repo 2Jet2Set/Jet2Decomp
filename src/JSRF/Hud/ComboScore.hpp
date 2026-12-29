@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/ComboScore.hpp
-Declarations for the object at 0x000FFB90 (see ComboScore.cpp): the action
-CComboScore (vtable 0x001D1CB0), the trick score, the multiplier and the combo score shown in a player's window, three groups of digit sprites and a
-label.
+What ComboScore.cpp needs; the class is in CComboScore.hpp.
 */
 
 #ifndef COMBOSCORE_HPP

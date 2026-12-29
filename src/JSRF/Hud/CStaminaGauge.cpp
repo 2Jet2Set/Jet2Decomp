@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CStaminaGauge.cpp
-Object 0x001052D0-0x00106389: the action CStaminaGauge (vtable 0x001D1F98, 16 slots; the
-exception handler 0x00189998 serves its constructor and its destructor).
-
-The gauge is drawn from six quads of glyphs (frame, fill, fill end, one tick, two caps) at
-the place of the window of the player's camera layout; the fill follows value / maximum of the
-owner and the ticks are drawn one by one, four units apart.
+CStaminaGauge, the stamina in a player's window.
 */
 
 #include "CStaminaGauge.hpp"
@@ -13,13 +8,7 @@ owner and the ticks are drawn one by one, four units apart.
 
 // Address: 0x001052D0
 // Status: matching
-// The full width of the bar (vertices[1][1].x) multiplies the width of the slot by the scale of
-// the character, and the width is a float local: written in the expression, the slot is already in
-// a register and VC7 loads the scale first (`fld g_gaugeWidthScales[..]; fmul g_gaugeSizes[..]`), which
-// also moves the store of vertices[1][2].x and of vertices[1][3].y and the push for the next
-// GetGlobal of the end caps.
-// Makes the six quads at the place of the window of the player's camera layout. Without a quad
-// object (g_drawFactory refuses) the action deletes itself.
+// Without a quad batch the action deletes itself.
 CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -159,17 +148,7 @@ CStaminaGauge::~CStaminaGauge() {
 // Address: 0x00105A60
 // Status: matching
 // Quality: stand-in (one corner stored through a float reference to hold the store back)
-// Phase 0 starts, 1 puts the quads at the place of the window (as the constructor does), 2 follows
-// the value of the owner: the fill is value / maximum of the full width of the scale.
-// Phase 2 stores vertices[2][3].y last, after the copy of the x: that store goes through a
-// reference. Written directly, VC7 moves it up between the fadd and the fstp of
-// vertices[2][1].x (the scheduler fills the latency); a store through a reference stays after
-// the earlier stores while its load is still hoisted. Making the x copy indirect too moves the
-// load of vertices[2][2].y down; the order of the four statements and the copy types do not
-// matter. Phase 1 differs from the constructor in two spellings the original has: the fill quad
-// takes the x of its lower left corner from vertices[0][0] (the constructor from vertices[0][2]),
-// and those four corner copies are float copies (with both x copies as dword casts VC7 assigns
-// other registers to the loads). The width of the bar is a float local, as in the constructor.
+// Phase 1 puts the quads at their place, as the constructor does; 2 follows the stamina of the owner.
 void CStaminaGauge::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->phase) {
@@ -183,6 +162,7 @@ void CStaminaGauge::Exec0Default() {
 		this->vertices[2][1].x = fill * g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0] + this->vertices[2][0].x;
 		this->vertices[2][1].y = this->vertices[2][0].y;
 		this->vertices[2][3].x = this->vertices[2][1].x;
+		// through a reference: written directly, the store moves up
 		float & bottom = this->vertices[2][3].y;
 		bottom = this->vertices[2][2].y;
 		break;
@@ -287,11 +267,7 @@ void CStaminaGauge::Exec0Default() {
 
 // Address: 0x001060B0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the gauge (the owner must show it: bit 31 of its word at 0x16AC):
-// the frame, the fill, its end and the caps once, then a tick for each of the ticks, each four
-// units to the right of the one before. Passes 2 and 7 sort the action in front.
-// The state that quad slot 0x28 puts back is a local here, and it is uninitialized when the quad
-// object is not drawable (the original reads it as it is).
+// Draws the frame, the fill, its end, the caps and the ticks, four units apart.
 void CStaminaGauge::DrawListDefault(unsigned phase) {
 	UINT saved;
 	CActBase * owner = g_lpActMan->GetAction(this->ownerId);
@@ -334,7 +310,7 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 					saved = this->quad->EndBatch();
 				}
 				this->quad->SetDepth(1.4f, -0.001f);
-				this->quad->DrawQuads(saved);
+				this->quad->DrawQuads(saved);   // a defect: saved is not set when BeginBatch refuses
 			}
 			if (g_alphaBlendEnabled != blend) {
 				g_alphaBlendEnabled = blend;
@@ -348,8 +324,6 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
-// 0x00106370 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x00106370
 // Status: matching

@@ -1,16 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuTypes.hpp
-Declarations for the objects of the graffiti menu between 0x00127E60 and 0x001346EF (see the unit
-headers of GraffitiMenuTypes.cpp, ColourPicker.cpp, GraffitiTagSave.cpp, GraffitiMenuEditor.cpp and
-GraffitiMenuPages.cpp): the page
-CGraffitiCreator (vtable 0x001DA350, 0x130 bytes, eACTID 0x1DE4) where a graffiti is made,
-and the members of the graffiti menu CGraffitiMenu (the action eACTID_GRAFFITIMENU) around it: the
-scene of the menu, the colour picker, the tag saves on the hard disk, the tag editor and the message
-boxes.
-
-CGraffitiMenu is spelled out here by offset, as far as these objects use it. The view of the object
-0x00126AC0 (GraffitiMenu.hpp) has the members that only the menu itself uses; the two views agree
-on the offsets, and this one has the names and types these objects need (some fields that
-GraffitiMenu.hpp keeps as DWORD are floats or counters here).
+What the files of the tag editor need: its quads, tables and texts.
 */
 
 #ifndef GRAFFITIMENUTYPES_HPP

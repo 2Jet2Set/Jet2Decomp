@@ -1,5 +1,6 @@
-/* The page of the graffiti menu where a graffiti is made (vtable 0x001DA350, 0x130 bytes,
-GraffitiMenuTypes). */
+/* JSRF Decompilation: JSRF/Graffiti/CGraffitiCreator.hpp
+CGraffitiCreator, the page of the graffiti menu where a tag is made or edited.
+*/
 #ifndef CGRAFFITICREATOR_HPP
 #define CGRAFFITICREATOR_HPP
 

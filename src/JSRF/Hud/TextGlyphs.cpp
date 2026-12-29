@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/TextGlyphs.cpp
-The rest of the CTextRenderer code, 0x0003D370-0x0003D78F. It is another object than CTextRenderer.cpp, although the class is the
-same: FillGlyph treats CodeRange and FindKanjiGlyph as unknown functions that clobber ecx and edx, where AddJapaneseGlyph in
-the first object relies on what they preserve. VC7 only knows a callee's register use within one object. The cut is somewhere in
-0x0003CE10-0x0003D370: the functions from 0x0003CE10 up may belong here.
-0x0003D790 stores the vtable 0x001CA490 (the next class, CGizaModel), so the last function here is TextStringWidth
-(0x0003D750-0x0003D785).
+CTextRenderer: a glyph for other actions to draw and the width of a string, and the functions that hand it a
+string.
 */
 
 #include <stdlib.h>
@@ -17,9 +13,7 @@ void WriteDigits(UINT value, UINT digits, int * out, int fill);
 
 // Address: 0x0003D370
 // Status: matching
-// Fills a glyph record (no position) for the first character of a string.
-// `WORD c = *str++; c &= 0xFF;` gives the original's movsx/and; no width local in the proportional branch. The second byte is
-// `*str & 0xFF`: that gives movzx cx and mov ch, al, where (BYTE)*str gives xor, mov dh, mov dl.
+// Fills a glyph, without its place, for the first character of a string.
 void CTextRenderer::FillGlyph(char * str, TextGlyph * out) {
 	if (*str == 0) {
 		return;
@@ -141,11 +135,7 @@ void FillTextGlyph(char * str, TextGlyph * out) {
 
 // Address: 0x0003D680
 // Status: matching
-// Width of a string at a scale: the Latin characters add their width less the overlap,
-// the Shift-JIS pairs one cell less two, '$c' codes are skipped.
-// LatinWidth takes a WORD (the original pushes the code without a movzx). Spelling: width declared first (its zero store comes first), the
-// result computed before the scales are restored, `c &= 0xFF` as in LayOut and a
-// char local for the code after '$' (al, not dl).
+// The width of a string without the scale of the renderer: a letter counts less its overlap, "$c" codes don't.
 float CTextRenderer::StringWidth(float scaleFactor, char * text) {
 	float width = 0.0f;
 	float scaleX = this->scales[0][0];

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/SoulNumber.cpp
-Object 0x001047B0-0x00104DFD: the action CSoulNumber (vtable 0x001D1F18, 16 slots; the
-exception handler 0x00189958 serves its constructor and its destructor).
-
+CSoulNumber, the number of a graffiti soul.
 */
 
 #include "SoulNumber.hpp"
@@ -13,8 +11,7 @@ exception handler 0x00189958 serves its constructor and its destructor).
 
 // Address: 0x001047B0
 // Status: matching
-// Makes the counter of the number of the owner ownerId, shown in its row of the
-// window. Without a quad object (g_drawFactory refuses) the action deletes itself.
+// Without a quad batch the action deletes itself.
 CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -58,9 +55,8 @@ CSoulNumber::~CSoulNumber() {
 
 // Address: 0x00104990
 // Status: matching
-// Follows the number of the owner: a new number starts again (state 0 plays the sound 0xF
-// and falls into 1, which makes the digits). The states: 0 starts, 3 waits 0x78 frames, 5 fades out
-// (10 of 255 per frame), 6 deletes.
+// Follows the number of the owner: a new one starts again. States: 0 plays the sound and falls into 1, which
+// makes the digits, 3 waits 120 frames, 5 fades out (10 of 255 a frame), 6 deletes.
 void CSoulNumber::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
@@ -104,10 +100,7 @@ void CSoulNumber::Exec0Default() {
 
 // Address: 0x00104AB0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the three digits as glyph quads (the owner must show the
-// counter: bit 0x100000 of its word at 0x16AC) and the label; passes 2 and 7 sort the
-// action in front. As in CTrickCounter the original copies the y of the row and the x of
-// the glyph as dwords.
+// Draws the three digits and the label while the owner shows them.
 void CSoulNumber::DrawListDefault(unsigned phase) {
 	CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
@@ -185,8 +178,6 @@ void CSoulNumber::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-
-// 0x00104DE0 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x00104DE0
 // Status: matching

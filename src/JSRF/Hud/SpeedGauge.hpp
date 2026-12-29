@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/SpeedGauge.hpp
-Declarations for the object at 0x0010CF70 (see SpeedGauge.cpp): the action
-CSpeedGauge (vtable 0x001D2328, 16 slots), a gauge of the mission manager that fills in
-proportion to a value of the owner (value 3 of maximum 2) and changes its colour from blue to
-green as it fills. A relative of CStaminaGauge (CStaminaGauge).
+CSpeedGauge, the speed in a player's window: a bar that fills up and goes from blue to red.
 */
 
 #ifndef SPEEDGAUGE_HPP

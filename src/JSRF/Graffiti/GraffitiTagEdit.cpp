@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiTagEdit.cpp
-Object 0x00122240-0x001244DF: members of the graffiti menu CGraffitiMenu that edit the parts of a custom tag:
-reset, save and restore the layers, step the fonts and designs, turn, scale and move a part, draw the glyphs,
-the parts, the layer and the keyboard, and read the keyboard.
-
+CGraffitiMenu's letters: 15 to a tag, each with its place, turn, scale, font and design, and the keyboard they
+are typed on.
 */
 
 #include "GraffitiTagEdit.hpp"
@@ -11,7 +9,7 @@ the parts, the layer and the keyboard, and read the keyboard.
 
 // Address: 0x00122240
 // Status: matching
-// Makes part `part` of the edited layer fresh: no glyph, the place and scale of the tag size.
+// Empties a letter and puts it back at its first place.
 void CGraffitiMenu::ResetPart(int part) {
 	this->parts[part].id = -1;
 	this->parts[part].x = g_partPositions[this->tagSize][part][0];
@@ -30,7 +28,7 @@ void CGraffitiMenu::ResetPart(int part) {
 
 // Address: 0x00122300
 // Status: matching
-// Resets the edited layer: 15 fresh parts, nothing selected, the view of the layer.
+// Empties all 15 letters and turns the view back.
 void CGraffitiMenu::ResetLayer() {
 	for (int i = 0; i < 15; i++) {
 		this->ResetPart(i);
@@ -62,7 +60,7 @@ void CGraffitiMenu::ResetLayer() {
 
 // Address: 0x001223B0
 // Status: matching
-// Resets the five saved layers and their pens.
+// Empties the letters of all five tag sizes.
 void CGraffitiMenu::ResetSavedLayers() {
 	for (int layer = 0; layer < 5; layer++) {
 		int i = 0;
@@ -91,7 +89,7 @@ void CGraffitiMenu::ResetSavedLayers() {
 
 // Address: 0x00122490
 // Status: matching
-// Moves layer `layer` into the saved layer (g_savedParts, g_savedView) and makes it fresh.
+// Moves the letters of a tag size to g_savedParts and empties them.
 void CGraffitiMenu::SaveLayer(int layer) {
 	int i = 0;
 	do {
@@ -135,7 +133,7 @@ void CGraffitiMenu::SaveLayer(int layer) {
 
 // Address: 0x001225F0
 // Status: matching
-// Puts the saved layer back into layer `layer`.
+// Puts the letters of g_savedParts back.
 void CGraffitiMenu::RestoreLayer(int layer) {
 	int i = 0;
 	do {
@@ -162,8 +160,8 @@ void CGraffitiMenu::RestoreLayer(int layer) {
 
 // Address: 0x001226B0
 // Status: matching
-// Steps the font of the selected part with the pad (six fonts for the first kind, two for
-// the second), or with selectedPart -2 or -1 the font of all parts of the first or second kind.
+// Steps the font of the selected letter with the stick, or of all letters of a kind: -2 those of the first
+// keyboard page (six fonts), -1 of the second (two).
 void CGraffitiMenu::StepPartFont() {
 	int id = this->parts[this->selectedPart].id;
 	if (id >= 0 || this->selectedPart < 0) {
@@ -242,9 +240,7 @@ void CGraffitiMenu::StepPartFont() {
 
 // Address: 0x00122840
 // Status: matching
-// With no part selected the shoulder buttons turn the view's third angle and the stick steps its
-// first two (each 0 to 0x167, wrapping); with a part selected they turn the part (+-0x16C) and
-// the stick turns it about the other two axes.
+// Turns the selected letter with the stick and the triggers, or the whole tag in steps of a degree.
 void CGraffitiMenu::InputTurn() {
 	if (this->selectedPart < 0) {
 		if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
@@ -297,8 +293,7 @@ void CGraffitiMenu::InputTurn() {
 
 // Address: 0x00122A50
 // Status: matching
-// On a confirm button: clears the selected part, and resets the layer when no part is left
-// (or when nothing was selected).
+// A or START empties the selected letter, or all of them.
 void CGraffitiMenu::ClearPart() {
 	if (!(g_activeControllerInput.pressedButtonMask & (ePAD_A | ePAD_START))) {
 		return;
@@ -322,7 +317,7 @@ void CGraffitiMenu::ClearPart() {
 
 // Address: 0x00122AE0
 // Status: matching
-// Steps the perspective of the view (1 to 7) with the stick.
+// Steps the perspective of the view, 1 to 7, with the stick.
 void CGraffitiMenu::StepPerspective() {
 	if (this->GetStickY() > 0 && this->view.perspective < 7) {
 		this->view.perspective++;
@@ -336,9 +331,8 @@ void CGraffitiMenu::StepPerspective() {
 
 // Address: 0x00122B30
 // Status: matching
-// The shoulder buttons grow or shrink scaleZ (0.5 to 5.0) of the selected part, or of all
-// parts; the stick scales the part (0.1 to 5.0, more slowly for the tag sizes from 2 on). When all
-// parts are scaled, their places scale with them.
+// Scales the selected letter with the stick (0.1 to 5) and its thickness with the triggers (0.5 to 5), or all
+// letters and their distances.
 void CGraffitiMenu::InputScale() {
 	float d = 0.0f;
 	if (g_activeControllerInput.heldButtonMask & ePAD_RTRIGGER) {
@@ -418,8 +412,7 @@ void CGraffitiMenu::InputScale() {
 
 // Address: 0x00122E20
 // Status: matching
-// The shoulder buttons change the depth (9.0 to 14.0) of the selected part or of all parts; the
-// stick moves the selected part, or all parts that have a glyph.
+// Moves the selected letter, or all of them, with the stick and in depth (9 to 14) with the triggers.
 void CGraffitiMenu::InputMove() {
 	float d = 0.0f;
 	if (this->parts[this->selectedPart].id >= 0 || this->selectedPart < 0) {
@@ -469,7 +462,7 @@ void CGraffitiMenu::InputMove() {
 
 // Address: 0x00123060
 // Status: matching
-// Steps the texture index of the selected part (0 to 0x4F, wrapping) with the pad, or of all parts.
+// Steps the design of the selected letter, or of all of them, through the 80.
 void CGraffitiMenu::StepPartDesign() {
 	int design;
 	if (this->selectedPart < 0) {
@@ -508,8 +501,8 @@ void CGraffitiMenu::StepPartDesign() {
 
 // Address: 0x00123120
 // Status: matching
-// Buttons 0x8000 and 0x4000 select the next or previous part (repeating after 25 frames held);
-// below part 0 come -1 and, on screen 9 only, -2. Then shows the model of the selection.
+// Picks a letter with left and right. In front of the first is -1 for all letters; in the font tool (screen
+// 9) -1 and -2 are the letters of the second and first keyboard page.
 void CGraffitiMenu::SelectPart() {
 	int lowest = this->screen != 9 ? -1 : -2;
 	if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
@@ -553,10 +546,8 @@ void CGraffitiMenu::SelectPart() {
 
 // Address: 0x00123240
 // Status: matching
-// Draws the glyphs of the 15 parts with the models 0x5E-0x6C (0x6D-0x7B on screen 8) that are
-// shown: each glyph is a cell of the model's texture, picked through the texture matrix. The
-// kana with the voicing mark 1 have a second set of cells (+0x38); with the mark 2 the glyphs
-// 0x3D-0x41 have their own cells.
+// Draws the letters in the 15 boxes of the page (of the keyboard on screen 8), each as a cell of one texture.
+// A kana with a voicing mark has a cell of its own.
 void CGraffitiMenu::DrawGlyphs() {
 	UINT first;
 	UINT last;
@@ -619,7 +610,7 @@ void CGraffitiMenu::DrawGlyphs() {
 
 // Address: 0x00123410
 // Status: matching
-// The font model of glyph keyGlyph (kind keyboardPage) in the font of its kind, or -1.
+// The model of the letter under the keyboard's cursor in the current font, or -1.
 int CGraffitiMenu::GlyphModel() {
 	if (this->keyGlyph < 0) {
 		return -1;
@@ -635,11 +626,8 @@ int CGraffitiMenu::GlyphModel() {
 
 // Address: 0x00123460
 // Status: matching
-// The cosine local and `0 <= part->id` are load-bearing; which of the parentheses
-// in the translation are is not obvious, and they stay where removing one changes the bytes.
-// Draws one part with the view: places it on the sphere turned by the view's angles (the part's
-// place turned about the two axes), turns and scales it, then draws its glyph from font1 in the
-// font of its kind with the two textures of textureIndex, and the voicing mark 1 or 2.
+// Draws a letter at its place on the sphere that the view turns, with its design and its voicing mark. tmp
+// and the order of `0 <= part->id` matter: written plainly the function compiles differently.
 void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 	float y;
 	float x;
@@ -706,7 +694,7 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 
 // Address: 0x00123740
 // Status: matching
-// Puts glyph `id` into part `part` (a fresh part first if it had none), in the first font and with no voicing mark.
+// Puts a letter into a part.
 void CGraffitiMenu::SetGlyph(int part, int id) {
 	if (this->parts[part].id < 0) {
 		this->ResetPart(part);
@@ -719,8 +707,8 @@ void CGraffitiMenu::SetGlyph(int part, int id) {
 
 // Address: 0x001237A0
 // Status: matching
-// Draws the edited layer turned by the view, the glyph keyGlyph over the selected part, and the
-// blinking cursor model (0x3E or 0x3F) at the selected part.
+// Draws the letters, the one under the keyboard's cursor on the selected part, and the
+// blinking cursor of that part.
 void CGraffitiMenu::DrawLayer() {
 	UINT keys[3];
 	keys[0] = 2;
@@ -824,8 +812,7 @@ void CGraffitiMenu::DrawLayer() {
 
 // Address: 0x00123B50
 // Status: matching
-// Shows the keyboard (keys 0 to 0x45) with its plain textures and highlights the key under the
-// cursor.
+// Shows the keyboard with the key under the cursor lit.
 void CGraffitiMenu::ShowKeyboard() {
 	this->keyboardShown[0] = 1;
 	this->keyboardShown[0x45] = 1;
@@ -841,8 +828,7 @@ void CGraffitiMenu::ShowKeyboard() {
 
 // Address: 0x00123BE0
 // Status: matching
-// Gives the voicing mark `voicingMark` to the part keyboardPart if its glyph takes it, or else to the part
-// before it.
+// Gives the voicing mark to the letter, or if it takes none to the one before it.
 void CGraffitiMenu::SetVoicingMark(int voicingMark) {
 	if (this->parts[this->keyboardPart].id >= 0 && GraffitiPartTakesVoicingMark(this->parts[this->keyboardPart].id, voicingMark)) {
 		this->parts[this->keyboardPart].voicingMark = voicingMark;
@@ -853,18 +839,14 @@ void CGraffitiMenu::SetVoicingMark(int voicingMark) {
 	}
 }
 
-// The code of the key under the keyboard cursor on the current page: a glyph below 800, or 800
-// to 0x335 for the special keys (0x384 to 0x386 are gaps the cursor skips)
+// The code of the key under the cursor: a letter below 800, or a key with a function (InputKeyboard). 0x384
+// to 0x386 are gaps that the cursor skips.
 #define KEYBOARD_CODE() g_keyCodes[g_keyboardLayout[this->keyboardPage][this->keyboardRow][this->keyboardColumn]][this->keyboardPage + 1]
 
 // Address: 0x00123C80
 // Status: matching
-// The keyboard of the letters: the pad's left and right steps pick the part, the font of the
-// glyph keyGlyph steps with the other axis, the directions move the cursor (repeating after
-// 25 frames held) and skip the gaps, the back buttons move to the end key, and a confirm button
-// types the key into the part (or changes the page, clears, moves, sets a voicing mark). Returns 1 for the end
-// key 0x324. font and count are left uninitialized for a page other than 0 and 1, as in the
-// original (the else path loads them from their stack home).
+// Runs the keyboard: the stick picks the letter and steps the font, the d-pad moves the cursor, A or START
+// presses the key, B or BACK goes to the end key. Returns 1 when that is pressed.
 int CGraffitiMenu::InputKeyboard() {
 	if (this->GetStickX() > 0) {
 		if (++this->keyboardPart > 14) {
@@ -1017,7 +999,7 @@ int CGraffitiMenu::InputKeyboard() {
 		case -1:
 		case 800:
 			return 0;
-		case 0x321:
+		case 0x321:   // the three pages
 			this->keyboardPage = 0;
 			return 0;
 		case 0x322:
@@ -1026,25 +1008,25 @@ int CGraffitiMenu::InputKeyboard() {
 		case 0x323:
 			this->keyboardPage = 2;
 			return 0;
-		case 0x324:
+		case 0x324:   // the end key
 			return 1;
-		case 0x325:
+		case 0x325:   // delete
 			this->parts[this->keyboardPart].id = -1;
 			return 0;
-		case 0x328:
+		case 0x328:   // the next letter
 			if (++this->keyboardPart > 14) {
 				this->keyboardPart = 0;
 			}
 			return 0;
-		case 0x329:
+		case 0x329:   // the letter before
 			if (--this->keyboardPart < 0) {
 				this->keyboardPart = 14;
 			}
 			return 0;
-		case 0x32A:
+		case 0x32A:   // space
 			this->parts[this->keyboardPart].id = -1;
 			break;
-		case 0x334:
+		case 0x334:   // the voicing marks
 			this->SetVoicingMark(1);
 			return 0;
 		case 0x335:

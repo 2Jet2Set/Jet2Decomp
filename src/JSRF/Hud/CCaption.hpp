@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CCaption.hpp
-Declarations for the object at 0x000FBFD0 (see CCaption.cpp): the action
-CCaption (vtable 0x001D1B68, 16 slots), words shown over the screen, models and
-animations of the game files (type SPRNORM) that a creator starts with a kind
-number (0-0x2C) and that run through eight states: 0-14 messages (FINISH, GAME OVER; 8 a disc, 9 a bar), 15-37 stage names, 39 FLAG, 40-43 1st to 4th, 44 FINAL LAP.
+CCaption, words shown over the screen, made of models and animations. The kinds are 0 to 14 messages (FINISH,
+GAME OVER; 8 a disc, 9 a bar), 15 to 37 the names of the stages, 39 FLAG, 40 to 43 1st to 4th, 44 FINAL LAP.
 */
 
 #ifndef CCAPTION_HPP

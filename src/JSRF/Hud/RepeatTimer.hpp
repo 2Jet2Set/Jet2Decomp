@@ -1,4 +1,6 @@
-/* The auto-repeat of a held direction or button in the menus. */
+/* JSRF Decompilation: JSRF/Hud/RepeatTimer.hpp
+RepeatTimer, a direction or button in the menus that repeats while it is held.
+*/
 #ifndef REPEATTIMER_HPP
 #define REPEATTIMER_HPP
 

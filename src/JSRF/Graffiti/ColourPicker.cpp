@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/ColourPicker.cpp
-Object 0x0012B530-0x0012C9CF: the members of the graffiti menu CGraffitiMenu (the action
-eACTID_GRAFFITIMENU) for the colour picker: they make, free and clear its texture (0x12B530-0x12BDF0),
-step its cursor (0x12BE10), paint the cursor into the texture (0x12C010) and draw the picker
-(0x12C500). Functions are in original address order; compiled alone, the object emits them in that
-order.
+CGraffitiMenu's colour picker: its texture, its cursor and how it is drawn.
 */
 
 #include "GraffitiMenuTypes.hpp"
@@ -14,12 +10,12 @@ order.
 // Address: 0x00258FA8
 GraffitiVertex g_pickerGlyphQuad[4] = {0};
 
-// The surface the colour picker is painted into
+// The surface of the picker's texture
 // Address: 0x00259008
 CSurfaceBase * g_pickerSurface = NULL;
 
-// The quad of the cursor box. DrawColourPicker writes four corners, the last two over the palette's two, which are
-// drawn by then.
+// The box around the picked swatch. DrawColourPicker writes four corners, the last two over
+// g_pickerPaletteQuad, which is drawn by then.
 // Address: 0x0025900C
 GraffitiVertex g_pickerCursorQuad[2] = {0};
 
@@ -27,19 +23,17 @@ GraffitiVertex g_pickerCursorQuad[2] = {0};
 // Address: 0x0025903C
 GraffitiVertex g_pickerPaletteQuad[2] = {0};
 
-// The quad of the frame of the picked colour
+// The frame that shows the picked colour
 // Address: 0x00259070
 GraffitiVertex g_pickerColourQuad[4] = {0};
 
-// The quad buffer that draws them
 // Address: 0x002590D0
 CQuadBatch * g_pickerQuads = NULL;
 
 // Address: 0x0012B530
 // Status: matching
-// Makes the texture of the colour picker (the cursor and a 256 by 256 picture) and paints it: the
-// 8 by 16 swatches of 10 by 10 pixels from the colour table, the 10 by 10 white shape at (200, 0), the
-// five 24 by 24 glyphs at (0, 200) and the 20 by 20 frame at (200, 50) around the picked colour.
+// Makes the texture of the picker: the palette of 16 by 8 swatches, the box of the cursor, the shapes of the
+// five brushes and the frame of the picked colour.
 void CGraffitiMenu::CreateColourPicker() {
 	BYTE * locked;
 	if (g_drawFactory->CreateQuadBatch(4, 0, &g_pickerQuads) < 0) {
@@ -125,7 +119,6 @@ void CGraffitiMenu::CreateColourPicker() {
 
 // Address: 0x0012BDA0
 // Status: matching
-// Releases the quad buffer of the colour picker and frees its texture and surface.
 void CGraffitiMenu::FreeColourPicker() {
 	if (g_pickerQuads != NULL) {
 		g_pickerQuads->Release();
@@ -142,7 +135,6 @@ void CGraffitiMenu::FreeColourPicker() {
 
 // Address: 0x0012BDF0
 // Status: matching
-// Clears the quad buffer, the texture key and the surface of the colour picker.
 void CGraffitiMenu::ClearColourPicker() {
 	g_pickerQuads = NULL;
 	this->pickerKey = 0xFFFFFFFF;
@@ -151,9 +143,7 @@ void CGraffitiMenu::ClearColourPicker() {
 
 // Address: 0x0012BE10
 // Status: matching
-// Steps the colour picker with the direction buttons: each button counts the frames it is held and
-// repeats after 25 frames; the picker is 16 columns of shades by 8 rows, and the colour is read from
-// the table at its position.
+// Moves the cursor of the picker with the d-pad and takes the colour under it.
 void CGraffitiMenu::InputColourPicker() {
 	if (g_activeControllerInput.heldButtonMask & ePAD_UP) {
 		this->holdUp++;
@@ -223,12 +213,7 @@ void CGraffitiMenu::InputColourPicker() {
 
 // Address: 0x0012C010
 // Status: matching
-// Draws the cursor of the colour picker into its texture: a 10 by 10 picture at (200, 0) in the colour
-// of the outline and the 20 by 20 picture at (200, 50) in the colour that is picked, then counts the
-// frames of its blink. The loops are rolled in the source: VC7 unrolls them by 5 and by 4 as the original.
-// `offset` is one local of the whole function: declared in each loop, it renumbers the temporaries and the
-// second unrolled copy of the second picture gets [ebx + eax + k] addresses
-// The second picture is 20 rows high (the original's row bound is 0xCB24 + 20 * 0x400).
+// Draws the box of the cursor, which blinks, and the picked colour in its frame into the picker's texture.
 void CGraffitiMenu::DrawColourPickerCursor() {
 	BYTE * locked;
 	UINT offset;
@@ -274,12 +259,8 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 
 // Address: 0x0012C500
 // Status: matching
-// The cursor box products are parenthesized, `(this->pickerColumn * 10.0f) + 420.0f`: VC7 keeps the parentheses
-// of a float expression, and without them it schedules the setParameters pushes of the second and fourth
-// quads at other places among the vertex stores (likely a macro in the original).
-// Draws the colour picker after DrawColourPickerCursor has painted its texture: the 160 by 80 palette
-// (the texture of pickerKey) at (420, 358), the cursor box on the swatch (pickerColumn, pickerRow) at 10 pixels per
-// step, the glyph of the brush size and the 20 by 20 frame of the picked colour.
+// Draws the palette, the box on the picked swatch, the shape of the brush and the picked colour. The brackets
+// around the products matter: without them the function compiles differently.
 void CGraffitiMenu::DrawColourPicker() {
 	DrawColourPickerCursor();
 	if (g_pickerQuads->BeginBatch() >= 0) {

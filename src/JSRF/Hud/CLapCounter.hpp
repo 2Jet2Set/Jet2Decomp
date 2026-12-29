@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CLapCounter.hpp
-Declarations for the object at 0x00103040 (see CLapCounter.cpp): the action
-CLapCounter (vtable 0x001D1E58, 16 slots), the larger relative of
-CRacePlace (CRacePlace): four glyph quads instead of two, for the player of
-a mission-manager window.
+CLapCounter, the laps in a player's window: the lap, a slash and the number of laps.
 */
 
 #ifndef CLAPCOUNTER_HPP

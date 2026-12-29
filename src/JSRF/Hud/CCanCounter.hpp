@@ -1,10 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CCanCounter.hpp
-Declarations for the object at 0x0010D820 (see CCanCounter.cpp): the action
-CCanCounter (vtable 0x001D2370, 16 slots), the counter of the cans of the window of a player
-in the mission manager: a number of two digits and a can sprite that plays its animation
-whenever the number goes up or down. The window (CMissionWindow, part 4 at 0x54) asks it to
-start the animation (0x0010E070), to add cans that appear one by one (0x0010E0A0) and to set
-the number (0x0010E0C0).
+CCanCounter, the counter of the spray cans in a player's window (CMissionWindow): two digits and a can that
+plays its animation when the number changes.
 */
 
 #ifndef CCANCOUNTER_HPP

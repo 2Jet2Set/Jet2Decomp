@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiListModels.cpp
-A separate object: functions of GraffitiTagEdit call forward into it, and a function never lies below a callee of its own object.
+The models of List.dat, drawn for the pages of the graffiti menu that pick tags.
 */
 
 #include "GraffitiTagEdit.hpp"
@@ -14,13 +14,12 @@ float g_tagTextureOffsets[5][2] = { { 0.0f, 0.0f }, { 0.5f, 0.0f }, { 0.0f, 0.25
 
 
 // Address: 0x00227550
-// The level of the pulsing cursor (0x60 to 0xFF, DrawListModels)
+// The brightness of the cursor, which pulses between 0x60 and 0xFF
 static UINT g_cursorPulseLevel = 0xFF;
 // Address: 0x00258F88
-// The direction of the pulse g_cursorPulseLevel (DrawListModels)
 static BOOL g_cursorPulseRising = 0;
 // Address: 0x00258F8C
-// The frames of the motions 2 of the list (DrawListModels, DrawHintIcon)
+// The frame of the animation of the hints' icons
 static float g_listMotion2Frame = 0.0f;
 // Address: 0x00258F90
 static float g_okIconFrame = 0.0f;
@@ -29,11 +28,10 @@ static float g_backIconFrame = 0.0f;
 
 // Address: 0x00125DF0
 // Status: matching
-// Draws the list models of the menu that listShown selects (List.dat, 137 entries): the frames
-// and buttons (0-9), the tag pages (0x19-0x34 with the texture offsets of the tag size, the
-// cells 0x37-0x6E, the custom tag cells 0x53 on, the cursor cells 0x75 and 0x76 pulsing with
-// g_cursorPulseLevel), the icons of the hints 0x7A and 0x7B and the page number 0x87. With openingCamera set (the
-// opening camera) only the entries 0-6 are drawn.
+// Draws the models of List.dat that are shown: the frame (0 to 6), the tags to collect (0x19 to 0x34), the
+// cells of the saved tags (0x37 to 0x52) with the arrows beside them (0x75, 0x76), of which the one under
+// the cursor pulses, the icons of the hints (0x7A, 0x7B) and the number of the page (0x87). With
+// openingCamera only the frame.
 void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 	UINT keys[2] = { 1, 0 };
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -277,7 +275,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 			} else {
 				menu->listModels[i]->drawMode = 0;
 			}
-			// Overwrites the value just chosen (a defect of the original)
+			// a defect: undoes the choice just made
 			menu->listModels[i]->drawMode = 0;
 			TranslateZ(100.0f);
 			menu->listModels[i]->Draw(0, 0);
@@ -360,8 +358,7 @@ void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 
 // Address: 0x00126920
 // Status: matching
-// Draws the icon of the OK or the Back hint (list entries 0x7A and 0x7B) at its
-// position, playing the motion 2.
+// Draws the icon of the OK or, with back, of the Back hint.
 void CGraffitiMenu::DrawHintIcon(BOOL back) {
 	PushMatrix();
 	g_pMGameGLInterface->SetDepthBias(-10.0f);

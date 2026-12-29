@@ -1,5 +1,6 @@
-/* A panel of the 0x1167 object (CPauseScreen): the options of the pause in the city, with the soul and tag counts (vtable 0x001D2A00, 0x1B8 bytes,
-MissionMap). */
+/* JSRF Decompilation: JSRF/Hud/CCityPausePanel.hpp
+CCityPausePanel, the options of the pause screen (CPauseScreen) in the city, with the soul and tag counts.
+*/
 #ifndef CCITYPAUSEPANEL_HPP
 #define CCITYPAUSEPANEL_HPP
 

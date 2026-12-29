@@ -1,12 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/CPlacedRobo.cpp
-Object 0x000EBD60-0x000ED00F: the mission object CPlacedRobo (vtable
-0x001CEF20, 16 slots, second vtable 0x001CEF18 at 0x44; 0x378 bytes), a
-member of a mission object that stands on four feet. It derives from CActBase,
-from the path node CMissionMember (0x44-0xBB) and from the helper CRoboBase
-(0xBC-0x127, the one CRobo uses): the constructor stores the vtable of
-the node, runs the constructor of the helper (0x000EB830) and only then
-stores its own two vtables, so the helper is a base and not a member.
-
+CPlacedRobo, the robo that stands on its place, turns to its four sides and launches bombs until its tags are
+painted.
 */
 
 #include <string.h>
@@ -14,15 +8,12 @@ stores its own two vtables, so the helper is a base and not a member.
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The collider sphere of the four bodies
 // Address: 0x0021A0EC
 static ColliderSpherePart g_bodySpherePart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
 // Address: 0x0021A110
 static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
 
-// The four feet in the frame of the nodes of the model (0x0021A158) that
-// carry them, where the body sits (0x0021A128) and where the query for the
-// contacts is placed (0x0021A174)
+// The nodes of the four feet, and in the frame of each the place of its sphere and of its contact query
 // Address: 0x0021A128
 static D3DVECTOR g_placedRoboFootOffsets[4] = {
 	{ -0.846f, -12.0f, -0.4178f },
@@ -33,7 +24,7 @@ static D3DVECTOR g_placedRoboFootOffsets[4] = {
 // Address: 0x0021A158
 static UINT g_placedRoboFootNodes[4] = { 5, 9, 0xD, 0x11 };
 
-// Where the effect of the state 2 starts, in the frame of the model
+// Where the bombs start, in the frame of the model
 // Address: 0x0021A168
 static D3DVECTOR g_bombStartOffset = { 0.0f, 2.0561f, 0.3634f };
 // Address: 0x0021A174
@@ -142,8 +133,7 @@ void CPlacedRobo::Exec1Default() {
 
 // Address: 0x000ECF50
 // Status: matching
-// Makes a member for each entry of the record, links them into a path and
-// hands the owner the sound callback.
+// Makes a robo for each entry of the record and links them into a path.
 void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record) {
 	DWORD * entry = record->entries;
 	CMissionMember * prev = NULL;
@@ -301,7 +291,7 @@ inline void CPlacedRobo::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000EC290
 // Status: matching
-// State 0: starts the first animation and the effects of the four feet.
+// State 0: starts the first animation, the effects of the four feet and the one on top.
 void CPlacedRobo::Start() {
 	this->state = 1;
 	this->counter = 0;
@@ -324,8 +314,7 @@ void CPlacedRobo::Start() {
 
 // Address: 0x000EC350
 // Status: matching
-// State 1: plays the animation of the index; at its end takes the next index
-// and starts the state 2.
+// State 1: turns to the next of the four sides, then prepares the next launch.
 void CPlacedRobo::TurnToNextSide() {
 	this->flags &= ~0x2000000;
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
@@ -345,8 +334,8 @@ void CPlacedRobo::TurnToNextSide() {
 
 // Address: 0x000EC3E0
 // Status: matching
-// State 2: at the end of the second animation starts the third, and makes the
-// bombs, their effect and their sound at the place of the model.
+// State 2: at the end of the second animation launches ten bombs. The column picks how the fan is
+// turned, and goes through three.
 void CPlacedRobo::LaunchBombs() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
@@ -373,8 +362,7 @@ void CPlacedRobo::LaunchBombs() {
 
 // Address: 0x000EC500
 // Status: matching
-// State 3: plays both animations; at the end of the second goes on to the
-// state 4.
+// State 3: plays the second animation out.
 void CPlacedRobo::EndLaunch() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
@@ -387,8 +375,7 @@ void CPlacedRobo::EndLaunch() {
 
 // Address: 0x000EC570
 // Status: matching
-// State 4: waits; when the flag 0x2000000 is set starts the state 1, and after
-// 480 frames at the end of the animation starts the state 2.
+// State 4: launches again after 480 frames, or turns to the next side at once when a tag is being painted.
 void CPlacedRobo::WaitToLaunch() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (++this->counter > 0x1E0) {
@@ -408,8 +395,7 @@ void CPlacedRobo::WaitToLaunch() {
 
 // Address: 0x000EC650
 // Status: matching
-// State 5: after a second hides the object, takes the last model and lets go
-// of the effects and the sounds.
+// State 5: after a second becomes the wreck, without effects and sounds.
 void CPlacedRobo::BecomeWreck() {
 	if (++this->counter > 0x3C) {
 		this->state = 6;
@@ -432,8 +418,7 @@ void CPlacedRobo::BecomeWreck() {
 
 // Address: 0x000EC720
 // Status: matching
-// Poses the model with the two animations, and while the object shows moves
-// the frames of the two that the draw plays.
+// Poses the model with the animations of the state and moves on the two that always run.
 void CPlacedRobo::PoseAnimations() {
 	PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->animation, this->frame, this->animations[6], this->idleFrame);
 	if (this->animation2 != NULL) {
@@ -447,8 +432,7 @@ void CPlacedRobo::PoseAnimations() {
 
 // Address: 0x000EC7E0
 // Status: matching
-// Queues the collision object, the contact queries and the four bodies at
-// the feet of the model.
+// Places the collision, the rails, and the contact query and sphere of each foot.
 void CPlacedRobo::QueueCollision() {
 	PushMatrix();
 	g_collisionManager.MoveObjectCollision(this->collision, this->pose, 0.0f);
@@ -470,8 +454,7 @@ void CPlacedRobo::QueueCollision() {
 
 // Address: 0x000EC910
 // Status: matching
-// Looks for contacts at each foot: the state of a foot that touches something
-// goes to 0 or 1, the state of one that does not goes to 2 or 3.
+// Asks for each foot whether it touches something: 0 on the ground, 1 just landed, 2 in the air, 3 just lifted.
 void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
@@ -486,9 +469,7 @@ void CPlacedRobo::UpdateFeet() {
 
 // Address: 0x000EC990
 // Status: matching
-// Follows the four feet with their effects and sounds: the states 0 and 1
-// keep the effect, the states 2 and 3 stop it (the states 1 and 3 start the
-// change).
+// Moves the effect and the sounds of each foot, with a sound of its own when the foot lands (1) or lifts (3).
 void CPlacedRobo::FollowFeet() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects == NULL) {

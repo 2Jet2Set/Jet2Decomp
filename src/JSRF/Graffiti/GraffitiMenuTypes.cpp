@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuTypes.cpp
-Object 0x00127E60-0x0012B52F: CGraffitiCreator (vtable 0x001DA350, eACTID 0x1DE4), the page of the
-graffiti menu where a graffiti is made: its destructor and constructor, Exec0Default and
-DrawListDefault, the members that draw the pages of the menu and its scene, and the thread start
-routine SaveThread.
-
-The classes are spelled out in GraffitiMenuTypes.hpp, shared with ColourPicker.cpp, GraffitiTagSave.cpp, GraffitiMenuEditor.cpp
-and GraffitiMenuPages.cpp.
+CGraffitiCreator, the page that makes a tag: its tools for the brush and for the letters, its scene and its
+save page.
 */
 
 #include "GraffitiMenuTypes.hpp"
@@ -15,8 +10,7 @@ and GraffitiMenuPages.cpp.
 
 // Address: 0x00128FD0
 // Status: matching
-// Takes the selected tags of the menu; when the menu has a picture (hasPicture) it also puts the menu on the
-// screen 0x11, takes its tag size and loads the tag.
+// When a tag was picked for editing (hasPicture) the page starts in the editor with that tag loaded.
 CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
@@ -53,8 +47,7 @@ CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG A
 
 // Address: 0x00127E60
 // Status: matching
-// The page gives the tag selection back to the menu: it frees the four textures of the menu, copies the
-// selected tags into the menu and lets it set itself up again.
+// Frees the editor and gives the menu its selected tags back.
 CGraffitiCreator::~CGraffitiCreator() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (menu->canvasKey != 0xFFFFFFFF) {
@@ -81,12 +74,12 @@ CGraffitiCreator::~CGraffitiCreator() {
 
 // Address: 0x00129160
 // Status: matching
-// The scalar deleting destructor (slot 0).
+// CGraffitiCreator::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00127F70
 // Status: matching
-// The start routine of the thread that Exec0Default starts: saves the tag to the drive and the cell of the
-// globals 0x1C6 and 0x1C7, sets the global 0x1C9 and ends the thread.
+// The thread that saves the tag: to the drive in the global 0x1C6 and the slot in 0x1C7.
+// 0x1C9 says that it is done.
 void SaveThread() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	DWORD first = g_lpActMan->GetGlobal((eGLOBAL)0x1C6);
@@ -98,10 +91,9 @@ void SaveThread() {
 
 // Address: 0x00129180
 // Status: matching
-// Pulses the colour of the cursor, picks the models to draw, counts the parts of the tag and runs the page.
-// State 1 is the intro (menu->phase: 1 fade, 4 the camera, 5 the page appears, 0 the size of the tag, 6 no
-// space on the hard disk, 2 leaving), 2 the list of entries, 3 the entry that was picked (menu->screen; the
-// board of saved tags in menu->mode 4), 4 asks whether to leave and 5 fades to the list.
+// State 1 opens the page by menu->phase: 1 fades, 4 moves the camera in, 5 fades the texts in, 0 picks the
+// tag size, 6 says that the disk is full, 2 leaves. State 2 is the list of tools, 3 the tool that was picked
+// (menu->screen; the save page is menu->mode 4), 4 asks whether to leave and 5 fades to the list.
 void CGraffitiCreator::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
@@ -481,6 +473,8 @@ void CGraffitiCreator::Exec0Default() {
 				if (g_activeControllerInput.pressedButtonMask & (ePAD_B | ePAD_BACK)) {
 					menu->PlayMenuSound(2);
 					menu->boardState = this->pickedSize == -1 ? 0 : 11;
+					// a defect, also twice below: for an empty cell pickedSize is -1 and
+					// the word in front is written
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
 				} else {
 					if (choice == 1) {
@@ -776,9 +770,8 @@ back:
 
 // Address: 0x00127FD0
 // Status: matching
-// The input of the page that lists the entries of the menu (the first eight in the mode 2, eight more in the
-// mode 3): up and down move the cursor (held for a while they repeat), A or start choose the entry, B goes
-// back to the list of the mode 2.
+// Moves the cursor over the tools of the brush (mode 2) or of the letters (mode 3), of which only the first
+// can be picked while the tag has no letters.
 void CGraffitiCreator::ReadEntryInput() {
 	WORD last = 0;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -899,8 +892,7 @@ void CGraffitiCreator::ReadEntryInput() {
 
 // Address: 0x001282C0
 // Status: matching
-// Shows the icons of all the entries, the one under the cursor lit (the mark after the pair
-// of the chosen entry is set, the mark of the entry itself cleared).
+// Shows the icons of the tools, the one under the cursor lit.
 void CGraffitiCreator::ShowEntries() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
@@ -999,9 +991,7 @@ inline void CGraffitiCreator::ShowList() {
 
 // Address: 0x0012B280
 // Status: matching
-// Pass 9 draws the page: the scene by the state of the page (1 and 5 hand over to 0x0012F600), the
-// hints of the two buttons and the message for a missing controller, inside a begin and end of
-// the graphics interface.
+// Draws the page by its state, the hints of the two buttons and the message for a missing controller.
 void CGraffitiCreator::DrawListDefault(unsigned phase) {
 	if (phase == eDRAWPHASE_AFTERSORTED2) {
 		CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1077,8 +1067,7 @@ void CGraffitiCreator::DrawListDefault(unsigned phase) {
 
 // Address: 0x0012B180
 // Status: matching
-// Draws the scene and under it the hint text of the selected entry (the text is not drawn while
-// a selection is being made in the states 3 and 4).
+// Draws the scene and the hint for the tool under the cursor.
 void CGraffitiCreator::DrawSceneWithHint() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
@@ -1105,14 +1094,13 @@ void CGraffitiCreator::DrawSceneWithHint() {
 	}
 }
 
-// File-local storage of this object: DrawScene keeps the motion frame on the FPU across the int load of
-// the frame count, which VC7 only does for a static whose address is never taken.
+// These two are static: as globals DrawScene compiles differently.
 // Address: 0x00258FA0
-static UINT  g_pulseRising = 0;   // direction of the pulse of g_pulseAlpha
+static UINT  g_pulseRising = 0;   // whether g_pulseAlpha is rising
 // Address: 0x00258FA4
-static float g_cursorMotionFrame = 0.0f;         // the frame of the motion of the wall
+static float g_cursorMotionFrame = 0.0f;         // the frame of the cursor's animation
 
-// The middle of the brush, which is 80 by 96
+// The middle of the brush's cursor, which is 80 by 96
 inline float brushCentreX(CGraffitiMenu * menu) {
 	return menu->brushX + 40.0f;
 }
@@ -1122,8 +1110,7 @@ inline float brushCentreY(CGraffitiMenu * menu) {
 
 // Address: 0x0012A640
 // Status: matching
-// Draws the menu: the 12 wall models, seen from the middle of the brush when the camera follows it, then
-// those of the 128 models that are shown, each kind with its own place, colour and light.
+// Draws the walls, seen from the brush when the camera follows it, then the models that are shown.
 void CGraffitiCreator::DrawScene() {
 	UINT keys[2] = { 1, 0 };
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1251,7 +1238,7 @@ void CGraffitiCreator::DrawScene() {
 				g_lightStack.ApplyPartLights(FALSE);
 				menu->models[i]->flags &= ~1;
 				CModel * model = menu->models[i];
-				// the second test never decides, but without it VC7 loads the model only inside the branch
+				// the second test never decides, but without it the function compiles differently
 				if (i != 0x13 || i == 0x14) {
 					model->SetPartColour((((menu->colourR | 0xFFFFFF00) << 8 | menu->colourG) << 8) | menu->colourB);
 				}
@@ -1440,10 +1427,8 @@ void CGraffitiCreator::DrawScene() {
 
 // Address: 0x0012B0A0
 // Status: matching
-// The reset of the texture stages is written in each case: one copy after the switch takes the loaded index
-// and the -1 in the other registers (VC7 merges the two tails itself).
-// Draws the page of the menu that is shown (mode 2, 3 or 4) with the
-// texture stages reset around it.
+// Draws the page of the mode: the brush (2), the letters (3) or the save page (4). The end is written twice:
+// behind the switch it compiles differently.
 void CGraffitiCreator::DrawPage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
@@ -1477,8 +1462,7 @@ void CGraffitiCreator::DrawPage() {
 
 // Address: 0x001284F0
 // Status: matching
-// Draws the line of text of entry `index` (the last one in the mode 2) in a strip at the top of the screen,
-// scrolling to the left, a second copy following it when the first one has begun to leave.
+// Draws the hint of a tool as a line that runs to the left; a second copy follows the first.
 void CGraffitiCreator::DrawScrollingText(int index) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (this->state == 2) {
@@ -1503,8 +1487,7 @@ void CGraffitiCreator::DrawScrollingText(int index) {
 
 // Address: 0x00128680
 // Status: matching
-// Draws the 70 models of the menu that are shown, each lit from the front and tinted with the alpha (a
-// fraction of 1.0), the tint of the first 60 by the state of the menu.
+// Draws the keys of the keyboard that are shown, with the letters of its page.
 void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	D3DCOLOR colour = ((int)(alpha * 255.0f) << 24) | 0xFFFFFF;
@@ -1549,9 +1532,7 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 
 // Address: 0x00128820
 // Status: matching
-// Draws the page that saves the tag (mode 4): shows the models that belong to it, puts the camera on its
-// place, draws the models and the line of hints at the bottom (several of them in the states 0, 3, 6
-// to 11).
+// Draws the save page: its board of saved tags and the hint or question of its state.
 void CGraffitiCreator::DrawSavePage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
@@ -1663,11 +1644,8 @@ void CGraffitiCreator::DrawSavePage() {
 
 // Address: 0x00128C00
 // Status: matching
-// The rectangle is declared at function scope: as a block-scope local VC7 hoists the read of the tag size above
-// its zero stores and keeps it for the height, where the original stores the zeros first (a zero register for
-// the whole function) and reads the tag size again.
-// Draws the painting into the texture renderKey: sets the blending and lighting, the
-// viewport of the tag size, draws the background, the canvas, the letters and the cursor, and on screen 0 the picker.
+// Draws the picture with the brush on it into its texture, and the colour picker while it is open (screen 0).
+// rect is declared up here: in the block that uses it the function compiles differently.
 void CGraffitiCreator::RenderPaintPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -1711,10 +1689,8 @@ void CGraffitiCreator::RenderPaintPage() {
 
 // Address: 0x00128DA0
 // Status: matching
-// The rectangle at function scope as in RenderPaintPage. The marks are byte loops, which VC7 turns into dword
-// stores at fixed offsets; memset addresses the range through a register first.
-// The same without lighting, cursor and colour picker; then shows the models of the letters that the screen asks
-// for and, except while the keyboard of screen 8 fades, draws the glyphs on them.
+// Draws the picture with its letters into its texture, then the letters under it for the tools that show
+// them. The loops stay: with memset it compiles differently.
 void CGraffitiCreator::RenderLetteringPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);

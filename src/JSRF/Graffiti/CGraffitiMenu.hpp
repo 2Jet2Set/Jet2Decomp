@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiMenu.hpp
-The graffiti menu (the action eACTID_GRAFFITIMENU, 0x4180 bytes): the board of tags, the editor of a custom tag
-made of 15 parts with its tools, the keyboard of its letters, and the scene with its camera. The constructor and the
-virtual functions are in the object 0x00126AC0, the members in the objects 0x00120420, 0x00122240, 0x0012B530,
-0x0012C9D0, 0x001302B0 and 0x00132D60. */
+CGraffitiMenu, the graffiti menu: the walls to pick a page from, the board of tags, and the editor of a tag
+with its brushes, its 15 letters, its keyboard and its saves. Its members are defined in ColourPicker.cpp and
+the GraffitiMenu*.cpp, GraffitiTag*.cpp and GraffitiListModels.cpp files.
+*/
 
 #ifndef CGRAFFITIMENU_HPP
 #define CGRAFFITIMENU_HPP

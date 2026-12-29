@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CTextRenderer.hpp
-Declarations for the object at 0x0003C150 (see CTextRenderer.cpp): the action
-CTextRenderer (id 0x1166, vtable 0x001CA440, 20 slots) that draws the game text
-with two glyph sheets (the Japanese one and the Latin one), the global functions
-that talk to it, and the character code helpers.
+CTextRenderer (action 0x1166), which draws the text of the game with a Japanese and a Latin sheet of glyphs,
+and the functions that hand it a string.
 */
 
 #ifndef CTEXTRENDERER_HPP

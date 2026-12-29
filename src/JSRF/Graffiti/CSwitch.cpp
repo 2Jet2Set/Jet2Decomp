@@ -1,18 +1,12 @@
 /* JSRF Decompilation: JSRF/Graffiti/CSwitch.cpp
-Object 0x000ED420-0x000EDAF3: the mission object CSwitch (vtable
-0x001CEF68, 16 slots, second vtable 0x001CEF60 at 0x44; 0xF0 bytes), one for
-each entry of the record of a mission object. It derives from CActBase and
-from the path node CMissionMember, like CSearchLight, and overrides the slots
-below.
-
+CSwitch, a thing in the stage that is switched by painting its tag, such as a noise tank.
 */
 
 #include "CSwitch.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the object registers
+// The tag on the switch and its box
 // Address: 0x0021A1A8
 static TagMarkSource g_switchTagMark = {
 	{ {
@@ -124,8 +118,7 @@ CSwitch::~CSwitch() {
 
 // Address: 0x000ED4D0
 // Status: matching
-// Registers the collision object and the tag while the player is near, and
-// loops the animation.
+// Keeps the collision and the tag active while the player is within 100 units, and loops the animation.
 void CSwitch::Exec0Default() {
 	float distance = vDist(&g_missionPlayer->playerPosition, &this->position);
 	if (distance < 100.0f) {
@@ -147,8 +140,8 @@ void CSwitch::Exec0Default() {
 
 // Address: 0x000ED570
 // Status: matching
-// When the tag is painted shows the second model and the second animation;
-// the kind 2 starts an effect above it and tells the save data.
+// Once the tag is painted shows the second model. Kind 2 is a noise tank: an effect starts above it and the
+// save data keeps that it is done.
 void CSwitch::Exec1Default() {
 	if (!(this->flags & 0x2000)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
@@ -228,7 +221,7 @@ inline void CSwitch::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000EDA30
 // Status: matching
-// Makes a member for each entry of the record and links them into a path.
+// Makes a switch for each entry of the record and links them into a path.
 void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record) {
 	SwitchRecord * entry = record->entries;
 	CMissionMember * prev = NULL;

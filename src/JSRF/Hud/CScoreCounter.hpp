@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CScoreCounter.hpp
-Declarations for the object at 0x0010A390 (see CScoreCounter.cpp): the action
-CScoreCounter (vtable 0x001D20A0, 16 slots), the counter of a seven-digit number (the
-score of the window of the mission manager) that rolls to a new value digit by digit.
-
-The shared quad and glyph types come from CRacePlace.hpp.
+CScoreCounter, the score in a player's window, seven digits. When the score changes, the digits that differ
+roll up by 19 pixels in 20 steps.
 */
 
 #ifndef CSCORECOUNTER_HPP

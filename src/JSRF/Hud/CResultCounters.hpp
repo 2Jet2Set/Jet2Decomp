@@ -1,4 +1,7 @@
-/* Result counter object 0x0010FD30-0x0011070F, vtable 0x001D2580. */
+/* JSRF Decompilation: JSRF/Hud/CResultCounters.hpp
+CResultCounters, the result of up to four players after a versus game, two digits each, which turn until they
+stop on their number.
+*/
 #ifndef CRESULTCOUNTERS_HPP
 #define CRESULTCOUNTERS_HPP
 #include "../Menu/CharacterGridMenu.hpp"

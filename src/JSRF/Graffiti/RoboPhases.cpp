@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/RoboPhases.cpp
-Object 0x000ED010-0x000ED417: the phases of the component CRobo
-(CRobo): the method that runs the phase and poses the model with the
-animations of the phase (0x000ED010), and the seven phase functions that the
-second entry of the dynamic initializer (0x0018C150) lists in the table
-g_roboPhases (8-byte entries, 7 phases).
+The phases of CRobo's animation: walk, blend, attack, drop and wreck.
 */
 
 #include "CRobo.hpp"
@@ -11,9 +7,7 @@ g_roboPhases (8-byte entries, 7 phases).
 
 // Address: 0x000ED010
 // Status: matching
-// Runs the phase; unless it is the last poses the model with the animations
-// of the phase (blended with the second one when there is one) and moves
-// the frames of the two that the draw plays.
+// Runs the phase and poses the model with its animations, but for the wreck's.
 void CRobo::RunPhase() {
 	int phase = this->phase;
 	if (phase != this->lastPhase) {
@@ -39,7 +33,7 @@ void CRobo::RunPhase() {
 
 // Address: 0x000ED190
 // Status: matching
-// Phase 0: plays the animation 18 from its start.
+// Phase 0: walks, from the start of the animation.
 void CRobo::PlayWalk() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[0x12];
@@ -52,7 +46,7 @@ void CRobo::PlayWalk() {
 
 // Address: 0x000ED1E0
 // Status: matching
-// Phase 1: plays the animation 18, from where it is.
+// Phase 1: walks on.
 void CRobo::KeepWalking() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[0x12];
@@ -64,7 +58,7 @@ void CRobo::KeepWalking() {
 
 // Address: 0x000ED230
 // Status: matching
-// Phase 2: blends from the animation 18 to the animation 17 for a second.
+// Phase 2: blends from the walk to the attack in a second.
 void CRobo::BlendToAttack() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[0x12];
@@ -82,7 +76,7 @@ void CRobo::BlendToAttack() {
 
 // Address: 0x000ED2A0
 // Status: matching
-// Phase 3: plays the animation 17 from its start.
+// Phase 3: attacks.
 void CRobo::PlayAttack() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[0x11];
@@ -95,8 +89,7 @@ void CRobo::PlayAttack() {
 
 // Address: 0x000ED2F0
 // Status: matching
-// Phase 4: blends from the animation 17 back to the animation 18 for a
-// second, then returns to the phase 0.
+// Phase 4: blends from the attack to the walk in a second.
 void CRobo::BlendToWalk() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[0x11];
@@ -114,7 +107,7 @@ void CRobo::BlendToWalk() {
 
 // Address: 0x000ED360
 // Status: matching
-// Phase 5: plays the animation 1 once, then the phase 3.
+// Phase 5: drops a ring, then attacks on.
 void CRobo::PlayRingDrop() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[1];
@@ -127,7 +120,7 @@ void CRobo::PlayRingDrop() {
 
 // Address: 0x000ED3C0
 // Status: matching
-// Phase 6: poses the model once with the animation 5 at its frame 49.
+// Phase 6: stands as the wreck.
 void CRobo::PoseWreck() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[5];

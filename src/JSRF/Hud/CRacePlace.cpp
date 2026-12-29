@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CRacePlace.cpp
-Object 0x00102920-0x0010303D: the action CRacePlace (vtable 0x001D1E18, 16
-slots; the exception handler 0x001898D8 serves its constructor and its
-destructor).
-
-
-The two strips of four vertices are put at the place of the window of the
-player's camera layout (g_placeLayoutOffsets and g_hudGlyphPositions); the constructor and
-Exec0Default compute the same corners.
+CRacePlace, the place in the race in a player's window.
 */
 
 #include "CRacePlace.hpp"
@@ -15,8 +8,7 @@ Exec0Default compute the same corners.
 
 // Address: 0x00102920
 // Status: matching
-// Makes the strips for the owner ownerId (a player object). Without a quad
-// object (g_drawFactory refuses) the action deletes itself.
+// Without a quad batch the action deletes itself.
 CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -69,8 +61,8 @@ CRacePlace::~CRacePlace() {
 
 // Address: 0x00102BF0
 // Status: matching
-// Follows the place of the owner. Phase 0 and 1 put the strips at the place of the
-// window (as the constructor does), phase 3 deletes the action.
+// Follows the place of the owner. Phases 0 and 1 put the strips at their place in the window, as the
+// constructor does; 3 deletes the action.
 void CRacePlace::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	this->place = owner->GetPlayerWord(8);
@@ -108,10 +100,7 @@ void CRacePlace::Exec0Default() {
 
 // Address: 0x00102DB0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the two strips as glyph quads (the owner must show the
-// window: bit 0x800000 of its word at 0x16AC) with the alpha as the top byte of
-// the colour; passes 2 and 7 sort the action in front. The coordinates of the second strip
-// come from the glyph table by the place, as raw dword copies.
+// Draws the two strips while the owner shows them; the second takes its glyph from the place.
 void CRacePlace::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 		DWORD colour = this->alpha << 24 | 0xFFFFFF;
@@ -179,8 +168,6 @@ void CRacePlace::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-
-// 0x00103020 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x00103020
 // Status: matching

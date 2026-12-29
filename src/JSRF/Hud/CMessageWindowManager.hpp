@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindowManager.hpp
-Declarations for the object at 0x000FDF30 (see CMessageWindowManager.cpp): the action
-CMessageWindowManager (vtable 0x001D1BF0, id 0x1165), which keeps the
-transmission windows (id 6) and the message windows of the mission manager (ids 0
-to 5) and the functions the missions call to show them.
+CMessageWindowManager (action 0x1165), which keeps the message windows (0 to 5) and the transmission window
+(6), and the functions that the missions show them with.
 */
 
 #ifndef CMESSAGEWINDOWMANAGER_HPP

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/RoboBomb.cpp
-Object 0x000EB290-0x000EB74C: the action CRoboBomb (vtable 0x001CEED8),
-derived from CActBase: one of the ten bombs that SpawnRoboBombs throws out of a
-place. It flies (state 0) with a falling height until a stage collision stops
-it or 600 frames pass, waits 180 frames (state 1), explodes and is deleted (state 2).
+CRoboBomb, one of the ten bombs that CPlacedRobo launches.
 */
 
 #include <string.h>
@@ -10,22 +7,22 @@ it or 600 frames pass, waits 180 frames (state 1), explodes and is deleted (stat
 #include "../Files/Files.hpp"
 
 // Address: 0x00219308
-// The speed of a piece, by place (column + row * 3)
+// The speed of the bombs of a launch, by column + row * 3
 static float g_bombSpeeds[12] = {
 	2.08333325f, 4.39814806f, 4.16666651f, 2.31481481f, 4.62962961f, 4.62962961f,
 	2.08333325f, 4.39814806f, 4.39814806f, 1.85185182f, 4.39814806f, 4.62962961f
 };
 
 // Address: 0x00219338
-// The direction that the pieces start with, before the rotations
+// The direction of a bomb before it is turned
 static D3DVECTOR g_bombStartDirection = { 0.0f, 0.0f, 1.0f };
 
 // Address: 0x00219344
-// The rise of each of the ten pieces
+// How far each of the ten bombs is turned up
 static int g_bombRises[10] = { -8192, -5825, -10012, -12743, -7281, -10922, -3640, -5461, -10558, -11832 };
 
 // Address: 0x0021936C
-// The turn of the whole fan of pieces, by place (column + row * 3)
+// The turn of the whole fan, by column + row * 3
 static int g_bombFanTurns[12] = { 0x4000, -30947, -1820, 0x8000, -14563, 0x38E3, -0x4000, 0x71C, 0x78E3, 0, 0x471C, -18204 };
 
 // Address: 0x000EB290
@@ -57,7 +54,7 @@ void CRoboBomb::DrawListDefault(unsigned phase) {
 
 // Address: 0x000EB3C0
 // Status: matching
-// Puts the box of the query around the piece.
+// Queues the query for what the bomb touches.
 void CRoboBomb::PutQueryBox() {
 	PushMatrix();
 	TranslateCoord(&this->target.x);
@@ -73,8 +70,7 @@ void CRoboBomb::PutQueryBox() {
 
 // Address: 0x000EB440
 // Status: matching
-// When the query found something, moves the piece out of the nearest stage
-// contact. Only the stage contacts are searched.
+// Stops the bomb at the nearest contact with the stage and moves it out of it.
 void CRoboBomb::MoveOutOfContact() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits hits;
@@ -82,6 +78,7 @@ void CRoboBomb::MoveOutOfContact() {
 			float nearest = 1000.0f;
 			SegmentStageHit * best = NULL;
 			int kind = 0;
+			// a defect: the contacts with objects are not looked at, so kind is never 2
 			SegmentStageHit * hit = hits.stage;
 			for (UINT n = hits.stageCnt; n > 0; n--, hit++) {
 				if (hit->distance < nearest) {
@@ -105,9 +102,7 @@ void CRoboBomb::MoveOutOfContact() {
 
 // Address: 0x000EB540
 // Status: matching
-// The place is computed in the loop (VC7 hoists it): column and row stay live
-// through the loop, so the allocation temp of the new expression gets a slot of
-// its own, not the dead argument slot (frame 0x14; docs/compiler.md).
+// Throws ten bombs in a fan. The column and the row pick its turn and its speed.
 void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 	CRoboBomb * piece;
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
@@ -128,8 +123,8 @@ void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row) {
 
 // Address: 0x000EB630
 // Status: matching
-// The timer test is written with the common case first and the state 2 store in an else
-// arm: the original gives the state 0 block its own epilogue after the state 1 block.
+// State 0 flies and falls, for 600 frames at most; 1 lies for three seconds and explodes; 2 deletes the bomb.
+// The frames are tested with <: the other way round the function compiles differently.
 void CRoboBomb::Exec0Default() {
 	switch (this->state) {
 	case 2:
@@ -174,7 +169,6 @@ void CRoboBomb::Exec1Default() {
 	}
 }
 
-// Slots 12 and 15: bodies that the linker folded into 0x000B3DE0
 inline void CRoboBomb::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }

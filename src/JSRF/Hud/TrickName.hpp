@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/TrickName.hpp
-Declarations for the object at 0x00104490 (see TrickName.cpp): the action
-CTrickName (vtable 0x001D1ED8, 16 slots), the name of the trick that a window of the
-mission manager has just scored: it slides in from the left, stays for 120 frames and
-fades out. The text is drawn with the game font, the names are the trick name tables.
+CTrickName, the name of the trick just scored in a player's window. It slides in, is shown for 120 frames and
+fades out.
 */
 
 #ifndef TRICKNAME_HPP

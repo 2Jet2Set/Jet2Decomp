@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CDirectionArrow.hpp
-Declarations for the object at 0x001022C0 (see CDirectionArrow.cpp): the action
-CDirectionArrow (vtable 0x001D1DD0, 16 slots), an arrow (a model of the game files, type SPRNORM) in the upper middle of the screen that points from the player to an exit (mode 0) or to the current flag (mode 1). It makes a caption (CCaption) and fades in and out with the state of its owner.
+CDirectionArrow, an arrow in the upper middle of the screen that points from the player to an exit (mode 0) or
+to the current flag (mode 1), with a caption (CCaption).
 */
 
 #ifndef CDIRECTIONARROW_HPP

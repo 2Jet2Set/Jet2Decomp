@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/ScoreLabels.cpp
-Data only: the score screen's labels by language (score, HP, spray can, item) and the table of them, which no
-code reads. An object of its own: the strings lie behind ResultGlyph's constant 24.0f, where only another object's
-data can lie, and the next table, CTotalCounter's, is aligned to 8 where this data is not.
+The labels of the score screen by language (score, HP, spray can, item). No code reads them.
 */
 
 #include <xtl.h>

@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CScrollingTransmission.hpp
-Declarations for the object at 0x000FA500 (see CScrollingTransmission.cpp): the action
-CScrollingTransmission (vtable 0x001D08E0, 17 slots, 0x100 bytes), a transmission window
-that the mission manager child creates. It shows the text of one entry of the
-transmission table of the language (DJKTransmissionInfo) as a line that scrolls through a strip, and plays its sound or voice line. It derives from the object with the vtable
-0x001D1BA8 (CMessageWindow).
+CScrollingTransmission, a transmission window: it plays the sound or voice line of a row of the transmission
+table and shows its text as a line that scrolls through a strip.
 */
 
 #ifndef CSCROLLINGTRANSMISSION_HPP

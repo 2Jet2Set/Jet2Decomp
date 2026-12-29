@@ -1,5 +1,7 @@
-/* A page of the full garage menu CRoboyMenuFull (page 8 + n, vtable 0x001D7C20, 0x98 bytes, StageScores): the
-stage under the cursor with a preview sprite, its name and the five rows of its best scores. */
+/* JSRF Decompilation: JSRF/Hud/CStageScores.hpp
+CStageScores, the page of the full garage menu with the best scores of a stage: a preview, the name and five
+rows (CBestScoreRow).
+*/
 #ifndef CSTAGESCORES_HPP
 #define CSTAGESCORES_HPP
 

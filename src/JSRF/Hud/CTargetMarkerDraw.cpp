@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CTargetMarkerDraw.cpp
-Object 0x00106390-0x00106B8F: the action CTargetMarker (vtable 0x001D1FD8, 16 slots; the
-exception handler 0x001899B8 serves its constructor).
-
-The sprite (a 2D model and an animation of the game files, type SPRNORM) is drawn at the screen
-position of a point (one of g_pointRegistry that it follows, or a position given to the constructor), moved by a placement that depends on the number of cameras. It shrinks from ten times its size to its own (state 2) and plays its animation in a loop (3). The constants of the object follow the vtable in .rdata (160.0f at 0x001D1D40 is
-shared with CPlayerBubble; 0.45f and 0.03f at 0x001D2018 and 0x001D201C).
+CTargetMarker: the drawing.
 */
 
 #include "CTargetMarker.hpp"
@@ -13,11 +8,8 @@ shared with CPlayerBubble; 0.45f and 0.03f at 0x001D2018 and 0x001D201C).
 
 // Address: 0x001068E0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the sprite at the projected point when it is in front of the camera,
-// while the owner shows it (bit 0x40000 of its word at 0x16AC) or the flags ask for it (bit 30);
-// the tint is applied to the material of its texture while it is drawn. Passes 2 and 7 sort the
-// action in front. A sprite that follows a target (bit 31 clear) ends when the owner no longer
-// has the window.
+// Draws the sprite, tinted, at the projected point when it is in front of the camera and the owner shows it
+// (or bit 30 of flags is set). A marker that follows a point ends when the owner lets it go.
 void CTargetMarker::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);

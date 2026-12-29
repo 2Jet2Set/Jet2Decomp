@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiTagEdit.hpp
-Declarations for the object at 0x00122240 (see GraffitiTagEdit.cpp): members of the graffiti
-menu CGraffitiMenu (the action eACTID_GRAFFITIMENU) that edit a custom tag, made of 15 parts
-per layer and five layers, and the page that picks a graffiti (vtable 0x001DA2C0) whose
-constructor, destructor and members follow. CGraffitiMenu and CGraffitiPicker are declared in
-GraffitiMenu.hpp (shared with the object of CGraffitiMenu's constructor).
+What GraffitiTagEdit.cpp and the page that picks tags need.
 */
 
 #ifndef GRAFFITITAGEDIT_HPP

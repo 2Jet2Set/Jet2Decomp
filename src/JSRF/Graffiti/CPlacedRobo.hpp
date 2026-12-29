@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CPlacedRobo.hpp
-Declarations for the object at 0x000EBD60 (see CPlacedRobo.cpp): the mission
-object CPlacedRobo (vtable 0x001CEF20, 0x378 bytes), which the factory
-0x000ECF50 makes for a mission object, and its sound callback PlayRoboSound.
+CPlacedRobo and the record it is made from.
 */
 
 #ifndef CPLACEDROBO_HPP

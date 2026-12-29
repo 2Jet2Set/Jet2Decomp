@@ -1,7 +1,6 @@
-/* Object 0x00110710-0x00110EDF: seven-digit spinning total counter.
-   Vtable 0x1D26A8: scalar destructor 0x110B20, Exec0Default 0x110890,
-   DrawListDefault 0x110B40. Constructor and destructor share handler 0x189D28.
-   Next constructor 0x110EE0 writes the distinct vtable 0x1D2788. */
+/* JSRF Decompilation: JSRF/Hud/CTotalCounter.cpp
+CTotalCounter, the total on the clear screen. Its drawing is in TotalGlyph.cpp.
+*/
 #include "CTotalCounter.hpp"
 #include "ComboScore.hpp"
 #include "../Mission/CTalkEvent.hpp"
@@ -127,7 +126,7 @@ void CTotalCounter::Exec0Default() {
 
 
 // Address: 0x002217F0
-// The 0x58 bytes start an object: a table that size is aligned to 8. Nothing reads it.
+// Not read
 DWORD g_unusedTotalSpans[22] = {
 	0, 0x280, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0,
 	0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c

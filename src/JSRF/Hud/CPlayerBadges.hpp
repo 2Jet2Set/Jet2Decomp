@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBadges.hpp
-Declarations for the object at 0x0010C280 (see CPlayerBadges.cpp): the action
-CPlayerBadges (vtable 0x001D22E0, 16 slots), the row of up to four
-player badges of the mission manager: for each player a coloured sprite, the icon of the
-character and a number of two digits (a score or a count of tags), laid out by the number
-of players.
+CPlayerBadges, the row of up to four badges in a versus game: for each player a coloured plate, the icon of
+the character and a number (flags or tags).
 */
 
 #ifndef CPLAYERBADGES_HPP

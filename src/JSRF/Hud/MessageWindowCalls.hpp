@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/MessageWindowCalls.hpp
-Declarations for the object at 0x000FEA80 (see MessageWindowCalls.cpp): the global
-functions that find the mission manager's drawing children by id and call a
-method of them.
+Functions that pass a call on to the message window manager or the mission's overlay.
 */
 
 #ifndef MESSAGEWINDOWCALLS_HPP

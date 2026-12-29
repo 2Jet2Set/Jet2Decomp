@@ -1,5 +1,7 @@
-/* The quad batches of the HUD and the menus: MUSASHI's CQuadBatch, which g_drawFactory's CreateQuadBatch makes, and
-the vertices they are drawn from. */
+/* JSRF Decompilation: JSRF/Hud/HudQuad.hpp
+The quad batches of the HUD and the menus, MUSASHI's CQuadBatch, which g_drawFactory's CreateQuadBatch makes,
+and the vertices they are drawn from.
+*/
 #ifndef HUDQUAD_HPP
 #define HUDQUAD_HPP
 

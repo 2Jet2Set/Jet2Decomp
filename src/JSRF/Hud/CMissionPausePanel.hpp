@@ -1,5 +1,6 @@
-/* A panel of the 0x1167 object (CPauseScreen): the options of the pause in a mission (vtable 0x001D2AA8, 0x1A0 bytes,
-MissionMap). */
+/* JSRF Decompilation: JSRF/Hud/CMissionPausePanel.hpp
+CMissionPausePanel, the options of the pause screen (CPauseScreen) in a mission.
+*/
 #ifndef CMISSIONPAUSEPANEL_HPP
 #define CMISSIONPAUSEPANEL_HPP
 

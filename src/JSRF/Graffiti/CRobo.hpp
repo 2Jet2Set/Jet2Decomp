@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CRobo.hpp
-Declarations for the object at 0x000E96E0 (see CRobo.cpp): the
-component CRobo (vtable 0x001CEE78, 0x1F4 bytes) of a mission object, a
-state machine that plays a route of points with a model, four collider spheres
-and a helper object, derived from CMissionComponent.
+CRobo and CRoboBase, the part that it shares with CPlacedRobo.
 */
 
 #ifndef CROBO_HPP

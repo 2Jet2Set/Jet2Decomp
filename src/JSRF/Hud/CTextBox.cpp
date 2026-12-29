@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CTextBox.cpp
-Object 0x000F80C0-0x000F97CF: the action CTextBox (vtable 0x001D07B0,
-16 slots, 0x1A4 bytes), a message box (see CTextBox.hpp for what it does).
-
-
-Order. The file is written constructor, destructor, Exec0Default, the layout,
-the draw function, then the helpers. The helpers and what uses nothing behind
-it come out first; Exec0Default and the layout call helpers defined further
-down and wait, and the constructor waits for the layout, one pass more.
+CTextBox, a message box.
 */
 
 #include <string.h>
@@ -19,7 +12,6 @@ down and wait, and the constructor waits for the layout, one pass more.
 
 // Address: 0x000F96A0
 // Status: matching
-// Needs the rows of the destructor 0x000F80C0 and slot 3 0x000F8130 (other part of the object) for the vtable.
 CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x, float y, UINT colour, char * text, UINT delay, UINT canSkip, int * choices, UINT style)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->style = style;
@@ -62,9 +54,9 @@ CTextBox::~CTextBox() {
 
 // Address: 0x000F8B10
 // Status: matching
-// Runs the box: 0 starts the first line, 1 waits for the window, 2 shows a letter every `delay` frames (the
-// button shows the rest at once), 3 opens the choice box or goes to 4, which waits for the button (or 60
-// frames after a "$a") and goes to the next line. 6 waits for the choice, 7 fades out and 8 deletes the box.
+// State 1 waits for the window, 2 shows a letter every delay frames (the button shows the rest at once), 3
+// opens the choice box or goes to 4, which waits for the button (or 60 frames after a "$a") and takes the
+// next line. 6 waits for the choice, 7 fades out, 8 deletes the box.
 void CTextBox::Exec0Default() {
 	CMessageWindow * owner = (CMessageWindow *)this->getParentAction();
 	switch (this->state) {
@@ -375,14 +367,7 @@ void CTextBox::DrawListDefault(unsigned phase) {
 
 // Address: 0x000F81B0
 // Status: matching
-// Reads the code at text: 1 for a letter of the double byte range, 0 for
-// other text, the kind (2 to 0x16) of a code that begins with '$'. A '$b'
-// code with an unknown third letter returns `kind` uninitialized (a defect of
-// the original): its home is the argument slot, so the original reloads the
-// argument there (`mov eax, [esp + 4]`). One exit with a result variable is
-// what gives the pointer in ecx and the letter in eax; returns in each case
-// put them the other way round and the unknown $b path before `return 0`.
-// The letter as a WORD from `*text & 0xFF` gives `xor; mov al; and 0xff; cmp ax`.
+// The kind of the code at text: 0 a letter, 1 a double byte one, 2 to 0x16 a "$" code.
 int CTextBox::CodeKind(char * text) {
 	int kind;
 	WORD c = *text & 0xFF;
@@ -405,6 +390,7 @@ int CTextBox::CodeKind(char * text) {
 			case 'o': kind = 0x10; break;
 			case 'j': kind = 0xF; break;
 			case 'c': kind = 0xE; break;
+			// a defect: with another third letter kind is not set
 			}
 			break;
 		case 'a': kind = 0x11; break;
@@ -423,9 +409,8 @@ int CTextBox::CodeKind(char * text) {
 
 // Address: 0x000F8360
 // Status: matching
-// Copies the code at readPos, a letter or a "$" code, to the letters shown and goes on to the next code after
-// anything that is not a letter. "$f", "$m", "$h" and "$o" set a global instead. Sets flag 0x80000000 at the
-// end of the line.
+// Copies the code at readPos to the letters shown and goes on up to the next letter. "$f", "$m", "$h" and
+// "$o" set a global. Sets flag 0x80000000 at the end of the line.
 void CTextBox::CopyNextCode() {
 	char * line = this->lines[this->line].text;
 	char * code = line + this->readPos;
@@ -541,9 +526,7 @@ void CTextBox::CopyNextCode() {
 
 // Address: 0x000F86A0
 // Status: matching
-// strlen is the intrinsic: it recomputes `lea edx, [eax + 1]` at each test, where the hand-written
-// loop of the same shape hoists start + 1 into ebx (one more saved register).
-// Shows letters until the line has been read to its end.
+// Shows the rest of the line at once.
 void CTextBox::ShowRestOfLine() {
 	char * text = this->lines[this->line].text;
 	while (this->readPos < strlen(text)) {
@@ -553,9 +536,8 @@ void CTextBox::ShowRestOfLine() {
 
 // Address: 0x000F8700
 // Status: matching
-// The line to continue with for the player of the first pad: the lines of a
-// choice by character are marked with codes ($bc, $bj) that name the characters
-// (the index in g_portraitCharIds) and the end of the choice.
+// The line to go on with for the character of the first pad, as the number of lines to go down: "$bc" names
+// characters (indices of g_portraitCharIds), "$bj" their line, and "$bo" the line for all others.
 int CTextBox::FindCharacterLine(int line) {
 	BOOL found = FALSE;
 	int state = 0;
@@ -603,10 +585,7 @@ int CTextBox::FindCharacterLine(int line) {
 
 // Address: 0x000F87D0
 // Status: matching
-// The Japanese letter is a WORD (`movsx ax`, the high byte stored from ah); an int letter with
-// `>> 8` adds a sar and spilled the language. digitCount is declared before count (order of the
-// two xor).
-// Writes a number as digits (two-byte letters in Japanese) and returns their count.
+// Writes a number as text (two-byte digits in Japanese) and returns its length.
 int CTextBox::WriteNumber(int index, char * out) {
 	int digits[10];
 	CMessageWindow * owner = (CMessageWindow *)this->m_lpParent;
@@ -650,9 +629,7 @@ int CTextBox::WriteNumber(int index, char * out) {
 
 // Address: 0x000F8890
 // Status: matching
-// `atol(number) - g_SaveData.GetHeldSoulCount()` in one expression: VC7 calls GetHeldSoulCount first,
-// as the original; a souls local before it gave one more saved register.
-// Writes the number of souls still to find ("$g" and two digits of the total) as two digits.
+// Writes the number of souls still to find, as two digits; the code has the total ("$g" and two digits).
 int CTextBox::WriteSoulsLeft(char * code, char * out) {
 	int count = 0;
 	eLANGUAGE lang = g_Language.Get();
@@ -684,11 +661,8 @@ int CTextBox::WriteSoulsLeft(char * code, char * out) {
 
 // Address: 0x000F8930
 // Status: matching
-// Case order 0/3, 2, 1 (layout and the merged tail kept in case 2); `UINT l = this->line;` read after the stores of the positions and the
-// flag gives the original reload of this->line into edi (read right after `this->line = ...` it is
-// forwarded instead).
-// Moves on to the next line of the message: ends it, or starts the line (a
-// text line, a line chosen by character) or the box with two choices.
+// Goes on to the next line: ends the message, starts the line (or the one FindCharacterLine picks) or opens
+// the box with two choices.
 void CTextBox::AdvanceLine() {
 	CMessageWindow * owner = (CMessageWindow *)this->getParentAction();
 	UINT next = this->nextLine;
@@ -700,7 +674,7 @@ void CTextBox::AdvanceLine() {
 		this->counter = 0;
 		this->readPos = 0;
 		this->flags &= 0x7FFFFFFF;
-		UINT l = this->line;
+		UINT l = this->line;   // not set further up: there the function compiles differently
 		switch (this->lines[l].kind) {
 		case 0:
 		case 3:

@@ -1,8 +1,6 @@
-/* Object 0x0010FD30-0x0011070F: spinning two-digit result counters.
-   Constructor 0x10FD30 and destructor 0x10FEC0 share handler 0x189D08.
-   Vtable 0x1D2580 points at deleting destructor 0x1101C0, Exec0Default
-   0x1101E0 and DrawListDefault 0x110330. The next constructor (0x110710)
-   stores vtable 0x1D26A8 and starts the following object. */
+/* JSRF Decompilation: JSRF/Hud/CResultCounters.cpp
+CResultCounters: its constructor and destructor and the turning of the digits. The rest is in ResultGlyph.cpp.
+*/
 #include "ComboScore.hpp"
 #include "CResultCounters.hpp"
 #include "../Mission/CRaceMarkers.hpp"
@@ -68,8 +66,6 @@ CResultCounters::~CResultCounters() {
 
 // Address: 0x0010FF20
 // Status: matching
-// Original defect: the last loop copies the two shown and the two next digits onto themselves. The copies
-// leave no code, but the pointer the compiler steps for them stays, in a stack slot that is never read.
 void CResultCounters::ResetRows() {
 	for (int i=0;i<this->count;i++) {
 		this->rows[i].digit = 1;
@@ -83,6 +79,7 @@ void CResultCounters::ResetRows() {
 		}
 		WriteDigits(0,2,this->rows[i].shown,0);
 		WriteDigits(1,2,this->rows[i].next,1);
+		// a defect without effect: the digits are copied onto themselves
 		for (int n=0;n<2;n++) {
 			this->rows[i].shown[n] = this->rows[i].shown[n];
 			this->rows[i].next[n] = this->rows[i].next[n];
@@ -93,9 +90,7 @@ void CResultCounters::ResetRows() {
 
 // Address: 0x0010FFD0
 // Status: matching
-// The digit step clears slide and counter before incrementing current.
-// Original defect: digits[digit] is read before checking whether digit is negative;
-// preserve this order and the resulting read of the preceding field.
+// Turns the digit of a row by a step of five frames; after a full turn it stops on its place, from the right.
 void CResultCounters::StepRow(int row) {
 	if (this->rows[row].character != -1 && this->rows[row].state != 3) {
 		this->rows[row].counter++;
@@ -111,6 +106,7 @@ void CResultCounters::StepRow(int row) {
 			WriteDigits(this->rows[row].current,2,this->rows[row].shown,this->rows[row].current);
 			int digit = (this->rows[row].current + 1) % 10;
 			WriteDigits(digit,2,this->rows[row].next,digit);
+			// once both digits stand, digit is -1 and this reads slide, which is 0: the row ends at the turn's 0
 			if (this->rows[row].cycles > 0 && this->rows[row].current == this->rows[row].digits[this->rows[row].digit]) {
 				if (this->rows[row].digit < 0) {
 					this->rows[row].digit = 0;

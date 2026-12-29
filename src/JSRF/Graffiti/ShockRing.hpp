@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/ShockRing.hpp
-Declarations for the object at 0x000EAD20 (see ShockRing.cpp): the action
-CShockRing (vtable 0x001CEE90), a model drawn with a vertex shader of
-CMusashi in the pass 11, derived from CActBase.
+CShockRing and MakeShockRing.
 */
 
 #ifndef SHOCKRING_HPP

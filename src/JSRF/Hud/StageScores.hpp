@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/StageScores.hpp
-Declarations for the object at 0x0011A210 (see StageScores.cpp): the action CStageScores
-(vtable 0x001D7C20, 0x98 bytes), a page of the full garage menu (CRoboyMenuFull, page 8 + n) that
-shows the stage under the cursor with a preview sprite, its name and the five rows (children,
-class CBestScoreRow) of its best scores. It also unlocks the character of a stage when all its
-test runs are done. The class is in CStageScores.hpp.
+What StageScores.cpp needs; the class is in CStageScores.hpp.
 */
 
 #ifndef STAGESCORES_HPP

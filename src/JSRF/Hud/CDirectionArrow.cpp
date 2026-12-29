@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CDirectionArrow.cpp
-Object 0x001022C0-0x001028F5: the action CDirectionArrow (vtable 0x001D1DD0, 16
-slots; the exception handler 0x001898BE serves its constructor).
-
-An arrow in the upper middle of the screen that turns towards the target (in mode 1 also up and down): it fades in (states 0, 1, 6), stays (2), fades out for good (3, 7) and in mode 1 stays hidden while the owner shows the name of an exit (4, 5).
+CDirectionArrow, the arrow that shows a player the way.
 */
 
 #include "CDirectionArrow.hpp"
@@ -70,9 +67,9 @@ CDirectionArrow::CDirectionArrow(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00102700
 // Status: matching
-// States: 0 starts (falls into 1), 1 and 6 fade in (+1/30 per frame), 2 waits for
-// bit 0x20000000 of the owner's flags (mode 1) and starts the caption fading out,
-// 3 and 4 fade out, 5 waits for the bit to be cleared, 7 deletes when the caption is done. Every path ends by turning the arrow (PointAtTarget).
+// States: 0 starts (falls into 1), 1 and 6 fade in (1/30 a frame), 2 stays until the owner shows the name of
+// an exit (mode 1, windowFlags 0x20000000) and has the caption fade out, 3 and 4 fade out, 5 waits for the
+// name to go, 7 deletes when the caption is done.
 void CDirectionArrow::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (this->mode == 1) {
@@ -143,8 +140,6 @@ void CDirectionArrow::Exec0Default() {
 	PointAtTarget();
 }
 
-// 0x001026E0 is the scalar deleting destructor (slot 0), generated here.
-
 // Address: 0x00102480
 // Status: matching
 CDirectionArrow::~CDirectionArrow() {
@@ -152,9 +147,7 @@ CDirectionArrow::~CDirectionArrow() {
 
 // Address: 0x00102490
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the model, at 32 right and 12 below the origin, turned
-// by the two angles (the second only in mode 1), with the alpha as its own alpha
-// while it is below 1; pass 7 sorts the action in front.
+// Draws the model, turned by the two angles (the second only in mode 1).
 void CDirectionArrow::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
@@ -192,9 +185,8 @@ void CDirectionArrow::DrawListDefault(unsigned phase) {
 
 // Address: 0x001025B0
 // Status: matching
-// Turns the arrow towards the target: angleY from the
-// direction from the player to the target minus the heading of the camera, and
-// in mode 1 angleX from the height.
+// Turns the arrow towards the target: angleY is the direction from the player to the target less the heading
+// of the camera; in mode 1 angleX comes from the height.
 void CDirectionArrow::PointAtTarget() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {

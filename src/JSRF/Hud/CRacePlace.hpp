@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CRacePlace.hpp
-Declarations for the object at 0x00102920 (see CRacePlace.cpp): the action
-CRacePlace (vtable 0x001D1E18, 16 slots), a two-quad strip of glyph sprites
-drawn at a fixed place of the screen (by the number of cameras) for the player
-of a mission-manager window.
-
-It also holds the types that the neighbouring objects of the same family use
-(unit_00101DC0, CLapCounter): the 2D quad object that slot 0x24 of
-g_drawFactory makes, and the tables of glyph coordinates.
+CRacePlace, the place in the race in a player's window.
 */
 
 #ifndef CRACEPLACE_HPP

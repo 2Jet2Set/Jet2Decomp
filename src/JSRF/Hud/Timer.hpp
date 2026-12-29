@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/Timer.hpp
-Types of the object at 0x0006E910-0x0006F9DF: Timer (g_timer), helpers that relocate loaded files and
-manage CMGameGL texture handles, CMessageBox (the message box) with
-ShowMessage and its callers, and CSysPortalManager (CSysPortalManager.hpp).
+Timer, the message box CMessageBox with ShowMessage, and the portals of a stage (Portal).
 */
 
 #ifndef TIMER_HPP

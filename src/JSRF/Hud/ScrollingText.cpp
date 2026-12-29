@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/ScrollingText.cpp
-The object after CharacterPortraits: the order the compiler emits CharacterPortraits in ends there.
+CScrollingText, a line of text that scrolls through the pause screen.
 */
 
 #include "../Menu/CharacterPortraits.hpp"
@@ -7,7 +7,6 @@ The object after CharacterPortraits: the order the compiler emits CharacterPortr
 
 // Address: 0x00115DD0
 // Status: matching
-// +0x70 is stored last: the order of the stores is needed for code generation.
 CScrollingText::CScrollingText(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->unusedX = unusedX;
@@ -26,8 +25,7 @@ CScrollingText::~CScrollingText() {
 
 // Address: 0x00115E30
 // Status: matching
-// Removes the line when the pause screen is gone or closing, else scrolls it from
-// the right edge to the left like CMarquee.
+// Scrolls the line to the left, as CMarquee does, and deletes it when the pause screen closes.
 void CScrollingText::Exec0CoveredPause() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (menu == NULL) {

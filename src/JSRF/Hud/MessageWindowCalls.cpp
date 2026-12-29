@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/MessageWindowCalls.cpp
-Object 0x000FEA80-0x000FEC5F: eight global functions that find one of the
-mission manager's drawing children by its id (0x1165 or 0x1163) and call a
-method of it.
-
+Functions that pass a call on to the message window manager or the mission's overlay.
 */
 
 #include "MessageWindowCalls.hpp"
@@ -54,8 +51,7 @@ void ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3) {
 
 // Address: 0x000FEB90
 // Status: matching
-// Makes the action 0x1168 (the mission start window) as a child of the drawing child
-// 0x1163 and covers the pause for the next frame.
+// Makes the window at the start of a mission and covers the pause for the next frame.
 void MakeMissionStartWindow(int confirmFlags) {
 	CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {

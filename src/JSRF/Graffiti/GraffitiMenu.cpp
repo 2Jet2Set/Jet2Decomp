@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenu.cpp
-Object 0x00126AC0-0x00127E5F: the graffiti menu CGraffitiMenu (vtable 0x001DA300, 16 slots;
-the exception handlers 0x0018A1F8, 0x0018A223 and 0x0018A25C serve its destructor, constructor
-and Exec0Default).
-
-The menu offers three pages (cursor 0-2): the pick of the graffiti to use, CGraffitiPicker (eACTID 0x1DE3),
-CGraffitiCreator (0x1DE4) for a new one and CGraffitiTagBoard (0x1DE5) for a saved one; state 4 waits on the menu, 5 opens the
-page, 6 and 7 wait for it to finish.
+CGraffitiMenu itself: it loads its models, lets the player pick one of the three pages and waits for it.
 */
 
 #include "GraffitiMenu.hpp"
@@ -83,22 +77,18 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 }
 
 // Address: 0x00227718
-// The pulse of the highlighted wall: 0.5 when the menu opens, then down by 1/60 a frame
-// (Exec0Default); g_wallTintRate is the rate of the tint g_wallTint
+// The wall under the cursor: the rate and level of its tint, and the time its pop-out has left
 static float g_wallTintRate = 1.0f;
 // Address: 0x0022771C
 static float g_wallPopTime = 0.5f;
 // Address: 0x00258F98
-// The tint of the highlighted wall, 0 to 1 (Exec0Default, DrawListDefault)
 static float g_wallTint = 0.0f;
 // Address: 0x00258F9C
-// The frame of the motion of wall 7 (DrawListDefault)
+// The frame of the animation of wall 7
 static float g_wallMotionFrame = 0.0f;
 
 // Address: 0x00126AC0
 // Status: matching
-// Frees the textures of the menu (keys of CTextureSlots) and deletes the models loaded by
-// the Mark loaders of FileManager (FileManager), then frees the Mark file.
 CGraffitiMenu::~CGraffitiMenu() {
 	int i;
 	this->FreeSaveBlocks();
@@ -165,9 +155,8 @@ CGraffitiMenu::~CGraffitiMenu() {
 
 // Address: 0x00126CA0
 // Status: matching
-// The stores of +0xB68 and +0xB6C come before the other flags: in member order the original's
-// registers (0 in eax, 1 and 100.0f in edx) are not reached.
-// Resets the editing state of the menu (the constructor, and Exec0Default when a page closes).
+// Resets the state of the editor and the boxes. okIconZ and backIconZ are set before the rest: in another
+// order it compiles differently.
 void CGraffitiMenu::ResetEditing() {
 	this->inputEnabled = 1;
 	this->leaveBoxEntry = 1;
@@ -235,10 +224,8 @@ void CGraffitiMenu::ResetEditing() {
 
 // Address: 0x00126E20
 // Status: matching
-// Turns the left stick into steps: stickX and stickY are -1, 0 or 1 for one frame per push and
-// again every few frames while the stick is held (after 25 frames, then every 10 or 20). The
-// first two compares of each axis are with double constants (0x001DA340, 0x001DA348), the
-// others with floats.
+// Turns the stick into steps: stickX and stickY are -1, 0 or 1 for a frame at each push, and
+// again while the stick is held.
 void CGraffitiMenu::ReadStick() {
 	if (g_activeControllerInput.lStickMagnitude < 0.5f) {
 		this->stickX = 0;
@@ -340,13 +327,9 @@ int CGraffitiMenu::GetStickY() {
 
 // Address: 0x00127080
 // Status: matching
-// The tint is the colour-channel idiom of DrawSpriteLit (an int c[4] whose register-held elements
-// keep their slots; docs/compiler.md). material is declared at function scope: as a block local
-// VC7 homes it in the dead slot of the first parameter, where the original has the conversion temporaries
-// and scale.
-// Draws the twelve walls of the menu (the models of wall.dat) in the states 4 and 8: the wall of
-// the page under the cursor (9, 10 or 11) pops out while g_wallPopTime falls from 0.5 and is
-// tinted towards cyan by g_wallTint; wall 7 plays the motion 3. Then the name of the page.
+// Draws the walls while a page is picked: the one under the cursor (9 to 11) pops out again and again and is
+// tinted towards cyan, and the name of the page stands below. material is declared up here: in the block that
+// uses it the function compiles differently.
 void CGraffitiMenu::DrawListDefault(unsigned phase) {
 	int i;
 	DWORD material;
@@ -441,9 +424,9 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 
 // Address: 0x00127810
 // Status: matching
-// The menu: waits for the sequence (eSEQUENCE_WaitEndGraffitiMenu) and the fade, then lets the
-// player pick a page with the stick or the d-pad (state 4; B or Back leaves the menu, A or Start
-// fades out, state 8) and opens it (state 5), until the page deletes itself.
+// States 0 and 1 wait for the sequence and 2 for the fade and the scan of the saves; 3 and 4 let the player
+// pick a page (B or BACK leaves the menu); 8 fades out and makes it, 5 waits until it has deleted itself.
+// When the page left a tag to edit (hasPicture), 6 opens the editor on it and 7 waits for that.
 void CGraffitiMenu::Exec0Default() {
 	CActSequence * sequence = (CActSequence *)g_lpActMan->GetAction(eACTID_ACTSEQUENCE);
 	this->WatchControllers();

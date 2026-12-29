@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CSwitch.hpp
-Declarations for the object at 0x000ED420 (see CSwitch.cpp): the mission
-object CSwitch (vtable 0x001CEF68, 0xF0 bytes), which the factory
-0x000EDA30 makes for a mission object.
+CSwitch and the record it is made from.
 */
 
 #ifndef CSWITCH_HPP

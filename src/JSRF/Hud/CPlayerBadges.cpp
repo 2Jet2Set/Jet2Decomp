@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBadges.cpp
-Object 0x0010C280-0x0010CF6D: the action CPlayerBadges (vtable 0x001D22E0,
-16 slots; the exception handler 0x00189C28 serves its constructor and its destructor), and the
-remainder-of-ten function in front of its constructor.
-
+CPlayerBadges, the badges of the players in a versus game.
 */
 
 #include <string.h>
@@ -12,19 +9,15 @@ remainder-of-ten function in front of its constructor.
 
 // Address: 0x0010C280
 // Status: matching
-// Not `%`: VC7 divides by the magic number and multiplies back.
+// Not %: it compiles to other code.
 int CPlayerBadges::RemainderOfTen(int number) {
 	return number - number / 10 * 10;
 }
 
 // Address: 0x0010C2B0
 // Status: matching
-// The choice between the two badge-type loops is a second switch (cases 5 and 6, default): an if
-// on the same value lets VC7 thread the first switch's cases past the test, which changes the
-// block layout and the registers of the whole function. The compiler keeps the player counter in the
-// stack slot of the dead parameter ActFlag; absent players are counted in ebp.
-// Sets the kind of each badge by the kind of game (global 0x1BA), then the type of each badge:
-// from the characters of the players (kinds 5 and 6) or from globals 0x1BC-0x1BF.
+// Sets the kind (the team's colour) of each badge by the teams of the versus game, then its type: 1 to 4 the
+// number of the player, 5 a player without one, 0 no badge.
 CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -71,6 +64,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->badges[3].kind = 2;
 		break;
 	}
+	// a second switch on the same value: with an if the whole function is laid out differently
 	switch (this->teamSetup) {
 	case 5:
 	case 6: {
@@ -147,10 +141,8 @@ CPlayerBadges::~CPlayerBadges() {
 
 // Address: 0x0010C610
 // Status: matching
-// Phase 0 counts the players that have a character (all the controllers with the same flag of the
-// mission, or the cameras allocated) and, once every badge has one, moves the used badges to the
-// front and goes to phase 1; phase 1 makes the plates, the icons and the quads of the digits;
-// phase 2 follows the number (the score of the player, or the tags it has painted).
+// Phase 0 waits until every player has a character, then moves the badges in use to the front; 1 makes the
+// plates, the icons and the digits; 2 follows the number (the player's flags or painted tags).
 void CPlayerBadges::Exec0Default() {
 	int found = 0;
 	int multiple = 0;
@@ -302,10 +294,7 @@ void CPlayerBadges::Exec0Default() {
 
 // Address: 0x0010CA60
 // Status: matching
-// Draws the badges in phase 2: the plate tinted with the colour of the badge, the icon of the
-// character scaled down beside it, and the two digits of the number from the quad object.
-// The corners of a digit are written from the first one, which keeps y in its stack slot ahead of
-// the vertex and copies it as a word.
+// Draws the plate in the colour of the badge, the icon of the character and the two digits of the number.
 void CPlayerBadges::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 	switch (phase) {

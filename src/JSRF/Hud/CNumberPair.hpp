@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CNumberPair.hpp
-Declarations for the object at 0x00103D60 (see CNumberPair.cpp): the action
-CNumberPair (vtable 0x001D1E98, 16 slots), two numbers of two digits and a label that
-fade in a window of the mission manager: it shows them for 120 frames and fades out.
-The quad object and the tables are those of CRacePlace.
+CNumberPair, the enemies defeated out of all of them, in a player's window: two digits each, with a slash
+between. It is shown for 120 frames and fades out.
 */
 
 #ifndef CNUMBERPAIR_HPP

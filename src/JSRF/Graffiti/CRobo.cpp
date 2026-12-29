@@ -1,35 +1,18 @@
 /* JSRF Decompilation: JSRF/Graffiti/CRobo.cpp
-Object 0x000E96E0-0x000EAD1F: the component CRobo (vtable 0x001CEE78,
-0x1F4 bytes) of a mission object, derived from CMissionComponent: a state machine
-(g_roboStates, 11 entries) that plays a route of points with a model, four
-collider spheres, the base CRoboBase at 0x30 and the effects and sounds of its
-feet, its charge and its shock rings.
-
-Layout. The constructor (0x000EA3B0) stores the vtable 0x001CE304 of the base
-first, then calls the constructor of the helper (0x000EB830, on this + 0x30)
-and only then stores 0x001CEE78; a member would be constructed after the vtable
-store, and the state table has 8-byte entries and a dynamic initializer, so the
-component is a class with multiple inheritance: CMissionComponent (the vtable
-word), the fields 0x04-0x2F (RoboFields here) and the helper at 0x30
-(0x6C bytes; its sound handles at 0x48-0x67 are the ones that the states use).
-Without the helper as a base the constructor lacks the first store and the
-dynamic initializer is static data. The helper's methods follow
-0x000EAFC0 (the object of ShockRing and on).
-
+CRobo, the robo that walks a route, charges and drops shock rings, and becomes a wreck when its four tags are
+painted.
 */
 
 #include <string.h>
 #include "CRobo.hpp"
 #include "../Files/Files.hpp"
 
-// The collider sphere of the four bodies
 // Address: 0x0021916C
 static ColliderSpherePart g_roboFootPart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
 // Address: 0x00219190
 static ColliderSphere g_roboFootSphere = { &g_roboFootPart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
 
-// The four feet of the robo (0x002191A8) and the nodes of the model that
-// carry them (0x002191D8)
+// The place of each foot's sphere, and the nodes of the model that carry them
 // Address: 0x002191A8
 static D3DVECTOR g_roboFootOffsets[4] = {
 	{ -0.846f, -12.0f, -0.4178f },
@@ -40,8 +23,7 @@ static D3DVECTOR g_roboFootOffsets[4] = {
 // Address: 0x002191D8
 static UINT g_roboFootNodes[4] = { 5, 9, 0xD, 0x11 };
 
-// Where the owner goes when the state 8 is done, and the places of the three
-// effects of the state 9 in the frame of the model
+// Where the wreck stands, and the places of its three effects in the frame of the model
 // Address: 0x002191E8
 static D3DVECTOR g_roboWreckPlace = { 133.568f, -42.0f, -784.7275f };
 // Address: 0x002191F4
@@ -63,8 +45,7 @@ static D3DVECTOR g_roboChargePoints[5] = {
 
 // Address: 0x000E96E0
 // Status: matching
-// Slot 1: puts the mission object at the place of the component and, when the
-// four tags are painted, starts the state 8 and lets go of the effects and the sounds.
+// Puts the mission object where the robo is and, when the four tags are painted, defeats it (state 8).
 void CRobo::LateUpdate() {
 	if (!(this->owner->flags & 0x2000000)) {
 		this->owner->position = this->position;
@@ -98,9 +79,7 @@ void CRobo::LateUpdate() {
 
 // Address: 0x000E97F0
 // Status: matching
-// Slot 2: poses the model at the place and turn of the mission object and
-// draws it in the pass 0, takes its distance in the pass 12, and draws the
-// other models in the passes 13, 17 and 18.
+// Draws the robo at the mission object; its glow and its shadow have phases of their own.
 void CRobo::Draw(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -157,8 +136,7 @@ void CRobo::Draw(unsigned phase) {
 
 // Address: 0x000E9A40
 // Status: matching
-// Slot 3: as slot 2 without the point sprite and the
-// tags.
+// As Draw, without the point sprite and the tags.
 void CRobo::DrawFreezeCam(unsigned phase) {
 	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -207,8 +185,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 
 // Address: 0x000E9C30
 // Status: matching
-// State 0: puts the mission object on the first point of the route, still,
-// and starts the effects.
+// State 0: puts the mission object on the first point of the route and starts the effects.
 void CRobo::PlaceAtStart() {
 	this->phase = 0;
 	this->counter = 0;
@@ -242,8 +219,7 @@ void CRobo::PlaceAtStart() {
 
 // Address: 0x000E9D80
 // Status: matching
-// State 6: every twelve frames drops a shock ring at the mission object, and
-// after the third lets the state 4 take over.
+// State 6: drops a shock ring every twelve frames, three in all, then charges again (state 4).
 void CRobo::DropRings() {
 	this->counter++;
 	this->ringTimer++;
@@ -261,8 +237,7 @@ void CRobo::DropRings() {
 
 // Address: 0x000E9E20
 // Status: matching
-// State 8: after a second hides the mission object and takes the model that
-// the next states draw.
+// State 8: after a second becomes the wreck and moves to its place.
 void CRobo::BecomeWreck() {
 	if (++this->counter > 0x3C) {
 		this->owner->flags |= 0x2020;
@@ -276,7 +251,7 @@ void CRobo::BecomeWreck() {
 
 // Address: 0x000E9E90
 // Status: matching
-// State 9: starts the three effects at the places of the model.
+// State 9: starts the effects of the wreck.
 void CRobo::StartWreckEffects() {
 	if (++this->counter > 5) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -303,8 +278,7 @@ void CRobo::StartWreckEffects() {
 
 // Address: 0x000E9F70
 // Status: matching
-// Turns the mission object toward the next point of the route; TRUE when it
-// already looks at it.
+// Turns the mission object toward the next point of the route; TRUE when it faces it.
 BOOL CRobo::TurnToNextPoint() {
 	D3DVECTOR direction;
 	vDiff(&direction, this->owner->target, &this->owner->position);
@@ -319,7 +293,7 @@ BOOL CRobo::TurnToNextPoint() {
 
 // Address: 0x000E9FE0
 // Status: matching
-// Queues the collision object, the rails and the four spheres at the feet of the model.
+// Places the collision, the rails and the spheres of the four feet.
 void CRobo::QueueFootColliders() {
 	g_collisionManager.MoveObjectCollision(this->collision, this->pose, 0.0f);
 	g_collisionManager.registerObjectCollisions(&this->entry);
@@ -366,9 +340,8 @@ void CRobo::GetChargePlaces(D3DVECTOR out[5]) {
 
 // Address: 0x000EA1B0
 // Status: matching
-// Follows the four feet of the model with their effects and sounds: a foot
-// that is less than three units above the mission object has landed,
-// one that is higher has lifted.
+// Moves the effect and the sounds of each foot. A foot less than three units above the
+// mission object has landed.
 void CRobo::FollowFeet() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
@@ -417,8 +390,7 @@ void CRobo::FollowFeet() {
 
 // Address: 0x000EAC20
 // Status: matching
-// Makes the component of a mission object: it follows the points of the
-// record.
+// Makes the robo of a mission object, on the route of the record.
 void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record) {
 	CRobo * machine = new CRobo(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW2);
@@ -474,7 +446,7 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 
 // Address: 0x000EACD0
 // Status: matching
-// State 1: walks; at the end of the walk starts the state 2.
+// State 1: walks to the next point, then turns (state 2).
 void CRobo::Walk() {
 	if (this->WalkToNextPoint()) {
 		this->state = 2;
@@ -543,9 +515,7 @@ CRobo::~CRobo() {
 
 // Address: 0x000EA6A0
 // Status: matching
-// Slot 0: runs the state, poses the model at the place of the component,
-// queues its collisions and, while the mission object shows, its effects and
-// its tags and its point.
+// Runs the state, poses the model and queues its collisions.
 void CRobo::Update() {
 	(this->*g_roboStates[this->state])();
 	this->RunPhase();
@@ -570,7 +540,7 @@ void CRobo::Update() {
 
 // Address: 0x000EA780
 // Status: matching
-// State 2: turns toward the next point and, once it looks at it, blends to the attack.
+// State 2: turns to the next point, then blends to the attack (state 3).
 void CRobo::TurnToPoint() {
 	if (this->TurnToNextPoint()) {
 		this->state = 3;
@@ -614,8 +584,7 @@ void CRobo::StartCharge() {
 
 // Address: 0x000EA8C0
 // Status: matching
-// State 4: keeps the effects of the charge at their places; after four seconds
-// starts the effect 0x40 downward and the state 5, or after five rounds the state 7.
+// State 4: charges for four seconds, then drops rings (state 5); after five rounds walks on (state 7).
 void CRobo::Charge() {
 	D3DVECTOR marks[5];
 	this->GetChargePlaces(marks);
@@ -660,7 +629,7 @@ void CRobo::Charge() {
 
 // Address: 0x000EAA30
 // Status: matching
-// State 5: after thirteen frames drops the first shock ring of the round.
+// State 5: drops the first ring of the round after thirteen frames.
 void CRobo::DropFirstRing() {
 	if (++this->counter >= 0xD) {
 		D3DVECTOR place = this->owner->position;
@@ -689,8 +658,8 @@ void CRobo::DropFirstRing() {
 
 // Address: 0x000EAB40
 // Status: matching
-// Speeds the mission object up, walks it toward the next point and, when
-// it is within twenty units of it, takes the point after; TRUE then.
+// Speeds the mission object up and walks it to the next point. TRUE within twenty units of it, and
+// the point after it is next.
 BOOL CRobo::WalkToNextPoint() {
 	if (this->owner->speed < 0.9259259f) {
 		this->owner->speed += 0.013888889f;

@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBubble.cpp
-Object 0x001005F0-0x00100F26: the action CPlayerBubble (vtable 0x001D1D00, 16
-slots; the exception handler 0x00189848 serves its constructor and its
-destructor).
-
-
-The bubble (a 2D model and an animation of the game files, type SPRNORM) is drawn at the screen position of a point of the owner's player (attachPointsWorld[2], projected by CMGameGL slot 0x90), moved by a placement that depends on the
-number of cameras (PlaceSprite: whole screen, two halves, or quarters). Kind 0 and 1 show one animation, kind 2 two (one that opens and closes it, and a loop) and keeps the flag 1 of the pause menu set (SetPauseMenuFlag) while it is on.
+CPlayerBubble, the speech bubble of a player.
 */
 
 #include "CPlayerBubble.hpp"
@@ -65,8 +59,7 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x00100D80
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the sprite at the projected point of the player when it is in front of the camera and the owner's camera is not in mode 0xE;
-// passes 2 and 7 sort the action in front.
+// Draws the sprite at the player's point when it is in front of the camera and the camera is not in mode 0xE.
 void CPlayerBubble::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
@@ -129,12 +122,8 @@ void CPlayerBubble::Exec0Default() {
 
 // Address: 0x00100780
 // Status: matching
-// Where the sprite goes, from the point of the player on the screen (screen) in the
-// 640x480 frame: the offset to the middle of the player's own view with one to
-// four cameras, scaled to the draw space.
-// out[2] is cleared once after the switch; VC7 copies that store into every
-// return path. Writing it in each path (or gotos to shared tails) makes VC7
-// keep the zero in edx and store and compare through it.
+// Where the sprite goes: the player's point on the 640x480 screen as an offset from the middle of the
+// player's view (one to four cameras), in the units of the sprites.
 void CPlayerBubble::PlaceSprite(float * out) {
 	switch (g_lpActMan->GetGlobal((eGLOBAL)12)) {
 	case 4:
@@ -198,11 +187,8 @@ void CPlayerBubble::PlaceSprite(float * out) {
 
 // Address: 0x001008E0
 // Status: matching
-// State 0 falls into the wait of state 1, and state 5 has its own copy of the wait: VC7 merges
-// that copy with state 0's from the store of the state on. The id is read where it is passed.
-// Kind 0: the sprite waits (state 1) until the owner's flag word at 0x16B0 goes
-// negative, plays its animation (2), stays on the last frame (3) and runs
-// backwards (5) when the flag is clear again. The lastTagType of the player picks the animation (5 counts as 2).
+// Kind 0, the size of the tag (lastTagType of the player, 5 shown as 2). State 1 waits for the owner's flag,
+// 2 plays the animation, 3 stays on its last frame, 5 runs it backwards once the flag is clear.
 void CPlayerBubble::StepTagSize() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
@@ -210,6 +196,7 @@ void CPlayerBubble::StepTagSize() {
 		this->player = owner->GetViewportIndex();
 		this->frame = 0.0f;
 		this->state = 1;
+	// the test of the flag stands here and in state 5: as one, it compiles differently
 	case 1:
 		if (owner->playerBubbleFlags & 0x80000000) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
@@ -283,7 +270,7 @@ void CPlayerBubble::StepTagSize() {
 
 // Address: 0x00100AB0
 // Status: matching
-// Kind 1: the same machine, driven by bit 0x40000000 of the owner's word.
+// Kind 1, the talking face: the same states with the flag 0x40000000.
 void CPlayerBubble::StepTalk() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
@@ -331,10 +318,7 @@ void CPlayerBubble::StepTalk() {
 
 // Address: 0x00100BB0
 // Status: matching
-// Kind 2: the opening (state 2) and the loop (3), then the opening backwards (5), driven by
-// bit 0x20000000 of the owner's word; the flag of the pause menu is set while it runs.
-// The idle test is written out in states 1 and 5 and VC7 merges the tails; a goto
-// from state 1 into the copy in state 5 gives the same blocks with the owner in ebx.
+// Kind 2, the START button: opens (2), loops (3), closes (5). Flag 1 of the pause menu is set meanwhile.
 void CPlayerBubble::StepStartButton() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
@@ -393,7 +377,4 @@ void CPlayerBubble::StepStartButton() {
 		break;
 	}
 }
-
-// 0x00100D60 is the scalar deleting destructor (slot 0), generated here.
-
 

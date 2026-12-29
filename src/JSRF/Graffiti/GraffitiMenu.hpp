@@ -1,14 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenu.hpp
-Declarations for the object at 0x00126AC0 (see GraffitiMenu.cpp): the graffiti menu
-CGraffitiMenu (the action eACTID_GRAFFITIMENU, vtable 0x001DA300), its constructor,
-destructor, Exec0Default, DrawListDefault and the input helpers. Members of the class are
-also defined in other objects (0x120420, 0x122240, 0x12CC40, 0x132550, 0x134490 among them):
-those are declared here as far as these objects call them.
-
-This is the shared declaration of CGraffitiMenu for the objects 0x00122240 (GraffitiTagEdit,
-which also holds the page CGraffitiPicker, declared here too) and 0x00126AC0.
-FileManager.hpp and GraffitiMenuPictures.hpp have partial views of it; this header includes none of them. The members are spelled out by offset
-(0x4180 bytes in all, the size ActSequence allocates).
+What GraffitiMenu.cpp and the pages need; the classes are in their own headers.
 */
 
 #ifndef GRAFFITIMENU_HPP

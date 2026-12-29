@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CScrollingTransmission.cpp
-The object 0x000FA500-0x000FB27F: the action CScrollingTransmission (vtable 0x001D08E0,
-17 slots), a transmission window. It derives from the object with the vtable
-0x001D1BA8 (constructor 0x000FD870), whose virtual destructor 0x000FD9B0 its
-destructor calls and whose slot 16 (0x000FDDC0) it inherits.
-
-The table of the language (DJKTransmissionInfo) is kept in g_transmissionTable, a
-static of this object (the next object has g_transmissionRows).
+CScrollingTransmission, the transmission window with a scrolling line.
 */
 
 #include <string.h>
@@ -15,7 +9,6 @@ static of this object (the next object has g_transmissionRows).
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// The length of a string, as the original inlines it (the end is formed from the start + 1)
 // Address: 0x00258898
 static DJKTransmissionInfo * g_transmissionTable;
 
@@ -82,8 +75,7 @@ CScrollingTransmission::~CScrollingTransmission() {
 
 // Address: 0x000FA580
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the window: the text, at x - t * width, clipped
-// by the viewport, under a sprite; passes 2 and 7 sort it in front.
+// Draws the text, scrolled to the left and clipped by the viewport, under the sprite of the window.
 void CScrollingTransmission::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
@@ -160,10 +152,8 @@ UINT CScrollingTransmission::GetPriority() {
 
 // Address: 0x000FA7E0
 // Status: matching
-// The length is the strlen intrinsic (lea edx, [eax+1] before the loop, sub right after it),
-// and result and name are set before the row is formed.
-// Where the player's name ("$p") stands in the text of a row of type 2 or 3, once the other
-// codes are dropped: 0 without one, 1 in the first half of the text, 2 after it.
+// Where the player's name ("$p") stands in the text of a row of type 2 or 3: 0 there is none, 1 in the
+// first half, 2 in the second.
 int CScrollingTransmission::NamePosition(int index) {
 	char buffer[0x100];
 	int result = 0;
@@ -365,10 +355,8 @@ void CScrollingTransmission::Exec0Default() {
 
 // Address: 0x000FA8A0
 // Status: matching
-// Copies the text of the row into a buffer, with the codes dropped and "$p" replaced by the
-// name of the character, and returns the width of the result (21 per single byte letter, 26
-// per double byte one). The copy is kept in the window when it is shorter than 0x100.
-// As CTextBoxTransmission::CopyRowText: the name case ahead of the codes, the text read from the table at both uses.
+// Makes the text to show: the codes dropped, "$p" replaced by the character's name, the flags left added for
+// type 3. Returns its width (21 for a letter, 26 for a double byte one).
 float CScrollingTransmission::CopyRowText(int characterIndex) {
 	if (g_transmissionTable[this->row].text == NULL) {
 		return 0.0f;

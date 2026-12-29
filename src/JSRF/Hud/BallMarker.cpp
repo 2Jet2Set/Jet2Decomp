@@ -1,13 +1,10 @@
 /* JSRF Decompilation: JSRF/Hud/BallMarker.cpp
-Object 0x000F7280-0x000F74DD: the sprite action CBallMarker (vtable
-0x001CF2F8, 16 slots; the exception handler 0x00189468 serves its constructor
-and its destructor).
+CBallMarker, the marker of the ball.
 */
 
 #include "BallMarker.hpp"
 #include "../Mission/CMissionOverlay.hpp"
 
-// The object at 0x001EB938
 #include "../Player/CCarriedBall.hpp"
 #include "../Files/Files.hpp"
 #include "../Effect/LightStack.hpp"
@@ -71,8 +68,6 @@ void CBallMarker::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-
-// 0x000F74C0 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x000F74C0
 // Status: matching

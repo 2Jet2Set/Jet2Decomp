@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/TrickCounter.hpp
-Declarations for the object at 0x00101BE0 (see TrickCounter.cpp): the action
-CTrickCounter (vtable 0x001D1D90, 16 slots), the counter of a number (four
-digits) that slides in beside a window of the mission manager, stays for 120
-frames and fades out. Its sibling CComboScore (ComboScore) shows three
-numbers; the quad object and the tables are those of CRacePlace.
+CTrickCounter, the number of tricks in a combo in a player's window, four digits. It slides in, is shown for
+120 frames and fades out.
 */
 
 #ifndef TRICKCOUNTER_HPP

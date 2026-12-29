@@ -1,16 +1,8 @@
 /* JSRF Decompilation: JSRF/Hud/CCaption.cpp
-Object 0x000FBFD0-0x000FD86F: the action CCaption (vtable 0x001D1B68, 16
-slots; the exception handler 0x001895C8 serves its constructor and its
-destructor).
-
-The kind (0-0x2C) picks the type (0, 1 or 2) and the files; the type picks the
-state functions. The 0x000FC7B0, 0x000FCB40 and 0x000FCE20 state functions
-are three versions of the same machine: 0 starts, 1 fades in (30 frames), 2
-plays the first animation (45 frames), 3 the second (65 frames), 4 tells the
-creator it is done, 5 waits for the delay, 6 fades out, 7 deletes the action.
-
-Data: 0x0021FDA8-0x0021FDC7 (the tables of the states), 0x0021FDD0-0x0021FEBF
-(the places that the draw adds when the camera mode 0xC is not 0; 20 vectors).
+CCaption, words shown over the screen. The kind picks one of three types, each with its functions for loading,
+running and drawing; all three run through the same states: 0 starts, 1 fades in (30 frames), 2 plays the
+first animation (45 frames), 3 the second (65 frames), 4 tells the creator, 5 waits, 6 fades out, 7 deletes
+the action.
 */
 
 #include "../Menu/CClearScreen.hpp" // CMissionWindow, and CCaption.hpp
@@ -116,13 +108,12 @@ CCaption::CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kin
 
 // Address: 0x000FC1A0
 // Status: matching
-// Lets go of the owner that the flags name (the one that the constructor asked for the place).
-// The release is written in each branch; VC7 merges the three copies into one tail that
-// sets ecx before the push. One call after the chain pushes first.
+// Lets go of the owner that the flags name, the one that the constructor asked for the place.
 CCaption::~CCaption() {
 	if (this->flags & 0x01000000) {
 		CMissionWindow * owner;
 		if (this->flags & 0x08000000) {
+			// the call stands in each branch: once behind them it compiles differently
 			owner = (CMissionWindow *)this->getParentAction();
 			if (owner != NULL) {
 				owner->ForgetPart(0x10);
@@ -790,8 +781,6 @@ void CCaption::DrawLayered() {
 	}
 	PopMatrix();
 }
-
-// 0x000FD850 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x000FD850
 // Status: matching

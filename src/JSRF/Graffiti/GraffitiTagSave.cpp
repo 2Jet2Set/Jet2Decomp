@@ -1,12 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiTagSave.cpp
-Object 0x0012C9D0-0x001302AF: members of the graffiti menu CGraffitiMenu (the action
-eACTID_GRAFFITIMENU) that read the pad on the two-entry boxes (0x12C9D0, 0x12CAA0), name, write, read
-and check the custom tag saves on the hard disk (0x12CB40-0x12DF40), cut the picture of a tag into
-tiles and save it (0x12DFC0, 0x12E240), load a tag back into the editor (0x12EB90-0x12EEF0) and scan
-the disk for the saved tags (0x12F1D0-0x12F2B0); then the members of the page CGraffitiCreator that
-read the pad on its list of five entries (0x12F2F0), draw a number (0x12F4D0) and draw the list with
-the blocks of memory a tag needs (0x12F600). Functions are in original address order.
-
+The tags on the hard disk: CGraffitiMenu writes, reads and checks them as save games and scans the disk for
+them. And CGraffitiCreator's page of tag sizes.
 */
 
 #include <string.h>
@@ -15,7 +9,7 @@ the blocks of memory a tag needs (0x12F600). Functions are in original address o
 #include "../Files/Language.hpp"
 #include "../Input/PadHost.hpp"
 
-extern char ** g_tagSizeHintTexts[6];  // language pointers to the page hints at 0x0013017F
+extern char ** g_tagSizeHintTexts[6];  // the hints of the page, by language
 
 // Address: 0x002284B8
 UINT g_pictureCounts[5] = {
@@ -95,10 +89,7 @@ TagTiles g_tileGrids[5] = {
 // Address: 0x00228658
 UINT g_pictureWidths[5] = { 0x80, 0x80, 0x180, 0x200, 0x400 };
 
-// The object's .bss, in the original's order. Three of them are file-local: the original schedules stores to
-// those past later loads of members (0x12E240, 0x12D120) and keeps the frame counter on the FPU across an int
-// load (0x12F600), which VC7 only does for a static whose address is never taken; as externals, every one of
-// those functions differs.
+// Three of these are static: as globals the functions that use them compile differently.
 // Address: 0x002590D8
 WORD g_thumbnail[4096] = {0};
 // Address: 0x0025B0D8
@@ -120,9 +111,7 @@ static float g_listMotionFrame = 0.0f;
 
 // Address: 0x0012C9D0
 // Status: matching
-// The input of a two-entry box (0 yes, 1 no): left and right pick the entry, A or start confirm it (1 for
-// the first entry, -1 for the second) and B or back cancel (-1); returns 0 while nothing is chosen. A lost
-// controller (padState) blocks the input. Shows the models of the box.
+// The box that asks whether to save: 1 for yes, -1 for no or B, 0 while nothing is chosen.
 int CGraffitiMenu::InputSaveBox() {
 	int result = 0;
 	if (this->padState == 0) {
@@ -165,7 +154,7 @@ int CGraffitiMenu::InputSaveBox() {
 
 // Address: 0x0012CAA0
 // Status: matching
-// The same input as InputSaveBox without the models and without the check of the controller.
+// The same without its models.
 int CGraffitiMenu::InputYesNoBare() {
 	int result = 0;
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
@@ -244,8 +233,7 @@ void CGraffitiMenu::MakeSaveName(DWORD fromHardDisk, int index) {
 
 // Address: 0x0012CC40
 // Status: matching
-// Allocates the two blocks that the tag save is staged in: 0x80000 bytes
-// (read and written as the pixel data) and 0x100000.
+// Allocates the buffers of the tag's picture for saving and loading, with 16 and with 32 bits a pixel.
 void CGraffitiMenu::AllocSaveBlocks() {
 	g_picture16 = (WORD *)operator new(0x80000);
 	g_picture32 = (DWORD *)operator new(0x100000);
@@ -253,7 +241,6 @@ void CGraffitiMenu::AllocSaveBlocks() {
 
 // Address: 0x0012CC70
 // Status: matching
-// Frees the two blocks of AllocSaveBlocks.
 void CGraffitiMenu::FreeSaveBlocks() {
 	if (g_picture16 != NULL) {
 		operator delete(g_picture16);
@@ -267,11 +254,9 @@ void CGraffitiMenu::FreeSaveBlocks() {
 
 // Address: 0x0012CCB0
 // Status: matching
-// Writes the custom tag of size tagSize as the save game `saveGameName` of the drive `drive`: the header,
-// four buffers, the layer and the view, each preceded in the first half of the file by its signature
-// (XCalculateSignature), then copies the image of the tag beside it. Returns 1 when written. A failed
-// signature leaves the file open, as the original. The last two arguments are not used. The signature is
-// cleared by a loop (a `{ 0 }` initializer stores the first dword apart from the others).
+// Writes the tag as a save game: header, seven signatures, thumbnail, the picture with 16 and with 32 bits
+// and compressed, letters and view. The dashboard's picture is copied beside it. Returns 1 when written. The
+// returns without a CloseHandle leave the file open: a defect.
 int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT tagSize, DWORD fromHardDisk, DWORD slot) {
 	char root[] = "X:\\";
 	root[0] = drive;
@@ -410,10 +395,8 @@ int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT 
 
 // Address: 0x0012D120
 // Status: matching
-// Reads the custom tag of the save game GRAFFITInnn of slot `slot` on the drive `drive` into the
-// buffers and checks it: the size of the file, that the tag has the size of this->tagSize, and the seven
-// signatures of its parts. Sets the flag of the slot and returns 1 when the tag is good. A failed read leaves
-// the file open, as the original.
+// Reads the tag of a slot, which must have the size of this->tagSize, and checks its seven signatures. Returns 1
+// and marks the slot when it is good. The returns without a CloseHandle leave the file open: a defect.
 int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	char root[] = "X:\\";
 	root[0] = drive;
@@ -587,8 +570,8 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 
 // Address: 0x0012D6C0
 // Status: matching
-// ReadTagSaveOfSize without the check against tagSize: reads the custom tag of any size from the
-// save game GRAFFITInnn of slot `slot` on the drive `drive` and checks its signatures.
+// As ReadTagSaveOfSize without the test of the size. The tag is still read as one of this->tagSize, so one of
+// another size fails at its signatures (SS and S are alike).
 int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	char root[] = "X:\\";
 	root[0] = drive;
@@ -762,10 +745,7 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 
 // Address: 0x0012DC50
 // Status: matching
-// Checks the save game GRAFFITInnn of slot `slot` on the drive `drive` by its header only: the size of
-// the file, the signature of the header and 'JSRF'. Clears the flag of the slot first; when the save is good,
-// sets it and records the tag size of the header in slotTagSize. The signatures are read by a loop of one
-// over a buffer for seven, as for ReadTagSaveOfSize. A failed header read leaves the file open, as the original.
+// Marks a slot when the header of its save is good, and keeps its tag size. Returns 1 then.
 int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 	this->slotGood[slot] = 0;
 	char root[] = "X:\\";
@@ -796,7 +776,7 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 	DWORD read;
 	memset(header, ' ', sizeof header);
 	if (!ReadFile(hFile, header, 0x10, &read, NULL)) {
-		return 0;
+		return 0;   // a defect: the file stays open
 	}
 	DWORD signatures[7][5];
 	memset(signatures, 0, sizeof signatures);
@@ -832,9 +812,8 @@ int CGraffitiMenu::CheckTagSave(char drive, DWORD fromHardDisk, int slot) {
 
 // Address: 0x0012DE40
 // Status: matching
-// Reads the free space of the drive of slot `slot` (0-7 the memory units, 8 the hard disk U:) into
-// freeBytesAvailable, totalBytes and totalFreeBytes; FALSE for any other slot or when the call fails.
-// The call is written in both branches: that is what hoists the push of the last argument above the test.
+// Reads the free space of the drive: the memory unit of driveLetter below slot 8, the hard disk at 8. The
+// call is written twice: written once it compiles differently.
 BOOL CGraffitiMenu::ReadFreeSpace(int slot) {
 	char root[] = "X:\\";
 	if (slot >= 0 && slot <= 8) {
@@ -850,9 +829,7 @@ BOOL CGraffitiMenu::ReadFreeSpace(int slot) {
 
 // Address: 0x0012DEA0
 // Status: matching
-// Whether the hard disk has room for a save of the tag size `tagSize` once the save of size `replacedSize` (-1
-// none) is replaced: TRUE when the free space read last (ReadFreeSpace, CheckHardDiskSpace) holds the four buffers plus 0xC494
-// bytes, or would with the space of the replaced save (its buffers plus 0xC37C). FALSE above size 4.
+// Whether the free space read last holds a tag of the size, counting the save it replaces (-1 for none).
 BOOL CGraffitiMenu::HasRoomFor(int tagSize, int replacedSize) {
 	if (replacedSize > 4) {
 		return FALSE;
@@ -875,9 +852,8 @@ BOOL CGraffitiMenu::HasRoomFor(int tagSize, int replacedSize) {
 
 // Address: 0x0012DF40
 // Status: matching
-// The size is summed in a loop: written out as one expression, VC7 sinks the sum below the HighPart test.
-// Reads the free space of the hard disk U: and tells whether it holds a save of the tag size `tagSize` (the
-// four buffers plus 0xC494 bytes).
+// Reads the free space of the hard disk and tells whether it holds a tag of the size. The sum is a loop:
+// written out it compiles differently.
 BOOL CGraffitiMenu::CheckHardDiskSpace(int tagSize) {
 	char root[] = "X:\\";
 	root[0] = 'U';
@@ -895,12 +871,8 @@ BOOL CGraffitiMenu::CheckHardDiskSpace(int tagSize) {
 
 // Address: 0x0012DFC0
 // Status: matching
-// The first loop is `rgba[k + n]` with k = i * 4: VC7 makes one pointer and runtime differences from it, with the
-// second reference as the base, so alpha is written twice (if/else) to be that base, and VC7 turns the if/else into
-// sete; dec; and. The tiles start at row * 0x80, col * 0x80 and row * 0x20: VC7 makes its own counters of the three
-// products, in that order, and loads the one of the output rows straight into y.
-// Cuts the picture of a custom tag of tag size `size` into tiles of 128 by 128 pixels, has each one
-// compressed and stores the result in g_compressedTiles.
+// Compresses the picture (LoadTexture) in tiles of 128 by 128 into g_compressedTiles. The grey 0xC618, the
+// background, becomes transparent.
 int CGraffitiMenu::CompressPicture(UINT size) {
 	UINT i = 0;
 	BYTE * rgba = (BYTE *)operator new(g_pictureBytes[size]);
@@ -908,7 +880,7 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 	DWORD * tile = (DWORD *)operator new(0x10000);
 	for (; i < g_picturePixels[size]; i++) {
 		UINT c = g_savedPicture[i];
-		UINT k = i * 4;
+		UINT k = i * 4;   // not i * 4 in each index: that compiles differently
 		if (c == 0xC618) {
 			rgba[k + 3] = 0;
 		} else {
@@ -955,17 +927,13 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 	return 0;
 }
 
-// Copies part k of the edited tag into the layer of the tag size, field by field in the order of the original
-// (the padding bytes 0x05 and 0x0A are not copied); the original has this unrolled five times.
+// Copies letter k to those of the tag size
 #define COPY_PART(k) 	this->layers[this->tagSize][k].id = this->parts[k].id; 	this->layers[this->tagSize][k].x = this->parts[k].x; 	this->layers[this->tagSize][k].y = this->parts[k].y; 	this->layers[this->tagSize][k].depth = this->parts[k].depth; 	this->layers[this->tagSize][k].angleX = this->parts[k].angleX; 	this->layers[this->tagSize][k].angleY = this->parts[k].angleY; 	this->layers[this->tagSize][k].angleZ = this->parts[k].angleZ; 	this->layers[this->tagSize][k].scaleX = this->parts[k].scaleX; 	this->layers[this->tagSize][k].scaleY = this->parts[k].scaleY; 	this->layers[this->tagSize][k].scaleZ = this->parts[k].scaleZ; 	this->layers[this->tagSize][k].font = this->parts[k].font; 	this->layers[this->tagSize][k].textureIndex = this->parts[k].textureIndex; 	this->layers[this->tagSize][k].voicingMark = this->parts[k].voicingMark
 
 // Address: 0x0012E240
 // Status: matching
-// g_compressedTiles is static (see the top of the unit): that is what lets VC7 sink the store of the new buffer
-// below the setup of the call of CompressPicture.
-// Saves the tag in the buffers g_savedPixels-g_savedPicture (copied to the work buffers of the save, the tiles
-// of the picture made) and the parts of the edited tag as the save of slot `slot` for the drive
-// `fromHardDisk`; deletes the save again when it could not be written. Returns the result of the write.
+// Saves the tag, from the copies that CapturePicture made, in a slot of the hard disk. A save that could not
+// be written is deleted. Returns 1 when saved.
 int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 	UINT i = 0;
 	if (g_pictureCounts[this->tagSize] > 0) {
@@ -1032,9 +1000,8 @@ int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 
 // Address: 0x0012EB90
 // Status: matching
-// Loads the tag in slot `slot` (`fromHardDisk`) from its save game: its picture goes to canvasSurface, the
-// parts and the view of its size are taken over into the edited tag and limited to their ranges. Returns 1
-// when the tag was read.
+// Loads the tag of a slot into the editor, with its letters and view kept within their
+// ranges. Returns 1 when read.
 int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 	MakeSaveName(fromHardDisk, slot);
 	if (ReadTagSave(0x55, fromHardDisk, slot) == 0) {
@@ -1107,8 +1074,7 @@ int CGraffitiMenu::LoadTag(DWORD fromHardDisk, DWORD slot) {
 
 // Address: 0x0012EDC0
 // Status: matching
-// Loads the tag in slot `cell` (`fromHardDisk`) from its save game and lays its picture out in tagSurface, which is
-// 1024 pixels wide. Returns 1 when the tag was read.
+// Loads the picture of the tag of a slot into the texture of the tags. Returns 1 when read.
 int CGraffitiMenu::LoadTagPicture(int fromHardDisk, int cell) {
 	MakeSaveName(fromHardDisk, cell);
 	if (ReadTagSave(0x55, fromHardDisk, cell) == 0) {
@@ -1130,9 +1096,8 @@ int CGraffitiMenu::LoadTagPicture(int fromHardDisk, int cell) {
 
 // Address: 0x0012EEF0
 // Status: matching
-// Reads the custom tag `tag` (`fromHardDisk`) from its save game for the page that picks a graffiti. A tag that is
-// missing clears the glyphs of the layers (0 returned); one of the size being edited is laid out in tagSurface
-// like LoadTagPicture and its 16-bit picture copied to the buffer of that size. Returns 1 when it was read.
+// Loads the player's own tag for the page that picks one: into the texture of the tags and into the buffer
+// that WriteTagFile writes. Returns 1 when read; a tag that is missing empties the letters.
 int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 	MakeSaveName(fromHardDisk, tag);
 	if (ReadTagSaveOfSize(0x55, fromHardDisk, tag) == 0) {
@@ -1221,8 +1186,7 @@ int CGraffitiMenu::LoadCustomTag(BOOL fromHardDisk, DWORD tag) {
 
 // Address: 0x0012F1D0
 // Status: matching
-// For the hard disk (slot 8): reads its free space and marks all 0x118 slots of tags as empty, then
-// asks CheckTagSave to scan each of them. Returns 1; 0 for any other slot.
+// Checks all 280 slots of the hard disk; only for slot 8.
 int CGraffitiMenu::ScanHardDisk(int slot) {
 	if (slot != 8) {
 		return 0;
@@ -1238,8 +1202,7 @@ int CGraffitiMenu::ScanHardDisk(int slot) {
 
 // Address: 0x0012F220
 // Status: matching
-// The thread started by StartScan: reads the free space of the hard disk U:, marks all 0x118 slots of
-// tags as empty and scans each of them, then sets the global 0x1C8 to 1 and ends.
+// The thread that checks all slots of the hard disk. The global 0x1C8 says that it is done.
 DWORD __stdcall ScanThread(void * unused) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	char root[] = "X:\\";
@@ -1256,7 +1219,7 @@ DWORD __stdcall ScanThread(void * unused) {
 
 // Address: 0x0012F2B0
 // Status: matching
-// Clears the global 0x1C8, starts the thread ScanThread that scans the hard disk, whatever the slot (not used). Returns 1.
+// Starts ScanThread.
 int CGraffitiMenu::StartScan(UINT slot) {
 	g_lpActMan->SetGlobal((eGLOBAL)0x1C8, 0);
 	DWORD threadId;
@@ -1266,10 +1229,7 @@ int CGraffitiMenu::StartScan(UINT slot) {
 
 // Address: 0x0012F2F0
 // Status: matching
-// The input of the list of five entries: left and right (held for 0x19 frames they repeat every 5 frames) move
-// the selection with a sound and wrap around; the models of the selected entry are shown. A or start confirm
-// (returns 1), B or back cancel (returns -1); 0 while nothing is chosen. A lost controller (padState) blocks
-// the input.
+// Picks the tag size with left and right. Returns 1 for A or START, -1 for B or BACK, 0 while nothing is chosen.
 int CGraffitiCreator::InputTagSize() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int selected = this->tagSize;
@@ -1358,13 +1318,11 @@ int CGraffitiCreator::InputTagSize() {
 
 // Address: 0x0012F4D0
 // Status: matching
-// Draws `number` (0 to 999, larger numbers show 999) at (x, y) in black, one digit every 12 pixels; the
-// leading zeros are left out.
+// Draws a number up to 999 in black, without leading zeros.
 void CGraffitiCreator::DrawNumber(int number, float x, float y) {
 	// Address: 0x0022866C
 	// Symbol: ?digitStrings@?1??DrawNumber@CGraffitiCreator@@QAEXHMM@Z@4PAPADA
-	// The digits in Shift-JIS. A static of this function: their strings lie behind the tables' strings and
-	// ahead of DrawTagSizePage's texts, the table behind the tables in .data.
+	// The digits in Shift-JIS
 	static char * digitStrings[10] = {
 		"\202O",
 		"\202P",
@@ -1397,8 +1355,7 @@ void CGraffitiCreator::DrawNumber(int number, float x, float y) {
 	} else {
 		tens = 0;
 	}
-	// The clamp repeats the expression, as a max macro expands; through a local `ones` the subtraction
-	// takes the register of number and the load of y is scheduled after it.
+	// a max written out: with a local for the difference it compiles differently
 	int ones = (number - (tens + hundreds * 10) * 10) < 0 ? 0 : (number - (tens + hundreds * 10) * 10);
 	if (hundreds > 0) {
 		drawTextNow(x, y, 1.0f, 0xFF000000, 0.6f, 0.8f, digitStrings[hundreds]);
@@ -1412,16 +1369,12 @@ void CGraffitiCreator::DrawNumber(int number, float x, float y) {
 
 // Address: 0x0012F600
 // Status: matching
-// The page and pad tests form one && condition. This lets the failed pad test branch past the final
-// memory compare; the compare is not split into a load and a test around the epilogue pops.
-// The camera and light are function-scope locals (their stack slots do not overlap).
-// The page DrawTagSizePage draws: the tag sizes (the entries 0x7C-0x80 lit by the selected entry), and
-// under them the texts: how many more blocks of memory a tag of the selected size needs (page 5 of the menu,
-// in the six languages), or the hints of the page.
+// Draws the page that picks the tag size, or the message that the disk lacks space for it. camera and light
+// are declared up here: in their blocks the function compiles differently.
 void CGraffitiCreator::DrawTagSizePage() {
 	// Address: 0x00228694
 	// Symbol: ?blocksNeeded@?1??DrawTagSizePage@CGraffitiCreator@@QAEXXZ@4PAIA
-	// The blocks of memory a tag of each size needs; in .data behind the digits of DrawNumber.
+	// The blocks of 16 KB that a tag of each size needs
 	static UINT blocksNeeded[5] = { 0xb, 0xb, 0x3c, 0x3c, 0x74 };
 	CameraBlock camera;
 	LightSettings light;
@@ -1531,7 +1484,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				menu->listModels[i]->alphaOverride = menu->alpha;
 				menu->listModels[i]->Draw(menu->motionDat[2], g_listMotionFrame);
 			}
-			menu->listModels[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);   // drawn a second time, without its animation
 			break;
 		case 0x79:
 			if (menu->phase != 4) {

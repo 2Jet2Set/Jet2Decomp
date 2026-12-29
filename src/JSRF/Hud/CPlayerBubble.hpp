@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CPlayerBubble.hpp
-Declarations for the object at 0x001005F0 (see CPlayerBubble.cpp): the action
-CPlayerBubble (vtable 0x001D1D00, 16 slots), a speech bubble drawn on the screen at a point of the player. It has three versions with a state function each: kind 0 shows the size of the tag, 1 a talking face, 2 the START button.
+CPlayerBubble, a speech bubble on the screen at a point of the player. Kind 0 shows the size of the tag, 1 a
+talking face, 2 the START button, during which flag 1 of the pause menu is set.
 */
 
 #ifndef CPLAYERBUBBLE_HPP

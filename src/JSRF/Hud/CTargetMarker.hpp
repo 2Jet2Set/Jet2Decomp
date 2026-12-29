@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CTargetMarker.hpp
-Declarations for the object at 0x00106390 (see CTargetMarker.cpp): the action
-CTargetMarker (vtable 0x001D1FD8, 16 slots), the marker of a target of the player at the projected position of a point (one of g_pointRegistry, or a mark of a tag), that shrinks from ten times its size to its own and plays its animation in a loop. A relative of CPlayerBubble and CTagStaminaGauge.
+CTargetMarker, the marker on the screen at a point (one of g_pointRegistry, or a mark of a tag). It shrinks
+from ten times its size to its own and plays its animation in a loop.
 */
 
 #ifndef CTARGETMARKER_HPP

@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CTextBoxTransmission.cpp
-The object 0x000FB300-0x000FBFCF: the action CTextBoxTransmission (vtable 0x001D1B20,
-17 slots, 0xE4 bytes), a transmission window with the frame of the message window and a text box.
-
-The table of the language (DJKTransmissionInfo) is kept in g_transmissionRows, a
-static of this object.
+CTextBoxTransmission, the transmission window with a text box.
 */
 
 #include <string.h>
@@ -13,7 +9,6 @@ static of this object.
 #include "../Files/Language.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-// The length of a string, as the original inlines it (the end is formed from the start + 1)
 // The place of the message box
 // Address: 0x0021FD78
 static float g_transmissionBoxPosition[2] = { 150.0f, 346.0f };
@@ -29,9 +24,7 @@ static DJKTransmissionInfo * g_transmissionRows = 0;
 
 // Address: 0x000FB870
 // Status: matching
-// row is the row of the transmission table, characterIndex the number of the character
-// (ePLAYERCHARID by g_charPortraitIds) and flagsLeft the number of flags that the end of a
-// type 3 tells.
+// flagsLeft is the number of flags that a row of type 3 tells.
 CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft)
 	: CMessageWindow(lpParent, ActID, ActFlag, kind, characterIndex, 0, "test$r", NULL, NULL) {
 	StopVoiceLine();
@@ -75,8 +68,7 @@ CTextBoxTransmission::~CTextBoxTransmission() {
 
 // Address: 0x000FB380
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the sprite, once the window has started and its message
-// box exists; passes 2 and 7 sort it in front.
+// Draws the sprite once the message box is there.
 void CTextBoxTransmission::DrawListDefault(unsigned phase) {
 	if (this->state == 0 || this->state == 1) {
 		return;
@@ -155,10 +147,8 @@ UINT CTextBoxTransmission::GetPriority() {
 
 // Address: 0x000FB5C0
 // Status: matching
-// The same function as CScrollingTransmission::NamePosition (CScrollingTransmission): the strlen intrinsic,
-// result and name set before the row is formed.
-// Where the player's name ("$p") stands in the text of a row of type 2 or 3, once the other
-// codes are dropped: 0 without one, 1 in the first half of the text, 2 after it.
+// Where the player's name ("$p") stands in the text of a row of type 2 or 3: 0 there is none, 1 in the first
+// half, 2 in the second. The same as CScrollingTransmission::NamePosition.
 int CTextBoxTransmission::NamePosition(int index) {
 	char buffer[0x100];
 	int result = 0;
@@ -200,12 +190,8 @@ int CTextBoxTransmission::NamePosition(int index) {
 
 // Address: 0x000FB9F0
 // Status: matching
-// In state 5 the branch for a counter above 0xB4 stores the flag before clearing the counter:
-// in the other order VC7 merges it with the identical tail of state 3 (0x000FBCD3), which the
-// original does only for the branch r == 1.
-// State 0 starts the voice line, 2 plays the sound and makes the message box, 3 and 4
-// wait for them, 5 waits for the creator, 6 asks the creator to close its window, 7 takes
-// the next row, 8 tells the creator and deletes the action.
+// States: 0 starts the voice line, 2 plays the sound and makes the message box, 3 and 4 wait for the voice, 5
+// for the text, 6 has the window closed, 7 takes the next row, 8 tells the manager and deletes the action.
 void CTextBoxTransmission::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -335,7 +321,7 @@ void CTextBoxTransmission::Exec0Default() {
 			this->flags |= 0x20000000;
 		} else if (this->counter > 0xB4) {
 			if (this->flags & 0x10000000) {
-				this->flags |= 0x20000000;
+				this->flags |= 0x20000000;   // the flag first: the other way round, the end of state 3 is shared
 				this->counter = 0;
 			}
 		}
@@ -376,12 +362,7 @@ void CTextBoxTransmission::Exec0Default() {
 
 // Address: 0x000FB680
 // Status: matching
-// Copies the text of the row into a buffer, with the codes dropped and "$p" replaced by
-// the name of the character (a code that is none of the known ones is not skipped: the
-// original loops on it), adds the text of the row for a type 3 and keeps the copy in the
-// window when it is shorter than 0x100.
-// The name case stands ahead of the two-byte codes, whose copy VC7 then merges into the one of the double
-// byte letters; the text is read from the table at both uses.
+// Makes the text to show: "$p" replaced by the character's name, the flags left added for type 3.
 void CTextBoxTransmission::CopyRowText(int characterIndex) {
 	char buffer[0x100];
 	if (g_transmissionRows[this->row].text != NULL) {
@@ -416,6 +397,7 @@ void CTextBoxTransmission::CopyRowText(int characterIndex) {
 					dst += 2;
 					src += 2;
 					break;
+				// another code would not be skipped, and the loop never end; the texts have none
 				}
 			} else {
 				*dst = c;

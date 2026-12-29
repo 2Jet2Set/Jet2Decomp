@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/ResultGlyph.cpp
-The object after CResultCounters: the order the compiler emits CResultCounters in ends there.
+CResultCounters: its states and the drawing.
 */
 
 #include "ComboScore.hpp"
@@ -17,7 +17,7 @@ extern float g_resultRowY[4];
 
 // Address: 0x001101E0
 // Status: matching
-// The phase-1 loop intentionally writes rows[index], not rows[i], as in the original.
+// State 1 lets the rows start one after the other, five frames apart; 2 turns them until all have stopped.
 void CResultCounters::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -32,6 +32,7 @@ void CResultCounters::Exec0Default() {
 			this->index++;
 			if (this->index >= this->count-1) {
 				this->rows[this->index].state++;
+				// a defect without effect: only the last row, not each
 				for (int i=0;i<this->count;i++) this->rows[this->index].state = 2;
 				this->ResetRows();
 				this->state = 2;
@@ -61,11 +62,6 @@ void CResultCounters::Exec0Default() {
 
 // Address: 0x00110330
 // Status: matching
-// The digit that slides in is read into a local for its test and its glyph, as
-// in CTotalCounter::DrawListDefault: read twice through next[n], the digit
-// pointer of the inner loop outweighs the x table and takes its register.
-// rows[i] indexing (not a row pointer) gives the row pointer biased to slide; the
-// glyph record is 0x30 bytes and glyph/text are function-scope locals.
 void CResultCounters::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = {0,0,640,480};
 	TextGlyph glyph;
@@ -133,6 +129,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 							this->vertices[3].u = glyph.u1;
 							this->vertices[3].v = glyph.v1;
 							this->quad->WriteQuad(this->vertices,FALSE);
+							// a local for both reads: with next[n] in the test and below it compiles differently
 							int next = this->rows[i].next[n];
 							if (next <= 9) {
 								text[2] = 0;
@@ -188,8 +185,7 @@ float g_unusedResultPlaces[10] = {
 // Address: 0x0018C810
 // Status: matching
 // Symbol: _$E1
-// The viewports of the four rows, made at start-up from the positions of CResultCounters (the image's initializer
-// 0x18C810 converts each with _ftol2).
+// The viewports of the four rows
 // Address: 0x002588A0
 D3DRECT g_resultViewports[4] = {
 	{ (LONG)g_resultDigitX[0], (LONG)g_resultRowY[0], (LONG)(g_resultDigitX[1] + 24.0f), (LONG)(g_resultRowY[0] + 26.0f) },

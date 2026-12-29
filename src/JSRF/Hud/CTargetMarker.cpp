@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CTargetMarker.cpp
-Object 0x00106390-0x00106B8F: the action CTargetMarker (vtable 0x001D1FD8, 16 slots; the
-exception handler 0x001899B8 serves its constructor).
-
-The sprite (a 2D model and an animation of the game files, type SPRNORM) is drawn at the screen
-position of a point (one of g_pointRegistry that it follows, or a position given to the constructor), moved by a placement that depends on the number of cameras. It shrinks from ten times its size to its own (state 2) and plays its animation in a loop (3). The constants of the object follow the vtable in .rdata (160.0f at 0x001D1D40 is
-shared with CPlayerBubble; 0.45f and 0.03f at 0x001D2018 and 0x001D201C).
+CTargetMarker, the marker of a target. Its drawing is in CTargetMarkerDraw.cpp.
 */
 
 #include "CTargetMarker.hpp"
@@ -17,8 +12,8 @@ CTargetMarker::~CTargetMarker() {
 
 // Address: 0x001063A0
 // Status: matching
-// Follows the owner's point. State 0 starts, 2 shrinks to its size (the scale falls from 10 to 1 by steps that
-// get bigger: 0.45 plus 0.03 per step), 3 plays the animation in a loop, 5 (which nothing sets) grows again and 6 deletes. A marker that follows a point stays only while the owner has it and the point exists (IsSpriteOn).
+// State 2 shrinks from ten times the size to the sprite's own, 3 plays the animation in a loop, 5 (which
+// nothing sets) grows again, 6 deletes. A marker that follows a point ends with it.
 void CTargetMarker::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
@@ -96,9 +91,8 @@ void CTargetMarker::SetPace(BOOL fast) {
 
 // Address: 0x001065C0
 // Status: matching
-// Where the sprite goes, from its place on the screen (screen) in the 640x480 frame: the offset to
-// the middle of the player's own view with one to four cameras, scaled to the draw space (the same
-// as CPlayerBubble::PlaceSprite).
+// Where the sprite goes, as CPlayerBubble::PlaceSprite: its point on the 640x480 screen as an offset from the
+// middle of the player's view.
 void CTargetMarker::PlaceSprite(float * out) {
 	switch (g_lpActMan->GetGlobal((eGLOBAL)12)) {
 	default:
@@ -162,8 +156,7 @@ void CTargetMarker::PlaceSprite(float * out) {
 
 // Address: 0x001067A0
 // Status: matching
-// Makes the sprite for the owner ownerId at the position position; with bit 31 of flags clear
-// the position is followed (position stays as the target), otherwise it is copied once.
+// The marker follows position; with bit 31 of flags it stays where position is now.
 CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, D3DVECTOR * position, DWORD flags) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->flags = flags;
@@ -192,8 +185,6 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->alphaStep = 1.0f / 15.0f;
 	g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, eMATERIALPART_DIFFUSE, 0xFFFFD600);
 }
-
-// 0x001068C0 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x001068C0
 // Status: matching

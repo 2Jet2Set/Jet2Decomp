@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/RoboBomb.hpp
-Declarations for the object at 0x000EB290 (see RoboBomb.cpp): the action
-CRoboBomb (vtable 0x001CEED8), one of ten bombs thrown out of a place,
-derived from CActBase.
+CRoboBomb and SpawnRoboBombs.
 */
 
 #ifndef ROBOBOMB_HPP

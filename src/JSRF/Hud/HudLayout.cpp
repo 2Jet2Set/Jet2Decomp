@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/HudLayout.cpp
-Data only: what the parts of a mission window share, the glyphs of the digits, the glyph, place and size of every
-other picture of the sprite sheet, where the rows of text sit and the origins of the sprites.
+The tables that the parts of a mission window share: the glyphs of the digits, the glyph, place and size of
+every other picture of the sprite sheet, where the rows of text sit and the origins of the sprites.
 */
 
 #include "HudLayout.hpp"

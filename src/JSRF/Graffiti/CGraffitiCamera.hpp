@@ -1,5 +1,6 @@
-/* The camera and lights of the scene of the graffiti menu (vtable 0x001D90D0, 0x138 bytes, GraffitiCamera): it
-looks along the z axis at its children and draws them. */
+/* JSRF Decompilation: JSRF/Graffiti/CGraffitiCamera.hpp
+CGraffitiCamera, the camera and the lights of the graffiti menu's scene.
+*/
 #ifndef CGRAFFITICAMERA_HPP
 #define CGRAFFITICAMERA_HPP
 

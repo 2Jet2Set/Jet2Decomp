@@ -1,4 +1,6 @@
-/* The marker of the ball, which CMissionOverlay makes (vtable 0x001CF2F8, 0x5C bytes, BallMarker). */
+/* JSRF Decompilation: JSRF/Hud/CBallMarker.hpp
+CBallMarker, an animated sprite over the ball while it is in play. CMissionOverlay makes it.
+*/
 #ifndef CBALLMARKER_HPP
 #define CBALLMARKER_HPP
 

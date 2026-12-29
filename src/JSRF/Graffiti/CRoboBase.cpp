@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CRoboBase.cpp
-Object 0x000EB750-0x000EBD52: the sound callback of the component
-CRobo (0x000EB750, with its jump table at 0x000EB7D0) and the methods
-of the helper CRoboBase that the component derives from (0x000EB830 to
-0x000EBCF0): the grind rails of the robo, its four tags and the paint of the
-model.
-
+CRoboBase: the grind rails, the tags and the paint of a robo. And the sound callback of both robos.
 */
 
 #include <string.h>
@@ -12,8 +7,7 @@ model.
 
 // Address: 0x000EB750
 // Status: matching
-// The sound callback of the component: the event picks the kind of the effect
-// (the sound is the one of the owner table, 0x22 for the first event).
+// Plays the sound of an event of the robo and returns its handle.
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xC);
 	UINT kind;
@@ -66,10 +60,7 @@ CRoboBase::CRoboBase(DWORD kind) {
 
 // Address: 0x000EB870
 // Status: matching
-// Indexing the handles with the list index also reproduces the register
-// holding 11 during initialization; a separate handle pointer chooses ecx.
-// Makes the grind rails of the robo: five for kind 0, two for the
-// other kind; the handles are the first words of the helper.
+// Makes the grind rails: five for the robo that walks (kind 0), two for the one that stands.
 void CRoboBase::MakeRails() {
 	UINT i = 0;
 	ObjectGrindPathFile source;
@@ -94,10 +85,9 @@ void CRoboBase::MakeRails() {
 
 // Address: 0x000EB920
 // Status: matching
-// Frees the grind rails. The sixth word is the first of the sounds of
-// the component, which is -1 until the component starts one.
 void CRoboBase::FreeRails() {
 	UINT * handle = &this->rails[0];
+	// six, though there are five rails: the last is sounds[0], and no rail has the number of a sound
 	for (int n = 6; n > 0; n--, handle++) {
 		if (*handle != -1) {
 			g_collisionManager.RemoveRail(*handle);
@@ -107,8 +97,7 @@ void CRoboBase::FreeRails() {
 
 // Address: 0x000EB950
 // Status: matching
-// Puts the grind rails on the nodes of the model: the points and normals
-// of each list are transformed by the node and become the new previous ones.
+// Moves the points and normals of the rails with the nodes of the model that carry them.
 void CRoboBase::PlaceRails(CModel * model) {
 	UINT lists;
 	UINT table;
@@ -139,8 +128,7 @@ void CRoboBase::PlaceRails(CModel * model) {
 
 // Address: 0x000EBAA0
 // Status: matching
-// Registers the four tags of the robo (the fourth only for kind 0) for the
-// action with the ID.
+// Registers the tags on the robo for the player to paint: four for kind 0, three for the other.
 void CRoboBase::RegisterTags(UINT actId) {
 	this->tags[0] = g_lpTagManager.AddTag(&g_roboTagMiddle, -1, -1, TRUE, 0.3f, 2, actId, -1);
 	this->tags[1] = g_lpTagManager.AddTag(&g_roboTagPosX, -1, -1, TRUE, 0.3f, 2, actId, -1);
@@ -183,9 +171,8 @@ void CRoboBase::RefreshTags(CModel * model) {
 
 // Address: 0x000EBBF0
 // Status: matching
-// Asks which of the four tags are painted over; returns how many are and
-// sets the flag 0x10000 when the paint adds up to the amount that the kind
-// needs.
+// Returns how many of the four tags are painted, and sets 0x10000 in the flags when the paint
+// reaches what the kind needs.
 UINT CRoboBase::CountPaintedTags(UINT * flags) {
 	UINT count = 0;
 	float total = 0.0f;
@@ -203,8 +190,7 @@ UINT CRoboBase::CountPaintedTags(UINT * flags) {
 
 // Address: 0x000EBC60
 // Status: matching
-// Gives the passes of the weighted model the paint of each tag and the
-// offset that goes with it.
+// Shows the paint of each tag in the layers of the model.
 void CRoboBase::SetModelPaint(CModel * model) {
 	CPaintModel * weighted = (CPaintModel *)model;
 	for (int i = 0; i < 4; i++) {

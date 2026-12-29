@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindowManager.cpp
-The object 0x000FDF30-0x000FEA7F: the action
-CMessageWindowManager (vtable 0x001D1BF0, id 0x1165) and the functions of
-the mission scripts that use it.
-
-The object ends with ShowKindMessage at 0x000FEA7D: the wrappers from 0x000FEA80
-(ShowTextMessage, ...) are their own object (MessageWindowCalls).
+CMessageWindowManager, which keeps the windows with texts, and the functions of the missions that show them.
 */
 
 #include "CMessageWindowManager.hpp"
@@ -13,9 +8,7 @@ The object ends with ShowKindMessage at 0x000FEA7D: the wrappers from 0x000FEA80
 #include "CTextBoxTransmission.hpp" // CTextBoxTransmission, CScrollingTransmission and CMessageWindow
 #include "../Files/Language.hpp"
 
-// Slot 3: the full screen, then the children. The original has this method, but the linker
-// kept the identical body of CMissionOverlay::DrawListDefault (0x000FEDC0,
-// MissionOverlay) for both vtables, so it is defined inline here.
+// Sets the full screen and draws the children.
 // Layout: stand-in (inline on a virtual defined in the source file, where the original has a plain method)
 inline void CMessageWindowManager::DrawListDefault(unsigned phase) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
@@ -70,8 +63,9 @@ CMessageWindowManager::~CMessageWindowManager() {
 
 // Address: 0x000FDFB0
 // Status: matching
-// Shows the row row of the transmission table, spoken by the character character: makes
-// the transmission window (id 6) when there is none, or, when the window shows a row of lower priority, asks it for the new one. notInStory chooses the window with a scrolling line (CScrollingTransmission) or the one with a text box (CTextBoxTransmission).
+// Shows a row of the transmission table, spoken by character: makes the transmission window (6) when there is
+// none; a window with a row of lower priority is asked for the new one. notInStory picks the window with the
+// scrolling line, else it is the one with the text box.
 void CMessageWindowManager::ShowTransmission(int row, int character, UINT flagsLeft, BOOL notInStory) {
 	if (this->windows[6] == eACTID_NOTINDEXED) {
 		this->windows[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -99,7 +93,7 @@ void CMessageWindowManager::ShowTransmission(int row, int character, UINT flagsL
 
 // Address: 0x000FE160
 // Status: matching
-// Asks the window of kind `kind` to end (slot 16).
+// Asks the window of a kind to end.
 void CMessageWindowManager::EndWindowOfKind(int kind) {
 	eACTID id = this->windows[kind];
 	if (id != eACTID_NOTINDEXED) {
@@ -135,8 +129,8 @@ void CMessageWindowManager::DeleteWindows() {
 
 // Address: 0x000FE210
 // Status: matching
-// Ends the window of the kind 0 if it was made with the value iconCharacter, or drops the
-// entry that waits with that value; otherwise makes the window of the entry that waits.
+// Deletes the window of kind 0 if it shows iconCharacter. The entry that waits is dropped if it shows
+// iconCharacter, else its window is made now.
 void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 	if (this->windows[0] != eACTID_NOTINDEXED) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(this->windows[0]);
@@ -167,7 +161,7 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 
 // Address: 0x000FE370
 // Status: matching
-// A window of kind `kind` has ended: makes the one that waits, if there is one.
+// A window of this kind has ended: makes the one that waits, if there is one.
 void CMessageWindowManager::WindowEnded(int kind) {
 	if (this->pending[kind] == -1) {
 		this->windows[kind] = eACTID_NOTINDEXED;
@@ -184,7 +178,8 @@ void CMessageWindowManager::WindowEnded(int kind) {
 
 // Address: 0x000FE480
 // Status: matching
-// How the window of kind `kind` stands: 0 none, 2 while the letters run, 1 when the line is shown and waits (0x2000000 set in its flags), 3 when that line is the last (0x1000000 set too).
+// The state of the window of a kind: 0 none, 1 the line is shown and waits, 2 the letters run, 3 the last
+// line is shown and waits.
 UINT CMessageWindowManager::WindowState(int kind) {
 	eACTID id = this->windows[kind];
 	if (id != eACTID_NOTINDEXED) {
@@ -291,10 +286,8 @@ int GetTextNumber(int row, int index) {
 
 // Address: 0x000FE8A0
 // Status: matching
-// Shows a message of kind `kind` (iconCharacter and the strings' delay are those of the
-// window): makes the window if the kind has none, or keeps the message until the window
-// of the kind ends and asks it to end. A message of another kind than 6 removes the
-// transmission window.
+// Shows a message as the kind kind: makes the window, or has the message wait and asks the window of that
+// kind to end. Any other kind than 6 also takes away the transmission window.
 void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices) {
 	if (kind != 6) {
 		if (this->windows[6] != eACTID_NOTINDEXED) {
@@ -343,7 +336,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 
 // Address: 0x000FE690
 // Status: matching
-// The length of a text with its end code ("$r" and a zero), which the copies keep. ShowKindMessage expands it.
+// The length of a text with its end code ("$r" and a zero), which the copies keep
 inline UINT TextLength(char * text) {
 	UINT i = 0;
 	for (;;) {

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiPicker.cpp
-Object 0x001244E0-0x00124B1F: the page that picks a graffiti, CGraffitiPicker (vtable 0x001DA2C0): its constructor,
-destructor, the helpers from 0x001247F0 and the scalar deleting destructor 0x00124B00 (slot 0), with the tag
-names, the default tags and the tag files the page reads. DrawListDefault and Exec0Default are the next
-object's (CGraffitiPicker).
+CGraffitiPicker's constructor, destructor and helpers, the names of the tags, and the files of the picked ones.
 */
 
 #include "GraffitiTagEdit.hpp"
@@ -10,8 +7,7 @@ object's (CGraffitiPicker).
 
 // Address: 0x001244E0
 // Status: matching
-// Allocates the work buffers, prepares the textures of the menu, reads the selected tags of the
-// first player from the save data into the menu and keeps a copy of those of all four.
+// Takes the first player's selected tags from the save data.
 CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
@@ -46,7 +42,6 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00124700
 // Status: matching
-// Frees the work buffers and releases the textures of the menu.
 CGraffitiPicker::~CGraffitiPicker() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (g_tagBufferSS != NULL) {
@@ -76,14 +71,14 @@ CGraffitiPicker::~CGraffitiPicker() {
 
 // Address: 0x001247F0
 // Status: matching
-// Every case has its own write and close; VC7 counts those uses of the handle before it merges the copies, so the handle
-// takes esi.
-// Writes the buffer of one of the five tag sizes to its file.
+// Writes the picked tag of a size over the default one on the cache drive (g_tagFiles). Each case closes the
+// file itself: closed behind the switch the function compiles differently.
 BOOL CGraffitiPicker::WriteTagFile(int size) {
 	if (size <= 4 && size >= 0) {
 		HANDLE file = CreateFile(g_tagFiles[size].path, GENERIC_WRITE, FILE_SHARE_WRITE, NULL, 4, 0x80, NULL);
 		if (file != INVALID_HANDLE_VALUE) {
 			DWORD written;
+			// a defect: a write that fails leaves the file open
 			switch (size) {
 			case 0:
 				if (WriteFile(file, g_tagBufferSS, g_tagBufferSizes[0], &written, NULL)) {
@@ -123,7 +118,7 @@ BOOL CGraffitiPicker::WriteTagFile(int size) {
 
 // Address: 0x001248C0
 // Status: matching
-// Shows the tags of the current size that the player has collected (list entries 0x19-0x34).
+// Shows the tags of the size that the player has collected.
 void CGraffitiPicker::ShowCollectedTags() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (menu->tagType != 5) {
@@ -137,7 +132,7 @@ void CGraffitiPicker::ShowCollectedTags() {
 
 // Address: 0x00124910
 // Status: matching
-// Shows the cells of the current page that hold saved tags (list entries 0x37-0x52).
+// Shows the cells of the page that hold a good save.
 void CGraffitiPicker::ShowSavedTags() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int row = menu->page * 28;
@@ -175,7 +170,7 @@ void CGraffitiPicker::DrawTagName(float alpha) {
 
 // Address: 0x00124A00
 // Status: matching
-// Draws the caption of the page or the message of its state.
+// Draws the hint of the state at the bottom left.
 void CGraffitiPicker::DrawPageCaption() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int state = this->state;

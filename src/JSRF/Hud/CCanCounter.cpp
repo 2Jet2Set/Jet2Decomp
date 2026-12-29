@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CCanCounter.cpp
-Object 0x0010D820-0x0010E11D: the action CCanCounter (vtable 0x001D2370, 16 slots; the exception
-handler 0x00189C68 serves its constructor and its destructor) and three small methods that the
-window calls.
+CCanCounter, the counter of the spray cans in a player's window.
 */
 
 #include "CCanCounter.hpp"
@@ -60,12 +58,9 @@ CCanCounter::~CCanCounter() {
 
 // Address: 0x0010DA30
 // Status: matching
-// Follows the cans of the owner: when the number changes it shows the change in the window (a
-// spray of sprites for each can gained, one big one for a loss of one, one per five for more) and
-// makes the digits; state 2 plays the animation of the can once; the cans added by AddCans appear
-// one every thirty frames up to the limit. The pending-add paths share their
-// counter reset; writing it separately in both arms hoists a zero register into
-// the earlier sprite loops and changes the original register allocation.
+// Follows the cans of the owner. When the number changes, sprites fly from the counter: one for each can
+// gained, one for a single can lost, else one for every five. State 2 plays the animation of the can once.
+// The cans of AddCans come one every 30 frames, up to the limit.
 void CCanCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	int cans = owner->GetPlayerWord(5);
@@ -116,7 +111,7 @@ void CCanCounter::Exec0Default() {
 			} else {
 				this->pending = 0;
 			}
-			this->counter = 0;
+			this->counter = 0;   // here, not in both arms
 		}
 		break;
 	}
@@ -124,9 +119,8 @@ void CCanCounter::Exec0Default() {
 
 // Address: 0x0010DC60
 // Status: matching
-// Passes 0, 3, 5 and 8 draw while the window shows its cans (bit 26 of its word at 0x16AC): the two
-// digits from the quad object, then the can sprite tinted red when empty, white when below the limit and
-// green when full, scaled when there is more than one camera. Pass 2 and 7 sort the counter in front.
+// Draws the two digits, then the can sprite: red when empty, white below the limit, green when full; bigger
+// with more than one camera.
 void CCanCounter::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (phase) {
@@ -253,7 +247,6 @@ void CCanCounter::SetCanCount(UINT cans) {
 // Address: 0x0010E100
 // Status: matching
 // Symbol: ??_GCCanCounter@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
 
 // Address: 0x00221248
 float g_canCounterX = 502.0f;

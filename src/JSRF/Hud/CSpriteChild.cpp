@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CSpriteChild.cpp
-Object 0x000F7AF0-0x000F80BD: the function that makes the screen bars
-(CScreenBars, ScreenBars), two small helpers (a sound of the sound
-manager 8 and the number of a stage from its id) and the sprite class
-CSpriteChild (vtable 0x001D0770, 16 slots): a second compiled copy of the
-sprite object CGridSprite of CharacterGridMenu / CCharacterGridTypes (same fields, same
-constructor), whose Exec0Default has no versus menu test.
-
+CSpriteChild, a sprite drawn as a child of another action, and OpenBars, PlaySystemSound and StageIndex.
 */
 
 #include "CSpriteChild.hpp"
@@ -15,12 +9,9 @@ constructor), whose Exec0Default has no versus menu test.
 
 #define BARS() ((CScreenBars *)g_lpActMan->GetAction(eACTID_SCREENBARS))
 
-// The graphics interface's vtable is read again at every call.
-
 // Address: 0x000F7AF0
 // Status: matching
-// Makes the bars if there are none, and opens them to the place 1 in frames
-// frames. The original looks the action up again for each store.
+// Makes the bars if there are none and has them slide in within frames.
 void __cdecl OpenBars(float frames) {
 	if (BARS() == NULL) {
 		new CScreenBars(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), eACTID_SCREENBARS, eACTFLAG_SORTED2, 0, 1.5f, 0);
@@ -43,7 +34,7 @@ void __cdecl PlaySystemSound(UINT soundId) {
 
 // Address: 0x000F7BE0
 // Status: matching
-// The first stage index of each file plus the index in the file. VC7 copies the sum into each case.
+// The number of a stage from its id: the first number of the file plus the index in it.
 DWORD __cdecl StageIndex(DWORD dwStageId) {
 	DWORD index = dwStageId & 0xFFFF;
 	DWORD base;
@@ -164,8 +155,7 @@ CSpriteChild::~CSpriteChild() {
 
 // Address: 0x000F7E90
 // Status: matching
-// Steps the animation frame: frame counts frames of the animation resource
-// animation and wraps after its last one.
+// Steps the frame and wraps it after the last one of the animation.
 void CSpriteChild::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -226,9 +216,6 @@ void CSpriteChild::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
-// 0x000F80A0 is the scalar deleting destructor (slot 0), a COMDAT that follows
-// the code of the object.
 
 // Address: 0x000F80A0
 // Status: matching

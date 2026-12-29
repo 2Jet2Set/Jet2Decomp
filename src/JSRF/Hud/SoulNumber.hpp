@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/SoulNumber.hpp
-Declarations for the object at 0x001047B0 (see SoulNumber.cpp): the action
-CSoulNumber (vtable 0x001D1F18, 16 slots), the counter of a number of three digits
-beside a window of the mission manager: it plays a sound when the number changes, stays
-for 120 frames and fades out (the alpha is a byte here, not a float). Its siblings
-CTrickCounter (TrickCounter) and CComboScore (ComboScore) count other things.
+CSoulNumber, the number of the graffiti soul that a player has just found, three digits. It plays a sound, is
+shown for 120 frames and fades out.
 */
 
 #ifndef SOULNUMBER_HPP

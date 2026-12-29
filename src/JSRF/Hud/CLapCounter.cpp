@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CLapCounter.cpp
-Object 0x00103040-?: the action CLapCounter (vtable 0x001D1E58, 16 slots; the
-exception handler 0x001898FB serves its constructor, 0x00189918 its destructor).
-This file has the constructor and the destructor; Exec0Default (0x001035C0), the
-draw (0x00103AE0) and the scalar deleting destructor (0x00103D40) belong to the
-same object and are written by whoever takes the range from 0x001035C0.
-
+CLapCounter, the laps in a player's window.
 */
 
 #include "CLapCounter.hpp"
@@ -207,10 +202,8 @@ void CLapCounter::Exec0Default() {
 
 // Address: 0x00103AE0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the four strips as glyph quads (the owner must show the
-// window: bit 0x10000 of its word at 0x16AC) with the alpha as the top byte of the colour;
-// passes 2 and 7 sort the action in front. Only the first strip gets its coordinates here
-// (from the glyph table by the lap, as raw dword copies); the others are made by Exec0Default.
+// Draws the four strips while the owner shows them. The first takes its glyph from the lap here, the others
+// are made by Exec0Default.
 void CLapCounter::DrawListDefault(unsigned phase) {
 	DWORD colour = this->alpha << 24 | 0xFFFFFF;
 	CActBase * owner = g_lpActMan->GetAction(this->ownerId);
@@ -280,8 +273,6 @@ void CLapCounter::DrawListDefault(unsigned phase) {
 		}
 	}
 }
-
-// 0x00103D40 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x00103D40
 // Status: matching

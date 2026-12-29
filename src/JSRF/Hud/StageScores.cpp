@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/StageScores.cpp
-Object 0x0011A210-0x0011AC3D: the page CStageScores (vtable 0x001D7C20) of the full garage menu, in
-original address order: the destructor (it deletes the five row children; handler 0x00189FD8),
-Exec0Default (slot 1, handler 0x00189FFB), DrawListDefault (slot 3), the test of a stage's runs
-IsStageComplete (jump table 0x0011A88C and byte table 0x0011A898 after it), the constructor (handler
-0x0018A023) and the scalar deleting destructor (slot 0).
+CStageScores, the page of the full garage menu with the best scores of a stage. When all test runs of a stage
+are done, it unlocks the stage's character.
 */
 
 #include "StageScores.hpp"
@@ -11,13 +8,10 @@ IsStageComplete (jump table 0x0011A88C and byte table 0x0011A898 after it), the 
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../SharedTables.hpp"
 
-// The graphics interface's vtable is read again at every call.
-
 // Address: 0x0011A8B0
 // Status: matching
-// Takes the page from the menu's page 6 selection, loads the sprites, makes the five score rows
-// and, when the chapter is 9 and the stage is complete, unlocks the stage's character (once) with
-// the tags that come with some of them.
+// Takes the page picked on page 6 of the menu and makes its five score rows. Once the story is done (chapter
+// 9), a complete stage unlocks its character, some with their tags.
 CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(parent, ActID, ActFlag) {
 	int i;
@@ -134,8 +128,7 @@ CStageScores::~CStageScores() {
 
 // Address: 0x0011A2C0
 // Status: matching
-// Follows the selection of the menu page: when the item changes, plays a sound and makes the five
-// score rows again for the new stage; steps the fade of the title and the animation frame.
+// Follows the item under the cursor: a new one plays a sound and makes the score rows of its stage.
 void CStageScores::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
@@ -183,7 +176,7 @@ void CStageScores::Exec0Default() {
 
 // Address: 0x0011A490
 // Status: matching
-// Draws the preview sprite of the stage, its name (right-aligned at 580) and the text below.
+// Draws the preview of the stage, its name, right-aligned, and the text below.
 void CStageScores::DrawListDefault(unsigned phase) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (phase) {
@@ -239,10 +232,8 @@ void CStageScores::DrawListDefault(unsigned phase) {
 
 // Address: 0x0011A6F0
 // Status: matching
-// Whether the stage shown is complete: Graffiti and Jet Tech ranked 5 or better, and Dash or
-// Flag (by the stage). The stages 5 and 7 are one course, played in both directions, and need
-// both. The switch (byte table 0x0011A898) picks Flag for the stages 0, 3, 4, 5, 8, 9 and 13,
-// Dash for 1, 2, 6, 7, 10 and 12, and nothing for 11 and the stages above 13.
+// Whether the test runs of the stage are done: Graffiti, Tech, and Dash or Flag, whichever the stage has,
+// with a rank of 5 or better. Stages 5 and 7 are one course run in both directions and need each other's too.
 BOOL CStageScores::IsStageComplete() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	if (menu == NULL) {

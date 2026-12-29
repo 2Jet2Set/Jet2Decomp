@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuEditor.cpp
-Object 0x001302B0-0x00132D5F: members of the graffiti menu CGraffitiMenu (the action eACTID_GRAFFITIMENU)
-for the tag editor. They step the stamp picker (0x1302B0, 0x1302F0), make and free the textures and quad
-buffers of the editor (0x1303F0-0x1307C0), steer the brush (0x1308B0, 0x1308D0), spray grains and paint
-them into the picture (0x130BA0-0x1316F0), draw the cursor and the picture (0x131720, 0x131F60), draw the
-backgrounds (0x1320E0, 0x132290), make and free the quads of the second (0x132550, 0x132580), count down
-the grains (0x1325B0), draw the brush strokes (0x132600, 0x1328D0) and step the editor
-(0x132BC0). Functions are in original address order.
-
+CGraffitiMenu's brush: the stamps, the spray with its running drops, the eraser, and the canvas they paint on.
 */
 
 #include "GraffitiMenuTypes.hpp"
@@ -15,7 +8,7 @@ the grains (0x1325B0), draw the brush strokes (0x132600, 0x1328D0) and step the 
 
 // Address: 0x001302B0
 // Status: matching
-// Unpacks the bits of the stamp (32 dwords of 32 bits) into one dword a pixel.
+// Unpacks the stamp, 32 rows of 32 bits, into a DWORD a pixel.
 void CGraffitiMenu::UnpackStamp() {
 	for (UINT y = 0; y < 32; y++) {
 		UINT bits = g_stampBitmaps[this->stamp][y];
@@ -28,8 +21,7 @@ void CGraffitiMenu::UnpackStamp() {
 
 // Address: 0x001302F0
 // Status: matching
-// Steps the stamp with the left and right buttons (held buttons repeat after 25 frames), plays the click and
-// unpacks the new stamp. Marks four flags of the menu either way.
+// Steps through the 64 stamps with left and right.
 void CGraffitiMenu::StepStamp() {
 	if (this->padState == 0) {
 		if (g_activeControllerInput.heldButtonMask & ePAD_LEFT) {
@@ -72,10 +64,7 @@ void CGraffitiMenu::StepStamp() {
 
 // Address: 0x001303F0
 // Status: matching
-// The pixel loop is a plain loop with the byte index in a local; VC7 unrolls it by four itself, and only then
-// are the stores addressed index first ([eax+edi+k]) as in the original. Unrolled by hand it is pointer first.
-// Makes the four quad buffers and the three textures of the editor: the picture (two textures of the size of
-// the tag, cleared) and a 32 by 32 one on which the bitmap of the brush size is drawn, white where it is set.
+// Makes the quads and textures of the editor: the canvas, the picture with the letters on it, and the brush.
 void CGraffitiMenu::CreateEditor() {
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_editorPictureQuads) < 0) {
 		g_editorPictureQuads = NULL;
@@ -127,7 +116,6 @@ void CGraffitiMenu::CreateEditor() {
 
 // Address: 0x00130780
 // Status: matching
-// Clears the texture keys, the surfaces and the quad buffers of the editor.
 void CGraffitiMenu::ClearEditor() {
 	this->canvasKey = 0xFFFFFFFF;
 	this->renderKey = 0xFFFFFFFF;
@@ -143,7 +131,6 @@ void CGraffitiMenu::ClearEditor() {
 
 // Address: 0x001307C0
 // Status: matching
-// Releases the four quad buffers, frees the three textures and deletes their surfaces.
 void CGraffitiMenu::FreeEditor() {
 	if (g_editorPictureQuads != NULL) {
 		g_editorPictureQuads->Release();
@@ -186,7 +173,7 @@ void CGraffitiMenu::FreeEditor() {
 
 // Address: 0x001308B0
 // Status: matching
-// Steps the brush size back with the button 0x100, wrapping from the first to the last (five sizes).
+// The left trigger goes to the next smaller brush, and from the smallest to the largest.
 void CGraffitiMenu::StepBrushSize() {
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LTRIGGER) {
 		this->brushSize--;
@@ -198,8 +185,7 @@ void CGraffitiMenu::StepBrushSize() {
 
 // Address: 0x001308D0
 // Status: matching
-// Moves the brush with the left stick (twice the stick a frame), keeps it inside the picture less the
-// reach of the brush, and scrolls the picture when the brush gets within 50 of its edge.
+// Moves the brush with the stick, keeps it inside the picture and scrolls when it comes within 50 of the edge.
 void CGraffitiMenu::MoveBrush() {
 	float limit;
 	UINT tagSize = this->tagSize;
@@ -275,14 +261,8 @@ void CGraffitiMenu::MoveBrush() {
 
 // Address: 0x00130BA0
 // Status: matching
-// The original reloads this->brushSize after the store of the speed and never uses it: a test on it whose
-// two arms are the same, merged after register allocation (compare and jump gone, the load kept). The arms
-// hold the two stores in this order, with the store of +0x08 after the test. The life added in each arm of
-// the still test (not once after it) gives the original's this in esi and the extra life in ebx.
-// Starts a grain of the spray at the brush once the pause since the last one is over: it takes the first free
-// grain of the 16, scales the position to the size of the picture, scatters it by its mask and gives it
-// its colour, its strength as alpha and a life of 60 frames plus a random number. The pause until the next
-// grain is that of the brush size, plus a random number when the stick is still.
+// Starts a drop of paint at the brush once the pause since the last one is over. It runs down for 60 frames
+// and a random time more, and the pause until the next depends on the brush and on whether it moves.
 void CGraffitiMenu::StartGrain() {
 	if (this->sprayDelay < 0x78) {
 		return;
@@ -357,12 +337,8 @@ found:
 
 // Address: 0x00130DD0
 // Status: matching
-// The second and third pixel are a two-pass loop that VC7 unrolls completely: only then is the red byte stored
-// through [pixels + n * 4 + 6] before n * 4 + 4 is made (lea); written out by hand, every spelling made n * 4
-// first or folded it all into the addressing modes. The lock is written into the parameter's slot (the
-// compiler shares the stack slot of the dead parameter with the local).
-// Paints a grain into the picture: it moves down by its speed, and where it lands inside the texture the
-// colour and alpha of the grain are written to one pixel, two for a grain of count 2 and three for count 3.
+// Moves a drop down by its speed and paints it, up to three pixels wide.
+
 void CGraffitiMenu::PaintGrain(int index) {
 	int x = (int)this->grains[index].x;
 	int y = (int)this->grains[index].y + (int)this->grains[index].fall;
@@ -371,7 +347,7 @@ void CGraffitiMenu::PaintGrain(int index) {
 	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
 	if ((float)(UINT)(x + 2) >= g_pictureFrames[this->zoom * 5 + this->tagSize].u1) {
-		return;
+		return;   // a defect: the surface stays locked, also below
 	}
 	if ((float)(UINT)y >= g_pictureFrames[this->zoom * 5 + this->tagSize].v1) {
 		return;
@@ -395,12 +371,7 @@ void CGraffitiMenu::PaintGrain(int index) {
 
 // Address: 0x00130FD0
 // Status: matching
-// The size of the stamp: the original branches (then: ebx = 0x20 and the slot; else: the slot = 0x18; then
-// ebx from the slot), which a plain if/else or ternary turns into setcc/lea. The else-if on the brush size has two
-// equal arms: VC7 merges them after the if-conversion pass and drops the compare in memory.
-// Paints the brush into the picture: for each pixel of the stamp (32 by 32) or of the bitmap of the brush size (24 by
-// 24) that lies inside the texture at the brush position, writes the colour and the alpha (or clear for the
-// eraser, mode 2) into the pixels of the surface.
+// Paints the stamp (screen 1) or the brush at the point of the line, or clears it with the eraser (screen 2).
 void CGraffitiMenu::PaintBrush() {
 	if (this->strength >= 0xFA) {
 		this->pressure = this->strength;
@@ -455,7 +426,7 @@ void CGraffitiMenu::PaintBrush() {
 
 // Address: 0x001316F0
 // Status: matching
-// Clears the two picture surfaces, then does what ResetLayer does (a tail call).
+// Clears the picture and resets the letters.
 void CGraffitiMenu::EraseAll() {
 	this->canvasSurface->Fill(0);
 	this->renderSurface->Fill(0);
@@ -608,8 +579,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 
 // Address: 0x00131F60
 // Status: matching
-// Draws the picture of the editor: its quad takes the whole texture of the tag size. The draw is skipped while
-// the quad buffer is not ready, but the two settings after it are always made.
+// Draws the canvas over the whole picture.
 void CGraffitiMenu::DrawEditorPicture() {
 	if (g_editorPictureQuads->BeginBatch() >= 0) {
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->canvasKey)) {
@@ -649,7 +619,7 @@ void CGraffitiMenu::DrawEditorPicture() {
 
 // Address: 0x001320E0
 // Status: matching
-// Draws the background of the canvas with the texture backgroundTextures[0], white, over the whole picture of the tag size.
+// Draws the background of the canvas over the whole picture.
 void CGraffitiMenu::DrawCanvasBackground() {
 	if (g_canvasBackgroundQuads->BeginBatch() >= 0) {
 		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[0])) {
@@ -689,9 +659,7 @@ void CGraffitiMenu::DrawCanvasBackground() {
 
 // Address: 0x00132290
 // Status: matching
-// Draws the background of the size `index`: the texture is backgroundTextures[1] for the first size, backgroundTextures[2] for
-// the second and backgroundTextures[0] for the others. The vertices are written vertex by vertex in natural order.
-// 
+// Draws the background of the picture of a tag size.
 void CGraffitiMenu::DrawPictureBackground(int index) {
 	if (g_pictureBackgroundQuads[index]->BeginBatch() >= 0) {
 		float x = g_picturePositions[index].x;
@@ -745,7 +713,6 @@ void CGraffitiMenu::DrawPictureBackground(int index) {
 
 // Address: 0x00132550
 // Status: matching
-// Makes the five quad buffers g_pictureBackgroundQuads.
 void CGraffitiMenu::CreatePictureBackgroundQuads() {
 	for (int i = 0; i < 5; i++) {
 		g_drawFactory->CreateQuadBatch(1, 0, &g_pictureBackgroundQuads[i]);
@@ -754,7 +721,6 @@ void CGraffitiMenu::CreatePictureBackgroundQuads() {
 
 // Address: 0x00132580
 // Status: matching
-// Releases them.
 void CGraffitiMenu::ReleasePictureBackgroundQuads() {
 	for (int i = 0; i < 5; i++) {
 		if (g_pictureBackgroundQuads[i] != NULL) {
@@ -766,8 +732,7 @@ void CGraffitiMenu::ReleasePictureBackgroundQuads() {
 
 // Address: 0x001325B0
 // Status: matching
-// Counts down the delays of the 16 grains: an active one waits `wait` frames, then `life` times calls
-// PaintGrain (one a frame) and is free when that is 0.
+// Runs the 16 drops: after `wait` frames one is painted a pixel further each frame until its life is over.
 void CGraffitiMenu::StepGrains() {
 	for (int i = 0; i < 16; i++) {
 		if (this->grains[i].active != 0) {
@@ -787,12 +752,7 @@ void CGraffitiMenu::StepGrains() {
 
 // Address: 0x00132600
 // Status: matching
-// The stack slots follow from the variables: the start y is its own variable (cy), not dy reused, and the step
-// counter i is declared in each of the three branches; then VC7 shares cy's slot with dy, the slot of dy
-// (dead in the first branch) with that branch's int-to-float temporary, and tx's slot with stepY.
-// Draws a line from (lastBrushX, lastBrushY) to (brushX, brushY), in the picture shrunk by the factor of
-// zoom, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
-// the end of the line the start of the next one.
+// Paints a line from the last place of the brush to this one, a pixel at a time along the longer axis.
 void CGraffitiMenu::PaintLine() {
 	float dx, err, dy, stepX, stepY, tx, ty, cx, cy;
 	BYTE * locked;
@@ -883,11 +843,7 @@ void CGraffitiMenu::PaintLine() {
 
 // Address: 0x001328D0
 // Status: matching
-// Same as PaintLine with the steps k = 24 on screen 1 and 1 otherwise: the line is walked in units of k.
-// The same variables give the original slots (cy apart from dy, i declared in each branch).
-// Draws a line from (lastBrushX, lastBrushY) to (brushX, brushY), in the picture shrunk by the factor of
-// zoom, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
-// the end of the line the start of the next one.
+// As PaintLine, but stamps are set 24 pixels apart.
 void CGraffitiMenu::PaintSpacedLine() {
 	float k, dx, err, dy, stepX, stepY, tx, ty, cx, cy;
 	BYTE * locked;
@@ -983,11 +939,9 @@ void CGraffitiMenu::PaintSpacedLine() {
 
 // Address: 0x00132BC0
 // Status: matching
-// The call of StartGrain without reloading ecx after MoveBrush is the evidence that 0x001308D0 is in this
-// object. The released test is kept in a bool: written straight into the if, VC7 lays the "pressed" block out
-// first. Both brush coordinates are computed before the copies, which then reload them as integers.
-// Steps the brush of the editor: state 0 and 1 set the brush to the middle of the picture; state 2 moves it
-// and, while the right trigger is held, draws a line to it (the pressure is the trigger, 0 to 255).
+// Runs the brush: sets the editor up and puts it in the middle (modes 0 and 1), then moves it and paints
+// while the right trigger is held; how far it is pressed is the pressure. released is a bool: tested in the
+// if it compiles differently.
 void CGraffitiMenu::StepEditor() {
 	this->framesSinceDraw++;
 	switch (this->mode) {
@@ -1049,8 +1003,7 @@ void CGraffitiMenu::StepEditor() {
 	this->UnpackStamp();
 }
 
-// The five brushes filled, then outlined, 24 by 24 each (PaintBrush, and the colour picker's texture). The
-// filled ones open this object's .data: in the image they lie behind the statics of DrawTagSizePage's object.
+// The five brushes, 24 by 24 each, filled and as outlines
 // Address: 0x002286A8
 BYTE g_brushShapes[120][24] = { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0 }, { 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0 }, { 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
 

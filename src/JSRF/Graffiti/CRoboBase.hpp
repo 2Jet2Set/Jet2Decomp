@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CRoboBase.hpp
-Declarations for the object at 0x000EB750 (see CRoboBase.cpp): the sound
-callback of the component CRobo and the methods of its helper
-CRoboBase (declared in CRobo.hpp), with the data they read.
+The tags and rails of the robos; CRoboBase is in CRobo.hpp.
 */
 
 #ifndef CROBOBASE_HPP

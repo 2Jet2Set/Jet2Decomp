@@ -1,12 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/Timer.cpp
-Object 0x0006E910-0x0006F9DF: Timer, helpers for loaded
-files and texture handles, the message box CMessageBox with ShowMessage
-and the functions that show its messages, and CSysPortalManager.
-
-g_timer is defined here: its inline destructor makes VC7 emit Timer's scalar
-deleting destructor where the global is defined (0x0006E950, right behind
-calculateElapsedTime), and the image keeps Timer's vtable from this object
-(0x001CC620, behind CTextureSlots's and ahead of the message box's strings).
+Timer (g_timer), the time between two values of the performance counter.
 */
 
 #include <string.h>

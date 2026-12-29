@@ -1,9 +1,7 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiPicker.hpp
-The page that picks the graffiti to use (vtable 0x001DA2C0, 0xFC bytes; the action 0x1DE3 that
-CGraffitiMenu::Exec0Default makes; GraffitiTagEdit): it allocates the work buffers
-g_tagBufferSS-g_tagBufferXL, prepares the textures of the menu, keeps a copy of the selected
-tags of the four players and runs the loading, the choice and the saving of the tags. Its helpers
-work on the menu, mostly without reading the page. */
+CGraffitiPicker, the page of the graffiti menu that picks the tag of each size to use, a collected one or the
+player's own.
+*/
 
 #ifndef CGRAFFITIPICKER_HPP
 #define CGRAFFITIPICKER_HPP

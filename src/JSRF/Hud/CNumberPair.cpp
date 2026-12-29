@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CNumberPair.cpp
-Object 0x00103D60-0x0010448D: the action CNumberPair (vtable 0x001D1E98, 16
-slots; the exception handler 0x00189938 serves its constructor and its
-destructor).
+CNumberPair, the enemies defeated out of all of them, in a player's window.
 */
 
 #include "CNumberPair.hpp"
@@ -10,8 +8,7 @@ destructor).
 
 // Address: 0x00103D60
 // Status: matching
-// Makes the two numbers first and second of the owner ownerId. Without a quad object
-// (g_drawFactory refuses) the action deletes itself.
+// Without a quad batch the action deletes itself.
 CNumberPair::CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int first, int second) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -65,8 +62,7 @@ CNumberPair::~CNumberPair() {
 
 // Address: 0x00103FB0
 // Status: matching
-// The states: 0 starts (the digits again), 2 waits 0x78 frames, 3 fades out (0.05 per frame),
-// 4 tells the owner (ForgetPart with 0xC) and deletes.
+// States: 0 starts, 2 waits 120 frames, 3 fades out (0.05 a frame), 4 tells the owner and deletes.
 void CNumberPair::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
@@ -102,9 +98,7 @@ void CNumberPair::Exec0Default() {
 
 // Address: 0x001040B0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the digits of the two numbers as glyph quads and the label;
-// passes 2 and 7 sort the action in front. The two numbers use two glyph tables
-// (g_hudLargeDigitGlyphs, g_hudDigitGlyphs) and two sizes (25x27, 16x19).
+// Draws the digits of the two numbers, the first ones large, and the label.
 void CNumberPair::DrawListDefault(unsigned phase) {
 	DWORD colour = rint(this->alpha * 255.0f) << 24 | 0xFFFFFF;
 	g_lpActMan->GetAction(this->ownerId);
@@ -199,8 +193,6 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 		break;
 	}
 }
-
-// 0x00104470 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x00104470
 // Status: matching

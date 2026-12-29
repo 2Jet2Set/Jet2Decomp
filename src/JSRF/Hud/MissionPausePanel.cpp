@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/MissionPausePanel.cpp
-CMissionPausePanel, 0x00113040-0x001136E0.
+CMissionPausePanel, the options of the pause screen in a mission.
 */
 
 #include "../Mission/MissionMap.hpp"
@@ -7,7 +7,7 @@ CMissionPausePanel, 0x00113040-0x001136E0.
 
 // Address: 0x00113040
 // Status: matching
-// Loads the sprites of the options; closes itself when the 0x1167 object is gone.
+// Loads the sprites. Without the pause screen the panel deletes itself.
 CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner == NULL) {
@@ -63,7 +63,7 @@ CMissionPausePanel::~CMissionPausePanel() {
 
 // Address: 0x00113290
 // Status: matching
-// Wraps the timer at half a second and steps the animations while the 0x1167 object exists.
+// Steps the animations, with a timer of half a second.
 void CMissionPausePanel::Exec0CoveredPause() {
     this->timer = this->timer + (1.0f / 60.0f);
     if (this->timer >= 0.5f) this->timer = 0.0f;
@@ -86,7 +86,7 @@ void CMissionPausePanel::Exec0CoveredPause() {
 
 // Address: 0x001133A0
 // Status: matching
-// Draws the two options, the selected one in a changing tint, and the texts.
+// Draws the two options, the selected one in a pulsing tint, and the texts.
 void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
@@ -147,7 +147,6 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
 // Address: 0x001136E0
 // Status: matching
 // Symbol: ??_GCMissionPausePanel@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
 
 extern char * g_stagePanelTextsJa[3];
 

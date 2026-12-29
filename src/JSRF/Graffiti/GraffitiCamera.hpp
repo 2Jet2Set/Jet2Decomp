@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiCamera.hpp
-Declarations for the object at 0x00120170 (see GraffitiCamera.cpp): the action CGraffitiCamera (vtable
-0x001D90D0, 0x138 bytes), a camera and lights for the scene of the graffiti menu: it looks along
-the z axis at the objects that are its children and draws them.
+What GraffitiCamera.cpp needs; the class is in CGraffitiCamera.hpp.
 */
 
 #ifndef GRAFFITICAMERA_HPP

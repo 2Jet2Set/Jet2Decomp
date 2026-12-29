@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Hud/CTextBox.hpp
-Declarations for the object at 0x000F80C0 (see CTextBox.cpp): the action CTextBox (vtable 0x001D07B0, 0x1A4
-bytes), a message box. It writes a string of a game text (with the control
-codes that begin with '$') into lines of 0x114 bytes, shows them a letter at a
-time and waits for the buttons. */
+CTextBox, a message box. It splits a text into lines, writes them a letter at a time, minding the codes that
+begin with "$", and waits for the buttons.
+*/
 
 #ifndef CTEXTBOX_HPP
 #define CTEXTBOX_HPP

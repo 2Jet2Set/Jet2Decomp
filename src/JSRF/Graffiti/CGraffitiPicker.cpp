@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiPicker.cpp
-The object after GraffitiTagEdit: the order the compiler emits GraffitiTagEdit in ends there.
+CGraffitiPicker's Exec0Default and DrawListDefault, the steps of the page that picks the tags to use.
 */
 
 #include "GraffitiTagEdit.hpp"
@@ -39,8 +39,8 @@ void CGraffitiPicker::ShowListEntries() {
 
 // Address: 0x00124BD0
 // Status: matching
-// Draws the page in pass 4: the off-screen layers of the tag (state 4), the list models
-// (DrawListModels, with the opening camera in state 0x14), the parts and the texts.
+// Draws the page: the list models, the tag that is asked about (state 4) or being shown (0x10 and 0x11), and
+// the texts. The states that load (0x16, 0x18 to 0x1A) draw nothing.
 void CGraffitiPicker::DrawListDefault(unsigned phase) {
 	if (phase != eDRAWPHASE_AFTERSORTED1) {
 		return;
@@ -191,10 +191,10 @@ void CGraffitiPicker::DrawListDefault(unsigned phase) {
 
 // Address: 0x00125100
 // Status: matching
-// Runs the page: loads the five selected tags (0x16), moves the camera in (0x14, 0x15), lets the player pick
-// a size (2) and a tag of it (3) or a tag of their own (0xA, 0xB), loads and shows it (0xC to 0x10) and asks
-// whether to keep it (4). On leaving it saves the choice, writes the files of the player's own tags (6) and
-// loads the Mark press textures again (0x17 to 0x1A).
+// Runs the page. States 0 and 1 wait for the scan of the saves and 0x16 loads the five selected tags; the
+// camera moves in (0x14, 0x15); the player picks a size (2) and a tag of it (3) or a tag of their own (0xA,
+// 0xB), which is loaded and shown (0xC to 0x10) and asked about (4). On leaving, 6 saves the choice and
+// writes the tags' files, and 0x17 to 0x1A load the Mark press textures again.
 void CGraffitiPicker::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	menu->backIconX = -24.0f;

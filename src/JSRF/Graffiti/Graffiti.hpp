@@ -1,10 +1,7 @@
 /* JSRF Decompilation: JSRF/Graffiti/Graffiti.hpp
-What the graffiti code shares between its objects. The COM style interfaces it draws with: the surface of a texture
-that CMGameGL makes (lock, unlock, fill), the vertex buffers of quads that g_drawFactory makes with its slot at 0x24
-(CQuadBatch in CLensFlare.hpp has the other slots), and the vertex of those quads; the interface is the first
-argument and only the slots used are named, by offset. And the data of the tags being edited: the selected tags, the
-parts of a tag, its view, the menu's motions. Included by the graffiti menu (GraffitiMenuPictures, GraffitiMenu,
-GraffitiMenuTypes) and the versus menu's preview (CVersusTagCamera). */
+What the graffiti files share: the surface of a texture, the vertex and the buffer of quads, and the letters,
+the view and the selected tags of the editor.
+*/
 #ifndef GRAFFITI_HPP
 #define GRAFFITI_HPP
 

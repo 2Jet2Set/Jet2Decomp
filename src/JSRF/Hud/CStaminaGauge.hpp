@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CStaminaGauge.hpp
-Declarations for the object at 0x001052D0 (see CStaminaGauge.cpp): the action
-CStaminaGauge (vtable 0x001D1F98, 16 slots), a gauge of the mission-manager window of a
-player: a frame, a fill and a row of tick marks made of glyph quads, filled in
-proportion to a value of the owner. A relative of CLapCounter (CLapCounter).
+CStaminaGauge, the stamina in a player's window: a frame, a fill as long as value / maximum, caps and a row of
+ticks.
 */
 
 #ifndef CSTAMINAGAUGE_HPP

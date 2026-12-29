@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CTagStaminaGauge.hpp
-Declarations for the object at 0x00104E00 (see CTagStaminaGauge.cpp): the action
-CTagStaminaGauge (vtable 0x001D1F58, 16 slots), the gauge of the stamina that is left to the tag the player is on, drawn on the screen at the tag and tinted red when little is left (a relative of CPlayerBubble). It has no Exec0Default.
+CTagStaminaGauge, a gauge on the screen at the tag the player is on: what is left of the tag's stamina, red
+when little is left.
 */
 
 #ifndef CTAGSTAMINAGAUGE_HPP

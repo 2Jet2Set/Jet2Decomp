@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/HudLayout.hpp
-The tables that the parts of a mission window share (see HudLayout.cpp).
+The tables that the parts of a mission window share (HudLayout.cpp).
 */
 
 #ifndef HUDLAYOUT_HPP

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/TotalGlyph.cpp
-The object after CTotalCounter: the order the compiler emits CTotalCounter in ends there.
+CTotalCounter: the drawing.
 */
 
 #include "CTotalCounter.hpp"
@@ -13,10 +13,6 @@ extern float g_totalDigitY[11];
 
 // Address: 0x00110B40
 // Status: matching
-// The digit that slides in is read into a local for its test and its glyph:
-// read twice through next[n], the digit pointer has a reference more than the
-// x table and takes its register. glyph and text are function-scope locals
-// (block-scope text reuses the argument's slot) and the glyph record is 0x30 bytes.
 void CTotalCounter::DrawListDefault(unsigned phase) {
 	PlayerCamera *camera = (PlayerCamera *)this->m_lpParent->m_lpParent->m_lpParent;
 	TextGlyph glyph;
@@ -82,8 +78,9 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					this->vertices[3].u = glyph.u1;
 					this->vertices[3].v = glyph.v1;
 					this->quad->WriteQuad(this->vertices,FALSE);
+					// a local for both reads: with next[n] in the test and below it compiles differently
 					int next = this->next[n];
-					if (next > 9) {
+					if (next > 9) {   // a defect: the wrong way round, a digit that comes in is not drawn
 						short code = (char)next - 0x7DB1;
 						text[2] = 0;
 						text[0] = (char)((unsigned short)code>>8);

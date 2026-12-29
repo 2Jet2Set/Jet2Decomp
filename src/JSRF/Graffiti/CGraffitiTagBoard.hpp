@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiTagBoard.hpp
-A small action of the graffiti menu (vtable 0x001D9118, 0xEC bytes, GraffitiMenuPictures and CGraffitiTagBoard; the action
-0x1DE5 that CGraffitiMenu::Exec0Default makes): it prepares the textures of the menu when it is made and releases
-them when it is deleted, and keeps the selected tags of the four players meanwhile. */
+CGraffitiTagBoard, the page of the graffiti menu that picks a saved tag to edit.
+*/
 
 #ifndef CGRAFFITITAGBOARD_HPP
 #define CGRAFFITITAGBOARD_HPP

@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Hud/CSpriteChild.hpp
-Declarations for the object at 0x000F7AF0 (see CSpriteChild.cpp): the sprite
-class CSpriteChild (vtable 0x001D0770), a second copy of the sprite object
-CGridSprite of CharacterGridMenu / CCharacterGridTypes with the same fields and
-constructor, and the helpers in front of it.
+CSpriteChild, a sprite drawn as a child of another action. CGridSprite of the versus menu is the same but for
+its Exec0Default.
 */
 
 #ifndef CSPRITECHILD_HPP

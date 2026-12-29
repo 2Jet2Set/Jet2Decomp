@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindow.cpp
-The object 0x000FD870-0x000FDF2D: the action CMessageWindow (vtable 0x001D1BA8,
-17 slots, 0x90 bytes), the part of a transmission window that the windows
-(CScrollingTransmission, CTextBoxTransmission) share.
-
-The table at 0x0021FEC0 (six pairs of floats, the places of the message boxes)
-is data of this object; the data after 0x0021FEEF belongs to the next object.
+CMessageWindow, a window with a text, and the base of the transmission windows.
 */
 
 #include "CMessageWindow.hpp"
@@ -126,8 +121,7 @@ void CMessageWindow::Exec0Default() {
 
 // Address: 0x000FDCD0
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the sprite at the position (a little lower for kind
-// 0); passes 2 and 7 sort it in front.
+// Draws the sprite at the position (a little lower for kind 0).
 void CMessageWindow::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:

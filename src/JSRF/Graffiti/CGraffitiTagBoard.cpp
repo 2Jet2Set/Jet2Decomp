@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiTagBoard.cpp
-CGraffitiTagBoard, 0x00121980-0x00121F10.
+CGraffitiTagBoard's Exec0Default and DrawListDefault, the steps of the board of saved tags.
 */
 
 #include "GraffitiMenuPictures.hpp"
@@ -10,10 +10,9 @@ CGraffitiTagBoard, 0x00121980-0x00121F10.
 
 // Address: 0x00121980
 // Status: matching
-// The steps of the tag board: fade in (0), wait for the menu (1), the title screen (2, up to 299
-// frames or a confirm button after 30), fade in the board (3), pick a cell (4), take the tag of
-// the cell (5), show it (6), hide it (7), confirm it (8), fade out and delete (9), and back to
-// the board (10 to 12). The flags of the menu are set again every frame.
+// States: 0 fades in, 1 waits for the menu, 2 moves the camera in (299 frames, or A or START after 30), 3
+// fades the board in, 4 picks a cell, 5 loads its tag, 6 and 7 show and hide it, 8 asks whether to edit it, 9
+// fades out and deletes the page, 10 and 11 scan the saves again. 12 says that the tag could not be read.
 void CGraffitiTagBoard::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
@@ -184,9 +183,7 @@ void CGraffitiTagBoard::Exec0Default() {
 
 // Address: 0x00121F10
 // Status: matching
-// In pass 9: draws the tag board of the menu between the two render calls of the graphics
-// interface: the picked tag (state 8) or the one being shown (6, 7), the camera of the first
-// screen (2), the hints, and the message of a missing pad.
+// Draws the board, the tag that is shown (6, 7) or asked about (8), and the texts.
 void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 	if (phase != eDRAWPHASE_AFTERSORTED2) {
 		return;
@@ -232,7 +229,6 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->setViewport(NULL);
 		if (this->state == 2) {
 			CameraBlock camera;
-			// The frame is passed as the bits of the float counter.
 			SampleCameraAnim(menu->cameraDat0, menu->cameraDat1, menu->cameraFrame, &camera);
 			g_pMGameGLInterface->SetProjection(camera.fov, camera.nearZ, camera.farZ);
 			LookAt(&camera.position.x, &camera.target.x, camera.roll);

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiCamera.cpp
-Object 0x00120170-0x00120417: the action CGraffitiCamera (vtable 0x001D90D0; the exception handler
-0x0018A198 serves its constructor), in original address order: the destructor (a store of the vtable
-and a jump to the base destructor), the draw method DrawListDefault (slot 3), SetFarViewCamera (puts the
-camera on the z axis), the constructor and the scalar deleting destructor (slot 0).
+CGraffitiCamera, the camera and the lights of the graffiti menu's scene.
 */
 
 #include "GraffitiCamera.hpp"
@@ -27,17 +24,14 @@ CGraffitiCamera::CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 
 // Address: 0x00120170
 // Status: matching
-// Not declared in the original: the implicit destructor (the vtable store and the base destructor).
+// Not declared in the original: the implicit destructor.
 CGraffitiCamera::~CGraffitiCamera() {
 }
 
 // Address: 0x00120180
 // Status: matching
-// LookAt is written in each projection arm: VC7 assigns this/target/menu to
-// esi/edi/ebx before merging the common calls, which one call after the
-// if/else rotates.
-// Sets the lights and the projection for the view of the graffiti menu (the nearer one in its states 4 and
-// 8), puts the camera on its eye and draws the children.
+// Sets the lights and the camera of the menu's scene and draws it. While a page is picked (states 4 and 8 of the
+// menu) the view is the narrow one. LookAt stays in both arms: behind them the function compiles differently.
 void CGraffitiCamera::DrawListDefault(unsigned phase) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	D3DVECTOR * target = &this->target;
@@ -75,7 +69,7 @@ void CGraffitiCamera::DrawListDefault(unsigned phase) {
 
 // Address: 0x001202E0
 // Status: matching
-// Puts the camera at the origin looking along the z axis, and sets the projection of the far view.
+// Looks along the z axis from the origin with the wide view.
 void CGraffitiCamera::SetFarViewCamera() {
 	g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->eye.x = 0.0f;
