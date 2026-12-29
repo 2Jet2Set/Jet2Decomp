@@ -10,10 +10,10 @@ parent.
 
 struct CMissionEndLabel : CActBase {
 	CModel *  noiseBottom;     // 0x44, drawn always
-	CModel *  restartIcon;     // 0x48, lit on the entry 1
-	CModel *  returnIcon;      // 0x4C, lit on the entry 0
+	CModel *  restartIcon;     // 0x48, lit on ENTRY_RESTART
+	CModel *  returnIcon;      // 0x4C, lit on ENTRY_RETURN
 	D3DVECTOR         position;      // 0x50
-	UINT              missionKind;   // 0x5C, eMISSIONTYPE; the test runs have another text for the entry 0
+	UINT              missionKind;   // 0x5C, eMISSIONTYPE; the test runs have another text for ENTRY_RETURN
 	DWORD             unused_0x60;
 	DWORD             unused_0x64;
 	UINT              shownCursor;   // 0x68, the parent's cursor when the timer started

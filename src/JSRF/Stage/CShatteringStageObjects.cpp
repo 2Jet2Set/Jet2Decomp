@@ -254,13 +254,13 @@ void CShatteringStageObjects::Exec1Default() {
 					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						float n = vNorm(&hit->otherVelocity);
 						if (n > 0.1f) {
-							if (*(int *)&hit->normal.x != 0xFFC00000) {
+							if (*(int *)&hit->normal.x != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.x = n * hit->normal.x * -2.0f;
 								if (this->objects[i].velocity.x >= 2.0f) {
 									this->objects[i].velocity.x = 2.0f;
 								}
 							}
-							if (*(int *)&hit->normal.y != 0xFFC00000) {
+							if (*(int *)&hit->normal.y != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.y = n;
 								if (this->objects[i].velocity.y >= 2.0f) {
 									this->objects[i].velocity.y = 2.0f;
@@ -268,7 +268,7 @@ void CShatteringStageObjects::Exec1Default() {
 								float scatter = g_stageObjectRng.get();
 								this->objects[i].velocity.y = scatter * this->objects[i].velocity.y;
 							}
-							if (*(int *)&hit->normal.z != 0xFFC00000) {
+							if (*(int *)&hit->normal.z != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.z = n * hit->normal.z * -2.0f;
 								if (this->objects[i].velocity.z >= 2.0f) {
 									this->objects[i].velocity.z = 2.0f;

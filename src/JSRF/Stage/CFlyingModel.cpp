@@ -158,13 +158,13 @@ void CFlyingModel::LaunchFromPlayer() {
 		this->launchPosition = this->position;
 		PopMatrix();
 		this->velocity = ((CPlayer *)parent)->moveVector;
-		if (*(int *)&this->velocity.x == -0x400000) {
+		if (*(int *)&this->velocity.x == FLOAT_INDEFINITE) {
 			this->velocity.x = 0.0f;
 		}
-		if (*(int *)&this->velocity.y == -0x400000) {
+		if (*(int *)&this->velocity.y == FLOAT_INDEFINITE) {
 			this->velocity.y = 0.0f;
 		}
-		if (*(int *)&this->velocity.z == -0x400000) {
+		if (*(int *)&this->velocity.z == FLOAT_INDEFINITE) {
 			this->velocity.z = 0.0f;
 		}
 		vNegate(&this->velocity, &this->velocity);

@@ -650,7 +650,7 @@ void CSquadEnemy::ClingToPlayer() {
 	} else {
 		this->angles.x = g_missionGeometry->MoveAngleTowards(this->angles.x, 0, 0x38E);
 	}
-	if (g_missionPlayer->prevMovement != 2 && g_missionPlayer->playerMovement == 2) {
+	if (g_missionPlayer->prevMovement != MOVESTATE_AIR && g_missionPlayer->playerMovement == MOVESTATE_AIR) {
 		this->jumpsLeft--;
 	}
 	if (!(this->draggedDistance > 400.0f) && g_missionGeometry->IsPlayerReachable() && !(this->flags & eMEMBERFLAG_LEAVES) && this->jumpsLeft > 0) {

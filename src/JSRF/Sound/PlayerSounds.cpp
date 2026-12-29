@@ -146,35 +146,35 @@ void CPlayer::PlayThrowVoice() {
 // Address: 0x000A2060
 // Status: matching
 void CPlayer::PlayFlinchVoice() {
-	playSound((UINT)this->playerSfxFileID, 14, &this->position);
+	playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_FLINCH, &this->position);
 }
 
 // Address: 0x000A2080
 // Status: matching
 void CPlayer::PlayHurtVoice() {
-	playSound((UINT)this->playerSfxFileID, 18, &this->position);
+	playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_HURT, &this->position);
 }
 
 // Address: 0x000A20A0
 // Status: matching
 void CPlayer::PlaySlamVoice() {
 	if (playerRNG(100) < 0x32) {
-		playSound((UINT)this->playerSfxFileID, 0x13, &this->position);
+		playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SLAM1, &this->position);
 		return;
 	}
-	playSound((UINT)this->playerSfxFileID, 0x14, &this->position);
+	playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_SLAM2, &this->position);
 }
 
 // Address: 0x000A20F0
 // Status: matching
 void CPlayer::PlayCrashVoice() {
-	playSound((UINT)this->playerSfxFileID, 21, &this->position);
+	playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_CRASH, &this->position);
 }
 
 // Address: 0x000A2110
 // Status: matching
 void CPlayer::PlayBurnVoice() {
-	playSound((UINT)this->playerSfxFileID, 22, &this->position);
+	playSound((UINT)this->playerSfxFileID, ePLAYERVOICE_BURN, &this->position);
 }
 
 // Address: 0x000A2130

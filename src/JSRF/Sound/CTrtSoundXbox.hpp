@@ -114,8 +114,14 @@ enum ePLAYERVOICE {
 	ePLAYERVOICE_SELECT,
 	ePLAYERVOICE_DEFEAT    = 11,
 	ePLAYERVOICE_THROW,
-	ePLAYERVOICE_TIREDLOOP = 15,
-	ePLAYERVOICE_FALL      = 23
+	ePLAYERVOICE_FLINCH    = 14, // this and the five behind the loop: for a hit, by eHITVOICE
+	ePLAYERVOICE_TIREDLOOP,
+	ePLAYERVOICE_HURT      = 18,
+	ePLAYERVOICE_SLAM1,
+	ePLAYERVOICE_SLAM2,
+	ePLAYERVOICE_CRASH,
+	ePLAYERVOICE_BURN,
+	ePLAYERVOICE_FALL
 };
 
 // The record of a sound file. An array has one element for each sound.

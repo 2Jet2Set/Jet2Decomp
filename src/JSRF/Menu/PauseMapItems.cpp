@@ -28,7 +28,7 @@ void CPauseMap::Exec0CoveredPause() {
 		this->fade = 0.0f;
 		this->fadeStep = 1.0f;
 	}
-	if (owner->state == 3) {
+	if (owner->state == CPauseScreen::STATE_RUNS) {
 		float y = g_activeControllerInput.rStickY1;
 		if (FAbs(y) >= 0.5f) {
 			this->tiltX += y * 0.01f;

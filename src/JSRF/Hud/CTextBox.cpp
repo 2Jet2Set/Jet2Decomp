@@ -142,7 +142,7 @@ void CTextBox::Exec0Default() {
 		}
 		{
 			UINT answered = this->line + this->lines[this->line].next;
-			if (this->choice == 0) {
+			if (this->choice == CChoiceBox::CHOICE_YES) {
 				this->line = answered + this->lines[answered].next;
 				if (this->choices != NULL) {
 					this->choices[this->choiceIndex] = 1;

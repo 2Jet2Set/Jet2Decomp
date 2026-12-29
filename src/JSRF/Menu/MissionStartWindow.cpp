@@ -107,7 +107,7 @@ void CMissionStartWindow::Exec0Default() {
         if (!CheckReconnect()) WaitForAPress();
         break;
     case STATE_ASKS:
-        if (this->closed != 0) this->state = this->choice != 0 ? STATE_WAITS_FOR_A : STATE_LEAVES;
+        if (this->closed != 0) this->state = this->choice != CChoiceBox::CHOICE_YES ? STATE_WAITS_FOR_A : STATE_LEAVES;
         break;
     case STATE_PAD_MISSING:
         if (IsMessageBoxAbsent()) this->state = this->previousState;

@@ -144,7 +144,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_patcarTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_patcarTag, -1, -1, TRUE, 0.1f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 		if (this->point != -1) {

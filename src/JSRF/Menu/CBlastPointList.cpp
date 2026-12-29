@@ -52,7 +52,7 @@ void CBlastPointList::Exec0Default() {
 	if (element != NULL) {
 		do {
 			element->UpdateState();
-			if (element->state == 2) {
+			if (element->state == CBlastPoint::STATE_EXPLODE) {
 				for (CBlastPoint * other = this->first; other != NULL; other = other->next) {
 					if (vDist(element->position, other->position) < 30.0f) {
 						other->triggered = 1;

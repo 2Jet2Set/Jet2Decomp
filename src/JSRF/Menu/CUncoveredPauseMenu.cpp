@@ -105,8 +105,8 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	for (int i = 0; i < 3; i++) {
 		this->highlight[i] = 0xFF;
 	}
-	this->selection = 0;
-	this->selectionNext = 0;
+	this->selection = ENTRY_RESTART;
+	this->selectionNext = ENTRY_RESTART;
 	this->alpha = 0;
 	this->alphaNext = 0;
 	this->fade = 0.0f;
@@ -175,7 +175,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	}
 	// each string is drawn in both arms: chosen first and drawn behind them, it compiles differently
 	if (this->alphaNext != 0) {
-		if (this->selectionNext == 1 && this->mode == 1) {
+		if (this->selectionNext == ENTRY_GO_ON && this->mode == 1) {
 			pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 			pos.y = 274.0f;
 			pos.z = 1.1f;
@@ -187,7 +187,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 			drawTextNow(pos.x, pos.y, pos.z, (this->alphaNext << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selectionNext]);
 		}
 	}
-	if (this->selection == 1 && this->mode == 1) {
+	if (this->selection == ENTRY_GO_ON && this->mode == 1) {
 		pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 		pos.y = 274.0f;
 		pos.z = 1.1f;
@@ -226,19 +226,18 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 
 // Address: 0x0007A010
 // Status: matching
-// Takes the selection: 0 restarts the mission, 1 goes on (back to the title in mode 1), 2 returns to the
-// versus menu. The menu then fades out.
+// Takes the selection. The menu then fades out.
 void CUncoveredPauseMenu::ConfirmSelection() {
 	if (this->state != STATE_READS_INPUT) {
 		return;
 	}
-	if (this->selection == 0) {
+	if (this->selection == ENTRY_RESTART) {
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 1);
 		this->state = STATE_FADES_OUT;
-	} else if (this->selection == 2) {
+	} else if (this->selection == ENTRY_VERSUS_MENU) {
 		g_lpActMan->SetGlobal(eGLOBAL_RETURNTOVERSUSMENU, 1);
 		this->state = STATE_FADES_OUT;
-	} else if (this->selection == 1) {
+	} else if (this->selection == ENTRY_GO_ON) {
 		if (this->mode == 1) {
 			g_lpActMan->SetGlobal(eGLOBAL_RETURNTOTITLE, 1);
 		}
@@ -264,7 +263,7 @@ void CUncoveredPauseMenu::SelectPrevious() {
 	if (this->state == STATE_READS_INPUT) {
 		this->selectionNext = this->selection - 1;
 		if (this->selectionNext < 0) {
-			this->selectionNext = 2;
+			this->selectionNext = ENTRY_VERSUS_MENU;
 		}
 		for (int i = 0; i < 3; i++) {
 			this->highlight[i] = 0xFF;
@@ -281,8 +280,8 @@ void CUncoveredPauseMenu::SelectPrevious() {
 void CUncoveredPauseMenu::SelectNext() {
 	if (this->state == STATE_READS_INPUT) {
 		this->selectionNext = this->selection + 1;
-		if (this->selectionNext > 2) {
-			this->selectionNext = 0;
+		if (this->selectionNext > ENTRY_VERSUS_MENU) {
+			this->selectionNext = ENTRY_RESTART;
 		}
 		for (int i = 0; i < 3; i++) {
 			this->highlight[i] = 0xFF;

@@ -91,7 +91,7 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 		this->tagFraction = 1.0f;
 		this->tagOffset = 0.0f;
 	} else {
-		this->tag = g_lpTagManager.AddTag(&g_switchTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_switchTag, -1, -1, TRUE, 0.1f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		this->tagFraction = 0.0f;
 		this->tagOffset = 0.0f;
 	}

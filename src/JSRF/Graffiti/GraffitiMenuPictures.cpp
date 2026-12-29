@@ -506,11 +506,11 @@ CGraffitiTagBoard::CGraffitiTagBoard(CActBase * lpParent, eACTID ActID, eACTFLAG
 	menu->CreatePreviewQuads();
 	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
 	for (int i = 0; i < 4; i++) {
-		this->tags[i].selected[0] = menu->tags[i].selected[0];
-		this->tags[i].selected[1] = menu->tags[i].selected[1];
-		this->tags[i].selected[2] = menu->tags[i].selected[2];
-		this->tags[i].selected[3] = menu->tags[i].selected[3];
-		this->tags[i].selected[4] = menu->tags[i].selected[4];
+		this->tags[i].selected[eTAGTYPE_SS] = menu->tags[i].selected[eTAGTYPE_SS];
+		this->tags[i].selected[eTAGTYPE_S] = menu->tags[i].selected[eTAGTYPE_S];
+		this->tags[i].selected[eTAGTYPE_M] = menu->tags[i].selected[eTAGTYPE_M];
+		this->tags[i].selected[eTAGTYPE_L] = menu->tags[i].selected[eTAGTYPE_L];
+		this->tags[i].selected[eTAGTYPE_XL] = menu->tags[i].selected[eTAGTYPE_XL];
 	}
 }
 
@@ -522,11 +522,11 @@ CGraffitiTagBoard::~CGraffitiTagBoard() {
 	menu->ReleasePictureBackgroundQuads();
 	menu->ReleasePreviewQuads();
 	for (int i = 0; i < 4; i++) {
-		menu->tags[i].selected[0] = this->tags[i].selected[0];
-		menu->tags[i].selected[1] = this->tags[i].selected[1];
-		menu->tags[i].selected[2] = this->tags[i].selected[2];
-		menu->tags[i].selected[3] = this->tags[i].selected[3];
-		menu->tags[i].selected[4] = this->tags[i].selected[4];
+		menu->tags[i].selected[eTAGTYPE_SS] = this->tags[i].selected[eTAGTYPE_SS];
+		menu->tags[i].selected[eTAGTYPE_S] = this->tags[i].selected[eTAGTYPE_S];
+		menu->tags[i].selected[eTAGTYPE_M] = this->tags[i].selected[eTAGTYPE_M];
+		menu->tags[i].selected[eTAGTYPE_L] = this->tags[i].selected[eTAGTYPE_L];
+		menu->tags[i].selected[eTAGTYPE_XL] = this->tags[i].selected[eTAGTYPE_XL];
 	}
 }
 

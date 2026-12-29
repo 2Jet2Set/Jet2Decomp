@@ -17,7 +17,7 @@ void CSaveMenu::InputMenu() {
 	if (this->mode == 0) {
 		if (!g_inputs[g_activeController].connected) {
 			showReconnectNMessage(g_activeController);
-			this->state = 3;
+			this->state = STATE_MESSAGE;
 			return;
 		}
 		InputSave();
@@ -29,7 +29,7 @@ void CSaveMenu::InputMenu() {
 			}
 		}
 		showReconnectControllerMessage();
-		this->state = 3;
+		this->state = STATE_MESSAGE;
 	}
 }
 

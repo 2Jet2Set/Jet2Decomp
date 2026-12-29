@@ -1055,6 +1055,12 @@ struct CCanThrowCamera : CDrawBase {
 struct CPlayerStandIn;
 
 struct CCanThrow : CActBase {
+	enum {
+		STATE_BEGIN,
+		STATE_WINDUP,
+		STATE_THROW
+	};
+
 	UINT              state;
 	CPlayerStandIn *    standIn;
 	eACTID            childActID;  // CThrownCan
@@ -1093,6 +1099,12 @@ struct CCanFlightCamera : CDrawBase {
 };
 
 struct CCanCatch : CActBase {
+	enum {
+		STATE_BEGIN,
+		STATE_WAIT_FOR_CAN,
+		STATE_CATCH
+	};
+
 	DWORD          state;
 	CPlayerStandIn * standIn;
 	eACTID         childActID;  // CFallingCan

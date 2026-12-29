@@ -9,6 +9,13 @@ handle of an effect is the number of its first system, and linkedHandle leads to
 
 struct ParticleParams;
 
+// The effect files that the code asks for, by their names in g_effectPaths. 0 to 5 are chosen by the mission,
+// 7 to 24 belong to the enemies.
+enum eEFFECTFILE {
+	eEFFECTFILE_PLY = 6, // of the players, read with each of the first six
+	eEFFECTFILE_00  = 25 // what the file 5 has in its place
+};
+
 // The rows of g_effectKinds, by what makes them
 enum eEFFECT {
 	eEFFECT_GRINDSPARKS      = 0x00,

@@ -238,7 +238,7 @@ void CTextBoxTransmission::Exec0Default() {
 			this->flags |= FLAG_WRITE;
 			this->messageBox = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 			new CTextBox(this, this->messageBox, eACTFLAG_OPAQUE1, g_transmissionBoxPosition[0], g_transmissionBoxPosition[1], 0xFFFFFF, this->text, 2, 0, 0, 0x20000000);
-			new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0x13);
+			new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, eSPEAKER_DJK);
 		}
 		break;
 	}

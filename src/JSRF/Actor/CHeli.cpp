@@ -138,7 +138,7 @@ CHeli::CHeli(CMissionObject * owner) {
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_heliTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_heliTag, -1, -1, TRUE, 0.3f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	} else {

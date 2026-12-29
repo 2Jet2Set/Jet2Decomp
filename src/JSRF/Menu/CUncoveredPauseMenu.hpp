@@ -25,6 +25,12 @@ int  __fastcall LerpColour(int from, int to, float t);
 
 struct CUncoveredPauseMenu : CDrawBase {
 	enum {
+		ENTRY_RESTART,
+		ENTRY_GO_ON,      // to the title in mode 1
+		ENTRY_VERSUS_MENU
+	};
+
+	enum {
 		STATE_NEW,
 		STATE_OPENS,
 		STATE_FADES_IN,
@@ -43,7 +49,7 @@ struct CUncoveredPauseMenu : CDrawBase {
 	UINT             alphaNext;     // 0xC0, of the next one's
 	float            frame;         // 0xC4
 	D3DVECTOR        position;      // 0xC8
-	int              selection;     // 0xD4
+	int              selection;     // 0xD4, ENTRY_
 	int              selectionNext; // 0xD8
 	float            fade;          // 0xDC, 0 to 1 while the selection changes
 	int              highlight[3];  // 0xE0, by sprite, its alpha

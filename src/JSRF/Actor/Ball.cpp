@@ -222,11 +222,11 @@ void CBall::AddMovementQuery() {
 void CBall::UpdateColliderQuery() {
 	if (this->stateFrames > this->queryDelay) {
 		if (this->flags & FLAG_HOMING) {
-			this->sphereQuery.collider->parts->subtype = 1;
+			this->sphereQuery.collider->parts->subtype = CONTACT_PASSED;
 		} else if (this->flags & FLAG_VISIBLE) {
-			this->sphereQuery.collider->parts->subtype = 0;
+			this->sphereQuery.collider->parts->subtype = CONTACT_LOOSE;
 		} else {
-			this->sphereQuery.collider->parts->subtype = 2;
+			this->sphereQuery.collider->parts->subtype = CONTACT_HIDDEN;
 		}
 		g_collisionManager.TransformSphereCollider(this->sphereQuery.collider, &g_ballCollider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);

@@ -228,19 +228,19 @@ void CGraffitiPicker::Exec0Default() {
 	case STATE_LOAD_TAGS:
 		switch ((UINT)this->step) {
 		case 0:
-			if (menu->tags[0].custom[0]) {
+			if (menu->tags[0].custom[eTAGTYPE_SS]) {
 				menu->tagSize = eTAGTYPE_SS;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
 					int tag = g_defaultTags[0][0];
 					FileQueue(eFILETYPE_MARKTEX, g_defaultTags[0][0]);
-					menu->tags[0].custom[0] = FALSE;
-					menu->tags[0].selected[0] = tag;
+					menu->tags[0].custom[eTAGTYPE_SS] = FALSE;
+					menu->tags[0].selected[eTAGTYPE_SS] = tag;
 					this->loading = FALSE;
 				}
 			} else {
-				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[0]);
+				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[eTAGTYPE_SS]);
 				this->loading = FALSE;
 			}
 			this->step = 1;
@@ -249,22 +249,22 @@ void CGraffitiPicker::Exec0Default() {
 				return;
 			}
 			if (this->loading == FALSE) {
-				menu->CopyFilePicture(0);
+				menu->CopyFilePicture(eTAGTYPE_SS);
 			}
 			this->step = 2;
-			if (menu->tags[0].custom[1]) {
+			if (menu->tags[0].custom[eTAGTYPE_S]) {
 				menu->tagSize = eTAGTYPE_S;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
 					int tag = g_defaultTags[0][1];
 					FileQueue(eFILETYPE_MARKTEX, g_defaultTags[0][1]);
-					menu->tags[0].custom[1] = FALSE;
-					menu->tags[0].selected[1] = tag;
+					menu->tags[0].custom[eTAGTYPE_S] = FALSE;
+					menu->tags[0].selected[eTAGTYPE_S] = tag;
 					this->loading = FALSE;
 				}
 			} else {
-				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[1]);
+				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[eTAGTYPE_S]);
 				this->loading = FALSE;
 			}
 		case 2:
@@ -272,22 +272,22 @@ void CGraffitiPicker::Exec0Default() {
 				return;
 			}
 			if (this->loading == FALSE) {
-				menu->CopyFilePicture(1);
+				menu->CopyFilePicture(eTAGTYPE_S);
 			}
 			this->step = 3;
-			if (menu->tags[0].custom[2]) {
+			if (menu->tags[0].custom[eTAGTYPE_M]) {
 				menu->tagSize = eTAGTYPE_M;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
 					int tag = g_defaultTags[0][2];
 					FileQueue(eFILETYPE_MARKTEX, g_defaultTags[0][2]);
-					menu->tags[0].custom[2] = FALSE;
-					menu->tags[0].selected[2] = tag;
+					menu->tags[0].custom[eTAGTYPE_M] = FALSE;
+					menu->tags[0].selected[eTAGTYPE_M] = tag;
 					this->loading = FALSE;
 				}
 			} else {
-				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[2]);
+				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[eTAGTYPE_M]);
 				this->loading = FALSE;
 			}
 		case 3:
@@ -295,22 +295,22 @@ void CGraffitiPicker::Exec0Default() {
 				return;
 			}
 			if (this->loading == FALSE) {
-				menu->CopyFilePicture(2);
+				menu->CopyFilePicture(eTAGTYPE_M);
 			}
 			this->step = 4;
-			if (menu->tags[0].custom[3]) {
+			if (menu->tags[0].custom[eTAGTYPE_L]) {
 				menu->tagSize = eTAGTYPE_L;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
 					int tag = g_defaultTags[0][3];
 					FileQueue(eFILETYPE_MARKTEX, g_defaultTags[0][3]);
-					menu->tags[0].custom[3] = FALSE;
-					menu->tags[0].selected[3] = tag;
+					menu->tags[0].custom[eTAGTYPE_L] = FALSE;
+					menu->tags[0].selected[eTAGTYPE_L] = tag;
 					this->loading = FALSE;
 				}
 			} else {
-				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[3]);
+				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[eTAGTYPE_L]);
 				this->loading = FALSE;
 			}
 		case 4:
@@ -318,22 +318,22 @@ void CGraffitiPicker::Exec0Default() {
 				return;
 			}
 			if (this->loading == FALSE) {
-				menu->CopyFilePicture(3);
+				menu->CopyFilePicture(eTAGTYPE_L);
 			}
 			this->step = 5;
-			if (menu->tags[0].custom[4]) {
+			if (menu->tags[0].custom[eTAGTYPE_XL]) {
 				menu->tagSize = eTAGTYPE_XL;
 				int found = menu->LoadCustomTag(TRUE, menu->tags[0].selected[menu->tagSize]);
 				this->loading = TRUE;
 				if (found == 0) {
 					int tag = g_defaultTags[0][4];
 					FileQueue(eFILETYPE_MARKTEX, g_defaultTags[0][4]);
-					menu->tags[0].custom[4] = FALSE;
-					menu->tags[0].selected[4] = tag;
+					menu->tags[0].custom[eTAGTYPE_XL] = FALSE;
+					menu->tags[0].selected[eTAGTYPE_XL] = tag;
 					this->loading = FALSE;
 				}
 			} else {
-				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[4]);
+				FileQueue(eFILETYPE_MARKTEX, menu->tags[0].selected[eTAGTYPE_XL]);
 				this->loading = FALSE;
 			}
 		case 5:
@@ -341,7 +341,7 @@ void CGraffitiPicker::Exec0Default() {
 				return;
 			}
 			if (this->loading == FALSE) {
-				menu->CopyFilePicture(4);
+				menu->CopyFilePicture(eTAGTYPE_XL);
 			}
 			this->step = 6;
 			this->state = STATE_FADE_IN;

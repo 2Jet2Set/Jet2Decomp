@@ -29,6 +29,12 @@ enum eENDOPTION {
 
 // The menu (vtable 0x001CCC58)
 struct CMissionEndMenu : CActBase {
+	// cursor, with eENDOPTION_LABEL
+	enum {
+		ENTRY_RETURN,
+		ENTRY_RESTART
+	};
+
 	enum {
 		STATE_MAKE_CAPTION,
 		STATE_CAPTION,

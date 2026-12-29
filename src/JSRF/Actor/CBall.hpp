@@ -30,6 +30,13 @@ struct CBall : CActBase {
 		FLAG_MOVE_SKIPPED  = 0x40  // in this frame
 	};
 
+	// The subtype of its collider, which a player finds in the contact
+	enum {
+		CONTACT_LOOSE,
+		CONTACT_PASSED,
+		CONTACT_HIDDEN
+	};
+
 	int            state;         // 0x44
 	D3DVECTOR      prevPosition;  // 0x48
 	D3DVECTOR      position;      // 0x54

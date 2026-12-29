@@ -9,13 +9,13 @@ CCountdown, the "3, 2, 1, go" of a mission.
 
 // Address: 0x0010E120
 // Status: matching
-// Mode 0 loads the four sprites of "3, 2, 1, go" and tells the mission that the countdown runs;
-// 1 and 2 load a single word.
+// MODE_321GO loads the four sprites of "3, 2, 1, go" and tells the mission that the countdown runs;
+// the others load a single word.
 CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mode, UINT flags) : CActBase(lpParent, ActID, Flags) {
     this->flags = flags;
     this->mode = mode;
     this->unused_0x48 = 0;
-    if (mode == 0) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 1);
+    if (mode == MODE_321GO) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 1);
     this->position.x = g_spriteOrigins[1][0].x;
     this->position.y = g_spriteOrigins[1][0].y;
     this->position.z = g_spriteOrigins[1][0].z;
@@ -28,7 +28,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     }
     this->index = 0;
     switch (this->mode) {
-    case 2:
+    case MODE_OK:
         this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x68);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
@@ -38,7 +38,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
         this->animations[2] = NULL;
         this->animations[3] = NULL;
         break;
-    case 1:
+    case MODE_GO:
         this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x67);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
@@ -48,7 +48,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
         this->animations[2] = NULL;
         this->animations[3] = NULL;
         break;
-    case 0:
+    case MODE_321GO:
         this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x63);
         this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x64);
         this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x65);
@@ -79,7 +79,7 @@ void CCountdown::Exec0Default() {
             this->unused_0x7C[i] = 0;
             this->size[i] = 1.0f;
         }
-        if (this->mode != 0) this->state = STATE_SHOWS;
+        if (this->mode != MODE_321GO) this->state = STATE_SHOWS;
         else {
             this->state = STATE_WAITS_FOR_VOICE;
             playVoiceLine(1);
@@ -90,7 +90,7 @@ void CCountdown::Exec0Default() {
         this->state = STATE_SHOWS;
         this->counter++;
         switch (this->mode) {
-        case 0:
+        case MODE_321GO:
             if (this->counter == 240) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 0);
             this->alpha[this->index] += (1.0f / 60.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
@@ -110,8 +110,8 @@ void CCountdown::Exec0Default() {
             } while (i < this->index);
             break;
 
-        case 1:
-        case 2:
+        case MODE_GO:
+        case MODE_OK:
             this->alpha[this->index] += (1.0f / 30.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
             this->size[this->index] -= (1.0f / 30.0f);
@@ -125,7 +125,7 @@ void CCountdown::Exec0Default() {
     case STATE_SHOWS:
         this->counter++;
         switch (this->mode) {
-        case 0:
+        case MODE_321GO:
             if (this->counter == 240) g_lpActMan->SetGlobal(eGLOBAL_COUNTDOWN, 0);
             this->alpha[this->index] += (1.0f / 60.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
@@ -145,8 +145,8 @@ void CCountdown::Exec0Default() {
             } while (i < this->index);
             break;
 
-        case 1:
-        case 2:
+        case MODE_GO:
+        case MODE_OK:
             this->alpha[this->index] += (1.0f / 30.0f);
             if (this->alpha[this->index] >= 1.0f) this->alpha[this->index] = 1.0f;
             this->size[this->index] -= (1.0f / 30.0f);

@@ -134,7 +134,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 // As CPlacedEnemy's, with a tag and a collider of its own
 void CPlacedKigurumi::PlaceAtStart() {
 	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->target = this->startPosition;

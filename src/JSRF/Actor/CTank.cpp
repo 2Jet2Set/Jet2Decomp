@@ -314,9 +314,9 @@ CTank::CTank(CMissionObject * owner) {
 	ObjectGrindPathFile rail = { points, 2, 0 };
 	this->rail = g_collisionManager.MakeRail(&rail, -1);
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tags[0] = g_lpTagManager.AddTag(&g_tankLeftTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
-		this->tags[1] = g_lpTagManager.AddTag(&g_tankRightTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
-		this->tags[2] = g_lpTagManager.AddTag(&g_tankBodyTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
+		this->tags[0] = g_lpTagManager.AddTag(&g_tankLeftTag, -1, -1, TRUE, 0.3f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
+		this->tags[1] = g_lpTagManager.AddTag(&g_tankRightTag, -1, -1, TRUE, 0.3f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
+		this->tags[2] = g_lpTagManager.AddTag(&g_tankBodyTag, -1, -1, TRUE, 0.1f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tags[0], FALSE);
 		g_lpTagManager.SetTagActive(this->tags[1], FALSE);
 		g_lpTagManager.SetTagActive(this->tags[2], FALSE);

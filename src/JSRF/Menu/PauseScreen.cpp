@@ -24,7 +24,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	PauseVoiceLine(1);
 	this->state = STATE_NEW;
 	this->closed = 0;
-	this->choice = 0;
+	this->choice = CChoiceBox::CHOICE_YES;
 	g_lpActMan->SetGlobal(eGLOBAL_PAUSEMENUCLOSED, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_CHANGECHARACTER, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
@@ -505,7 +505,7 @@ void CPauseScreen::Exec0CoveredPause() {
 		break;
 	case STATE_ASKS:
 		if (this->closed) {
-			if (!this->choice) {
+			if (this->choice == CChoiceBox::CHOICE_YES) {
 				g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 1);
 				this->state = STATE_CLOSES;
 			} else {

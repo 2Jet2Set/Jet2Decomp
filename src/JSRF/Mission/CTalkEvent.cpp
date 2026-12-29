@@ -249,7 +249,7 @@ BOOL CTalkEvent::AdvanceLine() {
 			next = eMESSAGEWINDOW_BOTTOMCENTRED;
 		}
 		if (!(this->file->flags & TalkEventNode::FLAG_NO_SPEAKER_NAME) && this->mode >= 0) {
-			if (this->lineCharacters[this->line] != 0x2C) {
+			if (this->lineCharacters[this->line] != eSPEAKER_NOFACE) {
 				char buffer[0x100];
 				strcpy(buffer, "$n");
 				strcat(buffer, g_talkSpeakerNames[this->file->language][this->lineCharacters[this->line]]);

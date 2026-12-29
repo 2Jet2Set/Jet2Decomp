@@ -338,13 +338,13 @@ void CTumblingStageObjects::Exec1Default() {
 					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						float n = vNorm(&hit->otherVelocity);
 						if (n > 0.01f) {
-							if (*(int *)&hit->normal.x != 0xFFC00000) {
+							if (*(int *)&hit->normal.x != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.x = n * hit->normal.x * -2.0f;
 								if (this->objects[i].velocity.x >= 1.7f) {
 									this->objects[i].velocity.x = 1.7f;
 								}
 							}
-							if (*(int *)&hit->normal.y != 0xFFC00000) {
+							if (*(int *)&hit->normal.y != FLOAT_INDEFINITE) {
 								if (!(this->objects[i].data.flags & 0xC0000000)) {
 									this->objects[i].velocity.y = n * 0.5f;
 									this->objects[i].tiltsLeft = 2;
@@ -356,7 +356,7 @@ void CTumblingStageObjects::Exec1Default() {
 									this->objects[i].velocity.y = 1.5f;
 								}
 							}
-							if (*(int *)&hit->normal.z != 0xFFC00000) {
+							if (*(int *)&hit->normal.z != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.z = n * hit->normal.z * -2.0f;
 								if (this->objects[i].velocity.z >= 1.7f) {
 									this->objects[i].velocity.z = 1.7f;
@@ -441,13 +441,13 @@ void CTumblingStageObjects::Exec1Default() {
 						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 							float n = vNorm(&hit->otherVelocity);
 							if (n > 0.01f) {
-								if (*(int *)&hit->normal.x != 0xFFC00000) {
+								if (*(int *)&hit->normal.x != FLOAT_INDEFINITE) {
 									this->objects[i].velocity.x = n * hit->normal.x * -2.0f;
 									if (this->objects[i].velocity.x >= 1.7f) {
 										this->objects[i].velocity.x = 1.7f;
 									}
 								}
-								if (*(int *)&hit->normal.y != 0xFFC00000) {
+								if (*(int *)&hit->normal.y != FLOAT_INDEFINITE) {
 									if (!(this->objects[i].data.flags & 0xC0000000)) {
 										this->objects[i].velocity.y = n * 0.5f;
 										this->objects[i].tiltsLeft = 1;
@@ -459,7 +459,7 @@ void CTumblingStageObjects::Exec1Default() {
 										this->objects[i].velocity.y = 1.5f;
 									}
 								}
-								if (*(int *)&hit->normal.z != 0xFFC00000) {
+								if (*(int *)&hit->normal.z != FLOAT_INDEFINITE) {
 									this->objects[i].velocity.z = n * hit->normal.z * -2.0f;
 									if (this->objects[i].velocity.z >= 1.7f) {
 										this->objects[i].velocity.z = 1.7f;

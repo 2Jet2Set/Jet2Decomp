@@ -609,7 +609,7 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->handR.mask1 = 1 << eCOLLIDERTYPE_SLAM;
 	this->handR.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->handR.results = NULL;
-	this->tag = g_lpTagManager.AddTag(&g_akumuTag, -1, -1, 1, 7.0f, 2, owner->m_ActID, -1);
+	this->tag = g_lpTagManager.AddTag(&g_akumuTag, -1, -1, 1, 7.0f, eTAGTARGET_BOSS, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, 0);
 	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, 0, -1, -1);
 	this->releasePoint = 0;

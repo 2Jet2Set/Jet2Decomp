@@ -183,31 +183,31 @@ void ReleaseEffects(int id) {
 
 // Address: 0x000370A0
 // Status: matching
-// Reads the effect files one step per call: the shared effect file 6 (or 25
+// Reads the effect files one step per call: the players' effect file (or ptcl00
 // for the id 5), then the file of the id, then the common sound effect file.
 BOOL FileManager::readEffect() {
 	switch (this->effectState) {
 	case eREADEFFECTPROGRESS_READCOMMONDAT:
-		if (g_effectFileStates[6].loaded) goto loaded6;
+		if (g_effectFileStates[eEFFECTFILE_PLY].loaded) goto loaded6;
 		{
-			int file = this->effectId == 5 ? 25 : 6;
+			int file = this->effectId == 5 ? eEFFECTFILE_00 : eEFFECTFILE_PLY;
 			if (this->BeginReadFromPath(EffectFilePath(file, 0), (void **)&this->effectFileBuf))
 				this->effectState = eREADEFFECTPROGRESS_PARSECOMMONDAT;
 		}
 		break;
 	case eREADEFFECTPROGRESS_PARSECOMMONDAT:
-		if (this->FinishRead()) { LoadEffects(6, &this->effectFileBuf); this->effectState = eREADEFFECTPROGRESS_READCOMMONBIN; }
+		if (this->FinishRead()) { LoadEffects(eEFFECTFILE_PLY, &this->effectFileBuf); this->effectState = eREADEFFECTPROGRESS_READCOMMONBIN; }
 		break;
 	case eREADEFFECTPROGRESS_READCOMMONBIN:
-		if (g_effectPaths[6][1] != 0) {
-			int file = this->effectId == 5 ? 25 : 6;
+		if (g_effectPaths[eEFFECTFILE_PLY][1] != 0) {
+			int file = this->effectId == 5 ? eEFFECTFILE_00 : eEFFECTFILE_PLY;
 			if (this->BeginReadFromPath(EffectFilePath(file, 1), (void **)&this->effectFileBuf))
 				this->effectState = eREADEFFECTPROGRESS_PARSECOMMONBIN;
 		}
 		break;
 	case eREADEFFECTPROGRESS_PARSECOMMONBIN:
 		if (this->FinishRead()) {
-			RetainEffectBin(6, &this->effectFileBuf);
+			RetainEffectBin(eEFFECTFILE_PLY, &this->effectFileBuf);
 		loaded6:
 			this->effectState = eREADEFFECTPROGRESS_READDAT;
 		}
@@ -259,7 +259,7 @@ void FileManager::freeEffect(UINT id) {
 	if (g_effectFileStates[this->effectId].loaded) {
 		ReleaseWavInfo(eSFXFILE_SE_STG01_2);
 		ReleaseEffects(id);
-		ReleaseEffects(6);
+		ReleaseEffects(eEFFECTFILE_PLY);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) effects->waitingForFile = 1;
 	}

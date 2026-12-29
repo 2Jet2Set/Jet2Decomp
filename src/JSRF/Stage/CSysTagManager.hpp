@@ -73,6 +73,13 @@ struct TagData {
 
 // A tag as CSysTagManager keeps it. Behind it stand its marks, as in the mission file and as they are now,
 // and the copies of the optional blocks of its TagData.
+// What a tag is on, by which the gauge of its stamina picks its model
+enum eTAGTARGET {
+	eTAGTARGET_STAGE, // or a player's back
+	eTAGTARGET_ENEMY, // a manikin and a switch too
+	eTAGTARGET_BOSS
+};
+
 // What the three bits of a mark hold when it has no player or gang
 enum eMARK {
 	eMARK_UNPAINTED = 7
@@ -96,7 +103,7 @@ struct CSysTagManagerChild {
 	BOOL                     excludeFromTagProgress; // 0xC4
 	float                    stamina;                // frames of spraying left
 	float                    maxStamina;             // what it began with
-	DWORD                    targetKind;             // 0 the stage or a player, 1 an enemy, a manikin or a switch, 2 a boss
+	DWORD                    targetKind;             // eTAGTARGET
 	D3DVECTOR                position;
 	DWORD                    team;                   // of who carries it, -1 for none
 	DWORD                    isGraffitiStop;         // a graffiti stop, which has an effect once it is finished
@@ -144,7 +151,7 @@ struct CSysTagManager {
 	void ClearQueries();
 	void RunQueries();
 	void TransformTag(CSysTagManagerChild * tag);
-	UINT AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team);
+	UINT AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD targetKind, DWORD ownerActID, DWORD team);
 	void RemoveTag(UINT id);
 	void RefreshTag(UINT id);
 	void SetTagActive(UINT id, BOOL active);

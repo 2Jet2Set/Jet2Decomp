@@ -63,7 +63,7 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, eTAGTARGET_ENEMY, owner->m_ActID, -1);
 		this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);
 	} else {
 		this->tag = -1;

@@ -102,7 +102,7 @@ void CMissionOverlay::DrawListDefault(unsigned pass) {
 void CMissionOverlay::ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3) {
 	switch (Type) {
 	case eOVERLAY_COUNTDOWN:
-		new CCountdown(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, 0);
+		new CCountdown(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, CCountdown::MODE_321GO, 0);
 		break;
 	case eOVERLAY_CHARACTERSELECT:
 		new CCharacterSelectOverlay(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2);

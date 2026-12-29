@@ -104,7 +104,7 @@ void CCharacterSelectOverlay::Exec0Default() {
 		break;
 	case STATE_CANCEL_FADES:
 		if (IsFadeOver()) {
-			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 2);
+			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, eCHARACTERSELECTRESULT_CANCELLED);
 			this->state = STATE_ENDS;
 		}
 		break;
@@ -413,7 +413,7 @@ void CCharacterSelectOverlay::InitCells() {
 void CCharacterSelectOverlay::ConfirmCharacter() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_portraitCharIds[this->cells[this->cursor].id]);
-		g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, eCHARACTERSELECTRESULT_CONFIRMED);
 		this->state = STATE_ENDS;
 	}
 }

@@ -130,11 +130,11 @@ void CRoboBase::PlaceRails(CModel * model) {
 // Status: matching
 // Registers the tags on the robo for the player to paint: four for kind 0, three for the other.
 void CRoboBase::RegisterTags(UINT actId) {
-	this->tags[0] = g_lpTagManager.AddTag(&g_roboTagMiddle, -1, -1, TRUE, 0.3f, 2, actId, -1);
-	this->tags[1] = g_lpTagManager.AddTag(&g_roboTagPosX, -1, -1, TRUE, 0.3f, 2, actId, -1);
-	this->tags[2] = g_lpTagManager.AddTag(&g_roboTagNegX, -1, -1, TRUE, 0.3f, 2, actId, -1);
+	this->tags[0] = g_lpTagManager.AddTag(&g_roboTagMiddle, -1, -1, TRUE, 0.3f, eTAGTARGET_BOSS, actId, -1);
+	this->tags[1] = g_lpTagManager.AddTag(&g_roboTagPosX, -1, -1, TRUE, 0.3f, eTAGTARGET_BOSS, actId, -1);
+	this->tags[2] = g_lpTagManager.AddTag(&g_roboTagNegX, -1, -1, TRUE, 0.3f, eTAGTARGET_BOSS, actId, -1);
 	if (this->roboKind == 0) {
-		this->tags[3] = g_lpTagManager.AddTag(&g_roboTagBottom, -1, -1, TRUE, 2.0f, 2, actId, -1);
+		this->tags[3] = g_lpTagManager.AddTag(&g_roboTagBottom, -1, -1, TRUE, 2.0f, eTAGTARGET_BOSS, actId, -1);
 	} else {
 		this->tags[3] = -1;
 	}

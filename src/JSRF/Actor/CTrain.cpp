@@ -590,10 +590,10 @@ CTrain::CTrain(CMissionObject * owner) {
 		this->queries[i + 2].results = NULL;
 	}
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
-	this->tags[0] = g_lpTagManager.AddTag(&g_leftTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[1] = g_lpTagManager.AddTag(&g_rightTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[2] = g_lpTagManager.AddTag(&g_leftTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[3] = g_lpTagManager.AddTag(&g_rightTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
+	this->tags[0] = g_lpTagManager.AddTag(&g_leftTag, -1, -1, TRUE, 2.5f, eTAGTARGET_BOSS, owner->m_ActID, -1);
+	this->tags[1] = g_lpTagManager.AddTag(&g_rightTag, -1, -1, TRUE, 2.5f, eTAGTARGET_BOSS, owner->m_ActID, -1);
+	this->tags[2] = g_lpTagManager.AddTag(&g_leftTag2, -1, -1, TRUE, 2.5f, eTAGTARGET_BOSS, owner->m_ActID, -1);
+	this->tags[3] = g_lpTagManager.AddTag(&g_rightTag2, -1, -1, TRUE, 2.5f, eTAGTARGET_BOSS, owner->m_ActID, -1);
 	memset(this->tagFractions, 0, sizeof(this->tagFractions));
 	memset(this->tagOffsets, 0, sizeof(this->tagOffsets));
 	memset(this->lastTagFractions, 0, sizeof(this->lastTagFractions));

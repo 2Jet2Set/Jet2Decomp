@@ -64,7 +64,7 @@ inline void CMissionEndLabel::Exec0Event() {
 
 // Address: 0x0010F670
 // Status: matching
-// Draws the return and the restart icon, the one under the cursor of the menu (0 return, 1 restart) tinted by the
+// Draws the return and the restart icon, the one under the cursor of the menu tinted by the
 // timer, and its text below. The test runs (mission kinds 9 to 12) have a text of their own for entry 0.
 void CMissionEndLabel::DrawListDefault(unsigned phase) {
 	CMissionEndMenu * owner = (CMissionEndMenu *)this->getParentAction();
@@ -79,27 +79,27 @@ void CMissionEndLabel::DrawListDefault(unsigned phase) {
 			this->noiseBottom->Draw(NULL, 0.0f);
 		}
 		if (this->returnIcon != NULL) {
-			if (owner->cursor == 0) {
+			if (owner->cursor == CMissionEndMenu::ENTRY_RETURN) {
 				this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
 			}
 			this->returnIcon->Draw(NULL, 0.0f);
-			if (owner->cursor == 0) {
+			if (owner->cursor == CMissionEndMenu::ENTRY_RETURN) {
 				this->returnIcon->SetPartColour(0xFFFFFFFF);
 			}
 		}
 		if (this->restartIcon != NULL) {
-			if (owner->cursor == 1) {
+			if (owner->cursor == CMissionEndMenu::ENTRY_RESTART) {
 				this->restartIcon->SetPartColour(alpha | 0xFFFFFF00);
 			}
 			this->restartIcon->Draw(NULL, 0.0f);
-			if (owner->cursor == 1) {
+			if (owner->cursor == CMissionEndMenu::ENTRY_RESTART) {
 				this->restartIcon->SetPartColour(0xFFFFFFFF);
 			}
 		}
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		if (this->missionKind >= eMISSIONTYPE_JETGRAFFITI && this->missionKind <= eMISSIONTYPE_JETFLAG) {
-			if (owner->cursor == 0) {
+			if (owner->cursor == CMissionEndMenu::ENTRY_RETURN) {
 				float width = TextStringWidth(0.8f, g_missionEndTexts[g_Language.Get()][2]);
 				drawText(580.0f - width, 410.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_missionEndTexts[g_Language.Get()][2]);
 			} else {

@@ -63,7 +63,7 @@ CTitleScreen::CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->menuCursor = 0;
 	this->unused_0x58 = 0;
 	this->animFrame = 0;
-	this->lastDirection = 0;
+	this->lastDirection = DIRECTION_NONE;
 	this->directionFrames = 0;
 	this->menuFrames = 0;
 	this->chosen = 0;
@@ -229,7 +229,7 @@ void CTitleScreen::RunTitleMenu() {
 			this->state = STATE_DELETE_DEMO;
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareHandleTitleMenuSelection);
 			g_lpActMan->SetGlobal(eGLOBAL_TITLEMENUSELECTION, this->menuCursor);
-			this->lastDirection = 0;
+			this->lastDirection = DIRECTION_NONE;
 			SetFadeEndColour(0xFF000000, 1.0f / 60.0f);
 			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->chosen = 1;
@@ -241,12 +241,12 @@ void CTitleScreen::RunTitleMenu() {
 				this->stateFrames = 0;
 				this->animFrame = (float)(*this->motions)->frames - 1.0f;
 			}
-			this->lastDirection = 0;
+			this->lastDirection = DIRECTION_NONE;
 		}
 		return;
 	}
 	if (down) {
-		if (this->lastDirection != 2 || ++this->directionFrames > 10) {
+		if (this->lastDirection != DIRECTION_DOWN || ++this->directionFrames > 10) {
 			this->menuCursor++;
 			if (this->menuCursor >= 3) {
 				this->menuCursor = 0;
@@ -255,12 +255,12 @@ void CTitleScreen::RunTitleMenu() {
 				this->menuCursor = 2;
 			}
 			this->stateFrames = 0;
-			this->lastDirection = 2;
+			this->lastDirection = DIRECTION_DOWN;
 			this->directionFrames = 0;
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}
 	} else {
-		if (this->lastDirection != 1 || ++this->directionFrames > 10) {
+		if (this->lastDirection != DIRECTION_UP || ++this->directionFrames > 10) {
 			this->menuCursor--;
 			if (this->menuCursor < 0) {
 				this->menuCursor = 2;
@@ -269,7 +269,7 @@ void CTitleScreen::RunTitleMenu() {
 				this->menuCursor = 0;
 			}
 			this->stateFrames = 0;
-			this->lastDirection = 1;
+			this->lastDirection = DIRECTION_UP;
 			this->directionFrames = 0;
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 		}

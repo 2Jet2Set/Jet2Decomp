@@ -21,19 +21,24 @@ extern char * whichIsChosen[5];
 
 struct CChoiceBox : CActBase {
 	enum {
+		CHOICE_YES,
+		CHOICE_NO   // also with B or back
+	};
+
+	enum {
 		STATE_NEW,
 		STATE_ASKS,
 		STATE_PAD_MISSING
 	};
 
 	UINT                unusedArgument;
-	CModel *          firstChoice;         // with the first choice lit
-	CModel *          secondChoice;         // with the second
+	CModel *          firstChoice;         // yes, lit when chosen
+	CModel *          secondChoice;         // no
 	CModel *          frame;
 	BYTE                pad_0x54[8];
 	float               alpha;          // 0x5C, 0 to 1
 	int *               done;       // is set to 1 when the box closes
-	int *               choice;         // 0x64, is set to 0 or 1
+	int *               choice;         // 0x64, is set to a CHOICE_
 	D3DVECTOR           position;       // 0x68
 	BYTE                pad_0x74[8];
 	int                 state;

@@ -1180,7 +1180,7 @@ struct CPlayer : CPlayerBase {
 	CSysRacePathManagerMember * racePathMember; // 0x101C
 	int       onExcludedTag; // 0x1020
 	D3DVECTOR excludedTagPoint; // 0x1024
-	int       lastTagKind;     // 0x1030
+	int       lastTagKind;     // 0x1030, eTAGTARGET
 	float      lastTagStamina;       // 0x1034
 	float      lastTagStaminaMax;       // 0x1038
 	int       hasBackTag; // 0x103C

@@ -212,7 +212,7 @@ CKigurumi::CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
 	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_kigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_kigurumiTag, -1, -1, TRUE, 1.0f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->flags |= eMEMBERFLAG_ARMOURED;
 	}

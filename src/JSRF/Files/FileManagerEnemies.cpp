@@ -363,7 +363,7 @@ BOOL FileManager::readEnemy() {
 				record->models[i]->partTextures = NULL;
 			}
 		}
-		if (this->enemyReader.enemyId == 12) {
+		if (this->enemyReader.enemyId == eENEMY_ROBO) {
 			this->SetHorizontalNormals();
 		}
 		record->present = TRUE;

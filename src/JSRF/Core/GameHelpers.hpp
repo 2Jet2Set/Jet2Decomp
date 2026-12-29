@@ -11,6 +11,9 @@ Helpers for volumes, angles and values that go to a target in steps.
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
 
+// The bits of the float that 0 / 0 gives, which the C library prints as -1.#IND
+#define FLOAT_INDEFINITE 0xFFC00000
+
 // Angles have 0x10000 to a turn
 int xyToAngle(float x, float y);
 int AngleDiff(int a, int b);

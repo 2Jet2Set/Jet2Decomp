@@ -12,6 +12,12 @@ entries.
 
 // The title screen (vtable 0x001CCEF8), a state machine
 struct CTitleScreen : CActBase {
+	enum {
+		DIRECTION_NONE,
+		DIRECTION_UP,
+		DIRECTION_DOWN
+	};
+
 	// The entries of g_titleStateExecs and g_titleStateDraws
 	enum {
 		STATE_WAIT_ONE_SECOND,
@@ -33,7 +39,7 @@ struct CTitleScreen : CActBase {
 	float             unused_0x58;
 	float             animFrame;  // of the animation
 	float             fadeStep;  // of the alphaOverride of a model
-	UINT              lastDirection;  // 1 up, 2 down
+	UINT              lastDirection;  // DIRECTION_
 	UINT              directionFrames;  // frames since that press
 	UINT              menuFrames;
 	BOOL              chosen;  // an entry was chosen

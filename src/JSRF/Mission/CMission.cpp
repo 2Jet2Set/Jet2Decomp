@@ -29,6 +29,7 @@ The order of the definitions, and which helpers are inline, decide the order of 
 #include "../Sound/CStageSoundQueue.hpp"
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
 #include "../Menu/MissionStartWindow.hpp"
+#include "../Menu/CMissionEndMenu.hpp"
 #include "../Menu/CharacterGridMenu.hpp"  // MenuVertex
 #include "CGizaModel.hpp"
 #include "../Event/CFadeManager.hpp"
@@ -293,10 +294,10 @@ void CMission::WaitGameOverChoice() {
 				g_SaveData.WriteStateFlags(currentBlockingCmd->header.writes.flags,
 					currentBlockingCmd->header.writes.count);
 				switch (choice) {
-				case 1:
+				case CMissionEndMenu::ENTRY_RESTART:
 					nextState = STATE_RESTART_MISSION;
 					break;
-				case 0:
+				case CMissionEndMenu::ENTRY_RETURN:
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareTitle);
 					nextState = STATE_START_QUIT_EXIT;
 					break;
@@ -3238,11 +3239,11 @@ int CMission::startBlockingCall() {
 			case CMD_SHOWROBOYMENU:
 				currentBlockingCmd = calls + i;
 				return calls[i].header.opcode;
-			// once the character select is closed; 2 leaves it without a choice
+			// once the character select is closed
 			case CMD_ENDCHARSELECT: {
 				DWORD answer = g_lpActMan->GetGlobal(eGLOBAL_CHARACTERSELECTRESULT);
 				if (answer != 0) {
-					if (answer == 2) {
+					if (answer == eCHARACTERSELECTRESULT_CANCELLED) {
 						if (idDigits34 == eMISSIONNO_CONTINUE) {
 							g_lpActMan->setCoveredPauseNextFrame(FALSE);
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTDIRECTORSWITCHERFUNC2, eSEQUENCE_PrepareHandleTitleMenuSelection);
@@ -6966,7 +6967,7 @@ void CSelectedCharCamera::DrawListDefault(unsigned phase) {
 // Status: matching
 CCanThrow::CCanThrow(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVECTOR * pos, int * rotation)
 	: CActBase(lpParent, ActID, (eACTFLAG)Flags) {
-	state = 0;
+	state = STATE_BEGIN;
 	this->pos = pos;
 	this->rotation = rotation;
 	childActID = eACTID_NOTINDEXED;
@@ -6984,12 +6985,12 @@ CCanThrow::~CCanThrow() {
 // The player throws the can: the wind-up, the throw, the end.
 void CCanThrow::Exec0Event() {
 	switch (state) {
-	case 0:
+	case STATE_BEGIN:
 		standIn->PlayAnimation(ePLAYERANIMATION_CANWINDUP);
 		standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHANDCAN);
 		new CCanThrowCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
 		break;
-	case 1:
+	case STATE_WINDUP:
 		if (standIn->IsAnimationDone()) {
 			childActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONCHILD_MIN, eACTID_MISSIONCHILD_MAX);
 			D3DVECTOR position;
@@ -7019,7 +7020,7 @@ void CCanThrow::Exec0Event() {
 		}
 		standIn->PlayAnimation(ePLAYERANIMATION_CANWINDUP);
 		return;
-	case 2:
+	case STATE_THROW:
 		if (standIn->IsAnimationDone()) {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);
@@ -7260,7 +7261,7 @@ void CCanFlightCamera::DrawListEvent(unsigned phase) {
 // Makes the new character at pos and a can that comes down from 52.8 units above.
 CCanCatch::CCanCatch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * pos, int * rotation)
 	: CActBase(lpParent, ActID, Flags) {
-	state = 0;
+	state = STATE_BEGIN;
 	this->pos = pos;
 	this->rotation = rotation;
 	childActID = eACTID_NOTINDEXED;
@@ -7289,13 +7290,13 @@ CCanCatch::~CCanCatch() {
 // The player waits for the can, catches it and ends.
 void CCanCatch::Exec0Event() {
 	switch (state) {
-	case 0:
+	case STATE_BEGIN:
 		standIn->PlayAnimation(ePLAYERANIMATION_CANWAIT);
 		standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHAND);
 		new CCanCatchCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
 		state++;
 		break;
-	case 1:
+	case STATE_WAIT_FOR_CAN:
 		if (g_lpActMan->GetAction(childActID) == NULL) {
 			standIn->PlayAnimation(ePLAYERANIMATION_CANCATCH);
 			standIn->SetPartModels(ePLAYERMODEL_FACE, ePLAYERMODEL_LEFTHAND, ePLAYERMODEL_RIGHTHANDCAN);
@@ -7304,7 +7305,7 @@ void CCanCatch::Exec0Event() {
 			standIn->PlayAnimation(ePLAYERANIMATION_CANWAIT);
 		}
 		break;
-	case 2:
+	case STATE_CATCH:
 		if (standIn->IsAnimationDone()) {
 			SetDelete(this);
 			SetDeleteChild(m_lpChild);

@@ -9,6 +9,12 @@ CMessageWindowManager, which keeps the message windows (0 to 5) and the transmis
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 
+// Two of the characters that speak (iconCharacter), by the places of their names in g_talkSpeakerNames
+enum eSPEAKER {
+	eSPEAKER_DJK    = 19,
+	eSPEAKER_NOFACE = 44  // its name says that no face is shown
+};
+
 // What a message window (CMessageWindow) is asked to say while the previous one still ends
 struct PendingMessage {
 	int         iconCharacter;    // 0xDC

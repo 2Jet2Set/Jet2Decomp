@@ -199,11 +199,11 @@ UINT CMessageWindowManager::WindowState(int kind) {
 // Shows a clip of the transmission table; three clip numbers are redirected.
 void playProfKClip(UINT clipID, UINT character, UINT flagsLeft) {
 	BOOL notInStory = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER) >= 0x14;
-	if (clipID == 0xA6) {
+	if (clipID == ePROFKCLIP_GOTFLAG) {
 		clipID = 0x5E;
-	} else if (clipID == 0xA7) {
+	} else if (clipID == ePROFKCLIP_GOTBALL) {
 		clipID = 0x5F;
-	} else if (clipID == 0xAC) {
+	} else if (clipID == ePROFKCLIP_BALLHITSGROUND) {
 		clipID = 0x60;
 	}
 	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);

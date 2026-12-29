@@ -197,7 +197,7 @@ CKeikan::CKeikan(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
 	if (lpParent->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_keikanTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_keikanTag, -1, -1, TRUE, 0.1f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->point = g_pointRegistry.AddPoint(ePOINTTYPE_ENEMY, FALSE, -1, -1);

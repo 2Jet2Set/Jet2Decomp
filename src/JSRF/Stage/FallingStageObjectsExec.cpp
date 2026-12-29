@@ -317,19 +317,19 @@ void CFallingStageObjects::Exec1Default() {
 					while (hit != NULL) {
 						if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 							float n = vNorm(&hit->otherVelocity);
-							if (*(int *)&hit->normal.x != 0xFFC00000) {
+							if (*(int *)&hit->normal.x != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.x = n * hit->normal.x * -2.5f;
 								if (this->objects[i].velocity.x >= 1.7f) {
 									this->objects[i].velocity.x = 1.7f;
 								}
 							}
-							if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != 0xFFC00000) {
+							if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.y = n;
 								if (this->objects[i].velocity.y >= 2.0f) {
 									this->objects[i].velocity.y = 2.0f;
 								}
 							}
-							if (*(int *)&hit->normal.z != 0xFFC00000) {
+							if (*(int *)&hit->normal.z != FLOAT_INDEFINITE) {
 								this->objects[i].velocity.z = n * hit->normal.z * -2.5f;
 								if (this->objects[i].velocity.z >= 1.7f) {
 									this->objects[i].velocity.z = 1.7f;
@@ -350,19 +350,19 @@ void CFallingStageObjects::Exec1Default() {
 				while (hit != NULL) {
 					if (hit->otherType == eCOLLIDERTYPE_PLAYER || hit->otherType == eCOLLIDERTYPE_ENEMY) {
 						float n = vNorm(&hit->otherVelocity) * 0.7f;
-						if (*(int *)&hit->normal.x != 0xFFC00000) {
+						if (*(int *)&hit->normal.x != FLOAT_INDEFINITE) {
 							this->objects[i].velocity.x -= n * hit->normal.x + n * hit->normal.x;
 							if (this->objects[i].velocity.x >= 1.7f) {
 								this->objects[i].velocity.x = 1.7f;
 							}
 						}
-						if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != 0xFFC00000) {
+						if (!(this->objects[i].data.flags & RECORD_NO_LIFT) && *(int *)&hit->normal.y != FLOAT_INDEFINITE) {
 							this->objects[i].velocity.y = n;
 							if (this->objects[i].velocity.y >= 2.0f) {
 								this->objects[i].velocity.y = 2.0f;
 							}
 						}
-						if (*(int *)&hit->normal.z != 0xFFC00000) {
+						if (*(int *)&hit->normal.z != FLOAT_INDEFINITE) {
 							this->objects[i].velocity.z -= n * hit->normal.z + n * hit->normal.z;
 							if (this->objects[i].velocity.z >= 1.7f) {
 								this->objects[i].velocity.z = 1.7f;

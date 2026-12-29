@@ -311,7 +311,7 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 void CPlacedEnemy::PlaceAtStart() {
 	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
-		this->tag = g_lpTagManager.AddTag(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, eTAGTARGET_ENEMY, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->target = this->startPosition;

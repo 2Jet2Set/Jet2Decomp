@@ -22,16 +22,16 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	menu->CreatePictureBackgroundQuads();
 	menu->CreatePreviewQuads();
 	g_lpActMan->SetGlobal(eGLOBAL_TAGSCANDONE, 1);
-	menu->tags[0].selected[0] = g_SaveData.GetSelectedTag(0, eTAGTYPE_SS, FALSE);
-	menu->tags[0].selected[1] = g_SaveData.GetSelectedTag(0, eTAGTYPE_S, FALSE);
-	menu->tags[0].selected[2] = g_SaveData.GetSelectedTag(0, eTAGTYPE_M, FALSE);
-	menu->tags[0].selected[3] = g_SaveData.GetSelectedTag(0, eTAGTYPE_L, FALSE);
-	menu->tags[0].selected[4] = g_SaveData.GetSelectedTag(0, eTAGTYPE_XL, FALSE);
-	menu->tags[0].custom[0] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_SS, FALSE);
-	menu->tags[0].custom[1] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_S, FALSE);
-	menu->tags[0].custom[2] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_M, FALSE);
-	menu->tags[0].custom[3] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_L, FALSE);
-	menu->tags[0].custom[4] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_XL, FALSE);
+	menu->tags[0].selected[eTAGTYPE_SS] = g_SaveData.GetSelectedTag(0, eTAGTYPE_SS, FALSE);
+	menu->tags[0].selected[eTAGTYPE_S] = g_SaveData.GetSelectedTag(0, eTAGTYPE_S, FALSE);
+	menu->tags[0].selected[eTAGTYPE_M] = g_SaveData.GetSelectedTag(0, eTAGTYPE_M, FALSE);
+	menu->tags[0].selected[eTAGTYPE_L] = g_SaveData.GetSelectedTag(0, eTAGTYPE_L, FALSE);
+	menu->tags[0].selected[eTAGTYPE_XL] = g_SaveData.GetSelectedTag(0, eTAGTYPE_XL, FALSE);
+	menu->tags[0].custom[eTAGTYPE_SS] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_SS, FALSE);
+	menu->tags[0].custom[eTAGTYPE_S] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_S, FALSE);
+	menu->tags[0].custom[eTAGTYPE_M] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_M, FALSE);
+	menu->tags[0].custom[eTAGTYPE_L] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_L, FALSE);
+	menu->tags[0].custom[eTAGTYPE_XL] = g_SaveData.GetCustomTagSelected(0, eTAGTYPE_XL, FALSE);
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 5; j++) {
 			this->tags[i].selected[j] = menu->tags[i].selected[j];

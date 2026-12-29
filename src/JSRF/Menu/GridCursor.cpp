@@ -302,7 +302,7 @@ void CGridCursor::CancelSelection() {
 	other->padLent = FALSE;
 	other->picked = FALSE;
 	otherMenu->SetPlayerPick(other->player, other->cell, 0);
-	other->state = 4;
+	other->state = STATE_TAKEN_OVER;
 	this->lender = -1;
 	this->active = FALSE;
 	playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);

@@ -303,13 +303,13 @@ void CPlayer::TakePickups() {
 					}
 					this->vsItemPicture = 0;
 				}
-				if (contact->otherSubtype == 0 && this->movementState == MOVESTATE_SKATE) {
+				if (contact->otherSubtype == CBall::CONTACT_LOOSE && this->movementState == MOVESTATE_SKATE) {
 					this->requestedAnimation = ePLAYERANIMATION_TAKEBALL;
 					this->animationLocked = 1;
 					*carry = ePLAYERMOTION_CARRYBALL;
 					this->carryFrame = 0.0f;
 				} else {
-					if (contact->otherSubtype == 1) {
+					if (contact->otherSubtype == CBall::CONTACT_PASSED) {
 						this->passedBall = TRUE;
 					}
 					switch (this->ContactSide((ColliderResult *)contact)) {

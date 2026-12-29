@@ -34,7 +34,7 @@ inline CSysTagManager::~CSysTagManager() {
 // Address: 0x0003EE90
 // Status: matching
 // Copies a tag's record with room for its marks, adds the tag to the lists and returns its id.
-UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team) {
+UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD targetKind, DWORD ownerActID, DWORD team) {
 	UINT size = binData->markCount * (sizeof(TagMarkSource) + sizeof(TagMark)) + sizeof(CSysTagManagerChild);
 	if (binData->pointsAndNormal != NULL) {
 		size += sizeof(TagPointBlock) * 2;
@@ -85,7 +85,7 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 	tag->type = copy->type;
 	tag->excludeFromTagProgress = excludeFromTagProgress;
 	tag->stamina = gStamina * 60.0f;
-	tag->targetKind = kind;
+	tag->targetKind = targetKind;
 	tag->maxStamina = gStamina * 60.0f;
 	tag->team = team;
 	tag->ownerActID = ownerActID;
@@ -407,7 +407,7 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	this->tagIndex = tagIndex;
 	this->binData = binData;
 	this->mode = MODE_OFF;
-	this->managerTagId = g_lpTagManager.AddTag(binData, stageID, tagIndex, 0, 0.0f, 0, -1, -1);
+	this->managerTagId = g_lpTagManager.AddTag(binData, stageID, tagIndex, 0, 0.0f, eTAGTARGET_STAGE, -1, -1);
 	this->statePlayer = g_SaveData.GetTagState(this->stageID, this->tagIndex, 0);
 	this->stateRival = g_SaveData.GetTagState(this->stageID, this->tagIndex, 1);
 	this->regionHandle = g_stageRegions.FindRegion(&binData->position, -1);

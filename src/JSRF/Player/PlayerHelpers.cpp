@@ -218,10 +218,10 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 		this->backTag->graffitiStopVolume = NULL;
 		this->backTag->matrix = NULL;
 		if (this->stats->gStamina > 0.0f) {
-			this->backTagId = g_lpTagManager.AddTag(this->backTag, (UINT)-1, (UINT)-1, TRUE, this->stats->gStamina, 0, this->m_ActID, this->team);
+			this->backTagId = g_lpTagManager.AddTag(this->backTag, (UINT)-1, (UINT)-1, TRUE, this->stats->gStamina, eTAGTARGET_STAGE, this->m_ActID, this->team);
 			this->gStamina = this->stats->gStamina;
 		} else {
-			this->backTagId = g_lpTagManager.AddTag(this->backTag, (UINT)-1, (UINT)-1, TRUE, 5.0f, 0, this->m_ActID, this->team);
+			this->backTagId = g_lpTagManager.AddTag(this->backTag, (UINT)-1, (UINT)-1, TRUE, 5.0f, eTAGTARGET_STAGE, this->m_ActID, this->team);
 			this->gStamina = 5.0f;
 		}
 	} else {

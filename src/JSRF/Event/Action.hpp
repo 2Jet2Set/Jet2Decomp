@@ -451,7 +451,7 @@ enum eGLOBAL {
 	eGLOBAL_SELECTEDCHARID                 = 428, // in the pause menu; in the character select the cursor's cell
 	eGLOBAL_CHARACTERLOADING               = 429,
 	eGLOBAL_CHANGECHARACTER                = 430,
-	eGLOBAL_CHARACTERSELECTRESULT          = 431, // 1 confirmed, 2 cancelled
+	eGLOBAL_CHARACTERSELECTRESULT          = 431, // eCHARACTERSELECTRESULT
 	eGLOBAL_CHARACTERSELECTCANCEL          = 432, // whether it may be cancelled
 	eGLOBAL_GAMELOADED                     = 433,
 	eGLOBAL_SAVELOADERR                    = 434,

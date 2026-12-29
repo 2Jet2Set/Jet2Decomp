@@ -12,6 +12,12 @@ shrink while they fade in. It runs only in the default state and the uncovered p
 
 struct CCountdown : CActBase {
 	enum {
+		MODE_321GO, // the countdown of the mission
+		MODE_GO,    // "GO!" alone
+		MODE_OK     // "OK!"
+	};
+
+	enum {
 		FLAG_TELLS_WINDOW = 1 << 31 // when it ends
 	};
 
@@ -27,8 +33,8 @@ struct CCountdown : CActBase {
 	int                flags;          // 0x44
 	DWORD              unused_0x48;
 	D3DVECTOR          position;       // 0x4C
-	UINT               mode;           // 0x58, 0: the countdown of the mission, 1 and 2: a single word
-	CModel *   sprites[4];       // 0x5C, 3, 2, 1, go in mode 0, else the word
+	UINT               mode;           // 0x58, MODE_
+	CModel *   sprites[4];       // 0x5C, 3, 2, 1, go, or the word alone
 	Motion *   animations[4];  // 0x6C
 	DWORD              unused_0x7C[4];
 	float              alpha[4];       // 0x8C, how visible each sprite is

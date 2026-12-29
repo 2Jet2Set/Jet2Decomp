@@ -1484,7 +1484,7 @@ void CParticleSystem::Exec0Default() {
 	if (!FileCheck(eFILETYPE_EFFECT, ((CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER))->effectFile)) {
 		return;
 	}
-	if (!FileCheck(eFILETYPE_EFFECT, 6)) {
+	if (!FileCheck(eFILETYPE_EFFECT, eEFFECTFILE_PLY)) {
 		return;
 	}
 	if (this->state == STATE_NEW) {

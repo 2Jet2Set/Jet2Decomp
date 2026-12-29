@@ -250,8 +250,8 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 // Address: 0x001192E0
 // Status: matching
 // Plays a sound and returns its handle. -1 when it is not to be heard: in a demo, a menu or the character
-// select by its flags, or too far away. 0 when the bank has no such sound. The sounds 3 and 4 of bank 10 take
-// one of g_bank10AltSoundIds that is free, so that each player has one.
+// select by its flags, or too far away. 0 when the bank has no such sound. The players' loops of a grind and
+// of a slide take one of g_bank10AltSoundIds that is free, so that each player has one.
 int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	CActBase * playDemo = g_lpActMan->GetAction(eACTID_PLAYDEMO);
 	CActBase * charSelect = g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
@@ -276,7 +276,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 			return -1;
 		}
 	}
-	if (bank == 10 && (soundID == 3 || soundID == 4)) {
+	if (bank == eSFXFILE_P_CMN && (soundID == ePLAYERSOUND_GRINDLOOP || soundID == ePLAYERSOUND_SLIDELOOP)) {
 		int players = 1;
 		for (eACTID id = eACTID_PLAYERINPUT_MIN; id <= eACTID_PLAYERINPUT_MAX; id = (eACTID)(id + 1)) {
 			if (g_lpActMan->GetAction(id) != NULL) {
@@ -287,9 +287,9 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 			players = 4;
 		}
 		for (int k = 0; k < players; k++) {
-			g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID - 3][k] + 1, &status);
+			g_soundSystem->GetSoundState(eSFXFILE_P_CMN, g_bank10AltSoundIds[soundID - ePLAYERSOUND_GRINDLOOP][k] + 1, &status);
 			if ((status & 0x80000001) == 0) {
-				soundID = g_bank10AltSoundIds[soundID - 3][k];
+				soundID = g_bank10AltSoundIds[soundID - ePLAYERSOUND_GRINDLOOP][k];
 				break;
 			}
 		}
