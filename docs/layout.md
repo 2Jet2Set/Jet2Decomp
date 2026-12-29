@@ -73,6 +73,13 @@ The compiler's front end hands the back end the function bodies in one order:
   constructors, each waiting for the next, so `CDirectSoundSettings`' constructor comes out two passes late (dsapi).
   `/OPT:REF` throws them away afterwards. A derived constructor that is in place although it's first in its file says
   the base's constructor is written in the class (0xF2710).
+- A class that derives from its interface (pure members, no constructor written) has its constructor one pass late: the
+  interface's constructor is the compiler's, and the class's constructor is its first user. An interface that derives
+  from another costs one pass more. So the end of a MUSASHI object shows the bases. CControllerItem, from
+  IControllerItem, ends in QueryInterface, constructor, `??_G`. CWindowedStream ends in QueryInterface, `??_G`,
+  constructor (0x177190, 0x177220, 0x177280), which is what two interfaces give when the constructor and the destructor
+  are written in that order: `??_G` waits one pass for the destructor, the constructor two for an interface on
+  IBufferedFile, whose slots are the first ten of CWindowedStream's.
 - The `??_G` of a class without a virtual destructor sits behind the first parsed function that deletes one, and
   `this->~T(); operator delete(this);` counts the same (CDrawFactory::Release). A deleter that is compiled waits a pass
   for that `??_G` wherever it stands, so what keeps a `Release` or a factory in place is a deleter the object never
