@@ -15,8 +15,8 @@ differently for a global.
 
 extern char * g_peopleFileNames[2]; // the People file names, indexed by id
 // Address: 0x00230D98
-// Layout: stand-in (four bytes of the original's .bss that no code reads, between CEventPlayer's word and this
-// object's first; whose they are is not known)
+// Layout: stand-in (a variable that nothing reads; it may be of any object linked from
+// CEventPlayer to here)
 DWORD g_unusedWordA = 0;
 // Address: 0x00230D9C
 unsigned short g_graffitiSaveName[16] = {0};

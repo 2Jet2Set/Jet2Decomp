@@ -191,7 +191,7 @@ under (`/Yc`): MUSASHI's `.bss` has no word of `/Yl`, so the order of the two ob
 
 ### Data
 
-- `.bss` gaps of 4 to 16 bytes that no code reads, each defined in the object ahead of or behind it. An unused
+- Variables of 4 to 16 bytes in `.bss` that no code reads, each defined in the object ahead of or behind it. An unused
   `static int x = 0;` keeps its slot where `static int x;` is dropped, so these were most likely statics declared and
   never used. The unread word behind each MUSASHI COM object count is one of these.
 - Data in a file named by its address, because the object that defines it isn't known: XAPI's commons of

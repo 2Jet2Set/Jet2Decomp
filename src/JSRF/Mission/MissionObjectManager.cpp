@@ -6,6 +6,33 @@ CMissionObjectManager, with the functions that make a mission object from a reco
 #include "MissionObjectManager.hpp"
 #include "../Files/Files.hpp" // eENEMY
 #include "../Actor/CPeopleList.hpp"
+#include "../Actor/CAkumu.hpp"
+#include "../Actor/CArmKaijin.hpp"
+#include "../Actor/CArmed.hpp"
+#include "../Actor/CBenz.hpp"
+#include "../Actor/CFireKaijin.hpp"
+#include "../Actor/CHarrier.hpp"
+#include "../Actor/CHayashi.hpp"
+#include "../Actor/CHeli.hpp"
+#include "../Actor/CKeikan.hpp"
+#include "../Actor/CKeikan2.hpp"
+#include "../Actor/CKigurumi.hpp"
+#include "../Actor/CPatcar.hpp"
+#include "../Actor/CPlacedEnemy.hpp"
+#include "../Actor/CPlacedKigurumi.hpp"
+#include "../Actor/CSearchLight.hpp"
+#include "../Actor/CTank.hpp"
+#include "../Actor/CTrain.hpp"
+#include "../Actor/CZako.hpp"
+#include "../Core/CLastStage.hpp"
+#include "../Graffiti/CPlacedRobo.hpp"
+#include "../Graffiti/CSwitch.hpp"
+#include "../Menu/CBlastPointList.hpp"
+#include "CNoiseTank.hpp"
+#include "../Player/CManikin.hpp"
+#include "../Stage/CBarricade.hpp"
+#include "../Stage/CPlacedBarricade.hpp"
+#include "../Stage/CTower.hpp"
 
 // Address: 0x000C0470
 // Status: matching
@@ -395,3 +422,42 @@ CMissionGeometry * g_missionGeometry = 0;
 
 // Address: 0x00257CEC
 CPeopleShared * g_peopleShared = 0;
+
+// The makers of the mission objects by kind; those that take other records are cast to the common type
+// Address: 0x00215D68
+MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM] = {
+	(MissionSpawnFunc)MakeKeikan,
+	MakeHayashi,
+	MakePatcar,
+	(MissionSpawnFunc)MakeZako,
+	(MissionSpawnFunc)MakeArmed,
+	(MissionSpawnFunc)MakeKigurumi,
+	MakeHeli,
+	MakeHarrier,
+	MakeTank,
+	MakeBenz,
+	MakeFireKaijin,
+	MakeArmKaijin,
+	MakeRobo,
+	(MissionSpawnFunc)MakeTrain,
+	0,
+	(MissionSpawnFunc)MakeNoiseTank,
+	(MissionSpawnFunc)MakeSearchLight,
+	(MissionSpawnFunc)MakeBarricade,
+	(MissionSpawnFunc)MakeBlastPointList,
+	MakeAkumu,
+	(MissionSpawnFunc)MakeLastStage,
+	(MissionSpawnFunc)MakeTower,
+	(MissionSpawnFunc)MakeSwitch,
+	MakeManikin,
+	(MissionSpawnFunc)MakePlacedEnemy,
+	(MissionSpawnFunc)MakePlacedKigurumi,
+	(MissionSpawnFunc)MakePlacedBarricade,
+	(MissionSpawnFunc)MakePlacedRobo,
+	(MissionSpawnFunc)MakeKeikan2
+};
+
+// Read by CMissionGeometry. It can't open that object's data, which its table aligns to 8; the table above, this and
+// CMissionGeometry's data as one run of that object fit the addresses as well.
+// Address: 0x00215DDC
+D3DVECTOR4 g_unitZ = { 0.0f, 0.0f, 1.0f, 0.0f };

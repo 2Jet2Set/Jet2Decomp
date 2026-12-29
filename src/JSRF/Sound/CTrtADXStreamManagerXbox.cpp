@@ -1643,8 +1643,8 @@ const FileMapping soundEffectMapping[17] = {
 };
 
 // Address: 0x002588E0
-// Layout: stand-in (16 bytes of the original's .bss that no code reads, between ResultGlyph's viewports and
-// the path buffer; whose they are is not known)
+// Layout: stand-in (16 bytes that nothing reads; they may be of any object linked from
+// ResultGlyph to here)
 DWORD g_unusedAdxWords[4] = { 0 };
 
 // Address: 0x002588F0

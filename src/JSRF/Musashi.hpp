@@ -124,7 +124,6 @@ struct Particle {
 };
 
 // The particles of one effect (vtable 0x001CB040), a child of CEffectManager or of the system it is linked to
-// Layout: stand-in (three stretches of the object held as byte arrays named by offset; what they are is not known)
 struct CParticleSystem : CActBase {
 	enum {
 		STATE_NEW,
@@ -132,7 +131,7 @@ struct CParticleSystem : CActBase {
 		STATE_IN_EVENT      // made in one
 	};
 
-	BYTE      unused_0x44[4];
+	DWORD     unused_0x44;
 	CVertexBuffer * vertexBuffer;       // 0x48: the points of kind 0, the triangles of kind 1
 	int       aliveCount;            // 0x4C
 	int       startDelay;      // 0x50, calls of DrawListDefault until it starts
@@ -173,7 +172,7 @@ struct CParticleSystem : CActBase {
 	ParticleParams params;     // 0x17C
 	ParticleParams paramsStart; // 0x7E8
 	ParticleParams paramsEnd;   // 0xE54
-	BYTE      pad_0x14C0[0xC];
+	DWORD     unused_0x14C0[3];
 	int       emitDuration;     // 0x14CC: frames in which it makes particles, -1 for ever, 0 after StopEmission
 	int       emitElapsed;     // 0x14D0: how many of them are over
 	Particle * * particles;     // 0x14D4: params.count of them, NULL when free
@@ -190,7 +189,7 @@ struct CParticleSystem : CActBase {
 	float     radius;                  // g_effectKinds[effectKind].radius
 	int       agesOutOfView;          // 0x152C: flag 1 of the kind: it goes on while it is not drawn
 	int       culledBySphere;          // 0x1530: flag 2 of the kind: not drawn when its sphere is out of view
-	BYTE      pad_0x1534[0x10];
+	DWORD     unused_0x1534[4];
 	float     fadeNear;     // 0x1544: 800
 	float     fadeFar;     // 0x1548: 1200
 	CModel *      mesh;       // 0x154C: kind 3, params.mesh

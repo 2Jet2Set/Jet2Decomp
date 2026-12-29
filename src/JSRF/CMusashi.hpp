@@ -51,8 +51,7 @@ struct CMusashi {
 	CVertexShader * paintShaders[4][9];          // CPaintModel
 	CVertexShader * paintOutlineShaders[4];            // for DrawOutlineScaled of a CPaintModel
 	CVertexShader * shadowShaders[4];        // RacePathManager
-	// Layout: stand-in (16 bytes of the object held as a byte array named by offset; what they are is not known)
-	BYTE           pad_0x510[0x520 - 0x510];
+	DWORD          unused_0x510[4];
 	CVertexShader * plainShaders[9];
 	CVertexShader * batchShader;
 	CVertexShader * shockRingShader;

@@ -1478,8 +1478,8 @@ PlayerIntMethod g_airRammedHandlers[12] = { &CPlayer::TurnTiredKnockBackwardInAi
 PlayerContactMethod g_unusedSkateContactMethods[12] = { 0, (PlayerContactMethod)&CPlayer::GroundPlayerContact, &CPlayer::GroundEnemyContact, &CPlayer::GroundEnemyContact, &CPlayer::SlamContact, &CPlayer::BarricadeContact, &CPlayer::ExplosionContact, &CPlayer::FireContact, &CPlayer::GunContact, &CPlayer::ResetBoostToFlatSkate, (PlayerContactMethod)&CPlayer::GroundRammedContact, &CPlayer::SlamContact };
 
 // Address: 0x00257BF8
-// Layout: stand-in (12 bytes of the original's .bss that no code reads, ahead of the contact tables; they are
-// not CEndingPictures's, but whose of the objects linked from there to here they are is not known)
+// Layout: stand-in (12 bytes that nothing reads; they may be of any object linked from
+// CEndingPictures to here)
 DWORD g_unusedLandWords[3] = { 0 };
 
 // Address: 0x00257C04

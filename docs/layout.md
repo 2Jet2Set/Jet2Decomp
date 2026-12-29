@@ -637,7 +637,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   constant stores folded into `.data` show.
 - The linker starts each group of a section on the largest alignment any object contributes to it, so the `align(32)`
   scratch pad puts g_lpActMan, the first word of `.bss`, at 0x22FCE0. An assembly unit can't give its segment that
-  alignment, so such data is written in C++ (data_00231D40.cpp, with explicit zeros in address order). An empty section
+  alignment, so such data is written in C++ (Globals.cpp, with explicit zeros in address order). An empty section
   still aligns what follows. In code the linker fills the gap behind a contribution with `int3`, but behind an empty one
   it leaves zeros: the six bytes between the kernel jumps and MUSASHI's first function are all `int3`, so MatrixStack,
   loaded there, has no empty `.text` and declares only its own segment. MASM's `.model flat` gives every object `.text`

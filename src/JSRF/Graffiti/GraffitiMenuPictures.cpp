@@ -700,8 +700,8 @@ GraffitiVertex g_previewVertices[8] = { 0 };
 CQuadBatch * g_previewQuads[5] = { 0 };
 
 // Address: 0x00258BD4
-// Layout: stand-in (bytes no code reads, named for the gap they fill)
-BYTE g_unusedQuadBytes[0x34] = { 0 };
+// Nothing reads these 13 words; they may be several variables.
+DWORD g_unusedQuadWords[13] = { 0 };
 
 
 // Address: 0x00258C08
@@ -723,6 +723,6 @@ WORD * g_savedThumbnail = 0;
 WORD * g_savedPicture = 0;
 
 // Address: 0x00258C7C
-// Layout: stand-in (12 bytes of the original's .bss that no code reads, between the buffers above and
-// GraffitiTagEdit's first table; whose they are is not known)
+// Layout: stand-in (12 bytes that nothing reads; they may be CGraffitiTagBoard's, or
+// GraffitiTagEdit's with 4 bytes of padding ahead of them)
 DWORD g_unusedWords[3] = { 0 };

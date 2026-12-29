@@ -1,10 +1,10 @@
-/* JSRF Decompilation: JSRF/data_00231D40.cpp
-Data only: globals of one object whose code is not known, in .bss between CPlayer's and CParticleSystem's
-(docs/layout.md, "Data inside an object"). Written with explicit zeros, which keep definition order (docs/layout.md,
+/* JSRF Decompilation: JSRF/Globals.cpp
+The globals that the whole game uses: MUSASHI's objects, the state of the drawing and the scratch pad. They have an
+object of their own, without code, or are one end of a neighbour's: they lie in .bss between Pickups' and CLensFlare's,
+and in .text nothing lies between those two. Written with explicit zeros, which keep definition order (docs/layout.md,
 "`.bss` and commons"). The scratch pad is aligned to 32, and the linker starts the whole of .bss on the largest
 alignment of any object's .bss in it: that puts the first of .bss, g_lpActMan, at 0x22FCE0.
 */
-// Layout: stand-in (data in a file named by its address; which object defines it is not known)
 #include "Files/SaveData.hpp"
 #include "CMusashi.hpp"
 #include "../MUSASHI/CDrawFactory.hpp"
@@ -62,7 +62,7 @@ BOOL g_fogEnable = 0;
 int g_texIndex = 0;
 
 // Address: 0x00251D8C
-// Layout: stand-in (0x20 bytes of the original's .bss that no code reads, between g_texIndex and g_effectQuads)
+// Nothing reads these 0x20 bytes; they may be several variables.
 BYTE g_unusedBuffer[0x20] = { 0 };
 
 // Address: 0x00251DAC

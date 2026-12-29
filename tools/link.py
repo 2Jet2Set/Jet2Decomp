@@ -143,8 +143,8 @@ def order(functions, data, every):
                 bisect.insort(placed, (a, u))
     # the object of the game's globals follows CPlayer, whose .bss comes right before it, and CLensFlare, whose
     # .bss (g_unusedObject) comes right behind it, follows it: its own lowest data says nothing about the code
-    if 'JSRF/data_00231D40.cpp' in middle and 'JSRF/Player/Pickups.cpp' in middle:
-        middle['JSRF/data_00231D40.cpp'] = middle['JSRF/Player/Pickups.cpp'] + 0.5
+    if 'JSRF/Globals.cpp' in middle and 'JSRF/Player/Pickups.cpp' in middle:
+        middle['JSRF/Globals.cpp'] = middle['JSRF/Player/Pickups.cpp'] + 0.5
     for u, after in BEHIND:
         if u in middle and after in middle:
             middle[u] = middle[after] + 1e-9

@@ -35,18 +35,19 @@ enum ePARTICLEFACING {
 // link, which the loaders fill (EffectModels.cpp). A system holds the block three times (SetParams
 // gets it by value): the settings in force (0x17C) and, for a system that changes over time, those
 // it starts from (0x7E8) and ends with (0xE54); BlendSettings blends the two into the first.
-// Layout: stand-in (0x41C bytes of the settings held as byte arrays named by offset; what they are is not known)
+// The four paths are those of the files that the settings were made from, as the effect files show; nothing in the game
+// reads them.
 struct ParticleParams {
 	// Bits of meshFlags; with any of them the models are lit
 	enum {
 		MESH_BOTH_SIDES = 1 << 1 // drawn without culling
 	};
 
-	BYTE      pad_0x00[0x100];
+	char      settingsPath[0x100];      // 0x00, a .txt
 	D3DVECTOR position;                 // 0x100
 	D3DVECTOR direction;                // 0x10C, normalized by the copy
 	D3DVECTOR wind;                     // 0x118, blended
-	BYTE      pad_0x124[0x18];
+	D3DVECTOR unused_0x124[2];          // two places or directions
 	float     sizes[9];                 // 0x13C, blended: [0], [1], [3], [4], [6] and [7]
 	float     sizeRange[3];             // 0x160
 	int       colours[12];              // 0x16C, blended
@@ -56,7 +57,7 @@ struct ParticleParams {
 	int       colourModes[2];           // 0x1F4, how the colour moves between them
 	float     spawnRadius;              // 0x1FC, blended
 	float     spawnRange[3];            // 0x200, two ranges: from spawnRadius to [0], from [1] to [2]
-	BYTE      pad_0x20C[4];
+	DWORD     unused_0x20C;             // 0 in every file
 	int       emitRate;                 // 0x210, blended (with trailLength: the number of particles)
 	int       emitDuration;             // 0x214
 	float     spread;                   // 0x218, blended
@@ -93,7 +94,9 @@ struct ParticleParams {
 	float     windFactorRange;          // 0x2D4
 	float     sizeScale;                // 0x2D8, blended
 	int       startDelay;               // 0x2DC
-	BYTE      pad_0x2E0[0x300];
+	char      texturePath[0x100];       // 0x2E0, a .jtx
+	char      modelPath[0x100];         // 0x3E0, a .mdb, for kind 3
+	char      motionPath[0x100];        // 0x4E0, a .jbm, if there is one
 	int       loopFrames;               // 0x5E0
 	int       spreadByDistance;         // 0x5E4
 	int       radialSpawn;              // 0x5E8
@@ -117,7 +120,7 @@ struct ParticleParams {
 	int       uniformSize;              // 0x648
 	UINT      textureIndex;             // 0x64C, of the texture in the file
 	UINT      meshIndex;                // 0x650, of the mesh and its animation in the file
-	DWORD     unused_0x654;
+	int       motionIndex;              // 0x654, -1 without a motion; the motion is bound by meshIndex
 	UINT      textureKey;               // 0x658
 	CModel * mesh;                      // 0x65C
 	Motion * meshFrames;                // 0x660

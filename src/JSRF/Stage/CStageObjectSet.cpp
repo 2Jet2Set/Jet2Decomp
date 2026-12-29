@@ -8,33 +8,6 @@ An item is of kind 0 or 1, and each kind has its own update function.
 #include "../Mission/MissionObjectManager.hpp"
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
-#include "../Actor/CAkumu.hpp"
-#include "../Actor/CArmKaijin.hpp"
-#include "../Actor/CArmed.hpp"
-#include "../Actor/CBenz.hpp"
-#include "../Actor/CFireKaijin.hpp"
-#include "../Actor/CHarrier.hpp"
-#include "../Actor/CHayashi.hpp"
-#include "../Actor/CHeli.hpp"
-#include "../Actor/CKeikan.hpp"
-#include "../Actor/CKeikan2.hpp"
-#include "../Actor/CKigurumi.hpp"
-#include "../Actor/CPatcar.hpp"
-#include "../Actor/CPlacedEnemy.hpp"
-#include "../Actor/CPlacedKigurumi.hpp"
-#include "../Actor/CSearchLight.hpp"
-#include "../Actor/CTank.hpp"
-#include "../Actor/CTrain.hpp"
-#include "../Actor/CZako.hpp"
-#include "../Core/CLastStage.hpp"
-#include "../Graffiti/CPlacedRobo.hpp"
-#include "../Graffiti/CSwitch.hpp"
-#include "../Menu/CBlastPointList.hpp"
-#include "../Mission/CNoiseTank.hpp"
-#include "../Player/CManikin.hpp"
-#include "CBarricade.hpp"
-#include "CPlacedBarricade.hpp"
-#include "CTower.hpp"
 
 // Address: 0x000B4FD0
 // Status: matching
@@ -750,41 +723,3 @@ StageItemUpdate g_itemUpdateMethods[2] = {
 	&CStageObjectSet::UpdateLoopingItem,
 	&CStageObjectSet::UpdateTwoMotionItem
 };
-
-// The makers of the mission objects by kind; those that take other records are cast to the common type
-// Layout: stand-in (the mission's table, defined in this file)
-// Address: 0x00215D68
-MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM] = {
-	(MissionSpawnFunc)MakeKeikan,
-	MakeHayashi,
-	MakePatcar,
-	(MissionSpawnFunc)MakeZako,
-	(MissionSpawnFunc)MakeArmed,
-	(MissionSpawnFunc)MakeKigurumi,
-	MakeHeli,
-	MakeHarrier,
-	MakeTank,
-	MakeBenz,
-	MakeFireKaijin,
-	MakeArmKaijin,
-	MakeRobo,
-	(MissionSpawnFunc)MakeTrain,
-	0,
-	(MissionSpawnFunc)MakeNoiseTank,
-	(MissionSpawnFunc)MakeSearchLight,
-	(MissionSpawnFunc)MakeBarricade,
-	(MissionSpawnFunc)MakeBlastPointList,
-	MakeAkumu,
-	(MissionSpawnFunc)MakeLastStage,
-	(MissionSpawnFunc)MakeTower,
-	(MissionSpawnFunc)MakeSwitch,
-	MakeManikin,
-	(MissionSpawnFunc)MakePlacedEnemy,
-	(MissionSpawnFunc)MakePlacedKigurumi,
-	(MissionSpawnFunc)MakePlacedBarricade,
-	(MissionSpawnFunc)MakePlacedRobo,
-	(MissionSpawnFunc)MakeKeikan2
-};
-
-// Address: 0x00215DDC
-D3DVECTOR4 g_unitZ = { 0.0f, 0.0f, 1.0f, 0.0f };

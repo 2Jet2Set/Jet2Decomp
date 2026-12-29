@@ -1101,5 +1101,6 @@ BYTE g_cursorBlinkFrame = 0;
 int g_cursorBlinkRising = 0;
 
 // Address: 0x00258F70
-// Layout: stand-in (four bytes of the original's .bss that no code reads, between the two words of its neighbours)
+// Layout: stand-in (a variable that nothing reads: this object's last or
+// GraffitiPicker's first)
 int g_unusedWordB = 0;
