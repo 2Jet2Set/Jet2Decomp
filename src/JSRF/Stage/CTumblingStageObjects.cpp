@@ -41,7 +41,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 	if (ok) {
 		this->count = count;
 		this->objects = NULL;
-		this->objects = (TumblingObject *)operator new(count * sizeof(TumblingObject));
+		this->objects = new TumblingObject[count];
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -91,7 +91,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 			if (this->objects[i].model != NULL) {
 				this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
 			}
-			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			if (this->objects[i].data.flags & 0x80000000) {
@@ -131,7 +131,7 @@ CTumblingStageObjects::~CTumblingStageObjects() {
 				delete this->objects[i].collider.parts;
 			}
 		}
-		delete this->objects;
+		delete[] this->objects;
 	}
 }
 

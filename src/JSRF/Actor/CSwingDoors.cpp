@@ -89,7 +89,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 		}
 		this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion0Key);
 		this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion1Key);
-		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->radius;

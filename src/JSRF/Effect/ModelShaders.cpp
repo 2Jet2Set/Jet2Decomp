@@ -67,8 +67,8 @@ GraphicsSettings::GraphicsSettings() {
 		source[i].index = i;
 	}
 	this->srcArrZeroCnt = count;
-	this->srcItemsMarked0 = (SGraphicsSetting **)operator new(count * sizeof(SGraphicsSetting *));
-	this->offsetsFromPrevSrcItemMarked0 = (UINT *)operator new(count * sizeof(UINT));
+	this->srcItemsMarked0 = new SGraphicsSetting *[count];
+	this->offsetsFromPrevSrcItemMarked0 = new UINT[count];
 	int n = 0;
 	for (i = 0; i < 19; i++) {
 		for (j = 0; j < 5; j++) {
@@ -233,7 +233,7 @@ void CShadowModel::CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMes
 inline int CShadowModel::Free() {
 	if (this->meshes != NULL) {
 		this->FreeMesh(this->meshes);
-		delete this->meshes;
+		delete[] this->meshes;
 		this->meshes = NULL;
 	}
 	if (this->wholeMesh != NULL) {

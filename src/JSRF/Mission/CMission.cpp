@@ -1199,7 +1199,7 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		bin = (MissionBin *)FileGet(eFILETYPE_MISSIONBIN, missionId, 0, 0);
 		stageId = bin->stageId;
 		stageFile = FileGet(eFILETYPE_STAGE1, bin->stageId, 0, 0);
-		resources = (Resource *)operator new((bin->resourceCount + 9) * sizeof(Resource));
+		resources = new Resource[bin->resourceCount + 9];
 		resourceCnt = 0;
 		for (UINT i = 0; i < bin->resourceCount; i++) {
 			Resource * res = &bin->resources[i];
@@ -1236,100 +1236,81 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 		SetGameFlags();
 		SetOverlayObjectFlags(~bin->missionFlags[1], 0);
 		SetOverlayObjectFlags(bin->missionFlags[1], 1);
-		void * table;
 		if (bin->portalCount > 0) {
-			table = operator new(bin->portalCount * sizeof(DWORD));
-			portalsAllocated = (DWORD *)table;
-			memset(table, 0, bin->portalCount * sizeof(DWORD));
+			portalsAllocated = new DWORD[bin->portalCount];
+			memset(portalsAllocated, 0, bin->portalCount * sizeof(DWORD));
 			for (UINT i = 0; i < bin->portalCount; i++) {
 				portalsAllocated[i] = (DWORD)g_PortalManager.AddPortal(&bin->portals[i],
 					&bin->portals[i].position);
 			}
 		}
 		if (bin->planeRegionCount > 0) {
-			table = operator new(bin->planeRegionCount * sizeof(DWORD));
-			planeRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->planeRegionCount * sizeof(DWORD));
+			planeRegionsAllocated = new DWORD[bin->planeRegionCount];
+			memset(planeRegionsAllocated, 0, bin->planeRegionCount * sizeof(DWORD));
 		}
 		if (bin->boxRegionListCount > 0) {
-			table = operator new(bin->boxRegionListCount * sizeof(DWORD));
-			boxRegionListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->boxRegionListCount * sizeof(DWORD));
+			boxRegionListsAllocated = new DWORD[bin->boxRegionListCount];
+			memset(boxRegionListsAllocated, 0, bin->boxRegionListCount * sizeof(DWORD));
 		}
 		if (bin->exitNameRegionCount > 0) {
-			table = operator new(bin->exitNameRegionCount * sizeof(DWORD));
-			exitNameRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->exitNameRegionCount * sizeof(DWORD));
+			exitNameRegionsAllocated = new DWORD[bin->exitNameRegionCount];
+			memset(exitNameRegionsAllocated, 0, bin->exitNameRegionCount * sizeof(DWORD));
 		}
 		if (bin->racePathListCount > 0) {
-			table = operator new(bin->racePathListCount * sizeof(DWORD));
-			racePathListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->racePathListCount * sizeof(DWORD));
+			racePathListsAllocated = new DWORD[bin->racePathListCount];
+			memset(racePathListsAllocated, 0, bin->racePathListCount * sizeof(DWORD));
 		}
 		if (bin->cameraRegionCount > 0) {
-			table = operator new(bin->cameraRegionCount * sizeof(DWORD));
-			cameraRegionsAllocated = (DWORD *)table;
-			memset(table, 0, bin->cameraRegionCount * sizeof(DWORD));
+			cameraRegionsAllocated = new DWORD[bin->cameraRegionCount];
+			memset(cameraRegionsAllocated, 0, bin->cameraRegionCount * sizeof(DWORD));
 		}
 		if (bin->deathWarpCount > 0) {
-			table = operator new(bin->deathWarpCount * sizeof(DWORD));
-			deathWarpsAllocated = (DWORD *)table;
-			memset(table, 0, bin->deathWarpCount * sizeof(DWORD));
+			deathWarpsAllocated = new DWORD[bin->deathWarpCount];
+			memset(deathWarpsAllocated, 0, bin->deathWarpCount * sizeof(DWORD));
 		}
 		if (bin->teleporterCount > 0) {
-			table = operator new(bin->teleporterCount * sizeof(DWORD));
-			teleportersAllocated = (DWORD *)table;
-			memset(table, 0, bin->teleporterCount * sizeof(DWORD));
+			teleportersAllocated = new DWORD[bin->teleporterCount];
+			memset(teleportersAllocated, 0, bin->teleporterCount * sizeof(DWORD));
 		}
 		if (bin->challengeRegionListCount != 0) {
-			table = operator new(bin->challengeRegionListCount * sizeof(DWORD));
-			challengeRegionListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->challengeRegionListCount * sizeof(DWORD));
+			challengeRegionListsAllocated = new DWORD[bin->challengeRegionListCount];
+			memset(challengeRegionListsAllocated, 0, bin->challengeRegionListCount * sizeof(DWORD));
 		}
 		if (bin->enemyGroupListCount != 0) {
-			table = operator new(bin->enemyGroupListCount * sizeof(ActIdList));
-			enemyGroupListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->enemyGroupListCount * sizeof(ActIdList));
+			enemyGroupListsAllocated = new ActIdList[bin->enemyGroupListCount];
+			memset(enemyGroupListsAllocated, 0, bin->enemyGroupListCount * sizeof(ActIdList));
 		}
 		if (bin->objectListCount != 0) {
-			table = operator new(bin->objectListCount * sizeof(ActIdList));
-			objectListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->objectListCount * sizeof(ActIdList));
+			objectListsAllocated = new ActIdList[bin->objectListCount];
+			memset(objectListsAllocated, 0, bin->objectListCount * sizeof(ActIdList));
 		}
 		if (bin->stationaryCarsListCount != 0) {
-			table = operator new(bin->stationaryCarsListCount * sizeof(ActIdList));
-			stationaryCarsListsAllocated = (ActIdList *)table;
-			memset(table, 0, bin->stationaryCarsListCount * sizeof(ActIdList));
+			stationaryCarsListsAllocated = new ActIdList[bin->stationaryCarsListCount];
+			memset(stationaryCarsListsAllocated, 0, bin->stationaryCarsListCount * sizeof(ActIdList));
 		}
 		if (bin->pickupListCount != 0) {
-			table = operator new(bin->pickupListCount * sizeof(DWORD));
-			pickupListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->pickupListCount * sizeof(DWORD));
+			pickupListsAllocated = new DWORD[bin->pickupListCount];
+			memset(pickupListsAllocated, 0, bin->pickupListCount * sizeof(DWORD));
 		}
 		if (bin->graffitiSoulCount != 0) {
-			table = operator new(bin->graffitiSoulCount * sizeof(DWORD));
-			graffitiSoulsAllocated = (DWORD *)table;
-			memset(table, 0, bin->graffitiSoulCount * sizeof(DWORD));
+			graffitiSoulsAllocated = new DWORD[bin->graffitiSoulCount];
+			memset(graffitiSoulsAllocated, 0, bin->graffitiSoulCount * sizeof(DWORD));
 		}
 		if (bin->tagListCount != 0) {
-			table = operator new(bin->tagListCount * sizeof(eACTID));
-			tagListActIDs = (eACTID *)table;
-			memset(table, 0, bin->tagListCount * sizeof(eACTID));
+			tagListActIDs = new eACTID[bin->tagListCount];
+			memset(tagListActIDs, 0, bin->tagListCount * sizeof(eACTID));
 		}
 		if (bin->talkCharacterCount != 0) {
-			table = operator new(bin->talkCharacterCount * sizeof(eACTID));
-			talkCharactersAllocated = (eACTID *)table;
-			memset(table, 0, bin->talkCharacterCount * sizeof(eACTID));
+			talkCharactersAllocated = new eACTID[bin->talkCharacterCount];
+			memset(talkCharactersAllocated, 0, bin->talkCharacterCount * sizeof(eACTID));
 		}
 		if (bin->pedestrianListCount != 0) {
-			table = operator new(bin->pedestrianListCount * sizeof(DWORD));
-			pedestrianListsAllocated = (DWORD *)table;
-			memset(table, 0, bin->pedestrianListCount * sizeof(DWORD));
+			pedestrianListsAllocated = new DWORD[bin->pedestrianListCount];
+			memset(pedestrianListsAllocated, 0, bin->pedestrianListCount * sizeof(DWORD));
 		}
 		if (bin->mysteryTapeCount != 0) {
-			table = operator new(bin->mysteryTapeCount * sizeof(DWORD));
-			mysteryTapesAllocated = (DWORD *)table;
-			memset(table, 0, bin->mysteryTapeCount * sizeof(DWORD));
+			mysteryTapesAllocated = new DWORD[bin->mysteryTapeCount];
+			memset(mysteryTapesAllocated, 0, bin->mysteryTapeCount * sizeof(DWORD));
 		}
 		g_lpActMan->SetGlobal(eGLOBAL_PICKUPRESPAWNSECONDS, bin->pickupRespawnSeconds);
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
@@ -1442,7 +1423,7 @@ void CMission::WaitMssnDat() {
 // Lists the resources whose conditions hold. An unlockable character (top bit of the id) counts only once it
 // is unlocked; the id 0xFFFFFFFF stands for the characters nearby.
 void CMission::ReadResourceList() {
-	resources = (Resource *)operator new((bin->resourceCount + 9) * sizeof(Resource));
+	resources = new Resource[bin->resourceCount + 9];
 	resourceCnt = 0;
 	for (UINT i = 0; i < bin->resourceCount; i++) {
 		Resource * res = &bin->resources[i];
@@ -3483,7 +3464,7 @@ void CMission::AddCarToSet(int key, UINT flags, UINT carId, float startDistance,
 			node = node->next;
 		}
 		if (node == NULL) {
-			node = (MissionCarSet *)operator new(sizeof(MissionCarSet));
+			node = new MissionCarSet;
 			node->actID = (eACTID)manager->AddCarSet(key, 0);
 			node->key = key;
 			node->next = NULL;
@@ -4179,7 +4160,7 @@ void CMission::CreateStage() {
 	CStage * stage = new CStage(this, eACTID_NOTINDEXED, eACTFLAG_NONE, (StageBin *)stageFile);
 	g_SaveData.ResetTimer(eTIMER_MISSION);
 	if (resources != NULL) {
-		delete resources;
+		delete[] resources;
 		resources = NULL;
 	}
 }
@@ -4762,7 +4743,7 @@ void CMission::FreeBinData() {
 	if (enemyGroupListsAllocated != NULL) {
 		for (UINT i = 0; i < bin->enemyGroupListCount; i++) {
 			if (enemyGroupListsAllocated[i].items != NULL) {
-				delete enemyGroupListsAllocated[i].items;
+				delete[] enemyGroupListsAllocated[i].items;
 			}
 		}
 		delete enemyGroupListsAllocated;
@@ -4779,7 +4760,7 @@ void CMission::FreeBinData() {
 						act->SetDeleteChild(act->m_lpChild);
 					}
 				}
-				delete objectListsAllocated[i].items;
+				delete[] objectListsAllocated[i].items;
 			}
 		}
 		delete objectListsAllocated;
@@ -4796,7 +4777,7 @@ void CMission::FreeBinData() {
 						act->SetDeleteChild(act->m_lpChild);
 					}
 				}
-				delete stationaryCarsListsAllocated[i].items;
+				delete[] stationaryCarsListsAllocated[i].items;
 			}
 		}
 		delete stationaryCarsListsAllocated;
@@ -6232,19 +6213,19 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 			charCount++;
 		}
 	}
-	previewIndices = (UINT *)operator new(charCount * sizeof(UINT));
+	previewIndices = new UINT[charCount];
 	UINT n = 0;
 	for (i = 0; i < charPreviews->count; i++) {
 		if (g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)charPreviews->previews[i].charId)) {
 			previewIndices[n++] = i;
 		}
 	}
-	pathIndices = (int *)operator new(charCount * sizeof(int));
+	pathIndices = new int[charCount];
 	for (i = 0; i < charCount; i++) {
 		pathIndices[i] = -1;
 	}
-	playerSlots = (int *)operator new(charCount * sizeof(int));
-	nextPlayerSlots = (int *)operator new(charCount * sizeof(int));
+	playerSlots = new int[charCount];
+	nextPlayerSlots = new int[charCount];
 	for (i = 0; i < charCount; i++) {
 		playerSlots[i] = -1;
 		nextPlayerSlots[i] = -1;
@@ -6266,10 +6247,10 @@ inline CCharacterSelect::CCharacterSelect(CActBase * lpParent, eACTID ActID, eAC
 // Address: 0x0004FBC0
 // Status: matching
 CCharacterSelect::~CCharacterSelect() {
-	delete previewIndices;
-	delete playerSlots;
-	delete nextPlayerSlots;
-	delete pathIndices;
+	delete[] previewIndices;
+	delete[] playerSlots;
+	delete[] nextPlayerSlots;
+	delete[] pathIndices;
 }
 
 // Address: 0x00058480
@@ -8474,7 +8455,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				}
 			} else {
 				stationaryCarsListsAllocated[cmd->args[0].i].count = bin->stationaryCarsLists[cmd->args[0].i].count;
-				stationaryCarsListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(stationaryCarsListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
+				stationaryCarsListsAllocated[cmd->args[0].i].items = new eACTID[stationaryCarsListsAllocated[cmd->args[0].i].count];
 			}
 			StageObjectSpawn * records = bin->stationaryCarsLists[cmd->args[0].i].spawns;
 			for (UINT i = 0; i < stationaryCarsListsAllocated[cmd->args[0].i].count; i++, records++) {
@@ -8495,7 +8476,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						act->SetDeleteChild(act->m_lpChild);
 					}
 				}
-				delete stationaryCarsListsAllocated[cmd->args[0].i].items;
+				delete[] stationaryCarsListsAllocated[cmd->args[0].i].items;
 				stationaryCarsListsAllocated[cmd->args[0].i].items = NULL;
 				stationaryCarsListsAllocated[cmd->args[0].i].count = 0;
 			}
@@ -8517,7 +8498,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				}
 			} else {
 				list->count = 1;
-				objectListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(objectListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
+				objectListsAllocated[cmd->args[0].i].items = new eACTID[objectListsAllocated[cmd->args[0].i].count];
 			}
 			StageObjectSpawn * spawns = bin->objectLists[cmd->args[0].i].spawns;
 			for (UINT i = 0; i < objectListsAllocated[cmd->args[0].i].count; i++) {
@@ -8538,7 +8519,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						act->SetDeleteChild(act->m_lpChild);
 					}
 				}
-				delete objectListsAllocated[cmd->args[0].i].items;
+				delete[] objectListsAllocated[cmd->args[0].i].items;
 				objectListsAllocated[cmd->args[0].i].items = NULL;
 				objectListsAllocated[cmd->args[0].i].count = 0;
 			}
@@ -8853,7 +8834,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				}
 			} else {
 				list->count = bin->enemyGroupLists[cmd->args[0].i].count;
-				enemyGroupListsAllocated[cmd->args[0].i].items = (eACTID *)operator new(enemyGroupListsAllocated[cmd->args[0].i].count * sizeof(eACTID));
+				enemyGroupListsAllocated[cmd->args[0].i].items = new eACTID[enemyGroupListsAllocated[cmd->args[0].i].count];
 			}
 			EnemyGroup * group = &bin->enemyGroupLists[cmd->args[0].i];
 			for (UINT i = 0; i < enemyGroupListsAllocated[cmd->args[0].i].count; i++) {
@@ -8902,7 +8883,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					act->SetDeleteChild(act->m_lpChild);
 				}
 			}
-			delete enemyGroupListsAllocated[cmd->args[0].i].items;
+			delete[] enemyGroupListsAllocated[cmd->args[0].i].items;
 			enemyGroupListsAllocated[cmd->args[0].i].items = NULL;
 			enemyGroupListsAllocated[cmd->args[0].i].count = 0;
 		}
@@ -8918,7 +8899,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						act->SetDeleteChild(act->m_lpChild);
 					}
 				}
-				delete enemyGroupListsAllocated[group].items;
+				delete[] enemyGroupListsAllocated[group].items;
 				enemyGroupListsAllocated[group].items = NULL;
 				enemyGroupListsAllocated[group].count = 0;
 			}

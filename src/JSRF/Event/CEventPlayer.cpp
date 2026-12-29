@@ -257,19 +257,19 @@ void CEventPlayer::EndEvent() {
 	}
 	for (UINT i = 0; i < this->data->entityCount; i++) {
 		if (this->entities[i]->soundHandles != NULL) {
-			delete this->entities[i]->soundHandles;
+			delete[] this->entities[i]->soundHandles;
 		}
 		if (this->entities[i]->effectHandles != NULL) {
-			delete this->entities[i]->effectHandles;
+			delete[] this->entities[i]->effectHandles;
 		}
 	}
 	g_lpActMan->setEventNextFrame(FALSE);
 	EndWindow(5);
 	if (this->order != NULL) {
-		delete this->order;
+		delete[] this->order;
 	}
 	if (this->depths != NULL) {
-		delete this->depths;
+		delete[] this->depths;
 	}
 	CActBase * display;
 	if (this->data->lineCounts[this->data->language] != NULL) {
@@ -2351,7 +2351,7 @@ CEventPlayer::~CEventPlayer() {
 				delete actor;
 			}
 		}
-		delete this->entities;
+		delete[] this->entities;
 	}
 	if (g_ownsEventFile != 0) {
 		FileFree(eFILETYPE_EVENT, this->data->eventId);
@@ -2453,7 +2453,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 	D3DVECTOR position = { 0.0f, 0.0f, 0.0f };
 	EventData * data = (EventData *)FileGet(eFILETYPE_EVENT, this->eventId, eEVENTDATA_FILE, 0);
 	this->data = data;
-	this->entities = (EventEntity **)operator new(data->entityCount * sizeof(EventEntity *));
+	this->entities = new EventEntity *[data->entityCount];
 	for (UINT i = 0; i < this->data->entityCount; i++) {
 		this->entities[i] = new EventEntity(&this->data->records[i]);
 	}

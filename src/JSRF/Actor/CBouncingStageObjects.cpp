@@ -36,7 +36,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 	if (ok) {
 		this->count = count;
 		this->objects = NULL;
-		this->objects = (BouncingStageObject *)operator new(count * sizeof(BouncingStageObject));
+		this->objects = new BouncingStageObject[count];
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -89,7 +89,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				if (this->objects[i].model != NULL) {
 					this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
 				}
-				this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+				this->objects[i].collider.parts = new ColliderSpherePart;
 				this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->objects[i].collider.parts->subtype = 0;
 				this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
@@ -282,7 +282,7 @@ CBouncingStageObjects::~CBouncingStageObjects() {
 				delete this->objects[i].collider.parts;
 			}
 		}
-		delete this->objects;
+		delete[] this->objects;
 	}
 }
 

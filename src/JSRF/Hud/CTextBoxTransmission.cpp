@@ -60,7 +60,7 @@ CTextBoxTransmission::~CTextBoxTransmission() {
 	StopVoiceLine();
 	PauseVoiceLine(0);
 	if (this->text != NULL) {
-		delete this->text;
+		delete[] this->text;
 		this->text = NULL;
 	}
 }
@@ -409,7 +409,7 @@ void CTextBoxTransmission::CopyRowText(int characterIndex) {
 		}
 		int length = strlen(buffer);
 		if ((UINT)length < 0x100 && this->text == NULL) {
-			this->text = (char *)operator new(length + 1);
+			this->text = new char[length + 1];
 			strcpy(this->text, buffer);
 		}
 	}

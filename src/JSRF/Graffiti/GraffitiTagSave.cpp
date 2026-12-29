@@ -235,19 +235,19 @@ void CGraffitiMenu::MakeSaveName(DWORD fromHardDisk, int index) {
 // Status: matching
 // Allocates the buffers of the tag's picture for saving and loading, with 16 and with 32 bits a pixel.
 void CGraffitiMenu::AllocSaveBlocks() {
-	g_picture16 = (WORD *)operator new(0x80000);
-	g_picture32 = (DWORD *)operator new(0x100000);
+	g_picture16 = new WORD[0x40000];
+	g_picture32 = new DWORD[0x40000];
 }
 
 // Address: 0x0012CC70
 // Status: matching
 void CGraffitiMenu::FreeSaveBlocks() {
 	if (g_picture16 != NULL) {
-		operator delete(g_picture16);
+		delete[] g_picture16;
 		g_picture16 = NULL;
 	}
 	if (g_picture32 != NULL) {
-		operator delete(g_picture32);
+		delete[] g_picture32;
 		g_picture32 = NULL;
 	}
 }
@@ -447,9 +447,9 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
 		return 0;
 	}
-	g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
+	g_tileCheckBuffer = new BYTE[g_compressedDwords[this->tagSize] << 2];
 	if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		return 0;
 	}
 	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
@@ -521,17 +521,17 @@ int CGraffitiMenu::ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot) {
 	}
 	if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		CloseHandle(hFile);
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
 	if (memcmp(signatures[4], computed, sizeof computed) != 0) {
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		CloseHandle(hFile);
 		return 0;
 	}
-	operator delete(g_tileCheckBuffer);
+	delete[] g_tileCheckBuffer;
 	hCalcSig = XCalculateSignatureBegin(0);
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
@@ -622,9 +622,9 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	if (!ReadFile(hFile, g_picture32, g_bufferSizes[this->tagSize][1], &read, NULL)) {
 		return 0;
 	}
-	g_tileCheckBuffer = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
+	g_tileCheckBuffer = new BYTE[g_compressedDwords[this->tagSize] << 2];
 	if (!ReadFile(hFile, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3], &read, NULL)) {
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		return 0;
 	}
 	if (!ReadFile(hFile, this->layers[kind], 0x2D0, &read, NULL)) {
@@ -696,17 +696,17 @@ int CGraffitiMenu::ReadTagSave(char drive, DWORD fromHardDisk, int slot) {
 	}
 	if (XCalculateSignatureUpdate(hCalcSig, g_tileCheckBuffer, g_bufferSizes[this->tagSize][3]) != ERROR_SUCCESS) {
 		XCalculateSignatureEnd(hCalcSig, NULL);
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		CloseHandle(hFile);
 		return 0;
 	}
 	XCalculateSignatureEnd(hCalcSig, (XCALCSIG_SIGNATURE *)computed);
 	if (memcmp(signatures[4], computed, sizeof computed) != 0) {
-		operator delete(g_tileCheckBuffer);
+		delete[] g_tileCheckBuffer;
 		CloseHandle(hFile);
 		return 0;
 	}
-	operator delete(g_tileCheckBuffer);
+	delete[] g_tileCheckBuffer;
 	hCalcSig = XCalculateSignatureBegin(0);
 	if (hCalcSig == INVALID_HANDLE_VALUE) {
 		return 0;
@@ -875,9 +875,9 @@ BOOL CGraffitiMenu::CheckHardDiskSpace(int tagSize) {
 // background, becomes transparent.
 int CGraffitiMenu::CompressPicture(UINT size) {
 	UINT i = 0;
-	BYTE * rgba = (BYTE *)operator new(g_pictureBytes[size]);
-	DWORD * out = (DWORD *)operator new(0x10000);
-	DWORD * tile = (DWORD *)operator new(0x10000);
+	BYTE * rgba = new BYTE[g_pictureBytes[size]];
+	DWORD * out = new DWORD[0x4000];
+	DWORD * tile = new DWORD[0x4000];
 	for (; i < g_picturePixels[size]; i++) {
 		UINT c = g_savedPicture[i];
 		UINT k = i * 4;   // not i * 4 in each index: that compiles differently
@@ -921,9 +921,9 @@ int CGraffitiMenu::CompressPicture(UINT size) {
 			row++;
 		} while (row < g_tileGrids[size].rows);
 	}
-	operator delete(tile);
-	operator delete(out);
-	operator delete(rgba);
+	delete[] tile;
+	delete[] out;
+	delete[] rgba;
 	return 0;
 }
 
@@ -959,7 +959,7 @@ int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 			i++;
 		} while (i < g_pictureCounts[this->tagSize]);
 	}
-	g_compressedTiles = (BYTE *)operator new(g_compressedDwords[this->tagSize] << 2);
+	g_compressedTiles = new BYTE[g_compressedDwords[this->tagSize] << 2];
 	this->CompressPicture(this->tagSize);
 	for (i = 0; i < 15; i += 5) {
 		COPY_PART(i);
@@ -994,7 +994,7 @@ int CGraffitiMenu::SaveTag(DWORD fromHardDisk, DWORD slot) {
 		root[0] = 'U';
 		XDeleteSaveGame(root, g_saveGameName);
 	}
-	operator delete(g_compressedTiles);
+	delete[] g_compressedTiles;
 	return result;
 }
 

@@ -142,7 +142,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				ColliderBoxQuery * query = &this->boxQueries[0];
 				do {
 					this->boxPart = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_BOXPART, index + g_waterRecord.boxKey);
-					box->parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
+					box->parts = new ColliderBoxPart;
 					box->parts->type = eCOLLIDERTYPE_OBJECT;
 					box->parts->subtype = 0;
 					box->partCnt = 1;

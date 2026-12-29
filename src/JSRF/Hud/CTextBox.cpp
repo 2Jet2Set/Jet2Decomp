@@ -24,7 +24,7 @@ CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x,
 	this->y = y;
 	this->colour = colour & 0xFFFFFF;
 	this->text = NULL;
-	this->text = (char *)operator new(length);
+	this->text = new char[length];
 	memcpy(this->text, text, length);
 	this->choices = choices;
 	this->delay = delay;
@@ -45,10 +45,10 @@ CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x,
 // Status: matching
 CTextBox::~CTextBox() {
 	if (this->lines != NULL) {
-		delete this->lines;
+		delete[] this->lines;
 	}
 	if (this->text != NULL) {
-		delete this->text;
+		delete[] this->text;
 	}
 }
 
@@ -227,7 +227,7 @@ void CTextBox::LayOutLines() {
 		}
 	}
 	this->lineCount = lines;
-	this->lines = (TextLine *)operator new(lines * sizeof(TextLine));
+	this->lines = new TextLine[lines];
 	memset(this->lines, 0, this->lineCount * sizeof(TextLine));
 	int lineNumber = 0;          // letters counted for the vertical position
 	int centred = 0;             // letters of the line in `centre`

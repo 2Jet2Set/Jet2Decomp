@@ -95,14 +95,14 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		if (this->data.motionKey != -1 && this->data.motion2Key != -1) {
 			this->blend = NewAnimation(this->motions[0], this->shown->matrixCount);
 		}
-		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->radius;
 		this->collider.partCnt = 1;
 		if (this->data.boxKey != -1) {
 			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
-			this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
+			this->box.parts = new ColliderBoxPart;
 			this->box.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->box.parts->subtype = 0;
 			this->box.partCnt = 1;

@@ -471,7 +471,7 @@ void CModel::CollectTextures(ModelNode * nodes, UINT count) {
 void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 	if (node->partCount == 0) {
 		mesh->partCount = 1;
-		mesh->parts = (ModelMeshPart *)operator new(sizeof(ModelMeshPart));
+		mesh->parts = new ModelMeshPart;
 		mesh->parts->texture = -1;
 		if (node->textures != NULL) {
 			for (UINT i = 0; i < this->textureKeyCount; i++) {
@@ -500,7 +500,7 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 	}
 	mesh->partCount = node->partCount;
 	if (node->parts != NULL) {
-		mesh->parts = (ModelMeshPart *)operator new(node->partCount * sizeof(ModelMeshPart));
+		mesh->parts = new ModelMeshPart[node->partCount];
 		memcpy(mesh->parts, node->parts, node->partCount * sizeof(ModelMeshPart));
 		ModelMeshPart * part = node->parts;
 		for (UINT i = 0; i < node->partCount; i++, part++) {
@@ -514,7 +514,7 @@ void CModel::CopyParts(ModelNode * node, ModelMesh * mesh) {
 				}
 			}
 			if (part->partSphere != NULL) {
-				D3DVECTOR4 * copy = (D3DVECTOR4 *)operator new(sizeof(D3DVECTOR4));
+				D3DVECTOR4 * copy = new D3DVECTOR4;
 				mesh->parts[i].partSphere = copy;
 				*copy = *part->partSphere;
 			}
@@ -586,7 +586,7 @@ int CModel::Free() {
 		for (UINT i = 0; i < this->textureKeyCount; i++) {
 			ReleaseMaterial(this->textureKeys[i]);
 		}
-		delete this->textureKeys;
+		delete[] this->textureKeys;
 		this->textureKeys = NULL;
 	}
 	if (this->matrices != NULL) {
@@ -595,7 +595,7 @@ int CModel::Free() {
 	}
 	if (this->meshes != NULL) {
 		this->FreeMesh(this->meshes);
-		delete this->meshes;
+		delete[] this->meshes;
 		this->meshes = NULL;
 	}
 	if (this->wholeMesh != NULL) {

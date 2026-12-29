@@ -101,7 +101,7 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 // Status: matching
 CFlyingModel::~CFlyingModel() {
 	if (this->buffer != NULL) {
-		delete this->buffer;
+		delete[] this->buffer;
 	}
 	if (this->points != NULL) {
 		FreeAligned16(this->points);

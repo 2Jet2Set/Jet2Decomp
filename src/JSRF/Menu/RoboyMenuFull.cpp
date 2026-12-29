@@ -27,19 +27,19 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	memset(this->items, 0, sizeof(this->items));
 	this->items[eROBOYPAGE_MAIN] = (RoboyMenuItem *)operator new(sizeof(g_roboyMenuRootItems));
 	memcpy(this->items[eROBOYPAGE_MAIN], g_roboyMenuRootItems, sizeof(g_roboyMenuRootItems));
-	this->items[eROBOYPAGE_TUTORIAL] = (RoboyMenuItem *)operator new(13 * sizeof(RoboyMenuItem));
+	this->items[eROBOYPAGE_TUTORIAL] = new RoboyMenuItem[13];
 	this->FillTutorialItems();
-	this->items[eROBOYPAGE_OPTIONS] = (RoboyMenuItem *)operator new(3 * sizeof(RoboyMenuItem));
+	this->items[eROBOYPAGE_OPTIONS] = new RoboyMenuItem[3];
 	this->FillOptionItems();
 	this->songCount = 30;
 	this->pages[eROBOYPAGE_MUSIC].count = 30;
-	this->items[eROBOYPAGE_MUSIC] = (RoboyMenuItem *)operator new(this->songCount * sizeof(RoboyMenuItem));
+	this->items[eROBOYPAGE_MUSIC] = new RoboyMenuItem[this->songCount];
 	this->FillMusicItems();
-	this->items[eROBOYPAGE_TESTRUNS] = (RoboyMenuItem *)operator new(4 * sizeof(RoboyMenuItem));
-	this->items[eROBOYPAGE_JETGRAFFITI] = (RoboyMenuItem *)operator new(13 * sizeof(RoboyMenuItem));
-	this->items[eROBOYPAGE_JETTECH] = (RoboyMenuItem *)operator new(13 * sizeof(RoboyMenuItem));
-	this->items[eROBOYPAGE_JETDASH] = (RoboyMenuItem *)operator new(6 * sizeof(RoboyMenuItem));
-	this->items[eROBOYPAGE_JETFLAG] = (RoboyMenuItem *)operator new(7 * sizeof(RoboyMenuItem));
+	this->items[eROBOYPAGE_TESTRUNS] = new RoboyMenuItem[4];
+	this->items[eROBOYPAGE_JETGRAFFITI] = new RoboyMenuItem[13];
+	this->items[eROBOYPAGE_JETTECH] = new RoboyMenuItem[13];
+	this->items[eROBOYPAGE_JETDASH] = new RoboyMenuItem[6];
+	this->items[eROBOYPAGE_JETFLAG] = new RoboyMenuItem[7];
 	this->FillStageItems();
 	this->page = g_lpActMan->GetGlobal(eGLOBAL_ROBOYPAGE);
 	this->pages[this->page].selection = g_lpActMan->GetGlobal(eGLOBAL_ROBOYSELECTION);
@@ -72,7 +72,7 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 CRoboyMenuFull::~CRoboyMenuFull() {
 	for (int i = 0; i < 17; i++) {
 		if (this->items[i] != NULL) {
-			operator delete(this->items[i]);
+			delete[] this->items[i];
 		}
 	}
 	g_lpActMan->SetGlobal(eGLOBAL_ROBOYMENUCLOSED, 1);

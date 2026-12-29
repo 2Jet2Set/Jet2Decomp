@@ -8,7 +8,7 @@ g_ExitNameRegionManager: which members are where the name of an exit is shown.
 // Status: matching
 void * CSysExitNameRegionManager::AddRegion(void * regionSource) {
 	ExitNameRegionSource * source = (ExitNameRegionSource *)regionSource;
-	ExitNameRegion * region = (ExitNameRegion *)operator new(sizeof(ExitNameRegion));
+	ExitNameRegion * region = new ExitNameRegion;
 	region->volume = source->volume;
 	region->name = source->name;
 	region->nameX = source->nameX;
@@ -31,14 +31,14 @@ void CSysExitNameRegionManager::freeExitNameRegion(void * regionToFree) {
 	} else {
 		this->regionsTail = region->prevNext;
 	}
-	operator delete(region);
+	delete region;
 }
 
 // Address: 0x0001DCF0
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 ExitNameMember * CSysExitNameRegionManager::AddMember() {
-	ExitNameMember * member = (ExitNameMember *)operator new(sizeof(ExitNameMember));
+	ExitNameMember * member = new ExitNameMember;
 	member->next = NULL;
 	*this->membersTail = member;
 	member->prevNext = this->membersTail;
@@ -56,7 +56,7 @@ void CSysExitNameRegionManager::RemoveMember(void * memberToRemove) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x0001DD60

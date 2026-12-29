@@ -55,7 +55,7 @@ CMessageWindowManager::CMessageWindowManager(CActBase * lpParent, eACTID ActID, 
 CMessageWindowManager::~CMessageWindowManager() {
 	for (int i = 0; i < 7; i++) {
 		if (this->entries[i].text != NULL) {
-			delete this->entries[i].text;
+			delete[] this->entries[i].text;
 			this->entries[i].text = NULL;
 		}
 	}
@@ -119,7 +119,7 @@ void CMessageWindowManager::DeleteWindows() {
 		}
 		if (this->pending[i] != -1) {
 			if (this->entries[i].text != NULL) {
-				delete this->entries[i].text;
+				delete[] this->entries[i].text;
 				this->entries[i].text = NULL;
 			}
 			this->pending[i] = -1;
@@ -143,7 +143,7 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 	if (this->pending[0] != -1) {
 		if (this->entries[0].iconCharacter == iconCharacter) {
 			if (this->entries[0].text != NULL) {
-				delete this->entries[0].text;
+				delete[] this->entries[0].text;
 				this->entries[0].text = NULL;
 			}
 			this->pending[0] = -1;
@@ -153,7 +153,7 @@ void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 		new CMessageWindow(this, this->windows[0], eACTFLAG_SORTED2, 0, this->entries[0].iconCharacter, this->entries[0].charDelay, this->entries[0].text, this->entries[0].canSkip, this->entries[0].choices);
 		this->pending[0] = -1;
 		if (this->entries[0].text != NULL) {
-			delete this->entries[0].text;
+			delete[] this->entries[0].text;
 			this->entries[0].text = NULL;
 		}
 	}
@@ -171,7 +171,7 @@ void CMessageWindowManager::WindowEnded(int kind) {
 	new CMessageWindow(this, this->windows[kind], eACTFLAG_SORTED2, kind, this->entries[kind].iconCharacter, this->entries[kind].charDelay, this->entries[kind].text, this->entries[kind].canSkip, this->entries[kind].choices);
 	this->pending[kind] = -1;
 	if (this->entries[kind].text != NULL) {
-		delete this->entries[kind].text;
+		delete[] this->entries[kind].text;
 		this->entries[kind].text = NULL;
 	}
 }
@@ -300,7 +300,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 		}
 		if (this->pending[6] != -1) {
 			if (this->entries[6].text != NULL) {
-				delete this->entries[6].text;
+				delete[] this->entries[6].text;
 				this->entries[6].text = NULL;
 			}
 			this->pending[6] = -1;
@@ -314,11 +314,11 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 		this->entries[kind].iconCharacter = iconCharacter;
 		this->entries[kind].charDelay = charDelay;
 		if (this->entries[kind].text != NULL) {
-			delete this->entries[kind].text;
+			delete[] this->entries[kind].text;
 			this->entries[kind].text = NULL;
 		}
 		UINT length = TextLength(str);
-		char * copy = (char *)operator new(length);
+		char * copy = new char[length];
 		this->entries[kind].text = copy;
 		memcpy(copy, str, length);
 		this->entries[kind].canSkip = canSkip;

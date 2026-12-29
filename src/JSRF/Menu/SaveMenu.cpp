@@ -89,9 +89,9 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 	this->state = STATE_NEW;
 	this->counter = 0;
 	memset(this->lists, 0, sizeof(this->lists));
-	this->menus = (SaveMenuList *)operator new(3 * sizeof(SaveMenuList));
+	this->menus = new SaveMenuList[3];
 	InitMenus();
-	this->lists[eSAVEMENU_MEDIA] = (SaveMenuItem *)operator new(this->menus[eSAVEMENU_MEDIA].count * sizeof(SaveMenuItem));
+	this->lists[eSAVEMENU_MEDIA] = new SaveMenuItem[this->menus[eSAVEMENU_MEDIA].count];
 	if (this->lists[eSAVEMENU_MEDIA] != NULL) {
 		memcpy(this->lists[eSAVEMENU_MEDIA], g_saveMenuItemTemplate, sizeof(g_saveMenuItemTemplate));
 		switch (this->mode) {
@@ -107,7 +107,7 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 			break;
 		}
 	}
-	this->lists[eSAVEMENU_SLOTS] = (SaveMenuItem *)operator new(this->menus[eSAVEMENU_SLOTS].count * sizeof(SaveMenuItem));
+	this->lists[eSAVEMENU_SLOTS] = new SaveMenuItem[this->menus[eSAVEMENU_SLOTS].count];
 	this->menus[eSAVEMENU_MEDIA].cursor = 0;
 	this->current = eSAVEMENU_SLOTS;
 	this->menus[eSAVEMENU_SLOTS].cursor = 0;
@@ -153,11 +153,11 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 // Status: matching
 CSaveMenu::~CSaveMenu() {
 	if (this->menus != NULL) {
-		operator delete(this->menus);
+		delete[] this->menus;
 	}
 	for (int i = 0; i < 3; i++) {
 		if (this->lists[i] != NULL) {
-			operator delete(this->lists[i]);
+			delete[] this->lists[i];
 		}
 	}
 	if (this->m_lpvSaveData != NULL) {

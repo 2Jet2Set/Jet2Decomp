@@ -17,7 +17,7 @@ void CSysChallengeRegionManager::TestMembers() {
 	for (ChallengeMember * member = this->members; member != NULL; member = member->next) {
 		for (ChallengeRegion * region = this->regions; region != NULL; region = region->next) {
 			if (region->progress[member->controllerIndex] == NULL) {
-				region->progress[member->controllerIndex] = (ChallengeProgress *)operator new(sizeof(ChallengeProgress));
+				region->progress[member->controllerIndex] = new ChallengeProgress;
 				region->progress[member->controllerIndex]->done = FALSE;
 				region->progress[member->controllerIndex]->failed = FALSE;
 				region->progress[member->controllerIndex]->step = 0;
@@ -186,7 +186,7 @@ CSysChallengeRegionManager g_ChallengeRegionManager;
 // Address: 0x00014ED0
 // Status: matching
 ChallengeRegion * CSysChallengeRegionManager::AddRegion(ChallengeSteps * data) {
-	ChallengeRegion * region = (ChallengeRegion *)operator new(sizeof(ChallengeRegion));
+	ChallengeRegion * region = new ChallengeRegion;
 	region->data = data;
 	for (UINT i = 0; i < 32; i++) {
 		region->progress[i] = NULL;
@@ -210,17 +210,17 @@ void CSysChallengeRegionManager::freeChallengeRegion(ChallengeRegion * region) {
 	}
 	for (UINT i = 0; i < 32; i++) {
 		if (region->progress[i] != NULL) {
-			operator delete(region->progress[i]);
+			delete region->progress[i];
 		}
 	}
-	operator delete(region);
+	delete region;
 }
 
 // Address: 0x00014F90
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 ChallengeMember * CSysChallengeRegionManager::AddMember(UINT controllerIndex) {
-	ChallengeMember * member = (ChallengeMember *)operator new(sizeof(ChallengeMember));
+	ChallengeMember * member = new ChallengeMember;
 	member->controllerIndex = controllerIndex;
 	member->position.x = 0.0f;
 	member->position.y = 0.0f;
@@ -243,7 +243,7 @@ void CSysChallengeRegionManager::RemoveMember(ChallengeMember * member) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x00015010

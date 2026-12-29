@@ -76,7 +76,7 @@ void CGraffitiMenu::ReleasePreviewQuads() {
 // Status: matching
 // Keeps a copy of the canvas, which SaveTag writes and RestoreCanvas puts back.
 void CGraffitiMenu::SaveCanvas(int index) {
-	g_savedPixels = (DWORD *)operator new(0x100000);
+	g_savedPixels = new DWORD[0x40000];
 	DWORD * pixels;
 	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * src = pixels;
@@ -132,8 +132,8 @@ void CGraffitiMenu::CapturePicture(int index) {
 			g_pMGameGLInterface->setViewport(NULL);
 			g_pMGameGLInterface->EndScene();
 		}
-		g_savedThumbnail = (WORD *)operator new(0x2000);
-		g_savedPicture = (WORD *)operator new(0x80000);
+		g_savedThumbnail = new WORD[0x1000];
+		g_savedPicture = new WORD[0x40000];
 		this->renderSurface->Lock((void **)&pixels, 0, 0);
 		WORD * src = pixels;
 		UINT n = 0;
@@ -171,9 +171,9 @@ void CGraffitiMenu::RestoreCanvas(int index) {
 		dst[i] = g_savedPixels[i];
 	}
 	this->canvasSurface->Unlock();
-	operator delete(g_savedPixels);
-	operator delete(g_savedThumbnail);
-	operator delete(g_savedPicture);
+	delete[] g_savedPixels;
+	delete[] g_savedThumbnail;
+	delete[] g_savedPicture;
 }
 
 // Address: 0x001209E0

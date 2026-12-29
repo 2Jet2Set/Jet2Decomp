@@ -59,12 +59,12 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.boxKey != -1) {
 				this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
-				this->boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
+				this->boxCollider.parts = new ColliderBoxPart;
 				this->boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->boxCollider.parts->subtype = 0;
 				this->boxCollider.partCnt = 1;
 			} else {
-				this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+				this->collider.parts = new ColliderSpherePart;
 				this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->collider.parts->subtype = 0;
 				this->collider.parts->sphere.w = this->radius;
@@ -79,7 +79,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->fallingCount = 0;
 			this->tumblingCount = 0;
 			this->bouncingCount = 0;
-			this->madeActionIDs = (DWORD *)operator new(3 * sizeof(DWORD));
+			this->madeActionIDs = new DWORD[3];
 			memset(this->madeActionIDs, 0, 3 * sizeof(DWORD));
 			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			this->entries = (ChildEntry *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, this->data.entriesKey);
@@ -98,13 +98,13 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				}
 			}
 			if (this->fallingCount > 0) {
-				fallingPlacements = (StageObjectPlacement *)operator new(this->fallingCount * sizeof(StageObjectPlacement));
+				fallingPlacements = new StageObjectPlacement[this->fallingCount];
 			}
 			if (this->tumblingCount > 0) {
-				tumblingPlacements = (StageObjectPlacement *)operator new(this->tumblingCount * sizeof(StageObjectPlacement));
+				tumblingPlacements = new StageObjectPlacement[this->tumblingCount];
 			}
 			if (this->bouncingCount > 0) {
-				bouncingPlacements = (StageObjectPlacement *)operator new(this->bouncingCount * sizeof(StageObjectPlacement));
+				bouncingPlacements = new StageObjectPlacement[this->bouncingCount];
 			}
 			if (mission != NULL) {
 				this->fallingCount = 0;
@@ -166,7 +166,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 						objects->SetObjectFlags(i, 0, CFallingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete fallingPlacements;
+				delete[] fallingPlacements;
 			}
 			if (tumblingPlacements != NULL) {
 				this->tumblingID = MakeStageObjects(this, eSTAGEOBJECT_TUMBLING, tumblingPlacements, this->tumblingCount);
@@ -176,7 +176,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 						objects->SetObjectFlags(i, 0, CTumblingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete tumblingPlacements;
+				delete[] tumblingPlacements;
 			}
 			if (bouncingPlacements != NULL) {
 				this->bouncingID = MakeStageObjects(this, eSTAGEOBJECT_BOUNCING, bouncingPlacements, this->bouncingCount);
@@ -186,7 +186,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 						objects->SetObjectFlags(i, 0, CBouncingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete bouncingPlacements;
+				delete[] bouncingPlacements;
 			}
 		} else {
 			this->SetDelete(this);
@@ -216,7 +216,7 @@ CStageParentObject::~CStageParentObject() {
 				}
 			}
 		}
-		delete this->madeActionIDs;
+		delete[] this->madeActionIDs;
 	}
 }
 

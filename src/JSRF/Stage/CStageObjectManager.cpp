@@ -128,7 +128,7 @@ CStageSpawnGroup::CStageSpawnGroup(CActBase * lpParent, eACTID ActID, eACTFLAG F
 	}
 	for (i = 0; i < eSTAGEOBJECT_NUM; i++) {
 		if (counts[i] > 0) {
-			buckets[i] = (StageObjectPlacement *)operator new(counts[i] * sizeof(StageObjectPlacement));
+			buckets[i] = new StageObjectPlacement[counts[i]];
 		} else {
 			buckets[i] = NULL;
 		}
@@ -163,7 +163,7 @@ CStageSpawnGroup::CStageSpawnGroup(CActBase * lpParent, eACTID ActID, eACTFLAG F
 			default:
 				this->children[i] = MakeStageObjects(this, i, buckets[i], counts[i]);
 			}
-			operator delete(buckets[i]);
+			delete[] buckets[i];
 			buckets[i] = NULL;
 		}
 	}

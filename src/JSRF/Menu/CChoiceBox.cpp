@@ -26,10 +26,10 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->frame = NULL;
 	this->message = NULL;
 	if (message != NULL) {
-		this->message = (char *)operator new(strlen(message) + 1);
+		this->message = new char[strlen(message) + 1];
 		strcpy(this->message, message);
 	} else {
-		this->message = (char *)operator new(strlen(whichIsChosen[g_Language.Get()]) + 1);
+		this->message = new char[strlen(whichIsChosen[g_Language.Get()]) + 1];
 		strcpy(this->message, whichIsChosen[g_Language.Get()]);
 	}
 	this->alpha = 0.0f;
@@ -104,7 +104,7 @@ void CChoiceBox::Exec0Default() {
 // Frees the copy of the message.
 CChoiceBox::~CChoiceBox() {
 	if (this->message != NULL) {
-		delete this->message;
+		delete[] this->message;
 	}
 }
 

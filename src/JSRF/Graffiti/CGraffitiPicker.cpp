@@ -584,23 +584,23 @@ void CGraffitiPicker::Exec0Default() {
 		}
 		this->state = STATE_FREE_TEXTURES;
 		if (g_tagBufferSS != NULL) {
-			operator delete(g_tagBufferSS);
+			delete[] g_tagBufferSS;
 			g_tagBufferSS = NULL;
 		}
 		if (g_tagBufferS != NULL) {
-			operator delete(g_tagBufferS);
+			delete[] g_tagBufferS;
 			g_tagBufferS = NULL;
 		}
 		if (g_tagBufferM != NULL) {
-			operator delete(g_tagBufferM);
+			delete[] g_tagBufferM;
 			g_tagBufferM = NULL;
 		}
 		if (g_tagBufferL != NULL) {
-			operator delete(g_tagBufferL);
+			delete[] g_tagBufferL;
 			g_tagBufferL = NULL;
 		}
 		if (g_tagBufferXL != NULL) {
-			operator delete(g_tagBufferXL);
+			delete[] g_tagBufferXL;
 			g_tagBufferXL = NULL;
 		}
 		g_lpProgress->Show(FALSE, TRUE);

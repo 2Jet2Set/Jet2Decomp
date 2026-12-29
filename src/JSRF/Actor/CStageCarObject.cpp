@@ -66,7 +66,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				this->collision = g_collisionManager.MakeObject(this->collisionFile, -1);
 				this->entry.collision = this->collision;
 			}
-			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->data.radiusScale * this->radius;

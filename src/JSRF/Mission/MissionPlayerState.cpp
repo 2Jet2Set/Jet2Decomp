@@ -29,11 +29,11 @@ MissionPlayerState::MissionPlayerState() {
 MissionPlayerState::~MissionPlayerState() {
 	for (int i = 0; i < 0x1d; i++) {
 		if (this->lists[i] != NULL) {
-			delete this->lists[i];
+			delete[] this->lists[i];
 			this->lists[i] = NULL;
 		}
 	}
-	operator delete(this->random);
+	delete this->random;
 }
 
 // Address: 0x000C0EF0

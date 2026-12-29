@@ -2790,7 +2790,7 @@ void CSprayTagTimer::Exec0Default() {
 // Status: matching
 CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, int unused) {
 	this->stateID = eACTID_NOTINDEXED;
-	this->record = (TalkCharRecord *)operator new(sizeof(TalkCharRecord));
+	this->record = new TalkCharRecord;
 	this->record->state = ePLAYERINPUT_EVENT;
 	this->record->startFlags = 0;
 	this->record->speedAtStart = 0;
@@ -2826,7 +2826,7 @@ CPlayerStandIn::~CPlayerStandIn() {
 		state->SetDelete(state);
 		state->SetDeleteChild(state->m_lpChild);
 	}
-	operator delete(this->record);
+	delete this->record;
 }
 
 // Address: 0x00084160

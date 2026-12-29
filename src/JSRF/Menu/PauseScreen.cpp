@@ -80,7 +80,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	child1163 = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	this->mapObjectCnt = child1163->mapObjectCnt;
 	if (this->mapObjectCnt != 0) {
-		this->mapObjects = (MapObject *)operator new(this->mapObjectCnt * sizeof(MapObject));
+		this->mapObjects = new MapObject[this->mapObjectCnt];
 		memcpy(this->mapObjects, child1163->mapObjects, this->mapObjectCnt * sizeof(MapObject));
 	} else {
 		this->mapObjects = NULL;
@@ -104,7 +104,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			this->hasCityMap = TRUE;
 		}
 	}
-	this->pages = (RoboyMenuPage *)operator new(7 * sizeof(RoboyMenuPage));
+	this->pages = new RoboyMenuPage[7];
 	memcpy(this->pages, g_pauseMenuPages, 7 * sizeof(RoboyMenuPage));
 	this->FillMainItems();
 	switch (this->mode) {
@@ -159,7 +159,7 @@ void CPauseScreen::FillMainItems() {
 	switch (this->mode) {
 	case MODE_CITY:
 		this->pages[ePAUSEPAGE_MAIN].count = 4;
-		this->items[ePAUSEPAGE_MAIN] = (PauseItem *)operator new(4 * sizeof(PauseItem));
+		this->items[ePAUSEPAGE_MAIN] = new PauseItem[4];
 		memcpy(this->items[ePAUSEPAGE_MAIN], g_pauseMainItems, 4 * sizeof(PauseItem));
 		this->items[ePAUSEPAGE_MAIN][ePAUSEITEM_CHARACTERS].enabled = FALSE;
 		this->items[ePAUSEPAGE_MAIN][ePAUSEITEM_SAVE].enabled = FALSE;
@@ -167,13 +167,13 @@ void CPauseScreen::FillMainItems() {
 		break;
 	case MODE_CITY_FULL:
 		this->pages[ePAUSEPAGE_MAIN].count = 4;
-		this->items[ePAUSEPAGE_MAIN] = (PauseItem *)operator new(4 * sizeof(PauseItem));
+		this->items[ePAUSEPAGE_MAIN] = new PauseItem[4];
 		memcpy(this->items[ePAUSEPAGE_MAIN], g_pauseMainItems, 4 * sizeof(PauseItem));
 		this->pages[this->page].selection = ePAUSEITEM_RETURN;
 		break;
 	case MODE_MISSION:
 		this->pages[ePAUSEPAGE_MAIN].count = 2;
-		this->items[ePAUSEPAGE_MAIN] = (PauseItem *)operator new(2 * sizeof(PauseItem));
+		this->items[ePAUSEPAGE_MAIN] = new PauseItem[2];
 		memcpy(this->items[ePAUSEPAGE_MAIN], g_pauseMainLastItems, 2 * sizeof(PauseItem));
 		switch (this->pauseOptions->missionKind) {
 		case 2:
@@ -193,7 +193,7 @@ void CPauseScreen::FillMainItems() {
 void CPauseScreen::FillStageItems() {
 	BOOL any = FALSE;
 	int i;
-	this->items[ePAUSEPAGE_NOTEBOOK] = (PauseItem *)operator new(23 * sizeof(PauseItem));
+	this->items[ePAUSEPAGE_NOTEBOOK] = new PauseItem[23];
 	memset(this->items[ePAUSEPAGE_NOTEBOOK], 0, 23 * sizeof(PauseItem));
 	for (i = 0; i < 23; i++) {
 		this->items[ePAUSEPAGE_NOTEBOOK][i].id = i;
@@ -430,16 +430,16 @@ CPauseScreen::~CPauseScreen() {
 	PauseAllSounds(0);
 	PauseVoiceLine(0);
 	if (this->mapObjects != NULL) {
-		operator delete(this->mapObjects);
+		delete[] this->mapObjects;
 		this->mapObjects = NULL;
 	}
 	if (this->pages != NULL) {
-		operator delete(this->pages);
+		delete[] this->pages;
 		this->pages = NULL;
 	}
 	for (i = 0; i < 7; i++) {
 		if (this->items[i] != NULL) {
-			operator delete(this->items[i]);
+			delete[] this->items[i];
 			this->items[i] = NULL;
 		}
 	}

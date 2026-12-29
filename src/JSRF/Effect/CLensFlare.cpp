@@ -114,10 +114,10 @@ CLensFlare::CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWOR
 // Status: matching
 CLensFlare::~CLensFlare() {
 	if (this->elements != NULL) {
-		delete this->elements;
+		delete[] this->elements;
 	}
 	if (this->vertices != NULL) {
-		delete this->vertices;
+		delete[] this->vertices;
 	}
 	if (this->billboardQuads != NULL) {
 		delete this->billboardQuads;

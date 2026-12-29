@@ -22,12 +22,12 @@ void CRibbonTrail::AddPoint() {
 			}
 		}
 		if (this->liveCount < 8) {
-			TrailEntry * entry = (TrailEntry *)operator new(sizeof(TrailEntry));
+			TrailEntry * entry = new TrailEntry;
 			this->live[this->liveCount] = entry;
 			entry->drawActID = g_lpActMan->m_CurrentDrawActID;
 			entry->first = 0;
 			entry->last = 0;
-			entry->points = (D3DVECTOR *)operator new(this->param.maxPoints * sizeof(D3DVECTOR));
+			entry->points = new D3DVECTOR[this->param.maxPoints];
 			entry->lastDrawn = 0;
 			TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
 			this->liveCount++;
@@ -53,12 +53,12 @@ void CRibbonTrail::AddPointInView() {
 				}
 			}
 			if (this->liveCount < 8) {
-				TrailEntry * entry = (TrailEntry *)operator new(sizeof(TrailEntry));
+				TrailEntry * entry = new TrailEntry;
 				this->live[this->liveCount] = entry;
 				entry->drawActID = g_lpActMan->m_CurrentDrawActID;
 				entry->first = 0;
 				entry->last = 0;
-				entry->points = (D3DVECTOR *)operator new(this->param.maxPoints * sizeof(D3DVECTOR));
+				entry->points = new D3DVECTOR[this->param.maxPoints];
 				entry->lastDrawn = 0;
 				TransformVertex(&entry->points[entry->last].x, &this->param.position.x);
 				this->liveCount++;
@@ -114,7 +114,7 @@ void CRibbonTrail::EndEntry(UINT index) {
 		this->dying[this->dyingCount] = entry;
 		this->dyingCount++;
 	} else {
-		delete entry->points;
+		delete[] entry->points;
 		delete entry;
 	}
 	for (UINT i = index; i < this->liveCount - 1; i++) {
@@ -177,12 +177,12 @@ void CRibbonTrail::Exec0Default() {
 // Status: matching
 CRibbonTrail::~CRibbonTrail() {
 	for (UINT i = 0; i < this->liveCount; i++) {
-		delete this->live[i]->points;
+		delete[] this->live[i]->points;
 		delete this->live[i];
 	}
 	this->liveCount = 0;
 	for (UINT i = 0; i < this->dyingCount; i++) {
-		delete this->dying[i]->points;
+		delete[] this->dying[i]->points;
 		delete this->dying[i];
 	}
 	this->dyingCount = 0;
@@ -272,7 +272,7 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 // Frees a ribbon that dies out and closes the gap in the list.
 void CRibbonTrail::RemoveDying(UINT index) {
 	TrailEntry * * slot = &this->dying[index];
-	delete (*slot)->points;
+	delete[] (*slot)->points;
 	delete *slot;
 	for (UINT i = index; i < this->dyingCount - 1; i++) {
 		this->dying[i] = this->dying[i + 1];

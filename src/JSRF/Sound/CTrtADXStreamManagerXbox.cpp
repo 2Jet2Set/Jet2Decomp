@@ -18,9 +18,9 @@ too.
 // The work areas by CRI's formula, for stereo at 44.1 kHz: the first for 16 streams, the others for 4.
 CTrtADXStreamManagerXbox::CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	memset(&this->unused_0x44, 0, sizeof(CTrtADXStreamManagerXbox) - sizeof(CActBase));
-	this->handles[0] = ADXT_Create(2, this->workAreas[0] = (char *)operator new(ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100)), ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100));
+	this->handles[0] = ADXT_Create(2, this->workAreas[0] = new char[ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100)], ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100));
 	for (int i = 1; i < 4; i++) {
-		this->handles[i] = ADXT_Create(2, this->workAreas[i] = (char *)operator new(ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100)), ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100));
+		this->handles[i] = ADXT_Create(2, this->workAreas[i] = new char[ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100)], ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100));
 	}
 	ADXT_SetAutoRcvr(this->handles[0], 2);
 	ADXT_SetAutoRcvr(this->handles[1], 1);
@@ -508,7 +508,7 @@ CTrtADXStreamManagerXbox::~CTrtADXStreamManagerXbox() {
 	}
 	for (int n = 0; n < 4; n++) {
 		ADXT_Destroy(this->handles[n]);
-		delete this->workAreas[n];
+		delete[] this->workAreas[n];
 	}
 }
 

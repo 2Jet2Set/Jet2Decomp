@@ -78,7 +78,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			}
 			memset(&this->sphereQuery, 0, sizeof(this->sphereQuery));
 			memset(&this->collider, 0, sizeof(this->collider));
-			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->collider.parts = new ColliderSpherePart;
 			memset(this->collider.parts, 0, sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
@@ -88,7 +88,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			memset(&this->box, 0, sizeof(this->box));
 			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_BOXPART, this->spec.id);
 			if (this->boxTemplate != NULL) {
-				this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
+				this->box.parts = new ColliderBoxPart;
 				memset(this->box.parts, 0, sizeof(ColliderBoxPart));
 				this->box.parts->type = eCOLLIDERTYPE_SLAM;
 				this->box.parts->subtype = 0;

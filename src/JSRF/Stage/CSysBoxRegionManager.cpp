@@ -9,8 +9,8 @@ g_BoxRegionManager: which members are in the box regions of the mission.
 // Status: matching
 // Adds a region with a copy of the volumes.
 BoxArea * CSysBoxRegionManager::AddBoxRegion(AreaSource * source) {
-	BoxArea * region = (BoxArea *)operator new(sizeof(BoxArea));
-	region->volumes = (AreaVolume *)operator new(source->count * sizeof(AreaVolume));
+	BoxArea * region = new BoxArea;
+	region->volumes = new AreaVolume[source->count];
 	memcpy(region->volumes, source->volumes, source->count * sizeof(AreaVolume));
 	region->count = source->count;
 	region->next = NULL;
@@ -31,16 +31,16 @@ void CSysBoxRegionManager::freeBoxRegion(unsigned * regionToFree) {
 		this->regionsTail = region->prevNext;
 	}
 	if (region->volumes != NULL) {
-		operator delete(region->volumes);
+		delete[] region->volumes;
 	}
-	operator delete(region);
+	delete region;
 }
 
 // Address: 0x00066A40
 // Status: matching
 // Adds a member; a CPlayer keeps one.
 BoxAreaMember * CSysBoxRegionManager::AddMember() {
-	BoxAreaMember * member = (BoxAreaMember *)operator new(sizeof(BoxAreaMember));
+	BoxAreaMember * member = new BoxAreaMember;
 	member->next = NULL;
 	*this->membersTail = member;
 	member->prevNext = this->membersTail;
@@ -58,7 +58,7 @@ void CSysBoxRegionManager::RemoveMember(void * memberToRemove) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x00066AB0
@@ -97,7 +97,7 @@ void CSysBoxRegionManager::TestMembers() {
 
 inline CSysBoxRegionManager::~CSysBoxRegionManager() {
 	if (buffer) {
-			operator delete(buffer);
+			delete[] buffer;
 		}
 }
 

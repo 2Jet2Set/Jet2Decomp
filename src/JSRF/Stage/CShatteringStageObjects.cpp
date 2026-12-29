@@ -25,7 +25,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 	if (ok) {
 		this->count = count;
 		this->objects = NULL;
-		this->objects = (ShatteringObject *)operator new(count * sizeof(ShatteringObject));
+		this->objects = new ShatteringObject[count];
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -77,7 +77,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 					this->objects[i].radius = this->objects[i].data.radius;
 				}
 			}
-			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
@@ -95,7 +95,7 @@ CShatteringStageObjects::~CShatteringStageObjects() {
 				delete this->objects[i].collider.parts;
 			}
 		}
-		delete this->objects;
+		delete[] this->objects;
 	}
 }
 

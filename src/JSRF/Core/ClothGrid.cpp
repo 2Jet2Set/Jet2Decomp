@@ -31,7 +31,7 @@ CClothGrid::CClothGrid(CModel * model) {
 // Makes a node for every mesh. The first mesh is the root; the first children below it are a row, and the
 // other meshes are further rows of that length. Then measures the links and sets the normals.
 void CClothGrid::MakeGrid() {
-	this->nodes = (ClothGridNode *)operator new(this->model->matrixCount * sizeof(ClothGridNode));
+	this->nodes = new ClothGridNode[this->model->matrixCount];
 	memset(this->nodes, 0, this->model->matrixCount * sizeof(ClothGridNode));
 	this->PlaceNodesOnMeshes();
 	ModelMesh * * chain = &this->model->meshes->child->child;
@@ -336,7 +336,7 @@ void CClothGrid::AddSphere(void * sphere) {
 
 inline CClothGrid::~CClothGrid() {
 	if (this->nodes != NULL) {
-		operator delete(this->nodes);
+		delete[] this->nodes;
 	}
 }
 

@@ -61,7 +61,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 	if (ok) {
 		this->count = count;
 		this->objects = NULL;
-		this->objects = (FallingObject *)operator new(count * sizeof(FallingObject));
+		this->objects = new FallingObject[count];
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -112,7 +112,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				break;
 			}
 			this->objects[i].radius = this->objects[i].data.radiusScale * this->objects[i].placement.scale[0];
-			this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
@@ -138,7 +138,7 @@ CFallingStageObjects::~CFallingStageObjects() {
 				g_collisionManager.RemoveObject(this->objects[i].collisionObject);
 			}
 		}
-		delete this->objects;
+		delete[] this->objects;
 	}
 }
 

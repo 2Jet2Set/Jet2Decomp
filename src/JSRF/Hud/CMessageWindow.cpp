@@ -24,7 +24,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->iconCharacter = iconCharacter;
 	this->text = NULL;
 	UINT length = TextLength(str);
-	char * copy = (char *)operator new(length);
+	char * copy = new char[length];
 	this->text = copy;
 	memcpy(copy, str, length);
 	this->canSkip = canSkip;
@@ -53,7 +53,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 // Status: matching
 CMessageWindow::~CMessageWindow() {
 	if (this->text != NULL) {
-		delete this->text;
+		delete[] this->text;
 		this->text = NULL;
 	}
 }

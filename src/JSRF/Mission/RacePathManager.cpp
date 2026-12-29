@@ -12,8 +12,8 @@ extern UINT g_objectCount;
 // Status: matching
 // Builds a race path from the mission data and appends it to the list.
 RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCounting) {
-	RacePath * path = (RacePath *)operator new(sizeof(RacePath));
-	path->sections = (RaceSection *)operator new(source->count * sizeof(RaceSection));
+	RacePath * path = new RacePath;
+	path->sections = new RaceSection[source->count];
 	for (UINT i = 0; i < source->count; i++) {
 		RaceSectionSource * src = &source->sections[i];
 		MakeTriangle((float *)&path->sections[i].a, (float *)&src->p0, (float *)&src->p3, (float *)&src->p2);
@@ -37,14 +37,14 @@ RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCoun
 // Address: 0x00066CB0
 // Status: matching
 void CSysRacePathManager::freeRacePath(RacePath * racePath) {
-	operator delete(racePath->sections);
+	delete[] racePath->sections;
 	*racePath->prevNext = racePath->next;
 	if (racePath->next != NULL) {
 		racePath->next->prevNext = racePath->prevNext;
 	} else {
 		this->pathsTail = racePath->prevNext;
 	}
-	operator delete(racePath);
+	delete racePath;
 }
 
 // Address: 0x00066D00

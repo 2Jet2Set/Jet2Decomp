@@ -25,10 +25,10 @@ inline CSysRouteSectionManager::CSysRouteSectionManager() : regions(NULL), regio
 // Status: matching
 // Adds a region made of the given sections. The top bit of a source's kind says that the section is inverted.
 SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * sources, UINT count, UINT id, int team) {
-	SectionRegion * region = (SectionRegion *)operator new(sizeof(SectionRegion));
+	SectionRegion * region = new SectionRegion;
 	region->id = id;
 	region->team = team;
-	region->sections = (RegionSection *)operator new(count * sizeof(RegionSection));
+	region->sections = new RegionSection[count];
 	region->count = count;
 	for (UINT i = 0; i < count; i++) {
 		UINT k;
@@ -76,8 +76,8 @@ void CSysRouteSectionManager::RemoveRegion(void * regionToRemove) {
 	} else {
 		this->regionsTail = region->prevNext;
 	}
-	operator delete(region->sections);
-	operator delete(region);
+	delete[] region->sections;
+	delete region;
 }
 
 // Address: 0x00065E90

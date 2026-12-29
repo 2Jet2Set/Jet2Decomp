@@ -377,37 +377,37 @@ void CParticleSystem::Allocate() {
 	if (id < 0) {
 		g_systemCounter = 0;
 	}
-	this->particles = (Particle * *)operator new(this->params.count * sizeof(Particle *));
+	this->particles = new Particle *[this->params.count];
 	memset(this->particles, 0, this->params.count * sizeof(Particle *));
-	this->previousPositions = (D3DVECTOR *)operator new(this->params.count * sizeof(D3DVECTOR));
+	this->previousPositions = new D3DVECTOR[this->params.count];
 	memset(this->previousPositions, 0, this->params.count * sizeof(D3DVECTOR));
-	this->previousRadii = (float *)operator new(this->params.count * sizeof(float));
+	this->previousRadii = new float[this->params.count];
 	memset(this->previousRadii, 0, this->params.count * sizeof(float));
 	switch (this->params.kind) {
 	case ePARTICLEDRAW_POINTS:
 		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE, this->params.count, 0, 0, &this->vertexBuffer);
-		this->points = (PointVertex *)operator new(this->params.count * sizeof(PointVertex));
+		this->points = new PointVertex[this->params.count];
 		memset(this->points, 0, this->params.count * sizeof(PointVertex));
 		break;
 	case ePARTICLEDRAW_TRIANGLES:
 		g_pMGameGLInterface->CreateBuffers(D3DFVF_XYZ | D3DFVF_DIFFUSE | D3DFVF_TEX1, this->params.count * 6, 0, 0, &this->vertexBuffer);
-		this->triangleVertices = (TriangleVertex *)operator new(this->params.count * 6 * sizeof(TriangleVertex));
+		this->triangleVertices = new TriangleVertex[this->params.count * 6];
 		memset(this->triangleVertices, 0, this->params.count * 6 * sizeof(TriangleVertex));
 		break;
 	case ePARTICLEDRAW_QUADS:
-		this->quadVertices = (QuadVertex *)operator new(this->params.count * sizeof(QuadVertex));
+		this->quadVertices = new QuadVertex[this->params.count];
 		memset(this->quadVertices, 0, this->params.count * sizeof(QuadVertex));
-		this->quadCorners = (QuadCorner *)operator new(this->params.count * 4 * sizeof(QuadCorner));
+		this->quadCorners = new QuadCorner[this->params.count * 4];
 		break;
 	}
-	this->sortKeys = (float *)operator new(this->params.count * sizeof(float));
+	this->sortKeys = new float[this->params.count];
 	memset(this->sortKeys, 0, this->params.count * sizeof(float));
-	this->sortOrder = (int *)operator new(this->params.count * sizeof(int));
+	this->sortOrder = new int[this->params.count];
 	memset(this->sortOrder, 0, this->params.count * sizeof(int));
-	this->windFactors = (float *)operator new(this->params.count * sizeof(float));
+	this->windFactors = new float[this->params.count];
 	memset(this->windFactors, 0, this->params.count * sizeof(float));
 	this->sizeOffsets = (float *)operator new(this->params.count * sizeof(D3DVECTOR));
-	this->baseFrames = (BYTE *)operator new(this->params.count);
+	this->baseFrames = new BYTE[this->params.count];
 	memset(this->baseFrames, 0, this->params.count);
 	this->fadeNear = 800.0f;
 	this->fadeFar = 1200.0f;
@@ -1255,40 +1255,40 @@ CParticleSystem::~CParticleSystem() {
 		}
 	}
 	if (this->particles) {
-		delete this->particles;
+		delete[] this->particles;
 	}
 	if (this->previousPositions) {
-		delete this->previousPositions;
+		delete[] this->previousPositions;
 	}
 	if (this->previousRadii) {
-		delete this->previousRadii;
+		delete[] this->previousRadii;
 	}
 	if (this->points) {
-		delete this->points;
+		delete[] this->points;
 	}
 	if (this->quadVertices) {
-		delete this->quadVertices;
+		delete[] this->quadVertices;
 	}
 	if (this->quadCorners) {
-		delete this->quadCorners;
+		delete[] this->quadCorners;
 	}
 	if (this->triangleVertices) {
-		delete this->triangleVertices;
+		delete[] this->triangleVertices;
 	}
 	if (this->sortKeys) {
-		delete this->sortKeys;
+		delete[] this->sortKeys;
 	}
 	if (this->sortOrder) {
-		delete this->sortOrder;
+		delete[] this->sortOrder;
 	}
 	if (this->windFactors) {
-		delete this->windFactors;
+		delete[] this->windFactors;
 	}
 	if (this->sizeOffsets) {
 		delete this->sizeOffsets;
 	}
 	if (this->baseFrames) {
-		delete this->baseFrames;
+		delete[] this->baseFrames;
 	}
 	if (this->vertexBuffer) {
 		while (this->vertexBuffer->Release()) {}
@@ -1421,7 +1421,7 @@ int CParticleSystem::EmitParticle() {
 		this->particles[index]->life = this->params.life;
 	}
 	if (this->particles[index]->trailLength > 0) {
-		this->particles[index]->trail = (D3DVECTOR *)operator new(this->particles[index]->trailLength * sizeof(D3DVECTOR));
+		this->particles[index]->trail = new D3DVECTOR[this->particles[index]->trailLength];
 		for (int i = 0; i < this->particles[index]->trailLength; i++) {
 			this->particles[index]->trail[i] = position;
 		}
@@ -1640,7 +1640,7 @@ void CParticleSystem::Exec0Default() {
 		p->age++;
 		if (p->life >= 0 && p->age >= p->life) {
 			if (p->trail) {
-				delete p->trail;
+				delete[] p->trail;
 			}
 			delete p;
 			this->particles[i] = NULL;
@@ -2473,7 +2473,7 @@ static inline int angleOf(float t, float range) {
 // Frees a particle and its trail. Exec0Default has the same written out, as the original does.
 static inline void freeParticle(Particle * particle) {
 	if (particle->trail) {
-		delete particle->trail;
+		delete[] particle->trail;
 	}
 	delete particle;
 }

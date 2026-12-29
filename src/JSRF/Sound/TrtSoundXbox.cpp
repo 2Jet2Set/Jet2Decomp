@@ -112,31 +112,31 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 // Status: matching
 WavInfo::~WavInfo() {
 	if (this->volume != NULL) {
-		operator delete(this->volume);
+		delete[] this->volume;
 	}
 	if (this->fadeEnds != NULL) {
-		operator delete(this->fadeEnds);
+		delete[] this->fadeEnds;
 	}
 	if (this->step != NULL) {
-		operator delete(this->step);
+		delete[] this->step;
 	}
 	if (this->target != NULL) {
-		operator delete(this->target);
+		delete[] this->target;
 	}
 	if (this->loopEnds != NULL) {
-		operator delete(this->loopEnds);
+		delete[] this->loopEnds;
 	}
 	if (this->loopStarts != NULL) {
-		operator delete(this->loopStarts);
+		delete[] this->loopStarts;
 	}
 	if (this->oneShots != NULL) {
-		operator delete(this->oneShots);
+		delete[] this->oneShots;
 	}
 	if (this->formats != NULL) {
-		operator delete(this->formats);
+		delete[] this->formats;
 	}
 	if (this->dataSizes != NULL) {
-		operator delete(this->dataSizes);
+		delete[] this->dataSizes;
 	}
 }
 

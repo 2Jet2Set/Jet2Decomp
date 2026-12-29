@@ -12,9 +12,9 @@ CBatchBuffer collects meshes in one vertex and one index buffer; a BatchDrawReco
 // Status: matching
 HRESULT CBatchBuffer::AllocBuffers() {
 	if (this->com == NULL && this->handle == NULL) {
-		this->mesh.vertices = (BYTE *)operator new(0x200000);
+		this->mesh.vertices = new BYTE[0x200000];
 		if (this->mesh.vertices != NULL) {
-			this->mesh.indices = (WORD *)operator new(0x80000);
+			this->mesh.indices = new WORD[0x40000];
 			if (this->mesh.indices != NULL) {
 				this->mesh.flags = D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4;
 				this->mesh.stride = 0x20;
@@ -32,10 +32,10 @@ void CBatchBuffer::CreateMeshHandle() {
 	g_drawFactory->CreateEntryList(1, 0, &this->com);
 	this->handle = this->com->MakeEntryFromMesh(D3DFVF_XYZB1 | D3DFVF_TEX2 | eVERTEXFORMAT_LASTBETAPBYTE4, &this->mesh, 0x100);
 	if (this->mesh.indices != NULL) {
-		operator delete(this->mesh.indices);
+		delete[] this->mesh.indices;
 	}
 	if (this->mesh.vertices != NULL) {
-		operator delete(this->mesh.vertices);
+		delete[] this->mesh.vertices;
 	}
 	memset(&this->mesh, 0, sizeof(this->mesh));
 }

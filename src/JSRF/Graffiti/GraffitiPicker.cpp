@@ -13,11 +13,11 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED1);
 	this->state = STATE_START;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	g_tagBufferSS = (WORD *)operator new(0x8000);
-	g_tagBufferS = (WORD *)operator new(0x8000);
-	g_tagBufferM = (WORD *)operator new(0x40000);
-	g_tagBufferL = (WORD *)operator new(0x40000);
-	g_tagBufferXL = (WORD *)operator new(0x80000);
+	g_tagBufferSS = new WORD[0x4000];
+	g_tagBufferS = new WORD[0x4000];
+	g_tagBufferM = new WORD[0x20000];
+	g_tagBufferL = new WORD[0x20000];
+	g_tagBufferXL = new WORD[0x40000];
 	menu->CreateTextures();
 	menu->CreatePictureBackgroundQuads();
 	menu->CreatePreviewQuads();
@@ -45,23 +45,23 @@ CGraffitiPicker::CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 CGraffitiPicker::~CGraffitiPicker() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (g_tagBufferSS != NULL) {
-		operator delete(g_tagBufferSS);
+		delete[] g_tagBufferSS;
 		g_tagBufferSS = NULL;
 	}
 	if (g_tagBufferS != NULL) {
-		operator delete(g_tagBufferS);
+		delete[] g_tagBufferS;
 		g_tagBufferS = NULL;
 	}
 	if (g_tagBufferM != NULL) {
-		operator delete(g_tagBufferM);
+		delete[] g_tagBufferM;
 		g_tagBufferM = NULL;
 	}
 	if (g_tagBufferL != NULL) {
-		operator delete(g_tagBufferL);
+		delete[] g_tagBufferL;
 		g_tagBufferL = NULL;
 	}
 	if (g_tagBufferXL != NULL) {
-		operator delete(g_tagBufferXL);
+		delete[] g_tagBufferXL;
 		g_tagBufferXL = NULL;
 	}
 	menu->FreeTextures();

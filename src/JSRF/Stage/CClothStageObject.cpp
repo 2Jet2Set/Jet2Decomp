@@ -82,7 +82,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				this->cloth->PlaceNodesOnMeshes();
 			}
 			SET_MODEL_FLAG(this->model, eMODELFLAG_CULLED, FALSE);
-			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
 			this->collider.parts->sphere.w = this->radius;

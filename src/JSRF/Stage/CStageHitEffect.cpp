@@ -61,7 +61,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				this->state = STATE_OFF;
 			}
 		}
-		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
 		this->collider.parts->sphere.w = this->data.radius;

@@ -147,7 +147,7 @@ void ShowSaveLoadErr() {
 // Status: matching
 // Adds a portal made of the two planes of a section and its destination.
 Portal * CSysPortalManager::AddPortal(RaceSectionSource * section, D3DVECTOR * destination) {
-	Portal * portal = (Portal *)operator new(sizeof(Portal));
+	Portal * portal = new Portal;
 	MakeTriangle((float *)&portal->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
 	MakeTriangle((float *)&portal->b, (float *)&section->p0, (float *)&section->p2, (float *)&section->p1);
 	portal->destination.x = destination->x;
@@ -169,7 +169,7 @@ void CSysPortalManager::freePortal(Portal * portal) {
 	} else {
 		this->portalsTail = portal->prevNext;
 	}
-	operator delete(portal);
+	delete portal;
 }
 
 // Address: 0x0006F860

@@ -11,7 +11,7 @@ CTextureSlots finds, loads and frees textures by key.
 // Address: 0x0006E000
 // Status: matching
 CTextureSlots::CTextureSlots() {
-	TextureSlot * pool = (TextureSlot *)operator new(0x400 * sizeof(TextureSlot));
+	TextureSlot * pool = new TextureSlot[0x400];
 	this->pool = pool;
 	for (int i = 0; i < 0x400; i++) {
 		pool[i].freeNext = &pool[i + 1];
@@ -337,7 +337,7 @@ DWORD CTextureSlots::ParseTextureList(void * records) {
 		size = *record;
 		count++;
 	}
-	UINT * block = (UINT *)operator new(count * 4 + 4);
+	UINT * block = new UINT[count + 1];
 	block[0] = count;
 	for (UINT i = 0; i < count; i++) {
 		block[i + 1] = keys[i];
@@ -353,12 +353,12 @@ void CTextureSlots::ReleaseTextureList(DWORD handle) {
 	for (UINT i = 0; i < block[0]; i++) {
 		this->ReleaseTexture(block[i + 1]);
 	}
-	operator delete(block);
+	delete[] block;
 }
 
 // The inline members stand last: ahead of their callers the functions come out in another order.
 inline CTextureSlots::~CTextureSlots() {
-	operator delete(this->pool);
+	delete[] this->pool;
 }
 
 // Gives a node its key and its first reference and puts it at the end of its bucket.

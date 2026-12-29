@@ -27,7 +27,7 @@ inline CPointRegistry::~CPointRegistry() {
 // Address: 0x0006DAE0
 // Status: matching
 int CPointRegistry::AddPoint(int type, BOOL forcesLockOn, int owner, int team) {
-	RegisteredPoint * point = (RegisteredPoint *)operator new(sizeof(RegisteredPoint));
+	RegisteredPoint * point = new RegisteredPoint;
 	memset(point, 0, sizeof(RegisteredPoint));
 	point->type = type;
 	point->id = this->nextId;
@@ -67,7 +67,7 @@ void CPointRegistry::RemovePoint(int id) {
 		} else {
 			this->pointsTail = point->prev;
 		}
-		operator delete(point);
+		delete point;
 	}
 }
 

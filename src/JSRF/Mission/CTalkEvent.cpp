@@ -187,7 +187,7 @@ CTalkEvent::~CTalkEvent() {
 		}
 	}
 	if (this->lineStrings != NULL) {
-		delete this->lineStrings;
+		delete[] this->lineStrings;
 	}
 }
 
@@ -199,7 +199,7 @@ void CTalkEvent::LoadEventFile() {
 	this->file = file;
 	this->count = file->lineCounts[file->language];
 	if (this->count != 0) {
-		this->lineStrings = (char * *)operator new(this->count * sizeof(char *));
+		this->lineStrings = new char *[this->count];
 		for (UINT i = 0; i < this->count; i++) {
 			this->lineStrings[i] = file->texts[i];
 		}

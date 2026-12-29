@@ -8,7 +8,7 @@ g_PlaneRegionManager: which members cross the planes of the mission in a frame.
 // Status: matching
 // Adds a region: the section becomes two triangles.
 PlaneRegion * CSysPlaneRegionManager::AddPlaneRegion(PlaneRegionSource * section) {
-	PlaneRegion * region = (PlaneRegion *)operator new(sizeof(PlaneRegion));
+	PlaneRegion * region = new PlaneRegion;
 	MakeTriangle((float *)&region->a, (float *)&section->p0, (float *)&section->p3, (float *)&section->p2);
 	MakeTriangle((float *)&region->b, (float *)&section->p0, (float *)&section->p2, (float *)&section->p1);
 	region->next = NULL;
@@ -28,7 +28,7 @@ void CSysPlaneRegionManager::freePlaneRegion(void * regionToFree) {
 	} else {
 		this->regionsTail = region->prevNext;
 	}
-	operator delete(region);
+	delete region;
 }
 
 // Address: 0x00065770
@@ -92,7 +92,7 @@ void CSysPlaneRegionManager::TestMembers() {
 
 inline CSysPlaneRegionManager::~CSysPlaneRegionManager() {
 	if (buffer) {
-			operator delete(buffer);
+			delete[] buffer;
 		}
 }
 

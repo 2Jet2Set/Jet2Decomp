@@ -805,7 +805,7 @@ TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID,
 // Status: matching
 TagList::~TagList() {
 	if (this->tags != NULL) {
-		delete this->tags;
+		delete[] this->tags;
 	}
 }
 

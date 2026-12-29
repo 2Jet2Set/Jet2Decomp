@@ -21,7 +21,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	} else {
 		this->items = NULL;
 		this->count = count;
-		this->items = (StageItem *)operator new(count * sizeof(StageItem));
+		this->items = new StageItem[count];
 		if (this->items == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -226,7 +226,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					}
 				}
 				if (childCount > 0) {
-					StageObjectPlacement * spawns = (StageObjectPlacement *)operator new(childCount * sizeof(StageObjectPlacement));
+					StageObjectPlacement * spawns = new StageObjectPlacement[childCount];
 					if (spawns != NULL) {
 						UINT made = 0;
 						for (int k = 0; k < 16; k++) {
@@ -284,11 +284,11 @@ CStageObjectSet::~CStageObjectSet() {
 					for (UINT j = 0; j < this->items[i].railCount; j++) {
 						g_collisionManager.RemoveRail(this->items[i].rails[j]);
 					}
-					operator delete(this->items[i].rails);
+					delete[] this->items[i].rails;
 				}
 			}
 		}
-		delete this->items;
+		delete[] this->items;
 	}
 }
 

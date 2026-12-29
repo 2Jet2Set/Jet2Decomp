@@ -13,7 +13,7 @@ inline CSysCameraRegionManager::~CSysCameraRegionManager() {
 // Address: 0x00039920
 // Status: matching
 CameraRegion * CSysCameraRegionManager::AddCameraRegion(CameraRegionSource * source) {
-	CameraRegion * region = (CameraRegion *)operator new(sizeof(CameraRegion));
+	CameraRegion * region = new CameraRegion;
 	region->volume = source->volume;
 	region->mode = source->mode;
 	region->cameraPosition.x = source->cameraPosition.x;
@@ -38,13 +38,13 @@ void CSysCameraRegionManager::freeCameraRegion(void * regionToFree) {
 	} else {
 		this->regionsTail = region->prevNext;
 	}
-	operator delete(region);
+	delete region;
 }
 
 // Address: 0x00039A10
 // Status: matching
 CameraRegionMember * CSysCameraRegionManager::AddMember() {
-	CameraRegionMember * member = (CameraRegionMember *)operator new(sizeof(CameraRegionMember));
+	CameraRegionMember * member = new CameraRegionMember;
 	member->next = NULL;
 	*this->membersTail = member;
 	member->prevNext = this->membersTail;
@@ -63,7 +63,7 @@ void CSysCameraRegionManager::RemoveCameraMember(void * memberToRemove) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 void CSysCameraRegionManager::SetMemberPosition(void * member, D3DVECTOR * position) {

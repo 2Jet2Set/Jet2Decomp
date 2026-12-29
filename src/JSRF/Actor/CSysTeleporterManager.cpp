@@ -17,7 +17,7 @@ add member, remove member, exec, scalar deleting destructor.
 // Adds a teleporter: two planes through the corners of the gate (MakeTriangle
 // makes a plane from three points) and the run behind it; returns it.
 Teleporter * CSysTeleporterManager::AddTeleporter(TeleporterSource * source) {
-	Teleporter * teleporter = (Teleporter *)operator new(sizeof(Teleporter));
+	Teleporter * teleporter = new Teleporter;
 	MakeTriangle((float *)&teleporter->a, &source->corners[0].x, &source->corners[3].x, &source->corners[2].x);
 	MakeTriangle((float *)&teleporter->b, &source->corners[0].x, &source->corners[2].x, &source->corners[1].x);
 	teleporter->start = source->start;
@@ -40,7 +40,7 @@ void CSysTeleporterManager::freeTeleporter(Teleporter * teleporter) {
 	} else {
 		this->teleportersTail = teleporter->prevNext;
 	}
-	operator delete(teleporter);
+	delete teleporter;
 }
 
 // Address: 0x0001E0D0
@@ -70,7 +70,7 @@ void CSysTeleporterManager::RemoveMember(TeleporterMember * member) {
 	} else {
 		this->membersTail = member->prevNext;
 	}
-	operator delete(member);
+	delete member;
 }
 
 // Address: 0x0001DF30

@@ -21,7 +21,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 	} else {
 		this->objects = NULL;
 		this->count = count;
-		this->objects = (MotionStageEntry *)operator new(count * sizeof(MotionStageEntry));
+		this->objects = new MotionStageEntry[count];
 		if (this->objects == NULL) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -118,12 +118,12 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					}
 					if (this->objects[i].data.flags & RECORD_BOX) {
 						this->objects[i].boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_BOXPART, this->objects[i].data.boxKey);
-						this->objects[i].boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
+						this->objects[i].boxCollider.parts = new ColliderBoxPart;
 						this->objects[i].boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].boxCollider.parts->subtype = 0;
 						this->objects[i].boxCollider.partCnt = 1;
 					} else {
-						this->objects[i].collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
+						this->objects[i].collider.parts = new ColliderSpherePart;
 						this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].collider.parts->subtype = 0;
 						this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
@@ -143,7 +143,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					RotateCoord(this->objects[i].angles, 0);
 					if (this->objects[i].data.modelKey == 0xC45) {
 						this->objects[i].railCount = 8;
-						this->objects[i].rails = (UINT *)operator new(this->objects[i].railCount * sizeof(UINT));
+						this->objects[i].rails = new UINT[this->objects[i].railCount];
 						for (UINT j = 0; j < this->objects[i].railCount; j++) {
 							ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, 0xC07 + j);
 							this->objects[i].rails[j] = g_collisionManager.MakeRail(file, -1);
@@ -261,11 +261,11 @@ CMotionStageObjects::~CMotionStageObjects() {
 					for (UINT j = 0; j < this->objects[i].railCount; j++) {
 						g_collisionManager.RemoveRail(this->objects[i].rails[j]);
 					}
-					delete this->objects[i].rails;
+					delete[] this->objects[i].rails;
 				}
 			}
 		}
-		delete this->objects;
+		delete[] this->objects;
 	}
 }
 

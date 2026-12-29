@@ -69,10 +69,10 @@ float StageBin::ListSorted() {
 // Status: matching
 // Adds a copy of a talk character to the list; returns its id.
 int CTalkRegistry::AddTalkCharacter(TalkCharacter * talkChar, int talkCharIndex, int talkEvent) {
-	TalkCharacterNode * character = (TalkCharacterNode *)operator new(sizeof(TalkCharacterNode));
+	TalkCharacterNode * character = new TalkCharacterNode;
 	memset(character, 0, sizeof(TalkCharacterNode));
 	character->character = *talkChar;
-	character->entries = (TalkEntry *)operator new(talkChar->entryCount * sizeof(TalkEntry));
+	character->entries = new TalkEntry[talkChar->entryCount];
 	character->entryCount = talkChar->entryCount;
 	memcpy(character->entries, talkChar->entries, talkChar->entryCount * sizeof(TalkEntry));
 	character->index = talkCharIndex;
@@ -201,8 +201,8 @@ TalkCharLive::~TalkCharLive() {
 			action->SetDeleteChild(action->m_lpChild);
 		}
 	}
-	delete this->actIds;
-	delete this->records;
+	delete[] this->actIds;
+	delete[] this->records;
 }
 
 // Address: 0x0006C840
@@ -215,8 +215,8 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	CActBase(lpParent, ActID, ActFlag) {
 	this->id = g_talkRegistry.AddTalkCharacter(talkChar, talkCharIndex, talkEvent);
 	this->count = talkChar->entryCount;
-	this->actIds = (eACTID *)operator new(this->count * sizeof(eACTID));
-	this->records = (TalkCharRecord *)operator new(this->count * sizeof(TalkCharRecord));
+	this->actIds = new eACTID[this->count];
+	this->records = new TalkCharRecord[this->count];
 	for (UINT i = 0; i < this->count; i++) {
 		if (talkChar->entries[i].id != -1) {
 			this->records[i].state = ePLAYERINPUT_TALKWAIT;
@@ -347,7 +347,7 @@ void CTalkRegistry::RemoveTalkCharacter(int id) {
 	for (TalkCharacterNode * character = this->characters; character != NULL; character = character->next) {
 		if (character->id == id) {
 			if (character->entries != NULL) {
-				operator delete(character->entries);
+				delete[] character->entries;
 			}
 			*character->prevNext = character->next;
 			if (character->next != NULL) {
@@ -355,7 +355,7 @@ void CTalkRegistry::RemoveTalkCharacter(int id) {
 			} else {
 				this->charactersTail = character->prevNext;
 			}
-			operator delete(character);
+			delete character;
 			return;
 		}
 	}

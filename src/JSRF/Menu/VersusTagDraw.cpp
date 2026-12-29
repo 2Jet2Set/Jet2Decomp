@@ -84,7 +84,7 @@ int CVersusTagSelect::SavePicks() {
 		}
 	}
 	if (g_pickBuffer != NULL) {
-		operator delete(g_pickBuffer);
+		delete[] g_pickBuffer;
 		g_pickBuffer = NULL;
 	}
 	return 1;

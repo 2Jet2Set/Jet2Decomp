@@ -70,14 +70,14 @@ CSysColiManager::CSysColiManager() {
 // Status: matching
 // a defect: objectGrindPathTraces is not freed
 CSysColiManager::~CSysColiManager() {
-	operator delete(this->stageCollisionQueryResults);
-	operator delete(this->grindPathQueryResults);
-	operator delete(this->objectQueryResults);
-	operator delete(this->objectGrindPathQueryResults);
-	operator delete(this->stageCollisionTraces);
-	operator delete(this->grindPathTraces);
-	operator delete(this->objectTraces);
-	operator delete(this->colliderResults);
+	delete[] this->stageCollisionQueryResults;
+	delete[] this->grindPathQueryResults;
+	delete[] this->objectQueryResults;
+	delete[] this->objectGrindPathQueryResults;
+	delete[] this->stageCollisionTraces;
+	delete[] this->grindPathTraces;
+	delete[] this->objectTraces;
+	delete[] this->colliderResults;
 }
 
 // Address: 0x000161B0
