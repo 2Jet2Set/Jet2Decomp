@@ -101,11 +101,11 @@ static int g_kigurumiTypeFlags = 0x2239;
 
 // Address: 0x00218448
 static ColliderSpherePart g_kigurumiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_KIGURUMI }
 };
 // Address: 0x00218490
-static ColliderSphere g_kigurumiCollider = { g_kigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_kigurumiCollider = { g_kigurumiColliderParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);

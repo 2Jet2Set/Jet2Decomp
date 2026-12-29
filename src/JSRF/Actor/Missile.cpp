@@ -7,10 +7,10 @@ CMissile, a missile that flies straight and then homes on the player.
 
 // Address: 0x00218E04
 static ColliderSpherePart g_missileSphereParts[1] = {
-	{ { 0.0f, 0.0f, -9.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_EFFECT }
+	{ { { 0.0f, 0.0f, -9.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_EFFECT }
 };
 // Address: 0x00218E28
-static ColliderSphere g_missileSphere = { g_missileSphereParts, 1, { 0.0f, 0.0f, -9.0f, 3.0f } };
+static ColliderSphere g_missileSphere = { g_missileSphereParts, 1, { { 0.0f, 0.0f, -9.0f }, 3.0f } };
 
 // Where the trail leaves the missile
 // Address: 0x00218E40

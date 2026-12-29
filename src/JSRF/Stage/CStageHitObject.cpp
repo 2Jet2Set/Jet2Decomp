@@ -98,7 +98,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
-		this->collider.parts->sphere.w = this->radius;
+		this->collider.parts->sphere.radius = this->radius;
 		this->collider.partCnt = 1;
 		if (this->data.boxKey != -1) {
 			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
@@ -340,9 +340,9 @@ void CStageHitObject::UpdateKnocked() {
 		this->depth = 0.0f;
 		this->alpha = 0xFF;
 		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
 		this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
@@ -471,7 +471,7 @@ void CStageHitObject::UpdateKnocked() {
 			this->previous.y = this->position.y;
 			this->previous.z = this->position.z;
 			if (!(this->data.flags & RECORD_PASSES)) {
-				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.w);
+				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.radius);
 				g_collisionManager.addQuery(&this->query, -1);
 			}
 			if (!(this->data.flags & RECORD_NO_LIFT)) {
@@ -539,9 +539,9 @@ void CStageHitObject::UpdateFixed() {
 		this->state = STATE_REST;
 		this->alpha = 0xFF;
 		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
 		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
@@ -596,7 +596,7 @@ void CStageHitObject::ResolveContact() {
 			D3DVECTOR in;
 			D3DVECTOR out;
 			void * found;
-			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, eSURFACEMASK_ALL, -1)) {
+			if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.radius, &this->contacts, eSURFACEMASK_ALL, -1)) {
 				if (!PickContact(&this->contacts, &found)) {
 					SegmentStageHit * contact = (SegmentStageHit *)found;
 					MakePlane(&plane, &contact->vertices[0], &contact->vertices[1], &contact->vertices[2]);

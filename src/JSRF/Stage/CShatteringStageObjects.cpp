@@ -80,7 +80,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 			this->objects[i].collider.parts = new ColliderSpherePart;
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
-			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
+			this->objects[i].collider.parts->sphere.radius = this->objects[i].radius;
 			this->objects[i].collider.partCnt = 1;
 		}
 	}
@@ -120,7 +120,7 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].previous.x = this->objects[i].position.x;
 			this->objects[i].previous.y = this->objects[i].position.y;
 			this->objects[i].previous.z = this->objects[i].position.z;
-			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
+			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.radius);
 			this->objects[i].query.mask = eSURFACEMASK_ALL;
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
 			if (this->objects[i].data.trailEffect != -1) {
@@ -181,9 +181,9 @@ void CShatteringStageObjects::Exec0Default() {
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+				this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+				this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+				this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
@@ -196,9 +196,9 @@ void CShatteringStageObjects::Exec0Default() {
 		case STATE_REST:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0 && this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+				this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+				this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+				this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			}
@@ -217,7 +217,7 @@ void CShatteringStageObjects::Exec1Default() {
 		switch (this->objects[i].state) {
 		case STATE_FALL:
 			if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
+				if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.radius, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
 					if (g_collisionManager.NearestContact(&this->objects[i].traceHits, &found)) {
 						SegmentObjectHit * contact = (SegmentObjectHit *)found;
 						this->objects[i].position.x = contact->offset.x + this->objects[i].position.x;

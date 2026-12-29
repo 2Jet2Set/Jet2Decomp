@@ -101,11 +101,11 @@ static int g_zakoTypeFlags = 0x2239;
 
 // Address: 0x0021B5C8
 static ColliderSpherePart g_zakoBodyParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ZAKO }
 };
 // Address: 0x0021B610
-static ColliderSphere g_zakoBody = { g_zakoBodyParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_zakoBody = { g_zakoBodyParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);

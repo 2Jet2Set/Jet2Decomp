@@ -103,11 +103,11 @@ void CShot::Exec0Default() {
 		vDiff(&points[1], &points[1], &points[0]);
 		vProd(&points[1], &points[1], 0.5f);
 		ColliderCylinder * cylinder = this->cylinder;
-		cylinder->radius = vNorm(&points[1]) + cylinder->parts->radius;
+		cylinder->bounds.radius = vNorm(&points[1]) + cylinder->parts->radius;
 		vAdd(&points[0], &points[1]);
 		cylinder = this->cylinder;
-		vDiff(&cylinder->parts->velocity, &points[0], &cylinder->centre);
-		this->cylinder->centre = points[0];
+		vDiff(&cylinder->parts->velocity, &points[0], &cylinder->bounds.centre);
+		this->cylinder->bounds.centre = points[0];
 		this->cylinder->parts->from = this->destination;
 		this->cylinder->parts->to = this->position;
 		g_collisionManager.addColliderCylinderQuery(&this->cylinderQuery);
@@ -323,4 +323,4 @@ ColliderCylinderPart g_shotCylinderParts[1] = {
 };
 
 // Address: 0x002161FC
-ColliderCylinder g_shotCylinder = { g_shotCylinderParts, 1, { { 0.0f, 0.0f, 0.0f, 4.0f } } };
+ColliderCylinder g_shotCylinder = { g_shotCylinderParts, 1, { { 0.0f, 0.0f, 0.0f }, 4.0f } };

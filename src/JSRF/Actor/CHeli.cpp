@@ -62,12 +62,12 @@ static HeliRecord g_heliRecord = {
 
 // Address: 0x00217D60
 static ColliderSpherePart g_heliColliderParts[3] = {
-	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
-	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
-	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI }
+	{ { { 0.0f, 0.0f, -30.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
+	{ { { 0.0f, 0.0f, 0.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI },
+	{ { { 0.0f, 0.0f, 30.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HELI }
 };
 // Address: 0x00217DCC
-static ColliderSphere g_heliCollider = { g_heliColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
+static ColliderSphere g_heliCollider = { g_heliColliderParts, 3, { { 0.0f, 8.0f, 0.0f }, 11.0f } };
 
 // From where to where a shot flies, on the mesh 3 of the model
 // Address: 0x00217DE4

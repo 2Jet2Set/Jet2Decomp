@@ -638,15 +638,15 @@ D3DVECTOR4 g_armKaijinOrigin = { 0.0f, -1.5478f, 0.0f, 0.0f };
 
 // Address: 0x00216910
 static ColliderSpherePart g_armKaijinBodyParts[2] = {
-	{ { 0.0f, 5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN },
-	{ { 0.0f, -5.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN }
+	{ { { 0.0f, 5.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN },
+	{ { { 0.0f, -5.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_ARMKAIJIN }
 };
 // Address: 0x00216958
-ColliderSphere g_armKaijinBodySphere = { g_armKaijinBodyParts, 2, { 0.0f, 0.0f, 0.0f, 10.0f } };
+ColliderSphere g_armKaijinBodySphere = { g_armKaijinBodyParts, 2, { { 0.0f, 0.0f, 0.0f }, 10.0f } };
 // Address: 0x00216970
-static ColliderSpherePart g_armKaijinFootPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_ARMKAIJIN };
+static ColliderSpherePart g_armKaijinFootPart = { { { 0.0f, 0.0f, 0.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_ARMKAIJIN };
 // Address: 0x00216994
-ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
+ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { { 0.0f, 0.0f, 0.0f }, 3.0f } };
 
 // Nothing reads them in this object.
 // Address: 0x002169AC

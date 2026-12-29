@@ -8,10 +8,10 @@ CSpreadingFire, a fire that spreads flame by flame from where a CFlameJet hit th
 
 // Address: 0x00217480
 static ColliderSpherePart g_flameSphereParts[1] = {
-	{ { 0.0f, 10.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
+	{ { { 0.0f, 10.0f, 0.0f }, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
 };
 // Address: 0x002174A4
-static ColliderSphere g_flameSphere = { g_flameSphereParts, 1, { 0.0f, 10.0f, 0.0f, 10.0f } };
+static ColliderSphere g_flameSphere = { g_flameSphereParts, 1, { { 0.0f, 10.0f, 0.0f }, 10.0f } };
 
 // Address: 0x000DA1E0
 // Status: matching

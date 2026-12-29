@@ -84,7 +84,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->data.colliderRadius;
+			this->collider.parts->sphere.radius = this->data.colliderRadius;
 			this->collider.partCnt = 1;
 			this->flags |= 0x10000000;
 		} else {
@@ -135,9 +135,9 @@ void CMotionStageObject::Exec0Default() {
 		this->query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
-			this->collider.parts->sphere.x = this->previous.x;
-			this->collider.parts->sphere.y = this->previous.y;
-			this->collider.parts->sphere.z = this->previous.z;
+			this->collider.parts->sphere.centre.x = this->previous.x;
+			this->collider.parts->sphere.centre.y = this->previous.y;
+			this->collider.parts->sphere.centre.z = this->previous.z;
 			this->collider.parts->velocity = this->velocity;
 			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_OBJECT;
@@ -194,9 +194,9 @@ void CMotionStageObject::Exec0Default() {
 		g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
 		this->query.mask = eSURFACEMASK_ALL;
 		g_collisionManager.addQuery(&this->query, -1);
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -229,9 +229,9 @@ void CMotionStageObject::Exec0Default() {
 				this->flags &= ~FLAG_BLENDS;
 			}
 		}
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
@@ -251,9 +251,9 @@ void CMotionStageObject::Exec0Default() {
 		this->previous.z = this->position.z;
 		g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->radius);
 		g_collisionManager.addQuery(&this->query, -1);
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		g_collisionManager.SphereColliderBounds(&this->collider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);

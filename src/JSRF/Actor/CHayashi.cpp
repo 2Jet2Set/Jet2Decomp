@@ -66,12 +66,12 @@ static HayashiAttackParams g_hayashiAttackParams = {
 
 // Address: 0x002179B0
 static ColliderSpherePart g_hayashiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HAYASHI }
 };
 
 // Address: 0x002179F8
-static ColliderSphere g_hayashiCollider = { g_hayashiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_hayashiCollider = { g_hayashiColliderParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 // The gun's muzzle on the mesh 0xF of the model
 
@@ -1088,8 +1088,8 @@ void CHayashi::BounceOffBarricade() {
 		}
 		this->owner->speed = 1.388888836f;
 		float * depth = &hit->depth;
-		if (*depth < 0.0f || *depth > this->sphereQuery.collider->parts[0].sphere.w) {
-			*depth = this->sphereQuery.collider->parts[0].sphere.w;
+		if (*depth < 0.0f || *depth > this->sphereQuery.collider->parts[0].sphere.radius) {
+			*depth = this->sphereQuery.collider->parts[0].sphere.radius;
 		}
 		vAddProd(&this->position, &this->push, *depth + 1.0f);
 		this->owner->flags &= ~(FLAG_GETS_UP | FLAG_LIES | 4 | eOBJECTFLAG_CHASES);

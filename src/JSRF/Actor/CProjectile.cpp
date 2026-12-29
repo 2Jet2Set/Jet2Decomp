@@ -439,19 +439,19 @@ void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, in
 
 // Address: 0x0020DA18
 ColliderSpherePart g_projectileColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, 0 }
+	{ { { 0.0f, 0.0f, 0.0f }, 10.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, 0 }
 };
 
 // Address: 0x0020DA3C
-ColliderSphere g_projectileCollider = { g_projectileColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 10.0f } } };
+ColliderSphere g_projectileCollider = { g_projectileColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 10.0f } };
 
 // Address: 0x0020DA54
 ColliderSpherePart g_blastColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 12.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, 0 }
+	{ { { 0.0f, 0.0f, 0.0f }, 12.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, 0 }
 };
 
 // Address: 0x0020DA78
-ColliderSphere g_blastCollider = { g_blastColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 12.5f } } };
+ColliderSphere g_blastCollider = { g_blastColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 12.5f } };
 
 // Address: 0x0020DA90
 FlightParams g_flightParams = { 4.1666665f, 0.54444444f, 0.027222224f, 0x444 };

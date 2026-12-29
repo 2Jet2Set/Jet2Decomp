@@ -8,10 +8,10 @@ CFlameJet, the flames that CFireKaijin sprays.
 
 // Address: 0x002174CC
 static ColliderSpherePart g_effectSphereParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
+	{ { { 0.0f, 0.0f, 0.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_FIRE, eENEMY_FIREKAIJIN }
 };
 // Address: 0x002174F0
-static ColliderSphere g_effectSphere = { g_effectSphereParts, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
+static ColliderSphere g_effectSphere = { g_effectSphereParts, 1, { { 0.0f, 0.0f, 0.0f }, 3.0f } };
 
 // Address: 0x000DAC90
 // Status: matching
@@ -115,8 +115,8 @@ void CFlameJet::QueueEffectQueries() {
 		do {
 			D3DVECTOR * point = &this->effects[index].position;
 			if (vDistSquared(&g_missionPlayer->playerPosition, point) < 225.0f) {
-				*(D3DVECTOR *)&this->spheres[used].collider->bounds = *point;
-				*(D3DVECTOR *)&this->spheres[used].collider->parts->sphere = *point;
+				this->spheres[used].collider->bounds.centre = *point;
+				this->spheres[used].collider->parts->sphere.centre = *point;
 				g_collisionManager.addColliderSphereQuery(&this->spheres[used]);
 				used++;
 				if (used >= 0x10) {

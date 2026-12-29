@@ -863,8 +863,8 @@ found:
 		}
 	}
 	this->speed = 1.3888888f;
-	if (hit->depth < 0.0f || hit->depth > this->bodyQuery.collider->parts->sphere.w) {
-		hit->depth = this->bodyQuery.collider->parts->sphere.w;
+	if (hit->depth < 0.0f || hit->depth > this->bodyQuery.collider->parts->sphere.radius) {
+		hit->depth = this->bodyQuery.collider->parts->sphere.radius;
 	}
 	vAddProd(&this->nextPosition, direction, hit->depth + 1.0f);
 	this->flags = (this->flags & ~(eMEMBERFLAG_CLINGS | eMEMBERFLAG_DIVES | eMEMBERFLAG_GETSUP | eMEMBERFLAG_LIES |

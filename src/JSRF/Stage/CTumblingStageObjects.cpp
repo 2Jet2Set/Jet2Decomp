@@ -95,9 +95,9 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 			this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->objects[i].collider.parts->subtype = 0;
 			if (this->objects[i].data.flags & 0x80000000) {
-				this->objects[i].collider.parts->sphere.w = this->objects[i].radius * 1.5f;
+				this->objects[i].collider.parts->sphere.radius = this->objects[i].radius * 1.5f;
 			} else {
-				this->objects[i].collider.parts->sphere.w = this->objects[i].data.colliderRadius;
+				this->objects[i].collider.parts->sphere.radius = this->objects[i].data.colliderRadius;
 			}
 			this->objects[i].collider.partCnt = 1;
 			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
@@ -177,9 +177,9 @@ void CTumblingStageObjects::Exec0Default() {
 			this->objects[i].query.mask = eSURFACE_FLOOR | eSURFACE_FLOOR2 | eSURFACE_WALL | eSURFACE_STEP;
 			this->objects[i].depth = 0.0f;
 			if (this->objects[i].collider.parts != NULL) {
-				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+				this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+				this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+				this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
@@ -270,11 +270,11 @@ void CTumblingStageObjects::Exec0Default() {
 			this->objects[i].previous.x = this->objects[i].position.x;
 			this->objects[i].previous.y = this->objects[i].position.y;
 			this->objects[i].previous.z = this->objects[i].position.z;
-			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
+			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.radius);
 			g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-			this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-			this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-			this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+			this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+			this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+			this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 			this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 			g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
@@ -295,11 +295,11 @@ void CTumblingStageObjects::Exec0Default() {
 			this->objects[i].previous.x = this->objects[i].position.x;
 			this->objects[i].previous.y = this->objects[i].position.y;
 			this->objects[i].previous.z = this->objects[i].position.z;
-			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
+			g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.radius);
 			g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-			this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-			this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-			this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+			this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+			this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+			this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 			this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 			g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			g_collisionManager.addQuery(&this->objects[i].query, -1);
@@ -380,7 +380,7 @@ void CTumblingStageObjects::Exec1Default() {
 				}
 				this->objects[i].flags &= 0xEFFFFFFF;
 				if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
+					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.radius, &this->objects[i].traceHits, eSURFACEMASK_ALL, -1)) {
 						CollisionPlane plane;
 						if (PickContact(&this->objects[i].traceHits, &found)) {
 							SegmentObjectHit * contact = (SegmentObjectHit *)found;

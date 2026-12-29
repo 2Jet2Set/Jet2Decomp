@@ -8,11 +8,11 @@ CNoiseTank, one tank of a group that a mission object owns.
 // The sphere that the members register for their collisions: two parts
 // Address: 0x00218E70
 static ColliderSpherePart g_noiseTankSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_NOISETANK }
 };
 // Address: 0x00218EB8
-static ColliderSphere g_noiseTankSphere = { g_noiseTankSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_noiseTankSphere = { g_noiseTankSphereParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 // Address: 0x000E7A60
 // Status: matching

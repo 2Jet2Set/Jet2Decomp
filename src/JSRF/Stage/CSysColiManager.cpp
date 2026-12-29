@@ -871,22 +871,22 @@ void CSysColiManager::PathBounds(AABB * bounds, GrindPathNode * points, UINT cou
 // Address: 0x00017EC0
 // Status: matching
 // Grows a sphere to the smallest that also holds the other.
-void CSysColiManager::GrowSphere(D3DVECTOR4 * sphere, D3DVECTOR4 * other) {
-	float dist = vDist((D3DVECTOR *)sphere, (D3DVECTOR *)other);
-	if (!(dist + other->w < sphere->w)) {
-		if (dist + sphere->w < other->w) {
-			sphere->x = other->x;
-			sphere->y = other->y;
-			sphere->z = other->z;
-			sphere->w = other->w;
+void CSysColiManager::GrowSphere(CollisionSphere * sphere, CollisionSphere * other) {
+	float dist = vDist(&sphere->centre, &other->centre);
+	if (!(dist + other->radius < sphere->radius)) {
+		if (dist + sphere->radius < other->radius) {
+			sphere->centre.x = other->centre.x;
+			sphere->centre.y = other->centre.y;
+			sphere->centre.z = other->centre.z;
+			sphere->radius = other->radius;
 			return;
 		}
-		float radius = (dist + sphere->w + other->w) * 0.5f;
-		float t = (radius - sphere->w) / dist;
-		sphere->x = (other->x - sphere->x) * t + sphere->x;
-		sphere->y = (other->y - sphere->y) * t + sphere->y;
-		sphere->z = (other->z - sphere->z) * t + sphere->z;
-		sphere->w = radius;
+		float radius = (dist + sphere->radius + other->radius) * 0.5f;
+		float t = (radius - sphere->radius) / dist;
+		sphere->centre.x = (other->centre.x - sphere->centre.x) * t + sphere->centre.x;
+		sphere->centre.y = (other->centre.y - sphere->centre.y) * t + sphere->centre.y;
+		sphere->centre.z = (other->centre.z - sphere->centre.z) * t + sphere->centre.z;
+		sphere->radius = radius;
 	}
 }
 
@@ -905,17 +905,17 @@ void CSysColiManager::SphereColliderBounds(ColliderSphere * collider) {
 // Status: matching
 void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 	if (collider != NULL && collider->parts != NULL) {
-		D3DVECTOR4 end;
-		*(D3DVECTOR *)&collider->bounds = collider->parts[0].from;
-		collider->bounds.w = collider->parts[0].radius;
-		*(D3DVECTOR *)&end = collider->parts[0].to;
-		end.w = collider->parts[0].radius;
+		CollisionSphere end;
+		collider->bounds.centre = collider->parts[0].from;
+		collider->bounds.radius = collider->parts[0].radius;
+		end.centre = collider->parts[0].to;
+		end.radius = collider->parts[0].radius;
 		GrowSphere(&collider->bounds, &end);
 		for (UINT i = 0; i < collider->partCnt; i++) {
-			end.w = collider->parts[i].radius;
-			*(D3DVECTOR *)&end = collider->parts[i].from;
+			end.radius = collider->parts[i].radius;
+			end.centre = collider->parts[i].from;
 			GrowSphere(&collider->bounds, &end);
-			*(D3DVECTOR *)&end = collider->parts[i].to;
+			end.centre = collider->parts[i].to;
 			GrowSphere(&collider->bounds, &end);
 		}
 	}
@@ -923,22 +923,22 @@ void CSysColiManager::CylinderColliderBounds(ColliderCylinder * collider) {
 
 // Address: 0x000180C0
 // Status: matching
-void CSysColiManager::SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners) {
+void CSysColiManager::SphereOfCorners(CollisionSphere * sphere, D3DVECTOR * corners) {
 	UINT i;
-	*(D3DVECTOR *)sphere = corners[0];
+	sphere->centre = corners[0];
 	for (i = 1; i < 8; i++) {
-		sphere->x += corners[i].x;
-		sphere->y += corners[i].y;
-		sphere->z += corners[i].z;
+		sphere->centre.x += corners[i].x;
+		sphere->centre.y += corners[i].y;
+		sphere->centre.z += corners[i].z;
 	}
-	sphere->x = sphere->x * 0.125f;
-	sphere->y = sphere->y * 0.125f;
-	sphere->z = sphere->z * 0.125f;
-	sphere->w = vDist((D3DVECTOR *)sphere, corners);
+	sphere->centre.x = sphere->centre.x * 0.125f;
+	sphere->centre.y = sphere->centre.y * 0.125f;
+	sphere->centre.z = sphere->centre.z * 0.125f;
+	sphere->radius = vDist(&sphere->centre, corners);
 	for (i = 1; i < 8; i++) {
-		float d = vDist((D3DVECTOR *)sphere, &corners[i]);
-		if (sphere->w < d) {
-			sphere->w = d;
+		float d = vDist(&sphere->centre, &corners[i]);
+		if (sphere->radius < d) {
+			sphere->radius = d;
 		}
 	}
 
@@ -948,7 +948,7 @@ void CSysColiManager::SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners) 
 // Status: matching
 void CSysColiManager::BoxColliderBounds(ColliderBox * collider) {
 	if (collider != NULL && collider->parts != NULL) {
-		D3DVECTOR4 sphere;
+		CollisionSphere sphere;
 		SphereOfCorners(&collider->bounds, collider->parts[0].corners);
 		for (UINT i = 1; i < collider->partCnt; i++) {
 			SphereOfCorners(&sphere, collider->parts[i].corners);
@@ -1435,13 +1435,13 @@ int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 // Status: matching
 // Places the template by the current matrix; a part's velocity is how far it moves.
 void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphere * templ) {
-	TransformVertex(&out->bounds.x, &templ->bounds.x);
+	TransformVertex(&out->bounds.centre.x, &templ->bounds.centre.x);
 	ColliderSpherePart * u = out->parts;
 	ColliderSpherePart * v = templ->parts;
 	for (UINT i = 0; i < out->partCnt; i++, u++, v++) {
-		D3DVECTOR previous = *(D3DVECTOR *)u;
-		TransformVertex(&u->sphere.x, &v->sphere.x);
-		vDiff(&u->velocity, (D3DVECTOR *)u, &previous);
+		D3DVECTOR previous = u->sphere.centre;
+		TransformVertex(&u->sphere.centre.x, &v->sphere.centre.x);
+		vDiff(&u->velocity, &u->sphere.centre, &previous);
 	}
 	this->SphereColliderBounds(out);
 }
@@ -1449,7 +1449,7 @@ void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphe
 // Address: 0x000195F0
 // Status: matching
 void CSysColiManager::TransformCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ) {
-	TransformVertex(&out->bounds.x, &templ->bounds.x);
+	TransformVertex(&out->bounds.centre.x, &templ->bounds.centre.x);
 	ColliderCylinderPart * u = out->parts;
 	ColliderCylinderPart * v = templ->parts;
 	for (UINT i = 0; i < out->partCnt; i++, u++, v++) {
@@ -1616,9 +1616,9 @@ void CSysColiManager::CollectObjectTriangles(CollisionQuery * query, ObjectModel
 	}
 }
 
-static inline BOOL BoundsOverlap(D3DVECTOR4 * a, D3DVECTOR4 * b) {
+static inline BOOL BoundsOverlap(CollisionSphere * a, CollisionSphere * b) {
 	float distance;
-	return SpheresOverlap(&distance, (CollisionSphere *)a, (CollisionSphere *)b);
+	return SpheresOverlap(&distance, a, b);
 }
 
 // The next record of the results; the field writes compile differently through a pointer.
@@ -1634,8 +1634,8 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 		&& BoundsOverlap(&a->collider->bounds, &b->collider->bounds)) {
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
-				CollisionSphere * sphereB = (CollisionSphere *)&b->collider->parts[j].sphere;
-				CollisionSphere * sphereA = (CollisionSphere *)&a->collider->parts[i].sphere;
+				CollisionSphere * sphereB = &b->collider->parts[j].sphere;
+				CollisionSphere * sphereA = &a->collider->parts[i].sphere;
 				float depth;
 				if (SpheresOverlap(&distance, sphereA, sphereB)) {
 					depth = ((sphereA->radius + sphereB->radius) - FSqrt(distance));
@@ -1652,9 +1652,9 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
-						direction.x = b->collider->parts[j].sphere.x - a->collider->parts[i].sphere.x;
-						direction.y = b->collider->parts[j].sphere.y - a->collider->parts[i].sphere.y;
-						direction.z = b->collider->parts[j].sphere.z - a->collider->parts[i].sphere.z;
+						direction.x = b->collider->parts[j].sphere.centre.x - a->collider->parts[i].sphere.centre.x;
+						direction.y = b->collider->parts[j].sphere.centre.y - a->collider->parts[i].sphere.centre.y;
+						direction.z = b->collider->parts[j].sphere.centre.z - a->collider->parts[i].sphere.centre.z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}
@@ -1673,9 +1673,9 @@ void CSysColiManager::SphereVsSphere(ColliderSphereQuery * a, ColliderSphereQuer
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;
-						direction.x = a->collider->parts[i].sphere.x - b->collider->parts[j].sphere.x;
-						direction.y = a->collider->parts[i].sphere.y - b->collider->parts[j].sphere.y;
-						direction.z = a->collider->parts[i].sphere.z - b->collider->parts[j].sphere.z;
+						direction.x = a->collider->parts[i].sphere.centre.x - b->collider->parts[j].sphere.centre.x;
+						direction.y = a->collider->parts[i].sphere.centre.y - b->collider->parts[j].sphere.centre.y;
+						direction.z = a->collider->parts[i].sphere.centre.z - b->collider->parts[j].sphere.centre.z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}
@@ -1697,7 +1697,7 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				D3DVECTOR direction;
 				float depth;
-				if (this->SphereTouchesCapsule((CollisionSphere *)&a->collider->parts[i].sphere, &b->collider->parts[j], &depth)) {
+				if (this->SphereTouchesCapsule(&a->collider->parts[i].sphere, &b->collider->parts[j], &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1710,9 +1710,9 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
-						direction.x = b->collider->parts[j].from.x - a->collider->parts[i].sphere.x;
-						direction.y = b->collider->parts[j].from.y - a->collider->parts[i].sphere.y;
-						direction.z = b->collider->parts[j].from.z - a->collider->parts[i].sphere.z;
+						direction.x = b->collider->parts[j].from.x - a->collider->parts[i].sphere.centre.x;
+						direction.y = b->collider->parts[j].from.y - a->collider->parts[i].sphere.centre.y;
+						direction.z = b->collider->parts[j].from.z - a->collider->parts[i].sphere.centre.z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}
@@ -1730,9 +1730,9 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 						COLLIDER_RESULT.next = NULL;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
-						direction.x = a->collider->parts[i].sphere.x - b->collider->parts[j].from.x;
-						direction.y = a->collider->parts[i].sphere.y - b->collider->parts[j].from.y;
-						direction.z = a->collider->parts[i].sphere.z - b->collider->parts[j].from.z;
+						direction.x = a->collider->parts[i].sphere.centre.x - b->collider->parts[j].from.x;
+						direction.y = a->collider->parts[i].sphere.centre.y - b->collider->parts[j].from.y;
+						direction.z = a->collider->parts[i].sphere.centre.z - b->collider->parts[j].from.z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}
@@ -1753,7 +1753,7 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 		for (UINT i = 0; i < a->collider->partCnt; i++) {
 			for (UINT j = 0; j < b->collider->partCnt; j++) {
 				float depth;
-				if (this->SphereTouchesBox((CollisionSphere *)&a->collider->parts[i].sphere, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
+				if (this->SphereTouchesBox(&a->collider->parts[i].sphere, (D3DVECTOR *)b->collider->parts[j].corners, &depth)) {
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
@@ -1767,9 +1767,9 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
-						direction.x = b->collider->parts[j].corners[0].x - a->collider->parts[i].sphere.x;
-						direction.y = b->collider->parts[j].corners[0].y - a->collider->parts[i].sphere.y;
-						direction.z = b->collider->parts[j].corners[0].z - a->collider->parts[i].sphere.z;
+						direction.x = b->collider->parts[j].corners[0].x - a->collider->parts[i].sphere.centre.x;
+						direction.y = b->collider->parts[j].corners[0].y - a->collider->parts[i].sphere.centre.y;
+						direction.z = b->collider->parts[j].corners[0].z - a->collider->parts[i].sphere.centre.z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}
@@ -1788,9 +1788,9 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;
-						direction.x = a->collider->parts[i].sphere.x - b->collider->parts[j].corners[0].x;
-						direction.y = a->collider->parts[i].sphere.y - b->collider->parts[j].corners[0].y;
-						direction.z = a->collider->parts[i].sphere.z - b->collider->parts[j].corners[0].z;
+						direction.x = a->collider->parts[i].sphere.centre.x - b->collider->parts[j].corners[0].x;
+						direction.y = a->collider->parts[i].sphere.centre.y - b->collider->parts[j].corners[0].y;
+						direction.z = a->collider->parts[i].sphere.centre.z - b->collider->parts[j].corners[0].z;
 						if (vNormalizedEx(&COLLIDER_RESULT.normal, &direction) <= 0.0f) {
 							memset(&COLLIDER_RESULT.normal, 0, sizeof(D3DVECTOR));
 						}

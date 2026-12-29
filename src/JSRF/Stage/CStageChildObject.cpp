@@ -79,7 +79,7 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_PLAYER;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->radius;
+			this->collider.parts->sphere.radius = this->radius;
 			this->collider.partCnt = 1;
 		} else {
 			this->SetDelete(this);
@@ -143,7 +143,7 @@ void CStageChildObject::Exec0Default() {
 			this->followFrame = 0;
 			this->state = STATE_FLY;
 			this->InheritParentMotion();
-			g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.w);
+			g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.radius);
 			g_collisionManager.addQuery(&this->query, -1);
 		}
 		break;
@@ -228,7 +228,7 @@ void CStageChildObject::Exec0Default() {
 			this->previous.y = this->position.y;
 			this->previous.z = this->position.z;
 			if (!(this->data.flags & RECORD_PASSES)) {
-				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.w);
+				g_collisionManager.makeAABB(&this->query.bounds, &this->previous, 1, this->collider.parts->sphere.radius);
 				this->query.mask = eSURFACEMASK_ALL;
 				g_collisionManager.addQuery(&this->query, -1);
 			}
@@ -299,7 +299,7 @@ void CStageChildObject::Exec1Default() {
 	case STATE_FLY:
 		if (!(this->data.flags & RECORD_PASSES)) {
 			if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
-				if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.w, &this->contacts, eSURFACEMASK_ALL, -1)) {
+				if (g_collisionManager.TraceSphere(&this->query.results, &this->previous, this->collider.parts->sphere.radius, &this->contacts, eSURFACEMASK_ALL, -1)) {
 					void * found;
 					if (!PickContact(&this->contacts, &found)) {
 						SegmentStageHit * contact = (SegmentStageHit *)found;

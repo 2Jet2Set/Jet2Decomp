@@ -77,7 +77,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->radius;
+			this->collider.parts->sphere.radius = this->radius;
 			this->collider.partCnt = 1;
 			if (this->data.collisionKey != -1) {
 				this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->data.collisionKey);
@@ -133,9 +133,9 @@ void CAnimatedStageObject::Exec0Default() {
 		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		this->frame = 0.0f;
-		this->collider.parts->sphere.x = this->sphereCenter.x;
-		this->collider.parts->sphere.y = this->sphereCenter.y;
-		this->collider.parts->sphere.z = this->sphereCenter.z;
+		this->collider.parts->sphere.centre.x = this->sphereCenter.x;
+		this->collider.parts->sphere.centre.y = this->sphereCenter.y;
+		this->collider.parts->sphere.centre.z = this->sphereCenter.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;

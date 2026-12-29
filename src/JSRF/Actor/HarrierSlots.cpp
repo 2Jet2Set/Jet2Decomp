@@ -61,12 +61,12 @@ HarrierRecord g_harrierRecord = {
 
 // Address: 0x002176B8
 static ColliderSpherePart g_harrierColliderParts[3] = {
-	{ { 0.0f, 0.0f, -30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
-	{ { 0.0f, 0.0f, 0.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
-	{ { 0.0f, 0.0f, 30.0f, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER }
+	{ { { 0.0f, 0.0f, -30.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
+	{ { { 0.0f, 0.0f, 0.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER },
+	{ { { 0.0f, 0.0f, 30.0f }, 20.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_HARRIER }
 };
 // Address: 0x00217724
-ColliderSphere g_harrierCollider = { g_harrierColliderParts, 3, { 0.0f, 8.0f, 0.0f, 11.0f } };
+ColliderSphere g_harrierCollider = { g_harrierColliderParts, 3, { { 0.0f, 8.0f, 0.0f }, 11.0f } };
 
 // In the space of the model: the missiles, the jets while it hovers, and the jets while it flies
 // Address: 0x0021773C

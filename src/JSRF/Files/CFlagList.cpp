@@ -15,11 +15,11 @@ them, and the functions that make it and reach it by its id.
 extern __declspec(selectany) const char * const g_saveSlotFormat = "%s %d";
 
 // Address: 0x001F7048
-static ColliderSpherePart g_flagColliderPart = { { 5.0f, 2.5f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
+static ColliderSpherePart g_flagColliderPart = { { { 5.0f, 2.5f, 0.0f }, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
 
 // Address: 0x001F706C
 // Template for the flag colliders: one sphere
-static ColliderSphere g_flagCollider = { &g_flagColliderPart, 1, { 5.0f, 2.5f, 0.0f, 5.0f } };
+static ColliderSphere g_flagCollider = { &g_flagColliderPart, 1, { { 5.0f, 2.5f, 0.0f }, 5.0f } };
 
 // Address: 0x0003B940
 // Status: matching

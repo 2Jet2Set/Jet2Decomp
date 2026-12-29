@@ -7,12 +7,12 @@ CShockRing, the ring that CRobo drops: it grows, fades and hits the player.
 
 // Address: 0x00219260
 static ColliderSpherePart g_shockRingSpheres[3] = {
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
-	{ { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO }
+	{ { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
+	{ { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO },
+	{ { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_ROBO }
 };
 // Address: 0x002192CC
-static ColliderSphere g_shockRingSphere = { g_shockRingSpheres, 3, { 0.0f, 0.0f, 0.0f, 4.5f } };
+static ColliderSphere g_shockRingSphere = { g_shockRingSpheres, 3, { { 0.0f, 0.0f, 0.0f }, 4.5f } };
 
 // Three points on the ring: the one toward the player and one on each side
 // Address: 0x002192E4
@@ -136,19 +136,19 @@ void CShockRing::PlaceColliderSpheres() {
 	TransformVertex(&second.x, &g_shockRingCorners[1].x);
 	TransformVertex(&third.x, &g_shockRingCorners[2].x);
 	PopMatrix();
-	*(D3DVECTOR *)&this->body.collider->bounds = first;
+	this->body.collider->bounds.centre = first;
 	vNormalized(&parts[0].velocity, &direction);
-	*(D3DVECTOR *)&parts[0].sphere = first;
+	parts[0].sphere.centre = first;
 	vDiff(&direction, &second, &this->position);
 	vMultNorm(&direction, &direction, this->radius + 8.0f);
 	vSum(&second, &this->position, &direction);
 	vNormalized(&parts[1].velocity, &direction);
-	*(D3DVECTOR *)&parts[1].sphere = second;
+	parts[1].sphere.centre = second;
 	vDiff(&direction, &third, &this->position);
 	vMultNorm(&direction, &direction, this->radius + 8.0f);
 	vSum(&third, &this->position, &direction);
 	vNormalized(&parts[2].velocity, &direction);
-	*(D3DVECTOR *)&parts[2].sphere = third;
+	parts[2].sphere.centre = third;
 	g_collisionManager.addColliderSphereQuery(&this->body);
 }
 

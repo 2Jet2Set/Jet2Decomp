@@ -153,19 +153,19 @@ static TankRecord g_tankShootRecord = {
 
 // Address: 0x0021A798
 static ColliderSpherePart g_tankBodyParts[2] = {
-	{ { 0.0f, 10.0f, -10.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK },
-	{ { 0.0f, 10.0f, 16.0f, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK }
+	{ { { 0.0f, 10.0f, -10.0f }, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK },
+	{ { { 0.0f, 10.0f, 16.0f }, 13.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_TANK }
 };
 // Address: 0x0021A7E0
-static ColliderSphere g_tankBody = { g_tankBodyParts, 2, { 0.0f, 10.0f, 3.0f, 26.0f } };
+static ColliderSphere g_tankBody = { g_tankBodyParts, 2, { { 0.0f, 10.0f, 3.0f }, 26.0f } };
 
 // One of the four along the barrel
 // Address: 0x0021A7F8
 static ColliderSpherePart g_tankProbeParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_TANK }
+	{ { { 0.0f, 0.0f, 0.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_TANK }
 };
 // Address: 0x0021A81C
-static ColliderSphere g_tankProbe = { g_tankProbeParts, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
+static ColliderSphere g_tankProbe = { g_tankProbeParts, 1, { { 0.0f, 0.0f, 0.0f }, 3.0f } };
 
 // The four corners: where each is traced from, and the point that stands on the floor
 // Address: 0x0021A834

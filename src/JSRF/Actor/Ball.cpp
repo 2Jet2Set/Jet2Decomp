@@ -551,11 +551,11 @@ void CreateBall(CActBase * parent, eACTID type) {
 
 // Address: 0x0020D924
 ColliderSpherePart g_ballColliderParts[1] = {
-	{ { 0.0f, 0.0f, 0.0f, 3.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BALL, 0 }
+	{ { { 0.0f, 0.0f, 0.0f }, 3.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BALL, 0 }
 };
 
 // Address: 0x0020D948
-ColliderSphere g_ballCollider = { g_ballColliderParts, 1, { { 0.0f, 0.0f, 0.0f, 3.5f } } };
+ColliderSphere g_ballCollider = { g_ballColliderParts, 1, { { 0.0f, 0.0f, 0.0f }, 3.5f } };
 
 // Address: 0x0020D960
 BallParams g_ballParams = { 3.2407408f, 0.8333333f, 0.027777778f, 0x222, 0.7f };

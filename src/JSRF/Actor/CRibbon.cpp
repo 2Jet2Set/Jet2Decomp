@@ -7,9 +7,9 @@ CRibbon, a ribbon along the points added to it, which fades out when it gets no 
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x0021B218
-static ColliderSpherePart g_ribbonBodyPart = { { 0.0f, 2.0f, 0.0f, 2.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, eENEMY_TRAIN };
+static ColliderSpherePart g_ribbonBodyPart = { { { 0.0f, 2.0f, 0.0f }, 2.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, eENEMY_TRAIN };
 // Address: 0x0021B23C
-static ColliderSphere g_ribbonBody = { &g_ribbonBodyPart, 1, { 0.0f, 2.0f, 0.0f, 2.0f } };
+static ColliderSphere g_ribbonBody = { &g_ribbonBodyPart, 1, { { 0.0f, 2.0f, 0.0f }, 2.0f } };
 
 // Address: 0x000F37B0
 // Status: matching
@@ -63,8 +63,8 @@ void CRibbon::Exec0Default() {
 	if (this->alpha > 0.5f) {
 		UINT j = 0;
 		for (UINT i = 0; i < this->count; i += 2) {
-			*(D3DVECTOR *)&this->bodies[j].collider->parts->sphere = this->points[i];
-			*(D3DVECTOR *)&this->bodies[j].collider->bounds = this->points[i];
+			this->bodies[j].collider->parts->sphere.centre = this->points[i];
+			this->bodies[j].collider->bounds.centre = this->points[i];
 			g_collisionManager.addColliderSphereQuery(&this->bodies[j]);
 			j++;
 		}

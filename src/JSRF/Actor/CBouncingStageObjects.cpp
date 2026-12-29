@@ -78,7 +78,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].collider.parts = new ColliderSpherePart;
 				this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->objects[i].collider.parts->subtype = 0;
-				this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
+				this->objects[i].collider.parts->sphere.radius = this->objects[i].radius;
 				this->objects[i].collider.partCnt = 1;
 			}
 		}
@@ -128,9 +128,9 @@ void CBouncingStageObjects::Exec0Default() {
 				if (this->objects[i].collider.parts == NULL) {
 					break;
 				}
-				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+				this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+				this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+				this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				this->objects[i].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 				this->objects[i].sphereQuery.mask1 = 0x800;
@@ -217,11 +217,11 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].previous.x = this->objects[i].position.x;
 				this->objects[i].previous.y = this->objects[i].position.y;
 				this->objects[i].previous.z = this->objects[i].position.z;
-				g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
+				g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.radius);
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-				this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+				this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+				this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+				this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 				this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 				g_collisionManager.addQuery(&this->objects[i].query, -1);
@@ -232,11 +232,11 @@ void CBouncingStageObjects::Exec0Default() {
 				if (this->objects[i].flags & FLAG_THROWN) {
 					this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
 					this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
-					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
+					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.radius);
 					g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
-					this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
-					this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
-					this->objects[i].collider.parts->sphere.z = this->objects[i].previous.z;
+					this->objects[i].collider.parts->sphere.centre.x = this->objects[i].previous.x;
+					this->objects[i].collider.parts->sphere.centre.y = this->objects[i].previous.y;
+					this->objects[i].collider.parts->sphere.centre.z = this->objects[i].previous.z;
 					this->objects[i].collider.parts->velocity = this->objects[i].velocity;
 					g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 					g_collisionManager.addQuery(&this->objects[i].query, -1);
@@ -322,7 +322,7 @@ void CBouncingStageObjects::Exec1Default() {
 					}
 				}
 				if (this->objects[i].query.results.stageResultCnt > 0 || this->objects[i].query.results.objectResultCnt > 0) {
-					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.w, &this->objects[i].contacts, eSURFACEMASK_ALL, -1)) {
+					if (g_collisionManager.TraceSphere(&this->objects[i].query.results, &this->objects[i].previous, this->objects[i].collider.parts->sphere.radius, &this->objects[i].contacts, eSURFACEMASK_ALL, -1)) {
 						CollisionPlane plane;
 						void * found;
 						if (g_collisionManager.NearestContact(&this->objects[i].contacts, &found)) {

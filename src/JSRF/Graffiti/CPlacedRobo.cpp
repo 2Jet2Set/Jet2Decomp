@@ -9,9 +9,9 @@ painted.
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x0021A0EC
-static ColliderSpherePart g_bodySpherePart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
+static ColliderSpherePart g_bodySpherePart = { { { 0.0f, 0.0f, 0.0f }, 1.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, 0x13 };
 // Address: 0x0021A110
-static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
+static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { { 0.0f, 0.0f, 0.0f }, 1.5f } };
 
 // The nodes of the four feet, and in the frame of each the place of its sphere and of its contact query
 // Address: 0x0021A128

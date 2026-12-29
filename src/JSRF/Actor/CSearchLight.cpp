@@ -52,10 +52,10 @@ static TagData g_searchLightTag = {
 // Nothing uses it.
 // Address: 0x00218A48
 ColliderSpherePart g_spareSphereParts[1] = {
-	{ { 0.0f, 5.0f, 0.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
+	{ { { 0.0f, 5.0f, 0.0f }, 5.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
 };
 // Address: 0x00218A6C
-ColliderSphere g_spareSphere = { g_spareSphereParts, 1, { 0.0f, 5.0f, 0.0f, 5.0f } };
+ColliderSphere g_spareSphere = { g_spareSphereParts, 1, { { 0.0f, 5.0f, 0.0f }, 5.0f } };
 
 // The beam; its ends are set in each frame
 // Address: 0x00218A84
@@ -63,7 +63,7 @@ static ColliderCylinderPart g_memberCylinderParts[1] = {
 	{ { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 10.0f, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_OBJECT, eENEMY_SEARCHLIGHT }
 };
 // Address: 0x00218AB4
-static ColliderCylinder g_memberCylinder = { g_memberCylinderParts, 1, { 0.0f, 0.0f, 0.0f, 10.0f } };
+static ColliderCylinder g_memberCylinder = { g_memberCylinderParts, 1, { { 0.0f, 0.0f, 0.0f }, 10.0f } };
 
 // Address: 0x00218ACC
 static D3DVECTOR g_sphereOffset = { 0.0f, 1.9f, -6.5f };
@@ -404,8 +404,8 @@ void CSearchLight::UpdateCollision() {
 		if (this->distance < 300.0f && this->cooldown == 0) {
 			this->cylinderQuery.collider->parts->from = this->probeFrom;
 			this->cylinderQuery.collider->parts->to = this->probeTo;
-			vLerp(&this->cylinderQuery.collider->centre, &this->probeFrom, &this->probeTo, 0.5f);
-			this->cylinderQuery.collider->radius = this->length * 0.5f + 10.0f;
+			vLerp(&this->cylinderQuery.collider->bounds.centre, &this->probeFrom, &this->probeTo, 0.5f);
+			this->cylinderQuery.collider->bounds.radius = this->length * 0.5f + 10.0f;
 			g_collisionManager.addColliderCylinderQuery(&this->cylinderQuery);
 		} else {
 			this->cylinderQuery.results = NULL;

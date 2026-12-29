@@ -10,15 +10,15 @@ CBarricade, a barricade of the mission, and the function that makes one per plac
 // The six spheres of the collider and the collider itself
 // Address: 0x00216E28
 static ColliderSpherePart g_barricadeSphereParts[6] = {
-	{ { -7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 0 },
-	{ { 7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 1 },
-	{ { -7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 2 },
-	{ { 7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 3 },
-	{ { -7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 4 },
-	{ { 7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 5 }
+	{ { { -7.5f, 42.5f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 0 },
+	{ { { 7.5f, 42.5f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 1 },
+	{ { { -7.5f, 25.0f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 2 },
+	{ { { 7.5f, 25.0f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 3 },
+	{ { { -7.5f, 7.5f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 4 },
+	{ { { 7.5f, 7.5f, 0.0f }, 7.5f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_BARRICADE, 5 }
 };
 // Address: 0x00216F00
-static ColliderSphere g_barricadeSphere = { g_barricadeSphereParts, 6, { 0.0f, 35.0f, 0.0f, 35.0f } };
+static ColliderSphere g_barricadeSphere = { g_barricadeSphereParts, 6, { { 0.0f, 35.0f, 0.0f }, 35.0f } };
 
 // Address: 0x000D5E60
 // Status: matching
@@ -76,8 +76,8 @@ void CBarricade::Exec1Default() {
 	ColliderResult * hit = this->query.results;
 	if (hit != NULL) {
 		// a sphere is the first four floats of a part
-		point = *(D3DVECTOR *)&this->query.collider->parts[hit->selfSubtype].sphere;
-		vAddProd(&point, &hit->normal, this->query.collider->parts[hit->selfSubtype].sphere.w);
+		point = this->query.collider->parts[hit->selfSubtype].sphere.centre;
+		vAddProd(&point, &hit->normal, this->query.collider->parts[hit->selfSubtype].sphere.radius);
 		if (this->counter <= 0) {
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {

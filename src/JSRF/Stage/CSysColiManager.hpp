@@ -234,7 +234,7 @@ enum eCOLLIDERTYPE {
 
 // The colliders: parts and a sphere around them all
 struct ColliderSpherePart {
-	D3DVECTOR4 sphere;
+	CollisionSphere sphere;
 	D3DVECTOR  velocity; // 0x10, the movement since the previous frame
 	UINT       type;    // 0x1C, eCOLLIDERTYPE
 	UINT       subtype; // 0x20, a ColliderResult shows its bytes
@@ -242,13 +242,7 @@ struct ColliderSpherePart {
 struct ColliderSphere {
 	ColliderSpherePart * parts;
 	UINT                 partCnt;
-	union {
-		D3DVECTOR4 bounds;
-		struct {
-			D3DVECTOR centre;
-			float     radius;
-		};
-	};
+	CollisionSphere bounds;
 };
 struct ColliderCylinderPart {
 	D3DVECTOR from;
@@ -261,13 +255,7 @@ struct ColliderCylinderPart {
 struct ColliderCylinder {
 	ColliderCylinderPart * parts;
 	UINT                   partCnt;
-	union {
-		D3DVECTOR4 bounds;
-		struct {
-			D3DVECTOR centre;
-			float     radius;
-		};
-	};
+	CollisionSphere bounds;
 };
 struct ColliderBoxPart {
 	D3DVECTOR corners[8];
@@ -278,13 +266,7 @@ struct ColliderBoxPart {
 struct ColliderBox {
 	ColliderBoxPart * parts;
 	UINT              partCnt;
-	union {
-		D3DVECTOR4 bounds;
-		struct {
-			D3DVECTOR centre;
-			float     radius;
-		};
-	};
+	CollisionSphere bounds;
 };
 
 // What a collider test reports to one of the two queries: the other's part, its own part, how deep they
@@ -558,10 +540,10 @@ struct CSysColiManager {
 	void PointsBounds(AABB * outBounds, D3DVECTOR * points, UINT cnt);
 	void makeAABB(AABB * outBounds, D3DVECTOR * inBounds, UINT count, float extent);
 	void PathBounds(AABB * bounds, GrindPathNode * points, UINT count);
-	void GrowSphere(D3DVECTOR4 * sphere, D3DVECTOR4 * other);
+	void GrowSphere(CollisionSphere * sphere, CollisionSphere * other);
 	void SphereColliderBounds(ColliderSphere * collider);
 	void CylinderColliderBounds(ColliderCylinder * collider);
-	void SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners);
+	void SphereOfCorners(CollisionSphere * sphere, D3DVECTOR * corners);
 	void BoxColliderBounds(ColliderBox * collider);
 	float DepthInSphere(D3DVECTOR * point, D3DVECTOR * centre, D3DVECTOR * direction, float radius);
 	BOOL FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId);

@@ -52,11 +52,11 @@ static TagData g_fireKaijinTag = {
 
 // Address: 0x00217318
 static ColliderSpherePart g_fireKaijinSphereParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eENEMY_FIREKAIJIN }
 };
 // Address: 0x00217360
-static ColliderSphere g_fireKaijinSphere = { g_fireKaijinSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_fireKaijinSphere = { g_fireKaijinSphereParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 // Address: 0x00217378
 RouteState g_fireKaijinStates[12] = {

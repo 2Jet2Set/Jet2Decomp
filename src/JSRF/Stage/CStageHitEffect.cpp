@@ -64,7 +64,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
-		this->collider.parts->sphere.w = this->data.radius;
+		this->collider.parts->sphere.radius = this->data.radius;
 		this->collider.partCnt = 1;
 		if (this->data.collisionKey != -1) {
 			this->collisionTree = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->data.collisionKey);
@@ -147,9 +147,9 @@ void CStageHitEffect::Exec0Default() {
 			this->state = STATE_OFF;
 			return;
 		}
-		this->collider.parts->sphere.x = this->spherePosition.x;
-		this->collider.parts->sphere.y = this->spherePosition.y;
-		this->collider.parts->sphere.z = this->spherePosition.z;
+		this->collider.parts->sphere.centre.x = this->spherePosition.x;
+		this->collider.parts->sphere.centre.y = this->spherePosition.y;
+		this->collider.parts->sphere.centre.z = this->spherePosition.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.collider = &this->collider;
 		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);

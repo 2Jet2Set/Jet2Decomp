@@ -56,12 +56,12 @@ CarWalkParams g_benzParams = {
 
 // Address: 0x002170A8
 static ColliderSpherePart g_benzColliderParts[3] = {
-	{ { -10.0f, 3.0f, -20.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ },
-	{ { 0.0f, 3.0f, -20.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ },
-	{ { 10.0f, 3.0f, -20.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ }
+	{ { { -10.0f, 3.0f, -20.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ },
+	{ { { 0.0f, 3.0f, -20.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ },
+	{ { { 10.0f, 3.0f, -20.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_BENZ }
 };
 // Address: 0x00217114
-ColliderSphere g_benzCollider = { g_benzColliderParts, 3, { 0.0f, 3.0f, -20.0f, 13.0f } };
+ColliderSphere g_benzCollider = { g_benzColliderParts, 3, { { 0.0f, 3.0f, -20.0f }, 13.0f } };
 
 // The corners of the car, above and on the floor
 // Address: 0x0021712C

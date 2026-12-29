@@ -25,8 +25,8 @@ void CSpreadingFire::QueueFlameQueries() {
 		do {
 			D3DVECTOR * point = &this->flames[index].position;
 			if (vDistSquared(&g_missionPlayer->playerPosition, point) < 400.0f) {
-				this->spheres[used].collider->centre = *point;
-				*(D3DVECTOR *)&this->spheres[used].collider->parts->sphere = *point;
+				this->spheres[used].collider->bounds.centre = *point;
+				this->spheres[used].collider->parts->sphere.centre = *point;
 				g_collisionManager.addColliderSphereQuery(&this->spheres[used]);
 				used++;
 				if (used >= 0x10) {

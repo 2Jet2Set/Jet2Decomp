@@ -67,7 +67,7 @@ ColliderCylinderPart g_playerCylinderParts[1] = {
 };
 
 // Address: 0x00215CF0
-ColliderCylinder g_PlayerColliderCylinderTemplate = { g_playerCylinderParts, 1, { { 0.0f, 0.0f, 0.0f, 0.0f } } };
+ColliderCylinder g_PlayerColliderCylinderTemplate = { g_playerCylinderParts, 1, { { 0.0f, 0.0f, 0.0f }, 0.0f } };
 
 // Address: 0x00257C68
 int g_comboValues0[1] = { 0 };

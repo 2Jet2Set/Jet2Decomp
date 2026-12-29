@@ -18,11 +18,11 @@ CMysteryTapeCollectView), the graffiti soul (CSpawnedGraffitiSoul) and the funct
 D3DRECT g_fullScreenRect = { 0, 0, 640, 480 };
 
 // Address: 0x001F90FC
-static ColliderSpherePart g_pickupColliderPart = { { 0.0f, 0.0f, 0.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
+static ColliderSpherePart g_pickupColliderPart = { { { 0.0f, 0.0f, 0.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_PLAYER, 0 };
 
 // Address: 0x001F9120
 // Template for the pickup colliders: one sphere of radius 3
-ColliderSphere g_colliderSphereTemplatePickup = { &g_pickupColliderPart, 1, { 0.0f, 0.0f, 0.0f, 3.0f } };
+ColliderSphere g_colliderSphereTemplatePickup = { &g_pickupColliderPart, 1, { { 0.0f, 0.0f, 0.0f }, 3.0f } };
 
 // Address: 0x0018ADB0
 // Status: matching

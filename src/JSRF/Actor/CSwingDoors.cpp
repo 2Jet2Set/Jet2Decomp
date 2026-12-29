@@ -86,7 +86,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 		this->collider.parts = new ColliderSpherePart;
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;
-		this->collider.parts->sphere.w = this->radius;
+		this->collider.parts->sphere.radius = this->radius;
 		this->collider.partCnt = 1;
 		return;
 	}
@@ -120,9 +120,9 @@ void CSwingDoors::Exec0Default() {
 		this->depth = 0.0f;
 		if (this->collider.parts != NULL) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
-			this->collider.parts->sphere.x = this->position.x;
-			this->collider.parts->sphere.y = this->position.y;
-			this->collider.parts->sphere.z = this->position.z;
+			this->collider.parts->sphere.centre.x = this->position.x;
+			this->collider.parts->sphere.centre.y = this->position.y;
+			this->collider.parts->sphere.centre.z = this->position.z;
 			this->collider.parts->velocity = this->velocity;
 			this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 			this->sphereQuery.mask1 = 0x800;

@@ -126,7 +126,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						this->objects[i].collider.parts = new ColliderSpherePart;
 						this->objects[i].collider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].collider.parts->subtype = 0;
-						this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
+						this->objects[i].collider.parts->sphere.radius = this->objects[i].radius;
 						this->objects[i].collider.partCnt = 1;
 					}
 					if (this->objects[i].data.collisionKey != -1) {
@@ -440,9 +440,9 @@ void CMotionStageObjects::RunMotion(UINT index) {
 			this->objects[index].boxQuery.collider = &this->objects[index].boxCollider;
 		} else {
 			g_collisionManager.SphereColliderBounds(&this->objects[index].collider);
-			this->objects[index].collider.parts->sphere.x = this->objects[index].sphereCenter.x;
-			this->objects[index].collider.parts->sphere.y = this->objects[index].sphereCenter.y;
-			this->objects[index].collider.parts->sphere.z = this->objects[index].sphereCenter.z;
+			this->objects[index].collider.parts->sphere.centre.x = this->objects[index].sphereCenter.x;
+			this->objects[index].collider.parts->sphere.centre.y = this->objects[index].sphereCenter.y;
+			this->objects[index].collider.parts->sphere.centre.z = this->objects[index].sphereCenter.z;
 			this->objects[index].collider.parts->velocity = this->objects[index].velocity;
 			this->objects[index].sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->objects[index].sphereQuery.mask1 = 0x800;

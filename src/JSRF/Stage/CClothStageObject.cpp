@@ -85,7 +85,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->radius;
+			this->collider.parts->sphere.radius = this->radius;
 			this->collider.partCnt = 1;
 		} else {
 			this->SetDelete(this);
@@ -129,9 +129,9 @@ void CClothStageObject::Exec0Default() {
 		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);
-		this->collider.parts->sphere.x = this->spherePosition.x;
-		this->collider.parts->sphere.y = this->data.sphereHeight + this->spherePosition.y;
-		this->collider.parts->sphere.z = this->spherePosition.z;
+		this->collider.parts->sphere.centre.x = this->spherePosition.x;
+		this->collider.parts->sphere.centre.y = this->data.sphereHeight + this->spherePosition.y;
+		this->collider.parts->sphere.centre.z = this->spherePosition.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
@@ -174,7 +174,7 @@ void CClothStageObject::Exec1Default() {
 				} record;
 				vProd(&contact, (D3DVECTOR *)&result->normal.x, this->radius);
 				PushMatrix();
-				TranslateCoord(&this->collider.parts->sphere.x);
+				TranslateCoord(&this->collider.parts->sphere.centre.x);
 				RotateCoord(this->angles, 0);
 				ScaleCoord(this->scale);
 				TransformVertex(&point.x, &contact.x);

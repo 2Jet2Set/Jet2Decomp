@@ -9,9 +9,9 @@ CHomingTrail, an attack of eight trails, and CHomingTrailStrip, one of them.
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x002166B8
-static ColliderSpherePart g_trailSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU };
+static ColliderSpherePart g_trailSpherePart = { { { 0.0f, 0.0f, 0.0f }, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_AKUMU };
 // Address: 0x002166DC
-static ColliderSphere g_trailSphere = { &g_trailSpherePart, 1, { 0.0f, 0.0f, 0.0f, 2.0f } };
+static ColliderSphere g_trailSphere = { &g_trailSpherePart, 1, { { 0.0f, 0.0f, 0.0f }, 2.0f } };
 
 // Address: 0x000D01A0
 // Status: matching
@@ -139,8 +139,8 @@ void CHomingTrailStrip::UpdateStrip() {
 			if (vDistSquared(&g_missionPlayer->playerPosition, &this->points[i]) < 400.0f) {
 				ColliderSphere * collider = this->queries[count].collider;
 				ColliderSpherePart * part = collider->parts;
-				*(D3DVECTOR *)&collider->bounds = this->points[i];
-				*(D3DVECTOR *)&part->sphere = this->points[i];
+				collider->bounds.centre = this->points[i];
+				part->sphere.centre = this->points[i];
 				g_collisionManager.addColliderSphereQuery(&this->queries[count]);
 				count++;
 				if (count >= 10) {

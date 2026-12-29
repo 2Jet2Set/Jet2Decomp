@@ -60,11 +60,11 @@ PlacedEnemyDelays g_placedKigurumiDelays = { 120, 1, 100.0f, 6, 6, 1, 30, 90, 0 
 
 // Address: 0x00218688
 static ColliderSpherePart g_placedKigurumiColliderParts[2] = {
-	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_PLACEDKIGURUMI },
-	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_PLACEDKIGURUMI }
+	{ { { 0.0f, 14.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_PLACEDKIGURUMI },
+	{ { { 0.0f, 4.0f, 0.0f }, 4.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_ENEMY, eMISSIONOBJECTKIND_PLACEDKIGURUMI }
 };
 // Address: 0x002186D0
-static ColliderSphere g_placedKigurumiCollider = { g_placedKigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_placedKigurumiCollider = { g_placedKigurumiColliderParts, 2, { { 0.0f, 9.0f, 0.0f }, 9.0f } };
 
 // Address: 0x002186E8
 // Nothing reads it; the first is g_muzzlePlace.

@@ -94,12 +94,12 @@ static CarWalkParams g_patcarParams = {
 
 // Address: 0x00219060
 static ColliderSpherePart g_patcarSphereParts[3] = {
-	{ { -8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
-	{ { 0.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
-	{ { 8.0f, 3.0f, -15.0f, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR }
+	{ { { -8.0f, 3.0f, -15.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
+	{ { { 0.0f, 3.0f, -15.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR },
+	{ { { 8.0f, 3.0f, -15.0f }, 3.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_SLAM, eENEMY_PATCAR }
 };
 // Address: 0x002190CC
-static ColliderSphere g_patcarSphere = { g_patcarSphereParts, 3, { 0.0f, 3.0f, -15.0f, 11.0f } };
+static ColliderSphere g_patcarSphere = { g_patcarSphereParts, 3, { { 0.0f, 3.0f, -15.0f }, 11.0f } };
 
 // The corners of the car, above and on the floor
 // Address: 0x002190E4

@@ -8,9 +8,9 @@ CExpandingBlast, a blast that grows and fades.
 
 // The radius of its bounds comes from the model.
 // Address: 0x002166F4
-static ColliderSpherePart g_blastSpherePart = { { 0.0f, 0.0f, 0.0f, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_AKUMU };
+static ColliderSpherePart g_blastSpherePart = { { { 0.0f, 0.0f, 0.0f }, 1.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_EXPLOSION, eENEMY_AKUMU };
 // Address: 0x00216718
-static ColliderSphere g_blastSphere = { &g_blastSpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.0f } };
+static ColliderSphere g_blastSphere = { &g_blastSpherePart, 1, { { 0.0f, 0.0f, 0.0f }, 1.0f } };
 
 // Address: 0x000D0680
 // Status: matching
@@ -26,7 +26,7 @@ CExpandingBlast::CExpandingBlast(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->fade = 1.0f;
 	this->index = 0;
 	this->angle = 0;
-	g_blastSphere.bounds.w = this->model1->wholeMesh->sphere.w;
+	g_blastSphere.bounds.radius = this->model1->wholeMesh->sphere.w;
 	this->query.collider = g_collisionManager.createColliderSphere(&g_blastSphere);
 	this->query.mask1 = 1 << eCOLLIDERTYPE_EXPLOSION;
 	this->query.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
@@ -67,9 +67,9 @@ void CExpandingBlast::Exec0Default() {
 	}
 	this->angle += 0x111;
 	if (this->fade > 0.3f) {
-		float radius = g_blastSphere.bounds.w * this->scale;
-		this->query.collider->bounds.w = radius;
-		this->query.collider->parts->sphere.w = radius;
+		float radius = g_blastSphere.bounds.radius * this->scale;
+		this->query.collider->bounds.radius = radius;
+		this->query.collider->parts->sphere.radius = radius;
 		g_collisionManager.addColliderSphereQuery(&this->query);
 	}
 }

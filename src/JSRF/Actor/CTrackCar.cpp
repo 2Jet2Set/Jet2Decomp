@@ -68,7 +68,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			memset(this->collider.parts, 0, sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->drive.length * 2.5f;
+			this->collider.parts->sphere.radius = this->drive.length * 2.5f;
 			this->collider.partCnt = 1;
 			memset(&this->boxQuery, 0, sizeof(this->boxQuery));
 			memset(&this->box, 0, sizeof(this->box));
@@ -189,9 +189,9 @@ void CTrackCar::Exec0Default() {
 	this->velocity.z = this->position.z - this->previous.z;
 	this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 	g_collisionManager.SphereColliderBounds(&this->collider);
-	this->collider.parts->sphere.x = this->position.x;
-	this->collider.parts->sphere.y = this->position.y;
-	this->collider.parts->sphere.z = this->position.z;
+	this->collider.parts->sphere.centre.x = this->position.x;
+	this->collider.parts->sphere.centre.y = this->position.y;
+	this->collider.parts->sphere.centre.z = this->position.z;
 	this->collider.parts->velocity = this->velocity;
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PushMatrix();

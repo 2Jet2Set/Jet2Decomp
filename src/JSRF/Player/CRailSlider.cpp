@@ -14,12 +14,12 @@ when the collider touched something and 4 deletes the action.
 // The collider sphere of the body: three parts along z
 // Address: 0x0021B258
 static ColliderSpherePart g_railSliderBodyParts[3] = {
-	{ { 8.27f, 6.0f, 0.0f, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD },
-	{ { 8.27f, 6.0f, 10.0f, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD },
-	{ { 8.27f, 6.0f, 20.0f, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD }
+	{ { { 8.27f, 6.0f, 0.0f }, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD },
+	{ { { 8.27f, 6.0f, 10.0f }, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD },
+	{ { { 8.27f, 6.0f, 20.0f }, 7.0f }, { 0.0f, 0.0f, 0.0f }, 3, 0xD }
 };
 // Address: 0x0021B2C4
-ColliderSphere g_railSliderBody = { g_railSliderBodyParts, 3, { 8.27f, 6.0f, 10.0f, 15.0f } };
+ColliderSphere g_railSliderBody = { g_railSliderBodyParts, 3, { { 8.27f, 6.0f, 10.0f }, 15.0f } };
 
 // The states, indexed by state (0x0021B2DC)
 static void (CRailSlider::* g_railSliderStates[5])() = {

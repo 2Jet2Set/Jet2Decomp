@@ -182,16 +182,16 @@ static TagData g_rightTag2 = {
 
 // Address: 0x0021AF48
 static ColliderSpherePart g_backProbePart[1] = {
-	{ { 0.0f, 20.0f, -75.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
+	{ { { 0.0f, 20.0f, -75.0f }, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
 };
 // Address: 0x0021AF6C
 static ColliderSpherePart g_frontProbePart[1] = {
-	{ { 0.0f, 20.0f, 36.0f, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
+	{ { { 0.0f, 20.0f, 36.0f }, 25.0f }, { 0.0f, 0.0f, 0.0f }, eCOLLIDERTYPE_TRAIN, eENEMY_TRAIN }
 };
 // Address: 0x0021AF90
-static ColliderSphere g_backProbe = { g_backProbePart, 1, { 0.0f, 20.0f, -75.0f, 25.0f } };
+static ColliderSphere g_backProbe = { g_backProbePart, 1, { { 0.0f, 20.0f, -75.0f }, 25.0f } };
 // Address: 0x0021AFA8
-static ColliderSphere g_frontProbe = { g_frontProbePart, 1, { 0.0f, 20.0f, 36.0f, 25.0f } };
+static ColliderSphere g_frontProbe = { g_frontProbePart, 1, { { 0.0f, 20.0f, 36.0f }, 25.0f } };
 
 // The bones that the tags, the spheres and the effects sit on, and the places there
 // Address: 0x0021AFC0

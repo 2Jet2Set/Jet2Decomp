@@ -67,7 +67,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				this->collider.parts = new ColliderSpherePart;
 				this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->collider.parts->subtype = 0;
-				this->collider.parts->sphere.w = this->radius;
+				this->collider.parts->sphere.radius = this->radius;
 				this->collider.partCnt = 1;
 			}
 			StageObjectPlacement * fallingPlacements = NULL;
@@ -273,9 +273,9 @@ void CStageParentObject::Exec0Default() {
 			this->boxQuery.collider = &this->boxCollider;
 		} else {
 			g_collisionManager.SphereColliderBounds(&this->collider);
-			this->collider.parts->sphere.x = this->sphereCenter.x;
-			this->collider.parts->sphere.y = this->sphereCenter.y;
-			this->collider.parts->sphere.z = this->sphereCenter.z;
+			this->collider.parts->sphere.centre.x = this->sphereCenter.x;
+			this->collider.parts->sphere.centre.y = this->sphereCenter.y;
+			this->collider.parts->sphere.centre.z = this->sphereCenter.z;
 			this->collider.parts->velocity = this->velocity;
 			this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 			this->sphereQuery.mask1 = 0x800;

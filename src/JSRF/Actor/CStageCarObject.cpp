@@ -65,7 +65,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->collider.parts = new ColliderSpherePart;
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;
-			this->collider.parts->sphere.w = this->data.radiusScale * this->radius;
+			this->collider.parts->sphere.radius = this->data.radiusScale * this->radius;
 			this->collider.partCnt = 1;
 		} else {
 			this->SetDelete(this);
@@ -140,9 +140,9 @@ void CStageCarObject::Exec0Default() {
 		this->visibility = eMODELVISIBILITY_FULL;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);
-		this->collider.parts->sphere.x = this->previous.x;
-		this->collider.parts->sphere.y = this->previous.y;
-		this->collider.parts->sphere.z = this->previous.z;
+		this->collider.parts->sphere.centre.x = this->previous.x;
+		this->collider.parts->sphere.centre.y = this->previous.y;
+		this->collider.parts->sphere.centre.z = this->previous.z;
 		this->collider.parts->velocity = this->velocity;
 		this->sphereQuery.mask2 = (1 << eCOLLIDERTYPE_PLAYER) | (1 << eCOLLIDERTYPE_ENEMY);
 		this->sphereQuery.mask1 = 0x800;
