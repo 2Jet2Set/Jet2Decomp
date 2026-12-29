@@ -48,6 +48,9 @@ typedef enum _WAIT_TYPE { WaitAll, WaitAny } WAIT_TYPE;
 #define PASSIVE_LEVEL  0
 #define DISPATCH_LEVEL 2
 
+// Why the kernel stops the console
+#define IRQL_NOT_LESS_OR_EQUAL ((ULONG)0x0000000AL)
+
 #define HIGH_PRIORITY  31
 
 //
@@ -58,7 +61,6 @@ typedef enum _WAIT_TYPE { WaitAll, WaitAny } WAIT_TYPE;
 #define STATUS_OBJECT_NAME_EXISTS      ((NTSTATUS)0x40000000L)
 #define STATUS_NO_YIELD_PERFORMED      ((NTSTATUS)0x40000024L)
 #define STATUS_TIMER_RESUME_IGNORED    ((NTSTATUS)0x40000025L)
-#define STATUS_BUFFER_OVERFLOW         ((NTSTATUS)0x80000005L)
 #define STATUS_NO_MORE_FILES           ((NTSTATUS)0x80000006L)
 #define STATUS_UNSUCCESSFUL            ((NTSTATUS)0xC0000001L)
 #define STATUS_INVALID_PARAMETER       ((NTSTATUS)0xC000000DL)
@@ -75,7 +77,10 @@ typedef enum _WAIT_TYPE { WaitAll, WaitAny } WAIT_TYPE;
 #define STATUS_FILE_IS_A_DIRECTORY     ((NTSTATUS)0xC00000BAL)
 #define STATUS_NOT_SAME_DEVICE         ((NTSTATUS)0xC00000D4L)
 #define STATUS_NOT_A_DIRECTORY         ((NTSTATUS)0xC0000103L)
+#define STATUS_CANCELLED               ((NTSTATUS)0xC0000120L)
+#define STATUS_UNHANDLED_EXCEPTION     ((NTSTATUS)0xC0000144L)
 #define STATUS_UNRECOGNIZED_VOLUME     ((NTSTATUS)0xC000014FL)
+#define STATUS_IO_DEVICE_ERROR         ((NTSTATUS)0xC0000185L)
 #define STATUS_REQUEST_ABORTED         ((NTSTATUS)0xC0000240L)
 
 //
@@ -154,6 +159,8 @@ typedef CONST CHAR *PCOSTR;
 
 #define ROUND_TO_PAGES(Size) (((ULONG_PTR)(Size) + PAGE_SIZE - 1) & ~(PAGE_SIZE - 1))
 #define BYTE_OFFSET(Va) ((ULONG)((ULONG_PTR)(Va) & (PAGE_SIZE - 1)))
+#define COMPUTE_PAGES_SPANNED(Va, Size) \
+    ((((ULONG)(Va) & (PAGE_SIZE - 1)) + (Size) + (PAGE_SIZE - 1)) >> PAGE_SHIFT)
 
 #define MM_LOWEST_USER_ADDRESS  ((PVOID)0x00010000)
 #define MM_HIGHEST_USER_ADDRESS ((PVOID)0x7FFEFFFF)
@@ -198,6 +205,33 @@ typedef struct _KQUEUE {
     ULONG MaximumCount;
     LIST_ENTRY ThreadListHead;
 } KQUEUE, *PKQUEUE;
+
+typedef enum _KOBJECTS {
+    EventNotificationObject,
+    EventSynchronizationObject,
+    MutantObject,
+    ProcessObject,
+    QueueObject,
+    SemaphoreObject,
+    ThreadObject,
+    Spare1Object,
+    TimerNotificationObject,
+    TimerSynchronizationObject,
+    Spare2Object,
+    Spare3Object,
+    Spare4Object,
+    Spare5Object,
+    Spare6Object,
+    Spare7Object,
+    Spare8Object,
+    Spare9Object,
+    ApcObject,
+    DpcObject,
+    DeviceQueueObject,
+    EventPairObject,
+    InterruptObject,
+    ProfileObject
+} KOBJECTS;
 
 struct _KDPC;
 typedef VOID (NTAPI *PKDEFERRED_ROUTINE)(struct _KDPC *Dpc, PVOID DeferredContext, PVOID SystemArgument1, PVOID SystemArgument2);
@@ -434,6 +468,18 @@ typedef struct _KPRCB {
 #pragma warning(push)
 #pragma warning(disable: 4035)
 
+static __forceinline LONG FASTCALL InterlockedExchange(PLONG Target, LONG Value)
+{
+    __asm {
+        mov edx, Value
+        mov ecx, Target
+        mov eax, [ecx]
+    retry:
+        cmpxchg [ecx], edx
+        jne retry
+    }
+}
+
 static __forceinline KIRQL NTAPI KeGetCurrentIrql(VOID)
 {
     __asm movzx eax, byte ptr fs:[24h]
@@ -651,7 +697,6 @@ typedef struct _FILE_FS_ATTRIBUTE_INFORMATION {
 #define FILE_ATTRIBUTE_VALID_SET_FLAGS  0x00003127
 
 // What to do with a file that exists, and what was done
-#define FILE_SUPERSEDE                  0x00000000
 #define FILE_OPEN                       0x00000001
 #define FILE_CREATE                     0x00000002
 #define FILE_OPEN_IF                    0x00000003
@@ -1148,6 +1193,51 @@ typedef struct _XBOX_HARDWARE_INFO {
 } XBOX_HARDWARE_INFO, *PXBOX_HARDWARE_INFO;
 
 //
+// Devices on the PCI bus and their interrupt lines
+//
+#define XPCICFG_APU_IRQ 5
+#define XPCICFG_ACI_IRQ 6
+
+#define CmResourceTypeMemory 3
+
+#include <pshpack1.h>
+typedef struct _PCI_DEVICE_ADDRESS {
+    UCHAR Type;
+    BOOLEAN Valid;
+    UCHAR Reserved[2];
+    union {
+        struct {
+            PVOID TranslatedAddress;
+            ULONG Length;
+        } Port;
+        struct {
+            PVOID TranslatedAddress;
+            ULONG Length;
+        } Memory;
+    } u;
+} PCI_DEVICE_ADDRESS, *PPCI_DEVICE_ADDRESS;
+
+typedef struct _PCI_DEVICE_DESCRIPTOR {
+    ULONG Bus;
+    ULONG Slot;
+    USHORT VendorID;
+    USHORT DeviceID;
+    UCHAR BaseClass;
+    UCHAR SubClass;
+    UCHAR ProgIf;
+    UCHAR Reserved[1];
+    struct {
+        PCI_DEVICE_ADDRESS Address[1];
+        struct {
+            ULONG Vector;
+            ULONG Affinity;
+            KIRQL Irql;
+        } Interrupt;
+    } ResourceData;
+} PCI_DEVICE_DESCRIPTOR, *PPCI_DEVICE_DESCRIPTOR;
+#include <poppack.h>
+
+//
 // Shutdown
 //
 typedef enum _FIRMWARE_REENTRY {
@@ -1222,7 +1312,7 @@ NTKERNELAPI VOID NTAPI IoStartNextPacket(PDEVICE_OBJECT DeviceObject);
 NTKERNELAPI VOID NTAPI IoStartPacket(PDEVICE_OBJECT DeviceObject, PIRP Irp, PULONG Key);
 NTKERNELAPI VOID FASTCALL IofCompleteRequest(PIRP Irp, CCHAR PriorityBoost);
 
-NTKERNELAPI VOID NTAPI KeBugCheck(ULONG BugCheckCode);
+NTKERNELAPI DECLSPEC_NORETURN VOID NTAPI KeBugCheck(ULONG BugCheckCode);
 NTKERNELAPI BOOLEAN NTAPI KeCancelTimer(PKTIMER Timer);
 NTKERNELAPI BOOLEAN NTAPI KeConnectInterrupt(PKINTERRUPT Interrupt);
 NTKERNELAPI NTSTATUS NTAPI KeDelayExecutionThread(KPROCESSOR_MODE WaitMode, BOOLEAN Alertable, PLARGE_INTEGER Interval);
@@ -1249,7 +1339,6 @@ NTKERNELAPI VOID FASTCALL KfLowerIrql(KIRQL NewIrql);
 NTKERNELAPI KIRQL FASTCALL KfRaiseIrql(KIRQL NewIrql);
 
 #define KeLowerIrql(NewIrql) KfLowerIrql(NewIrql)
-#define KeRaiseIrql(NewIrql, OldIrql) *(OldIrql) = KfRaiseIrql(NewIrql)
 
 NTKERNELAPI PVOID NTAPI MmAllocateContiguousMemory(SIZE_T NumberOfBytes);
 NTKERNELAPI PVOID NTAPI MmAllocateContiguousMemoryEx(SIZE_T NumberOfBytes, ULONG_PTR LowestAcceptableAddress, ULONG_PTR HighestAcceptableAddress, ULONG_PTR Alignment, ULONG Protect);
@@ -1330,6 +1419,7 @@ NTKERNELAPI VOID NTAPI RtlRaiseException(PEXCEPTION_RECORD ExceptionRecord);
 NTKERNELAPI BOOLEAN NTAPI RtlTimeFieldsToTime(PTIME_FIELDS TimeFields, PLARGE_INTEGER Time);
 NTKERNELAPI VOID NTAPI RtlTimeToTimeFields(PLARGE_INTEGER Time, PTIME_FIELDS TimeFields);
 NTKERNELAPI NTSTATUS NTAPI RtlUnicodeStringToAnsiString(PANSI_STRING DestinationString, PUNICODE_STRING SourceString, BOOLEAN AllocateDestinationString);
+VOID NTAPI RtlUnwind(PVOID TargetFrame, PVOID TargetIp, PEXCEPTION_RECORD ExceptionRecord, PVOID ReturnValue);
 
 #define RtlInitObjectString RtlInitAnsiString
 

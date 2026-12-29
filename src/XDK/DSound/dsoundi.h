@@ -4,7 +4,7 @@
 #define DSOUND_DSOUNDI_H
 
 #include "segments.h"
-#include "kernel.h"
+#include "../ntos.h"
 #include <xtl.h>
 #include <dsfxparm.h>
 #include <math.h>

@@ -2,12 +2,12 @@
 /* _mtinit, _getptd and _freeptd. startup/tidtable.c (_XBOX build): the per-thread data pointer lives in a
    __declspec(thread) variable, or in a global before the thread has a TLS block.
    The ordering of the original object is _getptd, _freeptd, _mtinit. */
+#include "../ntos.h"
 #include "oscalls.h"
 #include <xbox.h>
 #include <malloc.h>
 #include "internal.h"
 #include "mtdll.h"
-#include "ntos.h"
 #include "rterr.h"
 
 void WINAPI _mtxthreadnotification(BOOL fCreate);

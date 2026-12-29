@@ -742,7 +742,7 @@ ULONG __fastcall XID_fSendDeviceReport(XID_OPEN_DEVICE *OpenDevice, XINPUT_FEEDB
         OutputReport->dwStatus = ERROR_NOT_SUPPORTED;
     } else {
         if (OutputReport->hEvent) {
-            if (ObReferenceObjectByHandle(OutputReport->hEvent, &ExEventObjectType, (PVOID *)&OutputReport->Internal.CompletionEvent) < 0) {
+            if (ObReferenceObjectByHandle(OutputReport->hEvent, ExEventObjectType, (PVOID *)&OutputReport->Internal.CompletionEvent) < 0) {
                 OutputReport->hEvent = NULL;
                 OutputReport->Internal.CompletionEvent = NULL;
             }

@@ -427,7 +427,7 @@ void IUsbDevice::SetExternalPort()
         unsigned int deviceIndex = 5 - i;
         IUsbDevice **parents = &pParentArrayBuffer[i];
 
-        if (XboxHardwareInfo.Flags & 1) {
+        if (XboxHardwareInfo->Flags & 1) {
             SetExternalPortWithHub(parents, deviceIndex);
         } else {
             SetExternalPortWithoutHub(parents, deviceIndex);

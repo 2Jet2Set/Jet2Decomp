@@ -2,9 +2,9 @@
 /* terminate, unexpected and _inconsistency. eh/hooks.cpp (_XBOX build): terminate calls the per-thread terminate handler under
    a catch-all, then bugchecks with STATUS_UNHANDLED_EXCEPTION. */
 #include "fold_hooks.h"
+#include "../ntos.h"
 #include "oscalls.h"
 #include "ehhooks.h"
-#include "ntos.h"
 
 _inconsistency_function __pInconsistency = &terminate;
 

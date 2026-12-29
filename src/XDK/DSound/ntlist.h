@@ -1,6 +1,10 @@
-/* Doubly linked list helpers. */
+/* Doubly linked list helpers, functions where the kernel's header has macros. */
 #ifndef DSOUND_NTLIST_H
 #define DSOUND_NTLIST_H
+
+#undef InsertHeadList
+#undef InsertTailList
+#undef RemoveEntryList
 
 __inline void InsertHeadList(PLIST_ENTRY pleHead, PLIST_ENTRY pleEntry)
 {

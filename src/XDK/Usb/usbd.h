@@ -6,7 +6,7 @@
 #ifndef JSRF_USBD_H
 #define JSRF_USBD_H
 
-#include "kernel.h"
+#include "../ntos.h"
 #include <xtl.h>
 
 typedef struct _USB_DEVICE_DESCRIPTOR8 { UCHAR bLength; UCHAR bDescriptorType; USHORT bcdUSB; UCHAR bDeviceClass; UCHAR bDeviceSubClass; UCHAR bDeviceProtocol; UCHAR bMaxPacketSize0; } USB_DEVICE_DESCRIPTOR8;

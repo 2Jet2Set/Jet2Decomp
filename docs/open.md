@@ -210,7 +210,9 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   likely made from those records. The tree's objects carry none, and `xbewrite.py` writes the table from
   `config/xbe.json`.
 - **Headers.** The library's members hold what the real headers bring in (d3d8.h's state tables in dsound's
-  epdsp.obj). DSound's units include the public `<xtl.h>` and the library's own headers (`XDK/DSound/dsoundi.h`);
+  epdsp.obj). DSound's units include the public `<xtl.h>` and the library's own headers (`XDK/DSound/dsoundi.h`), and
+  the kernel's interface is one header, `XDK/ntos.h`, for DSound, XAPI, the USB stack and the C runtime, laid out as the
+  libraries' CodeView records have it;
   others of the tree's library units include its own `XDK/Win32.h`, `XDK/D3D.h` and `XDK/unknwn.h` ([Files](#files)).
 
 ## Two CRI functions under the wrong name

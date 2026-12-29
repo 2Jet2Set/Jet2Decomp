@@ -242,7 +242,7 @@ void __stdcall MU_DiskReadCapacityCompletion(MU_DEVICE_EXTENSION *DeviceExtensio
             }
         } else {
             irp->IoStatus.Information = 0;
-            DeviceExtension->PendingIrp->IoStatus.Status = STATUS_UNRECOGNIZED_MEDIA;
+            DeviceExtension->PendingIrp->IoStatus.Status = STATUS_UNRECOGNIZED_VOLUME;
         }
     }
     ExFreePool(readCapacityBuffer);

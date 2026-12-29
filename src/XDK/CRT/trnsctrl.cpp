@@ -2,10 +2,10 @@
    Copyright (c) 1993-2001 Microsoft Corporation. All rights reserved.
    Size optimization matches the library object in the 4134 XBE. */
 // CompileFlags: /O1giy /GF /GX /Gy /D_MT
+#include "../ntos.h"
 #include "oscalls.h"
 #include <setjmp.h>
 #include "ehhooks.h"
-#include "ntos.h"
 #include "trnsctrl.h"
 
 /* This original transfer intentionally replaces EBP (compiler warning C4731).

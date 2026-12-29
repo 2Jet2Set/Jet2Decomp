@@ -22,7 +22,7 @@ extern "C" void __stdcall HCD_EnumHardware(void)
 {
     PCI_DEVICE_DESCRIPTOR pciDevice;
 
-    if (XboxHardwareInfo.McpRevision != 0xA1) {
+    if (XboxHardwareInfo->McpRevision != 0xA1) {
         pciDevice.ResourceData.Address[0].Type = CmResourceTypeMemory;
         pciDevice.ResourceData.Address[0].u.Memory.Length = 0x1000;
         pciDevice.ResourceData.Address[0].u.Memory.TranslatedAddress = (PVOID)0xFED00000;
