@@ -70,8 +70,7 @@ repaired for it ([Repairing the stand-ins after a change](layout.md#repairing-th
 In MUSASHI, d3d8.h's state setters are expanded by hand into their dirty flags and state array, which is the largest
 group of marks in code ([Files](#files)). CRI's interfaces stand as tables of `void *` cast from functions, where the
 library has a struct of function pointers for each. In the game, a second view of the mission manager's fields keeps a
-null test (CMission), and a few objects hold stretches of bytes nobody has named (Musashi.hpp, CMusashi.hpp,
-ParticleParams.hpp). A cast made only to call a member whose body ignores `this` goes when the caller's class declares
+null test (CMission). A cast made only to call a member whose body ignores `this` goes when the caller's class declares
 the member itself and aliases.asm names the body the fold kept, as `CGraffitiMenu::PlayMenuSound` does.
 
 Some library units write out what a header of the SDK's or of the library's own declares (`xstring.cpp`, `cguid.c`,
@@ -279,10 +278,12 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and one-instruction bodies that
   each caller's class declares as its own member (the managers' SetMember* functions, CDrawFactory's empty parts,
-  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange), CGridCursor::SetState,
-  `_CallMemberFunction0` with its three signatures, the `std::string` and `logic_error` names, and heap.c's Rtl critical
-  section pointers (the `dllimport` form changes RtlAllocateHeap). `Language::Get` is the name of 0x43700, which lies in
-  the graffiti soul list's object and is called with that list by 0x113E90: the list's `GetHead`, kept by the fold.
+  CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange), CGridCursor::SetState, and the `std::string` and
+  `logic_error` names of xstring.cpp. With the library's own template, `basic_string<char, char_traits<char>,
+  allocator<char> >`, that file has the same bytes and needs no alias, but two of its functions (the string's constructor
+  from a literal and length_error's) are then copies of MUSASHI's and leave the fold, which moves 90 of its sets.
+  `Language::Get` is the name of 0x43700, which lies in the graffiti soul list's object and is called with that list by
+  0x113E90: the list's `GetHead`, kept by the fold.
 
 ## Evidence from outside the image
 

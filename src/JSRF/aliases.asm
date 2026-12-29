@@ -19,7 +19,6 @@ EXTERNDEF ?setColour@CLightingAction@@QAEXK@Z:NEAR
 EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
-EXTERNDEF ?_CallMemberFunction0@@YGXPAX0@Z:NEAR
 EXTERNDEF ?IgnoreHit@CPlayer@@QAEHXZ:NEAR
 EXTERNDEF ?initEmptyFile@FileManager@@QAEHI@Z:NEAR
 EXTERNDEF ?BeginScene@CMGameGL@@UAGJXZ:NEAR
@@ -28,9 +27,6 @@ EXTERNDEF ?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z:NEAR
 EXTERNDEF ?SetMemberLine@CSysPortalManager@@QAEXPAUPortalMember@@PAU_D3DVECTOR@@1@Z:NEAR
 EXTERNDEF ?SetMemberPosition@CSysBoxRegionManager@@QAEXPAXPAU_D3DVECTOR@@@Z:NEAR
 EXTERNDEF ?SetMemberSegment@CSysPlaneRegionManager@@QAEXPAXPAU_D3DVECTOR@@1@Z:NEAR
-EXTERNDEF __imp__RtlEnterCriticalSection@4:NEAR
-EXTERNDEF __imp__RtlInitializeCriticalSection@4:NEAR
-EXTERNDEF __imp__RtlLeaveCriticalSection@4:NEAR
 
 ; Layout: stand-in (std::string declared as a struct of our own beside the library template)
 ALIAS <??0logic_error@std@@QAE@ABUstring@1@@Z> = <??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z>
@@ -74,14 +70,7 @@ ALIAS <?ReleaseDrawPart7@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@
 ALIAS <?ReleaseDrawPart8@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?Nop3Arg@CXboxSaveManager@@QAEXHHPAD@Z> = <?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z>
 ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUSphere@@M@Z> = <?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
-; Layout: stand-in (stdcall names of three and four arguments on the body of two; one body cannot return for all three)
-ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
-ALIAS <?_CallMemberFunction0@@YGXPAX00H@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?IgnoreHit@CPlayer@@QAEHXZ>
 ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?initEmptyFile@FileManager@@QAEHI@Z>
-; Layout: stand-in (three function names made aliases of import slots, which hold an address and no code)
-ALIAS <_RtlEnterCriticalSection> = <__imp__RtlEnterCriticalSection@4>
-ALIAS <_RtlInitializeCriticalSection> = <__imp__RtlInitializeCriticalSection@4>
-ALIAS <_RtlLeaveCriticalSection> = <__imp__RtlLeaveCriticalSection@4>
 
 end
