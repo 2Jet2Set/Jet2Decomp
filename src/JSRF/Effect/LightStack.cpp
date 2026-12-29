@@ -141,6 +141,15 @@ void LightStack::ApplyPartLights(BOOL secondDirection) {
 	}
 }
 
+// Address: 0x00046A30
+// Status: matching
+// Pops the current part and applies the one below.
+void LightStack::PopPart() {
+	this->partIndex--;
+	this->currentPart = &this->parts[this->partIndex];
+	ApplyPartLights(this->currentPart->partLights);
+}
+
 // Address: 0x001F9148
 // The elements of a lens flare; a flare takes the first three
 FlareElement g_flareElements[10] = {

@@ -67,7 +67,7 @@ struct PlayerStateEntry {
 	float followBlendStep;  // a frame
 	int   trailKind;  // the set of graphics settings that shapes the trail
 	int   popupRow;   // the row of popupTable that is shown, -1 for none
-	UINT  flags;     // 0x2C, nothing reads FALLS_BACKWARD
+	UINT  flags;     // 0x2C
 };
 
 // The stats of movement that hold for the player now

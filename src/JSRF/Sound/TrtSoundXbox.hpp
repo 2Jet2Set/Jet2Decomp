@@ -40,14 +40,14 @@ extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // 2 channels, 22050 Hz
 extern char g_soundEffectFilepathBuf[];
 extern char * g_pczSoundEffectFilenames[2][57];   // the Japanese ones are the second row
 char * makeSoundEffectFilepath(int id);
-BOOL   StopSoundOfBank(UINT id, UINT index);
+BOOL   StopSoundOfBank(UINT bank, UINT soundID);
 BOOL   StopSound(int handle);
 BOOL   IsSoundPlaying(int handle);
-BOOL   IsSoundOfBankPlaying(UINT id, UINT index);
+BOOL   IsSoundOfBankPlaying(UINT bank, UINT soundID);
 BOOL   PauseAllSounds(int paused);
 void   StopAllSounds();
 void   SetMenuOpen(UINT val);
-UINT   FindFreeSoundCopy(UINT id, UINT index);   // the first copy that does not play, or the first of all
+UINT   FindFreeSoundCopy(UINT bank, UINT soundID);   // the first copy that does not play, or the first of all
 BOOL ReleaseWavInfo(UINT id);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 

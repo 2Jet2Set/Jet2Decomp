@@ -644,7 +644,7 @@ void CPlayer::UpdateDrown() {
 		this->movementState = MOVESTATE_CLIMB;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
+		DealDamage(this->stats->damageStageFall, eHITVOICE_NONE, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -684,7 +684,7 @@ void CPlayer::UpdatePitToStart() {
 		this->movementState = MOVESTATE_RESPAWNATSTART;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
+		DealDamage(this->stats->damageStageFall, eHITVOICE_NONE, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -714,7 +714,7 @@ void CPlayer::UpdatePit() {
 		this->movementState = MOVESTATE_RESPAWN;
 		SetCameraFade(0, 1.0f / 60.0f);
 		StopFallVoice();
-		DealDamage(this->stats->damageStageFall, -1, eHITEFFECT_NONE, 0);
+		DealDamage(this->stats->damageStageFall, eHITVOICE_NONE, eHITEFFECT_NONE, 0);
 	}
 }
 
@@ -743,7 +743,7 @@ int CPlayer::ReverseHitDamaged() {
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = ePLAYERANIMATION_HITFRONT;
-	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
+	DealDamage(this->stats->damageReverseHit, eHITVOICE_SLAM, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -759,7 +759,7 @@ int CPlayer::ReverseHeavyHit() {
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
 	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
-	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
+	DealDamage(this->stats->damageReverseHit, eHITVOICE_SLAM, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -775,7 +775,7 @@ int CPlayer::ReverseHalfHeavyHit() {
 	this->pitch = 0;
 	this->movementState = MOVESTATE_DMGHEAVY;
 	this->requestedAnimation = ePLAYERANIMATION_KNOCKBACKWARD;
-	DealDamage(this->stats->damageReverseHit, 2, eHITEFFECT_SLAM, 1);
+	DealDamage(this->stats->damageReverseHit, eHITVOICE_SLAM, eHITEFFECT_SLAM, 1);
 	return 1;
 }
 
@@ -1060,7 +1060,7 @@ int CPlayer::CrashLand() {
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = ePLAYERANIMATION_CRASH;
-	DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
+	DealDamage(this->stats->damageFall, eHITVOICE_CRASH, eHITEFFECT_SLAM, 1);
 	ThrowHeldBall();
 	return 1;
 }

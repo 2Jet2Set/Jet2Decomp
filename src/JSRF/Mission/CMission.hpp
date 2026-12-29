@@ -871,7 +871,7 @@ struct CMissionManager : CActBase {
 	UINT   keyNumbers[4];         // 0x70, NN of D:\KeyNN.dat, 0 for none
 	DWORD  keyRecorded[4];        // 0x80
 	void * playerBlocks[4];       // 0x90, the start of each player, with the pad's record behind it
-	float * keyDataEnd[4];        // 0xA0
+	DWORD  keyRecordSizes[4];     // 0xA0, the bytes of each record
 
 	virtual ~CMissionManager();
 	void Exec0Default();

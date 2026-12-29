@@ -5550,7 +5550,7 @@ struct MissionKeyRecorderFields {
 	UINT   keyNumbers[4];         // 0x70 (the code compares them unsigned)
 	DWORD  keyRecorded[4];
 	void * playerBlocks[4];           // per-player allocations
-	float * keyDataEnd[4];
+	DWORD  keyRecordSizes[4];
 };
 
 // The menus of the key recorder: up and down pick the player. EditKeyNumber changes that player's file number
@@ -5997,13 +5997,13 @@ void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 	CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 	for (UINT i = 0; i < 4; i++) {
 		if (mgr->keyRecorded[i] != 0) {
-			mgr->keyDataEnd[i] = (float *)(child->perPlayer[i].recordOffset + 0x10);
+			mgr->keyRecordSizes[i] = child->perPlayer[i].recordOffset + 2 * sizeof(InputRecord);
 			PlayerStart * block = (PlayerStart *)mgr->playerBlocks[i];
 			block->state = ePLAYERINPUT_REPLAY;
 			block->recordOffset = 0;
-			block->inputRecord = (DWORD *)0x34;
+			block->inputRecord = (DWORD *)sizeof(PlayerStart);
 		} else {
-			mgr->keyDataEnd[i] = NULL;
+			mgr->keyRecordSizes[i] = 0;
 		}
 	}
 	CActBase * first = mgr->m_lpChild;
@@ -6034,7 +6034,7 @@ void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
 				HANDLE file = CreateFile(path, 0x40000000, 0, NULL, 2, 0x80, NULL);
 				if (file != (HANDLE)0xFFFFFFFF) {
 					DWORD bytesWritten;
-					WriteFile(file, mgr->playerBlocks[i], (DWORD)(mgr->keyDataEnd[i] + 13), &bytesWritten, NULL);
+					WriteFile(file, mgr->playerBlocks[i], mgr->keyRecordSizes[i] + sizeof(PlayerStart), &bytesWritten, NULL);
 					CloseHandle(file);
 				}
 			}

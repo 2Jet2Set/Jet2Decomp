@@ -183,7 +183,7 @@ void CPlayer::UpdateHalfpipeAirState() {
 	int kind = FindPriorityContact(&side, &hitSpeed);
 	UINT buttons = (BYTE)GetButtons();
 	int push = ePLAYERPUSH_NONE;
-	int result = MovePipeAir(&push, buttons >> 4 & 1);
+	int result = MovePipeAir(&push, (buttons & ePLAYERBUTTON_XTRICK) != 0);
 	if (g_halfpipeAirContactMethods[kind] != NULL && (this->*g_halfpipeAirContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}

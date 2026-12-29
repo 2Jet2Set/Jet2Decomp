@@ -11,19 +11,19 @@ CAttachedEffect.
 
 // A speed setting of the grind effects: GRIND_NS where they start, GRIND_XS where they are at full strength
 // (GRIND_NR and GRIND_XR are the strengths there). The parentheses keep the two factors apart.
-#define grindSetting(setting) ((g_graphicsSettings.getGraphicsSetting(setting) * 10000.0f) * 4.6296295e-06f)
+#define grindSetting(setting) ((GS(setting) * 10000.0f) * 4.6296295e-06f)
 
 // The strength of the speed effects: GRIND_NR below the speed GRIND_NS, GRIND_XR above GRIND_XS, in
 // proportion between the two, then limited to 0 to 1.
 #define speedEffectStrength(strength, player) { \
-	if (FAbs((player)->speedForwards) < grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) { \
-		strength = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_NR); \
-	} else if (FAbs((player)->speedForwards) > grindSetting(eGRAPHICSSETTINGTYPE_GRIND_XS)) { \
-		strength = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_XR); \
+	if (FAbs((player)->speedForwards) < grindSetting(GRIND_NS)) { \
+		strength = GS(GRIND_NR); \
+	} else if (FAbs((player)->speedForwards) > grindSetting(GRIND_XS)) { \
+		strength = GS(GRIND_XR); \
 	} else { \
-		strength = FAbs((player)->speedForwards) - grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS); \
-		strength = strength / (grindSetting(eGRAPHICSSETTINGTYPE_GRIND_XS) - grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)); \
-		strength = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_NR) + (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_XR) - g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_NR)) * strength; \
+		strength = FAbs((player)->speedForwards) - grindSetting(GRIND_NS); \
+		strength = strength / (grindSetting(GRIND_XS) - grindSetting(GRIND_NS)); \
+		strength = GS(GRIND_NR) + (GS(GRIND_XR) - GS(GRIND_NR)) * strength; \
 	} \
 	strength = fmin(strength, 1.0f); \
 	strength = fmax(strength, 0.0f); \
@@ -167,7 +167,7 @@ void CPlayerEffects::Exec1Default() {
 	boneSpan.z = player->attachPointsWorld[4].z - player->attachPointsWorld[3].z;
 	if (GetMissionEffects() & eMISSIONEFFECT_GRIND) {
 		D3DVECTOR dir = velocity;
-		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
+		if (FAbs(player->speedForwards) >= grindSetting(GRIND_NS)) {
 			speedEffectStrength(strength, player);
 			vNormalized(&dir, &dir);
 			keepEffect(effects, &this->handles[0], &this->active[0], (player->animationFlags & eANIMFLAG_GRIND0) && player->grindBraking == 0, eEFFECT_GRINDSPARKS, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);
@@ -183,7 +183,7 @@ void CPlayerEffects::Exec1Default() {
 	}
 	if (GetMissionEffects() & eMISSIONEFFECT_SLIDE) {
 		D3DVECTOR dir = velocity;
-		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
+		if (FAbs(player->speedForwards) >= grindSetting(GRIND_NS)) {
 			speedEffectStrength(strength, player);
 			vNormalized(&dir, &dir);
 			keepEffect(effects, &this->handles[16], &this->active[16], (player->animationFlags & eANIMFLAG_SLIDE0) != 0, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT0], NULL, &dir, TRUE, strength);

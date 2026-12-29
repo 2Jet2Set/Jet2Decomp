@@ -198,6 +198,16 @@ enum ePLAYERPOINT {
 	ePLAYERPOINT_BALL    = 19  // carried
 };
 
+// The voice of the player for a hit, in DealDamage
+enum eHITVOICE {
+	eHITVOICE_NONE = -1,
+	eHITVOICE_FLINCH,     // and a shot
+	eHITVOICE_HURT,
+	eHITVOICE_SLAM,       // an explosion and a barricade too
+	eHITVOICE_CRASH,      // a landing that hurts
+	eHITVOICE_BURN
+};
+
 // What DealDamage shows of a hit
 enum eHITEFFECT {
 	eHITEFFECT_NONE,
@@ -1411,7 +1421,7 @@ struct CPlayer : CPlayerBase {
 	void TakeLockOn();
 	int  StartSlideLoop();
 	void PlayThrowVoice();
-	void DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBall);
+	void DealDamage(UINT damage, int voice, UINT effectKind, int dropsBall);
 	void FreePoses();
 	void Blink();
 	void UpdatePose();
@@ -1693,7 +1703,7 @@ struct CPlayer : CPlayerBase {
 	int   AdvanceComboAnimation();
 	void  PlayGrindTrick();
 	void Nop0Arg() { }   // what the state tables hold for a state with nothing to do
-	BOOL SkipItem();        // what the tables hold for a state that always passes
+	BOOL SkipItem();
 };
 
 

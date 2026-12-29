@@ -99,7 +99,7 @@ float CPlayer::EntryAnimationFrames(int animationId) {
 // Address: 0x000A02E0
 // Status: matching
 int CPlayer::IsFallingBackward() {
-	return (stateEntry(this, this->currentAnimation)->flags >> 8) & 1;
+	return (stateEntry(this, this->currentAnimation)->flags & PlayerStateEntry::FALLS_BACKWARD) != 0;
 }
 
 // Whether the player faces backwards: it is set and the animation does not turn it ahead,
@@ -272,7 +272,7 @@ void CPlayer::EnterSkate(int landingKind) {
 		break;
 	case eLANDING_HURT:
 		this->requestedAnimation = ePLAYERANIMATION_LANDLONGFALL;
-		DealDamage(this->stats->damageFall, 3, eHITEFFECT_SLAM, 1);
+		DealDamage(this->stats->damageFall, eHITVOICE_CRASH, eHITEFFECT_SLAM, 1);
 		CreateLandingEffect();
 		this->speedForwards = this->speedForwards * 0.5f;
 		this->animationLocked = 1;

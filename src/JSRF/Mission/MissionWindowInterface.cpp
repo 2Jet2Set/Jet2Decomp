@@ -47,14 +47,14 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 			}
 			if (window != NULL) {
 				window->windowFlags |= CMissionWindow::WINDOW_EXIT_SHOWN;
-				window->SetCaptionFlags(8, CCaption::DRAW_FADES_OUT, TRUE);
+				window->SetCaptionFlags(CMissionWindow::PART_WRONGWAY, CCaption::DRAW_FADES_OUT, TRUE);
 			}
 		} else {
 			if (window != NULL) {
 				window->SetMarkerPart(CMissionWindow::MARKER_EXIT, entry, point, 0);
 				window->windowFlags &= ~CMissionWindow::WINDOW_EXIT_SHOWN;
-				window->SetCaptionFlags(8, CCaption::DRAW_FADES_OUT, FALSE);
-				window->SetCaptionFlags(8, CCaption::DRAW_FADES_IN, TRUE);
+				window->SetCaptionFlags(CMissionWindow::PART_WRONGWAY, CCaption::DRAW_FADES_OUT, FALSE);
+				window->SetCaptionFlags(CMissionWindow::PART_WRONGWAY, CCaption::DRAW_FADES_IN, TRUE);
 			}
 			SetWindowParts(ActID, eWINDOWPART_DISC, 0);
 		}

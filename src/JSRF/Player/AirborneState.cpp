@@ -742,7 +742,7 @@ void CPlayer::UpdateTalkWaitFrame() {
 	SetupSphereQuery();
 }
 
-// What the tables hold where nothing is to be done.
+// The place of UseItemWithoutButton in g_airItemMethods for a player whom the stage pushes: no item is used.
 inline BOOL CPlayer::SkipItem() {
 	return TRUE;
 }

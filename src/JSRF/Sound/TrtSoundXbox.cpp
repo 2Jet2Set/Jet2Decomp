@@ -401,12 +401,12 @@ char * makeSoundEffectFilepath(int id) {
 
 // Address: 0x001186A0
 // Status: matching
-BOOL StopSoundOfBank(UINT id, UINT index) {
+BOOL StopSoundOfBank(UINT bank, UINT soundID) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {
 		return FALSE;
 	}
-	return sndMgr->StopBankSound(id, index);
+	return sndMgr->StopBankSound(bank, soundID);
 }
 
 // Address: 0x001186D0
@@ -431,12 +431,12 @@ BOOL IsSoundPlaying(int handle) {
 
 // Address: 0x00118750
 // Status: matching
-BOOL IsSoundOfBankPlaying(UINT id, UINT index) {
+BOOL IsSoundOfBankPlaying(UINT bank, UINT soundID) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {
 		return FALSE;
 	}
-	return sndMgr->IsBankSoundPlaying(id, index);
+	return sndMgr->IsBankSoundPlaying(bank, soundID);
 }
 
 // Address: 0x00118780
@@ -485,10 +485,10 @@ void SetMenuOpen(UINT val) {
 
 // Address: 0x00118890
 // Status: matching
-UINT FindFreeSoundCopy(UINT id, UINT index) {
+UINT FindFreeSoundCopy(UINT bank, UINT soundID) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr != NULL) {
-		return sndMgr->FindFreeCopy(id, index);
+		return sndMgr->FindFreeCopy(bank, soundID);
 	}
 	return -1;
 }

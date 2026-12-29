@@ -10,10 +10,10 @@ CTotalCounter, the total on the clear screen. Its drawing is in TotalGlyph.cpp.
 
 // Address: 0x00110710
 // Status: matching
-CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind,UINT value,UINT column,DWORD *doneFlag) : CActBase(parent,id,flags) {
-	this->doneFlag = doneFlag;
+CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind,UINT value,UINT column,DWORD *done) : CActBase(parent,id,flags) {
+	this->done = done;
 	this->quad = NULL;
-	*doneFlag = 0;
+	*done = 0;
 	this->kind = kind;
 	this->column = column;
 	switch (column) {

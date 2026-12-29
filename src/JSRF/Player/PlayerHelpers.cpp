@@ -25,8 +25,7 @@ expand them, and the object still holds each one for its callers elsewhere.
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// A graphics setting, and GS_LERP, which takes v from the range (n, x) to the range (nv, xv), in place.
-#define GS(x) g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x)
+// Takes v from the range (n, x) to the range (nv, xv), in place; all four are graphics settings.
 #define GS_LERP(v, n, x, nv, xv) { v -= GS(n); v /= GS(x) - GS(n); v = v * (GS(xv) - GS(nv)) + GS(nv); }
 
 // Scales a vector in place; s is worked out for each component.
@@ -545,7 +544,7 @@ void CPlayer::Exec0Default() {
 // Address: 0x00080BD0
 // Status: matching
 // Runs the second method of the movement state and poses the player, then brings all that follows from them
-// up to date: the windows' overlay, the regions and the race path, the talk event, the damage of a cop's
+// up to date: the parts of the window, the regions and the race path, the talk event, the damage of a cop's
 // hold, the ball, the action counters, the timers and the ribbons.
 void CPlayer::Exec1Default() {
 	PlayerCamera * cam;
@@ -751,7 +750,7 @@ void CPlayer::Exec1Default() {
 			this->holdDamageTimer = this->params->holdDamageTime;
 		}
 	} else if (this->CountHolders() != 0 && this->holdDamageTimer > 0 && --this->holdDamageTimer == 0) {
-		this->DealDamage(this->stats->damageHold, 1, eHITEFFECT_RAM, 1);
+		this->DealDamage(this->stats->damageHold, eHITVOICE_HURT, eHITEFFECT_RAM, 1);
 	}
 
 	if (this->heldItem == ITEM_BALL) {

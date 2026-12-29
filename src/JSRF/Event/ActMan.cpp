@@ -22,9 +22,8 @@ tree.
 #include "../Player/PlayerHelpers.hpp"
 #include "../Mission/CGizaModel.hpp"
 
-// A graphics setting: cut to a whole number (a colour channel, 0 to 255), and as it is
-#define GS(x)  ((UINT)g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
-#define GSF(x) (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
+// A channel of a colour of the graphics settings, 0 to 255
+#define GSCHANNEL(x) ((UINT)GS(x))
 
 // Address: 0x0022FCE0
 // The first word of .bss, so one of the first objects defines it; this one has its class.
@@ -884,11 +883,11 @@ void CActMan::RunFrame() {
 	if (this->m_DrawMode == eDRAWMODE_YES) {
 		rdtsc();
 
-		this->m_Color        = ((GS(COLOR_R) << 8 | GS(COLOR_G)) << 8) | GS(COLOR_B);
-		this->m_AmbientColor = ((GS(AMBIENT_R) << 8 | GS(AMBIENT_G)) << 8) | GS(AMBIENT_B);
-		this->m_ShadowColor  = (((GS(SHADOWCOLOR_A) << 8 | GS(SHADOWCOLOR_R)) << 8 | GS(SHADOWCOLOR_G)) << 8) | GS(SHADOWCOLOR_B);
+		this->m_Color        = ((GSCHANNEL(COLOR_R) << 8 | GSCHANNEL(COLOR_G)) << 8) | GSCHANNEL(COLOR_B);
+		this->m_AmbientColor = ((GSCHANNEL(AMBIENT_R) << 8 | GSCHANNEL(AMBIENT_G)) << 8) | GSCHANNEL(AMBIENT_B);
+		this->m_ShadowColor  = (((GSCHANNEL(SHADOWCOLOR_A) << 8 | GSCHANNEL(SHADOWCOLOR_R)) << 8 | GSCHANNEL(SHADOWCOLOR_G)) << 8) | GSCHANNEL(SHADOWCOLOR_B);
 		if (!this->m_bUseFallbackBgColor) {
-			this->m_BgColor = ((GS(BGCOLOR_R) << 8 | GS(BGCOLOR_G)) << 8) | GS(BGCOLOR_B);
+			this->m_BgColor = ((GSCHANNEL(BGCOLOR_R) << 8 | GSCHANNEL(BGCOLOR_G)) << 8) | GSCHANNEL(BGCOLOR_B);
 		} else {
 			this->m_BgColor = this->m_BgColorFallback;
 		}
@@ -899,13 +898,13 @@ void CActMan::RunFrame() {
 			lighting->setColour(this->m_Color);
 		}
 
-		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_R), GSF(G_LUMINANCE_R), CHANNEL_R);
-		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_G), GSF(G_LUMINANCE_G), CHANNEL_G);
-		g_gammaRamp->setGammaRampChannel(GSF(G_CONTRAST_B), GSF(G_LUMINANCE_B), CHANNEL_B);
+		g_gammaRamp->setGammaRampChannel(GS(G_CONTRAST_R), GS(G_LUMINANCE_R), CHANNEL_R);
+		g_gammaRamp->setGammaRampChannel(GS(G_CONTRAST_G), GS(G_LUMINANCE_G), CHANNEL_G);
+		g_gammaRamp->setGammaRampChannel(GS(G_CONTRAST_B), GS(G_LUMINANCE_B), CHANNEL_B);
 		g_gammaRamp->commitGammaRamp();
 
-		g_pMGameGLInterface->setMipMapLODBias(0, GSF(MIPMAPLOD_BIAS));
-		g_pMGameGLInterface->setMipMapLODBias(1, GSF(MIPMAPLOD_BIAS));
+		g_pMGameGLInterface->setMipMapLODBias(0, GS(MIPMAPLOD_BIAS));
+		g_pMGameGLInterface->setMipMapLODBias(1, GS(MIPMAPLOD_BIAS));
 
 		this->draw();
 

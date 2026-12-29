@@ -27,7 +27,7 @@ struct CTotalCounter : CActBase {
     UINT state;              // 0x128
     UINT counter;            // 0x12C
     float slide;             // 0x130
-    DWORD * doneFlag;             // is cleared at the start; nothing sets it
+    DWORD * done;            // as in CCaption; is cleared at the start, and nothing sets it
     UINT kind;
     UINT column;
     float xOffset;           // 0x140, 140 in the column 1

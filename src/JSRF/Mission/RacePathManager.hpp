@@ -328,6 +328,8 @@ struct GraphicsSettings {
 	float getGraphicsSetting(eGRAPHICSSETTINGTYPE setting);
 };
 extern GraphicsSettings g_graphicsSettings;
+// A graphics setting by its name
+#define GS(x) g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x)
 extern SGraphicsSetting g_graphicsSettingsSource[19][5];
 
 // Skinned models //////////////////////////////////////////////////////////////

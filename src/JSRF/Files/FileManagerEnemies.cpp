@@ -198,9 +198,9 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 					SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 					f = this->enemyReader.modelFlags[i];
 					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-						f = f >> 8 & 1;
+						f = f & eENEMYMODEL_SCALED ? 1 : 0;
 					} else {
-						f = f >> 8 & 1 | 2;
+						f = f & eENEMYMODEL_SCALED ? 3 : 2;
 					}
 					shaded->shaderIndex = f;
 					shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -212,9 +212,9 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 					SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 					f = this->enemyReader.modelFlags[i];
 					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-						f = f >> 8 & 1;
+						f = f & eENEMYMODEL_SCALED ? 1 : 0;
 					} else {
-						f = f >> 8 & 1 | 2;
+						f = f & eENEMYMODEL_SCALED ? 3 : 2;
 					}
 					shaded->shaderIndex = f;
 					shaded->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -227,9 +227,9 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 					SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & eENEMYMODEL_WHOLEONLY);
 					f = this->enemyReader.modelFlags[i];
 					if ((f & eENEMYMODEL_ONEMATRIX) == 0) {
-						f = f >> 8 & 1;
+						f = f & eENEMYMODEL_SCALED ? 1 : 0;
 					} else {
-						f = f >> 8 & 1 | 2;
+						f = f & eENEMYMODEL_SCALED ? 3 : 2;
 					}
 					record->models[i]->shaderIndex = f;
 					SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & eENEMYMODEL_PLAINSHADERS);
