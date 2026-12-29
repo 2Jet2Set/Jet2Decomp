@@ -412,12 +412,13 @@ void CSaveMenu::MoveCursorRight() {
 	}
 }
 
-// Whether any of the four pads has a button of mask pressed or held, or its stick pushed. The tests are
-// functions: written as macros, the arms of InputLoad would be laid out at its end.
+// Whether any of the four pads has a button of mask pressed or held, or its stick pushed
+// Quality: stand-in (a static __forceinline helper; a macro that ends in `? TRUE : FALSE` gives the bytes and takes the helper's copy out of the fold)
 static __forceinline BOOL anyPressed(UINT mask) {
 	return (g_inputs[0].pressedButtonMask & mask) || (g_inputs[1].pressedButtonMask & mask) ||
 	       (g_inputs[2].pressedButtonMask & mask) || (g_inputs[3].pressedButtonMask & mask);
 }
+// Quality: stand-in (as anyPressed)
 static __forceinline BOOL anyHeld(UINT mask) {
 	return (g_inputs[0].heldButtonMask & mask) || (g_inputs[1].heldButtonMask & mask) ||
 	       (g_inputs[2].heldButtonMask & mask) || (g_inputs[3].heldButtonMask & mask);
