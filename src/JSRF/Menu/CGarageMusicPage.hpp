@@ -9,6 +9,13 @@ plays.
 
 
 struct CGarageMusicPage : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_FOLLOWS_CURSOR,
+		STATE_IDLE_ENDS,
+		STATE_CHANGES
+	};
+
 	DWORD            unused_0x44;
 	int              selected;     // 0x48, song under the cursor
 	int              previous;     // 0x4C, the song of the last frame
@@ -28,7 +35,7 @@ struct CGarageMusicPage : CActBase {
 	DWORD            amount;
 	float            step;
 	float            flash;
-	UINT             state;        // 0x98, 0 starts, 1 follows the cursor, 2 ends idleAnim, 3 runs changeAnim and starts the song
+	UINT             state;        // 0x98
 	DWORD            unused_0x9C;
 
 	CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);

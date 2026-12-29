@@ -18,7 +18,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->padLent = 0;
 	this->lender = -1;
 	this->picked = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 	if (((CCharacterGrid *)lpParent)->IsSharingPad(playerIndex) != 0) {
 		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, this->player + 14);
 	} else {
@@ -44,7 +44,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Address: 0x00119EC0
 // Status: matching
 // Leaves when the versus menu is not in state 2, and while the player has a pad runs the button
-// handlers (state 1; states 0 and 4 only start).
+// handlers.
 void CGridCursor::Exec0Default() {
 	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (versus->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {
@@ -53,11 +53,11 @@ void CGridCursor::Exec0Default() {
 	}
 	if (this->active != 0) {
 		switch (this->state) {
-		case 0:
-		case 4:
-			this->state = 1;
+		case STATE_NEW:
+		case STATE_TAKEN_OVER:
+			this->state = STATE_CHOOSES;
 			break;
-		case 1:
+		case STATE_CHOOSES:
 			this->ReadPad();
 			if (this->buttons & eMENUBUTTON_CONFIRM) {
 				this->ConfirmCell();
@@ -157,14 +157,14 @@ void CGridCursor::TakeOverPad(int padSlot, int lender) {
 		this->padLent = FALSE;
 		this->picked = FALSE;
 		menu->SetPlayerPick(this->player, this->cell, 0);
-		this->state = 4;
+		this->state = STATE_TAKEN_OVER;
 		return;
 	}
 	if (this->cell == -1) {
 		this->cell = menu->ClaimStartCell(this->player, this->player);
 	}
 	this->lender = lender;
-	this->state = 4;
+	this->state = STATE_TAKEN_OVER;
 }
 
 // Address: 0x001199C0

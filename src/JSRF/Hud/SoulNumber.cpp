@@ -17,7 +17,7 @@ CSoulNumber::CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->ownerId = ownerId;
 	this->row = row;
 	this->quad = NULL;
-	this->state = 0;
+	this->state = STATE_NEW;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 	this->shown = this->value = owner->GetPlayerWord(11) + 1;
 	WriteDigits(this->value, 3, this->digits, 0);
@@ -55,42 +55,42 @@ CSoulNumber::~CSoulNumber() {
 
 // Address: 0x00104990
 // Status: matching
-// Follows the number of the owner: a new one starts again. States: 0 plays the sound and falls into 1, which
-// makes the digits, 3 waits 120 frames, 5 fades out (10 of 255 a frame), 6 deletes.
+// Follows the number of the owner: a new one starts again. It waits 120 frames and fades
+// out by 10 of 255 a frame.
 void CSoulNumber::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
 		this->value = owner->GetPlayerWord(11) + 1;
 		if (this->value != this->shown) {
-			this->state = 0;
+			this->state = STATE_NEW;
 		}
 		switch (this->state) {
-		case 0:
+		case STATE_NEW:
 			this->counter = 0;
 			this->alpha = 0xFF;
 			this->shown = this->value;
-			this->state = 1;
+			this->state = STATE_WRITES_DIGITS;
 			PlaySystemSound(0xF);
-		case 1:
+		case STATE_WRITES_DIGITS:
 			WriteDigits(this->value, 3, this->digits, 0);
-			this->state = 3;
+			this->state = STATE_WAITS;
 			return;
-		case 3:
+		case STATE_WAITS:
 			this->counter++;
 			if (this->counter > 0x78) {
-				this->state = 5;
+				this->state = STATE_FADES_OUT;
 				return;
 			}
 			break;
-		case 5:
+		case STATE_FADES_OUT:
 			this->alpha -= 10;
 			if (this->alpha < 0) {
 				this->alpha = 0;
-				this->state = 6;
+				this->state = STATE_ENDS;
 				return;
 			}
 			break;
-		case 6:
+		case STATE_ENDS:
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			break;

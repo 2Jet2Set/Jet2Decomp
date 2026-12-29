@@ -17,7 +17,7 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
 	memset(this->models, 0, sizeof(this->models));
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->current = 0;
 	this->rouletteItem = -1;
 	this->counter = 0;
@@ -59,22 +59,21 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 
 // Address: 0x0010A0E0
 // Status: matching
-// The state machine of the pictures: 0 starts, 2 waits for the entry, 3 fades in, 4 and 5
-// pulse (the second copy grows and fades, then ten steps of rest), 6 and 7 fade out and 8 plays
-// the models in turn (0 to 8, for 180 steps).
+// Follows the held item. In a pulse the second copy grows and fades, with ten steps of rest behind it; the
+// roulette plays the models 0 to 8 in turn, for 180 steps.
 void CItemPicture::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		if (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 			this->scale = 1.4f;
 		}
-		this->state = 2;
-	case 2:
+		this->state = STATE_SHOWN;
+	case STATE_SHOWN:
 		this->FollowHeldItem();
 		return;
 	default:
 		return;
-	case 3:
+	case STATE_FADES_IN:
 		this->alpha2 += 1.0f / 30.0f;
 		if (this->alpha2 >= 1.0f) {
 			this->alpha2 = 1.0f;
@@ -84,11 +83,11 @@ void CItemPicture::Exec0Default() {
 		if (this->alpha >= 1.0f) {
 			this->alpha = 1.0f;
 			this->pulses = 0;
-			this->state = 5;
+			this->state = STATE_RESTS;
 		}
 		this->FollowHeldItem();
 		return;
-	case 4:
+	case STATE_PULSES:
 		this->pulse += 1.0f / 30.0f;
 		if (this->pulse >= 1.0f) {
 			this->pulse = 1.0f;
@@ -98,33 +97,33 @@ void CItemPicture::Exec0Default() {
 		}
 		this->FollowHeldItem();
 		return;
-	case 5:
+	case STATE_RESTS:
 		this->counter++;
 		if (this->counter >= 10) {
 			this->counter = 0;
 			this->pulse = 0.0f;
-			this->state = 4;
+			this->state = STATE_PULSES;
 		}
 		this->FollowHeldItem();
 		return;
-	case 6:
+	case STATE_FADES_OUT_FOR_NEXT:
 		this->alpha -= 1.0f / 30.0f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
-			this->state = 3;
+			this->state = STATE_FADES_IN;
 		}
 		this->FollowHeldItem();
 		return;
-	case 7:
+	case STATE_FADES_OUT:
 		this->alpha -= 1.0f / 30.0f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
-			this->state = 2;
+			this->state = STATE_SHOWN;
 		}
 		this->alpha2 = this->alpha;
 		this->FollowHeldItem();
 		return;
-	case 8:
+	case STATE_ROULETTE:
 		break;
 	}
 	this->alpha += 1.0f / 30.0f;
@@ -145,7 +144,7 @@ void CItemPicture::Exec0Default() {
 		this->pulse = 0.0f;
 		this->pulses = 0;
 		this->alpha2 = 1.0f;
-		this->state = 3;
+		this->state = STATE_FADES_IN;
 		this->shown = this->current;
 		this->rouletteItem = -1;
 	}
@@ -160,7 +159,7 @@ CItemPicture::~CItemPicture() {
 // Address: 0x00109B70
 // Status: matching
 // Draws, while the window shows its item (eWINDOWPART_ITEM), the background and the picture in turn, each
-// with its alpha and scaled around its own origin; in states 3 and 4 a bigger, fainter copy of the picture
+// with its alpha and scaled around its own origin; while it fades in or pulses a bigger, fainter copy of the picture
 // pulses.
 void CItemPicture::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
@@ -191,7 +190,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 			if (this->scale > 1.0f) {
 				TranslateCoord(g_itemPictureOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4]);
 			}
-			if (this->current >= 0 || this->state == 8) {
+			if (this->current >= 0 || this->state == STATE_ROULETTE) {
 				if (this->models[11] != NULL) {
 					PushMatrix();
 					if (this->alpha2 < 1.0f) {
@@ -209,7 +208,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 					PopMatrix();
 				}
 				int index;
-				if (this->state != 8) {
+				if (this->state != STATE_ROULETTE) {
 					index = this->shown;
 				} else {
 					index = this->rouletteItem;
@@ -229,7 +228,7 @@ void CItemPicture::DrawListDefault(unsigned phase) {
 						this->models[index]->SetPartColour(0xFFFFFFFF);
 					}
 					PopMatrix();
-					if (this->state >= 3 && this->state <= 4) {
+					if (this->state >= STATE_FADES_IN && this->state <= STATE_PULSES) {
 						g_pMGameGLInterface->SetDepthBias(-24.1f);
 						PushMatrix();
 						TranslateCoord(this->models[index]->meshes->nodeMatrix.m);
@@ -274,7 +273,7 @@ void CItemPicture::SetRoulette(int stop) {
 			this->alpha = 0.0f;
 			this->pulses = 0;
 			this->alpha2 = 255.0f;
-			this->state = 3;
+			this->state = STATE_FADES_IN;
 			this->shown = this->current;
 			this->rouletteItem = -1;
 			return;
@@ -289,7 +288,7 @@ void CItemPicture::SetRoulette(int stop) {
 			this->alpha2 = 0.0f;
 		}
 		this->counter = 0;
-		this->state = 8;
+		this->state = STATE_ROULETTE;
 		break;
 	}
 }
@@ -313,10 +312,10 @@ void CItemPicture::FollowHeldItem() {
 			this->alpha2 = 0.0f;
 			this->pulse = 0.0f;
 			this->pulses = 0;
-			this->state = 3;
+			this->state = STATE_FADES_IN;
 			this->shown = entry;
 		} else {
-			this->state = 7;
+			this->state = STATE_FADES_OUT;
 		}
 		this->previous = entry;
 	}

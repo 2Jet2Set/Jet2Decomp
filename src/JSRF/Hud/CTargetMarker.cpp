@@ -17,28 +17,28 @@ CTargetMarker::~CTargetMarker() {
 void CTargetMarker::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->player = owner->GetViewportIndex();
 		this->frame = 0.0f;
 		this->counter = 0;
-		this->state = 2;
-	case 2:
+		this->state = STATE_SHRINKS;
+	case STATE_SHRINKS:
 		this->scale = this->scale - ((float)this->counter * 0.03f + 0.45f);
 		this->counter++;
 		this->alpha += this->alphaStep;
 		if (this->scale <= 1.0f) {
 			this->alpha = this->scale = 1.0f;
 			this->counter = 0xF;
-			this->state = 3;
+			this->state = STATE_SHOWN;
 		}
 		break;
-	case 3:
+	case STATE_SHOWN:
 		this->frame += this->speed;
 		if (this->frame >= (float)this->animation->frames - 1.0f) {
 			this->frame = (float)this->animation->frames - this->frame;
 		}
 		break;
-	case 5:
+	case STATE_GROWS:
 		this->scale += ((float)this->counter * 0.03f + 0.45f);
 		this->counter--;
 		this->alpha -= this->alphaStep;
@@ -46,10 +46,10 @@ void CTargetMarker::Exec0Default() {
 			this->scale = 10.0f;
 			this->alpha = 0.0f;
 			this->counter = 0;
-			this->state = 6;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 6:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -62,7 +62,7 @@ void CTargetMarker::Exec0Default() {
 				this->position.z = this->target->z;
 			}
 		} else {
-			this->state = 6;
+			this->state = STATE_ENDS;
 		}
 	}
 }
@@ -71,14 +71,14 @@ void CTargetMarker::Exec0Default() {
 // Status: matching
 // Ends the sprite.
 void CTargetMarker::EndSprite() {
-	this->state = 6;
+	this->state = STATE_ENDS;
 }
 
 // Address: 0x00106590
 // Status: matching
 // Picks the pace and the tint: fast plays the animation twice as fast, tinted red.
 void CTargetMarker::SetPace(BOOL fast) {
-	if (this->state != 6) {
+	if (this->state != STATE_ENDS) {
 		if (fast) {
 			this->speed = 2.0f;
 			this->colour = 0xFFFF1800;
@@ -169,7 +169,7 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.x = position->x;
 	this->position.y = position->y;
 	this->position.z = position->z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->colour = 0xFFFFD600;
 	this->alpha = 0.0f;
 	this->offset.x = -32.0f;

@@ -30,6 +30,15 @@ extern UINT g_playerPadGlobalIds[4];
 // other (vtable 0x001CCAE0, 0x8C bytes). Exec0Default is a timeline over
 // time; the states are 0 setup, 1 scroll, 2 fade in, 3 fade out, 4 wait.
 struct CEndingPictures : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SCROLLS,
+		STATE_GOES_BLACK,
+		STATE_PICTURES_FADE,
+		STATE_WAITS_FOR_FADE, // nothing sets it
+		STATE_DONE
+	};
+
 	int   state;      // state
 	float time;      // time
 	float pictureY[10];  // vertical position of each picture

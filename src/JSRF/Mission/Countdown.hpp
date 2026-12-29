@@ -13,6 +13,15 @@ UINT GetVoiceLine1State();
 void playVoiceLine(UINT voiceLineId);
 
 struct CCountdown : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS_FOR_VOICE,
+		STATE_SHOWS,
+		STATE_PAUSES,
+		STATE_FADES_OUT,
+		STATE_ENDS
+	};
+
 	int                flags;          // 0x44, bit 31: tells the window when it ends
 	DWORD              unused_0x48;          // 0
 	D3DVECTOR          position;       // 0x4C, g_spriteOrigins[1][0]
@@ -23,7 +32,7 @@ struct CCountdown : CActBase {
 	float              alpha[4];       // 0x8C, how visible each sprite is
 	float              size[4];        // 0x9C, 1 at first; the sprite is drawn at size * 3 + 1.5 while it fades in
 	int                index;          // 0xAC, the sprite that is shown
-	int                state;          // 0xB0, 0 starts, 1 waits for the voice line, 2 shows, 3 waits, 4 fades out, 5 ends
+	int                state;          // 0xB0
 	UINT               counter;        // 0xB4
 
 	CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mode, UINT flags);

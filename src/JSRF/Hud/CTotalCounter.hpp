@@ -6,6 +6,14 @@ number.
 #define CTOTALCOUNTER_HPP
 #include "../Menu/CharacterGridMenu.hpp"
 struct CTotalCounter : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS,
+		STATE_TURNS,
+		STATE_DONE,
+		STATE_ALL_AT_ONCE
+	};
+
     CQuadBatch * quad;       // 0x44
     UINT saved;              // 0x48
     int digits[7];           // 0x4C, target digits

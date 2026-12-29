@@ -17,7 +17,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 	PlayerCamera *camera = (PlayerCamera *)this->m_lpParent->m_lpParent->m_lpParent;
 	TextGlyph glyph;
 	char text[3];
-	if (this->state < 2) return;
+	if (this->state < STATE_TURNS) return;
 	camera->SetViewportRect(&g_totalViewports[camera->GetViewportIndex()]);
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:

@@ -40,7 +40,7 @@ CComboScore::CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	WriteDigits(this->trickScore, 4, this->trickDigits, -1);
 	WriteDigits(this->multiplier, 4, this->multiplierDigits, -1);
 	WriteDigits(this->comboScore, 8, this->comboDigits, -1);
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->alpha = 1.0f;
 	if (g_drawFactory->CreateQuadBatch(0x10, 0, &this->quad) < 0) {
@@ -63,8 +63,8 @@ CComboScore::~CComboScore() {
 
 // Address: 0x000FFD70
 // Status: matching
-// Follows the numbers of the owner: new digits slide the counter in again. States: 0 starts (falls into 2),
-// 2 slides in, 1 fades in the third number, 3 waits 120 frames, 4 slides in again, 5 fades out, 6 deletes.
+// Follows the numbers of the owner: new digits slide the counter in again. It waits
+// 120 frames before it fades out.
 void CComboScore::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	if (owner != NULL) {
@@ -81,52 +81,52 @@ void CComboScore::Exec0Default() {
 			this->counter = 0;
 			this->alpha = 1.0f;
 			this->slide = 0.0f;
-			if (this->state >= 3) {
-				this->state = 4;
+			if (this->state >= STATE_WAITS) {
+				this->state = STATE_SLIDES_AGAIN;
 			}
 		}
 		switch (this->state) {
-		case 0:
+		case STATE_NEW:
 			this->counter = 0;
 			this->alpha = 1.0f;
 			this->slide = 0.0f;
 			this->alpha2 = 0.0f;
-			this->state = 2;
-		case 2:
+			this->state = STATE_SLIDES_IN;
+		case STATE_SLIDES_IN:
 			this->slide += 0.1f;
 			if (this->slide >= 1.0f) {
 				this->slide = 1.0f;
-				this->state = 1;
+				this->state = STATE_SUM_FADES_IN;
 			}
 			break;
-		case 1:
+		case STATE_SUM_FADES_IN:
 			this->alpha2 += 0.1f;
 			if (this->alpha2 >= 1.0f) {
 				this->alpha2 = 1.0f;
-				this->state = 3;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 3:
+		case STATE_WAITS:
 			this->counter++;
 			if (this->counter > 0x78) {
-				this->state = 5;
+				this->state = STATE_FADES_OUT;
 			}
 			break;
-		case 4:
+		case STATE_SLIDES_AGAIN:
 			this->slide += 0.1f;
 			if (this->slide >= 1.0f) {
 				this->slide = 1.0f;
-				this->state = 3;
+				this->state = STATE_WAITS;
 			}
 			break;
-		case 5:
+		case STATE_FADES_OUT:
 			this->alpha -= (1.0f / 30.0f);
 			if (this->alpha < 0.0f) {
 				this->alpha = 0.0f;
-				this->state = 6;
+				this->state = STATE_ENDS;
 			}
 			break;
-		case 6:
+		case STATE_ENDS:
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			break;

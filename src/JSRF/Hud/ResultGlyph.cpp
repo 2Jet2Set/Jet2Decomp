@@ -17,15 +17,15 @@ extern float g_resultRowY[4];
 
 // Address: 0x001101E0
 // Status: matching
-// State 1 lets the rows start one after the other, five frames apart; 2 turns them until all have stopped.
+// Lets the rows start one after the other, five frames apart, and turns them until all have stopped.
 void CResultCounters::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->counter = 0;
 		this->index = 0;
 		this->rows[this->index].state++;
-		this->state = 1;
-	case 1:
+		this->state = STATE_ROWS_START;
+	case STATE_ROWS_START:
 		this->counter++;
 		if (this->counter >= 5) {
 			this->counter = 0;
@@ -35,7 +35,7 @@ void CResultCounters::Exec0Default() {
 				// a defect without effect: only the last row, not each
 				for (int i=0;i<this->count;i++) this->rows[this->index].state = 2;
 				this->ResetRows();
-				this->state = 2;
+				this->state = STATE_ROWS_TURN;
 				return;
 			} else {
 				this->rows[this->index].state++;
@@ -43,17 +43,17 @@ void CResultCounters::Exec0Default() {
 			}
 		}
 		break;
-	case 2: {
+	case STATE_ROWS_TURN: {
 		int done = 0;
 		for (int i=0;i<this->count;i++) {
 			this->StepRow(i);
 			if (this->rows[i].state == 3) done++;
 		}
-		if (done >= this->count) this->state = 3;
+		if (done >= this->count) this->state = STATE_DONE;
 		break;
 	}
-	case 3: break;
-	case 4:
+	case STATE_DONE: break;
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -77,7 +77,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 			g_texIndexPerStage[1] = -1;
 			g_pMGameGLInterface->setTextureByIndex(1,-1);
 		}
-		if (this->state >= 2) {
+		if (this->state >= STATE_ROWS_TURN) {
 			this->quad->SetDepth(1.4f,0.0f);
 			for (int i=0;i<this->count;i++) {
 				if (this->quad->BeginBatch() >= 0) {

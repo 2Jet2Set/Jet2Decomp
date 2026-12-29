@@ -17,7 +17,7 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x9C = 0;
 	this->movable = TRUE;
 	this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
@@ -113,18 +113,18 @@ CGarageMusicPage::~CGarageMusicPage() {
 
 // Address: 0x0011F540
 // Status: matching
-// Follows the song under the cursor. When it changes, the idle animation runs to its end (state 2), then that
-// of the change (state 3), and the new song plays.
+// Follows the song under the cursor. When it changes, the idle animation runs to its end, then that
+// of the change, and the new song plays.
 void CGarageMusicPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_NEW:
+		this->state = STATE_FOLLOWS_CURSOR;
 		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		this->previous = this->selected;
 		this->frame = 0.0f;
 		this->backgroundFrame = 0.0f;
-	case 1:
+	case STATE_FOLLOWS_CURSOR:
 		this->selected = menu->PageSelection(eROBOYPAGE_MUSIC);
 		if (this->selected != this->previous) {
 			playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
@@ -135,16 +135,16 @@ void CGarageMusicPage::Exec0Default() {
 			this->frame = 0.0f;
 		}
 		break;
-	case 2:
+	case STATE_IDLE_ENDS:
 		this->frame = this->frame + 1.0f;
 		if (this->frame >= (float)this->idleAnim->frames - 1.0f) {
 			this->frame = 0.0f;
 			this->anim = this->changeAnim;
 			FadeOutMusic(0x1E);
-			this->state = 3;
+			this->state = STATE_CHANGES;
 		}
 		break;
-	case 3:
+	case STATE_CHANGES:
 		this->frame = this->frame + 1.0f;
 		if (this->frame >= (float)this->changeAnim->frames - 1.0f) {
 			this->frame = 0.0f;
@@ -152,7 +152,7 @@ void CGarageMusicPage::Exec0Default() {
 			this->playing = this->selected;
 			this->movable = TRUE;
 			setMusic(menu->ItemValue(eROBOYPAGE_MUSIC, this->selected), 0);
-			this->state = 1;
+			this->state = STATE_FOLLOWS_CURSOR;
 		}
 		break;
 	}
@@ -186,7 +186,7 @@ void CGarageMusicPage::StripLineBreaks(char * source, char * dest) {
 // Address: 0x0011F740
 // Status: matching
 // Called by the menu after it chose a song: when the cursor is free to move and the song under it is
-// not the one that plays, plays a sound, locks the cursor and starts the change (state 2).
+// not the one that plays, plays a sound, locks the cursor and starts the change.
 void CGarageMusicPage::StartSongChange() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	if (this->movable != 0) {
@@ -194,7 +194,7 @@ void CGarageMusicPage::StartSongChange() {
 		if (this->playing != this->selected) {
 			playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 			this->previous = this->selected;
-			this->state = 2;
+			this->state = STATE_IDLE_ENDS;
 			this->movable = FALSE;
 		}
 	}

@@ -14,7 +14,7 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->lastTarget = target;
 	this->moveFrames = 1.0f;
 	this->depth = depth;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x118 = 0;
 	this->quads = NULL;
 	this->alpha = 1.0f;
@@ -49,17 +49,16 @@ CScreenBars::~CScreenBars() {
 
 // Address: 0x000F7540
 // Status: matching
-// The bars slide: the state 0 starts, the state 1 waits for a new place
-// (target) and works out the step, the state 2 moves the four inner
-// vertices until they arrive, the state 3 deletes the action.
+// The bars slide: a new place (target) gives the step by which the four inner
+// vertices move until they arrive.
 void CScreenBars::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_NEW:
+		this->state = STATE_STANDS;
 		break;
-	case 1:
+	case STATE_STANDS:
 		if (this->target != this->lastTarget) {
-			this->state = 2;
+			this->state = STATE_MOVES;
 			switch (this->target) {
 			case 0:
 				this->moveEnd = 0.0f;
@@ -74,13 +73,13 @@ void CScreenBars::Exec0Default() {
 				this->step = (this->top[2].y - 240.0f) / this->moveFrames;
 				break;
 			default:
-				this->state = 1;
+				this->state = STATE_STANDS;
 				this->lastTarget = this->target;
 				break;
 			}
 		}
 		break;
-	case 2: {
+	case STATE_MOVES: {
 		this->top[2].y = this->top[2].y - this->step;
 		this->top[3].y = this->top[3].y - this->step;
 		this->bottom[0].y = this->step + this->bottom[0].y;
@@ -108,7 +107,7 @@ void CScreenBars::Exec0Default() {
 		}
 		break;
 	}
-	case 3:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

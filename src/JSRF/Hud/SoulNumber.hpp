@@ -14,6 +14,14 @@ void __cdecl PlaySystemSound(UINT soundId);
 extern float g_counterDigitOffsets[3][2];
 
 struct CSoulNumber : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WRITES_DIGITS,
+		STATE_WAITS = 3,
+		STATE_FADES_OUT = 5,
+		STATE_ENDS
+	};
+
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 4)
 	int             digits[3];       // 0x48, glyph per digit (0 fill) of value, WriteDigits with 3 digits
 	MenuVertex  label[4];        // 0x54, the label

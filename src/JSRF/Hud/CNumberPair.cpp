@@ -15,7 +15,7 @@ CNumberPair::CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->count = first;
 	this->total = second;
 	this->quad = NULL;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->alpha = 1.0f;
 	if (g_drawFactory->CreateQuadBatch(5, 0, &this->quad) < 0) {
@@ -62,33 +62,33 @@ CNumberPair::~CNumberPair() {
 
 // Address: 0x00103FB0
 // Status: matching
-// States: 0 starts, 2 waits 120 frames, 3 fades out (0.05 a frame), 4 tells the owner and deletes.
+// Waits 120 frames, fades out by 0.05 a frame, tells the owner and deletes itself.
 void CNumberPair::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->counter = 0;
 		this->alpha = 1.0f;
 		WriteDigits(this->count, 2, this->countDigits, -1);
 		WriteDigits(this->total, 2, this->totalDigits, 0);
-		this->state = 2;
+		this->state = STATE_WAITS;
 		break;
-	case 2:
+	case STATE_WAITS:
 		this->counter++;
 		if (this->counter >= 0x78) {
-			this->state = 3;
+			this->state = STATE_FADES_OUT;
 			return;
 		}
 		break;
-	case 3:
+	case STATE_FADES_OUT:
 		this->alpha -= 0.05f;
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
-			this->state = 4;
+			this->state = STATE_ENDS;
 			return;
 		}
 		break;
-	case 4:
+	case STATE_ENDS:
 		owner->ForgetPart(0xC);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);

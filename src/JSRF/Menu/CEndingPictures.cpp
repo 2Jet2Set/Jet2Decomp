@@ -20,7 +20,7 @@ void CEndingPictures::Exec0Default() {
 	} else {
 		this->scrollSpeed = 0.8f;
 	}
-	if (this->state != 0) {
+	if (this->state != STATE_NEW) {
 		this->frameTick++;
 		if (this->frameTick >= 60) {
 			this->frameTick = 0;
@@ -33,7 +33,7 @@ void CEndingPictures::Exec0Default() {
 		this->time += 0.8f;
 	}
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->time = 0.0f;
 		this->frameTick = 0;
 		this->secondTick = 0;
@@ -50,19 +50,19 @@ void CEndingPictures::Exec0Default() {
 		this->pictureY[8] = 9152.0f;
 		this->pictureY[9] = 10176.0f;
 		this->pictureAlpha = 255.0f;
-		this->state = 1;
+		this->state = STATE_SCROLLS;
 		break;
-	case 1:
+	case STATE_SCROLLS:
 		for (int i = 0; i < 10; i++) {
 			if (this->pictureY[i] > -1100.0f) {
 				this->pictureY[i] -= this->scrollSpeed;
 			}
 		}
 		if (this->time >= 10728.0f) {
-			this->state = 2;
+			this->state = STATE_GOES_BLACK;
 		}
 		break;
-	case 2:
+	case STATE_GOES_BLACK:
 		if (this->fadeAlpha < 255.0f) {
 			this->fadeAlpha += 2.0f;
 			if (this->fadeAlpha >= 255.0f) {
@@ -72,19 +72,19 @@ void CEndingPictures::Exec0Default() {
 			this->fadeAlpha = 255.0f;
 		}
 		if (this->time >= 11064.0f) {
-			this->state = 3;
+			this->state = STATE_PICTURES_FADE;
 		}
 		break;
-	case 3:
+	case STATE_PICTURES_FADE:
 		this->pictureAlpha -= 3.0f;
 		if (this->pictureAlpha <= 0.0f) {
 			this->pictureAlpha = 0.0f;
-			this->state = 5;
+			this->state = STATE_DONE;
 		}
 		break;
-	case 4:
+	case STATE_WAITS_FOR_FADE:
 		if (IsFadeOver()) {
-			this->state = 5;
+			this->state = STATE_DONE;
 		}
 		break;
 	}
@@ -193,7 +193,7 @@ void CEndingPictures::FillScreen(D3DCOLOR colour) {
 // Status: matching
 CEndingPictures::CEndingPictures(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->CreateQuads();
 	g_lpProgress->Hide();
 }
@@ -211,12 +211,12 @@ CEndingPictures::~CEndingPictures() {
 // 490). Nothing is drawn when the scene does not begin.
 void CEndingPictures::DrawListDefault(unsigned phase) {
 	switch ((UINT)this->state) {
-	case 1:
+	case STATE_SCROLLS:
 		break;
-	case 2:
-	case 3:
-	case 4:
-	case 5:
+	case STATE_GOES_BLACK:
+	case STATE_PICTURES_FADE:
+	case STATE_WAITS_FOR_FADE:
+	case STATE_DONE:
 		this->FillScreen((UINT)(BYTE)(int)this->fadeAlpha << 24);
 		break;
 	default:

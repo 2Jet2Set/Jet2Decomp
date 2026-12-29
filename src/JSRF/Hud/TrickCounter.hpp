@@ -12,6 +12,14 @@ CTrickCounter, the number of tricks in a combo in a player's window, four digits
 extern float g_trickDigitPositions[4][2];
 
 struct CTrickCounter : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SLIDES_IN = 2,
+		STATE_WAITS,
+		STATE_FADES_OUT = 5,
+		STATE_ENDS
+	};
+
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24
 	int             digits[4];       // 0x48, glyph per digit (-1 none) of value, WriteDigits with 4 digits
 	int             shown;           // 0x58, value when the digits were made

@@ -36,7 +36,7 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x80 = 0;
 	*this->done = 0;
 	*this->choice = 1;
@@ -72,10 +72,10 @@ void CChoiceBox::Exec0Default() {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	int before = *this->choice;
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_NEW:
+		this->state = STATE_ASKS;
 		break;
-	case 1:
+	case STATE_ASKS:
 		if (!this->ShowMissingPad() && mission != NULL) {
 			if (((CMission *)mission)->bin->multipleControllers == 0) {
 				this->ReadChoiceInput();
@@ -84,9 +84,9 @@ void CChoiceBox::Exec0Default() {
 			}
 		}
 		break;
-	case 2:
+	case STATE_PAD_MISSING:
 		if (IsMessageBoxAbsent()) {
-			this->state = 1;
+			this->state = STATE_ASKS;
 		}
 		break;
 	}
@@ -423,21 +423,21 @@ void CChoiceBox::ReadChoiceInput() {
 // Address: 0x000FA390
 // Status: matching
 // Looks for a pad that is needed but not connected: the active one, or in a mission for several pads that of
-// any player in the game. Shows the reconnect message and moves the box to state 2.
+// any player in the game. Shows the reconnect message.
 BOOL CChoiceBox::ShowMissingPad() {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
 		if (((CMission *)mission)->bin->multipleControllers == 0) {
 			if (g_inputs[g_activeController].connected == 0) {
 				showReconnectNMessage(g_activeController);
-				this->state = 2;
+				this->state = STATE_PAD_MISSING;
 				return TRUE;
 			}
 		} else {
 			for (int n = 0; n < 4; n++) {
 				if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + eGLOBAL_VERSUSNUMBER_PAD1)) > 0 && g_inputs[n].connected == 0) {
 					showReconnectNMessage(n);
-					this->state = 2;
+					this->state = STATE_PAD_MISSING;
 					return TRUE;
 				}
 			}

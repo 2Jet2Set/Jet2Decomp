@@ -13,14 +13,14 @@ CTargetMarker: the drawing.
 void CTargetMarker::DrawListDefault(unsigned phase) {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
-	if (this->state != 6) {
+	if (this->state != STATE_ENDS) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
 			if (!(this->flags & FLAG_STAYS) && owner->IsSpriteOn(this->m_ActID) == 0) {
-				this->state = 6;
+				this->state = STATE_ENDS;
 				return;
 			}
 			if ((owner->partFlags & eWINDOWPART_TARGETMARKERS) || (this->flags & FLAG_ALWAYS_SHOWN)) {

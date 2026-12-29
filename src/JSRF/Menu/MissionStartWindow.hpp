@@ -8,6 +8,14 @@ CMissionStartWindow, the window at the start of a mission.
 #include "../Mission/MissionStats.hpp"
 
 struct CMissionStartWindow : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS_FOR_A,
+		STATE_ASKS,
+		STATE_PAD_MISSING,
+		STATE_LEAVES
+	};
+
     int confirmFlags;
     CModel * noiseTop;
     CModel * noiseBottom;

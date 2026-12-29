@@ -8,8 +8,8 @@ CRankRoulette, the roulette of the ranks on the clear screen.
 
 // Address: 0x0010F870
 // Status: matching
-// Makes the six sprites and sets their flag 1. spin == 0 shows the picture of the rank at once
-// (state 3), otherwise the pictures step through first.
+// Makes the six sprites and sets their flag 1. spin == 0 shows the picture of the rank at once,
+// otherwise the pictures step through first.
 CRankRoulette::CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT rank, UINT spin) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->rank = rank;
@@ -17,13 +17,13 @@ CRankRoulette::CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.x = g_spriteOrigins[1][0].x;
 	this->position.y = g_spriteOrigins[1][0].y;
 	this->position.z = g_spriteOrigins[1][0].z;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->index = 0;
 	this->fade = 0.0f;
 	this->counter = 0;
 	if (spin == 0) {
 		this->index = rank;
-		this->state = 3;
+		this->state = STATE_FADES_IN;
 	}
 	for (int i = 0; i < 6; i++) {
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0xF4);
@@ -44,11 +44,11 @@ CRankRoulette::~CRankRoulette() {
 // one of the rank), 3 fades it in at 1/30 per frame, 4 holds it, 5 deletes the action.
 void CRankRoulette::Exec0Default() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->loops = 0;
 		this->counter = 0;
-		this->state = 1;
-	case 1:
+		this->state = STATE_TURNS;
+	case STATE_TURNS:
 		this->counter++;
 		if (this->counter >= 10) {
 			this->counter = 0;
@@ -63,26 +63,26 @@ void CRankRoulette::Exec0Default() {
 			}
 		}
 		break;
-	case 2:
+	case STATE_TURNS_TO_RANK:
 		this->counter++;
 		if (this->counter >= 10) {
 			this->counter = 0;
 			this->index++;
 			if (this->index == this->rank) {
-				this->state = 3;
+				this->state = STATE_FADES_IN;
 				return;
 			}
 		}
 		break;
-	case 3:
+	case STATE_FADES_IN:
 		this->fade = this->fade + (1.0f / 30.0f);
 		if (this->fade >= 1.0f) {
 			this->fade = 1.0f;
-			this->state = 4;
+			this->state = STATE_SHOWN;
 			return;
 		}
 		break;
-	case 5:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -90,7 +90,7 @@ void CRankRoulette::Exec0Default() {
 
 // Address: 0x0010FA60
 // Status: matching
-// Draws the pictures of the ranks, the one shown last. While that fades in (state 3) a copy shrinks onto it
+// Draws the pictures of the ranks, the one shown last. While that fades in a copy shrinks onto it
 // from three times its size.
 void CRankRoulette::DrawListDefault(unsigned phase) {
 	LightSettings light;
@@ -155,10 +155,10 @@ void CRankRoulette::DrawListDefault(unsigned phase) {
 // Status: matching
 // Ends the steps and fades in the picture of the rank.
 void CRankRoulette::StopAtRank() {
-	if (this->state < 3) {
+	if (this->state < STATE_FADES_IN) {
 		this->counter = 0;
 		this->index = this->rank;
-		this->state = 3;
+		this->state = STATE_FADES_IN;
 	}
 }
 
@@ -166,7 +166,7 @@ void CRankRoulette::StopAtRank() {
 // Status: matching
 // 1 once the picture of the rank is held.
 int CRankRoulette::IsRankShown() {
-	return this->state == 4;
+	return this->state == STATE_SHOWN;
 }
 
 // Address: 0x0010FD10

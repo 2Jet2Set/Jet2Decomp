@@ -14,7 +14,7 @@ CCharacterSelectOverlay, the choice of a character in a mission.
 // Status: matching
 CCharacterSelectOverlay::CCharacterSelectOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Flags) :
 	CActBase(lpParent, ActID, Flags) {
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->unused_0x48 = 0;
 	g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 0);
 	this->position.x = g_spriteOrigins[1][0].x;
@@ -79,36 +79,36 @@ CCharacterSelectOverlay::~CCharacterSelectOverlay() {
 // Status: matching
 void CCharacterSelectOverlay::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 2;
-	case 1:
+	case STATE_NEW:
+		this->state = STATE_STARTS;
+	case STATE_WAITS_FOR_FADE:
 		if (IsFadeOver()) {
-			this->state = 2;
+			this->state = STATE_STARTS;
 		}
 		break;
-	case 2:
-		this->state = 3;
+	case STATE_STARTS:
+		this->state = STATE_READS_INPUT;
 		break;
-	case 3:
+	case STATE_READS_INPUT:
 		if (g_inputs[g_activeController].connected == 0) {
 			showReconnectNMessage(g_activeController);
-			this->state = 5;
+			this->state = STATE_PAD_MISSING;
 		} else {
 			this->ReadInput();
 		}
 		break;
-	case 5:
+	case STATE_PAD_MISSING:
 		if (IsMessageBoxAbsent()) {
-			this->state = 3;
+			this->state = STATE_READS_INPUT;
 		}
 		break;
-	case 6:
+	case STATE_CANCEL_FADES:
 		if (IsFadeOver()) {
 			g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 2);
-			this->state = 7;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 7:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -117,7 +117,7 @@ void CCharacterSelectOverlay::Exec0Default() {
 
 // Address: 0x0011B680
 // Status: matching
-// State 3, waiting for the pad. A or START takes the character under the cursor, B or BACK fades out if
+// A or START takes the character under the cursor, B or BACK fades out if
 // eGLOBAL_CHARACTERSELECTCANCEL allows it. The d-pad and the left stick move the cursor and repeat: the first
 // step after 15 frames, each next one a frame sooner, down to 10.
 void CCharacterSelectOverlay::ReadInput() {
@@ -292,100 +292,106 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 	default:
 		return;
 	}
-	if (this->state == 3 || (this->state > 4 && this->state <= 6)) {
-		g_pMGameGLInterface->SetDepthBias(-25.0f);
-		PushIdentityMatrix();
-		TranslateCoord(&this->position.x);
-		LightSettings light = *g_lightStack.currentPart;
-		light.lightDirection1.x = 0.0f;
-		light.lightDirection1.y = 0.0f;
-		light.lightDirection1.z = 1.0f;
-		light.fogEnable = FALSE;
-		light.lightColour = 0xFFFFFF;
-		light.ambient = 0;
-		g_lightStack.PushPart();
-		g_lightStack.SetPart(&light);
-		g_lightStack.ApplyPartLights(FALSE);
-		if (this->frame != NULL) {
-			this->frame->Draw(NULL, 0.0f);
-		}
-		int prev = this->cursor - 1;
+	switch (this->state) {
+	case STATE_READS_INPUT:
+	case STATE_PAD_MISSING:
+	case STATE_CANCEL_FADES:
+		break;
+	default:
+		return;
+	}
+	g_pMGameGLInterface->SetDepthBias(-25.0f);
+	PushIdentityMatrix();
+	TranslateCoord(&this->position.x);
+	LightSettings light = *g_lightStack.currentPart;
+	light.lightDirection1.x = 0.0f;
+	light.lightDirection1.y = 0.0f;
+	light.lightDirection1.z = 1.0f;
+	light.fogEnable = FALSE;
+	light.lightColour = 0xFFFFFF;
+	light.ambient = 0;
+	g_lightStack.PushPart();
+	g_lightStack.SetPart(&light);
+	g_lightStack.ApplyPartLights(FALSE);
+	if (this->frame != NULL) {
+		this->frame->Draw(NULL, 0.0f);
+	}
+	int prev = this->cursor - 1;
+	if (prev < 0) {
+		prev = 23;
+	}
+	while (this->cells[prev].unlocked != 1) {
+		prev--;
 		if (prev < 0) {
 			prev = 23;
 		}
-		while (this->cells[prev].unlocked != 1) {
-			prev--;
-			if (prev < 0) {
-				prev = 23;
-			}
-		}
-		CharSelectCell * cell = &this->cells[prev];
-		if (this->portraits[cell->id] != NULL) {
+	}
+	CharSelectCell * cell = &this->cells[prev];
+	if (this->portraits[cell->id] != NULL) {
+		PushMatrix();
+		TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		Translate(13.0f, -39.0f, -2.0f);
+		TranslateCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		Scale(0.6f, 0.6f, 1.0f);
+		TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		this->portraits[cell->id]->SetPartColour(0xFF323232);
+		this->portraits[cell->id]->Draw(NULL, 0.0f);
+		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
+		PopMatrix();
+	}
+	float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
+	drawText(130.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
+	if (this->portraits[this->cells[this->cursor].id] != NULL) {
+		PushMatrix();
+		TranslateNegativeCoord(this->portraits[this->cells[this->cursor].id]->meshes->nodeMatrix.m);
+		Translate(32.0f, -39.0f, -2.0f);
+		this->portraits[this->cells[this->cursor].id]->SetPartColour(0xFF323232);
+		this->portraits[this->cells[this->cursor].id]->Draw(NULL, 0.0f);
+		this->portraits[this->cells[this->cursor].id]->SetPartColour(0xFF94FFDB);
+		PopMatrix();
+	}
+	for (int i = 0; i < 7; i++) {
+		if (this->stats[i] != NULL) {
 			PushMatrix();
-			TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			Translate(13.0f, -39.0f, -2.0f);
-			TranslateCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			Scale(0.6f, 0.6f, 1.0f);
-			TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			this->portraits[cell->id]->SetPartColour(0xFF323232);
-			this->portraits[cell->id]->Draw(NULL, 0.0f);
-			this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
+			TranslateCoord(this->stats[i]->meshes->nodeMatrix.m);
+			ScaleX(this->values[this->cells[this->cursor].id * 7 + i]);
+			TranslateNegativeCoord(this->stats[i]->meshes->nodeMatrix.m);
+			this->stats[i]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
-		float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
-		drawText(130.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
-		if (this->portraits[this->cells[this->cursor].id] != NULL) {
-			PushMatrix();
-			TranslateNegativeCoord(this->portraits[this->cells[this->cursor].id]->meshes->nodeMatrix.m);
-			Translate(32.0f, -39.0f, -2.0f);
-			this->portraits[this->cells[this->cursor].id]->SetPartColour(0xFF323232);
-			this->portraits[this->cells[this->cursor].id]->Draw(NULL, 0.0f);
-			this->portraits[this->cells[this->cursor].id]->SetPartColour(0xFF94FFDB);
-			PopMatrix();
-		}
-		for (int i = 0; i < 7; i++) {
-			if (this->stats[i] != NULL) {
-				PushMatrix();
-				TranslateCoord(this->stats[i]->meshes->nodeMatrix.m);
-				ScaleX(this->values[this->cells[this->cursor].id * 7 + i]);
-				TranslateNegativeCoord(this->stats[i]->meshes->nodeMatrix.m);
-				this->stats[i]->Draw(NULL, 0.0f);
-				PopMatrix();
-			}
-			float offset = (float)i * 16.0f;
-			drawText(340.0f, offset + 230.0f, 1.1f, 0xFF000064, 0.53f, 0.53f, statNames[g_Language.Get()][i]);
-		}
-		width = TextStringWidth(0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]) * 0.5f;
-		drawText(320.0f - width, 416.0f, 1.1f, 0xFF000064, 0.8f, 0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]);
-		int next = this->cursor + 1;
+		float offset = (float)i * 16.0f;
+		drawText(340.0f, offset + 230.0f, 1.1f, 0xFF000064, 0.53f, 0.53f, statNames[g_Language.Get()][i]);
+	}
+	width = TextStringWidth(0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]) * 0.5f;
+	drawText(320.0f - width, 416.0f, 1.1f, 0xFF000064, 0.8f, 0.8f, charNames[g_Language.Get()][g_portraitCharIds[this->cells[this->cursor].id]]);
+	int next = this->cursor + 1;
+	if (next >= 24) {
+		next = 0;
+	}
+	while (this->cells[next].unlocked != 1) {
+		next++;
 		if (next >= 24) {
 			next = 0;
 		}
-		while (this->cells[next].unlocked != 1) {
-			next++;
-			if (next >= 24) {
-				next = 0;
-			}
-		}
-		cell = &this->cells[next];
-		if (this->portraits[cell->id] != NULL) {
-			PushMatrix();
-			TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			Translate(51.0f, -39.0f, -2.0f);
-			TranslateCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			Scale(0.6f, 0.6f, 1.0f);
-			TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
-			this->portraits[cell->id]->SetPartColour(0xFF323232);
-			this->portraits[cell->id]->Draw(NULL, 0.0f);
-			this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
-			PopMatrix();
-		}
-		width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
-		drawText(510.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
-		g_lightStack.PopPart();
-		PopMatrix();
-		g_pMGameGLInterface->SetDepthBias(0.0f);
 	}
+	cell = &this->cells[next];
+	if (this->portraits[cell->id] != NULL) {
+		PushMatrix();
+		TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		Translate(51.0f, -39.0f, -2.0f);
+		TranslateCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		Scale(0.6f, 0.6f, 1.0f);
+		TranslateNegativeCoord(this->portraits[cell->id]->meshes->nodeMatrix.m);
+		this->portraits[cell->id]->SetPartColour(0xFF323232);
+		this->portraits[cell->id]->Draw(NULL, 0.0f);
+		this->portraits[cell->id]->SetPartColour(0xFF94FFDB);
+		PopMatrix();
+	}
+	width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]) * 0.5f;
+	drawText(510.0f - width, 416.0f, 1.1f, 0xFF000064, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[cell->id]]);
+	g_lightStack.PopPart();
+	PopMatrix();
+	g_pMGameGLInterface->SetDepthBias(0.0f);
 }
 
 // Address: 0x0011B240
@@ -402,23 +408,23 @@ void CCharacterSelectOverlay::InitCells() {
 
 // Address: 0x0011B290
 // Status: matching
-// Confirm: player 1 gets the character under the cursor, and the overlay closes (state 7). Nothing happens
+// Confirm: player 1 gets the character under the cursor, and the overlay closes. Nothing happens
 // while the character is still loading.
 void CCharacterSelectOverlay::ConfirmCharacter() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, g_portraitCharIds[this->cells[this->cursor].id]);
 		g_lpActMan->SetGlobal(eGLOBAL_CHARACTERSELECTRESULT, 1);
-		this->state = 7;
+		this->state = STATE_ENDS;
 	}
 }
 
 // Address: 0x0011B2F0
 // Status: matching
-// Cancel: fades out (state 6).
+// Cancel: fades out.
 void CCharacterSelectOverlay::CancelSelect() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_CHARACTERLOADING) == 0) {
 		SetFadeEndColour(0xFF000000, (1.0f / 60.0f));
-		this->state = 6;
+		this->state = STATE_CANCEL_FADES;
 	}
 }
 

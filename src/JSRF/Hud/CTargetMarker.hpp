@@ -12,12 +12,20 @@ from ten times its size to its own and plays its animation in a loop.
 
 struct CTargetMarker : CActBase {
 	enum {
+		STATE_NEW,
+		STATE_SHRINKS = 2,
+		STATE_SHOWN,
+		STATE_GROWS = 5,   // nothing sets it
+		STATE_ENDS
+	};
+
+	enum {
 		FLAG_ALWAYS_SHOWN = 1 << 30,
 		FLAG_STAYS        = 1 << 31  // where the point is now
 	};
 
 	DWORD             flags;         // 0x44, constructor argument 6: bit 31 clear follows the position at target, bit 30 shows the sprite
-	int               state;         // 0x48, 0 starts, 2 shrinks to its size, 3 plays, 5 grows and fades (nothing sets it), 6 deletes
+	int               state;         // 0x48
 	int               player;        // 0x4C, the owner's viewport (CMissionWindow::GetViewportIndex)
 	CModel *  sprite;          // 0x50, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3A)
 	Motion *  animation;     // 0x54, FileGet(eFILETYPE_SPRNORM, 0, 2, 5)

@@ -9,7 +9,14 @@ through the menu and draws a marker over the cell.
 
 
 struct CGridCursor : CActBase {
-	UINT             state;       // 0x44, 0 and 4 start, 1 runs
+	enum {
+		STATE_NEW,
+		STATE_CHOOSES,
+		STATE_PICKED,
+		STATE_TAKEN_OVER = 4 // of or by another player
+	};
+
+	UINT             state;       // 0x44
 	UINT             player;      // 0x48, index into the menu's per-player arrays
 	int              cell;        // 0x4C, cell of the player, or -1
 	BOOL             picked;    // set once the player has picked a cell

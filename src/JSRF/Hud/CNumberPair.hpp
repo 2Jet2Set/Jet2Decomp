@@ -12,6 +12,13 @@ between. It is shown for 120 frames and fades out.
 extern float g_numberPairPlaces[][2];
 
 struct CNumberPair : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS = 2,
+		STATE_FADES_OUT,
+		STATE_ENDS
+	};
+
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 5)
 	int             count;           // 0x48, constructor argument 5
 	int             total;           // 0x4C, constructor argument 6

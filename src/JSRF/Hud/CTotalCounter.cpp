@@ -25,7 +25,7 @@ CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind
 	default: this->xOffset = 0.0f; break;
 	}
 	this->value = value;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	if (g_drawFactory->CreateQuadBatch(0xE,0,&this->quad) < 0) {
 		this->SetDelete(this);
@@ -54,9 +54,9 @@ CTotalCounter::~CTotalCounter() {
 void CTotalCounter::Exec0Default() {
 	CClearScreen *parent = (CClearScreen *)this->m_lpParent;
 	switch (this->state) {
-	case 0:
-		this->state = 1;
-	case 1:
+	case STATE_NEW:
+		this->state = STATE_WAITS;
+	case STATE_WAITS:
 		if (parent->revealFlags & eCLEARREVEAL_TOTAL) {
 			this->digit = 6;
 			this->cycles = 0;
@@ -70,10 +70,10 @@ void CTotalCounter::Exec0Default() {
 			WriteDigits(0,7,this->shown,this->current);
 			WriteDigits(0,7,this->next,(this->current+1)%10);
 			this->counter = 0;
-			this->state = 2;
+			this->state = STATE_TURNS;
 		}
 		break;
-	case 2:
+	case STATE_TURNS:
 		this->counter++;
 		this->slide = (g_fontSheets[1].cellHeight * 0.532f) * ((float)this->counter * 0.2f);
 		if (this->counter > 4) {
@@ -91,7 +91,7 @@ void CTotalCounter::Exec0Default() {
 				if (this->digit < 0) {
 					parent->revealFlags |= eCLEARREVEAL_TOTALDONE;
 					this->digit = 0;
-					this->state = 3;
+					this->state = STATE_DONE;
 				}
 				this->cycles = 0;
 			}
@@ -106,18 +106,18 @@ void CTotalCounter::Exec0Default() {
 			}
 		}
 		break;
-	case 3:
+	case STATE_DONE:
 		break;
-	case 4:
+	case STATE_ALL_AT_ONCE:
 		WriteDigits(this->value,7,this->shown,0);
 		for (int n=0;n<7;n++) {
 			this->next[n] = -1;
 		}
 		parent->revealFlags |= eCLEARREVEAL_TOTALDONE;
-		this->state = 3;
+		this->state = STATE_DONE;
 		break;
 	}
-	if (parent->revealFlags & eCLEARREVEAL_ALLATONCE) this->state = 4;
+	if (parent->revealFlags & eCLEARREVEAL_ALLATONCE) this->state = STATE_ALL_AT_ONCE;
 }
 
 // Address: 0x00110B20

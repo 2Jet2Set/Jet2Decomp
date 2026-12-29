@@ -21,6 +21,14 @@ struct CounterRow {
     DWORD pad_0x3C[2];
 };
 struct CResultCounters : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_ROWS_START,
+		STATE_ROWS_TURN,
+		STATE_DONE,
+		STATE_ENDS
+	};
+
     CQuadBatch * quad;          // 0x44
     UINT saved;                 // 0x48
     UINT layout;

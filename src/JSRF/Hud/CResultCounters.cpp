@@ -24,7 +24,7 @@ CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, U
 		this->rows[i].state = 0;
 		this->rows[i].value = 0;
 	}
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->count = 0;
 	for (int i=0;i<4;i++) {
@@ -131,20 +131,20 @@ void CResultCounters::StepRow(int row) {
 // Address: 0x00110150
 // Status: matching
 void CResultCounters::FinishRows() {
-	if (this->state < 3) {
+	if (this->state < STATE_DONE) {
 		for (int i=0;i<this->count;i++) {
 			WriteDigits(this->rows[i].value,2,this->rows[i].shown,0);
 			for (int n=0;n<2;n++) this->rows[i].next[n] = -1;
 			this->rows[i].state = 3;
 		}
-		this->state = 3;
+		this->state = STATE_DONE;
 	}
 }
 
 // Address: 0x001101B0
 // Status: matching
 int CResultCounters::IsFinished() {
-	return this->state == 3;
+	return this->state == STATE_DONE;
 }
 
 // Address: 0x001101C0

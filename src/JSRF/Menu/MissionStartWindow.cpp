@@ -41,7 +41,7 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
     this->position.x = g_spriteOrigins[1][0].x;
     this->position.y = g_spriteOrigins[1][0].y;
     this->position.z = g_spriteOrigins[1][0].z;
-    this->state = 0;
+    this->state = STATE_NEW;
     this->unused_0x84 = 0;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
     DWORD stage;
@@ -103,17 +103,17 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
 // Waits for input, confirmation and reconnect messages; closes its child on exit.
 void CMissionStartWindow::Exec0Default() {
     switch (this->state) {
-    case 0: this->state = 1;
-    case 1:
+    case STATE_NEW: this->state = STATE_WAITS_FOR_A;
+    case STATE_WAITS_FOR_A:
         if (!CheckReconnect()) WaitForAPress();
         break;
-    case 2:
+    case STATE_ASKS:
         if (this->closed != 0) this->state = this->choice != 0 ? 1 : 4;
         break;
-    case 3:
+    case STATE_PAD_MISSING:
         if (IsMessageBoxAbsent()) this->state = this->previousState;
         break;
-    case 4: {
+    case STATE_LEAVES: {
         CMissionMap * child = (CMissionMap *)g_lpActMan->GetAction(this->childId);
         if (child != NULL) child->SetState(2);
         CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
@@ -183,7 +183,7 @@ void CMissionStartWindow::DrawListDefault(unsigned pass) {
         g_lightStack.PopPart();
         PopMatrix();
         g_pMGameGLInterface->SetDepthBias(0.0f);
-        if (this->state == 1) {
+        if (this->state == STATE_WAITS_FOR_A) {
             if (g_Language.Get() == eLANGUAGE_JA) {
                 float width = TextStringWidth(0.7f, g_pressAButtonTexts[g_Language.Get()]);
                 drawText(580.0f - width, 412.0f, 1.1f, -1, 0.7f, 0.7f, g_pressAButtonTexts[g_Language.Get()]);
@@ -202,7 +202,7 @@ void CMissionStartWindow::DrawListDefault(unsigned pass) {
 // Status: matching
 // Accepts the active controller, or any controller in a multi-pad mission.
 void CMissionStartWindow::WaitForAPress() {
-    if (this->state == 1) {
+    if (this->state == STATE_WAITS_FOR_A) {
         CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
         if (mission != NULL) {
             BOOL pressed = FALSE;
@@ -214,10 +214,10 @@ void CMissionStartWindow::WaitForAPress() {
             if (pressed) {
                 playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
                 if ((this->confirmFlags & 0x80000000) == 0) {
-                    this->state = 4;
+                    this->state = STATE_LEAVES;
                     return;
                 }
-                this->state = 2;
+                this->state = STATE_ASKS;
                 this->closed = 0;
                 new CChoiceBox(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, &this->closed, &this->choice, 0, g_readyTexts[g_Language.Get()], 0);
             }
@@ -235,7 +235,7 @@ BOOL CMissionStartWindow::CheckReconnect() {
             if (g_inputs[g_activeController].connected == 0) {
                 showReconnectNMessage(g_activeController);
                 this->previousState = this->state;
-                this->state = 3;
+                this->state = STATE_PAD_MISSING;
                 return TRUE;
             }
         } else {
@@ -245,7 +245,7 @@ BOOL CMissionStartWindow::CheckReconnect() {
                 if ((int)g_lpActMan->GetGlobal((eGLOBAL)(n + eGLOBAL_VERSUSNUMBER_PAD1)) > 0 && *connected == 0) {
                     showReconnectNMessage(n);
                     this->previousState = this->state;
-                    this->state = 3;
+                    this->state = STATE_PAD_MISSING;
                     return TRUE;
                 }
                 connected += 0x10;

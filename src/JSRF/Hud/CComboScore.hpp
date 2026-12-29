@@ -8,6 +8,16 @@ CComboScore, the trick score, the multiplier and the combo score in a player's w
 
 
 struct CComboScore : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SUM_FADES_IN,
+		STATE_SLIDES_IN,
+		STATE_WAITS,
+		STATE_SLIDES_AGAIN,
+		STATE_FADES_OUT,
+		STATE_ENDS
+	};
+
 	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (0x10 bytes, 0)
 	int             trickDigits[4]; // 0x48, glyph per digit (-1 none) of trickScore, WriteDigits with 4 digits
 	int             multiplierDigits[4]; // 0x58, of multiplier

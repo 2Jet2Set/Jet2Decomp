@@ -21,6 +21,12 @@ extern char * whichIsChosen[5];
 extern UINT g_activeController;
 
 struct CChoiceBox : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_ASKS,
+		STATE_PAD_MISSING
+	};
+
 	UINT                unusedArgument;     // constructor argument
 	CModel *          firstChoice;         // FileGet, the box with the first choice lit
 	CModel *          secondChoice;         // the second

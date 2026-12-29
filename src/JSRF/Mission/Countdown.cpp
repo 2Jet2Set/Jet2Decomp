@@ -18,7 +18,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     this->position.x = g_spriteOrigins[1][0].x;
     this->position.y = g_spriteOrigins[1][0].y;
     this->position.z = g_spriteOrigins[1][0].z;
-    this->state = 0;
+    this->state = STATE_NEW;
     this->counter = 0;
     for (int i = 0; i < 4; i++) {
         this->alpha[i] = 0.0f;
@@ -67,7 +67,7 @@ CCountdown::~CCountdown() {}
 // Address: 0x0010E2D0
 // Status: matching
 // Shows the four sprites for 60 frames each, or the single word for 30 with a pause of 60 behind it, fades
-// out and tells the window when it is over. The states are listed at the member.
+// out and tells the window when it is over.
 void CCountdown::Exec0Default() {
     int i;
     switch ((UINT)this->state) {
@@ -78,15 +78,15 @@ void CCountdown::Exec0Default() {
             this->unused_0x7C[i] = 0;
             this->size[i] = 1.0f;
         }
-        if (this->mode != 0) this->state = 2;
+        if (this->mode != 0) this->state = STATE_SHOWS;
         else {
-            this->state = 1;
+            this->state = STATE_WAITS_FOR_VOICE;
             playVoiceLine(1);
         }
     // falls through
     case 1:
         if (GetVoiceLine1State() != 2) break;
-        this->state = 2;
+        this->state = STATE_SHOWS;
         this->counter++;
         switch (this->mode) {
         case 0:
@@ -98,7 +98,7 @@ void CCountdown::Exec0Default() {
                 this->index++;
                 if (this->index > 3) {
                     this->index = 3;
-                    this->state = 4;
+                    this->state = STATE_FADES_OUT;
                 }
             }
             i = 0;
@@ -116,7 +116,7 @@ void CCountdown::Exec0Default() {
             this->size[this->index] -= (1.0f / 30.0f);
             if (this->size[this->index] <= 0.0f) {
                 this->counter = 0;
-                this->state = 3;
+                this->state = STATE_PAUSES;
             }
             break;
         }
@@ -133,7 +133,7 @@ void CCountdown::Exec0Default() {
                 this->index++;
                 if (this->index > 3) {
                     this->index = 3;
-                    this->state = 4;
+                    this->state = STATE_FADES_OUT;
                 }
             }
             i = 0;
@@ -151,20 +151,20 @@ void CCountdown::Exec0Default() {
             this->size[this->index] -= (1.0f / 30.0f);
             if (this->size[this->index] <= 0.0f) {
                 this->counter = 0;
-                this->state = 3;
+                this->state = STATE_PAUSES;
             }
             break;
         }
         break;
     case 3:
         this->counter++;
-        if (this->counter >= 60) this->state = 4;
+        if (this->counter >= 60) this->state = STATE_FADES_OUT;
         break;
     case 4:
         this->alpha[this->index] -= (1.0f / 30.0f);
         if (this->alpha[this->index] <= 0.0f) {
             this->alpha[this->index] = 0.0f;
-            this->state = 5;
+            this->state = STATE_ENDS;
         }
         break;
     case 5:
@@ -186,7 +186,7 @@ void CCountdown::DrawListDefault(unsigned phase) {
     case eDRAWPHASE_SORTED1:
     case eDRAWPHASE_OPAQUE2:
     case eDRAWPHASE_SORTED2:
-        if (this->state != 5) {
+        if (this->state != STATE_ENDS) {
             g_pMGameGLInterface->SetDepthBias(-24.9f);
             PushIdentityMatrix();
             TranslateCoord(&this->position.x);

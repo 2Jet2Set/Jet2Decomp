@@ -16,23 +16,23 @@ CUncoveredPauseMenu.
 // to the next, fades out and closes.
 void CUncoveredPauseMenu::Exec0UncoveredPause() {
 	switch (this->state) {
-	case 0:
+	case STATE_NEW:
 		this->selection = 1;
-	case 1:
+	case STATE_OPENS:
 		this->frame += 1.0f;
 		if (!(this->frame < 30.0f)) {
 			this->frame = 29.0f;
-			this->state = 2;
+			this->state = STATE_FADES_IN;
 			this->alpha = 0;
 		}
 		break;
-	case 2:
+	case STATE_FADES_IN:
 		this->alpha -= (UINT)((UINT)(0xFF - this->alpha) * -0.5f);
 		if (this->alpha >= 0xFA) {
-			this->state = 3;
+			this->state = STATE_READS_INPUT;
 		}
 		break;
-	case 3:
+	case STATE_READS_INPUT:
 		if (!this->ShowReconnectMessage()) {
 			if (this->mode == 0) {
 				this->ReadInput();
@@ -44,12 +44,12 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 			this->highlight[this->selection] = ClampUnsigned(this->highlight[this->selection], 0, 0xFF);
 		}
 		break;
-	case 4:
+	case STATE_MOVES_SELECTION:
 		this->fade += 0.1f;
 		this->alpha = LerpColour(0xFF, 0, this->fade);
 		this->alphaNext = LerpColour(0, 0xFF, this->fade);
 		if (this->fade >= 1.0f) {
-			this->state = 3;
+			this->state = STATE_READS_INPUT;
 			this->selection = this->selectionNext;
 			this->selectionNext = 0;
 			this->fade = 0.0f;
@@ -57,26 +57,26 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 			this->alpha = 0xFF;
 		}
 		break;
-	case 5:
+	case STATE_FADES_OUT:
 		this->alpha -= (UINT)(this->alpha * 0.5f);
 		if (this->alpha < 10) {
 			this->alpha = 0;
-			this->state = 6;
+			this->state = STATE_CLOSES;
 		}
 		break;
-	case 6:
+	case STATE_CLOSES:
 		this->frame -= 1.0f;
 		if (this->frame <= 0.0f) {
 			this->frame = 0.0f;
-			this->state = 8;
+			this->state = STATE_ENDS;
 		}
 		break;
-	case 7:
+	case STATE_WAITS_FOR_MESSAGE:
 		if (IsMessageBoxAbsent()) {
-			this->state = 3;
+			this->state = STATE_READS_INPUT;
 		}
 		break;
-	case 8:
+	case STATE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;

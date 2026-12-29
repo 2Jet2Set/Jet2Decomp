@@ -14,6 +14,14 @@ extern char ** grindTrickNames[5];
 extern char ** invertTrickNames[5];
 
 struct CTrickName : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SLIDES_IN = 2,
+		STATE_WAITS,
+		STATE_FADES_OUT = 5,
+		STATE_ENDS
+	};
+
 	int     trick;          // 0x44, the parent's word at 0x16DC (the index of the trick)
 	DWORD   unused_0x48;
 	int     kind;           // 0x4C, the parent's word at 0x16E0: 3 invert, negative air, else the grind group

@@ -111,7 +111,7 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	this->alphaNext = 0;
 	this->fade = 0.0f;
 	this->angle = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 }
 
 // Address: 0x00079B50
@@ -217,7 +217,7 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i)) > 0 && !g_inputs[i].connected) {
 			showReconnectNAndStartAsActiveMessage(i);
 			g_activeController = i;
-			this->state = 7;
+			this->state = STATE_WAITS_FOR_MESSAGE;
 			return TRUE;
 		}
 	}
@@ -229,20 +229,20 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 // Takes the selection: 0 restarts the mission, 1 goes on (back to the title in mode 1), 2 returns to the
 // versus menu. The menu then fades out.
 void CUncoveredPauseMenu::ConfirmSelection() {
-	if (this->state != 3) {
+	if (this->state != STATE_READS_INPUT) {
 		return;
 	}
 	if (this->selection == 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 1);
-		this->state = 5;
+		this->state = STATE_FADES_OUT;
 	} else if (this->selection == 2) {
 		g_lpActMan->SetGlobal(eGLOBAL_RETURNTOVERSUSMENU, 1);
-		this->state = 5;
+		this->state = STATE_FADES_OUT;
 	} else if (this->selection == 1) {
 		if (this->mode == 1) {
 			g_lpActMan->SetGlobal(eGLOBAL_RETURNTOTITLE, 1);
 		}
-		this->state = 5;
+		this->state = STATE_FADES_OUT;
 	}
 	playSound(eSFXFILE_SYS, eSYSSOUND_OK, NULL);
 }
@@ -251,8 +251,8 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 // Status: matching
 // Back (mode 0 only).
 void CUncoveredPauseMenu::GoBack() {
-	if (this->state == 3 && this->mode == 0) {
-		this->state = 5;
+	if (this->state == STATE_READS_INPUT && this->mode == 0) {
+		this->state = STATE_FADES_OUT;
 		playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 	}
 }
@@ -261,7 +261,7 @@ void CUncoveredPauseMenu::GoBack() {
 // Status: matching
 // Previous selection (wrapping over three).
 void CUncoveredPauseMenu::SelectPrevious() {
-	if (this->state == 3) {
+	if (this->state == STATE_READS_INPUT) {
 		this->selectionNext = this->selection - 1;
 		if (this->selectionNext < 0) {
 			this->selectionNext = 2;
@@ -270,7 +270,7 @@ void CUncoveredPauseMenu::SelectPrevious() {
 			this->highlight[i] = 0xFF;
 		}
 		this->angle = 0;
-		this->state = 4;
+		this->state = STATE_MOVES_SELECTION;
 		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }
@@ -279,7 +279,7 @@ void CUncoveredPauseMenu::SelectPrevious() {
 // Status: matching
 // Next selection.
 void CUncoveredPauseMenu::SelectNext() {
-	if (this->state == 3) {
+	if (this->state == STATE_READS_INPUT) {
 		this->selectionNext = this->selection + 1;
 		if (this->selectionNext > 2) {
 			this->selectionNext = 0;
@@ -288,7 +288,7 @@ void CUncoveredPauseMenu::SelectNext() {
 			this->highlight[i] = 0xFF;
 		}
 		this->angle = 0;
-		this->state = 4;
+		this->state = STATE_MOVES_SELECTION;
 		playSound(eSFXFILE_SYS, eSYSSOUND_CURSOR, NULL);
 	}
 }
@@ -446,15 +446,15 @@ void CUncoveredPauseMenu::ReadAllControllers() {
 				return;
 			}
 			if (input->pressedButtonMask & ePAD_B) {
-				if (this->state == 3 && this->mode == 0) {
-					this->state = 5;
+				if (this->state == STATE_READS_INPUT && this->mode == 0) {
+					this->state = STATE_FADES_OUT;
 					playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 				}
 				return;
 			}
 			if (input->pressedButtonMask & ePAD_BACK) {
-				if (this->state == 3 && this->mode == 0) {
-					this->state = 5;
+				if (this->state == STATE_READS_INPUT && this->mode == 0) {
+					this->state = STATE_FADES_OUT;
 					playSound(eSFXFILE_SYS, eSYSSOUND_BACK, NULL);
 				}
 				return;

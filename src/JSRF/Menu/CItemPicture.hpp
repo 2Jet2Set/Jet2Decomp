@@ -12,6 +12,17 @@ faded in, pulsed and faded out.
 extern float g_itemPictureOffsets[20][3];
 
 struct CItemPicture : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_SHOWN = 2,
+		STATE_FADES_IN,
+		STATE_PULSES,
+		STATE_RESTS,              // between the pulses
+		STATE_FADES_OUT_FOR_NEXT,
+		STATE_FADES_OUT,
+		STATE_ROULETTE
+	};
+
 	CModel *  models[12];    // 0x44, FileGet(10, 0, 1, n): the models 0x41, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x3D, 0x45 (0x64), 0x46 (0x68), 0x3B (0x6C), 0x47 (0x70)
 	int         current;     // 0x74, CMissionWindow::GetPlayerWord(12): the entry that is shown (-1 for none)
 	int         previous;    // 0x78, the entry of the last step
@@ -19,7 +30,7 @@ struct CItemPicture : CActBase {
 	int         rouletteItem; // 0x80, the model the roulette is on (-1 while it is stopped)
 	int         player;      // 0x84, the owner's viewport (CMissionWindow::GetViewportIndex)
 	DWORD       unused_0x88;
-	UINT        state;       // 0x8C, 2 and 3 fade in, 4 and 5 pulse, 6 and 7 fade out, 8 plays the models in turn
+	UINT        state;       // 0x8C
 	UINT        counter;     // 0x90
 	float       alpha;       // 0x94
 	float       alpha2;      // 0x98

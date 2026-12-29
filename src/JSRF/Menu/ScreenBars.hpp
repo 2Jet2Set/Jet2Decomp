@@ -21,6 +21,13 @@ struct BarVertex {
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 struct CScreenBars : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_STANDS,
+		STATE_MOVES,
+		STATE_ENDS
+	};
+
 	// closeFlags
 	enum {
 		CLOSE_AT_END = 1 << 31 // of the move

@@ -13,7 +13,7 @@ CTrickName::CTrickName(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	CActBase(lpParent, ActID, ActFlag) {
 	this->row = row;
 	this->trick = 0;
-	this->state = 0;
+	this->state = STATE_NEW;
 	this->counter = 0;
 	this->slide = 0.0f;
 	this->unused_0x48 = 0;
@@ -30,39 +30,39 @@ CTrickName::~CTrickName() {
 
 // Address: 0x00104500
 // Status: matching
-// States: 0 starts (falls into 2), 2 slides in, 3 waits 120 frames, 5 fades out (1/30 a frame), 6 deletes.
+// Slides in, waits 120 frames and fades out by 1/30 a frame.
 void CTrickName::Exec0Default() {
 	if (this->m_lpParent != NULL) {
 		switch (this->state) {
-		case 0:
+		case STATE_NEW:
 			this->counter = 0;
 			this->alpha = 1.0f;
 			this->slide = 0.0f;
-			this->state = 2;
-		case 2:
+			this->state = STATE_SLIDES_IN;
+		case STATE_SLIDES_IN:
 			this->slide += 0.1f;
 			if (this->slide >= 1.0f) {
 				this->slide = 1.0f;
-				this->state = 3;
+				this->state = STATE_WAITS;
 				return;
 			}
 			break;
-		case 3:
+		case STATE_WAITS:
 			this->counter++;
 			if (this->counter > 0x78) {
-				this->state = 5;
+				this->state = STATE_FADES_OUT;
 				return;
 			}
 			break;
-		case 5:
+		case STATE_FADES_OUT:
 			this->alpha -= (1.0f / 30.0f);
 			if (this->alpha < 0.0f) {
 				this->alpha = 0.0f;
-				this->state = 6;
+				this->state = STATE_ENDS;
 				return;
 			}
 			break;
-		case 6:
+		case STATE_ENDS:
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			break;

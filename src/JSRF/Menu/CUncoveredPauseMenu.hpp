@@ -29,6 +29,18 @@ void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float
 void showReconnectNAndStartAsActiveMessage(UINT controllerId);
 
 struct CUncoveredPauseMenu : CDrawBase {
+	enum {
+		STATE_NEW,
+		STATE_OPENS,
+		STATE_FADES_IN,
+		STATE_READS_INPUT,
+		STATE_MOVES_SELECTION,
+		STATE_FADES_OUT,
+		STATE_CLOSES,
+		STATE_WAITS_FOR_MESSAGE,
+		STATE_ENDS
+	};
+
 	int              mode;          // 0x98, constructor argument 4
 	CModel * sprites[4];      // 0x9C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF0..0xF3)
 	Motion *   anims[4];      // 0xAC, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x28..0x2B)

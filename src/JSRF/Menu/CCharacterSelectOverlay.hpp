@@ -25,6 +25,16 @@ extern CharSelectCell g_charSelectCells[24];
 extern char ** statNames[5];
 
 struct CCharacterSelectOverlay : CActBase {
+	enum {
+		STATE_NEW,
+		STATE_WAITS_FOR_FADE,
+		STATE_STARTS,
+		STATE_READS_INPUT,
+		STATE_PAD_MISSING = 5,
+		STATE_CANCEL_FADES,
+		STATE_ENDS
+	};
+
 	UINT                  state;          // 0x44
 	DWORD                 unused_0x48;
 	D3DVECTOR             position;       // 0x4C, g_spriteOrigins[1][0]
