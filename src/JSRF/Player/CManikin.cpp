@@ -110,7 +110,7 @@ void CManikin::Place() {
 void CManikin::LieAhead() {
 	this->counter++;
 	if (this->counter > 0xF0) {
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->counter = 0;
 		this->state = STATE_GET_UP_AHEAD;
 		this->animation = ANIMATION_GET_UP_AHEAD;
@@ -123,7 +123,7 @@ void CManikin::LieAhead() {
 void CManikin::LieBehind() {
 	this->counter++;
 	if (this->counter > 0xF0) {
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->counter = 0;
 		this->state = STATE_GET_UP_BEHIND;
 		this->animation = ANIMATION_GET_UP_BEHIND;
@@ -134,7 +134,7 @@ void CManikin::LieBehind() {
 // Address: 0x000E5650
 // Status: matching
 void CManikin::LandBehind() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_BEHIND;
 		this->counter = 0;
 	}
@@ -143,7 +143,7 @@ void CManikin::LandBehind() {
 // Address: 0x000E5670
 // Status: matching
 void CManikin::LandAhead() {
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->state = STATE_LIE_AHEAD;
 		this->counter = 0;
 	}
@@ -153,10 +153,10 @@ void CManikin::LandAhead() {
 // Status: matching
 // Loops the animation at half speed.
 void CManikin::PlayStand() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[0];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	AdvanceMotionFrame(this->clip, &this->frame, 0.5f, FALSE);
@@ -166,168 +166,168 @@ void CManikin::PlayStand() {
 // Status: matching
 // Plays the animation once, at half speed.
 void CManikin::PlayKnockAheadSlow() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[6];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5720
 // Status: matching
 void CManikin::PlayKnockAheadFast() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[7];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5770
 // Status: matching
 void CManikin::PlayLandAhead() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[8];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E57C0
 // Status: matching
 void CManikin::PlayGetUpAhead() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[2];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5810
 // Status: matching
 void CManikin::PlayKnockBehindSlow() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[3];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5860
 // Status: matching
 void CManikin::PlayKnockBehindFast() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[4];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E58B0
 // Status: matching
 void CManikin::PlayLandBehind() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[5];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5900
 // Status: matching
 void CManikin::PlayGetUpBehind() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[1];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5950
 // Status: matching
 void CManikin::PlayKnockSideBehind() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[9];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E59A0
 // Status: matching
 void CManikin::PlayLandSideBehind() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[10];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E59F0
 // Status: matching
 void CManikin::PlayKnockSideAhead() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[11];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
 // Address: 0x000E5A40
 // Status: matching
 void CManikin::PlayLandSideAhead() {
-	if (this->phase == 0) {
+	if (this->phase == eANIMATIONPHASE_START) {
 		this->clip = this->animations[12];
 		this->frame = 0.0f;
-		this->phase = 1;
+		this->phase = eANIMATIONPHASE_PLAYS;
 		return;
 	}
 	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
-		this->phase = 2;
+		this->phase = eANIMATIONPHASE_OVER;
 	}
 }
 
@@ -347,7 +347,7 @@ void CManikin::StartKnockAhead(ColliderResult * hit) {
 		this->state = STATE_KNOCK_AHEAD_FAST;
 		this->animation = ANIMATION_KNOCK_AHEAD_FAST;
 	}
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	g_missionGeometry->TurnTowards(angles, &this->velocity, 0x8000);
 	this->angle = angles[1];
 }
@@ -368,7 +368,7 @@ void CManikin::StartKnockBehind(ColliderResult * hit) {
 		this->state = STATE_KNOCK_BEHIND_FAST;
 		this->animation = ANIMATION_KNOCK_BEHIND_FAST;
 	}
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	vNegate(&inverse, &this->velocity);
 	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
 	this->angle = angles[1];
@@ -388,7 +388,7 @@ void CManikin::StartKnockSideBehind(ColliderResult * hit) {
 	}
 	this->state = STATE_KNOCK_SIDE_BEHIND;
 	this->animation = ANIMATION_KNOCK_SIDE_BEHIND;
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	vNegate(&inverse, &this->velocity);
 	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
 	this->angle = angles[1];
@@ -407,7 +407,7 @@ void CManikin::StartKnockSideAhead(ColliderResult * hit) {
 	}
 	this->state = STATE_KNOCK_SIDE_AHEAD;
 	this->animation = ANIMATION_KNOCK_SIDE_AHEAD;
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	g_missionGeometry->TurnTowards(angles, &this->velocity, 0x8000);
 	this->angle = angles[1];
 }
@@ -515,7 +515,7 @@ CManikin::CManikin(CMissionObject * owner) {
 	this->distance = 0.0f;
 	this->state = STATE_PLACE;
 	this->animation = ANIMATION_STAND;
-	this->phase = 0;
+	this->phase = eANIMATIONPHASE_START;
 	memset(this->queries, 0, sizeof(this->queries));
 	this->queries[0].mask = eSURFACEMASK_ALL & ~(eSURFACE_NOSTANDING | eSURFACE_RAILS);
 	this->queries[1].mask = eSURFACEMASK_ALL & ~(eSURFACE_NOSTANDING | eSURFACE_RAILS);
@@ -560,9 +560,9 @@ void CManikin::Stand() {
 // Status: matching
 void CManikin::GetUp() {
 	this->position.y += this->owner->verticalSpeed;
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->animation = ANIMATION_STAND;
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->state = STATE_STAND;
 		this->owner->flags &= ~FLAG_LIES;
 	}
@@ -637,7 +637,7 @@ void CManikin::KnockAheadSlow() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->counter = 0;
 		this->state = STATE_LIE_AHEAD;
 		this->owner->speed = 0.0f;
@@ -652,10 +652,10 @@ void CManikin::KnockAheadFast() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_AHEAD;
 		this->animation = ANIMATION_LAND_AHEAD;
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->owner->speed = 0.0f;
 		this->owner->flags |= FLAG_STILL | FLAG_LIES;
 	}
@@ -668,7 +668,7 @@ void CManikin::KnockBehindSlow() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2) {
+	if (this->phase == eANIMATIONPHASE_OVER) {
 		this->counter = 0;
 		this->state = STATE_LIE_BEHIND;
 		this->owner->speed = 0.0f;
@@ -683,10 +683,10 @@ void CManikin::KnockBehindFast() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_BEHIND;
 		this->animation = ANIMATION_LAND_BEHIND;
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->owner->speed = 0.0f;
 		this->owner->flags |= FLAG_STILL | FLAG_LIES;
 	}
@@ -699,10 +699,10 @@ void CManikin::KnockSideBehind() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_SIDE_BEHIND;
 		this->animation = ANIMATION_LAND_SIDE_BEHIND;
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->owner->speed = 0.0f;
 		this->owner->flags |= FLAG_STILL | FLAG_LIES;
 	}
@@ -715,10 +715,10 @@ void CManikin::KnockSideAhead() {
 	this->position.y += this->owner->verticalSpeed;
 	this->position.z += this->velocity.z * this->owner->speed;
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, this->angle, 0x444);
-	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
+	if (this->phase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_SIDE_AHEAD;
 		this->animation = ANIMATION_LAND_SIDE_AHEAD;
-		this->phase = 0;
+		this->phase = eANIMATIONPHASE_START;
 		this->owner->speed = 0.0f;
 		this->owner->flags |= FLAG_STILL | FLAG_LIES;
 	}

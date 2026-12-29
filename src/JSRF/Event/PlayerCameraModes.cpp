@@ -809,26 +809,25 @@ void PlayerCamera::UpdateHandplant() {
 
 // Address: 0x000A4640
 // Status: matching
-// The camera in a region of the mission: at a fixed point (0), on a plane (1), at an offset from the player
-// (2), or on its way to a fixed point (3).
+// The camera in a region of the mission.
 void PlayerCamera::UpdateCameraRegion() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CopyVector(&this->target, &player->position);
 	switch (player->cameraRegionMode) {
-	case 0:
+	case eCAMERAREGION_FIXED:
 		this->target.y += 14.0f;
 		CopyVector(&this->pos, &player->cameraRegionPosition);
 		break;
-	case 1:
+	case eCAMERAREGION_ONPLANE:
 		this->target.y += 14.0f;
 		DistanceToPlane((float *)&this->pos, (float *)&this->target, (float *)player->cameraRegionSettings);
 		break;
-	case 2:
+	case eCAMERAREGION_FOLLOWS:
 		CopyVector(&this->pos, &player->position);
 		this->target.y += 14.0f;
 		vAdd(&this->pos, &player->cameraRegionPosition);
 		break;
-	case 3: {
+	case eCAMERAREGION_GLIDES: {
 		this->target.y += 14.0f;
 		float t = 1.0f - this->regionBlend;
 		t = 1.0f - t * t;

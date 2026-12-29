@@ -746,21 +746,21 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 				node->textures->emissive = 0;
 			}
 			switch (kind) {
-			case 1:
-			case 2:
-			case 3:
-			case 4:
+			case StageModelRecord::KIND_PLAIN:
+			case StageModelRecord::KIND_BY_MATERIAL:
+			case StageModelRecord::KIND_QUADS:
+			case StageModelRecord::KIND_QUADS_BY_MATERIAL:
 				this->models[model].model = new CModel;
-				if (kind == 3 || kind == 4) {
+				if (kind == StageModelRecord::KIND_QUADS || kind == StageModelRecord::KIND_QUADS_BY_MATERIAL) {
 					SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_QUADS, TRUE);
 				}   // both arms are the same
-				if (mode != 0) {
+				if (mode != StageModelRecord::LIGHT_LIT) {
 					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				} else {
 					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				}
 				this->models[model].model->partTextures = this->models[model].partTextures;
-				if (kind == 2 || kind == 4) {
+				if (kind == StageModelRecord::KIND_BY_MATERIAL || kind == StageModelRecord::KIND_QUADS_BY_MATERIAL) {
 					this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 					this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 				} else {
@@ -771,16 +771,16 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 						this->models[model].model->drawMode = eMODELDRAW_VISIBLEPARTS;
 					}
 					switch (mode) {
-					case 2:
+					case StageModelRecord::LIGHT_NONE:
 						this->models[model].model->stage1Key = 0xFFFFFFFF;
 						break;
-					case 0:
+					case StageModelRecord::LIGHT_LIT:
 						this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 						this->models[model].lighting = TRUE;
 						this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 						SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_LIT, TRUE);
 						break;
-					case 1:
+					case StageModelRecord::LIGHT_TEXTURE:
 						this->models[model].model->stage1Key = eTEXTUREKEY_STAGELIGHT;
 						break;
 					}
@@ -852,7 +852,7 @@ void StageBin::DrawStatic() {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (k = 0; k < this->fileVisuals->groups[i].count; k++) {
 				StageObject * object = &this->fileVisuals->groups[i].objects[k];
-				if (object->type == 0) {
+				if (object->type == StageObject::TYPE_PLAIN) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
 						if (g_lighting != this->models[object->model].lighting) {
@@ -874,7 +874,7 @@ void StageBin::DrawStatic() {
 
 // Address: 0x0006B8F0
 // Status: matching
-// Draws the transparent objects (type 3) of the visible regions.
+// Draws the transparent objects of the visible regions.
 void StageBin::DrawTransparent() {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -892,7 +892,7 @@ void StageBin::DrawTransparent() {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
 				StageObject * object = &this->fileVisuals->groups[i].objects[k];
-				if (object->type == 3) {
+				if (object->type == StageObject::TYPE_TRANSPARENT) {
 					PushMatrix();
 					if (this->models[object->model].model != NULL) {
 						if (g_lighting != this->models[object->model].lighting) {
@@ -914,7 +914,7 @@ void StageBin::DrawTransparent() {
 
 // Address: 0x0006BA80
 // Status: matching
-// Draws the objects with their own matrix (type 2) of the visible regions.
+// Draws the objects with their own matrix of the visible regions.
 void StageBin::DrawOwnMatrix() {
 	if (g_texIndexPerStage[0] != -1) {
 		g_texIndexPerStage[0] = -1;
@@ -928,7 +928,7 @@ void StageBin::DrawOwnMatrix() {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (UINT k = 0; k < this->fileVisuals->groups[i].count; k++) {
 				StageObject * object = &this->fileVisuals->groups[i].objects[k];
-				if (object->type == 2) {
+				if (object->type == StageObject::TYPE_OWN_MATRIX) {
 					PushMatrix();
 					MultiMatrix(object->matrix);
 					if (this->models[object->model].model != NULL) {

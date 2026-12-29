@@ -64,7 +64,7 @@ struct CManikin : CMissionComponent {
 	};
 
 	int                 animation;   // 0x30, by g_manikinAnimationStates
-	int                 phase;       // 0x34, 0: starts the animation, 1: plays it, 2: is done
+	int                 phase;       // 0x34, eANIMATIONPHASE
 	int                 heading;     // 0x38
 	int                 angle;       // 0x3C
 	D3DVECTOR           velocity;    // 0x40

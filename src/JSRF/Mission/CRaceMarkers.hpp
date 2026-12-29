@@ -41,6 +41,12 @@ struct RaceMarker {
 };
 
 struct CRaceMarkers : CActBase {
+	enum {
+		PHASE_COUNTS, // the players, until each has a character
+		PHASE_MAKES,
+		PHASE_FOLLOWS
+	};
+
 	RaceMarker   markers[4];     // 0x44
 	CModel * frameA;           // 0xE4, drawn first
 	CModel * frameB;           // 0xE8, drawn last

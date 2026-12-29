@@ -407,9 +407,16 @@ struct GrindPathGroup;
 
 // An object of the stage
 struct StageObject {
+	enum {
+		TYPE_PLAIN,
+		TYPE_SORTED,
+		TYPE_OWN_MATRIX,
+		TYPE_TRANSPARENT
+	};
+
 	float matrix[16];
 	int   model;      // 0x40, index in StageBin::models
-	int   type;       // 0x44: 0 drawn as is, 1 sorted, 2 with its matrix, 3 transparent
+	int   type;       // 0x44, TYPE_
 	DWORD unused_0x48;
 	float stage1VOffset;      // CModel's stage1VOffset
 };
@@ -514,10 +521,24 @@ struct StageModel {
 // A model in the file of a model set: this, its textures and the model as a section. A kind of 0 ends the records;
 // the set's own textures follow it (CTextureSlots::ParseTextureList).
 struct StageModelRecord {
-	UINT kind;          // 0x00
+	enum {
+		KIND_PLAIN = 1,
+		KIND_BY_MATERIAL,       // how it is drawn (eMODELDRAW)
+		KIND_QUADS,
+		KIND_QUADS_BY_MATERIAL
+	};
+
+	// mode, for the kinds that are not by material
+	enum {
+		LIGHT_LIT,
+		LIGHT_TEXTURE,
+		LIGHT_NONE
+	};
+
+	UINT kind;          // 0x00, KIND_, 0 at the end of the list
 	UINT model;         // 0x04, index in StageBin::models
 	UINT modelSize;     // 0x08
-	UINT mode;          // 0x0C
+	UINT mode;          // 0x0C, LIGHT_
 	UINT textureCount;  // 0x10
 	UINT textures[1];   // 0x14
 };

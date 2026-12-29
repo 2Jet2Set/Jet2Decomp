@@ -34,34 +34,34 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	switch (this->teamSetup) {
 	case eVERSUSTEAMS_NONE:
 	case eVERSUSTEAMS_PRACTICE1:
-		this->badges[0].kind = 0;
-		this->badges[1].kind = 0;
-		this->badges[2].kind = 0;
-		this->badges[3].kind = 0;
+		this->badges[0].kind = PlayerBadge::TEAM_NONE;
+		this->badges[1].kind = PlayerBadge::TEAM_NONE;
+		this->badges[2].kind = PlayerBadge::TEAM_NONE;
+		this->badges[3].kind = PlayerBadge::TEAM_NONE;
 		break;
 	case eVERSUSTEAMS_12AGAINST34:
-		this->badges[0].kind = 1;
-		this->badges[1].kind = 1;
-		this->badges[2].kind = 2;
-		this->badges[3].kind = 2;
+		this->badges[0].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[1].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[2].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[3].kind = PlayerBadge::TEAM_SECOND;
 		break;
 	case eVERSUSTEAMS_13AGAINST24:
-		this->badges[0].kind = 1;
-		this->badges[1].kind = 2;
-		this->badges[2].kind = 1;
-		this->badges[3].kind = 2;
+		this->badges[0].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[1].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[2].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[3].kind = PlayerBadge::TEAM_SECOND;
 		break;
 	case eVERSUSTEAMS_14AGAINST23:
-		this->badges[0].kind = 1;
-		this->badges[1].kind = 2;
-		this->badges[2].kind = 2;
-		this->badges[3].kind = 1;
+		this->badges[0].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[1].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[2].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[3].kind = PlayerBadge::TEAM_FIRST;
 		break;
 	case eVERSUSTEAMS_1AGAINSTREST:
-		this->badges[0].kind = 1;
-		this->badges[1].kind = 2;
-		this->badges[2].kind = 2;
-		this->badges[3].kind = 2;
+		this->badges[0].kind = PlayerBadge::TEAM_FIRST;
+		this->badges[1].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[2].kind = PlayerBadge::TEAM_SECOND;
+		this->badges[3].kind = PlayerBadge::TEAM_SECOND;
 		break;
 	}
 	// a second switch on the same value: with an if the whole function is laid out differently
@@ -127,7 +127,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	}
 	g_drawFactory->CreateQuadBatch(8, 0, &this->quad);
 	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
-	this->phase = 0;
+	this->phase = PHASE_COUNTS;
 }
 
 // Address: 0x0010C5B0
@@ -141,13 +141,13 @@ CPlayerBadges::~CPlayerBadges() {
 
 // Address: 0x0010C610
 // Status: matching
-// Phase 0 waits until every player has a character, then moves the badges in use to the front; 1 makes the
-// plates, the icons and the digits; 2 follows the number (the player's flags or painted tags).
+// Waits until every player has a character, then moves the badges in use to the front; makes the
+// plates, the icons and the digits; then follows the number (the player's flags or painted tags).
 void CPlayerBadges::Exec0Default() {
 	int found = 0;
 	int multiple = 0;
 	switch (this->phase) {
-	case 2:
+	case PHASE_FOLLOWS:
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
 				if (badge->type != eBADGE_NONE) {
@@ -160,7 +160,7 @@ void CPlayerBadges::Exec0Default() {
 				}
 			}
 		break;
-	case 1:
+	case PHASE_MAKES:
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
 				switch (badge->type) {
@@ -186,9 +186,9 @@ void CPlayerBadges::Exec0Default() {
 					badge->colour = 0xFFFF6400;
 					break;
 				}
-				if (badge->kind == 1) {
+				if (badge->kind == PlayerBadge::TEAM_FIRST) {
 					badge->colour = 0xFFDCB400;
-				} else if (badge->kind == 2) {
+				} else if (badge->kind == PlayerBadge::TEAM_SECOND) {
 					badge->colour = 0xFF009696;
 				}
 				badge->position[0] = g_badgePlateOffsets[i + this->layout * 4][0];
@@ -213,9 +213,9 @@ void CPlayerBadges::Exec0Default() {
 					badge->digits[1][v].specular = 0xFFFFFF;
 				}
 			}
-			this->phase = 2;
+			this->phase = PHASE_FOLLOWS;
 		break;
-	case 0:
+	case PHASE_COUNTS:
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
@@ -244,7 +244,7 @@ void CPlayerBadges::Exec0Default() {
 			}
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
-			this->phase = 1;
+			this->phase = PHASE_MAKES;
 			if (this->teamSetup != eVERSUSTEAMS_PRACTICE1) {
 				if (this->players > 1) {
 					this->layout = this->players - 2;
@@ -259,10 +259,10 @@ void CPlayerBadges::Exec0Default() {
 					this->badges[2].type = eBADGE_RIVAL;
 					this->badges[3].type = eBADGE_RIVAL;
 				}
-				this->badges[0].kind = 1;
-				this->badges[1].kind = 2;
-				this->badges[2].kind = 2;
-				this->badges[3].kind = 2;
+				this->badges[0].kind = PlayerBadge::TEAM_FIRST;
+				this->badges[1].kind = PlayerBadge::TEAM_SECOND;
+				this->badges[2].kind = PlayerBadge::TEAM_SECOND;
+				this->badges[3].kind = PlayerBadge::TEAM_SECOND;
 				this->layout = 3;
 			}
 			for (int i = 0; i < 4; i++) {
@@ -274,7 +274,7 @@ void CPlayerBadges::Exec0Default() {
 							this->badges[n].portrait = this->badges[i].portrait;
 							this->badges[n].player = this->badges[i].player;
 							this->badges[i].type = eBADGE_NONE;
-							this->badges[i].kind = 0;
+							this->badges[i].kind = PlayerBadge::TEAM_NONE;
 							this->badges[i].player = 0;
 							this->badges[i].portrait = -1;
 							break;
@@ -294,7 +294,7 @@ void CPlayerBadges::Exec0Default() {
 // Status: matching
 // Draws the plate in the colour of the badge, the icon of the character and the two digits of the number.
 void CPlayerBadges::DrawListDefault(unsigned phase) {
-	if (this->phase == 2) {
+	if (this->phase == PHASE_FOLLOWS) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED1:

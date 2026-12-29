@@ -20,7 +20,7 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	FillPauseSummary(&block);
 	this->laps = block.pauseOptions->lapCount;
 	this->player = owner->GetViewportIndex();
-	this->phase = 0;
+	this->phase = PHASE_NEW;
 	this->unused_0x1E8 = 0;
 	this->alpha = 0xFF;
 	if (g_drawFactory->CreateQuadBatch(4, 0, &this->quad) < 0) {
@@ -109,16 +109,16 @@ CLapCounter::~CLapCounter() {
 
 // Address: 0x001035C0
 // Status: matching
-// Follows the lap of the owner. Phase 0 reads the number of laps again, phases 0 and 1 put the four
-// strips at the place of the window (as the constructor does), phase 3 deletes the action.
+// Follows the lap of the owner. The first time it reads the number of laps again and puts the four strips at the
+// place of the window, as the constructor does.
 void CLapCounter::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	this->lap = owner->GetPlayerWord(ePLAYERWORD_LAP);
 	if (this->lap != this->lapMade) {
-		this->phase = 2;
+		this->phase = PHASE_SHOWS;
 	}
 	switch (this->phase) {
-	case 0:
+	case PHASE_NEW:
 		MissionStats block;
 		FillPauseSummary(&block);
 		this->laps = block.pauseOptions->lapCount;
@@ -133,8 +133,8 @@ void CLapCounter::Exec0Default() {
 		this->unused_0x1E8 = 0;
 		this->alpha = 0xFF;
 		this->lapMade = this->lap;
-		this->phase = 1;
-	case 1:
+		this->phase = PHASE_PLACES;
+	case PHASE_PLACES:
 		this->vertices[0][0].x = g_lapDigitX + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
 		this->vertices[0][0].y = g_lapDigitY + g_lapLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 		this->vertices[0][1].x = this->vertices[0][0].x + 25.0f;
@@ -191,9 +191,9 @@ void CLapCounter::Exec0Default() {
 		this->vertices[3][2].v = g_hudGlyphs[eHUDGLYPH_LAP].v1;
 		this->vertices[3][3].u = g_hudGlyphs[eHUDGLYPH_LAP].u1;
 		this->vertices[3][3].v = g_hudGlyphs[eHUDGLYPH_LAP].v1;
-		this->phase = 2;
+		this->phase = PHASE_SHOWS;
 		break;
-	case 3:
+	case PHASE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -207,7 +207,7 @@ void CLapCounter::Exec0Default() {
 void CLapCounter::DrawListDefault(unsigned phase) {
 	DWORD colour = this->alpha << 24 | 0xFFFFFF;
 	CActBase * owner = g_lpActMan->GetAction(this->ownerId);
-	if (this->phase == 2) {
+	if (this->phase == PHASE_SHOWS) {
 		switch (phase) {
 		case eDRAWPHASE_OPAQUE1:
 		case eDRAWPHASE_SORTED1:

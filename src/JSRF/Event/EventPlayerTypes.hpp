@@ -133,6 +133,13 @@ extern EventPartSource g_partSources[];
 
 // Plays an event (vtable 0x001C4BA8)
 struct CEventPlayer : CActBase {
+	// A segment of an actor's course (FindSegment)
+	enum {
+		SEGMENT_PATH,
+		SEGMENT_FOLLOW, // another actor
+		SEGMENT_SCENE
+	};
+
 	enum {
 		STATE_WAITS_FOR_FILE,
 		STATE_WAITS_FOR_VOICE,

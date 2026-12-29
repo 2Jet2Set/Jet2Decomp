@@ -19,6 +19,13 @@ extern float g_placeDigitY;
 extern float g_placeLayoutOffsets[20][3];
 
 struct CRacePlace : CActBase {
+	enum {
+		PHASE_NEW,
+		PHASE_PLACES, // the strips in the window
+		PHASE_SHOWS,
+		PHASE_ENDS
+	};
+
 	CQuadBatch *   quad;           // 0x44
 	int             place;          // 0x48, from 0
 	int             placeMade;      // 0x4C, the place of the quads
@@ -27,7 +34,7 @@ struct CRacePlace : CActBase {
 	UINT            saved;          // 0x114, the number of quads in the batch
 	int             player;         // 0x118, the owner's viewport
 	DWORD           unused_0x11C;
-	int             phase;          // 0x120, 0 first pass, 1 made, 3 deletes
+	int             phase;          // 0x120, PHASE_
 	DWORD           unused_0x124;
 	int             alpha;          // 0x128
 	eACTID          ownerId;        // 0x12C

@@ -21,12 +21,18 @@ struct MotionSetRecord {
 	D3DVECTOR offset;       // 0x18, of the object from the placement
 	float     angles[3];    // 0x24, in degrees
 	DWORD     soundCue;
-	int       motionKey2;   // 0x34, of the kinds 1 and 2
+	int       motionKey2;   // 0x34, of the kinds with two
 };
 
 struct MotionStageEntry {
+	enum {
+		KIND_ONE_MOTION,
+		KIND_TWO_MOTIONS,
+		KIND_BY_SIDE      // one of two motions, by the side it is touched on
+	};
+
 	int                      active;       // 1 for an object of its own, 0 where a nested set took over
-	UINT                     kind;           // 0x04, 1 or 2 from the flags of the record
+	UINT                     kind;           // 0x04, KIND_, from the flags of the record
 	UINT                     stateFlags;
 	StageObjectPlacement    placement;      // 0x0C
 	MotionSetRecord         data;           // 0x34
@@ -44,7 +50,7 @@ struct MotionStageEntry {
 	float                    frame;          // 0x98
 	Motion *     motion2;        // 0x9C
 	float                    frame2;
-	Motion *     blend;          // 0xA4, made by NewAnimation (kind 1)
+	Motion *     blend;          // 0xA4, made by NewAnimation (KIND_TWO_MOTIONS)
 	D3DVECTOR                position;       // 0xA8
 	int                      angles[3];      // 0xB4
 	float                    scale[3];       // 0xC0

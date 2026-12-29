@@ -424,16 +424,16 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	if (this->mssnDatData1 != NULL) {
 		this->texture.count = 1;
 		switch (this->mssnDatData1->type) {
-		case 0:
-		case 1:
-		case 2:
-		case 3:
+		case eTAGTYPE_SS:
+		case eTAGTYPE_S:
+		case eTAGTYPE_M:
+		case eTAGTYPE_L:
 			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 0x101);
 			break;
-		case 4:
+		case eTAGTYPE_XL:
 			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 0x100);
 			break;
-		case 5:
+		case eTAGTYPE_GRAFFITISTOP:
 			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 1);
 			break;
 		}		if (this->mssnDatData2 != NULL) {
@@ -508,7 +508,7 @@ void Tag::Exec0Default() {
 				}
 			}
 		}
-		if (this->mssnDatData1->type == 5) {
+		if (this->mssnDatData1->type == eTAGTYPE_GRAFFITISTOP) {
 			other = g_lpTagManager.FindTag(this->managerTagId);
 			if (other != NULL) {
 				other->isGraffitiStop = 1;

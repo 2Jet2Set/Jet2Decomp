@@ -1512,7 +1512,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 			menu->ReadFreeSpace(8);
 			int blocks = blocksNeeded[this->tagSize] - (menu->freeBytesAvailable.u.LowPart >> 14);
 			switch (g_Language.Get()) {
-			case 0:
+			case eLANGUAGE_JA:
 				drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\x8aY\x93\x96\x82\xb7\x82\xe9\x83T\x83" "C\x83Y\x82\xcc\x83O\x83\x89\x83t\x83" "B\x83" "e\x83" "B\x81" "E\x83" "f\x81[\x83^\x82\xf0\x90V\x8bK\x82\xc9\x95\xdb\x91\xb6\x82\xb7\x82\xe9");
 				drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\x82\xbd\x82\xdf\x82\xc9\x82\xcd\x81" "A\x8d\xc5\x91\xe5\x82\xc5\x82\xa0\x82\xc6\x81@\x81@\x83u\x83\x8d\x83" "b\x83N\x82\xcc\x8b\xf3\x82\xab\x97" "e\x97\xca\x82\xaa\x95K\x97v\x82\xc5\x82\xb7\x81" "B");
 				drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\x82`\x83{\x83^\x83\x93\x82\xf0\x89\x9f\x82\xb5\x82\xc4\x95\xdb\x91\xb6\x82\xb9\x82\xb8\x82\xc9\x91\xb1\x82\xaf\x82\xe9\x82\xa9\x81" "A\x82" "a\x83{\x83^\x83\x93\x82\xf0\x89\x9f\x82\xb5\x82\xc4");
@@ -1521,7 +1521,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				drawTextNow(65.0f, 250.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\x82\xdc\x82\xb7\x82\xcc\x82\xc5\x92\x8d\x88\xd3\x82\xb5\x82\xc4\x82\xad\x82\xbe\x82\xb3\x82\xa2\x81" "B");
 				this->DrawNumber(blocks, 259.0f, 162.0f);
 				break;
-			case 1:
+			case eLANGUAGE_EN:
 				drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "You need \x81@\x81@ more blocks of memory to save");
 				drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "a graffiti of that size. ");
 				drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue without saving,");
@@ -1531,7 +1531,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				drawTextNow(65.0f, 272.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "press the B button.");
 				this->DrawNumber(blocks, 155.0f, 140.0f);
 				break;
-			case 2:
+			case eLANGUAGE_FR:
 				drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Il te faut \x81@\x81@ blocs de m\xe9moire libres pour ");
 				drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "sauvegarder un graffiti de cette taille. ");
 				drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuie sur le bouton A pour continuer sans ");
@@ -1540,7 +1540,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				drawTextNow(65.0f, 250.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "appuies sur le bouton B.");
 				this->DrawNumber(blocks, 153.0f, 140.0f);
 				break;
-			case 3:
+			case eLANGUAGE_DE:
 				drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Zum Speichern eines Graffitis dieser Gr??e ");
 				drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "sind\x81@\x81@\x81@zus?tzl. Bl?cke n?tig. ");
 				drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Dr?cke die A-Taste, um ohne Speichern ");
@@ -1549,7 +1549,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				drawTextNow(65.0f, 250.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Wenn du Letzteres machst, wird das Spiel neu gestartet!");
 				this->DrawNumber(blocks, 105.0f, 162.0f);
 				break;
-			case 4:
+			case eLANGUAGE_ES:
 				drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Necesitas\x81@\x81@\x81@bloques m\xe1s de memoria para guardar ");
 				drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "un graffiti de ese tama\xf1o. ");
 				drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presiona el bot\xf3n A para continuar sin");

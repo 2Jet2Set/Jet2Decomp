@@ -72,7 +72,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->finished = 0;
 	this->finishTime = 0;
 	this->cameraRegionActive = 0;
-	this->cameraRegionMode = 0;
+	this->cameraRegionMode = eCAMERAREGION_FIXED;
 	this->cameraRegionPosition.x = 0.0f;
 	this->cameraRegionPosition.y = 0.0f;
 	this->cameraRegionPosition.z = 0.0f;
@@ -467,7 +467,7 @@ void CPlayer::Exec0Default() {
 	}
 	this->lastPosition = this->position;
 	if (this->teleported != 0 && this->IsInPlay()) {
-		this->cameraRegionMode = 0;
+		this->cameraRegionMode = eCAMERAREGION_FIXED;
 		this->cameraRegionPosition = this->teleportCameraPosition;
 		this->cameraRegionActive = 1;
 	}

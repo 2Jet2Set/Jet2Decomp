@@ -123,7 +123,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	if (this->frameB != NULL) {
 		SET_MODEL_FLAG(this->frameB, eMODELFLAG_LIT, TRUE);
 	}
-	this->phase = 0;
+	this->phase = PHASE_COUNTS;
 	this->carrierProgress = -1.0f;
 	this->carrierPlayer = -1;
 }
@@ -135,14 +135,14 @@ CRaceMarkers::~CRaceMarkers() {
 
 // Address: 0x0010AF10
 // Status: matching
-// Phase 0 waits until every marker's player has a character and moves the used markers to the front; phase 1
-// makes their plates and icons; phase 2 follows each player's progress along the lap, and that of the player
+// Waits until every marker's player has a character and moves the used markers to the front, makes their
+// plates and icons, then follows each player's progress along the lap, and that of the player
 // who carries the ball.
 void CRaceMarkers::Exec0Default() {
 	int found = 0;
 	int multiple = 0;
 	switch (this->phase) {
-	case 2: {
+	case PHASE_FOLLOWS: {
 		int lapLength = g_RacePathManager.getLapLength();
 		for (int i = 0; i < 4; i++) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->markers[i].player + eACTID_PLAYERINPUT_MIN));
@@ -172,8 +172,8 @@ void CRaceMarkers::Exec0Default() {
 		}
 		break;
 	}
-	case 1: {
-		this->phase = 2;
+	case PHASE_MAKES: {
+		this->phase = PHASE_FOLLOWS;
 		RaceMarker * marker = this->markers;
 		for (int n = 4; n != 0; n--, marker++) {
 			switch (marker->kind) {
@@ -218,7 +218,7 @@ void CRaceMarkers::Exec0Default() {
 		}
 		break;
 	}
-	case 0: {
+	case PHASE_COUNTS: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
@@ -247,7 +247,7 @@ void CRaceMarkers::Exec0Default() {
 			}
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
-			this->phase = 1;
+			this->phase = PHASE_MAKES;
 			if (multiple == 0 || this->players <= 2 || (this->teamSetup >= eVERSUSTEAMS_PRACTICE1 && this->teamSetup <= eVERSUSTEAMS_PRACTICE2)) {
 				this->layout = 0;
 			} else {
@@ -296,7 +296,7 @@ void CRaceMarkers::Exec0Default() {
 // Draws a frame, each marker's tinted plate and icon at its player's progress, and a second frame at the
 // progress of the player with the ball.
 void CRaceMarkers::DrawListDefault(unsigned phase) {
-	if (this->phase == 2) {
+	if (this->phase == PHASE_FOLLOWS) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED1:

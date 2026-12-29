@@ -15,6 +15,12 @@ int __fastcall clamp(int x, int min, int max);
 void FillPauseSummary(struct MissionStats * out);
 
 struct CLapMarkers : CActBase {
+	enum {
+		PHASE_COUNTS, // the players, until each has a character
+		PHASE_MAKES,
+		PHASE_FOLLOWS
+	};
+
 	CModel * sprites[4];       // 0x44, the plate
 	CModel *       icons[4];         // 0x54
 	Motion * animations[4];  // 0x64, of the plate

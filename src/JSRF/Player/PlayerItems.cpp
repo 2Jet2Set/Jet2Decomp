@@ -153,9 +153,9 @@ int CPlayer::useItem(int fromButton) {
 				point = g_pointRegistry.FindPoint(this->lockOnPointId);
 				if (point != NULL) {
 					switch (point->type) {
-					case 0:
+					case ePOINTTYPE_PLAYER:
 						this->boostTargetPoint = this->lockOnPointId;
-					case 1: {
+					case ePOINTTYPE_ENEMY: {
 						toTarget.x = this->lockonCamPos.x - this->position.x;
 						toTarget.y = this->lockonCamPos.y - this->position.y;
 						toTarget.z = this->lockonCamPos.z - this->position.z;

@@ -1206,11 +1206,11 @@ UINT CMission::setupFromBin(BOOL loadBin) {
 			if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
 				res = &bin->resources[i];
 				BOOL unlocked = TRUE;
-				if (res->resType == 2 && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
+				if (res->resType == eFILETYPE_PLAYER && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
 					unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 				}
 				if (unlocked) {
-					if (bin->resources[i].resType == 2 && bin->resources[i].dwResId == 0xFFFFFFFF) {
+					if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == 0xFFFFFFFF) {
 						ePLAYERCHARID chars[9];
 						UINT n = CollectNearbyCharacters(chars);
 						for (UINT k = 0; k < n; k++) {
@@ -1430,11 +1430,11 @@ void CMission::ReadResourceList() {
 		if (g_SaveData.CheckFlagConditions(res->conditions.flags, bin->resources[i].conditions.count)) {
 			res = &bin->resources[i];
 			BOOL unlocked = TRUE;
-			if (res->resType == 2 && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
+			if (res->resType == eFILETYPE_PLAYER && (res->dwResId & 0x80000000) != 0 && res->dwResId != 0xFFFFFFFF) {
 				unlocked = g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)(res->dwResId & 0xFF));
 			}
 			if (unlocked) {
-				if (bin->resources[i].resType == 2 && bin->resources[i].dwResId == 0xFFFFFFFF) {
+				if (bin->resources[i].resType == eFILETYPE_PLAYER && bin->resources[i].dwResId == 0xFFFFFFFF) {
 					ePLAYERCHARID chars[9];
 					UINT n = CollectNearbyCharacters(chars);
 					for (UINT k = 0; k < n; k++) {
@@ -5017,15 +5017,15 @@ void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 		eFILETYPE type = node->resType;
 		ResourceNode * next = node->lpNext;
 		switch ((UINT)type) {
-		case 0:
-		case 3:
-		case 4:
-		case 0x1D:
+		case eFILETYPE_MISSIONBIN:
+		case eFILETYPE_STAGE1:
+		case eFILETYPE_STAGE2:
+		case eFILETYPE_MISSIONDAT:
 			break;
-		case 2: {
+		case eFILETYPE_PLAYER: {
 			UINT k;
 			for (k = 0; k < count; k++) {
-				if (lpResources[k].resType == 2 && lpResources[k].dwResId == node->dwResId) {
+				if (lpResources[k].resType == eFILETYPE_PLAYER && lpResources[k].dwResId == node->dwResId) {
 					break;
 				}
 			}
@@ -5033,7 +5033,7 @@ void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 				break;
 			}
 			for (k = 0; k < count; k++) {
-				if (lpResources[k].resType == 1) {
+				if (lpResources[k].resType == eFILETYPE_CURRENT_PLAYER) {
 					break;
 				}
 			}

@@ -317,21 +317,20 @@ float CEventPlayer::MapThroughCurve(int curve, float t) {
 
 // Address: 0x0001EBE0
 // Status: matching
-// The segment of an actor's course at a frame. kind is 0 for a path, 1 for one that follows another actor and 2
-// for a scene (only with useScene). Between segments it is the one that ended last, a path or a followed actor.
+// The segment of an actor's course at a frame, a scene only with useScene. Between segments it is the one that ended last, a path or a followed actor.
 int CEventPlayer::FindSegment(int entity, UINT frame, int useScene, UINT * kind) {
 	EventEntityRecord * record = this->entities[entity]->record;
 	UINT i;
 	for (i = 0; i < record->followCount; i++) {
 		if (record->followStart[i] <= frame && frame <= record->followEnd[i]) {
-			*kind = 1;
+			*kind = SEGMENT_FOLLOW;
 			return i;
 		}
 	}
 	if (useScene != 0) {
 		for (i = 0; i < record->sceneCount; i++) {
 			if (record->sceneStart[i] <= frame && frame <= record->sceneEnd[i]) {
-				*kind = 2;
+				*kind = SEGMENT_SCENE;
 				return i;
 			}
 		}
@@ -339,7 +338,7 @@ int CEventPlayer::FindSegment(int entity, UINT frame, int useScene, UINT * kind)
 	UINT pathCount = record->pathCount;
 	for (i = 0; i < pathCount; i++) {
 		if (record->pathStart[i] <= frame && frame <= record->pathEnd[i]) {
-			*kind = 0;
+			*kind = SEGMENT_PATH;
 			return i;
 		}
 	}
@@ -363,18 +362,18 @@ int CEventPlayer::FindSegment(int entity, UINT frame, int useScene, UINT * kind)
 	}
 	int clamp = 0;
 	if (followIndex < 0) {
-		*kind = 0;
+		*kind = SEGMENT_PATH;
 		clamp = 1;
 	} else {
 		if (pathIndex < 0) {
-			*kind = 1;
+			*kind = SEGMENT_FOLLOW;
 			return followIndex;
 		}
 		if (followEnded >= pathEnded) {
-			*kind = 1;
+			*kind = SEGMENT_FOLLOW;
 			return followIndex;
 		}
-		*kind = 0;
+		*kind = SEGMENT_PATH;
 	}
 	if (clamp == 0) {
 		return pathIndex;
@@ -551,7 +550,7 @@ int CEventPlayer::SampleActor(int entity, UINT frame, D3DVECTOR * position, int 
 		return 0;
 	}
 	switch (kind) {
-	case 1: {
+	case SEGMENT_FOLLOW: {
 		int unused;
 		this->SampleActor(record->followActor[index], frame, position, &unused, direction, value, 0);
 		position->x += record->followOffset[index].x;
@@ -559,7 +558,7 @@ int CEventPlayer::SampleActor(int entity, UINT frame, D3DVECTOR * position, int 
 		position->z += record->followOffset[index].z;
 		return 1;
 	}
-	case 2:
+	case SEGMENT_SCENE:
 		this->SampleScene(entity, index, frame, position);
 		return 2;
 	default:

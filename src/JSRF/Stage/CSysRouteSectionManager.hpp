@@ -16,6 +16,13 @@ struct SectionVolume {
 	D3DVECTOR vectors[12];
 };
 
+// The kinds of section
+enum eROUTESECTION {
+	eROUTESECTION_QUADS,    // crossed
+	eROUTESECTION_VOLUME,
+	eROUTESECTION_KEPTCLEAR // a volume in which none may be
+};
+
 // A section as CPlayerInput gives it: the kind in the low 16 bits, with the sign bit if it is inverted, that
 // is concerns the region's own team, and the data
 struct SectionSource {

@@ -42,10 +42,10 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 			region->sections[i].hit[k] = -1;
 		}
 		switch (sources[i].kind & 0xFFFF) {
-		case 2:
+		case eROUTESECTION_KEPTCLEAR:
 			region->sections[i].volume = *(SectionVolume *)sources[i].data;
 			break;
-		case 0: {
+		case eROUTESECTION_QUADS: {
 			D3DVECTOR * p = (D3DVECTOR *)sources[i].data;
 			MakeTriangle((float *)&region->sections[i].planes[0], (float *)&p[0], (float *)&p[3], (float *)&p[2]);
 			MakeTriangle((float *)&region->sections[i].planes[1], (float *)&p[0], (float *)&p[2], (float *)&p[1]);
@@ -54,7 +54,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 			break;
 		}
 		// the same as case 2: merged they compile differently
-		case 1:
+		case eROUTESECTION_VOLUME:
 			region->sections[i].volume = *(SectionVolume *)sources[i].data;
 			break;
 		}
@@ -122,7 +122,7 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 				RegionSection * section = &region->sections[sectionIndices[i]];
 				if (section->inverted != 0) {
 					if (section->kind > 1) {
-						if (section->kind == 2) {
+						if (section->kind == eROUTESECTION_KEPTCLEAR) {
 							for (UINT k = 0; k < 32; k++) {
 								if (this->memberTeam[k] >= 0 && this->memberTeam[k] == region->team && k != region->id &&
 								    section->hit[k] >= 0) {
@@ -140,7 +140,7 @@ BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * se
 						hasOwnTeamSection = TRUE;
 					}
 				} else if (section->kind > 1) {
-					if (section->kind == 2) {
+					if (section->kind == eROUTESECTION_KEPTCLEAR) {
 						for (UINT k = 0; k < 32; k++) {
 							if (this->memberTeam[k] >= 0 && this->memberTeam[k] != region->team && section->hit[k] >= 0) {
 								return FALSE;
@@ -196,15 +196,15 @@ void CSysRouteSectionManager::TestMembers() {
 			for (UINT i = 0; i < region->count; i++) {
 				RegionSection * section = &region->sections[i];
 				switch (section->kind) {
-				case 1:
-				case 2:
+				case eROUTESECTION_VOLUME:
+				case eROUTESECTION_KEPTCLEAR:
 					if (IsInVolume(&member->position, section->volume.vectors)) {
 						section->hit[member->id] = member->team;
 					} else {
 						section->hit[member->id] = -1;
 					}
 					break;
-				case 0: {
+				case eROUTESECTION_QUADS: {
 					D3DVECTOR hit;
 					if (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&section->planes[0]) && IsPointBetween((float *)&member->line, (float *)&hit) &&
 					    IsInTriangle((float *)&section->planes[0], (float *)&hit)) {

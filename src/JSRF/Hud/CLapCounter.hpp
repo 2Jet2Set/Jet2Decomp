@@ -18,6 +18,13 @@ extern float g_lapsDigitY;
 extern float g_lapLayoutOffsets[][3];
 
 struct CLapCounter : CActBase {
+	enum {
+		PHASE_NEW,
+		PHASE_PLACES, // the strips in the window
+		PHASE_SHOWS,
+		PHASE_ENDS
+	};
+
 	CQuadBatch *   quad;           // 0x44
 	int             lap;            // 0x48
 	int             lapMade;        // 0x4C
@@ -27,7 +34,7 @@ struct CLapCounter : CActBase {
 	UINT            saved;          // 0x1D8, the number of quads in the batch
 	int             player;         // 0x1DC, the owner's viewport
 	DWORD           unused_0x1E0;
-	int             phase;          // 0x1E4
+	int             phase;          // 0x1E4, PHASE_
 	DWORD           unused_0x1E8;
 	int             alpha;          // 0x1EC
 	eACTID          ownerId;        // 0x1F0

@@ -21,6 +21,13 @@ extern const float g_badgeIconOffsets[][3];
 
 // One badge
 struct PlayerBadge {
+	// The teams, each with a colour (kind)
+	enum {
+		TEAM_NONE,
+		TEAM_FIRST,
+		TEAM_SECOND
+	};
+
 	float           position[6];    // 0x00, of the plate, then of the icon
 	DWORD           pad_0x18[3];
 	MenuVertex  digits[2][4];   // 0x24, of the number
@@ -30,11 +37,17 @@ struct PlayerBadge {
 	D3DCOLOR        colour;         // 0xF0
 	int             number;         // 0xF4, 0 to 99
 	int             type;           // 0xF8, eBADGE
-	int             kind;           // 0xFC, the colour of the team, 1 or 2; 0 none
+	int             kind;           // 0xFC, TEAM_
 	UINT            player;         // 0x100, its controller
 };
 
 struct CPlayerBadges : CActBase {
+	enum {
+		PHASE_COUNTS, // the players, until each has a character
+		PHASE_MAKES,
+		PHASE_FOLLOWS
+	};
+
 	CQuadBatch *   quad;           // 0x44
 	DWORD           unused_0x48;
 	PlayerBadge       badges[4];      // 0x4C
@@ -42,7 +55,7 @@ struct CPlayerBadges : CActBase {
 	int             layout;         // 0x460, row of g_badgePlateOffsets
 	DWORD           unused_0x464;
 	DWORD           unused_0x468;
-	int             phase;          // 0x46C, 0 counts the players, 1 makes the badges, 2 follows the numbers
+	int             phase;          // 0x46C, PHASE_
 	DWORD           versusMode;            // eVERSUSGAME: the number is the score or that of the tags
 	DWORD           versusPlayerCount;
 	DWORD           teamSetup;           // eVERSUSTEAMS

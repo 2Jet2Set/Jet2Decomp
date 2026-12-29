@@ -16,7 +16,7 @@ CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 	this->placeMade = this->place = owner->GetPlayerWord(ePLAYERWORD_RANK);
 	this->player = owner->GetViewportIndex();
-	this->phase = 0;
+	this->phase = PHASE_NEW;
 	this->unused_0x124 = 0;
 	this->alpha = 0xFF;
 	if (g_drawFactory->CreateQuadBatch(3, 0, &this->quad) < 0) {
@@ -61,18 +61,18 @@ CRacePlace::~CRacePlace() {
 
 // Address: 0x00102BF0
 // Status: matching
-// Follows the place of the owner. Phases 0 and 1 put the strips at their place in the window, as the
-// constructor does; 3 deletes the action.
+// Follows the place of the owner. The first time it puts the strips at their place in the window, as the
+// constructor does.
 void CRacePlace::Exec0Default() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	this->place = owner->GetPlayerWord(ePLAYERWORD_RANK);
 	switch (this->phase) {
-	case 0:
+	case PHASE_NEW:
 		this->unused_0x124 = 0;
 		this->alpha = 0xFF;
 		this->placeMade = this->place;
-		this->phase = 1;
-	case 1:
+		this->phase = PHASE_PLACES;
+	case PHASE_PLACES:
 		this->vertices[0][0].x = g_placeDigitX + g_placeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
 		this->vertices[0][0].y = g_placeDigitY + g_placeLayoutOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 		this->vertices[0][1].x = this->vertices[0][0].x + 25.0f;
@@ -88,10 +88,10 @@ void CRacePlace::Exec0Default() {
 		this->vertices[1][2].x = this->vertices[1][0].x;
 		this->vertices[1][2].y = g_hudGlyphSizes[eHUDGLYPH_LAP + this->place][1] + this->vertices[1][0].y;
 		this->vertices[1][3].x = this->vertices[1][1].x;
-		this->phase = 2;
+		this->phase = PHASE_SHOWS;
 		this->vertices[1][3].y = this->vertices[1][2].y;
 		break;
-	case 3:
+	case PHASE_ENDS:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -102,7 +102,7 @@ void CRacePlace::Exec0Default() {
 // Status: matching
 // Draws the two strips while the owner shows them; the second takes its glyph from the place.
 void CRacePlace::DrawListDefault(unsigned phase) {
-	if (this->phase == 2) {
+	if (this->phase == PHASE_SHOWS) {
 		DWORD colour = this->alpha << 24 | 0xFFFFFF;
 		CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 		switch (phase) {

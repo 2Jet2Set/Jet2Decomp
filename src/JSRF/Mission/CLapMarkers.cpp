@@ -125,7 +125,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		SET_MODEL_FLAG(this->frame, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->frame, eMODELFLAG_CULLED, FALSE);
 	}
-	this->phase = 0;
+	this->phase = PHASE_COUNTS;
 }
 
 // Address: 0x0010BA40
@@ -134,13 +134,13 @@ CLapMarkers::~CLapMarkers() {}
 
 // Address: 0x0010BA50
 // Status: matching
-// Phase 0 waits until every marker's player has a character and moves the used markers to the front; phase 1
-// makes their plates and icons; phase 2 follows each player's progress over all the laps.
+// Waits until every marker's player has a character and moves the used markers to the front, makes their
+// plates and icons, then follows each player's progress over all the laps.
 void CLapMarkers::Exec0Default() {
 	int found = 0;
 	int multiple = 0;
 	switch (this->phase) {
-	case 2: {
+	case PHASE_FOLLOWS: {
 		int lapLength = g_RacePathManager.getLapLength();
 		for (int i = 0; i < 4; i++) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->players[i] + eACTID_PLAYERINPUT_MIN));
@@ -161,7 +161,7 @@ void CLapMarkers::Exec0Default() {
 
 		break;
 	}
-	case 1: {
+	case PHASE_MAKES: {
 		for (int i = 0; i < 4; i++) {
 			switch (this->kinds[i]) {
 			case eBADGE_PLAYER1:
@@ -204,10 +204,10 @@ void CLapMarkers::Exec0Default() {
 				SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_CULLED, FALSE);
 			}
 		}
-		this->phase = 2;
+		this->phase = PHASE_FOLLOWS;
 		break;
 	}
-	case 0: {
+	case PHASE_COUNTS: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch ((int)this->teamSetup) {
@@ -236,7 +236,7 @@ void CLapMarkers::Exec0Default() {
 			}
 		}
 		if (found == this->playerCount && this->playerCount != 0 && found != 0) {
-			this->phase = 1;
+			this->phase = PHASE_MAKES;
 			if (multiple == 0 || (int)this->playerCount <= 2) {
 				this->layout = 0;
 			} else {
@@ -300,7 +300,7 @@ void CLapMarkers::Exec0Default() {
 // Draws each plate tinted with its player colour and the character icon at the
 // player's progress, then draws the common frame.
 void CLapMarkers::DrawListDefault(unsigned phase) {
-	if (this->phase == 2) {
+	if (this->phase == PHASE_FOLLOWS) {
 	switch (phase) {
 	case eDRAWPHASE_OPAQUE1:
 	case eDRAWPHASE_SORTED1:

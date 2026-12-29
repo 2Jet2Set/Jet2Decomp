@@ -19,13 +19,21 @@ struct CameraVolume {
 };
 
 // A region as CMission::runNonblockingCmd gives it: the volume, and the values the camera takes in it
+// Where the camera is while the player is in a region (mode)
+enum eCAMERAREGION {
+	eCAMERAREGION_FIXED,
+	eCAMERAREGION_ONPLANE,
+	eCAMERAREGION_FOLLOWS, // at an offset from the player
+	eCAMERAREGION_GLIDES   // to a fixed point
+};
+
 struct CameraRegionSource {
 	CameraVolume volume;       // 0x00
 	DWORD            mode;     // 0x90
 	float            duration; // 0x94
 	BYTE             pad_0x98[0xA0 - 0x98];
 	D3DVECTOR        cameraPosition; // 0xA0
-	CollisionPlane   plane;    // 0xAC, for mode 1: the camera stays on it
+	CollisionPlane   plane;    // 0xAC, for eCAMERAREGION_ONPLANE
 };
 
 // A camera region

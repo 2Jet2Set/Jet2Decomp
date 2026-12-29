@@ -43,11 +43,11 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					new CMotionStageObjects(this, eACTID_NOTINDEXED, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 1);
 				} else {
 					this->objects[i].active = 1;
-					this->objects[i].kind = 0;
+					this->objects[i].kind = MotionStageEntry::KIND_ONE_MOTION;
 					if (this->objects[i].data.flags & RECORD_TWO_MOTIONS) {
-						this->objects[i].kind = 1;
+						this->objects[i].kind = MotionStageEntry::KIND_TWO_MOTIONS;
 					} else if (this->objects[i].data.flags & RECORD_BY_SIDE) {
-						this->objects[i].kind = 2;
+						this->objects[i].kind = MotionStageEntry::KIND_BY_SIDE;
 					}
 					this->objects[i].regionVisible = 0;
 					this->objects[i].inView = 1;
@@ -103,12 +103,12 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					}
 					this->objects[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey);
 					switch (this->objects[i].kind) {
-					case 1:
+					case MotionStageEntry::KIND_TWO_MOTIONS:
 						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey2);
 						this->objects[i].blend = NewAnimation(this->objects[i].motion, 1);
 						this->objects[i].activeMotion = this->objects[i].blend;
 						break;
-					case 2:
+					case MotionStageEntry::KIND_BY_SIDE:
 						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey2);
 						this->objects[i].activeMotion = this->objects[i].motion;
 						break;
@@ -219,14 +219,14 @@ void CMotionStageObjects::DrawListDefault(unsigned phase) {
 					if (this->objects[i].visibility == eMODELVISIBILITY_FULL || this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 						this->objects[i].visible = 1;
 						if (this->objects[i].model != NULL) {
-							if (this->objects[i].kind != 1 && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
+							if (this->objects[i].kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 								this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 							}
 							if (this->objects[i].model->alphaOverride != 0.0f) {
 								this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 								this->objects[i].model->Draw(this->objects[i].activeMotion, this->objects[i].frame);
 							}
-							if (this->objects[i].kind != 1 && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
+							if (this->objects[i].kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[i].visibility == eMODELVISIBILITY_FADES) {
 								this->objects[i].model->alphaOverride = -1.0f;
 							}
 						}
@@ -297,8 +297,8 @@ void CMotionStageObjects::Exec1Default() {
 // Draws an entry where it was placed. One of two motions is posed already, so it takes the frame 0.
 void CMotionStageObjects::DrawEntry(UINT index) {
 	int kind = this->objects[index].kind;
-	if ((kind == 1 || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
-		if (kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
+	if ((kind == MotionStageEntry::KIND_TWO_MOTIONS || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
+		if (kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = DepthFade(this->objects[index].depth);
 		}
 		if (this->objects[index].model->alphaOverride != 0.0f) {
@@ -306,7 +306,7 @@ void CMotionStageObjects::DrawEntry(UINT index) {
 			LoadMatrix(this->objects[index].matrix);
 			this->objects[index].model->stage1VOffset = this->objects[index].lightValue;
 			switch (this->objects[index].kind) {
-			case 1:
+			case MotionStageEntry::KIND_TWO_MOTIONS:
 				this->objects[index].model->Draw(this->objects[index].activeMotion, 0.0f);
 				break;
 			default:
@@ -315,7 +315,7 @@ void CMotionStageObjects::DrawEntry(UINT index) {
 			}
 			PopMatrix();
 		}
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
+		if (this->objects[index].kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = -1.0f;
 		}
 	}
@@ -325,8 +325,8 @@ void CMotionStageObjects::DrawEntry(UINT index) {
 // Status: matching
 // As DrawEntry, for a model that PlaceTurnedEntry has posed.
 void CMotionStageObjects::DrawTurnedEntry(UINT index) {
-	if ((this->objects[index].kind == 1 || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
+	if ((this->objects[index].kind == MotionStageEntry::KIND_TWO_MOTIONS || (this->objects[index].visibility != eMODELVISIBILITY_FAR && this->objects[index].visibility != eMODELVISIBILITY_HIDDEN)) && this->objects[index].model != NULL) {
+		if (this->objects[index].kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = DepthFade(this->objects[index].depth);
 		}
 		if (this->objects[index].model->alphaOverride != 0.0f) {
@@ -336,7 +336,7 @@ void CMotionStageObjects::DrawTurnedEntry(UINT index) {
 			this->objects[index].model->Draw(0, 0);
 			PopMatrix();
 		}
-		if (this->objects[index].kind != 1 && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
+		if (this->objects[index].kind != MotionStageEntry::KIND_TWO_MOTIONS && this->objects[index].visibility == eMODELVISIBILITY_FADES) {
 			this->objects[index].model->alphaOverride = -1.0f;
 		}
 	}
@@ -356,7 +356,7 @@ void CMotionStageObjects::PlaceEntry(UINT index) {
 	default:
 		this->objects[index].visibility = GetModelVisibility(this->objects[index].model, &this->objects[index].depth);
 		break;
-	case 1:
+	case MotionStageEntry::KIND_TWO_MOTIONS:
 		this->objects[index].model->Animate(this->objects[index].activeMotion, 0.0f);
 		PopMatrix();
 		PushMatrix();
