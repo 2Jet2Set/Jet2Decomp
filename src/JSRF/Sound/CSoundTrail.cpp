@@ -21,7 +21,7 @@ static ColliderSphere g_trailSphere = { g_trailSphereParts, 1, { 0.0f, 10.0f, 0.
 CSoundTrail::CSoundTrail(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CActBase(lpParent, ActID, Flags) {
 	this->state = 0;
-	this->flags_MAYBE = 0;
+	this->unused_0x48 = 0;
 	this->counter = 0;
 	this->head = 0;
 	this->tail = 0;

@@ -9,7 +9,7 @@ and the factory that makes one per placement (0x000D6200).
 
 // The six spheres of the collider and the collider itself
 // Address: 0x00216E28
-static ColliderSpherePart g_placedModelSpheres[6] = {
+static ColliderSpherePart g_barricadeSphereParts[6] = {
 	{ { -7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 0 },
 	{ { 7.5f, 42.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 1 },
 	{ { -7.5f, 25.0f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 2 },
@@ -18,7 +18,7 @@ static ColliderSpherePart g_placedModelSpheres[6] = {
 	{ { 7.5f, 7.5f, 0.0f, 7.5f }, { 0.0f, 0.0f, 0.0f }, 9, 5 }
 };
 // Address: 0x00216F00
-static ColliderSphere g_placedModelSphere = { g_placedModelSpheres, 6, { 0.0f, 35.0f, 0.0f, 35.0f } };
+static ColliderSphere g_barricadeSphere = { g_barricadeSphereParts, 6, { 0.0f, 35.0f, 0.0f, 35.0f } };
 
 // Address: 0x000D5E60
 // Status: matching
@@ -35,8 +35,8 @@ CBarricade::CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Placem
 	SetTranslateTransformedCoord(&this->position.x);
 	RotateCoord(&this->angles.x, 0);
 	this->objectCollision.collision = g_collisionManager.MakeObject(file->collisions[0], -1);
-	this->query.collider = g_collisionManager.createColliderSphere(&g_placedModelSphere);
-	g_collisionManager.setupSphereCollider(this->query.collider, &g_placedModelSphere);
+	this->query.collider = g_collisionManager.createColliderSphere(&g_barricadeSphere);
+	g_collisionManager.setupSphereCollider(this->query.collider, &g_barricadeSphere);
 	this->query.mask1 = 0x200;
 	this->query.mask2 = 7;
 	this->query.results = NULL;

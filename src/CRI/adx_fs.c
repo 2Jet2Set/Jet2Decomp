@@ -39,18 +39,18 @@ void adxf_SetCmdHstry(Sint32 cmd, Sint32 phase, Sint32 a, Sint32 b, Sint32 c)
 typedef struct {
 	Uint8 used;
 	Sint8 stat;
-	Sint8 sjKeep_MAYBE;
+	Sint8 sjflag;
 	Sint8 pad_0x03;
 	ADXSTM stm;
 	SJ sj;
-	Sint32 unused_0x0c;
-	Sint32 unused_0x10;
-	Sint32 readBytes;
-	Sint32 unused_0x18;
-	Sint32 unused_0x1c;
-	Sint32 curOfst;
-	Sint32 ocbiArg1_MAYBE;
-	Sint32 ocbiArg2_MAYBE;
+	Sint32 fnsct;
+	Sint32 fsize;
+	Sint32 skpos;
+	Sint32 rdstpos;
+	Sint32 rqsct;
+	Sint32 rdsct;
+	Sint32 buf;
+	Sint32 bsize;
 	Sint32 unused_0x2c[0x4e - 0xb];
 } ADXF;
 
@@ -69,9 +69,9 @@ extern void ADXSTM_Close(ADXSTM stm);
 // Status: matching
 void adxf_CloseSjStm(ADXF *adxf)
 {
-	if (adxf->sj != 0 && adxf->sjKeep_MAYBE == 0) {
+	if (adxf->sj != 0 && adxf->sjflag == 0) {
 		if (adxf_ocbi_fg == 1)
-			NoOp(adxf->ocbiArg1_MAYBE, adxf->ocbiArg2_MAYBE);
+			NoOp(adxf->buf, adxf->bsize);
 		adxf->sj->vtbl->Destroy(adxf->sj);
 		adxf->sj = 0;
 	}
@@ -88,10 +88,10 @@ Sint32 ADXF_Stop(ADXF *adxf)
 		return -3;
 	}
 	if (adxf->stat == 1)
-		return adxf->readBytes;
+		return adxf->skpos;
 	if (adxf->stat == 3) {
 		adxf->stat = 1;
-		return adxf->readBytes;
+		return adxf->skpos;
 	}
 	if (adxf->stm == 0) {
 		ADXERR_CallErrFunc1("E9040823:'adxf->stm' is NULL.(ADXF_Stop)");
@@ -100,17 +100,17 @@ Sint32 ADXF_Stop(ADXF *adxf)
 	ADXSTM_Stop(adxf->stm);
 	ADXCRS_Lock();
 	ADXSTM_GetCurOfst(adxf->stm, &nbyte);
-	adxf->curOfst = nbyte;
+	adxf->rdsct = nbyte;
 	adxf_CloseSjStm(adxf);
 	adxf->stat = 1;
 	ADXCRS_Unlock();
 	adxf_SetCmdHstry(5, 1, (Sint32)adxf, -1, -1);
-	return adxf->readBytes;
+	return adxf->skpos;
 }
 
 // Address: 0x0013D690
 // Status: matching
-void adxf_ExecOne_MAYBE(void)
+void ADXF_ExecServer(void)
 {
 	Sint32 i, nbyte;
 	ADXCRS_Lock();
@@ -120,9 +120,9 @@ void adxf_ExecOne_MAYBE(void)
 			continue;
 		adxf->stat = ADXT_GetStat(adxf->stm);
 		ADXSTM_GetCurOfst(adxf->stm, &nbyte);
-		adxf->curOfst = nbyte;
+		adxf->rdsct = nbyte;
 		if (adxf->stat == 3 || adxf->stat == 4) {
-			adxf->readBytes += nbyte;
+			adxf->skpos += nbyte;
 			adxf_CloseSjStm(adxf);
 		}
 	}
@@ -131,7 +131,7 @@ void adxf_ExecOne_MAYBE(void)
 
 // Address: 0x0013D740
 // Status: matching
-void ADXF_Close_MAYBE(ADXF *adxf)
+void ADXF_Close(ADXF *adxf)
 {
 	adxf_SetCmdHstry(3, 0, (Sint32)adxf, -1, -1);
 	if (adxf == 0)
@@ -151,7 +151,7 @@ void ADXF_CloseAll(void)
 	Sint32 i;
 	for (i = 0; i < 16; i++) {
 		if (adxf_obj[i].used == 1)
-			ADXF_Close_MAYBE(&adxf_obj[i]);
+			ADXF_Close(&adxf_obj[i]);
 	}
 }
 

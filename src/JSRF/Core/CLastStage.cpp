@@ -7,9 +7,9 @@ slots, 0x60 bytes) and the function that makes it.
 #include "../Files/Files.hpp"
 #include "KeyframeAnimation.hpp"
 
-// Where the sound is made (and where the models are drawn from)
+// Where the effect is made (and where the models are drawn from)
 // Address: 0x002188D8
-static D3DVECTOR g_animationSetPoint = { 144.77585f, -658.3994f, 46.67175f };
+static D3DVECTOR g_lastStagePlace = { 144.77585f, -658.3994f, 46.67175f };
 
 // Address: 0x000E34F0
 // Status: matching
@@ -23,14 +23,14 @@ CLastStage::CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	}
 	CActBase * manager = g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
-		this->sound = ((CEffectManager *)manager)->CreateEffect(0x82, &g_animationSetPoint, NULL);
+		this->effect = ((CEffectManager *)manager)->CreateEffect(0x82, &g_lastStagePlace, NULL);
 	}
 }
 
 // Address: 0x000E35A0
 // Status: matching
 CLastStage::~CLastStage() {
-	EndEffect(this->sound);
+	EndEffect(this->effect);
 }
 
 // Address: 0x000E3600
@@ -45,7 +45,7 @@ void CLastStage::Exec0Default() {
 // Status: matching
 void CLastStage::DrawListDefault(unsigned phase) {
 	if (phase == 1) {
-		SetTranslateTransformedCoord(&g_animationSetPoint.x);
+		SetTranslateTransformedCoord(&g_lastStagePlace.x);
 		for (UINT i = 0; i < 4; i++) {
 			this->models[i]->Draw(this->animations[i], this->frames[i]);
 		}

@@ -29,8 +29,8 @@ BOOL FileManager::initEffect(UINT id) {
 	this->effectId = id;
 	if (g_effectFileStates[id].loaded) { this->effectState = 0xE; return TRUE; }
 	this->effectQueued[id] = 1;
-	this->effectSubState_MAYBE = 0; this->effectState = 0;
-	g_effectReadState_MAYBE = 7; return TRUE;
+	this->effectSubState = 0; this->effectState = 0;
+	g_effectReadState = 7; return TRUE;
 }
 
 // Address: 0x00036820
@@ -258,12 +258,12 @@ int * g_effectRecordIds[25] = {
 };
 
 // Address: 0x001EEB54
-DWORD g_effectRecordIdsSpare_MAYBE[5] = {
+DWORD g_unusedEffectRecordIds[5] = {
 	0xb, 0x13, 0xc, 0xd, 0
 };
 
 // Address: 0x00230DC8
-int g_effectReadState_MAYBE = 0;
+int g_effectReadState = 0;
 
 // Address: 0x00230DD0
 EffectFileState g_effectFileStates[25] = { 0 };

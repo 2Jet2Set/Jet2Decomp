@@ -8,7 +8,7 @@ other.
 #ifndef CANIMATEDSTAGEOBJECT_HPP
 #define CANIMATEDSTAGEOBJECT_HPP
 
-#include "../Actor/CSwingDoors_MAYBE.hpp" // Motion, Progress, StageObjectPlacement, ColliderResult
+#include "../Actor/CSwingDoors.hpp" // Motion, Progress, StageObjectPlacement, ColliderResult
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -34,7 +34,7 @@ struct AnimationSequence {
 
 // The action with vtable 0x001CD7F8
 struct CAnimatedStageObject : CActBase {
-	int                      hitCount_MAYBE;
+	int                      unused_0x44;
 	StageObjectPlacement    placement;     // 0x48
 	AnimationSequence         data;          // 0x70
 	int                      regionHandle;     // handle from CStageRegions::FindRegion
@@ -47,14 +47,14 @@ struct CAnimatedStageObject : CActBase {
 	Motion *     motions[10];   // 0x168
 	float                    frame;         // 0x190, frame of the playing motion
 	int                      anim;          // 0x194, the animation playing
-	int                      lastAnim_MAYBE;
+	int                      unused_0x198;
 	UINT                     fileIndex;     // 0x19C
 	int                      soundHandle;     // last result of PlayObjectSound
 	D3DVECTOR                position;      // 0x1A4
 	int                      angles[3];     // 0x1B0
 	float                    scale[3];      // 0x1BC
 	D3DVECTOR                sphereCenter;
-	D3DVECTOR                homePosition_MAYBE;
+	D3DVECTOR                homePosition;
 	D3DVECTOR                velocity;      // 0x1E0
 	int                      alpha;         // 0x1EC
 	float                    matrix[16];    // 0x1F0

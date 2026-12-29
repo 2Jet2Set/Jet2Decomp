@@ -8,7 +8,7 @@ destructor (0x000B0A00), which VC7 generates with the vtable.
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors_MAYBE)
+// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 void CAnimatedStageObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -32,7 +32,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->models[i] = NULL;
 		this->motions[i] = NULL;
 	}
-	this->lastAnim_MAYBE = -1;
+	this->unused_0x198 = -1;
 	this->anim = 0;
 	if (placement == NULL) {
 		this->SetDelete(this);
@@ -60,7 +60,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->velocity.z = 0.0f;
 		this->state = 0;
 		this->counter = 0;
-		this->hitCount_MAYBE = 0;
+		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		this->frame = 0.0f;
 		for (int i = 0; i < 10; i++) {
@@ -130,9 +130,9 @@ void CAnimatedStageObject::Exec0Default() {
 		this->sphereCenter.x = this->placement.position.x;
 		this->sphereCenter.y = this->placement.position.y;
 		this->sphereCenter.z = this->placement.position.z;
-		this->homePosition_MAYBE.x = this->placement.position.x;
-		this->homePosition_MAYBE.y = this->placement.position.y;
-		this->homePosition_MAYBE.z = this->placement.position.z;
+		this->homePosition.x = this->placement.position.x;
+		this->homePosition.y = this->placement.position.y;
+		this->homePosition.z = this->placement.position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
@@ -160,7 +160,7 @@ void CAnimatedStageObject::Exec0Default() {
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 		this->regionValue = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
 		if (this->data.anims[0].model == 0x86B) {
-			g_lpActMan->m_dwAnimStep_MAYBE = 0x3B3760;
+			g_lpActMan->m_dwAnimFrame = 0x3B3760;
 		}
 		if (this->data.flags & 0x8000000) {
 			this->state = 3;
@@ -262,14 +262,14 @@ void CAnimatedStageObject::Exec1Default() {
 }
 
 // Slots 5 and 6: folded into the identical bodies at 0x000AEE80
-// (CSwingDoors_MAYBE) and 0x000AE660 (CClothStageObject)
+// (CSwingDoors) and 0x000AE660 (CClothStageObject)
 inline void CAnimatedStageObject::Exec1Event() {
 	this->Exec1Default();
 }
 
 inline void CAnimatedStageObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

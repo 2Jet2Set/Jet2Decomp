@@ -16,7 +16,7 @@ struct CMissionMap : CDrawBase {
     int angles[3];                  // 0x144, from g_stageCameraAngles in 16-bit angles
     D3DVECTOR offset;               // 0x150, (-32, 24, 42)
     int state;                      // 0x15C, set to 2 by SetState
-    DWORD spare_MAYBE;
+    DWORD unused_0x160;
     DWORD stageId;                  // 0x164, constructor argument 4
     DWORD file;                     // 0x168, high word of stageId
     UINT stageNumber;               // 0x16C

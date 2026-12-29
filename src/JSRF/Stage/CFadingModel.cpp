@@ -143,14 +143,14 @@ inline void CFadingModel::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // A particle at the position that moves along the direction (turned a
 // quarter either way by the parity of the position).
-CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading_MAYBE)
+CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading)
 	: CActBase(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 	this->model = file->models[4];
 	this->position = *position;
-	this->tilt_MAYBE = 0;
-	this->spin_MAYBE = 0;
-	this->heading_MAYBE = heading_MAYBE;
+	this->tilt = 0;
+	this->spin = 0;
+	this->heading = heading;
 	this->speed = 0.46296296f;
 	this->gravity = 0.8333333f;
 	this->life = 1.0f;
@@ -196,9 +196,9 @@ void CBouncingParticle::Exec0Default() {
 void CBouncingParticle::DrawListDefault(unsigned phase) {
 	if (this->life > 0.0f) {
 		SetTranslateTransformedCoord(&this->position.x);
-		RotateY(this->heading_MAYBE);
-		RotateY(this->spin_MAYBE);
-		RotateY(this->tilt_MAYBE);
+		RotateY(this->heading);
+		RotateY(this->spin);
+		RotateY(this->tilt);
 		switch (phase) {
 		case 8:
 			this->model->alphaOverride = this->life;
@@ -260,10 +260,10 @@ void SpawnFadingModel(UINT kind) {
 
 // Address: 0x000C4BE0
 // Status: matching
-void SpawnParticle(int kind, D3DVECTOR * position, D3DVECTOR * direction, int heading_MAYBE) {
+void SpawnParticle(int kind, D3DVECTOR * position, D3DVECTOR * direction, int heading) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (kind == 0) {
-		new CBouncingParticle(mission, (eACTID)-1, (eACTFLAG)0x100, position, direction, heading_MAYBE);
+		new CBouncingParticle(mission, (eACTID)-1, (eACTFLAG)0x100, position, direction, heading);
 	}
 }
 

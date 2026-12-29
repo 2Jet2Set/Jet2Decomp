@@ -21,8 +21,8 @@ CVersusMenu::CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	new CVersusTagSelect(this, eACTID_VERSUSTAGSELECT, (eACTFLAG)0x200);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
-	part.diffuseVertexData2 = 0xFFFFFF;
-	part.diffuseVertexData1 = 0xFFFFFF;
+	part.shadowColour2 = 0xFFFFFF;
+	part.shadowColour1 = 0xFFFFFF;
 	part.lightDirection1.x = 0.0f;
 	part.lightDirection1.y = 0.0f;
 	part.lightDirection1.z = 1.0f;

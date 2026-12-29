@@ -22,7 +22,7 @@ struct GraffitiVertex {
 	float    x;
 	float    y;
 	D3DCOLOR colour;
-	DWORD    specular_MAYBE; // 0x0C, the layout of TextVertex; 0, or -1 on some colour picker quads
+	DWORD    specular;       // 0x0C, the layout of TextVertex; 0, or -1 on some colour picker quads
 	float    u;
 	float    v;
 };

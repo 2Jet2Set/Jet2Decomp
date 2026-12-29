@@ -106,10 +106,10 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->receiver = eACTID_NOTINDEXED;
 	this->flags = 0x11;
 	this->params = &g_ballParams;
-	this->hitCount_MAYBE = 0;
-	this->lastPlayerId_MAYBE = -1;
+	this->hitCount = 0;
+	this->lastPlayerId = -1;
 	this->model = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0xF);
-	this->shadowModel_MAYBE = (Progress *)FileGet(eFILETYPE_MISC, 0, 3, 0);
+	this->shadowModel = (Progress *)FileGet(eFILETYPE_MISC, 0, 3, 0);
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
 	this->movementQuery.mask = 0xFFFF;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_ballCollider);
@@ -220,7 +220,7 @@ void CBall::DrawListDefault(unsigned phase) {
 			RotateY(this->yaw);
 			RotateX(this->pitch);
 			this->model->Animate(0, 0);
-			this->shadowModel_MAYBE->DrawAt(this->model);
+			this->shadowModel->DrawAt(this->model);
 			break;
 		}
 	}
@@ -258,7 +258,7 @@ void CBall::UpdateColliderQuery() {
 // Address: 0x000856D0
 // Status: matching
 void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
-	BOOL plainSurface_MAYBE = TRUE;
+	BOOL canRest = TRUE;
 	D3DVECTOR up;
 	D3DVECTOR normal;
 	D3DVECTOR velocity;
@@ -271,7 +271,7 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 		vAddProd(&this->position, &hit->normal, 3.6f);
 		normal = hit->normal;
 		if (hit->flags & 0x200) {
-			plainSurface_MAYBE = FALSE;
+			canRest = FALSE;
 			if (vDot(&up, &normal) >= 0.999f) {
 				normal.x = g_fRng.get() * 0.1f + normal.x;
 				normal.z = g_fRng.get() * 0.1f + normal.z;
@@ -284,7 +284,7 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 		vAddProd(&this->position, &hit->tri.normal, 3.6f);
 		normal = hit->tri.normal;
 		if (hit->tri.flags & 0x200) {
-			plainSurface_MAYBE = FALSE;
+			canRest = FALSE;
 			if (vDot(&up, &normal) >= 0.999f) {
 				normal.x = g_fRng.get() * 0.1f + normal.x;
 				normal.z = g_fRng.get() * 0.1f + normal.z;
@@ -298,7 +298,7 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 	velocity.y = this->speedY;
 	velocity.z = velocity.z * this->speed;
 	float speed = vNormalizedEx(&velocity, &velocity) * this->params->bounceFactor;
-	if (speed < 0.46296296f && (!plainSurface_MAYBE || vDot(&up, &normal) < 0.7f)) {
+	if (speed < 0.46296296f && (!canRest || vDot(&up, &normal) < 0.7f)) {
 		speed = 0.46296296f;
 	}
 	this->moveDirection.x = velocity.x;

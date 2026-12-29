@@ -2,7 +2,7 @@
 CClearScreen, 0x00072990-0x000729B0.
 */
 
-#include "../Menu/CEndingScene_MAYBE.hpp"
+#include "../Menu/CEndingScene.hpp"
 #include "PadHost.hpp"
 
 

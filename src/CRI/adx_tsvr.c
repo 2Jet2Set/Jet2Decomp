@@ -122,7 +122,7 @@ extern void ADXT_Stop(ADXT adxt);
 // Loop-footer handling: finds the next info code after the ADX footer and splits the stream chunks there.
 // The stat check returns early on failure: with an if/else ending the function, the
 // lnkflg == 0 jump is threaded to the middle epilogue instead of the final one.
-void adxt_nlp_trap_entry_MAYBE(ADXT adxt)
+void adxt_nlp_trap_entry(ADXT adxt)
 {
 	ADXSJD sjd = adxt->sjd;
 	SJ sji = adxt->sji;
@@ -226,7 +226,7 @@ void adxt_stat_decinfo(ADXT adxt)
 		ADXSJD_SetTrapNumSmpl(sjd, ADXSJD_GetTotalNumSmpl(sjd));
 		ADXSJD_SetTrapDtLen(sjd, 0);
 		ADXSJD_SetTrapCnt(sjd, 0);
-		ADXSJD_EntryTrapFunc(sjd, (void (*)(void *))adxt_nlp_trap_entry_MAYBE, adxt);
+		ADXSJD_EntryTrapFunc(sjd, (void (*)(void *))adxt_nlp_trap_entry, adxt);
 	}
 	x = ADXSJD_GetSfreq(sjd);
 	y = ADXSJD_GetNumChan(sjd);

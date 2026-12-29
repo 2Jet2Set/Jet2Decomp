@@ -7,13 +7,13 @@ The object after PlayerStateTables: the order the compiler emits PlayerStateTabl
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Starts the rumble pattern 0 of the controller of the player (called by dealDamage_MAYBE).
+// Starts the rumble pattern 0 of the controller of the player (called by DealDamage).
 // Address: 0x000A1C20
 // Status: matching
 void CPlayer::RumbleHit() {
 	CPlayerInput * state = (CPlayerInput *)getParentAction();
 	if (state->controller != -1) {
-		g_rumble.Start(someControllerMapping[state->controller], 0, NULL);
+		g_rumble.Start(g_padIndices[state->controller], 0, NULL);
 	}
 }
 

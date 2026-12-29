@@ -19,7 +19,7 @@ struct CVersusCamera : CDrawBase {
 
 	CVersusCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x001374F0, size 0xB0
 	virtual ~CVersusCamera();                                             // 0x00137390, scalar deleting destructor 0x00137550
-	virtual void DrawListDefault(unsigned drawPass_MAYBE);                  // 0x001373A0
+	virtual void DrawListDefault(unsigned drawPass);                        // 0x001373A0
 	void ResetView();
 };
 

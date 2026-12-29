@@ -1,14 +1,14 @@
 /* JSRF Decompilation: JSRF/Actor/CArmKaijin.hpp
 Declarations for the object at 0x000D1440 (see CArmKaijin.cpp): the
 component CArmKaijin (vtable 0x001CE450, 0x1000 bytes) of a mission object
-that walks, falls and bounces on the stage with a trail of points, derived from
-the abstract base CMissionComponent_MAYBE.
+that walks, falls and bounces on the stage with an arm of points, derived from
+the abstract base CMissionComponent.
 */
 
 #ifndef CARMKAIJIN_HPP
 #define CARMKAIJIN_HPP
 
-#include "CRouteWalker.hpp" // CMissionComponent_MAYBE, CFlock, CMissionGeometry, vAddProd
+#include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CMissionGeometry, vAddProd
 #include "CPointWalker.hpp" // WalkPoint
 #include "CPathEnemy.hpp" // Progress, PoseTreeAtTime, PoseTreeBlend, g_missionPlayer, g_missionGeometry
 #include "../Effect/CMotionTrail.hpp" // EnemyFile, vInverse
@@ -29,16 +29,16 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position);
 
 // The factory: makes the component of a mission object (0x000D39C0)
 struct MissionRecord;
-void __cdecl MakeArmKaijin(CFlock * object, MissionRecord * record);
+void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
 
 // The states of the component, the index into g_armKaijinStates. A and B are the two
 // sides that ReactToBodyHit knocks the component over to (the sign of the cross
 // product of the hit direction); WAIT_KNOCKED_DOWN_A and WAIT_THROWN share a function.
 enum {
-	STATE_0, STATE_ADVANCE_STAGE, STATE_WAIT_FOR_TURN, STATE_START_TRAIL, STATE_EXTEND_TRAIL, STATE_5,
-	STATE_RETRACT_TRAIL, STATE_RETURN_TO_WALK, STATE_WALK_TRAIL, STATE_FALL, STATE_WAIT_FOR_MOTION_END,
-	STATE_TOGGLE_ANIMATION, STATE_WAIT_FOR_FACING, STATE_START_TRAIL_AT_PLAYER, STATE_EXTEND_TRAIL_TO_PLAYER,
-	STATE_WAIT_FOR_COUNTER, STATE_RETRACT_TRAIL_SLOWLY, STATE_RETRACT_CLOSED_TRAIL, STATE_RETURN_TO_STAGE,
+	STATE_PLACE_AT_START, STATE_ADVANCE_STAGE, STATE_WAIT_FOR_TURN, STATE_START_ARM, STATE_EXTEND_ARM, STATE_FOLLOW_ARM,
+	STATE_RETRACT_ARM, STATE_RETURN_TO_WALK, STATE_WALK_ARM, STATE_FALL, STATE_WAIT_FOR_MOTION_END,
+	STATE_SWAP_ARMS, STATE_WAIT_FOR_FACING, STATE_START_ARM_AT_PLAYER, STATE_EXTEND_ARM_TO_PLAYER,
+	STATE_HOLD_ARM, STATE_RETRACT_ARM_SLOWLY, STATE_RETRACT_CLOSED_ARM, STATE_RETURN_TO_STAGE,
 	STATE_RECOVER_B, STATE_RECOVER_A, STATE_KNOCKED_DOWN_A, STATE_WAIT_KNOCKED_DOWN_A, STATE_KNOCKED_DOWN_B,
 	STATE_WAIT_KNOCKED_DOWN_B, STATE_THROWN_UP, STATE_WAIT_THROWN, STATE_FADE_OUT
 };
@@ -46,17 +46,17 @@ enum {
 // The animation states (the field at 0xF30), the index into g_motionStates,
 // named by the state that sets them.
 enum {
-	MOTION_WALK, MOTION_RESTART_WALK, MOTION_BEFORE_TRAIL, MOTION_EXTEND_TRAIL, MOTION_ON_TRAIL,
-	MOTION_TRAIL_END, MOTION_FALL, MOTION_CHOSEN_ONCE, MOTION_CHOSEN_LOOP, MOTION_BEFORE_TRAIL_AT_PLAYER,
-	MOTION_EXTEND_TRAIL_TO_PLAYER, MOTION_HOLD_TRAIL, MOTION_RETRACT_TRAIL, MOTION_RETRACTED, MOTION_RECOVER_B,
+	MOTION_WALK, MOTION_RESTART_WALK, MOTION_BEFORE_ARM, MOTION_EXTEND_ARM, MOTION_ON_ARM,
+	MOTION_ARM_END, MOTION_FALL, MOTION_CHOSEN_ONCE, MOTION_CHOSEN_LOOP, MOTION_BEFORE_ARM_AT_PLAYER,
+	MOTION_EXTEND_ARM_TO_PLAYER, MOTION_HOLD_ARM, MOTION_RETRACT_ARM, MOTION_RETRACTED, MOTION_RECOVER_B,
 	MOTION_RECOVER_A, MOTION_KNOCKED_DOWN_A, MOTION_LYING_A, MOTION_KNOCKED_DOWN_B, MOTION_LYING_B,
 	MOTION_THROWN_UP, MOTION_LYING_THROWN, MOTION_SPRAYED, MOTION_HOLD_LAST_FRAME
 };
 
 // The component (0x1000 bytes). The state functions are the virtual and the
 // non-virtual methods that g_armKaijinStates lists by state number.
-struct CArmKaijin : CMissionComponent_MAYBE {
-	CFlock *        owner;         // 0x04
+struct CArmKaijin : CMissionComponent {
+	CMissionObject *        owner; // 0x04
 	int                   state;         // 0x08
 	BYTE                  pad_0x0C[4];
 	int                   counter;       // 0x10
@@ -76,23 +76,23 @@ struct CArmKaijin : CMissionComponent_MAYBE {
 	UINT                  blinkCount;           // 0x74, steps of the blinking before the owner is deleted (FadeOut)
 	float                 blink;                // 0x78, scale of the model while it blinks
 	float                 fade;                 // 0x7C, the scale that blinking falls to
-	int                   trailBone;            // 0x80, the bone that the trail comes out of (0xE or 0x12)
-	UINT                  stage;                // 0x84, 0 to 3: the turns of the trail since the walker came out
-	int                   surface;              // 0x88, what the trail stopped on: 0 floor, 1 wall, 2 ceiling
-	int                   facingTime;           // 0x8C, the frames the trail stays out before it is drawn back
-	D3DVECTOR             points[300];          // 0x90, the points of the trail; count of them are in use
-	D3DVECTOR             endDirection;         // 0xEA0, direction of the end of the trail
-	D3DVECTOR             startDirection;       // 0xEAC, direction of the start of the trail
+	int                   armBone;              // 0x80, the bone that the arm comes out of (0xE or 0x12)
+	UINT                  stage;                // 0x84, 0 to 3: the turns of the arm since the walker came out
+	int                   surface;              // 0x88, what the arm stopped on: 0 floor, 1 wall, 2 ceiling
+	int                   facingTime;           // 0x8C, the frames the arm stays out before it is drawn back
+	D3DVECTOR             points[300];          // 0x90, the points of the arm; count of them are in use
+	D3DVECTOR             endDirection;         // 0xEA0, direction of the end of the arm
+	D3DVECTOR             startDirection;       // 0xEAC, direction of the start of the arm
 	int                   count;         // 0xEB8
-	int                   walkIndex;            // 0xEBC, the point of the trail that the walker stands at
-	int                   walkEnd;              // 0xEC0, the point the walk along the trail ends at
+	int                   walkIndex;            // 0xEBC, the point of the arm that the walker stands at
+	int                   walkEnd;              // 0xEC0, the point the walk along the arm ends at
 	MGLROTATE             rotation;      // 0xEC4
-	D3DVECTOR             hitPoint;             // 0xED4, where the end of the trail hit the stage
-	float                 extendSpeed_MAYBE; // 0xEE0, ramps up while the trail is extended
+	D3DVECTOR             hitPoint;             // 0xED4, where the end of the arm hit the stage
+	float                 extendSpeed;       // 0xEE0, ramps up while the arm is extended
 	int                   handles[4];    // 0xEE4
 	Progress * *          models;        // 0xEF4
-	Progress *            extraModel;    // 0xEF8, a model (FileGet type 0xB, 0x12)
-	int                   layerIndex_MAYBE; // 0xEFC, index of the model drawn with the model
+	Progress *            shadowModel;   // 0xEF8, a model (FileGet type 0xB, 0x12)
+	int                   layerIndex;       // 0xEFC, index of the model drawn with the model
 	Motion * *             animations;    // 0xF00
 	Motion *               animation;     // 0xF04
 	Motion *               blend;         // 0xF08
@@ -116,52 +116,52 @@ struct CArmKaijin : CMissionComponent_MAYBE {
 	int                   rail;                 // 0xFE4, the collision object made by MakeRail
 	UINT                  tag;           // 0xFE8
 	float                 tagFraction;   // 0xFEC, how far the tag is sprayed (UpdateTag)
-	float                 tagFrame_MAYBE; // 0xFF0, frame of the tag (UpdateTag)
+	float                 tagOffset;      // 0xFF0, frame of the tag (UpdateTag)
 	int                   pointId;              // 0xFF4, the point registered with g_pointRegistry
 	int                   pointReleasePending;  // 0xFF8, 1 asks the draw to release the point
 	int                   handle;        // 0xFFC
 
-	CArmKaijin(CFlock * owner);                         // 0x000D27F0
+	CArmKaijin(CMissionObject * owner);                 // 0x000D27F0
 	virtual ~CArmKaijin();                                    // 0x000D2AA0, scalar deleting destructor 0x000D3A40
 	virtual void Update();                                    // 0x000D2B90
-	virtual void LateUpdate_MAYBE();                                    // 0x000D2C50
+	virtual void LateUpdate();                                          // 0x000D2C50
 	virtual void Draw(unsigned phase);                    // 0x000D2D80
-	virtual void DrawEvent_MAYBE(unsigned phase);                    // 0x000D3040
+	virtual void DrawFreezeCam(unsigned phase);                      // 0x000D3040
 
-	void State0();
+	void PlaceAtStart();
 	void Fall();
 	void WaitForMotionEnd();
-	void ToggleAnimation();
+	void SwapArms();
 	void FadeOut();
 	void QueryCollisions();
 	void ResolveCollisions();
 	BOOL TurnTo(D3DVECTOR * target, int step);
 	BOOL TurnToward(D3DVECTOR * target, int step, int limit);
-	BOOL IsTrailClosed();
-	void DrawTrail();
+	BOOL IsArmClosed();
+	void DrawArm();
 	void CreateEffects();
 	void DeleteEffects();
-	void State5();
+	void FollowArm();
 	void ReactToBodyHit();
-	int  AddTrailPoint(D3DVECTOR * target, int unused);
-	void ShortenTrail(UINT count);
+	int  AddArmPoint(D3DVECTOR * target, int unused);
+	void ShortenArm(UINT count);
 
 	// The states that g_armKaijinStates lists after the scalar deleting destructor
 	// (0x000D3A60 ... 0x000D4440, this object) and the
 	// animation 0x000D5170 (the next object)
 	void AdvanceStage();
 	void WaitForTurn();
-	void StartTrail();
-	void ExtendTrail();
-	void RetractTrail();
+	void StartArm();
+	void ExtendArm();
+	void RetractArm();
 	void ReturnToWalk();
-	void WalkTrail();
+	void WalkArm();
 	void WaitForFacing();
-	void StartTrailAtPlayer();
-	void ExtendTrailToPlayer();
-	void WaitForCounter();
-	void RetractTrailSlowly();
-	void RetractClosedTrail();
+	void StartArmAtPlayer();
+	void ExtendArmToPlayer();
+	void HoldArm();
+	void RetractArmSlowly();
+	void RetractClosedArm();
 	void ReturnToStage();
 	void RecoverB();
 	void RecoverA();
@@ -175,7 +175,7 @@ struct CArmKaijin : CMissionComponent_MAYBE {
 	void LoopWithBlend();
 	void StartLoop();
 	void PlayLooping();
-	void LoopOnTrail();
+	void LoopOnArm();
 	void PlayOnce();
 	void PlayFall();
 	void PlayChosenOnce();

@@ -27,15 +27,15 @@ CFramedTransmission::CFramedTransmission(CActBase * lpParent, eACTID ActID, eACT
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 	this->state = 0;
-	this->character = someCharIdMapping[characterIndex];
+	this->character = g_playerCharIds[characterIndex];
 	this->secondRow = secondRow;
 	this->sprite = NULL;
 	g_transmissionTable = rows;
 	this->field = rows[this->row].field;
 	this->count = 0;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->text = NULL;
 	float w = 0.0f;
 	if (rows[this->row].text != NULL) {
@@ -100,7 +100,7 @@ void CFramedTransmission::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			IdentityMatrix();
 			SetTranslateTransformedCoord(&this->position.x);
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;
@@ -343,7 +343,7 @@ void CFramedTransmission::Exec0Default() {
 		int index = this->nextIndex;
 		this->row = index;
 		this->field = this->nextField;
-		this->character = someCharIdMapping[this->nextCharacter];
+		this->character = g_playerCharIds[this->nextCharacter];
 		this->secondRow = this->nextSecondRow;
 		this->text = NULL;
 		float w = 0.0f;

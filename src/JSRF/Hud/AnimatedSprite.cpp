@@ -50,9 +50,9 @@ void CAnimatedSprite::Exec0Default() {
 // Draws the sprite at the point that g_CarriedBall gives (pass 0 only), lit
 // from the front.
 void CAnimatedSprite::DrawListDefault(unsigned phase) {
-	if (g_CarriedBall.GetFirstDWORDMember() != 0 && phase == 0) {
+	if (g_CarriedBall.IsActive() != 0 && phase == 0) {
 		if (g_CarriedBall.GetPosition(&this->position) && this->sprite != NULL) {
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;

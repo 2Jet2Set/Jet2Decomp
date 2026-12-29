@@ -24,11 +24,11 @@ destructor 0x000FA440 (slot 0) and Exec0Default 0x000FA460 (slot 1).
 // The message is a copy made with the strlen and strcpy intrinsics; hand-written
 // loops form the end of the string from the argument register (lea edx, [edi+1]).
 // Parameters 4 and 5 are the creator's integers (the box answers through them).
-CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT colour_MAYBE, char * message, int inGarage)
+CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->done = answer;
 	this->choice = choice;
-	this->colour_MAYBE = colour_MAYBE;
+	this->unusedArgument = unusedArgument;
 	this->firstChoice = NULL;
 	this->secondChoice = NULL;
 	this->frame = NULL;
@@ -41,11 +41,11 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 		strcpy(this->message, whichIsChosen[g_Language.Get()]);
 	}
 	this->alpha = 0.0f;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x80 = 0;
 	*this->done = 0;
 	*this->choice = 1;
 	for (int i = 0; i < 10; i++) {
@@ -301,16 +301,16 @@ void CChoiceBox::ReadChoiceAnyPad() {
 // Input of the box for the active controller (the same as ReadChoiceAnyPad over the four pads, which
 // the mission action chooses when it flags a multi-pad session).
 void CChoiceBox::ReadChoiceInput() {
-	if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
-		if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
-			if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (!(g_activeControllerInput.pressedButtonMask & 5)) {
+		if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
+			if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 				(*this->choice)--;
 				if (*this->choice < 0) {
 					*this->choice = 1;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+			if (g_activeControllerInput.heldButtonMask & 0x4000) {
 				this->repeats[3].count++;
 				if (this->repeats[3].count > this->repeats[3].delay) {
 					(*this->choice)--;
@@ -328,7 +328,7 @@ void CChoiceBox::ReadChoiceInput() {
 				this->repeats[3].count = 0;
 				this->repeats[3].delay = 15;
 			}
-			if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+			if (g_activeControllerInput.lStickX <= -0.5f) {
 				if (this->repeats[7].count == -1) {
 					this->repeats[7].count = 0;
 					(*this->choice)--;
@@ -355,14 +355,14 @@ void CChoiceBox::ReadChoiceInput() {
 				this->repeats[7].count = -1;
 				this->repeats[7].delay = 15;
 			}
-			if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+			if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 				(*this->choice)++;
 				if (*this->choice >= 2) {
 					*this->choice = 0;
 				}
 				playSound(eSFXFILE_SYS, 8, NULL);
 			}
-			if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+			if (g_activeControllerInput.heldButtonMask & 0x8000) {
 				this->repeats[2].count++;
 				if (this->repeats[2].count > this->repeats[2].delay) {
 					(*this->choice)++;
@@ -380,7 +380,7 @@ void CChoiceBox::ReadChoiceInput() {
 				this->repeats[2].count = 0;
 				this->repeats[2].delay = 15;
 			}
-			if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+			if (g_activeControllerInput.lStickX >= 0.5f) {
 				if (this->repeats[6].count == -1) {
 					this->repeats[6].count = 0;
 					(*this->choice)++;
@@ -431,8 +431,8 @@ BOOL CChoiceBox::ShowMissingPad() {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
 		if (((CMission *)mission)->layout->multipleControllers == 0) {
-			if (g_inputs[g_activeController_MAYBE].connected == 0) {
-				showReconnectNMessage(g_activeController_MAYBE);
+			if (g_inputs[g_activeController].connected == 0) {
+				showReconnectNMessage(g_activeController);
 				this->state = 2;
 				return TRUE;
 			}

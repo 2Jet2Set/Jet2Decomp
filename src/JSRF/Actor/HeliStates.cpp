@@ -13,7 +13,7 @@ extern HeliState g_heliStates[13];
 // Status: matching
 // Runs the state of the mode (the machine starts the attack when the player is
 // in front of it), then the animation, the collider, the tag and the sounds.
-void CHeli::Animate_MAYBE() {
+void CHeli::UpdatePose() {
 	if (this->state == 4 && this->mode == 0) {
 		D3DVECTOR offset;
 		vDiff(&offset, &this->owner->position, &g_missionPlayer->playerPosition);
@@ -56,32 +56,32 @@ void CHeli::Animate_MAYBE() {
 	}
 	PopMatrix();
 	if (this->state != 3) {
-		if (this->owner->IsSoundHandlePlaying(this->effectsB[1])) {
-			this->owner->StopSoundHandle(&this->effectsB[1]);
+		if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
+			this->owner->StopSoundHandle(&this->engineSounds[1]);
 		}
-		if (!this->owner->IsSoundHandlePlaying(this->effectsB[0])) {
-			this->effectsB[0] = this->owner->RunCallback(0x24, &this->owner->position);
+		if (!this->owner->IsSoundHandlePlaying(this->engineSounds[0])) {
+			this->engineSounds[0] = this->owner->RunCallback(0x24, &this->owner->position);
 		} else {
-			this->owner->PlaySoundAt(this->effectsB[0], &this->owner->position);
+			this->owner->PlaySoundAt(this->engineSounds[0], &this->owner->position);
 		}
 		return;
 	}
-	if (this->owner->IsSoundHandlePlaying(this->effectsB[0])) {
-		this->owner->StopSoundHandle(&this->effectsB[0]);
+	if (this->owner->IsSoundHandlePlaying(this->engineSounds[0])) {
+		this->owner->StopSoundHandle(&this->engineSounds[0]);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->effectsB[1])) {
-		this->owner->PlaySoundAt(this->effectsB[1], &this->owner->position);
+	if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
+		this->owner->PlaySoundAt(this->engineSounds[1], &this->owner->position);
 	} else {
-		this->effectsB[1] = this->owner->RunCallback(0x23, &this->owner->position);
+		this->engineSounds[1] = this->owner->RunCallback(0x23, &this->owner->position);
 	}
 }
 
 // Address: 0x000E16F0
 // Status: matching
 // Catches the tag once it is hit, and moves the point of the object.
-void CHeli::Settle_MAYBE() {
+void CHeli::UpdateContacts() {
 	if (!(this->owner->flags & 0x4000000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->modelSize_MAYBE, &this->modelRange_MAYBE)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x4000000;
 			this->owner->GiveBackCount(1);
 			this->pointHeld = 1;
@@ -98,7 +98,7 @@ void CHeli::Settle_MAYBE() {
 // Status: matching
 // State 1: when the object has turned to the point, it starts the animation
 // of the point (state 3).
-void CHeli::State2() {
+void CHeli::Patrol() {
 	if (this->TurnToStartHeading()) {
 		this->pointAnimation = this->animations->entries[this->nearest + this->pointIndex * 2];
 		this->animationFrame = 0.0f;
@@ -111,7 +111,7 @@ void CHeli::State2() {
 // Status: matching
 // State 4: turns toward the player; state 2 once the player is within the
 // range at the other end of the animation of the point.
-void CHeli::State4() {
+void CHeli::HoverAtPoint() {
 	if (!(this->owner->flags & 0x4000000)) {
 		int angles[3];
 		angles[0] = 0;
@@ -123,7 +123,7 @@ void CHeli::State4() {
 		this->owner->angles.y = angles[1];
 		this->owner->angles.x = g_missionGeometry->MoveAngleTowards(this->owner->angles.x, 0, this->params->turnStep);
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);
-		this->TurnHeadToPlayer();
+		this->AimGunAtPlayer();
 		if (this->owner->playerDistance > this->record->playerRange && this->IsPlayerNearOtherEnd()) {
 			this->state = 2;
 			this->counter = 0;
@@ -136,7 +136,7 @@ void CHeli::State4() {
 // Address: 0x000E18D0
 // Status: matching
 // State 5: turns toward the player.
-void CHeli::State5() {
+void CHeli::HoverInPlace() {
 	if (!(this->owner->flags & 0x4000000)) {
 		int angles[3];
 		angles[0] = 0;
@@ -148,7 +148,7 @@ void CHeli::State5() {
 		this->owner->angles.y = angles[1];
 		this->owner->angles.x = g_missionGeometry->MoveAngleTowards(this->owner->angles.x, 0, this->params->turnStep);
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);
-		this->TurnHeadToPlayer();
+		this->AimGunAtPlayer();
 	} else {
 		this->state = 6;
 	}

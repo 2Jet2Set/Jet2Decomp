@@ -20,9 +20,9 @@ CTargetSprite::CTargetSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->getParentAction();
 	memset(this->files, 0, sizeof(this->files));
 	this->animation = NULL;
-	this->secondOffset_MAYBE.x = 0.0f;
-	this->secondOffset_MAYBE.y = 0.0f;
-	this->secondOffset_MAYBE.z = 0.0f;
+	this->unused_0x68.x = 0.0f;
+	this->unused_0x68.y = 0.0f;
+	this->unused_0x68.z = 0.0f;
 	this->offset.x = -32.0f;
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
@@ -34,7 +34,7 @@ CTargetSprite::CTargetSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		}
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2C);
-	this->quadSlot_MAYBE = 0;
+	this->unused_0x44 = 0;
 	this->player = 0;
 }
 
@@ -46,7 +46,7 @@ CTargetSprite::CTargetSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // Status: matching
 // Frame 0x14: the 0xFFB40000 tint is a second dword of the `material` array, stored between the
 // two CMGameGL calls. `material` is declared at function scope: declared in the `front` block,
-// the second +0x1B8 call loads parent->lastTagD0_MAYBE before g_pMGameGLInterface and the tint store.
+// the second +0x1B8 call loads parent->lastTagKind before g_pMGameGLInterface and the tint store.
 // Passes 0, 3, 5 and 8 draw the model at the projected camera target when the owner
 // shows it (bit 0x200 of its word at 0x16AC) and the target is in front of the camera;
 // passes 2 and 7 sort the action in front.
@@ -82,15 +82,15 @@ void CTargetSprite::DrawListDefault(unsigned phase) {
 					this->PlaceSprite(position);
 					position[2] = 0.0f;
 					SetTranslateTransformedCoord(position);
-					float ratio = 1.0f - parent->lastTagStamina_MAYBE / parent->lastTagStaminaMax_MAYBE;
+					float ratio = 1.0f - parent->lastTagStamina / parent->lastTagStaminaMax;
 					if (ratio >= 0.7f) {
-						g_pMGameGLInterface->GetMaterialPart(this->files[parent->lastTagD0_MAYBE]->secondMesh->parts[0].texture, 1, &material[0]);
+						g_pMGameGLInterface->GetMaterialPart(this->files[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, &material[0]);
 						material[1] = 0xFFB40000;
-						g_pMGameGLInterface->SetMaterialPart(this->files[parent->lastTagD0_MAYBE]->secondMesh->parts[0].texture, 1, material[1]);
+						g_pMGameGLInterface->SetMaterialPart(this->files[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, material[1]);
 					}
-					this->files[parent->lastTagD0_MAYBE]->Draw(this->animation, ratio);
+					this->files[parent->lastTagKind]->Draw(this->animation, ratio);
 					if (ratio >= 0.7f) {
-						g_pMGameGLInterface->SetMaterialPart(this->files[parent->lastTagD0_MAYBE]->secondMesh->parts[0].texture, 1, material[0]);
+						g_pMGameGLInterface->SetMaterialPart(this->files[parent->lastTagKind]->wholeMesh->parts[0].texture, 1, material[0]);
 					}
 					PopMatrix();
 					g_pMGameGLInterface->SetDepthBias(0.0f);

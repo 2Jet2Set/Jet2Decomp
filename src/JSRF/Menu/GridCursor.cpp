@@ -19,7 +19,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->cell = cellIndex;
 	this->active = active;
 	this->slot = playerIndex;
-	this->padLent_MAYBE = 0;
+	this->padLent = 0;
 	this->target = -1;
 	this->picked = 0;
 	this->state = 0;
@@ -28,13 +28,13 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	} else {
 		this->marker = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 3);
 	}
-	this->cellHighlight = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 2);
+	this->characterPicture = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 2);
 	this->pickedFrame = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 11);
-	this->groupBar = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 1);
+	this->statBar = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 1);
 	this->cellPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 1);
 	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
-	this->groupPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 3);
-	this->groupScales = (float *)FileGet(eFILETYPE_GARAGE, 1, 4, 4);
+	this->statPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 3);
+	this->statValues = (float *)FileGet(eFILETYPE_GARAGE, 1, 4, 4);
 	this->repeat = 0;
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
@@ -50,7 +50,7 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Leaves when the versus menu is not in state 2, and while the player has a pad runs the button
 // handlers (state 1; states 0 and 4 only start).
 void CGridCursor::Exec0Default() {
-	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (versus->ShownPage() != 2 && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -103,7 +103,7 @@ BOOL CGridCursor::ReadPad() {
 		return FALSE;
 	}
 	this->buttons = 0;
-	if (this->padLent_MAYBE == 0) {
+	if (this->padLent == 0) {
 		if ((g_inputs[this->slot].pressedButtonMask & 1) || (g_inputs[this->slot].pressedButtonMask & 4)) {
 			this->buttons = 5;
 		}
@@ -158,7 +158,7 @@ void CGridCursor::TakeOverPad(int padSlot, int targetCell) {
 	this->active = TRUE;
 	CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 	if (targetCell == -1) {
-		this->padLent_MAYBE = FALSE;
+		this->padLent = FALSE;
 		this->picked = FALSE;
 		menu->SetPlayerPick(this->player, this->cell, 0);
 		this->state = 4;
@@ -190,11 +190,11 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			SetTranslateTransformedCoord(&this->playerPositions[this->player].x);
 			menu->GetCellTexMatrix(this->cell, source.values);
-			if (this->cellHighlight != NULL) {
-				this->cellHighlight->entryList->SetTextureTransformKind(0, 7);
-				this->cellHighlight->entryList->SetTextureTransform(0, source.values);
-				this->cellHighlight->Draw(NULL, 0.0f);
-				this->cellHighlight->entryList->ResetTextureTransform(0);
+			if (this->characterPicture != NULL) {
+				this->characterPicture->entryList->SetTextureTransformKind(0, 7);
+				this->characterPicture->entryList->SetTextureTransform(0, source.values);
+				this->characterPicture->Draw(NULL, 0.0f);
+				this->characterPicture->entryList->ResetTextureTransform(0);
 			}
 			if (this->pickedFrame != NULL && this->picked != 0) {
 				this->pickedFrame->Draw(NULL, 0.0f);
@@ -215,14 +215,14 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 			}
 			PopMatrix();
 		}
-		if (this->groupBar != NULL) {
+		if (this->statBar != NULL) {
 			for (UINT i = 0; i < 7; i++) {
 				PushMatrix();
-				SetTranslateTransformedCoord(&this->groupPositions[this->player * 7 + i].x);
+				SetTranslateTransformedCoord(&this->statPositions[this->player * 7 + i].x);
 				if (this->active != 0 && menu->cells[this->cell].unlocked != 0) {
-					ScaleX(1.0f - this->groupScales[menu->GetCellId(this->cell) * 7 + i]);
+					ScaleX(1.0f - this->statValues[menu->GetCellId(this->cell) * 7 + i]);
 				}
-				this->groupBar->Draw(NULL, 0.0f);
+				this->statBar->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
 		}
@@ -272,7 +272,7 @@ void CGridCursor::ConfirmCell() {
 				if (menu->FindUnreadyPlayer(&index)) {
 					CGridCursor * other = (CGridCursor *)g_lpActMan->GetAction(menu->cursorIds[index]);
 					other->TakeOverPad(this->slot, this->player);
-					this->padLent_MAYBE = TRUE;
+					this->padLent = TRUE;
 				}
 			}
 			playSound(eSFXFILE_SE_GRG, menu->GetCellSound(this->cell), NULL);
@@ -303,7 +303,7 @@ void CGridCursor::CancelSelection() {
 	other->slot = this->slot;
 	other->active = TRUE;
 	CCharacterGrid * otherMenu = (CCharacterGrid *)other->getParentAction();
-	other->padLent_MAYBE = FALSE;
+	other->padLent = FALSE;
 	other->picked = FALSE;
 	otherMenu->SetPlayerPick(other->player, other->cell, 0);
 	other->state = 4;

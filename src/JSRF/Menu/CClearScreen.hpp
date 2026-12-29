@@ -48,7 +48,7 @@ struct CClearScreen : CActBase {
 	DWORD bonus6;
 	DWORD scoreRank;      // score rank (Jet Tech)
 	DWORD timeRank;      // time rank (the other test runs)
-	DWORD effectBase_MAYBE;
+	DWORD rank;
 	DWORD stageIndex;
 	DWORD stageId;      // stage id
 	DWORD scoreIndex;      // stage index

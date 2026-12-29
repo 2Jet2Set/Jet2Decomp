@@ -15,20 +15,20 @@ struct MapObject {
 };
 
 struct PauseOptions {
-	BOOL               showPauseIntro;   // 0x00
+	BOOL               missionKind;      // 0x00
 	char *             pauseMarquee;     // 0x04, in the current language
 	UINT               mapObjectCnt;     // 0x08
 	MapObject * mapObjects;       // 0x0C, from the bin
-	UINT               pauseGameType;    // 0x10
-	DWORD              pauseOption6_MAYBE; // 0x14, set by CMission::setPauseOptions
-	DWORD              pauseOption7_MAYBE; // 0x18
+	UINT               lapCount;         // 0x10
+	DWORD              unused_0x14;        // 0x14, set by CMission::setPauseOptions
+	DWORD              unused_0x18;        // 0x18
 };
 
 struct MissionStats {
 	UINT   totalTags;      // 0x00
 	UINT   finishedTags;   // 0x04
 	int    objectsTotal;   // 0x08, from CMissionObjectManager::GetCounts
-	DWORD  extraCount_MAYBE; // 0x0C, set to 0 by CMission::FillMissionStats
+	DWORD  extraDefeated;    // 0x0C, set to 0 by CMission::FillMissionStats
 	int    objectsDefeated; // 0x10, also from GetCounts
 	UINT   itemWeightsWithCamera[4][8];    // 0x14, by level, bytes 0x00-0x1F of the bin's playerItemWeights
 	UINT   itemWeightsWithoutCamera[4][8]; // 0x94, by level, bytes 0x20-0x3F

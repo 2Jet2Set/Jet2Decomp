@@ -18,7 +18,7 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->moveFrames = 1.0f;
 	this->scale = scale;
 	this->state = 0;
-	this->spare_MAYBE = 0;
+	this->unused_0x118 = 0;
 	this->child = NULL;
 	this->alpha = 1.0f;
 	if (g_drawFactory->CreateQuadBatch(2, 0, &this->child) < 0) {

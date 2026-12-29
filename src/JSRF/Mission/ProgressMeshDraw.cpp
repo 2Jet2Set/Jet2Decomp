@@ -152,7 +152,7 @@ void DrawMesh3(Progress * progress, ProgressMesh * mesh) {
 				switch (mode & 7) {
 				case 7: {
 					UINT period = g_materialAnimPeriods[blend];
-					UINT frame = g_lpActMan->m_dwAnimStep_MAYBE % (((material[1] & 0xFF) + 1) * period) / period;
+					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
 					float matrix[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
 					if (g_texIndexPerStage[1] != -1) {
@@ -265,8 +265,8 @@ void DrawMesh3(Progress * progress, ProgressMesh * mesh) {
 						}
 					}
 					D3DVECTOR4 axes[2];
-					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->billboardAxisA_MAYBE, params[0]);
-					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->billboardAxisB_MAYBE, params[2]);
+					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, params[0]);
+					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, params[2]);
 					axes[0].w = params[1];
 					axes[1].w = params[3];
 					progress->entryList->SetTextureTransformKind(stage, 6);
@@ -365,7 +365,7 @@ void DrawMesh4(Progress * progress, ProgressMesh * mesh) {
 // when that is not negative.
 void DrawMesh5(Progress * progress, ProgressMesh * mesh) {
 	if (IsMeshVisible(progress->flags, mesh)) {
-		CVertexShader * context = g_lpMusashi->plainShaders_MAYBE[0];
+		CVertexShader * context = g_lpMusashi->plainShaders[0];
 		ProgressMeshPart * part = mesh->parts;
 		context->SetShaderConstant(0xB, NULL, 2);
 		for (UINT i = 0; i < mesh->partCount; i++) {
@@ -412,7 +412,7 @@ void DrawMesh5(Progress * progress, ProgressMesh * mesh) {
 void DrawMesh6(Progress * progress, ProgressMesh * mesh) {
 	if (IsMeshVisible(progress->flags, mesh)) {
 		BOOL fogEnable = g_fogEnable;
-		CVertexShader ** contexts = g_lpMusashi->plainShaders_MAYBE;
+		CVertexShader ** contexts = g_lpMusashi->plainShaders;
 		ProgressMeshPart * part = mesh->parts;
 		BOOL constantsSet = FALSE;
 		for (UINT i = 0; i < mesh->partCount; i++, part++) {
@@ -452,7 +452,7 @@ void DrawMesh6(Progress * progress, ProgressMesh * mesh) {
 				switch (mode & 7) {
 				case 7: {
 					UINT period = g_materialAnimPeriods[blend];
-					UINT frame = g_lpActMan->m_dwAnimStep_MAYBE % (((material[1] & 0xFF) + 1) * period) / period;
+					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
 					uv[3] = 1.0f;
 					uv[0] = 1.0f;
@@ -505,8 +505,8 @@ void DrawMesh6(Progress * progress, ProgressMesh * mesh) {
 					break;
 				case 6: {
 					D3DVECTOR4 axes[2];
-					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->billboardAxisA_MAYBE, uv[0]);
-					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->billboardAxisB_MAYBE, uv[2]);
+					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
+					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
 					axes[0].w = uv[1];
 					axes[1].w = uv[3];
 					uv[0] = axes[0].x;

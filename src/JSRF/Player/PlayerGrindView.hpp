@@ -33,7 +33,7 @@ extern PlayerAngleMethod   g_halfpipeTurnMethods[4];
 extern PlayerMethod        g_halfpipeItemMethods[8];
 extern PlayerMethod        g_halfpipeLandingMethods[8];
 extern PlayerMethod        g_halfpipeGrindMethods[8];
-extern PlayerMethod        g_halfpipeWallrideMethods_MAYBE[8];
+extern PlayerMethod        g_halfpipeWallrideMethods[8];
 
 int __cdecl ATan(float a, float b);
 

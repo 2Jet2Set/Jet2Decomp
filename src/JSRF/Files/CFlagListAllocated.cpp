@@ -37,7 +37,7 @@ CFlagListAllocated::CFlagListAllocated(CActBase * lpParent, eACTID ActID, eACTFL
 		this->flags[i].position = bin[i].position;
 		this->flags[i].controllerIndex = -1;
 		this->flags[i].team = -1;
-		this->flags[i].region_MAYBE = g_stageRegions.FindRegion(&this->flags[i].position, -1);
+		this->flags[i].regionHandle = g_stageRegions.FindRegion(&this->flags[i].position, -1);
 		this->flags[i].state = 0;
 		this->flags[i].frame = 0.0f;
 		this->flags[i].drawn = FALSE;

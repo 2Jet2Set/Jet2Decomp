@@ -89,7 +89,7 @@ CRoboyMenuFull::~CRoboyMenuFull() {
 void CRoboyMenuFull::Exec0Default() {
 	switch (this->state) {
 	case 0:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			g_lpActMan->setCoveredPauseNextFrame(TRUE);
 			SetFadeEndColour(0, 1/12.f);
 			StopAllSounds();
@@ -97,7 +97,7 @@ void CRoboyMenuFull::Exec0Default() {
 		}
 		break;
 	case 5:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			g_lpActMan->setCoveredPauseNextFrame(TRUE);
 			SetFadeEndColour(0, 1/12.f);
 		}
@@ -173,7 +173,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 0:
 		if (create) {
 			if (this->children[0] == 0) {
-				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CMainPage(this, this->children[0], (eACTFLAG)0x100);
 			}
 		} else {
@@ -188,7 +188,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 6:
 		if (create) {
 			if (this->children[1] == 0) {
-				this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CStageListPage(this, this->children[1], (eACTFLAG)0x100);
 			}
 		} else {
@@ -203,8 +203,8 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 1:
 		if (create) {
 			if (this->children[3] == 0) {
-				this->children[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
-				new CSaveSettingsPage_MAYBE(this, this->children[3], (eACTFLAG)0x100);
+				this->children[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
+				new CSystemPage(this, this->children[3], (eACTFLAG)0x100);
 			}
 		} else {
 			child = g_lpActMan->GetAction(this->children[3]);
@@ -218,7 +218,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 3:
 		if (create) {
 			if (this->children[4] == 0) {
-				this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CTutorialPage(this, this->children[4], (eACTFLAG)0x100);
 			}
 		} else {
@@ -236,7 +236,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 11:
 		if (create) {
 			if (this->children[2] == 0) {
-				this->children[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CStageScores(this, this->children[2], (eACTFLAG)0x100);
 			}
 		} else {
@@ -248,7 +248,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 13:
 		if (create) {
 			if (this->children[8] == 0) {
-				this->children[8] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[8] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new COptionsPage(this, this->children[8], (eACTFLAG)0x100);
 			}
 		} else {
@@ -260,7 +260,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 	case 5:
 		if (create) {
 			if (this->children[9] == 0) {
-				this->children[9] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[9] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CGarageMusicPage(this, this->children[9], (eACTFLAG)0x100);
 			}
 		} else {

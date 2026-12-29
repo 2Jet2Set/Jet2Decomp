@@ -30,7 +30,7 @@ written once as an inline helper.
 float __fastcall Cos(int x);
 float FSqrt(float x);
 UINT  getMissionFlags5Inverted();
-void getSmthFromInactiveMssnStg(int animGroup);
+void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
 void __stdcall ReleaseGLHandle(UINT handle);
@@ -80,9 +80,9 @@ extern WCHAR g_jsrfSaveGameName[];
 // Status: matching
 void LightStack::LoadLightSettings(D3DVECTOR * position) {
 	StoreMatrix(this->savedMatrix);
-	g_stageRegions.GetLightSettings(position, &this->parts[this->someOffsetInArray]);
-	this->ptrIntoArray1 = &this->parts[this->someOffsetInArray];
-	this->ptrIntoArray2 = &this->parts[this->someOffsetInArray];
+	g_stageRegions.GetLightSettings(position, &this->parts[this->partIndex]);
+	this->currentPart = &this->parts[this->partIndex];
+	this->basePart = &this->parts[this->partIndex];
 }
 
 // Address: 0x000466C0
@@ -95,23 +95,23 @@ float LightStack::LightValue(D3DVECTOR * position, int region) {
 // Status: matching
 // Pushes a copy of the current part.
 void LightStack::PushPart() {
-	this->parts[this->someOffsetInArray + 1] = this->parts[this->someOffsetInArray];
-	this->someOffsetInArray++;
+	this->parts[this->partIndex + 1] = this->parts[this->partIndex];
+	this->partIndex++;
 }
 
 // Address: 0x00046700
 // Status: matching
 void LightStack::SetBasePart(LightSettings * settings) {
-	this->parts[this->someOffsetInArray] = *settings;
-	this->ptrIntoArray2 = &this->parts[this->someOffsetInArray];
-	this->ptrIntoArray1 = &this->parts[this->someOffsetInArray];
+	this->parts[this->partIndex] = *settings;
+	this->basePart = &this->parts[this->partIndex];
+	this->currentPart = &this->parts[this->partIndex];
 }
 
 // Address: 0x00046740
 // Status: matching
 void LightStack::SetPart(LightSettings * settings) {
-	this->parts[this->someOffsetInArray] = *settings;
-	this->ptrIntoArray1 = &this->parts[this->someOffsetInArray];
+	this->parts[this->partIndex] = *settings;
+	this->currentPart = &this->parts[this->partIndex];
 }
 
 // Address: 0x00046770
@@ -119,7 +119,7 @@ void LightStack::SetPart(LightSettings * settings) {
 // Builds the rotation that turns the current part's direction (0x20) onto
 // the axes, and applies it to two MUSASHI light vectors.
 void LightStack::RotateLightVectors() {
-	D3DVECTOR * v = &this->ptrIntoArray1->rotationDirection;
+	D3DVECTOR * v = &this->currentPart->rotationDirection;
 	int angleXY;
 	int angleXZ;
 	int angleYZ;
@@ -161,8 +161,8 @@ void LightStack::RotateLightVectors() {
 	RotateZ(angleXY);
 	RotateY(angleXZ);
 	RotateX(angleYZ);
-	TransformNormal(&g_lpMusashi->billboardAxisA_MAYBE.x, &g_partLightAxisX.x);
-	TransformNormal(&g_lpMusashi->billboardAxisB_MAYBE.x, &g_partLightAxisDown.x);
+	TransformNormal(&g_lpMusashi->lightAxisX.x, &g_partLightAxisX.x);
+	TransformNormal(&g_lpMusashi->lightAxisDown.x, &g_partLightAxisDown.x);
 	PopMatrix();
 }
 
@@ -179,21 +179,21 @@ void LightStack::CopyDefaultPart(LightSettings * out) {
 // global's pointer, not this.
 void LightStack::ApplyPartLights(BOOL secondDirection) {
 	if (secondDirection) {
-		this->ptrIntoArray1->partLights = TRUE;
-		g_pMGameGLInterface->setLightDirection(&this->ptrIntoArray1->lightDirection2);
+		this->currentPart->partLights = TRUE;
+		g_pMGameGLInterface->setLightDirection(&this->currentPart->lightDirection2);
 		return;
 	}
-	this->ptrIntoArray1->partLights = FALSE;
-	g_pMGameGLInterface->setLightDirection(&this->ptrIntoArray1->lightDirection1);
-	g_pMGameGLInterface->setLightColour(this->ptrIntoArray1->lightColour);
-	g_pMGameGLInterface->setAmbient(this->ptrIntoArray1->ambient);
-	g_textureSlots.SetKey100Index(g_lightStack.ptrIntoArray1->key100Index);
-	g_textureSlots.SetKey101Index(g_lightStack.ptrIntoArray1->key101Index);
-	getSmthFromInactiveMssnStg(g_lightStack.ptrIntoArray1->missionValue_MAYBE);
+	this->currentPart->partLights = FALSE;
+	g_pMGameGLInterface->setLightDirection(&this->currentPart->lightDirection1);
+	g_pMGameGLInterface->setLightColour(this->currentPart->lightColour);
+	g_pMGameGLInterface->setAmbient(this->currentPart->ambient);
+	g_textureSlots.SetKey100Index(g_lightStack.currentPart->key100Index);
+	g_textureSlots.SetKey101Index(g_lightStack.currentPart->key101Index);
+	SetStageAnimGroup(g_lightStack.currentPart->animGroup);
 	RotateLightVectors();
-	if (g_fogEnable != this->ptrIntoArray1->fogEnable) {
-		g_fogEnable = this->ptrIntoArray1->fogEnable;
-		g_pMGameGLInterface->setFogEnable(this->ptrIntoArray1->fogEnable);
+	if (g_fogEnable != this->currentPart->fogEnable) {
+		g_fogEnable = this->currentPart->fogEnable;
+		g_pMGameGLInterface->setFogEnable(this->currentPart->fogEnable);
 	}
 }
 
@@ -260,9 +260,9 @@ LightSettings g_defaultLightPart = {
 
 inline LightStack::LightStack() {
 	this->parts[0] = g_defaultLightPart;
-	this->someOffsetInArray = 0;
-	this->ptrIntoArray1 = &this->parts[0];
-	this->ptrIntoArray2 = &this->parts[0];
+	this->partIndex = 0;
+	this->currentPart = &this->parts[0];
+	this->basePart = &this->parts[0];
 }
 
 // Address: 0x0018ADD0

@@ -45,7 +45,7 @@ CopSpawnView::~CopSpawnView() {
 // the identical CGraffitiSoulSpawnView method at 0x00042880 (GraffitiSoulViews),
 // so it was a COMDAT, i.e. inline; it is verified by content there.
 inline void CopSpawnView::Exec0FreezeCam() {
-	this->copySomeVectors();
+	this->SaveLastCamera();
 }
 
 // Address: 0x0001E3C0

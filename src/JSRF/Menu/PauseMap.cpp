@@ -48,13 +48,13 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->offset.x = -32.0f;
 	this->offset.y = 24.0f;
 	this->offset.z = 42.0f;
-	this->spare1_MAYBE = 0;
-	this->spare2_MAYBE = 0;
+	this->unused_0x178 = 0;
+	this->unused_0x17C = 0;
 	this->fade = 0.0f;
 	this->fadeStep = 1.0f;
 	this->tiltX = 0.0f;
 	this->tiltY = 0.0f;
-	this->tiltZ_MAYBE = 0.0f;
+	this->unused_0x174 = 0.0f;
 	this->map = (Progress *)FileGet(eFILETYPE_MAP, owner->file, 1, variant + 2);
 	if (this->map != NULL) {
 		this->map->flags &= ~1;
@@ -181,9 +181,9 @@ int CPauseMap::HeadingBetween(float * from, float * to) {
 // Draws sprite 5 at every soul that has spawned and not been collected.
 void CPauseMap::DrawSoulMarkers() {
 	for (GraffitiSoulNode * soul = g_graffitiSoulList.GetHead(); soul != NULL; soul = soul->next) {
-		if (g_SaveData.IsSoulSpawnedUncollected(soul->soul.soulId_MAYBE)) {
+		if (g_SaveData.IsSoulSpawnedUncollected(soul->soul.soulId)) {
 			PushMatrix();
-			SetTranslateTransformed(soul->soul.position_MAYBE.x * 0.01f, soul->soul.position_MAYBE.y * 0.01f, soul->soul.position_MAYBE.z * 0.01f);
+			SetTranslateTransformed(soul->soul.position.x * 0.01f, soul->soul.position.y * 0.01f, soul->soul.position.z * 0.01f);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -196,7 +196,7 @@ void CPauseMap::DrawSoulMarkers() {
 // Draws sprite 6 at the ball when the mission is of kind 7.
 void CPauseMap::DrawBallMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167);
-	if (owner->pauseOptions->showPauseIntro == 7) {
+	if (owner->pauseOptions->missionKind == 7) {
 		D3DVECTOR p;
 		if (g_CarriedBall.GetPosition(&p)) {
 			PushMatrix();
@@ -221,7 +221,7 @@ inline void CPauseMap::Exec0Event() {
 // Draws sprite 5 at the target of the mission when it is of kind 4 or 12.
 void CPauseMap::DrawTargetMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167);
-	if (owner->pauseOptions->showPauseIntro == 4 || owner->pauseOptions->showPauseIntro == 0xC) {
+	if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
 		D3DVECTOR p;
 		if (CurrentFlagPosition(&p)) {
 			PushMatrix();

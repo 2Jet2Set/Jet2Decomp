@@ -42,17 +42,17 @@ struct TalkEventFile {
 
 // Camera offsets of a talk event (0x28 bytes, table g_talkCameraSets)
 struct TalkCameraSet {
-	DWORD     animIndices_MAYBE[4];
+	DWORD     unused_0x00[4];
 	D3DVECTOR positionOffset;  // 0x10, added to the camera block position
 	D3DVECTOR fpOffset;        // 0x1C, first-person camera offset
 };
 
 // The talk event (vtable 0x001CC5D0, 0x188 bytes)
 struct CTalkEvent : CActBase {
-	DWORD               reserved_MAYBE;
+	DWORD               unused_0x44;
 	UINT                mappingIndex;   // getTalkEventMappingIndex of the event
 	UINT                eventId;        // 0x4C, talk event file id
-	DWORD               active_MAYBE;   // 0x50, 1
+	DWORD               active;         // 0x50, 1
 	int *               responses;      // 0x54, the mission's yes/no responses, passed to ShowMessageWithResponses
 	int                 state;          // 0x58
 	TalkEventFile *     file;           // 0x5C
@@ -69,7 +69,7 @@ struct CTalkEvent : CActBase {
 	D3DVECTOR           positionOffset; // 0xA0, camera position offset
 	D3DVECTOR           fpOffset;       // 0xAC, first-person camera offset
 	float               frame;          // 0xB8
-	DWORD               frameStart_MAYBE; // 0xBC, cleared when the camera matrices are built
+	DWORD               frameStart;       // 0xBC, cleared when the camera matrices are built
 	int                 cameraSet;      // 0xC0, camera set, then matrix index
 	int                 mode;           // 0xC4, -1: no camera
 	float               frameCounts[4]; // 0xC8
@@ -97,8 +97,8 @@ void __cdecl SetBarsTarget(int target);
 void EndWindow(int window);
 void TurnPage(int window);
 int  GetWindowState(int window);
-void setShowText(int window, int textId, UINT charDelay, char * str, int autoAdvance_MAYBE);
-void ShowMessageWithResponses(int window, int textId, UINT charDelay, char * str, BOOL autoAdvance_MAYBE, int * responses);
+void setShowText(int window, int textId, UINT charDelay, char * str, int canSkip);
+void ShowMessageWithResponses(int window, int textId, UINT charDelay, char * str, BOOL canSkip, int * responses);
 UINT getTalkEventMappingIndex(UINT id);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 

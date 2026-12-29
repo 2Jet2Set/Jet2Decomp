@@ -24,9 +24,9 @@ extern BYTE g_tagPixels[];
 extern char * g_versusSaveFileName;
 extern UINT g_tagPixelBytes[];
 // The save file of the tags: its name, and a handle while it is open
-struct TagSaveFile_MAYBE {
+struct TagSaveFile {
 	char * name;
-	DWORD  spare_MAYBE;
+	DWORD  unused_0x04;
 	HANDLE handle;
 };
 
@@ -72,7 +72,7 @@ struct MemoryUnitPort { DWORD port; DWORD slot; };
 extern MemoryUnitPort g_memoryUnitPorts[8];
 
 // The buffer that SavePicks allocates and frees again
-extern void * g_pickBuffer_MAYBE;
+extern void * g_pickBuffer;
 
 
 #endif

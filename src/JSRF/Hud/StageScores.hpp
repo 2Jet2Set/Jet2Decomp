@@ -29,7 +29,7 @@ extern UINT tagIdsImmortals[5];
 extern UINT tagIdsZeroBeat[5];
 extern char ** stageNames[5];
 extern ePLAYERCHARID someCharIdArray[24];
-extern UINT g_activeController_MAYBE;
+extern UINT g_activeController;
 void showCharacterJoinMessage(int character, int controller);
 
 // Positions of the preview sprite by cell (12 bytes each, 0x00225028) and the texts under the stage

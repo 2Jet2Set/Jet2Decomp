@@ -11,10 +11,10 @@
 typedef struct {
 	Sint32 used;
 	Sint32 index;
-	Sint32 modearg_MAYBE;
+	Sint32 mode;
 	Sint32 stat;
 	Sint32 nblk;
-	Sint32 mode;
+	Sint32 nch;
 	Uint8 *src;
 	Sint32 nreq;
 	Sint16 *dst0;
@@ -29,7 +29,7 @@ extern Sint32 adxpd_internal_error;
 
 extern void ADX_GetCoefficient(Sint32 cutoff, Sint32 sfreq, Uint16 *a, Uint16 *b);
 extern Sint32 ADX_DecodeMono3(Uint8 *src, Sint32 n, Sint16 *dst, Sint16 *dly, Sint16 coef_a, Sint16 coef_b);
-extern Sint32 ADX_DecodeSte4_MAYBE(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *dly0, Sint16 *dst1, Sint16 *dly1, Sint16 coef_a, Sint16 coef_b);
+extern Sint32 ADX_DecodeSte3(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *dly0, Sint16 *dst1, Sint16 *dly1, Sint16 coef_a, Sint16 coef_b);
 
 // Address: 0x001437F0
 // Status: matching
@@ -52,7 +52,7 @@ ADXPD_OBJ *ADXPD_Create(void)
 		return 0;
 	pd = &adxpd_obj[i];
 	memset(pd, 0, sizeof(ADXPD_OBJ));
-	pd->modearg_MAYBE = 0;
+	pd->mode = 0;
 	pd->stat = 0;
 	pd->used = 1;
 	pd->index = i;
@@ -91,7 +91,7 @@ Sint32 ADXPD_EntryMono(ADXPD_OBJ *pd, Uint8 *a, Sint32 n, Sint16 *buf)
 {
 	if (pd->stat == 0) {
 		pd->src = a;
-		pd->mode = 1;
+		pd->nch = 1;
 		pd->nreq = n;
 		pd->dst0 = buf;
 		pd->dst1 = 0;
@@ -107,7 +107,7 @@ Sint32 ADXPD_EntrySte(ADXPD_OBJ *pd, Uint8 *a, Sint32 n, Sint16 *buf0, Sint16 *b
 	if (pd->stat == 0) {
 		pd->src = a;
 		pd->nreq = n;
-		pd->mode = 2;
+		pd->nch = 2;
 		pd->dst0 = buf0;
 		pd->dst1 = buf1;
 		return 1;
@@ -156,10 +156,10 @@ void ADXPD_ExecHndl(ADXPD_OBJ *pd)
 	if (pd->stat == 1)
 		pd->stat = 2;
 	if (pd->stat == 2) {
-		if (pd->mode == 1) {
+		if (pd->nch == 1) {
 			pd->nblk = ADX_DecodeMono3(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->coef_a, pd->coef_b);
 		} else {
-			r = ADX_DecodeSte4_MAYBE(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->dst1, pd->dly[1], pd->coef_a, pd->coef_b);
+			r = ADX_DecodeSte3(pd->src, pd->nreq, pd->dst0, pd->dly[0], pd->dst1, pd->dly[1], pd->coef_a, pd->coef_b);
 			pd->nblk = r;
 			if (r % 2 == 1)
 				adxpd_internal_error = 1;
@@ -171,13 +171,13 @@ void ADXPD_ExecHndl(ADXPD_OBJ *pd)
 
 
 // The decoded value of each of the 16 nibbles, and of each nibble at each of the 32 scales. Nothing in this program reads them.
-extern const float adxpd_ramp_table_MAYBE[16];
-extern const float adxpd_coef_table_MAYBE[32][16];
+extern const float AdxQtblFloat[16];
+extern const float AdxQtblFloat0[32][16];
 // Address: 0x001E0090
-const float adxpd_ramp_table_MAYBE[16] = { 0.0f, 65536.0f, 131072.0f, 196608.0f, 262144.0f, 3.2768e+05f, 393216.0f, 458752.0f, -524288.0f, -458752.0f, -393216.0f, -3.2768e+05f, -262144.0f, -196608.0f, -131072.0f, -65536.0f };
+const float AdxQtblFloat[16] = { 0.0f, 65536.0f, 131072.0f, 196608.0f, 262144.0f, 3.2768e+05f, 393216.0f, 458752.0f, -524288.0f, -458752.0f, -393216.0f, -3.2768e+05f, -262144.0f, -196608.0f, -131072.0f, -65536.0f };
 
 // Address: 0x001E00D0
-const float adxpd_coef_table_MAYBE[32][16] = {
+const float AdxQtblFloat0[32][16] = {
 	{ 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f },
 	{ 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f, 65536.0f },
 	{ 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f, 131072.0f },

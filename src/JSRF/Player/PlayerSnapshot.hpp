@@ -39,7 +39,7 @@ struct CPlayerSnapshot {
 	float            speeds[4];     // 0x38, the speeds of the players
 	PlayerAngles angles[4];     // 0x48
 	float            directions[4][4]; // 0x78, (0, 0, 1) turned by the angles
-	int              angle;         // 0xB8, heading of the direction at g_lightStack.ptrIntoArray1
+	int              angle;         // 0xB8, heading of the direction at g_lightStack.currentPart
 	FRNG             random;        // 0xBC, seeded with 0x7B
 	Progress * *     sharedObjects;      // 0xC0, FileGet type 0xC, entry 0 words 0, 6 and 8
 	short * *        variantAnimations;      // 0xC4
@@ -47,7 +47,7 @@ struct CPlayerSnapshot {
 
 	CPlayerSnapshot();                                    // 0x000C3B60
 	void CopyPlayers();                               // the positions, angles and speeds of the players
-	void SetAngleFromDirection();                               // the heading of the direction at g_lightStack.ptrIntoArray1
+	void SetAngleFromDirection();                               // the heading of the direction at g_lightStack.currentPart
 };
 
 #endif

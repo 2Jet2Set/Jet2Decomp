@@ -49,7 +49,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->state = 0;
-		this->counter_MAYBE = 0;
+		this->counter = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
@@ -111,7 +111,7 @@ inline void CStageCarObject::Exec1Event() {
 
 inline void CStageCarObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -139,14 +139,14 @@ void CStageCarObject::Exec0Default() {
 		this->previous.x = this->placement.position.x;
 		this->previous.y = this->placement.position.y;
 		this->previous.z = this->placement.position.z;
-		this->startPosition_MAYBE.x = this->placement.position.x;
-		this->startPosition_MAYBE.y = this->placement.position.y;
-		this->startPosition_MAYBE.z = this->placement.position.z;
+		this->startPosition.x = this->placement.position.x;
+		this->startPosition.y = this->placement.position.y;
+		this->startPosition.z = this->placement.position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
-		this->counter_MAYBE = 0;
+		this->counter = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);

@@ -22,34 +22,34 @@ they are spelled with octal escapes.
 // is shown in the list and the others are flagged.
 int CGraffitiMenu::InputTagSizePage() {
 	if (this->padState == 0) {
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+		if (g_activeControllerInput.heldButtonMask & 0x1000) {
 			this->holdUp++;
 		} else {
 			this->holdUp = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+		if (g_activeControllerInput.heldButtonMask & 0x2000) {
 			this->holdDown++;
 		} else {
 			this->holdDown = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+		if (g_activeControllerInput.heldButtonMask & 0x4000) {
 			this->holdLeft++;
 		} else {
 			this->holdLeft = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+		if (g_activeControllerInput.heldButtonMask & 0x8000) {
 			this->holdRight++;
 		} else {
 			this->holdRight = 0;
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
 			}
 			this->tagType--;
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
@@ -69,7 +69,7 @@ int CGraffitiMenu::InputTagSizePage() {
 	this->listShown[0x0F] = 1;
 	this->listShown[0x17] = 1;
 	this->listShown[0x0B] = 1;
-	if (this->padState == 0 && (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
+	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & 0xA)) {
 		this->PlayMenuSound(2);
 		return -1;
 	}
@@ -99,7 +99,7 @@ int CGraffitiMenu::InputTagSizePage() {
 		this->listShown[0x0B] = 0;
 		break;
 	}
-	if (this->padState == 0 && (g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+	if (this->padState == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
 		this->PlayMenuSound(0);
 		return 1;
 	}
@@ -151,22 +151,22 @@ int CGraffitiMenu::InputBoardCell() {
 			skipColumn = -1;
 		}
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		this->holdUp++;
 	} else {
 		this->holdUp = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		this->holdDown++;
 	} else {
 		this->holdDown = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		this->holdLeft++;
 	} else {
 		this->holdLeft = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		this->holdRight++;
 	} else {
 		this->holdRight = 0;
@@ -180,7 +180,7 @@ int CGraffitiMenu::InputBoardCell() {
 		this->row = 0;
 		this->page = 0;
 	} else {
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
@@ -190,7 +190,7 @@ int CGraffitiMenu::InputBoardCell() {
 				this->column = minColumn;
 			}
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
@@ -201,7 +201,7 @@ int CGraffitiMenu::InputBoardCell() {
 			}
 		}
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x1000) || this->holdUp > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x1000) || this->holdUp > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdUp > 25) {
 			this->holdUp = 20;
@@ -213,7 +213,7 @@ int CGraffitiMenu::InputBoardCell() {
 			}
 		}
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x2000) || this->holdDown > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x2000) || this->holdDown > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdDown > 25) {
 			this->holdDown = 20;
@@ -231,13 +231,13 @@ int CGraffitiMenu::InputBoardCell() {
 	if (this->column == 7) {
 		this->listShown[0x74] = 1;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+	if (g_activeControllerInput.pressedButtonMask & 5) {
 		if (this->column >= 0 || (this->column == -1 && skipFlag == -1)) {
 			this->PlayMenuSound(0);
 			return 1;
 		}
 	}
-	if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
+	if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
 		return 0;
 	}
 	this->PlayMenuSound(2);
@@ -251,18 +251,18 @@ int CGraffitiMenu::InputBoardCell() {
 int CGraffitiMenu::InputYesNoBox() {
 	int result = 0;
 	if (this->padState == 0) {
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 			this->yesNoBoxEntry = 0;
 			this->PlayMenuSound(3);
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 			this->yesNoBoxEntry = 1;
 			this->PlayMenuSound(3);
 		}
 		if (this->yesNoBoxEntry < 0 || this->yesNoBoxEntry > 1) {
 			this->yesNoBoxEntry = 1;
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & 5) {
 			if (this->yesNoBoxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
@@ -271,7 +271,7 @@ int CGraffitiMenu::InputYesNoBox() {
 				this->PlayMenuSound(2);
 			}
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+		if (g_activeControllerInput.pressedButtonMask & 0xA) {
 			result = -1;
 			this->PlayMenuSound(2);
 		}
@@ -627,18 +627,18 @@ void CGraffitiMenu::ShowSaveMessage(int message) {
 int CGraffitiMenu::InputYesNoBox2(int unused) {
 	int result = 0;
 	if (this->padState == 0) {
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 			this->boxEntry = 0;
 			this->PlayMenuSound(3);
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 			this->boxEntry = 1;
 			this->PlayMenuSound(3);
 		}
 		if (this->boxEntry < 0 || this->boxEntry > 1) {
 			this->boxEntry = 1;
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & 5) {
 			if (this->boxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
@@ -647,7 +647,7 @@ int CGraffitiMenu::InputYesNoBox2(int unused) {
 				this->PlayMenuSound(2);
 			}
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+		if (g_activeControllerInput.pressedButtonMask & 0xA) {
 			result = -1;
 			this->PlayMenuSound(2);
 		}
@@ -686,7 +686,7 @@ void CGraffitiMenu::showReconnectControllerMessage() {
 	this->listProgress[121]->Draw(0, 0);
 	g_pMGameGLInterface->SetDepthBias(0.0f);
 	PopMatrix();
-	UINT controller = g_activeController_MAYBE;
+	UINT controller = g_activeController;
 	switch (g_Language.Get()) {
 	case eLANGUAGE_JA:
 		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);

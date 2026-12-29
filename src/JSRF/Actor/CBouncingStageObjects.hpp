@@ -29,9 +29,9 @@ struct BouncingStageRecord {
 	float spinSpeedZ;     // below this speed along z the object turns back to rest
 	float spinSpeedX;     // the same along x
 	float rest[3];      // 0x20, the angle (degrees) the three axes turn back to
-	float extentX_MAYBE;     // extents that SetRestLift turns to a lift
-	float extentY_MAYBE;
-	float extentZ_MAYBE;
+	float extentX;           // extents that SetRestLift turns to a lift
+	float extentY;
+	float extentZ;
 	int   effect;       // 0x38, effect for PlayObjectSound, -1 for none
 	DWORD unused_0x3C;
 };
@@ -39,7 +39,7 @@ struct BouncingStageRecord {
 // One object of CBouncingStageObjects (0x1D0 bytes)
 struct BouncingStageObject {
 	BOOL                  active;        // 0x00, 0 where a nested set took over
-	DWORD                 counter_MAYBE;
+	DWORD                 counter;
 	int                   state;         // 0x08, 1 rests, 3 moves, 10 is gone
 	int                   region;
 	float                 regionValue;      // copied to the model before it is drawn
@@ -57,9 +57,9 @@ struct BouncingStageObject {
 	int                   angles[3];     // 0xA8
 	float                 scale[3];      // 0xB4
 	D3DVECTOR             previous;      // 0xC0
-	D3DVECTOR             pushFrom_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;      // 0xD8
-	int                   extraAngles_MAYBE[3];
+	int                   extraAngles[3];
 	float                 radius;        // 0xF0
 	int                   alpha;         // 0xF4
 	float                 matrix[16];    // 0xF8

@@ -244,9 +244,9 @@ struct ColliderResult {
 		UINT         otherSubtype; // 0x04
 		struct {
 			UINT     kind     : 8; // 0x04, 1 and 2: an object, 3 and 4: the stage
-			UINT     otherVariant_MAYBE : 8; // 2: not counted
-			UINT     otherController_MAYBE : 8;
-			UINT     otherTeam_MAYBE : 8;
+			UINT     otherCondition : 8;     // 2: not counted
+			UINT     otherController : 8;
+			UINT     otherTeam : 8;
 		};
 	};
 	D3DVECTOR        otherOffset;  // 0x08
@@ -255,7 +255,7 @@ struct ColliderResult {
 		UINT         selfSubtype;  // 0x18
 		struct {
 			UINT     bit      : 8; // 0x18, kind of the surface
-			UINT     selfVariant_MAYBE : 8;
+			UINT     selfCondition : 8;
 			UINT     unused_0x1A : 8;
 			UINT     unused_0x1B : 8;
 		};
@@ -280,8 +280,8 @@ struct ColliderSphereQuery {
 	ColliderResult *      results;    // 0x0C, non-NULL once something touched the collider
 	ColliderResult * *    resultsEnd; // 0x10
 	UINT                  resultCnt;  // 0x14
-	UINT                  spareA_MAYBE; // 0x18, cleared when the query is added
-	UINT                  spareB_MAYBE; // 0x1C
+	UINT                  unused_0x18;  // 0x18, cleared when the query is added
+	UINT                  unused_0x1C;  // 0x1C
 	ColliderSphereQuery * next;       // 0x20
 };
 struct ColliderCylinderQuery {
@@ -291,8 +291,8 @@ struct ColliderCylinderQuery {
 	ColliderResult *        results;
 	ColliderResult * *      resultsEnd;
 	UINT                    resultCnt;
-	UINT                    spareA_MAYBE;
-	UINT                    spareB_MAYBE;
+	UINT                    unused_0x18;
+	UINT                    unused_0x1C;
 	ColliderCylinderQuery * next;
 };
 struct ColliderBoxQuery {
@@ -302,8 +302,8 @@ struct ColliderBoxQuery {
 	ColliderResult *   results;
 	ColliderResult * * resultsEnd;
 	UINT               resultCnt;
-	UINT               spareA_MAYBE;
-	UINT               spareB_MAYBE;
+	UINT               unused_0x18;
+	UINT               unused_0x1C;
 	ColliderBoxQuery * next;
 };
 

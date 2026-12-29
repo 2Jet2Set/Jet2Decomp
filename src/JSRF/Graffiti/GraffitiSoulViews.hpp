@@ -24,9 +24,9 @@ int AngleDiff(int a, int b);
 // itself. CopSpawnView (vtable 0x001C45C8) has the same four camera
 // methods; the linker folded them (slots 10 to 12 of both vtables).
 struct CGraffitiSoulSpawnView : CDrawBase {
-	D3DVECTOR position_MAYBE;   // 0x98, GraffitiSoul::position_MAYBE, the camera target
-	D3DVECTOR cameraPos1_MAYBE; // 0xA4, GraffitiSoul::appearCameraPos1_MAYBE
-	D3DVECTOR cameraPos2_MAYBE; // 0xB0, GraffitiSoul::appearCameraPos2_MAYBE
+	D3DVECTOR position;         // 0x98, GraffitiSoul::position, the camera target
+	D3DVECTOR cameraPos1;       // 0xA4, GraffitiSoul::appearCameraPos1
+	D3DVECTOR cameraPos2;       // 0xB0, GraffitiSoul::appearCameraPos2
 	int       rollStart;        // 0xBC, 0x9BE, the roll the camera starts with (written to CDrawBase::cameraRoll)
 	int       rollEnd;          // 0xC0, -0xC83, the roll it ends with
 	int       fieldOfView;      // 0xC4, 0x471C, copied to CDrawBase::cameraFov

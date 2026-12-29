@@ -6,8 +6,8 @@
 // The file copies the first 0x66C bytes verbatim; the last word links copies.
 struct EffectRecord {
 	BYTE pad_0x00[0x5F4];
-	int secondBuffer_MAYBE;
-	int textured_MAYBE;
+	int secondBuffer;
+	int stage1Textured;
 	BYTE pad_0x5FC[0x64C - 0x5FC];
 	UINT textureIndex;
 	UINT modelIndex;
@@ -32,7 +32,7 @@ struct EffectKind {
 	int secondRecordIndex;
 	EffectRecord * settings;
 	EffectRecord * endSettings;
-	DWORD params[2];
+	DWORD unused_0x10[2];
 	float radius;     // of the sphere a system of the kind is culled by
 	DWORD flags;
 	BYTE kind;
@@ -44,7 +44,7 @@ extern EffectRecordList g_effectSharedRecords[137];
 extern int * g_effectRecordIds[25];
 extern char * g_effectPaths[26];
 extern char g_effectPathBuffer[260];
-extern int g_effectReadState_MAYBE;
+extern int g_effectReadState;
 extern EffectKind g_effectKinds[133];
 
 struct FileSection * CopyEffectRecords(struct FileSection * file, struct EffectRecord * record);
@@ -97,32 +97,32 @@ struct TalkEventNode {
 	UINT           language;           // 0x04
 	DWORD          flags;              // 0x08
 	UINT           sectionCount[5];    // 0x0C
-	UINT *         lineValuesA_MAYBE[5];
-	UINT *         lineValuesB_MAYBE[5];
-	UINT *         lineValuesC_MAYBE[5];
+	UINT *         textIds[5];
+	UINT *         lineStyles[5];
+	UINT *         secondBoxFlags[5];
 	UINT *         lineCounts[5];      // 0x5C, per part: the number of lines
-	UINT *         lineValuesD_MAYBE[5];
+	UINT *         lineWaits[5];
 	UINT **        delays[5];          // 0x84, per part and line: the numbers read after the counts
-	DWORD          charBytes_MAYBE;           // 2 or 4 (Japanese)
-	DWORD          headerWord0_MAYBE;
-	DWORD          headerWord1_MAYBE;
+	DWORD          charDelay;                 // 2 or 4 (Japanese)
+	DWORD          unused_0x9C;
+	DWORD          unused_0xA0;
 	char **        lines;              // 0xA4, the text of each part in the current language
 	void *         anims[4];           // 0xA8, the camera animations (TalkCam.bin)
 	void *         animInputs[4];      // 0xB8
-	DWORD          mappingValue_MAYBE;
-	DWORD          unread_MAYBE;
+	DWORD          unused_0xC8;
+	DWORD          readPending;
 	TalkEventNode * next;              // 0xD0
 	TalkEventNode * prev;              // 0xD4
 	void *         camFile;            // 0xD8, TalkCam.bin
 };
 
 // The mapping from talk event ids to files
-struct SomeTalkEventMapping {
+struct TalkEventMapping {
 	int    id;       // -1 ends the table
 	char * filename;
-	DWORD  field2_0x8;
+	DWORD  unused_0x08;
 };
-extern SomeTalkEventMapping talkEventMapping[301];
+extern TalkEventMapping talkEventMapping[301];
 extern char * g_grfFileNames[175];
 extern char * g_titleFileNames[6];
 extern char * logoFilenames[6];

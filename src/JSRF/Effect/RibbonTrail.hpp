@@ -20,8 +20,8 @@ player (PlayerHelpers.hpp declares the members it calls).
 struct TrailVertex {
 	D3DVECTOR position;  // 0x00
 	DWORD     colour;    // 0x0C
-	float     v;         // 0x10, fades from alphaEnd along the ribbon
-	float     across_MAYBE; // 0x14, second texture coordinate (the vertex format 0x142 is position, colour, one texture set)
+	float     v;         // 0x10, fades from alongEnd along the ribbon
+	float     across;       // 0x14, second texture coordinate (the vertex format 0x142 is position, colour, one texture set)
 };
 
 // The points a ribbon keeps for one drawing action (0x14 bytes): a ring of

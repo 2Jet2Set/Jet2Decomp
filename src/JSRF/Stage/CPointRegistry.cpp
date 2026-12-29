@@ -34,14 +34,14 @@ inline CPointRegistry::~CPointRegistry() {
 // Address: 0x0006DAE0
 // Status: matching
 // Adds a point and returns its id.
-int CPointRegistry::AddMember(int type, BOOL lockTarget_MAYBE, int owner, int team) {
+int CPointRegistry::AddMember(int type, BOOL forcesLockOn, int owner, int team) {
 	RegisteredPoint * point = (RegisteredPoint *)operator new(sizeof(RegisteredPoint));
 	memset(point, 0, sizeof(RegisteredPoint));
 	point->type = type;
 	point->id = this->nextId;
 	this->nextId++;
 	point->owner = owner;
-	point->lockTarget_MAYBE = lockTarget_MAYBE;
+	point->forcesLockOn = forcesLockOn;
 	point->team = team;
 	point->enabled = TRUE;
 	UINT bucket = point->id & 0xFF;
@@ -106,7 +106,7 @@ inline RegisteredPoint * CPointRegistry::FindPoint(int id) {
 // Address: 0x0006DBB0
 // Status: matching
 // Empties the query list and clears the hit counts of every point.
-void CPointRegistry::clearFieldsInSomeLinkedList() {
+void CPointRegistry::ClearQueries() {
 	this->queries = NULL;
 	this->queriesTail = &this->queries;
 	for (RegisteredPoint * point = this->points; point != NULL; point = point->next) {
@@ -124,7 +124,7 @@ void CPointRegistry::clearFieldsInSomeLinkedList() {
 // is a local, which loads this ahead of it.
 // For each query, finds the best point: enabled, of a type in the mask, not
 // not excluded by excludeOwner or by team, within the distance and height ranges and
-// within the direction cone. Queries with chained_MAYBE set record their value in
+// within the direction cone. Queries with keepResult set record their value in
 // every point whose id is the previous result; the others pick the nearest
 // point (ties within 1.0 by distance) and record their value in it.
 void CPointRegistry::calledDuringExec() {
@@ -159,11 +159,11 @@ void CPointRegistry::calledDuringExec() {
 				continue;
 			}
 			if (point->team != -1 &&
-			    !(query->teamMode_MAYBE == 0 && query->queryTeam != point->team) &&
-			    !(query->teamMode_MAYBE == 1 && query->queryTeam == point->team)) {
+			    !(query->ownTeamOnly == 0 && query->queryTeam != point->team) &&
+			    !(query->ownTeamOnly == 1 && query->queryTeam == point->team)) {
 				continue;
 			}
-			if (point->lockTarget_MAYBE) {
+			if (point->forcesLockOn) {
 				best = point->id;
 			}
 			float d = DistanceXZ((float *)point, (float *)query);
@@ -187,7 +187,7 @@ void CPointRegistry::calledDuringExec() {
 			if (!(vDot(&dir, &query->direction) >= cosAngle)) {
 				continue;
 			}
-			if (query->chained_MAYBE) {
+			if (query->keepResult) {
 				if (query->result == point->id) {
 					best = point->id;
 					if (point->hitCount < 4) {
@@ -220,7 +220,7 @@ void CPointRegistry::calledDuringExec() {
 				}
 			}
 		}
-		if (best != -1 && !query->chained_MAYBE) {
+		if (best != -1 && !query->keepResult) {
 			int bucket = best & 0xFF;
 			for (RegisteredPoint * found = this->buckets[bucket]; found != NULL; found = found->next) {
 				if (found->id == best) {

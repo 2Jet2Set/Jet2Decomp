@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CArmKaijin.cpp
 Object 0x000D1440-0x000D446F: the component CArmKaijin (vtable 0x001CE450,
-0x1000 bytes) of a mission object, derived from the abstract base CMissionComponent_MAYBE
+0x1000 bytes) of a mission object, derived from the abstract base CMissionComponent
 (vtable 0x001CE304), and the callback of its factory, up to the scalar deleting
 destructor 0x000D3A40 and the states 0x000D3A60 ... 0x000D4440 behind it.
 */
@@ -11,7 +11,7 @@ destructor 0x000D3A40 and the states 0x000D3A60 ... 0x000D4440 behind it.
 
 // The tag of the component (0x216830) and the marks it points at
 extern TagData g_armKaijinTag;
-extern float g_tagMark_MAYBE[42];
+extern float g_armKaijinMark[42];
 
 extern ColliderSphere g_armKaijinBodySphere;
 extern ColliderSphere g_armKaijinFootSphere;
@@ -74,7 +74,7 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 // the zero of the cleared rotation. The angle is copied in one statement and
 // takes the scratch register in turn.
 // State 0: takes the owner's place and turn and starts the walk.
-void CArmKaijin::State0() {
+void CArmKaijin::PlaceAtStart() {
 	D3DVECTOR * start = &this->owner->home;
 	this->position = *start;
 	this->owner->position = *start;
@@ -91,7 +91,7 @@ void CArmKaijin::State0() {
 	this->stage = 0;
 	this->previous = 0;
 	this->motion = MOTION_WALK;
-	this->trailBone = 0xE;
+	this->armBone = 0xE;
 	memset(&this->rotation, 0, sizeof(this->rotation));
 	this->waypointIndex = 1;
 	this->rotation.axis[1] = 1.0f;
@@ -108,7 +108,7 @@ void CArmKaijin::State0() {
 void CArmKaijin::Fall() {
 	this->position.y += this->owner->verticalSpeed;
 	if (this->phase == 2) {
-		this->state = STATE_TOGGLE_ANIMATION;
+		this->state = STATE_SWAP_ARMS;
 		this->motion = MOTION_CHOSEN_LOOP;
 	}
 }
@@ -117,16 +117,16 @@ void CArmKaijin::Fall() {
 // Status: matching
 void CArmKaijin::WaitForMotionEnd() {
 	if (this->motion != MOTION_CHOSEN_ONCE) {
-		this->state = STATE_TOGGLE_ANIMATION;
+		this->state = STATE_SWAP_ARMS;
 	}
 }
 
 // Address: 0x000D1720
 // Status: matching
-// Toggles trailBone between 0xE and 0x12 (VC7 lowers the select to sete/lea).
-void CArmKaijin::ToggleAnimation() {
+// Toggles armBone between 0xE and 0x12 (VC7 lowers the select to sete/lea).
+void CArmKaijin::SwapArms() {
 	this->state = STATE_ADVANCE_STAGE;
-	this->trailBone = (this->trailBone == 0xE) ? 0x12 : 0xE;
+	this->armBone = (this->armBone == 0xE) ? 0x12 : 0xE;
 }
 
 // Address: 0x000D1750
@@ -164,14 +164,14 @@ void CArmKaijin::FadeOut() {
 // The hard body is chosen into a flag: written with ||, VC7 lays the arm of the mask 0x10 first. The bounds are copied field by field (the struct copy goes through a pointer), PathBounds is the
 // CSysColiManager method.
 // The collision queries of the frame: a box around the last segment of the
-// trail (states 4 and 14) or around the walk of the owner, the body sphere
-// (against the stage and, on the trail or while the player boosts, the
-// player) and, while the trail is out, the collision object of the trail:
-// its points up to the end, then the trail continued along endDirection, and before
+// arm (states 4 and 14) or around the walk of the owner, the body sphere
+// (against the stage and, on the arm or while the player boosts, the
+// player) and, while the arm is out, the collision object of the arm:
+// its points up to the end, then the arm continued along endDirection, and before
 // the walk the points behind it.
 void CArmKaijin::QueryCollisions() {
 	int state = this->state;
-	if (state == STATE_EXTEND_TRAIL || state == STATE_EXTEND_TRAIL_TO_PLAYER) {
+	if (state == STATE_EXTEND_ARM || state == STATE_EXTEND_ARM_TO_PLAYER) {
 		UINT count = this->count;
 		if (count > 1) {
 			this->bounds[0].x = this->points[count - 2].x;
@@ -190,7 +190,7 @@ void CArmKaijin::QueryCollisions() {
 		}
 		g_collisionManager.makeAABB(&this->query.bounds, this->bounds, 2, 4.0f);
 		g_collisionManager.addQuery(&this->query, -1);
-	} else if (state != STATE_5 && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
+	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
 		this->owner->verticalSpeed != 0.0f)) {
 		D3DVECTOR walk[2];
 		walk[0] = this->owner->position;
@@ -274,13 +274,13 @@ void CArmKaijin::QueryCollisions() {
 
 // Address: 0x000D1D30
 // Status: matching
-// The move of the frame against the stage: on the trail (states 4 and 14) the
-// end of the trail is put on what the box query hit, 5 units out along its
+// The move of the frame against the stage: on the arm (states 4 and 14) the
+// end of the arm is put on what the box query hit, 5 units out along its
 // normal; on a hit that the owner marks (0x2000000) an effect is played,
-// otherwise the trail direction (endDirection) is reflected off the normal. While
+// otherwise the arm direction (endDirection) is reflected off the normal. While
 // walking, the owner is put on the floor below it (or falls, clamped), then
-// it takes the place of the component, and while the trail is out the start
-// of the trail and its direction follow the model. Each kind of hit has its
+// it takes the place of the component, and while the arm is out the start
+// of the arm and its direction follow the model. Each kind of hit has its
 // own copy of the push-out and the copies of the normal and the point; VC7
 // merges them back into one tail (the 5.0 pushed before the test, ebp saved
 // before the branch). The new direction is copied field by field (a struct
@@ -288,7 +288,7 @@ void CArmKaijin::QueryCollisions() {
 void CArmKaijin::ResolveCollisions() {
 	void * hit;
 	int state = this->state;
-	if (state == STATE_EXTEND_TRAIL || state == STATE_EXTEND_TRAIL_TO_PLAYER) {
+	if (state == STATE_EXTEND_ARM || state == STATE_EXTEND_ARM_TO_PLAYER) {
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			SegmentHits hits;
 			if (g_collisionManager.TraceSweptSphere(&this->query.results, &this->bounds[0], &this->bounds[1], 4.0f, &hits, 0xFFFF, 0, -1)) {
@@ -329,7 +329,7 @@ void CArmKaijin::ResolveCollisions() {
 				}
 			}
 		}
-	} else if (state != STATE_5 && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
+	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
 		this->owner->verticalSpeed != 0.0f)) {
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			SegmentHits hits;
@@ -364,7 +364,7 @@ placed:
 		Rotate(&this->rotation);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
-		this->models[1]->LoadMeshMatrix(this->trailBone);
+		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
 		TransformNormal(&this->startDirection.x, &g_armKaijinUp.x);
 		PopMatrix();
@@ -401,7 +401,7 @@ BOOL CArmKaijin::TurnToward(D3DVECTOR * target, int step, int limit) {
 
 // Address: 0x000D2220
 // Status: matching
-BOOL CArmKaijin::IsTrailClosed() {
+BOOL CArmKaijin::IsArmClosed() {
 	if (DistanceXZ(&this->owner->position.x, &this->points[this->count - 1].x) < 4.0f) {
 		float height = this->points[this->count - 1].y - this->owner->position.y;
 		if (height > -4.0f && height < 20.0f) {
@@ -418,21 +418,21 @@ BOOL CArmKaijin::IsTrailClosed() {
 
 // Address: 0x000D22E0
 // Status: matching
-// Draws the trail: the bones of the trail model (models[4]) are set from the
-// points of the trail, each turned from the model's down {0, -1, 0} to the
+// Draws the arm: the bones of the arm model (models[4]) are set from the
+// points of the arm, each turned from the model's down {0, -1, 0} to the
 // direction toward the next point (the last ones toward endDirection), 20 bones per
-// draw of the model; the first draw starts at the bone that keeps the trail's
+// draw of the model; the first draw starts at the bone that keeps the arm's
 // end on bone 20. Then the end pieces and the head are drawn (models 3 or 5
-// by the trail bone, and model 2 with the other one below it).
+// by the arm bone, and model 2 with the other one below it).
 // The bone index k is declared with its 0 before the first bone is computed
-// (k in ebx, the length in ebp); the end of the trail is copied field by
+// (k in ebx, the length in ebp); the end of the arm is copied field by
 // field, and both directions share one dot and one rotation.
-void CArmKaijin::DrawTrail() {
-	Progress * trail = this->models[4];
+void CArmKaijin::DrawArm() {
+	Progress * arm = this->models[4];
 	UINT i = this->walkIndex + 1;
 	int length = this->count - this->walkIndex - 1;
 	MGLROTATE rotation;
-	trail->stage1AlphaOffset = this->light;
+	arm->stage1AlphaOffset = this->light;
 	float dot = vDot(&this->startDirection, &g_armKaijinUp);
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->points[0].x);
@@ -450,8 +450,8 @@ void CArmKaijin::DrawTrail() {
 	int first = 20 - length % 19;
 	for (; k < first; k++) {
 		PushMatrix();
-		TranslateTransformed(trail->meshes[k].nodeMatrix.m);
-		StoreMatrix(trail->matrices[k].m);
+		TranslateTransformed(arm->meshes[k].nodeMatrix.m);
+		StoreMatrix(arm->matrices[k].m);
 		PopMatrix();
 	}
 	PopMatrix();
@@ -480,21 +480,21 @@ void CArmKaijin::DrawTrail() {
 				flip.angle = 0x8000;
 				Rotate(&flip);
 			}
-			TranslateTransformed(trail->meshes[k].nodeMatrix.m);
-			StoreMatrix(trail->matrices[k].m);
+			TranslateTransformed(arm->meshes[k].nodeMatrix.m);
+			StoreMatrix(arm->matrices[k].m);
 			PopMatrix();
 		}
-		trail->SetShaderConstants();
-		trail->DrawAt(trail);
+		arm->SetShaderConstants();
+		arm->DrawAt(arm);
 		PushMatrix();
-		trail->LoadMeshMatrix(0x13);
-		StoreMatrix(trail->matrices[0].m);
+		arm->LoadMeshMatrix(0x13);
+		StoreMatrix(arm->matrices[0].m);
 		PopMatrix();
 		k = 1;
 	}
 	PushMatrix();
-	trail->LoadMeshMatrix(0x13);
-	if (this->trailBone == 0x12) {
+	arm->LoadMeshMatrix(0x13);
+	if (this->armBone == 0x12) {
 		this->models[3]->stage1AlphaOffset = this->light;
 		this->models[3]->Draw(0, 0);
 	} else {
@@ -502,7 +502,7 @@ void CArmKaijin::DrawTrail() {
 		this->models[5]->Draw(0, 0);
 	}
 	Progress * other;
-	if (this->trailBone == 0x12) {
+	if (this->armBone == 0x12) {
 		this->models[1]->LoadMeshMatrix(0xE);
 		other = this->models[5];
 	} else {
@@ -520,7 +520,7 @@ void CArmKaijin::DrawTrail() {
 // Address: 0x000D26C0
 // Status: matching
 void CArmKaijin::CreateEffects() {
-	if (this->trailBone == 0xE) {
+	if (this->armBone == 0xE) {
 		this->models[1]->LoadMeshMatrix(13);
 	} else {
 		this->models[1]->LoadMeshMatrix(17);
@@ -560,13 +560,13 @@ void CArmKaijin::DeleteEffects() {
 
 // Address: 0x000D27F0
 // Status: matching
-CArmKaijin::CArmKaijin(CFlock * owner) {
+CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMKAIJIN, 0, 0);
 	this->models = file->models;
 	this->animations = (Motion * *)file->animation;
-	this->layerIndex_MAYBE = 6;
-	this->boundSphere = this->models[0]->secondMesh->sphere;
-	this->state = STATE_0;
+	this->layerIndex = 6;
+	this->boundSphere = this->models[0]->wholeMesh->sphere;
+	this->state = STATE_PLACE_AT_START;
 	this->previous = 0;
 	this->motion = MOTION_WALK;
 	this->phase = 0;
@@ -598,7 +598,7 @@ CArmKaijin::CArmKaijin(CFlock * owner) {
 	this->rail = g_collisionManager.MakeRail(&rail, -1);
 	g_collisionManager.SetRailActive(this->rail, 0);
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE((TagData *)&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag((TagData *)&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->pointId = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	} else {
@@ -607,12 +607,12 @@ CArmKaijin::CArmKaijin(CFlock * owner) {
 	}
 	this->pointReleasePending = 0;
 	this->tagFraction = 0.0f;
-	this->tagFrame_MAYBE = 0.0f;
+	this->tagOffset = 0.0f;
 	EnemyFile * extra = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (extra != NULL) {
-		this->extraModel = extra->models[0];
+		this->shadowModel = extra->models[0];
 	} else {
-		this->extraModel = NULL;
+		this->shadowModel = NULL;
 	}
 	this->handle = -1;
 }
@@ -621,12 +621,12 @@ CArmKaijin::CArmKaijin(CFlock * owner) {
 // Status: matching
 // CArmKaijin::`scalar_deleting_destructor', generated with the vtable.
 
-// The axes that the trail is tilted by: up {0, -1, 0} (0x002168E8; the model's
-// down) and {1, 0, 0} (0x002168F4), and the point of the model that the trail
+// The axes that the arm is tilted by: up {0, -1, 0} (0x002168E8; the model's
+// down) and {1, 0, 0} (0x002168F4), and the point of the model that the arm
 // starts from (0x00216900)
 
 // Address: 0x00216830
-TagData g_armKaijinTag = { { { { -30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, 30.0f }, { -30.0f, -39.999996f, 30.0f }, { 30.0f, -39.999996f, -30.0f }, { -30.0f, 40.000004f, -30.0f } }, { { -1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } }, { 0.0f, 27.02425f, 0.018336f }, { { g_tagMark_MAYBE }, 1 }, (eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 } };
+TagData g_armKaijinTag = { { { { -30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, 30.0f }, { -30.0f, -39.999996f, 30.0f }, { 30.0f, -39.999996f, -30.0f }, { -30.0f, 40.000004f, -30.0f } }, { { -1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } }, { 0.0f, 27.02425f, 0.018336f }, { { g_armKaijinMark }, 1 }, (eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 } };
 
 // Address: 0x002168E8
 D3DVECTOR g_armKaijinUp = { 0.0f, -1.0f, 0.0f };
@@ -652,7 +652,7 @@ ColliderSphere g_armKaijinFootSphere = { &g_armKaijinFootPart, 1, { 0.0f, 0.0f, 
 // Four corners {-0.9, +-0.58, +-0.58} (0x002169AC; nothing in this object
 // reads them)
 // Address: 0x002169AC
-D3DVECTOR g_boxCorners_MAYBE[4] = { { -0.9f, -0.58f, -0.58f }, { -0.9f, -0.58f, 0.58f }, { -0.9f, 0.58f, -0.58f }, { -0.9f, 0.58f, 0.58f } };
+D3DVECTOR g_boxCorners[4] = { { -0.9f, -0.58f, -0.58f }, { -0.9f, -0.58f, 0.58f }, { -0.9f, 0.58f, -0.58f }, { -0.9f, 0.58f, 0.58f } };
 
 typedef void (CArmKaijin::*ArmKaijinState)();
 
@@ -660,17 +660,17 @@ typedef void (CArmKaijin::*ArmKaijinState)();
 // states 22 and 26.
 // Address: 0x002169E0
 ArmKaijinState g_armKaijinStates[28] = {
-	&CArmKaijin::State0, &CArmKaijin::AdvanceStage, &CArmKaijin::WaitForTurn, &CArmKaijin::StartTrail,
-	&CArmKaijin::ExtendTrail, &CArmKaijin::State5, &CArmKaijin::RetractTrail, &CArmKaijin::ReturnToWalk,
-	&CArmKaijin::WalkTrail, &CArmKaijin::Fall, &CArmKaijin::WaitForMotionEnd, &CArmKaijin::ToggleAnimation,
-	&CArmKaijin::WaitForFacing, &CArmKaijin::StartTrailAtPlayer, &CArmKaijin::ExtendTrailToPlayer, &CArmKaijin::WaitForCounter,
-	&CArmKaijin::RetractTrailSlowly, &CArmKaijin::RetractClosedTrail, &CArmKaijin::ReturnToStage, &CArmKaijin::RecoverB,
+	&CArmKaijin::PlaceAtStart, &CArmKaijin::AdvanceStage, &CArmKaijin::WaitForTurn, &CArmKaijin::StartArm,
+	&CArmKaijin::ExtendArm, &CArmKaijin::FollowArm, &CArmKaijin::RetractArm, &CArmKaijin::ReturnToWalk,
+	&CArmKaijin::WalkArm, &CArmKaijin::Fall, &CArmKaijin::WaitForMotionEnd, &CArmKaijin::SwapArms,
+	&CArmKaijin::WaitForFacing, &CArmKaijin::StartArmAtPlayer, &CArmKaijin::ExtendArmToPlayer, &CArmKaijin::HoldArm,
+	&CArmKaijin::RetractArmSlowly, &CArmKaijin::RetractClosedArm, &CArmKaijin::ReturnToStage, &CArmKaijin::RecoverB,
 	&CArmKaijin::RecoverA, &CArmKaijin::KnockedDownA, &CArmKaijin::WaitKnockedDown, &CArmKaijin::KnockedDownB,
 	&CArmKaijin::WaitKnockedDownB, &CArmKaijin::ThrownUp, &CArmKaijin::WaitKnockedDown, &CArmKaijin::FadeOut
 };
 
 // The points that the effects of the walk are put at (0x00216A50) and the
-// point that the trail of the collision object starts with (0x00216A74)
+// point that the arm of the collision object starts with (0x00216A74)
 // Address: 0x00216A50
 D3DVECTOR g_effectPoints[3] = {
 	{ -1.2f, 0.0f, 0.0f },
@@ -750,30 +750,30 @@ void CArmKaijin::WaitForTurn() {
 		turned = this->TurnTo(&point->position, 0x222);
 	}
 	if (turned) {
-		this->state = STATE_START_TRAIL;
-		this->motion = MOTION_BEFORE_TRAIL;
+		this->state = STATE_START_ARM;
+		this->motion = MOTION_BEFORE_ARM;
 	}
 	this->ReactToBodyHit();
 }
 
 // Address: 0x000D3B80
 // Status: matching
-void CArmKaijin::StartTrail() {
+void CArmKaijin::StartArm() {
 	if (this->phase == 2) {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
-		this->models[1]->LoadMeshMatrix(this->trailBone);
+		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
 		TransformNormal(&this->endDirection.x, &g_armKaijinUp.x);
 		this->CreateEffects();
 		PopMatrix();
 		this->count = 1;
 		this->walkIndex = 0;
-		this->extendSpeed_MAYBE = 0.0f;
-		this->state = STATE_EXTEND_TRAIL;
-		this->motion = MOTION_EXTEND_TRAIL;
+		this->extendSpeed = 0.0f;
+		this->state = STATE_EXTEND_ARM;
+		this->motion = MOTION_EXTEND_ARM;
 		this->owner->flags |= 0x8000000;
 	}
 	this->ReactToBodyHit();
@@ -781,11 +781,11 @@ void CArmKaijin::StartTrail() {
 
 // Address: 0x000D3C50
 // Status: matching
-void CArmKaijin::ExtendTrail() {
+void CArmKaijin::ExtendArm() {
 	D3DVECTOR * target = &this->waypoints[this->waypointIndex].position;
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (!(owner->flags & 0x4000000)) {
-		switch (this->AddTrailPoint(target, 0)) {
+		switch (this->AddArmPoint(target, 0)) {
 		case 0:
 		case 3:
 			this->owner->flags &= ~0x2000000;
@@ -794,7 +794,7 @@ void CArmKaijin::ExtendTrail() {
 			this->owner->flags |= 0x2000000;
 			break;
 		case 2:
-			this->state = STATE_RETRACT_TRAIL;
+			this->state = STATE_RETRACT_ARM;
 			this->owner->flags &= ~0x6000000;
 			break;
 		}
@@ -802,8 +802,8 @@ void CArmKaijin::ExtendTrail() {
 		return;
 	}
 	this->position = this->points[this->walkIndex];
-	this->state = STATE_5;
-	this->motion = MOTION_ON_TRAIL;
+	this->state = STATE_FOLLOW_ARM;
+	this->motion = MOTION_ON_ARM;
 	owner->flags &= ~0x6000000;
 	if (this->normal.y > 0.7f) {
 		this->surface = 0;
@@ -818,8 +818,8 @@ void CArmKaijin::ExtendTrail() {
 
 // Address: 0x000D3D80
 // Status: matching
-void CArmKaijin::RetractTrail() {
-	this->ShortenTrail(3);
+void CArmKaijin::RetractArm() {
+	this->ShortenArm(3);
 	if ((UINT)this->count <= 1) {
 		this->state = STATE_RETURN_TO_WALK;
 		this->motion = MOTION_RETRACTED;
@@ -840,12 +840,12 @@ void CArmKaijin::ReturnToWalk() {
 
 // Address: 0x000D3DE0
 // Status: matching
-// Walks the trail point by point; at the end, on phase 2, steps waypointIndex by
+// Walks the arm point by point; at the end, on phase 2, steps waypointIndex by
 // waypointStep with wrap-around in waypointCount. The original stores the index three
 // times (sum, wrapped below, clipped above): the clip reads the member back
-// (with a local VC7 drops the middle store), and the one call of ShortenTrail
+// (with a local VC7 drops the middle store), and the one call of ShortenArm
 // after the if/else puts `push 3` before `mov ecx, esi` as in the original.
-void CArmKaijin::WalkTrail() {
+void CArmKaijin::WalkArm() {
 	UINT index = this->walkIndex;
 	if (index < (UINT)(this->walkEnd - 1)) {
 		this->walkIndex = ++index;
@@ -865,7 +865,7 @@ void CArmKaijin::WalkTrail() {
 		this->owner->verticalSpeed = 0.1f;
 		this->owner->flags &= ~0x8000000;
 	}
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 }
 
 // Address: 0x000D3EB0
@@ -874,9 +874,9 @@ void CArmKaijin::WaitForFacing() {
 	if (this->surface == 1 || this->TurnToward(&g_missionPlayer->playerPosition, 0x222, 0x1555)) {
 		this->count = 1;
 		this->walkIndex = 0;
-		this->extendSpeed_MAYBE = 0.0f;
-		this->state = STATE_START_TRAIL_AT_PLAYER;
-		this->motion = MOTION_BEFORE_TRAIL_AT_PLAYER;
+		this->extendSpeed = 0.0f;
+		this->state = STATE_START_ARM_AT_PLAYER;
+		this->motion = MOTION_BEFORE_ARM_AT_PLAYER;
 		this->owner->RunCallback(10, &this->owner->position);
 	}
 	this->ReactToBodyHit();
@@ -884,19 +884,19 @@ void CArmKaijin::WaitForFacing() {
 
 // Address: 0x000D3F20
 // Status: matching
-void CArmKaijin::StartTrailAtPlayer() {
+void CArmKaijin::StartArmAtPlayer() {
 	if (this->phase == 2) {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
 		this->models[1]->Animate(this->pose1, 0.0f);
-		this->models[1]->LoadMeshMatrix(this->trailBone);
+		this->models[1]->LoadMeshMatrix(this->armBone);
 		TransformVertex(&this->points[0].x, &g_armKaijinOrigin.x);
 		TransformNormal(&this->endDirection.x, &g_armKaijinUp.x);
 		this->CreateEffects();
 		PopMatrix();
-		this->state = STATE_EXTEND_TRAIL_TO_PLAYER;
-		this->motion = MOTION_EXTEND_TRAIL_TO_PLAYER;
+		this->state = STATE_EXTEND_ARM_TO_PLAYER;
+		this->motion = MOTION_EXTEND_ARM_TO_PLAYER;
 		this->owner->flags |= 0x8000000;
 		this->owner->RunCallback(0xC, &this->owner->position);
 	}
@@ -905,13 +905,13 @@ void CArmKaijin::StartTrailAtPlayer() {
 
 // Address: 0x000D3FE0
 // Status: matching
-void CArmKaijin::ExtendTrailToPlayer() {
+void CArmKaijin::ExtendArmToPlayer() {
 	D3DVECTOR target = g_missionPlayer->playerPosition;
 	if (!(this->owner->flags & 0x2000000)) {
 		target.y += 10.0f;
 	}
 	if (!(this->owner->flags & 0x4000000)) {
-		switch (this->AddTrailPoint(&target, 0)) {
+		switch (this->AddArmPoint(&target, 0)) {
 		case 0:
 			this->owner->flags &= ~0x2000000;
 			this->ReactToBodyHit();
@@ -921,16 +921,16 @@ void CArmKaijin::ExtendTrailToPlayer() {
 			this->ReactToBodyHit();
 			return;
 		case 2:
-			this->state = STATE_WAIT_FOR_COUNTER;
-			this->motion = MOTION_HOLD_TRAIL;
+			this->state = STATE_HOLD_ARM;
+			this->motion = MOTION_HOLD_ARM;
 			this->owner->flags &= ~0x6000000;
 			this->counter = 0;
 			this->owner->StopSoundHandle(&this->handle);
 			this->ReactToBodyHit();
 			return;
 		case 3:
-			this->state = STATE_RETRACT_CLOSED_TRAIL;
-			this->motion = MOTION_RETRACT_TRAIL;
+			this->state = STATE_RETRACT_CLOSED_ARM;
+			this->motion = MOTION_RETRACT_ARM;
 			this->owner->flags &= ~0x6000000;
 			this->counter = 0;
 			break;
@@ -938,8 +938,8 @@ void CArmKaijin::ExtendTrailToPlayer() {
 		this->ReactToBodyHit();
 		return;
 	}
-	this->state = STATE_WAIT_FOR_COUNTER;
-	this->motion = MOTION_HOLD_TRAIL;
+	this->state = STATE_HOLD_ARM;
+	this->motion = MOTION_HOLD_ARM;
 	this->owner->flags &= ~0x6000000;
 	this->counter = 0;
 	this->DeleteEffects();
@@ -949,19 +949,19 @@ void CArmKaijin::ExtendTrailToPlayer() {
 
 // Address: 0x000D4150
 // Status: matching
-void CArmKaijin::WaitForCounter() {
+void CArmKaijin::HoldArm() {
 	this->counter++;
 	if (this->counter > this->facingTime) {
-		this->state = STATE_RETRACT_TRAIL_SLOWLY;
-		this->motion = MOTION_RETRACT_TRAIL;
+		this->state = STATE_RETRACT_ARM_SLOWLY;
+		this->motion = MOTION_RETRACT_ARM;
 	}
 	this->ReactToBodyHit();
 }
 
 // Address: 0x000D4180
 // Status: matching
-void CArmKaijin::RetractTrailSlowly() {
-	this->ShortenTrail(1);
+void CArmKaijin::RetractArmSlowly() {
+	this->ShortenArm(1);
 	if ((UINT)this->count <= 1) {
 		this->state = STATE_RETURN_TO_STAGE;
 		this->motion = MOTION_RETRACTED;
@@ -971,8 +971,8 @@ void CArmKaijin::RetractTrailSlowly() {
 
 // Address: 0x000D41B0
 // Status: matching
-void CArmKaijin::RetractClosedTrail() {
-	this->ShortenTrail(3);
+void CArmKaijin::RetractClosedArm() {
+	this->ShortenArm(3);
 	if ((UINT)this->count <= 1) {
 		this->state = STATE_RETURN_TO_STAGE;
 		this->motion = MOTION_RETRACTED;
@@ -1023,7 +1023,7 @@ void CArmKaijin::RecoverA() {
 // Status: matching
 void CArmKaijin::KnockedDownA() {
 	this->position.y += this->owner->verticalSpeed;
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 	if (this->phase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = STATE_WAIT_KNOCKED_DOWN_A;
 		this->motion = MOTION_LYING_A;
@@ -1041,7 +1041,7 @@ void CArmKaijin::KnockedDownA() {
 // Status: matching
 void CArmKaijin::KnockedDownB() {
 	this->position.y += this->owner->verticalSpeed;
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 	if (this->phase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = STATE_WAIT_KNOCKED_DOWN_B;
 		this->motion = MOTION_LYING_B;
@@ -1058,7 +1058,7 @@ void CArmKaijin::KnockedDownB() {
 // Address: 0x000D43A0
 // Status: matching
 void CArmKaijin::WaitKnockedDownB() {
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 	this->counter++;
 	if (this->counter > 0x78) {
 		this->state = STATE_RECOVER_B;
@@ -1070,7 +1070,7 @@ void CArmKaijin::WaitKnockedDownB() {
 // Status: matching
 void CArmKaijin::ThrownUp() {
 	this->position.y += this->owner->verticalSpeed;
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 	if (!(this->owner->flags & 0x80)) {
 		this->state = STATE_WAIT_THROWN;
 		this->motion = MOTION_LYING_THROWN;
@@ -1088,7 +1088,7 @@ void CArmKaijin::ThrownUp() {
 // Address: 0x000D4440
 // Status: matching
 void CArmKaijin::WaitKnockedDown() {
-	this->ShortenTrail(3);
+	this->ShortenArm(3);
 	this->counter++;
 	if (this->counter > 0x78) {
 		this->state = STATE_RECOVER_A;
@@ -1099,7 +1099,7 @@ void CArmKaijin::WaitKnockedDown() {
 // Address: 0x000D2B90
 // Status: matching
 // Slot 0: runs the state, poses the model at the component's place and turn,
-// updates the trail and shows the tag while the player is near.
+// updates the arm and shows the tag while the player is near.
 void CArmKaijin::Update() {
 	this->angle = this->owner->angles.y;
 	(this->*g_armKaijinStates[this->state])();
@@ -1122,14 +1122,14 @@ void CArmKaijin::Update() {
 
 // Address: 0x000D2C50
 // Status: matching
-// Slot 1: the trail, then the tag: when the player has sprayed it, the
+// Slot 1: the arm, then the tag: when the player has sprayed it, the
 // component ends (state 0x1B); the point of the effect follows the model.
-void CArmKaijin::LateUpdate_MAYBE() {
+void CArmKaijin::LateUpdate() {
 	this->ResolveCollisions();
 	if (this->owner->flags & 0x2000) {
 		return;
 	}
-	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagFrame_MAYBE, &this->tagFraction)) {
+	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= 0x2000;
 		this->state = STATE_FADE_OUT;
 		this->motion = MOTION_SPRAYED;
@@ -1182,45 +1182,45 @@ void CArmKaijin::Draw(unsigned phase) {
 		} else {
 			if (this->visibility == 1) {
 				model->flags |= 0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags |= 0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags |= 0x10;
 			} else if (this->visibility == 2) {
 				model->flags |= 0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags |= 0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags |= 0x10;
 			} else {
 				model->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
 			}
 			if (this->owner->flags & 0x8000) {
 				g_missionGeometry->DrawTagProgress(this->tag);
 			}
-			((EnemyModel *)model)->tagGlowFrom_MAYBE = this->tagFraction;
-			((EnemyModel *)model)->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+			((EnemyModel *)model)->tagFraction = this->tagFraction;
+			((EnemyModel *)model)->tagOffset = this->tagOffset;
 			model->alphaOverride = this->blink * model->alphaOverride;
 			model->stage1AlphaOffset = this->light;
 			model->Draw(this->pose1, 0.0f);
-			this->models[this->layerIndex_MAYBE]->alphaOverride = model->alphaOverride;
-			this->models[this->layerIndex_MAYBE]->stage1AlphaOffset = this->light;
-			this->models[this->layerIndex_MAYBE]->DrawAt(model);
+			this->models[this->layerIndex]->alphaOverride = model->alphaOverride;
+			this->models[this->layerIndex]->stage1AlphaOffset = this->light;
+			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
-			if (this->extraModel != NULL && this->surface == 0 && this->state != STATE_5 &&
+			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
 				(this->visibility == 2 || this->visibility == 1)) {
 				g_pMGameGLInterface->SetBlendFunc(0x306, 0);
 				RotateY(g_missionPlayer->angle);
-				this->extraModel->Draw(0, 0);
+				this->shadowModel->Draw(0, 0);
 				g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 			}
 		}
 		if (this->owner->flags & 0x8000000) {
 			PopMatrix();
-			this->DrawTrail();
+			this->DrawArm();
 			PushMatrix();
 		}
 		break;
 	}
 	case 7:
-		TransformVertex(&this->boundSphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->boundSphere.z;
 		break;
 	}
@@ -1229,7 +1229,7 @@ void CArmKaijin::Draw(unsigned phase) {
 // Address: 0x000D3040
 // Status: matching
 // Slot 3: as slot 2 without the sounds, the tag and the pose.
-void CArmKaijin::DrawEvent_MAYBE(unsigned phase) {
+void CArmKaijin::DrawFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	switch (phase) {
 	case 8: {
@@ -1248,42 +1248,42 @@ void CArmKaijin::DrawEvent_MAYBE(unsigned phase) {
 		} else {
 			if (this->visibility == 1) {
 				model->flags |= 0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags |= 0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags |= 0x10;
 			} else if (this->visibility == 2) {
 				model->flags |= 0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags |= 0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags |= 0x10;
 			} else {
 				model->flags &= ~0x10;
-				this->models[this->layerIndex_MAYBE]->flags &= ~0x10;
+				this->models[this->layerIndex]->flags &= ~0x10;
 			}
-			((EnemyModel *)model)->tagGlowFrom_MAYBE = this->tagFraction;
-			((EnemyModel *)model)->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+			((EnemyModel *)model)->tagFraction = this->tagFraction;
+			((EnemyModel *)model)->tagOffset = this->tagOffset;
 			model->alphaOverride = this->blink * model->alphaOverride;
 			model->stage1AlphaOffset = this->light;
 			model->Draw(0, 0);
-			this->models[this->layerIndex_MAYBE]->alphaOverride = model->alphaOverride;
-			this->models[this->layerIndex_MAYBE]->stage1AlphaOffset = this->light;
-			this->models[this->layerIndex_MAYBE]->DrawAt(model);
+			this->models[this->layerIndex]->alphaOverride = model->alphaOverride;
+			this->models[this->layerIndex]->stage1AlphaOffset = this->light;
+			this->models[this->layerIndex]->DrawAt(model);
 			PopMatrix();
-			if (this->extraModel != NULL && this->surface == 0 && this->state != STATE_5 &&
+			if (this->shadowModel != NULL && this->surface == 0 && this->state != STATE_FOLLOW_ARM &&
 				(this->visibility == 2 || this->visibility == 1)) {
 				g_pMGameGLInterface->SetBlendFunc(0x306, 0);
 				RotateY(g_missionPlayer->angle);
-				this->extraModel->Draw(0, 0);
+				this->shadowModel->Draw(0, 0);
 				g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 			}
 		}
 		if (this->owner->flags & 0x8000000) {
 			PopMatrix();
-			this->DrawTrail();
+			this->DrawArm();
 			PushMatrix();
 		}
 		break;
 	}
 	case 7:
-		TransformVertex(&this->boundSphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->boundSphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->boundSphere.z;
 		break;
 	}
@@ -1291,10 +1291,10 @@ void CArmKaijin::DrawEvent_MAYBE(unsigned phase) {
 
 // Address: 0x000D32A0
 // Status: matching
-// State 5: walks the trail one point a frame, turned to it and tilted to the
+// State 5: walks the arm one point a frame, turned to it and tilted to the
 // slope; at the end it stands at 0xED4 and picks the next place (state 10),
-// near the end of a short trail it stops (state 8).
-void CArmKaijin::State5() {
+// near the end of a short arm it stops (state 8).
+void CArmKaijin::FollowArm() {
 	UINT next = ++this->walkIndex;
 	if (next >= (UINT)this->count) {
 		this->position = this->hitPoint;
@@ -1314,8 +1314,8 @@ void CArmKaijin::State5() {
 		this->position = this->points[next];
 		this->TurnTo(&this->position, 0x222);
 		this->rotation.angle = 0;
-		this->state = STATE_WALK_TRAIL;
-		this->motion = MOTION_TRAIL_END;
+		this->state = STATE_WALK_ARM;
+		this->motion = MOTION_ARM_END;
 		this->walkEnd = this->count;
 		return;
 	}
@@ -1324,7 +1324,7 @@ void CArmKaijin::State5() {
 	PushIdentityMatrix();
 	RotateY(this->owner->angles.y + 0x8000);
 	this->models[1]->Animate(this->pose1, 0.0f);
-	this->models[1]->LoadMeshMatrix(this->trailBone);
+	this->models[1]->LoadMeshMatrix(this->armBone);
 	D3DVECTOR up;
 	TransformNormal(&up.x, &g_armKaijinUp.x);
 	PopMatrix();
@@ -1342,9 +1342,9 @@ void CArmKaijin::State5() {
 
 // Address: 0x000D34B0
 // Status: matching
-// When the body touches the stage: on the trail it bounces off and, if the
+// When the body touches the stage: on the arm it bounces off and, if the
 // player boosts, is knocked over to one side (states 0x15 and 0x17); off the
-// trail it is thrown up (state 0x19).
+// arm it is thrown up (state 0x19).
 void CArmKaijin::ReactToBodyHit() {
 	ColliderResult * hit = this->body.results;
 	if (hit == NULL) {
@@ -1406,11 +1406,11 @@ found:
 
 // Address: 0x000D36A0
 // Status: matching
-// Adds a point to the trail towards target, turning the direction of the
-// trail (endDirection) to it by at most 0x222; returns 2 when the trail is full, 3
+// Adds a point to the arm towards target, turning the direction of the
+// arm (endDirection) to it by at most 0x222; returns 2 when the arm is full, 3
 // when it closes on itself, 1 when target is nearer than 30, else 0.
 // unused is not read.
-int CArmKaijin::AddTrailPoint(D3DVECTOR * target, int unused) {
+int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->points[this->count - 1]);
 	float distance = vNormalizedEx(&direction, &direction);
@@ -1431,9 +1431,9 @@ int CArmKaijin::AddTrailPoint(D3DVECTOR * target, int unused) {
 		}
 	}
 	this->points[this->count] = this->points[this->count - 1];
-	this->extendSpeed_MAYBE += 0.027777778f;
-	if (this->extendSpeed_MAYBE > 2.7777777f) {
-		this->extendSpeed_MAYBE = 2.7777777f;
+	this->extendSpeed += 0.027777778f;
+	if (this->extendSpeed > 2.7777777f) {
+		this->extendSpeed = 2.7777777f;
 	}
 	vAddProd(&this->points[this->count], &this->endDirection, 2.7777777f);
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
@@ -1446,7 +1446,7 @@ int CArmKaijin::AddTrailPoint(D3DVECTOR * target, int unused) {
 		this->DeleteEffects();
 		return 2;
 	}
-	if (this->IsTrailClosed()) {
+	if (this->IsArmClosed()) {
 		this->DeleteEffects();
 		return 3;
 	}
@@ -1458,10 +1458,10 @@ int CArmKaijin::AddTrailPoint(D3DVECTOR * target, int unused) {
 
 // Address: 0x000D38D0
 // Status: matching
-// Takes count points off the end of the trail and turns its direction to the
-// new last segment; when the trail would get shorter than where the walk is,
+// Takes count points off the end of the arm and turns its direction to the
+// new last segment; when the arm would get shorter than where the walk is,
 // it is reset to one point.
-void CArmKaijin::ShortenTrail(UINT count) {
+void CArmKaijin::ShortenArm(UINT count) {
 	if ((UINT)this->count > this->walkIndex + count) {
 		this->count -= count;
 		vDiff(&this->endDirection, &this->points[this->count + 1], &this->points[this->count]);
@@ -1486,7 +1486,7 @@ void CArmKaijin::ShortenTrail(UINT count) {
 // Status: matching
 // Makes the component for a mission object and hands the object its sound
 // callback.
-void __cdecl MakeArmKaijin(CFlock * object, MissionRecord * record) {
+void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record) {
 	CArmKaijin * machine = new CArmKaijin(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 0x100);
 	machine->owner = object;
@@ -1499,5 +1499,5 @@ void __cdecl MakeArmKaijin(CFlock * object, MissionRecord * record) {
 // The states of the component (g_armKaijinStates lists them by number). Each ends
 // by running ReactToBodyHit, the part that all of them share. The word at 0x84
 // counts the stages of a cycle, the word at 0x88 holds the mode of the walk
-// (both are the first points of the trail while the component stands).
+// (both are the first points of the arm while the component stands).
 

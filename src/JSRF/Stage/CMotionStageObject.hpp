@@ -10,7 +10,7 @@ object.
 #define CMOTIONSTAGEOBJECT_HPP
 
 #include "../Effect/CSparks.hpp" // g_stageObjectRng, Progress, StageObjectPlacement
-#include "../Actor/CSwingDoors_MAYBE.hpp" // Motion
+#include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
 // Record of the stage object file (FileGet type 6, kind 5, 0xD) that the
@@ -39,7 +39,7 @@ struct StageHitInfo {
 	D3DVECTOR direction;    // 0x10
 	float     strength;     // strength of the hit
 	D3DVECTOR normal;       // 0x20, of the contact
-	float     sideTurn_MAYBE;     // sign gives the side
+	float     offCentre;          // sign gives the side
 };
 
 // Turns v by angle (0x4000 is a quarter turn) into out

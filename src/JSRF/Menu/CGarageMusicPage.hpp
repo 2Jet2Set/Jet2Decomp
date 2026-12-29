@@ -14,20 +14,20 @@ struct CGarageMusicPage : CActBase {
 	int              playing;      // 0x54, the song that plays
 	UINT             count;        // 0x58, number of songs
 	D3DVECTOR        position;     // 0x5C
-	Progress * staticSprite_MAYBE;
+	Progress * pageTitle;
 	Progress * songSprite;     // FileGet(eFILETYPE_GARAGE, 0, 2, 0x40)
 	Motion * anim;         // 0x70, the animation of songSprite: +0x78 or +0x74
 	Motion * closing;      // 0x74, FileGet(eFILETYPE_GARAGE, 0, 3, 2)
 	Motion * opening;      // 0x78, FileGet(eFILETYPE_GARAGE, 0, 3, 3)
 	float            frame;        // 0x7C, of anim
-	Progress * animSprite_MAYBE;     // FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F)
-	Motion * animSpriteAnim_MAYBE;     // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
-	float            animSpriteFrame_MAYBE;     // frame of animSpriteAnim_MAYBE
-	DWORD            amount_MAYBE;
-	float            step_MAYBE;
-	float            flash_MAYBE;
+	Progress * background;           // FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F)
+	Motion * backgroundAnim;           // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
+	float            backgroundFrame;           // frame of backgroundAnim
+	DWORD            amount;
+	float            step;
+	float            flash;
 	UINT             state;        // 0x98, 0 and 1 start, 1 follows the cursor, 2 closes, 3 opens
-	DWORD            timer_MAYBE;
+	DWORD            unused_0x9C;
 
 	CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0011F3C0
 	virtual ~CGarageMusicPage();                                       // 0x0011F530, scalar deleting destructor 0x0011F7B0

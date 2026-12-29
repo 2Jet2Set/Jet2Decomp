@@ -1,7 +1,7 @@
 /* The versus menu CVersusMenu (action 0x1DEB, VersusMenu): the page it shows and the page asked
 for (3 once the pads are set up). */
-#ifndef VSMENU_MAYBE_HPP
-#define VSMENU_MAYBE_HPP
+#ifndef CVERSUSMENU_HPP
+#define CVERSUSMENU_HPP
 
 #include "../Event/Action.hpp"
 

@@ -938,7 +938,7 @@ computes in. A later pass narrows the operation without deciding again.
 - **Base pointers.** A base pointer pushed as the first stack argument with no null test is the `this` of a
   `__stdcall` member of that base, while a function taking the base pointer gets the derived-to-base null test
   (0x15F0F0). A second base of a new object reached with no null test is a call of the base's member on the object,
-  `member->AddToPath(prev, owner, i); prev = member;`: the call proves the pointer and the assignment behind it is not
+  `member->AddToOwner(prev, owner, i); prev = member;`: the call proves the pointer and the assignment behind it is not
   tested either (0xECF50, 0xEDA30). A member called with `this + 4` on a class whose vtable it introduces, where 4 is
   its first member, is the member of an empty base: the compiler places that base behind the vtable and the first
   member on it (VertexFormat under CBufferBase, 0x14D4C0).
@@ -1359,8 +1359,8 @@ use where the original keeps `step * size` in a callee-saved register.
 - An `inline` constructor defined in the `.cpp` ahead of a global of its class is expanded into the global's
   initializer (which then folds into zero storage) and still compiled out of line at its place for the other objects'
   calls (FRNG). That is the whole of what `/Ob2` did there. An `inline` member function the unit expands keeps its copy
-  the same way (ScatterEffect's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
-  (CPlayerHolder's, which deletes) isn't expanded at all, so ScatterEffect and PlayerHelpers keep `/Ob2`.
+  the same way (PeopleStates's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
+  (CPlayerHolder's, which deletes) isn't expanded at all, so PeopleStates and PlayerHelpers keep `/Ob2`.
 
 ## Exception handling
 

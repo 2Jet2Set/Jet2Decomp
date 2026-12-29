@@ -41,7 +41,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x7C = 0;
 	this->alpha = 0;
 	int selected = menu->PageSelection(this->page + 8);
 	this->cell = selected;
@@ -86,7 +86,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->frame = 0.0f;
 	memset(this->children, 0, sizeof(this->children));
 	for (i = 0; i < 5; i++) {
-		this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+		this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 		new CBestScoreRow(this, this->children[i], (eACTFLAG)0x100, i + 1, menu->PageSelection(6),
 			menu->ItemId(menu->PageSelection(6) + 8, this->cell));
 	}
@@ -94,7 +94,7 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		int stage = menu->ItemId(this->page + 8, this->cell);
 		if (!g_SaveData.IsCharacterUnlocked(someCharIdArray[g_iStageToCharIdArrayIndex[stage]])) {
 			g_SaveData.UnlockCharacter(someCharIdArray[g_iStageToCharIdArrayIndex[stage]]);
-			showCharacterJoinMessage(someCharIdArray[g_iStageToCharIdArrayIndex[stage]], g_activeController_MAYBE);
+			showCharacterJoinMessage(someCharIdArray[g_iStageToCharIdArrayIndex[stage]], g_activeController);
 			menu->SetState(5);
 			switch (g_iStageToCharIdArrayIndex[stage]) {
 			case ePLAYERCHARID_POISONJAM:
@@ -159,7 +159,7 @@ void CStageScores::Exec0Default() {
 						child->SetDeleteChild(child->m_lpChild);
 					}
 				}
-				this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+				this->children[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 				new CBestScoreRow(this, this->children[i], (eACTFLAG)0x100, i + 1, menu->PageSelection(6),
 					menu->ItemId(menu->PageSelection(6) + 8, this->cell));
 			}
@@ -191,7 +191,7 @@ void CStageScores::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

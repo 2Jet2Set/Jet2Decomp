@@ -52,20 +52,20 @@ extern CQuadBatch * g_quadBatch;
 // Status: matching
 PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, PlayerSetup * setup) :
 	CDrawBase(parent, index, bitfieldValue) {
-	this->viewportIndex = setup->screenIndex_MAYBE;
+	this->viewportIndex = setup->screenIndex;
 	this->mode = 15;
 	new CSunFlareSpawner(this, eACTID_NOTINDEXED, (eACTFLAG)0, 0);
-	this->textOverlayID_MAYBE = MakeWindow(this);
-	SetWindowPartFlags(this->textOverlayID_MAYBE, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
-	SetWindowPartFlags(this->textOverlayID_MAYBE, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
+	this->windowID = MakeWindow(this);
+	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
+	SetWindowPartFlags(this->windowID, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
 	this->PlaceBehindPlayer(&this->pos, &this->target);
 	this->eyePushedIn = 0;
 	this->cameraHeight = 0.0f;
 	this->eyeDistanceXZ = 1.0f;
 	this->framesWithoutWall = 0;
 	this->lockOnYaw = 0;
-	this->boostTexture0 = g_lpActMan->m_depthBufferKey0_MAYBE;
-	this->boostTexture1 = g_lpActMan->m_depthBufferKey1_MAYBE;
+	this->boostTexture0 = g_lpActMan->m_renderTargetKey0;
+	this->boostTexture1 = g_lpActMan->m_renderTargetKey1;
 	this->miscFile = FileGet(eFILETYPE_MISC, 0, 0, 0);
 	PushIdentityMatrix();
 	g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 20.0f);
@@ -79,9 +79,9 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	this->quadMesh.stride = sizeof(BoostQuadVertex);
 	this->quadMesh.indices = g_boostQuadIndices;
 	this->quadMesh.indexCount = 6;
-	this->drawInterface_MAYBE = g_drawFactory;
-	this->drawInterface_MAYBE->CreateEntryList(1, 0, &this->quadList);
-	this->drawInterface_MAYBE->CreateQuadBatch(1, 0, &this->quadDrawer_MAYBE);
+	this->drawFactory = g_drawFactory;
+	this->drawFactory->CreateEntryList(1, 0, &this->quadList);
+	this->drawFactory->CreateQuadBatch(1, 0, &this->quadBatch);
 	this->quadEntry = this->quadList->MakeEntryFromMesh(0x202, &this->quadMesh, 0);
 	PopMatrix();
 	this->boostFrame = 0;
@@ -92,7 +92,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	this->overlay = 0;
 	this->fadeDone = 1;
 	this->fadeStep = 0.0166666675f;
-	this->m_SomeActID = (eACTID)((CPlayer *)this->getParentAction())->controllerIndex;
+	this->m_ViewIndex = (eACTID)((CPlayer *)this->getParentAction())->controllerIndex;
 	this->hasKeptYaw = 0;
 }
 
@@ -101,9 +101,9 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 PlayerCamera::~PlayerCamera() {
 	this->quadList->FreeEntry(this->quadEntry);
 	this->quadList->Release();
-	this->quadDrawer_MAYBE->ClearVertices();
-	this->quadDrawer_MAYBE->Release();
-	this->drawInterface_MAYBE = NULL;
+	this->quadBatch->ClearVertices();
+	this->quadBatch->Release();
+	this->drawFactory = NULL;
 }
 
 // Copies the camera position and target into the draw state, with the angle and
@@ -147,7 +147,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 	D3DRECT * viewport;
 	switch (phase) {
 	case 0x13:
-		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & 0x80) == 0 || !player->movementStateInSomeRange()) {
+		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & 0x80) == 0 || !player->IsInPlay()) {
 			this->boostFrame = 0;
 			this->boostFade = 0.0f;
 			this->boostAlpha = 0xFF;
@@ -185,7 +185,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 		viewport = &this->m_Viewport;
 		g_pMGameGLInterface->setViewport(viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		if (player->boostTimer > 0 && (getMissionFlags5Inverted() & 0x80) != 0 && player->movementStateInSomeRange()) {
+		if (player->boostTimer > 0 && (getMissionFlags5Inverted() & 0x80) != 0 && player->IsInPlay()) {
 			if (this->boostFrame == 1) {
 				PushIdentityMatrix();
 				g_boostQuadVertices[0].x = (float)viewport->x1;
@@ -288,7 +288,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 				g_alphaBlendEnabled = 1;
 				g_pMGameGLInterface->setAlphaBlendEnabled(1);
 			}
-			this->quadDrawer_MAYBE->SetScale(1.45f, 1.0f);
+			this->quadBatch->SetScale(1.45f, 1.0f);
 			g_pMGameGLInterface->SetAddressMode(0, 0);
 			if (g_textureOps[0] != 6) {
 				g_textureOps[0] = 6;
@@ -302,7 +302,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 				g_texIndexPerStage[1] = -1;
 				g_pMGameGLInterface->setTextureByIndex(1, -1);
 			}
-			this->quadDrawer_MAYBE->DrawQuad(g_boostBlendVertices, 0);
+			this->quadBatch->DrawQuad(g_boostBlendVertices, 0);
 			if (g_textureOps[0] != 2) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
@@ -549,7 +549,7 @@ void PlayerCamera::ChaseCamera(D3DVECTOR * eye, D3DVECTOR * target) {
 
 // Address: 0x000A3A70
 // Status: matching
-// Exec0Default of modes 0: the camera animation alsoCurrentPlayerFiles[2 +
+// Exec0Default of modes 0: the camera animation cameraAnimations[2 +
 // animationIndex] played around the player; mode 3 follows when it ends.
 void PlayerCamera::ExecMode0() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
@@ -557,9 +557,9 @@ void PlayerCamera::ExecMode0() {
 	CameraBlock out;
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&player->position.x);
-	RotateX(player->someAngleYZ);
-	RotateZ(player->someAngleXY);
-	RotateY(player->someAngleXZ + 0x8000);
+	RotateX(player->drawAngleX);
+	RotateZ(player->drawAngleZ);
+	RotateY(player->drawAngleY + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -568,7 +568,7 @@ void PlayerCamera::ExecMode0() {
 	in.direction.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->alsoCurrentPlayerFiles[this->animationIndex + 2];
+	void * file = player->cameraAnimations[this->animationIndex + 2];
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, (float)floor(this->animationFrame), &out);
 		if (AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.2f, 1)) {
@@ -591,16 +591,16 @@ void PlayerCamera::ExecMode0() {
 
 // Address: 0x000A3BD0
 // Status: matching
-// Exec0Default of mode 1: the camera animation alsoCurrentPlayerFiles[0].
+// Exec0Default of mode 1: the camera animation cameraAnimations[0].
 void PlayerCamera::ExecMode1() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CameraBlock in;
 	CameraBlock out;
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&player->position.x);
-	RotateX(player->someAngleYZ);
-	RotateZ(player->someAngleXY);
-	RotateY(player->someAngleXZ + 0x8000);
+	RotateX(player->drawAngleX);
+	RotateZ(player->drawAngleZ);
+	RotateY(player->drawAngleY + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -609,7 +609,7 @@ void PlayerCamera::ExecMode1() {
 	in.direction.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->alsoCurrentPlayerFiles[0];
+	void * file = player->cameraAnimations[0];
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, this->animationFrame, &out);
 		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
@@ -630,16 +630,16 @@ void PlayerCamera::ExecMode1() {
 
 // Address: 0x000A3D10
 // Status: matching
-// Exec0Default of mode 2: the camera animation alsoCurrentPlayerFiles[1].
+// Exec0Default of mode 2: the camera animation cameraAnimations[1].
 void PlayerCamera::ExecMode2() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CameraBlock in;
 	CameraBlock out;
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&player->position.x);
-	RotateX(player->someAngleYZ);
-	RotateZ(player->someAngleXY);
-	RotateY(player->someAngleXZ + 0x8000);
+	RotateX(player->drawAngleX);
+	RotateZ(player->drawAngleZ);
+	RotateY(player->drawAngleY + 0x8000);
 	in.position.x  = 0.0f;
 	in.position.y  = 0.0f;
 	in.position.z  = 0.0f;
@@ -648,7 +648,7 @@ void PlayerCamera::ExecMode2() {
 	in.direction.z = 1.0f;
 	in.roll    = 0x3555;
 	in.fov    = 0;
-	void * file = player->alsoCurrentPlayerFiles[1];
+	void * file = player->cameraAnimations[1];
 	if (file != NULL) {
 		SampleCameraAnim(&in, (CameraAnim *)file, this->animationFrame, &out);
 		AdvanceFrame((CameraAnim *)file, &this->animationFrame, 1.0f, 1);
@@ -1009,8 +1009,8 @@ void PlayerCamera::UpdateFirstPerson() {
 // Status: matching
 // Shows the overlays of the mission flags and hides the others.
 void PlayerCamera::ShowFlagOverlays() {
-	SetWindowPartFlags(this->textOverlayID_MAYBE, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
-	SetWindowPartFlags(this->textOverlayID_MAYBE, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
+	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
+	SetWindowPartFlags(this->windowID, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
 }
 
 // Address: 0x000A4BD0
@@ -1038,7 +1038,7 @@ void PlayerCamera::SetViewportRect(D3DRECT * viewport) {
 // Status: matching
 // Starts a fade to the colour (A8R8G8B8) with the step per frame (the
 // constructor sets 1/60).
-void PlayerCamera::SetFade_MAYBE(UINT colour, float step) {
+void PlayerCamera::SetFade(UINT colour, float step) {
 	this->fadeDone = 0;
 	this->fadeTarget[0] = (colour >> 24) * (1.0f / 255.0f);
 	this->fadeTarget[1] = ((colour >> 16) & 0xFF) * (1.0f / 255.0f);
@@ -1092,7 +1092,7 @@ D3DVECTOR g_verticalGrindTargetOffset = { 0.0f, 0.0f, 5.0f };
 UINT g_cameraFov = 0x3555;
 
 // Address: 0x002153D8
-UINT g_spareFov_MAYBE = 0x3555;
+UINT g_unusedFov = 0x3555;
 
 // Address: 0x002153DC
 D3DVECTOR g_playerTargetOffset = { 0.0f, 14.0f, 0.0f };

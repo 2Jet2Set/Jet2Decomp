@@ -19,7 +19,7 @@ struct CStageScores : CActBase {
 	float            frame;        // 0x68, of the animation backgroundAnim
 	D3DVECTOR        position;     // 0x6C
 	UINT             state;     // 0 and 1 start, 3 runs
-	DWORD            timer_MAYBE;
+	DWORD            unused_0x7C;
 	int              alpha;        // 0x80, 0-255 in steps of 4
 	eACTID           children[5];  // 0x84
 

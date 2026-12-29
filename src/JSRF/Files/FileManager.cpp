@@ -39,7 +39,7 @@ extern DWORD playerTagIDsPerChapter[11][4][5];
 // Address: 0x00230D98
 // Layout: stand-in (four bytes of the original's .bss that no code reads, between CEventPlayer's word and this
 // object's first; whose they are is not known)
-DWORD g_spareWordA_MAYBE = 0;
+DWORD g_unusedWordA = 0;
 // Address: 0x00230D9C
 unsigned short g_graffitiSaveName[16] = {0};
 // Address: 0x00230DBC
@@ -50,7 +50,7 @@ static DWORD * g_customTagPixels = 0;
 void * g_customTagFileBuf = 0;
 extern char * g_combinedImageFileNames[4];
 extern char * g_chapterPressFileNames[11];
-extern char * g_chapterPressAltFileNames_MAYBE[11];
+extern char * g_chapterPressXlFileNames[11];
 extern UINT g_defaultTagIds[4][5];
 extern char * g_MarkPressTextFilenames[150];
 extern char * g_tagTextureFileNames[4];
@@ -448,7 +448,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		}
 		break;
 	case 2:
-		wsprintf(path, g_chapterPressAltFileNames_MAYBE[this->returnChapterNo]);
+		wsprintf(path, g_chapterPressXlFileNames[this->returnChapterNo]);
 		if (!this->BeginReadFromPath(path, &this->tagFile)) {
 			this->AbandonRead();
 			this->tagDone = TRUE;
@@ -569,7 +569,7 @@ BOOL FileManager::checkMark(UINT id) {
 // Status: matching
 void * FileManager::getMark(UINT id, UINT y, UINT z) {
 	if (this->markRead != 0) {
-		return this->markBinHandles_MAYBE;
+		return this->markFiles;
 	}
 	return NULL;
 }
@@ -832,7 +832,7 @@ void FileManager::BuildFont1Progress(FileSection * file) {
 				menu->font1Progress[i]->flags |= 0x10;
 				menu->font1Progress[i]->scale = 0.04f;
 				menu->font1Progress[i]->height = 0.08f;
-				menu->font1Progress[i]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+				menu->font1Progress[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 				menu->font1Progress2[i] = new Progress;
 				menu->font1Progress2[i]->flags &= ~0x40;
 				menu->font1Progress2[i]->flags |= 0x40;
@@ -1493,11 +1493,11 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						this->miscFilesLoading->models[j]->partTextures = (UINT *)this->miscFilesLoading->sectionCopies[j];
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 1:
-							this->miscFilesLoading->models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 3:
@@ -1507,7 +1507,7 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						case 4:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 5:
@@ -1546,7 +1546,7 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 							this->miscFilesLoading->models[j]->flags &= ~0x40;
 							this->miscFilesLoading->models[j]->flags |= 0x40;
 						case 0xF:
-							this->miscFilesLoading->models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 2:
@@ -1587,7 +1587,7 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 						void * data = &sub->first;
 						RelocateModels(sub, data);
-						this->miscFilesLoading->section5Models[j] = new CGizaProgress_MAYBE;
+						this->miscFilesLoading->section5Models[j] = new CGizaProgress;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						switch (j) {
@@ -1629,7 +1629,7 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 						void * data = &sub->first;
 						RelocateModels(sub, data);
-						this->miscFilesLoading->section7Skins[j] = new CSkinProgress;
+						this->miscFilesLoading->section7Skins[j] = new CShadowProgress;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						switch (j) {
@@ -1881,9 +1881,9 @@ void * FileManager::getMissionDat(UINT id, UINT y, UINT z) {
 		if (dat->id == id) {
 			switch (y) {
 			case 0:
-				return dat->tableA[z];
+				return dat->recordHeads[z];
 			case 1:
-				return dat->tableB[z];
+				return dat->drawRecords[z];
 			}
 		}
 	}
@@ -1922,10 +1922,10 @@ void FileManager::freeMissionBin(UINT fileId) {
 // Status: matching
 // Quality: stand-in (the file pointer copied to a local, and the record held in two locals, for the registers)
 // Reads the mission data file D:\Media\Mission\mssnCCNN.dat: one record per
-// mission part, copied (0x50 bytes) into tableA and with a drawing record
-// built from the mesh behind it in tableB.
+// mission part, copied (0x50 bytes) into recordHeads and with a drawing record
+// built from the mesh behind it in drawRecords.
 // The file buffer is read into a local before the record cast: without it the
-// two table stores (tableA[index] =, tableB[index] =) swap ecx and edx (the
+// two table stores (recordHeads[index] =, drawRecords[index] =) swap ecx and edx (the
 // local renumbers VC7's temporaries).
 BOOL FileManager::readMissionDat() {
 	BOOL readOk;
@@ -1943,10 +1943,10 @@ BOOL FileManager::readMissionDat() {
 		if (!readOk) {
 			return FALSE;
 		}
-		this->missionDatReading->tableA = (MissionDatRecordHead **)operator new(this->missionDatReading->count * 4);
-		memset(this->missionDatReading->tableA, 0, this->missionDatReading->count * 4);
-		this->missionDatReading->tableB = (BatchDrawRecord **)operator new(this->missionDatReading->count * 4);
-		memset(this->missionDatReading->tableB, 0, this->missionDatReading->count * 4);
+		this->missionDatReading->recordHeads = (MissionDatRecordHead **)operator new(this->missionDatReading->count * 4);
+		memset(this->missionDatReading->recordHeads, 0, this->missionDatReading->count * 4);
+		this->missionDatReading->drawRecords = (BatchDrawRecord **)operator new(this->missionDatReading->count * 4);
+		memset(this->missionDatReading->drawRecords, 0, this->missionDatReading->count * 4);
 		{
 			void * file = this->missionDatFile;
 			MissionDatRecord * record = (MissionDatRecord *)file;
@@ -1956,12 +1956,12 @@ BOOL FileManager::readMissionDat() {
 				do {
 					MissionDatRecord * cur = record;
 					if (cur->index >= 0 && record->index < (int)this->missionDatReading->count) {
-						this->missionDatReading->tableA[record->index] = new MissionDatRecordHead;
-						*this->missionDatReading->tableA[record->index] = *record;
+						this->missionDatReading->recordHeads[record->index] = new MissionDatRecordHead;
+						*this->missionDatReading->recordHeads[record->index] = *record;
 						FileSection * mesh = &record->mesh;
 						RelocateModels(mesh, &mesh->first);
-						this->missionDatReading->tableB[record->index] = new BatchDrawRecord;
-						AppendBatchMesh(this->missionDatReading->tableB[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
+						this->missionDatReading->drawRecords[record->index] = new BatchDrawRecord;
+						AppendBatchMesh(this->missionDatReading->drawRecords[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}
 					index = cur->index;
 					record = (MissionDatRecord *)((BYTE *)record + record->size);
@@ -1991,21 +1991,21 @@ BOOL FileManager::readMissionDat() {
 void FileManager::freeMissionDat(UINT id) {
 	g_batchBuffer.ReleaseMesh();
 	if (this->missionDatReading != NULL) {
-		if (this->missionDatReading->tableA != NULL) {
+		if (this->missionDatReading->recordHeads != NULL) {
 			for (UINT k = 0; k < this->missionDatReading->count; k++) {
-				if (this->missionDatReading->tableA[k] != NULL) {
-					delete this->missionDatReading->tableA[k];
+				if (this->missionDatReading->recordHeads[k] != NULL) {
+					delete this->missionDatReading->recordHeads[k];
 				}
 			}
-			operator delete(this->missionDatReading->tableA);
+			operator delete(this->missionDatReading->recordHeads);
 		}
-		if (this->missionDatReading->tableB != NULL) {
+		if (this->missionDatReading->drawRecords != NULL) {
 			for (UINT k = 0; k < this->missionDatReading->count; k++) {
-				if (this->missionDatReading->tableB[k] != NULL) {
-					delete this->missionDatReading->tableB[k];
+				if (this->missionDatReading->drawRecords[k] != NULL) {
+					delete this->missionDatReading->drawRecords[k];
 				}
 			}
-			operator delete(this->missionDatReading->tableB);
+			operator delete(this->missionDatReading->drawRecords);
 		}
 		if (this->missionDatFile != NULL) {
 			VirtualFree(this->missionDatFile, 0, MEM_RELEASE);
@@ -2019,21 +2019,21 @@ void FileManager::freeMissionDat(UINT id) {
 		if (dat->id == id) break;
 	}
 	if (dat != NULL) {
-		if (dat->tableA != NULL) {
+		if (dat->recordHeads != NULL) {
 			for (UINT k = 0; k < dat->count; k++) {
-				if (dat->tableA[k] != NULL) {
-					delete dat->tableA[k];
+				if (dat->recordHeads[k] != NULL) {
+					delete dat->recordHeads[k];
 				}
 			}
-			operator delete(dat->tableA);
+			operator delete(dat->recordHeads);
 		}
-		if (dat->tableB != NULL) {
+		if (dat->drawRecords != NULL) {
 			for (UINT k = 0; k < dat->count; k++) {
-				if (dat->tableB[k] != NULL) {
-					delete dat->tableB[k];
+				if (dat->drawRecords[k] != NULL) {
+					delete dat->drawRecords[k];
 				}
 			}
-			operator delete(dat->tableB);
+			operator delete(dat->drawRecords);
 		}
 		*dat->ptrToNextOfPrev = dat->next;
 		if (dat->next != NULL) {
@@ -2064,7 +2064,7 @@ char * g_chapterPressFileNames[11] = {
 };
 
 // Address: 0x001EE1EC
-char * g_chapterPressAltFileNames_MAYBE[11] = {
+char * g_chapterPressXlFileNames[11] = {
 	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx0.JTX",
 	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx1.JTX",
 	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx2.JTX",
@@ -2236,12 +2236,12 @@ char * g_MarkPressTextFilenames[150] = {
 UINT g_defaultTagIds[4][5] = { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } };
 
 // The width and height of each tag size, then a position (x, y) for each; no code reads it
-struct TagLayout_MAYBE {
+struct TagLayout {
 	UINT  sizes[5][2];
 	float positions[5][2];
 };
 // Address: 0x001EE4C0
-TagLayout_MAYBE g_tagLayout_MAYBE = {
+TagLayout g_tagLayout = {
 	{ { 0x80, 0x80 }, { 0x80, 0x80 }, { 0x180, 0x100 }, { 0x200, 0x100 }, { 0x400, 0x100 } },
 	{ { 896.0f, 0.0f }, { 896.0f, 128.0f }, { 512.0f, 0.0f } }
 };

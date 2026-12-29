@@ -40,6 +40,6 @@ struct CTouchTriggerShort2 : CTouchTrigger {
 	CTouchTriggerShort2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position); // 0x000C6F90
 };
 
-void MakeMissionObject(CActBase * parent, D3DVECTOR * position, UINT kind);
+void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
 
 #endif

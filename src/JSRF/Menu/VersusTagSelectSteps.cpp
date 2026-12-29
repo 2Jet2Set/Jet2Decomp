@@ -36,8 +36,8 @@ nextKind:;
 // Once the versus menu is in state 3: when a player who is in the game and is not in state 1 presses
 // A or B (buttons 8 and 2, which VC7 tests as one mask), the action moves to state 6 and the sound manager plays a sound (8, 2);
 // returns 1 then, else 0.
-int CVersusTagSelect::IsBackPressed_MAYBE() {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+int CVersusTagSelect::IsBackPressed() {
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == 3) {
 		int count = 0;
 		if (this->players[0].colour >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[0]].pressedButtonMask & 2))) {
@@ -73,7 +73,7 @@ int CVersusTagSelect::IsBackPressed_MAYBE() {
 // 7 shows the progress screen; 8 starts loading (10, 11 wait for the textures of the
 // tags) and hands the result to the versus menu with 2 or 4.
 void CVersusTagSelect::Exec0Default() {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
 	case 0:
 		this->state = 1;
@@ -110,7 +110,7 @@ void CVersusTagSelect::Exec0Default() {
 			this->state = 9;
 			return;
 		}
-		if (this->IsBackPressed_MAYBE() != 1) {
+		if (this->IsBackPressed() != 1) {
 			this->StepPulse();
 			for (int i = 0; i < 4; i++) {
 				this->StepPlayer(i);

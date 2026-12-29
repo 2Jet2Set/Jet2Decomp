@@ -13,7 +13,7 @@ frame. The design is that of CSysCameraRegionManager (CSysCameraRegionManager).
 #include <xtl.h>
 
 // Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // The same six planes as TagVolume in CSysTagManager.hpp (0x90 bytes)
 struct ExitNameVolume {
@@ -25,9 +25,9 @@ struct ExitNameVolume {
 // the values a member takes while it is inside, read by offset
 struct ExitNameRegionSource {
 	ExitNameVolume volume;   // 0x00
-	DWORD              nameParam0_MAYBE; // 0x90
-	DWORD              nameParam1_MAYBE; // 0x94
-	DWORD              nameParam2_MAYBE; // 0x98
+	DWORD              nameX;            // 0x90
+	DWORD              nameY;            // 0x94
+	DWORD              nameZ;            // 0x98
 	DWORD              name;     // 0x9C
 };
 
@@ -35,9 +35,9 @@ struct ExitNameRegionSource {
 struct ExitNameRegion {
 	ExitNameVolume volume;   // 0x00, what the members are tested against
 	DWORD              name;     // 0x90
-	DWORD              nameParam0_MAYBE; // 0x94
-	DWORD              nameParam1_MAYBE; // 0x98
-	DWORD              nameParam2_MAYBE; // 0x9C
+	DWORD              nameX;            // 0x94
+	DWORD              nameY;            // 0x98
+	DWORD              nameZ;            // 0x9C
 	ExitNameRegion * * prevNext; // 0xA0
 	ExitNameRegion *   next;     // 0xA4
 };
@@ -48,7 +48,7 @@ struct ExitNameMember {
 	D3DVECTOR   position;   // 0x00
 	BOOL        active;     // 0x0C, inside a region
 	int         name;       // 0x10
-	D3DVECTOR   nameParams_MAYBE; // 0x14, from the region
+	D3DVECTOR   namePosition;     // 0x14, from the region
 	ExitNameMember * * prevNext; // 0x20
 	ExitNameMember *   next;     // 0x24
 };

@@ -67,7 +67,7 @@ CCharacterGrid::CCharacterGrid(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	}
 	this->quadsCreated = 0;
 	this->pulse = 0.0f;
-	this->colourA_MAYBE = this->colourR = this->colourG = this->colourB = 100;
+	this->colourA = this->colourR = this->colourG = this->colourB = 100;
 	this->pulseSpeed = 1.0f;
 }
 
@@ -85,7 +85,7 @@ CCharacterGrid::~CCharacterGrid() {
 // Address: 0x00071CB0
 // Status: matching
 void CCharacterGrid::Exec0Default() {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
 	case STATE_WAIT_MENU:
 		if (menu->ShownPage() == 2) {
@@ -125,7 +125,7 @@ void CCharacterGrid::Exec0Default() {
 				for (int i = 0; i < 4; i++) {
 					CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
 					if (cursor != NULL) {
-						if (cursor->padLent_MAYBE == 0) {
+						if (cursor->padLent == 0) {
 							cursor->SetCellPicked(FALSE);
 						}
 						cursor->SetState(4);
@@ -153,7 +153,7 @@ void CCharacterGrid::Exec0Default() {
 			for (int i = 0; i < 4; i++) {
 				CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
 				if (cursor != NULL) {
-					if (cursor->padLent_MAYBE == 0) {
+					if (cursor->padLent == 0) {
 						cursor->SetCellPicked(FALSE);
 					}
 					cursor->SetState(4);
@@ -187,7 +187,7 @@ void CCharacterGrid::Exec0Default() {
 		this->PlayMenuSound(2);
 		break;
 	case STATE_FINISH:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			menu->RequestPage(4);
 		}
 		break;
@@ -222,7 +222,7 @@ void CCharacterGrid::Exec0Default() {
 // loop (set at the top it takes the zero register early) and the sprite loop
 // counts with a UINT (jb).
 void CCharacterGrid::InitMenu() {
-	this->unlockLimit_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
 	for (int i = 0; i < 4; i++) {
 		this->cursorCell[i] = -1;
 		this->ready[i] = 0;
@@ -271,7 +271,7 @@ void CCharacterGrid::InitMenu() {
 		}
 	}
 	for (UINT i = 0; i < 4; i++) {
-		this->cursorIds[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MAYBE_MIN, eACTID_MENUCHILD_MAYBE_MAX);
+		this->cursorIds[i] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
 		if (this->hasPad[i] != 0) {
 			new CGridCursor(this, this->cursorIds[i], (eACTFLAG)0x100, i, this->cursorCell[i], TRUE);
 		} else {
@@ -451,7 +451,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 		default: cell = -1; break;
 		}
 		int found;
-		if (this->unlockLimit_MAYBE < this->unlockedCount) {
+		if (this->versusPlayerCount < this->unlockedCount) {
 			found = this->SearchCellDir3(player, cell, 0xC0000000);
 		} else {
 			int to = this->cells[cell].neighbour[3];
@@ -495,7 +495,7 @@ int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 		default: cell = -1; break;
 		}
 		int found;
-		if (this->unlockLimit_MAYBE < this->unlockedCount) {
+		if (this->versusPlayerCount < this->unlockedCount) {
 			found = this->SearchCellDir0(player, cell, 0xC0000000);
 		} else {
 			int to = this->cells[cell].neighbour[0];
@@ -744,7 +744,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 		v[1].u = v[3].u = 0.9853515625f;
 		v[2].v = v[3].v = 0.2119140625f;
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
-		v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[0]->SetScale(depth, -0.1f);
 		this->quads[0]->WriteQuad(v, FALSE);
 		this->quads[0]->EndBatch();
@@ -815,7 +815,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 			v[1].y = g_choiceMenuLines[i].y1;
 			v[0].u = v[0].v = 0.0f;
 			v[1].u = v[1].v = 0.0f;
-			v[0].specular_MAYBE = v[1].specular_MAYBE = 0;
+			v[0].specular = v[1].specular = 0;
 			v[0].colour = v[1].colour = colour;
 			this->quads[2 + i]->SetScale(depth + 0.1f, -0.1f);
 			this->quads[2 + i]->WriteQuad(v, TRUE);
@@ -839,7 +839,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 		v[1].u = v[3].u = 0.9853515625f;
 		v[2].v = v[3].v = 0.3251953125f;
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
-		v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[1]->SetScale(depth + 0.05f, -0.1f);
 		this->quads[1]->WriteQuad(v, FALSE);
 		this->quads[1]->EndBatch();
@@ -1152,14 +1152,14 @@ inline CSprite::CSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int
 	this->depth = depthBias;
 	this->image = NULL;
 	this->anim = NULL;
-	this->animFlags_MAYBE = 0;
+	this->unused_0xA4 = 0;
 	this->animFrame = 0;
-	this->frameOffset_MAYBE = 0;
-	this->basePosition.x = g_defaultPosition_MAYBE.x;
-	this->basePosition.y = g_defaultPosition_MAYBE.y;
-	this->basePosition.z = g_defaultPosition_MAYBE.z;
+	this->unused_0x48 = 0;
+	this->basePosition.x = g_spriteOrigin.x;
+	this->basePosition.y = g_spriteOrigin.y;
+	this->basePosition.z = g_spriteOrigin.z;
 	this->animState = 0;
-	this->animLoop_MAYBE = 0;
+	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
 		this->image = (Progress *)FileGet(eFILETYPE_CHARICON, fileGroup, 0, spriteFile);
@@ -1205,7 +1205,7 @@ CSprite::~CSprite() {
 // state 2, and steps the animation frame: animFrame counts frames of the
 // animation resource anim and wraps after its last one.
 void CSprite::Exec0Default() {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != 2 && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -1233,7 +1233,7 @@ void CSprite::DrawListDefault(unsigned state) {
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
 		if (this->flags & 0x80000000) {
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;

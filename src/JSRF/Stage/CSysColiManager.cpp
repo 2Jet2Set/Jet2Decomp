@@ -178,8 +178,8 @@ void CSysColiManager::addColliderSphereQuery(ColliderSphereQuery * query) {
 	query->results = NULL;
 	query->resultsEnd = &query->results;
 	query->resultCnt = 0;
-	query->spareA_MAYBE = 0;
-	query->spareB_MAYBE = 0;
+	query->unused_0x18 = 0;
+	query->unused_0x1C = 0;
 }
 
 // Address: 0x000162E0
@@ -191,8 +191,8 @@ void CSysColiManager::addColliderCylinderQuery(ColliderCylinderQuery * query) {
 	query->results = NULL;
 	query->resultsEnd = &query->results;
 	query->resultCnt = 0;
-	query->spareA_MAYBE = 0;
-	query->spareB_MAYBE = 0;
+	query->unused_0x18 = 0;
+	query->unused_0x1C = 0;
 }
 
 // Address: 0x00016320
@@ -204,8 +204,8 @@ void CSysColiManager::addColliderBoxQuery(ColliderBoxQuery * query) {
 	query->results = NULL;
 	query->resultsEnd = &query->results;
 	query->resultCnt = 0;
-	query->spareA_MAYBE = 0;
-	query->spareB_MAYBE = 0;
+	query->unused_0x18 = 0;
+	query->unused_0x1C = 0;
 }
 
 // Address: 0x00016360

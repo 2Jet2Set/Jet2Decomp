@@ -31,9 +31,9 @@ struct SoundRequest {
 };
 
 // A node of the list of the mission objects of a kind (MissionObjectManager)
-struct CFlock;
+struct CMissionObject;
 struct MissionObjectNode {
-	CFlock *     object;  // 0x00
+	CMissionObject *     object; // 0x00
 	MissionObjectNode * next;    // 0x04
 };
 
@@ -50,7 +50,7 @@ struct MissionPlayerState {
 	float          playerSpeed;       // forward speed of the player
 	D3DVECTOR      moveVector;
 	float          moveLength;
-	int            angle;          // 0xC8, heading of the direction at g_lightStack.ptrIntoArray1
+	int            angle;          // 0xC8, heading of the direction at g_lightStack.currentPart
 	void *         tagModel;       // 0xCC, a Progress (FileGet type 0xB kind 1 entry 6)
 	Motion *        tagMotion;       // FileGet type 0xB kind 4 entry 4
 	float          tagFrame;       // frame for addModOrClamp
@@ -60,7 +60,7 @@ struct MissionPlayerState {
 	MissionPlayerState();                                                       // 0x000C0E00
 	~MissionPlayerState();                                                      // 0x000C0EB0
 	void SetHeading();
-	void Exec1_MAYBE();                                                         // empty, folded into 0x00011C90
+	void Exec1();                                                               // empty, folded into 0x00011C90
 	void PlayRequests();
 	UINT GetEntry(int sound);
 	void UpdateFromPlayer();

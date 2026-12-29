@@ -17,12 +17,12 @@ void freeCurrentFile();
 // Status: matching
 CCacheBuilder::CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	this->active = FALSE;
-	this->cacheCounter1 = 0;
-	this->cacheTableIndex = 0;
-	this->state = eCACHESTATE_UNKNOWN;
+	this->nextTable = 0;
+	this->pathIndex = 0;
+	this->state = eCACHESTATE_PICKTABLE;
 	this->cacheTablePaths = NULL;
 	this->cacheTableCnt = 0;
-	this->cacheCounter2 = -1;
+	this->currentTable = -1;
 	memset(this->done, 0, sizeof(this->done));
 }
 
@@ -36,26 +36,26 @@ CCacheBuilder::CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 // checkCacheCheckpoint is called as a member (the original loads ecx with this before the call).
 // The shapes that give the original's registers and layout: both searches are for loops (the
 // do/while forms pool 9 and 1 in registers); the table search tests the bit of
-// this->cacheTableIndex, not of the loop index (its load is hoisted, the count reloaded in the
+// this->pathIndex, not of the loop index (its load is hoisted, the count reloaded in the
 // loop); case 1 tests active == 1 around the search; case 2 is an if/else whose else returns
 // (VC7 moves that block behind case 3); the failures of cases 3, 4 and 7 each store
-// eCACHESTATE_UNKNOWN and return (a shared reset label after the switch keeps 0 out of edi in
+// eCACHESTATE_PICKTABLE and return (a shared reset label after the switch keeps 0 out of edi in
 // cases 3 to 7).
 void CCacheBuilder::Exec0Default() {
 	switch (this->state) {
-	case eCACHESTATE_UNKNOWN:
+	case eCACHESTATE_PICKTABLE:
 		if (this->active != 1) {
 			return;
 		}
-		if (this->cacheCounter2 == this->cacheCounter1) {
+		if (this->currentTable == this->nextTable) {
 			this->state = 1;
-			this->cacheTableIndex++;
+			this->pathIndex++;
 		} else {
 			UINT tried;
 			for (tried = 0; tried < 9; tried++) {
-				if (!this->checkCacheCheckpoint(this->cacheCounter1)) {
-					this->cacheCounter2 = this->cacheCounter1;
-					this->cacheTableIndex = 0;
+				if (!this->checkCacheCheckpoint(this->nextTable)) {
+					this->currentTable = this->nextTable;
+					this->pathIndex = 0;
 					if (this->cacheTablePaths != NULL) {
 						FileFree((eFILETYPE)eFILETYPE_CACHE, 0);
 					}
@@ -63,13 +63,13 @@ void CCacheBuilder::Exec0Default() {
 					this->state = eCACHESTATE_PREPFILEMANAGER;
 					return;
 				}
-				this->cacheCounter1++;
-				if (this->cacheCounter1 >= 9) {
-					this->cacheCounter1 = 0;
+				this->nextTable++;
+				if (this->nextTable >= 9) {
+					this->nextTable = 0;
 				}
 			}
 			if (tried == 9) {
-				this->cacheCounter2 = 9;
+				this->currentTable = 9;
 				this->state = 5;
 				return;
 			}
@@ -80,11 +80,11 @@ void CCacheBuilder::Exec0Default() {
 			// counts up, only the bit of the first one, so the loop either stops at
 			// once or runs to the end of the table.
 			UINT index;
-			for (index = this->cacheTableIndex; index < this->cacheTableCnt; index++) {
-				UINT word = this->cacheTableIndex / 32;
-				UINT bit = this->cacheTableIndex - word * 32;
-				if (((1 << bit) & this->done[this->cacheCounter2 * 8 + word]) == 0) {
-					this->cacheTableIndex = index;
+			for (index = this->pathIndex; index < this->cacheTableCnt; index++) {
+				UINT word = this->pathIndex / 32;
+				UINT bit = this->pathIndex - word * 32;
+				if (((1 << bit) & this->done[this->currentTable * 8 + word]) == 0) {
+					this->pathIndex = index;
 					this->state = eCACHESTATE_QUEUEFILE;
 					break;
 				}
@@ -94,12 +94,12 @@ void CCacheBuilder::Exec0Default() {
 			}
 			return;
 		}
-		this->state = eCACHESTATE_UNKNOWN;
+		this->state = eCACHESTATE_PICKTABLE;
 		return;
 	}
 	case eCACHESTATE_QUEUEFILE:
-		if (!this->cacheTablePathExists(this->cacheTableIndex)) {
-			if (!FileQueue((eFILETYPE)eFILETYPE_CACHETABLEENTRY, (UINT)this->cacheTablePaths[this->cacheTableIndex])) {
+		if (!this->cacheTablePathExists(this->pathIndex)) {
+			if (!FileQueue((eFILETYPE)eFILETYPE_CACHETABLEENTRY, (UINT)this->cacheTablePaths[this->pathIndex])) {
 				return;
 			}
 			this->state = 3;
@@ -112,15 +112,15 @@ void CCacheBuilder::Exec0Default() {
 			return;
 		}
 		if (FileGet((eFILETYPE)eFILETYPE_CACHETABLEENTRY, 0, 0, 0) == NULL) {
-			this->state = eCACHESTATE_UNKNOWN;
+			this->state = eCACHESTATE_PICKTABLE;
 			return;
 		}
 		this->state = 4;
 		FileFree((eFILETYPE)eFILETYPE_CACHETABLEENTRY, 0);
 	case 4:
-		this->SetDoneBit(this->cacheTableIndex, 1);
+		this->SetDoneBit(this->pathIndex, 1);
 		if (!this->IsTableDone()) {
-			this->state = eCACHESTATE_UNKNOWN;
+			this->state = eCACHESTATE_PICKTABLE;
 			return;
 		}
 		this->state = 5;
@@ -128,20 +128,20 @@ void CCacheBuilder::Exec0Default() {
 		if (!this->writeCacheCheckpoint()) {
 			return;
 		}
-		if (this->cacheCounter2 != 9) {
-			this->state = eCACHESTATE_UNKNOWN;
-			this->cacheCounter1 = this->cacheCounter2 + 1;
-			if (this->cacheCounter1 < 9) {
+		if (this->currentTable != 9) {
+			this->state = eCACHESTATE_PICKTABLE;
+			this->nextTable = this->currentTable + 1;
+			if (this->nextTable < 9) {
 				return;
 			}
-			this->cacheCounter1 = 0;
+			this->nextTable = 0;
 			return;
 		}
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	case eCACHESTATE_PREPFILEMANAGER:
-		if (!FileQueue((eFILETYPE)eFILETYPE_CACHE, this->cacheCounter2)) {
+		if (!FileQueue((eFILETYPE)eFILETYPE_CACHE, this->currentTable)) {
 			return;
 		}
 		this->state = eCACHESTATE_READCACHEFILE;
@@ -156,11 +156,11 @@ void CCacheBuilder::Exec0Default() {
 			this->state = 1;
 			return;
 		}
-		this->cacheCounter1++;
-		if (this->cacheCounter1 >= 9) {
-			this->cacheCounter1 = 0;
+		this->nextTable++;
+		if (this->nextTable >= 9) {
+			this->nextTable = 0;
 		}
-		this->state = eCACHESTATE_UNKNOWN;
+		this->state = eCACHESTATE_PICKTABLE;
 		return;
 	}
 	default:
@@ -181,16 +181,16 @@ CCacheBuilder::~CCacheBuilder() {
 // Address: 0x00024D60
 // Status: matching
 // Sets the done bit of a path of the table being worked on to value.
-void CCacheBuilder::SetDoneBit(UINT cacheTableIndex, int value) {
-	UINT word = cacheTableIndex / 32;
-	UINT bit = cacheTableIndex - word * 32;
-	this->done[this->cacheCounter2 * 8 + word] &= ~(1 << bit);
-	this->done[this->cacheCounter2 * 8 + word] |= value << bit;
+void CCacheBuilder::SetDoneBit(UINT pathIndex, int value) {
+	UINT word = pathIndex / 32;
+	UINT bit = pathIndex - word * 32;
+	this->done[this->currentTable * 8 + word] &= ~(1 << bit);
+	this->done[this->currentTable * 8 + word] |= value << bit;
 }
 
 // Address: 0x00024DB0
 // Status: matching
-// The row (cacheCounter2 * 8) is written out at both uses as in 0x24D50; a row
+// The row (currentTable * 8) is written out at both uses as in 0x24D50; a row
 // local swaps the operands of the first index lea and keeps a lea for the loop
 // pointer (docs/smilebit.md).
 // Whether every path of the table has its done bit. Defect of the original: the
@@ -200,12 +200,12 @@ void CCacheBuilder::SetDoneBit(UINT cacheTableIndex, int value) {
 BOOL CCacheBuilder::IsTableDone() {
 	UINT last = (this->cacheTableCnt - 1) / 32;
 	int bit = this->cacheTableCnt - last * 32 - 1;
-	if ((((1 << bit) * 2 - 2) | 1) != this->done[this->cacheCounter2 * 8 + last]) {
+	if ((((1 << bit) * 2 - 2) | 1) != this->done[this->currentTable * 8 + last]) {
 		return FALSE;
 	}
 	int n = last - 1;
 	if (n >= 0) {
-		DWORD * word = &this->done[this->cacheCounter2 * 8 + n];
+		DWORD * word = &this->done[this->currentTable * 8 + n];
 		do {
 			if (*word != 0xFFFFFFFF) {
 				return FALSE;
@@ -243,8 +243,8 @@ BOOL CCacheBuilder::cacheTablePathExists(UINT index) {
 // Creates the marker file of the table being worked on.
 BOOL CCacheBuilder::writeCacheCheckpoint() {
 	char pathBuf[260];
-	if (this->cacheCounter2 != 9) {
-		wsprintf(pathBuf, "Z:\\Media\\Cache\\JSRF_CACHE_COMPLETE%02d.CMP", this->cacheCounter2);
+	if (this->currentTable != 9) {
+		wsprintf(pathBuf, "Z:\\Media\\Cache\\JSRF_CACHE_COMPLETE%02d.CMP", this->currentTable);
 	} else {
 		strcpy(pathBuf, "Z:\\Media\\Cache\\JSRF_CACHE_COMPLETE.CMP");
 	}
@@ -285,7 +285,7 @@ void activateCacheBuilder(UINT cacheCounter) {
 	if (cacheBuilder != NULL) {
 		cacheBuilder->active = TRUE;
 		if (cacheCounter < 9) {
-			cacheBuilder->cacheCounter1 = cacheCounter;
+			cacheBuilder->nextTable = cacheCounter;
 		}
 	}
 }

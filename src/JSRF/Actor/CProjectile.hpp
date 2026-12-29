@@ -51,7 +51,7 @@ struct CProjectile : CActBase {
 	FlightParams * flightParams;    // flight parameters
 	Progress *  model;       // FileGet(eFILETYPE_MISC, 0, 1, 0xE)
 	struct PlayerModel * shadowModel; // FileGet(eFILETYPE_MISC, 0, 2, 0), the shadow
-	Progress *  modelAnim_MAYBE;       // FileGet(eFILETYPE_MISC, 0, 3, 0)
+	Progress *  glowModel;             // FileGet(eFILETYPE_MISC, 0, 3, 0)
 	D3DVECTOR   worldPosition;       // position in world space
 	float       radius;       // radius
 	CollisionQuery      stageQuery;  // stage query around the position

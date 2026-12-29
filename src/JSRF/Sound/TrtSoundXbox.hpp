@@ -23,7 +23,7 @@ float __fastcall vDistSquared(D3DVECTOR * u, D3DVECTOR * v);
 // One record of the sound tables: 0x14 bytes per sound of a bank (the tables are
 // g_bankRecordTables[id] for the banks below 100 and g_highBankRecords for the others)
 struct SoundBankRecord {
-	DWORD playMode_MAYBE;   // copied to WavInfo::playModes_MAYBE
+	DWORD oneShot;          // copied to WavInfo::oneShots
 	DWORD flags;      // 0x04, bit 0: not with the demo initializer, bit 1: not in the character select, bit 16: no distance check
 	float unused_0x08;
 	float minDistance;   // 0x0C, sent to the sound device
@@ -118,7 +118,7 @@ enum eSFXFILE {
 	eSFXFILE_NON = -1
 };
 
-int    __cdecl playSound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position);
+int    __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position);
 UINT AddWavInfo(UINT id, void * fileBuf);
 
 #endif

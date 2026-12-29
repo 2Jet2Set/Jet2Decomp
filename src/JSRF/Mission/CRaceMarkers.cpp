@@ -28,10 +28,10 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->position[0] = -32.0f;
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
-	this->versusMode_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusOption_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->gameKind_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
-	if (this->gameKind_MAYBE >= 5 && this->gameKind_MAYBE <= 6) {
+	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
+	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	if (this->teamSetup >= 5 && this->teamSetup <= 6) {
 		int present = 0;
 		UINT absent = 0;
 		for (int i = 0; i < 4; i++) {
@@ -53,7 +53,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 				}
 				present++;
 			} else {
-				if (this->gameKind_MAYBE == 5 && absent > 0) {
+				if (this->teamSetup == 5 && absent > 0) {
 					this->markers[i].kind = 0;
 				} else {
 					switch (absent) {
@@ -92,7 +92,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			}
 		}
 	}
-	switch (this->gameKind_MAYBE) {
+	switch (this->teamSetup) {
 	case 0:
 	case 5:
 		this->markers[0].slot = 0;
@@ -156,9 +156,9 @@ void CRaceMarkers::Exec0Default() {
 	int multiple = 0;
 	switch (this->phase) {
 	case 2: {
-		int lapLength = g_RacePathManager.getLapLength_MAYBE();
+		int lapLength = g_RacePathManager.getLapLength();
 		for (int i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->markers[i].player + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->markers[i].player + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL && player->racePathMember != NULL) {
@@ -178,7 +178,7 @@ void CRaceMarkers::Exec0Default() {
 					}
 				}
 			}
-		} else if (g_CarriedBall.GetSecondDWORDMember() == 0) {
+		} else if (g_CarriedBall.GetState() == 0) {
 			this->leader = -1.0f;
 			this->leaderPlayer = -1;
 			this->leaderTeam = -1;
@@ -224,7 +224,7 @@ void CRaceMarkers::Exec0Default() {
 			} else if (marker->slot == 2) {
 				marker->colour = 0xFF009696;
 			}
-			marker->icon = (Progress *)FileGet(eFILETYPE_CHARICON, charIdToIcon_MAYBE[marker->character], 0, 0);
+			marker->icon = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->character], 0, 0);
 			if (marker->icon != NULL) {
 				marker->icon->flags &= ~1;
 				marker->icon->flags |= 1;
@@ -236,7 +236,7 @@ void CRaceMarkers::Exec0Default() {
 	case 0: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
-			switch (this->gameKind_MAYBE) {
+			switch (this->teamSetup) {
 			case 5:
 				this->players = 2;
 				break;
@@ -251,11 +251,11 @@ void CRaceMarkers::Exec0Default() {
 			this->players = 4;
 		}
 		for (int i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->markers[i].character = someCharIdMapping[player->charID];
+					this->markers[i].character = g_playerCharIds[player->charID];
 					this->markers[i].player = player->controllerIndex;
 					found++;
 				}
@@ -263,7 +263,7 @@ void CRaceMarkers::Exec0Default() {
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
 			this->phase = 1;
-			if (multiple == 0 || this->players <= 2 || (this->gameKind_MAYBE >= 5 && this->gameKind_MAYBE <= 6)) {
+			if (multiple == 0 || this->players <= 2 || (this->teamSetup >= 5 && this->teamSetup <= 6)) {
 				this->layout = 0;
 			} else {
 				this->layout = 1;
@@ -326,7 +326,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(this->position);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

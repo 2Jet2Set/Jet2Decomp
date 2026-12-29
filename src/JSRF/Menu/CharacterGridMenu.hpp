@@ -39,7 +39,7 @@ struct MenuVertex {
 	float x;
 	float y;
 	DWORD colour;
-	DWORD specular_MAYBE;
+	DWORD specular;
 	float u;
 	float v;
 };
@@ -73,7 +73,7 @@ extern MenuMoveFunc g_gridMoveFuncs[];
 // Pad auto-repeat countdown (frames), read and written by ReadMenuButtons
 extern UINT g_menuRepeatFrames;
 // Three floats copied into every sprite object at +0x4C
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 
 #include "CCharacterGrid.hpp"
 
@@ -90,8 +90,8 @@ struct SpriteSource {
 #include "../Player/Motion.hpp"
 struct CSprite : CActBase {
 	int              flags;
-	DWORD            frameOffset_MAYBE;
-	D3DVECTOR        basePosition;     // g_defaultPosition_MAYBE
+	DWORD            unused_0x48;
+	D3DVECTOR        basePosition;     // g_spriteOrigin
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	D3DVECTOR        rotation;
@@ -104,9 +104,9 @@ struct CSprite : CActBase {
 	Progress * image;
 	Motion * anim;
 	float            animFrame;     // animation frame
-	DWORD            animFlags_MAYBE;
+	DWORD            unused_0xA4;
 	DWORD            animState;     // 0: start, 1: playing
-	DWORD            animLoop_MAYBE;
+	DWORD            unused_0xAC;
 	SpriteSource texMatrix;
 	BOOL             hasTexMatrix;
 

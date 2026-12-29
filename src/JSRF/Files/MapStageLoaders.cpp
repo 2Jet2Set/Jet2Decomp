@@ -121,7 +121,7 @@ BOOL FileManager::readMap() {
 		}
 		break;
 	case 4:
-		this->mapGroupStep_MAYBE = 0;
+		this->mapSubState = 0;
 		this->mapState = 5;
 	case 5:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
@@ -209,7 +209,7 @@ BOOL FileManager::readMap() {
 		}
 		break;
 	case 0x10:
-		this->mapGroupStep_MAYBE = 0;
+		this->mapSubState = 0;
 		this->mapState = 0x11;
 	case 0x11:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
@@ -233,7 +233,7 @@ BOOL FileManager::readMap() {
 		this->mapState = 0x13;
 		break;
 	case 0x13:
-		this->mapGroupStep_MAYBE = 0;
+		this->mapSubState = 0;
 		this->mapState = 0x14;
 	case 0x14:
 		this->mapSection = (FileSection *)this->mapNextSection->offset;
@@ -332,7 +332,7 @@ void FileManager::freeMap(UINT id) {
 // Address: 0x00036050
 // Status: matching
 // Starts a new stage, rejecting an id already on the resident list.
-BOOL FileManager::initStage_MAYBE1(UINT stageId) {
+BOOL FileManager::initStage1(UINT stageId) {
 	for (StagePtrs * p = this->stages; p; p = p->next) if (p->stageId == stageId) return FALSE;
 	this->stgBinLoadState = 0; this->stageId = stageId;
 	StagePtrs * entry = (StagePtrs *)operator new(sizeof(StagePtrs));
@@ -343,14 +343,14 @@ BOOL FileManager::initStage_MAYBE1(UINT stageId) {
 
 // Address: 0x000360B0
 // Status: matching
-BOOL FileManager::checkStage_MAYBE1(UINT stageId) {
+BOOL FileManager::checkStage1(UINT stageId) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) if (p->stageId == stageId) return TRUE;
 	return FALSE;
 }
 
 // Address: 0x000360E0
 // Status: matching
-StageBin * FileManager::getStage_MAYBE1(UINT stageId, UINT y, UINT z) {
+StageBin * FileManager::getStage1(UINT stageId, UINT y, UINT z) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) if (p->stageId == stageId) return p->stageBin;
 	return NULL;
 }
@@ -358,7 +358,7 @@ StageBin * FileManager::getStage_MAYBE1(UINT stageId, UINT y, UINT z) {
 // Address: 0x00036110
 // Status: matching
 // Begins the remaining groups of an already resident stage.
-BOOL FileManager::initStage_MAYBE2(UINT stageId) {
+BOOL FileManager::initStage2(UINT stageId) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) {
 		if (p->stageId == stageId) {
 			if (p->stageBin->IsGroupLoaded(1)) return FALSE;
@@ -373,18 +373,18 @@ BOOL FileManager::initStage_MAYBE2(UINT stageId) {
 
 // Address: 0x00036190
 // Status: matching
-BOOL FileManager::checkStage_MAYBE2(UINT stageId) {
+BOOL FileManager::checkStage2(UINT stageId) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) if (p->stageId == stageId) return p->stageBin->IsGroupLoaded(1);
 	return FALSE;
 }
 
 // Address: 0x000361C0
 // Status: matching
-BOOL FileManager::getStage_MAYBE2(UINT stageId, UINT y, UINT z) { return FALSE; }
+BOOL FileManager::getStage2(UINT stageId, UINT y, UINT z) { return FALSE; }
 
 // Address: 0x000361D0
 // Status: matching
-void FileManager::freeStage_MAYBE2(UINT id) {
+void FileManager::freeStage2(UINT id) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) if (p->stageId == id) {
 		if (p->stageBin == NULL) return;
 		p->stageBin->ReleaseGroup(1); return;
@@ -406,7 +406,7 @@ void FileManager::makeStagePath(char * dst, char * suffix) {
 // Status: matching
 // Each successful operation falls through into the next read step in the same
 // frame. The stage .bin stays resident; textures take ownership of t.bin.
-BOOL FileManager::readStage_MAYBE1() {
+BOOL FileManager::readStage1() {
 	char path[260];
 	switch (this->stgBinLoadState) {
 	case 0:
@@ -461,7 +461,7 @@ done:
 // Address: 0x000365C0
 // Status: matching
 // The parameter is compared as an integer key.
-void FileManager::freeStage_MAYBE1(char * path) {
+void FileManager::freeStage1(char * path) {
 	for (StagePtrs * p = this->stages; p != NULL; p = p->next) {
 		if (p->stageId != (UINT)path) continue;
 		delete p->stageBin;
@@ -476,7 +476,7 @@ void FileManager::freeStage_MAYBE1(char * path) {
 // Address: 0x00036640
 // Status: matching
 // Reads only the deferred groups of an existing stage.
-BOOL FileManager::readStage_MAYBE2() {
+BOOL FileManager::readStage2() {
 	char path[260];
 	switch (this->stgBinLoadState) {
 	case 0:

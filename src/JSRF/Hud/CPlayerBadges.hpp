@@ -9,7 +9,7 @@ of players.
 #ifndef CPLAYERBADGES_HPP
 #define CPLAYERBADGES_HPP
 
-#include "CTickGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
+#include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Stage/CSysTagManager.hpp"   // g_lpTagManager
 #include "../Effect/CLensFlare.hpp"   // Progress, LightStack
 
@@ -18,11 +18,11 @@ UINT PlayerFlagCount(UINT playerIndex);
 // Limits x to min..max (fastcall, 0x0014CC60)
 int __fastcall clamp(int x, int min, int max);
 // Icons of the characters by character id
-extern UINT charIdToIcon_MAYBE[24];
+extern UINT g_charIconIds[24];
 
 // The mission, the race state and the player records it reads (CMission, CPlayerInput, CPlayer)
 #include "../Mission/CRaceMarkers.hpp"
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 // A sprite file by offset: the texture of its mesh
 // The places of the badges: three floats per (badge + 4 * layout), twelve bytes each
 extern const float g_badgePlateOffsets[][3];
@@ -49,12 +49,12 @@ struct CPlayerBadges : CActBase {
 	PlayerBadge       badges[4];      // 0x4C
 	int             texIndex;       // 0x45C, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	int             layout;         // 0x460, row of the table of places
-	DWORD           foundCount_MAYBE;
-	DWORD           shownFlag_MAYBE;
+	DWORD           unused_0x464;
+	DWORD           unused_0x468;
 	int             phase;          // 0x46C, 0 counts the players, 1 makes the badges, 2 follows the numbers
-	DWORD           versusMode_MAYBE;      // global 0x1B6, where the number comes from (2 and 5: score, 3: tags)
-	DWORD           versusOption_MAYBE;      // global 0x1B8
-	DWORD           gameKind_MAYBE;      // global 0x1BA, the kind of game
+	DWORD           versusMode;            // global 0x1B6, where the number comes from (2 and 5: score, 3: tags)
+	DWORD           versusPlayerCount;       // global 0x1B8
+	DWORD           teamSetup;           // global 0x1BA, the kind of game
 	int             players;        // 0x47C, number of badges to show
 	float           position[3];    // 0x480
 	eACTID          ownerId;        // 0x48C, constructor argument 4

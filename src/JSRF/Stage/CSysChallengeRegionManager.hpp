@@ -11,7 +11,7 @@ CSysPortalManager (Timer) and CSysDeathWarpManager (CSysDeathWarpManager).
 
 #include <stddef.h>
 #include <xtl.h>
-#include "CSysBoxRegionManager.hpp" // AreaVolume, someVecsDirectionCheck
+#include "CSysBoxRegionManager.hpp" // AreaVolume, IsInVolume
 
 // One step of a challenge: what a member has to do inside the volumes
 struct ChallengeStep {

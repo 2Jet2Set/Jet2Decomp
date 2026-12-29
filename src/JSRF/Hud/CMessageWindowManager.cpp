@@ -28,9 +28,9 @@ inline void CMessageWindowManager::DrawListDefault(unsigned phase) {
 // Status: matching
 CMessageWindowManager::CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag)
 	: CDrawBase(lpParent, ActID, ActFlag) {
-	this->counter_MAYBE = 0;
-	this->flags_MAYBE = 0;
-	this->mode_MAYBE = 0;
+	this->unused_0x98 = 0;
+	this->unused_0x9C = 0;
+	this->unused_0xA0 = 0;
 	this->m_dwZSort = 0x14;
 	for (int i = 0; i < 7; i++) {
 		this->windows[i] = (eACTID)-1;
@@ -206,7 +206,7 @@ UINT CMessageWindowManager::WindowState(int kind) {
 // Address: 0x000FE4E0
 // Status: matching
 // Shows a clip of the transmission table; three clip numbers are redirected.
-void playProfKClip(UINT clipID, UINT charID_MAYBE, UINT secondRow) {
+void playProfKClip(UINT clipID, UINT character, UINT secondRow) {
 	BOOL notInStory = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER) >= 0x14;
 	if (clipID == 0xA6) {
 		clipID = 0x5E;
@@ -215,9 +215,9 @@ void playProfKClip(UINT clipID, UINT charID_MAYBE, UINT secondRow) {
 	} else if (clipID == 0xAC) {
 		clipID = 0x60;
 	}
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
-		manager->ShowTransmission(clipID, charID_MAYBE, secondRow, notInStory);
+		manager->ShowTransmission(clipID, character, secondRow, notInStory);
 	}
 }
 
@@ -225,7 +225,7 @@ void playProfKClip(UINT clipID, UINT charID_MAYBE, UINT secondRow) {
 // Status: matching
 // Asks the window of the kind kind to end.
 void EndWindow(int kind) {
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL && manager->windows[kind] != (eACTID)-1) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(manager->windows[kind]);
 		if (window != NULL) {
@@ -237,7 +237,7 @@ void EndWindow(int kind) {
 // Address: 0x000FE590
 // Status: matching
 void ClearWindows() {
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		manager->DeleteWindows();
 	}
@@ -246,7 +246,7 @@ void ClearWindows() {
 // Address: 0x000FE5B0
 // Status: matching
 void ReleaseSpeakerWindow(int iconCharacter) {
-	CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CActBase * manager = g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		((CMessageWindowManager *)manager)->UpdateFirstWindow(iconCharacter);
 	}
@@ -255,7 +255,7 @@ void ReleaseSpeakerWindow(int iconCharacter) {
 // Address: 0x000FE5E0
 // Status: matching
 void TurnPage(int kind) {
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL && manager->windows[kind] != (eACTID)-1) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(manager->windows[kind]);
 		if (window != NULL) {
@@ -273,7 +273,7 @@ inline void CMessageWindowManager::DrawListFreezeCam(unsigned phase) {
 // Status: matching
 int GetWindowState(int kind) {
 	int result = 0;
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		result = manager->WindowState(kind);
 	}
@@ -285,7 +285,7 @@ int GetWindowState(int kind) {
 // A word of the table at 0x184 of the action: the row is (row << 4) + index.
 int ReadMissionTable(int row, int index) {
 	int result = 0;
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		result = manager->missionTable[row][index];
 	}
@@ -368,7 +368,7 @@ inline UINT printableStrLen(char * text) {
 // Status: matching
 // Makes the box of two choices (CChoiceBox) as a child of the action.
 void MakeChoiceBox(int * answer, int * choice) {
-	new CChoiceBox(g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165), (eACTID)-1, (eACTFLAG)0x100, answer, choice, 0, NULL, 0);
+	new CChoiceBox(g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER), (eACTID)-1, (eACTFLAG)0x100, answer, choice, 0, NULL, 0);
 }
 
 // Address: 0x000FE880

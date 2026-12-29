@@ -26,7 +26,7 @@ SurroundPair	equ	$633		; the surround is the sum of two channels
 Outputs	equ	$634
 OutStepsPtr	equ	$635
 OutModsPtr	equ	$636
-RateCode_MAYBE	equ	$637		; picks one of the two sets of filters
+Fscod	equ	$637		; picks one of the two sets of filters
 Samples	equ	$638
 
 ; The filters' state, kept in the scratch memory between frames
@@ -409,13 +409,13 @@ ReadDescriptor
 	move    x0,x:OutModsPtr
 	move    x:(r0)+,b
 	extractu #$2024,b,a
-	move    a0,x:RateCode_MAYBE
+	move    a0,x:Fscod
 	move    x:(r0)+,x0
 	move    x0,x:Samples
 	rts
 ; Second-order sections of five coefficients each, copied to Y memory
 FilterTable
-; Set 1, for a RateCode_MAYBE other than 0: four sections for the fronts, five for the surround
+; Set 1, for a Fscod other than 0: four sections for the fronts, five for the surround
 FilterSet1
 	dc	$C0958D
 	dc	$000000
@@ -462,7 +462,7 @@ FilterSet1
 	dc	$27F74F
 	dc	$B23B5E
 	dc	$7FFFFF
-; Set 2, for a RateCode_MAYBE of 0: four sections for the fronts, five for the surround
+; Set 2, for a Fscod of 0: four sections for the fronts, five for the surround
 FilterSet2
 	dc	$C08974
 	dc	$000000
@@ -522,7 +522,7 @@ LoadCoefs
 	movem   p:(r0)+,x0
 	move    x0,y:(r1)+
 _rate
-	move    x:RateCode_MAYBE,a
+	move    x:Fscod,a
 	move    #$0,x0
 	move    #>FilterSet2-FilterTable,r0
 	cmp     x0,a            #>FilterSet2-FilterTable+4*5,r1

@@ -119,9 +119,9 @@ void CStageChildObject::Exec0Default() {
 		this->previous.x = this->placement.position.x;
 		this->previous.y = this->placement.position.y;
 		this->previous.z = this->placement.position.z;
-		this->pushFrom_MAYBE.x = this->placement.position.x;
-		this->pushFrom_MAYBE.y = this->placement.position.y;
-		this->pushFrom_MAYBE.z = this->placement.position.z;
+		this->lastPosition.x = this->placement.position.x;
+		this->lastPosition.y = this->placement.position.y;
+		this->lastPosition.z = this->placement.position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
@@ -330,7 +330,7 @@ void CStageChildObject::Exec1Default() {
 					this->velocity.z = this->velocity.z - this->velocity.z * this->data.friction;
 				}
 			}
-			this->pushFrom_MAYBE = this->previous;
+			this->lastPosition = this->previous;
 		}
 		break;
 	}
@@ -348,7 +348,7 @@ inline void CStageChildObject::Exec1Event() {
 
 inline void CStageChildObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

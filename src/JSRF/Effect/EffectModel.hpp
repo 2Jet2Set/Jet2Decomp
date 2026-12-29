@@ -13,8 +13,8 @@ number (0-0x2C) and that runs through eight states.
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CEffectModel : CActBase {
-	UINT              drawFlags_MAYBE; // 0x10000000 fading in, 0x20000000 fading out, 0x40000000 moved by g_effectDrawOffsets
-	D3DVECTOR         position;       // 0x48, g_defaultPosition_MAYBE
+	UINT              drawFlags;       // 0x10000000 fading in, 0x20000000 fading out, 0x40000000 moved by g_effectDrawOffsets
+	D3DVECTOR         position;       // 0x48, g_spriteOrigin
 	int               kind;           // 0x54, constructor argument 4
 	int               type;           // 0x58, 0, 1 or 2 by kind: the tables of the states
 	UINT              flags;          // 0x5C, constructor argument 6; 0x10000000-0x08000000 say which action is the owner
@@ -22,7 +22,7 @@ struct CEffectModel : CActBase {
 	Motion *  animation3;     // 0x6C, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x10)
 	float             frame3;         // 0x70
 	float             alpha;          // 0x74
-	float             pulseStep_MAYBE; // -1.0 at first, the step of the pulse (its sign turns at the ends)
+	float             pulseStep;       // -1.0 at first, the step of the pulse (its sign turns at the ends)
 	Progress *        model7C;        // 0x7C
 	Motion *  animation;      // 0x80, the one that runs
 	Motion *  animations[2];  // 0x84, FileGet(eFILETYPE_SPRNORM, 0, 2, 7 and 8)

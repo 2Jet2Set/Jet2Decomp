@@ -10,7 +10,7 @@ markers), and the progress is counted in laps of the whole race.
 #ifndef CLAPMARKERS_HPP
 #define CLAPMARKERS_HPP
 
-#include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, someCharIdMapping, charIdToIcon_MAYBE
+#include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_playerCharIds, g_charIconIds
 
 // Limits x to min..max (fastcall, 0x0014CC60)
 int __fastcall clamp(int x, int min, int max);
@@ -38,9 +38,9 @@ struct CLapMarkers : CActBase {
 	eACTID           ownerId;        // 0x100, constructor argument 4
 	float            yOffset;        // 0x104
 	int              phase;          // 0x108, 0 counts the players, 1 makes the markers, 2 follows the progress
-	DWORD            versusMode_MAYBE;      // global 0x1B6
-	DWORD            versusOption_MAYBE;      // global 0x1B8
-	DWORD            gameKind_MAYBE;      // global 0x1BA, the kind of game
+	DWORD            versusMode;            // global 0x1B6
+	DWORD            versusPlayerCount;       // global 0x1B8
+	DWORD            teamSetup;           // global 0x1BA, the kind of game
 	UINT             playerCount;    // 0x118, number of markers to show
 	float            raceLength;     // 0x11C, the length of the lap times the laps
 

@@ -12,7 +12,7 @@ plays its sound or voice line. It derives from the object with the vtable
 
 #include <string.h>
 #include "../Event/Action.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // Progress, drawTextEx, g_defaultPosition_MAYBE
+#include "../Menu/CUncoveredPauseMenu.hpp" // Progress, drawTextEx, g_spriteOrigin
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Sound/CharacterSoundTables.hpp"
 #include "CMessageWindow.hpp" // CMessageWindow
@@ -28,7 +28,7 @@ struct DJKTransmissionInfo {
 extern DJKTransmissionInfo * g_djkTransmissionInfo[5];
 
 extern ePLAYERCHARID someCharIdArray[24];
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 extern char ** charNames[5];
 
 // The sound queue and voice lines (cdecl)
@@ -42,7 +42,7 @@ struct CFramedTransmission : CMessageWindow {
 	Progress *    sprite;         // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEE)
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
-	D3DVECTOR           position;       // 0x9C, g_defaultPosition_MAYBE
+	D3DVECTOR           position;       // 0x9C, g_spriteOrigin
 	UINT                count;          // 0xA8, how often t wrapped
 	float               x;              // 0xAC
 	float               y;              // 0xB0
@@ -55,7 +55,7 @@ struct CFramedTransmission : CMessageWindow {
 	float               t;              // 0xCC
 	D3DRECT             view;           // 0xD0, viewport of the text
 	int                 kind;           // 0xE0, 0, 1 or 2 from NamePosition
-	ePLAYERCHARID       character;      // 0xE4, someCharIdMapping[...]
+	ePLAYERCHARID       character;      // 0xE4, g_playerCharIds[...]
 	UINT                secondRow;
 	int                 nextIndex;      // 0xEC, the row that RequestRow asks for
 	UINT                nextField;      // 0xF0

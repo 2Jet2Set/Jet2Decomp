@@ -4,7 +4,7 @@ Declarations for the actions CPlayer::CPlayer makes with the vtables
 last two make (0x001CD360 and 0x001CD3E0). PlayerHelpers.hpp includes this
 file, because CPlayer::CPlayer creates them; their code lives in
 PlayerEffects.cpp (0x000947F0 to 0x000973AF; the Exec1Default of CSkateRibbon
-and CSkateRibbonAlt_MAYBE and the scalar deleting destructors from 0x000973B0 on lie in
+and CWallrideRibbon and the scalar deleting destructors from 0x000973B0 on lie in
 the following units).
 */
 
@@ -47,7 +47,7 @@ struct CWindEffect : CActBase {
 // The ribbons of the player's skates (vtables 0x001CD320 and 0x001CD3A0, 0x1E9C
 // bytes each, identical but for the vtable): per side a ring of samples with
 // two edge points each and an alpha for both, drawn as a triangle strip from
-// a vertex buffer. CFadingRibbon and CFadingRibbonAlt_MAYBE (0xF54 bytes) copy one side
+// a vertex buffer. CFadingRibbon and CFadingWallrideRibbon (0xF54 bytes) copy one side
 // and fade it out.
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
@@ -72,7 +72,7 @@ struct CSkateRibbon : CActBase {
 	RibbonSegment  segments[2][120]; // 0x7C
 	int                alphas[2][120][2]; // 0x16FC, per sample the alpha of a and b
 	UINT               counts[2];        // 0x1E7C, samples per side
-	int                sideFlags_MAYBE[2];    // 0x1E84
+	int                unused_0x1E84[2];      // 0x1E84
 	int                handles[2][2];    // 0x1E8C, effects of CEffectManager (-1 while none)
 
 	CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
@@ -96,23 +96,23 @@ struct CFadingRibbon : CActBase {
 	CFadingRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbon * source, int side);
 	virtual ~CFadingRibbon();
 
-	virtual void Exec1Default();                  // 0x00096980, one body with CFadingRibbonAlt_MAYBE
-	virtual void DrawListDefault(unsigned phase); // 0x00096F80, one body with CFadingRibbonAlt_MAYBE
+	virtual void Exec1Default();                  // 0x00096980, one body with CFadingWallrideRibbon
+	virtual void DrawListDefault(unsigned phase); // 0x00096F80, one body with CFadingWallrideRibbon
 	virtual void Exec1Event();                    // 0x00096F60, folded
 	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
 };
 
-struct CSkateRibbonAlt_MAYBE : CActBase {
+struct CWallrideRibbon : CActBase {
 	D3DVECTOR      current[2][2];    // 0x44, per side the two points of the player now
 	CVertexBuffer * buffers[2];       // 0x74, one per side
 	RibbonSegment  segments[2][120]; // 0x7C
 	int                alphas[2][120][2]; // 0x16FC, per sample the alpha of a and b
 	UINT               counts[2];        // 0x1E7C, samples per side
-	int                sideFlags_MAYBE[2];    // 0x1E84
+	int                unused_0x1E84[2];      // 0x1E84
 	int                handles[2][2];    // 0x1E8C, effects of CEffectManager (-1 while none)
 
-	CSkateRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
-	virtual ~CSkateRibbonAlt_MAYBE();
+	CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
+	virtual ~CWallrideRibbon();
 
 	virtual void Exec1Default();                  // 0x00097870
 	virtual void DrawListDefault(unsigned phase); // 0x00096B60
@@ -120,8 +120,8 @@ struct CSkateRibbonAlt_MAYBE : CActBase {
 	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
 };
 
-// The fading copy of one side of an CSkateRibbonAlt_MAYBE (vtable 0x001CD3E0)
-struct CFadingRibbonAlt_MAYBE : CActBase {
+// The fading copy of one side of an CWallrideRibbon (vtable 0x001CD3E0)
+struct CFadingWallrideRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84
 	UINT               count;          // 0xF44
@@ -129,8 +129,8 @@ struct CFadingRibbonAlt_MAYBE : CActBase {
 	int                fade;           // 0xF4C
 	CVertexBuffer * buffer;         // 0xF50
 
-	CFadingRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbonAlt_MAYBE * source, int side);
-	virtual ~CFadingRibbonAlt_MAYBE();
+	CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CWallrideRibbon * source, int side);
+	virtual ~CFadingWallrideRibbon();
 
 	virtual void Exec1Default();                  // 0x00096980, one body with CFadingRibbon
 	virtual void DrawListDefault(unsigned phase); // 0x00096F80, one body with CFadingRibbon

@@ -42,8 +42,8 @@ struct ChildEntry {
 
 // The action with vtable 0x001CD7B0
 struct CStageParentObject : CActBase {
-	int                   hitCount_MAYBE;
-	int                   stateFrames_MAYBE;
+	int                   unused_0x44;
+	int                   stateFrames;
 	int                   state;        // 0x4C
 	StageObjectPlacement placement;    // 0x50
 	ParentRecord      data;         // 0x78
@@ -58,10 +58,10 @@ struct CStageParentObject : CActBase {
 	int                   angles[3];    // 0xE0
 	float                 scale[3];     // 0xEC
 	D3DVECTOR             sphereCenter;
-	D3DVECTOR             homePosition_MAYBE;
+	D3DVECTOR             homePosition;
 	D3DVECTOR             velocity;     // 0x110
 	ChildEntry *   entries;      // 0x11C
-	DWORD *               madeActionIDs_MAYBE;    // three dwords, cleared
+	DWORD *               madeActionIDs;          // three dwords, cleared
 	eACTID                actIDs0;      // 0x124, the kind 0 objects
 	UINT                  count0;       // 0x128
 	eACTID                actIDs2;      // 0x12C, the kind 2 objects

@@ -31,7 +31,7 @@ struct CScreenBars : CActBase {
 	int                  target;      // 0x10C, where the bars should be: 0 closed, 1 and 2 partly open
 	int                  lastTarget;      // 0x110, where they are going
 	int                  state;          // 0x114
-	int                  spare_MAYBE;      // 0x118
+	int                  unused_0x118;     // 0x118
 	float                step;      // 0x11C, the step per frame
 	float                moveFrames;      // 0x120, the frames a move takes
 	float                moveEnd;      // 0x124, where the move ends

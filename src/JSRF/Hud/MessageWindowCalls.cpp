@@ -10,7 +10,7 @@ method of it.
 // Address: 0x000FEA80
 // Status: matching
 void setShowText(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip) {
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		manager->ShowKindMessage(kind, iconCharacter, charDelay, str, canSkip, NULL);
 	}
@@ -19,7 +19,7 @@ void setShowText(int kind, int iconCharacter, UINT charDelay, char * str, int ca
 // Address: 0x000FEAC0
 // Status: matching
 void ShowMessageWithResponses(int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices) {
-	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0x1165);
+	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		manager->ShowKindMessage(kind, iconCharacter, charDelay, str, canSkip, choices);
 	}
@@ -56,17 +56,17 @@ void ShowOverlay2Sub(eOVERLAY2 Type, UINT unused1, UINT unused2, int unused3) {
 // Status: matching
 // Makes the action 0x1168 (the pause window) as a child of the drawing child
 // 0x1163 and covers the pause for the next frame.
-void MakePauseWindow(int kind_MAYBE) {
+void MakePauseWindow(int confirmFlags) {
 	CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
-		new CPauseWindow(manager, eACTID_PAUSEWINDOW, (eACTFLAG)0x100, kind_MAYBE, 0);
+		new CPauseWindow(manager, eACTID_PAUSEWINDOW, (eACTFLAG)0x100, confirmFlags, 0);
 	}
 }
 
 // Address: 0x000FEC10
 // Status: matching
-DWORD uncoveredPauseClosed_MAYBE() {
+DWORD IsPauseWindowClosed() {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
 		return manager->pauseWindowClosed;
@@ -76,9 +76,9 @@ DWORD uncoveredPauseClosed_MAYBE() {
 
 // Address: 0x000FEC30
 // Status: matching
-void AddManagerPoint(int pointId_MAYBE, D3DVECTOR * position) {
+void AddManagerPoint(int kind, D3DVECTOR * position) {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		manager->AddPoint(pointId_MAYBE, position);
+		manager->AddPoint(kind, position);
 	}
 }

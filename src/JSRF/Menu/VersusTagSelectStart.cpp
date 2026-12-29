@@ -28,8 +28,8 @@ CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.fogEnable = 0;
-	part.diffuseVertexData2 = 0xFFFFFF;
-	part.diffuseVertexData1 = 0xFFFFFF;
+	part.shadowColour2 = 0xFFFFFF;
+	part.shadowColour1 = 0xFFFFFF;
 	part.lightDirection1.x = 0.0f;
 	part.lightDirection1.y = 0.0f;
 	part.lightDirection1.z = 1.0f;
@@ -42,7 +42,7 @@ CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		g_pMGameGLInterface->setTextureOps(0, 2);
 	}
 	g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-	this->pulseAlpha_MAYBE = 100;
+	this->pulseAlpha = 100;
 	this->pulseRed = 100;
 	this->pulseGreen = 100;
 	this->pulseBlue = 100;
@@ -109,18 +109,18 @@ int CVersusTagSelect::HasAllPads() {
 void CVersusTagSelect::ResetPicks() {
 	this->devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	for (int j = 0; j < 8; j++) {
-		this->usedTags_MAYBE[j] = 0;
+		this->unused_0x6C[j] = 0;
 	}
 	for (int k = 0; k < 0x118; k++) {
 		this->loaded[k] = 0;
 	}
-	this->hasLoadedTags_MAYBE = this->ReadHardDiskTags(8);
+	this->hasLoadedTags = this->ReadHardDiskTags(8);
 	int i = 0;
 	while (i < 0x118 && !this->loaded[i]) {
 		i++;
 	}
 	if (i == 0x118) {
-		this->hasLoadedTags_MAYBE = 0;
+		this->hasLoadedTags = 0;
 	}
 	for (int player = 0; player < 4; player++) {
 		for (int j = 0; j < 5; j++) {
@@ -165,7 +165,7 @@ void CVersusTagSelect::StartSelection() {
 // 9 the request to reconnect the pad of the first player whose pad is missing (the text comes in
 // Japanese, English and French; there is none in the other languages).
 void CVersusTagSelect::DrawListDefault(unsigned phase) {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != 3 || phase != 9) {
 		return;
 	}

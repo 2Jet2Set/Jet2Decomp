@@ -29,7 +29,7 @@ enum eACTID {
 	eACTID_NOTINDEXED                      = 0xFFFFFFFF, // Not stored in array
 	eACTID_ACTSEQUENCE                     = 0x0000,
 
-	eACTID_STARTUP_MAYBE                   = 0x0001,
+	eACTID_STARTUP                   = 0x0001,
 	eACTID_DEMOINITIALIZER                 = 0x0002,
 	eACTID_DEMOCAMERA                     = 0x0003,
 	eACTID_SOUNDMANAGER                    = 0x0004,
@@ -40,9 +40,9 @@ enum eACTID {
 	eACTID_MISSIONMANAGER                  = 0x0008,
 	eACTID_MISSION                         = 0x0009,
 	eACTID_NEXTMISSION                     = 0x000A,
-	eACTID_MISSIONMANAGERCHILD_0xB         = 0x000B,
-	eACTID_SOMEPLAYERSTATE_MIN             = 0x000C,
-	eACTID_SOMEPLAYERSTATE_MAX             = 0x002B,
+	eACTID_PLAYERSLOTS         = 0x000B,
+	eACTID_PLAYERINPUT_MIN             = 0x000C,
+	eACTID_PLAYERINPUT_MAX             = 0x002B,
 	eACTID_PLAYER_MIN                      = 0x002C,
 	eACTID_PLAYER_MAX                      = 0x004B,
 	eACTID_PLAYERCAMERA_MIN                = 0x004C,
@@ -53,24 +53,24 @@ enum eACTID {
 	eACTID_BALLRIBBON_MAX                  = 0x00D1,
 	eACTID_MISSIONCHILD_MIN                = 0x00D2,
 	eACTID_MISSIONCHILD_MAX                = 0x00E6,
-	eACTID_MISSIONMANAGERCHILD_0xE7        = 0x00E7,
+	eACTID_LIGHTINGACTION        = 0x00E7,
 	eACTID_EFFECTMANAGER        = 0x00E8,
-	eACTID_MISSIONMANAGERCHILD_0xE9        = 0x00E9,
-	eACTID_MISSIONMANAGERCHILD_0xEA        = 0x00EA,
+	eACTID_VOICEQUEUE        = 0x00E9,
+	eACTID_SOUNDSOURCES        = 0x00EA,
 
 	eACTID_STAGEOBJECTMANAGER              = 0x00EB,
 	eACTID_STAGEOBJECT_MIN                 = 0x00EC,
 	eACTID_STAGEOBJECT_MAX                 = 0x10EC,
-	eACTID_STAGEOBJECTSET_MAYBE_MIN        = 0x10EE,
-	eACTID_STAGEOBJECTSET_MAYBE_MAX        = 0x10F8,
+	eACTID_STAGEOBJECTSET_MIN        = 0x10EE,
+	eACTID_STAGEOBJECTSET_MAX        = 0x10F8,
 	eACTID_CARGROUP_MIN                    = 0x10F9,
 	eACTID_CARGROUP_MAX                    = 0x115D,
-	eACTID_MISSIONWINDOW_MAYBE_MIN         = 0x115E,
-	eACTID_MISSIONWINDOW_MAYBE_MAX         = 0x1162,
+	eACTID_MISSIONWINDOW_MIN         = 0x115E,
+	eACTID_MISSIONWINDOW_MAX         = 0x1162,
 	eACTID_MISSIONOVERLAY      = 0x1163,
 
 	eACTID_SCREENBARS                      = 0x1164,
-	eACTID_MISSIONMANAGERCHILD_0x1165      = 0x1165,
+	eACTID_MESSAGEWINDOWMANAGER      = 0x1165,
 	eACTID_TEXTRENDERER                    = 0x1166,
 
 	eACTID_PAUSESCREEN                     = 0x1167,
@@ -91,19 +91,19 @@ enum eACTID {
 	eACTID_MISSIONWINDOWPART12_MAX         = 0x11E0,
 	eACTID_MISSIONWINDOWPART16_MIN         = 0x11E1,
 	eACTID_MISSIONWINDOWPART16_MAX         = 0x11E5,
-	eACTID_MISSIONWINDOWITEM_MAYBE_MIN     = 0x11E6,
-	eACTID_MISSIONWINDOWITEM_MAYBE_MAX     = 0x11F6,
-	eACTID_UNKNOWN_0x11F7_MIN              = 0x11F7,
+	eACTID_MISSIONWINDOWPART18_MIN     = 0x11E6,
+	eACTID_MISSIONWINDOWPART18_MAX     = 0x11F6,
+	eACTID_MISSIONWINDOWPART19_MIN              = 0x11F7,
 
-	eACTID_UNKNOWN_0x11F7_MAX              = 0x1207,
+	eACTID_MISSIONWINDOWPART19_MAX              = 0x1207,
 	eACTID_MISSIONOVERLAYCHILD_MIN     = 0x1208,
 	eACTID_MISSIONOVERLAYCHILD_MAX     = 0x1288,
 
 	eACTID_FULLSCREENVIEW                  = 0x1289,
 	eACTID_ROBOYMENUFULL                   = 0x128A,
 
-	eACTID_MENUCHILD_MAYBE_MIN             = 0x128B,
-	eACTID_MENUCHILD_MAYBE_MAX             = 0x12AB,
+	eACTID_MENUCHILD_MIN             = 0x128B,
+	eACTID_MENUCHILD_MAX             = 0x12AB,
 	eACTID_CHARACTERSELECT                 = 0x12AC,
 
 	eACTID_CHARPREVIEWTEXTURE              = 0x12AD,
@@ -117,11 +117,11 @@ enum eACTID {
 	eACTID_MISSIONOBJECT_MAX               = 0x13B2,
 	eACTID_EFFECT_MIN                      = 0x13B3,
 	eACTID_EFFECT_MAX                      = 0x15B3,
-	eACTID_PLAYERCHILD_MAYBE_MIN           = 0x15B4,
-	eACTID_PLAYERCHILD_MAYBE_MAX           = 0x19B4,
+	eACTID_PICKUP_MIN           = 0x15B4,
+	eACTID_PICKUP_MAX           = 0x19B4,
 	eACTID_FLAGLIST                        = 0x19B5,
-	eACTID_GENERICMISSIONSTORAGE_MAYBE_MIN = 0x19B6,
-	eACTID_GENERICMISSIONSTORAGE_MAYBE_MAX = 0x1DB6,
+	eACTID_TAG_MIN = 0x19B6,
+	eACTID_TAG_MAX = 0x1DB6,
 
 	eACTID_TALKCHAR_MIN                    = 0x1DB7,
 	eACTID_TALKCHAR_MAX                    = 0x1DD7,
@@ -143,7 +143,7 @@ enum eACTID {
 	eACTID_GRAFFITICAMERA                  = 0x1DE6,
 	eACTID_VERSUSTAGSELECT                 = 0x1DE7,
 	eACTID_VERSUSMODESELECT                = 0x1DE9,
-	eACTID_VSMENU_MAYBE                    = 0x1DEB,
+	eACTID_VERSUSMENU                    = 0x1DEB,
 
 	eACTID_VERSUSCAMERA                    = 0x1DEC,
 	eACTID_ENDINGPICTURESPARENT            = 0x1DED,
@@ -152,7 +152,7 @@ enum eACTID {
 
 	eACTID_CACHEBUILDER                    = 0x1DF1,
 
-	eACTID_UNKNOWN_0x1DF3                  = 0x1DF3,
+	eACTID_FILELOADER                  = 0x1DF3,
 
 	eACTID_CNT                             = 0x1DF4
 };
@@ -165,7 +165,7 @@ struct CActBase {
 	DWORD    m_dwDrawChildMask;
 	float    m_fZ;
 	DWORD    m_dwZSort; // Four-level key, one byte each
-	float    m_vSomeTranslation[3];
+	float    m_vPortalOffset[3];
 
 	// Links forming a tree of objects for exec phase
 	CActBase * m_lpParent;
@@ -304,24 +304,24 @@ extern SDrawFuncArgs drawFuncArgs[14]; // the draw passes CActMan::drawMany runs
 // recursively
 struct CDrawBase : CActBase {
 	float    cameraPosition[3];
-	float    savedCameraPosition_MAYBE[3];
+	float    lastCameraPosition[3];
 	float    cameraTarget[3];
-	float    savedCameraTarget_MAYBE[3];
+	float    lastCameraTarget[3];
 	unsigned cameraFov;
-	unsigned savedCameraFov_MAYBE;
+	unsigned lastCameraFov;
 	unsigned cameraRoll;
-	unsigned savedCameraRoll_MAYBE;
+	unsigned lastCameraRoll;
 	D3DRECT  m_Viewport;
-	eACTID   m_SomeActID;
+	eACTID   m_ViewIndex;
 
-	void copySomeVectors();
+	void SaveLastCamera();
 	CDrawBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
 
 // Seems to only be used as a parent class of CPlayer
 struct CPlayerBase : CActBase {
-	unsigned unknown0x44;
-	unsigned unknown0x48;
+	unsigned unused_0x44;
+	unsigned unused_0x48;
 
 	CPlayerBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 };
@@ -349,12 +349,12 @@ enum eGLOBAL {
 	eGLOBAL_CHARID_P3                      =  15,
 	eGLOBAL_CHARID_P4                      =  16,
 
-	eGLOBAL_CHARID_ALSO_MAYBE              =  45,
+	eGLOBAL_CHARID_BASE              =  45,
 
 	eGLOBAL_SPAWNPOSINDEX_BASE             =  77,
 
 	eGLOBAL_SPAWNPOSINDEX_MAX              = 108,
-	eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER   = 109,
+	eGLOBAL_PLAYERSTART_BASE   = 109,
 
 	eGLOBAL_ENDPOS                         = 141,
 
@@ -362,30 +362,30 @@ enum eGLOBAL {
 
 	eGLOBAL_CONTROLLER_MAX                 = 204,
 
-	eGLOBAL_SETBYMSSNMGR_BASE              = 333,
+	eGLOBAL_KEYRECORD_BASE              = 333,
 
-	eGLOBAL_SETBYMSSNMGR_MAX               = 336,
-	eGLOBAL_SOMESTAMINA_BASE               = 337,
-	eGLOBAL_SOMESTAMINA_MAX                = 368,
+	eGLOBAL_KEYRECORD_MAX               = 336,
+	eGLOBAL_STAMINA_BASE               = 337,
+	eGLOBAL_STAMINA_MAX                = 368,
 
 	eGLOBAL_SAVEDCANCOUNT                  = 370,
-	eGLOBAL_SOMETHINGPERCONTROLLER_BASE    = 371,
+	eGLOBAL_DIALOGUEANIMATION_BASE    = 371,
 
-	eGLOBAL_SPAWNPOSINDEXALSO_MAYBE        = 408,
+	eGLOBAL_TAGSPAWNPOSINDEX        = 408,
 	eGLOBAL_NEXTDIRECTORSWITCHERFUNC2      = 409,
 	eGLOBAL_FREEMARK                       = 410,
-	eGLOBAL_EXITMISSION_MAYBE              = 411,
+	eGLOBAL_EXITMISSION              = 411,
 
 	eGLOBAL_MISSIONFLAGS1                  = 414,
 
-	eGLOBAL_GARAGEINDEX_MAYBE              = 424,
+	eGLOBAL_GARAGEINDEX              = 424,
 
 	eGLOBAL_ROBOYEXITTYPE                  = 426,
 
-	eGLOBAL_SOMECHARID                     = 428,
+	eGLOBAL_SELECTEDCHARID                     = 428,
 
 	eGLOBAL_SAVELOADERR                    = 434,
-	eGLOBAL_MARKDEFAULTLOADED_MAYBE        = 453,
+	eGLOBAL_MARKDEFAULTLOADED        = 453,
 
 	eGLOBAL_ISENDING                       = 459,
 	eGLOBAL_TITLEMENUSELECTION             = 460,
@@ -393,13 +393,13 @@ enum eGLOBAL {
 };
 
 struct CActMan {
-	char         unknown0x4[4];
+	char         unused_0x04[4];
 	unsigned     m_musashiWindow;
 	unsigned *   m_musashiInstance;
 	HRESULT      m_InitState;
-	unsigned     unknown0x14;
+	unsigned     unused_0x14;
 	BOOL         m_bDrawProfilingInfo;
-	int          m_bRunExtraDrawListCodeNoDemo_MAYBE;
+	int          m_bDrawShadows;
 	BOOL         m_bLogosStarted;
 	BOOL         m_bFatal;
 
@@ -430,7 +430,7 @@ struct CActMan {
 
 	BOOL         m_bDrawChildren;
 	BOOL         m_bSkipDraw;
-	BOOL         m_bRunSomeExtraDrawListCode;
+	BOOL         m_bDrawDemoShadows;
 	SGraphicsPerformanceCounters m_PerfCounters;
 
 	eDRAWMODE m_DrawMode;
@@ -451,26 +451,26 @@ struct CActMan {
 	CActBase  *   m_lpDrawSortBinRoots[256];
 	CActBase  * * m_lplpDrawSortBinPtrs[256];
 
-	unsigned unknown0x87B4;
+	unsigned unused_0x87B4;
 
 	LARGE_INTEGER m_ExecPerfCount;
 	LARGE_INTEGER m_DrawPerfCount;
 
-	unsigned     unknown0x87C8;
-	unsigned     unknown0x87CC;
-	DWORD        m_dwFrameCount_MAYBE;
-	unsigned     unknown0x87D4;
-	unsigned     unknown0x87D8;
+	unsigned     unused_0x87C8;
+	unsigned     unused_0x87CC;
+	DWORD        m_dwVblankCount;
+	unsigned     unused_0x87D4;
+	unsigned     unused_0x87D8;
 	CActBase  *  m_lpActExecRoot;
-	DWORD        m_dwAnimCount_MAYBE;
-	DWORD        m_dwAnimStep_MAYBE;
+	DWORD        m_dwFrameCount;
+	DWORD        m_dwAnimFrame;
 	DWORD        m_dwActCount;
 	CDrawBase *  m_pCurrentDraw;
 	eACTID       m_CurrentDrawActID;
-	eACTID       m_CurrentDrawSomeActID;
+	eACTID       m_CurrentDrawViewIndex;
 	float        m_mParentMatrix[16];
-	unsigned     m_depthBufferKey0_MAYBE;
-	unsigned     m_depthBufferKey1_MAYBE;
+	unsigned     m_renderTargetKey0;
+	unsigned     m_renderTargetKey1;
 
 	CActMan(unsigned *, unsigned);
 	virtual ~CActMan();
@@ -511,7 +511,7 @@ struct CActMan {
 	void       SwapActID           (eACTID ActID1, eACTID ActID2);
 
 	void ClearScreen();
-	void EnableSomeExtraDrawListCode();
+	void EnableDemoShadows();
 	void SetLogosStarted(BOOL bVal);
 
 	void       initSortDrawList();

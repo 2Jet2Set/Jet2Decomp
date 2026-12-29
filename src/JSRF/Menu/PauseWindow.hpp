@@ -7,12 +7,12 @@
 
 struct CPauseWindow : CActBase {
     int confirmFlags;
-    Progress * panelTop_MAYBE;
-    Progress * panelBottom_MAYBE;
-    Progress * extraSprite_MAYBE;
-    Progress * counterIcon;
-    Motion * counterAnim;
-    float counterFrame;
+    Progress * noiseTop;
+    Progress * noiseBottom;
+    Progress * unusedSprite;
+    Progress * corners;
+    Motion * cornersAnim;
+    float cornersFrame;
     Progress * background;
     Progress * introSprite;
     Motion * introAnim;
@@ -20,13 +20,13 @@ struct CPauseWindow : CActBase {
     D3DVECTOR position;
     UINT state;                       // 0x7C
     UINT previousState;               // 0x80
-    DWORD spare_MAYBE;
+    DWORD unused_0x84;
     int closed;                       // 0x88, output of the confirmation box
     int choice;                       // 0x8C
     eACTID childId;                    // 0x90
     UINT file;
     UINT variant;
-    int extra_MAYBE;
+    int unusedArgument;
     PauseOptions * settings;   // 0xA0, mission block's final pointer
 
     CPauseWindow(CActBase *, eACTID, eACTFLAG, int, int);

@@ -8,7 +8,7 @@ the talk event path, as an object's own data comes out ahead of its functions' c
 #include "Language.hpp"
 
 // Address: 0x001EEB68
-SomeTalkEventMapping talkEventMapping[301] = {
+TalkEventMapping talkEventMapping[301] = {
 	{ 0, "TE000.bin", 0 },
 	{ 1, "TE001.bin", 0 },
 	{ 2, "TE002.bin", 0 },
@@ -335,11 +335,11 @@ BOOL FileManager::initTalkEvent(UINT id) {
 found:
 	this->talkEventId = id;
 	if ((*link)->id != id) {
-		(*link)->unread_MAYBE = 1;
+		(*link)->readPending = 1;
 		(*link)->id = id;
 		this->talkEventId = id;
 		this->eventState.language = g_Language.Get();
-		this->talkEventLoadStep_MAYBE = 0;
+		this->talkEventLoadStep = 0;
 		this->talkEventState = 0;
 		return TRUE;
 	}
@@ -353,7 +353,7 @@ found:
 // tables of each part of the talk for the five languages (the numbers of
 // every part and line), then the texts of the language wanted. The texts of a
 // line end with "$r"; the texts of the languages in front of the wanted one
-// are skipped. The header word at +8 is stored in charBytes_MAYBE twice (the second
+// are skipped. The header word at +8 is stored in charDelay twice (the second
 // store is the computed value).
 // The original passes the file in eax (a static function of the object that a
 // function of it calls).
@@ -367,13 +367,13 @@ static void parseTalkEvent_LTCG(UINT * fileBuf, TalkEventNode * talkEvent, eLANG
 	UINT j;
 	UINT k;
 	talkEvent->language = lang;
-	talkEvent->headerWord0_MAYBE = *filePos++;
-	talkEvent->headerWord1_MAYBE = *filePos++;
-	talkEvent->charBytes_MAYBE = *filePos++;
+	talkEvent->unused_0x9C = *filePos++;
+	talkEvent->unused_0xA0 = *filePos++;
+	talkEvent->charDelay = *filePos++;
 	if (lang == eLANGUAGE_JA) {
-		talkEvent->charBytes_MAYBE = 4;
+		talkEvent->charDelay = 4;
 	} else {
-		talkEvent->charBytes_MAYBE = 2;
+		talkEvent->charDelay = 2;
 	}
 	talkEvent->flags = *filePos++;
 	for (i = 0; i < 5; i++) {
@@ -389,33 +389,33 @@ static void parseTalkEvent_LTCG(UINT * fileBuf, TalkEventNode * talkEvent, eLANG
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineValuesA_MAYBE[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
+			talkEvent->textIds[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
 			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->lineValuesA_MAYBE[i][j] = *filePos++;
+				talkEvent->textIds[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineValuesB_MAYBE[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
+			talkEvent->lineStyles[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
 			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->lineValuesB_MAYBE[i][j] = *filePos++;
+				talkEvent->lineStyles[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineValuesC_MAYBE[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
+			talkEvent->secondBoxFlags[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
 			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->lineValuesC_MAYBE[i][j] = *filePos++;
+				talkEvent->secondBoxFlags[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineValuesD_MAYBE[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
+			talkEvent->lineWaits[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
 			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->lineValuesD_MAYBE[i][j] = *filePos++;
+				talkEvent->lineWaits[i][j] = *filePos++;
 			}
 		}
 	}
@@ -504,8 +504,8 @@ BOOL FileManager::readTalkEvent() {
 		}
 		break;
 	case 2:
-		this->talkEventLoadFrame_MAYBE = 0;
-		this->talkEventLoadStep_MAYBE = 2;
+		this->talkEventLoadFrame = 0;
+		this->talkEventLoadStep = 2;
 		this->talkEventState = 3;
 		return FALSE;
 	case 3:
@@ -531,8 +531,8 @@ BOOL FileManager::readTalkEvent() {
 		}
 		break;
 	case 9:
-		(*link)->mappingValue_MAYBE = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].field2_0x8;
-		(*link)->unread_MAYBE = 0;
+		(*link)->unused_0xC8 = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].unused_0x08;
+		(*link)->readPending = 0;
 		return TRUE;
 	}
 	return FALSE;
@@ -550,18 +550,18 @@ BOOL FileManager::checkTalkEvent(UINT id) {
 	for (TalkEventNode * event = *link; event != NULL && event->id != (int)id; event = *link) {
 		link = &event->next;
 	}
-	return (*link)->unread_MAYBE == 0;
+	return (*link)->readPending == 0;
 }
 
 // Address: 0x00038B50
 // Status: matching
-// The talk event with the id (NULL when skipResult_MAYBE is set).
-void * FileManager::getTalkEvent(UINT id, BOOL skipResult_MAYBE, DWORD z) {
+// The talk event with the id (NULL when y is set).
+void * FileManager::getTalkEvent(UINT id, BOOL y, DWORD z) {
 	TalkEventNode ** link = &this->talkEventEvents;
 	for (TalkEventNode * event = *link; event != NULL && event->id != (int)id; event = *link) {
 		link = &event->next;
 	}
-	if (skipResult_MAYBE != 0) {
+	if (y != 0) {
 		return NULL;
 	}
 	return *link;
@@ -604,23 +604,23 @@ void FileManager::freeTalkEvent(UINT id) {
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->lineValuesD_MAYBE[i] != NULL) {
-			operator delete(event->lineValuesD_MAYBE[i]);
+		if (event->lineWaits[i] != NULL) {
+			operator delete(event->lineWaits[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->lineValuesC_MAYBE[i] != NULL) {
-			operator delete(event->lineValuesC_MAYBE[i]);
+		if (event->secondBoxFlags[i] != NULL) {
+			operator delete(event->secondBoxFlags[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->lineValuesB_MAYBE[i] != NULL) {
-			operator delete(event->lineValuesB_MAYBE[i]);
+		if (event->lineStyles[i] != NULL) {
+			operator delete(event->lineStyles[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->lineValuesA_MAYBE[i] != NULL) {
-			operator delete(event->lineValuesA_MAYBE[i]);
+		if (event->textIds[i] != NULL) {
+			operator delete(event->textIds[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {

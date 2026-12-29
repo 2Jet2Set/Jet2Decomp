@@ -25,7 +25,7 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x9C = 0;
 	this->movable = TRUE;
 	this->selected = menu->PageSelection(5);
 	this->previous = this->selected;
@@ -38,22 +38,22 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->opening = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 3);
 	this->anim = this->opening;
 	this->frame = 0.0f;
-	this->animSprite_MAYBE = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F);
-	if (this->animSprite_MAYBE != NULL) {
-		this->animSprite_MAYBE->flags &= ~1;
-		this->animSprite_MAYBE->flags |= 1;
+	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F);
+	if (this->background != NULL) {
+		this->background->flags &= ~1;
+		this->background->flags |= 1;
 	}
-	this->animSpriteAnim_MAYBE = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
-	this->animSpriteFrame_MAYBE = 0.0f;
-	this->staticSprite_MAYBE = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x41);
-	if (this->staticSprite_MAYBE != NULL) {
-		this->staticSprite_MAYBE->flags &= ~1;
-		this->staticSprite_MAYBE->flags |= 1;
-		this->staticSprite_MAYBE->flags &= ~8;
+	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
+	this->backgroundFrame = 0.0f;
+	this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x41);
+	if (this->pageTitle != NULL) {
+		this->pageTitle->flags &= ~1;
+		this->pageTitle->flags |= 1;
+		this->pageTitle->flags &= ~8;
 	}
-	this->amount_MAYBE = 0;
-	this->step_MAYBE = 1.0f;
-	this->flash_MAYBE = 0.5f;
+	this->amount = 0;
+	this->step = 1.0f;
+	this->flash = 0.5f;
 }
 
 // Address: 0x0011F7B0
@@ -62,7 +62,7 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 
 // Address: 0x0011F7D0
 // Status: matching
-// Draws the three sprites (the one with the animation animSpriteAnim_MAYBE first, then the one of the current
+// Draws the three sprites (the one with the animation backgroundAnim first, then the one of the current
 // animation), the number of the song under the cursor (right aligned at 200), its title and its
 // credit, and the title and credit of the song that plays, without their line breaks.
 void CGarageMusicPage::DrawListDefault(unsigned phase) {
@@ -70,7 +70,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case 0:
 	case 8: {
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		char credit[64];
 		char title[64];
 		char number[128];   // sized to the original frame: a smaller buffer is laid out below the light, the original has it above
@@ -86,11 +86,11 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		if (this->animSprite_MAYBE) {
-			this->animSprite_MAYBE->Draw(this->animSpriteAnim_MAYBE, this->animSpriteFrame_MAYBE);
+		if (this->background) {
+			this->background->Draw(this->backgroundAnim, this->backgroundFrame);
 		}
-		if (this->staticSprite_MAYBE) {
-			this->staticSprite_MAYBE->Draw(NULL, 0.0f);
+		if (this->pageTitle) {
+			this->pageTitle->Draw(NULL, 0.0f);
 		}
 		if (this->songSprite) {
 			this->songSprite->Draw(this->anim, this->frame);
@@ -126,7 +126,7 @@ CGarageMusicPage::~CGarageMusicPage() {
 // moves) and loops the opening animation; a change of song (StartSongChange) sets state 2, which runs
 // the opening animation of the old song to its end and starts the closing one (state 3); that runs
 // to its end, makes the song under the cursor the one that plays (setMusic) and returns to state 1.
-// The animation of animSpriteAnim_MAYBE runs in every state.
+// The animation of backgroundAnim runs in every state.
 void CGarageMusicPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
@@ -135,7 +135,7 @@ void CGarageMusicPage::Exec0Default() {
 		this->selected = menu->PageSelection(5);
 		this->previous = this->selected;
 		this->frame = 0.0f;
-		this->animSpriteFrame_MAYBE = 0.0f;
+		this->backgroundFrame = 0.0f;
 	case 1:
 		this->selected = menu->PageSelection(5);
 		if (this->selected != this->previous) {
@@ -168,10 +168,10 @@ void CGarageMusicPage::Exec0Default() {
 		}
 		break;
 	}
-	if (this->animSpriteAnim_MAYBE != NULL) {
-		this->animSpriteFrame_MAYBE = this->animSpriteFrame_MAYBE + 1.0f;
-		if (this->animSpriteFrame_MAYBE >= (float)this->animSpriteAnim_MAYBE->frames) {
-			this->animSpriteFrame_MAYBE = 0.0f;
+	if (this->backgroundAnim != NULL) {
+		this->backgroundFrame = this->backgroundFrame + 1.0f;
+		if (this->backgroundFrame >= (float)this->backgroundAnim->frames) {
+			this->backgroundFrame = 0.0f;
 		}
 	}
 }

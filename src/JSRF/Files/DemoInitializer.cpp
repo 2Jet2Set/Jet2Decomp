@@ -176,7 +176,7 @@ void DemoInitializer::Exec0Default() {
 	if (this->index < this->file->count) {
 		g_lpActMan->SetGlobal((eGLOBAL)1, 1);
 		for (i = 0; i < 4; i++) {
-			g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_SETBYMSSNMGR_BASE + i), this->file->entries[this->index].globals[i]);
+			g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + i), this->file->entries[this->index].globals[i]);
 		}
 		this->timer = this->file->entries[this->index].frames;
 		if (this->first) {
@@ -197,7 +197,7 @@ void DemoInitializer::Exec0Default() {
 		this->index++;
 		return;
 	}
-	act = g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xB);
+	act = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 	if (act != NULL) {
 		act->SetDelete(act);
 		act->SetDeleteChild(act->m_lpChild);
@@ -246,7 +246,7 @@ void CDemoCamera::Exec0Default() {
 	BOOL followedOk;
 
 	this->ready = FALSE;
-	this->copySomeVectors();
+	this->SaveLastCamera();
 	camera = *(DemoCameraPose *)&ENTRY.eye;
 	counted = 0;
 	mask = 0;
@@ -258,14 +258,14 @@ void CDemoCamera::Exec0Default() {
 
 	if (ENTRY.mode < 4) {
 		followed = TRUE;
-		CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xB);
+		CActBase * manager = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		if (manager) {
 			CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, ENTRY.mode));
 			if (player) {
 				CActBase * target = g_lpActMan->GetAction(((CPlayerInput *)player)->childActID);
 				if (target) {
 					if (ENTRY.flags & 1) SetTranslateTransformedCoord(PLAYER_POS(target));
-					if (ENTRY.flags & 2) g_lpActMan->EnableSomeExtraDrawListCode();
+					if (ENTRY.flags & 2) g_lpActMan->EnableDemoShadows();
 					if (ENTRY.flags & 8) {
 						__asm nop
 					}
@@ -291,8 +291,8 @@ void CDemoCamera::Exec0Default() {
 		in.direction.x = ENTRY.target.x - ENTRY.eye.x;
 		in.direction.y = ENTRY.target.y - ENTRY.eye.y;
 		in.direction.z = ENTRY.target.z - ENTRY.eye.z;
-		in.roll = ENTRY.angle_MAYBE;
-		in.fov = ENTRY.projection_MAYBE;
+		in.roll = ENTRY.roll;
+		in.fov = ENTRY.fov;
 		CameraBlock out;
 		SampleCameraAnim(&in, (CameraAnim *)ENTRY.keys, this->keyTime, &out);
 		camera.eye.x    = out.position.x;
@@ -301,7 +301,7 @@ void CDemoCamera::Exec0Default() {
 		camera.target.x = out.direction.x;
 		camera.target.y = out.direction.y;
 		camera.target.z = out.direction.z;
-		camera.projection = out.fov;
+		camera.fov = out.fov;
 		camera.angle = out.roll;
 		this->keyTime += 0.5f;
 	} else {
@@ -316,7 +316,7 @@ void CDemoCamera::Exec0Default() {
 		sum[1] = 0;
 		sum[2] = 0;
 		counted = 0;
-		CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xB);
+		CActBase * manager = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 		if (manager) {
 			if (ENTRY.flags & 0x10) {
 				CActBase * player = g_lpActMan->GetAction(PLAYER_ID(manager, 0));
@@ -404,7 +404,7 @@ void CDemoCamera::Exec0Default() {
 	this->cameraTarget[0] = this->target.x;
 	this->cameraTarget[1] = this->target.y;
 	this->cameraTarget[2] = this->target.z;
-	this->cameraFov = this->projection;
+	this->cameraFov = this->fov;
 	this->cameraRoll = this->angle;
 }
 #undef ENTRY
@@ -423,7 +423,7 @@ void CDemoCamera::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
 		}
 		g_pMGameGLInterface->setViewport(&viewport);
-		g_pMGameGLInterface->SetProjection(this->projection, 1.0f, 5000.0f);
+		g_pMGameGLInterface->SetProjection(this->fov, 1.0f, 5000.0f);
 		LookAt(&this->eye.x, &this->target.x, this->angle);
 		g_stageRegions.UpdateVisibleRegions((D3DVECTOR *)this->cameraPosition);
 		g_lightStack.LoadLightSettings((D3DVECTOR *)this->cameraPosition);

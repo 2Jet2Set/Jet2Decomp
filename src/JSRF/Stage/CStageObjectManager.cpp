@@ -19,26 +19,26 @@ which makes a CStageSpawnGroup.
 #include "CStageHitObject.hpp" // CStageHitObject
 #include "CAnimatedStageObject.hpp" // CAnimatedStageObject
 #include "CStageChildObject.hpp" // CStageChildObject
-#include "../Actor/CSwingDoors_MAYBE.hpp" // CSwingDoors_MAYBE
+#include "../Actor/CSwingDoors.hpp" // CSwingDoors
 #include "CStageParentObject.hpp" // CStageParentObject
 #include "../Effect/CClothStageObject.hpp" // CClothStageObject
 
 // Address: 0x000BB1A0
 // Status: matching
 // The manager of the stage objects. It seeds the second random number
-// generator; without debugMode_MAYBE it calls an empty function.
-CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL debugMode_MAYBE)
+// generator; without skipCreatedCall it calls an empty function.
+CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL skipCreatedCall)
 	: CActBase(lpParent, ActID, Flags) {
 	this->ClearChildren();
-	this->lastSpawnID_MAYBE = 0;
-	this->ready_MAYBE = 1;
+	this->unused_0x94 = 0;
+	this->drawInEvents = 1;
 	g_stageObjectRng.seed(0x416C);
-	if (debugMode_MAYBE == 0) {
-		StageObjectManagerCreated_MAYBE(this);
+	if (skipCreatedCall == 0) {
+		StageObjectManagerCreated(this);
 	}
 	this->spawnCount = 0;
-	this->spawnTotal_MAYBE = 0;
-	this->carSets_MAYBE = 0;
+	this->unused_0xA8 = 0;
+	this->unused_0xAC = 0;
 }
 
 // Frees every slot; expanded in the constructor, its only user.
@@ -75,7 +75,7 @@ int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 	int result = 0;
 	for (int slot = 0; slot < 20; slot++) {
 		if (this->children[slot] == 0) {
-			result = g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECTSET_MAYBE_MIN, eACTID_STAGEOBJECTSET_MAYBE_MAX);
+			result = g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECTSET_MIN, eACTID_STAGEOBJECTSET_MAX);
 			this->children[slot] = (eACTID)result;
 			CarGroupSpec spec;
 			spec.position.x = 0.0f;
@@ -230,7 +230,7 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 			new CStageCarObject(this, id, (eACTFLAG)0x200010, &placements[i], 0, -1, -1);
 			break;
 		case 0xB:
-			new CSwingDoors_MAYBE(this, id, (eACTFLAG)0x200010, &placements[i]);
+			new CSwingDoors(this, id, (eACTFLAG)0x200010, &placements[i]);
 			break;
 		case 0xC:
 			new CStageParentObject(this, id, (eACTFLAG)0x200100, &placements[i]);
@@ -242,7 +242,7 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 			MakeEffect(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].angles);
 			break;
 		case 0x10:
-			MakeStageLight_MAYBE(placements[i].id, (D3DVECTOR *)&placements[i]);
+			MakeUnusedObject(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
 		case 0x12:
 			new CPlayerMarker(this, id, (eACTFLAG)0x200100, &placements[i]);

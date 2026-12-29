@@ -36,10 +36,10 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->model = NULL;
 		this->model2 = NULL;
 		this->shown = NULL;
-		this->extraFlags_MAYBE = 0;
+		this->unused_0x74 = 0;
 		this->collider.parts = NULL;
 		this->box.parts = NULL;
-		this->handle_MAYBE = -1;
+		this->unused_0x78 = -1;
 		this->motions[0] = NULL;
 		this->motions[1] = NULL;
 		this->blend = NULL;
@@ -67,7 +67,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->velocity.z = 0.0f;
 		this->lift = 0.0f;
 		this->state = 0;
-		this->counter_MAYBE = 0;
+		this->stateFrames = 0;
 		this->flags = 0;
 		this->alpha = 0xFF;
 		this->radius = 0.0f;
@@ -179,7 +179,7 @@ inline void CStageHitObject::Exec1Event() {
 
 inline void CStageHitObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -341,9 +341,9 @@ void CStageHitObject::UpdateSliding() {
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
-		this->pushFrom_MAYBE.x = this->position.x;
-		this->pushFrom_MAYBE.y = this->position.y;
-		this->pushFrom_MAYBE.z = this->position.z;
+		this->lastPosition.x = this->position.x;
+		this->lastPosition.y = this->position.y;
+		this->lastPosition.z = this->position.z;
 		this->angles[0] = 0;
 		this->angles[1] = 0;
 		this->angles[2] = 0;
@@ -351,7 +351,7 @@ void CStageHitObject::UpdateSliding() {
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->shown = this->model;
-		this->counter_MAYBE = 0;
+		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		this->alpha = 0xFF;
@@ -538,9 +538,9 @@ void CStageHitObject::UpdateSimple() {
 		this->previous.x = this->position.x;
 		this->previous.y = this->position.y;
 		this->previous.z = this->position.z;
-		this->pushFrom_MAYBE.x = this->position.x;
-		this->pushFrom_MAYBE.y = this->position.y;
-		this->pushFrom_MAYBE.z = this->position.z;
+		this->lastPosition.x = this->position.x;
+		this->lastPosition.y = this->position.y;
+		this->lastPosition.z = this->position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
@@ -549,7 +549,7 @@ void CStageHitObject::UpdateSimple() {
 		this->angles[0] = 0;
 		this->angles[1] = 0;
 		this->angles[2] = 0;
-		this->counter_MAYBE = 0;
+		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		this->state = 1;
@@ -638,7 +638,7 @@ void CStageHitObject::ResolveContact() {
 				this->velocity.z -= this->velocity.z * this->data.friction;
 			}
 		}
-		this->pushFrom_MAYBE = this->previous;
+		this->lastPosition = this->previous;
 		break;
 	}
 	case 1:

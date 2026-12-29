@@ -10,7 +10,7 @@ mission makes it for its event commands. */
 // Starts the event: CEventCamera first, then CEventPlayer when the event id is
 // not negative (id 0x1DDC and 0x1DDD)
 struct Event : CActBase {
-	DWORD reserved_MAYBE;
+	DWORD unused_0x44;
 	int   eventId;     // 0x48
 	DWORD pad_0x4C[6];
 

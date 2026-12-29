@@ -27,9 +27,6 @@ SDrawFuncArgs drawFuncArgs[14] = {
 
 // Address: 0x001EB928
 // The kinds of throw CCarriedBall::ThrowBall passes to CBall::Throw: to a team mate, then by mode
-int g_ballThrowKinds_MAYBE[3] = {
-	1, 2, 3
+int g_ballThrowKinds[4] = {
+	1, 2, 3, 4
 };
-
-// Address: 0x001EB934
-DWORD g_defaultActFlag_MAYBE = 4;

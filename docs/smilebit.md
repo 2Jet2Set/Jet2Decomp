@@ -14,7 +14,7 @@ The game and MUSASHI are C++, built with exceptions and vtables and without RTTI
 the flags in [Flags](building.md#flags). A few objects have flags of their own, but very few. The game has no C files.
 
 The XBE has no symbols for the game or MUSASHI, so every class and function name in those folders was chosen during
-the decompilation, and `_MAYBE` marks a guess. CRI's names are real, because CRI's own SDK library keeps them, and so
+the decompilation, from the files a class loads, the text the image keeps and what the code does. CRI's names are real, because CRI's own SDK library keeps them, and so
 are Microsoft's.
 
 ## Files and order
@@ -47,13 +47,13 @@ UncoveredPause.
   the sound manager, returns 0 if there isn't one, and forwards the call.
 - An object's state is an `int state` member driven by a `switch` in `Exec0Default` or `Exec0Event`. Classes with
   multiple inheritance use a table of member function pointers instead, such as
-  `RoboState g_roboStates[11] = { &CRobo::State0, ... }`, called as `(this->*g_roboStates[this->state])();`.
+  `RoboState g_roboStates[11] = { &CRobo::PlaceAtStart, ... }`, called as `(this->*g_roboStates[this->state])();`.
   These tables have 8-byte entries and a dynamic initializer, and they can hold functions nothing calls directly.
 - A constructor that stores the base's vtable, constructs a sub-object and only then stores its own vtable has that
   sub-object as a second base class rather than a member. CRobo is
-  `struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray`. Members are constructed after the vtable store.
+  `struct CRobo : CMissionComponent, RoboFields, CRoboBase`. Members are constructed after the vtable store.
 - A path node turned back into its object, `p ? p - 0x44 : 0`, is `static_cast<CSearchLight *>(node)` from the
-  CPathNode base that follows CActBase; a pointer already tested gives the bare subtraction (0xE5030).
+  CMissionMember base that follows CActBase; a pointer already tested gives the bare subtraction (0xE5030).
 - A class that declares no destructor gets an implicit one. `~CDrawBase` (0x121D0) is nothing but `jmp ~CActBase`, and
   derived destructors call `~CActBase` directly. An empty destructor written by hand would store a vtable first.
 - Empty virtual members are written inline. The linker folds all of them into one shared no-op at 0x11C90, which can
@@ -63,8 +63,8 @@ UncoveredPause.
   empty. About 120 are written in the class and about 160 as `inline` members at the end of the `.cpp`, which is where
   their object emits them. The linker folds them all (0xB3DE0, 0xAECC0, 0xAEE80).
 - A member that ignores `this` is still a member. When a caller loads ecx before a call that otherwise looks like
-  `__stdcall`, the callee is a `__thiscall` member, as with `CFlock::StopSoundHandle` and
-  `CFlock::IsSoundHandlePlaying`. In 0xC62B0, 0xC6460 and 0xC5B50 only the caller gives it away, through a temporary
+  `__stdcall`, the callee is a `__thiscall` member, as with `CMissionObject::StopSoundHandle` and
+  `CMissionObject::IsSoundHandlePlaying`. In 0xC62B0, 0xC6460 and 0xC5B50 only the caller gives it away, through a temporary
   that stays out of ecx before the call.
 - A destructor that calls its own class's slots through the vtable it has just stored is calling an inline member,
   defined at that point, which makes those calls (`~CInputManager` and slot 16, 0x160C30). Calls written in the
@@ -481,7 +481,7 @@ function returns after it.
   together, move the keepers of [the fold](layout.md#the-fold), so the stand-ins stay until that is made up some
   other way.
 - A block that matches one arm of a same-object function taking a flag is that function called with a constant:
-  `CPlacedEnemy::SetSoundsPlaying(FALSE)` in a destructor, `CTrainMachine::SetEffectKind(x, TRUE)` (0xF2090).
+  `CPlacedEnemy::SetSoundsPlaying(FALSE)` in a destructor, `CTrainMachine::SetEffectState(x, TRUE)` (0xF2090).
 - An inlined compare loop whose completion leaves the outer loop is a helper returning BOOL, forced inline (0x18920).
 - Where a function that also exists out of line is expanded in the same object, the expanded copy is a helper with the
   same parameters. Written so, its parameter copies give the original's `mov reg, eax; push reg` and memory compares

@@ -19,7 +19,7 @@ struct SoundSource {
 // The child 0xEA (vtable 0x1D7778, 0x410 bytes): up to 30 sound sources, sorted by their
 // distance to the camera; the nearest one plays as the sound effect of the ADX stream manager.
 struct CSoundSources : CActBase {
-	DWORD           reserved_MAYBE;
+	DWORD           unused_0x44;
 	SoundSource sources[30];    // 0x48
 	float           distances[30];  // 0x318
 	UINT            order[30];      // 0x390, source numbers sorted by distance

@@ -30,7 +30,7 @@ static DJKTransmissionInfo * g_transmissionRows = 0;
 // Address: 0x000FB870
 // Status: matching
 // row is the row of the transmission table, characterIndex the number of the character
-// (ePLAYERCHARID by someCharIdMapping) and secondRow the row of the second text of a
+// (ePLAYERCHARID by g_playerCharIds) and secondRow the row of the second text of a
 // type 3.
 CUnframedTransmission::CUnframedTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT secondRow)
 	: CMessageWindow(lpParent, ActID, ActFlag, kind, characterIndex, 0, "test$r", NULL, NULL) {
@@ -38,14 +38,14 @@ CUnframedTransmission::CUnframedTransmission(CActBase * lpParent, eACTID ActID, 
 	this->row = row;
 	DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 	this->state = 0;
-	this->character = someCharIdMapping[characterIndex];
+	this->character = g_playerCharIds[characterIndex];
 	this->secondRow = secondRow;
 	this->sprite = NULL;
 	g_transmissionRows = rows;
 	this->priority = rows[this->row].field;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->text = NULL;
 	if (rows[this->row].text != NULL) {
 		this->CopyRowText(this->character);
@@ -96,7 +96,7 @@ void CUnframedTransmission::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			IdentityMatrix();
 			SetTranslateTransformedCoord(&this->position.x);
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;
@@ -352,7 +352,7 @@ void CUnframedTransmission::Exec0Default() {
 	case 7:
 		if (g_lpActMan->GetAction(this->messageBox) == NULL && GetVoiceLine1State() == 0) {
 			this->row = this->nextIndex;
-			this->character = someCharIdMapping[this->nextCharacter];
+			this->character = g_playerCharIds[this->nextCharacter];
 			this->secondRow = this->nextSecondRow;
 			this->priority = this->nextPriority;
 			this->text = NULL;

@@ -8,7 +8,7 @@ Object 0x000B2F40-0x000B3E0D: the action CMotionStageObject (vtable 0x001CD878).
 #include "../../MUSASHI/MMath.hpp"
 
 // Slots 4 and 5: folded into the identical bodies at 0x000AECC0 and
-// 0x000AEE80 (CSwingDoors_MAYBE)
+// 0x000AEE80 (CSwingDoors)
 void CMotionStageObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -332,12 +332,12 @@ void CMotionStageObject::Exec1Default() {
 			StageHitInfo hit;
 			D3DVECTOR rotated;
 			if (StageHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.4f) {
-				if (hit.sideTurn_MAYBE < 0.0f) {
+				if (hit.offCentre < 0.0f) {
 					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
 				} else {
 					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
 				}
-				float side = 1.0f - hit.sideTurn_MAYBE;
+				float side = 1.0f - hit.offCentre;
 				this->velocity.x = rotated.x * side * hit.strength * this->data.hitSpeed;
 				if (hit.strength > 0.5f) {
 					this->velocity.y = FAbs(side * this->data.hardHitLift * hit.strength);
@@ -424,7 +424,7 @@ inline void CMotionStageObject::DrawListUncoveredPause(unsigned phase) {
 
 inline void CMotionStageObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

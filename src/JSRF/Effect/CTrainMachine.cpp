@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Effect/CTrainMachine.cpp
 Object 0x000F2090-0x000F37AC: the state machine CTrainMachine (vtable
-0x001CF040, 0xAC bytes) of the mission object, derived from CMissionMachine_MAYBE
+0x001CF040, 0xAC bytes) of the mission object, derived from CAttackMachine
 (MissionMachine).
 */
 
@@ -9,39 +9,39 @@ Object 0x000F2090-0x000F37AC: the state machine CTrainMachine (vtable
 
 // The states by number
 // Address: 0x0021B0F0
-static TrainMachineState g_effectSequenceStates[32] = {
-	&CTrainMachine::State0,
-	&CTrainMachine::State1,
-	&CTrainMachine::State2,
-	&CTrainMachine::State3,
-	&CTrainMachine::State4,
-	&CTrainMachine::State5,
-	&CTrainMachine::State6,
-	&CTrainMachine::State7,
-	&CTrainMachine::State8,
-	&CTrainMachine::State9,
-	&CTrainMachine::State10,
-	&CTrainMachine::State11,
-	&CTrainMachine::State12,
-	&CTrainMachine::State13,
-	&CTrainMachine::State14,
-	&CTrainMachine::State15,
-	&CTrainMachine::State16,
-	&CTrainMachine::State17,
-	&CTrainMachine::State18,
-	&CTrainMachine::State19,
-	&CTrainMachine::State20,
-	&CTrainMachine::State21,
-	&CTrainMachine::State22,
-	&CTrainMachine::State23,
-	&CTrainMachine::State24,
-	&CTrainMachine::State25,
-	&CTrainMachine::State26,
-	&CTrainMachine::State27,
-	&CTrainMachine::State28,
-	&CTrainMachine::State29,
-	&CTrainMachine::State30,
-	&CTrainMachine::State31
+static TrainMachineState g_trainStates[32] = {
+	&CTrainMachine::ChooseAttack,
+	&CTrainMachine::Wait,
+	&CTrainMachine::StartPairs,
+	&CTrainMachine::WaitForPair,
+	&CTrainMachine::SlowForPair,
+	&CTrainMachine::PlacePairRibbons,
+	&CTrainMachine::FeedPairRibbons,
+	&CTrainMachine::EndPairs,
+	&CTrainMachine::StartSingles,
+	&CTrainMachine::WaitForSingle,
+	&CTrainMachine::SlowForSingle,
+	&CTrainMachine::PlaceSingleRibbon,
+	&CTrainMachine::FeedSingleRibbon,
+	&CTrainMachine::EndSingles,
+	&CTrainMachine::StartTriples,
+	&CTrainMachine::WaitForTriple,
+	&CTrainMachine::SlowForTriple,
+	&CTrainMachine::PlaceTripleRibbons,
+	&CTrainMachine::FeedTripleRibbons,
+	&CTrainMachine::EndTriples,
+	&CTrainMachine::StartGuns,
+	&CTrainMachine::WaitForGun,
+	&CTrainMachine::SlowForGun,
+	&CTrainMachine::ShootGun,
+	&CTrainMachine::CloseGun,
+	&CTrainMachine::EndGuns,
+	&CTrainMachine::StartBothGuns,
+	&CTrainMachine::WaitForBothGuns,
+	&CTrainMachine::SlowForBothGuns,
+	&CTrainMachine::ShootBothGuns,
+	&CTrainMachine::CloseBothGuns,
+	&CTrainMachine::EndBothGuns
 };
 
 // The places (on the bones of the model) of the effects, the bones, and the
@@ -65,9 +65,9 @@ static D3DVECTOR g_effectPlaceThird = { 0.0f, 71.229f, 56.9943f };
 // Address: 0x0021B1D0
 static int g_effectParts[4] = { 0x12, 0x14, 5, 7 };
 // Address: 0x0021B1E0
-static D3DVECTOR g_animationSoundPlace = { 0.0f, 0.0f, -80.0f };
+static D3DVECTOR g_gunSoundPlace = { 0.0f, 0.0f, -80.0f };
 // Address: 0x0021B1EC
-static int g_animationParts[2] = { 0x15, 8 };
+static int g_gunParts[2] = { 0x15, 8 };
 // Address: 0x0021B1F4
 static int g_pairNextEffect[4] = { 1, 0, 3, 2 };
 // Address: 0x0021B204
@@ -77,8 +77,8 @@ static int g_effectOrder[5] = { 2, 0, 3, 1, -1 };
 // Status: matching
 // State 0: pauses for 60 frames (state 1), then goes to the state 8 when the owner
 // has the flag 0x4000000, else to the state 2; the owner loses its flag 0x80000000.
-void CTrainMachine::State0() {
-	CFlock * owner = this->owner;
+void CTrainMachine::ChooseAttack() {
+	CMissionObject * owner = this->owner;
 	this->state = 1;
 	this->next = (owner->flags & 0x4000000) ? 8 : 2;
 	this->counter = 0x3C;
@@ -88,7 +88,7 @@ void CTrainMachine::State0() {
 // Address: 0x000F20D0
 // Status: matching
 // State 1: waits for the clock, then goes to the state chosen by the one before.
-void CTrainMachine::State1() {
+void CTrainMachine::Wait() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = this->next;
@@ -97,8 +97,8 @@ void CTrainMachine::State1() {
 
 // Address: 0x000F20F0
 // Status: matching
-void CTrainMachine::State3() {
-	if (this->kinds[this->firstEffect] == 2) {
+void CTrainMachine::WaitForPair() {
+	if (this->effectStates[this->firstEffect] == 2) {
 		this->state = 4;
 		this->counter = 0x78;
 		this->owner->flags |= 0x2000000;
@@ -107,7 +107,7 @@ void CTrainMachine::State3() {
 
 // Address: 0x000F2120
 // Status: matching
-void CTrainMachine::State4() {
+void CTrainMachine::SlowForPair() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = 5;
@@ -119,18 +119,18 @@ void CTrainMachine::State4() {
 // Status: matching
 // State 7: when no effect runs and the owner is not done, starts again with the
 // sequence at the state 0x14, else goes back to the state 0.
-void CTrainMachine::State7() {
+void CTrainMachine::EndPairs() {
 	BOOL idle = TRUE;
-	if (this->kinds[0] != 0) {
+	if (this->effectStates[0] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[1] != 0) {
+	if (this->effectStates[1] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[2] != 0) {
+	if (this->effectStates[2] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[3] == 0 && idle) {
+	if (this->effectStates[3] == 0 && idle) {
 		if ((this->owner->flags & 0x80002000) == 0) {
 			this->state = 1;
 			this->next = 0x14;
@@ -143,8 +143,8 @@ void CTrainMachine::State7() {
 
 // Address: 0x000F21A0
 // Status: matching
-void CTrainMachine::State9() {
-	if (this->kinds[this->effectIndex] == 2) {
+void CTrainMachine::WaitForSingle() {
+	if (this->effectStates[this->effectIndex] == 2) {
 		this->state = 0xA;
 		this->counter = 0x3C;
 		this->owner->flags |= 0x2000000;
@@ -153,7 +153,7 @@ void CTrainMachine::State9() {
 
 // Address: 0x000F21D0
 // Status: matching
-void CTrainMachine::State10() {
+void CTrainMachine::SlowForSingle() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = 0xB;
@@ -164,18 +164,18 @@ void CTrainMachine::State10() {
 // Address: 0x000F21F0
 // Status: matching
 // State 13: as state 7, starting again at the state 0xE.
-void CTrainMachine::State13() {
+void CTrainMachine::EndSingles() {
 	BOOL idle = TRUE;
-	if (this->kinds[0] != 0) {
+	if (this->effectStates[0] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[1] != 0) {
+	if (this->effectStates[1] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[2] != 0) {
+	if (this->effectStates[2] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[3] == 0 && idle) {
+	if (this->effectStates[3] == 0 && idle) {
 		if ((this->owner->flags & 0x80002000) == 0) {
 			this->state = 1;
 			this->next = 0xE;
@@ -188,8 +188,8 @@ void CTrainMachine::State13() {
 
 // Address: 0x000F2250
 // Status: matching
-void CTrainMachine::State15() {
-	if (this->kinds[this->effectIndex] == 2) {
+void CTrainMachine::WaitForTriple() {
+	if (this->effectStates[this->effectIndex] == 2) {
 		this->state = 0x10;
 		this->counter = 0x78;
 		this->owner->flags |= 0x2000000;
@@ -198,7 +198,7 @@ void CTrainMachine::State15() {
 
 // Address: 0x000F2280
 // Status: matching
-void CTrainMachine::State16() {
+void CTrainMachine::SlowForTriple() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = 0x11;
@@ -209,18 +209,18 @@ void CTrainMachine::State16() {
 // Address: 0x000F22A0
 // Status: matching
 // State 19: as state 7, starting again at the state 0x1A.
-void CTrainMachine::State19() {
+void CTrainMachine::EndTriples() {
 	BOOL idle = TRUE;
-	if (this->kinds[0] != 0) {
+	if (this->effectStates[0] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[1] != 0) {
+	if (this->effectStates[1] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[2] != 0) {
+	if (this->effectStates[2] != 0) {
 		idle = FALSE;
 	}
-	if (this->kinds[3] == 0 && idle) {
+	if (this->effectStates[3] == 0 && idle) {
 		if ((this->owner->flags & 0x80002000) == 0) {
 			this->state = 1;
 			this->next = 0x1A;
@@ -233,8 +233,8 @@ void CTrainMachine::State19() {
 
 // Address: 0x000F2300
 // Status: matching
-void CTrainMachine::State21() {
-	if (this->kinds2[this->step] == 2) {
+void CTrainMachine::WaitForGun() {
+	if (this->gunStates[this->step] == 2) {
 		this->state = 0x16;
 		this->counter = 0x3C;
 		this->owner->flags |= 0x2000000;
@@ -243,7 +243,7 @@ void CTrainMachine::State21() {
 
 // Address: 0x000F2330
 // Status: matching
-void CTrainMachine::State22() {
+void CTrainMachine::SlowForGun() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = 0x17;
@@ -255,8 +255,8 @@ void CTrainMachine::State22() {
 // Status: matching
 // State 25: when both animations are off and the owner is not done, starts again
 // at the state 2, else goes back to the state 0.
-void CTrainMachine::State25() {
-	if (this->kinds2[0] == 0 && this->kinds2[1] == 0) {
+void CTrainMachine::EndGuns() {
+	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
 		if ((this->owner->flags & 0x80002000) == 0) {
 			this->state = 1;
 			this->next = 2;
@@ -269,8 +269,8 @@ void CTrainMachine::State25() {
 
 // Address: 0x000F2390
 // Status: matching
-void CTrainMachine::State27() {
-	if (this->kinds2[0] == 2) {
+void CTrainMachine::WaitForBothGuns() {
+	if (this->gunStates[0] == 2) {
 		this->state = 0x1C;
 		this->counter = 0x3C;
 		this->owner->flags |= 0x2000000;
@@ -279,7 +279,7 @@ void CTrainMachine::State27() {
 
 // Address: 0x000F23C0
 // Status: matching
-void CTrainMachine::State28() {
+void CTrainMachine::SlowForBothGuns() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = 0x1D;
@@ -290,8 +290,8 @@ void CTrainMachine::State28() {
 // Address: 0x000F23E0
 // Status: matching
 // State 31: as state 25, starting again at the state 8.
-void CTrainMachine::State31() {
-	if (this->kinds2[0] == 0 && this->kinds2[1] == 0) {
+void CTrainMachine::EndBothGuns() {
+	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
 		if ((this->owner->flags & 0x80002000) == 0) {
 			this->state = 1;
 			this->next = 8;
@@ -321,10 +321,10 @@ void CTrainMachine::PlaceEffect(int index, BOOL create) {
 	} else {
 		this->ribbons[index] = CreateRibbon(&position);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->sounds2[index])) {
-		this->owner->PlaySoundAt(this->sounds2[index], &position);
+	if (this->owner->IsSoundHandlePlaying(this->ribbonSounds[index])) {
+		this->owner->PlaySoundAt(this->ribbonSounds[index], &position);
 	} else {
-		this->sounds2[index] = this->owner->RunCallback(0x3B, &position);
+		this->ribbonSounds[index] = this->owner->RunCallback(0x3B, &position);
 	}
 }
 
@@ -373,10 +373,10 @@ void CTrainMachine::MoveEffects() {
 			effects->SetDirection(this->effects[i * 3 + 1], &position);
 			TransformVertex(&position.x, &g_effectPlaceThird.x);
 			effects->SetDirection(this->effects[i * 3 + 2], &position);
-			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
-				this->owner->PlaySoundAt(this->sounds[i], &position);
+			if (this->owner->IsSoundHandlePlaying(this->effectSounds[i])) {
+				this->owner->PlaySoundAt(this->effectSounds[i], &position);
 			} else {
-				this->sounds[i] = this->owner->RunCallback(0x3A, &position);
+				this->effectSounds[i] = this->owner->RunCallback(0x3A, &position);
 			}
 		}
 	}
@@ -387,16 +387,16 @@ void CTrainMachine::MoveEffects() {
 // Status: matching
 // The factory 0x000F1FC0 passes the owner and stores it (and the other half of
 // the pair) itself.
-CTrainMachine::CTrainMachine(CFlock * owner) {
+CTrainMachine::CTrainMachine(CMissionObject * owner) {
 	this->state = 0;
-	memset(this->kinds, 0, sizeof(this->kinds));
+	memset(this->effectStates, 0, sizeof(this->effectStates));
 	for (int i = 0; i < 4; i++) {
 		this->ribbons[i] = -1;
-		this->sounds[i] = -1;
-		this->sounds2[i] = -1;
+		this->effectSounds[i] = -1;
+		this->ribbonSounds[i] = -1;
 	}
-	this->sounds3[0] = -1;
-	this->sounds3[1] = -1;
+	this->gunSounds[0] = -1;
+	this->gunSounds[1] = -1;
 	this->firstEffect = 0;
 	this->secondEffect = 2;
 }
@@ -408,7 +408,7 @@ CTrainMachine::CTrainMachine(CFlock * owner) {
 // Address: 0x000F2C10
 // Status: matching
 // Runs the state. When the owner is done (flag 0x2000) it drops its effects and
-// sounds instead; else it advances the animations of the four kinds and of the
+// sounds instead; else it advances the animations of the four effects and of the
 // two others, follows them with the sounds and, after the state, brings the
 // state to a resting one when the owner is far away (more than 300) and not done.
 void CTrainMachine::Exec0() {
@@ -419,27 +419,27 @@ void CTrainMachine::Exec0() {
 				for (int j = 0; j < 3; j++) {
 					effects->DeleteEffect(this->effects[i * 3 + j]);
 				}
-				this->owner->StopSoundHandle(&this->sounds[i]);
-				this->owner->StopSoundHandle(&this->sounds2[i]);
+				this->owner->StopSoundHandle(&this->effectSounds[i]);
+				this->owner->StopSoundHandle(&this->ribbonSounds[i]);
 			}
 		}
-		this->owner->StopSoundHandle(&this->sounds3[0]);
-		this->owner->StopSoundHandle(&this->sounds3[1]);
+		this->owner->StopSoundHandle(&this->gunSounds[0]);
+		this->owner->StopSoundHandle(&this->gunSounds[1]);
 		return;
 	}
 	for (UINT i = 0; i < 4; i++) {
 		if (this->body->clips[i] != NULL) {
-			if (this->kinds[i] == 1) {
+			if (this->effectStates[i] == 1) {
 				if (addModOrClamp(this->body->clips[i], &this->body->frames[i], 0.5f, TRUE)) {
 					this->body->clips[i] = this->body->animations->entries[i + 6];
 					this->body->frames[i] = 0.0f;
-					this->kinds[i] = 2;
+					this->effectStates[i] = 2;
 				}
-			} else if (this->kinds[i] == 3) {
+			} else if (this->effectStates[i] == 3) {
 				if (addModOrClamp(this->body->clips[i], &this->body->frames[i], -0.5f, TRUE)) {
 					this->body->clips[i] = NULL;
 					this->body->frames[i] = 0.0f;
-					this->kinds[i] = 0;
+					this->effectStates[i] = 0;
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->DeleteEffect(this->effects[i * 3]);
@@ -447,44 +447,44 @@ void CTrainMachine::Exec0() {
 						effects->DeleteEffect(this->effects[i * 3 + 2]);
 					}
 				}
-				this->owner->StopSoundHandle(&this->sounds2[i]);
+				this->owner->StopSoundHandle(&this->ribbonSounds[i]);
 			}
 		}
 	}
 	this->body->model->Animate(this->body->pose, 0.0f);
 	this->MoveEffects();
 	for (UINT i = 0; i < 2; i++) {
-		if (this->body->clips2[i] != NULL) {
+		if (this->body->gunClips[i] != NULL) {
 			D3DVECTOR position;
 			PushIdentityMatrix();
-			this->body->model->LoadMeshMatrix(g_animationParts[i]);
-			TransformVertex(&position.x, &g_animationSoundPlace.x);
+			this->body->model->LoadMeshMatrix(g_gunParts[i]);
+			TransformVertex(&position.x, &g_gunSoundPlace.x);
 			PopMatrix();
-			if (this->owner->IsSoundHandlePlaying(this->sounds3[i])) {
-				this->owner->PlaySoundAt(this->sounds3[i], &position);
+			if (this->owner->IsSoundHandlePlaying(this->gunSounds[i])) {
+				this->owner->PlaySoundAt(this->gunSounds[i], &position);
 			} else {
-				this->sounds3[i] = this->owner->RunCallback(0x3C, &position);
+				this->gunSounds[i] = this->owner->RunCallback(0x3C, &position);
 			}
-			if (this->kinds2[i] == 1) {
-				if (addModOrClamp(this->body->clips2[i], &this->body->frames2[i], 0.5f, TRUE)) {
-					this->body->clips2[i] = this->body->animations->entries[i + 12];
-					this->body->clips3[i] = this->body->animations->entries[i + 16];
-					this->body->frames2[i] = 0.0f;
-					this->kinds2[i] = 2;
-					this->owner->StopSoundHandle(&this->sounds3[i]);
+			if (this->gunStates[i] == 1) {
+				if (addModOrClamp(this->body->gunClips[i], &this->body->gunFrames[i], 0.5f, TRUE)) {
+					this->body->gunClips[i] = this->body->animations->entries[i + 12];
+					this->body->secondGunClips[i] = this->body->animations->entries[i + 16];
+					this->body->gunFrames[i] = 0.0f;
+					this->gunStates[i] = 2;
+					this->owner->StopSoundHandle(&this->gunSounds[i]);
 				}
-			} else if (this->kinds2[i] == 3) {
-				if (addModOrClamp(this->body->clips2[i], &this->body->frames2[i], -0.5f, TRUE)) {
-					this->body->clips2[i] = NULL;
-					this->body->clips3[i] = NULL;
-					this->body->frames2[i] = 0.0f;
-					this->kinds2[i] = 0;
-					this->owner->StopSoundHandle(&this->sounds3[i]);
+			} else if (this->gunStates[i] == 3) {
+				if (addModOrClamp(this->body->gunClips[i], &this->body->gunFrames[i], -0.5f, TRUE)) {
+					this->body->gunClips[i] = NULL;
+					this->body->secondGunClips[i] = NULL;
+					this->body->gunFrames[i] = 0.0f;
+					this->gunStates[i] = 0;
+					this->owner->StopSoundHandle(&this->gunSounds[i]);
 				}
 			}
 		}
 	}
-	(this->*g_effectSequenceStates[this->state])();
+	(this->*g_trainStates[this->state])();
 	UINT flags = this->owner->flags;
 	if ((flags & 0x80002000) == 0 && this->owner->playerDistance > 300.0f) {
 		this->owner->flags = flags | 0x80000000;
@@ -498,10 +498,10 @@ void CTrainMachine::Exec0() {
 		case 4:
 		case 5:
 		case 6:
-			this->SetEffectKind(0, 1);
-			this->SetEffectKind(1, 1);
-			this->SetEffectKind(2, 1);
-			this->SetEffectKind(3, 1);
+			this->SetEffectState(0, 1);
+			this->SetEffectState(1, 1);
+			this->SetEffectState(2, 1);
+			this->SetEffectState(3, 1);
 			this->owner->flags &= ~0x2000000;
 		case 7:
 			this->state = 7;
@@ -511,10 +511,10 @@ void CTrainMachine::Exec0() {
 		case 10:
 		case 11:
 		case 12:
-			this->SetEffectKind(0, 1);
-			this->SetEffectKind(1, 1);
-			this->SetEffectKind(2, 1);
-			this->SetEffectKind(3, 1);
+			this->SetEffectState(0, 1);
+			this->SetEffectState(1, 1);
+			this->SetEffectState(2, 1);
+			this->SetEffectState(3, 1);
 			this->owner->flags &= ~0x2000000;
 		case 13:
 			this->state = 0xD;
@@ -524,10 +524,10 @@ void CTrainMachine::Exec0() {
 		case 16:
 		case 17:
 		case 18:
-			this->SetEffectKind(0, 1);
-			this->SetEffectKind(1, 1);
-			this->SetEffectKind(2, 1);
-			this->SetEffectKind(3, 1);
+			this->SetEffectState(0, 1);
+			this->SetEffectState(1, 1);
+			this->SetEffectState(2, 1);
+			this->SetEffectState(3, 1);
 			this->owner->flags &= ~0x2000000;
 		case 19:
 			this->state = 0x13;
@@ -537,8 +537,8 @@ void CTrainMachine::Exec0() {
 		case 22:
 		case 23:
 		case 24:
-			this->SetAnimationKind(0, 1);
-			this->SetAnimationKind(1, 1);
+			this->SetGunState(0, 1);
+			this->SetGunState(1, 1);
 			this->owner->flags &= ~0x2000000;
 		case 25:
 			this->state = 0x19;
@@ -548,8 +548,8 @@ void CTrainMachine::Exec0() {
 		case 28:
 		case 29:
 		case 30:
-			this->SetAnimationKind(0, 1);
-			this->SetAnimationKind(1, 1);
+			this->SetGunState(0, 1);
+			this->SetGunState(1, 1);
 			this->owner->flags &= ~0x2000000;
 		case 31:
 			this->state = 0x1F;
@@ -559,28 +559,28 @@ void CTrainMachine::Exec0() {
 
 // Address: 0x000F3180
 // Status: matching
-void CTrainMachine::State2() {
+void CTrainMachine::StartPairs() {
 	this->state = 3;
 	this->step = 0;
 	this->effectIndex = 0;
-	this->SetEffectKind(this->firstEffect, 0);
-	this->SetEffectKind(this->secondEffect, 0);
+	this->SetEffectState(this->firstEffect, 0);
+	this->SetEffectState(this->secondEffect, 0);
 }
 
 // Address: 0x000F31C0
 // Status: matching
-void CTrainMachine::State6() {
+void CTrainMachine::FeedPairRibbons() {
 	this->counter--;
 	if (this->counter <= 0) {
-		this->SetEffectKind(this->firstEffect, TRUE);
-		this->SetEffectKind(this->secondEffect, TRUE);
+		this->SetEffectState(this->firstEffect, TRUE);
+		this->SetEffectState(this->secondEffect, TRUE);
 		this->firstEffect = g_pairNextEffect[this->firstEffect];
 		this->secondEffect = g_pairNextEffect[this->secondEffect];
 		this->step++;
 		if (this->step < 3) {
 			this->state = 3;
-			this->SetEffectKind(this->firstEffect, 0);
-			this->SetEffectKind(this->secondEffect, 0);
+			this->SetEffectState(this->firstEffect, 0);
+			this->SetEffectState(this->secondEffect, 0);
 		} else {
 			this->state = 7;
 		}
@@ -592,24 +592,24 @@ void CTrainMachine::State6() {
 
 // Address: 0x000F3300
 // Status: matching
-void CTrainMachine::State8() {
+void CTrainMachine::StartSingles() {
 	this->state = 9;
 	this->step = 0;
 	this->effectIndex = 2;
-	this->SetEffectKind(2, 0);
+	this->SetEffectState(2, 0);
 }
 
 // Address: 0x000F3320
 // Status: matching
-void CTrainMachine::State12() {
+void CTrainMachine::FeedSingleRibbon() {
 	this->counter--;
 	if (this->counter <= 0) {
-		this->SetEffectKind(this->effectIndex, TRUE);
+		this->SetEffectState(this->effectIndex, TRUE);
 		this->step++;
 		this->effectIndex = g_effectOrder[this->step];
 		if (this->effectIndex != -1) {
 			this->state = 9;
-			this->SetEffectKind(this->effectIndex, 0);
+			this->SetEffectState(this->effectIndex, 0);
 		} else {
 			this->state = 0xD;
 		}
@@ -620,36 +620,36 @@ void CTrainMachine::State12() {
 
 // Address: 0x000F33E0
 // Status: matching
-void CTrainMachine::State14() {
+void CTrainMachine::StartTriples() {
 	this->state = 0xF;
 	this->step = 0;
 	this->effectIndex = 0;
-	this->SetEffectKind(0, 0);
-	this->SetEffectKind(1, 0);
-	this->SetEffectKind(2, 0);
+	this->SetEffectState(0, 0);
+	this->SetEffectState(1, 0);
+	this->SetEffectState(2, 0);
 }
 
 // Address: 0x000F3420
 // Status: matching
-void CTrainMachine::State18() {
+void CTrainMachine::FeedTripleRibbons() {
 	this->counter--;
 	if (this->counter <= 0) {
 		if (this->step == 0) {
 			this->step = 1;
 			this->state = 0xF;
 			this->effectIndex = 3;
-			this->SetEffectKind(0, TRUE);
-			this->SetEffectKind(1, TRUE);
-			this->SetEffectKind(2, TRUE);
-			this->SetEffectKind(1, 0);
-			this->SetEffectKind(2, 0);
-			this->SetEffectKind(3, 0);
+			this->SetEffectState(0, TRUE);
+			this->SetEffectState(1, TRUE);
+			this->SetEffectState(2, TRUE);
+			this->SetEffectState(1, 0);
+			this->SetEffectState(2, 0);
+			this->SetEffectState(3, 0);
 		} else {
 			this->state = 0x13;
-			this->SetEffectKind(0, TRUE);
-			this->SetEffectKind(1, TRUE);
-			this->SetEffectKind(2, TRUE);
-			this->SetEffectKind(3, TRUE);
+			this->SetEffectState(0, TRUE);
+			this->SetEffectState(1, TRUE);
+			this->SetEffectState(2, TRUE);
+			this->SetEffectState(3, TRUE);
 		}
 	} else if (this->step == 0) {
 		this->PlaceEffect(0, 0);
@@ -664,22 +664,22 @@ void CTrainMachine::State18() {
 
 // Address: 0x000F36E0
 // Status: matching
-void CTrainMachine::State20() {
+void CTrainMachine::StartGuns() {
 	this->state = 0x15;
 	this->step = 0;
-	this->SetAnimationKind(0, 0);
+	this->SetGunState(0, 0);
 }
 
 // Address: 0x000F3700
 // Status: matching
-void CTrainMachine::State24() {
+void CTrainMachine::CloseGun() {
 	this->counter--;
 	if (this->counter <= 0) {
-		this->SetAnimationKind(this->step, 1);
+		this->SetGunState(this->step, 1);
 		this->step++;
 		if (this->step < 2) {
 			this->state = 0x15;
-			this->SetAnimationKind(1, 0);
+			this->SetGunState(1, 0);
 		} else {
 			this->state = 0x19;
 		}
@@ -688,20 +688,20 @@ void CTrainMachine::State24() {
 
 // Address: 0x000F3750
 // Status: matching
-void CTrainMachine::State26() {
+void CTrainMachine::StartBothGuns() {
 	this->state = 0x1B;
 	this->step = 0;
-	this->SetAnimationKind(0, 0);
-	this->SetAnimationKind(1, 0);
+	this->SetGunState(0, 0);
+	this->SetGunState(1, 0);
 }
 
 // Address: 0x000F3780
 // Status: matching
-void CTrainMachine::State30() {
+void CTrainMachine::CloseBothGuns() {
 	this->counter--;
 	if (this->counter <= 0) {
-		this->SetAnimationKind(0, 1);
-		this->SetAnimationKind(1, 1);
+		this->SetGunState(0, 1);
+		this->SetGunState(1, 1);
 		this->state = 0x1F;
 	}
 }
@@ -715,12 +715,12 @@ CTrainMachine::~CTrainMachine() {
 			for (int j = 0; j < 3; j++) {
 				effects->DeleteEffect(this->effects[i * 3 + j]);
 			}
-			this->owner->StopSoundHandle(&this->sounds[i]);
-			this->owner->StopSoundHandle(&this->sounds2[i]);
+			this->owner->StopSoundHandle(&this->effectSounds[i]);
+			this->owner->StopSoundHandle(&this->ribbonSounds[i]);
 		}
 	}
-	this->owner->StopSoundHandle(&this->sounds3[0]);
-	this->owner->StopSoundHandle(&this->sounds3[1]);
+	this->owner->StopSoundHandle(&this->gunSounds[0]);
+	this->owner->StopSoundHandle(&this->gunSounds[1]);
 }
 
 // 0x000F2BF0 is the scalar deleting destructor (slot 4 of the vtable): VC7 emits
@@ -728,7 +728,7 @@ CTrainMachine::~CTrainMachine() {
 
 // Address: 0x000F2850
 // Status: matching
-void CTrainMachine::State5() {
+void CTrainMachine::PlacePairRibbons() {
 	this->PlaceEffect(this->firstEffect, 1);
 	this->PlaceEffect(this->secondEffect, 1);
 	this->state = 6;
@@ -737,7 +737,7 @@ void CTrainMachine::State5() {
 
 // Address: 0x000F2880
 // Status: matching
-void CTrainMachine::State11() {
+void CTrainMachine::PlaceSingleRibbon() {
 	this->PlaceEffect(this->effectIndex, 1);
 	this->state = 0xC;
 	this->counter = 0x96;
@@ -745,7 +745,7 @@ void CTrainMachine::State11() {
 
 // Address: 0x000F28A0
 // Status: matching
-void CTrainMachine::State17() {
+void CTrainMachine::PlaceTripleRibbons() {
 	if (this->step == 0) {
 		this->PlaceEffect(0, 1);
 		this->PlaceEffect(1, 1);
@@ -761,7 +761,7 @@ void CTrainMachine::State17() {
 
 // Address: 0x000F2900
 // Status: matching
-void CTrainMachine::State23() {
+void CTrainMachine::ShootGun() {
 	this->Shoot(this->step);
 	this->state = 0x18;
 	this->counter = 0x78;
@@ -769,7 +769,7 @@ void CTrainMachine::State23() {
 
 // Address: 0x000F2920
 // Status: matching
-void CTrainMachine::State29() {
+void CTrainMachine::ShootBothGuns() {
 	this->Shoot(0);
 	this->Shoot(1);
 	this->step++;
@@ -788,14 +788,14 @@ void CTrainMachine::State29() {
 // Starts (finish 0) or finishes the effect of the kind: the animation of the
 // model that plays while it starts or ends, three effects (the first start) and
 // the sound.
-inline void CTrainMachine::SetEffectKind(int index, BOOL finish) {
+inline void CTrainMachine::SetEffectState(int index, BOOL finish) {
 	if (finish == 0) {
-		if (this->kinds[index] != 2) {
+		if (this->effectStates[index] != 2) {
 			this->body->clips[index] = this->body->animations->entries[index + 2];
-			if (this->kinds[index] == 0) {
+			if (this->effectStates[index] == 0) {
 				this->body->frames[index] = 0.0f;
 			}
-			this->kinds[index] = 1;
+			this->effectStates[index] = 1;
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
 				this->effects[index * 3] = effects->CreateEffect(0x4F, NULL, NULL);
@@ -806,41 +806,41 @@ inline void CTrainMachine::SetEffectKind(int index, BOOL finish) {
 			this->MoveEffects();
 		}
 	} else {
-		if (this->kinds[index] != 0) {
+		if (this->effectStates[index] != 0) {
 			this->body->clips[index] = this->body->animations->entries[index + 2];
-			if (this->kinds[index] == 2) {
+			if (this->effectStates[index] == 2) {
 				this->body->frames[index] = (float)this->body->clips[index]->frames - 1.0f;
 			}
-			this->kinds[index] = 3;
+			this->effectStates[index] = 3;
 		}
 	}
 }
 
 // Address: 0x000F2AA0
 // Status: matching
-void CTrainMachine::SetAnimationKind(int index, BOOL finish) {
+void CTrainMachine::SetGunState(int index, BOOL finish) {
 	D3DVECTOR position;
 	if (finish == 0) {
-		if (this->kinds2[index] != 2) {
-			this->body->clips2[index] = this->body->animations->entries[index + 10];
-			this->body->clips3[index] = this->body->animations->entries[index + 14];
-			if (this->kinds2[index] == 0) {
-				this->body->frames2[index] = 0.0f;
+		if (this->gunStates[index] != 2) {
+			this->body->gunClips[index] = this->body->animations->entries[index + 10];
+			this->body->secondGunClips[index] = this->body->animations->entries[index + 14];
+			if (this->gunStates[index] == 0) {
+				this->body->gunFrames[index] = 0.0f;
 			}
-			this->kinds2[index] = 1;
+			this->gunStates[index] = 1;
 			this->body->model->Animate(this->body->pose, 0.0f);
 			PushIdentityMatrix();
-			this->body->model->LoadMeshMatrix(g_animationParts[index]);
-			TransformVertex(&position.x, &g_animationSoundPlace.x);
+			this->body->model->LoadMeshMatrix(g_gunParts[index]);
+			TransformVertex(&position.x, &g_gunSoundPlace.x);
 			PopMatrix();
 			this->owner->RunCallback(0x3D, &position);
 		}
-	} else if (this->kinds2[index] != 0) {
-		this->body->clips2[index] = this->body->animations->entries[index + 10];
-		this->body->clips3[index] = this->body->animations->entries[index + 14];
-		if (this->kinds2[index] == 2) {
-			this->body->frames2[index] = (float)this->body->clips2[index]->frames - 1.0f;
+	} else if (this->gunStates[index] != 0) {
+		this->body->gunClips[index] = this->body->animations->entries[index + 10];
+		this->body->secondGunClips[index] = this->body->animations->entries[index + 14];
+		if (this->gunStates[index] == 2) {
+			this->body->gunFrames[index] = (float)this->body->gunClips[index]->frames - 1.0f;
 		}
-		this->kinds2[index] = 3;
+		this->gunStates[index] = 3;
 	}
 }

@@ -272,9 +272,9 @@ int CPlayer::PlaceMine() {
 
 // Address: 0x0009BB10
 // Status: matching
-void CPlayer::resetCombo_MAYBE() {
+void CPlayer::ResetComboLevel() {
 	this->comboLevel = 0;
-	this->trickType_MAYBE = 0;
+	this->trickType = 0;
 	this->comboScore = 0;
 }
 
@@ -416,50 +416,50 @@ void CPlayer::PlayProfKGotGraffitiSoul() {
 // Shows the popup (type 0) for the table entry of the animation.
 // The value is read in each arm of the if, the table at popupTable written out
 // in each (no table local): VC7 then loads the flag before the table, pushes
-// edi before the branch and merges the two g_popupTextIds_MAYBE loads after it. A
+// edi before the branch and merges the two g_trickNameIds loads after it. A
 // table local, a ternary or an index local give other registers.
 // Address: 0x0009BF70
 // Status: matching
-void CPlayer::ShowPopup(int animation, int position_MAYBE) {
+void CPlayer::ShowPopup(int animation, int nameGroup) {
 	int row = this->GetStateEntry(animation)->popupRow;
 	if (row != -1) {
 		UINT value;
 		if (this->mirrored != 0) {
-			value = g_popupTextIds_MAYBE[((UINT (*)[2])this->popupTable)[row][1]];
+			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
 		} else {
-			value = g_popupTextIds_MAYBE[((UINT (*)[2])this->popupTable)[row][0]];
+			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 0, value, position_MAYBE, 0);
+			SetWindowValues(cam->windowID, 0, value, nameGroup, 0);
 		}
 	}
 }
 
 // Address: 0x0009BFE0
 // Status: matching
-void CPlayer::IncrementGrindScore(UINT trickType_MAYBE) {
-	if (trickType_MAYBE == this->trickType_MAYBE) {
+void CPlayer::IncrementGrindScore(UINT trickType) {
+	if (trickType == this->trickType) {
 		this->comboLevel++;
 	} else {
-		if (this->trickType_MAYBE == 1) {
+		if (this->trickType == 1) {
 			this->comboLevel++;
 		}
-		this->trickType_MAYBE = trickType_MAYBE;
+		this->trickType = trickType;
 	}
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
 	int trickScore = (this->hasPointRailBonus ? 0x1EA : 0) + 10;
 	int multiplier;
-	if (this->trickType_MAYBE == 3) {
+	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 2, trickScore, multiplier, this->comboScore);
+		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -474,13 +474,13 @@ void CPlayer::ShowAnimationPopup(int animation) {
 	if (row != -1) {
 		UINT value;
 		if (this->mirrored != 0) {
-			value = g_popupTextIds_MAYBE[((UINT (*)[2])this->popupTable)[row][1]];
+			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][1]];
 		} else {
-			value = g_popupTextIds_MAYBE[((UINT (*)[2])this->popupTable)[row][0]];
+			value = g_trickNameIds[((UINT (*)[2])this->popupTable)[row][0]];
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 0, value, -1, 0);
+			SetWindowValues(cam->windowID, 0, value, -1, 0);
 		}
 	}
 }
@@ -489,24 +489,24 @@ void CPlayer::ShowAnimationPopup(int animation) {
 // Status: matching
 void CPlayer::airScore(int trickType) {
 	if (trickType != 1) {
-		if (trickType == this->trickType_MAYBE || this->trickType_MAYBE == 1) {
+		if (trickType == this->trickType || this->trickType == 1) {
 			this->comboLevel++;
 		}
-		this->trickType_MAYBE = trickType;
+		this->trickType = trickType;
 	}
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
 	int trickScore = (this->hasPointRailBonus ? 0x3D4 : 0) + 0x14;
 	int multiplier;
-	if (this->trickType_MAYBE == 3) {
+	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 2, trickScore, multiplier, this->comboScore);
+		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -518,7 +518,7 @@ void CPlayer::airScore(int trickType) {
 void CPlayer::ShowWallridePopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 0, 2, 3, 0);
+		SetWindowValues(cam->windowID, 0, 2, 3, 0);
 	}
 }
 
@@ -530,14 +530,14 @@ void CPlayer::wallrideHandlplantScore() {
 	}
 	int trickScore = (this->hasPointRailBonus ? 0x5BE : 0) + 0x1E;
 	int multiplier;
-	if (this->trickType_MAYBE == 3) {
+	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];
 	} else {
 		multiplier = comboMultipliers[this->comboLevel][0];
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 2, trickScore, multiplier, this->comboScore);
+		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -550,9 +550,9 @@ void CPlayer::ShowFlagPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
 		if (((int (*)[2])this->popupTable)[0x3F][0] != 0) {
-			SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 0, 1, 3, 0);
+			SetWindowValues(cam->windowID, 0, 1, 3, 0);
 		} else {
-			SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 0, 0, 3, 0);
+			SetWindowValues(cam->windowID, 0, 0, 3, 0);
 		}
 	}
 }
@@ -563,11 +563,11 @@ void CPlayer::EndCombo() {
 	if (this->comboCount > 0) {
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 1, this->comboCount, 0, 0);
+			SetWindowValues(cam->windowID, 1, this->comboCount, 0, 0);
 		}
 	}
 	this->comboLevel = 0;
-	this->trickType_MAYBE = 0;
+	this->trickType = 0;
 	this->comboScore = 0;
 	this->comboCount = 0;
 	this->hasPointRailBonus = 0;

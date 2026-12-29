@@ -3,9 +3,9 @@ Object 0x000E3720-?: the mission object CSearchLight (vtable 0x001CED20, 16
 slots, second vtable 0x001CED18 at 0x44; 0x22C bytes), a member of the group
 that the factory 0x000E4E10 makes for a mission object, the sound callback
 that the factory stores in its owner, and the machine of the group
-(CShadowVolumes, vtable 0x001CED6C: its methods start at 0x000E5030 and are not
+(CLightBeams, vtable 0x001CED6C: its methods start at 0x000E5030 and are not
 written in this file yet). It derives from CActBase and from the path node
-CPathNode, like CPathEnemy, but overrides only the slots below.
+CMissionMember, like CPathEnemy, but overrides only the slots below.
 */
 
 #include "CSearchLight.hpp"
@@ -155,15 +155,15 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->index = 0;
 	this->probeFrom = this->position;
 	this->turnSpeed = 0xF;
-	this->cooldown_MAYBE = 0;
+	this->cooldown = 0;
 	SearchLightFile * file = (SearchLightFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 	this->models = file->models;
-	this->sphere = this->models[0]->secondMesh->sphere;
+	this->sphere = this->models[0]->wholeMesh->sphere;
 	// g_drawSphereTemplate is a global: VC7 would move the loads of a static above the stores of the point before, as it
 	// may not when the data could alias them.
 	this->drawSphere = g_drawSphereTemplate;
 	this->file = file->animation;
-	this->secondFrame_MAYBE = 0.0f;
+	this->glowFrame = 0.0f;
 	this->pose = NewAnimation(this->file->entries[0], 1);
 	this->startPose = NewAnimation(this->file->entries[0], 1);
 	this->entry.collision = g_collisionManager.MakeObject(*file->collision, this->m_ActID);
@@ -177,21 +177,21 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->cylinderQuery.results = NULL;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0xF3FF;
-	if (((CFlock *)this->m_lpParent)->flags & 0x4000) {
+	if (((CMissionObject *)this->m_lpParent)->flags & 0x4000) {
 		PushMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_searchLightTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_searchLightTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
 		PopMatrix();
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->point = -1;
 	}
-	this->tagGlowFrom_MAYBE = 0.0f;
-	this->tagGlowTo_MAYBE = 0.0f;
+	this->tagFraction = 0.0f;
+	this->tagOffset = 0.0f;
 	this->pointHeld = 0;
 	this->sound = -1;
 	this->light = g_lightStack.LightValue(&this->position, -1);
@@ -233,7 +233,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 	SetTranslateTransformedCoord(&this->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->sphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
 	case 8: {
@@ -276,8 +276,8 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		} else {
 			model->flags &= ~0x10;
 		}
-		model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(this->pose, 0.0f);
 		model->LoadMeshMatrix(2);
@@ -291,7 +291,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		RotateY(this->angles.y + 0x8000);
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
-		this->models[4]->Draw(this->file->entries[2], this->secondFrame_MAYBE);
+		this->models[4]->Draw(this->file->entries[2], this->glowFrame);
 		LoadMatrix(this->matrix);
 		g_pMGameGLInterface->SetBlendFunc(0x302, 1);
 		this->models[2]->Draw(0, 0);
@@ -306,7 +306,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->sphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
 	case 8: {
@@ -344,8 +344,8 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		} else {
 			model->flags &= ~0x10;
 		}
-		model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->Draw(0, 0);
 		break;
 	}
@@ -380,12 +380,12 @@ void CSearchLight::EnterAimAtPlayer() {
 
 // Address: 0x000E3E00
 // Status: matching
-void CSearchLight::EnterWalk() {
+void CSearchLight::EnterSweep() {
 	this->target = this->points[this->index];
 	this->cylinderQuery.collider->parts->radius = 10.0f;
 	this->cylinderQuery.collider->parts->radius = 10.0f;
 	this->turnSpeed = 0xF;
-	this->cooldown_MAYBE = 0x3C;
+	this->cooldown = 0x3C;
 	this->state = 0;
 	this->owner->StopSoundHandle(&this->sound2);
 }
@@ -395,7 +395,7 @@ void CSearchLight::EnterWalk() {
 void CSearchLight::EnterFinished() {
 	this->flags |= 0x2000;
 	this->state = 5;
-	this->RemoveFromPath();
+	this->RemoveFromOwner();
 	this->finishBlend = 0.0f;
 	PoseTreeAtTime(this->models[0]->meshes, this->startPose, 0, this->pose, 0.0f);
 	this->owner->StopSoundHandle(&this->sound);
@@ -404,7 +404,7 @@ void CSearchLight::EnterFinished() {
 }
 
 // The empty state 5: folded into the identical body at 0x00011C90.
-void CSearchLight::State5() {
+void CSearchLight::StayFinished() {
 }
 
 // Address: 0x000E3F10
@@ -418,7 +418,7 @@ void CSearchLight::UpdateCollision() {
 	g_collisionManager.registerObjectCollisions(&this->entry);
 	if (!(this->flags & 0x2000)) {
 		this->models[0]->LoadMeshMatrix(2);
-		if (this->distance < 300.0f && this->cooldown_MAYBE == 0) {
+		if (this->distance < 300.0f && this->cooldown == 0) {
 			this->cylinderQuery.collider->parts->from = this->probeFrom;
 			this->cylinderQuery.collider->parts->to = this->probeTo;
 			vSubScaleAdd(&this->cylinderQuery.collider->centre, &this->probeFrom, &this->probeTo, 0.5f);
@@ -499,7 +499,7 @@ void CSearchLight::UpdatePose() {
 		weight = fmax(weight, 0.0f);
 		weight = fmin(weight, 2.0f);
 		PoseTree(this->models[0]->meshes, this->pose, 0, this->file->entries[0], blend, this->file->entries[1], weight);
-		addModOrClamp(this->file->entries[2], &this->secondFrame_MAYBE, 0.5f, FALSE);
+		addModOrClamp(this->file->entries[2], &this->glowFrame, 0.5f, FALSE);
 	} else if (this->finishBlend < 1.0f) {
 		this->finishBlend = this->finishBlend + (1.0f / 60.0f);
 		PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->startPose, 0.0f, this->file->entries[3], 0.0f, this->finishBlend);
@@ -508,7 +508,7 @@ void CSearchLight::UpdatePose() {
 
 // Address: 0x000E4A00
 // Status: matching
-void CSearchLight::SteerAlongPoints() {
+void CSearchLight::Sweep() {
 	int turn = this->TurnToTarget();
 	if (turn == 0) {
 		this->index++;
@@ -526,14 +526,14 @@ void CSearchLight::SteerAlongPoints() {
 			this->turnSpeed++;
 		}
 	}
-	if (this->cooldown_MAYBE > 0) {
-		this->cooldown_MAYBE--;
+	if (this->cooldown > 0) {
+		this->cooldown--;
 	}
 }
 
 // Address: 0x000E4AB0
 // Status: matching
-void CSearchLight::ThrowAtPlayer() {
+void CSearchLight::ShootAtPlayer() {
 	this->turnSpeed = (int)((2.0f - this->distance * 0.0033333334f) * 91.0f);
 	this->target = g_missionPlayer->playerPosition;
 	this->target.y += 10.0f;
@@ -553,7 +553,7 @@ void CSearchLight::ThrowAtPlayer() {
 		TransformVertex(&muzzle.x, &g_muzzleOffset.x);
 		PopMatrix();
 		vSub(&direction, &muzzle);
-		SpawnThrownObject(NULL, &muzzle, &direction, 0);
+		SpawnShot(NULL, &muzzle, &direction, 0);
 	}
 	if (this->owner->IsSoundHandlePlaying(this->sound2)) {
 		this->owner->PlaySoundAt(this->sound2, &this->position);
@@ -616,7 +616,7 @@ int CSearchLight::TurnToTarget() {
 // the normal by 10.
 // The variables first and second hold the contact (a pointer) and then 1, which keeps them in one stack slot.
 // A contact behind the start reverses the push, and VC7 threads the tests of reversed straight to the arms.
-void CSearchLight::PushOutOfWalls() {
+void CSearchLight::TraceBeam() {
 	if (this->cylinderQuery.results != NULL) {
 		if (this->state != 2) {
 			this->state = 1;
@@ -699,25 +699,25 @@ int CSearchLight::FindFarthestContact(SegmentHits * hits, void * * best) {
 // Status: matching
 // Makes the machine of the group and one member for each record, hands the
 // owner the sound callback and links the members into a path.
-void __cdecl MakeSearchLight(CFlock * owner, PathRecords * record) {
+void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record) {
 	PathRecord * entry = record->records;
-	CPathNode * prev = NULL;
-	CShadowVolumes * machine = new CShadowVolumes;
+	CMissionMember * prev = NULL;
+	CLightBeams * machine = new CLightBeams;
 	owner->walker = machine;
 	machine->owner = owner;
 	owner->m_ActFlag = (eACTFLAG)0x400;
 	owner->callback = PlaySearchLightSound;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CSearchLight * member = new CSearchLight(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x1100, entry);
-		member->AddToPath(prev, owner, i);
+		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
 }
 
 // Address: 0x00258470
 SearchLightState g_searchLightStates[] = {
-	&CSearchLight::SteerAlongPoints, &CSearchLight::EnterAimAtPlayer, &CSearchLight::ThrowAtPlayer,
-	&CSearchLight::EnterWalk, &CSearchLight::EnterFinished, &CSearchLight::State5,
+	&CSearchLight::Sweep, &CSearchLight::EnterAimAtPlayer, &CSearchLight::ShootAtPlayer,
+	&CSearchLight::EnterSweep, &CSearchLight::EnterFinished, &CSearchLight::StayFinished,
 };
 
 // Address: 0x0018BF30

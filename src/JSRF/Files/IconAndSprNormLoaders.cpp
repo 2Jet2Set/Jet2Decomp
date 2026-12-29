@@ -12,8 +12,8 @@ D:\Media\Disp\charicon\charNN.dat) and the SprNorm sprite files (eFILETYPE 10).
 
 // The members of FileManager used here, by offset (its declaration holds them unnamed)
 
-extern UINT charIdToIcon_MAYBE[24];             // the icon file of each player
-extern ePLAYERCHARID someCharIdMapping[24];      // the player of each character id
+extern UINT g_charIconIds[24];                  // the icon file of each player
+extern ePLAYERCHARID g_playerCharIds[24];        // the player of each character id
 
 // Address: 0x00033B40
 // Status: matching
@@ -56,7 +56,7 @@ void * FileManager::getCharIcon(UINT id, UINT y, UINT z) {
 // Address: 0x00033BD0
 // Status: matching
 // Init of the character icons of the current players: starts with the first player.
-BOOL FileManager::initCurrentCharIcon_MAYBE(UINT id) {
+BOOL FileManager::initCurrentCharIcon(UINT id) {
 	this->iconReadState = 10;
 	this->iconReadPending = TRUE;
 	this->iconId = 0;
@@ -66,7 +66,7 @@ BOOL FileManager::initCurrentCharIcon_MAYBE(UINT id) {
 // Address: 0x00033C00
 // Status: matching
 // Check of the character icons of the current players: whether the read is over.
-BOOL FileManager::checkCurrentCharIcon_MAYBE(UINT id) {
+BOOL FileManager::checkCurrentCharIcon(UINT id) {
 	return this->iconReadPending == 0;
 }
 
@@ -74,8 +74,8 @@ BOOL FileManager::checkCurrentCharIcon_MAYBE(UINT id) {
 // Status: matching
 // Getter of the character icons of the current players: the model z (0 to 2) of the icon
 // of the character with this id.
-void * FileManager::getCurrentCharIcon_MAYBE(UINT id, UINT y, UINT z) {
-	UINT icon_id = charIdToIcon_MAYBE[id];
+void * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
+	UINT icon_id = g_charIconIds[id];
 	CharIconRecord * icon = this->icons;
 	while (icon != NULL) {
 		if (icon->id == icon_id && z < 3) {
@@ -287,7 +287,7 @@ void FileManager::freeCharIcon(UINT id) {
 // is 0xC (read the file) when one is started, and 0xD (done) when no player is left. The
 // original sets state 0xC after a start that was refused too (BeginReadFromPath
 // returned 0), which then reads nothing.
-BOOL FileManager::readCurrentCharIcon_MAYBE() {
+BOOL FileManager::readCurrentCharIcon() {
 	char path[256];
 	FileSection * section;
 	FileSectionEntry * entry;
@@ -381,7 +381,7 @@ BOOL FileManager::readCurrentCharIcon_MAYBE() {
 		while (this->iconId < 0x20) {
 			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + this->iconId));
 			if (charId != 0xFFFFFFFF) {
-				UINT icon = charIdToIcon_MAYBE[someCharIdMapping[charId]];
+				UINT icon = g_charIconIds[g_playerCharIds[charId]];
 				if (!this->checkCharIcon(icon)) {
 					this->pendingIcon = (CharIconRecord *)operator new(sizeof(CharIconRecord));
 					memset(this->pendingIcon, 0, sizeof(CharIconRecord));
@@ -412,8 +412,8 @@ BOOL FileManager::readCurrentCharIcon_MAYBE() {
 // Status: matching
 // Free function of the character icons of the current players: drops the read in progress
 // as 0x34070 does, then every icon held for the current players.
-void FileManager::freeCurrentCharIcon_MAYBE(UINT id) {
-	ReleaseSpeakerWindow(charIdToIcon_MAYBE[id]);
+void FileManager::freeCurrentCharIcon(UINT id) {
+	ReleaseSpeakerWindow(g_charIconIds[id]);
 	if (this->pendingIcon != NULL) {
 		for (UINT j = 0; j < 3; j++) {
 			if (this->pendingIcon->models[j] != NULL) {
@@ -761,6 +761,6 @@ BOOL FileManager::readSprNorm() {
 	return FALSE;
 }
 
-extern UINT charIdToIcon_MAYBE[24];
+extern UINT g_charIconIds[24];
 
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];

@@ -50,7 +50,7 @@ CShards::CShards(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectP
 				ShardRecord * table = (ShardRecord *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 5, 1);
 				self->objects[i].data = table[entry];
 				self->objects[i].regionVisible = 0;
-				self->objects[i].inView_MAYBE = 1;
+				self->objects[i].inView = 1;
 				self->objects[i].model = NULL;
 				self->objects[i].collider.parts = NULL;
 				self->objects[i].regionHandle = -1;
@@ -71,7 +71,7 @@ CShards::CShards(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectP
 				self->objects[i].alpha = 0xFF;
 				self->objects[i].radius = 0.0f;
 				self->objects[i].soundHandle = -1;
-				self->objects[i].impactEffectHandle_MAYBE = -1;
+				self->objects[i].impactEffectHandle = -1;
 				self->objects[i].trailEffectHandle = -1;
 				self->objects[i].model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 2, self->objects[i].data.modelKey);
 				if (self->objects[i].model != NULL) {
@@ -168,16 +168,16 @@ void CShards::Exec0Default() {
 			this->objects[i].previous.x = this->objects[i].placement.position.x;
 			this->objects[i].previous.y = this->objects[i].placement.position.y;
 			this->objects[i].previous.z = this->objects[i].placement.position.z;
-			this->objects[i].sphereCenter_MAYBE.x = this->objects[i].placement.position.x;
-			this->objects[i].sphereCenter_MAYBE.y = this->objects[i].placement.position.y;
-			this->objects[i].sphereCenter_MAYBE.z = this->objects[i].placement.position.z;
+			this->objects[i].lastPosition.x = this->objects[i].placement.position.x;
+			this->objects[i].lastPosition.y = this->objects[i].placement.position.y;
+			this->objects[i].lastPosition.z = this->objects[i].placement.position.z;
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
 			this->objects[i].alpha = 0xFF;
 			this->objects[i].fallFrames = 0;
 			this->objects[i].trailEffectHandle = -1;
-			this->objects[i].impactEffectHandle_MAYBE = -1;
+			this->objects[i].impactEffectHandle = -1;
 			this->objects[i].trailNormal.x = 0.0f;
 			this->objects[i].trailNormal.y = 0.0f;
 			this->objects[i].trailNormal.z = 0.0f;
@@ -200,7 +200,7 @@ void CShards::Exec0Default() {
 			this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].regionHandle);
 			// fall through
 		case 1:
-			if (this->objects[i].regionVisible != 0 && this->objects[i].inView_MAYBE != 0 && this->objects[i].collider.parts != NULL) {
+			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0 && this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
 				this->objects[i].collider.parts->sphere.y = this->objects[i].previous.y;
@@ -251,10 +251,10 @@ void CShards::Exec1Default() {
 					this->objects[i].state = 4;
 				}
 			}
-			this->objects[i].sphereCenter_MAYBE = this->objects[i].previous;
+			this->objects[i].lastPosition = this->objects[i].previous;
 			break;
 		case 1:
-			if (this->objects[i].regionVisible != 0 && this->objects[i].inView_MAYBE != 0) {
+			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 				ColliderResult * hit = this->objects[i].sphereQuery.results;
 				while (hit != NULL) {
 					if (hit->otherType == 0 || hit->otherType == 1) {
@@ -283,7 +283,7 @@ void CShards::Exec1Default() {
 							if (this->objects[i].data.flags & 0x80000000) {
 								this->objects[i].flags |= 0x80000000;
 								CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
-								this->objects[i].impactEffectHandle_MAYBE = effects->CreateEffect(this->objects[i].data.impactEffect, &this->objects[i].position, NULL);
+								this->objects[i].impactEffectHandle = effects->CreateEffect(this->objects[i].data.impactEffect, &this->objects[i].position, NULL);
 								this->objects[i].state = 4;
 							} else {
 								if (this->objects[i].data.trailEffect != -1) {
@@ -309,7 +309,7 @@ void CShards::Exec1Default() {
 			break;
 		}
 		this->objects[i].regionVisible = 0;
-		this->objects[i].inView_MAYBE = 0;
+		this->objects[i].inView = 0;
 	}
 }
 
@@ -347,7 +347,7 @@ void CShards::DrawListDefault(unsigned phase) {
 				StoreMatrix(this->objects[i].matrix);
 				this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-					this->objects[i].inView_MAYBE = 1;
+					this->objects[i].inView = 1;
 				}
 				PopMatrix();
 				this->m_fZ = this->objects[i].depth;
@@ -359,7 +359,7 @@ void CShards::DrawListDefault(unsigned phase) {
 				ScaleCoord(this->objects[i].scale);
 				this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 				if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-					this->objects[i].inView_MAYBE = 1;
+					this->objects[i].inView = 1;
 					if (this->objects[i].model != NULL) {
 						this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
 						if (this->objects[i].visibility == 1) {
@@ -393,7 +393,7 @@ inline void CShards::Exec1Event() {
 
 inline void CShards::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

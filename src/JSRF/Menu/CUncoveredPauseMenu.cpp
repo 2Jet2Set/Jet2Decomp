@@ -66,7 +66,7 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	CMissionOverlay * child;
 	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
-	g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION_MAYBE, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19C, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19D, 0);
 	child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
@@ -82,9 +82,9 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	this->anims[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x29);
 	this->anims[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2A);
 	this->anims[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2B);
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	if (this->sprites[0] != NULL) {
 		this->sprites[0]->flags &= ~1;
 		this->sprites[0]->flags |= 1;
@@ -157,7 +157,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	g_pMGameGLInterface->SetDepthBias(-24.9f);
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
-	light = *g_lightStack.ptrIntoArray1;
+	light = *g_lightStack.currentPart;
 	light.lightDirection1.x = 0.0f;
 	light.lightDirection1.y = 0.0f;
 	light.lightDirection1.z = 1.0f;
@@ -224,7 +224,7 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 	for (i = 0; i < 4; i++) {
 		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && !g_inputs[i].connected) {
 			showReconnectNAndStartMessage2(i);
-			g_activeController_MAYBE = i;
+			g_activeController = i;
 			this->state = 7;
 			return TRUE;
 		}
@@ -241,7 +241,7 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 		return;
 	}
 	if (this->selection == 0) {
-		g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION_MAYBE, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 1);
 		this->state = 5;
 	} else if (this->selection == 2) {
 		g_lpActMan->SetGlobal((eGLOBAL)0x19C, 1);
@@ -306,24 +306,24 @@ void CUncoveredPauseMenu::SelectNext() {
 // Input from the active controller (mode 0). Up and down only run their
 // repeat timers; left and right change the selection.
 void CUncoveredPauseMenu::ReadInput() {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & 4) {
 		this->ConfirmSelection();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & 1) {
 		this->ConfirmSelection();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & 8) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & 2) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->timers[0].count = 0;
 			if (--this->timers[0].delay < 10) {
@@ -334,7 +334,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[0].count = 0;
 		this->timers[0].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY <= -0.5f) {
+	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->timers[4].count == -1) {
 			this->timers[4].count = 0;
 		} else if (++this->timers[4].count > this->timers[4].delay) {
@@ -348,7 +348,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->timers[1].count = 0;
 			if (--this->timers[1].delay < 10) {
@@ -359,7 +359,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[1].count = 0;
 		this->timers[1].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY >= 0.5f) {
+	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->timers[5].count == -1) {
 			this->timers[5].count = 0;
 		} else if (++this->timers[5].count > this->timers[5].delay) {
@@ -373,10 +373,10 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		this->SelectPrevious();
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->SelectPrevious();
 			this->timers[3].count = 0;
@@ -388,7 +388,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[3].count = 0;
 		this->timers[3].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+	if (g_activeControllerInput.lStickX <= -0.5f) {
 		if (this->timers[7].count == -1) {
 			this->timers[7].count = 0;
 			this->SelectPrevious();
@@ -404,10 +404,10 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		this->SelectNext();
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->SelectNext();
 			this->timers[2].count = 0;
@@ -419,7 +419,7 @@ void CUncoveredPauseMenu::ReadInput() {
 		this->timers[2].count = 0;
 		this->timers[2].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+	if (g_activeControllerInput.lStickX >= 0.5f) {
 		if (this->timers[6].count == -1) {
 			this->timers[6].count = 0;
 			this->SelectNext();

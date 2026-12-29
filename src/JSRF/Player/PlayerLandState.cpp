@@ -35,9 +35,9 @@ int CPlayer::MoveWallRide(int * out) {
 	SetTranslateTransformedCoord(&this->stagePushX);
 	RotateY(this->angleY);
 	RotateX(-this->savedPitch);
-	TransformVertex(&body.x, &this->somePlayerFile1[22].x);
+	TransformVertex(&body.x, &this->probePoints[22].x);
 	SetTranslateTransformed(0.0f, 0.0f, this->speedForwards);
-	TransformVertex(&next.x, &this->somePlayerFile1[22].x);
+	TransformVertex(&next.x, &this->probePoints[22].x);
 	PopMatrix();
 	this->triangleMove.x = 0.0f;
 	this->triangleMove.y = 0.0f;
@@ -52,7 +52,7 @@ int CPlayer::MoveWallRide(int * out) {
 		SetTranslateTransformedCoord(&pos.x);
 		RotateY(this->angleY);
 		RotateX(-this->savedPitch);
-		SetTranslateTransformedCoord(&this->somePlayerFile1[22].x);
+		SetTranslateTransformedCoord(&this->probePoints[22].x);
 		TransformVertex(&ray[0].x, NULL);
 		side[0] = this->stats->move[this->invincible].wallProbe[0];
 		side[1] = 0.0f;
@@ -93,11 +93,11 @@ int CPlayer::MoveWallRide(int * out) {
 			SetTranslateTransformedCoord(&pos.x);
 			RotateY(heading);
 			RotateX(-this->savedPitch);
-			TransformVertex(&points[0].x, &this->somePlayerFile1[23].x);
-			TransformVertex(&points[1].x, &this->somePlayerFile1[24].x);
-			TransformVertex(&points[2].x, &this->somePlayerFile1[25].x);
-			TransformVertex(&points[3].x, &this->somePlayerFile1[26].x);
-			TransformVertex(&points[4].x, &this->somePlayerFile1[27].x);
+			TransformVertex(&points[0].x, &this->probePoints[23].x);
+			TransformVertex(&points[1].x, &this->probePoints[24].x);
+			TransformVertex(&points[2].x, &this->probePoints[25].x);
+			TransformVertex(&points[3].x, &this->probePoints[26].x);
+			TransformVertex(&points[4].x, &this->probePoints[27].x);
 			PopMatrix();
 			UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, 2.0f);
 			count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, 2.0f);
@@ -135,13 +135,13 @@ int CPlayer::MoveWallRide(int * out) {
 	SetTranslateTransformedCoord(&pos.x);
 	RotateY(this->angleY);
 	RotateX(-this->savedPitch);
-	SetTranslateTransformed(-this->somePlayerFile1[22].x, -this->somePlayerFile1[22].y, -this->somePlayerFile1[22].z);
+	SetTranslateTransformed(-this->probePoints[22].x, -this->probePoints[22].y, -this->probePoints[22].z);
 	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[23].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[24].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[25].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[26].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[27].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[23].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[24].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[25].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[26].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[27].x);
 	PopMatrix();
 	return result;
 }
@@ -154,7 +154,7 @@ int CPlayer::MoveWallRide(int * out) {
 // retained. Each of the two arms that start the step goes on to turn the step into the next position itself: the
 // compiler merges the two tails, and a merged tail has its independent instructions in the reverse of the order
 // they were written in. `ground` is also the push-out vector of PushOut (one slot in the original).
-int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
+int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	D3DVECTOR pos;
 	int result = 0;
 	D3DVECTOR ground;
@@ -172,7 +172,7 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 			PushIdentityMatrix();
 			SetTranslateTransformedCoord(&ground.x);
 			RotateY(this->wallHeading);
-			SetTranslateTransformed(0.0f, this->someSpeed, 0.0f);
+			SetTranslateTransformed(0.0f, this->verticalSpeed, 0.0f);
 			TransformVertex(&step.x, NULL);
 			PopMatrix();
 			PushIdentityMatrix();
@@ -180,7 +180,7 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 			RotateX(this->angleX);
 			RotateZ(this->angleZ);
 			RotateY(this->angleY);
-			TransformVertex(&next.x, &this->somePlayerFile1[8].x);
+			TransformVertex(&next.x, &this->probePoints[8].x);
 			PopMatrix();
 			onWall = TRUE;
 		} else {
@@ -193,7 +193,7 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 		SetTranslateTransformedCoord(&this->triangleOffset.x);
 		SetTranslateTransformedCoord(&this->stagePushX);
 		RotateY(this->wallHeading);
-		SetTranslateTransformed(0.0f, this->someSpeed, this->speedForwards);
+		SetTranslateTransformed(0.0f, this->verticalSpeed, this->speedForwards);
 		TransformVertex(&step.x, NULL);
 		PopMatrix();
 		PushIdentityMatrix();
@@ -201,7 +201,7 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 		RotateX(this->angleX);
 		RotateZ(this->angleZ);
 		RotateY(this->angleY);
-		TransformVertex(&next.x, &this->somePlayerFile1[8].x);
+		TransformVertex(&next.x, &this->probePoints[8].x);
 		PopMatrix();
 	}
 	this->triangleMove.x = 0.0f;
@@ -211,7 +211,7 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 	this->stagePushX = 0;
 	this->stagePushY = 0;
 	this->stagePushZ = 0;
-	if (this->wallQueryOn == 0 && this->someSpeed > 0.0f) {
+	if (this->wallQueryOn == 0 && this->verticalSpeed > 0.0f) {
 		if (this->FindWall(&step, &this->position)) {
 			this->wallQueryOn = 1;
 		}
@@ -222,8 +222,8 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 		}
 	}
 	pos = next;
-	if (this->skipRailSearch_MAYBE == 0) {
-		if (this->FindRail(&pos, &this->bodyPoint5, railMode_MAYBE) || this->FindRail(&pos, &this->bodyPoint6, railMode_MAYBE) || this->FindRail(&step, &this->position, railMode_MAYBE)) {
+	if (this->skipRailSearch == 0) {
+		if (this->FindRail(&pos, &this->bodyPoint5, wantsHandplant) || this->FindRail(&pos, &this->bodyPoint6, wantsHandplant) || this->FindRail(&step, &this->position, wantsHandplant)) {
 			return 2;
 		}
 	}
@@ -233,12 +233,12 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 		RotateX(this->angleX);
 		RotateZ(this->angleZ);
 		RotateY(this->angleY);
-		SetTranslateTransformed(-this->somePlayerFile1[8].x, -this->somePlayerFile1[8].y, -this->somePlayerFile1[8].z);
-		TransformVertex(&points[0].x, &this->somePlayerFile1[9].x);
-		TransformVertex(&points[1].x, &this->somePlayerFile1[10].x);
-		TransformVertex(&points[2].x, &this->somePlayerFile1[11].x);
-		TransformVertex(&points[3].x, &this->somePlayerFile1[12].x);
-		TransformVertex(&points[4].x, &this->somePlayerFile1[13].x);
+		SetTranslateTransformed(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
+		TransformVertex(&points[0].x, &this->probePoints[9].x);
+		TransformVertex(&points[1].x, &this->probePoints[10].x);
+		TransformVertex(&points[2].x, &this->probePoints[11].x);
+		TransformVertex(&points[3].x, &this->probePoints[12].x);
+		TransformVertex(&points[4].x, &this->probePoints[13].x);
 		PopMatrix();
 		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
 		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
@@ -274,17 +274,17 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
-	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset_MAYBE.x);
-	SetTranslateTransformed(-this->somePlayerFile1[8].x, -this->somePlayerFile1[8].y, -this->somePlayerFile1[8].z);
+	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset.x);
+	SetTranslateTransformed(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
 	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[9].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[10].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[11].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[12].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[13].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[9].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[10].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[11].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[12].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[13].x);
 	PopMatrix();
-	this->grindMaskFlag_MAYBE = 0;
-	this->stageMaskFlag_MAYBE = 0;
+	this->railFrontOnly = 0;
+	this->ignoreHalfpipe = 0;
 	return result;
 }
 
@@ -294,10 +294,10 @@ int CPlayer::MovePipeAir(int * heading, int railMode_MAYBE) {
 // Address: 0x00091380
 // Status: matching
 int CPlayer::FindPriorityContact(int * animation, int * speed) {
-	if (MoveStateInSomeRange()) {
+	if (IsTalkWaitOrTurn()) {
 		return 0;
 	}
-	if (HasControllerInRange()) {
+	if (IsPadPlayerAutoskating()) {
 		return 0;
 	}
 	this->contactController = -1;
@@ -310,57 +310,57 @@ int CPlayer::FindPriorityContact(int * animation, int * speed) {
 			}
 			switch (kind) {
 			case 0:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 1: return 0;
 				}
-				switch (c->otherVariant_MAYBE) {
+				switch (c->otherCondition) {
 				case 0:
 				case 2:
 				case 3:
-					return TakeStageContact(animation, (float *)speed, 0.5f);
+					return TakePlayerContact(animation, (float *)speed, 0.5f);
 				case 1:
-					TakeStageContact(animation, (float *)speed, 1.0f);
+					TakePlayerContact(animation, (float *)speed, 1.0f);
 					return 0;
 				default:
 					return 0;
 				}
 			case 1:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 1: case 3: return 0;
 				}
 				return FindDeepestContactType1(animation, (float *)speed);
 			case 4:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
 				return FindDeepestContactType4(animation, (float *)speed);
 			case 5:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
 				return FindDeepestContactType5(animation, (float *)speed);
 			case 9:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
 				return FindDeepestContactType9(animation, (float *)speed);
 			case 6:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
 				return FindDeepestContactType6(animation, (float *)speed);
 			case 7:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
 				return FindDeepestContactType7(animation, (float *)speed);
 			case 8:
-				switch (c->selfVariant_MAYBE) {
+				switch (c->selfCondition) {
 				case 0: break;
 				case 1: case 2: return 0;
 				}
@@ -414,7 +414,7 @@ void CPlayer::GroundTurn3(int direction) {
 // Address: 0x00091640
 // Status: matching
 void CPlayer::GroundCoast() {
-	if (this->contactFlag_MAYBE) {
+	if (this->hitAnimationOver) {
 		if (!this->tiredTimer) {
 			NextState(1);
 		}
@@ -424,7 +424,7 @@ void CPlayer::GroundCoast() {
 		} else if (!this->tiredTimer) {
 			NextState(1);
 		} else {
-			this->contactFlag_MAYBE = 1;
+			this->hitAnimationOver = 1;
 			this->requestedAnimation = 1;
 		}
 	} else if (IsOnHalfpipe()) {
@@ -441,7 +441,7 @@ void CPlayer::GroundCoast() {
 // Address: 0x00091720
 // Status: matching
 void CPlayer::GroundStop() {
-	if (this->contactFlag_MAYBE) {
+	if (this->hitAnimationOver) {
 		if (!this->tiredTimer) {
 			NextState(1);
 		}
@@ -451,7 +451,7 @@ void CPlayer::GroundStop() {
 		} else if (!this->tiredTimer) {
 			NextState(1);
 		} else {
-			this->contactFlag_MAYBE = 1;
+			this->hitAnimationOver = 1;
 			this->requestedAnimation = 1;
 		}
 	} else if (IsOnHalfpipe()) {
@@ -468,7 +468,7 @@ void CPlayer::GroundStop() {
 
 // Address: 0x00091810
 // Status: matching
-void CPlayer::UpdateQueryFrame() {
+void CPlayer::UpdateAirHitFrame() {
 	AddStageQuery();
 	SetupSphereQuery();
 	PlaceBackTag();
@@ -517,10 +517,10 @@ void CPlayer::AirTurn3(int direction) {
 // Address: 0x000918F0
 // Status: matching
 void CPlayer::ApplyFallStep() {
-	this->someSpeed -= this->fallStep;
+	this->verticalSpeed -= this->fallStep;
 	float limit = -this->stats->fallLimit;
-	if (this->someSpeed < limit) {
-		this->someSpeed = limit;
+	if (this->verticalSpeed < limit) {
+		this->verticalSpeed = limit;
 	}
 }
 
@@ -529,8 +529,8 @@ void CPlayer::ApplyFallStep() {
 void CPlayer::EnterLightHit() {
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
-	this->requestedAnimation = HasStateFlag100_MAYBE() ? 0x98 : 0x9B;
+	this->hitAnimationOver = 0;
+	this->requestedAnimation = IsFallingBackward() ? 0x98 : 0x9B;
 }
 
 // The fall and the rise of the jump are triangular (see PlayerAirState:
@@ -544,7 +544,7 @@ void CPlayer::SetJumpSteps(float distance, UINT riseFrames, UINT fallFrames) {
 		rise += i + 1;
 	}
 	this->riseStep = distance / rise;
-	this->someSpeed = riseFrames * this->riseStep;
+	this->verticalSpeed = riseFrames * this->riseStep;
 	UINT fall = 0;
 	for (UINT j = 0; j < fallFrames; j++) {
 		fall += j + 1;
@@ -560,7 +560,7 @@ void CPlayer::SetFallStep(float distance, UINT fallFrames) {
 		fall += i + 1;
 	}
 	this->fallStep = distance / fall;
-	this->someSpeed = 0.0f;
+	this->verticalSpeed = 0.0f;
 }
 
 // Address: 0x00091A60
@@ -572,7 +572,7 @@ void CPlayer::SetPitchFromSlope() {
 	int contact = this->slopeAngle;
 	this->angleX = 0;
 	this->angleZ = 0;
-	if (this->groundObjectHeld_MAYBE != 0) {
+	if (this->groundObjectHeld != 0) {
 		if (contact <= 0) {
 			if (this->speedForwards < 0.0f) {
 				this->pitch = 0;
@@ -620,11 +620,11 @@ void CPlayer::UpdateDrown() {
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
-		state->playerMember->startPosMaybe.x = this->deathWarpPosition.x;
-		state->playerMember->startPosMaybe.y = this->deathWarpPosition.y;
-		state->playerMember->startPosMaybe.z = this->deathWarpPosition.z;
+		state->playerMember->startPosition.x = this->deathWarpPosition.x;
+		state->playerMember->startPosition.y = this->deathWarpPosition.y;
+		state->playerMember->startPosition.z = this->deathWarpPosition.z;
 		state->playerMember->startAngleX = this->deathWarpAngleX;
-		state->playerMember->startAngleMaybe = this->deathWarpAngleY;
+		state->playerMember->startAngleY = this->deathWarpAngleY;
 		state->playerMember->startAngleZ = this->deathWarpAngleZ;
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
@@ -633,9 +633,9 @@ void CPlayer::UpdateDrown() {
 		this->cameraMode = 3;
 		this->requestedAnimation = 0x9E;
 		this->movementState = 0xC;
-		SetCameraFade_MAYBE(0, 1.0f / 60.0f);
+		SetCameraFade(0, 1.0f / 60.0f);
 		StopLoopSound();
-		dealDamage_MAYBE(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, 0, 0);
 	}
 }
 
@@ -660,11 +660,11 @@ void CPlayer::UpdatePitRespawn() {
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
-		state->playerMember->startPosMaybe.x = this->startPosition.x;
-		state->playerMember->startPosMaybe.y = this->startPosition.y;
-		state->playerMember->startPosMaybe.z = this->startPosition.z;
+		state->playerMember->startPosition.x = this->startPosition.x;
+		state->playerMember->startPosition.y = this->startPosition.y;
+		state->playerMember->startPosition.z = this->startPosition.z;
 		state->playerMember->startAngleX = this->startAngles[0];
-		state->playerMember->startAngleMaybe = this->startAngles[1];
+		state->playerMember->startAngleY = this->startAngles[1];
 		state->playerMember->startAngleZ = this->startAngles[2];
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
@@ -673,9 +673,9 @@ void CPlayer::UpdatePitRespawn() {
 		this->cameraMode = 3;
 		this->requestedAnimation = 0x9F;
 		this->movementState = 0xE;
-		SetCameraFade_MAYBE(0, 1.0f / 60.0f);
+		SetCameraFade(0, 1.0f / 60.0f);
 		StopLoopSound();
-		dealDamage_MAYBE(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, 0, 0);
 	}
 }
 
@@ -690,11 +690,11 @@ void CPlayer::UpdatePit() {
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
-		state->playerMember->startPosMaybe.x = this->deathWarpPosition.x;
-		state->playerMember->startPosMaybe.y = this->deathWarpPosition.y;
-		state->playerMember->startPosMaybe.z = this->deathWarpPosition.z;
+		state->playerMember->startPosition.x = this->deathWarpPosition.x;
+		state->playerMember->startPosition.y = this->deathWarpPosition.y;
+		state->playerMember->startPosition.z = this->deathWarpPosition.z;
 		state->playerMember->startAngleX = this->deathWarpAngleX;
-		state->playerMember->startAngleMaybe = this->deathWarpAngleY;
+		state->playerMember->startAngleY = this->deathWarpAngleY;
 		state->playerMember->startAngleZ = this->deathWarpAngleZ;
 		ResetAtStart(state->playerMember, this->willPlayVictoryDance);
 		if (this->racePathMember != NULL) {
@@ -703,9 +703,9 @@ void CPlayer::UpdatePit() {
 		this->cameraMode = 3;
 		this->requestedAnimation = 0x9F;
 		this->movementState = 0x10;
-		SetCameraFade_MAYBE(0, 1.0f / 60.0f);
+		SetCameraFade(0, 1.0f / 60.0f);
 		StopLoopSound();
-		dealDamage_MAYBE(this->stats->damageStageFall, -1, 0, 0);
+		DealDamage(this->stats->damageStageFall, -1, 0, 0);
 	}
 }
 
@@ -713,12 +713,12 @@ void CPlayer::UpdatePit() {
 // Status: matching
 int CPlayer::ReverseLightHit() {
 	this->cameraMode = 3;
-	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor_MAYBE;
-	this->skipRailSearch_MAYBE = 1;
+	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
+	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
 	ApplyDeceleration();
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = IsOnHalfpipe() ? 0x95 : 0x91;
 	return 1;
 }
@@ -727,14 +727,14 @@ int CPlayer::ReverseLightHit() {
 // Status: matching
 int CPlayer::ReverseHitDamaged() {
 	this->cameraMode = 3;
-	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor_MAYBE;
-	this->skipRailSearch_MAYBE = 1;
+	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
+	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
 	ApplyDeceleration();
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x95;
-	dealDamage_MAYBE(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
 	return 1;
 }
 
@@ -743,14 +743,14 @@ int CPlayer::ReverseHitDamaged() {
 int CPlayer::ReverseHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.3f;
 	this->cameraMode = 3;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor_MAYBE);
-	this->skipRailSearch_MAYBE = 1;
+	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->skipRailSearch = 1;
 	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	dealDamage_MAYBE(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
 	return 1;
 }
 
@@ -759,14 +759,14 @@ int CPlayer::ReverseHeavyHit() {
 int CPlayer::ReverseHalfHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.5f;
 	this->cameraMode = 3;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor_MAYBE);
-	this->skipRailSearch_MAYBE = 1;
+	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->skipRailSearch = 1;
 	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
 	this->requestedAnimation = 0x96;
-	dealDamage_MAYBE(this->stats->damageHardLanding, 2, 2, 1);
+	DealDamage(this->stats->damageHardLanding, 2, 2, 1);
 	return 1;
 }
 
@@ -776,7 +776,7 @@ int CPlayer::StartBackwardJump() {
 	this->cameraMode = 3;
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->triangleOffset = this->triangleMove;
@@ -792,9 +792,9 @@ int CPlayer::StartBackwardJump() {
 int CPlayer::ReverseLightHitAnim95() {
 	this->cameraMode = 3;
 	this->deceleration = this->speedForwards / this->params->decelDivisor;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x95;
 	this->speedForwards = this->speedForwards * -1.0f;
 	return 1;
@@ -805,9 +805,9 @@ int CPlayer::ReverseLightHitAnim95() {
 int CPlayer::ReverseLightHitAnim91() {
 	this->cameraMode = 3;
 	this->deceleration = this->speedForwards / this->params->decelDivisor;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x91;
 	this->speedForwards = this->speedForwards * -1.0f;
 	return 1;
@@ -819,7 +819,7 @@ int CPlayer::StartForwardJump() {
 	this->cameraMode = 3;
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->triangleOffset = this->triangleMove;
@@ -835,9 +835,9 @@ int CPlayer::StartForwardJump() {
 int CPlayer::LightHitBrakeAnim94() {
 	this->cameraMode = 3;
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x94;
 	return 1;
 }
@@ -847,20 +847,20 @@ int CPlayer::LightHitBrakeAnim94() {
 int CPlayer::LightHitBrakeAnim92() {
 	this->cameraMode = 3;
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x92;
 	return 1;
 }
 
 // Address: 0x000923A0
 // Status: matching
-int CPlayer::StartBackwardJumpPlain_MAYBE() {
+int CPlayer::StartBackwardJumpPlain() {
 	this->cameraMode = 3;
 	this->speedForwards = -0.92592591f;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
@@ -875,7 +875,7 @@ int CPlayer::FallSlowedAnim95() {
 	this->speedForwards = this->speedForwards * 0.3f;
 	this->cameraMode = 3;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
@@ -886,11 +886,11 @@ int CPlayer::FallSlowedAnim95() {
 
 // Address: 0x00092490
 // Status: matching
-int CPlayer::StartForwardJumpPlain_MAYBE() {
+int CPlayer::StartForwardJumpPlain() {
 	this->cameraMode = 3;
 	this->speedForwards = 0.92592591f;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetJumpSteps(this->stats->landDistance, this->stats->landFrames >> 1, this->stats->landFrames >> 1);
 	this->pitch = 0;
 	this->movementState = 10;
@@ -904,7 +904,7 @@ int CPlayer::FallSlowedAnim99() {
 	this->speedForwards = this->speedForwards * 0.3f;
 	this->cameraMode = 3;
 	this->deceleration = 0.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	SetFallStep(this->stats->landDistance, this->stats->landFrames >> 1);
 	SetPitchFromSlope();
 	this->pitch = 0;
@@ -919,13 +919,13 @@ int CPlayer::FallSlowedAnim99() {
 int CPlayer::Drown() {
 	this->cameraMode = 11;
 	this->respawnTimer = 60;
-	playDrownSound_MAYBE();
+	PlayDrownSound();
 	CEffectManager * mission = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (mission != NULL) {
 		mission->CreateEffect(0x18, &this->deathWarpHit, NULL);
 	}
 	this->requestedAnimation = 0x9D;
-	SetCameraFade_MAYBE(0xFF000000, 1.0f / 60.0f);
+	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	float x = this->deathWarpHit.x;
 	this->position.x = x;
 	float z = this->deathWarpHit.z;
@@ -948,7 +948,7 @@ int CPlayer::EnterPitRespawn() {
 	this->cameraMode = 11;
 	this->respawnTimer = 60;
 	this->requestedAnimation = 0x80;
-	SetCameraFade_MAYBE(0xFF000000, 1.0f / 60.0f);
+	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	this->respawnStepX = this->position.x - this->lastPosition.x;
 	this->movementState = 13;
 	this->respawnStepY = this->position.y - this->lastPosition.y;
@@ -967,7 +967,7 @@ int CPlayer::PitFall() {
 	this->cameraMode = 11;
 	this->respawnTimer = 60;
 	this->requestedAnimation = 0x80;
-	SetCameraFade_MAYBE(0xFF000000, 1.0f / 60.0f);
+	SetCameraFade(0xFF000000, 1.0f / 60.0f);
 	this->respawnStepX = this->position.x - this->lastPosition.x;
 	this->movementState = 15;
 	this->respawnStepY = this->position.y - this->lastPosition.y;
@@ -1039,20 +1039,20 @@ void CPlayer::EnterHeavyHit() {
 	SetPitchFromSlope();
 	this->pitch = 0;
 	this->movementState = 10;
-	this->requestedAnimation = HasStateFlag100_MAYBE() ? 0x97 : 0x9A;
+	this->requestedAnimation = IsFallingBackward() ? 0x97 : 0x9A;
 }
 
 // Address: 0x00092A00
 // Status: matching
 int CPlayer::DamageThrowsBall() {
 	this->cameraMode = 3;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor_MAYBE);
-	this->skipRailSearch_MAYBE = 1;
+	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->skipRailSearch = 1;
 	ApplyDeceleration();
 	this->movementState = 9;
-	this->contactFlag_MAYBE = 0;
+	this->hitAnimationOver = 0;
 	this->requestedAnimation = 0x81;
-	dealDamage_MAYBE(this->stats->damageFall, 3, 2, 1);
+	DealDamage(this->stats->damageFall, 3, 2, 1);
 	ThrowHeldBall();
 	return 1;
 }
@@ -1158,8 +1158,8 @@ int CPlayer::ResetBoost(int animation, int hitSpeed) {
 
 // Address: 0x00092E70
 // Status: matching
-void CPlayer::GrindTimedContact_MAYBE(int animation, int hitSpeed) {
-	(this->*g_grindTimedHandlers[animation])();
+void CPlayer::GrindRammedContact(int animation, int hitSpeed) {
+	(this->*g_grindRammedHandlers[animation])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 }
 
@@ -1189,7 +1189,7 @@ void CPlayer::EnterDrop() {
 	this->dropFrames = this->stats->dropTime * 60.0f;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
-	this->dropFade_MAYBE = 1.0f;
+	this->dropFade = 1.0f;
 	this->invulnerableTimer = this->params->invulnerableTime;
 	this->requestedAnimation = 0xA6;
 }
@@ -1204,26 +1204,26 @@ int CPlayer::ResetBoostToFlatSkate(int animation, int hitSpeed) {
 
 // Address: 0x00092F90
 // Status: matching
-void CPlayer::GroundTimedContact_MAYBE(int animation, int hitSpeed) {
+void CPlayer::GroundRammedContact(int animation, int hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	(this->*g_groundTimedHandlers[animation])();
+	(this->*g_groundRammedHandlers[animation])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 }
 
 // Address: 0x00092FC0
 // Status: matching
-void CPlayer::AirTimedContact_MAYBE(int animation, int hitSpeed) {
+void CPlayer::AirRammedContact(int animation, int hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	(this->*g_airTimedHandlers[animation])();
+	(this->*g_airRammedHandlers[animation])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 }
 
 // Address: 0x0020DADC
 UINT g_contactTypeOrder[8] = { 6, 9, 7, 5, 4, 8, 0, 1 };
 
-extern int vsItems_MAYBE[8];
+extern int g_vsItems[8];
 // Address: 0x0020DAFC
-int vsItems_MAYBE[8] = { 1, 2, 3, 4, 6, 7, 8, 9 };
+int g_vsItems[8] = { 1, 2, 3, 4, 6, 7, 8, 9 };
 
 
 // Address: 0x0020DB1C
@@ -1405,13 +1405,13 @@ PlayerIntMethod g_resultNotFastHardHandlers[12] = { &CPlayer::PassBallBackJumpPl
 PlayerIntMethod g_resultNotFastSoftHandlers[12] = { &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::RamStart, &CPlayer::RamStart, &CPlayer::RamStart, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E05C
-PlayerIntMethod g_grindTimedHandlers[12] = { &CPlayer::TiredBackJumpPlain, &CPlayer::TiredBackJumpPlain, &CPlayer::TiredBackJumpPlain, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired };
+PlayerIntMethod g_grindRammedHandlers[12] = { &CPlayer::TiredBackJumpPlain, &CPlayer::TiredBackJumpPlain, &CPlayer::TiredBackJumpPlain, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired, &CPlayer::ResetRamTired };
 
 // Address: 0x0020E08C
 PlayerIntMethod g_miscContactHandlers[12] = { &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::ReverseLightHitAnim95, &CPlayer::ReverseLightHitAnim91, &CPlayer::ReverseLightHitAnim91, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::LightHitBrakeAnim94, &CPlayer::LightHitBrakeAnim92, &CPlayer::LightHitBrakeAnim92 };
 
 // Address: 0x0020E0BC
-PlayerIntMethod g_damageMisc1Handlers[12] = { &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::FallSlowedAnim95, &CPlayer::FallSlowedAnim95, &CPlayer::FallSlowedAnim95, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::FallSlowedAnim99, &CPlayer::FallSlowedAnim99, &CPlayer::FallSlowedAnim99 };
+PlayerIntMethod g_airMiscHandlers[12] = { &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::FallSlowedAnim95, &CPlayer::FallSlowedAnim95, &CPlayer::FallSlowedAnim95, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::FallSlowedAnim99, &CPlayer::FallSlowedAnim99, &CPlayer::FallSlowedAnim99 };
 
 // Address: 0x0020E0EC
 PlayerIntMethod g_gunContactHandlers[12] = { &CPlayer::GunHitRandomA4A5, &CPlayer::GunHitA4, &CPlayer::GunHitA5, &CPlayer::GunHitRandomA4A5, &CPlayer::GunHitA4, &CPlayer::GunHitA5, &CPlayer::GunHitRandomA4A5, &CPlayer::GunHitA4, &CPlayer::GunHitA5, &CPlayer::GunHitRandomA4A5, &CPlayer::GunHitA4, &CPlayer::GunHitA5 };
@@ -1423,13 +1423,13 @@ PlayerIntMethod g_airGunContactHandlers[12] = { &CPlayer::GunHitRandomA1A2, &CPl
 PlayerIntMethod g_explosionContactHandlers[12] = { &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump };
 
 // Address: 0x0020E17C
-PlayerIntMethod g_damageExplosionHandlers[12] = { &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE };
+PlayerIntMethod g_airExplosionHandlers[12] = { &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain };
 
 // Address: 0x0020E1AC
-PlayerIntMethod g_slowCopMidCopyHandlers_MAYBE[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedSlowCopMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E1DC
-PlayerIntMethod g_slowCopSoftHeadHandlers_MAYBE[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedSlowCopSoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E20C
 PlayerIntMethod g_slowCopMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA3, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
@@ -1438,36 +1438,36 @@ PlayerIntMethod g_slowCopMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &C
 PlayerIntMethod g_slowCopSoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitA4, &CPlayer::HalfSpeedHitA4, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E26C
-PlayerIntMethod g_damageCopMidCopyHandlers_MAYBE[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedAirCopMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E29C
-PlayerIntMethod g_damageCopSoftHeadHandlers_MAYBE[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedAirCopSoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E2CC
-PlayerIntMethod g_damageCopMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airCopMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E2FC
-PlayerIntMethod g_damageCopSoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airCopSoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::StopHitAir, &CPlayer::HitA1Drop, &CPlayer::HitA2Drop, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
 
 // Address: 0x0020E32C
 PlayerIntMethod g_fenceContactHandlers[12] = { &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartBackwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump, &CPlayer::StartForwardJump };
 
 // Address: 0x0020E35C
-PlayerIntMethod g_damageMisc2Handlers[12] = { &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartBackwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE, &CPlayer::StartForwardJumpPlain_MAYBE };
+PlayerIntMethod g_airFenceHandlers[12] = { &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartBackwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain, &CPlayer::StartForwardJumpPlain };
 
 // Address: 0x0020E38C
-PlayerIntMethod g_groundTimedHandlers[12] = { &CPlayer::TurnTiredBackJump, &CPlayer::TurnTiredBackJump, &CPlayer::TurnTiredBackJump, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3 };
+PlayerIntMethod g_groundRammedHandlers[12] = { &CPlayer::TurnTiredBackJump, &CPlayer::TurnTiredBackJump, &CPlayer::TurnTiredBackJump, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3, &CPlayer::TiredRamHitA3 };
 
 // Address: 0x0020E3BC
-PlayerIntMethod g_airTimedHandlers[12] = { &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94 };
+PlayerIntMethod g_airRammedHandlers[12] = { &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TurnTiredBackJumpPlain, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94, &CPlayer::TiredRamHitA94 };
 
 // Address: 0x0020E3EC
-PlayerIntMethod g_skateContactHandlersCopy_MAYBE[12] = { 0, (PlayerIntMethod)&CPlayer::DispatchDamage, (PlayerIntMethod)&CPlayer::SlowCopContact, (PlayerIntMethod)&CPlayer::SlowCopContact, (PlayerIntMethod)&CPlayer::MiscContact, (PlayerIntMethod)&CPlayer::FenceContact, (PlayerIntMethod)&CPlayer::ExplosionContact, (PlayerIntMethod)&CPlayer::damageFire, (PlayerIntMethod)&CPlayer::GunContact, (PlayerIntMethod)&CPlayer::ResetBoostToFlatSkate, (PlayerIntMethod)&CPlayer::GroundTimedContact_MAYBE, (PlayerIntMethod)&CPlayer::MiscContact };
+PlayerIntMethod g_unusedSkateContactHandlers[12] = { 0, (PlayerIntMethod)&CPlayer::DispatchDamage, (PlayerIntMethod)&CPlayer::SlowCopContact, (PlayerIntMethod)&CPlayer::SlowCopContact, (PlayerIntMethod)&CPlayer::MiscContact, (PlayerIntMethod)&CPlayer::FenceContact, (PlayerIntMethod)&CPlayer::ExplosionContact, (PlayerIntMethod)&CPlayer::FireContact, (PlayerIntMethod)&CPlayer::GunContact, (PlayerIntMethod)&CPlayer::ResetBoostToFlatSkate, (PlayerIntMethod)&CPlayer::GroundRammedContact, (PlayerIntMethod)&CPlayer::MiscContact };
 
 // Address: 0x00257BF8
 // Layout: stand-in (12 bytes of the original's .bss that no code reads, ahead of the contact tables; they are
 // not CEndingPictures's, but whose of the objects linked from there to here they are is not known)
-DWORD g_landSpare_MAYBE[3] = { 0 };
+DWORD g_unusedLandWords[3] = { 0 };
 
 // Address: 0x00257C04
 PlayerContactMethod g_groundContactMethods[12] = { 0 };

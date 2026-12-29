@@ -2,7 +2,7 @@
 Object 0x000C7240-0x000CBCCF (this file holds the first part, up to
 0x000C941F): the class CPathEnemy (vtable 0x001CE1C8, 77 slots), an enemy
 of the mission that walks along the path and picks the player up. It derives
-from CActBase and from the path node CPathNode (vtable 0x001CE1B8) at
+from CActBase and from the path node CMissionMember (vtable 0x001CE1B8) at
 offset 0x44; its second vtable 0x001CE1C0 (slots 0x000C6090, 0x000C9EB0) is
 the node's, stored over 0x001CE1B8 by the constructor.
 
@@ -18,7 +18,7 @@ destructor of its own in this file: 0x000C87B0 is the compiler's.
 #include "../Core/KeyframeAnimation.hpp"
 
 // Address: 0x002162F8
-// The animation that Counterpart_MAYBE switches to, by the index of the current one in the file
+// The animation that PlayTagged switches to, by the index of the current one in the file
 static int g_animationCounterparts[0x28] = { 0, 1, 32, 32, 32, 32, 32, 32, 32, 32, 0, 0, 1, 1, 32, 32, 32, 32, 32, 32, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 32, 1, 1, 1, 1, 32, 32, 32 };
 
 // Address: 0x000C9420
@@ -247,7 +247,7 @@ void CPathEnemy::FaceTarget() {
 	int * angles = &this->angles.x;
 	this->prevHeading = angles[1];
 	if (!(this->flags & 2)) {
-		CFlock * mission = this->walker->owner;
+		CMissionObject * mission = this->walker->owner;
 		if (!(mission->flags & 2)) {
 			*angles = g_missionGeometry->MoveAngleTowards(*angles, mission->angles.x, this->walker->params->turnStep);
 			angles[1] = g_missionGeometry->MoveAngleTowards(angles[1], this->walker->owner->angles.y, this->walker->params->turnStep);
@@ -286,14 +286,14 @@ void CPathEnemy::ApproachSpeed(float targetSpeed) {
 // dereference); the calls use a local, which keeps the owner in esi across them.
 // The offsets from the node (this is the node at 0x44 in the original) come out
 // the same as the plain method's.
-void CPathEnemy::RemoveFromPath() {
-	CFlockState_MAYBE * machine = (CFlockState_MAYBE *)this->walker->owner->flockState_MAYBE;
+void CPathEnemy::RemoveFromOwner() {
+	CSquadAttack * machine = (CSquadAttack *)this->walker->owner->attack;
 	if (machine->current == this) {
 		machine->current = this->next;
 	}
-	CPathNode::RemoveFromPath();
+	CMissionMember::RemoveFromOwner();
 	if ((this->owner->flags & 0x2000) && this->owner != NULL) {
-		CFlock * owner = this->owner;
+		CMissionObject * owner = this->owner;
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
 	}
@@ -303,8 +303,8 @@ void CPathEnemy::RemoveFromPath() {
 // Address: 0x000C9F10
 // Status: matching
 // The randomized z stays on the FPU stack (a local) while x is computed.
-void CPathEnemy::AimAtWanderPoint() {
-	D3DVECTOR target = this->wanderCentre_MAYBE;
+void CPathEnemy::AimDive() {
+	D3DVECTOR target = this->aimPoint;
 	D3DVECTOR direction;
 	if (this->walker->owner->flags & 0x400) {
 		target.x = (g_missionPlayer->random->get() * 40.0f - 20.0f) + target.x;
@@ -434,11 +434,11 @@ float CPathEnemy::WalkPath() {
 	distance = FSqrt(distance);
 	CRouteWalker * walker = this->walker;
 	RouteWalkerParams * config = walker->params;
-	if (distance < config->followDistance_MAYBE) {
+	if (distance < config->followDistance) {
 		float speed = walker->owner->speed;
 		float * range = &this->arriveDistance;
 		if (distance < *range) {
-			*range = config->arriveDistanceNear_MAYBE;
+			*range = config->leaveDistance;
 			this->speed = speed;
 			distance = distance - 1.0f;
 			if (distance < 0.0f) {
@@ -449,7 +449,7 @@ float CPathEnemy::WalkPath() {
 			}
 			FlatDiff(&direction, &g_missionPlayer->playerPosition, &this->drawPosition);
 		} else {
-			*range = config->arriveDistance_MAYBE;
+			*range = config->arriveDistance;
 			if (speed < this->speed) {
 				this->speed = this->speed - walker->params->decelStep;
 				if (this->speed < 0.0f) {
@@ -460,20 +460,20 @@ float CPathEnemy::WalkPath() {
 			}
 		}
 	} else if (!(this->flags & 0x80)) {
-		this->arriveDistance = config->arriveDistance_MAYBE;
+		this->arriveDistance = config->arriveDistance;
 		float target;
 		if (walker->owner->flags & 2) {
 			target = walker->params->chaseSpeed;
 		} else {
 			target = walker->params->walkSpeed;
 		}
-		float faster = target + walker->params->chainBoost_MAYBE;
-		if (faster < distance - walker->params->holdDistance_MAYBE) {
+		float faster = target + walker->params->catchUpSpeed;
+		if (faster < distance - walker->params->placeDistance) {
 			target = faster;
 		}
 		this->ApproachSpeed(target);
 	}
-	if (distance < this->walker->params->holdDistance_MAYBE) {
+	if (distance < this->walker->params->placeDistance) {
 		this->flags |= 0x40;
 	}
 	Angles angles;
@@ -696,7 +696,7 @@ void CPathEnemy::UpdateAnimation() {
 
 // Address: 0x000CAD70
 // Status: matching
-void CPathEnemy::Stand_MAYBE() {
+void CPathEnemy::PlayStand() {
 	Motion * limit;
 	if (!(this->flags & 0x8000000) || (limit = this->file->entries[9]) == NULL) {
 		this->overlay = NULL;
@@ -737,7 +737,7 @@ void CPathEnemy::Stand_MAYBE() {
 // Status: matching
 // The scale of the last call is computed from blendWeight just stored (one load of
 // nearness, stored with fst), which lets VC7 merge the tails of the two calls.
-void CPathEnemy::Walk_MAYBE() {
+void CPathEnemy::PlayWalk() {
 	float closeness;
 	Motion * limit;
 	if (!(this->flags & 0x8000000) || (limit = this->file->entries[9]) == NULL) {
@@ -794,7 +794,7 @@ void CPathEnemy::Walk_MAYBE() {
 
 // Address: 0x000CB130
 // Status: matching
-void CPathEnemy::Hop_MAYBE() {
+void CPathEnemy::PlayDive() {
 	float ratio = (float)this->animation->frames / (float)this->walker->params->hopFrames;
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[18];
@@ -807,7 +807,7 @@ void CPathEnemy::Hop_MAYBE() {
 
 // Address: 0x000CB1A0
 // Status: matching
-void CPathEnemy::PlayOnce19() {
+void CPathEnemy::PlayDiveLanding() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[19];
 		this->frame = 0.0f;
@@ -821,7 +821,7 @@ void CPathEnemy::PlayOnce19() {
 
 // Address: 0x000CB200
 // Status: matching
-void CPathEnemy::PlayLoop21() {
+void CPathEnemy::PlayLieAfterDive() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[21];
 		this->frame = 0.0f;
@@ -833,7 +833,7 @@ void CPathEnemy::PlayLoop21() {
 
 // Address: 0x000CB250
 // Status: matching
-void CPathEnemy::PlayOnce20() {
+void CPathEnemy::PlayGetUpAfterDive() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[20];
 		this->frame = 0.0f;
@@ -845,7 +845,7 @@ void CPathEnemy::PlayOnce20() {
 
 // Address: 0x000CB2A0
 // Status: matching
-void CPathEnemy::LookAround_MAYBE() {
+void CPathEnemy::PlayIdle() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[15];
 		this->frame = 0.0f;
@@ -866,7 +866,7 @@ void CPathEnemy::LookAround_MAYBE() {
 
 // Address: 0x000CB360
 // Status: matching
-void CPathEnemy::PlayOnce2() {
+void CPathEnemy::PlayNotice() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[2];
 		this->frame = 0.0f;
@@ -878,7 +878,7 @@ void CPathEnemy::PlayOnce2() {
 
 // Address: 0x000CB3B0
 // Status: matching
-void CPathEnemy::PlayOnce27() {
+void CPathEnemy::PlayFlyForwardSoft() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[27];
 		this->frame = 0.0f;
@@ -892,7 +892,7 @@ void CPathEnemy::PlayOnce27() {
 
 // Address: 0x000CB410
 // Status: matching
-void CPathEnemy::PlayOnce28() {
+void CPathEnemy::PlayFlyForwardHard() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[28];
 		this->frame = 0.0f;
@@ -906,7 +906,7 @@ void CPathEnemy::PlayOnce28() {
 
 // Address: 0x000CB470
 // Status: matching
-void CPathEnemy::PlayOnce29() {
+void CPathEnemy::PlayLandForward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[29];
 		this->frame = 0.0f;
@@ -920,7 +920,7 @@ void CPathEnemy::PlayOnce29() {
 
 // Address: 0x000CB4D0
 // Status: matching
-void CPathEnemy::PlayOnce7() {
+void CPathEnemy::PlayGetUpForward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[7];
 		this->frame = 0.0f;
@@ -934,7 +934,7 @@ void CPathEnemy::PlayOnce7() {
 
 // Address: 0x000CB530
 // Status: matching
-void CPathEnemy::PlayOnce22() {
+void CPathEnemy::PlayFlyBackwardSoft() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[22];
 		this->frame = 0.0f;
@@ -948,7 +948,7 @@ void CPathEnemy::PlayOnce22() {
 
 // Address: 0x000CB590
 // Status: matching
-void CPathEnemy::PlayOnce23() {
+void CPathEnemy::PlayFlyBackwardHard() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[23];
 		this->frame = 0.0f;
@@ -962,7 +962,7 @@ void CPathEnemy::PlayOnce23() {
 
 // Address: 0x000CB5F0
 // Status: matching
-void CPathEnemy::PlayOnce24() {
+void CPathEnemy::PlayLandBackward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[24];
 		this->frame = 0.0f;
@@ -976,7 +976,7 @@ void CPathEnemy::PlayOnce24() {
 
 // Address: 0x000CB650
 // Status: matching
-void CPathEnemy::PlayOnce6() {
+void CPathEnemy::PlayGetUpBackward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[6];
 		this->frame = 0.0f;
@@ -990,7 +990,7 @@ void CPathEnemy::PlayOnce6() {
 
 // Address: 0x000CB6B0
 // Status: matching
-void CPathEnemy::PlayOnce33() {
+void CPathEnemy::PlayFlyRight() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[33];
 		this->frame = 0.0f;
@@ -1004,7 +1004,7 @@ void CPathEnemy::PlayOnce33() {
 
 // Address: 0x000CB720
 // Status: matching
-void CPathEnemy::PlayOnce34() {
+void CPathEnemy::PlayLandRight() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[34];
 		this->frame = 0.0f;
@@ -1018,7 +1018,7 @@ void CPathEnemy::PlayOnce34() {
 
 // Address: 0x000CB790
 // Status: matching
-void CPathEnemy::PlayOnce35() {
+void CPathEnemy::PlayFlyLeft() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[35];
 		this->frame = 0.0f;
@@ -1032,7 +1032,7 @@ void CPathEnemy::PlayOnce35() {
 
 // Address: 0x000CB800
 // Status: matching
-void CPathEnemy::PlayOnce36() {
+void CPathEnemy::PlayLandLeft() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[36];
 		this->frame = 0.0f;
@@ -1046,7 +1046,7 @@ void CPathEnemy::PlayOnce36() {
 
 // Address: 0x000CB870
 // Status: matching
-void CPathEnemy::GrabPlayer_MAYBE() {
+void CPathEnemy::GrabPlayer() {
 	if (this->animationPhase == 0) {
 		if (this->slot != 1) {
 			this->animation = this->file->entries[38];
@@ -1070,7 +1070,7 @@ void CPathEnemy::GrabPlayer_MAYBE() {
 
 // Address: 0x000CB950
 // Status: matching
-void CPathEnemy::HoldPlayer_MAYBE() {
+void CPathEnemy::HoldPlayer() {
 	if (this->animationPhase == 0) {
 		if (this->slot != 1) {
 			this->animation = this->file->entries[38];
@@ -1086,7 +1086,7 @@ void CPathEnemy::HoldPlayer_MAYBE() {
 
 // Address: 0x000CB9C0
 // Status: matching
-void CPathEnemy::PlayOnce29FromFrame11() {
+void CPathEnemy::PlayDropForward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[29];
 		this->frame = 11.0f;
@@ -1101,7 +1101,7 @@ void CPathEnemy::PlayOnce29FromFrame11() {
 
 // Address: 0x000CBA30
 // Status: matching
-void CPathEnemy::PlayOnce22Again() {
+void CPathEnemy::PlayDropBackward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[22];
 		this->frame = 0.0f;
@@ -1116,7 +1116,7 @@ void CPathEnemy::PlayOnce22Again() {
 
 // Address: 0x000CBAA0
 // Status: matching
-void CPathEnemy::Counterpart_MAYBE() {
+void CPathEnemy::PlayTagged() {
 	if (this->animationPhase == 0) {
 		UINT i = 0;
 		Motion ** entry = this->file->entries;
@@ -1149,7 +1149,7 @@ void CPathEnemy::HoldLastFrame() {
 
 // Address: 0x000CBB70
 // Status: matching
-void CPathEnemy::Drop_MAYBE() {
+void CPathEnemy::PlayFallForward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[12];
 		this->frame = 0.0f;
@@ -1164,7 +1164,7 @@ void CPathEnemy::Drop_MAYBE() {
 
 // Address: 0x000CBBD0
 // Status: matching
-void CPathEnemy::PlayOnce13() {
+void CPathEnemy::PlayFallForwardLanding() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[13];
 		this->frame = 0.0f;
@@ -1176,7 +1176,7 @@ void CPathEnemy::PlayOnce13() {
 
 // Address: 0x000CBC20
 // Status: matching
-void CPathEnemy::Bounce_MAYBE() {
+void CPathEnemy::PlayFallBackward() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[10];
 		this->frame = 0.0f;
@@ -1191,7 +1191,7 @@ void CPathEnemy::Bounce_MAYBE() {
 
 // Address: 0x000CBC80
 // Status: matching
-void CPathEnemy::PlayOnce11() {
+void CPathEnemy::PlayFallBackwardLanding() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[11];
 		this->frame = 0.0f;

@@ -22,7 +22,7 @@ struct Flag {
 	D3DVECTOR           position;
 	int                 controllerIndex; // 0x0C, -1 until a player takes the flag
 	int                 team;            // 0x10, -1 until taken
-	int                 region_MAYBE;    // 0x14, handle from CStageRegions::FindRegion
+	int                 regionHandle;    // 0x14, handle from CStageRegions::FindRegion
 	UINT                state;           // 0x18, 0 not yet its turn, 1 waiting, 2 taken (shrinks), 3 gone
 	float               frame;           // 0x1C, animation frame of the model
 	BOOL                drawn;           // 0x20, set when the model was drawn

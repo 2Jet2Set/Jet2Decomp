@@ -11,8 +11,8 @@
 COMM NEAR _adxt_time_unit:BYTE:8
 
 ; Address: 0x0027DBA4
-; Symbol: _adxt_detach_func_MAYBE
-COMM NEAR _adxt_detach_func_MAYBE:BYTE:4
+; Symbol: _ahxdetachfunc
+COMM NEAR _ahxdetachfunc:BYTE:4
 
 ; Address: 0x0027DBA0
 ; Symbol: _adxt_diff_av
@@ -23,12 +23,12 @@ COMM NEAR _adxt_diff_av:BYTE:4
 COMM NEAR _adxt_obj:BYTE:2688
 
 ; Address: 0x0027D104
-; Symbol: _adxm_vsync_thrdhn2_MAYBE
-COMM NEAR _adxm_vsync_thrdhn2_MAYBE:BYTE:4
+; Symbol: _adxm_vsync1_thrdhn
+COMM NEAR _adxm_vsync1_thrdhn:BYTE:4
 
 ; Address: 0x0027D100
-; Symbol: _adxm_vsync_tid2_MAYBE
-COMM NEAR _adxm_vsync_tid2_MAYBE:BYTE:4
+; Symbol: _adxm_vsync1_tid
+COMM NEAR _adxm_vsync1_tid:BYTE:4
 
 ; Address: 0x0027D0FC
 ; Symbol: _adxm_vsync_thrdhn
@@ -87,16 +87,16 @@ COMM NEAR _adxt_dbg_nch:BYTE:4
 COMM NEAR _adxt_dbg_ndt:BYTE:4
 
 ; Address: 0x0027BC04
-; Symbol: _mwg_rna_tcnt1_MAYBE
-COMM NEAR _mwg_rna_tcnt1_MAYBE:BYTE:4
+; Symbol: _mwg_rna_tcnt1
+COMM NEAR _mwg_rna_tcnt1:BYTE:4
 
 ; Address: 0x0027BC00
-; Symbol: _mwg_rna_tcnt0_MAYBE
-COMM NEAR _mwg_rna_tcnt0_MAYBE:BYTE:4
+; Symbol: _mwg_rna_tcnt0
+COMM NEAR _mwg_rna_tcnt0:BYTE:4
 
 ; Address: 0x0027B1C0
-; Symbol: _mwRnaInstances
-COMM NEAR _mwRnaInstances:BYTE:2624
+; Symbol: _mwg_rna_obj
+COMM NEAR _mwg_rna_obj:BYTE:2624
 
 ; Address: 0x0027A9A0
 ; Symbol: _mwg_rna_zero_adpcm
@@ -115,8 +115,8 @@ COMM NEAR _sjrbf_obj:BYTE:12288
 COMM NEAR _sjmem_obj:BYTE:1152
 
 ; Address: 0x00276C00
-; Symbol: _wxci_buf
-COMM NEAR _wxci_buf:BYTE:256
+; Symbol: _wxci_root_dir
+COMM NEAR _wxci_root_dir:BYTE:256
 
 ; Address: 0x00273780
 ; Symbol: _wxci_obj
@@ -211,8 +211,8 @@ COMM NEAR _sjuni_obj:BYTE:3072
 COMM NEAR _adxb_obj:BYTE:2944
 
 ; Address: 0x0026A484
-; Symbol: _ahxdetachfunc_MAYBE
-COMM NEAR _ahxdetachfunc_MAYBE:BYTE:4
+; Symbol: _ahxsetsjifunc
+COMM NEAR _ahxsetsjifunc:BYTE:4
 
 ; Address: 0x0026A480
 ; Symbol: _ahxexecfunc

@@ -4,7 +4,7 @@ one slot; global g_routeSectionManager at 0x001FB820). The list of regions that
 CPlayerInput makes (PlayerCameraModes) and the list of members (one per CPlayer)
 that are tested against them every frame. A region is made of sections; a
 section is either a box given by eight points (kind 0: four planes, two per
-quad) or a volume (kinds 1 and 2: whatever someVecsDirectionCheck tests). The
+quad) or a volume (kinds 1 and 2: whatever IsInVolume tests). The
 design is that of CSysPlaneRegionManager (PlaneRegionManager).
 
 The geometry helpers come from PlaneRegionManager.hpp.
@@ -16,7 +16,7 @@ The geometry helpers come from PlaneRegionManager.hpp.
 #include "PlaneRegionManager.hpp"
 
 // Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // A volume (0x90 bytes): twelve vectors
 struct SectionVolume {

@@ -72,11 +72,11 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 // Slot 1: the sounds of the object by how close the player is, the position
 // of the effect that is attached to the model, and the end of the object when
 // the player has taken it.
-void CAkumu::LateUpdate_MAYBE() {
+void CAkumu::LateUpdate() {
 	if (this->owner->flags & 0x8000000) {
 		return;
 	}
-	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagGlowTo_MAYBE, &this->tagGlowFrom_MAYBE)) {
+	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= 0x8000000;
 		this->state = 0x1B;
 		this->counter = 0;
@@ -84,13 +84,13 @@ void CAkumu::LateUpdate_MAYBE() {
 		this->pointHeld = 1;
 	} else {
 		AddManagerPoint(this->owner->kind, &this->owner->position);
-		if (this->tagGlowFrom_MAYBE > 0.7f && this->tagStage < 3) {
+		if (this->tagFraction > 0.7f && this->tagStage < 3) {
 			this->tagStage++;
 			this->soundHandle = this->owner->RunCallback(0x47, &this->owner->position);
-		} else if (this->tagGlowFrom_MAYBE > 0.4f && this->tagStage < 2) {
+		} else if (this->tagFraction > 0.4f && this->tagStage < 2) {
 			this->tagStage++;
 			this->owner->RunCallback(0x48, &this->owner->position);
-		} else if (this->tagGlowFrom_MAYBE > 0.1f && this->tagStage < 1) {
+		} else if (this->tagFraction > 0.1f && this->tagStage < 1) {
 			this->tagStage++;
 			this->owner->RunCallback(0x47, &this->owner->position);
 		}
@@ -107,7 +107,7 @@ void CAkumu::LateUpdate_MAYBE() {
 		PopMatrix();
 		g_pointRegistry.SetPointPosition(this->point, &place);
 	}
-	if (this->headEffect_MAYBE >= 0) {
+	if (this->headEffect >= 0) {
 		D3DVECTOR direction;
 		D3DVECTOR place;
 		direction.x = 0.0f;
@@ -115,13 +115,13 @@ void CAkumu::LateUpdate_MAYBE() {
 		direction.z = -1.0f;
 		PushMatrix();
 		this->parts[0]->LoadMeshMatrix(8);
-		TransformVertex(&place.x, &g_headOffset_MAYBE.x);
+		TransformVertex(&place.x, &g_headOffset.x);
 		TransformNormal(&direction.x, &direction.x);
 		PopMatrix();
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			manager->SetDirection(this->headEffect_MAYBE, &place);
-			manager->SetNormal(this->headEffect_MAYBE, &direction);
+			manager->SetDirection(this->headEffect, &place);
+			manager->SetNormal(this->headEffect, &direction);
 		}
 	}
 }
@@ -137,9 +137,9 @@ void CAkumu::Draw(unsigned phase) {
 	if (phase != 0) {
 		if (phase > 0x10 && phase <= 0x12) {
 			Progress * model;
-			if (this->mode == 0) {
+			if (this->hits == 0) {
 				model = this->parts[0];
-			} else if (this->mode == 1) {
+			} else if (this->hits == 1) {
 				model = this->parts[1];
 			} else {
 				model = this->parts[2];
@@ -153,19 +153,19 @@ void CAkumu::Draw(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		Progress * model;
-		if (this->mode == 0) {
+		if (this->hits == 0) {
 			model = this->parts[0];
-		} else if (this->mode == 1) {
+		} else if (this->hits == 1) {
 			model = this->parts[1];
 		} else {
 			model = this->parts[2];
-			((EnemyModel *)model)->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-			((EnemyModel *)model)->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			((EnemyModel *)model)->tagFraction = this->tagFraction;
+			((EnemyModel *)model)->tagOffset = this->tagOffset;
 		}
 		model->stage1AlphaOffset = this->light;
 		model->Draw(this->pose1, 0.0f);
-		this->overlayPart_MAYBE->stage1AlphaOffset = this->light;
-		this->overlayPart_MAYBE->DrawAt(model);
+		this->face->stage1AlphaOffset = this->light;
+		this->face->DrawAt(model);
 		if (this->state != 6) {
 			this->parts[8]->stage1AlphaOffset = this->light;
 			this->parts[9]->stage1AlphaOffset = this->light;
@@ -177,13 +177,13 @@ void CAkumu::Draw(unsigned phase) {
 			this->parts[10]->DrawAt(model);
 			this->parts[11]->DrawAt(model);
 		}
-		if (this->mode >= 2) {
+		if (this->hits >= 2) {
 			model->LoadMeshMatrix(8);
 			g_missionGeometry->DrawTagProgress(this->tag);
 		}
 		PopMatrix();
-		this->cloth1_MAYBE->DrawModel();
-		this->cloth2_MAYBE->DrawModel();
+		this->cloth1->DrawModel();
+		this->cloth2->DrawModel();
 		PushMatrix();
 	}
 }
@@ -191,7 +191,7 @@ void CAkumu::Draw(unsigned phase) {
 // Address: 0x000CDE90
 // Status: matching
 // Slot 3: as slot 2, for the pass that the sounds and the tag do not need.
-void CAkumu::DrawEvent_MAYBE(unsigned phase) {
+void CAkumu::DrawFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	ProportionalScale(2.0f);
@@ -201,19 +201,19 @@ void CAkumu::DrawEvent_MAYBE(unsigned phase) {
 		}
 	} else {
 		Progress * model;
-		if (this->mode == 0) {
+		if (this->hits == 0) {
 			model = this->parts[0];
-		} else if (this->mode == 1) {
+		} else if (this->hits == 1) {
 			model = this->parts[1];
 		} else {
 			model = this->parts[2];
-			((EnemyModel *)model)->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-			((EnemyModel *)model)->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			((EnemyModel *)model)->tagFraction = this->tagFraction;
+			((EnemyModel *)model)->tagOffset = this->tagOffset;
 		}
 		model->stage1AlphaOffset = this->light;
 		model->Draw(0, 0);
-		this->overlayPart_MAYBE->stage1AlphaOffset = this->light;
-		this->overlayPart_MAYBE->DrawAt(model);
+		this->face->stage1AlphaOffset = this->light;
+		this->face->DrawAt(model);
 		if (this->state != 6) {
 			this->parts[8]->stage1AlphaOffset = this->light;
 			this->parts[9]->stage1AlphaOffset = this->light;
@@ -226,8 +226,8 @@ void CAkumu::DrawEvent_MAYBE(unsigned phase) {
 			this->parts[11]->DrawAt(model);
 		}
 		PopMatrix();
-		this->cloth1_MAYBE->DrawModel();
-		this->cloth2_MAYBE->DrawModel();
+		this->cloth1->DrawModel();
+		this->cloth2->DrawModel();
 		PushMatrix();
 	}
 }
@@ -235,15 +235,15 @@ void CAkumu::DrawEvent_MAYBE(unsigned phase) {
 // Address: 0x000CDFC0
 // Status: matching
 // State 0: starts the state machine.
-void CAkumu::State0() {
+void CAkumu::Start() {
 	this->owner->speed = 0;
 	this->owner->timer = 0;
 	this->owner->flags = 0;
 	this->counter = 0;
 	this->state = 1;
 	this->pointHeld = 0;
-	this->mode = 0;
-	this->headEffect_MAYBE = -1;
+	this->hits = 0;
+	this->headEffect = -1;
 	this->light = g_lightStack.LightValue(&this->owner->position, -1);
 }
 
@@ -251,7 +251,7 @@ void CAkumu::State0() {
 // Status: matching
 // State 6: places the two effects on the hands, goes to state 4 when the
 // record's kind is 2.
-void CAkumu::State6() {
+void CAkumu::Punch() {
 	D3DVECTOR place;
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->owner->position.x);
@@ -263,14 +263,14 @@ void CAkumu::State6() {
 	TransformVertex(&place.x, NULL);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager) {
-		manager->SetDirection(this->handEffectA_MAYBE, &place);
+		manager->SetDirection(this->handEffectA, &place);
 	}
 	this->parts[0]->LoadMeshMatrix(0x13);
 	TranslateY(-5.0f);
 	TransformVertex(&place.x, NULL);
 	manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager) {
-		manager->SetDirection(this->handEffectB_MAYBE, &place);
+		manager->SetDirection(this->handEffectB, &place);
 	}
 	PopMatrix();
 	if (this->animationPhase == 2) {
@@ -283,17 +283,17 @@ void CAkumu::State6() {
 // Status: matching
 // State 13: counts the frames of the effect and stops it; goes to state 14 when
 // the action named by the field at 0x128 is gone.
-void CAkumu::State13() {
-	if (this->mode > 0) {
+void CAkumu::FireFlicker() {
+	if (this->hits > 0) {
 		this->counter++;
 		if (this->counter > 0xB4) {
-			this->mode = 0;
-			if (this->headEffect_MAYBE >= 0) {
+			this->hits = 0;
+			if (this->headEffect >= 0) {
 				CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					manager->DeleteEffect(this->headEffect_MAYBE);
+					manager->DeleteEffect(this->headEffect);
 				}
-				this->headEffect_MAYBE = -1;
+				this->headEffect = -1;
 			}
 		}
 	}
@@ -307,7 +307,7 @@ void CAkumu::State13() {
 // Address: 0x000CE1A0
 // Status: matching
 // State 19: waits 120 frames, then goes to state 16.
-void CAkumu::State19() {
+void CAkumu::LieBackward() {
 	if (++this->counter > 0x78) {
 		this->state = 0x10;
 		this->animationState = 0xC;
@@ -319,7 +319,7 @@ void CAkumu::State19() {
 // Address: 0x000CE1E0
 // Status: matching
 // State 22: waits 120 frames, then goes to state 15.
-void CAkumu::State22() {
+void CAkumu::LieForward() {
 	if (++this->counter > 0x78) {
 		this->state = 0xF;
 		this->animationState = 0xB;
@@ -332,7 +332,7 @@ void CAkumu::State22() {
 // Status: matching
 // States 21 and 24 (the table has this address twice): goes to state 19 when
 // the kind of the record is 2.
-void CAkumu::States21And24() {
+void CAkumu::LandBackward() {
 	if (this->animationPhase == 2) {
 		this->state = 0x13;
 		this->counter = 0;
@@ -343,7 +343,7 @@ void CAkumu::States21And24() {
 // Status: matching
 // States 18 and 26 (the table has this address twice): goes to state 22 when
 // the kind of the record is 2.
-void CAkumu::States18And26() {
+void CAkumu::LandForward() {
 	if (this->animationPhase == 2) {
 		this->state = 0x16;
 		this->counter = 0;
@@ -353,19 +353,19 @@ void CAkumu::States18And26() {
 // Address: 0x000CE260
 // Status: matching
 // State 27: stops the effect and goes to state 28.
-void CAkumu::State27() {
+void CAkumu::Tagged() {
 	this->state = 0x1C;
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager) {
-		manager->DeleteEffect(this->headEffect_MAYBE);
+		manager->DeleteEffect(this->headEffect);
 	}
-	this->headEffect_MAYBE = -1;
+	this->headEffect = -1;
 }
 
 // Address: 0x000CE2A0
 // Status: matching
 // State 28: after 60 frames lets the object be seen and touched.
-void CAkumu::State28() {
+void CAkumu::Vanish() {
 	if (!(this->owner->flags & 0x2000)) {
 		if (++this->counter > 0x3C) {
 			this->owner->flags |= 0x2020;
@@ -383,7 +383,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 	if (this->body.results != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		if (player != NULL && player->boostTimer > 0) {
-			this->mode++;
+			this->hits++;
 			this->owner->flags |= 0x4000000;
 			vInverse(&this->pushDirection, &this->body.results->normal);
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->pushDirection);
@@ -421,36 +421,36 @@ BOOL CAkumu::ReactToBoostTouch() {
 			ProportionalScale(2.0f);
 			this->parts[0]->Animate(this->pose1, 0.0f);
 			this->parts[0]->LoadMeshMatrix(8);
-			TransformVertex(&place.x, &g_headOffset_MAYBE.x);
+			TransformVertex(&place.x, &g_headOffset.x);
 			PopMatrix();
 			CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (manager) {
 				manager->CreateEffect(0x7F, &place, NULL);
 			}
-			if (this->mode == 1) {
-				if (this->headEffect_MAYBE >= 0) {
+			if (this->hits == 1) {
+				if (this->headEffect >= 0) {
 					manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (manager) {
-						manager->DeleteEffect(this->headEffect_MAYBE);
+						manager->DeleteEffect(this->headEffect);
 					}
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect_MAYBE = manager->CreateEffect(0x57, &place, NULL);
+					this->headEffect = manager->CreateEffect(0x57, &place, NULL);
 				}
 				this->owner->RunCallback(0x45, &place);
 				return TRUE;
 			}
-			if (this->mode == 2) {
-				if (this->headEffect_MAYBE >= 0) {
+			if (this->hits == 2) {
+				if (this->headEffect >= 0) {
 					manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (manager) {
-						manager->DeleteEffect(this->headEffect_MAYBE);
+						manager->DeleteEffect(this->headEffect);
 					}
 				}
 				manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (manager) {
-					this->headEffect_MAYBE = manager->CreateEffect(0x58, &place, NULL);
+					this->headEffect = manager->CreateEffect(0x58, &place, NULL);
 				}
 				this->owner->RunCallback(0x46, &place);
 			}
@@ -578,27 +578,27 @@ void CAkumu::StepWithFall() {
 // Takes the file of the enemy models (FileGet 5, 0x13), makes the two parts
 // that are drawn from the models 12 and 13, the two motions of the animation,
 // the three colliders, the tag and the point of the sounds.
-CAkumu::CAkumu(CFlock * owner) {
+CAkumu::CAkumu(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->parts = file->models;
-	this->overlayPart_MAYBE = this->parts[4];
+	this->face = this->parts[4];
 	EnemyModel * glow = (EnemyModel *)this->parts[3];
-	glow->tagGlowFrom_MAYBE = 100.0f;
-	glow->tagGlowTo_MAYBE = 1.0f;
-	this->cloth1_MAYBE = new CClothGrid_MAYBE(this->parts[12]);
-	this->cloth1_MAYBE->MakeGrid();
-	this->cloth1_MAYBE->gravity = 0;
-	this->cloth1_MAYBE->velocityScale = 0.6f;
-	this->cloth1_MAYBE->anchorPull = 0.08f;
-	this->cloth1_MAYBE->windStrength = 0;
-	this->cloth1_MAYBE->wobbleStrength = 0;
-	this->cloth2_MAYBE = new CClothGrid_MAYBE(this->parts[13]);
-	this->cloth2_MAYBE->MakeGrid();
-	this->cloth2_MAYBE->gravity = 0;
-	this->cloth2_MAYBE->velocityScale = 0.6f;
-	this->cloth2_MAYBE->anchorPull = 0.04f;
-	this->cloth2_MAYBE->windStrength = 0;
-	this->cloth2_MAYBE->wobbleStrength = 0;
+	glow->tagFraction = 100.0f;
+	glow->tagOffset = 1.0f;
+	this->cloth1 = new CClothGrid(this->parts[12]);
+	this->cloth1->MakeGrid();
+	this->cloth1->gravity = 0;
+	this->cloth1->velocityScale = 0.6f;
+	this->cloth1->anchorPull = 0.08f;
+	this->cloth1->windStrength = 0;
+	this->cloth1->wobbleStrength = 0;
+	this->cloth2 = new CClothGrid(this->parts[13]);
+	this->cloth2->MakeGrid();
+	this->cloth2->gravity = 0;
+	this->cloth2->velocityScale = 0.6f;
+	this->cloth2->anchorPull = 0.04f;
+	this->cloth2->windStrength = 0;
+	this->cloth2->wobbleStrength = 0;
 	this->animation = (AnimationTable *)file->animation;
 	this->state = 0;
 	this->previousAnimationState = 0;
@@ -629,12 +629,12 @@ CAkumu::CAkumu(CFlock * owner) {
 	this->handR.mask1 = 0x10;
 	this->handR.mask2 = 1;
 	this->handR.results = NULL;
-	this->tag = g_lpTagManager.registerTag_MAYBE(&g_akumuTag, -1, -1, 1, 7.0f, 2, owner->m_ActID, -1);
+	this->tag = g_lpTagManager.AddTag(&g_akumuTag, -1, -1, 1, 7.0f, 2, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, 0);
 	this->point = g_pointRegistry.AddMember(1, 0, -1, -1);
 	this->pointHeld = 0;
-	this->tagGlowFrom_MAYBE = 0;
-	this->tagGlowTo_MAYBE = 0;
+	this->tagFraction = 0;
+	this->tagOffset = 0;
 	this->trailId = -1;
 	this->soundHandle = -1;
 	this->tagStage = 0;
@@ -665,25 +665,25 @@ extern ColliderSpherePart g_handSphereParts[1];
 ColliderSphere g_handSphere = { g_handSphereParts, 1, { { 0.0f, -5.0f, 0.0f, 5.0f } } };
 
 // Address: 0x002165D4
-D3DVECTOR g_headOffset_MAYBE = { 0.0f, 0.16f, -3.15f };
+D3DVECTOR g_headOffset = { 0.0f, 0.16f, -3.15f };
 
-extern D3DVECTOR g_effectOffset_MAYBE;
+extern D3DVECTOR g_beamOffset;
 // Address: 0x002165E0
-D3DVECTOR g_effectOffset_MAYBE = { -0.002f, 0.506f, -0.9143f };
+D3DVECTOR g_beamOffset = { -0.002f, 0.506f, -0.9143f };
 
 // The states by their number (the field at 0x08). The table lists the address
 // of 0x000CE220 and of 0x000CE240 twice: the linker folded the identical
 // bodies of two states each.
 // Address: 0x002165F0
 AkumuState g_akumuStates[29] = {
-	&CAkumu::State0, &CAkumu::State1, &CAkumu::State2, &CAkumu::State3,
-	&CAkumu::State4, &CAkumu::State5, &CAkumu::State6, &CAkumu::State7,
-	&CAkumu::State8, &CAkumu::State9, &CAkumu::State10, &CAkumu::State11,
-	&CAkumu::State12, &CAkumu::State13, &CAkumu::State14, &CAkumu::State15,
-	&CAkumu::State16, &CAkumu::State17, &CAkumu::States18And26, &CAkumu::State19,
-	&CAkumu::State20, &CAkumu::States21And24, &CAkumu::State22, &CAkumu::State23,
-	&CAkumu::States21And24, &CAkumu::State25, &CAkumu::States18And26, &CAkumu::State27,
-	&CAkumu::State28
+	&CAkumu::Start, &CAkumu::WaitForPlayer, &CAkumu::ReturnHome, &CAkumu::Pause,
+	&CAkumu::ChasePlayer, &CAkumu::WindUpPunch, &CAkumu::Punch, &CAkumu::StartTrail,
+	&CAkumu::ChargeTrail, &CAkumu::FireTrail, &CAkumu::EndTrail, &CAkumu::StartFlicker,
+	&CAkumu::ChargeFlicker, &CAkumu::FireFlicker, &CAkumu::Rest, &CAkumu::GetUpForward,
+	&CAkumu::GetUpBackward, &CAkumu::FlyForward, &CAkumu::LandForward, &CAkumu::LieBackward,
+	&CAkumu::FlyBackward, &CAkumu::LandBackward, &CAkumu::LieForward, &CAkumu::FlyRight,
+	&CAkumu::LandBackward, &CAkumu::FlyLeft, &CAkumu::LandForward, &CAkumu::Tagged,
+	&CAkumu::Vanish
 };
 
 // Address: 0x000CEC70
@@ -692,10 +692,10 @@ AkumuState g_akumuStates[29] = {
 // back and deletes the models.
 CAkumu::~CAkumu() {
 	this->owner->StopSoundHandle(&this->soundHandle);
-	if (this->headEffect_MAYBE >= 0) {
+	if (this->headEffect >= 0) {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			manager->DeleteEffect(this->headEffect_MAYBE);
+			manager->DeleteEffect(this->headEffect);
 		}
 	}
 	if (this->point != -1) {
@@ -715,8 +715,8 @@ CAkumu::~CAkumu() {
 	}
 	operator_delete_wrapper(this->pose1);
 	operator_delete_wrapper(this->pose2);
-	delete this->cloth2_MAYBE;
-	delete this->cloth1_MAYBE;
+	delete this->cloth2;
+	delete this->cloth1;
 }
 
 // Address: 0x000CED90
@@ -745,23 +745,23 @@ void CAkumu::Update() {
 	model->Animate(this->pose1, 0.0f);
 	PushMatrix();
 	model->LoadMeshMatrix(0xA);
-	this->cloth1_MAYBE->StepNodes();
+	this->cloth1->StepNodes();
 	model->LoadMeshMatrix(1);
 	D3DVECTOR4 sphere;
-	TransformVertex(&sphere.x, &g_clothPoint1_MAYBE.x);
+	TransformVertex(&sphere.x, &g_clothPoint1.x);
 	sphere.w = 3.1603f;
-	this->cloth2_MAYBE->AddVector(&sphere);
+	this->cloth2->AddSphere(&sphere);
 	model->LoadMeshMatrix(2);
-	TransformVertex(&sphere.x, &g_clothPoint2_MAYBE.x);
+	TransformVertex(&sphere.x, &g_clothPoint2.x);
 	sphere.w = 3.4805f;
-	this->cloth2_MAYBE->AddVector(&sphere);
+	this->cloth2->AddSphere(&sphere);
 	model->LoadMeshMatrix(9);
-	this->cloth2_MAYBE->StepNodes();
+	this->cloth2->StepNodes();
 	PopMatrix();
 	if (!(this->owner->flags & 0x8000000)) {
 		this->UpdateColliders();
 		if (this->tag != -1) {
-			if (this->mode >= 2) {
+			if (this->hits >= 2) {
 				model->LoadMeshMatrix(8);
 				g_lpTagManager.SetTagActive(this->tag, 1);
 				g_missionGeometry->RefreshTagPosition(this->tag);
@@ -778,7 +778,7 @@ void CAkumu::Update() {
 // Status: matching
 // State 1: once the object is seen, goes to the state that the animation
 // of its kind starts with.
-void CAkumu::State1() {
+void CAkumu::WaitForPlayer() {
 	if (this->owner->flags & 0x1000000) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
 		this->timer = g_sequenceTimers[this->sequenceIndex];
@@ -790,7 +790,7 @@ void CAkumu::State1() {
 // Status: matching
 // State 2: as state 1; until it is seen the object goes toward its place and
 // goes to state 1 when it is within 10 units of it.
-void CAkumu::State2() {
+void CAkumu::ReturnHome() {
 	if (this->owner->flags & 0x1000000) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
 		this->timer = g_sequenceTimers[this->sequenceIndex];
@@ -806,7 +806,7 @@ void CAkumu::State2() {
 // Address: 0x000CF010
 // Status: matching
 // State 3: waits 120 frames, then goes to state 1.
-void CAkumu::State3() {
+void CAkumu::Pause() {
 	if (++this->counter > 0x78) {
 		this->state = 1;
 	}
@@ -818,7 +818,7 @@ void CAkumu::State3() {
 // State 4: when the timer has run out goes to state 3 with the next
 // animation; otherwise goes toward the player and attacks (state 5) when it
 // is within 10 units or faces the player within 30.
-void CAkumu::State4() {
+void CAkumu::ChasePlayer() {
 	if (this->timer <= 0) {
 		this->sequenceIndex++;
 		this->state = 3;
@@ -862,7 +862,7 @@ void CAkumu::State4() {
 // Status: matching
 // State 5: after 30 frames starts the attack: the effects on the hands and
 // the sound, and goes to state 6.
-void CAkumu::State5() {
+void CAkumu::WindUpPunch() {
 	if (++this->counter > 30.0f) {
 		D3DVECTOR place;
 		this->state = 6;
@@ -877,14 +877,14 @@ void CAkumu::State5() {
 		TransformVertex(&place.x, NULL);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA_MAYBE = manager->CreateEffect(0x54, &place, NULL);
+			this->handEffectA = manager->CreateEffect(0x54, &place, NULL);
 		}
 		this->parts[0]->LoadMeshMatrix(0x13);
 		TranslateY(-5.0f);
 		TransformVertex(&place.x, NULL);
 		manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectB_MAYBE = manager->CreateEffect(0x54, &place, NULL);
+			this->handEffectB = manager->CreateEffect(0x54, &place, NULL);
 		}
 		PopMatrix();
 		this->owner->RunCallback(0x44, &this->owner->position);
@@ -896,7 +896,7 @@ void CAkumu::State5() {
 // Status: matching
 // State 7: for the record's kind 2 goes to state 8, starts its effect and
 // its sound.
-void CAkumu::State7() {
+void CAkumu::StartTrail() {
 	if (this->animationPhase == 2) {
 		D3DVECTOR place;
 		this->state = 8;
@@ -908,11 +908,11 @@ void CAkumu::State7() {
 		ProportionalScale(2.0f);
 		this->parts[0]->Animate(this->pose1, 0.0f);
 		this->parts[0]->LoadMeshMatrix(0xB);
-		TransformVertex(&place.x, &g_effectOffset_MAYBE.x);
+		TransformVertex(&place.x, &g_beamOffset.x);
 		PopMatrix();
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA_MAYBE = manager->CreateEffect(0x55, &place, NULL);
+			this->handEffectA = manager->CreateEffect(0x55, &place, NULL);
 		}
 		this->owner->RunCallback(0x40, &place);
 	}
@@ -923,7 +923,7 @@ void CAkumu::State7() {
 // Status: matching
 // State 8: for the record's kind 2 replaces the action of the trail by a new
 // one and goes to state 9; otherwise keeps the effect on the model.
-void CAkumu::State8() {
+void CAkumu::ChargeTrail() {
 	D3DVECTOR place;
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->owner->position.x);
@@ -931,7 +931,7 @@ void CAkumu::State8() {
 	ProportionalScale(2.0f);
 	this->parts[0]->Animate(this->pose1, 0.0f);
 	this->parts[0]->LoadMeshMatrix(0xB);
-	TransformVertex(&place.x, &g_effectOffset_MAYBE.x);
+	TransformVertex(&place.x, &g_beamOffset.x);
 	if (this->animationPhase == 2) {
 		this->state = 9;
 		this->animationState = 5;
@@ -947,13 +947,13 @@ void CAkumu::State8() {
 		}
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			this->handEffectA_MAYBE = manager->CreateEffect(0x56, &place, NULL);
+			this->handEffectA = manager->CreateEffect(0x56, &place, NULL);
 		}
 		this->owner->RunCallback(0x43, &this->owner->position);
 	} else {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			manager->SetDirection(this->handEffectA_MAYBE, &place);
+			manager->SetDirection(this->handEffectA, &place);
 		}
 		this->ReactToBoostTouch();
 	}
@@ -965,7 +965,7 @@ void CAkumu::State8() {
 // State 9: while nothing has touched the object follows the trail to the
 // player and goes to state 10 when it has ended; when something has touched
 // it takes the trail and the effect away.
-void CAkumu::State9() {
+void CAkumu::FireTrail() {
 	if (!this->ReactToBoostTouch()) {
 		D3DVECTOR place;
 		PushIdentityMatrix();
@@ -974,10 +974,10 @@ void CAkumu::State9() {
 		ProportionalScale(2.0f);
 		this->parts[0]->Animate(this->pose1, 0.0f);
 		this->parts[0]->LoadMeshMatrix(0xB);
-		TransformVertex(&place.x, &g_effectOffset_MAYBE.x);
+		TransformVertex(&place.x, &g_beamOffset.x);
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			manager->SetDirection(this->handEffectA_MAYBE, &place);
+			manager->SetDirection(this->handEffectA, &place);
 		}
 		PopMatrix();
 		CMotionTrail * trail = (CMotionTrail *)g_lpActMan->GetAction((eACTID)this->trailId);
@@ -999,7 +999,7 @@ void CAkumu::State9() {
 		}
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
-			manager->DeleteEffect(this->handEffectA_MAYBE);
+			manager->DeleteEffect(this->handEffectA);
 		}
 	}
 }
@@ -1008,7 +1008,7 @@ void CAkumu::State9() {
 // Status: matching
 // State 10: for the record's kind 2 takes the next animation and goes to
 // state 3 (state 2 when the object is not seen).
-void CAkumu::State10() {
+void CAkumu::EndTrail() {
 	if (this->animationPhase == 2) {
 		this->sequenceIndex++;
 		this->counter = 0;
@@ -1026,7 +1026,7 @@ void CAkumu::State10() {
 // Address: 0x000CF690
 // Status: matching
 // State 11: for the record's kind 2 goes to state 12 and starts its sound.
-void CAkumu::State11() {
+void CAkumu::StartFlicker() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->animationState = 8;
@@ -1040,7 +1040,7 @@ void CAkumu::State11() {
 // Status: matching
 // State 12: for the record's kind 2 goes to state 13, makes the effect on
 // the model and starts its sound.
-void CAkumu::State12() {
+void CAkumu::ChargeFlicker() {
 	if (this->animationPhase == 2) {
 		D3DVECTOR place;
 		this->state = 0xD;
@@ -1063,7 +1063,7 @@ void CAkumu::State12() {
 // Address: 0x000CF790
 // Status: matching
 // State 14: waits 120 frames, then takes the first animation again.
-void CAkumu::State14() {
+void CAkumu::Rest() {
 	if (++this->counter > 0x78) {
 		this->sequenceIndex = 0;
 		this->counter = 0;
@@ -1082,7 +1082,7 @@ void CAkumu::State14() {
 // Status: matching
 // State 15: adds the fall to the field at 0x18; leaves the state for the one
 // of the animation of the kind when the object is seen (state 2 when not).
-void CAkumu::State15() {
+void CAkumu::GetUpForward() {
 	this->fallDistance = this->owner->verticalSpeed + this->fallDistance;
 	if (this->animationState != 0xB) {
 		this->owner->flags &= ~0x4000000;
@@ -1101,7 +1101,7 @@ void CAkumu::State15() {
 // Address: 0x000CF850
 // Status: matching
 // State 16: as state 15, for the animation 0xC.
-void CAkumu::State16() {
+void CAkumu::GetUpBackward() {
 	this->fallDistance = this->owner->verticalSpeed + this->fallDistance;
 	if (this->animationState != 0xC) {
 		this->owner->flags &= ~0x4000000;
@@ -1121,7 +1121,7 @@ void CAkumu::State16() {
 // Status: matching
 // State 17: falls; goes to state 18 when it is on the ground and the kind
 // is 2.
-void CAkumu::State17() {
+void CAkumu::FlyForward() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x12;
@@ -1133,7 +1133,7 @@ void CAkumu::State17() {
 // Address: 0x000CF900
 // Status: matching
 // State 20: as state 17, goes to state 21.
-void CAkumu::State20() {
+void CAkumu::FlyBackward() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x15;
@@ -1145,7 +1145,7 @@ void CAkumu::State20() {
 // Address: 0x000CF940
 // Status: matching
 // State 23: as state 17, goes to state 24.
-void CAkumu::State23() {
+void CAkumu::FlyRight() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x18;
@@ -1157,7 +1157,7 @@ void CAkumu::State23() {
 // Address: 0x000CF980
 // Status: matching
 // State 25: as state 17, goes to state 26.
-void CAkumu::State25() {
+void CAkumu::FlyLeft() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
 		this->state = 0x1A;
@@ -1170,7 +1170,7 @@ void CAkumu::State25() {
 // Status: matching
 // Makes the state machine for a mission object of this kind and puts the
 // place and the heading of the record into the object.
-void __cdecl MakeAkumu(CFlock * object, MissionRecord * record) {
+void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record) {
 	CAkumu * machine = new CAkumu(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 0x8004);
 	machine->owner = object;
@@ -1196,7 +1196,7 @@ int g_sequenceTimers[5] = { 0x4b0, 0, 0, 0x12c, 0 };
 int g_sequenceAnimations[5] = { 1, 3, 3, 1, 7 };
 
 // Address: 0x002166A0
-D3DVECTOR g_clothPoint2_MAYBE = { -0.002f, 2.026f, -0.0081f };
+D3DVECTOR g_clothPoint2 = { -0.002f, 2.026f, -0.0081f };
 
 // Address: 0x002166AC
-D3DVECTOR g_clothPoint1_MAYBE = { -0.002f, 0.3996f, -0.6527f };
+D3DVECTOR g_clothPoint1 = { -0.002f, 0.3996f, -0.6527f };

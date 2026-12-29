@@ -12,7 +12,7 @@ the helpers of the Roboy menu (CharacterGridMenu.hpp), whose drawing code this p
 
 #include <stdlib.h>
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp, CVersusMenu, XGetDevices
-#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage, getSomeUnknownAllocated_0x6Field
+#include "../Mission/RacePathManager.hpp"   // g_texIndexPerStage, IsFadeOver
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The number of pads at the last call of ReadPads

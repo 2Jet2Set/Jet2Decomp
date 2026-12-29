@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/HayashiAnimations.cpp
 A separate object: functions of CHayashi call forward into it, and a function never lies below a callee of its own object.
-It opens with the four states of CPlayerPoint_MAYBE (0x000DF1F0-0x000DF2E0): they call nothing, so in CHayashi's object
+It opens with the four states of CPlayerPoint (0x000DF1F0-0x000DF2E0): they call nothing, so in CHayashi's object
 they would come out with its first functions, not behind its last.
 */
 
@@ -12,13 +12,13 @@ they would come out with its first functions, not behind its last.
 // The animation functions by animation number (0x00217AB8)
 // Address: 0x00217AB8
 HayashiState g_hayashiAnimations[28] = {
-	&CHayashi::Stand, &CHayashi::Walk, &CHayashi::Animation2, &CHayashi::Animation3,
-	&CHayashi::Animation4, &CHayashi::Animation5, &CHayashi::Animation6, &CHayashi::Idle,
-	&CHayashi::Animation8, &CHayashi::Animation9, &CHayashi::Animation10, &CHayashi::Animation11,
-	&CHayashi::Animation12, &CHayashi::Animation13, &CHayashi::Animation14, &CHayashi::Animation15,
-	&CHayashi::Animation16, &CHayashi::Animation17, &CHayashi::Animation18, &CHayashi::Animation19,
-	&CHayashi::Animation20, &CHayashi::Animation21, &CHayashi::Animation22, &CHayashi::HoldLastFrame,
-	&CHayashi::Animation24, &CHayashi::Animation25, &CHayashi::Animation26, &CHayashi::Animation27
+	&CHayashi::PlayStand, &CHayashi::PlayWalk, &CHayashi::PlayNothing, &CHayashi::PlayAim,
+	&CHayashi::PlayShoot, &CHayashi::PlayLower, &CHayashi::PlayNotice, &CHayashi::PlayIdle,
+	&CHayashi::PlayLookAround, &CHayashi::PlayFlyForwardSoft, &CHayashi::PlayFlyForwardHard, &CHayashi::PlayLandForward,
+	&CHayashi::PlayGetUpForward, &CHayashi::PlayFlyBackwardSoft, &CHayashi::PlayFlyBackwardHard, &CHayashi::PlayLandBackward,
+	&CHayashi::PlayGetUpBackward, &CHayashi::PlayFlyRight, &CHayashi::PlayLandRight, &CHayashi::PlayFlyLeft,
+	&CHayashi::PlayLandLeft, &CHayashi::PlayKnockedBack, &CHayashi::PlayTagged, &CHayashi::HoldLastFrame,
+	&CHayashi::PlayFallForward, &CHayashi::PlayFallForwardLanding, &CHayashi::PlayFallBackward, &CHayashi::PlayFallBackwardLanding
 };
 
 // The animations by animation (for the file's 33 first), that animation 22
@@ -31,8 +31,8 @@ static int g_animationSubstitutes[33] = {
 
 // Address: 0x000DF1F0
 // Status: matching
-// The first state of the object in CPlayerPoint_MAYBE: fades in.
-void CPlayerPoint_MAYBE::FadeIn() {
+// The first state of the object in CPlayerPoint: fades in.
+void CPlayerPoint::FadeIn() {
 	this->scale = this->scale + (1.0f / 30.0f);
 	if (this->scale >= 1.0f) {
 		this->scale = 1.0f;
@@ -44,7 +44,7 @@ void CPlayerPoint_MAYBE::FadeIn() {
 // Status: matching
 // The second state: the point follows the player (13 above the player's
 // place) at 1.3889 per frame and stops there.
-void CPlayerPoint_MAYBE::MoveToPlayer() {
+void CPlayerPoint::MoveToPlayer() {
 	D3DVECTOR target = g_missionPlayer->playerPosition;
 	target.y = target.y + 13.0f;
 	D3DVECTOR step;
@@ -60,14 +60,14 @@ void CPlayerPoint_MAYBE::MoveToPlayer() {
 // Address: 0x000DF2C0
 // Status: matching
 // The third state: the point is at the player's place.
-void CPlayerPoint_MAYBE::StayAtPlayer() {
+void CPlayerPoint::StayAtPlayer() {
 	this->heading = g_missionPlayer->playerPosition;
 }
 
 // Address: 0x000DF2E0
 // Status: matching
 // The last state: fades out and deletes the object.
-void CPlayerPoint_MAYBE::FadeOut() {
+void CPlayerPoint::FadeOut() {
 	this->scale = this->scale - (1.0f / 30.0f);
 	if (this->scale <= 0.0f) {
 		this->scale = 0.0f;
@@ -109,7 +109,7 @@ void CHayashi::UpdateAnimation() {
 // Status: matching
 // Animation 0: stands (animation 19) and fades the blend out; moves on to
 // animation 1 when the owner has moved.
-void CHayashi::Stand() {
+void CHayashi::PlayStand() {
 	if (this->animPhase == 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->pose3, 0, this->pose1, 0.0f);
 		this->animation = this->file->entries[19];
@@ -142,8 +142,8 @@ void CHayashi::Stand() {
 // speed); stops when the owner does. The speed is a dword copy in a stack slot
 // (as in the original). The blend is set before the frames: in the other order
 // VC7 schedules the frame stores and the multiplication ahead of the pointer
-// stores (as in WalkBlended ... Animation5).
-void CHayashi::Walk() {
+// stores (as in WalkBlended ... PlayLower).
+void CHayashi::PlayWalk() {
 	if (this->animPhase == 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->pose3, 0, this->pose1, 0.0f);
 		this->animation = this->file->entries[32];
@@ -196,7 +196,7 @@ void CHayashi::Walk() {
 // Address: 0x000DF7A0
 // Status: matching
 // Animation 6: plays the file's animation 4 once, then animation 7.
-void CHayashi::Animation6() {
+void CHayashi::PlayNotice() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[4];
 		this->frame = 0.0f;
@@ -211,7 +211,7 @@ void CHayashi::Animation6() {
 // Address: 0x000DF800
 // Status: matching
 // Animation 7: plays the file's animation 19, then repeats it or, once in ten, goes to animation 8.
-void CHayashi::Idle() {
+void CHayashi::PlayIdle() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[19];
 		this->frame = 0.0f;
@@ -231,7 +231,7 @@ void CHayashi::Idle() {
 // Address: 0x000DF890
 // Status: matching
 // Animation 8: plays the file's animation 20 once, then animation 7.
-void CHayashi::Animation8() {
+void CHayashi::PlayLookAround() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[20];
 		this->frame = 0.0f;
@@ -246,7 +246,7 @@ void CHayashi::Animation8() {
 // Address: 0x000DF8F0
 // Status: matching
 // Animation 9: plays the file's animation 24 once, then goes on to the next phase.
-void CHayashi::Animation9() {
+void CHayashi::PlayFlyForwardSoft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[24];
 		this->frame = 0.0f;
@@ -261,7 +261,7 @@ void CHayashi::Animation9() {
 // Address: 0x000DF950
 // Status: matching
 // Animation 10: plays the file's animation 25 once, then goes on to the next phase.
-void CHayashi::Animation10() {
+void CHayashi::PlayFlyForwardHard() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[25];
 		this->frame = 0.0f;
@@ -276,7 +276,7 @@ void CHayashi::Animation10() {
 // Address: 0x000DF9B0
 // Status: matching
 // Animation 11: plays the file's animation 26 once, then goes on to the next phase.
-void CHayashi::Animation11() {
+void CHayashi::PlayLandForward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[26];
 		this->frame = 0.0f;
@@ -291,7 +291,7 @@ void CHayashi::Animation11() {
 // Address: 0x000DFA10
 // Status: matching
 // Animation 12: plays the file's animation 7 once, then animation 0.
-void CHayashi::Animation12() {
+void CHayashi::PlayGetUpForward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[7];
 		this->frame = 0.0f;
@@ -306,7 +306,7 @@ void CHayashi::Animation12() {
 // Address: 0x000DFA70
 // Status: matching
 // Animation 13: plays the file's animation 21 once, then goes on to the next phase.
-void CHayashi::Animation13() {
+void CHayashi::PlayFlyBackwardSoft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[21];
 		this->frame = 0.0f;
@@ -321,7 +321,7 @@ void CHayashi::Animation13() {
 // Address: 0x000DFAD0
 // Status: matching
 // Animation 14: plays the file's animation 22 once, then goes on to the next phase.
-void CHayashi::Animation14() {
+void CHayashi::PlayFlyBackwardHard() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[22];
 		this->frame = 0.0f;
@@ -336,7 +336,7 @@ void CHayashi::Animation14() {
 // Address: 0x000DFB30
 // Status: matching
 // Animation 15: plays the file's animation 23 once, then goes on to the next phase.
-void CHayashi::Animation15() {
+void CHayashi::PlayLandBackward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[23];
 		this->frame = 0.0f;
@@ -351,7 +351,7 @@ void CHayashi::Animation15() {
 // Address: 0x000DFB90
 // Status: matching
 // Animation 16: plays the file's animation 6 once, then animation 0.
-void CHayashi::Animation16() {
+void CHayashi::PlayGetUpBackward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[6];
 		this->frame = 0.0f;
@@ -366,7 +366,7 @@ void CHayashi::Animation16() {
 // Address: 0x000DFBF0
 // Status: matching
 // Animation 17: plays the file's animation 28 once, then goes on to the next phase.
-void CHayashi::Animation17() {
+void CHayashi::PlayFlyRight() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[28];
 		this->frame = 0.0f;
@@ -381,7 +381,7 @@ void CHayashi::Animation17() {
 // Address: 0x000DFC50
 // Status: matching
 // Animation 18: plays the file's animation 29 once, then goes on to the next phase.
-void CHayashi::Animation18() {
+void CHayashi::PlayLandRight() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[29];
 		this->frame = 0.0f;
@@ -396,7 +396,7 @@ void CHayashi::Animation18() {
 // Address: 0x000DFCB0
 // Status: matching
 // Animation 19: plays the file's animation 30 once, then goes on to the next phase.
-void CHayashi::Animation19() {
+void CHayashi::PlayFlyLeft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[30];
 		this->frame = 0.0f;
@@ -411,7 +411,7 @@ void CHayashi::Animation19() {
 // Address: 0x000DFD10
 // Status: matching
 // Animation 20: plays the file's animation 31 once, then goes on to the next phase.
-void CHayashi::Animation20() {
+void CHayashi::PlayLandLeft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[31];
 		this->frame = 0.0f;
@@ -426,7 +426,7 @@ void CHayashi::Animation20() {
 // Address: 0x000DFD70
 // Status: matching
 // Animation 21: plays the file's animation 21 once, then animation 16.
-void CHayashi::Animation21() {
+void CHayashi::PlayKnockedBack() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[21];
 		this->frame = 0.0f;
@@ -442,7 +442,7 @@ void CHayashi::Animation21() {
 // Status: matching
 // Animation 22: looks for the animation in the file and takes the one that
 // g_animationSubstitutes lists for it, then plays it once and goes to animation 23.
-void CHayashi::Animation22() {
+void CHayashi::PlayTagged() {
 	if (this->animPhase == 0) {
 		for (UINT i = 0; i < 0x21; i++) {
 			if (this->animation == this->file->entries[i]) {
@@ -473,7 +473,7 @@ void CHayashi::HoldLastFrame() {
 // Status: matching
 // Animation 24: plays the file's animation 10, then goes to animation 25 in
 // its second phase.
-void CHayashi::Animation24() {
+void CHayashi::PlayFallForward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[10];
 		this->frame = 0.0f;
@@ -489,7 +489,7 @@ void CHayashi::Animation24() {
 // Address: 0x000DFF00
 // Status: matching
 // Animation 25: plays the file's animation 11 once.
-void CHayashi::Animation25() {
+void CHayashi::PlayFallForwardLanding() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[11];
 		this->frame = 0.0f;
@@ -503,7 +503,7 @@ void CHayashi::Animation25() {
 // Status: matching
 // Animation 26: plays the file's animation 8, then goes to animation 27 in
 // its second phase.
-void CHayashi::Animation26() {
+void CHayashi::PlayFallBackward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[8];
 		this->frame = 0.0f;
@@ -519,7 +519,7 @@ void CHayashi::Animation26() {
 // Address: 0x000DFFB0
 // Status: matching
 // Animation 27: plays the file's animation 9 once.
-void CHayashi::Animation27() {
+void CHayashi::PlayFallBackwardLanding() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[9];
 		this->frame = 0.0f;
@@ -560,7 +560,7 @@ void CHayashi::WalkBlended() {
 // Status: matching
 // Animation 3: stands (animation 19) or walks, with the overlay 14 on top (the
 // blend set before the frames, as in WalkBlended).
-void CHayashi::Animation3() {
+void CHayashi::PlayAim() {
 	if (this->animPhase == 0) {
 		this->overlay = this->file->entries[14];
 		this->weightOverlay = -1.0f;
@@ -583,7 +583,7 @@ void CHayashi::Animation3() {
 // Status: matching
 // Animation 4: like animation 3 with the overlay 16; when it stands, the
 // turn of the owner picks between animation 19 and 32.
-void CHayashi::Animation4() {
+void CHayashi::PlayShoot() {
 	if (this->animPhase == 0) {
 		this->overlay = this->file->entries[16];
 		this->weightOverlay = -1.0f;
@@ -610,7 +610,7 @@ void CHayashi::Animation4() {
 // Status: matching
 // Animation 5: like animation 3 with the overlay 18; goes back to state 1
 // when the overlay ends.
-void CHayashi::Animation5() {
+void CHayashi::PlayLower() {
 	if (this->animPhase == 0) {
 		this->overlay = this->file->entries[18];
 		this->weightOverlay = -1.0f;
@@ -632,6 +632,6 @@ void CHayashi::Animation5() {
 }
 
 // Address: 0x00217BAC
-DWORD g_defaultAnimation_MAYBE[1] = {
+DWORD g_defaultAnimation[1] = {
 	0x1b
 };

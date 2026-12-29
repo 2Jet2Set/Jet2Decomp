@@ -136,7 +136,7 @@ void CRoboyMenuFull::SelectItem() {
 				CreateSaveMenu(0, headers);
 			} else {
 				this->state = 5;
-				showInsufficientMemory(g_activeController_MAYBE);
+				showInsufficientMemory(g_activeController);
 			}
 			this->pages[this->page].selection = 0;
 			break;
@@ -376,7 +376,7 @@ void CRoboyMenuFull::CursorLeft() {
 				this->items[this->page][this->pages[this->page].selection].value = 1;
 			}
 			if (this->items[this->page][this->pages[this->page].selection].value == 1) {
-				g_rumble.Start(g_activeController_MAYBE, 1, NULL);
+				g_rumble.Start(g_activeController, 1, NULL);
 			}
 			break;
 		case 1:
@@ -445,7 +445,7 @@ void CRoboyMenuFull::CursorRight() {
 				this->items[this->page][this->pages[this->page].selection].value = 0;
 			}
 			if (this->items[this->page][this->pages[this->page].selection].value == 1) {
-				g_rumble.Start(g_activeController_MAYBE, 1, NULL);
+				g_rumble.Start(g_activeController, 1, NULL);
 			}
 			break;
 		case 1:
@@ -488,28 +488,28 @@ void CRoboyMenuFull::PollController() {
 	if (!this->inputEnabled) {
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & 4) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & 1) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & 8) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & 2) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
 		this->CursorUp();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->CursorUp();
 			this->timers[0].count = 0;
@@ -522,7 +522,7 @@ void CRoboyMenuFull::PollController() {
 		this->timers[0].count = 0;
 		this->timers[0].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY <= -0.5f) {
+	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->timers[4].count == -1) {
 			this->timers[4].count = 0;
 			this->CursorUp();
@@ -541,11 +541,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
 		this->CursorDown();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->CursorDown();
 			this->timers[1].count = 0;
@@ -558,7 +558,7 @@ void CRoboyMenuFull::PollController() {
 		this->timers[1].count = 0;
 		this->timers[1].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY >= 0.5f) {
+	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->timers[5].count == -1) {
 			this->timers[5].count = 0;
 			this->CursorDown();
@@ -577,11 +577,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		this->CursorLeft();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->CursorLeft();
 			this->timers[3].count = 0;
@@ -594,7 +594,7 @@ void CRoboyMenuFull::PollController() {
 		this->timers[3].count = 0;
 		this->timers[3].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+	if (g_activeControllerInput.lStickX <= -0.5f) {
 		if (this->timers[7].count == -1) {
 			this->timers[7].count = 0;
 			this->CursorLeft();
@@ -613,11 +613,11 @@ void CRoboyMenuFull::PollController() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		this->CursorRight();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->CursorRight();
 			this->timers[2].count = 0;
@@ -630,7 +630,7 @@ void CRoboyMenuFull::PollController() {
 		this->timers[2].count = 0;
 		this->timers[2].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+	if (g_activeControllerInput.lStickX >= 0.5f) {
 		if (this->timers[6].count == -1) {
 			this->timers[6].count = 0;
 			this->CursorRight();
@@ -784,6 +784,6 @@ RoboyMenuItem g_roboyMenuRootItems[6] = {
 };
 
 // Address: 0x0020D130
-DWORD g_roboyCounts_MAYBE[4] = {
+DWORD g_roboyCounts[4] = {
 	5, 5, 5, 5
 };

@@ -99,7 +99,7 @@ static TagData g_patcarTag = {
 // The parameters of the walk (the same values as g_benzParams of
 // CBenz)
 // Address: 0x00219030
-static WalkerParams g_patcarParams = {
+static CarWalkParams g_patcarParams = {
 	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x222, 1.3333334f, 0x10, 100.0f, 0
 };
 
@@ -135,18 +135,18 @@ extern PointWalkerState g_patcarStates[];
 
 // Address: 0x000E7F50
 // Status: matching
-// The vtable it stores is checked by content (slot 6 is the inline State1,
+// The vtable it stores is checked by content (slot 6 is the inline WaitForPlayer,
 // folded into 0x000D6A00).
-CPatcar::CPatcar(CFlock * owner) {
-	BenzFile * file = (BenzFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
+CPatcar::CPatcar(CMissionObject * owner) {
+	CarFile * file = (CarFile *)FileGet(eFILETYPE_ENEMY, eENEMY_PATCAR, 0, 0);
 	this->models = file->models;
 	this->animations = file->animations;
 	this->models[0]->stage1Key = 0x299D7657;
 	this->models[3]->stage1Key = 0x299D7657;
 	this->state = 0;
 	this->frame = 0;
-	this->position4 = this->models[0]->secondMesh->sphere;
-	this->idleFrame_MAYBE = (float)floor(g_missionPlayer->random->get() * (int)this->animations[4]->frames);
+	this->position4 = this->models[0]->wholeMesh->sphere;
+	this->lightFrame = (float)floor(g_missionPlayer->random->get() * (int)this->animations[4]->frames);
 	this->states = g_patcarStates;
 	this->pose = NewAnimation(this->animations[0], 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_patcarSphere);
@@ -160,7 +160,7 @@ CPatcar::CPatcar(CFlock * owner) {
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_patcarTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_patcarTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 		if (this->point != -1) {
@@ -171,7 +171,7 @@ CPatcar::CPatcar(CFlock * owner) {
 		this->point = -1;
 	}
 	this->tagFraction = 0.0f;
-	this->tagGlowTo_MAYBE = 0.0f;
+	this->tagOffset = 0.0f;
 }
 
 // Address: 0x000E8170
@@ -245,13 +245,13 @@ void CPatcar::Draw(unsigned phase) {
 			return;
 		}
 		g_missionGeometry->DrawTagProgress(this->tag);
-		model->tagGlowFrom_MAYBE = this->tagFraction;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->position4.z;
 		return;
 	case 0xD:
@@ -261,7 +261,7 @@ void CPatcar::Draw(unsigned phase) {
 			RotateZ(this->owner->angles.z);
 			this->models[0]->Animate(this->pose, 0.0f);
 			this->models[0]->LoadMeshMatrix(4);
-			this->models[2]->Draw(this->animations[4], this->idleFrame_MAYBE);
+			this->models[2]->Draw(this->animations[4], this->lightFrame);
 		}
 		return;
 	case 0xF:
@@ -281,7 +281,7 @@ void CPatcar::Draw(unsigned phase) {
 // Case 3: see the note above.
 // Slot 3: as slot 2 without the tag (the passes 15 and 16 of slot 2 are 17
 // and 18 here).
-void CPatcar::DrawEvent_MAYBE(unsigned phase) {
+void CPatcar::DrawFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
@@ -299,13 +299,13 @@ void CPatcar::DrawEvent_MAYBE(unsigned phase) {
 		} else {
 			return;
 		}
-		model->tagGlowFrom_MAYBE = this->tagFraction;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->Draw(0, 0);
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->position4.z;
 		return;
 	case 0xD:
@@ -315,7 +315,7 @@ void CPatcar::DrawEvent_MAYBE(unsigned phase) {
 			RotateZ(this->owner->angles.z);
 			this->models[0]->Animate(0, 0);
 			this->models[0]->LoadMeshMatrix(4);
-			this->models[2]->Draw(this->animations[4], this->idleFrame_MAYBE);
+			this->models[2]->Draw(this->animations[4], this->lightFrame);
 		}
 		return;
 	case 0x11:
@@ -333,8 +333,8 @@ void CPatcar::DrawEvent_MAYBE(unsigned phase) {
 // Address: 0x000E86F0
 // Status: matching
 // Puts the object on its first point, still, and clears the sounds.
-void CPatcar::State0() {
-	CPointWalker::State0();
+void CPatcar::PlaceAtStart() {
+	CPointWalker::PlaceAtStart();
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
 	this->cornerFalls[0] = this->cornerFalls[1] = this->cornerFalls[2] = this->cornerFalls[3] = this->owner->verticalSpeed = -0.01f;
@@ -350,8 +350,8 @@ void CPatcar::State0() {
 // Slot 6. Not in this object's code: the linker folded it into the identical
 // method of CBenz at 0x000D6A00 (the fields it reads are the same in
 // both objects), so it was a COMDAT, i.e. inline.
-inline void CPatcar::State1() {
-	if (!g_missionGeometry->IsSphereInView_MAYBE(&this->position4, this->params->goneDistance)) {
+inline void CPatcar::WaitForPlayer() {
+	if (!g_missionGeometry->IsSphereInView(&this->position4, this->params->goneDistance)) {
 		this->owner->flags &= ~0x101;
 		if (this->count <= 2) {
 			this->state = 5;
@@ -368,8 +368,8 @@ inline void CPatcar::State1() {
 
 // Slot 7. Not in this object's code: folded into the identical method of
 // CBenz at 0x000D7950, and inline here.
-inline void CPatcar::State2() {
-	CPointWalker::State2();
+inline void CPatcar::Patrol() {
+	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
 		if (this->IsOnRoute(0)) {
 			this->state = 3;
@@ -388,7 +388,7 @@ inline void CPatcar::State2() {
 // push, which runs down by a ninth each frame; then the machine goes on to state 2.
 void CPatcar::SlideAway() {
 	if (++this->counter < 120) {
-		CFlock * owner = this->owner;
+		CMissionObject * owner = this->owner;
 		if (owner->speed > 0.0f) {
 			this->position.x += this->direction.x * owner->speed;
 			this->position.z += this->direction.z * owner->speed;
@@ -408,7 +408,7 @@ void CPatcar::SlideAway() {
 // is done: it blows up.
 void CPatcar::BlowUp() {
 	if (this->owner->playerDistance < 30.0f) {
-		MakeMissionObject(NULL, &this->owner->position, 1);
+		MakeExplosion(NULL, &this->owner->position, 1);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->CreateEffect(0x37, &this->owner->position, NULL);
@@ -428,8 +428,8 @@ void CPatcar::BlowUp() {
 
 // State 9: the object is done. Folded into the identical state of
 // CBenz (0x000D6C50).
-void CPatcar::State9() {
-	CFlock * owner = this->owner;
+void CPatcar::Remove() {
+	CMissionObject * owner = this->owner;
 	if (owner != NULL) {
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
@@ -766,7 +766,7 @@ BOOL CPatcar::IsOnRoute(BOOL updateIndex) {
 // Status: matching
 // Makes the object for a mission object and hands the object its sound
 // callback.
-void __cdecl MakePatcar(CFlock * object, MissionRecord * record) {
+void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record) {
 	CPatcar * machine = new CPatcar(object);
 	machine->owner = object;
 	machine->params = &g_patcarParams.walk;
@@ -784,14 +784,14 @@ void __cdecl MakePatcar(CFlock * object, MissionRecord * record) {
 
 // Address: 0x00219144
 PointWalkerState g_patcarStates[10] = {
-	&CPointWalker::State0,
-	&CPointWalker::State1,
-	&CPointWalker::State2,
+	&CPointWalker::PlaceAtStart,
+	&CPointWalker::WaitForPlayer,
+	&CPointWalker::Patrol,
 	(PointWalkerState)&CPatcar::ChasePlayer,
 	(PointWalkerState)&CPatcar::SlideAway,
 	&CPointWalker::Nop0Arg,
-	(PointWalkerState)&CBenz::State6,
-	(PointWalkerState)&CBenz::State7,
+	(PointWalkerState)&CBenz::StopTagged,
+	(PointWalkerState)&CBenz::BecomeWreck,
 	(PointWalkerState)&CPatcar::BlowUp,
-	(PointWalkerState)&CPatcar::State9
+	(PointWalkerState)&CPatcar::Remove
 };

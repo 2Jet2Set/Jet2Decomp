@@ -23,35 +23,35 @@ CPausePage::CPausePage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	}
 	this->page = page;
 	this->flags = flags;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
-	this->spare2_MAYBE = 0;
-	this->spare3_MAYBE = 0;
-	this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-	this->titleBar_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9F);
-	this->linesFrame_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xA0);
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
+	this->unused_0xF8 = 0;
+	this->unused_0xFC = 0;
+	this->noiseBottom = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+	this->graffitiBand = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9F);
+	this->linesBand = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xA0);
 	this->title = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xA1);
 	for (int i = 0; i < 5; i++) {
 		this->lines[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xA2 + i);
 	}
-	this->pageBorder_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9E);
-	if (this->pageBorder_MAYBE != NULL) {
-		this->pageBorder_MAYBE->flags &= ~1;
-		this->pageBorder_MAYBE->flags |= 1;
+	this->arrows = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9E);
+	if (this->arrows != NULL) {
+		this->arrows->flags &= ~1;
+		this->arrows->flags |= 1;
 	}
-	this->mark = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFF);
-	if (this->mark != NULL) {
-		this->mark->flags &= ~1;
-		this->mark->flags |= 1;
+	this->clearedStamp = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFF);
+	if (this->clearedStamp != NULL) {
+		this->clearedStamp->flags &= ~1;
+		this->clearedStamp->flags |= 1;
 	}
-	this->iconSprite_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+	this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
 	this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
 	this->frame = 0.0f;
-	this->backdrop_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
-	this->spare1_MAYBE = 0;
-	this->fadeMax_MAYBE = 1.0f;
-	this->fadeMin_MAYBE = 0.5f;
+	this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+	this->unused_0xD4 = 0;
+	this->unused_0xD8 = 1.0f;
+	this->unused_0xDC = 0.5f;
 	new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->page + 0xF, NULL, 0x80000000, -1);
 }
 
@@ -90,7 +90,7 @@ void CPausePage::DrawListCoveredPause(unsigned phase) {
 	case 8: {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -100,12 +100,12 @@ void CPausePage::DrawListCoveredPause(unsigned phase) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->backdrop_MAYBE != NULL) this->backdrop_MAYBE->Draw(NULL, 0.0f);
-		g_pMGameGLInterface->SetDepthBias(-25.0f);
-		if (this->iconSprite_MAYBE != NULL) this->iconSprite_MAYBE->Draw(this->anim, this->frame);
 		if (this->background != NULL) this->background->Draw(NULL, 0.0f);
-		if (this->titleBar_MAYBE != NULL) this->titleBar_MAYBE->Draw(NULL, 0.0f);
-		if (this->pageBorder_MAYBE != NULL) this->pageBorder_MAYBE->Draw(NULL, 0.0f);
+		g_pMGameGLInterface->SetDepthBias(-25.0f);
+		if (this->corners != NULL) this->corners->Draw(this->anim, this->frame);
+		if (this->noiseBottom != NULL) this->noiseBottom->Draw(NULL, 0.0f);
+		if (this->graffitiBand != NULL) this->graffitiBand->Draw(NULL, 0.0f);
+		if (this->arrows != NULL) this->arrows->Draw(NULL, 0.0f);
 		if (this->title != NULL) {
 			unsigned length = strlen((*g_pauseStrings[g_Language.Get()])[this->page * 6]);
 			if (length != 0) {
@@ -113,10 +113,10 @@ void CPausePage::DrawListCoveredPause(unsigned phase) {
 					this->title->SetPartColour(0xFF646464);
 					this->title->Draw(NULL, 0.0f);
 					this->title->SetPartColour(-1);
-					if (this->mark != NULL) {
+					if (this->clearedStamp != NULL) {
 						PushMatrix();
 						SetTranslateTransformedCoord(&g_pausePositions[g_Language.Get()][5].x);
-						this->mark->Draw(NULL, 0.0f);
+						this->clearedStamp->Draw(NULL, 0.0f);
 						PopMatrix();
 					}
 				} else {
@@ -130,7 +130,7 @@ void CPausePage::DrawListCoveredPause(unsigned phase) {
 			}
 		}
 		if (this->flags & 0x80000000) {
-			if (this->linesFrame_MAYBE != NULL) this->linesFrame_MAYBE->Draw(NULL, 0.0f);
+			if (this->linesBand != NULL) this->linesBand->Draw(NULL, 0.0f);
 			for (int i = 0; i < 5; i++) {
 				if (this->lines[i] != NULL) {
 					unsigned length = strlen((*g_pauseStrings[g_Language.Get()])[i + this->page * 6 + 1]);
@@ -147,10 +147,10 @@ void CPausePage::DrawListCoveredPause(unsigned phase) {
 							this->lines[i]->SetPartColour(0xFF646464);
 							this->lines[i]->Draw(NULL, 0.0f);
 							this->lines[i]->SetPartColour(-1);
-							if (this->mark != NULL) {
+							if (this->clearedStamp != NULL) {
 								PushMatrix();
 								SetTranslateTransformedCoord(&g_pausePositions[g_Language.Get()][i].x);
-								this->mark->Draw(NULL, 0.0f);
+								this->clearedStamp->Draw(NULL, 0.0f);
 								PopMatrix();
 							}
 						} else {

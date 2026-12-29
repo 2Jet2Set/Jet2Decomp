@@ -47,7 +47,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		menu->slotScanned[menu->driveSlot] = menu->StartScan(menu->driveSlot);
 		break;
 	case 1:
-		if (getSomeUnknownAllocated_0x6Field() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (IsFadeOver() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 2;
 			menu->cameraFrame = 0.0f;
@@ -62,7 +62,7 @@ void CGraffitiTagBoard::Exec0Default() {
 			this->state = 3;
 			break;
 		}
-		if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+		if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
 			menu->cameraFrame = 298.0f;
 			menu->skipCamera = 1;
 			menu->PlayMenuSound(0);
@@ -92,7 +92,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		}
 		break;
 	case 12:
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & 5) {
 			menu->PlayMenuSound(0);
 			this->state = 10;
 		}
@@ -174,7 +174,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		break;
 	}
 	case 9:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}

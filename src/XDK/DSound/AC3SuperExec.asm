@@ -2,9 +2,9 @@
 ; first of the six blocks of an AC-3 frame), then loads and runs the programs it asks for: the Dolby Surround
 ; encoder or a downmix, and the AC-3 encoder's three passes.
 
-TimerEnable_MAYBE	equ	$FFFFB0
-TimerReset_MAYBE	equ	$FFFFB1
-TimerLimit_MAYBE	equ	$FFFFB2
+TimerControl	equ	$FFFFB0
+TimerLoad	equ	$FFFFB1
+TimerCompare	equ	$FFFFB2
 TimerCount	equ	$FFFFB3		; counts processor cycles
 Idle	equ	$FFFFC4
 Interrupts	equ	$FFFFC5		; bit 1: a frame starts; a 1 written clears a bit
@@ -36,9 +36,9 @@ Start
 	move    #$0,x0
 	movem   x0,p:>FrameCycles
 	movem   x0,p:>FrameStart
-	movep   #$FFFFFF,x:TimerLimit_MAYBE
-	movep   #$1,x:TimerEnable_MAYBE
-	movep   #$1,x:TimerReset_MAYBE
+	movep   #$FFFFFF,x:TimerCompare
+	movep   #$1,x:TimerControl
+	movep   #$1,x:TimerLoad
 	movec   #$0,sp
 	movec   #$BE0,ep
 	movec   #$20,sz

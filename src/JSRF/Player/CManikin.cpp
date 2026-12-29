@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/CManikin.cpp
 Object 0x000E5450-0x000E69DF: the component CManikin (vtable 0x001CED80,
-0x184 bytes) of a mission object, derived from CMissionComponent_MAYBE, with its
+0x184 bytes) of a mission object, derived from CMissionComponent, with its
 factory. It is a state machine (g_manikinStateList) and a table of animations
 (g_manikinAnimationStates) with a model, three probes of the collision manager, a sphere
 collider and a tag.
@@ -72,8 +72,8 @@ void CManikin::Draw(unsigned phase) {
 	if (phase == 0) {
 		SetTranslateTransformedCoord(&this->owner->position.x);
 		RotateY(this->heading + 0x8000);
-		this->model->tagGlowFrom_MAYBE = this->tagFraction;
-		this->model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		this->model->tagFraction = this->tagFraction;
+		this->model->tagOffset = this->tagOffset;
 		this->model->stage1AlphaOffset = this->light;
 		this->model->Draw(this->clip, this->frame);
 		g_missionGeometry->UpdatePointSprite(this->point);
@@ -87,7 +87,7 @@ void CManikin::Draw(unsigned phase) {
 // Status: matching
 // State 0: puts the mission object at its place with the heading of its
 // angles and measures the light there.
-void CManikin::State0() {
+void CManikin::Place() {
 	D3DVECTOR direction;
 	this->owner->flags = 0;
 	this->position = this->owner->home;
@@ -112,7 +112,7 @@ void CManikin::State0() {
 
 // Address: 0x000E55D0
 // Status: matching
-void CManikin::WaitTimeout() {
+void CManikin::LieAhead() {
 	this->counter++;
 	if (this->counter > 0xF0) {
 		this->phase = 0;
@@ -125,7 +125,7 @@ void CManikin::WaitTimeout() {
 
 // Address: 0x000E5610
 // Status: matching
-void CManikin::WaitTimeout2() {
+void CManikin::LieBehind() {
 	this->counter++;
 	if (this->counter > 0xF0) {
 		this->phase = 0;
@@ -138,7 +138,7 @@ void CManikin::WaitTimeout2() {
 
 // Address: 0x000E5650
 // Status: matching
-void CManikin::StartWaitTimeout2() {
+void CManikin::LandBehind() {
 	if (this->phase == 2) {
 		this->state = 0xA;
 		this->counter = 0;
@@ -147,7 +147,7 @@ void CManikin::StartWaitTimeout2() {
 
 // Address: 0x000E5670
 // Status: matching
-void CManikin::StartWaitTimeout() {
+void CManikin::LandAhead() {
 	if (this->phase == 2) {
 		this->state = 5;
 		this->counter = 0;
@@ -157,7 +157,7 @@ void CManikin::StartWaitTimeout() {
 // Address: 0x000E5690
 // Status: matching
 // Animation 0: plays the clip at 0.5 a frame and loops.
-void CManikin::Animation0() {
+void CManikin::PlayStand() {
 	if (this->phase == 0) {
 		this->clip = this->animations[0];
 		this->frame = 0.0f;
@@ -170,7 +170,7 @@ void CManikin::Animation0() {
 // Address: 0x000E56D0
 // Status: matching
 // Animations 1 to 12: play a clip of the table once at 0.5 a frame.
-void CManikin::Animation1() {
+void CManikin::PlayKnockAheadSlow() {
 	if (this->phase == 0) {
 		this->clip = this->animations[6];
 		this->frame = 0.0f;
@@ -184,7 +184,7 @@ void CManikin::Animation1() {
 
 // Address: 0x000E5720
 // Status: matching
-void CManikin::Animation2() {
+void CManikin::PlayKnockAheadFast() {
 	if (this->phase == 0) {
 		this->clip = this->animations[7];
 		this->frame = 0.0f;
@@ -198,7 +198,7 @@ void CManikin::Animation2() {
 
 // Address: 0x000E5770
 // Status: matching
-void CManikin::Animation3() {
+void CManikin::PlayLandAhead() {
 	if (this->phase == 0) {
 		this->clip = this->animations[8];
 		this->frame = 0.0f;
@@ -212,7 +212,7 @@ void CManikin::Animation3() {
 
 // Address: 0x000E57C0
 // Status: matching
-void CManikin::Animation4() {
+void CManikin::PlayGetUpAhead() {
 	if (this->phase == 0) {
 		this->clip = this->animations[2];
 		this->frame = 0.0f;
@@ -226,7 +226,7 @@ void CManikin::Animation4() {
 
 // Address: 0x000E5810
 // Status: matching
-void CManikin::Animation5() {
+void CManikin::PlayKnockBehindSlow() {
 	if (this->phase == 0) {
 		this->clip = this->animations[3];
 		this->frame = 0.0f;
@@ -240,7 +240,7 @@ void CManikin::Animation5() {
 
 // Address: 0x000E5860
 // Status: matching
-void CManikin::Animation6() {
+void CManikin::PlayKnockBehindFast() {
 	if (this->phase == 0) {
 		this->clip = this->animations[4];
 		this->frame = 0.0f;
@@ -254,7 +254,7 @@ void CManikin::Animation6() {
 
 // Address: 0x000E58B0
 // Status: matching
-void CManikin::Animation7() {
+void CManikin::PlayLandBehind() {
 	if (this->phase == 0) {
 		this->clip = this->animations[5];
 		this->frame = 0.0f;
@@ -268,7 +268,7 @@ void CManikin::Animation7() {
 
 // Address: 0x000E5900
 // Status: matching
-void CManikin::Animation8() {
+void CManikin::PlayGetUpBehind() {
 	if (this->phase == 0) {
 		this->clip = this->animations[1];
 		this->frame = 0.0f;
@@ -282,7 +282,7 @@ void CManikin::Animation8() {
 
 // Address: 0x000E5950
 // Status: matching
-void CManikin::Animation9() {
+void CManikin::PlayKnockSideBehind() {
 	if (this->phase == 0) {
 		this->clip = this->animations[9];
 		this->frame = 0.0f;
@@ -296,7 +296,7 @@ void CManikin::Animation9() {
 
 // Address: 0x000E59A0
 // Status: matching
-void CManikin::Animation10() {
+void CManikin::PlayLandSideBehind() {
 	if (this->phase == 0) {
 		this->clip = this->animations[10];
 		this->frame = 0.0f;
@@ -310,7 +310,7 @@ void CManikin::Animation10() {
 
 // Address: 0x000E59F0
 // Status: matching
-void CManikin::Animation11() {
+void CManikin::PlayKnockSideAhead() {
 	if (this->phase == 0) {
 		this->clip = this->animations[11];
 		this->frame = 0.0f;
@@ -324,7 +324,7 @@ void CManikin::Animation11() {
 
 // Address: 0x000E5A40
 // Status: matching
-void CManikin::Animation12() {
+void CManikin::PlayLandSideAhead() {
 	if (this->phase == 0) {
 		this->clip = this->animations[12];
 		this->frame = 0.0f;
@@ -501,7 +501,7 @@ BOOL CManikin::PushOutOfContacts(CollisionQuery * query, D3DVECTOR * position) {
 // Status: matching
 // Makes the component of a mission object: it starts where the record puts the
 // object, with the angles of the record.
-void __cdecl MakeManikin(CFlock * object, MissionRecord * record) {
+void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record) {
 	CManikin * machine = new CManikin(object);
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 4);
 	machine->owner = object;
@@ -515,7 +515,7 @@ void __cdecl MakeManikin(CFlock * object, MissionRecord * record) {
 
 // Address: 0x000E5FF0
 // Status: matching
-CManikin::CManikin(CFlock * owner) {
+CManikin::CManikin(CMissionObject * owner) {
 	ManikinFile * file = (ManikinFile *)FileGet(eFILETYPE_ENEMY, eENEMY_MANIKIN, 0, 0);
 	this->model = file->models[0];
 	this->animations = file->animations;
@@ -533,10 +533,10 @@ CManikin::CManikin(CFlock * owner) {
 	this->body.mask1 = 0x400;
 	this->body.mask2 = 1;
 	this->body.results = NULL;
-	this->tag = g_lpTagManager.registerTag_MAYBE(&g_manikinTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
+	this->tag = g_lpTagManager.AddTag(&g_manikinTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
 	g_lpTagManager.SetTagActive(this->tag, FALSE);
 	this->tagFraction = 0.0f;
-	this->tagGlowTo_MAYBE = 0.0f;
+	this->tagOffset = 0.0f;
 	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 }
 
@@ -547,13 +547,13 @@ CManikin::CManikin(CFlock * owner) {
 // Address: 0x000E6900
 // Status: matching
 // Slot 1: moves the object out of the stage and finds its tag again.
-void CManikin::LateUpdate_MAYBE() {
+void CManikin::LateUpdate() {
 	D3DVECTOR offset;
 	this->ResolveProbes();
 	vDiff(&offset, &this->position, &this->owner->position);
 	this->distance = vNorm(&offset);
 	AddManagerPoint(this->owner->kind, &this->owner->position);
-	if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagGlowTo_MAYBE, &this->tagFraction)) {
+	if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= 0x2000;
 	}
 }
@@ -580,18 +580,18 @@ void CManikin::GetUp() {
 
 // Address: 0x00218D90
 ManikinState g_manikinStateList[16] = {
-	&CManikin::State0, &CManikin::Fall, &CManikin::KnockAheadSlow, &CManikin::KnockAheadFast,
-	&CManikin::StartWaitTimeout, &CManikin::WaitTimeout, &CManikin::GetUp, &CManikin::KnockBehindSlow,
-	&CManikin::KnockBehindFast, &CManikin::StartWaitTimeout2, &CManikin::WaitTimeout2, &CManikin::GetUp,
-	&CManikin::KnockSideBehind, &CManikin::StartWaitTimeout2, &CManikin::KnockSideAhead, &CManikin::StartWaitTimeout
+	&CManikin::Place, &CManikin::Fall, &CManikin::KnockAheadSlow, &CManikin::KnockAheadFast,
+	&CManikin::LandAhead, &CManikin::LieAhead, &CManikin::GetUp, &CManikin::KnockBehindSlow,
+	&CManikin::KnockBehindFast, &CManikin::LandBehind, &CManikin::LieBehind, &CManikin::GetUp,
+	&CManikin::KnockSideBehind, &CManikin::LandBehind, &CManikin::KnockSideAhead, &CManikin::LandAhead
 };
 
 // Address: 0x00218DD0
 ManikinState g_manikinAnimationStates[13] = {
-	&CManikin::Animation0, &CManikin::Animation1, &CManikin::Animation2, &CManikin::Animation3,
-	&CManikin::Animation4, &CManikin::Animation5, &CManikin::Animation6, &CManikin::Animation7,
-	&CManikin::Animation8, &CManikin::Animation9, &CManikin::Animation10, &CManikin::Animation11,
-	&CManikin::Animation12
+	&CManikin::PlayStand, &CManikin::PlayKnockAheadSlow, &CManikin::PlayKnockAheadFast, &CManikin::PlayLandAhead,
+	&CManikin::PlayGetUpAhead, &CManikin::PlayKnockBehindSlow, &CManikin::PlayKnockBehindFast, &CManikin::PlayLandBehind,
+	&CManikin::PlayGetUpBehind, &CManikin::PlayKnockSideBehind, &CManikin::PlayLandSideBehind, &CManikin::PlayKnockSideAhead,
+	&CManikin::PlayLandSideAhead
 };
 
 // Address: 0x000E6100

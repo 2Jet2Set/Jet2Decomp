@@ -43,7 +43,7 @@ void CGraffitiMenu::ResetLayer() {
 	this->keyboardColumn = 0;
 	this->keyboardRow = 0;
 	this->keyboardPart = 0;
-	this->keyboardState_MAYBE = 0;
+	this->keyboardState = 0;
 	this->showKeyGlyph = 0;
 	this->firstKindColour = 0;
 	this->secondKindColour = 0;
@@ -247,22 +247,22 @@ void CGraffitiMenu::StepPartColour() {
 // the stick moves it.
 void CGraffitiMenu::InputTurn() {
 	if (this->selectedPart < 0) {
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x200) {
+		if (g_activeControllerInput.heldButtonMask & 0x200) {
 			if (--this->pen.angleZ < 0) {
 				this->pen.angleZ = 0x167;
 			}
-		} else if (g_activeControllerInput_MAYBE.heldButtonMask & 0x100) {
+		} else if (g_activeControllerInput.heldButtonMask & 0x100) {
 			if (++this->pen.angleZ > 0x167) {
 				this->pen.angleZ = 0;
 			}
 		}
 	}
 	if (this->selectedPart < 0) {
-		if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.7f) {
+		if (g_activeControllerInput.lStickMagnitude < 0.7f) {
 			return;
 		}
-		float x = -g_activeControllerInput_MAYBE.lStickX;
-		float y = -g_activeControllerInput_MAYBE.lStickY;
+		float x = -g_activeControllerInput.lStickX;
+		float y = -g_activeControllerInput.lStickY;
 		float stepX = x >= 0.7f ? 1.0f : (x <= -0.7f ? -1.0f : 0.0f);
 		float stepY = y >= 0.7f ? 1.0f : (y <= -0.7f ? -1.0f : 0.0f);
 		this->pen.angleX += (int)stepY;
@@ -281,16 +281,16 @@ void CGraffitiMenu::InputTurn() {
 		}
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x200) {
+	if (g_activeControllerInput.heldButtonMask & 0x200) {
 		this->parts[this->selectedPart].angleZ -= 0x16C;
-	} else if (g_activeControllerInput_MAYBE.heldButtonMask & 0x100) {
+	} else if (g_activeControllerInput.heldButtonMask & 0x100) {
 		this->parts[this->selectedPart].angleZ += 0x16C;
 	}
-	if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.2) {
+	if (g_activeControllerInput.lStickMagnitude < 0.2) {
 		return;
 	}
-	float x = -g_activeControllerInput_MAYBE.lStickX;
-	float y = -g_activeControllerInput_MAYBE.lStickY;
+	float x = -g_activeControllerInput.lStickX;
+	float y = -g_activeControllerInput.lStickY;
 	this->parts[this->selectedPart].angleX += (int)(y * 182.04445f);
 	this->parts[this->selectedPart].angleY += (int)(x * 182.04445f);
 }
@@ -300,7 +300,7 @@ void CGraffitiMenu::InputTurn() {
 // On a confirm button: clears the selected part, and resets the layer when no part is left
 // (or when nothing was selected).
 void CGraffitiMenu::ClearPart() {
-	if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+	if (!(g_activeControllerInput.pressedButtonMask & 5)) {
 		return;
 	}
 	this->PlayMenuSound(0);
@@ -341,9 +341,9 @@ void CGraffitiMenu::StepPenSize() {
 // parts are scaled, their places scale with them.
 void CGraffitiMenu::InputScale() {
 	float d = 0.0f;
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x200) {
+	if (g_activeControllerInput.heldButtonMask & 0x200) {
 		d = 0.01f;
-	} else if (g_activeControllerInput_MAYBE.heldButtonMask & 0x100) {
+	} else if (g_activeControllerInput.heldButtonMask & 0x100) {
 		d = -0.01f;
 	}
 	if (this->selectedPart < 0) {
@@ -365,11 +365,11 @@ void CGraffitiMenu::InputScale() {
 			this->parts[this->selectedPart].scaleZ = 5.0f;
 		}
 	}
-	if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.2) {
+	if (g_activeControllerInput.lStickMagnitude < 0.2) {
 		return;
 	}
-	float sx = g_activeControllerInput_MAYBE.lStickX;
-	float sy = -g_activeControllerInput_MAYBE.lStickY;
+	float sx = g_activeControllerInput.lStickX;
+	float sy = -g_activeControllerInput.lStickY;
 	if (this->variant <= 1) {
 		sx *= 0.01f;
 		sy *= 0.01f;
@@ -423,9 +423,9 @@ void CGraffitiMenu::InputScale() {
 void CGraffitiMenu::InputMove() {
 	float d = 0.0f;
 	if (this->parts[this->selectedPart].id >= 0 || this->selectedPart < 0) {
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x200) {
+		if (g_activeControllerInput.heldButtonMask & 0x200) {
 			d = -0.05f;
-		} else if (g_activeControllerInput_MAYBE.heldButtonMask & 0x100) {
+		} else if (g_activeControllerInput.heldButtonMask & 0x100) {
 			d = 0.05f;
 		}
 		if (this->selectedPart < 0) {
@@ -447,11 +447,11 @@ void CGraffitiMenu::InputMove() {
 				this->parts[this->selectedPart].depth = 14.0f;
 			}
 		}
-		if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.2) {
+		if (g_activeControllerInput.lStickMagnitude < 0.2) {
 			return;
 		}
-		float sx = g_activeControllerInput_MAYBE.lStickX * 0.05f;
-		float sy = -g_activeControllerInput_MAYBE.lStickY;
+		float sx = g_activeControllerInput.lStickX * 0.05f;
+		float sy = -g_activeControllerInput.lStickY;
 		sy *= 0.05f;
 		if (this->selectedPart < 0) {
 			for (int i = 0; i < 15; i++) {
@@ -512,17 +512,17 @@ void CGraffitiMenu::StepPartValue() {
 // below part 0 come -1 and, on screen 9 only, -2. Then shows the model of the selection.
 void CGraffitiMenu::SelectPart() {
 	int lowest = this->screen != 9 ? -1 : -2;
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		this->holdLeft++;
 	} else {
 		this->holdLeft = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		this->holdRight++;
 	} else {
 		this->holdRight = 0;
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdRight > 25) {
 			this->holdRight = 20;
@@ -531,7 +531,7 @@ void CGraffitiMenu::SelectPart() {
 			this->selectedPart = lowest;
 		}
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
 		this->PlayMenuSound(3);
 		if (this->holdLeft > 25) {
 			this->holdLeft = 20;
@@ -773,7 +773,7 @@ void CGraffitiMenu::DrawLayer() {
 			sel = 100;
 			break;
 		}
-		if (!(g_activeControllerInput_MAYBE.lStickMagnitude <= 0.2f && sel >= 0 && sel < 100) && this->screen != 8) {
+		if (!(g_activeControllerInput.lStickMagnitude <= 0.2f && sel >= 0 && sel < 100) && this->screen != 8) {
 			sel = -1;
 		}
 	}
@@ -909,27 +909,27 @@ int CGraffitiMenu::InputKeyboard() {
 			}
 		}
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		this->keyboardHoldUp++;
 	} else {
 		this->keyboardHoldUp = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		this->keyboardHoldDown++;
 	} else {
 		this->keyboardHoldDown = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		this->keyboardHoldLeft++;
 	} else {
 		this->keyboardHoldLeft = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		this->keyboardHoldRight++;
 	} else {
 		this->keyboardHoldRight = 0;
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->keyboardHoldRight > 25) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->keyboardHoldRight > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardColumn++;
 		if (this->keyboardHoldRight > 25) {
@@ -944,7 +944,7 @@ int CGraffitiMenu::InputKeyboard() {
 		while (KEYBOARD_CODE() == 0x386) {
 			this->keyboardColumn++;
 		}
-	} else if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->keyboardHoldLeft > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->keyboardHoldLeft > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardColumn--;
 		if (this->keyboardHoldLeft > 25) {
@@ -959,7 +959,7 @@ int CGraffitiMenu::InputKeyboard() {
 		while (KEYBOARD_CODE() == 0x386) {
 			this->keyboardColumn--;
 		}
-	} else if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x2000) || this->keyboardHoldDown > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & 0x2000) || this->keyboardHoldDown > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardRow++;
 		if (this->keyboardHoldDown > 25) {
@@ -976,7 +976,7 @@ int CGraffitiMenu::InputKeyboard() {
 				this->keyboardRow = 0;
 			}
 		}
-	} else if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x1000) || this->keyboardHoldUp > 25) {
+	} else if ((g_activeControllerInput.pressedButtonMask & 0x1000) || this->keyboardHoldUp > 25) {
 		this->PlayMenuSound(3);
 		this->keyboardRow--;
 		if (this->keyboardHoldUp > 25) {
@@ -1002,13 +1002,13 @@ int CGraffitiMenu::InputKeyboard() {
 			this->keyboardColumn = 17;
 		}
 	}
-	if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
+	if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
 		int code = KEYBOARD_CODE();
 		if (code >= 800) {
 			code = -1;
 		}
 		this->keyGlyph = code;
-		if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+		if (!(g_activeControllerInput.pressedButtonMask & 5)) {
 			return 0;
 		}
 		this->PlayMenuSound(1);
@@ -1121,4 +1121,4 @@ int g_cursorBlinkFalling = 0;
 
 // Address: 0x00258F70
 // Layout: stand-in (four bytes of the original's .bss that no code reads, between the two words of its neighbours)
-int g_spareWordB_MAYBE = 0;
+int g_unusedWordB = 0;

@@ -21,11 +21,11 @@ struct CTalkRegistry {
 
 	int  AddTalkCharacter(TalkCharacter * talkChar, int talkCharIndex, int talkEvent);
 	TalkCharacterNode * FindTalkCharacter(int id);
-	void AddTalkTrigger(TalkTrigger * trigger, int exclusive_MAYBE, int matchId_MAYBE, int entering_MAYBE, int characterId);
+	void AddTalkTrigger(TalkTrigger * trigger, int talkPressed, int talking, int canStart, int characterId);
 	BOOL IsTriggerEntered(int trigger, int talkCharIndex);
 	void ClearTriggers();
 	void RemoveTalkCharacter(int id); // defined in TalkCharLive
-	TalkCharacterNode * GetCharacters();   // the body is CCarriedBall::GetFirstDWORDMember's, folded with it
+	TalkCharacterNode * GetCharacters();   // the body is CCarriedBall::IsActive's, folded with it
 	CTalkRegistry() : count(1), characters(NULL), charactersTail(&characters), triggers(NULL), triggersTail(NULL) { }
 	~CTalkRegistry() { }
 	void calledDuringExec();

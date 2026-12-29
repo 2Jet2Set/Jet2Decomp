@@ -54,7 +54,7 @@ struct CStageChildObject : CActBase {
 	int                   angles[3];    // 0xFC
 	float                 scale[3];     // 0x108
 	D3DVECTOR             previous;     // 0x114
-	D3DVECTOR             pushFrom_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;     // 0x12C
 	float                 radius;       // 0x138
 	int                   baseAngles[3]; // 0x13C

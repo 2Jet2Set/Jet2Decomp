@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/CPlayerHolder.hpp
-Holder of a player state (vtable 0x001CD088, made by CMissionChild1,
-CMissionChild3 and LoadEventData): it allocates the 0x34-byte record of a
+Holder of a player state (vtable 0x001CD088, made by CCanThrow,
+CCanCatch and LoadEventData): it allocates the 0x34-byte record of a
 free player slot (4 to 31) and forwards calls to the player of the state
 with id +0x08. Its destructor is defined in PlayerHelpers.cpp. */
 

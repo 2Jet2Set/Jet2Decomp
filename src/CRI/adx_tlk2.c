@@ -35,30 +35,30 @@ void ADXT_StartFname(ADXT adxt, Char8 *fname)
 
 // Address: 0x0013AF10
 // Status: matching
-void cvfs_errfunc(void *obj, Char8 *msg)
+void adxxb_err_dvd(void *obj, Char8 *msg)
 {
 	ADXERR_CallErrFunc1(msg);
 }
 
 // Address: 0x0013AF20
 // Status: matching
-void initAdxDevices(Sint32 *settings_MAYBE)
+void ADXXB_SetupDvdFs(Sint32 *sprmd)
 {
-	cvFsEntryErrFunc(cvfs_errfunc, 0);
+	cvFsEntryErrFunc(adxxb_err_dvd, 0);
 	cvFsAddDev("MFS", mfCiGetInterface, 0);
 	cvFsAddDev("WX", wxCiGetInterface, 0);
 	cvFsSetDefDev("WX");
-	if (settings_MAYBE != 0)
-		cvfssetbuf(*settings_MAYBE);
+	if (sprmd != 0)
+		wxCiSetRootDir(*sprmd);
 	else
-		cvfssetbuf(0);
-	wxFicSetup();
+		wxCiSetRootDir(0);
+	ADXFIC_Init();
 }
 
 // Address: 0x0013AF90
 // Status: matching
-void FinishAdxDevices(void)
+void ADXXB_ShutdownDvdFs(void)
 {
-	wxFicTeardown();
+	ADXFIC_Finish();
 	cvFsFinish();
 }

@@ -10,7 +10,7 @@ The methods are declared in CPlayer (JSRF/Player/CPlayer.hpp).
 #define PLAYERLANDSTATE_HPP
 
 #include "PlayerMethodsTwo.hpp"
-#include "../Mission/CMission.hpp" // SomePerPlayerObjMember
+#include "../Mission/CMission.hpp" // PlayerStart
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
 #include "PlayerMovement.hpp" // CPickupEffect
@@ -49,12 +49,12 @@ extern PlayerIntMethod g_damageMidMidHandlers[12], g_damageMidSoftHandlers[12], 
 extern PlayerIntMethod g_damageSlowSoftHandlers[12], g_contactFastHardHandlers[12], g_contactFastMidHandlers[12], g_contactFastSoftHandlers[12];
 extern PlayerIntMethod g_contactMidHardHandlers[12], g_contactMidMidHandlers[12], g_contactMidSoftHandlers[12], g_contactSlowHardHandlers[12];
 extern PlayerIntMethod g_contactSlowMidHandlers[12], g_contactSlowSoftHandlers[12], g_resultFastHardHandlers[12], g_resultFastSoftHandlers[12];
-extern PlayerIntMethod g_resultNotFastHardHandlers[12], g_resultNotFastSoftHandlers[12], g_grindTimedHandlers[12], g_miscContactHandlers[12];
-extern PlayerIntMethod g_damageMisc1Handlers[12], g_gunContactHandlers[12], g_airGunContactHandlers[12], g_explosionContactHandlers[12];
-extern PlayerIntMethod g_damageExplosionHandlers[12], g_slowCopMidCopyHandlers_MAYBE[12], g_slowCopSoftHeadHandlers_MAYBE[12], g_slowCopMidHandlers[12];
-extern PlayerIntMethod g_slowCopSoftHandlers[12], g_damageCopMidCopyHandlers_MAYBE[12], g_damageCopSoftHeadHandlers_MAYBE[12], g_damageCopMidHandlers[12];
-extern PlayerIntMethod g_damageCopSoftHandlers[12], g_fenceContactHandlers[12], g_damageMisc2Handlers[12], g_groundTimedHandlers[12];
-extern PlayerIntMethod g_airTimedHandlers[12], g_skateContactHandlersCopy_MAYBE[12];
+extern PlayerIntMethod g_resultNotFastHardHandlers[12], g_resultNotFastSoftHandlers[12], g_grindRammedHandlers[12], g_miscContactHandlers[12];
+extern PlayerIntMethod g_airMiscHandlers[12], g_gunContactHandlers[12], g_airGunContactHandlers[12], g_explosionContactHandlers[12];
+extern PlayerIntMethod g_airExplosionHandlers[12], g_unusedSlowCopMidHandlers[12], g_unusedSlowCopSoftHandlers[12], g_slowCopMidHandlers[12];
+extern PlayerIntMethod g_slowCopSoftHandlers[12], g_unusedAirCopMidHandlers[12], g_unusedAirCopSoftHandlers[12], g_airCopMidHandlers[12];
+extern PlayerIntMethod g_airCopSoftHandlers[12], g_fenceContactHandlers[12], g_airFenceHandlers[12], g_groundRammedHandlers[12];
+extern PlayerIntMethod g_airRammedHandlers[12], g_unusedSkateContactHandlers[12];
 
 // Signed difference of two 16-bit angles (cdecl)
 int AngleDiff(int a, int b);

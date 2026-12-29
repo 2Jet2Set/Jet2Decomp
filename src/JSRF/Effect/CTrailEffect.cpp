@@ -30,7 +30,7 @@ CTrailEffect::CTrailEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CActBase(lpParent, ActID, Flags) {
 	this->state = 0;
 	this->flags = 0;
-	this->counter_MAYBE = 0;
+	this->emitFrames = 0;
 	this->head = 0;
 	this->tail = 0;
 	this->toggle = 1;

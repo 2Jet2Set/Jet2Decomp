@@ -3,7 +3,7 @@ Object 0x000CD1E0-0x000CD8AD: the state machine CPointWalker (vtable 0x001CE364)
 walks a mission object along a list of points. The object ends with the
 scalar deleting destructor 0x000CD890 (0x000CD8AD):
 the constructor 0x000CD7D0 and the slots 0x000CD800, 0x000CD850 follow the
-helpers, and the destructor body is the one of the base CMissionComponent_MAYBE (0x000E7EB0,
+helpers, and the destructor body is the one of the base CMissionComponent (0x000E7EB0,
 which the scalar deleting destructor calls). The next function, 0x000CD8B0, is
 the callback of the object of CAkumu. 0x000CD310 is not a slot: it is
 called from 0x000CD850 and from objects that derive from the class. 0x000CD720
@@ -20,19 +20,19 @@ objects. Slots 8 and 9 are pure.
 // Runs the state function of the current state, then the pure slot 8.
 void CPointWalker::Update() {
 	(this->*this->states[this->state])();
-	this->Animate_MAYBE();
+	this->UpdatePose();
 }
 
 // Address: 0x000CD200
 // Status: matching
-void CPointWalker::LateUpdate_MAYBE() {
-	this->Settle_MAYBE();
+void CPointWalker::LateUpdate() {
+	this->UpdateContacts();
 }
 
 // Address: 0x000CD210
 // Status: matching
 // Puts the object on the first point of the list, facing the second.
-void CPointWalker::State0() {
+void CPointWalker::PlaceAtStart() {
 	this->index = 1;
 	this->step = 1;
 	this->nearest = 1;
@@ -255,15 +255,15 @@ CPointWalker::CPointWalker() {
 	this->nearest = 0;
 	this->index = 0;
 	this->counter = 0;
-	this->soundHandle_MAYBE = 0;
-	this->secondSoundHandle_MAYBE = 0;
+	this->soundHandle = 0;
+	this->secondSoundHandle = 0;
 	this->state = 0;
 	this->pointHeld = 0;
 	memset(&this->direction, 0, sizeof(this->direction));
 }
 
 // The empty destructor: the linker folded it into the identical one of
-// CMemberDrawer at 0x000E7EB0. The scalar deleting destructor waits for it.
+// CNoiseTankDrawer at 0x000E7EB0. The scalar deleting destructor waits for it.
 CPointWalker::~CPointWalker() {
 }
 
@@ -271,7 +271,7 @@ CPointWalker::~CPointWalker() {
 // Status: matching
 // Starts the walk: puts the speed of the first point on the object and finds
 // which way to go.
-void CPointWalker::State1() {
+void CPointWalker::WaitForPlayer() {
 	if (this->owner->IsPlayerInRegion()) {
 		this->owner->speed = this->points->speed;
 		this->owner->flags &= ~0x100;
@@ -285,7 +285,7 @@ void CPointWalker::State1() {
 // Address: 0x000CD850
 // Status: matching
 // Every 61 frames looks for the way again, then walks.
-void CPointWalker::State2() {
+void CPointWalker::Patrol() {
 	int count = this->counter;
 	this->counter = count + 1;
 	if (count > 0x3C) {

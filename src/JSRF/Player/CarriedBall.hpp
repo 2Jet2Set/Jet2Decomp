@@ -20,7 +20,7 @@ The class is in CCarriedBall.hpp.
 // Creates the action with id 0x50
 void CreateBall(CActBase * parent, eACTID type);
 
-extern int g_ballThrowKinds_MAYBE[3]; // the kinds of throw ThrowBall passes to CBall::Throw
+extern int g_ballThrowKinds[4];       // the kinds of throw ThrowBall passes to CBall::Throw
 
 #include "CCarriedBall.hpp"
 

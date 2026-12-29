@@ -89,8 +89,8 @@ void CSysPlaneRegionManager::calledDuringExec0Default() {
 				     IsInTriangle((float *)&region->a, (float *)&hit)) ||
 				    (IntersectLinePlane((float *)&hit, (float *)&member->line, (float *)&region->b) && IsPointBetween((float *)&member->line, (float *)&hit) &&
 				     IsInTriangle((float *)&region->b, (float *)&hit))) {
-					region->hits[region->hitCount].regionData_MAYBE = member->regionData_MAYBE;
-					region->hits[region->hitCount].regionState_MAYBE = member->regionState_MAYBE;
+					region->hits[region->hitCount].kind = member->kind;
+					region->hits[region->hitCount].id = member->id;
 					region->hits[region->hitCount].controllerIndex = member->controllerIndex;
 					region->hitCount++;
 				}

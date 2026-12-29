@@ -58,7 +58,7 @@ extern RoboyMenuItem g_roboyMenuRootItems[6];
 // thiscall, ret 0xC; flag 0x100)
 #include "CMainPage.hpp"
 #include "CStageListPage.hpp"
-#include "SaveSettingsPage_MAYBE.hpp"
+#include "SystemPage.hpp"
 #include "CTutorialPage.hpp"
 #include "../Hud/CStageScores.hpp"
 #include "COptionsPage.hpp"
@@ -79,6 +79,6 @@ extern DWORD g_dwJetTechScoresPerStage[6][13];
 extern DWORD g_dwJetDashScoresPerStage[6][6];
 extern DWORD g_dwJetFlagScoresPerStage[6][7];
 
-void CreateFullRoboyMenu(void* unused, DWORD mode_MAYBE);
+void CreateFullRoboyMenu(void* unused, DWORD inGarage);
 
 #endif

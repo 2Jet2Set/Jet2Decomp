@@ -14,8 +14,8 @@ enum eSEQUENCE {
 	eSEQUENCE_LoadSprNorm,
 	eSEQUENCE_WaitLoadSprNorm,
 	eSEQUENCE_StartBuildCache,
-	eSEQUENCE_WaitDestructAct0x1,
-	eSEQUENCE_SwitchOnGlobal0x5,
+	eSEQUENCE_WaitStartupGone,
+	eSEQUENCE_SwitchAfterStartup,
 	eSEQUENCE_LoadLogos,
 	eSEQUENCE_StartLogos,
 	eSEQUENCE_WaitDestructLogos,
@@ -23,12 +23,12 @@ enum eSEQUENCE {
 	eSEQUENCE_PrepareTitle,
 	eSEQUENCE_SetNextMethod,
 	eSEQUENCE_WaitEndTitle,
-	eSEQUENCE_SwitchOnGlobal0xd,
+	eSEQUENCE_SwitchAfterTitle,
 	eSEQUENCE_PrepareHandleTitleMenuSelection,
 	eSEQUENCE_PrepareLoadGameMenu,
 	eSEQUENCE_WaitEndLoadGameMenu,
-	eSEQUENCE_LoadTags_MAYBE,
-	eSEQUENCE_WaitLoadTags_MAYBE,
+	eSEQUENCE_LoadMarks,
+	eSEQUENCE_WaitLoadMarks,
 	eSEQUENCE_StartHandleTitleMenuSelection,
 	eSEQUENCE_LoadFullRoboyMenu,
 	eSEQUENCE_StartFullRoboyMenu,
@@ -96,7 +96,7 @@ struct CActSequence : CActBase {
 	void LoadSprNorm();
 	void WaitLoadSprNorm();
 	void StartBuildCache();
-	void WaitDestructAct0x1();
+	void WaitStartupGone();
 	void LoadLogos();
 	void StartLogos();
 	void WaitDestructLogos();
@@ -108,8 +108,8 @@ struct CActSequence : CActBase {
 	void PrepareHandleTitleMenuSelection();
 	void PrepareLoadGameMenu();
 	void WaitEndLoadGameMenu();
-	void LoadTags_MAYBE();
-	void WaitLoadTags_MAYBE();
+	void LoadMarks();
+	void WaitLoadMarks();
 	void StartHandleTitleMenuSelection();
 	void LoadFullRoboyMenu();
 	void StartFullRoboyMenu();

@@ -21,7 +21,7 @@ enum AdxType {
 // The streams of the sound: two music streams (crossfaded), two voice-line streams and the effects stream
 // (handles 0 and 1 music, 1 also voice line 2, 2 voice line 1, 3 effects)
 struct CTrtADXStreamManagerXbox : CActBase {
-	DWORD reserved_MAYBE;
+	DWORD unused_0x44;
 	char * workAreas[4];            // 0x48
 	float  volumeMusic;             // 0x58
 	float  volumeSfx;               // 0x5C
@@ -46,10 +46,10 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	float  fadeTarget[4];             // 0xE0, target volume of the fade
 	UINT   streamFading[4]; // 0xF0, fading
 	UINT   fadeEnd;               // what ends a fade: 1 stops the stream, 2 pauses it
-	int    sameSongAllowed_MAYBE;   // 0 makes setMusic skip the song that already plays
-	int    altSongFlag_MAYBE;       // nonzero: stages play their alternative song (UpdateSongFlag)
-	DWORD  stageSong_MAYBE;         // set when setMusic picks a stage song
-	DWORD  musicDucked_MAYBE;       // set while a jingle lowers the music; Exec0Default fades it back
+	int    sameSongAllowed;         // 0 makes setMusic skip the song that already plays
+	int    altSongFlag;             // nonzero: stages play their alternative song (UpdateSongFlag)
+	DWORD  stageSongPicked;         // set when setMusic picks a stage song
+	DWORD  musicDucked;             // set while a jingle lowers the music; Exec0Default fades it back
 
 	CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTrtADXStreamManagerXbox();

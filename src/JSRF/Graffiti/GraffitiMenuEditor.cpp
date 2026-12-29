@@ -32,17 +32,17 @@ void CGraffitiMenu::UnpackStamp() {
 // unpacks the new stamp. Marks four flags of the menu either way.
 void CGraffitiMenu::StepStamp() {
 	if (this->padState == 0) {
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+		if (g_activeControllerInput.heldButtonMask & 0x4000) {
 			this->holdLeft++;
 		} else {
 			this->holdLeft = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+		if (g_activeControllerInput.heldButtonMask & 0x8000) {
 			this->holdRight++;
 		} else {
 			this->holdRight = 0;
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdRight > 25) {
 				this->holdRight = 20;
@@ -52,7 +52,7 @@ void CGraffitiMenu::StepStamp() {
 				this->stamp = 0;
 			}
 			this->UnpackStamp();
-		} else if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+		} else if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
 			this->PlayMenuSound(3);
 			if (this->holdLeft > 25) {
 				this->holdLeft = 20;
@@ -80,8 +80,8 @@ void CGraffitiMenu::CreateEditor() {
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_editorPictureQuads) < 0) {
 		g_editorPictureQuads = NULL;
 	}
-	if (g_drawFactory->CreateQuadBatch(1, 0, &g_spareQuads_MAYBE) < 0) {
-		g_spareQuads_MAYBE = NULL;
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_unusedQuads) < 0) {
+		g_unusedQuads = NULL;
 	}
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_brushCursorQuads) < 0) {
 		g_brushCursorQuads = NULL;
@@ -90,21 +90,21 @@ void CGraffitiMenu::CreateEditor() {
 		g_menuQuads = NULL;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, 0);
-	this->keyA = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
+	this->canvasKey = g_textureSlots.CreateBlankTextureKey(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->keyA), 2, (CSurface **)&this->surfaceA);
-	this->surfaceA->Fill(0);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->canvasKey), 2, (CSurface **)&this->canvasSurface);
+	this->canvasSurface->Fill(0);
 	g_pMGameGLInterface->SetAddressMode(0, 0);
-	this->keyB = g_textureSlots.CreateDepthBufferKey_MAYBE(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
+	this->renderKey = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->keyB), 2, (CSurface **)&this->surfaceB);
-	this->surfaceB->Fill(0);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->renderKey), 2, (CSurface **)&this->renderSurface);
+	this->renderSurface->Fill(0);
 	g_pMGameGLInterface->SetAddressMode(0, 0);
-	this->keyC = g_textureSlots.CreateRenderTargetKey(0x20);
+	this->brushKey = g_textureSlots.CreateBlankTextureKey(0x20);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->keyC), 2, (CSurface **)&this->surfaceC);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->brushKey), 2, (CSurface **)&this->brushSurface);
 	BYTE * pixels;
-	this->surfaceC->Lock((void **)&pixels, 0, 0);
+	this->brushSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
 	for (UINT y = 0; y < 24; y++) {
 		for (UINT x = 0; x < 24; x++) {
@@ -122,21 +122,21 @@ void CGraffitiMenu::CreateEditor() {
 			}
 		}
 	}
-	this->surfaceC->Unlock();
+	this->brushSurface->Unlock();
 }
 
 // Address: 0x00130780
 // Status: matching
 // Clears the texture keys, the surfaces and the quad buffers of the editor.
 void CGraffitiMenu::ClearEditor() {
-	this->keyA = 0xFFFFFFFF;
-	this->keyB = 0xFFFFFFFF;
-	this->keyC = 0xFFFFFFFF;
-	this->surfaceA = NULL;
-	this->surfaceB = NULL;
-	this->surfaceC = NULL;
+	this->canvasKey = 0xFFFFFFFF;
+	this->renderKey = 0xFFFFFFFF;
+	this->brushKey = 0xFFFFFFFF;
+	this->canvasSurface = NULL;
+	this->renderSurface = NULL;
+	this->brushSurface = NULL;
 	g_editorPictureQuads = NULL;
-	g_spareQuads_MAYBE = NULL;
+	g_unusedQuads = NULL;
 	g_brushCursorQuads = NULL;
 	g_menuQuads = NULL;
 }
@@ -149,9 +149,9 @@ void CGraffitiMenu::FreeEditor() {
 		g_editorPictureQuads->Release();
 		g_editorPictureQuads = NULL;
 	}
-	if (g_spareQuads_MAYBE != NULL) {
-		g_spareQuads_MAYBE->Release();
-		g_spareQuads_MAYBE = NULL;
+	if (g_unusedQuads != NULL) {
+		g_unusedQuads->Release();
+		g_unusedQuads = NULL;
 	}
 	if (g_brushCursorQuads != NULL) {
 		g_brushCursorQuads->Release();
@@ -161,26 +161,26 @@ void CGraffitiMenu::FreeEditor() {
 		g_menuQuads->Release();
 		g_menuQuads = NULL;
 	}
-	if (this->keyA != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->keyA);
+	if (this->canvasKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->canvasKey);
 	}
-	if (this->surfaceA != NULL) {
-		operator delete(this->surfaceA);
-		this->surfaceA = NULL;
+	if (this->canvasSurface != NULL) {
+		operator delete(this->canvasSurface);
+		this->canvasSurface = NULL;
 	}
-	if (this->keyB != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->keyB);
+	if (this->renderKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->renderKey);
 	}
-	if (this->surfaceB != NULL) {
-		operator delete(this->surfaceB);
-		this->surfaceB = NULL;
+	if (this->renderSurface != NULL) {
+		operator delete(this->renderSurface);
+		this->renderSurface = NULL;
 	}
-	if (this->keyC != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->keyC);
+	if (this->brushKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->brushKey);
 	}
-	if (this->surfaceC != NULL) {
-		operator delete(this->surfaceC);
-		this->surfaceC = NULL;
+	if (this->brushSurface != NULL) {
+		operator delete(this->brushSurface);
+		this->brushSurface = NULL;
 	}
 }
 
@@ -188,7 +188,7 @@ void CGraffitiMenu::FreeEditor() {
 // Status: matching
 // Steps the tool back with the button 0x100, wrapping from the first to the last (five tools).
 void CGraffitiMenu::PreviousTool() {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x100) {
+	if (g_activeControllerInput.pressedButtonMask & 0x100) {
 		this->tool--;
 		if (this->tool < 0) {
 			this->tool = 4;
@@ -203,15 +203,15 @@ void CGraffitiMenu::PreviousTool() {
 void CGraffitiMenu::MoveBrush() {
 	float limit;
 	UINT variant = this->variant;
-	if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.2) {
+	if (g_activeControllerInput.lStickMagnitude < 0.2) {
 		this->still++;
 		return;
 	}
 	this->still = 0;
-	float dx = g_activeControllerInput_MAYBE.lStickX + g_activeControllerInput_MAYBE.lStickX;
+	float dx = g_activeControllerInput.lStickX + g_activeControllerInput.lStickX;
 	int size = this->sizeIndex;
 	int index = size * 5 + variant;
-	float dy = g_activeControllerInput_MAYBE.lStickY + g_activeControllerInput_MAYBE.lStickY;
+	float dy = g_activeControllerInput.lStickY + g_activeControllerInput.lStickY;
 	if (this->brushX <= g_pictureFrames[index].width) {
 		this->brushX = dx + this->brushX;
 	}
@@ -368,7 +368,7 @@ void CGraffitiMenu::PaintGrain(int index) {
 	int y = (int)this->grains[index].y + (int)this->grains[index].fall;
 	this->grains[index].fall = this->grains[index].speed + this->grains[index].fall;
 	BYTE * pixels;
-	this->surfaceA->Lock((void **)&pixels, 0, 0);
+	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
 	if ((float)(UINT)(x + 2) >= g_pictureFrames[this->sizeIndex * 5 + this->variant].u1) {
 		return;
@@ -390,7 +390,7 @@ void CGraffitiMenu::PaintGrain(int index) {
 			this->pixels[j + 3] = this->grains[index].alpha;
 		}
 	}
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 }
 
 // Address: 0x00130FD0
@@ -457,8 +457,8 @@ void CGraffitiMenu::PaintBrush() {
 // Status: matching
 // Clears the two picture surfaces, then does what ResetLayer does (a tail call).
 void CGraffitiMenu::ClearPictures() {
-	this->surfaceA->Fill(0);
-	this->surfaceB->Fill(0);
+	this->canvasSurface->Fill(0);
+	this->renderSurface->Fill(0);
 	this->ResetLayer();
 }
 
@@ -485,7 +485,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 		}
 	}
 	BYTE * pixels;
-	this->surfaceC->Lock((void **)&pixels, 0, 0);
+	this->brushSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
 	if (this->cursorMode == 3) {
 		for (UINT y = 0; y < 32; y++) {
@@ -521,11 +521,11 @@ void CGraffitiMenu::DrawBrushCursor() {
 			}
 		}
 	}
-	this->surfaceC->Unlock();
+	this->brushSurface->Unlock();
 	if (g_brushCursorQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->keyC)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->keyC);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->keyC));
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->brushKey)) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->brushKey);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->brushKey));
 		}
 		int size = this->sizeIndex;
 		float low = g_cursorMinOffset[this->tool] * g_cursorSizeScales[size];
@@ -576,27 +576,27 @@ void CGraffitiMenu::DrawBrushCursor() {
 		double top = y;
 		this->quadB[0].y = top;
 		this->quadB[0].colour = 0xFFFFFFFF;
-		this->quadB[0].specular_MAYBE = 0;
+		this->quadB[0].specular = 0;
 		this->quadB[0].u = 0;
 		this->quadB[0].v = 0;
 		float right = side + x;
 		this->quadB[1].x = right;
 		this->quadB[1].y = top;
 		this->quadB[1].colour = 0xFFFFFFFF;
-		this->quadB[1].specular_MAYBE = 0;
+		this->quadB[1].specular = 0;
 		this->quadB[1].u = side;
 		this->quadB[1].v = 0;
 		this->quadB[2].x = left;
 		float bottom = side + y;
 		this->quadB[2].y = bottom;
 		this->quadB[2].colour = 0xFFFFFFFF;
-		this->quadB[2].specular_MAYBE = 0;
+		this->quadB[2].specular = 0;
 		this->quadB[2].u = 0;
 		this->quadB[2].v = side;
 		this->quadB[3].x = right;
 		this->quadB[3].y = bottom;
 		this->quadB[3].colour = 0xFFFFFFFF;
-		this->quadB[3].specular_MAYBE = 0;
+		this->quadB[3].specular = 0;
 		this->quadB[3].u = side;
 		this->quadB[3].v = side;
 		g_brushCursorQuads->SetScale(5.0f, -0.1f);
@@ -612,32 +612,32 @@ void CGraffitiMenu::DrawBrushCursor() {
 // the quad buffer is not ready, but the two settings after it are always made.
 void CGraffitiMenu::DrawEditorPicture() {
 	if (g_editorPictureQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->keyA)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->keyA);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->keyA));
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->canvasKey)) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->canvasKey);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->canvasKey));
 		}
 		this->quadA[0].x = 0;
 		this->quadA[0].y = 0;
-		this->quadA[0].specular_MAYBE = 0;
+		this->quadA[0].specular = 0;
 		this->quadA[0].colour = 0xFFFFFFFF;
 		this->quadA[0].u = g_pictureFrames[this->variant].u0;
 		this->quadA[0].v = g_pictureFrames[this->variant].v0;
 		this->quadA[1].x = g_pictureFrames[this->variant].width;
 		this->quadA[1].y = 0;
 		this->quadA[1].colour = 0xFFFFFFFF;
-		this->quadA[1].specular_MAYBE = 0;
+		this->quadA[1].specular = 0;
 		this->quadA[1].u = g_pictureFrames[this->variant].u1;
 		this->quadA[1].v = g_pictureFrames[this->variant].v0;
 		this->quadA[2].x = 0;
 		this->quadA[2].y = g_pictureFrames[this->variant].height;
 		this->quadA[2].colour = 0xFFFFFFFF;
-		this->quadA[2].specular_MAYBE = 0;
+		this->quadA[2].specular = 0;
 		this->quadA[2].u = g_pictureFrames[this->variant].u0;
 		this->quadA[2].v = g_pictureFrames[this->variant].v1;
 		this->quadA[3].x = g_pictureFrames[this->variant].width;
 		this->quadA[3].y = g_pictureFrames[this->variant].height;
 		this->quadA[3].colour = 0xFFFFFFFF;
-		this->quadA[3].specular_MAYBE = 0;
+		this->quadA[3].specular = 0;
 		this->quadA[3].u = g_pictureFrames[this->variant].u1;
 		this->quadA[3].v = g_pictureFrames[this->variant].v1;
 		g_editorPictureQuads->WriteQuad(this->quadA, 0);
@@ -659,25 +659,25 @@ void CGraffitiMenu::DrawMenuQuad() {
 		this->quad[0].x = 0;
 		this->quad[0].y = 0;
 		this->quad[0].colour = 0xFFFFFFFF;
-		this->quad[0].specular_MAYBE = 0;
+		this->quad[0].specular = 0;
 		this->quad[0].u = g_menuQuadUVs[this->variant].u0;
 		this->quad[0].v = g_menuQuadUVs[this->variant].v0;
 		this->quad[1].x = g_pictureFrames[this->variant].width;
 		this->quad[1].y = 0;
 		this->quad[1].colour = 0xFFFFFFFF;
-		this->quad[1].specular_MAYBE = 0;
+		this->quad[1].specular = 0;
 		this->quad[1].u = g_menuQuadUVs[this->variant].u1;
 		this->quad[1].v = g_menuQuadUVs[this->variant].v0;
 		this->quad[2].x = 0;
 		this->quad[2].y = g_pictureFrames[this->variant].height;
 		this->quad[2].colour = 0xFFFFFFFF;
-		this->quad[2].specular_MAYBE = 0;
+		this->quad[2].specular = 0;
 		this->quad[2].u = g_menuQuadUVs[this->variant].u0;
 		this->quad[2].v = g_menuQuadUVs[this->variant].v1;
 		this->quad[3].x = g_pictureFrames[this->variant].width;
 		this->quad[3].y = g_pictureFrames[this->variant].height;
 		this->quad[3].colour = 0xFFFFFFFF;
-		this->quad[3].specular_MAYBE = 0;
+		this->quad[3].specular = 0;
 		this->quad[3].u = g_menuQuadUVs[this->variant].u1;
 		this->quad[3].v = g_menuQuadUVs[this->variant].v1;
 		g_menuQuads->WriteQuad(this->quad, 0);
@@ -715,31 +715,31 @@ void CGraffitiMenu::DrawSizeQuad(int index) {
 		g_sizeQuadVertices[index][0].x = x;
 		g_sizeQuadVertices[index][0].y = y;
 		g_sizeQuadVertices[index][0].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][0].specular_MAYBE = 0;
+		g_sizeQuadVertices[index][0].specular = 0;
 		g_sizeQuadVertices[index][0].u = g_sizeQuadUVs[index].c[0];
 		g_sizeQuadVertices[index][0].v = g_sizeQuadUVs[index].c[1];
 		g_sizeQuadVertices[index][1].x = x + g_pictureFrames[index].width;
 		g_sizeQuadVertices[index][1].y = y;
 		g_sizeQuadVertices[index][1].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][1].specular_MAYBE = 0;
+		g_sizeQuadVertices[index][1].specular = 0;
 		g_sizeQuadVertices[index][1].u = g_sizeQuadUVs[index].c[4];
 		g_sizeQuadVertices[index][1].v = g_sizeQuadUVs[index].c[5];
 		g_sizeQuadVertices[index][2].x = x;
 		g_sizeQuadVertices[index][2].y = y + g_pictureFrames[index].height;
 		g_sizeQuadVertices[index][2].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][2].specular_MAYBE = 0;
+		g_sizeQuadVertices[index][2].specular = 0;
 		g_sizeQuadVertices[index][2].u = g_sizeQuadUVs[index].c[2];
 		g_sizeQuadVertices[index][2].v = g_sizeQuadUVs[index].c[3];
 		g_sizeQuadVertices[index][3].x = x + g_pictureFrames[index].width;
 		g_sizeQuadVertices[index][3].y = y + g_pictureFrames[index].height;
 		g_sizeQuadVertices[index][3].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][3].specular_MAYBE = 0;
+		g_sizeQuadVertices[index][3].specular = 0;
 		g_sizeQuadVertices[index][3].u = g_sizeQuadUVs[index].c[6];
 		g_sizeQuadVertices[index][3].v = g_sizeQuadUVs[index].c[7];
 		g_sizeQuads[index]->WriteQuad(g_sizeQuadVertices[index], 0);
 		g_sizeQuads[index]->EndBatch();
 	}
-	g_sizeQuads[index]->SetScale(this->rangeSize_MAYBE + 15000.0f, -0.1f);
+	g_sizeQuads[index]->SetScale(this->sceneDepth + 15000.0f, -0.1f);
 	g_sizeQuads[index]->DrawQuads(1);
 }
 
@@ -796,7 +796,7 @@ void CGraffitiMenu::TickSlots() {
 void CGraffitiMenu::PaintLine() {
 	float dx, err, dy, stepX, stepY, tx, ty, cx, cy;
 	BYTE * locked;
-	this->surfaceA->Lock((void **)&locked, 0, 0);
+	this->canvasSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
 	tx = this->brushX;
 	err = 0.0f;
@@ -878,7 +878,7 @@ void CGraffitiMenu::PaintLine() {
 	this->framesSinceDraw = 0;
 	this->lastBrushX = this->brushX;
 	this->lastBrushY = this->brushY;
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 }
 
 // Address: 0x001328D0
@@ -891,7 +891,7 @@ void CGraffitiMenu::PaintLine() {
 void CGraffitiMenu::PaintSpacedLine() {
 	float k, dx, err, dy, stepX, stepY, tx, ty, cx, cy;
 	BYTE * locked;
-	this->surfaceA->Lock((void **)&locked, 0, 0);
+	this->canvasSurface->Lock((void **)&locked, 0, 0);
 	this->pixels = locked;
 	if (this->screen == 1) {
 		k = 24.0f;
@@ -978,7 +978,7 @@ void CGraffitiMenu::PaintSpacedLine() {
 	this->framesSinceDraw = 0;
 	this->lastBrushX = this->brushX;
 	this->lastBrushY = this->brushY;
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 }
 
 // Address: 0x00132BC0
@@ -999,7 +999,7 @@ void CGraffitiMenu::StepEditor() {
 				this->StartGrain();
 				this->TickSlots();
 			}
-			float trigger = g_activeControllerInput_MAYBE.rTrigger;
+			float trigger = g_activeControllerInput.rTrigger;
 			bool released = trigger < 0.3f || trigger == 0.0f;
 			if (released) {
 				this->lastBrushX = this->brushX;
@@ -1010,7 +1010,7 @@ void CGraffitiMenu::StepEditor() {
 					this->sprayDelay -= 2;
 				}
 			} else {
-				this->hasPainted_MAYBE = 1;
+				this->hasPainted = 1;
 				UINT pressure = (UINT)(trigger * 255.0f);
 				this->pressure = pressure;
 				if (this->strength < pressure) {
@@ -1226,7 +1226,7 @@ CQuadBatch * g_sizeQuads[5] = { 0 };
 CQuadBatch * g_editorPictureQuads = 0;
 
 // Address: 0x0025C318
-CQuadBatch * g_spareQuads_MAYBE = 0;
+CQuadBatch * g_unusedQuads = 0;
 
 // Address: 0x0025C31C
 CQuadBatch * g_brushCursorQuads = 0;

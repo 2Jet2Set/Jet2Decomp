@@ -35,7 +35,7 @@ WORD * g_picture16 = 0;
 // Address: 0x0025B114
 DWORD * g_picture32 = 0;
 // Address: 0x0025B118
-DWORD g_spareWordC_MAYBE = 0;
+DWORD g_unusedWordC = 0;
 // Address: 0x0025B11C
 static float g_listMotionFrame = 0.0f;
 
@@ -47,18 +47,18 @@ static float g_listMotionFrame = 0.0f;
 int CGraffitiMenu::InputYesNo() {
 	int result = 0;
 	if (this->padState == 0) {
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 			this->pageBoxEntry = 0;
 			this->PlayMenuSound(3);
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 			this->pageBoxEntry = 1;
 			this->PlayMenuSound(3);
 		}
 		if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
 			this->pageBoxEntry = 1;
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & 5) {
 			if (this->pageBoxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
@@ -67,7 +67,7 @@ int CGraffitiMenu::InputYesNo() {
 				this->PlayMenuSound(2);
 			}
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+		if (g_activeControllerInput.pressedButtonMask & 0xA) {
 			result = -1;
 			this->PlayMenuSound(2);
 		}
@@ -89,18 +89,18 @@ int CGraffitiMenu::InputYesNo() {
 // The same input as InputYesNo without the models and without the check of the controller.
 int CGraffitiMenu::InputYesNoBare() {
 	int result = 0;
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		this->pageBoxEntry = 0;
 		this->PlayMenuSound(3);
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		this->pageBoxEntry = 1;
 		this->PlayMenuSound(3);
 	}
 	if (this->pageBoxEntry < 0 || this->pageBoxEntry > 1) {
 		this->pageBoxEntry = 1;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+	if (g_activeControllerInput.pressedButtonMask & 5) {
 		if (this->pageBoxEntry == 0) {
 			result = 1;
 			this->PlayMenuSound(0);
@@ -109,7 +109,7 @@ int CGraffitiMenu::InputYesNoBare() {
 			this->PlayMenuSound(2);
 		}
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+	if (g_activeControllerInput.pressedButtonMask & 0xA) {
 		result = -1;
 		this->PlayMenuSound(2);
 	}
@@ -197,7 +197,7 @@ void CGraffitiMenu::FreeSaveBlocks() {
 // (XCalculateSignature), then copies the image of the tag beside it. Returns 1 when written. A failed
 // signature leaves the file open, as the original. The last two arguments are not used. The signature is
 // cleared by a loop (a `{ 0 }` initializer stores the first dword apart from the others).
-int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT tagSize, DWORD page_MAYBE, DWORD slot_MAYBE) {
+int CGraffitiMenu::WriteTagSave(char drive, unsigned short * saveGameName, UINT tagSize, DWORD page, DWORD slot) {
 	char root[] = "X:\\";
 	root[0] = drive;
 	char path[304];
@@ -935,7 +935,7 @@ int CGraffitiMenu::SaveTag(DWORD page, DWORD slot) {
 
 // Address: 0x0012EB90
 // Status: matching
-// Loads the tag in slot `slot` (page `page`) from its save game: its picture goes to surfaceB, the
+// Loads the tag in slot `slot` (page `page`) from its save game: its picture goes to renderSurface, the
 // parts and the pen of its kind are taken over into the edited tag and limited to their ranges. Returns 1
 // when the tag was read.
 int CGraffitiMenu::LoadTag(DWORD page, DWORD slot) {
@@ -944,7 +944,7 @@ int CGraffitiMenu::LoadTag(DWORD page, DWORD slot) {
 		return 0;
 	}
 	DWORD * pixels;
-	this->surfaceA->Lock((void **)&pixels, 0, 0);
+	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * dst = pixels;
 	UINT i = 0;
 	if (g_pictureCounts[this->variant] > 0) {
@@ -954,7 +954,7 @@ int CGraffitiMenu::LoadTag(DWORD page, DWORD slot) {
 			i++;
 		} while (i < g_pictureCounts[this->variant]);
 	}
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 	UINT kind = this->slotKind[slot];
 	for (int n = 0; n < 15; n++) {
 		this->parts[n].id = this->layers[kind][n].id;
@@ -1010,7 +1010,7 @@ int CGraffitiMenu::LoadTag(DWORD page, DWORD slot) {
 
 // Address: 0x0012EDC0
 // Status: matching
-// Loads the tag in slot `cell` (page `page`) from its save game and lays its picture out in surfaceD, which is
+// Loads the tag in slot `cell` (page `page`) from its save game and lays its picture out in tagSurface, which is
 // 1024 pixels wide. Returns 1 when the tag was read.
 int CGraffitiMenu::LoadTagPicture(int page, int cell) {
 	MakeSaveName(page, cell);
@@ -1018,7 +1018,7 @@ int CGraffitiMenu::LoadTagPicture(int page, int cell) {
 		return 0;
 	}
 	DWORD * pixels;
-	this->surfaceD->Lock((void **)&pixels, 0, 0);
+	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * dst = pixels;
 	for (UINT row = 0; row < g_pictureExtents[this->variant].rows; row++) {
 		for (UINT col = 0; col < g_pictureExtents[this->variant].columns; col++) {
@@ -1027,14 +1027,14 @@ int CGraffitiMenu::LoadTagPicture(int page, int cell) {
 			dst[(int)(y + x)] = g_picture32[g_pictureExtents[this->variant].pitch * row + col];
 		}
 	}
-	this->surfaceD->Unlock();
+	this->tagSurface->Unlock();
 	return 1;
 }
 
 // Address: 0x0012EEF0
 // Status: matching
 // Reads the custom tag `tag` of the page `custom` from its save game for the graffiti editor. A tag that is
-// missing clears the glyphs of the layers (0 returned); one of the size being edited is laid out in surfaceD
+// missing clears the glyphs of the layers (0 returned); one of the size being edited is laid out in tagSurface
 // like LoadTagPicture and its palette copied to the buffer of that size. Returns 1 when it was read.
 int CGraffitiMenu::LoadCustomTag(BOOL custom, DWORD tag) {
 	MakeSaveName(custom, tag);
@@ -1052,7 +1052,7 @@ int CGraffitiMenu::LoadCustomTag(BOOL custom, DWORD tag) {
 		return 0;
 	}
 	DWORD * pixels;
-	this->surfaceD->Lock((void **)&pixels, 0, 0);
+	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * dst = pixels;
 	for (UINT row = 0; row < g_pictureExtents[this->variant].rows; row++) {
 		for (UINT col = 0; col < g_pictureExtents[this->variant].columns; col++) {
@@ -1061,7 +1061,7 @@ int CGraffitiMenu::LoadCustomTag(BOOL custom, DWORD tag) {
 			dst[(int)(y + x)] = g_picture32[g_pictureExtents[this->variant].pitch * row + col];
 		}
 	}
-	this->surfaceD->Unlock();
+	this->tagSurface->Unlock();
 	switch (this->variant) {
 	case 0: {
 		UINT i = 0;
@@ -1177,34 +1177,34 @@ int CGraffitiTagSelect::InputTagSize() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	int selected = this->tagSize;
 	if (menu->padState == 0) {
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+		if (g_activeControllerInput.heldButtonMask & 0x1000) {
 			menu->holdUp++;
 		} else {
 			menu->holdUp = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+		if (g_activeControllerInput.heldButtonMask & 0x2000) {
 			menu->holdDown++;
 		} else {
 			menu->holdDown = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+		if (g_activeControllerInput.heldButtonMask & 0x4000) {
 			menu->holdLeft++;
 		} else {
 			menu->holdLeft = 0;
 		}
-		if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+		if (g_activeControllerInput.heldButtonMask & 0x8000) {
 			menu->holdRight++;
 		} else {
 			menu->holdRight = 0;
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
 			if (menu->holdLeft > 0x19) {
 				menu->holdLeft = 0x14;
 			}
 			selected--;
 			menu->PlayMenuSound(3);
 		}
-		if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
+		if ((g_activeControllerInput.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
 			if (menu->holdRight > 0x19) {
 				menu->holdRight = 0x14;
 			}
@@ -1246,8 +1246,8 @@ int CGraffitiTagSelect::InputTagSize() {
 		break;
 	}
 	if (menu->padState == 0) {
-		if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
-			if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+		if (!(g_activeControllerInput.pressedButtonMask & 5)) {
+			if (g_activeControllerInput.pressedButtonMask & 0xA) {
 				menu->PlayMenuSound(2);
 				return -1;
 			}
@@ -1538,7 +1538,7 @@ void CGraffitiTagSelect::DrawTagList() {
 
 extern UINT g_pictureCounts[5];
 
-extern DWORD g_pictureCopyBytes_MAYBE[5];
+extern DWORD g_pictureCopyBytes[5];
 
 extern UINT g_paletteCounts[5];
 
@@ -1600,7 +1600,7 @@ UINT g_pictureCounts[5] = {
 };
 
 // Address: 0x002284CC
-DWORD g_pictureCopyBytes_MAYBE[5] = {
+DWORD g_pictureCopyBytes[5] = {
 	0x10000, 0x10000, 0x80000, 0x80000, 0x100000
 };
 
@@ -1613,19 +1613,19 @@ UINT g_compressedDwords[5] = {
 };
 
 // Address: 0x00228508
-char * g_testImagePath_MAYBE = "D:\\Media\\TEST.TGA";
+char * g_testImagePath = "D:\\Media\\TEST.TGA";
 
 // Address: 0x0022850C
-UINT g_tileSizes_MAYBE[5] = { 0x80, 0x80, 0x80, 0x80, 0x80 };
-
-// Address: 0x00228520
-UINT g_pictureHeights_MAYBE[5] = { 0x80, 0x180, 0x100, 0x200, 0x200 };
-
-// Address: 0x00228534
-UINT g_textureSizes_MAYBE[5] = { 0x100, 0x200, 0x400, 0x100, 0x400 };
+TagExtent g_unusedPictureExtents[5] = {
+	{ 0x80, 0x80, 0x80 },
+	{ 0x80, 0x80, 0x80 },
+	{ 0x180, 0x100, 0x200 },
+	{ 0x200, 0x100, 0x200 },
+	{ 0x400, 0x100, 0x400 }
+};
 
 // Address: 0x00228548
-UINT g_pixelBufferBytes_MAYBE[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
+UINT g_pixelBufferBytes[5] = { 0x10000, 0x10000, 0x60000, 0x80000, 0x100000 };
 
 // Address: 0x0022855C
 TagExtent g_pictureExtents[5] = {

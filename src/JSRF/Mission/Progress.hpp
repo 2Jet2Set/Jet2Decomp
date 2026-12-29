@@ -24,17 +24,17 @@ struct Progress {
 		CMeshList *        meshList;       // the same for a model that casts shadow volumes
 	};
 	ProgressMesh *   meshes;           // 0x08, one per node
-	ProgressMesh *   secondMesh;       // 0x0C, the last node's mesh of drawing kinds 1 and 2
+	ProgressMesh *   wholeMesh;        // 0x0C, the last node's mesh of drawing kinds 1 and 2
 	int                  drawMode;         // 0x10, index into the draw tables g_progressDrawFuncs and g_progressDrawAtFuncs
 	DWORD                drawKind;         // 0x14, drawing kind 0-3 from the last node (ReadDrawKind)
 	DWORD                shaderIndex;      // 0x18, row of the shader contexts and vertex formats
 	UINT                 matrixCount;      // 0x1C, one per mesh
 	ProgressMatrix * matrices;         // 0x20, one per mesh; freed with FreeAligned16
 	DWORD                flags;            // 0x24
-	float                secondRed;        // 0x28, colour of the second buffer: red,
-	float                secondGreen;      // 0x2C, green,
-	float                secondBlue;       // 0x30, blue
-	float                secondAlpha;      // 0x34, and alpha
+	float                outlineRed;       // 0x28, colour of the second buffer: red,
+	float                outlineGreen;     // 0x2C, green,
+	float                outlineBlue;      // 0x30, blue
+	float                outlineAlpha;     // 0x34, and alpha
 	float                scale;            // 0x38, from ProjectedScale
 	float                height;           // 0x3C, added to the translation when drawing
 	DWORD                stage1Operation;  // 0x40, texture stage 1 operation
@@ -52,9 +52,9 @@ struct Progress {
 	virtual ~Progress();
 
 	virtual void Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes);
-	virtual void CreateWithSecondBuffer(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes);
+	virtual void CreateWithOutline(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes);
 	virtual void CreateShared(CMGameGL * gl, CBufferEntryList * device, ProgressNode * nodes);
-	virtual void CreateSharedWithSecondBuffer(CMGameGL * gl, CBufferEntryList * device, ProgressNode * nodes);
+	virtual void CreateSharedWithOutline(CMGameGL * gl, CBufferEntryList * device, ProgressNode * nodes);
 	virtual void Draw(Motion * anim, float frame);
 	virtual void DrawAt(Progress * other);
 	virtual int  Free();
@@ -63,7 +63,7 @@ struct Progress {
 	void CollectTextures(ProgressNode * nodes, UINT count);
 	void CopyParts(ProgressNode * node, ProgressMesh * mesh);
 	void CreateMeshBuffer(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh, DWORD flags);
-	void CreateMeshBuffers(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh, DWORD flags);
+	void CreateMeshAndOutline(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh, DWORD flags);
 	int  GetPartTexture(UINT index);
 	void DrawEntry(BufferEntry * entry);
 	void DrawEntryPrimitives(BufferEntry * entry, DWORD triangles, DWORD firstIndex);
@@ -71,12 +71,12 @@ struct Progress {
 	void DrawEntryQuadList(BufferEntry * entry, DWORD count, DWORD firstIndex);
 	void ProjectedScale(Progress * other);
 	void Animate(Motion * anim, float frame);
-	void DrawFlat(ProgressMesh * meshes, ProgressMesh * secondMesh_MAYBE);
-	void DrawSecondBufferScaled(Progress * other, CVertexShader * context);
-	void DrawSecondBuffer();
+	void DrawOutlines(ProgressMesh * meshes, ProgressMesh * wholeMesh);
+	void DrawOutlineScaled(Progress * other, CVertexShader * context);
+	void DrawOutline();
 	void DrawMeshes(ProgressMesh * mesh, int function);
 	void DrawMeshesAt(ProgressMatrix * matrices, int function);
-	void DrawFlatAt(ProgressMatrix * matrices);
+	void DrawOutlinesAt(ProgressMatrix * matrices);
 	void BuildTree(ProgressNode * node, ProgressMesh * * cursor, int * index);
 	void ReadDrawKind(ProgressNode * nodes, UINT count);
 	void UnlinkLastSibling(ProgressNode * node);

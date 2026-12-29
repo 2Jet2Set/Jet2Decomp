@@ -1,5 +1,5 @@
 /* Object 0x001118F0-0x00113C1F: the map screen of a mission (CMissionMap) and the three
-   panels of the 0x1167 object (CSoulCounters, CStageCounters, CPinPanel).
+   panels of the 0x1167 object (CCityPausePanel, CMissionPausePanel, CCityMap).
    The class CMissionMap is in CMissionMap.hpp. */
 #ifndef MISSIONMAP_HPP
 #define MISSIONMAP_HPP
@@ -38,13 +38,13 @@ void FillPauseSummary(struct MissionStats * out);
 extern char ** g_pausePanelTexts[5];
 extern char ** g_stagePanelTexts[5];
 
-#include "../Hud/CSoulCounters.hpp"
+#include "../Hud/CCityPausePanel.hpp"
 
-#include "../Hud/CStageCounters.hpp"
+#include "../Hud/CMissionPausePanel.hpp"
 
-#include "../Menu/CPinPanel.hpp"
+#include "../Menu/CCityMap.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
-extern D3DVECTOR g_pinPanelEye;
-extern D3DVECTOR g_pinPanelTarget;
-extern D3DVECTOR g_pinPanelAngles;
+extern D3DVECTOR g_cityMapEye;
+extern D3DVECTOR g_cityMapTarget;
+extern D3DVECTOR g_cityMapAngles;
 #endif

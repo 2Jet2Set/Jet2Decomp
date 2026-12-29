@@ -43,7 +43,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	for (UINT i = 0; i < this->count; i++) {
 		if (talkChar->entries[i].id != -1) {
 			this->records[i].state = 8;
-			this->records[i].startFlags_MAYBE = 0;
+			this->records[i].startFlags = 0;
 			this->records[i].speedAtStart = 0;
 			PushIdentityMatrix();
 			LoadMatrix(talkChar->entries[i].matrix);
@@ -51,18 +51,18 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			MatrixAngles(this->records[i].startAngles);
 			PopMatrix();
 			this->records[i].movementState = 0x18;
-			this->records[i].flags_MAYBE = 0;
-			this->records[i].link_MAYBE = 0;
-			this->records[i].extra_MAYBE = 0;
+			this->records[i].recordOffset = 0;
+			this->records[i].inputRecord = 0;
+			this->records[i].path = 0;
 			for (UINT j = 4; j < 32; j++) {
-				if (g_lpActMan->ActionIDAvail((eACTID)(j + eACTID_SOMEPLAYERSTATE_MIN)) &&
-				    g_lpActMan->GetGlobal((eGLOBAL)(j + eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER)) == 0) {
-					this->actIds[i] = (eACTID)(j + eACTID_SOMEPLAYERSTATE_MIN);
-					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_CHARID_ALSO_MAYBE), talkChar->entries[i].id);
-					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER), (DWORD)&this->records[i]);
+				if (g_lpActMan->ActionIDAvail((eACTID)(j + eACTID_PLAYERINPUT_MIN)) &&
+				    g_lpActMan->GetGlobal((eGLOBAL)(j + eGLOBAL_PLAYERSTART_BASE)) == 0) {
+					this->actIds[i] = (eACTID)(j + eACTID_PLAYERINPUT_MIN);
+					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_CHARID_BASE), talkChar->entries[i].id);
+					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_PLAYERSTART_BASE), (DWORD)&this->records[i]);
 					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_CONTROLLER_BASE), 0xFFFFFFFF);
 					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_ENDPOS), 0);
-					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_SOMETHINGPERCONTROLLER_BASE), (talkChar->entries[i].stateArgs_MAYBE & 0xFFFF) + 6);
+					g_lpActMan->SetGlobal((eGLOBAL)(j + eGLOBAL_DIALOGUEANIMATION_BASE), (talkChar->entries[i].talkAnimations & 0xFFFF) + 6);
 					g_lpActMan->SetGlobal((eGLOBAL)(j + 205), 1);
 					break;
 				}
@@ -111,7 +111,7 @@ void TalkCharLive::StartTalk(D3DVECTOR * target) {
 			for (UINT i = 0; i < this->count; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 				if (state != NULL) {
-					state->TurnTowards(target, 9, ((character->entries[i].stateArgs_MAYBE >> 16) + 1));
+					state->TurnTowards(target, 9, ((character->entries[i].talkAnimations >> 16) + 1));
 				}
 			}
 			return;
@@ -129,7 +129,7 @@ void TalkCharLive::StopTalk() {
 			for (UINT i = 0; i < this->count; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 				if (state != NULL) {
-					state->setTwoFields(8, ((character->entries[i].stateArgs_MAYBE & 0xFFFF) + 6));
+					state->SetDialogueState(8, ((character->entries[i].talkAnimations & 0xFFFF) + 6));
 				}
 			}
 			return;
@@ -150,14 +150,14 @@ void TalkCharLive::SetTalking(D3DVECTOR * target, BOOL talking) {
 				for (i = 0; i < this->count; i++) {
 					CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 					if (state != NULL) {
-						state->TurnTowards(target, 9, ((character->entries[i].stateArgs_MAYBE >> 16) + 1));
+						state->TurnTowards(target, 9, ((character->entries[i].talkAnimations >> 16) + 1));
 					}
 				}
 			} else {
 				for (i = 0; i < this->count; i++) {
 					CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 					if (state != NULL) {
-						state->setTwoFields(8, ((character->entries[i].stateArgs_MAYBE & 0xFFFF) + 6));
+						state->SetDialogueState(8, ((character->entries[i].talkAnimations & 0xFFFF) + 6));
 					}
 				}
 			}

@@ -20,7 +20,7 @@ BOOL FileManager::initMarkDefault(UINT id) {
 	this->markDefaultState = 0;
 	this->markDefaultDone = FALSE;
 	this->markDefaultIndex = id;
-	if (g_lpActMan->GetGlobal(eGLOBAL_MARKDEFAULTLOADED_MAYBE) != 0) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_MARKDEFAULTLOADED) != 0) {
 		this->markDefaultDone = TRUE;
 		this->markDefaultState = 4;
 	}
@@ -46,7 +46,7 @@ void FileManager::freeMarkDefault(UINT id) {
 	this->markDefaultDone = FALSE;
 	g_textureSlots.ReleaseTexture(0x102);
 	g_textureSlots.ReleaseTexture(0x103);
-	g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED_MAYBE, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 0);
 }
 
 // Address: 0x0002D080
@@ -103,7 +103,7 @@ BOOL FileManager::readMarkDefault() {
 		}
 		break;
 	case 4:
-		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED_MAYBE, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_MARKDEFAULTLOADED, 1);
 		this->markDefaultDone = TRUE;
 		return TRUE;
 	}

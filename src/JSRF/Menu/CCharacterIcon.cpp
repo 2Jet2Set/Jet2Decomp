@@ -15,11 +15,11 @@ CCharacterIcon::CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->character = character;
 	this->sprite = NULL;
 	this->icon = NULL;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
-	this->exitCounter_MAYBE = 0;
+	this->unused_0x6C = 0;
 	this->frame = 0.0f;
 	this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 2);
 	this->icon = (Progress *)FileGet(eFILETYPE_CHARICON, this->character, 0, 0);
@@ -47,7 +47,7 @@ void CCharacterIcon::Exec0Default() {
 		break;
 	case 2:
 		if (owner->flags & 0x80000000) {
-			this->exitCounter_MAYBE = 0;
+			this->unused_0x6C = 0;
 			this->state = 4;
 		}
 		break;

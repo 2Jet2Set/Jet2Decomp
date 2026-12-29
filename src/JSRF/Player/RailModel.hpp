@@ -15,7 +15,7 @@ is complete (0x000F3E60-0x000F46AB).
 #include "../Stage/CPointRegistry.hpp" // vNormalized
 #include "../Mission/CMissionGeometry.hpp" // PathWalker, CMissionGeometry
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer
-#include "../Stage/TouchTrigger.hpp" // MakeMissionObject
+#include "../Stage/TouchTrigger.hpp" // MakeExplosion
 #include "../Event/Action.hpp"
 #include "Motion.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
@@ -39,7 +39,7 @@ struct CRailSlider : CActBase {
 	float               frame;         // 0x9C
 	CollisionQuery      railQuery;     // 0xA0
 	ColliderSphereQuery body;          // 0xE4
-	int                 handle;        // 0x108, a sound (StopSound)
+	int                 sound;         // 0x108, a sound (StopSound)
 
 	CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction);   // 0x000F3E60
 	virtual ~CRailSlider();                                       // 0x000F3F70, scalar deleting destructor 0x000F4460
@@ -50,11 +50,11 @@ struct CRailSlider : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
 
 	// The five states (table at 0x0021B2DC, in the order of Exec0Default)
-	void State0();
-	void State1();
-	void State2();
-	void State3();
-	void State4();
+	void Start();
+	void LookForRail();
+	void Slide();
+	void Burst();
+	void WaitForDelete();
 
 	void UpdateCollider();
 	void SearchRail();

@@ -17,7 +17,7 @@ struct CLastStage : CActBase {
 	Progress ** models;     // 0x44, four models
 	Motion * *    animations; // 0x48, the animation of each
 	float       frames[4];  // 0x4C, the frame of each
-	int         sound;      // 0x5C, the handle of the sound that CEffectManager::CreateEffect started
+	int         effect;     // 0x5C, the handle of the effect that CEffectManager::CreateEffect started
 
 	CLastStage(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);   // 0x000E34F0
 	virtual ~CLastStage();                                       // 0x000E35A0, scalar deleting destructor 0x000E3700

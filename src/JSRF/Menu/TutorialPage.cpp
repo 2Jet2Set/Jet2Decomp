@@ -27,22 +27,22 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0xAC = 0;
 	int page = menu->PageSelection(3);
 	this->selected = page;
 	this->previous = page;
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
 		this->sprites[0] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x14);
 		this->sprites[1] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x15);
-		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x13);
-		this->frame = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x12);
+		this->pageTitle = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x13);
+		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x12);
 		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x15);
 		this->overlay = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x16);
 	} else {
 		this->sprites[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x50);
 		this->sprites[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x51);
-		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4F);
-		this->frame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4E);
+		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4F);
+		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4E);
 		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 5);
 		this->overlay = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x52);
 	}
@@ -52,14 +52,14 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	if (this->sprites[0] != NULL) {
 		this->sprites[0]->flags &= ~1;
 	}
+	if (this->pageTitle != NULL) {
+		this->pageTitle->flags &= ~1;
+		this->pageTitle->flags |= 1;
+		this->pageTitle->flags &= ~8;
+	}
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
-		this->background->flags &= ~8;
-	}
-	if (this->frame != NULL) {
-		this->frame->flags &= ~1;
-		this->frame->flags |= 1;
 	}
 	this->animFrame = 0.0f;
 	this->amount = 0.0f;
@@ -81,7 +81,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -91,14 +91,14 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->frame != NULL) {
-			this->frame->Draw(this->anim, this->animFrame);
+		if (this->background != NULL) {
+			this->background->Draw(this->anim, this->animFrame);
 		}
 		if (this->overlay != NULL) {
 			this->overlay->Draw(NULL, 0.0f);
 		}
-		if (this->background != NULL) {
-			this->background->Draw(NULL, 0.0f);
+		if (this->pageTitle != NULL) {
+			this->pageTitle->Draw(NULL, 0.0f);
 		}
 		for (int i = 0; i < 13; i++) {
 			int pick;
@@ -152,7 +152,7 @@ CTutorialPage::~CTutorialPage() {
 
 // Address: 0x0011D430
 // Status: matching
-// Steps the animation of the frame and the pulse of the lit picture like CMainPage::Exec0Default.
+// Steps the animation of the background and the pulse of the lit picture like CMainPage::Exec0Default.
 void CTutorialPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {

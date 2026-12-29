@@ -120,14 +120,14 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->depth = depth;
 	this->sprite = NULL;
 	this->animation = NULL;
-	this->phase_MAYBE = 0;
+	this->unused_0xA4 = 0;
 	this->frame = 0;
-	this->counter_MAYBE = 0;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->unused_0x48 = 0;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
 		this->sprite = (Progress *)FileGet(eFILETYPE_CHARICON, fileIndex, 0, spriteIndex);
@@ -190,7 +190,7 @@ void CSpriteChild::DrawListDefault(unsigned state) {
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
 		PushIdentityMatrix();
 		if (this->flags & 0x80000000) {
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;

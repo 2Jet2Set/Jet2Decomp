@@ -17,9 +17,9 @@ CGraffitiTagBoard (vtable 0x001D9118, its constructor and destructor) that prepa
 
 // The vertex buffers of the quads (Graffiti.hpp)
 extern CQuadBatch * g_rowQuads[5];
-extern CQuadBatch * g_extraQuad_MAYBE;
-extern CQuadBatch * g_textQuad;
-extern DWORD * g_savedPixels;   // a copy of the pixels of surfaceC, 0x100000 bytes
+extern CQuadBatch * g_unusedQuad;
+extern CQuadBatch * g_tagQuad;
+extern DWORD * g_savedPixels;   // a copy of the pixels of brushSurface, 0x100000 bytes
 extern WORD * g_savedPalette;    // 0x2000 bytes
 extern WORD * g_savedPicture;    // 0x80000 bytes
 extern UINT g_picturePixelCounts[];    // the pixels (dwords) of the picture by size index
@@ -28,14 +28,14 @@ struct GraffitiSize { int w; int h; };
 struct GraffitiPlace { float x; float y; float scale; };
 struct GraffitiPixels { UINT pitch; UINT cols; UINT rows; UINT step; };
 extern GraffitiVertex g_rowVertices[8];   // the quad of the row, drawn through g_rowQuads
-extern GraffitiVertex g_textVertices[4];   // the quad of the text, drawn through g_textQuad
+extern GraffitiVertex g_tagQuadVertices[4];    // the quad of the text, drawn through g_tagQuad
 extern GraffitiSize  g_tagPictureSizes[];     // by size index: size of the picture
 extern GraffitiPos   g_picturePositions[];     // position
 extern GraffitiPlace g_rowPlaces[];
-extern float g_textQuadWidths[];
-extern float g_textQuadHeights[];
-extern float g_textQuadTexWidths[];
-extern float g_textQuadTexHeights[];
+extern float g_tagQuadWidths[];
+extern float g_tagQuadHeights[];
+extern float g_tagQuadTexWidths[];
+extern float g_tagQuadTexHeights[];
 extern GraffitiSize  g_renderSizes[];
 extern GraffitiPixels g_pictureSampling[];
 extern GraffitiSize  g_filePictureSizes[];
@@ -46,7 +46,7 @@ extern GraffitiSize  g_filePictureSizes[];
 #include "CGraffitiEditor.hpp"
 
 void SetFadeEndColour(DWORD packed, float fSpeed);
-int  getSomeUnknownAllocated_0x6Field();
+int  IsFadeOver();
 void drawTextEx(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 // Per language: two strings of the small action CGraffitiTagBoard
 extern char ** g_tagBoardHints[];

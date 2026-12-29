@@ -20,7 +20,7 @@ struct CCarriedBall {
 	DWORD          active;          // 0x04, set by Activate, read by the folded getter at 0x000149D0
 	int            state;           // 0x08, 2: carried by a player; read by the folded getter at 0x000149E0
 	D3DVECTOR      position;        // 0x0C, where the object is
-	int            unusedIndex_MAYBE; // 0x18, -1 after the reset, never read
+	int            unused_0x18;       // 0x18, -1 after the reset, never read
 	UINT           controllerIndex; // 0x1C, of the carrier
 	int            team;            // 0x20, of the carrier (-1: none)
 	CarryEntry entries[4];      // 0x24, the carrier's team mates
@@ -37,7 +37,7 @@ struct CCarriedBall {
 		this->position.x = 0.0f;
 		this->position.y = 0.0f;
 		this->position.z = 0.0f;
-		this->unusedIndex_MAYBE = -1;
+		this->unused_0x18 = -1;
 		this->controllerIndex = -1;
 		this->team = -1;
 		if (g_lpActMan != NULL) {
@@ -51,8 +51,8 @@ struct CCarriedBall {
 
 	void Reset();
 	void Activate();
-	DWORD GetFirstDWORDMember();
-	DWORD GetSecondDWORDMember();
+	DWORD IsActive();
+	DWORD GetState();
 	void SetState(int newState);
 	BOOL GetPosition(D3DVECTOR * out);
 	void SetPosition(D3DVECTOR * position);

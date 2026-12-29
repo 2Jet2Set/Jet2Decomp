@@ -38,11 +38,11 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 		this->SetDeleteChild(this->m_lpChild);
 		return;
 	}
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
-	this->stateTimer_MAYBE = 0;
+	this->unused_0xCC = 0;
 	this->frames[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
 	this->frames[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD5);
 	for (int i = 0; i < 24; i++) {
@@ -56,10 +56,10 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 			}
 		}
 	}
-	this->cursor = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
-	this->cursorAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
-	this->cursorFrame = 0.0f;
-	this->background_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+	this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+	this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
+	this->cornersFrame = 0.0f;
+	this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
 	this->blend = 0.0f;
 	this->blendStep = 1.0f;
 }
@@ -71,7 +71,7 @@ CCharacterPortraits::~CCharacterPortraits() {
 
 // Address: 0x00115910
 // Status: matching
-// Removes the overlay with its menu; steps the portrait cursor animation and the
+// Removes the overlay with its menu; steps the animation of the corners around the portrait and the
 // blend of the highlighted portrait, which reverses at both ends.
 void CCharacterPortraits::Exec0CoveredPause() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
@@ -91,10 +91,10 @@ void CCharacterPortraits::Exec0CoveredPause() {
 			this->blend = 0.0f;
 			this->blendStep = 1.0f;
 		}
-		if (this->cursorAnim != NULL) {
-			this->cursorFrame += 1.0f;
-			if (this->cursorFrame >= (float)this->cursorAnim->frames) {
-				this->cursorFrame = 0.0f;
+		if (this->cornersAnim != NULL) {
+			this->cornersFrame += 1.0f;
+			if (this->cornersFrame >= (float)this->cornersAnim->frames) {
+				this->cornersFrame = 0.0f;
 			}
 		}
 		this->blend += this->blendStep * (1.0f / 30.0f);
@@ -126,7 +126,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	case 8: {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -136,12 +136,12 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->background_MAYBE != NULL) {
-			this->background_MAYBE->Draw(NULL, 0.0f);
+		if (this->background != NULL) {
+			this->background->Draw(NULL, 0.0f);
 		}
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
-		if (this->cursor != NULL) {
-			this->cursor->Draw(this->cursorAnim, this->cursorFrame);
+		if (this->corners != NULL) {
+			this->corners->Draw(this->cornersAnim, this->cornersFrame);
 		}
 		if (this->frames[0] != NULL) {
 			this->frames[0]->Draw(NULL, 0.0f);

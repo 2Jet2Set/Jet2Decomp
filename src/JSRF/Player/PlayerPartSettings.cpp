@@ -157,7 +157,7 @@ int CPlayer::useItem(int fromButton) {
 	BOOL found;
 	if (this->heldItem < ITEM_BOOSTDASH) {
 		if (fromButton != 0
-		    && ((getInputMask_MAYBE() & 0x20000) || (parentStateIsFour() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & 1)))
+		    && ((GetButtons() & 0x20000) || (IsComputerPlayer() && (UINT)this->lockOnFrames > 300 && this->autoBoostDelay == 0 && (ParentNodeFlags() & 1)))
 		    && this->boostTimer == 0 && this->throwCooldown == 0 && cansGreaterOrEqual(this->stats->cansToBoost)) {
 			subtractCans(this->stats->cansToBoost);
 			this->boostTimer = this->params->boostTime;
@@ -165,7 +165,7 @@ int CPlayer::useItem(int fromButton) {
 			this->sliding = 0;
 			this->braking = 0;
 			this->boostTargetPoint = -1;
-			if (this->lockedOn_MAYBE != 0 && this->lockOnPointId != -1
+			if (this->lockedOn != 0 && this->lockOnPointId != -1
 			    && (this->movementState == MOVESTATE_SKATE || this->movementState == MOVESTATE_UNDEF)) {
 				point = g_pointRegistry.FindPoint(this->lockOnPointId);
 				if (point != NULL) {
@@ -187,7 +187,7 @@ int CPlayer::useItem(int fromButton) {
 						break;
 					}
 					}
-					if (parentStateIsFour()) {
+					if (IsComputerPlayer()) {
 						this->autoBoostDelay = 600;
 					}
 				}
@@ -196,7 +196,7 @@ int CPlayer::useItem(int fromButton) {
 	} else {
 		found = FALSE;
 		target = -1;
-		if (this->heldItem == ITEM_BALL && parentStateIsFour() && this->targeted != 0 && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && this->targeted != 0 && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4) {
 			for (int i = 0; i < 4; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + 0xC));
 				if (state != NULL) {
@@ -212,7 +212,7 @@ int CPlayer::useItem(int fromButton) {
 				}
 			}
 		}
-		if (this->heldItem == ITEM_BALL && parentStateIsFour() && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4 && this->lockOnPointId != -1) {
+		if (this->heldItem == ITEM_BALL && IsComputerPlayer() && (ParentNodeFlags() & 8) && (UINT)this->ballHoldFrames > 0xB4 && this->lockOnPointId != -1) {
 			point = g_pointRegistry.FindPoint(this->lockOnPointId);
 			if (point != NULL && this->team == point->team) {
 				target = point->owner;
@@ -223,7 +223,7 @@ int CPlayer::useItem(int fromButton) {
 			if (ThrowBomb(1, target)) {
 				this->heldItem = ITEM_NONE;
 			}
-		} else if ((getInputMask_MAYBE() & 0x20000) || (this->itemDelay == 0 && parentStateIsFour() && (ParentNodeFlags() & 0x20))) {
+		} else if ((GetButtons() & 0x20000) || (this->itemDelay == 0 && IsComputerPlayer() && (ParentNodeFlags() & 0x20))) {
 			if (this->vsItemPicture == 0) {
 				switch (this->heldItem) {
 				case ITEM_BOOSTDASH:
@@ -251,7 +251,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_BOMB2:
 					if (ThrowBomb(0, -1)) {
 						this->heldItem = ITEM_BOMB1;
-						if (parentStateIsFour()) {
+						if (IsComputerPlayer()) {
 							this->itemDelay = 0x78;
 						}
 					}
@@ -259,7 +259,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_BOMB3:
 					if (ThrowBomb(0, -1)) {
 						this->heldItem = ITEM_BOMB2;
-						if (parentStateIsFour()) {
+						if (IsComputerPlayer()) {
 							this->itemDelay = 0x78;
 						}
 					}
@@ -274,7 +274,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_CAN1: {
 					cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						UseCanPowerUp(cam->textOverlayID_MAYBE, 1);
+						UseCanPowerUp(cam->windowID, 1);
 					}
 					this->heldItem = ITEM_NONE;
 					break;
@@ -282,13 +282,13 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_CAN20: {
 					cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						UseCanPowerUp(cam->textOverlayID_MAYBE, 0x14);
+						UseCanPowerUp(cam->windowID, 0x14);
 					}
 					this->heldItem = ITEM_NONE;
 					break;
 				}
 				case ITEM_BALL:
-					if (parentStateIsFour()) {
+					if (IsComputerPlayer()) {
 						break;
 					}
 					if (ThrowBomb(1, -1)) {

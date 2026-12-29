@@ -90,7 +90,7 @@ void CEndingPictures::Exec0Default() {
 		}
 		break;
 	case 4:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			this->state = 5;
 		}
 		break;
@@ -141,25 +141,25 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 		g_endingPictureVertices[index][0].x = x;
 		g_endingPictureVertices[index][0].y = y;
 		g_endingPictureVertices[index][0].colour = colour;
-		g_endingPictureVertices[index][0].specular_MAYBE = 0;
+		g_endingPictureVertices[index][0].specular = 0;
 		g_endingPictureVertices[index][0].u = u;
 		g_endingPictureVertices[index][0].v = 0.0009765625f;
 		g_endingPictureVertices[index][1].x = x + 512.0f;
 		g_endingPictureVertices[index][1].y = y;
 		g_endingPictureVertices[index][1].colour = colour;
-		g_endingPictureVertices[index][1].specular_MAYBE = 0;
+		g_endingPictureVertices[index][1].specular = 0;
 		g_endingPictureVertices[index][1].u = u + 0.5f;
 		g_endingPictureVertices[index][1].v = 0.0009765625f;
 		g_endingPictureVertices[index][2].x = x;
 		g_endingPictureVertices[index][2].y = y + 1024.0f;
 		g_endingPictureVertices[index][2].colour = colour;
-		g_endingPictureVertices[index][2].specular_MAYBE = 0;
+		g_endingPictureVertices[index][2].specular = 0;
 		g_endingPictureVertices[index][2].u = u;
 		g_endingPictureVertices[index][2].v = 0.9990234375f;
 		g_endingPictureVertices[index][3].x = x + 512.0f;
 		g_endingPictureVertices[index][3].y = y + 1024.0f;
 		g_endingPictureVertices[index][3].colour = colour;
-		g_endingPictureVertices[index][3].specular_MAYBE = 0;
+		g_endingPictureVertices[index][3].specular = 0;
 		g_endingPictureVertices[index][3].u = u + 0.5f;
 		g_endingPictureVertices[index][3].v = 0.9990234375f;
 		g_endingPictureQuads[index]->SetScale(2.0f, -0.1f);
@@ -183,10 +183,10 @@ void CEndingPictures::FillScreen(D3DCOLOR colour) {
 		}
 		g_endingFadeVertices[0].x = -1.0f;
 		g_endingFadeVertices[0].y = -1.0f;
-		g_endingFadeVertices[0].specular_MAYBE = 0;
+		g_endingFadeVertices[0].specular = 0;
 		g_endingFadeVertices[1].x = 641.0f;
 		g_endingFadeVertices[1].y = 481.0f;
-		g_endingFadeVertices[1].specular_MAYBE = 0;
+		g_endingFadeVertices[1].specular = 0;
 		g_endingFadeVertices[0].colour = colour;
 		g_endingFadeVertices[1].colour = colour;
 		g_endingFadeQuad->SetScale(3.0f, -0.1f);
@@ -262,7 +262,7 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 UINT g_playerPadGlobalIds[4] = { 0x1bc, 0x1bd, 0x1be, 0x1bf };
 
 // Address: 0x0020CE20
-D3DRECT g_screenRects_MAYBE[2] = {
+D3DRECT g_screenRects[2] = {
 	{ 0, 0, 0x280, 0x1e0 }, { 0, 0, 0x280, 0x1e0 }
 };
 

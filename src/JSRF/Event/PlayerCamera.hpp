@@ -9,7 +9,7 @@
 // The player camera action (eACTID 0x4C; 0x240 bytes). Its methods are in JSRF/PlayerCameraModes (the camera modes:
 // animationFrame to framesWithoutWall are the state of the mode functions).
 struct PlayerCamera : CDrawBase {
-	UINT      viewportIndex; // 0x98, PlayerSetup::screenIndex_MAYBE
+	UINT      viewportIndex; // 0x98, PlayerSetup::screenIndex
 	CollisionQuery stageQuery; // 0x9C, box around the target (mask 0x33B7)
 	BOOL      eyePushedIn; // 0xE0, set while the eye is pushed in by a wall
 	float     cameraHeight;      // 0xE4, 0 to 30
@@ -48,8 +48,8 @@ struct PlayerCamera : CDrawBase {
 	DWORD     boostTexture1; // 0x170, texture of the boost effect, copied from the act manager (0x883C)
 	void *    miscFile;          // 0x174
 	CBufferEntryList *       quadList; // 0x178, the drawing list, made by g_drawFactory slot 4
-	struct CDrawFactory * drawInterface_MAYBE; // 0x17C, g_drawFactory
-	CQuadBatch *    quadDrawer_MAYBE; // 0x180, made by g_drawFactory slot 9, draws the quads of the effect
+	struct CDrawFactory * drawFactory;         // 0x17C, g_drawFactory
+	CQuadBatch *    quadBatch;        // 0x180, made by g_drawFactory slot 9, draws the quads of the effect
 	BufferEntry *    quadEntry; // 0x184, its entry for the quad
 	MeshDescription             quadMesh; // 0x188, the fade quad: vertices and indices (the last two words unset)
 	DWORD                unused_0x1A8;
@@ -57,7 +57,7 @@ struct PlayerCamera : CDrawBase {
 	DWORD     boostAlpha; // 0x1B0, alpha of the blend quad, 0x80 to 0xFF
 	float     boostFade; // 0x1B4, texture offset of the boost effect, grows while the alpha is high
 	float     fadeColour[4]; // 0x1B8, fade colour (alpha, red, green, blue)
-	float     fadeTarget[4]; // 0x1C8, its target, set by SetFade_MAYBE
+	float     fadeTarget[4]; // 0x1C8, its target, set by SetFade
 	float     fadeStep; // 0x1D8, fade step per frame
 	D3DCOLOR  overlay;           // 0x1DC, packed fade colour
 	BOOL      fadeDone; // 0x1E0, set when the fade reached its target
@@ -75,7 +75,7 @@ struct PlayerCamera : CDrawBase {
 	float     eyeDistance; // 0x230, distance from the eye to the target, set each frame
 	int       keptYaw; // 0x234, yaw of the camera kept for the stick while hasKeptYaw is set
 	DWORD     hasKeptYaw; // 0x238, set while keptYaw is in use
-	eACTID    textOverlayID_MAYBE; // 0x23C
+	eACTID    windowID;            // 0x23C
 
 	PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, struct PlayerSetup * setup);
 	virtual ~PlayerCamera();                    // 0x000A2820
@@ -85,7 +85,7 @@ struct PlayerCamera : CDrawBase {
 	virtual void DrawListFreezeCam(unsigned);         // inline, folded into the empty Nop1Arg
 	virtual void DrawListUncoveredPause(unsigned);    // inline, folded into 0x000B3DE0
 
-	void SetFade_MAYBE(UINT colour, float step);
+	void SetFade(UINT colour, float step);
 	static void SetOverlaySprayCans(eACTID overlay, int cans); // cdecl, shows the can count
 
 	// Defined in JSRF/PlayerCameraModes (camera modes and their helpers)

@@ -18,16 +18,16 @@ struct CPlayerSprite : CActBase {
 	Progress *  sprite;       // 0x4C, FileGet(eFILETYPE_SPRNORM, 0, 1, n)
 	Motion *  animation;    // 0x50, the one that runs
 	float             frame;        // 0x54
-	Motion *  animation2;   // 0x58, kind 2: FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2D)
-	Motion *  animation3;   // 0x5C, kind 2: FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2E)
+	Motion *  openAnimation; // 0x58, kind 2: FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2D)
+	Motion *  loopAnimation; // 0x5C, kind 2: FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2E)
 	int               kind;         // 0x60, constructor argument 5 (0, 1 or 2): the state function and the files
-	int               lastPick_MAYBE; // -1 at first
-	int               spare1_MAYBE;
+	int               unused_0x64;    // -1 at first
+	int               unused_0x68;
 	float             screen[2];    // 0x6C, the camera target on the screen (CMGameGL slot 0x90)
 	D3DVECTOR         offset;       // 0x74, (-32, 24, 1220)
-	DWORD             spare2_MAYBE;
-	DWORD             spare3_MAYBE;
-	DWORD             spare4_MAYBE;
+	DWORD             unused_0x80;
+	DWORD             unused_0x84;
+	DWORD             unused_0x88;
 	int               shown;        // 0x8C, 1 when the sprite is drawn
 	eACTID            ownerId;      // 0x90, constructor argument 4
 
@@ -43,9 +43,9 @@ struct CPlayerSprite : CActBase {
 	void Exec0UncoveredPause() { Exec0Default(); }
 
 	void PlaceSprite(float * out);
-	void State0();
-	void State1();
-	void State2();
+	void StepTagSize();
+	void StepTalk();
+	void StepStart();
 };
 
 typedef void (CPlayerSprite::*PlayerSpriteState)();

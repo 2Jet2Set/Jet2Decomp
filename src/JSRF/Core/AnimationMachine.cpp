@@ -10,28 +10,28 @@ typedef void (CAkumu::*AkumuAnimationState)();
 
 // The state functions by state number
 // Address: 0x00216730
-static AkumuAnimationState g_stateHandlers[21] = {
-	&CAkumu::AnimationState0,
-	&CAkumu::AnimationState1,
-	&CAkumu::AnimationState2,
-	&CAkumu::AnimationState3,
-	&CAkumu::AnimationState4,
-	&CAkumu::AnimationState5,
-	&CAkumu::AnimationState6,
-	&CAkumu::AnimationState7,
-	&CAkumu::AnimationState8,
-	&CAkumu::AnimationState9,
-	&CAkumu::AnimationState10,
-	&CAkumu::AnimationState11,
-	&CAkumu::AnimationState12,
-	&CAkumu::AnimationState13,
-	&CAkumu::AnimationState14,
-	&CAkumu::AnimationState15,
-	&CAkumu::AnimationState16,
-	&CAkumu::AnimationState17,
-	&CAkumu::AnimationState18,
-	&CAkumu::AnimationState19,
-	&CAkumu::AnimationState20
+static AkumuAnimationState g_akumuAnimationStates[21] = {
+	&CAkumu::PlayStand,
+	&CAkumu::PlayWalk,
+	&CAkumu::PlayPunch,
+	&CAkumu::PlayStartTrail,
+	&CAkumu::PlayChargeTrail,
+	&CAkumu::PlayFireTrail,
+	&CAkumu::PlayEndTrail,
+	&CAkumu::PlayStartFlicker,
+	&CAkumu::PlayChargeFlicker,
+	&CAkumu::PlayFireFlicker,
+	&CAkumu::PlayRest,
+	&CAkumu::PlayGetUpForward,
+	&CAkumu::PlayGetUpBackward,
+	&CAkumu::PlayFlyForward,
+	&CAkumu::PlayLandForward,
+	&CAkumu::PlayFlyBackward,
+	&CAkumu::PlayLandBackward,
+	&CAkumu::PlayFlyRight,
+	&CAkumu::PlayLandRight,
+	&CAkumu::PlayFlyLeft,
+	&CAkumu::PlayLandLeft
 };
 
 // Address: 0x000D0A80
@@ -51,7 +51,7 @@ void CAkumu::PoseModel() {
 			this->usePose2 = 1;
 			this->blendWeight = 0.0f;
 		}
-		(this->*g_stateHandlers[state])();
+		(this->*g_akumuAnimationStates[state])();
 		void * pose = this->usePose2 ? this->pose2 : this->pose1;
 		if (this->blend != NULL) {
 			PoseTreeBlend(this->parts[0]->meshes, (Motion *)pose, 0, this->currentAnimation, this->frame, (Motion *)this->blend, this->blendFrame, this->blendWeight);
@@ -69,14 +69,14 @@ void CAkumu::PoseModel() {
 
 // Address: 0x000D0BA0
 // Status: matching
-void CAkumu::AnimationState0() {
+void CAkumu::PlayStand() {
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
 			this->currentAnimation = this->animation->entries[1];
-			this->overlayPart_MAYBE = this->parts[5];
+			this->face = this->parts[5];
 		} else {
 			this->currentAnimation = this->animation->entries[0];
-			this->overlayPart_MAYBE = this->parts[4];
+			this->face = this->parts[4];
 		}
 		this->frame = 0.0f;
 		this->animationPhase = 1;
@@ -87,13 +87,13 @@ void CAkumu::AnimationState0() {
 
 // Address: 0x000D0C10
 // Status: matching
-void CAkumu::AnimationState1() {
+void CAkumu::PlayWalk() {
 	float dist = DistanceXZ(&this->owner->position.x, &this->position.x);
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
-			this->overlayPart_MAYBE = this->parts[5];
+			this->face = this->parts[5];
 		} else {
-			this->overlayPart_MAYBE = this->parts[4];
+			this->face = this->parts[4];
 		}
 		this->frame = 0.0f;
 		this->approachFrame = 0.0f;
@@ -127,10 +127,10 @@ void CAkumu::AnimationState1() {
 
 // Address: 0x000D0D40
 // Status: matching
-void CAkumu::AnimationState2() {
+void CAkumu::PlayPunch() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[6];
-		this->overlayPart_MAYBE = this->parts[6];
+		this->face = this->parts[6];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -142,10 +142,10 @@ void CAkumu::AnimationState2() {
 
 // Address: 0x000D0DA0
 // Status: matching
-void CAkumu::AnimationState3() {
+void CAkumu::PlayStartTrail() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[11];
-		this->overlayPart_MAYBE = this->parts[4];
+		this->face = this->parts[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -157,10 +157,10 @@ void CAkumu::AnimationState3() {
 
 // Address: 0x000D0E00
 // Status: matching
-void CAkumu::AnimationState4() {
+void CAkumu::PlayChargeTrail() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[12];
-		this->overlayPart_MAYBE = this->parts[7];
+		this->face = this->parts[7];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -172,10 +172,10 @@ void CAkumu::AnimationState4() {
 
 // Address: 0x000D0E60
 // Status: matching
-void CAkumu::AnimationState5() {
+void CAkumu::PlayFireTrail() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[13];
-		this->overlayPart_MAYBE = this->parts[7];
+		this->face = this->parts[7];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -185,10 +185,10 @@ void CAkumu::AnimationState5() {
 
 // Address: 0x000D0EB0
 // Status: matching
-void CAkumu::AnimationState6() {
+void CAkumu::PlayEndTrail() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[14];
-		this->overlayPart_MAYBE = this->parts[4];
+		this->face = this->parts[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -200,10 +200,10 @@ void CAkumu::AnimationState6() {
 
 // Address: 0x000D0F10
 // Status: matching
-void CAkumu::AnimationState7() {
+void CAkumu::PlayStartFlicker() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[7];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -215,10 +215,10 @@ void CAkumu::AnimationState7() {
 
 // Address: 0x000D0F70
 // Status: matching
-void CAkumu::AnimationState8() {
+void CAkumu::PlayChargeFlicker() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[8];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -230,10 +230,10 @@ void CAkumu::AnimationState8() {
 
 // Address: 0x000D0FD0
 // Status: matching
-void CAkumu::AnimationState9() {
+void CAkumu::PlayFireFlicker() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[9];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -243,10 +243,10 @@ void CAkumu::AnimationState9() {
 
 // Address: 0x000D1020
 // Status: matching
-void CAkumu::AnimationState10() {
+void CAkumu::PlayRest() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[10];
-		this->overlayPart_MAYBE = this->parts[4];
+		this->face = this->parts[4];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -258,10 +258,10 @@ void CAkumu::AnimationState10() {
 
 // Address: 0x000D1080
 // Status: matching
-void CAkumu::AnimationState11() {
+void CAkumu::PlayGetUpForward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[15];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -273,10 +273,10 @@ void CAkumu::AnimationState11() {
 
 // Address: 0x000D10E0
 // Status: matching
-void CAkumu::AnimationState12() {
+void CAkumu::PlayGetUpBackward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[16];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -288,10 +288,10 @@ void CAkumu::AnimationState12() {
 
 // Address: 0x000D1140
 // Status: matching
-void CAkumu::AnimationState13() {
+void CAkumu::PlayFlyForward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[19];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -303,10 +303,10 @@ void CAkumu::AnimationState13() {
 
 // Address: 0x000D11A0
 // Status: matching
-void CAkumu::AnimationState14() {
+void CAkumu::PlayLandForward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[20];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -318,10 +318,10 @@ void CAkumu::AnimationState14() {
 
 // Address: 0x000D1200
 // Status: matching
-void CAkumu::AnimationState15() {
+void CAkumu::PlayFlyBackward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[17];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -333,10 +333,10 @@ void CAkumu::AnimationState15() {
 
 // Address: 0x000D1260
 // Status: matching
-void CAkumu::AnimationState16() {
+void CAkumu::PlayLandBackward() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[18];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -348,10 +348,10 @@ void CAkumu::AnimationState16() {
 
 // Address: 0x000D12C0
 // Status: matching
-void CAkumu::AnimationState17() {
+void CAkumu::PlayFlyRight() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[23];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -363,10 +363,10 @@ void CAkumu::AnimationState17() {
 
 // Address: 0x000D1320
 // Status: matching
-void CAkumu::AnimationState18() {
+void CAkumu::PlayLandRight() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[24];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -378,10 +378,10 @@ void CAkumu::AnimationState18() {
 
 // Address: 0x000D1380
 // Status: matching
-void CAkumu::AnimationState19() {
+void CAkumu::PlayFlyLeft() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[21];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -393,10 +393,10 @@ void CAkumu::AnimationState19() {
 
 // Address: 0x000D13E0
 // Status: matching
-void CAkumu::AnimationState20() {
+void CAkumu::PlayLandLeft() {
 	if (this->animationPhase == 0) {
 		this->currentAnimation = this->animation->entries[22];
-		this->overlayPart_MAYBE = this->parts[5];
+		this->face = this->parts[5];
 		this->frame = 0.0f;
 		this->animationPhase = 1;
 		return;
@@ -407,7 +407,7 @@ void CAkumu::AnimationState20() {
 }
 
 // Address: 0x00216788
-float g_tagMark_MAYBE[42] = {
+float g_armKaijinMark[42] = {
 	-30.0f, -39.999996f, -30.0f, 30.0f, -39.999996f, -30.0f,
 	30.0f, -39.999996f, 30.0f, -30.0f, -39.999996f, 30.0f,
 	30.0f, -39.999996f, -30.0f, -30.0f, 40.000004f, -30.0f,

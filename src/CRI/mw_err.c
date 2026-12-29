@@ -2,7 +2,7 @@
 /* CRI middleware error callback (mw_err): the error function pair set once
    by the middleware initialiser (mwRnaInit calls mwRnaErrEntryFunc(0, 0)) and
    called with a formatted message by the mwRna members (mw_rna.c) and
-   mwSndOpenPort (mw_snd.c). Unit evidence: the two functions share the
+   mwDsOpenPort (mw_snd.c). Unit evidence: the two functions share the
    function/object pair at 0x26177C and the 256 byte message buffer at
    0x26A280; the address range is adjacent to lsc_stm.c and rnadmy but no
    data is shared with either. Written from the disassembly. */

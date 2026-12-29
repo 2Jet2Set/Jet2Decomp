@@ -24,7 +24,7 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
-	this->startCans_MAYBE = this->shown = this->value = owner->GetPlayerWord(5);
+	this->startCans = this->shown = this->value = owner->GetPlayerWord(5);
 	this->down = 0;
 	this->up = 0;
 	WriteDigits(this->value, 2, this->digits, 0);
@@ -34,7 +34,7 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	g_drawFactory->CreateQuadBatch(0x14, 0, &this->quad);
 	for (int i = 0; i < 4; i++) {
 		this->vertices[i].colour = -1;
-		this->vertices[i].specular_MAYBE = 0xFFFFFF;
+		this->vertices[i].specular = 0xFFFFFF;
 	}
 	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
 	this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C);
@@ -62,7 +62,7 @@ CCanCounter::~CCanCounter() {
 // Status: matching
 // Follows the cans of the owner: when the number changes it shows the change in the window (a
 // spray of sprites for each can gained, one big one for a loss of one, one per five for more) and
-// makes the digits; state 2 plays the animation of the can once; the cans added by UseCanPowerUp_overlaychild_MAYBE appear
+// makes the digits; state 2 plays the animation of the can once; the cans added by AddCans appear
 // one every thirty frames up to the limit. The pending-add paths share their
 // counter reset; writing it separately in both arms hoists a zero register into
 // the earlier sprite loops and changes the original register allocation.
@@ -178,7 +178,7 @@ void CCanCounter::DrawListDefault(unsigned phase) {
 				this->sprite->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->SetDepthBias(-24.9f);
 				PushIdentityMatrix();
-				LightSettings light = *g_lightStack.ptrIntoArray1;
+				LightSettings light = *g_lightStack.currentPart;
 				light.lightDirection1.x = 0.0f;
 				light.lightDirection1.y = 0.0f;
 				light.lightDirection1.z = 1.0f;
@@ -237,7 +237,7 @@ void CCanCounter::PlayCanAnimation() {
 // Address: 0x0010E0A0
 // Status: matching
 // Adds cans that will appear one by one.
-void CCanCounter::UseCanPowerUp_overlaychild_MAYBE(int count) {
+void CCanCounter::AddCans(int count) {
 	this->pending += count;
 }
 

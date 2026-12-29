@@ -36,7 +36,7 @@ written once as a inline helper.
 float __fastcall Cos(int x);
 float FSqrt(float x);
 UINT  getMissionFlags5Inverted();
-void getSmthFromInactiveMssnStg(int animGroup);
+void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
 void __stdcall ReleaseGLHandle(UINT handle);
@@ -290,7 +290,7 @@ BOOL CXboxSaveManager::ReadSaveHeader(DWORD dwHeaderNo, SXboxSaveInfoHeader * bu
 	buffer->alsoLastHeader = FALSE;
 	buffer->spaceAvailable = FALSE;
 	buffer->signState      = 0;
-	buffer->alwaysZero     = 0;
+	buffer->saveName[0]    = 0;
 	if (dwHeaderNo == 8) {
 		XGetDevices(&XDEVICE_TYPE_MEMORY_UNIT_TABLE);
 		buffer->lastHeader     = TRUE;
@@ -353,7 +353,7 @@ BOOL CXboxSaveManager::SaveDataExists(SXboxSaveInfoHeader * buffer) {
 	return FALSE;
 }
 
-extern float g_secondBufferConstants[4];
+extern float g_outlineConstants[4];
 extern void (Progress::* g_progressDrawFuncs[7])(Motion * anim, float frame);
 extern void (Progress::* g_progressDrawAtFuncs[6])(Progress * other);
 
@@ -425,7 +425,7 @@ extern char * g_memoryUnitNamesSpanish[9];
 char ** g_saveFileItemNames[5] = { g_memoryUnitNamesJapanese, g_memoryUnitNamesEnglish, g_memoryUnitNamesFrench, g_memoryUnitNamesGerman, g_memoryUnitNamesSpanish };
 
 // Address: 0x001F9768
-int g_memoryUnitSlots_MAYBE[8][2] = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 2, 0 }, { 2, 1 }, { 3, 0 }, { 3, 1 } };
+int g_memoryUnitSlots[8][2] = { { 0, 0 }, { 0, 1 }, { 1, 0 }, { 1, 1 }, { 2, 0 }, { 2, 1 }, { 3, 0 }, { 3, 1 } };
 
 // The texture keys of a Progress being created live in the scratch pad.
 // Address: 0x00047160
@@ -494,7 +494,7 @@ void Progress::CopyParts(ProgressNode * node, ProgressMesh * mesh) {
 			break;
 		}
 		mesh->parts->firstIndex = 0;
-		mesh->parts->vertexStart_MAYBE = 0;
+		mesh->parts->unused_0x08 = 0;
 		mesh->parts->partSphere = NULL;
 		return;
 	}
@@ -540,13 +540,13 @@ void Progress::CreateMeshBuffer(CMGameGL * gl, ProgressNode * node, ProgressMesh
 	} else {
 		mesh->entry = this->entryList->MakeEntryFromMesh(model->flags, model, flags);
 	}
-	mesh->colouredEntry = 0;
+	mesh->outlineEntry = 0;
 	this->CopyParts(node, mesh);
 }
 
 // Address: 0x00047470
 // Status: matching
-void Progress::CreateWithSecondBuffer(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes) {
+void Progress::CreateWithOutline(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes) {
 	this->flags |= 0x10;
 	this->Create(gl, source, nodes);
 }
@@ -554,8 +554,8 @@ void Progress::CreateWithSecondBuffer(CMGameGL * gl, CDrawFactory * source, Prog
 // Address: 0x00047480
 // Status: matching
 // As CreateMeshBuffer, and also creates the second buffer, coloured from
-// secondRed to secondAlpha (red, green, blue, alpha).
-void Progress::CreateMeshBuffers(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh, DWORD flags) {
+// outlineRed to outlineAlpha (red, green, blue, alpha).
+void Progress::CreateMeshAndOutline(CMGameGL * gl, ProgressNode * node, ProgressMesh * mesh, DWORD flags) {
 	MeshDescription * model = node->model;
 	if (this->flags & 2) {
 		mesh->entry = this->entryList->MakeEntryFromMesh(g_progressLayouts[this->shaderIndex], model, flags);
@@ -565,14 +565,14 @@ void Progress::CreateMeshBuffers(CMGameGL * gl, ProgressNode * node, ProgressMes
 		mesh->entry = this->entryList->MakeEntryFromMesh(model->flags, model, flags);
 	}
 	this->CopyParts(node, mesh);
-	D3DCOLOR colour = (((((DWORD)(this->secondAlpha * 255.0f) << 8) | (DWORD)(this->secondRed * 255.0f)) << 8
-	                    | (DWORD)(this->secondGreen * 255.0f)) << 8) | (DWORD)(this->secondBlue * 255.0f);
-	mesh->colouredEntry = this->entryList->MakeColouredEntry(colour, this->scale, model, flags);
+	D3DCOLOR colour = (((((DWORD)(this->outlineAlpha * 255.0f) << 8) | (DWORD)(this->outlineRed * 255.0f)) << 8
+	                    | (DWORD)(this->outlineGreen * 255.0f)) << 8) | (DWORD)(this->outlineBlue * 255.0f);
+	mesh->outlineEntry = this->entryList->MakeColouredEntry(colour, this->scale, model, flags);
 }
 
 // Address: 0x00047540
 // Status: matching
-void Progress::CreateSharedWithSecondBuffer(CMGameGL * gl, CBufferEntryList * device, ProgressNode * nodes) {
+void Progress::CreateSharedWithOutline(CMGameGL * gl, CBufferEntryList * device, ProgressNode * nodes) {
 	this->flags |= 0x10;
 	this->CreateShared(gl, device, nodes);
 }
@@ -598,10 +598,10 @@ int Progress::Free() {
 		delete this->meshes;
 		this->meshes = NULL;
 	}
-	if (this->secondMesh != NULL) {
-		this->FreeMesh(this->secondMesh);
-		delete this->secondMesh;
-		this->secondMesh = NULL;
+	if (this->wholeMesh != NULL) {
+		this->FreeMesh(this->wholeMesh);
+		delete this->wholeMesh;
+		this->wholeMesh = NULL;
 	}
 	if (!(this->flags & 0x100) && this->entryList != NULL) {
 		this->entryList->Release();
@@ -617,8 +617,8 @@ void Progress::FreeMesh(ProgressMesh * mesh) {
 	if (mesh->entry != 0) {
 		this->entryList->FreeEntry(mesh->entry);
 	}
-	if (mesh->colouredEntry != 0) {
-		this->entryList->FreeEntry(mesh->colouredEntry);
+	if (mesh->outlineEntry != 0) {
+		this->entryList->FreeEntry(mesh->outlineEntry);
 	}
 	if (mesh->parts != NULL) {
 		ProgressMeshPart * part = mesh->parts;
@@ -723,12 +723,12 @@ void Progress::DrawAt(Progress * other) {
 
 // Address: 0x00047850
 // Status: matching
-// Draws the second buffer of secondMesh with the vertex shader context of
+// Draws the second buffer of wholeMesh with the vertex shader context of
 // shaderIndex, given every mesh matrix.
-void Progress::DrawSecondBuffer() {
-	CVertexShader * context = g_lpMusashi->progressScaledShaders[this->shaderIndex];
+void Progress::DrawOutline() {
+	CVertexShader * context = g_lpMusashi->progressOutlineShaders[this->shaderIndex];
 	if (context->SelectShader() >= 0) {
-		context->SetShaderConstant(0, g_secondBufferConstants, 1);
+		context->SetShaderConstant(0, g_outlineConstants, 1);
 		context->SetShaderConstant(7, NULL, 3);
 		PushMatrix();
 		for (UINT i = 0; i < this->matrixCount; i++) {
@@ -742,9 +742,9 @@ void Progress::DrawSecondBuffer() {
 		values[2] = 0.0f;
 		values[3] = 0.0f;
 		context->SetShaderConstant(2, values, 1);
-		context->SetShaderConstant(1, &this->secondRed, 1);
+		context->SetShaderConstant(1, &this->outlineRed, 1);
 		g_pMGameGLInterface->SetCullMode(2);
-		(this->*drawEntry)(this->secondMesh->entry);
+		(this->*drawEntry)(this->wholeMesh->entry);
 		g_objectCount++;
 		g_pMGameGLInterface->SetCullMode(1);
 		context->ClearShaderHandle();
@@ -783,7 +783,7 @@ void Progress::DrawMeshes(ProgressMesh * mesh, int function) {
 // unlit and untextured. The translation row is copied as words (v4Copy): copied
 // as floats, VC7 adds the height to the matrix element directly instead of
 // reloading the copy. The mesh pointer steps before the counter.
-void Progress::DrawFlat(ProgressMesh * meshes, ProgressMesh * secondMesh_MAYBE) {
+void Progress::DrawOutlines(ProgressMesh * meshes, ProgressMesh * wholeMesh) {
 	PushMatrix();
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -795,13 +795,13 @@ void Progress::DrawFlat(ProgressMesh * meshes, ProgressMesh * secondMesh_MAYBE) 
 	}
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
-		if (meshes->colouredEntry != 0) {
+		if (meshes->outlineEntry != 0) {
 			LoadMatrix(this->matrices[i].m);
 			float t[4];
 			v4Copy(t, &this->matrices[i].m[12]);
 			t[2] += this->height;
 			SetTranslate(t);
-			this->entryList->DrawBufferEntry(meshes->colouredEntry);
+			this->entryList->DrawBufferEntry(meshes->outlineEntry);
 			g_objectCount++;
 		}
 	}
@@ -811,9 +811,9 @@ void Progress::DrawFlat(ProgressMesh * meshes, ProgressMesh * secondMesh_MAYBE) 
 
 // Address: 0x00047B10
 // Status: matching
-// Draws the second buffer of secondMesh with a vertex shader context, scaled
+// Draws the second buffer of wholeMesh with a vertex shader context, scaled
 // by ProjectedScale (callers pass this as the first argument).
-void Progress::DrawSecondBufferScaled(Progress * other, CVertexShader * context) {
+void Progress::DrawOutlineScaled(Progress * other, CVertexShader * context) {
 	this->ProjectedScale(other);
 	if (context->SelectShader() >= 0) {
 		float values[4];
@@ -826,9 +826,9 @@ void Progress::DrawSecondBufferScaled(Progress * other, CVertexShader * context)
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
 		context->SetShaderConstant(2, values, 1);
-		context->SetShaderConstant(1, &this->secondRed, 1);
+		context->SetShaderConstant(1, &this->outlineRed, 1);
 		g_pMGameGLInterface->SetCullMode(2);
-		this->entryList->DrawBufferEntry(this->secondMesh->entry);
+		this->entryList->DrawBufferEntry(this->wholeMesh->entry);
 		g_objectCount++;
 		g_pMGameGLInterface->SetCullMode(1);
 		context->ClearShaderHandle();
@@ -850,8 +850,8 @@ void Progress::DrawMeshesAt(ProgressMatrix * matrices, int function) {
 
 // Address: 0x00047C30
 // Status: matching
-// As DrawFlat with the matrices given and the draw function at 0x64.
-void Progress::DrawFlatAt(ProgressMatrix * matrices) {
+// As DrawOutlines with the matrices given and the draw function at 0x64.
+void Progress::DrawOutlinesAt(ProgressMatrix * matrices) {
 	ProgressMesh * meshes = this->meshes;
 	PushMatrix();
 	if (g_lighting != FALSE) {
@@ -868,13 +868,13 @@ void Progress::DrawFlatAt(ProgressMatrix * matrices) {
 	}
 	g_pMGameGLInterface->SetCullMode(2);
 	for (UINT i = 0; i < this->matrixCount; meshes++, i++) {
-		if (meshes->colouredEntry != 0) {
+		if (meshes->outlineEntry != 0) {
 			LoadMatrix(matrices[i].m);
 			float t[4];
 			v4Copy(t, &matrices[i].m[12]);
 			t[2] += this->height;
 			SetTranslate(t);
-			(this->*drawEntry)(meshes->colouredEntry);
+			(this->*drawEntry)(meshes->outlineEntry);
 			g_objectCount++;
 		}
 	}
@@ -972,9 +972,9 @@ void Progress::CountNodes(ProgressNode * node, UINT * nodeCount, UINT * modelCou
 
 // Address: 0x00047EE0
 // Status: matching
-// Visibility test of the bounding sphere of secondMesh, or of the first mesh.
+// Visibility test of the bounding sphere of wholeMesh, or of the first mesh.
 BOOL Progress::IsVisible() {
-	ProgressMesh * mesh = this->secondMesh;
+	ProgressMesh * mesh = this->wholeMesh;
 	if (mesh == NULL) {
 		mesh = this->meshes;
 	}
@@ -992,9 +992,9 @@ BOOL Progress::IsVisible() {
 // Status: matching
 // Passes the textures of every part to CMGameGL slot 0x1B8 with a colour.
 void Progress::SetPartColour(D3DCOLOR colour) {
-	if (this->secondMesh != NULL) {
-		for (UINT i = 0; i < this->secondMesh->partCount; i++) {
-			g_pMGameGLInterface->SetMaterialPart(this->secondMesh->parts[i].texture, 1, colour);
+	if (this->wholeMesh != NULL) {
+		for (UINT i = 0; i < this->wholeMesh->partCount; i++) {
+			g_pMGameGLInterface->SetMaterialPart(this->wholeMesh->parts[i].texture, 1, colour);
 		}
 		return;
 	}
@@ -1044,13 +1044,13 @@ Progress::Progress() {
 	this->shaderIndex = 0;
 	this->entryList = NULL;
 	this->meshes = NULL;
-	this->secondMesh = NULL;
+	this->wholeMesh = NULL;
 	this->matrices = NULL;
 	this->flags = 9;
-	this->secondRed = 0.08f;
-	this->secondGreen = 0;
-	this->secondBlue = 0;
-	this->secondAlpha = 1.0f;
+	this->outlineRed = 0.08f;
+	this->outlineGreen = 0;
+	this->outlineBlue = 0;
+	this->outlineAlpha = 1.0f;
 	this->scale = 0.08f;
 	this->height = 0.0f;
 	this->stage1Colour.w = 0.5f;
@@ -1077,7 +1077,7 @@ Progress::~Progress() {
 // Address: 0x00048190
 // Status: matching
 // Slot 1: creates the meshes from a node array, with a device from the
-// source. Kinds 1 and 2 also build the last node's tree as secondMesh (kind 1
+// source. Kinds 1 and 2 also build the last node's tree as wholeMesh (kind 1
 // with its own buffer, drawn by table 4).
 void Progress::Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes) {
 	UINT nodeCount = 0;
@@ -1087,14 +1087,14 @@ void Progress::Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes
 	ReadLastModelKind(this, nodes, nodeCount);
 	if (this->drawKind == 1 || this->drawKind == 2) {
 		source->CreateEntryList(modelCount, 0, &this->entryList);
-		this->secondMesh = new ProgressMesh;
+		this->wholeMesh = new ProgressMesh;
 		this->UnlinkLastSibling(nodes);
 		nodeCount--;
 		int index = 0;
-		this->BuildTree(&nodes[nodeCount], &this->secondMesh, &index);
+		this->BuildTree(&nodes[nodeCount], &this->wholeMesh, &index);
 		if (this->drawKind == 1) {
 			this->flags |= 2;
-			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->secondMesh, 0x100);
+			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, 0x100);
 			this->drawMode = 4;
 		}
 	} else {
@@ -1114,13 +1114,13 @@ void Progress::Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes
 		for (UINT i = 0; i < nodeCount; i++) {
 			if (this->drawMode == 4 || nodes->model == NULL) {
 				mesh->entry = 0;
-				mesh->colouredEntry = 0;
+				mesh->outlineEntry = 0;
 				mesh->partCount = 0;
 				mesh->parts = NULL;
 			} else if (!(this->flags & 0x10)) {
 				this->CreateMeshBuffer(gl, nodes, mesh, 0);
 			} else {
-				this->CreateMeshBuffers(gl, nodes, mesh, 0);
+				this->CreateMeshAndOutline(gl, nodes, mesh, 0);
 			}
 			nodes++;
 			mesh++;
@@ -1144,14 +1144,14 @@ void Progress::CreateShared(CMGameGL * gl, CBufferEntryList * device, ProgressNo
 	this->flags |= 0x100;
 	ReadLastModelKind(this, nodes, nodeCount);
 	if (this->drawKind == 1 || this->drawKind == 2) {
-		this->secondMesh = new ProgressMesh;
+		this->wholeMesh = new ProgressMesh;
 		this->UnlinkLastSibling(nodes);
 		nodeCount--;
 		int index = 0;
-		this->BuildTree(&nodes[nodeCount], &this->secondMesh, &index);
+		this->BuildTree(&nodes[nodeCount], &this->wholeMesh, &index);
 		if (this->drawKind == 1) {
 			this->flags |= 2;
-			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->secondMesh, 0x100);
+			this->CreateMeshBuffer(gl, &nodes[nodeCount], this->wholeMesh, 0x100);
 			this->drawMode = 4;
 		}
 	}
@@ -1166,13 +1166,13 @@ void Progress::CreateShared(CMGameGL * gl, CBufferEntryList * device, ProgressNo
 		for (UINT i = 0; i < nodeCount; i++) {
 			if (this->drawMode == 4 || nodes->model == NULL) {
 				mesh->entry = 0;
-				mesh->colouredEntry = 0;
+				mesh->outlineEntry = 0;
 				mesh->partCount = 0;
 				mesh->parts = NULL;
 			} else if (!(this->flags & 0x10)) {
 				this->CreateMeshBuffer(gl, nodes, mesh, 0);
 			} else {
-				this->CreateMeshBuffers(gl, nodes, mesh, 0);
+				this->CreateMeshAndOutline(gl, nodes, mesh, 0);
 			}
 			nodes++;
 			mesh++;
@@ -1194,7 +1194,7 @@ void Progress::DrawMode0(Motion * anim, float frame) {
 		g_pMGameGLInterface->setLighting(this->flags & 1);
 	}
 	if (!(this->flags & 1) && (this->flags & 0x40)) {
-		CVertexShader * context = g_lpMusashi->plainShaders_MAYBE[0];
+		CVertexShader * context = g_lpMusashi->plainShaders[0];
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(7, NULL, 3);
 			if (anim == 0) {
@@ -1215,7 +1215,7 @@ void Progress::DrawMode0(Motion * anim, float frame) {
 		DrawAnimated(this, this->meshes, anim, frame, 1);
 	}
 	if (this->flags & 0x10) {
-		this->DrawFlat(this->meshes, this->secondMesh);
+		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
@@ -1256,7 +1256,7 @@ void Progress::DrawMode1(Motion * anim, float frame) {
 			g_pMGameGLInterface->setTexCoordIndex(1, 1);
 		}
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders_MAYBE[4];
+		CVertexShader * context = g_lpMusashi->plainShaders[4];
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(2, colour, 1);
 			context->SetShaderConstant(6, NULL, 0x30);
@@ -1276,7 +1276,7 @@ void Progress::DrawMode1(Motion * anim, float frame) {
 		g_pMGameGLInterface->setTextureByIndex(1, -1);
 	}
 	if (this->flags & 0x10) {
-		this->DrawFlat(this->meshes, this->secondMesh);
+		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
@@ -1313,7 +1313,7 @@ void Progress::DrawMode2(Motion * anim, float frame) {
 		g_pMGameGLInterface->setTextureByIndex(1, -1);
 	}
 	if (this->flags & 0x10) {
-		this->DrawFlat(this->meshes, this->secondMesh);
+		this->DrawOutlines(this->meshes, this->wholeMesh);
 	}
 }
 
@@ -1321,7 +1321,7 @@ void Progress::DrawMode2(Motion * anim, float frame) {
 // Status: matching
 // Draw table 3 and 4: through a vertex shader context of shaderIndex (4 with
 // texture stage 1 for kind 4, else 8 when lit, else 0), each part of
-// secondMesh with its material colour and texture.
+// wholeMesh with its material colour and texture.
 void Progress::DrawMode3(Motion * anim, float frame) {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -1329,7 +1329,7 @@ void Progress::DrawMode3(Motion * anim, float frame) {
 	}
 	this->Animate(anim, frame);
 	LoadMatrix(this->matrices[0].m);
-	if (IsMeshVisible(this->flags, this->secondMesh)) {
+	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->progressShaders[this->shaderIndex];
 		CVertexShader * context;
 		if (this->drawMode == 4) {
@@ -1362,8 +1362,8 @@ void Progress::DrawMode3(Motion * anim, float frame) {
 				context->SetShaderConstant(i * 4 + 11, NULL, 2);
 			}
 			PopMatrix();
-			ProgressMeshPart * part = this->secondMesh->parts;
-			for (UINT j = 0; j < this->secondMesh->partCount; j++) {
+			ProgressMeshPart * part = this->wholeMesh->parts;
+			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
 				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
 				float diffuse[4];
@@ -1379,7 +1379,7 @@ void Progress::DrawMode3(Motion * anim, float frame) {
 					g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
 					g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
 				}
-				(this->*drawEntryRange)(this->secondMesh->entry, part->triangles, part->firstIndex);
+				(this->*drawEntryRange)(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				part++;
 			}
@@ -1393,14 +1393,14 @@ void Progress::DrawMode3(Motion * anim, float frame) {
 			}
 		}
 		if (this->flags & 0x10) {
-			this->DrawSecondBufferScaled(this, g_lpMusashi->progressScaledShaders[this->shaderIndex]);
+			this->DrawOutlineScaled(this, g_lpMusashi->progressOutlineShaders[this->shaderIndex]);
 		}
 	}
 }
 
 // Address: 0x00048DB0
 // Status: matching
-// Draw table 5: each part of secondMesh through a vertex shader context of
+// Draw table 5: each part of wholeMesh through a vertex shader context of
 // shaderIndex picked by its material (CMGameGL slot 0x1BC): the low nibble of
 // byte 6 selects the pass (0 blended, 1-4 and 5 with texture stage 1, 6
 // projected through the CMusashi vectors 0x578 and 0x588, 7 animated), the
@@ -1421,11 +1421,11 @@ void Progress::DrawMode5(Motion * anim, float frame) {
 	}
 	this->Animate(anim, frame);
 	LoadMatrix(this->matrices[0].m);
-	if (IsMeshVisible(this->flags, this->secondMesh)) {
+	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		BOOL constantsSet = FALSE;
-		ProgressMeshPart * part = this->secondMesh->parts;
+		ProgressMeshPart * part = this->wholeMesh->parts;
 		CVertexShader ** contexts = g_lpMusashi->progressShaders[this->shaderIndex];
-		for (i = 0; i < this->secondMesh->partCount; i++, part++) {
+		for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 			DWORD material[5];
 			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
 			BOOL stage1 = FALSE;
@@ -1462,7 +1462,7 @@ void Progress::DrawMode5(Motion * anim, float frame) {
 				switch (mode & 7) {
 				case 7: {
 					UINT period = g_materialAnimPeriods[blend];
-					UINT frame = g_lpActMan->m_dwAnimStep_MAYBE % (((material[1] & 0xFF) + 1) * period) / period;
+					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
 					uv[3] = 1.0f;
 					uv[0] = 1.0f;
@@ -1515,8 +1515,8 @@ void Progress::DrawMode5(Motion * anim, float frame) {
 					break;
 				case 6: {
 					D3DVECTOR4 axes[2];
-					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->billboardAxisA_MAYBE, uv[0]);
-					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->billboardAxisB_MAYBE, uv[2]);
+					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
+					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
 					axes[0].w = uv[1];
 					axes[1].w = uv[3];
 					uv[0] = axes[0].x;
@@ -1578,7 +1578,7 @@ void Progress::DrawMode5(Motion * anim, float frame) {
 				}
 				context->SetShaderConstant(1, diffuse, 1);
 				context->SetShaderConstant(2, uv, 2);
-				this->entryList->DrawEntryRange(this->secondMesh->entry, part->triangles, part->firstIndex);
+				this->entryList->DrawEntryRange(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				if (mode == 0 && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
@@ -1598,7 +1598,7 @@ void Progress::DrawMode5(Motion * anim, float frame) {
 			g_pMGameGLInterface->setTextureByIndex(1, -1);
 		}
 		if (this->flags & 0x10) {
-			this->DrawSecondBufferScaled(this, g_lpMusashi->progressScaledShaders[this->shaderIndex]);
+			this->DrawOutlineScaled(this, g_lpMusashi->progressOutlineShaders[this->shaderIndex]);
 		}
 	}
 }
@@ -1641,7 +1641,7 @@ void Progress::DrawAtMode0(Progress * other) {
 	if (!(this->flags & 0x40)) {
 		this->DrawMeshesAt(other->matrices, 1);
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders_MAYBE[0];
+		CVertexShader * context = g_lpMusashi->plainShaders[0];
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(5, NULL, 3);
 			this->DrawMeshesAt(other->matrices, 5);
@@ -1653,7 +1653,7 @@ void Progress::DrawAtMode0(Progress * other) {
 		}
 	}
 	if (this->flags & 0x10) {
-		this->DrawFlatAt(other->matrices);
+		this->DrawOutlinesAt(other->matrices);
 	}
 }
 
@@ -1686,7 +1686,7 @@ void Progress::DrawAtMode1(Progress * other) {
 			g_pMGameGLInterface->setTexCoordIndex(1, 1);
 		}
 	} else {
-		CVertexShader * context = g_lpMusashi->plainShaders_MAYBE[1];
+		CVertexShader * context = g_lpMusashi->plainShaders[1];
 		if (context->SelectShader() >= 0) {
 			context->SetShaderConstant(5, NULL, 3);
 			context->SetShaderConstant(9, colour, 1);
@@ -1701,7 +1701,7 @@ void Progress::DrawAtMode1(Progress * other) {
 		g_pMGameGLInterface->setTextureByIndex(1, -1);
 	}
 	if (this->flags & 0x10) {
-		this->DrawFlatAt(other->matrices);
+		this->DrawOutlinesAt(other->matrices);
 	}
 }
 
@@ -1716,7 +1716,7 @@ void Progress::DrawAtMode2(Progress * other) {
 	}
 	this->DrawMeshesAt(other->matrices, 3);
 	if (this->flags & 0x10) {
-		this->DrawFlatAt(other->matrices);
+		this->DrawOutlinesAt(other->matrices);
 	}
 	g_pMGameGLInterface->setTexCoordIndex(0, 0);
 	g_pMGameGLInterface->setTexCoordIndex(1, 1);
@@ -1736,7 +1736,7 @@ void Progress::DrawAtMode3(Progress * other) {
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
 	LoadMatrix(other->matrices[0].m);
-	if (IsMeshVisible(this->flags, this->secondMesh)) {
+	if (IsMeshVisible(this->flags, this->wholeMesh)) {
 		CVertexShader ** contexts = g_lpMusashi->progressShaders[this->shaderIndex];
 		CVertexShader * context;
 		if (this->drawMode == 4) {
@@ -1756,12 +1756,12 @@ void Progress::DrawAtMode3(Progress * other) {
 			context = contexts[0];
 		}
 		if (context->SelectShader() >= 0) {
-			ProgressMeshPart * part = this->secondMesh->parts;
+			ProgressMeshPart * part = this->wholeMesh->parts;
 			float colour[4];
 			v4Copy(colour, &this->stage1Colour);
 			colour[3] += this->stage1AlphaOffset;
 			context->SetShaderConstant(2, colour, 1);
-			for (UINT j = 0; j < this->secondMesh->partCount; j++) {
+			for (UINT j = 0; j < this->wholeMesh->partCount; j++) {
 				DWORD material;
 				g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &material);
 				float diffuse[4];
@@ -1777,7 +1777,7 @@ void Progress::DrawAtMode3(Progress * other) {
 					g_texIndexPerStage[0] = PartTexture(this, part->partTextureIndex);
 					g_pMGameGLInterface->setTextureByIndex(0, PartTexture(this, part->partTextureIndex));
 				}
-				(this->*drawEntryRange)(this->secondMesh->entry, part->triangles, part->firstIndex);
+				(this->*drawEntryRange)(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				part++;
 			}
@@ -1791,7 +1791,7 @@ void Progress::DrawAtMode3(Progress * other) {
 			}
 		}
 		if (this->flags & 0x10) {
-			this->DrawSecondBufferScaled(other, g_lpMusashi->progressScaledShaders[this->shaderIndex]);
+			this->DrawOutlineScaled(other, g_lpMusashi->progressOutlineShaders[this->shaderIndex]);
 		}
 	}
 }
@@ -1808,10 +1808,10 @@ void Progress::DrawAtMode5(Progress * other) {
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
 	LoadMatrix(other->matrices[0].m);
-	if (IsMeshVisible(this->flags, this->secondMesh)) {
-		ProgressMeshPart * part = this->secondMesh->parts;
+	if (IsMeshVisible(this->flags, this->wholeMesh)) {
+		ProgressMeshPart * part = this->wholeMesh->parts;
 		CVertexShader ** contexts = g_lpMusashi->progressShaders[this->shaderIndex];
-		for (i = 0; i < this->secondMesh->partCount; i++, part++) {
+		for (i = 0; i < this->wholeMesh->partCount; i++, part++) {
 			DWORD material[5];
 			g_pMGameGLInterface->GetMaterialPart(part->texture, 0x20, material);
 			BOOL stage1 = FALSE;
@@ -1848,7 +1848,7 @@ void Progress::DrawAtMode5(Progress * other) {
 				switch (mode & 7) {
 				case 7: {
 					UINT period = g_materialAnimPeriods[blend];
-					UINT frame = g_lpActMan->m_dwAnimStep_MAYBE % (((material[1] & 0xFF) + 1) * period) / period;
+					UINT frame = g_lpActMan->m_dwAnimFrame % (((material[1] & 0xFF) + 1) * period) / period;
 					float step = (float)((material[1] >> 8) & 0xFF) * (1.0f / 256.0f);
 					uv[3] = 1.0f;
 					uv[0] = 1.0f;
@@ -1901,8 +1901,8 @@ void Progress::DrawAtMode5(Progress * other) {
 					break;
 				case 6: {
 					D3DVECTOR4 axes[2];
-					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->billboardAxisA_MAYBE, uv[0]);
-					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->billboardAxisB_MAYBE, uv[2]);
+					vProd((D3DVECTOR *)&axes[0], (D3DVECTOR *)&g_lpMusashi->lightAxisX, uv[0]);
+					vProd((D3DVECTOR *)&axes[1], (D3DVECTOR *)&g_lpMusashi->lightAxisDown, uv[2]);
 					axes[0].w = uv[1];
 					axes[1].w = uv[3];
 					uv[0] = axes[0].x;
@@ -1947,7 +1947,7 @@ void Progress::DrawAtMode5(Progress * other) {
 			if (context->SelectShader() >= 0) {
 				context->SetShaderConstant(1, diffuse, 1);
 				context->SetShaderConstant(2, uv, 2);
-				this->entryList->DrawEntryRange(this->secondMesh->entry, part->triangles, part->firstIndex);
+				this->entryList->DrawEntryRange(this->wholeMesh->entry, part->triangles, part->firstIndex);
 				g_objectCount++;
 				if (mode == 0 && blend > 0) {
 					g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
@@ -1967,7 +1967,7 @@ void Progress::DrawAtMode5(Progress * other) {
 			g_pMGameGLInterface->setTextureByIndex(1, -1);
 		}
 		if (this->flags & 0x10) {
-			this->DrawSecondBufferScaled(other, g_lpMusashi->progressScaledShaders[this->shaderIndex]);
+			this->DrawOutlineScaled(other, g_lpMusashi->progressOutlineShaders[this->shaderIndex]);
 		}
 	}
 }

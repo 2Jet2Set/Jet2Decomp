@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Actor/CRouteWalker.cpp
 Object 0x000CBCD0-0x000CD1DF: the state machine CRouteWalker (vtable
-0x001CE320) that walks a mission object (CFlock) along its route and
-over the ground, with its abstract base CMissionComponent_MAYBE (vtable 0x001CE304).
+0x001CE320) that walks a mission object (CMissionObject) along its route and
+over the ground, with its abstract base CMissionComponent (vtable 0x001CE304).
 
 
 Order. The file is written in the order of the vtable, the helpers behind it.
@@ -29,7 +29,7 @@ destructor, so it is in the header.
 CRouteWalker::CRouteWalker() {
 	this->state = 0;
 	this->handle = -1;
-	memset(&this->baseDirection_MAYBE, 0, sizeof(this->baseDirection_MAYBE));
+	memset(&this->baseDirection, 0, sizeof(this->baseDirection));
 	memset(&this->floor, 0, sizeof(this->floor));
 	this->floor.mask = 0x41B;
 	memset(&this->around, 0, sizeof(this->around));
@@ -49,7 +49,7 @@ CRouteWalker::~CRouteWalker() {
 
 // Address: 0x000CC600
 // Status: matching
-// CMissionComponent_MAYBE::`scalar_deleting_destructor'.
+// CMissionComponent::`scalar_deleting_destructor'.
 
 // Address: 0x000CC6E0
 // Status: matching
@@ -61,7 +61,7 @@ void CRouteWalker::Update() {
 		this->stopSound();
 		return;
 	}
-	CPathNode * node = this->owner->first;
+	CMissionMember * node = this->owner->first;
 	if (flags & 0x10) {
 		for (; node != NULL; node = node->next) {
 			node->flags |= 0x10;
@@ -127,7 +127,7 @@ void CRouteWalker::Update() {
 
 // Address: 0x000CD050
 // Status: matching
-void CRouteWalker::LateUpdate_MAYBE() {
+void CRouteWalker::LateUpdate() {
 	this->PlaceOnFloor();
 }
 
@@ -143,7 +143,7 @@ void CRouteWalker::PlaceAtStart() {
 	this->owner->chainNext = NULL;
 	this->owner->chainPrev = NULL;
 	this->owner->target = &g_missionPlayer->playerPosition;
-	this->arriveLimit_MAYBE = this->params->arriveDistance_MAYBE;
+	this->arriveLimit = this->params->arriveDistance;
 	this->owner->timer = 0;
 	this->counter = 0;
 	this->state = 1;
@@ -153,12 +153,12 @@ void CRouteWalker::PlaceAtStart() {
 // Address: 0x000CBD90
 // Status: matching
 // State 1: leaves it when the nodes of the path no longer wait for it.
-void CRouteWalker::WaitForPath() {
-	CPathNode * node;
+void CRouteWalker::WaitForPlayer() {
+	CMissionMember * node;
 	if (this->owner->flags & 0x100) {
 		node = this->owner->first;
 		while (node != NULL) {
-			if (g_missionGeometry->IsSphereInView_MAYBE(&node->sphere, this->params->goneDistance)) {
+			if (g_missionGeometry->IsSphereInView(&node->sphere, this->params->goneDistance)) {
 				return;
 			}
 			node = node->next;
@@ -274,18 +274,18 @@ void CRouteWalker::FollowToPoint() {
 		this->owner->timer++;
 	}
 	this->owner->playerDistance = this->StepTowardTarget();
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (owner->playerDistance < 0.0f || owner->startNode != g_graphSearch->FindContainingBox(&owner->target->x)) {
 		this->state = 2;
 		goto leave;
 	}
 	if (owner->chainPrev != NULL) {
-		if (owner->playerDistance <= this->params->holdDistance_MAYBE) {
+		if (owner->playerDistance <= this->params->placeDistance) {
 			owner->flags |= 0x40;
 			return;
 		}
 	}
-	if (owner->chainPrev != NULL && owner->playerDistance > this->params->holdDistance_MAYBE) {
+	if (owner->chainPrev != NULL && owner->playerDistance > this->params->placeDistance) {
 		goto leave;
 	}
 	if (owner->playerDistance <= this->params->seeDistance && g_missionGeometry->IsPlayerReachable()) {
@@ -340,13 +340,13 @@ void CRouteWalker::EndChase() {
 
 // Address: 0x000CBFC0
 // Status: matching
-void CRouteWalker::CheckKey_MAYBE() {
+void CRouteWalker::StartLeaving() {
 	if (this->owner->flags & 0x100) {
 		this->owner->flags |= 0x20;
 		this->state = 12;
 		return;
 	}
-	if (!this->owner->IsInRange_MAYBE(this->params->goneDistance)) {
+	if (!this->owner->IsInRange(this->params->goneDistance)) {
 		this->owner->flags |= 0x20;
 		this->state = 12;
 		return;
@@ -358,8 +358,8 @@ void CRouteWalker::CheckKey_MAYBE() {
 // Address: 0x000CCA40
 // Status: matching
 // State 12.
-void CRouteWalker::WalkOnRoute() {
-	CPathNode * node = this->owner->first;
+void CRouteWalker::Leave() {
+	CMissionMember * node = this->owner->first;
 	if (!(this->owner->flags & 0x20)) {
 		for (; node != NULL; node = node->next) {
 			if (!(node->flags & 0x40000)) {
@@ -389,17 +389,17 @@ void CRouteWalker::WalkOnRoute() {
 // Address: 0x000CC020
 // Status: matching
 void CRouteWalker::WaitIdle() {
-	if (++this->counter > this->params->idleFrames_MAYBE) {
+	if (++this->counter > this->params->idleFrames) {
 		this->state = 2;
 	}
 }
 
 // Address: 0x00216398
 RouteWalkerState g_routeWalkerStates[16] = {
-	&CRouteWalker::PlaceAtStart, &CRouteWalker::WaitForPath, &CRouteWalker::LocateInGraph, &CRouteWalker::SlowAndWait,
+	&CRouteWalker::PlaceAtStart, &CRouteWalker::WaitForPlayer, &CRouteWalker::LocateInGraph, &CRouteWalker::SlowAndWait,
 	&CRouteWalker::PatrolRoute, &CRouteWalker::FollowToPoint, &CRouteWalker::ApproachTarget, NULL,
-	NULL, &CRouteWalker::ChasePlayer, &CRouteWalker::EndChase, &CRouteWalker::CheckKey_MAYBE,
-	&CRouteWalker::WalkOnRoute, NULL, &CRouteWalker::WaitIdle, NULL
+	NULL, &CRouteWalker::ChasePlayer, &CRouteWalker::EndChase, &CRouteWalker::StartLeaving,
+	&CRouteWalker::Leave, NULL, &CRouteWalker::WaitIdle, NULL
 };
 
 // Address: 0x002163D8
@@ -445,14 +445,14 @@ float CRouteWalker::StepTowardTarget() {
 	float nearLimit;
 	if (this->owner->chainPrev != NULL) {
 		slowest = this->owner->chainPrev->speed;
-		nearLimit = this->params->followDistance_MAYBE;
+		nearLimit = this->params->followDistance;
 	} else {
 		slowest = FAbs(g_missionPlayer->playerSpeed);
-		nearLimit = this->params->nearDistance_MAYBE;
+		nearLimit = this->params->nearDistance;
 	}
 	if (distance < nearLimit) {
-		if (distance < this->arriveLimit_MAYBE) {
-			this->arriveLimit_MAYBE = this->params->arriveDistanceNear_MAYBE;
+		if (distance < this->arriveLimit) {
+			this->arriveLimit = this->params->leaveDistance;
 			if (slowest > this->params->chaseSpeed) {
 				*speed = this->params->chaseSpeed;
 			} else {
@@ -462,7 +462,7 @@ float CRouteWalker::StepTowardTarget() {
 				*speed = distance;
 			}
 		} else {
-			this->arriveLimit_MAYBE = this->params->arriveDistance_MAYBE;
+			this->arriveLimit = this->params->arriveDistance;
 			if (slowest < *speed) {
 				*speed -= this->params->decelStep;
 				if (*speed < slowest) {
@@ -471,7 +471,7 @@ float CRouteWalker::StepTowardTarget() {
 			}
 		}
 	} else {
-		this->arriveLimit_MAYBE = this->params->arriveDistance_MAYBE;
+		this->arriveLimit = this->params->arriveDistance;
 		if (this->owner->flags & 2) {
 			this->RaiseSpeedToLimit(this->params->chaseSpeed);
 		} else {
@@ -538,7 +538,7 @@ void CRouteWalker::AccelerateTowardTarget() {
 // the box below it hits gives the position and the direction of the floor.
 void CRouteWalker::PlaceOnFloor() {
 	D3DVECTOR from;
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & 0x80)) {
 		owner->angles.x = 0;
 	} else {
@@ -594,7 +594,7 @@ void CRouteWalker::PlaceOnFloor() {
 // member updates let VC7 hoist the next query's owner address through the
 // position stores and change the scheduling of the heading copy.
 BOOL CRouteWalker::WalkRoute() {
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	RouteStep * route = owner->route;
 	D3DVECTOR * target = route->point;
 	if (route->node < 0) {
@@ -637,7 +637,7 @@ BOOL CRouteWalker::WalkRoute() {
 // Joins the chain of the objects of its kind that stand in the same box of the
 // graph: the one that is nearer to the player goes first.
 void CRouteWalker::JoinChain() {
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	MissionObjectNode * node = g_missionPlayer->lists[owner->kind];
 	if (node == NULL) {
 		return;
@@ -650,8 +650,8 @@ void CRouteWalker::JoinChain() {
 	}
 	float ownDistance = vDist(&owner->position, &g_missionPlayer->playerPosition);
 	float otherDistance = vDist(&node->object->position, &g_missionPlayer->playerPosition);
-	CFlock * first;
-	CFlock * second;
+	CMissionObject * first;
+	CMissionObject * second;
 	if (otherDistance >= ownDistance) {
 		first = this->owner;
 		second = node->object;
@@ -673,7 +673,7 @@ void CRouteWalker::JoinChain() {
 // object and a sphere around its position, unless it stands still on the ground.
 void CRouteWalker::QueueCollisionQueries() {
 	D3DVECTOR steps[2];
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (owner->speed == 0.0f && owner->verticalSpeed == 0.0f && !(owner->flags & 0x80)) {
 		this->floor.results.objectResultCnt = 0;
 		this->floor.results.stageResultCnt = 0;
@@ -740,15 +740,15 @@ void CRouteWalker::RaiseSpeedToLimit(float limit) {
 			this->owner->speed = limit;
 		}
 	}
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (owner->chainPrev != NULL) {
 		if (owner->flags & 0x40) {
 			owner->speed = owner->chainPrev->speed;
 			return;
 		}
 		owner->speed += this->params->accelStep;
-		CFlock * current = this->owner;
-		limit += this->params->chainBoost_MAYBE;
+		CMissionObject * current = this->owner;
+		limit += this->params->catchUpSpeed;
 		if (limit < current->speed) {
 			current->speed = limit;
 		}
@@ -773,10 +773,10 @@ inline void CRouteWalker::stopSound() {
 	}
 }
 
-void CMissionComponent_MAYBE::DrawEvent_MAYBE(unsigned phase) {
+void CMissionComponent::DrawFreezeCam(unsigned phase) {
 }
 
-void CMissionComponent_MAYBE::LateUpdate_MAYBE() {
+void CMissionComponent::LateUpdate() {
 }
 
 // Address: 0x000CC5E0

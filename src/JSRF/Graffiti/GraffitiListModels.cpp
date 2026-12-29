@@ -89,7 +89,7 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 		case 6:
 			menu->wallProgress[i]->entryList->SetTextureTransformKind(0, 0);
 			g_pMGameGLInterface->SetAddressMode(0, FALSE);
-			keys[1] = menu->pictureKey_MAYBE;
+			keys[1] = menu->pictureKey;
 			menu->listProgress[i]->partTextures = keys;
 			menu->listProgress[i]->flags &= ~1;
 			menu->listProgress[i]->flags |= 1;
@@ -119,8 +119,8 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			g_pMGameGLInterface->SetDepthBias(-1.0f);
 			if (menu->column >= 0 && menu->listShown[0x74] == 0) {
 				int cell = menu->row * 7 + menu->column;
-				TranslateX(g_gridCellOffsets_MAYBE[cell][0]);
-				TranslateY(g_gridCellOffsets_MAYBE[cell][1]);
+				TranslateX(g_gridCellOffsets[cell][0]);
+				TranslateY(g_gridCellOffsets[cell][1]);
 				TranslateZ(100.0f);
 				menu->listProgress[i]->Draw(0, 0);
 			}
@@ -134,8 +134,8 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			g_pMGameGLInterface->SetDepthBias(-1.0f);
 			if (menu->column >= 0 && menu->listShown[0x74] == 0) {
 				int cell = menu->row * 7 + menu->column;
-				TranslateX(g_cursorCellOffsets_MAYBE[cell][0]);
-				TranslateY(g_cursorCellOffsets_MAYBE[cell][1]);
+				TranslateX(g_cursorCellOffsets[cell][0]);
+				TranslateY(g_cursorCellOffsets[cell][1]);
 				TranslateZ(100.0f);
 				menu->listProgress[i]->drawMode = 0;
 				menu->listProgress[i]->flags &= ~1;
@@ -403,7 +403,7 @@ void CGraffitiMenu::DrawPointer(BOOL secondPointer) {
 }
 
 // Address: 0x00227558
-float g_cursorCellOffsets_MAYBE[28][2] = { { 13.607876f, -11.974193f }, { 15.447876f, -11.974193f }, { 17.287874f, -11.974193f }, { 19.127874f, -11.974193f }, { 20.967875f, -11.974193f }, { 22.807873f, -11.974193f }, { 24.647873f, -11.974193f }, { 13.607876f, -13.814191f }, { 15.447876f, -13.814191f }, { 17.287874f, -13.814191f }, { 19.127874f, -13.814191f }, { 20.967875f, -13.814191f }, { 22.807873f, -13.814191f }, { 24.647873f, -13.814191f }, { 13.607876f, -15.654191f }, { 15.447876f, -15.654191f }, { 17.287874f, -15.654191f }, { 19.127874f, -15.654191f }, { 20.967875f, -15.654191f }, { 22.807873f, -15.654191f }, { 24.647873f, -15.654191f }, { 13.607876f, -17.49419f }, { 15.447876f, -17.49419f }, { 17.287874f, -17.49419f }, { 19.127874f, -17.49419f }, { 20.967875f, -17.49419f }, { 22.807873f, -17.49419f }, { 24.647873f, -17.49419f } };
+float g_cursorCellOffsets[28][2] = { { 13.607876f, -11.974193f }, { 15.447876f, -11.974193f }, { 17.287874f, -11.974193f }, { 19.127874f, -11.974193f }, { 20.967875f, -11.974193f }, { 22.807873f, -11.974193f }, { 24.647873f, -11.974193f }, { 13.607876f, -13.814191f }, { 15.447876f, -13.814191f }, { 17.287874f, -13.814191f }, { 19.127874f, -13.814191f }, { 20.967875f, -13.814191f }, { 22.807873f, -13.814191f }, { 24.647873f, -13.814191f }, { 13.607876f, -15.654191f }, { 15.447876f, -15.654191f }, { 17.287874f, -15.654191f }, { 19.127874f, -15.654191f }, { 20.967875f, -15.654191f }, { 22.807873f, -15.654191f }, { 24.647873f, -15.654191f }, { 13.607876f, -17.49419f }, { 15.447876f, -17.49419f }, { 17.287874f, -17.49419f }, { 19.127874f, -17.49419f }, { 20.967875f, -17.49419f }, { 22.807873f, -17.49419f }, { 24.647873f, -17.49419f } };
 
 // Address: 0x00227638
-float g_gridCellOffsets_MAYBE[28][2] = { { 12.200012f, -12.150002f }, { 14.500008f, -12.150002f }, { 16.80001f, -12.150002f }, { 19.10001f, -12.150002f }, { 21.40001f, -12.150002f }, { 23.700012f, -12.150002f }, { 26.000008f, -12.150002f }, { 12.200012f, -14.449997f }, { 14.500008f, -14.449997f }, { 16.80001f, -14.449997f }, { 19.10001f, -14.449997f }, { 21.40001f, -14.449997f }, { 23.700012f, -14.449997f }, { 26.000008f, -14.449997f }, { 12.200012f, -16.75f }, { 14.500008f, -16.75f }, { 16.80001f, -16.75f }, { 19.10001f, -16.75f }, { 21.40001f, -16.75f }, { 23.700012f, -16.75f }, { 26.000008f, -16.75f }, { 12.200012f, -19.049995f }, { 14.500008f, -19.049995f }, { 16.80001f, -19.049995f }, { 19.10001f, -19.049995f }, { 21.40001f, -19.049995f }, { 23.700012f, -19.049995f }, { 26.000008f, -19.049995f } };
+float g_gridCellOffsets[28][2] = { { 12.200012f, -12.150002f }, { 14.500008f, -12.150002f }, { 16.80001f, -12.150002f }, { 19.10001f, -12.150002f }, { 21.40001f, -12.150002f }, { 23.700012f, -12.150002f }, { 26.000008f, -12.150002f }, { 12.200012f, -14.449997f }, { 14.500008f, -14.449997f }, { 16.80001f, -14.449997f }, { 19.10001f, -14.449997f }, { 21.40001f, -14.449997f }, { 23.700012f, -14.449997f }, { 26.000008f, -14.449997f }, { 12.200012f, -16.75f }, { 14.500008f, -16.75f }, { 16.80001f, -16.75f }, { 19.10001f, -16.75f }, { 21.40001f, -16.75f }, { 23.700012f, -16.75f }, { 26.000008f, -16.75f }, { 12.200012f, -19.049995f }, { 14.500008f, -19.049995f }, { 16.80001f, -19.049995f }, { 19.10001f, -19.049995f }, { 21.40001f, -19.049995f }, { 23.700012f, -19.049995f }, { 26.000008f, -19.049995f } };

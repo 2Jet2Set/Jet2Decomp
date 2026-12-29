@@ -4,10 +4,10 @@ Data only: tables used from several objects, between the data of two others.
 // Layout: stand-in (data in a file named by its address; which object defines it is not known)
 
 #include <xtl.h>
-#include "Hud/DigitCounter.hpp"
-#include "Hud/CSlotGlyphs_MAYBE.hpp"
+#include "Hud/TrickCounter.hpp"
+#include "Hud/CRacePlace.hpp"
 #include "Hud/TrickName.hpp"
-#include "Hud/CTickGauge.hpp"
+#include "Hud/CStaminaGauge.hpp"
 
 
 // Address: 0x00220498
@@ -20,13 +20,13 @@ HudCell g_hudCells[6] = {
 	{ 447.0f, 36.0f, { 0.043f, 0.5898f, 0.0625f, 0.668f }, 5.0f, 12.0f }
 };
 
-extern float g_playerHudOffsets_MAYBE[20][3];
+extern float g_gaugeLayoutOffsets[20][3];
 // Address: 0x00220558
-float g_playerHudOffsets_MAYBE[20][3] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -160.0f, 228.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 238.0f, 0.0f }, { 0.0f, 238.0f, 0.0f } };
+float g_gaugeLayoutOffsets[20][3] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -160.0f, 228.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { -271.0f, 238.0f, 0.0f }, { 0.0f, 238.0f, 0.0f } };
 
-extern float g_variantWidthScales_MAYBE[24];
+extern float g_gaugeWidthScales[24];
 // Address: 0x00220648
-float g_variantWidthScales_MAYBE[24] = { 0.64f, 0.46f, 0.64f, 0.82f, 0.82f, 0.82f, 0.64f, 0.82f, 0.64f, 0.82f, 0.46f, 0.46f, 0.82f, 0.46f, 0.28f, 1.0f, 0.82f, 0.28f, 0.46f, 0.64f, 1.0f, 0.64f, 1.0f, 1.0f };
+float g_gaugeWidthScales[24] = { 0.64f, 0.46f, 0.64f, 0.82f, 0.82f, 0.82f, 0.64f, 0.82f, 0.64f, 0.82f, 0.46f, 0.46f, 0.82f, 0.46f, 0.28f, 1.0f, 0.82f, 0.28f, 0.46f, 0.64f, 1.0f, 0.64f, 1.0f, 1.0f };
 
 extern HudGlyph g_hudDigitGlyphs[10];
 // Address: 0x002206A8
@@ -43,9 +43,9 @@ HudGlyph g_hudDigitGlyphs[10] = {
 	{ 0.5625f, 0.1055f, 0.625f, 0.1797f }
 };
 
-extern HudGlyph g_hudSlotGlyphs[11];
+extern HudGlyph g_hudLargeDigitGlyphs[11];
 // Address: 0x00220748
-HudGlyph g_hudSlotGlyphs[11] = {
+HudGlyph g_hudLargeDigitGlyphs[11] = {
 	{ 0.0f, 0.0f, 0.0977f, 0.1055f },
 	{ 0.0977f, 0.0f, 0.1953f, 0.1055f },
 	{ 0.1953f, 0.0f, 0.293f, 0.1055f },
@@ -59,6 +59,6 @@ HudGlyph g_hudSlotGlyphs[11] = {
 	{ 0.0f, 0.1797f, 0.1836f, 0.2734f }
 };
 
-extern HudGlyph g_hudFrameGlyph;
+extern HudGlyph g_tricksLabelGlyph;
 // Address: 0x002207F8
-HudGlyph g_hudFrameGlyph = { 0.1797f, 0.1797f, 0.5f, 0.25f };
+HudGlyph g_tricksLabelGlyph = { 0.1797f, 0.1797f, 0.5f, 0.25f };

@@ -3,7 +3,7 @@
    DrawListDefault 0x110B40. Constructor and destructor share handler 0x189D28.
    Next constructor 0x110EE0 writes the distinct vtable 0x1D2788. */
 #include "CTotalCounter.hpp"
-#include "CounterWindow.hpp"
+#include "ComboScore.hpp"
 #include "../Mission/CTalkEvent.hpp"
 #include "CTextRenderer.hpp"
 #include "../Core/CTextureSlots.hpp"
@@ -16,11 +16,11 @@ extern float g_totalDigitY[11];
 // Address: 0x00110710
 // Status: matching
 CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind,UINT value,UINT column,DWORD *doneFlag) : CActBase(parent,id,flags) {
-	this->doneFlag_MAYBE = doneFlag;
+	this->doneFlag = doneFlag;
 	this->quad = NULL;
 	*doneFlag = 0;
-	this->kind_MAYBE = kind;
-	this->column_MAYBE = column;
+	this->kind = kind;
+	this->column = column;
 	switch (column) {
 	case 1: this->xOffset = 140.0f; break;
 	default: this->xOffset = 0.0f; break;
@@ -36,7 +36,7 @@ CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT,3,0,0));
 		for (int i=0;i<4;i++) {
 			this->vertices[i].colour = 0xFFFFFFFF;
-			this->vertices[i].specular_MAYBE = 0xFFFFFF;
+			this->vertices[i].specular = 0xFFFFFF;
 		}
 	}
 }
@@ -128,7 +128,7 @@ void CTotalCounter::Exec0Default() {
 
 // Address: 0x002217F0
 // The 0x58 bytes start an object: a table that size is aligned to 8. Nothing reads it.
-DWORD g_totalCounterSpare_MAYBE[22] = {
+DWORD g_unusedTotalSpans[22] = {
 	0, 0x280, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0,
 	0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c, 0xb0, 0x12c
 };

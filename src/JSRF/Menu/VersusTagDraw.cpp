@@ -55,7 +55,7 @@ int CVersusTagSelect::CopyTagToSurface(int surface, int index, int slot) {
 // number picked). The buffer of 0x80000 bytes that it allocates is not used. The swap keeps its loop (no
 // unrolling) with the temporaries as one PlayerTags, which also keeps the counter unscaled.
 int CVersusTagSelect::SavePicks() {
-	g_pickBuffer_MAYBE = operator new(0x80000);
+	g_pickBuffer = operator new(0x80000);
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B5) == 1) {
 		for (UINT player = 0; player < 4; player++) {
 			if (g_lpActMan->GetGlobal((eGLOBAL)(player + 0x1C0)) != 0) {
@@ -89,9 +89,9 @@ int CVersusTagSelect::SavePicks() {
 			type = (eTAGTYPE)(type + eTAGTYPE_S);
 		}
 	}
-	if (g_pickBuffer_MAYBE != NULL) {
-		operator delete(g_pickBuffer_MAYBE);
-		g_pickBuffer_MAYBE = NULL;
+	if (g_pickBuffer != NULL) {
+		operator delete(g_pickBuffer);
+		g_pickBuffer = NULL;
 	}
 	return 1;
 }
@@ -186,7 +186,7 @@ void CVersusTagSelect::MakeTagSurfaces() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
 			g_pMGameGLInterface->SetAddressMode(0, 0);
-			g_tagTextureKeys[player * 5 + size] = g_textureSlots.CreateDepthBufferKey_MAYBE(g_tagTextureSizes[size]);
+			g_tagTextureKeys[player * 5 + size] = g_textureSlots.CreateRenderTargetKey(g_tagTextureSizes[size]);
 			g_pMGameGLInterface->SetAddressMode(0, 1);
 			g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(g_tagTextureKeys[player * 5 + size]), 2, (CSurface **)&g_tagSurfaces[player * 5 + size]);
 			g_tagSurfaces[player * 5 + size]->Fill(0);
@@ -238,13 +238,13 @@ void CVersusTagSelect::DrawSizeBars(int player) {
 			g_barVertices[0].x = g_vsTagRects[i].x0;
 			g_barVertices[0].y = (float)(player * 0x66) + g_vsTagRects[i].y0;
 			g_barVertices[0].colour = colour;
-			g_barVertices[0].specular_MAYBE = 0;
+			g_barVertices[0].specular = 0;
 			g_barVertices[0].u = 0;
 			g_barVertices[0].v = 0;
 			g_barVertices[1].x = g_vsTagRects[i].x1;
 			g_barVertices[1].y = (float)(player * 0x66) + g_vsTagRects[i].y1;
 			g_barVertices[1].colour = colour;
-			g_barVertices[1].specular_MAYBE = 0;
+			g_barVertices[1].specular = 0;
 			g_barVertices[1].u = 0;
 			g_barVertices[1].v = 0;
 			g_barQuads[player * 5 + i]->SetScale(110.0f, -0.1f);
@@ -275,11 +275,11 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 			g_playerBarVertices[1].y = y + 102.0f;
 			g_playerBarVertices[1].colour = 0x96000000;
 			g_playerBarVertices[0].x = 48.0f;
-			g_playerBarVertices[0].specular_MAYBE = 0;
+			g_playerBarVertices[0].specular = 0;
 			g_playerBarVertices[0].u = 0;
 			g_playerBarVertices[0].v = 0;
 			g_playerBarVertices[1].x = 592.0f;
-			g_playerBarVertices[1].specular_MAYBE = 0;
+			g_playerBarVertices[1].specular = 0;
 			g_playerBarVertices[1].u = 0;
 			g_playerBarVertices[1].v = 0;
 			g_playerBarQuads[player]->SetScale(4.0f, -0.1f);
@@ -315,13 +315,13 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 		float y = (float)(player * 0x66);
 		g_playerBarVertices[0].y = y + g_playerBarRects[row].y0;
 		g_playerBarVertices[0].colour = colour;
-		g_playerBarVertices[0].specular_MAYBE = 0;
+		g_playerBarVertices[0].specular = 0;
 		g_playerBarVertices[0].u = 0;
 		g_playerBarVertices[0].v = 0;
 		g_playerBarVertices[1].x = g_playerBarRects[row].x1;
 		g_playerBarVertices[1].y = y + g_playerBarRects[row].y1;
 		g_playerBarVertices[1].colour = colour;
-		g_playerBarVertices[1].specular_MAYBE = 0;
+		g_playerBarVertices[1].specular = 0;
 		g_playerBarVertices[1].u = 0;
 		g_playerBarVertices[1].v = 0;
 
@@ -347,12 +347,12 @@ void CVersusTagSelect::DrawBackground() {
 		g_backgroundVertices[1].colour = 0xFFFFFFFF;
 		g_backgroundVertices[0].x = 0;
 		g_backgroundVertices[0].y = 0;
-		g_backgroundVertices[0].specular_MAYBE = 0;
+		g_backgroundVertices[0].specular = 0;
 		g_backgroundVertices[0].u = 0;
 		g_backgroundVertices[0].v = 0;
 		g_backgroundVertices[1].x = 640.0f;
 		g_backgroundVertices[1].y = 480.0f;
-		g_backgroundVertices[1].specular_MAYBE = 0;
+		g_backgroundVertices[1].specular = 0;
 		g_backgroundVertices[1].u = 0.625f;
 		g_backgroundVertices[1].v = 0.46875f;
 		g_backgroundQuad->SetScale(100.0f, -0.1f);
@@ -378,22 +378,22 @@ void CVersusTagSelect::DrawTitleFrame() {
 		g_titleFrameVertices[3].colour = 0xFFFFFFFF;
 		g_titleFrameVertices[0].x = 145.0f;
 		g_titleFrameVertices[0].y = 140.0f;
-		g_titleFrameVertices[0].specular_MAYBE = 0;
+		g_titleFrameVertices[0].specular = 0;
 		g_titleFrameVertices[0].u = 0.642578125f;
 		g_titleFrameVertices[0].v = 0.015625f;
 		g_titleFrameVertices[1].x = 495.0f;
 		g_titleFrameVertices[1].y = 140.0f;
-		g_titleFrameVertices[1].specular_MAYBE = 0;
+		g_titleFrameVertices[1].specular = 0;
 		g_titleFrameVertices[1].u = 0.9853515625f;
 		g_titleFrameVertices[1].v = 0.015625f;
 		g_titleFrameVertices[2].x = 145.0f;
 		g_titleFrameVertices[2].y = 340.0f;
-		g_titleFrameVertices[2].specular_MAYBE = 0;
+		g_titleFrameVertices[2].specular = 0;
 		g_titleFrameVertices[2].u = 0.642578125f;
 		g_titleFrameVertices[2].v = 0.2119140625f;
 		g_titleFrameVertices[3].x = 495.0f;
 		g_titleFrameVertices[3].y = 340.0f;
-		g_titleFrameVertices[3].specular_MAYBE = 0;
+		g_titleFrameVertices[3].specular = 0;
 		g_titleFrameVertices[3].u = 0.9853515625f;
 		g_titleFrameVertices[3].v = 0.2119140625f;
 		g_titleFrameQuad->SetScale(3.0f, -0.1f);
@@ -409,11 +409,11 @@ void CVersusTagSelect::DrawTitleFrame() {
 // registers and the frame), x and y are declared once for both branches (they share the slots), the row is
 // added to y in a statement of its own (fld, fiadd), and the products in u and v are parenthesized (VC7 keeps
 // the grouping, which schedules the store of x before player * 0x66; without them the two swap).
-// Draws the tags of the player: one size when TagSetOffset_MAYBE returns -1, else the five. A custom tag (a negative
+// Draws the tags of the player: one size when TagSet returns -1, else the five. A custom tag (a negative
 // number in the slot) is cut out of the picture of the tags, from the position that its selected number gives;
 // the others are the textures that MakeTagSurfaces made, drawn across the whole rectangle.
 void CVersusTagSelect::DrawTags(int player) {
-	int count = this->TagSetOffset_MAYBE() != -1 ? 1 : 5;
+	int count = this->TagSet() != -1 ? 1 : 5;
 	for (int i = 0; i < count; i++) {
 		float x;
 		float y;
@@ -434,25 +434,25 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][0].x = x;
 				g_tagVertices[player][i][0].y = y;
 				g_tagVertices[player][i][0].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][0].specular_MAYBE = 0;
+				g_tagVertices[player][i][0].specular = 0;
 				g_tagVertices[player][i][0].u = u;
 				g_tagVertices[player][i][0].v = v;
 				g_tagVertices[player][i][1].x = x + g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][1].y = y;
 				g_tagVertices[player][i][1].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][1].specular_MAYBE = 0;
+				g_tagVertices[player][i][1].specular = 0;
 				g_tagVertices[player][i][1].u = u + g_tagQuadSizes[i].uw;
 				g_tagVertices[player][i][1].v = v;
 				g_tagVertices[player][i][2].x = x;
 				g_tagVertices[player][i][2].y = y + g_tagQuadSizes[i].h;
 				g_tagVertices[player][i][2].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][2].specular_MAYBE = 0;
+				g_tagVertices[player][i][2].specular = 0;
 				g_tagVertices[player][i][2].u = u;
 				g_tagVertices[player][i][2].v = v + g_tagQuadSizes[i].uh;
 				g_tagVertices[player][i][3].x = x + g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][3].y = y + g_tagQuadSizes[i].h;
 				g_tagVertices[player][i][3].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][3].specular_MAYBE = 0;
+				g_tagVertices[player][i][3].specular = 0;
 				g_tagVertices[player][i][3].u = u + g_tagQuadSizes[i].uw;
 				g_tagVertices[player][i][3].v = v + g_tagQuadSizes[i].uh;
 				g_tagQuads[player * 5 + i]->SetScale(10.0f, -0.1f);
@@ -473,25 +473,25 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][0].x = x;
 				g_tagVertices[player][i][0].y = y;
 				g_tagVertices[player][i][0].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][0].specular_MAYBE = 0;
+				g_tagVertices[player][i][0].specular = 0;
 				g_tagVertices[player][i][0].u = 0;
 				g_tagVertices[player][i][0].v = 0;
 				g_tagVertices[player][i][1].x = x + g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][1].y = y;
 				g_tagVertices[player][i][1].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][1].specular_MAYBE = 0;
+				g_tagVertices[player][i][1].specular = 0;
 				g_tagVertices[player][i][1].u = g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][1].v = 0;
 				g_tagVertices[player][i][2].x = x;
 				g_tagVertices[player][i][2].y = y + g_tagQuadSizes[i].h;
 				g_tagVertices[player][i][2].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][2].specular_MAYBE = 0;
+				g_tagVertices[player][i][2].specular = 0;
 				g_tagVertices[player][i][2].u = 0;
 				g_tagVertices[player][i][2].v = g_tagQuadSizes[i].h;
 				g_tagVertices[player][i][3].x = x + g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][3].y = y + g_tagQuadSizes[i].h;
 				g_tagVertices[player][i][3].colour = 0xFFFFFFFF;
-				g_tagVertices[player][i][3].specular_MAYBE = 0;
+				g_tagVertices[player][i][3].specular = 0;
 				g_tagVertices[player][i][3].u = g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][3].v = g_tagQuadSizes[i].h;
 				g_tagQuads[player * 5 + i]->SetScale(10.0f, -0.1f);
@@ -543,7 +543,7 @@ void CVersusTagSelect::StepPulse() {
 }
 
 // Address: 0x0025E358
-void * g_pickBuffer_MAYBE = 0;
+void * g_pickBuffer = 0;
 
 // Address: 0x0025E360
 CQuadBatch * g_tagQuads[20] = { 0 };

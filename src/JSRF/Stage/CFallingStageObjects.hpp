@@ -46,11 +46,11 @@ struct StageObjectPlacement {
 // One object of CFallingStageObjects (0x1CC bytes)
 struct FallingObject {
 	UINT                  flags;          // 0x00, bit 31 is set when the object stopped
-	DWORD                 frames_MAYBE;
+	DWORD                 fallFrames;
 	int                   state;          // 0x08
 	int                   regionVisible;
-	int                   drawn_MAYBE;
-	int                   inView_MAYBE;
+	int                   drawn;
+	int                   inView;
 	UINT                  fileIndex;      // 0x18
 	int                   soundHandle;
 	StageObjectPlacement placement;      // 0x20
@@ -62,7 +62,7 @@ struct FallingObject {
 	int                   angles[3];      // 0xA0
 	float                 scale[3];       // 0xAC
 	D3DVECTOR             previous;       // 0xB8
-	D3DVECTOR             sphereCenter_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;       // 0xD0
 	float                 radius;         // 0xDC
 	int                   alpha;
@@ -104,7 +104,7 @@ struct CFallingStageObjects : CActBase {
 
 // Tables of points that CPlayer::CreateObjectSets hands to MakeCubicCurve
 extern float g_jumpCurvePoints[13][4];
-extern float g_spareBlendCurvePoints_MAYBE[11][4];
+extern float g_unusedBlendCurvePoints[11][4];
 extern float g_blendCurvePoints[][4];
 
 #endif

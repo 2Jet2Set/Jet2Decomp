@@ -15,9 +15,9 @@ CClearSprites::CClearSprites(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag) {
 	this->count = sprite;
 	this->hold = hold;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
 	this->index = 0;
 	this->fade = 0.0f;
@@ -105,7 +105,7 @@ void CClearSprites::DrawListDefault(unsigned phase) {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
 		TranslateY(-3.0f);
-		light = *g_lightStack.ptrIntoArray1;
+		light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

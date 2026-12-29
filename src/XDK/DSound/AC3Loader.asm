@@ -7,7 +7,7 @@
 
 Interrupts	equ	$FFFFC5		; bit 7: the DMA reached the end of its list; bit 10: it failed
 Idle	equ	$FFFFC4
-InterruptEnable_MAYBE	equ	$FFFFCA
+InterruptEnable	equ	$FFFFCA
 DmaNextBlock	equ	$FFFFD4
 DmaStartBlock	equ	$FFFFD5
 DmaControl	equ	$FFFFD6		; 1 starts the list; bit 4: running
@@ -328,7 +328,7 @@ _done
 InitDma
 	movep   #$FFF,x:Interrupts
 	movep   #$1,x:Idle
-	movep   #$0,x:InterruptEnable_MAYBE
+	movep   #$0,x:InterruptEnable
 	move    #$4000,x0
 	move    x0,x:DmaStartBlock
 	move    x0,x:DmaNextBlock

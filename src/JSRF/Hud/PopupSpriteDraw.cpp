@@ -50,7 +50,7 @@ void CPopupSprite::DrawListDefault(unsigned phase) {
 					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 					if (front) {
 						g_pMGameGLInterface->SetDepthBias(-25.0f);
-						LightSettings light = *g_lightStack.ptrIntoArray1;
+						LightSettings light = *g_lightStack.currentPart;
 						light.lightDirection1.x = 0.0f;
 						light.lightDirection1.y = 0.0f;
 						light.lightDirection1.z = 1.0f;
@@ -67,9 +67,9 @@ void CPopupSprite::DrawListDefault(unsigned phase) {
 						Scale(this->scale, this->scale, 1.0f);
 						if (this->alpha > 0.0f) {
 							this->sprite->alphaOverride = this->alpha;
-							g_pMGameGLInterface->SetMaterialPart(this->sprite->secondMesh->parts[1].texture, 1, this->colour);
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, this->colour);
 							this->sprite->Draw(this->animation, this->frame);
-							g_pMGameGLInterface->SetMaterialPart(this->sprite->secondMesh->parts[1].texture, 1, 0xFFFFD600);
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, 0xFFFFD600);
 							this->sprite->alphaOverride = -1.0f;
 						}
 						g_lightStack.PopPart();

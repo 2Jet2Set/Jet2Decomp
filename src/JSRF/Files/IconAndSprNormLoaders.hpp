@@ -11,7 +11,7 @@ FileManager (FileManager.hpp) declares the methods and members.
 #define ICONANDSPRNORMLOADERS_HPP
 
 #include "FileManager.hpp"
-#include "../Mission/CWeightedProgress_MAYBE.hpp" // CLayeredProgress_MAYBE
+#include "../Mission/CPaintProgress.hpp" // CLayeredProgress
 
 // Relocates a section of a loaded file (FileTypeReaders.cpp)
 void RelocateSection(FileSection * file);

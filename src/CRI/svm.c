@@ -48,7 +48,7 @@ static SVM_CB svm_goto_border_func[7] = {0};
 static char svm_itoa_buf[32] = {0};
 
 // Address: 0x00261738
-Sint32 sfa_init_cnt = 0;
+Sint32 svm_init_level = 0;
 
 extern volatile Sint32 svm_svr_exec_flag[7];
 extern char svmerr_msg[256];
@@ -205,24 +205,24 @@ Sint32 SVM_ExecSvrMwIdle(void)
 
 // Address: 0x00141EA0
 // Status: matching
-void svm_reset_variable(void)
+void SVM_Init(void)
 {
 	Sint32 i;
-	if (sfa_init_cnt == 0) {
+	if (svm_init_level == 0) {
 		memset((void *)svm_svr_exec_flag, 0, sizeof(svm_svr_exec_flag));
 		memset(&svm_lock_func, 0, sizeof(svm_lock_func));
 		memset(&svm_unlock_func, 0, sizeof(svm_unlock_func));
 		for (i = 0; i < 4; i++)
 			svm_exec_cnt[i] = 0;
 	}
-	sfa_init_cnt++;
+	svm_init_level++;
 }
 
 // Address: 0x00141F00
 // Status: matching
-void SFA_Finish(void)
+void SVM_Finish(void)
 {
-	sfa_init_cnt--;
+	svm_init_level--;
 }
 
 // Address: 0x0026173C

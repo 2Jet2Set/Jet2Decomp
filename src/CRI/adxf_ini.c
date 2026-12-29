@@ -21,18 +21,18 @@ extern Uint16 adxf_cmd_ncall[16];
 typedef struct {
 	Uint8 used;
 	Sint8 stat;
-	Sint8 sjKeep_MAYBE;
+	Sint8 sjflag;
 	Sint8 pad_0x03;
 	ADXSTM stm;
 	SJ sj;
-	Sint32 unused_0x0c;
-	Sint32 unused_0x10;
-	Sint32 readBytes;
-	Sint32 unused_0x18;
-	Sint32 unused_0x1c;
-	Sint32 curOfst;
-	Sint32 ocbiArg1_MAYBE;
-	Sint32 ocbiArg2_MAYBE;
+	Sint32 fnsct;
+	Sint32 fsize;
+	Sint32 skpos;
+	Sint32 rdstpos;
+	Sint32 rqsct;
+	Sint32 rdsct;
+	Sint32 buf;
+	Sint32 bsize;
 	Sint32 unused_0x2c[0x4e - 0xb];
 } ADXF;
 
@@ -48,7 +48,7 @@ extern char * const volatile adxf_build;
 
 // Address: 0x00141FE0
 // Status: matching
-void ADXF_Init_MAYBE(void)
+void ADXF_Init(void)
 {
 	(void)adxf_build;
 	if (adxf_init_cnt == 0) {
@@ -67,7 +67,7 @@ void ADXF_Init_MAYBE(void)
 
 // Address: 0x00142060
 // Status: matching
-void ADXF_Finish_MAYBE(void)
+void ADXF_Finish(void)
 {
 	adxf_init_cnt--;
 	if (adxf_init_cnt == 0) {

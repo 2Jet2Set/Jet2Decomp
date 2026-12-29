@@ -17,7 +17,7 @@ grade. The class is in CBestScoreRow.hpp.
 
 int __cdecl tint(float x);
 extern int g_iStageIndexToId[24];
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 extern char ** charNames[5];
 extern char ** g_lpszTestRunRankNames[5];
 

@@ -22,9 +22,9 @@ struct PendingMessage {
 };
 
 struct CMessageWindowManager : CDrawBase {
-	UINT                              counter_MAYBE;
-	UINT                              flags_MAYBE;
-	UINT                              mode_MAYBE;
+	UINT                              unused_0x98;
+	UINT                              unused_0x9C;
+	UINT                              unused_0xA0;
 	eACTID                            windows[7];     // 0xA4, the window of each kind (6: the transmission window)
 	int                               pending[7];     // 0xC0, the kind whose entry waits, or -1
 	PendingMessage   entries[7];     // 0xDC
@@ -54,7 +54,7 @@ struct CMessageWindowManager : CDrawBase {
 };
 
 // Global functions of the same object (cdecl)
-void playProfKClip(UINT clipID, UINT charID_MAYBE, UINT secondRow);
+void playProfKClip(UINT clipID, UINT character, UINT secondRow);
 void EndWindow(int kind);
 void ClearWindows();
 void ReleaseSpeakerWindow(int iconCharacter);

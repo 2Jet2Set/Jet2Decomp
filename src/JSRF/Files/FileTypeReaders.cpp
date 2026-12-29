@@ -220,10 +220,10 @@ BOOL FileCheck(eFILETYPE fileType, UINT id) {
 
 // Address: 0x00025700
 // Status: matching
-void * FileGet(eFILETYPE fileType, UINT id, UINT unknown3, UINT unknown4) {
+void * FileGet(eFILETYPE fileType, UINT id, UINT y, UINT z) {
 	FileManager * fileManager = (FileManager *)g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	if ((UINT)fileType < eFILETYPE_NUM && FileManager::fileGetters[fileType] != NULL) {
-		return (fileManager->*FileManager::fileGetters[fileType])(id, unknown3, unknown4);
+		return (fileManager->*FileManager::fileGetters[fileType])(id, y, z);
 	}
 	return NULL;
 }
@@ -306,7 +306,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	}
 	makeCacheDirectory("D:\\Media\\Event\\");
 	makeCacheDirectory("D:\\Media\\Event\\Event\\");
-	this->eventFlag_MAYBE = 0;
+	this->eventFlag = 0;
 	this->talkEventEvents = 0;
 	makeCacheDirectory("D:\\Media\\Event\\");
 	makeCacheDirectory("D:\\Media\\Event\\TalkEvent\\");
@@ -315,7 +315,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->miscDat = NULL;
 	makeCacheDirectory("D:\\Media\\Misc\\");
 	this->fonts.loaded = 0;
-	this->fonts.freshLoad_MAYBE = 0;
+	this->fonts.freshLoad = 0;
 	for (int i = 0; i < 6; i++) {
 		this->fonts.textures[i] = 0;
 	}
@@ -324,7 +324,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->stageObjPendingRead = 0;
 	this->stageObjPending = 0;
 	this->stageObjFileBuf = 0;
-	this->stageObjGroupStep_MAYBE = 0;
+	this->stageObjSubState = 0;
 	makeCacheDirectory("D:\\Media\\StgObj\\");
 	this->sprNormLoaded = 0;
 	this->sprNormPending = 0;
@@ -338,11 +338,11 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->carObjects.pending = 0;
 	this->carObjects.cur = 0;
 	this->carObjects.file = 0;
-	this->carObjects.subState_MAYBE = 0;
+	this->carObjects.subState = 0;
 	this->iconReadPending = 0;
 	this->pendingIcon = 0;
 	this->iconFileBuf = 0;
-	this->dispFlag2_MAYBE = 0;
+	this->iconSubState = 0;
 	makeCacheDirectory("D:\\Media\\Disp\\");
 	makeCacheDirectory("D:\\Media\\Disp\\charicon\\");
 	this->mapList = NULL;
@@ -350,16 +350,16 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->mapReadPending = 0;
 	this->mapPending = 0;
 	this->mapFile = 0;
-	this->mapGroupStep_MAYBE = 0;
+	this->mapSubState = 0;
 	makeCacheDirectory("D:\\Media\\Disp\\");
 	makeCacheDirectory("D:\\Media\\Disp\\map\\");
 	this->SetupEffectDirectories();
 	this->garages.list = NULL;
 	this->garages.tail = &this->garages.list;
 	this->garages.cur = 0;
-	this->garages.ready = 0;
+	this->garages.pending = 0;
 	this->garages.file = 0;
-	this->garages.subState_MAYBE = 0;
+	this->garages.subState = 0;
 	makeCacheDirectory("D:\\Media\\Garage\\");
 	memset(&this->titleModels, 0, 10 * sizeof(DWORD)); // up to titleLoaded
 	makeCacheDirectory("A:\\Media\\Title\\");
@@ -368,7 +368,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->logoFile = 0;
 	memset(this->progressObjects, 0, 5 * sizeof(DWORD)); // up to progressRead
 	makeCacheDirectory("A:\\Media\\Progress\\");
-	memset(this->markBinHandles_MAYBE, 0, 16 * sizeof(DWORD)); // up to markRead
+	memset(this->markFiles, 0, 16 * sizeof(DWORD));            // up to markRead
 	makeCacheDirectory("A:\\Media\\Mark\\");
 	memset(&this->markTexFile, 0, 3 * sizeof(DWORD)); // up to markTexIndex
 	makeCacheDirectory("Z:\\Media\\Mark\\DEFAULT\\");
@@ -507,11 +507,11 @@ FileManager::~FileManager() {
 // Address: 0x001EC068
 FileInitializer FileManager::fileInitializers[33] = {
 	(FileInitializer)&FileManager::initMissionBin, (FileInitializer)&FileManager::initCurrentPlayer, (FileInitializer)&FileManager::initPlayer,
-	(FileInitializer)&FileManager::initStage_MAYBE1, (FileInitializer)&FileManager::initStage_MAYBE2, (FileInitializer)&FileManager::initEnemy,
+	(FileInitializer)&FileManager::initStage1, (FileInitializer)&FileManager::initStage2, (FileInitializer)&FileManager::initEnemy,
 	(FileInitializer)&FileManager::initStageObj, (FileInitializer)&FileManager::initCarObj, (FileInitializer)&FileManager::initTalkEvent,
 	(FileInitializer)&FileManager::initEvent, (FileInitializer)&FileManager::initSprNorm, (FileInitializer)&FileManager::initMisc,
 	(FileInitializer)&FileManager::initPeople, (FileInitializer)&FileManager::initCharIcon, (FileInitializer)&FileManager::initEffect,
-	(FileInitializer)&FileManager::initMap, (FileInitializer)&FileManager::initCurrentCharIcon_MAYBE, (FileInitializer)&FileManager::initMarkFontOrDefault,
+	(FileInitializer)&FileManager::initMap, (FileInitializer)&FileManager::initCurrentCharIcon, (FileInitializer)&FileManager::initMarkFontOrDefault,
 	(FileInitializer)&FileManager::initGarage, (FileInitializer)&FileManager::initMark, (FileInitializer)&FileManager::initTitle,
 	(FileInitializer)&FileManager::initEnding, (FileInitializer)&FileManager::initLogo, (FileInitializer)&FileManager::initProgress,
 	(FileInitializer)&FileManager::initMarkTex, (FileInitializer)&FileManager::initMarkPressOrTex, (FileInitializer)&FileManager::initMarkDefault,
@@ -522,11 +522,11 @@ FileInitializer FileManager::fileInitializers[33] = {
 // Address: 0x001EC0F0
 FileReader FileManager::fileReaders[33] = {
 	(FileReader)&FileManager::readMissionBin, (FileReader)&FileManager::readCurrentPlayer, (FileReader)&FileManager::readPlayer,
-	(FileReader)&FileManager::readStage_MAYBE1, (FileReader)&FileManager::readStage_MAYBE2, (FileReader)&FileManager::readEnemy,
+	(FileReader)&FileManager::readStage1, (FileReader)&FileManager::readStage2, (FileReader)&FileManager::readEnemy,
 	(FileReader)&FileManager::readStageObj, (FileReader)&FileManager::readCarObj, (FileReader)&FileManager::readTalkEvent,
 	(FileReader)&FileManager::readEvent, (FileReader)&FileManager::readSprNorm, (FileReader)&FileManager::readMisc,
 	(FileReader)&FileManager::readPeople, (FileReader)&FileManager::readCharIcon, (FileReader)&FileManager::readEffect,
-	(FileReader)&FileManager::readMap, (FileReader)&FileManager::readCurrentCharIcon_MAYBE, (FileReader)&FileManager::readMarkFontOrDefault,
+	(FileReader)&FileManager::readMap, (FileReader)&FileManager::readCurrentCharIcon, (FileReader)&FileManager::readMarkFontOrDefault,
 	(FileReader)&FileManager::readGarage, (FileReader)&FileManager::readMark, (FileReader)&FileManager::readTitle,
 	(FileReader)&FileManager::readEnding, (FileReader)&FileManager::readLogo, (FileReader)&FileManager::readProgress,
 	(FileReader)&FileManager::readMarkTex, (FileReader)&FileManager::readMarkPressOrTex, (FileReader)&FileManager::readMarkDefault,
@@ -537,11 +537,11 @@ FileReader FileManager::fileReaders[33] = {
 // Address: 0x001EC178
 FileChecker FileManager::fileCheckers[33] = {
 	(FileChecker)&FileManager::checkMissionBin, (FileChecker)&FileManager::checkCurrentPlayer, (FileChecker)&FileManager::checkPlayer,
-	(FileChecker)&FileManager::checkStage_MAYBE1, (FileChecker)&FileManager::checkStage_MAYBE2, (FileChecker)&FileManager::checkEnemy,
+	(FileChecker)&FileManager::checkStage1, (FileChecker)&FileManager::checkStage2, (FileChecker)&FileManager::checkEnemy,
 	(FileChecker)&FileManager::checkStageObj, (FileChecker)&FileManager::checkCarObj, (FileChecker)&FileManager::checkTalkEvent,
 	(FileChecker)&FileManager::checkEvent, (FileChecker)&FileManager::checkSprNorm, (FileChecker)&FileManager::checkMisc,
 	(FileChecker)&FileManager::checkPeople, (FileChecker)&FileManager::checkCharIcon, (FileChecker)&FileManager::checkEffect,
-	(FileChecker)&FileManager::checkMap, (FileChecker)&FileManager::checkCurrentCharIcon_MAYBE, (FileChecker)&FileManager::checkMarkFontOrDefault,
+	(FileChecker)&FileManager::checkMap, (FileChecker)&FileManager::checkCurrentCharIcon, (FileChecker)&FileManager::checkMarkFontOrDefault,
 	(FileChecker)&FileManager::checkGarage, (FileChecker)&FileManager::checkMark, (FileChecker)&FileManager::checkTitle,
 	(FileChecker)&FileManager::checkEnding, (FileChecker)&FileManager::checkLogo, (FileChecker)&FileManager::checkProgress,
 	(FileChecker)&FileManager::checkMarkTex, (FileChecker)&FileManager::checkMarkPressOrTex, (FileChecker)&FileManager::checkMarkDefault,
@@ -552,11 +552,11 @@ FileChecker FileManager::fileCheckers[33] = {
 // Address: 0x001EC200
 FileGetter FileManager::fileGetters[33] = {
 	(FileGetter)&FileManager::getMissionBin, (FileGetter)&FileManager::getCurrentPlayer, (FileGetter)&FileManager::getPlayer,
-	(FileGetter)&FileManager::getStage_MAYBE1, (FileGetter)&FileManager::getStage_MAYBE2, (FileGetter)&FileManager::getEnemy,
+	(FileGetter)&FileManager::getStage1, (FileGetter)&FileManager::getStage2, (FileGetter)&FileManager::getEnemy,
 	(FileGetter)&FileManager::getStageObj, (FileGetter)&FileManager::getCarObj, (FileGetter)&FileManager::getTalkEvent,
 	(FileGetter)&FileManager::getEvent, (FileGetter)&FileManager::getSprNorm, (FileGetter)&FileManager::getMisc,
 	(FileGetter)&FileManager::getPeople, (FileGetter)&FileManager::getCharIcon, (FileGetter)&FileManager::getEffect,
-	(FileGetter)&FileManager::getMap, (FileGetter)&FileManager::getCurrentCharIcon_MAYBE, (FileGetter)&FileManager::getMarkFontOrDefault,
+	(FileGetter)&FileManager::getMap, (FileGetter)&FileManager::getCurrentCharIcon, (FileGetter)&FileManager::getMarkFontOrDefault,
 	(FileGetter)&FileManager::getGarage, (FileGetter)&FileManager::getMark, (FileGetter)&FileManager::getTitle,
 	(FileGetter)&FileManager::getEnding, (FileGetter)&FileManager::getLogo, (FileGetter)&FileManager::getProgress,
 	(FileGetter)&FileManager::getMarkTex, (FileGetter)&FileManager::getMarkPressOrTex, (FileGetter)&FileManager::getMarkDefault,
@@ -567,15 +567,15 @@ FileGetter FileManager::fileGetters[33] = {
 // Address: 0x001EC288
 FileFreer FileManager::fileFreers[33] = {
 	(FileFreer)&FileManager::freeMissionBin, (FileFreer)&FileManager::freeCurrentPlayer, (FileFreer)&FileManager::freePlayer,
-	(FileFreer)&FileManager::freeStage_MAYBE1, (FileFreer)&FileManager::freeStage_MAYBE2, (FileFreer)&FileManager::freeEnemy,
+	(FileFreer)&FileManager::freeStage1, (FileFreer)&FileManager::freeStage2, (FileFreer)&FileManager::freeEnemy,
 	(FileFreer)&FileManager::freeStageObj, (FileFreer)&FileManager::freeCarObj, (FileFreer)&FileManager::freeTalkEvent,
 	(FileFreer)&FileManager::freeEvent, (FileFreer)&FileManager::freeSprNorm, (FileFreer)&FileManager::freeMisc,
 	(FileFreer)&FileManager::freePeople, (FileFreer)&FileManager::freeCharIcon, (FileFreer)&FileManager::freeEffect,
-	(FileFreer)&FileManager::freeMap, (FileFreer)&FileManager::freeCurrentCharIcon_MAYBE, (FileFreer)&FileManager::freeMarkFontOrDefault,
+	(FileFreer)&FileManager::freeMap, (FileFreer)&FileManager::freeCurrentCharIcon, (FileFreer)&FileManager::freeMarkFontOrDefault,
 	(FileFreer)&FileManager::freeGarage, (FileFreer)&FileManager::freeMark, (FileFreer)&FileManager::freeTitle,
 	(FileFreer)&FileManager::freeEnding, (FileFreer)&FileManager::freeLogo, (FileFreer)&FileManager::freeProgress,
 	(FileFreer)&FileManager::freeMarkTex, (FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::freeMarkDefault,
 	(FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::freeMissionDat,
-	(FileFreer)&FileManager::freeCacheTableEntry, (FileFreer)&FileManager::freeCacheTable, (FileFreer)&FileManager::freeDmCacheTable_MAYBE,
+	(FileFreer)&FileManager::freeCacheTableEntry, (FileFreer)&FileManager::freeCacheTable, (FileFreer)&FileManager::freeDmCacheTable,
 };
 

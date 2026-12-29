@@ -5,10 +5,10 @@ CLightingAction (vtable 0x001CA4C8).
 The constants 0x001F8B9C and 0x001F8BAC, used by SetLightVectors, follow the data
 of CTextRenderer, and the vtable 0x001CA4C8 follows 0x001CA490 and its
 constants (0x001CA4B4-0x001CA4C3: 0.6, 0.4, 1/256 and 1/16, used by
-CGizaProgress_MAYBE::DrawPartsByMaterial).
+CGizaProgress::DrawPartsByMaterial).
 */
 
-#include "../Mission/CGizaProgress_MAYBE.hpp"
+#include "../Mission/CGizaProgress.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../CMusashi.hpp"
 #include "../../MUSASHI/MMath.hpp"
@@ -18,7 +18,7 @@ void * __stdcall AllocAligned16(UINT size);
 extern const DWORD g_materialTextureOps[];
 extern const DWORD g_materialBlendFactors[][2];
 extern const DWORD g_materialAnimPeriods[];
-extern DWORD g_bigLayouts[2];
+extern DWORD g_gizaLayouts[2];
 extern BOOL g_fogEnable;
 extern UINT g_objectCount;
 extern DWORD g_textureOps[4];
@@ -121,8 +121,8 @@ void CLightingAction::SetLightVectors() {
 	RotateZ(angleXY);
 	RotateY(angleXZ);
 	RotateX(angleYZ);
-	TransformNormal(&g_lpMusashi->billboardAxisA_MAYBE.x, &g_lightAxisX.x);
-	TransformNormal(&g_lpMusashi->billboardAxisB_MAYBE.x, &g_lightAxisDown.x);
+	TransformNormal(&g_lpMusashi->lightAxisX.x, &g_lightAxisX.x);
+	TransformNormal(&g_lpMusashi->lightAxisDown.x, &g_lightAxisDown.x);
 	PopMatrix();
 }
 
@@ -134,5 +134,5 @@ D3DVECTOR4 g_lightAxisX = { 1.0f, 0.0f, 0.0f, 0.0f };
 // Address: 0x001F8BAC
 D3DVECTOR4 g_lightAxisDown = { 0.0f, -1.0f, 0.0f, 0.0f };
 
-extern DWORD g_bigLayouts[2];
+extern DWORD g_gizaLayouts[2];
 

@@ -48,8 +48,8 @@ struct CFlyingModel : CActBase {
 	Motion *   animation;      // the motion of the model
 	float            animFrame;      // and its frame
 	Progress *       model2;        // 0x64, kind 4 only
-	DWORD            spare1_MAYBE;
-	DWORD            spare2_MAYBE;
+	DWORD            unused_0x68;
+	DWORD            unused_0x6C;
 	D3DVECTOR        offset;        // 0x70, type 0: (-32, 24, 0)
 	int              angle;         // 0x7C, turned by speed per frame
 	float            throwAngle;    // 0x80, constructor argument 7: the angle of the throw, in degrees
@@ -60,20 +60,20 @@ struct CFlyingModel : CActBase {
 	D3DVECTOR        position;      // 0x94, type 1: the camera target in the view
 	int              rotation[3];   // 0xA0
 	float            scale[3];      // 0xAC
-	D3DVECTOR        prevPosition_MAYBE;      // type 1: copy of position
-	D3DVECTOR        launchPosition_MAYBE;
+	D3DVECTOR        lastPosition;            // type 1: copy of position
+	D3DVECTOR        launchPosition;
 	D3DVECTOR        velocity;      // 0xD0, type 1
 	float            matrix[16];    // 0xDC
 	float            radius;        // 0x11C, of the model's bounding sphere
 	float            alpha;         // 0x120
-	int              spare3_MAYBE;
+	int              unused_0x124;
 	float            depth;         // 0x128, TestModelVisible: becomes m_fZ
-	int              spare4_MAYBE;
+	int              unused_0x12C;
 	int              player;        // 0x130, CMissionWindow::PlayerCursor of the owner
 	eACTID           ownerId;       // 0x134, constructor argument 4
 	BYTE             pad_0x138[0x18C - 0x138];
 	void *           buffer;        // 0x18C, freed by the destructor
-	DWORD            spare_MAYBE[5];  // 0x190
+	DWORD            unused_0x190[5]; // 0x190
 
 	CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int type, int modelKind, float throwAngle);   // 0x00100F40
 	virtual ~CFlyingModel();                                       // 0x00101100, scalar deleting destructor 0x00101BC0

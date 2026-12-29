@@ -16,9 +16,9 @@ length), laid out by the number of players. A relative of CPlayerBadges
 
 #include "CMission.hpp"   // CMission, MissionBinLayout
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 // Icons of the characters by character id
-extern UINT charIdToIcon_MAYBE[24];
+extern UINT g_charIconIds[24];
 
 // The object at 0x001EB938: the player and the team of the ball
 #include "../Player/CCarriedBall.hpp"
@@ -46,9 +46,9 @@ struct CRaceMarkers : CActBase {
 	eACTID           ownerId;        // 0x100, constructor argument 4
 	float            yOffset;        // 0x104
 	DWORD            unused_0x108;
-	DWORD            versusMode_MAYBE;      // global 0x1B6
-	DWORD            versusOption_MAYBE;      // global 0x1B8
-	DWORD            gameKind_MAYBE;      // global 0x1BA, the kind of game
+	DWORD            versusMode;            // global 0x1B6
+	DWORD            versusPlayerCount;       // global 0x1B8
+	DWORD            teamSetup;           // global 0x1BA, the kind of game
 	int              players;        // 0x118, number of markers to show
 	float            leader;         // 0x11C, progress of the team's player, -1 none
 	int              leaderPlayer;   // 0x120, -1 none

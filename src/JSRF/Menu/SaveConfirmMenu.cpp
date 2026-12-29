@@ -23,7 +23,7 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->previousState_MAYBE = 0;
+	this->unused_0x70 = 0;
 	this->message = -1;
 	this->selected = menu->GetMenuCursor(2);
 	this->previous = this->selected;
@@ -111,7 +111,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
 		TranslateZ(-1.0f);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

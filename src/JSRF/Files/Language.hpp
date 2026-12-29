@@ -19,8 +19,8 @@ extern const int g_videoModeByStandard[4]; // by video standard: 2 for PAL, else
 struct Language {
 	eLANGUAGE id;   // 0x0: what Get returns
 	int videoMode;   // 0x4: 2 on PAL at 50Hz, else 0
-	int reserved_MAYBE;   // 0x8, only zeroed
-	Language() : id(eLANGUAGE_EN), reserved_MAYBE(0) {
+	int unused_0x08;      // 0x8, only zeroed
+	Language() : id(eLANGUAGE_EN), unused_0x08(0) {
 		this->videoMode = g_videoModeByStandard[XGetVideoStandard()];
 		if (this->videoMode == 2 && (XGetVideoFlags() & XC_VIDEO_FLAGS_PAL_60Hz)) {
 			this->videoMode = 0;
@@ -28,7 +28,7 @@ struct Language {
 	}
 	~Language();
 	eLANGUAGE Get(); // 0x00043700 (a folded getter, see CPlayer)
-	UINT GetId_MAYBE(); // the body is CCarriedBall::GetFirstDWORDMember's, folded with it
+	UINT GetId();       // the body is CCarriedBall::IsActive's, folded with it
 };
 extern Language g_Language;
 

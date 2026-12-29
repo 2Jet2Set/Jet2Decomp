@@ -18,8 +18,8 @@ struct CSaveMenu : CDrawBase {
 	int                 mode;           // 0xA4, constructorArg1: 0 save, 1 load
 	int                 current;        // 0xA8, current menu
 	BYTE                pad_0xAC[0x334 - 0xAC];
-	BOOL                inputEnabled_MAYBE; // 0x334, set by the constructor; InputMenu runs only while it is set
-	int                 pendingMenu_MAYBE;
+	BOOL                inputEnabled;       // 0x334, set by the constructor; InputMenu runs only while it is set
+	int                 unused_0x338;
 	SaveMenuList *  menus;          // 0x33C, three
 	SaveMenuItem *  lists[3];       // 0x340
 	SXboxSaveInfoHeader headers[9];     // 0x34C

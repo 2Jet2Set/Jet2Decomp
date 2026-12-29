@@ -48,7 +48,7 @@ UINT Random();
 // the grain (0x25C300-0x25C320)
 extern CQuadBatch * g_sizeQuads[5];
 extern CQuadBatch * g_editorPictureQuads;
-extern CQuadBatch * g_spareQuads_MAYBE;
+extern CQuadBatch * g_unusedQuads;
 extern CQuadBatch * g_brushCursorQuads;
 extern CQuadBatch * g_menuQuads;
 
@@ -66,7 +66,7 @@ extern char ** g_eraseWarningTexts[6];
 extern char ** g_screenDescriptions[];    // the lines of the pages
 // The request to reconnect the controller, by language and port (0x0022C6CC, VersusTagSelectStart's data)
 extern char ** reconnectController[6];
-extern UINT g_activeController_MAYBE;
+extern UINT g_activeController;
 
 // The digits ("0" to "9") and the names of the kinds of tag, as drawTextEx takes them
 extern char * g_digitStrings[10];
@@ -76,13 +76,13 @@ extern char * g_bigDigitStrings[10];   // the digits again, for the big numbers
 // The tables of the menu pages, by index of an entry
 extern int g_mainEntryScreens[];
 // The scene of the picture of a size: where the models look (x, y) and how far they are (size)
-struct SceneRange {
+struct ScenePosition {
 	float x;
 	float y;
 	float size;
 };
-extern SceneRange g_sceneRanges[];   // by tag size (sizeIndex) * 5 + variant
-extern float g_partsRangeSizes[];      // by variant
+extern ScenePosition g_scenePositions[]; // by tag size (sizeIndex) * 5 + variant
+extern float g_partsSceneDepths[];     // by variant
 extern int g_wallByVariant[];        // by variant: the flag of wallShown (menu+0x31E2) to set
 extern float g_keyboardPage0Transform[];      // three colours: the tints of the items (all, then the first 60 for the states 1 and others)
 extern float g_keyboardPage1Transform[];

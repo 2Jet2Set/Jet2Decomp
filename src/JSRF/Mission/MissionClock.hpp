@@ -7,17 +7,17 @@ window: minutes, seconds and hundredths as three pairs of glyph quads and a labe
 #ifndef MISSIONCLOCK_HPP
 #define MISSIONCLOCK_HPP
 
-#include "../Hud/CSlotGlyphs_MAYBE.hpp"   // the quad object and the glyph tables
+#include "../Hud/CRacePlace.hpp"   // the quad object and the glyph tables
 
 extern HudGlyph g_hudGlyphs[];
 extern float g_gaugeSizes[][2];
 // Where the clock sits: x and y of the origin per (player + 4 * cameras allocated), 12 bytes each
-extern float g_playerOriginOffsets_MAYBE[][3];
+extern float g_clockOrigins[][3];
 // Offsets of the glyphs by (pair + 2 * type): minutes, seconds, hundredths, label (8 bytes each)
-extern float g_glyphPositions1_MAYBE[][2];
-extern float g_glyphPositions2_MAYBE[][2];
-extern float g_glyphPositions3_MAYBE[][2];
-extern float g_labelPositions_MAYBE[][2];
+extern float g_clockMinutePositions[][2];
+extern float g_clockSecondPositions[][2];
+extern float g_clockHundredthPositions[][2];
+extern float g_clockLabelPositions[][2];
 
 struct CMissionClock : CActBase {
 	DWORD           flags;          // 0x44, constructor argument 8: bit 31 follows the window of the owner's player
@@ -26,17 +26,17 @@ struct CMissionClock : CActBase {
 	int             digits[3][4];   // 0x50, minutes, seconds, hundredths: WriteDigits with 2 digits
 	float           total;          // 0x80, constructor argument 4
 	float           time;           // 0x84, in seconds, -1 at first
-	DWORD           lastTime_MAYBE;       // 0
+	DWORD           unused_0x88;          // 0
 	MenuVertex  label[4];       // 0x8C
 	MenuVertex  glyph[4];       // 0xEC
 	float           yOffset;        // 0x14C, 0 or 40
 	int             texIndex;       // 0x150, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            saved;          // 0x154, state of the quad object
 	DWORD           colour;         // 0x158
-	DWORD           playerKnown_MAYBE;      // 0
+	DWORD           playerKnown;            // 0
 	int             type;           // 0x160, constructor argument 5: the row of the tables and the method that sets the time
-	DWORD           wholeSeconds_MAYBE;      // constructor argument 6
-	DWORD           extraFlags_MAYBE;      // 0
+	DWORD           wholeSeconds;            // constructor argument 6
+	DWORD           unused_0x168;          // 0
 	eACTID          ownerId;        // 0x16C, constructor argument 7
 	int             player;         // 0x170, owner's PlayerCursor (the cursor of the player)
 

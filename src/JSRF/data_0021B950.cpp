@@ -270,23 +270,23 @@ char ** charNames[5] = {
 D3DVECTOR g_stageCameraTargets[23] = { { 0.0f, 0.0f, -18.4f }, { 0.0f, 0.0f, -15.5f }, { 0.0f, 0.0f, -15.5f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -18.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -18.4f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f }, { 0.0f, 0.0f, -15.0f } };
 
 // Address: 0x0021BD8C
-D3DVECTOR g_pinPanelTarget = { 0.0f, 0.0f, -18.5f };
+D3DVECTOR g_cityMapTarget = { 0.0f, 0.0f, -18.5f };
 
 // Address: 0x0021BD98
 D3DVECTOR g_stageCameraPositions[23] = { { -1.22f, -0.8f, 12.461f }, { -2.253f, 1.4f, 41.35f }, { -6.963f, -0.9f, 49.861f }, { -2.109f, 0.5f, 27.061f }, { 1.555f, -0.4f, 23.224f }, { 0.463f, 0.0f, 27.672f }, { -3.601f, 0.0f, 50.943f }, { -5.627f, 2.5f, 31.296f }, { 1.063f, 0.0f, 17.612f }, { -0.532f, 2.0f, 23.727f }, { 3.785f, 0.0f, 43.966f }, { -0.915f, 0.0f, 10.991f }, { -0.525f, 0.6f, 33.294f }, { -6.664f, -2.0f, 92.1f }, { -0.285f, 0.4f, 2.618f }, { -0.656f, -0.2f, 17.018f }, { -1.22f, -0.8f, 12.461f }, { 0.144f, 0.0f, -1.616f }, { 0.274f, -0.6f, -3.883f }, { 0.0f, 0.0f, 0.0f }, { -1.867f, 0.0f, 15.356f }, { -2.704f, 0.0f, 25.466f }, { -0.265f, 0.0f, 3.746f } };
 
-extern D3DVECTOR g_pinPanelEye;
+extern D3DVECTOR g_cityMapEye;
 
 // Address: 0x0021BEAC
-D3DVECTOR g_pinPanelEye = { -2.639f, -2.1f, 43.081f };
+D3DVECTOR g_cityMapEye = { -2.639f, -2.1f, 43.081f };
 
 // Address: 0x0021BEB8
 D3DVECTOR g_stageCameraAngles[23] = { { -68.714f, 0.0f, 0.0f }, { -68.22f, 0.0f, 0.0f }, { -92.444f, 16.804f, -93.235f }, { -68.776f, 0.0f, 0.0f }, { -57.541f, 0.0f, 0.0f }, { -53.591f, 0.0f, 10.481f }, { -69.016f, 0.0f, 0.0f }, { -101.646f, 7.811f, -88.099f }, { -24.62f, 0.0f, 0.0f }, { -54.679f, 0.0f, 0.0f }, { -52.701f, 0.0f, 0.0f }, { -69.505f, 0.0f, 0.0f }, { -66.539f, 0.0f, 0.0f }, { -47.069f, 0.0f, 0.0f }, { -29.262f, 0.0f, 0.0f }, { -75.048f, 0.0f, 0.0f }, { -68.714f, 0.0f, 0.0f }, { -63.776f, 0.0f, 0.0f }, { -83.848f, 0.0f, 0.0f }, { -63.973f, 0.0f, 0.0f }, { -60.71f, 0.0f, 0.0f }, { -63.578f, 0.0f, 0.0f }, { -64.666f, 0.0f, 0.0f } };
 
-extern D3DVECTOR g_pinPanelAngles;
+extern D3DVECTOR g_cityMapAngles;
 
 // Address: 0x0021BFCC
-D3DVECTOR g_pinPanelAngles = { 14.139f, -11.173f, 0.0f };
+D3DVECTOR g_cityMapAngles = { 14.139f, -11.173f, 0.0f };
 
 // Address: 0x0021BFD8
 int g_stagePathCounts[48] = { 0, 0x2d, 0x2d, 0, 0, 0, 0x2d, 0x32, 0, 0, 0x2d, 0x2d, 0x2d, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
@@ -391,10 +391,10 @@ ePLAYERCHARID someCharIdArray[24] = {
 };
 
 // Address: 0x0021C4B0
-UINT charIdToIcon_MAYBE[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x12, 0x22, 0x23, 0x27, 0x28, 0x29 };
+UINT g_charIconIds[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x12, 0x22, 0x23, 0x27, 0x28, 0x29 };
 
 // Address: 0x0021C510
-ePLAYERCHARID someCharIdMapping[24] = {
+ePLAYERCHARID g_playerCharIds[24] = {
 	ePLAYERCHARID_BEAT,
 	ePLAYERCHARID_GUM,
 	ePLAYERCHARID_CORN,

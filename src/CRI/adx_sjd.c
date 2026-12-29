@@ -10,13 +10,13 @@ typedef struct {
 	Sint8 used;
 	Sint8 stat;
 	Sint8 maxNch;
-	Sint8 endWhenDry_MAYBE;
+	Sint8 endWhenDry;
 	ADXB_OBJ *adxb;
 	SJ sji;
 	SJ sjo[2];
 	SJCK inChunk;
 	SJCK outChunk[2];
-	Sint32 outSmpl_MAYBE;
+	Sint32 decNumSmpl;
 	Sint32 decDtLen;
 	Sint32 decSmpl;
 	Sint32 maxDecSmpl;
@@ -26,7 +26,7 @@ typedef struct {
 	// Layout: stand-in (the trap and filter callbacks are kept as Sint32 words and cast to function types at each call)
 	Sint32 trapFunc;
 	Sint32 trapObj;
-	Sint32 fltFunc_MAYBE[2];
+	Sint32 fltFunc[2];
 	Sint8 spsdInfo[0x40];
 	Sint32 hdrLen;
 } ADX_SJD;
@@ -35,8 +35,8 @@ extern ADX_SJD adxsjd_obj[16];
 
 extern void ADXB_Init(void);
 extern void ADXB_Destroy(ADXB_OBJ *adxb);
-extern void AdxbSetInSj_MAYBE(ADXB_OBJ *adxb, SJ sj);
-extern void AdxbSetMaxDecSmpl(ADXB_OBJ *adxb, Sint32 v);
+extern void ADXB_SetAhxInSj(ADXB_OBJ *adxb, SJ sj);
+extern void ADXB_SetAhxDecSmpl(ADXB_OBJ *adxb, Sint32 v);
 extern void ADXB_Stop(ADXB_OBJ *adxb);
 extern Sint32 ADXB_GetTotalNumSmpl(ADXB_OBJ *adxb);
 extern Sint32 ADXB_GetDecDtLen(ADXB_OBJ *adxb);
@@ -92,7 +92,7 @@ void ADXSJD_Destroy(ADX_SJD *sjd)
 void ADXSJD_SetInSj(ADX_SJD *sjd, SJ sj)
 {
 	sjd->sji = sj;
-	AdxbSetInSj_MAYBE(sjd->adxb, sj);
+	ADXB_SetAhxInSj(sjd->adxb, sj);
 }
 
 // Address: 0x0013B590
@@ -100,7 +100,7 @@ void ADXSJD_SetInSj(ADX_SJD *sjd, SJ sj)
 void ADXSJD_SetMaxDecSmpl(ADX_SJD *sjd, Sint32 v)
 {
 	sjd->maxDecSmpl = v;
-	AdxbSetMaxDecSmpl(sjd->adxb, v);
+	ADXB_SetAhxDecSmpl(sjd->adxb, v);
 }
 
 // Address: 0x0013B5B0
@@ -108,14 +108,14 @@ void ADXSJD_SetMaxDecSmpl(ADX_SJD *sjd, Sint32 v)
 void ADXSJD_Start(ADX_SJD *sjd)
 {
 	sjd->hdrLen = 0;
-	sjd->outSmpl_MAYBE = 0;
+	sjd->decNumSmpl = 0;
 	sjd->decDtLen = 0;
 	sjd->decSmpl = 0;
 	sjd->maxDecSmpl = 0x7fffffff;
 	sjd->trapNumSmpl = -1;
 	sjd->trapCnt = 0;
 	sjd->trapDtLen = 0;
-	sjd->endWhenDry_MAYBE = 0;
+	sjd->endWhenDry = 0;
 	sjd->stat = 1;
 }
 
@@ -153,7 +153,7 @@ void adxsjd_decode_prep(ADX_SJD *sjd)
 	}
 	sjd->hdrLen = hdr;
 	if (ADXB_GetFormat(adxb) == 4)
-		sjd->endWhenDry_MAYBE = 1;
+		sjd->endWhenDry = 1;
 	if (ADXB_GetFormat(adxb) == 2) {
 		n = ck.len;
 		if (n >= 0x40)
@@ -172,7 +172,7 @@ void adxsjd_decode_prep(ADX_SJD *sjd)
 
 extern Sint32 ADXB_GetPcmBuf(ADXB_OBJ *adxb);
 extern void ADXB_Reset(ADXB_OBJ *adxb);
-extern void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *adxb, Sint32 (*func)(ADX_SJD *, Sint32 *, Sint32 *, Sint32 *), ADX_SJD *obj);
+extern void ADXB_EntryGetWrFunc(ADXB_OBJ *adxb, Sint32 (*func)(ADX_SJD *, Sint32 *, Sint32 *, Sint32 *), ADX_SJD *obj);
 extern Sint8 *SJRBF_GetBufPtr(SJ sj);
 extern Uint32 SJRBF_GetBufSize(SJ sj);
 extern Uint32 SJRBF_GetXtrSize(SJ sj);
@@ -180,7 +180,7 @@ extern void *ADXB_Create(Sint32 maxnch, Sint8 *buf, Sint32 half, Sint32 total);
 
 // Address: 0x0013B750
 // Status: matching
-// Output-area callback of the decoder (registered with ADXB_EntryGetWrFunc_MAYBE by ADXSJD_Create): takes
+// Output-area callback of the decoder (registered with ADXB_EntryGetWrFunc by ADXSJD_Create): takes
 // a chunk of 0x4000 bytes from each output joint and reports where, and how many
 // samples, the ADXB may write.
 Sint32 adxsjd_get_wr(ADX_SJD *sjd, Sint32 *p, Sint32 *n, Sint32 *total)
@@ -206,7 +206,7 @@ Sint32 adxsjd_get_wr(ADX_SJD *sjd, Sint32 *p, Sint32 *n, Sint32 *total)
 // Status: matching
 // Input-consumed callback: moves the decoded data between the joints after one
 // ADXB step and updates the counters, then ends the decode step.
-// The counters are updated in field order (decDtLen between outSmpl_MAYBE and decSmpl), which gives
+// The counters are updated in field order (decDtLen between decNumSmpl and decSmpl), which gives
 // the original registers of the loads.
 void adxsjd_decexec_end(ADX_SJD *sjd)
 {
@@ -224,12 +224,12 @@ void adxsjd_decexec_end(ADX_SJD *sjd)
 	sji->vtbl->UngetChunk(sji, 1, &y);
 	for (i = 0; i < ADXB_GetNumChan(sjd->adxb); i++) {
 		SJ_SplitChunk(&sjd->outChunk[i], n * 2, &x, &y);
-		if (sjd->fltFunc_MAYBE[0] != 0)
-			((void (*)(Sint32, Sint32, Sint8 *, Sint32))sjd->fltFunc_MAYBE[0])(sjd->fltFunc_MAYBE[1], i, x.data, x.len);
+		if (sjd->fltFunc[0] != 0)
+			((void (*)(Sint32, Sint32, Sint8 *, Sint32))sjd->fltFunc[0])(sjd->fltFunc[1], i, x.data, x.len);
 		sjd->sjo[i]->vtbl->PutChunk(sjd->sjo[i], 1, &x);
 		sjd->sjo[i]->vtbl->UngetChunk(sjd->sjo[i], 0, &y);
 	}
-	sjd->outSmpl_MAYBE += n;
+	sjd->decNumSmpl += n;
 	sjd->decDtLen += consumed;
 	sjd->decSmpl += n;
 	sjd->trapCnt += n;
@@ -249,7 +249,7 @@ void adxsjd_decexec_extra(ADX_SJD *sjd)
 	Sint32 n = ADXB_GetDecNumSmpl(adxb);
 	if (n >= a - sjd->decSmpl)
 		n = a - sjd->decSmpl;
-	sjd->outSmpl_MAYBE += n;
+	sjd->decNumSmpl += n;
 	sjd->decDtLen += b;
 	sjd->decSmpl += n;
 }
@@ -397,25 +397,25 @@ ADXSJD ADXSJD_Create(SJ sji, Sint32 maxnch, SJ *sjo)
 	sjd->adxb = adxb;
 	if (adxb == 0)
 		return 0;
-	ADXB_EntryGetWrFunc_MAYBE(adxb, adxsjd_get_wr, sjd);
+	ADXB_EntryGetWrFunc(adxb, adxsjd_get_wr, sjd);
 	sjd->sji = sji;
 	sjd->maxNch = maxnch;
 	for (i = 0; i < maxnch; i++)
 		sjd->sjo[i] = sjo[i];
 	sjd->hdrLen = 0;
-	sjd->outSmpl_MAYBE = 0;
+	sjd->decNumSmpl = 0;
 	sjd->decDtLen = 0;
 	sjd->decSmpl = 0;
 	sjd->trapCnt = 0;
 	sjd->trapDtLen = 0;
 	sjd->trapFunc = 0;
 	sjd->trapObj = 0;
-	sjd->fltFunc_MAYBE[0] = 0;
-	sjd->fltFunc_MAYBE[1] = 0;
+	sjd->fltFunc[0] = 0;
+	sjd->fltFunc[1] = 0;
 	sjd->stat = 0;
 	sjd->maxDecSmpl = 0x7fffffff;
 	sjd->trapNumSmpl = -1;
-	sjd->endWhenDry_MAYBE = 0;
+	sjd->endWhenDry = 0;
 	sjd->used = 1;
 	return sjd;
 }
@@ -433,7 +433,7 @@ void adxsjd_decexec_start(ADX_SJD *sjd)
 	ADXB_OBJ *adxb = sjd->adxb;
 	SJ sji = sjd->sji;
 	Sint32 n;
-	if (sjd->endWhenDry_MAYBE == 1 && sji->vtbl->GetNumData(sji, 1) == 0) {
+	if (sjd->endWhenDry == 1 && sji->vtbl->GetNumData(sji, 1) == 0) {
 		sjd->stat = 3;
 		return;
 	}

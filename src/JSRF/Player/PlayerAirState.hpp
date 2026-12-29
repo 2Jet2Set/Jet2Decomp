@@ -20,7 +20,7 @@ typedef int  (CPlayer::*PlayerContactMethod)(int first, int second);
 typedef void (CPlayer::*PlayerAngleMethod)(int angle);
 
 // Tables beside the throw tables of the items (PlayerCombo)
-extern UINT          g_jumpFlags[10];  // flags of jumpSub_MAYBE by kind of jump
+extern UINT          g_jumpFlags[10];  // flags of SetUpJump by kind of jump
 extern PlayerContactMethod g_airborneContactMethods[12]; // by the first contact kind of FindPriorityContact
 extern PlayerAngleMethod   g_airborneTurnMethods[4];  // by the result of MoveAirborne
 extern PlayerMethod  g_airItemMethods[8];

@@ -15,11 +15,11 @@ struct CCharacterPortraits : CActBase {
 	D3DVECTOR        position;     // 0xB4
 	BYTE             pad_0xC0[8];
 	int              state;        // 0xC8
-	DWORD            stateTimer_MAYBE;
-	Progress * cursor;       // 0xD0
-	Motion * cursorAnim;   // 0xD4
-	float            cursorFrame;  // 0xD8
-	Progress * background_MAYBE;
+	DWORD            unused_0xCC;
+	Progress * corners;      // 0xD0
+	Motion * cornersAnim;  // 0xD4
+	float            cornersFrame; // 0xD8
+	Progress * background;
 	float            blend;        // 0xE0
 	float            blendStep;    // 0xE4
 

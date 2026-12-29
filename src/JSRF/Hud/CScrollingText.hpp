@@ -7,9 +7,9 @@
 // Scrolling line of text (vtable 0x1D3770), like CMarquee
 struct CScrollingText : CActBase {
 	char * text;     // 0x44
-	float  gap_MAYBE; // constructor argument
+	float  unusedX;   // constructor argument
 	float  y;        // 0x4C
-	void * link_MAYBE;
+	void * unused_0x50;
 	float  x;        // 0x54, starts at 640.0
 	float  y2;       // 0x58
 	BYTE   pad_0x5C[4];
@@ -17,9 +17,9 @@ struct CScrollingText : CActBase {
 	float  width;    // 0x64
 	BYTE   pad_0x68[4];
 	int    state;    // 0x6C
-	int    timer_MAYBE;
+	int    unused_0x70;
 
-	CScrollingText(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float gap_MAYBE, float y, float speed, char * text);
+	CScrollingText(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text);
 	virtual ~CScrollingText();
 	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();

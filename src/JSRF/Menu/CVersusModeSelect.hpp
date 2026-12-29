@@ -30,7 +30,7 @@ struct CVersusModeSelect : CActBase {
 		UINT picks[5];
 	};
 	UINT             stageMask;             // 0x60, the bits of the entries that can be picked
-	int              padWaitKind_MAYBE;             // 0x64
+	int              padWaitKind;                   // 0x64
 	VsModeButton rects[28];            // 0x68
 	DWORD            pads[4];              // 0x298, the pads that are connected (XGetDevices bits 1, 2, 4, 8)
 	UINT             padCount;             // 0x2A8
@@ -55,7 +55,7 @@ struct CVersusModeSelect : CActBase {
 	CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x00139970, size 0x3E0
 	virtual ~CVersusModeSelect();                                              // 0x001379E0, scalar deleting destructor 0x00139B30
 	virtual void Exec0Default();                                          // 0x0013A340
-	virtual void DrawListDefault(unsigned drawPass_MAYBE);                   // 0x0013A240
+	virtual void DrawListDefault(unsigned drawPass);                         // 0x0013A240
 
 	void MergePadButtons();
 	void MakeButtonQuads();

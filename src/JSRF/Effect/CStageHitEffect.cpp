@@ -19,10 +19,10 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 	this->drawn = 0;
 	this->visible = 1;
 	this->model = NULL;
-	this->spare2_MAYBE = 0;
+	this->unused_0xA4 = 0;
 	this->collider.parts = NULL;
 	this->regionValue = 0.0f;
-	this->spare3_MAYBE = 0;
+	this->unused_0xA8 = 0;
 	if (placement == NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -51,8 +51,8 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->colliderOffset.y = 0.0f;
 		this->colliderOffset.z = 0.0f;
 		this->state = 0;
-		this->spare4_MAYBE = 0;
-		this->spare1_MAYBE = 0;
+		this->stateFrames = 0;
+		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		if (this->data.modelKey != -1) {
 			this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, this->data.modelKey);
@@ -78,7 +78,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 // Folded into the identical body at 0x000AE660.
 inline void CStageHitEffect::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -139,7 +139,7 @@ void CStageHitEffect::Exec0Default() {
 		this->colliderOffset.x = 0.0f;
 		this->colliderOffset.y = 0.0f;
 		this->colliderOffset.z = 0.0f;
-		this->spare4_MAYBE = 0;
+		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		this->alpha = 0xFF;

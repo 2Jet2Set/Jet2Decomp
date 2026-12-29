@@ -46,10 +46,10 @@ struct CBall : CActBase {
 	int            ribbonId;      // 0xA0, id of the ribbon action the constructor makes
 	BallParams *   params;        // 0xA4, movement parameters
 	BYTE           pad_0xA8[0x50];
-	int            hitCount_MAYBE;
-	int            lastPlayerId_MAYBE;
+	int            hitCount;
+	int            lastPlayerId;
 	Progress *     model;         // 0x100, FileGet(0x0B, 0, 1, 0xF)
-	Progress *     shadowModel_MAYBE;     // FileGet(0x0B, 0, 3, 0)
+	Progress *     shadowModel;           // FileGet(0x0B, 0, 3, 0)
 	CollisionQuery      movementQuery; // 0x108, the box of the move
 	ColliderSphereQuery sphereQuery;   // 0x14C
 

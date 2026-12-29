@@ -10,10 +10,10 @@ action ID, and the functions that make one from a record.
 
 #include "../Stage/GraphSearch.hpp" // GraphSearch
 #include "../Player/PlayerSnapshot.hpp" // CPlayerSnapshot
-#include "../Effect/CEffectList.hpp" // CEffectList
+#include "../Effect/CPeopleList.hpp" // CPeopleList
 #include "MissionPlayerState.hpp" // MissionPlayerState
 #include "CMissionGeometry.hpp" // CMissionGeometry
-#include "../Actor/CFlock.hpp" // CFlock, CPathNode
+#include "../Actor/CMissionObject.hpp" // CMissionObject, CMissionMember
 #include "../Player/PlayerHelpers.hpp" // vDiff
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -36,7 +36,7 @@ struct MissionRecord {
 	MissionRecordData * data;      // 0x10
 };
 
-typedef void (__cdecl * MissionSpawnFunc)(CFlock * object, MissionRecord * record);
+typedef void (__cdecl * MissionSpawnFunc)(CMissionObject * object, MissionRecord * record);
 
 // The kinds of mission objects: an enemy by the id of its file (eENEMY), and behind those the ones that a record places
 enum eMISSIONKIND {
@@ -57,12 +57,12 @@ extern MissionPlayerState *  g_missionPlayer;
 extern CMissionGeometry *  g_missionGeometry;
 extern CPlayerSnapshot *  g_playerSnapshot;
 
-// Free functions on a mission object that is reached by its action ID (IsTagged_MAYBE and its three siblings are members of CMissionObjectManager, below)
+// Free functions on a mission object that is reached by its action ID (IsBeaten and its three siblings are members of CMissionObjectManager, below)
 
 struct CMissionObjectManager : CActBase {
 	int defeatedCount;  // 0x44, the objects taken out of the mission so far (AddToCount)
 	int totalCount;  // 0x48, the sum of the counts of the objects made
-	int spare_MAYBE;  // 0x4C
+	int unused_0x4C;  // 0x4C
 
 	CMissionObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CMissionObjectManager();                  // 0x000C0D90
@@ -77,22 +77,22 @@ struct CMissionObjectManager : CActBase {
 	void InitSingletons();
 	void GetCounts(int * outDefeated, int * outTotal);
 	void AddToCount(int amount);
-	BOOL IsTagged_MAYBE(eACTID ActID); // these four ignore this: they are called on the 0x12B1 object but look the object they test up by ID
+	BOOL IsBeaten(eACTID ActID);       // these four ignore this: they are called on the 0x12B1 object but look the object they test up by ID
 	BOOL IsDefeated(eACTID ActID);
-	BOOL IsKnockedOver_MAYBE(eACTID ActID);
-	BOOL IsKnockedOverOrGone_MAYBE(eACTID ActID);
+	BOOL IsPainted(eACTID ActID);
+	BOOL IsPaintedOrGone(eACTID ActID);
 	void SetGraph(BoxGraph * graph); // the four below ignore this as well (CMission::runNonblockingCmd calls them on the object)
 	void ForcePlayerInRegion(eACTID ActID);
-	void StopRoute_MAYBE(eACTID ActID);
-	int  CreateEffectList(CActBase * lpParent, BYTE * table);
-	void SetupRoute(CFlock * object, MissionRecord * record);
-	void SetupStill(CFlock * object, MissionRecord * record);
-	void SetupRouteLift_MAYBE(CFlock * object, MissionRecord * record);
-	void SetupFacing(CFlock * object, MissionRecord * record);
-	void SetCountFromRecord(CFlock * object, MissionRecord * record);
-	void SetEmpty(CFlock * object, MissionRecord * record);
+	void SendAway(eACTID ActID);
+	int  CreatePeopleList(CActBase * lpParent, BYTE * table);
+	void SetupRoute(CMissionObject * object, MissionRecord * record);
+	void SetupStill(CMissionObject * object, MissionRecord * record);
+	void SetupRouteHeading(CMissionObject * object, MissionRecord * record);
+	void SetupFacing(CMissionObject * object, MissionRecord * record);
+	void SetCountFromRecord(CMissionObject * object, MissionRecord * record);
+	void SetEmpty(CMissionObject * object, MissionRecord * record);
 	void FreeSingletons();
-	int  SpawnMissionObject(CActBase * lpParent, MissionRecord * record, BOOL flagged_MAYBE);
+	int  SpawnMissionObject(CActBase * lpParent, MissionRecord * record, BOOL taggable);
 };
 
 #endif

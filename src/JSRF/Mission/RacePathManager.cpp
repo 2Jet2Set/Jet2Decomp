@@ -2,7 +2,7 @@
 Object 0x00066BB0-0x0006C83A: CSysRacePathManager (race
 paths and lap counting), the controller rumble player CRumble,
 CSaveMenu (save/load menu), GraphicsSettings, the skinned-model Progress
-CSkinProgress and CMusashi's shader setup, StageBin (the stage file: models,
+CShadowProgress and CMusashi's shader setup, StageBin (the stage file: models,
 regions, sorted drawing), CStageRegions (visual regions and their light
 settings) and CTalkRegistry (talk characters and triggers).
 
@@ -21,7 +21,7 @@ Source shapes the original's bytes need:
   original constant registers.
 - CStageRegions::UpdateVisibleRegions: the bit set is cleared with a loop (memset
   orders the rep stosd setup differently).
-- CSkinProgress: its Free override is inline, so the destructor
+- CShadowProgress: its Free override is inline, so the destructor
   expands it and calls FreeMesh through the known vtable (call
   [0x001CC14C]), as the original does.
 - GraphicsSettings::GraphicsSettings: the last loop is one flat loop over the
@@ -51,7 +51,7 @@ RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCoun
 		MakeTriangle((float *)&path->sections[i].b, (float *)&src->p0, (float *)&src->p2, (float *)&src->p1);
 		path->sections[i].position = src->position;
 	}
-	path->lapLength_MAYBE = source->count;
+	path->sectionCount = source->count;
 	path->lapCounting = lapCounting;
 	path->next = NULL;
 	if (lapCounting != 0) {
@@ -115,7 +115,7 @@ void CSysRacePathManager::calledDuringExec() {
 		m->crossed = FALSE;
 		RacePath * path;
 		for (path = this->paths; path != NULL; path = path->next) {
-			for (UINT i = 0; i < path->lapLength_MAYBE; i++) {
+			for (UINT i = 0; i < path->sectionCount; i++) {
 				D3DVECTOR hit;
 				RaceSection * section = &path->sections[i];
 				if (IntersectLinePlane((float *)&hit, (float *)&m->line, (float *)&section->a) && IsPointBetween((float *)&m->line, (float *)&hit) &&
@@ -160,7 +160,7 @@ void CSysRacePathManager::calledDuringExec() {
 						}
 						int index = m->section - j * 2;
 						if (index < 0) {
-							index = path->lapLength_MAYBE - 1;
+							index = path->sectionCount - 1;
 						}
 						D3DVECTOR hit;
 						RaceSection * section = &path->sections[index];
@@ -176,14 +176,14 @@ void CSysRacePathManager::calledDuringExec() {
 					switch (j) {
 					case 1:
 						if (--m->section < 0) {
-							m->section = path->lapLength_MAYBE - 1;
+							m->section = path->sectionCount - 1;
 							m->lap--;
 						}
 						moved = TRUE;
 						forward = FALSE;
 						continue;
 					case 0:
-						if (++m->section >= (int)path->lapLength_MAYBE) {
+						if (++m->section >= (int)path->sectionCount) {
 							m->section = 0;
 							m->lap++;
 						}
@@ -201,10 +201,10 @@ void CSysRacePathManager::calledDuringExec() {
 
 // Address: 0x00066FF0
 // Status: matching
-int CSysRacePathManager::getLapLength_MAYBE() {
+int CSysRacePathManager::getLapLength() {
 	for (RacePath * path = this->paths; path != NULL; path = path->next) {
 		if (path->lapCounting != 0) {
-			return path->lapLength_MAYBE;
+			return path->sectionCount;
 		}
 	}
 	return -1;

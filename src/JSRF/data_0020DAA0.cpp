@@ -7,6 +7,6 @@ Data only: tables used from several objects, between the data of two others.
 #include "Player/PlayerMovement.hpp"
 
 
-extern D3DVECTOR g_bodyPoint6Offset_MAYBE;
+extern D3DVECTOR g_bodyPoint6Offset;
 // Address: 0x0020DAA0
-D3DVECTOR g_bodyPoint6Offset_MAYBE = { 0.0f, 5.0f, 0.0f };
+D3DVECTOR g_bodyPoint6Offset = { 0.0f, 5.0f, 0.0f };

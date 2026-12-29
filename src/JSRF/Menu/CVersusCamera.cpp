@@ -25,15 +25,15 @@ CVersusCamera::~CVersusCamera() {
 // Address: 0x001373A0
 // Status: matching
 // Sets the viewport and the projection and the camera of the menu, resets the light, then draws the children.
-void CVersusCamera::DrawListDefault(unsigned drawPass_MAYBE) {
+void CVersusCamera::DrawListDefault(unsigned drawPass) {
 	g_pMGameGLInterface->setViewport(&g_menuViewport);
 	g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
 	LookAt(this->from, this->to, 0);
 	g_lightStack.LoadLightSettings((D3DVECTOR *)this->to);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
-	part.diffuseVertexData2 = 0xFFFFFF;
-	part.diffuseVertexData1 = 0xFFFFFF;
+	part.shadowColour2 = 0xFFFFFF;
+	part.shadowColour1 = 0xFFFFFF;
 	part.lightDirection1.x = 1.0f;
 	part.lightDirection1.y = -0.6f;
 	part.lightDirection1.z = 0.6f;
@@ -69,6 +69,6 @@ D3DRECT g_menuViewport = { 0, 0, 0x280, 0x1e0 };
 
 
 // Address: 0x0022CB08
-D3DRECT g_menuViewportCopy_MAYBE = {
+D3DRECT g_menuViewportCopy = {
 	0, 0, 0x280, 0x1e0
 };

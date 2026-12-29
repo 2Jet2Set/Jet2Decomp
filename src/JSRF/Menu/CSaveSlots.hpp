@@ -10,7 +10,7 @@ struct CSaveSlots : CActBase {
 	DWORD            unused_0x44;
 	int              selected;     // 0x48, slot under the cursor
 	int              previous;     // 0x4C, the slot of the last frame
-	DWORD            pictureSet_MAYBE;
+	DWORD            source;
 	UINT             mode;         // 0x54, constructor argument
 	Progress * modeTitle;
 	Progress *       slots[3];     // 0x5C, a picture per slot
@@ -25,9 +25,9 @@ struct CSaveSlots : CActBase {
 	float            backgroundFrame;     // frame of backgroundAnim
 	D3DVECTOR        position;     // 0x8C
 	UINT             state;        // 0x98, 0 and 1 start, 3 runs
-	DWORD            timer_MAYBE;
+	DWORD            unused_0x9C;
 
-	CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int pictureSet_MAYBE);   // 0x0011DA60
+	CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int source);             // 0x0011DA60
 	virtual ~CSaveSlots();                                       // 0x0011DC20, scalar deleting destructor 0x0011E0E0
 	virtual void Exec0Default();                                   // 0x0011DC30
 	virtual void DrawListDefault(unsigned phase);                // 0x0011DD10

@@ -356,7 +356,7 @@ void CGraffitiEditor::Exec0Default() {
 		}
 		return;
 	case 8:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 0x14;
 			menu->cameraFrame = 0.0f;
@@ -377,7 +377,7 @@ void CGraffitiEditor::Exec0Default() {
 				menu->skipCamera = 1;
 				return;
 			}
-			if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+			if (g_activeControllerInput.pressedButtonMask & 5) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
 				menu->PlayMenuSound(0);
@@ -483,15 +483,15 @@ void CGraffitiEditor::Exec0Default() {
 			menu->variant = menu->tagType;
 		}
 		if (menu->tagType == 5) {
-			this->backupIndex_MAYBE = 0;
+			this->backupIndex = 0;
 		} else {
-			this->backupIndex_MAYBE = 2;
+			this->backupIndex = 2;
 		}
 		if (menu->variant >= 4) {
-			this->backupIndex_MAYBE++;
+			this->backupIndex++;
 		}
 		menu->SaveLayer(menu->variant);
-		menu->CopyPixelsToSecondHalf(this->backupIndex_MAYBE);
+		menu->CopyPixelsToSecondHalf(this->backupIndex);
 		this->state = 0xC;
 		if (menu->tagType == 5) {
 			menu->savedSelected[0] = menu->tags[0].selected[menu->variant];
@@ -508,7 +508,7 @@ void CGraffitiEditor::Exec0Default() {
 		break;
 	}
 	case 0x12:
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (g_activeControllerInput.pressedButtonMask & 5) {
 			menu->PlayMenuSound(0);
 			this->state = 0x11;
 		}
@@ -544,7 +544,7 @@ void CGraffitiEditor::Exec0Default() {
 			if (menu->tags[0].custom[menu->variant]) {
 				menu->LoadCustomTag(menu->tags[0].custom[menu->variant], menu->tags[0].selected[menu->variant]);
 			}
-			menu->CopyPixelsFromSecondHalf(this->backupIndex_MAYBE);
+			menu->CopyPixelsFromSecondHalf(this->backupIndex);
 			this->state = 3;
 		}
 		this->ShowListEntries();
@@ -636,7 +636,7 @@ void CGraffitiEditor::Exec0Default() {
 		FileFree(eFILETYPE_MARKPRESSORTEX, 0);
 		return;
 	case 7:
-		if (this->counter++ > 10 && getSomeUnknownAllocated_0x6Field()) {
+		if (this->counter++ > 10 && IsFadeOver()) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}
@@ -648,7 +648,7 @@ void CGraffitiEditor::Exec0Default() {
 		menu->listShown[0x0F] = TRUE;
 		menu->listShown[0x17] = TRUE;
 		menu->listShown[0x0B] = TRUE;
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		}

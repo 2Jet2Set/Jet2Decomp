@@ -11,12 +11,12 @@ CStageObjectManager.hpp and CBouncingStageObjects.hpp.
 
 #include <string.h>
 #include "StageObjectHelpers.hpp"
-#include "CStageObjectManager.hpp" // the constructors of the classes not recovered yet, MakeStageLight_MAYBE, AddSoundSource, QueueVoiceLine
+#include "CStageObjectManager.hpp" // the constructors of the classes not recovered yet, MakeUnusedObject, AddSoundSource, QueueVoiceLine
 #include "CMotionStageObject.hpp" // CMotionStageObject
 #include "CStageHitObject.hpp" // CStageHitObject
 #include "CAnimatedStageObject.hpp" // CAnimatedStageObject
 #include "CStageChildObject.hpp" // CStageChildObject
-#include "../Actor/CSwingDoors_MAYBE.hpp" // CSwingDoors_MAYBE
+#include "../Actor/CSwingDoors.hpp" // CSwingDoors
 #include "CStageParentObject.hpp" // CStageParentObject
 #include "../Effect/CClothStageObject.hpp" // CClothStageObject
 #include "../Sound/TrtSoundXbox.hpp"
@@ -75,7 +75,7 @@ int StageHitFromContacts(ColliderResult * * results, StageHitInfo * out) {
 					out->direction.z = contact->otherOffset.z;
 					out->angle = angle;
 					out->strength = strength;
-					out->sideTurn_MAYBE = (out->normal.x * out->direction.z) - (out->direction.x * out->normal.z);
+					out->offCentre = (out->normal.x * out->direction.z) - (out->direction.x * out->normal.z);
 					hit = 1;
 				}
 			}
@@ -95,7 +95,7 @@ int StageHitFromContacts(ColliderResult * * results, StageHitInfo * out) {
 // beyond (a depth of exactly 500 falls through to 3 with |depth| stored); 3
 // when it is not in view.
 int TestModelVisible(Progress * model, float * out) {
-	ProgressMesh * mesh = model->secondMesh;
+	ProgressMesh * mesh = model->wholeMesh;
 	D3DVECTOR4 sphere;
 	if (mesh != NULL || (mesh = model->meshes) != NULL) {
 		sphere = mesh->sphere;
@@ -273,7 +273,7 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		new CStageCarObject(parent, id, (eACTFLAG)0x200010, &spawn->placement, stageID, -1, -1);
 		break;
 	case 0xB:
-		new CSwingDoors_MAYBE(parent, id, (eACTFLAG)0x200010, &spawn->placement);
+		new CSwingDoors(parent, id, (eACTFLAG)0x200010, &spawn->placement);
 		break;
 	case 0xC:
 		new CStageParentObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
@@ -282,7 +282,7 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		MakeEffectOn(id, spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.angles);
 		break;
 	case 0x10:
-		MakeStageLight_MAYBE(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
+		MakeUnusedObject(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
 		break;
 	case 0x11:
 		new CClothStageObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
@@ -533,7 +533,7 @@ static UINT SlotBitsKind3(UINT value) {
 // still plays, in which case it moves that one and returns its handle. The file index is volatile as a stand-in: the
 // original switches on it in eax and rereads it from the stack in the default block, where VC7 would otherwise keep it
 // in esi for the whole function.
-int PlayObjectSound(volatile UINT fileIndex, int variant_MAYBE, int offset, D3DVECTOR * position, int previous) {
+int PlayObjectSound(volatile UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous) {
 	UINT group;
 	UINT base;
 	switch (fileIndex) {
@@ -546,7 +546,7 @@ int PlayObjectSound(volatile UINT fileIndex, int variant_MAYBE, int offset, D3DV
 	case 1:
 	case 3:
 		group = 0x34;
-		switch (variant_MAYBE) {
+		switch (soundSet) {
 		case 0:
 			base = 0;
 			break;
@@ -689,7 +689,7 @@ void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
 		if ((bits & 0x2000000) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);
 		} else {
-			entry->CreateSharedWithSecondBuffer(g_pMGameGLInterface, file->device, nodes);
+			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
 		if (bits & 0x20000000) {
 			entry->drawMode = 4;
@@ -710,7 +710,7 @@ void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
 		if ((bits & 0x2000000) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);
 		} else {
-			entry->CreateSharedWithSecondBuffer(g_pMGameGLInterface, file->device, nodes);
+			entry->CreateSharedWithOutline(g_pMGameGLInterface, file->device, nodes);
 		}
 		if (bits & 0x20000000) {
 			entry->drawMode = 1;

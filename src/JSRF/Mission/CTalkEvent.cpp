@@ -175,14 +175,14 @@ extern const int g_talkSpeakers[6] = { 0, 1, 2, 3, 4, 5 };
 // camera matrices from the matrix argument.
 CTalkEvent::CTalkEvent(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT eventId, int mode, float * matrix, int * responses) :
 	CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CTalkEvent) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(CTalkEvent) - sizeof(CActBase));
 	this->eventId = eventId;
 	this->mappingIndex = getTalkEventMappingIndex(eventId);
 	this->startWait = 30;
 	this->endWait = 30;
 	this->responses = responses;
 	this->line = -1;
-	this->active_MAYBE = 1;
+	this->active = 1;
 	this->mode = mode;
 	if (mode >= 0) {
 		this->BuildCameraMatrices(matrix);
@@ -345,7 +345,7 @@ void CTalkEvent::BuildCameraMatrices(float * matrix) {
 	PopMatrix();
 	this->fpOffset = g_talkCameraSets[this->cameraSet].fpOffset;
 	this->positionOffset = g_talkCameraSets[this->cameraSet].positionOffset;
-	this->frameStart_MAYBE = 0;
+	this->frameStart = 0;
 }
 
 // Address: 0x0006D4C0
@@ -381,7 +381,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	camera->trackingCameraPos = position;
 	camera->pos = position;
 	*(D3DVECTOR *)camera->cameraPosition = position;
-	*(D3DVECTOR *)camera->savedCameraPosition_MAYBE = position;
+	*(D3DVECTOR *)camera->lastCameraPosition = position;
 	position.y = 0.0f;
 	position.x = this->fpOffset.x;
 	if (this->mode <= 1 || this->mode >= 3) {
@@ -393,7 +393,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	camera->fpCameraPos = position;
 	camera->target = position;
 	*(D3DVECTOR *)camera->cameraTarget = position;
-	*(D3DVECTOR *)camera->savedCameraTarget_MAYBE = position;
+	*(D3DVECTOR *)camera->lastCameraTarget = position;
 	PopMatrix();
 	switch (this->roll) {
 	case 1:
@@ -413,7 +413,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	camera->finalRoll = angle;
 	camera->roll = angle;
 	camera->cameraRoll = angle;
-	camera->savedCameraRoll_MAYBE = angle;
+	camera->lastCameraRoll = angle;
 	this->frame += 1.0f;
 	float last = (float)this->anims[k]->frameCount - 1.0f;
 	if (this->frame > last) {
@@ -421,7 +421,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	}
 	camera->finalFov = block.fov;
 	camera->cameraFov = block.fov;
-	camera->savedCameraFov_MAYBE = block.fov;
+	camera->lastCameraFov = block.fov;
 }
 
 // Address: 0x0006D770

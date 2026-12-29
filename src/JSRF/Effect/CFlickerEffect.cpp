@@ -28,7 +28,7 @@ CFlickerEffect::CFlickerEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->fade = 1.0f;
 	this->index = 0;
 	this->angle = 0;
-	g_flickerSphere.bounds.w = this->model1->secondMesh->sphere.w;
+	g_flickerSphere.bounds.w = this->model1->wholeMesh->sphere.w;
 	this->query.collider = g_collisionManager.createColliderSphere(&g_flickerSphere);
 	this->query.mask1 = 0x40;
 	this->query.mask2 = 1;

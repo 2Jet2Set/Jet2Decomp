@@ -25,8 +25,8 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 	switch (this->state) {
 	case 3:
 		if (this->page != 12) {
-			if (!g_inputs[g_activeController_MAYBE].connected) {
-				showReconnectNMessage(g_activeController_MAYBE);
+			if (!g_inputs[g_activeController].connected) {
+				showReconnectNMessage(g_activeController);
 				this->state = 5;
 				return;
 			}
@@ -46,7 +46,7 @@ void CRoboyMenuFull::Exec0CoveredPause() {
 		}
 		break;
 	case 7:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			float fade[2]; // frames, rate
 			fade[0] = 12.f;
 			fade[1] = 1 / fade[0];

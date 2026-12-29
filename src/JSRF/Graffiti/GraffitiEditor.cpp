@@ -500,7 +500,7 @@ char * tagNames_en[140] = {
 };
 
 // Address: 0x002273A0
-DWORD g_saveBlockSizes_MAYBE[6] = {
+DWORD g_tagTextureWidths[6] = {
 	0x80, 0x80, 0x200, 0x200, 0x400, 0
 };
 
@@ -514,7 +514,7 @@ int g_defaultTags[4][5] = {
 };
 
 // Address: 0x00227408
-char * g_saveFileName_MAYBE = "\\save.dat";
+char * g_editorSaveFileName = "\\save.dat";
 
 // Address: 0x0022740C
 DWORD g_tagBufferSizes[5] = {

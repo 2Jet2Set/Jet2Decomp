@@ -23,7 +23,7 @@ struct BankSound {
 extern BankSound g_voiceLineSounds[];
 BOOL StopSoundOfBank(UINT id, UINT index);
 
-int __cdecl playSound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position);
+int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position);
 
 // One queued voice line: its index in g_voiceLineSounds and the place it is played at
 struct VoiceLine {
@@ -32,7 +32,7 @@ struct VoiceLine {
 };
 
 struct CVoiceQueue : CActBase {
-	UINT          reserved_MAYBE;
+	UINT          unused_0x44;
 	UINT          played;      // 0x48, the queue has been played
 	UINT          count;       // 0x4C, entries used (at most 32)
 	VoiceLine lines[32];   // 0x50

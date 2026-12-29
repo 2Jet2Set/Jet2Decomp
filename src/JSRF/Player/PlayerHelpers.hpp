@@ -12,10 +12,10 @@ The class CPlayerHolder is declared in CPlayerHolder.hpp (its file keeps the add
 #include "../Mission/RacePathManager.hpp" // CSysRacePathManager, TrianglePlane, g_talkRegistry
 #include "../Mission/TalkCharLive.hpp" // TalkCharLive, TalkCharRecord, MatrixAngles
 #include "../Mission/CTalkEvent.hpp" // CTalkEvent, PlayerCamera
-#include "../Mission/CMission.hpp" // SomePerPlayerObjMember
+#include "../Mission/CMission.hpp" // PlayerStart
 #include "../Stage/CSysTagManager.hpp" // CSysTagManager, TagData, CEffectManager
 #include "../Hud/Timer.hpp" // PortalMember
-#include "PlayerEffects.hpp" // CPlayerEffects, CWindEffect, CSkateRibbon, CSkateRibbonAlt_MAYBE
+#include "PlayerEffects.hpp" // CPlayerEffects, CWindEffect, CSkateRibbon, CWallrideRibbon
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
 
@@ -93,14 +93,14 @@ struct ModelNode {
 void __cdecl SetWindowParts(UINT ActID, UINT parts, int show);
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation);
 
-// Action class with vtable 0x001CD048 (made by CPlayer::spray_MAYBE): counts
+// Action class with vtable 0x001CD048 (made by CPlayer::Spray): counts
 // down from 60 frames, then copies two values into a tag of g_lpTagManager
 // and deletes itself
 struct SprayTagTimer : CActBase {
 	int   framesLeft;
 	UINT  tagId;
-	DWORD backTagState2_MAYBE; // copied to +0xAC of the tag
-	DWORD tagValue_MAYBE; // copied to +0xB0 of the tag
+	DWORD delayedFrontTagState; // copied to +0xAC of the tag
+	DWORD delayedBackTagState; // copied to +0xB0 of the tag
 
 	SprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values);
 	virtual ~SprayTagTimer();
@@ -122,16 +122,16 @@ struct PlayerRibbonParam {
 	int       maxPoints; // 30 for the player's effects
 	int       colour;   // 0x14, -1
 	void *    texFile;  // 0x18, the texture file
-	float     alphaStart;
-	float     acrossFirst_MAYBE;
-	float     alphaEnd;
-	float     acrossSecond_MAYBE;
+	float     alongStart;
+	float     acrossFirst;
+	float     alongEnd;
+	float     acrossSecond;
 };
 void MakeRibbon(CActBase * lpParent, eACTID ActID, struct TrailParam * param);
 
 // Actions CPlayer::CPlayer makes for the player; the classes are named
 // after their vtables, the sizes are those of the operator new calls;
-// CPlayerEffects, CWindEffect, CSkateRibbon and CSkateRibbonAlt_MAYBE are declared in
+// CPlayerEffects, CWindEffect, CSkateRibbon and CWallrideRibbon are declared in
 // PlayerEffects.hpp
 struct PointDrawAction : CActBase {
 	int point; // 0x44, a point of CPointRegistry
@@ -159,7 +159,7 @@ extern MovementStateFunc g_movementStateFuncs1[27];
 // g_movementStateFuncs1)
 extern MovementStateFunc g_movementStateFuncs2[28];
 // Bone indices of the three positions CPlayer::Exec1Default keeps (0x0020D918)
-extern UINT g_exec1BoneIndices[3];
+extern UINT g_holdBoneIndices[3];
 
 // Overlay helpers (cdecl)
 void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int on);
@@ -183,14 +183,14 @@ struct PlayerModel : Progress {
 // A bone of a part (0x20 bytes, eight from 0x50 in the part)
 struct PlayerPartBone {
 	float position[3];
-	float radius_MAYBE;
+	float radius;
 	UINT  node;
 	BOOL  enabled;
 	BYTE  pad_0x18[8];
 };
 
 // One of the ten parts in the current player file (0x250 bytes): the settings
-// attachCurrentPlayerFiles_MAYBE copies into the part's CClothGrid_MAYBE, and
+// LoadCharacterFiles copies into the part's CClothGrid, and
 // the bones of its collision spheres
 struct PlayerPart {
 	float gravity;

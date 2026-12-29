@@ -41,13 +41,13 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0xD4 = 0;
 	this->rowFrame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, this->row + 0xE);
 	if (this->rowFrame != NULL) {
 		this->rowFrame->flags &= ~1;
 		this->rowFrame->flags &= ~8;
 	}
-	this->portrait = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, someCharIdMapping[this->character] + 0x1D);
+	this->portrait = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, g_playerCharIds[this->character] + 0x1D);
 	if (this->portrait != NULL) {
 		this->portrait->flags &= ~1;
 		this->portrait->flags &= ~8;

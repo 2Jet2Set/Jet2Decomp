@@ -8,7 +8,7 @@
 #include "cri_adxb.h"
 
 
-extern void AdxbExecOneSpsd(ADXB_OBJ *b);
+extern void ADXB_ExecOneSpsd(ADXB_OBJ *b);
 extern Sint32 ADXPD_GetStat(void *pd);
 extern int memcmp(const void *, const void *, unsigned int);
 
@@ -21,16 +21,16 @@ extern int memcmp(const void *, const void *, unsigned int);
 Sint32 ADX_DecodeInfoWav(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint8 *bps, Sint8 *bsize, Sint8 *nch, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *smplblk, Sint16 *enc)
 {
 	// Address: 0x0022DF98
-	// Symbol: ?riffFmtTag@?1??ADX_DecodeInfoWav@@9@9
-	static char *riffFmtTag = "fmt ";
+	// Symbol: ?fmt_id@?1??ADX_DecodeInfoWav@@9@9
+	static char *fmt_id = "fmt ";
 	// Address: 0x0022DF9C
-	// Symbol: ?riffDataTag@?1??ADX_DecodeInfoWav@@9@9
-	static char *riffDataTag = "data";
+	// Symbol: ?data_id@?1??ADX_DecodeInfoWav@@9@9
+	static char *data_id = "data";
 	Uint8 *f;
 	Sint32 dsize;
 	Sint32 i;
 	for (i = 0; i < siz; i++) {
-		if (memcmp(buf + i, riffFmtTag, 4) == 0)
+		if (memcmp(buf + i, fmt_id, 4) == 0)
 			break;
 	}
 	if (i == siz)
@@ -41,7 +41,7 @@ Sint32 ADX_DecodeInfoWav(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, S
 	if (*(Sint16 *)f > 1)
 		return -1;
 	for (i = 0; i < siz; i++) {
-		if (memcmp(buf + i, riffDataTag, 4) == 0)
+		if (memcmp(buf + i, data_id, 4) == 0)
 			break;
 	}
 	if (i == siz)
@@ -82,7 +82,7 @@ Sint32 ADX_DecodeInfoWav(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, S
 Sint32 ADXB_DecodeHeaderWav(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
 	Sint16 dataofst;
-	b->hdrset_MAYBE = 1;
+	b->hdrset = 1;
 	if (ADX_DecodeInfoWav(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, &b->enc) < 0)
 		return 0;
 	b->dec.nch = b->nch;
@@ -92,27 +92,27 @@ Sint32 ADXB_DecodeHeaderWav(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	b->dec.buf = (Sint16 *)b->pcmbuf;
 	b->dec.end = b->pcmhalf;
 	b->dec.stride = b->pcmstride;
-	b->idly1_MAYBE = 0;
-	b->idly0_MAYBE = 0;
-	b->hdr1a_MAYBE = 0;
+	b->idly1 = 0;
+	b->idly0 = 0;
+	b->lptype = 0;
 	b->numloop = 0;
 	b->lpendofst = 0;
 	b->lpendpos = 0;
 	b->lpstartofst = 0;
 	b->lpstartpos = 0;
 	b->lpinsnsmpl = 0;
-	b->dly0_MAYBE = 0;
-	b->dly1_MAYBE = 0;
+	b->dly0 = 0;
+	b->dly1 = 0;
 	b->wrofst = 0;
 	b->wrtotal = 0;
-	b->cntPtr_MAYBE = &b->cnt_MAYBE;
+	b->pcnt = &b->cnt;
 	b->format = 1;
-	*b->cntPtr_MAYBE = 0;
+	*b->pcnt = 0;
 	return dataofst;
 }
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's adx_bwav.obj). The live copy of its body is
-// ADXB_ExecOneSpsd's (AdxbExecOneSpsd), which the linker folded it into.
+// ADXB_ExecOneSpsd's (ADXB_ExecOneSpsd), which the linker folded it into.
 void ADXB_ExecOneWav16(ADXB_OBJ *b)
 {
 	Sint16 *src = (Sint16 *)b->dec.src;
@@ -252,5 +252,5 @@ void ADXB_ExecOneWav(ADXB_OBJ *b)
 	else if (b->enc == 1)
 		ADXB_ExecOneWav8(b);
 	else if (b->enc == 0)
-		AdxbExecOneSpsd(b);
+		ADXB_ExecOneSpsd(b);
 }

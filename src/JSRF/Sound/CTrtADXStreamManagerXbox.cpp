@@ -15,7 +15,7 @@ extern char ** charNames[5];
 // Status: matching
 // The work areas by CRI's formula, all stereo streams at 44.1 kHz: the music's sized for 16 streams, the others for 4.
 CTrtADXStreamManagerXbox::CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CTrtADXStreamManagerXbox) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(CTrtADXStreamManagerXbox) - sizeof(CActBase));
 	this->handles[0] = ADXT_Create(2, this->workAreas[0] = (char *)operator new(ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100)), ADXT_CALC_WORK(2, ADXT_PLY_STM, 16, 44100));
 	for (int i = 1; i < 4; i++) {
 		this->handles[i] = ADXT_Create(2, this->workAreas[i] = (char *)operator new(ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100)), ADXT_CALC_WORK(2, ADXT_PLY_STM, 4, 44100));
@@ -26,7 +26,7 @@ CTrtADXStreamManagerXbox::CTrtADXStreamManagerXbox(CActBase * lpParent, eACTID A
 	ADXT_SetAutoRcvr(this->handles[3], 2);
 	this->currentSongId = -1;
 	this->effectId = -1;
-	this->sameSongAllowed_MAYBE = 1;
+	this->sameSongAllowed = 1;
 	this->errorCode = 0;
 }
 
@@ -82,19 +82,19 @@ void CTrtADXStreamManagerXbox::UpdateSongFlag(int number) {
 		int song = mgr->currentSongId;
 		if (song != -1 && song != 0 && song != 0x14 && song != 0x15 && (song < 0x1E || song >= 0x3C)
 			&& number >= 0x1E && number < 0x3C) {
-			mgr->altSongFlag_MAYBE ^= 1;
+			mgr->altSongFlag ^= 1;
 		}
 		if (number == 0x1A) {
-			mgr->altSongFlag_MAYBE ^= 1;
+			mgr->altSongFlag ^= 1;
 		}
 		if (song == 0x43 && number >= 0x1E && number < 0x3C) {
-			mgr->altSongFlag_MAYBE = 1;
+			mgr->altSongFlag = 1;
 		}
 		if (number >= 0x14 && number <= 0x15) {
-			mgr->altSongFlag_MAYBE = 0;
+			mgr->altSongFlag = 0;
 		}
 		if (number == 0) {
-			mgr->altSongFlag_MAYBE = 0;
+			mgr->altSongFlag = 0;
 		}
 	}
 }
@@ -297,8 +297,8 @@ char * CTrtADXStreamManagerXbox::getVoiceLinePath(int mappingIndex) {
 // Address: 0x001165C0
 // Status: matching
 int ShutdownAdx() {
-	AdxxbShutdownThread();
-	FinishAdxDevices();
+	ADXT_Finish();
+	ADXXB_ShutdownDvdFs();
 	return 0;
 }
 
@@ -658,12 +658,12 @@ void CTrtADXStreamManagerXbox::Exec0Default() {
 	this->UpdateStreamStates();
 	this->StepMusicFades();
 	this->SetVolumes();
-	if (this->musicDucked_MAYBE != 0 && this->jingleState == 0) {
+	if (this->musicDucked != 0 && this->jingleState == 0) {
 		this->fadeEnd = 0;
 		this->fadeTarget[0] = 1.0f;
 		this->fadeStep[0] = (1.0f / 30.0f);
 		this->streamFading[0] = 1;
-		this->musicDucked_MAYBE = 0;
+		this->musicDucked = 0;
 	}
 	for (int i = 0; i < 4; i++) {
 		Sint32 err = ADXT_GetErrCode(this->handles[i]);
@@ -686,10 +686,10 @@ HRESULT StartADX() {
 		if (hr >= 0) {
 			hr = IDirectSound_SetCooperativeLevel(b, NULL, 2);
 			if (hr >= 0) {
-				initAdxDevices(NULL);
+				ADXXB_SetupDvdFs(NULL);
 				ADXXB_SetupSound(b);
-				ADXM_SetupThrd_MAYBE(0);
-				AdxxbSetupThrd();
+				ADXM_SetupThrd(0);
+				ADXT_Init();
 				if (b != NULL) {
 					IDirectSound_Release(b);
 					b = NULL;
@@ -717,15 +717,15 @@ void setMusic(int id, UINT mode) {
 			return;
 		}
 		if (id < 100) {
-			mgr->sameSongAllowed_MAYBE = 0;
+			mgr->sameSongAllowed = 0;
 		}
-		if (mgr->sameSongAllowed_MAYBE == 0 && id == mgr->currentSongId) {
+		if (mgr->sameSongAllowed == 0 && id == mgr->currentSongId) {
 			return;
 		}
 		mgr->UpdateSongFlag(id);
 		int song = id;
 		if (id >= 100) {
-			if (mgr->altSongFlag_MAYBE != 0) {
+			if (mgr->altSongFlag != 0) {
 				song = g_stageSongs[id - 100].alternative;
 			} else {
 				song = g_stageSongs[id - 100].normal;
@@ -733,11 +733,11 @@ void setMusic(int id, UINT mode) {
 			if (song < 0) {
 				song = g_stageSongs[id - 100].normal;
 			}
-			if (mgr->sameSongAllowed_MAYBE == 0 && song == mgr->currentSongId) {
+			if (mgr->sameSongAllowed == 0 && song == mgr->currentSongId) {
 				return;
 			}
-			mgr->stageSong_MAYBE = 1;
-			mgr->sameSongAllowed_MAYBE = 0;
+			mgr->stageSongPicked = 1;
+			mgr->sameSongAllowed = 0;
 		} else if (id >= 0x50) {
 			int choice = id - 0x50;
 			UINT count = g_randomSongChoices[choice].count;
@@ -813,7 +813,7 @@ void StartJingle(int id, UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		if (id == 0xB) {
-			mgr->altSongFlag_MAYBE = 0;
+			mgr->altSongFlag = 0;
 		}
 		mgr->jingleState = 1;
 		mgr->streamState[1] = 1;
@@ -828,7 +828,7 @@ void StartJingle(int id, UINT frames) {
 			ADXT_StartFname(mgr->handles[1], musicMapping[index].path);
 		}
 		do {
-			mgr->musicDucked_MAYBE = 1;
+			mgr->musicDucked = 1;
 			mgr->fadeEnd = 0;
 			mgr->fadeTarget[0] = 0.0f;
 			mgr->fadeStep[0] = 1.0f / (float)frames;
@@ -1656,7 +1656,7 @@ const FileMapping soundEffectMapping[17] = {
 // Address: 0x002588E0
 // Layout: stand-in (16 bytes of the original's .bss that no code reads, between ResultGlyph's viewports and
 // the path buffer; whose they are is not known)
-DWORD g_adxSpareWords_MAYBE[4] = { 0 };
+DWORD g_unusedAdxWords[4] = { 0 };
 
 // Address: 0x002588F0
 char g_voiceLinePathBuf[260] = { 0 };

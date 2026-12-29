@@ -40,11 +40,11 @@ struct SparkRecord {
 // One object of CSparks (0x1D0 bytes)
 struct Spark {
 	UINT                  flags;          // 0x00
-	int                   frames_MAYBE;       // frames in state 3
+	int                   fallFrames;         // frames in state 3
 	int                   state;          // 0x08
 	int                   regionVisible;       // seen by the draw list
-	int                   drawn_MAYBE;
-	int                   inView_MAYBE;
+	int                   drawn;
+	int                   inView;
 	StageObjectPlacement placement;      // 0x18
 	SparkRecord         data;           // 0x40
 	int                   regionHandle;       // handle from CStageRegions::FindRegion
@@ -54,11 +54,11 @@ struct Spark {
 	int                   angles[3];      // 0x88
 	float                 scale[3];       // 0x94
 	D3DVECTOR             previous;       // 0xA0
-	D3DVECTOR             sphereCenter_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;       // 0xB8
-	float                 hitSpeed_MAYBE;
-	int                   tiltsLeft_MAYBE;
-	int                   spinAngle_MAYBE;
+	float                 hitSpeed;
+	int                   tiltsLeft;
+	int                   spinAngle;
 	float                 spinSpeed;
 	int                   trailEffectHandle;       // tag of the effect in CEffectManager, -1 for none
 	D3DVECTOR             trailNormal;

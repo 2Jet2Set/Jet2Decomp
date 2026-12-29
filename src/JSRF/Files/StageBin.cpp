@@ -243,7 +243,7 @@ void StageBin::DrawSorted() {
 				g_lighting = this->models[draw->object->model].lighting;
 				g_pMGameGLInterface->setLighting(this->models[draw->object->model].lighting);
 			}
-			this->models[draw->object->model].progress->stage1AlphaOffset = draw->object->modelValue_MAYBE;
+			this->models[draw->object->model].progress->stage1AlphaOffset = draw->object->stage1AlphaOffset;
 			this->models[draw->object->model].progress->Draw(0, 0);
 		}
 		PopMatrix();
@@ -299,10 +299,10 @@ void CStageRegions::UpdateVisibleRegions(D3DVECTOR * position) {
 		return;
 	}
 	for (UINT i = 0; i < this->visuals->count; i++) {
-		if (someVecsDirectionCheck(position, ((StageVisual *)this->visuals->regions.p)[i].bounds)) {
+		if (IsInVolume(position, ((StageVisual *)this->visuals->regions.p)[i].bounds)) {
 			UINT j;
 			for (j = 0; j < ((StageVisual *)this->visuals->regions.p)[i].subCount; j++) {
-				if (someVecsDirectionCheck(position, ((StageSubRegion *)((StageVisual *)this->visuals->regions.p)[i].subs.p)[j].bounds)) {
+				if (IsInVolume(position, ((StageSubRegion *)((StageVisual *)this->visuals->regions.p)[i].subs.p)[j].bounds)) {
 					break;
 				}
 			}
@@ -328,9 +328,9 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 	if (this->visuals != NULL) {
 		UINT j;
 		if (hint >= 0 && hint < (int)this->visuals->count &&
-		    someVecsDirectionCheck(position, REGIONS(this->visuals)[hint].bounds)) {
+		    IsInVolume(position, REGIONS(this->visuals)[hint].bounds)) {
 			for (j = 0; j < REGIONS(this->visuals)[hint].subCount; j++) {
-				if (someVecsDirectionCheck(position, ((StageSubRegion *)REGIONS(this->visuals)[hint].subs.p)[j].bounds)) {
+				if (IsInVolume(position, ((StageSubRegion *)REGIONS(this->visuals)[hint].subs.p)[j].bounds)) {
 					break;
 				}
 			}
@@ -339,9 +339,9 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 			}
 		}
 		for (UINT i = 0; i < this->visuals->count; i++) {
-			if (someVecsDirectionCheck(position, REGIONS(this->visuals)[i].bounds)) {
+			if (IsInVolume(position, REGIONS(this->visuals)[i].bounds)) {
 				for (j = 0; j < REGIONS(this->visuals)[i].subCount; j++) {
-					if (someVecsDirectionCheck(position, ((StageSubRegion *)REGIONS(this->visuals)[i].subs.p)[j].bounds)) {
+					if (IsInVolume(position, ((StageSubRegion *)REGIONS(this->visuals)[i].subs.p)[j].bounds)) {
 						break;
 					}
 				}
@@ -436,8 +436,8 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	}
 	UINT i;
 	float colour[4];
-	out->specular1_MAYBE = REGIONS(this->visuals)[region].specular1_MAYBE;
-	out->specular2_MAYBE = REGIONS(this->visuals)[region].specular2_MAYBE;
+	out->shadowSpecular1 = REGIONS(this->visuals)[region].shadowSpecular1;
+	out->shadowSpecular2 = REGIONS(this->visuals)[region].shadowSpecular2;
 	colour[0] = ((REGIONS(this->visuals)[region].colour >> 24) & 0xFF) * (1.0f / 255.0f);
 	colour[1] = ((REGIONS(this->visuals)[region].colour >> 16) & 0xFF) * (1.0f / 255.0f);
 	colour[2] = ((REGIONS(this->visuals)[region].colour >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -461,7 +461,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			break;
 		}
 	}
-	out->diffuseVertexData1 = PackColour(colour);
+	out->shadowColour1 = PackColour(colour);
 	colour[0] = ((REGIONS(this->visuals)[region].colour2 >> 24) & 0xFF) * (1.0f / 255.0f);
 	colour[1] = ((REGIONS(this->visuals)[region].colour2 >> 16) & 0xFF) * (1.0f / 255.0f);
 	colour[2] = ((REGIONS(this->visuals)[region].colour2 >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -485,7 +485,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			break;
 		}
 	}
-	out->diffuseVertexData2 = PackColour(colour);
+	out->shadowColour2 = PackColour(colour);
 	out->lightDirection2.x = REGIONS(this->visuals)[region].direction.x;
 	out->lightDirection2.y = REGIONS(this->visuals)[region].direction.y;
 	out->lightDirection2.z = REGIONS(this->visuals)[region].direction.z;
@@ -510,7 +510,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	out->lightDirection1.x = REGIONS(this->visuals)[region].direction2.x;
 	out->lightDirection1.y = REGIONS(this->visuals)[region].direction2.y;
 	out->lightDirection1.z = REGIONS(this->visuals)[region].direction2.z;
-	out->regionValue_MAYBE = REGIONS(this->visuals)[region].value;
+	out->regionValue = REGIONS(this->visuals)[region].value;
 	float light[3];
 	float ambient[3];
 	light[0] = ((REGIONS(this->visuals)[region].lightColour >> 16) & 0xFF) * (1.0f / 255.0f);
@@ -526,7 +526,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			out->lightDirection1.x = zone->direction.x;
 			out->lightDirection1.y = zone->direction.y;
 			out->lightDirection1.z = zone->direction.z;
-			out->regionValue_MAYBE = zone->value;
+			out->regionValue = zone->value;
 			light[0] = zone->colour[0];
 			light[1] = zone->colour[1];
 			light[2] = zone->colour[2];
@@ -541,7 +541,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			out->lightDirection1.y = (zone->direction2.y - zone->direction.y) * t + zone->direction.y;
 			out->lightDirection1.z = (zone->direction2.z - zone->direction.z) * t + zone->direction.z;
 			vNormalized(&out->lightDirection1, &out->lightDirection1);
-			out->regionValue_MAYBE = (zone->value2 - zone->value) * t + zone->value;
+			out->regionValue = (zone->value2 - zone->value) * t + zone->value;
 			light[0] = (zone->colour2[0] - zone->colour[0]) * t + zone->colour[0];
 			light[1] = (zone->colour2[1] - zone->colour[1]) * t + zone->colour[1];
 			light[2] = (zone->colour2[2] - zone->colour[2]) * t + zone->colour[2];
@@ -564,7 +564,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	g_pMGameGLInterface->SetFogTable(out->fog[1], out->fog[2], out->fogDensity);
 	out->key100Index = REGIONS(this->visuals)[region].key100Index;
 	out->key101Index = REGIONS(this->visuals)[region].key101Index;
-	out->missionValue_MAYBE = REGIONS(this->visuals)[region].missionValue_MAYBE;
+	out->animGroup = REGIONS(this->visuals)[region].animGroup;
 }
 
 // Address: 0x0006AE30
@@ -688,7 +688,7 @@ float g_textureAnimIncrements[5] = { 0.005f, 0.05f, 0.1f, 0.25f, 0.5f };
 // Address: 0x0020C650
 LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, 0x80000000, 0, 0x80000000, 0, 0, { 0, 0, 0 }, 0.0f, 0, 0, 0 };
 
-extern DWORD g_keyIds_MAYBE[26];
+extern DWORD g_keyIds[26];
 
 // Address: 0x0006B270
 // Status: matching

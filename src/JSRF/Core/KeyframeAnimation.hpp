@@ -69,12 +69,12 @@ struct CameraKeyValue {
 struct CameraPath {
 	CameraKeyVector * position;      // 0x00
 	CameraKeyVector * direction;     // 0x04
-	CameraKeyValue  * angleA_MAYBE;      // 0x08
-	CameraKeyValue  * angleB_MAYBE;      // 0x0C
+	CameraKeyValue  * roll;              // 0x08
+	CameraKeyValue  * fov;               // 0x0C
 	UINT                  positionCount; // 0x10
 	UINT                  directionCount; // 0x14
-	UINT                  angleACount_MAYBE; // 0x18
-	UINT                  angleBCount_MAYBE; // 0x1C
+	UINT                  rollCount;         // 0x18
+	UINT                  fovCount;          // 0x1C
 };
 
 // A camera animation (a miscellaneous file of the stage)

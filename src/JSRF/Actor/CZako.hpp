@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CZako.hpp
 Declarations for the object at 0x000F46B0 (see CZako.cpp): the mission
-object CZako (vtable 0x001CF0E0, 0x3CC bytes), one of a flock that the
+object CZako (vtable 0x001CF0E0, 0x3CC bytes), one of a squad that the
 factory 0x000F4A50 makes for a mission object, derived from CPathEnemy.
 */
 
@@ -16,7 +16,7 @@ struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
 struct CZako : CPathEnemy {
-	CZako(CFlock * lpParent, eACTID ActID, eACTFLAG Flags);   // 0x000F4820
+	CZako(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags); // 0x000F4820
 	virtual ~CZako();                                       // 0x000F4A30, scalar deleting destructor 0x000F4C60
 };
 
@@ -24,6 +24,6 @@ struct CZako : CPathEnemy {
 int __cdecl PlayZakoSound(int event, D3DVECTOR * position);
 
 // Makes the flock of a mission object
-void MakeZako(CFlock * owner);
+void MakeZako(CMissionObject * owner);
 
 #endif

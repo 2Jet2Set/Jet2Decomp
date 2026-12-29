@@ -65,14 +65,14 @@ CEffectModel::CEffectModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->animations[0] = NULL;
 	this->animations[1] = NULL;
 	this->type = 0;
-	this->drawFlags_MAYBE = 0;
+	this->drawFlags = 0;
 	this->done = (int *)done;
 	if (done != NULL) {
 		*this->done = 0;
 	}
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
 	this->counter = 0;
 	this->alpha = 0.0f;
@@ -155,10 +155,10 @@ void CEffectModel::Exec0Default() {
 			this->scale = 1.4f;
 			break;
 		}
-		this->drawFlags_MAYBE |= 0x40000000;
+		this->drawFlags |= 0x40000000;
 	}
 	(this->*g_effectUpdateFunctions[this->type])();
-	if (this->drawFlags_MAYBE & 0x20000000) {
+	if (this->drawFlags & 0x20000000) {
 		this->alpha2 -= 0.05f;
 		if (this->alpha2 < 0.0f) {
 			this->alpha2 = 0.0f;
@@ -167,7 +167,7 @@ void CEffectModel::Exec0Default() {
 		if (this->alpha < 0.0f) {
 			this->alpha = 0.0f;
 		}
-	} else if ((this->drawFlags_MAYBE & 0x10000000) && this->state != 6) {
+	} else if ((this->drawFlags & 0x10000000) && this->state != 6) {
 		this->alpha2 += 0.05f;
 		if (this->alpha2 > 1.0f) {
 			this->alpha2 = 1.0f;
@@ -175,7 +175,7 @@ void CEffectModel::Exec0Default() {
 		this->alpha += 0.05f;
 		if (this->alpha > 1.0f) {
 			this->alpha = 1.0f;
-			this->drawFlags_MAYBE &= ~0x10000000;
+			this->drawFlags &= ~0x10000000;
 		}
 	}
 }
@@ -193,7 +193,7 @@ void CEffectModel::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		if (this->kind == 0x2C) {
-			LightSettings light = *g_lightStack.ptrIntoArray1;
+			LightSettings light = *g_lightStack.currentPart;
 			light.lightDirection1.x = 0.0f;
 			light.lightDirection1.y = 0.0f;
 			light.lightDirection1.z = 1.0f;
@@ -236,12 +236,12 @@ int CEffectModel::SetState(int state) {
 
 // Address: 0x000FC4D0
 // Status: matching
-// Sets or clears bits of drawFlags_MAYBE.
+// Sets or clears bits of drawFlags.
 void CEffectModel::SetFlagBits(UINT mask, BOOL on) {
 	if (on) {
-		this->drawFlags_MAYBE |= mask;
+		this->drawFlags |= mask;
 	} else {
-		this->drawFlags_MAYBE &= ~mask;
+		this->drawFlags &= ~mask;
 	}
 }
 
@@ -329,7 +329,7 @@ void CEffectModel::UpdateType0() {
 		this->counter = 0;
 		this->alpha = 0.0f;
 		this->alpha2 = 0.0f;
-		this->pulseStep_MAYBE = -1.0f;
+		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
 		if (this->model7C != NULL) {
 			this->state = 1;
@@ -395,14 +395,14 @@ void CEffectModel::UpdateType0() {
 			}
 		}
 		if (this->flags & 0x40000000) {
-			this->alpha += this->pulseStep_MAYBE * (1.0f / 30.0f);
-			this->alpha2 += this->pulseStep_MAYBE * (1.0f / 30.0f);
-			if (this->pulseStep_MAYBE < 0.0f) {
+			this->alpha += this->pulseStep * (1.0f / 30.0f);
+			this->alpha2 += this->pulseStep * (1.0f / 30.0f);
+			if (this->pulseStep < 0.0f) {
 				if (this->alpha <= 0.0f) {
-					this->pulseStep_MAYBE = this->pulseStep_MAYBE * -1.0f;
+					this->pulseStep = this->pulseStep * -1.0f;
 				}
 			} else if (this->alpha >= 1.0f) {
-				this->pulseStep_MAYBE = this->pulseStep_MAYBE * -1.0f;
+				this->pulseStep = this->pulseStep * -1.0f;
 			}
 		}
 		if (this->delay > 0) {
@@ -441,7 +441,7 @@ void CEffectModel::UpdateType1() {
 		this->counter = 0;
 		this->alpha = 0.0f;
 		this->alpha2 = 1.0f;
-		this->pulseStep_MAYBE = -1.0f;
+		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
 		this->state = 1;
 	case 1:
@@ -533,7 +533,7 @@ void CEffectModel::UpdateType2() {
 		this->alpha = 0.0f;
 		this->frame3 = 0.0f;
 		this->alpha2 = 0.0f;
-		this->pulseStep_MAYBE = -1.0f;
+		this->pulseStep = -1.0f;
 		this->frame = 0.0f;
 		if (this->kind == 9 || this->kind == 0x2C) {
 			this->counter = 0x2D;
@@ -637,7 +637,7 @@ void CEffectModel::UpdateType2() {
 // The draw of the types 0 and 1: the model 0x7C fading with the second alpha and the
 // model 0x60 with the first, both lit from the front.
 void CEffectModel::DrawType0Or1() {
-	LightSettings light = *g_lightStack.ptrIntoArray1;
+	LightSettings light = *g_lightStack.currentPart;
 	light.lightDirection1.x = 0.0f;
 	light.lightDirection1.y = 0.0f;
 	light.lightDirection1.z = 1.0f;
@@ -651,7 +651,7 @@ void CEffectModel::DrawType0Or1() {
 		if (this->alpha2 < 1.0f) {
 			this->model7C->SetPartColour((rint(this->alpha2 * 255.0f) << 24) | 0xFFFFFF);
 		}
-		if (this->drawFlags_MAYBE & 0x40000000) {
+		if (this->drawFlags & 0x40000000) {
 			SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 			SetTranslateTransformedCoord(this->model7C->meshes->nodeMatrix.m);
 			SetTranslateTransformedCoord(&this->model7C->meshes->sphere.x);
@@ -668,7 +668,7 @@ void CEffectModel::DrawType0Or1() {
 		if (this->alpha < 1.0f) {
 			this->models[0]->alphaOverride = this->alpha;
 		}
-		if (this->drawFlags_MAYBE & 0x40000000) {
+		if (this->drawFlags & 0x40000000) {
 			SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 			SetTranslateTransformedCoord(this->models[0]->meshes->nodeMatrix.m);
 			SetTranslateTransformedCoord(&this->models[0]->meshes->sphere.x);
@@ -698,7 +698,7 @@ void CEffectModel::DrawType2() {
 			this->model7C->SetPartColour((rint(this->alpha2 * 255.0f) << 24) | 0xFFFFFF);
 		}
 		PushMatrix();
-		if (this->drawFlags_MAYBE & 0x40000000) {
+		if (this->drawFlags & 0x40000000) {
 			SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 		}
 		this->model7C->Draw(this->animation, this->frame);
@@ -712,7 +712,7 @@ void CEffectModel::DrawType2() {
 			this->models[2]->alphaOverride = this->alpha;
 		}
 		PushMatrix();
-		if (this->drawFlags_MAYBE & 0x40000000) {
+		if (this->drawFlags & 0x40000000) {
 			SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 		}
 		this->models[2]->Draw(0, 0);
@@ -728,7 +728,7 @@ void CEffectModel::DrawType2() {
 			}
 			PushMatrix();
 			TranslateZ(0.1f);
-			if (this->drawFlags_MAYBE & 0x40000000) {
+			if (this->drawFlags & 0x40000000) {
 				SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 			}
 			if (this->kind != 0x2C) {
@@ -754,7 +754,7 @@ void CEffectModel::DrawType2() {
 				this->models[0]->alphaOverride = this->alpha;
 			}
 			PushMatrix();
-			if (this->drawFlags_MAYBE & 0x40000000) {
+			if (this->drawFlags & 0x40000000) {
 				SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 				SetTranslateTransformedCoord(this->models[0]->meshes->nodeMatrix.m);
 				SetTranslateTransformedCoord(&this->models[0]->meshes->sphere.x);
@@ -779,7 +779,7 @@ void CEffectModel::DrawType2() {
 			this->models[1]->SetPartColour(-1);
 		}
 		PushMatrix();
-		if (this->drawFlags_MAYBE & 0x40000000) {
+		if (this->drawFlags & 0x40000000) {
 			SetTranslateTransformedCoord(&g_effectDrawOffsets[this->playerCursor + g_lpActMan->GetGlobal((eGLOBAL)12) * 4].x);
 		}
 		this->models[1]->Draw(0, 0);

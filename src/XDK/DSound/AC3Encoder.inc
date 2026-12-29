@@ -13,7 +13,7 @@ InputList	equ	$B42
 InputSteps	equ	$B43
 InputModifiers	equ	$B44
 OutputBuffer	equ	$B45
-OutputSize_MAYBE	equ	$B46
+OutputStep	equ	$B46
 OutputModifier	equ	$B47
 OutputOffset	equ	$B48
 Dialnorm	equ	$B49
@@ -22,8 +22,8 @@ Dynrng	equ	$B4B
 Compre	equ	$B4C
 Compr	equ	$B4D
 Dsurmod	equ	$B4E
-CarryOn_MAYBE	equ	$B4F
-CarryWord_MAYBE	equ	$B50
+CarryOn	equ	$B4F
+CarryWord	equ	$B50
 BsiBits	equ	$B51
 AudioBits	equ	$B52		; what the frame has for the blocks
 TrailerBits	equ	$B53		; auxdatae, crcrsv and crc2
@@ -32,7 +32,7 @@ PackPtr	equ	$B55
 PackWord	equ	$B56
 PackRoom	equ	$B57		; bits free in PackWord
 BlockWords	equ	$B58
-Crc1Ptr_MAYBE	equ	$B59
+Crc1PatchPtr	equ	$B59
 Crc	equ	$B5A
 SkipCount	equ	$B5B
 NumExps	equ	$B5C
@@ -40,10 +40,10 @@ Gainrng	equ	$B61
 Skiple	equ	$B66
 Skipl	equ	$B67
 BlockBits	equ	$B68		; six words, a block each
-AuxBits_MAYBE	equ	$B6E
+AuxBits	equ	$B6E
 Snroffste	equ	$B6F
-SideBytes_MAYBE	equ	$B70
-SideBits_MAYBE	equ	$B71
+CrcSkipBytes	equ	$B70
+SideBits	equ	$B71
 BapPtr	equ	$B72
 Csnroffst	equ	$B73
 Fsnroffst	equ	$B74
@@ -82,8 +82,8 @@ LfeExpGroups	equ	ExpGroups+5*31
 LfeFilter	equ	$800		; four sections
 BandwidthFilters	equ	$814	; three sections each, for bandwidths 7 to 9
 TransientFilter	equ	$8A2		; two sections
-TransientRatios_MAYBE	equ	$8AC
-TransientLevels_MAYBE	equ	$8AF
+TransientRatios	equ	$8AC
+AttackRatios	equ	$8AF
 Window	equ	$8B2		; 256 words
 LongCos	equ	$9B2		; the long transform's twiddles, 128 words each
 LongSin	equ	$A32
@@ -106,9 +106,9 @@ Group11	equ	$D10
 CrcTable	equ	$D12		; crc2's, 256 words
 CrcReverseTable	equ	$E12		; crc1 runs backwards from the five-eighths point
 GroupSizes	equ	$F12		; by exponent strategy
-GroupFactors_MAYBE	equ	$F16
+GroupReciprocals	equ	$F16
 Bndtab	equ	$F1A
-FrameSizes_MAYBE	equ	$F4C
+FrameSizes	equ	$F4C
 FftTwiddles	equ	$F52
 ChannelMap	equ	$F92		; six words by acmod: the input of each coded channel
 ChannelCounts	equ	$FC2		; full-bandwidth channels by acmod

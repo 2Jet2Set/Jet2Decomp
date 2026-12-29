@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Player/PlayerAirState.cpp
-CPlayer methods 0x00099AA0-0x0009B4C5: the air movement. jump_MAYBE starts a
-jump (jumpSub_MAYBE sets up the hop, the air trick, the wall jump and the
+CPlayer methods 0x00099AA0-0x0009B4C5: the air movement. Jump starts a
+jump (SetUpJump sets up the hop, the air trick, the wall jump and the
 rest from a mask of flags), UpdateAir runs it every frame, and the
 handlers around them react to the landing, to the contacts and to the
 */
@@ -12,10 +12,10 @@ handlers around them react to the landing, to the contacts and to the
 // Status: matching
 int CPlayer::ResolveLanding() {
 	if (IsOnHalfpipe()) {
-		this->speedForwards = this->someSpeed < 0.0f ? -this->someSpeed : this->someSpeed;
-		float speed = this->someSpeed < 0.0f ? -this->someSpeed : this->someSpeed;
+		this->speedForwards = this->verticalSpeed < 0.0f ? -this->verticalSpeed : this->verticalSpeed;
+		float speed = this->verticalSpeed < 0.0f ? -this->verticalSpeed : this->verticalSpeed;
 		PlayerParams * params = this->params;
-		speed = speed - params->railSpeedBase - params->boostRailSpeedScale;
+		speed = speed - params->halfpipeSpeedBase - params->boostHalfpipeSpeedScale;
 		if (speed < 0.0f) {
 			speed = 0.0f;
 		}
@@ -30,7 +30,7 @@ int CPlayer::ResolveLanding() {
 // Status: matching
 void CPlayer::UpdateHalfpipeSkateFrame() {
 	ChooseHalfpipeAction();
-	AddGroundStageQuery_MAYBE();
+	AddGroundStageQuery();
 	UpdateTalkTrigger(0);
 	QueueTagLookup();
 	PlaceBackTag();
@@ -44,27 +44,27 @@ void CPlayer::UpdateHalfpipeSkateState() {
 	int first;
 	int second;
 	TakePickups();
-	spray_MAYBE();
+	Spray();
 	FollowTagStamina();
 	FindPriorityContact(&first, &second);
 	int angle = 0;
 	switch (MoveStep(&angle, NULL)) {
 	case 2:
-		if (getInputMask_MAYBE() & 0x10) {
+		if (GetButtons() & 0x10) {
 			handplant();
 		} else {
 			grind(0);
 		}
 		break;
 	case 1:
-		if (getInputMask_MAYBE() & 0x10000) {
+		if (GetButtons() & 0x10000) {
 			if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
 				goto halfpipe;
 			}
-			jump_MAYBE(0);
+			Jump(0);
 		} else if (IsOnHalfpipe()) {
 			ContinueHalfpipeSkate();
-			this->halfpipeSkating_MAYBE = 0;
+			this->leavingHandplant = 0;
 		} else {
 			NextState(1);
 		}
@@ -74,7 +74,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 		halfpipe:
 			halfpipeAir();
 		} else {
-			jump_MAYBE(5);
+			Jump(5);
 		}
 		break;
 	}

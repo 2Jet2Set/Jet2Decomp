@@ -10,7 +10,7 @@ the number (0x0010E0C0).
 #ifndef CCANCOUNTER_HPP
 #define CCANCOUNTER_HPP
 
-#include "CTickGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
+#include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
 
 // Used by the window and the counters of its parts (cdecl, MissionWindowInterface)
@@ -32,7 +32,7 @@ struct CCanCounter : CActBase {
 	MenuVertex     vertices[4]; // 0x58, one digit
 	int                value;       // 0xB8, owner's GetPlayerWord(5): the cans
 	int                shown;       // 0xBC, value when the owner was last asked
-	int                startCans_MAYBE;
+	int                startCans;
 	UINT               up;          // 0xC4, cans gained at the last change
 	UINT               down;        // 0xC8, cans lost at the last change, in fives
 	int                pending;     // 0xCC, cans still to add one by one
@@ -59,7 +59,7 @@ struct CCanCounter : CActBase {
 	void Exec0UncoveredPause() { Exec0Default(); }
 
 	void PlayCanAnimation();
-	void UseCanPowerUp_overlaychild_MAYBE(int count);
+	void AddCans(int count);
 	void SetCanCount(UINT cans);
 };
 

@@ -56,7 +56,7 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 // Address: 0x000ACEF0
 // Status: matching
 // Moves the car along the track by its speed and counts two fade values up
-// (frontBlend always, rearBlend once the car is past blendStartDistance_MAYBE); bit 31 of the
+// (frontBlend always, rearBlend once the car is past blendStartDistance); bit 31 of the
 // flags is cleared when both have reached 1.
 void CTrackCar::MoveAlongTrack(CCarGroup * owner) {
 	owner->MoveAlongBlendedTrack(this);
@@ -71,7 +71,7 @@ void CTrackCar::MoveAlongTrack(CCarGroup * owner) {
 	this->distance = distance;
 	float fade = this->frontBlend + this->blendStep;
 	this->frontBlend = fade;
-	if (this->blendStartDistance_MAYBE < distance) {
+	if (this->blendStartDistance < distance) {
 		this->rearBlend = this->rearBlend + this->blendStep;
 	}
 	if (fade >= 1.0f && this->rearBlend >= 1.0f) {

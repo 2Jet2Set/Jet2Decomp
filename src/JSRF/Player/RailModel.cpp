@@ -37,7 +37,7 @@ CRailSlider::CRailSlider(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DV
 // Address: 0x000F3F70
 // Status: matching
 CRailSlider::~CRailSlider() {
-	StopSound(this->handle);
+	StopSound(this->sound);
 	if (this->body.collider != NULL) {
 		g_collisionManager.freeCollider(this->body.collider);
 	}
@@ -86,18 +86,18 @@ void CRailSlider::DrawListFreezeCam(unsigned phase) {
 // State 3: the body is done, a burst at the middle of the collider
 // Address: 0x000F40E0
 // Status: matching
-void CRailSlider::State3() {
-	MakeMissionObject(NULL, (D3DVECTOR *)&this->body.collider->parts[1], 1);
+void CRailSlider::Burst() {
+	MakeExplosion(NULL, (D3DVECTOR *)&this->body.collider->parts[1], 1);
 	this->state = 4;
 	this->counter = 0;
-	StopSound(this->handle);
+	StopSound(this->sound);
 	g_missionPlayer->RequestSound(0x30, 9, (D3DVECTOR *)&this->body.collider->parts[1]);
 }
 
 // State 4: gone after six calls
 // Address: 0x000F4140
 // Status: matching
-void CRailSlider::State4() {
+void CRailSlider::WaitForDelete() {
 	this->counter++;
 	if (this->counter > 5) {
 		this->SetDelete(this);

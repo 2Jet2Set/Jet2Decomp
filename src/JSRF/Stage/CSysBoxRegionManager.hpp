@@ -3,7 +3,7 @@ Types of the object 0x00066990-0x00066BAF: CSysBoxRegionManager (vtable
 0x001CB0F0, one slot; global g_BoxRegionManager at 0x001FB8CC). The list of
 box regions that the mission commands make (CMission) and the list of members
 (one per CPlayer) that are tested against them every frame; a region is a
-number of 0x90 byte volumes (what someVecsDirectionCheck tests). The design is
+number of 0x90 byte volumes (what IsInVolume tests). The design is
 that of CSysPlaneRegionManager (PlaneRegionManager).
 */
 
@@ -14,7 +14,7 @@ that of CSysPlaneRegionManager (PlaneRegionManager).
 #include <xtl.h>
 
 // Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // A volume (0x90 bytes): twelve vectors
 struct AreaVolume {
@@ -47,8 +47,8 @@ struct BoxArea {
 // are the position that the regions are tested with.
 struct BoxAreaMember {
 	D3DVECTOR             position;  // 0x00
-	DWORD                 regionData_MAYBE; // copied into the hit
-	DWORD                 regionState_MAYBE;
+	DWORD                 kind;             // copied into the hit
+	DWORD                 id;
 	BoxAreaMember * * prevNext;  // 0x14
 	BoxAreaMember *   next;      // 0x18
 };

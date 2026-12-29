@@ -21,7 +21,7 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0xA8 = 0;
 	int page = menu->PageSelection(0);
 	this->selected = page;
 	this->previous = page;
@@ -29,20 +29,20 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 		for (int i = 0; i < 6; i++) {
 			this->sprites[i] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 8 + i);
 		}
-		this->frame = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 7);
-		if (this->frame != NULL) {
-			this->frame->flags &= ~1;
-			this->frame->flags |= 1;
+		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 7);
+		if (this->background != NULL) {
+			this->background->flags &= ~1;
+			this->background->flags |= 1;
 		}
 		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, 2, 0);
 	} else {
 		for (int i = 0; i < 6; i++) {
 			this->sprites[i] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x44 + i);
 		}
-		this->frame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x43);
-		if (this->frame != NULL) {
-			this->frame->flags &= ~1;
-			this->frame->flags |= 1;
+		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x43);
+		if (this->background != NULL) {
+			this->background->flags &= ~1;
+			this->background->flags |= 1;
 		}
 		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 4);
 	}
@@ -86,7 +86,7 @@ void CMainPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -96,8 +96,8 @@ void CMainPage::DrawListDefault(unsigned pass) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->frame != NULL) {
-			this->frame->Draw(this->anim, this->animFrame);
+		if (this->background != NULL) {
+			this->background->Draw(this->anim, this->animFrame);
 		}
 		for (int i = 0; i < 6; i++) {
 			if (i != this->selected && this->sprites[i] != NULL) {
@@ -148,7 +148,7 @@ CMainPage::~CMainPage() {
 
 // Address: 0x0011BCB0
 // Status: matching
-// Steps the animation of the frame sprite and the pulse of the lit sprite, which reverses at both ends;
+// Steps the animation of the background sprite and the pulse of the lit sprite, which reverses at both ends;
 // a change of the selected page plays a sound and restarts the pulse.
 void CMainPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);

@@ -49,15 +49,15 @@ int __cdecl PlayHarrierSound(int event, D3DVECTOR * point) {
 
 // Address: 0x000DB8F0
 // Status: matching
-CHarrier::CHarrier(CFlock * owner) {
+CHarrier::CHarrier(CMissionObject * owner) {
 	HarrierFile * file = (HarrierFile *)FileGet(eFILETYPE_ENEMY, eENEMY_HARRIER, 0, 0);
 	this->models = file->models;
 	EnemyModel * model = this->models[1];
-	model->tagGlowFrom_MAYBE = 300.0f;
-	model->tagGlowTo_MAYBE = 3.0f;
+	model->tagFraction = 300.0f;
+	model->tagOffset = 3.0f;
 	this->state = 0;
 	this->mode = 0;
-	this->vertex = this->models[0]->secondMesh->sphere;
+	this->vertex = this->models[0]->wholeMesh->sphere;
 	this->states = (PointWalkerState *)g_harrierStates;
 	this->collider = g_collisionManager.createColliderSphere(&g_harrierCollider);
 	this->shape = &g_harrierCollider;
@@ -67,27 +67,27 @@ CHarrier::CHarrier(CFlock * owner) {
 	this->sphereQuery.mask1 = 2;
 	this->sphereQuery.mask2 = 1;
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->point = -1;
 	}
 	this->tagFraction = 0.0f;
-	this->tagFrame_MAYBE = 0.0f;
+	this->tagOffset = 0.0f;
 	for (int i = 0; i < 2; i++) {
 		this->effectHandles[i] = -1;
 		this->effectHandles[i + 2] = -1;
 	}
-	this->handleB = -1;
-	this->handleA = -1;
+	this->flySound = -1;
+	this->hoverSound = -1;
 }
 
 // Address: 0x000DBA90
 // Status: matching
 CHarrier::~CHarrier() {
-	this->owner->StopSoundHandle(&this->handleB);
-	this->owner->StopSoundHandle(&this->handleA);
+	this->owner->StopSoundHandle(&this->flySound);
+	this->owner->StopSoundHandle(&this->hoverSound);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 2; i++) {
@@ -148,14 +148,14 @@ void CHarrier::Draw(unsigned phase) {
 		}
 		this->owner->flags &= ~0x400000;
 		g_missionGeometry->DrawTagProgress(this->tag);
-		model->tagGlowFrom_MAYBE = this->tagFraction;
-		model->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(0, 0);
 		break;
 	}
 	case 2:
-		TransformVertex(&this->vertex.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->vertex.z;
 		break;
 	case 0x11:
@@ -175,7 +175,7 @@ void CHarrier::Draw(unsigned phase) {
 // (else-if chains, the nested form, &&, a reversed test, a temporary for the
 // new flags) the compiler lays the other fade block first; through the BOOL
 // the || keeps the original cmp 1, je; cmp 2, jne layout.
-void CHarrier::DrawEvent_MAYBE(unsigned phase) {
+void CHarrier::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
 	}
@@ -196,14 +196,14 @@ void CHarrier::DrawEvent_MAYBE(unsigned phase) {
 		} else {
 			return;
 		}
-		model->tagGlowFrom_MAYBE = this->tagFraction;
-		model->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(0, 0);
 		break;
 	}
 	case 2:
-		TransformVertex(&this->vertex.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->vertex.z;
 		break;
 	case 0x11:
@@ -220,9 +220,9 @@ void CHarrier::DrawEvent_MAYBE(unsigned phase) {
 // Address: 0x000DBF00
 // Status: matching
 // Puts the object on its first point, still, and lets it turn.
-void CHarrier::State0() {
-	CPointWalker::State0();
-	this->table = 0;
+void CHarrier::PlaceAtStart() {
+	CPointWalker::PlaceAtStart();
+	this->nextPlace = 0;
 	this->state = 3;
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
@@ -232,7 +232,7 @@ void CHarrier::State0() {
 // Address: 0x000DBF40
 // Status: matching
 // Walks toward the current point; stops when the point is reached.
-void CHarrier::State2() {
+void CHarrier::Patrol() {
 	float scaled = this->points[this->index].speed * 10000.0f;
 	this->AdjustSpeed(scaled * 4.6296295e-06f);
 	if (this->WalkTowardPoint() < this->params->reachDistance) {
@@ -250,7 +250,7 @@ void CHarrier::State2() {
 // last statement to the paths that reach it, and the copy on the unequal
 // path loads the owner again.
 // State 4: turns toward the point for a while.
-void CHarrier::State4() {
+void CHarrier::TurnToPoint() {
 	Angles angles = this->owner->angles;
 	D3DVECTOR direction;
 	vDiff(&direction, &this->points[this->index].position, &this->owner->position);
@@ -266,7 +266,7 @@ void CHarrier::State4() {
 // Address: 0x000DC030
 // Status: matching
 // State 5: the attack lands.
-void CHarrier::State5() {
+void CHarrier::BlowUp() {
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -274,7 +274,7 @@ void CHarrier::State5() {
 	RotateZ(this->owner->angles.z);
 	SpawnFadingModel(2);
 	PopMatrix();
-	MakeMissionObject(NULL, &this->owner->position, 2);
+	MakeExplosion(NULL, &this->owner->position, 2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x32, &this->owner->position, NULL);
@@ -282,11 +282,11 @@ void CHarrier::State5() {
 	this->state = 6;
 	this->counter = 0;
 	this->owner->speed = 0.0f;
-	if (this->handleA != 0) {
-		this->owner->StopSoundHandle(&this->handleA);
+	if (this->hoverSound != 0) {
+		this->owner->StopSoundHandle(&this->hoverSound);
 	}
-	if (this->handleB != 0) {
-		this->owner->StopSoundHandle(&this->handleB);
+	if (this->flySound != 0) {
+		this->owner->StopSoundHandle(&this->flySound);
 	}
 	this->owner->RunCallback(3, &this->owner->position);
 	g_missionGeometry->ShowTextOverlay();
@@ -295,7 +295,7 @@ void CHarrier::State5() {
 // Address: 0x000DC120
 // Status: matching
 // State 6: waits, then hides the owner.
-void CHarrier::State6() {
+void CHarrier::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
 		this->state = 7;
@@ -309,7 +309,7 @@ void CHarrier::State6() {
 // Address: 0x000DC160
 // Status: matching
 // State 7: deletes the owner.
-void CHarrier::State7() {
+void CHarrier::Remove() {
 	CActBase * owner = this->owner;
 	if (owner != NULL) {
 		owner->SetDelete(owner);
@@ -321,7 +321,7 @@ void CHarrier::State7() {
 // Address: 0x000DC1A0
 // Status: matching
 // State 9 (mode 1).
-void CHarrier::State9() {
+void CHarrier::StartAttack() {
 	this->owner->flags |= 0x2000000;
 	this->counter = 0;
 	this->mode = 2;
@@ -330,7 +330,7 @@ void CHarrier::State9() {
 // Address: 0x000DC1C0
 // Status: matching
 // State 11 (mode 3).
-void CHarrier::State11() {
+void CHarrier::Rearm() {
 	this->owner->flags &= ~0x2000000;
 	this->countdown--;
 	if (this->countdown <= 0) {
@@ -414,7 +414,7 @@ BOOL CHarrier::IsPlayerInAttackRange() {
 // Status: matching
 // Makes the machine for a mission object and hands the owner its sound
 // callback.
-void __cdecl MakeHarrier(CFlock * owner, MissionRecord * record) {
+void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record) {
 	CHarrier * machine = new CHarrier(owner);
 	machine->owner = owner;
 	machine->params = &g_harrierParams;

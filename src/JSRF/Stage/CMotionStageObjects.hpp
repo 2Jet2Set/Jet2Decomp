@@ -11,7 +11,7 @@ the methods (0x000B1290-0x000B2D3F, with the scalar deleting destructor at
 #define CMOTIONSTAGEOBJECTS_HPP
 
 #include "CStageParentObject.hpp" // ColliderBox, Progress, StageObjectPlacement, CStageObjectManager
-#include "../Actor/CSwingDoors_MAYBE.hpp" // Motion
+#include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
 // Record of the stage object file (FileGet type 6, kind 5, 4) that the
@@ -40,7 +40,7 @@ struct MotionStageEntry {
 	float                    regionValue;
 	int                      drawn;
 	int                      visible;
-	int                      placed_MAYBE;
+	int                      inView;
 	UINT                     fileIndex;      // 0x80
 	int                      soundHandle;
 	float                    frameStep;       // 0.5 for the models 0x812 and 0x813, else 1
@@ -55,14 +55,14 @@ struct MotionStageEntry {
 	int                      angles[3];      // 0xB4
 	float                    scale[3];       // 0xC0
 	D3DVECTOR                sphereCenter;
-	D3DVECTOR                homePosition_MAYBE;
+	D3DVECTOR                homePosition;
 	D3DVECTOR                velocity;       // 0xE4
 	int                      turnAngle;
 	int                      alpha;          // 0xF4
 	float                    matrix[16];     // 0xF8
 	int                      visibility;      // result of TestModelVisible
 	float                    depth;      // depth from TestModelVisible, becomes m_fZ
-	int                      touched_MAYBE;
+	int                      stateFrames;
 	int                      state;          // 0x144, 10 when there is no model
 	float                    radius;         // 0x148
 	UINT                     railCount;      // number of collision handles in rails

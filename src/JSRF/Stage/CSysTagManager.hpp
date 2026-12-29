@@ -17,7 +17,7 @@ others by offset.
 struct TagQuery {
 	D3DVECTOR      position; // 0x00
 	DWORD          tagID;    // 0x0C, set to the tag that contains the point
-	DWORD          found;    // 0x10, set when the point is inside a tag's second volume
+	DWORD          atGraffitiStop; // 0x10, set when the point is inside a tag's second volume
 	DWORD          ownerActID; // compared with CSysTagManagerChild::ownerActID
 	TagQuery * next;     // 0x18
 };
@@ -33,12 +33,12 @@ struct TagQuery {
 
 // Declared again here (RacePathManager.hpp has them too) so that units whose
 // headers define CDrawFactory differently can include this header.
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 extern BOOL g_lighting;
 
 // A bounding volume (0x90 bytes) of a tag or of one of its marks. TransformVolume
-// copies it through the current matrix; someVecsDirectionCheck tests a point
+// copies it through the current matrix; IsInVolume tests a point
 // against it.
 struct TagVolume {
 	// Six planes: CPlayer::CPlayer builds a box as the two corners, each
@@ -67,9 +67,9 @@ struct TagMark {
 	float         paintFade; // 0 or 1.5 while drawing
 	D3DVECTOR     position;
 	D3DVECTOR     cameraPosition;
-	DWORD         paintState1_MAYBE; // 0 when made
-	DWORD         paintState2_MAYBE; // 0 when made
-	DWORD         paintState3_MAYBE; // 0 when made
+	DWORD         unused_0xAC;       // 0 when made
+	DWORD         unused_0xB0;       // 0 when made
+	DWORD         unused_0xB4;       // 0 when made
 };
 
 // Tag record of the mission file (0xB8 bytes). The offsets are relocated by RelocateTagRecord.
@@ -80,7 +80,7 @@ struct TagData {
 	eTAGTYPE      type;         // 0xA4
 	UINT          idInMssnDat;  // 0xA8, index into the mission data file (FileGet type 0x1D)
 	OffPtr        pointsAndNormal;     // 0x50 bytes: five vertices and a normal
-	OffPtr        secondVolume;     // 0x90 bytes: a volume
+	OffPtr        graffitiStopVolume; // 0x90 bytes: a volume
 	OffPtr        matrix;     // 0x40 bytes: a matrix
 };
 
@@ -96,8 +96,8 @@ struct CSysTagManagerChild {
 	BOOL                     active;               // set by SetTagActive
 	DWORD                    frontTagState;          // 0xA4, 3 bits per mark
 	DWORD                    backTagState;           // 0xA8
-	DWORD                    backTagState2_MAYBE;    // 0xAC
-	DWORD                    tagValue_MAYBE;          // set from the spray timer, copy of backTagState at the start
+	DWORD                    delayedFrontTagState;   // 0xAC
+	DWORD                    delayedBackTagState;     // set from the spray timer, copy of backTagState at the start
 	DWORD                    rivalOwners;           // -1 when made, 3 bits per mark: the team owning it
 	int                      stageID;                // 0xB8
 	UINT                     tagIndex;               // 0xBC
@@ -105,22 +105,22 @@ struct CSysTagManagerChild {
 	BOOL                     excludeFromTagProgress; // 0xC4
 	float                    stamina;                // frames of paint left (gStamina * 60), the spray takes one a frame
 	float                    maxStamina;             // frames of paint when made
-	DWORD                    kind_MAYBE;             // the kind the caller gave (0 to 2)
+	DWORD                    targetKind;             // the kind the caller gave (0 to 2)
 	D3DVECTOR                position;               // set by SetTagPosition
 	DWORD                    team;                   // the team of the maker (-1 none)
-	DWORD                    matrixEffect_MAYBE;     // 1 for tags of model type 5: an effect at the matrix while inactive
+	DWORD                    isGraffitiStop;         // 1 for tags of model type 5: an effect at the matrix while inactive
 	DWORD                    ownerActID;             // the action that made the tag
-	UINT                     somePlayerIndex;        // 0xEC
+	UINT                     ownerPlayer;            // 0xEC
 	UINT                     graffitiWarsOwner;      // 0xF0
 	TagPointBlock *          transformedPoints;         // transformed copy of bin.pointsAndNormal
-	TagVolume *          secondVolume;             // transformed copy of bin.secondVolume
+	TagVolume *          graffitiStopVolume;       // transformed copy of bin.graffitiStopVolume
 	float *                  transformedMatrix;        // transformed copy of bin.matrix
 	CSysTagManagerChild * *  prevByID;               // 0x100, hash chain of CSysTagManager::byID
 	CSysTagManagerChild *    nextByID;               // 0x104
 	CSysTagManagerChild * *  prevNext;                // links in CSysTagManager::tagRoot
 	CSysTagManagerChild *    next;                   // 0x10C
-	CSysTagManagerChild * *  secondTagPrevNext_MAYBE;    // links in CSysTagManager::secondTagRoot_MAYBE
-	CSysTagManagerChild *    secondTagNext_MAYBE;
+	CSysTagManagerChild * *  secondTagPrevNext;          // links in CSysTagManager::secondTagRoot
+	CSysTagManagerChild *    secondTagNext;
 	TagData                  bin;                    // 0x118, copy of the mission file's record
 };
 
@@ -131,8 +131,8 @@ struct CSysTagManager {
 	CSysTagManagerChild * *  byIDTail[256];        // 0x408, where the next link is stored
 	CSysTagManagerChild *    tagRoot;              // 0x808, every tag
 	CSysTagManagerChild * *  tagPtr;               // 0x80C
-	CSysTagManagerChild *    secondTagRoot_MAYBE;     // 0x810
-	CSysTagManagerChild * *  secondTagPtr_MAYBE;      // 0x814
+	CSysTagManagerChild *    secondTagRoot;           // 0x810
+	CSysTagManagerChild * *  secondTagPtr;            // 0x814
 	TagQuery *           queryRoot;     // 0x818
 	TagQuery * *         queryPtr;      // 0x81C
 
@@ -147,15 +147,15 @@ struct CSysTagManager {
 	CSysTagManagerChild * FindTag(UINT id);
 	CSysTagManagerChild * getTagList();
 	int  getTotalTagCount();
-	UINT getFinishedTagCount(BOOL bBackLayer);
-	UINT countTagsByPlayer(UINT playerIndex, UINT flag_MAYBE);
+	UINT getFinishedTagCount(BOOL delayed);
+	UINT countTagsByPlayer(UINT playerIndex, UINT unused);
 	int  getGraffitiWarsScore(UINT player);
-	BOOL allTagsFinished(BOOL bBackLayer);
+	BOOL allTagsFinished(BOOL delayed);
 	void updateSaveDataTagState();
-	void resetSomeList();
+	void ClearQueries();
 	void calledDuringExec();
 	void TransformTag(CSysTagManagerChild * tag);
-	UINT registerTag_MAYBE(TagData * binData, UINT stageId, UINT tagID_MAYBE, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team);
+	UINT AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team);
 	void RemoveTag(UINT id);
 	void RefreshTag(UINT id);
 	void SetTagActive(UINT id, BOOL active);
@@ -180,15 +180,15 @@ struct BatchDrawRecord;
 struct StageObjectSpawn;
 struct CStageObjectManager : CActBase {
 	eACTID children[20];  // 0x44, 0 for a free slot
-	DWORD  lastSpawnID_MAYBE;
+	DWORD  unused_0x94;
 	DWORD  unused_0x98;
 	DWORD  unused_0x9C;
 	UINT   spawnCount;     // counts the calls of SpawnFromRecord
-	BOOL   ready_MAYBE;     // 1 from the constructor on
-	DWORD  spawnTotal_MAYBE;
-	DWORD  carSets_MAYBE;
+	BOOL   drawInEvents;    // 1 from the constructor on
+	DWORD  unused_0xA8;
+	DWORD  unused_0xAC;
 
-	CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL debugMode_MAYBE);
+	CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL skipCreatedCall);
 	~CStageObjectManager();
 	eACTID SpawnFromRecord(StageObjectSpawn * record, UINT stageID, UINT unused, int unused2);
 	void   ForgetAction(eACTID ActID);
@@ -208,7 +208,7 @@ struct CStageObjectManager : CActBase {
 struct TagView {
 	BOOL   active;      // 0x00
 	eACTID actID;       // 0x04, CActMan::m_CurrentDrawActID
-	DWORD  drawState_MAYBE;    // compared with the state of each mark (CActMan::m_CurrentDrawSomeActID)
+	DWORD  playerIndex;        // compared with the state of each mark (CActMan::m_CurrentDrawViewIndex)
 	float  fade;        // 0x0C
 	float  distance;    // 0x10, from the camera
 	float  marks[10];   // 0x14, 1.0 while the mark is not finished
@@ -223,9 +223,9 @@ struct Tag : CActBase {
 	int               statePlayer;  // 0x4C
 	int               stateRival;   // 0x50
 	TagData *         binData;      // 0x54
-	UINT              managerTagId; // id in CSysTagManager (registerTag_MAYBE)
-	UINT              tagID_MAYBE;  // 0x5C
-	UINT              mode;     // mode 0..2, set by setFieldForAllTags
+	UINT              managerTagId; // id in CSysTagManager (AddTag)
+	UINT              tagIndex;     // 0x5C
+	UINT              mode;     // mode 0..2, set by SetMode
 	Progress *  miscFiles[6];  // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
 	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
 	float             miscFile7Frame;// animation frame of miscFile7
@@ -237,7 +237,7 @@ struct Tag : CActBase {
 	int               regionHandle;  // handle from CStageRegions::FindRegion
 	int               effectHandle;  // handle returned by CreateEffect, -1 for none
 
-	Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT stageID, UINT tagID_MAYBE, TagData * binData);
+	Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);
 	virtual ~Tag();
 
 	virtual void Exec0Default();                        // 0x0003FEC0
@@ -254,7 +254,7 @@ struct Tag : CActBase {
 // Entry of a mission's tag list in the mission file
 struct MssnBinTag {
 	UINT kind;        // 0 a Tag, 1 and 2 an action of eACTID 0xEB
-	UINT tagID_MAYBE;
+	UINT tagIndex;
 	UINT tagData;     // a TagData * for kind 0
 };
 
@@ -276,15 +276,15 @@ struct TagList : CActBase {
 	TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList);
 	virtual ~TagList();
 
-	void setFieldForAllTags(UINT val);
+	void SetMode(UINT val);
 };
 
 struct CMission;
 
 void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
-void setFieldForAllTagsInList(eACTID TagListActID, UINT Value);
+void SetTagListMode(eACTID TagListActID, UINT Value);
 void RelocateTagRecord(TagData * record);
-eACTID allocateTag(CActBase * parent, UINT mssnID, UINT stageID, UINT tagID_MAYBE, TagData * binData);
+eACTID allocateTag(CActBase * parent, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);
 eACTID spawnTags(CMission * mssn, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList);
 
 #endif

@@ -356,17 +356,17 @@ CSpawnedGraffitiSoul::CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACT
 	CActBase(parent, index, bitfieldValue) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x1004);
 	this->soul = *soul;
-	this->regionHandle = g_stageRegions.FindRegion(&soul->position_MAYBE, -1);
+	this->regionHandle = g_stageRegions.FindRegion(&soul->position, -1);
 	this->animFrame = 0.0f;
 	this->inView = FALSE;
-	this->light = g_lightStack.LightValue(&soul->position_MAYBE, -1);
+	this->light = g_lightStack.LightValue(&soul->position, -1);
 
 	this->nodeId = g_graffitiSoulList.Add(soul);
-	this->soulId = soul->soulId_MAYBE;
+	this->soulId = soul->soulId;
 
 	PushMatrix();
 	this->query.collider = g_collisionManager.createColliderSphere(&g_colliderSphereTemplatePickup);
-	SetTranslateTransformedCoord(&soul->position_MAYBE.x);
+	SetTranslateTransformedCoord(&soul->position.x);
 	g_collisionManager.setupSphereCollider(this->query.collider, &g_colliderSphereTemplatePickup);
 	this->query.mask1 = 0x40000;
 	this->query.mask2 = 0x20000;
@@ -416,14 +416,14 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 			return;
 		}
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->soul.position_MAYBE.x);
+		SetTranslateTransformedCoord(&this->soul.position.x);
 		Appear(this, &this->inView, &this->fade);
 		PopMatrix();
 	} else if (this->inView != FALSE) {
 		switch (phase) {
 			case 13:
 				PushMatrix();
-				SetTranslateTransformedCoord(&this->soul.position_MAYBE.x);
+				SetTranslateTransformedCoord(&this->soul.position.x);
 				this->model->stage1AlphaOffset = this->light;
 				this->model->alphaOverride = this->fade;
 				this->model->Draw((Motion *)this->animation, this->animFrame);
@@ -434,7 +434,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 				break;
 			case 12: {
 				D3DVECTOR v;
-				TransformVertex(&v.x, &this->soul.position_MAYBE.x);
+				TransformVertex(&v.x, &this->soul.position.x);
 				this->m_fZ = v.z;
 				break;
 			}
@@ -645,9 +645,9 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 		playSound(eSFXFILE_P_CMN, 0x17, NULL);
 		this->soundPlayed = TRUE;
 	}
-	this->copySomeVectors();
+	this->SaveLastCamera();
 
-	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_SOMEPLAYERSTATE_MIN);
+	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 	if (state == NULL) {
 		return;
 	}
@@ -661,9 +661,9 @@ void CMysteryTapeCollectView::Exec0FreezeCam() {
 
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&player->position.x);
-	RotateX(player->someAngleYZ);
-	RotateZ(player->someAngleXY);
-	RotateY(player->someAngleXZ + 0x8000);
+	RotateX(player->drawAngleX);
+	RotateZ(player->drawAngleZ);
+	RotateY(player->drawAngleY + 0x8000);
 
 	void * file = this->m_lpvMiscFile;
 	in.position.x  = 0.0f;
@@ -724,7 +724,7 @@ void CMysteryTapeCollectView::DrawListFreezeCam(unsigned phase) {
 // Spawns an CCollectible on the next free action ID in the range
 // 0x15B4..0x19B4, as spawnPickupList does. Returns the ID. The parameters follow the constructor call.
 int SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param) {
-	int ActID = g_lpActMan->GetFreeActionID(eACTID_PLAYERCHILD_MAYBE_MIN, eACTID_PLAYERCHILD_MAYBE_MAX);
+	int ActID = g_lpActMan->GetFreeActionID(eACTID_PICKUP_MIN, eACTID_PICKUP_MAX);
 	if (ActID >= 0) {
 		new CCollectible(parent, (eACTID)ActID, eACTFLAG_NONE, param);
 	}
@@ -752,7 +752,7 @@ int SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param) {
 // Spawns a PickupList on the next free action ID in the range 0x15B4..0x19B4.
 // Returns the ID, or eACTID_NOTINDEXED if none is free.
 eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList) {
-	eACTID ActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_PLAYERCHILD_MAYBE_MIN, eACTID_PLAYERCHILD_MAYBE_MAX);
+	eACTID ActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_PICKUP_MIN, eACTID_PICKUP_MAX);
 	if ((int)ActID >= 0) {
 		new PickupList(parent, ActID, eACTFLAG_NONE, pickupList);
 	}
@@ -766,7 +766,7 @@ eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList) {
 // parameter is the mission, taken as its base CActBase because CMission is not
 // declared yet.
 int SpawnSoul(CActBase * mssn, GraffitiSoul * soul) {
-	int ActID = g_lpActMan->GetFreeActionID(eACTID_PLAYERCHILD_MAYBE_MIN, eACTID_PLAYERCHILD_MAYBE_MAX);
+	int ActID = g_lpActMan->GetFreeActionID(eACTID_PICKUP_MIN, eACTID_PICKUP_MAX);
 	if (ActID >= 0) {
 		new CSpawnedGraffitiSoul(mssn, (eACTID)ActID, eACTFLAG_NONE, soul);
 	}

@@ -7,13 +7,13 @@
 
 
 struct MissionMenuLabel : CActBase {
-	Progress *  sprite0;       // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 4), drawn always
-	Progress *  sprite1;       // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 7), drawn in mode 1
-	Progress *  sprite2;       // 0x4C, FileGet(eFILETYPE_SPRNORM, 0, 1, 5), drawn in mode 0
-	D3DVECTOR         position;      // 0x50, g_defaultPosition_MAYBE
+	Progress *  noiseBottom;   // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 4), drawn always
+	Progress *  restartIcon;   // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 7), drawn in mode 1
+	Progress *  returnIcon;    // 0x4C, FileGet(eFILETYPE_SPRNORM, 0, 1, 5), drawn in mode 0
+	D3DVECTOR         position;      // 0x50, g_spriteOrigin
 	UINT              message;       // 0x5C, first dword the mission block points at (9 to 12 use the third text in mode 0)
-	DWORD             unusedA_MAYBE;      // 0
-	DWORD             unusedB_MAYBE;      // 0
+	DWORD             unused_0x60;        // 0
+	DWORD             unused_0x64;        // 0
 	UINT              shownMode;     // 0x68, mode of the parent when the timer started
 	float             timer;         // 0x6C, in seconds, up to half a second
 

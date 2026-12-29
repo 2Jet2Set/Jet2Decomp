@@ -23,7 +23,7 @@ struct TrailPoint {
 
 struct CSoundTrail : CActBase {
 	int                 state;       // 0x44, 0 lays the trail, 1 waits, 3 ends
-	DWORD               flags_MAYBE;    // 0x48
+	DWORD               unused_0x48;    // 0x48
 	int                 counter;     // 0x4C
 	D3DVECTOR           direction;   // 0x50, normalized, with y cleared
 	UINT                head;        // 0x5C, where the next point goes

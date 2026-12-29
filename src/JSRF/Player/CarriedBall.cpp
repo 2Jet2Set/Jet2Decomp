@@ -17,7 +17,7 @@ void CCarriedBall::Reset() {
 	this->position.x = 0.0f;
 	this->position.y = 0.0f;
 	this->position.z = 0.0f;
-	this->unusedIndex_MAYBE = -1;
+	this->unused_0x18 = -1;
 	this->controllerIndex = -1;
 	this->team = -1;
 	if (g_lpActMan != NULL) {
@@ -38,18 +38,18 @@ void CCarriedBall::Activate() {
 
 // Address: 0x000149D0
 // Status: matching
-// Symbol: ?GetFirstDWORDMember@CCarriedBall@@QAEKXZ
+// Symbol: ?IsActive@CCarriedBall@@QAEKXZ
 // The surviving copy of the getter that the linker folded with the identical
 // getters of other classes.
-DWORD CCarriedBall::GetFirstDWORDMember() {
+DWORD CCarriedBall::IsActive() {
 	return this->active;
 }
 
 // Address: 0x000149E0
 // Status: matching
-// Symbol: ?GetSecondDWORDMember@CCarriedBall@@QAEKXZ
+// Symbol: ?GetState@CCarriedBall@@QAEKXZ
 // The surviving copy of the folded getter of the second dword.
-DWORD CCarriedBall::GetSecondDWORDMember() {
+DWORD CCarriedBall::GetState() {
 	return this->state;
 }
 
@@ -104,7 +104,7 @@ BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
 	this->state = 2;
 	this->controllerIndex = controllerIndex;
 	if (this->team == team) {
-		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_SOMEPLAYERSTATE_MIN));
+		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
 			CActBase * player = g_lpActMan->GetAction(state->childActID);
 			if (player != NULL) {
@@ -119,7 +119,7 @@ BOOL CCarriedBall::PickUp(int controllerIndex, int team) {
 		this->team = team;
 		this->entryCount = 0;
 		for (UINT i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL && player->team == this->team) {
@@ -183,7 +183,7 @@ BOOL CCarriedBall::IsCarriedByTeam(int team) {
 // Status: matching
 // As GetCarrier, once the carrier has moved a whole lap length.
 BOOL CCarriedBall::GetCarrierAfterLap(int * controllerIndex, int * team) {
-	if (this->state == 2 && this->progress >= g_RacePathManager.getLapLength_MAYBE()) {
+	if (this->state == 2 && this->progress >= g_RacePathManager.getLapLength()) {
 		*controllerIndex = this->controllerIndex;
 		*team = this->team;
 		return TRUE;
@@ -204,7 +204,7 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 	if (this->state != 2 || action == NULL || controllerIndex != this->controllerIndex) {
 		return 0;
 	}
-	CPlayerInput * carrierState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_SOMEPLAYERSTATE_MIN));
+	CPlayerInput * carrierState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(controllerIndex + eACTID_PLAYERINPUT_MIN));
 	if (carrierState == NULL) {
 		return 0;
 	}
@@ -213,19 +213,19 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 		return 0;
 	}
 	if (mode == 0) {
-		CPlayerInput * receiverState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(receiverIndex + eACTID_SOMEPLAYERSTATE_MIN));
+		CPlayerInput * receiverState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(receiverIndex + eACTID_PLAYERINPUT_MIN));
 		if (receiverState != NULL) {
 			CPlayer * receiver = (CPlayer *)g_lpActMan->GetAction(receiverState->childActID);
 			if (receiver != NULL && carrier->team == receiver->team) {
-				action->Throw(g_ballThrowKinds_MAYBE[0], position, direction, previousPosition, receiver->m_ActID);
+				action->Throw(g_ballThrowKinds[0], position, direction, previousPosition, receiver->m_ActID);
 				this->state = 1;
 				return 1;
 			}
 		}
-		action->Throw(g_ballThrowKinds_MAYBE[1], position, direction, previousPosition, eACTID_NOTINDEXED);
+		action->Throw(g_ballThrowKinds[1], position, direction, previousPosition, eACTID_NOTINDEXED);
 		this->state = 0;
 	} else {
-		action->Throw(g_ballThrowKinds_MAYBE[mode], position, direction, previousPosition, eACTID_NOTINDEXED);
+		action->Throw(g_ballThrowKinds[mode], position, direction, previousPosition, eACTID_NOTINDEXED);
 		this->state = 0;
 	}
 	this->team = -1;
@@ -243,7 +243,7 @@ void CCarriedBall::MoveToSection(int section) {
 	if (this->state == 2) {
 		if (section != this->section) {
 			int delta = section - this->section;
-			int lap = g_RacePathManager.getLapLength_MAYBE();
+			int lap = g_RacePathManager.getLapLength();
 			if (delta <= -(lap >> 1)) {
 				delta += lap;
 			} else if (delta >= (lap >> 1)) {

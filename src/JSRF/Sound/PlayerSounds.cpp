@@ -118,7 +118,7 @@ void CPlayer::playLongVoice() {
 
 // Address: 0x000A1FC0
 // Status: matching
-void CPlayer::PlayShoutVoice_MAYBE() {
+void CPlayer::PlayShoutVoice() {
 	playSound((UINT)this->playerSfxFileID, 7, &this->position);
 }
 
@@ -254,7 +254,7 @@ void CPlayer::TrickSound(int kind) {
 
 // Address: 0x000A22F0
 // Status: matching
-void CPlayer::PlaySlideSound_MAYBE() {
+void CPlayer::PlaySlideSound() {
 	playSound((UINT)this->commonSfxFileID, 2, &this->position);
 }
 
@@ -333,7 +333,7 @@ void CPlayer::PlayFlagGet() {
 
 // Address: 0x000A2490
 // Status: matching
-void CPlayer::playDrownSound_MAYBE() {
+void CPlayer::PlayDrownSound() {
 	playSound((UINT)this->commonSfxFileID, 29, &this->position);
 }
 
@@ -352,15 +352,15 @@ void CPlayer::PlayTrickFail() {
 
 // Address: 0x000A24F0
 // Status: matching
-void CPlayer::wallride(int entryKind_MAYBE) {
+void CPlayer::wallride(int unused) {
 	if (this->cameraMode != CAMMODE_LOCKON) {
 		this->cameraMode = CAMMODE_WALLRIDE;
 	}
 	this->wallrideTimer = this->params->wallrideTime;
-	this->someSpeed = 0.0f;
+	this->verticalSpeed = 0.0f;
 	this->speedForwards = this->stats->grindWallrideStartSpeedMultiplier * this->speedForwards;
 	this->requestedAnimation = (this->wallOnNegativeX != 0 ? -5 : 0) + 0x55;
-	PlaySlideSound_MAYBE();
+	PlaySlideSound();
 	StopLoopSound();
 	ShowWallridePopup();
 	wallrideHandlplantScore();
@@ -376,7 +376,7 @@ void CPlayer::UpdateWallrideState() {
 	int second;
 	int angle;
 	TakePickups();
-	spray_MAYBE();
+	Spray();
 	FollowTagStamina();
 	int kind = FindPriorityContact(&first, &second);
 	angle = 0;
@@ -423,7 +423,7 @@ int CPlayer::LandOnGround() {
 // Address: 0x000A2660
 // Status: matching
 int CPlayer::LeaveWallride() {
-	jump_MAYBE(6);
+	Jump(6);
 	return 1;
 }
 
@@ -451,7 +451,7 @@ void CPlayer::ClampSpeed() {
 // Symbol: ?UpdateWallrideFrame@CPlayer@@QAEXXZ
 // The frame function of the wallride (movement state 4).
 void CPlayer::UpdateWallrideFrame() {
-	AddGroundStageQuery_MAYBE();
+	AddGroundStageQuery();
 	UpdateTalkTrigger(0);
 	QueueTagLookup();
 	PlaceBackTag();
@@ -472,12 +472,12 @@ int CPlayer::UpdateWallride() {
 			return 1;
 		}
 	} else {
-		if (getInputMask_MAYBE() & 0x10000) {
-			jump_MAYBE(1);
+		if (GetButtons() & 0x10000) {
+			Jump(1);
 			return 1;
 		}
 		if ((int)this->wallrideTimer <= 0) {
-			jump_MAYBE(6);
+			Jump(6);
 		} else {
 			useItem(1);
 			ClampSpeed();
@@ -491,12 +491,12 @@ int CPlayer::UpdateWallride() {
 // Address: 0x000A27C0
 // Status: matching
 int CPlayer::TickWallride() {
-	if (getInputMask_MAYBE() & 0x10000) {
-		jump_MAYBE(1);
+	if (GetButtons() & 0x10000) {
+		Jump(1);
 		return 1;
 	}
 	if ((int)this->wallrideTimer <= 0) {
-		jump_MAYBE(6);
+		Jump(6);
 		return 1;
 	}
 	useItem(1);

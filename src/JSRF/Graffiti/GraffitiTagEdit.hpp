@@ -97,7 +97,7 @@ extern char ** g_backHintTexts[];
 extern float g_tagTextureMatrix[6];
 extern float g_tagTextureOffsets[5][2];
 // The positions of the cursor on the cells of a custom tag page and of a tag size page
-extern float g_cursorCellOffsets_MAYBE[28][2];
-extern float g_gridCellOffsets_MAYBE[28][2];
+extern float g_cursorCellOffsets[28][2];
+extern float g_gridCellOffsets[28][2];
 
 #endif

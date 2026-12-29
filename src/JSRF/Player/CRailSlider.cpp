@@ -23,11 +23,11 @@ ColliderSphere g_railSliderBody = { g_railSliderBodyParts, 3, { 8.27f, 6.0f, 10.
 
 // The states, indexed by state (0x0021B2DC)
 static void (CRailSlider::* g_railSliderStates[5])() = {
-	&CRailSlider::State0,
-	&CRailSlider::State1,
-	&CRailSlider::State2,
-	&CRailSlider::State3,
-	&CRailSlider::State4
+	&CRailSlider::Start,
+	&CRailSlider::LookForRail,
+	&CRailSlider::Slide,
+	&CRailSlider::Burst,
+	&CRailSlider::WaitForDelete
 };
 
 // Address: 0x000F4480
@@ -37,7 +37,7 @@ void CRailSlider::Exec0Default() {
 	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
 	if (this->state < 3) {
 		this->UpdateCollider();
-		g_missionPlayer->MoveRequest(this->handle, &this->position);
+		g_missionPlayer->MoveRequest(this->sound, &this->position);
 	}
 }
 
@@ -52,17 +52,17 @@ void CRailSlider::Exec1Default() {
 // State 0
 // Address: 0x000F4500
 // Status: matching
-void CRailSlider::State0() {
+void CRailSlider::Start() {
 	this->angle = ATan(this->direction.x, this->direction.z);
 	this->SearchRail();
 	this->state = 1;
-	this->handle = g_missionPlayer->RequestSound(0x30, 8, &this->position);
+	this->sound = g_missionPlayer->RequestSound(0x30, 8, &this->position);
 }
 
 // State 2
 // Address: 0x000F4540
 // Status: matching
-void CRailSlider::State2() {
+void CRailSlider::Slide() {
 	this->FollowRail();
 	this->counter++;
 	if (this->counter > 600) {
@@ -97,7 +97,7 @@ BOOL CRailSlider::FindRail() {
 // State 1
 // Address: 0x000F4680
 // Status: matching
-void CRailSlider::State1() {
+void CRailSlider::LookForRail() {
 	if (this->FindRail()) {
 		this->FollowRail();
 		this->state = 2;

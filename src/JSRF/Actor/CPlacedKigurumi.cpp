@@ -148,9 +148,9 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 // Status: matching
 // Slot 16: as the base class, with its own tag and collider; it stays hidden
 // (flag 0x1000) until it is hit.
-void CPlacedKigurumi::State0() {
+void CPlacedKigurumi::PlaceAtStart() {
 	if (this->owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->target = this->startPosition;
@@ -173,11 +173,11 @@ void CPlacedKigurumi::State0() {
 	this->pointHeld = 0;
 	this->angles.y = this->startHeading;
 	this->state = 1;
-	this->drawFade_MAYBE = 1.0f;
+	this->drawFade = 1.0f;
 	this->fadeStep = 0;
 	this->fadeLevel = 1.0f;
 	this->flags |= 0x1000;
-	this->hidden_MAYBE = 3;
+	this->armour = 3;
 	this->collider = g_collisionManager.createColliderSphere(&g_placedKigurumiCollider);
 	this->colliderTemplate = &g_placedKigurumiCollider;
 	this->sphereQuery.collider = this->collider;
@@ -191,9 +191,9 @@ void CPlacedKigurumi::State0() {
 // Slot 35: while hidden, looks for the contact of the collider that comes
 // from the player (kind 0) and, when the player is boosting, throws the
 // object away from it: like CKigurumi::HandleContacts.
-void CPlacedKigurumi::BounceOffStage() {
-	if (this->hidden_MAYBE == 0) {
-		CPlacedEnemy::BounceOffStage();
+void CPlacedKigurumi::HandleContacts() {
+	if (this->armour == 0) {
+		CPlacedEnemy::HandleContacts();
 		return;
 	}
 	ColliderResult * hit = this->sphereQuery.results;
@@ -210,9 +210,9 @@ void CPlacedKigurumi::BounceOffStage() {
 				this->owner->speed = 0;
 				vVecProd(&side, &this->step, &this->moveDirection);
 				if (side.y >= 0.0f) {
-					this->StartLaunch();
+					this->BounceRight();
 				} else {
-					this->StartHighLaunch();
+					this->BounceLeft();
 				}
 				this->flags = (this->flags & 0xFCFF7FFF) | 0xA00000;
 				PushIdentityMatrix();
@@ -230,7 +230,7 @@ void CPlacedKigurumi::BounceOffStage() {
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 				this->model = (EnemyModel *)file->models[3];
 				this->flags &= ~0x1000;
-				this->hidden_MAYBE = 0;
+				this->armour = 0;
 				this->owner->RunCallback(0x10, &side);
 				this->owner->RunCallback(0x13, &side);
 				PopMatrix();
@@ -247,12 +247,12 @@ void CPlacedKigurumi::BounceOffStage() {
 // Status: matching
 // Makes an object for each record of the mission object and hands the owner
 // the sound callback.
-void __cdecl MakePlacedKigurumi(CFlock * owner, PlacedEnemyRecords * record) {
+void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * record) {
 	PlacedEnemyRecord * entry = record->records;
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CPlacedKigurumi * member = new CPlacedKigurumi(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry);
-		member->AddToPath(prev, owner, i);
+		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
 	owner->callback = PlayPlacedKigurumiSound;

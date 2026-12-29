@@ -208,7 +208,7 @@ BOOL FileManager::initDmCacheTable(int counter) {
 
 // Address: 0x000265A0
 // Status: matching
-void FileManager::freeDmCacheTable_MAYBE(int id) {
+void FileManager::freeDmCacheTable(int id) {
 	if (this->dmCacheTableBuffer != NULL) {
 		VirtualFree(this->dmCacheTableBuffer, 0, MEM_RELEASE);
 		this->dmCacheTableBuffer = NULL;
@@ -266,8 +266,8 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 		return (void *)obj->textures1[z];
 	case 4:
 		z -= id * 0x400;
-		if (z >= obj->table4Count_MAYBE) return NULL;
-		return obj->table4_MAYBE[z];
+		if (z >= obj->table4Count) return NULL;
+		return obj->table4[z];
 	case 2:
 		z -= id * 0x400;
 		if (z >= obj->models1Count) return NULL;
@@ -723,9 +723,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(reader.cur->models1);
 			reader.cur->models1 = NULL;
 		}
-		if (reader.cur->table4_MAYBE != NULL) {
-			operator delete(reader.cur->table4_MAYBE);
-			reader.cur->table4_MAYBE = NULL;
+		if (reader.cur->table4 != NULL) {
+			operator delete(reader.cur->table4);
+			reader.cur->table4 = NULL;
 		}
 		if (reader.cur->bin3 != NULL) {
 			operator delete(reader.cur->bin3);
@@ -802,9 +802,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(obj->models1);
 			obj->models1 = NULL;
 		}
-		if (obj->table4_MAYBE != NULL) {
-			operator delete(obj->table4_MAYBE);
-			obj->table4_MAYBE = NULL;
+		if (obj->table4 != NULL) {
+			operator delete(obj->table4);
+			obj->table4 = NULL;
 		}
 		if (obj->bin3 != NULL) {
 			operator delete(obj->bin3);

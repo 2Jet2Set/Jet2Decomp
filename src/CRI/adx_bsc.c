@@ -9,11 +9,11 @@
 #include "cri_be.h"
 
 extern ADXB_OBJ adxb_obj[16];
-extern void (*ahxdetachfunc_MAYBE)(Sint32 arg);
+extern void (*ahxsetsjifunc)(Sint32 arg);
 
 extern Sint32 ADX_DecodeInfo(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, Sint8 *bps, Sint8 *nch, Sint8 *bsize, Sint32 *sfreq, Sint32 *nsmpl, Sint32 *smplblk);
 extern Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg);
-extern Sint32 ADX_DecodeInfoExLoop_MAYBE(Uint8 *buf, Sint32 siz, void *a, void *b, void *c, void *d, void *e, void *f, void *g);
+extern Sint32 ADX_DecodeInfoExLoop(Uint8 *buf, Sint32 siz, void *a, void *b, void *c, void *d, void *e, void *f, void *g);
 extern void ADXPD_SetCoef(void *pd, Sint32 sfreq, Sint32 coef);
 extern void ADXPD_EntryMono(void *pd, Sint8 *a, Sint32 n, Sint16 *buf);
 extern void ADXPD_EntrySte(void *pd, Sint8 *a, Sint32 n, Sint16 *buf0, Sint16 *buf1);
@@ -26,7 +26,7 @@ extern void ADXPD_ExecHndl(void *pd);
 extern void ADXPD_Stop(void *pd);
 extern void ADXPD_Reset(void *pd);
 extern void ADXPD_Init(void);
-extern void AdxbExecOneSpsd(ADXB_OBJ *b);
+extern void ADXB_ExecOneSpsd(ADXB_OBJ *b);
 extern void ADXB_ExecOneAiff(ADXB_OBJ *b);
 extern void ADXB_ExecOneAu(ADXB_OBJ *b);
 extern void ADXB_ExecOneWav(ADXB_OBJ *b);
@@ -42,7 +42,7 @@ void ADXB_Init(void)
 
 // Address: 0x00142570
 // Status: matching
-Sint8 *AdxbGetWr(ADXB_OBJ *b, Sint32 *p, Sint32 *n, Sint32 *total)
+Sint8 *adxb_DefGetWr(ADXB_OBJ *b, Sint32 *p, Sint32 *n, Sint32 *total)
 {
 	*p = b->wrofst;
 	*n = b->pcmhalf - b->wrofst;
@@ -52,7 +52,7 @@ Sint8 *AdxbGetWr(ADXB_OBJ *b, Sint32 *p, Sint32 *n, Sint32 *total)
 
 // Address: 0x001425B0
 // Status: matching
-void AdxbAddWr(ADXB_OBJ *b, Sint32 a, Sint32 n)
+void adxb_DefAddWr(ADXB_OBJ *b, Sint32 a, Sint32 n)
 {
 	b->wrofst += n;
 	b->wrtotal += n;
@@ -74,7 +74,7 @@ void ADXB_Destroy(ADXB_OBJ *b)
 Sint32 ADXB_DecodeHeaderAdx(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
 	Sint16 dataofst;
-	b->hdrset_MAYBE = 1;
+	b->hdrset = 1;
 	if (ADX_DecodeInfo(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk) < 0)
 		return 0;
 	if (b->fmt > 4) {
@@ -90,7 +90,7 @@ Sint32 ADXB_DecodeHeaderAdx(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 		if (ADX_DecodeInfoExADPCM2(buf, siz, &b->lpflg) < 0)
 			return 0;
 		ADXPD_SetCoef(b->pd, b->sfreq, b->lpflg);
-		ADX_DecodeInfoExLoop_MAYBE(buf, siz, &b->lpinsnsmpl, &b->numloop, &b->hdr1a_MAYBE, &b->lpstartpos, &b->lpstartofst, &b->lpendpos, &b->lpendofst);
+		ADX_DecodeInfoExLoop(buf, siz, &b->lpinsnsmpl, &b->numloop, &b->lptype, &b->lpstartpos, &b->lpstartofst, &b->lpendpos, &b->lpendofst);
 		b->format = 0;
 	}
 	b->dec.nch = b->nch;
@@ -99,11 +99,11 @@ Sint32 ADXB_DecodeHeaderAdx(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	b->dec.buf = (Sint16 *)b->pcmbuf;
 	b->dec.end = b->pcmhalf;
 	b->dec.stride = b->pcmstride;
-	b->cntPtr_MAYBE = &b->cnt_MAYBE;
-	b->dly0_MAYBE = b->idly0_MAYBE;
-	b->dly1_MAYBE = b->idly1_MAYBE;
+	b->pcnt = &b->cnt;
+	b->dly0 = b->idly0;
+	b->dly1 = b->idly1;
 	b->wrofst = 0;
-	*b->cntPtr_MAYBE = 0;
+	*b->pcnt = 0;
 	return dataofst;
 }
 
@@ -139,7 +139,7 @@ Sint32 ADXB_DecodeHeader(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 
 // Address: 0x00142810
 // Status: matching
-void ADXB_EntryGetWrFunc_MAYBE(ADXB_OBJ *b, Sint8 *(*func)(ADXB_OBJ *, Sint32 *, Sint32 *, Sint32 *), ADXB_OBJ *obj)
+void ADXB_EntryGetWrFunc(ADXB_OBJ *b, Sint8 *(*func)(ADXB_OBJ *, Sint32 *, Sint32 *, Sint32 *), ADXB_OBJ *obj)
 {
 	b->getwr = func;
 	b->getwr_obj = obj;
@@ -254,7 +254,7 @@ void ADXB_EntryData(ADXB_OBJ *b, Sint8 *a, Sint32 n)
 		b->dec.src = a;
 		b->dec.srcblk = n / (b->bps / 8 * b->nch);
 	}
-	b->entrysmpl_MAYBE = 0;
+	b->unused_0x74 = 0;
 }
 
 // Address: 0x001429B0
@@ -305,7 +305,7 @@ Sint32 ADXB_GetDecNumSmpl(ADXB_OBJ *b)
 // position read again there keeps w0 in a register to the end of the counts. buf is worked out in each arm, and the
 // moved load is what puts dec.nch in eax ahead of the compare. skip-- sits right after its definition, otherwise the
 // subtraction moves past the second divide and the remainder is spilled.
-void ADXB_EvokeDecode_MAYBE(ADXB_OBJ *b)
+void ADXB_EvokeDecode(ADXB_OBJ *b)
 {
 	ADXB_DEC *dec = &b->dec;
 	Sint32 n;
@@ -354,7 +354,7 @@ void ADXB_EvokeDecode_MAYBE(ADXB_OBJ *b)
 
 // Address: 0x00142B40
 // Status: matching
-void ADXB_CopyExtraBufMono_MAYBE(Sint16 *base, Sint32 off1, Sint32 off2, Sint32 n)
+void ADXB_CopyExtraBufSte(Sint16 *base, Sint32 off1, Sint32 off2, Sint32 n)
 {
 	Sint16 *src = base + off1;
 	Sint16 *dst = base;
@@ -391,7 +391,7 @@ void ADXB_EndDecode(ADXB_OBJ *b)
 	if (w0 >= end) {
 		w0 -= end;
 		if (dec->nch == 2) {
-			ADXB_CopyExtraBufMono_MAYBE(buf, end, stride, w0);
+			ADXB_CopyExtraBufSte(buf, end, stride, w0);
 		} else {
 			Sint16 *src = buf + end;
 			Sint16 *dst = buf;
@@ -409,7 +409,7 @@ void ADXB_ExecOneAdx(ADXB_OBJ *b)
 	if (b->stat == 1) {
 		if (ADXPD_GetStat(b->pd) == 0) {
 			b->getwr(b->getwr_obj, &b->dec.pos, &b->dec.room, &b->dec.total);
-			ADXB_EvokeDecode_MAYBE(b);
+			ADXB_EvokeDecode(b);
 			b->stat = 2;
 		}
 	}
@@ -434,7 +434,7 @@ void ADXB_ExecHndl(ADXB_OBJ *b)
 	else if (f == 10)
 		ADXB_ExecOneAhx(b);
 	else if (f == 2)
-		AdxbExecOneSpsd(b);
+		ADXB_ExecOneSpsd(b);
 	else if (f == 3)
 		ADXB_ExecOneAiff(b);
 	else if (f == 4)
@@ -469,24 +469,24 @@ ADXB_OBJ *ADXB_Create(Sint32 a, Sint8 *b, Sint32 c, Sint32 d)
 	p->pcmbuf = b;
 	p->pcmhalf = c;
 	p->pcmstride = d;
-	p->getwr = AdxbGetWr;
+	p->getwr = adxb_DefGetWr;
 	p->getwr_obj = p;
-	p->addwr = (void (*)(ADXB_OBJ *, Sint32, Sint32))AdxbAddWr;
+	p->addwr = (void (*)(ADXB_OBJ *, Sint32, Sint32))adxb_DefAddWr;
 	p->addwr_obj = p;
 	return p;
 }
 
 // Address: 0x00142EA0
 // Status: matching
-void AdxbSetInSj_MAYBE(ADXB_OBJ *b)
+void ADXB_SetAhxInSj(ADXB_OBJ *b)
 {
 	if (b->ahxinsj != 0)
-		ahxdetachfunc_MAYBE(b->ahxinsj);
+		ahxsetsjifunc(b->ahxinsj);
 }
 
 // Address: 0x00142EC0
 // Status: matching
-void AdxbSetMaxDecSmpl(ADXB_OBJ *b, Sint32 n)
+void ADXB_SetAhxDecSmpl(ADXB_OBJ *b, Sint32 n)
 {
 	b->maxdecsmpl = n;
 	b->maxdecblk = n / 0x60;

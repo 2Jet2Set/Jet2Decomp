@@ -28,7 +28,7 @@ int CPlayer::FindDeepestContactType1(int * side, float * length) {
 	if (deepest != NULL) {
 		*side = FlyingContactAnimation(deepest);
 		*length = vNorm(&deepest->otherOffset);
-		if (deepest->otherVariant_MAYBE == 1) {
+		if (deepest->otherCondition == 1) {
 			result = 2;
 		}
 	} else {
@@ -227,9 +227,9 @@ void CPlayer::TakePickups() {
 				if (node != NULL) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						SetWindowValues_MAYBE(cam->textOverlayID_MAYBE, 3, node->soul.soulId_MAYBE, 0, 0);
+						SetWindowValues(cam->windowID, 3, node->soul.soulId, 0, 0);
 					}
-					createGraffitiSoulCollectView(this, node->soul.soulId_MAYBE);
+					createGraffitiSoulCollectView(this, node->soul.soulId);
 					new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0x16, 0xB);
 					this->PlayProfKGotGraffitiSoul();
 				}
@@ -271,9 +271,9 @@ void CPlayer::TakePickups() {
 						this->heldItem = ITEM_NONE;
 						PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 						if (cam != NULL) {
-							FadeWindowPictures(cam->textOverlayID_MAYBE, FALSE);
+							FadeWindowPictures(cam->windowID, FALSE);
 							this->vsItemPicture = 1;
-							MakeWindowThrowOrFall(cam->textOverlayID_MAYBE, 0, 4, 30.0f);
+							MakeWindowThrowOrFall(cam->windowID, 0, 4, 30.0f);
 						} else {
 							this->vsItemPicture = 0;
 						}
@@ -300,7 +300,7 @@ void CPlayer::TakePickups() {
 				if (this->vsItemPicture != 0) {
 					PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						FadeWindowPictures(cam->textOverlayID_MAYBE, TRUE);
+						FadeWindowPictures(cam->windowID, TRUE);
 					}
 					this->vsItemPicture = 0;
 				}
@@ -380,7 +380,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
-	TransformVertex(&body.x, &this->somePlayerFile1[0].x);
+	TransformVertex(&body.x, &this->probePoints[0].x);
 	PopMatrix();
 	SetTranslateTransformedCoord(&this->triangleMove.x);
 	SetTranslateTransformedCoord(&this->stagePushX);
@@ -419,11 +419,11 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 		RotateX(angles[0]);
 		RotateZ(angles[2]);
 		RotateY(angles[1]);
-		TransformVertex(&points[0].x, &this->somePlayerFile1[3].x);
-		TransformVertex(&points[1].x, &this->somePlayerFile1[4].x);
-		TransformVertex(&points[2].x, &this->somePlayerFile1[5].x);
-		TransformVertex(&points[3].x, &this->somePlayerFile1[6].x);
-		TransformVertex(&points[4].x, &this->somePlayerFile1[7].x);
+		TransformVertex(&points[0].x, &this->probePoints[3].x);
+		TransformVertex(&points[1].x, &this->probePoints[4].x);
+		TransformVertex(&points[2].x, &this->probePoints[5].x);
+		TransformVertex(&points[3].x, &this->probePoints[6].x);
+		TransformVertex(&points[4].x, &this->probePoints[7].x);
 		PopMatrix();
 		UINT count = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
 		count = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, count, 0x1124, this->stats->move[this->invincible].stepDistance);
@@ -468,15 +468,15 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
 	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[3].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[4].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[5].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[6].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[7].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[3].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[4].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[5].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[6].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[7].x);
 	PopMatrix();
 	this->groundY = this->position.y;
 	if (result == 1) {
-		g_collisionManager.AddPoint(this->groundObjectId, this->m_ActID, &this->position, (float)this->stats->grindHitRadius_MAYBE);
+		g_collisionManager.AddPoint(this->groundObjectId, this->m_ActID, &this->position, (float)this->stats->weight);
 	}
 	return result;
 }
@@ -515,8 +515,8 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	SetTranslateTransformedCoord(&this->stagePushX);
 	RotateY(this->angleY);
 	RotateX(-this->pitch);
-	SetTranslateTransformed(0.0f, this->someSpeed, this->speedForwards);
-	TransformVertex(&next.x, &this->somePlayerFile1[8].x);
+	SetTranslateTransformed(0.0f, this->verticalSpeed, this->speedForwards);
+	TransformVertex(&next.x, &this->probePoints[8].x);
 	PopMatrix();
 	this->triangleMove.x = 0.0f;
 	this->triangleMove.y = 0.0f;
@@ -526,7 +526,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	this->stagePushY = 0;
 	this->stagePushZ = 0;
 	pos = next;
-	if (this->skipRailSearch_MAYBE == 0) {
+	if (this->skipRailSearch == 0) {
 		if (this->FindRailAhead(&pos, &this->angleX, &this->bodyPoint5) ||
 		    this->FindRailAhead(&pos, &this->angleX, &this->bodyPoint6)) {
 			return 2;
@@ -537,12 +537,12 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 		SetTranslateTransformedCoord(&pos.x);
 		RotateY(this->angleY);
 		RotateX(-this->pitch);
-		SetTranslateTransformed(-this->somePlayerFile1[8].x, -this->somePlayerFile1[8].y, -this->somePlayerFile1[8].z);
-		TransformVertex(&points[0].x, &this->somePlayerFile1[9].x);
-		TransformVertex(&points[1].x, &this->somePlayerFile1[10].x);
-		TransformVertex(&points[2].x, &this->somePlayerFile1[11].x);
-		TransformVertex(&points[3].x, &this->somePlayerFile1[12].x);
-		TransformVertex(&points[4].x, &this->somePlayerFile1[13].x);
+		SetTranslateTransformed(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
+		TransformVertex(&points[0].x, &this->probePoints[9].x);
+		TransformVertex(&points[1].x, &this->probePoints[10].x);
+		TransformVertex(&points[2].x, &this->probePoints[11].x);
+		TransformVertex(&points[3].x, &this->probePoints[12].x);
+		TransformVertex(&points[4].x, &this->probePoints[13].x);
 		PopMatrix();
 		contactCount = this->SweepSphere(&this->bodyPoints[0], &points[0], 0, contacts, 0, 0x1124, this->stats->move[this->invincible].stepDistance);
 		contactCount = this->SweepSphere(&this->bodyPoints[1], &points[1], 0, contacts, contactCount, 0x1124, this->stats->move[this->invincible].stepDistance);
@@ -618,11 +618,11 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			PushIdentityMatrix();
 			SetTranslateTransformedCoord(&pos.x);
 			TransformVertex(&this->position.x, NULL);
-			TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[3].x);
-			TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[4].x);
-			TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[5].x);
-			TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[6].x);
-			TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[7].x);
+			TransformVertex(&this->bodyPoints[0].x, &this->probePoints[3].x);
+			TransformVertex(&this->bodyPoints[1].x, &this->probePoints[4].x);
+			TransformVertex(&this->bodyPoints[2].x, &this->probePoints[5].x);
+			TransformVertex(&this->bodyPoints[3].x, &this->probePoints[6].x);
+			TransformVertex(&this->bodyPoints[4].x, &this->probePoints[7].x);
 			PopMatrix();
 			savedSpeed = this->speedForwards;
 			this->speedForwards = 0.0f;
@@ -631,7 +631,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			return movedResult;
 		}
 	}
-	if ((contacts[0].flags & 0x20) && contactCount > 0 && this->skipRailSearch_MAYBE == 0) {
+	if ((contacts[0].flags & 0x20) && contactCount > 0 && this->skipRailSearch == 0) {
 		int heading = this->HeadingOnPlane(&contacts[0].plane);
 		int difference = AngleDiff(this->angleY, heading);
 		int limit = this->params->railHeadingLimit;
@@ -642,7 +642,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			SetTranslateTransformedCoord(&pos.x);
 			RotateY(heading);
 			RotateX(-this->pitch);
-			SetTranslateTransformedCoord(&this->somePlayerFile1[22].x);
+			SetTranslateTransformedCoord(&this->probePoints[22].x);
 			TransformVertex(&points[0].x, NULL);
 			probeOffset.x = this->stats->move[this->invincible].wallProbe[0]; // +0x134
 			probeOffset.y = 0.0f;
@@ -699,8 +699,8 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 					this->savedPitch = this->pitch;
 					result = 3;
 					pos = wallPos;
-					this->wallPlane_MAYBE = this->surfacePlane;
-					this->lastWallPlane = &this->wallPlane_MAYBE;
+					this->wallPlane = this->surfacePlane;
+					this->lastWallPlane = &this->wallPlane;
 				}
 			}
 		}
@@ -710,17 +710,17 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	SetTranslateTransformedCoord(&pos.x);
 	RotateY(this->angleY);
 	RotateX(-this->pitch);
-	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset_MAYBE.x);
-	SetTranslateTransformed(-this->somePlayerFile1[8].x, -this->somePlayerFile1[8].y, -this->somePlayerFile1[8].z);
+	TransformVertex(&this->bodyPoint6.x, &g_bodyPoint6Offset.x);
+	SetTranslateTransformed(-this->probePoints[8].x, -this->probePoints[8].y, -this->probePoints[8].z);
 	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[9].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[10].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[11].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[12].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[13].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[9].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[10].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[11].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[12].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[13].x);
 	PopMatrix();
-	this->grindMaskFlag_MAYBE = 0;
-	this->stageMaskFlag_MAYBE = 0;
+	this->railFrontOnly = 0;
+	this->ignoreHalfpipe = 0;
 	return result;
 }
 
@@ -883,12 +883,12 @@ int CPlayer::AdvanceGrind(int * angle) {
 	dot = vDot(&this->railDirection, &up);
 	if (result == 2) {
 		if (this->railFound == 0) {
-			g_collisionManager.AddHit(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->grindHitRadius_MAYBE, this->railForward);
+			g_collisionManager.AddHit(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->weight, this->railForward);
 		}
 		if (FAbs(dot) > 0.9f || this->railPoint.y < 0.0f) {
 			this->verticalGrind = 1;
-			if (dot > 0.0f) this->railMirrored_MAYBE = 1;
-			else this->railMirrored_MAYBE = 0;
+			if (dot > 0.0f) this->verticalGrindUp = 1;
+			else this->verticalGrindUp = 0;
 			this->grindYaw = this->Yaw(&this->railPoint);
 		} else {
 			this->verticalGrind = 0;
@@ -904,15 +904,15 @@ int CPlayer::AdvanceGrind(int * angle) {
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
 	TransformVertex(&this->position.x, NULL);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[17].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[18].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[19].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[20].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[21].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[17].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[18].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[19].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[20].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[21].x);
 	PopMatrix();
 	this->groundY = this->position.y;
 	return 2;
 }
 
-extern D3DVECTOR g_bodyPoint6Offset_MAYBE;
+extern D3DVECTOR g_bodyPoint6Offset;
 

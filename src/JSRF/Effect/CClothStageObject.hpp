@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Effect/CClothStageObject.hpp
 Declarations for the object at 0x000ADE90 (the action with vtable
 0x001CD730, CClothStageObject): one placed stage object with a model, a
-CClothGrid_MAYBE made for that model and a collision sphere.
+CClothGrid made for that model and a collision sphere.
 */
 
 #ifndef CCLOTHSTAGEOBJECT_HPP
@@ -9,7 +9,7 @@ CClothGrid_MAYBE made for that model and a collision sphere.
 
 #include "CShards.hpp" // Progress, RotateCoord, TestModelVisible
 #include "../Stage/CFallingStageObjects.hpp" // StageObjectPlacement, ColliderResult, CStageObjectManager
-#include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid_MAYBE
+#include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The callers pass a second argument 0, which GetRotationCoord ignores
@@ -19,7 +19,7 @@ void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 
 // Record of the stage object file (FileGet type 6, kind 5, 0x11) that the
 // placement selects (0x68 bytes). gravity to wind1Z are handed to the
-// CClothGrid_MAYBE.
+// CClothGrid.
 struct OneModelRecord {
 	DWORD     unused_0x00;
 	DWORD     modelKey;      // key of the model (FileGet kind 2)
@@ -47,28 +47,28 @@ struct OneModelRecord {
 
 // The action with vtable 0x001CD730
 struct CClothStageObject : CActBase {
-	int                   timer_MAYBE;
+	int                   unused_0x44;
 	StageObjectPlacement placement;   // 0x48
 	OneModelRecord      data;        // 0x70
 	int                   regionHandle;    // handle from CStageRegions::FindRegion
-	float                 regionValue_MAYBE;
+	float                 regionValue;
 	int                   drawn;    // set when drawn
 	int                   visible;
 	UINT                  fileIndex;   // 0xE8
-	int                   handle_MAYBE;
+	int                   unused_0xEC;
 	Progress *   model;       // 0xF0
-	CClothGrid_MAYBE *     owned;       // 0xF4
+	CClothGrid *     cloth;             // 0xF4
 	D3DVECTOR             position;    // 0xF8
 	int                   angles[3];   // 0x104
 	float                 scale[3];    // 0x110
 	D3DVECTOR             spherePosition;
-	D3DVECTOR             restPosition_MAYBE;
+	D3DVECTOR             homePosition;
 	D3DVECTOR             velocity;    // 0x134
 	int                   alpha;       // 0x140
 	BYTE                  pad_0x144[0x184 - 0x144];
 	int                   visibility;   // result of TestModelVisible
 	float                 depth;   // depth from TestModelVisible, becomes m_fZ
-	int                   counter_MAYBE;
+	int                   stateFrames;
 	int                   state;       // 0x190
 	float                 radius;      // 0x194
 	ColliderSphereQuery   sphereQuery; // 0x198

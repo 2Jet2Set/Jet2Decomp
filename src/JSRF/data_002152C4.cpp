@@ -13,11 +13,11 @@ PlayerContactMethod g_wallrideContactHandlers[12] = {
 	0,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::damageMisc2,
-	(PlayerContactMethod)&CPlayer::damageExplosion,
+	(PlayerContactMethod)&CPlayer::AirFenceContact,
+	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	0,
 	0,
 	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
-	(PlayerContactMethod)&CPlayer::AirTimedContact_MAYBE,
-	(PlayerContactMethod)&CPlayer::damageMisc1
+	(PlayerContactMethod)&CPlayer::AirRammedContact,
+	(PlayerContactMethod)&CPlayer::AirMiscContact
 };

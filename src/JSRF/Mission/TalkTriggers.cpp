@@ -92,17 +92,17 @@ TalkCharacterNode * CTalkRegistry::FindTalkCharacter(int id) {
 
 // Address: 0x0006C640
 // Status: matching
-void CTalkRegistry::AddTalkTrigger(TalkTrigger * trigger, int exclusive_MAYBE, int matchId_MAYBE, int entering_MAYBE, int characterId) {
+void CTalkRegistry::AddTalkTrigger(TalkTrigger * trigger, int talkPressed, int talking, int canStart, int characterId) {
 	*this->triggersTail = trigger;
 	this->triggersTail = &trigger->next;
 	trigger->character = 0;
-	trigger->touched_MAYBE = FALSE;
-	trigger->entered_MAYBE = FALSE;
-	trigger->noEvent_MAYBE = FALSE;
+	trigger->canTalk = FALSE;
+	trigger->entered = FALSE;
+	trigger->noEvent = FALSE;
 	trigger->characterId = characterId;
-	trigger->exclusive_MAYBE = exclusive_MAYBE;
-	trigger->matchId_MAYBE = matchId_MAYBE;
-	trigger->entering_MAYBE = entering_MAYBE;
+	trigger->talkPressed = talkPressed;
+	trigger->talking = talking;
+	trigger->canStart = canStart;
 	trigger->next = NULL;
 }
 
@@ -132,15 +132,15 @@ void CTalkRegistry::calledDuringExec() {
 		character->enteredTrigger = 0;
 		BOOL hit = FALSE;
 		for (TalkTrigger * trigger = this->triggers; trigger != NULL; trigger = trigger->next) {
-			if (trigger->matchId_MAYBE) {
+			if (trigger->talking) {
 				if (trigger->characterId == character->id) {
-					if (character->character.boundsOnly_MAYBE) {
-						if (someVecsDirectionCheck(&trigger->position, character->character.bounds)) {
+					if (character->character.boundsOnly) {
+						if (IsInVolume(&trigger->position, character->character.bounds)) {
 							hit = TRUE;
 						}
-					} else if (someVecsDirectionCheck(&trigger->position, character->character.bounds2)) {
+					} else if (IsInVolume(&trigger->position, character->character.bounds2)) {
 						hit = TRUE;
-					} else if (someVecsDirectionCheck(&trigger->position, character->character.bounds) && !trigger->exclusive_MAYBE) {
+					} else if (IsInVolume(&trigger->position, character->character.bounds) && !trigger->talkPressed) {
 						hit = TRUE;
 					}
 					if (hit) {
@@ -150,26 +150,26 @@ void CTalkRegistry::calledDuringExec() {
 					}
 				}
 			} else {
-				if (trigger->entering_MAYBE) {
-					if (character->character.boundsOnly_MAYBE) {
-						if (someVecsDirectionCheck(&trigger->position, character->character.bounds)) {
+				if (trigger->canStart) {
+					if (character->character.boundsOnly) {
+						if (IsInVolume(&trigger->position, character->character.bounds)) {
 							hit = TRUE;
 						}
-					} else if (someVecsDirectionCheck(&trigger->position, character->character.bounds2)) {
+					} else if (IsInVolume(&trigger->position, character->character.bounds2)) {
 						hit = TRUE;
-					} else if (someVecsDirectionCheck(&trigger->position, character->character.bounds)) {
-						if (trigger->exclusive_MAYBE) {
+					} else if (IsInVolume(&trigger->position, character->character.bounds)) {
+						if (trigger->talkPressed) {
 							hit = TRUE;
 						}
-						trigger->touched_MAYBE = TRUE;
+						trigger->canTalk = TRUE;
 					}
 				}
 				if (hit) {
-					trigger->entered_MAYBE = TRUE;
+					trigger->entered = TRUE;
 					trigger->character = character->id;
 					trigger->characterIndex = character->index;
 					if (character->character.event == -1) {
-						trigger->noEvent_MAYBE = TRUE;
+						trigger->noEvent = TRUE;
 					} else {
 						character->enteredTrigger = trigger->index + 1;
 					}

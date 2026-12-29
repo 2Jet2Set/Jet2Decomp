@@ -24,7 +24,7 @@ struct VsRepeat {
 struct VsPlayer {
 	int   state;       // 0x00, 0 at first; 1 choosing the kind of tag, 2 and 4 moving through the lists, 5 and 6 done
 	int   kindColumn;    // 0x04, the column of the kind row, 0 to 9
-	DWORD startKind_MAYBE;    // 0x08, 8 at first
+	DWORD unused_0x08;        // 0x08, 8 at first
 	int   soul;        // 0x0C, the tag picked, -1 none
 	int   colour;      // 0x10, the global 0x1BC + player: -1 when the player is not in the game
 	UINT  type;        // 0x14, the kind of tag (eTAGTYPE), 0 to 4 graffiti sizes, 5 and on custom
@@ -45,8 +45,8 @@ struct CVersusTagSelect : CActBase {
 	BYTE         pad_0x60[0x64 - 0x60];
 	UINT         state;                   // 0x64, 0-0xB, Exec0Default
 	BYTE         pad_0x68[0x6C - 0x68];
-	DWORD        usedTags_MAYBE[8];             // 0x6C
-	int          hasLoadedTags_MAYBE;                // 0x8C, the result of reading the hard disk tags, 0 when none is loaded
+	DWORD        unused_0x6C[8];                // 0x6C
+	int          hasLoadedTags;                      // 0x8C, the result of reading the hard disk tags, 0 when none is loaded
 	BYTE         pad_0x90[0x11C - 0x90];
 	BYTE         loaded[0x118];           // 0x11C, set when the tag in the slot was read
 	BYTE         kind[0x118];             // 0x234, the size of the tag in the slot
@@ -56,7 +56,7 @@ struct CVersusTagSelect : CActBase {
 	VsRepeat repeat[4];               // 0x6EC
 	float        pulseRate;               // 0x72C, 1.0
 	float        pulse;               // 0x730, the pulse of the highlight, 0 to 1 (rate pulseRate, 1/30 of it a frame)
-	BYTE         pulseAlpha_MAYBE;               // 0x734, 100
+	BYTE         pulseAlpha;                     // 0x734, 100
 	BYTE         pulseRed;               // 0x735, the colour of the pulse of the highlight
 	BYTE         pulseGreen;
 	BYTE         pulseBlue;
@@ -73,9 +73,9 @@ struct CVersusTagSelect : CActBase {
 	void ResetPicks();
 	void StartSelection();
 	void AssignFreeTags();
-	int  IsBackPressed_MAYBE();
+	int  IsBackPressed();
 	void DrawTagNumber(int player);
-	int  TagSetOffset_MAYBE();
+	int  TagSet();
 	void ReadKindRowInput(int player);
 	void ReadFirstMenuInput(int player);
 	int  IsTagFree(int soul, int number, int player);

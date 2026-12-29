@@ -125,7 +125,7 @@ CPlayerMarker::CPlayerMarker(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 		this->regionHandle = g_stageRegions.FindRegion(&origin, this->regionHandle);
 		PopMatrix();
 		if (this->hasMark != 0) {
-			this->markTexture = g_textureSlots.CreateDepthBufferKey_MAYBE(0x100);
+			this->markTexture = g_textureSlots.CreateRenderTargetKey(0x100);
 			new CMarkCamera(this, (eACTID)-1, (eACTFLAG)0x400001);
 			MarkVertex vertices[4] = {
 				{ -25.0f, 0.0f, -25.0f, 0x80FFFFFF, 0.0f, 0.0f },
@@ -234,7 +234,7 @@ void CPlayerMarker::Exec0Default() {
 		g_collisionManager.registerObjectCollisions(&this->collisionEntry);
 	}
 	if (this->hasMark != 0 && this->playersFound <= 2) {
-		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_SOMEPLAYERSTATE_MIN);
+		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(eACTID_PLAYERINPUT_MIN);
 		if (state != NULL) {
 			CActBase * camera = g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL) {

@@ -30,7 +30,7 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->count_MAYBE = 0;
+	this->unused_0xC8 = 0;
 	int page = menu->PageSelection(13);
 	this->selected = page;
 	this->previous = page;
@@ -49,16 +49,16 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	if (this->sprites[2] != NULL) {
 		this->sprites[2]->flags &= ~1;
 	}
-	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
+	this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
+	if (this->pageTitle != NULL) {
+		this->pageTitle->flags &= ~1;
+		this->pageTitle->flags |= 1;
+		this->pageTitle->flags &= ~8;
+	}
+	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
-		this->background->flags &= ~8;
-	}
-	this->frame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
-	if (this->frame != NULL) {
-		this->frame->flags &= ~1;
-		this->frame->flags |= 1;
 	}
 	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->animFrame = 0.0f;
@@ -83,9 +83,9 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 		this->sliders[1]->flags |= 1;
 	}
 	this->sliderAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 1);
-	this->timer_MAYBE = 0;
-	this->counter_MAYBE = 0;
-	this->delay_MAYBE = 0;
+	this->unused_0xA4 = 0;
+	this->unused_0xA8 = 0;
+	this->amount = 0;
 	this->step = 1.0f;
 	this->flash = 0.5f;
 }
@@ -103,7 +103,7 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -113,12 +113,12 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->frame != NULL) {
-			this->frame->Draw(this->anim, this->animFrame);
-		}
 		if (this->background != NULL) {
+			this->background->Draw(this->anim, this->animFrame);
+		}
+		if (this->pageTitle != NULL) {
 			PushMatrix();
-			this->background->Draw(NULL, 0.0f);
+			this->pageTitle->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 		for (int i = 0; i < 3; i++) {
@@ -184,7 +184,7 @@ COptionsPage::~COptionsPage() {
 // Address: 0x0011CC80
 // Status: matching
 // Plays a sound when the page selection or one of the three values changes; steps the animation of the
-// frame and the flash of the highlighted sprite.
+// background and the flash of the highlighted sprite.
 void COptionsPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {

@@ -13,11 +13,11 @@ PlayerContactMethod g_grindContactMethods[12] = {
 	0,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::damageMisc2,
-	(PlayerContactMethod)&CPlayer::damageExplosion,
+	(PlayerContactMethod)&CPlayer::AirFenceContact,
+	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	0,
 	0,
 	(PlayerContactMethod)&CPlayer::ResetBoost,
-	(PlayerContactMethod)&CPlayer::GrindTimedContact_MAYBE,
-	(PlayerContactMethod)&CPlayer::damageMisc1
+	(PlayerContactMethod)&CPlayer::GrindRammedContact,
+	(PlayerContactMethod)&CPlayer::AirMiscContact
 };

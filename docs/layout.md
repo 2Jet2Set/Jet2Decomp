@@ -257,8 +257,8 @@ What shows one object:
 - An exception handler block pushed from both sides, since the linker folds handler blocks only inside an object. In the
   original, 117 handler blocks are pushed by more than one function, and all but two lie inside one object of the tree.
   CMission (0x4A910 to 0x5BCDF) is proved this way: 0x1872E8 is pushed by eight functions from CMission's constructor on
-  plus the character-select constructor 0x58240, and 0x18744B by seven from 0x4C200 on plus SpawnWhenLoaded and
-  SpawnPlayer (0x56830, 0x568F0). Written as one object it emits in the original's order, and `.text` has the
+  plus the character-select constructor 0x58240, and 0x18744B by seven from 0x4C200 on plus StartCanFlight and
+  StartCanCatch (0x56830, 0x568F0). Written as one object it emits in the original's order, and `.text` has the
   original's size.
 - A function claimed in one file lying among the other file's functions, nearly always a waiting `??_G`. Join the
   constructor and destructor first. CEndingPictures, CLensFlare, CArmKaijin, the ADX stream manager, CSoundSources and
@@ -459,7 +459,7 @@ set.
 - Twins with one name never reach the sort, because the first object to define a public name keeps it. A twin defined
   right behind the other in one object lands in place whichever the sort keeps (CPathEnemy's slots 36 and 38).
 - The `??_G` and destructor pairs of classes made in turn are two sets of twins, picked apart. The kept destructor can
-  be another class's than the kept `??_G`: ThrownObject keeps CThrownKind2's (0xC5800 and 0xC5820), and the original's
+  be another class's than the kept `??_G`: Shot keeps CTankShell's (0xC5800 and 0xC5820), and the original's
   bytes need the destructor of the first or second class with that `??_G`, or the fourth class's `??_G` with that
   destructor. Only the array changes that; no source order does.
 - `??_9` thunks are named by vtable offset alone (`??_9@$BLI@AE` is 0xB8), so the first object's is kept by name. A lone
@@ -535,13 +535,13 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   `??_9` thunks, so a table can hide functions nothing calls directly.
 - A global whose class has a destructor and either no constructor, an aggregate zero or a zero-only inline constructor
   gets an initializer of `push; call atexit`. An empty destructor makes both 16-byte stubs and leaves an unreferenced
-  `??1` COMDAT in `.text` (g_unusedObject_MAYBE, g_XboxSaveManager, `??1GraffitiSoulList`, `??1LightStack`), which is one
+  `??1` COMDAT in `.text` (g_unusedObject, g_XboxSaveManager, `??1GraffitiSoulList`, `??1LightStack`), which is one
   more entry in the code array and 0x20 more `.text`.
 - `.CRT$XCU` is a list of objects. Pair the original's initializers with ours by what their finalizers touch to learn
   which object a global belongs to. Where no function of an entry's object is known, the count of initializers still
   pins the order: the start of `.data` (`drawFuncArgs` at 0x1EB880) lies at the original's address only with the
   original's 50 initializers. Initializer 12 (0x18ADC0, between CPlayer's and LightStack's) is CLensFlare's
-  `g_unusedObject_MAYBE`, in `.bss`. Initializer 14 (0x18AE00, between LightStack's and CMission's) is `g_XboxSaveManager`
+  `g_unusedObject`, in `.bss`. Initializer 14 (0x18AE00, between LightStack's and CMission's) is `g_XboxSaveManager`
   at 0x1F97A8: members {0, -1, 0} from an inline constructor folded into `.data`, plus an empty destructor. Both register
   a finalizer that is a bare `ret` (0x18C9E0, 0x18CA00). Language's initializer at 0x18AEB0 registers one too (0x18CA90),
   so it has an empty destructor, and its constructor stores a member ahead of the call that gives `videoMode`, as the
@@ -652,7 +652,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   although FRNG has a constructor: FRNG.cpp is `/Ob2`, so the constructor defined above it is expanded into the
   initializer, which folds into zero storage, and it is still compiled out of line for SparksUpdate's
   g_stageObjectRng.
-- The game's globals object (g_effectQuads at 0x251DB0, g_spareBuffer_MAYBE) comes right behind CPlayer in link order.
+- The game's globals object (g_effectQuads at 0x251DB0, g_unusedBuffer) comes right behind CPlayer in link order.
   Nothing lies between CPlayer's `.bss` and the scratch pad, aligned to 32 at 0x231D40, and the scratch pad gives the
   first `.bss` object an 8-byte lead-in.
 - An unused `static int x = 0;` keeps its `.bss` slot in definition order, and an unused `static int x;` is dropped.

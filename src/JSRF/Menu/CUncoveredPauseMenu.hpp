@@ -18,7 +18,7 @@ file, with its camera child CDemoCamera (vtable 0x001CCE70).
 
 // Key strings by language (char ** [5] at 0x0020D2A4)
 extern char ** g_uncoveredMenuTexts[5];
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 extern int g_texIndex;
 
 float __fastcall Cos(int x);
@@ -37,7 +37,7 @@ struct CUncoveredPauseMenu : CDrawBase {
 	UINT             alpha;         // 0xBC, of the selected string
 	UINT             alphaNext;     // 0xC0, of the next selected string
 	float            frame;         // 0xC4
-	D3DVECTOR        position;      // 0xC8, g_defaultPosition_MAYBE
+	D3DVECTOR        position;      // 0xC8, g_spriteOrigin
 	int              selection;     // 0xD4
 	int              selectionNext; // 0xD8
 	float            fade;          // 0xDC, 0 to 1 while the selection changes
@@ -83,7 +83,7 @@ struct DemoFile {
 struct DemoCameraPose {
 	D3DVECTOR eye;      // 0x00
 	D3DVECTOR target;   // 0x0C
-	DWORD     projection; // passed to slot 0x7C of the graphics object
+	DWORD     fov;        // passed to slot 0x7C of the graphics object
 	int       angle; // angle for LookAt
 };
 // Animation of the camera of an entry (read by SampleCameraAnim)
@@ -99,8 +99,8 @@ struct DemoCamEntry {
 	DemoCamKeys * keys;    // 0x0C, animation of the camera, or NULL
 	D3DVECTOR        eye;      // 0x10
 	D3DVECTOR        target;   // 0x1C
-	DWORD            projection_MAYBE; // 0x28
-	DWORD            angle_MAYBE; // 0x2C
+	DWORD            fov;              // 0x28
+	DWORD            roll;        // 0x2C
 };
 
 // Camera of a demo entry (vtable 0x001CCE70, 0xD0 bytes)
@@ -113,7 +113,7 @@ struct CDemoCamera : CDrawBase {
 	BOOL      ready;     // set when the camera is ready
 	D3DVECTOR eye;     // eye
 	D3DVECTOR target;     // target
-	DWORD     projection;     // passed to slot 0x7C
+	DWORD     fov;            // passed to slot 0x7C
 	int       angle;     // angle for LookAt
 
 	CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, void * entries, DWORD entryCount);
@@ -139,7 +139,7 @@ struct DemoInitializer : CActBase {
 	virtual void Exec0Default();
 };
 
-void MissionCreate(UINT chapter, UINT idDigits34, BOOL alwaysFalse);
+void MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
 BOOL IsMissionSetUp();
 BOOL setupMssnFromBin(BOOL loadBin);
 void setMusic(int id, UINT mode);

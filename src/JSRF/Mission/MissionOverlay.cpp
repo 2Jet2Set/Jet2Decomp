@@ -15,7 +15,7 @@ The five ids of the objects it makes sit at 0x124-0x134; SetObjects makes them
 
 #include "MissionOverlay.hpp"
 #include "Countdown.hpp"
-#include "../Hud/CSummaryGlyphs_MAYBE.hpp"   // MissionStats
+#include "../Hud/CLapCounter.hpp"   // MissionStats
 #include "../Input/PadHost.hpp"
 #include "../Menu/CClearScreen.hpp"   // CClearScreen
 
@@ -27,8 +27,8 @@ The five ids of the objects it makes sit at 0x124-0x134; SetObjects makes them
 CMissionOverlay::CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->flags = 0;
-	this->flags2_MAYBE = 0;
-	this->flags3_MAYBE = 0;
+	this->unused_0x13C = 0;
+	this->unused_0x140 = 0;
 	this->choiceFlags = 0;
 	this->pauseWindowClosed = 0;
 	this->m_dwZSort = 0x19;
@@ -219,7 +219,7 @@ void CMissionOverlay::SetPlayerGlobals() {
 		MissionStats out;
 		FillPauseSummary(&out);
 		if (out.pauseOptions != NULL) {
-			switch (out.pauseOptions->showPauseIntro) {
+			switch (out.pauseOptions->missionKind) {
 			case 7:
 				g_lpActMan->SetGlobal((eGLOBAL)0x1B6, 6);
 				g_lpActMan->SetGlobal((eGLOBAL)0x1BC, 1);

@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CArmed.cpp
 Object 0x000D4470-0x000D516D: the mission object CArmed (vtable
-0x001CE478, 0x3D0 bytes), one of a flock that the factory 0x000D4F40 makes for
+0x001CE478, 0x3D0 bytes), one of a squad that the factory 0x000D4F40 makes for
 a mission object, the sound callback that the factory stores in its owner, and the factory.
 
 Order. The callback, the factory that stores it, then the class. The factory
@@ -171,21 +171,21 @@ int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000D4F40
 // Status: matching
-// The node calls and copies go through the bird and the plain prev pointer:
-// bird->Update (not through a converted node pointer, which loads the vtable
-// after the pushes), prev = bird directly after it (node in ebx), and the
+// The node calls and copies go through the member and the plain prev pointer:
+// member->Update (not through a converted node pointer, which loads the vtable
+// after the pushes), prev = member directly after it (node in ebx), and the
 // position read as prev->position each time (a named position pointer makes
 // the origin copy alias-conservative and swaps ebx and edi).
-void MakeArmed(CFlock * owner) {
+void MakeArmed(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
-	CFlockState_MAYBE * state = new CFlockState_MAYBE;
+	CSquadAttack * state = new CSquadAttack;
 	walk->params = &g_armedWalkParams;
 	walk->owner = owner;
 	state->owner = owner;
 	state->params = &g_armedStateParams;
 	g_armedStateParams.hopFrames = &walk->params->hopFrames;
 	owner->walker = walk;
-	owner->flockState_MAYBE = state;
+	owner->attack = state;
 	owner->formation = g_armedFormations[owner->memberCount - 1];
 	owner->first = NULL;
 	owner->callback = PlayArmedSound;
@@ -195,14 +195,14 @@ void MakeArmed(CFlock * owner) {
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < (UINT)owner->memberCount; i++) {
-		CArmed * bird = new CArmed(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
-		bird->walker = walk;
-		bird->AddToPath(prev, owner, i);
-		prev = bird;
+		CArmed * member = new CArmed(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
+		member->walker = walk;
+		member->AddToOwner(prev, owner, i);
+		prev = member;
 		TransformVertex(&prev->position.x, &owner->formation[i].x);
-		bird->drawPosition = prev->position;
+		member->drawPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
 	}
@@ -215,7 +215,7 @@ extern PathEnemyState g_armedAnimationStateTable[30];
 
 // Address: 0x000D4590
 // Status: matching
-CArmed::CArmed(CFlock * lpParent, eACTID ActID, eACTFLAG Flags)
+CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CPathEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 	this->model = (EnemyModel *)file->models[0];
@@ -229,7 +229,7 @@ CArmed::CArmed(CFlock * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->blendFrame = 0.0f;
 	this->state = 0;
 	this->flags |= 0x101;
-	this->sphere = this->model->secondMesh->sphere;
+	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_armedTypeFlags;
 	this->states = g_armedStateTable;
 	this->animationStates = g_armedAnimationStateTable;
@@ -242,7 +242,7 @@ CArmed::CArmed(CFlock * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
 	if (lpParent->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_armedTag, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_armedTag, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->flags |= 0x1000;
 	}
@@ -261,15 +261,15 @@ CArmed::~CArmed() {
 // Status: matching
 void CArmed::Reset() {
 	CPathEnemy::Reset();
-	this->hitState_MAYBE = 1;
+	this->armour = 1;
 }
 
 // Address: 0x000D47F0
 // Status: matching
-// Symbol: ?Start_MAYBE@CArmed@@UAEXXZ
+// Symbol: ?WaitForPlayer@CArmed@@UAEXXZ
 // Slot 17, the body of CPathEnemy's (CPathEnemy). The linker keeps this
 // copy, so the vtables of the whole family point here.
-void CArmed::Start_MAYBE() {
+void CArmed::WaitForPlayer() {
 	if (!(this->flags & 0x100)) {
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, 1);
@@ -289,14 +289,14 @@ void CArmed::Start_MAYBE() {
 }
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
-inline void CPathEnemy::LandRight_MAYBE() {
+inline void CPathEnemy::LandRight() {
 	if (this->animationPhase == 2) {
 		this->state = 0x11;
 		this->counter = 0;
 	}
 }
 
-inline void CPathEnemy::LandLeft_MAYBE() {
+inline void CPathEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->counter = 0;
@@ -311,7 +311,7 @@ inline void CPathEnemy::LandLeft_MAYBE() {
 // ending it with a jump to the loop epilogue (the returns are breaks). The side
 // test is written as >= (BounceRight in the then-arm).
 void CArmed::HandleContacts() {
-	if (this->hitState_MAYBE == 0) {
+	if (this->armour == 0) {
 		CPathEnemy::HandleContacts();
 		return;
 	}
@@ -332,7 +332,7 @@ void CArmed::HandleContacts() {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 			BOOL boosting = player != NULL && player->boostTimer > 0;
 			if (!boosting) {
-				if (this->hitState_MAYBE == 0 && this->TryPickUpPlayer()) {
+				if (this->armour == 0 && this->TryGrabPlayer()) {
 					break;
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);
@@ -366,16 +366,16 @@ void CArmed::HandleContacts() {
 			this->model->Animate(this->pose1, 0.0f);
 			this->model->LoadMeshMatrix(8);
 			TransformVertex(&left.x, NULL);
-			CEffectManager * sounds = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
-			if (sounds != NULL) {
-				sounds->CreateEffect(0x27, &left, NULL);
+			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
+			if (effects != NULL) {
+				effects->CreateEffect(0x27, &left, NULL);
 			}
 			this->model->LoadMeshMatrix(0);
 			SpawnFadingModel(0);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 			this->model = (EnemyModel *)file->models[1];
 			this->flags &= ~0x1000;
-			this->hitState_MAYBE = 0;
+			this->armour = 0;
 			this->model->LoadMeshMatrix(0xB);
 			TransformVertex(&left.x, NULL);
 			this->owner->RunCallback(0x10, &left);
@@ -400,16 +400,16 @@ void CArmed::HandleContacts() {
 // Symbol: _$E1
 // Address: 0x00257CF0
 PathEnemyState g_armedStateTable[30] = {
-	&CPathEnemy::Reset, &CPathEnemy::Start_MAYBE, &CPathEnemy::WaitForAnimEnd,
-	&CPathEnemy::FollowPath, &CPathEnemy::StartHop, &CPathEnemy::Airborne,
-	&CPathEnemy::AwaitLanding_MAYBE, &CPathEnemy::GetUp_MAYBE, &CPathEnemy::ReturnToPath_MAYBE,
-	&CPathEnemy::FlyForwardSoft_MAYBE, &CPathEnemy::FlyForwardHard_MAYBE, &CPathEnemy::LandForward_MAYBE,
-	&CPathEnemy::PauseForward_MAYBE, &CPathEnemy::RecoverForward_MAYBE, &CPathEnemy::FlyBackwardSoft_MAYBE,
-	&CPathEnemy::FlyBackwardHard_MAYBE, &CPathEnemy::LandBackward_MAYBE, &CPathEnemy::PauseBackward_MAYBE,
-	&CPathEnemy::RecoverBackward_MAYBE, &CPathEnemy::FlyRight_MAYBE, &CPathEnemy::LandRight_MAYBE,
-	&CPathEnemy::FlyLeft_MAYBE, &CPathEnemy::LandLeft_MAYBE, &CPathEnemy::Held_MAYBE,
-	&CPathEnemy::DropForward_MAYBE, &CPathEnemy::DropBackward_MAYBE, &CPathEnemy::Tagged_MAYBE,
-	&CPathEnemy::Escape_MAYBE, &CPathEnemy::FallAway_MAYBE, &CPathEnemy::Vanish_MAYBE,
+	&CPathEnemy::Reset, &CPathEnemy::WaitForPlayer, &CPathEnemy::WaitForAnimEnd,
+	&CPathEnemy::FollowPath, &CPathEnemy::StartDive, &CPathEnemy::Airborne,
+	&CPathEnemy::LieAfterDive, &CPathEnemy::GetUp, &CPathEnemy::ReturnToPlace,
+	&CPathEnemy::FlyForwardSoft, &CPathEnemy::FlyForwardHard, &CPathEnemy::LandForward,
+	&CPathEnemy::LieForward, &CPathEnemy::GetUpForward, &CPathEnemy::FlyBackwardSoft,
+	&CPathEnemy::FlyBackwardHard, &CPathEnemy::LandBackward, &CPathEnemy::LieBackward,
+	&CPathEnemy::GetUpBackward, &CPathEnemy::FlyRight, &CPathEnemy::LandRight,
+	&CPathEnemy::FlyLeft, &CPathEnemy::LandLeft, &CPathEnemy::ClingToPlayer,
+	&CPathEnemy::DropForward, &CPathEnemy::DropBackward, &CPathEnemy::Tagged,
+	&CPathEnemy::StartFatalFall, &CPathEnemy::FatalFall, &CPathEnemy::Vanish,
 };
 
 // Address: 0x0018B1A0
@@ -417,14 +417,14 @@ PathEnemyState g_armedStateTable[30] = {
 // Symbol: _$E3
 // Address: 0x00257DE0
 PathEnemyState g_armedAnimationStateTable[30] = {
-	&CPathEnemy::Stand_MAYBE, &CPathEnemy::Walk_MAYBE, &CPathEnemy::Hop_MAYBE,
-	&CPathEnemy::PlayOnce19, &CPathEnemy::PlayLoop21, &CPathEnemy::PlayOnce20,
-	&CPathEnemy::LookAround_MAYBE, &CPathEnemy::PlayOnce2, &CPathEnemy::PlayOnce27,
-	&CPathEnemy::PlayOnce28, &CPathEnemy::PlayOnce29, &CPathEnemy::PlayOnce7,
-	&CPathEnemy::PlayOnce22, &CPathEnemy::PlayOnce23, &CPathEnemy::PlayOnce24,
-	&CPathEnemy::PlayOnce6, &CPathEnemy::PlayOnce33, &CPathEnemy::PlayOnce34,
-	&CPathEnemy::PlayOnce35, &CPathEnemy::PlayOnce36, &CPathEnemy::GrabPlayer_MAYBE,
-	&CPathEnemy::HoldPlayer_MAYBE, &CPathEnemy::PlayOnce29FromFrame11, &CPathEnemy::PlayOnce22Again,
-	&CPathEnemy::Counterpart_MAYBE, &CPathEnemy::HoldLastFrame, &CPathEnemy::Drop_MAYBE,
-	&CPathEnemy::PlayOnce13, &CPathEnemy::Bounce_MAYBE, &CPathEnemy::PlayOnce11,
+	&CPathEnemy::PlayStand, &CPathEnemy::PlayWalk, &CPathEnemy::PlayDive,
+	&CPathEnemy::PlayDiveLanding, &CPathEnemy::PlayLieAfterDive, &CPathEnemy::PlayGetUpAfterDive,
+	&CPathEnemy::PlayIdle, &CPathEnemy::PlayNotice, &CPathEnemy::PlayFlyForwardSoft,
+	&CPathEnemy::PlayFlyForwardHard, &CPathEnemy::PlayLandForward, &CPathEnemy::PlayGetUpForward,
+	&CPathEnemy::PlayFlyBackwardSoft, &CPathEnemy::PlayFlyBackwardHard, &CPathEnemy::PlayLandBackward,
+	&CPathEnemy::PlayGetUpBackward, &CPathEnemy::PlayFlyRight, &CPathEnemy::PlayLandRight,
+	&CPathEnemy::PlayFlyLeft, &CPathEnemy::PlayLandLeft, &CPathEnemy::GrabPlayer,
+	&CPathEnemy::HoldPlayer, &CPathEnemy::PlayDropForward, &CPathEnemy::PlayDropBackward,
+	&CPathEnemy::PlayTagged, &CPathEnemy::HoldLastFrame, &CPathEnemy::PlayFallForward,
+	&CPathEnemy::PlayFallForwardLanding, &CPathEnemy::PlayFallBackward, &CPathEnemy::PlayFallBackwardLanding,
 };

@@ -35,7 +35,7 @@ written once as an inline helper.
 float __fastcall Cos(int x);
 float FSqrt(float x);
 UINT  getMissionFlags5Inverted();
-void getSmthFromInactiveMssnStg(int animGroup);
+void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
 void __stdcall ReleaseGLHandle(UINT handle);
@@ -82,10 +82,10 @@ extern char g_saveFileName[];
 extern WCHAR g_jsrfSaveGameName[];
 
 // An object of 0x10 bytes that no code reads; its destructor is empty and is still registered at start
-struct UnusedObject_MAYBE {
+struct UnusedObject {
 	BYTE bytes[0x10];
 
-	~UnusedObject_MAYBE() { }
+	~UnusedObject() { }
 };
 
 // Address: 0x0018ADC0
@@ -95,7 +95,7 @@ struct UnusedObject_MAYBE {
 // Status: matching
 // Symbol: _$E2
 // Address: 0x00251DB0
-UnusedObject_MAYBE g_unusedObject_MAYBE;
+UnusedObject g_unusedObject;
 
 // Address: 0x00044940
 // Status: matching
@@ -105,7 +105,7 @@ CLensFlare::CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWOR
                            int settingsIndex, D3DVECTOR * sunPosition, DWORD layers, BOOL fixedView) :
 	CActBase(lpParent, ActID, ActFlag) {
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
-	memset(&this->flags_MAYBE, 0, sizeof *this - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof *this - sizeof(CActBase));
 	this->stageId  = stageId;
 	this->fixedView = fixedView;
 	this->layers = layers;
@@ -237,7 +237,7 @@ void CLensFlare::UpdateSunPosition() {
 		this->cameraPosition.y = camera->y;
 		this->cameraPosition.z = camera->z;
 	}
-	if (g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xE7) != NULL) {
+	if (g_lpActMan->GetAction(eACTID_LIGHTINGACTION) != NULL) {
 		D3DVECTOR dir;
 		if (!this->sunGiven) {
 			LightSettings light;

@@ -122,7 +122,7 @@ UINT CClearScreen::NextState(UINT current) {
 			state = 3;
 		} else if (this->options & 0x2000000) {
 			this->childReady = 0;
-			new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->effectBase_MAYBE + 0x27, &this->childReady, 0x14000000, -1);
+			new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->rank + 0x27, &this->childReady, 0x14000000, -1);
 			state = 4;
 		} else if (this->options & 0x1000000) {
 			this->revealFlags |= 0x10000000;
@@ -389,7 +389,7 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int playerId) {
 	}
 	int active = 0;
 	for (int player = 0; player < 4; player++) {
-		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_SOMEPLAYERSTATE_MIN + player));
+		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_PLAYERINPUT_MIN + player));
 		if (state != NULL) {
 			CPlayer * p = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (p != NULL) {
@@ -482,7 +482,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	this->options = flags;
 	this->originalOptions = flags;
 	FillPauseSummary(&info);
-	this->clearType = (info.pauseOptions != NULL) ? info.pauseOptions->showPauseIntro : 0;
+	this->clearType = (info.pauseOptions != NULL) ? info.pauseOptions->missionKind : 0;
 	this->scoreIndex = this->FindStageIndex();
 	int param = 0;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
@@ -491,14 +491,14 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	if (owner != NULL
 		&& (camera = g_lpActMan->GetAction(owner->cameraId)) != NULL
 		&& (player = (CPlayer *)camera->m_lpParent) != NULL) {
-		this->score = player->m_dwSomeOnscreenTimerTimestamp_MAYBE;
+		this->score = player->finishTime;
 		this->bonus6 = player->score;
 		this->bonus7 = player->stamina;
 		this->bonus8 = player->cans;
 		this->bonus9 = (player->heldItem == -1) ? 0 : 300;
 		this->controllerId = owner->controller;
 		this->padId = owner->pad;
-		this->effectBase_MAYBE = player->rank;
+		this->rank = player->rank;
 		param = player->charID;
 	} else {
 		this->score = 0;

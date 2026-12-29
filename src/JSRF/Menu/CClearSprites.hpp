@@ -11,7 +11,7 @@ in and out.
 #include "../Effect/EffectModel.hpp"   // Progress, LightStack, sprites and FileGet
 #include "../../MUSASHI/MMatrix.hpp"
 
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 
 struct CClearSprites : CActBase {
 	UINT              count;         // 0x44, constructor argument 4: the sprite that is held at the end (0: the first)
@@ -21,7 +21,7 @@ struct CClearSprites : CActBase {
 	UINT              state;         // 0x68, 0 starts, 1 steps, 2 steps up to count, 3 fades, 4 holds, 5 deletes
 	UINT              counter;       // 0x6C, frames of a step (10)
 	UINT              loops;         // 0x70, rounds of the six sprites (4)
-	D3DVECTOR         position;      // 0x74, g_defaultPosition_MAYBE
+	D3DVECTOR         position;      // 0x74, g_spriteOrigin
 	float             fade;          // 0x80, 0 to 1 in state 3
 
 	CClearSprites(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT sprite, UINT hold);   // 0x0010F870

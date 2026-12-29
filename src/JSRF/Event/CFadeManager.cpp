@@ -22,7 +22,7 @@ CFadeManager::CFadeManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 		(&this->m_fEndColour.x)[i] = 0.0f;
 	}
 	this->m_dwCurrentColour = 0;
-	this->m_bDontFade = 1;
+	this->m_bFadeOver = 1;
 	this->m_fSpeed = 1.0f / 60.0f;
 }
 
@@ -50,7 +50,7 @@ void CFadeManager::DrawListDefault(unsigned) {
 // Address: 0x00024480
 // Status: matching
 void CFadeManager::SetStartColour(DWORD packed) {
-	this->m_bDontFade = 1;
+	this->m_bFadeOver = 1;
 	this->m_fStartColour.x = (packed >> 24) * (1.0f / 255.0f);
 	this->m_fStartColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
 	this->m_fStartColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -61,7 +61,7 @@ void CFadeManager::SetStartColour(DWORD packed) {
 // Address: 0x00024540
 // Status: matching
 void CFadeManager::SetEndColour(DWORD packed, float fSpeed) {
-	this->m_bDontFade = 0;
+	this->m_bFadeOver = 0;
 	this->m_fEndColour.x = (packed >> 24) * (1.0f / 255.0f);
 	this->m_fEndColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
 	this->m_fEndColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
@@ -104,10 +104,10 @@ void SetFadeEndColour(DWORD packed, float fSpeed) {
 
 // Address: 0x00024650
 // Status: matching
-BOOL getSomeUnknownAllocated_0x6Field() {
+BOOL IsFadeOver() {
 	CFadeManager * fade = (CFadeManager *)g_lpActMan->GetAction(eACTID_FADEMANAGER);
 	if (fade != NULL) {
-		return fade->m_bDontFade;
+		return fade->m_bFadeOver;
 	}
 	return 1;
 }

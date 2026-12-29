@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Graffiti/CPlacedRobo.cpp
 Object 0x000EBD60-0x000ED00F: the mission object CPlacedRobo (vtable
 0x001CEF20, 16 slots, second vtable 0x001CEF18 at 0x44; 0x378 bytes), a
-member of a mission object that sprays four marks. It derives from CActBase,
-from the path node CPathNode (0x44-0xBB) and from the helper CSpray
+member of a mission object that stands on four feet. It derives from CActBase,
+from the path node CMissionMember (0x44-0xBB) and from the helper CRoboBase
 (0xBC-0x127, the one CRobo uses): the constructor stores the vtable of
 the node, runs the constructor of the helper (0x000EB830) and only then
 stores its own two vtables, so the helper is a base and not a member.
@@ -18,26 +18,26 @@ stores its own two vtables, so the helper is a base and not a member.
 // Address: 0x0021A0EC
 static ColliderSpherePart g_bodySpherePart = { { 0.0f, 0.0f, 0.0f, 1.5f }, { 0.0f, 0.0f, 0.0f }, 4, 0x13 };
 // Address: 0x0021A110
-static ColliderSphere g_sprayMemberSphere = { &g_bodySpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
+static ColliderSphere g_placedRoboFootSphere = { &g_bodySpherePart, 1, { 0.0f, 0.0f, 0.0f, 1.5f } };
 
-// The four marks in the frame of the nodes of the model (0x0021A158) that
+// The four feet in the frame of the nodes of the model (0x0021A158) that
 // carry them, where the body sits (0x0021A128) and where the query for the
 // contacts is placed (0x0021A174)
 // Address: 0x0021A128
-static D3DVECTOR g_bodyOffsets[4] = {
+static D3DVECTOR g_placedRoboFootOffsets[4] = {
 	{ -0.846f, -12.0f, -0.4178f },
 	{ 0.7666f, -12.0f, -0.5861f },
 	{ -0.8353f, -12.0f, 0.4388f },
 	{ 0.846f, -12.0f, 0.4178f }
 };
 // Address: 0x0021A158
-static UINT g_markNodes[4] = { 5, 9, 0xD, 0x11 };
+static UINT g_placedRoboFootNodes[4] = { 5, 9, 0xD, 0x11 };
 
 // Where the effect of the state 2 starts, in the frame of the model
 // Address: 0x0021A168
-static D3DVECTOR g_sprayStartOffset = { 0.0f, 2.0561f, 0.3634f };
+static D3DVECTOR g_bombStartOffset = { 0.0f, 2.0561f, 0.3634f };
 // Address: 0x0021A174
-static D3DVECTOR g_markQueryOffsets[4] = {
+static D3DVECTOR g_placedRoboFootQueryOffsets[4] = {
 	{ -0.846f, -7.0f, -0.4178f },
 	{ 0.7666f, -7.0f, -0.5861f },
 	{ -0.8353f, -7.0f, 0.4388f },
@@ -46,28 +46,28 @@ static D3DVECTOR g_markQueryOffsets[4] = {
 
 // Address: 0x000ECB50
 // Status: matching
-CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD * record_MAYBE)
-	: CActBase(lpParent, ActID, Flags), CSpray(1) {
+CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD * record)
+	: CActBase(lpParent, ActID, Flags), CRoboBase(1) {
 	PlacedRoboFile * file = (PlacedRoboFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0);
 	this->models = file->models;
 	this->model = this->models[0];
 	this->file = file->animation;
 	EnemyModel * second = (EnemyModel *)this->models[1];
-	second->tagGlowFrom_MAYBE = 500.0f;
-	second->tagGlowTo_MAYBE = 3.0f;
+	second->tagFraction = 500.0f;
+	second->tagOffset = 3.0f;
 	this->flags = 0;
 	this->state = 0;
 	this->counter = 0;
-	this->sphere = this->model->secondMesh->sphere;
+	this->sphere = this->model->wholeMesh->sphere;
 	this->index = 0;
 	this->animation = this->file->entries[8];
 	this->animation2 = NULL;
-	this->frame13_MAYBE = 0.0f;
-	this->frame6_MAYBE = 0.0f;
+	this->glowFrame = 0.0f;
+	this->idleFrame = 0.0f;
 	this->frame = 0.0f;
 	this->pose = NewAnimation(this->file->entries[0], 1);
 	for (int i = 0; i < 4; i++) {
-		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_sprayMemberSphere);
+		this->bodies[i].collider = g_collisionManager.createColliderSphere(&g_placedRoboFootSphere);
 		this->bodies[i].mask1 = 0x10;
 		this->bodies[i].mask2 = 1;
 		this->bodies[i].results = NULL;
@@ -78,14 +78,14 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	for (int i = 0; i < 4; i++) {
 		memset(&this->queries[i], 0, sizeof(CollisionQuery));
 		this->queries[i].mask = 0x11F;
-		this->marks[i].w = 5.0f;
-		this->kinds[i] = 0;
+		this->feet[i].w = 5.0f;
+		this->footStates[i] = 0;
 	}
 	this->RegisterTags(this->m_ActID);
 	this->tagFraction[1] = 0.0f;
 	this->tagFraction[0] = 0.0f;
-	this->CSpray::tagGlowTo_MAYBE[1] = 0.0f;
-	this->CSpray::tagGlowTo_MAYBE[0] = 0.0f;
+	this->CRoboBase::tagOffset[1] = 0.0f;
+	this->CRoboBase::tagOffset[0] = 0.0f;
 	this->pointSprite = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	this->pointHeld = 0;
 }
@@ -97,12 +97,12 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 // Address: 0x000ECDB0
 // Status: matching
 void CPlacedRobo::Exec0Default() {
-	(this->*g_sprayMemberStates[this->state])();
+	(this->*g_placedRoboStates[this->state])();
 	this->PoseAnimations();
 	this->model->Animate(this->pose, 0.0f);
 	this->QueueCollision();
 	if (!(this->flags & 0x4000000)) {
-		this->FollowMarks();
+		this->FollowFeet();
 		this->model->LoadMeshMatrix(0);
 		TransformVertex(&this->position.x, NULL);
 		this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
@@ -118,7 +118,7 @@ void CPlacedRobo::Exec0Default() {
 // Status: matching
 void CPlacedRobo::Exec1Default() {
 	if (!(this->flags & 0x4000000)) {
-		this->UpdateKinds();
+		this->UpdateFeet();
 		float * current = this->tagFraction;
 		float before[4];
 		memcpy(before, current, sizeof(before));
@@ -144,12 +144,12 @@ void CPlacedRobo::Exec1Default() {
 // Status: matching
 // Makes a member for each entry of the record, links them into a path and
 // hands the owner the sound callback.
-void __cdecl MakePlacedRobo(CFlock * owner, PlacedRoboRecords * record) {
+void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record) {
 	DWORD * entry = record->entries;
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CPlacedRobo * member = new CPlacedRobo(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x9004, entry);
-		member->AddToPath(prev, owner, i);
+		member->AddToOwner(prev, owner, i);
 		owner->callback = PlayRoboSound;
 		prev = member;
 	}
@@ -162,9 +162,9 @@ inline void CPlacedRobo::Nop0Arg() {
 // Status: matching
 // Symbol: _$E1
 // Address: 0x00258520
-PlacedRoboState g_sprayMemberStates[8] = {
-	&CPlacedRobo::State0, &CPlacedRobo::State1, &CPlacedRobo::State2,
-	&CPlacedRobo::State3, &CPlacedRobo::State4, &CPlacedRobo::State5,
+PlacedRoboState g_placedRoboStates[8] = {
+	&CPlacedRobo::Start, &CPlacedRobo::TurnToNextSide, &CPlacedRobo::LaunchBombs,
+	&CPlacedRobo::EndLaunch, &CPlacedRobo::WaitToLaunch, &CPlacedRobo::BecomeWreck,
 	&CPlacedRobo::Nop0Arg, &CPlacedRobo::Nop0Arg
 };
 
@@ -174,7 +174,7 @@ CPlacedRobo::~CPlacedRobo() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 4; i++) {
-			effects->DeleteEffect(this->markEffects[i]);
+			effects->DeleteEffect(this->footEffects[i]);
 		}
 		effects->DeleteEffect(this->topEffect);
 	}
@@ -202,7 +202,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		Progress * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
-		TransformVertex(&this->sphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		if (this->sphere.z < 600.0f) {
 			model->flags |= 0x10;
 		} else {
@@ -233,7 +233,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(0);
 			LoadMatrix((float *)this->model->matrices);
-			this->models[4]->Draw(this->file->entries[0x13], this->frame13_MAYBE);
+			this->models[4]->Draw(this->file->entries[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(1);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
@@ -256,7 +256,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		Progress * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
-		TransformVertex(&this->sphere.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		if (this->sphere.z < 600.0f) {
 			model->flags |= 0x10;
 		} else {
@@ -279,7 +279,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 			this->models[2]->DrawAt(this->model);
 			g_pMGameGLInterface->SetCullMode(0);
 			LoadMatrix((float *)this->model->matrices);
-			this->models[4]->Draw(this->file->entries[0x13], this->frame13_MAYBE);
+			this->models[4]->Draw(this->file->entries[0x13], this->glowFrame);
 			g_pMGameGLInterface->SetCullMode(1);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
@@ -301,21 +301,21 @@ inline void CPlacedRobo::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000EC290
 // Status: matching
-// State 0: starts the first animation and the effects of the four marks.
-void CPlacedRobo::State0() {
+// State 0: starts the first animation and the effects of the four feet.
+void CPlacedRobo::Start() {
 	this->state = 1;
 	this->counter = 0;
 	this->index = 0;
 	this->column = 0;
 	this->animation = this->file->entries[8];
 	this->animation2 = NULL;
-	this->frame13_MAYBE = 0.0f;
-	this->frame6_MAYBE = 0.0f;
+	this->glowFrame = 0.0f;
+	this->idleFrame = 0.0f;
 	this->frame = 0.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 4; i++) {
-			this->markEffects[i] = effects->CreateEffect(0x3B, NULL, NULL);
+			this->footEffects[i] = effects->CreateEffect(0x3B, NULL, NULL);
 		}
 		this->topEffect = effects->CreateEffect(0x3C, NULL, NULL);
 	}
@@ -326,7 +326,7 @@ void CPlacedRobo::State0() {
 // Status: matching
 // State 1: plays the animation of the index; at its end takes the next index
 // and starts the state 2.
-void CPlacedRobo::State1() {
+void CPlacedRobo::TurnToNextSide() {
 	this->flags &= ~0x2000000;
 	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->state = 2;
@@ -347,7 +347,7 @@ void CPlacedRobo::State1() {
 // Status: matching
 // State 2: at the end of the second animation starts the third, and makes the
 // pieces and the sound of a spray at the place of the model.
-void CPlacedRobo::State2() {
+void CPlacedRobo::LaunchBombs() {
 	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
 	if (addModOrClamp(this->animation2, &this->frame2, 0.5f, TRUE)) {
 		this->state = 3;
@@ -357,9 +357,9 @@ void CPlacedRobo::State2() {
 		this->model->Animate(this->pose, 0.0f);
 		this->model->LoadMeshMatrix(0);
 		D3DVECTOR place;
-		TransformVertex(&place.x, &g_sprayStartOffset.x);
+		TransformVertex(&place.x, &g_bombStartOffset.x);
 		PopMatrix();
-		SpawnPieces(&place, this->column, this->index);
+		SpawnRoboBombs(&place, this->column, this->index);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->CreateEffect(0x3D, &place, NULL);
@@ -375,7 +375,7 @@ void CPlacedRobo::State2() {
 // Status: matching
 // State 3: plays both animations; at the end of the second goes on to the
 // state 4.
-void CPlacedRobo::State3() {
+void CPlacedRobo::EndLaunch() {
 	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
 	if (addModOrClamp(this->animation2, &this->frame2, 0.5f, TRUE)) {
 		this->state = 4;
@@ -389,7 +389,7 @@ void CPlacedRobo::State3() {
 // Status: matching
 // State 4: waits; when the flag 0x2000000 is set starts the state 1, and after
 // 480 frames at the end of the animation starts the state 2.
-void CPlacedRobo::State4() {
+void CPlacedRobo::WaitToLaunch() {
 	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
 	if (++this->counter > 0x1E0) {
 		if ((float)this->animation->frames - 1.0f <= this->frame) {
@@ -410,16 +410,16 @@ void CPlacedRobo::State4() {
 // Status: matching
 // State 5: after a second hides the object, takes the last model and lets go
 // of the effects and the sounds.
-void CPlacedRobo::State5() {
+void CPlacedRobo::BecomeWreck() {
 	if (++this->counter > 0x3C) {
 		this->state = 6;
 		this->flags |= 0x2000;
-		this->RemoveFromPath();
+		this->RemoveFromOwner();
 		this->model = this->models[6];
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			for (int i = 0; i < 4; i++) {
-				effects->DeleteEffect(this->markEffects[i]);
+				effects->DeleteEffect(this->footEffects[i]);
 			}
 			effects->DeleteEffect(this->topEffect);
 		}
@@ -435,20 +435,20 @@ void CPlacedRobo::State5() {
 // Poses the model with the two animations, and while the object shows moves
 // the frames of the two that the draw plays.
 void CPlacedRobo::PoseAnimations() {
-	PoseTree(this->models[0]->meshes, this->pose, 0, this->animation, this->frame, this->file->entries[6], this->frame6_MAYBE);
+	PoseTree(this->models[0]->meshes, this->pose, 0, this->animation, this->frame, this->file->entries[6], this->idleFrame);
 	if (this->animation2 != NULL) {
 		PoseTree(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animation2, this->frame2);
 	}
 	if (!(this->flags & 0x4000000)) {
-		addModOrClamp(this->file->entries[6], &this->frame6_MAYBE, 0.5f, FALSE);
-		addModOrClamp(this->file->entries[0x13], &this->frame13_MAYBE, 0.5f, FALSE);
+		addModOrClamp(this->file->entries[6], &this->idleFrame, 0.5f, FALSE);
+		addModOrClamp(this->file->entries[0x13], &this->glowFrame, 0.5f, FALSE);
 	}
 }
 
 // Address: 0x000EC7E0
 // Status: matching
 // Queues the collision object, the contact queries and the four bodies at
-// the marks of the model.
+// the feet of the model.
 void CPlacedRobo::QueueCollision() {
 	PushMatrix();
 	g_collisionManager.MoveObjectCollision(this->collision, this->pose, 0.0f);
@@ -456,12 +456,12 @@ void CPlacedRobo::QueueCollision() {
 	this->PlaceRails(this->model);
 	for (UINT i = 0; i < 4; i++) {
 		if (!(this->flags & 0x4000000)) {
-			this->model->LoadMeshMatrix(g_markNodes[i]);
-			TransformVertex(&this->marks[i].x, &g_markQueryOffsets[i].x);
-			g_collisionManager.makeAABB(&this->queries[i].bounds, (D3DVECTOR *)&this->marks[i], 1, this->marks[i].w);
+			this->model->LoadMeshMatrix(g_placedRoboFootNodes[i]);
+			TransformVertex(&this->feet[i].x, &g_placedRoboFootQueryOffsets[i].x);
+			g_collisionManager.makeAABB(&this->queries[i].bounds, (D3DVECTOR *)&this->feet[i], 1, this->feet[i].w);
 			g_collisionManager.addQuery(&this->queries[i], this->m_ActID);
-			SetTranslateTransformedCoord(&g_bodyOffsets[i].x);
-			g_collisionManager.setupSphereCollider(this->bodies[i].collider, &g_sprayMemberSphere);
+			SetTranslateTransformedCoord(&g_placedRoboFootOffsets[i].x);
+			g_collisionManager.setupSphereCollider(this->bodies[i].collider, &g_placedRoboFootSphere);
 			g_collisionManager.addColliderSphereQuery(&this->bodies[i]);
 		}
 	}
@@ -472,57 +472,57 @@ void CPlacedRobo::QueueCollision() {
 // Status: matching
 // Looks for contacts at each mark: the kind of a mark that touches something
 // goes to 0 or 1, the kind of one that does not goes to 2 or 3.
-void CPlacedRobo::UpdateKinds() {
+void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
 		if ((this->queries[i].results.stageResultCnt > 0 || this->queries[i].results.objectResultCnt > 0)
-			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->marks[i], this->marks[i].w, &contacts, 0xFFFF, -1)) {
-			this->kinds[i] = (1 < this->kinds[i]);
+			&& g_collisionManager.TraceSphere(&this->queries[i].results, (D3DVECTOR *)&this->feet[i], this->feet[i].w, &contacts, 0xFFFF, -1)) {
+			this->footStates[i] = (1 < this->footStates[i]);
 		} else {
-			this->kinds[i] = (this->kinds[i] < 2) + 2;
+			this->footStates[i] = (this->footStates[i] < 2) + 2;
 		}
 	}
 }
 
 // Address: 0x000EC990
 // Status: matching
-// Follows the four marks with their effects and sounds: the kinds 0 and 1
-// keep the spray, the kinds 2 and 3 stop it (the kinds 1 and 3 start the
+// Follows the four feet with their effects and sounds: the states 0 and 1
+// keep the effect, the states 2 and 3 stop it (the states 1 and 3 start the
 // change).
-void CPlacedRobo::FollowMarks() {
+void CPlacedRobo::FollowFeet() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects == NULL) {
 		return;
 	}
 	PushMatrix();
 	for (int i = 0; i < 4; i++) {
-		switch (this->kinds[i]) {
+		switch (this->footStates[i]) {
 		case 1:
-			effects->CreateEffect(0x3A, (D3DVECTOR *)&this->marks[i], NULL);
-			effects->RestartEffect(this->markEffects[i], 0);
+			effects->CreateEffect(0x3A, (D3DVECTOR *)&this->feet[i], NULL);
+			effects->RestartEffect(this->footEffects[i], 0);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->RunCallback(0x2F, (D3DVECTOR *)&this->marks[i]);
+			this->sounds[i] = this->owner->RunCallback(0x2F, (D3DVECTOR *)&this->feet[i]);
 		case 0:
-			effects->SetDirection(this->markEffects[i], (D3DVECTOR *)&this->marks[i]);
+			effects->SetDirection(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
 			break;
 		case 3:
-			effects->RestartEffect(this->markEffects[i], 1);
+			effects->RestartEffect(this->footEffects[i], 1);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->RunCallback(0x2E, (D3DVECTOR *)&this->marks[i]);
+			this->sounds[i] = this->owner->RunCallback(0x2E, (D3DVECTOR *)&this->feet[i]);
 		case 2:
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
-				this->owner->PlaySoundAt(this->sounds[i], (D3DVECTOR *)&this->marks[i]);
+				this->owner->PlaySoundAt(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
 			}
 			break;
 		}
 		if (this->owner->IsSoundHandlePlaying(this->sounds[4 + i])) {
-			this->owner->PlaySoundAt(this->sounds[4 + i], (D3DVECTOR *)&this->marks[i]);
+			this->owner->PlaySoundAt(this->sounds[4 + i], (D3DVECTOR *)&this->feet[i]);
 		} else {
-			this->sounds[4 + i] = this->owner->RunCallback(0x30, (D3DVECTOR *)&this->marks[i]);
+			this->sounds[4 + i] = this->owner->RunCallback(0x30, (D3DVECTOR *)&this->feet[i]);
 		}
 	}
 	D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };

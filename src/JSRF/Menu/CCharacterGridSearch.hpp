@@ -16,8 +16,8 @@ The classes named unk_<address> take the address of their vtable.
 
 #include "CGridLabel.hpp"
 
-// Global::getSomeUnknownAllocated_0x6Field: nonzero when the fade is over
-int getSomeUnknownAllocated_0x6Field();
+// Global::IsFadeOver: nonzero when the fade is over
+int IsFadeOver();
 
 #include "../Mission/CProgress.hpp"
 extern CProgress * g_lpProgress;

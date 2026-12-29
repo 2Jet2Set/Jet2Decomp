@@ -1,7 +1,6 @@
 /* ADXB decoder handle (0xB8 bytes), shared by the ADXB objects under src/CRI.
    Names follow the CRI ADX SDK 1.13 accessors (ADXB_GetLpStartPos and the rest, read at the
-   same offsets). Members the SDK has no accessor for are named from the code that uses them;
-   _MAYBE marks a guess. */
+   same offsets). Members the SDK has no accessor for are named from the code that uses them. */
 #ifndef CRI_ADXB_H
 #define CRI_ADXB_H
 #include "cri.h"
@@ -24,7 +23,7 @@ typedef struct {
 
 typedef struct _adxb {
 	Sint16 used;
-	Sint16 hdrset_MAYBE;
+	Sint16 hdrset;
 	Sint32 stat;
 	void *pd;
 	Sint8 fmt;
@@ -38,7 +37,7 @@ typedef struct _adxb {
 	Sint16 unused_0x1e;
 	Sint32 lpinsnsmpl;
 	Sint16 numloop;
-	Sint16 hdr1a_MAYBE;
+	Sint16 lptype;
 	Sint32 lpstartpos;
 	Sint32 lpstartofst;
 	Sint32 lpendpos;
@@ -47,14 +46,14 @@ typedef struct _adxb {
 	Sint8 *pcmbuf;
 	Sint32 pcmhalf;
 	Sint32 pcmstride;
-	Sint16 idly0_MAYBE;
-	Sint16 idly1_MAYBE;
-	Sint32 cnt_MAYBE;
+	Sint16 idly0;
+	Sint16 idly1;
+	Sint32 cnt;
 	ADXB_DEC dec;
-	Sint16 dly0_MAYBE;
-	Sint16 dly1_MAYBE;
-	Sint32 *cntPtr_MAYBE;
-	Sint32 entrysmpl_MAYBE;
+	Sint16 dly0;
+	Sint16 dly1;
+	Sint32 *pcnt;
+	Sint32 unused_0x74;
 	Sint8 *(*getwr)(struct _adxb *obj, Sint32 *p, Sint32 *n, Sint32 *total);
 	struct _adxb *getwr_obj;
 	void (*addwr)(struct _adxb *obj, Sint32 a, Sint32 n);

@@ -36,13 +36,13 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position) {
 // 0x6A0, and loads the standard effects file.
 CTrtSoundXbox::CTrtSoundXbox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CTrtSoundXbox) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(CTrtSoundXbox) - sizeof(CActBase));
 	g_soundSystem->GetCaps(&this->caps);
 	this->effectsLocReverb = 0;
 	this->effectsLocCrosstalk = 1;
 	LoadEffectsImage((DWORD *)g_soundSystem, "D:\\Media\\Sounds\\dsstdfx.bin", &this->effectsLocReverb);
-	this->enabled_MAYBE = 1;
-	this->echo_MAYBE = -1;
+	this->enabled = 1;
+	this->sewerReverb = -1;
 }
 
 // Address: 0x00119570
@@ -124,7 +124,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 	descs[0].flags = 0x2003;
 	descs[0].bufferFlags = 0x111;
 	descs[0].moduleOrFormat = (DWORD)&g_pcmStereo22050_16;
-	this->echo_MAYBE = -1;
+	this->sewerReverb = -1;
 	if (wav->count > 0) {
 		for (UINT j = 0; j < wav->count; j++) {
 			SoundCreationEntry * desc = &descs[1 + j];
@@ -146,7 +146,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 				if ((UINT)wav->loopEnds[j] > 0) {
 					desc->startFlags = 3;
 				}
-			} else if (wav->playModes_MAYBE[j] == 0) {
+			} else if (wav->oneShots[j] == 0) {
 				desc->startFlags = 3;
 			}
 		}
@@ -173,7 +173,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 					if ((UINT)wav->loopEnds[j] > 0) {
 						desc->startFlags = 3;
 					}
-				} else if (wav->playModes_MAYBE[j] == 0) {
+				} else if (wav->oneShots[j] == 0) {
 					desc->startFlags = 3;
 				}
 			}
@@ -261,11 +261,11 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 // Address: 0x001192E0
 // Status: matching
 // Quality: stand-in (a bare block around the rest of the function, and wav read again from the array where it has not changed)
-// Plays the sound `soundID_MAYBE` of the bank `bank`: -1 when it is refused (a demo, the
+// Plays the sound `soundID` of the bank `bank`: -1 when it is refused (a demo, the
 // character select, or a position too far from the listener), 0 when the sound does not exist,
 // else the handle of the copy that was started. The sounds 3 and 4 of the bank 10 use one
 // of the alternative sounds of g_bank10AltSoundIds that is free, by the number of players.
-int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position) {
+int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	CActBase * demoInitializer = g_lpActMan->GetAction(eACTID_DEMOINITIALIZER);
 	CActBase * charSelect = g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD status;
@@ -274,25 +274,25 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 		return -1;
 	}
 	WavInfo * wav = this->wavInfoArrs[i];
-	if (wav->copies * wav->count <= soundID_MAYBE) {
+	if (wav->copies * wav->count <= soundID) {
 		return 0;
 	}
-	if ((demoInitializer != NULL || this->menuOpen != 0) && (wav->entries[soundID_MAYBE].flags & 1) != 0) {
+	if ((demoInitializer != NULL || this->menuOpen != 0) && (wav->entries[soundID].flags & 1) != 0) {
 		return -1;
 	}
-	if (charSelect != NULL && (wav->entries[soundID_MAYBE].flags & 2) != 0) {
+	if (charSelect != NULL && (wav->entries[soundID].flags & 2) != 0) {
 		return -1;
 	}
 	{
 		if (position != NULL && (wav->flags & 1) == 0) {
-			float range = wav->entries[soundID_MAYBE].range * 10.0f;
+			float range = wav->entries[soundID].range * 10.0f;
 			if (range * range < vDistSquared(&this->listener, position)) {
 				return -1;
 			}
 		}
-		if (bank == 10 && (soundID_MAYBE == 3 || soundID_MAYBE == 4)) {
+		if (bank == 10 && (soundID == 3 || soundID == 4)) {
 			int players = 1;
-			for (eACTID id = eACTID_SOMEPLAYERSTATE_MIN; id <= eACTID_SOMEPLAYERSTATE_MAX; id = (eACTID)(id + 1)) {
+			for (eACTID id = eACTID_PLAYERINPUT_MIN; id <= eACTID_PLAYERINPUT_MAX; id = (eACTID)(id + 1)) {
 				if (g_lpActMan->GetAction(id) != NULL) {
 					players++;
 				}
@@ -301,9 +301,9 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 				players = 4;
 			}
 			for (int k = 0; k < players; k++) {
-				g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID_MAYBE - 3][k] + 1, &status);
+				g_soundSystem->GetSoundState(10, g_bank10AltSoundIds[soundID - 3][k] + 1, &status);
 				if ((status & 0x80000001) == 0) {
-					soundID_MAYBE = g_bank10AltSoundIds[soundID_MAYBE - 3][k];
+					soundID = g_bank10AltSoundIds[soundID - 3][k];
 					break;
 				}
 			}
@@ -311,14 +311,14 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 		wav = this->wavInfoArrs[i];
 		int copy = 0;
 		for (int j = 0; j < (int)wav->copies; j++) {
-			g_soundSystem->GetSoundState(bank, wav->count * j + 1 + soundID_MAYBE, &status);
+			g_soundSystem->GetSoundState(bank, wav->count * j + 1 + soundID, &status);
 			if ((status & 0x80000001) == 0) {
 				copy = j;
 				break;
 			}
 			wav = this->wavInfoArrs[i];
 		}
-		return this->StartSoundCopy(bank, soundID_MAYBE, copy, position, i);
+		return this->StartSoundCopy(bank, soundID, copy, position, i);
 	}
 }
 
@@ -326,12 +326,12 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position
 // Status: matching
 // Plays a sound (the bank, the sound and optionally the place it is heard at) with the sound
 // manager, if there is one.
-int __cdecl playSound(UINT bank, UINT soundID_MAYBE, D3DVECTOR * position) {
+int __cdecl playSound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	CTrtSoundXbox * sndMgr = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 	if (sndMgr == NULL) {
 		return 0;
 	}
-	return sndMgr->PlaySound(bank, soundID_MAYBE, position);
+	return sndMgr->PlaySound(bank, soundID, position);
 }
 
 extern UINT g_bank10AltSoundIds[2][4];

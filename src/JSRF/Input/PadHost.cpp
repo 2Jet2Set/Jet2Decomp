@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Input/PadHost.cpp
 Object 0x00065940-0x00065CAF: the input state. initInputs clears g_inputs and
 asks CMusashi to read the pads, readInput turns CMusashi's pad state into
-g_inputs once per frame, setStartButtonStatesToZero clears the "armed" flags.
+g_inputs once per frame, DisarmButtons clears the "armed" flags.
 
 */
 
@@ -11,14 +11,14 @@ g_inputs once per frame, setStartButtonStatesToZero clears the "armed" flags.
 
 // Address: 0x00065940
 // Status: matching
-void __cdecl initInputs_MAYBE(void) {
-	g_controllerReconnected_MAYBE = 0;
+void __cdecl InitInputs(void) {
+	g_inputManagerRecreated = 0;
 	for (UINT i = 0; i < 4; i++) {
 		g_inputs[i].pressedButtonMask = 0;
 		g_inputs[i].releasedButtonMask = 0;
 		g_inputs[i].heldButtonMask = 0;
 		g_inputs[i].downButtonMask = 0;
-		g_inputs[i].startButtonState_MAYBE = 0;
+		g_inputs[i].armedButtonMask = 0;
 		g_inputs[i].lStickX = 0;
 		g_inputs[i].lStickY = 0;
 		g_inputs[i].rStickX1 = 0;
@@ -64,11 +64,11 @@ void __stdcall readInput(void) {
 			}
 		}
 		UINT held = g_inputs[i].heldButtonMask;
-		UINT start = g_inputs[i].startButtonState_MAYBE;
+		UINT start = g_inputs[i].armedButtonMask;
 		g_inputs[i].pressedButtonMask = ~held & start & down;
 		g_inputs[i].releasedButtonMask = ~down & start & held;
 		g_inputs[i].heldButtonMask = start & down;
-		g_inputs[i].startButtonState_MAYBE = ~down | start;
+		g_inputs[i].armedButtonMask = ~down | start;
 		g_inputs[i].downButtonMask = down;
 		g_inputs[i].lStickX = (float)pad->lStickX * 0.0001f;
 		g_inputs[i].lStickY = (float)pad->lStickY * 0.0001f;
@@ -91,25 +91,25 @@ void __stdcall readInput(void) {
 		g_inputs[i].connected = (g_lpMusashi->connectedMask & (1 << i)) >> i;
 		i++;
 	} while (i < 4);
-	g_activeControllerInput_MAYBE = g_inputs[g_activeController_MAYBE];
+	g_activeControllerInput = g_inputs[g_activeController];
 }
 
 // Address: 0x00065C80
 // Status: matching
-void __cdecl setStartButtonStatesToZero(void) {
+void __cdecl DisarmButtons(void) {
 	for (UINT i = 0; i < 4; i++) {
-		g_inputs[i].startButtonState_MAYBE = 0;
+		g_inputs[i].armedButtonMask = 0;
 	}
 }
 
 // Address: 0x00251DD8
-int g_controllerReconnected_MAYBE = 0;
+int g_inputManagerRecreated = 0;
 
 // Address: 0x00251DE0
 Inputs g_inputs[4] = { 0 };
 
 // Address: 0x00251EE0
-Inputs g_activeControllerInput_MAYBE = { 0 };
+Inputs g_activeControllerInput = { 0 };
 
 // Address: 0x00251F20
-UINT g_activeController_MAYBE = 0;
+UINT g_activeController = 0;

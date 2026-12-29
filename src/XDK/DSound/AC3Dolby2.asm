@@ -37,7 +37,7 @@ Attack	equ	$926
 ShortBlocks	equ	$92B
 Descriptor	equ	$92C
 DsurmodWord	equ	$941
-ChannelOrder_MAYBE	equ	$947
+ChannelOrder	equ	$947
 Inputs	equ	$94D
 InModifiers	equ	$953
 InSteps	equ	$959
@@ -172,7 +172,7 @@ BuildDescriptor
 	move    x0,x:Descriptor+14
 	move    x0,x:Descriptor+15
 	move    x0,x:Descriptor+16
-	move    #ChannelOrder_MAYBE,r0
+	move    #ChannelOrder,r0
 	move    #>$0,x0
 	move    x0,x:(r0)+
 	move    #$2,x0
@@ -864,7 +864,7 @@ ReadParams
 	move    x:(r0)+,x0
 	move    x0,x:OutputBuffer
 	move    x:(r0)+,x0
-	move    x0,x:OutputSize_MAYBE
+	move    x0,x:OutputStep
 	move    x:(r0)+,x0
 	move    x0,x:OutputModifier
 	move    x:(r0)+,b
@@ -1029,7 +1029,7 @@ _frame
 	move    #$6,y0
 	mpy     y0,x0,a         n2,x0
 	asl     #23,a,a
-	add     x0,a            #FrameSizes_MAYBE,x0
+	add     x0,a            #FrameSizes,x0
 	add     x0,a
 	move    a1,r1
 	move    y:(r1),a
@@ -1284,7 +1284,7 @@ _ratios
 	add     x0,a
 	move    a1,r0
 	move    #$6,n0
-	move    #TransientLevels_MAYBE,r2
+	move    #AttackRatios,r2
 	move    #$2,n1
 	clr     b               #$1,x1
 	move    x1,y0
@@ -1340,7 +1340,7 @@ _energy
 	add     x0,a
 	move    a1,r0
 	move    #$6,n0
-	move    #TransientRatios_MAYBE,r2
+	move    #TransientRatios,r2
 	move    #$2,n1
 	clr     b               x1,y0
 	dor     #$3,_attack
@@ -1621,7 +1621,7 @@ CodeExponents
 	move    a1,r2
 	move    n1,a
 	sub     #$1,a
-	move    y:(r4+GroupFactors_MAYBE),x0
+	move    y:(r4+GroupReciprocals),x0
 	move    a1,x1
 	mpyr    -x1,x0,b        #$1,y1
 	move    y:(r4+GroupSizes),x0

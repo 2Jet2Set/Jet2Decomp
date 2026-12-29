@@ -55,7 +55,7 @@ void CVersusTagSelect::DrawTagNumber(int player) {
 // Status: matching
 // 0 when the global 0x1B6 is 3, else -1. Declared inline: under /Ob1 the compiler then expands it into
 // ReadKindRowInput, as the original does, and still emits this body.
-inline int CVersusTagSelect::TagSetOffset_MAYBE() {
+inline int CVersusTagSelect::TagSet() {
 	return (g_lpActMan->GetGlobal((eGLOBAL)0x1B6) != 3) - 1;
 }
 
@@ -68,7 +68,7 @@ inline int CVersusTagSelect::TagSetOffset_MAYBE() {
 // move the entry (and set the kind of tag of the entry, with no tag picked), right goes to state 4
 // (the lists of tags) and left to state 1, each with the sound 3. A button held for 26 frames repeats.
 void CVersusTagSelect::ReadKindRowInput(int player) {
-	int set = this->TagSetOffset_MAYBE();
+	int set = this->TagSet();
 	int entry = this->players[player].kindColumn;
 	VsPlayer * p = &this->players[player];
 	int row;
@@ -344,7 +344,7 @@ void CVersusTagSelect::StepPlayer(int player) {
 	switch (this->players[player].state) {
 	case 0:
 		this->players[player].state = colour < 0 ? 5 : 2;
-		this->players[player].startKind_MAYBE = 8;
+		this->players[player].unused_0x08 = 8;
 		this->players[player].picked[4] = -1;
 		this->players[player].pickKind = 8;
 		this->players[player].type = 0;
@@ -654,7 +654,7 @@ MemoryUnitPort g_memoryUnitPorts[8] = {
 };
 
 // Address: 0x0022C848
-DWORD g_tagBits_MAYBE[20] = {
+DWORD g_tagLevelBytesCopy[20] = {
 	0x800, 0x10000, 0x8000, 0x4000, 0x800, 0x10000, 0x8000, 0x4000,
 	0xc00, 0x80000, 0x40000, 0x20000, 0x1000, 0x80000, 0x40000, 0x20000,
 	0x2000, 0x100000, 0x80000, 0x40000
@@ -679,7 +679,7 @@ char * g_versusSaveFileName = "\\save.dat";
 UINT g_tagPixelBytes[6] = { 0x800, 0x800, 0xc00, 0x1000, 0x2000, 0 };
 
 // Address: 0x0022C8F0
-UINT g_tagLevelBytes_MAYBE[5][4] = {
+UINT g_tagLevelBytes[5][4] = {
 	{ 0x800, 0x10000, 0x8000, 0x4000 },
 	{ 0x800, 0x10000, 0x8000, 0x4000 },
 	{ 0xc00, 0x80000, 0x40000, 0x20000 },
@@ -688,7 +688,7 @@ UINT g_tagLevelBytes_MAYBE[5][4] = {
 };
 
 // Address: 0x0022C940
-TagSaveFile_MAYBE g_tagSaveFile_MAYBE = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
+TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
 
 // Address: 0x0022C94C
 UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
@@ -704,7 +704,7 @@ VsRect g_vsTagRects[5] = {
 };
 
 // Address: 0x0022C9B0
-VsRect g_vsTagRectsCopy_MAYBE[5] = {
+VsRect g_vsTagRectsCopy[5] = {
 	{ 55.0f, 42.0f, 64.0f, 51.0f },
 	{ 135.0f, 42.0f, 144.0f, 51.0f },
 	{ 216.0f, 42.0f, 224.0f, 51.0f },

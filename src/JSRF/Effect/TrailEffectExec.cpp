@@ -11,8 +11,8 @@ void CTrailEffect::Exec0Default() {
 	switch (this->state) {
 	case 0:
 		this->EmitEffect();
-		this->counter_MAYBE++;
-		if (this->counter_MAYBE > 60) {
+		this->emitFrames++;
+		if (this->emitFrames > 60) {
 			this->state = 1;
 			this->UpdateEffects();
 			this->QueueEffectQueries();

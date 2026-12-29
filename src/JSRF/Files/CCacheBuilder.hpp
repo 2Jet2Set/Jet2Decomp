@@ -21,22 +21,22 @@ struct SCacheTable {
 };
 
 enum eCACHESTATE {
-	eCACHESTATE_UNKNOWN         = 0,
+	eCACHESTATE_PICKTABLE         = 0,
 	eCACHESTATE_QUEUEFILE       = 2,
 	eCACHESTATE_PREPFILEMANAGER = 6,
 	eCACHESTATE_READCACHEFILE   = 7
 };
 
 // The cache builder (id 0x1DF1, vtable 0x001C4D58, 0x180 bytes). It works on one
-// cache table at a time (cacheCounter2, -1 for none; 9 is the last, the one
+// cache table at a time (currentTable, -1 for none; 9 is the last, the one
 // whose marker file has no number): for each path of the table whose bit in
 // the done bitmap is clear it queues the file, which makes the file manager
 // copy it, and when all bits are set it writes the marker file.
 struct CCacheBuilder : CActBase {
 	BOOL         active;         // 0x44, set by activateCacheBuilder
-	int          cacheCounter2;  // 0x48, the table being worked on
-	UINT         cacheCounter1;  // 0x4C, the table to start with
-	UINT         cacheTableIndex; // 0x50, the path being worked on
+	int          currentTable;   // 0x48, the table being worked on
+	UINT         nextTable;      // 0x4C, the table to start with
+	UINT         pathIndex;       // 0x50, the path being worked on
 	UINT         state;          // 0x54, eCACHESTATE and the numbers between
 	DWORD        done[9 * 8];    // 0x58, one bit per path, eight words per table
 	char * *     cacheTablePaths; // 0x178
@@ -50,7 +50,7 @@ struct CCacheBuilder : CActBase {
 	virtual void Exec0FreezeCam()      { this->Exec0Default(); }
 	virtual void Exec0UncoveredPause() { this->Exec0Default(); }
 
-	void SetDoneBit(UINT cacheTableIndex, int value);
+	void SetDoneBit(UINT pathIndex, int value);
 	BOOL IsTableDone();
 	BOOL cacheTablePathExists(UINT index);
 	BOOL writeCacheCheckpoint();

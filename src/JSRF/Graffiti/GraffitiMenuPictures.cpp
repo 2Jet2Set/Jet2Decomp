@@ -17,18 +17,18 @@ which prepare and release them on the menu, DrawStateHint, the scalar deleting d
 // Status: matching
 // Makes the two textures (0x400 key each) and the two quad buffers that the menu draws into.
 void CGraffitiMenu::CreateTextures() {
-	this->textKey_MAYBE = g_textureSlots.CreateRenderTargetKey(0x400);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->textKey_MAYBE), 2, (CSurface **)&this->surfaceD);
-	this->surfaceD->Fill(0);
-	this->pictureKey_MAYBE = g_textureSlots.CreateDepthBufferKey_MAYBE(0x400);
-	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pictureKey_MAYBE), 2, (CSurface **)&this->surfaceE);
-	this->surfaceE->Fill(0xFF000000);
-	if (g_drawFactory->CreateQuadBatch(1, 0, &g_extraQuad_MAYBE) < 0) {
-		g_extraQuad_MAYBE = NULL;
+	this->tagKey = g_textureSlots.CreateBlankTextureKey(0x400);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->tagKey), 2, (CSurface **)&this->tagSurface);
+	this->tagSurface->Fill(0);
+	this->pictureKey = g_textureSlots.CreateRenderTargetKey(0x400);
+	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->pictureKey), 2, (CSurface **)&this->pictureSurface);
+	this->pictureSurface->Fill(0xFF000000);
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_unusedQuad) < 0) {
+		g_unusedQuad = NULL;
 		return;
 	}
-	if (g_drawFactory->CreateQuadBatch(1, 0, &g_textQuad) < 0) {
-		g_textQuad = NULL;
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_tagQuad) < 0) {
+		g_tagQuad = NULL;
 	}
 }
 
@@ -36,23 +36,23 @@ void CGraffitiMenu::CreateTextures() {
 // Status: matching
 // Frees the two textures and releases the two quad buffers.
 void CGraffitiMenu::FreeTextures() {
-	if (this->pictureKey_MAYBE != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->pictureKey_MAYBE);
-		operator delete(this->surfaceE);
-		this->pictureKey_MAYBE = 0xFFFFFFFF;
+	if (this->pictureKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->pictureKey);
+		operator delete(this->pictureSurface);
+		this->pictureKey = 0xFFFFFFFF;
 	}
-	if (this->textKey_MAYBE != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->textKey_MAYBE);
-		operator delete(this->surfaceD);
-		this->textKey_MAYBE = 0xFFFFFFFF;
+	if (this->tagKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->tagKey);
+		operator delete(this->tagSurface);
+		this->tagKey = 0xFFFFFFFF;
 	}
-	if (g_extraQuad_MAYBE != NULL) {
-		g_extraQuad_MAYBE->Release();
-		g_extraQuad_MAYBE = NULL;
+	if (g_unusedQuad != NULL) {
+		g_unusedQuad->Release();
+		g_unusedQuad = NULL;
 	}
-	if (g_textQuad != NULL) {
-		g_textQuad->Release();
-		g_textQuad = NULL;
+	if (g_tagQuad != NULL) {
+		g_tagQuad->Release();
+		g_tagQuad = NULL;
 	}
 }
 
@@ -81,16 +81,16 @@ void CGraffitiMenu::ReleaseRowQuads() {
 
 // Address: 0x00120600
 // Status: matching
-// Keeps a copy of the pixels of surfaceC (as many as the picture of this size has) in a new buffer.
+// Keeps a copy of the pixels of brushSurface (as many as the picture of this size has) in a new buffer.
 void CGraffitiMenu::SavePixels(int index) {
 	g_savedPixels = (DWORD *)operator new(0x100000);
 	DWORD * pixels;
-	this->surfaceA->Lock((void **)&pixels, 0, 0);
+	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * src = pixels;
 	for (UINT i = 0; i < g_picturePixelCounts[index]; i++) {
 		g_savedPixels[i] = src[i];
 	}
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 }
 
 // Address: 0x00120670
@@ -98,7 +98,7 @@ void CGraffitiMenu::SavePixels(int index) {
 // The locked pixels are declared at the top of the function (in the block, VC7 puts them in the dead slot of
 // index) and read through a local copy.
 // Draws the picture of this size index into its render target (grey background, the row of five quads) and
-// keeps two reduced copies of the pixels of surfaceD: one every step pixels (at most 0x1000 of them) and one
+// keeps two reduced copies of the pixels of tagSurface: one every step pixels (at most 0x1000 of them) and one
 // of every pixel (at most 0x40000).
 void CGraffitiMenu::CapturePicture(int index) {
 	WORD * pixels;
@@ -110,7 +110,7 @@ void CGraffitiMenu::CapturePicture(int index) {
 		g_lighting = 1;
 		g_pMGameGLInterface->setLighting(1);
 	}
-	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->keyB)) >= 0) {
+	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->renderKey)) >= 0) {
 		D3DRECT rect;
 		rect.x1 = 0;
 		rect.y1 = 0;
@@ -144,7 +144,7 @@ void CGraffitiMenu::CapturePicture(int index) {
 		}
 		g_savedPalette = (WORD *)operator new(0x2000);
 		g_savedPicture = (WORD *)operator new(0x80000);
-		this->surfaceB->Lock((void **)&pixels, 0, 0);
+		this->renderSurface->Lock((void **)&pixels, 0, 0);
 		WORD * src = pixels;
 		UINT n = 0;
 		for (UINT y = 0; y < g_pictureSampling[index].rows; y += g_pictureSampling[index].step) {
@@ -166,21 +166,21 @@ void CGraffitiMenu::CapturePicture(int index) {
 				n++;
 			}
 		}
-		this->surfaceB->Unlock();
+		this->renderSurface->Unlock();
 	}
 }
 
 // Address: 0x00120960
 // Status: matching
-// Puts the copy of the pixels back into surfaceC and frees the three buffers.
+// Puts the copy of the pixels back into brushSurface and frees the three buffers.
 void CGraffitiMenu::RestorePixels(int index) {
 	DWORD * pixels;
-	this->surfaceA->Lock((void **)&pixels, 0, 0);
+	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * dst = pixels;
 	for (UINT i = 0; i < g_picturePixelCounts[index]; i++) {
 		dst[i] = g_savedPixels[i];
 	}
-	this->surfaceA->Unlock();
+	this->canvasSurface->Unlock();
 	operator delete(g_savedPixels);
 	operator delete(g_savedPalette);
 	operator delete(g_savedPicture);
@@ -211,20 +211,20 @@ void CGraffitiMenu::DrawListEntries(int index) {
 // top into locals first, the third multiplies scale by the height, and the fourth adds x before the
 // scaled width; the one-line forms schedule six instructions differently (the integer copies of u and v
 // against the floating point work of the second vertex).
-// Draws the quad of the row of this size index, in the colour, with the texture keyB.
+// Draws the quad of the row of this size index, in the colour, with the texture renderKey.
 void CGraffitiMenu::DrawRowQuad(int index, D3DCOLOR colour) {
 	float u = g_picturePositions[index].x;
 	CQuadBatch * quads = g_rowQuads[index];
 	float v = g_picturePositions[index].y;
 	if (quads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->pictureKey_MAYBE)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->pictureKey_MAYBE);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->pictureKey_MAYBE));
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->pictureKey)) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->pictureKey);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->pictureKey));
 		}
 		g_rowVertices[0].x = g_rowPlaces[index].x;
 		g_rowVertices[0].y = g_rowPlaces[index].y;
 		g_rowVertices[0].colour = colour;
-		g_rowVertices[0].specular_MAYBE = 0;
+		g_rowVertices[0].specular = 0;
 		g_rowVertices[0].u = u;
 		g_rowVertices[0].v = v;
 		float width = (float)g_tagPictureSizes[index].w * g_rowPlaces[index].scale;
@@ -232,20 +232,20 @@ void CGraffitiMenu::DrawRowQuad(int index, D3DCOLOR colour) {
 		float top = g_rowPlaces[index].y;
 		g_rowVertices[1].y = top;
 		g_rowVertices[1].colour = colour;
-		g_rowVertices[1].specular_MAYBE = 0;
+		g_rowVertices[1].specular = 0;
 		g_rowVertices[1].u = (float)g_tagPictureSizes[index].w + u;
 		g_rowVertices[1].v = v;
 		g_rowVertices[2].x = g_rowPlaces[index].x;
 		g_rowVertices[2].y = (float)(g_rowPlaces[index].scale * (float)g_tagPictureSizes[index].h) + g_rowPlaces[index].y;
 		g_rowVertices[2].colour = colour;
-		g_rowVertices[2].specular_MAYBE = 0;
+		g_rowVertices[2].specular = 0;
 		g_rowVertices[2].u = u;
 		g_rowVertices[2].v = v + (float)g_tagPictureSizes[index].h;
 		g_rowVertices[3].x = g_rowPlaces[index].x + ((float)g_tagPictureSizes[index].w * g_rowPlaces[index].scale);
 		float height = (float)g_tagPictureSizes[index].h * g_rowPlaces[index].scale;
 		g_rowVertices[3].y = height + g_rowPlaces[index].y;
 		g_rowVertices[3].colour = colour;
-		g_rowVertices[3].specular_MAYBE = 0;
+		g_rowVertices[3].specular = 0;
 		g_rowVertices[3].u = (float)g_tagPictureSizes[index].w + u;
 		g_rowVertices[3].v = (float)g_tagPictureSizes[index].h + v;
 		g_rowQuads[index]->WriteQuad(g_rowVertices, 0);
@@ -260,12 +260,12 @@ void CGraffitiMenu::DrawRowQuad(int index, D3DCOLOR colour) {
 // A plain loop over the row: VC7 unrolls it by four. The two parts of the position are locals, which fixes the
 // order of the x87 add.
 // Copies the picture of the file (the pixels start 0x12 bytes in, rows from the last to the first) into
-// surfaceA at the position of the size index; four pixels at a time, then the rest of the row.
+// canvasSurface at the position of the size index; four pixels at a time, then the rest of the row.
 void CGraffitiMenu::CopyFilePicture(int index) {
 	DWORD ** file = (DWORD **)FileGet(eFILETYPE_MARKTEX, 0, 0, 0);
 	if (file != NULL) {
 		DWORD * pixels;
-		this->surfaceD->Lock((void **)&pixels, 0, 0);
+		this->tagSurface->Lock((void **)&pixels, 0, 0);
 		DWORD * dst = pixels;
 		int last = g_filePictureSizes[index].w - 1;
 		DWORD * src = (DWORD *)((BYTE *)*file + 0x12);
@@ -278,7 +278,7 @@ void CGraffitiMenu::CopyFilePicture(int index) {
 				dst[(int)(fy + fx)] = src[g_filePictureSizes[index].w * row + x];
 			}
 		}
-		this->surfaceD->Unlock();
+		this->tagSurface->Unlock();
 		FileFree(eFILETYPE_MARKTEX, 0);
 	}
 }
@@ -287,10 +287,10 @@ void CGraffitiMenu::CopyFilePicture(int index) {
 // Status: matching
 // The second index is load-bearing: `p[i + 0x80000]` makes the compiler walk a byte offset, and a copy through one local
 // pointer becomes a rep movsd.
-// Copies the first 0x80000 pixels of surfaceA to the 0x80000 after them (the parameter is not used).
-void CGraffitiMenu::CopyPixelsToSecondHalf(int index_MAYBE) {
+// Copies the first 0x80000 pixels of canvasSurface to the 0x80000 after them (the parameter is not used).
+void CGraffitiMenu::CopyPixelsToSecondHalf(int backupIndex) {
 	DWORD * pixels;
-	this->surfaceD->Lock((void **)&pixels, 0, 0);
+	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * p = pixels;
 	UINT i = 0;
 	UINT j = 0x80000;
@@ -299,15 +299,15 @@ void CGraffitiMenu::CopyPixelsToSecondHalf(int index_MAYBE) {
 		i++;
 		j++;
 	}
-	this->surfaceD->Unlock();
+	this->tagSurface->Unlock();
 }
 
 // Address: 0x00120EF0
 // Status: matching
 // The reverse of 0x00120EA0 (the parameter is not used).
-void CGraffitiMenu::CopyPixelsFromSecondHalf(int index_MAYBE) {
+void CGraffitiMenu::CopyPixelsFromSecondHalf(int backupIndex) {
 	DWORD * pixels;
-	this->surfaceD->Lock((void **)&pixels, 0, 0);
+	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * p = pixels;
 	UINT i = 0;
 	UINT j = 0x80000;
@@ -316,96 +316,96 @@ void CGraffitiMenu::CopyPixelsFromSecondHalf(int index_MAYBE) {
 		i++;
 		j++;
 	}
-	this->surfaceD->Unlock();
+	this->tagSurface->Unlock();
 }
 
 // Address: 0x00120F40
 // Status: matching
-// Draws the quad of the text of this size index with the texture keyA, white (the other parameters are not used).
-void CGraffitiMenu::DrawTextQuad(int index, int textIndex_MAYBE, int flags_MAYBE) {
-	if (g_textQuad->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textKey_MAYBE)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textKey_MAYBE);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textKey_MAYBE));
+// Draws the quad of the text of this size index with the texture canvasKey, white (the other parameters are not used).
+void CGraffitiMenu::DrawTagQuad(int index, int customIndex, int unused) {
+	if (g_tagQuad->BeginBatch() >= 0) {
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->tagKey)) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->tagKey);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->tagKey));
 		}
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
-		g_textVertices[0].x = x;
-		g_textVertices[0].y = y;
-		g_textVertices[0].colour = 0xFFFFFFFF;
-		g_textVertices[0].specular_MAYBE = 0;
-		g_textVertices[0].u = x;
-		g_textVertices[0].v = y;
-		g_textVertices[1].x = x + g_textQuadWidths[index];
-		g_textVertices[1].y = y;
-		g_textVertices[1].colour = 0xFFFFFFFF;
-		g_textVertices[1].specular_MAYBE = 0;
-		g_textVertices[1].u = x + g_textQuadTexWidths[index];
-		g_textVertices[1].v = y;
-		g_textVertices[2].x = x;
-		g_textVertices[2].y = y + g_textQuadHeights[index];
-		g_textVertices[2].colour = 0xFFFFFFFF;
-		g_textVertices[2].specular_MAYBE = 0;
-		g_textVertices[2].u = x;
-		g_textVertices[2].v = y + g_textQuadTexHeights[index];
-		g_textVertices[3].x = x + g_textQuadWidths[index];
-		g_textVertices[3].y = y + g_textQuadHeights[index];
-		g_textVertices[3].colour = 0xFFFFFFFF;
-		g_textVertices[3].specular_MAYBE = 0;
-		g_textVertices[3].u = x + g_textQuadTexWidths[index];
-		g_textVertices[3].v = y + g_textQuadTexHeights[index];
-		g_textQuad->SetScale(this->rangeSize_MAYBE + 14900.0f, -0.1f);
-		g_textQuad->WriteQuad(g_textVertices, 0);
-		g_textQuad->EndBatch();
+		g_tagQuadVertices[0].x = x;
+		g_tagQuadVertices[0].y = y;
+		g_tagQuadVertices[0].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[0].specular = 0;
+		g_tagQuadVertices[0].u = x;
+		g_tagQuadVertices[0].v = y;
+		g_tagQuadVertices[1].x = x + g_tagQuadWidths[index];
+		g_tagQuadVertices[1].y = y;
+		g_tagQuadVertices[1].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[1].specular = 0;
+		g_tagQuadVertices[1].u = x + g_tagQuadTexWidths[index];
+		g_tagQuadVertices[1].v = y;
+		g_tagQuadVertices[2].x = x;
+		g_tagQuadVertices[2].y = y + g_tagQuadHeights[index];
+		g_tagQuadVertices[2].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[2].specular = 0;
+		g_tagQuadVertices[2].u = x;
+		g_tagQuadVertices[2].v = y + g_tagQuadTexHeights[index];
+		g_tagQuadVertices[3].x = x + g_tagQuadWidths[index];
+		g_tagQuadVertices[3].y = y + g_tagQuadHeights[index];
+		g_tagQuadVertices[3].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[3].specular = 0;
+		g_tagQuadVertices[3].u = x + g_tagQuadTexWidths[index];
+		g_tagQuadVertices[3].v = y + g_tagQuadTexHeights[index];
+		g_tagQuad->SetScale(this->sceneDepth + 14900.0f, -0.1f);
+		g_tagQuad->WriteQuad(g_tagQuadVertices, 0);
+		g_tagQuad->EndBatch();
 	}
-	g_textQuad->DrawQuads(1);
+	g_tagQuad->DrawQuads(1);
 }
 
 // Address: 0x00121100
 // Status: matching
 // The same with one parameter.
-void CGraffitiMenu::DrawPlainTextQuad(int index) {
-	if (g_textQuad->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textKey_MAYBE)) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textKey_MAYBE);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textKey_MAYBE));
+void CGraffitiMenu::DrawPlainTagQuad(int index) {
+	if (g_tagQuad->BeginBatch() >= 0) {
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->tagKey)) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->tagKey);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->tagKey));
 		}
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
-		g_textVertices[0].x = x;
-		g_textVertices[0].y = y;
-		g_textVertices[0].colour = 0xFFFFFFFF;
-		g_textVertices[0].specular_MAYBE = 0;
-		g_textVertices[0].u = x;
-		g_textVertices[0].v = y;
-		g_textVertices[1].x = x + g_textQuadWidths[index];
-		g_textVertices[1].y = y;
-		g_textVertices[1].colour = 0xFFFFFFFF;
-		g_textVertices[1].specular_MAYBE = 0;
-		g_textVertices[1].u = x + g_textQuadTexWidths[index];
-		g_textVertices[1].v = y;
-		g_textVertices[2].x = x;
-		g_textVertices[2].y = y + g_textQuadHeights[index];
-		g_textVertices[2].colour = 0xFFFFFFFF;
-		g_textVertices[2].specular_MAYBE = 0;
-		g_textVertices[2].u = x;
-		g_textVertices[2].v = y + g_textQuadTexHeights[index];
-		g_textVertices[3].x = x + g_textQuadWidths[index];
-		g_textVertices[3].y = y + g_textQuadHeights[index];
-		g_textVertices[3].colour = 0xFFFFFFFF;
-		g_textVertices[3].specular_MAYBE = 0;
-		g_textVertices[3].u = x + g_textQuadTexWidths[index];
-		g_textVertices[3].v = y + g_textQuadTexHeights[index];
-		g_textQuad->SetScale(this->rangeSize_MAYBE + 14900.0f, -0.1f);
-		g_textQuad->WriteQuad(g_textVertices, 0);
-		g_textQuad->EndBatch();
+		g_tagQuadVertices[0].x = x;
+		g_tagQuadVertices[0].y = y;
+		g_tagQuadVertices[0].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[0].specular = 0;
+		g_tagQuadVertices[0].u = x;
+		g_tagQuadVertices[0].v = y;
+		g_tagQuadVertices[1].x = x + g_tagQuadWidths[index];
+		g_tagQuadVertices[1].y = y;
+		g_tagQuadVertices[1].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[1].specular = 0;
+		g_tagQuadVertices[1].u = x + g_tagQuadTexWidths[index];
+		g_tagQuadVertices[1].v = y;
+		g_tagQuadVertices[2].x = x;
+		g_tagQuadVertices[2].y = y + g_tagQuadHeights[index];
+		g_tagQuadVertices[2].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[2].specular = 0;
+		g_tagQuadVertices[2].u = x;
+		g_tagQuadVertices[2].v = y + g_tagQuadTexHeights[index];
+		g_tagQuadVertices[3].x = x + g_tagQuadWidths[index];
+		g_tagQuadVertices[3].y = y + g_tagQuadHeights[index];
+		g_tagQuadVertices[3].colour = 0xFFFFFFFF;
+		g_tagQuadVertices[3].specular = 0;
+		g_tagQuadVertices[3].u = x + g_tagQuadTexWidths[index];
+		g_tagQuadVertices[3].v = y + g_tagQuadTexHeights[index];
+		g_tagQuad->SetScale(this->sceneDepth + 14900.0f, -0.1f);
+		g_tagQuad->WriteQuad(g_tagQuadVertices, 0);
+		g_tagQuad->EndBatch();
 	}
-	g_textQuad->DrawQuads(1);
+	g_tagQuad->DrawQuads(1);
 }
 
 // Address: 0x001212C0
 // Status: matching
-// Draws the picture of this size index into the render target keyB: the quad of the text, the row and the
+// Draws the picture of this size index into the render target renderKey: the quad of the text, the row and the
 // entries of the list, over a transparent background.
 void CGraffitiMenu::RenderPicture(int index) {
 	if (g_alphaBlendEnabled != 1) {
@@ -418,7 +418,7 @@ void CGraffitiMenu::RenderPicture(int index) {
 	}
 	float u = g_picturePositions[index].x;
 	float v = g_picturePositions[index].y;
-	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey_MAYBE)) >= 0) {
+	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey)) >= 0) {
 		D3DRECT rect;
 		rect.x1 = (int)u;
 		rect.y1 = (int)v;
@@ -435,9 +435,9 @@ void CGraffitiMenu::RenderPicture(int index) {
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 			this->DrawSizeQuad(index);
 			if (this->tags[0].selected[index] >= 500) {
-				this->DrawTextQuad(index, this->tags[0].selected[index] - 500, 0);
+				this->DrawTagQuad(index, this->tags[0].selected[index] - 500, 0);
 			} else {
-				this->DrawPlainTextQuad(index);
+				this->DrawPlainTagQuad(index);
 			}
 			this->DrawListEntries(index);
 			g_pMGameGLInterface->setViewport(NULL);
@@ -461,7 +461,7 @@ void CGraffitiMenu::RenderPictureUnlit(int index) {
 	}
 	float u = g_picturePositions[index].x;
 	float v = g_picturePositions[index].y;
-	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey_MAYBE)) >= 0) {
+	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(this->pictureKey)) >= 0) {
 		D3DRECT rect;
 		rect.x1 = (int)u;
 		rect.y1 = (int)v;
@@ -477,9 +477,9 @@ void CGraffitiMenu::RenderPictureUnlit(int index) {
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 			this->DrawSizeQuad(index);
 			if (this->tags[0].selected[index] >= 500) {
-				this->DrawTextQuad(index, this->tags[0].selected[index] - 500, 0);
+				this->DrawTagQuad(index, this->tags[0].selected[index] - 500, 0);
 			} else {
-				this->DrawPlainTextQuad(index);
+				this->DrawPlainTagQuad(index);
 			}
 			this->DrawListEntries(index);
 			g_pMGameGLInterface->setViewport(NULL);
@@ -594,11 +594,11 @@ extern D3DRECT g_graffitiViewport;
 D3DRECT g_graffitiViewport = { 0, 0, 0x280, 0x1e0 };
 
 // Address: 0x00225B28
-D3DRECT g_graffitiViewportB_MAYBE = { 0, 0, 0x280, 0x1e0 };
+D3DRECT g_graffitiViewport2 = { 0, 0, 0x280, 0x1e0 };
 
 // The widths of the textures of the five sizes; no code reads this copy or the three behind it
 // Address: 0x00225B38
-UINT g_textureWidthsA_MAYBE[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
+UINT g_textureWidths1[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
 
 
 // Address: 0x00225B4C
@@ -620,10 +620,10 @@ GraffitiPos g_picturePositions[5] = {
 };
 
 // Address: 0x00225B9C
-UINT g_textureWidthsB_MAYBE[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
+UINT g_textureWidths2[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
 
 // Address: 0x00225BB0
-UINT g_textureWidthsC_MAYBE[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
+UINT g_textureWidths3[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
 
 
 // Address: 0x00225BC4
@@ -656,7 +656,7 @@ GraffitiSize g_renderSizes[10] = {
 };
 
 // Address: 0x00225C78
-int g_spareIndex_MAYBE = -1;
+int g_unusedIndex1 = -1;
 
 // Address: 0x00225C7C
 GraffitiPlace g_rowPlaces[5] = {
@@ -669,33 +669,33 @@ GraffitiPlace g_rowPlaces[5] = {
 
 
 // Address: 0x00225CB8
-float g_textQuadWidths[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
+float g_tagQuadWidths[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
 
 // Address: 0x00225CCC
-float g_textQuadHeights[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
+float g_tagQuadHeights[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
 
 // Address: 0x00225CE0
-float g_textQuadTexWidths[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
+float g_tagQuadTexWidths[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
 
 // Address: 0x00225CF4
-float g_textQuadTexHeights[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
+float g_tagQuadTexHeights[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
 
 // Two more copies of the widths and heights of the text quads, which no code reads
 // Address: 0x00225D08
-float g_textQuadWidthsB_MAYBE[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
+float g_tagQuadWidths2[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
 
 // Address: 0x00225D1C
-float g_textQuadHeightsB_MAYBE[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
+float g_tagQuadHeights2[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
 
 // Address: 0x00225D30
-float g_textQuadWidthsC_MAYBE[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
+float g_tagQuadWidths3[5] = { 128.0f, 128.0f, 384.0f, 512.0f, 1024.0f };
 
 // Address: 0x00225D44
-float g_textQuadHeightsC_MAYBE[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
+float g_tagQuadHeights3[5] = { 128.0f, 128.0f, 256.0f, 256.0f, 256.0f };
 
 // The rectangles of the five pictures in the texture (left, top, right, bottom), which no code reads
 // Address: 0x00225D58
-float g_pictureRects_MAYBE[5][4] = {
+float g_pictureRects[5][4] = {
 	{ 896.0f, 0.0f, 1024.0f, 128.0f },
 	{ 896.0f, 128.0f, 1024.0f, 256.0f },
 	{ 512.0f, 0.0f, 896.0f, 256.0f },
@@ -713,10 +713,10 @@ GraffitiSize g_filePictureSizes[5] = {
 };
 
 // Address: 0x00225DD0
-UINT g_textureWidthsD_MAYBE[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
+UINT g_textureWidths4[5] = { 0x80, 0x80, 0x200, 0x200, 0x400 };
 
 // Address: 0x00225DE4
-int g_spareIndexB_MAYBE = -1;
+int g_unusedIndex2 = -1;
 
 
 extern char * g_tagBoardHintsJapanese[2];
@@ -742,17 +742,17 @@ CQuadBatch * g_rowQuads[5] = { 0 };
 
 // Address: 0x00258BD4
 // Layout: stand-in (bytes no code reads, named for the gap they fill)
-BYTE g_quadPadding_MAYBE[0x34] = { 0 };
+BYTE g_unusedQuadBytes[0x34] = { 0 };
 
 
 // Address: 0x00258C08
-GraffitiVertex g_textVertices[4] = { 0 };
+GraffitiVertex g_tagQuadVertices[4] = { 0 };
 
 // Address: 0x00258C68
-CQuadBatch * g_extraQuad_MAYBE = 0;
+CQuadBatch * g_unusedQuad = 0;
 
 // Address: 0x00258C6C
-CQuadBatch * g_textQuad = 0;
+CQuadBatch * g_tagQuad = 0;
 
 // Address: 0x00258C70
 DWORD * g_savedPixels = 0;
@@ -766,4 +766,4 @@ WORD * g_savedPicture = 0;
 // Address: 0x00258C7C
 // Layout: stand-in (12 bytes of the original's .bss that no code reads, between the buffers above and
 // GraffitiTagEdit's first table; whose they are is not known)
-DWORD g_spareBss_MAYBE[3] = { 0 };
+DWORD g_unusedWords[3] = { 0 };

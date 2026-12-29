@@ -13,17 +13,17 @@ talk character's entries and its marker point (CPointRegistry).
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The per-player record a TalkCharLive hands to the player state through
-// eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER (0x34 bytes)
+// eGLOBAL_PLAYERSTART_BASE (0x34 bytes)
 struct TalkCharRecord {
 	DWORD     state;  // 8
-	DWORD     startFlags_MAYBE;
+	DWORD     startFlags;
 	DWORD     speedAtStart;
 	D3DVECTOR position;  // 0x0C, of the entry's matrix
 	int       startAngles[3]; // MatrixAngles of the entry's matrix
 	DWORD     movementState;  // 0x18
-	DWORD     flags_MAYBE;
-	DWORD     link_MAYBE;
-	DWORD     extra_MAYBE;
+	DWORD     recordOffset;
+	DWORD     inputRecord;
+	DWORD     path;
 };
 
 // TalkCharLive (vtable 0x001CC158, 0x68 bytes, made by newTalkCharLive)

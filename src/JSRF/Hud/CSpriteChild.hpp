@@ -14,8 +14,8 @@ constructor, and the helpers in front of it.
 
 struct CSpriteChild : CActBase {
 	int              flags;
-	DWORD            counter_MAYBE;
-	D3DVECTOR        position;     // g_defaultPosition_MAYBE
+	DWORD            unused_0x48;
+	D3DVECTOR        position;     // g_spriteOrigin
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	int              rotation[3];
@@ -28,9 +28,9 @@ struct CSpriteChild : CActBase {
 	Progress * sprite;
 	Motion * animation;
 	float            frame;     // animation frame
-	DWORD            phase_MAYBE;
+	DWORD            unused_0xA4;
 	DWORD            state;     // 0: start, 1: playing
-	DWORD            timer_MAYBE;
+	DWORD            unused_0xAC;
 	SpriteSource textureTransform;
 	BOOL             hasTextureTransform;
 

@@ -10,15 +10,15 @@ them.
 #include "../Player/CPlayer.hpp" // PickupList, MissionBinPickup, OffCnt
 #include "../Mission/CMissionGeometry.hpp" // vProd, vAddProd
 #include "../Player/PlayerHelpers.hpp" // vAdd, vSum, vDot
-#include "ThrownObject.hpp" // CollisionQuery
+#include "Shot.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
 eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList);
 
 // Directions (to the left and to the right of the heading, turned by
 // TransformNormal) in which two pickups are thrown
-extern D3DVECTOR g_pickupRightOffset_MAYBE;
-extern D3DVECTOR g_pickupLeftOffset_MAYBE;
+extern D3DVECTOR g_pickupRightDirection;
+extern D3DVECTOR g_pickupLeftDirection;
 
 // The pickup that flies off (0xD0 bytes): it makes a PickupList of one
 // pickup and moves it along a path that bounces on the stage.

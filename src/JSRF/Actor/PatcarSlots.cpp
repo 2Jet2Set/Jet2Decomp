@@ -9,7 +9,7 @@ The object after CPatcar: the order the compiler emits CPatcar in ends there.
 
 // Address: 0x000E9200
 // Status: matching
-void CPatcar::Animate_MAYBE() {
+void CPatcar::UpdatePose() {
 	this->BlendAnimations();
 	this->turn = this->owner->angles.y;
 	PushIdentityMatrix();
@@ -31,10 +31,10 @@ void CPatcar::Animate_MAYBE() {
 
 // Address: 0x000E92B0
 // Status: matching
-void CPatcar::Settle_MAYBE() {
+void CPatcar::UpdateContacts() {
 	this->SettleCorners();
 	if (!(this->owner->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagGlowTo_MAYBE, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->state = 6;
 			this->owner->GiveBackCount(1);

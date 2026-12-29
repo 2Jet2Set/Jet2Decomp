@@ -103,11 +103,11 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 	RotateY(angle);
 	D3DVECTOR spawn = *position;
 	D3DVECTOR offset;
-	TransformNormal(&offset.x, &g_pickupRightOffset_MAYBE.x);
+	TransformNormal(&offset.x, &g_pickupRightDirection.x);
 	vAddProd(&spawn, &offset, 10.0f);
 	new CThrownPickup(mission, (eACTID)-1, (eACTFLAG)0, &spawn, &offset, 1);
 	spawn = *position;
-	TransformNormal(&offset.x, &g_pickupLeftOffset_MAYBE.x);
+	TransformNormal(&offset.x, &g_pickupLeftDirection.x);
 	vAddProd(&spawn, &offset, 10.0f);
 	new CThrownPickup(mission, (eACTID)-1, (eACTFLAG)0, &spawn, &offset, 1);
 	PopMatrix();
@@ -160,7 +160,7 @@ void CThrownPickup::Exec1Default() {
 }
 
 // Address: 0x00216228
-D3DVECTOR g_pickupRightOffset_MAYBE = { 0.4f, 1.0f, 0.0f };
+D3DVECTOR g_pickupRightDirection = { 0.4f, 1.0f, 0.0f };
 
 // Address: 0x00216234
-D3DVECTOR g_pickupLeftOffset_MAYBE = { -0.4f, 1.0f, 0.0f };
+D3DVECTOR g_pickupLeftDirection = { -0.4f, 1.0f, 0.0f };

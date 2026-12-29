@@ -79,7 +79,7 @@ static inline void setEndParams(CParticleSystem * system, ParticleParams params)
 // The settings are changed: kind 1 becomes kind 2. The count of particles is
 // capped at what the settings need at most.
 CParticleSystem::CParticleSystem(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ParticleParams * settings, ParticleParams * endSettings, int size) : CActBase(lpParent, ActID, ActFlag) {
-	memset(&reserved_MAYBE, 0, sizeof *this - sizeof(CActBase));
+	memset(&unused_0x44, 0, sizeof *this - sizeof(CActBase));
 	int count = settings->count;
 	params.count = count;
 	int needed = ((settings->trailLength + 1) * settings->life * settings->emitRate) / 60 + 1;
@@ -133,7 +133,7 @@ void CParticleSystem::BlendSettings() {
 	this->params.life = blendInt(this->settingsBlend, this->paramsStart.life, this->paramsEnd.life);
 	this->params.speed = blend(this->settingsBlend, this->paramsStart.speed, this->paramsEnd.speed);
 	this->params.speedRange = blend(this->settingsBlend, this->paramsStart.speedRange, this->paramsEnd.speedRange);
-	this->params.followEmitter_MAYBE = blend(this->settingsBlend, this->paramsStart.followEmitter_MAYBE, this->paramsEnd.followEmitter_MAYBE);
+	this->params.inheritMotion = blend(this->settingsBlend, this->paramsStart.inheritMotion, this->paramsEnd.inheritMotion);
 	this->params.gravity = blend(this->settingsBlend, this->paramsStart.gravity, this->paramsEnd.gravity);
 	this->params.bounce = blend(this->settingsBlend, this->paramsStart.bounce, this->paramsEnd.bounce);
 	this->params.windFactor = blend(this->settingsBlend, this->paramsStart.windFactor, this->paramsEnd.windFactor);
@@ -334,7 +334,7 @@ float CParticleSystem::ParticleCoord(int index, int axis) {
 // A random vector for a particle: a vector perpendicular to `direction`
 // (in the plane of two of its non-zero components) of a random length between
 // two of the settings, turned about `direction` by a random angle (stored in
-// spawnAngle); with radialSpawn_MAYBE set, then about a vector perpendicular to
+// spawnAngle); with radialSpawn set, then about a vector perpendicular to
 // `direction` by a random angle of up to 360 degrees; moved to the system's
 // position unless the settings are relative (localSpace).
 D3DVECTOR CParticleSystem::RandomPerpendicular(D3DVECTOR direction) {
@@ -369,7 +369,7 @@ D3DVECTOR CParticleSystem::RandomPerpendicular(D3DVECTOR direction) {
 	Quaternion((MGLQUATERNION *)&q);
 	TransformNormal(&result.x, &result.x);
 	PopMatrix();
-	if (this->params.radialSpawn_MAYBE) {
+	if (this->params.radialSpawn) {
 		D3DVECTOR other;
 		other = Perpendicular(direction);
 		angle = g_fRng.get() * 360.0f;
@@ -1457,7 +1457,7 @@ int CParticleSystem::EmitParticle() {
 	position = RandomPerpendicular(direction);
 	this->previousPositions[index] = position;
 	D3DVECTOR velocity;
-	if (this->params.radialSpawn_MAYBE == 0) {
+	if (this->params.radialSpawn == 0) {
 		D3DVECTOR perpendicular;
 		perpendicular = Perpendicular(direction);
 		Quat q;
@@ -1531,7 +1531,7 @@ int CParticleSystem::EmitParticle() {
 	} else {
 		this->particles[index]->frameLength = (USHORT)this->params.frameLength;
 	}
-	if (this->params.followEmitter_MAYBE > 0.0f) {
+	if (this->params.inheritMotion > 0.0f) {
 		this->particles[index]->velocity.x = this->params.position.x - this->startPosition.x + this->particles[index]->velocity.x;
 		this->particles[index]->velocity.y = this->params.position.y - this->startPosition.y + this->particles[index]->velocity.y;
 		this->particles[index]->velocity.z = this->params.position.z - this->startPosition.z + this->particles[index]->velocity.z;
@@ -1911,7 +1911,7 @@ void CParticleSystem::DrawKind0() {
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->params.textureKey));
 		}
 		g_pMGameGLInterface->setWorldTransform(0, (D3DMATRIX *)-1);
-		if (this->params.alignToCamera_MAYBE) {
+		if (this->params.alignToCamera) {
 			MultiMatrix(this->inverseRotation);
 		}
 		this->vertexBuffer->SelectVertexShader();
@@ -1948,7 +1948,7 @@ void CParticleSystem::DrawKind1() {
 	CollectVisible();
 	int n = 0;
 	if (this->sortCount != 0) {
-		if (this->params.alignToCamera_MAYBE) {
+		if (this->params.alignToCamera) {
 			MultiMatrix(this->inverseRotation);
 		}
 		int angles[4];
@@ -2066,7 +2066,7 @@ void CParticleSystem::DrawKind2() {
 	if (this->sortCount != 0) {
 		PushMatrix();
 		LoadMatrix(this->cameraMatrix);
-		if (this->params.alignToCamera_MAYBE) {
+		if (this->params.alignToCamera) {
 			MultiMatrix(this->inverseRotation);
 		}
 		int i;
@@ -2104,7 +2104,7 @@ void CParticleSystem::DrawKind2() {
 		corners[1] = t[1];
 		corners[2] = t[2];
 		corners[3] = t[3];
-		if (this->params.alignToCamera_MAYBE) {
+		if (this->params.alignToCamera) {
 			MultiMatrix(this->inverseRotation);
 		}
 		PushMatrix();
@@ -2253,11 +2253,11 @@ void CParticleSystem::DrawKind3() {
 			DWORD colour = ParticleColour(index);
 			this->mesh->alphaOverride = (float)(int)(colour >> 24) * 0.003921569f;
 			PushMatrix();
-			if (this->params.alignToCamera_MAYBE) {
+			if (this->params.alignToCamera) {
 				MultiMatrix(this->inverseRotation);
 			}
 			SetTranslateTransformedCoord(&p->position.x);
-			if (this->params.facing == 1 && this->params.alignToCamera_MAYBE == 0) {
+			if (this->params.facing == 1 && this->params.alignToCamera == 0) {
 				MultiMatrix(this->inverseRotation);
 			}
 			if (this->params.facing == 2) {
@@ -2311,7 +2311,7 @@ void CParticleSystem::DrawKind3() {
 						point.z = p->position.z - stepZ * (float)i;
 						PushMatrix();
 						SetTranslateTransformedCoord(&point.x);
-						if (this->params.facing == 1 && this->params.alignToCamera_MAYBE == 0) {
+						if (this->params.facing == 1 && this->params.alignToCamera == 0) {
 							MultiMatrix(this->inverseRotation);
 						}
 						if (this->params.facing == 2) {

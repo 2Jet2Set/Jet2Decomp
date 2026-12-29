@@ -31,7 +31,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->choice = 0;
 	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
-	g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION_MAYBE, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19C, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19D, 0);
 	this->mode = mode;
@@ -43,7 +43,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->toggle = 0;
 	this->pauseOptions = NULL;
-	this->player1Char = someCharIdMapping[g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)];
+	this->player1Char = g_playerCharIds[g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)];
 	FillPauseSummary(&out);
 	this->pauseOptions = out.pauseOptions;
 	for (i = 0; i < 10; i++) {
@@ -52,7 +52,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->timers[4].count = -1;
 	this->timers[5].count = -1;
-	this->returnMissionId_MAYBE = missionId;
+	this->missionIdCopy = missionId;
 	mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
 		this->stageId = mission->stageId;
@@ -137,7 +137,7 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 // Status: matching
 // Fades in once (state 0 to 1).
 void CPauseScreen::Exec0Default() {
-	if (this->state == 0 && getSomeUnknownAllocated_0x6Field()) {
+	if (this->state == 0 && IsFadeOver()) {
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
 		SetFadeEndColour(0, 1/12.f);
 		this->state = 1;
@@ -180,7 +180,7 @@ void CPauseScreen::FillPage0Items() {
 		this->pages[0].count = 2;
 		this->items[0] = (PauseItem *)operator new(2 * sizeof(PauseItem));
 		memcpy(this->items[0], g_pausePage0LastItems, 2 * sizeof(PauseItem));
-		switch (this->pauseOptions->showPauseIntro) {
+		switch (this->pauseOptions->missionKind) {
 		case 2:
 		case 8:
 			this->items[0][1].enabled = FALSE;
@@ -318,7 +318,7 @@ void CPauseScreen::SetToggleChild(int kind, BOOL create) {
 		case 1:
 			if (this->children[2] == 0) {
 				this->children[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPinPanel(g_lpActMan->GetAction(eACTID_MISSION), this->children[2], (eACTFLAG)0x10003);
+				new CCityMap(g_lpActMan->GetAction(eACTID_MISSION), this->children[2], (eACTFLAG)0x10003);
 			}
 			break;
 		}
@@ -472,8 +472,8 @@ void CPauseScreen::Exec0CoveredPause() {
 			}
 			break;
 		default:
-			if (!g_inputs[g_activeController_MAYBE].connected) {
-				showReconnectNAndStartMessage1(g_activeController_MAYBE);
+			if (!g_inputs[g_activeController].connected) {
+				showReconnectNAndStartMessage1(g_activeController);
 				this->state = 5;
 				return;
 			}
@@ -489,7 +489,7 @@ void CPauseScreen::Exec0CoveredPause() {
 	case 6:
 		if (this->closed) {
 			if (!this->choice) {
-				g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION_MAYBE, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 1);
 				this->state = 7;
 			} else {
 				this->page = 0;
@@ -498,7 +498,7 @@ void CPauseScreen::Exec0CoveredPause() {
 		}
 		break;
 	case 7:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1/12.f);
 			this->flags |= 0x40000000;
 			this->SetDelete(this);
@@ -521,9 +521,9 @@ void CPauseScreen::SetPageChildren(int kind, BOOL create) {
 			if (this->children[0] == 0) {
 				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 				if (this->mode != 2) {
-					new CSoulCounters(this, this->children[0], (eACTFLAG)0x100);
+					new CCityPausePanel(this, this->children[0], (eACTFLAG)0x100);
 				} else {
-					new CStageCounters(this, this->children[0], (eACTFLAG)0x100);
+					new CMissionPausePanel(this, this->children[0], (eACTFLAG)0x100);
 				}
 			}
 			if (this->children[3] == 0 && this->pauseOptions != NULL && this->pauseOptions->pauseMarquee != NULL) {

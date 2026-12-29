@@ -32,10 +32,10 @@ struct CMissionOverlay : CDrawBase {
 	PadSlot   slots[8];        // 0xA4
 	eACTID         children[5];     // 0x124, the ids of the objects it made (kinds 0x80000000, 0x40000000, ?, 2, the messages)
 	UINT           flags;           // 0x138, the kinds that are on (SetKinds)
-	DWORD          flags2_MAYBE;
-	DWORD          flags3_MAYBE;
+	DWORD          unused_0x13C;
+	DWORD          unused_0x140;
 	UINT           choiceFlags;       // bit 31 set by SetChoicesOpen while the screen with the five choices is open
-	DWORD          pauseWindowClosed;       // read by uncoveredPauseClosed_MAYBE
+	DWORD          pauseWindowClosed;       // read by IsPauseWindowClosed
 	OverlayPoint  points[192];     // 0x14C, added by AddPoint
 	UINT           pointCount;      // 0xD4C
 

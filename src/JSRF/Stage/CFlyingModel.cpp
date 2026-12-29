@@ -44,13 +44,13 @@ static FlyingModelDraw g_flyingModelDraws[2] = {
 // ownerId; throwAngle is the angle of the throw.
 CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int type, int modelKind, float throwAngle) :
 	CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->buffer, 0, sizeof(this->buffer) + sizeof(this->spare_MAYBE));
+	memset(&this->buffer, 0, sizeof(this->buffer) + sizeof(this->unused_0x190));
 	this->model = NULL;
 	this->animation = NULL;
 	this->animFrame = 0.0f;
 	this->model2 = NULL;
-	this->spare1_MAYBE = 0;
-	this->spare2_MAYBE = 0;
+	this->unused_0x68 = 0;
+	this->unused_0x6C = 0;
 	this->curve = NULL;
 	this->points = NULL;
 	this->t = 0.0f;
@@ -65,7 +65,7 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->state = 0;
 	this->radius = 1.0f;
-	this->spare4_MAYBE = 0;
+	this->unused_0x12C = 0;
 	this->alpha = 1.0f;
 	this->counter = 0;
 	this->flags = 0;
@@ -146,7 +146,7 @@ void CFlyingModel::AllocCurvePoints() {
 	this->offset.x = -32.0f;
 	this->offset.y = 24.0f;
 	this->offset.z = 0.0f;
-	this->spare3_MAYBE = 0;
+	this->unused_0x124 = 0;
 }
 
 // Address: 0x001011E0
@@ -165,8 +165,8 @@ void CFlyingModel::LaunchFromTarget() {
 		PushMatrix();
 		SetTranslateTransformedCoord((float *)&((CPlayer *)parent)->attachPointsWorld[3]);
 		TransformVertex(&this->position.x, origin);
-		this->prevPosition_MAYBE = this->position;
-		this->launchPosition_MAYBE = this->position;
+		this->lastPosition = this->position;
+		this->launchPosition = this->position;
 		PopMatrix();
 		this->velocity = ((CPlayer *)parent)->moveVector;
 		if (*(int *)&this->velocity.x == -0x400000) {
@@ -249,7 +249,7 @@ void CFlyingModel::UpdateLaunch() {
 		this->rotation[0] += (int)(turnX * 182.04444885f);
 		float turnZ = rint(this->velocity.x) * -5.0f;
 		this->rotation[2] += (int)(turnZ * 182.04444885f);
-		this->prevPosition_MAYBE = this->position;
+		this->lastPosition = this->position;
 		break;
 	}
 	case 5:

@@ -29,7 +29,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 	this->model = NULL;
 	this->boxCollider.parts = NULL;
 	this->collider.parts = NULL;
-	this->madeActionIDs_MAYBE = NULL;
+	this->madeActionIDs = NULL;
 	this->regionHandle = -1;
 	this->regionValue = 0.0f;
 	if (placement == NULL) {
@@ -61,8 +61,8 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->state = 0;
-		this->stateFrames_MAYBE = 0;
-		this->hitCount_MAYBE = 0;
+		this->stateFrames = 0;
+		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
 		this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
@@ -90,8 +90,8 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->count0 = 0;
 			this->count2 = 0;
 			this->count7 = 0;
-			this->madeActionIDs_MAYBE = (DWORD *)operator new(3 * sizeof(DWORD));
-			memset(this->madeActionIDs_MAYBE, 0, 3 * sizeof(DWORD));
+			this->madeActionIDs = (DWORD *)operator new(3 * sizeof(DWORD));
+			memset(this->madeActionIDs, 0, 3 * sizeof(DWORD));
 			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
 			this->entries = (ChildEntry *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 6, this->data.entriesKey);
 			UINT i;
@@ -209,7 +209,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 // Address: 0x000AF790
 // Status: matching
 // Frees the colliders, then deletes the three objects the action made (the
-// actions listed in madeActionIDs_MAYBE) and the list.
+// actions listed in madeActionIDs) and the list.
 CStageParentObject::~CStageParentObject() {
 	if (this->boxCollider.parts != NULL) {
 		delete this->boxCollider.parts;
@@ -217,9 +217,9 @@ CStageParentObject::~CStageParentObject() {
 	if (this->collider.parts != NULL) {
 		delete this->collider.parts;
 	}
-	if (this->madeActionIDs_MAYBE != NULL) {
+	if (this->madeActionIDs != NULL) {
 		for (int i = 0; i < 3; i++) {
-			eACTID id = (eACTID)this->madeActionIDs_MAYBE[i];
+			eACTID id = (eACTID)this->madeActionIDs[i];
 			if (id != 0) {
 				CActBase * action = g_lpActMan->GetAction(id);
 				if (action != NULL) {
@@ -228,14 +228,14 @@ CStageParentObject::~CStageParentObject() {
 				}
 			}
 		}
-		delete this->madeActionIDs_MAYBE;
+		delete this->madeActionIDs;
 	}
 }
 
 // Slot 6: folded into the identical body at 0x000AE660 (CClothStageObject)
 inline void CStageParentObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -265,14 +265,14 @@ void CStageParentObject::Exec0Default() {
 		this->sphereCenter.x = this->position.x;
 		this->sphereCenter.y = this->position.y;
 		this->sphereCenter.z = this->position.z;
-		this->homePosition_MAYBE.x = this->position.x;
-		this->homePosition_MAYBE.y = this->position.y;
-		this->homePosition_MAYBE.z = this->position.z;
+		this->homePosition.x = this->position.x;
+		this->homePosition.y = this->position.y;
+		this->homePosition.z = this->position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
-		this->stateFrames_MAYBE = 0;
+		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		if (this->data.boxKey != -1) {
@@ -315,7 +315,7 @@ void CStageParentObject::Exec0Default() {
 	}
 }
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors_MAYBE)
+// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 inline void CStageParentObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -455,7 +455,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 	}
 }
 
-// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors_MAYBE)
+// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors)
 inline void CStageParentObject::Exec1Event() {
 	this->Exec1Default();
 }

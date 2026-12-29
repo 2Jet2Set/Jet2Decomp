@@ -13,7 +13,7 @@ extern ColliderSphere g_benzCollider;
 extern TagData g_benzTag;
 extern D3DVECTOR g_benzBoxTops[4];
 extern D3DVECTOR g_benzFeet[4];
-extern WalkerParams g_benzParams;
+extern CarWalkParams g_benzParams;
 // Address: 0x000D62C0
 // Status: matching
 // Plays the sound of a kind (the ids 0x1B-0x22) at a position; -1 for any
@@ -54,15 +54,15 @@ int __cdecl PlayBenzSound(int id, D3DVECTOR * position) {
 
 // Address: 0x000D6350
 // Status: matching
-CBenz::CBenz(CFlock * owner) {
-	BenzFile * file = (BenzFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BENZ, 0, 0);
+CBenz::CBenz(CMissionObject * owner) {
+	CarFile * file = (CarFile *)FileGet(eFILETYPE_ENEMY, eENEMY_BENZ, 0, 0);
 	this->models = file->models;
 	this->animations = file->animations;
 	this->models[0]->stage1Key = 0x299D7657;
 	this->models[2]->stage1Key = 0x299D7657;
 	this->state = 0;
 	this->walkFrame = 0.0f;
-	this->position4 = this->models[0]->secondMesh->sphere;
+	this->position4 = this->models[0]->wholeMesh->sphere;
 	this->states = g_benzStates;
 	this->pose = NewAnimation(this->animations[0], 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_benzCollider);
@@ -76,7 +76,7 @@ CBenz::CBenz(CFlock * owner) {
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_benzTag, -1, -1, TRUE, 0.2f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_benzTag, -1, -1, TRUE, 0.2f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 		if (this->point != -1) {
@@ -87,7 +87,7 @@ CBenz::CBenz(CFlock * owner) {
 		this->point = -1;
 	}
 	this->tagFraction = 0.0f;
-	this->tagFrame_MAYBE = 0.0f;
+	this->tagOffset = 0.0f;
 }
 
 // Address: 0x000D6530
@@ -95,10 +95,10 @@ CBenz::CBenz(CFlock * owner) {
 CBenz::~CBenz() {
 	for (int i = 0; i < 4; i++) {
 		this->owner->StopSoundHandle(&this->sounds[i]);
-		if (this->handles[i] != 0) {
+		if (this->cornerEffects[i] != 0) {
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->DeleteEffect(this->handles[i]);
+				effects->DeleteEffect(this->cornerEffects[i]);
 			}
 		}
 	}
@@ -149,14 +149,14 @@ void CBenz::Draw(unsigned phase) {
 			return;
 		}
 		g_missionGeometry->DrawTagProgress(this->tag);
-		model->tagGlowFrom_MAYBE = this->tagFraction;
-		model->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->position4.z;
 		return;
 	case 0xF:
@@ -176,7 +176,7 @@ void CBenz::Draw(unsigned phase) {
 // Address: 0x000D6830
 // Status: matching
 // Slot 3: as slot 2 without the tag.
-void CBenz::DrawEvent_MAYBE(unsigned phase) {
+void CBenz::DrawFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
@@ -187,8 +187,8 @@ void CBenz::DrawEvent_MAYBE(unsigned phase) {
 		PointWalkParams * params = this->params;
 		this->fade = g_missionGeometry->GetVisibility(model, &this->position4, params->showDistance, params->fadeDistance, params->goneDistance);
 		if (this->fade != 0) {
-			model->tagGlowFrom_MAYBE = this->tagFraction;
-			model->tagGlowTo_MAYBE = this->tagFrame_MAYBE;
+			model->tagFraction = this->tagFraction;
+			model->tagOffset = this->tagOffset;
 			model->stage1AlphaOffset = this->light;
 			model->Draw(0, 0);
 			return;
@@ -196,7 +196,7 @@ void CBenz::DrawEvent_MAYBE(unsigned phase) {
 		break;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->position4.z;
 		break;
 	case 0xF:
@@ -214,16 +214,16 @@ void CBenz::DrawEvent_MAYBE(unsigned phase) {
 // Address: 0x000D6980
 // Status: matching
 // Puts the object on its first point, still, and clears the sounds.
-void CBenz::State0() {
-	CPointWalker::State0();
+void CBenz::PlaceAtStart() {
+	CPointWalker::PlaceAtStart();
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
 	this->footFallSpeed[0] = this->footFallSpeed[1] = this->footFallSpeed[2] = this->footFallSpeed[3] = this->owner->verticalSpeed = -0.01f;
-	this->speedBlend_MAYBE = this->turnBlend_MAYBE = 1.0f;
-	this->lastYaw_MAYBE = 0;
+	this->moveBlend = this->turnBlend = 1.0f;
+	this->lastYaw = 0;
 	this->handle = -1;
 	for (int i = 0; i < 4; i++) {
-		this->handles[i] = -1;
+		this->cornerEffects[i] = -1;
 		this->sounds[i] = -1;
 	}
 }
@@ -236,8 +236,8 @@ void CBenz::State0() {
 // place the limit goes to ecx, the address to edx and the helper object is
 // loaded between the pushes as in the original. count <= 2 (not < 3) gives
 // the shared constant 2 in eax.
-void CBenz::State1() {
-	if (!g_missionGeometry->IsSphereInView_MAYBE(&this->position4, this->params->goneDistance)) {
+void CBenz::WaitForPlayer() {
+	if (!g_missionGeometry->IsSphereInView(&this->position4, this->params->goneDistance)) {
 		this->owner->flags &= ~0x101;
 		if (this->count <= 2) {
 			this->state = 5;
@@ -255,7 +255,7 @@ void CBenz::State1() {
 // Address: 0x000D6A70
 // Status: matching
 // State 4: slides on for a while, slower every frame.
-void CBenz::State4() {
+void CBenz::SlideAway() {
 	this->counter++;
 	if (this->counter < 0x78) {
 		if (this->owner->speed > 0.0f) {
@@ -273,7 +273,7 @@ void CBenz::State4() {
 
 // Address: 0x000D6AE0
 // Status: matching
-void CBenz::State6() {
+void CBenz::StopTagged() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x36, &this->owner->position, NULL);
@@ -288,7 +288,7 @@ void CBenz::State6() {
 
 // Address: 0x000D6B50
 // Status: matching
-void CBenz::State7() {
+void CBenz::BecomeWreck() {
 	this->counter++;
 	if (this->counter > 10) {
 		this->state = 8;
@@ -300,9 +300,9 @@ void CBenz::State7() {
 
 // Address: 0x000D6B90
 // Status: matching
-void CBenz::State8() {
+void CBenz::BlowUp() {
 	if (this->owner->playerDistance < 30.0f) {
-		MakeMissionObject(NULL, &this->owner->position, 1);
+		MakeExplosion(NULL, &this->owner->position, 1);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->CreateEffect(0x38, &this->owner->position, NULL);
@@ -323,8 +323,8 @@ void CBenz::State8() {
 // Address: 0x000D6C50
 // Status: matching
 // State 9: the object is done.
-void CBenz::State9() {
-	CFlock * owner = this->owner;
+void CBenz::Remove() {
+	CMissionObject * owner = this->owner;
 	if (owner != NULL) {
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
@@ -418,15 +418,15 @@ void CBenz::SettleOnFloor() {
 					} else {
 						at = &((SegmentObjectHit *)found)->tri.point;
 					}
-					if (this->handles[i] >= 0) {
+					if (this->cornerEffects[i] >= 0) {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL && at != NULL) {
-							effects->SetDirection(this->handles[i], at);
+							effects->SetDirection(this->cornerEffects[i], at);
 						}
 					} else {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL) {
-							this->handles[i] = effects->CreateEffect(0x35, at, NULL);
+							this->cornerEffects[i] = effects->CreateEffect(0x35, at, NULL);
 						}
 					}
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
@@ -436,12 +436,12 @@ void CBenz::SettleOnFloor() {
 					}
 					n++;
 				} else {
-					if (this->handles[i] >= 0) {
+					if (this->cornerEffects[i] >= 0) {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL) {
-							effects->DeleteEffect(this->handles[i]);
+							effects->DeleteEffect(this->cornerEffects[i]);
 						}
-						this->handles[i] = 0;
+						this->cornerEffects[i] = 0;
 					}
 					this->owner->StopSoundHandle(&this->sounds[i]);
 				}
@@ -454,12 +454,12 @@ void CBenz::SettleOnFloor() {
 			if (this->footFallSpeed[i] < -2.3148148f) {
 				this->footFallSpeed[i] = -2.3148148f;
 			}
-			if (this->handles[i] >= 0) {
+			if (this->cornerEffects[i] >= 0) {
 				CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 				if (effects != NULL) {
-					effects->DeleteEffect(this->handles[i]);
+					effects->DeleteEffect(this->cornerEffects[i]);
 				}
-				this->handles[i] = 0;
+				this->cornerEffects[i] = 0;
 			}
 			this->owner->StopSoundHandle(&this->sounds[i]);
 		}
@@ -501,7 +501,7 @@ void CBenz::SettleOnFloor() {
 			half *= 0.5f;
 			feet[0].y = half + middle;
 			feet[1].y = middle - half;
-			CFlock * owner = this->owner;
+			CMissionObject * owner = this->owner;
 			if (owner->flags & 0x80) {
 				if (this->fallStartY - feet[0].y > 50.0f) {
 					owner->flags |= 0x2000;
@@ -689,7 +689,7 @@ BOOL CBenz::IsOnRoute(BOOL updateIndex) {
 // Status: matching
 // Makes the object for a mission object and hands the object its sound
 // callback.
-void __cdecl MakeBenz(CFlock * object, MissionRecord * record) {
+void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	CBenz * machine = new CBenz(object);
 	machine->owner = object;
 	machine->params = &g_benzParams.walk;

@@ -15,7 +15,7 @@ animation with a collision sphere and an object collision.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
-#include "../Actor/CFlock.hpp" // Angles
+#include "../Actor/CMissionObject.hpp" // Angles
 
 
 // What the effect reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0)

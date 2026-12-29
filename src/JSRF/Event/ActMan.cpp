@@ -27,14 +27,14 @@ The exact source order is not unique, only its result is checked.
 #include "../Mission/RacePathManager.hpp"
 #include "../Hud/Timer.hpp"
 #include "../Player/PlayerHelpers.hpp"
-#include "../Mission/CGizaProgress_MAYBE.hpp"
+#include "../Mission/CGizaProgress.hpp"
 
 // Locals of IdleSub: the graphics settings are read through GS(), a float
 // setting truncated to the 0-255 colour channel, or GSF() as a float.
 #define GS(x)  ((UINT)g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 #define GSF(x) (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 
-void __cdecl setStartButtonStatesToZero();
+void __cdecl DisarmButtons();
 ULONGLONG __cdecl rdtsc();
 UINT __cdecl getVblankCount();
 extern UINT  g_objectCount;
@@ -47,7 +47,7 @@ extern DWORD g_textureOps[4];
 #include "../../MUSASHI/CMGameGLFont.hpp"
 
 // Empty in this build (the empty body at 0x00011C90)
-void DrawDebugExtras_MAYBE();
+void DrawDebugExtras();
 
 // Address: 0x00012210
 // Status: matching
@@ -59,7 +59,7 @@ CActMan::CActMan(unsigned * instance, unsigned window) {
 	// initialize musashi and inputs
 	g_lpMusashi = new CMusashi();
 	this->m_InitState = g_lpMusashi->Init(m_musashiInstance, m_musashiWindow);
-	initInputs_MAYBE();
+	InitInputs();
 
 	// setup members
 	this->m_lpCamRoot = 0x0;
@@ -85,31 +85,31 @@ CActMan::CActMan(unsigned * instance, unsigned window) {
 	this->m_bLogosStarted = 0;
 	this->m_bFatal = 0;
 	this->m_bDrawProfilingInfo = 0;
-	this->m_bRunExtraDrawListCodeNoDemo_MAYBE = 1;
-	this->m_dwAnimCount_MAYBE = 0;
-	this->m_dwAnimStep_MAYBE = 0;
+	this->m_bDrawShadows = 1;
+	this->m_dwFrameCount = 0;
+	this->m_dwAnimFrame = 0;
 	this->m_DrawMode = eDRAWMODE_YES;
-	this->unknown0x87C8 = 0;
-	this->unknown0x87CC = 0;
+	this->unused_0x87C8 = 0;
+	this->unused_0x87CC = 0;
 	setVBlankCallback(NULL); // no custom vblank handler
-	this->m_dwFrameCount_MAYBE = 0;
+	this->m_dwVblankCount = 0;
 	this->m_dwActCount = 0;
-	this->unknown0x87D8 = 0;
+	this->unused_0x87D8 = 0;
 
 	// seed the RNGs
 	SeedRandom(0x416c);
 	g_fRng.seed(0x416c);
 
-	this->unknown0x14 = 0;
-	this->m_depthBufferKey0_MAYBE = g_textureSlots.CreateDepthBufferKey_MAYBE(0x200);
-	this->m_depthBufferKey1_MAYBE = g_textureSlots.CreateDepthBufferKey_MAYBE(0x80);
+	this->unused_0x14 = 0;
+	this->m_renderTargetKey0 = g_textureSlots.CreateRenderTargetKey(0x200);
+	this->m_renderTargetKey1 = g_textureSlots.CreateRenderTargetKey(0x80);
 }
 
 // Address: 0x00012390
 // Status: matching
 CActMan::~CActMan() {
-	g_textureSlots.ReleaseTexture(m_depthBufferKey0_MAYBE);
-	g_textureSlots.ReleaseTexture(m_depthBufferKey1_MAYBE);
+	g_textureSlots.ReleaseTexture(m_renderTargetKey0);
+	g_textureSlots.ReleaseTexture(m_renderTargetKey1);
 
 	if (m_lpActExecRoot) delete m_lpActExecRoot;
 	if (g_lpMusashi) delete g_lpMusashi;
@@ -123,10 +123,10 @@ void CActMan::ActionExec() {
 	QueryPerformanceCounter(&startTime);
 
 	g_collisionManager.reset();
-	g_lpTagManager.resetSomeList();
+	g_lpTagManager.ClearQueries();
 	g_talkRegistry.ClearTriggers();
-	g_pointRegistry.clearFieldsInSomeLinkedList();
-	this->m_bRunSomeExtraDrawListCode = FALSE;
+	g_pointRegistry.ClearQueries();
+	this->m_bDrawDemoShadows = FALSE;
 
 	// Phase 0, by game state (same precedence as drawOne)
 	if (this->m_bCoveredPause) this->m_lpActExecRoot->recursiveExec0CoveredPause();
@@ -258,9 +258,9 @@ void CActMan::Init() {
 // Runs the 14 draw passes of drawFuncArgs over the draw list for the current
 // camera. Passes with flag bits 0xC000 are stencil passes (probably shadows):
 // lighting off, drawn with arg1 and then, after +0x190, with arg2, and
-// only when enabled (m_bRunSomeExtraDrawListCode once the demo initializer
-// exists, m_bRunExtraDrawListCodeNoDemo_MAYBE before). When bTranslated is set, each pass is drawn
-// once as is and once more under the camera's m_vSomeTranslation.
+// only when enabled (m_bDrawDemoShadows once the demo initializer
+// exists, m_bDrawShadows before). When bTranslated is set, each pass is drawn
+// once as is and once more under the camera's m_vPortalOffset.
 // The enable test is written as an || of two && terms: a ternary or an
 // if/else on a BOOL compiles to one shared test instead of two compares.
 void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
@@ -282,8 +282,8 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 		if (drawFuncArgs[i].flagFilterAny & 0xc000) {
 			// stencil pass
 			CActBase * lpDemoInit = g_lpActMan->m_lpActTbl[eACTID_DEMOINITIALIZER];
-			if (!((lpDemoInit == NULL && this->m_bRunExtraDrawListCodeNoDemo_MAYBE) ||
-			      (lpDemoInit != NULL && this->m_bRunSomeExtraDrawListCode))) continue;
+			if (!((lpDemoInit == NULL && this->m_bDrawShadows) ||
+			      (lpDemoInit != NULL && this->m_bDrawDemoShadows))) continue;
 			if (g_lighting != FALSE) {
 				g_lighting = FALSE;
 				g_pMGameGLInterface->setLighting(FALSE);
@@ -291,9 +291,9 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 			if (g_lightBasePtr == NULL) continue;
 
 			if (drawFuncArgs[i].flagFilterAny & 0x4000)
-				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->diffuseVertexData1);
+				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->shadowColour1);
 			else
-				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->diffuseVertexData2);
+				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->shadowColour2);
 			if (g_pMGameGLInterface->setReverseCull(TRUE) < 0) continue;
 			g_pMGameGLInterface->SetAlphaBlendState();
 
@@ -301,7 +301,7 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vSomeTranslation);
+				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
 				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
@@ -316,7 +316,7 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vSomeTranslation);
+				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
 				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
@@ -335,8 +335,8 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 			}
 
 			if (drawFuncArgs[i].flagFilterAny & 0x4000) {
-				if (g_lightBasePtr->diffuseVertexData1 == g_lightBasePtr->diffuseVertexData2 &&
-				           g_lightBasePtr->specular1_MAYBE == g_lightBasePtr->specular2_MAYBE) {
+				if (g_lightBasePtr->shadowColour1 == g_lightBasePtr->shadowColour2 &&
+				           g_lightBasePtr->shadowSpecular1 == g_lightBasePtr->shadowSpecular2) {
 					RECT all;
 					all.left   = -1;
 					all.right  = -1;
@@ -364,7 +364,7 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vSomeTranslation);
+				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, (eACTFLAG)0x200000, eACTFLAG_NONE);
 				PopMatrix();
@@ -585,8 +585,8 @@ void CActMan::ClearScreen() {
 
 // Address: 0x000129B0
 // Status: matching
-void CActMan::EnableSomeExtraDrawListCode() {
-	this->m_bRunSomeExtraDrawListCode = TRUE;
+void CActMan::EnableDemoShadows() {
+	this->m_bDrawDemoShadows = TRUE;
 }
 
 // Address: 0x000129C0
@@ -713,7 +713,7 @@ void CActMan::drawSub() {
 		while (this->m_pCurrentDraw != NULL) {
 			if (this->m_pCurrentDraw->m_ActFlag & eACTFLAG_DRAWFIRST) {
 				this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
-				this->m_CurrentDrawSomeActID = this->m_pCurrentDraw->m_SomeActID;
+				this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
 				IdentityMatrix();
 				setAlphaBlendOn();
 				this->m_bDrawChildren = FALSE;
@@ -751,7 +751,7 @@ void CActMan::drawSub() {
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	while (this->m_pCurrentDraw != NULL) {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
-		this->m_CurrentDrawSomeActID = this->m_pCurrentDraw->m_SomeActID;
+		this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
 		IdentityMatrix();
 		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_NODRAWPHASE2))) {
 			setAlphaBlendOn();
@@ -782,7 +782,7 @@ void CActMan::drawSub() {
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	while (this->m_pCurrentDraw != NULL) {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
-		this->m_CurrentDrawSomeActID = this->m_pCurrentDraw->m_SomeActID;
+		this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
 		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_NODRAWPHASE2))) {
 			this->m_bDrawChildren = FALSE;
 			drawOneInline(this, this->m_pCurrentDraw, 0x14);
@@ -822,7 +822,7 @@ void CActMan::drawSub() {
 		this->m_pCurrentDraw = (CDrawBase *)g_lpActMan->m_lpDrawSortRoot;
 		while (this->m_pCurrentDraw != NULL) {
 			this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
-			this->m_CurrentDrawSomeActID = this->m_pCurrentDraw->m_SomeActID;
+			this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
 			IdentityMatrix();
 			setAlphaBlendOn();
 			this->m_bDrawChildren = FALSE;
@@ -892,14 +892,14 @@ void CActMan::draw() {
 void CActMan::IdleSub() {
 	// Apply the state changes requested last frame. Each change zeroes the
 	// start button states so the press that caused it is not seen again.
-	if (m_bCoveredPauseNextFrame)     { setStartButtonStatesToZero(); m_bCoveredPause   = TRUE;  }
-	if (m_bNoCoveredPauseNextFrame)   { setStartButtonStatesToZero(); m_bCoveredPause   = FALSE; }
-	if (m_bEventNextFrame)            { setStartButtonStatesToZero(); m_bEvent          = TRUE;  }
-	if (m_bNoEventNextFrame)          { setStartButtonStatesToZero(); m_bEvent          = FALSE; }
-	if (m_bFreezeCamNextFrame)        { setStartButtonStatesToZero(); m_bFreezeCam      = TRUE;  }
-	if (m_bNoFreezeCamNextFrame)      { setStartButtonStatesToZero(); m_bFreezeCam      = FALSE; }
-	if (m_bUncoveredPauseNextFrame)   { setStartButtonStatesToZero(); m_bUncoveredPause = TRUE;  }
-	if (m_bNoUncoveredPauseNextFrame) { setStartButtonStatesToZero(); m_bUncoveredPause = FALSE; }
+	if (m_bCoveredPauseNextFrame)     { DisarmButtons(); m_bCoveredPause   = TRUE;  }
+	if (m_bNoCoveredPauseNextFrame)   { DisarmButtons(); m_bCoveredPause   = FALSE; }
+	if (m_bEventNextFrame)            { DisarmButtons(); m_bEvent          = TRUE;  }
+	if (m_bNoEventNextFrame)          { DisarmButtons(); m_bEvent          = FALSE; }
+	if (m_bFreezeCamNextFrame)        { DisarmButtons(); m_bFreezeCam      = TRUE;  }
+	if (m_bNoFreezeCamNextFrame)      { DisarmButtons(); m_bFreezeCam      = FALSE; }
+	if (m_bUncoveredPauseNextFrame)   { DisarmButtons(); m_bUncoveredPause = TRUE;  }
+	if (m_bNoUncoveredPauseNextFrame) { DisarmButtons(); m_bUncoveredPause = FALSE; }
 	m_bCoveredPauseNextFrame     = FALSE;
 	m_bNoCoveredPauseNextFrame   = FALSE;
 	m_bEventNextFrame            = FALSE;
@@ -926,7 +926,7 @@ void CActMan::IdleSub() {
 			this->m_BgColor = this->m_BgColorFallback;
 		}
 
-		CLightingAction * lighting = (CLightingAction *)this->m_lpActTbl[eACTID_MISSIONMANAGERCHILD_0xE7];
+		CLightingAction * lighting = (CLightingAction *)this->m_lpActTbl[eACTID_LIGHTINGACTION];
 		if (lighting) {
 			lighting->setAmbientColour(this->m_AmbientColor);
 			lighting->setColour(this->m_Color);
@@ -971,19 +971,19 @@ void CActMan::IdleSub() {
 					g_textureOps[0] = 2;
 					g_pMGameGLInterface->setTextureOps(0, 2);
 				}
-				DrawDebugExtras_MAYBE();
+				DrawDebugExtras();
 				g_pMGameGLInterface->ReturnZeroAlt();
 			}
 		}
 		if (!this->m_bSkipDraw) g_pMGameGLInterface->swapDefault();
 	} else if (this->m_DrawMode == eDRAWMODE_WAITVBLANK) {
-		while (getVblankCount() == this->m_dwFrameCount_MAYBE) {}
+		while (getVblankCount() == this->m_dwVblankCount) {}
 		this->m_DrawMode = eDRAWMODE_YES;
 		if (!this->m_bSkipDraw) g_pMGameGLInterface->swapDefault();
 	}
 
-	this->m_dwAnimCount_MAYBE++;
-	this->m_dwAnimStep_MAYBE++;
+	this->m_dwFrameCount++;
+	this->m_dwAnimFrame++;
 }
 
 // Address: 0x00013F80

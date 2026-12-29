@@ -14,10 +14,10 @@ typedef struct {
 	WAVEFORMATEX wfx;
 	Sint16 unused_0x1e;
 	// Layout: stand-in (the locked pointer is kept as a Sint32 word)
-	Sint32 lockPtr_MAYBE;
+	Sint32 bufPtr;
 	Sint32 nch;
-	Sint32 chanSet_MAYBE;
-	Sint32 rewindOnPlay_MAYBE;
+	Sint32 curNch;
+	Sint32 rewindOnPlay;
 } MWSND;
 
 typedef __int64 Sint64;
@@ -42,7 +42,7 @@ static const char *const volatile mwg_ds_build = "\nRNADS Ver.3.05 Build:Dec 10 
 
 // Address: 0x00141270
 // Status: matching
-void MwSndInit(void *ds)
+void mwDsInit(void *ds)
 {
 	Sint32 i;
 	(void)mwg_ds_build;
@@ -57,7 +57,7 @@ void MwSndInit(void *ds)
 
 // Address: 0x001412E0
 // Status: matching
-void MwSndFinish(void)
+void mwDsFinish(void)
 {
 	Sint32 i;
 	mwg_ds_dsound = 0;
@@ -69,7 +69,7 @@ void MwSndFinish(void)
 
 // Address: 0x00141300
 // Status: matching
-MWSND *MwSndAllocPort(void)
+MWSND *mwlDsAlloc(void)
 {
 	MWSND *h = 0;
 	Sint32 i;
@@ -98,7 +98,7 @@ void mwlDsMakeDmyWfx(Sint32 nch, WAVEFORMATEX *wfx)
 
 // Address: 0x00141380
 // Status: matching
-void *mwSndOpenPort_child(Sint32 nch, Sint32 size)
+void *mwlDsSetupBuf(Sint32 nch, Sint32 size)
 {
 	void *buf = 0;
 	WAVEFORMATEX wfx;
@@ -127,9 +127,9 @@ void *mwSndOpenPort_child(Sint32 nch, Sint32 size)
 }
 
 // Address: 0x00141470
-// Symbol: _mwSndOpenPort
+// Symbol: _mwDsOpenPort
 // Status: matching
-MWSND *mwSndOpenPort(Sint32 nch)
+MWSND *mwDsOpenPort(Sint32 nch)
 {
 	MWSND *h;
 	void *buf;
@@ -138,13 +138,13 @@ MWSND *mwSndOpenPort(Sint32 nch)
 		mwRnaErrCallFunc("E1221:Illigal parameter(MAXNCH) in mwSndOpenPort");
 		return 0;
 	}
-	h = MwSndAllocPort();
+	h = mwlDsAlloc();
 	if (h == 0) {
 		mwRnaErrCallFunc("E1222:Not enough instance(MWSND) in mwSndOpenPort");
 		return 0;
 	}
 	h->vtbl = mwg_ds_vtbl;
-	buf = mwSndOpenPort_child(nch, nch << 15);
+	buf = mwlDsSetupBuf(nch, nch << 15);
 	if (buf == 0) {
 		h->used = 0;
 		return 0;
@@ -152,7 +152,7 @@ MWSND *mwSndOpenPort(Sint32 nch)
 	h->dsb = buf;
 	mwlDsMakeDmyWfx(nch, &wfx);
 	h->wfx = wfx;
-	h->chanSet_MAYBE = nch;
+	h->curNch = nch;
 	h->nch = nch;
 	h->used = 1;
 	return h;
@@ -160,7 +160,7 @@ MWSND *mwSndOpenPort(Sint32 nch)
 
 // Address: 0x00141530
 // Status: matching
-void MwSndClosePort(MWSND *h)
+void mwDsClosePort(MWSND *h)
 {
 	if (h->used != 0) {
 		if (h->dsb != 0) {
@@ -174,7 +174,7 @@ void MwSndClosePort(MWSND *h)
 // Address: 0x00141560
 // Status: matching
 // Quality: stand-in (the rate is copied into a block-scope local only for where the buffer is reloaded)
-void mwSndPlay(MWSND *h)
+void mwDsPlay(MWSND *h)
 {
 	Sint64 t0, t1;
 	if (h->used == 0)
@@ -188,10 +188,10 @@ void mwSndPlay(MWSND *h)
 		if (IDirectSoundBuffer_SetFrequency(h->dsb, rate) == 0) {
 			if (IDirectSoundBuffer_Play(h->dsb, 0, 0, 1) != 0)
 				mwRnaErrCallFunc("E1226:IDirectSoundBuffer_Play return error in mwSndPlay");
-			if (h->rewindOnPlay_MAYBE == 1) {
+			if (h->rewindOnPlay == 1) {
 				if (IDirectSoundBuffer_SetCurrentPosition(h->dsb, 0) != 0)
 					mwRnaErrCallFunc("E1227:IDirectSoundBuffer_SetCurrentPosition return error");
-				h->rewindOnPlay_MAYBE = 0;
+				h->rewindOnPlay = 0;
 			}
 			QueryPerformanceCounter((LARGE_INTEGER *)&t0);
 			do {
@@ -205,8 +205,8 @@ void mwSndPlay(MWSND *h)
 
 // Address: 0x00141640
 // Status: matching
-// Symbol: _mwSndStop
-void mwSndStop(MWSND *h)
+// Symbol: _mwDsStop
+void mwDsStop(MWSND *h)
 {
 	Sint64 t0, t1;
 	Uint32 status;
@@ -234,7 +234,7 @@ void mwSndStop(MWSND *h)
 
 // Address: 0x00141700
 // Status: matching
-Sint32 mwSndGetBufSize(MWSND *h)
+Sint32 mwDsGetBufSize(MWSND *h)
 {
 	void *p1, *p2;
 	Uint32 len1, len2;
@@ -243,13 +243,13 @@ Sint32 mwSndGetBufSize(MWSND *h)
 		return 0;
 	}
 	IDirectSoundBuffer_Unlock(h->dsb, p1, len1, p2, len2);
-	h->lockPtr_MAYBE = (Sint32)p1;
+	h->bufPtr = (Sint32)p1;
 	return 0x8000 / h->wfx.wBitsPerSample * 8;
 }
 
 // Address: 0x00141780
 // Status: matching
-void mwSndSetNumChan(MWSND *h, Sint32 n)
+void mwDsSetNumChan(MWSND *h, Sint32 n)
 {
 	if (h->used == 0)
 		return;
@@ -257,12 +257,12 @@ void mwSndSetNumChan(MWSND *h, Sint32 n)
 		mwRnaErrCallFunc("E1225:dsb(member in handle) is NULL");
 		return;
 	}
-	h->chanSet_MAYBE = n;
+	h->curNch = n;
 }
 
 // Address: 0x001417B0
 // Status: matching
-Sint32 mwSndGetPlayPos(MWSND *h)
+Sint32 mwDsGetPlayPos(MWSND *h)
 {
 	Sint32 ret = 0;
 	Uint32 play, write;
@@ -279,7 +279,7 @@ Sint32 mwSndGetPlayPos(MWSND *h)
 
 // Address: 0x00141810
 // Status: matching
-void MwSndSetSfreq(MWSND *h, Uint32 rate)
+void mwDsSetSfreq(MWSND *h, Uint32 rate)
 {
 	if (h->used == 0)
 		return;
@@ -292,7 +292,7 @@ void MwSndSetSfreq(MWSND *h, Uint32 rate)
 
 // Address: 0x00141840
 // Status: matching
-Uint32 mwSndGetSfreq(MWSND *h)
+Uint32 mwDsGetSfreq(MWSND *h)
 {
 	if (h->used == 0)
 		return 0;
@@ -305,7 +305,7 @@ Uint32 mwSndGetSfreq(MWSND *h)
 
 // Address: 0x00141870
 // Status: matching
-void mwSndSetBitPerSmpl(MWSND *h, Sint32 bits)
+void mwDsSetBitPerSmpl(MWSND *h, Sint32 bits)
 {
 	if (h->used == 0)
 		return;
@@ -318,7 +318,7 @@ void mwSndSetBitPerSmpl(MWSND *h, Sint32 bits)
 
 // Address: 0x001418A0
 // Status: matching
-Sint32 mwSndGetBitPerSmpl(MWSND *h)
+Sint32 mwDsGetBitPerSmpl(MWSND *h)
 {
 	if (h->used == 0)
 		return 0;
@@ -331,7 +331,7 @@ Sint32 mwSndGetBitPerSmpl(MWSND *h)
 
 // Address: 0x001418D0
 // Status: matching
-void mwSndSetVol(MWSND *h, Sint32 vol)
+void mwDsSetVol(MWSND *h, Sint32 vol)
 {
 	if (h->used == 0)
 		return;
@@ -345,7 +345,7 @@ void mwSndSetVol(MWSND *h, Sint32 vol)
 
 // Address: 0x00141910
 // Status: matching
-Sint32 mwSndGetVol(MWSND *h)
+Sint32 mwDsGetVol(MWSND *h)
 {
 	if (h->used == 0)
 		return 0;
@@ -359,7 +359,7 @@ Sint32 mwSndGetVol(MWSND *h)
 // Address: 0x00141940
 // Status: matching
 // The second parameter is unused, and is what stops the error call being a tail jump.
-void mwSndSetPan(MWSND *h, Sint32 a)
+void mwDsSetPan(MWSND *h, Sint32 a)
 {
 	if (h->used == 0)
 		return;
@@ -371,7 +371,7 @@ void mwSndSetPan(MWSND *h, Sint32 a)
 
 // Address: 0x00141960
 // Status: matching
-void mwSndGetExPrm(MWSND *h, Sint32 a, Sint32 *p, Sint32 *q)
+void mwDsGetExPrm(MWSND *h, Sint32 a, Sint32 *p, Sint32 *q)
 {
 	*p = 0;
 	*q = 0;
@@ -423,7 +423,7 @@ void mwlDsCopy2(Sint16 *dst, Sint16 *src, Sint32 nbyte)
 // Status: matching
 // Three copy calls: the compiler pushes the two arguments they share ahead of the test and makes one call of the
 // two to mwlDsCopy2.
-void mwSndTrns(MWSND *h, Sint32 chan, Sint32 pos, Sint16 *src, Sint32 count)
+void mwDsTrns(MWSND *h, Sint32 chan, Sint32 pos, Sint16 *src, Sint32 count)
 {
 	void *p1, *p2;
 	Uint32 len1, len2;
@@ -446,7 +446,7 @@ void mwSndTrns(MWSND *h, Sint32 chan, Sint32 pos, Sint16 *src, Sint32 count)
 		mwRnaErrCallFunc("E1234:IDirectSoundBuffer_Lock return error");
 	if (h->nch == 1) {
 		mwlDsCopy(p1, src, len1);
-	} else if (h->chanSet_MAYBE == 1) {
+	} else if (h->curNch == 1) {
 		mwlDsCopy1((Sint16 *)p1, src, len1);
 	} else if (chan != 0) {
 		mwlDsCopy2((Sint16 *)p1 + 1, src, len1);
@@ -459,14 +459,14 @@ void mwSndTrns(MWSND *h, Sint32 chan, Sint32 pos, Sint16 *src, Sint32 count)
 
 // Address: 0x00141B30
 // Status: matching
-void mwSndStopTrns(MWSND *h)
+void mwDsStopTrns(MWSND *h)
 {
-	h->rewindOnPlay_MAYBE = 1;
+	h->rewindOnPlay = 1;
 }
 
 // Address: 0x00141B40
 // Status: matching
-Sint32 mwSndAdjstBufPause(Sint32 a, Sint32 b, Sint32 *out)
+Sint32 mwDsAdjstBufPause(Sint32 a, Sint32 b, Sint32 *out)
 {
 	*out = 0;
 	return 0;
@@ -495,8 +495,8 @@ extern void * mwg_ds_dsound;
 // Address: 0x0022DC68
 // Layout: stand-in (a table of void pointers cast from functions where the lock interface struct belongs)
 void *mwg_dslib_vtbl[6] = {
-	0, 0, 0, (void *)MwSndInit,
-	(void *)MwSndFinish, (void *)mwSndOpenPort
+	0, 0, 0, (void *)mwDsInit,
+	(void *)mwDsFinish, (void *)mwDsOpenPort
 };
 
 extern void mwDmyGetTrnsStat();
@@ -505,16 +505,16 @@ static Sint32 cri_return0(void) { return 0; }
 // Address: 0x0022DC80
 // Layout: stand-in (a table of void pointers cast from functions where the driver's vtable struct belongs)
 void *mwg_ds_vtbl[24] = {
-	0, 0, 0, (void *)MwSndClosePort,
-	(void *)mwSndPlay, (void *)mwSndStop, (void *)mwSndGetBufSize, (void *)mwSndSetNumChan,
-	(void *)mwSndGetPlayPos, (void *)MwSndSetSfreq, (void *)mwSndGetSfreq, (void *)mwSndSetBitPerSmpl,
-	(void *)mwSndGetBitPerSmpl, (void *)mwSndSetVol, (void *)mwSndGetVol, (void *)mwSndSetPan,
-	(void *)mwSndGetVol, (void *)cri_nop, (void *)mwSndGetExPrm, (void *)mwSndTrns,
-	(void *)mwSndStopTrns, (void *)mwDmyGetTrnsStat, (void *)mwSndAdjstBufPause, (void *)cri_return0
+	0, 0, 0, (void *)mwDsClosePort,
+	(void *)mwDsPlay, (void *)mwDsStop, (void *)mwDsGetBufSize, (void *)mwDsSetNumChan,
+	(void *)mwDsGetPlayPos, (void *)mwDsSetSfreq, (void *)mwDsGetSfreq, (void *)mwDsSetBitPerSmpl,
+	(void *)mwDsGetBitPerSmpl, (void *)mwDsSetVol, (void *)mwDsGetVol, (void *)mwDsSetPan,
+	(void *)mwDsGetVol, (void *)cri_nop, (void *)mwDsGetExPrm, (void *)mwDsTrns,
+	(void *)mwDsStopTrns, (void *)mwDmyGetTrnsStat, (void *)mwDsAdjstBufPause, (void *)cri_return0
 };
 // Layout: stand-in (the text "MARK:lsc_obj" and SJUNI's vtable as one word table of this object, which puts them behind the port's vtable; they are data of other objects)
 // Address: 0x0022DCE0
-unsigned long sjuni_class_MAYBE[16] = {
+unsigned long lsc_mark_sjuni_vtbl[16] = {
 	0x4b52414d, 0x63736c3a, 0x6a626f5f, 0, 0, 0, 0, (unsigned long)SJUNI_Destroy,
 	(unsigned long)SJUNI_GetUuid, (unsigned long)SJUNI_Reset, (unsigned long)SJUNI_GetChunk, (unsigned long)SJUNI_UngetChunk, (unsigned long)SJUNI_PutChunk, (unsigned long)SJUNI_GetNumData, (unsigned long)SJUNI_IsGetChunk, (unsigned long)SJUNI_EntryErrFunc
 };

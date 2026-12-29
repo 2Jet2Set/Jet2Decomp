@@ -15,20 +15,20 @@ scalar deleting destructor (slot 0).
 
 // Address: 0x0011DA60
 // Status: matching
-CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int pictureSet_MAYBE) :
+CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, int source) :
 	CActBase(lpParent, ActID, ActFlag) {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
 	this->mode = mode;
-	this->pictureSet_MAYBE = pictureSet_MAYBE;
+	this->source = source;
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x9C = 0;
 	int slot = menu->GetMenuCursor(1);
 	this->selected = slot;
 	this->previous = slot;
-	if (this->pictureSet_MAYBE == 0) {
+	if (this->source == 0) {
 		this->headerSprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
 		if (this->headerSprite != NULL) {
 			this->headerSprite->flags &= ~1;
@@ -129,7 +129,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

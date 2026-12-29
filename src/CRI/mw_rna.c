@@ -1,6 +1,6 @@
 // CompileFlags: /O2 /Gy
 /* CRI middleware audio renderer (mwRna): mw_rna.obj of the CRI ADX library.
-   An instance is a 0xA4 byte slot of a 16 entry table at mwRnaInstances
+   An instance is a 0xA4 byte slot of a 16 entry table at mwg_rna_obj
    (0x27B1C0); it drives a sound output object (drv) with one SJ per channel.
    The service and position helpers are written from the disassembly. */
 #include "cri_ext.h"
@@ -9,7 +9,7 @@ typedef struct {
 	void *unusedSlots[3];
 	void (*destroy)(void *drv);
 	void (*start)(void *drv);
-	void (*halt_MAYBE)(void *drv);
+	void (*stop)(void *drv);
 	Sint32 (*getBufSize)(void *drv);
 	void (*setNumChan)(void *drv, Sint32 n);
 	Sint32 (*getPlayPos)(void *drv, Sint32 n);
@@ -21,12 +21,12 @@ typedef struct {
 	Sint32 (*getOutVol)(void *drv);
 	void (*setOutPan)(void *drv, Sint32 ch, Sint32 pan);
 	Sint32 (*getOutPan)(void *drv, Sint32 ch);
-	void (*setStmInfo_MAYBE)(void *drv, Sint32 a, Sint32 b, Sint32 c);
-	void (*getStmInfo_MAYBE)(void *drv, Sint32 a, Sint32 *b, Sint32 *c);
+	void (*setExPrm)(void *drv, Sint32 a, Sint32 b, Sint32 c);
+	void (*getExPrm)(void *drv, Sint32 a, Sint32 *b, Sint32 *c);
 	void (*copyData)(void *drv, Sint32 ch, Sint32 pos, void *data, Sint32 len);
-	void (*stop)(void *drv, Sint32 arg);
+	void (*stopTrns)(void *drv, Sint32 arg);
 	Sint32 (*isdone)(void *drv, Sint32 ch);
-	Sint32 (*adjustBuf_MAYBE)(void *drv, Sint32 a, Sint32 *b);
+	Sint32 (*adjstBufPause)(void *drv, Sint32 a, Sint32 *b);
 } MWRNA_DRV_VTBL;
 
 typedef struct {
@@ -45,10 +45,10 @@ typedef struct {
 	};
 	Uint8 maxNch;
 	Uint8 nch;
-	Sint8 posResync_MAYBE;
+	Sint8 ovrflwFlg;
 	Sint8 transPending;
-	Sint8 stopWhenDry_MAYBE;
-	Sint8 preRollDone_MAYBE;
+	Sint8 flshFlg;
+	Sint8 pauseFlg;
 	Sint32 bitPerSmpl;
 	Sint32 sfreq;
 	SJ sjo[2];
@@ -60,7 +60,7 @@ typedef struct {
 	MWRNA_DRV *drv;
 	Sint32 transLen;
 	Sint32 playStartNum;
-	Sint32 preRoll_MAYBE;
+	Sint32 startSmpl;
 	Sint32 rdTotal;
 	Sint32 wrTotal;
 	Sint32 flshPos;
@@ -69,38 +69,38 @@ typedef struct {
 	Sint32 copyPending;
 	Sint32 outVol;
 	Sint32 pan[2];
-	Sint32 stmY_MAYBE;
-	Sint32 stmV0_MAYBE;
-	Sint32 unused_0x74;
-	Sint32 unused_0x78;
-	Sint32 stmV1_MAYBE;
-	Sint32 stmV2_MAYBE;
-	Sint32 unused_0x84;
-	Sint32 flshRewind_MAYBE;
-	Sint32 swBusy_MAYBE;
+	Sint32 fxch;
+	Sint32 fxlvl;
+	Sint32 transps;
+	Sint32 detune;
+	Sint32 coff;
+	Sint32 q;
+	Sint32 drctlvl;
+	Sint32 pauseSw;
+	Sint32 swBusy;
 	Sint32 playMode;
 	Sint32 playApplied;
-	Sint32 relatch_MAYBE;
+	Sint32 restart;
 	Sint32 outVolCmd;
 	Sint32 outVolApplied;
 } MWRNA;
 
-extern MWRNA mwRnaInstances[16];
+extern MWRNA mwg_rna_obj[16];
 extern Sint32 mwg_rna_wait_cnt;
 extern Sint32 mwg_rna_not_end_cnt;
-extern Sint32 mwg_rna_tcnt0_MAYBE;
-extern Sint32 mwg_rna_tcnt1_MAYBE;
+extern Sint32 mwg_rna_tcnt0;
+extern Sint32 mwg_rna_tcnt1;
 extern Sint32 mwg_rna_init_cnt;
 extern Sint32 mwg_rna_exec_flag;
 extern void mwlRnaExecSvrHndl(MWRNA *rna);
 extern void mwRnaSetOutPan(MWRNA *rna, Sint32 ch, Sint32 pan);
-struct MWRNA_LOCK_IF {
+struct MWRNA_LIB_IF {
 	void *unusedSlots[3];
 	void (*init)(void *arg);
-	void (*finish_MAYBE)(void);
+	void (*finish)(void);
 	MWRNA_DRV *(*create)(Sint32 nch);
 };
-extern struct MWRNA_LOCK_IF *mwg_sndlib_vtbl;
+extern struct MWRNA_LIB_IF *mwg_sndlib_vtbl;
 extern void *mwg_sndlib_obj;
 extern void (*mwg_dmy_tmr_func)(void);
 extern void *mwg_dmylib_vtbl[6];
@@ -108,7 +108,7 @@ extern Sint32 mwg_rna_zero[0x208];
 extern Sint32 mwg_rna_zero_adpcm[0x200];
 extern Sint32 mwTmrGetTime(void);
 extern void NoOp(void);
-extern struct MWRNA_LOCK_IF *mwSndGetLibHn(void);
+extern struct MWRNA_LIB_IF *mwSndGetLibHn(void);
 extern void mwRnaErrEntryFunc(Sint32 a, Sint32 b);
 extern void mwRnaErrCallFunc(const char *msg);
 extern void wxCrsLock(Sint32 *state);
@@ -127,7 +127,7 @@ void mwRnaInit(void)
 	(void)mwg_rna_build;
 	if (mwg_rna_init_cnt == 0) {
 		NoOp();
-		memset(mwRnaInstances, 0, sizeof(mwRnaInstances));
+		memset(mwg_rna_obj, 0, sizeof(mwg_rna_obj));
 		memset(mwg_rna_zero, 0, sizeof(mwg_rna_zero));
 		memset(mwg_rna_zero_adpcm, 0x80, sizeof(mwg_rna_zero_adpcm));
 		if (mwg_sndlib_vtbl == 0)
@@ -140,7 +140,7 @@ void mwRnaInit(void)
 
 // Address: 0x0013E4B0
 // Status: matching
-void mwRnaSetupSnd(struct MWRNA_LOCK_IF *iface, void *arg)
+void mwRnaSetupSnd(struct MWRNA_LIB_IF *iface, void *arg)
 {
 	if (arg == 0) {
 		mwg_sndlib_vtbl = &mwg_dmylib_vtbl;
@@ -157,37 +157,37 @@ void mwRnaSetupSnd(struct MWRNA_LOCK_IF *iface, void *arg)
 void mwlRnaSetInitMember(MWRNA *rna)
 {
 	rna->state = 0;
-	rna->posResync_MAYBE = 0;
+	rna->ovrflwFlg = 0;
 	rna->transPending = 0;
-	rna->stopWhenDry_MAYBE = 0;
+	rna->flshFlg = 0;
 	rna->numData = 0;
 	rna->wrPos = 0;
 	rna->rdPos = 0;
 	rna->playStartNum = 0x2000;
-	rna->preRoll_MAYBE = 0x2000;
+	rna->startSmpl = 0x2000;
 	rna->rdTotal = 0;
 	rna->outVol = 0;
-	rna->stmY_MAYBE = 0;
-	rna->stmV0_MAYBE = -45;
-	rna->unused_0x74 = 0;
-	rna->unused_0x78 = 0;
-	rna->stmV1_MAYBE = 0;
-	rna->stmV2_MAYBE = 0;
-	rna->unused_0x84 = 0;
-	rna->swBusy_MAYBE = 0;
-	rna->preRollDone_MAYBE = 0;
-	rna->flshRewind_MAYBE = 0;
+	rna->fxch = 0;
+	rna->fxlvl = -45;
+	rna->transps = 0;
+	rna->detune = 0;
+	rna->coff = 0;
+	rna->q = 0;
+	rna->drctlvl = 0;
+	rna->swBusy = 0;
+	rna->pauseFlg = 0;
+	rna->pauseSw = 0;
 }
 
 // Address: 0x0013E550
 // Status: matching
-MWRNA *getMwRnaInstance(void)
+MWRNA *mwlRnaAlloc(void)
 {
 	MWRNA *rna = 0;
 	Sint32 i;
 	for (i = 0; i < 16; i++) {
-		if (mwRnaInstances[i].used == 0) {
-			rna = &mwRnaInstances[i];
+		if (mwg_rna_obj[i].used == 0) {
+			rna = &mwg_rna_obj[i];
 			break;
 		}
 	}
@@ -199,7 +199,7 @@ MWRNA *getMwRnaInstance(void)
 void mwRnaStop(MWRNA *rna)
 {
 	MWRNA_DRV *drv = rna->drv;
-	drv->vtbl->stop(drv, 0);
+	drv->vtbl->stopTrns(drv, 0);
 }
 
 // Hands one channel's data to the output. Expanded at both of its uses, so it has no address; CRI's later library
@@ -345,9 +345,9 @@ Sint32 mwlRnaStartTrans(MWRNA *rna)
 	for (i = 0; i < rna->nch; i++) {
 		void *data = rna->ck[i].data;
 		Sint32 pos = rna->wrPos;
-		mwg_rna_tcnt0_MAYBE = 0;
+		mwg_rna_tcnt0 = 0;
 		ret = mwlRnaStartCopy(rna, i, pos, data, n);
-		mwg_rna_tcnt1_MAYBE = 0;
+		mwg_rna_tcnt1 = 0;
 	}
 	rna->transLen = ret;
 	return ret;
@@ -398,14 +398,14 @@ void mwlRnaExecCmd(MWRNA *rna)
 		if (rna->playMode == 1)
 			rna->drv->vtbl->start(rna->drv);
 		else {
-			rna->drv->vtbl->halt_MAYBE(rna->drv);
-			rna->relatch_MAYBE = 0;
+			rna->drv->vtbl->stop(rna->drv);
+			rna->restart = 0;
 		}
 		rna->playApplied = rna->playMode;
-	} else if (rna->playApplied == 1 && rna->relatch_MAYBE == 1) {
-		rna->drv->vtbl->halt_MAYBE(rna->drv);
+	} else if (rna->playApplied == 1 && rna->restart == 1) {
+		rna->drv->vtbl->stop(rna->drv);
 		rna->drv->vtbl->start(rna->drv);
-		rna->relatch_MAYBE = 0;
+		rna->restart = 0;
 	}
 	if (rna->outVolCmd != rna->outVolApplied) {
 		rna->drv->vtbl->setOutVol(rna->drv, rna->outVolCmd);
@@ -525,8 +525,8 @@ void mwRnaSetStmHdInfo(MWRNA *mwrna, Sint32 a, Sint32 *b)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	mwrna->drv->vtbl->setStmInfo_MAYBE(mwrna->drv, 4, a, 0);
-	mwrna->drv->vtbl->getStmInfo_MAYBE(mwrna->drv, 4, b, &x);
+	mwrna->drv->vtbl->setExPrm(mwrna->drv, 4, a, 0);
+	mwrna->drv->vtbl->getExPrm(mwrna->drv, 4, b, &x);
 	if (*b > 0) {
 		Sint32 bits = mwrna->drv->vtbl->getBitPerSmpl(mwrna->drv);
 		Sint32 freq = mwrna->drv->vtbl->getSfreq(mwrna->drv);
@@ -534,18 +534,18 @@ void mwRnaSetStmHdInfo(MWRNA *mwrna, Sint32 a, Sint32 *b)
 		Sint32 y;
 		pan[0] = mwrna->drv->vtbl->getOutPan(mwrna->drv, 0);
 		pan[1] = mwrna->drv->vtbl->getOutPan(mwrna->drv, 1);
-		mwrna->drv->vtbl->getStmInfo_MAYBE(mwrna->drv, 0, &y, &v0);
-		mwrna->drv->vtbl->getStmInfo_MAYBE(mwrna->drv, 3, &v1, &v2);
+		mwrna->drv->vtbl->getExPrm(mwrna->drv, 0, &y, &v0);
+		mwrna->drv->vtbl->getExPrm(mwrna->drv, 3, &v1, &v2);
 		mwRnaSetBitPerSmpl(mwrna, bits);
 		mwrna->drv->vtbl->setSfreq(mwrna->drv, freq);
 		mwrna->outVol = vol;
 		mwrna->pan[0] = pan[0];
 		mwrna->pan[1] = pan[1];
-		mwrna->stmY_MAYBE = y;
+		mwrna->fxch = y;
 		mwrna->sfreq = freq;
-		mwrna->stmV0_MAYBE = v0;
-		mwrna->stmV1_MAYBE = v1;
-		mwrna->stmV2_MAYBE = v2;
+		mwrna->fxlvl = v0;
+		mwrna->coff = v1;
+		mwrna->q = v2;
 	}
 }
 
@@ -575,7 +575,7 @@ void mwlRnaAddRdPos(MWRNA *rna)
 		n = rna->wrPos - old;
 		if (mwRnaGetTransSw(rna) == 1) {
 			rna->wrPos = pos;
-			rna->posResync_MAYBE = 1;
+			rna->ovrflwFlg = 1;
 		}
 	}
 	rna->numData = rest;
@@ -594,7 +594,7 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 		mwRnaErrCallFunc("E1205:Illigal parameter (MWRNA=NULL)");
 		return;
 	}
-	rna->swBusy_MAYBE = 1;
+	rna->swBusy = 1;
 	if (rna->transPending == 1) {
 		mwlRnaWaitTransEnd(rna);
 		if (mwRnaGetTransSw(rna) == 1)
@@ -604,7 +604,7 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 		rna->transPending = 0;
 	}
 	wxCrsLock(&lock);
-	rna->swBusy_MAYBE = 0;
+	rna->swBusy = 0;
 	if (mode == 0) {
 		if (mwRnaGetTransSw(rna) == 1) {
 			rna->flshPos = rna->wrPos;
@@ -617,12 +617,12 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 			rna->wrPos = 0;
 			rna->rdPos = 0;
 			rna->numData = 0;
-			rna->stopWhenDry_MAYBE = 0;
+			rna->flshFlg = 0;
 			rna->copyPending = 0;
 			rna->rdTotal = 0;
 			rna->wrTotal = 0;
 			rna->transLen = 0;
-			rna->posResync_MAYBE = 0;
+			rna->ovrflwFlg = 0;
 			rna->flshPos = 0;
 			rna->flshTotal = 0;
 			rna->state |= 1;
@@ -634,7 +634,7 @@ void mwRnaSetTransSw(MWRNA *rna, Sint32 mode)
 // Address: 0x0013EE60
 // Status: matching
 // Records the mode in playMode and switches state bit 1: mode 0 clears it
-// (and raises relatch_MAYBE), mode 1 sets it.
+// (and raises restart), mode 1 sets it.
 void mwRnaSetPlaySw(MWRNA *rna, Sint32 mode)
 {
 	Sint32 lock;
@@ -647,7 +647,7 @@ void mwRnaSetPlaySw(MWRNA *rna, Sint32 mode)
 	if (mode == 0) {
 		if (mwRnaGetPlaySw(rna) == 1) {
 			rna->state &= 5;
-			rna->relatch_MAYBE = 1;
+			rna->restart = 1;
 		}
 	} else if (mode == 1) {
 		if (mwRnaGetPlaySw(rna) == 0)
@@ -661,7 +661,7 @@ void mwRnaSetPlaySw(MWRNA *rna, Sint32 mode)
 // Per-instance server step (called for every used instance by mwRnaExecServer).
 void mwlRnaExecSvrHndl(MWRNA *rna)
 {
-	if (rna->swBusy_MAYBE == 1)
+	if (rna->swBusy == 1)
 		return;
 	mwlRnaExecCmd(rna);
 	if (mwRnaGetTransSw(rna) == 1 && rna->transPending == 1) {
@@ -673,10 +673,10 @@ void mwlRnaExecSvrHndl(MWRNA *rna)
 			mwg_rna_not_end_cnt++;
 		}
 	}
-	if (rna->stopWhenDry_MAYBE == 1 && rna->transPending == 0) {
+	if (rna->flshFlg == 1 && rna->transPending == 0) {
 		if (rna->sjo[0]->vtbl->GetNumData(rna->sjo[0], 1) < 0x20) {
 			mwRnaSetTransSw(rna, 0);
-			rna->stopWhenDry_MAYBE = 0;
+			rna->flshFlg = 0;
 		}
 	}
 	if (mwRnaGetPlaySw(rna) == 1)
@@ -694,7 +694,7 @@ void mwlRnaExecSvrHndl(MWRNA *rna)
 				rna->transPending = 1;
 		}
 	}
-	if (rna->state == 5 && rna->numData >= rna->playStartNum && rna->preRollDone_MAYBE == 0) {
+	if (rna->state == 5 && rna->numData >= rna->playStartNum && rna->pauseFlg == 0) {
 		mwRnaSetPlaySw(rna, 1);
 		rna->playStartNum = 0x7fffffff;
 	}
@@ -710,7 +710,7 @@ void mwRnaExecServer(void)
 	MWRNA *rna;
 	if (mwg_rna_exec_flag != 1) {
 		mwg_rna_exec_flag = 1;
-		rna = mwRnaInstances;
+		rna = mwg_rna_obj;
 		for (i = 0; i < 16; i++, rna++) {
 			if (rna->used == 1)
 				mwlRnaExecSvrHndl(rna);
@@ -753,8 +753,8 @@ void mwRnaAdjustBuf(MWRNA *rna)
 		return;
 	}
 	if (rna->numData > 0) {
-		done = rna->drv->vtbl->adjustBuf_MAYBE(rna->drv, rna->rdPos, &left);
-		if (rna->flshRewind_MAYBE == 2)
+		done = rna->drv->vtbl->adjstBufPause(rna->drv, rna->rdPos, &left);
+		if (rna->pauseSw == 2)
 			subRingPos(rna, &rna->flshPos, left);
 		rna->wrPos = (rna->wrPos - left + rna->bufSize) % rna->bufSize;
 		rna->rdPos += done - left;
@@ -825,7 +825,7 @@ MWRNA *mwRnaCreate(SJ *sj, Sint32 maxnch)
 		}
 	}
 	wxCrsLock(&lock);
-	rna = getMwRnaInstance();
+	rna = mwlRnaAlloc();
 	if (rna == 0) {
 		mwRnaErrCallFunc("E1203:mwRnaCreate Not enough instance (MWRNA)");
 	} else {
@@ -865,7 +865,7 @@ void mwRnaDestroy(MWRNA *mwrna)
 	}
 	wxCrsLock(&lock);
 	if (mwrna->state != 0) {
-		mwrna->drv->vtbl->stop(mwrna->drv, 0);
+		mwrna->drv->vtbl->stopTrns(mwrna->drv, 0);
 		while (mwrna->playApplied != 0)
 			mwRnaExecServer();
 	}
@@ -882,21 +882,21 @@ void mwRnaDestroy(MWRNA *mwrna)
 void mwRnaFinish(void)
 {
 	Sint32 i;
-	struct MWRNA_LOCK_IF *iface;
+	struct MWRNA_LIB_IF *iface;
 	if (--mwg_rna_init_cnt == 0) {
 		for (i = 0; i < 16; i++) {
-			if (mwRnaInstances[i].used == 1)
-				mwRnaInstances[i].drv->vtbl->stop(mwRnaInstances[i].drv, 0);
+			if (mwg_rna_obj[i].used == 1)
+				mwg_rna_obj[i].drv->vtbl->stopTrns(mwg_rna_obj[i].drv, 0);
 		}
 		for (i = 0; i < 16; i++) {
-			if (mwRnaInstances[i].used == 1)
-				mwRnaDestroy(&mwRnaInstances[i]);
+			if (mwg_rna_obj[i].used == 1)
+				mwRnaDestroy(&mwg_rna_obj[i]);
 		}
 		iface = mwg_sndlib_vtbl;
-		memset(mwRnaInstances, 0, sizeof(mwRnaInstances));
+		memset(mwg_rna_obj, 0, sizeof(mwg_rna_obj));
 		memset(mwg_rna_zero, 0, sizeof(mwg_rna_zero));
 		memset(mwg_rna_zero_adpcm, 0x80, sizeof(mwg_rna_zero_adpcm));
-		iface->finish_MAYBE();
+		iface->finish();
 		NoOp();
 	}
 }
@@ -905,7 +905,7 @@ void mwRnaFinish(void)
 Sint32 mwg_rna_init_cnt = 0;
 
 // Address: 0x00261598
-struct MWRNA_LOCK_IF * mwg_sndlib_vtbl = {0};
+struct MWRNA_LIB_IF * mwg_sndlib_vtbl = {0};
 
 // Address: 0x0026159C
 void * mwg_sndlib_obj = 0;

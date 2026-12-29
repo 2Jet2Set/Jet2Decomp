@@ -2,25 +2,25 @@
 Declarations for the object at 0x00103D60 (see CNumberPair.cpp): the action
 CNumberPair (vtable 0x001D1E98, 16 slots), two numbers of two digits and a label that
 fade in a window of the mission manager: it shows them for 120 frames and fades out.
-The quad object and the tables are those of CSlotGlyphs_MAYBE.
+The quad object and the tables are those of CRacePlace.
 */
 
 #ifndef CNUMBERPAIR_HPP
 #define CNUMBERPAIR_HPP
 
-#include "CSummaryGlyphs_MAYBE.hpp"   // the quad object, the tables of glyphs
+#include "CLapCounter.hpp"   // the quad object, the tables of glyphs
 
 // Where the two digits of each number are put (x, y per digit; the label origin is the fifth entry)
 extern float g_numberPairPlaces[][2];
 
 struct CNumberPair : CActBase {
 	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 5)
-	int             value0;          // 0x48, constructor argument 5
-	int             value1;          // 0x4C, constructor argument 6
-	int             digits0[2];      // 0x50, glyph per digit of value0 (-1 none), WriteDigits with 2 digits
-	int             digits1[2];      // 0x58, glyph per digit of value1 (0 fill)
+	int             count;           // 0x48, constructor argument 5
+	int             total;           // 0x4C, constructor argument 6
+	int             countDigits[2];  // 0x50, glyph per digit of count (-1 none), WriteDigits with 2 digits
+	int             totalDigits[2];  // 0x58, glyph per digit of total (0 fill)
 	MenuVertex  vertices[4];     // 0x60, one glyph
-	MenuVertex  frame[4];        // 0xC0, the label
+	MenuVertex  slash[4];        // 0xC0, the label
 	int             texIndex;        // 0x120, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            saved;           // 0x124, state of the quad object
 	DWORD           unused_0x128;

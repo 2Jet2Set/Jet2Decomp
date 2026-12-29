@@ -8,7 +8,7 @@ plays two animations and is drawn with the parts of its model posed.
 #define CTOWER_HPP
 
 #include "../Actor/CPathEnemy.hpp" // EnemyModel, AnimationTable, CEffectManager, Angles
-#include "../Effect/FlyingPiece.hpp" // RotateCoord
+#include "../Effect/RoboBomb.hpp" // RotateCoord
 #include "../Event/Action.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "CBarricade.hpp" // PlacementRecord, PlacementList

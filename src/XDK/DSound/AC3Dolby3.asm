@@ -469,12 +469,12 @@ ComputeSkip
 	move    a,x:Skiple
 	move    a,x:Skipl
 	move    a,x:SkipBits
-	move    a,x:AuxBits_MAYBE
+	move    a,x:AuxBits
 	bra     >_last
 _room
 	clr     a
 	move    a,n0
-	move    x:SideBytes_MAYBE,x0
+	move    x:CrcSkipBytes,x0
 	cmp     x0,a
 	blt     _test
 	move    #$9,a
@@ -513,7 +513,7 @@ _last
 	move    x:TrailerBits,x0
 	sub     x0,a
 	move    a,n1
-	move    b,x:AuxBits_MAYBE
+	move    b,x:AuxBits
 	tst     a
 	blt     _clip
 	cmp     b,a
@@ -523,7 +523,7 @@ _clip
 	move    n1,x0
 	move    x0,b
 _side
-	move    x:SideBytes_MAYBE,a
+	move    x:CrcSkipBytes,a
 	tst     a
 	ble     _done
 	move    #$1,x0
@@ -726,7 +726,7 @@ CountSideBits
 	tst     a
 	bne     _count
 	move    #$0,x0
-	move    x0,x:AuxBits_MAYBE
+	move    x0,x:AuxBits
 _count
 	move    #$0,r4
 	clr     b
@@ -851,11 +851,11 @@ _deltbaie
 _round
 	add     #$7,b
 	lsr     #3,b
-	move    b1,x:SideBytes_MAYBE
+	move    b1,x:CrcSkipBytes
 	lsl     #3,b
 	tfr     y1,b            b,x0
 	add     x0,b
-	move    b1,x:SideBits_MAYBE
+	move    b1,x:SideBits
 	move    x:Block,a
 	tst     a
 	bne     _share
@@ -887,7 +887,7 @@ _share
 	move    a1,x1
 	mpy     x1,x0,b
 	move    b1,b
-	move    x:SideBits_MAYBE,x0
+	move    x:SideBits,x0
 	cmp     x0,b
 	ble     _overflow
 	move    b1,x1
@@ -930,7 +930,7 @@ _take
 	move    a1,r0
 	move    x:Block,n0
 	move    x:(r0+n0),a
-	move    x:SideBits_MAYBE,x0
+	move    x:SideBits,x0
 	sub     x0,a
 	move    a,x:(r0+n0)
 	rts

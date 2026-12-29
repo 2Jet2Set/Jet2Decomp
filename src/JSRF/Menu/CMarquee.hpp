@@ -16,9 +16,9 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 
 struct CMarquee : CActBase {
 	char * text;     // 0x44
-	float  gap_MAYBE; // constructor argument (5.0f from PauseWindow, the only caller)
+	float  unusedX;   // constructor argument (5.0f from PauseWindow, the only caller)
 	float  y;        // 0x4C
-	void * link_MAYBE; // 0 at first
+	void * unused_0x50; // 0 at first
 	float  x;        // 0x54, starts at 640.0
 	float  y2;       // 0x58, copy of y
 	BYTE   pad_0x5C[4];
@@ -26,9 +26,9 @@ struct CMarquee : CActBase {
 	float  width;    // 0x64, width of the text
 	BYTE   pad_0x68[4];
 	int    state;    // 0x6C
-	int    frame_MAYBE;
+	int    unused_0x70;
 
-	CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float gap_MAYBE, float y, float speed, char * text);   // 0x000F97D0
+	CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text);     // 0x000F97D0
 	virtual ~CMarquee();                                       // 0x000F9820, scalar deleting destructor 0x000F9890
 	virtual void Exec0Default();                                   // 0x000F9830
 	virtual void DrawListDefault(unsigned phase);                // inline, folded from 0x00115F40

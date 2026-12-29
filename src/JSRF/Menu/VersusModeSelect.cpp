@@ -26,8 +26,8 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 	this->mode = 0;
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
-	part.diffuseVertexData2 = 0xFFFFFF;
-	part.diffuseVertexData1 = 0xFFFFFF;
+	part.shadowColour2 = 0xFFFFFF;
+	part.shadowColour1 = 0xFFFFFF;
 	part.lightDirection1.x = 0.0f;
 	part.lightDirection1.y = 0.0f;
 	part.lightDirection1.z = 1.0f;
@@ -536,7 +536,7 @@ void CVersusModeSelect::DrawStageGrid(float z) {
 					v[1].y = gridCorners[row * 4 + column].y + 15.0f;
 					v[0].v = v[0].u = 0.0f;
 					v[1].v = v[1].u = 0.0f;
-					v[0].specular_MAYBE = v[1].specular_MAYBE = 0;
+					v[0].specular = v[1].specular = 0;
 					v[0].colour = v[1].colour = colour;
 					this->quads[8 + row * 4 + column]->SetScale(z, -0.1f);
 					this->quads[8 + row * 4 + column]->WriteQuad(v, TRUE);
@@ -600,7 +600,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 					v[2].v = v[3].v = 0.0234375f;
 					v[1].u = v[3].u = (float)number * 0.029296875f + 0.65625f;
 					v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
-					v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+					v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 					this->quads[24 + i]->SetScale(z, -0.1f);
 					this->quads[24 + i]->WriteQuad(v, FALSE);
 					this->quads[24 + i]->EndBatch();
@@ -642,7 +642,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 		v[1].u = v[3].u = 0.625f;
 		v[2].v = v[3].v = range[3];
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
-		v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 		this->quads[0]->SetScale(z, -0.1f);
 		this->quads[0]->WriteQuad(v, FALSE);
 		this->quads[0]->EndBatch();
@@ -685,7 +685,7 @@ void CVersusModeSelect::DrawButtonOutlines(float z) {
 			v[0].v = v[0].u = 0.0f;
 			v[1].v = v[1].u = 0.0f;
 			v[0].colour = v[1].colour = colour;
-			v[0].specular_MAYBE = v[1].specular_MAYBE = 0;
+			v[0].specular = v[1].specular = 0;
 			(*quad)->SetScale(z, -0.1f);
 			(*quad)->WriteQuad(v, TRUE);
 			(*quad)->EndBatch();
@@ -733,7 +733,7 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 			v[0].v = v[0].u = 0.0f;
 			v[1].v = v[1].u = 0.0f;
 			v[0].colour = v[1].colour = colour;
-			v[0].specular_MAYBE = v[1].specular_MAYBE = 0;
+			v[0].specular = v[1].specular = 0;
 			(*quad)->SetScale(z, -0.1f);
 			(*quad)->WriteQuad(v, TRUE);
 			(*quad)->EndBatch();
@@ -788,7 +788,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 			ldiv_t cell = ldiv(this->fadeFromStage, 3);
 			v[0].u = v[2].u = (float)cell.rem * 0.259765625f;
 			v[0].colour = v[1].colour = v[2].colour = v[3].colour = (this->fadeAlpha << 24) | 0xFFFFFF;
-			v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+			v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 			v[0].v = v[1].v = (float)cell.quot * 0.1484375f + 0.470703125f;
 			v[1].u = v[3].u = (float)cell.rem * 0.259765625f + 0.259765625f;
 			v[2].v = v[3].v = (float)cell.quot * 0.1484375f + 0.619140625f;
@@ -835,7 +835,7 @@ void CVersusModeSelect::DrawRules(float z) {
 					v[1].y = ruleLines[i].y1;
 					v[0].v = v[0].u = 0.0f;
 					v[1].v = v[1].u = 0.0f;
-					v[0].specular_MAYBE = v[1].specular_MAYBE = 0;
+					v[0].specular = v[1].specular = 0;
 					v[0].colour = v[1].colour = 0x96000000;
 					this->quads[3 + i]->WriteQuad(v, TRUE);
 					this->quads[3 + i]->EndBatch();
@@ -883,7 +883,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 			v[1].u = v[3].u = 0.9853515625f;
 			v[2].v = v[3].v = 0.2119140625f;
 			v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
-			v[0].specular_MAYBE = v[1].specular_MAYBE = v[2].specular_MAYBE = v[3].specular_MAYBE = 0;
+			v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
 			this->quads[1]->SetScale(z, -0.1f);
 			this->quads[1]->WriteQuad(v, FALSE);
 			this->quads[1]->EndBatch();
@@ -930,7 +930,7 @@ int CVersusModeSelect::ReadPads() {
 	if (count < g_lastPadCount) {
 		if (count == 0) {
 			this->state = 10;
-			this->padWaitKind_MAYBE = 0;
+			this->padWaitKind = 0;
 		}
 		result = 1;
 	}

@@ -3,7 +3,7 @@ The object after CTotalCounter: the order the compiler emits CTotalCounter in en
 */
 
 #include "CTotalCounter.hpp"
-#include "CounterWindow.hpp"
+#include "ComboScore.hpp"
 #include "CTextRenderer.hpp"
 #include "../Mission/CTalkEvent.hpp"
 void FillTextGlyph(char * str, struct TextGlyph * out);
@@ -125,7 +125,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 
 
 // Address: 0x002218D0
-DWORD g_totalTable_MAYBE[28] = {
+DWORD g_unusedTotalRects[28] = {
 	0x7f, 0x11e, 0x12c, 0x136, 0x7f, 0x11e, 0x12c, 0x136,
 	0x7f, 0x11e, 0x12c, 0x136, 0x7f, 0x11e, 0x12c, 0x136,
 	0x7f, 0x11e, 0x12c, 0x136, 0x7f, 0x11e, 0x12c, 0x136,

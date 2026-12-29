@@ -24,8 +24,8 @@ DrawMenuItems.
 #include "../../MUSASHI/CMGameGL.hpp"
 
 extern BOOL g_fogEnable;
-extern UINT g_activeController_MAYBE;
-int getSomeUnknownAllocated_0x6Field();
+extern UINT g_activeController;
+int IsFadeOver();
 void setMusic(int id, UINT mode);
 
 // Exec and draw methods of CTitleScreen by state (the tables are in .data in
@@ -72,9 +72,9 @@ CTitleScreen::CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->state = 0;
 	this->frameCount = 0;
 	this->stateFrames = 0;
-	this->pressSeen_MAYBE = 0;
+	this->pressSeen = 0;
 	this->menuCursor = 0;
-	this->fadeAmount_MAYBE = 0;
+	this->unused_0x58 = 0;
 	this->animFrame = 0;
 	this->lastDirection = 0;
 	this->directionFrames = 0;
@@ -160,12 +160,12 @@ void CTitleScreen::WaitForPress() {
 		if (this->stateFrames++ >= 180) {
 			this->stateFrames = 0;
 			this->state = 3;
-			this->pressSeen_MAYBE = 0;
+			this->pressSeen = 0;
 		}
 	} else {
 		this->stateFrames = 0;
 		this->state = 3;
-		this->pressSeen_MAYBE = 1;
+		this->pressSeen = 1;
 	}
 }
 
@@ -178,13 +178,13 @@ void CTitleScreen::PulsePressStart() {
 			this->state = 5;
 			this->UpdateControllerConnections();
 			this->stateFrames = 0;
-			this->pressSeen_MAYBE = 1;
+			this->pressSeen = 1;
 			this->animFrame = (float)(*this->animation)->frames - 1.0f;
 		}
 	} else {
 		this->state = 4;
 		this->stateFrames = 0;
-		this->pressSeen_MAYBE = 1;
+		this->pressSeen = 1;
 		playSound(eSFXFILE_SYS, 0, NULL);
 	}
 	this->titleSprites->sprites[2]->alphaOverride = this->fadeStep + this->titleSprites->sprites[2]->alphaOverride;
@@ -236,7 +236,7 @@ void CTitleScreen::RunTitleMenu() {
 			(g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) {
 			for (UINT i = 0; i < 4; i++) {
 				if (g_inputs[i].pressedButtonMask & 5) {
-					g_activeController_MAYBE = i;
+					g_activeController = i;
 					break;
 				}
 			}
@@ -337,7 +337,7 @@ void CTitleScreen::PulseUntilPress() {
 // Address: 0x0007D850
 // Status: matching
 void CTitleScreen::DeleteDemoWhenReady() {
-	if (getSomeUnknownAllocated_0x6Field()) {
+	if (IsFadeOver()) {
 		CActBase * demo = g_lpActMan->GetAction(eACTID_DEMOINITIALIZER);
 		if (demo != NULL) {
 			demo->SetDelete(demo);

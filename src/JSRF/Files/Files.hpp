@@ -27,7 +27,7 @@ enum eFILETYPE {
 	eFILETYPE_CHARICON,
 	eFILETYPE_EFFECT,
 	eFILETYPE_MAP,
-	eFILETYPE_CURRENT_CHARICON_MAYBE,
+	eFILETYPE_CURRENT_CHARICON,
 	eFILETYPE_MARKFONTORDEFAULT,
 	eFILETYPE_GARAGE,
 	eFILETYPE_MARK,
@@ -38,8 +38,8 @@ enum eFILETYPE {
 	eFILETYPE_MARKTEX,
 	eFILETYPE_MARKPRESSORTEX,
 	eFILETYPE_MARKDEFAULT,
-	eFILETYPE_UNK_27,          // the five FileManager tables have 33 entries
-	eFILETYPE_UNK_28,
+	eFILETYPE_UNUSED_27,       // the five FileManager tables have 33 entries
+	eFILETYPE_UNUSED_28,
 	eFILETYPE_MISSIONDAT,      // 29
 	eFILETYPE_CACHETABLEENTRY,
 	eFILETYPE_CACHE,
@@ -79,7 +79,7 @@ void   initFileManager(struct CActRoot* parent);
 BOOL   FileCheck(enum eFILETYPE fileType, UINT id);
 BOOL   FileExists(char* path);
 void   FileFree(enum eFILETYPE fileType, UINT id);
-void * FileGet(enum eFILETYPE fileType, UINT id, UINT unknown3, UINT unknown4);
+void * FileGet(enum eFILETYPE fileType, UINT id, UINT y, UINT z);
 BOOL   FileQueue(enum eFILETYPE fileType, UINT id);
 BOOL   IsReadPending();
 

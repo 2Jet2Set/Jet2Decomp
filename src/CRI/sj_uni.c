@@ -278,8 +278,8 @@ Sint32 SJUNI_GetNumChainPool(SJUNI *sj)
 	return n;
 }
 
-/* The vtable is the second half of mw_snd.c's sjuni_class_MAYBE. */
-extern unsigned long sjuni_class_MAYBE[16];
+/* The vtable is the second half of mw_snd.c's lsc_mark_sjuni_vtbl. */
+extern unsigned long lsc_mark_sjuni_vtbl[16];
 extern const Uint32 sjuni_uuid[4];
 
 // Not in the image: unused, dropped by /OPT:REF (in CRI's sj_uni.obj).
@@ -296,7 +296,7 @@ SJUNI *SJUNI_Create(Sint8 mode, SJUNI_CK *pool, Sint32 size)
 	sj = &sjuni_obj[i];
 	sj->mode = mode;
 	sj->used = 1;
-	sj->vtbl = &sjuni_class_MAYBE[4];
+	sj->vtbl = &lsc_mark_sjuni_vtbl[4];
 	sj->uuid = (void *)sjuni_uuid;
 	sj->pool = pool;
 	sj->npool = size / 16;

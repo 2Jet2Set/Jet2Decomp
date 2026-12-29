@@ -20,7 +20,7 @@ struct CounterRow {
 struct CResultCounters : CActBase {
     CQuadBatch * quad;          // 0x44
     UINT saved;                 // 0x48
-    UINT layout_MAYBE;
+    UINT layout;
     UINT kind;                  // 0x50, 0 score, 1 tags
     int count;                  // 0x54
     BYTE pad_0x58[0x98-0x58];

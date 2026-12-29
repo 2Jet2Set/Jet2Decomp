@@ -89,13 +89,13 @@ void CSysBoxRegionManager::calledDuringExec0Default() {
 		for (; member != NULL; member = member->next) {
 			UINT i;
 			for (i = 0; i < region->count; i++) {
-				if (someVecsDirectionCheck(&member->position, region->volumes[i].vectors)) {
+				if (IsInVolume(&member->position, region->volumes[i].vectors)) {
 					break;
 				}
 			}
 			if (i < region->count) {
-				region->hits[region->hitCount].kind = member->regionData_MAYBE;
-				region->hits[region->hitCount].id = member->regionState_MAYBE;
+				region->hits[region->hitCount].kind = member->kind;
+				region->hits[region->hitCount].id = member->id;
 				region->hitCount++;
 				this->used++;
 			}

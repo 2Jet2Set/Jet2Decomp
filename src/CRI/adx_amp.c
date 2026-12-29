@@ -182,7 +182,7 @@ float ADXAMP_GetFrmPrd(ADXAMP amp)
 
 // Address: 0x0013F900
 // Status: matching
-void SjErrorHang_MAYBE(void)
+void SJRBF_Error(void)
 {
 	for (;;)
 		;

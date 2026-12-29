@@ -32,7 +32,7 @@ struct StageHitEffectRecord {
 
 // The action with vtable 0x001CDAE0 (0x1A0 bytes)
 struct CStageHitEffect : CActBase {
-	int                      spare1_MAYBE;
+	int                      unused_0x44;
 	StageObjectPlacement    placement;     // 0x48
 	StageHitEffectRecord         data;          // 0x70
 	int                      region;      // handle from CStageRegions::FindRegion, -1 for none
@@ -40,8 +40,8 @@ struct CStageHitEffect : CActBase {
 	int                      drawn;      // set when drawn
 	int                      visible;      // set when visible
 	Progress *      model;         // 0xA0, FileGet kind 2
-	DWORD                    spare2_MAYBE;
-	DWORD                    spare3_MAYBE;
+	DWORD                    unused_0xA4;
+	DWORD                    unused_0xA8;
 	int                      effect;        // 0xAC, handle in CEffectManager, -1 for none
 	int                      effect2;       // 0xB0, the same for effectKey2
 	D3DVECTOR                position;      // 0xB4
@@ -54,7 +54,7 @@ struct CStageHitEffect : CActBase {
 	float                    matrix[16];    // 0x100
 	int                      visibility;     // result of TestModelVisible
 	float                    depth;     // depth from TestModelVisible, becomes m_fZ
-	int                      spare4_MAYBE;
+	int                      stateFrames;
 	int                      state;         // 0x14C, 10 is gone
 	float                    radius;        // 0x150
 	ColliderSphereQuery      sphereQuery;   // 0x154

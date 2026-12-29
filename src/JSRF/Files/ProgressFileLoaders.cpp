@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Files/ProgressFileLoaders.cpp
 Object 0x00033800-0x00033B3F: the file types 27 and 28 of FileManager
-(empty types: one init for both, a check and a get each) and eFILETYPE_PROGRESS_MAYBE
+(empty types: one init for both, a check and a get each) and eFILETYPE_PROGRESS
 (23): the Progress file A:\Media\Progress\Progress.dat, whose first three sections
 become Progress objects and whose fourth is copied. Functions are in original
 address order, and the callee BuildProgressObjects comes before its caller readProgress.

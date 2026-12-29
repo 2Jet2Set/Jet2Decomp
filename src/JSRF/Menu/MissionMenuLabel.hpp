@@ -12,7 +12,7 @@ of its parent changes.
 #include "../Hud/CTextBox.hpp"   // TextStringWidth, drawText
 #include "../../MUSASHI/MMatrix.hpp"
 
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 
 // The texts of the modes, by language
 extern char * * g_modeTextsByLanguage[];

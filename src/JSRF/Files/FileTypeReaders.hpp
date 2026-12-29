@@ -14,7 +14,7 @@ of the files they read.
 // CPlayer.hpp and the query types of CLensFlare.hpp). readCarObj calls it from section 3 of the .bin.
 struct CollisionTreeNode;
 #include "../Stage/CSysTagManager.hpp" // TagData, RelocateTagRecord
-#include "../Mission/CWeightedProgress_MAYBE.hpp" // CWeightedProgress_MAYBE, CLayeredProgress_MAYBE
+#include "../Mission/CPaintProgress.hpp" // CPaintProgress, CLayeredProgress
 
 // A car object (D:\Media\StgObj\CarObj<id>.bin and .dat; 0x70 bytes, a list
 // node of the car objects loaded). Each array is built from a section of the
@@ -35,8 +35,8 @@ struct CarObject {
 	UINT          models1Count;     // 0x30
 	Progress **   models2;          // 0x34, section 3 of the .dat: models (their +0x60 is bin3[i])
 	UINT          models2Count;     // 0x38
-	void **       table4_MAYBE;     // 0x3C, the table FileGet kind 4 returns; the reader does not fill it
-	UINT          table4Count_MAYBE; // 0x40
+	void **       table4;           // 0x3C, the table FileGet kind 4 returns; the reader does not fill it
+	UINT          table4Count;       // 0x40
 	CollisionTreeNode ** colliders;     // 0x44, section 3 of the .bin, relocated by RelocateTree
 	UINT          colliderCount;    // 0x48
 	TagData **    tags;             // 0x4C, section 4 of the .bin, relocated by RelocateTagRecord
@@ -50,7 +50,7 @@ struct CarObject {
 	CarObject *  next;             // 0x6C
 };
 
-// The preset of a player of the ending (a SomePerPlayerObjMember of playdemo01.dat,
+// The preset of a player of the ending (a PlayerStart of playdemo01.dat,
 // handed to the mission through globals 0x14D to 0x150, followed by bytes of its own
 // that its +0x2C points to)
 struct EndingPlayer {
@@ -122,19 +122,19 @@ void BindEffectSprites(struct EffectRecord * records, struct FileSection * file)
 // EventEntityRecord of EventPlayerTypes.hpp, which the event player reads; the names agree.
 // A name ending in Unused is stored from the file and read by nothing.
 struct Actor {
-	UINT       type_MAYBE;          // 0x00, ActorType
+	UINT       type;                // 0x00, ActorType
 	UINT       kind;          // 0x04
 	BOOL       hasPlayerModel;       // 0x08
-	DWORD      unusedA_MAYBE;
-	DWORD      unusedB_MAYBE;
+	DWORD      unusedA;
+	DWORD      unusedB;
 	UINT       pathCnt;             // 0x14
 	UINT *     pathIndices;         // 0x18
 	UINT *     pathStartFrames;     // 0x1C
 	UINT *     pathEndFrames;       // 0x20
-	UINT       spanCnt_MAYBE;            // count
-	UINT *     spanIds_MAYBE;
-	UINT *     spanStartFrames_MAYBE;
-	UINT *     spanEndFrames_MAYBE;
+	UINT       spanCnt;                  // count
+	UINT *     spanValueIndices;
+	UINT *     spanStartFrames;
+	UINT *     spanEndFrames;
 	UINT       animationCnt;        // 0x34
 	UINT *     animationIds;  // 0x38
 	UINT *     animationStartFrames; // 0x3C
@@ -142,10 +142,10 @@ struct Actor {
 	UINT *     animationLoops;
 	UINT *     animationLengths;    // 0x48
 	UINT *     animationRandomStarts; // 0x4C
-	UINT *     animationUnused_MAYBE;
+	UINT *     unused_0x50;
 	float *    animationSpeeds;     // 0x54
 	UINT       sceneCnt;         // 0x58
-	UINT *     sceneIds_MAYBE;
+	UINT *     sceneAnimationIds;
 	UINT *     sceneStartFrames;
 	UINT *     sceneEndFrames;
 	UINT *     sceneFlags;
@@ -176,7 +176,7 @@ struct Actor {
 	UINT *     cueStopFrames;
 	UINT *     cueSounds;
 	UINT *     cueVolumes;
-	UINT *     cueUnused_MAYBE;
+	UINT *     unused_0xD8;
 	D3DVECTOR * cuePositions;            // 3 entries each
 	UINT *     cueModels;
 	UINT *     cueParts;
@@ -192,7 +192,7 @@ struct Actor {
 	UINT *     effectParts;
 	D3DVECTOR * effectPositions;           // 3 entries each
 	D3DVECTOR * effectDirections;           // 3 entries each
-	UINT *     effectUnused_MAYBE;
+	UINT *     unused_0x118;
 	UINT       voiceCnt;           // count
 	UINT *     voiceStartFrames;
 	UINT *     voiceStopFrames;
@@ -206,8 +206,8 @@ struct EventInfo {
 	UINT       duration;            // 0x04
 	eLANGUAGE language;            // 0x08
 	BOOL       useFrom;   // 0x0C
-	DWORD      unusedA_MAYBE;
-	DWORD      keepOtherUseFrom_MAYBE;
+	DWORD      unusedA;
+	DWORD      drawStageObjects;
 	UINT       actorCnt;            // 0x18
 	Actor *    actors;              // 0x1C
 	UINT       pathCnt;            // count
@@ -217,35 +217,35 @@ struct EventInfo {
 	void **    pathPoints;            // one 12-byte array per entry
 	void **    pathValues;            // one 4-byte array per entry
 	void **    curves;            // 0x4B0 bytes for the entries that have data
-	UINT       idCnt_MAYBE;            // count
-	UINT *     ids_MAYBE;
+	UINT       spanValueCnt;           // count
+	UINT *     spanValues;
 	UINT       resourceFileCnt;            // count
-	UINT       extraResourceCnt_MAYBE;
+	UINT       extraResourceCnt;
 	char **    resourceNames;            // names
-	UINT *     resourceFetched_MAYBE;
-	UINT *     resourceUnusedA_MAYBE;
-	UINT *     resourceUnusedB_MAYBE;
+	UINT *     resourceFromEnemy;
+	UINT *     unused_0x54;
+	UINT *     resourceEnemyIndex;
 	void **    resourceHeaders;            // 0x18 bytes each
 	void **    resources;
 	UINT       kindCnt;            // count
 	void *     moverFlags;
 	UINT *     hidesOtherParts;
-	UINT *     drawMode_MAYBE;
+	UINT *     drawMode;
 	UINT *     textureKeyKind;
-	UINT *     shaderMode_MAYBE;
+	UINT *     isLayered;
 	UINT *     playerSlot;
 	UINT *     hasExtraPart;
-	UINT *     kindUnusedA_MAYBE;
+	UINT *     unused_0x84;
 	UINT *     updateFlags;
 	UINT *     characterIds;
-	UINT *     kindUnusedB_MAYBE;
+	UINT *     unused_0x90;
 	char **    kindNames;            // names
 	UINT *     partCount;
 	Progress *** parts;
-	CSkinProgress ** extraParts;
+	CShadowProgress ** extraParts;
 	UINT       clothCnt;
 	Progress ** clothModels;
-	CClothGrid_MAYBE ** clothGrids;
+	CClothGrid ** clothGrids;
 	UINT       lookModelCnts[3];
 	Progress ** lookModels[3];
 	UINT       sceneAnimationCnt;            // count
@@ -265,8 +265,8 @@ struct EventInfo {
 	UINT *     pageCounts[5];
 	UINT       charDelay;
 	DWORD      showBars;
-	DWORD      subtitleUnusedA_MAYBE;
-	DWORD      subtitleUnusedB_MAYBE;
+	DWORD      unused_0x17C;
+	DWORD      unused_0x180;
 	char **    texts;
 	UINT       fadeCnt;           // count
 	UINT *     fadeFrames;
@@ -298,8 +298,8 @@ void ReleaseEffects(int id);
 // Fonts of the Mark menus ///////////////////////////////////////////////////
 
 extern char * g_fontFileNames[1];
-extern int g_drawIndexWithMesh_MAYBE[5];
-extern int g_drawIndexWithoutMesh_MAYBE[5];
+extern int g_eventDrawModesWithSecondMesh[5];
+extern int g_eventDrawModesWithoutSecondMesh[5];
 
 // Garage files ///////////////////////////////////////////////////////////////
 
@@ -317,8 +317,8 @@ struct GarageRecord {
 	UINT                modelCount;       // 0x20
 	void **             animations;       // 0x24, .bin section 1, relocated by RelocateEntries
 	UINT                animationCount;   // 0x28
-	void **             extras_MAYBE;     // 0x2C, .bin section 2
-	UINT                extraCount_MAYBE; // 0x30
+	void **             tables;           // 0x2C, .bin section 2
+	UINT                tableCount;       // 0x30
 	void *              file;             // 0x34, the .bin
 	GarageRecord ** ptrToNextOfPrev;  // 0x38
 	GarageRecord *  next;             // 0x3C

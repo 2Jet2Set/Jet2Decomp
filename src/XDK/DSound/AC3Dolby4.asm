@@ -43,8 +43,8 @@ _load
 	tst     b               #>Preamble,r0
 	bne     _carry
 	move    #$0,x0
-	move    x0,x:CarryOn_MAYBE
-	move    x0,x:CarryWord_MAYBE
+	move    x0,x:CarryOn
+	move    x0,x:CarryWord
 	move    #$F87200,x0		; the IEC 61937 burst preamble: Pa, Pb, Pc (AC-3) and Pd
 	move    x0,x:(r0)+
 	move    #$4E1F00,x0
@@ -54,8 +54,8 @@ _load
 	move    #>$500000,x0
 	move    x0,x:(r0)+
 _carry
-	move    x:CarryOn_MAYBE,a
-	tst     a               x:CarryWord_MAYBE,x0
+	move    x:CarryOn,a
+	tst     a               x:CarryWord,x0
 	beq     _pack
 	move    x0,x:(r0)+
 _pack
@@ -70,7 +70,7 @@ _hang
 	move    x:BlockArg,b
 	tst     b               #$4,x0
 	add     x0,a            ifeq
-	move    x:CarryOn_MAYBE,b
+	move    x:CarryOn,b
 	tst     b               #$1,x0
 	add     x0,a            ifne
 	move    #$0,x0
@@ -82,8 +82,8 @@ _hang
 	move    #$1,x0
 	move    x:(r0+n0),x1
 _keep
-	move    x0,x:CarryOn_MAYBE
-	move    x1,x:CarryWord_MAYBE
+	move    x0,x:CarryOn
+	move    x1,x:CarryWord
 	move    a1,x0
 	move    x:BlockArg,a
 	bsr     SendBlock
@@ -519,13 +519,13 @@ _crc
 	add     x0,a
 	move    a,x:FrameBits
 _result
-	bsr     >DescribeResult_MAYBE
+	bsr     >DescribeResult
 	rts
-SetZeroWord_MAYBE
+SetZeroWord
 	move    #$100,x0
 	move    x0,x:>Zero
 	rts
-DescribeResult_MAYBE
+DescribeResult
 	move    x:Error,a
 	tst     a
 	ble     _fill
@@ -1048,12 +1048,12 @@ _skip
 	ble     _grow
 	rts
 _grow
-	move    x:SideBits_MAYBE,a
+	move    x:SideBits,a
 	tfr     x0,a            a,x0
 	asl     #3,a,a
 	tfr     x0,a            a,x0
 	add     x0,a
-	move    a,x:SideBits_MAYBE
+	move    a,x:SideBits
 	move    #BlockBits+4,r0
 	move    x:(r0),a
 	sub     x0,a
@@ -1068,7 +1068,7 @@ _skiple
 	move    #Skipl,r1
 	move    #$9,n0
 	jsr     PackFieldX
-	move    x:SideBytes_MAYBE,a
+	move    x:CrcSkipBytes,a
 	tst     a
 	ble     _noSide
 	move    #$1,x0
@@ -1102,7 +1102,7 @@ _skiple
 	jsr     PackFieldX
 _crc1Words
 	move    r2,a
-	move    a,x:Crc1Ptr_MAYBE
+	move    a,x:Crc1PatchPtr
 	move    #>Field,r1
 	move    #$10,n0
 	jsr     PackFieldX
@@ -1115,7 +1115,7 @@ _crc1Words
 _fill
 	move    #$0,x0
 	move    x0,x:>Field
-	move    x:SideBytes_MAYBE,a
+	move    x:CrcSkipBytes,a
 	asl     #3,a,a
 	move    x:SkipCount,x0
 	sub     x0,a
@@ -1128,7 +1128,7 @@ _fill
 	add     #$8,a
 	move    a,x:SkipCount
 _rest
-	move    x:SideBytes_MAYBE,a
+	move    x:CrcSkipBytes,a
 	asl     #3,a,a
 	move    x:SkipCount,x0
 	sub     x0,a
@@ -1136,7 +1136,7 @@ _rest
 	move    a1,n0
 	jsr     PackFieldX
 	move    x:Skipl,a
-	move    x:SideBytes_MAYBE,x0
+	move    x:CrcSkipBytes,x0
 	sub     x0,a
 	bra     _pad
 _noSide
@@ -1213,11 +1213,11 @@ PackFrameEnd
 	move    #$0,x0
 	move    x0,x:>Field
 _aux
-	move    x:AuxBits_MAYBE,a
+	move    x:AuxBits,a
 	cmp     #$10,a
 	blt     _auxRest
 	sub     #$10,a
-	move    a1,x:AuxBits_MAYBE
+	move    a1,x:AuxBits
 	move    #>Field,r1
 	move    #$10,n0
 	jsr     PackFieldX
@@ -1287,7 +1287,7 @@ _middle
 _block3
 	cmp     #$3,a
 	bne     _block4
-	move    x:Crc1Ptr_MAYBE,a
+	move    x:Crc1PatchPtr,a
 	move    x:OutputBuffer,x0
 	sub     x0,a
 	add     #$1,a
@@ -1297,7 +1297,7 @@ _block3
 	move    x:Crc,b1
 	jsr     UpdateCrc
 	lsl     #8,b
-	move    x:Crc1Ptr_MAYBE,r1
+	move    x:Crc1PatchPtr,r1
 	move    b1,x:(r1)
 	asr     #8,b,b
 	move    x:FrameBits,x0
@@ -1310,11 +1310,11 @@ _block3
 	sub     x0,a
 	move    x0,n2
 	move    a,n0
-	move    x:Crc1Ptr_MAYBE,a
+	move    x:Crc1PatchPtr,a
 	add     #$1,a
 	move    a,r0
 	jsr     UpdateCrcBackward
-	move    x:Crc1Ptr_MAYBE,a
+	move    x:Crc1PatchPtr,a
 	add     #$1,a
 	move    a,r0
 	lsl     #8,b

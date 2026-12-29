@@ -2,7 +2,7 @@
 The object after CResultCounters: the order the compiler emits CResultCounters in ends there.
 */
 
-#include "CounterWindow.hpp"
+#include "ComboScore.hpp"
 #include "CTextRenderer.hpp"
 #include "CResultCounters.hpp"
 #include "../Mission/CRaceMarkers.hpp"
@@ -180,7 +180,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 }
 
 // Address: 0x00221764
-float g_resultRowX_MAYBE[10] = {
+float g_unusedResultPlaces[10] = {
 	0.0f, 190.0f, 204.7f, 219.4f, 233.7f, 248.4f,
 	230.0f, 260.0f, 290.0f, 320.0f
 };

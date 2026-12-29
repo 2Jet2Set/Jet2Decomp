@@ -13,7 +13,7 @@ A separate object: functions of CHeli call forward into it, and a function never
 // in, the throw layered over it and the head turned by the angle at 0x98.
 void CHeli::PlayAnimation() {
 	if (!(this->owner->flags & 0x100)) {
-		float * frame = &this->restFrame_MAYBE;
+		float * frame = &this->restFrame;
 		if (this->pointAnimation == NULL) {
 			PoseTreeAtTime(this->models[0]->meshes, this->blend, 0, this->animations->rest, *frame);
 		} else {
@@ -21,16 +21,16 @@ void CHeli::PlayAnimation() {
 		}
 		addModOrClamp(this->animations->rest, frame, 0.5f, FALSE);
 		if (this->owner->flags & 0x2000000) {
-			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->throwAnim, this->throwFrame_MAYBE);
-			addModOrClamp(this->animations->throwAnim, &this->throwFrame_MAYBE, 0.5f, FALSE);
+			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->fireAnim, this->fireFrame);
+			addModOrClamp(this->animations->fireAnim, &this->fireFrame, 0.5f, FALSE);
 		}
-		int hold = this->neckPitch_MAYBE;
+		int hold = this->gunPitch;
 		if (hold > 0) {
 			float weight = (float)hold * 0.0001220703125f;
 			if (weight > 1.0f) {
 				weight = 1.0f;
 			}
-			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->headAnim, weight);
+			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->gunPitchAnim, weight);
 		}
 	}
 }

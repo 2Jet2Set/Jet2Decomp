@@ -70,7 +70,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 	BOOL result = FALSE;
 	SegmentHits probe;
 	if (vDist(from, position) > 0.0f) {
-		int mask = this->stageMaskFlag_MAYBE ? 0x3213 : 0x3293;
+		int mask = this->ignoreHalfpipe ? 0x3213 : 0x3293;
 		if (g_collisionManager.TraceSegment(&this->stageQuery.results, from, position, &probe, mask, -1)) {
 			void * hit;
 			D3DVECTOR normal;
@@ -115,7 +115,7 @@ BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 
 // Address: 0x000873F0
 // Status: matching
-void CPlayer::AddGroundStageQuery_MAYBE() {
+void CPlayer::AddGroundStageQuery() {
 	g_collisionManager.makeAABB(&this->stageQuery.bounds, &this->position, 1, this->stageQueryRadius);
 	this->stageQuery.mask = 0x73F7;
 	g_collisionManager.addQuery(&this->stageQuery, -1);
@@ -193,7 +193,7 @@ void CPlayer::AddStageQueries() {
 // Looks for a rail near the segment from from to point (on failure the
 // second search uses segment, which is never set: a defect of the original).
 // Takes the nearest hit: point, rail, segment and direction.
-BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL railMode_MAYBE) {
+BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL wantsHandplant) {
 	float forward[3];
 	D3DVECTOR dir;
 	GrindPathHits hits;
@@ -209,7 +209,7 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL railMode_MAYBE)
 	TransformNormal(&dir.x, forward);
 	dir.y = 0.0f;
 	PopMatrix();
-	UINT mask = railMode_MAYBE ? 0x37 : 0x17;
+	UINT mask = wantsHandplant ? 0x37 : 0x17;
 	if ((vDist(from, point) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, 0, mask, -1)) ||
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
@@ -234,7 +234,7 @@ BOOL CPlayer::FindRail(D3DVECTOR * point, D3DVECTOR * from, BOOL railMode_MAYBE)
 				this->railFound = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -303,7 +303,7 @@ BOOL CPlayer::FindWall(D3DVECTOR * point, D3DVECTOR * from) {
 				found = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -340,9 +340,9 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	D3DVECTOR points[3];
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&point->x);
-	TransformVertex(&points[0].x, &this->somePlayerFile1[14].x);
-	TransformVertex(&points[1].x, &this->somePlayerFile1[15].x);
-	TransformVertex(&points[2].x, &this->somePlayerFile1[16].x);
+	TransformVertex(&points[0].x, &this->probePoints[14].x);
+	TransformVertex(&points[1].x, &this->probePoints[15].x);
+	TransformVertex(&points[2].x, &this->probePoints[16].x);
 	PopMatrix();
 	if (vDist(from, &points[0]) > 0.0f &&
 	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0, 0x23, -1)) {
@@ -361,7 +361,7 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				found = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -398,7 +398,7 @@ BOOL CPlayer::FindSideWall(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				found = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -654,7 +654,7 @@ UINT CPlayer::SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, Col
 				}
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			SegmentObjectHit * objects = hits.object;
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (objects[i].tri.distance > 0.0f) {
@@ -833,7 +833,7 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 					}
 				}
 			}
-			if (!this->ParentStateIsThree()) {
+			if (!this->IsSkatingToTarget()) {
 				SegmentObjectHit * objects = hits.object;
 				for (i = 0; i < hits.objectCnt; i++) {
 					MakePlane((float *)&plane, (float *)&objects[i].tri.vertices[0], (float *)&objects[i].tri.vertices[1], (float *)&objects[i].tri.vertices[2]);
@@ -1009,9 +1009,9 @@ void CPlayer::PushOut(D3DVECTOR * out, CollisionContact * contacts, UINT count, 
 void CPlayer::QueueCylinder() {
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
-	RotateX(this->someAngleYZ);
-	RotateZ(this->someAngleXY);
-	RotateY(this->someAngleXZ + 0x8000);
+	RotateX(this->drawAngleX);
+	RotateZ(this->drawAngleZ);
+	RotateY(this->drawAngleY + 0x8000);
 	g_collisionManager.setupCylinderCollider(this->colliderCylinder1, this->colliderCylinderTemplate);
 	g_collisionManager.addColliderCylinderQuery(&this->cylinderQuery);
 	PopMatrix();
@@ -1022,12 +1022,12 @@ void CPlayer::QueueCylinder() {
 // The kind of the last stage contact of the sphere query (types 1 and 10)
 // whose bit selects one: 8 gives 4, 0x10 5, 0xA 2, 0x12 3, 0xC 6, 0x14 7
 // and any other bit 1; no contact gives 0.
-UINT CPlayer::SphereContactKind() {
+UINT CPlayer::EnemyContactKind() {
 	UINT mask = 0;
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
 		do {
-			if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherVariant_MAYBE != 2) {
+			if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherCondition != 2) {
 				mask = 1 << contact->bit;
 			}
 			contact = contact->next;
@@ -1057,10 +1057,10 @@ UINT CPlayer::SphereContactKind() {
 // Address: 0x00089B50
 // Status: matching
 // Whether the cylinder query has a stage contact (types 1 and 10).
-BOOL CPlayer::CylinderHitsStage() {
+BOOL CPlayer::CylinderTouchesEnemy() {
 	ColliderResult * contact;
 	for (contact = this->cylinderQuery.results; contact != NULL; contact = contact->next) {
-		if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherVariant_MAYBE != 2) {
+		if ((contact->otherType == 1 || contact->otherType == 10) && contact->otherCondition != 2) {
 			return TRUE;
 		}
 	}
@@ -1069,8 +1069,8 @@ BOOL CPlayer::CylinderHitsStage() {
 
 // Address: 0x00089B90
 // Status: matching
-// SphereContactKind for the contacts of type 0.
-UINT CPlayer::SphereContactKind0() {
+// EnemyContactKind for the contacts of type 0.
+UINT CPlayer::PlayerContactKind() {
 	UINT mask = 0;
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
@@ -1120,13 +1120,13 @@ void CPlayer::QueueTagLookup() {
 // excluded from the progress has one), or -1.
 int CPlayer::TagUnderPlayer(CSysTagManagerChild * tag) {
 	if (tag->excludeFromTagProgress) {
-		if (tag->stamina > 0.0f && someVecsDirectionCheck(&this->position, tag->marks[0].volume.points)) {
+		if (tag->stamina > 0.0f && IsInVolume(&this->position, tag->marks[0].volume.points)) {
 			return 0;
 		}
 	} else {
 		for (UINT i = 0; i < tag->GMarkCnt; i++) {
 			if (((tag->frontTagState >> (i * 3)) & 7) != this->controllerIndex &&
-			    someVecsDirectionCheck(&this->position, tag->marks[i].volume.points)) {
+			    IsInVolume(&this->position, tag->marks[i].volume.points)) {
 				return i;
 			}
 		}
@@ -1167,14 +1167,14 @@ void CPlayer::FollowTagStamina() {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->backTagId);
 		if (tag != NULL && tag->stamina > 0.0f) {
 			if (this->gStamina > tag->stamina) {
-				if (!this->gStaminaMax_MAYBE) {
+				if (!this->gStaminaFalling) {
 					if (g_lpTagManager.IsTagActive(this->backTagId)) {
 						this->PlayReactionVoice1();
 					}
-					this->gStaminaMax_MAYBE = 1;
+					this->gStaminaFalling = 1;
 				}
 			} else {
-				this->gStaminaMax_MAYBE = 0;
+				this->gStaminaFalling = 0;
 			}
 			this->gStamina = tag->stamina;
 		}
@@ -1350,15 +1350,15 @@ int CPlayer::FollowTagOutline(int yaw) {
 // Updates the talk trigger at the player (0x2E8, an TalkTrigger whose
 // bounds start with the position) and tests it against the talk
 // characters; cleared when the player cannot talk.
-void CPlayer::UpdateTalkTrigger(int talkFlag_MAYBE) {
-	if (this->movementStateInSomeRange()) {
+void CPlayer::UpdateTalkTrigger(int canStart) {
+	if (this->IsInPlay()) {
 		this->talkTrigger.position.x = this->position.x;
 		this->talkTrigger.position.y = this->position.y;
 		this->talkTrigger.position.z = this->position.z;
-		if (this->getInputMask_MAYBE() & 0x40000) {
-			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 1, this->talking, talkFlag_MAYBE, this->talkCharacter);
+		if (this->GetButtons() & 0x40000) {
+			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 1, this->talking, canStart, this->talkCharacter);
 		} else {
-			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 0, this->talking, talkFlag_MAYBE, this->talkCharacter);
+			g_talkRegistry.AddTalkTrigger(&this->talkTrigger, 0, this->talking, canStart, this->talkCharacter);
 		}
 	} else {
 		memset(&this->talkTrigger, 0, sizeof(this->talkTrigger));
@@ -1371,7 +1371,7 @@ void CPlayer::UpdateTalkTrigger(int talkFlag_MAYBE) {
 // and state), and what the player can pick up.
 void CPlayer::SetupSphereQuery() {
 	UINT id;
-	if (this->MoveStateInSomeRange()) {
+	if (this->IsTalkWaitOrTurn()) {
 		id = ((this->team << 8 | this->controllerIndex) << 16) | 0x100;
 	} else if (this->invincible) {
 		id = ((this->team << 8 | this->controllerIndex) << 16) | 0x200;
@@ -1386,7 +1386,7 @@ void CPlayer::SetupSphereQuery() {
 		this->colliderSphere1->parts[i].subtype = g_sphereColliderPartIds[i] | id;
 	}
 	this->sphereQuery.mask2 = 0x17F3;
-	if (!this->StateInSomeRange()) {
+	if (!this->IsAutoskating()) {
 		this->sphereQuery.mask1 |= 0x820000;
 		this->sphereQuery.mask2 |= 0x1040000;
 	}
@@ -1406,9 +1406,9 @@ void CPlayer::SetupSphereQuery() {
 	this->sphereQuery.mask2 |= 0x400000;
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
-	RotateX(this->someAngleYZ);
-	RotateZ(this->someAngleXY);
-	RotateY(this->someAngleXZ);
+	RotateX(this->drawAngleX);
+	RotateZ(this->drawAngleZ);
+	RotateY(this->drawAngleY);
 	g_collisionManager.setupSphereCollider(this->colliderSphere1, this->colliderSphereTemplate);
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PopMatrix();
@@ -1648,7 +1648,7 @@ int CPlayer::rollVsItem() {
 		UINT roll = this->playerRNG(total);
 		for (UINT i = 0; i < 8; i++) {
 			if (roll < table[i]) {
-				return vsItems_MAYBE[i];
+				return g_vsItems[i];
 			}
 			roll -= table[i];
 		}
@@ -1666,7 +1666,7 @@ int CPlayer::rollVsItem() {
 void CPlayer::QueueLockOn() {
 	D3DVECTOR dir;
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
-	if (state->cutsceneActive_MAYBE == 0) {
+	if (state->cutsceneActive == 0) {
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (camera != NULL) {
 			this->lockOnQuery.position = camera->trackingCameraPos;
@@ -1678,7 +1678,7 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.angle = camera->finalFov;
 			this->lockOnQuery.maxDistance[1] = this->lockOnQuery.maxDistance[0] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
-			this->lockOnQuery.chained_MAYBE = this->lockedOn_MAYBE;
+			this->lockOnQuery.keepResult = this->lockedOn;
 			this->lockOnQuery.minDistance = 0;
 			this->lockOnQuery.segmentStart = this->position;
 			dir.x = 0.0f;
@@ -1697,16 +1697,16 @@ void CPlayer::QueueLockOn() {
 			case ITEM_BOMB2:
 			case ITEM_BOMB3:
 				this->lockOnQuery.typeMask = 7;
-				this->lockOnQuery.teamMode_MAYBE = 0;
+				this->lockOnQuery.ownTeamOnly = 0;
 				break;
 			case ITEM_BALL:
-				this->lockOnQuery.teamMode_MAYBE = 1;
+				this->lockOnQuery.ownTeamOnly = 1;
 				this->lockOnQuery.typeMask = 7;
 				break;
 			default:
 				if (this->cansGreaterOrEqual(this->stats->cansToBoost)) {
 					this->lockOnQuery.typeMask |= 1;
-					this->lockOnQuery.teamMode_MAYBE = 0;
+					this->lockOnQuery.ownTeamOnly = 0;
 				}
 				break;
 			}
@@ -1725,7 +1725,7 @@ void CPlayer::QueueLockOn() {
 			PopMatrix();
 			this->lockOnQuery.maxDistance[1] = this->lockOnQuery.maxDistance[0] = 350.0f;
 			this->lockOnQuery.heightBelow = this->lockOnQuery.heightAbove = 80.0f;
-			this->lockOnQuery.chained_MAYBE = this->lockedOn_MAYBE;
+			this->lockOnQuery.keepResult = this->lockedOn;
 			this->lockOnQuery.angle = 0x3555;
 			this->lockOnQuery.minDistance = 0;
 			this->lockOnQuery.value = this->cameraActID;
@@ -1733,9 +1733,9 @@ void CPlayer::QueueLockOn() {
 			this->lockOnQuery.queryTeam = this->team;
 			if (this->heldItem == ITEM_BALL) {
 				this->lockOnQuery.typeMask |= 1;
-				this->lockOnQuery.teamMode_MAYBE = 1;
+				this->lockOnQuery.ownTeamOnly = 1;
 			} else {
-				this->lockOnQuery.teamMode_MAYBE = 0;
+				this->lockOnQuery.ownTeamOnly = 0;
 				this->lockOnQuery.typeMask |= 1;
 			}
 			g_pointRegistry.AddQuery(&this->lockOnQuery);
@@ -1752,7 +1752,7 @@ void CPlayer::QueueLockOn() {
 void CPlayer::TakeLockOn() {
 	RegisteredPoint * point;
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
-	if (state->cutsceneActive_MAYBE != 0) {
+	if (state->cutsceneActive != 0) {
 		return;
 	}
 	if (g_lpActMan->GetAction(this->cameraActID) != NULL) {
@@ -1763,27 +1763,27 @@ void CPlayer::TakeLockOn() {
 				this->lockonCamPos = point->position;
 			}
 		}
-		if (this->lockOnPointId != -1 && (point = g_pointRegistry.FindPoint(this->lockOnPointId)) != NULL && point->lockTarget_MAYBE) {
-			if (!this->lockedOn_MAYBE) {
-				this->lockedOn_MAYBE = 1;
-				this->cameraBehind_MAYBE = 0;
+		if (this->lockOnPointId != -1 && (point = g_pointRegistry.FindPoint(this->lockOnPointId)) != NULL && point->forcesLockOn) {
+			if (!this->lockedOn) {
+				this->lockedOn = 1;
+				this->placeCameraBehind = 0;
 				this->cameraMode = CAMMODE_LOCKON;
 			}
-		} else if (this->lockedOn_MAYBE && this->cameraMode != CAMMODE_LOCKON) {
-			this->lockedOn_MAYBE = 0;
+		} else if (this->lockedOn && this->cameraMode != CAMMODE_LOCKON) {
+			this->lockedOn = 0;
 			this->cameraMode = CAMMODE_DEFAULT;
-		} else if (this->getInputMask_MAYBE() & 0x400000) {
-			if (this->lockedOn_MAYBE) {
-				this->lockedOn_MAYBE = 0;
+		} else if (this->GetButtons() & 0x400000) {
+			if (this->lockedOn) {
+				this->lockedOn = 0;
 				this->cameraMode = CAMMODE_DEFAULT;
 			} else if (this->lockOnPointId != -1 && g_pointRegistry.FindPoint(this->lockOnPointId) != NULL) {
-				this->lockedOn_MAYBE = 1;
-				this->cameraBehind_MAYBE = 0;
+				this->lockedOn = 1;
+				this->placeCameraBehind = 0;
 				this->cameraMode = CAMMODE_LOCKON;
 				this->PlayLockOn();
 			}
-		} else if (this->lockedOn_MAYBE && this->lockOnPointId == -1) {
-			this->lockedOn_MAYBE = 0;
+		} else if (this->lockedOn && this->lockOnPointId == -1) {
+			this->lockedOn = 0;
 			this->cameraMode = CAMMODE_DEFAULT;
 		}
 	} else {
@@ -1869,18 +1869,18 @@ int CPlayer::FindRailOrWallAhead(D3DVECTOR * position, int * angles, D3DVECTOR *
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	RotateY(angles[1]);
-	TransformVertex(&points[0].x, &this->somePlayerFile1[0].x);
-	TransformVertex(&points[1].x, &this->somePlayerFile1[1].x);
-	TransformVertex(&points[2].x, &this->somePlayerFile1[2].x);
+	TransformVertex(&points[0].x, &this->probePoints[0].x);
+	TransformVertex(&points[1].x, &this->probePoints[1].x);
+	TransformVertex(&points[2].x, &this->probePoints[2].x);
 	if (this->speedForwards >= 0.0f) {
 		SetTranslateTransformed(0.0f, 0.0f, this->stats->move[this->invincible].stepDistance + this->speedForwards);
 	} else {
 		SetTranslateTransformed(0.0f, 0.0f, this->speedForwards - this->stats->move[this->invincible].stepDistance);
 	}
-	TransformVertex(&points[3].x, &this->somePlayerFile1[0].x);
+	TransformVertex(&points[3].x, &this->probePoints[0].x);
 	PopMatrix();
 	result = 0;
-	if (vDist(&points[0], &points[3]) > 0.0f && this->halfpipeSkating_MAYBE == 0 && this->skipRailSearch_MAYBE == 0) {
+	if (vDist(&points[0], &points[3]) > 0.0f && this->leavingHandplant == 0 && this->skipRailSearch == 0) {
 		BOOL rail = FALSE;
 		if (this->movementState == 5) {
 			D3DVECTOR delta;
@@ -1914,7 +1914,7 @@ int CPlayer::FindRailOrWallAhead(D3DVECTOR * position, int * angles, D3DVECTOR *
 					this->railFound = TRUE;
 				}
 			}
-			if (!this->ParentStateIsThree()) {
+			if (!this->IsSkatingToTarget()) {
 				for (i = 0; i < hits.objectCnt; i++) {
 					if (best > hits.object[i].distance) {
 						best = hits.object[i].distance;
@@ -2037,11 +2037,11 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	RotateY(angles[1]);
-	TransformVertex(&this->bodyPoints[0].x, &this->somePlayerFile1[3].x);
-	TransformVertex(&this->bodyPoints[1].x, &this->somePlayerFile1[4].x);
-	TransformVertex(&this->bodyPoints[2].x, &this->somePlayerFile1[5].x);
-	TransformVertex(&this->bodyPoints[3].x, &this->somePlayerFile1[6].x);
-	TransformVertex(&this->bodyPoints[4].x, &this->somePlayerFile1[7].x);
+	TransformVertex(&this->bodyPoints[0].x, &this->probePoints[3].x);
+	TransformVertex(&this->bodyPoints[1].x, &this->probePoints[4].x);
+	TransformVertex(&this->bodyPoints[2].x, &this->probePoints[5].x);
+	TransformVertex(&this->bodyPoints[3].x, &this->probePoints[6].x);
+	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[7].x);
 	found = FALSE;
 	for (i = 0; i < 8; i++) {
 		if (found) {
@@ -2062,14 +2062,14 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 		} else {
 			TranslateZ(this->stats->move[this->invincible].stepDistance);
 		}
-		TransformVertex(&points[0].x, &this->somePlayerFile1[0].x);
-		TransformVertex(&points[1].x, &this->somePlayerFile1[1].x);
-		TransformVertex(&points[2].x, &this->somePlayerFile1[2].x);
-		TransformVertex(&points[3].x, &this->somePlayerFile1[3].x);
-		TransformVertex(&points[4].x, &this->somePlayerFile1[4].x);
-		TransformVertex(&points[5].x, &this->somePlayerFile1[5].x);
-		TransformVertex(&points[6].x, &this->somePlayerFile1[6].x);
-		TransformVertex(&points[7].x, &this->somePlayerFile1[7].x);
+		TransformVertex(&points[0].x, &this->probePoints[0].x);
+		TransformVertex(&points[1].x, &this->probePoints[1].x);
+		TransformVertex(&points[2].x, &this->probePoints[2].x);
+		TransformVertex(&points[3].x, &this->probePoints[3].x);
+		TransformVertex(&points[4].x, &this->probePoints[4].x);
+		TransformVertex(&points[5].x, &this->probePoints[5].x);
+		TransformVertex(&points[6].x, &this->probePoints[6].x);
+		TransformVertex(&points[7].x, &this->probePoints[7].x);
 		if (!g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, 0x200, -1)) {
 			PushIdentityMatrix();
 			SetTranslateTransformedCoord(&points[0].x);
@@ -2103,7 +2103,7 @@ void CPlayer::FindFreePlace(D3DVECTOR * position, int * angles) {
 // FindRail for a rail ahead of the player: the segment from from to
 // point, both ends moved one step (move[].stepDistance) along the heading in the
 // player's pitch; searches up or down by the player's height against
-// railSearchY_MAYBE. The second argument is not used.
+// takeoffY. The second argument is not used.
 BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	D3DVECTOR up;
 	float forward[3];
@@ -2143,10 +2143,10 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 	up.x = 0.0f;
 	up.z = 0.0f;
 	up.y = -1.0f;
-	if (!(this->position.y < this->railSearchY_MAYBE)) {
+	if (!(this->position.y < this->takeoffY)) {
 		up.y = 1.0f;
 	}
-	UINT mask = this->grindMaskFlag_MAYBE ? 0x33 : 0x3F;
+	UINT mask = this->railFrontOnly ? 0x33 : 0x3F;
 	if ((vDist(from, point) > 0.0f &&
 	     g_collisionManager.FindRails(&this->stageQuery.results, from, point, this->stats->move[this->invincible].railSearchRadius, &hits, &dir, &up, mask, -1)) ||
 	    (vDist(&segment[0], &segment[1]) > 0.0f &&
@@ -2171,7 +2171,7 @@ BOOL CPlayer::FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from) {
 				this->railFound = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -2211,9 +2211,9 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 	RotateX(angles[0]);
 	RotateZ(angles[2]);
 	RotateY(angles[1]);
-	TransformVertex(&points[0].x, &this->somePlayerFile1[14].x);
-	TransformVertex(&points[1].x, &this->somePlayerFile1[15].x);
-	TransformVertex(&points[2].x, &this->somePlayerFile1[16].x);
+	TransformVertex(&points[0].x, &this->probePoints[14].x);
+	TransformVertex(&points[1].x, &this->probePoints[15].x);
+	TransformVertex(&points[2].x, &this->probePoints[16].x);
 	PopMatrix();
 	if (vDist(from, &points[0]) > 0.0f &&
 	    g_collisionManager.FindRails(&this->stageQuery.results, from, &points[0], this->stats->move[this->invincible].railSearchRadius, &hits, NULL, 0, 0x33, -1)) {
@@ -2233,7 +2233,7 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				this->railFound = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -2272,7 +2272,7 @@ BOOL CPlayer::FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 				this->railFound = TRUE;
 			}
 		}
-		if (!this->ParentStateIsThree()) {
+		if (!this->IsSkatingToTarget()) {
 			for (i = 0; i < hits.objectCnt; i++) {
 				if (best > hits.object[i].distance) {
 					best = hits.object[i].distance;
@@ -2567,16 +2567,16 @@ int CPlayer::MoveAlongWall(D3DVECTOR * out) {
 void CPlayer::Bump() {
 	BOOL contact = FALSE;
 	if (this->speedForwards > 1.3888888f) {
-		UINT kind = this->SphereContactKind();
+		UINT kind = this->EnemyContactKind();
 		if (kind != 0) {
 			switch (this->currentAnimation) {
 			case 0x87:
 				this->requestedAnimation = 0x88;
-				this->PlayShoutVoice_MAYBE();
+				this->PlayShoutVoice();
 				break;
 			case 0x85:
 				this->requestedAnimation = 0x86;
-				this->PlayShoutVoice_MAYBE();
+				this->PlayShoutVoice();
 				break;
 			default:
 				switch (kind) {
@@ -2614,7 +2614,7 @@ void CPlayer::Bump() {
 			}
 			this->bumpAnimation = voice;
 			contact = TRUE;
-		} else if (this->CylinderHitsStage()) {
+		} else if (this->CylinderTouchesEnemy()) {
 			if (!this->bumped) {
 				int voice;
 				if (this->playerRNG(100) < 50) {
@@ -2635,9 +2635,9 @@ void CPlayer::Bump() {
 
 // Address: 0x0008D1E0
 // Status: matching
-// The reaction for a contact of type 0 (SphereContactKind0).
-void CPlayer::BumpType0() {
-	switch (this->SphereContactKind0()) {
+// The reaction for a contact of type 0 (PlayerContactKind).
+void CPlayer::BumpPlayer() {
+	switch (this->PlayerContactKind()) {
 	case 2:
 		this->requestedAnimation = 0x8A;
 		break;
@@ -2664,14 +2664,14 @@ void CPlayer::BumpType0() {
 
 // Address: 0x0008D280
 // Status: matching
-// Spraying. The spray button (or a held spray, sprayHeldLong and autoskateSpraying_MAYBE)
+// Spraying. The spray button (or a held spray, sprayHeldLong and autoskateSpraying)
 // arms hasSprayCan once per spray delay when the player has a can. In a tag
 // the player can paint (TagUnderPlayer): shows the tag overlay and the nearest
 // mark not yet the player's, and while armed paints it: a big tag (excluded from the
 // progress) loses one point of its stamina per can, or gains a third while
 // the owner sprays it back; a small tag takes the nearest mark at once. Out
 // of tags a held spray still empties a can every 180 frames.
-// parentStateIsFour() is called in both arms of the tag test; VC7 hoists the
+// IsComputerPlayer() is called in both arms of the tag test; VC7 hoists the
 // call above the test (the original then tests eax directly, test eax,eax).
 // The rival ownership written here is rivalOwners (stores at +0xb4), not
 // backTagState at 0xA8.
@@ -2687,7 +2687,7 @@ void CPlayer::BumpType0() {
 // (jb), so the original field was probably not the signed eTAGTYPE.
 // The inTag/sprayed bookkeeping after the no-tag arm keeps the original's
 // shared tail; cameras are block locals.
-void CPlayer::spray_MAYBE() {
+void CPlayer::Spray() {
 	BOOL fresh = FALSE;
 	BOOL wantSpray = FALSE;
 	BOOL sprayed = FALSE;
@@ -2696,8 +2696,8 @@ void CPlayer::spray_MAYBE() {
 	if (this->sprayDelay > 0) {
 		this->sprayDelay--;
 	}
-	if (this->talkTrigger.entered_MAYBE == 0 && this->talking == 0) {
-		if ((this->getInputMask_MAYBE() & 4) || this->sprayHeldLong || this->autoskateSpraying_MAYBE) {
+	if (this->talkTrigger.entered == 0 && this->talking == 0) {
+		if ((this->GetButtons() & 4) || this->sprayHeldLong || this->autoskateSpraying) {
 			wantSpray = TRUE;
 			if (this->sprayDelay == 0) {
 				if (this->cansGreaterOrEqual(1)) {
@@ -2717,8 +2717,8 @@ void CPlayer::spray_MAYBE() {
 	}
 	tag = g_lpTagManager.FindTag(this->tagQuery.tagID);
 	if (tag != NULL) {
-		if (this->parentStateIsFour() && this->autoskateNoTag_MAYBE) {
-			this->autoskateNoTag_MAYBE = 0;
+		if (this->IsComputerPlayer() && this->autoskateNoTag) {
+			this->autoskateNoTag = 0;
 		}
 		int markIndex = this->TagUnderPlayer(tag);
 		if (markIndex >= 0) {
@@ -2726,7 +2726,7 @@ void CPlayer::spray_MAYBE() {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (!this->tagOverlayShown) {
 				if (camera != NULL) {
-					SetWindowParts(camera->textOverlayID_MAYBE, 0x1000000, TRUE);
+					SetWindowParts(camera->windowID, 0x1000000, TRUE);
 				}
 				this->tagOverlayShown = 1;
 			}
@@ -2744,7 +2744,7 @@ void CPlayer::spray_MAYBE() {
 				for (UINT i = 0; i < tag->GMarkCnt; i++) {
 					DWORD state = tag->frontTagState >> (i * 3);
 					if ((state & 7) != this->controllerIndex &&
-					    someVecsDirectionCheck(&this->position, tag->marks[i].volume.points)) {
+					    IsInVolume(&this->position, tag->marks[i].volume.points)) {
 						float distance;
 						if (this->sprayTagId != tag->id) {
 							distance = vDist(&tag->marks[i].cameraPosition, &this->position);
@@ -2761,12 +2761,12 @@ void CPlayer::spray_MAYBE() {
 				if (this->markOverlayShown) {
 					if (overlay != this->markOverlayId) {
 						if (camera != NULL) {
-							UpdateWindowSprite(camera->textOverlayID_MAYBE, this->markOverlayId, NULL, 3);
+							UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
 						}
 						if (best != -1) {
 							this->markOverlayId = overlay;
 							if (camera != NULL) {
-								UpdateWindowSprite(camera->textOverlayID_MAYBE, overlay, &tag->marks[best].position, 0);
+								UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, 0);
 							}
 						} else {
 							this->markOverlayShown = 0;
@@ -2775,7 +2775,7 @@ void CPlayer::spray_MAYBE() {
 				} else if (best != -1) {
 					this->markOverlayId = overlay;
 					if (camera != NULL) {
-						UpdateWindowSprite(camera->textOverlayID_MAYBE, overlay, &tag->marks[best].position, 0);
+						UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, 0);
 					}
 					this->markOverlayShown = 1;
 				}
@@ -2785,19 +2785,19 @@ void CPlayer::spray_MAYBE() {
 			} else if (this->markOverlayShown) {
 				this->markOverlayShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->textOverlayID_MAYBE, this->markOverlayId, NULL, 3);
+					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
 				}
 			}
-			this->lockOnTagValue_MAYBE = tag->type;
+			this->lastTagType = tag->type;
 			this->excludedTagPoint = tag->position;
-			this->lastTagD0_MAYBE = tag->kind_MAYBE;
-			this->lastTagStamina_MAYBE = tag->stamina;
-			this->lastTagStaminaMax_MAYBE = tag->maxStamina;
+			this->lastTagKind = tag->targetKind;
+			this->lastTagStamina = tag->stamina;
+			this->lastTagStaminaMax = tag->maxStamina;
 		} else {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (this->tagOverlayShown) {
 				if (camera != NULL) {
-					SetWindowParts(camera->textOverlayID_MAYBE, 0x1000000, FALSE);
+					SetWindowParts(camera->windowID, 0x1000000, FALSE);
 				}
 				this->tagOverlayShown = 0;
 			}
@@ -2807,18 +2807,18 @@ void CPlayer::spray_MAYBE() {
 			if (this->markOverlayShown) {
 				this->markOverlayShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->textOverlayID_MAYBE, this->markOverlayId, NULL, 3);
+					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
 				}
 			}
 			this->outlineTagId = -1;
 		}
-		if (this->hasSprayCan && !this->CountSetEntries()) {
+		if (this->hasSprayCan && !this->CountHolders()) {
 			if (tag->excludeFromTagProgress) {
 				if (this->team != tag->team) {
 					if (tag->stamina > 0.0f) {
 						sprayed = TRUE;
 						if (fresh) {
-							this->sprayingBigTag_MAYBE = 1;
+							this->sprayingTag = 1;
 							this->sprayPlaying = 1;
 							this->sprayFrame = 0.0f;
 							this->sprayAnimation = this->SprayAnimation(&tag->marks->cameraPosition);
@@ -2839,14 +2839,14 @@ void CPlayer::spray_MAYBE() {
 						if (tag->stamina <= 0.0f) {
 							tag->stamina = 0.0f;
 							new SprayTagTimer(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this->tagQuery.tagID, &tag->frontTagState);
-							this->PlayShoutVoice_MAYBE();
+							this->PlayShoutVoice();
 							this->PlayTagFinished();
 						}
 					}
 				} else if (tag->stamina < tag->maxStamina && tag->stamina > 0.0f) {
 					sprayed = TRUE;
 					if (fresh) {
-						this->sprayingBigTag_MAYBE = 1;
+						this->sprayingTag = 1;
 						this->sprayPlaying = 1;
 						this->sprayFrame = 0.0f;
 						this->sprayAnimation = this->SprayAnimation(&tag->marks->cameraPosition);
@@ -2871,7 +2871,7 @@ void CPlayer::spray_MAYBE() {
 				for (i = 0; i < tag->GMarkCnt; i++) {
 					DWORD state = tag->frontTagState >> (i * 3);
 					if ((state & 7) != this->controllerIndex &&
-					    someVecsDirectionCheck(&this->position, tag->marks[i].volume.points)) {
+					    IsInVolume(&this->position, tag->marks[i].volume.points)) {
 						float distance;
 						if (this->sprayTagId != tag->id) {
 							distance = vDist(&tag->marks[i].cameraPosition, &this->position);
@@ -2910,13 +2910,13 @@ void CPlayer::spray_MAYBE() {
 					this->graffitiCamPos.z = tag->marks[best].cameraPosition.z;
 					this->subtractCans(1);
 					this->playSpraySound();
-					this->sprayingBigTag_MAYBE = 1;
+					this->sprayingTag = 1;
 					this->sprayPlaying = 1;
 					this->sprayFrame = 0.0f;
 					this->sprayAnimation = this->SprayAnimation(&tag->marks[best].cameraPosition);
 					this->playSpraySound();
 					this->tagOutline = tag->transformedPoints;
-					if (this->parentStateIsFour()) {
+					if (this->IsComputerPlayer()) {
 						this->sprayDelay = 0;
 					}
 					for (i = 0; i < tag->GMarkCnt; i++) {
@@ -2925,13 +2925,13 @@ void CPlayer::spray_MAYBE() {
 						}
 					}
 					if (i >= tag->GMarkCnt) {
-						tag->somePlayerIndex = this->controllerIndex;
+						tag->ownerPlayer = this->controllerIndex;
 						tag->graffitiWarsOwner = this->team;
 					}
 					PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (camera != NULL && this->markOverlayShown) {
 						this->markOverlayShown = 0;
-						UpdateWindowSprite(camera->textOverlayID_MAYBE, this->markOverlayId, NULL, 3);
+						UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
 					}
 					for (i = 0; i < tag->GMarkCnt; i++) {
 						if (((tag->frontTagState >> (i * 3)) & 7) == 7) {
@@ -2943,7 +2943,7 @@ void CPlayer::spray_MAYBE() {
 					} else {
 						if (camera != NULL) {
 							if (tag->tagIndex >= 3) {
-								SetWindowMissionFigures(camera->textOverlayID_MAYBE, 0);
+								SetWindowMissionFigures(camera->windowID, 0);
 							}
 							g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 4, 0);
 						}
@@ -2961,13 +2961,13 @@ void CPlayer::spray_MAYBE() {
 			}
 		}
 	} else {
-		if (this->parentStateIsFour() && !this->autoskateNoTag_MAYBE) {
-			this->autoskateNoTag_MAYBE = 1;
+		if (this->IsComputerPlayer() && !this->autoskateNoTag) {
+			this->autoskateNoTag = 1;
 		}
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (this->tagOverlayShown) {
 			if (camera != NULL) {
-				SetWindowParts(camera->textOverlayID_MAYBE, 0x1000000, FALSE);
+				SetWindowParts(camera->windowID, 0x1000000, FALSE);
 			}
 			this->tagOverlayShown = 0;
 		}
@@ -2977,7 +2977,7 @@ void CPlayer::spray_MAYBE() {
 		if (this->markOverlayShown) {
 			this->markOverlayShown = 0;
 			if (camera != NULL) {
-				UpdateWindowSprite(camera->textOverlayID_MAYBE, this->markOverlayId, NULL, 3);
+				UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, 3);
 			}
 		}
 		this->outlineTagId = -1;
@@ -3000,7 +3000,7 @@ void CPlayer::spray_MAYBE() {
 			if (this->cansGreaterOrEqual(1)) {
 				this->subtractCans(1);
 				this->playSpraySound();
-				this->sprayingBigTag_MAYBE = 0;
+				this->sprayingTag = 0;
 				this->sprayFrame = 0.0f;
 				this->tagOutline = NULL;
 				this->sprayCanFrames = 180;
@@ -3010,7 +3010,7 @@ void CPlayer::spray_MAYBE() {
 			}
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (camera != NULL) {
-				StartWindowCanAnimation(camera->textOverlayID_MAYBE);
+				StartWindowCanAnimation(camera->windowID);
 			}
 			this->sprayCanFrames = 180;
 		}
@@ -3025,7 +3025,7 @@ void CPlayer::spray_MAYBE() {
 // of it (stagePushX, never down), and gives the animation (ContactAnimation), the
 // speed to keep and the surface (contactController, contactTeam) for it. Returns 0 to
 // stop, 1 by default, 9 and 10 for the two climbing kinds.
-int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
+int CPlayer::TakePlayerContact(int * animation, float * speed, float scale) {
 	D3DVECTOR dir;
 	float depth = 0.0f;
 	float push = 0.0f;
@@ -3061,7 +3061,7 @@ int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
 	}
 	if (best != NULL) {
 		*animation = this->ContactAnimation(best);
-		switch (best->otherVariant_MAYBE) {
+		switch (best->otherCondition) {
 		case 1:
 			result = 0;
 			break;
@@ -3069,7 +3069,7 @@ int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
 			*speed = 1.6203704f;
 			break;
 		case 3:
-			switch (best->selfVariant_MAYBE) {
+			switch (best->selfCondition) {
 			case 0:
 				result = 10;
 				break;
@@ -3083,7 +3083,7 @@ int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
 			break;
 		default:
 			*speed = vNorm(&best->otherOffset);
-			switch (best->selfVariant_MAYBE) {
+			switch (best->selfCondition) {
 			case 2:
 				result = 0;
 				break;
@@ -3093,8 +3093,8 @@ int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
 			}
 			break;
 		}
-		this->contactController = best->otherController_MAYBE;
-		this->contactTeam = best->otherTeam_MAYBE;
+		this->contactController = best->otherController;
+		this->contactTeam = best->otherTeam;
 	} else {
 		*animation = 0;
 		*speed = 0;
@@ -3105,4 +3105,4 @@ int CPlayer::TakeStageContact(int * animation, float * speed, float scale) {
 // Address: 0x0020DAAC
 UINT g_sphereColliderPartIds[12] = { 1, 1, 1, 4, 4, 4, 3, 3, 3, 2, 2, 2 };
 
-extern int vsItems_MAYBE[8];
+extern int g_vsItems[8];

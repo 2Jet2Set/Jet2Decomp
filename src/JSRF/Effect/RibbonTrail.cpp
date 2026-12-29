@@ -203,7 +203,7 @@ CRibbonTrail::~CRibbonTrail() {
 // vector of the one before it (uninitialized for a ring of one point).
 void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 	if (entry->first != entry->last) {
-		float range = this->param.alphaEnd - this->param.alphaStart;
+		float range = this->param.alongEnd - this->param.alongStart;
 		TrailVertex * out = (TrailVertex *)&g_scratchPad;
 		UINT cur = entry->first;
 		UINT next = cur + 1;
@@ -235,13 +235,13 @@ void CRibbonTrail::DrawEntry(TrailEntry * entry) {
 			}
 			vSum(&out->position, point, &side);
 			float fade = i * step;
-			out->v = this->param.alphaEnd - fade;
-			out->across_MAYBE = this->param.acrossFirst_MAYBE;
+			out->v = this->param.alongEnd - fade;
+			out->across = this->param.acrossFirst;
 			out->colour = this->param.colour;
 			out++;
 			vDiff(&out->position, point, &side);
-			out->v = this->param.alphaEnd - fade;
-			out->across_MAYBE = this->param.acrossSecond_MAYBE;
+			out->v = this->param.alongEnd - fade;
+			out->across = this->param.acrossSecond;
 			out->colour = this->param.colour;
 			out++;
 			cur = next;

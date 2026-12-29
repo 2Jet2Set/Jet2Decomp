@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CKeikan2.cpp
 Object 0x000E3090-0x000E34EF: the mission object CKeikan2 (vtable
-0x001CEBA0, 0x3CC bytes), one of a flock that the factory 0x000E32C0 makes for
+0x001CEBA0, 0x3CC bytes), one of a squad that the factory 0x000E32C0 makes for
 a mission object, the sound callback that the factory stores in its owner, and
 the factory. Like CKeikan (CKeikan) it overrides no slot but the
 destructor.
@@ -75,14 +75,14 @@ inline void CPathEnemy::DrawListUncoveredPause(unsigned phase) {
 }
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
-inline void CPathEnemy::LandRight_MAYBE() {
+inline void CPathEnemy::LandRight() {
 	if (this->animationPhase == 2) {
 		this->state = 0x11;
 		this->counter = 0;
 	}
 }
 
-inline void CPathEnemy::LandLeft_MAYBE() {
+inline void CPathEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->counter = 0;
@@ -119,7 +119,7 @@ extern PathEnemyState g_keikan2StateTable[30];
 
 // Address: 0x000E30E0
 // Status: matching
-CKeikan2::CKeikan2(CFlock * lpParent, eACTID ActID, eACTFLAG Flags)
+CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CPathEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0);
 	this->model = (EnemyModel *)file->models[1];
@@ -133,7 +133,7 @@ CKeikan2::CKeikan2(CFlock * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->blendFrame = 0.0f;
 	this->state = 0;
 	this->flags |= 0x1101;
-	this->sphere = this->model->secondMesh->sphere;
+	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_keikan2TypeFlags;
 	this->states = g_keikan2StateTable;
 	this->animationStates = g_keikan2AnimationStateTable;
@@ -155,21 +155,21 @@ CKeikan2::~CKeikan2() {
 
 // Address: 0x000E32C0
 // Status: matching
-// The node calls and copies go through the bird and the plain prev pointer:
-// bird->Update (not through a converted node pointer, which loads the vtable
-// after the pushes), prev = bird directly after it (node in ebx), and the
+// The node calls and copies go through the member and the plain prev pointer:
+// member->Update (not through a converted node pointer, which loads the vtable
+// after the pushes), prev = member directly after it (node in ebx), and the
 // position read as prev->position each time (a named position pointer makes
 // the origin copy alias-conservative and swaps ebx and edi).
-void MakeKeikan2(CFlock * owner) {
+void MakeKeikan2(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
-	CFlockState_MAYBE * state = new CFlockState_MAYBE;
+	CSquadAttack * state = new CSquadAttack;
 	walk->params = &g_keikan2WalkParams;
 	walk->owner = owner;
 	state->owner = owner;
 	state->params = &g_keikan2StateParams;
 	g_keikan2StateParams.hopFrames = &walk->params->hopFrames;
 	owner->walker = walk;
-	owner->flockState_MAYBE = state;
+	owner->attack = state;
 	owner->formation = g_keikan2Formations[owner->memberCount - 1];
 	owner->first = NULL;
 	owner->callback = PlayKeikan2Sound;
@@ -179,14 +179,14 @@ void MakeKeikan2(CFlock * owner) {
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < (UINT)owner->memberCount; i++) {
-		CKeikan2 * bird = new CKeikan2(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
-		bird->walker = walk;
-		bird->AddToPath(prev, owner, i);
-		prev = bird;
+		CKeikan2 * member = new CKeikan2(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0);
+		member->walker = walk;
+		member->AddToOwner(prev, owner, i);
+		prev = member;
 		TransformVertex(&prev->position.x, &owner->formation[i].x);
-		bird->drawPosition = prev->position;
+		member->drawPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
 	}
@@ -202,16 +202,16 @@ void MakeKeikan2(CFlock * owner) {
 // Symbol: _$E1
 // Address: 0x00258380
 PathEnemyState g_keikan2StateTable[30] = {
-	&CPathEnemy::Reset, &CPathEnemy::Start_MAYBE, &CPathEnemy::WaitForAnimEnd,
-	&CPathEnemy::FollowPath, &CPathEnemy::StartHop, &CPathEnemy::Airborne,
-	&CPathEnemy::AwaitLanding_MAYBE, &CPathEnemy::GetUp_MAYBE, &CPathEnemy::ReturnToPath_MAYBE,
-	&CPathEnemy::FlyForwardSoft_MAYBE, &CPathEnemy::FlyForwardHard_MAYBE, &CPathEnemy::LandForward_MAYBE,
-	&CPathEnemy::PauseForward_MAYBE, &CPathEnemy::RecoverForward_MAYBE, &CPathEnemy::FlyBackwardSoft_MAYBE,
-	&CPathEnemy::FlyBackwardHard_MAYBE, &CPathEnemy::LandBackward_MAYBE, &CPathEnemy::PauseBackward_MAYBE,
-	&CPathEnemy::RecoverBackward_MAYBE, &CPathEnemy::FlyRight_MAYBE, &CPathEnemy::LandRight_MAYBE,
-	&CPathEnemy::FlyLeft_MAYBE, &CPathEnemy::LandLeft_MAYBE, &CPathEnemy::Held_MAYBE,
-	&CPathEnemy::DropForward_MAYBE, &CPathEnemy::DropBackward_MAYBE, &CPathEnemy::Tagged_MAYBE,
-	&CPathEnemy::Escape_MAYBE, &CPathEnemy::FallAway_MAYBE, &CPathEnemy::Vanish_MAYBE,
+	&CPathEnemy::Reset, &CPathEnemy::WaitForPlayer, &CPathEnemy::WaitForAnimEnd,
+	&CPathEnemy::FollowPath, &CPathEnemy::StartDive, &CPathEnemy::Airborne,
+	&CPathEnemy::LieAfterDive, &CPathEnemy::GetUp, &CPathEnemy::ReturnToPlace,
+	&CPathEnemy::FlyForwardSoft, &CPathEnemy::FlyForwardHard, &CPathEnemy::LandForward,
+	&CPathEnemy::LieForward, &CPathEnemy::GetUpForward, &CPathEnemy::FlyBackwardSoft,
+	&CPathEnemy::FlyBackwardHard, &CPathEnemy::LandBackward, &CPathEnemy::LieBackward,
+	&CPathEnemy::GetUpBackward, &CPathEnemy::FlyRight, &CPathEnemy::LandRight,
+	&CPathEnemy::FlyLeft, &CPathEnemy::LandLeft, &CPathEnemy::ClingToPlayer,
+	&CPathEnemy::DropForward, &CPathEnemy::DropBackward, &CPathEnemy::Tagged,
+	&CPathEnemy::StartFatalFall, &CPathEnemy::FatalFall, &CPathEnemy::Vanish,
 };
 
 // Address: 0x0018BD40
@@ -219,14 +219,14 @@ PathEnemyState g_keikan2StateTable[30] = {
 // Symbol: _$E3
 // Address: 0x00258290
 PathEnemyState g_keikan2AnimationStateTable[30] = {
-	&CPathEnemy::Stand_MAYBE, &CPathEnemy::Walk_MAYBE, &CPathEnemy::Hop_MAYBE,
-	&CPathEnemy::PlayOnce19, &CPathEnemy::PlayLoop21, &CPathEnemy::PlayOnce20,
-	&CPathEnemy::LookAround_MAYBE, &CPathEnemy::PlayOnce2, &CPathEnemy::PlayOnce27,
-	&CPathEnemy::PlayOnce28, &CPathEnemy::PlayOnce29, &CPathEnemy::PlayOnce7,
-	&CPathEnemy::PlayOnce22, &CPathEnemy::PlayOnce23, &CPathEnemy::PlayOnce24,
-	&CPathEnemy::PlayOnce6, &CPathEnemy::PlayOnce33, &CPathEnemy::PlayOnce34,
-	&CPathEnemy::PlayOnce35, &CPathEnemy::PlayOnce36, &CPathEnemy::GrabPlayer_MAYBE,
-	&CPathEnemy::HoldPlayer_MAYBE, &CPathEnemy::PlayOnce29FromFrame11, &CPathEnemy::PlayOnce22Again,
-	&CPathEnemy::Counterpart_MAYBE, &CPathEnemy::HoldLastFrame, &CPathEnemy::Drop_MAYBE,
-	&CPathEnemy::PlayOnce13, &CPathEnemy::Bounce_MAYBE, &CPathEnemy::PlayOnce11,
+	&CPathEnemy::PlayStand, &CPathEnemy::PlayWalk, &CPathEnemy::PlayDive,
+	&CPathEnemy::PlayDiveLanding, &CPathEnemy::PlayLieAfterDive, &CPathEnemy::PlayGetUpAfterDive,
+	&CPathEnemy::PlayIdle, &CPathEnemy::PlayNotice, &CPathEnemy::PlayFlyForwardSoft,
+	&CPathEnemy::PlayFlyForwardHard, &CPathEnemy::PlayLandForward, &CPathEnemy::PlayGetUpForward,
+	&CPathEnemy::PlayFlyBackwardSoft, &CPathEnemy::PlayFlyBackwardHard, &CPathEnemy::PlayLandBackward,
+	&CPathEnemy::PlayGetUpBackward, &CPathEnemy::PlayFlyRight, &CPathEnemy::PlayLandRight,
+	&CPathEnemy::PlayFlyLeft, &CPathEnemy::PlayLandLeft, &CPathEnemy::GrabPlayer,
+	&CPathEnemy::HoldPlayer, &CPathEnemy::PlayDropForward, &CPathEnemy::PlayDropBackward,
+	&CPathEnemy::PlayTagged, &CPathEnemy::HoldLastFrame, &CPathEnemy::PlayFallForward,
+	&CPathEnemy::PlayFallForwardLanding, &CPathEnemy::PlayFallBackward, &CPathEnemy::PlayFallBackwardLanding,
 };

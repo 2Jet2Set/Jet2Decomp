@@ -9,7 +9,7 @@ adds a line, and its scalar deleting destructor.
 // Address: 0x001179F0
 // Status: matching
 CVoiceQueue::CVoiceQueue(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CVoiceQueue) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(CVoiceQueue) - sizeof(CActBase));
 }
 
 // Address: 0x00117A30
@@ -40,7 +40,7 @@ void CVoiceQueue::Exec0Default() {
 // Adds a voice line and the place it is played at to the queue of the action 0xE9,
 // and clears the played flag.
 void __cdecl QueueVoiceLine(UINT line, D3DVECTOR * position) {
-	CVoiceQueue * manager = (CVoiceQueue *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xE9);
+	CVoiceQueue * manager = (CVoiceQueue *)g_lpActMan->GetAction(eACTID_VOICEQUEUE);
 	if (manager != NULL && manager->count < 32) {
 		manager->played = 0;
 		manager->lines[manager->count].line = line;

@@ -31,17 +31,17 @@ inline void ApproachVector(D3DVECTOR * v, D3DVECTOR * target) {
 // cameraMode unless a special camera is on), runs the mode, and fades the
 // overlay colour towards its target.
 void PlayerCamera::Exec0Default() {
-	this->copySomeVectors();
+	this->SaveLastCamera();
 	this->m_Viewport = g_viewportsByPlayerCount[g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED)][this->viewportIndex];
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	UINT mode = player->cameraMode;
-	if (player->rightStickHeld_MAYBE != 0) {
+	if (player->lookingAround != 0) {
 		mode = 14;
 	}
 	if (player->cameraRegionActive != 0) {
 		mode = 10;
 	}
-	if (player->sprayPlaying != 0 && player->sprayingBigTag_MAYBE != 0) {
+	if (player->sprayPlaying != 0 && player->sprayingTag != 0) {
 		mode = 13;
 	}
 	if (mode != this->mode) {
@@ -270,7 +270,7 @@ void PlayerCamera::EnterChase() {
 		this->KeepViewYaw();
 		break;
 	case 14:
-		if (player->cameraBehind_MAYBE != 0) {
+		if (player->placeCameraBehind != 0) {
 			this->PlaceBehindPlayer(&this->pos, &this->target);
 		}
 		break;
@@ -282,7 +282,7 @@ void PlayerCamera::EnterChase() {
 		}
 		break;
 	}
-	player->cameraBehind_MAYBE = 0;
+	player->placeCameraBehind = 0;
 }
 
 // Address: 0x000A59B0
@@ -416,7 +416,7 @@ void PlayerCamera::UpdateMoving() {
 			this->cameraHeight = 0.0f;
 		}
 	}
-	if (player->cameraBehind_MAYBE != 0 && this->mode != 13) {
+	if (player->placeCameraBehind != 0 && this->mode != 13) {
 		this->PlaceBehindPlayer(&this->pos, &this->target);
 		this->trackingCameraPos = this->pos;
 		this->fpCameraPos = this->target;
@@ -426,7 +426,7 @@ void PlayerCamera::UpdateMoving() {
 			this->keptYaw = this->viewYaw;
 			this->hasKeptYaw = 1;
 		}
-		player->cameraBehind_MAYBE = 0;
+		player->placeCameraBehind = 0;
 	}
 	ApproachVector(&this->target, &target);
 	CopyVector(&this->fpCameraPos, &this->target);

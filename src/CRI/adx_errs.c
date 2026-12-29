@@ -107,6 +107,6 @@ void * adxerr_obj = 0;
 
 // Layout: stand-in (one array for the .bss up to cvfs_defdev that no code in the image reads; the variables it covers and their owners are not known)
 // Address: 0x0025F028
-unsigned char adxerr_work_MAYBE[0x20e0] = {0};
+unsigned char adx_bss_gap[0x20e0] = {0};
 
 

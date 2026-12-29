@@ -71,12 +71,12 @@ extern PlayerCameraModeFunc g_modeExec0Functions[15];
 extern PlayerCameraModeFunc cameraModeFunctions[15];
 
 // Routes of computer players (CPlayerInput state 4). A route
-// (SomePerPlayerObjMember::path) is a list of entries; an entry is a
+// (PlayerStart::path) is a list of entries; an entry is a
 // condition graph (type 0) or a target (type 1). A target is a set of path
 // graphs and a kind of goal (0: a point of g_CarriedBall, 1: the player of
 // g_CarriedBall, 2: any player of another team).
 struct PathNode {
-	BYTE      pad_0x00[0x90]; // volume tested with someVecsDirectionCheck
+	BYTE      pad_0x00[0x90]; // volume tested with IsInVolume
 	D3DVECTOR position;       // 0x90
 	UINT      kind;           // 0x9C, 0: goal, 1: also presses button 1, 2: end, 3: presses button 2
 	BYTE      pad_0xA0[0xAC - 0xA0];
@@ -116,7 +116,7 @@ struct Route {
 #include "../Actor/TeleporterMember.hpp"
 
 int  FlagsTaken();
-extern UINT someControllerMapping[8];
+extern UINT g_padIndices[8];
 int  xyToAngle(float x, float y);
 UINT Random();
 
@@ -125,8 +125,8 @@ struct ScreenQuadVertex {
 	float y;
 	DWORD colour;
 	float unused_0x0C;
-	float u_MAYBE;  // 0x10
-	float v_MAYBE;  // 0x14
+	float u;        // 0x10
+	float v;        // 0x14
 };
 
 #endif

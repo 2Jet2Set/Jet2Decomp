@@ -7,9 +7,9 @@
 typedef struct {
 	Sint32 stmId;
 	char name[0x28];
-	Sint32 openMode_MAYBE;
-	Sint32 rangeOfst_MAYBE;
-	Sint32 rangeSct_MAYBE;
+	Sint32 dir;
+	Sint32 ofst;
+	Sint32 nsct;
 	Sint32 stmStat;
 	Sint32 rdSct;
 } LSC_ENT;
@@ -32,7 +32,7 @@ typedef struct {
 	void *stm;
 	Sint32 nsct;
 	Sint32 unused_0x30;
-	Sint32 lpCnt_MAYBE;
+	Sint32 unused_0x34;
 	LSC_ENT ent[16];
 } LSC;
 

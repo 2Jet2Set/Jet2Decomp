@@ -8,25 +8,25 @@ window of the mission manager (the actions 0x115E-0x1162).
 #include "../Menu/CClearScreen.hpp"   // CClearScreen, CMissionOverlay
 #include "../Menu/CMissionMenu.hpp"   // CMissionMenu
 #include "../Hud/PopupSprite.hpp"   // CPopupSprite, CPlayerSprite
-#include "../Menu/CEntryPictures.hpp"   // CEntryPictures
+#include "../Menu/CItemPicture.hpp"   // CItemPicture
 #include "../Hud/CFlagMarker.hpp"   // CFlagMarker
 #include "../Hud/TrickName.hpp"   // CTrickName
-#include "../Hud/DigitCounter.hpp"   // CDigitCounter
-#include "../Hud/NumberCounter.hpp"   // CNumberCounter
+#include "../Hud/TrickCounter.hpp"   // CTrickCounter
+#include "../Hud/SoulNumber.hpp"   // CSoulNumber
 #include "../Stage/CFlyingModel.hpp"   // CFlyingModel
 #include "../Hud/CNumberPair.hpp"   // CNumberPair
 #include "../Hud/TargetSprite.hpp"   // CTargetSprite
-#include "../Hud/CTickGauge.hpp"   // CTickGauge
-#include "../Hud/CSlotGlyphs_MAYBE.hpp"   // CSlotGlyphs_MAYBE
-#include "../Hud/CSummaryGlyphs_MAYBE.hpp"   // CSummaryGlyphs_MAYBE
+#include "../Hud/CStaminaGauge.hpp"   // CStaminaGauge
+#include "../Hud/CRacePlace.hpp"   // CRacePlace
+#include "../Hud/CLapCounter.hpp"   // CLapCounter
 #include "../Hud/CScoreCounter.hpp"   // CScoreCounter
-#include "../Hud/FillBar.hpp"   // CFillBar
+#include "../Hud/SpeedGauge.hpp"   // CSpeedGauge
 #include "../Hud/CCanCounter.hpp"   // CCanCounter
 #include "Countdown.hpp"   // CCountdown
 #include "MissionWindowInterface.hpp"   // SetWindowEffectPart
 
 
-#include "../Hud/CCounterWindow.hpp"
+#include "../Hud/CComboScore.hpp"
 #include "../Stage/CPointRegistry.hpp"
 #include "../Effect/LightStack.hpp"
 
@@ -80,25 +80,25 @@ CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
     this->m_dwZSort = 0x15;
     this->partFlags = 0;
     this->playerSpriteFlags = 0;
-    this->spareWord_MAYBE = 0;
+    this->unused_0x16B4 = 0;
     this->windowFlags = 0;
     this->menuEntry = 0;
-    this->lastClearType_MAYBE = -1;
+    this->lastClearType = -1;
     this->shownKind = -1;
     this->effectEntry = -1;
     this->modelCount = 0;
-    this->spareWordA_MAYBE = 0;
-    this->spareWordB_MAYBE = 0;
+    this->unused_0x16F8 = 0;
+    this->unused_0x16FC = 0;
     for (int i = 0; i < 24; i++) this->parts[i] = eACTID_NOTINDEXED;
     for (int i = 0; i < 16; i++) {
         this->sprites[i].id = eACTID_NOTINDEXED;
         this->sprites[i].param = -1;
     }
-    this->controller = g_activeController_MAYBE;
+    this->controller = g_activeController;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
     // The mission-bin word at 0x1C selects independent controller slots.
     if (mission != NULL && ((CMission *)mission)->layout->multipleControllers == 1) {
-        CActBase * players = g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xB);
+        CActBase * players = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
         if (players != NULL) {
             for (int i = 0; i < 32; i++) {
                 if (((CPlayerSlots *)players)->arr[i].cameraActID == this->cameraId) {
@@ -127,7 +127,7 @@ CMissionWindow::~CMissionWindow() {
 // Drains the models queued by AddModel, drawing layer zero.
 void CMissionWindow::DrawListDefault(unsigned phase) {
     g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
-    LightSettings light = *g_lightStack.ptrIntoArray1;
+    LightSettings light = *g_lightStack.currentPart;
     light.lightDirection1.x = 0.0f;
     light.lightDirection1.y = 0.0f;
     light.lightDirection1.z = 1.0f;
@@ -162,7 +162,7 @@ void CMissionWindow::ForgetPart(int index) {
 // Address: 0x001077D0
 // Status: matching
 // Makes the part of the given kind when its flag is set in the word at 0x16AC: 0 the CTrickName (the old
-// one is deleted first), 1 the counter CDigitCounter, 2 the CCounterWindow, 3 the CNumberCounter, which is
+// one is deleted first), 1 the counter CTrickCounter, 2 the CComboScore, 3 the CSoulNumber, which is
 // made as a child of the manager 0x1163 (the old one is deleted first). The cases are laid out
 // in the order 1, 3, 0, 2.
 void CMissionWindow::MakeFlaggedPart(UINT kind) {
@@ -170,7 +170,7 @@ void CMissionWindow::MakeFlaggedPart(UINT kind) {
 	case 1:
 		if ((this->partFlags & 0x20000000) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
 			this->parts[21] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART21_MIN, eACTID_MISSIONWINDOWPART21_MAX);
-			new CDigitCounter(this, this->parts[21], (eACTFLAG)0x100, 1, this->m_ActID);
+			new CTrickCounter(this, this->parts[21], (eACTFLAG)0x100, 1, this->m_ActID);
 		}
 		break;
 	case 3:
@@ -183,7 +183,7 @@ void CMissionWindow::MakeFlaggedPart(UINT kind) {
 				}
 			}
 			this->parts[23] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART23_MIN, eACTID_MISSIONWINDOWPART23_MAX);
-			new CNumberCounter(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), this->parts[23], (eACTFLAG)0x100, 3, this->m_ActID);
+			new CSoulNumber(g_lpActMan->GetAction(eACTID_MISSIONOVERLAY), this->parts[23], (eACTFLAG)0x100, 3, this->m_ActID);
 		}
 		break;
 	case 0:
@@ -202,7 +202,7 @@ void CMissionWindow::MakeFlaggedPart(UINT kind) {
 	case 2:
 		if ((this->partFlags & 0x100) != 0 && g_lpActMan->GetAction(this->parts[22]) == NULL) {
 			this->parts[22] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART22_MIN, eACTID_MISSIONWINDOWPART22_MAX);
-			new CCounterWindow(this, this->parts[22], (eACTFLAG)0x100, 2, this->m_ActID);
+			new CComboScore(this, this->parts[22], (eACTFLAG)0x100, 2, this->m_ActID);
 		}
 		break;
 	}
@@ -381,10 +381,10 @@ void CMissionWindow::StartCanAnimation() {
 
 // Address: 0x00107E60
 // Status: matching
-void CMissionWindow::UseCanPowerUp_overlay_MAYBE(int count) {
+void CMissionWindow::StartCanPowerUp(int count) {
 	CCanCounter * part = (CCanCounter *)g_lpActMan->GetAction(this->parts[4]);
 	if (part != NULL) {
-		part->UseCanPowerUp_overlaychild_MAYBE(count);
+		part->AddCans(count);
 	}
 }
 
@@ -421,7 +421,7 @@ void CMissionWindow::AddModel(Progress * model, float * matrix, int layer, float
 // Address: 0x00107FC0
 // Status: matching
 void CMissionWindow::FadePictures(int direction) {
-	CEntryPictures * part = (CEntryPictures *)g_lpActMan->GetAction(this->parts[3]);
+	CItemPicture * part = (CItemPicture *)g_lpActMan->GetAction(this->parts[3]);
 	if (part != NULL) {
 		part->StartPictureFade(direction);
 	}
@@ -430,7 +430,7 @@ void CMissionWindow::FadePictures(int direction) {
 // Address: 0x00107FE0
 // Status: matching
 BOOL CMissionWindow::IsPictureFadeDone() {
-	CEntryPictures * part = (CEntryPictures *)g_lpActMan->GetAction(this->parts[3]);
+	CItemPicture * part = (CItemPicture *)g_lpActMan->GetAction(this->parts[3]);
 	if (part != NULL) {
 		return part->IsFadeIdle();
 	}
@@ -460,7 +460,7 @@ void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled)
 	}
 }
 
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 
 // The inline copy of CloseHudPart (the window, the index of the part, how it closes).
 
@@ -531,7 +531,7 @@ void CMissionWindow::SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int 
 // Makes the counter part of the given kind (the old one is deleted first): 0 the CCountdown with the value
 // count, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 an
 // CEffectModel of the type 0x2C, only while the flag 0x10000 of the word at 0x16AC is set.
-void CMissionWindow::MakeCounter(int kind, int count, int total, int extra_MAYBE) {
+void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {
 	case 0:
 		SetDeletePart(&this->parts[17]);
@@ -584,28 +584,28 @@ int CMissionWindow::GetPlayerWord(int selector) {
 			case 6:
 				return player->score;
 			case 7:
-				return player->m_dwSomeOnscreenTimerTimestamp_MAYBE;
+				return player->finishTime;
 			case 8:
 				return player->rank;
 			case 9:
 				return player->lap + 1;
 			case 10:
-				return this->counterValue_MAYBE;
+				return this->comboCount;
 			case 11:
-				return this->numberValue_MAYBE;
+				return this->numberValue;
 			case 12:
 				if (player->heldItem == -1 && player->cans >= 10) {
 					return 0;
 				}
 				return player->heldItem;
 			case 13:
-				return this->counterValue0_MAYBE;
+				return this->trickScore;
 			case 14:
-				return this->counterValue1_MAYBE;
+				return this->multiplier;
 			case 15:
-				return this->counterValue2_MAYBE;
+				return this->comboScore;
 			case 16:
-				return someCharIdMapping[player->charID];
+				return g_playerCharIds[player->charID];
 			}
 		}
 	}
@@ -643,7 +643,7 @@ void CMissionWindow::SetPlayerWord(UINT field, int val) {
 				player->score = val;
 				return;
 			case 7:
-				player->m_dwSomeOnscreenTimerTimestamp_MAYBE = val;
+				player->finishTime = val;
 				return;
 			case 8:
 				player->rank = val;
@@ -652,10 +652,10 @@ void CMissionWindow::SetPlayerWord(UINT field, int val) {
 				player->lap = val - 1;
 				return;
 			case 10:
-				player->lockOnTimer_MAYBE = val;
+				player->windowCounter = val;
 				return;
 			case 11:
-				player->lockOnHoldFrames_MAYBE = val;
+				player->windowNumber = val;
 				return;
 			case 12:
 				player->heldItem = val;
@@ -670,7 +670,7 @@ void CMissionWindow::SetPlayerWord(UINT field, int val) {
 // Makes a window (the ids 0x115E-0x1162) for the parent, which is also the camera object of the
 // window (its id is stored at 0x16B8), and returns the id of the window.
 eACTID MakeWindow(CActBase * parent) {
-	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOW_MAYBE_MIN, eACTID_MISSIONWINDOW_MAYBE_MAX);
+	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOW_MIN, eACTID_MISSIONWINDOW_MAX);
 	new CMissionWindow(parent, id, eACTFLAG_NONE, parent->m_ActID);
 	return id;
 }

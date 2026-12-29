@@ -8,16 +8,16 @@ the left until it has left it, then starts again.
 
 // Address: 0x000F97D0
 // Status: matching
-// frame_MAYBE is stored last; stored earlier VC7 defers the store of the argument at 0x4C past the vtable.
-CMarquee::CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float gap_MAYBE, float y, float speed, char * text)
+// unused_0x70 is stored last; stored earlier VC7 defers the store of the argument at 0x4C past the vtable.
+CMarquee::CMarquee(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text)
 	: CActBase(lpParent, ActID, ActFlag) {
-	this->gap_MAYBE = gap_MAYBE;
+	this->unusedX = unusedX;
 	this->y = y;
-	this->link_MAYBE = NULL;
+	this->unused_0x50 = NULL;
 	this->state = 0;
 	this->speed = speed;
 	this->text = text;
-	this->frame_MAYBE = 0;
+	this->unused_0x70 = 0;
 }
 
 // Address: 0x000F9820

@@ -23,9 +23,9 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 	this->state = 0;
 	this->tagSize = 0;
 	this->cursor = 0;
-	this->pageOffset_MAYBE = 0;
+	this->pageOffset = 0;
 	this->mainCursor = 0;
-	this->lastCursor_MAYBE = 0;
+	this->lastCursor = 0;
 	this->editorRestored = 0;
 	menu->alpha = 1.0f;
 	for (int i = 0; i < 4; i++) {
@@ -44,9 +44,9 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 		menu->StepEditor();
 		menu->ResetLayer();
 		menu->screen = 0x11;
-		menu->rangeX_MAYBE = g_sceneRanges[this->tagSize].x;
-		menu->rangeY_MAYBE = g_sceneRanges[this->tagSize].y;
-		menu->rangeSize_MAYBE = g_sceneRanges[this->tagSize].size;
+		menu->sceneX = g_scenePositions[this->tagSize].x;
+		menu->sceneY = g_scenePositions[this->tagSize].y;
+		menu->sceneDepth = g_scenePositions[this->tagSize].size;
 		menu->LoadTag(menu->tagCustom, menu->tagIndex);
 	}
 }
@@ -57,17 +57,17 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 // selected tags into the menu and lets it set itself up again.
 CGraffitiTagSelect::~CGraffitiTagSelect() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	if (menu->keyA != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(menu->keyA);
+	if (menu->canvasKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(menu->canvasKey);
 	}
-	if (menu->keyB != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(menu->keyB);
+	if (menu->renderKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(menu->renderKey);
 	}
-	if (menu->keyC != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(menu->keyC);
+	if (menu->brushKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(menu->brushKey);
 	}
-	if (menu->keyD != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(menu->keyD);
+	if (menu->pickerKey != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(menu->pickerKey);
 	}
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 5; j++) {
@@ -123,7 +123,7 @@ void CGraffitiTagSelect::Exec0Default() {
 	int result;
 	int choice;
 
-	menu->cursorPulse2_MAYBE = 0xFF;
+	menu->cursorPulse2 = 0xFF;
 	if (menu->cursorPulseFalling == 0) {
 		menu->cursorPulse++;
 		if (menu->cursorPulse >= 0xFF) {
@@ -163,7 +163,7 @@ void CGraffitiTagSelect::Exec0Default() {
 		break;
 	}
 	if (menu->screen != 3 || menu->zoomAnimation == 0) {
-		menu->rangeSize_MAYBE = g_sceneRanges[menu->sizeIndex * 5 + this->tagSize].size;
+		menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
 	}
 	this->partCount = 0;
 	for (int row = 0; row < 3; row++) {
@@ -188,13 +188,13 @@ void CGraffitiTagSelect::Exec0Default() {
 			return;
 		}
 		if (result == -1) {
-			this->state = this->previousState_MAYBE;
+			this->state = this->previousState;
 		}
 		return;
 	case 1:
 		switch (menu->phase) {
 		case 1:
-			if (getSomeUnknownAllocated_0x6Field()) {
+			if (IsFadeOver()) {
 				menu->phase = 4;
 				menu->cameraFrame = 0.0f;
 				menu->skipCamera = 0;
@@ -208,7 +208,7 @@ void CGraffitiTagSelect::Exec0Default() {
 				menu->cameraFrame = 299.0f;
 				return;
 			}
-			if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+			if (menu->cameraFrame > 30.0f && menu->padState == 0 && (g_activeControllerInput.pressedButtonMask & 5)) {
 				menu->cameraFrame = 298.0f;
 				menu->skipCamera = 1;
 				menu->PlayMenuSound(0);
@@ -244,22 +244,22 @@ void CGraffitiTagSelect::Exec0Default() {
 			page = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 			this->state = 2;
 			page->scroll = -482.0f;
-			this->pageOffset_MAYBE = 0;
+			this->pageOffset = 0;
 			this->cursor = 0;
 			menu->variant = this->tagSize;
 			menu->mode = 0;
 			menu->StepEditor();
 			menu->ResetLayer();
 			menu->screen = 0x11;
-			menu->rangeX_MAYBE = g_sceneRanges[this->tagSize].x;
-			menu->rangeY_MAYBE = g_sceneRanges[this->tagSize].y;
-			menu->rangeSize_MAYBE = g_sceneRanges[this->tagSize].size;
+			menu->sceneX = g_scenePositions[this->tagSize].x;
+			menu->sceneY = g_scenePositions[this->tagSize].y;
+			menu->sceneDepth = g_scenePositions[this->tagSize].size;
 			SetFadeEndColour(0xFF000000, 0.05f);
 			this->state = 5;
 			break;
 		case 6:
-			if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+			if (!(g_activeControllerInput.pressedButtonMask & 5)) {
+				if (g_activeControllerInput.pressedButtonMask & 0xA) {
 					menu->PlayMenuSound(2);
 					LD_LAUNCH_DASHBOARD launch;
 					launch.dwReason = 2;
@@ -273,21 +273,21 @@ void CGraffitiTagSelect::Exec0Default() {
 			menu->PlayMenuSound(0);
 			menu->phase = 0;
 			this->ShowList();
-			this->pageOffset_MAYBE = 0;
+			this->pageOffset = 0;
 			this->cursor = 0;
 			menu->variant = this->tagSize;
 			menu->mode = 0;
 			menu->StepEditor();
 			menu->ResetLayer();
 			menu->screen = 0x11;
-			menu->rangeX_MAYBE = g_sceneRanges[this->tagSize].x;
-			menu->rangeY_MAYBE = g_sceneRanges[this->tagSize].y;
-			menu->rangeSize_MAYBE = g_sceneRanges[this->tagSize].size;
+			menu->sceneX = g_scenePositions[this->tagSize].x;
+			menu->sceneY = g_scenePositions[this->tagSize].y;
+			menu->sceneDepth = g_scenePositions[this->tagSize].size;
 			SetFadeEndColour(0xFF000000, 0.05f);
 			this->state = 5;
 			break;
 		case 2:
-			if (getSomeUnknownAllocated_0x6Field()) {
+			if (IsFadeOver()) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
 			}
@@ -295,7 +295,7 @@ void CGraffitiTagSelect::Exec0Default() {
 		}
 		return;
 	case 5:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			this->state = 2;
 			SetFadeEndColour(0, 1.0f / 60.0f);
 		}
@@ -313,7 +313,7 @@ void CGraffitiTagSelect::Exec0Default() {
 			menu->modelShown[0x53] = 1;
 			menu->modelShown[0x7F] = 1;
 			menu->modelShown[0x3D] = 1;
-			menu->rangeSize_MAYBE = g_partsRangeSizes[this->tagSize];
+			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
 		case 2:
 			if (menu->padState == 0) {
@@ -328,7 +328,7 @@ void CGraffitiTagSelect::Exec0Default() {
 			this->ReadEntryInput();
 		}
 		this->MarkChoosableEntries();
-		if (menu->phase == 1 && getSomeUnknownAllocated_0x6Field()) {
+		if (menu->phase == 1 && IsFadeOver()) {
 			menu->phase = 0;
 			SetFadeEndColour(0, 1.0f / 60.0f);
 		}
@@ -343,7 +343,7 @@ void CGraffitiTagSelect::Exec0Default() {
 			menu->tagType = 5;
 			switch (menu->boardState) {
 			case -1:
-				if (getSomeUnknownAllocated_0x6Field()) {
+				if (IsFadeOver()) {
 					menu->StartScan(8);
 					menu->boardState = 13;
 				}
@@ -360,7 +360,7 @@ void CGraffitiTagSelect::Exec0Default() {
 				}
 				break;
 			case 2:
-				if (getSomeUnknownAllocated_0x6Field() && this->editorRestored != 0) {
+				if (IsFadeOver() && this->editorRestored != 0) {
 					SetFadeEndColour(0, 1.0f / 60.0f);
 					menu->boardState = 0;
 					page = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
@@ -436,7 +436,7 @@ void CGraffitiTagSelect::Exec0Default() {
 			case 7:
 			case 8:
 			case 9:
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+				if (g_activeControllerInput.pressedButtonMask & 5) {
 					menu->PlayMenuSound(0);
 					menu->boardState = 3;
 				}
@@ -472,18 +472,18 @@ void CGraffitiTagSelect::Exec0Default() {
 				if (menu->padState != 0) {
 					goto screen;
 				}
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+				if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 					menu->pageBoxEntry = 0;
 					menu->PlayMenuSound(3);
 				}
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+				if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 					menu->pageBoxEntry = 1;
 					menu->PlayMenuSound(3);
 				}
 				if (menu->pageBoxEntry < 0 || menu->pageBoxEntry > 1) {
 					menu->pageBoxEntry = 1;
 				}
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+				if (g_activeControllerInput.pressedButtonMask & 5) {
 					if (menu->pageBoxEntry == 0) {
 						choice = 1;
 						menu->PlayMenuSound(0);
@@ -492,7 +492,7 @@ void CGraffitiTagSelect::Exec0Default() {
 						menu->PlayMenuSound(2);
 					}
 				}
-				if (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA) {
+				if (g_activeControllerInput.pressedButtonMask & 0xA) {
 					menu->PlayMenuSound(2);
 					menu->boardState = this->pickedSize == -1 ? 0 : 11;
 					menu->tags[0].selected[this->pickedSize] = this->previousTag;
@@ -535,7 +535,7 @@ void CGraffitiTagSelect::Exec0Default() {
 				menu->modelShown[0x7D] = 1;
 			}
 			menu->modelShown[0x3D] = 1;
-			menu->rangeSize_MAYBE = g_partsRangeSizes[this->tagSize];
+			menu->sceneDepth = g_partsSceneDepths[this->tagSize];
 			break;
 		case 2:
 			menu->modelShown[0x11] = 1;
@@ -546,7 +546,7 @@ void CGraffitiTagSelect::Exec0Default() {
 			menu->StepEditor();
 			if (menu->mode != 4 && menu->screen != 6 && menu->screen != 8 &&
 			    (menu->screen != 3 || menu->zoomAnimation == 0) &&
-			    (g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
+			    (g_activeControllerInput.pressedButtonMask & 0xA)) {
 				this->ShowList();
 				menu->PlayMenuSound(2);
 				return;
@@ -575,7 +575,7 @@ screen:
 			return;
 		}
 		if (menu->boardState == -1) {
-			if (!getSomeUnknownAllocated_0x6Field()) {
+			if (!IsFadeOver()) {
 				return;
 			}
 			SetFadeEndColour(0, 1.0f / 60.0f);
@@ -605,7 +605,7 @@ screen:
 			menu->modelShown[0x24] = 1;
 			menu->modelShown[0x23] = 1;
 			menu->modelShown[0x1E] = 1;
-			if (getSomeUnknownAllocated_0x6Field()) {
+			if (IsFadeOver()) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
 			}
@@ -722,22 +722,22 @@ screen:
 		menu->frame[0x3C] = (float)menu->sizeIndex;
 		if (menu->zoomAnimation != 0) {
 			if (menu->zoomAnimation == 1) {
-				menu->rangeSize_MAYBE -= 16.0f;
-				if (menu->rangeSize_MAYBE <= g_sceneRanges[menu->sizeIndex * 5 + this->tagSize].size) {
-					menu->rangeSize_MAYBE = g_sceneRanges[menu->sizeIndex * 5 + this->tagSize].size;
+				menu->sceneDepth -= 16.0f;
+				if (menu->sceneDepth <= g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size) {
+					menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
 					menu->zoomAnimation = 0;
 				}
 			} else if (menu->zoomAnimation == 2) {
-				menu->rangeSize_MAYBE += 16.0f;
-				if (menu->rangeSize_MAYBE >= g_sceneRanges[menu->sizeIndex * 5 + this->tagSize].size) {
-					menu->rangeSize_MAYBE = g_sceneRanges[menu->sizeIndex * 5 + this->tagSize].size;
+				menu->sceneDepth += 16.0f;
+				if (menu->sceneDepth >= g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size) {
+					menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
 					menu->zoomAnimation = 0;
 				}
 			}
 			return;
 		}
 		if (menu->padState == 0) {
-			if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) && menu->sizeIndex > 0) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x4000) && menu->sizeIndex > 0) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 2;
 				menu->scrollX *= 0.5f;
@@ -748,7 +748,7 @@ screen:
 				menu->lastBrushX *= 0.5f;
 				menu->lastBrushY *= 0.5f;
 			}
-			if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) && menu->sizeIndex < 2) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x8000) && menu->sizeIndex < 2) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 1;
 				menu->brushX += menu->brushX;
@@ -772,11 +772,11 @@ screen:
 		if (menu->scrollY < 0.0f) {
 			menu->scrollY = 0.0f;
 		}
-		menu->rangeX_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].x;
-		menu->rangeY_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].y;
-		menu->rangeSize_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].size;
+		menu->sceneX = g_scenePositions[this->tagSize + menu->sizeIndex * 5].x;
+		menu->sceneY = g_scenePositions[this->tagSize + menu->sizeIndex * 5].y;
+		menu->sceneDepth = g_scenePositions[this->tagSize + menu->sizeIndex * 5].size;
 		menu->zoomAnimation = 0;
-		if (menu->padState != 0 || !(g_activeControllerInput_MAYBE.pressedButtonMask & 5)) {
+		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & 5)) {
 			return;
 		}
 		menu->PlayMenuSound(0);
@@ -804,17 +804,17 @@ void CGraffitiTagSelect::ReadEntryInput() {
 			last = 0;
 		}
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		menu->holdLeft++;
 	} else {
 		menu->holdLeft = 0;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		menu->holdRight++;
 	} else {
 		menu->holdRight = 0;
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x4000) || menu->holdLeft > 0x19) {
 		menu->PlayMenuSound(3);
 		if (menu->holdLeft > 0x19) {
 			menu->holdLeft = 0x14;
@@ -823,7 +823,7 @@ void CGraffitiTagSelect::ReadEntryInput() {
 			this->cursor = last;
 		}
 	}
-	if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
+	if ((g_activeControllerInput.pressedButtonMask & 0x8000) || menu->holdRight > 0x19) {
 		menu->PlayMenuSound(3);
 		if (menu->holdRight > 0x19) {
 			menu->holdRight = 0x14;
@@ -835,8 +835,8 @@ void CGraffitiTagSelect::ReadEntryInput() {
 	if (this->cursor > last) {
 		this->cursor = 0;
 	}
-	if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 0x0A)) {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x05) {
+	if (!(g_activeControllerInput.pressedButtonMask & 0x0A)) {
+	if (g_activeControllerInput.pressedButtonMask & 0x05) {
 		menu->PlayMenuSound(0);
 		WORD base = 0;
 		if (menu->mode == 3) {
@@ -861,12 +861,12 @@ void CGraffitiTagSelect::ReadEntryInput() {
 		menu->phase = 0;
 		switch (entry) {
 		case 3:
-			menu->rangeX_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].x;
-			menu->rangeY_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].y;
-			menu->rangeSize_MAYBE = g_sceneRanges[this->tagSize + menu->sizeIndex * 5].size;
+			menu->sceneX = g_scenePositions[this->tagSize + menu->sizeIndex * 5].x;
+			menu->sceneY = g_scenePositions[this->tagSize + menu->sizeIndex * 5].y;
+			menu->sceneDepth = g_scenePositions[this->tagSize + menu->sizeIndex * 5].size;
 			break;
 		case 6:
-			menu->thirdBoxEntry_MAYBE = 0;
+			menu->thirdBoxEntry = 0;
 			menu->pageBoxEntry = 1;
 			break;
 		case 7:
@@ -1124,7 +1124,7 @@ void CGraffitiTagSelect::DrawSceneWithHint() {
 // Address: 0x00258FA0
 static UINT  g_pulseRising = 0;   // direction of the pulse of g_pulseAlpha
 // Address: 0x00258FA4
-static float g_cursorMotionFrame_MAYBE = 0.0f;   // the frame of the motion of the wall
+static float g_cursorMotionFrame = 0.0f;         // the frame of the motion of the wall
 
 // The middle of the brush, which is 80 by 96
 inline float brushCentreX(CGraffitiMenu * menu) {
@@ -1145,7 +1145,7 @@ inline float brushCentreY(CGraffitiMenu * menu) {
 // `|| i == 0x14` (always false when the first fails, so jump threading removes it) gives the call block a
 // second predecessor and keeps the load before the branch, as in the original. The z argument of case 0x54
 // is a local so that the doubling of f is scheduled after the push of y. The motion frame (+0x8c) matches
-// with g_cursorMotionFrame_MAYBE as a file-local static.
+// with g_cursorMotionFrame as a file-local static.
 // Draws the scene of the menu: the pulse of the highlighted model and the frame of the wall motion
 // advance; the camera looks at the selected box; the 12 wall models are drawn, then the 128 models by
 // kind (the page models with their own transform, the lit models 0x13 to 0x15, the model 0x30, the
@@ -1167,9 +1167,9 @@ void CGraffitiTagSelect::DrawScene() {
 	}
 	Motion * motion = menu->motionDat[1];
 	if (motion != NULL) {
-		g_cursorMotionFrame_MAYBE += 1.0f;
-		if (g_cursorMotionFrame_MAYBE >= (float)motion->frames) {
-			g_cursorMotionFrame_MAYBE = 0.0f;
+		g_cursorMotionFrame += 1.0f;
+		if (g_cursorMotionFrame >= (float)motion->frames) {
+			g_cursorMotionFrame = 0.0f;
 		}
 	}
 	if (g_pMGameGLInterface->return0() >= 0) {
@@ -1225,16 +1225,16 @@ void CGraffitiTagSelect::DrawScene() {
 				PushMatrix();
 				menu->wallProgress[i]->entryList->SetTextureTransformKind(0, 0);
 				if (i == 0 || i == 1) {
-					TranslateZ(menu->rangeSize_MAYBE);
+					TranslateZ(menu->sceneDepth);
 					menu->wallProgress[i]->flags &= ~1;
 					menu->wallProgress[i]->flags |= 1;
 					menu->wallProgress[i]->drawMode = 0;
 					menu->wallProgress[i]->Draw(0, 0);
 				} else {
 					g_pMGameGLInterface->SetAddressMode(0, 0);
-					keys[1] = menu->keyB;
+					keys[1] = menu->renderKey;
 					menu->wallProgress[i]->partTextures = keys;
-					TranslateZ(menu->rangeSize_MAYBE);
+					TranslateZ(menu->sceneDepth);
 					menu->wallProgress[i]->flags &= ~1;
 					menu->wallProgress[i]->drawMode = 0;
 					menu->wallProgress[i]->Draw(0, 0);
@@ -1263,7 +1263,7 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0x14:
 			case 0x15: {
 				PushIdentityMatrix();
-				SetTranslateTransformed(menu->cursorX - x, menu->cursorY - y, menu->rangeSize_MAYBE);
+				SetTranslateTransformed(menu->cursorX - x, menu->cursorY - y, menu->sceneDepth);
 				LightSettings light;
 				g_lightStack.CopyDefaultPart(&light);
 				light.fogEnable = FALSE;
@@ -1286,7 +1286,7 @@ void CGraffitiTagSelect::DrawScene() {
 						menu->PlayMenuSound(7);
 					}
 					if (menu->still >= 0x4B0 && menu->sprayDelay == 0) {
-						menu->models[0x14]->Draw(menu->motionDat[1], g_cursorMotionFrame_MAYBE);
+						menu->models[0x14]->Draw(menu->motionDat[1], g_cursorMotionFrame);
 						if (menu->still >= 0x4EC) {
 							menu->still = 0;
 						}
@@ -1449,7 +1449,7 @@ void CGraffitiTagSelect::DrawScene() {
 		}
 		if (menu->selectionModel >= 0x58 && menu->selectionModel <= 0x5C) {
 			PushMatrix();
-			TranslateZ(menu->rangeSize_MAYBE);
+			TranslateZ(menu->sceneDepth);
 			menu->models[menu->selectionModel]->drawMode = 0;
 			menu->models[menu->selectionModel]->flags &= ~1;
 			menu->models[menu->selectionModel]->SetPartColour((g_pulseAlpha | 0xFFFFFF00) << 16);
@@ -1691,7 +1691,7 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 // The rectangle is declared at function scope: as a block-scope local VC7 hoists the read of the variant above
 // its zero stores and keeps it for the height, where the original stores the zeros first (a zero register for
 // the whole function) and reads the variant again.
-// Draws the lit parts of the menu into the picture of the texture keyB: sets the blending and lighting, the
+// Draws the lit parts of the menu into the picture of the texture renderKey: sets the blending and lighting, the
 // viewport of the size of the variant, draws the parts and, in the state 0, the frame around them.
 void CGraffitiTagSelect::RenderLitParts() {
 	D3DRECT rect;
@@ -1704,7 +1704,7 @@ void CGraffitiTagSelect::RenderLitParts() {
 		g_lighting = 1;
 		g_pMGameGLInterface->setLighting(TRUE);
 	}
-	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->keyB)) >= 0) {
+	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
 		rect.x2 = (int)g_pictureFrames[menu->variant].width;
@@ -1751,7 +1751,7 @@ void CGraffitiTagSelect::RenderUnlitParts() {
 		g_lighting = 0;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->keyB)) >= 0) {
+	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
 		rect.x2 = (int)g_pictureFrames[menu->variant].width;
@@ -1799,11 +1799,11 @@ extern int g_mainEntryScreens[8];
 
 extern DWORD g_partsEntryScreens[10];
 
-extern SceneRange g_sceneRanges[15];
+extern ScenePosition g_scenePositions[15];
 
 extern BYTE g_cameraFollowsBrush[3][5];
 
-extern float g_partsRangeSizes[5];
+extern float g_partsSceneDepths[5];
 
 extern BYTE g_screenHasText[20];
 
@@ -1833,7 +1833,7 @@ DWORD g_partsEntryScreens[10] = {
 };
 
 // Address: 0x00227768
-SceneRange g_sceneRanges[15] = {
+ScenePosition g_scenePositions[15] = {
 	{ 0.0f, 0.0f, 256.0f },
 	{ 0.0f, 0.0f, 256.0f },
 	{ 0.0f, 0.0f, 256.0f },
@@ -1855,7 +1855,7 @@ SceneRange g_sceneRanges[15] = {
 BYTE g_cameraFollowsBrush[3][5] = { { 0, 0, 0, 0, 1 }, { 1, 1, 1, 1, 1 }, { 1, 1, 1, 1, 1 } };
 
 // Address: 0x0022782C
-float g_partsRangeSizes[5] = { 256.0f, 256.0f, 256.0f, 256.0f, 384.0f };
+float g_partsSceneDepths[5] = { 256.0f, 256.0f, 256.0f, 256.0f, 384.0f };
 
 // Address: 0x00227840
 BYTE g_screenHasText[20] = { 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0 };

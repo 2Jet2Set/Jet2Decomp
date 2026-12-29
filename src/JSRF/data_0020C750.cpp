@@ -6,9 +6,9 @@ Data only: tables used from several objects, between the data of two others.
 #include "Mission/CTalkRegistry.hpp"
 
 
-extern DWORD g_keyIds_MAYBE[26];
+extern DWORD g_keyIds[26];
 // Address: 0x0020C6E8
-DWORD g_keyIds_MAYBE[26] = {
+DWORD g_keyIds[26] = {
 	0, 1, 2, 3, 4, 5, 6, 7,
 	8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf,
 	0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0x17,

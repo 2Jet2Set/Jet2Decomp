@@ -18,7 +18,7 @@ CGridLabel::CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	CActBase(lpParent, ActID, ActFlag) {
 	this->player = playerIndex;
 	this->cursor = (eACTID)cursorId;
-	this->timer_MAYBE = 0;
+	this->unused_0x44 = 0;
 	this->cellLabel = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 10);
 	this->playerTag = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 12);
 	this->markerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
@@ -37,7 +37,7 @@ CGridLabel::~CGridLabel() {
 // Status: matching
 // Leaves when the versus menu is not in state 2.
 void CGridLabel::Exec0Default() {
-	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (versus->ShownPage() != 2 && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);

@@ -86,10 +86,10 @@ static D3DVECTOR g_heliEnds[2] = {
 // The state functions by state number
 // Address: 0x00217DFC
 HeliState g_heliStates[13] = {
-	&CHeli::State0, &CHeli::State1, &CHeli::State2, &CHeli::State3,
-	&CHeli::State4, &CHeli::State5, &CHeli::State6, &CHeli::State7,
-	&CHeli::State8, &CHeli::State9, &CHeli::State10, &CHeli::State11,
-	&CHeli::WaitToRestart
+	&CHeli::PlaceAtStart, &CHeli::WaitForPlayer, &CHeli::Patrol, &CHeli::FlyToPoint,
+	&CHeli::HoverAtPoint, &CHeli::HoverInPlace, &CHeli::BlowUp, &CHeli::HideAfterBlast,
+	&CHeli::Remove, &CHeli::HoldFire, &CHeli::StartAttack, &CHeli::Shoot,
+	&CHeli::Rearm
 };
 
 // The effects that the throw starts
@@ -128,19 +128,19 @@ int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition) {
 // Address: 0x000E0440
 // Status: matching
 // The model array is stored in the member and read back: that read is the copy of the pointer in ecx and eax.
-CHeli::CHeli(CFlock * owner) {
+CHeli::CHeli(CMissionObject * owner) {
 	HeliFile * file = (HeliFile *)FileGet(eFILETYPE_ENEMY, eENEMY_HELI, 0, 0);
 	this->models = file->models;
 	EnemyModel * * models = this->models;
 	this->animations = file->animations;
 	EnemyModel * model = models[2];
-	model->tagGlowFrom_MAYBE = 300.0f;
-	model->tagGlowTo_MAYBE = 3.0f;
+	model->tagFraction = 300.0f;
+	model->tagOffset = 3.0f;
 	this->state = 0;
 	this->mode = 0;
-	this->restFrame_MAYBE = 0;
-	this->throwFrame_MAYBE = 0;
-	this->vertex = this->models[1]->secondMesh->sphere;
+	this->restFrame = 0;
+	this->fireFrame = 0;
+	this->vertex = this->models[1]->wholeMesh->sphere;
 	this->states = (PointWalkerState *)g_heliStates;
 	this->blend = NewAnimation(this->animations->rest, 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_heliCollider);
@@ -148,37 +148,37 @@ CHeli::CHeli(CFlock * owner) {
 	this->sphereQuery.mask1 = 2;
 	this->sphereQuery.mask2 = 1;
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_heliTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_heliTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->point = -1;
 	}
-	this->modelRange_MAYBE = 0.0f;
-	this->modelSize_MAYBE = 0.0f;
-	this->effectsA[1] = -1;
-	this->effectsA[0] = -1;
-	this->handleB = -1;
-	this->handleA = -1;
-	this->effectsB[1] = -1;
-	this->effectsB[0] = -1;
+	this->tagFraction = 0.0f;
+	this->tagOffset = 0.0f;
+	this->shotEffects[1] = -1;
+	this->shotEffects[0] = -1;
+	this->hitSound = -1;
+	this->gunSound = -1;
+	this->engineSounds[1] = -1;
+	this->engineSounds[0] = -1;
 }
 
 // Address: 0x000E05E0
 // Status: matching
 CHeli::~CHeli() {
-	if (this->owner->IsSoundHandlePlaying(this->handleB)) {
-		this->owner->StopSoundHandle(&this->handleB);
+	if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
+		this->owner->StopSoundHandle(&this->hitSound);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->handleA)) {
-		this->owner->StopSoundHandle(&this->handleA);
+	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
+		this->owner->StopSoundHandle(&this->gunSound);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->effectsB[1])) {
-		this->owner->StopSoundHandle(&this->effectsB[1]);
+	if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
+		this->owner->StopSoundHandle(&this->engineSounds[1]);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->effectsB[0])) {
-		this->owner->StopSoundHandle(&this->effectsB[0]);
+	if (this->owner->IsSoundHandlePlaying(this->engineSounds[0])) {
+		this->owner->StopSoundHandle(&this->engineSounds[0]);
 	}
 	if (this->point != -1) {
 		g_pointRegistry.RemovePoint(this->point);
@@ -215,8 +215,8 @@ void CHeli::Draw(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		g_missionGeometry->DrawTagProgress(this->tag);
-		model->tagGlowFrom_MAYBE = this->modelRange_MAYBE;
-		model->tagGlowTo_MAYBE = this->modelSize_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->SetShaderConstants();
 		model->DrawAt(model);
@@ -242,7 +242,7 @@ void CHeli::Draw(unsigned phase) {
 // (else-if chains, the nested form, &&, a reversed test, a temporary for the
 // new flags) the compiler lays the other fade block first; through the BOOL
 // the || keeps the original cmp 1, je; cmp 2, jne layout.
-void CHeli::DrawEvent_MAYBE(unsigned phase) {
+void CHeli::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
 	}
@@ -261,8 +261,8 @@ void CHeli::DrawEvent_MAYBE(unsigned phase) {
 		} else {
 			return;
 		}
-		model->tagGlowFrom_MAYBE = this->modelRange_MAYBE;
-		model->tagGlowTo_MAYBE = this->modelSize_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(0, 0);
 		this->models[1]->alphaOverride = model->alphaOverride;
@@ -286,13 +286,13 @@ void CHeli::DrawEvent_MAYBE(unsigned phase) {
 }
 
 // The empty state 9: folded into the identical body at 0x00011C90.
-void CHeli::State9() {
+void CHeli::HoldFire() {
 }
 
 // Address: 0x000E0A20
 // Status: matching
 // Puts the object on its first point, still, and lets it turn.
-void CHeli::State0() {
+void CHeli::PlaceAtStart() {
 	this->owner->flags &= ~0x101;
 	this->pointIndex = rint(this->points[0].speed);
 	this->nearest = 0;
@@ -312,10 +312,10 @@ void CHeli::State0() {
 		this->owner->angles.x = 0;
 	}
 	this->turnSpeed = 0;
-	this->neckPitch_MAYBE = 0;
-	this->headRoll_MAYBE = 0;
-	this->headPitch_MAYBE = 0;
-	this->sinceThrow_MAYBE = -1.0f;
+	this->gunPitch = 0;
+	this->gunRoll = 0;
+	this->gunTilt = 0;
+	this->sinceShot = -1.0f;
 	this->modeFrames = 0;
 	this->pointAnimation = NULL;
 	this->animationFrame = 0.0f;
@@ -325,7 +325,7 @@ void CHeli::State0() {
 // Address: 0x000E0B30
 // Status: matching
 // State 3: plays the animation of the point, then puts the object where it ends.
-void CHeli::State3() {
+void CHeli::FlyToPoint() {
 	if (addModOrClamp(this->pointAnimation, &this->animationFrame, 0.5f, TRUE)) {
 		Motion * animation = this->pointAnimation;
 		AnimPose place;
@@ -345,13 +345,13 @@ void CHeli::State3() {
 // Address: 0x000E0BF0
 // Status: matching
 // State 6: the attack lands.
-void CHeli::State6() {
+void CHeli::BlowUp() {
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	RotateCoord(&this->owner->angles.x, 0);
 	SpawnFadingModel(3);
 	PopMatrix();
-	MakeMissionObject(NULL, &this->owner->position, 2);
+	MakeExplosion(NULL, &this->owner->position, 2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x2F, &this->owner->position, NULL);
@@ -365,7 +365,7 @@ void CHeli::State6() {
 // Address: 0x000E0C80
 // Status: matching
 // State 7: waits, then hides the owner.
-void CHeli::State7() {
+void CHeli::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
 		this->state = 8;
@@ -376,9 +376,9 @@ void CHeli::State7() {
 	}
 }
 
-// State 8: deletes the owner. Folded into the identical CHarrier::State7
+// State 8: deletes the owner. Folded into the identical CHarrier::HideAfterBlast
 // (0x000DC160).
-void CHeli::State8() {
+void CHeli::Remove() {
 	CActBase * owner = this->owner;
 	if (owner != NULL) {
 		owner->SetDelete(owner);
@@ -390,10 +390,10 @@ void CHeli::State8() {
 // Address: 0x000E0CC0
 // Status: matching
 // State 10 (mode 1).
-void CHeli::State10() {
-	this->modeFrames = this->record->firstThrowFrames;
+void CHeli::StartAttack() {
+	this->modeFrames = this->record->firstShotFrames;
 	this->mode = 2;
-	this->throwsLeft = this->record->throwCount;
+	this->shotsLeft = this->record->shotCount;
 }
 
 // Address: 0x000E0CF0
@@ -403,7 +403,7 @@ void CHeli::State10() {
 // member on the left: a record local loaded before the call made VC7 swap edi
 // and ebx (the constant 3 and the effect loop offset) at +0x44.
 // State 11 (mode 2): follows the player's range, throws and plays the sounds.
-void CHeli::State11() {
+void CHeli::Shoot() {
 	D3DVECTOR from;
 	D3DVECTOR to;
 	D3DVECTOR offset;
@@ -419,10 +419,10 @@ void CHeli::State11() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (UINT i = 0; i < 2; i++) {
-			if (this->effectsA[i] >= 0) {
-				effects->SetDirection(this->effectsA[i], &from);
+			if (this->shotEffects[i] >= 0) {
+				effects->SetDirection(this->shotEffects[i], &from);
 			} else {
-				this->effectsA[i] = effects->CreateEffect(g_heliEffectIds[i], &from, NULL);
+				this->shotEffects[i] = effects->CreateEffect(g_heliEffectIds[i], &from, NULL);
 			}
 		}
 	}
@@ -433,58 +433,58 @@ void CHeli::State11() {
 			this->modeFrames--;
 			if (this->modeFrames <= 0) {
 				this->owner->flags |= 0x2000000;
-				this->modeFrames = this->record->throwInterval;
-				this->sinceThrow_MAYBE = 0.0f;
-				SpawnThrownObject(NULL, &from, &to, 1);
-				this->throwsLeft--;
-				if (this->throwsLeft == 0) {
+				this->modeFrames = this->record->shotInterval;
+				this->sinceShot = 0.0f;
+				SpawnShot(NULL, &from, &to, 1);
+				this->shotsLeft--;
+				if (this->shotsLeft == 0) {
 					this->mode = 3;
 					this->owner->flags &= ~0x2000000;
-					this->modeFrames = this->record->waitFrames;
+					this->modeFrames = this->record->rearmFrames;
 				}
 			}
 		} else {
 			this->mode = 3;
 			this->owner->flags &= ~0x2000000;
-			this->modeFrames = this->record->waitFrames;
+			this->modeFrames = this->record->rearmFrames;
 		}
 	} else {
 		this->mode = 3;
 		this->owner->flags &= ~0x2000000;
 		this->modeFrames = 0x7FFFFFFF;
 	}
-	if (this->owner->IsSoundHandlePlaying(this->handleA)) {
-		this->owner->PlaySoundAt(this->handleA, &this->owner->position);
+	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
+		this->owner->PlaySoundAt(this->gunSound, &this->owner->position);
 	} else {
-		this->handleA = this->owner->RunCallback(4, &this->owner->position);
+		this->gunSound = this->owner->RunCallback(4, &this->owner->position);
 	}
-	if (this->owner->IsSoundHandlePlaying(this->handleB)) {
-		this->owner->PlaySoundAt(this->handleB, &g_missionPlayer->playerPosition);
+	if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
+		this->owner->PlaySoundAt(this->hitSound, &g_missionPlayer->playerPosition);
 	} else {
-		this->handleB = this->owner->RunCallback(5, &g_missionPlayer->playerPosition);
+		this->hitSound = this->owner->RunCallback(5, &g_missionPlayer->playerPosition);
 	}
 }
 
 // Address: 0x000E0F70
 // Status: matching
 // State 3 of the mode: stops the effects and waits to start again.
-void CHeli::WaitToRestart() {
+void CHeli::Rearm() {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 2; i++) {
-			if (this->effectsA[i] >= 0) {
-				effects->DeleteEffect(this->effectsA[i]);
-				this->effectsA[i] = -1;
+			if (this->shotEffects[i] >= 0) {
+				effects->DeleteEffect(this->shotEffects[i]);
+				this->shotEffects[i] = -1;
 			}
 		}
 	}
 	this->modeFrames--;
 	if (this->modeFrames <= 0) {
 		this->mode = 0;
-		this->sinceThrow_MAYBE = -1.0f;
+		this->sinceShot = -1.0f;
 	}
-	this->owner->StopSoundHandle(&this->handleA);
-	this->owner->StopSoundHandle(&this->handleB);
+	this->owner->StopSoundHandle(&this->gunSound);
+	this->owner->StopSoundHandle(&this->hitSound);
 }
 
 // Address: 0x000E1000
@@ -523,7 +523,7 @@ BOOL CHeli::TurnTowardPoint(int * angles, float distance, float * direction) {
 // Address: 0x000E1110
 // Status: matching
 // Turns the head toward the player (angles at 0x94 and 0x98).
-void CHeli::TurnHeadToPlayer() {
+void CHeli::AimGunAtPlayer() {
 	D3DVECTOR place = { 0.0f, -18.0f, -18.0f };
 	D3DVECTOR direction;
 	PushMatrix();
@@ -537,13 +537,13 @@ void CHeli::TurnHeadToPlayer() {
 	PopMatrix();
 	float ground = FSqrt(direction.x * direction.x + direction.z * direction.z);
 	int angle = ATan(direction.y, ground);
-	this->neckPitch_MAYBE = g_missionGeometry->MoveAngleTowards(this->neckPitch_MAYBE, -angle, 0xB6);
-	if (this->neckPitch_MAYBE > 0x2000) {
+	this->gunPitch = g_missionGeometry->MoveAngleTowards(this->gunPitch, -angle, 0xB6);
+	if (this->gunPitch > 0x2000) {
 		// The original computes -0x2000 - angle and negates it; the local keeps it from folding.
 		int lowered = -0x2000 - ATan(ground, direction.y);
-		this->headPitch_MAYBE = g_missionGeometry->MoveAngleTowards(this->headPitch_MAYBE, -lowered, 0xB6);
+		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, -lowered, 0xB6);
 	} else {
-		this->headPitch_MAYBE = g_missionGeometry->MoveAngleTowards(this->headPitch_MAYBE, 0, 0xB6);
+		this->gunTilt = g_missionGeometry->MoveAngleTowards(this->gunTilt, 0, 0xB6);
 	}
 }
 
@@ -581,7 +581,7 @@ BOOL CHeli::TurnToStartHeading() {
 // Status: matching
 // Makes the machine for a mission object and hands the owner its sound
 // callback.
-void __cdecl MakeHeli(CFlock * owner, MissionRecord * record) {
+void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record) {
 	CHeli * machine = new CHeli(owner);
 	machine->owner = owner;
 	machine->params = &g_heliParams;

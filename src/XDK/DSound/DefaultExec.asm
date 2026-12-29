@@ -2,9 +2,9 @@
 ; scratch memory, loads the code and state it is sent, runs that code at ProcessFrame and sends the six speaker
 ; mix bins to the encode processor's input buffers and the twenty effect sends to the scratch memory.
 
-TimerEnable_MAYBE	equ	$FFFFB0
-TimerReset_MAYBE	equ	$FFFFB1
-TimerLimit_MAYBE	equ	$FFFFB2
+TimerControl	equ	$FFFFB0
+TimerLoad	equ	$FFFFB1
+TimerCompare	equ	$FFFFB2
 TimerCount	equ	$FFFFB3		; counts processor cycles
 Idle	equ	$FFFFC4
 Interrupts	equ	$FFFFC5		; bit 1: a frame starts; bit 7: the DMA reached the end of its list
@@ -63,9 +63,9 @@ Start
 	move    #$0,x0
 	move    x0,x:FrameStart
 	move    x0,x:FrameCycles
-	movep   #$FFFFFF,x:TimerLimit_MAYBE
-	movep   #$1,x:TimerEnable_MAYBE
-	movep   #$1,x:TimerReset_MAYBE
+	movep   #$FFFFFF,x:TimerCompare
+	movep   #$1,x:TimerControl
+	movep   #$1,x:TimerLoad
 FrameLoop
 	movep   #$1,x:Idle
 	jsr     >WaitFrame

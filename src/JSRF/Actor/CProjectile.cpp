@@ -52,7 +52,7 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 	this->aliveFrames = 0;
 	this->model = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0xE);
 	this->shadowModel = (struct PlayerModel *)FileGet(eFILETYPE_MISC, 0, 2, 0);
-	this->modelAnim_MAYBE = (Progress *)FileGet(eFILETYPE_MISC, 0, 3, 0);
+	this->glowModel = (Progress *)FileGet(eFILETYPE_MISC, 0, 3, 0);
 	this->radius = 10.0f;
 	memset(&this->stageQuery, 0, sizeof(this->stageQuery));
 	this->stageQuery.mask = 0xF3FF;
@@ -158,7 +158,7 @@ void CProjectile::DrawListDefault(unsigned phase) {
 			RotateX(this->rotationX);
 			RotateZ(this->rotationZ);
 			this->model->Animate(0, 0);
-			this->modelAnim_MAYBE->DrawAt(this->model);
+			this->glowModel->DrawAt(this->model);
 			break;
 		}
 	}

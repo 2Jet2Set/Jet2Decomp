@@ -102,7 +102,7 @@ int CTextureSlots::getTexIndex(UINT key) {
 // A texture record of the files: the key, then the description, then the data
 struct TextureRecord {
 	UINT        key;
-	DWORD       reserved_MAYBE[3];
+	DWORD       unused_0x04[3];
 	TextureDesc desc;   // 0x10
 };
 
@@ -163,7 +163,7 @@ DWORD CTextureSlots::ParseTexture(void * texData) {
 // size bytes (flags 0x21002, a depth buffer); returns the key.
 // Taking the node as this->freeHead->freeNext (not node->freeNext) gives the
 // original store of node->next before the lea of its address.
-UINT CTextureSlots::CreateDepthBufferKey_MAYBE(UINT size) {
+UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
 	TextureSlot * node;
 	UINT key;
 	for (;;) {
@@ -209,8 +209,8 @@ UINT CTextureSlots::CreateDepthBufferKey_MAYBE(UINT size) {
 
 // Address: 0x0006E4E0
 // Status: matching
-// As CreateDepthBufferKey_MAYBE with the flags 0x20806.
-UINT CTextureSlots::CreateRenderTargetKey(UINT size) {
+// As CreateRenderTargetKey with the flags 0x20806.
+UINT CTextureSlots::CreateBlankTextureKey(UINT size) {
 	TextureSlot * node;
 	UINT key;
 	for (;;) {

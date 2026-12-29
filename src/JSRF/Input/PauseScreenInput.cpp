@@ -57,7 +57,7 @@ void CPauseScreen::SelectItem() {
 		break;
 	case 1:
 		g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 1);
-		g_lpActMan->SetGlobal(eGLOBAL_SOMECHARID, someCharIdArray[this->items[1][this->pages[1].selection].id]);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, someCharIdArray[this->items[1][this->pages[1].selection].id]);
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -84,7 +84,7 @@ void CPauseScreen::SelectItem() {
 				CreateSaveMenu(0, headers);
 			} else {
 				this->state = 5;
-				showInsufficientMemory(g_activeController_MAYBE);
+				showInsufficientMemory(g_activeController);
 			}
 			break;
 		case 3: {
@@ -435,28 +435,28 @@ void CPauseScreen::MoveCursorRight() {
 // Reads the active controller, like CRoboyMenuFull::PollController; buttons
 // 0x100 and 0x200 toggle the page (toggle).
 void CPauseScreen::ReadInput() {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & 4) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & 1) {
 		this->SelectItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & 8) {
 		this->GoBack();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & 2) {
 		this->GoBack();
 		return;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
 		this->MoveCursorUp();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		if (++this->timers[0].count > this->timers[0].delay) {
 			this->MoveCursorUp();
 			this->timers[0].count = 0;
@@ -469,7 +469,7 @@ void CPauseScreen::ReadInput() {
 		this->timers[0].count = 0;
 		this->timers[0].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY <= -0.5f) {
+	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->timers[4].count == -1) {
 			this->timers[4].count = 0;
 			this->MoveCursorUp();
@@ -488,11 +488,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[4].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
 		this->MoveCursorDown();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		if (++this->timers[1].count > this->timers[1].delay) {
 			this->MoveCursorDown();
 			this->timers[1].count = 0;
@@ -505,7 +505,7 @@ void CPauseScreen::ReadInput() {
 		this->timers[1].count = 0;
 		this->timers[1].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY >= 0.5f) {
+	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->timers[5].count == -1) {
 			this->timers[5].count = 0;
 			this->MoveCursorDown();
@@ -524,11 +524,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[5].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		this->MoveCursorLeft();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		if (++this->timers[3].count > this->timers[3].delay) {
 			this->MoveCursorLeft();
 			this->timers[3].count = 0;
@@ -541,7 +541,7 @@ void CPauseScreen::ReadInput() {
 		this->timers[3].count = 0;
 		this->timers[3].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+	if (g_activeControllerInput.lStickX <= -0.5f) {
 		if (this->timers[7].count == -1) {
 			this->timers[7].count = 0;
 			this->MoveCursorLeft();
@@ -560,11 +560,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[7].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		this->MoveCursorRight();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		if (++this->timers[2].count > this->timers[2].delay) {
 			this->MoveCursorRight();
 			this->timers[2].count = 0;
@@ -577,7 +577,7 @@ void CPauseScreen::ReadInput() {
 		this->timers[2].count = 0;
 		this->timers[2].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+	if (g_activeControllerInput.lStickX >= 0.5f) {
 		if (this->timers[6].count == -1) {
 			this->timers[6].count = 0;
 			this->MoveCursorRight();
@@ -596,11 +596,11 @@ void CPauseScreen::ReadInput() {
 		this->timers[6].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x100) {
+	if (g_activeControllerInput.pressedButtonMask & 0x100) {
 		this->PreviousToggle();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x200) {
+	if (g_activeControllerInput.pressedButtonMask & 0x200) {
 		this->NextToggle();
 	}
 }

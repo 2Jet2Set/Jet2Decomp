@@ -11,7 +11,7 @@ shape as CSparks (CSparks), made from an array of placements.
 #include "../Effect/CSparks.hpp" // MakeStageObjects, StageObjectPlacement, CEffectManager, Progress
 #include "CSysTagManager.hpp" // CEffectManager
 #include "CMotionStageObjects.hpp" // ObjectCollisionNode, MotionEntryUpdate, ObjectCollisionEntry
-#include "../Actor/CSwingDoors_MAYBE.hpp" // Motion
+#include "../Actor/CSwingDoors.hpp" // Motion
 #include "CStageHitObject.hpp" // CStageHitObject, made one by one for the children of kind 6
 #include "../Files/SaveData.hpp"      // g_SaveData
 #include "../../MUSASHI/MMatrix.hpp"
@@ -57,7 +57,7 @@ struct StageItem {
 	Progress *            model;           // 0xF0, FileGet kind 2
 	Progress *            secondModel;        // second model
 	int                   handles[16];     // 0xF8, tags in CEffectManager, -1 for none
-	int                   touching_MAYBE;
+	int                   effectRunning;
 	UINT                  colliderCount;   // 0x13C
 	UINT *                colliders;       // 0x140, one per collision file
 	Motion *  motion;       // motion

@@ -125,7 +125,7 @@ CTouchTriggerShort2::CTouchTriggerShort2(CActBase * lpParent, eACTID ActID, eACT
 // Status: matching
 // Makes the object of the kind (0 to 3); without a parent it belongs to the
 // mission (action 9).
-void MakeMissionObject(CActBase * parent, D3DVECTOR * position, UINT kind) {
+void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 	if (parent == NULL) {
 		parent = g_lpActMan->GetAction(eACTID_MISSION);
 	}

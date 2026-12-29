@@ -10,7 +10,7 @@ emitted with the vtable.
 #include "../Stage/CStageRegions.hpp"
 #include "../Files/Files.hpp"
 
-// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors_MAYBE)
+// Slot 4: folded into the identical body at 0x000AECC0 (CSwingDoors)
 void CClothStageObject::Exec0Event() {
 	this->Exec0Default();
 }
@@ -21,17 +21,17 @@ void CClothStageObject::Exec0Event() {
 // argument pops before a __fastcall call (PopMatrix).
 // Copies the placement and the record it selects, places the model from the
 // placement and the record's offset and angles, and makes the model, its
-// CClothGrid_MAYBE and the collision sphere. Without a placement or a model
+// CClothGrid and the collision sphere. Without a placement or a model
 // the action deletes itself.
 CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->drawn = 0;
 	this->visible = 1;
 	this->model = NULL;
-	this->owned = NULL;
+	this->cloth = NULL;
 	this->collider.parts = NULL;
 	this->regionHandle = -1;
-	this->regionValue_MAYBE = 0.0f;
+	this->regionValue = 0.0f;
 	if (placement == NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -61,10 +61,10 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->position.y = position.y;
 		this->position.z = position.z;
 		this->state = 0;
-		this->counter_MAYBE = 0;
-		this->timer_MAYBE = 0;
+		this->stateFrames = 0;
+		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
-		this->handle_MAYBE = -1;
+		this->unused_0xEC = -1;
 		this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
 		if (this->model != NULL) {
 			if (this->data.radius > 0.0f) {
@@ -72,23 +72,23 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			} else {
 				this->radius = this->model->meshes->sphere.w;
 			}
-			this->owned = new CClothGrid_MAYBE(this->model);
-			if (this->owned != NULL) {
-				this->owned->MakeGrid();
-				this->owned->gravity = this->data.gravity;
-				this->owned->velocityScale = this->data.velocityScale;
-				this->owned->anchorPull = this->data.anchorPull;
-				this->owned->windStrength = this->data.windStrength;
-				this->owned->winds[0].x = this->data.wind0X;
-				this->owned->winds[0].y = this->data.wind0Y;
-				this->owned->winds[0].z = this->data.wind0Z;
-				this->owned->winds[0].w = 0.0f;
-				this->owned->winds[1].x = this->data.wind1X;
-				this->owned->winds[1].y = this->data.wind1Y;
-				this->owned->winds[1].z = this->data.wind1Z;
-				this->owned->winds[1].w = 0.0f;
-				this->owned->wobbleStrength = this->data.wobbleStrength;
-				this->owned->PlaceNodesOnMeshes();
+			this->cloth = new CClothGrid(this->model);
+			if (this->cloth != NULL) {
+				this->cloth->MakeGrid();
+				this->cloth->gravity = this->data.gravity;
+				this->cloth->velocityScale = this->data.velocityScale;
+				this->cloth->anchorPull = this->data.anchorPull;
+				this->cloth->windStrength = this->data.windStrength;
+				this->cloth->winds[0].x = this->data.wind0X;
+				this->cloth->winds[0].y = this->data.wind0Y;
+				this->cloth->winds[0].z = this->data.wind0Z;
+				this->cloth->winds[0].w = 0.0f;
+				this->cloth->winds[1].x = this->data.wind1X;
+				this->cloth->winds[1].y = this->data.wind1Y;
+				this->cloth->winds[1].z = this->data.wind1Z;
+				this->cloth->winds[1].w = 0.0f;
+				this->cloth->wobbleStrength = this->data.wobbleStrength;
+				this->cloth->PlaceNodesOnMeshes();
 			}
 			this->model->flags &= ~8;
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
@@ -109,8 +109,8 @@ CClothStageObject::~CClothStageObject() {
 	if (this->collider.parts != NULL) {
 		delete this->collider.parts;
 	}
-	if (this->owned != NULL) {
-		delete this->owned;
+	if (this->cloth != NULL) {
+		delete this->cloth;
 	}
 }
 
@@ -129,14 +129,14 @@ void CClothStageObject::Exec0Default() {
 		this->spherePosition.x = this->position.x;
 		this->spherePosition.y = this->position.y;
 		this->spherePosition.z = this->position.z;
-		this->restPosition_MAYBE.x = this->position.x;
-		this->restPosition_MAYBE.y = this->position.y;
-		this->restPosition_MAYBE.z = this->position.z;
+		this->homePosition.x = this->position.x;
+		this->homePosition.y = this->position.y;
+		this->homePosition.z = this->position.z;
 		this->velocity.x = 0.0f;
 		this->velocity.y = 0.0f;
 		this->velocity.z = 0.0f;
 		this->alpha = 0xFF;
-		this->counter_MAYBE = 0;
+		this->stateFrames = 0;
 		this->visibility = 0;
 		this->depth = 0.0f;
 		g_collisionManager.SphereColliderBounds(&this->collider);
@@ -148,7 +148,7 @@ void CClothStageObject::Exec0Default() {
 		this->sphereQuery.mask1 = 0x800;
 		this->sphereQuery.collider = &this->collider;
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
-		this->regionValue_MAYBE = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
+		this->regionValue = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
@@ -167,7 +167,7 @@ void CClothStageObject::Exec0Default() {
 // Status: matching
 // In state 8, or in state 1 once drawn and visible, hands the first stage
 // contact of the sphere (its point scaled by the radius, in model space) to
-// the CClothGrid_MAYBE; then updates the CClothGrid_MAYBE at the object's
+// the CClothGrid; then updates the CClothGrid at the object's
 // position.
 void CClothStageObject::Exec1Default() {
 	switch (this->state) {
@@ -196,8 +196,8 @@ void CClothStageObject::Exec1Default() {
 				record.point.y = point.y;
 				record.point.z = point.z;
 				record.depth = result->depth;
-				if (this->owned != NULL) {
-					this->owned->AddVector(&record);
+				if (this->cloth != NULL) {
+					this->cloth->AddSphere(&record);
 				}
 				PopMatrix();
 				break;
@@ -206,12 +206,12 @@ void CClothStageObject::Exec1Default() {
 		break;
 	}
 	}
-	if (this->owned != NULL) {
+	if (this->cloth != NULL) {
 		PushMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
-		this->owned->StepNodes();
+		this->cloth->StepNodes();
 		PopMatrix();
 	}
 	this->drawn = 0;
@@ -221,7 +221,7 @@ void CClothStageObject::Exec1Default() {
 // Address: 0x000AE560
 // Status: matching
 // Pass 2 places the model and records whether it is visible; pass 3 draws
-// the CClothGrid_MAYBE.
+// the CClothGrid.
 void CClothStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsRegionMarked(this->regionHandle)) {
 		return;
@@ -229,12 +229,12 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 	this->drawn = 1;
 	switch (phase) {
 	case 3:
-		if (this->visibility != 2 && this->visibility != 3 && this->owned != NULL) {
+		if (this->visibility != 2 && this->visibility != 3 && this->cloth != NULL) {
 			if (this->model != NULL) {
-				this->model->stage1AlphaOffset = this->regionValue_MAYBE;
+				this->model->stage1AlphaOffset = this->regionValue;
 			}
 			PushMatrix();
-			this->owned->DrawModel();
+			this->cloth->DrawModel();
 			PopMatrix();
 		}
 		break;
@@ -257,11 +257,11 @@ void CClothStageObject::DrawListDefault(unsigned phase) {
 // Status: matching
 // Symbol: ?DrawListEvent@CClothStageObject@@UAEXI@Z
 // Slot 6: the surviving copy of the identical inline bodies of many classes
-// (CFallingStageObjects, CSparks, CSwingDoors_MAYBE and others). Draws only without
+// (CFallingStageObjects, CSparks, CSwingDoors and others). Draws only without
 // the action of eACTID 0xEB or while its member 0xA4 is set.
 inline void CClothStageObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -270,7 +270,7 @@ inline void CClothStageObject::DrawListEvent(unsigned phase) {
 // Status: matching
 // CClothStageObject::`scalar_deleting_destructor', generated with the vtable.
 
-// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors_MAYBE)
+// Slot 5: folded into the identical body at 0x000AEE80 (CSwingDoors)
 inline void CClothStageObject::Exec1Event() {
 	this->Exec1Default();
 }

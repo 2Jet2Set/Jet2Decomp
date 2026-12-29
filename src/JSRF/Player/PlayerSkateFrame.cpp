@@ -10,7 +10,7 @@ The object after PlayerStateTables: the order the compiler emits PlayerStateTabl
 // Status: matching
 void CPlayer::UpdateSkateFrame() {
 	UpdateSkate();
-	AddGroundStageQuery_MAYBE();
+	AddGroundStageQuery();
 	UpdateTalkTrigger(1);
 	QueueTagLookup();
 	PlaceBackTag();

@@ -10,13 +10,13 @@ A separate object: functions of CFireKaijin call forward into it, and a function
 // The animation states by state number (0xE0)
 // Address: 0x002173C0
 static RouteState g_fireKaijinAnimationStates[13] = {
-	&CFireKaijin::AnimState0, &CFireKaijin::AnimState1, &CFireKaijin::AnimState2, &CFireKaijin::AnimState3,
-	&CFireKaijin::AnimState4, &CFireKaijin::AnimState5, &CFireKaijin::AnimState6, &CFireKaijin::AnimState7,
-	&CFireKaijin::AnimState8, &CFireKaijin::AnimState9, &CFireKaijin::AnimState10, &CFireKaijin::AnimState11,
-	&CFireKaijin::AnimState12
+	&CFireKaijin::PlayStand, &CFireKaijin::PlayWalk, &CFireKaijin::PlayRaise, &CFireKaijin::PlaySpray,
+	&CFireKaijin::PlayLower, &CFireKaijin::PlayRecoverB, &CFireKaijin::PlayRecoverA, &CFireKaijin::PlayKnockedDownA,
+	&CFireKaijin::PlayLyingA, &CFireKaijin::PlayKnockedDownB, &CFireKaijin::PlayLyingB, &CFireKaijin::PlayCounterpart,
+	&CFireKaijin::HoldLastFrame
 };
 
-// The animation (by its index in the file) that AnimState11 changes each one to
+// The animation (by its index in the file) that PlayCounterpart changes each one to
 // Address: 0x002173F8
 static int g_replaceAnimation[23] = {
 	0, 1, 0x11, 0x11, 0x11, 0x11, 0x11, 0, 1, 0x11, 0, 0x11,
@@ -106,7 +106,7 @@ void CFireKaijin::SetTurnOverlay() {
 // Status: matching
 // Animation state 0: stands (animation 16) and fades the blend out; moves on
 // to state 1 when the owner has moved.
-void CFireKaijin::AnimState0() {
+void CFireKaijin::PlayStand() {
 	if (this->animationPhase == 0) {
 		PoseTreeAtTime(this->models[0]->meshes, (Motion *)this->pose3, 0, (Motion *)this->pose1, 0.0f);
 		this->animation = this->file->entries[16];
@@ -137,7 +137,7 @@ void CFireKaijin::AnimState0() {
 // Status: matching
 // Animation state 1: the walk (animation 22), blended in from the pose that
 // the previous state left; back to state 0 when the owner stops.
-void CFireKaijin::AnimState1() {
+void CFireKaijin::PlayWalk() {
 	if (this->animationPhase == 0) {
 		PoseTreeAtTime(this->models[0]->meshes, (Motion *)this->pose3, 0, (Motion *)this->pose1, 0.0f);
 		this->animation = this->file->entries[22];
@@ -172,7 +172,7 @@ void CFireKaijin::AnimState1() {
 // Status: matching
 // Animation state 2 (animation 7, plays once and then holds); the turn of
 // the owner (0x54) adds an overlay (10 to the left, 13 to the right).
-void CFireKaijin::AnimState2() {
+void CFireKaijin::PlayRaise() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[7];
 		this->frame_animation = 0;
@@ -206,7 +206,7 @@ void CFireKaijin::AnimState2() {
 // Address: 0x000D9DA0
 // Status: matching
 // Animation state 3, as state 2 with animation 8 that plays on.
-void CFireKaijin::AnimState3() {
+void CFireKaijin::PlaySpray() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[8];
 		this->frame_animation = 0;
@@ -238,7 +238,7 @@ void CFireKaijin::AnimState3() {
 // Address: 0x000D9E60
 // Status: matching
 // Animation state 4 (animation 9, plays once).
-void CFireKaijin::AnimState4() {
+void CFireKaijin::PlayLower() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[9];
 		this->frame_animation = 0;
@@ -255,7 +255,7 @@ void CFireKaijin::AnimState4() {
 // Address: 0x000D9ED0
 // Status: matching
 // Animation state 5 (animation 5, plays once and returns to state 0).
-void CFireKaijin::AnimState5() {
+void CFireKaijin::PlayRecoverB() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[5];
 		this->frame_animation = 0;
@@ -270,7 +270,7 @@ void CFireKaijin::AnimState5() {
 // Address: 0x000D9F30
 // Status: matching
 // Animation state 6 (animation 4, plays once and returns to state 0).
-void CFireKaijin::AnimState6() {
+void CFireKaijin::PlayRecoverA() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[4];
 		this->frame_animation = 0;
@@ -285,7 +285,7 @@ void CFireKaijin::AnimState6() {
 // Address: 0x000D9F90
 // Status: matching
 // Animation state 7 (animation 18, plays once and holds).
-void CFireKaijin::AnimState7() {
+void CFireKaijin::PlayKnockedDownA() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[18];
 		this->frame_animation = 0;
@@ -300,7 +300,7 @@ void CFireKaijin::AnimState7() {
 // Address: 0x000D9FF0
 // Status: matching
 // Animation state 8 (animation 19, plays once and goes on to state 6).
-void CFireKaijin::AnimState8() {
+void CFireKaijin::PlayLyingA() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[19];
 		this->frame_animation = 0;
@@ -315,7 +315,7 @@ void CFireKaijin::AnimState8() {
 // Address: 0x000DA050
 // Status: matching
 // Animation state 9 (animation 20, plays once and holds).
-void CFireKaijin::AnimState9() {
+void CFireKaijin::PlayKnockedDownB() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[20];
 		this->frame_animation = 0;
@@ -330,7 +330,7 @@ void CFireKaijin::AnimState9() {
 // Address: 0x000DA0B0
 // Status: matching
 // Animation state 10 (animation 21, plays once and goes on to state 5).
-void CFireKaijin::AnimState10() {
+void CFireKaijin::PlayLyingB() {
 	if (this->animationPhase == 0) {
 		this->animation = this->file->entries[21];
 		this->frame_animation = 0;
@@ -346,7 +346,7 @@ void CFireKaijin::AnimState10() {
 // Status: matching
 // Animation state 11: swaps the animation for the one that g_replaceAnimation gives
 // for it, plays that once and goes on to state 12.
-void CFireKaijin::AnimState11() {
+void CFireKaijin::PlayCounterpart() {
 	if (this->animationPhase == 0) {
 		for (UINT i = 0; i < 0x17; i++) {
 			if (this->animation == this->file->entries[i]) {
@@ -366,7 +366,7 @@ void CFireKaijin::AnimState11() {
 // Address: 0x000DA1A0
 // Status: matching
 // Animation state 12 (table only): holds the last frame.
-void CFireKaijin::AnimState12() {
+void CFireKaijin::HoldLastFrame() {
 	if (this->animationPhase == 0) {
 		int frames = this->animation->frames;
 		this->animationPhase = 1;
@@ -375,6 +375,6 @@ void CFireKaijin::AnimState12() {
 }
 
 // Address: 0x00217454
-DWORD g_animationIndex_MAYBE[11] = {
+DWORD g_animationIndex[11] = {
 	0, 0, 0x11, 1, 1, 0x11, 0x11, 1, 0x11, 1, 0x11
 };

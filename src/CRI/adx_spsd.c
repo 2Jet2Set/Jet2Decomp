@@ -9,7 +9,7 @@ extern int memcmp(const void *, const void *, unsigned int);
 // Copies 16 bit SPSD samples without conversion.
 // Address: 0x00144CE0
 // Status: matching
-void AdxbExecOneSpsd(ADXB_OBJ *b)
+void ADXB_ExecOneSpsd(ADXB_OBJ *b)
 {
 	Sint16 *src = (Sint16 *)b->dec.src;
 	if (b->stat == 1) {

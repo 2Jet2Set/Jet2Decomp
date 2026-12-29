@@ -18,12 +18,12 @@
 typedef struct {
 	void *vtbl;
 	Sint32 used;
-	Sint32 paused_MAYBE;
+	Sint32 paused;
 	Sint32 freq;
 	Sint32 size;
-	Sint32 playPos;
-	Sint32 startPos_MAYBE;
-	Sint32 writePos_MAYBE;
+	Sint32 startPos;
+	Sint32 stopPos;
+	Sint32 curPos;
 } RNADMY;
 
 extern RNADMY mwg_dmy_obj[16];
@@ -68,10 +68,10 @@ RNADMY *mwlDmyAlloc(void)
 			break;
 		}
 	}
-	d->playPos = 0;
-	d->startPos_MAYBE = 0;
-	d->writePos_MAYBE = 0;
-	d->paused_MAYBE = 0;
+	d->startPos = 0;
+	d->stopPos = 0;
+	d->curPos = 0;
+	d->paused = 0;
 	d->vtbl = mwg_dmy_vtbl;
 	d->freq = 44100;
 	d->size = 0x4000;
@@ -91,17 +91,17 @@ void mwlDmyFree(RNADMY *d)
 // Address: 0x001433A0
 // Status: matching
 // Driver vtable slot 4: latches the play position in samples (the clock converted to
-// 44100 Hz; in state 1 the frozen value of startPos_MAYBE).
+// 44100 Hz; in state 1 the frozen value of stopPos).
 void mwDmyPlay(RNADMY *d)
 {
 	Uint32 t = 0;
 	if (mwg_dmy_tmr_func != 0)
 		t = mwg_dmy_tmr_func();
-	if (d->paused_MAYBE == 1) {
-		d->playPos = d->startPos_MAYBE;
+	if (d->paused == 1) {
+		d->startPos = d->stopPos;
 		return;
 	}
-	d->playPos = (Sint32)((double)t * 0.0441);
+	d->startPos = (Sint32)((double)t * 0.0441);
 }
 
 // Address: 0x001433F0
@@ -112,7 +112,7 @@ void mwDmyStop(RNADMY *d)
 	Uint32 t = 0;
 	if (mwg_dmy_tmr_func != 0)
 		t = mwg_dmy_tmr_func();
-	d->startPos_MAYBE = (Sint32)((double)t * 0.0441);
+	d->stopPos = (Sint32)((double)t * 0.0441);
 }
 
 // Address: 0x00143430
@@ -133,8 +133,8 @@ Uint32 mwDmyGetPlayPos(RNADMY *d)
 	Sint32 v;
 	if (mwg_dmy_tmr_func != 0)
 		t = mwg_dmy_tmr_func();
-	v = -d->playPos - (Sint32)((double)t * -0.0441);
-	d->writePos_MAYBE = v;
+	v = -d->startPos - (Sint32)((double)t * -0.0441);
+	d->curPos = v;
 	return (Uint32)v % (Uint32)d->size;
 }
 
@@ -165,13 +165,13 @@ Sint32 mwDmyGetTrnsStat(void)
 // Status: matching
 Sint32 mwDmyAdjstBufPause(RNADMY *d)
 {
-	d->paused_MAYBE = 1;
+	d->paused = 1;
 	return 0;
 }
 
 
 extern void ADXPD_GetStat();
-extern void mwSndGetExPrm();
+extern void mwDsGetExPrm();
 static void cri_nop(void) { }
 static Sint32 cri_return0(void) { return 0; }
 /* The lock interface of the dummy library (slots 3 to 5); mwRnaSetupSnd takes it. */
@@ -189,6 +189,6 @@ void *mwg_dmy_vtbl[24] = {
 	(void *)mwDmyPlay, (void *)mwDmyStop, (void *)mwDmyGetBufSize, (void *)cri_nop,
 	(void *)mwDmyGetPlayPos, (void *)mwDmySetSfreq, (void *)ADXPD_GetStat, (void *)cri_nop,
 	(void *)mwDmyGetBitPerSmpl, (void *)cri_nop, (void *)cri_return0, (void *)cri_nop,
-	(void *)cri_return0, (void *)cri_nop, (void *)mwSndGetExPrm, (void *)cri_nop,
+	(void *)cri_return0, (void *)cri_nop, (void *)mwDsGetExPrm, (void *)cri_nop,
 	(void *)cri_nop, (void *)mwDmyGetTrnsStat, (void *)mwDmyAdjstBufPause, (void *)cri_return0
 };

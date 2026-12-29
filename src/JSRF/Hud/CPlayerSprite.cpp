@@ -20,9 +20,9 @@ the sound unit (SetMenuFlag) when it runs.
 // The state functions of the three kinds
 // Address: 0x0021FF88
 static PlayerSpriteState g_playerSpriteStates[3] = {
-	&CPlayerSprite::State0,
-	&CPlayerSprite::State1,
-	&CPlayerSprite::State2,
+	&CPlayerSprite::StepTagSize,
+	&CPlayerSprite::StepTalk,
+	&CPlayerSprite::StepStart,
 };
 
 // Address: 0x001005F0
@@ -35,22 +35,22 @@ CPlayerSprite::CPlayerSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->sprite = NULL;
 	this->animation = NULL;
 	this->frame = 0.0f;
-	this->lastPick_MAYBE = -1;
+	this->unused_0x64 = -1;
 	this->shown = 0;
 	this->state = 0;
-	this->spare2_MAYBE = 0;
-	this->spare3_MAYBE = 0;
-	this->spare4_MAYBE = 0;
+	this->unused_0x80 = 0;
+	this->unused_0x84 = 0;
+	this->unused_0x88 = 0;
 	this->offset.x = -32.0f;
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
-	this->spare1_MAYBE = 0;
+	this->unused_0x68 = 0;
 	switch (this->kind) {
 	case 2:
 		this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFE);
-		this->animation2 = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2D);
-		this->animation3 = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2E);
-		this->animation = this->animation2;
+		this->openAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2D);
+		this->loopAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2E);
+		this->animation = this->openAnimation;
 		break;
 	case 1:
 		this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x7B);
@@ -209,7 +209,7 @@ void CPlayerSprite::PlaceSprite(float * out) {
 // negative, plays its animation (2), stays on the last frame (3) and runs
 // backwards (5) when the flag is clear again. The parent of the owner's target
 // picks the animation by the value at 0xFC0 (5 counts as 2).
-void CPlayerSprite::State0() {
+void CPlayerSprite::StepTagSize() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
 	case 0:
@@ -220,7 +220,7 @@ void CPlayerSprite::State0() {
 		if (owner->playerSpriteFlags & 0x80000000) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
-				int pick = ((CPlayer *)parent)->lockOnTagValue_MAYBE;
+				int pick = ((CPlayer *)parent)->lastTagType;
 				if (pick == 5) {
 					pick = 2;
 				}
@@ -242,7 +242,7 @@ void CPlayerSprite::State0() {
 		}
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
-			int pick = ((CPlayer *)parent)->lockOnTagValue_MAYBE;
+			int pick = ((CPlayer *)parent)->lastTagType;
 			if (pick == 5) {
 				pick = 2;
 			}
@@ -253,7 +253,7 @@ void CPlayerSprite::State0() {
 	case 3: {
 		CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 		if (parent != NULL) {
-			int pick = ((CPlayer *)parent)->lockOnTagValue_MAYBE;
+			int pick = ((CPlayer *)parent)->lastTagType;
 			if (pick == 5) {
 				pick = 2;
 			}
@@ -274,7 +274,7 @@ void CPlayerSprite::State0() {
 		if (owner->playerSpriteFlags & 0x80000000) {
 			CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 			if (parent != NULL) {
-				int pick = ((CPlayer *)parent)->lockOnTagValue_MAYBE;
+				int pick = ((CPlayer *)parent)->lastTagType;
 				if (pick == 5) {
 					pick = 2;
 				}
@@ -290,7 +290,7 @@ void CPlayerSprite::State0() {
 // Address: 0x00100AB0
 // Status: matching
 // Kind 1: the same machine, driven by bit 0x40000000 of the owner's word.
-void CPlayerSprite::State1() {
+void CPlayerSprite::StepTalk() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
 	case 0:
@@ -341,12 +341,12 @@ void CPlayerSprite::State1() {
 // bit 0x20000000 of the owner's word; the sound unit is told while it runs.
 // The idle test is written out in states 1 and 5 and VC7 merges the tails; a goto
 // from state 1 into the copy in state 5 gives the same blocks with the owner in ebx.
-void CPlayerSprite::State2() {
+void CPlayerSprite::StepStart() {
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
 	switch (this->state) {
 	case 0:
 		this->player = owner->PlayerCursor();
-		this->animation = this->animation2;
+		this->animation = this->openAnimation;
 		this->frame = 0.0f;
 		this->state = 1;
 	case 1:
@@ -362,7 +362,7 @@ void CPlayerSprite::State2() {
 		float last = (float)this->animation->frames - 1.0f;
 		if (this->frame > last) {
 			this->frame = 0.0f;
-			this->animation = this->animation3;
+			this->animation = this->loopAnimation;
 			this->state = 3;
 		}
 		if (!(owner->playerSpriteFlags & 0x20000000)) {
@@ -378,7 +378,7 @@ void CPlayerSprite::State2() {
 			this->frame = 0.0f;
 		}
 		if (!(owner->playerSpriteFlags & 0x20000000)) {
-			this->animation = this->animation2;
+			this->animation = this->openAnimation;
 			this->frame = (float)this->animation->frames - 1.0f;
 			this->state = 5;
 		}

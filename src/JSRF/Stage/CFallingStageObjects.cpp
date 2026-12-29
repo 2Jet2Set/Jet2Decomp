@@ -14,8 +14,8 @@ CPlayerSlots::CPlayerSlots(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags)
 	: CActBase(lpParent, ActID, (eACTFLAG)Flags) {
 	for (int i = 0; i < 32; i++) {
 		memset(&this->arr[i], 0, sizeof(PlayerSetup));
-		memset(&this->perPlayer[i], 0, sizeof(SomePerPlayerObjMember));
-		memset(&this->perPlayer[i + 32], 0, sizeof(SomePerPlayerObjMember));
+		memset(&this->perPlayer[i], 0, sizeof(PlayerStart));
+		memset(&this->perPlayer[i + 32], 0, sizeof(PlayerStart));
 		this->arr[i].member = &this->perPlayer[i];
 		this->stateIDs[i] = (eACTID)-1;
 	}
@@ -29,7 +29,7 @@ CPlayerSlots::~CPlayerSlots() {
 // Address: 0x000A8370
 // Status: matching
 // Index-based loops reproduce the hoisted, biased pointers (+0x4c) of the
-// original; the store order of controller, reserved_MAYBE and charId_MAYBE picks that
+// original; the store order of controller, unused_0x08 and charId picks that
 // bias. The id of the second loop steps with the loop (a recomputed id gives a
 // different register for the perPlayer pointer).
 // Hands the globals of every controller (0..3) and every other player slot
@@ -41,9 +41,9 @@ CPlayerSlots::~CPlayerSlots() {
 void CPlayerSlots::Exec0Default() {
 	UINT controllerCount = 0;
 	for (UINT i = 0; i < 32; i++) {
-		SomePerPlayerObjMember * src = (SomePerPlayerObjMember *)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER + i));
-		UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_ALSO_MAYBE + i));
-		CPlayerInput * playerState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_SOMEPLAYERSTATE_MIN + i));
+		PlayerStart * src = (PlayerStart *)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + i));
+		UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_BASE + i));
+		CPlayerInput * playerState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_PLAYERINPUT_MIN + i));
 		if (src != NULL && (charId != (UINT)-1 || playerState != NULL)) {
 			int ctrl = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + i));
 			if (src->state == 0xA) {
@@ -53,8 +53,8 @@ void CPlayerSlots::Exec0Default() {
 				this->perPlayer[i] = *src;
 				this->arr[i].member = &this->perPlayer[i];
 			}
-			this->arr[i].charId_MAYBE = charId;
-			this->arr[i].reserved_MAYBE = 0;
+			this->arr[i].charId = charId;
+			this->arr[i].unused_0x08 = 0;
 			this->arr[i].controller = ctrl;
 			this->arr[i].controllerIndex = i;
 			this->arr[i].team = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x60 + i));
@@ -62,16 +62,16 @@ void CPlayerSlots::Exec0Default() {
 			this->arr[i].willPlayVictoryDance = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + 0x20 + i));
 			if (ctrl != -1) {
 				if (i < 4) {
-					this->arr[i].screenIndex_MAYBE = controllerCount;
+					this->arr[i].screenIndex = controllerCount;
 					controllerCount++;
 				}
 			} else {
-				this->arr[i].screenIndex_MAYBE = 4;
+				this->arr[i].screenIndex = 4;
 			}
 			if (playerState != NULL) {
 				playerState->RestartFromSlot(&this->arr[i]);
 			} else {
-				this->stateIDs[i] = (eACTID)(eACTID_SOMEPLAYERSTATE_MIN + i);
+				this->stateIDs[i] = (eACTID)(eACTID_PLAYERINPUT_MIN + i);
 				CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 				playerState = new CPlayerInput(mission, this->stateIDs[i], eFLAGLIST_MISSION, &this->arr[i]);
 			}
@@ -80,23 +80,23 @@ void CPlayerSlots::Exec0Default() {
 				playerState->setAutoskate(target);
 			}
 		}
-		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_SOMEPERPLAYERALLOCATEDMEMBER + i), 0);
+		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_PLAYERSTART_BASE + i), 0);
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_ENDPOS + i), 0);
 	}
 	UINT players = g_lpActMan->GetGlobal((eGLOBAL)0xB);
 	if (players >= 2 && players <= 3) {
-		eACTID id = eACTID_SOMEPLAYERSTATE_MIN;
+		eACTID id = eACTID_PLAYERINPUT_MIN;
 		for (UINT k = 0; k < 4; k++) {
-			SomePerPlayerObjMember * src = (SomePerPlayerObjMember *)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_SETBYMSSNMGR_BASE + k));
-			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_ALSO_MAYBE + k));
+			PlayerStart * src = (PlayerStart *)g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_KEYRECORD_BASE + k));
+			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_BASE + k));
 			if (src != NULL && charId != (UINT)-1) {
 				CActBase * mission;
 				if (g_lpActMan->GetAction(id) == NULL && (mission = g_lpActMan->GetAction(eACTID_MISSION)) != NULL && IsMissionSetUp()) {
 					this->perPlayer[k] = *src;
-					this->arr[k].charId_MAYBE = charId;
-					this->arr[k].reserved_MAYBE = 0;
+					this->arr[k].charId = charId;
+					this->arr[k].unused_0x08 = 0;
 					this->arr[k].controller = -1;
-					this->arr[k].screenIndex_MAYBE = 4;
+					this->arr[k].screenIndex = 4;
 					this->stateIDs[k] = id;
 					new CPlayerInput(mission, this->stateIDs[k], eFLAGLIST_MISSION, &this->arr[k]);
 				}

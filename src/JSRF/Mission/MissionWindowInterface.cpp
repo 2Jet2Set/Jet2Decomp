@@ -79,10 +79,10 @@ void __cdecl SetWindowEffectPart(UINT ActID, D3DVECTOR * point, int on) {
 
 // Address: 0x00106D40
 // Status: matching
-void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int extra_MAYBE) {
+void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int unused) {
 	CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 	if (ActID >= 0x115E && ActID <= 0x1162 && window != NULL) {
-		window->MakeCounter(part, count, total, extra_MAYBE);
+		window->MakeCounter(part, count, total, unused);
 	}
 }
 
@@ -106,7 +106,7 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 				break;
 			case 1:
 				if (window->partFlags & 0x4000) {
-					window->MakeCounter(1, block.extraCount_MAYBE + block.objectsDefeated, block.objectsTotal, 0);
+					window->MakeCounter(1, block.extraDefeated + block.objectsDefeated, block.objectsTotal, 0);
 				}
 				break;
 			}
@@ -118,25 +118,25 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 // Status: matching
 // Sets the text of the window by kind (0-3, each with its own words at 0x16C4-0x16E0) and
 // tells it to redraw.
-void __cdecl SetWindowValues_MAYBE(UINT ActID, UINT type, int first, int second, int third) {
+void __cdecl SetWindowValues(UINT ActID, UINT type, int first, int second, int third) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
 			switch (type) {
 			case 0:
-				window->counterValue3_MAYBE = first;
-				window->counterValue4_MAYBE = second;
+				window->trick = first;
+				window->trickKind = second;
 				break;
 			case 1:
-				window->counterValue_MAYBE = first;
+				window->comboCount = first;
 				break;
 			case 2:
-				window->counterValue0_MAYBE = first;
-				window->counterValue1_MAYBE = second;
-				window->counterValue2_MAYBE = third;
+				window->trickScore = first;
+				window->multiplier = second;
+				window->comboScore = third;
 				break;
 			case 3:
-				window->numberValue_MAYBE = first;
+				window->numberValue = first;
 				break;
 			}
 			window->MakeFlaggedPart(type);
@@ -182,10 +182,10 @@ int __cdecl IsWindowClearScreenGone(UINT ActID) {
 
 // Address: 0x00106FB0
 // Status: matching
-int __cdecl MenuSelection_MAYBE(UINT textOverlayID_MAYBE) {
+int __cdecl WindowMenuSelection(UINT windowID) {
 	int result = 0;
-	if (textOverlayID_MAYBE >= 0x115E && textOverlayID_MAYBE <= 0x1162) {
-		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)textOverlayID_MAYBE);
+	if (windowID >= 0x115E && windowID <= 0x1162) {
+		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)windowID);
 		if (window != NULL) {
 			result = window->MenuClosedEntry();
 		}
@@ -202,7 +202,7 @@ void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation) {
 	if (playerId >= 0x4C && playerId <= 0x4F) {
 		CActBase * player = g_lpActMan->GetAction((eACTID)playerId);
 		if (player != NULL) {
-			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction(((PlayerCamera *)player)->textOverlayID_MAYBE);
+			CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction(((PlayerCamera *)player)->windowID);
 			if (window != NULL) {
 				struct RegisteredPoint * point = g_pointRegistry.FindPoint(key);
 				if (point != NULL) {
@@ -268,7 +268,7 @@ void __cdecl UseCanPowerUp(UINT ActID, int count) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->UseCanPowerUp_overlay_MAYBE(count);
+			window->StartCanPowerUp(count);
 		}
 	}
 }
@@ -336,7 +336,7 @@ void showOverlay1(CmdArg * args) {
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && (UINT)args[1].i <= 2) {
-			MakeWindowCounter(((PlayerCamera *)camera)->textOverlayID_MAYBE, 0, args[1].i, 0, -1);
+			MakeWindowCounter(((PlayerCamera *)camera)->windowID, 0, args[1].i, 0, -1);
 		}
 	}
 }
@@ -350,10 +350,10 @@ void __cdecl SetPlayerOverlayFlag(CmdArg * args, int flag) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
 		if (camera != NULL && args[1].i == 0) {
 			if (flag != 0) {
-				SetWindowParts(((PlayerCamera *)camera)->textOverlayID_MAYBE, 0x80000, 1);
+				SetWindowParts(((PlayerCamera *)camera)->windowID, 0x80000, 1);
 				return;
 			}
-			SetWindowParts(((PlayerCamera *)camera)->textOverlayID_MAYBE, 0x80000, 0);
+			SetWindowParts(((PlayerCamera *)camera)->windowID, 0x80000, 0);
 		}
 	}
 }

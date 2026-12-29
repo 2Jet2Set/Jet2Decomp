@@ -12,12 +12,12 @@ extern ColliderSphere g_benzCollider;
 extern TagData g_benzTag;
 extern D3DVECTOR g_benzBoxTops[4];
 extern D3DVECTOR g_benzFeet[4];
-extern WalkerParams g_benzParams;
+extern CarWalkParams g_benzParams;
 // Address: 0x000D77D0
 // Status: matching
-void CBenz::Animate_MAYBE() {
+void CBenz::UpdatePose() {
 	this->UpdateAnimations();
-	this->lastYaw_MAYBE = this->owner->angles.y;
+	this->lastYaw = this->owner->angles.y;
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
@@ -37,10 +37,10 @@ void CBenz::Animate_MAYBE() {
 
 // Address: 0x000D7880
 // Status: matching
-void CBenz::Settle_MAYBE() {
+void CBenz::UpdateContacts() {
 	this->SettleOnFloor();
 	if (!(this->owner->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagFrame_MAYBE, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->state = 6;
 			this->owner->GiveBackCount(1);
@@ -53,14 +53,14 @@ void CBenz::Settle_MAYBE() {
 			place.y += 10.0f;
 			g_pointRegistry.SetPointPosition(this->point, &place);
 		}
-		this->lastSpeed_MAYBE = this->owner->speed;
+		this->lastSpeed = this->owner->speed;
 	}
 }
 
 // Address: 0x000D7950
 // Status: matching
-void CBenz::State2() {
-	CPointWalker::State2();
+void CBenz::Patrol() {
+	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
 		if (this->IsOnRoute(0)) {
 			this->state = 3;
@@ -75,7 +75,7 @@ void CBenz::State2() {
 
 // Address: 0x000D79B0
 // Status: matching
-void CBenz::State3() {
+void CBenz::ChasePlayer() {
 	this->WalkToPlayer();
 	if (!this->IsOnRoute(1) || !this->owner->IsPlayerInRegion()) {
 		this->state = 2;

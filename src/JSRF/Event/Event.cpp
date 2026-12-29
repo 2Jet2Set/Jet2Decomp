@@ -18,12 +18,12 @@ because the scalar deleting destructor at 0x000243D0 comes after them.
 // Status: matching
 Event::Event(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int eventId) :
 	CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(Event) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(Event) - sizeof(CActBase));
 	g_lpActMan->setEventNextFrame(TRUE);
 	new CEventCamera(this, eACTID_EVENTCHILD1, eACTFLAG_CAMERA, eventId);
 	this->eventId = eventId;
 	if (eventId >= 0) {
-		g_ownsEventFile_MAYBE = 0;
+		g_ownsEventFile = 0;
 		new CEventPlayer(this, eACTID_EVENTCHILD2, (eACTFLAG)0x5100, this->eventId);
 	}
 }

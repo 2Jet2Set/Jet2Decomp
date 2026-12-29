@@ -11,7 +11,7 @@ struct CFadeManager : CDrawBase {
 	D3DVECTOR4 m_fEndColour;       // 0xA8
 	float      m_fSpeed;           // 0xB8
 	DWORD      m_dwCurrentColour;  // 0xBC
-	BOOL       m_bDontFade;        // 0xC0, the colour is set, not fading
+	BOOL       m_bFadeOver;        // 0xC0, the colour is set, not fading
 
 	virtual ~CFadeManager();                          // 0x000243F0, scalar deleting destructor 0x000246E0
 	void SetStartColour(DWORD packed);

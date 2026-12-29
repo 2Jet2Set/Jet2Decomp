@@ -63,7 +63,7 @@ struct QuadVertex {
 
 // Set to 0 while ReadControllers reads the controllers anew and to 1 when it had
 // to make the manager again (g_texIndex + 0x50)
-extern int g_controllerReconnected_MAYBE;
+extern int g_inputManagerRecreated;
 
 // The system after CMusashi ////////////////////////////////////////////////////
 
@@ -176,7 +176,7 @@ struct ParticleParams {
 	int       life;      // blended
 	float     speed;      // blended
 	float     speedRange;
-	float     followEmitter_MAYBE;
+	float     inheritMotion;
 	float     accel;
 	float     gravity;
 	float     bounce;
@@ -209,9 +209,9 @@ struct ParticleParams {
 	BYTE      pad_0x2E0[0x300];
 	int       loopFrames;      // 0x75C
 	int       spreadByDistance;
-	int       radialSpawn_MAYBE;      // 0x764
+	int       radialSpawn;            // 0x764
 	int       facing;      // 0x768, 1: inverseRotation follows the position, 2: faces the direction
-	int       alignToCamera_MAYBE;      // 0x76C, nonzero: inverseRotation is applied
+	int       alignToCamera;            // 0x76C, nonzero: inverseRotation is applied
 	BYTE      pad_0x5F4[8];
 	int       localSpace;      // 0x778
 	int       loopMeshFrames;
@@ -241,7 +241,7 @@ typedef char ParticleParams_size_check[sizeof(ParticleParams) == 0x66C ? 1 : -1]
 // children, each with its own number.
 // Layout: stand-in (three stretches of the object held as byte arrays named by offset; what they are is not known)
 struct CParticleSystem : CActBase {
-	BYTE      reserved_MAYBE[4];
+	BYTE      unused_0x44[4];
 	CVertexBuffer * vertexBuffer;       // 0x48: made by CMGameGL slot 0xD8
 	int       aliveCount;            // 0x4C: particles alive
 	int       startDelay;      // 0x50: frames to wait before the system starts, counted down by Exec0Default and DrawListDefault

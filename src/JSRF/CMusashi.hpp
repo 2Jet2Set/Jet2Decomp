@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/CMusashi.hpp
 The game's holder of MUSASHI's objects (g_lpMusashi, 0x59C bytes): the pads, the shaders the model drawing code
-creates (CreateShaders, SkinShaders), the two vectors of the light the model code projects, and a vertex buffer. */
+creates (CreateShaders, ProgressShaders), the two vectors of the light the model code projects, and a vertex buffer. */
 
 #ifndef CMUSASHI_HPP
 #define CMUSASHI_HPP
@@ -22,21 +22,21 @@ struct CMusashi {
 	DWORD          connectedMask;         // 0x2D4, XGetDevices(gamepad)
 	// The vertex shaders; rows are indexed by Progress::+0x18, columns by pass
 	CVertexShader * progressShaders[4][9];       // Progress
-	CVertexShader * progressScaledShaders[4];          // for Progress::DrawSecondBufferScaled
-	CVertexShader * bigShaders[2][9];       // CGizaProgress_MAYBE, two rows
-	CVertexShader * secondTextureShaders[4][9];       // CLayeredProgress_MAYBE
-	CVertexShader * secondTextureScaledShaders[4];          // for Progress::DrawSecondBufferScaled of CLayeredProgress_MAYBE's mode 5 passes
-	CVertexShader * weightedShaders[4][9];       // CWeightedProgress_MAYBE
-	CVertexShader * weightedScaledShaders[4];          // for Progress::DrawSecondBufferScaled of the other passes
-	CVertexShader * skinShaders[4];          // RacePathManager
+	CVertexShader * progressOutlineShaders[4];         // for Progress::DrawOutlineScaled
+	CVertexShader * gizaShaders[2][9];      // CGizaProgress, two rows
+	CVertexShader * layeredShaders[4][9];             // CLayeredProgress
+	CVertexShader * layeredOutlineShaders[4];               // for Progress::DrawOutlineScaled of CLayeredProgress's mode 5 passes
+	CVertexShader * paintShaders[4][9];          // CPaintProgress
+	CVertexShader * paintOutlineShaders[4];            // for Progress::DrawOutlineScaled of the other passes
+	CVertexShader * shadowShaders[4];        // RacePathManager
 	// Layout: stand-in (16 bytes of the object held as a byte array named by offset; what they are is not known)
 	BYTE           pad_0x510[0x520 - 0x510];
-	CVertexShader * plainShaders_MAYBE[9];
+	CVertexShader * plainShaders[9];
 	CVertexShader * batchShader;
-	CVertexShader * listShader_MAYBE;
-	CPixelShader * pixelShaders[11];                // 0-3 of CLayeredProgress_MAYBE, 4-7 of CWeightedProgress_MAYBE, 9 the boost, 10 the stage glow
-	D3DVECTOR4     billboardAxisA_MAYBE;            // the axes of draw table 5, pass 6
-	D3DVECTOR4     billboardAxisB_MAYBE;
+	CVertexShader * sprayRingShader;
+	CPixelShader * pixelShaders[11];                // 0-3 of CLayeredProgress, 4-7 of CPaintProgress, 9 the boost, 10 the stage glow
+	D3DVECTOR4     lightAxisX;                      // the axes of draw table 5, pass 6
+	D3DVECTOR4     lightAxisDown;
 	CVertexBuffer * buffer;                         // 0x598
 
 	CMusashi();

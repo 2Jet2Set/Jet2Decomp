@@ -96,15 +96,15 @@ static D3DVECTOR g_harrierEffectPlacesB[2] = {
 // The state functions by state number
 // Address: 0x0021779C
 HarrierState g_harrierStates[12] = {
-	&CHarrier::State0, &CHarrier::State1, &CHarrier::State2, &CHarrier::State3,
-	&CHarrier::State4, &CHarrier::State5, &CHarrier::State6, &CHarrier::State7,
-	&CHarrier::State8, &CHarrier::State9, &CHarrier::State10, &CHarrier::State11
+	&CHarrier::PlaceAtStart, &CHarrier::WaitForPlayer, &CHarrier::Patrol, &CHarrier::WatchPlayer,
+	&CHarrier::TurnToPoint, &CHarrier::BlowUp, &CHarrier::HideAfterBlast, &CHarrier::Remove,
+	&CHarrier::HoldFire, &CHarrier::StartAttack, &CHarrier::LaunchMissile, &CHarrier::Rearm
 };
 
 // Address: 0x000DC490
 // Status: matching
 // Plays the states of the mode and the effects of the owner.
-void CHarrier::Animate_MAYBE() {
+void CHarrier::UpdatePose() {
 	(this->*g_harrierStates[8 + this->mode])();
 	PushIdentityMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
@@ -139,11 +139,11 @@ void CHarrier::Animate_MAYBE() {
 				}
 			}
 		}
-		this->owner->StopSoundHandle(&this->handleB);
-		if (this->owner->IsSoundHandlePlaying(this->handleA)) {
-			this->owner->PlaySoundAt(this->handleA, &this->owner->position);
+		this->owner->StopSoundHandle(&this->flySound);
+		if (this->owner->IsSoundHandlePlaying(this->hoverSound)) {
+			this->owner->PlaySoundAt(this->hoverSound, &this->owner->position);
 		} else {
-			this->handleA = this->owner->RunCallback(0x24, &this->owner->position);
+			this->hoverSound = this->owner->RunCallback(0x24, &this->owner->position);
 		}
 		PopMatrix();
 		return;
@@ -173,11 +173,11 @@ void CHarrier::Animate_MAYBE() {
 			}
 		}
 	}
-	this->owner->StopSoundHandle(&this->handleA);
-	if (this->owner->IsSoundHandlePlaying(this->handleB)) {
-		this->owner->PlaySoundAt(this->handleB, &this->owner->position);
+	this->owner->StopSoundHandle(&this->hoverSound);
+	if (this->owner->IsSoundHandlePlaying(this->flySound)) {
+		this->owner->PlaySoundAt(this->flySound, &this->owner->position);
 	} else {
-		this->handleB = this->owner->RunCallback(0x23, &this->owner->position);
+		this->flySound = this->owner->RunCallback(0x23, &this->owner->position);
 	}
 	PopMatrix();
 }
@@ -185,10 +185,10 @@ void CHarrier::Animate_MAYBE() {
 // Address: 0x000DC750
 // Status: matching
 // Puts the owner on the position, and catches the tag once it is hit.
-void CHarrier::Settle_MAYBE() {
+void CHarrier::UpdateContacts() {
 	this->owner->position = this->position;
 	if (!(this->owner->flags & 0x4000000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagFrame_MAYBE, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x4000000;
 			this->state = 5;
 			this->owner->GiveBackCount(1);
@@ -205,7 +205,7 @@ void CHarrier::Settle_MAYBE() {
 // Address: 0x000DC800
 // Status: matching
 // State 3: turns toward the player.
-void CHarrier::State3() {
+void CHarrier::WatchPlayer() {
 	if (!(this->owner->flags & 0x1000000)) {
 		Angles angles = this->owner->angles;
 		D3DVECTOR direction;
@@ -227,14 +227,14 @@ void CHarrier::State3() {
 // Address: 0x000DC8E0
 // Status: matching
 // State 10 (mode 2): throws from one of four places every few frames.
-void CHarrier::State10() {
+void CHarrier::LaunchMissile() {
 	if (this->IsPlayerInAttackRange()) {
 		this->countdown--;
 		if (this->countdown > 0) {
 			return;
 		}
 		this->owner->flags |= 0x2000000;
-		this->countdown = this->record->throwFrames_MAYBE;
+		this->countdown = this->record->shotInterval;
 		D3DVECTOR normal;
 		normal.x = 0.0f;
 		normal.y = 0.0f;
@@ -243,18 +243,18 @@ void CHarrier::State10() {
 		SetTranslateTransformedCoord(&this->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
 		D3DVECTOR vertex;
-		TransformVertex(&vertex.x, &g_harrierPlaces[this->table].x);
+		TransformVertex(&vertex.x, &g_harrierPlaces[this->nextPlace].x);
 		TransformNormal(&normal.x, &normal.x);
-		SpawnThrownShot(&vertex, &normal, this->owner->m_ActID);
+		SpawnMissile(&vertex, &normal, this->owner->m_ActID);
 		this->owner->RunCallback(0x25, &vertex);
 		PopMatrix();
-		this->table++;
-		if (this->table >= 4) {
-			this->table = 0;
+		this->nextPlace++;
+		if (this->nextPlace >= 4) {
+			this->nextPlace = 0;
 		}
 	} else {
 		this->mode = 3;
-		this->countdown = this->record->rearmFrames_MAYBE;
+		this->countdown = this->record->rearmFrames;
 	}
 }
 

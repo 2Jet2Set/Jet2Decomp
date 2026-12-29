@@ -13,7 +13,7 @@ The class shares its drawing with CMissionMap (MissionMap), the map of a running
 #include "../Effect/EffectModel.hpp"   // CEffectModel, Progress, FileGet
 #include "../Mission/MissionMap.hpp"   // CMissionMap and the map file it shares with this class
 #include "../Stage/CSysTagManager.hpp"   // CSysTagManagerChild, g_lpTagManager
-#include "CUncoveredPauseMenu.hpp"   // g_defaultPosition_MAYBE, RacePathManager (LightStack, g_talkRegistry)
+#include "CUncoveredPauseMenu.hpp"   // g_spriteOrigin, RacePathManager (LightStack, g_talkRegistry)
 #include "../../MUSASHI/MMatrix.hpp"
 
 

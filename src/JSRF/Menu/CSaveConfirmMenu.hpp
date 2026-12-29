@@ -13,7 +13,7 @@ struct CSaveConfirmMenu : CActBase {
 	BYTE       pad_0x58[0x60 - 0x58];
 	D3DVECTOR  position;     // 0x60
 	UINT       state;        // 0x6C, 0 and 1 start, 3 runs
-	DWORD      previousState_MAYBE; // 0x70, set to 0 by the constructor only
+	DWORD      unused_0x70;         // 0x70, set to 0 by the constructor only
 	float      blend;        // 0x74, 0 to 1 and back
 	float      step;         // 0x78, direction of blend
 	float      pulse;        // 0x7C, counts down from 0.5 and grows the selected button

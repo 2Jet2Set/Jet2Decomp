@@ -27,7 +27,7 @@ void CFallingStageObjects::Exec1Event() {
 
 void CFallingStageObjects::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -38,8 +38,8 @@ void CFallingStageObjects::DrawListEvent(unsigned phase) {
 void CPlayer::CreateObjectSets() {
 	this->jumpCurveCount = 13;
 	MakeCubicCurve(g_jumpCurvePoints, 16, 13, &this->jumpCurve);
-	this->spareBlendCurveCount_MAYBE = 11;
-	MakeCubicCurve(g_spareBlendCurvePoints_MAYBE, 16, 11, &this->spareBlendCurve_MAYBE);
+	this->unusedBlendCurveCount = 11;
+	MakeCubicCurve(g_unusedBlendCurvePoints, 16, 11, &this->unusedBlendCurve);
 	this->blendCurveCount = 11;
 	MakeCubicCurve(g_blendCurvePoints, 16, 11, &this->blendCurve);
 }
@@ -50,7 +50,7 @@ void CPlayer::CreateObjectSets() {
 void CPlayer::ReleaseObjectSets() {
 	while (this->jumpCurve->Release() != 0) {
 	}
-	while (this->spareBlendCurve_MAYBE->Release() != 0) {
+	while (this->unusedBlendCurve->Release() != 0) {
 	}
 	while (this->blendCurve->Release() != 0) {
 	}
@@ -95,8 +95,8 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				self->objects[i].regionHandle = -1;
 				self->objects[i].regionValue = 0.0f;
 				self->objects[i].regionVisible = 0;
-				self->objects[i].drawn_MAYBE = 1;
-				self->objects[i].inView_MAYBE = 1;
+				self->objects[i].drawn = 1;
+				self->objects[i].inView = 1;
 				self->objects[i].soundHandle = -1;
 				for (int j = 0; j < 3; j++) {
 					self->objects[i].angles[j] = 0;
@@ -109,7 +109,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				self->objects[i].velocity.y = 0.0f;
 				self->objects[i].velocity.z = 0.0f;
 				self->objects[i].state = 0;
-				self->objects[i].frames_MAYBE = 0;
+				self->objects[i].fallFrames = 0;
 				self->objects[i].flags = 0;
 				self->objects[i].alpha = 0xFF;
 				self->objects[i].radius = 0.0f;
@@ -171,18 +171,18 @@ void CFallingStageObjects::Exec0Default() {
 			this->objects[i].previous.x = this->objects[i].placement.position.x;
 			this->objects[i].previous.y = this->objects[i].placement.position.y;
 			this->objects[i].previous.z = this->objects[i].placement.position.z;
-			this->objects[i].sphereCenter_MAYBE.x = this->objects[i].placement.position.x;
-			this->objects[i].sphereCenter_MAYBE.y = this->objects[i].placement.position.y;
-			this->objects[i].sphereCenter_MAYBE.z = this->objects[i].placement.position.z;
+			this->objects[i].lastPosition.x = this->objects[i].placement.position.x;
+			this->objects[i].lastPosition.y = this->objects[i].placement.position.y;
+			this->objects[i].lastPosition.z = this->objects[i].placement.position.z;
 			if (this->objects[i].data.flags & 0x1000000) {
 				this->objects[i].previous.y = this->objects[i].radius + this->objects[i].previous.y;
-				this->objects[i].sphereCenter_MAYBE.y = this->objects[i].radius + this->objects[i].sphereCenter_MAYBE.y;
+				this->objects[i].lastPosition.y = this->objects[i].radius + this->objects[i].lastPosition.y;
 			}
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
 			this->objects[i].alpha = 0xFF;
-			this->objects[i].frames_MAYBE = 0;
+			this->objects[i].fallFrames = 0;
 			this->objects[i].visibility = 0;
 			this->objects[i].query.mask = 0xF;
 			this->objects[i].depth = 0.0f;
@@ -212,7 +212,7 @@ void CFallingStageObjects::Exec0Default() {
 			this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].regionHandle);
 			break;
 		case 1:
-			if (this->objects[i].regionVisible != 0 && this->objects[i].inView_MAYBE != 0) {
+			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 				if (this->objects[i].data.collisionKey != -1) {
@@ -315,15 +315,15 @@ void CFallingStageObjects::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].data.flags & 0x8000000) {
-			if (this->objects[i].state == 3 && this->objects[i].drawn_MAYBE == 0) {
+			if (this->objects[i].state == 3 && this->objects[i].drawn == 0) {
 				this->objects[i].state = 10;
 			}
-			this->objects[i].drawn_MAYBE = 0;
+			this->objects[i].drawn = 0;
 			this->objects[i].regionVisible = 0;
 		} else {
 			switch (this->objects[i].state) {
 			case 1:
-				if (this->objects[i].regionVisible != 0 && this->objects[i].inView_MAYBE != 0) {
+				if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
 					ColliderResult * hit = this->objects[i].sphereQuery.results;
 					while (hit != NULL) {
 						if (hit->otherType == 0 || hit->otherType == 1) {
@@ -427,13 +427,13 @@ void CFallingStageObjects::Exec1Default() {
 						this->objects[i].velocity.z = this->objects[i].velocity.z - this->objects[i].data.friction * this->objects[i].velocity.z;
 					}
 				}
-				this->objects[i].sphereCenter_MAYBE = this->objects[i].previous;
+				this->objects[i].lastPosition = this->objects[i].previous;
 				break;
 			}
 			}
 			this->objects[i].regionVisible = 0;
-			this->objects[i].drawn_MAYBE = 0;
-			this->objects[i].inView_MAYBE = 0;
+			this->objects[i].drawn = 0;
+			this->objects[i].inView = 0;
 		}
 	}
 }
@@ -468,7 +468,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 			case 2:
 				switch (this->objects[i].state) {
 				case 5:
-					this->objects[i].drawn_MAYBE = 1;
+					this->objects[i].drawn = 1;
 					break;
 				case 10:
 					break;
@@ -482,10 +482,10 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & 0x8000000) {
 						if (this->objects[i].state != 3 || this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
-							this->objects[i].drawn_MAYBE = 1;
+							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-						this->objects[i].inView_MAYBE = 1;
+						this->objects[i].inView = 1;
 					}
 					PopMatrix();
 					this->m_fZ = this->objects[i].depth;
@@ -496,7 +496,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 			case 1:
 				switch (this->objects[i].state) {
 				case 5:
-					this->objects[i].drawn_MAYBE = 1;
+					this->objects[i].drawn = 1;
 					break;
 				case 10:
 					break;
@@ -510,16 +510,16 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					if (this->objects[i].data.flags & 0x8000000) {
 						if (this->objects[i].state == 3) {
 							if (this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
-								this->objects[i].drawn_MAYBE = 1;
-								this->objects[i].inView_MAYBE = 1;
+								this->objects[i].drawn = 1;
+								this->objects[i].inView = 1;
 							}
 						} else {
-							this->objects[i].drawn_MAYBE = 1;
+							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-						this->objects[i].inView_MAYBE = 1;
+						this->objects[i].inView = 1;
 					}
-					if (this->objects[i].inView_MAYBE == 1 && this->objects[i].model != NULL) {
+					if (this->objects[i].inView == 1 && this->objects[i].model != NULL) {
 						this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
 						if (this->objects[i].visibility == 1) {
 							this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);

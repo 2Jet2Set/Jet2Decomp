@@ -210,7 +210,7 @@ void CSysRouteSectionManager::calledDuringExec0Default() {
 				switch (section->kind) {
 				case 1:
 				case 2:
-					if (someVecsDirectionCheck(&member->position, section->volume.vectors)) {
+					if (IsInVolume(&member->position, section->volume.vectors)) {
 						section->hit[member->id] = member->team;
 					} else {
 						section->hit[member->id] = -1;

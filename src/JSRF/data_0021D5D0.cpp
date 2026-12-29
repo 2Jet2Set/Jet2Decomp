@@ -208,7 +208,7 @@ DJKTransmissionInfo g_djkTransmissionInfoEnglish[97] = {
 };
 
 // Address: 0x0021E500
-DJKTransmissionInfo g_djkTransmissionInfoFrench_MAYBE[97] = {
+DJKTransmissionInfo g_djkTransmissionInfoFrench[97] = {
 	{ 0, 0, 0, 0, 0 },
 	{ 0, 1, 0, 0, 0 },
 	{ 0, 2, 0, 0, 0 },
@@ -514,7 +514,7 @@ DJKTransmissionInfo g_djkTransmissionInfoSpanish[97] = {
 DJKTransmissionInfo * g_djkTransmissionInfo[5] = {
 	g_djkTransmissionInfoJapanese,
 	g_djkTransmissionInfoEnglish,
-	g_djkTransmissionInfoFrench_MAYBE,
+	g_djkTransmissionInfoFrench,
 	g_djkTransmissionInfoGerman,
 	g_djkTransmissionInfoSpanish
 };

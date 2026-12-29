@@ -10,7 +10,7 @@ A separate object: functions of PlayerLandState call forward into it, and a func
 // relatives) and the second the effect action created for it (CPickupEffect).
 // Address: 0x00092FF0
 // Status: matching
-void CPlayer::dealDamage_MAYBE(UINT damage, int reaction, UINT idOfSomethingToCreate, int dropsBall) {
+void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBall) {
 	this->boostTimer = 0;
 	if (this->invulnerableTimer <= 0) {
 		if (dropsBall != 0) {
@@ -39,7 +39,7 @@ void CPlayer::dealDamage_MAYBE(UINT damage, int reaction, UINT idOfSomethingToCr
 			PlayProfKDamageClip();
 			break;
 		}
-		switch (idOfSomethingToCreate) {
+		switch (effectKind) {
 		case 1:
 			new CPickupEffect(this, (eACTID)-1, (eACTFLAG)0, 0xE, 0xB);
 			break;
@@ -92,9 +92,9 @@ void CPlayer::UpdateDrop() {
 		this->movementState = MOVESTATE_CRAWL;
 		return;
 	}
-	this->dropFade_MAYBE = this->dropFade_MAYBE - 0.011111111f;
-	if (this->dropFade_MAYBE < 0.0f) {
-		this->dropFade_MAYBE = 0.0f;
+	this->dropFade = this->dropFade - 0.011111111f;
+	if (this->dropFade < 0.0f) {
+		this->dropFade = 0.0f;
 	}
 	ApplyDeceleration();
 }
@@ -128,7 +128,7 @@ void CPlayer::SteerCrawl() {
 		this->speedForwards = 0.0f;
 		this->requestedAnimation = 0xA7;
 	}
-	if (getInputMask_MAYBE() & 0x10000) {
+	if (GetButtons() & 0x10000) {
 		this->dropFrames -= this->stats->dropRateHeld * 60.0f;
 	} else {
 		this->dropFrames -= this->stats->dropRate * 60.0f;
@@ -142,8 +142,8 @@ void CPlayer::SteerCrawl() {
 
 // Address: 0x000934A0
 // Status: matching
-void CPlayer::UpdateHitFrame_MAYBE() {
-	AddGroundStageQuery_MAYBE();
+void CPlayer::UpdateGroundHitFrame() {
+	AddGroundStageQuery();
 	SetupSphereQuery();
 	PlaceBackTag();
 }
@@ -169,12 +169,12 @@ int CPlayer::ReverseRamHit91
 () {
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	this->requestedAnimation = 0x91;
 	this->speedForwards = this->speedForwards * -1.0f;
 	this->animationLocked = 1;
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -185,11 +185,11 @@ int CPlayer::ReverseRamLayerA4
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
 	this->speedForwards = this->speedForwards * -1.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -200,11 +200,11 @@ int CPlayer::ReverseRamLayerA5
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
 	this->speedForwards = this->speedForwards * -1.0f;
-	this->skipRailSearch_MAYBE = 1;
+	this->skipRailSearch = 1;
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -237,9 +237,9 @@ int CPlayer::LayerHitA5
 // Status: matching
 int CPlayer::ShoutBump
 () {
-	BumpType0();
+	BumpPlayer();
 	PlayBump();
-	PlayShoutVoice_MAYBE();
+	PlayShoutVoice();
 	this->animationLocked = 1;
 	return 0;
 }
@@ -249,7 +249,7 @@ int CPlayer::ShoutBump
 int CPlayer::PassBallBackJump
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return StartBackwardJump();
 }
 
@@ -258,7 +258,7 @@ int CPlayer::PassBallBackJump
 int CPlayer::PassBallForwardJump
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return StartForwardJump();
 }
 
@@ -267,7 +267,7 @@ int CPlayer::PassBallForwardJump
 int CPlayer::PassBallReverseHit
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return ReverseHitDamaged();
 }
 
@@ -276,7 +276,7 @@ int CPlayer::PassBallReverseHit
 int CPlayer::PassBallReverseLight
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return ReverseLightHit();
 }
 
@@ -285,7 +285,7 @@ int CPlayer::PassBallReverseLight
 int CPlayer::DropBallReverseHalfHeavy
 () {
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return ReverseHalfHeavyHit();
 }
 
@@ -296,7 +296,7 @@ int CPlayer::DropBallLayerA4
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 1);
+	DealDamage(this->stats->damageRam, 0, 1, 1);
 	return 0;
 }
 
@@ -307,7 +307,7 @@ int CPlayer::DropBallLayerA5
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 1);
+	DealDamage(this->stats->damageRam, 0, 1, 1);
 	return 0;
 }
 
@@ -315,7 +315,7 @@ int CPlayer::DropBallLayerA5
 // Status: matching
 int CPlayer::DealRamDamage
 () {
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -323,7 +323,7 @@ int CPlayer::DealRamDamage
 // Status: matching
 int CPlayer::RamReverseHeavy
 () {
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return ReverseHeavyHit();
 }
 
@@ -333,7 +333,7 @@ int CPlayer::RamLayerA4
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -343,7 +343,7 @@ int CPlayer::RamLayerA5
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -351,11 +351,11 @@ int CPlayer::RamLayerA5
 // Status: matching
 int CPlayer::BumpRam
 () {
-	BumpType0();
+	BumpPlayer();
 	PlayBump();
-	PlayShoutVoice_MAYBE();
+	PlayShoutVoice();
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -364,7 +364,7 @@ int CPlayer::BumpRam
 int CPlayer::PassBallReverseHeavy
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return ReverseHeavyHit();
 }
 
@@ -374,7 +374,7 @@ int CPlayer::ReverseDropBall
 () {
 	this->speedForwards = -this->speedForwards;
 	dropBall();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return 0;
 }
 
@@ -383,8 +383,8 @@ int CPlayer::ReverseDropBall
 int CPlayer::PassBallBackJumpPlain
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
-	return StartBackwardJumpPlain_MAYBE();
+	DealDamage(this->stats->damageRam, 1, 1, 0);
+	return StartBackwardJumpPlain();
 }
 
 // Address: 0x00093B10
@@ -392,8 +392,8 @@ int CPlayer::PassBallBackJumpPlain
 int CPlayer::PassBallForwardJumpPlain
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
-	return StartForwardJumpPlain_MAYBE();
+	DealDamage(this->stats->damageRam, 1, 1, 0);
+	return StartForwardJumpPlain();
 }
 
 // Address: 0x00093B50
@@ -401,7 +401,7 @@ int CPlayer::PassBallForwardJumpPlain
 int CPlayer::ReverseHitDamagedDrop
 () {
 	ReverseHitDamaged();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return 1;
 }
 
@@ -410,7 +410,7 @@ int CPlayer::ReverseHitDamagedDrop
 int CPlayer::ReverseLightDrop
 () {
 	ReverseLightHit();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return 1;
 }
 
@@ -421,7 +421,7 @@ int CPlayer::HalfSpeedHitA3
 	this->requestedAnimation = 0xA3;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return 0;
 }
 
@@ -432,7 +432,7 @@ int CPlayer::HalfSpeedHitA4
 	this->requestedAnimation = 0xA4;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 1);
+	DealDamage(this->stats->damageRam, 0, 1, 1);
 	return 0;
 }
 
@@ -441,12 +441,12 @@ int CPlayer::HalfSpeedHitA4
 int CPlayer::StopHitAir
 () {
 	this->speedForwards = 0.0f;
-	this->someSpeed = 0.0f;
+	this->verticalSpeed = 0.0f;
 	this->airFrames = 0;
 	this->requestedAnimation = 0xA0;
 	this->animationLocked = 1;
 	this->airPhase = 2;
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+	DealDamage(this->stats->damageRam, 1, 1, 1);
 	return 0;
 }
 
@@ -456,7 +456,7 @@ int CPlayer::HitA1Drop
 () {
 	this->requestedAnimation = 0xA1;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 1);
+	DealDamage(this->stats->damageRam, 0, 1, 1);
 	return 0;
 }
 
@@ -466,7 +466,7 @@ int CPlayer::HitA2Drop
 () {
 	this->requestedAnimation = 0xA2;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 1);
+	DealDamage(this->stats->damageRam, 0, 1, 1);
 	return 0;
 }
 
@@ -482,7 +482,7 @@ int CPlayer::TurnTiredBackJump
 () {
 	this->angleY = this->contactAngle;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->tiredTimer = 0xB4;
 	return StartBackwardJump();
 }
@@ -492,10 +492,10 @@ int CPlayer::TurnTiredBackJump
 int CPlayer::TurnTiredBackJumpPlain
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->angleY = this->contactAngle;
 	this->tiredTimer = 0xB4;
-	return StartBackwardJumpPlain_MAYBE();
+	return StartBackwardJumpPlain();
 }
 
 // Address: 0x00093D90
@@ -503,9 +503,9 @@ int CPlayer::TurnTiredBackJumpPlain
 int CPlayer::TiredBackJumpPlain
 () {
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->tiredTimer = 0xB4;
-	return StartBackwardJumpPlain_MAYBE();
+	return StartBackwardJumpPlain();
 }
 
 // Address: 0x00093DE0
@@ -516,7 +516,7 @@ int CPlayer::GunHitRandomA4A5
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->requestedAnimation = roll < 0x32 ? 0xA4 : 0xA5;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -527,7 +527,7 @@ int CPlayer::GunHitA4
 	this->requestedAnimation = 0xA4;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -538,7 +538,7 @@ int CPlayer::GunHitA5
 	this->requestedAnimation = 0xA5;
 	this->speedForwards = this->speedForwards * 0.5f;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -549,7 +549,7 @@ int CPlayer::GunHitRandomA1A2
 	UINT roll = playerRNG(100);
 	this->requestedAnimation = roll < 0x32 ? 0xA1 : 0xA2;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -559,7 +559,7 @@ int CPlayer::GunHitA1
 () {
 	this->requestedAnimation = 0xA1;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -569,7 +569,7 @@ int CPlayer::GunHitA2
 () {
 	this->requestedAnimation = 0xA2;
 	this->animationLocked = 1;
-	dealDamage_MAYBE(this->stats->damageGun, 0, 5, 1);
+	DealDamage(this->stats->damageGun, 0, 5, 1);
 	return 0;
 }
 
@@ -577,7 +577,7 @@ int CPlayer::GunHitA2
 // Status: matching
 void CPlayer::MiscContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageMisc, 2, 2, 1);
+	DealDamage(this->stats->damageMisc, 2, 2, 1);
 	this->angleY = this->contactAngle;
 	PlayReactionVoice2();
 	(this->*g_miscContactHandlers[kind])();
@@ -585,29 +585,29 @@ void CPlayer::MiscContact(int kind, int unused) {
 
 // Address: 0x00093FB0
 // Status: matching
-void CPlayer::damageMisc1(int kind, int unused) {
+void CPlayer::AirMiscContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageMisc, 2, 2, 1);
+	DealDamage(this->stats->damageMisc, 2, 2, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_damageMisc1Handlers[kind])();
+	(this->*g_airMiscHandlers[kind])();
 }
 
 // Address: 0x00094000
 // Status: matching
 void CPlayer::ExplosionContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageExplosion, 2, 5, 1);
+	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angleY = this->contactAngle;
 	(this->*g_explosionContactHandlers[kind])();
 }
 
 // Address: 0x00094050
 // Status: matching
-void CPlayer::damageExplosion(int kind, int unused) {
+void CPlayer::AirExplosionContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageExplosion, 2, 5, 1);
+	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_damageExplosionHandlers[kind])();
+	(this->*g_airExplosionHandlers[kind])();
 }
 
 // Address: 0x000940A0
@@ -617,10 +617,10 @@ int CPlayer::SlowCopContact(int kind, float hitSpeed) {
 	if (this->speedForwards > 1.3888888f) {
 		return 0;
 	}
-	if (CountSetEntries() != 0) {
-		dealDamage_MAYBE(this->stats->damageCopHold, 1, 1, 1);
+	if (CountHolders() != 0) {
+		DealDamage(this->stats->damageCopHold, 1, 1, 1);
 	} else {
-		dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+		DealDamage(this->stats->damageRam, 1, 1, 1);
 	}
 	if (hitSpeed > 0.6944444f) {
 		int result = (this->*g_slowCopMidHandlers[kind])();
@@ -639,22 +639,22 @@ inline void CPlayer::LoseSpeed() {
 
 // Address: 0x00094150
 // Status: matching
-int CPlayer::damageCop_MAYBE(int kind, float hitSpeed) {
+int CPlayer::AirCopContact(int kind, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	if (CountSetEntries() != 0) {
-		dealDamage_MAYBE(this->stats->damageCopHold, 1, 1, 1);
+	if (CountHolders() != 0) {
+		DealDamage(this->stats->damageCopHold, 1, 1, 1);
 	} else {
-		dealDamage_MAYBE(this->stats->damageRam, 1, 1, 1);
+		DealDamage(this->stats->damageRam, 1, 1, 1);
 	}
 	if (this->speedForwards > 1.3888888f) {
 		return 0;
 	}
 	if (hitSpeed > 0.23148148f) {
-		int result = (this->*g_damageCopMidHandlers[kind])();
+		int result = (this->*g_airCopMidHandlers[kind])();
 		this->invulnerableTimer = this->params->invulnerableTime;
 		return result;
 	}
-	int result = (this->*g_damageCopSoftHandlers[kind])();
+	int result = (this->*g_airCopSoftHandlers[kind])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 	return result;
 }
@@ -663,27 +663,27 @@ int CPlayer::damageCop_MAYBE(int kind, float hitSpeed) {
 // Status: matching
 void CPlayer::FenceContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageFence, 2, 4, 1);
+	DealDamage(this->stats->damageFence, 2, 4, 1);
 	this->angleY = this->contactAngle;
 	(this->*g_fenceContactHandlers[kind])();
 }
 
 // Address: 0x00094240
 // Status: matching
-void CPlayer::damageMisc2(int kind, int unused) {
+void CPlayer::AirFenceContact(int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageMisc, 2, 4, 1);
+	DealDamage(this->stats->damageMisc, 2, 4, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_damageMisc2Handlers[kind])();
+	(this->*g_airFenceHandlers[kind])();
 }
 
 // Address: 0x00094290
 // Status: matching
-int CPlayer::damageFire
+int CPlayer::FireContact
 (int kind, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	dealDamage_MAYBE(this->stats->damageFire, 4, 3, 1);
-	this->contactTimer_MAYBE = 0xB4;
+	DealDamage(this->stats->damageFire, 4, 3, 1);
+	this->burnTimer = 0xB4;
 	SetLayerAnimation(0xEE, 0xB4);
 	return 0;
 }
@@ -697,7 +697,7 @@ int CPlayer::RamHitA3
 	this->ramSpeed = this->speedForwards;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -709,7 +709,7 @@ int CPlayer::RamLayerA4Slow
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->LoseSpeed();
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -721,7 +721,7 @@ int CPlayer::RamLayerA5Slow
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
 	this->LoseSpeed();
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -734,7 +734,7 @@ int CPlayer::RamHitA94
 	this->ramSpeed = this->speedForwards;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -747,7 +747,7 @@ int CPlayer::RamLayerA4Pass
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -760,7 +760,7 @@ int CPlayer::RamLayerA5Pass
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 0, 1, 0);
+	DealDamage(this->stats->damageRam, 0, 1, 0);
 	return 0;
 }
 
@@ -772,7 +772,7 @@ int CPlayer::SlowRamHit91
 	this->requestedAnimation = 0x91;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -783,7 +783,7 @@ int CPlayer::RamStart
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -792,7 +792,7 @@ int CPlayer::RamStart
 int CPlayer::LoseSpeedDamage
 () {
 	this->LoseSpeed();
-	dealDamage_MAYBE(this->stats->damageRam, 1, 1, 0);
+	DealDamage(this->stats->damageRam, 1, 1, 0);
 	return 0;
 }
 
@@ -811,7 +811,7 @@ int CPlayer::TiredRamHitA3() {
 	this->angleY = this->contactAngle;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	return 0;
 }
 
@@ -827,7 +827,7 @@ int CPlayer::TiredRamHitA94() {
 	this->angleY = this->contactAngle;
 	this->animationLocked = 1;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	return 0;
 }
 
@@ -840,6 +840,6 @@ int CPlayer::ResetRamTired() {
 	this->ramSpeed = this->speedForwards;
 	this->tiredTimer = 0xB4;
 	PassBall(this->contactController, this->contactTeam);
-	dealDamage_MAYBE(this->stats->damageRam, 1, 6, 0);
+	DealDamage(this->stats->damageRam, 1, 6, 0);
 	return 0;
 }

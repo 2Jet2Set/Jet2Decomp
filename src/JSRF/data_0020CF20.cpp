@@ -7,7 +7,7 @@ Data only: tables used from several objects, between the data of two others.
 
 
 // Address: 0x0020CF20
-char * g_modeNames_MAYBE[8] = {
+char * g_modeNames[8] = {
 	"Mission",
 	"LoadGame",
 	"PlayDemo",

@@ -73,9 +73,9 @@ static ColliderSphere g_fireKaijinSphere = { g_fireKaijinSphereParts, 2, { 0.0f,
 
 // Address: 0x00217378
 RouteState g_fireKaijinStates[12] = {
-	&CFireKaijin::State0, &CFireKaijin::State1, &CFireKaijin::State2, &CFireKaijin::State3,
-	&CFireKaijin::State4, &CFireKaijin::State5, &CFireKaijin::State6, &CFireKaijin::State7,
-	&CFireKaijin::State8, &CFireKaijin::State9, &CFireKaijin::State10, &CFireKaijin::State11
+	&CFireKaijin::PlaceAtStart, &CFireKaijin::WalkToStop, &CFireKaijin::AimFlame, &CFireKaijin::SprayFlame,
+	&CFireKaijin::LowerFlame, &CFireKaijin::RecoverB, &CFireKaijin::RecoverA, &CFireKaijin::KnockedDownA,
+	&CFireKaijin::WaitKnockedDownA, &CFireKaijin::KnockedDownB, &CFireKaijin::WaitKnockedDownB, &CFireKaijin::FadeOut
 };
 
 // The vectors that LocateMeshPoint transforms (a normal and a point of the model)
@@ -150,7 +150,7 @@ void CFireKaijin::Draw(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->vertex.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->vertex.z;
 		break;
 	case 8:
@@ -182,8 +182,8 @@ void CFireKaijin::Draw(unsigned phase) {
 		if (this->owner->flags & 0x8000) {
 			g_missionGeometry->DrawTagProgress(this->tag);
 		}
-		model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->alphaOverride = this->fadeAlpha * model->alphaOverride;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(this->pose1, 0.0f);
@@ -191,10 +191,10 @@ void CFireKaijin::Draw(unsigned phase) {
 		this->models[this->index]->stage1AlphaOffset = this->light;
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
-		if (this->overlay != NULL && (this->fade == 2 || this->fade == 1)) {
+		if (this->shadowModel != NULL && (this->fade == 2 || this->fade == 1)) {
 			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
 			RotateY(g_missionPlayer->angle);
-			this->overlay->Draw(0, 0);
+			this->shadowModel->Draw(0, 0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
 		break;
@@ -203,11 +203,11 @@ void CFireKaijin::Draw(unsigned phase) {
 
 // Address: 0x000D8130
 // Status: matching
-void CFireKaijin::DrawEvent_MAYBE(unsigned phase) {
+void CFireKaijin::DrawFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->owner->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->vertex.x, &this->models[0]->secondMesh->sphere.x);
+		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
 		this->owner->m_fZ = this->vertex.z;
 		break;
 	case 8:
@@ -231,8 +231,8 @@ void CFireKaijin::DrawEvent_MAYBE(unsigned phase) {
 			model->flags &= ~0x10;
 			this->models[this->index]->flags &= ~0x10;
 		}
-		model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-		model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+		model->tagFraction = this->tagFraction;
+		model->tagOffset = this->tagOffset;
 		model->alphaOverride = this->fadeAlpha * model->alphaOverride;
 		model->stage1AlphaOffset = this->light;
 		model->Draw(0, 0);
@@ -240,10 +240,10 @@ void CFireKaijin::DrawEvent_MAYBE(unsigned phase) {
 		this->models[this->index]->stage1AlphaOffset = this->light;
 		this->models[this->index]->DrawAt(model);
 		PopMatrix();
-		if (this->overlay != NULL && (this->fade == 2 || this->fade == 1)) {
+		if (this->shadowModel != NULL && (this->fade == 2 || this->fade == 1)) {
 			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
 			RotateY(g_missionPlayer->angle);
-			this->overlay->Draw(0, 0);
+			this->shadowModel->Draw(0, 0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
 		break;
@@ -253,7 +253,7 @@ void CFireKaijin::DrawEvent_MAYBE(unsigned phase) {
 // Address: 0x000D8350
 // Status: matching
 // State 8.
-void CFireKaijin::State8() {
+void CFireKaijin::WaitKnockedDownA() {
 	if (this->animationState != 8) {
 		this->state = 6;
 	}
@@ -262,7 +262,7 @@ void CFireKaijin::State8() {
 // Address: 0x000D8370
 // Status: matching
 // State 10.
-void CFireKaijin::State10() {
+void CFireKaijin::WaitKnockedDownB() {
 	if (this->animationState != 10) {
 		this->state = 5;
 	}
@@ -271,7 +271,7 @@ void CFireKaijin::State10() {
 // Address: 0x000D8390
 // Status: matching
 // State 11: fades the model out and deletes the owner.
-void CFireKaijin::State11() {
+void CFireKaijin::FadeOut() {
 	if (this->animationState == 12) {
 		if (this->fadeLevel > 0.0f) {
 			this->fadeLevel -= 0.0055555557f;
@@ -394,7 +394,7 @@ BOOL CFireKaijin::WalkToPoint() {
 // Queues the collision queries of a frame: a box around the step of the owner
 // and a sphere around it.
 void CFireKaijin::QueueQueries() {
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	D3DVECTOR steps[2];
 	if (!(owner->flags & 0x80) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
 		this->floor.results.objectResultCnt = 0;
@@ -428,7 +428,7 @@ void CFireKaijin::QueueQueries() {
 // Drops the owner onto the ground below it (or lets it fall).
 void CFireKaijin::DropToGround() {
 	D3DVECTOR from;
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	if (!(owner->flags & 0x80) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
 		return;
 	}
@@ -485,12 +485,12 @@ void CFireKaijin::LocateMeshPoint(D3DVECTOR * out1, D3DVECTOR * out2) {
 
 // Address: 0x000D8A40
 // Status: matching
-CFireKaijin::CFireKaijin(CFlock * owner) {
+CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	RouteFile * file = (RouteFile *)FileGet(eFILETYPE_ENEMY, eENEMY_FIREKAIJIN, 0, 0);
 	this->models = file->models;
 	this->file = file->animations;
 	this->index = 1;
-	this->vertex = this->models[0]->secondMesh->sphere;
+	this->vertex = this->models[0]->wholeMesh->sphere;
 	this->state = 0;
 	this->lastAnimationState = 0;
 	this->animationState = 0;
@@ -504,7 +504,7 @@ CFireKaijin::CFireKaijin(CFlock * owner) {
 	this->blend = 0;
 	this->overlay2 = 0;
 	this->weight_overlay2 = 0;
-	this->trailAction = -1;
+	this->flameAction = -1;
 	this->pose1 = NewAnimation(this->file->entries[0], 1);
 	this->pose2 = NewAnimation(this->file->entries[0], 1);
 	this->pose3 = NewAnimation(this->file->entries[0], 1);
@@ -513,13 +513,13 @@ CFireKaijin::CFireKaijin(CFlock * owner) {
 	this->floor.mask = 0x41B;
 	memset(&this->around, 0, sizeof(this->around));
 	this->around.mask = 0x824;
-	this->sphereRadius_MAYBE = 3.0f;
+	this->sphereRadius = 3.0f;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_fireKaijinSphere);
 	this->sphereQuery.mask1 = 2;
 	this->sphereQuery.mask2 = 1;
 	this->sphereQuery.results = NULL;
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_fireKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_fireKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	} else {
@@ -527,13 +527,13 @@ CFireKaijin::CFireKaijin(CFlock * owner) {
 		this->point = -1;
 	}
 	this->pointHeld = 0;
-	this->tagGlowFrom_MAYBE = 0.0f;
-	this->tagGlowTo_MAYBE = 0.0f;
-	RouteFile * overlay = (RouteFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
-	if (overlay != NULL) {
-		this->overlay = overlay->models[0];
+	this->tagFraction = 0.0f;
+	this->tagOffset = 0.0f;
+	RouteFile * shadowModel = (RouteFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
+	if (shadowModel != NULL) {
+		this->shadowModel = shadowModel->models[0];
 	} else {
-		this->overlay = NULL;
+		this->shadowModel = NULL;
 	}
 	this->handle = -1;
 }
@@ -596,19 +596,19 @@ void CFireKaijin::Update() {
 
 // Address: 0x000D8E90
 // Status: matching
-void CFireKaijin::LateUpdate_MAYBE() {
+void CFireKaijin::LateUpdate() {
 	this->DropToGround();
 	if (!(this->owner->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagGlowTo_MAYBE, &this->tagGlowFrom_MAYBE)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->owner->flags &= ~0x1008000;
 			this->state = 11;
 		this->animationState = 11;
 			this->owner->GiveBackCount(1);
-			CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->trailAction);
+			CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->flameAction);
 			if (action != NULL) {
 				action->Stop();
-				this->trailAction = -1;
+				this->flameAction = -1;
 			}
 			this->pointHeld = 1;
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -629,7 +629,7 @@ void CFireKaijin::LateUpdate_MAYBE() {
 			PopMatrix();
 			g_pointRegistry.SetPointPosition(this->point, &vertex);
 		}
-		if (this->trailOn == 0) {
+		if (this->flameOn == 0) {
 			D3DVECTOR a;
 			D3DVECTOR b;
 			this->LocateMeshPoint(&a, &b);
@@ -645,7 +645,7 @@ void CFireKaijin::LateUpdate_MAYBE() {
 // Address: 0x000D9040
 // Status: matching
 // State 0: puts the owner at its start and finds the first point.
-void CFireKaijin::State0() {
+void CFireKaijin::PlaceAtStart() {
 	this->position = this->owner->home;
 	this->owner->position = this->owner->home;
 	this->owner->verticalSpeed = 0.0f;
@@ -668,15 +668,15 @@ void CFireKaijin::State0() {
 	if (effects != NULL) {
 		this->effectHandle = effects->CreateEffect(0x47, NULL, NULL);
 	}
-	this->trailOn = 0;
+	this->flameOn = 0;
 	this->light = g_lightStack.LightValue(&this->owner->position, -1);
 }
 
 // Address: 0x000D9140
 // Status: matching
 // State 7.
-void CFireKaijin::State7() {
-	CFlock * owner = this->owner;
+void CFireKaijin::KnockedDownA() {
+	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
 		this->state = 8;
@@ -693,8 +693,8 @@ void CFireKaijin::State7() {
 // Address: 0x000D91B0
 // Status: matching
 // State 9.
-void CFireKaijin::State9() {
-	CFlock * owner = this->owner;
+void CFireKaijin::KnockedDownB() {
+	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
 		this->state = 10;
@@ -711,7 +711,7 @@ void CFireKaijin::State9() {
 // Address: 0x000D9430
 // Status: matching
 // State 1: walks to the nearest point and stops there.
-void CFireKaijin::State1() {
+void CFireKaijin::WalkToStop() {
 	int previous;
 	if (this->WalkToPoint()) {
 		previous = this->current;
@@ -736,7 +736,7 @@ void CFireKaijin::State1() {
 // Status: matching
 // State 2: turns towards the place of the stop; when it faces it, makes the
 // effect (and the sounds) and goes on to state 3.
-void CFireKaijin::State2() {
+void CFireKaijin::AimFlame() {
 	this->owner->target = &this->points[this->nearest].route[this->frame];
 	if (this->TurnToPoint() && this->animationPhase == 2) {
 		D3DVECTOR a;
@@ -745,17 +745,17 @@ void CFireKaijin::State2() {
 		this->animationState = 3;
 		this->counter = 0;
 		this->LocateMeshPoint(&a, &b);
-		CActBase * old = g_lpActMan->GetAction((eACTID)this->trailAction);
+		CActBase * old = g_lpActMan->GetAction((eACTID)this->flameAction);
 		if (old != NULL) {
 			old->SetDelete(old);
 			old->SetDeleteChild(old->m_lpChild);
 		}
-		this->trailAction = MakeTrailAction(&a, &b);
+		this->flameAction = MakeTrailAction(&a, &b);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->RestartEffect(this->effectHandle, 1);
 		}
-		this->trailOn = 1;
+		this->flameOn = 1;
 		this->owner->RunCallback(0xC, &this->owner->position);
 		this->owner->RunCallback(0x19, &a);
 	}
@@ -765,8 +765,8 @@ void CFireKaijin::State2() {
 // Address: 0x000D9610
 // Status: matching
 // State 3.
-void CFireKaijin::State3() {
-	CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->trailAction);
+void CFireKaijin::SprayFlame() {
+	CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->flameAction);
 	if (action != NULL) {
 		D3DVECTOR a;
 		D3DVECTOR b;
@@ -775,12 +775,12 @@ void CFireKaijin::State3() {
 		this->PushOutOfContact();
 		return;
 	}
-	if (this->trailOn != 0) {
+	if (this->flameOn != 0) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->RestartEffect(this->effectHandle, 0);
 		}
-		this->trailOn = 0;
+		this->flameOn = 0;
 	}
 	this->counter++;
 	if (this->counter > 0) {
@@ -788,14 +788,14 @@ void CFireKaijin::State3() {
 		this->animationState = 4;
 		this->counter = 0;
 	}
-	this->trailAction = -1;
+	this->flameAction = -1;
 	this->PushOutOfContact();
 }
 
 // Address: 0x000D96D0
 // Status: matching
 // State 4.
-void CFireKaijin::State4() {
+void CFireKaijin::LowerFlame() {
 	if (this->animationPhase == 2) {
 		this->frame++;
 		if (this->frame < this->points[this->nearest].frames) {
@@ -812,9 +812,9 @@ void CFireKaijin::State4() {
 // Address: 0x000D9730
 // Status: matching
 // State 5.
-void CFireKaijin::State5() {
+void CFireKaijin::RecoverB() {
 	this->owner->flags &= ~0x1000000;
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationState != 5) {
 		this->state = 1;
@@ -827,9 +827,9 @@ void CFireKaijin::State5() {
 // Address: 0x000D9780
 // Status: matching
 // State 6.
-void CFireKaijin::State6() {
+void CFireKaijin::RecoverA() {
 	this->owner->flags &= ~0x1000000;
-	CFlock * owner = this->owner;
+	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationState != 6) {
 		this->state = 1;
@@ -885,17 +885,17 @@ found:
 	this->animationState = state;
 	this->owner->flags &= ~0x8000;
 	this->owner->flags |= 0x1000000;
-	CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->trailAction);
+	CTrailEffect * action = (CTrailEffect *)g_lpActMan->GetAction((eACTID)this->flameAction);
 	if (action != NULL) {
 		action->Stop();
-		this->trailAction = -1;
+		this->flameAction = -1;
 	}
 	this->owner->RunCallback(0x10, &this->owner->position);
 }
 
 // Address: 0x000D9390
 // Status: matching
-void __cdecl MakeFireKaijin(CFlock * owner, MissionRecord * record) {
+void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record) {
 	CFireKaijin * machine = new CFireKaijin(owner);
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x100);
 	machine->owner = owner;

@@ -16,7 +16,7 @@ game; the class is in CFadeManager.hpp).
 #include <xtl.h>
 
 BOOL PauseAllSounds(int paused);
-extern DWORD g_ownsEventFile_MAYBE;
+extern DWORD g_ownsEventFile;
 
 float __cdecl fmin(float a, float b);
 float __cdecl fmax(float a, float b);
@@ -46,7 +46,7 @@ extern D3DRECT g_viewports[];
 // bytes). The camera looks from `from` to `to` (set by CEventPlayer) and the
 // colour fades from `colour` to `target` by `speed` a frame.
 struct CEventCamera : CDrawBase {
-	DWORD     reserved_MAYBE;
+	DWORD     unused_0x98;
 	DWORD     unused_0x9C;
 	UINT      viewport;     // 0xA0, index in g_viewports
 	BOOL      useFrom;      // 0xA4, the stage visibility is taken from `from`
@@ -86,6 +86,6 @@ struct CEventCamera : CDrawBase {
 
 void SetFadeStartColour(DWORD packed);
 void SetFadeEndColour(DWORD packed, float fSpeed);
-BOOL getSomeUnknownAllocated_0x6Field();
+BOOL IsFadeOver();
 
 #endif

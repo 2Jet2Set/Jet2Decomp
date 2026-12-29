@@ -25,7 +25,7 @@ extern SJRBF sjrbf_obj[256];
 extern Sint32 sjrbf_init_cnt;
 extern void *sjrbf_vtbl[12];
 extern const Uint32 sjrbf_uuid[4];
-extern void SjErrorHang_MAYBE(void);
+extern void SJRBF_Error(void);
 
 extern void *memcpy(void *, const void *, unsigned int);
 #pragma intrinsic(memcpy)
@@ -269,7 +269,7 @@ SJRBF *SJRBF_Create(Sint8 *buf, Sint32 bufsize, Sint32 xsize)
 		sj->bufsize = bufsize;
 		sj->xsize = xsize;
 		sj->uuid = (void *)sjrbf_uuid;
-		sj->errfn = (void (*)(void *, Sint32))SjErrorHang_MAYBE;
+		sj->errfn = (void (*)(void *, Sint32))SJRBF_Error;
 		sj->errobj = sj;
 		sj->ndata = 0;
 		sj->nfree = bufsize;

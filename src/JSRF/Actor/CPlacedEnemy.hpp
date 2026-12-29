@@ -10,7 +10,7 @@ CPlacedKigurumi), with the sound callback that its factory stores in the owner.
 
 #include "CPathEnemy.hpp" // EnemyModel, AnimationTable, EnemyFile, g_missionPlayer, g_missionGeometry
 #include "../Effect/CMotionTrail.hpp" // EnemyFile
-#include "ThrownObject.hpp" // SpawnThrownObject
+#include "Shot.hpp" // SpawnShot
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, g_lpTagManager
 #include "../../MUSASHI/MMatrix.hpp"
@@ -48,7 +48,7 @@ struct PlacedEnemyConfig {
 	float unused_0x2C;
 	float fadeStart;   // the distances of the fade
 	float fadeEnd;
-	float hideDistance_MAYBE;
+	float hideDistance;
 	float fallAccel;   // the fall acceleration
 	float fallLimit;   // and its limit
 	float unused_0x44;
@@ -65,9 +65,9 @@ struct PlacedEnemyDelays {
 	int   unused_0x04;
 	float unused_0x08;
 	int   unused_0x0C;
-	int   throwInterval;   // frames between the throws
+	int   shotInterval;    // frames between the throws
 	int   unused_0x14;
-	int   firstThrowFrames;
+	int   firstShotFrames;
 	int   unused_0x1C;
 	int   unused_0x20;
 };
@@ -83,7 +83,7 @@ typedef void (CPlacedEnemy::*PlacedEnemyState)();
 extern PlacedEnemyState g_placedEnemyAnimationTable[17];   // the functions of the animations, indexed by animState
 extern PlacedEnemyState g_placedEnemyStateTable[19];   // the state functions, indexed by state
 
-struct CPlacedEnemy : CActBase, CPathNode {
+struct CPlacedEnemy : CActBase, CMissionMember {
 	int                  state;          // 0xBC, index of the state function in g_placedEnemyStateTable
 	D3DVECTOR            step;       // 0xC0, the step of the last move
 	D3DVECTOR            target;         // 0xCC, where the move ends
@@ -95,14 +95,14 @@ struct CPlacedEnemy : CActBase, CPathNode {
 	float                fallStartY;      // 0x104, the height at the start of a fall
 	int                  visibility;      // 0x108, how the model was drawn: 0, 1 or 2
 	UINT                 fadeStep;      // 0x10C
-	float                drawFade_MAYBE;      // 0x110
+	float                drawFade;            // 0x110
 	float                fadeLevel;      // 0x114
 	PlacedEnemyConfig * config;         // 0x118
 	PlacedEnemyDelays * delays;         // 0x11C
 	D3DVECTOR            startPosition;      // 0x120, where it starts
 	int                  startHeading;      // 0x12C, how it faces at the start
 	EnemyModel *  model;          // 0x130
-	EnemyModel *  shadowModel_MAYBE;      // 0x134
+	EnemyModel *  shadowModel;            // 0x134
 	PlacedEnemyAnims * file;           // 0x138
 	Motion *              animation;      // 0x13C
 	Motion *       blendFrom;      // 0x140, the animation to blend from
@@ -125,61 +125,61 @@ struct CPlacedEnemy : CActBase, CPathNode {
 	CollisionQuery       query;          // 0x184
 	ColliderSphereQuery  sphereQuery;    // 0x1C8
 	int                  tag;            // 0x1EC, in g_lpTagManager, -1 for none
-	float                tagGlowFrom_MAYBE;      // 0x1F0
-	float                tagGlowTo_MAYBE;      // 0x1F4
-	int                  hoverSound_MAYBE;      // 0x1F8, a sound of the owner
-	int                  throwSound_MAYBE;      // 0x1FC
+	float                tagFraction;            // 0x1F0
+	float                tagOffset;            // 0x1F4
+	int                  gunSound;              // 0x1F8, a sound of the owner
+	int                  hitSound;              // 0x1FC
 
-	CPlacedEnemy(CFlock * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record);   // 0x000F5E70
+	CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record); // 0x000F5E70
 	virtual ~CPlacedEnemy();                                       // 0x000F60C0, scalar deleting destructor 0x000F6A10
 	virtual void Exec0Default();                                   // 0x000F61D0
 	virtual void Exec1Default();                                   // 0x000F62B0
 	virtual void DrawListDefault(unsigned phase);                // 0x000F4DD0
 	virtual void DrawListFreezeCam(unsigned phase);              // 0x000F4FF0
 	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
-	virtual void State0();                            // 0x000F51A0
-	virtual void State1();                            // 0x000F5310
-	virtual void State2();                            // 0x000F5380
-	virtual void State3();                            // 0x000F53E0
-	virtual void State4();                            // 0x000F63E0
-	virtual void State5();                            // 0x000F6480
-	virtual void State6();                            // 0x000F6500
-	virtual void State7();                            // 0x000F54C0
-	virtual void State8();                            // 0x000F5510
-	virtual void State9();                            // 0x000F5550
-	virtual void State10();                            // 0x000F55A0
-	virtual void State11();                            // 0x000F6580
-	virtual void State12();                            // 0x000F55E0
-	virtual void State13();                            // 0x000F6620
-	virtual void State14();                            // 0x000F5600
-	virtual void State15();                            // 0x000F5620
-	virtual void State16();                            // 0x000F66C0
-	virtual void State17();                            // 0x000F6700
-	virtual void State18();                            // 0x000F5640
-	virtual void BounceOffStage();                            // 0x000F6770
-	virtual void AnimationState0();                            // 0x000F6B70
-	virtual void AnimationState1();                            // 0x000F6BF0
-	virtual void AnimationState2();                            // 0x000F6C40
-	virtual void AnimationState3();                            // 0x000F6C90
-	virtual void AnimationState4();                            // 0x000F6D60
-	virtual void AnimationState5();                            // 0x000F6DD0
-	virtual void AnimationState6();                            // 0x000F6E30
-	virtual void AnimationState7();                            // 0x000F6E90
-	virtual void AnimationState8();                            // 0x000F6F00
-	virtual void AnimationState9();                            // 0x000F6F70
-	virtual void AnimationState10();                            // 0x000F6FE0
-	virtual void AnimationState11();                            // 0x000F7050
-	virtual void AnimationState12();                            // 0x000F70E0
-	virtual void AnimationState13();                            // 0x000F7120
-	virtual void AnimationState14();                            // 0x000F7180
-	virtual void AnimationState15();                            // 0x000F71D0
-	virtual void AnimationState16();                            // 0x000F7230
+	virtual void PlaceAtStart();                      // 0x000F51A0
+	virtual void WaitForPlayer();                     // 0x000F5310
+	virtual void Stand();                             // 0x000F5380
+	virtual void RaiseGun();                          // 0x000F53E0
+	virtual void ShootAhead();                        // 0x000F63E0
+	virtual void ShootAtPlayer();                     // 0x000F6480
+	virtual void LowerGun();                          // 0x000F6500
+	virtual void LieForward();                        // 0x000F54C0
+	virtual void GetUpForward();                      // 0x000F5510
+	virtual void LieBackward();                       // 0x000F5550
+	virtual void GetUpBackward();                      // 0x000F55A0
+	virtual void FlyRight();                           // 0x000F6580
+	virtual void LandRight();                          // 0x000F55E0
+	virtual void FlyLeft();                            // 0x000F6620
+	virtual void LandLeft();                           // 0x000F5600
+	virtual void Tagged();                             // 0x000F5620
+	virtual void StartFatalFall();                     // 0x000F66C0
+	virtual void FatalFall();                          // 0x000F6700
+	virtual void Vanish();                             // 0x000F5640
+	virtual void HandleContacts();                            // 0x000F6770
+	virtual void PlayStand();                                  // 0x000F6B70
+	virtual void PlayRaiseGun();                               // 0x000F6BF0
+	virtual void PlayShoot();                                  // 0x000F6C40
+	virtual void PlayShootTurning();                           // 0x000F6C90
+	virtual void PlayLowerGun();                               // 0x000F6D60
+	virtual void PlayGetUpForward();                           // 0x000F6DD0
+	virtual void PlayGetUpBackward();                          // 0x000F6E30
+	virtual void PlayFlyRight();                               // 0x000F6E90
+	virtual void PlayLandRight();                              // 0x000F6F00
+	virtual void PlayFlyLeft();                                // 0x000F6F70
+	virtual void PlayLandLeft();                                // 0x000F6FE0
+	virtual void PlayTagged();                                  // 0x000F7050
+	virtual void HoldLastFrame();                               // 0x000F70E0
+	virtual void PlayFallForward();                             // 0x000F7120
+	virtual void PlayFallForwardLanding();                      // 0x000F7180
+	virtual void PlayFallBackward();                            // 0x000F71D0
+	virtual void PlayFallBackwardLanding();                     // 0x000F7230
 
 	// Not virtual
 	void TurnTowardPlayer();
-	void ThrowFromModel(BOOL aimAtPlayer);
-	void StartLaunch();
-	void StartHighLaunch();
+	void Shoot(BOOL aimAtPlayer);
+	void BounceRight();
+	void BounceLeft();
 	void AdvanceTarget();
 	void MoveAlongGround();
 	void SetupCollision();
@@ -191,6 +191,6 @@ struct CPlacedEnemy : CActBase, CPathNode {
 int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position);
 
 // Makes the objects of a mission object
-void __cdecl MakePlacedEnemy(CFlock * owner, PlacedEnemyRecords * record);
+void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record);
 
 #endif

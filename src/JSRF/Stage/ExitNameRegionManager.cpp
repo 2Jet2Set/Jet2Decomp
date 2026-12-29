@@ -17,9 +17,9 @@ void * CSysExitNameRegionManager::AddRegion(void * regionSource) {
 	ExitNameRegion * region = (ExitNameRegion *)operator new(sizeof(ExitNameRegion));
 	region->volume = source->volume;
 	region->name = source->name;
-	region->nameParam0_MAYBE = source->nameParam0_MAYBE;
-	region->nameParam1_MAYBE = source->nameParam1_MAYBE;
-	region->nameParam2_MAYBE = source->nameParam2_MAYBE;
+	region->nameX = source->nameX;
+	region->nameY = source->nameY;
+	region->nameZ = source->nameZ;
 	region->next = NULL;
 	*this->regionsTail = region;
 	region->prevNext = this->regionsTail;
@@ -75,10 +75,10 @@ void CSysExitNameRegionManager::calledDuringExec() {
 	for (ExitNameMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
 		for (ExitNameRegion * region = this->regions; region != NULL; region = region->next) {
-			if (someVecsDirectionCheck((D3DVECTOR *)member, (D3DVECTOR *)region)) {
+			if (IsInVolume((D3DVECTOR *)member, (D3DVECTOR *)region)) {
 				member->active = TRUE;
 				member->name = region->name;
-				member->nameParams_MAYBE = *(D3DVECTOR *)&region->nameParam0_MAYBE;
+				member->namePosition = *(D3DVECTOR *)&region->nameX;
 				break;
 			}
 			if (member->active) {

@@ -3,7 +3,7 @@
    Vtable 0x1D2580 points at deleting destructor 0x1101C0, Exec0Default
    0x1101E0 and DrawListDefault 0x110330. The next constructor (0x110710)
    stores vtable 0x1D26A8 and starts the following object. */
-#include "CounterWindow.hpp"
+#include "ComboScore.hpp"
 #include "CResultCounters.hpp"
 #include "../Mission/CRaceMarkers.hpp"
 #include "../Stage/CSysTagManager.hpp"
@@ -21,7 +21,7 @@ extern float g_resultRowY[4];
 // Status: matching
 CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, UINT kind, UINT layout) : CActBase(parent,id,flags) {
 	this->kind = kind;
-	this->layout_MAYBE = layout;
+	this->layout = layout;
 	for (int i=0;i<4;i++) {
 		this->rows[i].character = -1;
 		this->rows[i].state = 0;
@@ -31,7 +31,7 @@ CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, U
 	this->counter = 0;
 	this->count = 0;
 	for (int i=0;i<4;i++) {
-		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i+eACTID_SOMEPLAYERSTATE_MIN));
+		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i+eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (player != NULL) {
@@ -53,7 +53,7 @@ CResultCounters::CResultCounters(CActBase * parent, eACTID id, eACTFLAG flags, U
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT,3,0,0));
 		for (int i=0;i<4;i++) {
 			this->vertices[i].colour = 0xFFFFFFFF;
-			this->vertices[i].specular_MAYBE = 0xFFFFFF;
+			this->vertices[i].specular = 0xFFFFFF;
 		}
 	}
 }

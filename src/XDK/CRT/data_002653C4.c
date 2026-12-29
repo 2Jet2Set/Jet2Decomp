@@ -5,4 +5,4 @@ statics. The XDK 4361 objects linked between them (the runtime's from wctomb to 
 process) have no data missing here. */
 
 // Address: 0x002653C4
-unsigned long g_bssGap_MAYBE[5] = { 0 };
+unsigned long g_bssGap[5] = { 0 };

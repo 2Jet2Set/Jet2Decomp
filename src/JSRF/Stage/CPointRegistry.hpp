@@ -19,7 +19,7 @@ struct RegisteredPoint {
 	int               id;         // 0x10
 	BOOL              enabled;    // 0x14
 	int               owner;      // 0x18, the object it belongs to; a query with excludeOwner skips it
-	BOOL              lockTarget_MAYBE; // 0x1C, a query that tests it takes it whatever the distance
+	BOOL              forcesLockOn;     // 0x1C, a query that tests it takes it whatever the distance
 	int               team;       // 0x20, -1 for none, else tested against a query's queryTeam
 	DWORD             hitValues[4]; // 0x24, values of the chained queries that hit this point
 	UINT              hitCount;   // 0x34, count of hitValues
@@ -43,12 +43,12 @@ struct PointQuery {
 	float             maxDistance[3]; // 0x38, greatest distance per point type
 	float             heightAbove; // 0x44, height range above
 	float             heightBelow; // 0x48, height range below
-	BOOL              chained_MAYBE; // 0x4C, records its value in the points hit by the previous result
+	BOOL              keepResult;    // 0x4C, records its value in the points hit by the previous result
 	DWORD             value;      // 0x50, value stored in the points hit
 	int               excludeOwner; // 0x54, points with this owner are skipped
 	int               result;     // 0x58, id of the point found, or -1
 	DWORD             typeMask;   // 0x5C
-	int               teamMode_MAYBE; // 0x60, 0: points of queryTeam are skipped, 1: only they pass
+	int               ownTeamOnly;    // 0x60, 0: points of queryTeam are skipped, 1: only they pass
 	int               queryTeam;  // 0x64
 	PointQuery *   next;       // 0x68
 };
@@ -77,9 +77,9 @@ struct CPointRegistry {
 	CPointRegistry();
 	virtual ~CPointRegistry();
 
-	int                    AddMember(int type, BOOL lockTarget_MAYBE, int owner, int team);
+	int                    AddMember(int type, BOOL forcesLockOn, int owner, int team);
 	struct RegisteredPoint * FindPoint(int id);
-	void                   clearFieldsInSomeLinkedList();
+	void                   ClearQueries();
 	void                   calledDuringExec();
 	void                   SetPointEnabled(int id, BOOL enabled);
 	void                   AddQuery(struct PointQuery * query);

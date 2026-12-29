@@ -57,7 +57,7 @@ void ADXSTM_Finish(void)
 // Status: matching
 // The handle is stored right after the stream: that order of the stores gives the original
 // argument loads.
-ADX_STM *ADXSTMF_CreateCvfs_MAYBE(void *fh, Sint32 base, Sint32 size, SJ sj)
+ADX_STM *ADXSTMF_CreateCvfsRt(void *fh, Sint32 base, Sint32 size, SJ sj)
 {
 	ADX_STM *stm = 0;
 	Sint32 i;
@@ -280,7 +280,7 @@ ADX_STM *ADXSTM_OpenFnameRangeExRt(const char *path, Sint32 a, Sint32 b, Sint32 
 		ADXERR_CallErrFunc2("E00041205 ADXSTM_OpenFnameRangeExRt: can't open ", path);
 		return 0;
 	}
-	stm = ADXSTMF_CreateCvfs_MAYBE(fh, b, c << 11, d);
+	stm = ADXSTMF_CreateCvfsRt(fh, b, c << 11, d);
 	if (stm != 0) {
 		cvFsSeek(stm->fh, stm->base, 0);
 		cvFsTell(stm->fh);
@@ -299,7 +299,7 @@ ADX_STM *ADXSTM_OpenFnameEx(const char *path, SJ sj)
 		ADXERR_CallErrFunc2("E00041205 ADXSTM_OpenFnameEx: can't open ", path);
 		return 0;
 	}
-	stm = ADXSTMF_CreateCvfs_MAYBE(fh, 0, size, sj);
+	stm = ADXSTMF_CreateCvfsRt(fh, 0, size, sj);
 	if (stm != 0) {
 		cvFsSeek(stm->fh, stm->base, 0);
 		cvFsTell(stm->fh);

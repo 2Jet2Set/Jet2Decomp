@@ -395,16 +395,16 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 		}
 		TransformVertex(&out->direction.x, &v->x);
 	}
-	CameraKeyValue * values = path->angleA_MAYBE;
+	CameraKeyValue * values = path->roll;
 	if (values != NULL) {
 		UINT first = values[0].time;
 		UINT i;
-		for (i = path->angleACount_MAYBE - 1; i >= 0; i--) {
+		for (i = path->rollCount - 1; i >= 0; i--) {
 			if ((float)(values[i].time - first) <= frame) {
 				break;
 			}
 		}
-		if (i == path->angleACount_MAYBE - 1) {
+		if (i == path->rollCount - 1) {
 			out->roll = values[i].value;
 		} else {
 			float t = frame - (float)(values[i].time - first);
@@ -418,16 +418,16 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 			out->roll = rint(delta * t + from);
 		}
 	}
-	values = path->angleB_MAYBE;
+	values = path->fov;
 	if (values != NULL) {
 		UINT first = values[0].time;
 		UINT i;
-		for (i = path->angleBCount_MAYBE - 1; i >= 0; i--) {
+		for (i = path->fovCount - 1; i >= 0; i--) {
 			if ((float)(values[i].time - first) <= frame) {
 				break;
 			}
 		}
-		if (i == path->angleBCount_MAYBE - 1) {
+		if (i == path->fovCount - 1) {
 			out->fov = values[i].value;
 		} else {
 			float t = frame - (float)(values[i].time - first);

@@ -28,8 +28,8 @@ struct PlaneRegionSource {
 
 // What a member that crosses a region leaves in the buffer (0x0C bytes)
 struct PlaneHit {
-	DWORD regionData_MAYBE;
-	DWORD regionState_MAYBE;
+	DWORD kind;
+	DWORD id;
 	DWORD controllerIndex; // 0x08, the member's (PlaneRegionMember in PlayerHelpers.hpp)
 };
 
@@ -47,8 +47,8 @@ struct PlaneRegion {
 // one and sets its controllerIndex)
 struct PlaneRegionMember {
 	SegmentRecord              line;     // 0x00
-	DWORD                     regionData_MAYBE;
-	DWORD                     regionState_MAYBE;
+	DWORD                     kind;
+	DWORD                     id;
 	DWORD                     controllerIndex; // 0x38
 	PlaneRegionMember * * prevNext; // 0x3C
 	PlaneRegionMember *   next;     // 0x40

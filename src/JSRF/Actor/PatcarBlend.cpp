@@ -71,5 +71,5 @@ void CPatcar::BlendAnimations() {
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[2], this->turnBlend);
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[3], ratio);
 	}
-	addModOrClamp(this->animations[4], &this->idleFrame_MAYBE, 0.5f, FALSE);
+	addModOrClamp(this->animations[4], &this->lightFrame, 0.5f, FALSE);
 }

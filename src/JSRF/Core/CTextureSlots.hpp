@@ -32,7 +32,7 @@ struct CTextureSlots {
 	UINT                     key101Index;        // index into key101Handles (key 0x101)
 	UINT                     key100Handles[10];
 	UINT                     key101Handles[10];
-	UINT                     lastKey;          // 0x103C, keys made by CreateDepthBufferKey_MAYBE
+	UINT                     lastKey;          // 0x103C, keys made by CreateRenderTargetKey
 
 	CTextureSlots();
 	virtual ~CTextureSlots();
@@ -45,8 +45,8 @@ struct CTextureSlots {
 	// called with g_textureSlots in ecx
 	void SetKey100Index(UINT index);
 	void SetKey101Index(UINT index);
-	UINT CreateDepthBufferKey_MAYBE(UINT size);
 	UINT CreateRenderTargetKey(UINT size);
+	UINT CreateBlankTextureKey(UINT size);
 	UINT LoadFixedKeyTexture(int index, UINT texture);
 	// Called by StageBin (RacePathManager); a free function, called with
 	// g_textureSlots in ecx

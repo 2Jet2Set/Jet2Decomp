@@ -240,7 +240,7 @@ void CVersusModeSelect::ReadJoinInput() {
 // moves it with the stick (0x40 and 0x80) for the first kind of game, and sends the page to state 2
 // when a player presses a button (0x1 or 0x4). Returns 1 for that.
 int CVersusModeSelect::ReadCursorInput() {
-	g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	UINT type = this->kind;
 	UINT limit = 0;
 	if (type == 0 && this->playerCount > 2) {
@@ -306,8 +306,8 @@ moved:
 // Slot 3. Draws the page once the versus menu is in state 1 and the quads exist: the clear, the state of
 // the buttons, then the lines, the pictures of the pads and players, the labels and the sprite, each at a
 // depth 10 nearer than the one before (90 down to 5).
-void CVersusModeSelect::DrawListDefault(unsigned drawPass_MAYBE) {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+void CVersusModeSelect::DrawListDefault(unsigned drawPass) {
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == 1 && this->created != 0) {
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(-1);
@@ -336,7 +336,7 @@ void CVersusModeSelect::DrawListDefault(unsigned drawPass_MAYBE) {
 // waits for the pads to come back. The handlers of the modes are tail calls in the original; the case
 // blocks are in this order in the object.
 void CVersusModeSelect::Exec0Default() {
-	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
 	case 0:
 		this->MakeButtonQuads();
@@ -345,13 +345,13 @@ void CVersusModeSelect::Exec0Default() {
 		SetFadeEndColour(0, 0.05f);
 		return;
 	case 5:
-		if (getSomeUnknownAllocated_0x6Field() != 0) {
+		if (IsFadeOver() != 0) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 7;
 		}
 		break;
 	case 6:
-		if (getSomeUnknownAllocated_0x6Field() != 0) {
+		if (IsFadeOver() != 0) {
 			menu->RequestPage(5);
 			this->ReleaseButtonQuads();
 			return;
@@ -380,7 +380,7 @@ void CVersusModeSelect::Exec0Default() {
 	case 10:
 		this->StepModePulse();
 		if (this->ReadPads() == 0) {
-			switch (this->padWaitKind_MAYBE) {
+			switch (this->padWaitKind) {
 			case 1:
 				if (this->kind == 0) {
 					if (this->playerCount + 2 <= this->padCount) {

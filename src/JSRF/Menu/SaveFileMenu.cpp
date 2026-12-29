@@ -24,7 +24,7 @@ CSaveFileMenu::CSaveFileMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0xB0 = 0;
 	this->selected = menu->GetMenuCursor(0);
 	this->previous = this->selected;
 	this->firstItem = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
@@ -143,7 +143,7 @@ void CSaveFileMenu::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -240,7 +240,7 @@ void CSaveFileMenu::DrawListDefault(unsigned phase) {
 			drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveFileItemNames[g_Language.Get()][8]);
 		} else {
 			SXboxSaveInfoHeader * header = menu->GetHeader(this->selected);
-			USHORT c = header->alwaysZero;
+			USHORT c = header->saveName[0];
 			if (c == 0) {
 				drawText(240.0f, 374.0f, 1.1f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveFileItemNames[g_Language.Get()][this->selected - 1]);
 			} else {
@@ -248,8 +248,8 @@ void CSaveFileMenu::DrawListDefault(unsigned phase) {
 				UINT n = 0;
 				int len = 0;
 				if (c > 0) {
-					USHORT * wide = &header->alwaysZero;
-					USHORT * cursor = &header->alwaysZero;
+					USHORT * wide = header->saveName;
+					USHORT * cursor = header->saveName;
 					do {
 						if (c > 0xFF) {
 							name[len++] = (char)(c >> 8);

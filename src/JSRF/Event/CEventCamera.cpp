@@ -16,7 +16,7 @@ the vtable after the rest of the object (with the scalar deleting destructor
 // Status: matching
 CEventCamera::CEventCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CEventCamera) - sizeof(CDrawBase));
+	memset(&this->unused_0x98, 0, sizeof(CEventCamera) - sizeof(CDrawBase));
 	this->fov = 0x3555;
 	new CSunFlareSpawner(this, eACTID_NOTINDEXED, (eACTFLAG)0, 0x64);
 	PauseAllSounds(1);
@@ -113,7 +113,7 @@ DWORD CEventCamera::packVec4(D3DVECTOR4 * v) {
 // Address: 0x00023C50
 // Status: matching
 void CEventCamera::Exec0Event() {
-	this->copySomeVectors();
+	this->SaveLastCamera();
 	this->cameraPosition[0] = this->from.x;
 	this->cameraPosition[1] = this->from.y;
 	this->cameraPosition[2] = this->from.z;
@@ -201,8 +201,8 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 		}
 		g_lightStack.LoadLightSettings((D3DVECTOR *)&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
-		g_textureSlots.SetKey100Index(g_lightStack.ptrIntoArray1->key100Index);
-		g_textureSlots.SetKey101Index(g_lightStack.ptrIntoArray1->key101Index);
+		g_textureSlots.SetKey100Index(g_lightStack.currentPart->key100Index);
+		g_textureSlots.SetKey101Index(g_lightStack.currentPart->key101Index);
 		break;
 	}
 	default:

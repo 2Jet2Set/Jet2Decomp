@@ -239,7 +239,7 @@ DWORD CSaveData::GetSpawnPosIndex() {
 void CSaveData::UnlockCharacter(ePLAYERCHARID CharId) {
 	if ((unsigned)CharId < 0x20) {
 		m_SaveData.m_dwUnlockedChars |= 1 << CharId;
-		g_lpActMan->SetGlobal((eGLOBAL)(CharId + eGLOBAL_SOMESTAMINA_BASE), 0xffffffff);
+		g_lpActMan->SetGlobal((eGLOBAL)(CharId + eGLOBAL_STAMINA_BASE), 0xffffffff);
 	}
 }
 

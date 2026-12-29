@@ -1,6 +1,6 @@
 // CompileFlags: /O2 /Ob0 /Gy
 /* CRI ADX ADPCM block decoders (ADX_DecodeMono3, ADX_DecodeSte3AsSte,
-   ADX_DecodeSte3AsMono) and the dispatch ADX_DecodeSte4_MAYBE: the object that follows
+   ADX_DecodeSte3AsMono) and the dispatch ADX_DecodeSte3: the object that follows
    adx_bfmt.obj. Written from the disassembly (the XBE has no source for it).
    The expander handles of adx_xpnd.c call it. A frame is a 16 bit big-endian
    header (bit 15 set marks the end; the low 13 bits plus one are the scale) and
@@ -203,7 +203,7 @@ extern Sint32 adx_decode_output_mono_flag;
 // output setting); the arguments pass through unchanged (tail jumps).
 // Address: 0x00145540
 // Status: matching
-Sint32 ADX_DecodeSte4_MAYBE(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *hist0, Sint16 *dst1, Sint16 *hist1, Sint16 coef_a, Sint16 coef_b)
+Sint32 ADX_DecodeSte3(Uint8 *src, Sint32 n, Sint16 *dst0, Sint16 *hist0, Sint16 *dst1, Sint16 *hist1, Sint16 coef_a, Sint16 coef_b)
 {
 	if (adx_decode_output_mono_flag == 0)
 		return ADX_DecodeSte3AsSte(src, n, dst0, hist0, dst1, hist1, coef_a, coef_b);

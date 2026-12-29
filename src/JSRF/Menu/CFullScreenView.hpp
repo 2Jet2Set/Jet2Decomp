@@ -12,7 +12,7 @@ struct CFullScreenView : CDrawBase {
 	UINT childActID;
 
 	virtual ~CFullScreenView();
-	void Exec0Default() { copySomeVectors(); } // tail call to CDrawBase::copySomeVectors
+	void Exec0Default() { SaveLastCamera(); }  // tail call to CDrawBase::SaveLastCamera
 	void DrawListDefault(unsigned);
 
 	// execute in Event/CoveredPause/FreezeCam/UncoveredPause states as normal

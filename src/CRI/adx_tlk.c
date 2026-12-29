@@ -32,7 +32,7 @@ extern Sint32 ADXSJD_GetTotalNumSmpl(ADXSJD sjd);
 extern void mwRnaAdjustBuf(ADXRNA rna);
 extern void cvFsExecServer(void);
 extern void ADXSJD_ExecServer(void);
-extern void adxf_ExecOne_MAYBE(void);
+extern void ADXF_ExecServer(void);
 extern void ADXSTM_ExecServer(void);
 extern void ADXT_ExecHndl(ADXT adxt);
 extern void ADXRNA_ExecServer(void);
@@ -40,7 +40,7 @@ extern void LSC_ExecServer(void);
 
 extern ADX_TALK adxt_obj[16];
 extern float adxt_diff_av;
-extern void (*adxt_detach_func_MAYBE)(ADXT adxt);
+extern void (*ahxdetachfunc)(ADXT adxt);
 extern Sint32 adxt_time_unit;
 extern Sint32 adxt_time_mode;
 extern Sint32 adxt_time_adjust_cnt;
@@ -215,7 +215,7 @@ void ADXT_ExecServer(void)
 	cvFsExecServer();
 	ADXSJD_ExecServer();
 	adxt_svrcnt = 0;
-	adxf_ExecOne_MAYBE();
+	ADXF_ExecServer();
 	adxt_svrcnt_rna = 0;
 	ADXSTM_ExecServer();
 	adxt_svrcnt_adxf = 0;
@@ -290,8 +290,8 @@ void ADXT_Destroy(ADXT adxt)
 	Sint32 i;
 	if (adxt == 0)
 		return;
-	if (adxt_detach_func_MAYBE != 0)
-		adxt_detach_func_MAYBE(adxt);
+	if (ahxdetachfunc != 0)
+		ahxdetachfunc(adxt);
 	if (adxt->used == 1)
 		ADXT_Stop(adxt);
 	if (adxt->rna != 0)
@@ -424,6 +424,6 @@ Sint32 adxt_svrcnt_adxf = 0;
 // Address: 0x0025ED4C
 Sint32 adxt_svrcnt_adxstm = 0;
 
-// Layout: stand-in (one array for the .bss up to adxxb_init_cnt that no code in the image reads; the variables it covers are not known)
+// Layout: stand-in (one array for the .bss up to adxt_init_cnt that no code in the image reads; the variables it covers are not known)
 // Address: 0x0025ED50
-unsigned char adxt_svrcnt_hndl_MAYBE[0x108] = {0};
+unsigned char adxt_svrcnt_hndl[0x108] = {0};

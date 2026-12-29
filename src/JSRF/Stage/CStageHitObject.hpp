@@ -41,7 +41,7 @@ struct StageHitRecord {
 
 // The action with vtable 0x001CD998
 struct CStageHitObject : CActBase {
-	int                   counter_MAYBE;
+	int                   stateFrames;
 	int                   state;         // 0x48, 7 is gone
 	int                   drawn;         // 0x4C, set when drawn
 	int                   inView;      // set when drawn in view this frame
@@ -53,8 +53,8 @@ struct CStageHitObject : CActBase {
 	Progress *   model;         // 0x68
 	Progress *   model2;        // 0x6C, shown after the hit
 	Progress *   shown;         // 0x70, the one in use
-	DWORD                 extraFlags_MAYBE;
-	int                   handle_MAYBE;
+	DWORD                 unused_0x74;
+	int                   unused_0x78;
 	Motion *  motion;        // 0x7C, the one in use
 	Motion *  motions[2];    // 0x80
 	Motion *  blend;         // 0x88, made by NewAnimation
@@ -85,7 +85,7 @@ struct CStageHitObject : CActBase {
 	int                   baseAngles[3]; // 0x338
 	float                 scale[3];      // 0x344
 	D3DVECTOR             previous;      // 0x350
-	D3DVECTOR             pushFrom_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;      // 0x368
 
 	CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement);

@@ -1,14 +1,14 @@
 /* JSRF Decompilation: JSRF/Player/PlayerEffects.cpp
 Actions of the player (made by CPlayer::CPlayer or by each other), 0x000947F0-0x000973AF:
 CPlayerEffects (the effects that follow the player) and CWindEffect (the wind
-effect), then the skate ribbons CSkateRibbon and CSkateRibbonAlt_MAYBE with the classes
-that fade a copy of one side out, CFadingRibbon and CFadingRibbonAlt_MAYBE.
+effect), then the skate ribbons CSkateRibbon and CWallrideRibbon with the classes
+that fade a copy of one side out, CFadingRibbon and CFadingWallrideRibbon.
 Object edge: 0x94780 is the last CPlayer method (PlayerLandState); this object
 starts at a constructor that stores a new vtable and calls CActBase::CActBase,
 and nothing between the two calls across the edge. The object goes on past
 0x973AF: the scalar deleting destructors (0x97370-0x973B0 and on), the
 Exec1Default of CSkateRibbon (0x973D0, which calls the constructor 0x967E0
-below it) and CSkateRibbonAlt_MAYBE (0x97870) follow the other methods, up to at least
+below it) and CWallrideRibbon (0x97870) follow the other methods, up to at least
 the scalar deleting destructor 0x97C90 of CPickupEffect, whose methods
 0x97190-0x9736A are written here too (its class is declared in
 PlayerEffects.hpp; PlayerMovement.hpp includes it). Its
@@ -16,7 +16,7 @@ float constants sit just before the vtable 0x1CD2E0 (0x1CD2D0-0x1CD2DC).
 Folded bodies. The bodies shared by several vtables are written in each
 class: Exec1Event (0x96F60, six classes), DrawListEvent (0x967B0, four
 classes), and Exec1Default (0x96980) and DrawListDefault (0x96F80) of
-CFadingRibbon and CFadingRibbonAlt_MAYBE. Each is given its address on one copy; the
+CFadingRibbon and CFadingWallrideRibbon. Each is given its address on one copy; the
 other copies carry none, and the vtables that point at
 the surviving body are identical-code folds.
 */
@@ -392,9 +392,9 @@ void CWindEffect::Exec1Default() {
 	up.y = 1.0f;
 	up.z = 0.0f;
 	PushIdentityMatrix();
-	RotateX(player->someAngleYZ);
-	RotateZ(player->someAngleXY);
-	RotateY(player->someAngleXZ + 0x8000);
+	RotateX(player->drawAngleX);
+	RotateZ(player->drawAngleZ);
+	RotateY(player->drawAngleY + 0x8000);
 	TransformNormal(&direction.x, &up.x);
 	PopMatrix();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -445,8 +445,8 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 			this->handles[i][j] = -1;
 		}
 	}
-	this->sideFlags_MAYBE[0] = 0;
-	this->sideFlags_MAYBE[1] = 0;
+	this->unused_0x1E84[0] = 0;
+	this->unused_0x1E84[1] = 0;
 }
 
 // CSkateRibbon::`scalar_deleting_destructor', generated with the vtable.
@@ -455,7 +455,7 @@ CSkateRibbon::CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 
 // A copy of CFadingRibbon::Exec1Default (0x00096980) that the linker folded
 // away (it has no address of its own): the vtable points at the surviving body.
-void CFadingRibbonAlt_MAYBE::Exec1Default() {
+void CFadingWallrideRibbon::Exec1Default() {
 	int age = this->age;
 	if (age < 0x3C) {
 		this->fade = age * 256 / 0x3C;
@@ -640,7 +640,7 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 }
 
 // Draws like DrawListDefault while the player is in movement state 0x1B. One
-// body for CSkateRibbon, CFadingRibbon, CSkateRibbonAlt_MAYBE and CFadingRibbonAlt_MAYBE (the
+// body for CSkateRibbon, CFadingRibbon, CWallrideRibbon and CFadingWallrideRibbon (the
 // linker folded the copies); only the first has an address.
 // Address: 0x000967B0
 // Status: matching
@@ -702,7 +702,7 @@ inline void CFadingRibbon::Exec1Default() {
 
 // Address: 0x000969E0
 // Status: matching
-CSkateRibbonAlt_MAYBE::CSkateRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
+CWallrideRibbon::CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
 	this->counts[0] = 0;
 	this->counts[1] = 0;
@@ -713,11 +713,11 @@ CSkateRibbonAlt_MAYBE::CSkateRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, 
 			this->handles[i][j] = -1;
 		}
 	}
-	this->sideFlags_MAYBE[0] = 0;
-	this->sideFlags_MAYBE[1] = 0;
+	this->unused_0x1E84[0] = 0;
+	this->unused_0x1E84[1] = 0;
 }
 
-// CSkateRibbonAlt_MAYBE::`scalar_deleting_destructor', generated with the vtable.
+// CWallrideRibbon::`scalar_deleting_destructor', generated with the vtable.
 // Address: 0x00097850
 // Status: matching
 
@@ -726,10 +726,10 @@ CSkateRibbonAlt_MAYBE::CSkateRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, 
 // puts the two points of the player (projected onto the plane and lifted by
 // half its normal) in front of the samples, which move up by one, and keeps
 // the two effects at the head of the ribbon in step with it; a side that stops
-// leaves its samples to a new CFadingRibbonAlt_MAYBE, which fades them out.
+// leaves its samples to a new CFadingWallrideRibbon, which fades them out.
 // Address: 0x00097870
 // Status: matching
-void CSkateRibbonAlt_MAYBE::Exec1Default() {
+void CWallrideRibbon::Exec1Default() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	for (UINT i = 0; i < 2; i++) {
@@ -800,7 +800,7 @@ void CSkateRibbonAlt_MAYBE::Exec1Default() {
 				this->handles[i][1] = -1;
 			}
 			if (this->counts[i] > 1) {
-				new CFadingRibbonAlt_MAYBE(this, (eACTID)-1, (eACTFLAG)0, this, i);
+				new CFadingWallrideRibbon(this, (eACTID)-1, (eACTFLAG)0, this, i);
 			}
 			this->counts[i] = 0;
 		}
@@ -811,7 +811,7 @@ void CSkateRibbonAlt_MAYBE::Exec1Default() {
 // that are still running, then ~CActBase.
 // Address: 0x00096AB0
 // Status: matching
-CSkateRibbonAlt_MAYBE::~CSkateRibbonAlt_MAYBE() {
+CWallrideRibbon::~CWallrideRibbon() {
 	for (UINT i = 0; i < 2; i++) {
 		while (this->buffers[i]->Release() != 0) {
 		}
@@ -834,7 +834,7 @@ CSkateRibbonAlt_MAYBE::~CSkateRibbonAlt_MAYBE() {
 // lighting.
 // Address: 0x00096B60
 // Status: matching
-void CSkateRibbonAlt_MAYBE::DrawListDefault(unsigned phase) {
+void CWallrideRibbon::DrawListDefault(unsigned phase) {
 	if (phase == 4) {
 		void * data;
 		for (UINT i = 0; i < 2; i++) {
@@ -890,7 +890,7 @@ void CSkateRibbonAlt_MAYBE::DrawListDefault(unsigned phase) {
 // over 0x168 frames.
 // Address: 0x00096DC0
 // Status: matching
-CFadingRibbonAlt_MAYBE::CFadingRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CSkateRibbonAlt_MAYBE * source, int side) : CActBase(lpParent, ActID, ActFlag) {
+CFadingWallrideRibbon::CFadingWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CWallrideRibbon * source, int side) : CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20);
 	this->count = source->counts[side];
 	for (UINT i = 0; i < this->count; i++) {
@@ -903,14 +903,14 @@ CFadingRibbonAlt_MAYBE::CFadingRibbonAlt_MAYBE(CActBase * lpParent, eACTID ActID
 	g_pMGameGLInterface->CreateBuffers(0x142, 0xF0, 0, 0, (CVertexBuffer **)&this->buffer);
 }
 
-// CFadingRibbonAlt_MAYBE::`scalar_deleting_destructor', generated with the vtable.
+// CFadingWallrideRibbon::`scalar_deleting_destructor', generated with the vtable.
 // Address: 0x00097C70
 // Status: matching
 
 // Releases the vertex buffer (until nothing holds it), then ~CActBase.
 // Address: 0x00096F00
 // Status: matching
-CFadingRibbonAlt_MAYBE::~CFadingRibbonAlt_MAYBE() {
+CFadingWallrideRibbon::~CFadingWallrideRibbon() {
 	while (this->buffer->Release() != 0) {
 	}
 }
@@ -919,7 +919,7 @@ CFadingRibbonAlt_MAYBE::~CFadingRibbonAlt_MAYBE() {
 // Status: matching
 // Symbol: ?Exec1Event@CPlayerEffects@@UAEXXZ
 // Slot 5, one body for CPlayerEffects, CWindEffect, CSkateRibbon, CFadingRibbon,
-// CSkateRibbonAlt_MAYBE and CFadingRibbonAlt_MAYBE (the linker folded the copies, so this is the
+// CWallrideRibbon and CFadingWallrideRibbon (the linker folded the copies, so this is the
 // only one): runs Exec1Default while the player is in movement state 0x1B.
 inline void CPlayerEffects::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
@@ -996,7 +996,7 @@ inline void CFadingRibbon::DrawListDefault(unsigned phase) {
 	}
 }
 
-void CSkateRibbonAlt_MAYBE::Exec1Event() {
+void CWallrideRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == 0x1B) {
 		this->Exec1Default();
@@ -1010,21 +1010,21 @@ void CSkateRibbon::Exec1Event() {
 	}
 }
 
-void CFadingRibbonAlt_MAYBE::Exec1Event() {
+void CFadingWallrideRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == 0x1B) {
 		this->Exec1Default();
 	}
 }
 
-inline void CSkateRibbonAlt_MAYBE::DrawListEvent(unsigned phase) {
+inline void CWallrideRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == 0x1B) {
 		this->DrawListDefault(phase);
 	}
 }
 
-inline void CFadingRibbonAlt_MAYBE::DrawListDefault(unsigned phase) {
+inline void CFadingWallrideRibbon::DrawListDefault(unsigned phase) {
 	if (phase == 4) {
 		void * data;
 		if (this->count > 1) {
@@ -1069,7 +1069,7 @@ inline void CFadingRibbonAlt_MAYBE::DrawListDefault(unsigned phase) {
 	}
 }
 
-inline void CFadingRibbonAlt_MAYBE::DrawListEvent(unsigned phase) {
+inline void CFadingWallrideRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
 	if (player->movementState == 0x1B) {
 		this->DrawListDefault(phase);

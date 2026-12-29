@@ -15,9 +15,9 @@ PlayerContactMethod g_skateContactHandlers[12] = {
 	(PlayerContactMethod)&CPlayer::MiscContact,
 	(PlayerContactMethod)&CPlayer::FenceContact,
 	(PlayerContactMethod)&CPlayer::ExplosionContact,
-	(PlayerContactMethod)&CPlayer::damageFire,
+	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::GunContact,
 	(PlayerContactMethod)&CPlayer::ResetBoostToFlatSkate,
-	(PlayerContactMethod)&CPlayer::GroundTimedContact_MAYBE,
+	(PlayerContactMethod)&CPlayer::GroundRammedContact,
 	(PlayerContactMethod)&CPlayer::MiscContact
 };

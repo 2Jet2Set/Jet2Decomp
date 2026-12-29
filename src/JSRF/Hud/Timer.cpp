@@ -44,7 +44,7 @@ Timer g_timer;
 // strings, though the first function left that uses either is two objects on: a function the link dropped used
 // them first, and nothing shows its body)
 #pragma code_seg(push, ".text$s")
-float ScaleAndAdd_MAYBE(float a, float b) {
+float ScaleAndAdd(float a, float b) {
 	return a * 0.33333334f + b * 3.0f;
 }
 #pragma code_seg(pop)

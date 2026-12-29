@@ -110,20 +110,20 @@ void FileManager::ReadEnemySections(void * file) {
 			switch (n) {
 			case 2:
 				count = section->count;
-				record->extraCount_MAYBE = count;
+				record->collisionCount = count;
 				if (count > 0) {
-					record->extras_MAYBE = (void **)operator new(count * 4);
-					for (UINT i = 0; i < record->extraCount_MAYBE; i++) {
+					record->collisions = (void **)operator new(count * 4);
+					for (UINT i = 0; i < record->collisionCount; i++) {
 						if (item->size > 0) {
-							record->extras_MAYBE[i] = (BYTE *)section + item->offset;
-							g_collisionManager.RelocateTree((CollisionTreeNode *)record->extras_MAYBE[i], (int)record->extras_MAYBE[i]);
+							record->collisions[i] = (BYTE *)section + item->offset;
+							g_collisionManager.RelocateTree((CollisionTreeNode *)record->collisions[i], (int)record->collisions[i]);
 						} else {
-							record->extras_MAYBE[i] = NULL;
+							record->collisions[i] = NULL;
 						}
 						item = (FileSectionEntry *)((BYTE *)section + item->next);
 					}
 				} else {
-					record->extras_MAYBE = NULL;
+					record->collisions = NULL;
 				}
 				break;
 			case 0:
@@ -216,17 +216,17 @@ void FileManager::ReadEnemyModels(void * file) {
 					void * data = section + item->offset + 0x10;
 					RelocateModels(section + item->offset, data);
 					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
-						CSkinProgress * skin = new CSkinProgress;
+						CShadowProgress * skin = new CShadowProgress;
 						skin->flags &= ~2;
 						skin->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
 						skin->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 						record->models[i] = skin;
 					} else if ((this->enemyReader.modelFlags[i] & 0x10) != 0) {
-						CGizaProgress_MAYBE * big = new CGizaProgress_MAYBE;
+						CGizaProgress * big = new CGizaProgress;
 						big->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 						record->models[i] = big;
 					} else if ((this->enemyReader.modelFlags[i] & 0x40) != 0) {
-						CLayeredProgress_MAYBE * shaded = new CLayeredProgress_MAYBE;
+						CLayeredProgress * shaded = new CLayeredProgress;
 						shaded->flags &= ~4;
 						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
 						f = this->enemyReader.modelFlags[i];
@@ -241,7 +241,7 @@ void FileManager::ReadEnemyModels(void * file) {
 						shaded->stage23Key = 0x102;
 						record->models[i] = shaded;
 					} else if ((this->enemyReader.modelFlags[i] & 0x2000) != 0) {
-						CWeightedProgress_MAYBE * shaded = new CWeightedProgress_MAYBE;
+						CPaintProgress * shaded = new CPaintProgress;
 						shaded->flags &= ~4;
 						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
 						f = this->enemyReader.modelFlags[i];

@@ -31,7 +31,7 @@ struct CPatcar : CPointWalker {
 	float                   frame;          // 0xF4
 	float                   moveBlend;       // 0xF8, the weight of animation 1 (the speed)
 	float                   turnBlend;       // 0xFC, the weight of animation 2 (the turn)
-	float                   idleFrame_MAYBE;      // 0x100
+	float                   lightFrame;           // 0x100
 	ColliderSphere *        collider;       // 0x104
 	ColliderSphere *        shape;          // 0x108
 	ObjectCollisionNode *                  collision;      // 0x10C
@@ -41,25 +41,25 @@ struct CPatcar : CPointWalker {
 	ObjectCollisionEntry entry;         // 0x2A4
 	int                     tag;            // 0x2AC
 	float                   tagFraction;      // 0x2B0
-	float                   tagGlowTo_MAYBE;      // 0x2B4
+	float                   tagOffset;            // 0x2B4
 	int                     point;          // 0x2B8
 	int                     cornerEffects[4];     // 0x2BC
 	int                     sound;         // 0x2CC
 	int                     cornerSounds[4];      // 0x2D0
 
-	CPatcar(CFlock * owner);                         // 0x000E7F50
+	CPatcar(CMissionObject * owner);                 // 0x000E7F50
 	virtual ~CPatcar();                                    // 0x000E8170, scalar deleting destructor 0x000E91E0
 	virtual void Draw(unsigned phase);                    // 0x000E8280
-	virtual void DrawEvent_MAYBE(unsigned phase);                    // 0x000E8500
-	virtual void State0();                                    // 0x000E86F0
-	virtual void State1();                                    // folded into 0x000D6A00
-	virtual void State2();                                    // folded into 0x000D7950
-	virtual void Animate_MAYBE();                                    // 0x000E9200
-	virtual void Settle_MAYBE();                                    // 0x000E92B0
+	virtual void DrawFreezeCam(unsigned phase);                      // 0x000E8500
+	virtual void PlaceAtStart();                              // 0x000E86F0
+	virtual void WaitForPlayer();                             // folded into 0x000D6A00
+	virtual void Patrol();                                    // folded into 0x000D7950
+	virtual void UpdatePose();                                       // 0x000E9200
+	virtual void UpdateContacts();                                  // 0x000E92B0
 
 	void SlideAway();
 	void BlowUp();
-	void State9();                                              // folded into 0x000D6C50
+	void Remove();                                              // folded into 0x000D6C50
 	void QueueCollision();
 	void SettleCorners();
 	void WalkToPlayer();                                        // 0x000E90A0
@@ -69,6 +69,6 @@ struct CPatcar : CPointWalker {
 };
 
 // The factory (0x000E9150): makes the object for a mission object
-void __cdecl MakePatcar(CFlock * object, MissionRecord * record);
+void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record);
 
 #endif

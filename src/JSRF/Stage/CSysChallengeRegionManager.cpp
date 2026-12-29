@@ -271,7 +271,7 @@ void CSysChallengeRegionManager::SetMemberState(ChallengeMember * member, D3DVEC
 // Whether the point is inside one of the volumes. Ignores this.
 BOOL CSysChallengeRegionManager::IsInsideVolumes(D3DVECTOR * point, AreaVolume * volumes, UINT count) {
 	for (UINT i = 0; i < count; i++) {
-		if (someVecsDirectionCheck(point, volumes[i].vectors)) {
+		if (IsInVolume(point, volumes[i].vectors)) {
 			return TRUE;
 		}
 	}

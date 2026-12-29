@@ -112,7 +112,7 @@ void LoadEffects(int id, void ** buf) {
 				for (int j = 0; j < 133; j++) {
 					if (g_effectKinds[j].recordIndex == index) {
 						g_effectKinds[j].settings = record;
-						if (record->textured_MAYBE == 1) {
+						if (record->stage1Textured == 1) {
 							for (EffectRecord * p = record; p != NULL; p = p->next) if (p->model != NULL) {
 								p->model->stage1Key = TextureKeyForKind(g_effectKinds[j].kind);
 								p->model->stage1Colour.x = g_effectKinds[j].scale; p->model->stage1Colour.y = g_effectKinds[j].scale;
@@ -387,7 +387,7 @@ BOOL FileManager::readStageObj() {
 	case 3:
 		goto binDone;
 	case 4:
-		this->stageObjGroupStep_MAYBE = 0;
+		this->stageObjSubState = 0;
 		this->stageObjState = 5;
 	case 5:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
@@ -589,7 +589,7 @@ this->stageObjPending->bin5 = (void **)operator new(section->count << 2);
 		}
 		break;
 	case 0x19:
-		this->stageObjGroupStep_MAYBE = 0;
+		this->stageObjSubState = 0;
 		this->stageObjState = 0x1A;
 	case 0x1A:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
@@ -617,7 +617,7 @@ this->stageObjPending->bin5 = (void **)operator new(section->count << 2);
 		this->stageObjState = 0x1C;
 		break;
 	case 0x1C:
-		this->stageObjGroupStep_MAYBE = 0;
+		this->stageObjSubState = 0;
 		this->stageObjState = 0x1D;
 	case 0x1D:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;
@@ -645,7 +645,7 @@ this->stageObjPending->bin5 = (void **)operator new(section->count << 2);
 		this->stageObjState = 0x1F;
 		break;
 	case 0x1F:
-		this->stageObjGroupStep_MAYBE = 0;
+		this->stageObjSubState = 0;
 		this->stageObjState = 0x20;
 	case 0x20:
 		this->stageObjSection = (FileSection *)this->stageObjEntry->offset;

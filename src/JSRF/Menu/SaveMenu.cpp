@@ -80,8 +80,8 @@ CSaveMenu::CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mo
 	} else {
 		g_XboxSaveManager.ReadSaveHeaders(this->headers);
 	}
-	this->inputEnabled_MAYBE = TRUE;
-	this->pendingMenu_MAYBE = -1;
+	this->inputEnabled = TRUE;
+	this->unused_0x338 = -1;
 	this->m_lpvSaveData = NULL;
 	this->slots[0].used = FALSE;
 	this->slots[1].used = FALSE;

@@ -63,7 +63,7 @@ int g_texIndex = 0;
 
 // Address: 0x00251D8C
 // Layout: stand-in (0x20 bytes of the original's .bss that no code reads, between g_texIndex and g_effectQuads)
-BYTE g_spareBuffer_MAYBE[0x20] = { 0 };
+BYTE g_unusedBuffer[0x20] = { 0 };
 
 // Address: 0x00251DAC
 CQuadBuffer * g_effectQuads = 0;

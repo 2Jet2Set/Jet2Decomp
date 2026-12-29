@@ -13,7 +13,7 @@ manager and the music and voice-line helpers.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp"
 
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 
 float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
@@ -62,8 +62,8 @@ extern const FileMapping voiceLineMapping[623];
 extern const FileMapping soundEffectMapping[17];
 extern char g_voiceLinePathBuf[260];
 void ShowProblemWithDisc();
-extern "C" void AdxxbShutdownThread();
-extern "C" void FinishAdxDevices();
+extern "C" void ADXT_Finish();
+extern "C" void ADXXB_ShutdownDvdFs();
 
 int  ShutdownAdx();
 void FadeOutMusic(UINT seconds);

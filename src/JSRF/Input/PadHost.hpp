@@ -21,7 +21,7 @@ struct Inputs {
 	UINT  heldButtonMask;      // 0x04
 	UINT  pressedButtonMask;   // 0x08
 	UINT  releasedButtonMask;  // 0x0C
-	int   startButtonState_MAYBE;
+	int   armedButtonMask;
 	float lStickX;
 	float lStickY;
 	float rStickX1;
@@ -37,17 +37,17 @@ struct Inputs {
 
 extern Inputs g_inputs[4];
 // The pad state of the active controller (0x00251EE0), right after g_inputs
-extern Inputs g_activeControllerInput_MAYBE;
+extern Inputs g_activeControllerInput;
 
 extern CMusashi * g_lpMusashi;
 
-void __cdecl initInputs_MAYBE(void);
+void __cdecl InitInputs(void);
 void __stdcall readInput(void);
-void __cdecl setStartButtonStatesToZero(void);
+void __cdecl DisarmButtons(void);
 
 float __cdecl FSqrt(float x);
 int xyToAngle(float x, float y);
-extern UINT g_activeController_MAYBE;
-extern int g_controllerReconnected_MAYBE;
+extern UINT g_activeController;
+extern int g_inputManagerRecreated;
 
 #endif

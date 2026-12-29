@@ -29,7 +29,7 @@ void CPauseMap::Exec0CoveredPause() {
 		this->fadeStep = 1.0f;
 	}
 	if (owner->state == 3) {
-		float y = g_activeControllerInput_MAYBE.rStickY1;
+		float y = g_activeControllerInput.rStickY1;
 		if (FAbs(y) >= 0.5f) {
 			this->tiltX += y * 0.01f;
 			if (this->tiltX > 1.0f) {
@@ -39,7 +39,7 @@ void CPauseMap::Exec0CoveredPause() {
 				this->tiltX = -1.0f;
 			}
 		}
-		float x = g_activeControllerInput_MAYBE.rStickX2;
+		float x = g_activeControllerInput.rStickX2;
 		if (FAbs(x) >= 0.5f) {
 			this->tiltY += x * 0.01f;
 			if (this->tiltY > 1.0f) {
@@ -180,7 +180,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		if (this->map != NULL) {
 			SetTranslateTransformedCoord(this->map->meshes[1].nodeMatrix.m);
 		}
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -224,7 +224,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				SetTranslateTransformedCoord(position);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[7] != NULL) this->sprites[7]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->showPauseIntro == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
+				if (owner->pauseOptions->missionKind == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
 					this->sprites[6]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();
@@ -240,7 +240,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[9] != NULL) this->sprites[9]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->showPauseIntro == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
+				if (owner->pauseOptions->missionKind == 7 && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
 					this->sprites[6]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();

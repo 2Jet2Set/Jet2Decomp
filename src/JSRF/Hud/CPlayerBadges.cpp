@@ -29,16 +29,16 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
 	this->quad = NULL;
-	this->shownFlag_MAYBE = 0;
-	this->foundCount_MAYBE = 0;
+	this->unused_0x468 = 0;
+	this->unused_0x464 = 0;
 	this->position[0] = -32.0f;
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
 	memset(this->badges, 0, sizeof(this->badges));
-	this->versusMode_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusOption_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->gameKind_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
-	switch (this->gameKind_MAYBE) {
+	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
+	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	switch (this->teamSetup) {
 	case 0:
 	case 5:
 		this->badges[0].kind = 0;
@@ -71,7 +71,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->badges[3].kind = 2;
 		break;
 	}
-	switch (this->gameKind_MAYBE) {
+	switch (this->teamSetup) {
 	case 5:
 	case 6: {
 		int found = 0;
@@ -95,7 +95,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 				}
 				found++;
 			} else {
-				if (this->gameKind_MAYBE == 5 && absent > 0) {
+				if (this->teamSetup == 5 && absent > 0) {
 					this->badges[i].type = 0;
 				} else {
 					this->badges[i].type = 5;
@@ -159,9 +159,9 @@ void CPlayerBadges::Exec0Default() {
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
 				if (badge->type != 0) {
-					if (this->versusMode_MAYBE == 2 || this->versusMode_MAYBE == 5) {
+					if (this->versusMode == 2 || this->versusMode == 5) {
 						badge->number = PlayerFlagCount(badge->player);
-					} else if (this->versusMode_MAYBE == 3) {
+					} else if (this->versusMode == 3) {
 						badge->number = g_lpTagManager.countTagsByPlayer(badge->player, 0);
 					}
 					badge->number = clamp(badge->number, 0, 99);
@@ -205,7 +205,7 @@ void CPlayerBadges::Exec0Default() {
 				badge->position[3] = g_badgeIconOffsets[i + this->layout * 4][0];
 				badge->position[4] = g_badgeIconOffsets[i + this->layout * 4][1];
 				badge->position[5] = g_badgeIconOffsets[i + this->layout * 4][2];
-				badge->icon = (Progress *)FileGet(eFILETYPE_CHARICON, charIdToIcon_MAYBE[badge->character], 0, 0);
+				badge->icon = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->character], 0, 0);
 				if (badge->sprite != NULL) {
 					badge->sprite->flags &= ~1;
 					badge->sprite->flags |= 1;
@@ -218,9 +218,9 @@ void CPlayerBadges::Exec0Default() {
 				}
 				for (int v = 0; v < 4; v++) {
 					badge->digits[0][v].colour = 0xFFFFFFFF;
-					badge->digits[0][v].specular_MAYBE = 0xFFFFFF;
+					badge->digits[0][v].specular = 0xFFFFFF;
 					badge->digits[1][v].colour = 0xFFFFFFFF;
-					badge->digits[1][v].specular_MAYBE = 0xFFFFFF;
+					badge->digits[1][v].specular = 0xFFFFFF;
 				}
 			}
 			this->phase = 2;
@@ -228,7 +228,7 @@ void CPlayerBadges::Exec0Default() {
 	case 0:
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
-			switch (this->gameKind_MAYBE) {
+			switch (this->teamSetup) {
 			case 5:
 				this->players = 2;
 				break;
@@ -243,11 +243,11 @@ void CPlayerBadges::Exec0Default() {
 			this->players = 4;
 		}
 		for (int i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->badges[i].character = someCharIdMapping[player->charID];
+					this->badges[i].character = g_playerCharIds[player->charID];
 					this->badges[i].player = player->controllerIndex;
 					found++;
 				}
@@ -255,7 +255,7 @@ void CPlayerBadges::Exec0Default() {
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
 			this->phase = 1;
-			if (this->gameKind_MAYBE != 5) {
+			if (this->teamSetup != 5) {
 				if (this->players > 1) {
 					this->layout = this->players - 2;
 				}
@@ -263,7 +263,7 @@ void CPlayerBadges::Exec0Default() {
 				this->layout = 3;
 			}
 			if (multiple == 0) {
-				if (this->versusMode_MAYBE == 5) {
+				if (this->versusMode == 5) {
 					this->badges[0].type = 1;
 					this->badges[1].type = 7;
 					this->badges[2].type = 7;
@@ -321,7 +321,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-22.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(this->position);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

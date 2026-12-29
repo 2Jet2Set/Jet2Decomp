@@ -23,12 +23,12 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->quad = NULL;
 	this->time = -1.0f;
 	this->total = (float)frames;
-	this->lastTime_MAYBE = 0;
-	this->playerKnown_MAYBE = 0;
+	this->unused_0x88 = 0;
+	this->playerKnown = 0;
 	this->yOffset = 0.0f;
 	this->type = kind;
-	this->wholeSeconds_MAYBE = wholeSeconds;
-	this->extraFlags_MAYBE = 0;
+	this->wholeSeconds = wholeSeconds;
+	this->unused_0x168 = 0;
 	this->hidden = 0;
 	if (g_drawFactory->CreateQuadBatch(0x10, 0, &this->quad) < 0) {
 		this->SetDelete(this);
@@ -65,7 +65,7 @@ CMissionClock::~CMissionClock() {
 // Sets the time through the method of the kind (table 0x002216E0), keeps it between 0 and an
 // hour and makes the digits of minutes, seconds and hundredths.
 void CMissionClock::Exec0Default() {
-	if (this->playerKnown_MAYBE == 0 && (this->flags & 0x80000000)) {
+	if (this->playerKnown == 0 && (this->flags & 0x80000000)) {
 		CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 		if (owner != NULL) {
 			this->player = ((CMissionWindow *)owner)->PlayerCursor();
@@ -117,8 +117,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				int * digit;
 				MenuVertex * vertex;
 				if (this->flags & 0x80000000) {
-					origin[0] = g_playerOriginOffsets_MAYBE[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
-					origin[1] = g_playerOriginOffsets_MAYBE[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
+					origin[0] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][0];
+					origin[1] = g_clockOrigins[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][1];
 				}
 				origin[1] = origin[1] + this->yOffset;
 				BOOL blend = g_alphaBlendEnabled;
@@ -128,16 +128,16 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				}
 				for (i = 0; i < 4; i++) {
 					this->glyph[i].colour = this->colour;
-					this->glyph[i].specular_MAYBE = this->colour;
+					this->glyph[i].specular = this->colour;
 					this->label[i].colour = this->colour;
-					this->label[i].specular_MAYBE = this->colour;
+					this->label[i].specular = this->colour;
 				}
 				i = 0;
 				vertex = this->glyph;
 				digit = this->digits[0];
 				do {
-					this->glyph[0].x = origin[0] + g_glyphPositions1_MAYBE[i + this->type * 2][0];
-					this->glyph[0].y = origin[1] + g_glyphPositions1_MAYBE[i + this->type * 2][1];
+					this->glyph[0].x = origin[0] + g_clockMinutePositions[i + this->type * 2][0];
+					this->glyph[0].y = origin[1] + g_clockMinutePositions[i + this->type * 2][1];
 					switch (this->type) {
 					case 1:
 					case 4:
@@ -155,14 +155,14 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					default:
 						this->glyph[1].x = this->glyph[0].x + 25.0f;
 						this->glyph[2].y = this->glyph[0].y + 27.0f;
-						this->glyph[0].u = g_hudSlotGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudSlotGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudSlotGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudSlotGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudSlotGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudSlotGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudSlotGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudSlotGlyphs[*digit].v1;
+						this->glyph[0].u = g_hudLargeDigitGlyphs[*digit].u0;
+						this->glyph[0].v = g_hudLargeDigitGlyphs[*digit].v0;
+						this->glyph[1].u = g_hudLargeDigitGlyphs[*digit].u1;
+						this->glyph[1].v = g_hudLargeDigitGlyphs[*digit].v0;
+						this->glyph[2].u = g_hudLargeDigitGlyphs[*digit].u0;
+						this->glyph[2].v = g_hudLargeDigitGlyphs[*digit].v1;
+						this->glyph[3].u = g_hudLargeDigitGlyphs[*digit].u1;
+						this->glyph[3].v = g_hudLargeDigitGlyphs[*digit].v1;
 					}
 					this->glyph[1].y = this->glyph[0].y;
 					this->glyph[2].x = this->glyph[0].x;
@@ -175,8 +175,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				i = 0;
 				digit = this->digits[1];
 				do {
-					this->glyph[0].x = origin[0] + g_glyphPositions2_MAYBE[i + this->type * 2][0];
-					this->glyph[0].y = origin[1] + g_glyphPositions2_MAYBE[i + this->type * 2][1];
+					this->glyph[0].x = origin[0] + g_clockSecondPositions[i + this->type * 2][0];
+					this->glyph[0].y = origin[1] + g_clockSecondPositions[i + this->type * 2][1];
 					switch (this->type) {
 					case 1:
 					case 4:
@@ -194,14 +194,14 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					default:
 						this->glyph[1].x = this->glyph[0].x + 25.0f;
 						this->glyph[2].y = this->glyph[0].y + 27.0f;
-						this->glyph[0].u = g_hudSlotGlyphs[*digit].u0;
-						this->glyph[0].v = g_hudSlotGlyphs[*digit].v0;
-						this->glyph[1].u = g_hudSlotGlyphs[*digit].u1;
-						this->glyph[1].v = g_hudSlotGlyphs[*digit].v0;
-						this->glyph[2].u = g_hudSlotGlyphs[*digit].u0;
-						this->glyph[2].v = g_hudSlotGlyphs[*digit].v1;
-						this->glyph[3].u = g_hudSlotGlyphs[*digit].u1;
-						this->glyph[3].v = g_hudSlotGlyphs[*digit].v1;
+						this->glyph[0].u = g_hudLargeDigitGlyphs[*digit].u0;
+						this->glyph[0].v = g_hudLargeDigitGlyphs[*digit].v0;
+						this->glyph[1].u = g_hudLargeDigitGlyphs[*digit].u1;
+						this->glyph[1].v = g_hudLargeDigitGlyphs[*digit].v0;
+						this->glyph[2].u = g_hudLargeDigitGlyphs[*digit].u0;
+						this->glyph[2].v = g_hudLargeDigitGlyphs[*digit].v1;
+						this->glyph[3].u = g_hudLargeDigitGlyphs[*digit].u1;
+						this->glyph[3].v = g_hudLargeDigitGlyphs[*digit].v1;
 					}
 					this->glyph[1].y = this->glyph[0].y;
 					this->glyph[2].x = this->glyph[0].x;
@@ -214,8 +214,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				i = 0;
 				digit = this->digits[2];
 				do {
-					this->glyph[0].x = origin[0] + g_glyphPositions3_MAYBE[i + this->type * 2][0];
-					this->glyph[0].y = origin[1] + g_glyphPositions3_MAYBE[i + this->type * 2][1];
+					this->glyph[0].x = origin[0] + g_clockHundredthPositions[i + this->type * 2][0];
+					this->glyph[0].y = origin[1] + g_clockHundredthPositions[i + this->type * 2][1];
 					float right = this->glyph[0].x + 16.0f;
 					this->glyph[1].x = right;
 					float bottom = this->glyph[0].y + 19.0f;
@@ -238,8 +238,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				} while (i < 2);
 				i = 0;
 				do {
-					this->label[0].x = origin[0] + g_labelPositions_MAYBE[i + this->type * 2][0];
-					this->label[0].y = origin[1] + g_labelPositions_MAYBE[i + this->type * 2][1];
+					this->label[0].x = origin[0] + g_clockLabelPositions[i + this->type * 2][0];
+					this->label[0].y = origin[1] + g_clockLabelPositions[i + this->type * 2][1];
 					float width = g_gaugeSizes[2][0];
 					this->label[1].x = width + this->label[0].x;
 					this->label[1].y = this->label[0].y;

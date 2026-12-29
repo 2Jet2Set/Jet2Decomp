@@ -83,7 +83,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				this->items[i].translation.y = here.y;
 				this->items[i].translation.z = here.z;
 				this->items[i].kind = 0;
-				this->items[i].touching_MAYBE = 0;
+				this->items[i].effectRunning = 0;
 				this->items[i].visible = 1;
 				this->items[i].model = NULL;
 				this->items[i].secondModel = NULL;
@@ -524,7 +524,7 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 void CStageObjectSet::UpdateKind0Item(UINT index) {
 	switch (this->items[index].state) {
 	case 0:
-		this->items[index].touching_MAYBE = 0;
+		this->items[index].effectRunning = 0;
 		this->items[index].state = 3;
 		if (this->items[index].record.effectKey != -1) {
 			CEffectManager * tags = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -642,13 +642,13 @@ void CStageObjectSet::UpdateKind0Item(UINT index) {
 					break;
 				case 0x852:
 					if (2.0f <= this->items[index].frame && this->items[index].frame < 25.0f) {
-						if (this->items[index].touching_MAYBE == 0) {
+						if (this->items[index].effectRunning == 0) {
 							tags->RestartEffect(this->items[index].handles[0], 0);
-							this->items[index].touching_MAYBE = 1;
+							this->items[index].effectRunning = 1;
 						}
-					} else if (this->items[index].touching_MAYBE != 0) {
+					} else if (this->items[index].effectRunning != 0) {
 						tags->RestartEffect(this->items[index].handles[0], 1);
-						this->items[index].touching_MAYBE = 0;
+						this->items[index].effectRunning = 0;
 					}
 					break;
 				}
@@ -738,7 +738,7 @@ inline void CStageObjectSet::Exec0Event() {
 
 inline void CStageObjectSet::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -758,39 +758,39 @@ StageItemUpdate g_itemUpdateMethods[2] = {
 };
 
 struct PlacementList;
-struct ObjectiveGroupRecord;
+struct NoiseTankRecords;
 struct PlacedRoboRecords;
 struct SwitchRecords;
 struct PlacedEnemyRecords;
 struct PathRecords;
-void MakeKeikan2(CFlock * owner);
+void MakeKeikan2(CMissionObject * owner);
 void __cdecl MakeBarricade(CActBase * parent, PlacementList * param);
 void __cdecl MakePlacedBarricade(CActBase * parent, PlacementList * param);
 void __cdecl MakeTower(CActBase * lpParent, PlacementList * record);
-void __cdecl MakePlaceList(CActBase * parent, MissionRecord * record);
+void __cdecl MakeBlastPointList(CActBase * parent, MissionRecord * record);
 void MakeLastStage(CActBase * lpParent);
-void __cdecl MakeObjectiveGroup(CFlock * owner, ObjectiveGroupRecord * record);
-void __cdecl MakePlacedRobo(CFlock * owner, PlacedRoboRecords * record);
-void __cdecl MakeSwitch(CFlock * owner, SwitchRecords * record);
-void __cdecl MakePlacedKigurumi(CFlock * owner, PlacedEnemyRecords * record);
-void __cdecl MakePlacedEnemy(CFlock * owner, PlacedEnemyRecords * record);
-void __cdecl MakeAkumu(CFlock * object, MissionRecord * record);
-void __cdecl MakeArmKaijin(CFlock * object, MissionRecord * record);
-void __cdecl MakeBenz(CFlock * object, MissionRecord * record);
-void __cdecl MakeFireKaijin(CFlock * owner, MissionRecord * record);
-void __cdecl MakeHarrier(CFlock * owner, MissionRecord * record);
-void __cdecl MakeHayashi(CFlock * owner, MissionRecord * record);
-void __cdecl MakeHeli(CFlock * owner, MissionRecord * record);
-void __cdecl MakeManikin(CFlock * object, MissionRecord * record);
-void __cdecl MakePatcar(CFlock * object, MissionRecord * record);
-void __cdecl MakeRobo(CFlock * object, MissionRecord * record);
-void __cdecl MakeTank(CFlock * owner, MissionRecord * record);
-void __cdecl MakeSearchLight(CFlock * owner, PathRecords * record);
-void MakeArmed(CFlock * owner);
-void MakeKeikan(CFlock * owner);
-void MakeKigurumi(CFlock * owner);
-void MakeZako(CFlock * owner);
-void __cdecl MakeTrain(CFlock * owner);
+void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record);
+void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record);
+void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record);
+void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * record);
+void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record);
+void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record);
+void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
+void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record);
+void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record);
+void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record);
+void __cdecl MakeHayashi(CMissionObject * owner, MissionRecord * record);
+void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record);
+void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record);
+void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record);
+void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record);
+void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record);
+void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record);
+void MakeArmed(CMissionObject * owner);
+void MakeKeikan(CMissionObject * owner);
+void MakeKigurumi(CMissionObject * owner);
+void MakeZako(CMissionObject * owner);
+void __cdecl MakeTrain(CMissionObject * owner);
 
 // The makers of the mission objects by kind; the ones that take other records are cast to the common type
 // Layout: stand-in (the mission's table, defined in this file)
@@ -811,10 +811,10 @@ MissionSpawnFunc g_missionSpawnFuncs[eMISSIONKIND_NUM] = {
 	MakeRobo,
 	(MissionSpawnFunc)MakeTrain,
 	0,
-	(MissionSpawnFunc)MakeObjectiveGroup,
+	(MissionSpawnFunc)MakeNoiseTank,
 	(MissionSpawnFunc)MakeSearchLight,
 	(MissionSpawnFunc)MakeBarricade,
-	(MissionSpawnFunc)MakePlaceList,
+	(MissionSpawnFunc)MakeBlastPointList,
 	MakeAkumu,
 	(MissionSpawnFunc)MakeLastStage,
 	(MissionSpawnFunc)MakeTower,

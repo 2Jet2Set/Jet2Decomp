@@ -46,7 +46,7 @@ void AssignEffectTextures(EffectRecord * records, FileSection * file) {
 // Each section is a 0x10-byte entry, a 0x10-byte model header and the nodes: the
 // cursor itself is stepped to the nodes (entry += 2; VC7 then keeps one register
 // for both, as the original). The `|= 2` written in both arms is merged back by VC7
-// after the load of textured_MAYBE, which gives the original's order (written once
+// after the load of stage1Textured, which gives the original's order (written once
 // before the if, the test folds into cmp [mem] and the flag store comes first).
 void CreateEffectModels(EffectRecord * records, FileSection * file) {
 	file = (FileSection *)((BYTE *)file + 0x10);
@@ -63,10 +63,10 @@ void CreateEffectModels(EffectRecord * records, FileSection * file) {
 				model->stage1Colour.x = 0.25f;
 				model->stage1Colour.w = 0.0f;
 				model->stage1Colour.z = 0.0f;
-				if (p->textured_MAYBE == 0) {
+				if (p->stage1Textured == 0) {
 					model->flags |= 2;
 					model->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
-					if (model->secondMesh != NULL) {
+					if (model->wholeMesh != NULL) {
 						model->drawMode = 3;
 						model->shaderIndex = 1;
 					} else {
@@ -74,13 +74,13 @@ void CreateEffectModels(EffectRecord * records, FileSection * file) {
 					}
 				} else {
 					model->flags |= 2;
-					if (p->secondBuffer_MAYBE == 1) {
-						model->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+					if (p->secondBuffer == 1) {
+						model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 					} else {
 						model->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 					}
 					model->stage1Key = TextureKeyForKind(0);
-					if (model->secondMesh != NULL) {
+					if (model->wholeMesh != NULL) {
 						model->drawMode = 4;
 						model->shaderIndex = 1;
 					} else {

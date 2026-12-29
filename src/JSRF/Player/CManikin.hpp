@@ -2,7 +2,7 @@
 Declarations for the object at 0x000E5450 (see CManikin.cpp): the
 component CManikin (vtable 0x001CED80, 0x184 bytes) of a mission object, a
 state machine with a model, three collision probes and a tag, derived from
-CMissionComponent_MAYBE. The factory 0x000E6820 makes it and stores it in the mission
+CMissionComponent. The factory 0x000E6820 makes it and stores it in the mission
 object (0xD4).
 */
 
@@ -10,7 +10,7 @@ object (0xD4).
 #define CMANIKIN_HPP
 
 #include "../Actor/CPathEnemy.hpp" // EnemyModel, ColliderResult, AddManagerPoint
-#include "../Actor/CRouteWalker.hpp" // CMissionComponent_MAYBE, CFlock
+#include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, TagData
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
@@ -30,8 +30,8 @@ struct ManikinFile {
 	Motion * *              animations;  // 0x18
 };
 
-struct CManikin : CMissionComponent_MAYBE {
-	CFlock *      owner;       // 0x04
+struct CManikin : CMissionComponent {
+	CMissionObject *      owner; // 0x04
 	int                 state;       // 0x08, index in g_manikinStateList
 	BYTE                pad_0x0C[4];
 	int                 counter;     // 0x10
@@ -44,7 +44,7 @@ struct CManikin : CMissionComponent_MAYBE {
 	int                 angle;       // 0x3C
 	D3DVECTOR           velocity;    // 0x40
 	int                 point;       // 0x4C
-	float               distance;    // 0x50, the distance from the mission object to the component (LateUpdate_MAYBE)
+	float               distance;    // 0x50, the distance from the mission object to the component (LateUpdate)
 	EnemyModel * model;       // 0x54
 	Motion * *           animations;  // 0x58
 	Motion *             clip;        // 0x5C
@@ -54,34 +54,34 @@ struct CManikin : CMissionComponent_MAYBE {
 	D3DVECTOR           probes[3];   // 0x154
 	int                 tag;         // 0x178
 	float               tagFraction; // 0x17C, how much of the tag is sprayed (UpdateTag), drawn on the model
-	float               tagGlowTo_MAYBE;   // 0x180
+	float               tagOffset;         // 0x180
 
-	CManikin(CFlock * owner);                        // 0x000E5FF0
+	CManikin(CMissionObject * owner);                // 0x000E5FF0
 	virtual ~CManikin();                                   // 0x000E6100, scalar deleting destructor 0x000E68E0
 	virtual void Update();                                   // 0x000E6180
-	virtual void LateUpdate_MAYBE();                                   // 0x000E6900
+	virtual void LateUpdate();                                         // 0x000E6900
 	virtual void Draw(unsigned phase);                   // 0x000E5450
 
 	// The states that g_manikinStateList lists by number
-	void State0();
-	void WaitTimeout();
-	void WaitTimeout2();
-	void StartWaitTimeout2();
-	void StartWaitTimeout();
+	void Place();
+	void LieAhead();
+	void LieBehind();
+	void LandBehind();
+	void LandAhead();
 	// The animations that g_manikinAnimationStates lists by number
-	void Animation0();
-	void Animation1();
-	void Animation2();
-	void Animation3();
-	void Animation4();
-	void Animation5();
-	void Animation6();
-	void Animation7();
-	void Animation8();
-	void Animation9();
-	void Animation10();
-	void Animation11();
-	void Animation12();
+	void PlayStand();
+	void PlayKnockAheadSlow();
+	void PlayKnockAheadFast();
+	void PlayLandAhead();
+	void PlayGetUpAhead();
+	void PlayKnockBehindSlow();
+	void PlayKnockBehindFast();
+	void PlayLandBehind();
+	void PlayGetUpBehind();
+	void PlayKnockSideBehind();
+	void PlayLandSideBehind();
+	void PlayKnockSideAhead();
+	void PlayLandSideAhead();
 	// The turns that pick the state from the contact (0x000E6590)
 	void TurnAhead(ColliderResult * hit);
 	void TurnBehind(ColliderResult * hit);
@@ -106,6 +106,6 @@ extern ManikinState g_manikinStateList[16];
 extern ManikinState g_manikinAnimationStates[13];
 
 // The factory (0x000E6820): makes the component of a mission object
-void __cdecl MakeManikin(CFlock * object, MissionRecord * record);
+void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record);
 
 #endif

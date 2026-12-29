@@ -18,7 +18,7 @@ FileManager.hpp and GraffitiMenuPictures.hpp have partial views of it; this head
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include "../Event/ActSequence.hpp"
-#include "../Mission/RacePathManager.hpp"   // Progress (CLensFlare.hpp), g_texIndexPerStage, rint, getSomeUnknownAllocated_0x6Field
+#include "../Mission/RacePathManager.hpp"   // Progress (CLensFlare.hpp), g_texIndexPerStage, rint, IsFadeOver
 #include "../Core/CBatchBuffer.hpp"   // g_textureOps
 #include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox::PlaySound, drawTextEx
 #include "../../MUSASHI/MMatrix.hpp"

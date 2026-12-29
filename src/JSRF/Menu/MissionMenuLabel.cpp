@@ -21,22 +21,22 @@ MissionMenuLabel::MissionMenuLabel(CActBase * lpParent, eACTID ActID, eACTFLAG A
 		MissionStats out;
 		FillPauseSummary(&out);
 		if (out.pauseOptions != NULL) {
-			this->message = out.pauseOptions->showPauseIntro;
+			this->message = out.pauseOptions->missionKind;
 		}
 	}
-	this->sprite0 = NULL;
-	this->sprite1 = NULL;
-	this->sprite2 = NULL;
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
-	this->unusedA_MAYBE = 0;
-	this->unusedB_MAYBE = 0;
+	this->noiseBottom = NULL;
+	this->restartIcon = NULL;
+	this->returnIcon = NULL;
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
+	this->unused_0x60 = 0;
+	this->unused_0x64 = 0;
 	this->shownMode = owner->cursor;
 	this->timer = 0.0f;
-	this->sprite0 = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-	this->sprite1 = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
-	this->sprite2 = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
+	this->noiseBottom = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+	this->restartIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
+	this->returnIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
 }
 
 // Address: 0x0010F610
@@ -79,25 +79,25 @@ void MissionMenuLabel::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		if (this->sprite0 != NULL) {
-			this->sprite0->Draw(NULL, 0.0f);
+		if (this->noiseBottom != NULL) {
+			this->noiseBottom->Draw(NULL, 0.0f);
 		}
-		if (this->sprite2 != NULL) {
+		if (this->returnIcon != NULL) {
 			if (owner->cursor == 0) {
-				this->sprite2->SetPartColour(alpha | 0xFFFFFF00);
+				this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
 			}
-			this->sprite2->Draw(NULL, 0.0f);
+			this->returnIcon->Draw(NULL, 0.0f);
 			if (owner->cursor == 0) {
-				this->sprite2->SetPartColour(0xFFFFFFFF);
+				this->returnIcon->SetPartColour(0xFFFFFFFF);
 			}
 		}
-		if (this->sprite1 != NULL) {
+		if (this->restartIcon != NULL) {
 			if (owner->cursor == 1) {
-				this->sprite1->SetPartColour(alpha | 0xFFFFFF00);
+				this->restartIcon->SetPartColour(alpha | 0xFFFFFF00);
 			}
-			this->sprite1->Draw(NULL, 0.0f);
+			this->restartIcon->Draw(NULL, 0.0f);
 			if (owner->cursor == 1) {
-				this->sprite1->SetPartColour(0xFFFFFFFF);
+				this->restartIcon->SetPartColour(0xFFFFFFFF);
 			}
 		}
 		PopMatrix();

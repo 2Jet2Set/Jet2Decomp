@@ -116,7 +116,7 @@ Some objects have flags of their own:
 
 - **`/Ob2` in four game units.** `/Ob2` lets the compiler expand any function it likes, inline or not. Progress's
   `??_G` at 0x4A6C0 matches only with it; CLensFlare, LightStack and FixedLightDirections, which lie beside it, build
-  with the project's flags. ScatterEffect expands an empty destructor into `??_G` and still
+  with the project's flags. PeopleStates expands an empty destructor into `??_G` and still
   keeps the destructor's own copy in the object (0xC2470), which only happens under `/Ob2`. FRNG's constructor is
   expanded into the initializer of its global, which then folds into zero storage
   ([`.bss` and commons](layout.md#bss-and-commons)). PlayerHelpers is the fourth. A game is normally built with one

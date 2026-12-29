@@ -8,14 +8,14 @@ and the helper object that its factory makes with it.
 #ifndef CHAYASHI_HPP
 #define CHAYASHI_HPP
 
-#include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams, CFlock
+#include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams, CMissionObject
 #include "CPathEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddManagerPoint
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "ThrownPickup.hpp" // SpawnPickupPair
-#include "ThrownObject.hpp" // SpawnThrownObject
+#include "Shot.hpp" // SpawnShot
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord
 #include "../Player/PlayerHelpers.hpp" // vVecProd, vDot
 #include "../Stage/CPointRegistry.hpp" // vNormalized
@@ -25,7 +25,7 @@ struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
 // What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_HAYASHI, 0, 0) returns
-struct BounceEnemyFile {
+struct HayashiFile {
 	EnemyModel * *  models;       // 0x00
 	BYTE                   pad_0x04[0x14];
 	AnimationTable *         animations;   // 0x18
@@ -35,7 +35,7 @@ struct BounceEnemyFile {
 // shown by a scale (0 to 1) and follows the player's place. Its table is at
 // 0x00217AA8 (entries 34 to 37 of g_hayashiStates) and its class is not known (no
 // vtable or constructor is in this object); the name is its first state.
-struct CPlayerPoint_MAYBE : CActBase {
+struct CPlayerPoint : CActBase {
 	int       state;      // 0x44
 	BYTE      pad_0x48[8];
 	D3DVECTOR heading;    // 0x50
@@ -51,7 +51,7 @@ struct CHayashi;
 typedef void (CHayashi::*HayashiState)();
 
 struct CHayashi : CRouteWalker {
-	int                  throwsLeft;     // 0x108
+	int                  shotsLeft;      // 0x108
 	BYTE                 pad_0x10C[4];
 	UINT                 count;         // 0x110, the points
 	D3DVECTOR4 *         points;        // 0x114, 16 bytes each
@@ -65,10 +65,10 @@ struct CHayashi : CRouteWalker {
 	int                  pickupSpawned;     // 0x160
 	int                  fade;          // 0x164, how visible the model is (GetVisibility)
 	UINT                 frames;        // 0x168
-	float                light;         // 0x16C
+	float                alpha;         // 0x16C
 	float                shine;         // 0x170
 	float                height;        // 0x174, the height at the last frame on the ground
-	int                  effect_MAYBE;     // 0x178, -1
+	int                  effect;           // 0x178, -1
 	UINT                 hits;          // 0x17C
 	EnemyModel * * models;       // 0x180
 	int                  index1;        // 0x184, the models that follow the first
@@ -94,86 +94,86 @@ struct CHayashi : CRouteWalker {
 	BYTE                 pad_0x1D4[0xCC];
 	ColliderSphereQuery  sphereQuery;   // 0x2A0, the collider is at 0x2A8
 	int                  tag;           // 0x2C4, -1 for none
-	float                tagGlowFrom;     // 0x2C8
-	float                tagGlowTo;     // 0x2CC
+	float                tagFraction;     // 0x2C8
+	float                tagOffset;     // 0x2CC
 	int                  point;         // 0x2D0, -1 for none
-	int                  pointHeld_MAYBE;     // 0x2D4
+	int                  pointHeld;           // 0x2D4
 	BYTE                 pad_0x2D8[4];
 
-	CHayashi(CFlock * owner);                  // 0x000DCBC0
+	CHayashi(CMissionObject * owner);          // 0x000DCBC0
 	virtual ~CHayashi();                             // 0x000DCDD0, scalar deleting destructor 0x000DE030
 	virtual void Update();                             // 0x000DE8A0
-	virtual void LateUpdate_MAYBE();                             // 0x000DCE90
+	virtual void LateUpdate();                                   // 0x000DCE90
 	virtual void Draw(unsigned phase);             // 0x000DCFF0
-	virtual void DrawEvent_MAYBE(unsigned phase);             // 0x000DD370
+	virtual void DrawFreezeCam(unsigned phase);               // 0x000DD370
 	virtual void PlaceAtStart();                             // 0x000DD670
-	virtual void WaitForPath();                             // 0x000DD7A0
+	virtual void WaitForPlayer();                           // 0x000DD7A0
 	virtual void LocateInGraph();                             // 0x000DE9E0
 	virtual void PatrolRoute();                             // 0x000DEBB0
 	virtual void FollowToPoint();                             // 0x000DEC50
 	virtual void ApproachTarget();                             // 0x000DECD0
 	virtual void ChasePlayer();                             // 0x000DEE50
 	virtual void EndChase();                             // 0x000DF070
-	virtual void CheckKey_MAYBE();                             // 0x000DD830
-	virtual void WalkOnRoute();                             // 0x000DD8A0
+	virtual void StartLeaving();                               // 0x000DD830
+	virtual void Leave();                                   // 0x000DD8A0
 
 	// States, by number in g_hayashiStates (the ones in this object's first part)
-	void States18And29();
-	void State19();
-	void States23And27();
-	void State24();
-	void State30();
-	void State33();
-	void State16();
-	void State17();
-	void State21();
-	void State22();
-	void State26();
-	void State28();
-	void State31();
-	void State32();
-	void Animation2() {}                               // the empty animation 2, folded into 0x00011C90
-	void State4();
-	void State8();
-	void State9();
-	void State14();
-	void State15();
-	void State20();
-	void State25();
-	void Stand();
-	void Walk();
+	void LandForward();
+	void LieForward();
+	void LandBackward();
+	void LieBackward();
+	void Tagged();
+	void Vanish();
+	void FlyForwardSoft();
+	void FlyForwardHard();
+	void FlyBackwardSoft();
+	void FlyBackwardHard();
+	void FlyRight();
+	void FlyLeft();
+	void StartFatalFall();
+	void FatalFall();
+	void PlayNothing() {}                              // the empty animation 2, folded into 0x00011C90
+	void WaitAtPost();
+	void ReturnToGraph();
+	void AimAtPlayer();
+	void StartRest();
+	void Rest();
+	void GetUpForward();
+	void GetUpBackward();
+	void PlayStand();
+	void PlayWalk();
 	void WalkBlended();
-	void Animation3();
-	void Animation4();
-	void Animation5();
-	void Animation6();
-	void Idle();
-	void Animation8();
-	void Animation9();
-	void Animation10();
-	void Animation11();
-	void Animation12();
-	void Animation13();
-	void Animation14();
-	void Animation15();
-	void Animation16();
-	void Animation17();
-	void Animation18();
-	void Animation19();
-	void Animation20();
-	void Animation21();
-	void Animation22();
+	void PlayAim();
+	void PlayShoot();
+	void PlayLower();
+	void PlayNotice();
+	void PlayIdle();
+	void PlayLookAround();
+	void PlayFlyForwardSoft();
+	void PlayFlyForwardHard();
+	void PlayLandForward();
+	void PlayGetUpForward();
+	void PlayFlyBackwardSoft();
+	void PlayFlyBackwardHard();
+	void PlayLandBackward();
+	void PlayGetUpBackward();
+	void PlayFlyRight();
+	void PlayLandRight();
+	void PlayFlyLeft();
+	void PlayLandLeft();
+	void PlayKnockedBack();
+	void PlayTagged();
 	void HoldLastFrame();
-	void Animation24();
-	void Animation25();
-	void Animation26();
-	void Animation27();
+	void PlayFallForward();
+	void PlayFallForwardLanding();
+	void PlayFallBackward();
+	void PlayFallBackwardLanding();
 
 	// Not virtual
 	void BounceForward();
-	void BounceToOneSide();
-	void BounceToOtherSide();
-	void BounceBackwards();
+	void BounceBackward();
+	void BounceRight();
+	void BounceLeft();
 	BOOL WalkToPoint();
 	void QueueSphereQuery();
 	void MoveAtSpeed();
@@ -190,7 +190,7 @@ extern HayashiState g_hayashiStates[38];
 extern HayashiState g_hayashiAnimations[28];
 
 // The place in the model that a thrown object starts from (0x00217A10)
-extern D3DVECTOR g_throwOffset_MAYBE;
+extern D3DVECTOR g_shotOffset;
 
 // The helper object made with the machine (0x1C bytes, vtable 0x001CDDCC)
 
@@ -198,6 +198,6 @@ extern D3DVECTOR g_throwOffset_MAYBE;
 int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin);
 
 // Makes the machine of a mission object
-void __cdecl MakeHayashi(CFlock * owner, MissionRecord * record);
+void __cdecl MakeHayashi(CMissionObject * owner, MissionRecord * record);
 
 #endif

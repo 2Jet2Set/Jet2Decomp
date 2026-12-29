@@ -89,7 +89,7 @@ struct TextVertex {
 struct CTextRenderer : CActBase {
 	CQuadBatch *  quad;           // 0x44
 	TextBuffer  buffers[2][2];  // 0x48, [string index][sheet]
-	int             queuedCount_MAYBE[2];
+	int             unused_0x4B0E8[2];
 	float           z[2];           // 0x4B0F0
 	D3DCOLOR        colours[2];     // 0x4B0F8
 	float           scales[2][2];   // 0x4B100

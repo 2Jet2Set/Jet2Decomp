@@ -32,7 +32,7 @@ struct CCharacterGrid : CDrawBase {
 	};
 
 	DWORD          state;         // 0x98, one of the STATE_ values
-	DWORD          unlockLimit_MAYBE;
+	DWORD          versusPlayerCount;
 	DWORD          ready[4];      // 0xA0, per player: has picked a cell (SetCellPicked, IsEveryPlayerReady)
 	DWORD          cursorCellId[4];   // 0xB0, cell id under each player's cursor
 	DWORD          cursorCharId[4];   // 0xC0, character id under each player's cursor
@@ -47,7 +47,7 @@ struct CCharacterGrid : CDrawBase {
 	DWORD          stateBeforePadWait; // 0x4D0
 	float          pulseSpeed;    // 0x4D4, speed of the highlight pulse
 	float          pulse;         // 0x4D8, pulse position, 0..1
-	BYTE           colourA_MAYBE;
+	BYTE           colourA;
 	BYTE           colourR;       // 0x4DD
 	BYTE           colourG;       // 0x4DE
 	BYTE           colourB;       // 0x4DF

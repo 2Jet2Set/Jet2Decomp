@@ -84,8 +84,8 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 	memset(this->dataSizes, 0, this->count * sizeof(UINT));
 	this->formats = (BYTE * *)operator new(this->count * sizeof(BYTE *));
 	memset(this->formats, 0, this->count * sizeof(BYTE *));
-	this->playModes_MAYBE = (DWORD *)operator new(this->count * sizeof(DWORD));
-	memset(this->playModes_MAYBE, 0, this->count * sizeof(DWORD));
+	this->oneShots = (DWORD *)operator new(this->count * sizeof(DWORD));
+	memset(this->oneShots, 0, this->count * sizeof(DWORD));
 	this->loopStarts = (int *)operator new(this->count * sizeof(int));
 	memset(this->loopStarts, 0, this->count * sizeof(int));
 	this->loopEnds = (int *)operator new(this->count * sizeof(int));
@@ -117,7 +117,7 @@ WavInfo::WavInfo(UINT id, void * fileBuf, UINT copies) {
 			}
 		}
 		p = (BYTE *)fileBuf + entry->next;
-		this->playModes_MAYBE[i] = this->entries[i].playMode_MAYBE;
+		this->oneShots[i] = this->entries[i].oneShot;
 	}
 }
 
@@ -143,8 +143,8 @@ WavInfo::~WavInfo() {
 	if (this->loopStarts != NULL) {
 		operator delete(this->loopStarts);
 	}
-	if (this->playModes_MAYBE != NULL) {
-		operator delete(this->playModes_MAYBE);
+	if (this->oneShots != NULL) {
+		operator delete(this->oneShots);
 	}
 	if (this->formats != NULL) {
 		operator delete(this->formats);
@@ -274,7 +274,7 @@ void CTrtSoundXbox::SwitchReverb() {
 			isSewers = TRUE;
 		}
 	}
-	if (this->echo_MAYBE == isSewers) {
+	if (this->sewerReverb == isSewers) {
 		settings.block3D = &this->listener3D;
 		settings.flags = 0x38;
 	} else {
@@ -283,7 +283,7 @@ void CTrtSoundXbox::SwitchReverb() {
 		settings.blockMask = 0x40000FFF;
 		settings.block = (DWORD *)&presets[isSewers];
 		settings.block3D = &this->listener3D;
-		this->echo_MAYBE = isSewers;
+		this->sewerReverb = isSewers;
 	}
 	for (UINT i = 0; i < this->wavInfoArrCount; i++) {
 		g_soundSystem->ApplySoundParams(this->wavInfoArrs[i]->id, 0, &settings);
@@ -326,7 +326,7 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 void CTrtSoundXbox::FadeVolumes() {
 	for (int i = 0; i < (int)this->wavInfoArrCount; i++) {
 		WavInfo * wav = this->wavInfoArrs[i];
-		if (wav->fading_MAYBE != 0) {
+		if (wav->fading != 0) {
 			for (int j = 0; j < (int)wav->count; j++) {
 				if (wav->volume[j] != wav->target[j]) {
 					if (wav->volume[j] > wav->target[j]) {
@@ -1324,7 +1324,7 @@ UINT g_bank10AltSoundIds[2][4] = { { 3, 0x1e, 0x1f, 0x20 }, { 4, 0x21, 0x22, 0x2
 char * g_soundEffectDir = "D:\\Media\\Sounds\\SE\\";
 
 // Address: 0x00224FE4
-char * g_soundEffectDirTable_MAYBE[5] = {
+char * g_soundEffectDirTable[5] = {
 	"D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\", "D:\\Media\\Sounds\\SE\\"
 };
 

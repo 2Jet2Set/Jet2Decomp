@@ -28,7 +28,7 @@ void CPlayer::UpdateGrindState() {
 	int first;
 	int second;
 	TakePickups();
-	spray_MAYBE();
+	Spray();
 	FollowTagStamina();
 	int kind = FindPriorityContact(&first, &second);
 	int angle = 0;
@@ -69,10 +69,10 @@ void CPlayer::DispatchGrind3(int index) {
 // Status: matching
 int CPlayer::FallOffRail() {
 	if (this->verticalGrind != 0) {
-		jump_MAYBE(3);
+		Jump(3);
 		return 1;
 	}
-	jump_MAYBE(5);
+	Jump(5);
 	return 1;
 }
 
@@ -80,7 +80,7 @@ int CPlayer::FallOffRail() {
 // Status: matching
 int CPlayer::BumpOffRail() {
 	this->slopeAngle = 0;
-	jump_MAYBE(9);
+	Jump(9);
 	return 1;
 }
 
@@ -91,7 +91,7 @@ int CPlayer::BumpOffRail() {
 // downFullSlope and upFullSlope;
 // in between it brakes towards 0. A speed is not allowed to change its sign
 // in one step, nor to pass the limit. Then the speed is capped when
-// autoskateSpraying_MAYBE is set, and autoskateSprayHeld_MAYBE follows it while the parent is in state 4.
+// autoskateSpraying is set, and autoGrindTricks follows it while the parent is in state 4.
 // The old speed is kept in a local first and the sum reads the member again:
 // that order keeps the local in memory as the original does.
 // Address: 0x00097DC0
@@ -157,15 +157,15 @@ void CPlayer::ChangeSpeed() {
 	} else if (speed < -limit) {
 		this->speedForwards = -limit;
 	}
-	if (this->autoskateSpraying_MAYBE != 0 && this->speedForwards > 1.3888888f) {
+	if (this->autoskateSpraying != 0 && this->speedForwards > 1.3888888f) {
 		this->speedForwards = 1.3888888f;
 	}
-	if (parentStateIsFour()) {
+	if (IsComputerPlayer()) {
 		if (this->speedForwards < 1.1574074f) {
-			this->autoskateSprayHeld_MAYBE = 1;
+			this->autoGrindTricks = 1;
 		}
 		if (this->speedForwards > 1.8518518f) {
-			this->autoskateSprayHeld_MAYBE = 0;
+			this->autoGrindTricks = 0;
 		}
 	}
 }
@@ -199,7 +199,7 @@ float CPlayer::SteerFactor() {
 // parameter is pushed by the callers and not used.
 // Address: 0x00098100
 // Status: matching
-void CPlayer::grind(int startKind_MAYBE) {
+void CPlayer::grind(int unused) {
 	CSysTagManagerChild * tag;
 	if ((this->dead == 0 || this->willPlayVictoryDance != 0) &&
 		(this->hasBackTag == 0 || (tag = g_lpTagManager.FindTag(this->backTagId)) == NULL ||
@@ -208,7 +208,7 @@ void CPlayer::grind(int startKind_MAYBE) {
 			this->cameraMode = CAMMODE_GRIND;
 		}
 		this->lastWallPlane = 0;
-		this->grindTrickFrames_MAYBE = 12;
+		this->grindStopFrames = 12;
 		this->speedForwards = this->stats->grindWallrideStartSpeedMultiplier * this->speedForwards;
 		if (this->speedForwards < 0.9259259f && this->speedForwards >= 0.0f) {
 			this->speedForwards = 0.9259259f;
@@ -221,14 +221,14 @@ void CPlayer::grind(int startKind_MAYBE) {
 		this->steerFactor = SteerFactor();
 		this->trickBoostStep = 0.0077160494f;
 		this->trickBoostFrames = 0;
-		this->trickWindowOpen_MAYBE = 0;
+		this->trickLockout = 0;
 		this->trickWindowStart = 0;
 		this->trickWindowEnd = 0;
 		this->trickWindowTimeout = 60;
 		this->grindComboTimer = 60;
 		this->sliding = 0;
 		this->movementState = MOVESTATE_GRIND;
-		resetCombo_MAYBE();
+		ResetComboLevel();
 		if (this->railSide != 0) {
 			ShowPopup(node, 1);
 		} else {
@@ -242,7 +242,7 @@ void CPlayer::grind(int startKind_MAYBE) {
 		this->consecutiveGrindYTricks = 0;
 		this->grindComboCount = 0;
 		this->layersDisabled = 0;
-		this->autoskateSprayHeld_MAYBE = 0;
+		this->autoGrindTricks = 0;
 		return;
 	}
 	die(0x16);
@@ -251,18 +251,18 @@ void CPlayer::grind(int startKind_MAYBE) {
 // The frame function of the grind (movement state 3); folded into the
 // identical UpdateWallrideFrame (0x000A26D0).
 void CPlayer::UpdateGrindFrame() {
-	AddGroundStageQuery_MAYBE();
+	AddGroundStageQuery();
 	UpdateTalkTrigger(0);
 	QueueTagLookup();
 	PlaceBackTag();
 	SetupSphereQuery();
 }
 
-// The per-frame update of the grind: jump_MAYBE(5) when the player is dead
+// The per-frame update of the grind: Jump(5) when the player is dead
 // or its tag (hasBackTag, id backTagId) has no time left; counts the grind
 // frames, changes the speed while ramTimer runs, starts jumps and the grind
 // tricks from the buttons and the trick window (trickWindowStart-trickWindowEnd), and
-// calls jump_MAYBE(9) after 12 frames at speed 0.
+// calls Jump(9) after 12 frames at speed 0.
 // The two leave tests are separate ifs with their own copy of the block: VC7
 // merges the copies into the one the original places after the tag test;
 // written as one || condition the block goes to the end of the function.
@@ -270,15 +270,15 @@ void CPlayer::UpdateGrindFrame() {
 // Status: matching
 int CPlayer::UpdateGrind() {
 	if (this->dead != 0) {
-		this->skipRailSearch_MAYBE = 1;
-		jump_MAYBE(5);
+		this->skipRailSearch = 1;
+		Jump(5);
 		return 1;
 	}
 	if (this->hasBackTag != 0) {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->backTagId);
 		if (tag != NULL && tag->stamina <= 0.0f) {
-			this->skipRailSearch_MAYBE = 1;
-			jump_MAYBE(5);
+			this->skipRailSearch = 1;
+			Jump(5);
 			return 1;
 		}
 	}
@@ -303,15 +303,15 @@ int CPlayer::UpdateGrind() {
 		}
 		return 1;
 	}
-	if (getInputMask_MAYBE() & 0x10000) {
+	if (GetButtons() & 0x10000) {
 		if (this->verticalGrind != 0) {
-			jump_MAYBE(3);
+			Jump(3);
 			return 1;
 		}
-		jump_MAYBE(2);
+		Jump(2);
 		return 1;
 	}
-	if ((getInputMask_MAYBE() & 0x200000) && (this->railFlags & 2) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
+	if ((GetButtons() & 0x200000) && (this->railFlags & 2) && this->speedForwards > 0.0f && LandOnGrindSurface()) {
 		StartHalfpipeSkate(1, 0, 0, 0.0f);
 		return 1;
 	}
@@ -319,7 +319,7 @@ int CPlayer::UpdateGrind() {
 	if (turn < 0) {
 		turn = -turn;
 	}
-	if (turn > this->params->turnBrakeAngle && StickMagnitude() > 0.5f && this->speedForwards > 0.9259259f && StateInSomeRange() == 0) {
+	if (turn > this->params->turnBrakeAngle && StickMagnitude() > 0.5f && this->speedForwards > 0.9259259f && IsAutoskating() == 0) {
 		this->speedForwards -= this->params->turnBrakeStep;
 		this->grindBraking = 1;
 		this->grindBraked = 1;
@@ -332,20 +332,20 @@ int CPlayer::UpdateGrind() {
 		this->speedForwards = this->trickBoostStep + this->speedForwards;
 	}
 	UINT timer = ++this->grindComboTimer;
-	if (timer > this->trickWindowTimeout && this->trickWindowOpen_MAYBE != 0) {
-		this->trickWindowOpen_MAYBE = 0;
+	if (timer > this->trickWindowTimeout && this->trickLockout != 0) {
+		this->trickLockout = 0;
 	}
 	BOOL xTrick = FALSE;
 	BOOL yTrick = FALSE;
-	if (this->autoskateSprayHeld_MAYBE != 0 && timer > this->trickWindowStart) {
+	if (this->autoGrindTricks != 0 && timer > this->trickWindowStart) {
 		if (playerRNG(10) < 5) {
 			xTrick = TRUE;
 		} else {
 			yTrick = TRUE;
 		}
 	}
-	if ((getInputMask_MAYBE() & 0x80000) || yTrick) {
-		if (this->trickWindowOpen_MAYBE == 0) {
+	if ((GetButtons() & 0x80000) || yTrick) {
+		if (this->trickLockout == 0) {
 			timer = this->grindComboTimer;
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
 				int node = ToggleMirrorAnimation();
@@ -363,13 +363,13 @@ int CPlayer::UpdateGrind() {
 				IncrementGrindCombo();
 				goto done;
 			}
-			this->trickWindowOpen_MAYBE = 1;
+			this->trickLockout = 1;
 		}
 	} else {
-		if (!(getInputMask_MAYBE() & 0x100000) && !xTrick) {
+		if (!(GetButtons() & 0x100000) && !xTrick) {
 			goto done;
 		}
-		if (this->trickWindowOpen_MAYBE == 0) {
+		if (this->trickLockout == 0) {
 			timer = this->grindComboTimer;
 			if ((timer >= this->trickWindowStart && timer <= this->trickWindowEnd) || timer > this->trickWindowTimeout) {
 				int node = AdvanceComboAnimation();
@@ -387,11 +387,11 @@ int CPlayer::UpdateGrind() {
 				IncrementGrindCombo();
 				goto done;
 			}
-			this->trickWindowOpen_MAYBE = 1;
+			this->trickLockout = 1;
 		}
 	}
 	PlayTrickFail();
-	resetCombo_MAYBE();
+	ResetComboLevel();
 	ResetComboCount();
 	this->consecutiveGrindXTricks = 0;
 	this->consecutiveGrindYTricks = 0;
@@ -401,17 +401,17 @@ done:
 	useItem(1);
 	ChangeSpeed();
 	if (this->speedForwards < 1.3888888f) {
-		resetCombo_MAYBE();
+		ResetComboLevel();
 	}
 	if (this->speedForwards == 0.0f) {
-		this->grindTrickFrames_MAYBE--;
-		if (this->grindTrickFrames_MAYBE < 0) {
+		this->grindStopFrames--;
+		if (this->grindStopFrames < 0) {
 			this->slopeAngle = 0;
-			this->skipRailSearch_MAYBE = 1;
-			jump_MAYBE(9);
+			this->skipRailSearch = 1;
+			Jump(9);
 		}
 	} else {
-		this->grindTrickFrames_MAYBE = 12;
+		this->grindStopFrames = 12;
 	}
 	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 1, this->speedForwards);
 	return 1;

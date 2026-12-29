@@ -20,8 +20,8 @@ void ShowMessageWithResponses(int kind, int iconCharacter, UINT charDelay, char 
 void SetManagerObjects(int kinds, DWORD unused, int make);
 void SetManagerKinds(UINT kinds, int on);
 void ShowOverlay2Sub(eOVERLAY2 Type, UINT unused1, UINT unused2, int unused3);
-void MakePauseWindow(int kind_MAYBE);
-DWORD uncoveredPauseClosed_MAYBE();
-void AddManagerPoint(int pointId_MAYBE, D3DVECTOR * position);
+void MakePauseWindow(int confirmFlags);
+DWORD IsPauseWindowClosed();
+void AddManagerPoint(int kind, D3DVECTOR * position);
 
 #endif

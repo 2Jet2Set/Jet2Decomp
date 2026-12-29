@@ -33,8 +33,8 @@ void CVersusTagCamera::DrawListDefault(unsigned phase) {
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.fogEnable = 0;
-	part.diffuseVertexData2 = 0xFFFFFF;
-	part.diffuseVertexData1 = 0xFFFFFF;
+	part.shadowColour2 = 0xFFFFFF;
+	part.shadowColour1 = 0xFFFFFF;
 	part.lightDirection1.x = 1.0f;
 	part.lightDirection1.y = -0.6f;
 	part.lightDirection1.z = 0.6f;

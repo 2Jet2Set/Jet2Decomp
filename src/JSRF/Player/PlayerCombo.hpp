@@ -9,10 +9,10 @@ popups of the tricks.
 #define PLAYERCOMBO_HPP
 
 #include "PlayerMethodsTwo.hpp"
-#include "PlayerMovement.hpp" // SetWindowValues_MAYBE
+#include "PlayerMovement.hpp" // SetWindowValues
 
 // Plays a ProfK commentary clip (cdecl)
-void playProfKClip(UINT clipID, UINT charID_MAYBE, UINT secondRow);
+void playProfKClip(UINT clipID, UINT character, UINT secondRow);
 
 // Whether bit `mask` of ProfK mode byte `byteIndex` is set (cdecl: the callers pop
 // the arguments)
@@ -23,7 +23,7 @@ BOOL testProfKMode(UINT byteIndex, UINT mask);
 extern int comboMultipliers[9][2];
 
 // Table indexed by the values of the table at CPlayer::popupTable, which
-// ShowPopup and ShowAnimationPopup pass to SetWindowValues_MAYBE
-extern UINT g_popupTextIds_MAYBE[98];
+// ShowPopup and ShowAnimationPopup pass to SetWindowValues
+extern UINT g_trickNameIds[98];
 
 #endif

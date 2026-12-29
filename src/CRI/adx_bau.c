@@ -128,7 +128,7 @@ Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
 	Sint32 enc;
 	Sint16 dataofst;
-	b->hdrset_MAYBE = 1;
+	b->hdrset = 1;
 	if (ADX_DecodeInfoAu(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk, &enc) < 0)
 		return 0;
 	b->dec.nch = b->nch;
@@ -138,27 +138,27 @@ Sint32 ADXB_DecodeHeaderAu(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	b->dec.buf = (Sint16 *)b->pcmbuf;
 	b->dec.end = b->pcmhalf;
 	b->dec.stride = b->pcmstride;
-	b->idly1_MAYBE = 0;
-	b->idly0_MAYBE = 0;
-	b->hdr1a_MAYBE = 0;
+	b->idly1 = 0;
+	b->idly0 = 0;
+	b->lptype = 0;
 	b->numloop = 0;
 	b->lpendofst = 0;
 	b->lpendpos = 0;
 	b->lpstartofst = 0;
 	b->lpstartpos = 0;
 	b->lpinsnsmpl = 0;
-	b->dly0_MAYBE = 0;
-	b->dly1_MAYBE = 0;
+	b->dly0 = 0;
+	b->dly1 = 0;
 	b->wrofst = 0;
 	b->wrtotal = 0;
-	b->cntPtr_MAYBE = &b->cnt_MAYBE;
+	b->pcnt = &b->cnt;
 	b->format = 4;
 	b->enc = enc;
-	*b->cntPtr_MAYBE = 0;
+	*b->pcnt = 0;
 	return dataofst;
 }
 
-extern Sint16 adxbau_expand_table[256];
+extern Sint16 ulaw_exp_table[256];
 
 // Copies the decoded sample block of an AU stream with 16 bit big-endian samples to the
 // output ring (swapping the bytes). Stereo input is interleaved and is split into two channel
@@ -244,7 +244,7 @@ void ADXB_ExecOneAu8(ADXB_OBJ *b)
 	}
 }
 
-// 8 bit companded variant: the samples are expanded through adxbau_expand_table.
+// 8 bit companded variant: the samples are expanded through ulaw_exp_table.
 // Address: 0x001440D0
 // Status: matching
 void ADXB_ExecOneAuUlaw(ADXB_OBJ *b)
@@ -265,12 +265,12 @@ void ADXB_ExecOneAuUlaw(ADXB_OBJ *b)
 			if (b->nch == 2) {
 				Sint16 *dst2 = b->dec.buf + b->dec.stride + b->dec.pos;
 				for (i = 0; i < n; i++) {
-					dst[i] = adxbau_expand_table[src[i * 2]];
-					dst2[i] = adxbau_expand_table[src[i * 2 + 1]];
+					dst[i] = ulaw_exp_table[src[i * 2]];
+					dst2[i] = ulaw_exp_table[src[i * 2 + 1]];
 				}
 			} else {
 				for (i = 0; i < n; i++)
-					dst[i] = adxbau_expand_table[src[i]];
+					dst[i] = ulaw_exp_table[src[i]];
 			}
 			b->decnsmpl = n;
 			b->decdtlen = b->nch * n;
@@ -298,4 +298,4 @@ void ADXB_ExecOneAu(ADXB_OBJ *b)
 }
 
 // Address: 0x0022DD98
-Sint16 adxbau_expand_table[256] = { -32124, -31100, -30076, -29052, -28028, -27004, -25980, -24956, -23932, -22908, -21884, -20860, -19836, -18812, -17788, -16764, -15996, -15484, -14972, -14460, -13948, -13436, -12924, -12412, -11900, -11388, -10876, -10364, -9852, -9340, -8828, -8316, -7932, -7676, -7420, -7164, -6908, -6652, -6396, -6140, -5884, -5628, -5372, -5116, -4860, -4604, -4348, -4092, -3900, -3772, -3644, -3516, -3388, -3260, -3132, -3004, -2876, -2748, -2620, -2492, -2364, -2236, -2108, -1980, -1884, -1820, -1756, -1692, -1628, -1564, -1500, -1436, -1372, -1308, -1244, -1180, -1116, -1052, -988, -924, -876, -844, -812, -780, -748, -716, -684, -652, -620, -588, -556, -524, -492, -460, -428, -396, -372, -356, -340, -324, -308, -292, -276, -260, -244, -228, -212, -196, -180, -164, -148, -132, -120, -112, -104, -96, -88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0, 0x7d7c, 0x797c, 0x757c, 0x717c, 0x6d7c, 0x697c, 0x657c, 0x617c, 0x5d7c, 0x597c, 0x557c, 0x517c, 0x4d7c, 0x497c, 0x457c, 0x417c, 0x3e7c, 0x3c7c, 0x3a7c, 0x387c, 0x367c, 0x347c, 0x327c, 0x307c, 0x2e7c, 0x2c7c, 0x2a7c, 0x287c, 0x267c, 0x247c, 0x227c, 0x207c, 0x1efc, 0x1dfc, 0x1cfc, 0x1bfc, 0x1afc, 0x19fc, 0x18fc, 0x17fc, 0x16fc, 0x15fc, 0x14fc, 0x13fc, 0x12fc, 0x11fc, 0x10fc, 0xffc, 0xf3c, 0xebc, 0xe3c, 0xdbc, 0xd3c, 0xcbc, 0xc3c, 0xbbc, 0xb3c, 0xabc, 0xa3c, 0x9bc, 0x93c, 0x8bc, 0x83c, 0x7bc, 0x75c, 0x71c, 0x6dc, 0x69c, 0x65c, 0x61c, 0x5dc, 0x59c, 0x55c, 0x51c, 0x4dc, 0x49c, 0x45c, 0x41c, 0x3dc, 0x39c, 0x36c, 0x34c, 0x32c, 0x30c, 0x2ec, 0x2cc, 0x2ac, 0x28c, 0x26c, 0x24c, 0x22c, 0x20c, 0x1ec, 0x1cc, 0x1ac, 0x18c, 0x174, 0x164, 0x154, 0x144, 0x134, 0x124, 0x114, 0x104, 0xf4, 0xe4, 0xd4, 0xc4, 0xb4, 0xa4, 0x94, 0x84, 0x78, 0x70, 0x68, 0x60, 0x58, 0x50, 0x48, 0x40, 0x38, 0x30, 0x28, 0x20, 0x18, 0x10, 8, 0 };
+Sint16 ulaw_exp_table[256] = { -32124, -31100, -30076, -29052, -28028, -27004, -25980, -24956, -23932, -22908, -21884, -20860, -19836, -18812, -17788, -16764, -15996, -15484, -14972, -14460, -13948, -13436, -12924, -12412, -11900, -11388, -10876, -10364, -9852, -9340, -8828, -8316, -7932, -7676, -7420, -7164, -6908, -6652, -6396, -6140, -5884, -5628, -5372, -5116, -4860, -4604, -4348, -4092, -3900, -3772, -3644, -3516, -3388, -3260, -3132, -3004, -2876, -2748, -2620, -2492, -2364, -2236, -2108, -1980, -1884, -1820, -1756, -1692, -1628, -1564, -1500, -1436, -1372, -1308, -1244, -1180, -1116, -1052, -988, -924, -876, -844, -812, -780, -748, -716, -684, -652, -620, -588, -556, -524, -492, -460, -428, -396, -372, -356, -340, -324, -308, -292, -276, -260, -244, -228, -212, -196, -180, -164, -148, -132, -120, -112, -104, -96, -88, -80, -72, -64, -56, -48, -40, -32, -24, -16, -8, 0, 0x7d7c, 0x797c, 0x757c, 0x717c, 0x6d7c, 0x697c, 0x657c, 0x617c, 0x5d7c, 0x597c, 0x557c, 0x517c, 0x4d7c, 0x497c, 0x457c, 0x417c, 0x3e7c, 0x3c7c, 0x3a7c, 0x387c, 0x367c, 0x347c, 0x327c, 0x307c, 0x2e7c, 0x2c7c, 0x2a7c, 0x287c, 0x267c, 0x247c, 0x227c, 0x207c, 0x1efc, 0x1dfc, 0x1cfc, 0x1bfc, 0x1afc, 0x19fc, 0x18fc, 0x17fc, 0x16fc, 0x15fc, 0x14fc, 0x13fc, 0x12fc, 0x11fc, 0x10fc, 0xffc, 0xf3c, 0xebc, 0xe3c, 0xdbc, 0xd3c, 0xcbc, 0xc3c, 0xbbc, 0xb3c, 0xabc, 0xa3c, 0x9bc, 0x93c, 0x8bc, 0x83c, 0x7bc, 0x75c, 0x71c, 0x6dc, 0x69c, 0x65c, 0x61c, 0x5dc, 0x59c, 0x55c, 0x51c, 0x4dc, 0x49c, 0x45c, 0x41c, 0x3dc, 0x39c, 0x36c, 0x34c, 0x32c, 0x30c, 0x2ec, 0x2cc, 0x2ac, 0x28c, 0x26c, 0x24c, 0x22c, 0x20c, 0x1ec, 0x1cc, 0x1ac, 0x18c, 0x174, 0x164, 0x154, 0x144, 0x134, 0x124, 0x114, 0x104, 0xf4, 0xe4, 0xd4, 0xc4, 0xb4, 0xa4, 0x94, 0x84, 0x78, 0x70, 0x68, 0x60, 0x58, 0x50, 0x48, 0x40, 0x38, 0x30, 0x28, 0x20, 0x18, 0x10, 8, 0 };

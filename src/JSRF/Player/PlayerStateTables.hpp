@@ -52,22 +52,22 @@ struct PlayerAnimEntry {
 
 extern PlayerStatePair g_playerStateEntries[];
 extern PlayerAnimEntry g_playerAnimEntries[];
-extern BYTE g_skateSoundFramesA_MAYBE[0x1C];
-extern BYTE g_skateSoundFramesB_MAYBE[0x1C];
-extern BYTE g_turnSoundFramesA_MAYBE[0x1C];
-extern BYTE g_turnSoundFramesB_MAYBE[0x1C];
-extern BYTE g_handplantSoundFrames_MAYBE[0x1C];
-extern UINT g_partModel0Variants_MAYBE[4];
-extern UINT g_partModel1Variants_MAYBE[4];
-extern UINT g_partModel2Variants_MAYBE[4];
-extern UINT g_comboStartAnimations_MAYBE[6];
-extern UINT g_comboSideAnimations_MAYBE[12];
-extern UINT g_mirroredComboAnimations_MAYBE[6];
-extern UINT g_comboFollowAnimations_MAYBE[6];
+extern BYTE g_skateSoundFramesA[0x1C];
+extern BYTE g_skateSoundFramesB[0x1C];
+extern BYTE g_turnSoundFramesA[0x1C];
+extern BYTE g_turnSoundFramesB[0x1C];
+extern BYTE g_handplantSoundFrames[0x1C];
+extern UINT g_partModel0Variants[4];
+extern UINT g_partModel1Variants[4];
+extern UINT g_partModel2Variants[4];
+extern UINT g_comboStartAnimations[6];
+extern UINT g_comboSideAnimations[12];
+extern UINT g_mirroredComboAnimations[6];
+extern UINT g_comboFollowAnimations[6];
 extern UINT g_jumpTrickAnimations[4];
-extern UINT g_yTrickAnimations[4];
 extern UINT g_xTrickAnimations[4];
-extern UINT g_comboPathAnimations_MAYBE[0x20];
+extern UINT g_yTrickAnimations[4];
+extern UINT g_grindPathAnimations[0x20];
 
 extern PlayerContactMethod g_skateContactHandlers[12];
 extern PlayerAngleMethod g_skateMoveResultHandlers[4];
@@ -79,7 +79,7 @@ extern PlayerMethod g_wallrideMoveResult0ByDirection[8];
 extern PlayerMethod g_wallrideMoveResult1ByDirection[8];
 extern PlayerMethod g_wallrideMoveResult2ByDirection[8];
 extern PlayerMethod g_wallrideMoveResult3ByDirection[15];
-extern float g_boostAccelScale_MAYBE;
+extern float g_boostAccelScale;
 extern PlayerContactMethod g_wallrideContactHandlers[12];
 extern PlayerAngleMethod g_wallrideMoveResultHandlers[4];
 

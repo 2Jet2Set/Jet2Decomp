@@ -14,10 +14,10 @@ struct TrailParam {
 	UINT      maxPoints;    // 0x10
 	DWORD     colour;       // 0x14
 	UINT      texKey;       // 0x18, key for getTexIndex
-	float     alphaStart;   // 0x1C
-	float     acrossFirst_MAYBE;  // 0x20, second texture coordinate of the first side
-	float     alphaEnd;     // 0x24
-	float     acrossSecond_MAYBE; // 0x28, second texture coordinate of the second side
+	float     alongStart;   // 0x1C
+	float     acrossFirst;        // 0x20, second texture coordinate of the first side
+	float     alongEnd;     // 0x24
+	float     acrossSecond;       // 0x28, second texture coordinate of the second side
 
 	// Inline: the original reads the width through a float-returning accessor
 	// (DrawEntry pushes it with fld / fstp)

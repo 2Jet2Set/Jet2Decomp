@@ -33,10 +33,10 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->position[0] = -32.0f;
 	this->position[1] = 24.0f;
 	this->position[2] = 1220.0f;
-	this->versusMode_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
-	this->versusOption_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
-	this->gameKind_MAYBE = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
-	switch ((int)this->gameKind_MAYBE) {
+	this->versusMode = g_lpActMan->GetGlobal((eGLOBAL)0x1B6);
+	this->versusPlayerCount = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
+	this->teamSetup = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	switch ((int)this->teamSetup) {
 	case 0:
 	case 5:
 		this->slots[0] = 0;
@@ -62,7 +62,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->slots[2] = 2;
 		break;
 	}
-	switch (this->gameKind_MAYBE) {
+	switch (this->teamSetup) {
 	case 5:
 	case 6:
 		players = 0;
@@ -86,7 +86,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 				}
 				players++;
 			} else {
-				if (this->gameKind_MAYBE == 5 && empty > 0) {
+				if (this->teamSetup == 5 && empty > 0) {
 					this->kinds[i] = 0;
 				} else {
 					this->kinds[i] = 5;
@@ -144,9 +144,9 @@ void CLapMarkers::Exec0Default() {
 	int multiple = 0;
 	switch (this->phase) {
 	case 2: {
-		int lapLength = g_RacePathManager.getLapLength_MAYBE();
+		int lapLength = g_RacePathManager.getLapLength();
 		for (int i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->players[i] + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(this->players[i] + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL && player->racePathMember != NULL) {
@@ -197,7 +197,7 @@ void CLapMarkers::Exec0Default() {
 			} else if (this->slots[i] == 2) {
 				this->colours[i] = 0xFF009696;
 			}
-			this->icons[i] = (Progress *)FileGet(eFILETYPE_CHARICON, charIdToIcon_MAYBE[this->characters[i]], 0, 0);
+			this->icons[i] = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->characters[i]], 0, 0);
 			if (this->icons[i] != NULL) {
 				this->icons[i]->flags &= ~1;
 				this->icons[i]->flags |= 1;
@@ -215,7 +215,7 @@ void CLapMarkers::Exec0Default() {
 	case 0: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
-			switch ((int)this->gameKind_MAYBE) {
+			switch ((int)this->teamSetup) {
 			case 5:
 				this->playerCount = 2;
 				break;
@@ -230,11 +230,11 @@ void CLapMarkers::Exec0Default() {
 			this->playerCount = 4;
 		}
 		for (int i = 0; i < 4; i++) {
-			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_SOMEPLAYERSTATE_MIN));
+			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->characters[i] = someCharIdMapping[player->charID];
+					this->characters[i] = g_playerCharIds[player->charID];
 					this->players[i] = player->controllerIndex;
 					found++;
 				}
@@ -287,10 +287,10 @@ void CLapMarkers::Exec0Default() {
 			}
 			MissionStats missionBlock;
 			FillPauseSummary(&missionBlock);
-			this->laps = missionBlock.pauseOptions->pauseGameType;
+			this->laps = missionBlock.pauseOptions->lapCount;
 			if (this->laps == 0) this->laps = 3;
-			this->raceLength = (float)(g_RacePathManager.getLapLength_MAYBE() * this->laps);
-			if (this->gameKind_MAYBE == 5) {
+			this->raceLength = (float)(g_RacePathManager.getLapLength() * this->laps);
+			if (this->teamSetup == 5) {
 				this->kinds[1] = 5;
 				this->layout = 0;
 			}
@@ -319,7 +319,7 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(this->position);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;

@@ -155,7 +155,7 @@ g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 ### Order without code
 
 The placement `new` templates (the Controller and CSoundBuffer records, and the global one in DirectInputWrapper.hpp)
-make `_Construct`'s users wait a pass. CRouteWalkerBase_MAYBE, an empty class, sends the constructor 0xCC620 one pass
+make `_Construct`'s users wait a pass. CRouteWalkerBase, an empty class, sends the constructor 0xCC620 one pass
 late. CSoundBuffer has one more for `size()`: `size()` at 0x16BA70 lies behind 0x16B9F0 like the template tail of an object that ends there, and only `_Insert_n` at 0x16EB90 calls it, but the image
 holds nothing of an object there. MUSASHI's graphics classes have a `DeleteThis` member that nothing calls, which
 places the deleting destructor ([The front end's list](layout.md#the-front-ends-list)). Each stands for a declaration
@@ -186,9 +186,8 @@ writes, or a function the link drops.
 The DSP programs (the Dolby Digital encoder and `DefaultExec`, DSP56300 assembly in `src/XDK/DSound`) name what their
 code does. What is left:
 
-- The names ending `_MAYBE` are guesses: the timer registers and an interrupt enable, the Dolby Surround filters'
-  rate code, the frame sizes table, and a few of the frame's state words (the output's size, the carried word, the
-  auxiliary and side-information counts, where crc1 goes).
+- The timer registers' names (`TimerControl`, `TimerLoad`, `TimerCompare`) and `InterruptEnable` rest on the order of the
+  registers and the values written to them alone.
 - The local labels inside a stage follow its control flow; program 2's exponent limiter, transient detector and FFT are
   the ones whose inner steps are named least closely.
 - The DMA nodes of `DefaultExec` are still filled by numbered word offsets.
@@ -248,7 +247,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   integer where PlayerModel has a float vector. g_soundSystem is three game views of MUSASHI's sound system whose
   slots are DWORD forwarders.
 - **Data kept as words:** `g_playerParams` (data_00215790, integers and float bit patterns side by side, which need the
-  player parameters' struct), `g_effectRecordList_MAYBE` (data_001FA1D8, whose words carry tag bits) and SkinShaders.cpp's
+  player parameters' struct), `g_unusedEffectPlacements` (data_001FA1D8, whose words carry tag bits) and ProgressShaders.cpp's
   words, which may be real shader constants.
 - **Data-only files.** The `data_XXXXXXXX` files hold data with no code. Some are proven data-only objects
   (CXboxSaveManager's global in `data_001F97A8.cpp`, the trick name tables in `data_0021C9E0.cpp`). Most are tables used
@@ -256,7 +255,7 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   counter of CPlayerInput::SearchGraph) belongs to one of the units between PlayerLandState and HalfpipeSkate. Whether
   CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open, and the object of
   `src/XDK/D3D/data_0019E228.cpp` (the deferred render states) isn't known. Nothing reads g_effectQuads' padding and
-  g_spareBuffer_MAYBE (0x20 bytes), and they have no known owner.
+  g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give
   ([Object boundaries](layout.md#object-boundaries)). From the lowest address: CacheCarEndingFiles and EventFiles,
@@ -264,12 +263,10 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   PlayerSkate, PlayerSkateFrame and PlayerRumble, on to MUSASHI's AlertableThreadEvents. RiffReader's three classes each
   begin with their Release (0x173010, 0x173480, 0x173B80) and are probably three objects, but only the edge to the
   chunk's constructor is proven (0x173040 calls 0x174310 forward).
-- **Names.** `_MAYBE` marks a name the code doesn't settle, in identifiers and file names. Each goes when evidence
-  settles it.
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
-  separately, each for a reason: the folded getters (GetFirstDWORDMember and GetSecondDWORDMember), the empty and
+  separately, each for a reason: the folded getters (IsActive and GetState), the empty and
   one-instruction bodies that each caller's class declares as its own member (the managers' SetMember* functions,
-  CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CPathEnemy::CanStand_MAYBE, IsInRange_MAYBE, `_NoOp`),
+  CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CPathEnemy::MustStayDown, IsInRange, `_NoOp`),
   the QueryInterface copies of the class factories, `_CallMemberFunction0`, the `std::string` and `logic_error` names,
   AddCarToGroup, Clear, CGridCursor::SetState, resetDiffuseVertexData (its caller pushes an
   argument the definition doesn't take), SetWindowEffectState (its third argument runs into

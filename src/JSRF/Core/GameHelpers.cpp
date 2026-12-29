@@ -22,7 +22,7 @@ float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 // Tests a point against a convex volume of six planes: the volume holds the
 // six plane points followed by the six plane normals (0x90 bytes), and the
 // point is inside when it lies on the positive side of every plane.
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume) {
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume) {
 	D3DVECTOR diff;
 	for (UINT i = 0; i < 6; i++) {
 		vDiff(&diff, &volume[i], ref);

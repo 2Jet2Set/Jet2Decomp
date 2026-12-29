@@ -34,7 +34,7 @@ struct CPauseScreen : CDrawBase {
 	DWORD               stageId;      // 0x134, of the mission
 	DWORD               file;         // 0x138, its high word
 	DWORD               variant;      // 0x13C, its low word
-	DWORD               returnMissionId_MAYBE;    // copy of missionId
+	DWORD               missionIdCopy;            // copy of missionId
 	BOOL                hasToggle;    // any of specialEnabled set
 	int                 toggle;    // 0 or 1
 	ePLAYERCHARID       player1Char;    // character of player 1

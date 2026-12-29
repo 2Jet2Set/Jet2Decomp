@@ -14,7 +14,7 @@ static ArmKaijinState g_motionStates[24] = {
 	&CArmKaijin::StartLoop,
 	&CArmKaijin::PlayOnceWithOverlay,
 	&CArmKaijin::PlayLooping,
-	&CArmKaijin::LoopOnTrail,
+	&CArmKaijin::LoopOnArm,
 	&CArmKaijin::PlayOnce,
 	&CArmKaijin::PlayFall,
 	&CArmKaijin::PlayChosenOnce,
@@ -121,7 +121,7 @@ void CArmKaijin::StartLoop() {
 // Status: matching
 void CArmKaijin::PlayLooping() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
 				this->overlay = this->animations[27];
 				goto overlay;
@@ -148,9 +148,9 @@ overlay:
 
 // Address: 0x000D54A0
 // Status: matching
-void CArmKaijin::LoopOnTrail() {
+void CArmKaijin::LoopOnArm() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			this->animation = this->animations[15];
 		} else {
 			this->animation = this->animations[17];
@@ -167,7 +167,7 @@ void CArmKaijin::LoopOnTrail() {
 // Status: matching
 void CArmKaijin::PlayOnce() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			this->animation = this->animations[8];
 		} else {
 			this->animation = this->animations[11];
@@ -185,7 +185,7 @@ void CArmKaijin::PlayOnce() {
 // Status: matching
 void CArmKaijin::PlayFall() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			this->animation = this->animations[10];
 		} else {
 			this->animation = this->animations[13];
@@ -207,10 +207,10 @@ void CArmKaijin::PlayChosenOnce() {
 	if (this->phase == 0) {
 		switch (this->surface) {
 		case 1:
-			index = (this->trailBone != 0x12) * 2 + 3;
+			index = (this->armBone != 0x12) * 2 + 3;
 			break;
 		case 2:
-			index = (this->trailBone != 0x12) * 2 + 0x32;
+			index = (this->armBone != 0x12) * 2 + 0x32;
 			break;
 		}
 		this->animation = this->animations[index];
@@ -233,10 +233,10 @@ void CArmKaijin::StartChosenLoop() {
 		this->second = 0;
 		break;
 	case 1:
-		index = (this->trailBone != 0x12) * 2 + 4;
+		index = (this->armBone != 0x12) * 2 + 4;
 		break;
 	case 2:
-		index = (this->trailBone != 0x12) * 2 + 0x33;
+		index = (this->armBone != 0x12) * 2 + 0x33;
 		break;
 	}
 	this->animation = this->animations[index];
@@ -251,7 +251,7 @@ void CArmKaijin::StartChosenLoop() {
 void CArmKaijin::PlayOnceWithOverlay() {
 	if (this->phase == 0) {
 		Motion * start;
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
 				this->overlay = this->animations[25];
 				goto overlay;
@@ -292,7 +292,7 @@ overlay:
 // Status: matching
 void CArmKaijin::ContinueLooping() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
 				this->overlay = this->animations[27];
 				this->phase = 1;
@@ -321,7 +321,7 @@ void CArmKaijin::ContinueLooping() {
 // Status: matching
 void CArmKaijin::PlayAfterRetract() {
 	if (this->phase == 0) {
-		if (this->trailBone == 0x12) {
+		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
 				this->overlay = this->animations[29];
 			} else {

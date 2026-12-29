@@ -2,7 +2,7 @@
 Object 0x0011C310: the action CStageListPage (vtable 0x001D8798; the exception handler 0x0018A078
 serves its constructor). Its members follow the constructor: destructor 0x0011C4B0, Exec0Default
 0x0011C4C0, the darkening helper 0x0011C630, the scalar deleting destructor 0x0011C730 and
-DrawListDefault 0x0011C750. The lighting helper CSaveSettingsPage_MAYBE::DrawSpriteLit lies far behind, in a later object.
+DrawListDefault 0x0011C750. The lighting helper CSystemPage::DrawSpriteLit lies far behind, in a later object.
 */
 
 #include <string.h>
@@ -24,7 +24,7 @@ CStageListPage::CStageListPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x9C = 0;
 	int page = menu->PageSelection(6);
 	this->selected = page;
 	this->previous = page;
@@ -44,16 +44,16 @@ CStageListPage::CStageListPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	if (this->sprites[3] != NULL) {
 		this->sprites[3]->flags &= ~1;
 	}
-	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1C);
+	this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1C);
+	if (this->pageTitle != NULL) {
+		this->pageTitle->flags &= ~1;
+		this->pageTitle->flags |= 1;
+		this->pageTitle->flags &= ~8;
+	}
+	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1B);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
-		this->background->flags &= ~8;
-	}
-	this->frame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1B);
-	if (this->frame != NULL) {
-		this->frame->flags &= ~1;
-		this->frame->flags |= 1;
 	}
 	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->animFrame = 0.0f;
@@ -76,7 +76,7 @@ void CStageListPage::DrawListDefault(unsigned pass) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -86,12 +86,12 @@ void CStageListPage::DrawListDefault(unsigned pass) {
 		g_lightStack.PushPart();
 		g_lightStack.SetPart(&light);
 		g_lightStack.ApplyPartLights(FALSE);
-		if (this->frame != NULL) {
-			this->frame->Draw(this->anim, this->animFrame);
-		}
 		if (this->background != NULL) {
+			this->background->Draw(this->anim, this->animFrame);
+		}
+		if (this->pageTitle != NULL) {
 			PushMatrix();
-			this->background->Draw(NULL, 0.0f);
+			this->pageTitle->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 		for (int i = 0; i < 4; i++) {
@@ -143,7 +143,7 @@ CStageListPage::~CStageListPage() {
 
 // Address: 0x0011C4C0
 // Status: matching
-// Steps the animation of the frame sprite and the pulse of the lit sprite like CMainPage::Exec0Default.
+// Steps the animation of the background sprite and the pulse of the lit sprite like CMainPage::Exec0Default.
 void CStageListPage::Exec0Default() {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	switch (this->state) {
@@ -187,7 +187,7 @@ void CStageListPage::Exec0Default() {
 }
 
 // Draws sprite index lit up: red moves toward 0 and green and blue toward 255 by amount, then restores
-// the tint. Folded into the identical CSaveSettingsPage_MAYBE::DrawSpriteLit (0x0011FD60).
+// the tint. Folded into the identical CSystemPage::DrawSpriteLit (0x0011FD60).
 void CStageListPage::DrawSpriteLit(int index, float amount) {
 	if (this->sprites[index] != NULL) {
 		UINT colour;

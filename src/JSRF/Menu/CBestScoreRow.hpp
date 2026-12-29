@@ -22,11 +22,11 @@ struct CBestScoreRow : CActBase {
 	UINT          seconds;      // 0x74
 	int           hundredths;   // 0x78
 	Progress *    rowFrame;     // FileGet(eFILETYPE_GARAGE, 0, 2, row + 0xE)
-	Progress *    portrait;     // 0x80, FileGet(eFILETYPE_GARAGE, 0, 2, someCharIdMapping[character] + 0x1D)
+	Progress *    portrait;     // 0x80, FileGet(eFILETYPE_GARAGE, 0, 2, g_playerCharIds[character] + 0x1D)
 	float         matrix[16];   // 0x84, the place of the portrait
 	D3DVECTOR     position;     // 0xC4
 	UINT          state;        // 0xD0, 0 and 1 start, 3 runs
-	DWORD         timer_MAYBE;
+	DWORD         unused_0xD4;
 
 	CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int rank, int testRun, UINT stgIndex);   // 0x0011F1C0
 	virtual ~CBestScoreRow();                                       // 0x0011EDA0, scalar deleting destructor 0x0011F3A0

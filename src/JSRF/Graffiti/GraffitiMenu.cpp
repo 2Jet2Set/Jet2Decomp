@@ -28,26 +28,26 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->counter = 0;
 	this->variant = 0;
 	this->padState = 0;
-	this->saveDevice_MAYBE = 0;
-	this->saveCount_MAYBE = 0;
+	this->saveDevice = 0;
+	this->saveCount = 0;
 	this->driveLetter = 0;
 	this->AllocSaveBlocks();
-	this->offsetX_MAYBE = 0;
-	this->offsetY_MAYBE = 0;
-	this->scale_MAYBE = 1.0f;
+	this->offsetX = 0;
+	this->offsetY = 0;
+	this->scale = 1.0f;
 	this->partsX = 0;
 	this->partsY = 0;
 	this->partsZ = 102.0f;
-	this->rangeX_MAYBE = 22.0f;
-	this->rangeY_MAYBE = 30.0f;
-	this->rangeSize_MAYBE = 2064.0f;
+	this->sceneX = 22.0f;
+	this->sceneY = 30.0f;
+	this->sceneDepth = 2064.0f;
 	this->listDepth = 320.0f;
-	this->posX_MAYBE = 68.0f;
-	this->posY_MAYBE = 312.0f;
-	this->posScale_MAYBE = 1.0f;
-	this->angle_MAYBE = 0x3555;
-	this->shiftX_MAYBE = -17.0f;
-	this->shiftY_MAYBE = -22.0f;
+	this->posX = 68.0f;
+	this->posY = 312.0f;
+	this->posScale = 1.0f;
+	this->fieldOfView = 0x3555;
+	this->shiftX = -17.0f;
+	this->shiftY = -22.0f;
 	for (i = 0; i < 4; i++) {
 		for (int j = 0; j < 5; j++) {
 			this->tags[i].selected[j] = 0;
@@ -169,7 +169,7 @@ CGraffitiMenu::~CGraffitiMenu() {
 // registers (0 in eax, 1 and 100.0f in edx) are not reached.
 // Resets the editing state of the menu (the constructor, and Exec0Default when a page closes).
 void CGraffitiMenu::ResetEditing() {
-	this->inputEnabled_MAYBE = 1;
+	this->inputEnabled = 1;
 	this->boxEntry = 1;
 	this->colourR = 0xFF;
 	this->colourG = 0;
@@ -181,7 +181,7 @@ void CGraffitiMenu::ResetEditing() {
 	this->strength = 0;
 	this->sprayDelay = 0;
 	this->still = 0;
-	this->hasPainted_MAYBE = 0;
+	this->hasPainted = 0;
 	this->tool = 4;
 	this->stamp = 0;
 	this->sizeIndex = 0;
@@ -204,9 +204,9 @@ void CGraffitiMenu::ResetEditing() {
 	this->alpha = 1.0f;
 	this->cameraFrame = 0;
 	this->skipCamera = 0;
-	this->thirdBoxEntry_MAYBE = 0;
-	this->cursorPulse2_MAYBE = 0;
-	this->cursorPulse2Falling_MAYBE = 0;
+	this->thirdBoxEntry = 0;
+	this->cursorPulse2 = 0;
+	this->cursorPulse2Falling = 0;
 	this->cursorPulse = 0;
 	this->cursorPulseFalling = 0;
 	this->column = 0;
@@ -240,7 +240,7 @@ void CGraffitiMenu::ResetEditing() {
 // first two compares of each axis are with double constants (0x001DA340, 0x001DA348), the
 // others with floats.
 void CGraffitiMenu::ReadStick() {
-	if (g_activeControllerInput_MAYBE.lStickMagnitude < 0.5f) {
+	if (g_activeControllerInput.lStickMagnitude < 0.5f) {
 		this->stickX = 0;
 		this->stickXHeld = 0;
 		this->stickY = 0;
@@ -250,7 +250,7 @@ void CGraffitiMenu::ReadStick() {
 		return;
 	}
 	if (this->screen == 8 || this->state == 4) {
-		float x = g_activeControllerInput_MAYBE.lStickX;
+		float x = g_activeControllerInput.lStickX;
 		UINT delay = this->screen == 8 ? 10 : 20;
 		if (x < -0.5) {
 			this->repeatXLeft++;
@@ -281,7 +281,7 @@ void CGraffitiMenu::ReadStick() {
 			}
 		}
 	} else {
-		float x = g_activeControllerInput_MAYBE.lStickX;
+		float x = g_activeControllerInput.lStickX;
 		if (this->stickXHeld == 0) {
 			if (x >= 0.5f) {
 				this->stickX = 1;
@@ -295,7 +295,7 @@ void CGraffitiMenu::ReadStick() {
 			this->stickX = 0;
 		}
 	}
-	float y = g_activeControllerInput_MAYBE.lStickY;
+	float y = g_activeControllerInput.lStickY;
 	if (y < -0.5) {
 		this->repeatYUp++;
 	} else {
@@ -480,17 +480,17 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	case 2:
-		if (getSomeUnknownAllocated_0x6Field() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
+		if (IsFadeOver() && g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
 			SetFadeEndColour(0, (1.0f / 60.0f));
 			this->state = 3;
 		}
 		break;
 	case 3:
 		this->mode = 0;
-		this->surfaceA = 0;
+		this->canvasSurface = 0;
 		this->sizeIndex = 0;
 		this->state = 4;
-		this->inputEnabled_MAYBE = 1;
+		this->inputEnabled = 1;
 		return;
 	case 4: {
 		for (i = 0; i < 12; i++) {
@@ -527,18 +527,18 @@ void CGraffitiMenu::Exec0Default() {
 				cursor = 0;
 			}
 		} else {
-			if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+			if (g_activeControllerInput.heldButtonMask & 0x4000) {
 				this->holdLeft++;
 			} else {
 				this->holdLeft = 0;
 			}
-			if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+			if (g_activeControllerInput.heldButtonMask & 0x8000) {
 				this->holdRight++;
 			} else {
 				this->holdRight = 0;
 			}
 			cursor = this->cursor;
-			if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x4000) || this->holdLeft > 25) {
 				cursor--;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
@@ -548,7 +548,7 @@ void CGraffitiMenu::Exec0Default() {
 					this->holdLeft = 20;
 				}
 			}
-			if ((g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) || this->holdRight > 25) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x8000) || this->holdRight > 25) {
 				cursor++;
 				CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 				if (sound != NULL) {
@@ -565,8 +565,8 @@ void CGraffitiMenu::Exec0Default() {
 			}
 		}
 		this->cursor = cursor;
-		if (!(g_activeControllerInput_MAYBE.pressedButtonMask & 0xA)) {
-			if (g_activeControllerInput_MAYBE.pressedButtonMask & 5) {
+		if (!(g_activeControllerInput.pressedButtonMask & 0xA)) {
+			if (g_activeControllerInput.pressedButtonMask & 5) {
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
 				sound->PlaySound(8, 0, NULL);
@@ -587,7 +587,7 @@ void CGraffitiMenu::Exec0Default() {
 		break;
 	}
 	case 8:
-		if (this->counter >= 15 && getSomeUnknownAllocated_0x6Field()) {
+		if (this->counter >= 15 && IsFadeOver()) {
 			this->state = 5;
 			switch (this->cursor) {
 			case 0:
@@ -621,7 +621,7 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	case 5:
-		if (g_lpActMan->GetAction(this->childId) == NULL && getSomeUnknownAllocated_0x6Field()) {
+		if (g_lpActMan->GetAction(this->childId) == NULL && IsFadeOver()) {
 			this->state = 3;
 			if (this->hasPicture != 0) {
 				this->state = 6;
@@ -636,7 +636,7 @@ void CGraffitiMenu::Exec0Default() {
 		this->state = 7;
 		return;
 	case 7:
-		if (g_lpActMan->GetAction(this->childId) == NULL && getSomeUnknownAllocated_0x6Field()) {
+		if (g_lpActMan->GetAction(this->childId) == NULL && IsFadeOver()) {
 			this->state = 3;
 			this->hasPicture = 0;
 			SetFadeEndColour(0, (1.0f / 60.0f));
@@ -655,7 +655,7 @@ void CGraffitiMenu::WatchControllers() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT * state = &this->padState;
 	if (*state > 1) {
-		if (*state == 2 && (g_inputs[g_activeController_MAYBE].releasedButtonMask & 1)) {
+		if (*state == 2 && (g_inputs[g_activeController].releasedButtonMask & 1)) {
 			this->padState = 0;
 		}
 	} else {
@@ -663,7 +663,7 @@ void CGraffitiMenu::WatchControllers() {
 		for (int k = 0; k < 4; k++) {
 			found[k] = TRUE;
 		}
-		switch (g_activeController_MAYBE) {
+		switch (g_activeController) {
 		case 0: found[0] = devices & 1; break;
 		case 1: found[1] = devices & 2; break;
 		case 2: found[2] = devices & 4; break;

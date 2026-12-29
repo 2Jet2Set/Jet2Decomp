@@ -23,7 +23,7 @@ and CXboxSaveManager in CXboxSaveManager.hpp.
 
 // An element of the lens flare: copied from g_flareElements, three per flare
 struct FlareElement {
-	BOOL     enabled_MAYBE;
+	BOOL     unused_0x00;
 	float    scale;        // 0x04, position along the line from the sun through the screen centre
 	D3DCOLOR colourCentre; // 0x08, drawn with the sun at the centre of the view (t = 0)
 	D3DCOLOR colourEdge;   // 0x0C, drawn with the sun at the edge of the visible cone (t = 1)
@@ -75,7 +75,7 @@ struct FlareQuad {
 // collision boxes) and fades the flare in and out.
 struct Progress;
 struct CLensFlare : CActBase {
-	DWORD              flags_MAYBE;
+	DWORD              unused_0x44;
 	int                state;        // 0x48: 0 off, 1 visible, 2 hidden, 3 fading in, 4 fading out
 	BOOL               fixedView;     // fixed: never updated from the camera
 	D3DVECTOR          cameraPosition;     // camera position (the parent's 0x44)
@@ -149,7 +149,7 @@ struct CLensFlare : CActBase {
 struct ProgressMeshPart {
 	DWORD  triangles;   // 0x00, primitives drawn from the part
 	DWORD  firstIndex;   // 0x04, first index of the part
-	DWORD  vertexStart_MAYBE;
+	DWORD  unused_0x08;
 	DWORD  partTextureIndex;   // 0x0C, entry of the partTextures list (GetPartTexture)
 	int    texture;  // 0x10, -1 for none
 	DWORD  unused_0x14;
@@ -165,7 +165,7 @@ struct ProgressMatrix {
 // A Progress mesh (0x6C bytes), built from a ProgressNode
 struct ProgressMesh {
 	BufferEntry *      entry; // the device's entry; non-NULL: the mesh is drawn (DrawMeshTreeAtKeys); a skin's list keeps its MeshEntry here
-	BufferEntry *      colouredEntry; // the second buffer (MakeColouredEntry)
+	BufferEntry *      outlineEntry;  // the second buffer (MakeColouredEntry)
 	DWORD                  matrix;   // 0x08, index in the node tree: the mesh's slot in Progress::matrices
 	ProgressMeshPart * parts;    // 0x0C
 	UINT                   partCount; // 0x10

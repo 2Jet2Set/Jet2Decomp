@@ -83,7 +83,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 					this->objects[i].lift = 0;
 					this->objects[i].soundHandle = -1;
 					this->objects[i].state = 0;
-					this->objects[i].counter_MAYBE = 0;
+					this->objects[i].counter = 0;
 					this->objects[i].flags = 0;
 					this->objects[i].alpha = 0xFF;
 					this->objects[i].radius = 0.0f;
@@ -129,7 +129,7 @@ void CBouncingStageObjects::Exec0Default() {
 						this->objects[i].angles[j] = 0;
 					}
 					this->objects[i].scale[j] = this->objects[i].placement.scale[j];
-					this->objects[i].extraAngles_MAYBE[j] = 0;
+					this->objects[i].extraAngles[j] = 0;
 				}
 				this->objects[i].position.x = this->objects[i].placement.position.x;
 				this->objects[i].position.y = this->objects[i].placement.position.y;
@@ -137,14 +137,14 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].previous.x = this->objects[i].placement.position.x;
 				this->objects[i].previous.y = this->objects[i].placement.position.y;
 				this->objects[i].previous.z = this->objects[i].placement.position.z;
-				this->objects[i].pushFrom_MAYBE.x = this->objects[i].placement.position.x;
-				this->objects[i].pushFrom_MAYBE.y = this->objects[i].placement.position.y;
-				this->objects[i].pushFrom_MAYBE.z = this->objects[i].placement.position.z;
+				this->objects[i].lastPosition.x = this->objects[i].placement.position.x;
+				this->objects[i].lastPosition.y = this->objects[i].placement.position.y;
+				this->objects[i].lastPosition.z = this->objects[i].placement.position.z;
 				this->objects[i].velocity.x = 0.0f;
 				this->objects[i].velocity.y = 0.0f;
 				this->objects[i].velocity.z = 0.0f;
 				this->objects[i].alpha = 0xFF;
-				this->objects[i].counter_MAYBE = 0;
+				this->objects[i].counter = 0;
 				this->objects[i].visibility = 0;
 				this->objects[i].query.mask = 3;
 				this->objects[i].depth = 0.0f;
@@ -308,7 +308,7 @@ inline void CBouncingStageObjects::Exec1Event() {
 
 inline void CBouncingStageObjects::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -404,7 +404,7 @@ void CBouncingStageObjects::Exec1Default() {
 				if (this->objects[i].velocity.z >= 2.0f) {
 					this->objects[i].velocity.z = 2.0f;
 				}
-				this->objects[i].pushFrom_MAYBE = this->objects[i].previous;
+				this->objects[i].lastPosition = this->objects[i].previous;
 				break;
 			}
 			case 1:
@@ -477,7 +477,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 							RotateCoord(this->objects[i].placement.angles, 0);
 						}
 						RotateCoord(this->objects[i].angles, 0);
-						RotateCoord(this->objects[i].extraAngles_MAYBE, 0);
+						RotateCoord(this->objects[i].extraAngles, 0);
 						ScaleCoord(this->objects[i].scale);
 						this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 						if (this->objects[i].state != 5 && (this->objects[i].visibility == 0 || this->objects[i].visibility == 1)) {
@@ -532,7 +532,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 							RotateCoord(this->objects[i].placement.angles, 0);
 						}
 						RotateCoord(this->objects[i].angles, 0);
-						RotateCoord(this->objects[i].extraAngles_MAYBE, 0);
+						RotateCoord(this->objects[i].extraAngles, 0);
 						ScaleCoord(this->objects[i].scale);
 						StoreMatrix(this->objects[i].matrix);
 						this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
@@ -567,24 +567,24 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 	float projection[2];
 	UINT flags = this->objects[index].data.flags;
 	if ((flags & 0x20000000) && !(flags & 0x5000000)) {
-		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY_MAYBE * 1.4f);
-		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX_MAYBE * 1.4f);
+		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
+		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {
 			this->objects[index].lift = projection[0];
 		} else {
 			this->objects[index].lift = projection[1];
 		}
 	} else if ((flags & 0x20000000) && (flags & 0x1000000)) {
-		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY_MAYBE * 1.4f);
-		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentZ_MAYBE * 1.4f);
+		projection[0] = FAbs(Cos(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
+		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentZ * 1.4f);
 		if (projection[0] > projection[1]) {
 			this->objects[index].lift = projection[0];
 		} else {
 			this->objects[index].lift = projection[1];
 		}
 	} else if ((flags & 0x20000000) && (flags & 0x4000000)) {
-		projection[0] = FAbs(Sin(this->objects[index].angles[0]) * this->objects[index].data.extentY_MAYBE * 1.4f);
-		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentX_MAYBE * 1.4f);
+		projection[0] = FAbs(Sin(this->objects[index].angles[0]) * this->objects[index].data.extentY * 1.4f);
+		projection[1] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentX * 1.4f);
 		if (projection[0] > projection[1]) {
 			this->objects[index].lift = projection[0];
 		} else {
@@ -593,8 +593,8 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 	} else if (flags & 0x10000000) {
 		this->objects[index].lift = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].radius);
 	} else if (flags & 0x8000000) {
-		projection[0] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentY_MAYBE);
-		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX_MAYBE);
+		projection[0] = FAbs(Cos(this->objects[index].angles[2]) * this->objects[index].data.extentY);
+		projection[1] = FAbs(Sin(this->objects[index].angles[2]) * this->objects[index].data.extentX);
 		if (projection[0] > projection[1]) {
 			this->objects[index].lift = projection[0];
 		} else {

@@ -9,11 +9,11 @@ GraffitiMenuTypes). */
 struct CGraffitiTagSelect : CActBase {
 	int              state;      // 0x44, 0 starts, 1 the intro, 2 the list, 3 a screen of the menu, 4 and 5 leave
 	int              tagSize;   // 0x48, the tag size picked on the first list, 0 to 4
-	int              previousState_MAYBE;   // 0x4C, the state the page returns to when the leave box is refused (never written)
+	int              previousState;         // 0x4C, the state the page returns to when the leave box is refused (never written)
 	int              cursor;     // 0x50
-	int              pageOffset_MAYBE;   // 0x54, cleared with the cursor
+	int              pageOffset;         // 0x54, cleared with the cursor
 	int              mainCursor;   // 0x58, the cursor of the main list, kept while the parts list (mode 3) is shown
-	int              lastCursor_MAYBE;   // 0x5C, cleared by the constructor only
+	int              lastCursor;         // 0x5C, cleared by the constructor only
 	int              showOkHint;   // 0x60, whether the OK hint (A, first pointer) is drawn
 	int              showBackHint;   // 0x64, that of the Back hint (B, second pointer)
 	BYTE             pad_0x68[0x7C - 0x68];

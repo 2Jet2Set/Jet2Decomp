@@ -117,7 +117,7 @@ struct EventLook {
 // An actor of the event (0xA8 bytes)
 struct EventEntity {
 	DWORD                   unused_0x00;
-	DWORD                   slot_MAYBE;    // -1 when made
+	DWORD                   unused_0x04;   // -1 when made
 	EventEntityRecord * record;      // 0x08
 	struct CPlayerHolder *   player;    // the player of the actor (its look)
 	D3DVECTOR               direction;   // 0x10
@@ -139,15 +139,15 @@ struct EventEntity {
 	UINT                    mover;       // 0x68, index in g_loadMovers and g_updateMovers
 	float                   blend;       // 0x6C, weight of the second of two resources that play together
 	Motion *                blendedPose;    // made by NewAnimation from the first resource
-	struct CClothGrid_MAYBE * firstGrid;   // made by MakeOwnedParts
-	struct CClothGrid_MAYBE * secondGrid;
+	struct CClothGrid * firstGrid;         // made by MakeOwnedParts
+	struct CClothGrid * secondGrid;
 	int                     blinkFrames;    // a countdown
 	int                     drawPhase;    // 8 when made
 	int                     modelState;    // -1 when made
 	int                     stateFrames;    // a countdown of StepModelState
 	DWORD                   characterId;    // file id of the actor (-1 none)
 	EventLook           look;        // 0x90, the look values of the player (eyes, mouth, head)
-	int                     voiceHold_MAYBE;    // -1 when made
+	int                     voiceHold;          // -1 when made
 	int                     voiceLine;    // -1 when made
 	float                   speed;    // distance of the actor to its last position (StepPlayerActor)
 
@@ -167,7 +167,7 @@ struct EaseKey {
 // Layout: stand-in (one class for the models of every file the parts come from, with the members the event sets)
 struct EventResourceObject : Progress {
 	float shaderValues[4];   // 0x74
-	DWORD shaderFlags_MAYBE;
+	DWORD stage23Key;
 };
 // The parts an event kind loads (an array of EventData::partCount entries)
 struct EventResource {
@@ -236,7 +236,7 @@ struct EventData {
 	UINT    language;         // 0x08, index in the arrays at 0xE8 and 0x138
 	int     useFrom;         // passed to CEventCamera::SetUseFrom
 	DWORD   unused_0x10;
-	int     keepOtherUseFrom_MAYBE;
+	int     drawStageObjects;
 	UINT    entityCount;      // 0x18
 	EventEntityRecord * records;   // 0x1C, entityCount records
 	BYTE    pad_0x20[0x24 - 0x20];
@@ -254,9 +254,9 @@ struct EventData {
 	UINT    hasResources;     // 0x64
 	int *   moverFlags;       // 0x68, by entity record kind: loader movers
 	int *   hidesOtherParts;         // 0x6C, by kind
-	int *   drawMode_MAYBE;         // 0x70, by kind
+	int *   drawMode;               // 0x70, by kind
 	UINT *  textureKeyKind;   // 0x74, by resource: the texture key SetDrawStates gives its parts (0 and 1 by kind, 2 a fixed key)
-	int *   shaderMode_MAYBE;         // 0x78, by kind
+	int *   isLayered;                // 0x78, by kind
 	int *   playerSlot;         // 0x7C, by kind: a player slot (negative none)
 	int *   hasExtraPart;         // 0x80, by kind
 	BYTE    pad_0x84[0x88 - 0x84];
@@ -293,7 +293,7 @@ struct EventData {
 
 // The camera of an event (id 0x1DDD, vtable 0x001C4BA8, 0x108 bytes)
 struct CEventPlayer : CActBase {
-	DWORD            flags_MAYBE;
+	DWORD            unused_0x44;
 	float            matrix[16];   // 0x48, stored by the draw
 	int              state;        // 0x88, 0 loading, 1 waiting for the sound, 2 playing
 	UINT             eventId;      // 0x8C
@@ -303,13 +303,13 @@ struct CEventPlayer : CActBase {
 	BYTE             pad_0x9C[0xB0 - 0x9C];
 	int              textBox;      // 0xB0, window of the subtitle box (g_subtitleBoxes, 5 for the second box)
 	int              page;         // 0xB4, page of the line showing
-	BOOL             audioPaused_MAYBE;     // toggled by UpdateSoundList
+	BOOL             audioPaused;           // toggled by UpdateSoundList
 	
 	float *          depths;       // 0xBC, depth of each visible actor
 	int *            order;        // 0xC0, the actors by depth
 	int              visibleCount; // 0xC4
 	int              regionHandle;     // handle of the camera region (CStageRegions::FindRegion)
-	float            file14Frames[4]; // 0xCC, frames of the four animations of enemy file 0x14 (DrawOwnedParts)
+	float            lastStageFrames[4]; // 0xCC, frames of the four animations of enemy file 0x14 (DrawOwnedParts)
 	EventData *  data;         // 0xDC
 	EventEntity ** entities;   // 0xE0
 	D3DVECTOR        sceneTarget;    // 0xE4, set by SampleScene from the scene animation
@@ -332,7 +332,7 @@ struct CEventPlayer : CActBase {
 	void  SamplePath(int entity, int segment, int frame, D3DVECTOR * position, D3DVECTOR * direction, DWORD * value);
 	int   SampleActor(int entity, UINT frame, D3DVECTOR * position, int * pathId, D3DVECTOR * direction, DWORD * value, int useScene);
 	int   ActorHeading(int entity);
-	void endEvent_MAYBE();                       // 0x0001E8C0
+	void EndEvent();                             // 0x0001E8C0
 	void LoadActorFile(UINT kind);
 	void LoadActorParts(UINT kind);
 	void UseFixedTextureKey(UINT entity);
@@ -409,7 +409,7 @@ void __cdecl SetBarsFrames(float frames);
 
 // 0x1EBAD0 and 0x1EBAE0: the full screen, in .data
 extern D3DRECT g_fullScreenViewport;
-extern D3DRECT g_fullScreenRect_MAYBE;
+extern D3DRECT g_eventFullScreenRect;
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 struct ProgressMesh;
@@ -432,7 +432,7 @@ struct Teleporter {
 };
 #include "../Actor/TeleporterMember.hpp"
 // The owned part of an actor
-#include "../Effect/CClothGrid_MAYBE.hpp"
+#include "../Effect/CClothGrid.hpp"
 
 #include "../Mission/Progress.hpp"
 
@@ -440,7 +440,7 @@ struct Teleporter {
 #include "../Player/CPlayerHolder.hpp"
 
 // Look indices of the player to the values its model takes (4 each), in .data
-extern int g_lookParts_MAYBE[3][4];
+extern int g_lookParts[3][4];
 
 BOOL StopSound(int handle);
 // Style of a subtitle line to the text box it uses (.rdata)
@@ -456,9 +456,9 @@ void __cdecl SetEffectNormal(int handle, D3DVECTOR * direction);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
 // Two points of the stage, read as three floats
-extern float g_sphereOffsetMesh2_MAYBE[3];
-extern float g_sphereOffsetMesh1_MAYBE[9];
-extern float g_file14Position_MAYBE[3];
+extern float g_clothSphereOffset2[3];
+extern float g_clothSphereOffset1[9];
+extern float g_lastStagePosition[3];
 #include "../Effect/LightStack.hpp"
 
 // Mission data of a cop spawn (read by offset)

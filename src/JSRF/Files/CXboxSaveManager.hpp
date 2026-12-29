@@ -14,8 +14,7 @@ struct SXboxSaveInfoHeader {
 	BOOL   alsoLastHeader;
 	BOOL   spaceAvailable;
 	int    signState;
-	USHORT alwaysZero;
-	BYTE   unknown[0x3E];
+	WCHAR  saveName[32];
 };
 
 struct CXboxSaveManager {
@@ -36,7 +35,7 @@ struct CXboxSaveManager {
 	BOOL CheckHeadersSigned(SXboxSaveInfoHeader* buffer);
 	BOOL SaveDataExists(SXboxSaveInfoHeader* buffer);
 
-	void Nop3Arg(int header, int alwaysZero_MAYBE, char* name); // its calls are eliminated
+	void Nop3Arg(int header, int wideName, char* name);         // its calls are eliminated
 };
 extern CXboxSaveManager g_XboxSaveManager;
 

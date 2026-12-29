@@ -2,7 +2,7 @@
 Object 0x000ED420-0x000EDAF3: the mission object CSwitch (vtable
 0x001CEF68, 16 slots, second vtable 0x001CEF60 at 0x44; 0xF0 bytes), one for
 each entry of the record of a mission object. It derives from CActBase and
-from the path node CPathNode, like CSearchLight, and overrides the slots
+from the path node CMissionMember, like CSearchLight, and overrides the slots
 below.
 
 */
@@ -95,11 +95,11 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 	if (record->kind == 2 && g_SaveData.GetMiscObjective(index)) {
 		this->tag = -1;
 		this->tagFraction = 1.0f;
-		this->tagGlowTo_MAYBE = 0.0f;
+		this->tagOffset = 0.0f;
 	} else {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_targetTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_targetTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
 		this->tagFraction = 0.0f;
-		this->tagGlowTo_MAYBE = 0.0f;
+		this->tagOffset = 0.0f;
 	}
 	PopMatrix();
 	this->light = g_lightStack.LightValue(&this->position, -1);
@@ -151,9 +151,9 @@ void CSwitch::Exec0Default() {
 // the kind 2 starts an effect above it and tells the save data.
 void CSwitch::Exec1Default() {
 	if (!(this->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagGlowTo_MAYBE, &this->tagFraction)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags |= 0x2000;
-			this->RemoveFromPath();
+			this->RemoveFromOwner();
 			this->animation = this->animation2;
 			this->frame = 0.0f;
 			if (this->kind == 2) {
@@ -178,8 +178,8 @@ void CSwitch::DrawListDefault(unsigned phase) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			EnemyModel * lit = this->painted;
-			lit->tagGlowFrom_MAYBE = this->tagFraction;
-			lit->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			lit->tagFraction = this->tagFraction;
+			lit->tagOffset = this->tagOffset;
 			lit->stage1AlphaOffset = this->light;
 			lit->Draw(this->animation, this->frame);
 		} else {
@@ -202,8 +202,8 @@ void CSwitch::DrawListFreezeCam(unsigned phase) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			EnemyModel * lit = this->painted;
-			lit->tagGlowFrom_MAYBE = this->tagFraction;
-			lit->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			lit->tagFraction = this->tagFraction;
+			lit->tagOffset = this->tagOffset;
 			lit->stage1AlphaOffset = this->light;
 			lit->Draw(this->animation, this->frame);
 		} else {
@@ -229,12 +229,12 @@ inline void CSwitch::DrawListUncoveredPause(unsigned phase) {
 // Address: 0x000EDA30
 // Status: matching
 // Makes a member for each entry of the record and links them into a path.
-void __cdecl MakeSwitch(CFlock * owner, SwitchRecords * record) {
+void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record) {
 	SwitchRecord * entry = record->entries;
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CSwitch * member = new CSwitch(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry, i);
-		member->AddToPath(prev, owner, i);
+		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
 	FileGet(eFILETYPE_ENEMY, eENEMY_SWITCH, 0, 0);

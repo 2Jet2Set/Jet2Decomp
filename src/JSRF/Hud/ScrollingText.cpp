@@ -10,15 +10,15 @@ extern char ** charNames[5];
 // Address: 0x00115DD0
 // Status: matching
 // +0x70 is stored last: the order of the stores is needed for code generation.
-CScrollingText::CScrollingText(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float gap_MAYBE, float y, float speed, char * text)
+CScrollingText::CScrollingText(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float unusedX, float y, float speed, char * text)
 	: CActBase(lpParent, ActID, ActFlag) {
-	this->gap_MAYBE = gap_MAYBE;
+	this->unusedX = unusedX;
 	this->y = y;
-	this->link_MAYBE = NULL;
+	this->unused_0x50 = NULL;
 	this->state = 0;
 	this->speed = speed;
 	this->text = text;
-	this->timer_MAYBE = 0;
+	this->unused_0x70 = 0;
 }
 
 // Address: 0x00115E20

@@ -10,7 +10,7 @@ player, turned to face the camera. It starts a short effect object
 #define CFLAGMARKER_HPP
 
 #include "../Menu/CClearScreen.hpp"   // CMissionWindow, CEffectModel (EffectModel.hpp), CharacterGridMenu.hpp
-extern D3DVECTOR g_defaultPosition_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -19,8 +19,8 @@ float __fastcall vNorm(D3DVECTOR * v);
 int  __cdecl ATan(float x, float y);
 
 struct CFlagMarker : CActBase {
-	UINT              spare_MAYBE;    // 0
-	D3DVECTOR         origin;         // 0x48, g_defaultPosition_MAYBE
+	UINT              unused_0x44;    // 0
+	D3DVECTOR         origin;         // 0x48, g_spriteOrigin
 	eACTID            ownerId;        // 0x54, constructor argument 4: the player object
 	int               mode;           // 0x58, constructor argument 5: 0 or 1 (1 follows the player and turns up)
 	UINT              effectKind;     // 0x5C, constructor argument 6: the kind of the CEffectModel (mode 0)
@@ -28,11 +28,11 @@ struct CFlagMarker : CActBase {
 	D3DVECTOR         targetCopy;     // 0x6C
 	int               angleX;         // 0x78
 	int               angleY;         // 0x7C
-	DWORD             spares_MAYBE[7]; // 0x80-0x98, 0
+	DWORD             unused_0x80[7];  // 0x80-0x98, 0
 	Progress *  sprite;         // 0x9C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x78 or 0x79)
 	float             alpha;          // 0xA0
 	int               state;          // 0xA4
-	DWORD             spare2_MAYBE;   // 0
+	DWORD             unused_0xA8;    // 0
 	eACTID            effectId;       // 0xAC, the CEffectModel it made
 	int               effectDone;     // 0xB0, set by the effect when it ends
 

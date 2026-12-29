@@ -23,7 +23,7 @@ int TestModelVisible(struct Progress * model, float * out);
 float DepthFade(float value);
 int   PickContact(SegmentHits * query, void * * out);
 int   AddTurn(int angle, int delta);
-int   PlayObjectSound(UINT fileIndex, int variant_MAYBE, int offset, D3DVECTOR * position, int previous);
+int   PlayObjectSound(UINT fileIndex, int soundSet, int offset, D3DVECTOR * position, int previous);
 
 // Record of the stage object file (FileGet type 6, kind 5, entry 1, 0x30 bytes)
 // that selects the shard of CShards
@@ -46,13 +46,13 @@ struct Shard {
 	int                   fallFrames;       // frames in state 3
 	int                   state;          // 0x08
 	int                   regionVisible;
-	int                   inView_MAYBE;
+	int                   inView;
 	StageObjectPlacement placement;      // 0x14
 	ShardRecord         data;           // 0x3C
 	int                   regionHandle;       // handle from CStageRegions::FindRegion
 	float                 regionValue;
 	Progress * model;     // 0x74
-	int                   impactEffectHandle_MAYBE;
+	int                   impactEffectHandle;
 	int                   trailEffectHandle;
 	UINT                  fileIndex;      // 0x80
 	int                   soundHandle;
@@ -60,7 +60,7 @@ struct Shard {
 	int                   angles[3];      // 0x94
 	float                 scale[3];       // 0xA0
 	D3DVECTOR             previous;       // 0xAC
-	D3DVECTOR             sphereCenter_MAYBE;
+	D3DVECTOR             lastPosition;
 	D3DVECTOR             velocity;       // 0xC4
 	D3DVECTOR             trailNormal;
 	float                 radius;         // 0xDC

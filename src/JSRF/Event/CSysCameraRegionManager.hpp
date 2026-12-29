@@ -14,7 +14,7 @@ The design is that of CSysChallengeRegionManager (CSysChallengeRegionManager).
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 // Whether a point is inside a volume (0x90 bytes each; CSysTagManager.hpp)
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // A volume (0x90 bytes): six plane points, then the six plane normals
 struct CameraVolume {

@@ -27,9 +27,9 @@ struct CTitleScreen : CActBase {
 	UINT              state;  // state, index of the exec and draw tables
 	UINT              frameCount;  // frames since the start
 	UINT              stateFrames;  // frames in the state
-	BOOL              pressSeen_MAYBE;
+	BOOL              pressSeen;
 	int               menuCursor;  // cursor of the menu, 0 to 2
-	float             fadeAmount_MAYBE;
+	float             unused_0x58;
 	float             animFrame;  // frame value of the animation
 	float             fadeStep;  // step of the fade of a sprite (+0x58 of sprite 1 or 2)
 	UINT              lastDirection;  // last direction pressed: 1 up, 2 down

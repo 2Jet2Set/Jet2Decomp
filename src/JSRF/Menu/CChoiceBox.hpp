@@ -19,11 +19,11 @@ float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 int rint(float x);
 extern char * whichIsChosen[5];
-extern D3DVECTOR g_defaultPosition_MAYBE;
-extern UINT g_activeController_MAYBE;
+extern D3DVECTOR g_spriteOrigin;
+extern UINT g_activeController;
 
 struct CChoiceBox : CActBase {
-	UINT                colour_MAYBE;       // constructor argument
+	UINT                unusedArgument;     // constructor argument
 	Progress *          firstChoice;       // FileGet, the box with the first choice lit
 	Progress *          secondChoice;       // the second
 	Progress *          frame;       // the frame
@@ -31,14 +31,14 @@ struct CChoiceBox : CActBase {
 	float               alpha;          // 0x5C, 0 at first; the draw scales it to 0-255
 	int *               done;       // set to 1 when the box is closed
 	int *               choice;         // 0x64, 0 or 1
-	D3DVECTOR           position;       // 0x68, g_defaultPosition_MAYBE
+	D3DVECTOR           position;       // 0x68, g_spriteOrigin
 	BYTE                pad_0x74[8];
 	int                 state;
-	int                 timer_MAYBE;
+	int                 unused_0x80;
 	char *              message;        // 0x84, copy of the text
 	RepeatTimer  repeats[10];    // 0x88
 
-	CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT colour_MAYBE, char * message, int inGarage);   // 0x000F98B0
+	CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage); // 0x000F98B0
 	virtual ~CChoiceBox();                                       // 0x000F9A80, scalar deleting destructor 0x000FA440
 	virtual void Exec0Default();                                   // 0x000FA460
 	virtual void DrawListDefault(unsigned phase);                // 0x000F9AE0

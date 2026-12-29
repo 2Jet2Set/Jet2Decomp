@@ -19,9 +19,9 @@ void FileManager::freeEnemy(UINT id) {
 	PeopleRecord * record = &this->enemyRecords[id];
 	UINT i;
 	record->present = FALSE;
-	if (record->extras_MAYBE != NULL) {
-		operator delete(record->extras_MAYBE);
-		record->extras_MAYBE = NULL;
+	if (record->collisions != NULL) {
+		operator delete(record->collisions);
+		record->collisions = NULL;
 	}
 	if (record->animations != NULL) {
 		operator delete(record->animations);
@@ -267,7 +267,7 @@ BOOL FileManager::initEvent(UINT id) {
 	if (info != NULL) {
 		memset(info, 0, sizeof(EventInfo));
 		EVENTS[id]->id = id;
-		this->eventReader.reading_MAYBE = TRUE;
+		this->eventReader.reading = TRUE;
 		this->eventState.language = g_Language.Get();
 		this->eventState.progress = 0;
 		ok = TRUE;
@@ -323,18 +323,18 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 	UINT * filePos = (UINT *)((BYTE *)fileBuf + 0x30);
 	eventInfo->duration = *filePos++;
 	eventInfo->useFrom = *filePos++;
-	eventInfo->unusedA_MAYBE = *filePos++;
-	eventInfo->keepOtherUseFrom_MAYBE = *filePos++;
+	eventInfo->unusedA = *filePos++;
+	eventInfo->drawStageObjects = *filePos++;
 	eventInfo->actorCnt = *filePos++;
 	eventInfo->actors = (Actor *)operator new(eventInfo->actorCnt * sizeof(Actor));
 	memset(eventInfo->actors, 0, eventInfo->actorCnt * sizeof(Actor));
 	for (i = 0; i < eventInfo->actorCnt; i++) {
 		Actor * actor = &eventInfo->actors[i];
-		actor->type_MAYBE = *filePos++;
+		actor->type = *filePos++;
 		actor->kind = *filePos++;
 		actor->hasPlayerModel = *filePos++;
-		actor->unusedA_MAYBE = *filePos++;
-		actor->unusedB_MAYBE = *filePos++;
+		actor->unusedA = *filePos++;
+		actor->unusedB = *filePos++;
 		actor->pathCnt = *filePos++;
 		if (actor->pathCnt != 0) {
 			actor->pathIndices = (UINT *)operator new(actor->pathCnt * 4);
@@ -346,16 +346,16 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->pathStartFrames[j] = *filePos++;
 			actor->pathEndFrames[j] = *filePos++;
 		}
-		actor->spanCnt_MAYBE = *filePos++;
-		if (actor->spanCnt_MAYBE != 0) {
-			actor->spanIds_MAYBE = (UINT *)operator new(actor->spanCnt_MAYBE * 4);
-			actor->spanStartFrames_MAYBE = (UINT *)operator new(actor->spanCnt_MAYBE * 4);
-			actor->spanEndFrames_MAYBE = (UINT *)operator new(actor->spanCnt_MAYBE * 4);
+		actor->spanCnt = *filePos++;
+		if (actor->spanCnt != 0) {
+			actor->spanValueIndices = (UINT *)operator new(actor->spanCnt * 4);
+			actor->spanStartFrames = (UINT *)operator new(actor->spanCnt * 4);
+			actor->spanEndFrames = (UINT *)operator new(actor->spanCnt * 4);
 		}
-		for (UINT j = 0; j < actor->spanCnt_MAYBE; j++) {
-			actor->spanIds_MAYBE[j] = *filePos++;
-			actor->spanStartFrames_MAYBE[j] = *filePos++;
-			actor->spanEndFrames_MAYBE[j] = *filePos++;
+		for (UINT j = 0; j < actor->spanCnt; j++) {
+			actor->spanValueIndices[j] = *filePos++;
+			actor->spanStartFrames[j] = *filePos++;
+			actor->spanEndFrames[j] = *filePos++;
 		}
 		actor->animationCnt = *filePos++;
 		if (actor->animationCnt != 0) {
@@ -365,7 +365,7 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->animationLoops = (UINT *)operator new(actor->animationCnt * 4);
 			actor->animationLengths = (UINT *)operator new(actor->animationCnt * 4);
 			actor->animationRandomStarts = (UINT *)operator new(actor->animationCnt * 4);
-			actor->animationUnused_MAYBE = (UINT *)operator new(actor->animationCnt * 4);
+			actor->unused_0x50 = (UINT *)operator new(actor->animationCnt * 4);
 			actor->animationSpeeds = (float *)operator new(actor->animationCnt * 4);
 		}
 		for (UINT j = 0; j < actor->animationCnt; j++) {
@@ -375,12 +375,12 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->animationLoops[j] = *filePos++;
 			actor->animationLengths[j] = *filePos++;
 			actor->animationRandomStarts[j] = *filePos++;
-			actor->animationUnused_MAYBE[j] = *filePos++;
+			actor->unused_0x50[j] = *filePos++;
 			actor->animationSpeeds[j] = *(float *)filePos++;
 		}
 		actor->sceneCnt = *filePos++;
 		if (actor->sceneCnt != 0) {
-			actor->sceneIds_MAYBE = (UINT *)operator new(actor->sceneCnt * 4);
+			actor->sceneAnimationIds = (UINT *)operator new(actor->sceneCnt * 4);
 			actor->sceneStartFrames = (UINT *)operator new(actor->sceneCnt * 4);
 			actor->sceneEndFrames = (UINT *)operator new(actor->sceneCnt * 4);
 			actor->sceneFlags = (UINT *)operator new(actor->sceneCnt * 4);
@@ -391,7 +391,7 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->sceneSpeeds = (UINT *)operator new(actor->sceneCnt * 4);
 		}
 		for (UINT j = 0; j < actor->sceneCnt; j++) {
-			actor->sceneIds_MAYBE[j] = *filePos++;
+			actor->sceneAnimationIds[j] = *filePos++;
 			actor->sceneStartFrames[j] = *filePos++;
 			actor->sceneEndFrames[j] = *filePos++;
 			actor->sceneSpeeds[j] = *filePos++;
@@ -457,7 +457,7 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->cueStopFrames = (UINT *)operator new(actor->cueCnt * 4);
 			actor->cueSounds = (UINT *)operator new(actor->cueCnt * 4);
 			actor->cueVolumes = (UINT *)operator new(actor->cueCnt * 4);
-			actor->cueUnused_MAYBE = (UINT *)operator new(actor->cueCnt * 4);
+			actor->unused_0xD8 = (UINT *)operator new(actor->cueCnt * 4);
 			actor->cuePositions = (D3DVECTOR *)operator new(actor->cueCnt * 12);
 			actor->cueModels = (UINT *)operator new(actor->cueCnt * 4);
 			actor->cueParts = (UINT *)operator new(actor->cueCnt * 4);
@@ -467,7 +467,7 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->cueStopFrames[j] = *filePos++;
 			actor->cueSounds[j] = *filePos++;
 			actor->cueVolumes[j] = *filePos++;
-			actor->cueUnused_MAYBE[j] = *filePos++;
+			actor->unused_0xD8[j] = *filePos++;
 			actor->cuePositions[j] = *(D3DVECTOR *)filePos;
 			filePos += 3;
 			actor->cueModels[j] = *filePos++;
@@ -494,7 +494,7 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			actor->effectParts = (UINT *)operator new(actor->effectCnt * 4);
 			actor->effectPositions = (D3DVECTOR *)operator new(actor->effectCnt * 12);
 			actor->effectDirections = (D3DVECTOR *)operator new(actor->effectCnt * 12);
-			actor->effectUnused_MAYBE = (UINT *)operator new(actor->effectCnt * 4);
+			actor->unused_0x118 = (UINT *)operator new(actor->effectCnt * 4);
 		}
 		for (UINT j = 0; j < actor->effectCnt; j++) {
 			actor->effectStartFrames[j] = *filePos++;
@@ -573,26 +573,26 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			filePos += 300;
 		}
 	}
-	eventInfo->idCnt_MAYBE = *filePos++;
-	if (eventInfo->idCnt_MAYBE != 0) {
-		eventInfo->ids_MAYBE = (UINT *)operator new(eventInfo->idCnt_MAYBE * 4);
-		memcpy(eventInfo->ids_MAYBE, filePos, eventInfo->idCnt_MAYBE * 4);
-		filePos += eventInfo->idCnt_MAYBE;
+	eventInfo->spanValueCnt = *filePos++;
+	if (eventInfo->spanValueCnt != 0) {
+		eventInfo->spanValues = (UINT *)operator new(eventInfo->spanValueCnt * 4);
+		memcpy(eventInfo->spanValues, filePos, eventInfo->spanValueCnt * 4);
+		filePos += eventInfo->spanValueCnt;
 	}
 	eventInfo->resourceFileCnt = *filePos++;
-	eventInfo->extraResourceCnt_MAYBE = *filePos++;
+	eventInfo->extraResourceCnt = *filePos++;
 	BOOL has44 = eventInfo->resourceFileCnt != 0;
 	if (has44) {
 		eventInfo->resourceNames = (char **)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceFetched_MAYBE = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceUnusedA_MAYBE = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceUnusedB_MAYBE = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
+		eventInfo->resourceFromEnemy = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
+		eventInfo->unused_0x54 = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
+		eventInfo->resourceEnemyIndex = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
 		eventInfo->resourceHeaders = (void **)operator new(eventInfo->resourceFileCnt * 4);
 	}
 	for (i = 0; i < eventInfo->resourceFileCnt; i++) {
-		eventInfo->resourceFetched_MAYBE[i] = *filePos++;
-		eventInfo->resourceUnusedA_MAYBE[i] = *filePos++;
-		eventInfo->resourceUnusedB_MAYBE[i] = *filePos++;
+		eventInfo->resourceFromEnemy[i] = *filePos++;
+		eventInfo->unused_0x54[i] = *filePos++;
+		eventInfo->resourceEnemyIndex[i] = *filePos++;
 		eventInfo->resourceHeaders[i] = operator new(0x18);
 		memcpy(eventInfo->resourceHeaders[i], filePos, 0x18);
 		strcpy(name, (char *)(filePos + 6));
@@ -619,28 +619,28 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 	if (eventInfo->kindCnt != 0) {
 		eventInfo->kindNames = (char **)operator new(eventInfo->kindCnt * 4);
 		eventInfo->hidesOtherParts = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->drawMode_MAYBE = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->drawMode = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->textureKeyKind = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->shaderMode_MAYBE = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->isLayered = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->playerSlot = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->hasExtraPart = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->kindUnusedA_MAYBE = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->unused_0x84 = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->updateFlags = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->characterIds = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->kindUnusedB_MAYBE = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->unused_0x90 = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->moverFlags = operator new(eventInfo->kindCnt * 4);
 	}
 	for (i = 0; i < eventInfo->kindCnt; i++) {
 		eventInfo->hidesOtherParts[i] = *filePos++;
-		eventInfo->drawMode_MAYBE[i] = *filePos++;
+		eventInfo->drawMode[i] = *filePos++;
 		eventInfo->textureKeyKind[i] = *filePos++;
-		eventInfo->shaderMode_MAYBE[i] = *filePos++;
+		eventInfo->isLayered[i] = *filePos++;
 		eventInfo->playerSlot[i] = *filePos++;
 		eventInfo->hasExtraPart[i] = *filePos++;
-		eventInfo->kindUnusedA_MAYBE[i] = *filePos++;
+		eventInfo->unused_0x84[i] = *filePos++;
 		eventInfo->updateFlags[i] = *filePos++;
 		eventInfo->characterIds[i] = *filePos++;
-		eventInfo->kindUnusedB_MAYBE[i] = *filePos++;
+		eventInfo->unused_0x90[i] = *filePos++;
 		strcpy(name, (char *)filePos);
 		length = strlen(name) + 1;
 		char * found = strstr(name, "jet2\\");
@@ -697,8 +697,8 @@ static void parseEventDatDialogue_LTCG(EventInfo * info, UINT * file, eLANGUAGE 
 	UINT j;
 	UINT k;
 	info->language = lang;
-	info->subtitleUnusedA_MAYBE = *file++;
-	info->subtitleUnusedB_MAYBE = *file++;
+	info->unused_0x17C = *file++;
+	info->unused_0x180 = *file++;
 	info->charDelay = *file++;
 	if (lang == eLANGUAGE_JA) {
 		info->charDelay = 3;
@@ -812,11 +812,11 @@ static void parseEventDatModels(EventInfo * info, void * file) {
 			entry += 2;
 				RelocateModels((BYTE *)(entry - 1), entry);
 				info->partCount[i]++;
-				if (info->shaderMode_MAYBE[i] == 0) {
+				if (info->isLayered[i] == 0) {
 					info->parts[i][0] = new Progress;
 				} else {
-					info->parts[i][0] = new CLayeredProgress_MAYBE;
-					((CLayeredProgress_MAYBE *)info->parts[i][0])->stage23Key = 0x102;
+					info->parts[i][0] = new CLayeredProgress;
+					((CLayeredProgress *)info->parts[i][0])->stage23Key = 0x102;
 				}
 				Progress * model = info->parts[i][0];
 				model->flags &= ~2;
@@ -824,14 +824,14 @@ static void parseEventDatModels(EventInfo * info, void * file) {
 				model->flags &= ~8;
 				model->flags &= ~4;
 				if (info->hidesOtherParts[i] != 0) {
-					model->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+					model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 				} else {
 					model->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 				}
 				if (info->textureKeyKind[i] == 0) model->stage1Key = TextureKeyForKind(0);
 				else model->stage1Key = TextureKeyForKind(1);
-				if (model->secondMesh != 0) model->drawMode = g_drawIndexWithMesh_MAYBE[info->drawMode_MAYBE[i]];
-				else model->drawMode = g_drawIndexWithoutMesh_MAYBE[info->drawMode_MAYBE[i]];
+				if (model->wholeMesh != 0) model->drawMode = g_eventDrawModesWithSecondMesh[info->drawMode[i]];
+				else model->drawMode = g_eventDrawModesWithoutSecondMesh[info->drawMode[i]];
 				model->shaderIndex = 1;
 				entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			}
@@ -844,7 +844,7 @@ static void parseEventDatModels(EventInfo * info, void * file) {
 // Based on the matched Progress section readers at 0x2E350 and 0x2E630.
 static void parseEventDatSection09(EventInfo * info, void * file) {
 	if (info->kindCnt != 0) {
-		info->extraParts = (CSkinProgress **)operator new(info->kindCnt * 4);
+		info->extraParts = (CShadowProgress **)operator new(info->kindCnt * 4);
 		memset(info->extraParts, 0, info->kindCnt * 4);
 		file = (BYTE *)file + 0x10;
 		FileSectionEntry * entry = &((FileSection *)file)->first;
@@ -853,7 +853,7 @@ static void parseEventDatSection09(EventInfo * info, void * file) {
 				FileSectionEntry * cur = entry;
 			entry += 2;
 				RelocateModels((BYTE *)(entry - 1), entry);
-				info->extraParts[i] = new CSkinProgress;
+				info->extraParts[i] = new CShadowProgress;
 				info->extraParts[i]->flags &= ~2;
 				info->extraParts[i]->flags |= 2;
 				info->extraParts[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
@@ -891,9 +891,9 @@ static void parseEventDatSection050607(EventInfo * info, void * file, int kind) 
 			models[i]->flags |= 2;
 			models[i]->flags &= ~8;
 			models[i]->flags &= ~4;
-			models[i]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 			models[i]->stage1Key = TextureKeyForKind(0);
-			models[i]->drawMode = models[i]->secondMesh != 0 ? 5 : 2;
+			models[i]->drawMode = models[i]->wholeMesh != 0 ? 5 : 2;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 		}
 	}
@@ -908,7 +908,7 @@ static void parseEventDatSection08(EventInfo * info, void * file) {
 	if (info->clothCnt > 0) {
 		info->clothModels = (Progress **)operator new(info->clothCnt * 4);
 		memset(info->clothModels, 0, info->clothCnt * 4);
-		info->clothGrids = (CClothGrid_MAYBE **)operator new(info->clothCnt * 4);
+		info->clothGrids = (CClothGrid **)operator new(info->clothCnt * 4);
 		memset(info->clothModels, 0, info->clothCnt * 4);
 		FileSectionEntry * entry = &((FileSection *)file)->first;
 		for (UINT i = 0; i < info->clothCnt; i++) {
@@ -921,9 +921,9 @@ static void parseEventDatSection08(EventInfo * info, void * file) {
 			model->flags |= 2;
 			model->flags &= ~8;
 			model->flags &= ~4;
-			model->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
 			model->stage1Key = TextureKeyForKind(0);
-			model->drawMode = model->secondMesh != 0 ? 5 : 2;
+			model->drawMode = model->wholeMesh != 0 ? 5 : 2;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 		}
 	}
@@ -975,8 +975,8 @@ static void BindClothModelData(void * file, EventInfo * info) {
 static void BindSectionSlots(EventInfo * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	FileSectionEntry * entry = &((FileSection *)file)->first;
-	for (UINT i = 0; i < info->resourceFileCnt + info->extraResourceCnt_MAYBE; i++) {
-		if (info->resourceFetched_MAYBE[i] == 0) {
+	for (UINT i = 0; i < info->resourceFileCnt + info->extraResourceCnt; i++) {
+		if (info->resourceFromEnemy[i] == 0) {
 			info->resources[i] = (BYTE *)(entry + 1);
 			RelocateEntries(info->resources[i]);
 			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
@@ -994,7 +994,7 @@ static void BindSectionSlots(EventInfo * info, void * file) {
 static void ConfigureSecondaryModels(EventInfo * info) {
 	if (info->clothCnt > 0) {
 		for (UINT i = 0; i < info->clothCnt; i++) {
-			CClothGrid_MAYBE * owned = new CClothGrid_MAYBE((Progress *)info->clothModels[i]);
+			CClothGrid * owned = new CClothGrid((Progress *)info->clothModels[i]);
 			info->clothGrids[i] = owned;
 			owned->MakeGrid();
 			PlayerPart * record = (PlayerPart *)((BYTE *)info->binData + 0x1648 + i * sizeof(PlayerPart));
@@ -1156,7 +1156,7 @@ BOOL FileManager::readEvent() {
 		break;
 	case 2:
 		if (info->kindCnt != 0) info->modelData = (UINT **)operator new(info->kindCnt * 4);
-		if (info->resourceFileCnt != 0) info->resources = (void **)operator new((info->resourceFileCnt + info->extraResourceCnt_MAYBE) * 4);
+		if (info->resourceFileCnt != 0) info->resources = (void **)operator new((info->resourceFileCnt + info->extraResourceCnt) * 4);
 		if (info->sceneAnimationCnt != 0) info->sceneAnimations = (void **)operator new(info->sceneAnimationCnt * 4);
 		memset(info->modelData, 0, info->kindCnt * 4);
 		memset(info->resources, 0, info->resourceFileCnt * 4);
@@ -1200,7 +1200,7 @@ BOOL FileManager::readEvent() {
 		}
 		break;
 	case 4:
-		this->eventReader.reading_MAYBE = FALSE;
+		this->eventReader.reading = FALSE;
 		this->eventLoaded[id] = TRUE;
 		return TRUE;
 	}
@@ -1327,15 +1327,15 @@ void FileManager::freeEvent(UINT id) {
 			}
 		}
 		if (info->moverFlags != NULL) operator delete(info->moverFlags);
-		if (info->kindUnusedB_MAYBE != NULL) operator delete(info->kindUnusedB_MAYBE);
+		if (info->unused_0x90 != NULL) operator delete(info->unused_0x90);
 		if (info->characterIds != NULL) operator delete(info->characterIds);
 		if (info->updateFlags != NULL) operator delete(info->updateFlags);
-		if (info->kindUnusedA_MAYBE != NULL) operator delete(info->kindUnusedA_MAYBE);
+		if (info->unused_0x84 != NULL) operator delete(info->unused_0x84);
 		if (info->hasExtraPart != NULL) operator delete(info->hasExtraPart);
 		if (info->playerSlot != NULL) operator delete(info->playerSlot);
-		if (info->shaderMode_MAYBE != NULL) operator delete(info->shaderMode_MAYBE);
+		if (info->isLayered != NULL) operator delete(info->isLayered);
 		if (info->textureKeyKind != NULL) operator delete(info->textureKeyKind);
-		if (info->drawMode_MAYBE != NULL) operator delete(info->drawMode_MAYBE);
+		if (info->drawMode != NULL) operator delete(info->drawMode);
 		if (info->hidesOtherParts != NULL) operator delete(info->hidesOtherParts);
 		if (info->kindNames != NULL) operator delete(info->kindNames);
 		if (info->resourceNames != NULL) {
@@ -1348,10 +1348,10 @@ void FileManager::freeEvent(UINT id) {
 			if (info->resourceHeaders[i] != NULL) operator delete(info->resourceHeaders[i]);
 		}
 		if (info->resourceHeaders != NULL) operator delete(info->resourceHeaders);
-		if (info->resourceUnusedB_MAYBE != NULL) operator delete(info->resourceUnusedB_MAYBE);
-		if (info->resourceUnusedA_MAYBE != NULL) operator delete(info->resourceUnusedA_MAYBE);
-		if (info->resourceFetched_MAYBE != NULL) operator delete(info->resourceFetched_MAYBE);
-		if (info->ids_MAYBE != NULL) operator delete(info->ids_MAYBE);
+		if (info->resourceEnemyIndex != NULL) operator delete(info->resourceEnemyIndex);
+		if (info->unused_0x54 != NULL) operator delete(info->unused_0x54);
+		if (info->resourceFromEnemy != NULL) operator delete(info->resourceFromEnemy);
+		if (info->spanValues != NULL) operator delete(info->spanValues);
 		for (i = 0; i < info->pathCnt; i++) {
 			if (info->curves[i] != NULL) operator delete(info->curves[i]);
 		}
@@ -1383,7 +1383,7 @@ void FileManager::freeEvent(UINT id) {
 				if (actor->voiceAnimations != NULL) operator delete(actor->voiceAnimations);
 				if (actor->voiceStopFrames != NULL) operator delete(actor->voiceStopFrames);
 				if (actor->voiceStartFrames != NULL) operator delete(actor->voiceStartFrames);
-				if (actor->effectUnused_MAYBE != NULL) operator delete(actor->effectUnused_MAYBE);
+				if (actor->unused_0x118 != NULL) operator delete(actor->unused_0x118);
 				if (actor->effectDirections != NULL) operator delete(actor->effectDirections);
 				if (actor->effectPositions != NULL) operator delete(actor->effectPositions);
 				if (actor->effectParts != NULL) operator delete(actor->effectParts);
@@ -1397,7 +1397,7 @@ void FileManager::freeEvent(UINT id) {
 				if (actor->cueParts != NULL) operator delete(actor->cueParts);
 				if (actor->cueModels != NULL) operator delete(actor->cueModels);
 				if (actor->cuePositions != NULL) operator delete(actor->cuePositions);
-				if (actor->cueUnused_MAYBE != NULL) operator delete(actor->cueUnused_MAYBE);
+				if (actor->unused_0xD8 != NULL) operator delete(actor->unused_0xD8);
 				if (actor->cueVolumes != NULL) operator delete(actor->cueVolumes);
 				if (actor->cueSounds != NULL) operator delete(actor->cueSounds);
 				if (actor->cueStopFrames != NULL) operator delete(actor->cueStopFrames);
@@ -1423,18 +1423,18 @@ void FileManager::freeEvent(UINT id) {
 				if (actor->sceneFlags != NULL) operator delete(actor->sceneFlags);
 				if (actor->sceneEndFrames != NULL) operator delete(actor->sceneEndFrames);
 				if (actor->sceneFrames != NULL) operator delete(actor->sceneFrames);
-				if (actor->sceneIds_MAYBE != NULL) operator delete(actor->sceneIds_MAYBE);
+				if (actor->sceneAnimationIds != NULL) operator delete(actor->sceneAnimationIds);
 				if (actor->animationSpeeds != NULL) operator delete(actor->animationSpeeds);
-				if (actor->animationUnused_MAYBE != NULL) operator delete(actor->animationUnused_MAYBE);
+				if (actor->unused_0x50 != NULL) operator delete(actor->unused_0x50);
 				if (actor->animationRandomStarts != NULL) operator delete(actor->animationRandomStarts);
 				if (actor->animationLengths != NULL) operator delete(actor->animationLengths);
 				if (actor->animationLoops != NULL) operator delete(actor->animationLoops);
 				if (actor->animationEndFrames != NULL) operator delete(actor->animationEndFrames);
 				if (actor->animationStartFrames != NULL) operator delete(actor->animationStartFrames);
 				if (actor->animationIds != NULL) operator delete(actor->animationIds);
-				if (actor->spanEndFrames_MAYBE != NULL) operator delete(actor->spanEndFrames_MAYBE);
-				if (actor->spanStartFrames_MAYBE != NULL) operator delete(actor->spanStartFrames_MAYBE);
-				if (actor->spanIds_MAYBE != NULL) operator delete(actor->spanIds_MAYBE);
+				if (actor->spanEndFrames != NULL) operator delete(actor->spanEndFrames);
+				if (actor->spanStartFrames != NULL) operator delete(actor->spanStartFrames);
+				if (actor->spanValueIndices != NULL) operator delete(actor->spanValueIndices);
 				if (actor->pathEndFrames != NULL) operator delete(actor->pathEndFrames);
 				if (actor->pathStartFrames != NULL) operator delete(actor->pathStartFrames);
 				if (actor->pathIndices != NULL) operator delete(actor->pathIndices);
@@ -1822,7 +1822,7 @@ EventMapping g_eventMappings[301] = {
 };
 
 // Address: 0x001EDE14
-int g_drawIndexWithMesh_MAYBE[5] = { 5, 3, 4, 5, 5 };
+int g_eventDrawModesWithSecondMesh[5] = { 5, 3, 4, 5, 5 };
 
 // Address: 0x001EDE28
-int g_drawIndexWithoutMesh_MAYBE[5] = { 2, 0, 1, 2, 2 };
+int g_eventDrawModesWithoutSecondMesh[5] = { 2, 0, 1, 2, 2 };

@@ -58,7 +58,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						this->objects[i].kind = 2;
 					}
 					this->objects[i].drawn = 0;
-					this->objects[i].placed_MAYBE = 1;
+					this->objects[i].inView = 1;
 					this->objects[i].visible = 1;
 					this->objects[i].model = NULL;
 					this->objects[i].activeMotion = NULL;
@@ -91,7 +91,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					this->objects[i].velocity.z = 0.0f;
 					this->objects[i].soundHandle = -1;
 					this->objects[i].state = 0;
-					this->objects[i].touched_MAYBE = 0;
+					this->objects[i].stateFrames = 0;
 					this->objects[i].stateFlags = 0;
 					this->objects[i].alpha = 0xFF;
 					if (this->objects[i].data.modelKey >= 0x812 && this->objects[i].data.modelKey <= 0x813) {
@@ -173,7 +173,7 @@ void CMotionStageObjects::Nop1Arg(unsigned unused) {
 // CMotionStageObjects::`scalar_deleting_destructor', generated with the vtable.
 
 // Slots 4 to 6: folded into the identical bodies at 0x000AECC0, 0x000AEE80
-// (CSwingDoors_MAYBE) and 0x000AE660 (CClothStageObject)
+// (CSwingDoors) and 0x000AE660 (CClothStageObject)
 inline void CMotionStageObjects::Exec0Event() {
 	this->Exec0Default();
 }
@@ -184,7 +184,7 @@ inline void CMotionStageObjects::Exec1Event() {
 
 inline void CMotionStageObjects::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -309,7 +309,7 @@ void CMotionStageObjects::Exec1Default() {
 			(this->*g_secondUpdateMethods[this->objects[i].kind])(i);
 			this->objects[i].drawn = 0;
 			this->objects[i].visible = 0;
-			this->objects[i].placed_MAYBE = 0;
+			this->objects[i].inView = 0;
 		}
 	}
 }
@@ -453,14 +453,14 @@ void CMotionStageObjects::FirstUpdateByState(UINT index) {
 		this->objects[index].sphereCenter.x = this->objects[index].position.x;
 		this->objects[index].sphereCenter.y = this->objects[index].position.y;
 		this->objects[index].sphereCenter.z = this->objects[index].position.z;
-		this->objects[index].homePosition_MAYBE.x = this->objects[index].position.x;
-		this->objects[index].homePosition_MAYBE.y = this->objects[index].position.y;
-		this->objects[index].homePosition_MAYBE.z = this->objects[index].position.z;
+		this->objects[index].homePosition.x = this->objects[index].position.x;
+		this->objects[index].homePosition.y = this->objects[index].position.y;
+		this->objects[index].homePosition.z = this->objects[index].position.z;
 		this->objects[index].velocity.x = 0.0f;
 		this->objects[index].velocity.y = 0.0f;
 		this->objects[index].velocity.z = 0.0f;
 		this->objects[index].alpha = 0xFF;
-		this->objects[index].touched_MAYBE = 0;
+		this->objects[index].stateFrames = 0;
 		this->objects[index].visibility = 0;
 		this->objects[index].depth = 0.0f;
 		if (this->objects[index].data.flags & 0x200000) {
@@ -781,14 +781,14 @@ void CMotionStageObjects::FirstUpdateKind1(UINT index) {
 		this->objects[index].sphereCenter.x = this->objects[index].position.x;
 		this->objects[index].sphereCenter.y = this->objects[index].position.y;
 		this->objects[index].sphereCenter.z = this->objects[index].position.z;
-		this->objects[index].homePosition_MAYBE.x = this->objects[index].position.x;
-		this->objects[index].homePosition_MAYBE.y = this->objects[index].position.y;
-		this->objects[index].homePosition_MAYBE.z = this->objects[index].position.z;
+		this->objects[index].homePosition.x = this->objects[index].position.x;
+		this->objects[index].homePosition.y = this->objects[index].position.y;
+		this->objects[index].homePosition.z = this->objects[index].position.z;
 		this->objects[index].velocity.x = 0.0f;
 		this->objects[index].velocity.y = 0.0f;
 		this->objects[index].velocity.z = 0.0f;
 		this->objects[index].alpha = 0xFF;
-		this->objects[index].touched_MAYBE = 0;
+		this->objects[index].stateFrames = 0;
 		this->objects[index].visibility = 0;
 		this->objects[index].depth = 0.0f;
 		if (this->objects[index].data.collisionKey != -1) {

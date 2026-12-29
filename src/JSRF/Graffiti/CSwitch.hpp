@@ -8,7 +8,7 @@ object CSwitch (vtable 0x001CEF68, 0xF0 bytes), which the factory
 #define CSWITCH_HPP
 
 #include "CRobo.hpp" // ObjectCollisionEntry, CEffectManager, EnemyModel
-#include "../Effect/FlyingPiece.hpp" // RotateCoord
+#include "../Effect/RoboBomb.hpp" // RotateCoord
 #include "../Stage/CSysTagManager.hpp" // TagData, TagMarkSource, g_lpTagManager
 #include "../Effect/CLensFlare.hpp" // Progress
 #include "../../MUSASHI/MMatrix.hpp"
@@ -39,7 +39,7 @@ struct SwitchRecords {
 
 // A mission object that stands at a place with a model, a collision object
 // and a tag, and plays one animation when the player paints the tag
-struct CSwitch : CActBase, CPathNode {
+struct CSwitch : CActBase, CMissionMember {
 	UINT                     kind;        // 0xBC, of the record
 	int                      effect;      // 0xC0, a handle of CEffectManager::CreateEffect, -1 for none
 	UINT                     id;          // 0xC4, the index of the record, for the kind 2
@@ -51,7 +51,7 @@ struct CSwitch : CActBase, CPathNode {
 	ObjectCollisionEntry entry;       // 0xDC
 	int                      tag;         // 0xE4, -1 for none
 	float                    tagFraction;    // 0xE8
-	float                    tagGlowTo_MAYBE;    // 0xEC
+	float                    tagOffset;          // 0xEC
 
 	CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord * record, UINT index);   // 0x000ED7E0
 	virtual ~CSwitch();                                       // 0x000ED420, scalar deleting destructor 0x000EDA10
@@ -63,6 +63,6 @@ struct CSwitch : CActBase, CPathNode {
 };
 
 // Makes a member for each entry of the record of a mission object
-void __cdecl MakeSwitch(CFlock * owner, SwitchRecords * record);
+void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record);
 
 #endif

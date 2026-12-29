@@ -1,13 +1,13 @@
 /* JSRF Decompilation: JSRF/Actor/CPointWalker.hpp
 Declarations for the object at 0x000CD1E0 (see CPointWalker.cpp): the state
 machine CPointWalker (vtable 0x001CE364) that walks a mission object along a
-list of points, derived from the abstract base CMissionComponent_MAYBE.
+list of points, derived from the abstract base CMissionComponent.
 */
 
 #ifndef CPOINTWALKER_HPP
 #define CPOINTWALKER_HPP
 
-#include "CRouteWalker.hpp" // CFlock, CMissionGeometry, vAddProd
+#include "CRouteWalker.hpp" // CMissionObject, CMissionGeometry, vAddProd
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -41,8 +41,8 @@ struct PointWalkParams {
 struct CPointWalker;
 typedef void (CPointWalker::*PointWalkerState)();
 
-struct CPointWalker : CMissionComponent_MAYBE {
-	CFlock *      owner;      // 0x04
+struct CPointWalker : CMissionComponent {
+	CMissionObject *      owner; // 0x04
 	int                 state;      // 0x08
 	BYTE                pad_0x0C[4];
 	int                 counter;    // 0x10
@@ -54,8 +54,8 @@ struct CPointWalker : CMissionComponent_MAYBE {
 	int                 nearest;   // 0x38
 	int                 index;      // 0x3C
 	float               stepDistance;   // 0x40, the distance that the last step walked
-	DWORD               soundHandle_MAYBE;   // 0x44
-	DWORD               secondSoundHandle_MAYBE;   // 0x48
+	DWORD               soundHandle;         // 0x44
+	DWORD               secondSoundHandle;         // 0x48
 	BYTE                pad_0x4C[4];
 	DWORD               heading;   // 0x50, the heading of the first point
 	DWORD               nextHeading;   // 0x54, the heading of the point that is walked to
@@ -67,12 +67,12 @@ struct CPointWalker : CMissionComponent_MAYBE {
 	PointWalkerState * states;     // 0x74
 
 	virtual void  Update();                                // 0x000CD1E0
-	virtual void  LateUpdate_MAYBE();                                // 0x000CD200
-	virtual void  State0();                                // 0x000CD210
-	virtual void  State1();                                // 0x000CD800
-	virtual void  State2();                                // 0x000CD850
-	virtual void  Animate_MAYBE() = 0;
-	virtual void  Settle_MAYBE() = 0;
+	virtual void  LateUpdate();                                      // 0x000CD200
+	virtual void  PlaceAtStart();                          // 0x000CD210
+	virtual void  WaitForPlayer();                         // 0x000CD800
+	virtual void  Patrol();                                // 0x000CD850
+	virtual void  UpdatePose() = 0;
+	virtual void  UpdateContacts() = 0;
 	virtual float WalkTowardPoint();                                // 0x000CD440
 	virtual float WalkTowardPointXZ();                                // 0x000CD4F0
 	virtual BOOL  TurnTowardPoint(int * angles, float distance, float * direction);  // 0x000CD390

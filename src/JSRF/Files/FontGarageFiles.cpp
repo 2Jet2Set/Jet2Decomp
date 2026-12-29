@@ -20,12 +20,12 @@ char * g_fontFileNames[1] = {
 // Status: matching
 BOOL FileManager::initMarkFontOrDefault(UINT id) {
 	if (this->fonts.loaded != FALSE) {
-		this->fonts.freshLoad_MAYBE = 0;
+		this->fonts.freshLoad = 0;
 		this->fonts.state = 6;
 	} else {
 		this->fonts.state = 0;
 		this->fonts.soundLoaded = FALSE;
-		this->fonts.freshLoad_MAYBE = 1;
+		this->fonts.freshLoad = 1;
 	}
 	return TRUE;
 }
@@ -133,7 +133,7 @@ void FileManager::freeMarkFontOrDefault(UINT id) {
 // Status: matching
 BOOL FileManager::initGarage(UINT id) {
 	this->garages.state = 0;
-	this->garages.ready = TRUE;
+	this->garages.pending = TRUE;
 	this->garages.id = id;
 	return TRUE;
 }
@@ -142,7 +142,7 @@ BOOL FileManager::initGarage(UINT id) {
 // Status: matching
 BOOL FileManager::checkGarage(UINT id) {
 	GarageRecord * obj = this->garages.list;
-	if (this->garages.ready == FALSE) {
+	if (this->garages.pending == FALSE) {
 		for (; obj != NULL; obj = obj->next) {
 			if (obj->id == id) return TRUE;
 		}
@@ -160,7 +160,7 @@ void * FileManager::getGarage(UINT id, UINT y, UINT z) {
 			case 1: return (void *)obj->textures2[z];
 			case 2: return obj->models[z];
 			case 3: return obj->animations[z];
-			case 4: return obj->extras_MAYBE[z];
+			case 4: return obj->tables[z];
 			}
 		}
 	}
@@ -273,18 +273,18 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->extras_MAYBE = (void **)operator new(section->count * 4);
+		reader.cur->tables = (void **)operator new(section->count * 4);
 		reader.state = 12;
 	case 12:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->extras_MAYBE[i] = (void *)entry->offset;
+					reader.cur->tables[i] = (void *)entry->offset;
 				} else {
-					reader.cur->extras_MAYBE[i] = NULL;
+					reader.cur->tables[i] = NULL;
 				}
-				reader.cur->extraCount_MAYBE++;
+				reader.cur->tableCount++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -437,7 +437,7 @@ BOOL FileManager::readGarage() {
 		}
 		break;
 	case 0x1F:
-		reader.ready = FALSE;
+		reader.pending = FALSE;
 		return TRUE;
 	}
 	return FALSE;
@@ -450,9 +450,9 @@ void FileManager::freeGarage(UINT id) {
 	UINT i;
 	GarageRecord * obj;
 	if (reader.cur != NULL) {
-		if (reader.cur->extras_MAYBE != NULL) {
-			operator delete(reader.cur->extras_MAYBE);
-			reader.cur->extras_MAYBE = NULL;
+		if (reader.cur->tables != NULL) {
+			operator delete(reader.cur->tables);
+			reader.cur->tables = NULL;
 		}
 		if (reader.cur->animations != NULL) {
 			operator delete(reader.cur->animations);
@@ -500,9 +500,9 @@ void FileManager::freeGarage(UINT id) {
 	if (obj != NULL) {
 		while (obj != NULL && obj->id != id) obj = obj->next;
 		if (obj == NULL) return;
-		if (obj->extras_MAYBE != NULL) {
-			operator delete(obj->extras_MAYBE);
-			obj->extras_MAYBE = NULL;
+		if (obj->tables != NULL) {
+			operator delete(obj->tables);
+			obj->tables = NULL;
 		}
 		if (obj->animations != NULL) {
 			operator delete(obj->animations);

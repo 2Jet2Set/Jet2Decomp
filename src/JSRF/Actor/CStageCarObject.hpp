@@ -48,13 +48,13 @@ struct CStageCarObject : CActBase {
 	int                      angles[3];    // 0xD8
 	float                    scale[3];     // 0xE4
 	D3DVECTOR                previous;     // 0xF0
-	D3DVECTOR                startPosition_MAYBE;
+	D3DVECTOR                startPosition;
 	D3DVECTOR                velocity;     // 0x108
 	int                      alpha;        // 0x114
 	float                    matrix[16];   // 0x118
 	int                      visibility;    // result of TestModelVisible
 	float                    depth;    // depth from TestModelVisible, becomes m_fZ
-	int                      counter_MAYBE;
+	int                      counter;
 	int                      state;        // 0x164
 	float                    radius;       // 0x168
 	int                      stageID;

@@ -1,6 +1,6 @@
 /* Map screen object 0x001118F0-0x00113C3D: the stage map of a mission (CMissionMap, vtable
    0x1D27C8, constructor 0x111DF0 with EH handler 0x189DEB) and three panels of the 0x1167
-   object (CSoulCounters, CStageCounters, CPinPanel; constructors with handlers 0x189E08,
+   object (CCityPausePanel, CMissionPausePanel, CCityMap; constructors with handlers 0x189E08,
    0x189E3E, 0x189E58). Each class puts its scalar deleting destructor after its last
    function (0x1120F0, 0x113020, 0x1136E0, 0x113C20).
 */
@@ -40,7 +40,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->offset.y = 24.0f;
     this->offset.z = 42.0f;
     this->state = 0;
-    this->spare_MAYBE = 0;
+    this->unused_0x160 = 0;
     this->map = (Progress *)FileGet(eFILETYPE_MAP, this->file, 1, stage16 + 2);
     if (this->map != NULL) {
         this->map->flags &= ~1;
@@ -91,7 +91,7 @@ CMissionMap::~CMissionMap() {
 // Draws the map marker of every tag that still has an unpainted mark.
 void CMissionMap::DrawTagMarkers() {
     D3DVECTOR v;
-    if (this->settings->showPauseIntro != 6) {
+    if (this->settings->missionKind != 6) {
         CSysTagManagerChild * tag = g_lpTagManager.getTagList();
         if (tag != NULL) do {
             if (tag->active != 0) {
@@ -141,7 +141,7 @@ void CMissionMap::DrawTalkMarkers() {
 // Status: matching
 // Draws the ball marker at the position of the ball spawner (kind 7).
 void CMissionMap::DrawBallMarker() {
-    if (this->settings->showPauseIntro == 7) {
+    if (this->settings->missionKind == 7) {
         D3DVECTOR v;
         if (g_CarriedBall.GetPosition(&v)) {
             PushMatrix();
@@ -160,7 +160,7 @@ void CMissionMap::DrawBallMarker() {
 // Status: matching
 // Draws the marker of the target of the race (kinds 4 and 0xC).
 void CMissionMap::DrawTargetMarker() {
-    if (this->settings->showPauseIntro == 4 || this->settings->showPauseIntro == 0xC) {
+    if (this->settings->missionKind == 4 || this->settings->missionKind == 0xC) {
         D3DVECTOR v;
         if (CurrentFlagPosition(&v)) {
             PushMatrix();

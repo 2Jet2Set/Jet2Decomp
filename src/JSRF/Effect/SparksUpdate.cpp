@@ -21,7 +21,7 @@ inline void CSparks::Exec1Event() {
 
 inline void CSparks::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -66,8 +66,8 @@ CSparks::CSparks(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectP
 				SparkRecord * table = (SparkRecord *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 5, 2);
 				self->objects[i].data = table[entry];
 				self->objects[i].regionVisible = 0;
-				self->objects[i].inView_MAYBE = 1;
-				self->objects[i].drawn_MAYBE = 1;
+				self->objects[i].inView = 1;
+				self->objects[i].drawn = 1;
 				self->objects[i].model = NULL;
 				self->objects[i].collider.parts = NULL;
 				self->objects[i].regionHandle = -1;
@@ -80,12 +80,12 @@ CSparks::CSparks(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectP
 				self->objects[i].position.x = 0.0f;
 				self->objects[i].position.y = 0.0f;
 				self->objects[i].position.z = 0.0f;
-				self->objects[i].spinAngle_MAYBE = 0;
+				self->objects[i].spinAngle = 0;
 				self->objects[i].velocity.x = 0.0f;
 				self->objects[i].velocity.y = 0.0f;
 				self->objects[i].velocity.z = 0.0f;
 				self->objects[i].state = 0;
-				self->objects[i].frames_MAYBE = 0;
+				self->objects[i].fallFrames = 0;
 				self->objects[i].flags = 0;
 				self->objects[i].alpha = 0xFF;
 				self->objects[i].radius = 0.0f;
@@ -173,18 +173,18 @@ void CSparks::Exec0Default() {
 			this->objects[i].trailNormal.x = 0.0f;
 			this->objects[i].trailNormal.y = 0.0f;
 			this->objects[i].trailNormal.z = 0.0f;
-			this->objects[i].spinAngle_MAYBE = 0;
+			this->objects[i].spinAngle = 0;
 			this->objects[i].previous.x = this->objects[i].placement.position.x;
 			this->objects[i].previous.y = this->objects[i].placement.position.y;
 			this->objects[i].previous.z = this->objects[i].placement.position.z;
-			this->objects[i].sphereCenter_MAYBE.x = this->objects[i].placement.position.x;
-			this->objects[i].sphereCenter_MAYBE.y = this->objects[i].placement.position.y;
-			this->objects[i].sphereCenter_MAYBE.z = this->objects[i].placement.position.z;
+			this->objects[i].lastPosition.x = this->objects[i].placement.position.x;
+			this->objects[i].lastPosition.y = this->objects[i].placement.position.y;
+			this->objects[i].lastPosition.z = this->objects[i].placement.position.z;
 			this->objects[i].velocity.x = 0.0f;
 			this->objects[i].velocity.y = 0.0f;
 			this->objects[i].velocity.z = 0.0f;
 			this->objects[i].alpha = 0xFF;
-			this->objects[i].frames_MAYBE = 0;
+			this->objects[i].fallFrames = 0;
 			this->objects[i].visibility = 0;
 			this->objects[i].query.mask = 0xF;
 			this->objects[i].depth = 0.0f;
@@ -201,7 +201,7 @@ void CSparks::Exec0Default() {
 			this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].regionHandle);
 			// fall through
 		case 1:
-			if (this->objects[i].regionVisible != 0 && this->objects[i].inView_MAYBE != 0 && this->objects[i].collider.parts != NULL) {
+			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0 && this->objects[i].collider.parts != NULL) {
 				g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 				g_collisionManager.addColliderSphereQuery(&this->objects[i].sphereQuery);
 			}
@@ -265,14 +265,14 @@ void CSparks::Exec0Default() {
 					}
 				}
 			}
-			if (this->objects[i].tiltsLeft_MAYBE > 1) {
+			if (this->objects[i].tiltsLeft > 1) {
 				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0x1C71);
 			} else {
 				this->objects[i].angles[0] = AddTurn(this->objects[i].angles[0], 0xE38);
 			}
 			if (this->objects[i].angles[0] >= (int)(this->objects[i].data.tiltAngle * 182.04445f)) {
-				this->objects[i].tiltsLeft_MAYBE--;
-				if (this->objects[i].tiltsLeft_MAYBE <= 0) {
+				this->objects[i].tiltsLeft--;
+				if (this->objects[i].tiltsLeft <= 0) {
 					this->objects[i].flags |= 0x40000000;
 					this->objects[i].angles[0] = (int)(this->objects[i].data.tiltAngle * 182.04445f);
 				}
@@ -292,7 +292,7 @@ void CSparks::Exec0Default() {
 		case 8:
 			this->objects[i].position.x = this->objects[i].velocity.x + this->objects[i].position.x;
 			this->objects[i].position.z = this->objects[i].velocity.z + this->objects[i].position.z;
-			this->objects[i].spinAngle_MAYBE += (int)(this->objects[i].spinSpeed * 182.04445f);
+			this->objects[i].spinAngle += (int)(this->objects[i].spinSpeed * 182.04445f);
 			this->objects[i].velocity.x = this->objects[i].velocity.x - this->objects[i].velocity.x * 0.01f;
 			this->objects[i].velocity.z = this->objects[i].velocity.z - this->objects[i].velocity.z * 0.01f;
 			this->objects[i].spinSpeed = this->objects[i].spinSpeed - this->objects[i].spinSpeed * 0.01f;
@@ -337,10 +337,10 @@ void CSparks::Exec1Default() {
 	void * found;
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->objects[i].data.flags & 0x10000000) {
-			if (this->objects[i].state == 3 && this->objects[i].drawn_MAYBE == 0) {
+			if (this->objects[i].state == 3 && this->objects[i].drawn == 0) {
 				this->objects[i].state = 10;
 			}
-			this->objects[i].drawn_MAYBE = 0;
+			this->objects[i].drawn = 0;
 			this->objects[i].regionVisible = 0;
 		} else {
 			switch (this->objects[i].state) {
@@ -360,10 +360,10 @@ void CSparks::Exec1Default() {
 							if (*(int *)&hit->normalY != 0xFFC00000) {
 								if (!(this->objects[i].data.flags & 0xC0000000)) {
 									this->objects[i].velocity.y = n * 0.5f;
-									this->objects[i].tiltsLeft_MAYBE = 2;
+									this->objects[i].tiltsLeft = 2;
 								} else {
 									this->objects[i].velocity.y = n * 0.7f;
-									this->objects[i].tiltsLeft_MAYBE = rint(this->objects[i].velocity.y / this->objects[i].data.gravity * 0.25f);
+									this->objects[i].tiltsLeft = rint(this->objects[i].velocity.y / this->objects[i].data.gravity * 0.25f);
 								}
 								if (this->objects[i].velocity.y >= 1.5f) {
 									this->objects[i].velocity.y = 1.5f;
@@ -376,11 +376,11 @@ void CSparks::Exec1Default() {
 								}
 							}
 							this->objects[i].flags &= 0xBFFFFFFF;
-							this->objects[i].hitSpeed_MAYBE = n * 0.7f;
+							this->objects[i].hitSpeed = n * 0.7f;
 							if (!(this->objects[i].data.flags & 0x20000000)) {
 								this->objects[i].angles[1] = ATan(-hit->normalX, -hit->normalZ);
 							}
-							this->objects[i].spinAngle_MAYBE = 0;
+							this->objects[i].spinAngle = 0;
 							this->objects[i].state = 3;
 							this->objects[i].flags |= 0x10000000;
 							if (this->objects[i].data.soundCue != -1) {
@@ -444,7 +444,7 @@ void CSparks::Exec1Default() {
 						}
 					}
 				}
-				this->objects[i].sphereCenter_MAYBE = this->objects[i].previous;
+				this->objects[i].lastPosition = this->objects[i].previous;
 				break;
 			}
 			case 1: {
@@ -463,10 +463,10 @@ void CSparks::Exec1Default() {
 								if (*(int *)&hit->normalY != 0xFFC00000) {
 									if (!(this->objects[i].data.flags & 0xC0000000)) {
 										this->objects[i].velocity.y = n * 0.5f;
-										this->objects[i].tiltsLeft_MAYBE = 1;
+										this->objects[i].tiltsLeft = 1;
 									} else {
 										this->objects[i].velocity.y = n;
-										this->objects[i].tiltsLeft_MAYBE = rint(this->objects[i].velocity.y / this->objects[i].data.gravity * 0.25f);
+										this->objects[i].tiltsLeft = rint(this->objects[i].velocity.y / this->objects[i].data.gravity * 0.25f);
 									}
 									if (this->objects[i].velocity.y >= 1.5f) {
 										this->objects[i].velocity.y = 1.5f;
@@ -478,11 +478,11 @@ void CSparks::Exec1Default() {
 										this->objects[i].velocity.z = 1.7f;
 									}
 								}
-								this->objects[i].hitSpeed_MAYBE = n * 0.7f;
+								this->objects[i].hitSpeed = n * 0.7f;
 								if (!(this->objects[i].data.flags & 0x20000000)) {
 									this->objects[i].angles[1] = ATan(-hit->normalX, -hit->normalZ);
 								}
-								this->objects[i].spinAngle_MAYBE = 0;
+								this->objects[i].spinAngle = 0;
 								this->objects[i].flags &= 0xBFFFFFFF;
 								this->objects[i].flags |= 0x10000000;
 								this->objects[i].state = 3;
@@ -512,8 +512,8 @@ void CSparks::Exec1Default() {
 			}
 			}
 			this->objects[i].regionVisible = 0;
-			this->objects[i].drawn_MAYBE = 0;
-			this->objects[i].inView_MAYBE = 0;
+			this->objects[i].drawn = 0;
+			this->objects[i].inView = 0;
 		}
 	}
 }
@@ -547,7 +547,7 @@ void CSparks::DrawListDefault(unsigned phase) {
 			case 2:
 				switch (this->objects[i].state) {
 				case 5:
-					this->objects[i].drawn_MAYBE = 1;
+					this->objects[i].drawn = 1;
 					break;
 				case 10:
 					break;
@@ -563,10 +563,10 @@ void CSparks::DrawListDefault(unsigned phase) {
 					this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & 0x10000000) {
 						if (this->objects[i].state != 3 || this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
-							this->objects[i].drawn_MAYBE = 1;
+							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-						this->objects[i].inView_MAYBE = 1;
+						this->objects[i].inView = 1;
 					}
 					PopMatrix();
 					this->m_fZ = this->objects[i].depth;
@@ -576,7 +576,7 @@ void CSparks::DrawListDefault(unsigned phase) {
 			case 1:
 				switch (this->objects[i].state) {
 				case 5:
-					this->objects[i].drawn_MAYBE = 1;
+					this->objects[i].drawn = 1;
 					break;
 				case 10:
 					break;
@@ -591,12 +591,12 @@ void CSparks::DrawListDefault(unsigned phase) {
 					this->objects[i].visibility = TestModelVisible(this->objects[i].model, &this->objects[i].depth);
 					if (this->objects[i].data.flags & 0x10000000) {
 						if (this->objects[i].state != 3 || this->objects[i].visibility == 0 || this->objects[i].visibility == 1) {
-							this->objects[i].drawn_MAYBE = 1;
+							this->objects[i].drawn = 1;
 						}
 					} else if (this->objects[i].visibility != 2 && this->objects[i].visibility != 3) {
-						this->objects[i].inView_MAYBE = 1;
+						this->objects[i].inView = 1;
 					}
-					if ((this->objects[i].drawn_MAYBE != 0 || this->objects[i].inView_MAYBE != 0) && this->objects[i].model != NULL) {
+					if ((this->objects[i].drawn != 0 || this->objects[i].inView != 0) && this->objects[i].model != NULL) {
 						this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
 						if (this->objects[i].visibility == 1) {
 							this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);

@@ -9,8 +9,8 @@ FileManager (FileManager.hpp) declares the methods and members.
 #define PLAYERFILELOADERS_HPP
 
 #include "FileManager.hpp"
-#include "../Mission/CWeightedProgress_MAYBE.hpp" // CLayeredProgress_MAYBE
-#include "../Mission/RacePathManager.hpp" // CSkinProgress
+#include "../Mission/CPaintProgress.hpp" // CLayeredProgress
+#include "../Mission/RacePathManager.hpp" // CShadowProgress
 
 // The blocks of the first and the fourth section of an animations file
 // The steps of the read of a player, in nextCurrentCharReadSwitch.
@@ -33,7 +33,7 @@ enum eREADPLAYERPROGRESS {
 
 struct PlayerAnimsBlock {
 	BYTE pad_0x000[0xB40];
-	UINT dataOffset_MAYBE; // offset from the block, relocated to a pointer
+	UINT dataOffset;       // offset from the block, relocated to a pointer
 };
 struct PlayerAnimsTableEntry {
 	UINT offset; // 0x00, from the table, relocated to a pointer
@@ -75,13 +75,13 @@ struct LoadedCharacter {
 	DWORD                textureKeys[10];  // 0x24
 	UINT                 textureCount;     // 0x4C
 	void *               section0Copies[13];     // 0x50, copies of the first .dat section
-	CLayeredProgress_MAYBE *       models[13];       // 0x84, built from the second .dat section
+	CLayeredProgress *       models[13];             // 0x84, built from the second .dat section
 	void *               section2Copy;         // 0xB8
-	CGizaProgress_MAYBE *       section3Model;         // 0xBC
+	CGizaProgress *       section3Model;               // 0xBC
 	void *               section4Copy;         // 0xC0
-	CSkinProgress *       section5Model;         // 0xC4
+	CShadowProgress *       section5Model;       // 0xC4
 	void *               section6Copies[10];     // 0xC8
-	CLayeredProgress_MAYBE *       section7Models[10];     // 0xF0
+	CLayeredProgress *       section7Models[10];           // 0xF0
 	void *               binBuf;           // 0x118, D:\Media\Player\<name>.bin
 	void *               binEntries[0x149]; // 0x11C, relocated entries of the second .bin section
 	void *               binBlock;        // 0x640

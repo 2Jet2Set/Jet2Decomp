@@ -14,19 +14,19 @@ struct CGridCursor : CActBase {
 	BOOL             picked;    // set once the player has picked a cell
 	BOOL             active;      // 0x54, 1 when the player has a pad
 	int              target;      // 0x58, cell index of the cursor to hand over to, or -1
-	BOOL             padLent_MAYBE;
+	BOOL             padLent;
 	UINT             slot;        // 0x60, pad index
 	UINT             buttons;     // 0x64, the actions of this frame (ReadPad)
 	UINT             repeat;      // 0x68, frames to the next auto-repeat
 	Progress * marker;
-	Progress * cellHighlight;
-	Progress * groupBar;
+	Progress * characterPicture;
+	Progress * statBar;
 	Progress * pickedFrame;
 	D3DVECTOR *      cellPositions;    // a position per cell
 	D3DVECTOR *      playerPositions;    // a position per player
-	D3DVECTOR *      groupPositions;    // seven positions per player
-	float *          groupScales;    // seven values per group of cells
-	D3DVECTOR        position;    // 0x8C, g_defaultPosition_MAYBE
+	D3DVECTOR *      statPositions;     // seven positions per player
+	float *          statValues;     // seven values per group of cells
+	D3DVECTOR        position;    // 0x8C, g_spriteOrigin
 
 	CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cellIndex, BOOL active);   // 0x001196A0
 	virtual ~CGridCursor();                                       // 0x001197F0, scalar deleting destructor 0x00119EA0

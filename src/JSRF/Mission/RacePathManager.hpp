@@ -2,7 +2,7 @@
 Types of the object at 0x00066BB0:
 CSysRacePathManager (race paths and the members that run them),
 the controller rumble player CRumble, CSaveMenu, GraphicsSettings, the
-skinned-model Progress CSkinProgress, StageBin, CStageRegions (CStageRegions.hpp)
+skinned-model Progress CShadowProgress, StageBin, CStageRegions (CStageRegions.hpp)
 and CTalkRegistry.
 
 Pointers inside the
@@ -55,7 +55,7 @@ struct RacePathSource {
 // 0x14 bytes
 struct RacePath {
 	RaceSection *               sections;        // 0x00
-	UINT                            lapLength_MAYBE; // 0x04, number of sections
+	UINT                            sectionCount;    // 0x04, number of sections
 	int                             lapCounting;        // nonzero: lap counting path
 	RacePath ** prevNext;        // 0x0C
 	RacePath *  next;            // 0x10
@@ -90,7 +90,7 @@ struct CSysRacePathManager {
 	CSysRacePathManagerMember * addMember(int countLaps);
 	void RemoveMember(CSysRacePathManagerMember * member);
 	void calledDuringExec();
-	int  getLapLength_MAYBE();
+	int  getLapLength();
 	// The body is CSysPlaneRegionManager::SetMemberSegment's, folded with it
 	void SetMemberSegment(CSysRacePathManagerMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 };
@@ -125,7 +125,7 @@ struct RumbleRequest {
 // The property the rumble request sets (the device's slot 20)
 extern const IID g_rumbleProperty;
 
-extern UINT g_activeController_MAYBE;
+extern UINT g_activeController;
 
 // The rumble player at 0x00251F2C, one pattern per controller
 struct CRumble {
@@ -147,14 +147,14 @@ struct SaveMenuList {
 	DWORD id;       // 0, 1, 2
 	int   count;    // 0x04, number of items
 	int   cursor;   // 0x08
-	int   parentMenu_MAYBE; // 0x0C, the menu this one returns to, -1 for the first
+	int   parentMenu;       // 0x0C, the menu this one returns to, -1 for the first
 };
 // An item of a menu (0x20 bytes)
 struct SaveMenuItem {
 	int   index;    // 0x00
 	int   next;     // 0x04, menu to go to
 	BOOL  enabled;  // 0x08
-	DWORD slotUsed_MAYBE; // 0x0C, set for the items of menu 1
+	DWORD slotUsed;       // 0x0C, set for the items of menu 1
 	int   link[4];  // 0x10, neighbouring items of menu 0 (cursor moves)
 };
 #include "../Hud/RepeatTimer.hpp"
@@ -173,7 +173,7 @@ struct SaveFile {
 // Messages by language (char **[5])
 extern char ** ioMessages[5];
 void ShowMessage(char * msg, int timeout, DWORD flags, int controllerThatCanDismiss);
-int  getSomeUnknownAllocated_0x6Field();
+int  IsFadeOver();
 BOOL IsMessageBoxAbsent();
 extern char g_saveFileName[]; // "JSRFDATA.SAV"
 void showReconnectNMessage(UINT controllerId);
@@ -191,7 +191,7 @@ void showReconnectControllerMessage();
 struct SGraphicsSetting {
 	unsigned    countedIfZero;
 	char      * name;
-	float       unknown[3];
+	float       limits[3];
 	float       value;
 	unsigned    index;
 };
@@ -297,8 +297,8 @@ enum eGRAPHICSSETTINGTYPE {
 struct GraphicsSettings {
 	float *             settings;               // 0x00, one per eGRAPHICSSETTINGTYPE
 	UINT                settingsArrSizeInBytes; // 0x04
-	DWORD               unknown1;
-	DWORD               unknown2;
+	DWORD               unused_0x08;
+	DWORD               unused_0x0C;
 	UINT                srcArrZeroCnt;          // 0x10
 	SGraphicsSetting ** srcItemsMarked0;        // 0x14
 	UINT *              offsetsFromPrevSrcItemMarked0; // 0x18
@@ -316,55 +316,55 @@ extern SGraphicsSetting g_graphicsSettingsSource[19][5];
 
 // Vertex of the models as read (0x18 bytes) and as built (0x24 bytes, with
 // the index of the node's matrix)
-struct SkinSourceVertex {
+struct ShadowSourceVertex {
 	D3DVECTOR position;
 	D3DVECTOR normal;
 };
-struct SkinVertex {
+struct ShadowVertex {
 	D3DVECTOR position; // 0x00
 	DWORD     matrix;   // 0x0C
 	D3DVECTOR normal;   // 0x10
 	DWORD     pad_0x1C[2];
 };
 
-// The list objects of MUSASHI: a CSkinProgress without flag 2 draws through one (from slot 0x20 of the source)
+// The list objects of MUSASHI: a CShadowProgress without flag 2 draws through one (from slot 0x20 of the source)
 #include "../../MUSASHI/CMeshList.hpp"
 
 // A Progress that draws a skinned model (vtable 0x001CC12C, 0x84 bytes)
-struct CSkinProgress : Progress {
-	float shaderX_MAYBE;
-	DWORD flags_MAYBE;
-	float shaderZ_MAYBE;
-	BOOL  scaledPassNext; // which pass DrawAt draws next
+struct CShadowProgress : Progress {
+	float shadowLength;
+	DWORD unused_0x78;
+	float shadowOffset;
+	BOOL  drawPassNext;   // which pass DrawAt draws next
 
-	CSkinProgress();
-	virtual ~CSkinProgress();
+	CShadowProgress();
+	virtual ~CShadowProgress();
 	virtual void Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes);
 	virtual void DrawAt(Progress * other);
 	virtual int  Free();
 	virtual void FreeMesh(ProgressMesh * mesh);
 
 	void CreateSingleBuffer(CMGameGL * gl, ProgressNode * nodes, ProgressMesh * mesh);
-	void DrawScaledMeshes(CMGameGL * gl, Progress * other);
+	void DrawShadowVolumes(CMGameGL * gl, Progress * other);
 	void DrawMeshes(CMGameGL * gl, Progress * other);
 	void DrawSingleBuffer(CMGameGL * gl, ProgressMatrix * matrices);
 };
 
 // Shader tables of CMusashi::CreateShaders (declarations and functions)
 extern DWORD g_progressLayouts[4];
-extern DWORD g_bigLayouts[2];
-extern DWORD g_secondTextureLayouts[4];
-extern DWORD g_weightedLayouts[4];
-extern void * g_plainPrograms_MAYBE[9];
-extern void * g_bigPrograms[2][9];
-extern void * g_skinPrograms[4];
+extern DWORD g_gizaLayouts[2];
+extern DWORD g_layeredLayouts[4];
+extern DWORD g_paintLayouts[4];
+extern void * g_plainPrograms[9];
+extern void * g_gizaPrograms[2][9];
+extern void * g_shadowPrograms[4];
 extern void * g_scaledPrograms[4];
-extern void * g_progressScaledPrograms[4];
-extern void * g_weightedPrograms[4][9];
-extern void * g_secondTexturePrograms[4][9];
+extern void * g_progressOutlinePrograms[4];
+extern void * g_paintPrograms[4][9];
+extern void * g_layeredPrograms[4][9];
 extern void * g_progressPrograms[4][9];
 extern DWORD g_batchProgram[];
-extern DWORD g_listProgram_MAYBE[];
+extern DWORD g_sprayRingProgram[];
 extern BYTE g_pixelProgram0[];
 extern BYTE g_pixelProgram1[];
 extern BYTE g_pixelProgram2[];
@@ -377,7 +377,7 @@ extern BYTE g_pixelProgram8[];
 extern BYTE g_pixelProgram9[];
 extern BYTE g_pixelProgram10[];
 // Vertex shader constant of DrawSingleBuffer
-extern float g_shaderConstants_MAYBE[4];
+extern float g_skinShaderConstants[4];
 
 // Stage data //////////////////////////////////////////////////////////////////
 
@@ -417,7 +417,7 @@ struct StageObject {
 	int   model;      // 0x40, index into StageBin::models
 	int   type;       // 0x44: 0 drawn as is, 1 sorted, 2 with its matrix, 3 transparent
 	DWORD unused_0x48;
-	float modelValue_MAYBE;   // given to the model as Progress::+0x5C
+	float stage1AlphaOffset;  // given to the model as Progress::+0x5C
 };
 struct StageObjectGroup {
 	OffPtr objects; // StageObject[]
@@ -461,16 +461,16 @@ struct StageSubRegion {
 };
 // A visual region of the stage (0x154 bytes)
 struct StageVisual {
-	D3DVECTOR bounds[12];     // 0x00, tested with someVecsDirectionCheck
+	D3DVECTOR bounds[12];     // 0x00, tested with IsInVolume
 	OffPtr    subs;           // 0x90, 0x90 bytes each
 	UINT      subCount;       // 0x94
 	OffPtr    visible;        // 0x98, UINT[]: regions visible from here
 	UINT      visibleCount;   // 0x9C
 	D3DVECTOR direction;      // 0xA0
 	D3DCOLOR  colour;         // 0xAC
-	DWORD     specular1_MAYBE;
+	DWORD     shadowSpecular1;
 	D3DCOLOR  colour2;        // 0xB4
-	DWORD     specular2_MAYBE;
+	DWORD     shadowSpecular2;
 	D3DVECTOR direction2;     // 0xBC
 	D3DCOLOR  lightColour;    // 0xC8
 	D3DCOLOR  ambient;        // 0xCC
@@ -488,7 +488,7 @@ struct StageVisual {
 	UINT      colourZoneCount2;
 	OffPtr    lightZones;     // 0x108, LightZone[]
 	UINT      lightZoneCount;
-	DWORD     missionValue_MAYBE;
+	DWORD     animGroup;
 	BYTE      pad_0x114[0x40];
 };
 struct StageVisuals {
@@ -549,7 +549,7 @@ struct BinChunk {
 
 void __stdcall RelocateEntries(void * file);
 void __stdcall RelocateModels(void * table, void * models);
-BOOL someVecsDirectionCheck(D3DVECTOR * ref, D3DVECTOR * volume);
+BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __cdecl fmin(float x, float y);
@@ -591,7 +591,7 @@ struct StageBin {
 	int                   animGroup;
 	StageBinFile *    fileBuf;           // 0xC48
 
-	StageCollisions * GetCollisions();   // the body is CCarriedBall::GetSecondDWORDMember's, folded with it
+	StageCollisions * GetCollisions();   // the body is CCarriedBall::GetState's, folded with it
 	StageRails * GetRails();             // the body is CSaveData::GetSpawnPosIndex's, folded with it
 
 	StageBin(void * stgBinBuf);
@@ -621,24 +621,24 @@ struct TalkTrigger {
 	int               index;
 	int               character;   // 0x10
 	int               characterIndex;
-	BOOL              touched_MAYBE;
-	BOOL              entered_MAYBE;
-	BOOL              noEvent_MAYBE;
+	BOOL              canTalk;
+	BOOL              entered;
+	BOOL              noEvent;
 	int               characterId;    // character id to match
-	BOOL              exclusive_MAYBE;
-	BOOL              entering_MAYBE;
-	BOOL              matchId_MAYBE;
+	BOOL              talkPressed;
+	BOOL              canStart;
+	BOOL              talking;
 	TalkTrigger * next;        // 0x34
 };
 // An entry of a talk character (0x48 bytes): an actor id and its placement
 struct TalkEntry {
 	int   id;        // character id, -1 for none
-	DWORD stateArgs_MAYBE;  // the low word + 6 and the high word + 1 go to the player state
+	DWORD talkAnimations;   // the low word + 6 and the high word + 1 go to the player state
 	float matrix[16]; // 0x08
 };
 // A talk character of the mission data (0x170 bytes)
 struct TalkCharacter {
-	BOOL  boundsOnly_MAYBE;
+	BOOL  boundsOnly;
 	int   event;        // -1: no event
 	BYTE  matrix[0x40];
 	D3DVECTOR bounds[12];  // 0x48

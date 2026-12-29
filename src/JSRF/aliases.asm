@@ -17,8 +17,8 @@ EXTERNDEF ?SetState@CRoboyMenuFull@@QAEXK@Z:NEAR
 EXTERNDEF ?Get@Language@@QAE?AW4eLANGUAGE@@XZ:NEAR
 EXTERNDEF ?setColour@CLightingAction@@QAEXK@Z:NEAR
 EXTERNDEF ?AddCarToGroup@CStageObjectManager@@QAEHW4eACTID@@IIMM@Z:NEAR
-EXTERNDEF ?GetFirstDWORDMember@CCarriedBall@@QAEKXZ:NEAR
-EXTERNDEF ?GetSecondDWORDMember@CCarriedBall@@QAEKXZ:NEAR
+EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
+EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
 EXTERNDEF ?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z:NEAR
 EXTERNDEF ?_CallMemberFunction0@@YGXPAX0@Z:NEAR
@@ -56,16 +56,16 @@ ALIAS <?SetState@CGridCursor@@QAEXI@Z> = <?setColour@CLightingAction@@QAEXK@Z>
 ALIAS <?AddCarToGroup@MissionManagerChildEB@@QAEXW4eACTID@@KKKK@Z> = <?AddCarToGroup@CStageObjectManager@@QAEHW4eACTID@@IIMM@Z>
 ; Layout: stand-in (assign named on the constructor from a C string, for a string type of our own)
 ALIAS <?assign@string@std@@QAEPAU12@PBD@Z> = <??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z>
-ALIAS <?GetCharacters@CTalkRegistry@@QAEPAUTalkCharacterNode@@XZ> = <?GetFirstDWORDMember@CCarriedBall@@QAEKXZ>
-ALIAS <?GetId_MAYBE@Language@@QAEIXZ> = <?GetFirstDWORDMember@CCarriedBall@@QAEKXZ>
-ALIAS <?GetCollisions@StageBin@@QAEPAUStageCollisions@@XZ> = <?GetSecondDWORDMember@CCarriedBall@@QAEKXZ>
+ALIAS <?GetCharacters@CTalkRegistry@@QAEPAUTalkCharacterNode@@XZ> = <?IsActive@CCarriedBall@@QAEKXZ>
+ALIAS <?GetId@Language@@QAEIXZ> = <?IsActive@CCarriedBall@@QAEKXZ>
+ALIAS <?GetCollisions@StageBin@@QAEPAUStageCollisions@@XZ> = <?GetState@CCarriedBall@@QAEKXZ>
 ALIAS <?GetRails@StageBin@@QAEPAUStageRails@@XZ> = <?GetSpawnPosIndex@CSaveData@@QAEKXZ>
-ALIAS <?Exec1_MAYBE@MissionPlayerState@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?DrawDebugExtras_MAYBE@@YAXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?Exec1@MissionPlayerState@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?DrawDebugExtras@@YAXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?ClearDefaultViewport@CMGameGL@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?StageObjectManagerCreated_MAYBE@@YAXPAUCStageObjectManager@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?MakeStageLight_MAYBE@@YAXIPAU_D3DVECTOR@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?AnimateIdle_MAYBE@CPathEnemy@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?StageObjectManagerCreated@@YAXPAUCStageObjectManager@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?MakeUnusedObject@@YAXIPAU_D3DVECTOR@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?PostAnimation@CPathEnemy@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?InitDrawPart2@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
 ALIAS <?InitDrawPart4@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
 ALIAS <?InitDrawPart5@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
@@ -86,12 +86,12 @@ ALIAS <?QueryInterface@CMemoryStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInt
 ALIAS <?QueryInterface@CStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
 ALIAS <?QueryInterface@CThreadFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
 ALIAS <?QueryInterface@CManagerFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?IsSphereInView_MAYBE@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@CMeshList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
+ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@CMeshList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
 ; Layout: stand-in (stdcall names of three and four arguments on the body of two; one body cannot return for all three)
 ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?_CallMemberFunction0@@YGXPAX00H@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
-ALIAS <?CanStand_MAYBE@CPathEnemy@@QAEHXZ> = <?methodReturn0@CPlayer@@QAEHXZ>
-ALIAS <?IsInRange_MAYBE@CFlock@@QAEHM@Z> = <?methodReturnTrue@FileManager@@QAEHI@Z>
+ALIAS <?MustStayDown@CPathEnemy@@QAEHXZ> = <?methodReturn0@CPlayer@@QAEHXZ>
+ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?methodReturnTrue@FileManager@@QAEHI@Z>
 ; Layout: stand-in (one function declared with two signatures)
 ALIAS <?resetDiffuseVertexData@CMGameGL@@QAEJPAUMGLCLASS@@@Z> = <?resetDiffuseVertexData@CMGameGL@@QAGJXZ>
 ALIAS <_NoOp> = <?Exec0Default@CActBase@@UAEXXZ>

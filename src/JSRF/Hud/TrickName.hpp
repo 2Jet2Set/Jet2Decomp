@@ -16,14 +16,14 @@ extern char ** grindTrickNames[5];
 extern char ** invertTrickNames[5];
 
 // Where the text of the window of each row sits (x, y)
-extern float g_textRowPositions_MAYBE[][2];
+extern float g_textRowPositions[][2];
 
 struct CTrickName : CActBase {
 	int     trick;          // 0x44, the parent's word at 0x16DC (the index of the trick)
-	DWORD   spare1_MAYBE;
+	DWORD   unused_0x48;
 	int     kind;           // 0x4C, the parent's word at 0x16E0: 3 invert, negative air, else the grind group
-	DWORD   spare2_MAYBE;
-	int     row;            // 0x54, constructor argument 4, the row of g_textRowPositions_MAYBE
+	DWORD   unused_0x50;
+	int     row;            // 0x54, constructor argument 4, the row of g_textRowPositions
 	UINT    state;          // 0x58
 	UINT    counter;        // 0x5C
 	float   alpha;          // 0x60

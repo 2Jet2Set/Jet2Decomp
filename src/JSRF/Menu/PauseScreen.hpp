@@ -37,7 +37,7 @@ extern PauseItem g_menuItemTemplate[24];
 extern char * g_retryPrompts[];
 
 extern ePLAYERCHARID someCharIdArray[24];
-extern ePLAYERCHARID someCharIdMapping[24];
+extern ePLAYERCHARID g_playerCharIds[24];
 
 #include "../Mission/MissionStats.hpp"
 void FillPauseSummary(struct MissionStats * out);
@@ -47,9 +47,9 @@ void PauseThirdADXTrack(int paused);
 void showReconnectNAndStartMessage1(UINT controllerId);
 
 // Children (constructors thiscall)
-#include "../Hud/CSoulCounters.hpp"
-#include "../Hud/CStageCounters.hpp"
-#include "CPinPanel.hpp"
+#include "../Hud/CCityPausePanel.hpp"
+#include "../Hud/CMissionPausePanel.hpp"
+#include "CCityMap.hpp"
 #include "CPauseMap.hpp"
 #include "CCharacterPortraits.hpp"
 #include "../Hud/CScrollingText.hpp"

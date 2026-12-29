@@ -17,12 +17,12 @@ extern D3DRECT g_graffitiViewport;
 CGraffitiCamera::CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->SetFarViewCamera();
-	this->farEye_MAYBE.x = 0.0f;
-	this->farEye_MAYBE.y = 0.0f;
-	this->farEye_MAYBE.z = 3001.0f;
-	this->farTarget_MAYBE.x = 0.0f;
-	this->farTarget_MAYBE.y = 0.0f;
-	this->farTarget_MAYBE.z = 3000.0f;
+	this->farEye.x = 0.0f;
+	this->farEye.y = 0.0f;
+	this->farEye.z = 3001.0f;
+	this->farTarget.x = 0.0f;
+	this->farTarget.y = 0.0f;
+	this->farTarget.z = 3000.0f;
 }
 
 // Address: 0x00120170
@@ -45,8 +45,8 @@ void CGraffitiCamera::DrawListDefault(unsigned phase) {
 	LightSettings light;
 	g_lightStack.CopyDefaultPart(&light);
 	light.fogEnable = FALSE;
-	light.diffuseVertexData2 = 0xFFFFFF;
-	light.diffuseVertexData1 = 0xFFFFFF;
+	light.shadowColour2 = 0xFFFFFF;
+	light.shadowColour1 = 0xFFFFFF;
 	if (menu->state == 4 || menu->state == 8) {
 		light.lightColour = 0xFFFFFF;
 		light.lightDirection1.x = 0.0f;

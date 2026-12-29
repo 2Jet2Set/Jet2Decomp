@@ -94,7 +94,7 @@ struct CPlayerMarker : CActBase {
 	int                      boxTouched;     // set while something touches a box
 	UINT                     playersFound;     // players found
 	D3DVECTOR                markPosition;
-	UINT                     markTexture;     // texture key made by CTextureSlots::CreateDepthBufferKey_MAYBE
+	UINT                     markTexture;     // texture key made by CTextureSlots::CreateRenderTargetKey
 	int                      hasMark;     // the record's flag for the mark
 	D3DVECTOR                cameraAt;
 

@@ -3,14 +3,14 @@ Declarations for the object at 0x0010A390 (see CScoreCounter.cpp): the action
 CScoreCounter (vtable 0x001D20A0, 16 slots), the counter of a seven-digit number (the
 score of the window of the mission manager) that rolls to a new value digit by digit.
 
-The shared quad and glyph types come from CSlotGlyphs_MAYBE.hpp.
+The shared quad and glyph types come from CRacePlace.hpp.
 */
 
 #ifndef CSCORECOUNTER_HPP
 #define CSCORECOUNTER_HPP
 
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the window), Progress, MenuVertex
-#include "CSlotGlyphs_MAYBE.hpp"   // quad objects and glyph tables
+#include "CRacePlace.hpp"   // quad objects and glyph tables
 #include "CTextBox.hpp"   // rint, WriteDigits
 
 extern BOOL g_alphaBlendEnabled;
@@ -28,7 +28,7 @@ struct CScoreCounter : CActBase {
 	BYTE            pad_0x84[0xA0 - 0x84];
 	int             shown;           // 0xA0, the number the digits show
 	int             value;           // 0xA4, owner's GetPlayerWord(6)
-	MenuVertex  frame[4];        // 0xA8, the label
+	MenuVertex  label[4];        // 0xA8, the label
 	MenuVertex  vertices[4];     // 0x108, one glyph
 	int             texIndex;        // 0x168, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            state;           // 0x16C, 0 starts, 1 waits for a new number, 3 rolls

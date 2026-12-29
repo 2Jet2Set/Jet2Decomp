@@ -2,8 +2,8 @@
 Object 0x000E7670-0x000E7EB6: the mission object CNoiseTank (vtable
 0x001CEDF0, second vtable 0x001CEDE8 at 0x44, 0x104 bytes), a member of the
 group that the factory 0x000E7D70 makes for a mission object, and the machine
-of the group (CMemberDrawer, vtable 0x001CEE30). It derives from CActBase and
-from the path node CPathNode, like CSearchLight (CSearchLight), and
+of the group (CNoiseTankDrawer, vtable 0x001CEE30). It derives from CActBase and
+from the path node CMissionMember, like CSearchLight (CSearchLight), and
 overrides only the slots below.
 */
 
@@ -12,32 +12,32 @@ overrides only the slots below.
 
 // The sphere that the members register for their collisions: two parts
 // Address: 0x00218E70
-static ColliderSpherePart g_objectiveSphereParts[2] = {
+static ColliderSpherePart g_noiseTankSphereParts[2] = {
 	{ { 0.0f, 14.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xF },
 	{ { 0.0f, 4.0f, 0.0f, 4.0f }, { 0.0f, 0.0f, 0.0f }, 1, 0xF }
 };
 // Address: 0x00218EB8
-static ColliderSphere g_objectiveSphere = { g_objectiveSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
+static ColliderSphere g_noiseTankSphere = { g_noiseTankSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
 // Address: 0x000E7A60
 // Status: matching
-CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, ObjectiveMember * record, UINT index)
+CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseTankRecord * record, UINT index)
 	: CActBase(lpParent, ActID, Flags) {
 	this->position = record->position;
 	this->angles = record->angles;
 	this->flags = 0x100;
 	this->state = 0;
 	this->index = index;
-	ObjectiveFile * file = (ObjectiveFile *)FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0);
+	NoiseTankFile * file = (NoiseTankFile *)FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0);
 	this->model = (EnemyModel *)file->models[0];
-	this->sphere = this->model->secondMesh->sphere;
+	this->sphere = this->model->wholeMesh->sphere;
 	if (!(record->flags & 1)) {
 		this->animation = file->animations[0];
 	} else {
 		this->animation = file->animations[1];
 	}
 	this->frame = g_fRng.get() * ((float)this->animation->frames - 1.0f);
-	this->body.collider = g_collisionManager.createColliderSphere(&g_objectiveSphere);
+	this->body.collider = g_collisionManager.createColliderSphere(&g_noiseTankSphere);
 	this->body.mask1 = 2;
 	this->body.mask2 = 1;
 	this->body.results = NULL;
@@ -46,25 +46,25 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Object
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
-	g_collisionManager.setupSphereCollider(this->body.collider, &g_objectiveSphere);
+	g_collisionManager.setupSphereCollider(this->body.collider, &g_noiseTankSphere);
 	PopMatrix();
 	this->pointId = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	if (this->pointId != -1) {
 		g_pointRegistry.SetPointEnabled(this->pointId, FALSE);
 	}
-	this->releasePoint_MAYBE = 0;
+	this->releasePoint = 0;
 	EnemyFile * second = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (second != NULL && record->flags == 0) {
-		this->extraModel_MAYBE = second->models[0];
+		this->shadowModel = second->models[0];
 	} else {
-		this->extraModel_MAYBE = NULL;
+		this->shadowModel = NULL;
 	}
 	this->light = g_lightStack.LightValue(&this->position, -1);
 }
 
 // Address: 0x000E7670
 // Status: matching
-// The sound for an event of the owner (the callback that MakeObjectiveGroup stores
+// The sound for an event of the owner (the callback that MakeNoiseTank stores
 // in it).
 int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position) {
 	int sound = g_missionGeometry->GetSoundGroup(0xF);
@@ -102,7 +102,7 @@ CNoiseTank::~CNoiseTank() {
 // Address: 0x000E7770
 // Status: matching
 void CNoiseTank::Exec0Default() {
-	(this->*g_objectiveTargetStates[this->state])();
+	(this->*g_noiseTankStates[this->state])();
 }
 
 // Address: 0x000E7790
@@ -110,12 +110,12 @@ void CNoiseTank::Exec0Default() {
 // Draws the member: places the model, fades it with the distance and animates it.
 void CNoiseTank::DrawMember() {
 	SetTranslateTransformedCoord(&this->position.x);
-	if (this->releasePoint_MAYBE != 0) {
+	if (this->releasePoint != 0) {
 		g_missionGeometry->ReleasePoint(&this->pointId);
-		this->releasePoint_MAYBE = 0;
+		this->releasePoint = 0;
 	}
 	g_missionGeometry->UpdatePointSprite(this->pointId);
-	TransformVertex(&this->sphere.x, &this->model->secondMesh->sphere.x);
+	TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 	int fade = g_missionGeometry->GetVisibility(this->model, &this->sphere, 100.0f, 300.0f, 500.0f);
 	if (fade == 0) {
 		return;
@@ -139,8 +139,8 @@ void CNoiseTank::DrawMember() {
 // Address: 0x000E7890
 // Status: matching
 // State 0: waits until the player is near.
-void CNoiseTank::State0() {
-	if (!g_missionGeometry->IsSphereInView_MAYBE(&this->sphere, 500.0f)) {
+void CNoiseTank::WaitForPlayer() {
+	if (!g_missionGeometry->IsSphereInView(&this->sphere, 500.0f)) {
 		this->flags &= ~0x100;
 		if (this->pointId != -1) {
 			g_pointRegistry.SetPointEnabled(this->pointId, TRUE);
@@ -153,10 +153,10 @@ void CNoiseTank::State0() {
 // Status: matching
 // State 2, entered when the sphere was touched: takes the member off the path, records the
 // objective and shows the effect; it sets the state 3 itself.
-void CNoiseTank::State2() {
+void CNoiseTank::Vanish() {
 	this->state = 3;
 	this->counter = 0;
-	this->RemoveFromPath();
+	this->RemoveFromOwner();
 	g_SaveData.SetMiscObjective(this->index);
 	PushMatrix();
 	SetTranslateTransformedCoord(&this->position.x);
@@ -177,7 +177,7 @@ void CNoiseTank::State2() {
 // Address: 0x000E79C0
 // Status: matching
 // State 3: goes on to the state 4, which deletes the member.
-void CNoiseTank::State3() {
+void CNoiseTank::WaitToDelete() {
 	this->state = 4;
 }
 
@@ -195,13 +195,13 @@ void CNoiseTank::DeleteMember() {
 // Status: matching
 // Draw hook for the passes 7 and 8: the sort key of the owner, and the
 // members of the path.
-void CMemberDrawer::Draw(unsigned phase) {
+void CNoiseTankDrawer::Draw(unsigned phase) {
 	switch (phase) {
 	case 7:
 		this->owner->m_fZ = 20.0f;
 		break;
 	case 8: {
-		CPathNode * first = this->owner->first;
+		CMissionMember * first = this->owner->first;
 		if (first != NULL) {
 			CNoiseTank * member = (CNoiseTank *)first;
 			while (member != NULL) {
@@ -227,7 +227,7 @@ void CMemberDrawer::Draw(unsigned phase) {
 // Status: matching
 // Symbol: _$E1
 // Address: 0x002584A0
-NoiseTankState g_objectiveTargetStates[] = {
-	&CNoiseTank::State0, &CNoiseTank::LoopIdle, &CNoiseTank::State2,
-	&CNoiseTank::State3, &CNoiseTank::DeleteMember,
+NoiseTankState g_noiseTankStates[] = {
+	&CNoiseTank::WaitForPlayer, &CNoiseTank::LoopIdle, &CNoiseTank::Vanish,
+	&CNoiseTank::WaitToDelete, &CNoiseTank::DeleteMember,
 };

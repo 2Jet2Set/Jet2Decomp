@@ -13,20 +13,20 @@ and 35.
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CPlacedKigurumi : CPlacedEnemy {
-	int hidden_MAYBE;   // 0x200, 3 from the start; 0 once it has been hit
+	int armour;         // 0x200, 3 from the start; 0 once it has been hit
 
 	// The constructor is expanded in the factory (it only stores the vtables)
-	CPlacedKigurumi(CFlock * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
+	CPlacedKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
 		: CPlacedEnemy(lpParent, ActID, Flags, record) {
 	}
-	virtual void State0();   // 0x000E2BF0
-	virtual void BounceOffStage();   // 0x000E2D60
+	virtual void PlaceAtStart(); // 0x000E2BF0
+	virtual void HandleContacts();   // 0x000E2D60
 };
 
 // The sound for an event of the owner (stored in it by the factory)
 int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position);
 
 // Makes the objects of a mission object
-void __cdecl MakePlacedKigurumi(CFlock * owner, PlacedEnemyRecords * record);
+void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * record);
 
 #endif

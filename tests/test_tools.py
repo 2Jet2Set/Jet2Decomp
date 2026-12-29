@@ -121,6 +121,19 @@ def test_no_dates_in_source():
     assert not found, found[:10]
 
 
+def test_no_guessed_names():
+    """A name in the source is settled: none carries the mark of a guess."""
+    guess = re.compile(r'_' + 'MAYBE', re.I)
+    found = []
+    for p in sorted((ROOT / 'src').rglob('*')):
+        if guess.search(p.name):
+            found.append(p.name)
+        if p.suffix.lower() in ('.cpp', '.c', '.h', '.hpp', '.inc', '.asm'):
+            text = p.read_text(encoding='utf-8', errors='replace')
+            found += [f'{p.name}:{i}' for i, l in enumerate(text.splitlines(), 1) if guess.search(l)]
+    assert not found, found[:10]
+
+
 def main():
     for name, fn in sorted(globals().items()):
         if name.startswith('test_'):

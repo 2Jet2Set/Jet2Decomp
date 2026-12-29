@@ -18,10 +18,10 @@ extern const IID g_iidSoundDirectSound;
 
 #include <xtl.h>
 
-	extern "C" void initAdxDevices(UINT * settings_MAYBE);
-extern "C" void ADXXB_SetupSound(void * directSound_MAYBE);
-extern "C" void ADXM_SetupThrd_MAYBE(int priority_MAYBE);
-extern "C" void AdxxbSetupThrd();
+	extern "C" void ADXXB_SetupDvdFs(UINT * sprmd);
+extern "C" void ADXXB_SetupSound(void * ds);
+extern "C" void ADXM_SetupThrd(int tprm);
+extern "C" void ADXT_Init();
 
 HRESULT StartADX();
 void PlaySong(int id, int fadeIn, int fadeOut);

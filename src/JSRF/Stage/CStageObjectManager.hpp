@@ -19,8 +19,8 @@ spawn records, and the constructors of classes that are not recovered yet
 #include "../../MUSASHI/MMatrix.hpp"
 
 // Empty in this build, folded into the empty body at 0x00011C90
-void StageObjectManagerCreated_MAYBE(CStageObjectManager * manager);
-void MakeStageLight_MAYBE(UINT id, D3DVECTOR * position);
+void StageObjectManagerCreated(CStageObjectManager * manager);
+void MakeUnusedObject(UINT id, D3DVECTOR * position);
 
 // Unnamed functions that MakeObjectsOfKind calls for some kinds (cdecl)
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);

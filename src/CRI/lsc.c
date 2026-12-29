@@ -93,9 +93,9 @@ Sint32 LSC_EntryFileRange(LSC *lsc, const char *fname, Sint32 a, Sint32 b, Sint3
 	ent = &lsc->ent[lsc->appendIdx];
 	ent->stmId = n;
 	strncpy(ent->name, fname, 0x28);
-	ent->rangeOfst_MAYBE = b;
-	ent->rangeSct_MAYBE = c;
-	ent->openMode_MAYBE = a;
+	ent->ofst = b;
+	ent->nsct = c;
+	ent->dir = a;
 	ent->stmStat = 0;
 	ent->rdSct = 0;
 	lsc->nstm++;
@@ -125,7 +125,7 @@ void LSC_Stop(LSC *lsc)
 	lsc->appendIdx = 0;
 	lsc->curIdx = 0;
 	lsc->nstm = 0;
-	lsc->lpCnt_MAYBE = 0;
+	lsc->unused_0x34 = 0;
 	lsc->stat = 0;
 }
 

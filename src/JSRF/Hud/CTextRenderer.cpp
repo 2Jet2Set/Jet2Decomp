@@ -51,8 +51,8 @@ CTextRenderer::CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 			this->buffers[1][sheet].texture[page] = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT, font->firstFile + page, 0, 0));
 		}
 	}
-	this->queuedCount_MAYBE[0] = 0;
-	this->queuedCount_MAYBE[1] = 0;
+	this->unused_0x4B0E8[0] = 0;
+	this->unused_0x4B0E8[1] = 0;
 }
 
 // Address: 0x0003CA00
@@ -431,7 +431,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 				}
 			}
 		}
-		this->queuedCount_MAYBE[this->strIndex] = 0;
+		this->unused_0x4B0E8[this->strIndex] = 0;
 		if (g_alphaBlendEnabled != alphaBlend) {
 			g_alphaBlendEnabled = alphaBlend;
 			g_pMGameGLInterface->setAlphaBlendEnabled(alphaBlend);

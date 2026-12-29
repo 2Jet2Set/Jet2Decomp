@@ -1,13 +1,13 @@
 /* JSRF Decompilation: JSRF/Actor/CFireKaijin.hpp
 Declarations for the object at 0x000D7CF0 (see CFireKaijin.cpp): the state
 machine CFireKaijin (vtable 0x001CE63C, 0x1D0 bytes) of a mission object that
-follows a list of points, derived from the abstract base CMissionComponent_MAYBE.
+follows a list of points, derived from the abstract base CMissionComponent.
 */
 
 #ifndef CFIREKAIJIN_HPP
 #define CFIREKAIJIN_HPP
 
-#include "CRouteWalker.hpp" // CMissionComponent_MAYBE, CFlock, CollisionQuery
+#include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CollisionQuery
 #include "CPathEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddManagerPoint
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Effect/CTrailEffect.hpp" // CTrailEffect
@@ -39,8 +39,8 @@ struct RouteFile {
 struct CFireKaijin;
 typedef void (CFireKaijin::*RouteState)();
 
-struct CFireKaijin : CMissionComponent_MAYBE {
-	CFlock *      owner;       // 0x04
+struct CFireKaijin : CMissionComponent {
+	CMissionObject *      owner; // 0x04
 	int                 state;       // 0x08
 	BYTE                pad_0x0C[4];
 	int                 counter;     // 0x10
@@ -64,11 +64,11 @@ struct CFireKaijin : CMissionComponent_MAYBE {
 	UINT                frames;      // 0x8C
 	float               fadeAlpha;    // 0x90
 	float               fadeLevel;    // 0x94
-	int                 trailAction;    // 0x98, -1 for none
+	int                 flameAction;    // 0x98, -1 for none
 	int                 effectHandle;    // 0x9C
-	int                 trailOn;    // 0xA0
+	int                 flameOn;    // 0xA0
 	EnemyModel * * models;    // 0xA4
-	EnemyModel * overlay;     // 0xA8, NULL for none
+	EnemyModel * shadowModel; // 0xA8, NULL for none
 	int                 index;       // 0xAC, the model that the file's animations use
 	AnimationTable *      file;        // 0xB0
 	Motion *             animation;   // 0xB4
@@ -93,34 +93,34 @@ struct CFireKaijin : CMissionComponent_MAYBE {
 	CollisionQuery      around;      // 0x140
 	ColliderSphereQuery sphereQuery; // 0x184, the collider is at 0x18C
 	BYTE                pad_0x1A8[0x0C];
-	float               sphereRadius_MAYBE;   // 0x1B4
+	float               sphereRadius;         // 0x1B4
 	int                 tag;         // 0x1B8, -1 for none
-	float               tagGlowFrom_MAYBE;   // 0x1BC
-	float               tagGlowTo_MAYBE;   // 0x1C0
+	float               tagFraction;         // 0x1BC
+	float               tagOffset;         // 0x1C0
 	int                 point;       // 0x1C4
 	int                 pointHeld;   // 0x1C8
 	int                 handle;      // 0x1CC, the sound that RunCallback started, -1 for none
 
-	CFireKaijin(CFlock * owner);                  // 0x000D8A40
+	CFireKaijin(CMissionObject * owner);          // 0x000D8A40
 	virtual ~CFireKaijin();                             // 0x000D8CA0, scalar deleting destructor 0x000D9410
 	virtual void Update();                             // 0x000D8D80
-	virtual void LateUpdate_MAYBE();                             // 0x000D8E90
+	virtual void LateUpdate();                                   // 0x000D8E90
 	virtual void Draw(unsigned phase);             // 0x000D7EC0
-	virtual void DrawEvent_MAYBE(unsigned phase);             // 0x000D8130
+	virtual void DrawFreezeCam(unsigned phase);               // 0x000D8130
 
 	// States, by number in g_fireKaijinStates
-	void State0();
-	void State1();
-	void State2();
-	void State3();
-	void State4();
-	void State5();
-	void State6();
-	void State7();
-	void State8();
-	void State9();
-	void State10();
-	void State11();
+	void PlaceAtStart();
+	void WalkToStop();
+	void AimFlame();
+	void SprayFlame();
+	void LowerFlame();
+	void RecoverB();
+	void RecoverA();
+	void KnockedDownA();
+	void WaitKnockedDownA();
+	void KnockedDownB();
+	void WaitKnockedDownB();
+	void FadeOut();
 
 	// Not virtual
 	void ChooseNextPoint();
@@ -135,25 +135,25 @@ struct CFireKaijin : CMissionComponent_MAYBE {
 
 	// Animation states, by number in g_fireKaijinAnimationStates
 	void SetTurnOverlay();
-	void AnimState0();
-	void AnimState1();
-	void AnimState2();
-	void AnimState3();
-	void AnimState4();
-	void AnimState5();
-	void AnimState6();
-	void AnimState7();
-	void AnimState8();
-	void AnimState9();
-	void AnimState10();
-	void AnimState11();
-	void AnimState12();
+	void PlayStand();
+	void PlayWalk();
+	void PlayRaise();
+	void PlaySpray();
+	void PlayLower();
+	void PlayRecoverB();
+	void PlayRecoverA();
+	void PlayKnockedDownA();
+	void PlayLyingA();
+	void PlayKnockedDownB();
+	void PlayLyingB();
+	void PlayCounterpart();
+	void HoldLastFrame();
 };
 
 // The sound for an event of the owner (stored in it by the factory)
 int __cdecl PlayFireKaijinSound(int event, D3DVECTOR * soundPosition);
 
 // Makes the machine of a mission object
-void __cdecl MakeFireKaijin(CFlock * owner, MissionRecord * record);
+void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record);
 
 #endif

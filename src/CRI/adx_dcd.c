@@ -111,14 +111,14 @@ Sint32 ADX_DecodeInfoExADPCM2(Uint8 *buf, Sint32 siz, Sint16 *lpflg)
 
 // Address: 0x0013F6E0
 // Status: matching
-// Reads the fields of an ADX header that the AHX/ADPCM2 decoder needs: a count from offset
-// 0x14 (header must announce at least 0x2c), the version word at 0x16 (must be 1), a short
+// Reads the fields of an ADX header that the AHX/ADPCM2 decoder needs: the samples ahead of the loop from offset
+// 0x14 (header must announce at least 0x2c), the loop count at 0x16 (must be 1), a short
 // at 0x1a and four signed 32 bit values at 0x1c, 0x20, 0x24 and 0x28. Returns -1 (too short),
-// -2 (not ADX or wrong version) or 0.
-Sint32 ADX_DecodeInfoExLoop_MAYBE(Uint8 *buf, Sint32 siz, Sint32 *count, Sint16 *version, Sint16 *w1a, Sint32 *v1c,
-                    Sint32 *v20, Sint32 *v24, Sint32 *v28)
+// -2 (not ADX or another loop count) or 0.
+Sint32 ADX_DecodeInfoExLoop(Uint8 *buf, Sint32 siz, Sint32 *lpinsnsmpl, Sint16 *numloop, Sint16 *lptype, Sint32 *lpstartpos,
+                    Sint32 *lpstartofst, Sint32 *lpendpos, Sint32 *lpendofst)
 {
-	*version = 0;
+	*numloop = 0;
 	if (siz < 0x30)
 		return -1;
 	if (CRI_BE16S(buf) != 0x8000)
@@ -130,22 +130,22 @@ Sint32 ADX_DecodeInfoExLoop_MAYBE(Uint8 *buf, Sint32 siz, Sint32 *count, Sint16 
 	}
 	{
 		Uint16 v = *(Uint16 *)(buf + 0x14);
-		*count = (v >> 8) | (Sint16)(v << 8);
+		*lpinsnsmpl = (v >> 8) | (Sint16)(v << 8);
 	}
 	{
 		Uint16 v = *(Uint16 *)(buf + 0x16);
-		*version = (Sint16)((v >> 8) | (v << 8));
+		*numloop = (Sint16)((v >> 8) | (v << 8));
 	}
-	if (*version != 1)
+	if (*numloop != 1)
 		return -2;
 	{
 		Uint16 v = *(Uint16 *)(buf + 0x1a);
-		*w1a = (Sint16)((v >> 8) | (v << 8));
+		*lptype = (Sint16)((v >> 8) | (v << 8));
 	}
-	*v1c = SWAP32(*(Sint32 *)(buf + 0x1c));
-	*v20 = SWAP32(*(Sint32 *)(buf + 0x20));
-	*v24 = SWAP32(*(Sint32 *)(buf + 0x24));
-	*v28 = SWAP32(*(Sint32 *)(buf + 0x28));
+	*lpstartpos = SWAP32(*(Sint32 *)(buf + 0x1c));
+	*lpstartofst = SWAP32(*(Sint32 *)(buf + 0x20));
+	*lpendpos = SWAP32(*(Sint32 *)(buf + 0x24));
+	*lpendofst = SWAP32(*(Sint32 *)(buf + 0x28));
 	return 0;
 }
 
@@ -177,4 +177,4 @@ Sint32 ADX_CalcHdrInfoLen(Sint32 a, Sint32 b, Sint32 c, Sint32 d)
 Sint32 adx_decode_output_mono_flag = 0;
 
 // Address: 0x002615B4
-Sint32 adx_dcd_unread_MAYBE = 0;
+Sint32 adxsmp_init_cnt = 0;

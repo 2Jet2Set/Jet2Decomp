@@ -10,11 +10,11 @@ effects and two looping animations.
 
 // The place that DrawListDefault moves to and the places of the effects
 // Address: 0x0021A9A4
-static D3DVECTOR g_glowPropModelOffset = { 0.0f, 297.5703125f, -5.668f };
+static D3DVECTOR g_towerModelOffset = { 0.0f, 297.5703125f, -5.668f };
 // Address: 0x0021A9B0
-static D3DVECTOR g_glowPropFarPoint = { 0.0f, 236.0f, -320.0f };
+static D3DVECTOR g_towerFarPoint = { 0.0f, 236.0f, -320.0f };
 // Address: 0x0021A9BC
-static D3DVECTOR g_glowPropNearPoint = { 0.0f, 236.0f, -30.0f };
+static D3DVECTOR g_towerNearPoint = { 0.0f, 236.0f, -30.0f };
 
 // Address: 0x000F08E0
 // Status: matching
@@ -28,18 +28,18 @@ CTower::CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecor
 	this->frames[1] = 0.0f;
 	this->frames[0] = 0.0f;
 	EnemyModel * model = this->models[3];
-	model->tagGlowFrom_MAYBE = 300.0f;
-	model->tagGlowTo_MAYBE = 1.0f;
+	model->tagFraction = 300.0f;
+	model->tagOffset = 1.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		D3DVECTOR vertex;
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
 		PushMatrix();
-		TransformVertex(&vertex.x, &g_glowPropFarPoint.x);
+		TransformVertex(&vertex.x, &g_towerFarPoint.x);
 		this->effects[0] = effects->CreateEffect(0x80, &vertex, NULL);
 		PopMatrix();
-		TransformVertex(&vertex.x, &g_glowPropNearPoint.x);
+		TransformVertex(&vertex.x, &g_towerNearPoint.x);
 		this->effects[1] = effects->CreateEffect(0x81, &vertex, NULL);
 		PopMatrix();
 	}
@@ -74,7 +74,7 @@ void CTower::DrawListDefault(unsigned phase) {
 		RotateCoord(&this->angles.x, 0);
 		this->models[0]->stage1AlphaOffset = this->light;
 		this->models[0]->Draw(this->animations->entries[0], this->frames[0]);
-		SetTranslateTransformedCoord(&g_glowPropModelOffset.x);
+		SetTranslateTransformedCoord(&g_towerModelOffset.x);
 		this->models[1]->stage1AlphaOffset = this->light;
 		this->models[1]->Draw(this->animations->entries[1], this->frames[1]);
 		this->models[2]->stage1AlphaOffset = this->light;

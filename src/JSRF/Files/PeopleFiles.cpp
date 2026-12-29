@@ -56,20 +56,20 @@ void FileManager::RelocatePeopleBin(FileSection * file) {
 			e++;
 			switch (i) {
 			case 2:
-				rec->extraCount_MAYBE = section->count;
-				if (rec->extraCount_MAYBE > 0) {
-					rec->extras_MAYBE = (void **)operator new(rec->extraCount_MAYBE * 4);
-					for (UINT j = 0; j < rec->extraCount_MAYBE; j++) {
+				rec->collisionCount = section->count;
+				if (rec->collisionCount > 0) {
+					rec->collisions = (void **)operator new(rec->collisionCount * 4);
+					for (UINT j = 0; j < rec->collisionCount; j++) {
 						if (e->size > 0) {
-							rec->extras_MAYBE[j] = (BYTE *)section + e->offset;
-							RelocateEntries(rec->extras_MAYBE[j]);
+							rec->collisions[j] = (BYTE *)section + e->offset;
+							RelocateEntries(rec->collisions[j]);
 						} else {
-							rec->extras_MAYBE[j] = NULL;
+							rec->collisions[j] = NULL;
 						}
 						e = (FileSectionEntry *)((BYTE *)section + e->next);
 					}
 				} else {
-					rec->extras_MAYBE = NULL;
+					rec->collisions = NULL;
 				}
 				break;
 			case 1:
@@ -275,8 +275,8 @@ void FileManager::freePeople(UINT id) {
 	rec->present = FALSE;
 	ReleaseWavInfo(eSFXFILE_SE_PPLE);
 	for (UINT i = 0; i < 0x12; i++) {
-		operator delete(rec->extras_MAYBE);
-		rec->extras_MAYBE = NULL;
+		operator delete(rec->collisions);
+		rec->collisions = NULL;
 	}
 	for (UINT i = 0; i < 0x28; i++) {
 		operator delete(rec->animations);

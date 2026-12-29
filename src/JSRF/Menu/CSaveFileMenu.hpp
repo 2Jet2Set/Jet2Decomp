@@ -24,7 +24,7 @@ struct CSaveFileMenu : CActBase {
 	float            step;         // 0xA4, direction of blend
 	float            pulse;        // 0xA8, counts down from 0.5 and grows the selected item
 	UINT             state;        // 0xAC, 0 and 1 start, 3 runs
-	DWORD            timer_MAYBE;
+	DWORD            unused_0xB0;
 	BYTE             pad_0xB4[0xD8 - 0xB4];
 
 	CSaveFileMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode);   // 0x0011E100

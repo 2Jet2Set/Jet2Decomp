@@ -40,20 +40,20 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		}
 		memset(&this->flags, 0, 0x30);
 		this->flags = 0x4000000;
-		this->segmentIndex_MAYBE = 0;
+		this->segmentIndex = 0;
 		this->distance = startDistance;
 		this->lane = 0;
 		this->length = 0.0f;
 		this->lookAhead = 0.0f;
 		this->model = NULL;
-		this->tiltedModel_MAYBE = NULL;
-		this->regionValue_MAYBE = 0;
+		this->tiltedModel = NULL;
+		this->regionValue = 0;
 		this->collider.parts = NULL;
 		this->regionHandle = -1;
-		this->effectHandle_MAYBE = -1;
+		this->effectHandle = -1;
 		this->soundHandle = -1;
 		this->state = 0;
-		this->reserved_MAYBE = 0;
+		this->unused_0xF0 = 0;
 		this->ResetCar();
 		this->fileIndex = this->spec.id >> 10;
 		this->model = (Progress *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 2, this->spec.id);
@@ -68,7 +68,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->SetDeleteChild(this->m_lpChild);
 		} else {
 			if (this->spec.flags & 0x20000000) {
-				this->tiltedModel_MAYBE = (Progress *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 3, this->spec.id);
+				this->tiltedModel = (Progress *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 3, this->spec.id);
 			}
 			ObjectCollisionEntry * entry = &this->collisionEntry;
 			memset(entry, 0, sizeof(*entry));
@@ -159,7 +159,7 @@ void CTrackCar::Exec0Default() {
 		this->distance += this->spec.speed;
 		if (this->distance >= (float)owner->tracks[this->lane]->length - this->lookAhead) {
 			this->distance = 0.0f;
-			this->segmentIndex_MAYBE = 0;
+			this->segmentIndex = 0;
 			this->lookAhead = 0.0f;
 			this->lane = 0;
 			if (this->spec.flags & 0x40000000) {
@@ -321,7 +321,7 @@ void CTrackCar::Exec1Default() {
 
 // Address: 0x000AD040
 // Status: matching
-// Draws the car and its second model (tiltedModel_MAYBE). Phases 0, 3 and 8 pose the
+// Draws the car and its second model (tiltedModel). Phases 0, 3 and 8 pose the
 // model's parts (the wheels turn with the heading offsets) and draw it with
 // alpha blending; phases 0, 2, 3, 7 and 8 then store the car's matrix and
 // depth for the next frame.
@@ -369,10 +369,10 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 				PopMatrix();
 				this->model->SetShaderConstants();
 				this->model->DrawAt(this->model);
-				if (this->tiltedModel_MAYBE != NULL) {
+				if (this->tiltedModel != NULL) {
 					PushMatrix();
 					LoadMatrix(local);
-					this->tiltedModel_MAYBE->Draw(0, 0);
+					this->tiltedModel->Draw(0, 0);
 					PopMatrix();
 				}
 				PopMatrix();
@@ -408,12 +408,12 @@ void CTrackCar::ResetCar() {
 		this->partAngles[0][i] = 0;
 		this->partAngles[1][i] = 0;
 	}
-	this->partOffsets_MAYBE[0].x = 0.0f;
-	this->partOffsets_MAYBE[0].y = 0.0f;
-	this->partOffsets_MAYBE[0].z = 0.0f;
-	this->partOffsets_MAYBE[1].x = 0.0f;
-	this->partOffsets_MAYBE[1].y = 0.0f;
-	this->partOffsets_MAYBE[1].z = 0.0f;
+	this->partOffsets[0].x = 0.0f;
+	this->partOffsets[0].y = 0.0f;
+	this->partOffsets[0].z = 0.0f;
+	this->partOffsets[1].x = 0.0f;
+	this->partOffsets[1].y = 0.0f;
+	this->partOffsets[1].z = 0.0f;
 	this->velocity.x = 0.0f;
 	this->velocity.y = 0.0f;
 	this->velocity.z = 0.0f;
@@ -443,13 +443,13 @@ int CTrackCar::LaneSide() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	D3DVECTOR p[3];
 	if (this->lane == 0) {
-		owner->PointOnTrackAt_MAYBE(1, this->distance + this->lookAhead, &p[0]);
-		owner->PointOnTrackAt_MAYBE(0, this->distance + this->lookAhead, &p[1]);
-		owner->PointOnTrackAt_MAYBE(0, this->distance, &p[2]);
+		owner->PointOnTrackAt(1, this->distance + this->lookAhead, &p[0]);
+		owner->PointOnTrackAt(0, this->distance + this->lookAhead, &p[1]);
+		owner->PointOnTrackAt(0, this->distance, &p[2]);
 	} else {
-		owner->PointOnTrackAt_MAYBE(0, this->distance + this->lookAhead, &p[0]);
-		owner->PointOnTrackAt_MAYBE(1, this->distance + this->lookAhead, &p[1]);
-		owner->PointOnTrackAt_MAYBE(1, this->distance, &p[2]);
+		owner->PointOnTrackAt(0, this->distance + this->lookAhead, &p[0]);
+		owner->PointOnTrackAt(1, this->distance + this->lookAhead, &p[1]);
+		owner->PointOnTrackAt(1, this->distance, &p[2]);
 	}
 	float offset[2][2];
 	offset[1][0] = p[1].x - p[2].x;
@@ -483,7 +483,7 @@ inline void CTrackCar::Exec1Event() {
 
 inline void CTrackCar::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

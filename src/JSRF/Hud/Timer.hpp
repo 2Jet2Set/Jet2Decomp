@@ -8,7 +8,7 @@ ShowMessage and its callers, and CSysPortalManager (CSysPortalManager.hpp).
 #define TIMER_HPP
 
 #include "../Event/Action.hpp"
-#include "../Mission/RacePathManager.hpp" // SegmentRecord, TrianglePlane, ioMessages, g_activeController_MAYBE
+#include "../Mission/RacePathManager.hpp" // SegmentRecord, TrianglePlane, ioMessages, g_activeController
 #include "../Menu/CUncoveredPauseMenu.hpp" // Progress, drawTextEx, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>

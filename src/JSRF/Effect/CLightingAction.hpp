@@ -1,4 +1,4 @@
-/* The lighting action (0x68 bytes, CGizaProgress_MAYBE): the colour and the direction of the light. */
+/* The lighting action (0x68 bytes, CGizaProgress): the colour and the direction of the light. */
 #ifndef MISSIONMANAGERCHILD_0XE7_HPP
 #define MISSIONMANAGERCHILD_0XE7_HPP
 

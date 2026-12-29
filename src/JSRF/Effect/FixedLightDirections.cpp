@@ -8,7 +8,7 @@
 float __fastcall Cos(int x);
 float FSqrt(float x);
 UINT  getMissionFlags5Inverted();
-void getSmthFromInactiveMssnStg(int animGroup);
+void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
 void __stdcall ReleaseGLHandle(UINT handle);
@@ -58,9 +58,9 @@ extern WCHAR g_jsrfSaveGameName[];
 // Status: matching
 // Pops the current part and applies the one below.
 void LightStack::PopPart() {
-	this->someOffsetInArray--;
-	this->ptrIntoArray1 = &this->parts[this->someOffsetInArray];
-	ApplyPartLights(this->ptrIntoArray1->partLights);
+	this->partIndex--;
+	this->currentPart = &this->parts[this->partIndex];
+	ApplyPartLights(this->currentPart->partLights);
 }
 
 // Address: 0x001F9644

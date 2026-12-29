@@ -28,12 +28,12 @@ extern char ** charNames[5];
 CCharacterSelectOverlay::CCharacterSelectOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Flags) :
 	CActBase(lpParent, ActID, Flags) {
 	this->state = 0;
-	this->timer_MAYBE = 0;
+	this->unused_0x48 = 0;
 	g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 0);
-	this->position.x = g_defaultPosition_MAYBE.x;
-	this->position.y = g_defaultPosition_MAYBE.y;
-	this->position.z = g_defaultPosition_MAYBE.z;
-	this->character = someCharIdMapping[g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)];
+	this->position.x = g_spriteOrigin.x;
+	this->position.y = g_spriteOrigin.y;
+	this->position.z = g_spriteOrigin.z;
+	this->character = g_playerCharIds[g_lpActMan->GetGlobal(eGLOBAL_CHARID_P1)];
 	this->InitCells();
 	this->cursor = 0;
 	for (int i = 0; i < 24; i++) {
@@ -50,7 +50,7 @@ CCharacterSelectOverlay::CCharacterSelectOverlay(CActBase * lpParent, eACTID Act
 		this->cursor++;
 	}
 found:
-	g_lpActMan->SetGlobal(eGLOBAL_SOMECHARID, this->cursor);
+	g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, this->cursor);
 	for (int i = 0; i < 10; i++) {
 		this->repeat[i].count = 0;
 		this->repeat[i].delay = 15;
@@ -98,7 +98,7 @@ void CCharacterSelectOverlay::Exec0Default() {
 	case 0:
 		this->state = 2;
 	case 1:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			this->state = 2;
 		}
 		break;
@@ -106,11 +106,11 @@ void CCharacterSelectOverlay::Exec0Default() {
 		this->state = 3;
 		break;
 	case 3:
-		if (g_inputs[g_activeController_MAYBE].connected == 0) {
-			showReconnectNMessage(g_activeController_MAYBE);
+		if (g_inputs[g_activeController].connected == 0) {
+			showReconnectNMessage(g_activeController);
 			this->state = 5;
 		} else {
-			this->State3();
+			this->ReadInput();
 		}
 		break;
 	case 5:
@@ -119,7 +119,7 @@ void CCharacterSelectOverlay::Exec0Default() {
 		}
 		break;
 	case 6:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			g_lpActMan->SetGlobal((eGLOBAL)0x1AF, 2);
 			this->state = 7;
 		}
@@ -137,26 +137,26 @@ void CCharacterSelectOverlay::Exec0Default() {
 // or back (with global 0x1B0 set) fades out. The d-pad and the left stick move the cursor with
 // an auto-repeat: repeat[n].count counts the frames held and repeat[n].delay the frames to the
 // next step, which shrinks from 15 to 10 by one every step.
-void CCharacterSelectOverlay::State3() {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) {
+void CCharacterSelectOverlay::ReadInput() {
+	if (g_activeControllerInput.pressedButtonMask & 4) {
 		this->ConfirmCharacter();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & 1) {
 		this->ConfirmCharacter();
 		return;
 	}
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1B0) == 1) {
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 8) {
+		if (g_activeControllerInput.pressedButtonMask & 8) {
 			this->CancelSelect();
 			return;
 		}
-		if (g_activeControllerInput_MAYBE.pressedButtonMask & 2) {
+		if (g_activeControllerInput.pressedButtonMask & 2) {
 			this->CancelSelect();
 			return;
 		}
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		this->repeat[0].count++;
 		if (this->repeat[0].count > this->repeat[0].delay) {
 			int delay = this->repeat[0].delay - 1;
@@ -170,7 +170,7 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[0].count = 0;
 		this->repeat[0].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY <= -0.5f) {
+	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->repeat[4].count == -1) {
 			this->repeat[4].count = 0;
 		} else {
@@ -188,7 +188,7 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[4].count = -1;
 		this->repeat[4].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		this->repeat[1].count++;
 		if (this->repeat[1].count > this->repeat[1].delay) {
 			int delay = this->repeat[1].delay - 1;
@@ -202,7 +202,7 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[1].count = 0;
 		this->repeat[1].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY >= 0.5f) {
+	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->repeat[5].count == -1) {
 			this->repeat[5].count = 0;
 		} else {
@@ -220,10 +220,10 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[5].count = -1;
 		this->repeat[5].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		this->MoveCursorPrev();
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		this->repeat[3].count++;
 		if (this->repeat[3].count > this->repeat[3].delay) {
 			this->MoveCursorPrev();
@@ -237,7 +237,7 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[3].count = 0;
 		this->repeat[3].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+	if (g_activeControllerInput.lStickX <= -0.5f) {
 		if (this->repeat[7].count == -1) {
 			this->repeat[7].count = 0;
 			this->MoveCursorPrev();
@@ -256,10 +256,10 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[7].count = -1;
 		this->repeat[7].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		this->MoveCursorNext();
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		this->repeat[2].count++;
 		if (this->repeat[2].count > this->repeat[2].delay) {
 			this->MoveCursorNext();
@@ -273,7 +273,7 @@ void CCharacterSelectOverlay::State3() {
 		this->repeat[2].count = 0;
 		this->repeat[2].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+	if (g_activeControllerInput.lStickX >= 0.5f) {
 		if (this->repeat[6].count == -1) {
 			this->repeat[6].count = 0;
 			this->MoveCursorNext();
@@ -313,7 +313,7 @@ void CCharacterSelectOverlay::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
 		SetTranslateTransformedCoord(&this->position.x);
-		LightSettings light = *g_lightStack.ptrIntoArray1;
+		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
 		light.lightDirection1.z = 1.0f;
@@ -453,7 +453,7 @@ void CCharacterSelectOverlay::MoveCursorPrev() {
 				this->cursor = 23;
 			}
 		}
-		g_lpActMan->SetGlobal(eGLOBAL_SOMECHARID, this->cursor);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, this->cursor);
 	}
 }
 
@@ -472,7 +472,7 @@ void CCharacterSelectOverlay::MoveCursorNext() {
 				this->cursor = 0;
 			}
 		}
-		g_lpActMan->SetGlobal(eGLOBAL_SOMECHARID, this->cursor);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, this->cursor);
 	}
 }
 

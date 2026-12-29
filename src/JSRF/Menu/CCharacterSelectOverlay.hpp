@@ -11,7 +11,7 @@ their stat bars). The mission manager (MissionOverlay) includes this header.
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp
 #include "CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (RepeatTimer, Progress)
-#include "PauseScreen.hpp"   // someCharIdArray, someCharIdMapping
+#include "PauseScreen.hpp"   // someCharIdArray, g_playerCharIds
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -29,9 +29,9 @@ extern char ** statNames[5];
 
 struct CCharacterSelectOverlay : CActBase {
 	UINT                  state;          // 0x44
-	DWORD                 timer_MAYBE;
-	D3DVECTOR             position;       // 0x4C, g_defaultPosition_MAYBE
-	ePLAYERCHARID         character;      // 0x58, someCharIdMapping[global 0xD]
+	DWORD                 unused_0x48;
+	D3DVECTOR             position;       // 0x4C, g_spriteOrigin
+	ePLAYERCHARID         character;      // 0x58, g_playerCharIds[global 0xD]
 	int                   cursor;         // 0x5C, the cell that is picked
 	Progress * portraits[24]; // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
 	Progress * stats[7];      // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)
@@ -57,7 +57,7 @@ struct CCharacterSelectOverlay : CActBase {
 	void CancelSelect();
 	void MoveCursorPrev();
 	void MoveCursorNext();
-	void State3();
+	void ReadInput();
 };
 
 // Sets global 0x1B0 (called by the mission manager child)

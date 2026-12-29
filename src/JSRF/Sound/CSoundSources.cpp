@@ -11,7 +11,7 @@ The child 0xE9 starts at its constructor 0x001179F0 (CVoiceQueue.cpp).
 // Address: 0x001174D0
 // Status: matching
 CSoundSources::CSoundSources(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
-	memset(&this->reserved_MAYBE, 0, sizeof(CSoundSources) - sizeof(CActBase));
+	memset(&this->unused_0x44, 0, sizeof(CSoundSources) - sizeof(CActBase));
 	this->playingId = -1;
 }
 
@@ -54,14 +54,14 @@ void CSoundSources::Exec0Default() {
 	if (camera != NULL && this->count != 0) {
 		BOOL menu = FALSE;
 		eACTID id;
-		for (id = eACTID_MISSIONWINDOWITEM_MAYBE_MIN; (UINT)id <= 0x11F6; id = (eACTID)(id + 1)) {
+		for (id = eACTID_MISSIONWINDOWPART18_MIN; (UINT)id <= 0x11F6; id = (eACTID)(id + 1)) {
 			if (g_lpActMan->GetAction(id) != NULL) {
 				menu = TRUE;
 				break;
 			}
 		}
 		if (!menu) {
-			for (id = eACTID_UNKNOWN_0x11F7_MIN; (UINT)id <= 0x1207; id = (eACTID)(id + 1)) {
+			for (id = eACTID_MISSIONWINDOWPART19_MIN; (UINT)id <= 0x1207; id = (eACTID)(id + 1)) {
 				if (g_lpActMan->GetAction(id) != NULL) {
 					menu = TRUE;
 					break;
@@ -173,7 +173,7 @@ void CSoundSources::Exec0Event() {
 // Status: matching
 // Adds a sound source to the child 0xEA; the distances are given in tenths.
 void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance) {
-	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xEA);
+	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_SOUNDSOURCES);
 	if (child != NULL) {
 		child->AddSource(entry, place, nearDistance * 10.0f, farDistance * 10.0f);
 	}
@@ -183,7 +183,7 @@ void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farD
 // Status: matching
 // Forgets all sound sources of the child 0xEA and stops its sound.
 void ClearSoundSources() {
-	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_MISSIONMANAGERCHILD_0xEA);
+	CSoundSources * child = (CSoundSources *)g_lpActMan->GetAction(eACTID_SOUNDSOURCES);
 	if (child != NULL) {
 		StopEffectStream();
 		child->count = 0;

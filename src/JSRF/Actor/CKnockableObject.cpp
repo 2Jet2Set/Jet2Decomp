@@ -282,7 +282,7 @@ void CKnockableObject::Exec1Default() {
 			}
 		} else {
 			if (StageHitFromContacts(&this->sphereQuery.results, &hit) == 1) {
-				if (hit.sideTurn_MAYBE < 0.0f) {
+				if (hit.offCentre < 0.0f) {
 					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
 				} else {
 					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
@@ -307,14 +307,14 @@ void CKnockableObject::Exec1Default() {
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
 			if (StageHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.5f) {
-				if (hit.sideTurn_MAYBE < 0.0f) {
+				if (hit.offCentre < 0.0f) {
 					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
 				} else {
 					RotateVectorY(&rotated.x, &hit.direction.x, -0x4000);
 				}
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x = vx * hit.strength;
-				float side = 1.5f - FAbs(hit.sideTurn_MAYBE);
+				float side = 1.5f - FAbs(hit.offCentre);
 				if (hit.strength > 0.5f) {
 					this->velocity.y = FAbs(side * this->data.liftScale * hit.strength);
 				} else {
@@ -409,7 +409,7 @@ inline void CKnockableObject::Exec1Event() {
 
 inline void CKnockableObject::DrawListEvent(unsigned phase) {
 	CStageObjectManager * action = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-	if (action == NULL || action->ready_MAYBE != 0) {
+	if (action == NULL || action->drawInEvents != 0) {
 		this->DrawListDefault(phase);
 	}
 }

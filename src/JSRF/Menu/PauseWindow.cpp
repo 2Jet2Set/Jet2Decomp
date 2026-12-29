@@ -9,7 +9,7 @@
 #include "../Hud/CSpriteChild.hpp"
 #include "CMarquee.hpp"
 #include "CChoiceBox.hpp"
-#include "../Hud/CSummaryGlyphs_MAYBE.hpp"
+#include "../Hud/CLapCounter.hpp"
 #include "../Files/Files.hpp"
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
@@ -26,26 +26,26 @@ BOOL PauseAllSounds(int paused);
 // The label's fourth argument is 5.0f (push 0x40A00000): CMarquee's 0x48 is a float.
 // The original dereferences the mission output's settings pointer before testing
 // it, and leaves the output block uninitialized if no mission fills it.
-CPauseWindow::CPauseWindow(CActBase * parent, eACTID id, eACTFLAG flags, int confirmFlags, int extra_MAYBE) :
+CPauseWindow::CPauseWindow(CActBase * parent, eACTID id, eACTFLAG flags, int confirmFlags, int unusedArgument) :
     CActBase(parent, id, flags) {
     CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
     if (manager != NULL) manager->pauseWindowClosed = 0;
     this->confirmFlags = confirmFlags;
-    this->extra_MAYBE = extra_MAYBE;
-    this->panelTop_MAYBE = NULL;
-    this->panelBottom_MAYBE = NULL;
-    this->extraSprite_MAYBE = NULL;
+    this->unusedArgument = unusedArgument;
+    this->noiseTop = NULL;
+    this->noiseBottom = NULL;
+    this->unusedSprite = NULL;
     this->introSprite = NULL;
     this->introAnim = NULL;
     this->introFrame = 0.0f;
     MissionStats out;
     FillPauseSummary(&out);
     this->settings = out.pauseOptions;
-    this->position.x = g_defaultPosition_MAYBE.x;
-    this->position.y = g_defaultPosition_MAYBE.y;
-    this->position.z = g_defaultPosition_MAYBE.z;
+    this->position.x = g_spriteOrigin.x;
+    this->position.y = g_spriteOrigin.y;
+    this->position.z = g_spriteOrigin.z;
     this->state = 0;
-    this->spare_MAYBE = 0;
+    this->unused_0x84 = 0;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
     DWORD stage;
     if (mission != NULL) {
@@ -57,11 +57,11 @@ CPauseWindow::CPauseWindow(CActBase * parent, eACTID id, eACTFLAG flags, int con
         this->file = 1;
         this->variant = 0;
     }
-    this->panelTop_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-    this->panelBottom_MAYBE = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-    this->counterIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
-    this->counterAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
-    this->counterFrame = 0.0f;
+    this->noiseTop = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
+    this->noiseBottom = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+    this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+    this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
+    this->cornersFrame = 0.0f;
     this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
     this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
     new CMissionMap(g_lpActMan->GetAction(eACTID_MISSION), this->childId, (eACTFLAG)0x10003, stage);
@@ -70,11 +70,11 @@ CPauseWindow::CPauseWindow(CActBase * parent, eACTID id, eACTFLAG flags, int con
     }
     if (this->settings != NULL) {
         if (g_Language.Get() == eLANGUAGE_JA) {
-            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->showPauseIntro + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
         } else {
-            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->showPauseIntro + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
+            new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
         }
-        if (this->settings->showPauseIntro == 4 || this->settings->showPauseIntro == 12) {
+        if (this->settings->missionKind == 4 || this->settings->missionKind == 12) {
             this->introSprite = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
             this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
         }
@@ -125,8 +125,8 @@ void CPauseWindow::Exec0Default() {
         break;
     }
     }
-    this->counterFrame = this->counterFrame + 1.0f;
-    if (this->counterFrame >= (float)this->counterAnim->frames - 1.0f) this->counterFrame = 0.0f;
+    this->cornersFrame = this->cornersFrame + 1.0f;
+    if (this->cornersFrame >= (float)this->cornersAnim->frames - 1.0f) this->cornersFrame = 0.0f;
     if (this->introAnim != NULL) {
         this->introFrame = this->introFrame + 1.0f;
         if (this->introFrame >= (float)this->introAnim->frames - 1.0f) this->introFrame = 0.0f;
@@ -152,7 +152,7 @@ void CPauseWindow::DrawListDefault(unsigned pass) {
     case 8: {
         PushIdentityMatrix();
         SetTranslateTransformedCoord(&this->position.x);
-        LightSettings light = *g_lightStack.ptrIntoArray1;
+        LightSettings light = *g_lightStack.currentPart;
         light.lightDirection1.x = 0.0f;
         light.lightDirection1.y = 0.0f;
         light.lightDirection1.z = 1.0f;
@@ -170,10 +170,10 @@ void CPauseWindow::DrawListDefault(unsigned pass) {
             this->background->Draw(NULL, 0.0f);
         }
         g_pMGameGLInterface->SetDepthBias(-25.0f);
-        if (this->panelTop_MAYBE != NULL) this->panelTop_MAYBE->Draw(NULL, 0.0f);
-        if (this->panelBottom_MAYBE != NULL) this->panelBottom_MAYBE->Draw(NULL, 0.0f);
-        if (this->counterIcon != NULL) this->counterIcon->Draw(this->counterAnim, this->counterFrame);
-        if (this->extraSprite_MAYBE != NULL) this->extraSprite_MAYBE->Draw(NULL, 0.0f);
+        if (this->noiseTop != NULL) this->noiseTop->Draw(NULL, 0.0f);
+        if (this->noiseBottom != NULL) this->noiseBottom->Draw(NULL, 0.0f);
+        if (this->corners != NULL) this->corners->Draw(this->cornersAnim, this->cornersFrame);
+        if (this->unusedSprite != NULL) this->unusedSprite->Draw(NULL, 0.0f);
         if (this->introSprite != NULL) {
             PushMatrix();
             SetTranslateTransformed(9.0f, -19.0f, 0.0f);
@@ -211,8 +211,8 @@ void CPauseWindow::WaitForAPress() {
         if (mission != NULL) {
             BOOL pressed = FALSE;
             if (((CMission *)mission)->layout->multipleControllers == 0) {
-                if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) pressed = TRUE;
-                else if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) pressed = TRUE;
+                if (g_activeControllerInput.pressedButtonMask & 4) pressed = TRUE;
+                else if (g_activeControllerInput.pressedButtonMask & 1) pressed = TRUE;
             } else if ((g_inputs[0].pressedButtonMask & 5) || (g_inputs[1].pressedButtonMask & 5) ||
                        (g_inputs[2].pressedButtonMask & 5) || (g_inputs[3].pressedButtonMask & 5)) pressed = TRUE;
             if (pressed) {
@@ -236,8 +236,8 @@ BOOL CPauseWindow::CheckReconnect() {
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
     if (mission != NULL) {
         if (((CMission *)mission)->layout->multipleControllers == 0) {
-            if (g_inputs[g_activeController_MAYBE].connected == 0) {
-                showReconnectNMessage(g_activeController_MAYBE);
+            if (g_inputs[g_activeController].connected == 0) {
+                showReconnectNMessage(g_activeController);
                 this->previousState = this->state;
                 this->state = 3;
                 return TRUE;
@@ -254,7 +254,7 @@ BOOL CPauseWindow::CheckReconnect() {
                 }
                 connected += 0x10;
                 n++;
-            } while ((int)connected < (int)&g_activeControllerInput_MAYBE.connected);
+            } while ((int)connected < (int)&g_activeControllerInput.connected);
         }
     }
     return FALSE;

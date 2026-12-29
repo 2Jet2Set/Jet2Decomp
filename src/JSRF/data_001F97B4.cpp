@@ -32,8 +32,8 @@ void (Progress::* g_progressDrawAtFuncs[6])(Progress * other) = {
 
 // Vertex shader constants: (1024, 1, 0, 0.5)
 // Address: 0x001F97E8
-float g_secondBufferConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };
+float g_outlineConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };
 
 // Address: 0x001F97F8
-// Vertex shader constants: (1024, 1, 0, 0.5), as g_secondBufferConstants
+// Vertex shader constants: (1024, 1, 0, 0.5), as g_outlineConstants
 float g_colourShaderConstants[4] = { 1024.0f, 1.0f, 0.0f, 0.5f };

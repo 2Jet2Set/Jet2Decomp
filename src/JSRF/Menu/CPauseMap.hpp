@@ -20,9 +20,9 @@ struct CPauseMap : CDrawBase {
 	D3DVECTOR         offset;        // 0x160, (-32, 24, 42)
 	float             tiltX;         // 0x16C, right stick, -1 to 1
 	float             tiltY;         // 0x170, right stick, wraps
-	float             tiltZ_MAYBE;
-	DWORD             spare1_MAYBE;
-	DWORD             spare2_MAYBE;
+	float             unused_0x174;
+	DWORD             unused_0x178;
+	DWORD             unused_0x17C;
 	BOOL              hasPath;       // 0x180
 	int               pathTick;      // 0x184
 	int               pathCount;     // 0x188

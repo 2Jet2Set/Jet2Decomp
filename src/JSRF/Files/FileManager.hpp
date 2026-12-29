@@ -18,7 +18,7 @@ and by offset otherwise.
 #include <xtl.h>
 #include "Language.hpp"
 #include "Files.hpp"
-#include "../Mission/CGizaProgress_MAYBE.hpp"
+#include "../Mission/CGizaProgress.hpp"
 #include "../Mission/CMission.hpp" // MissionBin
 
 // File sections ///////////////////////////////////////////////////////////////
@@ -71,8 +71,8 @@ struct LoadedMissionDat {
 	UINT                    id;               // 0x00
 	LoadedMissionDat ** ptrToNextOfPrev;  // 0x04
 	LoadedMissionDat *  next;             // 0x08
-	MissionDatRecordHead ** tableA;           // 0x0C, 0x50-byte copies of the records
-	BatchDrawRecord **      tableB;           // 0x10, a BatchDrawRecord for each
+	MissionDatRecordHead ** recordHeads;      // 0x0C, 0x50-byte copies of the records
+	BatchDrawRecord **      drawRecords;      // 0x10, a BatchDrawRecord for each
 	UINT                    count;            // 0x14, from the mission file
 };
 
@@ -95,9 +95,9 @@ struct MiscFiles {
 	void *       sectionCopies[18]; // 0x3C, copies of the contents of the third section
 	Progress *   models[18];    // 0x84
 	void *       section5Copy;  // 0xCC, copy of the fifth section
-	CGizaProgress_MAYBE * section5Models[1]; // 0xD0
+	CGizaProgress * section5Models[1];       // 0xD0
 	void *       section7Copy;   // 0xD4, copy of the seventh section
-	CSkinProgress * section7Skins[1]; // 0xD8
+	CShadowProgress * section7Skins[1]; // 0xD8
 	void *       entrySections[9]; // 0xDC, relocated by RelocateEntries
 	void *       cameraSections[5]; // 0x100, relocated by RelocateCameraMotion
 };
@@ -115,8 +115,8 @@ struct PeopleRecord {
 	UINT          textureCount;  // 0x14
 	void **       animations;    // 0x18, second section of the .bin, relocated
 	UINT          animationCount; // 0x1C
-	void **       extras_MAYBE;    // 0x20, third section of the .bin, relocated
-	UINT          extraCount_MAYBE; // 0x24
+	void **       collisions;      // 0x20, third section of the .bin, relocated
+	UINT          collisionCount;   // 0x24
 	void *        file;          // 0x28, the .bin
 	BOOL          present;       // 0x2C
 };
@@ -179,7 +179,7 @@ struct EventState {
 // and the language of its text
 struct EventReader {
 	UINT       eventId;             // 0xC04
-	BOOL       reading_MAYBE;       // 0xC08, set when an event is started, cleared when it is read
+	BOOL       reading;             // 0xC08, set when an event is started, cleared when it is read
 };
 
 // FileManager + 0x1598: the six font textures of the default Mark files
@@ -190,7 +190,7 @@ struct FontReader {
 	UINT   index;           // 0x15B4, the file being read
 	void * file;            // 0x15B8
 	BOOL   loaded;          // 0x15BC
-	BOOL   freshLoad_MAYBE; // 0x15C0, 1 when a load starts, 0 when the fonts were already loaded
+	BOOL   freshLoad;       // 0x15C0, 1 when a load starts, 0 when the fonts were already loaded
 	BOOL   soundLoaded;     // 0x15C4, the sound effects of the bank 8
 };
 
@@ -201,7 +201,7 @@ struct CarObjectReader {
 	CarObject *    cur;      // 0x1624, the one being read
 	UINT            id;       // 0x1628
 	UINT            state;    // 0x162C
-	DWORD           subState_MAYBE;   // 0x1630, only cleared by the constructor
+	DWORD           subState;         // 0x1630, only cleared by the constructor
 	void *          file;     // 0x1634, the .bin, then the .dat
 	FileSection *   section;  // 0x1638
 	FileSectionEntry * entry; // 0x163C, the next section of the file
@@ -215,11 +215,11 @@ struct GarageReader {
 	GarageRecord *  cur;              // 0x172C, the one being read
 	UINT                id;               // 0x1730
 	UINT                state;            // 0x1734
-	DWORD               subState_MAYBE;   // 0x1738, only cleared by the constructor
+	DWORD               subState;         // 0x1738, only cleared by the constructor
 	void *              file;             // 0x173C, the .bin, then the .dat
 	FileSection *       section;          // 0x1740
 	FileSectionEntry *  entry;            // 0x1744, the next section of the file
-	BOOL                ready;            // 0x1748, 0 once the garage is loaded
+	BOOL                pending;          // 0x1748, 0 once the garage is loaded
 };
 
 // FileManager + 0x179C: the ending files (A:\Media\Ending\playdemo01.dat and
@@ -301,10 +301,10 @@ struct FileManager : CActBase {
 	DWORD eventLoaded[300]; // 0x10BC
 	UINT talkEventState; // 0x156C
 	BYTE pad_0x1570[0x1574 - 0x1570];
-	DWORD eventFlag_MAYBE; // 0x1574
+	DWORD eventFlag;       // 0x1574
 	int talkEventId; // 0x1578
-	DWORD talkEventLoadStep_MAYBE; // 0x157C
-	DWORD talkEventLoadFrame_MAYBE; // 0x1580
+	DWORD talkEventLoadStep;       // 0x157C
+	DWORD talkEventLoadFrame;       // 0x1580
 	TalkEventNode * talkEventEvents; // 0x1584
 	MiscFiles *          miscFiles;                   // the Misc files loaded
 	MiscFiles *          miscFilesLoading;                   // the Misc files being loaded
@@ -317,7 +317,7 @@ struct FileManager : CActBase {
 	UINT stageObjKind; // 0x15D4
 	UINT stageObjId; // 0x15D8
 	UINT stageObjState; // 0x15DC
-	UINT stageObjGroupStep_MAYBE; // 0x15E0
+	UINT stageObjSubState;        // 0x15E0
 	void * stageObjFileBuf; // 0x15E4
 	FileSection * stageObjSection; // 0x15E8
 	FileSectionEntry * stageObjEntry; // 0x15EC, the next section of the file
@@ -339,7 +339,7 @@ struct FileManager : CActBase {
 	CharIconRecord * pendingIcon; // 0x1660
 	UINT iconId; // 0x1664, the icon asked for; the player index while reading the current players
 	UINT iconReadState; // 0x1668
-	DWORD dispFlag2_MAYBE; // 0x166C
+	DWORD iconSubState;    // 0x166C
 	void * iconFileBuf; // 0x1670, D:\Media\Disp\charicon\charNN.dat
 	FileSection * iconSection; // 0x1674, the section being built
 	FileSectionEntry * iconNextSection; // 0x1678, its entry in the file
@@ -349,7 +349,7 @@ struct FileManager : CActBase {
 	MapRecord * mapPending; // 0x1688
 	UINT mapId; // 0x168C
 	UINT mapState; // 0x1690
-	DWORD mapGroupStep_MAYBE; // 0x1694
+	DWORD mapSubState;        // 0x1694
 	void * mapFile; // 0x1698
 	FileSection * mapSection; // 0x169C
 	FileSectionEntry * mapNextSection; // 0x16A0
@@ -359,7 +359,7 @@ struct FileManager : CActBase {
 	UINT effectState; // 0x16B0, read state of readEffect
 	DWORD effectFileBuf; // 0x16B4
 	DWORD effectId; // 0x16B8
-	DWORD effectSubState_MAYBE; // 0x16BC
+	DWORD effectSubState;       // 0x16BC
 	DWORD effectQueued[25]; // 0x16C0
 	GarageReader garages; // 0x1724
 	Progress ** titleModels; // 0x174C, .dat section 1
@@ -385,7 +385,7 @@ struct FileManager : CActBase {
 	BOOL progressRead; // 0x1804
 	UINT progressReadStatus; // 0x1808
 	void * progressBuf; // 0x180C, A:\Media\Progress\Progress.dat
-	DWORD                    markBinHandles_MAYBE[9];                // 0x1810, zeroed with the 7 members after it
+	DWORD                    markFiles[9];                           // 0x1810, zeroed with the 7 members after it
 	void *                   listBin;                      // 0x1834, A:\Media\Mark\List_xxx.bin
 	void *                   modelBin;                     // 0x1838
 	void *                   wallBin;                      // 0x183C
@@ -478,7 +478,7 @@ struct FileManager : CActBase {
 	BOOL initCache(int counter);
 	void freeCacheTable(UINT id);
 	BOOL initDmCacheTable(int counter);
-	void freeDmCacheTable_MAYBE(int id);
+	void freeDmCacheTable(int id);
 	BOOL initCarObj(UINT id);
 	BOOL checkCarObj(UINT id);
 	void * getCarObj(UINT id, UINT y, UINT z);
@@ -586,13 +586,13 @@ struct FileManager : CActBase {
 	BOOL initCharIcon(UINT id);
 	BOOL checkCharIcon(UINT id);
 	void * getCharIcon(UINT id, UINT y, UINT z);
-	BOOL initCurrentCharIcon_MAYBE(UINT id);
-	BOOL checkCurrentCharIcon_MAYBE(UINT id);
-	void * getCurrentCharIcon_MAYBE(UINT id, UINT y, UINT z);
+	BOOL initCurrentCharIcon(UINT id);
+	BOOL checkCurrentCharIcon(UINT id);
+	void * getCurrentCharIcon(UINT id, UINT y, UINT z);
 	BOOL readCharIcon();
 	void freeCharIcon(UINT id);
-	BOOL readCurrentCharIcon_MAYBE();
-	void freeCurrentCharIcon_MAYBE(UINT id);
+	BOOL readCurrentCharIcon();
+	void freeCurrentCharIcon(UINT id);
 	BOOL initSprNorm(UINT id);
 	BOOL checkSprNorm(UINT id);
 	void * getSprNorm(UINT id, UINT y, UINT z);
@@ -654,17 +654,17 @@ struct FileManager : CActBase {
 	void * getMap(UINT id, UINT y, UINT z);
 	BOOL readMap();
 	void freeMap(UINT id);
-	BOOL initStage_MAYBE1(UINT stageId);
-	BOOL checkStage_MAYBE1(UINT stageId);
-	StageBin * getStage_MAYBE1(UINT stageId, UINT y, UINT z);
-	BOOL initStage_MAYBE2(UINT stageId);
-	BOOL checkStage_MAYBE2(UINT stageId);
-	BOOL getStage_MAYBE2(UINT stageId, UINT y, UINT z);
-	void freeStage_MAYBE2(UINT id);
+	BOOL initStage1(UINT stageId);
+	BOOL checkStage1(UINT stageId);
+	StageBin * getStage1(UINT stageId, UINT y, UINT z);
+	BOOL initStage2(UINT stageId);
+	BOOL checkStage2(UINT stageId);
+	BOOL getStage2(UINT stageId, UINT y, UINT z);
+	void freeStage2(UINT id);
 	void makeStagePath(char * dst, char * suffix);
-	BOOL readStage_MAYBE1();
-	void freeStage_MAYBE1(char * path);
-	BOOL readStage_MAYBE2();
+	BOOL readStage1();
+	void freeStage1(char * path);
+	BOOL readStage2();
 	BOOL initEffect(UINT id);
 	BOOL checkEffect(UINT id);
 	void * getEffect(UINT id, UINT y, UINT z);
@@ -682,7 +682,7 @@ struct FileManager : CActBase {
 	// Talk events, the Mark texture list, title and logo files (TalkEventFiles.cpp to LogoFiles.cpp, to 0x39917)
 	BOOL readTalkEvent();
 	BOOL checkTalkEvent(UINT id);
-	void * getTalkEvent(UINT id, BOOL skipResult_MAYBE, DWORD z);
+	void * getTalkEvent(UINT id, BOOL y, DWORD z);
 	void freeTalkEvent(UINT id);
 	BOOL initMarkTex(UINT index);
 	DWORD checkMarkTex(DWORD id);

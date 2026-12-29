@@ -32,10 +32,10 @@ struct RelocEntry {
 // One model of a loaded file relocated by RelocateModels (0x80 bytes)
 struct RelocModel {
 	DWORD * header;   // its first and fifth dwords are offsets too
-	DWORD   ptr04_MAYBE;
+	DWORD   textures;
 	DWORD   pad_0x08[22];
-	DWORD   ptr60_MAYBE;
-	DWORD   ptr64_MAYBE;
+	DWORD   child;
+	DWORD   sibling;
 	DWORD   pad_0x68[2];
 	RelocEntry * entries;   // entryCount entries of 0x20 bytes
 	UINT    entryCount;
@@ -58,14 +58,14 @@ void __stdcall RelocateModels(void * table, void * models) {
 			header[0] += base;
 			header[4] += base;
 		}
-		if (model->ptr04_MAYBE != 0) {
-			model->ptr04_MAYBE += base;
+		if (model->textures != 0) {
+			model->textures += base;
 		}
-		if (model->ptr60_MAYBE != 0) {
-			model->ptr60_MAYBE += base;
+		if (model->child != 0) {
+			model->child += base;
 		}
-		if (model->ptr64_MAYBE != 0) {
-			model->ptr64_MAYBE += base;
+		if (model->sibling != 0) {
+			model->sibling += base;
 		}
 		if (model->entries != NULL) {
 			model->entries = (RelocEntry *)((DWORD)model->entries + base);
@@ -141,8 +141,8 @@ struct MotionKey {
 struct MotionHeader {
 	MotionKey * keys;    // 0x00
 	MotionKey * keys2;   // 0x04
-	DWORD           ptr08_MAYBE; // offset
-	DWORD           ptr0C_MAYBE; // offset
+	DWORD           rollKeys;    // offset
+	DWORD           fovKeys;     // offset
 	UINT            count;   // 0x10
 	UINT            count2;  // 0x14
 };
@@ -167,8 +167,8 @@ void __stdcall RelocateCameraMotion(void * data) {
 		file->header = header;
 		header->keys = (MotionKey *)((DWORD)header->keys + base);
 		header->keys2 = (MotionKey *)((DWORD)header->keys2 + base);
-		header->ptr08_MAYBE += base;
-		header->ptr0C_MAYBE += base;
+		header->rollKeys += base;
+		header->fovKeys += base;
 		UINT i;
 		MotionKey * key;
 		for (i = 0, key = header->keys; i < header->count; i++, key++) {
@@ -382,7 +382,7 @@ void CMessageBox::CheckOwnerPadInput() {
 	}
 	if ((this->flags & 0x200000) && g_inputs[controller].connected) {
 		if (this->flags & 0x100000) {
-			g_activeController_MAYBE = controller;
+			g_activeController = controller;
 		}
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);

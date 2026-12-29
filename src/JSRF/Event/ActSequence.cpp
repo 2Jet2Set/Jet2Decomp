@@ -29,7 +29,7 @@ void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::LoadSprNorm,
 	&CActSequence::WaitLoadSprNorm,
 	&CActSequence::StartBuildCache,
-	&CActSequence::WaitDestructAct0x1,
+	&CActSequence::WaitStartupGone,
 	&CActSequence::SwitchOnGlobal,
 	&CActSequence::LoadLogos,
 	&CActSequence::StartLogos,
@@ -42,8 +42,8 @@ void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::PrepareHandleTitleMenuSelection,
 	&CActSequence::PrepareLoadGameMenu,
 	&CActSequence::WaitEndLoadGameMenu,
-	&CActSequence::LoadTags_MAYBE,
-	&CActSequence::WaitLoadTags_MAYBE,
+	&CActSequence::LoadMarks,
+	&CActSequence::WaitLoadMarks,
 	&CActSequence::StartHandleTitleMenuSelection,
 	&CActSequence::LoadFullRoboyMenu,
 	&CActSequence::StartFullRoboyMenu,
@@ -236,10 +236,10 @@ void CActSequence::StartBuildCache() {
 
 // Address: 0x0007C070
 // Status: matching
-void CActSequence::WaitDestructAct0x1() {
-	CActBase* lpAct = g_lpActMan->GetAction(eACTID_STARTUP_MAYBE);
+void CActSequence::WaitStartupGone() {
+	CActBase* lpAct = g_lpActMan->GetAction(eACTID_STARTUP);
 	if (!lpAct) {
-		m_NextMethod = eSEQUENCE_SwitchOnGlobal0x5;
+		m_NextMethod = eSEQUENCE_SwitchAfterStartup;
 	}
 }
 
@@ -292,7 +292,7 @@ void CActSequence::PrepareTitle() {
 	g_lpActMan->SetGlobal((eGLOBAL)0xb, 1);
 	g_lpActMan->SetGlobal((eGLOBAL)9, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
@@ -315,7 +315,7 @@ void CActSequence::SetNextMethod() {
 void CActSequence::WaitEndTitle() {
 	CActBase* lpAct = g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (!lpAct) {
-		m_NextMethod = eSEQUENCE_SwitchOnGlobal0xd;
+		m_NextMethod = eSEQUENCE_SwitchAfterTitle;
 	}
 }
 
@@ -339,9 +339,9 @@ void CActSequence::PrepareHandleTitleMenuSelection() {
 		g_lpActMan->SetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + i), 0xffffffff);
 	}
 
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
-	g_lpActMan->SetGlobal(eGLOBAL_SOMECHARID, 0xffffffff);
+	g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, 0xffffffff);
 	g_lpActMan->SetGlobal((eGLOBAL)0xb, 0); // TODO: add to eGLOBAL
 
 	switch (sel) {
@@ -358,12 +358,12 @@ void CActSequence::PrepareHandleTitleMenuSelection() {
 			}
 
 			g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, 6);
-			m_NextMethod = eSEQUENCE_LoadTags_MAYBE;
+			m_NextMethod = eSEQUENCE_LoadMarks;
 			break;
 
 		case eTITLEMENUSELECTION_VSMENU:
 			if (!g_XboxSaveManager.SaveDataExists(NULL)) {
-				m_NextMethod = eSEQUENCE_LoadTags_MAYBE;
+				m_NextMethod = eSEQUENCE_LoadMarks;
 				break;
 			}
 
@@ -406,25 +406,25 @@ void CActSequence::WaitEndLoadGameMenu() {
 			}
 		}
 
-		m_NextMethod = eSEQUENCE_LoadTags_MAYBE;
+		m_NextMethod = eSEQUENCE_LoadMarks;
 	}
 }
 
 // Address: 0x0007C4B0
 // Status: matching
-void CActSequence::LoadTags_MAYBE() {
+void CActSequence::LoadMarks() {
 	eTITLEMENUSELECTION sel = (eTITLEMENUSELECTION)g_lpActMan->GetGlobal(eGLOBAL_TITLEMENUSELECTION);
 	UINT ids[3] = { 0, 1, 3 };
 
 	if (FileQueue(eFILETYPE_MARKPRESSORTEX, ids[sel])) {
-		m_NextMethod = eSEQUENCE_WaitLoadTags_MAYBE;
+		m_NextMethod = eSEQUENCE_WaitLoadMarks;
 		g_lpProgress->Show(FALSE, TRUE);
 	}
 }
 
 // Address: 0x0007C510
 // Status: matching
-void CActSequence::WaitLoadTags_MAYBE() {
+void CActSequence::WaitLoadMarks() {
 	eTITLEMENUSELECTION sel = (eTITLEMENUSELECTION)g_lpActMan->GetGlobal(eGLOBAL_TITLEMENUSELECTION);
 	UINT ids[3] = { 0, 1, 3 };
 
@@ -439,12 +439,12 @@ void CActSequence::StartHandleTitleMenuSelection() {
 	eTITLEMENUSELECTION sel = (eTITLEMENUSELECTION)g_lpActMan->GetGlobal(eGLOBAL_TITLEMENUSELECTION);
 	switch (sel) {
 		case eTITLEMENUSELECTION_NEWGAME:
-			resetSomeGlobals();
+			ResetPlayerGlobals();
 			m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 			break;
 
 		case eTITLEMENUSELECTION_LOADGAME:
-			resetSomeGlobals();
+			ResetPlayerGlobals();
 			g_lpActMan->SetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34, g_SaveData.GetReturnMissionNo());
 			g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_SaveData.GetReturnChapterNo());
 			g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 97); // Character select after loading game
@@ -461,7 +461,7 @@ void CActSequence::StartHandleTitleMenuSelection() {
 // Address: 0x0007C600
 // Status: matching
 void CActSequence::LoadFullRoboyMenu() {
-	DWORD idx = g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX_MAYBE) - 1;
+	DWORD idx = g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX) - 1;
 	if (idx != 0) {
 		if (g_lpActMan->GetGlobal((eGLOBAL)0x1a7) == 0) {
 			if (!FileCheck(eFILETYPE_GARAGE, 0) && !IsReadPending()) {
@@ -500,7 +500,7 @@ void CActSequence::LoadFullRoboyMenu() {
 // Address: 0x0007C720
 // Status: matching
 void CActSequence::StartFullRoboyMenu() {
-	if (g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX_MAYBE) - 1) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX) - 1) {
 		if (!FileCheck(eFILETYPE_SPRNORM, 0)) return;
 		CreateFullRoboyMenu(this, 1);
 	}
@@ -526,8 +526,8 @@ void CActSequence::WaitEndFullRoboyMenu() {
 // Address: 0x0007C800
 // Status: matching
 void CActSequence::ReturnFromFullRoboyMenu() {
-	FileFree(eFILETYPE_GARAGE, g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX_MAYBE));
-	switch (g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX_MAYBE)) {
+	FileFree(eFILETYPE_GARAGE, g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX));
+	switch (g_lpActMan->GetGlobal(eGLOBAL_GARAGEINDEX)) {
 		case 0:
 			FileFree(eFILETYPE_SPRNORM, 0);
 			g_lpActMan->setCoveredPauseNextFrame(FALSE);
@@ -537,7 +537,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 					switch (g_lpActMan->GetGlobal((eGLOBAL)0x1a4)) {
 						case 1:
 							// Character select
-							resetSomeGlobals();
+							ResetPlayerGlobals();
 							g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 							g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
 							g_lpActMan->SetGlobal((eGLOBAL)0x1a4, 0);
@@ -556,7 +556,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 							break;
 					}
 
-					resetSomeGlobals();
+					ResetPlayerGlobals();
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 0);
 					m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
@@ -579,7 +579,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 
 				case 2:
 					// Also character select?  Unsure how to trigger this path
-					resetSomeGlobals();
+					ResetPlayerGlobals();
 					g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 					g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, 95);
 					m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
@@ -600,7 +600,7 @@ void CActSequence::ReturnFromFullRoboyMenu() {
 				return;
 			}
 
-			resetSomeGlobals();
+			ResetPlayerGlobals();
 			g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 			m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 			return;
@@ -663,7 +663,7 @@ void CActSequence::PrepareTutorial() {
 
 	// prepare to start tutorial
 	g_SaveData.SaveDataResetTutorial();
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
@@ -714,7 +714,7 @@ void CActSequence::PrepareTestRun() {
 
 	// prepare to start test run
 	g_SaveData.SaveDataResetTestRun();
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
@@ -765,7 +765,7 @@ void CActSequence::PrepareUnused() {
 
 	// prepare to start whatever this was
 	g_SaveData.SaveDataResetUnused();
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
@@ -864,7 +864,7 @@ void CActSequence::WaitLoadVsMenu() {
 	if (FileCheck(eFILETYPE_GARAGE, 1)) {
 		m_NextMethod = eSEQUENCE_WaitEndVsMenu;
 
-		new CVersusMenu(this, eACTID_VSMENU_MAYBE, (eACTFLAG)0x200);
+		new CVersusMenu(this, eACTID_VERSUSMENU, (eACTFLAG)0x200);
 		g_lpProgress->Hide();
 	}
 }
@@ -872,7 +872,7 @@ void CActSequence::WaitLoadVsMenu() {
 // Address: 0x0007D100
 // Status: matching
 void CActSequence::WaitEndVsMenu() {
-	CActBase* lpAct = g_lpActMan->GetAction(eACTID_VSMENU_MAYBE);
+	CActBase* lpAct = g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (!lpAct) {
 		m_NextMethod = eSEQUENCE_ReturnFromVsMenu;
 	}
@@ -889,7 +889,7 @@ void CActSequence::ReturnFromVsMenu() {
 	FileFree(eFILETYPE_GARAGE, 1);
 	FileFree(eFILETYPE_SPRNORM, 0);
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1bb) == 0) {
-		resetSomeGlobals();
+		ResetPlayerGlobals();
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareStoryOrVsMission);
 		m_NextMethod = eSEQUENCE_PrepareStoryOrVsMission;
 		return;
@@ -977,7 +977,7 @@ void CActSequence::WaitLoadEnding() {
 		g_lpActMan->SetGlobal((eGLOBAL)0xb, 1);
 		g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
-		resetSomeGlobals();
+		ResetPlayerGlobals();
 		new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	}
 }
@@ -1025,7 +1025,7 @@ void CActSequence::PrepareStinger() {
 	g_lpActMan->SetGlobal((eGLOBAL)0xb, 0);
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
-	resetSomeGlobals();
+	ResetPlayerGlobals();
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
 	SetFadeEndColour(0, 1/60.f);
 }

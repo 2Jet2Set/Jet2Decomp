@@ -59,9 +59,9 @@ struct CCarGroup : CActBase {
 	UINT                     fileIndex;      // 0x44
 	CarGroupSpec    spec;           // 0x48
 	DWORD                    unused_0x70;
-	ICurve *              extraCurves_MAYBE[2];    // released in the destructor
+	ICurve *              extraCurves[2];          // released in the destructor
 	BYTE                     pad_0x7C[0x84 - 0x7C];
-	void *                   extraBuffers_MAYBE[2];    // freed in the destructor
+	void *                   extraBuffers[2];          // freed in the destructor
 	eACTID                   cars[10];       // 0x8C, action ids, 0 for none
 	CarTrackPoint * points[2];      // 0xB4, in the tracks
 	UINT                     carCount;       // 0xBC
@@ -104,7 +104,7 @@ struct CCarGroup : CActBase {
 	int  AddCar(UINT flags, UINT id, float startDistance, float speed);
 	void SpawnGroupCars(int replaceCars);
 	void PointOnTrack(int lane, float distance, D3DVECTOR * out);
-	void PointOnTrackAt_MAYBE(int lane, float distance, D3DVECTOR * out);
+	void PointOnTrackAt(int lane, float distance, D3DVECTOR * out);
 	void MoveAlongTrack(struct CTrackCar * child);
 	void MoveAlongBlendedTrack(struct CTrackCar * child);
 };
@@ -123,18 +123,18 @@ struct CarSpec {
 // The action with vtable 0x001CD6E8
 struct CTrackCar : CActBase {
 	int                       regionHandle;      // handle from CStageRegions::FindRegion
-	int                       regionValue_MAYBE;
-	int                       effectHandle_MAYBE;
+	int                       regionValue;
+	int                       effectHandle;
 	D3DVECTOR                 previous;      // 0x50, position of the last frame
 	int                       prevAngles[3]; // 0x5C
 	int                       prevPartAngles[2][3]; // copy of partAngles
 	float                     deceleration;
-	D3DVECTOR                 partOffsets_MAYBE[2];
+	D3DVECTOR                 partOffsets[2];
 	D3DVECTOR                 velocity;      // 0x9C, position minus previous
 	float                     matrix[16];    // 0xA8
 	int                       visibility;
 	float                     depth;      // depth of the model, becomes the action's m_fZ
-	int                       reserved_MAYBE;
+	int                       unused_0xF0;
 	UINT                      state;         // 0xF4
 	UINT                      parkedFrames;      // frames in state 4
 	UINT                      fileIndex;     // 0xFC
@@ -149,15 +149,15 @@ struct CTrackCar : CActBase {
 	ColliderBox           box;           // 0x178
 	CarSpec          spec;          // 0x190
 	Progress *                model;         // 0x1A8, FileGet kind 2; 0 while inactive
-	Progress *                tiltedModel_MAYBE;     // FileGet kind 3, only when spec.flags has bit 29
+	Progress *                tiltedModel;           // FileGet kind 3, only when spec.flags has bit 29
 	UINT                      flags;         // 0x1B0
-	int                       segmentIndex_MAYBE;
+	int                       segmentIndex;
 	int                       lane;     // index into CCarGroup::tracks
 	float                     distance;
 	float                     length;
 	float                     lookAhead;
 	float                     speed;
-	float                     blendStartDistance_MAYBE;
+	float                     blendStartDistance;
 	float                     unused_0x1D0;
 	float                     frontBlend;
 	float                     rearBlend;

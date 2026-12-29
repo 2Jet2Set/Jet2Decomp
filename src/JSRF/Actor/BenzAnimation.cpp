@@ -56,7 +56,7 @@ TagData g_benzTag = {
 
 // The parameters of the walk
 // Address: 0x00217078
-WalkerParams g_benzParams = {
+CarWalkParams g_benzParams = {
 	0.055555556f, 2.3148148f, 0.027777778f, 100.0f, 300.0f, 700.0f, 10.0f, 0x222, 1.3333334f, 0x10, 100.0f, 0
 };
 
@@ -107,8 +107,8 @@ void CBenz::UpdateAnimations() {
 	addModOrClamp(this->animations[0], &this->walkFrame, step, FALSE);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[0], this->walkFrame);
 	if (this->state == 4) {
-		float change = this->owner->speed - this->lastSpeed_MAYBE;
-		if (change != 0.0f || this->speedBlend_MAYBE != 1.0f) {
+		float change = this->owner->speed - this->lastSpeed;
+		if (change != 0.0f || this->moveBlend != 1.0f) {
 			if (change > 0.11111111f) {
 				change = 0.11111111f;
 			} else if (change < -0.11111111f) {
@@ -118,24 +118,24 @@ void CBenz::UpdateAnimations() {
 			if (FAbs(target - 1.0f) < 0.1f) {
 				target = 1.0f;
 			}
-			if (this->speedBlend_MAYBE < target) {
-				this->speedBlend_MAYBE = this->speedBlend_MAYBE + 0.16666667f;
-				if (this->speedBlend_MAYBE > 2.0f) {
-					this->speedBlend_MAYBE = 2.0f;
+			if (this->moveBlend < target) {
+				this->moveBlend = this->moveBlend + 0.16666667f;
+				if (this->moveBlend > 2.0f) {
+					this->moveBlend = 2.0f;
 				}
-			} else if (this->speedBlend_MAYBE > target) {
-				this->speedBlend_MAYBE = this->speedBlend_MAYBE - 0.16666667f;
-				if (this->speedBlend_MAYBE < 0.0f) {
-					this->speedBlend_MAYBE = 0.0f;
+			} else if (this->moveBlend > target) {
+				this->moveBlend = this->moveBlend - 0.16666667f;
+				if (this->moveBlend < 0.0f) {
+					this->moveBlend = 0.0f;
 				}
 			}
-			PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[1], this->speedBlend_MAYBE);
+			PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[1], this->moveBlend);
 		}
 	} else {
-		this->speedBlend_MAYBE = 1.0f;
+		this->moveBlend = 1.0f;
 	}
-	int turn = g_missionGeometry->AngleDifference(this->owner->angles.y, this->lastYaw_MAYBE);
-	if (turn != 0 || this->turnBlend_MAYBE != 1.0f) {
+	int turn = g_missionGeometry->AngleDifference(this->owner->angles.y, this->lastYaw);
+	if (turn != 0 || this->turnBlend != 1.0f) {
 		int limit = this->params->maxTurn >> 1;
 		if (turn > limit || turn < -limit) {
 			turn = (turn > limit) ? limit : -limit;
@@ -145,33 +145,33 @@ void CBenz::UpdateAnimations() {
 		if (FAbs(ratio - 1.0f) < 0.1f) {
 			target = 1.0f;
 		}
-		if (this->turnBlend_MAYBE < target) {
-			this->turnBlend_MAYBE = this->turnBlend_MAYBE + 0.16666667f;
-			if (this->turnBlend_MAYBE > 2.0f) {
-				this->turnBlend_MAYBE = 2.0f;
+		if (this->turnBlend < target) {
+			this->turnBlend = this->turnBlend + 0.16666667f;
+			if (this->turnBlend > 2.0f) {
+				this->turnBlend = 2.0f;
 			}
-		} else if (this->turnBlend_MAYBE > target) {
-			this->turnBlend_MAYBE = this->turnBlend_MAYBE - 0.16666667f;
-			if (this->turnBlend_MAYBE < 0.0f) {
-				this->turnBlend_MAYBE = 0.0f;
+		} else if (this->turnBlend > target) {
+			this->turnBlend = this->turnBlend - 0.16666667f;
+			if (this->turnBlend < 0.0f) {
+				this->turnBlend = 0.0f;
 			}
 		}
-		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[2], this->turnBlend_MAYBE);
+		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[2], this->turnBlend);
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[3], ratio);
 	}
 }
 
 // Address: 0x0021718C
 PointWalkerState g_benzStates[11] = {
-	&CPointWalker::State0,
-	&CPointWalker::State1,
-	&CPointWalker::State2,
-	(PointWalkerState)&CBenz::State3,
-	(PointWalkerState)&CBenz::State4,
+	&CPointWalker::PlaceAtStart,
+	&CPointWalker::WaitForPlayer,
+	&CPointWalker::Patrol,
+	(PointWalkerState)&CBenz::ChasePlayer,
+	(PointWalkerState)&CBenz::SlideAway,
 	&CPointWalker::Nop0Arg,
-	(PointWalkerState)&CBenz::State6,
-	(PointWalkerState)&CBenz::State7,
-	(PointWalkerState)&CBenz::State8,
-	(PointWalkerState)&CBenz::State9,
+	(PointWalkerState)&CBenz::StopTagged,
+	(PointWalkerState)&CBenz::BecomeWreck,
+	(PointWalkerState)&CBenz::BlowUp,
+	(PointWalkerState)&CBenz::Remove,
 	0
 };

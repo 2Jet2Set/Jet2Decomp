@@ -23,7 +23,7 @@ struct RingEffect {
 struct CTrailEffect : CActBase {
 	int                 state;       // 0x44, 3 stops it
 	DWORD               flags;       // 0x48, bit 0: the effects are over
-	int                 counter_MAYBE;    // 0x4C
+	int                 emitFrames;       // 0x4C
 	RingEffect  effects[0x3C]; // 0x50
 	UINT                head;        // 0x6E0, where the next effect goes
 	UINT                tail;        // 0x6E4, the oldest one

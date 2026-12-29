@@ -22,13 +22,13 @@ void CSaveMenu::Exec0Default() {
 		this->state = 1;
 		break;
 	case 1:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1.0f / 12.0f);
 			this->state = 2;
 		}
 		break;
 	case 2:
-		if (this->inputEnabled_MAYBE) {
+		if (this->inputEnabled) {
 			InputMenu();
 		}
 		break;
@@ -86,7 +86,7 @@ void CSaveMenu::Exec0Default() {
 		}
 		break;
 	case 8:
-		if (getSomeUnknownAllocated_0x6Field()) {
+		if (IsFadeOver()) {
 			SetFadeEndColour(0, 1.0f / 12.0f);
 			for (int i = 0; i < 3; i++) {
 				if (this->children[i] > 0) {
@@ -140,7 +140,7 @@ void CSaveMenu::ConfirmItem() {
 					this->state = 4;
 				} else {
 					int header = item - 1;
-					g_XboxSaveManager.Nop3Arg(header, (int)&this->headers[header].alwaysZero, name);
+					g_XboxSaveManager.Nop3Arg(header, (int)this->headers[header].saveName, name);
 					wsprintf(text, ioMessages[g_Language.Get()][4], name);
 					ShowMessage(text, -1, 0x28000000, -1);
 					this->state = 4;
@@ -609,35 +609,35 @@ void CSaveMenu::InputLoad() {
 	}
 	return;
 found:
-	g_activeController_MAYBE = i;
+	g_activeController = i;
 }
 
 // Address: 0x00069040
 // Status: matching
 // Menu input from the active controller only (save mode).
 void CSaveMenu::InputSave() {
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 4) {
+	if (g_activeControllerInput.pressedButtonMask & 4) {
 		ConfirmItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 1) {
+	if (g_activeControllerInput.pressedButtonMask & 1) {
 		ConfirmItem();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 8) {
+	if (g_activeControllerInput.pressedButtonMask & 8) {
 		CancelMenu();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 2) {
+	if (g_activeControllerInput.pressedButtonMask & 2) {
 		CancelMenu();
 		return;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x1000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
 		MoveCursorPrev();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x1000) {
+	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		if (++this->repeat[0].count > this->repeat[0].delay) {
 			MoveCursorPrev();
 			this->repeat[0].count = 0;
@@ -650,7 +650,7 @@ void CSaveMenu::InputSave() {
 		this->repeat[0].count = 0;
 		this->repeat[0].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY <= -0.5f) {
+	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->repeat[4].count == -1) {
 			this->repeat[4].count = 0;
 			MoveCursorPrev();
@@ -669,11 +669,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[4].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x2000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
 		MoveCursorNext();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x2000) {
+	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		if (++this->repeat[1].count > this->repeat[1].delay) {
 			MoveCursorNext();
 			this->repeat[1].count = 0;
@@ -686,7 +686,7 @@ void CSaveMenu::InputSave() {
 		this->repeat[1].count = 0;
 		this->repeat[1].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickY >= 0.5f) {
+	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->repeat[5].count == -1) {
 			this->repeat[5].count = 0;
 			MoveCursorNext();
@@ -705,11 +705,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[5].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x4000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x4000) {
 		MoveCursorLeft();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x4000) {
+	if (g_activeControllerInput.heldButtonMask & 0x4000) {
 		if (++this->repeat[3].count > this->repeat[3].delay) {
 			MoveCursorLeft();
 			this->repeat[3].count = 0;
@@ -722,7 +722,7 @@ void CSaveMenu::InputSave() {
 		this->repeat[3].count = 0;
 		this->repeat[3].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX <= -0.5f) {
+	if (g_activeControllerInput.lStickX <= -0.5f) {
 		if (this->repeat[7].count == -1) {
 			this->repeat[7].count = 0;
 			MoveCursorLeft();
@@ -741,11 +741,11 @@ void CSaveMenu::InputSave() {
 		this->repeat[7].delay = 15;
 	}
 
-	if (g_activeControllerInput_MAYBE.pressedButtonMask & 0x8000) {
+	if (g_activeControllerInput.pressedButtonMask & 0x8000) {
 		MoveCursorRight();
 		return;
 	}
-	if (g_activeControllerInput_MAYBE.heldButtonMask & 0x8000) {
+	if (g_activeControllerInput.heldButtonMask & 0x8000) {
 		if (++this->repeat[2].count > this->repeat[2].delay) {
 			MoveCursorRight();
 			this->repeat[2].count = 0;
@@ -758,7 +758,7 @@ void CSaveMenu::InputSave() {
 		this->repeat[2].count = 0;
 		this->repeat[2].delay = 15;
 	}
-	if (g_activeControllerInput_MAYBE.lStickX >= 0.5f) {
+	if (g_activeControllerInput.lStickX >= 0.5f) {
 		if (this->repeat[6].count == -1) {
 			this->repeat[6].count = 0;
 			MoveCursorRight();

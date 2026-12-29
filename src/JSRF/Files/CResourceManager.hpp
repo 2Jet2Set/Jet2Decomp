@@ -10,7 +10,7 @@ The resources a mission loads and frees (g_ResourceManager, CMission).
 enum eRESTYPE {
 	eRESTYPE_CURRENTPLAYER      = 0x1,
 	eRESTYPE_CHARACTER          = 0x2,
-	eRESTYPE_ENEMY_MAYBE        = 0x5,
+	eRESTYPE_ENEMY        = 0x5,
 	eRESTYPE_STAGEOBJECT        = 0x6,
 	eRESTYPE_TALKEVENT          = 0x8,
 	eRESTYPE_EVENT              = 0x9,
@@ -37,7 +37,7 @@ struct Resource {
 	DWORD    dwResId;
 	OffCnt   conditions;
 	OffCnt   writes;
-	UINT     unknown[2];
+	UINT     unused_0x18[2];
 };
 
 struct ResourceNode {
@@ -58,7 +58,7 @@ struct CResourceManager {
 	void FreeResource(eRESTYPE resType, DWORD dwResId);
 	void FreeUnusedResources(Resource* lpResources, UINT count);
 	void FreeAllResources();
-	void FreeCharacter_MAYBE(UINT * keepIds, UINT idCount);
+	void FreeOtherCharacters(UINT * keepIds, UINT idCount);
 };
 
 extern CResourceManager g_ResourceManager;

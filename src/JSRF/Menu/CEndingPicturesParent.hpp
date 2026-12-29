@@ -1,4 +1,4 @@
-/* The parent of the ending pictures (vtable 0x001CCB28, 0xB0 bytes, CEndingScene_MAYBE). */
+/* The parent of the ending pictures (vtable 0x001CCB28, 0xB0 bytes, CEndingScene). */
 #ifndef CENDINGPICTURESPARENT_HPP
 #define CENDINGPICTURESPARENT_HPP
 

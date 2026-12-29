@@ -12,16 +12,16 @@ extern Uint32 adxt_vsync_cnt;
 
 // Address: 0x0013AFA0
 // Status: matching
-void ADXXB_SetupSound(Sint32 directSound_MAYBE)
+void ADXXB_SetupSound(Sint32 ds)
 {
-	mwRnaSetupSnd(0, directSound_MAYBE);
+	mwRnaSetupSnd(0, ds);
 }
 
 // Address: 0x0013AFB0
 // Status: matching
-void AdxxbSetupThrd(void)
+void ADXT_Init(void)
 {
-	if (adxxb_init_cnt == 0) {
+	if (adxt_init_cnt == 0) {
 		ADXCRS_Init();
 		ADXCRS_Lock();
 		SJUNI_Init();
@@ -30,30 +30,30 @@ void AdxxbSetupThrd(void)
 		ADXERR_Init();
 		ADXSTM_Init();
 		ADXSJD_Init();
-		ADXF_Init_MAYBE();
+		ADXF_Init();
 		ADXRNA_Init();
 		memset(adxt_obj, 0, sizeof(adxt_obj));
 		LSC_Init();
-		if (adxxb_svr_enable_MAYBE == 1)
-			adxxb_svr_handle = SVM_SetCbSvr(2, (void (*)(void *))ADXXB_ExecServerEx, 0);
+		if (adxt_vsync_svr_flag == 1)
+			adxt_svr_id = SVM_SetCbSvr(2, (void (*)(void *))ADXXB_ExecServerEx, 0);
 		adxt_vsync_cnt = 0;
 		ADXCRS_Unlock();
 	}
-	adxxb_init_cnt++;
+	adxt_init_cnt++;
 }
 
 // Address: 0x0013B040
 // Status: matching
-void AdxxbShutdownThread(void)
+void ADXT_Finish(void)
 {
-	if (--adxxb_init_cnt == 0) {
+	if (--adxt_init_cnt == 0) {
 		ADXRNA_Finish();
-		ADXF_Finish_MAYBE();
+		ADXF_Finish();
 		ADXSTM_Finish();
 		LSC_Finish();
 		ADXCRS_Lock();
-		SVM_DelCbSvr(2, adxxb_svr_handle);
-		SFA_Finish();
+		SVM_DelCbSvr(2, adxt_svr_id);
+		SVM_Finish();
 		ADXCRS_Unlock();
 		ADXCRS_Lock();
 		ADXSJD_Finish();
@@ -66,23 +66,23 @@ void AdxxbShutdownThread(void)
 }
 
 // Address: 0x0022DB20
-Sint32 adxxb_svr_enable_MAYBE = 1;
+Sint32 adxt_vsync_svr_flag = 1;
 
 // Address: 0x0022DB24
 Char8 * adxxb_build = "\nADXXB Ver.1.14 Build:Dec 10 2001 17:51:30\n";
 
 // Address: 0x0025EE58
-Sint32 adxxb_init_cnt = 0;
+Sint32 adxt_init_cnt = 0;
 
 // Address: 0x0025EE5C
-Sint32 adxxb_svr_handle = 0;
+Sint32 adxt_svr_id = 0;
 
 // Address: 0x0025EE60
 Uint32 adxt_vsync_cnt = 0;
 
 // Address: 0x0025EE64
-Sint32 adxxb_rd_mode_MAYBE = 0;
+Sint32 adxwin_init_flag = 0;
 
 // Layout: stand-in (one array for the .bss up to adxm_init_level that no code in the image reads; the variables it covers are not known)
 // Address: 0x0025EE68
-unsigned char adxxb_fs_work_MAYBE[0x120] = {0};
+unsigned char adxwin_thread_kill_flag[0x120] = {0};

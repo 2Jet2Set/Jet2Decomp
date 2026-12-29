@@ -7,7 +7,7 @@ per player, the marker of the player's cursor over the player's cell and the pla
 
 
 struct CGridLabel : CActBase {
-	UINT             timer_MAYBE;
+	UINT             unused_0x44;
 	UINT             player;       // 0x48
 	eACTID           cursor;       // 0x4C, action id of the cursor of the player
 	Progress * cellLabel;     // FileGet(eFILETYPE_GARAGE, 1, 2, 10)

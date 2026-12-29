@@ -74,16 +74,16 @@ static ColliderSpherePart g_placedEnemyColliderParts[2] = {
 // Address: 0x0021B850
 ColliderSphere g_placedEnemyCollider = { g_placedEnemyColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
-// The place of the effect that ThrowFromModel makes (0x0021B874 is the next
+// The place of the effect that Shoot makes (0x0021B874 is the next
 // vector, for the other effect)
 // Address: 0x0021B868
-D3DVECTOR g_throwEffectPlace = { 0.055f, -5.0f, -1.18f };
+D3DVECTOR g_muzzlePlace = { 0.055f, -5.0f, -1.18f };
 
 // The place of the other effect (nothing in this object reads it)
 // Address: 0x0021B874
-static D3DVECTOR g_otherEffectPlace_MAYBE = { 0.055f, -6.0f, -1.18f };
+static D3DVECTOR g_otherMuzzlePlace = { 0.055f, -6.0f, -1.18f };
 
-// Read by AnimationState11: for each of the first 51 animations of the file
+// Read by PlayTagged: for each of the first 51 animations of the file
 // the index of the one that stands in for it
 // Address: 0x0021B880
 static int g_standInAnimations[0x33] = {
@@ -133,7 +133,7 @@ void CPlacedEnemy::UpdateAnimation() {
 // Address: 0x000F6B70
 // Status: matching
 // Slot 36: the animation 0 (from the pose of the third buffer).
-void CPlacedEnemy::AnimationState0() {
+void CPlacedEnemy::PlayStand() {
 	if (this->animPhase == 0) {
 		PoseTreeAtTime(this->model->meshes, this->savedPose, 0, this->currentPose, 0.0f);
 		this->animation = this->file->entries[15];
@@ -147,7 +147,7 @@ void CPlacedEnemy::AnimationState0() {
 // Address: 0x000F6BF0
 // Status: matching
 // Slot 37: the animation 41, once.
-void CPlacedEnemy::AnimationState1() {
+void CPlacedEnemy::PlayRaiseGun() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[41];
 		this->frame = 0.0f;
@@ -160,7 +160,7 @@ void CPlacedEnemy::AnimationState1() {
 // Address: 0x000F6C40
 // Status: matching
 // Slot 38: the animation 44, looped.
-void CPlacedEnemy::AnimationState2() {
+void CPlacedEnemy::PlayShoot() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[44];
 		this->frame = 0.0f;
@@ -174,7 +174,7 @@ void CPlacedEnemy::AnimationState2() {
 // Status: matching
 // Slot 39: the animation 42, with a second one (49 or 50) laid over it when
 // the heading of the object turns.
-void CPlacedEnemy::AnimationState3() {
+void CPlacedEnemy::PlayShootTurning() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[42];
 		this->frame = 0.0f;
@@ -199,7 +199,7 @@ void CPlacedEnemy::AnimationState3() {
 // Address: 0x000F6D60
 // Status: matching
 // Slot 40: the animation 43, then back to the animation 0.
-void CPlacedEnemy::AnimationState4() {
+void CPlacedEnemy::PlayLowerGun() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[43];
 		this->frame = 0.0f;
@@ -214,7 +214,7 @@ void CPlacedEnemy::AnimationState4() {
 // Address: 0x000F6DD0
 // Status: matching
 // Slot 41: the animation 7, then back to the animation 0.
-void CPlacedEnemy::AnimationState5() {
+void CPlacedEnemy::PlayGetUpForward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[7];
 		this->frame = 0.0f;
@@ -229,7 +229,7 @@ void CPlacedEnemy::AnimationState5() {
 // Address: 0x000F6E30
 // Status: matching
 // Slot 42: the animation 6, then back to the animation 0.
-void CPlacedEnemy::AnimationState6() {
+void CPlacedEnemy::PlayGetUpBackward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[6];
 		this->frame = 0.0f;
@@ -244,7 +244,7 @@ void CPlacedEnemy::AnimationState6() {
 // Address: 0x000F6E90
 // Status: matching
 // Slot 43: the animation 33, once; the state functions wait for the 2.
-void CPlacedEnemy::AnimationState7() {
+void CPlacedEnemy::PlayFlyRight() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[33];
 		this->frame = 0.0f;
@@ -259,7 +259,7 @@ void CPlacedEnemy::AnimationState7() {
 // Address: 0x000F6F00
 // Status: matching
 // Slot 44: the animation 34, once.
-void CPlacedEnemy::AnimationState8() {
+void CPlacedEnemy::PlayLandRight() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[34];
 		this->frame = 0.0f;
@@ -274,7 +274,7 @@ void CPlacedEnemy::AnimationState8() {
 // Address: 0x000F6F70
 // Status: matching
 // Slot 45: the animation 35, once.
-void CPlacedEnemy::AnimationState9() {
+void CPlacedEnemy::PlayFlyLeft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[35];
 		this->frame = 0.0f;
@@ -289,7 +289,7 @@ void CPlacedEnemy::AnimationState9() {
 // Address: 0x000F6FE0
 // Status: matching
 // Slot 46: the animation 36, once.
-void CPlacedEnemy::AnimationState10() {
+void CPlacedEnemy::PlayLandLeft() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[36];
 		this->frame = 0.0f;
@@ -305,7 +305,7 @@ void CPlacedEnemy::AnimationState10() {
 // Status: matching
 // Slot 47: the animation that the table g_standInAnimations gives for the one that
 // runs (when it is one of the first 51 of the file), once.
-void CPlacedEnemy::AnimationState11() {
+void CPlacedEnemy::PlayTagged() {
 	if (this->animPhase == 0) {
 		for (UINT i = 0; i < 0x33; i++) {
 			if (this->animation == this->file->entries[i]) {
@@ -325,7 +325,7 @@ void CPlacedEnemy::AnimationState11() {
 // Address: 0x000F70E0
 // Status: matching
 // Slot 48: starts on the last frame of the animation.
-void CPlacedEnemy::AnimationState12() {
+void CPlacedEnemy::HoldLastFrame() {
 	if (this->animPhase == 0) {
 		int length = this->animation->frames;
 		this->animPhase = 1;
@@ -336,7 +336,7 @@ void CPlacedEnemy::AnimationState12() {
 // Address: 0x000F7120
 // Status: matching
 // Slot 49: the animation 12, looped; the animation 0xE follows it.
-void CPlacedEnemy::AnimationState13() {
+void CPlacedEnemy::PlayFallForward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[12];
 		this->frame = 0.0f;
@@ -352,7 +352,7 @@ void CPlacedEnemy::AnimationState13() {
 // Address: 0x000F7180
 // Status: matching
 // Slot 50: the animation 13, once.
-void CPlacedEnemy::AnimationState14() {
+void CPlacedEnemy::PlayFallForwardLanding() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[13];
 		this->frame = 0.0f;
@@ -365,7 +365,7 @@ void CPlacedEnemy::AnimationState14() {
 // Address: 0x000F71D0
 // Status: matching
 // Slot 51: the animation 10, looped; the animation 0x10 follows it.
-void CPlacedEnemy::AnimationState15() {
+void CPlacedEnemy::PlayFallBackward() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[10];
 		this->frame = 0.0f;
@@ -381,7 +381,7 @@ void CPlacedEnemy::AnimationState15() {
 // Address: 0x000F7230
 // Status: matching
 // Slot 52: the animation 11, once.
-void CPlacedEnemy::AnimationState16() {
+void CPlacedEnemy::PlayFallBackwardLanding() {
 	if (this->animPhase == 0) {
 		this->animation = this->file->entries[11];
 		this->frame = 0.0f;

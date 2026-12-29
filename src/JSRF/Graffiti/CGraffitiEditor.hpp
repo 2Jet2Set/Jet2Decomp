@@ -18,7 +18,7 @@ struct CGraffitiEditor : CActBase {
 	BOOL             loading;    // 0x50
 	UINT             counter;    // 0x54
 	GraffitiTags tags[4];    // 0x58, a copy of CGraffitiMenu::tags made by the constructor
-	int              backupIndex_MAYBE;   // 0xF8, 0 or 1 for a custom tag, 2 or 3 for the others (1 more from variant 4): given to the two copies of the picture
+	int              backupIndex;         // 0xF8, 0 or 1 for a custom tag, 2 or 3 for the others (1 more from variant 4): given to the two copies of the picture
 
 	CGraffitiEditor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x001244E0
 	virtual ~CGraffitiEditor();                                              // 0x00124700, scalar deleting destructor 0x00124B00

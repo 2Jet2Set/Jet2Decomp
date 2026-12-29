@@ -13,7 +13,7 @@ first object (PlayerHelpers) are declared in JSRF/PlayerHelpers.hpp.
 // The vs. settings block of FillPauseSummary (MissionStats, 0x118 bytes) as
 // rollVsItem reads it: item weights by level, for players with and without a camera
 void FillPauseSummary(struct MissionStats * out);
-extern int vsItems_MAYBE[8];
+extern int g_vsItems[8];
 
 // Overlay helpers of the player camera (cdecl)
 void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode);

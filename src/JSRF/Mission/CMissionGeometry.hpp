@@ -57,8 +57,8 @@ struct CMissionGeometry {
 	void  ReflectContact(D3DVECTOR * out, ColliderResult * contact, float a, float b);
 	void  TurnToSide(float * direction, int * angles, int halfTurn);
 	BOOL  IsPlayerReachable();
-	BOOL  IsSphereInView_MAYBE(D3DVECTOR4 * sphere, float distance);   // returns FALSE, folded into 0x00157F10
-	BOOL  IsWallFlags_MAYBE(UINT flags);
+	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // returns FALSE, folded into 0x00157F10
+	BOOL  IsWallFlags(UINT flags);
 	void  UpdatePointSprite(int point);
 	void  ReleasePoint(int * point);
 	void  DrawTagProgress(UINT tag);

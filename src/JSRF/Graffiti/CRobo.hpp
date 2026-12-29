@@ -2,14 +2,14 @@
 Declarations for the object at 0x000E96E0 (see CRobo.cpp): the
 component CRobo (vtable 0x001CEE78, 0x1F4 bytes) of a mission object, a
 state machine that plays a route of points with a model, four collider spheres
-and a helper object, derived from CMissionComponent_MAYBE.
+and a helper object, derived from CMissionComponent.
 */
 
 #ifndef CROBO_HPP
 #define CROBO_HPP
 
 #include "../Actor/CPathEnemy.hpp" // EnemyModel, ColliderResult, AddManagerPoint
-#include "../Actor/CRouteWalker.hpp" // CMissionComponent_MAYBE, CFlock
+#include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
 #include "../Actor/CArmKaijin.hpp" // NewAnimation
@@ -22,16 +22,16 @@ and a helper object, derived from CMissionComponent_MAYBE.
 // constructor is 0x000EB830, and its other methods are in the range after
 // CRobo). Only what the component reads is named; the constructor
 // writes -1 over the first six words.
-struct CSpray {
-	DWORD sprayKind;
+struct CRoboBase {
+	DWORD roboKind;
 	UINT  rails[5];
 	int   sounds[8];       // 0x18, two groups of four sound handles
 	int   handle;          // 0x38, a sound handle
 	UINT  tags[4];         // 0x3C, the ids of the tags that RegisterTags registers
 	float tagFraction[4];
-	float tagGlowTo_MAYBE[4];
+	float tagOffset[4];
 
-	CSpray(DWORD kind);                    // 0x000EB830
+	CRoboBase(DWORD kind);                 // 0x000EB830
 	void MakeRails();
 	void FreeRails();
 	void PlaceRails(Progress * model);
@@ -53,15 +53,15 @@ struct RoboFile {
 	CollisionTreeNode * *      collisions;   // 0x20
 };
 
-// The fields from 0x04 to 0x2F. The component derives from CMissionComponent_MAYBE, from
-// these and from the helper (CSpray) at 0x30: the original constructor
-// stores the vtable of CMissionComponent_MAYBE and runs the helper's constructor before
+// The fields from 0x04 to 0x2F. The component derives from CMissionComponent, from
+// these and from the helper (CRoboBase) at 0x30: the original constructor
+// stores the vtable of CMissionComponent and runs the helper's constructor before
 // it stores its own vtable (a member would be constructed after the vtable
 // store), and the state table has 8-byte entries (pointers to members of a
 // class with multiple inheritance) and a dynamic initializer.
-// Layout: stand-in (members of the base class as a struct of their own, which puts CSpray at 0x30)
+// Layout: stand-in (members of the base class as a struct of their own, which puts CRoboBase at 0x30)
 struct RoboFields {
-	CFlock *      owner;       // 0x04
+	CMissionObject *      owner; // 0x04
 	int                 state;       // 0x08, index in g_roboStates
 	BYTE                pad_0x0C[4];
 	int                 counter;     // 0x10
@@ -70,7 +70,7 @@ struct RoboFields {
 	float               light;       // 0x2C, from LightStack::LightValue
 };
 
-struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray {
+struct CRobo : CMissionComponent, RoboFields, CRoboBase {
 	BYTE                pad_0x9C[4];
 	D3DVECTOR *         points;      // 0xA0
 	UINT                count;       // 0xA4
@@ -78,11 +78,11 @@ struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray {
 	UINT                index;       // 0xAC
 	D3DVECTOR4          position4;   // 0xB0, the model's place in view space
 	BYTE                pad_0xC0[4];
-	int                 markTimer;    // 0xC4
-	UINT                marksDropped;    // 0xC8
+	int                 ringTimer;    // 0xC4
+	UINT                ringsDropped;    // 0xC8
 	int                 effects[5];  // 0xCC
-	int                 handles[4];  // 0xE0
-	int                 markUp[4]; // 0xF0
+	int                 footEffects[4]; // 0xE0
+	int                 footUp[4]; // 0xF0
 	int                 topEffect;   // 0x100
 	int                 placeEffects[3]; // 0x104
 	Progress * *        models;      // 0x110
@@ -90,13 +90,13 @@ struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray {
 	Motion * *    animations;  // 0x118
 	Motion *             motion;   // 0x11C
 	Motion *      blendMotion;   // 0x120
-	Motion *      overlayMotion_MAYBE;   // 0x124
+	Motion *      overlayMotion;         // 0x124
 	Motion *              pose;        // 0x128
 	float               motionFrame;   // 0x12C, the frame of motion
 	float               blendFrame;   // 0x130
-	float               overlayFrame_MAYBE;   // 0x134
-	float               frame6_MAYBE;   // 0x138
-	float               frame13_MAYBE;   // 0x13C, the frame of animation 0x13
+	float               overlayFrame;         // 0x134
+	float               idleFrame;      // 0x138
+	float               glowFrame;       // 0x13C, the frame of animation 0x13
 	float               blendWeight;   // 0x140
 	int                 phase;       // 0x144
 	int                 lastPhase;   // 0x148, the phase that RunPhase saw last
@@ -105,56 +105,56 @@ struct CRobo : CMissionComponent_MAYBE, RoboFields, CSpray {
 	ObjectCollisionNode *              collision;   // 0x1E0
 	ObjectCollisionEntry entry;  // 0x1E4
 	int                 point;       // 0x1EC
-	int                 releasePoint_MAYBE;   // 0x1F0
+	int                 releasePoint;         // 0x1F0
 
-	CRobo(CFlock * owner);                         // 0x000EA3B0
+	CRobo(CMissionObject * owner);                 // 0x000EA3B0
 	virtual ~CRobo();                                    // 0x000EA570, scalar deleting destructor 0x000EACB0
 	virtual void Update();                                    // 0x000EA6A0
-	virtual void LateUpdate_MAYBE();                                    // 0x000E96E0
+	virtual void LateUpdate();                                          // 0x000E96E0
 	virtual void Draw(unsigned phase);                    // 0x000E97F0
-	virtual void DrawEvent_MAYBE(unsigned phase);                    // 0x000E9A40
+	virtual void DrawFreezeCam(unsigned phase);                      // 0x000E9A40
 
 	// The states that g_roboStates lists by number
-	void State0();
-	void State1();
-	void State2();
-	void State3();
-	void State4();
-	void State5();
-	void State6();
+	void PlaceAtStart();
+	void Walk();
+	void TurnToPoint();
+	void StartCharge();
+	void Charge();
+	void Stomp();
+	void DropRings();
 	void StartWalk();
-	void State8();
-	void State9();
+	void BecomeWreck();
+	void StartWreckEffects();
 
 	BOOL TurnToNextPoint();
-	void QueueMarkColliders();
-	void GetMarkPosition(D3DVECTOR * out);
-	void GetMarkPositions(D3DVECTOR out[5]);
-	void FollowMarks();
+	void QueueFootColliders();
+	void GetChargeCentre(D3DVECTOR * out);
+	void GetChargePlaces(D3DVECTOR out[5]);
+	void FollowFeet();
 	BOOL WalkToNextPoint();
 	void RunPhase();                                        // 0x000ED010, in RoboPhases
 
-	// The phases that g_sprayerPhases lists by number (RoboPhases)
-	void Phase0();
-	void Phase1();
-	void Phase2();
-	void Phase3();
-	void Phase4();
-	void Phase5();
-	void Phase6();
+	// The phases that g_roboPhases lists by number (RoboPhases)
+	void PlayWalk();
+	void KeepWalking();
+	void BlendToAttack();
+	void PlayAttack();
+	void BlendToWalk();
+	void PlayStomp();
+	void PoseWreck();
 	void Nop0Arg();
 };
 
 typedef void (CRobo::*RoboState)();
 extern RoboState g_roboStates[11];
-extern RoboState g_sprayerPhases[7];
+extern RoboState g_roboPhases[7];
 
 // Called by the states with a place (0x000EB160), and the sound callback that
 // the factory stores in the owner (0x000EB750)
-void __cdecl MakeSprayRing(CFlock * object, D3DVECTOR * position);
+void __cdecl MakeShockRing(CMissionObject * object, D3DVECTOR * position);
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position);
 
 // The factory (0x000EAC20): makes the component of a mission object
-void __cdecl MakeRobo(CFlock * object, MissionRecord * record);
+void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record);
 
 #endif

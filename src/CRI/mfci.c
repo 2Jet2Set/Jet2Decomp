@@ -24,7 +24,7 @@ extern MFCI mfci_obj[40];
 extern char mfci_err_str[256];
 extern void (*mfci_err_func)();
 extern void *mfci_err_obj;
-extern void *mfci_vtable[26];
+extern void *mfci_vtbl[26];
 
 extern void SVM_Lock(void);
 extern void SVM_Unlock(void);
@@ -46,7 +46,7 @@ static const char *const volatile mfci_build = "\nMFCI/XB Ver.1.02 Build:Dec 10 
 void *mfCiGetInterface(void)
 {
 	(void)mfci_build;
-	return mfci_vtable;
+	return mfci_vtbl;
 }
 
 // Address: 0x00140CD0
@@ -329,14 +329,14 @@ void mfCiClose(MFCI *h)
 
 
 
-extern unsigned char mfci_tmp_MAYBE[0x40];
+extern unsigned char mfci_tmp[0x40];
 
 
 
 static void cri_nop(void) { }
 // Address: 0x0022DC00
 // Layout: stand-in (a table of void pointers cast from functions where the device interface struct belongs)
-void *mfci_vtable[26] = {
+void *mfci_vtbl[26] = {
 	(void *)cri_nop, (void *)mfCiEntryErrFunc, (void *)mfCiGetFileSize, 0,
 	(void *)mfCiOpen, (void *)mfCiClose, (void *)mfCiSeek, (void *)mfCiTell,
 	(void *)mfCiReqRd, 0, (void *)mfCiStopTr, (void *)mfCiGetStat,

@@ -108,7 +108,7 @@ float CPlayer::EntryAnimationFrames(int animationId) {
 
 // Address: 0x000A02E0
 // Status: matching
-int CPlayer::HasStateFlag100_MAYBE() {
+int CPlayer::IsFallingBackward() {
 	return (stateEntry(this, this->currentAnimation)->flags >> 8) & 1;
 }
 
@@ -134,9 +134,9 @@ BOOL CPlayer::IsMirrored() {
 int CPlayer::PickComboAnimation() {
 	this->grindComboSide = (this->grindComboSide - 1) & 1;
 	if ((this->mirrored != 0 && (stateEntry(this, this->currentAnimation)->flags & 0x20) == 0) || (stateEntry(this, this->currentAnimation)->flags & 8) != 0) {
-		int value = this->somePlayerFile2[this->grindComboSide + 4];
+		int value = this->comboStarts[this->grindComboSide + 4];
 		this->grindComboStep = value;
-		return g_comboStartAnimations_MAYBE[value];
+		return g_comboStartAnimations[value];
 	}
 	this->grindComboStep = 0;
 	int animation = this->grindComboSide != 0 ? 0x4C : 0x48;
@@ -152,17 +152,17 @@ int CPlayer::ToggleMirrorAnimation() {
 		if ((UINT)this->grindComboStep >= 6) {
 			this->grindComboStep = 0;
 		}
-		return g_mirroredComboAnimations_MAYBE[this->grindComboStep];
+		return g_mirroredComboAnimations[this->grindComboStep];
 	}
 	this->mirrored = 1;
 	if (this->currentAnimation != 0x48 && this->currentAnimation != 0x4C) {
 		this->currentAnimation = 0;
-		return g_mirroredComboAnimations_MAYBE[this->grindComboStep];
+		return g_mirroredComboAnimations[this->grindComboStep];
 	}
 	this->currentAnimation = 0;
-	int value = this->somePlayerFile2[this->grindComboSide + 2];
+	int value = this->comboStarts[this->grindComboSide + 2];
 	this->grindComboStep = value;
-	return g_comboSideAnimations_MAYBE[this->grindComboSide + value * 2];
+	return g_comboSideAnimations[this->grindComboSide + value * 2];
 }
 
 // Address: 0x000A0490
@@ -173,11 +173,11 @@ int CPlayer::AdvanceComboAnimation() {
 		if ((UINT)this->grindComboStep >= 6) {
 			this->grindComboStep = 0;
 		}
-		return g_comboFollowAnimations_MAYBE[this->grindComboStep];
+		return g_comboFollowAnimations[this->grindComboStep];
 	}
-	int value = this->somePlayerFile2[this->grindComboSide];
+	int value = this->comboStarts[this->grindComboSide];
 	this->grindComboStep = value;
-	return g_comboSideAnimations_MAYBE[this->grindComboSide + value * 2];
+	return g_comboSideAnimations[this->grindComboSide + value * 2];
 }
 
 // Address: 0x000A04F0
@@ -193,17 +193,6 @@ int CPlayer::NextJumpTrickAnimation() {
 
 // Address: 0x000A0520
 // Status: matching
-int CPlayer::NextYTrickAnimation() {
-	UINT value = g_yTrickAnimations[this->trickIndex];
-	this->trickIndex = this->trickIndex + 1;
-	if ((UINT)this->trickIndex >= 4) {
-		this->trickIndex = 0;
-	}
-	return value;
-}
-
-// Address: 0x000A0550
-// Status: matching
 int CPlayer::NextXTrickAnimation() {
 	UINT value = g_xTrickAnimations[this->trickIndex];
 	this->trickIndex = this->trickIndex + 1;
@@ -213,7 +202,18 @@ int CPlayer::NextXTrickAnimation() {
 	return value;
 }
 
-// Reads the two values of the state out of the table comboPathRows_MAYBE (the row of the state in the list
+// Address: 0x000A0550
+// Status: matching
+int CPlayer::NextYTrickAnimation() {
+	UINT value = g_yTrickAnimations[this->trickIndex];
+	this->trickIndex = this->trickIndex + 1;
+	if ((UINT)this->trickIndex >= 4) {
+		this->trickIndex = 0;
+	}
+	return value;
+}
+
+// Reads the two values of the state out of the table grindPathRows (the row of the state in the list
 // at 0x00215180). Each arm stores its own ABS(): VC7 merges the identical tails into the first
 // arm's copy, so the normal variant jumps back into it (one difference after the if/else would
 // put it after both arms).
@@ -222,13 +222,13 @@ int CPlayer::NextXTrickAnimation() {
 void CPlayer::LoadStateValues() {
 	UINT i = 0;
 	do {
-		if (g_comboPathAnimations_MAYBE[i] == (UINT)this->currentAnimation) {
+		if (g_grindPathAnimations[i] == (UINT)this->currentAnimation) {
 			if (this->mirrored != 0) {
-				ComboPathRow * row = &this->comboPathRows_MAYBE[i];
+				GrindPathRow * row = &this->grindPathRows[i];
 				this->pathStep = row->values[8];
 				this->pathLookahead = ABS(row->values[11] - row->values[8]);
 			} else {
-				ComboPathRow * row = &this->comboPathRows_MAYBE[i];
+				GrindPathRow * row = &this->grindPathRows[i];
 				this->pathStep = row->values[2];
 				this->pathLookahead = ABS(row->values[5] - row->values[2]);
 			}
@@ -254,11 +254,11 @@ void CPlayer::NextState(int previousState) {
 	this->boostPoseWeight = 0;
 	this->fastSkateBlend = 0;
 	this->idleTimer = 0;
-	this->skipRailSearch_MAYBE = 0;
+	this->skipRailSearch = 0;
 	this->lastWallPlane = 0;
 	this->braking = 0;
-	this->brakeAnimationActive_MAYBE = 0;
-	this->turningAround_MAYBE = 0;
+	this->brakeAnimationActive = 0;
+	this->turningAround = 0;
 	this->animationLocked = 0;
 	this->sliding = 0;
 	this->skateLean = 0;
@@ -290,7 +290,7 @@ void CPlayer::NextState(int previousState) {
 		break;
 	case 9:
 		this->requestedAnimation = 0x7F;
-		dealDamage_MAYBE(this->stats->damageFall, 3, 2, 1);
+		DealDamage(this->stats->damageFall, 3, 2, 1);
 		CreateUpEffect();
 		this->speedForwards = this->speedForwards * 0.5f;
 		this->animationLocked = 1;
@@ -816,8 +816,8 @@ PlayerStatePair g_playerStateEntries[199] = {
 };
 
 // Address: 0x00214F40
-extern UINT g_popupTextIds_MAYBE[98];
-UINT g_popupTextIds_MAYBE[98] = {
+extern UINT g_trickNameIds[98];
+UINT g_trickNameIds[98] = {
 	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb,
 	0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x12, 0x13, 0x14, 0x15, 0x16, 0,
 	1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc,
@@ -831,20 +831,20 @@ UINT g_popupTextIds_MAYBE[98] = {
 
 
 // Address: 0x002150C8
-UINT g_comboStartAnimations_MAYBE[6] = { 0x18, 0x20, 0x28, 0x30, 0x38, 0x40 };
+UINT g_comboStartAnimations[6] = { 0x18, 0x20, 0x28, 0x30, 0x38, 0x40 };
 
 // Address: 0x002150E0
-UINT g_comboSideAnimations_MAYBE[12] = {
+UINT g_comboSideAnimations[12] = {
 	0x19, 0x1a, 0x21, 0x22, 0x29, 0x2a, 0x31, 0x32, 0x39, 0x3a, 0x41, 0x42
 };
 
 // Address: 0x00215110
-UINT g_mirroredComboAnimations_MAYBE[6] = {
+UINT g_mirroredComboAnimations[6] = {
 	0x1b, 0x23, 0x2b, 0x33, 0x3b, 0x43
 };
 
 // Address: 0x00215128
-UINT g_comboFollowAnimations_MAYBE[6] = {
+UINT g_comboFollowAnimations[6] = {
 	0x1c, 0x24, 0x2c, 0x34, 0x3c, 0x44
 };
 
@@ -852,15 +852,15 @@ UINT g_comboFollowAnimations_MAYBE[6] = {
 UINT g_jumpTrickAnimations[4] = { 0x5a, 0x5b, 0x5c, 0x5d };
 
 // Address: 0x00215150
-DWORD g_extraTrickAnimations_MAYBE[4] = {
+DWORD g_unusedTrickAnimations[4] = {
 	0x62, 0x63, 0x64, 0x65
 };
 
 // Address: 0x00215160
-UINT g_yTrickAnimations[4] = { 0x5e, 0x5f, 0x60, 0x61 };
+UINT g_xTrickAnimations[4] = { 0x5e, 0x5f, 0x60, 0x61 };
 
 // Address: 0x00215170
-UINT g_xTrickAnimations[4] = { 0x66, 0x67, 0x68, 0x69 };
+UINT g_yTrickAnimations[4] = { 0x66, 0x67, 0x68, 0x69 };
 
 // Address: 0x00215180
-UINT g_comboPathAnimations_MAYBE[0x20] = { 0x18, 0x1b, 0x19, 0x1a, 0x1c, 0x20, 0x23, 0x21, 0x22, 0x24, 0x28, 0x2b, 0x29, 0x2a, 0x2c, 0x30, 0x33, 0x31, 0x32, 0x34, 0x38, 0x3b, 0x39, 0x3a, 0x3c, 0x40, 0x43, 0x41, 0x42, 0x44, 0x48, 0x4c };
+UINT g_grindPathAnimations[0x20] = { 0x18, 0x1b, 0x19, 0x1a, 0x1c, 0x20, 0x23, 0x21, 0x22, 0x24, 0x28, 0x2b, 0x29, 0x2a, 0x2c, 0x30, 0x33, 0x31, 0x32, 0x34, 0x38, 0x3b, 0x39, 0x3a, 0x3c, 0x40, 0x43, 0x41, 0x42, 0x44, 0x48, 0x4c };

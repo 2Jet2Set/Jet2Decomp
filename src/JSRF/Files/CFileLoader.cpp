@@ -26,7 +26,7 @@ static UINT g_fileLoaderIds[12] = {
 // Address: 0x0007E0E0
 // Status: matching
 void CancelFileLoader() {
-	CFileLoader * loader = (CFileLoader *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1DF3);
+	CFileLoader * loader = (CFileLoader *)g_lpActMan->GetAction(eACTID_FILELOADER);
 	if (loader != NULL) {
 		loader->cancelRequested = 1;
 	}
@@ -35,7 +35,7 @@ void CancelFileLoader() {
 // Address: 0x0007E100
 // Status: matching
 BOOL IsFileLoaderNotAllocated() {
-	return g_lpActMan->GetAction(eACTID_UNKNOWN_0x1DF3) == NULL;
+	return g_lpActMan->GetAction(eACTID_FILELOADER) == NULL;
 }
 
 // Address: 0x0007E120
@@ -90,7 +90,7 @@ void CFileLoader::Exec0Default() {
 // Address: 0x0007E260
 // Status: matching
 void AllocFileLoader(CActBase * parent) {
-	new CFileLoader(parent, eACTID_UNKNOWN_0x1DF3, eACTFLAG_NONE);
+	new CFileLoader(parent, eACTID_FILELOADER, eACTFLAG_NONE);
 }
 
 // Address: 0x0007E2D0

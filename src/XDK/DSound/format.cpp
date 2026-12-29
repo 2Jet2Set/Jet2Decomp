@@ -63,15 +63,15 @@ struct AdpcmBlockShape
     DWORD dwSamplesPerBlock;
     DWORD dwBitsPerSample;
     WORD wBytesPerBlock;
-    WORD wFlags_MAYBE;
+    WORD unused_0x0A;
 };
 
 // Layout: stand-in (nothing refers to these, and no form that drops its references leaves them behind)
 // Address: 0x001B9F18
-extern const AdpcmBlockShape g_adpcmBlockShapeFlagged_MAYBE = { 64, 4, 36, 4 };
+extern const AdpcmBlockShape g_adpcmBlockShapeFlagged = { 64, 4, 36, 4 };
 // Layout: stand-in (as above)
 // Address: 0x001B9F24
-extern const AdpcmBlockShape g_adpcmBlockShape_MAYBE = { 64, 4, 36, 0 };
+extern const AdpcmBlockShape g_adpcmBlockShape = { 64, 4, 36, 0 };
 
 // Address: 0x001A4B2B
 // Status: matching

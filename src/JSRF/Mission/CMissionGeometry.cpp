@@ -3,7 +3,7 @@ Object 0x000C12F0-0x000C200F: the class CMissionGeometry (vtable 0x001CDC58).
 */
 
 #include "CMissionGeometry.hpp"
-#include "../Effect/CScatterEffect_MAYBE.hpp"
+#include "../Effect/CPeople.hpp"
 #include "Progress.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -161,7 +161,7 @@ BOOL CMissionGeometry::IsPlayerReachable() {
 
 // Address: 0x000C1670
 // Status: matching
-BOOL CMissionGeometry::IsWallFlags_MAYBE(UINT flags) {
+BOOL CMissionGeometry::IsWallFlags(UINT flags) {
 	if ((flags & 0x24) == 0 && (flags & 0x800) == 0) {
 		return FALSE;
 	}
@@ -448,7 +448,7 @@ void CMissionGeometry::ShowTextOverlay() {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(player->cameraActID);
 	if (camera != NULL) {
-		SetWindowMissionFigures(camera->textOverlayID_MAYBE, 1);
+		SetWindowMissionFigures(camera->windowID, 1);
 	}
 }
 

@@ -102,8 +102,8 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 				if (section->first.size != 0) {
 					anims->block = (PlayerAnimsBlock *)((BYTE *)section + section->first.offset);
 					PlayerAnimsBlock * block = anims->block;
-					if (block->dataOffset_MAYBE != 0) {
-						block->dataOffset_MAYBE += (UINT)block;
+					if (block->dataOffset != 0) {
+						block->dataOffset += (UINT)block;
 					}
 				}
 			}
@@ -179,8 +179,8 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 				if (section->first.size != 0) {
 					character->binBlock = (PlayerAnimsBlock *)((BYTE *)section + section->first.offset);
 					PlayerAnimsBlock * block = (PlayerAnimsBlock *)character->binBlock;
-					if (block->dataOffset_MAYBE != 0) {
-						block->dataOffset_MAYBE += (UINT)block;
+					if (block->dataOffset != 0) {
+						block->dataOffset += (UINT)block;
 					}
 				}
 			}
@@ -309,7 +309,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
 								RelocateModels(sub, data);
-								character->models[j] = new CLayeredProgress_MAYBE;
+								character->models[j] = new CLayeredProgress;
 								character->models[j]->flags &= ~2;
 								character->models[j]->flags |= 2;
 								character->models[j]->flags &= ~8;
@@ -319,7 +319,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 									model->flags = flags & ~4;
 									character->models[j]->flags |= 4;
 								}
-								character->models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 								character->models[j]->partTextures = (UINT *)character->section0Copies[j];
 								character->models[j]->stage1Key = TextureKeyForKind(0);
 								character->models[j]->stage23Key = 0x102;
@@ -368,7 +368,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
 								RelocateModels(sub, data);
-								(&character->section3Model)[j] = new CGizaProgress_MAYBE;
+								(&character->section3Model)[j] = new CGizaProgress;
 								(&character->section3Model)[j]->flags &= ~4;
 								(&character->section3Model)[j]->flags |= 4;
 								(&character->section3Model)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
@@ -418,7 +418,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
 								RelocateModels(sub, data);
-								(&character->section5Model)[j] = new CSkinProgress;
+								(&character->section5Model)[j] = new CShadowProgress;
 								(&character->section5Model)[j]->flags &= ~2;
 								(&character->section5Model)[j]->flags |= 2;
 								(&character->section5Model)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
@@ -467,10 +467,10 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
 								RelocateModels(sub, data);
-								character->section7Models[j] = new CLayeredProgress_MAYBE;
+								character->section7Models[j] = new CLayeredProgress;
 								character->section7Models[j]->flags &= ~2;
 								character->section7Models[j]->flags |= 2;
-								character->section7Models[j]->CreateWithSecondBuffer(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+								character->section7Models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
 								character->section7Models[j]->partTextures = (UINT *)self->pendingCharacter->section6Copies[j];
 								character->section7Models[j]->stage1Key = TextureKeyForKind(0);
 								character->section7Models[j]->stage23Key = 0x102;

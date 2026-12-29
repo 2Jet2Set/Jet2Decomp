@@ -148,7 +148,7 @@ Sint32 ADX_DecodeInfoAiff(Uint8 *buf, Sint32 siz, Sint16 *dataofst, Sint8 *fmt, 
 Sint32 ADXB_DecodeHeaderAiff(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 {
 	Sint16 dataofst;
-	b->hdrset_MAYBE = 1;
+	b->hdrset = 1;
 	if (ADX_DecodeInfoAiff(buf, siz, &dataofst, &b->fmt, &b->bps, &b->bsize, &b->nch, &b->sfreq, &b->nsmpl, &b->smplblk) < 0)
 		return 0;
 	b->dec.nch = b->nch;
@@ -158,23 +158,23 @@ Sint32 ADXB_DecodeHeaderAiff(ADXB_OBJ *b, Uint8 *buf, Sint32 siz)
 	b->dec.buf = (Sint16 *)b->pcmbuf;
 	b->dec.end = b->pcmhalf;
 	b->dec.stride = b->pcmstride;
-	b->idly1_MAYBE = 0;
-	b->idly0_MAYBE = 0;
-	b->hdr1a_MAYBE = 0;
+	b->idly1 = 0;
+	b->idly0 = 0;
+	b->lptype = 0;
 	b->numloop = 0;
 	b->lpendofst = 0;
 	b->lpendpos = 0;
 	b->lpstartofst = 0;
 	b->lpstartpos = 0;
 	b->lpinsnsmpl = 0;
-	b->dly0_MAYBE = 0;
-	b->dly1_MAYBE = 0;
+	b->dly0 = 0;
+	b->dly1 = 0;
 	b->wrofst = 0;
 	b->wrtotal = 0;
-	b->cntPtr_MAYBE = &b->cnt_MAYBE;
+	b->pcnt = &b->cnt;
 	b->format = 3;
 	b->enc = (b->bps == 8);
-	*b->cntPtr_MAYBE = 0;
+	*b->pcnt = 0;
 	return dataofst;
 }
 

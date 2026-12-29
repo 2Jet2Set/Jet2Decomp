@@ -3,7 +3,7 @@ Object 0x000F4C80-0x000F6A2F: the class
 CPlacedEnemy (vtable 0x001CF220, 53 slots; second vtable 0x001CF214 at 0x44;
 0x200 bytes), a mission object that hovers and is hit, with the sound callback
 that its factory 0x000F6930 stores in the owner (0xE8). It derives from
-CActBase and from the path node CPathNode at offset 0x44, like
+CActBase and from the path node CMissionMember at offset 0x44, like
 CNoiseTank, and it is the base of CPlacedKigurumi, whose
 constructor 0x000E2F60 calls 0x000F5E70 and whose vtable copies slots 1 to 34.
 
@@ -23,7 +23,7 @@ static void moveAhead(CPlacedEnemy * enemy);
 
 extern TagData g_placedEnemyTagData;
 extern ColliderSphere g_placedEnemyCollider;
-extern D3DVECTOR g_throwEffectPlace;
+extern D3DVECTOR g_muzzlePlace;
 extern PlacedEnemyConfig g_placedEnemyConfig;
 extern PlacedEnemyDelays g_placedEnemyDelays;
 // Address: 0x000F4C80
@@ -71,7 +71,7 @@ int __cdecl PlayPlacedEnemySound(int event, D3DVECTOR * position) {
 
 // Address: 0x000F5E70
 // Status: matching
-CPlacedEnemy::CPlacedEnemy(CFlock * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
+CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record)
 	: CActBase(lpParent, ActID, Flags) {
 	switch (lpParent->kind) {
 	case eMISSIONKIND_PLACEDZAKO: {
@@ -99,7 +99,7 @@ CPlacedEnemy::CPlacedEnemy(CFlock * lpParent, eACTID ActID, eACTFLAG Flags, Plac
 	this->blendFromFrame = 0.0f;
 	this->state = 0;
 	this->flags = 0x101;
-	this->sphere = this->model->secondMesh->sphere;
+	this->sphere = this->model->wholeMesh->sphere;
 	this->currentPose = NewAnimation(this->file->entries[0], 1);
 	this->secondPose = NewAnimation(this->file->entries[0], 1);
 	this->savedPose = NewAnimation(this->file->entries[0], 1);
@@ -112,20 +112,20 @@ CPlacedEnemy::CPlacedEnemy(CFlock * lpParent, eACTID ActID, eACTFLAG Flags, Plac
 	this->config = &g_placedEnemyConfig;
 	this->delays = &g_placedEnemyDelays;
 	this->tag = -1;
-	this->tagGlowFrom_MAYBE = 0.0f;
-	this->tagGlowTo_MAYBE = 0.0f;
+	this->tagFraction = 0.0f;
+	this->tagOffset = 0.0f;
 	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	if (this->point != -1) {
 		g_pointRegistry.SetPointEnabled(this->point, FALSE);
 	}
 	void ** file = (void **)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0);
 	if (file != NULL) {
-		this->shadowModel_MAYBE = **(EnemyModel ***)file;
+		this->shadowModel = **(EnemyModel ***)file;
 	} else {
-		this->shadowModel_MAYBE = NULL;
+		this->shadowModel = NULL;
 	}
-	this->throwSound_MAYBE = -1;
-	this->hoverSound_MAYBE = -1;
+	this->hitSound = -1;
+	this->gunSound = -1;
 }
 
 // Address: 0x000F60C0
@@ -181,12 +181,12 @@ void CPlacedEnemy::Exec1Default() {
 	this->MoveAlongGround();
 	this->position = this->target;
 	if (!(this->flags & 0x2000)) {
-		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagGlowTo_MAYBE, &this->tagGlowFrom_MAYBE)) {
+		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags &= 0xFEDF7FFF;
 			this->flags |= 0x2000;
 			this->state = 0xF;
 			this->animState = 0xB;
-			this->RemoveFromPath();
+			this->RemoveFromOwner();
 			this->counter = 0;
 			this->pointHeld = 1;
 			this->owner->RunCallback(0x11, &this->position);
@@ -215,7 +215,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 	SetTranslateTransformedCoord(&this->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->sphere.x, &this->model->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
 	case 8:
@@ -231,7 +231,7 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance_MAYBE);
+			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance);
 		if (this->visibility == 0) {
 			this->flags |= 0x40000;
 			PopMatrix();
@@ -247,12 +247,12 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 		} else {
 			this->model->flags &= ~0x10;
 		}
-		this->model->alphaOverride = this->drawFade_MAYBE * this->model->alphaOverride;
+		this->model->alphaOverride = this->drawFade * this->model->alphaOverride;
 		this->model->stage1AlphaOffset = this->light;
 		EnemyModel * model = this->model;
 		if (!(this->flags & 0x1000)) {
-			model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-			model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			model->tagFraction = this->tagFraction;
+			model->tagOffset = this->tagOffset;
 			model->Draw(this->currentPose, 0.0f);
 			if (this->flags & 0x8000) {
 				g_missionGeometry->DrawTagProgress(this->tag);
@@ -261,10 +261,10 @@ void CPlacedEnemy::DrawListDefault(unsigned phase) {
 			model->Draw(this->currentPose, 0.0f);
 		}
 		PopMatrix();
-		if (this->shadowModel_MAYBE != NULL && (this->visibility == 1 || this->visibility == 2)) {
+		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
 			RotateY(g_missionPlayer->angle);
 			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
-			this->shadowModel_MAYBE->Draw(0, 0);
+			this->shadowModel->Draw(0, 0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
 		break;
@@ -278,14 +278,14 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 	SetTranslateTransformedCoord(&this->position.x);
 	switch (phase) {
 	case 7:
-		TransformVertex(&this->sphere.x, &this->model->secondMesh->sphere.x);
+		TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
 		this->m_fZ = this->sphere.z;
 		break;
 	case 8:
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
 		this->visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere,
-			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance_MAYBE);
+			this->config->fadeStart, this->config->fadeEnd, this->config->hideDistance);
 		if (this->visibility == 0) {
 			PopMatrix();
 			return;
@@ -299,22 +299,22 @@ void CPlacedEnemy::DrawListFreezeCam(unsigned phase) {
 		} else {
 			this->model->flags &= ~0x10;
 		}
-		this->model->alphaOverride = this->drawFade_MAYBE * this->model->alphaOverride;
+		this->model->alphaOverride = this->drawFade * this->model->alphaOverride;
 		this->model->stage1AlphaOffset = this->light;
 		addModOrClamp(this->file->entries[15], &this->frame, 0.5f, FALSE);
 		EnemyModel * model = this->model;
 		if (!(this->flags & 0x1000)) {
-			model->tagGlowFrom_MAYBE = this->tagGlowFrom_MAYBE;
-			model->tagGlowTo_MAYBE = this->tagGlowTo_MAYBE;
+			model->tagFraction = this->tagFraction;
+			model->tagOffset = this->tagOffset;
 			model->Draw(this->file->entries[15], this->frame);
 		} else {
 			model->Draw(this->file->entries[15], this->frame);
 		}
 		PopMatrix();
-		if (this->shadowModel_MAYBE != NULL && (this->visibility == 1 || this->visibility == 2)) {
+		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)) {
 			RotateY(g_missionPlayer->angle);
 			g_pMGameGLInterface->SetBlendFunc(0x306, 0);
-			this->shadowModel_MAYBE->Draw(0, 0);
+			this->shadowModel->Draw(0, 0);
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
 		}
 		break;
@@ -330,9 +330,9 @@ inline void CPlacedEnemy::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // Slot 16: puts the object at the place it starts and registers its tag and
 // its collider.
-void CPlacedEnemy::State0() {
+void CPlacedEnemy::PlaceAtStart() {
 	if (this->owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.registerTag_MAYBE(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_placedEnemyTagData, -1, -1, TRUE, 0.5f, 1, this->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 	}
 	this->target = this->startPosition;
@@ -358,7 +358,7 @@ void CPlacedEnemy::State0() {
 	memset(&this->step, 0, sizeof(D3DVECTOR));
 	this->pointHeld = 0;
 	this->fadeStep = 0;
-	this->drawFade_MAYBE = 1.0f;
+	this->drawFade = 1.0f;
 	this->fadeLevel = 1.0f;
 	this->collider = g_collisionManager.createColliderSphere(&g_placedEnemyCollider);
 	this->colliderTemplate = &g_placedEnemyCollider;
@@ -371,9 +371,9 @@ void CPlacedEnemy::State0() {
 // Address: 0x000F5310
 // Status: matching
 // Slot 17: back to rest once the hidden object is out of reach.
-void CPlacedEnemy::State1() {
+void CPlacedEnemy::WaitForPlayer() {
 	if (this->flags & 0x100) {
-		if (!g_missionGeometry->IsSphereInView_MAYBE(&this->sphere, this->config->hideDistance_MAYBE)) {
+		if (!g_missionGeometry->IsSphereInView(&this->sphere, this->config->hideDistance)) {
 			this->flags &= ~0x101;
 			if (this->point != -1) {
 				g_pointRegistry.SetPointEnabled(this->point, TRUE);
@@ -387,22 +387,22 @@ void CPlacedEnemy::State1() {
 // Address: 0x000F5380
 // Status: matching
 // Slot 18: rest; the player comes within 150.
-void CPlacedEnemy::State2() {
+void CPlacedEnemy::Stand() {
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
 		this->state = 3;
 		this->animState = 1;
 		this->owner->RunCallback(10, &this->position);
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F53E0
 // Status: matching
 // Slot 19: at the end of the animation, picks the state by the distance of
 // the player.
-void CPlacedEnemy::State3() {
+void CPlacedEnemy::RaiseGun() {
 	if ((float)this->animation->frames - 1.0f <= this->frame) {
-		this->counter = this->delays->firstThrowFrames;
+		this->counter = this->delays->firstShotFrames;
 		float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
 		if (distance <= 100.0f) {
 			this->state = 5;
@@ -417,16 +417,16 @@ void CPlacedEnemy::State3() {
 			this->animState = 4;
 		}
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F63E0
 // Status: matching
-void CPlacedEnemy::State4() {
+void CPlacedEnemy::ShootAhead() {
 	this->counter--;
 	if (this->counter <= 0) {
-		this->ThrowFromModel(FALSE);
-		this->counter = this->delays->throwInterval;
+		this->Shoot(FALSE);
+		this->counter = this->delays->shotInterval;
 	}
 	this->SetSoundsPlaying(TRUE);
 	float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
@@ -437,41 +437,41 @@ void CPlacedEnemy::State4() {
 		this->state = 6;
 		this->animState = 4;
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F6480
 // Status: matching
-void CPlacedEnemy::State5() {
+void CPlacedEnemy::ShootAtPlayer() {
 	this->TurnTowardPlayer();
 	this->counter--;
 	if (this->counter <= 0) {
-		this->ThrowFromModel(TRUE);
-		this->counter = this->delays->throwInterval;
+		this->Shoot(TRUE);
+		this->counter = this->delays->shotInterval;
 	}
 	this->SetSoundsPlaying(TRUE);
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) > 150.0f) {
 		this->state = 6;
 		this->animState = 4;
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F6500
 // Status: matching
-void CPlacedEnemy::State6() {
+void CPlacedEnemy::LowerGun() {
 	this->SetSoundsPlaying(FALSE);
 	if (this->animState != 4) {
 		this->state = 2;
 		this->animState = 0;
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F54C0
 // Status: matching
 // Slot 23: counts the frames of the state 7.
-void CPlacedEnemy::State7() {
+void CPlacedEnemy::LieForward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
 		this->state = 8;
@@ -484,20 +484,20 @@ void CPlacedEnemy::State7() {
 // Address: 0x000F5510
 // Status: matching
 // Slot 24
-void CPlacedEnemy::State8() {
+void CPlacedEnemy::GetUpForward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != 5) {
 		this->flags &= 0xFEDF7FFF;
 		this->state = 2;
 		this->animState = 0;
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F5550
 // Status: matching
 // Slot 25: as slot 23 for the state 9.
-void CPlacedEnemy::State9() {
+void CPlacedEnemy::LieBackward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
 		this->state = 10;
@@ -510,19 +510,19 @@ void CPlacedEnemy::State9() {
 // Address: 0x000F55A0
 // Status: matching
 // Slot 26: as slot 24 for the animation 6.
-void CPlacedEnemy::State10() {
+void CPlacedEnemy::GetUpBackward() {
 	this->target.y = this->fall + this->target.y;
 	if (this->animState != 6) {
 		this->flags &= 0xFEDF7FFF;
 		this->state = 2;
 		this->animState = 0;
 	}
-	this->BounceOffStage();
+	this->HandleContacts();
 }
 
 // Address: 0x000F6580
 // Status: matching
-void CPlacedEnemy::State11() {
+void CPlacedEnemy::FlyRight() {
 	moveAhead(this);
 	if (this->animPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
@@ -539,7 +539,7 @@ void CPlacedEnemy::State11() {
 // Address: 0x000F55E0
 // Status: matching
 // Slot 28
-void CPlacedEnemy::State12() {
+void CPlacedEnemy::LandRight() {
 	if (this->animPhase == 2) {
 		this->state = 9;
 		this->counter = 0;
@@ -548,7 +548,7 @@ void CPlacedEnemy::State12() {
 
 // Address: 0x000F6620
 // Status: matching
-void CPlacedEnemy::State13() {
+void CPlacedEnemy::FlyLeft() {
 	moveAhead(this);
 	if (this->animPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
@@ -565,7 +565,7 @@ void CPlacedEnemy::State13() {
 // Address: 0x000F5600
 // Status: matching
 // Slot 30
-void CPlacedEnemy::State14() {
+void CPlacedEnemy::LandLeft() {
 	if (this->animPhase == 2) {
 		this->state = 7;
 		this->counter = 0;
@@ -575,7 +575,7 @@ void CPlacedEnemy::State14() {
 // Address: 0x000F5620
 // Status: matching
 // Slot 31
-void CPlacedEnemy::State15() {
+void CPlacedEnemy::Tagged() {
 	if (this->animState == 0xC) {
 		this->state = 0x12;
 	}
@@ -583,7 +583,7 @@ void CPlacedEnemy::State15() {
 
 // Address: 0x000F66C0
 // Status: matching
-void CPlacedEnemy::State16() {
+void CPlacedEnemy::StartFatalFall() {
 	this->AdvanceTarget();
 	this->state = 0x11;
 	if ((UINT)this->animState >= 6 && (UINT)this->animState <= 8) {
@@ -596,13 +596,13 @@ void CPlacedEnemy::State16() {
 // Address: 0x000F6700
 // Status: matching
 // Slot 33
-void CPlacedEnemy::State17() {
+void CPlacedEnemy::FatalFall() {
 	this->AdvanceTarget();
 	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
 		this->flags |= 0x2000;
 		this->state = 0x12;
 		this->animPhase = 2;
-		this->RemoveFromPath();
+		this->RemoveFromOwner();
 		this->counter = 0;
 		this->pointHeld = 1;
 	}
@@ -611,7 +611,7 @@ void CPlacedEnemy::State17() {
 // Address: 0x000F5640
 // Status: matching
 // Slot 34: fades the object out and deletes it after 44 steps of 4 frames.
-void CPlacedEnemy::State18() {
+void CPlacedEnemy::Vanish() {
 	if (this->fadeLevel > 0.0f) {
 		this->fadeLevel = this->fadeLevel - 0.0055555557f;
 		if (this->fadeLevel < 0.0f) {
@@ -622,9 +622,9 @@ void CPlacedEnemy::State18() {
 	if (this->counter >= 4) {
 		this->counter = 0;
 		if (this->fadeStep & 1) {
-			this->drawFade_MAYBE = this->fadeLevel;
+			this->drawFade = this->fadeLevel;
 		} else {
-			this->drawFade_MAYBE = 0.0f;
+			this->drawFade = 0.0f;
 		}
 		this->fadeStep++;
 		if (this->fadeStep >= 0x2D) {
@@ -642,7 +642,7 @@ void CPlacedEnemy::State18() {
 // stage that the collider has (the player has to be running fast enough),
 // turns to the new direction and starts the hit effects and sounds; with
 // nothing to bounce off it clears the bit 0x800000 of the flags.
-void CPlacedEnemy::BounceOffStage() {
+void CPlacedEnemy::HandleContacts() {
 	for (ColliderResult * hit = this->sphereQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == 0) {
 			g_missionGeometry->ReflectContact(&this->moveDirection, hit, 0.0f, 1.0f);
@@ -654,9 +654,9 @@ void CPlacedEnemy::BounceOffStage() {
 					D3DVECTOR vertex;
 					vVecProd(&vertex, &this->step, &this->moveDirection);
 					if (vertex.y >= 0.0f) {
-						this->StartLaunch();
+						this->BounceRight();
 					} else {
-						this->StartHighLaunch();
+						this->BounceLeft();
 					}
 					this->flags = (this->flags & 0xFCFF7FFF) | 0xA00000;
 					PushIdentityMatrix();
@@ -696,7 +696,7 @@ void CPlacedEnemy::TurnTowardPlayer() {
 // Status: matching
 // Makes the effects of a throw at the place of the model that the animation
 // has moved to: a hit effect and a sound of the owner.
-void CPlacedEnemy::ThrowFromModel(BOOL aimAtPlayer) {
+void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 	D3DVECTOR direction = { 0.0f, -1.0f, 0.0f };
 	D3DVECTOR point;
 	PushMatrix();
@@ -704,7 +704,7 @@ void CPlacedEnemy::ThrowFromModel(BOOL aimAtPlayer) {
 	RotateY(this->angles.y + 0x8000);
 	this->model->Animate(this->currentPose, 0.0f);
 	this->model->LoadMeshMatrix(0xF);
-	TransformVertex(&point.x, &g_throwEffectPlace.x);
+	TransformVertex(&point.x, &g_muzzlePlace.x);
 	TransformNormal(&direction.x, &direction.x);
 	PopMatrix();
 	if (aimAtPlayer) {
@@ -713,7 +713,7 @@ void CPlacedEnemy::ThrowFromModel(BOOL aimAtPlayer) {
 		vSub(&player, &point);
 		direction.y = player.y / FSqrt(player.x * player.x + player.z * player.z);
 	}
-	SpawnThrownObject(NULL, &point, &direction, 0);
+	SpawnShot(NULL, &point, &direction, 0);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x1D, &point, NULL);
@@ -722,7 +722,7 @@ void CPlacedEnemy::ThrowFromModel(BOOL aimAtPlayer) {
 
 // Address: 0x000F5890
 // Status: matching
-void CPlacedEnemy::StartLaunch() {
+void CPlacedEnemy::BounceRight() {
 	this->animState = 7;
 	this->state = 0xB;
 	if (this->speed < 1.3888888f) {
@@ -736,7 +736,7 @@ void CPlacedEnemy::StartLaunch() {
 
 // Address: 0x000F58E0
 // Status: matching
-void CPlacedEnemy::StartHighLaunch() {
+void CPlacedEnemy::BounceLeft() {
 	this->animState = 9;
 	this->state = 0xD;
 	if (this->speed < 1.3888888f) {
@@ -867,22 +867,22 @@ void CPlacedEnemy::SetupCollision() {
 // Starts (or moves) the two sounds of the object at its position, or stops them.
 inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 	if (playing) {
-		if (this->owner->IsSoundHandlePlaying(this->hoverSound_MAYBE)) {
-			this->owner->PlaySoundAt(this->hoverSound_MAYBE, &this->position);
+		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
+			this->owner->PlaySoundAt(this->gunSound, &this->position);
 		} else {
-			this->hoverSound_MAYBE = this->owner->RunCallback(4, &this->position);
+			this->gunSound = this->owner->RunCallback(4, &this->position);
 		}
-		if (this->owner->IsSoundHandlePlaying(this->throwSound_MAYBE)) {
-			this->owner->PlaySoundAt(this->throwSound_MAYBE, &this->position);
+		if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
+			this->owner->PlaySoundAt(this->hitSound, &this->position);
 		} else {
-			this->throwSound_MAYBE = this->owner->RunCallback(5, &this->position);
+			this->hitSound = this->owner->RunCallback(5, &this->position);
 		}
 	} else {
-		if (this->owner->IsSoundHandlePlaying(this->hoverSound_MAYBE)) {
-			this->owner->StopSoundHandle(&this->hoverSound_MAYBE);
+		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
+			this->owner->StopSoundHandle(&this->gunSound);
 		}
-		if (this->owner->IsSoundHandlePlaying(this->throwSound_MAYBE)) {
-			this->owner->StopSoundHandle(&this->throwSound_MAYBE);
+		if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
+			this->owner->StopSoundHandle(&this->hitSound);
 		}
 	}
 }
@@ -891,12 +891,12 @@ inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 // Status: matching
 // Makes an object for each record of the mission object and hands the owner
 // the sound callback.
-void __cdecl MakePlacedEnemy(CFlock * owner, PlacedEnemyRecords * record) {
+void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record) {
 	PlacedEnemyRecord * entry = record->records;
-	CPathNode * prev = NULL;
+	CMissionMember * prev = NULL;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CPlacedEnemy * member = new CPlacedEnemy(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)0x100, entry);
-		member->AddToPath(prev, owner, i);
+		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
 	owner->callback = PlayPlacedEnemySound;
@@ -907,13 +907,13 @@ void __cdecl MakePlacedEnemy(CFlock * owner, PlacedEnemyRecords * record) {
 // Symbol: _$E1
 // Address: 0x00258800
 PlacedEnemyState g_placedEnemyStateTable[19] = {
-	&CPlacedEnemy::State0, &CPlacedEnemy::State1, &CPlacedEnemy::State2,
-	&CPlacedEnemy::State3, &CPlacedEnemy::State4, &CPlacedEnemy::State5,
-	&CPlacedEnemy::State6, &CPlacedEnemy::State7, &CPlacedEnemy::State8,
-	&CPlacedEnemy::State9, &CPlacedEnemy::State10, &CPlacedEnemy::State11,
-	&CPlacedEnemy::State12, &CPlacedEnemy::State13, &CPlacedEnemy::State14,
-	&CPlacedEnemy::State15, &CPlacedEnemy::State16, &CPlacedEnemy::State17,
-	&CPlacedEnemy::State18,
+	&CPlacedEnemy::PlaceAtStart, &CPlacedEnemy::WaitForPlayer, &CPlacedEnemy::Stand,
+	&CPlacedEnemy::RaiseGun, &CPlacedEnemy::ShootAhead, &CPlacedEnemy::ShootAtPlayer,
+	&CPlacedEnemy::LowerGun, &CPlacedEnemy::LieForward, &CPlacedEnemy::GetUpForward,
+	&CPlacedEnemy::LieBackward, &CPlacedEnemy::GetUpBackward, &CPlacedEnemy::FlyRight,
+	&CPlacedEnemy::LandRight, &CPlacedEnemy::FlyLeft, &CPlacedEnemy::LandLeft,
+	&CPlacedEnemy::Tagged, &CPlacedEnemy::StartFatalFall, &CPlacedEnemy::FatalFall,
+	&CPlacedEnemy::Vanish,
 };
 
 // Address: 0x0018C6F0
@@ -921,10 +921,10 @@ PlacedEnemyState g_placedEnemyStateTable[19] = {
 // Symbol: _$E3
 // Address: 0x00258778
 PlacedEnemyState g_placedEnemyAnimationTable[17] = {
-	&CPlacedEnemy::AnimationState0, &CPlacedEnemy::AnimationState1, &CPlacedEnemy::AnimationState2,
-	&CPlacedEnemy::AnimationState3, &CPlacedEnemy::AnimationState4, &CPlacedEnemy::AnimationState5,
-	&CPlacedEnemy::AnimationState6, &CPlacedEnemy::AnimationState7, &CPlacedEnemy::AnimationState8,
-	&CPlacedEnemy::AnimationState9, &CPlacedEnemy::AnimationState10, &CPlacedEnemy::AnimationState11,
-	&CPlacedEnemy::AnimationState12, &CPlacedEnemy::AnimationState13, &CPlacedEnemy::AnimationState14,
-	&CPlacedEnemy::AnimationState15, &CPlacedEnemy::AnimationState16,
+	&CPlacedEnemy::PlayStand, &CPlacedEnemy::PlayRaiseGun, &CPlacedEnemy::PlayShoot,
+	&CPlacedEnemy::PlayShootTurning, &CPlacedEnemy::PlayLowerGun, &CPlacedEnemy::PlayGetUpForward,
+	&CPlacedEnemy::PlayGetUpBackward, &CPlacedEnemy::PlayFlyRight, &CPlacedEnemy::PlayLandRight,
+	&CPlacedEnemy::PlayFlyLeft, &CPlacedEnemy::PlayLandLeft, &CPlacedEnemy::PlayTagged,
+	&CPlacedEnemy::HoldLastFrame, &CPlacedEnemy::PlayFallForward, &CPlacedEnemy::PlayFallForwardLanding,
+	&CPlacedEnemy::PlayFallBackward, &CPlacedEnemy::PlayFallBackwardLanding,
 };

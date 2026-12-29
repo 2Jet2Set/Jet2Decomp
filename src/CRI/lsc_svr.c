@@ -32,7 +32,7 @@ void lsc_StatWait(LSC *lsc)
 	Sint32 nsct;
 	if (lsc->nstm > 0) {
 		if (lsc->stm == 0) {
-			lsc->stm = ADXSTM_OpenFnameRangeExRt(ent->name, ent->openMode_MAYBE, ent->rangeOfst_MAYBE, ent->rangeSct_MAYBE, lsc->sj);
+			lsc->stm = ADXSTM_OpenFnameRangeExRt(ent->name, ent->dir, ent->ofst, ent->nsct, lsc->sj);
 			if (lsc->stm == 0)
 				LSC_CallErrFunc("E0004: Can not open '%s'", ent->name);
 			nsct = (ADXB_GetSfreq(lsc->stm) + 2047) / 2048;
@@ -92,9 +92,9 @@ void lsc_StatEnd(LSC *lsc)
 		if (lsc->lpFlg == 1) {
 			LSC_ENT *ent = &lsc->ent[lsc->curIdx];
 			memcpy(lsc_fname, ent->name, 39);
-			a = ent->openMode_MAYBE;
-			b = ent->rangeOfst_MAYBE;
-			c = ent->rangeSct_MAYBE;
+			a = ent->dir;
+			b = ent->ofst;
+			c = ent->nsct;
 		}
 		lsc->nstm--;
 		lsc->curIdx = (lsc->curIdx + 1) % 16;

@@ -16,9 +16,9 @@ struct CTotalCounter : CActBase {
     UINT state;              // 0x128
     UINT counter;            // 0x12C
     float slide;             // 0x130
-    DWORD * doneFlag_MAYBE;       // constructor argument 7, first dword cleared
-    UINT kind_MAYBE;          // constructor argument 4
-    UINT column_MAYBE;          // constructor argument 6
+    DWORD * doneFlag;             // constructor argument 7, first dword cleared
+    UINT kind;                // constructor argument 4
+    UINT column;                // constructor argument 6
     float xOffset;           // 0x140, 140 when argument 6 is 1
     UINT value;              // 0x144, constructor argument 5
     int digit;               // 0x148, current stopping digit

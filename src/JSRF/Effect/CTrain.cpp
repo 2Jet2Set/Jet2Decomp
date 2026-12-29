@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Effect/CTrain.cpp
 Object 0x000F0CF0-0x000F208F: the class CTrain (vtable 0x001CF02C, 0x1AC
-bytes), derived directly from the abstract CMissionComponent_MAYBE, with the sound
+bytes), derived directly from the abstract CMissionComponent, with the sound
 callback that its factory 0x000F1FC0 stores in the owner and the factory. It
 poses two models (the second also with the animations in pairs), keeps four
 tags, effects on the probes, a sound point and the three sounds of the
@@ -225,7 +225,7 @@ static int g_backProbeParts[2] = { 8, 21 };
 // Address: 0x0021B018
 static int g_frontProbeParts[2] = { 13, 26 };
 // Address: 0x0021B020
-static D3DVECTOR g_givenUpEffectPlaces[4] = {
+static D3DVECTOR g_wreckEffectPlaces[4] = {
 	{ -10.5907f, 7.9532f, -48.8944f },
 	{ 10.5907f, 7.9532f, -48.8944f },
 	{ -10.5907f, 7.9532f, -48.8944f },
@@ -303,15 +303,15 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000F0DE0
 // Status: matching
-// Quality: stand-in (the scales reached as tag[4]; the array name and the walking pointer are not what the original wrote)
-// VC7 walks the loop on the first address it forms: with a local for &tags[i] and the scales read through it, that is tags[], and
-// [esi] is compared directly (written as this->scales[i] in the call, it walks scales[] and loads the tag). The owner local puts the
+// Quality: stand-in (the fractions reached as tag[4]; the array name and the walking pointer are not what the original wrote)
+// VC7 walks the loop on the first address it forms: with a local for &tags[i] and the fractions read through it, that is tags[], and
+// [esi] is compared directly (written as this->tagFractions[i] in the call, it walks tagFractions[] and loads the tag). The owner local puts the
 // owner in ecx and its flags in eax.
 // Slot 1: counts the tags that are not in use and asks the rest whether the
-// player is on them (UpdateTag gives the scales); each hit puts an effect
-// and stops the sounds. The owner is given up when four are not in use.
-void CTrain::LateUpdate_MAYBE() {
-	CFlock * owner = this->owner;
+// player is on them (UpdateTag gives the fractions); each hit puts an effect
+// and stops the sounds. The owner is beaten when four are not in use.
+void CTrain::LateUpdate() {
+	CMissionObject * owner = this->owner;
 	if (!(owner->flags & 0x2000)) {
 		UINT count = 0;
 		float sum = 0.0f;
@@ -321,25 +321,25 @@ void CTrain::LateUpdate_MAYBE() {
 		for (UINT i = 0; i < 4; i++) {
 			UINT * tag = &this->tags[i];
 			if (*tag != -1) {
-				if (g_missionGeometry->UpdateTag(tag, &this->tagWords[i], (float *)&tag[4])) {
+				if (g_missionGeometry->UpdateTag(tag, &this->tagOffsets[i], (float *)&tag[4])) {
 					this->model->LoadMeshMatrix(g_tagParts[i]);
 					TransformVertex(&place.x, &v[i].x);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->CreateEffect(0x22, &place, NULL);
 					}
-					this->owner->StopSoundHandle(&this->handles[0]);
-					this->owner->StopSoundHandle(&this->handles[1]);
-					this->owner->StopSoundHandle(&this->handles[2]);
+					this->owner->StopSoundHandle(&this->sounds[0]);
+					this->owner->StopSoundHandle(&this->sounds[1]);
+					this->owner->StopSoundHandle(&this->sounds[2]);
 				}
 			} else {
 				count++;
 			}
-			if (this->previous[i] != this->scales[i]) {
+			if (this->lastTagFractions[i] != this->tagFractions[i]) {
 				this->owner->flags |= 0x1000000;
 			}
-			sum = sum + this->scales[i];
-			this->previous[i] = this->scales[i];
+			sum = sum + this->tagFractions[i];
+			this->lastTagFractions[i] = this->tagFractions[i];
 		}
 		if (sum >= 2.0f) {
 			this->owner->flags |= 0x4000000;
@@ -357,21 +357,21 @@ void CTrain::LateUpdate_MAYBE() {
 
 // Address: 0x000F0F70
 // Status: matching
-// Slot 2: poses the models with the scales and the words (the second model,
-// or the third one when the owner is given up, with the animations 20 and
+// Slot 2: poses the models with the tags' fractions and offsets (the second model,
+// or the third one when the owner is beaten, with the animations 20 and
 // 21), then draws the tags and the sound point at the owner's place.
 void CTrain::Draw(unsigned phase) {
 	if (phase == 0) {
-		float scale = this->scales[0] + this->scales[0];
+		float scale = this->tagFractions[0] + this->tagFractions[0];
 		if (!(this->owner->flags & 0x2000)) {
-			this->model2->tagGlowFrom_MAYBE = scale;
-			this->model2->tagPaint[0] = this->tagWords[0];
-			this->model2->tagGlowMid_MAYBE = this->scales[1] + this->scales[1];
-			this->model2->tagPaint[1] = this->tagWords[1];
-			this->model2->tagGlowTo_MAYBE = this->scales[2] + this->scales[2];
-			this->model2->tagPaint[2] = this->tagWords[2];
-			this->model2->tagGlowLast_MAYBE = this->scales[3] + this->scales[3];
-			this->model2->tagPaint[3] = this->tagWords[3];
+			this->model2->tagFraction = scale;
+			this->model2->tagOffsets[0] = this->tagOffsets[0];
+			this->model2->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
+			this->model2->tagOffsets[1] = this->tagOffsets[1];
+			this->model2->tagOffset = this->tagFractions[2] + this->tagFractions[2];
+			this->model2->tagOffsets[2] = this->tagOffsets[2];
+			this->model2->fourthTagFraction = this->tagFractions[3] + this->tagFractions[3];
+			this->model2->tagOffsets[3] = this->tagOffsets[3];
 			this->model->Draw(this->pose, 0.0f);
 			this->model2->Draw(this->pose2, 0.0f);
 			PushMatrix();
@@ -389,48 +389,48 @@ void CTrain::Draw(unsigned phase) {
 			PopMatrix();
 			return;
 		}
-		this->model3->tagGlowFrom_MAYBE = scale;
-		this->model3->tagPaint[0] = this->tagWords[0];
-		this->model3->tagGlowMid_MAYBE = this->scales[1] + this->scales[1];
-		this->model3->tagPaint[1] = this->tagWords[1];
-		this->model3->tagGlowTo_MAYBE = this->scales[2] + this->scales[2];
-		this->model3->tagPaint[2] = this->tagWords[2];
-		this->model3->tagGlowLast_MAYBE = this->scales[3] + this->scales[3];
-		this->model3->tagPaint[3] = this->tagWords[3];
+		this->wreckModel->tagFraction = scale;
+		this->wreckModel->tagOffsets[0] = this->tagOffsets[0];
+		this->wreckModel->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
+		this->wreckModel->tagOffsets[1] = this->tagOffsets[1];
+		this->wreckModel->tagOffset = this->tagFractions[2] + this->tagFractions[2];
+		this->wreckModel->tagOffsets[2] = this->tagOffsets[2];
+		this->wreckModel->fourthTagFraction = this->tagFractions[3] + this->tagFractions[3];
+		this->wreckModel->tagOffsets[3] = this->tagOffsets[3];
 		this->model->Draw(this->animations->entries[0x14], 0.0f);
-		this->model3->Draw(this->animations->entries[0x15], 0.0f);
+		this->wreckModel->Draw(this->animations->entries[0x15], 0.0f);
 	}
 }
 
 // Address: 0x000F1170
 // Status: matching
 // Slot 3: as slot 2, but only poses.
-void CTrain::DrawEvent_MAYBE(unsigned phase) {
+void CTrain::DrawFreezeCam(unsigned phase) {
 	if (phase == 0) {
-		float scale = this->scales[0] + this->scales[0];
+		float scale = this->tagFractions[0] + this->tagFractions[0];
 		if (!(this->owner->flags & 0x2000)) {
-			this->model2->tagGlowFrom_MAYBE = scale;
-			this->model2->tagPaint[0] = this->tagWords[0];
-			this->model2->tagGlowMid_MAYBE = this->scales[1] + this->scales[1];
-			this->model2->tagPaint[1] = this->tagWords[1];
-			this->model2->tagGlowTo_MAYBE = this->scales[2] + this->scales[2];
-			this->model2->tagPaint[2] = this->tagWords[2];
-			this->model2->tagGlowLast_MAYBE = this->scales[3] + this->scales[3];
-			this->model2->tagPaint[3] = this->tagWords[3];
+			this->model2->tagFraction = scale;
+			this->model2->tagOffsets[0] = this->tagOffsets[0];
+			this->model2->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
+			this->model2->tagOffsets[1] = this->tagOffsets[1];
+			this->model2->tagOffset = this->tagFractions[2] + this->tagFractions[2];
+			this->model2->tagOffsets[2] = this->tagOffsets[2];
+			this->model2->fourthTagFraction = this->tagFractions[3] + this->tagFractions[3];
+			this->model2->tagOffsets[3] = this->tagOffsets[3];
 			this->model->Draw(this->pose, 0.0f);
 			this->model2->Draw(0, 0);
 			return;
 		}
-		this->model3->tagGlowFrom_MAYBE = scale;
-		this->model3->tagPaint[0] = this->tagWords[0];
-		this->model3->tagGlowMid_MAYBE = this->scales[1] + this->scales[1];
-		this->model3->tagPaint[1] = this->tagWords[1];
-		this->model3->tagGlowTo_MAYBE = this->scales[2] + this->scales[2];
-		this->model3->tagPaint[2] = this->tagWords[2];
-		this->model3->tagGlowLast_MAYBE = this->scales[3] + this->scales[3];
-		this->model3->tagPaint[3] = this->tagWords[3];
+		this->wreckModel->tagFraction = scale;
+		this->wreckModel->tagOffsets[0] = this->tagOffsets[0];
+		this->wreckModel->secondTagFraction = this->tagFractions[1] + this->tagFractions[1];
+		this->wreckModel->tagOffsets[1] = this->tagOffsets[1];
+		this->wreckModel->tagOffset = this->tagFractions[2] + this->tagFractions[2];
+		this->wreckModel->tagOffsets[2] = this->tagOffsets[2];
+		this->wreckModel->fourthTagFraction = this->tagFractions[3] + this->tagFractions[3];
+		this->wreckModel->tagOffsets[3] = this->tagOffsets[3];
 		this->model->Draw(this->animations->entries[0x14], 0.0f);
-		this->model3->Draw(this->animations->entries[0x15], 0.0f);
+		this->wreckModel->Draw(this->animations->entries[0x15], 0.0f);
 	}
 }
 
@@ -447,11 +447,11 @@ void CTrain::PoseModels() {
 		}
 	}
 	for (int i = 0; i < 2; i++) {
-		if (this->clips2[i] != NULL) {
-			PoseTree(this->model->meshes, this->pose, 0, this->pose, 0, this->clips2[i], this->frames2[i]);
+		if (this->gunClips[i] != NULL) {
+			PoseTree(this->model->meshes, this->pose, 0, this->pose, 0, this->gunClips[i], this->gunFrames[i]);
 		}
-		if (this->clips3[i] != NULL) {
-			PoseTreeAdded(this->model2->meshes, this->pose2, 0, this->pose2, 0.0f, this->clips3[i], this->frames2[i]);
+		if (this->secondGunClips[i] != NULL) {
+			PoseTreeAdded(this->model2->meshes, this->pose2, 0, this->pose2, 0.0f, this->secondGunClips[i], this->gunFrames[i]);
 		}
 	}
 }
@@ -508,29 +508,29 @@ void CTrain::EaseSpeed() {
 		step = 0.013888889f;
 	}
 	if (!distant) {
-		this->owner->StopSoundHandle(&this->handles[2]);
+		this->owner->StopSoundHandle(&this->sounds[2]);
 		if (this->owner->speed > 0.46296296f) {
-			this->owner->StopSoundHandle(&this->handles[1]);
-			if (this->owner->IsSoundHandlePlaying(this->handles[0])) {
-				this->owner->PlaySoundAt(this->handles[0], &this->owner->position);
+			this->owner->StopSoundHandle(&this->sounds[1]);
+			if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
+				this->owner->PlaySoundAt(this->sounds[0], &this->owner->position);
 			} else {
-				this->handles[0] = this->owner->RunCallback(0x37, &this->owner->position);
+				this->sounds[0] = this->owner->RunCallback(0x37, &this->owner->position);
 			}
 		} else if (this->owner->speed == 0.0f) {
-			this->handles[1] = this->owner->RunCallback(0x38, &this->owner->position);
-		} else if (this->owner->IsSoundHandlePlaying(this->handles[1])) {
-			this->owner->PlaySoundAt(this->handles[1], &this->owner->position);
-		} else if (this->owner->IsSoundHandlePlaying(this->handles[0])) {
-			this->owner->PlaySoundAt(this->handles[0], &this->owner->position);
+			this->sounds[1] = this->owner->RunCallback(0x38, &this->owner->position);
+		} else if (this->owner->IsSoundHandlePlaying(this->sounds[1])) {
+			this->owner->PlaySoundAt(this->sounds[1], &this->owner->position);
+		} else if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
+			this->owner->PlaySoundAt(this->sounds[0], &this->owner->position);
 		} else {
-			this->handles[0] = this->owner->RunCallback(0x37, &this->owner->position);
+			this->sounds[0] = this->owner->RunCallback(0x37, &this->owner->position);
 		}
 	} else {
-			this->owner->StopSoundHandle(&this->handles[1]);
-			if (this->owner->IsSoundHandlePlaying(this->handles[2])) {
-				this->owner->PlaySoundAt(this->handles[2], &this->owner->position);
+			this->owner->StopSoundHandle(&this->sounds[1]);
+			if (this->owner->IsSoundHandlePlaying(this->sounds[2])) {
+				this->owner->PlaySoundAt(this->sounds[2], &this->owner->position);
 			} else {
-				this->handles[2] = this->owner->RunCallback(0x39, &this->owner->position);
+				this->sounds[2] = this->owner->RunCallback(0x39, &this->owner->position);
 			}
 	}
 	if (this->owner->speed < limit) {
@@ -549,10 +549,10 @@ void CTrain::EaseSpeed() {
 
 // Address: 0x000F16C0
 // Status: matching
-// The draw pass when the owner is given up: poses the first model with the
+// The draw pass when the owner is beaten: poses the first model with the
 // animation 20, finishes the effects of the tags and puts the effect 0x34 on
 // the four parts, then poses the collision with that animation.
-void CTrain::DrawWhenGivenUp() {
+void CTrain::UpdateWreck() {
 	PushMatrix();
 	this->model->Animate(this->animations->entries[0x14], 0.0f);
 	this->model->LoadMeshMatrix(0);
@@ -577,7 +577,7 @@ void CTrain::DrawWhenGivenUp() {
 		D3DVECTOR place;
 		for (UINT i = 0; i < 4; i++) {
 			this->model->LoadMeshMatrix(g_tagParts[i]);
-			TransformVertex(&place.x, &g_givenUpEffectPlaces[i].x);
+			TransformVertex(&place.x, &g_wreckEffectPlaces[i].x);
 			if (this->tagEffects[i] != 0) {
 				effects->SetDirection(this->tagEffects[i], &place);
 			} else {
@@ -592,7 +592,7 @@ void CTrain::DrawWhenGivenUp() {
 
 // Address: 0x000F1820
 // Status: matching
-CTrain::CTrain(CFlock * owner) {
+CTrain::CTrain(CMissionObject * owner) {
 	TrainFile * file = (TrainFile *)FileGet(eFILETYPE_ENEMY, eENEMY_TRAIN, 0, 0);
 	memset(this->sparkEffects, 0, 3 * sizeof(int));
 	this->sparkEffects[3] = -1;
@@ -601,16 +601,16 @@ CTrain::CTrain(CFlock * owner) {
 	this->trailStopped = 0;
 	this->model = file->models[0];
 	this->model2 = file->models[1];
-	this->model3 = file->models[4];
+	this->wreckModel = file->models[4];
 	this->animations = file->animations;
 	memset(this->clips, 0, sizeof(this->clips));
-	memset(this->clips2, 0, sizeof(this->clips2));
-	memset(this->clips3, 0, sizeof(this->clips3));
+	memset(this->gunClips, 0, sizeof(this->gunClips));
+	memset(this->secondGunClips, 0, sizeof(this->secondGunClips));
 	this->pose = NewAnimation(this->animations->entries[0], 1);
 	this->pose2 = NewAnimation(this->animations->entries[0], 1);
 	this->baseFrame = 200.0f;
 	memset(this->frames, 0, sizeof(this->frames));
-	memset(this->frames2, 0, sizeof(this->frames2));
+	memset(this->gunFrames, 0, sizeof(this->gunFrames));
 	for (int i = 0; i < 2; i++) {
 		this->queries[i].collider = g_collisionManager.createColliderSphere(&g_backProbe);
 		this->queries[i].mask1 = 0x20;
@@ -622,27 +622,27 @@ CTrain::CTrain(CFlock * owner) {
 		this->queries[i + 2].results = NULL;
 	}
 	this->entry.collision = g_collisionManager.MakeObject(*file->collisions, owner->m_ActID);
-	this->tags[0] = g_lpTagManager.registerTag_MAYBE(&g_leftTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[1] = g_lpTagManager.registerTag_MAYBE(&g_rightTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[2] = g_lpTagManager.registerTag_MAYBE(&g_leftTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	this->tags[3] = g_lpTagManager.registerTag_MAYBE(&g_rightTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
-	memset(this->scales, 0, sizeof(this->scales));
-	memset(this->tagWords, 0, sizeof(this->tagWords));
-	memset(this->previous, 0, sizeof(this->previous));
+	this->tags[0] = g_lpTagManager.AddTag(&g_leftTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
+	this->tags[1] = g_lpTagManager.AddTag(&g_rightTag, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
+	this->tags[2] = g_lpTagManager.AddTag(&g_leftTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
+	this->tags[3] = g_lpTagManager.AddTag(&g_rightTag2, -1, -1, TRUE, 2.5f, 2, owner->m_ActID, -1);
+	memset(this->tagFractions, 0, sizeof(this->tagFractions));
+	memset(this->tagOffsets, 0, sizeof(this->tagOffsets));
+	memset(this->lastTagFractions, 0, sizeof(this->lastTagFractions));
 	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
 	owner->speed = 0.0f;
 	this->releasePoint = 0;
-	this->handles[2] = -1;
-	this->handles[1] = -1;
-	this->handles[0] = -1;
+	this->sounds[2] = -1;
+	this->sounds[1] = -1;
+	this->sounds[0] = -1;
 }
 
 // Address: 0x000F1AE0
 // Status: matching
 CTrain::~CTrain() {
-	this->owner->StopSoundHandle(&this->handles[0]);
-	this->owner->StopSoundHandle(&this->handles[1]);
-	this->owner->StopSoundHandle(&this->handles[2]);
+	this->owner->StopSoundHandle(&this->sounds[0]);
+	this->owner->StopSoundHandle(&this->sounds[1]);
+	this->owner->StopSoundHandle(&this->sounds[2]);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		for (int i = 0; i < 4; i++) {
@@ -674,11 +674,11 @@ CTrain::~CTrain() {
 // Address: 0x000F1C30
 // Status: matching
 // Slot 0: poses the models, puts the effects of the trail, of the sparks and
-// of the tags and queues the probes. When the owner is given up it only
+// of the tags and queues the probes. When the owner is beaten it only
 // draws the pass of 0x000F16C0.
 void CTrain::Update() {
 	if (this->owner->flags & 0x2000) {
-		this->DrawWhenGivenUp();
+		this->UpdateWreck();
 		return;
 	}
 	this->PoseModels();
@@ -769,7 +769,7 @@ void CTrain::Update() {
 // Status: matching
 // Makes the object and its state machine for a mission object and ends the
 // owner its sound callback.
-void __cdecl MakeTrain(CFlock * owner) {
+void __cdecl MakeTrain(CMissionObject * owner) {
 	CTrain * object = new CTrain(owner);
 	CTrainMachine * machine = new CTrainMachine(owner);
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 4);
@@ -777,7 +777,7 @@ void __cdecl MakeTrain(CFlock * owner) {
 	machine->owner = owner;
 	machine->body = object;
 	owner->walker = object;
-	owner->flockState_MAYBE = machine;
+	owner->attack = machine;
 	owner->callback = PlayTrainSound;
 }
 

@@ -16,14 +16,14 @@ from CPointWalker.
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Hud/Timer.hpp" // MakeSegment, SegmentRecord
 #include "../Stage/CPointRegistry.hpp" // DistanceToLine
-#include "../Stage/TouchTrigger.hpp" // MakeMissionObject
+#include "../Stage/TouchTrigger.hpp" // MakeExplosion
 #include "../Stage/CSysTagManager.hpp" // CEffectManager, g_lpTagManager
 #include "../Player/Motion.hpp"
 
 int __cdecl PlayBenzSound(int id, D3DVECTOR * position);
 
 // What the object reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BENZ, 0, 0) returns
-struct BenzFile {
+struct CarFile {
 	Progress * *  models;       // 0x00
 	BYTE          pad_0x04[0x14];
 	Motion * *     animations;   // 0x18
@@ -32,7 +32,7 @@ struct BenzFile {
 };
 
 // The parameters of the walk and one more word (0x30 bytes, g_benzParams)
-struct WalkerParams {
+struct CarWalkParams {
 	PointWalkParams walk;          // 0x00
 	DWORD           unused_0x2C;   // 0x2C
 };
@@ -41,18 +41,18 @@ struct CBenz : CPointWalker {
 	BYTE                    pad_0x78[0x30];
 	float                   footFallSpeed[4];    // 0xA8
 	BYTE                    pad_0xB8[0x10];
-	int                     lastYaw_MAYBE;       // 0xC8
+	int                     lastYaw;             // 0xC8
 	BYTE                    pad_0xCC[4];
 	D3DVECTOR4              position4;      // 0xD0, the model's place in view space
 	int                     fade;           // 0xE0, how visible the model is (GetVisibility)
-	float                   lastSpeed_MAYBE;    // 0xE4
+	float                   lastSpeed;          // 0xE4
 	float                   fallStartY;       // 0xE8
 	Progress * *            models;         // 0xEC
 	Motion * *               animations;     // 0xF0
 	Motion *                  pose;           // 0xF4
 	float                   walkFrame;       // 0xF8
-	float                   speedBlend_MAYBE;       // 0xFC
-	float                   turnBlend_MAYBE;      // 0x100
+	float                   moveBlend;              // 0xFC
+	float                   turnBlend;            // 0x100
 	ColliderSphere *        collider;       // 0x104
 	ColliderSphere *        shape;          // 0x108
 	ObjectCollisionNode *                  collision;      // 0x10C
@@ -62,37 +62,37 @@ struct CBenz : CPointWalker {
 	ObjectCollisionEntry entry;         // 0x2A4
 	int                     tag;            // 0x2AC
 	float                   tagFraction;      // 0x2B0
-	float                   tagFrame_MAYBE;      // 0x2B4
+	float                   tagOffset;           // 0x2B4
 	int                     point;          // 0x2B8
-	int                     handles[4];     // 0x2BC
+	int                     cornerEffects[4]; // 0x2BC
 	int                     handle;         // 0x2CC
 	int                     sounds[4];      // 0x2D0
 
-	CBenz(CFlock * owner);                         // 0x000D6350
+	CBenz(CMissionObject * owner);                 // 0x000D6350
 	virtual ~CBenz();                                    // 0x000D6530, scalar deleting destructor 0x000D77B0
 	virtual void Draw(unsigned phase);                    // 0x000D6640
-	virtual void DrawEvent_MAYBE(unsigned phase);                    // 0x000D6830
-	virtual void State0();                                    // 0x000D6980
-	virtual void State1();                                    // 0x000D6A00
-	virtual void State2();                                    // 0x000D7950
-	virtual void Animate_MAYBE();                                    // 0x000D77D0
-	virtual void Settle_MAYBE();                                    // 0x000D7880
+	virtual void DrawFreezeCam(unsigned phase);                      // 0x000D6830
+	virtual void PlaceAtStart();                              // 0x000D6980
+	virtual void WaitForPlayer();                             // 0x000D6A00
+	virtual void Patrol();                                    // 0x000D7950
+	virtual void UpdatePose();                                       // 0x000D77D0
+	virtual void UpdateContacts();                                  // 0x000D7880
 
-	void State4();
-	void State6();
-	void State7();
-	void State8();
-	void State9();
+	void SlideAway();
+	void StopTagged();
+	void BecomeWreck();
+	void BlowUp();
+	void Remove();
 	void QueueFootQueries();
 	void SettleOnFloor();
 	void WalkToPlayer();                                        // folded into the same method of CPatcar (0x000E90A0)
 	BOOL IsOnRoute(BOOL updateIndex);                           // 0x000D7540
-	void State3();                                        // a state of the table
+	void ChasePlayer();                                   // a state of the table
 	void UpdateAnimations();
 };
 
 // The factory: makes the object for a mission object and hands the object its
 // sound callback
-void __cdecl MakeBenz(CFlock * object, MissionRecord * record);
+void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record);
 
 #endif
