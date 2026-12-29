@@ -27,30 +27,28 @@ CTestRunPage::CTestRunPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->previous = page;
 	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
 	if (this->sprites[0] != NULL) {
-		this->sprites[0]->flags &= ~eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprites[0], eMODELFLAG_LIT, FALSE);
 	}
 	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x19);
 	if (this->sprites[1] != NULL) {
-		this->sprites[1]->flags &= ~eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprites[1], eMODELFLAG_LIT, FALSE);
 	}
 	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x17);
 	if (this->sprites[2] != NULL) {
-		this->sprites[2]->flags &= ~eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprites[2], eMODELFLAG_LIT, FALSE);
 	}
 	this->sprites[3] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x13);
 	if (this->sprites[3] != NULL) {
-		this->sprites[3]->flags &= ~eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprites[3], eMODELFLAG_LIT, FALSE);
 	}
 	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1C);
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~eMODELFLAG_LIT;
-		this->pageTitle->flags |= eMODELFLAG_LIT;
-		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_CULLED, FALSE);
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x1B);
 	if (this->background != NULL) {
-		this->background->flags &= ~eMODELFLAG_LIT;
-		this->background->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
 	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->animFrame = 0.0f;

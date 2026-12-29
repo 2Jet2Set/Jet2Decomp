@@ -100,7 +100,6 @@ void FileManager::ParsePeopleBin(FileSection * file) {
 
 // Address: 0x00030F20
 // Status: matching
-// Quality: stand-in (the new model's flags read through a volatile cast, to keep the read ahead of the test of j)
 // Builds the textures (first section) and the models (second section) of the
 // People record in use from its .dat. The model 0x27 has no draw setup of its
 // own (VC7 turns models[j] into models[0x27] in that arm).
@@ -154,11 +153,9 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 					ModelNode * data = (ModelNode *)((BYTE *)section + e->offset + 0x10);
 					RelocateModel(sub, data);
 					rec->models[j] = new CModel;
-					rec->models[j]->flags &= ~8;
-					DWORD flags = *(volatile DWORD *)&rec->models[j]->flags;
+					SET_MODEL_FLAG(rec->models[j], eMODELFLAG_CULLED, FALSE);
 					if (j != 0x27) {
-						rec->models[j]->flags = flags & ~2;
-						rec->models[j]->flags |= 2;
+						SET_MODEL_FLAG(rec->models[j], eMODELFLAG_SKINNED, TRUE);
 						rec->models[j]->shaderIndex = 2;
 						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						rec->models[j]->stage1Key = TextureKeyForKind(0);
@@ -168,7 +165,7 @@ void FileManager::ParsePeopleDat(FileSection * file) {
 						rec->models[j]->stage1Transform.z = 0.0f;
 					} else {
 						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-						rec->models[j]->flags &= ~1;
+						SET_MODEL_FLAG(rec->models[j], eMODELFLAG_LIT, FALSE);
 					}
 				} else {
 					rec->models[j] = NULL;

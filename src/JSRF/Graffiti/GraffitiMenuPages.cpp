@@ -297,13 +297,12 @@ void CGraffitiMenu::DrawYesNoModels() {
 			g_pMGameGLInterface->SetDepthBias(-10.0f);
 			if (i == 0x1F || i == 0x23) {
 				this->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
-				this->models[i]->flags &= ~eMODELFLAG_LIT;
-				this->models[i]->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->models[i], eMODELFLAG_LIT, TRUE);
 				this->models[i]->Draw(0, 0);
 			} else {
 				this->models[i]->drawMode = eMODELDRAW_PLAIN;
 				this->models[i]->SetPartColour(0xFFFFFFFF);
-				this->models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->models[i], eMODELFLAG_LIT, FALSE);
 				this->models[i]->Draw(0, 0);
 			}
 			g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -655,7 +654,7 @@ void CGraffitiMenu::showReconnectControllerMessage() {
 	this->listModels[121]->SetPartColour(-1);
 	this->listModels[121]->alphaOverride = 1.0f;
 	this->listModels[121]->drawMode = eMODELDRAW_PLAIN;
-	this->listModels[121]->flags &= ~eMODELFLAG_LIT;
+	SET_MODEL_FLAG(this->listModels[121], eMODELFLAG_LIT, FALSE);
 	this->listModels[121]->Draw(0, 0);
 	g_pMGameGLInterface->SetDepthBias(0.0f);
 	PopMatrix();

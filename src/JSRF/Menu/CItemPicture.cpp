@@ -43,7 +43,7 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->models[9] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x46);
 	for (UINT n = 0; n < 12; n++) {
 		if (this->models[n] != NULL) {
-			this->models[n]->flags &= ~eMODELFLAG_CULLED;
+			SET_MODEL_FLAG(this->models[n], eMODELFLAG_CULLED, FALSE);
 			for (UINT i = 0; i < this->models[n]->matrixCount; i++) {
 				for (UINT j = 0; j < this->models[n]->meshes[i].partCount; j++) {
 					g_pMGameGLInterface->SetMaterialPart(this->models[n]->meshes[i].parts[j].texture, eMATERIALPART_AMBIENT, 0xFFFFFF);

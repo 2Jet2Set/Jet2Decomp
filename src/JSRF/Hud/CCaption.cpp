@@ -256,8 +256,7 @@ void CCaption::LoadSingleFiles() {
 	case eCAPTION_1ST: case eCAPTION_2ND: case eCAPTION_3RD: case eCAPTION_4TH:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->kind + 0x54);
 		if (this->models[0] != NULL) {
-			this->models[0]->flags &= ~eMODELFLAG_LIT;
-			this->models[0]->flags |= eMODELFLAG_LIT;
+			SET_MODEL_FLAG(this->models[0], eMODELFLAG_LIT, TRUE);
 		}
 		break;
 	default:
@@ -306,7 +305,7 @@ void CCaption::LoadLayeredFiles() {
 	case eCAPTION_FINALLAP:
 		this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x38);
 		if (this->models[0] != NULL) {
-			this->models[0]->flags &= ~eMODELFLAG_LIT;
+			SET_MODEL_FLAG(this->models[0], eMODELFLAG_LIT, FALSE);
 		}
 		break;
 	}

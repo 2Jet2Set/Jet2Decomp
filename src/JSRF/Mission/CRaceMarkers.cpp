@@ -122,14 +122,12 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	}
 	this->frameA = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
 	if (this->frameA != NULL) {
-		this->frameA->flags &= ~eMODELFLAG_LIT;
-		this->frameA->flags |= eMODELFLAG_LIT;
-		this->frameA->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->frameA, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->frameA, eMODELFLAG_CULLED, FALSE);
 	}
 	this->frameB = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF);
 	if (this->frameB != NULL) {
-		this->frameB->flags &= ~eMODELFLAG_LIT;
-		this->frameB->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->frameB, eMODELFLAG_LIT, TRUE);
 	}
 	this->phase = 0;
 	this->carrierProgress = -1.0f;
@@ -213,8 +211,7 @@ void CRaceMarkers::Exec0Default() {
 				break;
 			}
 			if (marker->sprite != NULL) {
-				marker->sprite->flags &= ~eMODELFLAG_LIT;
-				marker->sprite->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(marker->sprite, eMODELFLAG_LIT, TRUE);
 			}
 			if (marker->team == 1) {
 				marker->colour = 0xFFDCB400;
@@ -223,9 +220,8 @@ void CRaceMarkers::Exec0Default() {
 			}
 			marker->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->portrait], 0, 0);
 			if (marker->icon != NULL) {
-				marker->icon->flags &= ~eMODELFLAG_LIT;
-				marker->icon->flags |= eMODELFLAG_LIT;
-				marker->icon->flags &= ~eMODELFLAG_CULLED;
+				SET_MODEL_FLAG(marker->icon, eMODELFLAG_LIT, TRUE);
+				SET_MODEL_FLAG(marker->icon, eMODELFLAG_CULLED, FALSE);
 			}
 		}
 		break;

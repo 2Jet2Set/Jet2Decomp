@@ -129,10 +129,6 @@ point at the real forms:
 - a member read twice, or through two struct types (0x16E040);
 - a separate local or statement that renumbers the temporaries (CCarGroup's `readFloat`).
 
-The flags of 0x30F20 and ParsePlayerDat are read ahead of a test and cleared in one arm. A small test function gives
-the original's code with `old = flags; if (c) { flags = old & ~4; flags |= 4; } else { flags = old; }`, but what a
-person wrote that amounts to this isn't known. A setter macro that clears in both arms leaves the clear in the `else`.
-
 ### Identical arms behind an invented test
 
 0x12CB40 tests something only to have two equal arms. The compiler merges equal arms after giving out registers, so

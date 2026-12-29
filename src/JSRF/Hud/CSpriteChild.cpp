@@ -143,8 +143,7 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		break;
 	}
 	if (this->flags & 0x80000000) {
-		this->sprite->flags &= ~eMODELFLAG_LIT;
-		this->sprite->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
 }
 

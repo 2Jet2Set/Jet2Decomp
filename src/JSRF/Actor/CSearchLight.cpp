@@ -264,13 +264,11 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 			return;
 		}
 		if (visible == eVISIBILITY_NEAR) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (visible == eVISIBILITY_MIDDLE) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;
@@ -332,13 +330,11 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 			return;
 		}
 		if (visible == eVISIBILITY_NEAR) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (visible == eVISIBILITY_MIDDLE) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;

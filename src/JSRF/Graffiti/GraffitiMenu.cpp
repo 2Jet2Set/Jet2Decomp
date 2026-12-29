@@ -352,7 +352,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			}
 			PushMatrix();
 			if ((this->cursor == 0 && i == 9) || (this->cursor == 1 && i == 10) || (this->cursor == 2 && i == 11)) {
-				this->wallModels[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->wallModels[i], eMODELFLAG_LIT, FALSE);
 				this->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 				Translate(-32.0f, 24.0f, 949.0f);
 				if (g_wallPopTime > 0.0f && this->wallModels[i] != NULL) {
@@ -386,8 +386,7 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, eMATERIALPART_DIFFUSE, material);
 				}
 			} else if (i == 7) {
-				this->wallModels[7]->flags &= ~eMODELFLAG_LIT;
-				this->wallModels[7]->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->wallModels[7], eMODELFLAG_LIT, TRUE);
 				this->wallModels[7]->drawMode = eMODELDRAW_PLAIN;
 				Motion * motion = this->motionDat[3];
 				if (motion != NULL) {

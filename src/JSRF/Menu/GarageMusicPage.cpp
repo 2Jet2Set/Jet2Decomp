@@ -25,7 +25,7 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->playing = this->selected;
 	this->songSprite = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x40);
 	if (this->songSprite != NULL) {
-		this->songSprite->flags &= ~eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->songSprite, eMODELFLAG_LIT, FALSE);
 	}
 	this->changeAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 2);
 	this->idleAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 3);
@@ -33,16 +33,14 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->frame = 0.0f;
 	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F);
 	if (this->background != NULL) {
-		this->background->flags &= ~eMODELFLAG_LIT;
-		this->background->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->backgroundFrame = 0.0f;
 	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x41);
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~eMODELFLAG_LIT;
-		this->pageTitle->flags |= eMODELFLAG_LIT;
-		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_CULLED, FALSE);
 	}
 	this->amount = 0;
 	this->step = 1.0f;

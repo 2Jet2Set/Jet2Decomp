@@ -210,13 +210,11 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		this->flags &= ~eMEMBERFLAG_OUTOFVIEW;
 		if (this->owner->kind != eMISSIONOBJECTKIND_KEIKAN2) {
 			if (this->visibility == eVISIBILITY_NEAR) {
-				this->model->flags &= ~eMODELFLAG_OUTLINED;
-				this->model->flags |= eMODELFLAG_OUTLINED;
+				SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 			} else if (this->visibility == eVISIBILITY_MIDDLE) {
-				this->model->flags &= ~eMODELFLAG_OUTLINED;
-				this->model->flags |= eMODELFLAG_OUTLINED;
+				SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 			} else {
-				this->model->flags &= ~eMODELFLAG_OUTLINED;
+				SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, FALSE);
 			}
 		}
 		if ((this->flags & eMEMBERFLAG_LIES) && !(this->flags & eMEMBERFLAG_ARMOURED)) {
@@ -267,13 +265,11 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 			return;
 		}
 		if (this->visibility == eVISIBILITY_NEAR) {
-			this->model->flags &= ~eMODELFLAG_OUTLINED;
-			this->model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			this->model->flags &= ~eMODELFLAG_OUTLINED;
-			this->model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			this->model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, FALSE);
 		}
 		this->model->alphaOverride = this->blink * this->model->alphaOverride;
 		this->model->stage1VOffset = this->light;

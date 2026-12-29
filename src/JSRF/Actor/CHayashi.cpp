@@ -354,26 +354,20 @@ void CHayashi::Draw(unsigned phase) {
 		}
 		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
 		if (this->visibility == eVISIBILITY_NEAR) {
-			model->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			model->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, FALSE);
 		}
 		if (this->owner->flags & FLAG_LIES) {
 			g_missionGeometry->DrawTagMarker(this->tag);
@@ -423,26 +417,20 @@ void CHayashi::DrawFreezeCam(unsigned phase) {
 			return;
 		}
 		if (this->visibility == eVISIBILITY_NEAR) {
-			model->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_MIDDLE) {
-			model->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags |= eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, TRUE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index1]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index2]->flags &= ~eMODELFLAG_OUTLINED;
-			this->models[this->index3]->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index1], eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index2], eMODELFLAG_OUTLINED, FALSE);
+			SET_MODEL_FLAG(this->models[this->index3], eMODELFLAG_OUTLINED, FALSE);
 		}
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;

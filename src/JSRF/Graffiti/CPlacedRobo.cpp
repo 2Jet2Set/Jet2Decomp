@@ -194,9 +194,9 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		model->LoadMeshMatrix(0);
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		if (this->sphere.z < 600.0f) {
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		}
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;
@@ -248,9 +248,9 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		model->LoadMeshMatrix(0);
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
 		if (this->sphere.z < 600.0f) {
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		}
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;

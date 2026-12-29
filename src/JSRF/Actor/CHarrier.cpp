@@ -136,9 +136,9 @@ void CHarrier::Draw(unsigned phase) {
 		// kept in shown: tested in the if itself, the two arms would change places
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		} else {
 			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
@@ -183,9 +183,9 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;   // in a flag of its own, as in Draw
 		if (shown) {
-			model->flags |= eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, TRUE);
 		} else if (this->visibility == eVISIBILITY_FADES) {
-			model->flags &= ~eMODELFLAG_OUTLINED;
+			SET_MODEL_FLAG(model, eMODELFLAG_OUTLINED, FALSE);
 		} else {
 			return;
 		}

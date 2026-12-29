@@ -196,8 +196,7 @@ CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG Act
         this->notebookIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 9);
         this->heldSoulsSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9C);
         if (this->heldSoulsSprite != NULL) {
-            this->heldSoulsSprite->flags &= ~eMODELFLAG_LIT;
-            this->heldSoulsSprite->flags |= eMODELFLAG_LIT;
+            SET_MODEL_FLAG(this->heldSoulsSprite, eMODELFLAG_LIT, TRUE);
         }
         this->soulCountSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9D);
         this->rButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x101);

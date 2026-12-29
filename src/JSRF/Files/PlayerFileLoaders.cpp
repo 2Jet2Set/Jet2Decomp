@@ -230,7 +230,6 @@ void FileManager::ParsePlayerBin(FileSection * file, LoadedCharacter * character
 
 // Address: 0x00031950
 // Status: matching
-// Quality: stand-in (the model's flags read through a volatile cast, to keep the read ahead of the test of j)
 // Builds the player from its .dat (D:\Media\Player\<name>.dat): ten sections.
 // Even sections copy their entries (0: 13 blocks at 0x50, 2: 0xB8, 4: 0xC0,
 // 6: ten at 0xC8) and the odd ones build a model from each entry over the copy
@@ -292,20 +291,16 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->models[j] = new CLayeredModel;
-								character->models[j]->flags &= ~2;
-								character->models[j]->flags |= 2;
-								character->models[j]->flags &= ~8;
-								CModel * model = character->models[j];
-								DWORD flags = *(volatile DWORD *)&model->flags;
+								SET_MODEL_FLAG(character->models[j], eMODELFLAG_SKINNED, TRUE);
+								SET_MODEL_FLAG(character->models[j], eMODELFLAG_CULLED, FALSE);
 								if (j != 0) {
-									model->flags = flags & ~4;
-									character->models[j]->flags |= 4;
+									SET_MODEL_FLAG(character->models[j], eMODELFLAG_WHOLEONLY, TRUE);
 								}
 								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 								character->models[j]->partTextures = character->partTextures[j];
 								character->models[j]->stage1Key = TextureKeyForKind(0);
 								character->models[j]->stage23Key = 0x102;
-								character->models[j]->drawMode = 5;
+								character->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -351,8 +346,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->gizaModels[j] = new CGizaModel;
-								character->gizaModels[j]->flags &= ~4;
-								character->gizaModels[j]->flags |= 4;
+								SET_MODEL_FLAG(character->gizaModels[j], eMODELFLAG_WHOLEONLY, TRUE);
 								character->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 								character->gizaModels[j]->partTextures = character->gizaPartTextures[j];
 								character->gizaModels[j]->stage1Key = TextureKeyForKind(0);
@@ -401,8 +395,7 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->shadowModels[j] = new CShadowModel;
-								character->shadowModels[j]->flags &= ~2;
-								character->shadowModels[j]->flags |= 2;
+								SET_MODEL_FLAG(character->shadowModels[j], eMODELFLAG_SKINNED, TRUE);
 								character->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 								character->shadowModels[j]->partTextures = character->shadowPartTextures[j];
 							}
@@ -450,14 +443,13 @@ void FileManager::ParsePlayerDat(FileSection * file, LoadedCharacter * character
 								ModelNode * data = (ModelNode *)&sub->first;
 								RelocateModel(sub, data);
 								character->clothModels[j] = new CLayeredModel;
-								character->clothModels[j]->flags &= ~2;
-								character->clothModels[j]->flags |= 2;
+								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_SKINNED, TRUE);
 								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 								character->clothModels[j]->partTextures = this->pendingCharacter->clothPartTextures[j];
 								character->clothModels[j]->stage1Key = TextureKeyForKind(0);
 								character->clothModels[j]->stage23Key = 0x102;
-								character->clothModels[j]->drawMode = 5;
-								character->clothModels[j]->flags &= ~8;
+								character->clothModels[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
+								SET_MODEL_FLAG(character->clothModels[j], eMODELFLAG_CULLED, FALSE);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;

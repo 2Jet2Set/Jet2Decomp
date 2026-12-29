@@ -471,6 +471,13 @@ function returns after it.
   wanted, type, ...)` and `speedEffectStrength(strength, player)` here, and
   `#define RELEASE(i) if (this->handles[i] >= 0) { effects->StopEmission(this->handles[i]); }`. A COM object reached
   through a global plus an offset is a macro read at each use (0xA2960).
+- The flags of a model are set and taken away through one macro, `SET_MODEL_FLAG(model, flag, on)` in CModel.hpp, which
+  clears the flag and then puts `(on) ? (flag) : 0` in. Where the model is read again from its owner, the files that
+  load and set up models show the clear and the set of the same flag one behind the other; where it is a local, the
+  compiler folds the two into one `or`. ParseEnemyDat (0x27F70) passes a test of a table's bits: the conditional becomes
+  the original's shift of the bit, and an `if` around the set doesn't match. In ParsePeopleDat (0x30F20) and
+  ParsePlayerDat (0x31950) the macro at every flag puts the read of the next flag ahead of the test before it. The
+  constructor of CStageObjectSet (0xB4FD0) clears flags without it.
 - A helper is plain `inline`. 98 of the 138 helpers match that way. `__forceinline` is used only where the compiler
   would otherwise leave a helper out of line, and every forced one carries a stand-in mark, because no habit of the game
   explains it. The compiler expands a helper at the first calls in a function and calls it once that function's

@@ -247,8 +247,7 @@ BOOL FileManager::readMap() {
 					case 0xD: case 0xE: case 0x11: case 0x12: case 0x15:
 						break;
 					default:
-						this->mapPending->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-						this->mapPending->models[i]->flags |= eMODELFLAG_PLAINSHADERS;
+						SET_MODEL_FLAG(this->mapPending->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					}
 					this->mapPending->models[i]->Create(g_pMGameGLInterface, g_drawFactory, nodes);
 				}

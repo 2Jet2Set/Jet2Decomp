@@ -121,11 +121,9 @@ void CNoiseTank::DrawMember() {
 		return;
 	}
 	if (visibility == eVISIBILITY_NEAR) {
-		this->model->flags &= ~eMODELFLAG_OUTLINED;
-		this->model->flags |= eMODELFLAG_OUTLINED;
+		SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 	} else if (visibility == eVISIBILITY_MIDDLE) {
-		this->model->flags &= ~eMODELFLAG_OUTLINED;
-		this->model->flags |= eMODELFLAG_OUTLINED;
+		SET_MODEL_FLAG(this->model, eMODELFLAG_OUTLINED, TRUE);
 	} else {
 		this->model->flags = this->model->flags & ~eMODELFLAG_OUTLINED;
 	}

@@ -56,9 +56,8 @@ CScrollingTransmission::CScrollingTransmission(CActBase * lpParent, eACTID ActID
 	}
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEE);
 	if (this->sprite != NULL) {
-		this->sprite->flags &= ~eMODELFLAG_LIT;
-		this->sprite->flags |= eMODELFLAG_LIT;
-		this->sprite->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_CULLED, FALSE);
 	}
 }
 

@@ -1186,8 +1186,7 @@ void CGraffitiCreator::DrawScene() {
 				menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
 				if (i == 0 || i == 1) {
 					TranslateZ(menu->sceneDepth);
-					menu->wallModels[i]->flags &= ~eMODELFLAG_LIT;
-					menu->wallModels[i]->flags |= eMODELFLAG_LIT;
+					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_LIT, TRUE);
 					menu->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->wallModels[i]->Draw(0, 0);
 				} else {
@@ -1195,7 +1194,7 @@ void CGraffitiCreator::DrawScene() {
 					keys[1] = menu->renderKey;
 					menu->wallModels[i]->partTextures = keys;
 					TranslateZ(menu->sceneDepth);
-					menu->wallModels[i]->flags &= ~eMODELFLAG_LIT;
+					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_LIT, FALSE);
 					menu->wallModels[i]->drawMode = eMODELDRAW_PLAIN;
 					menu->wallModels[i]->Draw(0, 0);
 					if (g_texIndexPerStage[0] != -1) {
@@ -1217,7 +1216,7 @@ void CGraffitiCreator::DrawScene() {
 			menu->models[i]->entryList->SetTextureTransformKind(0, 0);
 			menu->models[i]->drawMode = eMODELDRAW_PLAIN;
 			menu->models[i]->SetPartColour(0xFFFFFFFF);
-			menu->models[i]->flags &= ~eMODELFLAG_LIT;
+			SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 			switch (i) {
 			case 0x13:
 			case 0x14:
@@ -1235,7 +1234,7 @@ void CGraffitiCreator::DrawScene() {
 				g_lightStack.PushPart();
 				g_lightStack.SetPart(&light);
 				g_lightStack.ApplyPartLights(FALSE);
-				menu->models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				CModel * model = menu->models[i];
 				// the second test never decides, but without it the function compiles differently
 				if (i != 0x13 || i == 0x14) {
@@ -1266,7 +1265,7 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				g_stampU = g_stampOffsets[menu->stamp].u;
 				g_stampV = g_stampOffsets[menu->stamp].v;
-				menu->models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				menu->models[i]->entryList->SetTextureTransformKind(0, 7);
 				menu->models[i]->entryList->SetTextureTransform(0, g_stampTexTransform);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
@@ -1311,7 +1310,7 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
-				menu->models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				CModel * model = menu->models[i];
 				if (this->state == STATE_TOOL) {
 					model->SetPartColour(0xFF606060);
@@ -1334,7 +1333,7 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = eMODELDRAW_PLAIN;
-				menu->models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, FALSE);
 				CModel * model = menu->models[i];
 				if (menu->mode == eGRAFFITIMODE_LETTERS) {
 					if (this->partCount == 0 && i != 0x46) {
@@ -1376,8 +1375,7 @@ void CGraffitiCreator::DrawScene() {
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
 				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
-				menu->models[i]->flags &= ~eMODELFLAG_LIT;
-				menu->models[i]->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->models[i], eMODELFLAG_LIT, TRUE);
 				menu->models[i]->Draw(0, 0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
@@ -1412,7 +1410,7 @@ void CGraffitiCreator::DrawScene() {
 			PushMatrix();
 			TranslateZ(menu->sceneDepth);
 			menu->models[menu->selectionModel]->drawMode = eMODELDRAW_PLAIN;
-			menu->models[menu->selectionModel]->flags &= ~eMODELFLAG_LIT;
+			SET_MODEL_FLAG(menu->models[menu->selectionModel], eMODELFLAG_LIT, FALSE);
 			menu->models[menu->selectionModel]->SetPartColour((g_pulseAlpha | 0xFFFFFF00) << 16);
 			menu->models[menu->selectionModel]->Draw(0, 0);
 			PopMatrix();
@@ -1517,8 +1515,7 @@ void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 			}
 			Translate(menu->partsX, menu->partsY, menu->partsZ);
 			menu->keyboard[i]->drawMode = eMODELDRAW_PLAIN;
-			menu->keyboard[i]->flags &= ~eMODELFLAG_LIT;
-			menu->keyboard[i]->flags |= eMODELFLAG_LIT;
+			SET_MODEL_FLAG(menu->keyboard[i], eMODELFLAG_LIT, TRUE);
 			menu->keyboard[i]->SetPartColour(colour);
 			menu->keyboard[i]->Draw(0, 0);
 			menu->keyboard[i]->entryList->ResetTextureTransform(0);

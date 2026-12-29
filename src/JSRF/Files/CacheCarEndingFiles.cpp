@@ -607,8 +607,7 @@ BOOL FileManager::readCarObj() {
 					data = (ModelNode *)(entry->offset + 0x10);
 					RelocateModel((FileSection *)entry->offset, data);
 					reader.cur->models1[i] = new CModel;
-					reader.cur->models1[i]->flags &= ~eMODELFLAG_SKINNED;
-					reader.cur->models1[i]->flags |= eMODELFLAG_SKINNED;
+					SET_MODEL_FLAG(reader.cur->models1[i], eMODELFLAG_SKINNED, TRUE);
 					reader.cur->models1[i]->shaderIndex = 2;
 					reader.cur->models1[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 					reader.cur->models1[i]->stage1Key = reader.cur->textures1[0];

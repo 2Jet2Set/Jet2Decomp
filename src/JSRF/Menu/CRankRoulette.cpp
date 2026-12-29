@@ -28,8 +28,7 @@ CRankRoulette::CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	for (int i = 0; i < 6; i++) {
 		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xF4);
 		if (this->sprites[i] != NULL) {
-			this->sprites[i]->flags &= ~eMODELFLAG_LIT;
-			this->sprites[i]->flags |= eMODELFLAG_LIT;
+			SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
 		}
 	}
 }

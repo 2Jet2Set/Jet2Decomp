@@ -1140,8 +1140,7 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 		break;
 	}
 	if (this->flags & 0x80000000) {
-		this->image->flags &= ~eMODELFLAG_LIT;
-		this->image->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->image, eMODELFLAG_LIT, TRUE);
 	}
 }
 

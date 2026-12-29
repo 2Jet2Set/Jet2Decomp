@@ -15,8 +15,7 @@ CBallMarker::CBallMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x103);
 	if (this->sprite != NULL) {
-		this->sprite->flags &= ~eMODELFLAG_LIT;
-		this->sprite->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x30);
 	this->frame = 0.0f;

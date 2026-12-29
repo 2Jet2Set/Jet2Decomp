@@ -1452,7 +1452,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				g_lightStack.PushPart();
 				g_lightStack.SetPart(&light);
 				g_lightStack.ApplyPartLights(FALSE);
-				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, FALSE);
 				menu->listModels[i]->SetPartColour(0xFFFFFF00);
 				menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				TranslateZ(menu->listDepth);
@@ -1460,7 +1460,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				g_lightStack.PopPart();
 				break;
 			}
-			menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
+			SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, FALSE);
 			menu->listModels[i]->SetPartColour(0xFFFFFFFF);
 		case 0:
 		case 1:
@@ -1479,8 +1479,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				TranslateX(menu->backIconX);
 				TranslateY(menu->backIconY);
 				TranslateZ(menu->backIconZ);
-				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
-				menu->listModels[i]->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, TRUE);
 				menu->listModels[i]->alphaOverride = menu->alpha;
 				menu->listModels[i]->Draw(menu->motionDat[2], g_listMotionFrame);
 			}
@@ -1489,7 +1488,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 		case 0x79:
 			if (menu->phase != eGRAFFITIPHASE_CAMERA) {
 				menu->listModels[0x79]->drawMode = eMODELDRAW_PLAIN;
-				menu->listModels[0x79]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->listModels[0x79], eMODELFLAG_LIT, FALSE);
 				TranslateZ(100.0f);
 			}
 			menu->listModels[0x79]->Draw(0, 0);
@@ -1501,8 +1500,7 @@ void CGraffitiCreator::DrawTagSizePage() {
 				} else {
 					menu->listModels[i]->drawMode = eMODELDRAW_PLAIN;
 				}
-				menu->listModels[i]->flags &= ~eMODELFLAG_LIT;
-				menu->listModels[i]->flags |= eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_LIT, TRUE);
 				menu->listModels[i]->alphaOverride = menu->alpha;
 				TranslateZ(100.0f);
 			}

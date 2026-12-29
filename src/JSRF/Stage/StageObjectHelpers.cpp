@@ -656,7 +656,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	}
 	CModel * entry = file->models[index];
 	if (bits & 0x80000000) {
-		entry->flags |= eMODELFLAG_SKINNED;
+		SET_MODEL_FLAG(entry, eMODELFLAG_SKINNED, TRUE);
 		if ((bits & 0x2000000) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);
 		} else {
@@ -676,7 +676,7 @@ void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	} else {
 		UINT held = bits & 0x10000000;
 		if (held == 0 && (bits & 0x8000000) == 0) {
-			entry->flags |= eMODELFLAG_PLAINSHADERS;
+			SET_MODEL_FLAG(entry, eMODELFLAG_PLAINSHADERS, TRUE);
 		}
 		if ((bits & 0x2000000) == 0) {
 			entry->CreateShared(g_pMGameGLInterface, file->device, nodes);

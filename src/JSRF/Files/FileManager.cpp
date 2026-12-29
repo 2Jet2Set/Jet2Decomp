@@ -757,8 +757,7 @@ void FileManager::BuildListModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->listModels[i] = new CModel;
 				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
-					menu->listModels[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-					menu->listModels[i]->flags |= eMODELFLAG_PLAINSHADERS;
+					SET_MODEL_FLAG(menu->listModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					menu->listModels[i]->alphaOverride = 1.0f;
 				}
 				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -809,8 +808,7 @@ void FileManager::BuildModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->models[i] = new CModel;
 				if (i < 0x5E && i != 0x30) {
-					menu->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-					menu->models[i]->flags |= eMODELFLAG_PLAINSHADERS;
+					SET_MODEL_FLAG(menu->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					menu->models[i]->alphaOverride = 1.0f;
 				}
 				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -861,8 +859,7 @@ void FileManager::BuildWallModels(FileSection * file) {
 				RelocateModel(sub, data);
 				menu->wallModels[i] = new CModel;
 				if (i == 9 || i == 10 || i == 11) {
-					menu->wallModels[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-					menu->wallModels[i]->flags |= eMODELFLAG_PLAINSHADERS;
+					SET_MODEL_FLAG(menu->wallModels[i], eMODELFLAG_PLAINSHADERS, TRUE);
 					menu->wallModels[i]->alphaOverride = 1.0f;
 				}
 				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -912,8 +909,7 @@ void FileManager::BuildKeyboard1Models(FileSection * file) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(sub, data);
 				menu->keyboard[i] = new CModel;
-				menu->keyboard[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-				menu->keyboard[i]->flags |= eMODELFLAG_PLAINSHADERS;
+				SET_MODEL_FLAG(menu->keyboard[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				menu->keyboard[i]->alphaOverride = 1.0f;
 				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
@@ -984,17 +980,15 @@ void FileManager::BuildFont1Models(FileSection * file) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, file, cur)->first;
 				RelocateModel(section, data);
 				menu->font1Models[i] = new CModel;
-				menu->font1Models[i]->flags &= ~eMODELFLAG_OUTLINED;
-				menu->font1Models[i]->flags |= eMODELFLAG_OUTLINED;
+				SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_OUTLINED, TRUE);
 				menu->font1Models[i]->outlineWidth = 0.04f;
 				menu->font1Models[i]->outlineDepth = 0.08f;
 				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models2[i] = new CModel;
-				menu->font1Models2[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-				menu->font1Models2[i]->flags |= eMODELFLAG_PLAINSHADERS;
+				SET_MODEL_FLAG(menu->font1Models2[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 				menu->font1Models[i]->partTextures = menu->font1Keys[i];
-				menu->font1Models[i]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(menu->font1Models[i], eMODELFLAG_LIT, FALSE);
 			} else {
 				menu->font1Models[i] = NULL;
 			}
@@ -1640,67 +1634,61 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->models[j] = new CModel;
-						this->miscFilesLoading->models[j]->flags &= ~8;
-						this->miscFilesLoading->models[j]->flags |= 8;
+						SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_CULLED, TRUE);
 						this->miscFilesLoading->models[j]->stage1Key = TextureKeyForKind(0);
 						this->miscFilesLoading->models[j]->partTextures = this->miscFilesLoading->partTextures[j];
 						switch (j) {
 						case 0:
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 1:
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 3:
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 4:
-							this->miscFilesLoading->models[j]->flags &= ~2;
-							this->miscFilesLoading->models[j]->flags |= 2;
+							SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_SKINNED, TRUE);
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 5;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							break;
 						case 5:
-							this->miscFilesLoading->models[j]->flags &= ~2;
-							this->miscFilesLoading->models[j]->flags |= 2;
+							SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_SKINNED, TRUE);
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 5;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							break;
 						case 6:
 						case 7:
 						case 8:
 						case 9:
 						case 10:
-							this->miscFilesLoading->models[j]->flags &= ~2;
-							this->miscFilesLoading->models[j]->flags |= 2;
+							SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_SKINNED, TRUE);
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 5;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							break;
 						case 0xB:
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 0xC:
 						case 0xD:
 						case 0xE:
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 0x10:
-							this->miscFilesLoading->models[j]->flags &= ~2;
-							this->miscFilesLoading->models[j]->flags |= 2;
+							SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_SKINNED, TRUE);
 							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 5;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 							break;
 						case 0x11:
-							this->miscFilesLoading->models[j]->flags &= ~0x40;
-							this->miscFilesLoading->models[j]->flags |= 0x40;
+							SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_PLAINSHADERS, TRUE);
 						case 0xF:
 							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, data);
-							this->miscFilesLoading->models[j]->drawMode = 2;
+							this->miscFilesLoading->models[j]->drawMode = eMODELDRAW_BYMATERIAL;
 							break;
 						case 2:
 						default:
@@ -1741,8 +1729,7 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->gizaModels[j] = new CGizaModel;
-						this->miscFilesLoading->models[j]->flags &= ~8;
-						this->miscFilesLoading->models[j]->flags |= 8;
+						SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_CULLED, TRUE);
 						switch (j) {
 						case 0:
 							this->miscFilesLoading->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
@@ -1783,12 +1770,10 @@ void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 						ModelNode * data = (ModelNode *)&sub->first;
 						RelocateModel(sub, data);
 						this->miscFilesLoading->shadowModels[j] = new CShadowModel;
-						this->miscFilesLoading->models[j]->flags &= ~8;
-						this->miscFilesLoading->models[j]->flags |= 8;
+						SET_MODEL_FLAG(this->miscFilesLoading->models[j], eMODELFLAG_CULLED, TRUE);
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->shadowModels[j]->flags &= ~2;
-							this->miscFilesLoading->shadowModels[j]->flags |= 2;
+							SET_MODEL_FLAG(this->miscFilesLoading->shadowModels[j], eMODELFLAG_SKINNED, TRUE);
 							this->miscFilesLoading->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, data);
 							this->miscFilesLoading->shadowModels[j]->partTextures = misc->shadowPartTextures[j];
 						}

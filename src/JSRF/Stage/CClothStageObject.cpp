@@ -86,7 +86,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				this->cloth->wobbleStrength = this->data.wobbleStrength;
 				this->cloth->PlaceNodesOnMeshes();
 			}
-			this->model->flags &= ~eMODELFLAG_CULLED;
+			SET_MODEL_FLAG(this->model, eMODELFLAG_CULLED, FALSE);
 			this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 			this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->collider.parts->subtype = 0;

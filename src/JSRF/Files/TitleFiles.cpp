@@ -131,11 +131,10 @@ void FileManager::MakeTitleDatTables(FileSection * file) {
 				ModelNode * data = (ModelNode *)&SECTION_DATA(FileSection, section, entry)->first;
 				RelocateModel(SECTION_DATA(FileSection, section, entry), data);
 				this->title.models[i] = new CModel;
-				this->title.models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-				this->title.models[i]->flags |= eMODELFLAG_PLAINSHADERS;
+				SET_MODEL_FLAG(this->title.models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				this->title.models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
-				this->title.models[i]->flags &= ~eMODELFLAG_LIT;
-				this->title.models[i]->flags &= ~eMODELFLAG_CULLED;
+				SET_MODEL_FLAG(this->title.models[i], eMODELFLAG_LIT, FALSE);
+				SET_MODEL_FLAG(this->title.models[i], eMODELFLAG_CULLED, FALSE);
 			} else {
 				this->title.models[i] = NULL;
 			}

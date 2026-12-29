@@ -48,9 +48,8 @@ CTextBoxTransmission::CTextBoxTransmission(CActBase * lpParent, eACTID ActID, eA
 	this->sound = -1;
 	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0);
 	if (this->sprite != NULL) {
-		this->sprite->flags &= ~eMODELFLAG_LIT;
-		this->sprite->flags |= eMODELFLAG_LIT;
-		this->sprite->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->sprite, eMODELFLAG_CULLED, FALSE);
 	}
 	this->messageBox = eACTID_NOTINDEXED;
 }

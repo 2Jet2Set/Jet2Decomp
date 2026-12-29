@@ -193,8 +193,7 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 					RelocateModel(SECTION_DATA(FileSection, section, item), data);
 					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
 						CShadowModel * skin = new CShadowModel;
-						skin->flags &= ~eMODELFLAG_SKINNED;
-						skin->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
+						SET_MODEL_FLAG(skin, eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & 1);
 						skin->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i] = skin;
 					} else if ((this->enemyReader.modelFlags[i] & 0x10) != 0) {
@@ -203,8 +202,7 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 						record->models[i] = big;
 					} else if ((this->enemyReader.modelFlags[i] & 0x40) != 0) {
 						CLayeredModel * shaded = new CLayeredModel;
-						shaded->flags &= ~eMODELFLAG_WHOLEONLY;
-						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
+						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
 						f = this->enemyReader.modelFlags[i];
 						if ((f & 0x80) == 0) {
 							f = f >> 8 & 1;
@@ -218,8 +216,7 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 						record->models[i] = shaded;
 					} else if ((this->enemyReader.modelFlags[i] & 0x2000) != 0) {
 						CPaintModel * shaded = new CPaintModel;
-						shaded->flags &= ~eMODELFLAG_WHOLEONLY;
-						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
+						SET_MODEL_FLAG(shaded, eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
 						f = this->enemyReader.modelFlags[i];
 						if ((f & 0x80) == 0) {
 							f = f >> 8 & 1;
@@ -233,10 +230,8 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 						record->models[i] = shaded;
 					} else {
 						record->models[i] = new CModel;
-						record->models[i]->flags &= ~eMODELFLAG_SKINNED;
-						record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
-						record->models[i]->flags &= ~eMODELFLAG_WHOLEONLY;
-						record->models[i]->flags |= this->enemyReader.modelFlags[i] & 4;
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_SKINNED, this->enemyReader.modelFlags[i] & 1);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_WHOLEONLY, this->enemyReader.modelFlags[i] & 4);
 						f = this->enemyReader.modelFlags[i];
 						if ((f & 0x80) == 0) {
 							f = f >> 8 & 1;
@@ -244,26 +239,20 @@ void FileManager::ParseEnemyDat(FileSection * file) {
 							f = f >> 8 & 1 | 2;
 						}
 						record->models[i]->shaderIndex = f;
-						record->models[i]->flags &= ~eMODELFLAG_PLAINSHADERS;
-						record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 9 & 0x40;
-						record->models[i]->flags &= ~eMODELFLAG_OUTLINED;
-						record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 2) << 3;
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_PLAINSHADERS, this->enemyReader.modelFlags[i] & 0x8000);
+						SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & 2);
 						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, data);
 						record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
 					}
-					record->models[i]->flags &= ~eMODELFLAG_SCALED;
-					record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 1 & 0x80;
-					record->models[i]->flags &= ~eMODELFLAG_CULLED;
-					record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 0xB & 8;
-					record->models[i]->flags &= ~eMODELFLAG_OUTLINED;
-					record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 2) << 3;
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_SCALED, this->enemyReader.modelFlags[i] & 0x100);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_CULLED, this->enemyReader.modelFlags[i] & 0x4000);
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_OUTLINED, this->enemyReader.modelFlags[i] & 2);
 					if ((this->enemyReader.modelFlags[i] >> 16 & 1) == 0) {
 						record->models[i]->stage1Key = TextureKeyForKind(0);
 					} else {
 						record->models[i]->stage1Key = TextureKeyForKind(1);
 					}
-					record->models[i]->flags &= ~eMODELFLAG_LIT;
-					record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 0xC & 1;
+					SET_MODEL_FLAG(record->models[i], eMODELFLAG_LIT, this->enemyReader.modelFlags[i] & 0x1000);
 				} else {
 					record->models[i] = NULL;
 				}

@@ -108,9 +108,8 @@ void StageBin::LoadExtraModels(FileSection * file) {
 							FileSection * data = SECTION_DATA(FileSection, chunk, sub);
 							RelocateModel(data, (ModelNode *)&data->first);
 							this->backdropModels[n][k] = new CModel;
-							this->backdropModels[n][k]->flags &= ~eMODELFLAG_SKINNED;
-							this->backdropModels[n][k]->flags &= ~eMODELFLAG_CULLED;
-							this->backdropModels[n][k]->flags |= eMODELFLAG_CULLED;
+							SET_MODEL_FLAG(this->backdropModels[n][k], eMODELFLAG_SKINNED, FALSE);
+							SET_MODEL_FLAG(this->backdropModels[n][k], eMODELFLAG_CULLED, TRUE);
 							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)&data->first);
 							this->backdropModels[n][k]->partTextures = this->backdropPartTextures[n][k];
 							this->backdropModels[n][k]->drawMode = eMODELDRAW_PLAIN;
@@ -748,8 +747,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 			if (kind > 0 && kind <= 4) {
 				this->models[model].model = new CModel;
 				if (kind == 3 || kind == 4) {
-					this->models[model].model->flags &= ~eMODELFLAG_QUADS;
-					this->models[model].model->flags |= eMODELFLAG_QUADS;
+					SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_QUADS, TRUE);
 				}   // both arms are the same
 				if (mode != 0) {
 					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
@@ -775,8 +773,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 						this->models[model].model->drawMode = eMODELDRAW_BYMATERIAL;
 						this->models[model].lighting = TRUE;
 						this->models[model].model->stage1Key = 0x101;
-						this->models[model].model->flags &= ~eMODELFLAG_LIT;
-						this->models[model].model->flags |= eMODELFLAG_LIT;
+						SET_MODEL_FLAG(this->models[model].model, eMODELFLAG_LIT, TRUE);
 						break;
 					case 1:
 						this->models[model].model->stage1Key = 0x101;

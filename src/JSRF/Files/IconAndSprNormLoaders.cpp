@@ -153,7 +153,7 @@ BOOL FileManager::readCharIcon() {
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
-				this->pendingIcon->models[j]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->pendingIcon->models[j], eMODELFLAG_LIT, FALSE);
 			} else {
 				this->pendingIcon->models[j] = NULL;
 			}
@@ -329,7 +329,7 @@ BOOL FileManager::readCurrentCharIcon() {
 				this->pendingIcon->models[j] = new CModel;
 				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, node);
 				this->pendingIcon->models[j]->partTextures = this->pendingIcon->partTextures[j];
-				this->pendingIcon->models[j]->flags &= ~eMODELFLAG_LIT;
+				SET_MODEL_FLAG(this->pendingIcon->models[j], eMODELFLAG_LIT, FALSE);
 			} else {
 				this->pendingIcon->models[j] = NULL;
 			}
@@ -489,11 +489,9 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 // per sprite, and the motions; the .dat the textures and the models. A tree of
 // sections, read in steps like the character icons (the states 4 and 5, 7 and 8, 0xD and
 // 0xE, 0x10 and 0x11 fall through: the section of the pair is set in the first one).
-// The models of the second section of the .dat take the part textures of the .bin, with a
-// flag and a texture chosen by the index of the model: the first list of indexes
-// gets the flag 0x40,
-// a second list the flag 2 and the shaderIndex 3, and the third gives the texture 1 and the
-// drawMode 2 (or 5). The indexes are the sprite numbers of the game.
+// The models of the second section of the .dat take the part textures of the .bin, with
+// their flags, a texture and the draw mode by the index of the model, which is the sprite
+// number of the game.
 // The section/entry assignments of the states 5, 8 and 0xE are written entry first (the
 // order decides which register each reload of the uninitialized pair takes in the next
 // state), and the model section of state 0x12 goes through a one-use local.
@@ -683,13 +681,11 @@ BOOL FileManager::readSprNorm() {
 				case 0xA1: case 0xA2: case 0xA3: case 0xA4: case 0xA5: case 0xA6:
 				case 0xF4: case 0xF5: case 0xF6: case 0xF7: case 0xF8: case 0xF9:
 				case 0xFB: case 0xFC: case 0xFD: case 0x103:
-					this->sprNormPending->models[i]->flags &= ~0x40;
-					this->sprNormPending->models[i]->flags |= 0x40;
+					SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_PLAINSHADERS, TRUE);
 				}
 				switch (i) {
 				case 0x3A: case 0x90: case 0x96: case 0xFB: case 0xFC: case 0xFD: case 0x103:
-					this->sprNormPending->models[i]->flags &= ~2;
-					this->sprNormPending->models[i]->flags |= 2;
+					SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_SKINNED, TRUE);
 					this->sprNormPending->models[i]->shaderIndex = 3;
 				}
 				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, nodes);
@@ -697,13 +693,13 @@ BOOL FileManager::readSprNorm() {
 				switch (i) {
 				case 0: case 2: case 3: case 4: case 0xEE: case 0xF0:
 					this->sprNormPending->models[i]->stage1Key = this->sprNormPending->textures[1];
-					this->sprNormPending->models[i]->drawMode = 2;
+					this->sprNormPending->models[i]->drawMode = eMODELDRAW_BYMATERIAL;
 					break;
 				case 0x3A: case 0xFB: case 0xFC: case 0xFD: case 0x103:
-					this->sprNormPending->models[i]->drawMode = 5;
+					this->sprNormPending->models[i]->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 				}
-				this->sprNormPending->models[i]->flags &= ~8;
-				this->sprNormPending->models[i]->flags &= ~1;
+				SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_CULLED, FALSE);
+				SET_MODEL_FLAG(this->sprNormPending->models[i], eMODELFLAG_LIT, FALSE);
 			} else {
 				this->sprNormPending->models[i] = NULL;
 			}

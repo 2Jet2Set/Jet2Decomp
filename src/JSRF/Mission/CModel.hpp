@@ -53,6 +53,13 @@ enum eMODELFLAG {
 	eMODELFLAG_SHADOW       = 1 << 12  // CShadowModel
 };
 
+// Sets a flag of a model, or takes it away
+#define SET_MODEL_FLAG(model, flag, on) \
+	{ \
+		(model)->flags &= ~(flag); \
+		(model)->flags |= (on) ? (flag) : 0; \
+	}
+
 // Model drawing object (0x74 bytes, vtable 0x001CAA8C)
 struct CModel {
 	union {

@@ -60,22 +60,20 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		break;
 	}
 	if (this->pageTitle != NULL) {
-		this->pageTitle->flags &= ~eMODELFLAG_LIT;
-		this->pageTitle->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_LIT, FALSE);
+		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_CULLED, FALSE);
 	}
 	if (this->preview != NULL) {
-		this->preview->flags &= ~eMODELFLAG_LIT;
-		this->preview->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->preview, eMODELFLAG_LIT, TRUE);
 	}
 	this->cellMarker = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 13);
 	if (this->cellMarker != NULL) {
-		this->cellMarker->flags &= ~eMODELFLAG_LIT;
-		this->cellMarker->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_LIT, FALSE);
+		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_CULLED, FALSE);
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x42);
 	if (this->background != NULL) {
-		this->background->flags &= ~eMODELFLAG_LIT;
-		this->background->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->frame = 0.0f;

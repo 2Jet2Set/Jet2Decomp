@@ -23,29 +23,24 @@ CSaveMediaMenu::CSaveMediaMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->previous = this->selected;
 	this->hardDisk = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
 	if (this->hardDisk != NULL) {
-		this->hardDisk->flags &= ~eMODELFLAG_LIT;
-		this->hardDisk->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->hardDisk, eMODELFLAG_LIT, TRUE);
 	}
 	this->memoryUnit = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x95);
 	if (this->memoryUnit != NULL) {
-		this->memoryUnit->flags &= ~eMODELFLAG_LIT;
-		this->memoryUnit->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->memoryUnit, eMODELFLAG_LIT, TRUE);
 	}
 	this->decorations = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x93);
 	if (this->decorations != NULL) {
-		this->decorations->flags &= ~eMODELFLAG_LIT;
-		this->decorations->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->decorations, eMODELFLAG_LIT, TRUE);
 	}
 	this->modeTitle = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->mode + 0x91);
 	if (this->modeTitle != NULL) {
-		this->modeTitle->flags &= ~eMODELFLAG_LIT;
-		this->modeTitle->flags |= eMODELFLAG_LIT;
-		this->modeTitle->flags &= ~eMODELFLAG_CULLED;
+		SET_MODEL_FLAG(this->modeTitle, eMODELFLAG_LIT, TRUE);
+		SET_MODEL_FLAG(this->modeTitle, eMODELFLAG_CULLED, FALSE);
 	}
 	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x90);
 	if (this->background != NULL) {
-		this->background->flags &= ~eMODELFLAG_LIT;
-		this->background->flags |= eMODELFLAG_LIT;
+		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x15);
 	this->frame = 0.0f;
