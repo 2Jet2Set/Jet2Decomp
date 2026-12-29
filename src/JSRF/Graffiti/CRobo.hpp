@@ -43,24 +43,12 @@ struct CRoboBase {
 	void DrawTags(CModel * model);
 };
 
-// The fields from 0x04 to 0x2F. The component derives from CMissionComponent, from
-// these and from the helper (CRoboBase) at 0x30: the original constructor
+// The component derives from CMissionComponent and from the helper (CRoboBase) at 0x30: the original constructor
 // stores the vtable of CMissionComponent and runs the helper's constructor before
 // it stores its own vtable (a member would be constructed after the vtable
 // store), and the state table has 8-byte entries (pointers to members of a
 // class with multiple inheritance) and a dynamic initializer.
-// Layout: stand-in (members of the base class as a struct of their own, which puts CRoboBase at 0x30)
-struct RoboFields {
-	CMissionObject *      owner; // 0x04
-	int                 state;       // 0x08, index in g_roboStates
-	BYTE                pad_0x0C[4];
-	int                 counter;     // 0x10
-	D3DVECTOR           position;    // 0x14
-	BYTE                pad_0x20[0xC];
-	float               light;       // 0x2C, from LightStack::LightValue
-};
-
-struct CRobo : CMissionComponent, RoboFields, CRoboBase {
+struct CRobo : CMissionComponent, CRoboBase {
 	BYTE                pad_0x9C[4];
 	D3DVECTOR *         points;      // 0xA0
 	UINT                count;       // 0xA4

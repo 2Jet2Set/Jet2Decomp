@@ -42,13 +42,6 @@ struct CPointWalker;
 typedef void (CPointWalker::*PointWalkerState)();
 
 struct CPointWalker : CMissionComponent {
-	CMissionObject *      owner; // 0x04
-	int                 state;      // 0x08
-	BYTE                pad_0x0C[4];
-	int                 counter;    // 0x10
-	D3DVECTOR           position;   // 0x14
-	D3DVECTOR           direction;  // 0x20
-	float               light;   // 0x2C, light value
 	PointWalkParams *     params;     // 0x30
 	int                 step;       // 0x34
 	int                 nearest;   // 0x38

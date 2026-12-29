@@ -726,7 +726,7 @@ void CAkumu::Update() {
 	} else {
 		this->owner->flags &= ~0x1000000;
 	}
-	this->position = this->owner->position;
+	this->ownerPosition = this->owner->position;
 	this->angle = this->owner->angles.y;
 	(this->*g_akumuStates[this->state])();
 	this->timer--;
@@ -1074,10 +1074,10 @@ void CAkumu::Rest() {
 
 // Address: 0x000CF7E0
 // Status: matching
-// State 15: adds the fall to the field at 0x18; leaves the state for the one
+// State 15: falls; leaves the state for the one
 // of the animation of the kind when the object is seen (state 2 when not).
 void CAkumu::GetUpBackward() {
-	this->fallDistance = this->owner->verticalSpeed + this->fallDistance;
+	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != 0xB) {
 		this->owner->flags &= ~0x4000000;
 		if (this->owner->flags & 0x1000000) {
@@ -1096,7 +1096,7 @@ void CAkumu::GetUpBackward() {
 // Status: matching
 // State 16: as state 15, for the animation 0xC.
 void CAkumu::GetUpForward() {
-	this->fallDistance = this->owner->verticalSpeed + this->fallDistance;
+	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != 0xC) {
 		this->owner->flags &= ~0x4000000;
 		if (this->owner->flags & 0x1000000) {

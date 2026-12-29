@@ -23,13 +23,6 @@ void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 struct CManikin : CMissionComponent {
-	CMissionObject *      owner; // 0x04
-	int                 state;       // 0x08, index in g_manikinStateList
-	BYTE                pad_0x0C[4];
-	int                 counter;     // 0x10
-	D3DVECTOR           position;    // 0x14
-	BYTE                pad_0x20[0x0C];
-	float               light;       // 0x2C, from LightStack::LightValue
 	int                 animation;   // 0x30, index in g_manikinAnimationStates
 	int                 phase;       // 0x34, 0 starts the animation, 1 plays it, 2 is done
 	int                 heading;     // 0x38

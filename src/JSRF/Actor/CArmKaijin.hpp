@@ -53,13 +53,6 @@ enum {
 // The component (0x1000 bytes). The state functions are the virtual and the
 // non-virtual methods that g_armKaijinStates lists by state number.
 struct CArmKaijin : CMissionComponent {
-	CMissionObject *        owner; // 0x04
-	int                   state;         // 0x08
-	BYTE                  pad_0x0C[4];
-	int                   counter;       // 0x10
-	D3DVECTOR             position;      // 0x14
-	BYTE                  pad_0x20[0x0C];
-	float                 light;                // 0x2C, light value
 	DWORD                 waypointCount;        // 0x30, the places of the mission record the walk goes through
 	WalkPoint *           waypoints;            // 0x34, the places
 	int                   waypointIndex;        // 0x38, the place the walk is heading to

@@ -88,7 +88,7 @@ void CAkumu::PlayStand() {
 // Address: 0x000D0C10
 // Status: matching
 void CAkumu::PlayWalk() {
-	float dist = DistanceXZ(&this->owner->position.x, &this->position.x);
+	float dist = DistanceXZ(&this->owner->position.x, &this->ownerPosition.x);
 	if (this->animationPhase == 0) {
 		if (this->owner->flags & 0x2000000) {
 			this->face = this->models[5];

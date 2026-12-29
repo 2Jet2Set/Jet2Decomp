@@ -55,13 +55,6 @@ struct CRouteWalkerBase : CMissionComponent {
 // A mission object's walk (0x108 bytes). The state functions are the virtual
 // functions from slot 5; g_routeWalkerStates lists them by state number.
 struct CRouteWalker : CRouteWalkerBase {
-	CMissionObject *   owner; // 0x04
-	int              state;       // 0x08
-	BYTE             pad_0x0C[4];
-	int              counter;     // 0x10
-	D3DVECTOR        position;    // 0x14
-	D3DVECTOR        baseDirection;          // 0x20
-	float            light;               // 0x2C
 	RouteWalkerParams * params;      // 0x30
 	D3DVECTOR        contactNormal;   // 0x34
 	BYTE             pad_0x40[0x10];

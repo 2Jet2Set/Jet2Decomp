@@ -33,13 +33,6 @@ struct CFireKaijin;
 typedef void (CFireKaijin::*RouteState)();
 
 struct CFireKaijin : CMissionComponent {
-	CMissionObject *      owner; // 0x04
-	int                 state;       // 0x08
-	BYTE                pad_0x0C[4];
-	int                 counter;     // 0x10
-	D3DVECTOR           position;    // 0x14
-	BYTE                pad_0x20[0x0C];
-	float               light;       // 0x2C, from LightStack::LightValue
 	D3DVECTOR           lastOwnerPosition;    // 0x30, the position of the owner
 	UINT                count;       // 0x3C, the points
 	RoutePoint * points;      // 0x40

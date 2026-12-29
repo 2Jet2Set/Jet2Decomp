@@ -13,8 +13,6 @@ abstract CMissionComponent. Its factory also makes the state machine CTrainMachi
 #include "CTank.hpp" // CMissionComponent, g_missionPlayer, g_missionGeometry, ColliderSphereQuery, ObjectCollisionEntry
 
 struct CTrain : CMissionComponent {
-	CMissionObject *           owner; // 0x04
-	BYTE                     pad_0x08[0x28];
 	int                      releasePoint;      // 0x30, set when the point has to be released
 	float                    lastTagFractions[4]; // 0x34, the fractions of the last frame
 	int sparkEffects[4];    // 0x44, the last is the one that IsOver asks about

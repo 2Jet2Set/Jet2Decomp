@@ -1386,9 +1386,9 @@ void CHayashi::MoveAtSpeed() {
 		this->position.z = this->push.z * owner->speed + this->position.z;
 		return;
 	}
-	this->position.x = this->baseDirection.x * owner->speed + this->position.x;
+	this->position.x = this->direction.x * owner->speed + this->position.x;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	this->position.z = this->baseDirection.z * owner->speed + this->position.z;
+	this->position.z = this->direction.z * owner->speed + this->position.z;
 }
 
 // Moves along the push at the owner's speed and falls.

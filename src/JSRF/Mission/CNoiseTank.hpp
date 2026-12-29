@@ -62,9 +62,6 @@ extern NoiseTankState g_noiseTankStates[];
 
 // The machine of the group (vtable 0x001CEE30, 0x30 bytes): draws the members
 struct CNoiseTankDrawer : CMissionComponent {
-	CMissionObject * owner; // 0x04
-	BYTE           pad_0x08[0x28];
-
 	virtual void Update() {}
 	virtual void LateUpdate() {}
 	virtual void Draw(unsigned phase);                 // 0x000E7A00

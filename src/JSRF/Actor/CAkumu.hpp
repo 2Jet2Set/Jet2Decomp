@@ -44,15 +44,7 @@ extern int             g_sequenceTimers[5];
 extern int             g_sequenceAnimations[5];
 
 struct CAkumu : CMissionComponent {
-	CMissionObject *      owner; // 0x04
-	int                 state;        // 0x08
-	BYTE                pad_0x0C[4];
-	int                 counter;      // 0x10
-	BYTE                pad_0x14[4];
-	float               fallDistance;     // 0x18, grows by the fall of the owner
-	BYTE                pad_0x1C[0x2C - 0x1C];
-	float               light;     // 0x2C, light value
-	D3DVECTOR           position;     // 0x30, taken from the owner every frame
+	D3DVECTOR           ownerPosition; // 0x30, taken from the owner every frame
 	int                 angle;        // 0x3C, the same
 	UINT                sequenceIndex;     // 0x40
 	UINT                hits;         // 0x44

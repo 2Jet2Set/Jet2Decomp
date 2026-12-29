@@ -38,8 +38,6 @@ struct PathRecords {
 // The machine of the group (vtable 0x001CED6C, 0x3C bytes): brightens the screen
 // inside the light volumes of the group, by stencil
 struct CLightBeams : CMissionComponent {
-	CMissionObject *    owner; // 0x04
-	BYTE              pad_0x08[0x28];
 	CQuadBatch * buffer;     // 0x30
 	BYTE              pad_0x34[8];
 
