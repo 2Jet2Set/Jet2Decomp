@@ -1,8 +1,5 @@
-/* Map screen object 0x001118F0-0x00113C3D: the stage map of a mission (CMissionMap, vtable
-   0x1D27C8, constructor 0x111DF0 with EH handler 0x189DEB) and three panels of the 0x1167
-   object (CCityPausePanel, CMissionPausePanel, CCityMap; constructors with handlers 0x189E08,
-   0x189E3E, 0x189E58). Each class puts its scalar deleting destructor after its last
-   function (0x1120F0, 0x113020, 0x1136E0, 0x113C20).
+/* JSRF Decompilation: JSRF/Mission/MissionMap.cpp
+CMissionMap, the map of a running mission.
 */
 #include "MissionMap.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
@@ -228,7 +225,6 @@ void CMissionMap::DrawPath() {
     }
 }
 
-// The event state draws as the default one (a body the linker folded).
 inline void CMissionMap::DrawListEvent(unsigned pass) {
     DrawListDefault(pass);
 }
@@ -242,4 +238,4 @@ void CMissionMap::SetState(int state) {
 // Address: 0x001120F0
 // Status: matching
 // Symbol: ??_GCMissionMap@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
+// CMissionMap::`scalar_deleting_destructor', generated with the vtable.

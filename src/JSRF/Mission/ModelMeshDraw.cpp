@@ -1,13 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/ModelMeshDraw.cpp
-Object 0x0005BCE0-0x0005D3AF: the mesh drawing functions of CModel
-(CLensFlare), the table g_meshDrawFuncs of them that CModel::DrawMeshes
-and DrawMeshesAt call through (one per drawing kind), and IsMeshVisible, the
-frustum test of a mesh that those and the CModel draw functions share.
-Functions 0x0005BD80 and 0x0005BE50 draw a mesh plainly, 0x0005BF00 through
-the device with texture stage passes, 0x0005C840 per part with part spheres,
-0x0005C990 and 0x0005CB90 through vertex shader contexts of CMusashi (the
-latter is CModel::DrawWholeMeshByMaterial for one mesh).
-
+The functions that draw one mesh of a CModel, one for each drawing kind, their table g_meshDrawFuncs, and
+IsMeshVisible.
 */
 
 #include "../Files/EffectAndStageObjFiles.hpp"
@@ -98,18 +91,11 @@ void DrawMeshTextured(CModel * model, ModelMesh * mesh) {
 	}
 }
 
-// The object at CMusashi + 0x598 (COM style): only the slot used here is named
-
 // Address: 0x0005BF00
 // Status: matching
-// Mesh function 3: as DrawMeshByMaterialWithShader through the device of the CModel (slots
-// 0x30, 0x38, 0x34 and 0x58) instead of vertex shader contexts. A material
-// of 0xFFFFFF or 0xFF0000 is drawn plainly (lit when CModel::flags has
-// 1). Otherwise the low nibble of byte 6 selects the pass (0 blended, 1-3 and 5
-// a texture stage combiner, 4 and 6 with stage 1 disabled around the pass, 7
-// an animated texture matrix) and the high nibble the blend and texture
-// operation tables; a mode of 8 or more combines in stage 0 and leaves
-// stage 1 empty.
+// Mesh function 3: draws each part by its material without vertex shaders. mode is how the second texture is
+// laid on; from 8 on the first takes its place and stage 1 stays empty. blend picks the blend factors or the
+// texture operation. The materials 0xFFFFFF and 0xFF0000 are drawn plainly.
 void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 	BOOL fogEnable = g_fogEnable;
 	BOOL texCoordsChanged = FALSE;
@@ -316,10 +302,8 @@ void DrawMeshByMaterial(CModel * model, ModelMesh * mesh) {
 
 // Address: 0x0005C840
 // Status: matching
-// Mesh function 4: draws the parts of a mesh whose sphere is visible, and
-// those of its parts that have a sphere of their own (part->partSphere),
-// each tested after the mesh matrix is set. The sphere of the mesh
-// is tested first, unconditionally, with the matrix current on entry.
+// Mesh function 4: draws the parts with their textures, but skips the mesh and those of its parts
+// whose spheres are out of view.
 void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 	D3DVECTOR4 sphere;
 	sphere.x = mesh->sphere.x;
@@ -358,10 +342,8 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh) {
 
 // Address: 0x0005C990
 // Status: matching
-// Mesh function 5: through the vertex shader context at CMusashi 0x520, with
-// the matrix constants set once and each part's diffuse colour from its
-// material (white when it has none), the alpha replaced by CModel::alphaOverride
-// when that is not negative.
+// Mesh function 5: draws the parts through one vertex shader, each in the diffuse colour of its material.
+// alphaOverride replaces the alpha when it is not negative.
 void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 	if (IsMeshVisible(model->flags, mesh)) {
 		CVertexShader * context = g_lpMusashi->plainShaders[0];
@@ -401,13 +383,8 @@ void DrawMeshWithShader(CModel * model, ModelMesh * mesh) {
 
 // Address: 0x0005CB90
 // Status: matching
-// Mesh function 6: as CModel::DrawWholeMeshByMaterial (draw table 5) for one mesh: each
-// part through a vertex shader context picked by its material (CMGameGL slot
-// 0x1BC) from the nine contexts at CMusashi 0x520, the low nibble of byte 6
-// selecting the pass (0 blended, 1-4 and 5 with texture stage 1, 6 projected
-// through the CMusashi vectors 0x578 and 0x588, 7 animated) and the high nibble
-// the blend and texture operation tables. The matrix constants are set once,
-// through the first context that begins.
+// Mesh function 6: draws each part by its material through a vertex shader, as CModel::DrawWholeMeshByMaterial
+// does for the whole model. The first shader that begins gets the matrices for all of them.
 void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 	if (IsMeshVisible(model->flags, mesh)) {
 		BOOL fogEnable = g_fogEnable;
@@ -580,8 +557,7 @@ void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh) {
 	}
 }
 
-// Mesh function 2: does nothing (the linker folds it into 0x00011C90, the
-// shared empty function, so the table entry points there).
+// Mesh function 2: does nothing.
 static void NoMeshFunction(CModel * model, ModelMesh * mesh) {
 }
 
@@ -609,10 +585,7 @@ const DWORD g_materialBlendFactors[7][2] = {
 const DWORD g_materialAnimPeriods[16] = { 1, 2, 4, 8, 0xf, 0x1e, 0x3c, 0x5a, 0x78, 0xb4, 0xd2, 0xf0, 0x258, 0xe10, 0x8ca0, 0x34bc0 };
 
 // Address: 0x001FA1B0
-// Mesh functions of CModel by drawing kind, called by CModel::DrawMeshes
-// and DrawMeshesAt (0 plain textures, 1 with materials, 2 none, 3 through the
-// device with texture stage passes, 4 with part spheres, 5 and 6 through
-// vertex shader contexts).
+// The mesh functions by drawing kind, called by CModel::DrawMeshes and DrawMeshesAt
 void (* g_meshDrawFuncs[7])(CModel * model, ModelMesh * mesh) = {
 	DrawMeshTextured,
 	DrawMeshWithMaterials,

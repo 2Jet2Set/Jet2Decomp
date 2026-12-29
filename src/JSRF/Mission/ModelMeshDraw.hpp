@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/ModelMeshDraw.hpp
-Mesh drawing functions of CModel (CLensFlare.hpp), the table
-g_meshDrawFuncs that CModel::DrawMeshes and DrawMeshesAt call through, and
-the visibility test they share (see ModelMeshDraw.cpp).
+The functions that draw one mesh of a CModel, their table g_meshDrawFuncs, and IsMeshVisible, the test of a
+mesh against the view.
 */
 
 #ifndef MODELMESHDRAW_HPP

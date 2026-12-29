@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionWindowInterface.cpp
-Functions 0x00106B90-0x00107480: the interface to the windows of the mission manager (the
-actions 0x115E-0x1162, class CMissionWindow of the next object).
-
-Most of them test the id first and then ask the action manager, a few ask first and then
-test. The ids 0x115E-0x1162 are the windows of the four players and the shared one;
-UpdatePlayerWindowSprite takes a player action (0x4C-0x4F), reads the id of its window from the word at 0x23C and
-points the window at a point of g_pointRegistry.
+The functions that reach a CMissionWindow by its action id; for an id outside the range they do nothing.
 */
 
 #include "MissionWindowInterface.hpp"
@@ -35,8 +29,8 @@ void __cdecl SetWindowParts(UINT ActID, UINT mask, int make) {
 
 // Address: 0x00106C10
 // Status: matching
-// Shows (on != 0) or takes away the sign of an exit: the marker with the name entry (below 0x17), else the
-// part 0x80000. The flags 0x20000000 and 0x10000000 tell the window and its part 8.
+// Shows the sign of an exit, or takes it away: a marker with the exit's name, or the caption of part 7
+// for an entry that has none.
 void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
@@ -327,9 +321,7 @@ void __cdecl OpenBars(float frames);
 
 // Address: 0x00107260
 // Status: matching
-// The command arguments of the mission scripts (args[0] picks the player 0-3, args[1] the
-// mode of the countdown, 0-2): the camera of the player (the word at 0x8D8 of the player) holds the id of its
-// window at 0x23C.
+// Shows a countdown in the window of a player: args[0] is the player (0-3), args[1] the mode (0-2).
 void ShowPlayerCountdown(CmdArg * args) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
 	if (player != NULL) {
@@ -342,7 +334,7 @@ void ShowPlayerCountdown(CmdArg * args) {
 
 // Address: 0x001072B0
 // Status: matching
-// Only the overlay 0 of the player: sets (flag) or clears the 0x80000 bit of its window.
+// Shows or hides the caption of part 7 in the window of a player (args[0]); only for args[1] 0.
 void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
 	if (player != NULL) {
@@ -365,9 +357,7 @@ void ScriptShowOverlay(CmdArg * lpArg) {
 
 // Address: 0x00107340
 // Status: matching
-// The fade and window effects of the mission scripts. Type 0 is the one with the float (the
-// argument in args[1] as unsigned), 1 fades to black or clear, 2-10 pass a bit mask of the
-// effect to SetOverlayObjects.
+// A script command that turns an element of the screen on or off, by args[0].
 void __cdecl SetScreenElement(CmdArg * args, int flag) {
 	switch (args[0].i) {
 	case 0:

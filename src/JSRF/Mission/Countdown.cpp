@@ -1,6 +1,6 @@
-/* JSRF Decompilation: CCountdown, object 0x0010E120-0x0010E8EF.
-The constructor uses EH handler 0x00189C88; the following clock constructor
-starts a new object at 0x0010E8F0. */
+/* JSRF Decompilation: JSRF/Mission/Countdown.cpp
+CCountdown, the "3, 2, 1, go" of a mission.
+*/
 #include "Countdown.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Files.hpp"
@@ -8,8 +8,8 @@ starts a new object at 0x0010E8F0. */
 
 // Address: 0x0010E120
 // Status: matching
-// Mode 0 loads all four countdown sprites and blocks the mission timer.
-// Modes 1 and 2 load a single word; other modes leave the resource slots untouched.
+// Mode 0 loads the four sprites of "3, 2, 1, go" and tells the mission that the countdown runs;
+// 1 and 2 load a single word.
 CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mode, UINT flags) : CActBase(lpParent, ActID, Flags) {
     this->flags = flags;
     this->mode = mode;
@@ -66,9 +66,8 @@ CCountdown::~CCountdown() {}
 
 // Address: 0x0010E2D0
 // Status: matching
-// Runs the countdown: state 0 sets it up, 1 waits until the voice speaks, 2 shows the numbers (mode 0: four,
-// each 60 frames long; 1 and 2: a single word, 30 frames), 3 waits 60 frames, 4 fades the last one out and 5
-// ends.
+// Shows the four sprites for 60 frames each, or the single word for 30 with a pause of 60 behind it, fades
+// out and tells the window when it is over. The states are listed at the member.
 void CCountdown::Exec0Default() {
     int i;
     switch ((UINT)this->state) {
@@ -180,8 +179,7 @@ void CCountdown::Exec0Default() {
 
 // Address: 0x0010E750
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the sprites, each grown by its size while it
-// fades in.
+// Draws the sprites, each grown by its size while it fades in.
 void CCountdown::DrawListDefault(unsigned phase) {
     switch (phase) {
     case eDRAWPHASE_OPAQUE1:
@@ -218,7 +216,6 @@ void CCountdown::DrawListDefault(unsigned phase) {
     }
 }
 
-// The uncovered pause runs the default state (a body the linker folded).
 inline void CCountdown::Exec0UncoveredPause() {
     Exec0Default();
 }
@@ -226,4 +223,4 @@ inline void CCountdown::Exec0UncoveredPause() {
 // Address: 0x0010E8D0
 // Status: matching
 // Symbol: ??_GCCountdown@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
+// CCountdown::`scalar_deleting_destructor', generated with the vtable.

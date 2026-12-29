@@ -1,33 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/RacePathManager.cpp
-Object 0x00066BB0-0x0006C83A: CSysRacePathManager (race
-paths and lap counting), the controller rumble player CRumble,
-CSaveMenu (save/load menu), GraphicsSettings, the skinned-model CModel
-CShadowModel and CMusashi's shader setup, StageBin (the stage file: models,
-regions, sorted drawing), CStageRegions (visual regions and their light
-settings) and CTalkRegistry (talk characters and triggers).
-
-Globals defined here: g_RacePathManager, g_stageRegions and
-g_graphicsSettings (the inline destructors make VC7 emit the scalar deleting
-destructors; for the first two the original has the vtable in initialized
-.data, VC7 adds dynamic initializers, as in CBatchBuffer).
-
-Source shapes the original's bytes need:
-- CSaveMenu::AllocSaveFile: the key pointers come from a loop over the
-  previous key; the constructor clears children with a loop.
-- CSaveMenu::Exec0Default: the case order (0, 1, 2, 4, 5, 3, 6, 7, 8) and the
-  failed-load branch first give the original block order.
-- CancelMenu and FillSlotMenu: identical cases or branches written twice
-  (case 0 and case 1; `if (mode == 0) x; else if (used) x;`) give the
-  original constant registers.
-- CStageRegions::UpdateVisibleRegions: the bit set is cleared with a loop (memset
-  orders the rep stosd setup differently).
-- CShadowModel: its Free override is inline, so the destructor
-  expands it and calls FreeMesh through the known vtable (call
-  [0x001CC14C]), as the original does.
-- GraphicsSettings::GraphicsSettings: the last loop is one flat loop over the
-  95 entries, which VC7 unrolls by five.
-- StageBin::ListSorted: the loop index is initialized before the list is
-  reset (it holds the zero).
+CSysRacePathManager: the sections of a race's path, and the members whose section and lap it counts.
 */
 
 #include <string.h>
@@ -36,12 +8,9 @@ Source shapes the original's bytes need:
 
 extern UINT g_objectCount;
 
-// The vertex shader contexts of CMusashi used by the model drawing code
-
 // Address: 0x00066BB0
 // Status: matching
-// Builds a race path from the mission data and appends it to the list. The
-// empty walk over the list for a lap counting path is in the original.
+// Builds a race path from the mission data and appends it to the list.
 RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCounting) {
 	RacePath * path = (RacePath *)operator new(sizeof(RacePath));
 	path->sections = (RaceSection *)operator new(source->count * sizeof(RaceSection));
@@ -55,6 +24,7 @@ RacePath * CSysRacePathManager::AddRacePath(RacePathSource * source, int lapCoun
 	path->lapCounting = lapCounting;
 	path->next = NULL;
 	if (lapCounting != 0) {
+		// walks to the end of the list for nothing
 		for (RacePath * p = this->paths; p != NULL; p = p->next) {
 		}
 	}
@@ -106,10 +76,9 @@ void CSysRacePathManager::RemoveMember(CSysRacePathManagerMember * member) {
 
 // Address: 0x00066D80
 // Status: matching
-// For each member: find the first section plane its line crosses (crossed,
-// normal); then, for lap counting members, step the current section forwards
-// or backwards on each lap counting path while the line crosses the current
-// (j = 0) or the previous section (j = 1), and keep the distance to it.
+// For each member: finds the first section whose plane its line crosses. A member that counts laps
+// also moves its section forwards or backwards while its line crosses the current or the previous one,
+// and keeps the distance to it.
 void CSysRacePathManager::UpdateMembers() {
 	for (CSysRacePathManagerMember * m = this->members; m != NULL; m = m->next) {
 		m->crossed = FALSE;

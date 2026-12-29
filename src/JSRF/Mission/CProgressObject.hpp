@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CProgressObject.hpp
-Types of the object 0x000663E0-0x0006691D: CProgress (vtable 0x001CB0A8, 0xC0
-bytes), the "now loading" screen: a looping animation drawn over the game
-while data loads (Show/Hide), also shown while the disc is unreadable.
-
-The class is in CProgress.hpp, which its callers include.
+What CProgressObject.cpp needs; the class is in CProgress.hpp.
 */
 
 #ifndef CPROGRESSOBJECT_HPP

@@ -1,4 +1,7 @@
-/* Canonical declarations of the mission manager drawing child and its shared types. */
+/* JSRF Decompilation: JSRF/Mission/CMissionOverlay.hpp
+CMissionOverlay (vtable 0x001D1C30), what all players see together: the clocks, the rows of markers, the clear
+screen and the menus over the whole screen. It also keeps which pads have confirmed.
+*/
 #ifndef MISSION_MANAGER_CHILD_0X1163_HPP
 #define MISSION_MANAGER_CHILD_0X1163_HPP
 
@@ -10,7 +13,7 @@ enum eOVERLAY {
 	eOVERLAY_ROBOYMENU       = 2
 };
 
-// One of the pads the players have to confirm with (8 of them, 0x10 bytes)
+// One of the pads the players have to confirm with
 struct PadSlot {
 	eACTID key;     // 0x00, -1 when free
 	eACTID actId;   // 0x04, the action it made, -1 when none
@@ -18,19 +21,19 @@ struct PadSlot {
 	DWORD  unused_0x0C;
 };
 
-// An object of the pause map (0x10 bytes)
+// An object of the pause map
 struct OverlayMapObject {
 	UINT      kind;
 	D3DVECTOR position;
 };
 
-// The drawing child of the mission manager (id 0x1163)
+// The action eACTID_MISSIONOVERLAY
 struct CMissionOverlay : CDrawBase {
 	int            padsReset;        // 1 after the pads were reset
 	int            allConfirmed;        // set when every player confirmed, cleared when a pad is pressed
 	UINT           count;           // 0xA0, entries of slots in use
 	PadSlot   slots[8];        // 0xA4
-	eACTID         children[5];     // 0x124, the ids of the objects it made (kinds 0x80000000, 0x40000000, ?, 2, the messages)
+	eACTID         children[5];     // 0x124, two clocks, the clear screen, the ball marker, the row of markers
 	UINT           flags;           // 0x138, the kinds that are on (SetObjectFlags)
 	DWORD          unused_0x13C;
 	DWORD          unused_0x140;

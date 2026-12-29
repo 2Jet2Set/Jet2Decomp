@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/MissionPlayerState.hpp
-Declarations for the object that holds the class MissionPlayerState (see
-MissionPlayerState.cpp): the player-tracking state of the stage with the list of
-sounds that are played at positions. A single instance (the pointer at
-0x00257CE4) exists. Its constructor (0x000C0E00) is the first function of the
-object and lies before the range of this file.
+MissionPlayerState, what the mission objects share: the player's last positions, the lists of the objects and
+the sounds they ask for. The game's one is g_missionPlayer.
 */
 
 #ifndef MISSIONPLAYERSTATE_HPP
@@ -17,20 +14,18 @@ object and lies before the range of this file.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// A sound waiting to be played at a position (0x18 bytes). Entries are made by
-// GetSoundRequest for the id that FindFreeSoundCopy gives a sound; the nearest request
-// of a frame is kept and played by PlayRequests.
+// A sound that was asked for in this frame. Of several requests for it the nearest is played (PlayRequests).
 struct SoundRequest {
 	int       sound;    // 0x00
 	union {
-		UINT  handle;   // 0x04, (first argument << 16) | sound id, 0 for a sound already playing
+		UINT  handle;   // 0x04, group << 16 | sound id, 0 for a sound already playing
 		WORD  halves[2]; // 0x04
 	};
 	D3DVECTOR position; // 0x08
 	float     distance; // 0x14, from the player
 };
 
-// A node of the list of the mission objects of a kind (MissionObjectManager)
+// A node of the list of the mission objects of a kind
 struct CMissionObject;
 struct MissionObjectNode {
 	CMissionObject *     object; // 0x00
@@ -51,8 +46,8 @@ struct MissionPlayerState {
 	D3DVECTOR      moveVector;
 	float          moveLength;
 	int            lightAngle;     // 0xC8, heading of the direction at g_lightStack.currentPart
-	void *         tagModel;       // 0xCC, a CModel (FileGet type 0xB kind 1 entry 6)
-	Motion *        tagMotion;       // FileGet type 0xB kind 4 entry 4
+	void *         tagModel;       // 0xCC, a CModel: the mark on what can be tagged
+	Motion *        tagMotion;
 	float          tagFrame;       // frame for AdvanceMotionFrame
 	SoundRequest entries[0x40];  // 0xD8
 	UINT           entryCount;      // 0x6D8, count of entries

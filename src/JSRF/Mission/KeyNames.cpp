@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/KeyNames.cpp
-Data only: the names of the ways to start the game and of the keys that the key recorder shows. An object of its
-own: the strings lie behind CClearScreen's vtable, where only another object's can lie, and ahead of the strings
-of CMissionEndMenu's tables, which one object would put first (the last table's strings come out first).
+The names of the ways to start the game and of the keys, as the key recorder shows them. An object of its own:
+its strings lie apart from those of the files around it.
 */
 
 #include "KeyNames.hpp"

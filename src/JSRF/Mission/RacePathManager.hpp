@@ -1,13 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/RacePathManager.hpp
-Types of the object at 0x00066BB0:
-CSysRacePathManager (race paths and the members that run them),
-the controller rumble player CRumble, CSaveMenu, GraphicsSettings, the
-skinned-model CModel CShadowModel, StageBin, CStageRegions (CStageRegions.hpp)
-and CTalkRegistry.
-
-Pointers inside the
-stage files are offsets until StageBin::StageBin relocates them, so those
-fields are OffPtr (CResourceManager.hpp).
+CSysRacePathManager, and the types of its neighbours: the rumble, the save menu, the graphics settings, the
+skinned model and the stage file. The pointers in a stage file are offsets until StageBin::StageBin relocates
+them.
 */
 
 #ifndef RACEPATHMANAGER_HPP

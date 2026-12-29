@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionOverlay.hpp
-Declarations for the object at 0x000FEC60 (see MissionOverlay.cpp): the action
-CMissionOverlay (vtable 0x001D1C30, 0xD50 bytes), the drawing child
-of the mission manager that makes the on-screen messages and keeps the pad
-bookkeeping of the players, and the classes of the other objects it makes.
-
-The classes of the other objects are declared with only their
-constructors and the sizes of the operator new calls.
+What MissionOverlay.cpp and its neighbours need; the class is in CMissionOverlay.hpp.
 */
 
 #ifndef MISSIONOVERLAY_HPP
@@ -21,7 +15,7 @@ void SetPauseMenuFlag(int kind, BOOL set);
 void ClearWindows();
 void SetCancelAllowed(int allowed);
 
-// Recovered children are defined by their own units.
+// What it makes
 struct CMissionClock;
 struct CPlayerBadges;
 struct CLapMarkers;

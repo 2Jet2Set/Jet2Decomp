@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionMachine.cpp
-Object 0x000C3D90-0x000C44FF: the state machines CSquadAttack (vtable
-0x001CDDB8) and CChainAttack (vtable 0x001CDDCC) of the mission objects, with
-their abstract base CAttackMachine (vtable 0x001CDDA4).
-The scalar deleting destructor shared by both vtables (0x000C44F0) calls the
-base destructor 0x000C4060.
+CSquadAttack and CChainAttack, which say when the members of a mission object attack.
 */
 
 #include "MissionMachine.hpp"
@@ -17,8 +13,6 @@ void CSquadAttack::Exec0() {
 
 // Address: 0x000C3DA0
 // Status: matching
-// State 0: takes the time of the state from the parameters and the first
-// node of the path of the owner.
 void CSquadAttack::Start() {
 	this->state = STATE_WAIT_FOR_CHASE;
 	this->counter = this->params->startFrames;
@@ -27,7 +21,7 @@ void CSquadAttack::Start() {
 
 // Address: 0x000C3DC0
 // Status: matching
-// State 1: when the owner chases the player, stops it if another object of its kind does, else goes to state 2.
+// Waits until the owner chases the player; calls that off if another object of its kind does already.
 void CSquadAttack::WaitForChase() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
@@ -59,7 +53,7 @@ void CSquadAttack::WaitForChase() {
 
 // Address: 0x000C3E60
 // Status: matching
-// State 3: counts frames up to the time in the parameters, then calls back the members that attack and goes to state 4.
+// After turnFrames, or as soon as the owner leaves, calls back the members that attack.
 void CSquadAttack::RecallMembers() {
 	CMissionObject * owner = this->owner;
 	CMissionMember * element = owner->firstMember;
@@ -104,7 +98,7 @@ void CSquadAttack::RecallMembers() {
 
 // Address: 0x000C3F30
 // Status: matching
-// State 4: waits until all that were called back are in their places or 600 frames have passed, then returns to state 0.
+// Waits until the members that were called back are in their places, at most 600 frames, then starts anew.
 void CSquadAttack::WaitForReturn() {
 	int count = this->counter;
 	this->counter = count + 1;

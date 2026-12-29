@@ -1,9 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/MissionStats.hpp
-What CMission hands to the pause screen and the windows of the mission manager: the summary that FillPauseSummary and
-CMission::FillMissionStats fill (0x118 bytes), whose last word points at the mission's pause options (CMission at 0x1054,
-set by CMission::setPauseOptions). The first option is the screen's kind (the pause screen and its map switch on 4,
-6, 7 and 12, the 0x1163 windows on 7 and 9-12), the fifth the number of laps of a race and the row of the mode
-glyph. */
+What CMission hands to the pause screen and the windows: the summary that FillPauseSummary and
+CMission::FillMissionStats fill, with the mission's pause options (set by CMission::setPauseOptions).
+*/
 
 #ifndef MISSIONSTATS_HPP
 #define MISSIONSTATS_HPP

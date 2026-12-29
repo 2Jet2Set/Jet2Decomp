@@ -1,10 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CNoiseTank.cpp
-Object 0x000E7670-0x000E7EB6: the mission object CNoiseTank (vtable
-0x001CEDF0, second vtable 0x001CEDE8 at 0x44, 0x104 bytes), a member of the
-group that the factory 0x000E7D70 makes for a mission object, and the machine
-of the group (CNoiseTankDrawer, vtable 0x001CEE30). It derives from CActBase and
-from the path node CMissionMember, like CSearchLight (CSearchLight), and
-overrides only the slots below.
+CNoiseTank, one tank of a group that a mission object owns.
 */
 
 #include "CNoiseTank.hpp"
@@ -136,7 +131,7 @@ void CNoiseTank::DrawMember() {
 
 // Address: 0x000E7890
 // Status: matching
-// State 0: waits until the tank is out of view, then shows it and its map point.
+// Shows the tank and its point on the map once nobody can see it appear.
 void CNoiseTank::WaitUntilOutOfView() {
 	if (!g_missionGeometry->IsSphereInView(&this->sphere, 500.0f)) {
 		this->flags &= ~eMEMBERFLAG_HIDDEN;
@@ -149,8 +144,7 @@ void CNoiseTank::WaitUntilOutOfView() {
 
 // Address: 0x000E78F0
 // Status: matching
-// State 2, entered when the sphere was touched: takes the member off the path, records the
-// tank as done and shows the effect; it sets the state 3 itself.
+// Takes the tank off the path, records it as done and shows the effect.
 void CNoiseTank::Vanish() {
 	this->state = STATE_WAIT_TO_DELETE;
 	this->counter = 0;
@@ -174,7 +168,7 @@ void CNoiseTank::Vanish() {
 
 // Address: 0x000E79C0
 // Status: matching
-// State 3: goes on to the state 4, which deletes the member.
+// Lets a frame pass before the member is deleted.
 void CNoiseTank::WaitToDelete() {
 	this->state = STATE_DELETE_MEMBER;
 }
@@ -191,8 +185,7 @@ void CNoiseTank::DeleteMember() {
 
 // Address: 0x000E7A00
 // Status: matching
-// Draw hook for the passes 7 and 8: the sort key of the owner, and the
-// members of the path.
+// Draws the tanks of the owner.
 void CNoiseTankDrawer::Draw(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_DEPTH2:

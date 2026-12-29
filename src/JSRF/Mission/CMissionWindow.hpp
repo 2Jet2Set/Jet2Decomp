@@ -1,13 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/CMissionWindow.hpp
-Declarations for the object at 0x001074B0-0x001098FF (see CMissionWindow.cpp): the class
-CMissionWindow (vtable 0x001D2020, 0x1708 bytes), the window of the mission manager that one
-player (the actions 0x115E-0x1161) or all of them (0x1162) see: it makes and deletes the
-parts of the HUD (the gauges, the counters, the menus, the clear screens), keeps a list of
-sprites that follow points and a list of models that its owner draws, and answers the
-questions of the parts about the camera and the player. Its first method is at 0x001077C0.
-
-The parts the window makes are declared where their constructors are (the headers
-of the units at 0x000FBFD0-0x0010D820).
+CMissionWindow (vtable 0x001D2020), the window of one player or of all of them. It makes and deletes the parts
+of the HUD, keeps a list of markers that follow points and a list of models to draw, and answers its parts'
+questions about the camera and the player.
 */
 
 #ifndef CMISSIONWINDOW_HPP
@@ -15,7 +9,7 @@ of the units at 0x000FBFD0-0x0010D820).
 
 #include "../Hud/CCaption.hpp"   // CModel, FileGet
 
-// One of the sixteen sprites that follow a point (16 bytes at 0xA4): a CTargetMarker
+// A CTargetMarker that follows a point
 struct SpriteSlot {
 	int    kind;       // 0x00, -1 when free
 	eACTID id;         // 0x04, the action of the sprite, -1 when none
@@ -28,8 +22,7 @@ struct Matrix4 {
 	float m[16];
 };
 
-// One of the models the owner draws (0x54 bytes at 0x1A4, 0x40 of them; AddModel adds one,
-// the draw slot shows them all and empties the list)
+// A model that AddModel has listed for the next draw
 struct QueuedModel {
 	int      layer;       // 0x00, 0 is drawn
 	CModel * model;       // 0x04
@@ -55,7 +48,7 @@ struct CMissionWindow : CActBase {
 	DWORD  unused_0x16B4;
 	eACTID cameraId;      // id of the camera object (PlayerCamera) of the player
 	DWORD  controller;      // the controller of the player
-	int    pad;      // a word of the camera's parent
+	int    pad;      // CPlayer::controllerIndex of the player
 	int    comboCount;
 	int    numberValue;
 	int    trickScore;
@@ -69,7 +62,8 @@ struct CMissionWindow : CActBase {
 	int    lastClearType;
 	DWORD  unused_0x16F8;
 	DWORD  unused_0x16FC;
-	DWORD  windowFlags;      // flag bits
+	// 0x80000000: the clear screen is gone, 0x50000000: the menu is gone, 0x20000000: an exit's sign is shown
+	DWORD  windowFlags;
 	DWORD  menuEntry;      // set by CMissionEndMenu::CloseMenu
 
 	CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId);

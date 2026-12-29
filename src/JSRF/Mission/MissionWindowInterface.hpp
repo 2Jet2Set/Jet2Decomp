@@ -1,9 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/MissionWindowInterface.hpp
-Declarations for the functions at 0x00106B90-0x00107480 (see MissionWindowInterface.cpp): the
-interface to the windows of the mission manager (the actions 0x115E-0x1162, one for each
-player and the shared one; class CMissionWindow, vtable 0x001D2020, the next object). Each
-function takes the id of a window, checks it against the range and calls a method of the
-window.
+The functions that reach a CMissionWindow by its action id: one window for each player and one that they
+share.
 */
 
 #ifndef MISSIONWINDOWINTERFACE_HPP

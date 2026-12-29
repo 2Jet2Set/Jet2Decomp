@@ -1,5 +1,7 @@
-/* CProgress (vtable 0x001CB0A8, 0xC0 bytes, CProgressObject), the "now loading" screen: a looping
-animation drawn over the game while data loads (Show/Hide), also shown while the disc is unreadable. */
+/* JSRF Decompilation: JSRF/Mission/CProgress.hpp
+CProgress (vtable 0x001CB0A8), the "now loading" screen: a looping animation over the game while data loads or
+the disc cannot be read.
+*/
 #ifndef CPROGRESS_HPP
 #define CPROGRESS_HPP
 

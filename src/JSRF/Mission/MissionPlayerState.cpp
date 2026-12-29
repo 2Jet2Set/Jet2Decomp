@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionPlayerState.cpp
-Object 0x000C0E00-0x000C12EF: the plain class MissionPlayerState (no vtable), the
-player-tracking state of the stage and its list of sounds.
+MissionPlayerState: where the player is and was, and the sounds that the mission objects ask for.
 */
 
 #include <string.h>
@@ -11,8 +10,6 @@ player-tracking state of the stage and its list of sounds.
 
 // Address: 0x000C0E00
 // Status: matching
-// The lists start empty; the random generator is seeded with 0x19F and the
-// two misc files (type 0xB, kinds 1 and 4) are fetched.
 MissionPlayerState::MissionPlayerState() {
 	this->playerBox = -1;
 	for (int i = 0; i < 0x1d; i++) {
@@ -28,7 +25,7 @@ MissionPlayerState::MissionPlayerState() {
 
 // Address: 0x000C0EB0
 // Status: matching
-// Frees the lists (the random generator is freed without a test).
+// Of each list only the first node is freed: a mission object frees its own when it is deleted.
 MissionPlayerState::~MissionPlayerState() {
 	for (int i = 0; i < 0x1d; i++) {
 		if (this->lists[i] != NULL) {

@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CMissionGeometry.hpp
-Declarations for the object at 0x000C12F0 (see CMissionGeometry.cpp): the class
-CMissionGeometry, a set of geometry and tag helpers with no data of its own. A
-single instance (the pointer at 0x00257CE8) is the receiver of all of them;
-most do not read it.
+CMissionGeometry (vtable 0x001CDC58), geometry and tag helpers of the mission objects. It has no data; all of
+them are called on g_missionGeometry.
 */
 
 #ifndef CMISSIONGEOMETRY_HPP

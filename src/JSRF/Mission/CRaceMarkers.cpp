@@ -1,11 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CRaceMarkers.cpp
-Object 0x0010ABD0-0x0010B73F: the action CRaceMarkers (vtable 0x001D20E0,
-16 slots; the exception handler 0x00189BE8 serves its constructor).
-
-
-The markers show how far each player has got in a race: the plate (a sprite of the game
-files, tinted by the player's colour), the icon of the character and the progress as the frame
-of both animations.
+CRaceMarkers: the frame of each marker's animations is the progress of its player.
 */
 
 #include <string.h>
@@ -133,8 +127,6 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->carrierProgress = -1.0f;
 	this->carrierPlayer = -1;
 }
-
-// 0x0010AF00 is the destructor (the vtable store and a jump to the base destructor), generated here.
 
 // Address: 0x0010AF00
 // Status: matching
@@ -301,9 +293,8 @@ void CRaceMarkers::Exec0Default() {
 
 // Address: 0x0010B430
 // Status: matching
-// Draws the markers in phase 2: the frame, then for each marker the plate tinted with its colour
-// and the icon of the character, both at the progress of the player, and last the second frame at
-// the progress of the player with the ball.
+// Draws a frame, each marker's tinted plate and icon at its player's progress, and a second frame at the
+// progress of the player with the ball.
 void CRaceMarkers::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 	switch (phase) {
@@ -379,8 +370,6 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		break;
 	}	}
 }
-
-// 0x0010B720 is the scalar deleting destructor (slot 0), generated here.
 
 // Address: 0x0010B720
 // Status: matching

@@ -1,18 +1,18 @@
-/* The records of the table at 0x0021C270, which the 0x1167 object (PauseScreen) and the state machines of
-CPlacedEnemy and PlacedEnemyAnimations read. */
+/* JSRF Decompilation: JSRF/Mission/StageFlagRecord.hpp
+StageFlagRecord, the flags of eFLAGLIST_RIDDLETAPE that belong to a stage. The pause screen and CPlacedEnemy
+read them.
+*/
 #ifndef STAGEFLAGRECORD_HPP
 #define STAGEFLAGRECORD_HPP
 
 #include <xtl.h>
 
-// Record of g_stageFlagRecords (0x14 bytes): the flags of a stage
-// in eFLAGLIST_RIDDLETAPE, read by the constructor of CPauseScreen and FillStageItems
 struct StageFlagRecord {
-	DWORD presentFlag;  // flag tested by the constructor
-	DWORD enableFlag;  // flag that enables the item
-	DWORD tapeFlag;   // flag for bit 31 of the value, or -1
-	DWORD bit25Flag;  // flag for bit 25
-	DWORD bit30Flag;  // first of five flags for bits 30-26
+	DWORD presentFlag;  // the stage is on the city map
+	DWORD enableFlag;  // the stage can be picked on the page of the stages
+	DWORD tapeFlag;   // the stage's tape is found, -1 for a stage without one
+	DWORD bit25Flag;
+	DWORD bit30Flag;  // the first of five; the page of the stages shows them once the tape is found
 };
 
 #endif

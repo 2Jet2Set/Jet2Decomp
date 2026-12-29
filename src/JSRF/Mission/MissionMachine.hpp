@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/MissionMachine.hpp
-Declarations for the object at 0x000C3D90 (see MissionMachine.cpp): the state
-machines of the mission objects. CAttackMachine (vtable 0x001CDDA4) is their
-abstract base, CSquadAttack and CChainAttack their two implementations; each
-runs one of the state functions of a table by its state number.
+CAttackMachine (vtable 0x001CDDA4) and the two made from it, CSquadAttack (0x001CDDB8) and CChainAttack
+(0x001CDDCC): the state machines that say when the members of a mission object attack.
 */
 
 #ifndef MISSIONMACHINE_HPP
@@ -11,7 +9,7 @@ runs one of the state functions of a table by its state number.
 #include "MissionObjectManager.hpp" // CMissionObject, CMissionMember, MissionPlayerState
 #include "../../MUSASHI/MMatrix.hpp"
 
-// What the state machines read of their parameters (0x14 bytes)
+// The times and the distance of a CSquadAttack
 struct MissionStateParams {
 	int     frames;   // 0x00, the number of frames
 	int     turnFrames;       // 0x04
@@ -20,7 +18,7 @@ struct MissionStateParams {
 	int *   hopFrames;   // 0x10
 };
 
-// The record of the helper CChainAttack (0x24 bytes, g_bounceHelperParams)
+// The parameters of a CChainAttack
 struct HayashiAttackParams {
 	int   stepFrames;   // 0x00, frames
 	int   turnFrames;        // 0x04

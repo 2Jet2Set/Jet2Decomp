@@ -1,34 +1,10 @@
 /* JSRF Decompilation: JSRF/Mission/CMission.cpp
-CMission and what it makes, one object (0x4A910-0x5BCDF): the mission and its
-script commands, the resource manager, the mission manager and its steps, the
-character select with its preview children, the scenes of the thrown spray can (CCanThrow, CCanFlight, CCanCatch) with their cameras, and the command runners.
-It is one object because the linker shares an exception handler block only
-between functions of one object: the character select constructor (0x58240)
-pushes the handler of eight functions from 0x4A910 on (0x1872E8), and
-StartCanFlight and StartCanCatch (0x56830, 0x568F0) that of seven from 0x4C200 on
-(0x18744B). CResourceManager's vtable (0x1CAAF0) lies between CMission's and
-CMissionManager's, and its constructor stores it among its members.
-The constructors defined here emit the vtables and the scalar deleting
-destructors at 0x55D50-0x56480 (in vtable order, 0x1CAC18-0x1CAE68). The
-constructors of CCanThrowCamera and CCanCatchCamera are inline in
-their classes and inlined into the Exec0Event that creates them.
+CMission and what it makes: the mission and its script commands, the resource manager, the mission manager and
+its steps, the character select with its previews, the scenes of the thrown spray can with their cameras, and
+the functions that run the commands.
 
-Order. CMission is written from the top down: the constructor, the script
-commands that call nothing, then the destructor, the setup, the Exec members
-and the commands that use helpers, and behind those the helpers, the manager
-and the children, the command runners last. The first block out is what calls
-nothing; the destructor to setupMssnFromBin wait for the helpers, three of them
-inline (nextMission, IsWinningTeam, stageObjectManager), and come out next with the
-waiting members of the manager and the children behind them. The commands of
-0x564C0-0x57F90 stand last among the commands, ahead of the helpers they call,
-which are themselves compiled in that second pass behind them, so they come
-out in the third, behind CMission's scalar deleting destructor: that stands
-behind the constructor and waits for the destructor, compiled after it in the
-second pass. CResourceManager's scalar deleting destructor stands behind its
-constructor and waits for its destructor, which waits for FreeAllResources, so
-it follows those commands. The character select constructor and Exec0Default
-wait for RebuildSlotTables, and the command runners behind them for the
-constructor.
+The order of the definitions, and which helpers are inline, decide the order of the functions in the image
+(docs/layout.md).
 */
 
 #include <string.h>

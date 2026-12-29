@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionWindowParts.cpp
-The object after CMissionWindow: the order the compiler emits CMissionWindow in ends there.
+The methods of CMissionWindow that make, close and delete its parts.
 */
 
 #include "CMissionWindow.hpp"
@@ -162,12 +162,12 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & 0x4000000) != 0) {
 			DeletePart(&this->parts[4]);
 		}
-		// the original only clears the flag and leaves the part
+		// a defect: only the flag is cleared, the part stays
 		if ((mask & 0x1000000) != 0) {
 			this->playerBubbleFlags &= 0x7FFFFFFF;
 		}
 		if ((mask & 0x40000000) != 0 && this->parts[6] != eACTID_NOTINDEXED) {
-			// the original deletes the race place here, not the score counter
+			// a defect: this deletes the race place, not the score counter
 			if (g_lpActMan->GetAction(this->parts[10]) != NULL) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[10]);
 				if (part != NULL) {
@@ -238,10 +238,8 @@ void CMissionWindow::CloseWindow() {
 
 // Address: 0x00109300
 // Status: matching
-// Shows the clear screen of the kind clearType (1-21; the flag word of the screen is chosen by the
-// kind), after closing the old clear screen and the menu. Does nothing when that screen is already
-// shown. The kinds 16 and 17 make the screen a child of the manager 0x1163 and close the other
-// windows too; the others keep the id of the screen at 0x8C.
+// Shows the clear screen of the kind (1-21) and closes the old one and the menu; does nothing if it is shown
+// already. The kinds 16 and 17 belong to the overlay and close the other windows too.
 void CMissionWindow::ShowClearScreen(UINT clearType) {
 	CActBase * parent = this;
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
@@ -465,8 +463,7 @@ void CMissionWindow::SetSprayCans(UINT cans) {
 
 // Address: 0x001098A0
 // Status: matching
-// Turns the parts in the given mask on or off (the flags of the window are kept in 0x16AC);
-// only some of the bits make or delete a part (the masks 0xCEE10A00 and 0x80881).
+// Turns parts on or off in partFlags; only the bits passed to SetParts also make or delete a part.
 void CMissionWindow::SetPartFlags(UINT mask, int enabled) {
 	if (enabled != 0) {
 		this->partFlags |= mask;

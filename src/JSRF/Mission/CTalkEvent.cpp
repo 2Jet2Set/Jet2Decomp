@@ -1,21 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CTalkEvent.cpp
-Object 0x0006CEE0-0x0006DA7F: CTalkEvent, the action
-that plays a talk event: it loads the event file, shows its lines with the
-speaker's name, plays the sound of the first speaker and drives the player camera.
-
-Object edges: the destructor (0x0006CEE0) and the constructor (0x0006D9A0)
-share one ~CActBase EH block (0x001876B8); equal-content blocks belong to
-~TalkCharLive before (0x00187698) and to CGridSprite (0x00187738) after. The
-object ends with the constructor and its scalar deleting destructor, which VC7
-emits last in an object (docs/layout.md); CPointRegistry (0x0006DA80) has
-no tie to this class. Its data (g_talkCameraSets, the speaker name table
-g_talkSpeakerNames with its strings, g_talkCharacterSounds and g_talkWindows) lie between the
-other objects' contributions in .data and .rdata. The two constant tables are
-defined behind the name table: the compiler puts an object's data out last
-definition first, and the image has them ahead of the names' strings.
-
-Definition order: the constructor is defined first (VC7 emits the first
-vtable-storing function of a unit last); the rest follow the address order.
+CTalkEvent, which plays a talk event: it loads the event file, shows its lines with the speakers' names, plays
+the first speaker's sound and moves the player's camera.
 */
 
 #include <string.h>
@@ -348,10 +333,8 @@ void CTalkEvent::BuildCameraMatrices(float * matrix) {
 
 // Address: 0x0006D4C0
 // Status: matching
-// Places the player camera from the camera animation of the mode and the
-// matrix of the index, advances the animation frame and sets the camera roll.
-// The y of the target offset is cleared before x is copied, as in the
-// original store order.
+// Places the player's camera by the camera motion of the mode at one of the two matrices, sets its
+// roll and advances the motion.
 void CTalkEvent::PlaceCamera(int matrixIndex) {
 	float roll = 0.0f;
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(eACTID_PLAYERCAMERA_MIN);
@@ -380,6 +363,7 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 	camera->pos = position;
 	*(D3DVECTOR *)camera->cameraPosition = position;
 	*(D3DVECTOR *)camera->lastCameraPosition = position;
+	// y first: the other way round it compiles differently
 	position.y = 0.0f;
 	position.x = this->targetOffset.x;
 	if (this->mode <= 1 || this->mode >= 3) {
@@ -424,10 +408,8 @@ void CTalkEvent::PlaceCamera(int matrixIndex) {
 
 // Address: 0x0006D770
 // Status: matching
-// States: 0 waits for the event file, 2 stops all sounds, 3 plays the sound of
-// the first speaker, 4 runs the lines and switches the camera set when the speaker starts
-// (camera mode 0-1) or at once (mode 3 and above); after the last line and
-// endWait more frames it fades out and deletes itself.
+// Loads the event file, stops all sounds, plays the first speaker's sound and runs the lines. When the last
+// line is over and endWait has run out it fades out and deletes itself.
 void CTalkEvent::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -453,6 +435,8 @@ void CTalkEvent::Exec0Default() {
 		BOOL done = this->AdvanceLine();
 		int speaker = g_talkWindows[this->file->lineStyles[this->file->language][0]];
 		if (this->mode <= 1) {
+			// the first two modes change the camera once the speaker has talked; from mode 3 on it is set,
+			// and its motion starts over, on every frame
 			int talking = GetWindowState(speaker);
 			if (talking == 1 || talking == 3) {
 				this->speakerStarted = TRUE;
@@ -482,7 +466,7 @@ void CTalkEvent::Exec0Default() {
 
 // Address: 0x0006D970
 // Status: matching
-// With a camera mode, places the camera (twice in state 4).
+// Places the camera, twice while the lines run.
 void CTalkEvent::Exec1Default() {
 	if (this->mode != -1) {
 		if (this->state == 4) {
@@ -494,11 +478,8 @@ void CTalkEvent::Exec1Default() {
 
 // Address: 0x0006DA60
 // Status: matching
-// CTalkEvent::`scalar_deleting_destructor', generated with the vtable
-// by the constructor.
+// CTalkEvent::`scalar_deleting_destructor', generated with the vtable.
 
-// Slots 4 and 5: not in this object's code; folded into the identical bodies
-// at 0x000AECC0 (CActBase::callExec0Default) and 0x000AEE80
 inline void CTalkEvent::Exec0Event() {
 	this->Exec0Default();
 }

@@ -1,4 +1,6 @@
-/* The model drawing object (0x74 bytes, vtable 0x001CAA8C, CLensFlare). */
+/* JSRF Decompilation: JSRF/Mission/CModel.hpp
+CModel (vtable 0x001CAA8C), a model and how it is drawn.
+*/
 #ifndef CMODEL_HPP
 #define CMODEL_HPP
 

@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CPaintModel.hpp
-Types of the object at 0x00040540: two CModel classes that draw a model with the vertex and pixel
-shader contexts of CMusashi, CPaintModel and CLayeredModel. Both are created
-by the file manager (ParseEnemyDat, FileManager::ParsePlayerDat,
-parseEventDatModels).
-
-Their destructors are implicit: the scalar
-deleting destructor 0x0003E210 is shared by both and lies in another object.
+CPaintModel and CLayeredModel, two kinds of CModel that draw through the vertex and pixel shaders of CMusashi.
+The loaders of the enemy, player and event files make them.
 */
 
 #ifndef CPAINTMODEL_HPP
@@ -17,8 +12,7 @@ deleting destructor 0x0003E210 is shared by both and lies in another object.
 extern UINT g_objectCount;
 extern DWORD g_textureOps[4];
 
-// A CModel with two sets of five values for the vertex shader (vtable
-// 0x001CA5A8, 0xA0 bytes)
+// A model that changes its look by the pass of each vertex (vtable 0x001CA5A8)
 struct CPaintModel : CModel {
 	float paintAmount[5];     // constant 0 of the vertex shader, per pass
 	float paintOffset[5];     // constant 2 of the vertex shader, per pass
@@ -35,8 +29,7 @@ struct CPaintModel : CModel {
 	void DrawPartsByMaterial(ModelMatrix * matrices);
 };
 
-// A CModel with a second texture and two constants (vtable 0x001CA5CC, 0x8C
-// bytes)
+// A model with one or two more textures over its own (vtable 0x001CA5CC)
 struct CLayeredModel : CModel {
 	float layerAlpha[2];    // of the textures of stage 2 and 3: w of pixel constants 0 and 1
 	float layerV[2];        // their v offsets

@@ -1,7 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CProgressObject.cpp
-Object 0x000663E0-0x0006691D: CProgress (vtable 0x001CB0A8), see
-CProgressObject.hpp.
-
+CProgress, the "now loading" screen.
 */
 
 #include <string.h>
@@ -11,8 +9,7 @@ CProgressObject.hpp.
 #include "../Core/KeyframeAnimation.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
 
-// The translation of the progress screen in front of the camera (the same
-// vector twice; each draw function has its own)
+// The place of the loading screen in front of the camera, one for each draw function
 D3DVECTOR g_progressOffset = { -32.0f, 24.0f, 1200.0f };
 D3DVECTOR g_progressOffsetUncovered = { -32.0f, 24.0f, 1200.0f };
 

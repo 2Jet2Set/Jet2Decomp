@@ -1,6 +1,6 @@
-/* Object 0x001118F0-0x00113C1F: the map screen of a mission (CMissionMap) and the three
-   panels of the 0x1167 object (CCityPausePanel, CMissionPausePanel, CCityMap).
-   The class CMissionMap is in CMissionMap.hpp. */
+/* JSRF Decompilation: JSRF/Mission/MissionMap.hpp
+What MissionMap.cpp needs; the class is in CMissionMap.hpp.
+*/
 #ifndef MISSIONMAP_HPP
 #define MISSIONMAP_HPP
 #include "../Hud/CCaption.hpp"
@@ -13,7 +13,6 @@
 #include "../Files/Language.hpp"
 #include "../SharedTables.hpp"
 
-// FillPauseSummary's block: the mission's pause options, from the 0x114 dword of its output
 #include "MissionStats.hpp"
 
 
@@ -24,10 +23,10 @@ void FillPauseSummary(struct MissionStats * out);
 
 #include "../Player/CCarriedBall.hpp"
 
-// The 0x1167 object: the panels below ask it for the current page
+// The panels ask it for the current page
 #include "../Menu/CPauseScreen.hpp"
 
-// Texts of the 0x1167 panels by language: lists of strings
+// Texts of the panels by language: lists of strings
 extern char ** g_pausePanelTexts[5];
 extern char ** g_stagePanelTexts[5];
 

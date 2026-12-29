@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CNoiseTank.hpp
-Declarations for the object at 0x000E7670 (see CNoiseTank.cpp): the mission
-object CNoiseTank (vtable 0x001CEDF0, second vtable 0x001CEDE8 at 0x44,
-0x104 bytes), a member of a group that the factory 0x000E7D70 makes for a
-mission object, and the machine of the group (CNoiseTankDrawer).
+CNoiseTank (vtables 0x001CEDF0 and 0x001CEDE8), a member of the group that MakeNoiseTank makes for a mission
+object, and CNoiseTankDrawer (vtable 0x001CEE30), which draws the group.
 */
 
 #ifndef CNOISETANK_HPP

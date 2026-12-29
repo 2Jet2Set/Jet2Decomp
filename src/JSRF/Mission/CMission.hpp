@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CMission.hpp
-Declarations for the object at 0x00055590.
-
-Most classes here are only partly known and shared with the neighbouring
-mission objects (CMission, CMissionManager, CCharacterSelect and friends). They
-are declared as far as this object uses them.
+CMission, CMissionManager, CCharacterSelect and the classes of CMission.cpp, with the mission files they read.
 */
 
 #ifndef CMISSION_HPP

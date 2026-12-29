@@ -134,10 +134,8 @@ CLapMarkers::~CLapMarkers() {}
 
 // Address: 0x0010BA50
 // Status: matching
-// Phase 0 counts the players that have a character (all the controllers with the same flag of the
-// mission, or the cameras allocated) and, once every marker has one, moves the used markers to the
-// front and goes to phase 1; phase 1 makes the plates and the icons; phase 2 follows
-// each player's clamped section and lap over the total race length.
+// Phase 0 waits until every marker's player has a character and moves the used markers to the front; phase 1
+// makes their plates and icons; phase 2 follows each player's progress over all the laps.
 void CLapMarkers::Exec0Default() {
 	int found = 0;
 	int multiple = 0;

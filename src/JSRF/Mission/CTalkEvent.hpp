@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CTalkEvent.hpp
-Types of the object at 0x0006CEE0-0x0006DA7F: CTalkEvent, the action that plays a talk event file
-(eFILETYPE 8): its text lines, voices and camera.
+CTalkEvent, the action that plays a talk event file: its lines, sound and camera.
 */
 
 #ifndef CTALKEVENT_HPP
@@ -15,11 +14,11 @@ Types of the object at 0x0006CEE0-0x0006DA7F: CTalkEvent, the action that plays 
 #include "../Event/PlayerCamera.hpp"
 
 
-// Camera offsets of a talk event (0x28 bytes, table g_talkCameraSets)
+// Camera offsets of a talk event (g_talkCameraSets)
 struct TalkCameraSet {
 	DWORD     unused_0x00[4];
-	D3DVECTOR positionOffset;  // 0x10, added to the camera block position
-	D3DVECTOR targetOffset;    // 0x1C, offset of the camera target
+	D3DVECTOR positionOffset;  // 0x10
+	D3DVECTOR targetOffset;    // 0x1C
 };
 
 // The talk event (vtable 0x001CC5D0, 0x188 bytes)
@@ -41,11 +40,11 @@ struct CTalkEvent : CActBase {
 	int                 endWait;        // 0x7C, frames after the last line (30)
 	CameraAnim *        anims[4];       // 0x80
 	CameraBlock *   animInputs[4];  // 0x90
-	D3DVECTOR           positionOffset; // 0xA0, camera position offset
-	D3DVECTOR           targetOffset;   // 0xAC, offset of the camera target
+	D3DVECTOR           positionOffset; // 0xA0
+	D3DVECTOR           targetOffset;   // 0xAC
 	float               frame;          // 0xB8
-	DWORD               unused_0xBC;      // 0xBC, cleared when the camera matrices are built
-	int                 cameraSet;      // 0xC0, camera set, then matrix index
+	DWORD               unused_0xBC;
+	int                 cameraSet;      // 0xC0, the row of g_talkCameraSets and the matrix
 	int                 mode;           // 0xC4, -1: no camera
 	float               frameCounts[4]; // 0xC8
 	float               matrices[2][16]; // 0xD8
@@ -67,7 +66,7 @@ struct CTalkEvent : CActBase {
 	void PlaceCamera(int matrixIndex);
 };
 
-// Talk text and voice functions (cdecl)
+// The message windows
 void __cdecl SetBarsTarget(int target);
 void EndWindow(int window);
 void TurnPage(int window);

@@ -1,8 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionClock.cpp
-Object 0x0010E8F0-0x0010F4FD: the action CMissionClock (vtable
-0x001D23F0, 16 slots; the exception handler 0x00189CA8 serves its constructor and its
-destructor).
-
+CMissionClock, a clock of a mission's window.
 */
 
 #include "MissionClock.hpp"
@@ -62,8 +59,7 @@ CMissionClock::~CMissionClock() {
 
 // Address: 0x0010EB10
 // Status: matching
-// Sets the time through the method of the kind (table 0x002216E0), keeps it between 0 and an
-// hour and makes the digits of minutes, seconds and hundredths.
+// Sets the time by the method of the kind, keeps it between 0 and an hour and makes the digits.
 void CMissionClock::Exec0Default() {
 	if (this->playerKnown == 0 && (this->flags & 0x80000000)) {
 		CActBase * owner = g_lpActMan->GetAction(this->ownerId);
@@ -89,9 +85,8 @@ void CMissionClock::Exec0Default() {
 
 // Address: 0x0010EC10
 // Status: matching
-// Draws the clock in the passes 0, 3, 5 and 8: minutes, seconds and hundredths as two digits each and the
-// separator twice, in the window of the owner's player when bit 31 of flags is set. The types 1 and 4 use the
-// small digits (16 by 19), the others the large ones (25 by 27). Passes 2 and 7 sort the action in front.
+// Draws the clock in the window of the owner's player if bit 31 of flags is set, else in the full screen. The
+// types 1 and 4 have the small digits (16 by 19), the others the large ones (25 by 27).
 void CMissionClock::DrawListDefault(unsigned phase) {
 	float origin[2] = { 0.0f, 0.0f };
 	if (!(this->hidden & 0x80000000)) {
@@ -305,8 +300,6 @@ void __cdecl SetClockHidden(CMissionClock * clock, BOOL hidden) {
 		}
 	}
 }
-
-// 0x0010F4E0 is the scalar deleting destructor (slot 0), generated with the destructor.
 
 // Address: 0x0010F4E0
 // Status: matching

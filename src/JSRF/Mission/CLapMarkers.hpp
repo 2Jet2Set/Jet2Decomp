@@ -1,10 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/CLapMarkers.hpp
-Declarations for the object at 0x0010B740 (see CLapMarkers.cpp): the action
-CLapMarkers (vtable 0x001D2120, 16 slots), the row of up to four player
-markers that shows how far each player has got in a race, in its older form: the fields of the
-four markers are four arrays (CRaceMarkers of CRaceMarkers has an array of
-markers), and the progress is counted in laps of the whole race.
-
+CLapMarkers (vtable 0x001D2120), the row of up to four markers that shows how far each player has got in a
+race of several laps. CRaceMarkers is the later form of it, with an array of markers and the progress of one
+lap.
 */
 
 #ifndef CLAPMARKERS_HPP
@@ -12,10 +9,9 @@ markers), and the progress is counted in laps of the whole race.
 
 #include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_charPortraitIds, g_charIconIds
 
-// Limits x to min..max (fastcall)
+// Limits x to min..max
 int __fastcall clamp(int x, int min, int max);
 
-// The block that FillPauseSummary fills from the mission; the fifth of its pause options is the number of laps
 #include "MissionStats.hpp"
 void FillPauseSummary(struct MissionStats * out);
 
@@ -35,7 +31,7 @@ struct CLapMarkers : CActBase {
 	int              portraits[4];   // 0xDC, of the characters
 	UINT             players[4];     // 0xEC, the controller index of the player
 	int              layout;         // 0xFC, 0 or 1: which animations
-	eACTID           ownerId;        // 0x100, constructor argument 4
+	eACTID           ownerId;        // 0x100
 	float            yOffset;        // 0x104
 	int              phase;          // 0x108, 0 counts the players, 1 makes the markers, 2 follows the progress
 	DWORD            versusMode;            // eVERSUSGAME
@@ -49,7 +45,7 @@ struct CLapMarkers : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
+	// The markers run in the other states too
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

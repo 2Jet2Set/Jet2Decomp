@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CPaintModel.cpp
-Object 0x00040540-0x0004281F: the CModel classes
-CPaintModel and CLayeredModel, which draw a model through the vertex and pixel
-shader contexts of CMusashi.
+CPaintModel, a model drawn through the vertex and pixel shaders of CMusashi, and the first part of
+CLayeredModel.
 */
 
 #include "CPaintModel.hpp"
@@ -387,9 +386,7 @@ void CPaintModel::DrawPartsByMaterial(ModelMatrix * matrices) {
 }
 // Address: 0x00041400
 // Status: matching
-// Slot 1: as CModel::Create for the kinds 1 and 2 (one buffer for the
-// whole model), but the buffer's vertices get their pass and weight in
-// CreateMesh and the other kinds are not handled.
+// The draw kinds 1 and 2 get a mesh for the whole model, kind 1 as one buffer.
 void CPaintModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
@@ -427,7 +424,7 @@ void CPaintModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes
 
 // Address: 0x00041560
 // Status: matching
-// Slot 5: draws with specular lighting on, through DrawPartsByMaterial for kind 5.
+// Draws with specular lighting on.
 void CPaintModel::Draw(Motion * anim, float frame) {
 	if (this->entryList != NULL) {
 		PushMatrix();
@@ -455,7 +452,7 @@ void CPaintModel::Draw(Motion * anim, float frame) {
 
 // Address: 0x00041610
 // Status: matching
-// Slot 6: as slot 5 at the matrices of another CModel.
+// Draws at the matrices of another model.
 void CPaintModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();

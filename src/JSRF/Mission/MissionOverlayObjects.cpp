@@ -1,9 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionOverlayObjects.cpp
-Object 0x000FF390-0x000FF8DF: three more methods of CMissionOverlay
-(class in MissionOverlay.hpp) as their own object: SetObjects, which makes
-and deletes the objects of the screen by kinds, and its two callers
-ClearObjectsIfReady and SetObjectFlags.
-
+The methods of CMissionOverlay that make and delete the clocks and the rows of markers.
 */
 
 #include "MissionOverlay.hpp"
@@ -14,10 +10,8 @@ ClearObjectsIfReady and SetObjectFlags.
 
 // Address: 0x000FF390
 // Status: matching
-// Makes or deletes the objects of the kinds given: 0x80000000 and 0x40000000 the two CMissionClock, 0x6600000
-// the CPlayerBadges, 0x1100000 the CLapMarkers and 0x880000 the CRaceMarkers (these three share children[4]),
-// 2 the CBallMarker; 0x20000000, 0x10000000 and 0x8000000 set the pause menu flags 0, 2 and 3; 1 (only to
-// delete) clears the windows. The second argument is not read.
+// Makes or deletes the objects of the kinds given; the three rows of markers share children[4]. The second
+// argument is not read. Kind 1, only for deleting, clears the windows.
 void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 	if (make != 0) {
 		if ((kinds & 0x80000000) && this->children[0] == eACTID_ACTSEQUENCE) {
@@ -134,9 +128,8 @@ void CMissionOverlay::ClearObjectsIfReady() {
 
 // Address: 0x000FF860
 // Status: matching
-// Turns the given kinds on (on not zero) or off in flags and makes or
-// deletes the objects of those that SetObjects makes. Bit 18 tells
-// SetCancelAllowed which way.
+// Turns the kinds on or off and makes or deletes their objects. Turning any on also allows cancelling, or
+// forbids it if the bit 0x40000 is not among them.
 void CMissionOverlay::SetObjectFlags(UINT kinds, int on) {
 	if (on != 0) {
 		this->flags |= kinds;

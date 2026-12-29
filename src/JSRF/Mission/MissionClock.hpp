@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/MissionClock.hpp
-Declarations for the object at 0x0010E8F0 (see MissionClock.cpp): the action
-CMissionClock (vtable 0x001D23F0, 16 slots), a clock of a mission
-window: minutes, seconds and hundredths as three pairs of glyph quads and a separator.
+CMissionClock (vtable 0x001D23F0), a clock of a mission's window: minutes, seconds and hundredths of two
+digits each.
 */
 
 #ifndef MISSIONCLOCK_HPP
@@ -18,11 +17,11 @@ extern float g_clockHundredthPositions[14][2];
 extern float g_clockSeparatorPositions[14][2];
 
 struct CMissionClock : CActBase {
-	DWORD           flags;          // 0x44, constructor argument 8: bit 31 follows the window of the owner's player
+	DWORD           flags;          // 0x44, bit 31: the clock stands in the window of the owner's player
 	DWORD           hidden;         // 0x48, bit 31 hides the clock (SetClockHidden)
-	CQuadBatch *   quad;           // 0x4C, g_drawFactory slot 0x24 (kind 0x10)
+	CQuadBatch *   quad;           // 0x4C, draws the glyphs
 	int             digits[3][4];   // 0x50, minutes, seconds, hundredths: WriteDigits with 2 digits
-	float           total;          // 0x80, constructor argument 4
+	float           total;          // 0x80, in frames
 	float           time;           // 0x84, in seconds, -1 at first
 	DWORD           unused_0x88;          // 0
 	MenuVertex  separator[4];   // 0x8C
@@ -31,11 +30,11 @@ struct CMissionClock : CActBase {
 	int             texIndex;       // 0x150, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            saved;          // 0x154, state of the quad object
 	DWORD           colour;         // 0x158
-	DWORD           playerKnown;            // 0
-	int             type;           // 0x160, constructor argument 5: the row of the tables and the method that sets the time
-	DWORD           wholeSeconds;            // constructor argument 6
+	DWORD           playerKnown;    // only ever 0: the player is looked up in every frame
+	int             type;           // 0x160, the row of the tables and the method that sets the time
+	DWORD           wholeSeconds;
 	DWORD           unused_0x168;          // 0
-	eACTID          ownerId;        // 0x16C, constructor argument 7
+	eACTID          ownerId;        // 0x16C
 	int             player;         // 0x170, the owner's viewport (CMissionWindow::GetViewportIndex)
 
 	CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD frames, int kind, DWORD wholeSeconds, eACTID ownerId, DWORD flags);
@@ -43,7 +42,7 @@ struct CMissionClock : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
+	// The clock runs in the other states too
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

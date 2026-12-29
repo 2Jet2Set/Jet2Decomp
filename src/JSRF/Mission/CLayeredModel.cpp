@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CLayeredModel.cpp
-CLayeredModel, 0x000425D0-0x000427C0.
+The rest of CLayeredModel; its constructor and the drawing of its parts are in CPaintModel.cpp.
 */
 
 #include "CPaintModel.hpp"
@@ -10,8 +10,7 @@ BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
 
 // Address: 0x000425D0
 // Status: matching
-// Slot 1: as CPaintModel's, with the buffer of kind 1 made in place
-// (CreateMesh without the pass and weight).
+// As CPaintModel's, but its vertices get no pass and weight.
 void CLayeredModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
@@ -54,7 +53,6 @@ void CLayeredModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nod
 
 // Address: 0x00042750
 // Status: matching
-// Slot 5.
 void CLayeredModel::Draw(Motion * anim, float frame) {
 	if (this->entryList != NULL) {
 		PushMatrix();
@@ -73,7 +71,7 @@ void CLayeredModel::Draw(Motion * anim, float frame) {
 
 // Address: 0x000427C0
 // Status: matching
-// Slot 6: at the matrices of another CModel.
+// Draws at the matrices of another model.
 void CLayeredModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		PushMatrix();

@@ -1,6 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/CTalkRegistry.hpp
-The lists of talk characters and talk triggers the game keeps in g_talkRegistry (defined in data_0020C750; the
-methods are in TalkTriggers). */
+CTalkRegistry, the lists of talk characters and talk triggers. The game's one is g_talkRegistry; the methods
+are in TalkTriggers.cpp.
+*/
 
 #ifndef CTALKREGISTRY_HPP
 #define CTALKREGISTRY_HPP

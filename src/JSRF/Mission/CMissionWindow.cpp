@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CMissionWindow.cpp
-Object 0x001074B0-0x001098FF: the class CMissionWindow (vtable 0x001D2020, 0x1708 bytes), the
-window of the mission manager (the actions 0x115E-0x1162).
+CMissionWindow, the window of a player; the methods that make and close its parts are in
+MissionWindowParts.cpp.
 */
 
 #include "CMissionWindow.hpp"
@@ -71,10 +71,7 @@ inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on)
 
 // Address: 0x001074B0
 // Status: matching
-// Selects the controller for the camera and leaves all window parts absent.
-// The parts loop is intentional: memset emits the same fill with its pointer
-// setup and count load reversed. Sprite IDs and lookup keys are reset; their
-// kind and other fields retain the original uninitialized contents.
+// Finds the controller of the player that the camera belongs to; the window has no parts yet.
 CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId) :
     CActBase(lpParent, ActID, ActFlag) {
     this->cameraId = cameraId;
@@ -90,6 +87,7 @@ CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
     this->modelCount = 0;
     this->unused_0x16F8 = 0;
     this->unused_0x16FC = 0;
+    // written with memset it compiles differently
     for (int i = 0; i < 24; i++) this->parts[i] = eACTID_NOTINDEXED;
     for (int i = 0; i < 16; i++) {
         this->sprites[i].id = eACTID_NOTINDEXED;
@@ -97,7 +95,6 @@ CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
     }
     this->controller = g_activeController;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
-    // The mission-bin word at 0x1C selects independent controller slots.
     if (mission != NULL && ((CMission *)mission)->bin->multipleControllers == 1) {
         CActBase * players = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
         if (players != NULL) {
@@ -162,12 +159,11 @@ void CMissionWindow::ForgetPart(int index) {
 
 // Address: 0x001077D0
 // Status: matching
-// Makes the part of the given kind when its flag is set in the word at 0x16AC: 0 the CTrickName (the old
-// one is deleted first), 1 the counter CTrickCounter, 2 the CComboScore, 3 the CSoulNumber, which is
-// made as a child of the manager 0x1163 (the old one is deleted first). The cases are laid out
-// in the order 1, 3, 0, 2.
+// Makes the part of the kind if its bit of partFlags is set: 0 the trick's name, 1 the trick counter, 2 the
+// combo score, 3 the number of souls (a child of the overlay). An old 0 or 3 is deleted first.
 void CMissionWindow::MakePopupPart(UINT kind) {
 	switch (kind) {
+	// the cases stand in the original's order; in another the code moves
 	case 1:
 		if ((this->partFlags & 0x20000000) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
 			this->parts[21] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART21_MIN, eACTID_MISSIONWINDOWPART21_MAX);
@@ -268,7 +264,7 @@ inline void CMissionWindow::Exec0UncoveredPause() {
 
 // Address: 0x00107B90
 // Status: matching
-// Closes the clear screen and the menu (their ids are forgotten, the objects close themselves).
+// The menu and the clear screen close themselves; the window forgets their ids.
 void CMissionWindow::CloseClearAndMenu() {
 	CActBase * part;
 	if (this->parts[18] != eACTID_NOTINDEXED) {
@@ -290,10 +286,8 @@ void CMissionWindow::CloseClearAndMenu() {
 
 // Address: 0x00107C00
 // Status: matching
-// Makes a sprite (a CTargetMarker) of the given kind for the given key that follows the point
-// (a D3DVECTOR, or 0 for the camera target of the player), unless the list has one for that
-// kind and key already. The list is searched from the end for that sprite and for a free place; the
-// last free place found (the lowest) is taken. The marker of the kind 1 stays where the point was and is always shown.
+// Makes a marker of the kind (1 stays where the point was and is always shown) that follows the point, or the
+// player's camera target if point is NULL. Does nothing if the key has one of that kind or no place is free.
 void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, int kind) {
 	int free = -1;
 	BOOL found = FALSE;
@@ -391,8 +385,8 @@ void CMissionWindow::StartCanPowerUp(int count) {
 
 // Address: 0x00107E80
 // Status: matching
-// Makes the object CFlyingModel of the given kind: 0 a child of the window (the thrown can), 1 a
-// child of the mission (the fall); modelKind (1-4) is its model and throwAngle the angle of the throw.
+// Makes the model that flies through the window: 0 the thrown can, 1 the can that falls, a child of the
+// mission. modelKind (1-4) is its model.
 void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) {
 	switch (kind) {
 	case 0:
@@ -406,8 +400,8 @@ void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) 
 
 // Address: 0x00107F40
 // Status: matching
-// Adds a model for the draw slot (at most 0x40 per frame): it is drawn with the matrix and
-// the depth bias, and the list is emptied afterwards. The colour is not read.
+// Adds a model that the next draw shows with the matrix and the depth bias, at most 0x40 a
+// frame. The colour is not read.
 void CMissionWindow::AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour) {
 	if (this->modelCount < 0x40) {
 		this->models[this->modelCount].model = model;
@@ -462,10 +456,6 @@ void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled)
 }
 
 
-// The inline copy of CloseHudPart (the window, the index of the part, how it closes).
-
-
-// The inline copy of SetHudPartMask (the window, the index of the part, the mask bits, on or off).
 
 
 // Address: 0x00108080
@@ -525,9 +515,8 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 
 // Address: 0x00108280
 // Status: matching
-// Makes the counter part of the given kind (the old one is deleted first): 0 the CCountdown with count as its
-// mode, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 a
-// CCaption of the type 0x2C, only while the flag 0x10000 of the word at 0x16AC is set.
+// Makes the counter of the kind and deletes the old one: 0 the countdown (count is its mode), 1 the pair of
+// numbers, 2 the caption 0x2C, only if bit 0x10000 of partFlags is set.
 void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {
 	case 0:
@@ -609,7 +598,7 @@ int CMissionWindow::GetPlayerWord(int selector) {
 
 // Address: 0x00108640
 // Status: matching
-// Sets a word of the data of the player by number (the counterpart of GetPlayerWord for 0-12).
+// The counterpart of GetPlayerWord for 0 to 12.
 void CMissionWindow::SetPlayerWord(UINT field, int val) {
 	CActBase * camera = g_lpActMan->GetAction(this->cameraId);
 	if (camera != NULL) {
@@ -662,8 +651,7 @@ void CMissionWindow::SetPlayerWord(UINT field, int val) {
 
 // Address: 0x00108760
 // Status: matching
-// Makes a window (the ids 0x115E-0x1162) for the parent, which is also the camera object of the
-// window (its id is stored at 0x16B8), and returns the id of the window.
+// Makes the window of a player's camera, which is also its parent, and returns the id of the window.
 eACTID MakeWindow(CActBase * parent) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOW_MIN, eACTID_MISSIONWINDOW_MAX);
 	new CMissionWindow(parent, id, eACTFLAG_NONE, parent->m_ActID);
@@ -672,9 +660,8 @@ eACTID MakeWindow(CActBase * parent) {
 
 // Address: 0x001087D0
 // Status: matching
-// Writes the decimal digits of value into out[0..digits-1], most significant first, the places in
-// front of the first digit with fill (value 0 gives a single 0 in the last place; digits that do
-// not fit are lost).
+// Writes the decimal digits of value to out[0..digits - 1]. The places in front of the first digit get fill;
+// digits that do not fit are lost.
 void WriteDigits(UINT value, UINT digits, int * out, int fill) {
 	UINT rest = value;
 	for (UINT i = 0; i < digits; i++) {
@@ -700,4 +687,4 @@ void WriteDigits(UINT value, UINT digits, int * out, int fill) {
 // Address: 0x00108820
 // Status: matching
 // Symbol: ??_GCMissionWindow@@UAEPAXI@Z
-// Compiler-generated scalar deleting destructor.
+// CMissionWindow::`scalar_deleting_destructor', generated with the vtable.

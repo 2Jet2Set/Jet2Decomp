@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CMissionGeometry.cpp
-Object 0x000C12F0-0x000C200F: the class CMissionGeometry (vtable 0x001CDC58).
+CMissionGeometry, the geometry and tag helpers of the mission objects.
 */
 
 #include "CMissionGeometry.hpp"
@@ -29,8 +29,8 @@ void CMissionGeometry::DirectionFromAngles(int * angles, float * out) {
 
 // Address: 0x000C1340
 // Status: matching
-// Tells whether a sphere is in view and how visible the object is: 1 up to nearLimit, 2 up to fadeStart, 3 up
-// to farLimit with the object's alpha falling from 1 to 0, and 0 beyond that or outside the view.
+// How visible the object is: 1 up to nearLimit, 2 up to fadeStart, 3 up to farLimit (the object's alpha falls
+// from 1 to 0 there), 0 beyond that or outside the view.
 int CMissionGeometry::GetVisibility(CModel * object, D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit) {
 	int result;
 	float depth = position->z;

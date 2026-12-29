@@ -1,5 +1,7 @@
-/* The map of a running mission (vtable 0x001D27C8, 0x188 bytes, MissionMap); the map of the pause screen
-(CPauseMap) shares its drawing. */
+/* JSRF Decompilation: JSRF/Mission/CMissionMap.hpp
+CMissionMap (vtable 0x001D27C8), the map of a running mission. The map of the pause screen, CPauseMap, shares
+its drawing.
+*/
 #ifndef CMISSIONMAP_HPP
 #define CMISSIONMAP_HPP
 

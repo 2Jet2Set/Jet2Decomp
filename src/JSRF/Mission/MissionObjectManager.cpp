@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionObjectManager.cpp
-Object 0x000C0470-0x000C0DFD: the action CMissionObjectManager (vtable
-0x001CDC18) with the free functions that sit among its methods.
+CMissionObjectManager, with the functions that make a mission object from a record.
 */
 
 #include <string.h>
@@ -155,8 +154,6 @@ int CMissionObjectManager::CreatePeopleList(CActBase * lpParent, BYTE * table) {
 	return ActID;
 }
 
-// Slots 10 and 11: folded into the identical bodies at 0x000AECC0 and
-// 0x000AEE80.
 void CMissionObjectManager::Exec0FreezeCam() {
 	this->Exec0Default();
 }
@@ -266,10 +263,8 @@ void CMissionObjectManager::FreeSingletons() {
 
 // Address: 0x000C0B30
 // Status: matching
-// Makes a mission object from a record (its kind selects how its
-// fields are set) and appends it to the list of its kind; the function of the
-// kind in g_missionSpawnFuncs finishes it. Returns the action ID, or -1 without a
-// function for the kind or without data.
+// Makes a mission object from a record, puts it into the list of its kind and lets the kind's function of
+// g_missionSpawnFuncs finish it. Returns its action id, -1 if there is no such function or no data.
 int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord * record, BOOL taggable) {
 	if (g_missionSpawnFuncs[record->kind] == NULL) {
 		return -1;
@@ -377,7 +372,6 @@ CMissionObjectManager::~CMissionObjectManager() {
 	this->FreeSingletons();
 }
 
-// Slots 12 and 15: folded into the identical body at 0x000B3DE0.
 inline void CMissionObjectManager::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }

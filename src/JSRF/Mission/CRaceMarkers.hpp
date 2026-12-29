@@ -1,11 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/CRaceMarkers.hpp
-Declarations for the object at 0x0010ABD0 (see CRaceMarkers.cpp): the action
-CRaceMarkers (vtable 0x001D20E0, 16 slots), the row of up to four
-player markers that shows how far each player has got in a race: for each player a coloured
-sprite, the icon of the character and a progress value (the section of the lap path over its
-length), laid out by the number of players. A relative of CPlayerBadges
-(CPlayerBadges).
-
+CRaceMarkers (vtable 0x001D20E0), the row of up to four markers that shows how far each player has got in the
+lap of a race: a plate in the player's colour and the icon of the character.
 */
 
 #ifndef CRACEMARKERS_HPP
@@ -20,7 +15,7 @@ length), laid out by the number of players. A relative of CPlayerBadges
 
 // g_CarriedBall: the player and the team of the ball
 #include "../Player/CCarriedBall.hpp"
-// One marker (0x28 bytes)
+// One marker
 struct RaceMarker {
 	CModel * sprite;        // 0x00, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
 	CModel *       icon;          // 0x04, FileGet(eFILETYPE_CHARICON, ...)
@@ -41,7 +36,7 @@ struct CRaceMarkers : CActBase {
 	float            position[3];    // 0xEC, (-32, 24, 1220)
 	int              phase;          // 0xF8, 0 counts the players, 1 makes the markers, 2 follows the progress
 	int              layout;         // 0xFC, 0 or 1: which animations
-	eACTID           ownerId;        // 0x100, constructor argument 4
+	eACTID           ownerId;        // 0x100
 	float            yOffset;        // 0x104
 	DWORD            unused_0x108;
 	DWORD            versusMode;            // eVERSUSGAME
@@ -57,7 +52,7 @@ struct CRaceMarkers : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
+	// The markers run in the other states too
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

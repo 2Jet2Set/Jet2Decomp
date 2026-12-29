@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/TalkCharLive.hpp
-Types of the object at 0x0006C840-0x0006CEDF: TalkCharLive, the action that places the player states of a
-talk character's entries and its marker point (CPointRegistry).
+TalkCharLive, the action that places the players of a talk character and its marker point.
 */
 
 #ifndef TALKCHARLIVE_HPP
@@ -12,8 +11,7 @@ talk character's entries and its marker point (CPointRegistry).
 #include "../Stage/CPointRegistry.hpp" // CPointRegistry
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The per-player record a TalkCharLive hands to the player state through
-// eGLOBAL_PLAYERSTART_BASE (0x34 bytes)
+// What a TalkCharLive hands to a player through eGLOBAL_PLAYERSTART_BASE
 struct TalkCharRecord {
 	DWORD     state;  // 8
 	DWORD     startFlags;
@@ -47,8 +45,7 @@ struct TalkCharLive : CActBase {
 
 int newTalkCharLive(struct CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 
-// Fills a vector from the current matrix (one stack argument, caller
-// cleans)
+// The angles of the current matrix
 void MatrixAngles(int * angles);
 
 #endif

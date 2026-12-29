@@ -1,16 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/MissionOverlay.cpp
-Object 0x000FEC60-0x000FF38F: the action CMissionOverlay (vtable
-0x001D1C30, 16 slots, 0xD50 bytes; the exception handlers 0x00189758-0x00189798
-serve its destructor, ShowOverlay and constructor). Functions are in original
-address order, except that the constructor is defined first (see there).
-
-Slot 3 is also the slot 3 of the vtable 0x001D1BF0 of the action
-CMessageWindowManager (the object before the wrappers): the linker kept
-this body and dropped that class's identical copy, so that class defines its
-slot inline.
-
-The five ids of the objects it makes sit at 0x124-0x134; SetObjects makes them
-(make not zero) or deletes them from the kinds given.
+CMissionOverlay, what all players see together; SetObjects and its callers are in MissionOverlayObjects.cpp.
 */
 
 #include "MissionOverlay.hpp"
@@ -64,8 +53,8 @@ CMissionOverlay::~CMissionOverlay() {
 
 // Address: 0x000FECC0
 // Status: matching
-// Waits for a pad of a player to press 1 or 4 once every player confirmed (allConfirmed),
-// then resets the slots and deletes the objects they made.
+// Once every player has confirmed, waits for A or START on a pad of a player, then deletes the actions of the
+// pads and clears the slots.
 void CMissionOverlay::Exec0Default() {
 	if (this->allConfirmed != 0 && IsMessageBoxAbsent() && !(this->choiceFlags & 0x80000000)) {
 		for (UINT i = 0; i < 4; i++) {
@@ -99,7 +88,7 @@ void CMissionOverlay::Exec1Default() {
 
 // Address: 0x000FEDC0
 // Status: matching
-// The full screen, then the children. Also the slot of the action 0x1165 (see above).
+// Sets the viewport to the whole screen and draws the children.
 void CMissionOverlay::DrawListDefault(unsigned pass) {
 	D3DRECT viewport = { 0, 0, 640, 480 };
 	g_pMGameGLInterface->setViewport(&viewport);
@@ -138,7 +127,7 @@ void CMissionOverlay::CloseClearScreen(int keep) {
 
 // Address: 0x000FEF40
 // Status: matching
-// Remembers the action of the pad (a new slot if there is none yet).
+// Remembers the action of the pad.
 void CMissionOverlay::SetPadAction(eACTID action, int pad) {
 	g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED);
 	for (UINT i = 0; i < this->count; i++) {
@@ -156,8 +145,7 @@ void CMissionOverlay::SetPadAction(eACTID action, int pad) {
 
 // Address: 0x000FEFE0
 // Status: matching
-// Marks the pad as confirmed; once as many as there are players
-// (global 12) are, allConfirmed is set.
+// Marks the pad as confirmed; allConfirmed is set once as many pads are as there are players.
 void CMissionOverlay::ConfirmPad(eACTID actId, int pad) {
 	for (UINT i = 0; i < 8; i++) {
 		if (this->slots[i].key == pad) {
@@ -208,9 +196,7 @@ void CMissionOverlay::AddMapObject(UINT kind, D3DVECTOR * position) {
 
 // Address: 0x000FF100
 // Status: matching
-// With one controller, sets the globals of the players from the vs. settings
-// of the mission: kind 4 or 7 of the first word of the block FillPauseSummary fills.
-// Does not read this.
+// With one controller, sets the versus globals for the ball and the flag missions of the story.
 void CMissionOverlay::SetVersusGlobals() {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL && mission->bin->multipleControllers == 0) {
@@ -245,5 +231,4 @@ inline void CMissionOverlay::DrawListUncoveredPause(unsigned pass) {
 
 // Address: 0x000FF370
 // Status: matching
-// CMissionOverlay::`scalar_deleting_destructor', generated here with
-// the vtable by the constructor 0x000FF230.
+// CMissionOverlay::`scalar_deleting_destructor', generated with the vtable.

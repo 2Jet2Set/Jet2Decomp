@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Mission/MissionObjectManager.hpp
-Declarations for the object at 0x000C0470 (see MissionObjectManager.cpp): the action
-CMissionObjectManager (vtable 0x001CDC18), which owns the singletons of
-the mission objects, the free functions that reach a mission object by its
-action ID, and the functions that make one from a record.
+CMissionObjectManager (vtable 0x001CDC18), which owns the singletons of the mission objects, makes an object
+from a record and answers questions about an object by its action id.
 */
 
 #ifndef MISSIONOBJECTMANAGER_HPP
@@ -51,18 +49,16 @@ enum eMISSIONOBJECTKIND {
 // Functions called when an object of the kind is made, indexed by kind (0 for none)
 extern MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM];
 
-// The singletons the action makes (g_stageObjectRng + 0x60 ...)
+// The singletons the action makes
 extern GraphSearch *  g_graphSearch;
 extern MissionPlayerState *  g_missionPlayer;
 extern CMissionGeometry *  g_missionGeometry;
 extern CPeopleShared *  g_peopleShared;
 
-// Free functions on a mission object that is reached by its action ID (IsBeaten and its three siblings are members of CMissionObjectManager, below)
-
 struct CMissionObjectManager : CActBase {
 	int defeatedCount;  // 0x44, the objects taken out of the mission so far (AddDefeated)
 	int totalCount;  // 0x48, the sum of the counts of the objects made
-	int unused_0x4C;  // 0x4C
+	int unused_0x4C;
 
 	CMissionObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CMissionObjectManager();
@@ -77,11 +73,11 @@ struct CMissionObjectManager : CActBase {
 	void InitSingletons();
 	void GetCounts(int * outDefeated, int * outTotal);
 	void AddDefeated(int amount);
-	BOOL IsBeaten(eACTID ActID);       // these four ignore this: they are called on the 0x12B1 object but look the object they test up by ID
+	BOOL IsBeaten(eACTID ActID);       // these four and the ones from SetGraph to SendAway do not use this
 	BOOL IsDefeated(eACTID ActID);
 	BOOL IsPainted(eACTID ActID);
 	BOOL IsPaintedOrGone(eACTID ActID);
-	void SetGraph(BoxGraph * graph); // the four below ignore this as well (CMission::runNonblockingCmd calls them on the object)
+	void SetGraph(BoxGraph * graph);
 	void ForcePlayerInRegion(eACTID ActID);
 	void SendAway(eACTID ActID);
 	int  CreatePeopleList(CActBase * lpParent, BYTE * table);

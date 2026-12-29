@@ -1,13 +1,5 @@
 /* JSRF Decompilation: JSRF/Mission/CGizaModel.cpp
-Object 0x0003D790-0x0003E41F: the CModel class
-CGizaModel (vtable 0x001CA490; its exception handler 0x00187188 serves the
-constructor).
-
-The vtable of CGizaModel overrides slots 1 and 6 of CModel (0x0003E230 and
-0x0003E3C0) and shares the others; its scalar deleting destructor is the
-folded body 0x0003E210 (shared by the CModel subclasses), which
-calls the thunk at 0x000425C0 (a jump to ~CModel); the vtables of the two
-classes of CPaintModel point at the same body.
+CGizaModel, the model of the big graffiti.
 */
 
 #include "CGizaModel.hpp"
@@ -44,9 +36,7 @@ CGizaModel::CGizaModel() {
 
 // Address: 0x0003E230
 // Status: matching
-// Slot 1: as CPaintModel's (the whole model is one buffer for the kinds 1
-// and 2), but the buffer is made by MakeWholeBuffer, from the model of the
-// last node with the vertex format of the pass, and it is never outlined.
+// The draw kinds 1 and 2 get a mesh for the whole model, kind 1 as one buffer. Clears eMODELFLAG_OUTLINED.
 void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;
@@ -85,8 +75,7 @@ void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes)
 
 // Address: 0x0003E3C0
 // Status: matching
-// Slot 6: every third draw changes the flicker, then draws at the matrices
-// of another CModel.
+// Changes the flicker every third draw, then draws at the matrices of another model.
 void CGizaModel::DrawAt(CModel * other) {
 	if (this->entryList != NULL) {
 		this->frame++;
@@ -100,8 +89,7 @@ void CGizaModel::DrawAt(CModel * other) {
 	}
 }
 
-// The vertex buffer of the whole model, in the format of the pass: what
-// CreateMesh is to CPaintModel. Slot 1 is its only user.
+// Makes the vertex buffer of the whole model in the format of the pass.
 inline void CGizaModel::MakeWholeBuffer(ModelNode * node, ModelMesh * mesh) {
 	MeshDescription * model = node->model;
 	mesh->entry = this->entryList->MakeEntryFromMesh(g_gizaLayouts[this->shaderIndex], model, 0x100);
@@ -111,13 +99,8 @@ inline void CGizaModel::MakeWholeBuffer(ModelNode * node, ModelMesh * mesh) {
 
 // Address: 0x0003D830
 // Status: matching
-// Draws each part of +0x0C through a vertex shader context of the rows at
-// CMusashi 0x378 as CModel::DrawWholeMeshByMaterial does (the pass and blend come from
-// the material byte of the part's texture, with the same switch), at the
-// matrices of another CModel. The constants are set once, through the first
-// context that begins: the shader constants, a flicker scale from the
-// camera distance and the graphics settings of the giza meshes, then the
-// matrices.
+// Draws the parts of the whole model by their materials, as CModel::DrawWholeMeshByMaterial does, at the
+// matrices of another model. The first shader that begins gets the constants for all of them.
 void CGizaModel::DrawPartsByMaterial(CModel * other) {
 	if (g_lighting != FALSE) {
 		g_lighting = FALSE;
@@ -327,4 +310,4 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 // Address: 0x0003E210
 // Status: matching
 // Symbol: ??_GCGizaModel@@UAEPAXI@Z
-// CGizaModel::`scalar deleting destructor'; the linker folds those of the other CModel subclasses into it.
+// CGizaModel::`scalar_deleting_destructor', generated with the vtable.
