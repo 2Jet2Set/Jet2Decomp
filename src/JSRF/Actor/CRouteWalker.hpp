@@ -17,8 +17,7 @@ helpers.
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
-// What the movement states read of their parameters (0x5C bytes): the walks
-// of the flocks and the bounce machine each keep one record
+// What the movement states read of their parameters (0x5C bytes): the walks of the squads and the bounce machine each keep one record
 struct RouteWalkerParams {
 	int   waitFrames;   // 0x00, the number of frames of the state that waits
 	float walkSpeed;   // 0x04, the speed to reach
@@ -64,11 +63,11 @@ struct CRouteWalker : CRouteWalkerBase {
 	D3DVECTOR        baseDirection;          // 0x20
 	float            light;               // 0x2C
 	RouteWalkerParams * params;      // 0x30
-	D3DVECTOR        direction;   // 0x34
+	D3DVECTOR        contactNormal;   // 0x34
 	BYTE             pad_0x40[0x10];
 	D3DVECTOR        heading;     // 0x50
 	float            arriveLimit;          // 0x5C
-	D3DVECTOR        spot;        // 0x60
+	D3DVECTOR        lastGraphPosition; // 0x60
 	int              handle;      // 0x6C, the sound that RunCallback started, -1 for none
 	CollisionQuery   floor;       // 0x70
 	CollisionQuery   around;      // 0xB4
@@ -84,7 +83,7 @@ struct CRouteWalker : CRouteWalkerBase {
 	virtual void LocateInGraph();                                       // 0x000CBE60
 	virtual void SlowAndWait();                                       // 0x000CBF20
 	virtual void PatrolRoute();                                       // 0x000CC910
-	virtual void FollowToPoint();                                       // 0x000CD060
+	virtual void WalkToTarget();                                        // 0x000CD060
 	virtual void ApproachTarget();                                       // 0x000CD140
 	virtual void ChasePlayer();                                       // 0x000CD1A0
 	virtual void EndChase();                                       // 0x000CBF90

@@ -33,7 +33,7 @@ struct CLapCounter : CActBase {
 	MenuVertex  vertices[4][4]; // 0x54, four quads
 	int             texIndex;       // 0x1D4, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            saved;          // 0x1D8, state of the quad object
-	int             player;         // 0x1DC, owner's PlayerCursor (the cursor of the player)
+	int             player;         // 0x1DC, the owner's viewport (CMissionWindow::GetViewportIndex)
 	DWORD           unused_0x1E0;
 	int             phase;          // 0x1E4
 	DWORD           unused_0x1E8;

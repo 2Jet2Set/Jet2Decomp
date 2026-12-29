@@ -13,15 +13,15 @@ struct CGridCursor : CActBase {
 	int              cell;        // 0x4C, cell of the player, or -1
 	BOOL             picked;    // set once the player has picked a cell
 	BOOL             active;      // 0x54, 1 when the player has a pad
-	int              target;      // 0x58, cell index of the cursor to hand over to, or -1
+	int              lender;      // 0x58, player whose cursor lent its pad, or -1
 	BOOL             padLent;
 	UINT             slot;        // 0x60, pad index
 	UINT             buttons;     // 0x64, the actions of this frame (ReadPad)
 	UINT             repeat;      // 0x68, frames to the next auto-repeat
-	Progress * marker;
-	Progress * characterPicture;
-	Progress * statBar;
-	Progress * pickedFrame;
+	CModel * marker;
+	CModel * characterPicture;
+	CModel * statBar;
+	CModel * pickedFrame;
 	D3DVECTOR *      cellPositions;    // a position per cell
 	D3DVECTOR *      playerPositions;    // a position per player
 	D3DVECTOR *      statPositions;     // seven positions per player
@@ -37,16 +37,16 @@ struct CGridCursor : CActBase {
 	// stores at 0x44 too, and the menu's calls reach that copy
 	void SetState(UINT state);
 	BOOL ReadPad();
-	void TakeOverPad(int padSlot, int targetCell);
+	void TakeOverPad(int padSlot, int lender);
 	void SetCellPicked(BOOL picked);
 	int  GetCell();
 	BOOL IsActive();
 	void ConfirmCell();
 	void CancelSelection();
-	void MoveCursorDir0();
-	void MoveCursorDir1();
-	void MoveCursorDir2();
-	void MoveCursorDir3();
+	void MoveCursorRight();
+	void MoveCursorLeft();
+	void MoveCursorUp();
+	void MoveCursorDown();
 };
 
 #endif

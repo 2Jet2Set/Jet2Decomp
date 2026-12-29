@@ -10,7 +10,7 @@ search each frame, and CTextureSlots, the texture slots by key (CTextureSlots.hp
 #include <xtl.h>
 #include "PlaneRegionManager.hpp"
 
-// A registered point (0x5C bytes, operator new in AddMember). The bucket
+// A registered point (0x5C bytes, operator new in AddPoint). The bucket
 // lookups by id walk the next link of the list of all points, not the bucket
 // link (every lookup in the original does this).
 struct RegisteredPoint {
@@ -77,10 +77,10 @@ struct CPointRegistry {
 	CPointRegistry();
 	virtual ~CPointRegistry();
 
-	int                    AddMember(int type, BOOL forcesLockOn, int owner, int team);
+	int                    AddPoint(int type, BOOL forcesLockOn, int owner, int team);
 	struct RegisteredPoint * FindPoint(int id);
 	void                   ClearQueries();
-	void                   calledDuringExec();
+	void                   RunQueries();
 	void                   SetPointEnabled(int id, BOOL enabled);
 	void                   AddQuery(struct PointQuery * query);
 	void                   RemovePoint(int id);

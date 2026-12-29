@@ -2,7 +2,7 @@
 The mark texture files of FileManager and the table of their paths, whose strings come out behind the talk
 event path in the image.
 */
-#include "../Effect/EffectView.hpp"
+#include "EffectAndStageObjFiles.hpp"
 
 // Address: 0x001EF988
 char * g_grfFileNames[175] = {
@@ -227,7 +227,7 @@ BOOL FileManager::readMarkTex() {
 			}
 			this->markTexState = 1;
 		case 1:
-			if (!this->CacheHeldFile()) {
+			if (!this->FinishRead()) {
 				return FALSE;
 			}
 			this->markTexState = 2;

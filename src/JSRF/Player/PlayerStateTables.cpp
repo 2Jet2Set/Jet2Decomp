@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Player/PlayerStateTables.cpp
 CPlayer methods 0x000A0120-0x000A27C0: the movement state table, the
 animation table and the sequence counters of the combo and air animations
-(0x000A0120-0x000A05FF), the state change NextState, the contact dispatch
+(0x000A0120-0x000A05FF), the state change EnterSkate, the contact dispatch
 UpdateSkateMove, and the skate state: UpdateSkateState, the speed update ApproachTargetSpeed,
 the braking ApplyDeceleration and StartBraking, the step UpdateSkate and its two
 wrappers.
@@ -64,13 +64,13 @@ int CPlayer::EntryAnimationIndex(int animationId) {
 Motion * CPlayer::EntryAnimationVariant(int animationId, int variant) {
 	switch (variant) {
 	case 1:
-		if (g_playerAnimEntries[animationId].leanRightFileIndex >= 0) {
-			return this->animationFiles[g_playerAnimEntries[animationId].leanRightFileIndex];
+		if (g_playerAnimEntries[animationId].positiveLeanFileIndex >= 0) {
+			return this->animationFiles[g_playerAnimEntries[animationId].positiveLeanFileIndex];
 		}
 		break;
 	case 2:
-		if (g_playerAnimEntries[animationId].leanLeftFileIndex >= 0) {
-			return this->animationFiles[g_playerAnimEntries[animationId].leanLeftFileIndex];
+		if (g_playerAnimEntries[animationId].negativeLeanFileIndex >= 0) {
+			return this->animationFiles[g_playerAnimEntries[animationId].negativeLeanFileIndex];
 		}
 		break;
 	}
@@ -219,7 +219,7 @@ int CPlayer::NextYTrickAnimation() {
 // put it after both arms).
 // Address: 0x000A0580
 // Status: matching
-void CPlayer::LoadStateValues() {
+void CPlayer::LoadGrindPathStep() {
 	UINT i = 0;
 	do {
 		if (g_grindPathAnimations[i] == (UINT)this->currentAnimation) {
@@ -240,12 +240,11 @@ void CPlayer::LoadStateValues() {
 	this->pathLookahead = 4.0f;
 }
 
-// The state the player enters from the handler of the state with this id (previousState is the
-// movement state that ended: 2, 3, 4 and 8 pick the animation, 9 is the heavy fall that costs
-// stamina, 10 hands over to DamageThrowsBall).
+// Enters the skate state (landingKind: 2, 3, 4 and 8 pick the animation of the landing, 9 is the
+// heavy fall that costs stamina, 10 hands over to CrashLand).
 // Address: 0x000A0610
 // Status: matching
-void CPlayer::NextState(int previousState) {
+void CPlayer::EnterSkate(int landingKind) {
 	if (this->cameraMode != 9) {
 		this->cameraMode = 3;
 	}
@@ -263,45 +262,45 @@ void CPlayer::NextState(int previousState) {
 	this->sliding = 0;
 	this->skateLean = 0;
 	this->stickReleased = 0;
-	switch (previousState) {
+	switch (landingKind) {
 	case 2:
 		this->requestedAnimation = 0x6C;
-		CreateUpEffect();
+		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case 3:
 		this->requestedAnimation = 0x6F;
-		CreateUpEffect();
+		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case 4:
 		this->requestedAnimation = 0x72;
-		CreateUpEffect();
+		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case 8:
 		this->requestedAnimation = 0x7F;
-		CreateUpEffect();
+		CreateLandingEffect();
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case 9:
 		this->requestedAnimation = 0x7F;
 		DealDamage(this->stats->damageFall, 3, 2, 1);
-		CreateUpEffect();
+		CreateLandingEffect();
 		this->speedForwards = this->speedForwards * 0.5f;
 		this->animationLocked = 1;
 		PlayLanding();
 		break;
 	case 10:
-		DamageThrowsBall();
+		CrashLand();
 		PlayHeavyLanding();
 		return;
 	}
-	StopLoopSound();
+	StopFallVoice();
 	EndCombo();
 	this->framesGrinded = this->grindLongest;
 	this->framesVerticalGrinded = this->verticalGrindLongest;

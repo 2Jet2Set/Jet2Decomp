@@ -1,10 +1,10 @@
 /* JSRF Decompilation: MUSASHI/InputManager.cpp
-The object after CManagerFactory: the manager of the input wrapper, CInputManager, up to
+The object after Curves: the manager of the input wrapper, CMGameInput8, up to
 0x00161C60. Its two lists are vectors of different types, so _Xlen and _Insert_n are instantiated
 twice; the code folds and each second exception table stays in the image, ahead of the first.
 */
 
-#include "CManagerFactory.hpp"
+#include "Curves.hpp"
 #include "CEventGroup.hpp"
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
@@ -15,16 +15,16 @@ twice; the code folds and each second exception table stays in the image, ahead 
 extern UINT g_vblankCount;
 
 // The factory's constructor, defined where the factory is made (InputManagerFactory.cpp has why).
-inline CManagerFactory::CManagerFactory() : outer(0), refCnt(1) {
+inline CMGameInput8Factory::CMGameInput8Factory() : outer(0), refCnt(1) {
 }
 
 // Address: 0x0015FAF0
 // Status: matching
-// Makes the manager (the 0x4C bytes of CInputManager, constructed at 0x001616F0) and stores
+// Makes the manager (the 0x4C bytes of CMGameInput8, constructed at 0x001616F0) and stores
 // it in *out; E_OUTOFMEMORY and *out = NULL when that fails.
-HRESULT __stdcall MakeManager(IUnknown * outer, CInputManager * * out) {
+HRESULT __stdcall NewInputManager(IUnknown * outer, CMGameInput8 * * out) {
 	if (out != NULL) {
-		CInputManager * manager = new CInputManager(outer);
+		CMGameInput8 * manager = new CMGameInput8(outer);
 		if (manager != NULL) {
 			*out = manager;
 			return S_OK;
@@ -38,11 +38,11 @@ HRESULT __stdcall MakeManager(IUnknown * outer, CInputManager * * out) {
 // Address: 0x0015FB90
 // Status: matching
 // Slot 4 of the class factory (IClassFactory::LockServer).
-HRESULT __stdcall CManagerFactory::LockServer(BOOL lock) {
+HRESULT __stdcall CMGameInput8Factory::LockServer(BOOL lock) {
 	if (lock) {
-		_InterlockedIncrement(&g_inputLockCount);
+		_InterlockedIncrement(&g_inputManagerLockCount);
 	} else {
-		_InterlockedDecrement(&g_inputLockCount);
+		_InterlockedDecrement(&g_inputManagerLockCount);
 	}
 	return S_OK;
 }
@@ -50,9 +50,9 @@ HRESULT __stdcall CManagerFactory::LockServer(BOOL lock) {
 // Address: 0x0015FBC0
 // Status: matching
 // DllGetClassObject: the class factory of the manager.
-HRESULT __stdcall GetClassObject(const IID * clsid, const IID * riid, void * * ppv) {
-	if (SameIID(clsid, &CLSID_CInputManager)) {
-		CManagerFactory * factory = new CManagerFactory;
+HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid, void * * ppv) {
+	if (SameIID(clsid, &CLSID_MGameInput8)) {
+		CMGameInput8Factory * factory = new CMGameInput8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, ppv);
 			factory->Release();
@@ -67,9 +67,9 @@ HRESULT __stdcall GetClassObject(const IID * clsid, const IID * riid, void * * p
 // Status: matching
 // CoCreateInstance for the manager: gets the class factory, makes the object and asks it for
 // the interface (the context is not used).
-HRESULT __stdcall CreateClassInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv) {
+HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv) {
 	IClassFactory * factory;
-	HRESULT hr = GetClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetInputManagerClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
 		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
@@ -94,7 +94,7 @@ HRESULT __stdcall CreateClassInstance(const IID * clsid, IUnknown * outer, DWORD
 HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateClassInstance(&CLSID_CInputManager, outer, 1, &IID_IInputManager, (void * *)out);
+		hr = CreateInputManagerInstance(&CLSID_MGameInput8, outer, 1, &IID_IInputManager, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Initialize(instance, window, unused);
 			if (hr >= 0) {
@@ -116,4 +116,4 @@ HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused,
 // The locks of the server (LockServer).
 
 // Address: 0x00265178
-LONG g_inputLockCount = 0;
+LONG g_inputManagerLockCount = 0;

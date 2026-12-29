@@ -31,7 +31,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 	this->collider.parts = NULL;
 	this->madeActionIDs = NULL;
 	this->regionHandle = -1;
-	this->regionValue = 0.0f;
+	this->lightValue = 0.0f;
 	if (placement == NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -47,9 +47,9 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xC);
 		this->data = table[entry];
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position.x);
 		RotateCoord(this->placement.angles, 0);
-		SetTranslateTransformedCoord(&this->data.offset.x);
+		TranslateCoord(&this->data.offset.x);
 		D3DVECTOR4 position;
 		GetTranslate(&position.x);
 		GetRotationCoord(this->angles, 0);
@@ -65,7 +65,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
-		this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.boxKey != -1) {
@@ -127,9 +127,9 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 					spawn.kind = this->entries[i].kind;
 					spawn.placement.id = this->entries[i].id;
 					PushMatrix();
-					SetTranslateTransformedCoord(&this->position.x);
+					TranslateCoord(&this->position.x);
 					RotateCoord(this->angles, 0);
-					SetTranslateTransformed(this->data.childOffset.x, this->data.childOffset.y, -this->data.childOffset.z);
+					Translate(this->data.childOffset.x, this->data.childOffset.y, -this->data.childOffset.z);
 					degrees = -this->data.angles[0];
 					RotateX((int)(degrees * 182.04445f));
 					degrees = -this->data.angles[1];
@@ -137,7 +137,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 					degrees = this->data.angles[2];
 					RotateZ((int)(degrees * 182.04445f));
 
-					SetTranslateTransformed(this->entries[i].offset.x, this->entries[i].offset.y, -this->entries[i].offset.z);
+					Translate(this->entries[i].offset.x, this->entries[i].offset.y, -this->entries[i].offset.z);
 					degrees = -this->entries[i].angles[0];
 					RotateX((int)(degrees * 182.04445f));
 					degrees = -this->entries[i].angles[1];
@@ -174,7 +174,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				for (i = 0; i < this->count0; i++) {
 					CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
 					if (objects != NULL) {
-						objects->SetFlags(i, 0, 0x8000000, TRUE);
+						objects->SetObjectFlags(i, 0, 0x8000000, TRUE);
 					}
 				}
 				delete placements0;
@@ -182,7 +182,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			if (placements2 != NULL) {
 				this->actIDs2 = MakeStageObjects(this, 2, placements2, this->count2);
 				for (i = 0; i < this->count2; i++) {
-					CSparks * objects = (CSparks *)g_lpActMan->GetAction(this->actIDs2);
+					CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
 					if (objects != NULL) {
 						objects->SetObjectFlags(i, 0, 0x10000000, TRUE);
 					}
@@ -194,7 +194,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				for (i = 0; i < this->count7; i++) {
 					CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
 					if (objects != NULL) {
-						objects->SetFlagBits(i, 0, 0x400000, TRUE);
+						objects->SetObjectFlags(i, 0, 0x400000, TRUE);
 					}
 				}
 				delete placements7;
@@ -277,14 +277,14 @@ void CStageParentObject::Exec0Default() {
 		this->depth = 0.0f;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			for (int i = 0; i < 8; i++) {
 				TransformVertex(&this->boxCollider.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 			}
 			PopMatrix();
-			this->boxCollider.parts->centre = this->velocity;
+			this->boxCollider.parts->offset = this->velocity;
 			this->boxQuery.mask2 = 1;
 			this->boxQuery.mask1 = 0x800;
 			this->boxQuery.collider = &this->boxCollider;
@@ -299,7 +299,7 @@ void CStageParentObject::Exec0Default() {
 			this->sphereQuery.collider = &this->collider;
 		}
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
-		this->regionValue = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
+		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
@@ -326,7 +326,7 @@ inline void CStageParentObject::Exec0Event() {
 // temporaries: without it the load of entries[i].kind in the loop is
 // `mov eax, [eax + ecx]`, where the original has `[ecx + eax]` (no spelling of
 // the entry access itself changes it).
-// When the first stage contact (type 0) of the box or sphere has some
+// When the first contact of the player (type 0) with the box or sphere has some
 // strength, throws every object the action made away from it: each gets a
 // random direction (the contact's normal turned by up to 22.5 degrees on
 // every axis) and a random speed of up to 2.5, handed to the object of its
@@ -367,14 +367,14 @@ void CStageParentObject::Exec1Default() {
 						case 7: {
 							CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
 							if (objects != NULL) {
-								objects->SetFlagBits(index7, 1, 0x8000000, TRUE);
-								objects->SetVelocityFromDirection(index7, 0, &direction);
+								objects->SetObjectFlags(index7, 1, 0x8000000, TRUE);
+								objects->ThrowObject(index7, 0, &direction);
 								index7++;
 							}
 							break;
 						}
 						case 2: {
-							CSparks * objects = (CSparks *)g_lpActMan->GetAction(this->actIDs2);
+							CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index2, 1, 0x8000000, TRUE);
 								objects->ThrowObject(index2, 0, &direction);
@@ -385,8 +385,8 @@ void CStageParentObject::Exec1Default() {
 						case 0: {
 							CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
 							if (objects != NULL) {
-								objects->SetFlags(index0, 1, 0x20000000, TRUE);
-								objects->Throw(index0, 0, &direction);
+								objects->SetObjectFlags(index0, 1, 0x20000000, TRUE);
+								objects->ThrowObject(index0, 0, &direction);
 							}
 							index0++;
 							break;
@@ -413,7 +413,7 @@ void CStageParentObject::Exec1Default() {
 // Pass 2 (and 7) places the model and records whether it is visible; pass 3
 // (and 8) draws the model with the matrix stored then.
 void CStageParentObject::DrawListDefault(unsigned phase) {
-	if (this->regionHandle == -1 || !g_stageRegions.IsRegionMarked(this->regionHandle)) {
+	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
 	this->drawn = 1;
@@ -422,7 +422,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 		case 3:
 		case 8:
 			if (this->visibility != 2 && this->visibility != 3 && this->model != NULL) {
-				this->model->stage1AlphaOffset = this->regionValue;
+				this->model->stage1VOffset = this->lightValue;
 				if (this->visibility == 1) {
 					this->model->alphaOverride = DepthFade(this->depth);
 				}
@@ -440,7 +440,7 @@ void CStageParentObject::DrawListDefault(unsigned phase) {
 		case 2:
 		case 7:
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);

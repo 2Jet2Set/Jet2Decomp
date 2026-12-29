@@ -1,7 +1,7 @@
 // CompileFlags: /Ogityb1 /GF /Gy
 /* JSRF Decompilation: MUSASHI/CurveFactory.cpp
 MUSASHI, 0x0015F1F0-0x0015F38F: what makes and frees the curve objects: the two creators the game
-calls, the constructor of the cubic curve and both Release functions. See CManagerFactory.hpp.
+calls, the constructor of the cubic curve and both Release functions. See Curves.hpp.
 
 The object is built without /GX. The constructors of the linear curve and of the cubic curve's
 base are in another object, and with /GX each creator guards its `new` against a constructor that
@@ -9,7 +9,7 @@ throws, which the original does not.
 */
 
 #include "fold_CurveFactory.h"
-#include "CManagerFactory.hpp"
+#include "Curves.hpp"
 
 // Address: 0x0015F1F0
 // Status: matching

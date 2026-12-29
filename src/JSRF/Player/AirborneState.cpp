@@ -1,11 +1,11 @@
 /* JSRF Decompilation: JSRF/Player/AirborneState.cpp
-A separate object: functions of PlayerAirState call forward into it, and a function never lies below a callee of its own object.
+A separate object: functions of HalfpipeSkateState call forward into it, and a function never lies below a callee of its own object.
 */
 
-#include "PlayerAirState.hpp"
+#include "AirborneState.hpp"
 #include "PlayerStateTables.hpp" // PlayerStateEntry
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle
-#include "PlayerGrindView.hpp" // ATan
+#include "PlayerGrind.hpp" // ATan
 
 // Address: 0x00099CA0
 // Status: matching
@@ -17,36 +17,36 @@ void CPlayer::UpdateAirborneState() {
 	FollowTagStamina();
 	int kind = FindPriorityContact(&first, &second);
 	int angle = 0;
-	int turn = MoveAirborne(&angle, NULL);
+	int result = MoveAirborne(&angle, NULL);
 	if (g_airborneContactMethods[kind] != NULL && (this->*g_airborneContactMethods[kind])(first, second)) {
 		return;
 	}
-	if (g_airborneTurnMethods[turn] != NULL) {
-		(this->*g_airborneTurnMethods[turn])(angle);
+	if (g_airborneMoveResultMethods[result] != NULL) {
+		(this->*g_airborneMoveResultMethods[result])(angle);
 	}
 }
 
 // Address: 0x00099D20
 // Status: matching
-void CPlayer::DispatchAir0(int index) {
+void CPlayer::DispatchJumpInAir(int index) {
 	(this->*g_airItemMethods[index])();
 }
 
 // Address: 0x00099D30
 // Status: matching
-void CPlayer::DispatchAir1(int index) {
+void CPlayer::DispatchJumpOnGround(int index) {
 	(this->*g_airLandingMethods[index])();
 }
 
 // Address: 0x00099D40
 // Status: matching
-void CPlayer::DispatchAir2(int index) {
+void CPlayer::DispatchJumpOnRail(int index) {
 	(this->*g_airGrindMethods[index])();
 }
 
 // Address: 0x00099D50
 // Status: matching
-void CPlayer::DispatchAir3(int index) {
+void CPlayer::DispatchJumpOnWall(int index) {
 	(this->*g_airWallrideMethods[index])();
 }
 
@@ -137,7 +137,7 @@ void CPlayer::StartLanding() {
 	}
 	}
 	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 7, 0);
-	NextState(state);
+	EnterSkate(state);
 }
 
 // Written with explicit returns in this order so that VC7 shares the turn
@@ -146,7 +146,7 @@ void CPlayer::StartLanding() {
 // the floating-point branches.
 // Address: 0x00099FC0
 // Status: matching
-void CPlayer::SetAirTurn() {
+void CPlayer::SetTakeoffPitch() {
 	int turn = this->slopeAngle;
 	this->angleX = 0;
 	this->angleZ = 0;
@@ -395,7 +395,7 @@ void CPlayer::UpdateAir() {
 			this->requestedAnimation = 0x9C;
 			this->airStartY = this->position.y;
 			this->airState = 3;
-			StartLoopSound();
+			StartFallVoice();
 		}
 		break;
 	case 3:
@@ -475,7 +475,7 @@ void CPlayer::UpdateAir() {
 
 // Starts a jump. `flags` says which movements the jump sets up: bit 0 the
 // hop or the air trick, 1 and 2 the fall, 4 the wall jump, 0x10 the
-// backflip, 0x2000 the steering, 0x800 SetAirTurn, 0x40 AccelerateWhileHeld.
+// backflip, 0x2000 the steering, 0x800 SetTakeoffPitch, 0x40 AccelerateWhileHeld.
 // The abs() of the speed is a conditional expression (fld, fcomp, fld, fchs).
 // The air trick branch reads this->stats in each expression (a stats local
 // is spilled to the frame), and the copy of the position to bodyPoint6 comes
@@ -653,7 +653,7 @@ void CPlayer::SetUpJump(UINT flags) {
 		this->ignoreHalfpipe = 1;
 	}
 	if (flags & 0x800) {
-		SetAirTurn();
+		SetTakeoffPitch();
 	}
 	if (flags & 0x40) {
 		AccelerateWhileHeld();
@@ -679,7 +679,7 @@ void CPlayer::Jump(int jumpKind) {
 	}
 	SetUpJump(g_jumpFlags[jumpKind]);
 	FillStickHistory();
-	StopLoopSound();
+	StopFallVoice();
 	this->layersDisabled = 0;
 	this->movementState = MOVESTATE_AIR;
 	this->comboList = &g_comboLists[playerRNG(g_comboListCount << 8) >> 8];
@@ -718,9 +718,9 @@ void CPlayer::ResetParentState() {
 
 // Address: 0x0009B2B0
 // Status: matching
-void CPlayer::NextStateIfVictoryDance() {
+void CPlayer::SkateIfVictoryDance() {
 	if (this->willPlayVictoryDance) {
-		NextState(1);
+		EnterSkate(1);
 	}
 }
 
@@ -738,7 +738,7 @@ void CPlayer::talk() {
 
 // Address: 0x0009B330
 // Status: matching
-void CPlayer::SetStateAnimation() {
+void CPlayer::UpdateTalkFrame() {
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 }
 
@@ -815,11 +815,11 @@ UINT g_jumpFlags[10] = { 0x98e1, 0xd961, 0x3b861, 0x10010, 0x9008, 0x802, 0x4902
 // Address: 0x0020E60C
 PlayerContactMethod g_airborneContactMethods[12] = {
 	0,
-	(PlayerContactMethod)&CPlayer::DispatchContact,
-	(PlayerContactMethod)&CPlayer::AirCopContact,
-	(PlayerContactMethod)&CPlayer::AirCopContact,
+	(PlayerContactMethod)&CPlayer::AirPlayerContact,
+	(PlayerContactMethod)&CPlayer::AirEnemyContact,
+	(PlayerContactMethod)&CPlayer::AirEnemyContact,
 	(PlayerContactMethod)&CPlayer::AirMiscContact,
-	(PlayerContactMethod)&CPlayer::AirFenceContact,
+	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
 	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::AirGunContact,
@@ -830,11 +830,11 @@ PlayerContactMethod g_airborneContactMethods[12] = {
 
 
 // Address: 0x0020E63C
-PlayerAngleMethod g_airborneTurnMethods[4] = {
-	&CPlayer::DispatchAir0,
-	&CPlayer::DispatchAir1,
-	&CPlayer::DispatchAir2,
-	&CPlayer::DispatchAir3
+PlayerAngleMethod g_airborneMoveResultMethods[4] = {
+	&CPlayer::DispatchJumpInAir,
+	&CPlayer::DispatchJumpOnGround,
+	&CPlayer::DispatchJumpOnRail,
+	&CPlayer::DispatchJumpOnWall
 };
 
 // Address: 0x0020E64C

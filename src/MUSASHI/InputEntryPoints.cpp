@@ -1,20 +1,20 @@
 /* JSRF Decompilation: MUSASHI/InputEntryPoints.cpp
 MUSASHI, object 0x00166590-0x001667CC: what makes the objects of the input wrapper. The helper
-that CreateInstance (CInputClassFactory.cpp) calls, the factory's LockServer and the three entry points.
+that CreateInstance (CDirectInput8Factory.cpp) calls, the factory's LockServer and the three entry points.
 */
 
-#include "CInputClassFactory.hpp"
+#include "CDirectInput8Factory.hpp"
 
 #include "CDirectInput8.hpp"
 
-// The factory's constructor, defined where the factory is made (CInputClassFactory.cpp has why).
-inline CInputClassFactory::CInputClassFactory() : outer(NULL), refCnt(1) {
+// The factory's constructor, defined where the factory is made (CDirectInput8Factory.cpp has why).
+inline CDirectInput8Factory::CDirectInput8Factory() : outer(NULL), refCnt(1) {
 }
 
 // Address: 0x00166590
 // Status: matching
 // Constructs the manager (0x28 bytes) for the outer object.
-HRESULT __stdcall NewManager(IUnknown * outer, IUnknown * * out) {
+HRESULT __stdcall NewDirectInput8(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CDirectInput8 * manager = new CDirectInput8(outer);
 		if (manager != NULL) {
@@ -29,12 +29,12 @@ HRESULT __stdcall NewManager(IUnknown * outer, IUnknown * * out) {
 
 // Address: 0x00166630
 // Status: matching
-// IClassFactory::LockServer: counts the locks (g_inputFactoryLocks).
-HRESULT __stdcall CInputClassFactory::LockServer(BOOL lock) {
+// IClassFactory::LockServer: counts the locks (g_directInputLockCount).
+HRESULT __stdcall CDirectInput8Factory::LockServer(BOOL lock) {
 	if (lock) {
-		_InterlockedIncrement(&g_inputFactoryLocks);
+		_InterlockedIncrement(&g_directInputLockCount);
 	} else {
-		_InterlockedDecrement(&g_inputFactoryLocks);
+		_InterlockedDecrement(&g_directInputLockCount);
 	}
 	return S_OK;
 }
@@ -42,9 +42,9 @@ HRESULT __stdcall CInputClassFactory::LockServer(BOOL lock) {
 // Address: 0x00166660
 // Status: matching
 // Hands out the class factory of the input wrapper for its class id (DllGetClassObject).
-HRESULT __stdcall GetInputClassObject(const IID * clsid, const IID * riid, void * * out) {
+HRESULT __stdcall GetDirectInputClassObject(const IID * clsid, const IID * riid, void * * out) {
 	if (SameIID(clsid, &CLSID_DirectInput8)) {
-		CInputClassFactory * factory = new CInputClassFactory;
+		CDirectInput8Factory * factory = new CDirectInput8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
 			factory->Release();
@@ -59,9 +59,9 @@ HRESULT __stdcall GetInputClassObject(const IID * clsid, const IID * riid, void 
 // Status: matching
 // CoCreateInstance for the input wrapper: gets the factory, creates the object and asks it for
 // the interface.
-HRESULT __stdcall CreateInputObject(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateDirectInputInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetInputClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetDirectInputClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
 		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
@@ -84,13 +84,13 @@ HRESULT __stdcall CreateInputObject(const IID * clsid, IUnknown * outer, DWORD c
 // Creates the manager of the input wrapper (class 0x001E2178) for riid and initializes it with
 // instance and version (slot 7); the result is handed out with a reference of its own. The
 // object lives in the stack slot of the argument that holds the result pointer.
-HRESULT __stdcall CreateInputWrapperManager(DWORD instance, DWORD version, const IID * riid, void * * out, IUnknown * outer) {
+HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * riid, void * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out) {
 		IUnknown * object;
-		hr = CreateInputObject(&CLSID_DirectInput8, outer, 1, riid, (void * *)&object);
+		hr = CreateDirectInputInstance(&CLSID_DirectInput8, outer, 1, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = ((IDirectInput8Base *)object)->MakeControllers(instance, version);
+			hr = ((IDirectInput8Base *)object)->Initialize(instance, version);
 			if (hr >= 0) {
 				object->AddRef();
 				*out = object;
@@ -108,7 +108,7 @@ HRESULT __stdcall CreateInputWrapperManager(DWORD instance, DWORD version, const
 extern const IID CLSID_DirectInput8;
 
 // Address: 0x00265184
-LONG g_inputFactoryLocks = 0;
+LONG g_directInputLockCount = 0;
 
 
 // DirectInput's effect and object GUIDs, kept here behind the factory's vtable and ahead of this

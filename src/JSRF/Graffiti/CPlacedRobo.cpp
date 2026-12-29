@@ -86,8 +86,8 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	this->tagFraction[0] = 0.0f;
 	this->CRoboBase::tagOffset[1] = 0.0f;
 	this->CRoboBase::tagOffset[0] = 0.0f;
-	this->pointSprite = g_pointRegistry.AddMember(1, FALSE, -1, -1);
-	this->pointHeld = 0;
+	this->pointSprite = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
+	this->releasePoint = 0;
 }
 
 // Address: 0x000ECD90
@@ -132,11 +132,11 @@ void CPlacedRobo::Exec1Default() {
 		if (done >= 4) {
 			this->flags |= 0x4000000;
 			this->state = 5;
-			this->pointHeld = 1;
+			this->releasePoint = 1;
 			this->counter = 0;
 			return;
 		}
-		AddManagerPoint(this->owner->kind, &this->position);
+		AddMapObject(this->owner->kind, &this->position);
 	}
 }
 
@@ -184,14 +184,14 @@ CPlacedRobo::~CPlacedRobo() {
 	this->RemoveTags();
 	this->FreeRails();
 	if (this->collision != NULL) {
-		g_collisionManager.RemoveNode(this->collision);
+		g_collisionManager.RemoveObject(this->collision);
 	}
 	for (int i = 0; i < 4; i++) {
 		if (this->bodies[i].collider != NULL) {
 			g_collisionManager.freeCollider(this->bodies[i].collider);
 		}
 	}
-	operator_delete_wrapper(this->pose);
+	FreeAnimation(this->pose);
 }
 
 // Address: 0x000EBE70
@@ -199,7 +199,7 @@ CPlacedRobo::~CPlacedRobo() {
 void CPlacedRobo::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case 0: {
-		Progress * model = this->model;
+		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
@@ -208,16 +208,16 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		} else {
 			model->flags &= ~0x10;
 		}
-		this->SetPosePaint(model);
-		model->stage1AlphaOffset = this->light;
+		this->SetModelPaint(model);
+		model->stage1VOffset = this->light;
 		model->DrawAt(model);
-		if (this->pointHeld != 0) {
+		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->pointSprite);
-			this->pointHeld = 0;
+			this->releasePoint = 0;
 			this->pointSprite = -1;
 		}
 		if (this->owner->flags & 0x4000000) {
-			this->models[7]->stage1AlphaOffset = this->light;
+			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
 		}
@@ -253,7 +253,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
 	case 0: {
-		Progress * model = this->model;
+		CModel * model = this->model;
 		model->Animate(this->pose, 0.0f);
 		model->LoadMeshMatrix(0);
 		TransformVertex(&this->sphere.x, &this->models[0]->wholeMesh->sphere.x);
@@ -262,11 +262,11 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		} else {
 			model->flags &= ~0x10;
 		}
-		this->SetPosePaint(model);
-		model->stage1AlphaOffset = this->light;
+		this->SetModelPaint(model);
+		model->stage1VOffset = this->light;
 		model->DrawAt(model);
 		if (this->owner->flags & 0x4000000) {
-			this->models[7]->stage1AlphaOffset = this->light;
+			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
 		}
@@ -328,7 +328,7 @@ void CPlacedRobo::Start() {
 // and starts the state 2.
 void CPlacedRobo::TurnToNextSide() {
 	this->flags &= ~0x2000000;
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->state = 2;
 		if (this->index != 3) {
 			this->index++;
@@ -346,10 +346,10 @@ void CPlacedRobo::TurnToNextSide() {
 // Address: 0x000EC3E0
 // Status: matching
 // State 2: at the end of the second animation starts the third, and makes the
-// pieces and the sound of a spray at the place of the model.
+// bombs, their effect and their sound at the place of the model.
 void CPlacedRobo::LaunchBombs() {
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
-	if (addModOrClamp(this->animation2, &this->frame2, 0.5f, TRUE)) {
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
+	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
 		this->state = 3;
 		this->animation2 = this->file->entries[3];
 		this->frame2 = 0.0f;
@@ -376,8 +376,8 @@ void CPlacedRobo::LaunchBombs() {
 // State 3: plays both animations; at the end of the second goes on to the
 // state 4.
 void CPlacedRobo::EndLaunch() {
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
-	if (addModOrClamp(this->animation2, &this->frame2, 0.5f, TRUE)) {
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
+	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
 		this->state = 4;
 		this->animation2 = NULL;
 		this->frame2 = 0.0f;
@@ -390,7 +390,7 @@ void CPlacedRobo::EndLaunch() {
 // State 4: waits; when the flag 0x2000000 is set starts the state 1, and after
 // 480 frames at the end of the animation starts the state 2.
 void CPlacedRobo::WaitToLaunch() {
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (++this->counter > 0x1E0) {
 		if ((float)this->animation->frames - 1.0f <= this->frame) {
 			this->state = 2;
@@ -435,13 +435,13 @@ void CPlacedRobo::BecomeWreck() {
 // Poses the model with the two animations, and while the object shows moves
 // the frames of the two that the draw plays.
 void CPlacedRobo::PoseAnimations() {
-	PoseTree(this->models[0]->meshes, this->pose, 0, this->animation, this->frame, this->file->entries[6], this->idleFrame);
+	PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->animation, this->frame, this->file->entries[6], this->idleFrame);
 	if (this->animation2 != NULL) {
-		PoseTree(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animation2, this->frame2);
+		PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animation2, this->frame2);
 	}
 	if (!(this->flags & 0x4000000)) {
-		addModOrClamp(this->file->entries[6], &this->idleFrame, 0.5f, FALSE);
-		addModOrClamp(this->file->entries[0x13], &this->glowFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->file->entries[6], &this->idleFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->file->entries[0x13], &this->glowFrame, 0.5f, FALSE);
 	}
 }
 
@@ -460,8 +460,8 @@ void CPlacedRobo::QueueCollision() {
 			TransformVertex(&this->feet[i].x, &g_placedRoboFootQueryOffsets[i].x);
 			g_collisionManager.makeAABB(&this->queries[i].bounds, (D3DVECTOR *)&this->feet[i], 1, this->feet[i].w);
 			g_collisionManager.addQuery(&this->queries[i], this->m_ActID);
-			SetTranslateTransformedCoord(&g_placedRoboFootOffsets[i].x);
-			g_collisionManager.setupSphereCollider(this->bodies[i].collider, &g_placedRoboFootSphere);
+			TranslateCoord(&g_placedRoboFootOffsets[i].x);
+			g_collisionManager.TransformSphereCollider(this->bodies[i].collider, &g_placedRoboFootSphere);
 			g_collisionManager.addColliderSphereQuery(&this->bodies[i]);
 		}
 	}
@@ -470,8 +470,8 @@ void CPlacedRobo::QueueCollision() {
 
 // Address: 0x000EC910
 // Status: matching
-// Looks for contacts at each mark: the kind of a mark that touches something
-// goes to 0 or 1, the kind of one that does not goes to 2 or 3.
+// Looks for contacts at each foot: the state of a foot that touches something
+// goes to 0 or 1, the state of one that does not goes to 2 or 3.
 void CPlacedRobo::UpdateFeet() {
 	for (int i = 0; i < 4; i++) {
 		SegmentHits contacts;
@@ -499,28 +499,28 @@ void CPlacedRobo::FollowFeet() {
 		switch (this->footStates[i]) {
 		case 1:
 			effects->CreateEffect(0x3A, (D3DVECTOR *)&this->feet[i], NULL);
-			effects->RestartEffect(this->footEffects[i], 0);
+			effects->SetEmissionStopped(this->footEffects[i], 0);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
 			this->sounds[i] = this->owner->RunCallback(0x2F, (D3DVECTOR *)&this->feet[i]);
 		case 0:
-			effects->SetDirection(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
+			effects->SetPosition(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
 			break;
 		case 3:
-			effects->RestartEffect(this->footEffects[i], 1);
+			effects->SetEmissionStopped(this->footEffects[i], 1);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
 			this->sounds[i] = this->owner->RunCallback(0x2E, (D3DVECTOR *)&this->feet[i]);
 		case 2:
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
-				this->owner->PlaySoundAt(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
+				this->owner->MoveSoundHandle(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
 			}
 			break;
 		}
 		if (this->owner->IsSoundHandlePlaying(this->sounds[4 + i])) {
-			this->owner->PlaySoundAt(this->sounds[4 + i], (D3DVECTOR *)&this->feet[i]);
+			this->owner->MoveSoundHandle(this->sounds[4 + i], (D3DVECTOR *)&this->feet[i]);
 		} else {
 			this->sounds[4 + i] = this->owner->RunCallback(0x30, (D3DVECTOR *)&this->feet[i]);
 		}
@@ -528,6 +528,6 @@ void CPlacedRobo::FollowFeet() {
 	D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };
 	this->model->LoadMeshMatrix(0);
 	TransformVertex(&top.x, &top.x);
-	effects->SetDirection(this->topEffect, &top);
+	effects->SetPosition(this->topEffect, &top);
 	PopMatrix();
 }

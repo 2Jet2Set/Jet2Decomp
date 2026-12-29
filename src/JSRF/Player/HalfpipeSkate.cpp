@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Player/HalfpipeSkate.cpp
-A separate object: functions of PlayerGrindView call forward into it, and a function never lies below a callee of its own object.
+A separate object: functions of PlayerGrind call forward into it, and a function never lies below a callee of its own object.
 */
 
-#include "PlayerGrindView.hpp"
+#include "PlayerGrind.hpp"
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -12,13 +12,13 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 	if (this->cameraMode != CAMMODE_LOCKON) {
 		this->cameraMode = CAMMODE_DEFAULT;
 	}
-	int contact = this->slopeAngle;
-	if (contact < 0) {
-		this->contactRatio = (float)contact * -0.00006103515625f;
+	int slope = this->slopeAngle;
+	if (slope < 0) {
+		this->slopeRatio = (float)slope * -0.00006103515625f;
 	} else {
-		this->contactRatio = (float)contact * 0.00006103515625f;
+		this->slopeRatio = (float)slope * 0.00006103515625f;
 	}
-	this->contactRatio = fmin(this->contactRatio, 1.0f);
+	this->slopeRatio = fmin(this->slopeRatio, 1.0f);
 	SaveHandplantAngles();
 	this->halfpipePushFrame = 0;
 	this->requestedAnimation = 9;
@@ -27,7 +27,7 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 		this->halfpipeSpeed = this->speedForwards;
 	}
 	if (createEffect != 0) {
-		CreateUpEffect();
+		CreateLandingEffect();
 	}
 	if (playLanding != 0) {
 		PlayLanding();
@@ -39,7 +39,7 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 	this->lastAngleFromUp = this->angleFromUp;
 	SetPipeTurnLimit();
 	this->skipRailSearch = 0;
-	StopLoopSound();
+	StopFallVoice();
 	this->layersDisabled = 0;
 	this->movementState = MOVESTATE_PIPESKATE;
 }
@@ -53,7 +53,7 @@ void CPlayer::StartHalfpipeSkate(int fromLanding, int createEffect, int playLand
 // one block. The target angle in a local is what orders the loads.
 // Address: 0x000993D0
 // Status: matching
-void CPlayer::ChooseHalfpipeAction() {
+void CPlayer::UpdateHalfpipeSkate() {
 	if (this->lastAngleFromUp != this->angleFromUp) {
 		SetPipeTurnLimit();
 		this->lastAngleFromUp = this->angleFromUp;
@@ -93,7 +93,7 @@ void CPlayer::ContinueHalfpipeSkate() {
 		this->requestedAnimation = 9;
 	}
 	useItem(1);
-	ApproachContactRatio();
+	ApproachSlopeRatio();
 	SaveHandplantAngles();
 }
 
@@ -230,7 +230,7 @@ void CPlayer::UpdateHalfpipeAirFrame() {
 	if (this->jumpHeld != 0) {
 		this->jumpHeld = this->GetButtons() & 1;
 	}
-	this->UpdateAirTricks();
+	this->UpdateHalfpipeAir();
 	this->AddStageQueries();
 	this->UpdateTalkTrigger(0);
 	this->QueueTagLookup();

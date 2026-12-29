@@ -65,21 +65,21 @@ struct CGamepad {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out);                 // 0x00 0x00167CD0
 	virtual ULONG   __stdcall AddRef();                                                       // 0x04 0x00177FE0
 	virtual ULONG   __stdcall Release();                                                      // 0x08 0x00166CA0
-	virtual HRESULT __stdcall CopyCapabilities(DIDeviceCaps * caps);                             // 0x0C GetCapabilities
-	virtual HRESULT __stdcall ListObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags);   // 0x10 EnumObjects
-	virtual HRESULT __stdcall ReadProperty(const void * rguidProp, DIPropHeader * header);         // 0x14 GetProperty
-	virtual HRESULT __stdcall WriteProperty(const void * rguidProp, const DIPropHeader * header);   // 0x18 SetProperty
+	virtual HRESULT __stdcall GetCapabilities(DIDeviceCaps * caps);                              // 0x0C
+	virtual HRESULT __stdcall EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags);   // 0x10
+	virtual HRESULT __stdcall GetProperty(const void * rguidProp, DIPropHeader * header);          // 0x14
+	virtual HRESULT __stdcall SetProperty(const void * rguidProp, const DIPropHeader * header);     // 0x18
 	virtual HRESULT __stdcall Acquire();                                                 // 0x1C
 	virtual HRESULT __stdcall Unacquire();                                                     // 0x20 Unacquire (0x00167C90)
-	virtual HRESULT __stdcall CopyState(DWORD size, void * data);                          // 0x24 GetDeviceState
+	virtual HRESULT __stdcall GetDeviceState(DWORD size, void * data);                     // 0x24
 	virtual HRESULT __stdcall GetDeviceData(DWORD a, DWORD b, DWORD c, DWORD d);               // 0x28 not implemented
-	virtual HRESULT __stdcall StoreDataFormat(const DIDataFormat * format);                  // 0x2C SetDataFormat
-	virtual HRESULT __stdcall SetEventHandle(HANDLE event);                                     // 0x30 SetEventNotification
+	virtual HRESULT __stdcall SetDataFormat(const DIDataFormat * format);                    // 0x2C
+	virtual HRESULT __stdcall SetEventNotification(HANDLE event);                               // 0x30
 	virtual HRESULT __stdcall SetCooperativeLevel(DWORD a, DWORD b);                                 // 0x34
 	virtual HRESULT __stdcall GetObjectInfo(DWORD a, DWORD b, DWORD c);                        // 0x38
-	virtual HRESULT __stdcall CopyDeviceInfo(DIDeviceInstance * instance);                  // 0x3C GetDeviceInfo
+	virtual HRESULT __stdcall GetDeviceInfo(DIDeviceInstance * instance);                   // 0x3C
 	virtual HRESULT __stdcall RunControlPanel(DWORD reserved1, DWORD reserved2);                                 // 0x40 not implemented
-	virtual HRESULT __stdcall OpenWithId(DWORD hinst, DWORD version, const GamepadId * id);   // 0x44 Initialize
+	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD version, const GamepadId * id);   // 0x44
 	virtual HRESULT __stdcall CreateEffect(DWORD a, DWORD b, DWORD c, DWORD d);                   // 0x48 (0x00167CC0)
 	virtual HRESULT __stdcall EnumEffects(DWORD a, DWORD b, DWORD c);                            // 0x4C (0x001526D0)
 	virtual HRESULT __stdcall GetEffectInfo(DWORD a, DWORD b);                                     // 0x50 (0x00167CB0)
@@ -87,7 +87,7 @@ struct CGamepad {
 	virtual HRESULT __stdcall SendForceFeedbackCommand(DWORD a);                                              // 0x58 (0x001504B0)
 	virtual HRESULT __stdcall EnumCreatedEffectObjects(DWORD a, DWORD b, DWORD c);                            // 0x5C (0x001526D0)
 	virtual HRESULT __stdcall Escape(DWORD a);                                              // 0x60 (0x001504B0)
-	virtual HRESULT __stdcall PollState();                                                 // 0x64 Poll
+	virtual HRESULT __stdcall Poll();                                                      // 0x64
 	virtual HRESULT __stdcall SendDeviceData(DWORD a, DWORD b, DWORD c, DWORD d);                   // 0x68 (0x00167CC0)
 	virtual HRESULT __stdcall EnumEffectsInFile(DWORD a, DWORD b, DWORD c, DWORD d);                   // 0x6C (0x00167CC0)
 	virtual HRESULT __stdcall WriteEffectToFile(DWORD a, DWORD b, DWORD c, DWORD d);                   // 0x70 (0x00167CC0)

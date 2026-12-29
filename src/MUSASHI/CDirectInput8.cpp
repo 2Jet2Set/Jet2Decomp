@@ -23,7 +23,7 @@ ULONG __stdcall CDirectInput8::Release() {
 // Status: matching
 // Initialize: makes the four gamepads (one per port) for the DirectInput version 0x800 and
 // starts the XInput devices once. A failing allocation lets go of the ones made so far.
-HRESULT __stdcall CDirectInput8::MakeControllers(DWORD instance, DWORD version) {
+HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 	HRESULT hr;
 	if (this->version != 0) {
 		hr = CO_E_ALREADYINITIALIZED;
@@ -67,7 +67,7 @@ HRESULT __stdcall CDirectInput8::MakeControllers(DWORD instance, DWORD version) 
 // index minus one), with a reference. The third argument (the outer object of DirectInput's
 // CreateDevice) is not used; `ret 0x10` shows it. The port local is kept in a register across
 // the AddRef call as in the original.
-HRESULT __stdcall CDirectInput8::GetController(const GamepadId * id, CGamepad * * out, IUnknown * outer) {
+HRESULT __stdcall CDirectInput8::CreateDevice(const GamepadId * id, CGamepad * * out, IUnknown * outer) {
 	if (this->version != 0) {
 		if (out != NULL && id->manager == this && id->index != 0) {
 			UINT port = id->index - 1;
@@ -89,7 +89,7 @@ HRESULT __stdcall CDirectInput8::GetController(const GamepadId * id, CGamepad * 
 // four when bit 0 of flags is clear), initializing it first when it was not yet; a controller that
 // cannot be initialized because it is gone is skipped. The argument checks nest (their failures
 // are laid out at the end), the id is cleared with memset, and the gamepads are indexed by port.
-HRESULT __stdcall CDirectInput8::EnumGamepads(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) {
+HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) {
 	DIDeviceInstance instance;
 	DWORD insertions;
 	DWORD removals;
@@ -108,15 +108,15 @@ HRESULT __stdcall CDirectInput8::EnumGamepads(DWORD type, LPDIENUMDEVICESCALLBAC
 					}
 					memset(&instance, 0, sizeof(instance));
 					instance.dwSize = sizeof(instance);
-					hr = this->gamepads[port]->CopyDeviceInfo(&instance);
+					hr = this->gamepads[port]->GetDeviceInfo(&instance);
 					if (hr < 0) {
 						GamepadId id;
 						memset(&id, 0, sizeof(id));
 						id.manager = this;
 						id.index = (WORD)(port + 1);
-						hr = this->gamepads[port]->OpenWithId(this->instance, this->version, &id);
+						hr = this->gamepads[port]->Initialize(this->instance, this->version, &id);
 						if (hr >= 0) {
-							hr = this->gamepads[port]->CopyDeviceInfo(&instance);
+							hr = this->gamepads[port]->GetDeviceInfo(&instance);
 						}
 					}
 					if (hr >= 0) {
@@ -199,7 +199,7 @@ HRESULT __stdcall CDirectInput8::QueryInterface(const IID * riid, void * * out) 
 // Address: 0x00265188
 UINT g_directInputCount = 0;
 
-// The server lock count beside the object count; the factory's LockServer counts in g_inputFactoryLocks.
+// The server lock count beside the object count; the factory's LockServer counts in g_directInputLockCount.
 // Address: 0x0026518C
 LONG g_directInputServerLocks = 0;
 

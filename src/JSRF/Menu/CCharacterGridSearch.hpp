@@ -4,7 +4,7 @@ CCharacterGrid menu (the class is declared in CharacterGridMenu.hpp),
 and the ending-picture object CEndingPictures (vtable 0x001CCAE0), whose
 DrawListDefault is in the next object (0x00072760).
 
-The classes named unk_<address> take the address of their vtable.
+
 */
 
 #ifndef CCHARACTERGRIDSEARCH_HPP

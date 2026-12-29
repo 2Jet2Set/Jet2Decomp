@@ -5,16 +5,16 @@ The object after CMissionWindow: the order the compiler emits CMissionWindow in 
 #include "CMissionWindow.hpp"
 #include "CTalkEvent.hpp"   // PlayerCamera
 #include "../Menu/CClearScreen.hpp"   // CClearScreen, CMissionOverlay
-#include "../Menu/CMissionMenu.hpp"   // CMissionMenu
-#include "../Hud/PopupSprite.hpp"   // CPopupSprite, CPlayerSprite
+#include "../Menu/CMissionEndMenu.hpp"   // CMissionEndMenu
+#include "../Hud/CTargetMarker.hpp"   // CTargetMarker, CPlayerBubble
 #include "../Menu/CItemPicture.hpp"   // CItemPicture
-#include "../Hud/CFlagMarker.hpp"   // CFlagMarker
+#include "../Hud/CDirectionArrow.hpp"   // CDirectionArrow
 #include "../Hud/TrickName.hpp"   // CTrickName
 #include "../Hud/TrickCounter.hpp"   // CTrickCounter
 #include "../Hud/SoulNumber.hpp"   // CSoulNumber
 #include "../Stage/CFlyingModel.hpp"   // CFlyingModel
 #include "../Hud/CNumberPair.hpp"   // CNumberPair
-#include "../Hud/TargetSprite.hpp"   // CTargetSprite
+#include "../Hud/CTagStaminaGauge.hpp"   // CTagStaminaGauge
 #include "../Hud/CStaminaGauge.hpp"   // CStaminaGauge
 #include "../Hud/CRacePlace.hpp"   // CRacePlace
 #include "../Hud/CLapCounter.hpp"   // CLapCounter
@@ -22,7 +22,7 @@ The object after CMissionWindow: the order the compiler emits CMissionWindow in 
 #include "../Hud/SpeedGauge.hpp"   // CSpeedGauge
 #include "../Hud/CCanCounter.hpp"   // CCanCounter
 #include "Countdown.hpp"   // CCountdown
-#include "MissionWindowInterface.hpp"   // SetWindowEffectPart
+#include "MissionWindowInterface.hpp"   // SetWindowFlagMarker
 
 
 // Deletes the part with the id in the slot, when the id is set and the part still exists (the id
@@ -49,7 +49,7 @@ __forceinline void DeletePart(eACTID * slot) {
 	}
 }
 inline void ClosePart(CMissionWindow * window, int index, int how) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(window->parts[index]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
 		part->SetState(how);
 		if ((UINT)how >= 6 && (UINT)how <= 7) {
@@ -58,7 +58,7 @@ inline void ClosePart(CMissionWindow * window, int index, int how) {
 	}
 }
 inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(window->parts[index]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
 		part->SetFlagBits(mask, on);
 	}
@@ -66,10 +66,10 @@ inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on)
 
 // Address: 0x00108840
 // Status: matching
-// While the flag 0x20000000 is on and the CEffectModel with the index 8 exists, it sets its mask bit.
+// While the flag 0x20000000 is on and the CCaption with the index 8 exists, it sets its mask bit.
 void CMissionWindow::Exec0Default() {
 	if (this->windowFlags & 0x20000000) {
-		CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(this->parts[8]);
+		CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[8]);
 		if (part != NULL) {
 			part->SetFlagBits(0x20000000, 1);
 		}
@@ -78,18 +78,18 @@ void CMissionWindow::Exec0Default() {
 
 // Address: 0x00108870
 // Status: matching
-// The CEffectModel parts are closed and masked through the inline copies of CloseHudPart and
+// The CCaption parts are closed and masked through the inline copies of CloseHudPart and
 // SetHudPartMask (ClosePart, SetPartMask): their parameter copies give the original's register
 // moves before the GetAction pushes. The bit tests are all masks (`& 0x80` gives `test bl,bl;
 // jns`, `(int)mask < 0` would give jge).
 // Makes (enabled != 0) or deletes the parts of the window in the mask:
-//   0x2000000 gauge CSpeedGauge      0x80000000 gauge CStaminaGauge     0x200 CTargetSprite
+//   0x2000000 gauge CSpeedGauge      0x80000000 gauge CStaminaGauge     0x200 CTagStaminaGauge
 //   0x8000000 pictures CItemPicture   0x4000000 CCanCounter (the cans)  0x1000000, 0x2000, 0x1000
-//   the three CPlayerSprite sprites    0x40000000 score CScoreCounter     0x80000 and 0x20000 the
-//   two CEffectModel (the 0x20000 one only when the flag 0x20000 of the word at 0x16AC is set)
-//   0x800000 CRacePlace   0x10000 CLapCounter   0x800 the sprite (through SetWindowEffectPart)
+//   the three CPlayerBubble sprites    0x40000000 score CScoreCounter     0x80000 and 0x20000 the
+//   two CCaption (the 0x20000 one only when the flag 0x20000 of the word at 0x16AC is set)
+//   0x800000 CRacePlace   0x10000 CLapCounter   0x800 the sprite (through SetWindowFlagMarker)
 // Deleting 0x40000000 tests the part 6 but deletes the part 10 (as the original does), and deleting
-// 0x1000000 does not delete the part 5 at all (it only clears the bit 31 of 0x16B0). The CEffectModel
+// 0x1000000 does not delete the part 5 at all (it only clears the bit 31 of 0x16B0). The CCaption
 // parts are closed with SetState(6) and give back the mask bits 0x20000000 and 0x10000000.
 void CMissionWindow::SetParts(UINT mask, int enabled) {
 	if (enabled != 0) {
@@ -103,7 +103,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 		if ((mask & 0x200) != 0 && this->parts[2] == eACTID_NOTINDEXED) {
 			this->parts[2] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CTargetSprite(this, this->parts[2], (eACTFLAG)0x100);
+			new CTagStaminaGauge(this, this->parts[2], (eACTFLAG)0x100);
 		}
 		if ((mask & 0x4000000) != 0 && this->parts[4] == eACTID_NOTINDEXED) {
 			this->parts[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -112,9 +112,9 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & 0x1000000) != 0) {
 			if (this->parts[5] == eACTID_NOTINDEXED) {
 				this->parts[5] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerSprite(this, this->parts[5], (eACTFLAG)0x100, this->m_ActID, 0);
+				new CPlayerBubble(this, this->parts[5], (eACTFLAG)0x100, this->m_ActID, 0);
 			}
-			this->playerSpriteFlags |= 0x80000000;
+			this->playerBubbleFlags |= 0x80000000;
 		}
 		if ((mask & 0x40000000) != 0 && this->parts[6] == eACTID_NOTINDEXED) {
 			this->parts[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -122,11 +122,11 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		}
 		if ((mask & 0x80000) != 0 && this->parts[7] == eACTID_NOTINDEXED) {
 			this->parts[7] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CEffectModel(this, this->parts[7], (eACTFLAG)0x100, 8, NULL, 0x58000000, 0xFFFFFFFF);
+			new CCaption(this, this->parts[7], (eACTFLAG)0x100, 8, NULL, 0x58000000, 0xFFFFFFFF);
 		}
 		if ((mask & 0x20000) != 0 && (this->partFlags & 0x20000) != 0 && this->parts[8] == eACTID_NOTINDEXED) {
 			this->parts[8] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CEffectModel(this, this->parts[8], (eACTFLAG)0x100, 9, NULL, 0x58000000, 0xFFFFFFFF);
+			new CCaption(this, this->parts[8], (eACTFLAG)0x100, 9, NULL, 0x58000000, 0xFFFFFFFF);
 		}
 		if ((mask & 0x800000) != 0 && this->parts[10] == eACTID_NOTINDEXED) {
 			this->parts[10] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -139,19 +139,19 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 		if ((mask & 0x2000) != 0) {
 			if (this->parts[13] == eACTID_NOTINDEXED) {
 				this->parts[13] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerSprite(this, this->parts[13], (eACTFLAG)0x100, this->m_ActID, 1);
+				new CPlayerBubble(this, this->parts[13], (eACTFLAG)0x100, this->m_ActID, 1);
 			}
-			this->playerSpriteFlags |= 0x40000000;
+			this->playerBubbleFlags |= 0x40000000;
 		}
 		if ((mask & 0x1000) != 0) {
 			if (this->parts[14] == eACTID_NOTINDEXED) {
 				this->parts[14] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-				new CPlayerSprite(this, this->parts[14], (eACTFLAG)0x100, this->m_ActID, 2);
+				new CPlayerBubble(this, this->parts[14], (eACTFLAG)0x100, this->m_ActID, 2);
 			}
-			this->playerSpriteFlags |= 0x20000000;
+			this->playerBubbleFlags |= 0x20000000;
 		}
 		if ((mask & 0x800) != 0) {
-			SetWindowEffectPart(this->m_ActID, NULL, 1);
+			SetWindowFlagMarker(this->m_ActID, NULL, 1);
 		}
 		if ((mask & 0x8000000) != 0 && this->parts[3] == eACTID_NOTINDEXED) {
 			this->parts[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -174,7 +174,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			DeletePart(&this->parts[4]);
 		}
 		if ((mask & 0x1000000) != 0) {
-			this->playerSpriteFlags &= 0x7FFFFFFF;
+			this->playerBubbleFlags &= 0x7FFFFFFF;
 		}
 		if ((mask & 0x40000000) != 0 && this->parts[6] != eACTID_NOTINDEXED) {
 			if (g_lpActMan->GetAction(this->parts[10]) != NULL) {
@@ -208,10 +208,10 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 			DeletePart(&this->parts[11]);
 		}
 		if ((mask & 0x2000) != 0) {
-			this->playerSpriteFlags &= 0xBFFFFFFF;
+			this->playerBubbleFlags &= 0xBFFFFFFF;
 		}
 		if ((mask & 0x1000) != 0) {
-			this->playerSpriteFlags &= 0xDFFFFFFF;
+			this->playerBubbleFlags &= 0xDFFFFFFF;
 		}
 		if ((mask & 0x80) != 0) {
 			DeletePart(&this->parts[9]);
@@ -231,7 +231,7 @@ void CMissionWindow::SetParts(UINT mask, int enabled) {
 // Status: matching
 // Closes the window: every part goes (SetParts), the messages of the manager (id 0x1163) are
 // cleared, and the three parts that SetParts does not know (the counter, the counter of
-// CNumberPair and the CEffectModel of the clear screen) are deleted by hand.
+// CNumberPair and the CCaption of the clear screen) are deleted by hand.
 void CMissionWindow::CloseWindow() {
 	this->partFlags = 0;
 	SetParts(-1, 0);
@@ -264,7 +264,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 		}
 	}
 	if (this->parts[19] != eACTID_NOTINDEXED) {
-		CMissionMenu * menu = (CMissionMenu *)g_lpActMan->GetAction(this->parts[19]);
+		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[19]);
 		if (menu != NULL) {
 			menu->CloseFromOwner();
 		}
@@ -274,7 +274,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 		}
 	}
 	CloseWindow();
-	manager->ReleaseActor(0);
+	manager->CloseClearScreen(0);
 	this->windowFlags &= 0x7FFFFFFF;
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART18_MIN, eACTID_MISSIONWINDOWPART18_MAX);
 	UINT flags;
@@ -386,7 +386,7 @@ void CMissionWindow::ShowClearScreen(eCLEARTYPE ClearType) {
 
 // Address: 0x00109690
 // Status: matching
-// Shows the menu CMissionMenu of the given kind (2-11; the flag word of the menu is chosen by the
+// Shows the menu CMissionEndMenu of the given kind (2-11; the flag word of the menu is chosen by the
 // kind), after closing the old menu and the clear screen. Does nothing when that kind is already
 // shown.
 void CMissionWindow::ShowMenu(int kind) {
@@ -394,7 +394,7 @@ void CMissionWindow::ShowMenu(int kind) {
 		if (this->shownKind == kind) {
 			return;
 		}
-		CMissionMenu * menu = (CMissionMenu *)g_lpActMan->GetAction(this->parts[19]);
+		CMissionEndMenu * menu = (CMissionEndMenu *)g_lpActMan->GetAction(this->parts[19]);
 		if (menu != NULL) {
 			menu->CloseFromOwner();
 		}
@@ -446,14 +446,14 @@ void CMissionWindow::ShowMenu(int kind) {
 	this->windowFlags &= 0xAFFFFFFF;
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		manager->ReleaseActor(0);
+		manager->CloseClearScreen(0);
 	}
 	this->parts[19] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART19_MIN, eACTID_MISSIONWINDOWPART19_MAX);
 	if ((flags & 0x4000000) != 0) {
 		manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		manager->SetPadAction(this->parts[19], this->pad);
 	}
-	new CMissionMenu(this, this->parts[19], (eACTFLAG)0x100, this->m_ActID, flags);
+	new CMissionEndMenu(this, this->parts[19], (eACTFLAG)0x100, this->m_ActID, flags);
 }
 
 // Address: 0x00109850

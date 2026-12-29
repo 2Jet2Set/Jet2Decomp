@@ -13,7 +13,7 @@ of the units at 0x000FBFD0-0x0010D820).
 #ifndef CMISSIONWINDOW_HPP
 #define CMISSIONWINDOW_HPP
 
-#include "../Effect/EffectModel.hpp"   // Progress, Progress, FileGet
+#include "../Hud/CCaption.hpp"   // CModel, FileGet
 
 // The kind of a clear screen; the window shows one of them
 enum eCLEARTYPE {
@@ -30,11 +30,11 @@ enum eCLEARTYPE {
 	eCLEARTYPE_YOUWINWITHBIGTIME   = 10,
 };
 
-// One of the sixteen sprites that follow a point (16 bytes at 0xA4): a CPopupSprite
+// One of the sixteen sprites that follow a point (16 bytes at 0xA4): a CTargetMarker
 struct SpriteSlot {
 	int    kind;       // 0x00, -1 when free
 	eACTID id;         // 0x04, the action of the sprite, -1 when none
-	int    param;      // 0x08, the key that AddSprite looked it up by
+	int    key;        // 0x08, the key that AddSprite looked it up by
 	DWORD  unused_0x0C;
 };
 
@@ -47,31 +47,31 @@ struct Matrix4 {
 // the draw slot shows them all and empties the list)
 struct QueuedModel {
 	int      layer;       // 0x00, 0 is drawn
-	Progress * model;     // 0x04
+	CModel * model;       // 0x04
 	Matrix4 matrix;  // 0x08
-	float    scale;       // 0x48
+	float    depthBias;   // 0x48
 	DWORD    colour;      // 0x4C
 	DWORD    unused_0x50;
 };
 
 struct CMissionWindow : CActBase {
 	// The ids of the parts it made, -1 when absent (set and cleared by SetParts, the others
-	// by the MakeFlaggedPart and SetEffectPart/MakeCounter families):
-	// 0 0x44 CSpeedGauge                   1 0x48 gauge CStaminaGauge   2 0x4C CTargetSprite
-	// 3 0x50 CItemPicture             4 0x54 CCanCounter         5 0x58 CPlayerSprite type 0
-	// 6 0x5C CScoreCounter              7 0x60 and 8 0x64 CEffectModel types 8 and 9
-	// 9 0x68 and 15 0x80 CFlagMarker     10 0x6C CRacePlace       11 0x70 CLapCounter
-	// 12 0x74 CNumberPair               13 0x78, 14 0x7C CPlayerSprite types 1 and 2
-	// 16 0x84 CEffectModel               17 0x88 CCountdown         18 0x8C clear screen
-	// 19 0x90 menu CMissionMenu          20 0x94 CTrickName       21 0x98 CTrickCounter
+	// by the MakePopupPart and SetMarkerPart/MakeCounter families):
+	// 0 0x44 CSpeedGauge                   1 0x48 gauge CStaminaGauge   2 0x4C CTagStaminaGauge
+	// 3 0x50 CItemPicture             4 0x54 CCanCounter         5 0x58 CPlayerBubble type 0
+	// 6 0x5C CScoreCounter              7 0x60 and 8 0x64 CCaption types 8 and 9
+	// 9 0x68 and 15 0x80 CDirectionArrow     10 0x6C CRacePlace       11 0x70 CLapCounter
+	// 12 0x74 CNumberPair               13 0x78, 14 0x7C CPlayerBubble types 1 and 2
+	// 16 0x84 CCaption               17 0x88 CCountdown         18 0x8C clear screen
+	// 19 0x90 menu CMissionEndMenu          20 0x94 CTrickName       21 0x98 CTrickCounter
 	// 22 0x9C CComboScore               23 0xA0 CSoulNumber
 	eACTID           parts[24];     // 0x44
 	SpriteSlot sprites[16];   // 0xA4
 	QueuedModel  models[0x40];  // 0x1A4
 	UINT   modelCount;      // 0x16A4
-	int    effectEntry;      // -1, the 'type' the last SetEffectPart made
+	int    exitName;         // the exit name whose marker is shown, -1 none
 	DWORD  partFlags;      // the parts that are on (the bits of SetParts)
-	DWORD  playerSpriteFlags;      // 0x80000000, 0x40000000, 0x20000000: the three CPlayerSprite are on
+	DWORD  playerBubbleFlags;      // 0x80000000, 0x40000000, 0x20000000: the three CPlayerBubble are on
 	DWORD  unused_0x16B4;
 	eACTID cameraId;      // id of the camera object (PlayerCamera) of the player
 	DWORD  controller;      // the controller of the player
@@ -90,7 +90,7 @@ struct CMissionWindow : CActBase {
 	DWORD  unused_0x16F8;
 	DWORD  unused_0x16FC;
 	DWORD  windowFlags;      // flag bits
-	DWORD  menuEntry;      // set by CMissionMenu::CloseMenu
+	DWORD  menuEntry;      // set by CMissionEndMenu::CloseMenu
 
 	CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId);   // 0x001074B0
 	virtual ~CMissionWindow();                                       // 0x00107620, scalar deleting destructor 0x00108820
@@ -104,8 +104,8 @@ struct CMissionWindow : CActBase {
 	void Exec0UncoveredPause();
 
 	void ForgetPart(int index);
-	void MakeFlaggedPart(UINT kind);
-	int  PlayerCursor();
+	void MakePopupPart(UINT kind);
+	int  GetViewportIndex();
 	void SetCameraScreenViewport();
 	void SetCameraViewport(D3DRECT * viewport);
 	int  IsClearScreenGone();
@@ -118,12 +118,12 @@ struct CMissionWindow : CActBase {
 	void StartCanAnimation();
 	void StartCanPowerUp(int count);
 	void MakeThrowOrFall(int kind, int modelKind, float throwAngle);
-	void AddModel(Progress * model, float * matrix, int layer, float scale, DWORD colour);
-	void FadePictures(int direction);
-	BOOL IsPictureFadeDone();
+	void AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour);
+	void SetItemRoulette(int stop);
+	BOOL IsItemRouletteDone();
 	void CloseHudPart(int index, int state);
 	void SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled);
-	void SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int enabled);
+	void SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int enabled);
 	void MakeCounter(int kind, int count, int total, int unused);
 	int  GetPlayerWord(int selector);
 	void SetPlayerWord(UINT field, int val);

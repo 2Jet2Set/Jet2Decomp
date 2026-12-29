@@ -7,7 +7,7 @@ CMissionPausePanel, 0x00113040-0x001136E0.
 
 // Address: 0x00113040
 // Status: matching
-// Loads the sprites of the stage counters; closes itself when the 0x1167 object is gone.
+// Loads the sprites of the options; closes itself when the 0x1167 object is gone.
 CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner == NULL) {
@@ -29,16 +29,16 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->position.z = g_spriteOrigin.z;
         this->unused_0x190 = 0;
         this->unused_0x194 = 0;
-        this->page = owner->GetPageSelection(0);
+        this->selection = owner->GetPageSelection(0);
         this->timer = 0.0f;
-        this->noiseTop = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-        this->noiseBottom = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-        this->returnIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
-        this->restartIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
-        this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
+        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
+        this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
+        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
         this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
         this->cornersFrame = 0.0f;
-        this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
         if (owner->pauseOptions != NULL) {
             if (g_Language.Get() == eLANGUAGE_JA) {
                 new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
@@ -46,11 +46,11 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
                 new CSpriteChild(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
             }
             if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
-                this->introSprite = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
+                this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
                 this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
             }
         }
-        this->stick = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
+        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
         this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2F);
         this->stickFrame = 0.0f;
     }
@@ -69,8 +69,8 @@ void CMissionPausePanel::Exec0CoveredPause() {
     if (this->timer >= 0.5f) this->timer = 0.0f;
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner != NULL) {
-        if (this->page != owner->GetPageSelection(0)) {
-            this->page = owner->GetPageSelection(0);
+        if (this->selection != owner->GetPageSelection(0)) {
+            this->selection = owner->GetPageSelection(0);
             this->timer = 0.0f;
         }
         this->cornersFrame = this->cornersFrame + 1.0f;
@@ -86,7 +86,7 @@ void CMissionPausePanel::Exec0CoveredPause() {
 
 // Address: 0x001133A0
 // Status: matching
-// Draws the stage counters, the two tinted sprites for the current page and the texts.
+// Draws the two options, the selected one in a changing tint, and the texts.
 void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
@@ -94,7 +94,7 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
     case 8: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
-        SetTranslateTransformedCoord(&this->position.x);
+        TranslateCoord(&this->position.x);
         if (this->background != NULL) this->background->Draw(NULL, 0.0f);
         g_pMGameGLInterface->SetDepthBias(-25.0f);
         if (this->noiseTop != NULL) this->noiseTop->Draw(NULL, 0.0f);
@@ -102,20 +102,20 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
         if (this->corners != NULL) this->corners->Draw(this->cornersAnim, this->cornersFrame);
         if (this->returnIcon != NULL) {
             if (!owner->IsItemEnabled(0, 3)) this->returnIcon->SetPartColour(0xFF505050);
-            else if (this->page == 0) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 0) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->returnIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 3) || this->page == 0) this->returnIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 3) || this->selection == 0) this->returnIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->restartIcon != NULL) {
             if (!owner->IsItemEnabled(0, 4)) this->restartIcon->SetPartColour(0xFF505050);
-            else if (this->page == 1) this->restartIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 1) this->restartIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->restartIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 4) || this->page == 1) this->restartIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 4) || this->selection == 1) this->restartIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->unusedSprite != NULL) this->unusedSprite->Draw(NULL, 0.0f);
         if (this->introSprite != NULL) {
             PushMatrix();
-            SetTranslateTransformed(9.0f, -19.0f, 0.0f);
+            Translate(9.0f, -19.0f, 0.0f);
             Scale(0.5f, 0.5f, 1.0f);
             float saved = this->introSprite->alphaOverride;
             this->introSprite->alphaOverride = -1.0f;
@@ -123,10 +123,10 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
             this->introSprite->alphaOverride = saved;
             PopMatrix();
         }
-        if (owner->toggle == 0 && StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
+        if (owner->shownMap == 0 && StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
             if (this->stick != NULL) {
                 PushMatrix();
-                SetTranslateTransformed(6.465473f, -31.199984f, 0.0f);
+                Translate(6.465473f, -31.199984f, 0.0f);
                 this->stick->Draw(this->stickAnim, this->stickFrame);
                 PopMatrix();
             }

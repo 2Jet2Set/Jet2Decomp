@@ -8,18 +8,18 @@ walks a list of points and turns toward the player, derived from CPointWalker.
 #define CHARRIER_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max, vDist
-#include "CPathEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddManagerPoint
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
-#include "../Stage/TouchTrigger.hpp" // MakeExplosion
+#include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Stage/CFallingStageObjects.hpp" // ObjectCollisionEntry
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
-void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * normal, int id);
+void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
 
 // What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_HARRIER, 0, 0) returns
 struct HarrierFile {
@@ -36,7 +36,7 @@ struct HarrierRecord {
 	int   unused_0x04;
 	float attackRange;   // 0x08, how near the player has to be
 	int   unused_0x0C;
-	int   shotInterval;        // 0x10, frames between the throws
+	int   shotInterval;        // 0x10, frames between the missiles
 	int   unused_0x14;
 	int   unused_0x18;
 	int   unused_0x1C;
@@ -48,11 +48,11 @@ typedef void (CHarrier::*HarrierState)();
 
 struct CHarrier : CPointWalker {
 	BYTE                     pad_0x78[0x10];
-	int                      fade;          // 0x88, how visible the model is (GetVisibility)
+	int                      visibility;    // 0x88, how visible the model is (GetVisibility)
 	HarrierRecord *     record;        // 0x8C
 	BYTE                     pad_0x90[8];
 	int                      mode;          // 0x98, indexes the table from entry 8
-	D3DVECTOR4               vertex;        // 0x9C, the model's place in view space
+	D3DVECTOR4               viewSphere;        // 0x9C, the model's place in view space
 	int                      countdown;      // 0xAC, a countdown
 	UINT                     nextPlace;     // 0xB0, the next of four places
 	EnemyModel * *    models;        // 0xB4

@@ -10,15 +10,15 @@ object and lies before the range of this file.
 #define MISSIONPLAYERSTATE_HPP
 
 #include "../Player/CPlayer.hpp" // CPlayer
-#include "../Effect/CLensFlare.hpp" // Progress
+#include "../Effect/CLensFlare.hpp" // CModel
 #include "../Player/PlayerHelpers.hpp" // vDist, IsSoundPlaying, SetSoundPosition3D
 #include "../Stage/GraphSearch.hpp" // GraphSearch
-#include "../Player/PlayerSnapshot.hpp" // LightStack
+#include "../Player/CPeopleShared.hpp" // LightStack
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
 // A sound waiting to be played at a position (0x18 bytes). Entries are made by
-// GetEntry for the id that FindFreeSoundCopy gives a sound; the nearest request
+// GetSoundRequest for the id that FindFreeSoundCopy gives a sound; the nearest request
 // of a frame is kept and played by PlayRequests.
 struct SoundRequest {
 	int       sound;    // 0x00
@@ -50,19 +50,19 @@ struct MissionPlayerState {
 	float          playerSpeed;       // forward speed of the player
 	D3DVECTOR      moveVector;
 	float          moveLength;
-	int            angle;          // 0xC8, heading of the direction at g_lightStack.currentPart
-	void *         tagModel;       // 0xCC, a Progress (FileGet type 0xB kind 1 entry 6)
+	int            lightAngle;     // 0xC8, heading of the direction at g_lightStack.currentPart
+	void *         tagModel;       // 0xCC, a CModel (FileGet type 0xB kind 1 entry 6)
 	Motion *        tagMotion;       // FileGet type 0xB kind 4 entry 4
-	float          tagFrame;       // frame for addModOrClamp
+	float          tagFrame;       // frame for AdvanceMotionFrame
 	SoundRequest entries[0x40];  // 0xD8
 	UINT           entryCount;      // 0x6D8, count of entries
 
 	MissionPlayerState();                                                       // 0x000C0E00
 	~MissionPlayerState();                                                      // 0x000C0EB0
-	void SetHeading();
+	void SetLightAngle();
 	void Exec1();                                                               // empty, folded into 0x00011C90
 	void PlayRequests();
-	UINT GetEntry(int sound);
+	UINT GetSoundRequest(int sound);
 	void UpdateFromPlayer();
 	UINT RequestSound(UINT group, UINT soundID, D3DVECTOR * position);
 	void MoveRequest(int sound, D3DVECTOR * position);

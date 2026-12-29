@@ -1,8 +1,7 @@
 /* JSRF Decompilation: MUSASHI/LinearCurve.cpp
 MUSASHI, 0x0015F390-0x0015FA5F: the methods of the curve objects (the linear curve CLinearCurve,
 the cubic curve CCubicCurve and its base CCubicCurveBase), then the vertical blank counter, the time
-stamp counter and a comparison of interface ids. See CManagerFactory.hpp. The file keeps the name it
-had when it began at 0x0015F3D0.
+stamp counter and a comparison of interface ids. See Curves.hpp. 
 
 Compiler facts used for the curves. The classes have virtual functions in slot order, so the
 vtables are emitted with the constructors. The shared part of both kinds
@@ -10,7 +9,7 @@ vtables are emitted with the constructors. The shared part of both kinds
 derived constructor stores the vtable pointer after it.
 */
 
-#include "CManagerFactory.hpp"
+#include "Curves.hpp"
 #include "CEventGroup.hpp"
 #include "MMatrix.hpp" // D3DVECTOR4
 
@@ -397,7 +396,7 @@ HRESULT __stdcall CCubicCurve::Initialize(void * points, UINT stride, UINT count
 
 // Address: 0x0015F9A0
 // Status: matching
-// Called by the destructor of the cubic curve: the last one frees the shared weights.
+// Called by the Release of the cubic curve: the last curve frees the shared weights.
 void __stdcall CCubicCurve::ReleaseWeights() {
 	if (--g_cubicCurveCount == 0 && g_cubicWeights != NULL) {
 		VirtualFree(g_cubicWeights, 0, 0x8000);
@@ -408,7 +407,7 @@ void __stdcall CCubicCurve::ReleaseWeights() {
 // Address: 0x0015F9D0
 // Status: matching
 // The default vertical blank callback: counts the blanks.
-void __stdcall incrementFrameCount() {
+void __stdcall IncrementVblankCount() {
 	g_vblankCount++;
 }
 
@@ -417,7 +416,7 @@ void __stdcall incrementFrameCount() {
 // 0 selects the counting callback, -1 removes the callback.
 void __stdcall setVBlankCallback(D3DVBLANKCALLBACK callback) {
 	if (callback == NULL) {
-		callback = (D3DVBLANKCALLBACK)incrementFrameCount;
+		callback = (D3DVBLANKCALLBACK)IncrementVblankCount;
 	} else if (callback == (D3DVBLANKCALLBACK)-1) {
 		callback = NULL;
 	}

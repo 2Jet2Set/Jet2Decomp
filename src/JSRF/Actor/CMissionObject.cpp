@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CMissionObject.cpp
 Object 0x000C5830-0x000C668B: the mission object CMissionObject (vtable
-0x001CDFF0) with the path node class CMissionMember (vtable 0x001CE1B8)
+0x001CDFF0) with the class of its members, CMissionMember (vtable 0x001CE1B8)
 whose two methods lie between its members.
 */
 
@@ -17,20 +17,20 @@ CMissionObject::CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 4);
 	this->formation = 0;
 	this->region = 0;
-	this->first = NULL;
+	this->firstMember = NULL;
 	this->walker = NULL;
 	this->attack = NULL;
 	this->routeBuffer = NULL;
 	this->route = NULL;
 	this->flags = 0;
 	this->callback = NULL;
-	memset(&this->offset, 0, sizeof(this->offset));
+	memset(&this->movement, 0, sizeof(this->movement));
 }
 
 // Address: 0x000C58A0
 // Status: matching
 // Takes the distance to the player and runs the state machines. Marks the
-// object (0x2000) while all the nodes of its path are marked.
+// object (0x2000) while all its members are marked.
 void CMissionObject::Exec0Default() {
 	this->playerDistance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	if (this->walker != NULL) {
@@ -39,7 +39,7 @@ void CMissionObject::Exec0Default() {
 	if (this->attack != NULL) {
 		this->attack->Exec0();
 	}
-	CMissionMember * node = this->first;
+	CMissionMember * node = this->firstMember;
 	if (node != NULL) {
 		UINT flags = this->flags | 0x2000;
 		this->flags = flags;
@@ -143,11 +143,11 @@ int CMissionObject::UpdateRoute() {
 
 // Address: 0x000C5AD0
 // Status: matching
-// Gives back a number of the objects that the mission counts.
-void CMissionObject::GiveBackCount(int count) {
+// Counts a number of the members as defeated.
+void CMissionObject::CountDefeated(int count) {
 	CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 	if (manager != NULL) {
-		manager->AddToCount(count);
+		manager->AddDefeated(count);
 	}
 	this->memberCount -= count;
 	if (this->memberCount < 0) {
@@ -166,7 +166,7 @@ int CMissionObject::RunCallback(int event, D3DVECTOR * position) {
 
 // Address: 0x000C5B40
 // Status: matching
-void CMissionObject::PlaySoundAt(int sound, D3DVECTOR * position) {
+void CMissionObject::MoveSoundHandle(int sound, D3DVECTOR * position) {
 	g_missionPlayer->MoveRequest(sound, position);
 }
 
@@ -205,7 +205,7 @@ BOOL CMissionObject::IsInQuadRegion(D3DVECTOR * point) {
 	corners[1].y = 0.0f;
 	corners[0].y = 0.0f;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->angles.y);
 	TransformVertex(&transformed[0].x, &region->corners[0].x);
 	TransformVertex(&transformed[1].x, &region->corners[1].x);
@@ -343,7 +343,7 @@ BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
 
 // Address: 0x000C6090
 // Status: matching
-// Makes the node the next of prev, or the first of the path of the owner.
+// Makes the member the next of prev, or the first of the owner.
 void CMissionMember::AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index) {
 	this->memberIndex = index;
 	this->owner = owner;
@@ -352,13 +352,13 @@ void CMissionMember::AddToOwner(CMissionMember * prev, CMissionObject * owner, D
 	if (prev != NULL) {
 		prev->next = this;
 	} else {
-		owner->first = this;
+		owner->firstMember = this;
 	}
 }
 
 // Address: 0x000C60C0
 // Status: matching
-// Takes the node out of the path of the owner and gives back its count.
+// Takes the member out of the list of the owner and off its count.
 void CMissionMember::RemoveFromOwner() {
 	if (this->prev != NULL) {
 		this->prev->next = this->next;
@@ -366,14 +366,14 @@ void CMissionMember::RemoveFromOwner() {
 			this->next->prev = this->prev;
 		}
 	} else {
-		this->owner->first = this->next;
+		this->owner->firstMember = this->next;
 		if (this->next != NULL) {
 			this->next->prev = NULL;
 		}
 	}
 	CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 	if (manager != NULL) {
-		manager->AddToCount(1);
+		manager->AddDefeated(1);
 	}
 	this->owner->memberCount--;
 	if (this->owner->memberCount <= 0) {
@@ -403,7 +403,7 @@ CMissionObject::~CMissionObject() {
 	if (count > 0) {
 		CMissionObjectManager * manager = (CMissionObjectManager *)g_lpActMan->GetAction(eACTID_MISSIONOBJECTMANAGER);
 		if (manager != NULL) {
-			manager->AddToCount(count);
+			manager->AddDefeated(count);
 		}
 		this->memberCount -= count;
 		if (this->memberCount < 0) {

@@ -6,13 +6,13 @@ the table at 0x0021FD58 (8 entries).
 
 #include "CharacterSoundTables.hpp"
 
-// One row per sound of the transmission windows (the fields 2 and 3 are 0x18 and
-// 0x19 in every row)
+// The voice of a character in the transmission windows: its bank and the cues of its name
+// before a line and after it (0x18 and 0x19 in every row)
 struct SoundRow {
 	UINT character;
 	UINT soundFile;
-	UINT soundIndex;
-	UINT secondSoundIndex;
+	UINT nameSoundIndex;
+	UINT endNameSoundIndex;
 };
 
 // Address: 0x0021FBD8
@@ -28,7 +28,7 @@ static SoundRow g_characterSounds[24] = {
 };
 
 // Address: 0x0021FD58
-static UINT g_voiceLines[8] = { 0x0B, 0x0B, 0x0A, 0x09, 0x08, 0x07, 0x06, 0x05 };
+static UINT g_flagsLeftLines[8] = { 0x0B, 0x0B, 0x0A, 0x09, 0x08, 0x07, 0x06, 0x05 };
 
 // Address: 0x000FB280
 // Status: matching
@@ -41,27 +41,27 @@ UINT CharacterSoundFile(UINT character) {
 
 // Address: 0x000FB2A0
 // Status: matching
-UINT CharacterSoundIndex(UINT character) {
+UINT CharacterNameSoundIndex(UINT character) {
 	if (character < 24) {
-		return g_characterSounds[character].soundIndex;
+		return g_characterSounds[character].nameSoundIndex;
 	}
 	return 0x18;
 }
 
 // Address: 0x000FB2C0
 // Status: matching
-UINT CharacterSecondSoundIndex(UINT character) {
+UINT CharacterEndNameSoundIndex(UINT character) {
 	if (character < 24) {
-		return g_characterSounds[character].secondSoundIndex;
+		return g_characterSounds[character].endNameSoundIndex;
 	}
 	return 0x19;
 }
 
 // Address: 0x000FB2E0
 // Status: matching
-UINT VoiceLineFor(UINT index) {
-	if (index < 8) {
-		return g_voiceLines[index];
+UINT FlagsLeftLine(UINT flagsLeft) {
+	if (flagsLeft < 8) {
+		return g_flagsLeftLines[flagsLeft];
 	}
 	return 0xB;
 }

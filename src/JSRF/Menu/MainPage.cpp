@@ -27,9 +27,9 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->previous = page;
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
 		for (int i = 0; i < 6; i++) {
-			this->sprites[i] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 8 + i);
+			this->sprites[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 8 + i);
 		}
-		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 7);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 7);
 		if (this->background != NULL) {
 			this->background->flags &= ~1;
 			this->background->flags |= 1;
@@ -37,9 +37,9 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, 2, 0);
 	} else {
 		for (int i = 0; i < 6; i++) {
-			this->sprites[i] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x44 + i);
+			this->sprites[i] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x44 + i);
 		}
-		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x43);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x43);
 		if (this->background != NULL) {
 			this->background->flags &= ~1;
 			this->background->flags |= 1;
@@ -85,7 +85,7 @@ void CMainPage::DrawListDefault(unsigned pass) {
 	case 8: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -115,9 +115,9 @@ void CMainPage::DrawListDefault(unsigned pass) {
 			PushMatrix();
 			TranslateZ(0.5f);
 			if (scale > 1.0f) {
-				SetTranslateTransformedCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
 				Scale(scale, scale, 0.0f);
-				TranslateTransformed(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
 			}
 			if (this->flash < 1.0f) {
 				this->sprites[this->selected]->alphaOverride = this->flash;

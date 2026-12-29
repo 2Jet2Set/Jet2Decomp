@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHalfpipe.cpp
-The object after PlayerGrindView: the order the compiler emits PlayerGrindView in ends there.
+The object after PlayerGrind: the order the compiler emits PlayerGrind in ends there.
 */
 
-#include "PlayerGrindView.hpp"
+#include "PlayerGrind.hpp"
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -15,7 +15,7 @@ void CPlayer::SteerTowardsPipe(int turnRate) {
 
 // Address: 0x000987A0
 // Status: matching
-void CPlayer::ApproachContactRatio() {
+void CPlayer::ApproachSlopeRatio() {
 	float ratio = (float)this->slopeAngle;
 	if (this->slopeAngle < 0) {
 		ratio = ratio * -6.1035156e-05f;
@@ -23,7 +23,7 @@ void CPlayer::ApproachContactRatio() {
 		ratio = ratio * 6.1035156e-05f;
 	}
 	ratio = fmin(ratio, 1.0f);
-	this->contactRatio = Approach(this->contactRatio, ratio, (1.0f / 60.0f));
+	this->slopeRatio = Approach(this->slopeRatio, ratio, (1.0f / 60.0f));
 }
 
 // Moves the rail speed (halfpipeSpeed) toward the target from the stick, the
@@ -160,8 +160,8 @@ void CPlayer::handplant() {
 	this->angleZ = this->handplantAngleZ;
 	this->angleY = this->handplantFacing;
 	playLongVoice();
-	ShowFlagPopup();
-	wallrideHandlplantScore();
+	ShowHandplantPopup();
+	wallrideHandplantScore();
 	this->handplantHeld = 1;
 	this->layersDisabled = 0;
 	this->movementState = MOVESTATE_HANDPLANT;
@@ -189,36 +189,36 @@ void CPlayer::UpdateHalfpipeAirState() {
 	int kind = FindPriorityContact(&first, &second);
 	UINT buttons = (BYTE)GetButtons();
 	int angle = 0;
-	int turn = MovePipeAir(&angle, buttons >> 4 & 1);
+	int result = MovePipeAir(&angle, buttons >> 4 & 1);
 	if (g_halfpipeAirContactMethods[kind] != NULL && (this->*g_halfpipeAirContactMethods[kind])(first, second)) {
 		return;
 	}
-	if (g_halfpipeTurnMethods[turn] != NULL) {
-		(this->*g_halfpipeTurnMethods[turn])(angle);
+	if (g_halfpipeAirMoveResultMethods[result] != NULL) {
+		(this->*g_halfpipeAirMoveResultMethods[result])(angle);
 	}
 }
 
 // Address: 0x00098D80
 // Status: matching
-void CPlayer::DispatchHalfpipeAir0(int index) {
+void CPlayer::DispatchHalfpipeJumpInAir(int index) {
 	(this->*g_halfpipeItemMethods[index])();
 }
 
 // Address: 0x00098D90
 // Status: matching
-void CPlayer::DispatchHalfpipeAir1(int index) {
+void CPlayer::DispatchHalfpipeJumpOnGround(int index) {
 	(this->*g_halfpipeLandingMethods[index])();
 }
 
 // Address: 0x00098DA0
 // Status: matching
-void CPlayer::DispatchHalfpipeAir2(int index) {
+void CPlayer::DispatchHalfpipeJumpOnRail(int index) {
 	(this->*g_halfpipeGrindMethods[index])();
 }
 
 // Address: 0x00098DB0
 // Status: matching
-void CPlayer::DispatchHalfpipeAir3(int index) {
+void CPlayer::DispatchHalfpipeJumpOnWall(int index) {
 	(this->*g_halfpipeWallrideMethods[index])();
 }
 
@@ -237,7 +237,7 @@ int CPlayer::StartGrindAtVerticalSpeed() {
 // height lost since airStartY.
 // Address: 0x00098DF0
 // Status: matching
-void CPlayer::UpdateAirTricks() {
+void CPlayer::UpdateHalfpipeAir() {
 	BOOL expired = FALSE;
 	if (this->airTrickPlaying != 0 && this->animationDone != 0) {
 		this->requestedAnimation = 0x7E;
@@ -325,7 +325,7 @@ void CPlayer::UpdateAirTricks() {
 			this->airStartY = this->position.y;
 			this->requestedAnimation = 0x9C;
 			this->airState = 3;
-			StartLoopSound();
+			StartFallVoice();
 		}
 		break;
 	case 3:
@@ -359,11 +359,11 @@ void CPlayer::UpdateAirTricks() {
 }
 
 // Address: 0x0020E554
-PlayerAngleMethod g_halfpipeTurnMethods[4] = {
-	&CPlayer::DispatchHalfpipeAir0,
-	&CPlayer::DispatchHalfpipeAir1,
-	&CPlayer::DispatchHalfpipeAir2,
-	&CPlayer::DispatchHalfpipeAir3
+PlayerAngleMethod g_halfpipeAirMoveResultMethods[4] = {
+	&CPlayer::DispatchHalfpipeJumpInAir,
+	&CPlayer::DispatchHalfpipeJumpOnGround,
+	&CPlayer::DispatchHalfpipeJumpOnRail,
+	&CPlayer::DispatchHalfpipeJumpOnWall
 };
 
 

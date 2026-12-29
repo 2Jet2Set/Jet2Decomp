@@ -2,7 +2,7 @@
 Declarations for the object at 0x000BBD10 (the action with vtable
 0x001CDAA0, CBouncingStageObjects): a set of placed stage objects of kind 8 (record
 kind 7 of the stage object file) that fall, bounce off the stage and rest, as
-CFallingStageObjects (CFallingStageObjects) does. The members SetFlagBits and SetVelocityFromDirection
+CFallingStageObjects (CFallingStageObjects) does. The members SetObjectFlags and ThrowObject
 are called by CStageParentObject (CStageParentObject) as members of CBouncingStageObjects,
 which is this class.
 */
@@ -11,11 +11,11 @@ which is this class.
 #define CBOUNCINGSTAGEOBJECTS_HPP
 
 #include <string.h>
-#include "../Effect/CShards.hpp" // Progress, CollisionPlane, PlayObjectSound, MakePlane, DistanceToPlane
+#include "../Stage/CShatteringStageObjects.hpp" // CModel, CollisionPlane, PlayObjectSound, MakePlane, DistanceToPlane
 #include "../Player/PlayerHelpers.hpp" // vNorm, vDot
 #include "../../MUSASHI/MMatrix.hpp"
 
-int IsNestedSetModel(UINT modelKey);
+int IsSortedModel(UINT modelKey);
 int rint(float x);
 
 // Record of the stage object file (FileGet type 6, kind 5, entry 7, 0x40 bytes)
@@ -42,13 +42,13 @@ struct BouncingStageObject {
 	DWORD                 counter;
 	int                   state;         // 0x08, 1 rests, 3 moves, 10 is gone
 	int                   region;
-	float                 regionValue;      // copied to the model before it is drawn
+	float                 lightValue;       // copied to the model before it is drawn
 	int                   drawn;      // set when drawn, with its region marked
 	int                   inView;      // set when drawn in view this frame
 	int                   visible;
 	StageObjectPlacement placement;     // 0x20
 	BouncingStageRecord      data;          // 0x48
-	Progress *   model;         // 0x88
+	CModel *   model;           // 0x88
 	UINT                  fileIndex;     // 0x8C
 	int                   soundHandle;      // last result of PlayObjectSound
 	UINT                  flags;         // 0x94, 0x80000000 hit, 0x20000000 hit this frame
@@ -88,8 +88,8 @@ struct CBouncingStageObjects : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
 	void SetRestLift(UINT index);
-	void SetFlagBits(UINT index, UINT which, UINT mask, BOOL set);
-	void SetVelocityFromDirection(UINT index, UINT unused, D3DVECTOR * direction);
+	void SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set);
+	void ThrowObject(UINT index, UINT unused, D3DVECTOR * direction);
 };
 
 #endif

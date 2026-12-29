@@ -80,7 +80,7 @@ void CSysBoxRegionManager::SetMemberPosition(void * member, D3DVECTOR * position
 // of its volumes. Original defect: the count of hits so far (used) is the
 // number of all hits, so a region's hits start in the buffer after those of
 // the regions in front of it.
-void CSysBoxRegionManager::calledDuringExec0Default() {
+void CSysBoxRegionManager::TestMembers() {
 	this->used = 0;
 	for (BoxArea * region = this->regions; region != NULL; region = region->next) {
 		region->hits = this->buffer + this->used;

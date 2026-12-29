@@ -17,12 +17,12 @@ Idioms used here.
 // Status: matching
 // Looks up the 0x1167 object (the map deletes itself without it), then takes the camera of the
 // stage from the tables, loads the map file of the stage and its markers, starts the effect
-// CEffectModel that belongs to it and scales the markers by how high the camera of the stage
+// CCaption that belongs to it and scales the markers by how high the camera of the stage
 // sits relative to the first stage. A mission with a pin of kind 4 has a path of points
 // (the number of points by stage, the points in a map file).
 CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167);
+	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner == NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -55,25 +55,25 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->tiltX = 0.0f;
 	this->tiltY = 0.0f;
 	this->unused_0x174 = 0.0f;
-	this->map = (Progress *)FileGet(eFILETYPE_MAP, owner->file, 1, variant + 2);
+	this->map = (CModel *)FileGet(eFILETYPE_MAP, owner->file, 1, variant + 2);
 	if (this->map != NULL) {
 		this->map->flags &= ~1;
 		this->map->flags |= 1;
 	}
 	for (int i = 0; i < 12; i++) {
-		this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6C + i);
+		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6C + i);
 		this->sprites[i]->flags &= ~1;
 		this->sprites[i]->flags |= 1;
 	}
 	for (int i = 12; i < 35; i++) {
-		this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xB2 + i);
+		this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xB2 + i);
 		if (this->sprites[i] != NULL) {
 			this->sprites[i]->flags &= ~1;
 			this->sprites[i]->flags |= 1;
 		}
 	}
 	this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-	new CEffectModel(owner, this->childId, (eACTFLAG)0x100, this->stageNumber + 0xF, NULL, 0x80000000, -1);
+	new CCaption(owner, this->childId, (eACTFLAG)0x100, this->stageNumber + 0xF, NULL, 0x80000000, -1);
 	this->m_dwZSort = 0x15;
 	this->scale = (1.0f - ((g_stageCameraPositions[2].z - g_stageCameraTargets[2].z) - (g_stageCameraPositions[this->stageNumber].z - g_stageCameraTargets[this->stageNumber].z)) * 0.014f) * 0.7f;
 	this->hasPath = FALSE;
@@ -113,7 +113,7 @@ CPauseMap::~CPauseMap() {
 // Status: matching
 // Deletes the map (and its children) when the 0x1167 object is gone.
 void CPauseMap::Exec0Default() {
-	if (g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167) == NULL && this != NULL) {
+	if (g_lpActMan->GetAction(eACTID_PAUSESCREEN) == NULL && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}
@@ -141,7 +141,7 @@ void CPauseMap::DrawTagMarkers() {
 				v.x = tag->data->position.x * 0.01f;
 				v.y = tag->data->position.y * 0.01f;
 				v.z = tag->data->position.z * 0.01f;
-				SetTranslateTransformedCoord(&v.x);
+				TranslateCoord(&v.x);
 				Scale(this->scale, this->scale, this->scale);
 				if (this->sprites[0] != NULL) this->sprites[0]->Draw(NULL, 0.0f);
 				PopMatrix();
@@ -183,7 +183,7 @@ void CPauseMap::DrawSoulMarkers() {
 	for (GraffitiSoulNode * soul = g_graffitiSoulList.GetHead(); soul != NULL; soul = soul->next) {
 		if (g_SaveData.IsSoulSpawnedUncollected(soul->soul.soulId)) {
 			PushMatrix();
-			SetTranslateTransformed(soul->soul.position.x * 0.01f, soul->soul.position.y * 0.01f, soul->soul.position.z * 0.01f);
+			Translate(soul->soul.position.x * 0.01f, soul->soul.position.y * 0.01f, soul->soul.position.z * 0.01f);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -195,7 +195,7 @@ void CPauseMap::DrawSoulMarkers() {
 // Status: matching
 // Draws sprite 6 at the ball when the mission is of kind 7.
 void CPauseMap::DrawBallMarker() {
-	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167);
+	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner->pauseOptions->missionKind == 7) {
 		D3DVECTOR p;
 		if (g_CarriedBall.GetPosition(&p)) {
@@ -203,7 +203,7 @@ void CPauseMap::DrawBallMarker() {
 			p.x = p.x * 0.01f;
 			p.y = p.y * 0.01f;
 			p.z = p.z * 0.01f;
-			SetTranslateTransformedCoord(&p.x);
+			TranslateCoord(&p.x);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[6] != NULL) this->sprites[6]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -218,9 +218,9 @@ inline void CPauseMap::Exec0Event() {
 
 // Address: 0x00113FD0
 // Status: matching
-// Draws sprite 5 at the target of the mission when it is of kind 4 or 12.
-void CPauseMap::DrawTargetMarker() {
-	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_UNKNOWN_0x1167);
+// Draws sprite 5 at the current flag when the mission is of kind 4 or 12.
+void CPauseMap::DrawFlagMarker() {
+	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner->pauseOptions->missionKind == 4 || owner->pauseOptions->missionKind == 0xC) {
 		D3DVECTOR p;
 		if (CurrentFlagPosition(&p)) {
@@ -228,7 +228,7 @@ void CPauseMap::DrawTargetMarker() {
 			p.x = p.x * 0.01f;
 			p.y = p.y * 0.01f;
 			p.z = p.z * 0.01f;
-			SetTranslateTransformedCoord(&p.x);
+			TranslateCoord(&p.x);
 			Scale(this->scale, this->scale, this->scale);
 			if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
 			PopMatrix();
@@ -261,12 +261,12 @@ void CPauseMap::DrawPath() {
 	if (this->hasPath != 0 && this->path != NULL) {
 		PushMatrix();
 		if (this->map != NULL) {
-			TranslateTransformed(this->map->meshes[1].nodeMatrix.m);
+			TranslateNegativeCoord(this->map->meshes[1].nodeMatrix.m);
 		}
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		for (int i = 0; i < this->pathIndex - 1; i++) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->path[i].x);
+			TranslateCoord(&this->path[i].x);
 			float s = this->scale * 1.5f;
 			Scale(s, s, s);
 			if (this->sprites[8] != NULL) this->sprites[8]->Draw(NULL, 0.0f);
@@ -283,7 +283,7 @@ void CPauseMap::DrawPath() {
 		int angle = ATan(d.x, d.z);
 		if (this->sprites[4] != NULL) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->path[this->pathIndex].x);
+			TranslateCoord(&this->path[this->pathIndex].x);
 			RotateY(angle + 0x8000);
 			float s = this->scale * 0.7f;
 			Scale(s, s, s);

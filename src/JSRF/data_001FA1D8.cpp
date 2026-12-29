@@ -4,7 +4,7 @@ bytes of zero ahead of it are the linker's padding for a table that starts an ob
 */
 // Layout: stand-in (data in a file named by its address; which object defines it is not known)
 
-#include "Effect/EffectView.hpp"
+#include "Files/EffectAndStageObjFiles.hpp"
 
 // Address: 0x001FA1D8
 // Layout: stand-in (a record held as four words; the table below stores its address cast to DWORD)

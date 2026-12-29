@@ -32,19 +32,19 @@ CTutorialPage::CTutorialPage(CActBase * parent, eACTID index, UINT bitfieldValue
 	this->selected = page;
 	this->previous = page;
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
-		this->sprites[0] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x14);
-		this->sprites[1] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x15);
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x13);
-		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x12);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x14);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x15);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x13);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x12);
 		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x15);
-		this->overlay = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x16);
+		this->overlay = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x16);
 	} else {
-		this->sprites[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x50);
-		this->sprites[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x51);
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4F);
-		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4E);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x50);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x51);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4F);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4E);
 		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 5);
-		this->overlay = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x52);
+		this->overlay = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x52);
 	}
 	if (this->sprites[1] != NULL) {
 		this->sprites[1]->flags &= ~1;
@@ -80,7 +80,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 	case 8: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -104,7 +104,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 			int pick;
 			if (i != this->selected && (pick = menu->ItemValue(3, i)) >= 0 && pick <= 1 && this->sprites[pick] != NULL) {
 				PushMatrix();
-				SetTranslateTransformedCoord(g_tutorialPlaces[i]);
+				TranslateCoord(g_tutorialPlaces[i]);
 				Scale(0.8f, 0.8f, 0.8f);
 				this->sprites[pick]->Draw(NULL, 0.0f);
 				PopMatrix();
@@ -113,7 +113,7 @@ void CTutorialPage::DrawListDefault(unsigned pass) {
 		int pick = menu->ItemValue(3, this->selected);
 		if (pick >= 0 && pick <= 1) {
 			PushMatrix();
-			SetTranslateTransformedCoord(g_tutorialPlaces[this->selected]);
+			TranslateCoord(g_tutorialPlaces[this->selected]);
 			if (this->flash >= 0.0f && this->sprites[pick] != NULL) {
 				float scale = ((0.5f - this->flash) + 1.0f) * 0.8f;
 				PushMatrix();
@@ -202,7 +202,7 @@ void CTutorialPage::Exec0Default() {
 // no parts (original defect). The colour channels are a four-int array (see CMainPage::DrawSpriteLit).
 void CTutorialPage::DrawSpriteHighlight(int index, float amount) {
 	if (this->sprites[index] != NULL) {
-		ProgressMesh * mesh = this->sprites[index]->meshes;
+		ModelMesh * mesh = this->sprites[index]->meshes;
 		UINT i;
 		DWORD material;
 		for (i = 0; i < mesh->partCount; i++) {

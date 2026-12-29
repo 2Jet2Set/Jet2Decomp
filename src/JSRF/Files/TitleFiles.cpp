@@ -2,7 +2,7 @@
 The title files of FileManager and the table of their names by language, whose strings come out ahead of
 the title paths in the image.
 */
-#include "../Effect/EffectView.hpp"
+#include "EffectAndStageObjFiles.hpp"
 #include "FileTypeReaders.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
@@ -52,8 +52,8 @@ void * FileManager::getTitle(UINT id, int kind, DWORD z) {
 // (VC7 then copies the section to its own register and adds 0x10 in place; &data->first
 // gives a lea and other registers).
 // Makes the tables of the sections of the title .bin file: the first section
-// is a list of data (a pointer or 0), the second of data that are relocated
-// by RelocateEntries.
+// is the part textures of the models (a pointer or 0), the second the motions,
+// relocated by RelocateMotion.
 void FileManager::MakeTitleBinTables(void * fileBuf) {
 	FileSection * file = (FileSection *)fileBuf;
 	FileSectionEntry * fileEntry = &file->first;
@@ -65,36 +65,36 @@ void FileManager::MakeTitleBinTables(void * fileBuf) {
 		UINT i;
 		switch (section) {
 		case 1:
-			this->titleBinBCount = data->count;
-			if (this->titleBinBCount > 0) {
-				this->titleBinB = (void **)operator new(this->titleBinBCount * 4);
-				for (i = 0; i < this->titleBinBCount; i++) {
+			this->titleMotionCount = data->count;
+			if (this->titleMotionCount > 0) {
+				this->titleMotions = (void **)operator new(this->titleMotionCount * 4);
+				for (i = 0; i < this->titleMotionCount; i++) {
 					if (entry->size > 0) {
-						this->titleBinB[i] = (BYTE *)data + entry->offset;
-						RelocateEntries(this->titleBinB[i]);
+						this->titleMotions[i] = (BYTE *)data + entry->offset;
+						RelocateMotion(this->titleMotions[i]);
 					} else {
-						this->titleBinB[i] = NULL;
+						this->titleMotions[i] = NULL;
 					}
 					entry = (FileSectionEntry *)((BYTE *)data + entry->next);
 				}
 			} else {
-				this->titleBinB = NULL;
+				this->titleMotions = NULL;
 			}
 			break;
 		case 0:
-			this->titleBinACount = data->count;
-			if (this->titleBinACount > 0) {
-				this->titleBinA = (void **)operator new(this->titleBinACount * 4);
-				for (i = 0; i < this->titleBinACount; i++) {
+			this->titlePartTexturesCount = data->count;
+			if (this->titlePartTexturesCount > 0) {
+				this->titlePartTextures = (void **)operator new(this->titlePartTexturesCount * 4);
+				for (i = 0; i < this->titlePartTexturesCount; i++) {
 					if (entry->size > 0) {
-						this->titleBinA[i] = (BYTE *)data + entry->offset;
+						this->titlePartTextures[i] = (BYTE *)data + entry->offset;
 					} else {
-						this->titleBinA[i] = NULL;
+						this->titlePartTextures[i] = NULL;
 					}
 					entry = (FileSectionEntry *)((BYTE *)data + entry->next);
 				}
 			} else {
-				this->titleBinA = NULL;
+				this->titlePartTextures = NULL;
 			}
 			break;
 		}
@@ -135,15 +135,15 @@ void FileManager::MakeTitleDatTables(void * fileBuf) {
 	entry++;
 	this->titleModelCount = section->count;
 	if (this->titleModelCount > 0) {
-		this->titleModels = (Progress **)operator new(this->titleModelCount * 4);
+		this->titleModels = (CModel **)operator new(this->titleModelCount * 4);
 		for (i = 0; i < this->titleModelCount; i++) {
 			if (entry->size > 0) {
 				BYTE * data = (BYTE *)section + entry->offset + 0x10;
-				RelocateModels((BYTE *)section + entry->offset, data);
-				this->titleModels[i] = new Progress;
+				RelocateModel((BYTE *)section + entry->offset, data);
+				this->titleModels[i] = new CModel;
 				this->titleModels[i]->flags &= ~0x40;
 				this->titleModels[i]->flags |= 0x40;
-				this->titleModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+				this->titleModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 				this->titleModels[i]->flags &= ~1;
 				this->titleModels[i]->flags &= ~8;
 			} else {
@@ -159,7 +159,7 @@ void FileManager::MakeTitleDatTables(void * fileBuf) {
 // Address: 0x00039260
 // Status: matching
 // Keeps the header of the title playdemo file and relocates the pointers of
-// its entries (offsets from the start of the file); the same as KeepPlayDemo
+// its entries (offsets from the start of the file); the same as KeepEndingPlayDemo
 // does for the ending.
 void FileManager::KeepTitlePlayDemo(void * fileBuf) {
 	UINT * demo = (UINT *)fileBuf;
@@ -174,7 +174,7 @@ void FileManager::KeepTitlePlayDemo(void * fileBuf) {
 		for (UINT k = 0; k < 4; k++) {
 			if (this->playdemo.entries[i].players[k] != NULL) {
 				this->playdemo.entries[i].players[k] = (EndingPlayer *)((BYTE *)this->playdemo.entries[i].players[k] + (UINT)demo);
-				this->playdemo.entries[i].players[k]->trailer = &this->playdemo.entries[i].players[k]->trailerStart;
+				this->playdemo.entries[i].players[k]->inputRecord = &this->playdemo.entries[i].players[k]->firstInput;
 			}
 		}
 		if (this->playdemo.entries[i].cameras != NULL) {
@@ -207,7 +207,7 @@ BOOL FileManager::readTitle() {
 		}
 		this->titleState = 1;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeTitleDatTables(this->titleDat);
@@ -221,7 +221,7 @@ BOOL FileManager::readTitle() {
 		}
 		this->titleState = 3;
 	case 3:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->MakeTitleBinTables(this->titleBin);
@@ -233,7 +233,7 @@ BOOL FileManager::readTitle() {
 		}
 		this->titleState = 5;
 	case 5:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->KeepTitlePlayDemo(this->playdemo.file);
@@ -241,7 +241,7 @@ BOOL FileManager::readTitle() {
 	case 6:
 		for (UINT i = 0; i < this->titleModelCount; i++) {
 			if (this->titleModels[i] != NULL) {
-				this->titleModels[i]->partTextures = (UINT *)this->titleBinA[i];
+				this->titleModels[i]->partTextures = (UINT *)this->titlePartTextures[i];
 			}
 		}
 		this->titleLoaded = TRUE;
@@ -256,13 +256,13 @@ BOOL FileManager::readTitle() {
 // Frees the title files.
 void FileManager::freeTitle(DWORD id) {
 	this->titleLoaded = FALSE;
-	if (this->titleBinB != NULL) {
-		operator delete(this->titleBinB);
-		this->titleBinB = NULL;
+	if (this->titleMotions != NULL) {
+		operator delete(this->titleMotions);
+		this->titleMotions = NULL;
 	}
-	if (this->titleBinA != NULL) {
-		operator delete(this->titleBinA);
-		this->titleBinA = NULL;
+	if (this->titlePartTextures != NULL) {
+		operator delete(this->titlePartTextures);
+		this->titlePartTextures = NULL;
 	}
 	if (this->titleModels != NULL) {
 		for (UINT i = 0; i < this->titleModelCount; i++) {

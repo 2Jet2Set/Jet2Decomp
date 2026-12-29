@@ -22,8 +22,8 @@ struct CInputTracker {
 	virtual HRESULT __stdcall AttachDevice(CInputDevice * device);                    // slot 3 initialize
 	virtual HRESULT __stdcall GetTrackerInfo(TrackerInfo * info);                   // slot 4
 	virtual HRESULT __stdcall UpdateState(const void * state);                       // slot 5 update
-	virtual HRESULT __stdcall SetRepeatThreshold(DWORD threshold);                          // slot 6
-	virtual HRESULT __stdcall GetRepeatThreshold(DWORD * threshold);                        // slot 7
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);                    // slot 6
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);                  // slot 7
 	virtual ~CInputTracker();                                                          // slot 8: 0x00165E50 scalar deleting destructor
 
 	CInputTracker(IUnknown * owner);                                                   // 0x00165DC0
@@ -38,12 +38,12 @@ struct CInputTracker {
 	DWORD devType;                         // 0x10
 	DeviceState state;                 // 0x14 the last state of the device
 	int held[256];                         // 0x114 frames held, per key/button/axis
-	int repeat[256];                       // 0x514 the same, restarted past the threshold
+	int doublePress[256];                  // 0x514 frames since the press, 0 past the double press time, negative on a double press
 	DWORD dataSize;                        // 0x914 the size of the state of the device
 	DWORD countersSize;                       // 0x918
 	DIDeviceCaps caps;                    // 0x91C
 	DWORD idleFrames;                      // 0x948 frames since anything changed
-	int threshold;                         // 0x94C the repeat threshold (default 0x14)
+	int doublePressTime;                   // 0x94C the frames a double press may take (default 0x14)
 };
 
 #endif

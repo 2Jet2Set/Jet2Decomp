@@ -2,13 +2,13 @@
 Declarations for the object at 0x000B4FD0 (the action with vtable 0x001CD910,
 CStageObjectSet): a set of placed stage objects that each pose their model, take
 part in the collision manager and make further objects of their own. The same
-shape as CSparks (CSparks), made from an array of placements.
+shape as CTumblingStageObjects (CTumblingStageObjects), made from an array of placements.
 */
 
 #ifndef CSTAGEOBJECTSET_HPP
 #define CSTAGEOBJECTSET_HPP
 
-#include "../Effect/CSparks.hpp" // MakeStageObjects, StageObjectPlacement, CEffectManager, Progress
+#include "CTumblingStageObjects.hpp" // MakeStageObjects, StageObjectPlacement, CEffectManager, CModel
 #include "CSysTagManager.hpp" // CEffectManager
 #include "CMotionStageObjects.hpp" // ObjectCollisionNode, MotionEntryUpdate, ObjectCollisionEntry
 #include "../Actor/CSwingDoors.hpp" // Motion
@@ -21,7 +21,7 @@ shape as CSparks (CSparks), made from an array of placements.
 void GetRotationCoord(int * out, int unused);
 
 // Takes the key of a model (cdecl); the constructor asks it for every record
-int IsNestedSetModel(UINT modelKey);
+int IsSortedModel(UINT modelKey);
 
 // Record of the stage object file (FileGet(eFILETYPE_STAGEOBJ, file, 5, 5))
 // that the placement selects (0x78 bytes)
@@ -48,18 +48,18 @@ struct StageItem {
 	StageObjectPlacement placement;       // 0x14
 	StageItemRecord    record;          // 0x3C
 	int                   regionHandle;        // handle from CStageRegions::FindRegion, -1 for none
-	float                 regionValue;        // from CStageRegions::GetRegionValue, becomes the alpha of the models
+	float                 lightValue;         // from CStageRegions::GetLightValue, handed to the models before they are drawn
 	int                   visible;
 	D3DVECTOR             translation;     // 0xC0, where the model is drawn
 	int                   rotation[3];     // 0xCC
 	D3DVECTOR             facing;        // the direction the placement faces (record.modelKey 0x852)
 	D3DVECTOR             aheadPoint;        // the point 127 units ahead
-	Progress *            model;           // 0xF0, FileGet kind 2
-	Progress *            secondModel;        // second model
-	int                   handles[16];     // 0xF8, tags in CEffectManager, -1 for none
+	CModel *            model;             // 0xF0, FileGet kind 2
+	CModel *            secondModel;          // second model
+	int                   effects[16];     // 0xF8, tags in CEffectManager, -1 for none
 	int                   effectRunning;
-	UINT                  colliderCount;   // 0x13C
-	UINT *                colliders;       // 0x140, one per collision file
+	UINT                  railCount;       // 0x13C
+	UINT *                rails;           // 0x140, one per collision file
 	Motion *  motion;       // motion
 	float                 frame;           // 0x148, frame of the motion
 	float                 speed;       // its speed
@@ -92,8 +92,8 @@ struct CStageObjectSet : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
-	void UpdateKind0Item(UINT index);
-	void UpdateKind1Item(UINT index);
+	void UpdateLoopingItem(UINT index);
+	void UpdateTwoMotionItem(UINT index);
 };
 
 // The update functions of the two kinds of item (kind), called with the

@@ -29,14 +29,14 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->selected = slot;
 	this->previous = slot;
 	if (this->source == 0) {
-		this->headerSprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
+		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94);
 		if (this->headerSprite != NULL) {
 			this->headerSprite->flags &= ~1;
 			this->headerSprite->flags |= 1;
 		}
 		this->headerAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x26);
 	} else {
-		this->headerSprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x95);
+		this->headerSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x95);
 		if (this->headerSprite != NULL) {
 			this->headerSprite->flags &= ~1;
 			this->headerSprite->flags |= 1;
@@ -45,19 +45,19 @@ CSaveSlots::CSaveSlots(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	}
 	this->headerFrame = 0.0f;
 	for (int i = 0; i < 3; i++) {
-		this->slots[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x97 + i);
+		this->slots[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x97 + i);
 		if (this->slots[i] != NULL) {
 			this->slots[i]->flags &= ~1;
 			this->slots[i]->flags |= 1;
 		}
 	}
-	this->modeTitle = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->mode + 0x91);
+	this->modeTitle = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, this->mode + 0x91);
 	if (this->modeTitle != NULL) {
 		this->modeTitle->flags &= ~1;
 		this->modeTitle->flags |= 1;
 		this->modeTitle->flags &= ~8;
 	}
-	this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x96);
+	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x96);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
@@ -128,7 +128,7 @@ void CSaveSlots::DrawListDefault(unsigned phase) {
 		SaveSlot * saved = menu->GetSlots();
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;

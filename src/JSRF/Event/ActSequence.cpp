@@ -18,7 +18,7 @@ CActSequence class managing the top-level game logic.
 #include "../Actor/CSysPortalManager.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/FRNG.hpp"
-#include "../Menu/Opening.hpp"
+#include "../Menu/CLogoScreen.hpp"
 #include "../Menu/RoboyMenuFull.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -27,7 +27,7 @@ CActSequence class managing the top-level game logic.
 void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::Init,
 	&CActSequence::LoadSprNorm,
-	&CActSequence::WaitLoadSprNorm,
+	&CActSequence::WaitSaveLoadErr,
 	&CActSequence::StartBuildCache,
 	&CActSequence::WaitStartupGone,
 	&CActSequence::SwitchOnGlobal,
@@ -36,7 +36,7 @@ void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::WaitDestructLogos,
 	&CActSequence::FreeLogos,
 	&CActSequence::PrepareTitle,
-	&CActSequence::SetNextMethod,
+	&CActSequence::SetMethodAfterTitle,
 	&CActSequence::WaitEndTitle,
 	&CActSequence::SwitchOnGlobal,
 	&CActSequence::PrepareHandleTitleMenuSelection,
@@ -65,10 +65,10 @@ void (CActSequence::*fSequenceMethods[])() = {
 	&CActSequence::NopTestRun,
 	&CActSequence::WaitEndTestRun,
 	&CActSequence::ReturnFromTestRun,
-	&CActSequence::PrepareUnused,
-	&CActSequence::NopUnused,
-	&CActSequence::WaitEndUnused,
-	&CActSequence::ReturnFromUnused,
+	&CActSequence::PrepareVsMission,
+	&CActSequence::NopVsMission,
+	&CActSequence::WaitEndVsMission,
+	&CActSequence::ReturnFromVsMission,
 	&CActSequence::PrepareGraffitiMenu,
 	&CActSequence::WaitLoadGraffitiMenu,
 	&CActSequence::WaitEndGraffitiMenu,
@@ -111,7 +111,7 @@ CActSequence::~CActSequence() {
 
 	// free any loaded files
 	if (FileCheck(eFILETYPE_PROGRESS, 0)) FileFree(eFILETYPE_PROGRESS, 0);
-	if (FileCheck(eFILETYPE_MARKFONTORDEFAULT, 0)) FileFree(eFILETYPE_MARKFONTORDEFAULT, 0);
+	if (FileCheck(eFILETYPE_FONT, 0)) FileFree(eFILETYPE_FONT, 0);
 	if (FileCheck(eFILETYPE_SPRNORM, 0)) FileFree(eFILETYPE_SPRNORM, 0);
 	if (FileCheck(eFILETYPE_LOGO, 0)) FileFree(eFILETYPE_LOGO, 0);
 	if (FileCheck(eFILETYPE_GARAGE, 0)) FileFree(eFILETYPE_GARAGE, 0);
@@ -169,7 +169,7 @@ void CActSequence::Init() {
 	CActBase* lpAct = g_lpActMan->GetAction(eACTID_FULLSCREENVIEW);
 	if (!lpAct) {
 		new CFullScreenView(this, eACTID_FULLSCREENVIEW,
-			(eACTFLAG)(eACTFLAG_NODRAWPHASE2 | eACTFLAG_SKIPDRAWINGSOMETHING | eACTFLAG_CAMERA));
+			(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
 	}
 
 	// load progress files if it isn't loaded yet
@@ -180,16 +180,16 @@ void CActSequence::Init() {
 	// create CProgress as our child if it doesn't exist yet
 	if (FileCheck(eFILETYPE_PROGRESS, 0) && !g_lpProgress) {
 		g_lpProgress = new CProgress(this, eACTID_LOADINGSCREEN,
-			(eACTFLAG)(eACTFLAG_NODRAWPHASE2 | eACTFLAG_SKIPDRAWINGSOMETHING | eACTFLAG_CAMERA));
+			(eACTFLAG)(eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST | eACTFLAG_CAMERA));
 	}
 
 	// load fonts if they aren't loaded yet
-	if (!FileCheck(eFILETYPE_MARKFONTORDEFAULT, 0) && !IsReadPending()) {
-		FileQueue(eFILETYPE_MARKFONTORDEFAULT, 0);
+	if (!FileCheck(eFILETYPE_FONT, 0) && !IsReadPending()) {
+		FileQueue(eFILETYPE_FONT, 0);
 	}
 
 	// when fonts are loaded, create CTextRenderer as a child of CFullScreenView, and check save integrity.
-	if (FileCheck(eFILETYPE_MARKFONTORDEFAULT, 0)) {
+	if (FileCheck(eFILETYPE_FONT, 0)) {
 		// create the text renderer
 		if (!g_lpActMan->GetAction(eACTID_TEXTRENDERER)) {
 			new CTextRenderer(g_lpActMan->GetAction(eACTID_FULLSCREENVIEW), eACTID_TEXTRENDERER, (eACTFLAG)0x100);
@@ -213,13 +213,13 @@ void CActSequence::LoadSprNorm() {
 
 	if (FileCheck(eFILETYPE_SPRNORM, 0) != 0) {
 		ShowSaveLoadErr();
-		m_NextMethod = eSEQUENCE_WaitLoadSprNorm;
+		m_NextMethod = eSEQUENCE_WaitSaveLoadErr;
 	}
 }
 
 // Address: 0x0007C020
 // Status: matching
-void CActSequence::WaitLoadSprNorm() {
+void CActSequence::WaitSaveLoadErr() {
 	CActBase* lpAct = g_lpActMan->GetAction(eACTID_MESSAGEBOX);
 	if (!lpAct) {
 		FileFree(eFILETYPE_SPRNORM, 0);
@@ -296,7 +296,7 @@ void CActSequence::PrepareTitle() {
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
-	m_NextMethod = eSEQUENCE_SetNextMethod;
+	m_NextMethod = eSEQUENCE_SetMethodAfterTitle;
 
 	g_SaveData.Reset();
 	g_SaveData.ResetSelectedTags();
@@ -305,7 +305,7 @@ void CActSequence::PrepareTitle() {
 
 // Address: 0x0007C230
 // Status: matching
-void CActSequence::SetNextMethod() {
+void CActSequence::SetMethodAfterTitle() {
 	m_NextMethod = eSEQUENCE_WaitEndTitle;
 	g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_LoadLogos);
 }
@@ -752,51 +752,51 @@ void CActSequence::ReturnFromTestRun() {
 
 // Address: 0x0007CDA0
 // Status: matching
-void CActSequence::PrepareUnused() {
+void CActSequence::PrepareVsMission() {
 	g_lpActMan->SetGlobal(eGLOBAL_FREEMARK, 1);
 
 	// back up our current state
 	m_dwChapterBackup = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER);
 	g_SaveData.SaveDataBackup();
 
-	// set chapter/mission for whatever this was
+	// set chapter/mission for versus mission
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDCHAPTER));
 	g_lpActMan->SetGlobal(eGLOBAL_MISSIONDIGITS34, g_lpActMan->GetGlobal(eGLOBAL_MENUSELECTEDMISSIONDIGITS34));
 
-	// prepare to start whatever this was
-	g_SaveData.SaveDataResetUnused();
+	// prepare to start versus mission
+	g_SaveData.SaveDataResetVsMission();
 	ResetPlayerGlobals();
 
 	// add new CMissionManager object as our child
 	new CMissionManager(this, eACTID_MISSIONMANAGER, eACTFLAG_NONE);
-	m_NextMethod = eSEQUENCE_NopUnused;
+	m_NextMethod = eSEQUENCE_NopVsMission;
 }
 
 // Address: 0x0007CE70
 // Status: matching
-void CActSequence::NopUnused() {
-	m_NextMethod = eSEQUENCE_WaitEndUnused;
+void CActSequence::NopVsMission() {
+	m_NextMethod = eSEQUENCE_WaitEndVsMission;
 }
 
 // Address: 0x0007CE80
 // Status: matching
-void CActSequence::WaitEndUnused() {
+void CActSequence::WaitEndVsMission() {
 	CActBase* lpAct = g_lpActMan->GetAction(eACTID_MISSIONMANAGER);
 	if (!lpAct) {
-		m_NextMethod = eSEQUENCE_ReturnFromUnused;
+		m_NextMethod = eSEQUENCE_ReturnFromVsMission;
 	}
 }
 
 // Address: 0x0007CEA0
 // Status: matching
-void CActSequence::ReturnFromUnused() {
+void CActSequence::ReturnFromVsMission() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_FREEMARK)) {
 		g_ResourceManager.FreeAllResources();
 		FileFree(eFILETYPE_MARKPRESSORTEX, 0);
 		FileFree(eFILETYPE_MARKDEFAULT, 0);
 	}
 
-	g_SaveData.SaveDataRestoreUnused();
+	g_SaveData.SaveDataRestoreVsMission();
 	g_lpActMan->SetGlobal(eGLOBAL_CHAPTER, m_dwChapterBackup);
 	m_NextMethod = eSEQUENCE_LoadFullRoboyMenu;
 }
@@ -1044,8 +1044,8 @@ void CActSequence::WaitEndStinger() {
 void CActSequence::ReturnFromStinger() {
 	g_lpActMan->SetGlobal(eGLOBAL_ISENDING, 0);
 
-	// only proceed if the headers are signed properly
-	if (g_XboxSaveManager.CheckHeadersSigned(NULL)) {
+	// only proceed if there is a save or space for one
+	if (g_XboxSaveManager.CanSave(NULL)) {
 		g_lpActMan->SetGlobal(eGLOBAL_NEXTSEQUENCEMETHOD, eSEQUENCE_PrepareEndingSaveMenu);
 		m_NextMethod = eSEQUENCE_PrepareEndingSaveMenu;
 		SetFadeEndColour(0, 1/60.f);

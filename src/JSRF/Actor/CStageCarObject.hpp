@@ -9,7 +9,7 @@ paint it draws.
 #ifndef CSTAGECAROBJECT_HPP
 #define CSTAGECAROBJECT_HPP
 
-#include "../Effect/CShards.hpp" // Progress, TestModelVisible, PlayObjectSound, RotateCoord
+#include "../Stage/CShatteringStageObjects.hpp" // CModel, TestModelVisible, PlayObjectSound, RotateCoord
 #include "../Stage/CMotionStageObjects.hpp" // ObjectCollisionNode
 #include "../Stage/CSysTagManager.hpp" // g_lpTagManager, CSysTagManagerChild
 #include "../../MUSASHI/MMatrix.hpp"
@@ -34,11 +34,11 @@ struct CStageCarObject : CActBase {
 	int                      handle;       // 0x90, from CStageRegions::FindRegion
 	UINT                     fileIndex;    // 0x94, never set
 	int                      soundHandle;     // last result of PlayObjectSound
-	Progress *      model;        // 0x9C
+	CModel *      model;          // 0x9C
 	Motion *           motion;     // the motion of the model
 	float                    frame;     // and its frame
 	BOOL                     hasTag;       // 0xA8
-	Progress *      tagModel;     // 0xAC, drawn at the tag's marks
+	CModel *      tagModel;       // 0xAC, drawn at the tag's marks
 	Motion *           tagMotion;     // the motion of the tag model
 	float                    tagFrame;     // and its frame
 	UINT                     tagID;        // 0xB8, id in CSysTagManager

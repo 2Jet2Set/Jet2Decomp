@@ -6,13 +6,13 @@ Object 0x000C0470-0x000C0DFD: the action CMissionObjectManager (vtable
 #include <string.h>
 #include "MissionObjectManager.hpp"
 #include "../Files/Files.hpp" // eENEMY
-#include "../Effect/CPeopleList.hpp"
+#include "../Actor/CPeopleList.hpp"
 
 // Address: 0x000C0470
 // Status: matching
 void CMissionObjectManager::Exec0Default() {
-	if (g_playerSnapshot != NULL) {
-		g_playerSnapshot->CopyPlayers();
+	if (g_peopleShared != NULL) {
+		g_peopleShared->CopyPlayers();
 	}
 	if (g_missionPlayer != NULL) {
 		g_missionPlayer->UpdateFromPlayer();
@@ -30,17 +30,17 @@ void CMissionObjectManager::Exec1Default() {
 // Address: 0x000C04A0
 // Status: matching
 void CMissionObjectManager::DrawListDefault(unsigned phase) {
-	if (g_playerSnapshot != NULL) {
-		g_playerSnapshot->SetAngleFromDirection();
+	if (g_peopleShared != NULL) {
+		g_peopleShared->SetShadowAngle();
 	}
 	if (g_missionPlayer != NULL) {
-		g_missionPlayer->SetHeading();
+		g_missionPlayer->SetLightAngle();
 	}
 }
 
 // Address: 0x000C04D0
 // Status: matching
-// Makes the random generator-like object (g_missionGeometry) and the graph search
+// Makes the geometry helpers (g_missionGeometry) and the graph search
 // (g_graphSearch); a second call reports itself with a debug string (Shift-JIS:
 // the initialization is called twice, or the termination was not called).
 void CMissionObjectManager::InitSingletons() {
@@ -113,7 +113,7 @@ void CMissionObjectManager::GetCounts(int * outDefeated, int * outTotal) {
 
 // Address: 0x000C0690
 // Status: matching
-void CMissionObjectManager::AddToCount(int amount) {
+void CMissionObjectManager::AddDefeated(int amount) {
 	this->defeatedCount += amount;
 }
 
@@ -143,12 +143,12 @@ BOOL CMissionObjectManager::IsPaintedOrGone(eACTID ActID) {
 
 // Address: 0x000C0700
 // Status: matching
-// Makes the singleton of the people file (g_playerSnapshot) if there is none and
+// Makes the snapshot of the players (g_peopleShared) if there is none and
 // an action with an unused ID among 0x12B2-0x13B2 that holds the kinds of
 // objects of the table; returns the ID.
 int CMissionObjectManager::CreatePeopleList(CActBase * lpParent, BYTE * table) {
-	if (g_playerSnapshot == NULL) {
-		g_playerSnapshot = new CPlayerSnapshot;
+	if (g_peopleShared == NULL) {
+		g_peopleShared = new CPeopleShared;
 	}
 	int ActID = g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX);
 	new CPeopleList(lpParent, (eACTID)ActID, eACTFLAG_NONE, table);
@@ -246,9 +246,9 @@ void CMissionObjectManager::SetCountFromRecord(CMissionObject * object, MissionR
 // Status: matching
 // Frees the singletons.
 void CMissionObjectManager::FreeSingletons() {
-	if (g_playerSnapshot != NULL) {
-		delete g_playerSnapshot;
-		g_playerSnapshot = NULL;
+	if (g_peopleShared != NULL) {
+		delete g_peopleShared;
+		g_peopleShared = NULL;
 	}
 	if (g_missionPlayer != NULL) {
 		delete g_missionPlayer;
@@ -286,7 +286,7 @@ int CMissionObjectManager::SpawnMissionObject(CActBase * lpParent, MissionRecord
 	object->chainNext = 0;
 	object->flags = 0x101;
 	object->kind = record->kind;
-	object->regionKind = record->testIndex;
+	object->regionKind = record->regionKind;
 	object->region = record->region;
 	object->targetNode = -1;
 	if (taggable != 0) {
@@ -400,4 +400,4 @@ MissionPlayerState * g_missionPlayer = 0;
 CMissionGeometry * g_missionGeometry = 0;
 
 // Address: 0x00257CEC
-CPlayerSnapshot * g_playerSnapshot = 0;
+CPeopleShared * g_peopleShared = 0;

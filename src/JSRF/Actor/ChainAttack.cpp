@@ -79,7 +79,7 @@ void CChainAttack::Exec0() {
 // Status: matching
 void CChainAttack::StartAtFirstMember() {
 	this->state = 1;
-	this->current = this->owner->first;
+	this->current = this->owner->firstMember;
 }
 
 // Address: 0x000C41F0
@@ -91,7 +91,7 @@ void CChainAttack::WaitForChase() {
 			UINT flags = owner->flags;
 			if (flags & 2) {
 				MissionObjectNode * node = g_missionPlayer->lists[owner->kind];
-				CMissionMember * element = owner->first;
+				CMissionMember * element = owner->firstMember;
 				while (node != NULL) {
 					CMissionObject * other = node->object;
 					if (other != owner && (other->flags & 2)) {
@@ -120,9 +120,9 @@ void CChainAttack::WaitForChase() {
 // Status: matching
 void CChainAttack::StartShots() {
 	if (this->owner->chainPrev == 0) {
-		this->owner->pathCount = this->params->pathCount;
+		this->owner->attacksLeft = this->params->attackCount;
 		this->owner->flags |= 8;
-		this->current = this->owner->first;
+		this->current = this->owner->firstMember;
 	}
 	this->index = 0;
 	this->state = 3;
@@ -145,7 +145,7 @@ void CChainAttack::PassTurn() {
 		if (this->counter >= this->params->stepFrames) {
 			this->counter = 0;
 			owner->flags |= 0x80000000;
-			this->owner->pathCount = this->params->pathCount;
+			this->owner->attacksLeft = this->params->attackCount;
 		}
 		owner = this->owner;
 		flags = owner->flags;
@@ -170,33 +170,33 @@ void CChainAttack::PassTurn() {
 		}
 	}
 	if ((flags & 0x80000000) == 0) {
-		this->current = owner->first;
+		this->current = owner->firstMember;
 		if (owner->chainPrev == 0) {
-			owner->pathCount = this->params->pathCount;
+			owner->attacksLeft = this->params->attackCount;
 			this->index = this->params->turnFrames;
 		}
 		return;
 	}
-	if (owner->pathCount > 0 && this->current != NULL) {
+	if (owner->attacksLeft > 0 && this->current != NULL) {
 		this->index++;
 		if (this->index >= this->params->turnFrames) {
 			this->index = 0;
 			if (this->current->flags & 0x40) {
 				this->current->flags |= 0x80000002;
-				this->owner->pathCount--;
+				this->owner->attacksLeft--;
 			}
 			CMissionMember * nx = this->current->next;
 			this->current = nx;
 			if (nx == NULL) {
-				if (this->owner->chainNext != NULL && (this->owner->chainNext->flags & 0x40) && this->owner->pathCount > 0) {
-					this->owner->chainNext->pathCount = this->owner->pathCount;
+				if (this->owner->chainNext != NULL && (this->owner->chainNext->flags & 0x40) && this->owner->attacksLeft > 0) {
+					this->owner->chainNext->attacksLeft = this->owner->attacksLeft;
 					this->owner->chainNext->flags |= 0x8000000A;
 				}
 			}
 		}
 	} else {
 		owner->flags = flags & 0x7FFFFFFF;
-		this->current = this->owner->first;
+		this->current = this->owner->firstMember;
 	}
 }
 

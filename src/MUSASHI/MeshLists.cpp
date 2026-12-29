@@ -1,18 +1,18 @@
 /* MUSASHI 0x0015AE80-0x0015E8CF: CreateShadowVolumeShader (the shader object; its table is a local array, whose
-words the compiler stores one by one, zeros first), slots of the two shadow volume lists CShadowList and CShapeList,
-the draw buffers, the vector buffers, the quad buffer and CBufferEntryList. CopyVertexLayout is static and matches with
-the compiler's own convention. Part of the object that begins in CDrawBuffer.cpp, whose header has the evidence for the
+words the compiler stores one by one, zeros first), slots of the two shadow volume lists CShadowList and CShaderShadowList,
+the line buffers, the point buffers, the quad buffer and CBufferEntryList. CopyPositionAndNormal is static and matches with
+the compiler's own convention. Part of the object that begins in DrawObjects.cpp, whose header has the evidence for the
 edges ahead of this file.
-0x0015B300-0x0015C72F: the rest of the slots of the lists CShapeList (AllocateEntries/ReleaseEntries: 0x10 byte
-entries) and of the draw buffers CVertexDrawBuffer (vertices), COutlineDrawBuffer (outline segments with the
-mode outlineKind) and CQuadDrawBuffer (quads), the vector buffers CPointVectorBuffer and CPointSpriteVectorBuffer, the quad
+0x0015B300-0x0015C72F: the rest of the slots of the lists CShaderShadowList (AllocateEntries/ReleaseEntries: 0x10 byte
+entries) and of the draw buffers CThinLineBuffer (thin lines), CWideLineBuffer (lines widened along x
+or y) and CWideSegmentBuffer (lines of a quad a segment), the point buffers CPlainPointBuffer and CPointSpriteBuffer, the quad
 buffer CQuadBuffer (AddQuad-DrawQuads over BuildQuadVertices), their QueryInterface bodies and the
-set-up functions InitDrawBuffer and InitVectorBuffer. The vertex builders WriteOutlineSegment-WriteOutlineEdgesAdvance and
+set-up functions InitLineBuffer and InitPointBuffer. The vertex builders WriteWidePointX-WriteWideSegmentsAdvance and
 BuildQuadVertices are hand written SSE in the original (naked asm here): the first are cdecl with six
 (five) stack words, BuildQuadVertices takes ecx, edx and a stack word, and its second block starts at
 a 16 byte boundary (a `mov edi, edi` pads it). The constants they read are twelve separate copies of
 0.5f and of the sign mask in .rdata after CDrawFactory::iid (0x001E1768-0x001E1797,
-g_halfWriteOutlineSegment ...), declared extern. The draw buffer slots reach the graphics object through slots
+g_halfWriteWidePointX ...), declared extern. The draw buffer slots reach the graphics object through slots
 0x70, 0x108 and 0x11C and the vertex buffer through 0x4C-0x54 and 0x64; a tail call to slot 0x108
 ends the draw functions (VC7 makes it a jmp). A vector append copies four words through a local
 pointer (the struct copy has the other register assignment).
@@ -25,10 +25,10 @@ normalises the direction); CopyEntryToBuffer copies the block back unchanged; Is
 flags (the register convention is fastcall with the flags in ecx; no caller lies in this range). The
 helpers are hand written SSE in the original (naked asm here, cdecl). The slots take the entries as
 parameters (`ret 0x10` and the dead parameter slots hold the address-taken locals, as before).
-0x0015D450-0x0015E8CF: the mesh functions of CBufferEntryList. MakeColouredEntry (slot 4) makes a list entry from a mesh
+0x0015D450-0x0015E8CF: the mesh functions of CBufferEntryList. MakeOutlineEntry (slot 4) makes a list entry from a mesh
 (MeshDescription: vertices in a user layout, indices): MakeMeshBuffer makes the vertex buffer (a thiscall member: it reads the
-two texture stage words of the list; with the high bit of the flags it uses slot 0x1D8 of the graphics object), WriteBlendedVertices
-writes the vertices (positions plus `t` times their second position, one colour word) and IsLayoutSupported checks the layout.
+two texture stage words of the list; with the high bit of the flags it uses slot 0x1D8 of the graphics object), WriteOutlineVertices
+writes the vertices (positions moved by `width` along the normal, one colour word) and IsLayoutSupported checks the layout.
 ConvertMeshVertices converts a mesh into another vertex layout (CheckMeshLayout checks a layout; TexCoordFloatCount, the size of a texture
 coordinate set, and CopyRepeatedFloats, a repeating copy, are static with the compiler's own register convention). Their
 callers lie in the next range. The destination layout check in ConvertMeshVertices is an inline expansion (CheckLayout) and the
@@ -41,7 +41,7 @@ the data of this object (vtables, the interface ids up to CDrawFactory::iid, the
 ends at 0x001E1797 where that vtable begins.
 */
 #include "fold_MeshLists.h"
-#include "CDrawBuffer.hpp"
+#include "DrawObjects.hpp"
 
 static inline void * AllocateZeroed(UINT size) {
 	void * memory = VirtualAlloc(NULL, size, 0x3000, 4);
@@ -52,24 +52,24 @@ static inline void * AllocateZeroed(UINT size) {
 }
 
 // The interface ids in the original's address order (0x001E16A8-0x001E1767): VC7 places them in definition
-// order, and a function using two of them (CreateList) checks their relative offsets.
+// order, and a function using two of them (CreateShadowVolumeList) checks their relative offsets.
 // Address: 0x001E16A8
-const IID g_iidCQuad = { 0x3DC251B9, 0xCF98, 0x4ECD, { 0xB6, 0xB4, 0xBE, 0x88, 0x0E, 0xCB, 0x37, 0x48 } };
+const IID g_iidCTextQuad = { 0x3DC251B9, 0xCF98, 0x4ECD, { 0xB6, 0xB4, 0xBE, 0x88, 0x0E, 0xCB, 0x37, 0x48 } };
 const IID CQuadBatch::iid = { 0x84EE01AB, 0x0D8C, 0x4736, { 0xB5, 0x89, 0xBE, 0x2F, 0xFB, 0xD7, 0x85, 0x05 } };
 // Address: 0x001E16C8
-const IID g_iidQuadDrawBuffer = { 0x35155249, 0xBBED, 0x40FC, { 0xBC, 0xD2, 0x63, 0x5A, 0xF0, 0x48, 0xAD, 0x6E } };
+const IID g_iidWideSegmentBuffer = { 0x35155249, 0xBBED, 0x40FC, { 0xBC, 0xD2, 0x63, 0x5A, 0xF0, 0x48, 0xAD, 0x6E } };
 // Address: 0x001E16D8
-const IID g_iidOutlineDrawBuffer = { 0x72E8E386, 0xA85D, 0x4C95, { 0x91, 0xD2, 0xA2, 0x97, 0xA1, 0x6B, 0x49, 0x7D } };
+const IID g_iidWideLineBuffer = { 0x72E8E386, 0xA85D, 0x4C95, { 0x91, 0xD2, 0xA2, 0x97, 0xA1, 0x6B, 0x49, 0x7D } };
 // Address: 0x001E16E8
-const IID g_iidVertexDrawBuffer = { 0xE006E8D7, 0xA54F, 0x46C3, { 0x8F, 0x0F, 0x72, 0xE1, 0x19, 0xD8, 0xB1, 0x40 } };
+const IID g_iidThinLineBuffer = { 0xE006E8D7, 0xA54F, 0x46C3, { 0x8F, 0x0F, 0x72, 0xE1, 0x19, 0xD8, 0xB1, 0x40 } };
 // Address: 0x001E16F8
-const IID g_iidPointSpriteVectorBuffer = { 0x0335ACA7, 0x09EA, 0x443B, { 0xA8, 0x9E, 0xA6, 0xD7, 0xDA, 0x58, 0xC3, 0x20 } };
+const IID g_iidPointSpriteBuffer = { 0x0335ACA7, 0x09EA, 0x443B, { 0xA8, 0x9E, 0xA6, 0xD7, 0xDA, 0x58, 0xC3, 0x20 } };
 // Address: 0x001E1708
-const IID g_iidPointVectorBuffer = { 0xF095A984, 0x8897, 0x43F7, { 0x8B, 0xD2, 0x3B, 0xCA, 0xBE, 0x87, 0x35, 0x83 } };
+const IID g_iidPlainPointBuffer = { 0xF095A984, 0x8897, 0x43F7, { 0x8B, 0xD2, 0x3B, 0xCA, 0xBE, 0x87, 0x35, 0x83 } };
 // Address: 0x001E1718
 const IID g_iidCQuadBuffer = { 0xFD215E54, 0x0014, 0x4A1D, { 0xB6, 0xC5, 0x04, 0xFA, 0x3B, 0x2F, 0x36, 0xF4 } };
 // Address: 0x001E1728
-const IID g_iidCShapeList = { 0x164C2DCE, 0xCAC2, 0x411E, { 0x99, 0xAA, 0x37, 0x45, 0xCC, 0x7D, 0x53, 0xCA } };
+const IID g_iidCShaderShadowList = { 0x164C2DCE, 0xCAC2, 0x411E, { 0x99, 0xAA, 0x37, 0x45, 0xCC, 0x7D, 0x53, 0xCA } };
 // Address: 0x001E1738
 const IID g_iidCShadowList = { 0x7C987345, 0xCB07, 0x4F0F, { 0xBD, 0xEF, 0x9C, 0xE4, 0xAE, 0xDA, 0xB6, 0xB3 } };
 // Address: 0x001E1748
@@ -114,8 +114,8 @@ void ReleaseShadowVolumeShader() {
 
 // Address: 0x0015B010
 // Status: matching
-HRESULT __stdcall CShapeList::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidCShapeList)) {
+HRESULT __stdcall CShaderShadowList::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidCShaderShadowList)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -126,10 +126,10 @@ HRESULT __stdcall CShapeList::QueryInterface(const IID * riid, void * * ppvObjec
 
 // Address: 0x0015B050
 // Status: matching
-// Copies the position of one source vertex (layout in `flags`) and, with bit 0x10, the further
-// vector to a vertex of the list's buffer (6 words). A static function of this object, so it has
+// Copies the position of one source vertex (layout in `flags`) and, with bit 0x10, the normal
+// to a vertex of the list's buffer (6 words). A static function of this object, so it has
 // a register convention (source eax, destination ecx, flags ebx).
-static void CopyVertexLayout(const DWORD * source, DWORD * dest, DWORD flags) {
+static void CopyPositionAndNormal(const DWORD * source, DWORD * dest, DWORD flags) {
 	switch (flags & 0xE) {
 	case 6:
 		dest[0] = source[0];
@@ -166,15 +166,15 @@ static void CopyVertexLayout(const DWORD * source, DWORD * dest, DWORD flags) {
 // the frame word with the spilled entry (push ecx frame); the nested ifs give the entry pushes and the
 // single NULL return after the search loop; `data` advances before `source`.
 // Turns a mesh into an entry of the list: finds a free entry, makes a vertex buffer for it, fills
-// it with the vertices (position and further vector, 0x18 bytes each) and the indices, and keeps
+// it with the vertices (position and normal, 0x18 bytes each) and the indices, and keeps
 // the mesh's last field in the entry. Returns the entry, or NULL when the mesh or the layout
-// (it needs the further vector) is not acceptable or the buffer cannot be made.
-MeshEntry * __stdcall CShapeList::MakeEntry(const MeshDescription * mesh) {
+// (it needs the normal) is not acceptable or the buffer cannot be made.
+MeshEntry * __stdcall CShaderShadowList::MakeEntry(const MeshDescription * mesh) {
 	if (mesh != NULL) {
-		ShapeEntry * entry = NULL;
+		ShaderShadowEntry * entry = NULL;
 		for (UINT i = 0; i < this->count; i++) {
-			if (((ShapeEntry *)this->entries)[i].buffer == NULL) {
-				entry = &((ShapeEntry *)this->entries)[i];
+			if (((ShaderShadowEntry *)this->entries)[i].buffer == NULL) {
+				entry = &((ShaderShadowEntry *)this->entries)[i];
 				break;
 			}
 		}
@@ -191,7 +191,7 @@ MeshEntry * __stdcall CShapeList::MakeEntry(const MeshDescription * mesh) {
 						if (hr >= 0) {
 							const BYTE * source = mesh->vertices;
 							for (UINT i = 0; i < mesh->vertexCount; i++) {
-								CopyVertexLayout((const DWORD *)source, (DWORD *)data, mesh->flags);
+								CopyPositionAndNormal((const DWORD *)source, (DWORD *)data, mesh->flags);
 								data += 0x18;
 								source += mesh->stride;
 							}
@@ -223,7 +223,7 @@ MeshEntry * __stdcall CShapeList::MakeEntry(const MeshDescription * mesh) {
 // Address: 0x0015B210
 // Status: matching
 // Releases the entry's vertex buffer (until its count is zero).
-void __stdcall CShapeList::FreeEntry(MeshEntry * entry) {
+void __stdcall CShaderShadowList::FreeEntry(MeshEntry * entry) {
 	if (entry->buffer != NULL) {
 		while (entry->buffer->Release() != 0) {}
 		entry->buffer = NULL;
@@ -232,15 +232,15 @@ void __stdcall CShapeList::FreeEntry(MeshEntry * entry) {
 
 // Address: 0x0015B240
 // Status: matching
-void __stdcall CShapeList::DrawShadowVolume(MeshEntry * entry, float scale) {
+void __stdcall CShaderShadowList::DrawShadowVolume(MeshEntry * entry, float length) {
 	if (g_shadowVolumeShader->SelectShader() >= 0) {
 		g_shadowVolumeShader->SetShaderConstant(0, NULL, 1);
 		g_shadowVolumeShader->SetShaderConstant(4, NULL, 0x50);
-		g_shadowScaleConstant[1] = scale;
-		g_shadowVolumeShader->SetShaderConstant(5, g_shadowScaleConstant, 1);
-		ShapeEntry * e = (ShapeEntry *)entry;
+		g_shadowLengthConstant[1] = length;
+		g_shadowVolumeShader->SetShaderConstant(5, g_shadowLengthConstant, 1);
+		ShaderShadowEntry * e = (ShaderShadowEntry *)entry;
 		CVertexBuffer * buffer = e->buffer;
-		e->lastScale = scale;
+		e->lastLength = length;
 		if (e->primitiveKind & 1) {
 			buffer->SetStreamSource(0);
 			buffer->DrawBufferIndexedStrip();
@@ -254,18 +254,18 @@ void __stdcall CShapeList::DrawShadowVolume(MeshEntry * entry, float scale) {
 
 // Address: 0x0015B2E0
 // Status: matching
-// Draws the entry again with the scale of its last draw.
-void __stdcall CShapeList::RedrawShadowVolume(MeshEntry * entry) {
-	this->DrawShadowVolume(entry, ((ShapeEntry *)entry)->lastScale);
+// Draws the entry again with the length of its last draw.
+void __stdcall CShaderShadowList::RedrawShadowVolume(MeshEntry * entry) {
+	this->DrawShadowVolume(entry, ((ShaderShadowEntry *)entry)->lastLength);
 }
 
 
 // Address: 0x0015B300
 // Status: matching
 // Allocates `count` entries of 0x10 bytes and registers the object.
-HRESULT __stdcall AllocateEntries(CShapeList * self, UINT count, DWORD unused) {
+HRESULT __stdcall AllocateEntries(CShaderShadowList * self, UINT count, DWORD unused) {
 	if (count != 0) {
-		UINT size = count * sizeof(ShapeEntry);
+		UINT size = count * sizeof(ShaderShadowEntry);
 		BYTE * buffer = (BYTE *)VirtualAlloc(NULL, size, 0x3000, 4);
 		if (buffer != NULL) {
 			memset(buffer, 0, size);
@@ -282,10 +282,10 @@ HRESULT __stdcall AllocateEntries(CShapeList * self, UINT count, DWORD unused) {
 // Address: 0x0015B370
 // Status: matching
 // Lets the object clear every entry, frees them and unregisters the object.
-void __stdcall CShapeList::ReleaseEntries() {
+void __stdcall CShaderShadowList::ReleaseEntries() {
 	if (this->entries != NULL) {
 		for (UINT i = 0; i < this->count; i++) {
-			this->FreeEntry((MeshEntry *)&((ShapeEntry *)this->entries)[i]);
+			this->FreeEntry((MeshEntry *)&((ShaderShadowEntry *)this->entries)[i]);
 		}
 		VirtualFree(this->entries, 0, 0x8000);
 		this->entries = NULL;
@@ -297,13 +297,13 @@ void __stdcall CShapeList::ReleaseEntries() {
 // Address: 0x0015B3E0
 // Status: matching
 // Releases the vertex buffer and unregisters the object.
-void __stdcall CDrawBuffer::Destroy() {
+void __stdcall CLineBuffer::Destroy() {
 	this->ReleaseBuffer();
 	RemoveFromRegistry(this->stateStorage, this);
 }
 
 // Copies `rows` rows of 16 bytes from `source` (`stride` bytes apart) to `dest`, two at a time
-// (an odd count starts with one): this file's copy of the helper of CDrawBuffer, into which the
+// (an odd count starts with one): this file's copy of the helper of DrawObjects, into which the
 // linker folds it (0x00158DF0).
 static __declspec(naked) void CopyRows(void * dest, const void * source, UINT rows, int stride) {
 __asm {
@@ -336,7 +336,7 @@ pairs:
 // Address: 0x0015B400
 // Status: matching
 // Copies `rows` vectors from `source` to the vertex buffer.
-HRESULT __stdcall CVertexDrawBuffer::WriteVertices(const void * source, UINT rows, int stride) {
+HRESULT __stdcall CThinLineBuffer::WriteVertices(const void * source, UINT rows, int stride) {
 	void * data = NULL;
 	HRESULT res = this->buffer->LockVertices((BYTE * *)&data, 0);
 	if (res >= 0) {
@@ -349,8 +349,8 @@ HRESULT __stdcall CVertexDrawBuffer::WriteVertices(const void * source, UINT row
 
 // Address: 0x0015B460
 // Status: matching
-// Draws the first `vertexCount` vertices (all when -1) as a line list.
-void __stdcall CVertexDrawBuffer::DrawStrip(UINT vertexCount) {
+// Draws the first `vertexCount` vertices (all when -1) as a line strip.
+void __stdcall CThinLineBuffer::DrawStrip(UINT vertexCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
@@ -364,8 +364,8 @@ void __stdcall CVertexDrawBuffer::DrawStrip(UINT vertexCount) {
 
 // Address: 0x0015B4E0
 // Status: matching
-// Draws the first `vertexCount` vertices (all when -1) as a point list of half the count.
-void __stdcall CVertexDrawBuffer::DrawList(UINT vertexCount) {
+// Draws the first `vertexCount` vertices (all when -1) as a line list.
+void __stdcall CThinLineBuffer::DrawList(UINT vertexCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
@@ -381,7 +381,7 @@ void __stdcall CVertexDrawBuffer::DrawList(UINT vertexCount) {
 // Address: 0x0015B570
 // Status: matching
 // Appends a vector to the locked vertices.
-HRESULT __stdcall CVertexDrawBuffer::AppendVector(const DWORD * vector) {
+HRESULT __stdcall CThinLineBuffer::AppendVector(const DWORD * vector) {
 	DWORD * dest = this->locked;
 	dest[0] = vector[0];
 	dest[1] = vector[1];
@@ -394,8 +394,8 @@ HRESULT __stdcall CVertexDrawBuffer::AppendVector(const DWORD * vector) {
 
 // Address: 0x0015B5C0
 // Status: matching
-HRESULT __stdcall CVertexDrawBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidVertexDrawBuffer)) {
+HRESULT __stdcall CThinLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidThinLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -407,7 +407,7 @@ HRESULT __stdcall CVertexDrawBuffer::QueryInterface(const IID * riid, void * * p
 // Address: 0x0015B600
 // Status: matching
 // Makes the vertex buffer of the draw buffer for `count` vertices and registers the object.
-HRESULT __stdcall InitDrawBuffer(CDrawBuffer * self, UINT count, DWORD flags) {
+HRESULT __stdcall InitLineBuffer(CLineBuffer * self, UINT count, DWORD flags) {
 	HRESULT res = self->CreateVertexBuffer(count, flags);
 	if (res >= 0) {
 		AddToRegistry(self->stateStorage, self);
@@ -418,15 +418,15 @@ HRESULT __stdcall InitDrawBuffer(CDrawBuffer * self, UINT count, DWORD flags) {
 
 // Address: 0x0015B630
 // Status: matching
-// Sets the half width of the quads and the kind of the outline (1 or not).
-void __stdcall COutlineDrawBuffer::SetScale(float scale, DWORD outlineKind) {
-	this->scale = scale;
-	this->outlineKind = outlineKind;
+// Sets the width of the line and whether it is widened along y (1) or x.
+void __stdcall CWideLineBuffer::SetLineWidth(float lineWidth, DWORD widenVertically) {
+	this->lineWidth = lineWidth;
+	this->widenVertically = widenVertically;
 }
 
 // Address: 0x0015B650
 // Status: matching
-void __stdcall COutlineDrawBuffer::DrawStrip(UINT vertexCount) {
+void __stdcall CWideLineBuffer::DrawStrip(UINT vertexCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
@@ -441,7 +441,7 @@ void __stdcall COutlineDrawBuffer::DrawStrip(UINT vertexCount) {
 
 // Address: 0x0015B6E0
 // Status: matching
-void __stdcall COutlineDrawBuffer::DrawList(UINT vertexCount) {
+void __stdcall CWideLineBuffer::DrawList(UINT vertexCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
@@ -456,9 +456,9 @@ void __stdcall COutlineDrawBuffer::DrawList(UINT vertexCount) {
 
 // Address: 0x0015B770
 // Status: matching
-// Hand written SSE (asm, cdecl): writes the six corner pairs of one outline segment (centre
-// `source` -+ `scale` * 0.5, the vector table[selector & 1] in the middle).
-__declspec(naked) void WriteOutlineSegment(float * dest, const float * source, UINT selector, const float * table, float scale) {
+// Hand written SSE (asm, cdecl): writes the two vertices of one point widened along x
+// (`source` -+ `width` * 0.5), with the texture coordinates table[selector & 1].
+__declspec(naked) void WriteWidePointX(float * dest, const float * source, UINT selector, const float * table, float width) {
 __asm {
 	mov ecx, dword ptr [esp + 0xc]
 	mov eax, dword ptr [esp + 0x10]
@@ -468,7 +468,7 @@ __asm {
 	mov edx, dword ptr [esp + 4]
 	mov ecx, dword ptr [esp + 8]
 	movss xmm7, dword ptr [esp + 0x14]
-	mulss xmm7, g_halfWriteOutlineSegment
+	mulss xmm7, g_halfWriteWidePointX
 	movaps xmm0, xmmword ptr [ecx]
 	movaps xmm1, xmm0
 	subps xmm0, xmm7
@@ -486,7 +486,7 @@ __asm {
 
 // Address: 0x0015B7C0
 // Status: matching
-__declspec(naked) void WriteOutlineSegmentSwapped(float * dest, const float * source, UINT selector, const float * table, float scale) {
+__declspec(naked) void WriteWidePointY(float * dest, const float * source, UINT selector, const float * table, float width) {
 __asm {
 	mov ecx, dword ptr [esp + 0xc]
 	mov eax, dword ptr [esp + 0x10]
@@ -496,7 +496,7 @@ __asm {
 	mov edx, dword ptr [esp + 4]
 	mov ecx, dword ptr [esp + 8]
 	movss xmm7, dword ptr [esp + 0x14]
-	mulss xmm7, g_halfWriteOutlineSegmentSwapped
+	mulss xmm7, g_halfWriteWidePointY
 	shufps xmm7, xmm7, 0xe1
 	movaps xmm0, xmmword ptr [ecx]
 	movaps xmm1, xmm0
@@ -514,16 +514,16 @@ __asm {
 
 // Address: 0x0015B810
 // Status: matching
-// Like WriteOutlineSegment with table[0], which it then advances by table[1] (xmm6 is not set by
+// Like WriteWidePointX with table[0], which it then advances by table[1] (xmm6 is not set by
 // the original: the add into it is dead).
-__declspec(naked) void WriteOutlineSegmentAdvance(float * dest, const float * source, UINT selector, const float * table, float scale) {
+__declspec(naked) void WriteWidePointAdvanceX(float * dest, const float * source, UINT selector, const float * table, float width) {
 __asm {
 	mov eax, dword ptr [esp + 0x10]
 	mov edx, dword ptr [esp + 4]
 	mov ecx, dword ptr [esp + 8]
 	movaps xmm5, xmmword ptr [eax]
 	movss xmm7, dword ptr [esp + 0x14]
-	mulss xmm7, g_halfWriteOutlineSegmentAdvance
+	mulss xmm7, g_halfWriteWidePointAdvanceX
 	movaps xmm0, xmmword ptr [ecx]
 	addps xmm6, xmm5
 	movaps xmm1, xmm0
@@ -544,14 +544,14 @@ __asm {
 
 // Address: 0x0015B860
 // Status: matching
-__declspec(naked) void WriteOutlineSegmentAdvanceSwapped(float * dest, const float * source, UINT selector, const float * table, float scale) {
+__declspec(naked) void WriteWidePointAdvanceY(float * dest, const float * source, UINT selector, const float * table, float width) {
 __asm {
 	mov eax, dword ptr [esp + 0x10]
 	mov edx, dword ptr [esp + 4]
 	mov ecx, dword ptr [esp + 8]
 	movaps xmm5, xmmword ptr [eax]
 	movss xmm7, dword ptr [esp + 0x14]
-	mulss xmm7, g_halfWriteOutlineSegmentAdvanceSwapped
+	mulss xmm7, g_halfWriteWidePointAdvanceY
 	shufps xmm7, xmm7, 0xe1
 	movaps xmm0, xmmword ptr [ecx]
 	movaps xmm1, xmm0
@@ -572,19 +572,19 @@ __asm {
 
 // Address: 0x0015B8B0
 // Status: matching
-// Appends one outline segment (0x30 bytes) built from `vector` to the locked vertices.
-HRESULT __stdcall COutlineDrawBuffer::AppendVector(const DWORD * vector) {
+// Appends the two vertices (0x30 bytes) of the widened point `vector` to the locked vertices.
+HRESULT __stdcall CWideLineBuffer::AppendVector(const DWORD * vector) {
 	if (this->advanceTexCoords == 0) {
-		if (this->outlineKind == 1) {
-			WriteOutlineSegmentSwapped((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->current, this->scale);
+		if (this->widenVertically == 1) {
+			WriteWidePointY((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->texCoords, this->lineWidth);
 		} else {
-			WriteOutlineSegment((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->current, this->scale);
+			WriteWidePointX((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->texCoords, this->lineWidth);
 		}
 	} else {
-		if (this->outlineKind == 1) {
-			WriteOutlineSegmentAdvanceSwapped((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->current, this->scale);
+		if (this->widenVertically == 1) {
+			WriteWidePointAdvanceY((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->texCoords, this->lineWidth);
 		} else {
-			WriteOutlineSegmentAdvance((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->current, this->scale);
+			WriteWidePointAdvanceX((float *)this->locked, (const float *)vector, this->appendCount, (const float *)this->texCoords, this->lineWidth);
 		}
 	}
 	this->appendCount++;
@@ -594,8 +594,8 @@ HRESULT __stdcall COutlineDrawBuffer::AppendVector(const DWORD * vector) {
 
 // Address: 0x0015B9A0
 // Status: matching
-HRESULT __stdcall COutlineDrawBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidOutlineDrawBuffer)) {
+HRESULT __stdcall CWideLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidWideLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -606,7 +606,7 @@ HRESULT __stdcall COutlineDrawBuffer::QueryInterface(const IID * riid, void * * 
 
 // Address: 0x0015B9E0
 // Status: matching
-__declspec(naked) void WriteOutlineSegments(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWidePointsX(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -616,7 +616,7 @@ __asm {
 	mov edx, dword ptr [esp + 0x18]
 	mov eax, dword ptr [esp + 0x1c]
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineSegments
+	mulss xmm7, g_halfWriteWidePointsX
 	movaps xmm5, xmmword ptr [eax]
 	movaps xmm6, xmmword ptr [eax + 0x10]
 L15BA0B:
@@ -658,7 +658,7 @@ L15BA61:
 
 // Address: 0x0015BA70
 // Status: matching
-__declspec(naked) void WriteOutlineSegmentsSwapped(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWidePointsY(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -668,7 +668,7 @@ __asm {
 	mov edx, dword ptr [esp + 0x18]
 	mov eax, dword ptr [esp + 0x1c]
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineSegmentsSwapped
+	mulss xmm7, g_halfWriteWidePointsY
 	shufps xmm7, xmm7, 0xe1
 	movaps xmm5, xmmword ptr [eax]
 	movaps xmm6, xmmword ptr [eax + 0x10]
@@ -711,7 +711,7 @@ L15BAF5:
 
 // Address: 0x0015BB00
 // Status: matching
-__declspec(naked) void WriteOutlineSegmentsAdvance(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWidePointsAdvanceX(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -721,7 +721,7 @@ __asm {
 	mov edx, dword ptr [esp + 0x18]
 	mov eax, dword ptr [esp + 0x1c]
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineSegmentsAdvance
+	mulss xmm7, g_halfWriteWidePointsAdvanceX
 	movaps xmm5, xmmword ptr [eax]
 	movaps xmm6, xmmword ptr [eax + 0x10]
 L15BB2B:
@@ -765,7 +765,7 @@ L15BB87:
 
 // Address: 0x0015BB90
 // Status: matching
-__declspec(naked) void WriteOutlineSegmentsAdvanceSwapped(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWidePointsAdvanceY(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -775,7 +775,7 @@ __asm {
 	mov edx, dword ptr [esp + 0x18]
 	mov eax, dword ptr [esp + 0x1c]
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineSegmentsAdvanceSwapped
+	mulss xmm7, g_halfWriteWidePointsAdvanceY
 	shufps xmm7, xmm7, 0xe1
 	movaps xmm5, xmmword ptr [eax]
 	movaps xmm6, xmmword ptr [eax + 0x10]
@@ -820,22 +820,22 @@ L15BC1B:
 
 // Address: 0x0015BC20
 // Status: matching
-// Builds the outline segments of `rows` vectors in the vertex buffer.
-HRESULT __stdcall COutlineDrawBuffer::WriteVertices(const void * source, UINT rows, int stride) {
+// Builds the wide line through `rows` points in the vertex buffer.
+HRESULT __stdcall CWideLineBuffer::WriteVertices(const void * source, UINT rows, int stride) {
 	BYTE * data = NULL;
 	HRESULT res = this->buffer->LockVertices(&data, 0);
 	if (res >= 0) {
 		if (this->advanceTexCoords == 0) {
-			if (this->outlineKind == 1) {
-				WriteOutlineSegmentsSwapped((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+			if (this->widenVertically == 1) {
+				WriteWidePointsY((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 			} else {
-				WriteOutlineSegments((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+				WriteWidePointsX((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 			}
 		} else {
-			if (this->outlineKind == 1) {
-				WriteOutlineSegmentsAdvanceSwapped((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+			if (this->widenVertically == 1) {
+				WriteWidePointsAdvanceY((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 			} else {
-				WriteOutlineSegmentsAdvance((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+				WriteWidePointsAdvanceX((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 			}
 		}
 		this->buffer->UnlockVertices();
@@ -846,38 +846,38 @@ HRESULT __stdcall COutlineDrawBuffer::WriteVertices(const void * source, UINT ro
 
 // Address: 0x0015BCD0
 // Status: matching
-void __stdcall CQuadDrawBuffer::DrawStrip(UINT quadCount) {
+void __stdcall CWideSegmentBuffer::DrawStrip(UINT pointCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
 	this->buffer->SetStreamSource(0);
 	this->buffer->SelectVertexShader();
-	if (quadCount == -1) {
-		quadCount = this->count;
+	if (pointCount == -1) {
+		pointCount = this->count;
 	}
-	this->buffer->DrawTriangleStrip(quadCount * 4 - 6);
+	this->buffer->DrawTriangleStrip(pointCount * 4 - 6);
 	g_drawGraphics->SetCullMode(1);
 }
 
 // Address: 0x0015BD60
 // Status: matching
-void __stdcall CQuadDrawBuffer::DrawList(UINT quadCount) {
+void __stdcall CWideSegmentBuffer::DrawList(UINT pointCount) {
 	g_drawGraphics->SetCullMode(0);
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setWorldTransform(0, (D3DMATRIX *)-1);
 	this->buffer->SetStreamSource(0);
 	this->buffer->SelectVertexShader();
-	if (quadCount == -1) {
-		quadCount = this->count;
+	if (pointCount == -1) {
+		pointCount = this->count;
 	}
-	this->buffer->DrawIndexedTriangleList(quadCount * 2 - 2, 0);
+	this->buffer->DrawIndexedTriangleList(pointCount * 2 - 2, 0);
 	g_drawGraphics->SetCullMode(1);
 }
 
 // Address: 0x0015BDF0
 // Status: matching
-HRESULT __stdcall CQuadDrawBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidQuadDrawBuffer)) {
+HRESULT __stdcall CWideSegmentBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidWideSegmentBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -888,7 +888,7 @@ HRESULT __stdcall CQuadDrawBuffer::QueryInterface(const IID * riid, void * * ppv
 
 // Address: 0x0015BE30
 // Status: matching
-__declspec(naked) void WriteOutlineEdges(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWideSegments(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -899,12 +899,12 @@ __asm {
 	mov eax, dword ptr [esp + 0x1c]
 	dec ecx
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineEdges
+	mulss xmm7, g_halfWriteWideSegments
 	movaps xmm6, xmm7
 	shufps xmm6, xmm6, 0xe1
 	movaps xmm4, xmmword ptr [eax]
 	movaps xmm5, xmmword ptr [eax + 0x10]
-	movss xmm3, g_absMaskWriteOutlineEdges
+	movss xmm3, g_absMaskWriteWideSegments
 L15BE6B:
 	movss xmm0, dword ptr [esi + edx]
 	movss xmm1, dword ptr [esi + edx + 4]
@@ -970,7 +970,7 @@ L15BF1C:
 
 // Address: 0x0015BF30
 // Status: matching
-__declspec(naked) void WriteOutlineEdgesAdvance(float * dest, const float * source, UINT count, int stride, const float * table, float scale) {
+__declspec(naked) void WriteWideSegmentsAdvance(float * dest, const float * source, UINT count, int stride, const float * table, float width) {
 __asm {
 	push esi
 	push edi
@@ -981,12 +981,12 @@ __asm {
 	mov eax, dword ptr [esp + 0x1c]
 	dec ecx
 	movss xmm7, dword ptr [esp + 0x20]
-	mulss xmm7, g_halfWriteOutlineEdgesAdvance
+	mulss xmm7, g_halfWriteWideSegmentsAdvance
 	movaps xmm6, xmm7
 	shufps xmm6, xmm6, 0xe1
 	movaps xmm4, xmmword ptr [eax]
 	movaps xmm5, xmmword ptr [eax + 0x10]
-	movss xmm3, g_absMaskWriteOutlineEdgesAdvance
+	movss xmm3, g_absMaskWriteWideSegmentsAdvance
 L15BF6B:
 	movss xmm0, dword ptr [esi + edx]
 	movss xmm1, dword ptr [esi + edx + 4]
@@ -1056,15 +1056,15 @@ L15C028:
 
 // Address: 0x0015C040
 // Status: matching
-// Builds the outline segments of `rows` vectors in the vertex buffer.
-HRESULT __stdcall CQuadDrawBuffer::WriteVertices(const void * source, UINT rows, int stride) {
+// Builds the wide segments between `rows` points in the vertex buffer.
+HRESULT __stdcall CWideSegmentBuffer::WriteVertices(const void * source, UINT rows, int stride) {
 	BYTE * data = NULL;
 	HRESULT res = this->buffer->LockVertices(&data, 0);
 	if (res >= 0) {
 		if (this->advanceTexCoords == 0) {
-			WriteOutlineEdges((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+			WriteWideSegments((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 		} else {
-			WriteOutlineEdgesAdvance((float *)data, (const float *)source, rows, stride, (const float *)this->current, this->scale);
+			WriteWideSegmentsAdvance((float *)data, (const float *)source, rows, stride, (const float *)this->texCoords, this->lineWidth);
 		}
 		this->buffer->UnlockVertices();
 		res = 0;
@@ -1075,7 +1075,7 @@ HRESULT __stdcall CQuadDrawBuffer::WriteVertices(const void * source, UINT rows,
 // Address: 0x0015C0C0
 // Status: matching
 // Draws the first `vectorCount` vectors (all when -1) as a point list.
-void __stdcall CPointVectorBuffer::DrawPoints(UINT vectorCount) {
+void __stdcall CPlainPointBuffer::DrawPoints(UINT vectorCount) {
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setTransform(6, (D3DMATRIX *)-1);
 	if (vectorCount == -1) {
@@ -1088,8 +1088,8 @@ void __stdcall CPointVectorBuffer::DrawPoints(UINT vectorCount) {
 
 // Address: 0x0015C120
 // Status: matching
-HRESULT __stdcall CPointVectorBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidPointVectorBuffer)) {
+HRESULT __stdcall CPlainPointBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidPlainPointBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1101,7 +1101,7 @@ HRESULT __stdcall CPointVectorBuffer::QueryInterface(const IID * riid, void * * 
 // Address: 0x0015C160
 // Status: matching
 // Makes the vertex buffer of the vector buffer for `count` vectors and registers the object.
-HRESULT __stdcall InitVectorBuffer(CVectorBuffer * self, UINT count, DWORD flags) {
+HRESULT __stdcall InitPointBuffer(CPointBuffer * self, UINT count, DWORD flags) {
 	HRESULT res = self->CreateVectors(count, flags);
 	if (res >= 0) {
 		AddToRegistry(&self->buffer, self);
@@ -1113,7 +1113,7 @@ HRESULT __stdcall InitVectorBuffer(CVectorBuffer * self, UINT count, DWORD flags
 // Address: 0x0015C190
 // Status: matching
 // Releases the vertex buffer (until its count is zero) and unregisters the object.
-void __stdcall CVectorBuffer::Destroy() {
+void __stdcall CPointBuffer::Destroy() {
 	if (this->buffer != NULL) {
 		while (this->buffer->Release() != 0) {}
 		this->buffer = NULL;
@@ -1124,26 +1124,26 @@ void __stdcall CVectorBuffer::Destroy() {
 
 // Address: 0x0015C1C0
 // Status: matching
-// Draws the first `vectorCount` vectors (all when -1) as a point list, with the point size of
-// `scale` set around the call.
-void __stdcall CPointSpriteVectorBuffer::DrawPoints(UINT vectorCount) {
+// Draws the first `vectorCount` vectors (all when -1) as a point list, with the point size set
+// around the call.
+void __stdcall CPointSpriteBuffer::DrawPoints(UINT vectorCount) {
 	g_drawGraphics->setLighting(0);
 	g_drawGraphics->setTransform(6, (D3DMATRIX *)-1);
 	if (vectorCount == -1) {
 		vectorCount = this->count;
 	}
-	if (g_drawGraphics->EnablePointSprites(this->scale) >= 0) {
+	if (g_drawGraphics->EnablePointSprites(this->pointSize) >= 0) {
 		this->buffer->SelectVertexShader();
 		this->buffer->SetStreamSource(0);
 		this->buffer->DrawPointList(vectorCount);
-		g_drawGraphics->ResetStage3();
+		g_drawGraphics->DisablePointSprites();
 	}
 }
 
 // Address: 0x0015C240
 // Status: matching
-HRESULT __stdcall CPointSpriteVectorBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &g_iidPointSpriteVectorBuffer)) {
+HRESULT __stdcall CPointSpriteBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+	if (SameIID(riid, &g_iidPointSpriteBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -2173,11 +2173,11 @@ static inline int TexCoordSize(DWORD flags, int set) {
 // dec/je chain); a sparse switch over the count and if tests in the helper gave a compare tree and setne
 // and moved every register. `destKind` inside the loop gives the original's hoisting after the zero-trip
 // test and the reload at the loop head, and the copy of `destBuffer` the shrink-wrapped pushes.
-// Adds `t` times the second position (at +3, +4 or +5 floats, by the mesh's position kind) to the
+// Adds `width` times the normal (at +3, +4 or +5 floats, by the mesh's position kind) to the
 // position of every vertex of a mesh and writes the vertices in the layout `destFlags` (positions of 3,
 // 4 or 5 floats, a diffuse colour word that is `color` for all). The mesh's own normal and colours are
 // skipped, not copied: the vertices only carry positions and the colour.
-HRESULT __stdcall WriteBlendedVertices(CBufferEntryList * self, float * destBuffer, DWORD destFlags, const MeshDescription * mesh, DWORD color, float t) {
+HRESULT __stdcall WriteOutlineVertices(CBufferEntryList * self, float * destBuffer, DWORD destFlags, const MeshDescription * mesh, DWORD color, float width) {
 	UINT i;
 	const float * source = (const float *)mesh->vertices;
 	float * dest = destBuffer;
@@ -2186,33 +2186,33 @@ HRESULT __stdcall WriteBlendedVertices(CBufferEntryList * self, float * destBuff
 		DWORD destKind = destFlags & 0xE;
 		if (destKind == 2) {
 			if (kind == 2) {
-				dest[0] = t * source[3] + source[0];
-				dest[1] = t * source[4] + source[1];
-				dest[2] = t * source[5] + source[2];
+				dest[0] = width * source[3] + source[0];
+				dest[1] = width * source[4] + source[1];
+				dest[2] = width * source[5] + source[2];
 				source += 3;
 			} else if (kind == 6) {
-				dest[0] = t * source[4] + source[0];
-				dest[1] = t * source[5] + source[1];
-				dest[2] = t * source[6] + source[2];
+				dest[0] = width * source[4] + source[0];
+				dest[1] = width * source[5] + source[1];
+				dest[2] = width * source[6] + source[2];
 				source += 4;
 			} else {
-				dest[0] = t * source[5] + source[0];
-				dest[1] = t * source[6] + source[1];
-				dest[2] = t * source[7] + source[2];
+				dest[0] = width * source[5] + source[0];
+				dest[1] = width * source[6] + source[1];
+				dest[2] = width * source[7] + source[2];
 				source += 5;
 			}
 			dest += 3;
 		} else if (destKind == 6) {
 			if (kind == 2) {
-				dest[0] = t * source[3] + source[0];
-				dest[1] = t * source[4] + source[1];
-				dest[2] = t * source[5] + source[2];
+				dest[0] = width * source[3] + source[0];
+				dest[1] = width * source[4] + source[1];
+				dest[2] = width * source[5] + source[2];
 				dest[3] = 0.0f;
 				source += 3;
 			} else if (kind == 6) {
-				dest[0] = t * source[4] + source[0];
-				dest[1] = t * source[5] + source[1];
-				dest[2] = t * source[6] + source[2];
+				dest[0] = width * source[4] + source[0];
+				dest[1] = width * source[5] + source[1];
+				dest[2] = width * source[6] + source[2];
 				if (mesh->flags & 0x1000) {
 					if (destFlags & 0x1000) {
 						dest[3] = source[3];
@@ -2228,9 +2228,9 @@ HRESULT __stdcall WriteBlendedVertices(CBufferEntryList * self, float * destBuff
 				}
 				source += 4;
 			} else {
-				dest[0] = t * source[5] + source[0];
-				dest[1] = t * source[6] + source[1];
-				dest[2] = t * source[7] + source[2];
+				dest[0] = width * source[5] + source[0];
+				dest[1] = width * source[6] + source[1];
+				dest[2] = width * source[7] + source[2];
 				if (mesh->flags & 0x1000) {
 					if (destFlags & 0x1000) {
 						dest[3] = source[4];
@@ -2249,16 +2249,16 @@ HRESULT __stdcall WriteBlendedVertices(CBufferEntryList * self, float * destBuff
 			dest += 4;
 		} else {
 			if (kind == 2) {
-				dest[0] = t * source[3] + source[0];
-				dest[1] = t * source[4] + source[1];
-				dest[2] = t * source[5] + source[2];
+				dest[0] = width * source[3] + source[0];
+				dest[1] = width * source[4] + source[1];
+				dest[2] = width * source[5] + source[2];
 				dest[3] = 0.0f;
 				dest[4] = 0.0f;
 				source += 3;
 			} else if (kind == 6) {
-				dest[0] = t * source[4] + source[0];
-				dest[1] = t * source[5] + source[1];
-				dest[2] = t * source[6] + source[2];
+				dest[0] = width * source[4] + source[0];
+				dest[1] = width * source[5] + source[1];
+				dest[2] = width * source[6] + source[2];
 				if (mesh->flags & 0x1000) {
 					if (destFlags & 0x1000) {
 						dest[3] = 0.0f;
@@ -2278,9 +2278,9 @@ HRESULT __stdcall WriteBlendedVertices(CBufferEntryList * self, float * destBuff
 				}
 				source += 4;
 			} else {
-				dest[0] = t * source[5] + source[0];
-				dest[1] = t * source[6] + source[1];
-				dest[2] = t * source[7] + source[2];
+				dest[0] = width * source[5] + source[0];
+				dest[1] = width * source[6] + source[1];
+				dest[2] = width * source[7] + source[2];
 				dest[3] = source[3];
 				dest[4] = source[4];
 				source += 5;
@@ -2341,10 +2341,10 @@ HRESULT CBufferEntryList::MakeMeshBuffer(const MeshDescription * mesh, DWORD for
 // As in MakeEntryFromMesh: the free entry comes from the inline freeEntry and the index lock reuses `data` without
 // clearing it. The entry keeps `wide` (bit 8 of `flags`) at +0x14, like MakeEntryFromMesh does.
 // Makes a list entry from a mesh: finds a free entry, makes the vertex buffer and fills it with the vertices
-// moved by `weight` times their second position (WriteBlendedVertices, `color` is the diffuse colour written),
+// moved by `width` along their normals (WriteOutlineVertices, `color` is the diffuse colour written),
 // copies the indices, and, when `flags` ask for a system memory copy (bits 1-3), keeps a read-only copy in
 // the layout those bits select (bit 2 adds two words per vertex, bit 3 one).
-BufferEntry * __stdcall CBufferEntryList::MakeColouredEntry(DWORD color, float weight, const MeshDescription * mesh, DWORD flags) {
+BufferEntry * __stdcall CBufferEntryList::MakeOutlineEntry(DWORD color, float width, const MeshDescription * mesh, DWORD flags) {
 	if (mesh != NULL) {
 		DWORD layout = mesh->flags;
 		if (IsLayoutSupported(layout) >= 0) {
@@ -2376,7 +2376,7 @@ BufferEntry * __stdcall CBufferEntryList::MakeColouredEntry(DWORD color, float w
 					HRESULT res = buffer->LockVertices(&data, 0);
 					if (res >= 0) {
 						if (mesh->vertices != NULL) {
-							res = WriteBlendedVertices(this, (float *)data, format, mesh, color, weight);
+							res = WriteOutlineVertices(this, (float *)data, format, mesh, color, width);
 						}
 						buffer->UnlockVertices();
 						if (res >= 0 && mesh->indexCount != 0) {
@@ -2406,7 +2406,7 @@ BufferEntry * __stdcall CBufferEntryList::MakeColouredEntry(DWORD color, float w
 								goto release;
 							}
 							if (mesh->vertices != NULL) {
-								WriteBlendedVertices(this, (float *)memory, format, mesh, 0, weight);
+								WriteOutlineVertices(this, (float *)memory, format, mesh, 0, width);
 							}
 							ChangeProtection(memory, mesh->vertexCount * vertexSize, 2);
 						}
@@ -2921,7 +2921,7 @@ HRESULT __stdcall ConvertMeshVertices(CBufferEntryList * self, DWORD * destBuffe
 	return 0x80004001;
 }
 
-// A vector with the padding word the compiler leaves between the vectors of WriteSmoothNormals.
+// A vector with the padding word the compiler leaves between the vectors of WriteTangents.
 
 
 // Address: 0x0015E8D0
@@ -2929,9 +2929,9 @@ HRESULT __stdcall ConvertMeshVertices(CBufferEntryList * self, DWORD * destBuffe
 // The free entry comes from the inline freeEntry (its NULL return keeps the `test esi, esi` after the search),
 // and the index lock reuses `data` without clearing it again (the original's frame has no slot for a separate
 // index pointer and stores no NULL before the second lock).
-// Makes a list entry from a mesh as MakeColouredEntry does, in the vertex layout `layout` (converted from the
+// Makes a list entry from a mesh as MakeOutlineEntry does, in the vertex layout `layout` (converted from the
 // mesh's layout with ConvertMeshVertices unless they are equal; bits 2-3 of `flags` force the plain layout 0x42 with
-// a vertex colour), with the vertex directions of WriteSmoothNormals when bit 9 of `flags` is set, and a read-only
+// a vertex colour), with the vertex directions of WriteTangents when bit 9 of `flags` is set, and a read-only
 // system memory copy of the vertices when bits 1-3 are set (the stride of the buffer plus eight or four
 // bytes). Bit 8 of `flags` makes the buffer wide (stored in the entry).
 BufferEntry * __stdcall CBufferEntryList::MakeEntryFromMesh(DWORD layout, const MeshDescription * mesh, DWORD flags) {
@@ -2961,7 +2961,7 @@ BufferEntry * __stdcall CBufferEntryList::MakeEntryFromMesh(DWORD layout, const 
 					}
 					buffer->UnlockVertices();
 					if (flags & 0x200) {
-						res = WriteSmoothNormals(this, buffer, layout, mesh);
+						res = WriteTangents(this, buffer, layout, mesh);
 					}
 					if (res >= 0 && mesh->indexCount != 0) {
 						res = buffer->GetIndexData((WORD * *)&data, 0);
@@ -3013,46 +3013,46 @@ release:
 }
 
 // Address: 0x001E1768
-const float g_halfWriteOutlineSegment = 0.5f;
+const float g_halfWriteWidePointX = 0.5f;
 
 // Address: 0x001E176C
-const float g_halfWriteOutlineSegmentSwapped = 0.5f;
+const float g_halfWriteWidePointY = 0.5f;
 
 // Address: 0x001E1770
-const float g_halfWriteOutlineSegmentAdvance = 0.5f;
+const float g_halfWriteWidePointAdvanceX = 0.5f;
 
 // Address: 0x001E1774
-const float g_halfWriteOutlineSegmentAdvanceSwapped = 0.5f;
+const float g_halfWriteWidePointAdvanceY = 0.5f;
 
 // Address: 0x001E1778
-const float g_halfWriteOutlineSegments = 0.5f;
+const float g_halfWriteWidePointsX = 0.5f;
 
 // Address: 0x001E177C
-const float g_halfWriteOutlineSegmentsSwapped = 0.5f;
+const float g_halfWriteWidePointsY = 0.5f;
 
 // Address: 0x001E1780
-const float g_halfWriteOutlineSegmentsAdvance = 0.5f;
+const float g_halfWriteWidePointsAdvanceX = 0.5f;
 
 // Address: 0x001E1784
-const float g_halfWriteOutlineSegmentsAdvanceSwapped = 0.5f;
+const float g_halfWriteWidePointsAdvanceY = 0.5f;
 
 // Address: 0x001E1788
-const DWORD g_absMaskWriteOutlineEdges = 0x7fffffff;
+const DWORD g_absMaskWriteWideSegments = 0x7fffffff;
 
 // Address: 0x001E178C
-const float g_halfWriteOutlineEdges = 0.5f;
+const float g_halfWriteWideSegments = 0.5f;
 
 // Address: 0x001E1790
-const DWORD g_absMaskWriteOutlineEdgesAdvance = 0x7fffffff;
+const DWORD g_absMaskWriteWideSegmentsAdvance = 0x7fffffff;
 
 // Address: 0x001E1794
-const float g_halfWriteOutlineEdgesAdvance = 0.5f;
+const float g_halfWriteWideSegmentsAdvance = 0.5f;
 
 // Address: 0x0022E9C0
 float g_textureTransform[16] = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f };
 
 // Address: 0x0022EA00
-float g_shadowScaleConstant[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
+float g_shadowLengthConstant[4] = { 0.0f, 1.0f, 0.0f, 0.0f };
 
 // Address: 0x002650F0
 UINT g_textureTransformKinds[8] = { 0 };

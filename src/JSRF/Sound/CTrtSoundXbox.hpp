@@ -36,7 +36,7 @@ struct CTrtSoundXbox : CActBase {
 	UINT              unused_0x44;
 	UINT              effectsLocReverb;                // 0
 	UINT              effectsLocCrosstalk;                // 1
-	IUnknown *        voices[400];             // 0x50, by bank id
+	IUnknown *        managers[400];           // 0x50, by bank id
 	BYTE              pad_0x690[0x69C - 0x690];
 	UINT              execCount;               // 0x69C
 	DSCAPS            caps;     // 0x6A0, what the sound system reports (slot 8)
@@ -79,8 +79,8 @@ struct CTrtSoundXbox : CActBase {
 	void UpdateDevice();
 	BOOL ReleaseWavInfo(UINT id, int copy);
 	void SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int bank);
-	BOOL StartPosition3D(int handle, D3DVECTOR * position);
-	void DescribeBank(int bank);
+	BOOL PlaceSound(int handle, D3DVECTOR * position);
+	void CreateBankSounds(int bank);
 	UINT StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * position, int bank);
 	int  PlaySound(UINT id, UINT soundID, D3DVECTOR * position);
 	UINT AddWavInfo(UINT id, void * fileBuf);

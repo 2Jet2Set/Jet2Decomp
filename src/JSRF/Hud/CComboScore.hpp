@@ -1,4 +1,4 @@
-/* The counter of collected souls shown beside a window of the mission manager (vtable 0x001D1CB0,
+/* The trick score, the multiplier and the combo score shown in a player's window (vtable 0x001D1CB0,
 ComboScore): three groups of digit sprites and a label. */
 #ifndef CCOMBOSCORE_HPP
 #define CCOMBOSCORE_HPP

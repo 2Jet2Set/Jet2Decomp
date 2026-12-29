@@ -12,13 +12,13 @@ and by offset otherwise.
 #define FILEMANAGER_HPP
 
 #include "../Event/Action.hpp"
-#include "../Hud/Timer.hpp" // Progress, RelocateCameraMotion, RelocateModels, RelocateEntries
+#include "../Hud/Timer.hpp" // CModel, RelocateCameraMotion, RelocateModel, RelocateMotion
 #include "CCacheBuilder.hpp" // SCacheTable
 #include "../Core/CBatchBuffer.hpp" // CBatchBuffer, BatchDrawRecord (after CLensFlare.hpp, see the note there)
 #include <xtl.h>
 #include "Language.hpp"
 #include "Files.hpp"
-#include "../Mission/CGizaProgress.hpp"
+#include "../Mission/CGizaModel.hpp"
 #include "../Mission/CMission.hpp" // MissionBin
 
 // File sections ///////////////////////////////////////////////////////////////
@@ -92,14 +92,14 @@ struct MiscFiles {
 	DWORD        textureKeysFirst[3]; // 0x04, texture keys
 	DWORD        textures[10];  // 0x10, texture keys
 	UINT         textureCount;  // 0x38
-	void *       sectionCopies[18]; // 0x3C, copies of the contents of the third section
-	Progress *   models[18];    // 0x84
-	void *       section5Copy;  // 0xCC, copy of the fifth section
-	CGizaProgress * section5Models[1];       // 0xD0
-	void *       section7Copy;   // 0xD4, copy of the seventh section
-	CShadowProgress * section7Skins[1]; // 0xD8
-	void *       entrySections[9]; // 0xDC, relocated by RelocateEntries
-	void *       cameraSections[5]; // 0x100, relocated by RelocateCameraMotion
+	void *       partTextures[18];  // 0x3C, the third section, by model
+	CModel *   models[18];      // 0x84
+	void *       gizaPartTextures; // 0xCC, the fifth section
+	CGizaModel * gizaModels[1];              // 0xD0
+	void *       shadowPartTextures; // 0xD4, the seventh section
+	CShadowModel * shadowModels[1];     // 0xD8
+	void *       motions[9];       // 0xDC, relocated by RelocateMotion
+	void *       cameraMotions[5];  // 0x100, relocated by RelocateCameraMotion
 };
 
 // FileManager /////////////////////////////////////////////////////////////////
@@ -107,21 +107,21 @@ struct MiscFiles {
 // A People record (0x30 bytes, the table at FileManager + 0x708): the models and
 // the other tables of one people file (D:\Media\People\<name>.dat and .bin)
 struct PeopleRecord {
-	Progress **   models;        // 0x00, the .dat sections, one Progress each
+	CModel **   models;          // 0x00, the .dat sections, one CModel each
 	UINT          modelCount;    // 0x04
-	UINT **       modelData;     // 0x08, from the first section of the .bin, the +0x60 of each model
-	UINT          modelDataCount; // 0x0C
+	UINT **       partTextures;  // 0x08, from the first section of the .bin, the +0x60 of each model
+	UINT          partTexturesCount; // 0x0C
 	DWORD *       textureKeys;   // 0x10, keys of the textures, -1 for none
 	UINT          textureCount;  // 0x14
 	void **       animations;    // 0x18, second section of the .bin, relocated
 	UINT          animationCount; // 0x1C
-	void **       collisions;      // 0x20, third section of the .bin, relocated
+	void **       collisions;      // 0x20, third section of the .bin: collision trees of an enemy, motions of the people
 	UINT          collisionCount;   // 0x24
 	void *        file;          // 0x28, the .bin
 	BOOL          present;       // 0x2C
 };
 
-// OVERLAPPED of the read of one file
+
 
 struct FileManager;
 struct LoadedCharacter;
@@ -143,7 +143,7 @@ struct GarageRecord;
 struct LoadedCharacter;
 struct LoadedSharedAnims;
 struct MapRecord;
-struct Progress;
+struct CModel;
 struct SprNormFiles;
 struct StageObjFile;
 struct StagePtrs;
@@ -167,7 +167,7 @@ struct EnemyReader {
 	UINT   enemyId;       // 0x6F8
 	UINT   state;         // 0x6FC, the read state (readEnemy); starts at 2 when g_EnemySoundFileMap has no sound effects for it, else 0
 	void * file;          // 0x700, the file being read
-	UINT * modelFlags;    // 0x704, the flags of each model (ReadEnemyModels)
+	UINT * modelFlags;    // 0x704, the flags of each model (ParseEnemyDat)
 };
 
 struct EventState {
@@ -182,11 +182,11 @@ struct EventReader {
 	BOOL       reading;             // 0xC08, set when an event is started, cleared when it is read
 };
 
-// FileManager + 0x1598: the six font textures of the default Mark files
-// (D:\Media\Mark\... named by g_fontFileNames) and the read of them
+// FileManager + 0x1598: the six font textures of the game (g_fontFileNames)
+// and the read of them
 struct FontReader {
 	DWORD  textures[6];     // 0x1598, texture handles
-	UINT   state;           // 0x15B0, read state of readMarkFontOrDefault
+	UINT   state;           // 0x15B0, read state of readFont
 	UINT   index;           // 0x15B4, the file being read
 	void * file;            // 0x15B8
 	BOOL   loaded;          // 0x15BC
@@ -225,7 +225,7 @@ struct GarageReader {
 // FileManager + 0x179C: the ending files (A:\Media\Ending\playdemo01.dat and
 // tex_<language>.dat)
 struct EndingReader {
-	void * texFile;       // 0x179C, tex_xxx.dat, freed after MakeTexHandles
+	void * texFile;       // 0x179C, tex_xxx.dat, freed after MakeEndingTextures
 	DWORD  textures[5];   // 0x17A0, the texture handles of tex_xxx.dat
 	BOOL   read;          // 0x17B4
 	UINT   state;         // 0x17B8
@@ -241,7 +241,7 @@ struct FileManager : CActBase {
 	BOOL readPending; // 0x44
 	UINT currentFileType; // 0x48, eFILETYPE of the file being read
 	UINT currentFileId; // 0x4C
-	BOOL pathFilePending; // 0x50, BeginReadFromPath started a read that CacheHeldFile has not finished
+	BOOL pathFilePending; // 0x50, BeginReadFromPath started a read that FinishRead has not finished
 	BOOL tempFileExists; // 0x54
 	BOOL pathFileShouldBeCached; // 0x58
 	void ** pathFileBuf; // 0x5C, where the file buffer goes
@@ -252,7 +252,7 @@ struct FileManager : CActBase {
 	UINT readAttempts; // 0x180, read attempts, cleared when a read starts
 	BYTE pad_0x184[0x188 - 0x184];
 	LARGE_INTEGER pathFilePerfCount; // 0x188
-	LARGE_INTEGER perfCount2; // 0x190, when the file was queued
+	LARGE_INTEGER queuePerfCount; // 0x190, when the file was queued
 	LoadedMissionBin *       missionBins;                  // 0x198
 	LoadedMissionBin **      ptrToNextOfLastMissionBin;    // 0x19C
 	LoadedMissionBin *       pendingMissionBin;            // 0x1A0
@@ -265,8 +265,8 @@ struct FileManager : CActBase {
 	UINT                     missionDatId;                    // 0x1BC, its id
 	void *                   missionDatFile;                    // 0x1C0, its file
 	StagePtrs * stages; // 0x1C4
-	StagePtrs ** stagePointerToLinkedList; // 0x1C8
-	StagePtrs * stagePtrs; // 0x1CC
+	StagePtrs ** stagesTail;               // 0x1C8
+	StagePtrs * stagePending; // 0x1CC
 	UINT stgBinLoadState; // 0x1D0
 	UINT stageId; // 0x1D4
 	void * stageFileBuf; // 0x1D8
@@ -294,18 +294,18 @@ struct FileManager : CActBase {
 	void *                   peopleFile;                   // 0x740, the .dat
 	void *                   peopleSound;                  // 0x744, the sound effect file
 	EventState eventState; // 0x748
-	void * eventBin; // 0x750
+	void * eventFileBuf; // 0x750
 	DWORD eventFiles[300]; // 0x754
 	EventReader eventReader; // 0xC04
 	DWORD events[300]; // 0xC0C
 	DWORD eventLoaded[300]; // 0x10BC
 	UINT talkEventState; // 0x156C
 	BYTE pad_0x1570[0x1574 - 0x1570];
-	DWORD eventFlag;       // 0x1574
+	DWORD unused_0x1574;   // 0x1574
 	int talkEventId; // 0x1578
-	DWORD talkEventLoadStep;       // 0x157C
-	DWORD talkEventLoadFrame;       // 0x1580
-	TalkEventNode * talkEventEvents; // 0x1584
+	DWORD unused_0x157C;           // 0x157C
+	DWORD unused_0x1580;            // 0x1580
+	TalkEventNode * talkEvents;      // 0x1584
 	MiscFiles *          miscFiles;                   // the Misc files loaded
 	MiscFiles *          miscFilesLoading;                   // the Misc files being loaded
 	UINT                     miscReadState;                   // read state
@@ -314,10 +314,10 @@ struct FileManager : CActBase {
 	StageObjFile * stageObjList; // 0x15C8
 	StageObjFile ** stageObjTail; // 0x15CC
 	StageObjFile * stageObjPending; // 0x15D0
-	UINT stageObjKind; // 0x15D4
+	UINT stageObjFileNumber; // 0x15D4
 	UINT stageObjId; // 0x15D8
 	UINT stageObjState; // 0x15DC
-	UINT stageObjSubState;        // 0x15E0
+	UINT unused_0x15E0;           // 0x15E0
 	void * stageObjFileBuf; // 0x15E4
 	FileSection * stageObjSection; // 0x15E8
 	FileSectionEntry * stageObjEntry; // 0x15EC, the next section of the file
@@ -339,7 +339,7 @@ struct FileManager : CActBase {
 	CharIconRecord * pendingIcon; // 0x1660
 	UINT iconId; // 0x1664, the icon asked for; the player index while reading the current players
 	UINT iconReadState; // 0x1668
-	DWORD iconSubState;    // 0x166C
+	DWORD unused_0x166C;   // 0x166C
 	void * iconFileBuf; // 0x1670, D:\Media\Disp\charicon\charNN.dat
 	FileSection * iconSection; // 0x1674, the section being built
 	FileSectionEntry * iconNextSection; // 0x1678, its entry in the file
@@ -349,39 +349,39 @@ struct FileManager : CActBase {
 	MapRecord * mapPending; // 0x1688
 	UINT mapId; // 0x168C
 	UINT mapState; // 0x1690
-	DWORD mapSubState;        // 0x1694
+	DWORD unused_0x1694;      // 0x1694
 	void * mapFile; // 0x1698
 	FileSection * mapSection; // 0x169C
 	FileSectionEntry * mapNextSection; // 0x16A0
 	FileSection * mapCurrentSection; // 0x16A4
-	DWORD mapUnused_0x16A8; // 0x16A8
+	DWORD unused_0x16A8;    // 0x16A8
 	BOOL mapReadPending; // 0x16AC
 	UINT effectState; // 0x16B0, read state of readEffect
 	DWORD effectFileBuf; // 0x16B4
 	DWORD effectId; // 0x16B8
-	DWORD effectSubState;       // 0x16BC
+	DWORD unused_0x16BC;        // 0x16BC
 	DWORD effectQueued[25]; // 0x16C0
 	GarageReader garages; // 0x1724
-	Progress ** titleModels; // 0x174C, .dat section 1
+	CModel ** titleModels;   // 0x174C, .dat section 1
 	UINT titleModelCount; // 0x1750
-	void ** titleBinA; // 0x1754, .bin section 0 (their +0x60 binds the models)
-	UINT titleBinACount; // 0x1758
+	void ** titlePartTextures; // 0x1754, .bin section 0, by model
+	UINT titlePartTexturesCount; // 0x1758
 	DWORD * titleTextures; // 0x175C, .dat section 0
 	UINT titleTextureCount; // 0x1760
-	void ** titleBinB; // 0x1764, .bin section 1, relocated by RelocateEntries
-	UINT titleBinBCount; // 0x1768
+	void ** titleMotions; // 0x1764, .bin section 1, relocated by RelocateMotion
+	UINT titleMotionCount; // 0x1768
 	void * titleBin; // 0x176C
 	BOOL titleLoaded; // 0x1770
 	UINT titleState; // 0x1774
 	void * titleDat; // 0x1778
 	PlaydemoFiles playdemo; // 0x177C
 	EndingReader ending; // 0x179C
-	DWORD logoFileBufs[2]; // 0x17E0
+	DWORD logoTextures[2]; // 0x17E0
 	UINT logoTexCount; // 0x17E8
 	UINT logoState; // 0x17EC
 	void * logoFile; // 0x17F0
-	Progress * progressObjects[3]; // 0x17F4, built from the first three sections of Progress.dat
-	void * progressTable; // 0x1800, copy of the fourth section
+	CModel * progressModels[3];    // 0x17F4, built from the first three sections of Progress.dat
+	void * progressMotion; // 0x1800, the fourth section
 	BOOL progressRead; // 0x1804
 	UINT progressReadStatus; // 0x1808
 	void * progressBuf; // 0x180C, A:\Media\Progress\Progress.dat
@@ -408,7 +408,7 @@ struct FileManager : CActBase {
 	UINT markTexState; // 0x1880
 	BYTE pad_0x1884[0x1888 - 0x1884];
 	void *                   tagFile;                   // a Mark file being copied
-	UINT                     tagDone;                   // the graffiti (tag) state: set by initMarkPressOrTex
+	UINT                     tagDone;                   // set when the images of the tag are written, cleared by initMarkPressOrTex
 	BOOL                     multiplayer;                  // 0x1890
 	UINT                     tagGangOrPlayer;              // 0x1894
 	UINT                     tagSize;                      // 0x1898
@@ -434,11 +434,11 @@ struct FileManager : CActBase {
 	void * cacheTableEntryBuf; // 0x18FC
 	SCacheTable * cacheTableFileBuf; // 0x1900
 	UINT cacheTableReadState; // 0x1904, read state of readCacheTable
-	int cacheCounter; // 0x1908
+	int cacheTableId; // 0x1908
 	BOOL cacheTableRead; // 0x190C
 	SCacheTable * dmCacheTableBuffer; // 0x1910
 	UINT dmCacheTableReadState; // 0x1914, read state of readDmCacheTable
-	int dmCacheCounter; // 0x1918
+	int dmCacheTableId; // 0x1918
 	BOOL dmCacheTableRead; // 0x191C, dmCacheTableBuffer read
 	FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~FileManager();
@@ -447,7 +447,7 @@ struct FileManager : CActBase {
 	virtual void Exec0CoveredPause()   { this->Exec0Default(); }
 	virtual void Exec0FreezeCam()      { this->Exec0Default(); }
 
-	BOOL methodReturn0() { return FALSE; }   // what the table holds for a file type with nothing to read
+	BOOL readEmptyFile() { return FALSE; }   // what the table holds for a file type with nothing to read
 	void Nop1Arg(UINT type) { }
 	static FileInitializer fileInitializers[33];
 	static FileReader      fileReaders[33];
@@ -457,7 +457,7 @@ struct FileManager : CActBase {
 
 	BOOL QueueFile(eFILETYPE FileType, UINT dwFileId);
 	BOOL BeginReadFromPath(char * filePath, void ** buf);
-	BOOL CacheHeldFile();
+	BOOL FinishRead();
 	void AbandonRead();
 	BOOL CacheCreateDirectory(char * lpcPath);
 
@@ -472,12 +472,12 @@ struct FileManager : CActBase {
 	BOOL readDmCacheTable();
 	void SetupEffectDirectories();
 
-	// Defined in FileTypeReaders.cpp
+	// The cache tables, the car objects, the ending and the enemies
 	BOOL checkDmCacheTable(UINT id);
 	SCacheTable * getDmCacheTable(UINT id, UINT y, UINT z);
-	BOOL initCache(int counter);
+	BOOL initCacheTable(int id);
 	void freeCacheTable(UINT id);
-	BOOL initDmCacheTable(int counter);
+	BOOL initDmCacheTable(int id);
 	void freeDmCacheTable(int id);
 	BOOL initCarObj(UINT id);
 	BOOL checkCarObj(UINT id);
@@ -487,15 +487,15 @@ struct FileManager : CActBase {
 	BOOL initEnding(UINT id);
 	BOOL checkEnding(UINT id);
 	void * getEnding(UINT id, UINT y, UINT z);
-	void MakeTexHandles(void * file);
-	void KeepPlayDemo(void * file);
+	void MakeEndingTextures(void * file);
+	void KeepEndingPlayDemo(void * file);
 	BOOL readEnding();
 	void freeEnding(UINT id);
 	BOOL initEnemy(UINT id);
 	BOOL checkEnemy(UINT id);
 	void * getEnemy(UINT id, UINT y, UINT z);
-	void ReadEnemySections(void * file);
-	void ReadEnemyModels(void * file);
+	void ParseEnemyBin(void * file);
+	void ParseEnemyDat(void * file);
 
 	// Loaders of the Mark files (called by readMark with the file; the first
 	// seven are in front of this object). They do not read this.
@@ -503,8 +503,8 @@ struct FileManager : CActBase {
 	BOOL readMarkPressOrTex();
 	BOOL initMarkPressOrTex(UINT id);
 	BOOL ReadCustomTagFile(UINT id);
-	BOOL WriteCombinedImage0();
-	BOOL WriteCombinedImage1();
+	BOOL WriteCombinedImage();
+	BOOL WriteCombinedXlImage();
 	BOOL WriteTagTexture(UINT index);
 	void CopyTagToImage(UINT size, UINT gang);
 	UINT checkMarkPressOrTex(UINT id);
@@ -512,17 +512,17 @@ struct FileManager : CActBase {
 	BOOL initMark(UINT id);
 	BOOL checkMark(UINT id);
 	void * getMark(UINT id, UINT y, UINT z);
-	void BuildListProgress(void * file);
+	void BuildListModels(void * file);
 	void SetListBins(void * file);
-	void BuildModelProgress(void * file);
+	void BuildModels(void * file);
 	void SetModelBins(void * file);
-	void BuildWallProgress(void * file);
+	void BuildWallModels(void * file);
 	void SetWallBins(void * file);
-	void BuildKeyboard1Progress(void * file);
+	void BuildKeyboard1Models(void * file);
 	void SetKeyboard1Bins(FileSection * file);
 	void SetKeyboard2Bins(FileSection * file);
-	void BuildFont1Progress(FileSection * file);
-	void SetFont1Models(FileSection * file);
+	void BuildFont1Models(FileSection * file);
+	void SetFont1Bins(FileSection * file);
 	void ParseMarkTextures(FileSection * file);
 	void SetMotionDat(FileSection * file);
 	void SetCameraDat(FileSection * file);
@@ -532,8 +532,8 @@ struct FileManager : CActBase {
 	BOOL initMisc(UINT id);
 	BOOL checkMisc(UINT id);
 	void * getMisc(UINT id, UINT y, UINT z);
-	void SetMiscFiles(FileSection * file, MiscFiles * misc);
-	void ReadMisc(FileSection * file, MiscFiles * misc);
+	void ParseMiscBin(FileSection * file, MiscFiles * misc);
+	void ParseMiscDat(FileSection * file, MiscFiles * misc);
 	BOOL readMisc();
 	void freeMisc(UINT id);
 	BOOL initMissionBin(UINT id);
@@ -549,8 +549,8 @@ struct FileManager : CActBase {
 	BOOL initPeople(UINT id);
 	BOOL checkPeople(UINT id);
 	void * getPeople(UINT id, UINT y, UINT z);
-	void RelocatePeopleBin(FileSection * file);
-	void BuildPeople(FileSection * file);
+	void ParsePeopleBin(FileSection * file);
+	void ParsePeopleDat(FileSection * file);
 	BOOL readPeople();
 	void freePeople(UINT id);
 
@@ -572,7 +572,7 @@ struct FileManager : CActBase {
 	// (FileManagerPlayerGet.hpp and the units after it)
 	void * getPlayer(UINT id, UINT y, UINT z);
 	void freePlayer(UINT id);
-	BOOL methodReturnTrue(UINT id);
+	BOOL initEmptyFile(UINT id);
 	BOOL CheckFile27(UINT id);
 	void * GetFile27(UINT id, UINT y, UINT z);
 	BOOL CheckFile28(UINT id);
@@ -581,7 +581,7 @@ struct FileManager : CActBase {
 	BOOL checkProgress(UINT id);
 	void * getProgress(UINT id, UINT y, UINT z);
 	void freeProgress(UINT id);
-	void BuildProgressObjects(void * fileBuf);
+	void BuildProgressModels(void * fileBuf);
 	BOOL readProgress();
 	BOOL initCharIcon(UINT id);
 	BOOL checkCharIcon(UINT id);
@@ -598,7 +598,7 @@ struct FileManager : CActBase {
 	void * getSprNorm(UINT id, UINT y, UINT z);
 	BOOL readSprNorm();
 
-	// Enemy and event files (FileTypeReaders.cpp), from 0x28500
+	// Enemy and event files (FileManagerEnemies.cpp, EventFiles.cpp)
 	BOOL readEnemy();
 	void freeEnemy(UINT id);
 	void SetAkumuModelFlags();
@@ -629,14 +629,14 @@ struct FileManager : CActBase {
 	BOOL checkEvent(UINT id);
 	void * getEvent(UINT id, UINT y, UINT z);
 
-	// Event, font and garage readers (FileTypeReaders.cpp, 0x29F50-0x2D07F)
+	// Event, font and garage readers (EventFiles.cpp, FontGarageFiles.cpp)
 	BOOL readEvent();
 	void freeEvent(UINT id);
-	BOOL initMarkFontOrDefault(UINT id);
-	BOOL checkMarkFontOrDefault(UINT id);
-	DWORD getMarkFontOrDefault(UINT id, UINT y, UINT z);
-	BOOL readMarkFontOrDefault();
-	void freeMarkFontOrDefault(UINT id);
+	BOOL initFont(UINT id);
+	BOOL checkFont(UINT id);
+	DWORD getFont(UINT id, UINT y, UINT z);
+	BOOL readFont();
+	void freeFont(UINT id);
 	BOOL initGarage(UINT id);
 	BOOL checkGarage(UINT id);
 	void * getGarage(UINT id, UINT y, UINT z);
@@ -669,7 +669,7 @@ struct FileManager : CActBase {
 	BOOL checkEffect(UINT id);
 	void * getEffect(UINT id, UINT y, UINT z);
 
-	// Effect and stage object files (EffectView.cpp, from 0x370A0)
+	// Effect and stage object files (EffectAndStageObjFiles.cpp, from 0x370A0)
 	BOOL readEffect();
 	void freeEffect(UINT id);
 	BOOL initStageObj(UINT id);

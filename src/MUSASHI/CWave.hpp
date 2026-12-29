@@ -5,7 +5,7 @@ library. Three COM style classes that were made for each other:
   CWave (vtable 0x001E3D88, 23 slots) the wave: it parses a RIFF WAVE through a file
                reader, keeps the WAVEFORMATEX, the position and length of the data chunk and
                the byte that fills silence, and forwards the transport slots to its reader;
-  CRiffFile (vtable 0x001E3D30, 22 slots) the file reader: wraps a file object (+0x0C, made by
+  CMRIFFFile (vtable 0x001E3D30, 22 slots) the file reader: wraps a file object (+0x0C, made by
                OpenStream) and the tree of RIFF chunks (+0x10) built from it;
   CRiffChunk (vtable 0x001E3DE4, 14 slots) one RIFF chunk: header, parent, read position and the
                list of child chunks.
@@ -24,14 +24,14 @@ fold needs them to come out.
 #include <new>
 #include "ClassFactory.hpp"
 #include "Controller.hpp"
-#include "CMemoryStream.hpp"
+#include "CMemStream.hpp"
 
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
 extern LONG g_riffObjectCount;          // [.data] the number of reader, wave and chunk objects alive
 extern const IID IID_CWave;     // the interface id of the wave (CWave)
 extern const IID IID_CRiffChunk;     // the interface id of the chunk (CRiffChunk)
-extern const IID IID_CRiffFile;     // the interface id of the file reader (CRiffFile)
+extern const IID IID_CMRIFFFile;    // the interface id of the file reader (CMRIFFFile)
 extern const IID IID_IFileStream;     // a second interface id of the file reader and the wave
 
 #define MAKEFOURCC(a, b, c, d) ((DWORD)(BYTE)(a) | ((DWORD)(BYTE)(b) << 8) | ((DWORD)(BYTE)(c) << 16) | ((DWORD)(BYTE)(d) << 24))
@@ -138,8 +138,8 @@ struct CRiffChunk {
 };
 
 // The file reader. Its slots forward to the file object (+0x0C) and the chunk tree (+0x10).
-struct CRiffFile {
-	virtual HRESULT __stdcall FindInterface(const IID * riid, void * * ppvObject);   // slot 0 QueryInterface
+struct CMRIFFFile {
+	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);  // slot 0 QueryInterface
 	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
 	virtual ULONG __stdcall Release();                                      // slot 2 Release, not in this unit
 	virtual HRESULT __stdcall Open(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e);   // slot 3
@@ -160,9 +160,9 @@ struct CRiffFile {
 	virtual HRESULT __stdcall EnumChunks(DWORD id, DWORD flags, ChunkCallback callback, DWORD param);   // slot 18
 	virtual HRESULT __stdcall FindChunk(DWORD id, DWORD flags, CRiffChunk * * out);   // slot 19
 	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }            // 0x001504B0
-	virtual ~CRiffFile();                                                     // slot 21: 0x00173420 scalar deleting destructor
+	virtual ~CMRIFFFile();                                                    // slot 21: 0x00173420 scalar deleting destructor
 
-	CRiffFile(IUnknown * outer);                                              // 0x00173440
+	CMRIFFFile(IUnknown * outer);                                             // 0x00173440
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
@@ -173,7 +173,7 @@ struct CRiffFile {
 
 // The wave.
 struct CWave {
-	virtual HRESULT __stdcall FindInterface(const IID * riid, void * * ppvObject);   // slot 0 QueryInterface
+	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);  // slot 0 QueryInterface
 	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
 	virtual ULONG __stdcall Release();                                      // slot 2 Release
 	virtual HRESULT __stdcall OpenWave(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e);   // slot 3
@@ -201,7 +201,7 @@ struct CWave {
 
 	IUnknown * outer;                  // 0x04
 	ULONG refCnt;                      // 0x08
-	CRiffFile * reader;             // 0x0C
+	CMRIFFFile * reader;            // 0x0C
 	WAVEFORMATEX * format;             // 0x10
 	DWORD dataLength;                  // 0x14
 	DWORD dataOffset;                  // 0x18
@@ -210,13 +210,13 @@ struct CWave {
 	DWORD unused_0x24;                 // 0x24
 };
 
-extern LONG g_memStreamLockCount;          // [.data] the number of locks of the class factory CMemoryStreamFactory
-extern const IID IID_IMemoryStream;     // the interface id of CMemoryStream
-extern const IID CLSID_MemoryStream;     // the class id of CMemoryStream
+extern LONG g_memStreamLockCount;          // [.data] the number of locks of the class factory CMemStreamFactory
+extern const IID IID_IMemoryStream;     // the interface id of CMemStream
+extern const IID CLSID_MemStream;        // the class id of CMemStream
 
-// ---- the class factory CMemoryStreamFactory (vtable 0x001E3E80) ----
+// ---- the class factory CMemStreamFactory (vtable 0x001E3E80) ----
 
-struct CMemoryStreamFactory {
+struct CMemStreamFactory {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {                                         // 0x001664D0, the one body of every class factory
@@ -228,16 +228,16 @@ struct CMemoryStreamFactory {
 	}
 	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
-	virtual ~CMemoryStreamFactory();                                                 // 0x00174960 scalar deleting destructor
+	virtual ~CMemStreamFactory();                                                    // 0x00174960 scalar deleting destructor
 
-	CMemoryStreamFactory();
+	CMemStreamFactory();
 
 	IUnknown * outer;
 	ULONG refCnt;
 };
 
 HRESULT __stdcall CreateMemStream(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall MakeClassFactory(const IID * clsid, const IID * riid, void * * ppv);
-HRESULT __stdcall CreateObject(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv);
+HRESULT __stdcall GetMemStreamClassObject(const IID * clsid, const IID * riid, void * * ppv);
+HRESULT __stdcall CreateMemStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv);
 
 #endif

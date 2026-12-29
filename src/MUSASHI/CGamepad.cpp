@@ -205,7 +205,7 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 // under the version test the second compare is repeated or becomes an sbb select.
 // Initialize: takes the manager and the port from the id the manager made for it, then opens
 // the device. Only the DirectInput version 0x800 is served.
-HRESULT __stdcall CGamepad::OpenWithId(DWORD hinst, DWORD version, const GamepadId * ident) {
+HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, const GamepadId * ident) {
 	HRESULT hr;
 	if (this->handle != NULL) {
 		return CO_E_ALREADYINITIALIZED;
@@ -225,7 +225,7 @@ HRESULT __stdcall CGamepad::OpenWithId(DWORD hinst, DWORD version, const Gamepad
 // Address: 0x00167110
 // Status: matching
 // EnumObjects: calls back for each object whose type is in the mask until the callback stops.
-HRESULT __stdcall CGamepad::ListObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags) {
+HRESULT __stdcall CGamepad::EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags) {
 	if (this->handle != NULL) {
 		if (callback != NULL) {
 			for (UINT i = 0; i < this->objectCount; i++) {
@@ -247,7 +247,7 @@ HRESULT __stdcall CGamepad::ListObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, 
 // the threshold 0x1E to 0..255, the digital buttons to 0x80, the pad to a hat direction in
 // hundredths of degrees; then the axes are cut at their deadzone and scaled to their range.
 // The event is set when the first axis changed (or when the poll failed after a good one).
-HRESULT __stdcall CGamepad::PollState() {
+HRESULT __stdcall CGamepad::Poll() {
 	HRESULT result;
 	XINPUT_STATE xstate;
 	if (this->handle != NULL) {
@@ -359,7 +359,7 @@ HRESULT __stdcall CGamepad::EnumEffectsInFile(DWORD a, DWORD b, DWORD c, DWORD d
 // Address: 0x001675A0
 // Status: matching
 // GetDeviceState: copies the state out; the size has to be the one of the data format.
-HRESULT __stdcall CGamepad::CopyState(DWORD size, void * data) {
+HRESULT __stdcall CGamepad::GetDeviceState(DWORD size, void * data) {
 	if (this->handle != NULL) {
 		UINT length = this->dataFormat.dwDataSize;
 		if (size == length) {
@@ -374,7 +374,7 @@ HRESULT __stdcall CGamepad::CopyState(DWORD size, void * data) {
 // Address: 0x001675F0
 // Status: matching
 // GetCapabilities.
-HRESULT __stdcall CGamepad::CopyCapabilities(DIDeviceCaps * caps) {
+HRESULT __stdcall CGamepad::GetCapabilities(DIDeviceCaps * caps) {
 	if (this->handle != NULL) {
 		if (caps != NULL && caps->dwSize == sizeof(DIDeviceCaps)) {
 			*caps = this->caps;
@@ -388,7 +388,7 @@ HRESULT __stdcall CGamepad::CopyCapabilities(DIDeviceCaps * caps) {
 // Address: 0x00167630
 // Status: matching
 // GetDeviceInfo.
-HRESULT __stdcall CGamepad::CopyDeviceInfo(DIDeviceInstance * instance) {
+HRESULT __stdcall CGamepad::GetDeviceInfo(DIDeviceInstance * instance) {
 	if (this->handle != NULL) {
 		if (instance != NULL && instance->dwSize == sizeof(DIDeviceInstance)) {
 			*instance = this->instance;
@@ -407,7 +407,7 @@ HRESULT __stdcall CGamepad::EnumCreatedEffectObjects(DWORD a, DWORD b, DWORD c) 
 // Address: 0x00167670
 // Status: matching
 // SetDataFormat.
-HRESULT __stdcall CGamepad::StoreDataFormat(const DIDataFormat * format) {
+HRESULT __stdcall CGamepad::SetDataFormat(const DIDataFormat * format) {
 	if (this->handle != NULL) {
 		if (format != NULL && format->dwSize == sizeof(DIDataFormat)) {
 			this->dataFormat = *format;
@@ -425,7 +425,7 @@ HRESULT __stdcall CGamepad::StoreDataFormat(const DIDataFormat * format) {
 // One result variable and nested tests (the failures are laid out at the end); the object
 // search breaks out with the pointer (its NULL test stays), the axis search walks a pointer.
 // The motor speeds are scaled with a signed division (int promotion of the WORD).
-HRESULT __stdcall CGamepad::ReadProperty(const void * rguidProp, DIPropHeader * header) {
+HRESULT __stdcall CGamepad::GetProperty(const void * rguidProp, DIPropHeader * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
 		if (header->dwHeaderSize == sizeof(DIPropHeader)) {
@@ -524,7 +524,7 @@ HRESULT __stdcall CGamepad::BuildActionMap(DWORD a, DWORD b, DWORD c) {
 // Status: matching
 // SetProperty: the counterpart of GetProperty; how 0 (the whole device) sets all eight axes.
 // Written in the same shape as GetProperty (one result variable, nested tests).
-HRESULT __stdcall CGamepad::WriteProperty(const void * rguidProp, const DIPropHeader * header) {
+HRESULT __stdcall CGamepad::SetProperty(const void * rguidProp, const DIPropHeader * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
 		if (header->dwHeaderSize == sizeof(DIPropHeader)) {
@@ -634,7 +634,7 @@ HRESULT __stdcall CGamepad::WriteProperty(const void * rguidProp, const DIPropHe
 // Address: 0x00167C30
 // Status: matching
 // SetEventNotification: the event that Poll sets when the first axis changed.
-HRESULT __stdcall CGamepad::SetEventHandle(HANDLE event) {
+HRESULT __stdcall CGamepad::SetEventNotification(HANDLE event) {
 	if (this->handle != NULL) {
 		this->eventHandle = event;
 		return S_OK;

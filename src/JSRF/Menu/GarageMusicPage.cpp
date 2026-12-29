@@ -20,7 +20,7 @@ destructor (slot 0) and DrawListDefault (slot 3).
 CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
-	this->count = menu->count;
+	this->count = menu->songCount;
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
@@ -30,22 +30,22 @@ CGarageMusicPage::CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->selected = menu->PageSelection(5);
 	this->previous = this->selected;
 	this->playing = this->selected;
-	this->songSprite = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x40);
+	this->songSprite = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x40);
 	if (this->songSprite != NULL) {
 		this->songSprite->flags &= ~1;
 	}
-	this->closing = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 2);
-	this->opening = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 3);
-	this->anim = this->opening;
+	this->changeAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 2);
+	this->idleAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 3);
+	this->anim = this->idleAnim;
 	this->frame = 0.0f;
-	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
 	}
 	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->backgroundFrame = 0.0f;
-	this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x41);
+	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x41);
 	if (this->pageTitle != NULL) {
 		this->pageTitle->flags &= ~1;
 		this->pageTitle->flags |= 1;
@@ -85,7 +85,7 @@ void CGarageMusicPage::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (this->background) {
 			this->background->Draw(this->backgroundAnim, this->backgroundFrame);
 		}
@@ -123,8 +123,8 @@ CGarageMusicPage::~CGarageMusicPage() {
 // Address: 0x0011F540
 // Status: matching
 // State 0 starts (the song under the cursor is read), state 1 follows the cursor (a sound when it
-// moves) and loops the opening animation; a change of song (StartSongChange) sets state 2, which runs
-// the opening animation of the old song to its end and starts the closing one (state 3); that runs
+// moves) and loops the idle animation; a change of song (StartSongChange) sets state 2, which runs
+// the idle animation to its end and starts the one of the change (state 3); that runs
 // to its end, makes the song under the cursor the one that plays (setMusic) and returns to state 1.
 // The animation of backgroundAnim runs in every state.
 void CGarageMusicPage::Exec0Default() {
@@ -143,24 +143,24 @@ void CGarageMusicPage::Exec0Default() {
 			this->previous = this->selected;
 		}
 		this->frame = this->frame + 1.0f;
-		if (this->frame >= (float)this->opening->frames - 1.0f) {
+		if (this->frame >= (float)this->idleAnim->frames - 1.0f) {
 			this->frame = 0.0f;
 		}
 		break;
 	case 2:
 		this->frame = this->frame + 1.0f;
-		if (this->frame >= (float)this->opening->frames - 1.0f) {
+		if (this->frame >= (float)this->idleAnim->frames - 1.0f) {
 			this->frame = 0.0f;
-			this->anim = this->closing;
+			this->anim = this->changeAnim;
 			FadeOutMusic(0x1E);
 			this->state = 3;
 		}
 		break;
 	case 3:
 		this->frame = this->frame + 1.0f;
-		if (this->frame >= (float)this->closing->frames - 1.0f) {
+		if (this->frame >= (float)this->changeAnim->frames - 1.0f) {
 			this->frame = 0.0f;
-			this->anim = this->opening;
+			this->anim = this->idleAnim;
 			this->playing = this->selected;
 			this->movable = TRUE;
 			setMusic(menu->ItemValue(5, this->selected), 0);

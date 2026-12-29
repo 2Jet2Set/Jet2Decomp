@@ -21,8 +21,8 @@ CCharacterIcon::CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->state = 0;
 	this->unused_0x6C = 0;
 	this->frame = 0.0f;
-	this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 2);
-	this->icon = (Progress *)FileGet(eFILETYPE_CHARICON, this->character, 0, 0);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 2);
+	this->icon = (CModel *)FileGet(eFILETYPE_CHARICON, this->character, 0, 0);
 	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x14);
 	((CMessageWindow *)this->m_lpParent)->flags |= 0x40000000;
 }
@@ -83,7 +83,7 @@ void CCharacterIcon::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushMatrix();
 		IdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (this->icon != NULL) {
 			this->icon->Draw(NULL, 0.0f);
 		}

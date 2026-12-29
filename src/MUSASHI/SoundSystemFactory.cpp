@@ -2,8 +2,8 @@
 /* JSRF Decompilation: MUSASHI/SoundSystemFactory.cpp
 MUSASHI, 0x00167E70-0x0016B71F: the class factory of the sound system of the library
 (0x00167E70-0x00168128, see SoundSystemFactory.hpp) with its creation functions, the sound system
-CSoundSystem (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) with its vector of managers
-(0x00168230-0x00169550) and the sound manager CSoundManager (vtable 0x001E3B00) with the
+CMGameSound8 (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) with its vector of managers
+(0x00168230-0x00169550) and the sound manager ISoundSystem (vtable 0x001E3B00) with the
 STL helpers that follow it.
 
 The object runs from 0x00167E70 to 0x0016B71F. The functions from 0x0016B720 on belong to the sound object
@@ -44,14 +44,14 @@ written in the class it would send the scalar deleting destructor behind CreateI
 // Address: 0x00167E70
 // Status: matching
 // The scalar deleting destructor, with this destructor expanded in it.
-CSoundFactory::~CSoundFactory() {
+CMGameSound8Factory::~CMGameSound8Factory() {
 }
 
 // Address: 0x00167E90
 // Status: matching
 // IClassFactory::CreateInstance: the sound system for its own interface ids (IUnknown and
 // 0x001E394C), nothing else.
-HRESULT __stdcall CSoundFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
+HRESULT __stdcall CMGameSound8Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
 	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &g_iidSoundSystem)) {
 		return NewSoundSystem(outer, (IUnknown * *)out);
 	}
@@ -61,4 +61,4 @@ HRESULT __stdcall CSoundFactory::CreateInstance(IUnknown * outer, const IID * ri
 
 // The names the factory's class goes by; no code reads them. Their strings lie ahead of the factory's vtable.
 // Address: 0x0022EBB8
-const char * g_soundFactoryNames[3] = { "MGameSound8", "MUSASHI.MGameSound8", "MUSASHI.MGameSound8.1" };
+const char * g_soundProgIds[3] = { "MGameSound8", "MUSASHI.MGameSound8", "MUSASHI.MGameSound8.1" };

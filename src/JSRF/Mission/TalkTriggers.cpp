@@ -28,14 +28,14 @@ float StageBin::ListSorted() {
 		if (IsRegionVisible(&g_stageRegions, i)) {
 			for (UINT k = 0; k < ((StageObjectGroup *)this->fileVisuals->groups.p)[i].count; k++) {
 				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
-				if (object->type == 1 && this->models[object->model].progress != NULL) {
+				if (object->type == 1 && this->models[object->model].model != NULL) {
 					PushMatrix();
 					MultiMatrix(object->matrix);
 					D3DVECTOR centre;
-					TransformVertex(&centre.x, &this->models[object->model].progress->meshes->sphere.x);
+					TransformVertex(&centre.x, &this->models[object->model].model->meshes->sphere.x);
 					this->draws[this->drawCount].object = object;
 					this->draws[this->drawCount].depth = centre.z;
-					float back = centre.z + this->models[object->model].progress->meshes->sphere.w;
+					float back = centre.z + this->models[object->model].model->meshes->sphere.w;
 					if (centre.z >= 0.0f) {
 						this->draws[this->drawCount].key = *(DWORD *)&back | 0x80000000;
 					} else {
@@ -127,7 +127,7 @@ void CTalkRegistry::ClearTriggers() {
 // Address: 0x0006C6E0
 // Status: matching
 // Tests every trigger against every talk character's regions.
-void CTalkRegistry::calledDuringExec() {
+void CTalkRegistry::TestTriggers() {
 	for (TalkCharacterNode * character = this->characters; character != NULL; character = character->next) {
 		character->enteredTrigger = 0;
 		BOOL hit = FALSE;

@@ -9,7 +9,7 @@ and the helper object that its factory makes with it.
 #define CHAYASHI_HPP
 
 #include "CRouteWalker.hpp" // CRouteWalker, RouteWalkerParams, CMissionObject
-#include "CPathEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddManagerPoint
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
@@ -38,7 +38,7 @@ struct HayashiFile {
 struct CPlayerPoint : CActBase {
 	int       state;      // 0x44
 	BYTE      pad_0x48[8];
-	D3DVECTOR heading;    // 0x50
+	D3DVECTOR position;    // 0x50
 	float     scale;      // 0x5C
 
 	void FadeIn();
@@ -61,13 +61,13 @@ struct CHayashi : CRouteWalker {
 	D3DVECTOR            push;          // 0x124, the direction in which the stage pushed the object back
 	BYTE                 pad_0x130[0x14];
 	D3DVECTOR            previous;      // 0x144, the owner's place at the start of the frame
-	D3DVECTOR4           vertex;        // 0x150, the model's place in view space
+	D3DVECTOR4           viewSphere;        // 0x150, the model's place in view space
 	int                  pickupSpawned;     // 0x160
-	int                  fade;          // 0x164, how visible the model is (GetVisibility)
-	UINT                 frames;        // 0x168
-	float                alpha;         // 0x16C
-	float                shine;         // 0x170
-	float                height;        // 0x174, the height at the last frame on the ground
+	int                  visibility;    // 0x164, how visible the model is (GetVisibility)
+	UINT                 blinkCount;        // 0x168
+	float                blink;         // 0x16C
+	float                fadeLevel;     // 0x170
+	float                groundHeight;  // 0x174, the height at the last frame on the ground
 	int                  effect;           // 0x178, -1
 	UINT                 hits;          // 0x17C
 	EnemyModel * * models;       // 0x180
@@ -86,7 +86,7 @@ struct CHayashi : CRouteWalker {
 	float                weightOverlay; // 0x1B4
 	float                weightBlend;   // 0x1B8
 	float                blendLeft;     // 0x1BC, how long the blend lasts
-	int                  animationNumber;     // 0x1C0, the animation that the state plays
+	int                  animationState;      // 0x1C0, the animation that the state plays
 	int                  lastAnimation;     // 0x1C4
 	int                  animPhase;     // 0x1C8
 	float                walkFrame;     // 0x1CC, in the walk animation
@@ -97,7 +97,7 @@ struct CHayashi : CRouteWalker {
 	float                tagFraction;     // 0x2C8
 	float                tagOffset;     // 0x2CC
 	int                  point;         // 0x2D0, -1 for none
-	int                  pointHeld;           // 0x2D4
+	int                  releasePoint;        // 0x2D4
 	BYTE                 pad_0x2D8[4];
 
 	CHayashi(CMissionObject * owner);          // 0x000DCBC0
@@ -110,7 +110,7 @@ struct CHayashi : CRouteWalker {
 	virtual void WaitForPlayer();                           // 0x000DD7A0
 	virtual void LocateInGraph();                             // 0x000DE9E0
 	virtual void PatrolRoute();                             // 0x000DEBB0
-	virtual void FollowToPoint();                             // 0x000DEC50
+	virtual void WalkToTarget();                              // 0x000DEC50
 	virtual void ApproachTarget();                             // 0x000DECD0
 	virtual void ChasePlayer();                             // 0x000DEE50
 	virtual void EndChase();                             // 0x000DF070
@@ -142,7 +142,7 @@ struct CHayashi : CRouteWalker {
 	void GetUpBackward();
 	void PlayStand();
 	void PlayWalk();
-	void WalkBlended();
+	void UpdateWalk();
 	void PlayAim();
 	void PlayShoot();
 	void PlayLower();
@@ -177,8 +177,8 @@ struct CHayashi : CRouteWalker {
 	BOOL WalkToPoint();
 	void QueueSphereQuery();
 	void MoveAtSpeed();
-	void BounceOffWall();
-	void ResolveGroundContact();
+	void BounceOffBarricade();
+	void ReactToBodyHit();
 	void UpdateAnimation();
 	void slide();
 };

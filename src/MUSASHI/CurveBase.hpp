@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CurveBase.hpp
-The interface of the curve objects (CManagerFactory.hpp) that MakeLinearCurve and MakeCubicCurve hand out: a table of keys,
+The interface of the curve objects (Curves.hpp) that MakeLinearCurve and MakeCubicCurve hand out: a table of keys,
 segments of it and points on it. Both curve classes have its slots in this order. */
 
 #ifndef CURVEBASE_HPP
@@ -33,7 +33,7 @@ struct CurveBase {
 
 	CurveBase() : keys(NULL), scale(0), refCnt(0) { }
 
-	// The initializer of both kinds of curve objects (in SmoothNormals.cpp): sets up the key descriptor inside this
+	// The initializer of both kinds of curve objects (in Tangents.cpp): sets up the key descriptor inside this
 	// part for the table of keys.
 	HRESULT __stdcall InitKeys(void * points, UINT stride, UINT count);   // 0x0015F0F0
 

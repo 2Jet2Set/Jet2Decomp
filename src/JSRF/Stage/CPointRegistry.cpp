@@ -34,7 +34,7 @@ inline CPointRegistry::~CPointRegistry() {
 // Address: 0x0006DAE0
 // Status: matching
 // Adds a point and returns its id.
-int CPointRegistry::AddMember(int type, BOOL forcesLockOn, int owner, int team) {
+int CPointRegistry::AddPoint(int type, BOOL forcesLockOn, int owner, int team) {
 	RegisteredPoint * point = (RegisteredPoint *)operator new(sizeof(RegisteredPoint));
 	memset(point, 0, sizeof(RegisteredPoint));
 	point->type = type;
@@ -127,7 +127,7 @@ void CPointRegistry::ClearQueries() {
 // within the direction cone. Queries with keepResult set record their value in
 // every point whose id is the previous result; the others pick the nearest
 // point (ties within 1.0 by distance) and record their value in it.
-void CPointRegistry::calledDuringExec() {
+void CPointRegistry::RunQueries() {
 	struct {
 		D3DVECTOR a;
 		float     aw;

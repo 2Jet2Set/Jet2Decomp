@@ -6,8 +6,7 @@ a mission object, the sound callback that the factory stores in its owner, and t
 Order. The callback, the factory that stores it, then the class. The factory
 waits for the constructor behind it, so it comes out behind the thunks, which
 end the first pass, and ahead of the scalar deleting destructor. Its data (0x00216A90-0x00216DC7: two tag
-volumes, the parameters of the walk and of the state machine, the formations of
-the flock, the collider) sits between the data of CArmKaijin (up to
+volumes, the parameters of the walk and of the state machine, the formations of the squad, the collider) sits between the data of CArmKaijin (up to
 0x00216A8F) and the state table of its later methods (0x00216DC8). Its
 exception handler stubs are 0x00188B38 (constructor) and 0x00188B71 (factory).
 */
@@ -16,7 +15,7 @@ exception handler stubs are 0x00188B38 (constructor) and 0x00188B71 (factory).
 #include "../Files/Files.hpp"
 
 // The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the flock registers
+// that the squad registers
 // Address: 0x00216A90
 static TagMarkSource g_armedTagMark = {
 	{ {
@@ -69,7 +68,7 @@ static RouteWalkerParams g_armedWalkParams = {
 // Address: 0x00216C4C
 static MissionStateParams g_armedStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a flock of 1 to 5 (one more than the members)
+// The places of the members of a squad of 1 to 5 (one more than the members)
 // Address: 0x00216C60
 static D3DVECTOR g_armedFormation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -121,7 +120,7 @@ static ColliderSpherePart g_armedSphereParts[2] = {
 static ColliderSphere g_armedSphere = { g_armedSphereParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
 // Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
-inline void CPathEnemy::DrawListUncoveredPause(unsigned phase) {
+inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
@@ -187,11 +186,11 @@ void MakeArmed(CMissionObject * owner) {
 	owner->walker = walk;
 	owner->attack = state;
 	owner->formation = g_armedFormations[owner->memberCount - 1];
-	owner->first = NULL;
+	owner->firstMember = NULL;
 	owner->callback = PlayArmedSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&owner->position.x);
+	TranslateCoord(&owner->position.x);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -202,7 +201,7 @@ void MakeArmed(CMissionObject * owner) {
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 		TransformVertex(&prev->position.x, &owner->formation[i].x);
-		member->drawPosition = prev->position;
+		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
 	}
@@ -210,13 +209,13 @@ void MakeArmed(CMissionObject * owner) {
 }
 
 // The state tables, defined at the end of the file.
-extern PathEnemyState g_armedStateTable[30];
-extern PathEnemyState g_armedAnimationStateTable[30];
+extern SquadEnemyState g_armedStateTable[30];
+extern SquadEnemyState g_armedAnimationStateTable[30];
 
 // Address: 0x000D4590
 // Status: matching
 CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
-	: CPathEnemy(lpParent, ActID, Flags) {
+	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_ARMED, 0, 0);
 	this->model = (EnemyModel *)file->models[0];
 	this->file = (AnimationTable *)file->animation;
@@ -246,7 +245,7 @@ CArmed::CArmed(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->flags |= 0x1000;
 	}
-	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	if (this->point != -1) {
 		g_pointRegistry.SetPointEnabled(this->point, FALSE);
 	}
@@ -260,14 +259,14 @@ CArmed::~CArmed() {
 // Address: 0x000D47D0
 // Status: matching
 void CArmed::Reset() {
-	CPathEnemy::Reset();
+	CSquadEnemy::Reset();
 	this->armour = 1;
 }
 
 // Address: 0x000D47F0
 // Status: matching
 // Symbol: ?WaitForPlayer@CArmed@@UAEXXZ
-// Slot 17, the body of CPathEnemy's (CPathEnemy). The linker keeps this
+// Slot 17, the body of CSquadEnemy's (CSquadEnemy). The linker keeps this
 // copy, so the vtables of the whole family point here.
 void CArmed::WaitForPlayer() {
 	if (!(this->flags & 0x100)) {
@@ -289,14 +288,14 @@ void CArmed::WaitForPlayer() {
 }
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
-inline void CPathEnemy::LandRight() {
+inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == 2) {
 		this->state = 0x11;
 		this->counter = 0;
 	}
 }
 
-inline void CPathEnemy::LandLeft() {
+inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->counter = 0;
@@ -312,11 +311,11 @@ inline void CPathEnemy::LandLeft() {
 // test is written as >= (BounceRight in the then-arm).
 void CArmed::HandleContacts() {
 	if (this->armour == 0) {
-		CPathEnemy::HandleContacts();
+		CSquadEnemy::HandleContacts();
 		return;
 	}
 	float speed = 0.0f;
-	D3DVECTOR left;
+	D3DVECTOR forward;
 	D3DVECTOR side;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == 0) {
@@ -336,20 +335,20 @@ void CArmed::HandleContacts() {
 					break;
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);
-				this->drawPosition.x += this->direction.x;
+				this->nextPosition.x += this->direction.x;
 				this->flags |= 0x80;
-				this->drawPosition.z += this->direction.z;
+				this->nextPosition.z += this->direction.z;
 				break;
 			}
-			g_missionGeometry->DirectionFromAngles(&this->angles.x, &left.x);
-			float d = vDot(&this->direction, &left);
+			g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+			float d = vDot(&this->direction, &forward);
 			this->speed = speed;
 			if (d > 0.7f) {
 				this->BounceForward();
 			} else if (d < -0.7f) {
 				this->BounceBackward();
 			} else {
-				vVecProd(&side, &left, &this->direction);
+				vVecProd(&side, &forward, &this->direction);
 				if (side.y >= 0.0f) {
 					this->BounceRight();
 				} else {
@@ -362,13 +361,13 @@ void CArmed::HandleContacts() {
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
 			this->flags = (this->flags & 0xFAFF7FFF) | 0x200000;
 			PushIdentityMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			this->model->Animate(this->pose1, 0.0f);
 			this->model->LoadMeshMatrix(8);
-			TransformVertex(&left.x, NULL);
+			TransformVertex(&forward.x, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x27, &left, NULL);
+				effects->CreateEffect(0x27, &forward, NULL);
 			}
 			this->model->LoadMeshMatrix(0);
 			SpawnFadingModel(0);
@@ -377,16 +376,16 @@ void CArmed::HandleContacts() {
 			this->flags &= ~0x1000;
 			this->armour = 0;
 			this->model->LoadMeshMatrix(0xB);
-			TransformVertex(&left.x, NULL);
-			this->owner->RunCallback(0x10, &left);
-			this->owner->RunCallback(0x13, &left);
+			TransformVertex(&forward.x, NULL);
+			this->owner->RunCallback(0x10, &forward);
+			this->owner->RunCallback(0x13, &forward);
 			PopMatrix();
 			return;
 		}
 		if (hit->otherType == 1) {
 			vProd(&this->direction, &hit->normal, hit->depth * -0.5f);
-			this->drawPosition.x += this->direction.x;
-			this->drawPosition.z += this->direction.z;
+			this->nextPosition.x += this->direction.x;
+			this->nextPosition.z += this->direction.z;
 		}
 	}
 }
@@ -399,32 +398,32 @@ void CArmed::HandleContacts() {
 // Status: matching
 // Symbol: _$E1
 // Address: 0x00257CF0
-PathEnemyState g_armedStateTable[30] = {
-	&CPathEnemy::Reset, &CPathEnemy::WaitForPlayer, &CPathEnemy::WaitForAnimEnd,
-	&CPathEnemy::FollowPath, &CPathEnemy::StartDive, &CPathEnemy::Airborne,
-	&CPathEnemy::LieAfterDive, &CPathEnemy::GetUp, &CPathEnemy::ReturnToPlace,
-	&CPathEnemy::FlyForwardSoft, &CPathEnemy::FlyForwardHard, &CPathEnemy::LandForward,
-	&CPathEnemy::LieForward, &CPathEnemy::GetUpForward, &CPathEnemy::FlyBackwardSoft,
-	&CPathEnemy::FlyBackwardHard, &CPathEnemy::LandBackward, &CPathEnemy::LieBackward,
-	&CPathEnemy::GetUpBackward, &CPathEnemy::FlyRight, &CPathEnemy::LandRight,
-	&CPathEnemy::FlyLeft, &CPathEnemy::LandLeft, &CPathEnemy::ClingToPlayer,
-	&CPathEnemy::DropForward, &CPathEnemy::DropBackward, &CPathEnemy::Tagged,
-	&CPathEnemy::StartFatalFall, &CPathEnemy::FatalFall, &CPathEnemy::Vanish,
+SquadEnemyState g_armedStateTable[30] = {
+	&CSquadEnemy::Reset, &CSquadEnemy::WaitForPlayer, &CSquadEnemy::WaitForAnimEnd,
+	&CSquadEnemy::KeepFormation, &CSquadEnemy::StartDive, &CSquadEnemy::Airborne,
+	&CSquadEnemy::LieAfterDive, &CSquadEnemy::GetUp, &CSquadEnemy::ReturnToPlace,
+	&CSquadEnemy::FlyForwardSoft, &CSquadEnemy::FlyForwardHard, &CSquadEnemy::LandForward,
+	&CSquadEnemy::LieForward, &CSquadEnemy::GetUpForward, &CSquadEnemy::FlyBackwardSoft,
+	&CSquadEnemy::FlyBackwardHard, &CSquadEnemy::LandBackward, &CSquadEnemy::LieBackward,
+	&CSquadEnemy::GetUpBackward, &CSquadEnemy::FlyRight, &CSquadEnemy::LandRight,
+	&CSquadEnemy::FlyLeft, &CSquadEnemy::LandLeft, &CSquadEnemy::ClingToPlayer,
+	&CSquadEnemy::DropForward, &CSquadEnemy::DropBackward, &CSquadEnemy::Tagged,
+	&CSquadEnemy::StartFatalFall, &CSquadEnemy::FatalFall, &CSquadEnemy::Vanish,
 };
 
 // Address: 0x0018B1A0
 // Status: matching
 // Symbol: _$E3
 // Address: 0x00257DE0
-PathEnemyState g_armedAnimationStateTable[30] = {
-	&CPathEnemy::PlayStand, &CPathEnemy::PlayWalk, &CPathEnemy::PlayDive,
-	&CPathEnemy::PlayDiveLanding, &CPathEnemy::PlayLieAfterDive, &CPathEnemy::PlayGetUpAfterDive,
-	&CPathEnemy::PlayIdle, &CPathEnemy::PlayNotice, &CPathEnemy::PlayFlyForwardSoft,
-	&CPathEnemy::PlayFlyForwardHard, &CPathEnemy::PlayLandForward, &CPathEnemy::PlayGetUpForward,
-	&CPathEnemy::PlayFlyBackwardSoft, &CPathEnemy::PlayFlyBackwardHard, &CPathEnemy::PlayLandBackward,
-	&CPathEnemy::PlayGetUpBackward, &CPathEnemy::PlayFlyRight, &CPathEnemy::PlayLandRight,
-	&CPathEnemy::PlayFlyLeft, &CPathEnemy::PlayLandLeft, &CPathEnemy::GrabPlayer,
-	&CPathEnemy::HoldPlayer, &CPathEnemy::PlayDropForward, &CPathEnemy::PlayDropBackward,
-	&CPathEnemy::PlayTagged, &CPathEnemy::HoldLastFrame, &CPathEnemy::PlayFallForward,
-	&CPathEnemy::PlayFallForwardLanding, &CPathEnemy::PlayFallBackward, &CPathEnemy::PlayFallBackwardLanding,
+SquadEnemyState g_armedAnimationStateTable[30] = {
+	&CSquadEnemy::PlayStand, &CSquadEnemy::PlayWalk, &CSquadEnemy::PlayDive,
+	&CSquadEnemy::PlayDiveLanding, &CSquadEnemy::PlayLieAfterDive, &CSquadEnemy::PlayGetUpAfterDive,
+	&CSquadEnemy::PlayIdle, &CSquadEnemy::PlayNotice, &CSquadEnemy::PlayFlyForwardSoft,
+	&CSquadEnemy::PlayFlyForwardHard, &CSquadEnemy::PlayLandForward, &CSquadEnemy::PlayGetUpForward,
+	&CSquadEnemy::PlayFlyBackwardSoft, &CSquadEnemy::PlayFlyBackwardHard, &CSquadEnemy::PlayLandBackward,
+	&CSquadEnemy::PlayGetUpBackward, &CSquadEnemy::PlayFlyRight, &CSquadEnemy::PlayLandRight,
+	&CSquadEnemy::PlayFlyLeft, &CSquadEnemy::PlayLandLeft, &CSquadEnemy::PlayGrab,
+	&CSquadEnemy::PlayHold, &CSquadEnemy::PlayDropForward, &CSquadEnemy::PlayDropBackward,
+	&CSquadEnemy::PlayTagged, &CSquadEnemy::HoldLastFrame, &CSquadEnemy::PlayFallForward,
+	&CSquadEnemy::PlayFallForwardLanding, &CSquadEnemy::PlayFallBackward, &CSquadEnemy::PlayFallBackwardLanding,
 };

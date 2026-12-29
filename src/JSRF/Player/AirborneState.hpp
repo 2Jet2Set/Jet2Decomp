@@ -1,0 +1,41 @@
+/* JSRF Decompilation: JSRF/Player/AirborneState.hpp
+Declarations for the CPlayer methods 0x00099AA0-0x0009B4C5: the state
+handlers of the air movement (jump, hop, air trick, the fall) and the
+handlers of the dialogue and respawn states.
+
+*/
+
+#ifndef AIRBORNESTATE_HPP
+#define AIRBORNESTATE_HPP
+
+#include "PlayerCollision.hpp"
+#include "PlayerMovement.hpp" // CPickupEffect
+
+#include "../../MUSASHI/CurveBase.hpp"
+
+// Methods called through the tables of the player's states (by kind of
+// contact, by item)
+typedef void (CPlayer::*PlayerMethod)();
+typedef int  (CPlayer::*PlayerContactMethod)(int first, int second);
+typedef void (CPlayer::*PlayerAngleMethod)(int angle);
+
+// Tables beside the throw tables of the items (PlayerCombo)
+extern UINT          g_jumpFlags[10];  // flags of SetUpJump by kind of jump
+extern PlayerContactMethod g_airborneContactMethods[12]; // by the first contact kind of FindPriorityContact
+extern PlayerAngleMethod   g_airborneMoveResultMethods[4]; // by the result of MoveAirborne
+extern PlayerMethod  g_airItemMethods[8];
+extern PlayerMethod  g_airLandingMethods[8];
+extern PlayerMethod  g_airGrindMethods[8];
+extern PlayerMethod  g_airWallrideMethods[8];
+extern float         g_airTrickSpeedFactor;      // factor of the speed when an air trick starts
+extern int           g_dialogueAnimations[10];  // animations of the dialogue states by CPlayerInput::dialogueAnimation
+
+// Random jump animations: five lists of {values, count}
+struct ComboList {
+	int * values;
+	UINT  count;
+};
+extern ComboList g_comboLists[5];
+extern UINT g_comboListCount;
+
+#endif

@@ -20,21 +20,21 @@ static UINT g_cursorPulseLevel = 0xFF;
 // The direction of the pulse g_cursorPulseLevel (DrawListModels)
 static BOOL g_cursorPulseFalling = 0;
 // Address: 0x00258F8C
-// The frames of the motions 2 of the list (DrawListModels, DrawPointer)
+// The frames of the motions 2 of the list (DrawListModels, DrawHintIcon)
 static float g_listMotion2Frame = 0.0f;
 // Address: 0x00258F90
-static float g_firstPointerFrame = 0.0f;
+static float g_okIconFrame = 0.0f;
 // Address: 0x00258F94
-static float g_secondPointerFrame = 0.0f;
+static float g_backIconFrame = 0.0f;
 
 // Address: 0x00125DF0
 // Status: matching
 // Draws the list models of the menu that listShown selects (List.dat, 137 entries): the frames
 // and buttons (0-9), the tag pages (0x19-0x34 with the texture offsets of the tag size, the
 // cells 0x37-0x6E, the custom tag cells 0x53 on, the cursor cells 0x75 and 0x76 pulsing with
-// g_cursorPulseLevel), the pointers 0x7A and 0x7B and the page number 0x87. With openingCamera set (the
+// g_cursorPulseLevel), the icons of the hints 0x7A and 0x7B and the page number 0x87. With openingCamera set (the
 // opening camera) only the entries 0-6 are drawn.
-void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
+void CGraffitiPicker::DrawListModels(BOOL openingCamera) {
 	UINT keys[2] = { 1, 0 };
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	Motion * motion = menu->motionDat[2];
@@ -77,25 +77,25 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			continue;
 		}
 		PushMatrix();
-		menu->listProgress[i]->drawMode = 0;
-		menu->listProgress[i]->SetPartColour(0xFFFFFFFF);
-		menu->listProgress[i]->flags &= ~1;
-		Progress * model = menu->listProgress[i];
+		menu->listModels[i]->drawMode = 0;
+		menu->listModels[i]->SetPartColour(0xFFFFFFFF);
+		menu->listModels[i]->flags &= ~1;
+		CModel * model = menu->listModels[i];
 		switch (i) {
 		case 2:
 		case 3:
 		case 4:
 		case 5:
 		case 6:
-			menu->wallProgress[i]->entryList->SetTextureTransformKind(0, 0);
+			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
 			g_pMGameGLInterface->SetAddressMode(0, FALSE);
 			keys[1] = menu->pictureKey;
-			menu->listProgress[i]->partTextures = keys;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->flags |= 1;
-			menu->listProgress[i]->drawMode = 0;
+			menu->listModels[i]->partTextures = keys;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->flags |= 1;
+			menu->listModels[i]->drawMode = 0;
 			TranslateZ(menu->listDepth);
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -104,12 +104,12 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			break;
 		case 0:
 		case 1:
-			menu->wallProgress[i]->entryList->SetTextureTransformKind(0, 0);
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->flags |= 1;
-			menu->listProgress[i]->drawMode = 0;
+			menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->flags |= 1;
+			menu->listModels[i]->drawMode = 0;
 			TranslateZ(menu->listDepth);
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x36:
 			if (openingCamera != FALSE) {
@@ -122,7 +122,7 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				TranslateX(g_gridCellOffsets[cell][0]);
 				TranslateY(g_gridCellOffsets[cell][1]);
 				TranslateZ(100.0f);
-				menu->listProgress[i]->Draw(0, 0);
+				menu->listModels[i]->Draw(0, 0);
 			}
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 			break;
@@ -137,9 +137,9 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				TranslateX(g_cursorCellOffsets[cell][0]);
 				TranslateY(g_cursorCellOffsets[cell][1]);
 				TranslateZ(100.0f);
-				menu->listProgress[i]->drawMode = 0;
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->Draw(0, 0);
+				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->Draw(0, 0);
 			}
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 			break;
@@ -156,7 +156,7 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			}
 			TranslateY(-14.73419f);
 			TranslateZ(100.0f);
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 			break;
 		case 0x79:
@@ -164,10 +164,10 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			TranslateZ(100.0f);
-			menu->listProgress[i]->alphaOverride = menu->alpha;
-			menu->listProgress[i]->drawMode = 0;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->alphaOverride = menu->alpha;
+			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(0, 0);
 			g_pMGameGLInterface->SetDepthBias(0.0f);
 			break;
 		case 7:
@@ -176,36 +176,36 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			TranslateZ(100.0f);
-			menu->listProgress[i]->alphaOverride = menu->alpha;
-			menu->listProgress[i]->drawMode = 0;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->alphaOverride = menu->alpha;
+			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 9:
 			if (openingCamera != FALSE) {
 				break;
 			}
 			TranslateZ(100.0f);
-			menu->listProgress[i]->alphaOverride = menu->tagFade;
-			menu->listProgress[i]->drawMode = 0;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->alphaOverride = menu->tagFade;
+			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x70:
 			if (openingCamera != FALSE) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listProgress[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = 0;
 			TranslateZ(100.0f);
 			if (menu->slotScanned[menu->driveSlot] != 1) {
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->SetPartColour(0xFF5C5C5C);
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->SetPartColour(0xFF5C5C5C);
 			} else {
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->SetPartColour(0xFFFFFFFF);
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->SetPartColour(0xFFFFFFFF);
 			}
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x72:
 			if (openingCamera != FALSE) {
@@ -213,9 +213,9 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			TranslateZ(100.0f);
-			menu->listProgress[i]->drawMode = 0;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x7A:
 			if (openingCamera != FALSE) {
@@ -223,18 +223,18 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listProgress[i]->drawMode = 2;
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->flags |= 1;
+				menu->listModels[i]->drawMode = 2;
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->flags |= 1;
 			} else {
-				menu->listProgress[i]->drawMode = 0;
-				menu->listProgress[i]->flags &= ~1;
+				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->flags &= ~1;
 			}
-			TranslateX(menu->firstPointerX);
-			TranslateY(menu->firstPointerY);
-			TranslateZ(menu->firstPointerZ);
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(menu->motionDat[2], g_listMotion2Frame);
+			TranslateX(menu->okIconX);
+			TranslateY(menu->okIconY);
+			TranslateZ(menu->okIconZ);
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(menu->motionDat[2], g_listMotion2Frame);
 			break;
 		case 0x7B:
 			if (openingCamera != FALSE) {
@@ -242,17 +242,17 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listProgress[i]->drawMode = 2;
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->flags |= 1;
+				menu->listModels[i]->drawMode = 2;
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->flags |= 1;
 			} else {
-				menu->listProgress[i]->drawMode = 0;
-				menu->listProgress[i]->flags &= ~1;
+				menu->listModels[i]->drawMode = 0;
+				menu->listModels[i]->flags &= ~1;
 			}
-			TranslateX(menu->secondPointerX);
-			TranslateY(menu->secondPointerY);
-			TranslateZ(menu->secondPointerZ);
-			menu->listProgress[i]->Draw(menu->motionDat[2], g_listMotion2Frame);
+			TranslateX(menu->backIconX);
+			TranslateY(menu->backIconY);
+			TranslateZ(menu->backIconZ);
+			menu->listModels[i]->Draw(menu->motionDat[2], g_listMotion2Frame);
 			break;
 		case 0x77:
 		case 0x78:
@@ -260,12 +260,12 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listProgress[i]->drawMode = 0;
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->flags |= 1;
-			menu->listProgress[i]->SetPartColour((g_cursorPulseLevel | 0xFFFF0000) << 8);
+			menu->listModels[i]->drawMode = 0;
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->flags |= 1;
+			menu->listModels[i]->SetPartColour((g_cursorPulseLevel | 0xFFFF0000) << 8);
 			TranslateZ(100.0f);
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x86:
 			if (openingCamera != FALSE) {
@@ -273,24 +273,24 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 			}
 			model->alphaOverride = menu->alpha;
 			if (menu->alpha >= 1.0f) {
-				menu->listProgress[i]->drawMode = 2;
+				menu->listModels[i]->drawMode = 2;
 			} else {
-				menu->listProgress[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = 0;
 			}
 			// Overwrites the value just chosen (a defect of the original)
-			menu->listProgress[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = 0;
 			TranslateZ(100.0f);
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x87:
 			if (openingCamera != FALSE) {
 				break;
 			}
 			model->alphaOverride = menu->alpha;
-			menu->listProgress[i]->drawMode = 0;
+			menu->listModels[i]->drawMode = 0;
 			TranslateZ(100.0f);
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(menu->motionDat[4], (float)menu->page);
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(menu->motionDat[4], (float)menu->page);
 			break;
 		case 0x0A:
 		case 0x0C:
@@ -308,8 +308,8 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				model->drawMode = 0;
 			}
 			TranslateZ(100.0f);
-			menu->listProgress[i]->flags &= ~1;
-			menu->listProgress[i]->Draw(0, 0);
+			menu->listModels[i]->flags &= ~1;
+			menu->listModels[i]->Draw(0, 0);
 			break;
 		case 0x73:
 			break;
@@ -322,35 +322,35 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 				g_pMGameGLInterface->SetDepthBias(-0.5f);
 				g_tagTextureMatrix[2] = g_tagTextureOffsets[menu->tagType][0];
 				g_tagTextureMatrix[5] = g_tagTextureOffsets[menu->tagType][1];
-				menu->listProgress[i]->entryList->SetTextureTransformKind(0, 7);
-				menu->listProgress[i]->entryList->SetTextureTransform(0, g_tagTextureMatrix);
+				menu->listModels[i]->entryList->SetTextureTransformKind(0, 7);
+				menu->listModels[i]->entryList->SetTextureTransform(0, g_tagTextureMatrix);
 				TranslateZ(100.0f);
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->Draw(0, 0);
-				menu->listProgress[i]->entryList->ResetTextureTransform(0);
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->Draw(0, 0);
+				menu->listModels[i]->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 			} else if (i == 0x75 || i == 0x76 || (i >= 0x53 && i <= 0x6E) || (i >= 0x37 && i <= 0x52)) {
 				if ((menu->driveSlot < 8 && i == menu->row * 7 + menu->column + 0x53) ||
 					(menu->driveSlot == 8 && menu->column < 7 && menu->column != -1 && i == menu->row * 7 + menu->column + 0x37) ||
 					(menu->driveSlot == 8 && menu->column == -1 && i == 0x75) ||
 					(menu->driveSlot == 8 && menu->column == 7 && i == 0x76)) {
-					menu->listProgress[i]->drawMode = 0;
-					menu->listProgress[i]->flags &= ~1;
-					menu->listProgress[i]->SetPartColour((((g_cursorPulseLevel | 0xFFFFFF00) << 8) | g_cursorPulseLevel) << 8 | g_cursorPulseLevel);
+					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->flags &= ~1;
+					menu->listModels[i]->SetPartColour((((g_cursorPulseLevel | 0xFFFFFF00) << 8) | g_cursorPulseLevel) << 8 | g_cursorPulseLevel);
 					TranslateZ(100.0f);
-					menu->listProgress[i]->Draw(0, 0);
+					menu->listModels[i]->Draw(0, 0);
 				} else {
-					menu->listProgress[i]->drawMode = 0;
-					menu->listProgress[i]->flags &= ~1;
-					menu->listProgress[i]->SetPartColour(0xFFC0C0C0);
+					menu->listModels[i]->drawMode = 0;
+					menu->listModels[i]->flags &= ~1;
+					menu->listModels[i]->SetPartColour(0xFFC0C0C0);
 					TranslateZ(100.0f);
-					menu->listProgress[i]->Draw(0, 0);
+					menu->listModels[i]->Draw(0, 0);
 				}
 			} else {
-				menu->listProgress[i]->drawMode = 0;
+				menu->listModels[i]->drawMode = 0;
 				TranslateZ(100.0f);
-				menu->listProgress[i]->flags &= ~1;
-				menu->listProgress[i]->Draw(0, 0);
+				menu->listModels[i]->flags &= ~1;
+				menu->listModels[i]->Draw(0, 0);
 			}
 			break;
 		}
@@ -360,43 +360,43 @@ void CGraffitiEditor::DrawListModels(BOOL openingCamera) {
 
 // Address: 0x00126920
 // Status: matching
-// Draws one of the two pointers of the custom tag editor (list entries 0x7A and 0x7B) at its
+// Draws the icon of the OK or the Back hint (list entries 0x7A and 0x7B) at its
 // position, playing the motion 2.
-void CGraffitiMenu::DrawPointer(BOOL secondPointer) {
+void CGraffitiMenu::DrawHintIcon(BOOL back) {
 	PushMatrix();
 	g_pMGameGLInterface->SetDepthBias(-10.0f);
-	if (secondPointer == FALSE) {
-		TranslateX(this->firstPointerX);
-		TranslateY(this->firstPointerY);
-		TranslateZ(this->firstPointerZ);
+	if (back == FALSE) {
+		TranslateX(this->okIconX);
+		TranslateY(this->okIconY);
+		TranslateZ(this->okIconZ);
 		Motion * motion = this->motionDat[2];
 		if (motion != NULL) {
-			g_firstPointerFrame += 1.0f;
-			if (g_firstPointerFrame >= motion->frames) {
-				g_firstPointerFrame = 0.0f;
+			g_okIconFrame += 1.0f;
+			if (g_okIconFrame >= motion->frames) {
+				g_okIconFrame = 0.0f;
 			}
 		}
-		this->listProgress[0x7A]->SetPartColour(0xFFFFFFFF);
-		this->listProgress[0x7A]->alphaOverride = 1.0f;
-		this->listProgress[0x7A]->drawMode = 0;
-		this->listProgress[0x7A]->flags &= ~1;
-		this->listProgress[0x7A]->Draw(this->motionDat[2], g_firstPointerFrame);
+		this->listModels[0x7A]->SetPartColour(0xFFFFFFFF);
+		this->listModels[0x7A]->alphaOverride = 1.0f;
+		this->listModels[0x7A]->drawMode = 0;
+		this->listModels[0x7A]->flags &= ~1;
+		this->listModels[0x7A]->Draw(this->motionDat[2], g_okIconFrame);
 	} else {
-		TranslateX(this->secondPointerX);
-		TranslateY(this->secondPointerY);
-		TranslateZ(this->secondPointerZ);
+		TranslateX(this->backIconX);
+		TranslateY(this->backIconY);
+		TranslateZ(this->backIconZ);
 		Motion * motion = this->motionDat[2];
 		if (motion != NULL) {
-			g_secondPointerFrame += 1.0f;
-			if (g_secondPointerFrame >= motion->frames) {
-				g_secondPointerFrame = 0.0f;
+			g_backIconFrame += 1.0f;
+			if (g_backIconFrame >= motion->frames) {
+				g_backIconFrame = 0.0f;
 			}
 		}
-		this->listProgress[0x7B]->SetPartColour(0xFFFFFFFF);
-		this->listProgress[0x7B]->alphaOverride = 1.0f;
-		this->listProgress[0x7B]->drawMode = 0;
-		this->listProgress[0x7B]->flags &= ~1;
-		this->listProgress[0x7B]->Draw(this->motionDat[2], g_secondPointerFrame);
+		this->listModels[0x7B]->SetPartColour(0xFFFFFFFF);
+		this->listModels[0x7B]->alphaOverride = 1.0f;
+		this->listModels[0x7B]->drawMode = 0;
+		this->listModels[0x7B]->flags &= ~1;
+		this->listModels[0x7B]->Draw(this->motionDat[2], g_backIconFrame);
 	}
 	g_pMGameGLInterface->SetDepthBias(0.0f);
 	PopMatrix();

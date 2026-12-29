@@ -24,7 +24,7 @@ struct SectionVolume {
 };
 
 // What CPlayerInput hands over for a section: the kind (in the low 16 bits;
-// the sign bit marks the section as seen from inside) and the data, by kind
+// the sign bit marks an inverted section, which concerns the region's own team) and the data, by kind
 struct SectionSource {
 	int    kind;     // 0x00
 	void * data;     // 0x04, kind 0: eight D3DVECTORs, kinds 1 and 2: an SectionVolume
@@ -74,8 +74,8 @@ struct CSysRouteSectionManager {
 	SectionMember * AddMember(UINT id, int team);
 	void RemoveMember(void * memberToRemove);
 	void MoveMember(void * memberToMove, D3DVECTOR * previous, D3DVECTOR * position);
-	BOOL IsSectionPassable(SectionRegion * region, int * sectionIndices, UINT count);
-	void calledDuringExec0Default();
+	BOOL AreSectionsClosed(SectionRegion * region, int * sectionIndices, UINT count);
+	void TestMembers();
 };
 extern CSysRouteSectionManager g_routeSectionManager;
 

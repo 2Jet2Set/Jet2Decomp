@@ -23,7 +23,7 @@ defined (inline destructor), as for g_DeathWarpManager.
 // of the step, and the state the step wants) to gather an amount or stay a
 // while, or just to be in the state; being inside the fail volumes restarts
 // the region. Each case is written out; the compiler merges the identical tails.
-void CSysChallengeRegionManager::calledDuringExec0Default() {
+void CSysChallengeRegionManager::TestMembers() {
 	for (ChallengeMember * member = this->members; member != NULL; member = member->next) {
 		for (ChallengeRegion * region = this->regions; region != NULL; region = region->next) {
 			if (region->progress[member->controllerIndex] == NULL) {

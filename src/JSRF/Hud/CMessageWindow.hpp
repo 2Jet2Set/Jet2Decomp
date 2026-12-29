@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindow.hpp
 Declarations for the object at 0x000FD870 (see CMessageWindow.cpp): the action
 CMessageWindow (vtable 0x001D1BA8, 17 slots, 0x90 bytes), the part of a
-transmission window that the windows of CFramedTransmission and CUnframedTransmission share.
+transmission window that the windows of CScrollingTransmission and CTextBoxTransmission share.
 It keeps a copy of a text and a sprite, and while it runs it makes a message
 box (CTextBox) of the kind given in row and waits for its flags.
 */
@@ -10,15 +10,15 @@ box (CTextBox) of the kind given in row and waits for its flags.
 #define CMESSAGEWINDOW_HPP
 
 #include "../Event/Action.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // Progress, g_spriteOrigin
-#include "CTextBox.hpp" // CTextBox, printableStrLen
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, g_spriteOrigin
+#include "CTextBox.hpp" // CTextBox, TextLength
 #include "CMessageWindowManager.hpp" // CMessageWindowManager
 #include "../Menu/CCharacterIcon.hpp" // CCharacterIcon, made by the constructor for the type 0
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CMessageWindow : CActBase {
-	char *            text;         // 0x44, copy of the text, made with printableStrLen
-	Progress *  sprite;       // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 0 or 1)
+	char *            text;         // 0x44, copy of the text, made with TextLength
+	CModel *  sprite;         // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 0 or 1)
 	D3DVECTOR         position;     // 0x4C, g_spriteOrigin
 	BYTE              pad_0x58[0x64 - 0x58];
 	UINT              state;        // 0x64
@@ -26,7 +26,7 @@ struct CMessageWindow : CActBase {
 	UINT              charDelay;    // 0x6C, constructor argument 6
 	UINT              canSkip;      // 0x70, constructor argument 8
 	int *             choices;      // 0x74, constructor argument 9, the choices of the text box
-	UINT              spriteChild;  // 0x78, id of the action that SetSpriteChild made
+	UINT              buttonPrompt; // 0x78, id of the action that SetButtonPrompt made
 	int               row;          // 0 to 5 the kind of the message box; the windows use it as the row
 	UINT              flags;        // 0x80
 	UINT              unused_0x84;
@@ -48,7 +48,7 @@ struct CMessageWindow : CActBase {
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
 	void RequestNextLine();
-	void SetSpriteChild(int enabled);
+	void SetButtonPrompt(int enabled);
 };
 
 #endif

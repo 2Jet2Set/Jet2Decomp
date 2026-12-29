@@ -9,11 +9,10 @@ FileManager (FileManager.hpp) declares the methods and members.
 #define PLAYERFILELOADERS_HPP
 
 #include "FileManager.hpp"
-#include "../Mission/CPaintProgress.hpp" // CLayeredProgress
-#include "../Mission/RacePathManager.hpp" // CShadowProgress
+#include "../Mission/CPaintModel.hpp" // CLayeredModel
+#include "../Mission/RacePathManager.hpp" // CShadowModel
 
-// The blocks of the first and the fourth section of an animations file
-// The steps of the read of a player, in nextCurrentCharReadSwitch.
+// The steps of readPlayer, in nextCurrentCharReadSwitch.
 enum eREADPLAYERPROGRESS {
 	eREADPLAYERPROGRESS_CHECKSHAREDANIMS = 0,
 	eREADPLAYERPROGRESS_READSHAREDANIMS = 1,
@@ -27,21 +26,39 @@ enum eREADPLAYERPROGRESS {
 	eREADPLAYERPROGRESS_PARSEPCMN = 9,
 	eREADPLAYERPROGRESS_READPV = 10,
 	eREADPLAYERPROGRESS_PARSEPV = 11,
-	eREADPLAYERPROGRESS_DONE = 12,
-	eREADPLAYERPROGRESS_TOOMANYPLAYERS = 13
+	eREADPLAYERPROGRESS_DONE = 12
 };
 
-struct PlayerAnimsBlock {
-	BYTE pad_0x000[0xB40];
-	UINT dataOffset;       // offset from the block, relocated to a pointer
+// The steps of the read of the current player, in nextCurrentCharReadSwitch.
+enum eREADCURRENTPLAYERPROGRESS {
+	eREADCURRENTPLAYERPROGRESS_CHECKSHAREDANIMS = 0, // looks for the animations of the size class, makes a record for them if none has them
+	eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS = 1,  // begins the read of the animations
+	eREADCURRENTPLAYERPROGRESS_PARSESHAREDANIMS = 2, // takes them in and links them
+	eREADCURRENTPLAYERPROGRESS_READBIN = 3,          // begins the read of the player's .bin
+	eREADCURRENTPLAYERPROGRESS_PARSEBIN = 4,         // takes it in
+	eREADCURRENTPLAYERPROGRESS_READDAT = 5,          // begins the read of the player's .dat
+	eREADCURRENTPLAYERPROGRESS_PARSEDAT = 6,         // takes it in and frees it
+	eREADCURRENTPLAYERPROGRESS_READPCMN = 7,         // counts a user of the common sounds, or begins their read
+	eREADCURRENTPLAYERPROGRESS_PARSEPCMN = 8,        // takes them in
+	eREADCURRENTPLAYERPROGRESS_READPV = 9,           // counts a user of the player's own sounds, or begins their read
+	eREADCURRENTPLAYERPROGRESS_PARSEPV = 10,         // takes them in
+	eREADCURRENTPLAYERPROGRESS_ADDTOLINKEDLIST = 11, // links the player and goes to the next slot
+	eREADCURRENTPLAYERPROGRESS_NEXTSLOT = 12,        // finds the next slot whose player is not loaded; initCurrentPlayer starts here
+	eREADCURRENTPLAYERPROGRESS_FINISHED = 13         // the read is over
 };
-struct PlayerAnimsTableEntry {
+
+// The blocks of the first and the fourth section of an animations file
+struct PlayerStatsBlock {
+	BYTE pad_0x000[0xB40];
+	UINT colliderParts;    // offset from the block, relocated to a pointer
+};
+struct PlayerTablesEntry {
 	UINT offset; // 0x00, from the table, relocated to a pointer
 	UINT pad_0x04[3];
 };
-struct PlayerAnimsTable {
+struct PlayerTables {
 	BYTE                      pad_0x000[0x904];
-	PlayerAnimsTableEntry entries[30]; // 0x904
+	PlayerTablesEntry entries[30];     // 0x904
 	BYTE                      pad_0xAE4[0xAF0 - 0xAE4];
 	UINT                      count;       // 0xAF0
 };
@@ -52,10 +69,10 @@ struct LoadedSharedAnims {
 	UINT                id;                // 0x00, SharedAnimsId
 	int                 refCount;          // 0x04
 	void *              buf;               // 0x08, D:\Media\Player\<size>.bin
-	void *              entries[0x149];   // 0x0C, relocated entries of the second section
-	PlayerAnimsBlock * block;      // 0x530, first section
-	PlayerAnimsTable * table;      // 0x534, fourth section
-	void *              motions[4];      // 0x538, third section
+	void *              motions[0x149];   // 0x0C, relocated entries of the second section
+	PlayerStatsBlock * stats;      // 0x530, first section
+	PlayerTables * tables;         // 0x534, fourth section
+	void *              cameraMotions[4]; // 0x538, third section
 	LoadedSharedAnims ** ptrToNextOfPrev;  // 0x548
 	LoadedSharedAnims *  next;             // 0x54C
 };
@@ -74,19 +91,19 @@ struct LoadedCharacter {
 	DWORD                textureKey;       // 0x20
 	DWORD                textureKeys[10];  // 0x24
 	UINT                 textureCount;     // 0x4C
-	void *               section0Copies[13];     // 0x50, copies of the first .dat section
-	CLayeredProgress *       models[13];             // 0x84, built from the second .dat section
-	void *               section2Copy;         // 0xB8
-	CGizaProgress *       section3Model;               // 0xBC
-	void *               section4Copy;         // 0xC0
-	CShadowProgress *       section5Model;       // 0xC4
-	void *               section6Copies[10];     // 0xC8
-	CLayeredProgress *       section7Models[10];           // 0xF0
+	void *               partTextures[13];       // 0x50, copies of the first .dat section
+	CLayeredModel *       models[13];                // 0x84, built from the second .dat section
+	void *               gizaPartTextures;     // 0xB8
+	CGizaModel *       gizaModel;                      // 0xBC
+	void *               shadowPartTextures;   // 0xC0
+	CShadowModel *       shadowModel;            // 0xC4
+	void *               clothPartTextures[10];  // 0xC8
+	CLayeredModel *       clothModels[10];                 // 0xF0
 	void *               binBuf;           // 0x118, D:\Media\Player\<name>.bin
-	void *               binEntries[0x149]; // 0x11C, relocated entries of the second .bin section
-	void *               binBlock;        // 0x640
-	void *               binTable;        // 0x644
-	void *               binMotions[4];     // 0x648
+	void *               binMotions[0x149]; // 0x11C, relocated entries of the second .bin section
+	void *               binStats;        // 0x640
+	void *               binTables;       // 0x644
+	void *               binCameraMotions[4]; // 0x648
 	LoadedCharacter **   ptrToNextOfPrev;  // 0x658
 	LoadedCharacter *    next;             // 0x65C
 };

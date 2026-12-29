@@ -67,12 +67,12 @@ UncoveredPause.
   `CMissionObject::IsSoundHandlePlaying`. In 0xC62B0, 0xC6460 and 0xC5B50 only the caller gives it away, through a temporary
   that stays out of ecx before the call.
 - A destructor that calls its own class's slots through the vtable it has just stored is calling an inline member,
-  defined at that point, which makes those calls (`~CInputManager` and slot 16, 0x160C30). Calls written in the
+  defined at that point, which makes those calls (`~CMGameInput8` and slot 16, 0x160C30). Calls written in the
   destructor itself are bound directly.
 
 ### MUSASHI's graphics objects
 
-MGameGL, CDrawBuffer and CDrawFactory are shaped like COM objects without being COM. They have `virtual __stdcall`
+MGameGL, DrawObjects and CDrawFactory are shaped like COM objects without being COM. They have `virtual __stdcall`
 methods in slot order, starting with `QueryInterface`, `AddRef` and `Release`, a plain `ULONG refCnt`, an empty inline
 destructor, an inline constructor that only clears members, and the real set-up in a separate `Init`:
 
@@ -103,7 +103,7 @@ vtable can be defined privately in its own unit while other units use a header's
 
 This part of MUSASHI is real COM. Its interfaces are `__declspec(novtable)` structs of pure `virtual __stdcall` slots.
 `AddRef` and `Release` live in a novtable base and count with `_InterlockedIncrement`, `QueryInterface` is in the class,
-and an `outer` object handles aggregation (CSoundSystem, CMemoryStream at 0x1753D0). The IID test is an inline helper
+and an `outer` object handles aggregation (CMGameSound8, CMemStream at 0x1753D0). The IID test is an inline helper
 written exactly like this:
 
 ```cpp
@@ -112,7 +112,7 @@ return a == b ? true : !memcmp(a, b, sizeof(IID));
 
 Writing it as `if (a == b) return true;` or with `||` gives another register, or folds the test into the jump.
 
-A slot that only a second interface declares, such as `GetBuffer` of CMemoryStream's IMemoryBuffer (0x174C70) or the
+A slot that only a second interface declares, such as `GetBuffer` of CMemStream's IMemoryBuffer (0x174C70) or the
 sound system's `QueryDirectSound` (0x168400), is pure in the interface and overridden in the class. VC7 compiles the
 override with `this` at the interface and reaches the members at `this - 4`, with no adjustor thunk.
 
@@ -139,7 +139,7 @@ is nested with success as the then-branch and the failure in the `else`, and the
 test of the result:
 
 ```cpp
-HRESULT __stdcall CBufferedFile::Open(const char * path) {        // 0x1766D0
+HRESULT __stdcall CMFile2::Open(const char * path) {              // 0x1766D0
 	HRESULT hr;
 	if (this->file != INVALID_HANDLE_VALUE) {
 		hr = CO_E_ALREADYINITIALIZED;
@@ -197,7 +197,7 @@ function returns after it.
   `x = 0`: PlaceSelectedPlayer and IsSelectedAnimationDone expand FindSelectedSlot (0x4FC40). A test after a search
   loop reads the member bound again, as in `if (painted < tag->GMarkCnt)` (0x111900).
 - A label inside an `if` body that several tests `goto` is a flag: each test sets `hit = TRUE` and the block is
-  `if (hit) {...; break;}` (CTalkRegistry::calledDuringExec, 0x6C6E0); the compiler threads the flag back into
+  `if (hit) {...; break;}` (CTalkRegistry::TestTriggers, 0x6C6E0); the compiler threads the flag back into
   the jumps.
 - Two outcomes are often told apart by a flag and a second test rather than a `goto`. The flag is set where the query
   hits, then tested: `if (!found) {...} else {...}` (0x861A0), or `BOOL keep = TRUE; switch (...) {...} if (!keep) ...`
@@ -275,7 +275,7 @@ function returns after it.
   Writing `return a == b;` gives a `sete` instead. A value copied into eax behind its setcc instruction comes from an
   if/else, not from `?:`, and a flag loaded with `movzx` after the operation is an if/else of two constants (0x87430,
   0xCFB40).
-- Clamping to a minimum or maximum is a ternary with its arms in the original's order (CMemoryStream::ReadToMemory,
+- Clamping to a minimum or maximum is a ternary with its arms in the original's order (CMemStream::ReadToMemory,
   0x1754C0). `x = f() ? 3 : 4` gives `neg; sbb; add 4`. A select that looks like arithmetic in the code,
   `0xE + (x == 0xE) * 4`, was a ternary in the source (0xD1720).
 - MUSASHI's file code asks about a Win32 failure first:
@@ -370,12 +370,12 @@ function returns after it.
   this->sweepTo.y += this->sweepTo.w;` (0xC8500), and the same in 0x15520, 0xCFCE0 and 0x8A1D0. Field by field, the
   compiler carries the float into the arithmetic (`fadd [source]`); a struct assignment copies through a `lea`; and
   an inline function holding the same three statements schedules the code around it differently (0xC8500), so it is a
-  macro. Its siblings copy four words, `v4Copy` (a colour or a matrix row: Progress's draw modes, 0x48690), and
+  macro. Its siblings copy four words, `v4Copy` (a colour or a matrix row: CModel's draw modes, 0x48690), and
   sixteen, `mCopy` (a matrix: DeviceLights). Wherever the original copies floats as integer words with the address
   re-read before each store (the stores may alias the pointer they go through: 0x28A80 writes through a locked vertex
   pointer), one of the three gives it; a vertex buffer of runtime stride takes them on byte pointers (0x15D2E0).
   `vZero(v)` clears a vector the same way, three integer stores of a register that holds zero, where `0.0f` stores
-  immediates and `memset` takes a zero register of its own (WriteSmoothNormals' sums, 0x15EB70).
+  immediates and `memset` takes a zero register of its own (WriteTangents' sums, 0x15EB70).
 - COM methods are `__stdcall`. MUSASHI's matrix stack is `__fastcall` (PopMatrix, PushMatrix 0x11EAF0). VC7 flushes
   deferred argument pops before a `__fastcall` call and not before a `__cdecl` one, which is how the convention shows.
 - A caller that tests `al` after a helper returning BOOL converts the result to BYTE at the call (IsSameIID, 0x176170).
@@ -420,7 +420,7 @@ function returns after it.
 ## Floats
 
 - Literals have enough digits to round to the original's bits: 182.04444885f (0x43360B60, which is 65536 / 360),
-  1.388888836f, 2.7777777f. Angles are integers with 0x10000 to the full turn: `int angle = ASin(c) & 0xFFFF;`.
+  1.388888836f, 2.7777777f. Angles are integers with 0x10000 to the full turn: `int angle = ACos(c) & 0xFFFF;`.
 - Float locals hold intermediate values freely: `float s = rng.get(); v = s * v;`, `float length = vNorm(n);`. Each one
   fixes an evaluation order ([x87 operand order](compiler.md#x87-operand-order-and-evaluation)).
 - Parentheses in float expressions are respected, and they often come from a macro: `((after * point[0].y) + ...)`,

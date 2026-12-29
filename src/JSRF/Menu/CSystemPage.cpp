@@ -27,16 +27,16 @@ CSystemPage::CSystemPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->selected = menu->PageSelection(1);
 	this->previous = this->selected;
 	if (g_lpActMan->GetGlobal((eGLOBAL)0x1A9) == 0) {
-		this->sprites[0] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x11);
-		this->sprites[1] = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0x10);
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0xF);
-		this->background = (Progress *)FileGet(eFILETYPE_MAP, 0, 1, 0xE);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x11);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x10);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0xF);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0xE);
 		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, 2, 0);
 	} else {
-		this->sprites[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4D);
-		this->sprites[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4C);
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4B);
-		this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4A);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4D);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4C);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4B);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4A);
 		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 4);
 	}
 	if (this->sprites[0] != NULL) {
@@ -79,7 +79,7 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -111,9 +111,9 @@ void CSystemPage::DrawListDefault(unsigned phase) {
 			PushMatrix();
 			TranslateZ(0.5f);
 			if (scale > 1.0f) {
-				SetTranslateTransformedCoord(&this->sprites[this->selected]->meshes->nodeMatrix.m[0]);
+				TranslateCoord(&this->sprites[this->selected]->meshes->nodeMatrix.m[0]);
 				Scale(scale, scale, 0.0f);
-				TranslateTransformed(&this->sprites[this->selected]->meshes->nodeMatrix.m[0]);
+				TranslateNegativeCoord(&this->sprites[this->selected]->meshes->nodeMatrix.m[0]);
 			}
 			if (this->flash < 1.0f) {
 				this->sprites[this->selected]->alphaOverride = this->flash;

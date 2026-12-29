@@ -8,8 +8,8 @@
 struct PauseOptions;
 
 struct CMissionMap : CDrawBase {
-    Progress * map;              // 0x98, FileGet(eFILETYPE_MAP, ...)
-    Progress * sprites[35];   // 0x9C, SPRNORM 0x6C-0x77, then 0xBE-0xD4 (the pins, by item type)
+    CModel * map;                // 0x98, FileGet(eFILETYPE_MAP, ...)
+    CModel * sprites[35];     // 0x9C, SPRNORM 0x6C-0x77, then 0xBE-0xD4 (the pins, by item type)
     float scale;                    // 0x128
     D3DVECTOR position;             // 0x12C, from g_stageCameraPositions by stage number
     D3DVECTOR target;               // 0x138, from g_stageCameraTargets
@@ -39,7 +39,7 @@ struct CMissionMap : CDrawBase {
     void DrawTagMarkers();
     void DrawTalkMarkers();
     void DrawBallMarker();
-    void DrawTargetMarker();
+    void DrawFlagMarker();
     void StepPath();
     void DrawPath();
     void SetState(int);

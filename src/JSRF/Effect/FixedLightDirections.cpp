@@ -11,17 +11,17 @@ UINT  getMissionFlags5Inverted();
 void SetStageAnimGroup(int animGroup);
 void * AllocVirtual(DWORD size);
 void   virtualFree(void * ptr);
-void __stdcall ReleaseGLHandle(UINT handle);
+void __stdcall ReleaseMaterial(UINT handle);
 void __stdcall FreeAligned16(void * block);
-int __stdcall CreateGLHandle(void * material);
+int __stdcall CreateMaterial(void * material);
 void * __stdcall AllocAligned16(UINT size);
-BOOL IsMeshVisible(DWORD flags, ProgressMesh * mesh);
+BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 extern const DWORD g_materialTextureOps[]; // texture stage 1 operations by material blend
 extern const DWORD g_materialBlendFactors[][2]; // blend factors by material blend
 extern const DWORD g_materialAnimPeriods[]; // animation frame lengths by material blend
-extern DWORD g_progressLayouts[]; // vertex formats by Progress::+0x18
-void DrawAnimated(struct Progress * progress, struct ProgressMesh * meshes, struct Motion * anim, float time, int kind);
+extern DWORD g_modelLayouts[];    // vertex formats by CModel::+0x18
+void DrawAnimated(struct CModel * model, struct ModelMesh * meshes, struct Motion * anim, float time, int kind);
 extern UINT g_objectCount;
 
 extern BOOL g_fogEnable;

@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Actor/CBenz.hpp
 Declarations for the object at 0x000D62C0 (see CBenz.cpp): the sound
 helper of the owner and the mission object CBenz (vtable 0x001CE5F0,
-0x2E0 bytes) that walks a list of points and bounces off the stage, derived
+0x2E0 bytes) that drives a list of points and is pushed out of the walls, derived
 from CPointWalker.
 */
 
@@ -16,7 +16,7 @@ from CPointWalker.
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Hud/Timer.hpp" // MakeSegment, SegmentRecord
 #include "../Stage/CPointRegistry.hpp" // DistanceToLine
-#include "../Stage/TouchTrigger.hpp" // MakeExplosion
+#include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Stage/CSysTagManager.hpp" // CEffectManager, g_lpTagManager
 #include "../Player/Motion.hpp"
 
@@ -24,7 +24,7 @@ int __cdecl PlayBenzSound(int id, D3DVECTOR * position);
 
 // What the object reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BENZ, 0, 0) returns
 struct CarFile {
-	Progress * *  models;       // 0x00
+	CModel * *  models;         // 0x00
 	BYTE          pad_0x04[0x14];
 	Motion * *     animations;   // 0x18
 	BYTE          pad_0x1C[4];
@@ -43,11 +43,11 @@ struct CBenz : CPointWalker {
 	BYTE                    pad_0xB8[0x10];
 	int                     lastYaw;             // 0xC8
 	BYTE                    pad_0xCC[4];
-	D3DVECTOR4              position4;      // 0xD0, the model's place in view space
-	int                     fade;           // 0xE0, how visible the model is (GetVisibility)
+	D3DVECTOR4              viewSphere;     // 0xD0, the model's place in view space
+	int                     visibility;     // 0xE0, how visible the model is (GetVisibility)
 	float                   lastSpeed;          // 0xE4
 	float                   fallStartY;       // 0xE8
-	Progress * *            models;         // 0xEC
+	CModel * *            models;           // 0xEC
 	Motion * *               animations;     // 0xF0
 	Motion *                  pose;           // 0xF4
 	float                   walkFrame;       // 0xF8
@@ -86,7 +86,7 @@ struct CBenz : CPointWalker {
 	void QueueFootQueries();
 	void SettleOnFloor();
 	void WalkToPlayer();                                        // folded into the same method of CPatcar (0x000E90A0)
-	BOOL IsOnRoute(BOOL updateIndex);                           // 0x000D7540
+	BOOL IsPlayerNearRoute(BOOL updateIndex);                   // 0x000D7540
 	void ChasePlayer();                                   // a state of the table
 	void UpdateAnimations();
 };

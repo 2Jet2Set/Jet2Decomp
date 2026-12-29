@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CBenz.cpp
 Object 0x000D62C0-0x000D7CEA: the sound helper of the owner and the mission
-object CBenz (vtable 0x001CE5F0, 0x2E0 bytes) that walks a list of
-points and bounces off the stage, derived from CPointWalker.
+object CBenz (vtable 0x001CE5F0, 0x2E0 bytes) that drives a list of points and is pushed out of the walls, derived from CPointWalker.
 */
 
 #include <string.h>
@@ -62,7 +61,7 @@ CBenz::CBenz(CMissionObject * owner) {
 	this->models[2]->stage1Key = 0x299D7657;
 	this->state = 0;
 	this->walkFrame = 0.0f;
-	this->position4 = this->models[0]->wholeMesh->sphere;
+	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->states = g_benzStates;
 	this->pose = NewAnimation(this->animations[0], 1);
 	this->collider = g_collisionManager.createColliderSphere(&g_benzCollider);
@@ -78,7 +77,7 @@ CBenz::CBenz(CMissionObject * owner) {
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_benzTag, -1, -1, TRUE, 0.2f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
-		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, FALSE);
 		}
@@ -110,12 +109,12 @@ CBenz::~CBenz() {
 		g_lpTagManager.RemoveTag(this->tag);
 	}
 	if (this->collision != NULL) {
-		g_collisionManager.RemoveNode(this->collision);
+		g_collisionManager.RemoveObject(this->collision);
 	}
 	if (this->collider != NULL) {
 		g_collisionManager.freeCollider(this->collider);
 	}
-	operator_delete_wrapper(this->pose);
+	FreeAnimation(this->pose);
 }
 
 // Address: 0x000D6640
@@ -124,7 +123,7 @@ CBenz::~CBenz() {
 // model in view space (pass 2); the passes 15 and 16 draw the extra model
 // while the model is shown.
 void CBenz::Draw(unsigned phase) {
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
 		RotateY(this->owner->angles.y + 0x8000);
@@ -136,32 +135,32 @@ void CBenz::Draw(unsigned phase) {
 		} else {
 			model = (EnemyModel *)this->models[2];
 		}
-		if (this->pointHeld != 0) {
+		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
-			this->pointHeld = 0;
+			this->releasePoint = 0;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->position4, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
 		this->owner->flags &= ~0x400000;
-		if (this->fade == 0) {
+		if (this->visibility == 0) {
 			this->owner->flags |= 0x400000;
 			return;
 		}
-		g_missionGeometry->DrawTagProgress(this->tag);
+		g_missionGeometry->DrawTagMarker(this->tag);
 		model->tagFraction = this->tagFraction;
 		model->tagOffset = this->tagOffset;
-		model->stage1AlphaOffset = this->light;
+		model->stage1VOffset = this->light;
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->position4.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case 0xF:
 	case 0x10:
-		if (this->fade != 1 && this->fade != 2) {
+		if (this->visibility != 1 && this->visibility != 2) {
 			return;
 		}
 		RotateY(this->owner->angles.y + 0x8000);
@@ -177,7 +176,7 @@ void CBenz::Draw(unsigned phase) {
 // Status: matching
 // Slot 3: as slot 2 without the tag.
 void CBenz::DrawFreezeCam(unsigned phase) {
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
 		EnemyModel * model = (EnemyModel *)this->models[0];
@@ -185,23 +184,23 @@ void CBenz::DrawFreezeCam(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->position4, params->showDistance, params->fadeDistance, params->goneDistance);
-		if (this->fade != 0) {
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		if (this->visibility != 0) {
 			model->tagFraction = this->tagFraction;
 			model->tagOffset = this->tagOffset;
-			model->stage1AlphaOffset = this->light;
+			model->stage1VOffset = this->light;
 			model->Draw(0, 0);
 			return;
 		}
 		break;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->position4.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		break;
 	case 0xF:
 	case 0x10:
-		if (this->fade == 1 || this->fade == 2) {
+		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -232,12 +231,12 @@ void CBenz::PlaceAtStart() {
 // Status: matching
 // The parameters are cast in place, not held in a local: with a local
 // pointer the allocator reuses eax for the limit and takes ecx for
-// &position4, so the helper object is loaded after the address; cast in
+// &viewSphere, so the helper object is loaded after the address; cast in
 // place the limit goes to ecx, the address to edx and the helper object is
 // loaded between the pushes as in the original. count <= 2 (not < 3) gives
 // the shared constant 2 in eax.
 void CBenz::WaitForPlayer() {
-	if (!g_missionGeometry->IsSphereInView(&this->position4, this->params->goneDistance)) {
+	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
 		this->owner->flags &= ~0x101;
 		if (this->count <= 2) {
 			this->state = 5;
@@ -283,7 +282,7 @@ void CBenz::StopTagged() {
 	this->owner->speed = 0;
 	this->owner->StopSoundHandle(&this->handle);
 	this->owner->RunCallback(0x20, &this->owner->position);
-	g_missionGeometry->ShowTextOverlay();
+	g_missionGeometry->ShowDefeatedCount();
 }
 
 // Address: 0x000D6B50
@@ -310,7 +309,7 @@ void CBenz::BlowUp() {
 		this->counter = 0;
 		this->state = 9;
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -351,7 +350,7 @@ void CBenz::QueueFootQueries() {
 		}
 	}
 	if (!(this->owner->flags & 0x1000000)) {
-		g_collisionManager.setupSphereCollider(this->collider, this->shape);
+		g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 		this->body.collider = this->collider;
 		g_collisionManager.addColliderSphereQuery(&this->body);
 		g_collisionManager.PoseObject(this->collision);
@@ -361,7 +360,7 @@ void CBenz::QueueFootQueries() {
 
 // Address: 0x000D6D80
 // Status: matching
-// FindHitWithFlags is an CPointWalker member that ignores this (the original
+// FindHitWithFlags is a CPointWalker member that ignores this (the original
 // passes this in ecx, as does its other caller 0x000E8A98). In the tails that level a pair of corners the half is
 // computed before the middle: VC7 loads the operand of an add that the source mentions later first, so the half must be
 // mentioned first to give the original's fld st(1); fadd st(1) (see docs/compiler.md).
@@ -421,7 +420,7 @@ void CBenz::SettleOnFloor() {
 					if (this->cornerEffects[i] >= 0) {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL && at != NULL) {
-							effects->SetDirection(this->cornerEffects[i], at);
+							effects->SetPosition(this->cornerEffects[i], at);
 						}
 					} else {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -430,7 +429,7 @@ void CBenz::SettleOnFloor() {
 						}
 					}
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
-						this->owner->PlaySoundAt(this->sounds[i], at);
+						this->owner->MoveSoundHandle(this->sounds[i], at);
 					} else {
 						this->sounds[i] = this->owner->RunCallback(0x1F, at);
 					}
@@ -505,8 +504,8 @@ void CBenz::SettleOnFloor() {
 			if (owner->flags & 0x80) {
 				if (this->fallStartY - feet[0].y > 50.0f) {
 					owner->flags |= 0x2000;
-					this->owner->GiveBackCount(1);
-					g_missionGeometry->ShowTextOverlay();
+					this->owner->CountDefeated(1);
+					g_missionGeometry->ShowDefeatedCount();
 					owner = this->owner;
 					if (owner != NULL) {
 						owner->SetDelete(owner);
@@ -541,9 +540,9 @@ void CBenz::SettleOnFloor() {
 	}
 	D3DVECTOR back;
 	D3DVECTOR front;
-	vSubScaleAdd(&back, &feet[2], &feet[3], 0.5f);
-	vSubScaleAdd(&front, &feet[0], &feet[1], 0.5f);
-	vSubScaleAdd(&this->position, &front, &back, 0.5f);
+	vLerp(&back, &feet[2], &feet[3], 0.5f);
+	vLerp(&front, &feet[0], &feet[1], 0.5f);
+	vLerp(&this->position, &front, &back, 0.5f);
 	vSub(&front, &back);
 	if (n > 0) {
 		float length = 0.0f;
@@ -623,16 +622,15 @@ void CBenz::WalkToPlayer() {
 
 // Address: 0x000D7540
 // Status: matching
-// Symbol: ?IsOnRoute@CBenz@@QAEHH@Z
+// Symbol: ?IsPlayerNearRoute@CBenz@@QAEHH@Z
 // Defect of the original: the neighbour before the nearest point is `i - 1` (the loop
 // counter, the count after the search) where `nearest - 1` was meant; the original
 // computes lea eax, [edi - 1] from the counter. One segment local serves both neighbours
 // (the frame is 0x50 bytes); the first dot product is its own local (reusing best swaps
 // the slots of best and nearest); the limit FAbs(dot) is taken before FAbs(along).
-// Whether the object is on the route (within the reach of the segments around
-// the point nearest to the player); otherwise it picks the neighbour that the
+// Whether the player is near the route (within the reach of the segments around the point nearest to the player); otherwise it picks the neighbour that the
 // player is more in line with and stores it as the next index (0x3C).
-BOOL CBenz::IsOnRoute(BOOL updateIndex) {
+BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
 	float best = vDistSquared(&this->points->position, player);
@@ -696,7 +694,7 @@ void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	machine->count = record->count;
 	machine->points = (WalkPoint *)record->data;
 	object->walker = machine;
-	object->first = NULL;
+	object->firstMember = NULL;
 	object->m_ActFlag = (eACTFLAG)0x4010;
 	object->callback = PlayBenzSound;
 }

@@ -16,7 +16,7 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 
 struct CMarquee : CActBase {
 	char * text;     // 0x44
-	float  unusedX;   // constructor argument (5.0f from PauseWindow, the only caller)
+	float  unusedX;   // constructor argument (5.0f from MissionStartWindow, the only caller)
 	float  y;        // 0x4C
 	void * unused_0x50; // 0 at first
 	float  x;        // 0x54, starts at 640.0

@@ -4,13 +4,13 @@ CMessageWindowManager (vtable 0x001D1BF0, id 0x1165) and the functions of
 the mission scripts that use it.
 
 The object ends with ShowKindMessage at 0x000FEA7D: the wrappers from 0x000FEA80
-(setShowText, ...) are their own object (MessageWindowCalls).
+(ShowTextMessage, ...) are their own object (MessageWindowCalls).
 */
 
 #include "CMessageWindowManager.hpp"
 #include "../Effect/CLensFlare.hpp" // LightStack
 #include "../Menu/CChoiceBox.hpp" // CChoiceBox
-#include "CUnframedTransmission.hpp" // CUnframedTransmission, CFramedTransmission and CMessageWindow
+#include "CTextBoxTransmission.hpp" // CTextBoxTransmission, CScrollingTransmission and CMessageWindow
 #include "../Files/Language.hpp"
 
 // Slot 3: the full screen, then the children. The original has this method, but the linker
@@ -38,11 +38,11 @@ CMessageWindowManager::CMessageWindowManager(CActBase * lpParent, eACTID ActID, 
 		this->entries[i].text = NULL;
 	}
 	for (int i = 0; i < 16; i++) {
-		this->missionTable[0][i] = 0;
-		this->missionTable[1][i] = 0;
-		this->missionTable[2][i] = 0;
-		this->missionTable[3][i] = 0;
-		this->missionTable[4][i] = 0;
+		this->textNumbers[0][i] = 0;
+		this->textNumbers[1][i] = 0;
+		this->textNumbers[2][i] = 0;
+		this->textNumbers[3][i] = 0;
+		this->textNumbers[4][i] = 0;
 	}
 	LightSettings light;
 	g_lightStack.CopyDefaultPart(&light);
@@ -71,29 +71,27 @@ CMessageWindowManager::~CMessageWindowManager() {
 // Address: 0x000FDFB0
 // Status: matching
 // Shows the row row of the transmission table, spoken by the character character: makes
-// the transmission window (id 6) when there is none, or, when the window shows a shorter
-// row, asks it for the new one. notInStory chooses the window with a frame
-// (CFramedTransmission) or the one without (CUnframedTransmission).
-void CMessageWindowManager::ShowTransmission(int row, int character, UINT secondRow, BOOL notInStory) {
+// the transmission window (id 6) when there is none, or, when the window shows a row of lower priority, asks it for the new one. notInStory chooses the window with a scrolling line (CScrollingTransmission) or the one with a text box (CTextBoxTransmission).
+void CMessageWindowManager::ShowTransmission(int row, int character, UINT flagsLeft, BOOL notInStory) {
 	if (this->windows[6] == (eACTID)-1) {
 		this->windows[6] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 		if (notInStory == 1) {
-			new CFramedTransmission(this, this->windows[6], (eACTFLAG)0x100, 6, row, character, secondRow);
+			new CScrollingTransmission(this, this->windows[6], (eACTFLAG)0x100, 6, row, character, flagsLeft);
 		} else {
-			new CUnframedTransmission(this, this->windows[6], (eACTFLAG)0x100, 6, row, character, secondRow);
+			new CTextBoxTransmission(this, this->windows[6], (eACTFLAG)0x100, 6, row, character, flagsLeft);
 		}
 	} else {
 		DJKTransmissionInfo * rows = g_djkTransmissionInfo[g_Language.Get()];
 		if (notInStory == 1) {
-			CFramedTransmission * window = (CFramedTransmission *)g_lpActMan->GetAction(this->windows[6]);
-			if (rows[row].field > window->GetField()) {
-				window->RequestRow(row, character, secondRow);
+			CScrollingTransmission * window = (CScrollingTransmission *)g_lpActMan->GetAction(this->windows[6]);
+			if (rows[row].priority > window->GetPriority()) {
+				window->RequestRow(row, character, flagsLeft);
 			}
 		} else {
-			CUnframedTransmission * window = (CUnframedTransmission *)g_lpActMan->GetAction(this->windows[6]);
-			if (rows[row].field > window->GetField()) {
-				StopThirdADXTrack();
-				window->RequestRow(row, character, secondRow);
+			CTextBoxTransmission * window = (CTextBoxTransmission *)g_lpActMan->GetAction(this->windows[6]);
+			if (rows[row].priority > window->GetPriority()) {
+				StopVoiceLine();
+				window->RequestRow(row, character, flagsLeft);
 			}
 		}
 	}
@@ -101,7 +99,7 @@ void CMessageWindowManager::ShowTransmission(int row, int character, UINT second
 
 // Address: 0x000FE160
 // Status: matching
-// Asks the window of the kind kind to end (slot 16).
+// Asks the window of kind `kind` to end (slot 16).
 void CMessageWindowManager::EndWindowOfKind(int kind) {
 	eACTID id = this->windows[kind];
 	if (id != (eACTID)-1) {
@@ -139,7 +137,7 @@ void CMessageWindowManager::DeleteWindows() {
 // Status: matching
 // Ends the window of the kind 0 if it was made with the value iconCharacter, or drops the
 // entry that waits with that value; otherwise makes the window of the entry that waits.
-void CMessageWindowManager::UpdateFirstWindow(int iconCharacter) {
+void CMessageWindowManager::CloseSpeakerWindow(int iconCharacter) {
 	if (this->windows[0] != (eACTID)-1) {
 		CMessageWindow * window = (CMessageWindow *)g_lpActMan->GetAction(this->windows[0]);
 		if (window != NULL && window->iconCharacter == iconCharacter) {
@@ -169,7 +167,7 @@ void CMessageWindowManager::UpdateFirstWindow(int iconCharacter) {
 
 // Address: 0x000FE370
 // Status: matching
-// A window of the kind kind has ended: makes the one that waits, if there is one.
+// A window of kind `kind` has ended: makes the one that waits, if there is one.
 void CMessageWindowManager::WindowEnded(int kind) {
 	if (this->pending[kind] == -1) {
 		this->windows[kind] = (eACTID)-1;
@@ -186,8 +184,7 @@ void CMessageWindowManager::WindowEnded(int kind) {
 
 // Address: 0x000FE480
 // Status: matching
-// How the window of the kind kind stands: 0 none, 2 running, 1 or 3 ended
-// (0x2000000 set in its flags; 3 when 0x1000000 is set too).
+// How the window of kind `kind` stands: 0 none, 2 while the letters run, 1 when the line is shown and waits (0x2000000 set in its flags), 3 when that line is the last (0x1000000 set too).
 UINT CMessageWindowManager::WindowState(int kind) {
 	eACTID id = this->windows[kind];
 	if (id != (eACTID)-1) {
@@ -206,7 +203,7 @@ UINT CMessageWindowManager::WindowState(int kind) {
 // Address: 0x000FE4E0
 // Status: matching
 // Shows a clip of the transmission table; three clip numbers are redirected.
-void playProfKClip(UINT clipID, UINT character, UINT secondRow) {
+void playProfKClip(UINT clipID, UINT character, UINT flagsLeft) {
 	BOOL notInStory = g_lpActMan->GetGlobal(eGLOBAL_CHAPTER) >= 0x14;
 	if (clipID == 0xA6) {
 		clipID = 0x5E;
@@ -217,13 +214,13 @@ void playProfKClip(UINT clipID, UINT character, UINT secondRow) {
 	}
 	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
-		manager->ShowTransmission(clipID, character, secondRow, notInStory);
+		manager->ShowTransmission(clipID, character, flagsLeft, notInStory);
 	}
 }
 
 // Address: 0x000FE550
 // Status: matching
-// Asks the window of the kind kind to end.
+// Asks the window of kind `kind` to end.
 void EndWindow(int kind) {
 	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL && manager->windows[kind] != (eACTID)-1) {
@@ -248,7 +245,7 @@ void ClearWindows() {
 void ReleaseSpeakerWindow(int iconCharacter) {
 	CActBase * manager = g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
-		((CMessageWindowManager *)manager)->UpdateFirstWindow(iconCharacter);
+		((CMessageWindowManager *)manager)->CloseSpeakerWindow(iconCharacter);
 	}
 }
 
@@ -282,19 +279,19 @@ int GetWindowState(int kind) {
 
 // Address: 0x000FE650
 // Status: matching
-// A word of the table at 0x184 of the action: the row is (row << 4) + index.
-int ReadMissionTable(int row, int index) {
+// A number that the code $v of a text writes, by the kind of the window and the index.
+int GetTextNumber(int row, int index) {
 	int result = 0;
 	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
-		result = manager->missionTable[row][index];
+		result = manager->textNumbers[row][index];
 	}
 	return result;
 }
 
 // Address: 0x000FE8A0
 // Status: matching
-// Shows a message of the kind kind (iconCharacter and the strings' delay are those of the
+// Shows a message of kind `kind` (iconCharacter and the strings' delay are those of the
 // window): makes the window if the kind has none, or keeps the message until the window
 // of the kind ends and asks it to end. A message of another kind than 6 removes the
 // transmission window.
@@ -303,7 +300,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 		if (this->windows[6] != (eACTID)-1) {
 			CActBase * window = g_lpActMan->GetAction(this->windows[6]);
 			if (window != NULL) {
-				StopThirdADXTrack();
+				StopVoiceLine();
 				window->SetDelete(window);
 				window->SetDeleteChild(window->m_lpChild);
 			}
@@ -328,7 +325,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 			delete this->entries[kind].text;
 			this->entries[kind].text = NULL;
 		}
-		UINT length = printableStrLen(str);
+		UINT length = TextLength(str);
 		char * copy = (char *)operator new(length);
 		this->entries[kind].text = copy;
 		memcpy(copy, str, length);
@@ -348,7 +345,7 @@ void CMessageWindowManager::ShowKindMessage(int kind, int iconCharacter, UINT ch
 // Status: matching
 // Quality: stand-in (inline on a function the header declares plain and other objects call)
 // The length of a text with its end code ("$r" and a zero), which the copies keep.
-inline UINT printableStrLen(char * text) {
+inline UINT TextLength(char * text) {
 	UINT i = 0;
 	for (;;) {
 		if (text[i++] != '$') {

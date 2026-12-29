@@ -4,7 +4,7 @@ The projectiles of the player's items (vtables 0x001CD120, 0x001CD170,
 
 The classes are named after their vtables. The virtual
 methods the base class adds (slots 0x40, 0x44 and 0x48) are UpdateFlight,
-CheckHit and DrawShadow.
+CheckHit and DrawGiza.
 */
 
 #ifndef CPROJECTILE_HPP
@@ -12,7 +12,7 @@ CheckHit and DrawShadow.
 
 #include "../Event/Action.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Effect/CLensFlare.hpp" // Progress, CollisionQuery
+#include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include <xtl.h>
 
 // Collider templates of the projectiles: the one tested against other
@@ -49,9 +49,9 @@ struct CProjectile : CActBase {
 	UINT        stageFrames;       // frames since the stage was tested
 	UINT        aliveFrames;       // frames alive
 	FlightParams * flightParams;    // flight parameters
-	Progress *  model;       // FileGet(eFILETYPE_MISC, 0, 1, 0xE)
-	struct PlayerModel * shadowModel; // FileGet(eFILETYPE_MISC, 0, 2, 0), the shadow
-	Progress *  glowModel;             // FileGet(eFILETYPE_MISC, 0, 3, 0)
+	CModel *  model;         // FileGet(eFILETYPE_MISC, 0, 1, 0xE)
+	struct PlayerModel * gizaModel;   // FileGet(eFILETYPE_MISC, 0, 2, 0)
+	CModel *  shadowModel;             // FileGet(eFILETYPE_MISC, 0, 3, 0)
 	D3DVECTOR   worldPosition;       // position in world space
 	float       radius;       // radius
 	CollisionQuery      stageQuery;  // stage query around the position
@@ -68,8 +68,8 @@ struct CProjectile : CActBase {
 	// Flying (Exec0Default in state 0), and its Exec1Default; empty here
 	virtual void UpdateFlight() {}
 	virtual void CheckHit() {}
-	// Draws the shadow (DrawListDefault phase 8)
-	virtual void DrawShadow(unsigned phase);  // 0x000866F0
+	// Draws the giza model (DrawListDefault phase 8)
+	virtual void DrawGiza(unsigned phase);    // 0x000866F0
 
 	void PushOutOfStage();
 	void QueryAfterDelay();
@@ -83,7 +83,7 @@ struct CMine : CProjectile {
 	CMine(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3DVECTOR * position, D3DVECTOR * direction);
 	virtual void UpdateFlight();                  // 0x00086940
 	virtual void CheckHit();                  // 0x00086960
-	virtual void DrawShadow(unsigned phase) {}  // folded into Nop1Arg
+	virtual void DrawGiza(unsigned phase) {}    // folded into Nop1Arg
 };
 
 // CFallingProjectile and CHomingProjectile share CheckHit (0x00086AA0): the copy of

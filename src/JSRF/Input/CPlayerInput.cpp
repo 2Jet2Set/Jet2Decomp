@@ -14,7 +14,7 @@ follow in source order.
 #include "PadHost.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
-// Evaluates x twice, as the original does (EnterMode7 calls AngleDiff
+// Evaluates x twice, as the original does (EnterHandplant calls AngleDiff
 // again for the result)
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
@@ -165,7 +165,7 @@ BOOL CPlayerInput::FindPath(RouteTarget * target, D3DVECTOR * from, D3DVECTOR * 
 	BOOL found = FALSE;
 	for (UINT g = 0; g < target->graphCount; g++) {
 		PathGraph * graph = &target->graphs[g];
-		if (!this->IsInGoalNode(graph) || !this->IsSectionBlocked(graph->sectionIndices, graph->sectionCount)) {
+		if (!this->IsOnGraph(graph) || !this->AreSectionsOpen(graph->sectionIndices, graph->sectionCount)) {
 			continue;
 		}
 		for (UINT i = 0; i < graph->nodeCount; i++) {
@@ -299,7 +299,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			case 0:
 				if (this->IsConditionMet((PathGraph *)this->route->entries[i].content)) {
 					PathGraph * graph = (PathGraph *)this->route->entries[i].content;
-					if (this->IsInGoalNode(graph) && this->IsSectionBlocked(graph->sectionIndices, graph->sectionCount)) {
+					if (this->IsOnGraph(graph) && this->AreSectionsOpen(graph->sectionIndices, graph->sectionCount)) {
 						this->routeEntry = &this->route->entries[i];
 					}
 				}
@@ -352,7 +352,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 		for (UINT n = 0; n < graph->nodeCount; n++) {
 			if (IsInVolume(&player->position, (D3DVECTOR *)&graph->nodes[n])) {
 				PathNode * node = &graph->nodes[n];
-				if (this->IsSectionBlocked(node->sectionIndices, node->sectionCount) && node->kind == 3) {
+				if (this->AreSectionsOpen(node->sectionIndices, node->sectionCount) && node->kind == 3) {
 					input->buttons |= 2;
 					return;
 				}
@@ -393,7 +393,7 @@ void CPlayerInput::FillComputerInput(InputRecord * input) {
 			}
 			for (UINT m = 0; m < graph->nodeCount; m++) {
 				PathNode * button = &graph->nodes[m];
-				if (button->kind == 3 && IsInVolume(&player->position, (D3DVECTOR *)button) && this->IsSectionBlocked(button->sectionIndices, button->sectionCount)) {
+				if (button->kind == 3 && IsInVolume(&player->position, (D3DVECTOR *)button) && this->AreSectionsOpen(button->sectionIndices, button->sectionCount)) {
 					input->buttons |= 2;
 					return;
 				}
@@ -424,7 +424,7 @@ void CPlayerInput::Exec0Default() {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 		if (player != NULL && player->cameraMode != 0 && g_lpActMan->GetGlobal((eGLOBAL)436) == 0) {
 			this->cutsceneActive = 0;
-			player->NextState(0);
+			player->EnterSkate(0);
 		}
 	} else {
 		int animation = g_lpActMan->GetGlobal((eGLOBAL)(this->controllerIndex + 237));
@@ -655,7 +655,7 @@ void CPlayerInput::Exec0Default() {
 	default: {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 		if (player != NULL) {
-			player->restoreStats(FALSE);
+			player->UseDefaultStats(FALSE);
 		}
 		break;
 	}
@@ -676,7 +676,7 @@ void CPlayerInput::Exec0Default() {
 		}
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 		if (player != NULL) {
-			player->restoreStats(TRUE);
+			player->UseDefaultStats(TRUE);
 		}
 		break;
 	}
@@ -704,7 +704,7 @@ void CPlayerInput::Exec0Default() {
 		}
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 		if (player != NULL) {
-			player->restoreStats(TRUE);
+			player->UseDefaultStats(TRUE);
 		}
 		break;
 	}
@@ -770,7 +770,7 @@ void CPlayerInput::ResetState() {
 	this->state = 0;
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
-		player->NextState(0);
+		player->EnterSkate(0);
 	}
 }
 
@@ -854,10 +854,10 @@ void CPlayerInput::setWillPlayVictoryDance(BOOL bVal) {
 
 // Address: 0x000A63C0
 // Status: matching
-void CPlayerInput::RequestIntro() {
+void CPlayerInput::RequestVictoryAnimation() {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
-		player->introRequested = 1;
+		player->victoryAnimationRequested = 1;
 	}
 }
 
@@ -1033,8 +1033,8 @@ BOOL CPlayerInput::SearchGraph(PathGraph * graph, PathNode * node, D3DVECTOR * f
 
 // Address: 0x000A68D0
 // Status: matching
-// Whether the player is in a goal node (kind 0 or 1) of the graph.
-BOOL CPlayerInput::IsInGoalNode(PathGraph * graph) {
+// Whether the player is in a node of the graph that the stick steers to (kind 0 or 1).
+BOOL CPlayerInput::IsOnGraph(PathGraph * graph) {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
 		for (UINT i = 0; i < graph->nodeCount; i++) {
@@ -1049,9 +1049,9 @@ BOOL CPlayerInput::IsInGoalNode(PathGraph * graph) {
 // Address: 0x000A6950
 // Status: matching
 // Inline: also expanded in FindPath and FillComputerInput.
-inline BOOL CPlayerInput::IsSectionBlocked(int * sectionIndices, int sectionCount) {
+inline BOOL CPlayerInput::AreSectionsOpen(int * sectionIndices, int sectionCount) {
 	if (this->sectionRegion != NULL) {
-		return !g_routeSectionManager.IsSectionPassable(this->sectionRegion, sectionIndices, sectionCount);
+		return !g_routeSectionManager.AreSectionsClosed(this->sectionRegion, sectionIndices, sectionCount);
 	}
 	return TRUE;
 }
@@ -1060,11 +1060,11 @@ inline BOOL CPlayerInput::IsSectionBlocked(int * sectionIndices, int sectionCoun
 // Status: matching
 // CPlayerInput::`scalar deleting destructor', generated with the vtable.
 
-extern D3DVECTOR g_chaseEyeOffset;
+extern D3DVECTOR g_wallrideEyeOffset;
 
-extern UINT g_chaseFov;
+extern UINT g_wallrideFov;
 
-extern D3DVECTOR g_wallEyeOffset;
+extern D3DVECTOR g_grindEyeOffset;
 
 extern D3DVECTOR g_verticalGrindEyeOffset;
 

@@ -29,7 +29,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     this->index = 0;
     switch (this->mode) {
     case 2:
-        this->sprites[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x68);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x68);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
         this->sprites[3] = NULL;
@@ -39,7 +39,7 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
         this->animations[3] = NULL;
         break;
     case 1:
-        this->sprites[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x67);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x67);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
         this->sprites[3] = NULL;
@@ -49,10 +49,10 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
         this->animations[3] = NULL;
         break;
     case 0:
-        this->sprites[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x63);
-        this->sprites[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x64);
-        this->sprites[2] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x65);
-        this->sprites[3] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x66);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x63);
+        this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x64);
+        this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x65);
+        this->sprites[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x66);
         this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xA);
         this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xB);
         this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xC);
@@ -192,16 +192,16 @@ void CCountdown::DrawListDefault(unsigned phase) {
         if (this->state != 5) {
             g_pMGameGLInterface->SetDepthBias(-24.9f);
             PushIdentityMatrix();
-            SetTranslateTransformedCoord(&this->position.x);
+            TranslateCoord(&this->position.x);
             for (int i = 0; i < 4; i++) {
                 PushMatrix();
                 if (this->sprites[i] != NULL) {
                     if (0.0f < this->alpha[i]) {
                         if (this->alpha[i] < 1.0f) this->sprites[i]->SetPartColour(rint(this->alpha[i] * 255.0f) << 24 | 0xFFFFFF);
                         if (this->alpha[i] > 0.0f) {
-                            SetTranslateTransformedCoord(this->sprites[i]->meshes->nodeMatrix.m);
+                            TranslateCoord(this->sprites[i]->meshes->nodeMatrix.m);
                             Scale(this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f, this->size[i] * 3.0f + 1.5f);
-                            TranslateTransformed(this->sprites[i]->meshes->nodeMatrix.m);
+                            TranslateNegativeCoord(this->sprites[i]->meshes->nodeMatrix.m);
                             this->sprites[i]->Draw(NULL, 0.0f);
                         }
                     }

@@ -1,9 +1,9 @@
 /* JSRF Decompilation: JSRF/data_0021D5D0.cpp
 Data only: the DJ's transmissions, one table per language, and the table of them by language. Their strings
-lie behind CFramedTransmission's vtable and constants in the image, where the next object's data comes out.
+lie behind CScrollingTransmission's vtable and constants in the image, where the next object's data comes out.
 */
 
-#include "Hud/CFramedTransmission.hpp"
+#include "Hud/CScrollingTransmission.hpp"
 
 // Address: 0x0021D5D0
 DJKTransmissionInfo g_djkTransmissionInfoJapanese[97] = {

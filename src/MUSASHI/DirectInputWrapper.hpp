@@ -5,7 +5,7 @@ are those of DIDEVICEINSTANCE, DIDEVCAPS, DIDATAFORMAT, DIEFFECT and DIPROPRANGE
 called on the lower device are those of IDirectInputDevice8, and the numbers are DIPROP_*,
 DI8DEVTYPE_* and DIPH_* values), as COM objects with the usual three IUnknown slots.
 
-Two classes live here: the manager CInputManager (vtable 0x001E1900, constructed by the
+Two classes live here: the manager CMGameInput8 (vtable 0x001E1900, constructed by the
 previous object) and the device object CInputDevice (vtable 0x001E1968, CInputDevice.hpp). The
 manager is a view here with a hand vtable struct, which the other units call through. The methods
 are __stdcall members, the object is the first stack argument.
@@ -48,7 +48,7 @@ void __cdecl operator delete(void *) throw();
 #define DI8DEVTYPE_KEYBOARD     0x13
 #define DI8DEVTYPE_JOYSTICK     0x14
 
-struct CInputManager;
+struct CMGameInput8;
 struct CInputDevice;
 
 // DIDEVICEINSTANCE (ANSI): 0x244 bytes.
@@ -193,9 +193,9 @@ DWORD * __cdecl _Uninit_copy(PtrIt<DWORD> from, PtrIt<DWORD> to, DWORD * dest, v
 IUnknown ** __cdecl _Uninit_copy(PtrIt<IUnknown *> from, PtrIt<IUnknown *> to, IUnknown ** dest, void * alloc, PtrCategory category);
 
 // Functions of the previous object
-HRESULT __stdcall CreateDeviceObject(CInputManager * con, const IID * instance, CInputDevice * * device, IUnknown * outer);
-HRESULT __stdcall ReadDevices(CInputManager * con, UINT * count);
-HRESULT __stdcall ReadObjects(CInputManager * con, UINT * count);
+HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, const IID * instance, CInputDevice * * device, IUnknown * outer);
+HRESULT __stdcall ReadDevices(CMGameInput8 * con, UINT * count);
+HRESULT __stdcall UpdateControllers(CMGameInput8 * con, UINT * count);
 
 extern "C" void __cdecl _Uninit_fill_n(void * dest, UINT count, const void * value, void * vector, PtrCategory category);
 
@@ -203,7 +203,7 @@ extern "C" void __cdecl _Uninit_fill_n(void * dest, UINT count, const void * val
 
 BOOL __stdcall AppendDeviceInstance(DIDeviceInstance * instance, std::vector<DIDeviceInstance> * list);   // 0x001618D0
 
-struct CInputManager;
+struct CMGameInput8;
 struct CInputDevice;
 
 // The interface above the devices, as far as it is used here (the IDirectInput8 layout).
@@ -229,7 +229,7 @@ struct ControllerSetup {
 	ControllerInit * entries;  // 0x08 count entries of 0x114 bytes
 };
 
-#include "CInputManager.hpp"
+#include "CMGameInput8.hpp"
 
 // ---- the device object (vtable 0x001E1968) ----
 
@@ -306,7 +306,7 @@ struct DeviceObjectViewVtbl {
  ULONG (__stdcall * AddRef)(IUnknown *);
  ULONG (__stdcall * Release)(IUnknown *);
  void * pad_0x0C[3];
- HRESULT (__stdcall * SetValues)(IUnknown *, DWORD, DWORD);
+ HRESULT (__stdcall * SetState)(IUnknown *, DWORD, DWORD);
  void * pad_0x1C[3];
  HRESULT (__stdcall * Download)(IUnknown *);
 };
@@ -334,7 +334,7 @@ union DeviceState {
 
 // ---- the rest of the object: the manager, the STL pieces and the exception classes ----
 
-// The items of the manager's second list (0x3C): objects with the slot called by ReadObjects.
+// The items of the manager's second list (0x3C): objects with the slot called by UpdateControllers.
 struct ControllerView;
 // Layout: stand-in (a padded view of CController's vtable, cast over the real controllers)
 struct ControllerViewVtbl {
@@ -342,7 +342,7 @@ struct ControllerViewVtbl {
 	ULONG   (__stdcall * AddRef)(ControllerView * self);
 	ULONG   (__stdcall * Release)(ControllerView * self);
 	void *  pad_0x0C[8];
-	HRESULT (__stdcall * OfferDevices)(ControllerView * self);   // 0x2C
+	HRESULT (__stdcall * UpdateItems)(ControllerView * self);    // 0x2C
 };
 struct ControllerView {
 	const ControllerViewVtbl * vtbl;

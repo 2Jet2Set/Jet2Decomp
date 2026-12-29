@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Mission/RacePathManager.cpp
 Object 0x00066BB0-0x0006C83A: CSysRacePathManager (race
 paths and lap counting), the controller rumble player CRumble,
-CSaveMenu (save/load menu), GraphicsSettings, the skinned-model Progress
-CShadowProgress and CMusashi's shader setup, StageBin (the stage file: models,
+CSaveMenu (save/load menu), GraphicsSettings, the skinned-model CModel
+CShadowModel and CMusashi's shader setup, StageBin (the stage file: models,
 regions, sorted drawing), CStageRegions (visual regions and their light
 settings) and CTalkRegistry (talk characters and triggers).
 
@@ -21,7 +21,7 @@ Source shapes the original's bytes need:
   original constant registers.
 - CStageRegions::UpdateVisibleRegions: the bit set is cleared with a loop (memset
   orders the rep stosd setup differently).
-- CShadowProgress: its Free override is inline, so the destructor
+- CShadowModel: its Free override is inline, so the destructor
   expands it and calls FreeMesh through the known vtable (call
   [0x001CC14C]), as the original does.
 - GraphicsSettings::GraphicsSettings: the last loop is one flat loop over the
@@ -110,7 +110,7 @@ void CSysRacePathManager::RemoveMember(CSysRacePathManagerMember * member) {
 // normal); then, for lap counting members, step the current section forwards
 // or backwards on each lap counting path while the line crosses the current
 // (j = 0) or the previous section (j = 1), and keep the distance to it.
-void CSysRacePathManager::calledDuringExec() {
+void CSysRacePathManager::UpdateMembers() {
 	for (CSysRacePathManagerMember * m = this->members; m != NULL; m = m->next) {
 		m->crossed = FALSE;
 		RacePath * path;

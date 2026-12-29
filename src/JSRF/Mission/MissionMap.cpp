@@ -41,18 +41,18 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->offset.z = 42.0f;
     this->state = 0;
     this->unused_0x160 = 0;
-    this->map = (Progress *)FileGet(eFILETYPE_MAP, this->file, 1, stage16 + 2);
+    this->map = (CModel *)FileGet(eFILETYPE_MAP, this->file, 1, stage16 + 2);
     if (this->map != NULL) {
         this->map->flags &= ~1;
         this->map->flags |= 1;
     }
     for (int i = 0; i < 12; i++) {
-        this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0x6C);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0x6C);
         this->sprites[i]->flags &= ~1;
         this->sprites[i]->flags |= 1;
     }
     for (int i = 12; i < 35; i++) {
-        this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xB2);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xB2);
         if (this->sprites[i] != NULL) {
             this->sprites[i]->flags &= ~1;
             this->sprites[i]->flags |= 1;
@@ -105,7 +105,7 @@ void CMissionMap::DrawTagMarkers() {
                     v.x = tag->data->position.x * 0.01f;
                     v.y = tag->data->position.y * 0.01f;
                     v.z = tag->data->position.z * 0.01f;
-                    SetTranslateTransformedCoord(&v.x);
+                    TranslateCoord(&v.x);
                     Scale(this->scale, this->scale, this->scale);
                     if (this->sprites[0] != NULL) this->sprites[0]->Draw(NULL, 0.0f);
                     PopMatrix();
@@ -148,7 +148,7 @@ void CMissionMap::DrawBallMarker() {
             v.x = v.x * 0.01f;
             v.y = v.y * 0.01f;
             v.z = v.z * 0.01f;
-            SetTranslateTransformedCoord(&v.x);
+            TranslateCoord(&v.x);
             Scale(this->scale, this->scale, this->scale);
             if (this->sprites[6] != NULL) this->sprites[6]->Draw(NULL, 0.0f);
             PopMatrix();
@@ -158,8 +158,8 @@ void CMissionMap::DrawBallMarker() {
 
 // Address: 0x00111B30
 // Status: matching
-// Draws the marker of the target of the race (kinds 4 and 0xC).
-void CMissionMap::DrawTargetMarker() {
+// Draws the marker of the current flag (kinds 4 and 0xC).
+void CMissionMap::DrawFlagMarker() {
     if (this->settings->missionKind == 4 || this->settings->missionKind == 0xC) {
         D3DVECTOR v;
         if (CurrentFlagPosition(&v)) {
@@ -167,7 +167,7 @@ void CMissionMap::DrawTargetMarker() {
             v.x = v.x * 0.01f;
             v.y = v.y * 0.01f;
             v.z = v.z * 0.01f;
-            SetTranslateTransformedCoord(&v.x);
+            TranslateCoord(&v.x);
             Scale(this->scale, this->scale, this->scale);
             if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
             PopMatrix();
@@ -205,11 +205,11 @@ void CMissionMap::StepPath() {
 void CMissionMap::DrawPath() {
     if (this->hasPath != 0 && this->path != NULL) {
         PushMatrix();
-        if (this->map != NULL) TranslateTransformed(this->map->meshes[1].nodeMatrix.m);
+        if (this->map != NULL) TranslateNegativeCoord(this->map->meshes[1].nodeMatrix.m);
         g_pMGameGLInterface->SetDepthBias(0.0f);
         for (int i = 0; i < this->pathIndex - 1; i++) {
             PushMatrix();
-            SetTranslateTransformedCoord(&this->path[i].x);
+            TranslateCoord(&this->path[i].x);
             float s = this->scale * 1.5f;
             Scale(s, s, s);
             if (this->sprites[8] != NULL) this->sprites[8]->Draw(NULL, 0.0f);
@@ -223,7 +223,7 @@ void CMissionMap::DrawPath() {
         int angle = ATan(d[0], d[2]);
         if (this->sprites[4] != NULL) {
             PushMatrix();
-            SetTranslateTransformedCoord(&this->path[this->pathIndex].x);
+            TranslateCoord(&this->path[this->pathIndex].x);
             RotateY(angle + 0x8000);
             float s = this->scale * 0.7f;
             Scale(s, s, s);

@@ -1,15 +1,14 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterPortraits.hpp
-Declarations for the object at 0x00115900 (see CharacterPortraits.cpp): the tail of
-the mission menu's overlay actions (CCharacterPortraits, CScrollingText), the ADX stream
-manager and the music and voice-line helpers.
+Declarations for the object at 0x00115770 (see CharacterPortraits.cpp): the page of the pause
+screen with the portraits of the characters.
 */
 
 #ifndef CHARACTERPORTRAITS_HPP
 #define CHARACTERPORTRAITS_HPP
 
 #include <string.h>
-#include "CharacterGridMenu.hpp" // Progress, Motion, FileGet, rint
-#include "../Effect/CLensFlare.hpp" // Progress, LightStack
+#include "CharacterGridMenu.hpp" // CModel, Motion, FileGet, rint
+#include "../Effect/CLensFlare.hpp" // CModel, LightStack
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/SaveData.hpp"
 
@@ -66,13 +65,13 @@ extern "C" void ADXT_Finish();
 extern "C" void ADXXB_ShutdownDvdFs();
 
 int  ShutdownAdx();
-void FadeOutMusic(UINT seconds);
+void FadeOutMusic(UINT frames);
 void pauseMusicVoiceStreams(BOOL paused);
-void PauseThirdADXTrack(Sint32 paused);
+void PauseVoiceLine(Sint32 paused);
 void SwitchMusic(int prepare);
 UINT GetMusicState();
-void StopThirdADXTrack();
-void stopAdx1();
+void StopVoiceLine();
+void StopJingle();
 void StopVoiceLines();
 UINT GetJingleState();
 UINT GetVoiceLine1State();

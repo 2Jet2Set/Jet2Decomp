@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Actor/Shot.cpp
-Object 0x000C4CF0-0x000C582F: the thrown objects of the mission. The base class
+Object 0x000C4CF0-0x000C582F: the shots of the enemies. The base class
 CShot (vtable 0x001CDE60) and the four classes derived from it (vtables
 0x001CDEB0, 0x001CDF00, 0x001CDF50 and 0x001CDFA0), which draw a model with
 blending and, on a contact or at the end of their time, ask the effect
@@ -19,7 +19,7 @@ are shared by the four vtables.
 #include "Shot.hpp"
 #include "../Files/Files.hpp"
 
-// The effect function of TouchTrigger (cdecl)
+// cdecl (Explosion.cpp)
 void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
 
 // Address: 0x000C4CF0
@@ -173,7 +173,7 @@ void CShot::Exec1Default() {
 // Draws at the position, turned to the heading of the direction and spun
 // (slot 0x48 draws the model); the Z sort value is the transformed origin.
 void CShot::DrawListDefault(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (phase == 12) {
 		D3DVECTOR transformed;
 		TransformVertex(&transformed.x, NULL);
@@ -191,7 +191,7 @@ void CShot::DrawListDefault(unsigned phase) {
 // Thrown object 0x1CDEB0: the model 3 of the enemy file 0x12, effect 0x1D.
 CRifleShot::CRifleShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
-	this->model = (*(Progress ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[3];
+	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[3];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x1D, position, direction);
@@ -215,7 +215,7 @@ inline void CRifleShot::DrawModel() {
 // Thrown object 0x1CDF00: the model 1 of the enemy file 0x12, effect 0x2D.
 CHeliShot::CHeliShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
-	this->model = (*(Progress ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
+	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x2D, position, direction);
@@ -242,7 +242,7 @@ inline void CHeliShot::OnHit() {
 // a thicker collider, effect 0x2A.
 CTankShell::CTankShell(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
-	this->model = (*(Progress ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[2];
+	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[2];
 	this->framesLeft = 300;
 	this->cylinder->parts->radius = 2.0f;
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -275,7 +275,7 @@ inline void CTankShell::OnHit() {
 // at the position and 0x29 two lengths of the direction back.
 CHayashiShot::CHayashiShot(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction)
 	: CShot(lpParent, ActID, Flags, position, direction) {
-	this->model = (*(Progress ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
+	this->model = (*(CModel ***)FileGet(eFILETYPE_ENEMY, eENEMY_EFFECT, 0, 0))[1];
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(0x28, position, direction);

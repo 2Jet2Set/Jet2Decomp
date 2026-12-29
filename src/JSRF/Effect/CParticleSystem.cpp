@@ -14,7 +14,7 @@ place among them (0x00062010) and the system's last, after its destructor.
 */
 
 #include "../Musashi.hpp"
-#include "../Mission/Progress.hpp"
+#include "../Mission/CModel.hpp"
 #include "../Stage/CStageRegions.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Core/FRNG.hpp"
@@ -193,7 +193,7 @@ void CParticleSystem::AgeParticles() {
 // Status: matching
 // The age is read through a particle pointer at each test (VC7 loads it once):
 // an `age` local made VC7 give the particle pointer a register of its own,
-// which shifted every later scratch register (as in ParticleCoord). The
+// which shifted every later scratch register (as in ParticleSize). The
 // channels of the two blends are USHORT, at function scope, and the plain
 // colours are packed straight from the settings: int channels shared with
 // the plain branches (or USHORT ones per block) kept the first channel in ebx
@@ -279,19 +279,19 @@ DWORD CParticleSystem::ParticleColour(int index) {
 // VC7 gives the particle pointer a register of its own and every later
 // scratch register moves one step in the eax/ecx/edx rotation. `result +=`
 // before the return places `pop edi` as the original does.
-// One coordinate (axis 0 to 2) of the position of the particle `index`: it
+// One axis (0 to 2) of the size of the particle `index`: it
 // moves from the first of three values of the settings (0x2B8) to the second
-// between times[0][axis] and times[1][axis], stays, moves to the third between
-// times[2][axis] and times[3][axis] (modes[][axis]: 0 linear, 1 sine, 2 cosine)
-// and is back at the first after. Added to the particle's base (coordOffsets).
-float CParticleSystem::ParticleCoord(int index, int axis) {
+// between sizeTimes[0][axis] and sizeTimes[1][axis], stays, moves to the third between
+// sizeTimes[2][axis] and sizeTimes[3][axis] (sizeModes[][axis]: 0 linear, 1 sine, 2 cosine)
+// and is back at the first after. Added to the particle's own part (sizeOffsets).
+float CParticleSystem::ParticleSize(int index, int axis) {
 	float result = 0.0f;
 	Particle * particle = this->particles[index];
-	if (particle->age <= this->params.times[0][axis]) {
+	if (particle->age <= this->params.sizeTimes[0][axis]) {
 		result = this->params.sizes[axis];
-	} else if (particle->age <= this->params.times[1][axis]) {
-		float t = (float)(particle->age - this->params.times[0][axis]) / (this->params.times[1][axis] - this->params.times[0][axis]);
-		switch (this->params.modes[0][axis]) {
+	} else if (particle->age <= this->params.sizeTimes[1][axis]) {
+		float t = (float)(particle->age - this->params.sizeTimes[0][axis]) / (this->params.sizeTimes[1][axis] - this->params.sizeTimes[0][axis]);
+		switch (this->params.sizeModes[0][axis]) {
 		case 0:
 			result = (1.0f - t) * this->params.sizes[axis] + t * this->params.sizes[3 + axis];
 			break;
@@ -302,11 +302,11 @@ float CParticleSystem::ParticleCoord(int index, int axis) {
 			result = (this->params.sizes[3 + axis] - this->params.sizes[axis]) * (1.0f - Cos(angleOf(t, 90.0f))) + this->params.sizes[axis];
 			break;
 		}
-	} else if (particle->age <= this->params.times[2][axis]) {
+	} else if (particle->age <= this->params.sizeTimes[2][axis]) {
 		result = this->params.sizes[3 + axis];
-	} else if (particle->age <= this->params.times[3][axis]) {
-		float t = (float)(particle->age - this->params.times[2][axis]) / (this->params.times[3][axis] - this->params.times[2][axis]);
-		switch (this->params.modes[1][axis]) {
+	} else if (particle->age <= this->params.sizeTimes[3][axis]) {
+		float t = (float)(particle->age - this->params.sizeTimes[2][axis]) / (this->params.sizeTimes[3][axis] - this->params.sizeTimes[2][axis]);
+		switch (this->params.sizeModes[1][axis]) {
 		case 0:
 			result = (1.0f - t) * this->params.sizes[3 + axis] + t * this->params.sizes[6 + axis];
 			break;
@@ -320,7 +320,7 @@ float CParticleSystem::ParticleCoord(int index, int axis) {
 	} else {
 		result = this->params.sizes[axis];
 	}
-	result += this->coordOffsets[axis + index * 3];
+	result += this->sizeOffsets[axis + index * 3];
 	return result;
 }
 
@@ -331,13 +331,13 @@ float CParticleSystem::ParticleCoord(int index, int axis) {
 // divisors of the y and x cases is a local too (otherwise the sum's operands
 // swap). q and other are assigned after their declarations (keeps the copies),
 // and the second angle reuses `angle` (its stack slot).
-// A random vector for a particle: a vector perpendicular to `direction`
+// A random place for a new particle: a vector perpendicular to `direction`
 // (in the plane of two of its non-zero components) of a random length between
 // two of the settings, turned about `direction` by a random angle (stored in
 // spawnAngle); with radialSpawn set, then about a vector perpendicular to
 // `direction` by a random angle of up to 360 degrees; moved to the system's
 // position unless the settings are relative (localSpace).
-D3DVECTOR CParticleSystem::RandomPerpendicular(D3DVECTOR direction) {
+D3DVECTOR CParticleSystem::RandomSpawnPosition(D3DVECTOR direction) {
 	D3DVECTOR result;
 	result.x = 0.0f;
 	result.y = 0.0f;
@@ -366,7 +366,7 @@ D3DVECTOR CParticleSystem::RandomPerpendicular(D3DVECTOR direction) {
 	q = AxisAngle(direction, angle);
 	this->spawnAngle = angle;
 	PushIdentityMatrix();
-	Quaternion((MGLQUATERNION *)&q);
+	RotateQuaternion((MGLQUATERNION *)&q);
 	TransformNormal(&result.x, &result.x);
 	PopMatrix();
 	if (this->params.radialSpawn) {
@@ -375,7 +375,7 @@ D3DVECTOR CParticleSystem::RandomPerpendicular(D3DVECTOR direction) {
 		angle = g_fRng.get() * 360.0f;
 		q = AxisAngle(other, angle);
 		PushIdentityMatrix();
-		Quaternion((MGLQUATERNION *)&q);
+		RotateQuaternion((MGLQUATERNION *)&q);
 		TransformNormal(&result.x, &result.x);
 		PopMatrix();
 	}
@@ -464,7 +464,7 @@ void CParticleSystem::Allocate() {
 	memset(this->sortOrder, 0, this->params.count * sizeof(int));
 	this->windFactors = (float *)operator new(this->params.count * sizeof(float));
 	memset(this->windFactors, 0, this->params.count * sizeof(float));
-	this->coordOffsets = (float *)operator new(this->params.count * sizeof(D3DVECTOR));
+	this->sizeOffsets = (float *)operator new(this->params.count * sizeof(D3DVECTOR));
 	this->baseFrames = (BYTE *)operator new(this->params.count);
 	memset(this->baseFrames, 0, this->params.count);
 	this->fadeNear = 800.0f;
@@ -567,7 +567,7 @@ void CParticleSystem::SetQuad(int quad, int index) {
 // Status: matching
 // The same for the six vertices (two triangles) of quad `quad` of the
 // kind 1 buffer; only the texture coordinates are set.
-void CParticleSystem::SetTriangles(int quad, int index) {
+void CParticleSystem::SetTriangleUVs(int quad, int index) {
 	Particle * particle = this->particles[index];
 	UINT frameLength = particle->frameLength;
 	if (frameLength == 0) {
@@ -664,10 +664,10 @@ D3DVECTOR CParticleSystem::Perpendicular(D3DVECTOR v) {
 
 // Address: 0x0005FE80
 // Status: matching
-// Distance of the system from the camera in the xz plane (the point
+// Sets the fade by the distance from the camera in the xz plane (the point
 // position through the matrix at 0x94): 0 outside fadeFar, 1 inside
-// fadeNear, and a fade between; counts the frames inside.
-int CParticleSystem::CameraDistance() {
+// fadeNear, and a fade between. Returns whether it is inside fadeFar, where it counts the draws.
+int CParticleSystem::UpdateDistanceFade() {
 	float position[3];
 	PushMatrix();
 	LoadMatrix(this->cameraMatrix);
@@ -701,7 +701,7 @@ void CParticleSystem::SetMeshLight() {
 		PopMatrix();
 		this->mesh->stage1Key = TextureKeyForKind(g_effectKinds[this->effectKind].kind);
 		this->regionHandle = g_stageRegions.FindRegion(&direction, this->regionHandle);
-		this->mesh->stage1AlphaOffset = g_stageRegions.GetRegionValue(&direction, this->regionHandle);
+		this->mesh->stage1VOffset = g_stageRegions.GetLightValue(&direction, this->regionHandle);
 	}
 }
 
@@ -785,7 +785,7 @@ void CParticleSystem::MakeQuadFromAxes(TriangleVertex * out, D3DVECTOR * center,
 
 // Address: 0x00060200
 // Status: matching
-// Calls slot 3 unless the system is stopped (state 1).
+// Draws unless the system runs outside the event (state 1).
 void CParticleSystem::DrawListEvent(unsigned phase) {
 	if (this->state != 1) {
 		this->DrawListDefault(phase);
@@ -818,11 +818,11 @@ Quat CParticleSystem::AxisAngle(D3DVECTOR axis, float angle) {
 // Indexed entries in plain for loops: a walking float pointer turns the copy
 // into *out into integer moves, and do/while loops swap the counter and the
 // entry pointer between esi and edx.
-// Looks for an entry of the table (id, value) with the id `axis` whose
+// Looks for a wall across the axis `axis` whose
 // value lies in one of the two ranges [lo - radiusLo, hi - radiusHi]
 // (returns -1) and [hi + radiusHi, lo + radiusLo] (returns 1), and stores the
 // value in *out (relative to the center when localSpace is 1).
-int CParticleSystem::FindEntryInRange(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi) {
+int CParticleSystem::FindWallHit(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi) {
 	int i;
 	if (this->params.localSpace == 1) {
 		lo = lo + (&this->params.position.x)[axis];
@@ -952,16 +952,16 @@ static inline CParticleSystem * findSystem(CEffectManager * manager, int handle)
 
 // Address: 0x000606C0
 // Status: matching
-// Sets the direction of the system and of every system linked after it.
-void CEffectManager::SetDirection(int handle, D3DVECTOR * direction) {
+// Sets the position of the system and of every system linked after it.
+void CEffectManager::SetPosition(int handle, D3DVECTOR * position) {
 	do {
 		CParticleSystem * system = findSystem(this, handle);
 		if (!system) {
 			return;
 		}
-		system->params.position.x = direction->x;
-		system->params.position.y = direction->y;
-		system->params.position.z = direction->z;
+		system->params.position.x = position->x;
+		system->params.position.y = position->y;
+		system->params.position.z = position->z;
 		int next = system->linkedHandle;
 		if (!next || !findSystem(this, next)) {
 			return;
@@ -972,8 +972,8 @@ void CEffectManager::SetDirection(int handle, D3DVECTOR * direction) {
 
 // Address: 0x00060730
 // Status: matching
-// The same for the second vector, which it normalizes first.
-void CEffectManager::SetNormal(int handle, D3DVECTOR * direction) {
+// The same for the direction, which it normalizes first.
+void CEffectManager::SetDirection(int handle, D3DVECTOR * direction) {
 	do {
 		CParticleSystem * system = findSystem(this, handle);
 		if (!system) {
@@ -1057,7 +1057,7 @@ void CEffectManager::DeleteChildren() {
 
 // Address: 0x00060930
 // Status: matching
-void CEffectManager::RestartEffect(int handle, int stopped) {
+void CEffectManager::SetEmissionStopped(int handle, int stopped) {
 	do {
 		CParticleSystem * system = findSystem(this, handle);
 		if (!system) {
@@ -1153,10 +1153,10 @@ void CEffectManager::Exec0Default() {
 
 // Address: 0x00060B10
 // Status: matching
-void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction) {
+void __cdecl SetEffectPosition(int handle, D3DVECTOR * position) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects) {
-		effects->SetDirection(handle, direction);
+		effects->SetPosition(handle, position);
 	}
 }
 
@@ -1168,10 +1168,10 @@ inline void CEffectManager::Exec0FreezeCam() {
 
 // Address: 0x00060B40
 // Status: matching
-void __cdecl SetEffectNormal(int handle, D3DVECTOR * direction) {
+void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects) {
-		effects->SetNormal(handle, direction);
+		effects->SetDirection(handle, direction);
 	}
 }
 
@@ -1196,7 +1196,7 @@ void __cdecl EndEffect(int handle) {
 // Address: 0x00060BD0
 // Status: matching
 // The original passes the vector in eax: the compiler gives a static function
-// that convention only when it sees the callers (DrawKind3) in the same unit.
+// that convention only when it sees the callers (DrawMeshes) in the same unit.
 // The yaw of a direction in 16-bit angle units: the angle to (0, 0, -1) of its
 // horizontal part, from the other side when x is positive. The vector copy
 // is a block copy declared after the forward vector.
@@ -1209,7 +1209,7 @@ static int DirectionYaw(D3DVECTOR * direction) {
 	flat.y = 0.0f;
 	vNormalized(&flat, &flat);
 	float dot = vDot(&flat, &forward);
-	int angle = ASin(dot);
+	int angle = ACos(dot);
 	if (flat.x > 0.0f) {
 		return 0x10000 - angle;
 	}
@@ -1247,14 +1247,14 @@ void __cdecl EndAllEffects() {
 // branches around the pushes are those calls tail-merged); with the ternaries
 // in the arguments there is one constructor call and one state. The kind 6
 // flag is bit 0x80 of getMissionFlags5Inverted (test al, al; js).
-// Makes a system of quads of the given kind (an entry of g_effectKinds) from the
+// Makes a system of the given kind (an entry of g_effectKinds) from the
 // settings (and the settings it ends with), as a child of `parent` (this when
 // none), and returns its number, or -1 when the kind 6 effect is not available or the
 // systems would use more than 0x200000 bytes. The kind 7 is made as 9. A
 // system the settings link to (the next member of the chain) is made too and
 // numbered in linkedHandle. Flags of the kind: bit 0 and bit 1 set the fields
 // agesOutOfView and culledBySphere (AgeParticles counts ages when agesOutOfView is set).
-int CEffectManager::MakeQuadSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * normal) {
+int CEffectManager::MakeSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * direction) {
 	if (kind == 6) {
 		if ((getMissionFlags5Inverted() & 0x80) == 0) {
 			return -1;
@@ -1278,10 +1278,10 @@ int CEffectManager::MakeQuadSystem(int kind, CActBase * parent, ParticleParams *
 		system->params.position.y = position->y;
 		system->params.position.z = position->z;
 	}
-	if (normal) {
-		system->params.direction.x = normal->x;
-		system->params.direction.y = normal->y;
-		system->params.direction.z = normal->z;
+	if (direction) {
+		system->params.direction.x = direction->x;
+		system->params.direction.y = direction->y;
+		system->params.direction.z = direction->z;
 		vNormalized(&system->params.direction, &system->params.direction);
 	}
 	system->radius = g_effectKinds[kind].radius;
@@ -1294,15 +1294,15 @@ int CEffectManager::MakeQuadSystem(int kind, CActBase * parent, ParticleParams *
 	if (settings->next) {
 		if (parent) {
 			if (endSettings == NULL) {
-				system->linkedHandle = MakeQuadSystem(kind, parent, settings->next, NULL, position, normal);
+				system->linkedHandle = MakeSystem(kind, parent, settings->next, NULL, position, direction);
 			} else {
-				system->linkedHandle = MakeQuadSystem(kind, parent, settings->next, endSettings->next, position, normal);
+				system->linkedHandle = MakeSystem(kind, parent, settings->next, endSettings->next, position, direction);
 			}
 		} else {
 			if (endSettings == NULL) {
-				system->linkedHandle = MakeQuadSystem(kind, this, settings->next, NULL, position, normal);
+				system->linkedHandle = MakeSystem(kind, this, settings->next, NULL, position, direction);
 			} else {
-				system->linkedHandle = MakeQuadSystem(kind, this, settings->next, endSettings->next, position, normal);
+				system->linkedHandle = MakeSystem(kind, this, settings->next, endSettings->next, position, direction);
 			}
 		}
 	}
@@ -1312,7 +1312,7 @@ int CEffectManager::MakeQuadSystem(int kind, CActBase * parent, ParticleParams *
 // Address: 0x00062230
 // Status: matching
 // The same for the kind 0x84 and without a parent, an end or a size check.
-int CEffectManager::MakeQuadSystemKind84(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * normal) {
+int CEffectManager::MakeEventSystem(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction) {
 	int size = SystemSize(settings);
 	CParticleSystem * system = new CParticleSystem(this, (eACTID)-1, (eACTFLAG)0x1000, settings, NULL, size);
 	system->effectKind = 0x84;
@@ -1321,11 +1321,11 @@ int CEffectManager::MakeQuadSystemKind84(ParticleParams * settings, D3DVECTOR * 
 		system->params.position.y = position->y;
 		system->params.position.z = position->z;
 	}
-	if (normal) {
+	if (direction) {
 		D3DVECTOR * out = &system->params.direction;
-		out->x = normal->x;
-		system->params.direction.y = normal->y;
-		system->params.direction.z = normal->z;
+		out->x = direction->x;
+		system->params.direction.y = direction->y;
+		system->params.direction.z = direction->z;
 		vNormalized(out, out);
 	}
 	system->radius = g_effectKinds[0x84].radius;
@@ -1336,21 +1336,21 @@ int CEffectManager::MakeQuadSystemKind84(ParticleParams * settings, D3DVECTOR * 
 		system->culledBySphere = 1;
 	}
 	if (settings->next) {
-		system->linkedHandle = MakeQuadSystemKind84(settings->next, position, normal);
+		system->linkedHandle = MakeEventSystem(settings->next, position, direction);
 	}
 	return system->handle;
 }
 
 // Address: 0x00062360
 // Status: matching
-// Makes the effect of the kind 0x84 from outside (the action 0xE8 is found first);
+// Makes the effect of the kind 0x84 for an event (the action 0xE8 is found first);
 // returns the number of its system, 0 when there is no action.
-int __cdecl MakeQuadSystemKind84FromAction(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * normal) {
+int __cdecl MakeEventEffect(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction) {
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (!effects) {
 		return 0;
 	}
-	return effects->MakeQuadSystemKind84(settings, position, normal);
+	return effects->MakeEventSystem(settings, position, direction);
 }
 
 // Address: 0x00062390
@@ -1394,8 +1394,8 @@ CParticleSystem::~CParticleSystem() {
 	if (this->windFactors) {
 		delete this->windFactors;
 	}
-	if (this->coordOffsets) {
-		delete this->coordOffsets;
+	if (this->sizeOffsets) {
+		delete this->sizeOffsets;
 	}
 	if (this->baseFrames) {
 		delete this->baseFrames;
@@ -1420,7 +1420,7 @@ CParticleSystem::~CParticleSystem() {
 // kept in a local (one fild of the member).
 // Makes the next particle: finds the first free slot (returns -1 when there is
 // none), turns the direction of the settings by the angles of directionTurn,
-// takes a random position (RandomPerpendicular) and a random velocity direction (a
+// takes a random position (RandomSpawnPosition) and a random velocity direction (a
 // vector perpendicular to the direction turned by an angle that depends on the
 // distance, or randomly, then turned about the direction), and gives the
 // particle its random size, life, trail, frame and the rest of its settings,
@@ -1454,7 +1454,7 @@ int CParticleSystem::EmitParticle() {
 	RotateCoord(angles, 0);
 	TransformNormal(&direction.x, &direction.x);
 	PopMatrix();
-	position = RandomPerpendicular(direction);
+	position = RandomSpawnPosition(direction);
 	this->previousPositions[index] = position;
 	D3DVECTOR velocity;
 	if (this->params.radialSpawn == 0) {
@@ -1475,7 +1475,7 @@ int CParticleSystem::EmitParticle() {
 		}
 		q = AxisAngle(perpendicular, angle);
 		PushIdentityMatrix();
-		Quaternion((MGLQUATERNION *)&q);
+		RotateQuaternion((MGLQUATERNION *)&q);
 		D3DVECTOR turned;
 		TransformNormal(&turned.x, &direction.x);
 		PopMatrix();
@@ -1485,7 +1485,7 @@ int CParticleSystem::EmitParticle() {
 			q = AxisAngle(direction, this->spawnAngle + 90.0f);
 		}
 		PushIdentityMatrix();
-		Quaternion((MGLQUATERNION *)&q);
+		RotateQuaternion((MGLQUATERNION *)&q);
 		TransformNormal(&velocity.x, &turned.x);
 		PopMatrix();
 		vNormalized(&velocity, &velocity);
@@ -1498,15 +1498,15 @@ int CParticleSystem::EmitParticle() {
 	}
 	this->previousRadii[index] = this->params.sizeScale * this->params.sizes[0] * 0.5f;
 	for (int i = 0; i < 3; i++) {
-		if (this->params.offsetRange[i] != 0.0f) {
-			this->coordOffsets[index * 3 + i] = g_fRng.get() * this->params.offsetRange[i] - this->params.offsetRange[i] * 0.5f;
+		if (this->params.sizeRange[i] != 0.0f) {
+			this->sizeOffsets[index * 3 + i] = g_fRng.get() * this->params.sizeRange[i] - this->params.sizeRange[i] * 0.5f;
 		} else {
-			this->coordOffsets[index * 3 + i] = 0.0f;
+			this->sizeOffsets[index * 3 + i] = 0.0f;
 		}
 	}
-	if (this->params.uniformOffset) {
-		this->coordOffsets[index * 3 + 1] = this->coordOffsets[index * 3];
-		this->coordOffsets[index * 3 + 2] = this->coordOffsets[index * 3];
+	if (this->params.uniformSize) {
+		this->sizeOffsets[index * 3 + 1] = this->sizeOffsets[index * 3];
+		this->sizeOffsets[index * 3 + 2] = this->sizeOffsets[index * 3];
 	}
 	this->particles[index] = new Particle(position, velocity, g_fRng.get() * this->params.speedRange + this->params.speed - this->params.speedRange * 0.5f);
 	this->particles[index]->accel = g_fRng.get() * this->params.accelRange + this->params.accel - this->params.accelRange * 0.5f;
@@ -1624,7 +1624,7 @@ int CParticleSystem::EmitParticle() {
 // settings' own drift (directionTurn, rotation and their speeds), and each
 // particle (the frame of its animation, its rotation, the drag on its
 // velocity, gravity, the trail, the position by the system's wind, bounces off
-// the walls of FindEntryInRange on each axis, and its age); frees the ones that
+// the walls of FindWallHit on each axis, and its age); frees the ones that
 // reached their life, makes new ones (EmitParticle: emitRate per second, once
 // per 60 / emitRate frames when that is under one per frame) and deletes the
 // system when it has made them all and the last is gone.
@@ -1726,7 +1726,7 @@ void CParticleSystem::Exec0Default() {
 				p->trailNext = 0;
 			}
 		}
-		float value = ((this->params.kind == 0 ? this->params.sizes[0] : ParticleCoord(i, 0)) * 0.5f) * this->params.sizeScale;
+		float value = ((this->params.kind == 0 ? this->params.sizes[0] : ParticleSize(i, 0)) * 0.5f) * this->params.sizeScale;
 		p->radius = value;
 		p->position.y = (this->windFactors[i] * this->params.wind[1] + p->velocity.y) + p->position.y;
 		p->position.x = (this->windFactors[i] * this->params.wind[0] + p->velocity.x) + p->position.x;
@@ -1735,7 +1735,7 @@ void CParticleSystem::Exec0Default() {
 			float margin = value + 0.001f;
 			if (this->collideY) {
 				float hit;
-				int side = FindEntryInRange(1, p->position.y, this->previousPositions[i].y, &hit, value, this->previousRadii[i]);
+				int side = FindWallHit(1, p->position.y, this->previousPositions[i].y, &hit, value, this->previousRadii[i]);
 				float gap = (this->previousPositions[i].y - this->previousRadii[i]) - hit;
 				if (this->params.floorFriction != 1.0f && gap < 0.01f && gap > -0.01f) {
 					p->velocity.x = this->params.floorFriction * p->velocity.x;
@@ -1759,7 +1759,7 @@ void CParticleSystem::Exec0Default() {
 			}
 			if (this->collideX) {
 				float hit;
-				int side = FindEntryInRange(0, p->position.x, this->previousPositions[i].x, &hit, value, this->previousRadii[i]);
+				int side = FindWallHit(0, p->position.x, this->previousPositions[i].x, &hit, value, this->previousRadii[i]);
 				if (side == -1) {
 					p->velocity.x = p->velocity.x * -1.0f;
 					p->position.x = hit + margin;
@@ -1770,7 +1770,7 @@ void CParticleSystem::Exec0Default() {
 			}
 			if (this->collideZ) {
 				float hit;
-				int side = FindEntryInRange(2, p->position.z, this->previousPositions[i].z, &hit, value, this->previousRadii[i]);
+				int side = FindWallHit(2, p->position.z, this->previousPositions[i].z, &hit, value, this->previousRadii[i]);
 				if (side == -1) {
 					p->velocity.z = p->velocity.z * -1.0f;
 					p->position.z = hit + margin;
@@ -1833,7 +1833,7 @@ void CParticleSystem::Exec0Default() {
 // targetPositions by its age when targetBlend is positive), its colour, and for a trail
 // the line behind it, each point with the alpha fading by its place in the
 // trail, then moves the points into the buffer and draws them.
-void CParticleSystem::DrawKind0() {
+void CParticleSystem::DrawPointSprites() {
 	D3DVECTOR * other = this->targetPositions;
 	float * data = NULL;
 	int n = 0;
@@ -1918,7 +1918,7 @@ void CParticleSystem::DrawKind0() {
 		this->vertexBuffer->SetStreamSource(0);
 		g_pMGameGLInterface->EnablePointSprites(this->params.sizes[0]);
 		this->vertexBuffer->DrawPointList(n);
-		g_pMGameGLInterface->ResetStage3();
+		g_pMGameGLInterface->DisablePointSprites();
 	}
 }
 
@@ -1942,7 +1942,7 @@ static inline void setTrailVertex(CParticleSystem * system, int n, D3DVECTOR * p
 // separate temporary in each loop allocates different slots.
 // Draws a system of kind 2 (one quad of four vertices per particle and per
 // point of its trail, turned by the angle of the system through a quaternion).
-void CParticleSystem::DrawKind1() {
+void CParticleSystem::DrawQuads() {
 	D3DVECTOR * other = this->targetPositions;
 	D3DVECTOR point;
 	CollectVisible();
@@ -1959,7 +1959,7 @@ void CParticleSystem::DrawKind1() {
 		RotateCoord(angles, 0);
 		Quat q;
 		q = AxisAngle(this->params.direction, this->rotation[3]);
-		Quaternion((MGLQUATERNION *)&q);
+		RotateQuaternion((MGLQUATERNION *)&q);
 		int s;
 		for (s = 0; s < this->sortCount; s++) {
 			QuadVertex * vertex = &this->quadVertices[n];
@@ -1983,8 +1983,8 @@ void CParticleSystem::DrawKind1() {
 			DWORD colour = ParticleColour(index);
 			int alpha = colour >> 24;
 			vertex->angle = (int)(p->angles[2] * 182.04445f);
-			vertex->width = ParticleCoord(index, 0);
-			vertex->height = ParticleCoord(index, 1);
+			vertex->width = ParticleSize(index, 0);
+			vertex->height = ParticleSize(index, 1);
 			vertex->colour = colour;
 			vertex->number = n;
 			SetQuad(n, index);
@@ -2004,7 +2004,7 @@ void CParticleSystem::DrawKind1() {
 						point.y = pos.y - stepY * (float)(t + 1);
 						point.z = pos.z - stepZ * (float)(t + 1);
 						trailColour = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (float)(t + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-						setTrailVertex(this, n, &point, ParticleCoord(index, 0), ParticleCoord(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
+						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
 						SetQuad(n, index);
 						n++;
 						if (n >= this->params.count) {
@@ -2020,7 +2020,7 @@ void CParticleSystem::DrawKind1() {
 						D3DVECTOR * from = &p->trail[slot];
 						point = *from;
 						trailColour = ((int)((1.0f - (1.0f - (float)this->params.trailFade * 0.01f) * (t + 1) / p->trailLength) * (float)alpha) << 24) | (colour & 0xFFFFFF);
-						setTrailVertex(this, n, &point, ParticleCoord(index, 0), ParticleCoord(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
+						setTrailVertex(this, n, &point, ParticleSize(index, 0), ParticleSize(index, 1), (int)(p->angles[2] * 182.04445f), trailColour);
 						SetQuad(n, index);
 						n++;
 						if (n >= this->params.count) {
@@ -2045,7 +2045,7 @@ void CParticleSystem::DrawKind1() {
 
 // Address: 0x00064170
 // Status: matching
-// The frame: `size` has three floats (one per axis of ParticleCoord) though
+// The frame: `size` has three floats (one per axis of ParticleSize) though
 // two are filled; one `point` serves both trail loops; the trail counter is
 // set to 0 in each branch; the first trail loop multiplies by `j + 1` (VC7's
 // own counter); the buffer is reread from vertexBuffer for each call.
@@ -2053,7 +2053,7 @@ void CParticleSystem::DrawKind1() {
 // trail, in the plane facing the camera): the camera's inverse turns the
 // corner offsets of the unit quad; a particle with an angle (angles[2]) turns them
 // by it again. The corners are kept away from zero (0.001) first.
-void CParticleSystem::DrawKind2() {
+void CParticleSystem::DrawTriangles() {
 	float inverse[16];
 	Quat q;
 	float m[16];
@@ -2075,7 +2075,7 @@ void CParticleSystem::DrawKind2() {
 		}
 		RotateCoord(angles, 0);
 		q = AxisAngle(this->params.direction, this->rotation[3]);
-		Quaternion((MGLQUATERNION *)&q);
+		RotateQuaternion((MGLQUATERNION *)&q);
 		StoreMatrix(m);
 		if (m[0] <= 0.001f && m[0] >= 0.0f) {
 			m[0] = 0.001f;
@@ -2114,10 +2114,10 @@ void CParticleSystem::DrawKind2() {
 			Particle * p = this->particles[index];
 			DWORD colour = ParticleColour(index);
 			DWORD alpha = colour >> 24;
-			float size[3]; // the three axes of ParticleCoord, two used
+			float size[3]; // the three axes of ParticleSize, two used
 			i = 0;
 			do {
-				size[i] = ParticleCoord(index, i);
+				size[i] = ParticleSize(index, i);
 				i++;
 			} while (i <= 1);
 			if (p->angles[2] != 0.0f) {
@@ -2132,7 +2132,7 @@ void CParticleSystem::DrawKind2() {
 				MakeQuad(this->triangleVertices + n * 6, &p->position, t, size[0], size[1], colour);
 			}
 			if (this->params.frameColumns) {
-				SetTriangles(n, index);
+				SetTriangleUVs(n, index);
 			}
 			n++;
 			if (n >= this->params.count) {
@@ -2157,7 +2157,7 @@ void CParticleSystem::DrawKind2() {
 								MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
 							}
 							if (this->params.frameColumns) {
-								SetTriangles(n, index);
+								SetTriangleUVs(n, index);
 							}
 							n++;
 							if (n >= this->params.count) {
@@ -2182,7 +2182,7 @@ void CParticleSystem::DrawKind2() {
 								MakeQuad(this->triangleVertices + n * 6, &point, t, size[0], size[1], faded);
 							}
 							if (this->params.frameColumns) {
-								SetTriangles(n, index);
+								SetTriangleUVs(n, index);
 							}
 							n++;
 							if (n >= this->params.count) {
@@ -2213,10 +2213,10 @@ void CParticleSystem::DrawKind2() {
 	}
 }
 
-// The vector CreateEffectTurned turns the normal of an effect into: object-private
+// The vector CreateEffectTurned turns the direction of an effect into: object-private
 // scratch, like s_systemsSize
 // Address: 0x00251DC8
-static D3DVECTOR s_effectNormal = {0};
+static D3DVECTOR s_effectDirection = {0};
 
 // The last answer of IsOver, whether an effect is over.
 // Address: 0x00251DD4
@@ -2230,7 +2230,7 @@ int g_effectOver = 0;
 // its alpha in the mesh's alpha. Original defect: the counter of the trail
 // is also the counter of the size loop, which leaves it at 3, so the trail
 // advances by 4 and a short trail ends the drawing.
-void CParticleSystem::DrawKind3() {
+void CParticleSystem::DrawMeshes() {
 	D3DVECTOR flat;
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
 	CollectVisible();
@@ -2256,7 +2256,7 @@ void CParticleSystem::DrawKind3() {
 			if (this->params.alignToCamera) {
 				MultiMatrix(this->inverseRotation);
 			}
-			SetTranslateTransformedCoord(&p->position.x);
+			TranslateCoord(&p->position.x);
 			if (this->params.facing == 1 && this->params.alignToCamera == 0) {
 				MultiMatrix(this->inverseRotation);
 			}
@@ -2267,7 +2267,7 @@ void CParticleSystem::DrawKind3() {
 				flat.y = direction->y;
 				flat.z = direction->z;
 				vNormalized(&flat, &flat);
-				p->pitch = ACos(flat.y);
+				p->pitch = ASin(flat.y);
 				RotateY(p->yaw);
 				RotateX(p->pitch);
 			}
@@ -2283,7 +2283,7 @@ void CParticleSystem::DrawKind3() {
 			float size[3];
 			int i = 0;
 			do {
-				size[i] = ParticleCoord(index, i);
+				size[i] = ParticleSize(index, i);
 				i++;
 			} while (i <= 2);
 			ScaleCoord(size);
@@ -2310,7 +2310,7 @@ void CParticleSystem::DrawKind3() {
 						point.y = p->position.y - stepY * (float)i;
 						point.z = p->position.z - stepZ * (float)i;
 						PushMatrix();
-						SetTranslateTransformedCoord(&point.x);
+						TranslateCoord(&point.x);
 						if (this->params.facing == 1 && this->params.alignToCamera == 0) {
 							MultiMatrix(this->inverseRotation);
 						}
@@ -2321,7 +2321,7 @@ void CParticleSystem::DrawKind3() {
 							flat.y = direction->y;
 							flat.z = direction->z;
 							vNormalized(&flat, &flat);
-							p->pitch = ACos(flat.y);
+							p->pitch = ASin(flat.y);
 							RotateY(p->yaw);
 							RotateX(p->pitch);
 						}
@@ -2335,7 +2335,7 @@ void CParticleSystem::DrawKind3() {
 						RotateCoord(angles, 0);
 						i = 0;
 						do {
-							size[i] = ParticleCoord(index, i);
+							size[i] = ParticleSize(index, i);
 							i++;
 						} while (i <= 2);
 						ScaleCoord(size);
@@ -2399,7 +2399,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		}
 	}
 	this->drawnSinceUpdate++;
-	if (CameraDistance() == 0) {
+	if (UpdateDistanceFade() == 0) {
 		return;
 	}
 	if (this->aliveCount <= 0) {
@@ -2421,7 +2421,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	g_pMGameGLInterface->SetDepthWriteEnable(FALSE);
 	PushMatrix();
 	if (this->params.localSpace == 1) {
-		SetTranslateTransformedCoord(&this->params.position.x);
+		TranslateCoord(&this->params.position.x);
 	}
 	angles[0] = (int)(this->rotation[0] * 182.04445f);
 	angles[1] = (int)(this->rotation[1] * 182.04445f);
@@ -2429,7 +2429,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 	angles[3] = (int)(this->rotation[3] * 182.04445f);
 	RotateCoord(angles, 0);
 	q = AxisAngle(this->params.direction, this->rotation[3]);
-	Quaternion((MGLQUATERNION *)&q);
+	RotateQuaternion((MGLQUATERNION *)&q);
 	switch (this->params.kind) {
 	case 0:
 		g_pMGameGLInterface->SetCullMode(0);
@@ -2437,7 +2437,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
-		DrawKind0();
+		DrawPointSprites();
 		g_pMGameGLInterface->SetCullMode(1);
 		break;
 	case 1:
@@ -2445,7 +2445,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
-		DrawKind2();
+		DrawTriangles();
 		break;
 	case 3:
 		if (this->params.meshFlags & 2) {
@@ -2453,7 +2453,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 		} else {
 			g_pMGameGLInterface->SetCullMode(1);
 		}
-		DrawKind3();
+		DrawMeshes();
 		if (this->params.meshFlags & 2) {
 			g_pMGameGLInterface->SetCullMode(1);
 		}
@@ -2464,7 +2464,7 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 			g_lighting = 0;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
-		DrawKind1();
+		DrawQuads();
 		g_pMGameGLInterface->SetCullMode(1);
 		break;
 	}
@@ -2490,9 +2490,9 @@ void CParticleSystem::DrawListDefault(unsigned phase) {
 // endSettings are the settings it starts with and ends with) as a child of this
 // action, and returns the number of its system, or -1 when the kind has no
 // settings, the kind 6 effect is not available or the systems would use more
-// than 0x200000 bytes. The kind 7 is made as 9. See MakeQuadSystem, which makes
+// than 0x200000 bytes. The kind 7 is made as 9. See MakeSystem, which makes
 // the linked systems.
-int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * normal) {
+int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * direction) {
 	ParticleParams * settings = (ParticleParams *)g_effectKinds[kind].settings;
 	ParticleParams * endSettings = (ParticleParams *)g_effectKinds[kind].endSettings;
 	if (kind >= 0x84) {
@@ -2520,8 +2520,8 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * nor
 	} else {
 		memset(&system->params.position, 0, sizeof(D3DVECTOR));
 	}
-	if (normal) {
-		system->params.direction = *normal;
+	if (direction) {
+		system->params.direction = *direction;
 		vNormalized(&system->params.direction, &system->params.direction);
 	} else {
 		memset(&system->params.direction, 0, sizeof(D3DVECTOR));
@@ -2536,9 +2536,9 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * nor
 	}
 	if (settings->next) {
 		if (endSettings == NULL) {
-			system->linkedHandle = MakeQuadSystem(kind, NULL, settings->next, NULL, position, normal);
+			system->linkedHandle = MakeSystem(kind, NULL, settings->next, NULL, position, direction);
 		} else {
-			system->linkedHandle = MakeQuadSystem(kind, NULL, settings->next, endSettings->next, position, normal);
+			system->linkedHandle = MakeSystem(kind, NULL, settings->next, endSettings->next, position, direction);
 		}
 	}
 	return system->handle;
@@ -2549,7 +2549,7 @@ int CEffectManager::CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * nor
 // The same for a system that has the action number id as its parent (found
 // by CActMan::GetAction) and madeOnAction set (memset zeros and two calls for
 // the linked settings as there).
-int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * normal) {
+int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * direction) {
 	ParticleParams * settings = (ParticleParams *)g_effectKinds[kind].settings;
 	ParticleParams * endSettings = (ParticleParams *)g_effectKinds[kind].endSettings;
 	if (kind >= 0x84 || settings == NULL) {
@@ -2575,8 +2575,8 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 	} else {
 		memset(&system->params.position, 0, sizeof(D3DVECTOR));
 	}
-	if (normal) {
-		system->params.direction = *normal;
+	if (direction) {
+		system->params.direction = *direction;
 		vNormalized(&system->params.direction, &system->params.direction);
 	} else {
 		memset(&system->params.direction, 0, sizeof(D3DVECTOR));
@@ -2591,9 +2591,9 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 	}
 	if (settings->next) {
 		if (endSettings == NULL) {
-			system->linkedHandle = MakeQuadSystem(kind, parent, settings->next, NULL, position, normal);
+			system->linkedHandle = MakeSystem(kind, parent, settings->next, NULL, position, direction);
 		} else {
-			system->linkedHandle = MakeQuadSystem(kind, parent, settings->next, endSettings->next, position, normal);
+			system->linkedHandle = MakeSystem(kind, parent, settings->next, endSettings->next, position, direction);
 		}
 	}
 	return system->handle;
@@ -2601,7 +2601,7 @@ int CEffectManager::CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3
 
 // Address: 0x000655D0
 // Status: matching
-// Makes the effect of a kind with its normal (the one of the settings) turned
+// Makes the effect of a kind with its direction (the one of the settings) turned
 // by the angles; -1 when the kind has no settings.
 int CEffectManager::CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position, int * angles) {
 	if (g_effectKinds[kind].settings == NULL) {
@@ -2610,9 +2610,9 @@ int CEffectManager::CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position
 	PushMatrix();
 	IdentityMatrix();
 	RotateCoord(angles, 0);
-	TransformNormal(&s_effectNormal.x, &((ParticleParams *)g_effectKinds[kind].settings)->direction.x);
+	TransformNormal(&s_effectDirection.x, &((ParticleParams *)g_effectKinds[kind].settings)->direction.x);
 	PopMatrix();
-	return CreateEffectOn(id, kind, position, &s_effectNormal);
+	return CreateEffectOn(id, kind, position, &s_effectDirection);
 }
 
 // Address: 0x00065640

@@ -12,15 +12,15 @@ struct CSaveSlots : CActBase {
 	int              previous;     // 0x4C, the slot of the last frame
 	DWORD            source;
 	UINT             mode;         // 0x54, constructor argument
-	Progress * modeTitle;
-	Progress *       slots[3];     // 0x5C, a picture per slot
-	Progress * headerSprite;
+	CModel * modeTitle;
+	CModel *       slots[3];       // 0x5C, a picture per slot
+	CModel * headerSprite;
 	Motion * headerAnim;
 	float            headerFrame;     // frame of headerAnim
 	DWORD            unused_0x74;
 	DWORD            unused_0x78;
 	DWORD            unused_0x7C;
-	Progress * background;
+	CModel * background;
 	Motion * backgroundAnim;
 	float            backgroundFrame;     // frame of backgroundAnim
 	D3DVECTOR        position;     // 0x8C

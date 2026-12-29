@@ -72,7 +72,7 @@ BOOL FileManager::readMarkDefault() {
 		this->markDefaultState = 1;
 	}
 	case 1:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			g_textureSlots.LoadFixedKeyTexture(0, (int)this->markDefaultFile);
 			VirtualFree(this->markDefaultFile, 0, MEM_RELEASE);
 			this->markDefaultFile = NULL;
@@ -94,7 +94,7 @@ BOOL FileManager::readMarkDefault() {
 		}
 	}
 	case 3:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			g_textureSlots.LoadFixedKeyTexture(1, (int)this->markDefaultFile);
 			VirtualFree(this->markDefaultFile, 0, MEM_RELEASE);
 			this->markDefaultFile = NULL;

@@ -23,7 +23,7 @@ CRacePlace::CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACT
 	this->quad = NULL;
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 	this->placeMade = this->place = owner->GetPlayerWord(8);
-	this->player = owner->PlayerCursor();
+	this->player = owner->GetViewportIndex();
 	this->phase = 0;
 	this->unused_0x124 = 0;
 	this->alpha = 0xFF;
@@ -163,7 +163,7 @@ void CRacePlace::DrawListDefault(unsigned phase) {
 					this->vertices[1][3].v = g_lapAndPlaceGlyphs[this->place].v1;
 					this->quad->WriteQuad(this->vertices[1], FALSE);
 					this->saved = this->quad->EndBatch();
-					this->quad->SetScale(1.4f, 0.0f);
+					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);
 				}
 				if (g_alphaBlendEnabled != blend) {

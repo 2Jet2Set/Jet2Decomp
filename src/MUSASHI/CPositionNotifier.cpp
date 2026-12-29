@@ -37,7 +37,7 @@ HRESULT __stdcall CPositionNotifier::ClearLastPosition() {
 // Slot 4: the check of the notifier. Reads the position of the stream object it watches (in
 // bytes, slot 20) with its format (slot 17) and the loop points (slot 6, flags 0x2808000) and
 // collects the points passed since the last check: 0x10 the end (+0x30 of the request), 0x20
-// the loop start (+0x24), 0x40 and 0x80 the same less a margin of a thirtieth of a second, 1
+// the loop end (+0x24), 0x40 and 0x80 the same less a margin of a thirtieth of a second, 1
 // the time of the description (milliseconds, or bytes with the sign bit). A point is passed
 // when the last position is before it and the new one is past it or wrapped around. Then the
 // event is signalled (flag 2) and the callback called (flag 4) with what fired.
@@ -52,7 +52,7 @@ HRESULT __stdcall CPositionNotifier::CheckPoints() {
 			memset(&params, 0, sizeof(params));
 			params.size = sizeof(params);
 			params.flags = 0x2808000;
-			this->object->GetParameters(&params);
+			this->object->FillParams(&params);
 			this->object->GetFormat(&format);
 			hr = this->object->GetPlayPosition((LONGLONG *)&position, 1);
 			if (hr >= 0) {
@@ -179,7 +179,7 @@ CPositionNotifier::~CPositionNotifier() {
 	_InterlockedDecrement(&g_libraryObjectCount);
 }
 
-// ---- the class factory CStreamSoundFactory ----
+// ---- the class factory CMRIFFFileFactory ----
 
-// CStreamSoundFactory::`scalar_deleting_destructor', generated with the vtable.
+// CMRIFFFileFactory::`scalar_deleting_destructor', generated with the vtable.
 

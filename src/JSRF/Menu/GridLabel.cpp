@@ -19,9 +19,9 @@ CGridLabel::CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->player = playerIndex;
 	this->cursor = (eACTID)cursorId;
 	this->unused_0x44 = 0;
-	this->cellLabel = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 10);
-	this->playerTag = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 12);
-	this->markerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
+	this->cellLabel = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 10);
+	this->playerTag = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 12);
+	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;
@@ -46,7 +46,8 @@ void CGridLabel::Exec0Default() {
 
 // Address: 0x0011A070
 // Status: matching
-// Draws the marker over the cell of the player's cursor and the tag of the player.
+// Draws the name of the character under the player's cursor at the place of the player, and the
+// tag of the player when the pad is shared.
 void CGridLabel::DrawListDefault(unsigned phase) {
 	CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 	CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursor);
@@ -57,11 +58,11 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 	case 8:
 		g_pMGameGLInterface->SetDepthBias(-26.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (cursor->IsActive() != 0 && menu->cells[cursor->GetCell()].unlocked != 0 && this->cellLabel != NULL) {
-			SpriteSource source;
+			SpriteTexMatrix source;
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->markerPositions[this->player + 4].x);
+			TranslateCoord(&this->playerPositions[this->player + 4].x);
 			menu->GetCellVTexMatrix(cursor->GetCell(), source.values);
 			this->cellLabel->entryList->SetTextureTransformKind(0, 7);
 			this->cellLabel->entryList->SetTextureTransform(0, source.values);
@@ -71,7 +72,7 @@ void CGridLabel::DrawListDefault(unsigned phase) {
 		}
 		if (menu->IsSharingPad(this->player) != 0 && this->playerTag != NULL) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&g_playerTagPositions[this->player].x);
+			TranslateCoord(&g_playerTagPositions[this->player].x);
 			this->playerTag->Draw(NULL, 0.0f);
 			PopMatrix();
 		}

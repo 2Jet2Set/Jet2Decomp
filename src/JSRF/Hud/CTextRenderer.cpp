@@ -46,9 +46,9 @@ CTextRenderer::CTextRenderer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		const FontSheet * font = &g_fontSheets[sheet];
 		for (int page = 0; page < font->pages; page++) {
 			this->buffers[0][sheet].count[page] = 0;
-			this->buffers[0][sheet].texture[page] = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT, font->firstFile + page, 0, 0));
+			this->buffers[0][sheet].texture[page] = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_FONT, font->firstFile + page, 0, 0));
 			this->buffers[1][sheet].count[page] = 0;
-			this->buffers[1][sheet].texture[page] = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT, font->firstFile + page, 0, 0));
+			this->buffers[1][sheet].texture[page] = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_FONT, font->firstFile + page, 0, 0));
 		}
 	}
 	this->unused_0x4B0E8[0] = 0;
@@ -67,7 +67,7 @@ void CTextRenderer::AddJapaneseGlyph(WORD code) {
 	int glyph;
 	int range = CodeRange(code);
 	if (range == 4) {
-		glyph = FindGlyphAbove(code);
+		glyph = FindKanjiGlyph(code);
 	} else if (range == -1) {
 		glyph = -1;
 	} else {
@@ -193,7 +193,7 @@ int CTextRenderer::DrawMissingSouls(char * str) {
 	digits[1] = str[1];
 	digits[2] = 0;
 	int missing = atol(digits);
-	missing -= g_SaveData.GetSoulCount();
+	missing -= g_SaveData.GetHeldSoulCount();
 	if (missing < 0) {
 		missing = 0;
 	}
@@ -301,7 +301,7 @@ void CTextRenderer::DrawText(float x, float y, float depth, D3DCOLOR colour, flo
 // The same on string index 1, drawn at once (passes 7 and 8). The first x is a
 // raw dword copy through the string index: VC7 then reloads the index for the
 // xStart store and loads x on the FPU first, as the original does.
-void CTextRenderer::DrawTextEx(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str) {
+void CTextRenderer::DrawTextNow(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str) {
 	this->strIndex = 1;
 	this->positions[this->strIndex][0] = x;
 	this->xStart[this->strIndex] = x;
@@ -384,7 +384,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 					}
 					if (this->quad != NULL && this->quad->BeginBatch() >= 0) {
 						float z = this->buffers[this->strIndex][sheet].glyphs[page][0].z;
-						this->quad->SetScale(z, 0);
+						this->quad->SetDepth(z, 0);
 						for (int i = 0; i < this->buffers[this->strIndex][sheet].count[page]; i++) {
 							if (z != this->buffers[this->strIndex][sheet].glyphs[page][i].z) {
 								UINT queued = this->quad->EndBatch();
@@ -393,7 +393,7 @@ void CTextRenderer::DrawListDefault(unsigned drawPass) {
 									break;
 								}
 								z = this->buffers[this->strIndex][sheet].glyphs[page][i].z;
-								this->quad->SetScale(z, 0);
+								this->quad->SetDepth(z, 0);
 							}
 							TextVertex vertices[4];
 							vertices[0].x = this->buffers[this->strIndex][sheet].glyphs[page][i].x;
@@ -498,9 +498,9 @@ int CTextRenderer::FindGlyphInRange(int kind, WORD code) {
 
 // Address: 0x0003C830
 // Status: matching
-// The glyph of a code above the ranges (a linear search of the first glyphs). A member:
+// The glyph of a kanji, a code above the ranges (a linear search of the first glyphs). A member:
 // FillGlyph loads ecx with this; inline, so AddJapaneseGlyph expands it.
-inline int CTextRenderer::FindGlyphAbove(WORD code) {
+inline int CTextRenderer::FindKanjiGlyph(WORD code) {
 	int result = -1;
 	for (int i = 0; i < g_glyphRangeStart[2]; i++) {
 		if (code == g_fontCodes[i].code) {

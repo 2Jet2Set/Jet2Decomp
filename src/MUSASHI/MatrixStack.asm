@@ -299,11 +299,10 @@ use_movups:
 	fill 3
 ; Address: 0x001BAA60
 ; Status: matching
-; Symbol: ?SetTranslateTransformed@@YAXMMM@Z
-; Set the translation of the current matrix, but apply the linear part of the
-; matrix to the translation first
-	public ?SetTranslateTransformed@@YAXMMM@Z
-?SetTranslateTransformed@@YAXMMM@Z proc near
+; Symbol: ?Translate@@YAXMMM@Z
+; Move the current matrix by x, y, z along its own axes
+	public ?Translate@@YAXMMM@Z
+?Translate@@YAXMMM@Z proc near
 	; eax = *g_lplpCurrentMatrix
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -327,16 +326,15 @@ use_movups:
 	addps xmm0, xmm1
 	movaps [eax + 3 * 16], xmm0
 	ret
-?SetTranslateTransformed@@YAXMMM@Z endp
+?Translate@@YAXMMM@Z endp
 
 	fill 1
 ; Address: 0x001BAAA0
 ; Status: matching
-; Symbol: ?SetTranslateTransformedCoord@@YIXPAM@Z
-; Set the translation of the current matrix, but apply the linear part of the
-; matrix to the translation first
-	public ?SetTranslateTransformedCoord@@YIXPAM@Z
-?SetTranslateTransformedCoord@@YIXPAM@Z proc near
+; Symbol: ?TranslateCoord@@YIXPAM@Z
+; Move the current matrix by the vector along its own axes
+	public ?TranslateCoord@@YIXPAM@Z
+?TranslateCoord@@YIXPAM@Z proc near
 	; eax = *g_lplpCurrentMatrix;
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -360,16 +358,16 @@ use_movups:
 	addps xmm0, xmm1
 	movaps [eax + 3 * 16], xmm0
 	ret
-?SetTranslateTransformedCoord@@YIXPAM@Z endp
+?TranslateCoord@@YIXPAM@Z endp
 
 	fill 5
 ; Address: 0x001BAAE0
 ; Status: matching
-; Symbol: ?TranslateTransformed@@YIXPAM@Z
+; Symbol: ?TranslateNegativeCoord@@YIXPAM@Z
 ; Subtract v from the translation of the current matrix, but apply the linear
 ; part of the matrix to v first
-	public ?TranslateTransformed@@YIXPAM@Z
-?TranslateTransformed@@YIXPAM@Z proc near
+	public ?TranslateNegativeCoord@@YIXPAM@Z
+?TranslateNegativeCoord@@YIXPAM@Z proc near
 	; eax = *g_lplpCurrentMatrix;
 	mov eax, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, [eax]
@@ -394,7 +392,7 @@ use_movups:
 	subps xmm3, xmm1
 	movaps [eax + 3 * 16], xmm3
 	ret
-?TranslateTransformed@@YIXPAM@Z endp
+?TranslateNegativeCoord@@YIXPAM@Z endp
 
 	fill 2
 ; Address: 0x001BAB20
@@ -603,7 +601,7 @@ transform_vertex:
 
 	; ecx = g_lpMatrixStackBase (0x264C08), unlike the other matrix functions,
 	; which go through *g_lplpCurrentMatrix; the current matrix is reloaded
-	; below. Whether 0x264C08 is really the stack base is an open naming question.
+	; below
 	mov ecx, [?g_lpMatrixStackBase@@3PAMA]
 	movss [?g_MMatrixScratchVectors@@3PAY03MA], xmm0
 

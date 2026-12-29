@@ -15,7 +15,7 @@ CVersusTagSelect is spelled out by offset, as far as these objects use it.
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include "../Core/CBatchBuffer.hpp"   // g_textureOps
-#include "CharacterGridMenu.hpp"   // CCharacterGrid::PlayMenuSound, CTrtSoundXbox::PlaySound, drawTextEx
+#include "CharacterGridMenu.hpp"   // CCharacterGrid::PlayMenuSound, CTrtSoundXbox::PlaySound, drawTextNow
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 

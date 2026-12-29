@@ -33,7 +33,7 @@ CTotalCounter::CTotalCounter(CActBase *parent,eACTID id,eACTFLAG flags,UINT kind
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
 	} else {
-		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_MARKFONTORDEFAULT,3,0,0));
+		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_FONT,3,0,0));
 		for (int i=0;i<4;i++) {
 			this->vertices[i].colour = 0xFFFFFFFF;
 			this->vertices[i].specular = 0xFFFFFF;

@@ -60,10 +60,10 @@ TeleporterMember * CSysTeleporterManager::AddMember() {
 
 // Address: 0x0001DEF0
 // Status: matching
-// Symbol: ?UnlinkMember@CSysTeleporterManager@@QAEXPAUTeleporterMember@@@Z
+// Symbol: ?RemoveMember@CSysTeleporterManager@@QAEXPAUTeleporterMember@@@Z
 // Removes a member. The portal and death warp managers have the same method
 // (CSysPortalManager, CSysDeathWarpManager); the linker keeps this copy for all three.
-void CSysTeleporterManager::UnlinkMember(TeleporterMember * member) {
+void CSysTeleporterManager::RemoveMember(TeleporterMember * member) {
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
 		member->next->prevNext = member->prevNext;
@@ -77,7 +77,7 @@ void CSysTeleporterManager::UnlinkMember(TeleporterMember * member) {
 // Status: matching
 // Finds, for every member, the last teleporter with a plane whose front the
 // member's line crosses, and takes the run behind it.
-void CSysTeleporterManager::calledDuringExec0Default() {
+void CSysTeleporterManager::TestMembers() {
 	for (TeleporterMember * member = this->members; member != NULL; member = member->next) {
 		for (Teleporter * teleporter = this->teleporters; teleporter != NULL; teleporter = teleporter->next) {
 			D3DVECTOR hit;

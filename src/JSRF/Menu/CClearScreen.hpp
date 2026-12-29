@@ -14,7 +14,7 @@ ClearScreenInput.cpp, which defines them).
 #define CCLEARSCREEN_HPP
 
 #include "CharacterGridMenu.hpp"
-#include "../Effect/EffectModel.hpp" // CEffectModel
+#include "../Hud/CCaption.hpp" // CCaption
 
 // The window of the mission manager, the object whose id is at CClearScreen + 0xB8 (the creator
 // of the clear screen); defined in CMissionWindow.hpp
@@ -23,10 +23,10 @@ ClearScreenInput.cpp, which defines them).
 
 #include "../Mission/CMissionOverlay.hpp"
 
-// Objects created by the clear screen (no names yet). Only the constructors
+// Objects created by the clear screen. Only the constructors
 // and the few methods it calls are declared; the sizes are those of the
 // operator new calls.
-#include "CClearSprites.hpp"   // clear-screen sprites
+#include "CRankRoulette.hpp"   // clear-screen sprites
 #include "../Hud/CResultCounters.hpp"   // result counter used by clear screens
 #include "ScreenBars.hpp"   // CScreenBars, the bars
 #include "../Hud/CTotalCounter.hpp"   // results message
@@ -40,12 +40,12 @@ struct CClearScreen : CActBase {
 	DWORD unused_0x50;
 	DWORD childReady;      // set by an object it creates; 1 when ready
 	DWORD unused_0x58;
-	DWORD score;      // score
-	DWORD bonus7;
-	DWORD scoreTimes10;      // score * 10
-	DWORD bonus9;
-	DWORD bonus8;
-	DWORD bonus6;
+	DWORD finishTime;      // CPlayer::finishTime
+	DWORD staminaBonus;
+	DWORD finishTimeTimes10; // finishTime * 10
+	DWORD itemBonus;
+	DWORD cansBonus;
+	DWORD playerScore;
 	DWORD scoreRank;      // score rank (Jet Tech)
 	DWORD timeRank;      // time rank (the other test runs)
 	DWORD rank;
@@ -56,7 +56,7 @@ struct CClearScreen : CActBase {
 	UINT  state;      // state
 	DWORD frameCount;      // frame counter
 	DWORD unused_0x98;
-	DWORD clockId;      // action id of the score display
+	DWORD clockId;      // action id of the CMissionClock
 	DWORD controllerId;      // player
 	int   padId;
 	eACTID childIds[2];  // action ids of two children
@@ -72,12 +72,12 @@ struct CClearScreen : CActBase {
 	virtual void Exec0CoveredPause();               // inline, folded into 0x000AECC0
 	virtual void DrawListCoveredPause(unsigned);    // inline, folded into 0x000B3DE0
 
-	BOOL IsSelectPressed();
-	void UpdateChildren();
-	void ReportToMissionManager();
+	BOOL IsAPressed();
+	void FinishChildren();
+	void ConfirmPad();
 	UINT NextState(UINT current);
 	void Close();
-	BOOL IsOnlyPlayerCounted(int clearType, int playerId);
+	BOOL IsOnlyPlayerCounted(int clearType, int charId);
 	DWORD FindStageIndex();
 	void AddPlayerHighScore();
 };

@@ -5,20 +5,20 @@ MakeStageObjects for kinds 0 to 7) and the sound and model-slot functions that
 follow them.
 The functions are in original address order. Both factories need the
 constructors of classes that are not recovered (CStageHitEffect, CKnockableObject,
-CPlayerMarker, CStageCarObject and, for MakeStageObjects, CBouncingStageObjects): declared in
+CWaterStageObject, CStageCarObject and, for MakeStageObjects, CBouncingStageObjects): declared in
 CStageObjectManager.hpp and CBouncingStageObjects.hpp.
 */
 
 #include <string.h>
 #include "StageObjectHelpers.hpp"
-#include "CStageObjectManager.hpp" // the constructors of the classes not recovered yet, MakeUnusedObject, AddSoundSource, QueueVoiceLine
+#include "CStageObjectManager.hpp" // the constructors of the classes not recovered yet, MakeUnusedObject, AddSoundSource, QueueStageSound
 #include "CMotionStageObject.hpp" // CMotionStageObject
 #include "CStageHitObject.hpp" // CStageHitObject
 #include "CAnimatedStageObject.hpp" // CAnimatedStageObject
 #include "CStageChildObject.hpp" // CStageChildObject
 #include "../Actor/CSwingDoors.hpp" // CSwingDoors
 #include "CStageParentObject.hpp" // CStageParentObject
-#include "../Effect/CClothStageObject.hpp" // CClothStageObject
+#include "CClothStageObject.hpp" // CClothStageObject
 #include "../Sound/TrtSoundXbox.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
@@ -32,8 +32,7 @@ int AddTurn(int angle, int delta) {
 // Address: 0x000B99E0
 // Status: matching
 // Quality: stand-in (the two sides are an array, negated twice, for the order of the x87 loads)
-// Looks in the contacts of a sphere query for the first one with the type 0 or
-// 1 (a contact with the stage) and makes the hit record from it: the normal
+// Looks in the contacts of a sphere query for the first one with the type 0 or 1 (the player or an enemy) and makes the hit record from it: the normal
 // as the direction (its length, which must be above 0.5, is the strength), the
 // angle of that around the vertical axis, the contact's second vector and in
 // 0x2C the side the hit came from. Both side tests must be positive. Returns 1
@@ -44,7 +43,7 @@ int AddTurn(int angle, int delta) {
 // they do not share slots. The parentheses around the offset's two reads in the angle and around the two products
 // of the side of the hit give the original's order: without them the loads of
 // out->direction.x * out->normal.z are the other way round and the 1 of the result moves above the fsubp.
-int StageHitFromContacts(ColliderResult * * results, StageHitInfo * out) {
+int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out) {
 	int hit = 0;
 	memset(out, 0, sizeof(*out));
 	ColliderResult * contact = *results;
@@ -94,8 +93,8 @@ int StageHitFromContacts(ColliderResult * * results, StageHitInfo * out) {
 // sphere is in view. In view it returns 0 up to 400 units, 1 up to 500 and 2
 // beyond (a depth of exactly 500 falls through to 3 with |depth| stored); 3
 // when it is not in view.
-int TestModelVisible(Progress * model, float * out) {
-	ProgressMesh * mesh = model->wholeMesh;
+int TestModelVisible(CModel * model, float * out) {
+	ModelMesh * mesh = model->wholeMesh;
 	D3DVECTOR4 sphere;
 	if (mesh != NULL || (mesh = model->meshes) != NULL) {
 		sphere = mesh->sphere;
@@ -121,12 +120,12 @@ int TestModelVisible(Progress * model, float * out) {
 // Status: matching
 // Finds the mesh that is `*index` steps on in a depth-first walk of the tree of
 // meshes (first child, then next sibling); the count goes down as it goes.
-ProgressMesh * NthMesh(ProgressMesh * mesh, int * index) {
+ModelMesh * NthMesh(ModelMesh * mesh, int * index) {
 	if (*index == 0) {
 		return mesh;
 	}
 	(*index)--;
-	ProgressMesh * found;
+	ModelMesh * found;
 	if (mesh->child != NULL) {
 		found = NthMesh(mesh->child, index);
 		if (found != NULL) {
@@ -158,17 +157,16 @@ float DepthFade(float value) {
 
 // Address: 0x000B9CC0
 // Status: matching
-// Passes slot 0x1B8 of the interface the texture of every part of a mesh, its
-// children and its siblings.
-void PassMeshTextures(ProgressMesh * mesh, DWORD materialData) {
+// Sets the diffuse colour of the material of every part of a mesh, its children and its siblings.
+void SetMeshPartColour(ModelMesh * mesh, DWORD materialData) {
 	do {
 		UINT i = 0;
-		ProgressMeshPart * part = mesh->parts;
+		ModelMeshPart * part = mesh->parts;
 		for (; i < mesh->partCount; i++, part++) {
 			g_pMGameGLInterface->SetMaterialPart(part->texture, 1, materialData);
 		}
 		if (mesh->child != NULL) {
-			PassMeshTextures(mesh->child, materialData);
+			SetMeshPartColour(mesh->child, materialData);
 		}
 		mesh = mesh->sibling;
 	} while (mesh != NULL);
@@ -288,13 +286,13 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 		new CClothStageObject(parent, id, (eACTFLAG)0x200010, &spawn->placement);
 		break;
 	case 0x12:
-		new CPlayerMarker(parent, id, (eACTFLAG)0x200100, &spawn->placement);
+		new CWaterStageObject(parent, id, (eACTFLAG)0x200100, &spawn->placement);
 		break;
 	case 0x13:
 		AddSoundSource(spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.scale[0], spawn->placement.scale[1]);
 		break;
 	case 0x14:
-		QueueVoiceLine(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
+		QueueStageSound(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
 		break;
 	}
 	return id;
@@ -309,10 +307,10 @@ eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT 
 		new CFallingStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
 		break;
 	case 1:
-		new CShards(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CShatteringStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
 		break;
 	case 2:
-		new CSparks(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
+		new CTumblingStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
 		break;
 	case 4:
 		new CMotionStageObjects(lpParent, id, (eACTFLAG)0x200008, (StageObjectPlacement *)placements, count);
@@ -329,12 +327,12 @@ eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT 
 
 // Address: 0x000BA4C0
 // Status: matching
-ProgressMesh * FindNthMesh(ProgressMesh * meshes, int index) {
+ModelMesh * FindNthMesh(ModelMesh * meshes, int index) {
 	if (index == 0) {
 		return meshes;
 	}
 	index--;
-	ProgressMesh * found;
+	ModelMesh * found;
 	if (meshes->child != NULL) {
 		found = NthMesh(meshes->child, &index);
 		if (found != NULL) {
@@ -352,7 +350,7 @@ ProgressMesh * FindNthMesh(ProgressMesh * meshes, int index) {
 
 // Address: 0x000BA510
 // Status: matching
-static UINT SlotBitsKind1(UINT value) {
+static UINT ModelBitsFile1(UINT value) {
 	switch (value) {
 	case 0x1E:
 		return 0;
@@ -392,7 +390,7 @@ static UINT SlotBitsKind1(UINT value) {
 
 // Address: 0x000BA620
 // Status: matching
-static UINT SlotBitsKind2(UINT value) {
+static UINT ModelBitsFile2(UINT value) {
 	switch (value) {
 	case 0x36:
 		return 0;
@@ -450,7 +448,7 @@ static UINT SlotBitsKind2(UINT value) {
 
 // Address: 0x000BA700
 // Status: matching
-static UINT SlotBitsKind3(UINT value) {
+static UINT ModelBitsFile3(UINT value) {
 	switch (value) {
 	case 0x37:
 	case 0x38:
@@ -572,7 +570,7 @@ int PlayObjectSound(volatile UINT fileIndex, int soundSet, int offset, D3DVECTOR
 
 // Address: 0x000BA890
 // Status: matching
-int IsNestedSetModel(UINT modelKey) {
+int IsSortedModel(UINT modelKey) {
 	switch (modelKey) {
 	case 4:
 	case 0x41E:
@@ -651,24 +649,22 @@ int IsNestedSetModel(UINT modelKey) {
 
 // Address: 0x000BAA30
 // Status: matching
-// Sets up the model slot `index` of a set from a table of flag words: the mode
-// of the set picks the function that maps the index to the flags (modes 1 to
-// 3; the others a fixed word). Bit 31 selects the first of two ways to start
+// Sets up the model `index` of a stage object file from a table of flag words: the number of the file picks the function that maps the index to the flags (files 1 to 3; the others a fixed word). Bit 31 selects the first of two ways to start
 // the slot, 0x2000000 the slot call to use, 0x20000000 the state and the
 // default of the four floats, bits 8 to 11 a fresh handle for the slot and
-// bits 4 to 7 one of the four values of the set. The statics SlotBitsKind1,
-// SlotBitsKind2 and SlotBitsKind3 take the index in eax.
-void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
+// bits 4 to 7 one of the four values of the set. The statics ModelBitsFile1,
+// ModelBitsFile2 and ModelBitsFile3 take the index in eax.
+void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	UINT bits;
-	switch (file->kind) {
+	switch (file->fileNumber) {
 	case 1:
-		bits = SlotBitsKind1(index);
+		bits = ModelBitsFile1(index);
 		break;
 	case 2:
-		bits = SlotBitsKind2(index);
+		bits = ModelBitsFile2(index);
 		break;
 	case 3:
-		bits = SlotBitsKind3(index);
+		bits = ModelBitsFile3(index);
 		break;
 	case 4:
 		bits = 0x20000800;
@@ -683,7 +679,7 @@ void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
 		}
 		break;
 	}
-	Progress * entry = file->models[index];
+	CModel * entry = file->models[index];
 	if (bits & 0x80000000) {
 		entry->flags |= 2;
 		if ((bits & 0x2000000) == 0) {
@@ -694,10 +690,10 @@ void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
 		if (bits & 0x20000000) {
 			entry->drawMode = 4;
 			if ((bits & 0x4000000) == 0) {
-				entry->stage1Colour.x = 0.25f;
-				entry->stage1Colour.y = 0.25f;
-				entry->stage1Colour.z = 0.0f;
-				entry->stage1Colour.w = 0.0f;
+				entry->stage1Transform.x = 0.25f;
+				entry->stage1Transform.y = 0.25f;
+				entry->stage1Transform.z = 0.0f;
+				entry->stage1Transform.w = 0.0f;
 			}
 		} else {
 			entry->drawMode = (bits & 0x10000000) ? 5 : 3;
@@ -715,10 +711,10 @@ void SetupModelSlot(StageObjFile * file, UINT index, ProgressNode * nodes) {
 		if (bits & 0x20000000) {
 			entry->drawMode = 1;
 			if ((bits & 0x4000000) == 0) {
-				entry->stage1Colour.x = 0.25f;
-				entry->stage1Colour.y = 0.25f;
-				entry->stage1Colour.z = 0.0f;
-				entry->stage1Colour.w = 0.0f;
+				entry->stage1Transform.x = 0.25f;
+				entry->stage1Transform.y = 0.25f;
+				entry->stage1Transform.z = 0.0f;
+				entry->stage1Transform.w = 0.0f;
 			}
 		} else {
 			entry->drawMode = held ? 2 : 0;

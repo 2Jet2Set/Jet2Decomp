@@ -75,8 +75,8 @@ struct CSysDeathWarpManager {
 	DeathWarp * AddDeathWarp(DeathWarpSource * source);
 	void freeDeathWarp(void * warpToFree);
 	DeathWarpMember * AddMember();
-	void UnlinkMember(void * memberToUnlink);
-	void calledDuringExec0Default();
+	void RemoveMember(void * memberToUnlink);
+	void TestMembers();
 	// The body is CSysPortalManager::SetMemberLine's, folded with it
 	void SetMemberLine(DeathWarpMember * member, D3DVECTOR * previous, D3DVECTOR * position);
 };

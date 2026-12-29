@@ -57,7 +57,7 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	model->tagOffset = 3.0f;
 	this->state = 0;
 	this->mode = 0;
-	this->vertex = this->models[0]->wholeMesh->sphere;
+	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->states = (PointWalkerState *)g_harrierStates;
 	this->collider = g_collisionManager.createColliderSphere(&g_harrierCollider);
 	this->shape = &g_harrierCollider;
@@ -68,7 +68,7 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	this->sphereQuery.mask2 = 1;
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
-		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	} else {
 		this->tag = -1;
 		this->point = -1;
@@ -106,7 +106,7 @@ CHarrier::~CHarrier() {
 		g_lpTagManager.RemoveTag(this->tag);
 	}
 	if (this->collision != NULL) {
-		g_collisionManager.RemoveNode(this->collision);
+		g_collisionManager.RemoveObject(this->collision);
 	}
 	if (this->collider != NULL) {
 		g_collisionManager.freeCollider(this->collider);
@@ -123,40 +123,40 @@ void CHarrier::Draw(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
 	}
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 0: {
 		EnemyModel * model = this->models[0];
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
-		if (this->pointHeld != 0) {
+		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
-			this->pointHeld = 0;
+			this->releasePoint = 0;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->vertex, params->showDistance, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->fade == 1 || this->fade == 2;
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->fade == 3) {
+		} else if (this->visibility == 3) {
 			model->flags &= ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
 			return;
 		}
 		this->owner->flags &= ~0x400000;
-		g_missionGeometry->DrawTagProgress(this->tag);
+		g_missionGeometry->DrawTagMarker(this->tag);
 		model->tagFraction = this->tagFraction;
 		model->tagOffset = this->tagOffset;
-		model->stage1AlphaOffset = this->light;
+		model->stage1VOffset = this->light;
 		model->Draw(0, 0);
 		break;
 	}
 	case 2:
-		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->vertex.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		break;
 	case 0x11:
 	case 0x12:
@@ -179,7 +179,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
 	}
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 0: {
 		EnemyModel * model = this->models[0];
@@ -187,24 +187,24 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->vertex, params->showDistance, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->fade == 1 || this->fade == 2;
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->fade == 3) {
+		} else if (this->visibility == 3) {
 			model->flags &= ~0x10;
 		} else {
 			return;
 		}
 		model->tagFraction = this->tagFraction;
 		model->tagOffset = this->tagOffset;
-		model->stage1AlphaOffset = this->light;
+		model->stage1VOffset = this->light;
 		model->Draw(0, 0);
 		break;
 	}
 	case 2:
-		TransformVertex(&this->vertex.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->vertex.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		break;
 	case 0x11:
 	case 0x12:
@@ -265,10 +265,10 @@ void CHarrier::TurnToPoint() {
 
 // Address: 0x000DC030
 // Status: matching
-// State 5: the attack lands.
+// State 5: the tag is finished, the harrier explodes.
 void CHarrier::BlowUp() {
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -289,7 +289,7 @@ void CHarrier::BlowUp() {
 		this->owner->StopSoundHandle(&this->flySound);
 	}
 	this->owner->RunCallback(3, &this->owner->position);
-	g_missionGeometry->ShowTextOverlay();
+	g_missionGeometry->ShowDefeatedCount();
 }
 
 // Address: 0x000DC120
@@ -340,16 +340,15 @@ void CHarrier::Rearm() {
 
 // Address: 0x000DC1F0
 // Status: matching
-// The kind is read through a pointer set up ahead of the loop (add eax, 0xC before the count test).
-// Looks for the part of the object collision that makes the object stop, and
-// registers the collision.
+// The id is read through a pointer set up ahead of the loop (add eax, 0xC before the count test).
+// When the first rider is the player, sets the flag 0x1000000 and, with more than one point, turns to the next point (state 4); then registers the collision. The pointer stays on the first rider, a defect of the original.
 void CHarrier::UpdateCollision() {
 	ObjectCollisionNode * collision = this->objectCollision.collision;
-	int * kind = &collision->points[0].a;
+	int * actId = &collision->riders[0].actId;
 	this->owner->flags &= ~0x1000000;
 	UINT i = 0;
-	while (i < this->objectCollision.collision->pointCnt) {
-		if (*kind == 0x2C) {
+	while (i < this->objectCollision.collision->riderCnt) {
+		if (*actId == 0x2C) {
 			this->owner->flags |= 0x1000000;
 			if (this->count > 1) {
 				this->state = 4;
@@ -422,7 +421,7 @@ void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record) {
 	machine->count = record->count;
 	machine->points = (WalkPoint *)record->data;
 	owner->walker = machine;
-	owner->first = NULL;
+	owner->firstMember = NULL;
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | 0x8010);
 	owner->callback = PlayHarrierSound;
 }

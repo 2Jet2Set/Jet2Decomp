@@ -17,7 +17,7 @@ void FillPauseSummary(struct MissionStats * out);
 
 
 BOOL IsMessageBoxAbsent();
-void SetMenuFlag(int kind, BOOL set);
+void SetPauseMenuFlag(int kind, BOOL set);
 void ClearWindows();
 void SetCancelAllowed(int allowed);
 
@@ -28,6 +28,6 @@ struct CLapMarkers;
 struct CRaceMarkers;
 struct CCountdown;
 
-#include "../Hud/CAnimatedSprite.hpp"
+#include "../Hud/CBallMarker.hpp"
 #include "../Menu/CCharacterSelectOverlay.hpp"
 #endif

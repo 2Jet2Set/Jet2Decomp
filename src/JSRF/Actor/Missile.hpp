@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/Missile.hpp
 Declarations for the object at 0x000E69E0 (see Missile.cpp): the action
-CMissile (vtable 0x001CEDA0, 0x5B0 bytes), a thrown object that moves in
-a straight line, derived from CActBase. The object continues after
+CMissile (vtable 0x001CEDA0, 0x5B0 bytes), a missile that flies straight and then homes on the player, derived from CActBase. The object continues after
 0x000E6F6F; the members that are defined there are only declared.
 */
 
@@ -9,18 +8,18 @@ a straight line, derived from CActBase. The object continues after
 #define MISSILE_HPP
 
 #include <string.h>
-#include "CPathEnemy.hpp" // EnemyModel, Progress
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "CSquadEnemy.hpp" // EnemyModel, CModel
+#include "CHomingTrail.hpp" // EnemyFile
 #include "../Mission/CMissionGeometry.hpp" // CMissionGeometry, vAddProd
 #include "../Mission/MissionObjectManager.hpp" // g_missionPlayer, g_missionGeometry
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Effect/CLensFlare.hpp" // CollisionQuery
 #include "../Player/PlayerHelpers.hpp" // StopSound
-#include "../Stage/TouchTrigger.hpp" // MakeExplosion
+#include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../../MUSASHI/MMatrix.hpp"
 
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
-void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * normal, int id);
+void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
 
 struct CMissile : CActBase {
 	D3DVECTOR           place;      // 0x44, the place of the object
@@ -41,10 +40,10 @@ struct CMissile : CActBase {
 	int                 wobbleRoll;           // 0x528, a random start
 	int                 objectId;      // 0x52C
 	float               fade;     // 0x530, a fade
-	Progress *          bodyModel;     // 0x534
-	Progress *          headModel;     // 0x538
-	Progress *          segmentModel;     // 0x53C
-	Progress *          endModel;     // 0x540
+	CModel *          bodyModel;       // 0x534
+	CModel *          headModel;       // 0x538
+	CModel *          segmentModel;       // 0x53C
+	CModel *          endModel;       // 0x540
 	CollisionQuery      query;         // 0x544
 	ColliderSphereQuery body;          // 0x588
 	int                 handle;        // 0x5AC

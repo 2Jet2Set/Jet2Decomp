@@ -10,7 +10,7 @@ The object after Controller: the order the compiler emits Controller in ends the
 // Slot 4: adds a device (with a reference of its own) to the vector of devices unless it is there
 // already (then 1).
 HRESULT __stdcall CController::AddDevice(CInputDevice * device) {
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (device != NULL) {
 			for (DeviceVector::iterator p = this->devices.begin(); p != this->devices.end(); ++p) {
 				if (*p == device) {

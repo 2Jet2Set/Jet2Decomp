@@ -15,7 +15,7 @@ enum AdxType {
 	ADXTYPE_VOICELINE1 = 2,
 	ADXTYPE_EFFECT     = 3,
 	ADXTYPE_VOICELINE2 = 4,
-	ADXTYPE_UNKNOWN    = 5
+	ADXTYPE_VOICELINE3    = 5
 };
 
 // The streams of the sound: two music streams (crossfaded), two voice-line streams and the effects stream
@@ -71,6 +71,6 @@ struct CTrtADXStreamManagerXbox : CActBase {
 	void   UpdateSongFlag(int number);   // ignores this and finds the manager itself
 };
 
-void FadeOutMusic(UINT seconds);
+void FadeOutMusic(UINT frames);
 
 #endif

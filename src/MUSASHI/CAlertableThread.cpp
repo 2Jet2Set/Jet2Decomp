@@ -27,12 +27,12 @@ ULONG __stdcall CAlertableThread::Release() {
 
 // Address: 0x0017B6D0
 // Status: matching
-// Slot 8: reads the wait-for-all flag. CThread's copy folds into this one.
-HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadMessage * message) {
+// Slot 8: reads the wait-for-all flag. CMThread's copy folds into this one.
+HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (message != NULL && message->size == sizeof(ThreadMessage)) {
-			if (message->flags & 1) {
-				message->value = this->waitAll;
+		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
+			if (parameters->flags & 1) {
+				parameters->value = this->waitAll;
 			}
 			return S_OK;
 		}
@@ -46,7 +46,7 @@ HRESULT __stdcall CAlertableThread::GetWaitAll(ThreadMessage * message) {
 // Slot 10: resets the event +0x3C and resumes the thread.
 HRESULT __stdcall CAlertableThread::Resume() {
 	if (this->thread != NULL) {
-		this->lock->ResetEventTree(0);
+		this->doneEvent->ResetEventTree(0);
 		ResumeThread(this->thread);
 		return S_OK;
 	}
@@ -106,7 +106,7 @@ HRESULT __stdcall CAlertableThread::QueryInterface(const IID * riid, void * * pp
 // Address: 0x0017B840
 // Status: matching
 // Slot 5: hands out the event of the user with the index (reference added); an empty place gives
-// S_FALSE. CThread's copy folds into this one.
+// S_FALSE. CMThread's copy folds into this one.
 HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 	if (this->thread != NULL) {
 		index += 2;
@@ -131,11 +131,11 @@ HRESULT __stdcall CAlertableThread::GetEvent(DWORD index, CEventGroup * * out) {
 // Address: 0x0017B8C0
 // Status: matching
 // Slot 7: sets the wait-for-all flag and wakes the thread up.
-HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadMessage * message) {
+HRESULT __stdcall CAlertableThread::SetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (message != NULL && message->size == sizeof(ThreadMessage)) {
-			if (message->flags & 1) {
-				this->waitAll = message->value;
+		if (parameters != NULL && parameters->size == sizeof(ThreadParameters)) {
+			if (parameters->flags & 1) {
+				this->waitAll = parameters->value;
 				((CEventGroup *)this->events[1])->SetEventTree(0);
 			}
 			return S_OK;
@@ -163,9 +163,9 @@ CAlertableThread::~CAlertableThread() {
 		}
 	}
 	this->events.clear();
-	if (this->lock != NULL) {
-		this->lock->Release();
-		this->lock = NULL;
+	if (this->doneEvent != NULL) {
+		this->doneEvent->Release();
+		this->doneEvent = NULL;
 	}
 	if (this->outer != NULL) {
 		this->outer->Release();
@@ -181,7 +181,7 @@ CAlertableThread::~CAlertableThread() {
 // Address: 0x0017BA20
 // Status: matching
 CAlertableThread::CAlertableThread(IUnknown * outer)
- : outer(outer), refCnt(1), thread(NULL), threadId(0), waitAll(FALSE), callback(NULL), param(0), lock(NULL) {
+ : outer(outer), refCnt(1), thread(NULL), threadId(0), waitAll(FALSE), callback(NULL), param(0), doneEvent(NULL) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -247,12 +247,12 @@ DWORD __stdcall AlertableEventThreadProc(void * param) {
 			if (signaled < (DWORD)-1) {
 				signaled -= 2;
 			}
-			self->lock->ResetEventTree(0);
+			self->doneEvent->ResetEventTree(0);
 			again = self->callback(self, signaled, self->param);
 			if (!again) {
 				break;
 			}
-			self->lock->SetEventTree(0);
+			self->doneEvent->SetEventTree(0);
 		} else if (hr < 0) {
 			break;
 		}
@@ -274,11 +274,11 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 		if (callback != NULL) {
 			void * stop;
 			void * update;
-			hr = MakeNamedEvent(0, 1, 1, 0, (void * *)&this->lock, NULL);
+			hr = MakeEventGroup(0, 1, 1, 0, (void * *)&this->doneEvent, NULL);
 			if (hr >= 0) {
-				hr = MakeNamedEvent(0, 1, 0, 0, &stop, NULL);
+				hr = MakeEventGroup(0, 1, 0, 0, &stop, NULL);
 				if (hr >= 0) {
-					hr = MakeNamedEvent(0, 0, 0, 0, &update, NULL);
+					hr = MakeEventGroup(0, 0, 0, 0, &update, NULL);
 					if (hr >= 0) {
 						((CEventGroup *)stop)->AddRef();
 						this->events.push_back(stop);
@@ -310,7 +310,7 @@ HRESULT __stdcall CAlertableThread::StartThread(void * extra, AlertCallback call
 					SafeRelease(&stop);
 				}
 				if (hr < 0) {
-					SafeRelease((void * *)&this->lock);
+					SafeRelease((void * *)&this->doneEvent);
 				}
 			}
 		} else {

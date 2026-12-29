@@ -11,9 +11,9 @@ The object after CPatcar: the order the compiler emits CPatcar in ends there.
 // Status: matching
 void CPatcar::UpdatePose() {
 	this->BlendAnimations();
-	this->turn = this->owner->angles.y;
+	this->lastYaw = this->owner->angles.y;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -37,10 +37,10 @@ void CPatcar::UpdateContacts() {
 		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->state = 6;
-			this->owner->GiveBackCount(1);
-			this->pointHeld = 1;
+			this->owner->CountDefeated(1);
+			this->releasePoint = 1;
 		} else {
-			AddManagerPoint(this->owner->kind, &this->owner->position);
+			AddMapObject(this->owner->kind, &this->owner->position);
 		}
 		if (this->point != -1) {
 			D3DVECTOR place = this->owner->position;
@@ -55,7 +55,7 @@ void CPatcar::UpdateContacts() {
 // Status: matching
 void CPatcar::ChasePlayer() {
 	this->WalkToPlayer();
-	if (!this->IsOnRoute(1) || !this->owner->IsPlayerInRegion() || !g_missionGeometry->IsPlayerReachable()) {
+	if (!this->IsPlayerNearRoute(1) || !this->owner->IsPlayerInRegion() || !g_missionGeometry->IsPlayerReachable()) {
 		this->state = 2;
 	}
 }

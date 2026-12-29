@@ -26,10 +26,10 @@ with its own handler block (0x00188658).
 // The angle copy goes through two locals (one a dead copy): it adds the IR
 // copies that give the original operand order of the addresses in the stores
 // through this->objects[i] ([ebx + eax + 0x20] at +0xE5; family 7 of
-// docs/compiler.md, as in CShards::CShards). A direct copy gives
+// docs/compiler.md, as in CShatteringStageObjects::CShatteringStageObjects). A direct copy gives
 // [eax + ebx + 0x20]. Replace it when a natural form is found.
 // Makes a table of objects for the placements. An object whose model is one
-// that IsNestedSetModel accepts (when bit 3 of the flags is set) is instead made
+// that IsSortedModel accepts (when bit 3 of the flags is set) is instead made
 // by a nested set of one, with this set as the parent.
 CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placements, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
@@ -56,7 +56,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				UINT entry = placements[i].id - (file << 10);
 				BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 7);
 				this->objects[i].data = table[entry];
-				if ((Flags & 8) && IsNestedSetModel(this->objects[i].data.modelKey)) {
+				if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 					this->objects[i].active = 0;
 					new CBouncingStageObjects(this, (eACTID)-1, (eACTFLAG)0x200100, &placements[i], 1);
 				} else {
@@ -67,7 +67,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 					this->objects[i].model = NULL;
 					this->objects[i].collider.parts = NULL;
 					this->objects[i].region = -1;
-					this->objects[i].regionValue = 0;
+					this->objects[i].lightValue = 0;
 					for (int j = 0; j < 3; j++) {
 						int angle = this->objects[i].placement.angles[j];
 						int copy = angle;
@@ -87,7 +87,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 					this->objects[i].flags = 0;
 					this->objects[i].alpha = 0xFF;
 					this->objects[i].radius = 0.0f;
-					this->objects[i].model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+					this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
 					if (this->objects[i].model != NULL) {
 						this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
 					}
@@ -160,7 +160,7 @@ void CBouncingStageObjects::Exec0Default() {
 				this->objects[i].sphereQuery.collider = &this->objects[i].collider;
 				this->objects[i].state = (this->objects[i].data.flags & 0x400000 | 0x100000) >> 0x14;
 				this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
-				this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].region);
+				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
 			case 1:
 				if (this->objects[i].drawn != 0 && this->objects[i].visible != 0) {
 					g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
@@ -254,7 +254,7 @@ void CBouncingStageObjects::Exec0Default() {
 			case 5:
 				if (this->objects[i].flags & 0x8000000) {
 					this->objects[i].region = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].region);
-					this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].region);
+					this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].region);
 					g_collisionManager.makeAABB(&this->objects[i].query.bounds, &this->objects[i].previous, 1, this->objects[i].collider.parts->sphere.w);
 					g_collisionManager.SphereColliderBounds(&this->objects[i].collider);
 					this->objects[i].collider.parts->sphere.x = this->objects[i].previous.x;
@@ -464,14 +464,14 @@ void CBouncingStageObjects::Exec1Default() {
 // draws the placed ones. State 5 only marks the object as seen (inView).
 void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->objects[i].active != 0 && this->objects[i].region != -1 && g_stageRegions.IsRegionMarked(this->objects[i].region) != 0) {
+		if (this->objects[i].active != 0 && this->objects[i].region != -1 && g_stageRegions.IsVisible(this->objects[i].region) != 0) {
 			this->objects[i].drawn = 1;
 			switch (phase) {
 			case 1:
 				if (this->objects[i].state != 5) {
 					if (this->objects[i].state != 10) {
 						PushMatrix();
-						SetTranslateTransformedCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position.x);
 						TranslateY(this->objects[i].lift * -1.0f);
 						if (!(this->objects[i].data.flags & 0x20000000)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
@@ -490,7 +490,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 								if (this->objects[i].visibility == 1) {
 									this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 								}
-								this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
+								this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 								this->objects[i].model->Draw(0, 0);
 								if (this->objects[i].visibility == 1) {
 									this->objects[i].model->alphaOverride = 1.0f;
@@ -513,7 +513,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 					}
 					PushMatrix();
 					LoadMatrix(this->objects[i].matrix);
-					this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
+					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					this->objects[i].model->Draw(0, 0);
 					PopMatrix();
 					if (this->objects[i].visibility == 1) {
@@ -526,7 +526,7 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 				if (this->objects[i].state != 5) {
 					if (this->objects[i].state != 10) {
 						PushMatrix();
-						SetTranslateTransformedCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position.x);
 						TranslateY(this->objects[i].lift * -1.0f);
 						if (!(this->objects[i].data.flags & 0x20000000)) {
 							RotateCoord(this->objects[i].placement.angles, 0);
@@ -609,7 +609,7 @@ void CBouncingStageObjects::SetRestLift(UINT index) {
 // Sets or clears the bits of mask in the flags of the record (which 0) or of
 // the object (which 1). Called by CStageParentObject (CStageParentObject), which knows
 // this class as CBouncingStageObjects.
-void CBouncingStageObjects::SetFlagBits(UINT index, UINT which, UINT mask, BOOL set) {
+void CBouncingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set) {
 	if (set) {
 		switch (which) {
 		default:
@@ -634,7 +634,7 @@ void CBouncingStageObjects::SetFlagBits(UINT index, UINT which, UINT mask, BOOL 
 // Address: 0x000BCED0
 // Status: matching
 // Sets the velocity of the object to the direction scaled by 0.8, 0.6, 0.8.
-void CBouncingStageObjects::SetVelocityFromDirection(UINT index, UINT unused, D3DVECTOR * direction) {
+void CBouncingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * direction) {
 	this->objects[index].velocity.x = direction->x * 0.8f;
 	this->objects[index].velocity.y = direction->y * 0.6f;
 	this->objects[index].velocity.z = direction->z * 0.8f;

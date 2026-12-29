@@ -1,15 +1,15 @@
 /* JSRF Decompilation: MUSASHI/MeshDescription.hpp
 A mesh description: the vertices in a user layout and the indices. MUSASHI's drawing lists make their buffers from
-it (CDrawBuffer); the game's models carry one per node (Progress), with the node's materials. */
+it (DrawObjects); the game's models carry one per node (CModel), with the node's materials. */
 
 #ifndef MESHDESCRIPTION_HPP
 #define MESHDESCRIPTION_HPP
 
 #include <xtl.h>
 
-// What the list objects (CMeshList and its derived classes) are handed: a mesh of vertices in
-// a user vertex layout (flags select the layout: bits 1-3 the position and normal arrangement,
-// 0x10 a further vector, 0x40 a diffuse colour) and triangles as triples of vertex indices.
+// What the list objects (CShadowVolumeList and its derived classes) are handed: a mesh of vertices in
+// a user vertex layout (flags select the layout: bits 1-3 the size of the position,
+// 0x10 a normal, 0x40 a diffuse colour) and triangles as triples of vertex indices.
 struct MeshDescription {
 	BYTE * vertices;                                 // 0x00
 	UINT vertexCount;                                // 0x04

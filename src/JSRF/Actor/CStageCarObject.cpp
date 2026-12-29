@@ -53,7 +53,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->flags = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
-		this->model = (Progress *)FileGet(eFILETYPE_CAROBJ, fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, fileIndex, 2, this->data.modelKey);
 		if (this->model != NULL) {
 			this->model->drawMode = 5;
 			if (this->data.radius == 0.0f) {
@@ -82,7 +82,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 // Status: matching
 CStageCarObject::~CStageCarObject() {
 	if (this->collisionFile != NULL) {
-		g_collisionManager.RemoveNode(this->collision);
+		g_collisionManager.RemoveObject(this->collision);
 	}
 	if (this->collider.parts != NULL) {
 		delete this->collider.parts;
@@ -159,15 +159,15 @@ void CStageCarObject::Exec0Default() {
 		this->sphereQuery.collider = &this->collider;
 		PushMatrix();
 		IdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
 		g_collisionManager.PoseObject(this->collision);
 		g_collisionManager.PoseObject(this->collision);
 		PopMatrix();
 		this->handle = g_stageRegions.FindRegion(&this->position, this->handle);
 	case 1:
-		if (this->handle != -1 && g_stageRegions.IsRegionMarked(this->handle)) {
-			if (this->collision->pointCnt > 0) {
+		if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
+			if (this->collision->riderCnt > 0) {
 				this->flags |= 0x40000000;
 				if (!(this->flags & 0x40000000) && this->data.effect != -1) {
 					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
@@ -216,7 +216,7 @@ inline CSysTagManagerChild * CSysTagManager::find(UINT id) {
 // the tag or at each painted mark, moved towards the mark by the fade (which
 // grows when the camera is nearer than 200 and shrinks otherwise).
 void CStageCarObject::DrawListDefault(unsigned phase) {
-	if (this->handle != -1 && g_stageRegions.IsRegionMarked(this->handle)) {
+	if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
 		switch (phase) {
 		case 3: {
 			PushMatrix();
@@ -250,14 +250,14 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 								position.y = (tag->marks[j].position.y - this->tagPosition.y) * this->fade + this->tagPosition.y;
 								position.z = (tag->marks[j].position.z - this->tagPosition.z) * this->fade + this->tagPosition.z;
 								PushMatrix();
-								SetTranslateTransformedCoord(&position.x);
+								TranslateCoord(&position.x);
 								this->tagModel->Draw(this->tagMotion, this->tagFrame);
 								PopMatrix();
 							}
 						}
 					} else {
 						PushMatrix();
-						SetTranslateTransformedCoord(&this->tagPosition.x);
+						TranslateCoord(&this->tagPosition.x);
 						this->tagModel->Draw(this->tagMotion, this->tagFrame);
 						PopMatrix();
 					}
@@ -268,7 +268,7 @@ void CStageCarObject::DrawListDefault(unsigned phase) {
 		}
 		case 2:
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);

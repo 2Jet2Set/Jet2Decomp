@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CUncoveredPauseMenu.cpp
 Object 0x00079B50-0x0007BC0F: CUncoveredPauseMenu and
-DemoInitializer with its camera child CDemoCamera. The next object is ActSequence (0x0007BC10).
+CPlayDemo with its camera child CDemoCamera. The next object is ActSequence (0x0007BC10).
 */
 
 #include "CUncoveredPauseMenu.hpp"
@@ -66,7 +66,7 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 	CMissionOverlay * child;
 	g_lpActMan->SetGlobal((eGLOBAL)0x1A1, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 0);
-	g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 0);
+	g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19C, 0);
 	g_lpActMan->SetGlobal((eGLOBAL)0x19D, 0);
 	child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
@@ -74,10 +74,10 @@ CUncoveredPauseMenu::CUncoveredPauseMenu(CActBase * lpParent, eACTID ActID, eACT
 		child->SetChoicesOpen(1);
 	}
 	this->mode = mode;
-	this->sprites[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF0);
-	this->sprites[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF1);
-	this->sprites[2] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF2);
-	this->sprites[3] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF3);
+	this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF0);
+	this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF1);
+	this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF2);
+	this->sprites[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF3);
 	this->anims[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x28);
 	this->anims[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x29);
 	this->anims[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2A);
@@ -156,7 +156,7 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 	}
 	g_pMGameGLInterface->SetDepthBias(-24.9f);
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	light = *g_lightStack.currentPart;
 	light.lightDirection1.x = 0.0f;
 	light.lightDirection1.y = 0.0f;
@@ -187,24 +187,24 @@ void CUncoveredPauseMenu::DrawListUncoveredPause(unsigned) {
 			pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 			pos.y = 274.0f;
 			pos.z = 1.1f;
-			drawTextEx(pos.x, pos.y, pos.z, (this->alphaNext << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
+			drawTextNow(pos.x, pos.y, pos.z, (this->alphaNext << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 		} else {
 			pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selectionNext]);
 			pos.y = 274.0f;
 			pos.z = 1.1f;
-			drawTextEx(pos.x, pos.y, pos.z, (this->alphaNext << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selectionNext]);
+			drawTextNow(pos.x, pos.y, pos.z, (this->alphaNext << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selectionNext]);
 		}
 	}
 	if (this->selection == 1 && this->mode == 1) {
 		pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 		pos.y = 274.0f;
 		pos.z = 1.1f;
-		drawTextEx(pos.x, pos.y, pos.z, (this->alpha << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
+		drawTextNow(pos.x, pos.y, pos.z, (this->alpha << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][3]);
 	} else {
 		pos.x = 345.0f - TextStringWidth(0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selection]);
 		pos.y = 274.0f;
 		pos.z = 1.1f;
-		drawTextEx(pos.x, pos.y, pos.z, (this->alpha << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selection]);
+		drawTextNow(pos.x, pos.y, pos.z, (this->alpha << 24) | 0xFFFFFF, 0.8f, 0.8f, g_uncoveredMenuTexts[g_Language.Get()][this->selection]);
 	}
 	g_lightStack.PopPart();
 	PopMatrix();
@@ -223,7 +223,7 @@ BOOL CUncoveredPauseMenu::ShowReconnectMessage() {
 	int i;
 	for (i = 0; i < 4; i++) {
 		if ((int)g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i)) > 0 && !g_inputs[i].connected) {
-			showReconnectNAndStartMessage2(i);
+			showReconnectNAndStartAsActiveMessage(i);
 			g_activeController = i;
 			this->state = 7;
 			return TRUE;
@@ -241,7 +241,7 @@ void CUncoveredPauseMenu::ConfirmSelection() {
 		return;
 	}
 	if (this->selection == 0) {
-		g_lpActMan->SetGlobal(eGLOBAL_EXITMISSION, 1);
+		g_lpActMan->SetGlobal(eGLOBAL_RESTARTMISSION, 1);
 		this->state = 5;
 	} else if (this->selection == 2) {
 		g_lpActMan->SetGlobal((eGLOBAL)0x19C, 1);

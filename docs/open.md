@@ -125,7 +125,7 @@ person wrote that amounts to this isn't known. A setter macro that clears in bot
 
 0x12CB40, 0x12D120 and 0x12D6C0 test something only to have two equal arms. The compiler merges equal arms after
 giving out registers, so the original had a real test whose arms became equal, as RtlCreateHeap's alignment test
-does. A store that seems to need both arms can stand for a local the original read first: the Progress siblings
+does. A store that seems to need both arms can stand for a local the original read first: the CModel siblings
 0x3E230 and 0x425D0 store once behind the kind test when `MeshDescription * model = node->model;` is read first, as
 their out-of-line sibling 0x40590 reads it.
 
@@ -245,30 +245,30 @@ original had it, a size the code returns can be written as the sum it is (AC3Get
   integer where PlayerModel has a float vector. g_soundSystem is three game views of MUSASHI's sound system whose
   slots are DWORD forwarders.
 - **Data kept as words:** `g_playerParams` (data_00215790, integers and float bit patterns side by side, which need the
-  player parameters' struct), `g_unusedEffectPlacements` (data_001FA1D8, whose words carry tag bits) and ProgressShaders.cpp's
+  player parameters' struct), `g_unusedEffectPlacements` (data_001FA1D8, whose words carry tag bits) and ModelShaders.cpp's
   words, which may be real shader constants.
 - **Data-only files.** The `data_XXXXXXXX` files hold data with no code. Some are proven data-only objects
   (CXboxSaveManager's global in `data_001F97A8.cpp`, the trick name tables in `data_0021C9E0.cpp`). Most are tables used
   from several objects and lying between the data of two others, whose object isn't known. `data_00257C64.cpp` (the
-  counter of CPlayerInput::SearchGraph) belongs to one of the units between PlayerLandState and HalfpipeSkate. Whether
+  counter of CPlayerInput::SearchGraph) belongs to one of the units between PlayerHits and HalfpipeSkate. Whether
   CharacterGridMenu's move tables (`data_0020CC6C.cpp`) have code is open, and the object of
   `src/XDK/D3D/data_0019E228.cpp` (the deferred render states) isn't known. Nothing reads g_effectQuads' padding and
   g_unusedBuffer (0x20 bytes), and they have no known owner.
 - **Object cuts that aren't proven.** Some files are split from the one ahead where the emitted order seems to end. A
   cut is proven only by a call forward across it, a shared exception handler block, or an order one file can't give
   ([Object boundaries](layout.md#object-boundaries)). From the lowest address: CacheCarEndingFiles and EventFiles,
-  PeopleFiles, SaveMenu and CSaveMenu, TalkTriggers, MotionFile and CSysPortalManager, PlayerHalfpipe, PlayerPartPose,
+  PeopleFiles, SaveMenu and CSaveMenu, TalkTriggers, MotionFile and CSysPortalManager, PlayerHalfpipe, PlayerAnimation,
   PlayerSkate, PlayerSkateFrame and PlayerRumble, on to MUSASHI's AlertableThreadEvents. RiffReader's three classes each
   begin with their Release (0x173010, 0x173480, 0x173B80) and are probably three objects, but only the edge to the
   chunk's constructor is proven (0x173040 calls 0x174310 forward).
 - **Aliases.** `src/JSRF/aliases.asm` gives second names to bodies the linker folded, which the units declare
   separately, each for a reason: the folded getters (IsActive and GetState), the empty and
   one-instruction bodies that each caller's class declares as its own member (the managers' SetMember* functions,
-  CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CPathEnemy::MustStayDown, IsInRange, `_NoOp`),
+  CDrawFactory's empty parts, CMGameGL::ClearDefaultViewport, CSquadEnemy::MustStayDown, IsInRange, `_NoOp`),
   the QueryInterface copies of the class factories, `_CallMemberFunction0`, the `std::string` and `logic_error` names,
-  AddCarToGroup, Clear, CGridCursor::SetState, resetDiffuseVertexData (its caller pushes an
-  argument the definition doesn't take), SetWindowEffectState (its third argument runs into
-  CMissionWindow::SetEffectPart), and heap.c's Rtl critical section pointers (the `dllimport` form changes
+  AddCarToGroup, Clear, CGridCursor::SetState, ResetShadowColour (its caller pushes an
+  argument the definition doesn't take), SetWindowExitName (its third argument runs into
+  CMissionWindow::SetMarkerPart), and heap.c's Rtl critical section pointers (the `dllimport` form changes
   RtlAllocateHeap). 0x113E90 reaches the graffiti soul list's head through 0x43700, which lies in the list's own object
   and is called with ecx holding the list, so it is probably the list's getter, kept by the fold.
 

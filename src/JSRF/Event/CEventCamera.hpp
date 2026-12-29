@@ -24,7 +24,7 @@ float __cdecl fmax(float a, float b);
 extern BOOL g_alphaBlendEnabled;
 extern int  g_texIndexPerStage[4];
 
-#include "EventChild1Child.hpp"
+#include "CSunFlareSpawner.hpp"
 
 // The batch of quads g_quadBatch
 #include "../../MUSASHI/CQuadBatch.hpp"
@@ -38,7 +38,7 @@ extern __declspec(align(32)) ScreenVertex g_fadeManagerQuad[2];   // CFadeManage
 // Viewports by index (D3DRECT, 0x10 bytes)
 extern D3DRECT g_viewports[];
 
-// PlayerCamera has the body of packVec4 (0x000A4CF0); the callers of the other
+// PlayerCamera has the body of PackColour (0x000A4CF0); the callers of the other
 // classes are the same function folded into it
 #include "PlayerCamera.hpp"
 
@@ -49,7 +49,7 @@ struct CEventCamera : CDrawBase {
 	DWORD     unused_0x98;
 	DWORD     unused_0x9C;
 	UINT      viewport;     // 0xA0, index in g_viewports
-	BOOL      useFrom;      // 0xA4, the stage visibility is taken from `from`
+	BOOL      regionsFollowEye; // 0xA4, the visible stage regions are taken from `from`
 	BOOL      drawChildren; // 0xA8
 	float     colour[4];    // 0xAC, current fade colour (a, r, g, b)
 	float     target[4];    // 0xBC
@@ -58,7 +58,7 @@ struct CEventCamera : CDrawBase {
 	BOOL      done;         // 0xD4, colour reached target
 	D3DVECTOR from;         // 0xD8
 	D3DVECTOR to;           // 0xE4
-	int       angle;        // 0xF0, roll for LookAt
+	int       roll;         // 0xF0, for LookAt
 	int       fov;          // 0xF4
 	DWORD     unused_0xF8;
 
@@ -67,13 +67,13 @@ struct CEventCamera : CDrawBase {
 
 	void SetFrom(D3DVECTOR * point);
 	void SetTo(D3DVECTOR * point);
-	void SetAngle(int newAngle);
+	void SetRoll(int newRoll);
 	void SetFov(int newFov);
-	void SetUseFrom(int newUseFrom);
+	void SetRegionsFollowEye(int newRegionsFollowEye);
 	void SetDrawChildren(int newDrawChildren);
 	void SetColour(UINT newColour);
 	void StartColourFade(UINT targetColour, float step);
-	DWORD packVec4(D3DVECTOR4 * v);                 // folded into PlayerCamera::packVec4 (0x000A4CF0)
+	DWORD PackColour(D3DVECTOR4 * v);               // folded into PlayerCamera::PackColour (0x000A4CF0)
 
 	virtual void Exec0Event();                      // 0x00023C50
 	virtual void Exec1Event();                      // 0x00023F10

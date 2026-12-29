@@ -11,7 +11,7 @@ and out again, with the functions that find it by its action id 0x1164.
 #include "../Event/Action.hpp"
 #include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
 
-// A vertex of the bars (0x18 bytes) as the COM child draws it
+// A vertex of the bars (0x18 bytes) as the quad batch draws it
 struct BarVertex {
 	float x;
 	float y;
@@ -25,20 +25,20 @@ struct BarVertex {
 
 struct CScreenBars : CActBase {
 	UINT                 closeFlags;       // 0x44, constructor argument; bit 31 deletes the action after the bars have moved
-	CQuadBatch *  child;          // 0x48
+	CQuadBatch *  quads;          // 0x48
 	BarVertex   top[4];         // 0x4C
 	BarVertex   bottom[4];      // 0xAC
-	int                  target;      // 0x10C, where the bars should be: 0 closed, 1 and 2 partly open
-	int                  lastTarget;      // 0x110, where they are going
+	int                  target;      // 0x10C, where the bars should be: 0 off the screen, 1 bars of 100 pixels, 2 the screen is covered
+	int                  lastTarget;      // 0x110, the place they reached last
 	int                  state;          // 0x114
 	int                  unused_0x118;     // 0x118
 	float                step;      // 0x11C, the step per frame
 	float                moveFrames;      // 0x120, the frames a move takes
 	float                moveEnd;      // 0x124, where the move ends
-	float                scale;      // 0x128, constructor argument, the sort key
+	float                depth;      // 0x128, constructor argument, the sort key
 	float                alpha;      // 0x12C, the alpha
 
-	CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float scale, UINT closeFlags);   // 0x000F7990
+	CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float depth, UINT closeFlags);   // 0x000F7990
 	virtual ~CScreenBars();                                       // 0x000F74E0, scalar deleting destructor 0x000F7AD0
 	virtual void Exec0Default();                                   // 0x000F7540
 	virtual void DrawListDefault(unsigned phase);                // 0x000F7720

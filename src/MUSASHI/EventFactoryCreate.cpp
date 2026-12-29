@@ -9,14 +9,14 @@ The object after EventFactory: the order the compiler emits EventFactory in ends
 // Address: 0x001793E0
 // Status: matching
 // The scalar deleting destructor, with this destructor expanded in it.
-CEventFactory::~CEventFactory() {
+CMEventFactory::~CMEventFactory() {
 }
 
 // Address: 0x00179400
 // Status: matching
 // CreateInstance: IUnknown and the interface 0x001E40EC give the first class, 0x001E40DC the second.
-HRESULT __stdcall CEventFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CEvent)) {
+HRESULT __stdcall CMEventFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMEvent)) {
 		return CreateEventObject(outer, (IUnknown * *)out);
 	}
 	if (SameIID(riid, &IID_CEventGroup)) {

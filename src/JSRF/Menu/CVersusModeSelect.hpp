@@ -17,15 +17,15 @@ struct VsModeButton {
 
 // What the quads (the COM objects of the device) are made from: 0x3A of them at 0x2CC
 struct CVersusModeSelect : CActBase {
-	UINT             mode;                 // 0x44, 0-4: what is picked now
+	UINT             step;                 // 0x44, 0-4: what is picked now
 	UINT             buttons;              // 0x48, the pad buttons (all four pads merged by MergePadButtons)
-	union {                                // the picks of modes 0 to 4, cleared together
+	union {                                // the picks of steps 0 to 4, cleared together
 		struct {
 			UINT kind;                     // 0x4C
-			UINT choice;                   // 0x50
+			UINT game;                     // 0x50
 			UINT stage;                    // 0x54
 			UINT playerCount;              // 0x58
-			UINT cursor;                   // 0x5C
+			UINT teams;                    // 0x5C
 		};
 		UINT picks[5];
 	};
@@ -40,7 +40,7 @@ struct CVersusModeSelect : CActBase {
 	float            pulse;                // 0x2B8, 0 to 1
 	BYTE             colour[4];            // 0x2BC
 	Motion * motion;               // 0x2C0, FileGet(eFILETYPE_GARAGE, 1, 3, 0)
-	Progress * progress;             // 0x2C4, FileGet(eFILETYPE_GARAGE, 1, 2, 0xD), drawn with the motion
+	CModel * model;                  // 0x2C4, FileGet(eFILETYPE_GARAGE, 1, 2, 0xD), drawn with the motion
 	float            frame;                // 0x2C8
 	CQuadBatch *   quads[0x3A];          // 0x2CC
 	DWORD            created;              // 0x3B4, set while the quads exist
@@ -58,28 +58,28 @@ struct CVersusModeSelect : CActBase {
 	virtual void DrawListDefault(unsigned drawPass);                         // 0x0013A240
 
 	void MergePadButtons();
-	void MakeButtonQuads();
-	void ReleaseButtonQuads();
+	void MakeQuads();
+	void ReleaseQuads();
 	void LayoutButtons();
 	void SetButtonLooks();
 	void DrawMotionSprite(float z);
 	void DrawLabels(float z);
-	void DrawStageGrid(float z);
+	void DrawTeamSlots(float z);
 	void DrawPlayerNumbers(float z);
 	void DrawBackdrop(float z);
-	void DrawButtonOutlines(float z);
+	void DrawButtonHighlights(float z);
 	void DrawButtonShades(float z);
 	void DrawStagePicture(float z);
-	void DrawRules(float z);
+	void DrawPanelShades(float z);
 	void DrawPadNotice(float z);
 	int  ReadPads();
-	void StepModePulse();
+	void StepPulse();
 	void SetGameGlobals();
 	void ReadKindInput();
-	void ReadChoiceInput();
+	void ReadGameInput();
 	void ReadStageInput();
 	void ReadJoinInput();
-	int  ReadCursorInput();
+	int  ReadTeamsInput();
 	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8); the body is CCharacterGrid's, folded with it
 };
 

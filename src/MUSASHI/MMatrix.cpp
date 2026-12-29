@@ -86,7 +86,7 @@ the stack appear to be used as scratch space by MMatrix functions.
 			mat += 16;
 		}
 
-		// Assign to g_matrices for later access
+		// The current matrix is the third, the two below it are scratch space
 		g_lpMatrixStackAllocation = mats;
 		g_lpMatrixStackHead       = mats + 32;
 		g_lpMatrixStackBase       = mats;

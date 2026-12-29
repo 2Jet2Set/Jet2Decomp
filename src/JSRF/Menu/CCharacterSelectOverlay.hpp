@@ -10,14 +10,14 @@ their stat bars). The mission manager (MissionOverlay) includes this header.
 #define CCHARACTERSELECTOVERLAY_HPP
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp
-#include "CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (RepeatTimer, Progress)
-#include "PauseScreen.hpp"   // someCharIdArray, g_playerCharIds
+#include "CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (RepeatTimer, CModel)
+#include "PauseScreen.hpp"   // g_portraitCharIds, g_charPortraitIds
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
 // One of the 24 cells (0x20 bytes) at +0xE4, copied from the table at 0x00225110
 struct CharSelectCell {
-	int   id;           // 0x00, index into someCharIdArray and the sprites
+	int   id;           // 0x00, the portrait: index into g_portraitCharIds and the sprites
 	DWORD unused_0x04;
 	BOOL  unlocked;     // 0x08
 	DWORD unused_0x0C;
@@ -31,11 +31,11 @@ struct CCharacterSelectOverlay : CActBase {
 	UINT                  state;          // 0x44
 	DWORD                 unused_0x48;
 	D3DVECTOR             position;       // 0x4C, g_spriteOrigin
-	ePLAYERCHARID         character;      // 0x58, g_playerCharIds[global 0xD]
+	ePLAYERCHARID         portrait;       // 0x58, g_charPortraitIds[global 0xD]
 	int                   cursor;         // 0x5C, the cell that is picked
-	Progress * portraits[24]; // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
-	Progress * stats[7];      // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)
-	Progress * frame;         // 0xDC, FileGet(eFILETYPE_MAP, 0, 1, 0x17)
+	CModel * portraits[24];   // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
+	CModel * stats[7];        // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)
+	CModel * frame;           // 0xDC, FileGet(eFILETYPE_MAP, 0, 1, 0x17)
 	float *               values;         // 0xE0, FileGet(eFILETYPE_MAP, 0, 3, 0): seven per cell
 	CharSelectCell    cells[24];      // 0xE4
 	RepeatTimer       repeat[10];     // 0x3E4, d-pad 0x1000, 0x2000, 0x8000, 0x4000, then the stick

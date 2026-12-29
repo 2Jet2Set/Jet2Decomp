@@ -112,11 +112,11 @@ void CSysRouteSectionManager::MoveMember(void * memberToMove, D3DVECTOR * previo
 
 // Address: 0x00065F10
 // Status: matching
-// Whether the member of a region may go through the given sections: the
-// members outside the region's team must have touched one of the sections of
-// kind 0 or 1 (and none of kind 2), the members with the team must have done
-// so for the sections seen from inside.
-BOOL CSysRouteSectionManager::IsSectionPassable(SectionRegion * region, int * sectionIndices, UINT count) {
+// Whether the given sections are closed to the member of a region: every other
+// member they concern is in one of the sections of kind 0 or 1, and none is in
+// one of kind 2. A section concerns the other teams, an inverted one the
+// region's own. Without sections they are open.
+BOOL CSysRouteSectionManager::AreSectionsClosed(SectionRegion * region, int * sectionIndices, UINT count) {
 	if (count == 0) {
 		return FALSE;
 	}
@@ -195,7 +195,7 @@ BOOL CSysRouteSectionManager::IsSectionPassable(SectionRegion * region, int * se
 // the other regions, whether the member's line crosses it from the front
 // (kind 0: the planes, tested one by one) or its position is inside (kinds 1
 // and 2).
-void CSysRouteSectionManager::calledDuringExec0Default() {
+void CSysRouteSectionManager::TestMembers() {
 	for (UINT k = 0; k < 32; k++) {
 		this->memberTeam[k] = -1;
 	}

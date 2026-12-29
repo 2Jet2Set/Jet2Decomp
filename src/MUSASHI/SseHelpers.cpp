@@ -56,7 +56,7 @@ __asm {
 // Status: matching
 // out = (red, green, blue) of the packed colour, each divided by 255 (as the reciprocal estimate
 // rcpss, multiplied).
-__declspec(naked) void __fastcall unpack3(D3DVECTOR * out, UINT packed) {
+__declspec(naked) void __fastcall UnpackColourRGB(D3DVECTOR * out, UINT packed) {
 __asm {
 	mov eax, 0xFF
 	cvtsi2ss xmm3, eax
@@ -85,7 +85,7 @@ __asm {
 // Address: 0x00186A30
 // Status: matching
 // out = (red, green, blue, alpha) of the packed colour, each divided by 255 (rcpss).
-__declspec(naked) void __fastcall unpack4(D3DVECTOR4 * out, UINT packed) {
+__declspec(naked) void __fastcall UnpackColour(D3DVECTOR4 * out, UINT packed) {
 __asm {
 	mov eax, 0xFF
 	cvtsi2ss xmm4, eax

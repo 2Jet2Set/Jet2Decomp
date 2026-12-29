@@ -42,21 +42,21 @@ CBestScoreRow::CBestScoreRow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->position.z = 1220.0f;
 	this->state = 0;
 	this->unused_0xD4 = 0;
-	this->rowFrame = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, this->row + 0xE);
+	this->rowFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, this->row + 0xE);
 	if (this->rowFrame != NULL) {
 		this->rowFrame->flags &= ~1;
 		this->rowFrame->flags &= ~8;
 	}
-	this->portrait = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, g_playerCharIds[this->character] + 0x1D);
+	this->portrait = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, g_charPortraitIds[this->character] + 0x1D);
 	if (this->portrait != NULL) {
 		this->portrait->flags &= ~1;
 		this->portrait->flags &= ~8;
 		PushIdentityMatrix();
-		TranslateTransformed((float *)&this->portrait->meshes->nodeMatrix);
-		SetTranslateTransformedCoord(&g_bestScorePlaces[this->row].x);
-		SetTranslateTransformedCoord((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateNegativeCoord((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateCoord(&g_bestScorePlaces[this->row].x);
+		TranslateCoord((float *)&this->portrait->meshes->nodeMatrix);
 		Scale(0.45f, 0.45f, 0.45f);
-		TranslateTransformed((float *)&this->portrait->meshes->nodeMatrix);
+		TranslateNegativeCoord((float *)&this->portrait->meshes->nodeMatrix);
 		StoreMatrix(this->matrix);
 		PopMatrix();
 	}
@@ -91,7 +91,7 @@ void CBestScoreRow::DrawListDefault(unsigned phase) {
 		char text[256];
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		PushMatrix();
 		MultiMatrix(this->matrix);
 		if (this->portrait) {

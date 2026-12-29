@@ -259,7 +259,7 @@ void CComboScore::DrawListDefault(unsigned phase) {
 							}
 						}
 						this->saved = this->quad->EndBatch();
-						this->quad->SetScale(1.4f, 0.0f);
+						this->quad->SetDepth(1.4f, 0.0f);
 						this->quad->DrawQuads(this->saved);
 					}
 					drawText(115.0f - (g_firstNumberGlyphs[0].x + g_thirdNumberGlyphs[5].x + 16.0f) * (1.0f - this->slide),

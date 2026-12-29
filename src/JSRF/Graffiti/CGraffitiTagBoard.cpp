@@ -16,10 +16,10 @@ CGraffitiTagBoard, 0x00121980-0x00121F10.
 // the board (10 to 12). The flags of the menu are set again every frame.
 void CGraffitiTagBoard::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	CGraffitiEditor * editor = (CGraffitiEditor *)g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
-	menu->secondPointerX = -24.0f;
-	menu->secondPointerY = 5.4f;
-	menu->secondPointerZ = 100.0f;
+	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
+	menu->backIconX = -24.0f;
+	menu->backIconY = 5.4f;
+	menu->backIconZ = 100.0f;
 	memset(menu->listShown, 0, sizeof(menu->listShown));
 	menu->listShown[0x0A] = 1;
 	menu->listShown[0x00] = 1;
@@ -27,7 +27,7 @@ void CGraffitiTagBoard::Exec0Default() {
 	menu->listShown[0x71] = 1;
 	menu->listShown[0x86] = 1;
 	menu->listShown[0x87] = 1;
-	editor->ShowUsedParts();
+	picker->ShowSavedTags();
 	menu->listShown[0x72] = 1;
 	menu->listShown[0x07] = 1;
 	menu->listShown[0x6F] = 1;
@@ -87,7 +87,7 @@ void CGraffitiTagBoard::Exec0Default() {
 	case 11:
 		if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
 			menu->ResetBoardCursor();
-			editor->ShowUsedParts();
+			picker->ShowSavedTags();
 			this->state = 4;
 		}
 		break;
@@ -133,13 +133,13 @@ void CGraffitiTagBoard::Exec0Default() {
 		break;
 	}
 	case 5:
-		menu->variant = menu->slotKind[menu->tagIndex];
+		menu->tagSize = menu->slotTagSize[menu->tagIndex];
 		if (!menu->LoadTagPicture(menu->tagCustom, menu->tagIndex)) {
 			this->state = 12;
 			break;
 		}
-		menu->savedSelected[0] = menu->tags[0].selected[menu->variant];
-		menu->tags[0].selected[menu->variant] = menu->tagIndex;
+		menu->savedSelected[0] = menu->tags[0].selected[menu->tagSize];
+		menu->tags[0].selected[menu->tagSize] = menu->tagIndex;
 		this->state = 6;
 		menu->pageBoxEntry = 1;
 		menu->tagFade = 0.0f;
@@ -169,7 +169,7 @@ void CGraffitiTagBoard::Exec0Default() {
 			SetFadeEndColour(0xFF000000, 0.05f);
 		} else if (answer == -1) {
 			this->state = 7;
-			menu->tags[0].selected[menu->variant] = menu->savedSelected[0];
+			menu->tags[0].selected[menu->tagSize] = menu->savedSelected[0];
 		}
 		break;
 	}
@@ -192,7 +192,7 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 		return;
 	}
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	CGraffitiEditor * editor = (CGraffitiEditor *)g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
+	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 	D3DCOLOR colour;
 	if (menu->alpha >= 1.0f) {
 		colour = 0xFFFFFFFF;
@@ -204,11 +204,11 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 	} else {
 		menu->listShown[0x79] = 1;
 	}
-	if (g_pMGameGLInterface->return0() >= 0) {
+	if (g_pMGameGLInterface->BeginScene() >= 0) {
 		g_pMGameGLInterface->SetAddressMode(0, FALSE);
 		g_pMGameGLInterface->SetAddressMode(1, FALSE);
 		if (this->state == 8) {
-			menu->HidePageModels();
+			menu->HideYesNoModels();
 			if (menu->padState == 0) {
 				menu->modelShown[0x20] = 1;
 				menu->modelShown[0x24] = 1;
@@ -219,8 +219,8 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 					menu->modelShown[0x22] = 1;
 					menu->modelShown[0x1F] = 1;
 				}
-				menu->RenderPictureUnlit(menu->variant);
-				menu->DrawRowQuadWithMenuAlpha(menu->variant);
+				menu->RenderPictureUnlit(menu->tagSize);
+				menu->DrawPreviewQuadWithMenuAlpha(menu->tagSize);
 			}
 		}
 		if (g_texIndexPerStage[0] != -1) {
@@ -238,15 +238,15 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			LookAt(&camera.position.x, &camera.direction.x, camera.roll);
 		}
 		if (this->state == 2) {
-			editor->DrawListModels(TRUE);
+			picker->DrawListModels(TRUE);
 		} else {
-			editor->DrawListModels(FALSE);
+			picker->DrawListModels(FALSE);
 		}
 		if (this->state == 6 || this->state == 7) {
 			g_pMGameGLInterface->SetAddressMode(0, FALSE);
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
-			menu->RenderPictureUnlit(menu->variant);
-			menu->DrawRowQuadWithAlpha(menu->variant, menu->tagFade);
+			menu->RenderPictureUnlit(menu->tagSize);
+			menu->DrawPreviewQuadWithAlpha(menu->tagSize, menu->tagFade);
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -262,16 +262,16 @@ void CGraffitiTagBoard::DrawListDefault(unsigned phase) {
 			menu->DrawCellNumber();
 		}
 		if (this->state == 8) {
-			menu->DrawPageModels();
+			menu->DrawYesNoModels();
 		}
 		if (this->state != 12) {
 			if (menu->padState == 0) {
-				drawTextEx(90.0f, 173.0f, 1.0f, colour, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
+				drawTextNow(90.0f, 173.0f, 1.0f, colour, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 			}
 		} else {
 			menu->ShowSaveMessage(1);
 		}
-		g_pMGameGLInterface->ReturnZeroAlt();
+		g_pMGameGLInterface->EndScene();
 	}
 	if (menu->padState != 0) {
 		menu->showReconnectControllerMessage();

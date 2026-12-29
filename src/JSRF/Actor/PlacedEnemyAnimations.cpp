@@ -3,9 +3,9 @@ Object 0x000F6A30-0x000F727B: the rest of CPlacedEnemy (CPlacedEnemy.hpp), the
 animation step 0x000F6A30 and the animation functions, slots 36 to 52
 (0x000F6B70-0x000F727B), in the order of the vtable. Exec0Default (0x000F61D0,
 CPlacedEnemy) calls the step forward, so this is another object; the next one
-starts at 0x000F7280 (AnimatedSprite). The data of the class, 0x0021B628-0x0021B87F
+starts at 0x000F7280 (BallMarker). The data of the class, 0x0021B628-0x0021B87F
 (the mark and the tag, the numbers, the collider, two vectors of effects and the
-table g_standInAnimations of 51 words that slot 47 reads), is defined here.
+table g_placedEnemyTaggedAnimations of 51 words that slot 47 reads), is defined here.
 */
 
 #include "CPlacedEnemy.hpp"
@@ -86,7 +86,7 @@ static D3DVECTOR g_otherMuzzlePlace = { 0.055f, -6.0f, -1.18f };
 // Read by PlayTagged: for each of the first 51 animations of the file
 // the index of the one that stands in for it
 // Address: 0x0021B880
-static int g_standInAnimations[0x33] = {
+static int g_placedEnemyTaggedAnimations[0x33] = {
 	0, 1, 32, 32, 32, 32, 0, 1, 32, 32, 0, 0, 1, 1, 32, 32, 32, 32, 32, 32, 1, 1, 32, 0, 0, 32,
 	1, 32, 1, 1, 32, 0, 32, 32, 1, 32, 1, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32
 };
@@ -123,7 +123,7 @@ void CPlacedEnemy::UpdateAnimation() {
 		PoseTreeAtTime(this->model->meshes, pose, 0, this->animation, this->frame);
 	}
 	if (this->turnAnim != NULL) {
-		PoseTree(this->model->meshes, pose, 0, pose, 0, this->turnAnim, this->turnPoseTime);
+		PoseTreeOverlaid(this->model->meshes, pose, 0, pose, 0, this->turnAnim, this->turnPoseTime);
 	}
 	if (this->blendingFromSecond) {
 		PoseTreeBlend(this->model->meshes, this->currentPose, 0, this->currentPose, 0.0f, this->secondPose, 0.0f, 0.33f);
@@ -140,7 +140,7 @@ void CPlacedEnemy::PlayStand() {
 		this->frame = 0.0f;
 		this->animPhase++;
 	} else {
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	}
 }
 
@@ -153,7 +153,7 @@ void CPlacedEnemy::PlayRaiseGun() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		addModOrClamp(this->animation, &this->frame, 0.5f, TRUE);
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 	}
 }
 
@@ -166,7 +166,7 @@ void CPlacedEnemy::PlayShoot() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	}
 }
 
@@ -181,7 +181,7 @@ void CPlacedEnemy::PlayShootTurning() {
 		this->animPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	int turn = g_missionGeometry->AngleDifference(this->turnStartHeading, this->angles.y);
 	if (turn != 0) {
 		if (turn >= 0) {
@@ -190,7 +190,7 @@ void CPlacedEnemy::PlayShootTurning() {
 			this->turnAnim = this->file->entries[49];
 		}
 		this->turnPoseTime = this->turnFrame;
-		addModOrClamp(this->turnAnim, &this->turnFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->turnAnim, &this->turnFrame, 0.5f, FALSE);
 	} else {
 		this->turnAnim = NULL;
 	}
@@ -205,7 +205,7 @@ void CPlacedEnemy::PlayLowerGun() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = 0;
 		}
 	}
@@ -220,7 +220,7 @@ void CPlacedEnemy::PlayGetUpForward() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = 0;
 		}
 	}
@@ -235,7 +235,7 @@ void CPlacedEnemy::PlayGetUpBackward() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = 0;
 		}
 	}
@@ -250,7 +250,7 @@ void CPlacedEnemy::PlayFlyRight() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animPhase = 2;
 		}
 	}
@@ -265,7 +265,7 @@ void CPlacedEnemy::PlayLandRight() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animPhase = 2;
 		}
 	}
@@ -280,7 +280,7 @@ void CPlacedEnemy::PlayFlyLeft() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animPhase = 2;
 		}
 	}
@@ -295,7 +295,7 @@ void CPlacedEnemy::PlayLandLeft() {
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animPhase = 2;
 		}
 	}
@@ -303,20 +303,20 @@ void CPlacedEnemy::PlayLandLeft() {
 
 // Address: 0x000F7050
 // Status: matching
-// Slot 47: the animation that the table g_standInAnimations gives for the one that
+// Slot 47: the animation that the table g_placedEnemyTaggedAnimations gives for the one that
 // runs (when it is one of the first 51 of the file), once.
 void CPlacedEnemy::PlayTagged() {
 	if (this->animPhase == 0) {
 		for (UINT i = 0; i < 0x33; i++) {
 			if (this->animation == this->file->entries[i]) {
-				this->animation = this->file->entries[g_standInAnimations[i]];
+				this->animation = this->file->entries[g_placedEnemyTaggedAnimations[i]];
 				break;
 			}
 		}
 		this->frame = 0.0f;
 		this->animPhase = 1;
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animState = 0xC;
 		}
 	}
@@ -346,7 +346,7 @@ void CPlacedEnemy::PlayFallForward() {
 	if (this->animPhase == 2) {
 		this->animState = 0xE;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000F7180
@@ -359,7 +359,7 @@ void CPlacedEnemy::PlayFallForwardLanding() {
 		this->animPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, TRUE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 }
 
 // Address: 0x000F71D0
@@ -375,7 +375,7 @@ void CPlacedEnemy::PlayFallBackward() {
 	if (this->animPhase == 2) {
 		this->animState = 0x10;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000F7230
@@ -388,5 +388,5 @@ void CPlacedEnemy::PlayFallBackwardLanding() {
 		this->animPhase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, TRUE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 }

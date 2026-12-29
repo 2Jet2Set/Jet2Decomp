@@ -9,7 +9,7 @@ method of it.
 
 // Address: 0x000FEA80
 // Status: matching
-void setShowText(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip) {
+void ShowTextMessage(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip) {
 	CMessageWindowManager * manager = (CMessageWindowManager *)g_lpActMan->GetAction(eACTID_MESSAGEWINDOWMANAGER);
 	if (manager != NULL) {
 		manager->ShowKindMessage(kind, iconCharacter, charDelay, str, canSkip, NULL);
@@ -27,7 +27,7 @@ void ShowMessageWithResponses(int kind, int iconCharacter, UINT charDelay, char 
 
 // Address: 0x000FEB00
 // Status: matching
-void SetManagerObjects(int kinds, DWORD unused, int make) {
+void SetOverlayObjects(int kinds, DWORD unused, int make) {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
 		manager->SetObjects(kinds, unused, make);
@@ -36,49 +36,49 @@ void SetManagerObjects(int kinds, DWORD unused, int make) {
 
 // Address: 0x000FEB30
 // Status: matching
-void SetManagerKinds(UINT kinds, int on) {
+void SetOverlayObjectFlags(UINT kinds, int on) {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		manager->SetKinds(kinds, on);
+		manager->SetObjectFlags(kinds, on);
 	}
 }
 
 // Address: 0x000FEB60
 // Status: matching
-void ShowOverlay2Sub(eOVERLAY2 Type, UINT unused1, UINT unused2, int unused3) {
+void ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3) {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		manager->ShowOverlay2(Type, unused1, unused2, unused3);
+		manager->ShowOverlay(Type, unused1, unused2, unused3);
 	}
 }
 
 // Address: 0x000FEB90
 // Status: matching
-// Makes the action 0x1168 (the pause window) as a child of the drawing child
+// Makes the action 0x1168 (the mission start window) as a child of the drawing child
 // 0x1163 and covers the pause for the next frame.
-void MakePauseWindow(int confirmFlags) {
+void MakeMissionStartWindow(int confirmFlags) {
 	CActBase * manager = g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
 		g_lpActMan->setCoveredPauseNextFrame(TRUE);
-		new CPauseWindow(manager, eACTID_PAUSEWINDOW, (eACTFLAG)0x100, confirmFlags, 0);
+		new CMissionStartWindow(manager, eACTID_MISSIONSTARTWINDOW, (eACTFLAG)0x100, confirmFlags, 0);
 	}
 }
 
 // Address: 0x000FEC10
 // Status: matching
-DWORD IsPauseWindowClosed() {
+DWORD IsMissionStartWindowClosed() {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		return manager->pauseWindowClosed;
+		return manager->missionStartWindowClosed;
 	}
 	return 0;
 }
 
 // Address: 0x000FEC30
 // Status: matching
-void AddManagerPoint(int kind, D3DVECTOR * position) {
+void AddMapObject(int kind, D3DVECTOR * position) {
 	CMissionOverlay * manager = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 	if (manager != NULL) {
-		manager->AddPoint(kind, position);
+		manager->AddMapObject(kind, position);
 	}
 }

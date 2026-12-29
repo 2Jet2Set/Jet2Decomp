@@ -132,7 +132,7 @@ void CSaveMenu::ShowMenu(int which, BOOL create) {
 		if (create) {
 			if (this->children[0] == 0) {
 				this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CSaveFileMenu(this, this->children[0], (eACTFLAG)0x100, this->mode);
+				new CSaveMediaMenu(this, this->children[0], (eACTFLAG)0x100, this->mode);
 			}
 		} else {
 			child = g_lpActMan->GetAction(this->children[0]);

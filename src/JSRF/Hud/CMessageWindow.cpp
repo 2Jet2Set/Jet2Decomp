@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Hud/CMessageWindow.cpp
 The object 0x000FD870-0x000FDF2D: the action CMessageWindow (vtable 0x001D1BA8,
 17 slots, 0x90 bytes), the part of a transmission window that the windows
-(CFramedTransmission, CUnframedTransmission) share.
+(CScrollingTransmission, CTextBoxTransmission) share.
 
 The table at 0x0021FEC0 (six pairs of floats, the places of the message boxes)
 is data of this object; the data after 0x0021FEEF belongs to the next object.
@@ -9,7 +9,7 @@ is data of this object; the data after 0x0021FEEF belongs to the next object.
 
 #include "CMessageWindow.hpp"
 #include "CSpriteChild.hpp" // CSpriteChild
-#include "CFramedTransmission.hpp"
+#include "CScrollingTransmission.hpp"
 #include "../Files/Files.hpp"
 
 // Where the message box of each kind is put (a pair of floats per kind)
@@ -28,7 +28,7 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->row = kind;
 	this->iconCharacter = iconCharacter;
 	this->text = NULL;
-	UINT length = printableStrLen(str);
+	UINT length = TextLength(str);
 	char * copy = (char *)operator new(length);
 	this->text = copy;
 	memcpy(copy, str, length);
@@ -44,14 +44,14 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->charDelay = charDelay;
 	switch (this->row) {
 	case 0:
-		this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0);
 		new CCharacterIcon(this, (eACTID)-1, (eACTFLAG)0x100, this->iconCharacter);
 		break;
 	case 1:
-		this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 1);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 1);
 		break;
 	}
-	this->spriteChild = 0;
+	this->buttonPrompt = 0;
 }
 
 // Address: 0x000FD9B0
@@ -143,7 +143,7 @@ void CMessageWindow::DrawListDefault(unsigned phase) {
 			}
 			PushMatrix();
 			IdentityMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			if (this->row == 0) {
 				TranslateY(1.0f);
 			}
@@ -183,26 +183,26 @@ void CMessageWindow::RequestNextLine() {
 
 // Address: 0x000FDDF0
 // Status: matching
-// Makes (enabled nonzero) or removes the sprite child (CSpriteChild) of the window.
-void CMessageWindow::SetSpriteChild(int enabled) {
+// Makes (enabled nonzero) or deletes the A button (CSpriteChild) shown while the text waits for a press.
+void CMessageWindow::SetButtonPrompt(int enabled) {
 	if (enabled != 0) {
 		D3DVECTOR place;
 		place.x = 53.0f;
 		place.y = g_messageBoxPlaces[this->row][1] * -0.1f - 5.0f;
 		place.z = 0.0f;
-		if (this->spriteChild == 0) {
-			this->spriteChild = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CSpriteChild(this, (eACTID)this->spriteChild, (eACTFLAG)0x100, 0, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
+		if (this->buttonPrompt == 0) {
+			this->buttonPrompt = g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
+			new CSpriteChild(this, (eACTID)this->buttonPrompt, (eACTFLAG)0x100, 0, -1, 0x69, 0x11, &place, NULL, NULL, NULL, 0.0f, 0);
 		}
 	} else {
-		if (this->spriteChild != eACTID_ACTSEQUENCE) {
-			CActBase * child = g_lpActMan->GetAction((eACTID)this->spriteChild);
+		if (this->buttonPrompt != eACTID_ACTSEQUENCE) {
+			CActBase * child = g_lpActMan->GetAction((eACTID)this->buttonPrompt);
 			if (child != NULL) {
 				child->SetDelete(child);
 				child->SetDeleteChild(child->m_lpChild);
 			}
 		}
-		this->spriteChild = 0;
+		this->buttonPrompt = 0;
 	}
 }
 

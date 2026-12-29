@@ -32,11 +32,11 @@ CBarricade::CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Placem
 	this->animation = file->animations[0];
 	this->frame = 0.0f;
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateCoord(&this->angles.x, 0);
 	this->objectCollision.collision = g_collisionManager.MakeObject(file->collisions[0], -1);
 	this->query.collider = g_collisionManager.createColliderSphere(&g_barricadeSphere);
-	g_collisionManager.setupSphereCollider(this->query.collider, &g_barricadeSphere);
+	g_collisionManager.TransformSphereCollider(this->query.collider, &g_barricadeSphere);
 	this->query.mask1 = 0x200;
 	this->query.mask2 = 7;
 	this->query.results = NULL;
@@ -51,7 +51,7 @@ CBarricade::~CBarricade() {
 		g_collisionManager.freeCollider(this->query.collider);
 	}
 	if (this->objectCollision.collision != NULL) {
-		g_collisionManager.RemoveNode(this->objectCollision.collision);
+		g_collisionManager.RemoveObject(this->objectCollision.collision);
 	}
 }
 
@@ -64,7 +64,7 @@ void CBarricade::Exec0Default() {
 		g_collisionManager.registerObjectCollisions(&this->objectCollision);
 	}
 	g_collisionManager.addColliderSphereQuery(&this->query);
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (this->counter > 0) {
 		this->counter--;
 	}
@@ -95,7 +95,7 @@ void CBarricade::Exec1Default() {
 // Address: 0x000D6130
 // Status: matching
 void CBarricade::DrawListDefault(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (phase == 7) {
 		float vertex[4];
 		TransformVertex(vertex, NULL);
@@ -103,14 +103,14 @@ void CBarricade::DrawListDefault(unsigned phase) {
 		return;
 	}
 	RotateCoord(&this->angles.x, 0);
-	this->model->stage1AlphaOffset = this->light;
+	this->model->stage1VOffset = this->light;
 	this->model->Draw(this->animation, this->frame);
 }
 
 // Address: 0x000D6190
 // Status: matching
 void CBarricade::DrawListFreezeCam(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (phase == 7) {
 		float vertex[4];
 		TransformVertex(vertex, NULL);
@@ -119,7 +119,7 @@ void CBarricade::DrawListFreezeCam(unsigned phase) {
 	}
 	RotateCoord(&this->angles.x, 0);
 	this->model->Draw(this->animation, this->frame);
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D6200

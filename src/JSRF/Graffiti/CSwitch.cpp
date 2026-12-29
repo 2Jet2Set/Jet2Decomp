@@ -14,7 +14,7 @@ below.
 // The mark of the tag (an absolute pointer to it is in the tag) and the tag
 // that the object registers
 // Address: 0x0021A1A8
-static TagMarkSource g_targetMark = {
+static TagMarkSource g_switchTagMark = {
 	{ {
 		{ 0.0f, -5.0f, 0.0f },
 		{ 0.0f, 20.0f, 0.0f },
@@ -35,7 +35,7 @@ static TagMarkSource g_targetMark = {
 };
 
 // Address: 0x0021A250
-static TagData g_targetTag = {
+static TagData g_switchTag = {
 	{ {
 		{ 0.0f, -5.0f, 0.0f },
 		{ 0.0f, 20.0f, 0.0f },
@@ -52,7 +52,7 @@ static TagData g_targetTag = {
 		{ 1.0f, 0.0f, 0.0f }
 	} },
 	{ 0.0f, 23.0f, 0.0f },
-	{ { &g_targetMark }, 1 },
+	{ { &g_switchTagMark }, 1 },
 	(eTAGTYPE)1, 0, { 0 }, { 0 }, { 0 }
 };
 
@@ -89,15 +89,15 @@ CSwitch::CSwitch(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, SwitchRecord
 	this->effect = -1;
 	this->frame = 0.0f;
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateCoord(&this->angles.x, 0);
 	this->entry.collision = g_collisionManager.MakeObject(file->collisions[record->kind], -1);
-	if (record->kind == 2 && g_SaveData.GetMiscObjective(index)) {
+	if (record->kind == 2 && g_SaveData.GetNoiseTankDone(index)) {
 		this->tag = -1;
 		this->tagFraction = 1.0f;
 		this->tagOffset = 0.0f;
 	} else {
-		this->tag = g_lpTagManager.AddTag(&g_targetTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_switchTag, -1, -1, TRUE, 0.1f, 1, this->m_ActID, -1);
 		this->tagFraction = 0.0f;
 		this->tagOffset = 0.0f;
 	}
@@ -118,14 +118,14 @@ CSwitch::~CSwitch() {
 		g_lpTagManager.RemoveTag(this->tag);
 	}
 	if (this->entry.collision != NULL) {
-		g_collisionManager.RemoveNode(this->entry.collision);
+		g_collisionManager.RemoveObject(this->entry.collision);
 	}
 }
 
 // Address: 0x000ED4D0
 // Status: matching
 // Registers the collision object and the tag while the player is near, and
-// plays the animation once.
+// loops the animation.
 void CSwitch::Exec0Default() {
 	float distance = vDist(&g_missionPlayer->playerPosition, &this->position);
 	if (distance < 100.0f) {
@@ -139,7 +139,7 @@ void CSwitch::Exec0Default() {
 		}
 	}
 	if (this->animation != NULL) {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->frame = 0.0f;
 		}
 	}
@@ -163,30 +163,30 @@ void CSwitch::Exec1Default() {
 				if (effects != NULL) {
 					this->effect = effects->CreateEffect(0x7E, &place, NULL);
 				}
-				g_SaveData.SetMiscObjective(this->id);
+				g_SaveData.SetNoiseTankDone(this->id);
 			}
 		}
-		AddManagerPoint(this->owner->kind, &this->position);
+		AddMapObject(this->owner->kind, &this->position);
 	}
 }
 
 // Address: 0x000ED670
 // Status: matching
 void CSwitch::DrawListDefault(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (phase == 8) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			EnemyModel * lit = this->painted;
 			lit->tagFraction = this->tagFraction;
 			lit->tagOffset = this->tagOffset;
-			lit->stage1AlphaOffset = this->light;
+			lit->stage1VOffset = this->light;
 			lit->Draw(this->animation, this->frame);
 		} else {
-			this->model->stage1AlphaOffset = this->light;
+			this->model->stage1VOffset = this->light;
 			this->model->Draw(this->animation, this->frame);
 		}
-		g_missionGeometry->DrawTagProgress(this->tag);
+		g_missionGeometry->DrawTagMarker(this->tag);
 		return;
 	}
 	D3DVECTOR place;
@@ -197,17 +197,17 @@ void CSwitch::DrawListDefault(unsigned phase) {
 // Address: 0x000ED730
 // Status: matching
 void CSwitch::DrawListFreezeCam(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (phase == 8) {
 		RotateCoord(&this->angles.x, 0);
 		if (this->flags & 0x2000) {
 			EnemyModel * lit = this->painted;
 			lit->tagFraction = this->tagFraction;
 			lit->tagOffset = this->tagOffset;
-			lit->stage1AlphaOffset = this->light;
+			lit->stage1VOffset = this->light;
 			lit->Draw(this->animation, this->frame);
 		} else {
-			this->model->stage1AlphaOffset = this->light;
+			this->model->stage1VOffset = this->light;
 			this->model->Draw(this->animation, this->frame);
 		}
 		return;

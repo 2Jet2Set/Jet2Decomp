@@ -10,10 +10,10 @@ D:\Media\Disp\charicon\charNN.dat) and the SprNorm sprite files (eFILETYPE 10).
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
 
-// The members of FileManager used here, by offset (its declaration holds them unnamed)
 
-extern UINT g_charIconIds[24];                  // the icon file of each player
-extern ePLAYERCHARID g_playerCharIds[24];        // the player of each character id
+
+extern UINT g_charIconIds[24];                  // the icon file of each portrait
+extern ePLAYERCHARID g_charPortraitIds[24];      // the portrait of each character
 
 // Address: 0x00033B40
 // Status: matching
@@ -73,7 +73,7 @@ BOOL FileManager::checkCurrentCharIcon(UINT id) {
 // Address: 0x00033C10
 // Status: matching
 // Getter of the character icons of the current players: the model z (0 to 2) of the icon
-// of the character with this id.
+// of the portrait with this id.
 void * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
 	UINT icon_id = g_charIconIds[id];
 	CharIconRecord * icon = this->icons;
@@ -90,13 +90,13 @@ void * FileManager::getCurrentCharIcon(UINT id, UINT y, UINT z) {
 // Status: matching
 // Reader of the character icon of one character (D:\Media\Disp\charicon\charNN.dat):
 // a tree of sections, read in steps. The first section holds the two textures, the second
-// three data tables (copied), the third three models (built over the data of the
+// the part textures of three models (copied), the third the models (over those of the
 // second, sharing no texture here). Every section is relocated (RelocateSection) when it
 // is entered, the entry of the next one is kept at 0x1678.
 // The states 1 and 2, 4 and 5, 7 and 8 fall through: the entry of the section is set in
 // the first one of the pair (so a read that entered the second one directly would use
 // an unset entry, which cannot happen).
-// The data copies take four times the size of the entry (the original allocates
+// The copies of the part textures take four times the size of the entry (the original allocates
 // size * 4 and copies size bytes).
 // A section head takes the next entry through `entry` and the first entry through `section`: VC7 orders
 // `pendingIcon + offset` by a hash of each operand's symbol number, and that number depends on how the
@@ -140,10 +140,10 @@ BOOL FileManager::readCharIcon() {
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				this->pendingIcon->data[j] = operator new(entry->size * 4);
-				memcpy(this->pendingIcon->data[j], (void *)entry->offset, entry->size);
+				this->pendingIcon->partTextures[j] = operator new(entry->size * 4);
+				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
-				this->pendingIcon->data[j] = NULL;
+				this->pendingIcon->partTextures[j] = NULL;
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
@@ -163,10 +163,10 @@ BOOL FileManager::readCharIcon() {
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
 				void * node = (void *)(entry->offset + 0x10);
-				RelocateModels((void *)entry->offset, node);
-				this->pendingIcon->models[j] = new Progress;
-				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)node);
-				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->data[j];
+				RelocateModel((void *)entry->offset, node);
+				this->pendingIcon->models[j] = new CModel;
+				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)node);
+				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
 				this->pendingIcon->models[j] = NULL;
@@ -204,7 +204,7 @@ BOOL FileManager::readCharIcon() {
 		break;
 	}
 	case 0xB:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->iconFileBuf);
 			this->iconNextSection = &((FileSection *)this->iconFileBuf)->first;
 			this->iconReadState = 0;
@@ -221,7 +221,7 @@ BOOL FileManager::readCharIcon() {
 // Status: matching
 // Free function of the character icon of one character: drops the read in progress
 // (the icon being built and its file), then the icon with this id unless it is held for
-// the current players. An icon is released as its models, data copies and textures.
+// the current players. An icon is released as its models, part textures and textures.
 // The search is a for loop with a break and a separate null test: it makes VC7 keep a zero
 // in edi for the whole function (a while loop returning from inside used immediates and
 // other registers).
@@ -234,8 +234,8 @@ void FileManager::freeCharIcon(UINT id) {
 			}
 		}
 		for (UINT j = 0; j < 3; j++) {
-			if (this->pendingIcon->data[j] != NULL) {
-				operator delete(this->pendingIcon->data[j]);
+			if (this->pendingIcon->partTextures[j] != NULL) {
+				operator delete(this->pendingIcon->partTextures[j]);
 			}
 		}
 		for (UINT j = 0; j < 2; j++) {
@@ -260,8 +260,8 @@ void FileManager::freeCharIcon(UINT id) {
 				}
 			}
 			for (UINT j = 0; j < 3; j++) {
-				if (icon->data[j] != NULL) {
-					operator delete(icon->data[j]);
+				if (icon->partTextures[j] != NULL) {
+					operator delete(icon->partTextures[j]);
 				}
 			}
 			for (UINT j = 0; j < 2; j++) {
@@ -326,10 +326,10 @@ BOOL FileManager::readCurrentCharIcon() {
 	case 5:
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
-				this->pendingIcon->data[j] = operator new(entry->size * 4);
-				memcpy(this->pendingIcon->data[j], (void *)entry->offset, entry->size);
+				this->pendingIcon->partTextures[j] = operator new(entry->size * 4);
+				memcpy(this->pendingIcon->partTextures[j], (void *)entry->offset, entry->size);
 			} else {
-				this->pendingIcon->data[j] = NULL;
+				this->pendingIcon->partTextures[j] = NULL;
 			}
 			entry = (FileSectionEntry *)entry->next;
 		}
@@ -349,10 +349,10 @@ BOOL FileManager::readCurrentCharIcon() {
 		for (UINT j = 0; j < 3; j++) {
 			if (entry->size != 0) {
 				void * node = (void *)(entry->offset + 0x10);
-				RelocateModels((void *)entry->offset, node);
-				this->pendingIcon->models[j] = new Progress;
-				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)node);
-				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->data[j];
+				RelocateModel((void *)entry->offset, node);
+				this->pendingIcon->models[j] = new CModel;
+				this->pendingIcon->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)node);
+				this->pendingIcon->models[j]->partTextures = (UINT *)this->pendingIcon->partTextures[j];
 				this->pendingIcon->models[j]->flags &= ~1;
 			} else {
 				this->pendingIcon->models[j] = NULL;
@@ -371,7 +371,7 @@ BOOL FileManager::readCurrentCharIcon() {
 		this->iconReadState = 10;
 		break;
 	case 0xC:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->iconFileBuf);
 			this->iconNextSection = &((FileSection *)this->iconFileBuf)->first;
 			this->iconReadState = 0;
@@ -381,7 +381,7 @@ BOOL FileManager::readCurrentCharIcon() {
 		while (this->iconId < 0x20) {
 			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + this->iconId));
 			if (charId != 0xFFFFFFFF) {
-				UINT icon = g_charIconIds[g_playerCharIds[charId]];
+				UINT icon = g_charIconIds[g_charPortraitIds[charId]];
 				if (!this->checkCharIcon(icon)) {
 					this->pendingIcon = (CharIconRecord *)operator new(sizeof(CharIconRecord));
 					memset(this->pendingIcon, 0, sizeof(CharIconRecord));
@@ -421,8 +421,8 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 			}
 		}
 		for (UINT j = 0; j < 3; j++) {
-			if (this->pendingIcon->data[j] != NULL) {
-				operator delete(this->pendingIcon->data[j]);
+			if (this->pendingIcon->partTextures[j] != NULL) {
+				operator delete(this->pendingIcon->partTextures[j]);
 			}
 		}
 		for (UINT j = 0; j < 2; j++) {
@@ -445,8 +445,8 @@ void FileManager::freeCurrentCharIcon(UINT id) {
 				}
 			}
 			for (UINT j = 0; j < 3; j++) {
-				if (icon->data[j] != NULL) {
-					operator delete(icon->data[j]);
+				if (icon->partTextures[j] != NULL) {
+					operator delete(icon->partTextures[j]);
 				}
 			}
 			for (UINT j = 0; j < 2; j++) {
@@ -493,7 +493,7 @@ BOOL FileManager::checkSprNorm(UINT id) {
 // Address: 0x00034850
 // Status: matching
 // Getter of the SprNorm files: y selects the table, z the entry: the texture handles
-// (0), the models (1) or the sprite tables (2).
+// (0), the models (1) or the motions (2).
 void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 	SprNormFiles * files = this->sprNormLoaded;
 	if (files != NULL) {
@@ -503,7 +503,7 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 		case 1:
 			return files->models[z];
 		case 2:
-			return files->sprites[z];
+			return files->motions[z];
 		}
 	}
 	return NULL;
@@ -514,15 +514,15 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 // Quality: stand-in (a dead test of the state with a goto into its block)
 // The test in state 0x14 is dead, and keeps the zero of the store from being hoisted to the switch head.
 // Reader of the SprNorm files (D:\Media\Disp\SprNorm<language>.bin and .dat, or the plain
-// SprNorm.bin and .dat for the other languages): the .bin holds the sprite data, one entry
-// per sprite, and the sprite tables; the .dat the textures and the models. A tree of
+// SprNorm.bin and .dat for the other languages): the .bin holds the part textures, one entry
+// per sprite, and the motions; the .dat the textures and the models. A tree of
 // sections, read in steps like the character icons (the states 4 and 5, 7 and 8, 0xD and
 // 0xE, 0x10 and 0x11 fall through: the section of the pair is set in the first one).
-// The models of the second section of the .dat are built over the data of the .bin, with a
-// flag and a texture chosen by the index of the model: the first list of indexes (section
-// of the heart-shaped and the other sprites that wait for the model interface) gets the flag 0x40,
-// a second list the flag 2 and the draw kind 3, and the third gives the texture 1 and the
-// kind 2 (or the kind 5). The indexes are the sprite numbers of the game.
+// The models of the second section of the .dat take the part textures of the .bin, with a
+// flag and a texture chosen by the index of the model: the first list of indexes
+// gets the flag 0x40,
+// a second list the flag 2 and the shaderIndex 3, and the third gives the texture 1 and the
+// drawMode 2 (or 5). The indexes are the sprite numbers of the game.
 // The section/entry assignments of the states 5, 8 and 0xE are written entry first (the
 // order decides which register each reload of the uninitialized pair takes in the next
 // state), and the model section of state 0x12 goes through a one-use local.
@@ -563,7 +563,7 @@ BOOL FileManager::readSprNorm() {
 		}
 		break;
 	case 2:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->sprNormFileBuf);
 			this->sprNormNextSection = &((FileSection *)this->sprNormFileBuf)->first;
 			this->sprNormReadState = 4;
@@ -577,16 +577,16 @@ BOOL FileManager::readSprNorm() {
 		RelocateSection(this->sprNormSection);
 		entry = &this->sprNormSection->first;
 		section = this->sprNormSection;
-		this->sprNormPending->data = (void **)operator new(section->count << 2);
+		this->sprNormPending->partTextures = (void **)operator new(section->count << 2);
 		this->sprNormReadState = 6;
 	case 6:
 		for (UINT j = 0; j < section->count; j++) {
 			if (entry->size != 0) {
-				this->sprNormPending->data[j] = (void *)entry->offset;
+				this->sprNormPending->partTextures[j] = (void *)entry->offset;
 			} else {
-				this->sprNormPending->data[j] = NULL;
+				this->sprNormPending->partTextures[j] = NULL;
 			}
-			this->sprNormPending->dataCount++;
+			this->sprNormPending->partTexturesCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
 		this->sprNormReadState = 7;
@@ -599,23 +599,23 @@ BOOL FileManager::readSprNorm() {
 		RelocateSection(this->sprNormSection);
 		entry = &this->sprNormSection->first;
 		section = this->sprNormSection;
-		this->sprNormPending->sprites = (void **)operator new(section->count << 2);
+		this->sprNormPending->motions = (void **)operator new(section->count << 2);
 		this->sprNormReadState = 9;
 	case 9:
 		for (UINT j = 0; j < section->count; j++) {
 			if (entry->size != 0) {
-				this->sprNormPending->sprites[j] = (void *)entry->offset;
-				RelocateEntries(this->sprNormPending->sprites[j]);
+				this->sprNormPending->motions[j] = (void *)entry->offset;
+				RelocateMotion(this->sprNormPending->motions[j]);
 			} else {
-				this->sprNormPending->sprites[j] = NULL;
+				this->sprNormPending->motions[j] = NULL;
 			}
-			this->sprNormPending->spriteCount++;
+			this->sprNormPending->motionCount++;
 			entry = (FileSectionEntry *)entry->next;
 		}
 		this->sprNormReadState = 3;
 		break;
 	case 3:
-		this->sprNormPending->common = this->sprNormFileBuf;
+		this->sprNormPending->file = this->sprNormFileBuf;
 		this->sprNormFileBuf = NULL;
 		this->sprNormReadState = 10;
 	case 10:
@@ -640,7 +640,7 @@ BOOL FileManager::readSprNorm() {
 		}
 		break;
 	case 0xB:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->sprNormFileBuf);
 			this->sprNormNextSection = &((FileSection *)this->sprNormFileBuf)->first;
 			this->sprNormReadState = 0xD;
@@ -674,7 +674,7 @@ BOOL FileManager::readSprNorm() {
 		RelocateSection(this->sprNormSection);
 		section = this->sprNormSection;
 		entry = &section->first;
-		this->sprNormPending->models = (Progress **)operator new(section->count << 2);
+		this->sprNormPending->models = (CModel **)operator new(section->count << 2);
 		this->sprNormReadState = 0x12;
 	case 0x12: {
 		UINT total = 0;
@@ -686,12 +686,12 @@ BOOL FileManager::readSprNorm() {
 			}
 			sized = (FileSectionEntry *)sized->next;
 		}
-		g_drawFactory->CreateEntryList(total, 0, (CBufferEntryList **)&this->sprNormPending->device);
+		g_drawFactory->CreateEntryList(total, 0, (CBufferEntryList **)&this->sprNormPending->entryList);
 		for (UINT i = 0; i < section->count; i++) {
 			if (entry->size != 0) {
 				void * nodes = (void *)(entry->offset + 0x10);
-				RelocateModels((void *)entry->offset, nodes);
-				this->sprNormPending->models[i] = new Progress;
+				RelocateModel((void *)entry->offset, nodes);
+				this->sprNormPending->models[i] = new CModel;
 				switch (i) {
 				case 5: case 6: case 7: case 8: case 9: case 0xB:
 				case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: case 0x23:
@@ -721,8 +721,8 @@ BOOL FileManager::readSprNorm() {
 					this->sprNormPending->models[i]->flags |= 2;
 					this->sprNormPending->models[i]->shaderIndex = 3;
 				}
-				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->device, (ProgressNode *)nodes);
-				this->sprNormPending->models[i]->partTextures = (UINT *)this->sprNormPending->data[i];
+				this->sprNormPending->models[i]->CreateShared(g_pMGameGLInterface, (CBufferEntryList *)this->sprNormPending->entryList, (ModelNode *)nodes);
+				this->sprNormPending->models[i]->partTextures = (UINT *)this->sprNormPending->partTextures[i];
 				switch (i) {
 				case 0: case 2: case 3: case 4: case 0xEE: case 0xF0:
 					this->sprNormPending->models[i]->stage1Key = this->sprNormPending->textures[1];
@@ -763,4 +763,4 @@ BOOL FileManager::readSprNorm() {
 
 extern UINT g_charIconIds[24];
 
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];

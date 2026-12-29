@@ -6,16 +6,16 @@ window of the mission manager (the actions 0x115E-0x1162).
 #include "CMissionWindow.hpp"
 #include "CTalkEvent.hpp"   // PlayerCamera
 #include "../Menu/CClearScreen.hpp"   // CClearScreen, CMissionOverlay
-#include "../Menu/CMissionMenu.hpp"   // CMissionMenu
-#include "../Hud/PopupSprite.hpp"   // CPopupSprite, CPlayerSprite
+#include "../Menu/CMissionEndMenu.hpp"   // CMissionEndMenu
+#include "../Hud/CTargetMarker.hpp"   // CTargetMarker, CPlayerBubble
 #include "../Menu/CItemPicture.hpp"   // CItemPicture
-#include "../Hud/CFlagMarker.hpp"   // CFlagMarker
+#include "../Hud/CDirectionArrow.hpp"   // CDirectionArrow
 #include "../Hud/TrickName.hpp"   // CTrickName
 #include "../Hud/TrickCounter.hpp"   // CTrickCounter
 #include "../Hud/SoulNumber.hpp"   // CSoulNumber
 #include "../Stage/CFlyingModel.hpp"   // CFlyingModel
 #include "../Hud/CNumberPair.hpp"   // CNumberPair
-#include "../Hud/TargetSprite.hpp"   // CTargetSprite
+#include "../Hud/CTagStaminaGauge.hpp"   // CTagStaminaGauge
 #include "../Hud/CStaminaGauge.hpp"   // CStaminaGauge
 #include "../Hud/CRacePlace.hpp"   // CRacePlace
 #include "../Hud/CLapCounter.hpp"   // CLapCounter
@@ -23,7 +23,7 @@ window of the mission manager (the actions 0x115E-0x1162).
 #include "../Hud/SpeedGauge.hpp"   // CSpeedGauge
 #include "../Hud/CCanCounter.hpp"   // CCanCounter
 #include "Countdown.hpp"   // CCountdown
-#include "MissionWindowInterface.hpp"   // SetWindowEffectPart
+#include "MissionWindowInterface.hpp"   // SetWindowFlagMarker
 
 
 #include "../Hud/CComboScore.hpp"
@@ -53,7 +53,7 @@ inline void DeletePart(eACTID * slot) {
 	}
 }
 inline void ClosePart(CMissionWindow * window, int index, int how) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(window->parts[index]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
 		part->SetState(how);
 		if ((UINT)how >= 6 && (UINT)how <= 7) {
@@ -62,7 +62,7 @@ inline void ClosePart(CMissionWindow * window, int index, int how) {
 	}
 }
 inline void SetPartMask(CMissionWindow * window, UINT index, UINT mask, BOOL on) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(window->parts[index]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(window->parts[index]);
 	if (part != NULL) {
 		part->SetFlagBits(mask, on);
 	}
@@ -79,25 +79,25 @@ CMissionWindow::CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
     this->cameraId = cameraId;
     this->m_dwZSort = 0x15;
     this->partFlags = 0;
-    this->playerSpriteFlags = 0;
+    this->playerBubbleFlags = 0;
     this->unused_0x16B4 = 0;
     this->windowFlags = 0;
     this->menuEntry = 0;
     this->lastClearType = -1;
     this->shownKind = -1;
-    this->effectEntry = -1;
+    this->exitName = -1;
     this->modelCount = 0;
     this->unused_0x16F8 = 0;
     this->unused_0x16FC = 0;
     for (int i = 0; i < 24; i++) this->parts[i] = eACTID_NOTINDEXED;
     for (int i = 0; i < 16; i++) {
         this->sprites[i].id = eACTID_NOTINDEXED;
-        this->sprites[i].param = -1;
+        this->sprites[i].key = -1;
     }
     this->controller = g_activeController;
     CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
     // The mission-bin word at 0x1C selects independent controller slots.
-    if (mission != NULL && ((CMission *)mission)->layout->multipleControllers == 1) {
+    if (mission != NULL && ((CMission *)mission)->bin->multipleControllers == 1) {
         CActBase * players = g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
         if (players != NULL) {
             for (int i = 0; i < 32; i++) {
@@ -140,7 +140,7 @@ void CMissionWindow::DrawListDefault(unsigned phase) {
     for (UINT i = 0; i < this->modelCount; i++) {
         if (this->models[i].layer == 0) {
             g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 4000.0f);
-            g_pMGameGLInterface->SetDepthBias(this->models[i].scale);
+            g_pMGameGLInterface->SetDepthBias(this->models[i].depthBias);
             PushIdentityMatrix();
             LoadMatrix(this->models[i].matrix.m);
             this->models[i].model->Draw(0, 0);
@@ -165,7 +165,7 @@ void CMissionWindow::ForgetPart(int index) {
 // one is deleted first), 1 the counter CTrickCounter, 2 the CComboScore, 3 the CSoulNumber, which is
 // made as a child of the manager 0x1163 (the old one is deleted first). The cases are laid out
 // in the order 1, 3, 0, 2.
-void CMissionWindow::MakeFlaggedPart(UINT kind) {
+void CMissionWindow::MakePopupPart(UINT kind) {
 	switch (kind) {
 	case 1:
 		if ((this->partFlags & 0x20000000) != 0 && g_lpActMan->GetAction(this->parts[21]) == NULL) {
@@ -210,12 +210,12 @@ void CMissionWindow::MakeFlaggedPart(UINT kind) {
 
 // Address: 0x00107AB0
 // Status: matching
-// The cursor of the player of the window: the player camera's PlayerCamera::GetPlayerCursor.
-int CMissionWindow::PlayerCursor() {
+// The viewport of the player camera of the window, 0 without a camera.
+int CMissionWindow::GetViewportIndex() {
 	int cursor = 0;
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraId);
 	if (camera != NULL) {
-		cursor = camera->GetPlayerCursor();
+		cursor = camera->GetViewportIndex();
 	}
 	return cursor;
 }
@@ -280,7 +280,7 @@ void CMissionWindow::CloseClearAndMenu() {
 	if (this->parts[19] != eACTID_NOTINDEXED) {
 		part = g_lpActMan->GetAction(this->parts[19]);
 		if (part != NULL) {
-			((CMissionMenu *)part)->CloseFromOwner();
+			((CMissionEndMenu *)part)->CloseFromOwner();
 		}
 		this->windowFlags |= 0x10000000;
 		this->parts[19] = eACTID_NOTINDEXED;
@@ -289,7 +289,7 @@ void CMissionWindow::CloseClearAndMenu() {
 
 // Address: 0x00107C00
 // Status: matching
-// Makes a sprite (a CPopupSprite) of the given kind for the given key that follows the point
+// Makes a sprite (a CTargetMarker) of the given kind for the given key that follows the point
 // (a D3DVECTOR, or 0 for the camera target of the player), unless the list has one for that
 // kind and key already. The list is searched from the end for that sprite and for a free place; the
 // last free place found (the lowest) is taken. The kind 1 is tinted.
@@ -298,7 +298,7 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
 	BOOL found = FALSE;
 	DWORD colour = 0;
 	for (int i = 15; i >= 0; i--) {
-		if (this->sprites[i].kind == kind && this->sprites[i].param == key) {
+		if (this->sprites[i].kind == kind && this->sprites[i].key == key) {
 			if (this->sprites[i].id != eACTID_NOTINDEXED) {
 				found = TRUE;
 				break;
@@ -316,24 +316,24 @@ void CMissionWindow::AddSprite(UINT key, D3DVECTOR * point, BOOL kind) {
 	if (!found && free != -1) {
 		this->sprites[free].kind = kind;
 		this->sprites[free].id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWSPRITE_MIN, eACTID_MISSIONWINDOWSPRITE_MAX);
-		new CPopupSprite(this, this->sprites[free].id, (eACTFLAG)0x100, this->m_ActID, point, colour);
-		this->sprites[free].param = key;
+		new CTargetMarker(this, this->sprites[free].id, (eACTFLAG)0x100, this->m_ActID, point, colour);
+		this->sprites[free].key = key;
 	}
 }
 
 // Address: 0x00107D10
 // Status: matching
-// Takes away the sprites with the given key and kind (they shrink away first).
+// Deletes the sprites with the given key and kind.
 void CMissionWindow::RemoveSprites(UINT key, BOOL kind) {
 	for (int i = 0; i < 16; i++) {
-		if (this->sprites[i].kind == kind && this->sprites[i].param == key && this->sprites[i].id != eACTID_NOTINDEXED) {
+		if (this->sprites[i].kind == kind && this->sprites[i].key == key && this->sprites[i].id != eACTID_NOTINDEXED) {
 			CActBase * sprite = g_lpActMan->GetAction(this->sprites[i].id);
 			if (sprite != NULL) {
-				((CPopupSprite *)sprite)->EndSprite();
+				((CTargetMarker *)sprite)->EndSprite();
 			}
 			this->sprites[i].kind = -1;
 			this->sprites[i].id = eACTID_NOTINDEXED;
-			this->sprites[i].param = -1;
+			this->sprites[i].key = -1;
 		}
 	}
 }
@@ -343,10 +343,10 @@ void CMissionWindow::RemoveSprites(UINT key, BOOL kind) {
 // Sets the speed of the animation of the sprites with the given key and kind.
 void CMissionWindow::SetSpriteSpeed(UINT key, BOOL pace, BOOL kind) {
 	for (int i = 0; i < 16; i++) {
-		if (this->sprites[i].kind == kind && this->sprites[i].param == key && this->sprites[i].id != eACTID_NOTINDEXED) {
+		if (this->sprites[i].kind == kind && this->sprites[i].key == key && this->sprites[i].id != eACTID_NOTINDEXED) {
 			CActBase * sprite = g_lpActMan->GetAction(this->sprites[i].id);
 			if (sprite != NULL) {
-				((CPopupSprite *)sprite)->SetPace(pace);
+				((CTargetMarker *)sprite)->SetPace(pace);
 			}
 		}
 	}
@@ -359,9 +359,9 @@ void CMissionWindow::SetSpriteSpeed(UINT key, BOOL pace, BOOL kind) {
 int CMissionWindow::IsSpriteOn(UINT id) {
 	for (int i = 0; i < 16; i++) {
 		if (this->sprites[i].kind == 0 && this->sprites[i].id == id) {
-			if (g_pointRegistry.FindPoint(this->sprites[i].param) == 0) {
+			if (g_pointRegistry.FindPoint(this->sprites[i].key) == 0) {
 				this->sprites[i].id = eACTID_NOTINDEXED;
-				this->sprites[i].param = -1;
+				this->sprites[i].key = -1;
 				return 0;
 			}
 			return 1;
@@ -405,14 +405,14 @@ void CMissionWindow::MakeThrowOrFall(int kind, int modelKind, float throwAngle) 
 
 // Address: 0x00107F40
 // Status: matching
-// Adds a model for the draw slot (at most 0x40 per frame): it is drawn with the matrix, tinted and
-// scaled, and the list is emptied afterwards.
-void CMissionWindow::AddModel(Progress * model, float * matrix, int layer, float scale, DWORD colour) {
+// Adds a model for the draw slot (at most 0x40 per frame): it is drawn with the matrix and
+// the depth bias, and the list is emptied afterwards. The colour is not read.
+void CMissionWindow::AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour) {
 	if (this->modelCount < 0x40) {
 		this->models[this->modelCount].model = model;
 		this->models[this->modelCount].matrix = *(Matrix4 *)matrix;
 		this->models[this->modelCount].layer = layer;
-		this->models[this->modelCount].scale = scale;
+		this->models[this->modelCount].depthBias = depthBias;
 		this->models[this->modelCount].colour = colour;
 		this->modelCount++;
 	}
@@ -420,29 +420,29 @@ void CMissionWindow::AddModel(Progress * model, float * matrix, int layer, float
 
 // Address: 0x00107FC0
 // Status: matching
-void CMissionWindow::FadePictures(int direction) {
+void CMissionWindow::SetItemRoulette(int stop) {
 	CItemPicture * part = (CItemPicture *)g_lpActMan->GetAction(this->parts[3]);
 	if (part != NULL) {
-		part->StartPictureFade(direction);
+		part->SetRoulette(stop);
 	}
 }
 
 // Address: 0x00107FE0
 // Status: matching
-BOOL CMissionWindow::IsPictureFadeDone() {
+BOOL CMissionWindow::IsItemRouletteDone() {
 	CItemPicture * part = (CItemPicture *)g_lpActMan->GetAction(this->parts[3]);
 	if (part != NULL) {
-		return part->IsFadeIdle();
+		return part->IsRouletteIdle();
 	}
 	return TRUE;
 }
 
 // Address: 0x00108000
 // Status: matching
-// Tells the CEffectModel with the given index to close (the way state says); after the
+// Tells the CCaption with the given index to close (the way state says); after the
 // states 6 and 7 it is gone and forgotten.
 void CMissionWindow::CloseHudPart(int index, int state) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(this->parts[index]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[index]);
 	if (part != NULL) {
 		part->SetState(state);
 		if ((UINT)state >= 6 && (UINT)state <= 7) {
@@ -454,13 +454,13 @@ void CMissionWindow::CloseHudPart(int index, int state) {
 // Address: 0x00108050
 // Status: matching
 void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled) {
-	CEffectModel * part = (CEffectModel *)g_lpActMan->GetAction(this->parts[partIndex]);
+	CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[partIndex]);
 	if (part != NULL) {
 		part->SetFlagBits(maskBits, enabled);
 	}
 }
 
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];
 
 // The inline copy of CloseHudPart (the window, the index of the part, how it closes).
 
@@ -473,33 +473,33 @@ extern ePLAYERCHARID g_playerCharIds[24];
 // Closing the old part 9 is the inline copy of CloseHudPart (ClosePart): written out directly,
 // VC7 keeps parts[9] in eax from the test to the GetAction call; the original compares it in
 // memory and reloads it.
-// Makes (enabled != 0) or takes away the CFlagMarker of the given kind (0 the part with the
+// Makes (enabled != 0) or takes away the CDirectionArrow of the given kind (0 the part with the
 // index 9, whose entry is kept in 0x16A8 so that the same entry is not made again; 1 the
 // part with the index 15), at the given point (a D3DVECTOR, or 0). Closing the part 9 before it
-// is made again goes through CEffectModel::SetState (the original mixes the two classes up).
-void CMissionWindow::SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int enabled) {
+// is made again goes through CCaption::SetState (the original mixes the two classes up).
+void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int enabled) {
 	if (enabled != 0) {
 		switch (kind) {
 		case 0:
 			if (this->parts[9] != eACTID_NOTINDEXED) {
-				if (this->effectEntry == entry) {
+				if (this->exitName == entry) {
 					return;
 				}
 				ClosePart(this, 9, 6);
 			}
 			this->parts[9] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CFlagMarker(this, this->parts[9], (eACTFLAG)0x100, this->m_ActID, 0, entry + 15, point);
-			this->effectEntry = entry;
+			new CDirectionArrow(this, this->parts[9], (eACTFLAG)0x100, this->m_ActID, 0, entry + 15, point);
+			this->exitName = entry;
 			break;
 		case 1:
 			if (this->parts[15] != eACTID_NOTINDEXED) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[15]);
 				if (part != NULL) {
-					((CFlagMarker *)part)->StartFadeOut();
+					((CDirectionArrow *)part)->StartFadeOut();
 				}
 			}
 			this->parts[15] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CFlagMarker(this, this->parts[15], (eACTFLAG)0x100, this->m_ActID, 1, entry, point);
+			new CDirectionArrow(this, this->parts[15], (eACTFLAG)0x100, this->m_ActID, 1, entry, point);
 			break;
 		}
 	} else {
@@ -508,7 +508,7 @@ void CMissionWindow::SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int 
 			if (this->parts[9] != eACTID_NOTINDEXED) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[9]);
 				if (part != NULL) {
-					((CFlagMarker *)part)->StartFadeOut();
+					((CDirectionArrow *)part)->StartFadeOut();
 				}
 				this->parts[9] = eACTID_NOTINDEXED;
 			}
@@ -517,7 +517,7 @@ void CMissionWindow::SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int 
 			if (this->parts[15] != eACTID_NOTINDEXED) {
 				CActBase * part = g_lpActMan->GetAction(this->parts[15]);
 				if (part != NULL) {
-					((CFlagMarker *)part)->StartFadeOut();
+					((CDirectionArrow *)part)->StartFadeOut();
 				}
 				this->parts[15] = eACTID_NOTINDEXED;
 			}
@@ -529,8 +529,8 @@ void CMissionWindow::SetEffectPart(int kind, UINT entry, D3DVECTOR * point, int 
 // Address: 0x00108280
 // Status: matching
 // Makes the counter part of the given kind (the old one is deleted first): 0 the CCountdown with the value
-// count, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 an
-// CEffectModel of the type 0x2C, only while the flag 0x10000 of the word at 0x16AC is set.
+// count, 1 the CNumberPair with the values count and total (as its constructor takes them), 2 a
+// CCaption of the type 0x2C, only while the flag 0x10000 of the word at 0x16AC is set.
 void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 	switch (kind) {
 	case 0:
@@ -547,7 +547,7 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 		if ((this->partFlags & 0x10000) != 0) {
 			SetDeletePart(&this->parts[16]);
 			this->parts[16] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONWINDOWPART16_MIN, eACTID_MISSIONWINDOWPART16_MAX);
-			new CEffectModel(this, this->parts[16], (eACTFLAG)0x100, 0x2C, NULL, 0x19000000, 0x78);
+			new CCaption(this, this->parts[16], (eACTFLAG)0x100, 0x2C, NULL, 0x19000000, 0x78);
 		}
 		break;
 	}
@@ -605,7 +605,7 @@ int CMissionWindow::GetPlayerWord(int selector) {
 			case 15:
 				return this->comboScore;
 			case 16:
-				return g_playerCharIds[player->charID];
+				return g_charPortraitIds[player->charID];
 			}
 		}
 	}

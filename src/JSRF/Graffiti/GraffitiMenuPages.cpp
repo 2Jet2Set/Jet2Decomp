@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuPages.cpp
 Object 0x00132D60-0x001346EF: members of the graffiti menu CGraffitiMenu (the action eACTID_GRAFFITIMENU)
 for its pages and message boxes. They read the pad on the tag size page (0x132D60), reset and move the
-cursor of the board (0x132F60, 0x132FB0), read a two-entry box (0x133280), hide and draw the models of a
-page (0x133350, 0x133370), draw
+cursor of the board (0x132F60, 0x132FB0), read a two-entry box (0x133280), hide and draw the models of the
+yes/no box (0x133350, 0x133370), draw
 the numbers (0x133450-0x133750) and the message boxes of the save and load pages in the six languages
 (0x133850-0x134320), read the pad on another two-entry box (0x1343C0) and show the "reconnect the
 controller" message (0x134490). Functions are in original address order.
@@ -17,8 +17,8 @@ they are spelled with octal escapes.
 
 // Address: 0x00132D60
 // Status: matching
-// The page that picks the tag size (0 to 5): up and down move through the six entries (with the repeat of
-// a held direction), A or Start (0xA) leaves with -1, the other buttons (5) accept with 1. The entry picked
+// The page that picks the tag size (0 to 5): left and right move through the six entries (with the repeat of
+// a held direction), B or Back (0xA) leaves with -1, A or Start (5) accepts with 1. The entry picked
 // is shown in the list and the others are flagged.
 int CGraffitiMenu::InputTagSizePage() {
 	if (this->padState == 0) {
@@ -108,7 +108,7 @@ int CGraffitiMenu::InputTagSizePage() {
 
 // Address: 0x00132F60
 // Status: matching
-// Puts the cursor of the board back at its first cell (for a custom tag on screen 8 it starts at column -1).
+// Puts the cursor of the board back at its first cell (for a custom tag at column -1, or 0 on the hard disk, drive 8).
 void CGraffitiMenu::ResetBoardCursor() {
 	if (this->tagType == 5) {
 		this->column = (this->driveSlot == 8) - 1;
@@ -123,11 +123,11 @@ void CGraffitiMenu::ResetBoardCursor() {
 
 // Address: 0x00132FB0
 // Status: matching
-// The reset of the cell (the body of ResetBoardCursor, which has no callers) is written here with only the column
+// The reset of the cell (the body of ResetBoardCursor) is written here with only the column
 // in the if/else and the shared row and page stores after it: that gives the original immediate store of
 // column 0. minColumn = 0 before the first store picks the original registers.
-// The page that picks a cell of the board (7 columns by 4 rows; for a custom tag the column -1 is the
-// button to leave by and 7 the extra column on screen 8): the direction buttons move the cursor with the
+// The page that picks a cell of the board (7 columns by 4 rows; for a custom tag the column -1, which
+// turns the page back, and on the hard disk 7, which turns it on): the direction buttons move the cursor with the
 // repeat of a held direction, A or Start accepts (1) on a cell, B or Back leaves (-1), otherwise 0.
 int CGraffitiMenu::InputBoardCell() {
 	int minColumn;
@@ -246,24 +246,24 @@ int CGraffitiMenu::InputBoardCell() {
 
 // Address: 0x00133280
 // Status: matching
-// The input of a two-entry box like InputYesNo (0 yes, 1 no; 1 for the first entry, -1 for the second or
+// The input of a two-entry box like InputSaveBox (0 yes, 1 no; 1 for the first entry, -1 for the second or
 // for cancel) with the models 0x17/0x18/0x19/0x1B/0x1C/0x1D of this box.
-int CGraffitiMenu::InputYesNoBox() {
+int CGraffitiMenu::InputEraseAllBox() {
 	int result = 0;
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
-			this->yesNoBoxEntry = 0;
+			this->eraseAllBoxEntry = 0;
 			this->PlayMenuSound(3);
 		}
 		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
-			this->yesNoBoxEntry = 1;
+			this->eraseAllBoxEntry = 1;
 			this->PlayMenuSound(3);
 		}
-		if (this->yesNoBoxEntry < 0 || this->yesNoBoxEntry > 1) {
-			this->yesNoBoxEntry = 1;
+		if (this->eraseAllBoxEntry < 0 || this->eraseAllBoxEntry > 1) {
+			this->eraseAllBoxEntry = 1;
 		}
 		if (g_activeControllerInput.pressedButtonMask & 5) {
-			if (this->yesNoBoxEntry == 0) {
+			if (this->eraseAllBoxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
 			} else {
@@ -278,7 +278,7 @@ int CGraffitiMenu::InputYesNoBox() {
 	}
 	this->modelShown[0x19] = 1;
 	this->modelShown[0x1D] = 1;
-	if (this->yesNoBoxEntry == 0) {
+	if (this->eraseAllBoxEntry == 0) {
 		this->modelShown[0x1C] = 1;
 		this->modelShown[0x17] = 1;
 	} else {
@@ -290,9 +290,9 @@ int CGraffitiMenu::InputYesNoBox() {
 
 // Address: 0x00133350
 // Status: matching
-// Clears the flags of the models 0x1E-0x24 (the extra models of a page), seven bytes. A loop over the models
+// Clears the flags of the models 0x1E-0x24 (the yes/no box), seven bytes. A loop over the models
 // (which VC7 turns into the inline clear) takes the address first as the original does; memset does not.
-void CGraffitiMenu::HidePageModels() {
+void CGraffitiMenu::HideYesNoModels() {
 	for (int i = 0x1E; i <= 0x24; i++) {
 		this->modelShown[i] = 0;
 	}
@@ -300,13 +300,13 @@ void CGraffitiMenu::HidePageModels() {
 
 // Address: 0x00133370
 // Status: matching
-// Draws the models 0x1E-0x24 that are shown, at the depth 102 with the offset -10 of the graphics slot 0x84;
+// Draws the models of the yes/no box that are shown, at the depth 102 with the offset -10 of the graphics slot 0x84;
 // the models 0x1F and 0x23 are drawn with the draw kind 2 and the others with the kind 0 and no colour.
-void CGraffitiMenu::DrawPageModels() {
+void CGraffitiMenu::DrawYesNoModels() {
 	for (int i = 0x1E; i <= 0x24; i++) {
 		if (this->modelShown[i]) {
 			PushMatrix();
-			SetTranslateTransformed(2.0f, 3.0f, 102.0f);
+			Translate(2.0f, 3.0f, 102.0f);
 			g_pMGameGLInterface->SetDepthBias(-10.0f);
 			if (i == 0x1F || i == 0x23) {
 				this->models[i]->drawMode = 2;
@@ -361,19 +361,19 @@ void CGraffitiMenu::DrawCellNumber() {
 			tens = 0;
 			ones = number & 0xF;
 		}
-		drawTextEx(304.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, "NO.");
-		drawTextEx(336.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[hundreds]);
-		drawTextEx(348.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[tens]);
-		drawTextEx(360.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[ones]);
+		drawTextNow(304.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, "NO.");
+		drawTextNow(336.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[hundreds]);
+		drawTextNow(348.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[tens]);
+		drawTextNow(360.0f, 412.0f, 1.0f, white, 0.8f, 0.6f, g_digitStrings[ones]);
 		if (this->slotGood[number - 1]) {
-			drawTextEx(392.0f, 412.0f, 1.0f, green, 1.0f, 0.6f, g_tagSizeNames[this->slotKind[number - 1]]);
+			drawTextNow(392.0f, 412.0f, 1.0f, green, 1.0f, 0.6f, g_tagSizeNames[this->slotTagSize[number - 1]]);
 		}
 	}
 }
 
 // Address: 0x00133640
 // Status: matching
-// Draws the number of the cell under the cursor of the tag size page (row, tag size and column) as
+// Draws the number of the cell under the cursor of the page of collected tags (row, tag size and column) as
 // three digits, white, with no "NO.". The digits are an else-if chain with hundreds = 0 in both lower arms
 // (VC7 hoists it above the test of 10); a nested if with one hundreds = 0 swaps esi and edi.
 void CGraffitiMenu::DrawCellDigits() {
@@ -394,9 +394,9 @@ void CGraffitiMenu::DrawCellDigits() {
 		tens = 0;
 		ones = number & 0xF;
 	}
-	drawTextEx(344.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[hundreds]);
-	drawTextEx(356.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[tens]);
-	drawTextEx(368.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[ones]);
+	drawTextNow(344.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[hundreds]);
+	drawTextNow(356.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[tens]);
+	drawTextNow(368.0f, 409.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.5f, g_digitStrings[ones]);
 }
 
 // Address: 0x00133750
@@ -419,9 +419,9 @@ void CGraffitiMenu::DrawNumber(UINT number, float x, float y) {
 	} else {
 		tens = 0;
 	}
-	drawTextEx(x, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[hundreds]);
-	drawTextEx(x + 10.0f, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[tens]);
-	drawTextEx(x + 20.0f, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[number - (hundreds * 10 + tens) * 10]);
+	drawTextNow(x, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[hundreds]);
+	drawTextNow(x + 10.0f, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[tens]);
+	drawTextNow(x + 20.0f, y, 1.0f, 0xFF000000, 0.6f, 0.8f, g_bigDigitStrings[number - (hundreds * 10 + tens) * 10]);
 }
 
 // Address: 0x00133850
@@ -432,26 +432,26 @@ void CGraffitiMenu::DrawNumber(UINT number, float x, float y) {
 void CGraffitiMenu::MessageJapanese(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212Y\223\226\202\267\202\351\203T\203C\203Y\202\314\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\314\225\333\221\266");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202\311\225K\227v\202\310\213\363\202\253\203u\203\215\203b\203N\202\252\202\240\202\350\202\334\202\271\202\361\201B");
-		drawTextEx(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212Y\223\226\202\267\202\351\203T\203C\203Y\202\314\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\314\225\333\221\266");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202\311\225K\227v\202\310\213\363\202\253\203u\203\215\203b\203N\202\252\202\240\202\350\202\334\202\271\202\361\201B");
+		drawTextNow(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		return;
 	case 2:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\360\225\333\221\266\222\206\202\305\202\267\201B");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203O\203\211\203t\203B\203e\203B\201E\203f\201[\203^\202\360\225\333\221\266\222\206\202\305\202\267\201B");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
 		return;
 	case 0:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203f\201[\203^\202\314\217\221\202\253\202\261\202\335\202\311\216\270\224s\202\265\202\334\202\265\202\275\201B");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\203f\201[\203^\202\314\217\221\202\253\202\261\202\335\202\311\216\270\224s\202\265\202\334\202\265\202\275\201B");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		return;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "GRAFFITI     \202\360\223\307\202\335\202\261\202\337\202\334\202\271\202\361\201B");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "GRAFFITI     \202\360\223\307\202\335\202\261\202\337\202\334\202\271\202\361\201B");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\202`\203{\203^\203\223\202\360\211\237\202\265\202\304\221\261\202\257\202\304\202\255\202\276\202\263\202\242\201B");
 		this->DrawNumber(this->saveNumber, 139.0f, 140.0f);
 		return;
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212G\202\314\203f\201[\203^\202\360\223\307\202\335\202\261\202\335\222\206\202\305\202\267\201B");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\226{\221\314\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "\212G\202\314\203f\201[\203^\202\360\223\307\202\335\202\261\202\335\222\206\202\305\202\267\201B");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Xbox\226{\221\314\202\314\223d\214\271\202\360\220\330\202\347\202\310\202\242\202\305\202\255\202\276\202\263\202\242\201B");
 		return;
 	}
 }
@@ -462,27 +462,27 @@ void CGraffitiMenu::MessageJapanese(UINT message) {
 void CGraffitiMenu::MessageEnglish(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "You do not have enough free blocks to save");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "that size graffiti,");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "You do not have enough free blocks to save");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "that size graffiti,");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
 		return;
 	case 0:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
 		return;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Unable to load GRAFFITI     .");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Unable to load GRAFFITI     .");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Press the A button to continue.");
 		this->DrawNumber(this->saveNumber, 275.0f, 140.0f);
 		return;
 	case 2:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Saving graffiti data.");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t turn off your Xbox console.");
 		return;
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Loading graffiti data.");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t remove memory units");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "or disconnect any controllers.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Loading graffiti data.");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please don\'t remove memory units");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "or disconnect any controllers.");
 		return;
 	}
 }
@@ -493,26 +493,26 @@ void CGraffitiMenu::MessageEnglish(UINT message) {
 void CGraffitiMenu::MessageFrench(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Tu n\'as pas assez de blocs de m\351moire ");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "libres pour sauvegarder un graffiti ");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "de cette taille. ");
-		drawTextEx(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuie sur le bouton A pour continuer.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Tu n\'as pas assez de blocs de m\351moire ");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "libres pour sauvegarder un graffiti ");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "de cette taille. ");
+		drawTextNow(65.0f, 206.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuie sur le bouton A pour continuer.");
 		return;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Chargement de Graffiti\201@\201@ impossible. ");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuyer sur A pour continuer.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Chargement de Graffiti\201@\201@ impossible. ");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Appuyer sur A pour continuer.");
 		this->DrawNumber(this->saveNumber, 269.0f, 140.0f);
 		return;
 	case 0:
 	case 2:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Sauvegarde deun graffiti de cette taille");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "en cours. ");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Ne pas \351teindre la console Xbox.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Sauvegarde deun graffiti de cette taille");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "en cours. ");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Ne pas \351teindre la console Xbox.");
 		return;
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		return;
 	}
 }
@@ -524,21 +524,21 @@ void CGraffitiMenu::MessageFrench(UINT message) {
 void CGraffitiMenu::MessageGerman(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Du hast nicht gen\374gend Bl\366cke frei, ");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "um ein Graffiti dieser Gr\366\337e zu speichern.");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Dr\374cke die A-Taste, um weiterzuspielen.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Du hast nicht gen\374gend Bl\366cke frei, ");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "um ein Graffiti dieser Gr\366\337e zu speichern.");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Dr\374cke die A-Taste, um weiterzuspielen.");
 		break;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Graffiti\201@\201@\201@kann nicht geladen werden.");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Weiter mit A-Taste.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Graffiti\201@\201@\201@kann nicht geladen werden.");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Weiter mit A-Taste.");
 		this->DrawNumber(this->saveNumber, 143.0f, 140.0f);
 		return;
 	case 0:
 	case 2:
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		break;
 	}
 }
@@ -549,21 +549,21 @@ void CGraffitiMenu::MessageGerman(UINT message) {
 void CGraffitiMenu::MessageSpanish(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "No tienes suficientes bloques de memoria ");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "para guardar un graffiti de ese tama\361o. ");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presiona el bot\363n A para continuar.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "No tienes suficientes bloques de memoria ");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "para guardar un graffiti de ese tama\361o. ");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presiona el bot\363n A para continuar.");
 		break;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Imposible cargar Graffiti    .");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presione A para continuar.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Imposible cargar Graffiti    .");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Presione A para continuar.");
 		this->DrawNumber(this->saveNumber, 282.0f, 140.0f);
 		return;
 	case 0:
 	case 2:
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		break;
 	}
 }
@@ -574,21 +574,21 @@ void CGraffitiMenu::MessageSpanish(UINT message) {
 void CGraffitiMenu::MessageItalian(UINT message) {
 	switch (message) {
 	case 4:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Non hai sufficienti blocchi liberi per ");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "salvare un graffito cos\354 grande. ");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premi il pulsante A per continuare.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Non hai sufficienti blocchi liberi per ");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "salvare un graffito cos\354 grande. ");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premi il pulsante A per continuare.");
 		break;
 	case 1:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Impossibile caricare Graffiti    .");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premere A per continuare.");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Impossibile caricare Graffiti    .");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Premere A per continuare.");
 		this->DrawNumber(this->saveNumber, 313.0f, 140.0f);
 		return;
 	case 0:
 	case 2:
 	case 3:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
-		drawTextEx(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
+		drawTextNow(65.0f, 184.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "");
 		break;
 	}
 }
@@ -620,26 +620,26 @@ void CGraffitiMenu::ShowSaveMessage(int message) {
 
 // Address: 0x001343C0
 // Status: matching
-// The input of a two-entry box (0 yes, 1 no) as InputYesNo reads it (left and right pick the
+// The input of a two-entry box (0 yes, 1 no) as InputSaveBox reads it (left and right pick the
 // entry, A or start confirm it: 1 for the first entry, -1 for the second; B or back cancel: -1;
 // 0 while nothing is chosen; a lost controller blocks the input), with the models of this box.
 // The argument is not used.
-int CGraffitiMenu::InputYesNoBox2(int unused) {
+int CGraffitiMenu::InputLeaveBox(int unused) {
 	int result = 0;
 	if (this->padState == 0) {
 		if (g_activeControllerInput.pressedButtonMask & 0x4000) {
-			this->boxEntry = 0;
+			this->leaveBoxEntry = 0;
 			this->PlayMenuSound(3);
 		}
 		if (g_activeControllerInput.pressedButtonMask & 0x8000) {
-			this->boxEntry = 1;
+			this->leaveBoxEntry = 1;
 			this->PlayMenuSound(3);
 		}
-		if (this->boxEntry < 0 || this->boxEntry > 1) {
-			this->boxEntry = 1;
+		if (this->leaveBoxEntry < 0 || this->leaveBoxEntry > 1) {
+			this->leaveBoxEntry = 1;
 		}
 		if (g_activeControllerInput.pressedButtonMask & 5) {
-			if (this->boxEntry == 0) {
+			if (this->leaveBoxEntry == 0) {
 				result = 1;
 				this->PlayMenuSound(0);
 			} else {
@@ -654,7 +654,7 @@ int CGraffitiMenu::InputYesNoBox2(int unused) {
 	}
 	this->modelShown[0x20] = 1;
 	this->modelShown[0x24] = 1;
-	if (this->boxEntry == 0) {
+	if (this->leaveBoxEntry == 0) {
 		this->modelShown[0x23] = 1;
 		this->modelShown[0x1E] = 1;
 	} else {
@@ -679,36 +679,36 @@ void CGraffitiMenu::showReconnectControllerMessage() {
 	} else {
 		TranslateZ(100.0f);
 	}
-	this->listProgress[121]->SetPartColour(-1);
-	this->listProgress[121]->alphaOverride = 1.0f;
-	this->listProgress[121]->drawMode = 0;
-	this->listProgress[121]->flags &= ~1;
-	this->listProgress[121]->Draw(0, 0);
+	this->listModels[121]->SetPartColour(-1);
+	this->listModels[121]->alphaOverride = 1.0f;
+	this->listModels[121]->drawMode = 0;
+	this->listModels[121]->flags &= ~1;
+	this->listModels[121]->Draw(0, 0);
 	g_pMGameGLInterface->SetDepthBias(0.0f);
 	PopMatrix();
 	UINT controller = g_activeController;
 	switch (g_Language.Get()) {
 	case eLANGUAGE_JA:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_EN:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_FR:
-		drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_DE:
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case eLANGUAGE_ES:
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	case 5:
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
-		drawTextEx(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
+		drawTextNow(65.0f, 162.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, reconnectController[g_Language.Get()][controller]);
 		break;
 	}
 }

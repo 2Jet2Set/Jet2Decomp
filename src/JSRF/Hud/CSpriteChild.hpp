@@ -1,14 +1,14 @@
 /* JSRF Decompilation: JSRF/Hud/CSpriteChild.hpp
 Declarations for the object at 0x000F7AF0 (see CSpriteChild.cpp): the sprite
 class CSpriteChild (vtable 0x001D0770), a second copy of the sprite object
-CSprite of CharacterGridMenu / CCharacterGridTypes with the same fields and
+CGridSprite of CharacterGridMenu / CCharacterGridTypes with the same fields and
 constructor, and the helpers in front of it.
 */
 
 #ifndef CSPRITECHILD_HPP
 #define CSPRITECHILD_HPP
 
-#include "../Menu/CCharacterGridTypes.hpp" // Progress, Motion, SpriteSource
+#include "../Menu/CCharacterGridTypes.hpp" // CModel, Motion, SpriteTexMatrix
 #include "../Menu/ScreenBars.hpp" // CScreenBars
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -25,17 +25,17 @@ struct CSpriteChild : CActBase {
 	DWORD            fileIndex;
 	DWORD            spriteIndex;
 	DWORD            animIndex;
-	Progress * sprite;
+	CModel * sprite;
 	Motion * animation;
 	float            frame;     // animation frame
 	DWORD            unused_0xA4;
 	DWORD            state;     // 0: start, 1: playing
 	DWORD            unused_0xAC;
-	SpriteSource textureTransform;
+	SpriteTexMatrix textureTransform;
 	BOOL             hasTextureTransform;
 
 	CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileIndex, UINT spriteIndex,
-		int animIndex, D3DVECTOR * offset, int * rotation, D3DVECTOR * scale, SpriteSource * spriteSource,
+		int animIndex, D3DVECTOR * offset, int * rotation, D3DVECTOR * scale, SpriteTexMatrix * spriteSource,
 		float depth, int flags);   // 0x000F7C50
 	virtual ~CSpriteChild();                                       // 0x000F7E80, scalar deleting destructor 0x000F80A0
 	virtual void Exec0Default();                                   // 0x000F7E90

@@ -2,7 +2,7 @@
 Object 0x000EB750-0x000EBD52: the sound callback of the component
 CRobo (0x000EB750, with its jump table at 0x000EB7D0) and the methods
 of the helper CRoboBase that the component derives from (0x000EB830 to
-0x000EBCF0): the colliders of the spray, its four tags and the poses of the
+0x000EBCF0): the grind rails of the robo, its four tags and the paint of the
 model.
 
 */
@@ -68,7 +68,7 @@ CRoboBase::CRoboBase(DWORD kind) {
 // Status: matching
 // Indexing the handles with the list index also reproduces the register
 // holding 11 during initialization; a separate handle pointer chooses ecx.
-// Makes the collision objects of the spray: five for kind 0, two for the
+// Makes the grind rails of the robo: five for kind 0, two for the
 // other kind; the handles are the first words of the helper.
 void CRoboBase::MakeRails() {
 	UINT i = 0;
@@ -94,7 +94,7 @@ void CRoboBase::MakeRails() {
 
 // Address: 0x000EB920
 // Status: matching
-// Frees the collision objects. The sixth word is the first of the sounds of
+// Frees the grind rails. The sixth word is the first of the sounds of
 // the component, which is -1 until the component starts one.
 void CRoboBase::FreeRails() {
 	UINT * handle = &this->rails[0];
@@ -110,9 +110,9 @@ void CRoboBase::FreeRails() {
 // Quality: stand-in (a pointer local for one copy's destination, for the operands of the copy behind it)
 // The indexed outer loop keeps the handle and table indices in step. A local
 // for the first copy destination reproduces the later normal-copy lea operands.
-// Puts the collision objects on the nodes of the model: the points and normals
+// Puts the grind rails on the nodes of the model: the points and normals
 // of each list are transformed by the node and become the new previous ones.
-void CRoboBase::PlaceRails(Progress * model) {
+void CRoboBase::PlaceRails(CModel * model) {
 	UINT lists;
 	UINT first;
 	PushMatrix();
@@ -144,7 +144,7 @@ void CRoboBase::PlaceRails(Progress * model) {
 
 // Address: 0x000EBAA0
 // Status: matching
-// Registers the four tags of the spray (the fourth only for kind 0) for the
+// Registers the four tags of the robo (the fourth only for kind 0) for the
 // action with the ID.
 void CRoboBase::RegisterTags(UINT actId) {
 	this->tags[0] = g_lpTagManager.AddTag(&g_roboTagMiddle, -1, -1, TRUE, 0.3f, 2, actId, -1);
@@ -170,7 +170,7 @@ void CRoboBase::RemoveTags() {
 
 // Address: 0x000EBB80
 // Status: matching
-void CRoboBase::RefreshTags(Progress * model) {
+void CRoboBase::RefreshTags(CModel * model) {
 	PushMatrix();
 	if (this->tags[0] != -1) {
 		model->LoadMeshMatrix(0x12);
@@ -208,29 +208,29 @@ UINT CRoboBase::CountPaintedTags(UINT * flags) {
 
 // Address: 0x000EBC60
 // Status: matching
-// Gives the passes of the weighted model the paint of each spray and the
-// amount that goes with it.
-void CRoboBase::SetPosePaint(Progress * model) {
-	CPaintProgress * weighted = (CPaintProgress *)model;
+// Gives the passes of the weighted model the paint of each tag and the
+// offset that goes with it.
+void CRoboBase::SetModelPaint(CModel * model) {
+	CPaintModel * weighted = (CPaintModel *)model;
 	for (int i = 0; i < 4; i++) {
-		weighted->paintAmount[g_roboPoseSlots[i]] = this->tagFraction[i] * 2.0f;
-		weighted->paintOffset[g_roboPoseSlots[i]] = this->tagOffset[i];
+		weighted->paintAmount[g_roboPaintPasses[i]] = this->tagFraction[i] * 2.0f;
+		weighted->paintOffset[g_roboPaintPasses[i]] = this->tagOffset[i];
 	}
 }
 
 // Address: 0x000EBCF0
 // Status: matching
-void CRoboBase::DrawTags(Progress * model) {
+void CRoboBase::DrawTags(CModel * model) {
 	PushMatrix();
 	if (this->tags[0] != -1) {
 		model->LoadMeshMatrix(0x12);
-		g_missionGeometry->DrawTagProgress(this->tags[0]);
+		g_missionGeometry->DrawTagMarker(this->tags[0]);
 	}
 	model->LoadMeshMatrix(0);
 	UINT * tag = &this->tags[1];
 	for (int n = 3; n > 0; n--, tag++) {
 		if (*tag != -1) {
-			g_missionGeometry->DrawTagProgress(*tag);
+			g_missionGeometry->DrawTagMarker(*tag);
 		}
 	}
 	PopMatrix();
@@ -528,4 +528,4 @@ int * g_roboRailMeshLists[6] = {
 float g_roboPaintNeeded[2] = { 2.0f, 1.5f };
 
 // Address: 0x0021A0DC
-int g_roboPoseSlots[4] = { 0, 3, 2, 1 };
+int g_roboPaintPasses[4] = { 0, 3, 2, 1 };

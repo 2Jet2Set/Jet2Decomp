@@ -2,7 +2,7 @@
 Declarations for CWindowedStream.cpp (MUSASHI, 0x00176D30-0x001772BF): the windowed stream of the
 sound library, vtable 0x001E3FB0 (13 slots). It wraps a stream of the file object kind (the
 0x158 byte object of the vtable 0x001E406C, made by the constructor of CAsyncFile, which has the slots of
-CBufferedFile) and shows a part of it: the window [start, end) in bytes. Reads, seeks and the
+CMFile2) and shows a part of it: the window [start, end) in bytes. Reads, seeks and the
 position are clipped to the window. The looping stream CLoopingStream (LoopingStream.hpp) wraps
 this class in turn.
 */
@@ -10,9 +10,9 @@ this class in turn.
 #ifndef CWINDOWEDSTREAM_HPP
 #define CWINDOWEDSTREAM_HPP
 
-#include "CBufferedFile.hpp"
+#include "CMFile2.hpp"
 
-extern const IID IID_CWindowedStream;     // the interface id of the windowed stream (the second class of the factory CStreamFactory)
+extern const IID IID_CWindowedStream;     // the interface id of the windowed stream (the second class of the factory CMFile2Factory)
 
 // The object that holds the stream a windowed stream wraps
 #include "CAsyncFile.hpp"

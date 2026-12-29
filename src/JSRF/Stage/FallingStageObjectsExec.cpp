@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Stage/FallingStageObjectsExec.cpp
 Object 0x000A8740-0x000AA17F: the CPlayer helpers
-CreateObjectSets and ReleaseObjectSets and the stage object class CFallingStageObjects.
+CreateCurves and ReleaseCurves and the stage object class CFallingStageObjects.
 
 Order. Exec0Default is defined behind the destructor and ahead of the helpers
 it calls, so it waits and comes out last, behind the scalar deleting
@@ -8,7 +8,7 @@ destructor (which waits for the destructor).
 */
 
 #include <string.h>
-#include "../Effect/CShards.hpp"
+#include "CShatteringStageObjects.hpp"
 #include "CStageRegions.hpp"
 #include "../Files/Files.hpp"
 #include "../../MUSASHI/MMath.hpp"
@@ -35,7 +35,7 @@ void CFallingStageObjects::DrawListEvent(unsigned phase) {
 // Address: 0x000A8740
 // Status: matching
 // Makes the three curves of the player (13, 11 and 11 points).
-void CPlayer::CreateObjectSets() {
+void CPlayer::CreateCurves() {
 	this->jumpCurveCount = 13;
 	MakeCubicCurve(g_jumpCurvePoints, 16, 13, &this->jumpCurve);
 	this->unusedBlendCurveCount = 11;
@@ -47,7 +47,7 @@ void CPlayer::CreateObjectSets() {
 // Address: 0x000A87A0
 // Status: matching
 // Releases the three curves until their reference counts reach zero.
-void CPlayer::ReleaseObjectSets() {
+void CPlayer::ReleaseCurves() {
 	while (this->jumpCurve->Release() != 0) {
 	}
 	while (this->unusedBlendCurve->Release() != 0) {
@@ -93,7 +93,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				self->objects[i].model = NULL;
 				self->objects[i].collider.parts = NULL;
 				self->objects[i].regionHandle = -1;
-				self->objects[i].regionValue = 0.0f;
+				self->objects[i].lightValue = 0.0f;
 				self->objects[i].regionVisible = 0;
 				self->objects[i].drawn = 1;
 				self->objects[i].inView = 1;
@@ -113,7 +113,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				self->objects[i].flags = 0;
 				self->objects[i].alpha = 0xFF;
 				self->objects[i].radius = 0.0f;
-				self->objects[i].model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 2, self->objects[i].data.modelKey);
+				self->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, self->objects[i].fileIndex, 2, self->objects[i].data.modelKey);
 				if (self->objects[i].model == NULL) {
 					self->SetDelete(self);
 					self->SetDeleteChild(self->m_lpChild);
@@ -144,7 +144,7 @@ CFallingStageObjects::~CFallingStageObjects() {
 				delete this->objects[i].collider.parts;
 			}
 			if (this->objects[i].data.collisionKey != -1) {
-				g_collisionManager.RemoveNode(this->objects[i].collisionObject);
+				g_collisionManager.RemoveObject(this->objects[i].collisionObject);
 			}
 		}
 		delete this->objects;
@@ -200,7 +200,7 @@ void CFallingStageObjects::Exec0Default() {
 			if (this->objects[i].data.collisionKey != -1) {
 				PushMatrix();
 				IdentityMatrix();
-				SetTranslateTransformedCoord(&this->objects[i].position.x);
+				TranslateCoord(&this->objects[i].position.x);
 				RotateCoord(this->objects[i].placement.angles, 0);
 				RotateCoord(this->objects[i].angles, 0);
 				ScaleCoord(this->objects[i].scale);
@@ -209,7 +209,7 @@ void CFallingStageObjects::Exec0Default() {
 				PopMatrix();
 			}
 			this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
-			this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].regionHandle);
+			this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
 			break;
 		case 1:
 			if (this->objects[i].regionVisible != 0 && this->objects[i].inView != 0) {
@@ -264,7 +264,7 @@ void CFallingStageObjects::Exec0Default() {
 						}
 					}
 				}
-				if (this->CheckAtRest(i) == 1) {
+				if (this->CheckLyingFlat(i) == 1) {
 					this->objects[i].flags |= 0x80000000;
 				}
 				this->objects[i].previous.x = this->objects[i].position.x;
@@ -286,7 +286,7 @@ void CFallingStageObjects::Exec0Default() {
 					if (this->objects[i].data.collisionKey != -1) {
 						PushMatrix();
 						IdentityMatrix();
-						SetTranslateTransformedCoord(&this->objects[i].position.x);
+						TranslateCoord(&this->objects[i].position.x);
 						RotateCoord(this->objects[i].placement.angles, 0);
 						RotateCoord(this->objects[i].angles, 0);
 						ScaleCoord(this->objects[i].scale);
@@ -301,7 +301,7 @@ void CFallingStageObjects::Exec0Default() {
 		case 5:
 			if (this->objects[i].flags & 0x20000000) {
 				this->objects[i].regionHandle = g_stageRegions.FindRegion(&this->objects[i].position, this->objects[i].regionHandle);
-				this->objects[i].regionValue = g_stageRegions.GetRegionValue(&this->objects[i].position, this->objects[i].regionHandle);
+				this->objects[i].lightValue = g_stageRegions.GetLightValue(&this->objects[i].position, this->objects[i].regionHandle);
 				this->objects[i].state = 3;
 			}
 			break;
@@ -445,12 +445,12 @@ void CFallingStageObjects::Exec1Default() {
 // ones with a fixed matrix.
 void CFallingStageObjects::DrawListDefault(unsigned phase) {
 	for (UINT i = 0; i < this->count; i++) {
-		if (this->objects[i].regionHandle != -1 && g_stageRegions.IsRegionMarked(this->objects[i].regionHandle) != 0) {
+		if (this->objects[i].regionHandle != -1 && g_stageRegions.IsVisible(this->objects[i].regionHandle) != 0) {
 			this->objects[i].regionVisible = 1;
 			switch (phase) {
 			case 3:
 				if (this->objects[i].state != 5 && this->objects[i].state != 10 && this->objects[i].visibility != 2 && this->objects[i].visibility != 3 && this->objects[i].model != NULL) {
-					this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
+					this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 					if (this->objects[i].visibility == 1) {
 						this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 					}
@@ -474,7 +474,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default: {
 					PushMatrix();
-					SetTranslateTransformedCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position.x);
 					RotateCoord(this->objects[i].placement.angles, 0);
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
@@ -502,7 +502,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 					break;
 				default: {
 					PushMatrix();
-					SetTranslateTransformedCoord(&this->objects[i].position.x);
+					TranslateCoord(&this->objects[i].position.x);
 					RotateCoord(this->objects[i].placement.angles, 0);
 					RotateCoord(this->objects[i].angles, 0);
 					ScaleCoord(this->objects[i].scale);
@@ -520,7 +520,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 						this->objects[i].inView = 1;
 					}
 					if (this->objects[i].inView == 1 && this->objects[i].model != NULL) {
-						this->objects[i].model->stage1AlphaOffset = this->objects[i].regionValue;
+						this->objects[i].model->stage1VOffset = this->objects[i].lightValue;
 						if (this->objects[i].visibility == 1) {
 							this->objects[i].model->alphaOverride = DepthFade(this->objects[i].depth);
 						}
@@ -545,7 +545,7 @@ void CFallingStageObjects::DrawListDefault(unsigned phase) {
 // Status: matching
 // Sets the stopped flag (bit 31) when one of the object's axes, turned by its
 // rotation, points straight up or down, and returns whether it did.
-BOOL CFallingStageObjects::CheckAtRest(UINT index) {
+BOOL CFallingStageObjects::CheckLyingFlat(UINT index) {
 	CollisionPlane up;
 	CollisionPlane axis;
 	up.point.x = this->objects[index].position.x;
@@ -597,7 +597,7 @@ BOOL CFallingStageObjects::CheckAtRest(UINT index) {
 // Status: matching
 // Sets or clears the bits of mask in the flags of an object: which is 1 for
 // the object's own flags, anything else for the flags of its data record.
-void CFallingStageObjects::SetFlags(UINT index, UINT which, UINT mask, BOOL set) {
+void CFallingStageObjects::SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set) {
 	if (set) {
 		switch (which) {
 		case 1:
@@ -622,7 +622,7 @@ void CFallingStageObjects::SetFlags(UINT index, UINT which, UINT mask, BOOL set)
 // Address: 0x000A97C0
 // Status: matching
 // Throws the object: sets its velocity from a direction.
-void CFallingStageObjects::Throw(UINT index, UINT unused, D3DVECTOR * direction) {
+void CFallingStageObjects::ThrowObject(UINT index, UINT unused, D3DVECTOR * direction) {
 	this->objects[index].velocity.x = direction->x * 0.8f;
 	this->objects[index].velocity.y = direction->y * 0.6f;
 	this->objects[index].velocity.z = direction->z * 0.8f;

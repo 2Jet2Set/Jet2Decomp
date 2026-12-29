@@ -2,7 +2,7 @@
 Object 0x000FF390-0x000FF8DF: three more methods of CMissionOverlay
 (class in MissionOverlay.hpp) as their own object: SetObjects, which makes
 and deletes the objects of the screen by kinds, and its two callers
-ClearObjectsIfReady and SetKinds.
+ClearObjectsIfReady and SetObjectFlags.
 
 */
 
@@ -16,9 +16,9 @@ ClearObjectsIfReady and SetKinds.
 // Status: matching
 // Makes (make not zero) or deletes the objects of the kinds given:
 // bit 31 and bit 30 the two of type Child1, 0x6600000 / 0x1100000 / 0x880000 one
-// of Child2, Child3 and Child4 (children[4]), bit 1 the sprite action CAnimatedSprite
+// of Child2, Child3 and Child4 (children[4]), bit 1 the sprite action CBallMarker
 // (children[3]), 0x20000000, 0x10000000 and 0x8000000 the three states of
-// SetMenuFlag and, when deleting, bit 0 ClearWindows. The second argument is not read.
+// SetPauseMenuFlag and, when deleting, bit 0 ClearWindows. The second argument is not read.
 // The original tests the id of the sprite action with GetGlobal when deleting
 // (where every other object is tested with GetAction); the bytes keep that.
 void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
@@ -32,21 +32,21 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			new CMissionClock(this, this->children[1], (eACTFLAG)0x100, 0, 3, 0, this->m_ActID, 0);
 		}
 		if (kinds & 0x6600000) {
-			this->SetPlayerGlobals();
+			this->SetVersusGlobals();
 			if (this->children[4] == eACTID_ACTSEQUENCE) {
 				this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 				new CPlayerBadges(this, this->children[4], (eACTFLAG)0x100, this->m_ActID);
 			}
 		}
 		if (kinds & 0x1100000) {
-			this->SetPlayerGlobals();
+			this->SetVersusGlobals();
 			if (this->children[4] == eACTID_ACTSEQUENCE) {
 				this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 				new CLapMarkers(this, this->children[4], (eACTFLAG)0x100, this->m_ActID);
 			}
 		}
 		if (kinds & 0x880000) {
-			this->SetPlayerGlobals();
+			this->SetVersusGlobals();
 			if (this->children[4] == eACTID_ACTSEQUENCE) {
 				this->children[4] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 				new CRaceMarkers(this, this->children[4], (eACTFLAG)0x100, this->m_ActID);
@@ -54,16 +54,16 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 		}
 		if ((kinds & 2) && this->children[3] == eACTID_ACTSEQUENCE) {
 			this->children[3] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CAnimatedSprite(g_lpActMan->GetAction(eACTID_MISSION), this->children[3], (eACTFLAG)4);
+			new CBallMarker(g_lpActMan->GetAction(eACTID_MISSION), this->children[3], (eACTFLAG)4);
 		}
 		if (kinds & 0x20000000) {
-			SetMenuFlag(0, 1);
+			SetPauseMenuFlag(0, 1);
 		}
 		if (kinds & 0x10000000) {
-			SetMenuFlag(2, 1);
+			SetPauseMenuFlag(2, 1);
 		}
 		if (kinds & 0x8000000) {
-			SetMenuFlag(3, 1);
+			SetPauseMenuFlag(3, 1);
 		}
 	} else {
 		if ((kinds & 0x80000000) && this->children[0] != eACTID_ACTSEQUENCE) {
@@ -107,13 +107,13 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			this->children[3] = eACTID_ACTSEQUENCE;
 		}
 		if (kinds & 0x20000000) {
-			SetMenuFlag(0, 0);
+			SetPauseMenuFlag(0, 0);
 		}
 		if (kinds & 0x10000000) {
-			SetMenuFlag(2, 0);
+			SetPauseMenuFlag(2, 0);
 		}
 		if (kinds & 0x8000000) {
-			SetMenuFlag(3, 0);
+			SetPauseMenuFlag(3, 0);
 		}
 		if (kinds & 1) {
 			ClearWindows();
@@ -138,7 +138,7 @@ void CMissionOverlay::ClearObjectsIfReady() {
 // Turns the given kinds on (on not zero) or off in flags and makes or
 // deletes the objects of those that SetObjects makes. Bit 18 tells
 // SetCancelAllowed which way.
-void CMissionOverlay::SetKinds(UINT kinds, int on) {
+void CMissionOverlay::SetObjectFlags(UINT kinds, int on) {
 	if (on != 0) {
 		this->flags |= kinds;
 		this->SetObjects(kinds & 0xF8000000, 0, 1);

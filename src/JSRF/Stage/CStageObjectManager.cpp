@@ -7,7 +7,7 @@ are generated with the vtables. DeleteCarGroupCars and AddCarToGroup reach a CCa
 action ID and follow the class's other methods.
 
 Order. Each class is written constructor, destructor, members. Both constructors
-call a member defined behind them (the inline ClearChildren and MakeObjectsOfKind),
+call a member defined behind them (the inline ClearCarGroups and MakeObjectsOfKind),
 so they wait, and each scalar deleting destructor, which follows its constructor,
 waits for the destructor: the destructors and the members come out first, then the
 two constructors, each with its scalar deleting destructor, and MakeSpawnAction,
@@ -21,7 +21,7 @@ which makes a CStageSpawnGroup.
 #include "CStageChildObject.hpp" // CStageChildObject
 #include "../Actor/CSwingDoors.hpp" // CSwingDoors
 #include "CStageParentObject.hpp" // CStageParentObject
-#include "../Effect/CClothStageObject.hpp" // CClothStageObject
+#include "CClothStageObject.hpp" // CClothStageObject
 
 // Address: 0x000BB1A0
 // Status: matching
@@ -29,7 +29,7 @@ which makes a CStageSpawnGroup.
 // generator; without skipCreatedCall it calls an empty function.
 CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BOOL skipCreatedCall)
 	: CActBase(lpParent, ActID, Flags) {
-	this->ClearChildren();
+	this->ClearCarGroups();
 	this->unused_0x94 = 0;
 	this->drawInEvents = 1;
 	g_stageObjectRng.seed(0x416C);
@@ -42,9 +42,9 @@ CStageObjectManager::CStageObjectManager(CActBase * lpParent, eACTID ActID, eACT
 }
 
 // Frees every slot; expanded in the constructor, its only user.
-inline void CStageObjectManager::ClearChildren() {
+inline void CStageObjectManager::ClearCarGroups() {
 	for (int i = 0; i < 20; i++) {
-		this->children[i] = (eACTID)0;
+		this->carGroups[i] = (eACTID)0;
 	}
 }
 
@@ -68,15 +68,15 @@ eACTID CStageObjectManager::SpawnFromRecord(StageObjectSpawn * record, UINT stag
 
 // Address: 0x000BAC60
 // Status: matching
-// Makes an CCarGroup (a set of cars on a track) for the id in the
+// Makes a CCarGroup (a set of cars on a track) for the id in the
 // first free one of the 20 slots; the spec it is given has the position
 // and the angles zero and the scale one.
 int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 	int result = 0;
 	for (int slot = 0; slot < 20; slot++) {
-		if (this->children[slot] == 0) {
+		if (this->carGroups[slot] == 0) {
 			result = g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECTSET_MIN, eACTID_STAGEOBJECTSET_MAX);
-			this->children[slot] = (eACTID)result;
+			this->carGroups[slot] = (eACTID)result;
 			CarGroupSpec spec;
 			spec.position.x = 0.0f;
 			spec.position.y = 0.0f;
@@ -100,8 +100,8 @@ int CStageObjectManager::AddCarSet(UINT id, int makeCars) {
 // Forgets the action in its slot.
 void CStageObjectManager::ForgetAction(eACTID ActID) {
 	for (int i = 0; i < 20; i++) {
-		if (this->children[i] == ActID) {
-			this->children[i] = (eACTID)0;
+		if (this->carGroups[i] == ActID) {
+			this->carGroups[i] = (eACTID)0;
 			return;
 		}
 	}
@@ -245,13 +245,13 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 			MakeUnusedObject(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
 		case 0x12:
-			new CPlayerMarker(this, id, (eACTFLAG)0x200100, &placements[i]);
+			new CWaterStageObject(this, id, (eACTFLAG)0x200100, &placements[i]);
 			break;
 		case 0x13:
 			AddSoundSource(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].scale[0], placements[i].scale[1]);
 			break;
 		case 0x14:
-			QueueVoiceLine(placements[i].id, (D3DVECTOR *)&placements[i]);
+			QueueStageSound(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
 		}
 	}

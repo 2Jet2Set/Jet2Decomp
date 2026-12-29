@@ -6,7 +6,7 @@
 // Status: matching
 // out = (red, green, blue) of the packed colour, each scaled by (alpha, 1 when it is 0, as a
 // signed byte) / 255 with the reciprocal estimate rcpss.
-__declspec(naked) void __fastcall unpack3Scaled(D3DVECTOR * out, DWORD packed) {
+__declspec(naked) void __fastcall UnpackColourRGBScaled(D3DVECTOR * out, DWORD packed) {
 	__asm {
 		mov eax, 0xFF
 		cvtsi2ss xmm4, eax
@@ -184,7 +184,7 @@ static inline void setTextureState(DWORD stage, DWORD type, DWORD value) {
 // Puts the device into its default state: depth test (params->depthEnabled enables it), no blending,
 // no fog, no lighting, stencil off (on and always passing when params->stencilBuffer is set), the
 // four texture stages with their default operations, and every transform reset through the
-// vtable. Returns what resetDiffuseVertexData returns when that is negative, else 0.
+// vtable. Returns what ResetShadowColour returns when that is negative, else 0.
 // The bump environment calls always name stage 1, not the stage of the loop.
 // The deferred states are set one by one through the header's setter, each with the flag of its
 // own, and the compiler makes of the flags what the original has: equal ones in a row once, the
@@ -311,7 +311,7 @@ HRESULT CMGameGL::SetDefaultState(MGLCLASS * params) {
 	}
 	this->setTransform(0, NULL);
 	this->setTransform(1, NULL);
-	HRESULT result = this->resetDiffuseVertexData(params);
+	HRESULT result = this->ResetShadowColour(params);
 	if (result < 0) {
 		return result;
 	}

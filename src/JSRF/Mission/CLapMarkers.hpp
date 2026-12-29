@@ -10,7 +10,7 @@ markers), and the progress is counted in laps of the whole race.
 #ifndef CLAPMARKERS_HPP
 #define CLAPMARKERS_HPP
 
-#include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_playerCharIds, g_charIconIds
+#include "CRaceMarkers.hpp"   // CMission, CPlayerInput, CPlayer, g_charPortraitIds, g_charIconIds
 
 // Limits x to min..max (fastcall, 0x0014CC60)
 int __fastcall clamp(int x, int min, int max);
@@ -20,13 +20,13 @@ int __fastcall clamp(int x, int min, int max);
 void FillPauseSummary(struct MissionStats * out);
 
 struct CLapMarkers : CActBase {
-	Progress * sprites[4];     // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
-	Progress *       icons[4];       // 0x54, FileGet(eFILETYPE_CHARICON, ...)
+	CModel * sprites[4];       // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
+	CModel *       icons[4];         // 0x54, FileGet(eFILETYPE_CHARICON, ...)
 	Motion * animations[4];  // 0x64, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the plate
 	void *           iconAnims[4];   // 0x74, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the icon
 	float            progress[4];    // 0x84, how far the player has got, 0 to 1
 	D3DCOLOR         colours[4];     // 0x94
-	Progress * frame;          // 0xA4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F)
+	CModel * frame;            // 0xA4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F)
 	DWORD            unused_0xA8;
 	float            position[3];    // 0xAC, (-32, 24, 1220)
 	UINT             laps;           // 0xB8, the laps of the race (3 when the mission has none)

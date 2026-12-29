@@ -3,13 +3,13 @@
    The class CMissionMap is in CMissionMap.hpp. */
 #ifndef MISSIONMAP_HPP
 #define MISSIONMAP_HPP
-#include "../Effect/EffectModel.hpp"
+#include "../Hud/CCaption.hpp"
 #include "../Menu/CChoiceBox.hpp"
 #include "../Stage/CSysTagManager.hpp"
 #include "../Menu/CharacterGridMenu.hpp"
 #include "../Hud/CSpriteChild.hpp"
 #include "RacePathManager.hpp"   // g_talkRegistry, TalkCharacterNode
-#include "../Hud/CFlagMarker.hpp"   // CurrentFlagPosition
+#include "../Hud/CDirectionArrow.hpp"   // CurrentFlagPosition
 #include "../Files/Language.hpp"
 
 // FillPauseSummary's block: the mission's pause options, from the 0x114 dword of its output

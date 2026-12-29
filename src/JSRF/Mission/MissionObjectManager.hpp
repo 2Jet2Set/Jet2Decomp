@@ -9,8 +9,8 @@ action ID, and the functions that make one from a record.
 #define MISSIONOBJECTMANAGER_HPP
 
 #include "../Stage/GraphSearch.hpp" // GraphSearch
-#include "../Player/PlayerSnapshot.hpp" // CPlayerSnapshot
-#include "../Effect/CPeopleList.hpp" // CPeopleList
+#include "../Player/CPeopleShared.hpp" // CPeopleShared
+#include "../Actor/CPeopleList.hpp" // CPeopleList
 #include "MissionPlayerState.hpp" // MissionPlayerState
 #include "CMissionGeometry.hpp" // CMissionGeometry
 #include "../Actor/CMissionObject.hpp" // CMissionObject, CMissionMember
@@ -30,7 +30,7 @@ struct MissionRecordData {
 // A record that SpawnMissionObject turns into a mission object
 struct MissionRecord {
 	UINT                    kind;      // 0x00
-	int                     testIndex;
+	int                     regionKind;
 	MissionRegion *         region;
 	int                     count;
 	MissionRecordData * data;      // 0x10
@@ -55,12 +55,12 @@ extern MissionSpawnFunc g_missionSpawnFuncs[eMISSIONKIND_NUM];
 extern GraphSearch *  g_graphSearch;
 extern MissionPlayerState *  g_missionPlayer;
 extern CMissionGeometry *  g_missionGeometry;
-extern CPlayerSnapshot *  g_playerSnapshot;
+extern CPeopleShared *  g_peopleShared;
 
 // Free functions on a mission object that is reached by its action ID (IsBeaten and its three siblings are members of CMissionObjectManager, below)
 
 struct CMissionObjectManager : CActBase {
-	int defeatedCount;  // 0x44, the objects taken out of the mission so far (AddToCount)
+	int defeatedCount;  // 0x44, the objects taken out of the mission so far (AddDefeated)
 	int totalCount;  // 0x48, the sum of the counts of the objects made
 	int unused_0x4C;  // 0x4C
 
@@ -76,7 +76,7 @@ struct CMissionObjectManager : CActBase {
 
 	void InitSingletons();
 	void GetCounts(int * outDefeated, int * outTotal);
-	void AddToCount(int amount);
+	void AddDefeated(int amount);
 	BOOL IsBeaten(eACTID ActID);       // these four ignore this: they are called on the 0x12B1 object but look the object they test up by ID
 	BOOL IsDefeated(eACTID ActID);
 	BOOL IsPainted(eACTID ActID);

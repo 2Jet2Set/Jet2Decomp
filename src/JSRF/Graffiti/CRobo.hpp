@@ -8,7 +8,7 @@ and a helper object, derived from CMissionComponent.
 #ifndef CROBO_HPP
 #define CROBO_HPP
 
-#include "../Actor/CPathEnemy.hpp" // EnemyModel, ColliderResult, AddManagerPoint
+#include "../Actor/CSquadEnemy.hpp" // EnemyModel, ColliderResult, AddMapObject
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent, CMissionObject
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord, g_missionPlayer, g_missionGeometry
 #include "../Stage/CSysTagManager.hpp" // CEffectManager
@@ -26,7 +26,7 @@ struct CRoboBase {
 	DWORD roboKind;
 	UINT  rails[5];
 	int   sounds[8];       // 0x18, two groups of four sound handles
-	int   handle;          // 0x38, a sound handle
+	int   chargeSound;     // 0x38, the sound of the charge
 	UINT  tags[4];         // 0x3C, the ids of the tags that RegisterTags registers
 	float tagFraction[4];
 	float tagOffset[4];
@@ -34,19 +34,19 @@ struct CRoboBase {
 	CRoboBase(DWORD kind);                 // 0x000EB830
 	void MakeRails();
 	void FreeRails();
-	void PlaceRails(Progress * model);
+	void PlaceRails(CModel * model);
 	void RegisterTags(UINT actId);
 	void RemoveTags();
-	void RefreshTags(Progress * model);
+	void RefreshTags(CModel * model);
 	UINT CountPaintedTags(UINT * flags);
-	void SetPosePaint(Progress * model);
-	void DrawTags(Progress * model);
+	void SetModelPaint(CModel * model);
+	void DrawTags(CModel * model);
 };
 
 // The file FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0) returns: the models at 0x00,
 // the table of the animations at 0x18 and the collisions at 0x20
 struct RoboFile {
-	Progress * *  models;       // 0x00
+	CModel * *  models;         // 0x00
 	BYTE          pad_0x04[0x14];
 	Motion * * animations;  // 0x18
 	BYTE          pad_0x1C[4];
@@ -76,17 +76,17 @@ struct CRobo : CMissionComponent, RoboFields, CRoboBase {
 	UINT                count;       // 0xA4
 	UINT                round;       // 0xA8
 	UINT                index;       // 0xAC
-	D3DVECTOR4          position4;   // 0xB0, the model's place in view space
+	D3DVECTOR4          viewSphere;  // 0xB0, the model's place in view space
 	BYTE                pad_0xC0[4];
 	int                 ringTimer;    // 0xC4
 	UINT                ringsDropped;    // 0xC8
-	int                 effects[5];  // 0xCC
+	int                 chargeEffects[5]; // 0xCC
 	int                 footEffects[4]; // 0xE0
 	int                 footUp[4]; // 0xF0
 	int                 topEffect;   // 0x100
-	int                 placeEffects[3]; // 0x104
-	Progress * *        models;      // 0x110
-	Progress *          model;       // 0x114
+	int                 wreckEffects[3]; // 0x104
+	CModel * *        models;        // 0x110
+	CModel *          model;         // 0x114
 	Motion * *    animations;  // 0x118
 	Motion *             motion;   // 0x11C
 	Motion *      blendMotion;   // 0x120
@@ -120,7 +120,7 @@ struct CRobo : CMissionComponent, RoboFields, CRoboBase {
 	void TurnToPoint();
 	void StartCharge();
 	void Charge();
-	void Stomp();
+	void DropFirstRing();
 	void DropRings();
 	void StartWalk();
 	void BecomeWreck();
@@ -140,7 +140,7 @@ struct CRobo : CMissionComponent, RoboFields, CRoboBase {
 	void BlendToAttack();
 	void PlayAttack();
 	void BlendToWalk();
-	void PlayStomp();
+	void PlayRingDrop();
 	void PoseWreck();
 	void Nop0Arg();
 };

@@ -7,17 +7,17 @@ files, type 10), faded in, pulsed and faded out by a state machine.
 #ifndef CITEMPICTURE_HPP
 #define CITEMPICTURE_HPP
 
-#include "../Hud/PopupSprite.hpp"   // CMissionWindow, and the models (Progress)
+#include "../Hud/CTargetMarker.hpp"   // CMissionWindow, and the models (CModel)
 
 extern float g_textRowPositions[45][2];
 
 struct CItemPicture : CActBase {
-	Progress *  models[12];  // 0x44, FileGet(10, 0, 1, n): the models 0x41, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x3D, 0x3B (0x64), 0x46 (0x68), 0x47 (0x6C), 0x45 (0x70)
+	CModel *  models[12];    // 0x44, FileGet(10, 0, 1, n): the models 0x41, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x3D, 0x45 (0x64), 0x46 (0x68), 0x3B (0x6C), 0x47 (0x70)
 	int         current;     // 0x74, CMissionWindow::GetPlayerWord(12): the entry that is shown (-1 for none)
 	int         previous;    // 0x78, the entry of the last step
 	int         shown;       // 0x7C, the model that is drawn
-	int         fading;      // 0x80, the model that fades (-1 for none)
-	int         player;      // 0x84, CMissionWindow::PlayerCursor (the cursor of the player, 0-3)
+	int         rouletteItem; // 0x80, the model the roulette is on (-1 while it is stopped)
+	int         player;      // 0x84, the owner's viewport (CMissionWindow::GetViewportIndex)
 	DWORD       unused_0x88;
 	UINT        state;       // 0x8C, 2 and 3 fade in, 4 and 5 pulse, 6 and 7 fade out, 8 plays the models in turn
 	UINT        counter;     // 0x90
@@ -40,8 +40,8 @@ struct CItemPicture : CActBase {
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 
-	void StartPictureFade(int direction);
-	BOOL IsFadeIdle();
+	void SetRoulette(int stop);
+	BOOL IsRouletteIdle();
 	void FollowHeldItem();
 };
 

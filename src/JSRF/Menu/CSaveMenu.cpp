@@ -48,7 +48,7 @@ void CSaveMenu::Exec0Default() {
 		this->counter++;
 		break;
 	case 5:
-		if (!DecodeKey(this->menus[1].cursor)) {
+		if (!LoadSlot(this->menus[1].cursor)) {
 			ShowMessage(ioMessages[g_Language.Get()][8], 0x78, 0x28000000, -1);
 			g_lpActMan->SetGlobal((eGLOBAL)0x1B1, 1);
 			for (int i = 0; i < 4; i++) {
@@ -216,7 +216,7 @@ void CSaveMenu::CancelMenu() {
 	playSound(eSFXFILE_SYS, 2, NULL);
 }
 
-// Reads enabled into a register before it is tested, as the first search of MoveCursorPrev and MoveCursorRight does
+// Reads enabled into a register before it is tested, as the first search of MoveCursorUp and MoveCursorRight does
 // (`mov ebp, [esi+eax+8]; test ebp, ebp`). The volatile read in an inline is a stand-in: a plain cast leaves the compare in
 // memory and a plain inline is optimized away, and either way the start cursor and the found item swap registers.
 static inline BOOL itemEnabled(SaveMenuItem & item) { return *(volatile BOOL *)&item.enabled; }
@@ -227,7 +227,7 @@ static inline BOOL itemEnabled(SaveMenuItem & item) { return *(volatile BOOL *)&
 // Moves the cursor along link[2] (menu 0) or to the previous enabled slot
 // (menu 1). In menu 0, when no other enabled item lies that way, the
 // search continues along link[1] from the neighbour.
-void CSaveMenu::MoveCursorPrev() {
+void CSaveMenu::MoveCursorUp() {
 	switch (this->current) {
 	case 1: {
 		SaveMenuList * menus = this->menus;
@@ -279,7 +279,7 @@ void CSaveMenu::MoveCursorPrev() {
 // Status: matching
 // No separate variable for the first neighbour: items[start].link[...] is
 // written at each use and VC7 shares the loads as the original does.
-void CSaveMenu::MoveCursorNext() {
+void CSaveMenu::MoveCursorDown() {
 	switch (this->current) {
 	case 1: {
 		SaveMenuList * menus = this->menus;
@@ -329,7 +329,7 @@ void CSaveMenu::MoveCursorNext() {
 
 // Address: 0x000687D0
 // Status: matching
-// As MoveCursorNext: items[start].link[...] written at each use.
+// As MoveCursorDown: items[start].link[...] written at each use.
 void CSaveMenu::MoveCursorLeft() {
 	switch (this->current) {
 	case 2:
@@ -465,12 +465,12 @@ void CSaveMenu::InputLoad() {
 	}
 
 	if (anyPressed(0x1000)) {
-		MoveCursorPrev();
+		MoveCursorUp();
 		return;
 	}
 	if (anyHeld(0x1000)) {
 		if (++this->repeat[0].count > this->repeat[0].delay) {
-			MoveCursorPrev();
+			MoveCursorUp();
 			this->repeat[0].count = 0;
 			if (--this->repeat[0].delay < 10) {
 				this->repeat[0].delay = 10;
@@ -484,11 +484,11 @@ void CSaveMenu::InputLoad() {
 	if (ANY_STICK(lStickY, <= -0.5f)) {
 		if (this->repeat[4].count == -1) {
 			this->repeat[4].count = 0;
-			MoveCursorPrev();
+			MoveCursorUp();
 			return;
 		}
 		if (++this->repeat[4].count > this->repeat[4].delay) {
-			MoveCursorPrev();
+			MoveCursorUp();
 			this->repeat[4].count = 0;
 			if (--this->repeat[4].delay < 10) {
 				this->repeat[4].delay = 10;
@@ -501,12 +501,12 @@ void CSaveMenu::InputLoad() {
 	}
 
 	if (anyPressed(0x2000)) {
-		MoveCursorNext();
+		MoveCursorDown();
 		return;
 	}
 	if (anyHeld(0x2000)) {
 		if (++this->repeat[1].count > this->repeat[1].delay) {
-			MoveCursorNext();
+			MoveCursorDown();
 			this->repeat[1].count = 0;
 			if (--this->repeat[1].delay < 10) {
 				this->repeat[1].delay = 10;
@@ -520,11 +520,11 @@ void CSaveMenu::InputLoad() {
 	if (ANY_STICK(lStickY, >= 0.5f)) {
 		if (this->repeat[5].count == -1) {
 			this->repeat[5].count = 0;
-			MoveCursorNext();
+			MoveCursorDown();
 			return;
 		}
 		if (++this->repeat[5].count > this->repeat[5].delay) {
-			MoveCursorNext();
+			MoveCursorDown();
 			this->repeat[5].count = 0;
 			if (--this->repeat[5].delay < 10) {
 				this->repeat[5].delay = 10;
@@ -634,12 +634,12 @@ void CSaveMenu::InputSave() {
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & 0x1000) {
-		MoveCursorPrev();
+		MoveCursorUp();
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & 0x1000) {
 		if (++this->repeat[0].count > this->repeat[0].delay) {
-			MoveCursorPrev();
+			MoveCursorUp();
 			this->repeat[0].count = 0;
 			if (--this->repeat[0].delay < 10) {
 				this->repeat[0].delay = 10;
@@ -653,11 +653,11 @@ void CSaveMenu::InputSave() {
 	if (g_activeControllerInput.lStickY <= -0.5f) {
 		if (this->repeat[4].count == -1) {
 			this->repeat[4].count = 0;
-			MoveCursorPrev();
+			MoveCursorUp();
 			return;
 		}
 		if (++this->repeat[4].count > this->repeat[4].delay) {
-			MoveCursorPrev();
+			MoveCursorUp();
 			this->repeat[4].count = 0;
 			if (--this->repeat[4].delay < 10) {
 				this->repeat[4].delay = 10;
@@ -670,12 +670,12 @@ void CSaveMenu::InputSave() {
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & 0x2000) {
-		MoveCursorNext();
+		MoveCursorDown();
 		return;
 	}
 	if (g_activeControllerInput.heldButtonMask & 0x2000) {
 		if (++this->repeat[1].count > this->repeat[1].delay) {
-			MoveCursorNext();
+			MoveCursorDown();
 			this->repeat[1].count = 0;
 			if (--this->repeat[1].delay < 10) {
 				this->repeat[1].delay = 10;
@@ -689,11 +689,11 @@ void CSaveMenu::InputSave() {
 	if (g_activeControllerInput.lStickY >= 0.5f) {
 		if (this->repeat[5].count == -1) {
 			this->repeat[5].count = 0;
-			MoveCursorNext();
+			MoveCursorDown();
 			return;
 		}
 		if (++this->repeat[5].count > this->repeat[5].delay) {
-			MoveCursorNext();
+			MoveCursorDown();
 			this->repeat[5].count = 0;
 			if (--this->repeat[5].delay < 10) {
 				this->repeat[5].delay = 10;

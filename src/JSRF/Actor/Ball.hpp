@@ -9,7 +9,7 @@ object 0x000850C0-0x000862A5 (see the .cpp for the object edges).
 
 #include "../Event/Action.hpp"
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Effect/CLensFlare.hpp" // Progress, CollisionQuery
+#include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include <xtl.h>
 
 // Movement parameters of CBall, selected by state (the default is

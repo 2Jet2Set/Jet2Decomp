@@ -9,7 +9,7 @@
 EXTERNDEF ??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z:NEAR
 EXTERNDEF ??0logic_error@std@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@1@@Z:NEAR
 EXTERNDEF ??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ:NEAR
-EXTERNDEF ?Clear@@YAXIW4eCLEARTYPE@@@Z:NEAR
+EXTERNDEF ?ShowWindowClearScreen@@YAXIW4eCLEARTYPE@@@Z:NEAR
 EXTERNDEF ?DrawListDefault@CActBase@@UAEXI@Z:NEAR
 EXTERNDEF ?Exec0Default@CActBase@@UAEXXZ:NEAR
 EXTERNDEF ?PlayMenuSound@CCharacterGrid@@QAEXI@Z:NEAR
@@ -20,14 +20,14 @@ EXTERNDEF ?AddCarToGroup@CStageObjectManager@@QAEHW4eACTID@@IIMM@Z:NEAR
 EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
-EXTERNDEF ?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z:NEAR
+EXTERNDEF ?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z:NEAR
 EXTERNDEF ?_CallMemberFunction0@@YGXPAX0@Z:NEAR
 EXTERNDEF ?methodReturn0@CPlayer@@QAEHXZ:NEAR
-EXTERNDEF ?methodReturnTrue@FileManager@@QAEHI@Z:NEAR
-EXTERNDEF ?resetDiffuseVertexData@CMGameGL@@QAGJXZ:NEAR
-EXTERNDEF ?return0@CMGameGL@@UAGJXZ:NEAR
-EXTERNDEF ?MakeEntry@CMeshList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z:NEAR
-EXTERNDEF ?DrawShadowVolume@CMeshList@@UAGXPAUMeshEntry@@M@Z:NEAR
+EXTERNDEF ?initEmptyFile@FileManager@@QAEHI@Z:NEAR
+EXTERNDEF ?ResetShadowColour@CMGameGL@@QAGJXZ:NEAR
+EXTERNDEF ?BeginScene@CMGameGL@@UAGJXZ:NEAR
+EXTERNDEF ?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z:NEAR
+EXTERNDEF ?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z:NEAR
 EXTERNDEF ?SetMemberLine@CSysPortalManager@@QAEXPAUPortalMember@@PAU_D3DVECTOR@@1@Z:NEAR
 EXTERNDEF ?SetMemberPosition@CSysBoxRegionManager@@QAEXPAXPAU_D3DVECTOR@@@Z:NEAR
 EXTERNDEF ?SetMemberSegment@CSysPlaneRegionManager@@QAEXPAXPAU_D3DVECTOR@@1@Z:NEAR
@@ -40,7 +40,7 @@ ALIAS <??0logic_error@std@@QAE@ABUstring@1@@Z> = <??0logic_error@std@@QAE@ABV?$b
 ALIAS <??1string@std@@QAE@XZ> = <??1?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@XZ>
 ALIAS <??1BatchDrawRecord@@QAE@XZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ; Layout: stand-in (one function declared with two signatures)
-ALIAS <?Clear@@YAXII@Z> = <?Clear@@YAXIW4eCLEARTYPE@@@Z>
+ALIAS <?ShowWindowClearScreen@@YAXII@Z> = <?ShowWindowClearScreen@@YAXIW4eCLEARTYPE@@@Z>
 ALIAS <?Nop0Arg@CGraffitiMenu@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?PlayMenuSound@CGraffitiMenu@@QAEXI@Z> = <?PlayMenuSound@CCharacterGrid@@QAEXI@Z>
 ALIAS <?PlayMenuSound@CVersusModeSelect@@QAEXI@Z> = <?PlayMenuSound@CCharacterGrid@@QAEXI@Z>
@@ -65,35 +65,35 @@ ALIAS <?DrawDebugExtras@@YAXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?ClearDefaultViewport@CMGameGL@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?StageObjectManagerCreated@@YAXPAUCStageObjectManager@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
 ALIAS <?MakeUnusedObject@@YAXIPAU_D3DVECTOR@@@Z> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?PostAnimation@CPathEnemy@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
-ALIAS <?InitDrawPart2@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
-ALIAS <?InitDrawPart4@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
-ALIAS <?InitDrawPart5@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
-ALIAS <?InitDrawPart6@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
-ALIAS <?InitDrawPart7@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
-ALIAS <?InitDrawPart8@@YGJPAUCDrawFactory@@@Z> = <?return0@CMGameGL@@UAGJXZ>
+ALIAS <?PostAnimation@CSquadEnemy@@QAEXXZ> = <?Exec0Default@CActBase@@UAEXXZ>
+ALIAS <?InitDrawPart2@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
+ALIAS <?InitDrawPart4@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
+ALIAS <?InitDrawPart5@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
+ALIAS <?InitDrawPart6@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
+ALIAS <?InitDrawPart7@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
+ALIAS <?InitDrawPart8@@YGJPAUCDrawFactory@@@Z> = <?BeginScene@CMGameGL@@UAGJXZ>
 ALIAS <?ReleaseDrawPart2@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart4@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart5@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart6@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart7@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart8@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
-ALIAS <?Nop3Arg@CXboxSaveManager@@QAEXHHPAD@Z> = <?DrawShadowVolume@CMeshList@@UAGXPAUMeshEntry@@M@Z>
-ALIAS <?QueryInterface@CInputClassFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CSoundFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CStreamSoundFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMemoryStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CThreadFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CManagerFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@CMeshList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
+ALIAS <?Nop3Arg@CXboxSaveManager@@QAEXHHPAD@Z> = <?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z>
+ALIAS <?QueryInterface@CDirectInput8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMGameSound8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMRIFFFileFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMemStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMFile2Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMThreadFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMGameInput8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
 ; Layout: stand-in (stdcall names of three and four arguments on the body of two; one body cannot return for all three)
 ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?_CallMemberFunction0@@YGXPAX00H@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
-ALIAS <?MustStayDown@CPathEnemy@@QAEHXZ> = <?methodReturn0@CPlayer@@QAEHXZ>
-ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?methodReturnTrue@FileManager@@QAEHI@Z>
+ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?methodReturn0@CPlayer@@QAEHXZ>
+ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?initEmptyFile@FileManager@@QAEHI@Z>
 ; Layout: stand-in (one function declared with two signatures)
-ALIAS <?resetDiffuseVertexData@CMGameGL@@QAEJPAUMGLCLASS@@@Z> = <?resetDiffuseVertexData@CMGameGL@@QAGJXZ>
+ALIAS <?ResetShadowColour@CMGameGL@@QAEJPAUMGLCLASS@@@Z> = <?ResetShadowColour@CMGameGL@@QAGJXZ>
 ALIAS <_NoOp> = <?Exec0Default@CActBase@@UAEXXZ>
 ; Layout: stand-in (three function names made aliases of import slots, which hold an address and no code)
 ALIAS <_RtlEnterCriticalSection> = <__imp__RtlEnterCriticalSection@4>

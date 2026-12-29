@@ -28,7 +28,7 @@ struct CTalkRegistry {
 	TalkCharacterNode * GetCharacters();   // the body is CCarriedBall::IsActive's, folded with it
 	CTalkRegistry() : count(1), characters(NULL), charactersTail(&characters), triggers(NULL), triggersTail(NULL) { }
 	~CTalkRegistry() { }
-	void calledDuringExec();
+	void TestTriggers();
 };
 extern CTalkRegistry g_talkRegistry;
 

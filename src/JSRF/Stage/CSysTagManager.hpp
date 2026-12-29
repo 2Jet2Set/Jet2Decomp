@@ -12,7 +12,7 @@ others by offset.
 
 #include "../Event/Action.hpp"
 
-// A point looked up against the tags by CSysTagManager::calledDuringExec
+// A point looked up against the tags by CSysTagManager::RunQueries
 // (0x1C bytes); queued with AddTagQuery
 struct TagQuery {
 	D3DVECTOR      position; // 0x00
@@ -23,7 +23,7 @@ struct TagQuery {
 };
 
 #include "../Files/SaveData.hpp"
-#include "../Player/CPlayer.hpp" // Progress
+#include "../Player/CPlayer.hpp" // CModel
 #include <xtl.h>
 #include "CSysBoxRegionManager.hpp"
 #include "CSysChallengeRegionManager.hpp"
@@ -153,7 +153,7 @@ struct CSysTagManager {
 	BOOL allTagsFinished(BOOL delayed);
 	void updateSaveDataTagState();
 	void ClearQueries();
-	void calledDuringExec();
+	void RunQueries();
 	void TransformTag(CSysTagManagerChild * tag);
 	UINT AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team);
 	void RemoveTag(UINT id);
@@ -176,10 +176,10 @@ struct TagMssnDat1 {
 struct BatchDrawRecord;
 
 // The action with ID 0xEB (vtable 0x001CD9E0, 0xB0 bytes, CStageObjectManager): the manager
-// that makes the stage objects of the mission. Its 20 slots hold the actions it made.
+// that makes the stage objects of the mission. Its 20 slots hold the car groups it made.
 struct StageObjectSpawn;
 struct CStageObjectManager : CActBase {
-	eACTID children[20];  // 0x44, 0 for a free slot
+	eACTID carGroups[20];  // 0x44, 0 for a free slot
 	DWORD  unused_0x94;
 	DWORD  unused_0x98;
 	DWORD  unused_0x9C;
@@ -196,11 +196,11 @@ struct CStageObjectManager : CActBase {
 	void   DeleteCarGroupCars(eACTID ActID);
 	// Makes a car for the CCarGroup with this action ID (CCarGroup::AddCar); 0 without one
 	int    AddCarToGroup(eACTID ActID, UINT flags, UINT id, float startDistance, float speed);
-	// Makes an CCarGroup (CStageObjectManager) in the first free slot; returns its action ID or 0
+	// Makes a CCarGroup (CStageObjectManager) in the first free slot; returns its action ID or 0
 	int    AddCarSet(UINT id, int makeCars);
 	// Makes one object per spawn record (CStageObjectManager); this is the parent of the objects
 	eACTID MakeSpawnAction(StageObjectSpawn * spawns, UINT count);
-	void   ClearChildren();   // inline (CStageObjectManager)
+	void   ClearCarGroups();  // inline (CStageObjectManager)
 };
 
 // Per-camera state of a Tag (0x3C bytes): the fade and distance of the tag for
@@ -226,7 +226,7 @@ struct Tag : CActBase {
 	UINT              managerTagId; // id in CSysTagManager (AddTag)
 	UINT              tagIndex;     // 0x5C
 	UINT              mode;     // mode 0..2, set by SetMode
-	Progress *  miscFiles[6];  // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
+	CModel *  miscFiles[6];    // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
 	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
 	float             miscFile7Frame;// animation frame of miscFile7
 	BatchTexture      texture;      // 0x84, the draw record's texture; key: FileGet(eFILETYPE_MISC, 0, 0, 0x101, 0x100 or 1)

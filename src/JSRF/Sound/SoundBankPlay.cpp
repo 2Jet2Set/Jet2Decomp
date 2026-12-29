@@ -27,7 +27,7 @@ BOOL SetSoundPosition3D(int handle, D3DVECTOR * position) {
 	if (sndMgr == NULL) {
 		return FALSE;
 	}
-	return sndMgr->StartPosition3D(handle, position);
+	return sndMgr->PlaceSound(handle, position);
 }
 
 // Address: 0x00118C00
@@ -68,7 +68,7 @@ UINT CTrtSoundXbox::AddWavInfo(UINT id, void * fileBuf) {
 		new WavInfo(id, fileBuf, 0);
 	}
 	this->wavInfoArrs[this->wavInfoArrCount] = new WavInfo(id, fileBuf, 1);
-	this->DescribeBank(this->wavInfoArrCount);
+	this->CreateBankSounds(this->wavInfoArrCount);
 	this->wavInfoArrCount++;
 	return 1;
 }
@@ -85,12 +85,12 @@ UINT AddWavInfo(UINT id, void * fileBuf) {
 
 // Address: 0x00118CB0
 // Status: matching
-// Releases every voice object and every bank.
+// Releases every bank's manager and record.
 CTrtSoundXbox::~CTrtSoundXbox() {
 	for (UINT i = 0; i < 400; i++) {
-		if (this->voices[i] != NULL) {
-			this->voices[i]->Release();
-			this->voices[i] = NULL;
+		if (this->managers[i] != NULL) {
+			this->managers[i]->Release();
+			this->managers[i] = NULL;
 			g_soundSystem->RemoveManager(i);
 		}
 	}
@@ -104,14 +104,14 @@ CTrtSoundXbox::~CTrtSoundXbox() {
 // Address: 0x00118D70
 // Status: matching
 // Quality: stand-in (the entries through a local in the first loop only, a block around the listener and one shared copy counter, for registers and stack slots)
-// Describes the sounds of the bank `bank` to the sound device: one 0x38-byte description per
+// Makes the sounds of the bank `bank` on the sound device from a list: one 0x38-byte description per
 // sound (and per copy of it) after a list head that names the format, then the reverb and
 // listener settings of the bank, then the 3D distances of each sound that is positioned.
 // The entry tests are `entries[j]` (VC7 makes the 0x14 stride its own induction variable);
 // the first loop reads the array through a local, which gives the original's base register.
 // The listener and the 3D buffer share one stack block, so the reverb and listener are in a
 // block of their own; one `copy` counter serves both copy loops (stack slot order).
-void CTrtSoundXbox::DescribeBank(int bank) {
+void CTrtSoundXbox::CreateBankSounds(int bank) {
 	DWORD global = g_lpActMan->GetGlobal((eGLOBAL)0x1B8);
 	WavInfo * wav = this->wavInfoArrs[bank];
 	UINT total = wav->count * wav->copies;
@@ -184,7 +184,7 @@ void CTrtSoundXbox::DescribeBank(int bank) {
 		UINT count;
 		SoundCreationEntry * descs;
 	} list = { 0xC, total + 1, descs };
-	g_soundSystem->CreateManager(wav->id, &list, (CSoundManager * *)&this->voices[wav->id]);
+	g_soundSystem->CreateManager(wav->id, &list, (CSoundManager * *)&this->managers[wav->id]);
 	SoundParameters settings;
 	memset(&settings, 0, sizeof(settings));
 	{
@@ -242,10 +242,10 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 	g_soundSystem->SetSoundVolumeRange(id, sound, -10000, volume);
 	if (id < 100) {
 		if ((g_bankRecordTables[id][index].flags & 0x10000) == 0) {
-			this->StartPosition3D(id << 16 | index, position);
+			this->PlaceSound(id << 16 | index, position);
 		}
 	} else {
-		this->StartPosition3D(id << 16 | index, position);
+		this->PlaceSound(id << 16 | index, position);
 	}
 	DWORD status;
 	g_soundSystem->GetSoundState(id, sound, &status);
@@ -266,7 +266,7 @@ UINT CTrtSoundXbox::StartSoundCopy(UINT id, UINT index, int copy, D3DVECTOR * po
 // else the handle of the copy that was started. The sounds 3 and 4 of the bank 10 use one
 // of the alternative sounds of g_bank10AltSoundIds that is free, by the number of players.
 int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
-	CActBase * demoInitializer = g_lpActMan->GetAction(eACTID_DEMOINITIALIZER);
+	CActBase * playDemo = g_lpActMan->GetAction(eACTID_PLAYDEMO);
 	CActBase * charSelect = g_lpActMan->GetAction(eACTID_CHARACTERSELECT);
 	DWORD status;
 	int i = this->FindWavInfo(bank);
@@ -277,7 +277,7 @@ int CTrtSoundXbox::PlaySound(UINT bank, UINT soundID, D3DVECTOR * position) {
 	if (wav->copies * wav->count <= soundID) {
 		return 0;
 	}
-	if ((demoInitializer != NULL || this->menuOpen != 0) && (wav->entries[soundID].flags & 1) != 0) {
+	if ((playDemo != NULL || this->menuOpen != 0) && (wav->entries[soundID].flags & 1) != 0) {
 		return -1;
 	}
 	if (charSelect != NULL && (wav->entries[soundID].flags & 2) != 0) {

@@ -10,19 +10,19 @@ A separate object: functions of CHeli call forward into it, and a function never
 // Address: 0x000E19A0
 // Status: matching
 // Plays the animation of the model: the point's animation (or the rest) blended
-// in, the throw layered over it and the head turned by the angle at 0x98.
+// in, the shot layered over it and the gun turned by the angle at 0x98.
 void CHeli::PlayAnimation() {
 	if (!(this->owner->flags & 0x100)) {
 		float * frame = &this->restFrame;
 		if (this->pointAnimation == NULL) {
 			PoseTreeAtTime(this->models[0]->meshes, this->blend, 0, this->animations->rest, *frame);
 		} else {
-			PoseTree(this->models[0]->meshes, this->blend, 0, this->pointAnimation, this->animationFrame, this->animations->rest, *frame);
+			PoseTreeOverlaid(this->models[0]->meshes, this->blend, 0, this->pointAnimation, this->animationFrame, this->animations->rest, *frame);
 		}
-		addModOrClamp(this->animations->rest, frame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations->rest, frame, 0.5f, FALSE);
 		if (this->owner->flags & 0x2000000) {
-			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->fireAnim, this->fireFrame);
-			addModOrClamp(this->animations->fireAnim, &this->fireFrame, 0.5f, FALSE);
+			PoseTreeOverlaid(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->fireAnim, this->fireFrame);
+			AdvanceMotionFrame(this->animations->fireAnim, &this->fireFrame, 0.5f, FALSE);
 		}
 		int hold = this->gunPitch;
 		if (hold > 0) {
@@ -30,7 +30,7 @@ void CHeli::PlayAnimation() {
 			if (weight > 1.0f) {
 				weight = 1.0f;
 			}
-			PoseTree(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->gunPitchAnim, weight);
+			PoseTreeOverlaid(this->models[0]->meshes, this->blend, 0, this->blend, 0, this->animations->gunPitchAnim, weight);
 		}
 	}
 }

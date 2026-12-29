@@ -48,20 +48,20 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->previous = selected;
 	switch (this->page) {
 	case 0:
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
-		this->preview = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
 		break;
 	case 1:
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
-		this->preview = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x19);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x19);
 		break;
 	case 2:
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 12);
-		this->preview = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x17);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 12);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x17);
 		break;
 	case 3:
-		this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 11);
-		this->preview = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x13);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 11);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x13);
 		break;
 	}
 	if (this->pageTitle != NULL) {
@@ -72,12 +72,12 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 		this->preview->flags &= ~1;
 		this->preview->flags |= 1;
 	}
-	this->cellMarker = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 13);
+	this->cellMarker = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 13);
 	if (this->cellMarker != NULL) {
 		this->cellMarker->flags &= ~1;
 		this->cellMarker->flags &= ~8;
 	}
-	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x42);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x42);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
@@ -92,9 +92,9 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	}
 	if (g_SaveData.GetReturnChapterNo() == 9 && this->IsStageComplete()) {
 		int stage = menu->ItemId(this->page + 8, this->cell);
-		if (!g_SaveData.IsCharacterUnlocked(someCharIdArray[g_iStageToCharIdArrayIndex[stage]])) {
-			g_SaveData.UnlockCharacter(someCharIdArray[g_iStageToCharIdArrayIndex[stage]]);
-			showCharacterJoinMessage(someCharIdArray[g_iStageToCharIdArrayIndex[stage]], g_activeController);
+		if (!g_SaveData.IsCharacterUnlocked(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]])) {
+			g_SaveData.UnlockCharacter(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]]);
+			showCharacterJoinMessage(g_portraitCharIds[g_iStageToCharIdArrayIndex[stage]], g_activeController);
 			menu->SetState(5);
 			switch (g_iStageToCharIdArrayIndex[stage]) {
 			case ePLAYERCHARID_POISONJAM:
@@ -190,7 +190,7 @@ void CStageScores::DrawListDefault(unsigned phase) {
 	case 8: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -205,16 +205,16 @@ void CStageScores::DrawListDefault(unsigned phase) {
 			this->background->Draw(this->backgroundAnim, this->frame);
 		}
 		PushMatrix();
-		SetTranslateTransformedCoord(&g_stageCellPositions[this->cell].x);
+		TranslateCoord(&g_stageCellPositions[this->cell].x);
 		if (this->cellMarker != NULL) {
 			this->cellMarker->Draw(NULL, 0.0f);
 		}
 		PopMatrix();
 		PushMatrix();
 		if (this->preview != NULL) {
-			TranslateTransformed(&this->preview->meshes->sphere.x);
-			TranslateTransformed(this->preview->meshes->nodeMatrix.m);
-			SetTranslateTransformed(8.655578f, -40.618755f, 2.0f);
+			TranslateNegativeCoord(&this->preview->meshes->sphere.x);
+			TranslateNegativeCoord(this->preview->meshes->nodeMatrix.m);
+			Translate(8.655578f, -40.618755f, 2.0f);
 			this->preview->Draw(NULL, 0.0f);
 		}
 		PopMatrix();

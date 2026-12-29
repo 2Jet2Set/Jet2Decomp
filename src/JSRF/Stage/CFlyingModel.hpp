@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Stage/CFlyingModel.hpp
 Declarations for the object at 0x00100F40 (see CFlyingModel.cpp): the action
-CFlyingModel (vtable 0x001D1D48, 16 slots), a model that is thrown from the
-player's camera target (type 0: it flies along a curve across the screen; type
-1: it is placed at the target and falls). The constructor makes the model of a
+CFlyingModel (vtable 0x001D1D48, 16 slots), a model that is thrown from the player's attach point 3 (type 0: it flies along a curve across the screen; type
+1: it is placed there and falls). The constructor makes the model of a
 kind (1-4) from the game files (type MISC) and starts the state function of
 the type.
 */
@@ -11,12 +10,12 @@ the type.
 #define CFLYINGMODEL_HPP
 
 #include <string.h>
-#include "../Menu/CClearScreen.hpp"   // CMissionWindow, and EffectModel.hpp (Progress)
-#include "../Hud/CPlayerSprite.hpp"
+#include "../Menu/CClearScreen.hpp"   // CMissionWindow, and CCaption.hpp (CModel)
+#include "../Hud/CPlayerBubble.hpp"
 
 float __fastcall Sin(int x);
 float __fastcall Cos(int x);
-void  __fastcall vInverse(D3DVECTOR * out, D3DVECTOR * v);
+void  __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 int   rint(float x);
 
@@ -25,7 +24,7 @@ int   rint(float x);
 
 void * __stdcall AllocAligned16(UINT size);
 void   __stdcall FreeAligned16(void * block);
-int TestModelVisible(struct Progress * model, float * out);
+int TestModelVisible(struct CModel * model, float * out);
 
 // One control point of the curve (16 bytes)
 struct CurvePoint {
@@ -43,11 +42,11 @@ struct CFlyingModel : CActBase {
 	int              state;         // 0x48, 0 starts, 3 runs, 5 fades out, 6 deletes
 	UINT             counter;       // 0x4C
 	UINT             flags;         // 0x50, 0x80000000 once the model is placed
-	int              alive;         // 0x54, set by Exec0, cleared by Exec1: no Exec0 ends it
-	Progress *       model;         // 0x58, FileGet(eFILETYPE_MISC, 0, 1, n)
+	int              inView;        // 0x54, set when drawn in view, cleared by Exec1; type 1 ends without it
+	CModel *       model;           // 0x58, FileGet(eFILETYPE_MISC, 0, 1, n)
 	Motion *   animation;      // the motion of the model
 	float            animFrame;      // and its frame
-	Progress *       model2;        // 0x64, kind 4 only
+	CModel *       model2;          // 0x64, kind 4 only
 	DWORD            unused_0x68;
 	DWORD            unused_0x6C;
 	D3DVECTOR        offset;        // 0x70, type 0: (-32, 24, 0)
@@ -57,7 +56,7 @@ struct CFlyingModel : CActBase {
 	ICurve *  curve;         // 0x88, type 0: four points at points
 	CurvePoint *   points;        // 0x8C, type 0: 0x40 bytes
 	float            t;             // 0x90, parameter on the curve
-	D3DVECTOR        position;      // 0x94, type 1: the camera target in the view
+	D3DVECTOR        position;      // 0x94, type 1: starts at the player's attach point 3
 	int              rotation[3];   // 0xA0
 	float            scale[3];      // 0xAC
 	D3DVECTOR        lastPosition;            // type 1: copy of position
@@ -69,7 +68,7 @@ struct CFlyingModel : CActBase {
 	int              unused_0x124;
 	float            depth;         // 0x128, TestModelVisible: becomes m_fZ
 	int              unused_0x12C;
-	int              player;        // 0x130, CMissionWindow::PlayerCursor of the owner
+	int              player;        // 0x130, CMissionWindow::GetViewportIndex of the owner
 	eACTID           ownerId;       // 0x134, constructor argument 4
 	BYTE             pad_0x138[0x18C - 0x138];
 	void *           buffer;        // 0x18C, freed by the destructor
@@ -85,11 +84,11 @@ struct CFlyingModel : CActBase {
 
 	void Nop0Arg() {}     // Exec1 of type 0 (folded with 0x00011C90)
 	void AllocCurvePoints();
-	void LaunchFromTarget();
+	void LaunchFromPlayer();
 	void MoveAlongCurve();
 	void UpdateLaunch();
-	void CheckAlive();
-	void DrawCurve(unsigned phase);
+	void EndWhenOutOfView();
+	void DrawOnCurve(unsigned phase);
 	void DrawLaunch(unsigned phase);
 };
 

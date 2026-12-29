@@ -10,7 +10,7 @@ points the window at a point of g_pointRegistry.
 
 #include "MissionWindowInterface.hpp"
 #include "CTalkEvent.hpp"   // PlayerCamera
-#include "../Hud/MessageWindowCalls.hpp"   // SetManagerObjects, ShowOverlay2Sub
+#include "../Hud/MessageWindowCalls.hpp"   // SetOverlayObjects, ShowOverlay
 #include "../Stage/CPointRegistry.hpp"
 
 // Address: 0x00106B90
@@ -35,10 +35,9 @@ void __cdecl SetWindowParts(UINT ActID, UINT mask, int make) {
 
 // Address: 0x00106C10
 // Status: matching
-// Sets (on != 0) or clears the state of the window, with the entry (below 0x17: the
-// window itself, otherwise through SetWindowParts and bit 0x80000), and tells the window about
-// the flags 0x20000000 and 0x10000000 of its word at 0x1700.
-void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int on) {
+// Shows (on != 0) or takes away the sign of an exit: the marker with the name entry (below 0x17), else the
+// part 0x80000. The flags 0x20000000 and 0x10000000 tell the window and its part 8.
+void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (on != 0) {
@@ -46,7 +45,7 @@ void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int
 				if (window == NULL) {
 					return;
 				}
-				window->SetEffectPart(0, entry, point, on);
+				window->SetMarkerPart(0, entry, point, on);
 			} else {
 				SetWindowParts(ActID, 0x80000, on);
 			}
@@ -56,7 +55,7 @@ void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int
 			}
 		} else {
 			if (window != NULL) {
-				window->SetEffectPart(0, entry, point, 0);
+				window->SetMarkerPart(0, entry, point, 0);
 				window->windowFlags &= ~0x20000000;
 				window->SetHudPartMask(8, 0x20000000, FALSE);
 				window->SetHudPartMask(8, 0x10000000, TRUE);
@@ -68,11 +67,11 @@ void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int
 
 // Address: 0x00106D00
 // Status: matching
-void __cdecl SetWindowEffectPart(UINT ActID, D3DVECTOR * point, int on) {
+void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->SetEffectPart(1, 0, point, on);
+			window->SetMarkerPart(1, 0, point, on);
 		}
 	}
 }
@@ -116,9 +115,9 @@ void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode) {
 
 // Address: 0x00106E50
 // Status: matching
-// Sets the text of the window by kind (0-3, each with its own words at 0x16C4-0x16E0) and
-// tells it to redraw.
-void __cdecl SetWindowValues(UINT ActID, UINT type, int first, int second, int third) {
+// Stores the values of a popup by kind (0-3, each with its own words at 0x16C4-0x16E0) and
+// makes it.
+void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int third) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
@@ -139,14 +138,14 @@ void __cdecl SetWindowValues(UINT ActID, UINT type, int first, int second, int t
 				window->numberValue = first;
 				break;
 			}
-			window->MakeFlaggedPart(type);
+			window->MakePopupPart(type);
 		}
 	}
 }
 
 // Address: 0x00106F10
 // Status: matching
-void __cdecl Clear(UINT ActID, eCLEARTYPE Type) {
+void __cdecl ShowWindowClearScreen(UINT ActID, eCLEARTYPE Type) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
@@ -299,11 +298,11 @@ void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float th
 
 // Address: 0x00107200
 // Status: matching
-void __cdecl FadeWindowPictures(UINT ActID, int direction) {
+void __cdecl SetWindowItemRoulette(UINT ActID, int stop) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->FadePictures(direction);
+			window->SetItemRoulette(stop);
 		}
 	}
 }
@@ -311,11 +310,11 @@ void __cdecl FadeWindowPictures(UINT ActID, int direction) {
 // Address: 0x00107230
 // Status: matching
 // Without a window (id out of range, or no action) the answer is 1.
-BOOL __cdecl IsWindowPictureFadeDone(UINT ActID) {
+BOOL __cdecl IsWindowItemRouletteDone(UINT ActID) {
 	if (ActID >= 0x115E && ActID <= 0x1162) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			return window->IsPictureFadeDone();
+			return window->IsItemRouletteDone();
 		}
 	}
 	return TRUE;
@@ -329,9 +328,9 @@ void __cdecl OpenBars(float frames);
 // Address: 0x00107260
 // Status: matching
 // The command arguments of the mission scripts (args[0] picks the player 0-3, args[1] the
-// overlay, 0-2): the camera of the player (the word at 0x8D8 of the player) holds the id of its
+// mode of the countdown, 0-2): the camera of the player (the word at 0x8D8 of the player) holds the id of its
 // window at 0x23C.
-void showOverlay1(CmdArg * args) {
+void ShowPlayerCountdown(CmdArg * args) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
@@ -344,7 +343,7 @@ void showOverlay1(CmdArg * args) {
 // Address: 0x001072B0
 // Status: matching
 // Only the overlay 0 of the player: sets (flag) or clears the 0x80000 bit of its window.
-void __cdecl SetPlayerOverlayFlag(CmdArg * args, int flag) {
+void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + 0xC));
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);
@@ -360,16 +359,16 @@ void __cdecl SetPlayerOverlayFlag(CmdArg * args, int flag) {
 
 // Address: 0x00107320
 // Status: matching
-void showOverlay2(CmdArg * lpArg) {
-	ShowOverlay2Sub((eOVERLAY2)lpArg->i, 0, 0, -1);
+void ScriptShowOverlay(CmdArg * lpArg) {
+	ShowOverlay((eOVERLAY)lpArg->i, 0, 0, -1);
 }
 
 // Address: 0x00107340
 // Status: matching
 // The fade and window effects of the mission scripts. Type 0 is the one with the float (the
 // argument in args[1] as unsigned), 1 fades to black or clear, 2-10 pass a bit mask of the
-// effect to SetManagerObjects.
-void __cdecl ScriptFade(CmdArg * args, int flag) {
+// effect to SetOverlayObjects.
+void __cdecl SetScreenElement(CmdArg * args, int flag) {
 	switch (args[0].i) {
 	case 0:
 		if (flag != 0) {
@@ -386,31 +385,31 @@ void __cdecl ScriptFade(CmdArg * args, int flag) {
 		SetFadeEndColour(0, (1.0f / 60.0f));
 		return;
 	case 2:
-		SetManagerObjects(0x4000000, 0, flag);
+		SetOverlayObjects(0x4000000, 0, flag);
 		return;
 	case 3:
-		SetManagerObjects(0x2000000, 0, flag);
+		SetOverlayObjects(0x2000000, 0, flag);
 		return;
 	case 4:
-		SetManagerObjects(0x1000000, 0, flag);
+		SetOverlayObjects(0x1000000, 0, flag);
 		return;
 	case 5:
-		SetManagerObjects(0x800000, 0, flag);
+		SetOverlayObjects(0x800000, 0, flag);
 		return;
 	case 6:
-		SetManagerObjects(0x400000, 0, flag);
+		SetOverlayObjects(0x400000, 0, flag);
 		return;
 	case 7:
-		SetManagerObjects(0x200000, 0, flag);
+		SetOverlayObjects(0x200000, 0, flag);
 		return;
 	case 8:
-		SetManagerObjects(0x100000, 0, flag);
+		SetOverlayObjects(0x100000, 0, flag);
 		return;
 	case 9:
-		SetManagerObjects(0x80000, 0, flag);
+		SetOverlayObjects(0x80000, 0, flag);
 		return;
 	case 10:
-		SetManagerObjects(2, 0, flag);
+		SetOverlayObjects(2, 0, flag);
 		return;
 	}
 }

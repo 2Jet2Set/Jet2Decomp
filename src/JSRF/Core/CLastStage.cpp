@@ -37,7 +37,7 @@ CLastStage::~CLastStage() {
 // Status: matching
 void CLastStage::Exec0Default() {
 	for (UINT i = 0; i < 4; i++) {
-		addModOrClamp(this->animations[i], &this->frames[i], 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations[i], &this->frames[i], 0.5f, FALSE);
 	}
 }
 
@@ -45,7 +45,7 @@ void CLastStage::Exec0Default() {
 // Status: matching
 void CLastStage::DrawListDefault(unsigned phase) {
 	if (phase == 1) {
-		SetTranslateTransformedCoord(&g_lastStagePlace.x);
+		TranslateCoord(&g_lastStagePlace.x);
 		for (UINT i = 0; i < 4; i++) {
 			this->models[i]->Draw(this->animations[i], this->frames[i]);
 		}

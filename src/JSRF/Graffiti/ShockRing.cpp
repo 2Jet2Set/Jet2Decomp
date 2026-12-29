@@ -92,12 +92,12 @@ CShockRing::~CShockRing() {
 // that the context 0x548 holds, at the place of the action.
 void CShockRing::DrawListDefault(unsigned phase) {
 	if (phase == 0xB) {
-		CVertexShader * shader = g_lpMusashi->sprayRingShader;
+		CVertexShader * shader = g_lpMusashi->shockRingShader;
 		if (g_lighting != FALSE) {
 			g_lighting = FALSE;
 			g_pMGameGLInterface->setLighting(FALSE);
 		}
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (shader->SelectShader() >= 0) {
 			D3DVECTOR4 first;
 			D3DVECTOR4 second;
@@ -143,7 +143,7 @@ void CShockRing::PlaceColliderSpheres() {
 	vDiff(&direction, &g_missionPlayer->playerPosition, &this->position);
 	int angle = ATan(direction.x, direction.z);
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(angle);
 	float reach = this->radiusFade.x + 8.0f;
 	TranslateZ(reach);

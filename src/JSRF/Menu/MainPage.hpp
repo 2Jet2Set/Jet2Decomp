@@ -10,8 +10,8 @@ deleting destructor 0x0011C050 and DrawListDefault 0x0011C070) follow the constr
 #define MAINPAGE_HPP
 
 #include "../Event/Action.hpp"
-#include "CharacterGridMenu.hpp" // Progress, Motion, FileGet, rint
-#include "../Effect/CLensFlare.hpp" // Progress, LightStack
+#include "CharacterGridMenu.hpp" // CModel, Motion, FileGet, rint
+#include "../Effect/CLensFlare.hpp" // CModel, LightStack
 #include "../../MUSASHI/MMatrix.hpp"
 
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);

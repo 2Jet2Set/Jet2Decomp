@@ -16,10 +16,10 @@ extern BOOL g_alphaBlendEnabled;
 
 // Address: 0x0010ABD0
 // Status: matching
-// Sets the slot of each marker by the kind of game (global 0x1BA), then the kind of each marker:
+// Sets the team of each marker by the kind of game (global 0x1BA), then the kind of each marker:
 // from the characters of the players (kinds 5 and 6) or from globals 0x1BC-0x1BF.
-// Original defect: leaderTeam (+0x124) is not initialized here, although phase 2
-// of Exec0Default may read it before a leader change assigns it.
+// Original defect: carrierTeam (+0x124) is not initialized here, although phase 2
+// of Exec0Default may read it before a change of carrier assigns it.
 CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -95,45 +95,45 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	switch (this->teamSetup) {
 	case 0:
 	case 5:
-		this->markers[0].slot = 0;
-		this->markers[1].slot = 0;
-		this->markers[2].slot = 0;
-		this->markers[3].slot = 0;
+		this->markers[0].team = 0;
+		this->markers[1].team = 0;
+		this->markers[2].team = 0;
+		this->markers[3].team = 0;
 		break;
 	case 1:
 	case 6:
-		this->markers[0].slot = 1;
-		this->markers[1].slot = 1;
-		this->markers[2].slot = 2;
-		this->markers[3].slot = 2;
+		this->markers[0].team = 1;
+		this->markers[1].team = 1;
+		this->markers[2].team = 2;
+		this->markers[3].team = 2;
 		break;
 	case 2:
-		this->markers[0].slot = 1;
-		this->markers[1].slot = 2;
-		this->markers[2].slot = 1;
-		this->markers[3].slot = 2;
+		this->markers[0].team = 1;
+		this->markers[1].team = 2;
+		this->markers[2].team = 1;
+		this->markers[3].team = 2;
 		break;
 	case 3:
-		this->markers[0].slot = 1;
-		this->markers[1].slot = 2;
-		this->markers[2].slot = 2;
-		this->markers[3].slot = 1;
+		this->markers[0].team = 1;
+		this->markers[1].team = 2;
+		this->markers[2].team = 2;
+		this->markers[3].team = 1;
 		break;
 	}
-	this->frameA = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
+	this->frameA = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
 	if (this->frameA != NULL) {
 		this->frameA->flags &= ~1;
 		this->frameA->flags |= 1;
 		this->frameA->flags &= ~8;
 	}
-	this->frameB = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF);
+	this->frameB = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF);
 	if (this->frameB != NULL) {
 		this->frameB->flags &= ~1;
 		this->frameB->flags |= 1;
 	}
 	this->phase = 0;
-	this->leader = -1.0f;
-	this->leaderPlayer = -1;
+	this->carrierProgress = -1.0f;
+	this->carrierPlayer = -1;
 }
 
 // 0x0010AF00 is the destructor (the vtable store and a jump to the base destructor), generated here.
@@ -169,19 +169,19 @@ void CRaceMarkers::Exec0Default() {
 		int player;
 		int team;
 		if (g_CarriedBall.GetCarrier(&player, &team)) {
-			if (team != this->leaderTeam) {
-				this->leaderPlayer = player;
-				this->leaderTeam = team;
+			if (team != this->carrierTeam) {
+				this->carrierPlayer = player;
+				this->carrierTeam = team;
 				for (int k = 0; k < 4; k++) {
 					if ((int)this->markers[k].player == player) {
-						this->leader = this->markers[k].progress;
+						this->carrierProgress = this->markers[k].progress;
 					}
 				}
 			}
 		} else if (g_CarriedBall.GetState() == 0) {
-			this->leader = -1.0f;
-			this->leaderPlayer = -1;
-			this->leaderTeam = -1;
+			this->carrierProgress = -1.0f;
+			this->carrierPlayer = -1;
+			this->carrierTeam = -1;
 		}
 		break;
 	}
@@ -191,27 +191,27 @@ void CRaceMarkers::Exec0Default() {
 		for (int n = 4; n != 0; n--, marker++) {
 			switch (marker->kind) {
 			case 1:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88);
 				marker->colour = 0xFFFA9C37;
 				break;
 			case 2:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x89);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x89);
 				marker->colour = 0xFFB4D400;
 				break;
 			case 3:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8A);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8A);
 				marker->colour = 0xFF007DB8;
 				break;
 			case 4:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8B);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8B);
 				marker->colour = 0xFF00AB4A;
 				break;
 			case 5:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8C);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8C);
 				marker->colour = 0xFFFF6400;
 				break;
 			case 6:
-				marker->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8D);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8D);
 				marker->colour = 0xFF00FFFF;
 				break;
 			}
@@ -219,12 +219,12 @@ void CRaceMarkers::Exec0Default() {
 				marker->sprite->flags &= ~1;
 				marker->sprite->flags |= 1;
 			}
-			if (marker->slot == 1) {
+			if (marker->team == 1) {
 				marker->colour = 0xFFDCB400;
-			} else if (marker->slot == 2) {
+			} else if (marker->team == 2) {
 				marker->colour = 0xFF009696;
 			}
-			marker->icon = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->character], 0, 0);
+			marker->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[marker->character], 0, 0);
 			if (marker->icon != NULL) {
 				marker->icon->flags &= ~1;
 				marker->icon->flags |= 1;
@@ -235,7 +235,7 @@ void CRaceMarkers::Exec0Default() {
 	}
 	case 0: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
-		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
+		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
 			case 5:
 				this->players = 2;
@@ -255,7 +255,7 @@ void CRaceMarkers::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->markers[i].character = g_playerCharIds[player->charID];
+					this->markers[i].character = g_charPortraitIds[player->charID];
 					this->markers[i].player = player->controllerIndex;
 					found++;
 				}
@@ -310,7 +310,7 @@ void CRaceMarkers::Exec0Default() {
 // Status: matching
 // Draws the markers in phase 2: the frame, then for each marker the plate tinted with its colour
 // and the icon of the character, both at the progress of the player, and last the second frame at
-// the progress of the leader.
+// the progress of the player with the ball.
 void CRaceMarkers::DrawListDefault(unsigned phase) {
 	if (this->phase == 2) {
 	switch (phase) {
@@ -325,7 +325,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(this->position);
+		TranslateCoord(this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -355,12 +355,12 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				marker->icon->Animate((Motion *)marker->iconAnim, marker->progress);
 				LoadMatrix(marker->icon->matrices->m);
-				TranslateTransformed(marker->icon->meshes->nodeMatrix.m);
-				SetTranslateTransformedCoord(&marker->icon->meshes->sphere.x);
-				SetTranslateTransformedCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateCoord(&marker->icon->meshes->sphere.x);
+				TranslateCoord(marker->icon->meshes->nodeMatrix.m);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateTransformed(marker->icon->meshes->nodeMatrix.m);
-				TranslateTransformed(&marker->icon->meshes->sphere.x);
+				TranslateNegativeCoord(marker->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&marker->icon->meshes->sphere.x);
 				StoreMatrix(marker->icon->matrices->m);
 				marker->icon->DrawAt(marker->icon);
 				PopMatrix();
@@ -368,7 +368,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		}
 		if (this->frameB != NULL) {
 			PushMatrix();
-			this->frameB->Draw(this->markers[0].animation, this->leader);
+			this->frameB->Draw(this->markers[0].animation, this->carrierProgress);
 			PopMatrix();
 		}
 		g_lightStack.PopPart();

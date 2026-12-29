@@ -12,7 +12,7 @@ destructor behind the constructor.
 
 The object stores vtable 0x001CD6E8 in the destructor at 0x000ACFB0 and the
 constructor at 0x000AD4B0, which share the unwind entry 0x001881B8, after the
-pair 0x00188178 and 0x00188198 of CSparks.
+pair 0x00188178 and 0x00188198 of CTumblingStageObjects.
 */
 
 #include <string.h>
@@ -47,7 +47,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->lookAhead = 0.0f;
 		this->model = NULL;
 		this->tiltedModel = NULL;
-		this->regionValue = 0;
+		this->unused_0x48 = 0;
 		this->collider.parts = NULL;
 		this->regionHandle = -1;
 		this->effectHandle = -1;
@@ -56,11 +56,11 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->unused_0xF0 = 0;
 		this->ResetCar();
 		this->fileIndex = this->spec.id >> 10;
-		this->model = (Progress *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 2, this->spec.id);
+		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 2, this->spec.id);
 		if (this->model != NULL) {
 			this->model->drawMode = 5;
-			ProgressMesh * front = FindNthMesh(this->model->meshes, 1);
-			ProgressMesh * rear = FindNthMesh(this->model->meshes, 3);
+			ModelMesh * front = FindNthMesh(this->model->meshes, 1);
+			ModelMesh * rear = FindNthMesh(this->model->meshes, 3);
 			this->length = FAbs(rear->nodeMatrix.m[2] - front->nodeMatrix.m[2]);
 		}
 		if (this->model == NULL) {
@@ -68,7 +68,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->SetDeleteChild(this->m_lpChild);
 		} else {
 			if (this->spec.flags & 0x20000000) {
-				this->tiltedModel = (Progress *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 3, this->spec.id);
+				this->tiltedModel = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 3, this->spec.id);
 			}
 			ObjectCollisionEntry * entry = &this->collisionEntry;
 			memset(entry, 0, sizeof(*entry));
@@ -112,7 +112,7 @@ CTrackCar::~CTrackCar() {
 		delete this->collider.parts;
 	}
 	if (this->collisionFile != NULL) {
-		g_collisionManager.RemoveNode(this->collisionObject);
+		g_collisionManager.RemoveObject(this->collisionObject);
 	}
 }
 
@@ -167,17 +167,17 @@ void CTrackCar::Exec0Default() {
 				break;
 			}
 		}
-		this->TurnByDistanceMoved();
+		this->RollWheels();
 		break;
 	case 2:
-		this->MoveAlongTrack(owner);
+		this->ChangeLane(owner);
 		if (!(this->flags & 0x80000000)) {
 			this->state = 1;
 			this->lane = this->lane == 0;
 		}
 		break;
 	case 3:
-		this->TurnBack(owner);
+		this->Brake(owner);
 		if (!(this->flags & 0x40000000)) {
 			this->flags |= 0x10000000;
 			this->state = 4;
@@ -214,14 +214,14 @@ void CTrackCar::Exec0Default() {
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	PushMatrix();
 	IdentityMatrix();
-	SetTranslateTransformedCoord(&this->previous.x);
+	TranslateCoord(&this->previous.x);
 	RotateCoord(this->prevAngles, 0);
 	g_collisionManager.PoseObject(this->collisionObject);
 	if (this->boxTemplate != NULL && vNormSquared(&this->velocity) >= 2.0f) {
 		for (int i = 0; i < 8; i++) {
 			TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 		}
-		this->box.parts->centre = this->velocity;
+		this->box.parts->offset = this->velocity;
 		g_collisionManager.BoxColliderBounds(&this->box);
 		g_collisionManager.addColliderBoxQuery(&this->boxQuery);
 	}
@@ -231,7 +231,7 @@ void CTrackCar::Exec0Default() {
 
 // Address: 0x000ADBE0
 // Status: matching
-// Looks for a stage contact in front of the object, between two directions
+// Looks for a contact with the player or an enemy in front of the object, between two directions
 // 20 degrees either side of its heading (0x1C71 = 40 degrees apart). Returns
 // 1 when one is on the side LaneSide expects, 2 when one is on the other
 // side (or the car is not on a track, bit 31 of spec.flags), else 0.
@@ -328,7 +328,7 @@ void CTrackCar::Exec1Default() {
 void CTrackCar::DrawListDefault(unsigned phase) {
 	BOOL blend = g_alphaBlendEnabled;
 	float local[16];
-	if (this->regionHandle != -1 && g_stageRegions.IsRegionMarked(this->regionHandle) != 0) {
+	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		switch (phase) {
 		case 0:
 		case 3:
@@ -341,25 +341,25 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				LoadMatrix(this->matrix);
 				StoreMatrix(this->model->matrices[0].m);
-				ProgressMesh * node = FindNthMesh(this->model->meshes, 2);
+				ModelMesh * node = FindNthMesh(this->model->meshes, 2);
 				PushMatrix();
-				SetTranslateTransformedCoord(node->nodeMatrix.m);
+				TranslateCoord(node->nodeMatrix.m);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateTransformed(node->nodeMatrix.m);
+				TranslateNegativeCoord(node->nodeMatrix.m);
 				StoreMatrix(this->model->matrices[2].m);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 1);
 				PushMatrix();
-				SetTranslateTransformedCoord(node->nodeMatrix.m);
+				TranslateCoord(node->nodeMatrix.m);
 				RotateCoord(this->prevPartAngles[0], 0);
-				TranslateTransformed(node->nodeMatrix.m);
+				TranslateNegativeCoord(node->nodeMatrix.m);
 				StoreMatrix(this->model->matrices[1].m);
 				PopMatrix();
 				node = FindNthMesh(this->model->meshes, 3);
 				PushMatrix();
-				SetTranslateTransformedCoord(node->nodeMatrix.m);
+				TranslateCoord(node->nodeMatrix.m);
 				RotateX(this->prevPartAngles[0][0]);
-				TranslateTransformed(node->nodeMatrix.m);
+				TranslateNegativeCoord(node->nodeMatrix.m);
 				StoreMatrix(this->model->matrices[3].m);
 				PopMatrix();
 				PushMatrix();
@@ -385,7 +385,7 @@ void CTrackCar::DrawListDefault(unsigned phase) {
 		case 2:
 		case 7:
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->previous.x);
+			TranslateCoord(&this->previous.x);
 			RotateCoord(this->prevAngles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);
@@ -422,8 +422,8 @@ void CTrackCar::ResetCar() {
 
 // Address: 0x000AD340
 // Status: matching
-// Turns the first heading offset by the distance moved since the last frame.
-void CTrackCar::TurnByDistanceMoved() {
+// Rolls the wheels by the distance moved since the last frame.
+void CTrackCar::RollWheels() {
 	D3DVECTOR delta;
 	delta.x = this->position.x - this->previous.x;
 	delta.y = this->position.y - this->previous.y;
@@ -434,8 +434,7 @@ void CTrackCar::TurnByDistanceMoved() {
 
 // Address: 0x000AD3A0
 // Status: matching
-// Which side of the line between two lane points the car's next point is on:
-// 0 when on it, 1 or 2 for the two sides. offset holds the XZ offsets of p[0]
+// Which side of its own lane the other lane lies on: 0 when they meet, 1 or 2 for the two sides. offset holds the XZ offsets of p[0]
 // and p[1] from p[2]. Keeping the offsets in one array, with p[1] computed
 // first, retains all four differences on the x87 stack before the cross
 // product. Four scalar locals instead let VC7 multiply each pair early.

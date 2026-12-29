@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Effect/CLensFlare.hpp
 Classes of the object at 0x00044940: CLensFlare, a sun lens-flare action created by CSunFlareSpawner;
 CSunFlareSpawner; LightStack, the stack of light settings; and
-CXboxSaveManager, the memory-unit save file code; then Progress and a group of
+CXboxSaveManager, the memory-unit save file code; then CModel and a group of
 drawing helpers.
 
 LightStack and LightSettings are declared in LightStack.hpp, SXboxSaveInfoHeader
@@ -73,7 +73,7 @@ struct FlareQuad {
 // CSunFlareSpawner for some stages: the sun and its lens flare. Each frame it
 // tests the line from the camera to the sun against the stage (up to 30
 // collision boxes) and fades the flare in and out.
-struct Progress;
+struct CModel;
 struct CLensFlare : CActBase {
 	DWORD              unused_0x44;
 	int                state;        // 0x48: 0 off, 1 visible, 2 hidden, 3 fading in, 4 fading out
@@ -108,7 +108,7 @@ struct CLensFlare : CActBase {
 	CVertexBuffer * billboardVertices; // never created here
 	struct FlareQuadVertex * billboardQuads; // quads written by WriteQuad
 	BOOL               filesPending; // 0x940
-	Progress *   sunModel;    // drawn by DrawSunModel; never created here
+	CModel *   sunModel;      // drawn by DrawSunModel; never created here
 
 	CLensFlare(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD stageId,
 	             int settingsIndex, D3DVECTOR * sunPosition, DWORD layers, BOOL fixedView);
@@ -140,13 +140,13 @@ struct CLensFlare : CActBase {
 	virtual void DrawListUncoveredPause(unsigned); // inline, folded into 0x000461A0
 };
 
-#include "../Event/EventChild1Child.hpp"
+#include "../Event/CSunFlareSpawner.hpp"
 
 
 #include "../../MUSASHI/CBufferEntryList.hpp"
 
-// Element of a Progress mesh (0x20 bytes)
-struct ProgressMeshPart {
+// Element of a CModel mesh (0x20 bytes)
+struct ModelMeshPart {
 	DWORD  triangles;   // 0x00, primitives drawn from the part
 	DWORD  firstIndex;   // 0x04, first index of the part
 	DWORD  unused_0x08;
@@ -157,47 +157,47 @@ struct ProgressMeshPart {
 	void * partSphere;   // 0x1C, four floats (a sphere) or NULL
 };
 
-// One matrix of Progress::matrices
-struct ProgressMatrix {
+// One matrix of CModel::matrices
+struct ModelMatrix {
 	float m[16];
 };
 
-// A Progress mesh (0x6C bytes), built from a ProgressNode
-struct ProgressMesh {
+// A CModel mesh (0x6C bytes), built from a ModelNode
+struct ModelMesh {
 	BufferEntry *      entry; // the device's entry; non-NULL: the mesh is drawn (DrawMeshTreeAtKeys); a skin's list keeps its MeshEntry here
-	BufferEntry *      outlineEntry;  // the second buffer (MakeColouredEntry)
-	DWORD                  matrix;   // 0x08, index in the node tree: the mesh's slot in Progress::matrices
-	ProgressMeshPart * parts;    // 0x0C
+	BufferEntry *      outlineEntry;  // the second buffer (MakeOutlineEntry)
+	DWORD                  matrix;   // 0x08, index in the node tree: the mesh's slot in CModel::matrices
+	ModelMeshPart * parts;       // 0x0C
 	UINT                   partCount; // 0x10
-	ProgressMatrix     nodeMatrix; // the node's 0x20
+	ModelMatrix     nodeMatrix;    // the node's 0x20
 	D3DVECTOR4             sphere; // the node's 0x10, a bounding sphere
-	ProgressMesh *     child;    // 0x64, first child
-	ProgressMesh *     sibling;  // 0x68, next sibling
+	ModelMesh *     child;       // 0x64, first child
+	ModelMesh *     sibling;     // 0x68, next sibling
 };
 
 #include "../../MUSASHI/MeshDescription.hpp"
 
-// A node of the model file a Progress is created from (0x80 bytes); nodes
+// A node of the model file a CModel is created from (0x80 bytes); nodes
 // form a tree through 0x60 and 0x64 and are stored in an array
-struct ProgressNode {
+struct ModelNode {
 	MeshDescription *    model;        // 0x00
 	PackedMaterial *       textures;     // 0x04
 	DWORD                  unused_0x08;
 	DWORD                  partTextureIndex;
 	D3DVECTOR4             sphere;
-	ProgressMatrix     matrix;
-	ProgressNode *     child;     // first child
-	ProgressNode *     sibling;     // next sibling
+	ModelMatrix     matrix;
+	ModelNode *     child;        // first child
+	ModelNode *     sibling;        // next sibling
 	DWORD                  unused_0x68;
 	UINT                   textureCount; // 0x6C
-	ProgressMeshPart * parts;        // 0x70
+	ModelMeshPart * parts;           // 0x70
 	UINT                   partCount;    // 0x74
 	DWORD                  pad_0x78[2];
 };
 
-// Pairs staged in g_scratchPad while a Progress is created: a texture of
-// the model and its key from CreateGLHandle
-struct ProgressTextureKey {
+// Pairs staged in g_scratchPad while a CModel is created: a texture of
+// the model and its key from CreateMaterial
+struct ModelTextureKey {
 	PackedMaterial * texture;
 	DWORD  key;
 };
@@ -206,6 +206,6 @@ struct ProgressTextureKey {
 // The shaders of CMusashi
 #include "../../MUSASHI/CVertexShader.hpp"
 #include "../../MUSASHI/CPixelShader.hpp"
-#include "../Mission/Progress.hpp"
+#include "../Mission/CModel.hpp"
 
 #endif

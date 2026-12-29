@@ -6,7 +6,7 @@ VersusTagSelectStart, CVersusTagCamera and VersusTagDraw), spelled out by offset
 #include "../Event/Action.hpp"
 
 // The tags of a player (0x30 bytes, four of them at 0x62C): for each size the number of the custom tag
-// (negative: none, -1 for a soul tag; the kind marker pickKind for a custom one) and the number of the
+// (negative: none, -1 for a tag of the game; the kind marker pickKind for a custom one) and the number of the
 // tag that is selected
 struct PlayerTags {
 	int custom[6];     // 0x00
@@ -22,11 +22,11 @@ struct VsRepeat {
 
 // What a player has picked (0x38 bytes, four of them at 0x54C of CVersusTagSelect)
 struct VsPlayer {
-	int   state;       // 0x00, 0 at first; 1 choosing the kind of tag, 2 and 4 moving through the lists, 5 and 6 done
-	int   kindColumn;    // 0x04, the column of the kind row, 0 to 9
+	int   state;       // 0x00, 0 at first; 1 on the confirm field, 2 on the kind of tag, 4 on the lists of tags, 5 not in the game, 6 done
+	int   kindEntry;     // 0x04, the entry of the kind row, 0 to 9
 	DWORD unused_0x08;        // 0x08, 8 at first
-	int   soul;        // 0x0C, the tag picked, -1 none
-	int   colour;      // 0x10, the global 0x1BC + player: -1 when the player is not in the game
+	int   tag;        // 0x0C, the tag picked, -1 none
+	int   number;      // 0x10, the number of the player, from the global 0x1BC + player: -1 when the player is not in the game
 	UINT  type;        // 0x14, the kind of tag (eTAGTYPE), 0 to 4 graffiti sizes, 5 and on custom
 	UINT  pickedSize;    // 0x18
 	int   picked[5];   // 0x1C, the tag picked for each kind, -1 none
@@ -75,12 +75,12 @@ struct CVersusTagSelect : CActBase {
 	void AssignFreeTags();
 	int  IsBackPressed();
 	void DrawTagNumber(int player);
-	int  TagSet();
+	int  GetKindSet();
 	void ReadKindRowInput(int player);
-	void ReadFirstMenuInput(int player);
-	int  IsTagFree(int soul, int number, int player);
+	void ReadConfirmInput(int player);
+	int  IsTagFree(int custom, int number, int player);
 	void DrawPlayerRow(int player);
-	int  FindFreeTag(int soul, UINT kind, int from, int backwards, int player);
+	int  FindFreeTag(int custom, UINT kind, int from, int backwards, int player);
 	void ReadTagListInput(int player);
 	void StepPlayer(int player);
 	void WriteSaveName(BOOL large, int slot);
@@ -97,11 +97,11 @@ struct CVersusTagSelect : CActBase {
 	void ReleaseQuads();
 	void MakeTagSurfaces();
 	void ReleaseTagSurfaces();
-	void DrawSizeBars(int player);
+	void DrawSizeMarks(int player);
 	void PlayMenuSound(UINT soundId);   // the body is CCharacterGrid's, folded with it
 	void DrawPlayerBar(int player);
 	void DrawBackground();
-	void DrawTitleFrame();
+	void DrawMessageBox();
 	void DrawTags(int player);
 	void StepPulse();
 };

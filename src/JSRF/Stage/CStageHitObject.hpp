@@ -3,7 +3,7 @@ Declarations for the object at 0x000B8230 (the action with vtable
 0x001CD998, CStageHitObject): one placed stage object of kind 6 that a
 CStageObjectSet makes for each of its children. A model (and a second model it
 shows once it was hit) that sits at its placement until something touches it,
-then slides, turns and comes to rest, plays a motion and fades out. It can
+then falls, turns and comes to rest, plays a motion and fades out. It can
 make further actions of its own (the ids in its record). The shape of
 CMotionStageObject (CMotionStageObject) with a box collider as an alternative to the
 sphere.
@@ -12,8 +12,8 @@ sphere.
 #ifndef CSTAGEHITOBJECT_HPP
 #define CSTAGEHITOBJECT_HPP
 
-#include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend, StageHitFromContacts, Motion, StageObjectPlacement
-#include "../Effect/CShards.hpp" // Progress, CollisionPlane, TestModelVisible, DepthFade, PickContact
+#include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend, CharacterHitFromContacts, Motion, StageObjectPlacement
+#include "CShatteringStageObjects.hpp" // CModel, CollisionPlane, TestModelVisible, DepthFade, PickContact
 #include "../Actor/TrackCarGroup.hpp" // ColliderBox, ColliderBoxPart
 #include "CSysTagManager.hpp" // CStageObjectManager
 #include "../../MUSASHI/MMatrix.hpp"
@@ -36,7 +36,7 @@ struct StageHitRecord {
 	D3DVECTOR corners[8];     // 0x40, the model's box (the object's depth is taken from them)
 	int       children[16];  // 0xA0, ids of further stage objects this one makes, -1 for none
 	D3DVECTOR offset;         // 0xE0
-	int       effect;         // 0xEC, effect for PlayObjectSound, -1 for none
+	int       soundCue;       // 0xEC, sound for PlayObjectSound, -1 for none
 };
 
 // The action with vtable 0x001CD998
@@ -47,12 +47,12 @@ struct CStageHitObject : CActBase {
 	int                   inView;      // set when drawn in view this frame
 	int                   visible;       // 0x54, set when visible
 	int                   region;         // 0x58, handle from CStageRegions::FindRegion
-	float                 regionValue;   // 0x5C, from GetRegionValue
+	float                 lightValue;    // 0x5C, from GetLightValue
 	UINT                  fileIndex;     // 0x60
 	int                   soundHandle;      // last result of PlayObjectSound
-	Progress *   model;         // 0x68
-	Progress *   model2;        // 0x6C, shown after the hit
-	Progress *   shown;         // 0x70, the one in use
+	CModel *   model;           // 0x68
+	CModel *   model2;          // 0x6C, shown after the hit
+	CModel *   shown;           // 0x70, the one in use
 	DWORD                 unused_0x74;
 	int                   unused_0x78;
 	Motion *  motion;        // 0x7C, the one in use
@@ -99,10 +99,10 @@ struct CStageHitObject : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
-	void UpdateSliding();
-	void UpdateSimple();
+	void UpdateKnocked();
+	void UpdateFixed();
 	void ResolveContact();
-	void ReboundFromContact();
+	void BreakOnContact();
 };
 
 #endif

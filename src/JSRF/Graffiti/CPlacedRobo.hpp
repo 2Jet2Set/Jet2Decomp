@@ -8,7 +8,7 @@ object CPlacedRobo (vtable 0x001CEF20, 0x378 bytes), which the factory
 #define CPLACEDROBO_HPP
 
 #include "CRobo.hpp" // CRoboBase, PlayRoboSound
-#include "../Effect/RoboBomb.hpp" // SpawnRoboBombs
+#include "RoboBomb.hpp" // SpawnRoboBombs
 #include "../Actor/CArmKaijin.hpp" // NewAnimation
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
@@ -16,7 +16,7 @@ object CPlacedRobo (vtable 0x001CEF20, 0x378 bytes), which the factory
 // The file FileGet(eFILETYPE_ENEMY, eENEMY_ROBO, 0, 0) returns: the models at 0x00,
 // the table of the animations at 0x18 and the collision objects at 0x20
 struct PlacedRoboFile {
-	Progress * *   models;       // 0x00
+	CModel * *   models;         // 0x00
 	BYTE           pad_0x04[0x14];
 	AnimationTable * animation;    // 0x18
 	BYTE           pad_0x1C[4];
@@ -40,8 +40,8 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	BYTE                     pad_0x130[4];
 	int                      index;          // 0x134, 0 to 3
 	UINT                     column;      // 0x138, 0 to 2
-	Progress * *             models;         // 0x13C
-	Progress *               model;          // 0x140
+	CModel * *             models;           // 0x13C
+	CModel *               model;            // 0x140
 	AnimationTable *           file;           // 0x144
 	Motion *                  animation;      // 0x148
 	Motion *                  animation2;     // 0x14C, 0 for none
@@ -52,7 +52,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	float                    glowFrame;          // 0x160
 	int                      footEffects[4];     // 0x164, handles of CEffectManager::CreateEffect
 	D3DVECTOR4               feet[4];        // 0x174, the four feet of the model and the extent of each query
-	UINT                     footStates[4];  // 0x1B4, 0 to 3, how each mark stands
+	UINT                     footStates[4];  // 0x1B4, 0 to 3, how each foot stands
 	int                      topEffect;        // 0x1C4
 	ColliderSphereQuery      bodies[4];      // 0x1C8
 	ObjectCollisionNode *                   collision;      // 0x258

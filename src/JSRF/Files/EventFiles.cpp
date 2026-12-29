@@ -5,7 +5,7 @@ FileManager's enemy free function and the event file readers.
 #include <string.h>
 #include "FileTypeReaders.hpp"
 #include "../Event/ActSequence.hpp"
-#include "../Player/PlayerPartSettings.hpp"   // PlayerPart
+#include "../Player/PlayerItems.hpp"   // PlayerPart
 #include "../Core/CTextureSlots.hpp"
 
 void freeCurrentFile();
@@ -27,9 +27,9 @@ void FileManager::freeEnemy(UINT id) {
 		operator delete(record->animations);
 		record->animations = NULL;
 	}
-	if (record->modelData != NULL) {
-		operator delete(record->modelData);
-		record->modelData = NULL;
+	if (record->partTextures != NULL) {
+		operator delete(record->partTextures);
+		record->partTextures = NULL;
 	}
 	if (record->models != NULL) {
 		for (i = 0; i < record->modelCount; i++) {
@@ -56,7 +56,7 @@ void FileManager::freeEnemy(UINT id) {
 }
 
 // The flags of the models of each enemy: initializers[enemy id] (the table at 0x001EC370)
-// points modelFlags at the table of its enemy. The tables have the flags of ReadEnemyModels.
+// points modelFlags at the table of its enemy. The tables have the flags of ParseEnemyDat.
 extern UINT g_akumuModelFlags[16];
 extern UINT g_armModelFlags[10];
 extern UINT g_armedModelFlags[3];
@@ -189,8 +189,7 @@ void FileManager::SetRoboModelFlags() {
 	this->enemyReader.modelFlags = g_roboModelFlags;
 }
 
-// A vertex of the model the enemy 12 draws with (0x20 bytes): the direction of the light
-// is stored as the normal
+// A vertex of the model of the enemy 12 whose normals SetHorizontalNormals writes (0x20 bytes)
 struct EnemyVertex {
 	D3DVECTOR position;
 	D3DVECTOR normal;
@@ -203,7 +202,7 @@ struct EnemyVertex {
 // Replaces the normal of every vertex of the sixth model of the enemy 12 by the
 // normalized horizontal direction of its position.
 void FileManager::SetHorizontalNormals() {
-	Progress * model = this->enemyRecords[12].models[5];
+	CModel * model = this->enemyRecords[12].models[5];
 	EnemyVertex * vertices;
 	UINT count;
 	model->entryList->LockVertices(model->meshes->entry, (BYTE * *)&vertices, &count, 0);
@@ -283,9 +282,8 @@ BOOL FileManager::checkEvent(UINT id) {
 
 // Address: 0x00028C20
 // Status: matching
-// y selects what is returned: the scene (0), an entry of the array at +0x9C of
-// the scene (1: indexed by the id of the event, as the original does, and z) or
-// an entry of the array at +0x60 (2, entry z).
+// y selects what is returned: the scene (0), a model of a part
+// (1: indexed by the id of the event, as the original does, and z) or a motion (2, entry z).
 void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 	EventInfo * info = EVENTS[id];
 	switch (y) {
@@ -294,7 +292,7 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 	case 1:
 		return &info->parts[id][z];
 	case 2:
-		return info->resources[z];
+		return info->motions[z];
 	}
 	return NULL;
 }
@@ -316,14 +314,14 @@ void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 // hasF8, has44) give the [esi + eax] operand order of the strcpy after
 // the 0x18 byte block. The name after the block is copied from filePos + 6 before filePos
 // advances, which puts add ebx, 0x18 after the rep movsd.
-static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANGUAGE lang) {
+static void parseEventDatScene(UINT * fileBuf, EventInfo * eventInfo, eLANGUAGE lang) {
 	UINT i;
 	char name[260];
 	UINT length;
 	UINT * filePos = (UINT *)((BYTE *)fileBuf + 0x30);
 	eventInfo->duration = *filePos++;
-	eventInfo->useFrom = *filePos++;
-	eventInfo->unusedA = *filePos++;
+	eventInfo->regionsFollowEye = *filePos++;
+	eventInfo->unused_0x10 = *filePos++;
 	eventInfo->drawStageObjects = *filePos++;
 	eventInfo->actorCnt = *filePos++;
 	eventInfo->actors = (Actor *)operator new(eventInfo->actorCnt * sizeof(Actor));
@@ -333,8 +331,8 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 		actor->type = *filePos++;
 		actor->kind = *filePos++;
 		actor->hasPlayerModel = *filePos++;
-		actor->unusedA = *filePos++;
-		actor->unusedB = *filePos++;
+		actor->unused_0x0C = *filePos++;
+		actor->unused_0x10 = *filePos++;
 		actor->pathCnt = *filePos++;
 		if (actor->pathCnt != 0) {
 			actor->pathIndices = (UINT *)operator new(actor->pathCnt * 4);
@@ -579,22 +577,22 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 		memcpy(eventInfo->spanValues, filePos, eventInfo->spanValueCnt * 4);
 		filePos += eventInfo->spanValueCnt;
 	}
-	eventInfo->resourceFileCnt = *filePos++;
-	eventInfo->extraResourceCnt = *filePos++;
-	BOOL has44 = eventInfo->resourceFileCnt != 0;
+	eventInfo->motionFileCnt = *filePos++;
+	eventInfo->extraMotionCnt = *filePos++;
+	BOOL has44 = eventInfo->motionFileCnt != 0;
 	if (has44) {
-		eventInfo->resourceNames = (char **)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceFromEnemy = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->unused_0x54 = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceEnemyIndex = (UINT *)operator new(eventInfo->resourceFileCnt * 4);
-		eventInfo->resourceHeaders = (void **)operator new(eventInfo->resourceFileCnt * 4);
+		eventInfo->motionNames = (char **)operator new(eventInfo->motionFileCnt * 4);
+		eventInfo->motionFromEnemy = (UINT *)operator new(eventInfo->motionFileCnt * 4);
+		eventInfo->unused_0x54 = (UINT *)operator new(eventInfo->motionFileCnt * 4);
+		eventInfo->motionEnemyIndex = (UINT *)operator new(eventInfo->motionFileCnt * 4);
+		eventInfo->motionHeaders = (void **)operator new(eventInfo->motionFileCnt * 4);
 	}
-	for (i = 0; i < eventInfo->resourceFileCnt; i++) {
-		eventInfo->resourceFromEnemy[i] = *filePos++;
+	for (i = 0; i < eventInfo->motionFileCnt; i++) {
+		eventInfo->motionFromEnemy[i] = *filePos++;
 		eventInfo->unused_0x54[i] = *filePos++;
-		eventInfo->resourceEnemyIndex[i] = *filePos++;
-		eventInfo->resourceHeaders[i] = operator new(0x18);
-		memcpy(eventInfo->resourceHeaders[i], filePos, 0x18);
+		eventInfo->motionEnemyIndex[i] = *filePos++;
+		eventInfo->motionHeaders[i] = operator new(0x18);
+		memcpy(eventInfo->motionHeaders[i], filePos, 0x18);
 		strcpy(name, (char *)(filePos + 6));
 		filePos += 6;
 		length = strlen(name) + 1;
@@ -603,8 +601,8 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 			*found = '\0';
 			strcat(name, found + 5);
 		}
-		eventInfo->resourceNames[i] = (char *)operator new(length);
-		strcpy(eventInfo->resourceNames[i], name);
+		eventInfo->motionNames[i] = (char *)operator new(length);
+		strcpy(eventInfo->motionNames[i], name);
 		filePos = (UINT *)((BYTE *)filePos + length);
 		UINT rest = (UINT)filePos & 3;
 		UINT padding;
@@ -618,27 +616,27 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 	eventInfo->kindCnt = *filePos++;
 	if (eventInfo->kindCnt != 0) {
 		eventInfo->kindNames = (char **)operator new(eventInfo->kindCnt * 4);
-		eventInfo->hidesOtherParts = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->hasOutline = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->drawMode = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->textureKeyKind = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->isLayered = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->playerSlot = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->hasExtraPart = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->hasShadowModel = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->unused_0x84 = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->updateFlags = (UINT *)operator new(eventInfo->kindCnt * 4);
+		eventInfo->partSource = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->characterIds = (UINT *)operator new(eventInfo->kindCnt * 4);
 		eventInfo->unused_0x90 = (UINT *)operator new(eventInfo->kindCnt * 4);
-		eventInfo->moverFlags = operator new(eventInfo->kindCnt * 4);
+		eventInfo->isLoaded = operator new(eventInfo->kindCnt * 4);
 	}
 	for (i = 0; i < eventInfo->kindCnt; i++) {
-		eventInfo->hidesOtherParts[i] = *filePos++;
+		eventInfo->hasOutline[i] = *filePos++;
 		eventInfo->drawMode[i] = *filePos++;
 		eventInfo->textureKeyKind[i] = *filePos++;
 		eventInfo->isLayered[i] = *filePos++;
 		eventInfo->playerSlot[i] = *filePos++;
-		eventInfo->hasExtraPart[i] = *filePos++;
+		eventInfo->hasShadowModel[i] = *filePos++;
 		eventInfo->unused_0x84[i] = *filePos++;
-		eventInfo->updateFlags[i] = *filePos++;
+		eventInfo->partSource[i] = *filePos++;
 		eventInfo->characterIds[i] = *filePos++;
 		eventInfo->unused_0x90[i] = *filePos++;
 		strcpy(name, (char *)filePos);
@@ -688,11 +686,11 @@ static void parseEventDatScene_LTCG(UINT * fileBuf, EventInfo * eventInfo, eLANG
 // Status: matching
 // Each of the five languages has six parallel dialogue tables. The final strings
 // are delimited by "$r" markers and copied only for the requested language.
-// Written like its sibling parseTalkEvent_LTCG (0x38530): the 1-or-3 value is an
+// Written like its sibling parseTalkEvent (0x38530): the 1-or-3 value is an
 // if/else after the first store of the header word, and the counters are declared once
 // at function scope. The file is the second parameter (the caller evaluates it between
 // its two pushes) but arrives in eax.
-static void parseEventDatDialogue_LTCG(EventInfo * info, UINT * file, eLANGUAGE lang) {
+static void parseEventDatDialogue(EventInfo * info, UINT * file, eLANGUAGE lang) {
 	UINT i;
 	UINT j;
 	UINT k;
@@ -719,9 +717,9 @@ static void parseEventDatDialogue_LTCG(EventInfo * info, UINT * file, eLANGUAGE 
 	}
 	for (i = 0; i < 5; i++) {
 		if (info->lineCounts[i] > 0) {
-			info->textIds[i] = (UINT *)operator new(info->lineCounts[i] * 4);
+			info->lineCharacters[i] = (UINT *)operator new(info->lineCounts[i] * 4);
 			for (j = 0; j < info->lineCounts[i]; j++) {
-				info->textIds[i][j] = *file++;
+				info->lineCharacters[i][j] = *file++;
 			}
 		}
 	}
@@ -792,41 +790,41 @@ static void parseEventDatDialogue_LTCG(EventInfo * info, UINT * file, eLANGUAGE 
 // Address: 0x0002A2B0
 // Status: matching
 // Only model kind 1 consumes a record from this section. Each model reserves 30
-// Progress slots; the first slot is populated here and animated copies come later.
+// CModel slots; the first slot is populated here and animated copies come later.
 static void parseEventDatModels(EventInfo * info, void * file) {
 	if (info->kindCnt != 0) {
 		info->partCount = (UINT *)operator new(info->kindCnt * 4);
 		memset(info->partCount, 0, info->kindCnt * 4);
-		info->parts = (Progress ***)operator new(info->kindCnt * 4);
+		info->parts = (CModel ***)operator new(info->kindCnt * 4);
 		memset(info->parts, 0, info->kindCnt * 4);
 		for (int i = 0; i < (int)info->kindCnt; i++) {
-			info->parts[i] = (Progress **)operator new(30 * sizeof(Progress *));
-			memset(info->parts[i], 0, 30 * sizeof(Progress *));
+			info->parts[i] = (CModel **)operator new(30 * sizeof(CModel *));
+			memset(info->parts[i], 0, 30 * sizeof(CModel *));
 		}
 		file = (BYTE *)file + 0x10;
 		FileSectionEntry * entry = &((FileSection *)file)->first;
 		for (int i = 0; i < (int)info->kindCnt; i++) {
-			((UINT *)info->moverFlags)[i] = 1;
-			if (info->updateFlags[i] == 1) {
+			((UINT *)info->isLoaded)[i] = 1;
+			if (info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
 			entry += 2;
-				RelocateModels((BYTE *)(entry - 1), entry);
+				RelocateModel((BYTE *)(entry - 1), entry);
 				info->partCount[i]++;
 				if (info->isLayered[i] == 0) {
-					info->parts[i][0] = new Progress;
+					info->parts[i][0] = new CModel;
 				} else {
-					info->parts[i][0] = new CLayeredProgress;
-					((CLayeredProgress *)info->parts[i][0])->stage23Key = 0x102;
+					info->parts[i][0] = new CLayeredModel;
+					((CLayeredModel *)info->parts[i][0])->stage23Key = 0x102;
 				}
-				Progress * model = info->parts[i][0];
+				CModel * model = info->parts[i][0];
 				model->flags &= ~2;
 				model->flags |= 2;
 				model->flags &= ~8;
 				model->flags &= ~4;
-				if (info->hidesOtherParts[i] != 0) {
-					model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+				if (info->hasOutline[i] != 0) {
+					model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				} else {
-					model->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+					model->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				}
 				if (info->textureKeyKind[i] == 0) model->stage1Key = TextureKeyForKind(0);
 				else model->stage1Key = TextureKeyForKind(1);
@@ -841,22 +839,22 @@ static void parseEventDatModels(EventInfo * info, void * file) {
 
 // Address: 0x0002A500
 // Status: matching
-// Based on the matched Progress section readers at 0x2E350 and 0x2E630.
-static void parseEventDatSection09(EventInfo * info, void * file) {
+
+static void parseEventDatShadows(EventInfo * info, void * file) {
 	if (info->kindCnt != 0) {
-		info->extraParts = (CShadowProgress **)operator new(info->kindCnt * 4);
-		memset(info->extraParts, 0, info->kindCnt * 4);
+		info->shadowModels = (CShadowModel **)operator new(info->kindCnt * 4);
+		memset(info->shadowModels, 0, info->kindCnt * 4);
 		file = (BYTE *)file + 0x10;
 		FileSectionEntry * entry = &((FileSection *)file)->first;
 		for (int i = 0; i < (int)info->kindCnt; i++) {
-			if (info->hasExtraPart[i] != 0 && info->updateFlags[i] == 1) {
+			if (info->hasShadowModel[i] != 0 && info->partSource[i] == 1) {
 				FileSectionEntry * cur = entry;
 			entry += 2;
-				RelocateModels((BYTE *)(entry - 1), entry);
-				info->extraParts[i] = new CShadowProgress;
-				info->extraParts[i]->flags &= ~2;
-				info->extraParts[i]->flags |= 2;
-				info->extraParts[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+				RelocateModel((BYTE *)(entry - 1), entry);
+				info->shadowModels[i] = new CShadowModel;
+				info->shadowModels[i]->flags &= ~2;
+				info->shadowModels[i]->flags |= 2;
+				info->shadowModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 				entry = (FileSectionEntry *)((BYTE *)file + cur->next);
 			}
 		}
@@ -865,33 +863,33 @@ static void parseEventDatSection09(EventInfo * info, void * file) {
 
 // Address: 0x0002A640
 // Status: matching
-// The original mistakenly clears the section-08 table, using its count, after
+// The original mistakenly clears clothModels, using its count, after
 // allocating any of the three tables here. Preserve that store and its order.
 // The switch has no default: for another kind models is left uninitialized (an
 // original defect, C4701); VC7 homes it in the dead slot of file, which is what
 // the original loads on that path. The cases are in the original's block order.
-static void parseEventDatSection050607(EventInfo * info, void * file, int kind) {
+static void parseEventDatLookModels(EventInfo * info, void * file, int kind) {
 	file = (BYTE *)file + 0x10;
 	FileSection * section = (FileSection *)file;
 	info->lookModelCnts[kind] = section->count;
 	if (info->lookModelCnts[kind] > 0) {
-		Progress ** models;
+		CModel ** models;
 		switch (kind) {
-		case 2: models = info->lookModels[2] = (Progress **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
-		case 1: models = info->lookModels[1] = (Progress **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
-		case 0: models = info->lookModels[0] = (Progress **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
+		case 2: models = info->lookModels[2] = (CModel **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
+		case 1: models = info->lookModels[1] = (CModel **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
+		case 0: models = info->lookModels[0] = (CModel **)operator new(info->lookModelCnts[kind] * 4); memset(info->clothModels, 0, info->clothCnt * 4); break;
 		}
 		FileSectionEntry * entry = &((FileSection *)file)->first;
 		for (UINT i = 0; i < info->lookModelCnts[kind]; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
-			RelocateModels((BYTE *)(entry - 1), entry);
-			models[i] = new Progress;
+			RelocateModel((BYTE *)(entry - 1), entry);
+			models[i] = new CModel;
 			models[i]->flags &= ~2;
 			models[i]->flags |= 2;
 			models[i]->flags &= ~8;
 			models[i]->flags &= ~4;
-			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+			models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			models[i]->stage1Key = TextureKeyForKind(0);
 			models[i]->drawMode = models[i]->wholeMesh != 0 ? 5 : 2;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
@@ -902,11 +900,11 @@ static void parseEventDatSection050607(EventInfo * info, void * file, int kind) 
 // Address: 0x0002A7D0
 // Status: matching
 // The second memset targets +0xA8 again in the original, leaving +0xAC uncleared.
-static void parseEventDatSection08(EventInfo * info, void * file) {
+static void parseEventDatClothModels(EventInfo * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	info->clothCnt = ((FileSection *)file)->count;
 	if (info->clothCnt > 0) {
-		info->clothModels = (Progress **)operator new(info->clothCnt * 4);
+		info->clothModels = (CModel **)operator new(info->clothCnt * 4);
 		memset(info->clothModels, 0, info->clothCnt * 4);
 		info->clothGrids = (CClothGrid **)operator new(info->clothCnt * 4);
 		memset(info->clothModels, 0, info->clothCnt * 4);
@@ -914,14 +912,14 @@ static void parseEventDatSection08(EventInfo * info, void * file) {
 		for (UINT i = 0; i < info->clothCnt; i++) {
 			FileSectionEntry * cur = entry;
 			entry += 2;
-			RelocateModels((BYTE *)(entry - 1), entry);
-			info->clothModels[i] = new Progress;
-			Progress * model = info->clothModels[i];
+			RelocateModel((BYTE *)(entry - 1), entry);
+			info->clothModels[i] = new CModel;
+			CModel * model = info->clothModels[i];
 			model->flags &= ~2;
 			model->flags |= 2;
 			model->flags &= ~8;
 			model->flags &= ~4;
-			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)entry);
+			model->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)entry);
 			model->stage1Key = TextureKeyForKind(0);
 			model->drawMode = model->wholeMesh != 0 ? 5 : 2;
 			entry = (FileSectionEntry *)((BYTE *)file + cur->next);
@@ -946,13 +944,13 @@ static void parseEventDatTextures(EventInfo * info, void * file) {
 
 // Address: 0x0002A9B0
 // Status: matching
-static void BindPartModelData(EventInfo * info, void * file) {
+static void BindPartModelTextures(EventInfo * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	for (UINT i = 0; i < info->kindCnt; i++) {
-		if (info->updateFlags[i] == 1) {
-			info->modelData[i] = (UINT *)((BYTE *)(entry + 1));
-			info->parts[i][0]->partTextures = info->modelData[i];
+		if (info->partSource[i] == 1) {
+			info->partTextures[i] = (UINT *)((BYTE *)(entry + 1));
+			info->parts[i][0]->partTextures = info->partTextures[i];
 			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 		}
 	}
@@ -960,7 +958,7 @@ static void BindPartModelData(EventInfo * info, void * file) {
 
 // Address: 0x0002AA10
 // Status: matching
-static void BindClothModelData(void * file, EventInfo * info) {
+static void BindClothModelTextures(void * file, EventInfo * info) {
 	file = (BYTE *)file + 0x10;
 	FileSection * section = (FileSection *)file;
 	FileSectionEntry * entry = &section->first;
@@ -972,13 +970,13 @@ static void BindClothModelData(void * file, EventInfo * info) {
 
 // Address: 0x0002AA40
 // Status: matching
-static void BindSectionSlots(EventInfo * info, void * file) {
+static void BindEventMotions(EventInfo * info, void * file) {
 	file = (BYTE *)file + 0x10;
 	FileSectionEntry * entry = &((FileSection *)file)->first;
-	for (UINT i = 0; i < info->resourceFileCnt + info->extraResourceCnt; i++) {
-		if (info->resourceFromEnemy[i] == 0) {
-			info->resources[i] = (BYTE *)(entry + 1);
-			RelocateEntries(info->resources[i]);
+	for (UINT i = 0; i < info->motionFileCnt + info->extraMotionCnt; i++) {
+		if (info->motionFromEnemy[i] == 0) {
+			info->motions[i] = (BYTE *)(entry + 1);
+			RelocateMotion(info->motions[i]);
 			entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 		}
 	}
@@ -990,11 +988,11 @@ static void BindSectionSlots(EventInfo * info, void * file) {
 // The wind vectors are copied by a three-step loop that VC7 unrolls (the
 // interleaved order of the copies and the zero stores after the last one come
 // from it; written-out stores schedule the zeros earlier).
-// The .bin's 0x250-byte records configure the secondary cloth/hair models.
-static void ConfigureSecondaryModels(EventInfo * info) {
+// The .bin's 0x250-byte records configure the cloth grids.
+static void CreateClothGrids(EventInfo * info) {
 	if (info->clothCnt > 0) {
 		for (UINT i = 0; i < info->clothCnt; i++) {
-			CClothGrid * owned = new CClothGrid((Progress *)info->clothModels[i]);
+			CClothGrid * owned = new CClothGrid((CModel *)info->clothModels[i]);
 			info->clothGrids[i] = owned;
 			owned->MakeGrid();
 			PlayerPart * record = (PlayerPart *)((BYTE *)info->binData + 0x1648 + i * sizeof(PlayerPart));
@@ -1011,7 +1009,7 @@ static void ConfigureSecondaryModels(EventInfo * info) {
 				owned->winds[0].w = 0.0f;
 				owned->winds[1].w = 0.0f;
 				owned->wobbleStrength = record->wobbleStrength;
-				info->clothModels[i]->height = record->modelHeight;
+				info->clothModels[i]->outlineDepth = record->modelOutlineDepth;
 				owned->PlaceNodesOnMeshes();
 			}
 		}
@@ -1072,16 +1070,16 @@ static void BindEventEffects(EventInfo * info, void * file) {
 	}
 }
 
-// The model data of one of the three kinds of secondary models (the same three as
-// parseEventDatSection050607, in the .bin): each model takes the data of its entry.
-// The table is chosen by a switch over kind, as in parseEventDatSection050607.
-static inline void attachModelData(EventInfo * info, void * file, int kind) {
+// The part textures of one of the three kinds of look models (the same three as
+// parseEventDatLookModels, in the .bin): each model takes those of its entry.
+// The table is chosen by a switch over kind, as in parseEventDatLookModels.
+static inline void BindLookModelTextures(EventInfo * info, void * file, int kind) {
 	file = (BYTE *)file + 0x10;
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	for (UINT i = 0; i < info->lookModelCnts[kind]; i++) {
 		FileSectionEntry * cur = entry;
 		entry++;
-		Progress ** models;
+		CModel ** models;
 		switch (kind) {
 		case 2: models = info->lookModels[2]; break;
 		case 1: models = info->lookModels[1]; break;
@@ -1094,7 +1092,7 @@ static inline void attachModelData(EventInfo * info, void * file, int kind) {
 
 // Address: 0x0002AD60
 // Status: matching
-// The dialogue section uses the item++ form of ReadEnemySections (entry = part, part = entry,
+// The dialogue section uses the item++ form of ParseEnemyBin (entry = part, part = entry,
 // entry += 2), and the .bin state is a ternary (neg; sbb; add 4). The static helpers take
 // (info, file) like their siblings: the caller evaluates the register argument between the
 // pushes in parameter order.
@@ -1115,51 +1113,51 @@ BOOL FileManager::readEvent() {
 		strcpy(path, "D:\\Media\\Event\\Event\\");
 		strcat(path, g_eventMappings[findInEventMappingArray(id)].filename);
 		strcat(path, ".dat");
-		if (this->BeginReadFromPath(path, (void **)&this->eventBin)) this->eventState.progress = 1;
+		if (this->BeginReadFromPath(path, (void **)&this->eventFileBuf)) this->eventState.progress = 1;
 		break;
 	case 1:
-		if (this->CacheHeldFile()) {
-			part = &((FileSection *)this->eventBin)->first;
-			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene_LTCG((UINT *)part, info, this->eventState.language);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			if (this->eventState.language == eLANGUAGE_JA) parseEventDatScene_LTCG((UINT *)part, info, eLANGUAGE_JA);
+		if (this->FinishRead()) {
+			part = &((FileSection *)this->eventFileBuf)->first;
+			if (this->eventState.language != eLANGUAGE_JA) parseEventDatScene((UINT *)part, info, this->eventState.language);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			if (this->eventState.language == eLANGUAGE_JA) parseEventDatScene((UINT *)part, info, eLANGUAGE_JA);
 			{
-				FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+				FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
 				part = entry;
 				entry += 2;
-				if (entry->size != 0) parseEventDatDialogue_LTCG(info, (UINT *)(entry + 1), this->eventState.language);
+				if (entry->size != 0) parseEventDatDialogue(info, (UINT *)(entry + 1), this->eventState.language);
 			}
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
 			parseEventDatModels(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			parseEventDatSection050607(info, part, 0);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			parseEventDatSection050607(info, part, 1);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			parseEventDatSection050607(info, part, 2);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			parseEventDatSection08(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
-			parseEventDatSection09(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			parseEventDatLookModels(info, part, 0);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			parseEventDatLookModels(info, part, 1);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			parseEventDatLookModels(info, part, 2);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			parseEventDatClothModels(info, part);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
+			parseEventDatShadows(info, part);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
 			parseEventDatTextures(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
 			parseEventDatEffects(info, part);
-			part = (FileSectionEntry *)((BYTE *)this->eventBin + part->next);
+			part = (FileSectionEntry *)((BYTE *)this->eventFileBuf + part->next);
 			part++;
 			if (((FileSection *)part)->count > 0) AddWavInfo(info->id + 100, part);
-			VirtualFree((void *)this->eventBin, 0, MEM_RELEASE);
-			this->eventBin = 0;
+			VirtualFree((void *)this->eventFileBuf, 0, MEM_RELEASE);
+			this->eventFileBuf = 0;
 			this->eventState.progress = 2;
 			return FALSE;
 		}
 		break;
 	case 2:
-		if (info->kindCnt != 0) info->modelData = (UINT **)operator new(info->kindCnt * 4);
-		if (info->resourceFileCnt != 0) info->resources = (void **)operator new((info->resourceFileCnt + info->extraResourceCnt) * 4);
+		if (info->kindCnt != 0) info->partTextures = (UINT **)operator new(info->kindCnt * 4);
+		if (info->motionFileCnt != 0) info->motions = (void **)operator new((info->motionFileCnt + info->extraMotionCnt) * 4);
 		if (info->sceneAnimationCnt != 0) info->sceneAnimations = (void **)operator new(info->sceneAnimationCnt * 4);
-		memset(info->modelData, 0, info->kindCnt * 4);
-		memset(info->resources, 0, info->resourceFileCnt * 4);
+		memset(info->partTextures, 0, info->kindCnt * 4);
+		memset(info->motions, 0, info->motionFileCnt * 4);
 		memset(info->sceneAnimations, 0, info->sceneAnimationCnt * 4);
 		id = this->eventReader.eventId;
 		strcpy(path, "D:\\Media\\Event\\Event\\");
@@ -1168,21 +1166,21 @@ BOOL FileManager::readEvent() {
 		this->eventState.progress = this->BeginReadFromPath(path, (void **)&this->eventFiles[id]) ? 3 : 4;
 		return FALSE;
 	case 3:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			part = &((FileSection *)this->eventFiles[this->eventReader.eventId])->first;
 			info->binData = part + 3;
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			BindPartModelData(info, part);
+			BindPartModelTextures(info, part);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			attachModelData(info, part, 0);
+			BindLookModelTextures(info, part, 0);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			attachModelData(info, part, 1);
+			BindLookModelTextures(info, part, 1);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			attachModelData(info, part, 2);
+			BindLookModelTextures(info, part, 2);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			BindClothModelData(part, info);
+			BindClothModelTextures(part, info);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
-			BindSectionSlots(info, part);
+			BindEventMotions(info, part);
 			part = (FileSectionEntry *)((BYTE *)this->eventFiles[this->eventReader.eventId] + part->next);
 			FileSectionEntry * section = part;
 			part++;
@@ -1194,7 +1192,7 @@ BOOL FileManager::readEvent() {
 				entry = (FileSectionEntry *)((BYTE *)part + entry->next);
 			}
 			BindEventEffects(info, (BYTE *)this->eventFiles[this->eventReader.eventId] + section->next);
-			ConfigureSecondaryModels(info);
+			CreateClothGrids(info);
 			this->eventState.progress = 4;
 			return FALSE;
 		}
@@ -1222,8 +1220,8 @@ void FileManager::freeEvent(UINT id) {
 			operator delete(info->clothGrids);
 		}
 		if (info->sceneAnimations != NULL) operator delete(info->sceneAnimations);
-		if (info->resources != NULL) operator delete(info->resources);
-		if (info->modelData != NULL) operator delete(info->modelData);
+		if (info->motions != NULL) operator delete(info->motions);
+		if (info->partTextures != NULL) operator delete(info->partTextures);
 		VirtualFree((void *)this->eventFiles[id], 0, MEM_RELEASE);
 		this->eventFiles[id] = 0;
 		ReleaseWavInfo(info->id + 100);
@@ -1242,11 +1240,11 @@ void FileManager::freeEvent(UINT id) {
 		}
 		for (i = 0; i < info->textureCnt; i++) g_textureSlots.ReleaseTexture(info->textures[i]);
 		if (info->textures != NULL) operator delete(info->textures);
-		if (info->extraParts != NULL) {
+		if (info->shadowModels != NULL) {
 			for (i = 0; i < info->kindCnt; i++) {
-				if (info->extraParts[i] != NULL && info->updateFlags[i] == 1) delete info->extraParts[i];
+				if (info->shadowModels[i] != NULL && info->partSource[i] == 1) delete info->shadowModels[i];
 			}
-			operator delete(info->extraParts);
+			operator delete(info->shadowModels);
 		}
 		if (info->clothModels != NULL) {
 			for (i = 0; i < info->clothCnt; i++) {
@@ -1275,7 +1273,7 @@ void FileManager::freeEvent(UINT id) {
 		if (info->parts != NULL) {
 			for (i = 0; i < info->kindCnt; i++) {
 				if (info->parts[i] != NULL) {
-					if (info->updateFlags[i] == 1) {
+					if (info->partSource[i] == 1) {
 						for (UINT j = 0; j < info->partCount[i]; j++) {
 							if (info->parts[i][j] != NULL) delete info->parts[i][j];
 						}
@@ -1310,7 +1308,7 @@ void FileManager::freeEvent(UINT id) {
 			if (info->lineStyles[language] != NULL) operator delete(info->lineStyles[language]);
 		}
 		for (UINT language = 0; language < 5; language++) {
-			if (info->textIds[language] != NULL) operator delete(info->textIds[language]);
+			if (info->lineCharacters[language] != NULL) operator delete(info->lineCharacters[language]);
 		}
 		for (UINT language = 0; language < 5; language++) {
 			if (info->pageCounts[language] != NULL) operator delete(info->pageCounts[language]);
@@ -1326,31 +1324,31 @@ void FileManager::freeEvent(UINT id) {
 				if (info->kindNames[i] != NULL) operator delete(info->kindNames[i]);
 			}
 		}
-		if (info->moverFlags != NULL) operator delete(info->moverFlags);
+		if (info->isLoaded != NULL) operator delete(info->isLoaded);
 		if (info->unused_0x90 != NULL) operator delete(info->unused_0x90);
 		if (info->characterIds != NULL) operator delete(info->characterIds);
-		if (info->updateFlags != NULL) operator delete(info->updateFlags);
+		if (info->partSource != NULL) operator delete(info->partSource);
 		if (info->unused_0x84 != NULL) operator delete(info->unused_0x84);
-		if (info->hasExtraPart != NULL) operator delete(info->hasExtraPart);
+		if (info->hasShadowModel != NULL) operator delete(info->hasShadowModel);
 		if (info->playerSlot != NULL) operator delete(info->playerSlot);
 		if (info->isLayered != NULL) operator delete(info->isLayered);
 		if (info->textureKeyKind != NULL) operator delete(info->textureKeyKind);
 		if (info->drawMode != NULL) operator delete(info->drawMode);
-		if (info->hidesOtherParts != NULL) operator delete(info->hidesOtherParts);
+		if (info->hasOutline != NULL) operator delete(info->hasOutline);
 		if (info->kindNames != NULL) operator delete(info->kindNames);
-		if (info->resourceNames != NULL) {
-			for (i = 0; i < info->resourceFileCnt; i++) {
-				if (info->resourceNames[i] != NULL) operator delete(info->resourceNames[i]);
+		if (info->motionNames != NULL) {
+			for (i = 0; i < info->motionFileCnt; i++) {
+				if (info->motionNames[i] != NULL) operator delete(info->motionNames[i]);
 			}
-			operator delete(info->resourceNames);
+			operator delete(info->motionNames);
 		}
-		for (i = 0; i < info->resourceFileCnt; i++) {
-			if (info->resourceHeaders[i] != NULL) operator delete(info->resourceHeaders[i]);
+		for (i = 0; i < info->motionFileCnt; i++) {
+			if (info->motionHeaders[i] != NULL) operator delete(info->motionHeaders[i]);
 		}
-		if (info->resourceHeaders != NULL) operator delete(info->resourceHeaders);
-		if (info->resourceEnemyIndex != NULL) operator delete(info->resourceEnemyIndex);
+		if (info->motionHeaders != NULL) operator delete(info->motionHeaders);
+		if (info->motionEnemyIndex != NULL) operator delete(info->motionEnemyIndex);
 		if (info->unused_0x54 != NULL) operator delete(info->unused_0x54);
-		if (info->resourceFromEnemy != NULL) operator delete(info->resourceFromEnemy);
+		if (info->motionFromEnemy != NULL) operator delete(info->motionFromEnemy);
 		if (info->spanValues != NULL) operator delete(info->spanValues);
 		for (i = 0; i < info->pathCnt; i++) {
 			if (info->curves[i] != NULL) operator delete(info->curves[i]);

@@ -17,7 +17,7 @@ BOOL FileManager::readCacheTableEntry() {
 	case 0:
 		this->cacheTableEntryReadState = this->BeginReadFromPath((char *)this->currentFileId, &this->cacheTableEntryBuf) ? 1 : 3;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->cacheTableEntryReadDone = TRUE;
@@ -72,7 +72,7 @@ void FileManager::freeCacheTableEntry(UINT id) {
 
 // Address: 0x000262B0
 // Status: matching
-// Reads Cache<counter>.tbl and turns its offsets into pointers. A switch over the
+// Reads Cache<id>.tbl and turns its offsets into pointers. A switch over the
 // state with the blocks in the original's order (2, then 0 falling into 1); the
 // success of BeginReadFromPath as the then-branch puts the failure after the final
 // return, and the offset is updated through a pointer to it (load, add, store).
@@ -84,7 +84,7 @@ BOOL FileManager::readCacheTable() {
 		this->cacheTableRead = TRUE;
 		return FALSE;
 	case 0:
-		wsprintf(pathBuf, "D:\\Media\\Cache\\Cache%02d.tbl", this->cacheCounter);
+		wsprintf(pathBuf, "D:\\Media\\Cache\\Cache%02d.tbl", this->cacheTableId);
 		if (this->BeginReadFromPath(pathBuf, (void **)&this->cacheTableFileBuf)) {
 			this->cacheTableReadState = 1;
 		} else {
@@ -92,7 +92,7 @@ BOOL FileManager::readCacheTable() {
 			return FALSE;
 		}
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		SCacheTable * fbuf = this->cacheTableFileBuf;
@@ -124,7 +124,7 @@ SCacheTable * FileManager::getCacheTable(int id, UINT y, UINT z) {
 
 // Address: 0x000263C0
 // Status: matching
-// Reads DmCache<counter>.tbl the same way.
+// Reads DmCache<id>.tbl the same way.
 BOOL FileManager::readDmCacheTable() {
 	char pathBuf[260];
 	switch (this->dmCacheTableReadState) {
@@ -133,7 +133,7 @@ BOOL FileManager::readDmCacheTable() {
 		this->dmCacheTableRead = TRUE;
 		return FALSE;
 	case 0:
-		wsprintf(pathBuf, "D:\\Media\\Cache\\DmCache%02d.tbl", this->dmCacheCounter);
+		wsprintf(pathBuf, "D:\\Media\\Cache\\DmCache%02d.tbl", this->dmCacheTableId);
 		if (this->BeginReadFromPath(pathBuf, (void **)&this->dmCacheTableBuffer)) {
 			this->dmCacheTableReadState = 1;
 		} else {
@@ -141,7 +141,7 @@ BOOL FileManager::readDmCacheTable() {
 			return FALSE;
 		}
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		SCacheTable * fbuf = this->dmCacheTableBuffer;
@@ -173,12 +173,12 @@ SCacheTable * FileManager::getDmCacheTable(UINT id, UINT y, UINT z) {
 
 // Address: 0x000264D0
 // Status: matching
-BOOL FileManager::initCache(int counter) {
+BOOL FileManager::initCacheTable(int id) {
 	if (this->cacheTableFileBuf != NULL) {
 		VirtualFree(this->cacheTableFileBuf, 0, MEM_RELEASE);
 		this->cacheTableFileBuf = NULL;
 	}
-	this->cacheCounter = counter;
+	this->cacheTableId = id;
 	this->cacheTableReadState = 0;
 	this->cacheTableRead = FALSE;
 	return TRUE;
@@ -195,12 +195,12 @@ void FileManager::freeCacheTable(UINT id) {
 
 // Address: 0x00026550
 // Status: matching
-BOOL FileManager::initDmCacheTable(int counter) {
+BOOL FileManager::initDmCacheTable(int id) {
 	if (this->dmCacheTableBuffer != NULL) {
 		VirtualFree(this->dmCacheTableBuffer, 0, MEM_RELEASE);
 		this->dmCacheTableBuffer = NULL;
 	}
-	this->dmCacheCounter = counter;
+	this->dmCacheTableId = id;
 	this->dmCacheTableReadState = 0;
 	this->dmCacheTableRead = FALSE;
 	return TRUE;
@@ -258,8 +258,8 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 	switch (y) {
 	case 0:
 		z -= id * 0x400;
-		if (z >= obj->bin1Count) return NULL;
-		return obj->bin1[z];
+		if (z >= obj->trackCount) return NULL;
+		return obj->tracks[z];
 	case 1:
 		z -= id * 0x400;
 		if (z >= obj->textures1Count) return NULL;
@@ -285,12 +285,12 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 		if (z >= obj->tagCount) return NULL;
 		return obj->tags[z];
 	case 7:
-		if (z >= obj->bin7Count) return NULL;
-		return obj->bin7[z];
+		if (z >= obj->recordTableCount) return NULL;
+		return obj->recordTables[z];
 	case 8:
 		z -= id * 0x400;
-		if (z >= obj->bin8Count) return NULL;
-		return obj->bin8[z];
+		if (z >= obj->boxPartCount) return NULL;
+		return obj->boxParts[z];
 	}
 	return NULL;
 }
@@ -335,7 +335,7 @@ BOOL FileManager::readCarObj() {
 		break;
 	case 2:
 	binHeld:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)reader.file);
 			reader.entry = &((FileSection *)reader.file)->first;
 			reader.state = 4;
@@ -349,18 +349,18 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->bin1 = (void **)operator new(section->count * 4);
+		reader.cur->tracks = (void **)operator new(section->count * 4);
 		reader.state = 6;
 	case 6:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->bin1[i] = (void *)entry->offset;
+					reader.cur->tracks[i] = (void *)entry->offset;
 				} else {
-					reader.cur->bin1[i] = NULL;
+					reader.cur->tracks[i] = NULL;
 				}
-				reader.cur->bin1Count++;
+				reader.cur->trackCount++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -375,18 +375,18 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->bin2 = (void **)operator new(section->count * 4);
+		reader.cur->partTextures1 = (void **)operator new(section->count * 4);
 		reader.state = 9;
 	case 9:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->bin2[i] = (void *)entry->offset;
+					reader.cur->partTextures1[i] = (void *)entry->offset;
 				} else {
-					reader.cur->bin2[i] = NULL;
+					reader.cur->partTextures1[i] = NULL;
 				}
-				reader.cur->bin2Count++;
+				reader.cur->partTextures1Count++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -401,18 +401,18 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->bin3 = (void **)operator new(section->count * 4);
+		reader.cur->partTextures2 = (void **)operator new(section->count * 4);
 		reader.state = 0xC;
 	case 0xC:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->bin3[i] = (void *)entry->offset;
+					reader.cur->partTextures2[i] = (void *)entry->offset;
 				} else {
-					reader.cur->bin3[i] = NULL;
+					reader.cur->partTextures2[i] = NULL;
 				}
-				reader.cur->bin3Count++;
+				reader.cur->partTextures2Count++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -481,18 +481,18 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->bin7 = (void **)operator new(section->count * 4);
+		reader.cur->recordTables = (void **)operator new(section->count * 4);
 		reader.state = 0x18;
 	case 0x18:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->bin7[i] = (void *)entry->offset;
+					reader.cur->recordTables[i] = (void *)entry->offset;
 				} else {
-					reader.cur->bin7[i] = NULL;
+					reader.cur->recordTables[i] = NULL;
 				}
-				reader.cur->bin7Count++;
+				reader.cur->recordTableCount++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -507,18 +507,18 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->bin8 = (void **)operator new(section->count * 4);
+		reader.cur->boxParts = (void **)operator new(section->count * 4);
 		reader.state = 0x1B;
 	case 0x1B:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->bin8[i] = (void *)entry->offset;
+					reader.cur->boxParts[i] = (void *)entry->offset;
 				} else {
-					reader.cur->bin8[i] = NULL;
+					reader.cur->boxParts[i] = NULL;
 				}
-				reader.cur->bin8Count++;
+				reader.cur->boxPartCount++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -538,7 +538,7 @@ BOOL FileManager::readCarObj() {
 		break;
 	case 0x1D:
 	datHeld:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)reader.file);
 			reader.entry = &((FileSection *)reader.file)->first;
 			reader.state = 0x1F;
@@ -604,7 +604,7 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
-		reader.cur->models1 = (Progress **)operator new(section->count * 4);
+		reader.cur->models1 = (CModel **)operator new(section->count * 4);
 		reader.state = 0x27;
 	case 0x27:
 		i = 0;
@@ -612,15 +612,15 @@ BOOL FileManager::readCarObj() {
 			do {
 				if (entry->size != 0) {
 					data = (BYTE *)entry->offset + 0x10;
-					RelocateModels((void *)entry->offset, data);
-					reader.cur->models1[i] = new Progress;
+					RelocateModel((void *)entry->offset, data);
+					reader.cur->models1[i] = new CModel;
 					reader.cur->models1[i]->flags &= ~2;
 					reader.cur->models1[i]->flags |= 2;
 					reader.cur->models1[i]->shaderIndex = 2;
-					reader.cur->models1[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+					reader.cur->models1[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 					reader.cur->models1[i]->stage1Key = reader.cur->textures1[0];
 					reader.cur->models1[i]->drawMode = 2;
-					reader.cur->models1[i]->partTextures = (UINT *)reader.cur->bin2[i];
+					reader.cur->models1[i]->partTextures = (UINT *)reader.cur->partTextures1[i];
 				} else {
 					reader.cur->models1[i] = NULL;
 				}
@@ -639,7 +639,7 @@ BOOL FileManager::readCarObj() {
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
-		reader.cur->models2 = (Progress **)operator new(section->count * 4);
+		reader.cur->models2 = (CModel **)operator new(section->count * 4);
 		reader.state = 0x2A;
 	case 0x2A:
 		i = 0;
@@ -647,11 +647,11 @@ BOOL FileManager::readCarObj() {
 			do {
 				if (entry->size != 0) {
 					data = (BYTE *)entry->offset + 0x10;
-					RelocateModels((void *)entry->offset, data);
-					reader.cur->models2[i] = new Progress;
-					reader.cur->models2[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+					RelocateModel((void *)entry->offset, data);
+					reader.cur->models2[i] = new CModel;
+					reader.cur->models2[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 					reader.cur->models2[i]->drawMode = 2;
-					reader.cur->models2[i]->partTextures = (UINT *)reader.cur->bin3[i];
+					reader.cur->models2[i]->partTextures = (UINT *)reader.cur->partTextures2[i];
 				} else {
 					reader.cur->models2[i] = NULL;
 				}
@@ -689,13 +689,13 @@ void FileManager::freeCarObj(UINT id) {
 	UINT i;
 	CarObject * obj;
 	if (reader.cur != NULL) {
-		if (reader.cur->bin8 != NULL) {
-			operator delete(reader.cur->bin8);
-			reader.cur->bin8 = NULL;
+		if (reader.cur->boxParts != NULL) {
+			operator delete(reader.cur->boxParts);
+			reader.cur->boxParts = NULL;
 		}
-		if (reader.cur->bin7 != NULL) {
-			operator delete(reader.cur->bin7);
-			reader.cur->bin7 = NULL;
+		if (reader.cur->recordTables != NULL) {
+			operator delete(reader.cur->recordTables);
+			reader.cur->recordTables = NULL;
 		}
 		if (reader.cur->tags != NULL) {
 			operator delete(reader.cur->tags);
@@ -727,13 +727,13 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(reader.cur->table4);
 			reader.cur->table4 = NULL;
 		}
-		if (reader.cur->bin3 != NULL) {
-			operator delete(reader.cur->bin3);
-			reader.cur->bin3 = NULL;
+		if (reader.cur->partTextures2 != NULL) {
+			operator delete(reader.cur->partTextures2);
+			reader.cur->partTextures2 = NULL;
 		}
-		if (reader.cur->bin2 != NULL) {
-			operator delete(reader.cur->bin2);
-			reader.cur->bin2 = NULL;
+		if (reader.cur->partTextures1 != NULL) {
+			operator delete(reader.cur->partTextures1);
+			reader.cur->partTextures1 = NULL;
 		}
 		if (reader.cur->textures2 != NULL) {
 			for (i = 0; i < reader.cur->textures2Count; i++) {
@@ -749,9 +749,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(reader.cur->textures1);
 			reader.cur->textures1 = NULL;
 		}
-		if (reader.cur->bin1 != NULL) {
-			operator delete(reader.cur->bin1);
-			reader.cur->bin1 = NULL;
+		if (reader.cur->tracks != NULL) {
+			operator delete(reader.cur->tracks);
+			reader.cur->tracks = NULL;
 		}
 		if (reader.cur->dat != NULL) {
 			VirtualFree(reader.cur->dat, 0, MEM_RELEASE);
@@ -768,13 +768,13 @@ void FileManager::freeCarObj(UINT id) {
 	if (obj != NULL) {
 		while (obj->id != id) {
 		}
-		if (obj->bin8 != NULL) {
-			operator delete(obj->bin8);
-			obj->bin8 = NULL;
+		if (obj->boxParts != NULL) {
+			operator delete(obj->boxParts);
+			obj->boxParts = NULL;
 		}
-		if (obj->bin7 != NULL) {
-			operator delete(obj->bin7);
-			obj->bin7 = NULL;
+		if (obj->recordTables != NULL) {
+			operator delete(obj->recordTables);
+			obj->recordTables = NULL;
 		}
 		if (obj->tags != NULL) {
 			operator delete(obj->tags);
@@ -806,13 +806,13 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(obj->table4);
 			obj->table4 = NULL;
 		}
-		if (obj->bin3 != NULL) {
-			operator delete(obj->bin3);
-			obj->bin3 = NULL;
+		if (obj->partTextures2 != NULL) {
+			operator delete(obj->partTextures2);
+			obj->partTextures2 = NULL;
 		}
-		if (obj->bin2 != NULL) {
-			operator delete(obj->bin2);
-			obj->bin2 = NULL;
+		if (obj->partTextures1 != NULL) {
+			operator delete(obj->partTextures1);
+			obj->partTextures1 = NULL;
 		}
 		if (obj->textures2 != NULL) {
 			for (i = 0; i < obj->textures2Count; i++) {
@@ -828,9 +828,9 @@ void FileManager::freeCarObj(UINT id) {
 			operator delete(obj->textures1);
 			obj->textures1 = NULL;
 		}
-		if (obj->bin1 != NULL) {
-			operator delete(obj->bin1);
-			obj->bin1 = NULL;
+		if (obj->tracks != NULL) {
+			operator delete(obj->tracks);
+			obj->tracks = NULL;
 		}
 		if (obj->dat != NULL) {
 			VirtualFree(obj->dat, 0, MEM_RELEASE);
@@ -885,7 +885,7 @@ void * FileManager::getEnding(UINT id, UINT y, UINT z) {
 // Address: 0x000278F0
 // Status: matching
 // Makes the texture handles of tex_xxx.dat: one for each entry that has data.
-void FileManager::MakeTexHandles(void * file) {
+void FileManager::MakeEndingTextures(void * file) {
 	FileSection * section = (FileSection *)file;
 	UINT i = 0;
 	FileSectionEntry * entry = &section->first;
@@ -907,7 +907,7 @@ void FileManager::MakeTexHandles(void * file) {
 // Status: matching
 // Keeps the header of playdemo01.dat and relocates the pointers of its entries
 // (offsets from the start of the file).
-void FileManager::KeepPlayDemo(void * file) {
+void FileManager::KeepEndingPlayDemo(void * file) {
 	EndingFile * demo = (EndingFile *)file;
 	this->ending.count = demo->count;
 	this->ending.chapterAndMission = demo->chapterAndMission;
@@ -920,7 +920,7 @@ void FileManager::KeepPlayDemo(void * file) {
 		for (UINT k = 0; k < 4; k++) {
 			if (this->ending.entries[i].players[k] != NULL) {
 				this->ending.entries[i].players[k] = (EndingPlayer *)((BYTE *)this->ending.entries[i].players[k] + (UINT)demo);
-				this->ending.entries[i].players[k]->trailer = &this->ending.entries[i].players[k]->trailerStart;
+				this->ending.entries[i].players[k]->inputRecord = &this->ending.entries[i].players[k]->firstInput;
 			}
 		}
 		if (this->ending.entries[i].cameras != NULL) {
@@ -949,10 +949,10 @@ BOOL FileManager::readEnding() {
 		}
 		this->ending.state = 1;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->KeepPlayDemo(this->ending.file);
+		this->KeepEndingPlayDemo(this->ending.file);
 		this->ending.state = 2;
 	case 2:
 		switch (g_Language.Get()) {
@@ -977,10 +977,10 @@ BOOL FileManager::readEnding() {
 		}
 		this->ending.state = 3;
 	case 3:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->MakeTexHandles(this->ending.texFile);
+		this->MakeEndingTextures(this->ending.texFile);
 		VirtualFree(this->ending.texFile, 0, MEM_RELEASE);
 		this->ending.state = 4;
 	case 4:
@@ -991,8 +991,7 @@ BOOL FileManager::readEnding() {
 	}
 }
 
-// The enemy records: the FileManager table at 0x278 (24 of 0x30 bytes), laid out like the
-// people records
+
 
 // Address: 0x00027C70
 // Status: matching

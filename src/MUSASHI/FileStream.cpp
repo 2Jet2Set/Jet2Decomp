@@ -497,11 +497,11 @@ HRESULT __stdcall CFileStream::CreateInner() {
 		}
 	}
 	if (hr >= 0) {
-		hr = MakeNamedEvent(0, 0, 0, 0, &this->doneEvent, 0);
+		hr = MakeEventGroup(0, 0, 0, 0, &this->doneEvent, 0);
 		if (hr >= 0) {
-			hr = MakeNamedEvent(0, 1, 0, 0, &this->busyEvent, 0);
+			hr = MakeEventGroup(0, 1, 0, 0, &this->busyEvent, 0);
 			if (hr >= 0) {
-				hr = MakeNamedEvent(0, 0, 0, 0, &this->finishEvent, 0);
+				hr = MakeEventGroup(0, 0, 0, 0, &this->finishEvent, 0);
 				if (hr >= 0) {
 					if (this->desc.mode & 8) {
 						hr = StartAlertableThread(this->busyEvent, ReadStep, this, 0, &this->readThread, 0);

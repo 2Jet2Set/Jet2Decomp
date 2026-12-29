@@ -57,7 +57,7 @@ void CPauseScreen::SelectItem() {
 		break;
 	case 1:
 		g_lpActMan->SetGlobal((eGLOBAL)0x1AE, 1);
-		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, someCharIdArray[this->items[1][this->pages[1].selection].id]);
+		g_lpActMan->SetGlobal(eGLOBAL_SELECTEDCHARID, g_portraitCharIds[this->items[1][this->pages[1].selection].id]);
 		this->flags |= 0x40000000;
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -79,7 +79,7 @@ void CPauseScreen::SelectItem() {
 			this->SetPageChildren(this->page, TRUE);
 			break;
 		case 2:
-			if (g_XboxSaveManager.CheckHeadersSigned(headers)) {
+			if (g_XboxSaveManager.CanSave(headers)) {
 				this->SetPageChildren(0, FALSE);
 				CreateSaveMenu(0, headers);
 			} else {
@@ -107,7 +107,7 @@ void CPauseScreen::SelectItem() {
 					}
 				}
 			}
-			this->SetStageChild(this->items[this->page][this->pages[3].selection].id, this->items[this->page][this->pages[3].selection].value, TRUE);
+			this->ShowStageGoals(this->items[this->page][this->pages[3].selection].id, this->items[this->page][this->pages[3].selection].value, TRUE);
 			playSound(eSFXFILE_SYS, 0, NULL);
 			break;
 		}
@@ -146,7 +146,7 @@ void CPauseScreen::GoBack() {
 		playSound(eSFXFILE_SYS, 2, NULL);
 		return;
 	case 3:
-		this->SetStageChild(0, 0, FALSE);
+		this->ShowStageGoals(0, 0, FALSE);
 		this->page = 0;
 		this->SetPageChildren(0, TRUE);
 		playSound(eSFXFILE_SYS, 2, NULL);
@@ -157,27 +157,27 @@ void CPauseScreen::GoBack() {
 
 // Address: 0x000790D0
 // Status: matching
-void CPauseScreen::PreviousToggle() {
-	if (this->page == 0 && this->hasToggle && (this->mode == 0 || this->mode == 1)) {
-		this->SetToggleChild(this->toggle, FALSE);
-		if (--this->toggle < 0) {
-			this->toggle = 1;
+void CPauseScreen::PreviousMap() {
+	if (this->page == 0 && this->hasCityMap && (this->mode == 0 || this->mode == 1)) {
+		this->ShowMap(this->shownMap, FALSE);
+		if (--this->shownMap < 0) {
+			this->shownMap = 1;
 		}
 		playSound(eSFXFILE_SYS, 8, NULL);
-		this->SetToggleChild(this->toggle, TRUE);
+		this->ShowMap(this->shownMap, TRUE);
 	}
 }
 
 // Address: 0x00079140
 // Status: matching
-void CPauseScreen::NextToggle() {
-	if (this->page == 0 && this->hasToggle && (this->mode == 0 || this->mode == 1)) {
-		this->SetToggleChild(this->toggle, FALSE);
-		if (++this->toggle > 1) {
-			this->toggle = 0;
+void CPauseScreen::NextMap() {
+	if (this->page == 0 && this->hasCityMap && (this->mode == 0 || this->mode == 1)) {
+		this->ShowMap(this->shownMap, FALSE);
+		if (++this->shownMap > 1) {
+			this->shownMap = 0;
 		}
 		playSound(eSFXFILE_SYS, 8, NULL);
-		this->SetToggleChild(this->toggle, TRUE);
+		this->ShowMap(this->shownMap, TRUE);
 	}
 }
 
@@ -364,7 +364,7 @@ void CPauseScreen::MoveCursorLeft() {
 	case 3: {
 		RoboyMenuPage * pg;
 		int sel;
-		this->SetStageChild(0, 0, FALSE);
+		this->ShowStageGoals(0, 0, FALSE);
 		pg = &this->pages[this->page];
 		sel = this->pages[this->page].selection - 1;
 		if (sel < 0) {
@@ -376,7 +376,7 @@ void CPauseScreen::MoveCursorLeft() {
 			}
 		}
 		pg->selection = sel;
-		this->SetStageChild(this->items[this->page][sel].id, this->items[this->page][sel].value, TRUE);
+		this->ShowStageGoals(this->items[this->page][sel].id, this->items[this->page][sel].value, TRUE);
 		break;
 	}
 	}
@@ -409,7 +409,7 @@ void CPauseScreen::MoveCursorRight() {
 		RoboyMenuPage * pg;
 		int sel;
 		int count;
-		this->SetStageChild(0, 0, FALSE);
+		this->ShowStageGoals(0, 0, FALSE);
 		count = this->pages[this->page].count;
 		pg = &this->pages[this->page];
 		sel = pg->selection + 1;
@@ -422,7 +422,7 @@ void CPauseScreen::MoveCursorRight() {
 			}
 		}
 		pg->selection = sel;
-		this->SetStageChild(this->items[this->page][sel].id, this->items[this->page][sel].value, TRUE);
+		this->ShowStageGoals(this->items[this->page][sel].id, this->items[this->page][sel].value, TRUE);
 		playSound(eSFXFILE_SYS, 8, NULL);
 		return;
 	}
@@ -433,7 +433,7 @@ void CPauseScreen::MoveCursorRight() {
 // Address: 0x00079740
 // Status: matching
 // Reads the active controller, like CRoboyMenuFull::PollController; buttons
-// 0x100 and 0x200 toggle the page (toggle).
+// 0x100 and 0x200 switch the map (shownMap).
 void CPauseScreen::ReadInput() {
 	if (g_activeControllerInput.pressedButtonMask & 4) {
 		this->SelectItem();
@@ -597,11 +597,11 @@ void CPauseScreen::ReadInput() {
 	}
 
 	if (g_activeControllerInput.pressedButtonMask & 0x100) {
-		this->PreviousToggle();
+		this->PreviousMap();
 		return;
 	}
 	if (g_activeControllerInput.pressedButtonMask & 0x200) {
-		this->NextToggle();
+		this->NextMap();
 	}
 }
 

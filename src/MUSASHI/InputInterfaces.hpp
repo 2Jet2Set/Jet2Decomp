@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/InputInterfaces.hpp
-The interfaces of the input wrapper's manager (CInputManager) and of its device objects (CInputDevice): their
+The interfaces of the input wrapper's manager (CMGameInput8) and of its device objects (CInputDevice): their
 virtual members without the destructor slot each class adds. The game makes the manager with CreateInputManager, opens a
 device for each connected pad and reads its state through the tracker's description. */
 
@@ -25,7 +25,7 @@ struct TrackerInfo {
 	DWORD countersSize;
 	BYTE * state;
 	int * held;
-	int * repeat;
+	int * doublePress;
 	DWORD idleFrames;
 };
 
@@ -55,8 +55,8 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall GetObjectValue(int object, DWORD * value, DWORD * range) = 0;
 	virtual HRESULT __stdcall GetDeviceCaps(DWORD * devType, DIDeviceCaps * caps) = 0;
 	virtual HRESULT __stdcall GetDataFormat(DIDataFormat * format) = 0;
-	virtual HRESULT __stdcall SetRepeatThreshold(DWORD threshold) = 0;
-	virtual HRESULT __stdcall GetRepeatThreshold(DWORD * threshold) = 0;
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime) = 0;
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime) = 0;
 	virtual HRESULT __stdcall GetGranularity(DWORD * out) = 0;
 };
 
@@ -66,16 +66,16 @@ struct __declspec(novtable) IInputManager {
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD window, DWORD unused) = 0;
 	virtual HRESULT __stdcall SetEnumInterval(UINT interval) = 0;
-	virtual HRESULT __stdcall PollDevices(UINT * deviceCount, UINT * objectCount) = 0;   // slot 5
+	virtual HRESULT __stdcall PollDevices(UINT * deviceCount, UINT * controllerCount) = 0; // slot 5
 	virtual HRESULT __stdcall FindDevice(void * key, UINT kindAndIndex, IInputDevice * * out) = 0;   // slot 6: a device
 	virtual HRESULT __stdcall RemoveDevice(IUnknown * device) = 0;
 	virtual HRESULT __stdcall CreateController(void * entry, DWORD * out) = 0;
-	virtual HRESULT __stdcall AddObject(CController * controller) = 0;
-	virtual HRESULT __stdcall GetObjectAt(UINT index, IUnknown * * out) = 0;
-	virtual HRESULT __stdcall RemoveObject(IUnknown * object) = 0;
+	virtual HRESULT __stdcall AddController(CController * controller) = 0;
+	virtual HRESULT __stdcall GetController(UINT index, IUnknown * * out) = 0;
+	virtual HRESULT __stdcall RemoveController(IUnknown * object) = 0;
 	virtual HRESULT __stdcall ShowControlPanel() = 0;
 	virtual HRESULT __stdcall CountDevicesOfType(UINT type, UINT * count) = 0;
-	virtual HRESULT __stdcall SetDevicesRepeatThreshold(DWORD threshold) = 0;
+	virtual HRESULT __stdcall SetDevicesDoublePressTime(DWORD doublePressTime) = 0;
 	virtual HRESULT __stdcall CreateControllers(ControllerSetup * setup) = 0;
 	virtual HRESULT __stdcall Shutdown() = 0;
 	virtual HRESULT __stdcall GetTrackerInfo(DWORD index, TrackerInfo * info) = 0;

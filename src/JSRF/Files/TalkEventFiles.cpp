@@ -4,7 +4,7 @@ The table's strings open its .rdata in the image, behind the stage object reader
 the talk event path, as an object's own data comes out ahead of its functions' constants.
 */
 #include <string.h>
-#include "../Effect/EffectView.hpp"
+#include "EffectAndStageObjFiles.hpp"
 #include "Language.hpp"
 
 // Address: 0x001EEB68
@@ -318,7 +318,7 @@ TalkEventMapping talkEventMapping[301] = {
 // marked for reading, a known one is ready.
 BOOL FileManager::initTalkEvent(UINT id) {
 	TalkEventNode * previous = NULL;
-	TalkEventNode ** link = &this->talkEventEvents;
+	TalkEventNode ** link = &this->talkEvents;
 	while (*link != NULL) {
 		TalkEventNode * event = *link;
 		if (event->id == id) goto found;
@@ -339,7 +339,7 @@ found:
 		(*link)->id = id;
 		this->talkEventId = id;
 		this->eventState.language = g_Language.Get();
-		this->talkEventLoadStep = 0;
+		this->unused_0x157C = 0;
 		this->talkEventState = 0;
 		return TRUE;
 	}
@@ -350,18 +350,18 @@ found:
 // Address: 0x00038530
 // Status: matching
 // Builds a talk event from the contents of its file: a header, then the
-// tables of each part of the talk for the five languages (the numbers of
-// every part and line), then the texts of the language wanted. The texts of a
+// tables of the lines of the talk for the five languages (the numbers of
+// every line and page), then the texts of the language wanted. The pages of a
 // line end with "$r"; the texts of the languages in front of the wanted one
 // are skipped. The header word at +8 is stored in charDelay twice (the second
 // store is the computed value).
 // The original passes the file in eax (a static function of the object that a
 // function of it calls).
-// Source forms the bytes depend on: the header is read with *filePos++ and the section
+// Source forms the bytes depend on: the header is read with *filePos++ and the line
 // counts by a 5-step loop (unrolled by VC7); the 2-or-4 value is an if/else (VC7 turns it
 // into sete/lea only after dead-store elimination, so the first store stays); `end` is
 // declared once before the line loop, which carries it in a stack slot.
-static void parseTalkEvent_LTCG(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE lang) {
+static void parseTalkEvent(UINT * fileBuf, TalkEventNode * talkEvent, eLANGUAGE lang) {
 	UINT * filePos = fileBuf;
 	UINT i;
 	UINT j;
@@ -377,84 +377,84 @@ static void parseTalkEvent_LTCG(UINT * fileBuf, TalkEventNode * talkEvent, eLANG
 	}
 	talkEvent->flags = *filePos++;
 	for (i = 0; i < 5; i++) {
-		talkEvent->sectionCount[i] = *filePos++;
+		talkEvent->lineCounts[i] = *filePos++;
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineCounts[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->lineCounts[i][j] = *filePos++;
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->pageCounts[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
+				talkEvent->pageCounts[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->textIds[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->textIds[i][j] = *filePos++;
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->lineCharacters[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
+				talkEvent->lineCharacters[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineStyles[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->lineStyles[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->lineStyles[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->secondBoxFlags[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->secondBoxFlags[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->secondBoxFlags[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->lineWaits[i] = (UINT *)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->lineWaits[i] = (UINT *)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
 				talkEvent->lineWaits[i][j] = *filePos++;
 			}
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (talkEvent->sectionCount[i] > 0) {
-			talkEvent->delays[i] = (UINT **)operator new(talkEvent->sectionCount[i] * 4);
-			for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-				talkEvent->delays[i][j] = (UINT *)operator new(talkEvent->lineCounts[i][j] * 4);
-				for (k = 0; k < talkEvent->lineCounts[i][j]; k++) {
-					talkEvent->delays[i][j][k] = *filePos++;
+		if (talkEvent->lineCounts[i] > 0) {
+			talkEvent->pageFrames[i] = (UINT **)operator new(talkEvent->lineCounts[i] * 4);
+			for (j = 0; j < talkEvent->lineCounts[i]; j++) {
+				talkEvent->pageFrames[i][j] = (UINT *)operator new(talkEvent->pageCounts[i][j] * 4);
+				for (k = 0; k < talkEvent->pageCounts[i][j]; k++) {
+					talkEvent->pageFrames[i][j][k] = *filePos++;
 				}
 			}
 		}
 	}
 	char * text = (char *)filePos;
 	for (i = 0; i < (UINT)lang; i++) {
-		for (j = 0; j < talkEvent->sectionCount[i]; j++) {
-			for (k = 0; k < talkEvent->lineCounts[i][j]; k++) {
+		for (j = 0; j < talkEvent->lineCounts[i]; j++) {
+			for (k = 0; k < talkEvent->pageCounts[i][j]; k++) {
 				while (!(text[0] == '$' && text[1] == 'r')) text++;
 				text += 2;
 			}
 		}
 	}
 	char * end = text;
-	talkEvent->lines = (char **)operator new(talkEvent->sectionCount[lang] * 4);
-	for (i = 0; i < talkEvent->sectionCount[lang]; i++) {
+	talkEvent->texts = (char **)operator new(talkEvent->lineCounts[lang] * 4);
+	for (i = 0; i < talkEvent->lineCounts[lang]; i++) {
 		k = 0;
 		for (;;) {
 			if (end[0] == '$' && end[1] == 'r') {
 				end += 2;
 				k++;
-				if (k >= talkEvent->lineCounts[lang][i]) break;
+				if (k >= talkEvent->pageCounts[lang][i]) break;
 			}
 			end++;
 		}
 		UINT size = end - text + 1;
-		talkEvent->lines[i] = (char *)operator new(size);
-		memcpy(talkEvent->lines[i], text, size);
-		talkEvent->lines[i][size - 1] = '\0';
+		talkEvent->texts[i] = (char *)operator new(size);
+		memcpy(talkEvent->texts[i], text, size);
+		talkEvent->texts[i][size - 1] = '\0';
 		text = end;
 	}
 }
@@ -479,7 +479,7 @@ BOOL FileManager::readTalkEvent() {
 	char path[260];
 	// The head pointer local only renumbers VC7's temporaries: without it the animation
 	// read of state 4 takes the base/index order [edi+eax] instead of [eax+edi].
-	TalkEventNode ** head = &this->talkEventEvents;
+	TalkEventNode ** head = &this->talkEvents;
 	TalkEventNode ** link = head;
 	for (TalkEventNode * event = *link; event != NULL && event->id != this->talkEventId; event = *link) {
 		link = &event->next;
@@ -490,22 +490,22 @@ BOOL FileManager::readTalkEvent() {
 		if (filename == NULL) goto done;
 		strcpy(path, "D:\\Media\\Event\\TalkEvent\\");
 		strcat(path, filename);
-		if (this->BeginReadFromPath(path, &this->eventBin)) {
+		if (this->BeginReadFromPath(path, &this->eventFileBuf)) {
 			this->talkEventState = 1;
 		}
 		break;
 	}
 	case 1:
-		if (this->CacheHeldFile()) {
-			parseTalkEvent_LTCG((UINT *)this->eventBin, *link, (eLANGUAGE)this->eventState.language);
-			VirtualFree(this->eventBin, 0, MEM_RELEASE);
-			this->eventBin = NULL;
+		if (this->FinishRead()) {
+			parseTalkEvent((UINT *)this->eventFileBuf, *link, (eLANGUAGE)this->eventState.language);
+			VirtualFree(this->eventFileBuf, 0, MEM_RELEASE);
+			this->eventFileBuf = NULL;
 			goto done;
 		}
 		break;
 	case 2:
-		this->talkEventLoadFrame = 0;
-		this->talkEventLoadStep = 2;
+		this->unused_0x1580 = 0;
+		this->unused_0x157C = 2;
 		this->talkEventState = 3;
 		return FALSE;
 	case 3:
@@ -515,7 +515,7 @@ BOOL FileManager::readTalkEvent() {
 		}
 		break;
 	case 4:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			FileSectionEntry * entry = &((FileSection *)(*link)->camFile)->first;
 			for (int i = 0; i < 4; i++) {
 				FileSectionEntry * cur = entry;
@@ -531,7 +531,7 @@ BOOL FileManager::readTalkEvent() {
 		}
 		break;
 	case 9:
-		(*link)->unused_0xC8 = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].unused_0x08;
+		(*link)->roll = talkEventMapping[getTalkEventMappingIndex(this->talkEventId)].roll;
 		(*link)->readPending = 0;
 		return TRUE;
 	}
@@ -546,7 +546,7 @@ done:
 // Whether the talk event has been read (dereferences the event even when
 // there is none).
 BOOL FileManager::checkTalkEvent(UINT id) {
-	TalkEventNode ** link = &this->talkEventEvents;
+	TalkEventNode ** link = &this->talkEvents;
 	for (TalkEventNode * event = *link; event != NULL && event->id != (int)id; event = *link) {
 		link = &event->next;
 	}
@@ -557,7 +557,7 @@ BOOL FileManager::checkTalkEvent(UINT id) {
 // Status: matching
 // The talk event with the id (NULL when y is set).
 void * FileManager::getTalkEvent(UINT id, BOOL y, DWORD z) {
-	TalkEventNode ** link = &this->talkEventEvents;
+	TalkEventNode ** link = &this->talkEvents;
 	for (TalkEventNode * event = *link; event != NULL && event->id != (int)id; event = *link) {
 		link = &event->next;
 	}
@@ -571,7 +571,7 @@ void * FileManager::getTalkEvent(UINT id, BOOL y, DWORD z) {
 // Status: matching
 // Frees a talk event and its tables and takes it out of the list.
 void FileManager::freeTalkEvent(UINT id) {
-	TalkEventNode ** link = &this->talkEventEvents;
+	TalkEventNode ** link = &this->talkEvents;
 	for (TalkEventNode * found = *link; found != NULL && found->id != (int)id; found = *link) {
 		link = &found->next;
 	}
@@ -583,24 +583,24 @@ void FileManager::freeTalkEvent(UINT id) {
 		VirtualFree(event->camFile, 0, MEM_RELEASE);
 		event->camFile = NULL;
 	}
-	if (event->lines != NULL) {
+	if (event->texts != NULL) {
 		UINT i;
-		for (i = 0; i < event->sectionCount[event->language]; i++) {
-			if (event->lines[i] != NULL) {
-				operator delete(event->lines[i]);
+		for (i = 0; i < event->lineCounts[event->language]; i++) {
+			if (event->texts[i] != NULL) {
+				operator delete(event->texts[i]);
 			}
 		}
-		operator delete(event->lines);
+		operator delete(event->texts);
 	}
 	UINT i;
 	for (i = 0; i < 5; i++) {
-		if (event->delays[i] != NULL) {
-			for (UINT j = 0; j < event->sectionCount[i]; j++) {
-				if (event->delays[i][j] != NULL) {
-					operator delete(event->delays[i][j]);
+		if (event->pageFrames[i] != NULL) {
+			for (UINT j = 0; j < event->lineCounts[i]; j++) {
+				if (event->pageFrames[i][j] != NULL) {
+					operator delete(event->pageFrames[i][j]);
 				}
 			}
-			operator delete(event->delays[i]);
+			operator delete(event->pageFrames[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {
@@ -619,13 +619,13 @@ void FileManager::freeTalkEvent(UINT id) {
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->textIds[i] != NULL) {
-			operator delete(event->textIds[i]);
+		if (event->lineCharacters[i] != NULL) {
+			operator delete(event->lineCharacters[i]);
 		}
 	}
 	for (i = 0; i < 5; i++) {
-		if (event->lineCounts[i] != NULL) {
-			operator delete(event->lineCounts[i]);
+		if (event->pageCounts[i] != NULL) {
+			operator delete(event->pageCounts[i]);
 		}
 	}
 	if (event->next != NULL) {
@@ -634,18 +634,18 @@ void FileManager::freeTalkEvent(UINT id) {
 	if (event->prev != NULL) {
 		event->prev->next = event->next;
 	}
-	TalkEventNode * head = this->talkEventEvents;
+	TalkEventNode * head = this->talkEvents;
 	if (head->next != NULL) {
 		if (event == head) {
 			TalkEventNode * next = event->next;
 			operator delete(event);
-			this->talkEventEvents = next;
+			this->talkEvents = next;
 			return;
 		}
 	}
 	if (head->next == NULL && event == head) {
 		operator delete(event);
-		this->talkEventEvents = NULL;
+		this->talkEvents = NULL;
 		return;
 	}
 	operator delete(event);

@@ -10,28 +10,28 @@ CGraffitiTagBoard (vtable 0x001D9118, its constructor and destructor) that prepa
 #include <string.h>
 #include "../Event/Action.hpp"
 #include "../Event/CFadeManager.hpp"
-#include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage, rint (Progress)
+#include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled, g_texIndexPerStage, rint (CModel)
 #include "../Core/CBatchBuffer.hpp" // g_textureOps
 #include "../../MUSASHI/MMatrix.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
 // The vertex buffers of the quads (Graffiti.hpp)
-extern CQuadBatch * g_rowQuads[5];
+extern CQuadBatch * g_previewQuads[5];
 extern CQuadBatch * g_unusedQuad;
 extern CQuadBatch * g_tagQuad;
-extern DWORD * g_savedPixels;   // a copy of the pixels of brushSurface, 0x100000 bytes
-extern WORD * g_savedPalette;    // 0x2000 bytes
+extern DWORD * g_savedPixels;   // a copy of the pixels of canvasSurface, 0x100000 bytes
+extern WORD * g_savedThumbnail;  // 0x2000 bytes
 extern WORD * g_savedPicture;    // 0x80000 bytes
-extern UINT g_picturePixelCounts[];    // the pixels (dwords) of the picture by size index
+extern UINT g_picturePixelCounts[];    // the pixels (dwords) of the picture by tag size
 
 struct GraffitiSize { int w; int h; };
 struct GraffitiPlace { float x; float y; float scale; };
 struct GraffitiPixels { UINT pitch; UINT cols; UINT rows; UINT step; };
-extern GraffitiVertex g_rowVertices[8];   // the quad of the row, drawn through g_rowQuads
-extern GraffitiVertex g_tagQuadVertices[4];    // the quad of the text, drawn through g_tagQuad
-extern GraffitiSize  g_tagPictureSizes[];     // by size index: size of the picture
+extern GraffitiVertex g_previewVertices[8]; // the quad of the preview, drawn through g_previewQuads
+extern GraffitiVertex g_tagQuadVertices[4];    // the quad of the tag, drawn through g_tagQuad
+extern GraffitiSize  g_tagPictureSizes[];     // by tag size: size of the picture
 extern GraffitiPos   g_picturePositions[];     // position
-extern GraffitiPlace g_rowPlaces[];
+extern GraffitiPlace g_previewPlaces[];
 extern float g_tagQuadWidths[];
 extern float g_tagQuadHeights[];
 extern float g_tagQuadTexWidths[];
@@ -42,12 +42,12 @@ extern GraffitiSize  g_filePictureSizes[];
 
 #include "CGraffitiMenu.hpp"
 
-// The graffiti editor action (vtable 0x001DA2C0, GraffitiTagEdit.hpp), the object eACTID 0x1DE3
-#include "CGraffitiEditor.hpp"
+// The page that picks the graffiti to use (vtable 0x001DA2C0, GraffitiTagEdit.hpp), the object eACTID 0x1DE3
+#include "CGraffitiPicker.hpp"
 
 void SetFadeEndColour(DWORD packed, float fSpeed);
 int  IsFadeOver();
-void drawTextEx(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
+void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 // Per language: two strings of the small action CGraffitiTagBoard
 extern char ** g_tagBoardHints[];
 // Per language: the strings of the tag board

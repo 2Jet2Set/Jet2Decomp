@@ -20,7 +20,7 @@ Results of the float-returning functions pass through the g_floatResults scratch
 
 // [.rdata]
 // Address: 0x001E0E9C
-const float g_inv65536 = 1.5259022e-05f;
+const float g_inv65535 = 1.5259022e-05f;
 // Address: 0x001E0EA0
 const float g_radToU16Angle1 = 10430.378f;
 // Address: 0x001E0EA4
@@ -112,7 +112,7 @@ __asm {
 	and eax, 0xffff
 	mov dword ptr [g_floatResults], eax
 	fild dword ptr [g_floatResults]
-	fmul dword ptr [g_inv65536]
+	fmul dword ptr [g_inv65535]
 	ret
 	ALIGN 16
 }
@@ -497,7 +497,7 @@ __asm {
 
 // Address: 0x0014C770
 // Status: matching
-__declspec(naked) int __cdecl ACos(float x) {
+__declspec(naked) int __cdecl ASin(float x) {
 __asm {
 	fld dword ptr [esp+4]
 	fld1
@@ -516,7 +516,7 @@ __asm {
 
 // Address: 0x0014C7A0
 // Status: matching
-__declspec(naked) int __cdecl ASin(float x) {
+__declspec(naked) int __cdecl ACos(float x) {
 __asm {
 	fld dword ptr [esp+4]
 	fld1
@@ -641,8 +641,8 @@ __asm {
 // Address: 0x0014C890
 // Status: matching
 // It subtracts x from y, scales the difference by z and adds x back afterwards. Assembly like
-// vSubScaleAdd: the fill behind its ret is the assembler's (a jmp over a lea), not the compiler's nops.
-__declspec(naked) float __cdecl sub_scale_add(float x, float y, float z) {
+// vLerp: the fill behind its ret is the assembler's (a jmp over a lea), not the compiler's nops.
+__declspec(naked) float __cdecl Lerp(float x, float y, float z) {
 __asm {
 	fld dword ptr [esp+8]
 	fsub dword ptr [esp+4]
@@ -655,7 +655,7 @@ __asm {
 
 // Address: 0x0014C8B0
 // Status: matching
-__declspec(naked) void __fastcall vSubScaleAdd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a) {
+__declspec(naked) void __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a) {
 __asm {
 	mov eax, dword ptr [esp+4]
 	movss xmm7, dword ptr [esp+8]
@@ -947,7 +947,7 @@ __asm {
 
 // Address: 0x0014CD50
 // Status: matching
-__declspec(naked) void __fastcall vInverse(D3DVECTOR * out, D3DVECTOR * v) {
+__declspec(naked) void __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v) {
 __asm {
 	push ebx
 	mov eax, dword ptr [edx]

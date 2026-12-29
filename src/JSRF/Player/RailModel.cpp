@@ -7,7 +7,7 @@ when the collider touched something and 4 deletes the action.
 */
 
 #include <string.h>
-#include "RailModel.hpp"
+#include "CRailSlider.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
@@ -53,12 +53,12 @@ inline void CRailSlider::DrawListUncoveredPause(unsigned phase) {
 void CRailSlider::DrawListDefault(unsigned phase) {
 	if (phase == 8) {
 		if (this->state > 0) {
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateY(this->angle + 0x8000);
 			this->model->Draw(this->animation, this->frame);
 		}
 	} else {
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		D3DVECTOR place;
 		TransformVertex(&place.x, NULL);
 		this->m_fZ = place.z;
@@ -70,13 +70,13 @@ void CRailSlider::DrawListDefault(unsigned phase) {
 void CRailSlider::DrawListFreezeCam(unsigned phase) {
 	if (phase == 8) {
 		if (this->state > 0) {
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateY(this->angle + 0x8000);
 			this->model->Draw(this->animation, this->frame);
 		}
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	} else {
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		D3DVECTOR place;
 		TransformVertex(&place.x, NULL);
 		this->m_fZ = place.z;
@@ -109,9 +109,9 @@ void CRailSlider::WaitForDelete() {
 // Status: matching
 void CRailSlider::UpdateCollider() {
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->angle + 0x8000);
-	g_collisionManager.setupSphereCollider(this->body.collider, &g_railSliderBody);
+	g_collisionManager.TransformSphereCollider(this->body.collider, &g_railSliderBody);
 	g_collisionManager.addColliderSphereQuery(&this->body);
 	PopMatrix();
 }

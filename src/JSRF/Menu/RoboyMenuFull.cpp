@@ -34,12 +34,12 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->items[0] = (RoboyMenuItem *)operator new(sizeof(g_roboyMenuRootItems));
 	memcpy(this->items[0], g_roboyMenuRootItems, sizeof(g_roboyMenuRootItems));
 	this->items[3] = (RoboyMenuItem *)operator new(13 * sizeof(RoboyMenuItem));
-	this->FillFlagItems();
+	this->FillTutorialItems();
 	this->items[13] = (RoboyMenuItem *)operator new(3 * sizeof(RoboyMenuItem));
 	this->FillOptionItems();
-	this->count = 30;
+	this->songCount = 30;
 	this->pages[5].count = 30;
-	this->items[5] = (RoboyMenuItem *)operator new(this->count * sizeof(RoboyMenuItem));
+	this->items[5] = (RoboyMenuItem *)operator new(this->songCount * sizeof(RoboyMenuItem));
 	this->FillMusicItems();
 	this->items[6] = (RoboyMenuItem *)operator new(4 * sizeof(RoboyMenuItem));
 	this->items[8] = (RoboyMenuItem *)operator new(13 * sizeof(RoboyMenuItem));
@@ -189,7 +189,7 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 		if (create) {
 			if (this->children[1] == 0) {
 				this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MENUCHILD_MIN, eACTID_MENUCHILD_MAX);
-				new CStageListPage(this, this->children[1], (eACTFLAG)0x100);
+				new CTestRunPage(this, this->children[1], (eACTFLAG)0x100);
 			}
 		} else {
 			child = g_lpActMan->GetAction(this->children[1]);
@@ -274,10 +274,10 @@ void CRoboyMenuFull::SetPageChild(int page, BOOL create) {
 
 // Address: 0x00075490
 // Status: matching
-// Items of page 3 (13 entries): an item is enabled when special flag
-// 0x180 + n is set, and its value is special flag 0x1A0 + n. Any enabled item
+// Items of page 3 (the 13 tutorials): an item is enabled when flag
+// 0x180 + n of eFLAGLIST_RIDDLETAPE is set, and its value is flag 0x1A0 + n. Any enabled item
 // enables item 2 of page 0.
-void CRoboyMenuFull::FillFlagItems() {
+void CRoboyMenuFull::FillTutorialItems() {
 	int i;
 	if (this->items[3] != NULL) {
 		for (i = 0; i < 13; i++) {
@@ -287,10 +287,10 @@ void CRoboyMenuFull::FillFlagItems() {
 			this->items[3][i].value = -1;
 		}
 		for (i = 0; i < 13; i++) {
-			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_SPECIAL, 0x1A0 + i - 0x20)) {
+			if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 0x1A0 + i - 0x20)) {
 				this->items[0][2].enabled = TRUE;
 				this->items[3][i].enabled = TRUE;
-				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_SPECIAL, 0x1A0 + i)) {
+				if (g_SaveData.CheckFlagConditionUnpacked(eFLAGLIST_RIDDLETAPE, 0x1A0 + i)) {
 					this->items[3][i].value = 1;
 				} else {
 					this->items[3][i].value = 0;
@@ -331,13 +331,13 @@ void CRoboyMenuFull::FillOptionItems() {
 
 // Address: 0x00075640
 // Status: matching
-// Items of page 5 (garage music): count songs, values 0x1E onwards, all
+// Items of page 5 (garage music): songCount songs, values 0x1E onwards, all
 // enabled; enables item 4 of page 0. The enabled flag is written twice and
 // read back, as in the original.
 void CRoboyMenuFull::FillMusicItems() {
 	UINT i;
 	if (this->items[5] != NULL) {
-		for (i = 0; i < this->count; i++) {
+		for (i = 0; i < this->songCount; i++) {
 			this->items[5][i].id = i;
 			this->items[5][i].page = 0;
 			this->items[5][i].enabled = TRUE;

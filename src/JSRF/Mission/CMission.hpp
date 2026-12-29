@@ -13,7 +13,7 @@ are declared as far as this object uses them.
 #include "../Files/SaveData.hpp" // eFLAGLIST
 #include <xtl.h>
 #include "../Files/CResourceManager.hpp"
-#include "Progress.hpp"
+#include "CModel.hpp"
 
 // Mission bin data
 enum CoordinateType {
@@ -80,7 +80,7 @@ union CmdArg {
 	float  f;
 	char * s;
 };
-void showOverlay2(CmdArg * args);
+void ScriptShowOverlay(CmdArg * args);
 
 // Command opcodes (eCMD). The other opcodes are written as numbers: 94 and 95 spawn and despawn the pickups, 96 and 97
 // the stationary cars.
@@ -219,7 +219,7 @@ struct MissionBin {
 	OffCnt talkCharacters;           // 0xA4
 	OffCnt graffitiSouls;            // 0xAC
 	OffCnt challengeRegionLists;     // 0xB4
-	OffCnt unused2;                  // 0xBC
+	OffCnt unused_0xBC;              // 0xBC
 	OffCnt exitNameRegions;          // 0xC4
 	OffCnt racePathLists;            // 0xCC
 	OffCnt cameraRegions;            // 0xD4
@@ -318,7 +318,7 @@ struct BinTalkCharacter {    // 0x170 bytes
 
 struct BinChallenge {        // 0x20 bytes
 	BYTE   pad_0x00[0x10];
-	OffCnt steps;
+	OffCnt volumes;
 	OffCnt failVolumes;
 };
 
@@ -378,13 +378,13 @@ struct MissionExit {
 	CmdArg args[16];
 };
 
-// Node of the list of actions the mission keeps for later removal
-// (CMission::actNodes).
-struct MissionActNode {
+// A car set the mission has made (CStageObjectManager::AddCarSet)
+// (CMission::carSets).
+struct MissionCarSet {
 	eACTID                 actID;
 	int                    key;
-	MissionActNode *   next;
-	MissionActNode * * ptrToNextOfPrev;
+	MissionCarSet *   next;
+	MissionCarSet * * ptrToNextOfPrev;
 };
 
 // A list the mission allocated for one of its bin lists: the ids of the actions
@@ -434,8 +434,8 @@ struct CMission : CActBase {
 	DWORD * mysteryTapesAllocated;             // 0x234
 	BOOL   hasPendingLoaderCmd;                // 0x238
 	UINT   pendingNonblockingCmdIndex;         // 0x23C
-	MissionActNode *  actNodes;            // 0x240, list head
-	MissionActNode ** actNodesTail;        // 0x244, points at the last next field
+	MissionCarSet *  carSets;              // 0x240, list head
+	MissionCarSet ** carSetsTail;          // 0x244, points at the last next field
 	DWORD  showText1Active; // 0x248, show text 1: a text is showing
 	DWORD  showText1Ended; // 0x24C, it has ended and its sequencing step is due
 	UINT   showText1PageFrames; // 0x250, frames a page stays; counts down on the last page
@@ -455,8 +455,8 @@ struct CMission : CActBase {
 	UINT   showTextPageFrames; // 0x288, frames a page stays; counts down on the last page
 	UINT   showTextPageCountdown; // 0x28C, frames left of the page; reloaded from showTextPageFrames
 	Cmd *  currentShowText; // 0x290
-	UINT   sequencingMode;                     // 0x294
-	DWORD  showTextSequencingDelay; // 0x298
+	UINT   showTextSequencing;                 // 0x294
+	DWORD  showTextDelay;           // 0x298
 	int    choiceMade; // 0x29C, set when a menu choice was made
 	int    yesNoResponses[4];                  // 0x2A0
 	UINT   nextImmediateCmdIndex;              // 0x2B0
@@ -470,7 +470,7 @@ struct CMission : CActBase {
 	DWORD  inputSkipFrames;                     // 0xFC0, frames left in which every player is held each frame
 	int    copSpawnViewActID;                  // 0xFC4, the cop spawn view made by createCopSpawnView
 	eACTID childActID;                         // 0xFC8
-	UINT   winningTeams[4];                        // 0xFCC, distinct values of CPlayer::+0xCA0 in play
+	UINT   winningTeams[4];                        // 0xFCC, the teams that have won (CPlayer::team)
 	UINT   winningTeamCount;                     // 0xFDC
 	int    pendingWaitFrames;                  // 0xFE0
 	Cmd *  pendingWaitCmd;                      // 0xFE4, the wait command whose flags are written when pendingWaitFrames runs out
@@ -479,15 +479,15 @@ struct CMission : CActBase {
 	DWORD  keepStage;                           // 0xFF0, set when leaving for the tutorial: the stage resource is not freed
 	UINT   profKModeSettings[4];               // 0xFF4
 	DWORD  profKClipsPlayed[4];                // 0x1004, the bits of profKModeSettings whose clip was played
-	int    lastFlagTeam;                       // 0x1014, the team that was ahead on flags at the last pass
+	int    lastFlagsLeft;                      // 0x1014, flags left at the last pass
 	int    lastBallTeam;                       // 0x1018, the team that carried the ball at the last pass
 	DWORD  ballState;
-	DWORD  seatedCount;                        // 0x1020, players that have taken a seat
-	UINT   seatedPlayers[4];                   // 0x1024, their slots in the order they did
+	DWORD  deadCount;                          // 0x1020, players that have died
+	UINT   deadPlayers[4];                     // 0x1024, their slots in the order they did
 	BOOL   musicIs10;                           // 0x1034, the command's music is id 10
 	DWORD  inputsSkipped;                      // 0x1038, SkipPlayerInputs ran this frame
 	UINT   activeController;                   // 0x103C
-	MissionBin *  layout;            // 0x1040
+	MissionBin *  bin;               // 0x1040
 	eACTID *  talkCharactersAllocated;         // 0x1044, TalkCharLive per talk character (PlayerHelpers)
 	DWORD  m_dwOnscreenTimerFrames;            // 0x1048
 	UINT   stageId;                            // 0x104C
@@ -518,51 +518,51 @@ struct CMission : CActBase {
 	void LoadResources();
 	void WaitStage1();
 	void StartEvent();
-	void WaitEvent();
+	void EndEvent();
 	void ShowGameOverMenu();
 	void StartVictoryDance();
 	void StartTalkEvent();
 	void WaitTalkEvent();
-	void ResultsStep1();
-	void WaitForAction();
-	void OpenPauseWindow();
-	void ResultsStep2();
+	void ShowRaceResults();
+	void WaitCopSpawnView();
+	void OpenMissionStartWindow();
+	void ShowFlagResults();
 	void WaitForOverlayAnswer();
 	void SendPlayersAlongPath();
-	void PlaceResultPlayers();
+	void ShowBallResults();
 
 	// 0x5346F-0x5474F: results, the exits and the mission switch-over
-	void ResultsStep3();
-	void ResultsStep4();
+	void ShowBackTagResults();
+	void ShowTagResults();
 	void StartInstantExit();
 	void EndInstantExit();
 	void StartFadeExit();
 	void StartCutExit();
 	void EndCutExit();
-	void StartLastExit();
-	void EndLastExit();
+	void StartQuitExit();
+	void EndQuitExit();
 	void exitNextChapter();
 	void StartMenuMissionExit();
 	void EndFadeExit();
-	void CreateNextMission();
-	void WaitNextMission();
+	void RestartMission();
+	void WaitRestart();
 	void StartCanThrow();
 	void WaitCanThrow();
 	void RegisterPlayerFile();
-	void CreateEventCoveredPause();
+	void RestartWithNewPlayer();
 	void DeleteWhenNextMssnReady();
 	void handleMssnExit(UINT exitIndex);
 	void AddCarToSet(int key, DWORD flags, DWORD carId, DWORD startDistance, DWORD speed);
-	BOOL IsWinningTeam(UINT charId);
+	BOOL IsWinningTeam(UINT team);
 	BOOL CheckLapsComplete(int lapCount, DWORD dwPathIndex);
 
 	// 0x4A9xx-0x4C3xx: the state machine's early members
-	void InitMssnBin();
-	void InitMssnDat();
-	void InitMark();
+	void QueueMssnBin();
+	void QueueMssnDat();
+	void QueueMark();
 	void WaitMark();
-	void InitStage1();
-	void InitStage2();
+	void QueueStage1();
+	void QueueStage2();
 	void WaitStage2();
 	void OpenWindowMenu();
 	void WaitWindowMenuChoice();
@@ -575,8 +575,8 @@ struct CMission : CActBase {
 	void WaitVictoryMusic();
 	void PauseForReconnect();
 	void EndReconnectPause();
-	void ShowCommandText();
-	void UpdateCommandText();
+	void ShowTextWindow1();
+	void WaitTextWindow1();
 	void StartYesNoChoice1();
 	void FinishYesNoChoice1();
 	void ShowTextWindow0();
@@ -590,47 +590,47 @@ struct CMission : CActBase {
 	void GoToState2F();
 	void GoToState30();
 	void EndEffects();
-	void StartCountdown();
-	void WaitCountdown();
-	void StartMusic();
-	void WaitForMusic();
+	void StartRaceResultsDelay();
+	void WaitRaceResultsDelay();
+	void StartRaceResultsMusic();
+	void WaitRaceResultsMusic();
 	void MakeCopSpawnView();
 	void FadeToBlack();
-	void WaitPauseWindow();
+	void WaitMissionStartWindow();
 	void ShowRoboyMenu();
 	void RankByFlags();
-	void WaitCountdown2();
-	void StartMusic2();
-	void WaitForMusic2();
-	void WaitCountdown3();
-	void StartMusic3();
-	void WaitForMusic3();
-	void StartMusic4();
-	void WaitForMusic4();
+	void WaitFlagResultsDelay();
+	void StartFlagResultsMusic();
+	void WaitFlagResultsMusic();
+	void WaitBallResultsDelay();
+	void StartBallResultsMusic();
+	void WaitBallResultsMusic();
+	void StartBackTagResultsMusic();
+	void WaitBackTagResultsMusic();
 	void RankByTags();
-	void WaitCountdown4();
-	void StartMusic5();
-	void WaitForMusic5();
+	void WaitTagResultsDelay();
+	void StartTagResultsMusic();
+	void WaitTagResultsMusic();
 	void StartTestRunMusic();
 	void WaitTestRunMusic();
 	void ShowTestRunClear();
 	void WaitPlayerFree();
-	void exitNextChapter_chap9();
+	void EndFinalChapterExit();
 	void OpenUncoveredPause();
 	void WaitUncoveredPauseClosed();
 	void WaitCanCatch();
-	void TearDown();
+	void CreateStage();
 	void RemoveCarSet(eACTID key);
 
 	// 0x4C350-0x4DB2F
-	void ClearList();
-	void DrawTextForFrame();
+	void RemoveAllCarSets();
+	void UpdateScriptTexts();
 	void SetGameFlags();
 	void setPauseOptions(Cmd * args);
-	void SetOverlay0Flag(Cmd * cmd);   // the four ignore this
-	void ClearOverlay0Flag(Cmd * cmd);
-	void ScriptFadeOn(Cmd * cmd);
-	void ScriptFadeOff(Cmd * cmd);
+	void ShowOverlay0(Cmd * cmd);      // the four ignore this
+	void HideOverlay0(Cmd * cmd);
+	void ShowScreenElement(Cmd * cmd);
+	void HideScreenElement(Cmd * cmd);
 	void RankRace(); // RankRace, CountTeams and PlayVictoryDances ignore this
 	UINT EveryoneLostOrDead();
 	UINT CountTeams();
@@ -638,9 +638,9 @@ struct CMission : CActBase {
 	void PlayVictoryDances();
 	void FreeBinData();
 	void FillMissionStats(MissionStats * out);
-	int  IsPlayerSettingOn(int index, UINT mask);
-	void playProfKClipForPlayer(UINT clipID, UINT playerID, UINT secondRow);
-	void playProfKClipForMatchingPlayer(UINT clipID, int matchOn, UINT secondRow);
+	int  IsProfKSettingOn(int index, UINT mask);
+	void playProfKClipForPlayer(UINT clipID, UINT playerID, UINT flagsLeft);
+	void playProfKClipForTeam(UINT clipID, int team, UINT flagsLeft);
 	void SkipPlayerInputs();
 	UINT CollectNearbyCharacters(ePLAYERCHARID * buf);
 	void DeleteOtherPlayers();
@@ -652,7 +652,7 @@ struct CMission : CActBase {
 	void EndVictoryDance();
 	void LeaveAfterFade();
 	void EndCharacterSelect();
-	void WaitCharacterSelect();
+	void LeaveCharacterSelect();
 	void LeaveByRoboyExit();
 	void EndTestRun();
 	void StartCanFlight();
@@ -661,13 +661,13 @@ struct CMission : CActBase {
 	int  startBlockingCall();                                  // returns the opcode, or -1
 	void setNextSwitchFuncFromCmdID(int opcode);
 	void runNonblockingCmd(Cmd * cmds, UINT index);            // 0x585E0
-	int  RunImmediateCmdsSub();                                // returns the opcode, or -1
+	int  RunUntilBlockingCmd();                                // returns the opcode, or -1
 	void runNonblockingCmds(Cmd * calls, UINT count);
 	void RunImmediateCmds();
 	void runNonblockingCmdsWithWait();
 	void RunCmds();
-	void RunCmdsNoBlocking();
-	void RunTransition();
+	void OpenPauseMenu();
+	void WaitPauseMenu();
 };
 
 // The mission manager (0xB0 bytes)
@@ -680,8 +680,8 @@ struct CMissionManager : CActBase {
 	UINT   decrementHeldFrames;   // 0x58, frames the left/right key has been held
 	UINT   incrementHeldFrames;   // 0x5C
 	UINT   keyStringIndices[4];   // 0x60
-	UINT   keyIntIndices[4];      // 0x70 (the code compares them unsigned)
-	DWORD  keyEditable[4];        // 0x80
+	UINT   keyNumbers[4];         // 0x70 (the code compares them unsigned)
+	DWORD  keyRecorded[4];        // 0x80
 	void * playerBlocks[4];       // 0x90, per-player allocations
 	float * keyDataEnd[4];        // 0xA0
 
@@ -698,12 +698,12 @@ struct CMissionManager : CActBase {
 };
 
 // Mission character selection screen
-struct CCharacterSelect_child : CDrawBase {
+struct CSelectedCharCamera : CDrawBase {
 	DWORD cameraActive;
 	float cameraFrame;
 
-	CCharacterSelect_child(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
-	virtual ~CCharacterSelect_child();
+	CSelectedCharCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
+	virtual ~CSelectedCharCamera();
 	void Exec0Default();
 	void DrawListDefault(unsigned phase);
 };
@@ -799,7 +799,7 @@ struct CThrownCan : CActBase {
 	float                    direction[3]; // 0x44, added to the position each frame
 	int                      spin[3];      // 0x50, RotateCoord angles
 	int                      angles[3];    // 0x5C, rotation about X, Y, Z
-	Progress * effect;      // 0x68
+	CModel * can;           // 0x68
 	D3DVECTOR                position;     // 0x6C
 	CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
 	                     D3DVECTOR * startPos, float * startDir, int * startAngles);
@@ -816,11 +816,11 @@ struct CCanThrowCamera : CDrawBase {
 	void DrawListEvent(unsigned phase);
 };
 
-struct CPlayerHolder;
+struct CPlayerStandIn;
 
 struct CCanThrow : CActBase {
 	UINT              state;  // state
-	CPlayerHolder *    standIn;  // the player standing in for the child
+	CPlayerStandIn *    standIn; // the player standing in for the child
 	eACTID            childActID;  // the CThrownCan it spawned
 	D3DVECTOR *       pos;       // 0x50
 	int *             rotation;  // 0x54
@@ -830,10 +830,10 @@ struct CCanThrow : CActBase {
 	void Exec0Event();
 };
 
-// A falling effect: rises by height, which grows by speed, and spins.
+// The thrown can: rises by height, which grows by speed, and spins.
 struct CCanFlight : CActBase {
 	float                     speed;     // 0x44, vertical speed, falls each frame
-	Progress * effect;    // 0x48
+	CModel * can;         // 0x48
 	D3DVECTOR                 position;  // 0x4C
 	int                       angles[3]; // 0x58
 	int                       spin[3];   // 0x64
@@ -845,7 +845,7 @@ struct CCanFlight : CActBase {
 	void DrawListEvent(unsigned phase);
 };
 
-// The camera that follows CCanFlight's effect.
+// The camera that follows CCanFlight's can.
 struct CCanFlightCamera : CDrawBase {
 	void * miscFile; // 0x98, the camera path, FileGet(eFILETYPE_MISC, 0, 5, 4)
 	float  frame;    // 0x9C, advanced by AdvanceFrame
@@ -858,7 +858,7 @@ struct CCanFlightCamera : CDrawBase {
 
 struct CCanCatch : CActBase {
 	DWORD          state;
-	CPlayerHolder * standIn;  // the player standing in for the child
+	CPlayerStandIn * standIn; // the player standing in for the child
 	eACTID         childActID;  // the CFallingCan it spawned
 	D3DVECTOR *    pos;       // 0x50
 	int *          rotation;  // 0x54
@@ -868,7 +868,7 @@ struct CCanCatch : CActBase {
 	void Exec0Event();
 };
 
-// An effect flying from start to a goal near the linked object in duration frames.
+// A can flying from start to a goal near the linked object in duration frames.
 struct CFallingCan : CActBase {
 	D3DVECTOR                 start;       // 0x44
 	D3DVECTOR                 target;      // 0x50, the goal until the linked object is found
@@ -876,7 +876,7 @@ struct CFallingCan : CActBase {
 	float                     duration;    // 0x60
 	int                       spin[3];     // 0x64
 	int                       angles[3];   // 0x70
-	Progress * effect;      // 0x7C
+	CModel * can;           // 0x7C
 	D3DVECTOR                 position;    // 0x80
 
 	CFallingCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
@@ -906,12 +906,12 @@ namespace missionSteps {
 	void __fastcall runMission(CMissionManager * manager);
 	void __fastcall queuePressorTexture(CMissionManager * manager);
 	void __fastcall waitPressorTexture(CMissionManager * manager);
-	void __fastcall startDebugKeyEditor(CMissionManager * manager);
-	void __fastcall runDebugKeyEditor(CMissionManager * manager);
-	void __fastcall createKeyEditorMission(CMissionManager * manager);
-	void __fastcall finishKeyEditorMission(CMissionManager * manager);
-	void __fastcall startKeyEditorMission(CMissionManager * manager);
-	void __fastcall waitKeyEditorMissionEnd(CMissionManager * manager);
+	void __fastcall startKeyRecorder(CMissionManager * manager);
+	void __fastcall runKeyRecorderMenu(CMissionManager * manager);
+	void __fastcall createKeyRecorderMission(CMissionManager * manager);
+	void __fastcall finishKeyRecorderMission(CMissionManager * manager);
+	void __fastcall startKeyRecorderMission(CMissionManager * manager);
+	void __fastcall waitKeyRecorderMissionEnd(CMissionManager * manager);
 	void __fastcall prepareKeySave(CMissionManager * manager);
 	void __fastcall runKeySave(CMissionManager * manager);
 	void __fastcall queueTitleFile(CMissionManager * manager);

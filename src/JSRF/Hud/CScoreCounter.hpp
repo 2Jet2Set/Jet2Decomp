@@ -9,7 +9,7 @@ The shared quad and glyph types come from CRacePlace.hpp.
 #ifndef CSCORECOUNTER_HPP
 #define CSCORECOUNTER_HPP
 
-#include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the window), Progress, MenuVertex
+#include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the window), CModel, MenuVertex
 #include "CRacePlace.hpp"   // quad objects and glyph tables
 #include "CTextBox.hpp"   // rint, WriteDigits
 

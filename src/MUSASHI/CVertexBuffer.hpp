@@ -16,7 +16,7 @@ extern SGraphicsPerformanceCounters * g_perfCounters;   // set to the graphics o
 // Vertex/index buffer objects. Vtable 0x001E10E8 (26 slots): the base of the two helper classes,
 // the reference count at 0x20, the buffers at 0x04 and 0x08. The virtual methods are declared in
 // slot order (the compiler emits the vtable); slots 3-25 are the shared slots of the next object
-// (GraphicsInitialize). The slots 2, 5 and 7 hold the stub 0x0014D080 (CMGameGL::return0), defined
+// (GraphicsInitialize). The slots 2, 5 and 7 hold the stub 0x0014D080 (CMGameGL::BeginScene), defined
 // in MGameGL.cpp with that body: Release of the base, and the two unlocks.
 struct CBufferBase : VertexFormat {
 	D3DVertexBuffer * vertexBuffer; // 0x04

@@ -15,7 +15,7 @@ written in the class it would send the scalar deleting destructor behind CreateI
 // Address: 0x00176150
 // Status: matching
 // The scalar deleting destructor, with this destructor expanded in it.
-CStreamFactory::~CStreamFactory() {
+CMFile2Factory::~CMFile2Factory() {
 }
 
 // Address: 0x00176170
@@ -26,9 +26,9 @@ CStreamFactory::~CStreamFactory() {
 // function) the fourth; nothing else.
 // The last comparison consumes only the return's low byte (test al, al).
 // IsSameIID returns exactly 0 or 1, so narrowing its BOOL preserves the result.
-HRESULT __stdcall CStreamFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
+HRESULT __stdcall CMFile2Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
 	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IBufferedFile)) {
-		return CreateFileObject(outer, (IUnknown * *)out);
+		return CreateMFile2(outer, (IUnknown * *)out);
 	}
 	if (SameIID(riid, &IID_CWindowedStream)) {
 		return CreateWindowedStream(outer, (IUnknown * *)out);
@@ -37,7 +37,7 @@ HRESULT __stdcall CStreamFactory::CreateInstance(IUnknown * outer, const IID * r
 		return CreateLoopingStream(outer, (IUnknown * *)out);
 	}
 	if ((BYTE)IsSameIID(riid, &IID_IFileStream)) {
-		return CreateStreamObject(outer, (IUnknown * *)out);
+		return CreateFileStream(outer, (IUnknown * *)out);
 	}
 	*out = NULL;
 	return E_NOINTERFACE;

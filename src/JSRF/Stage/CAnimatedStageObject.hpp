@@ -8,7 +8,7 @@ other.
 #ifndef CANIMATEDSTAGEOBJECT_HPP
 #define CANIMATEDSTAGEOBJECT_HPP
 
-#include "../Actor/CSwingDoors.hpp" // Motion, Progress, StageObjectPlacement, ColliderResult
+#include "../Actor/CSwingDoors.hpp" // Motion, CModel, StageObjectPlacement, ColliderResult
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -28,7 +28,7 @@ struct AnimationSequence {
 	int              animCount;       // 0x08, number of animations in use
 	int              collisionKey;    // 0x0C, key of the collision file (FileGet kind 4), -1 for none
 	DWORD            unused_0x10;
-	int              effect;          // 0x14, effect for PlayObjectSound, -1 for none
+	int              soundCue;        // 0x14, sound for PlayObjectSound, -1 for none
 	AnimationStep anims[10];       // 0x18
 };
 
@@ -38,11 +38,11 @@ struct CAnimatedStageObject : CActBase {
 	StageObjectPlacement    placement;     // 0x48
 	AnimationSequence         data;          // 0x70
 	int                      regionHandle;     // handle from CStageRegions::FindRegion
-	float                    regionValue;
+	float                    lightValue;
 	int                      drawn;     // set when drawn
 	int                      visible;     // set when visible
-	Progress *      model;         // 0x138, models[0]
-	Progress *      models[10];    // 0x13C
+	CModel *      model;           // 0x138, models[0]
+	CModel *      models[10];      // 0x13C
 	Motion *     motion;        // 0x164, motions[0]
 	Motion *     motions[10];   // 0x168
 	float                    frame;         // 0x190, frame of the playing motion

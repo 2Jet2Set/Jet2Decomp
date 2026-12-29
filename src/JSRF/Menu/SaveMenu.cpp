@@ -46,7 +46,7 @@ BOOL CSaveMenu::Save() {
 BOOL CSaveMenu::RecordSlot(int slot) {
 	SaveFile * data = this->m_lpvSaveData;
 	SSaveDescription desc;
-	g_SaveData.Encode(this->keys[slot]);
+	g_SaveData.Encode(this->slotData[slot]);
 	data->slots[slot].used = TRUE;
 	g_SaveData.GetSaveDescription(&desc);
 	data->slots[slot].chapter = desc.m_dwChapter;
@@ -56,8 +56,8 @@ BOOL CSaveMenu::RecordSlot(int slot) {
 
 // Address: 0x00067940
 // Status: matching
-BOOL CSaveMenu::DecodeKey(UINT keyIndex) {
-	return g_SaveData.Decode(this->keys[keyIndex]) != FALSE;
+BOOL CSaveMenu::LoadSlot(UINT slot) {
+	return g_SaveData.Decode(this->slotData[slot]) != FALSE;
 }
 
 // Address: 0x00067960
@@ -190,9 +190,9 @@ BOOL CSaveMenu::AllocSaveFile(int source) {
 	switch (source) {
 	case 1:
 		memset(data, 0, total);
-		this->keys[0] = (BYTE *)this->m_lpvSaveData + sizeof(SaveFile);
+		this->slotData[0] = (BYTE *)this->m_lpvSaveData + sizeof(SaveFile);
 		for (i = 1; i < 3; i++) {
-			this->keys[i] = this->keys[i - 1] + size;
+			this->slotData[i] = this->slotData[i - 1] + size;
 		}
 		data->magic[0] = 'J';
 		data->magic[1] = 'S';
@@ -203,12 +203,12 @@ BOOL CSaveMenu::AllocSaveFile(int source) {
 		}
 		break;
 	case 0:
-		if (!g_XboxSaveManager.CreateSave('U', data, (DWORD)g_saveFileName)) {
+		if (!g_XboxSaveManager.LoadGame('U', data, (DWORD)g_saveFileName)) {
 			return FALSE;
 		}
-		this->keys[0] = (BYTE *)this->m_lpvSaveData + sizeof(SaveFile);
+		this->slotData[0] = (BYTE *)this->m_lpvSaveData + sizeof(SaveFile);
 		for (i = 1; i < 3; i++) {
-			this->keys[i] = this->keys[i - 1] + size;
+			this->slotData[i] = this->slotData[i - 1] + size;
 		}
 		SetSlotsUsed(0);
 		break;

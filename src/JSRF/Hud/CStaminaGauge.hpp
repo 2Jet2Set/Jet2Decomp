@@ -41,7 +41,7 @@ struct CStaminaGauge : CActBase {
 	float           maximum;        // 0x298, owner's GetPlayerWord(0)
 	float           valueAtStart;            // the value at the start
 	DWORD           unused_0x2A0;
-	int             player;         // 0x2A4, owner's PlayerCursor (the cursor of the player)
+	int             player;         // 0x2A4, the owner's viewport (CMissionWindow::GetViewportIndex)
 	int             slot;           // 0x2A8, 0 or 12 with more than one camera: the row of the offset tables
 	int             cell;           // 0x2AC, 0 or 3: the first row of the table of parts
 	UINT            ticks;          // 0x2B0, number of tick marks: 46, 30 with more than one camera

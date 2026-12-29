@@ -61,7 +61,7 @@ void CRouteWalker::Update() {
 		this->stopSound();
 		return;
 	}
-	CMissionMember * node = this->owner->first;
+	CMissionMember * node = this->owner->firstMember;
 	if (flags & 0x10) {
 		for (; node != NULL; node = node->next) {
 			node->flags |= 0x10;
@@ -79,17 +79,17 @@ void CRouteWalker::Update() {
 	}
 	(this->*g_routeWalkerStates[this->state])();
 	if (this->owner->flags & 0x20) {
-		for (node = this->owner->first; node != NULL; node = node->next) {
+		for (node = this->owner->firstMember; node != NULL; node = node->next) {
 			node->flags |= 0x20;
 		}
 	}
 	PushIdentityMatrix();
 	UINT count = 0;
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	int i = 0;
-	for (node = this->owner->first; node != NULL; node = node->next) {
+	for (node = this->owner->firstMember; node != NULL; node = node->next) {
 		TransformVertex(&node->origin.x, &this->owner->formation[i].x);
 		if (node->flags & 0x40) {
 			count++;
@@ -98,16 +98,16 @@ void CRouteWalker::Update() {
 	}
 	TransformVertex(&this->owner->followPoint.x,&this->owner->formation[this->owner->memberCount].x);
 	PopMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->QueueCollisionQueries();
-	if (this->owner->first == NULL && (UINT)this->owner->memberCount > 0) {
+	if (this->owner->firstMember == NULL && (UINT)this->owner->memberCount > 0) {
 		count = this->owner->memberCount;
 	}
 	if (count > 0) {
 		if (this->owner->speed > 0.0f && this->owner->playerDistance < 100.0f) {
 			if (this->handle != -1) {
-				this->owner->PlaySoundAt(this->handle, &this->owner->position);
+				this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 			} else if (count > 3) {
 				this->handle = this->owner->RunCallback(2, &this->owner->position);
 			} else if (count > 1) {
@@ -152,11 +152,11 @@ void CRouteWalker::PlaceAtStart() {
 
 // Address: 0x000CBD90
 // Status: matching
-// State 1: leaves it when the nodes of the path no longer wait for it.
+// State 1: shows the members once none of their places is in view, then starts when the player is in the region.
 void CRouteWalker::WaitForPlayer() {
 	CMissionMember * node;
 	if (this->owner->flags & 0x100) {
-		node = this->owner->first;
+		node = this->owner->firstMember;
 		while (node != NULL) {
 			if (g_missionGeometry->IsSphereInView(&node->sphere, this->params->goneDistance)) {
 				return;
@@ -164,12 +164,12 @@ void CRouteWalker::WaitForPlayer() {
 			node = node->next;
 		}
 		this->owner->flags &= ~0x100;
-		for (node = this->owner->first; node != NULL; node = node->next) {
+		for (node = this->owner->firstMember; node != NULL; node = node->next) {
 			node->flags &= ~0x100;
 		}
 	}
 	if (this->owner->IsPlayerInRegion()) {
-		node = this->owner->first;  // loaded before the flag store, as in the original
+		node = this->owner->firstMember;  // loaded before the flag store, as in the original
 		this->owner->flags &= ~1;
 		for (; node != NULL; node = node->next) {
 			node->flags &= ~1;
@@ -186,7 +186,7 @@ void CRouteWalker::LocateInGraph() {
 	this->counter = 0;
 	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
 	if (this->owner->startNode < 0) {
-		int node = g_graphSearch->FindContainingBox(&this->spot.x);
+		int node = g_graphSearch->FindContainingBox(&this->lastGraphPosition.x);
 		if (node < 0) {
 			if (this->owner->speed > 0.0f) {
 				this->owner->speed -= this->params->decelStep;
@@ -266,9 +266,8 @@ void CRouteWalker::PatrolRoute() {
 
 // Address: 0x000CD060
 // Status: matching
-// State 5: follows the route to the point; leaves for state 9 when the player
-// comes near.
-void CRouteWalker::FollowToPoint() {
+// State 5: walks straight to the target in the same box; leaves for state 9 when it is near.
+void CRouteWalker::WalkToTarget() {
 	if (this->owner->chainPrev == NULL) {
 		this->JoinChain();
 		this->owner->timer++;
@@ -359,7 +358,7 @@ void CRouteWalker::StartLeaving() {
 // Status: matching
 // State 12.
 void CRouteWalker::Leave() {
-	CMissionMember * node = this->owner->first;
+	CMissionMember * node = this->owner->firstMember;
 	if (!(this->owner->flags & 0x20)) {
 		for (; node != NULL; node = node->next) {
 			if (!(node->flags & 0x40000)) {
@@ -397,7 +396,7 @@ void CRouteWalker::WaitIdle() {
 // Address: 0x00216398
 RouteWalkerState g_routeWalkerStates[16] = {
 	&CRouteWalker::PlaceAtStart, &CRouteWalker::WaitForPlayer, &CRouteWalker::LocateInGraph, &CRouteWalker::SlowAndWait,
-	&CRouteWalker::PatrolRoute, &CRouteWalker::FollowToPoint, &CRouteWalker::ApproachTarget, NULL,
+	&CRouteWalker::PatrolRoute, &CRouteWalker::WalkToTarget, &CRouteWalker::ApproachTarget, NULL,
 	NULL, &CRouteWalker::ChasePlayer, &CRouteWalker::EndChase, &CRouteWalker::StartLeaving,
 	&CRouteWalker::Leave, NULL, &CRouteWalker::WaitIdle, NULL
 };
@@ -482,7 +481,7 @@ float CRouteWalker::StepTowardTarget() {
 		*speed = 0.0f;
 	}
 	if (this->owner->flags & 0x200) {
-		g_missionGeometry->TurnToSide(&this->direction.x, &this->owner->angles.x, 1);
+		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
 	}
@@ -495,7 +494,7 @@ float CRouteWalker::StepTowardTarget() {
 	if (node < 0) {
 		return -1.0f;
 	}
-	this->spot = this->owner->position;
+	this->lastGraphPosition = this->owner->position;
 	this->owner->startNode = node;
 	this->position = next;
 	this->heading = direction;
@@ -515,7 +514,7 @@ void CRouteWalker::AccelerateTowardTarget() {
 	direction.z = target->z - this->position.z;
 	this->RaiseSpeedToLimit(this->params->walkSpeed);
 	if (this->owner->flags & 0x200) {
-		g_missionGeometry->TurnToSide(&this->direction.x, &this->owner->angles.x, 1);
+		g_missionGeometry->TurnToSide(&this->contactNormal.x, &this->owner->angles.x, 1);
 	} else {
 		g_missionGeometry->TurnTowards(&this->owner->angles.x, &direction, this->params->turnStep);
 	}
@@ -553,10 +552,10 @@ void CRouteWalker::PlaceOnFloor() {
 				void * hit;
 				if (g_collisionManager.NearestContact(&probe, &hit) == 0) {
 					this->position = ((SegmentStageHit *)hit)->point;
-					this->direction = ((SegmentStageHit *)hit)->normal;
+					this->contactNormal = ((SegmentStageHit *)hit)->normal;
 				} else {
 					this->position = ((SegmentObjectHit *)hit)->point;
-					this->direction = ((SegmentObjectHit *)hit)->normal;
+					this->contactNormal = ((SegmentObjectHit *)hit)->normal;
 				}
 				onGround = TRUE;
 			}
@@ -568,8 +567,8 @@ void CRouteWalker::PlaceOnFloor() {
 			this->PushAwayFromContacts();
 		}
 		if (onGround) {
-			vDiff(&this->owner->offset,&this->position, &this->owner->position);
-			this->owner->verticalSpeed = this->owner->offset.y;
+			vDiff(&this->owner->movement,&this->position, &this->owner->position);
+			this->owner->verticalSpeed = this->owner->movement.y;
 			this->owner->flags &= ~0x80;
 		} else {
 			if (this->owner->verticalSpeed > 0.0f) {
@@ -613,7 +612,7 @@ BOOL CRouteWalker::WalkRoute() {
 	position->z += direction.z * owner->speed;
 	this->heading = direction;
 	if ((int)g_graphSearch->FindContainingBox(&this->owner->position.x) >= 0) {
-		this->spot = this->owner->position;
+		this->lastGraphPosition = this->owner->position;
 	}
 	if (owner->speed * owner->speed >= distance) {
 		this->owner->startNode = route->node;
@@ -723,7 +722,7 @@ void CRouteWalker::PushAwayFromContacts() {
 		}
 		vProd(&sum, &sum, 1.0f / (float)(contacts.stageCnt + contacts.objectCnt));
 		vAdd(&this->position, &sum);
-		this->direction = sum;
+		this->contactNormal = sum;
 		this->owner->flags |= 0x200;
 	}
 }

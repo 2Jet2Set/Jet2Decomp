@@ -3,8 +3,8 @@ Object 0x00126AC0-0x00127E5F: the graffiti menu CGraffitiMenu (vtable 0x001DA300
 the exception handlers 0x0018A1F8, 0x0018A223 and 0x0018A25C serve its destructor, constructor
 and Exec0Default).
 
-The menu offers three pages (cursor 0-2): the graffiti editor CGraffitiEditor (eACTID 0x1DE3),
-CGraffitiTagSelect (0x1DE4) and CGraffitiTagBoard (0x1DE5); state 4 waits on the menu, 5 opens the
+The menu offers three pages (cursor 0-2): the pick of the graffiti to use, CGraffitiPicker (eACTID 0x1DE3),
+CGraffitiCreator (0x1DE4) for a new one and CGraffitiTagBoard (0x1DE5) for a saved one; state 4 waits on the menu, 5 opens the
 page, 6 and 7 wait for it to finish.
 */
 
@@ -26,7 +26,7 @@ CGraffitiMenu::CGraffitiMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->childId = (eACTID)-1;
 	this->state = 0;
 	this->counter = 0;
-	this->variant = 0;
+	this->tagSize = 0;
 	this->padState = 0;
 	this->saveDevice = 0;
 	this->saveCount = 0;
@@ -102,17 +102,17 @@ static float g_wallMotionFrame = 0.0f;
 CGraffitiMenu::~CGraffitiMenu() {
 	int i;
 	this->FreeSaveBlocks();
-	if (this->textures4[0] != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->textures4[0]);
+	if (this->backgroundTextures[0] != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->backgroundTextures[0]);
 	}
-	if (this->textures4[1] != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->textures4[1]);
+	if (this->backgroundTextures[1] != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->backgroundTextures[1]);
 	}
-	if (this->textures4[2] != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->textures4[2]);
+	if (this->backgroundTextures[2] != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->backgroundTextures[2]);
 	}
-	if (this->textures4[3] != 0xFFFFFFFF) {
-		g_textureSlots.ReleaseTexture(this->textures4[3]);
+	if (this->backgroundTextures[3] != 0xFFFFFFFF) {
+		g_textureSlots.ReleaseTexture(this->backgroundTextures[3]);
 	}
 	for (i = 0; i < 80; i++) {
 		if (this->textures2[i] != 0xFFFFFFFF) {
@@ -143,21 +143,21 @@ CGraffitiMenu::~CGraffitiMenu() {
 		}
 	}
 	for (i = 0; i < 370; i++) {
-		if (this->font1Progress2[i] != NULL) {
-			delete this->font1Progress2[i];
+		if (this->font1Models2[i] != NULL) {
+			delete this->font1Models2[i];
 		}
-		if (this->font1Progress[i] != NULL) {
-			delete this->font1Progress[i];
+		if (this->font1Models[i] != NULL) {
+			delete this->font1Models[i];
 		}
 	}
 	for (i = 0; i < 12; i++) {
-		if (this->wallProgress[i] != NULL) {
-			delete this->wallProgress[i];
+		if (this->wallModels[i] != NULL) {
+			delete this->wallModels[i];
 		}
 	}
 	for (i = 0; i < 137; i++) {
-		if (this->listProgress[i] != NULL) {
-			delete this->listProgress[i];
+		if (this->listModels[i] != NULL) {
+			delete this->listModels[i];
 		}
 	}
 	FileFree(eFILETYPE_MARK, 0);
@@ -170,21 +170,21 @@ CGraffitiMenu::~CGraffitiMenu() {
 // Resets the editing state of the menu (the constructor, and Exec0Default when a page closes).
 void CGraffitiMenu::ResetEditing() {
 	this->inputEnabled = 1;
-	this->boxEntry = 1;
+	this->leaveBoxEntry = 1;
 	this->colourR = 0xFF;
 	this->colourG = 0;
-	this->yesNoBoxEntry = 1;
+	this->eraseAllBoxEntry = 1;
 	this->pageBoxEntry = 1;
-	this->firstPointerZ = 100.0f;
-	this->secondPointerZ = 100.0f;
+	this->okIconZ = 100.0f;
+	this->backIconZ = 100.0f;
 	this->colourB = 0;
 	this->strength = 0;
 	this->sprayDelay = 0;
 	this->still = 0;
 	this->hasPainted = 0;
-	this->tool = 4;
+	this->brushSize = 4;
 	this->stamp = 0;
-	this->sizeIndex = 0;
+	this->zoom = 0;
 	this->brushX = 0.0f;
 	this->brushY = 0.0f;
 	this->lastBrushX = 0.0f;
@@ -204,7 +204,7 @@ void CGraffitiMenu::ResetEditing() {
 	this->alpha = 1.0f;
 	this->cameraFrame = 0;
 	this->skipCamera = 0;
-	this->thirdBoxEntry = 0;
+	this->unused_0x113C = 0;
 	this->cursorPulse2 = 0;
 	this->cursorPulse2Falling = 0;
 	this->cursorPulse = 0;
@@ -214,10 +214,10 @@ void CGraffitiMenu::ResetEditing() {
 	this->tagType = 0;
 	this->driveSlot = 8;
 	this->page = 0;
-	this->firstPointerX = 0;
-	this->firstPointerY = 0;
-	this->secondPointerX = 0;
-	this->secondPointerY = 0;
+	this->okIconX = 0;
+	this->okIconY = 0;
+	this->backIconX = 0;
+	this->backIconY = 0;
 	for (int i = 0; i < 16; i++) {
 		this->grains[i].active = 0;
 		this->grains[i].x = 0.0f;
@@ -350,7 +350,7 @@ int CGraffitiMenu::GetStickY() {
 void CGraffitiMenu::DrawListDefault(unsigned phase) {
 	int i;
 	DWORD material;
-	g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
+	g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 	g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
 	if (phase != 9) {
 		return;
@@ -369,43 +369,43 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 			}
 			PushMatrix();
 			if ((this->cursor == 0 && i == 9) || (this->cursor == 1 && i == 10) || (this->cursor == 2 && i == 11)) {
-				this->wallProgress[i]->flags &= ~1;
-				this->wallProgress[i]->drawMode = 0;
-				SetTranslateTransformed(-32.0f, 24.0f, 949.0f);
-				if (g_wallPopTime > 0.0f && this->wallProgress[i] != NULL) {
+				this->wallModels[i]->flags &= ~1;
+				this->wallModels[i]->drawMode = 0;
+				Translate(-32.0f, 24.0f, 949.0f);
+				if (g_wallPopTime > 0.0f && this->wallModels[i] != NULL) {
 					float scale = 0.5f - g_wallPopTime + 1.0f;
 					PushMatrix();
 					TranslateZ(0.5f);
 					if (scale > 1.0f) {
-						SetTranslateTransformedCoord(this->wallProgress[i]->meshes->nodeMatrix.m);
+						TranslateCoord(this->wallModels[i]->meshes->nodeMatrix.m);
 						Scale(scale, scale, 0.0f);
-						TranslateTransformed(this->wallProgress[i]->meshes->nodeMatrix.m);
+						TranslateNegativeCoord(this->wallModels[i]->meshes->nodeMatrix.m);
 					}
 					if (g_wallPopTime < 1.0f) {
-						this->wallProgress[i]->alphaOverride = g_wallPopTime;
+						this->wallModels[i]->alphaOverride = g_wallPopTime;
 					}
-					this->wallProgress[i]->Draw(0, 0);
+					this->wallModels[i]->Draw(0, 0);
 					if (g_wallPopTime < 1.0f) {
-						this->wallProgress[i]->alphaOverride = -1.0f;
+						this->wallModels[i]->alphaOverride = -1.0f;
 					}
 					PopMatrix();
 				}
-				if (this->wallProgress[i] != NULL) {
-					g_pMGameGLInterface->GetMaterialPart(this->wallProgress[i]->meshes->parts[1].texture, 1, &material);
+				if (this->wallModels[i] != NULL) {
+					g_pMGameGLInterface->GetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, &material);
 					int c[4];
 					c[0] = material >> 24;
 					c[1] = (material >> 16) & 0xFF;
 					c[2] = (material >> 8) & 0xFF;
 					c[3] = material & 0xFF;
 					UINT tint = ((rint((float)(255 - c[2]) * g_wallTint) + c[2]) << 8) | ((rint((float)-c[1] * g_wallTint) + c[1]) << 16) | (rint((float)(255 - c[3]) * g_wallTint) + c[3]) | (c[0] << 24);
-					g_pMGameGLInterface->SetMaterialPart(this->wallProgress[i]->meshes->parts[1].texture, 1, tint);
-					this->wallProgress[i]->Draw(0, 0);
-					g_pMGameGLInterface->SetMaterialPart(this->wallProgress[i]->meshes->parts[1].texture, 1, material);
+					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, tint);
+					this->wallModels[i]->Draw(0, 0);
+					g_pMGameGLInterface->SetMaterialPart(this->wallModels[i]->meshes->parts[1].texture, 1, material);
 				}
 			} else if (i == 7) {
-				this->wallProgress[7]->flags &= ~1;
-				this->wallProgress[7]->flags |= 1;
-				this->wallProgress[7]->drawMode = 0;
+				this->wallModels[7]->flags &= ~1;
+				this->wallModels[7]->flags |= 1;
+				this->wallModels[7]->drawMode = 0;
 				Motion * motion = this->motionDat[3];
 				if (motion != NULL) {
 					g_wallMotionFrame += 1.0f;
@@ -413,16 +413,16 @@ void CGraffitiMenu::DrawListDefault(unsigned phase) {
 						g_wallMotionFrame = 0.0f;
 					}
 				}
-				SetTranslateTransformed(-32.0f, 24.0f, 950.0f);
-				this->wallProgress[7]->Draw(this->motionDat[3], g_wallMotionFrame);
+				Translate(-32.0f, 24.0f, 950.0f);
+				this->wallModels[7]->Draw(this->motionDat[3], g_wallMotionFrame);
 			} else {
-				SetTranslateTransformed(-32.0f, 24.0f, 950.0f);
-				this->wallProgress[i]->Draw(0, 0);
+				Translate(-32.0f, 24.0f, 950.0f);
+				this->wallModels[i]->Draw(0, 0);
 			}
 			PopMatrix();
 		}
 		if (this->padState == 0) {
-			drawTextEx(100.0f, 290.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, graffitiMenuStrings[g_Language.Get()][this->cursor]);
+			drawTextNow(100.0f, 290.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, graffitiMenuStrings[g_Language.Get()][this->cursor]);
 		}
 		if (this->padState != 0) {
 			this->showReconnectControllerMessage();
@@ -488,7 +488,7 @@ void CGraffitiMenu::Exec0Default() {
 	case 3:
 		this->mode = 0;
 		this->canvasSurface = 0;
-		this->sizeIndex = 0;
+		this->zoom = 0;
 		this->state = 4;
 		this->inputEnabled = 1;
 		return;
@@ -591,14 +591,14 @@ void CGraffitiMenu::Exec0Default() {
 			this->state = 5;
 			switch (this->cursor) {
 			case 0:
-				new CGraffitiEditor(this, eACTID_GRAFFITIEDITOR, (eACTFLAG)0x300);
-				this->childId = eACTID_GRAFFITIEDITOR;
+				new CGraffitiPicker(this, eACTID_GRAFFITIPICKER, (eACTFLAG)0x300);
+				this->childId = eACTID_GRAFFITIPICKER;
 				this->wallShown[9] = 1;
 				return;
 			case 1:
-				new CGraffitiTagSelect(this, eACTID_GRAFFITITAGSELECT, (eACTFLAG)0x300);
+				new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)0x300);
 				this->wallShown[10] = 1;
-				this->childId = eACTID_GRAFFITITAGSELECT;
+				this->childId = eACTID_GRAFFITICREATOR;
 				return;
 			case 2:
 				new CGraffitiTagBoard(this, eACTID_GRAFFITITAGBOARD, (eACTFLAG)0x300);
@@ -631,8 +631,8 @@ void CGraffitiMenu::Exec0Default() {
 		}
 		break;
 	case 6:
-		new CGraffitiTagSelect(this, eACTID_GRAFFITITAGSELECT, (eACTFLAG)0x300);
-		this->childId = eACTID_GRAFFITITAGSELECT;
+		new CGraffitiCreator(this, eACTID_GRAFFITICREATOR, (eACTFLAG)0x300);
+		this->childId = eACTID_GRAFFITICREATOR;
 		this->state = 7;
 		return;
 	case 7:
@@ -649,8 +649,8 @@ void CGraffitiMenu::Exec0Default() {
 // Status: matching
 // Quality: stand-in (padState is written through a pointer local in one arm and directly in the others, to keep two stores apart)
 // The store through the pointer keeps the last two stores from becoming a setne: the clear merges into the first arm's.
-// Watches the controllers: padState 1 when no gamepad is attached any more, 2 while the
-// active one is missing, back to 0 when it is pressed again.
+// Watches the controllers: padState 1 while the active one is not attached and 0 while it is;
+// a 2, which nothing sets, goes back to 0 when a button of it is released.
 void CGraffitiMenu::WatchControllers() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
 	UINT * state = &this->padState;

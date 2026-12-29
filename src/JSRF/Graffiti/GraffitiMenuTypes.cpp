@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenuTypes.cpp
-Object 0x00127E60-0x0012B52F: CGraffitiTagSelect (vtable 0x001DA350, eACTID 0x1DE4), the page of the
-graffiti menu that takes over the tag selection: its destructor and constructor, Exec0Default and
+Object 0x00127E60-0x0012B52F: CGraffitiCreator (vtable 0x001DA350, eACTID 0x1DE4), the page of the
+graffiti menu where a graffiti is made: its destructor and constructor, Exec0Default and
 DrawListDefault, the members that draw the pages of the menu and its scene, and the thread start
-routine PictureThread.
+routine SaveThread.
 
 The classes are spelled out in GraffitiMenuTypes.hpp, shared with ColourPicker.cpp, GraffitiTagSave.cpp, GraffitiMenuEditor.cpp
 and GraffitiMenuPages.cpp.
@@ -16,8 +16,8 @@ and GraffitiMenuPages.cpp.
 // Address: 0x00128FD0
 // Status: matching
 // Takes the selected tags of the menu; when the menu has a picture (hasPicture) it also puts the menu on the
-// state 0x11 and the variant of the tables of the page.
-CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
+// screen 0x11, takes its tag size and loads the tag.
+CGraffitiCreator::CGraffitiCreator(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
 	this->state = 0;
@@ -25,7 +25,7 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 	this->cursor = 0;
 	this->pageOffset = 0;
 	this->mainCursor = 0;
-	this->lastCursor = 0;
+	this->unused_0x5C = 0;
 	this->editorRestored = 0;
 	menu->alpha = 1.0f;
 	for (int i = 0; i < 4; i++) {
@@ -35,18 +35,18 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 	}
 	menu->ClearEditor();
 	menu->ClearColourPicker();
-	menu->CreateRowQuads();
+	menu->CreatePreviewQuads();
 	if (menu->hasPicture != 0) {
 		this->ShowList();
 		menu->phase = 1;
 		menu->mode = 0;
-		this->tagSize = menu->variant;
+		this->tagSize = menu->tagSize;
 		menu->StepEditor();
 		menu->ResetLayer();
 		menu->screen = 0x11;
 		menu->sceneX = g_scenePositions[this->tagSize].x;
 		menu->sceneY = g_scenePositions[this->tagSize].y;
-		menu->sceneDepth = g_scenePositions[this->tagSize].size;
+		menu->sceneDepth = g_scenePositions[this->tagSize].depth;
 		menu->LoadTag(menu->tagCustom, menu->tagIndex);
 	}
 }
@@ -55,7 +55,7 @@ CGraffitiTagSelect::CGraffitiTagSelect(CActBase * lpParent, eACTID ActID, eACTFL
 // Status: matching
 // The page gives the tag selection back to the menu: it frees the four textures of the menu, copies the
 // selected tags into the menu and lets it set itself up again.
-CGraffitiTagSelect::~CGraffitiTagSelect() {
+CGraffitiCreator::~CGraffitiCreator() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (menu->canvasKey != 0xFFFFFFFF) {
 		g_textureSlots.ReleaseTexture(menu->canvasKey);
@@ -75,7 +75,7 @@ CGraffitiTagSelect::~CGraffitiTagSelect() {
 		}
 	}
 	menu->FreeColourPicker();
-	menu->ReleaseRowQuads();
+	menu->ReleasePreviewQuads();
 	menu->FreeEditor();
 }
 
@@ -85,9 +85,9 @@ CGraffitiTagSelect::~CGraffitiTagSelect() {
 
 // Address: 0x00127F70
 // Status: matching
-// Not called by any function: the start routine of a thread that takes the pictures of the graffiti menu
-// (globals 0x1C6 and 0x1C7) into the menu, sets the global 0x1C9 and ends the thread.
-void PictureThread() {
+// The start routine of the thread that Exec0Default starts: saves the tag to the drive and the cell of the
+// globals 0x1C6 and 0x1C7, sets the global 0x1C9 and ends the thread.
+void SaveThread() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	DWORD first = g_lpActMan->GetGlobal((eGLOBAL)0x1C6);
 	DWORD second = g_lpActMan->GetGlobal((eGLOBAL)0x1C7);
@@ -101,12 +101,12 @@ void PictureThread() {
 // The timer of state 4 is stepped in its test (`if ((menu->cameraFrame += 1.0f) > 299.0f)`). In state 3 the return to
 // the board (boardState and the tag's selection) is written in both arms of the cancel test; written once behind them,
 // the dispatch's 5 took edi where the original keeps the 2 of the mode switch. In the fade of state 8, steps 2 and 1
-// break to one call of DrawKeyboard behind the switch and step 0 has a call of its own: the not-done path of step 2
+// break to one call of ShowKeyboard behind the switch and step 0 has a call of its own: the not-done path of step 2
 // then reaches the first copy of that tail, as in the original. The keyboard marks are cleared by a byte loop (memset
 // loads the count before the address), the fade tail of phase 0 and 6 stays in case 0 when case 0 ends with break,
-// sizeIndex is unsigned (fild with the 2^32 fix-up, jbe/jae), and the scroll sum is written doubled-first so the
+// zoom is unsigned (fild with the 2^32 fix-up, jbe/jae), and the scroll sum is written doubled-first so the
 // half-size product is evaluated first. The returns to the list in step 0 of the intro and in case 2 of the board
-// are written out: with ShowList there too, 0 is not kept in ebx. Its callees InputYesNo, HasRoomFor, CheckHardDiskSpace and InputTagSize lie
+// are written out: with ShowList there too, 0 is not kept in ebx. Its callees InputSaveBox, HasRoomFor, CheckHardDiskSpace and InputTagSize lie
 // past 0x0012B52F, in the objects after (the forward calls force the edge), so their register use is not known to
 // this unit.
 // The frame of the page. It pulses the cursor colour (cursorPulse between 0x32 and 0xFF), clears the models
@@ -114,11 +114,11 @@ void PictureThread() {
 // (state): 0 starts, 1 is the intro (menu->phase: 4 the 300-frame title, 5 its fade, 0 waits
 // for InputTagSize, 6 is the out-of-space box that can launch the dashboard), 2 and 3 are the pages
 // (menu->mode 2, 3 or 4; mode 4 runs the board of saved tags by menu->boardState), 4 waits for
-// InputYesNoBox2 and 5 for the fade. State 3 then runs the screen menu->screen.
-// The editor pointer shares its stack slot with the CreateThread thread id.
-void CGraffitiTagSelect::Exec0Default() {
+// InputLeaveBox and 5 for the fade. State 3 then runs the screen menu->screen.
+// The picker pointer shares its stack slot with the CreateThread thread id.
+void CGraffitiCreator::Exec0Default() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	CGraffitiEditor * editor = (CGraffitiEditor *)g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
+	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 	CGraffitiMenu * page;
 	int result;
 	int choice;
@@ -150,7 +150,7 @@ void CGraffitiTagSelect::Exec0Default() {
 	menu->wallShown[0x00] = 1;
 	menu->modelShown[0x00] = 0;
 	menu->wallShown[0x01] = 1;
-	menu->wallShown[g_wallByVariant[menu->variant]] = 1;
+	menu->wallShown[g_wallByTagSize[menu->tagSize]] = 1;
 	switch (menu->cursorMode) {
 	case 3:
 		menu->modelShown[0x15] = 1;
@@ -163,7 +163,7 @@ void CGraffitiTagSelect::Exec0Default() {
 		break;
 	}
 	if (menu->screen != 3 || menu->zoomAnimation == 0) {
-		menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
+		menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
 	}
 	this->partCount = 0;
 	for (int row = 0; row < 3; row++) {
@@ -181,7 +181,7 @@ void CGraffitiTagSelect::Exec0Default() {
 		menu->phase = 1;
 		return;
 	case 4:
-		result = menu->InputYesNoBox2(0);
+		result = menu->InputLeaveBox(0);
 		if (result == 1) {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -246,14 +246,14 @@ void CGraffitiTagSelect::Exec0Default() {
 			page->scroll = -482.0f;
 			this->pageOffset = 0;
 			this->cursor = 0;
-			menu->variant = this->tagSize;
+			menu->tagSize = this->tagSize;
 			menu->mode = 0;
 			menu->StepEditor();
 			menu->ResetLayer();
 			menu->screen = 0x11;
 			menu->sceneX = g_scenePositions[this->tagSize].x;
 			menu->sceneY = g_scenePositions[this->tagSize].y;
-			menu->sceneDepth = g_scenePositions[this->tagSize].size;
+			menu->sceneDepth = g_scenePositions[this->tagSize].depth;
 			SetFadeEndColour(0xFF000000, 0.05f);
 			this->state = 5;
 			break;
@@ -275,14 +275,14 @@ void CGraffitiTagSelect::Exec0Default() {
 			this->ShowList();
 			this->pageOffset = 0;
 			this->cursor = 0;
-			menu->variant = this->tagSize;
+			menu->tagSize = this->tagSize;
 			menu->mode = 0;
 			menu->StepEditor();
 			menu->ResetLayer();
 			menu->screen = 0x11;
 			menu->sceneX = g_scenePositions[this->tagSize].x;
 			menu->sceneY = g_scenePositions[this->tagSize].y;
-			menu->sceneDepth = g_scenePositions[this->tagSize].size;
+			menu->sceneDepth = g_scenePositions[this->tagSize].depth;
 			SetFadeEndColour(0xFF000000, 0.05f);
 			this->state = 5;
 			break;
@@ -327,7 +327,7 @@ void CGraffitiTagSelect::Exec0Default() {
 		if (menu->phase == 0 && menu->padState == 0) {
 			this->ReadEntryInput();
 		}
-		this->MarkChoosableEntries();
+		this->ShowEntries();
 		if (menu->phase == 1 && IsFadeOver()) {
 			menu->phase = 0;
 			SetFadeEndColour(0, 1.0f / 60.0f);
@@ -351,11 +351,11 @@ void CGraffitiTagSelect::Exec0Default() {
 			case 13:
 				if (g_lpActMan->GetGlobal((eGLOBAL)0x1C8)) {
 					SetFadeEndColour(0, 1.0f / 60.0f);
-					menu->SavePixels(this->tagSize);
+					menu->SaveCanvas(this->tagSize);
 					menu->CapturePicture(this->tagSize);
 					menu->FreeEditor();
 					menu->CreateTextures();
-					menu->CreateSizeQuads();
+					menu->CreatePictureBackgroundQuads();
 					menu->boardState = 0;
 				}
 				break;
@@ -370,16 +370,16 @@ void CGraffitiTagSelect::Exec0Default() {
 				} else if (this->editorRestored == 0) {
 					this->editorRestored = 1;
 					menu->FreeTextures();
-					menu->ReleaseSizeQuads();
+					menu->ReleasePictureBackgroundQuads();
 					menu->CreateEditor();
-					menu->RestorePixels(this->tagSize);
+					menu->RestoreCanvas(this->tagSize);
 				}
 				break;
 			case 3:
 				menu->driveSlot = 8;
 				menu->slotScanned[8] = menu->ScanHardDisk(8);
 				menu->ResetBoardCursor();
-				editor->ShowUsedParts();
+				picker->ShowSavedTags();
 				menu->boardState = 0;
 				break;
 			case 0:
@@ -419,7 +419,7 @@ void CGraffitiTagSelect::Exec0Default() {
 							menu->cellIndex = (menu->row + menu->page * 4) * 7 + menu->column;
 							menu->fromHardDisk = 1;
 						}
-						this->pickedSize = menu->slotKind[menu->cellIndex];
+						this->pickedSize = menu->slotTagSize[menu->cellIndex];
 						if (menu->slotGood[menu->cellIndex] == 0) {
 							this->pickedSize = -1;
 						}
@@ -442,14 +442,14 @@ void CGraffitiTagSelect::Exec0Default() {
 				}
 				break;
 			case 5:
-				menu->variant = this->pickedSize = menu->slotKind[menu->cellIndex];
+				menu->tagSize = this->pickedSize = menu->slotTagSize[menu->cellIndex];
 				if (menu->LoadTagPicture(menu->fromHardDisk, menu->cellIndex) == 0) {
 					menu->boardState = 7;
 					return;
 				}
-				this->previousTag = menu->tags[0].selected[menu->variant];
-				menu->tags[0].selected[menu->variant] = menu->cellIndex;
-				menu->variant = this->tagSize;
+				this->previousTag = menu->tags[0].selected[menu->tagSize];
+				menu->tags[0].selected[menu->tagSize] = menu->cellIndex;
+				menu->tagSize = this->tagSize;
 				menu->boardState = 10;
 				menu->tagFade = 0.0f;
 				break;
@@ -503,7 +503,7 @@ void CGraffitiTagSelect::Exec0Default() {
 						g_lpActMan->SetGlobal((eGLOBAL)0x1C6, menu->fromHardDisk);
 						g_lpActMan->SetGlobal((eGLOBAL)0x1C7, menu->cellIndex);
 						g_lpActMan->SetGlobal((eGLOBAL)0x1C9, 0);
-						CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)PictureThread, NULL, 0, &threadId);
+						CreateThread(NULL, 0, (LPTHREAD_START_ROUTINE)SaveThread, NULL, 0, &threadId);
 						return;
 					}
 					if (choice >= 0) {
@@ -558,12 +558,12 @@ void CGraffitiTagSelect::Exec0Default() {
 	}
 
 screen:
-	this->MarkChoosableEntries();
+	this->ShowEntries();
 	switch (menu->screen) {
 	case 4:
-		result = menu->InputYesNoBox();
+		result = menu->InputEraseAllBox();
 		if (result == 1) {
-			menu->ClearPictures();
+			menu->EraseAll();
 			break;
 		}
 		if (result != -1) {
@@ -587,7 +587,7 @@ screen:
 			SetFadeEndColour(0xFF000000, 0.05f);
 			return;
 		}
-		result = menu->InputYesNo();
+		result = menu->InputSaveBox();
 		if (result == 1) {
 			menu->boardState = -1;
 			SetFadeEndColour(0xFF000000, 0.05f);
@@ -611,7 +611,7 @@ screen:
 			}
 			return;
 		}
-		result = menu->InputYesNoBox2(1);
+		result = menu->InputLeaveBox(1);
 		if (result == 1) {
 			SetFadeEndColour(0xFF000000, 0.05f);
 			menu->phase = 1;
@@ -649,23 +649,23 @@ screen:
 				this->keyboardFade = 1.0f;
 				menu->keyboardPhase = 1;
 			}
-			menu->DrawKeyboard();
+			menu->ShowKeyboard();
 			return;
 		default:
 			return;
 		}
-		menu->DrawKeyboard();
+		menu->ShowKeyboard();
 		return;
 	case 14:
 		if (menu->padState == 0) {
 			menu->SelectPart();
-			menu->StepPartValue();
+			menu->StepPartDesign();
 		}
 		return;
 	case 9:
 		if (menu->padState == 0) {
 			menu->SelectPart();
-			menu->StepPartColour();
+			menu->StepPartFont();
 		}
 		return;
 	case 10:
@@ -697,12 +697,12 @@ screen:
 		return;
 	case 13:
 		if (menu->padState == 0) {
-			menu->StepPenSize();
+			menu->StepPerspective();
 		}
 		return;
 	case 0:
 		if (menu->padState == 0) {
-			menu->PreviousTool();
+			menu->StepBrushSize();
 			menu->InputColourPicker();
 			menu->cursorMode = 1;
 		}
@@ -710,7 +710,7 @@ screen:
 		return;
 	case 2:
 		if (menu->padState == 0) {
-			menu->PreviousTool();
+			menu->StepBrushSize();
 			menu->cursorMode = 2;
 		}
 		return;
@@ -719,40 +719,40 @@ screen:
 		menu->modelShown[0x3B] = 1;
 		menu->modelShown[0x3C] = 1;
 		menu->motion[0x3C] = 0;
-		menu->frame[0x3C] = (float)menu->sizeIndex;
+		menu->frame[0x3C] = (float)menu->zoom;
 		if (menu->zoomAnimation != 0) {
 			if (menu->zoomAnimation == 1) {
 				menu->sceneDepth -= 16.0f;
-				if (menu->sceneDepth <= g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size) {
-					menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
+				if (menu->sceneDepth <= g_scenePositions[menu->zoom * 5 + this->tagSize].depth) {
+					menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
 					menu->zoomAnimation = 0;
 				}
 			} else if (menu->zoomAnimation == 2) {
 				menu->sceneDepth += 16.0f;
-				if (menu->sceneDepth >= g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size) {
-					menu->sceneDepth = g_scenePositions[menu->sizeIndex * 5 + this->tagSize].size;
+				if (menu->sceneDepth >= g_scenePositions[menu->zoom * 5 + this->tagSize].depth) {
+					menu->sceneDepth = g_scenePositions[menu->zoom * 5 + this->tagSize].depth;
 					menu->zoomAnimation = 0;
 				}
 			}
 			return;
 		}
 		if (menu->padState == 0) {
-			if ((g_activeControllerInput.pressedButtonMask & 0x4000) && menu->sizeIndex > 0) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x4000) && menu->zoom > 0) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 2;
 				menu->scrollX *= 0.5f;
-				menu->sizeIndex--;
+				menu->zoom--;
 				menu->scrollY *= 0.5f;
 				menu->brushX *= 0.5f;
 				menu->brushY *= 0.5f;
 				menu->lastBrushX *= 0.5f;
 				menu->lastBrushY *= 0.5f;
 			}
-			if ((g_activeControllerInput.pressedButtonMask & 0x8000) && menu->sizeIndex < 2) {
+			if ((g_activeControllerInput.pressedButtonMask & 0x8000) && menu->zoom < 2) {
 				menu->PlayMenuSound(3);
 				menu->zoomAnimation = 1;
 				menu->brushX += menu->brushX;
-				menu->sizeIndex++;
+				menu->zoom++;
 				menu->brushY += menu->brushY;
 				menu->lastBrushX += menu->lastBrushX;
 				menu->lastBrushY += menu->lastBrushY;
@@ -760,21 +760,21 @@ screen:
 				menu->scrollY = menu->scrollY + menu->scrollY + menu->brushY * 0.5f;
 			}
 		}
-		if (g_pictureFrames[menu->sizeIndex * 5 + menu->variant].width - g_pictureFrames[menu->sizeIndex * 5 + menu->variant].left < menu->scrollX) {
-			menu->scrollX = g_pictureFrames[menu->sizeIndex * 5 + menu->variant].width - g_pictureFrames[menu->sizeIndex * 5 + menu->variant].left;
+		if (g_pictureFrames[menu->zoom * 5 + menu->tagSize].width - g_pictureFrames[menu->zoom * 5 + menu->tagSize].left < menu->scrollX) {
+			menu->scrollX = g_pictureFrames[menu->zoom * 5 + menu->tagSize].width - g_pictureFrames[menu->zoom * 5 + menu->tagSize].left;
 		}
 		if (menu->scrollX < 0.0f) {
 			menu->scrollX = 0.0f;
 		}
-		if (g_pictureFrames[menu->sizeIndex * 5 + menu->variant].height - g_pictureFrames[menu->sizeIndex * 5 + menu->variant].top < menu->scrollY) {
-			menu->scrollY = g_pictureFrames[menu->sizeIndex * 5 + menu->variant].height - g_pictureFrames[menu->sizeIndex * 5 + menu->variant].top;
+		if (g_pictureFrames[menu->zoom * 5 + menu->tagSize].height - g_pictureFrames[menu->zoom * 5 + menu->tagSize].top < menu->scrollY) {
+			menu->scrollY = g_pictureFrames[menu->zoom * 5 + menu->tagSize].height - g_pictureFrames[menu->zoom * 5 + menu->tagSize].top;
 		}
 		if (menu->scrollY < 0.0f) {
 			menu->scrollY = 0.0f;
 		}
-		menu->sceneX = g_scenePositions[this->tagSize + menu->sizeIndex * 5].x;
-		menu->sceneY = g_scenePositions[this->tagSize + menu->sizeIndex * 5].y;
-		menu->sceneDepth = g_scenePositions[this->tagSize + menu->sizeIndex * 5].size;
+		menu->sceneX = g_scenePositions[this->tagSize + menu->zoom * 5].x;
+		menu->sceneY = g_scenePositions[this->tagSize + menu->zoom * 5].y;
+		menu->sceneDepth = g_scenePositions[this->tagSize + menu->zoom * 5].depth;
 		menu->zoomAnimation = 0;
 		if (menu->padState != 0 || !(g_activeControllerInput.pressedButtonMask & 5)) {
 			return;
@@ -793,7 +793,7 @@ back:
 // The input of the page that lists the entries of the menu (the first eight in the mode 2, eight more in the
 // mode 3): up and down move the cursor (held for a while they repeat), A or start choose the entry, B goes
 // back to the list of the mode 2.
-void CGraffitiTagSelect::ReadEntryInput() {
+void CGraffitiCreator::ReadEntryInput() {
 	WORD last = 0;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (menu->mode == 2) {
@@ -861,19 +861,19 @@ void CGraffitiTagSelect::ReadEntryInput() {
 		menu->phase = 0;
 		switch (entry) {
 		case 3:
-			menu->sceneX = g_scenePositions[this->tagSize + menu->sizeIndex * 5].x;
-			menu->sceneY = g_scenePositions[this->tagSize + menu->sizeIndex * 5].y;
-			menu->sceneDepth = g_scenePositions[this->tagSize + menu->sizeIndex * 5].size;
+			menu->sceneX = g_scenePositions[this->tagSize + menu->zoom * 5].x;
+			menu->sceneY = g_scenePositions[this->tagSize + menu->zoom * 5].y;
+			menu->sceneDepth = g_scenePositions[this->tagSize + menu->zoom * 5].depth;
 			break;
 		case 6:
-			menu->thirdBoxEntry = 0;
+			menu->unused_0x113C = 0;
 			menu->pageBoxEntry = 1;
 			break;
 		case 7:
-			menu->boxEntry = 1;
+			menu->leaveBoxEntry = 1;
 			break;
 		case 4:
-			menu->yesNoBoxEntry = 1;
+			menu->eraseAllBoxEntry = 1;
 			break;
 		case 8:
 			menu->keyboardPage = 0;
@@ -906,16 +906,16 @@ void CGraffitiTagSelect::ReadEntryInput() {
 		menu->zoomAnimation = 0;
 		menu->scroll = -482.0f;
 		menu->phase = 0;
-		menu->boxEntry = 1;
+		menu->leaveBoxEntry = 1;
 		menu->PlayMenuSound(2);
 	}
 }
 
 // Address: 0x001282C0
 // Status: matching
-// Marks the entries of the page that can be chosen and the one under the cursor (the mark after the pair
+// Shows the icons of all the entries, the one under the cursor lit (the mark after the pair
 // of the chosen entry is set, the mark of the entry itself cleared).
-void CGraffitiTagSelect::MarkChoosableEntries() {
+void CGraffitiCreator::ShowEntries() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
 	case 3: {
@@ -1005,7 +1005,7 @@ void CGraffitiTagSelect::MarkChoosableEntries() {
 }
 
 // Back to the list (state 2), with the menu scrolled in from the left.
-inline void CGraffitiTagSelect::ShowList() {
+inline void CGraffitiCreator::ShowList() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	this->state = 2;
 	menu->scroll = -482.0f;
@@ -1016,38 +1016,38 @@ inline void CGraffitiTagSelect::ShowList() {
 // Pass 9 draws the page: the scene by the state of the page (1 and 5 hand over to 0x0012F600), the
 // hints of the two buttons and the message for a missing controller, inside a begin and end of
 // the graphics interface.
-void CGraffitiTagSelect::DrawListDefault(unsigned phase) {
+void CGraffitiCreator::DrawListDefault(unsigned phase) {
 	if (phase == 9) {
 		CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 		this->showOkHint = 0;
 		this->showBackHint = 0;
-		if (g_pMGameGLInterface->return0() >= 0) {
+		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			switch (this->state) {
 			case 1:
 			case 5:
 				if (menu->phase == 6) {
 					menu->listShown[0x79] = 1;
 				}
-				this->DrawTagList();
+				this->DrawTagSizePage();
 				break;
 			case 4:
 				this->DrawSceneWithHint();
-				this->DrawForeground();
+				this->DrawPage();
 				break;
 			case 2:
 				this->showBackHint = 1;
 				this->showOkHint = 1;
 				this->DrawSceneWithHint();
-				this->DrawForeground();
+				this->DrawPage();
 				this->DrawScrollingText(menu->screen);
 				break;
 			case 3:
 				this->showBackHint = 1;
 				if (menu->screen == 7) {
 					menu->listShown[0x79] = 1;
-					CGraffitiEditor * editor = (CGraffitiEditor *)g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
+					CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
 					g_pMGameGLInterface->SetDepthBias(-9.0f);
-					editor->DrawListModels(0);
+					picker->DrawListModels(0);
 					g_pMGameGLInterface->SetDepthBias(0.0f);
 				}
 				if (menu->screen == 8) {
@@ -1060,31 +1060,31 @@ void CGraffitiTagSelect::DrawListDefault(unsigned phase) {
 					this->showBackHint = 0;
 				}
 				this->DrawSceneWithHint();
-				this->DrawForeground();
+				this->DrawPage();
 				this->DrawScrollingText(menu->screen);
 				if (menu->screen == 7 && menu->padState == 0) {
-					drawTextEx(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_eraseWarningTexts[g_Language.Get()][0]);
+					drawTextNow(65.0f, 140.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_eraseWarningTexts[g_Language.Get()][0]);
 				}
 				break;
 			}
 			if (this->showBackHint != 0) {
-				menu->secondPointerX = -25.0f;
-				menu->secondPointerY = 15.0f;
-				menu->secondPointerZ = 100.0f;
-				menu->DrawPointer(1);
-				drawTextEx(80.0f, 78.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
+				menu->backIconX = -25.0f;
+				menu->backIconY = 15.0f;
+				menu->backIconZ = 100.0f;
+				menu->DrawHintIcon(1);
+				drawTextNow(80.0f, 78.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 			}
 			if (this->showOkHint != 0) {
-				menu->firstPointerX = -16.0f;
-				menu->firstPointerY = 15.0f;
-				menu->firstPointerZ = 100.0f;
-				menu->DrawPointer(0);
-				drawTextEx(170.0f, 78.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_okHintTexts[g_Language.Get()][0]);
+				menu->okIconX = -16.0f;
+				menu->okIconY = 15.0f;
+				menu->okIconZ = 100.0f;
+				menu->DrawHintIcon(0);
+				drawTextNow(170.0f, 78.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, g_okHintTexts[g_Language.Get()][0]);
 			}
 			if (menu->padState != 0) {
 				menu->showReconnectControllerMessage();
 			}
-			g_pMGameGLInterface->ReturnZeroAlt();
+			g_pMGameGLInterface->EndScene();
 		}
 	}
 }
@@ -1093,7 +1093,7 @@ void CGraffitiTagSelect::DrawListDefault(unsigned phase) {
 // Status: matching
 // Draws the scene and under it the hint text of the selected entry (the text is not drawn while
 // a selection is being made in the states 3 and 4).
-void CGraffitiTagSelect::DrawSceneWithHint() {
+void CGraffitiCreator::DrawSceneWithHint() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
 	case 3: {
@@ -1103,9 +1103,9 @@ void CGraffitiTagSelect::DrawSceneWithHint() {
 			if (menu->screen == 8) {
 				return;
 			}
-			drawTextEx(68.0f, 376.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
+			drawTextNow(68.0f, 376.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
 		} else {
-			drawTextEx(68.0f, 376.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
+			drawTextNow(68.0f, 376.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
 		}
 		return;
 	}
@@ -1113,7 +1113,7 @@ void CGraffitiTagSelect::DrawSceneWithHint() {
 		this->DrawScene();
 		if ((this->state != 3 || menu->screen != 7) && this->state != 4) {
 			int index = this->cursor;
-			drawTextEx(54.0f, 370.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
+			drawTextNow(54.0f, 370.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_entryHintTexts[g_Language.Get()][index]);
 		}
 		return;
 	}
@@ -1150,7 +1150,7 @@ inline float brushCentreY(CGraffitiMenu * menu) {
 // advance; the camera looks at the selected box; the 12 wall models are drawn, then the 128 models by
 // kind (the page models with their own transform, the lit models 0x13 to 0x15, the model 0x30, the
 // rest with a motion frame when they have one).
-void CGraffitiTagSelect::DrawScene() {
+void CGraffitiCreator::DrawScene() {
 	UINT keys[2] = { 1, 0 };
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	CGraffitiCamera * camera = (CGraffitiCamera *)g_lpActMan->GetAction(eACTID_GRAFFITICAMERA);
@@ -1172,7 +1172,7 @@ void CGraffitiTagSelect::DrawScene() {
 			g_cursorMotionFrame = 0.0f;
 		}
 	}
-	if (g_pMGameGLInterface->return0() >= 0) {
+	if (g_pMGameGLInterface->BeginScene() >= 0) {
 		if (g_alphaBlendEnabled != 1) {
 			g_alphaBlendEnabled = 1;
 			g_pMGameGLInterface->setAlphaBlendEnabled(1);
@@ -1195,27 +1195,27 @@ void CGraffitiTagSelect::DrawScene() {
 		float x = 0.0f;
 		float y = 0.0f;
 		if (menu->mode != 3) {
-			if (g_cameraFollowsBrush[menu->sizeIndex][menu->variant] != 0) {
+			if (g_cameraFollowsBrush[menu->zoom][menu->tagSize] != 0) {
 				x = brushCentreX(menu);
 				y = brushCentreY(menu);
-				if (menu->sizeIndex == 1) {
+				if (menu->zoom == 1) {
 					x = x * 0.5f;
 				}
-				if (menu->sizeIndex == 2) {
+				if (menu->zoom == 2) {
 					x = x * 0.25f;
 				}
-				if (menu->sizeIndex == 1) {
+				if (menu->zoom == 1) {
 					y = y * 0.5f;
 				}
-				if (menu->sizeIndex == 2) {
+				if (menu->zoom == 2) {
 					y = y * 0.25f;
 				}
-				x = x - g_pictureFrames[menu->variant].width * 0.5f;
-				y = y - g_pictureFrames[menu->variant].height * 0.5f;
+				x = x - g_pictureFrames[menu->tagSize].width * 0.5f;
+				y = y - g_pictureFrames[menu->tagSize].height * 0.5f;
 			}
 		}
-		x = x * g_pictureScales[menu->variant].x;
-		y = -(y * g_pictureScales[menu->variant].y);
+		x = x * g_pictureScales[menu->tagSize].x;
+		y = -(y * g_pictureScales[menu->tagSize].y);
 		PushMatrix();
 		camera->target.x = camera->eye.x = x;
 		camera->target.y = camera->eye.y = y;
@@ -1223,28 +1223,28 @@ void CGraffitiTagSelect::DrawScene() {
 		for (int i = 0; i < 12; i++) {
 			if (menu->wallShown[i] != 0) {
 				PushMatrix();
-				menu->wallProgress[i]->entryList->SetTextureTransformKind(0, 0);
+				menu->wallModels[i]->entryList->SetTextureTransformKind(0, 0);
 				if (i == 0 || i == 1) {
 					TranslateZ(menu->sceneDepth);
-					menu->wallProgress[i]->flags &= ~1;
-					menu->wallProgress[i]->flags |= 1;
-					menu->wallProgress[i]->drawMode = 0;
-					menu->wallProgress[i]->Draw(0, 0);
+					menu->wallModels[i]->flags &= ~1;
+					menu->wallModels[i]->flags |= 1;
+					menu->wallModels[i]->drawMode = 0;
+					menu->wallModels[i]->Draw(0, 0);
 				} else {
 					g_pMGameGLInterface->SetAddressMode(0, 0);
 					keys[1] = menu->renderKey;
-					menu->wallProgress[i]->partTextures = keys;
+					menu->wallModels[i]->partTextures = keys;
 					TranslateZ(menu->sceneDepth);
-					menu->wallProgress[i]->flags &= ~1;
-					menu->wallProgress[i]->drawMode = 0;
-					menu->wallProgress[i]->Draw(0, 0);
+					menu->wallModels[i]->flags &= ~1;
+					menu->wallModels[i]->drawMode = 0;
+					menu->wallModels[i]->Draw(0, 0);
 					if (g_texIndexPerStage[0] != -1) {
 						g_texIndexPerStage[0] = -1;
 						g_pMGameGLInterface->setTextureByIndex(0, -1);
 					}
 					g_pMGameGLInterface->SetAddressMode(0, 1);
 				}
-				menu->wallProgress[i]->entryList->ResetTextureTransform(0);
+				menu->wallModels[i]->entryList->ResetTextureTransform(0);
 				PopMatrix();
 			}
 		}
@@ -1263,7 +1263,7 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0x14:
 			case 0x15: {
 				PushIdentityMatrix();
-				SetTranslateTransformed(menu->cursorX - x, menu->cursorY - y, menu->sceneDepth);
+				Translate(menu->cursorX - x, menu->cursorY - y, menu->sceneDepth);
 				LightSettings light;
 				g_lightStack.CopyDefaultPart(&light);
 				light.fogEnable = FALSE;
@@ -1276,7 +1276,7 @@ void CGraffitiTagSelect::DrawScene() {
 				g_lightStack.SetPart(&light);
 				g_lightStack.ApplyPartLights(FALSE);
 				menu->models[i]->flags &= ~1;
-				Progress * model = menu->models[i];
+				CModel * model = menu->models[i];
 				if (i != 0x13 || i == 0x14) {
 					model->SetPartColour((((menu->colourR | 0xFFFFFF00) << 8 | menu->colourG) << 8) | menu->colourB);
 				}
@@ -1308,7 +1308,7 @@ void CGraffitiTagSelect::DrawScene() {
 				menu->models[i]->flags &= ~1;
 				menu->models[i]->entryList->SetTextureTransformKind(0, 7);
 				menu->models[i]->entryList->SetTextureTransform(0, g_stampTexTransform);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->Draw(0, 0);
 				menu->models[i]->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -1333,7 +1333,7 @@ void CGraffitiTagSelect::DrawScene() {
 					}
 				}
 				float z = menu->partsZ - 0.01f;
-				SetTranslateTransformed(f + f + menu->partsX, menu->partsY, z);
+				Translate(f + f + menu->partsX, menu->partsY, z);
 				menu->models[i]->Draw(0, 0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
@@ -1348,10 +1348,10 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0xF: {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = 0;
 				menu->models[i]->flags &= ~1;
-				Progress * model = menu->models[i];
+				CModel * model = menu->models[i];
 				if (this->state == 3) {
 					model->SetPartColour(0xFF606060);
 				} else {
@@ -1371,10 +1371,10 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0x50: {
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = 0;
 				menu->models[i]->flags &= ~1;
-				Progress * model = menu->models[i];
+				CModel * model = menu->models[i];
 				if (menu->mode == 3) {
 					if (this->partCount == 0 && i != 0x46) {
 						model->SetPartColour(0xFF606060);
@@ -1413,7 +1413,7 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0x53:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->drawMode = 2;
 				menu->models[i]->flags &= ~1;
 				menu->models[i]->flags |= 1;
@@ -1428,14 +1428,14 @@ void CGraffitiTagSelect::DrawScene() {
 			case 0x29:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				menu->models[i]->Draw(0, 0);
 				g_pMGameGLInterface->SetDepthBias(0.0f);
 				break;
 			default:
 				PushMatrix();
 				g_pMGameGLInterface->SetDepthBias(-9.0f);
-				SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+				Translate(menu->partsX, menu->partsY, menu->partsZ);
 				if (menu->frame[i] == 0.0f) {
 					menu->models[i]->Draw(0, 0);
 				} else {
@@ -1459,7 +1459,7 @@ void CGraffitiTagSelect::DrawScene() {
 		if (this->state == 3 && menu->screen == 8) {
 			this->DrawKeyboardModels(this->keyboardFade);
 		}
-		g_pMGameGLInterface->ReturnZeroAlt();
+		g_pMGameGLInterface->EndScene();
 	}
 }
 
@@ -1467,18 +1467,18 @@ void CGraffitiTagSelect::DrawScene() {
 // Status: matching
 // The reset of the texture stages is written in each case: one copy after the switch takes the loaded index
 // and the -1 in the other registers (VC7 merges the two tails itself).
-// Draws the foreground of the page of the menu that is shown (mode 2, 3 or 4) with the
+// Draws the page of the menu that is shown (mode 2, 3 or 4) with the
 // texture stages reset around it.
-void CGraffitiTagSelect::DrawForeground() {
+void CGraffitiCreator::DrawPage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	switch (menu->mode) {
 	case 4:
-		this->DrawCurrentPage();
+		this->DrawSavePage();
 		return;
 	case 3:
 		g_pMGameGLInterface->SetAddressMode(0, 0);
 		g_pMGameGLInterface->SetAddressMode(1, 0);
-		this->RenderUnlitParts();
+		this->RenderLetteringPage();
 		if (g_texIndexPerStage[0] != -1) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -1489,7 +1489,7 @@ void CGraffitiTagSelect::DrawForeground() {
 	case 2:
 		g_pMGameGLInterface->SetAddressMode(0, 0);
 		g_pMGameGLInterface->SetAddressMode(1, 0);
-		this->RenderLitParts();
+		this->RenderPaintPage();
 		if (g_texIndexPerStage[0] != -1) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -1504,7 +1504,7 @@ void CGraffitiTagSelect::DrawForeground() {
 // Status: matching
 // Draws the line of text of entry `index` (the last one in the mode 2) in a strip at the top of the screen,
 // scrolling to the left, a second copy following it when the first one has begun to leave.
-void CGraffitiTagSelect::DrawScrollingText(int index) {
+void CGraffitiCreator::DrawScrollingText(int index) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (this->state == 2) {
 		index = 0x11;
@@ -1518,9 +1518,9 @@ void CGraffitiTagSelect::DrawScrollingText(int index) {
 		if (textWidth < menu->scroll) {
 			menu->scroll = 0.0f;
 		}
-		drawTextEx(78.0f - menu->scroll, 42.0f, 1.0f, 0xFFFFFFFF, 1.0f, 1.0f, g_screenDescriptions[g_Language.Get()][index]);
+		drawTextNow(78.0f - menu->scroll, 42.0f, 1.0f, 0xFFFFFFFF, 1.0f, 1.0f, g_screenDescriptions[g_Language.Get()][index]);
 		if (textWidth - menu->scroll < (float)width) {
-			drawTextEx(78.0f - menu->scroll + textWidth, 42.0f, 1.0f, 0xFFFFFFFF, 1.0f, 1.0f, g_screenDescriptions[g_Language.Get()][index]);
+			drawTextNow(78.0f - menu->scroll + textWidth, 42.0f, 1.0f, 0xFFFFFFFF, 1.0f, 1.0f, g_screenDescriptions[g_Language.Get()][index]);
 		}
 		g_pMGameGLInterface->setViewport(NULL);
 	}
@@ -1530,7 +1530,7 @@ void CGraffitiTagSelect::DrawScrollingText(int index) {
 // Status: matching
 // Draws the 70 models of the menu that are shown, each lit from the front and tinted with the alpha (a
 // fraction of 1.0), the tint of the first 60 by the state of the menu.
-void CGraffitiTagSelect::DrawKeyboardModels(float alpha) {
+void CGraffitiCreator::DrawKeyboardModels(float alpha) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	D3DCOLOR colour = ((int)(alpha * 255.0f) << 24) | 0xFFFFFF;
 	for (UINT i = 0; i < 70; i++) {
@@ -1558,7 +1558,7 @@ void CGraffitiTagSelect::DrawKeyboardModels(float alpha) {
 			} else {
 				menu->keyboard[i]->entryList->SetTextureTransform(0, g_keyboardPage0Transform);
 			}
-			SetTranslateTransformed(menu->partsX, menu->partsY, menu->partsZ);
+			Translate(menu->partsX, menu->partsY, menu->partsZ);
 			menu->keyboard[i]->drawMode = 0;
 			menu->keyboard[i]->flags &= 0xFFFFFFFE;
 			menu->keyboard[i]->flags |= 1;
@@ -1574,13 +1574,13 @@ void CGraffitiTagSelect::DrawKeyboardModels(float alpha) {
 
 // Address: 0x00128820
 // Status: matching
-// Draws the page of the menu that is current: shows the models that belong to it, puts the camera on its
-// place, draws the editor behind it and the line of hints at the bottom (several of them in the states 0, 3, 6
+// Draws the page that saves the tag (mode 4): shows the models that belong to it, puts the camera on its
+// place, draws the models and the line of hints at the bottom (several of them in the states 0, 3, 6
 // to 11).
-void CGraffitiTagSelect::DrawCurrentPage() {
+void CGraffitiCreator::DrawSavePage() {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
-	CGraffitiEditor * editor = (CGraffitiEditor *)g_lpActMan->GetAction(eACTID_GRAFFITIEDITOR);
-	editor->ShowUsedParts();
+	CGraffitiPicker * picker = (CGraffitiPicker *)g_lpActMan->GetAction(eACTID_GRAFFITIPICKER);
+	picker->ShowSavedTags();
 	menu->listShown[0x71] = 1;
 	menu->listShown[0x86] = 1;
 	menu->listShown[0x87] = 1;
@@ -1597,40 +1597,40 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 	} else {
 		menu->listShown[0x7B] = 1;
 	}
-	menu->secondPointerX = -24.0f;
-	menu->secondPointerY = 5.4f;
-	menu->secondPointerZ = 100.0f;
-	editor->DrawListModels(FALSE);
+	menu->backIconX = -24.0f;
+	menu->backIconY = 5.4f;
+	menu->backIconZ = 100.0f;
+	picker->DrawListModels(FALSE);
 	if (menu->boardState != 7 && menu->boardState != 8 && menu->boardState != 9 && menu->boardState != 6 &&
 		menu->padState == 0) {
-		drawTextEx(90.0f, 173.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
+		drawTextNow(90.0f, 173.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_backHintTexts[g_Language.Get()][0]);
 	}
 	menu->Nop0Arg();
 	menu->DrawCellNumber();
 	switch (menu->boardState) {
 	case 0:
 	case 3:
-		drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
+		drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
 		break;
 	case 9:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(4);
-			drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
+			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][0]);
 		}
 		break;
 	case 7:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(1);
-			drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
+			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 		}
 		break;
 	case 8:
 		if (menu->padState == 0) {
 			menu->ShowSaveMessage(0);
 			if (menu->slotGood[menu->cellIndex] != 0) {
-				drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
+				drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 			} else {
-				drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][2]);
+				drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][2]);
 			}
 		}
 		break;
@@ -1640,7 +1640,7 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 			g_pMGameGLInterface->SetAddressMode(0, FALSE);
 			g_pMGameGLInterface->SetAddressMode(1, FALSE);
 			menu->RenderPictureUnlit(this->pickedSize);
-			menu->DrawRowQuadWithAlpha(this->pickedSize, menu->tagFade);
+			menu->DrawPreviewQuadWithAlpha(this->pickedSize, menu->tagFade);
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -1654,7 +1654,7 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 			menu->ShowSaveMessage(2);
 		}
 	case 1:
-		menu->HidePageModels();
+		menu->HideYesNoModels();
 		menu->modelShown[0x20] = 1;
 		menu->modelShown[0x24] = 1;
 		if (menu->pageBoxEntry == 0) {
@@ -1664,14 +1664,14 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 			menu->modelShown[0x22] = 1;
 			menu->modelShown[0x1F] = 1;
 		}
-		menu->DrawPageModels();
+		menu->DrawYesNoModels();
 		if (menu->slotGood[menu->cellIndex] != 0) {
-			drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
+			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][1]);
 			if (menu->padState == 0 && menu->boardState != 6) {
 				g_pMGameGLInterface->SetAddressMode(0, FALSE);
 				g_pMGameGLInterface->SetAddressMode(1, FALSE);
 				menu->RenderPictureUnlit(this->pickedSize);
-				menu->DrawRowQuadWithMenuAlpha(this->pickedSize);
+				menu->DrawPreviewQuadWithMenuAlpha(this->pickedSize);
 				if (g_texIndexPerStage[0] != -1) {
 					g_texIndexPerStage[0] = -1;
 					g_pMGameGLInterface->setTextureByIndex(0, -1);
@@ -1680,7 +1680,7 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 				g_pMGameGLInterface->SetAddressMode(1, TRUE);
 			}
 		} else {
-			drawTextEx(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][2]);
+			drawTextNow(48.0f, 378.0f, 1.0f, 0xFFFFFFFF, 0.8f, 0.8f, g_saveHintTexts[g_Language.Get()][2]);
 		}
 		break;
 	}
@@ -1688,12 +1688,12 @@ void CGraffitiTagSelect::DrawCurrentPage() {
 
 // Address: 0x00128C00
 // Status: matching
-// The rectangle is declared at function scope: as a block-scope local VC7 hoists the read of the variant above
+// The rectangle is declared at function scope: as a block-scope local VC7 hoists the read of the tag size above
 // its zero stores and keeps it for the height, where the original stores the zeros first (a zero register for
-// the whole function) and reads the variant again.
-// Draws the lit parts of the menu into the picture of the texture renderKey: sets the blending and lighting, the
-// viewport of the size of the variant, draws the parts and, in the state 0, the frame around them.
-void CGraffitiTagSelect::RenderLitParts() {
+// the whole function) and reads the tag size again.
+// Draws the painting into the texture renderKey: sets the blending and lighting, the
+// viewport of the tag size, draws the background, the canvas, the letters and the cursor, and on screen 0 the picker.
+void CGraffitiCreator::RenderPaintPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (g_alphaBlendEnabled != 1) {
@@ -1707,18 +1707,18 @@ void CGraffitiTagSelect::RenderLitParts() {
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
-		rect.x2 = (int)g_pictureFrames[menu->variant].width;
-		rect.y2 = (int)g_pictureFrames[menu->variant].height;
+		rect.x2 = (int)g_pictureFrames[menu->tagSize].width;
+		rect.y2 = (int)g_pictureFrames[menu->tagSize].height;
 		g_pMGameGLInterface->setViewport(&rect);
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(0xFFFFFFFF);
-		if (g_pMGameGLInterface->return0() >= 0) {
+		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			if (g_textureOps[0] != 2) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-			menu->DrawMenuQuad();
+			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
 			menu->DrawLayer();
 			if (menu->cursorMode != 0) {
@@ -1729,18 +1729,18 @@ void CGraffitiTagSelect::RenderLitParts() {
 			if (menu->screen == 0) {
 				menu->DrawColourPicker();
 			}
-			g_pMGameGLInterface->ReturnZeroAlt();
+			g_pMGameGLInterface->EndScene();
 		}
 	}
 }
 
 // Address: 0x00128DA0
 // Status: matching
-// The rectangle at function scope as in RenderLitParts. The marks are byte loops, which VC7 turns into dword
+// The rectangle at function scope as in RenderPaintPage. The marks are byte loops, which VC7 turns into dword
 // stores at fixed offsets; memset addresses the range through a register first.
-// The same without lighting and without the frame; then shows the parts that the state of the menu asks
-// for and, outside the state 8 or when it is not locked, lets the menu draw its pointer.
-void CGraffitiTagSelect::RenderUnlitParts() {
+// The same without lighting, cursor and colour picker; then shows the models of the letters that the screen asks
+// for and, except while the keyboard of screen 8 fades, draws the glyphs on them.
+void CGraffitiCreator::RenderLetteringPage() {
 	D3DRECT rect;
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	if (g_alphaBlendEnabled != 1) {
@@ -1754,23 +1754,23 @@ void CGraffitiTagSelect::RenderUnlitParts() {
 	if (g_pMGameGLInterface->setRenderTargetFromArray(g_textureSlots.getTexIndex(menu->renderKey)) >= 0) {
 		rect.x1 = 0;
 		rect.y1 = 0;
-		rect.x2 = (int)g_pictureFrames[menu->variant].width;
-		rect.y2 = (int)g_pictureFrames[menu->variant].height;
+		rect.x2 = (int)g_pictureFrames[menu->tagSize].width;
+		rect.y2 = (int)g_pictureFrames[menu->tagSize].height;
 		g_pMGameGLInterface->setViewport(&rect);
 		g_pMGameGLInterface->setClearColour(0);
 		g_pMGameGLInterface->clear(0xFFFFFFFF);
-		if (g_pMGameGLInterface->return0() >= 0) {
+		if (g_pMGameGLInterface->BeginScene() >= 0) {
 			if (g_textureOps[0] != 2) {
 				g_textureOps[0] = 2;
 				g_pMGameGLInterface->setTextureOps(0, 2);
 			}
 			g_pMGameGLInterface->SetBlendFunc(0x302, 0x303);
-			menu->DrawMenuQuad();
+			menu->DrawCanvasBackground();
 			menu->DrawEditorPicture();
 			menu->DrawLayer();
 			g_pMGameGLInterface->setRenderTargetFromArray(-1);
 			g_pMGameGLInterface->setViewport(NULL);
-			g_pMGameGLInterface->ReturnZeroAlt();
+			g_pMGameGLInterface->EndScene();
 		}
 	}
 	switch (menu->screen) {
@@ -1819,7 +1819,7 @@ extern float g_keyboardPage1Transform[6];
 
 extern float g_keyboardPage2Transform[6];
 
-extern int g_wallByVariant[5];
+extern int g_wallByTagSize[5];
 
 // Address: 0x00227720
 int g_mainEntryScreens[8] = {
@@ -1946,6 +1946,6 @@ float g_keyboardPage1Transform[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.20703125f 
 float g_keyboardPage2Transform[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.4140625f };
 
 // Address: 0x00227ABC
-int g_wallByVariant[5] = {
+int g_wallByTagSize[5] = {
 	5, 4, 3, 2, 6
 };

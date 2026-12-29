@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/MissionOverlay.cpp
 Object 0x000FEC60-0x000FF38F: the action CMissionOverlay (vtable
 0x001D1C30, 16 slots, 0xD50 bytes; the exception handlers 0x00189758-0x00189798
-serve its destructor, ShowOverlay2 and constructor). Functions are in original
+serve its destructor, ShowOverlay and constructor). Functions are in original
 address order, except that the constructor is defined first (see there).
 
 Slot 3 is also the slot 3 of the vtable 0x001D1BF0 of the action
@@ -30,7 +30,7 @@ CMissionOverlay::CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->unused_0x13C = 0;
 	this->unused_0x140 = 0;
 	this->choiceFlags = 0;
-	this->pauseWindowClosed = 0;
+	this->missionStartWindowClosed = 0;
 	this->m_dwZSort = 0x19;
 	for (int i = 0; i < 5; i++) {
 		this->children[i] = eACTID_ACTSEQUENCE;
@@ -43,7 +43,7 @@ CMissionOverlay::CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->count = 0;
 	this->allConfirmed = 0;
 	this->padsReset = 0;
-	this->pointCount = 0;
+	this->mapObjectCnt = 0;
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.lightDirection1.x = 0.0f;
@@ -96,7 +96,7 @@ void CMissionOverlay::Exec0Default() {
 // Address: 0x000FEDB0
 // Status: matching
 void CMissionOverlay::Exec1Default() {
-	this->pointCount = 0;
+	this->mapObjectCnt = 0;
 }
 
 // Address: 0x000FEDC0
@@ -112,15 +112,15 @@ void CMissionOverlay::DrawListDefault(unsigned pass) {
 // Address: 0x000FEE20
 // Status: matching
 // Makes the overlay of the kind Type. The three other arguments are not read.
-void CMissionOverlay::ShowOverlay2(eOVERLAY2 Type, UINT unused1, UINT unused2, int unused3) {
+void CMissionOverlay::ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3) {
 	switch (Type) {
-	case eOVERLAY2_COUNTDOWN:
+	case eOVERLAY_COUNTDOWN:
 		new CCountdown(this, (eACTID)-1, (eACTFLAG)0x100, 0, 0);
 		break;
-	case eOVERLAY2_CHARACTERSELECT:
+	case eOVERLAY_CHARACTERSELECT:
 		new CCharacterSelectOverlay(this, (eACTID)-1, (eACTFLAG)0x100);
 		break;
-	case eOVERLAY2_ROBOYMENU:
+	case eOVERLAY_ROBOYMENU:
 		CreateFullRoboyMenu(NULL, 0);
 		break;
 	}
@@ -128,8 +128,8 @@ void CMissionOverlay::ShowOverlay2(eOVERLAY2 Type, UINT unused1, UINT unused2, i
 
 // Address: 0x000FEEF0
 // Status: matching
-// With keep zero, lets go of the object that children[2] names.
-void CMissionOverlay::ReleaseActor(int keep) {
+// With keep zero, closes the clear screen that children[2] names.
+void CMissionOverlay::CloseClearScreen(int keep) {
 	if (keep == 0 && this->children[2] != eACTID_ACTSEQUENCE) {
 		if (g_lpActMan->GetAction(this->children[2]) != NULL) {
 			((CClearScreen *)g_lpActMan->GetAction(this->children[2]))->Close();
@@ -197,14 +197,14 @@ void CMissionOverlay::SetChoicesOpen(int open) {
 
 // Address: 0x000FF090
 // Status: matching
-// Adds a point for the draw (at most 0xBF).
-void CMissionOverlay::AddPoint(UINT kind, D3DVECTOR * position) {
-	if (this->pointCount < 0xBF) {
-		this->points[this->pointCount].kind = kind;
-		this->points[this->pointCount].position.x = position->x;
-		this->points[this->pointCount].position.y = position->y;
-		this->points[this->pointCount].position.z = position->z;
-		this->pointCount++;
+// Adds an object of the pause map for this frame (at most 0xBF).
+void CMissionOverlay::AddMapObject(UINT kind, D3DVECTOR * position) {
+	if (this->mapObjectCnt < 0xBF) {
+		this->mapObjects[this->mapObjectCnt].kind = kind;
+		this->mapObjects[this->mapObjectCnt].position.x = position->x;
+		this->mapObjects[this->mapObjectCnt].position.y = position->y;
+		this->mapObjects[this->mapObjectCnt].position.z = position->z;
+		this->mapObjectCnt++;
 	}
 }
 
@@ -213,9 +213,9 @@ void CMissionOverlay::AddPoint(UINT kind, D3DVECTOR * position) {
 // With one controller, sets the globals of the players from the vs. settings
 // of the mission: kind 4 or 7 of the first word of the block FillPauseSummary fills.
 // Does not read this.
-void CMissionOverlay::SetPlayerGlobals() {
+void CMissionOverlay::SetVersusGlobals() {
 	CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
-	if (mission != NULL && mission->layout->multipleControllers == 0) {
+	if (mission != NULL && mission->bin->multipleControllers == 0) {
 		MissionStats out;
 		FillPauseSummary(&out);
 		if (out.pauseOptions != NULL) {

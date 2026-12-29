@@ -162,7 +162,7 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 		g_endingPictureVertices[index][3].specular = 0;
 		g_endingPictureVertices[index][3].u = u + 0.5f;
 		g_endingPictureVertices[index][3].v = 0.9990234375f;
-		g_endingPictureQuads[index]->SetScale(2.0f, -0.1f);
+		g_endingPictureQuads[index]->SetDepth(2.0f, -0.1f);
 		g_endingPictureQuads[index]->WriteQuad(g_endingPictureVertices[index], FALSE);
 		g_endingPictureQuads[index]->EndBatch();
 	}
@@ -189,7 +189,7 @@ void CEndingPictures::FillScreen(D3DCOLOR colour) {
 		g_endingFadeVertices[1].specular = 0;
 		g_endingFadeVertices[0].colour = colour;
 		g_endingFadeVertices[1].colour = colour;
-		g_endingFadeQuad->SetScale(3.0f, -0.1f);
+		g_endingFadeQuad->SetDepth(3.0f, -0.1f);
 		g_endingFadeQuad->WriteQuad(g_endingFadeVertices, TRUE);
 		g_endingFadeQuad->EndBatch();
 	}
@@ -215,7 +215,7 @@ CEndingPictures::~CEndingPictures() {
 // Status: matching
 // Draws the fade over the pictures in the states 2-5 and the ten pictures
 // that are on the screen (their y position pictureY[i] lies between -1100 and
-// 490). The graphics interface's second slot 0xB0 returns a failure code.
+// 490). Nothing is drawn when the scene does not begin.
 void CEndingPictures::DrawListDefault(unsigned phase) {
 	switch ((UINT)this->state) {
 	case 1:
@@ -237,7 +237,7 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 		g_lighting = FALSE;
 		g_pMGameGLInterface->setLighting(FALSE);
 	}
-	if (g_pMGameGLInterface->return0() < 0) {
+	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
 	if (g_textureOps[0] != 2) {
@@ -250,7 +250,7 @@ void CEndingPictures::DrawListDefault(unsigned phase) {
 			this->DrawImageHalf(i, 64.0f, this->pictureY[i], ((UINT)(BYTE)(int)this->pictureAlpha << 24) | 0xFFFFFF);
 		}
 	}
-	g_pMGameGLInterface->ReturnZeroAlt();
+	g_pMGameGLInterface->EndScene();
 }
 
 // Address: 0x000728A0

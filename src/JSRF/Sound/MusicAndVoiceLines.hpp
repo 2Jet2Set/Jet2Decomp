@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Sound/MusicAndVoiceLines.hpp
 Declarations for the music and voice-line functions of the ADX stream manager's object
 (CTrtADXStreamManagerXbox.cpp; CTrtADXStreamManagerXbox is declared in CharacterPortraits.hpp) and for the
-sound sources (CSoundSources.cpp; the child 0xE9 is in CVoiceQueue.hpp).
+sound sources (CSoundSources.cpp; the child 0xE9 is in CStageSoundQueue.hpp).
 */
 
 #ifndef MUSICANDVOICELINES_HPP
@@ -11,7 +11,7 @@ sound sources (CSoundSources.cpp; the child 0xE9 is in CVoiceQueue.hpp).
 
 // The second interface of the sound system, which hands out its IDirectSound
 #include "../../MUSASHI/ISoundDirectSound.hpp"
-#include "../../MUSASHI/CSoundManager.hpp"
+#include "../../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
 extern const IID g_directSound8;
 extern const IID g_iidSoundDirectSound;
@@ -28,7 +28,7 @@ void PlaySong(int id, int fadeIn, int fadeOut);
 void StartJingle(int id, UINT frames);
 void playVoiceLine(UINT voiceLineId);
 void PlayStreamEffect(int id);
-void RestartVoiceStream(BOOL slot, int id);
+void PrepareVoiceStream(BOOL slot, int id);
 void setMusic(int id, UINT mode);
 
 #include "CSoundSources.hpp"

@@ -1,6 +1,6 @@
-/* The lighting action (0x68 bytes, CGizaProgress): the colour and the direction of the light. */
-#ifndef MISSIONMANAGERCHILD_0XE7_HPP
-#define MISSIONMANAGERCHILD_0XE7_HPP
+/* The lighting action (0x68 bytes): the colour and the direction of the light. */
+#ifndef CLIGHTINGACTION_HPP
+#define CLIGHTINGACTION_HPP
 
 #include "../Event/Action.hpp"
 

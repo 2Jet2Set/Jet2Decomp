@@ -1,7 +1,7 @@
 /* MUSASHI graphics continuation, 0x154360-0x15611F.
 The forward call 0x14DBE6 -> 0x154360 proves an object edge before this
 continuation. No forward direct calls occur within this range.
-The end: unpack3Scaled (0x156120) is hand-written SSE that this compiler cannot produce, so a
+The end: UnpackColourRGBScaled (0x156120) is hand-written SSE that this compiler cannot produce, so a
 different object starts there (DeviceSetup). The functions from 0x155560 are the display mode
 callbacks, the capability queries and the buffer object slots (vtable 0x001E10E8 and its two
 derived tables) of the same graphics object, and the colour packing functions.
@@ -110,8 +110,8 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position,
 		vProd((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&g_sceneLighting.light.Diffuse, diffuseScale);
 		if (colours != NULL) {
 			vProd((D3DVECTOR *)&lighting.specular, (D3DVECTOR *)&g_sceneLighting.light.Specular, specularScale);
-			unpack4(&lighting.colour, colours[0]);
-			unpack3((D3DVECTOR *)&lighting.work, colours[1]);
+			UnpackColour(&lighting.colour, colours[0]);
+			UnpackColourRGB((D3DVECTOR *)&lighting.work, colours[1]);
 			alpha = lighting.colour.w;
 			elementMul((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&lighting.colour);
 			vSum((D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&lighting.diffuse, (D3DVECTOR *)&lighting.ambient);
@@ -152,7 +152,7 @@ HRESULT __stdcall CMGameGL::ComputeVertexLighting(DWORD * out, float * position,
 		lighting.specular.y = FSat(lighting.specular.y, 0.0f, 1.0f);
 		lighting.specular.z = FSat(lighting.specular.z, 0.0f, 1.0f);
 		out[0] = this->sub.PackColour(&lighting.diffuse);
-		out[1] = this->sub.scalePack((D3DVECTOR *)&lighting.specular);
+		out[1] = this->sub.PackColourRGB((D3DVECTOR *)&lighting.specular);
 		return 0;
 	}
 	return 0x80070057;
@@ -166,9 +166,9 @@ BOOL __stdcall CMGameGL::isTextureFormatSupported(UINT index) {
 
 // Address: 0x00154900
 // Status: matching
-DWORD CMGameGL::FormatFromIndex(DWORD format, BOOL flag) {
-	if (flag) {
-		if (format < 16) return g_swizzledFormats[format];
+DWORD CMGameGL::FormatFromIndex(DWORD format, BOOL linear) {
+	if (linear) {
+		if (format < 16) return g_linearFormats[format];
 	} else {
 		if (format < 16) return g_memoryFormats[format];
 	}
@@ -180,14 +180,14 @@ DWORD CMGameGL::FormatFromIndex(DWORD format, BOOL flag) {
 UINT CMGameGL::IndexFromFormat(DWORD format) {
 	UINT i;
 	for (i = 0; i < 16; i++) if (g_memoryFormats[i] == format) return i;
-	for (i = 1; i < 16; i++) if (g_swizzledFormats[i] == format) return i;
+	for (i = 1; i < 16; i++) if (g_linearFormats[i] == format) return i;
 	return -1;
 }
 
 // Address: 0x00154970
 // Status: matching
-BOOL CMGameGL::IsFormatListed(DWORD format) {
-	for (UINT i = 0; i < 16; i++) if (g_swizzledFormats[i] == format) return TRUE;
+BOOL CMGameGL::IsLinearFormat(DWORD format) {
+	for (UINT i = 0; i < 16; i++) if (g_linearFormats[i] == format) return TRUE;
 	return FALSE;
 }
 
@@ -526,8 +526,8 @@ DWORD __stdcall CMGameGL::GetProperty(UINT type, void * outOrIndex) {
 	case 6: if (outOrIndex != NULL) *(D3DMATERIAL8 *)outOrIndex = *g_material; return (DWORD)g_material;
 	case 7: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.direction; return (DWORD)&g_sceneLighting.direction;
 	case 8: if (outOrIndex != NULL) *(D3DVECTOR *)outOrIndex = *(D3DVECTOR *)&g_sceneLighting.halfVector; return (DWORD)&g_sceneLighting.halfVector;
-	case 9: return this->sub.scalePack((D3DVECTOR *)&g_sceneLighting.diffuse);
-	case 10: vProd((D3DVECTOR *)&doubled, (D3DVECTOR *)&g_sceneLighting.ambient, 2.0f); return this->sub.scalePack((D3DVECTOR *)&doubled);
+	case 9: return this->sub.PackColourRGB((D3DVECTOR *)&g_sceneLighting.diffuse);
+	case 10: vProd((D3DVECTOR *)&doubled, (D3DVECTOR *)&g_sceneLighting.ambient, 2.0f); return this->sub.PackColourRGB((D3DVECTOR *)&doubled);
 	case 11: *(float *)outOrIndex = this->nearZ; break;
 	case 12: *(float *)outOrIndex = this->farZ; break;
 	case 13: *(float *)outOrIndex = this->focalLength; break;
@@ -614,7 +614,7 @@ __declspec(align(32)) D3DMATRIX g_identityMatrix = { 1.0f, 0.0f, 0.0f, 0.0f, 0.0
 DWORD g_memoryFormats[16] = { 0xffffffff, 3, 5, 2, 4, 7, 6, 0xc, 0xe, 0xe, 0xf, 0xf, 0x28, 0x27, 0x64, 0 };
 
 // Address: 0x0022E780
-DWORD g_swizzledFormats[16] = { 0xffffffff, 0x1c, 0x11, 0x10, 0x1d, 0x1e, 0x12, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x13 };
+DWORD g_linearFormats[16] = { 0xffffffff, 0x1c, 0x11, 0x10, 0x1d, 0x1e, 0x12, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x64, 0x13 };
 
 extern BYTE g_volumeFormatSupported[22];
 

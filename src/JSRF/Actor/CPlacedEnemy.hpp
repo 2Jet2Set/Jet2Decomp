@@ -8,8 +8,8 @@ CPlacedKigurumi), with the sound callback that its factory stores in the owner.
 #ifndef CPLACEDENEMY_HPP
 #define CPLACEDENEMY_HPP
 
-#include "CPathEnemy.hpp" // EnemyModel, AnimationTable, EnemyFile, g_missionPlayer, g_missionGeometry
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, EnemyFile, g_missionPlayer, g_missionGeometry
+#include "CHomingTrail.hpp" // EnemyFile
 #include "Shot.hpp" // SpawnShot
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, g_lpTagManager
@@ -65,7 +65,7 @@ struct PlacedEnemyDelays {
 	int   unused_0x04;
 	float unused_0x08;
 	int   unused_0x0C;
-	int   shotInterval;    // frames between the throws
+	int   shotInterval;    // frames between the shots
 	int   unused_0x14;
 	int   firstShotFrames;
 	int   unused_0x1C;
@@ -94,8 +94,8 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	BYTE                 pad_0xF8[0xC];
 	float                fallStartY;      // 0x104, the height at the start of a fall
 	int                  visibility;      // 0x108, how the model was drawn: 0, 1 or 2
-	UINT                 fadeStep;      // 0x10C
-	float                drawFade;            // 0x110
+	UINT                 blinkCount;    // 0x10C
+	float                blink;               // 0x110
 	float                fadeLevel;      // 0x114
 	PlacedEnemyConfig * config;         // 0x118
 	PlacedEnemyDelays * delays;         // 0x11C
@@ -128,7 +128,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	float                tagFraction;            // 0x1F0
 	float                tagOffset;            // 0x1F4
 	int                  gunSound;              // 0x1F8, a sound of the owner
-	int                  hitSound;              // 0x1FC
+	int                  secondGunSound;        // 0x1FC
 
 	CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags, PlacedEnemyRecord * record); // 0x000F5E70
 	virtual ~CPlacedEnemy();                                       // 0x000F60C0, scalar deleting destructor 0x000F6A10
@@ -138,7 +138,7 @@ struct CPlacedEnemy : CActBase, CMissionMember {
 	virtual void DrawListFreezeCam(unsigned phase);              // 0x000F4FF0
 	virtual void DrawListUncoveredPause(unsigned phase);         // inline, folded into 0x000B3DE0
 	virtual void PlaceAtStart();                      // 0x000F51A0
-	virtual void WaitForPlayer();                     // 0x000F5310
+	virtual void WaitUntilOutOfView();                // 0x000F5310
 	virtual void Stand();                             // 0x000F5380
 	virtual void RaiseGun();                          // 0x000F53E0
 	virtual void ShootAhead();                        // 0x000F63E0

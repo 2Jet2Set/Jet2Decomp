@@ -11,7 +11,7 @@ CKeikan (CKeikan), with the overrides of slots 16 (0x000E2490) and
 #include "../Files/Files.hpp"
 
 // The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the flock registers
+// that the squad registers
 // Address: 0x00218170
 static TagMarkSource g_kigurumiTagMark = {
 	{ {
@@ -64,7 +64,7 @@ static RouteWalkerParams g_kigurumiWalkParams = {
 // Address: 0x0021832C
 static MissionStateParams g_kigurumiStateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a flock of 1 to 5 (one more than the members)
+// The places of the members of a squad of 1 to 5 (one more than the members)
 // Address: 0x00218340
 static D3DVECTOR g_kigurumiFormation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -116,19 +116,19 @@ static ColliderSpherePart g_kigurumiColliderParts[2] = {
 static ColliderSphere g_kigurumiCollider = { g_kigurumiColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
 // Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
-inline void CPathEnemy::DrawListUncoveredPause(unsigned phase) {
+inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
-inline void CPathEnemy::LandRight() {
+inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == 2) {
 		this->state = 0x11;
 		this->counter = 0;
 	}
 }
 
-inline void CPathEnemy::LandLeft() {
+inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->counter = 0;
@@ -192,13 +192,13 @@ int __cdecl PlayKigurumiSound(int event, D3DVECTOR * soundPosition) {
 }
 
 // State tables, defined with the object's data.
-extern PathEnemyState g_kigurumiStateTable[];
-extern PathEnemyState g_kigurumiAnimationStateTable[];
+extern SquadEnemyState g_kigurumiStateTable[];
+extern SquadEnemyState g_kigurumiAnimationStateTable[];
 
 // Address: 0x000E2260
 // Status: matching
 CKigurumi::CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
-	: CPathEnemy(lpParent, ActID, Flags) {
+	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 	this->model = (EnemyModel *)file->models[0];
 	this->file = (AnimationTable *)file->animation;
@@ -228,7 +228,7 @@ CKigurumi::CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->flags |= 0x1000;
 	}
-	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 }
 
 // Address: 0x000E2470
@@ -239,22 +239,22 @@ CKigurumi::~CKigurumi() {
 // Address: 0x000E2490
 // Status: matching
 void CKigurumi::Reset() {
-	CPathEnemy::Reset();
+	CSquadEnemy::Reset();
 	this->armour = 3;
 }
 
 // Address: 0x000E24B0
 // Status: matching
 // Same function as CArmed::HandleContacts (CArmed), written the same way, with the boost test in a BOOL and
-// the first exit as a break; the end differs: this one plays the effect at the mark (SpawnParticle) instead of
+// the first exit as a break; the end differs: this one plays the effect at the mark (SpawnKigurumiPiece) instead of
 // resetting the model first.
 void CKigurumi::HandleContacts() {
 	if (this->armour == 0) {
-		CPathEnemy::HandleContacts();
+		CSquadEnemy::HandleContacts();
 		return;
 	}
 	float speed = 0.0f;
-	D3DVECTOR left;
+	D3DVECTOR forward;
 	D3DVECTOR side;
 	for (ColliderResult * hit = this->bodyQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == 0) {
@@ -274,20 +274,20 @@ void CKigurumi::HandleContacts() {
 					break;
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);
-				this->drawPosition.x += this->direction.x;
+				this->nextPosition.x += this->direction.x;
 				this->flags |= 0x80;
-				this->drawPosition.z += this->direction.z;
+				this->nextPosition.z += this->direction.z;
 				break;
 			}
-			g_missionGeometry->DirectionFromAngles(&this->angles.x, &left.x);
-			float d = vDot(&this->direction, &left);
+			g_missionGeometry->DirectionFromAngles(&this->angles.x, &forward.x);
+			float d = vDot(&this->direction, &forward);
 			this->speed = speed;
 			if (d > 0.7f) {
 				this->BounceForward();
 			} else if (d < -0.7f) {
 				this->BounceBackward();
 			} else {
-				vVecProd(&side, &left, &this->direction);
+				vVecProd(&side, &forward, &this->direction);
 				if (side.y >= 0.0f) {
 					this->BounceRight();
 				} else {
@@ -300,30 +300,30 @@ void CKigurumi::HandleContacts() {
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->direction);
 			this->flags = (this->flags & 0xFAFF7FFF) | 0x200000;
 			PushIdentityMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			this->model->Animate(this->pose1, 0.0f);
 			this->model->LoadMeshMatrix(8);
-			TransformVertex(&left.x, NULL);
+			TransformVertex(&forward.x, NULL);
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effects != NULL) {
-				effects->CreateEffect(0x27, &left, NULL);
+				effects->CreateEffect(0x27, &forward, NULL);
 			}
 			this->model->LoadMeshMatrix(0xB);
-			TransformVertex(&left.x, NULL);
-			SpawnParticle(0, &left, &this->direction, this->angles.y);
+			TransformVertex(&forward.x, NULL);
+			SpawnKigurumiPiece(0, &forward, &this->direction, this->angles.y);
 			EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 			this->model = (EnemyModel *)file->models[1];
 			this->flags &= ~0x1000;
 			this->armour = 0;
-			this->owner->RunCallback(0x10, &left);
-			this->owner->RunCallback(0x13, &left);
+			this->owner->RunCallback(0x10, &forward);
+			this->owner->RunCallback(0x13, &forward);
 			PopMatrix();
 			return;
 		}
 		if (hit->otherType == 1) {
 			vProd(&this->direction, &hit->normal, hit->depth * -0.5f);
-			this->drawPosition.x += this->direction.x;
-			this->drawPosition.z += this->direction.z;
+			this->nextPosition.x += this->direction.x;
+			this->nextPosition.z += this->direction.z;
 		}
 	}
 }
@@ -346,11 +346,11 @@ void MakeKigurumi(CMissionObject * owner) {
 	owner->walker = walk;
 	owner->attack = state;
 	owner->formation = g_kigurumiFormations[owner->memberCount - 1];
-	owner->first = NULL;
+	owner->firstMember = NULL;
 	owner->callback = PlayKigurumiSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&owner->position.x);
+	TranslateCoord(&owner->position.x);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -361,7 +361,7 @@ void MakeKigurumi(CMissionObject * owner) {
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 		TransformVertex(&prev->position.x, &owner->formation[i].x);
-		member->drawPosition = prev->position;
+		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
 	}
@@ -376,32 +376,32 @@ void MakeKigurumi(CMissionObject * owner) {
 // Status: matching
 // Symbol: _$E1
 // Address: 0x002581A0
-PathEnemyState g_kigurumiStateTable[] = {
-	&CPathEnemy::Reset, &CPathEnemy::WaitForPlayer, &CPathEnemy::WaitForAnimEnd,
-	&CPathEnemy::FollowPath, &CPathEnemy::StartDive, &CPathEnemy::Airborne,
-	&CPathEnemy::LieAfterDive, &CPathEnemy::GetUp, &CPathEnemy::ReturnToPlace,
-	&CPathEnemy::FlyForwardSoft, &CPathEnemy::FlyForwardHard, &CPathEnemy::LandForward,
-	&CPathEnemy::LieForward, &CPathEnemy::GetUpForward, &CPathEnemy::FlyBackwardSoft,
-	&CPathEnemy::FlyBackwardHard, &CPathEnemy::LandBackward, &CPathEnemy::LieBackward,
-	&CPathEnemy::GetUpBackward, &CPathEnemy::FlyRight, &CPathEnemy::LandRight,
-	&CPathEnemy::FlyLeft, &CPathEnemy::LandLeft, &CPathEnemy::ClingToPlayer,
-	&CPathEnemy::DropForward, &CPathEnemy::DropBackward, &CPathEnemy::Tagged,
-	&CPathEnemy::StartFatalFall, &CPathEnemy::FatalFall, &CPathEnemy::Vanish,
+SquadEnemyState g_kigurumiStateTable[] = {
+	&CSquadEnemy::Reset, &CSquadEnemy::WaitForPlayer, &CSquadEnemy::WaitForAnimEnd,
+	&CSquadEnemy::KeepFormation, &CSquadEnemy::StartDive, &CSquadEnemy::Airborne,
+	&CSquadEnemy::LieAfterDive, &CSquadEnemy::GetUp, &CSquadEnemy::ReturnToPlace,
+	&CSquadEnemy::FlyForwardSoft, &CSquadEnemy::FlyForwardHard, &CSquadEnemy::LandForward,
+	&CSquadEnemy::LieForward, &CSquadEnemy::GetUpForward, &CSquadEnemy::FlyBackwardSoft,
+	&CSquadEnemy::FlyBackwardHard, &CSquadEnemy::LandBackward, &CSquadEnemy::LieBackward,
+	&CSquadEnemy::GetUpBackward, &CSquadEnemy::FlyRight, &CSquadEnemy::LandRight,
+	&CSquadEnemy::FlyLeft, &CSquadEnemy::LandLeft, &CSquadEnemy::ClingToPlayer,
+	&CSquadEnemy::DropForward, &CSquadEnemy::DropBackward, &CSquadEnemy::Tagged,
+	&CSquadEnemy::StartFatalFall, &CSquadEnemy::FatalFall, &CSquadEnemy::Vanish,
 };
 
 // Address: 0x0018B960
 // Status: matching
 // Symbol: _$E3
 // Address: 0x002580B0
-PathEnemyState g_kigurumiAnimationStateTable[] = {
-	&CPathEnemy::PlayStand, &CPathEnemy::PlayWalk, &CPathEnemy::PlayDive,
-	&CPathEnemy::PlayDiveLanding, &CPathEnemy::PlayLieAfterDive, &CPathEnemy::PlayGetUpAfterDive,
-	&CPathEnemy::PlayIdle, &CPathEnemy::PlayNotice, &CPathEnemy::PlayFlyForwardSoft,
-	&CPathEnemy::PlayFlyForwardHard, &CPathEnemy::PlayLandForward, &CPathEnemy::PlayGetUpForward,
-	&CPathEnemy::PlayFlyBackwardSoft, &CPathEnemy::PlayFlyBackwardHard, &CPathEnemy::PlayLandBackward,
-	&CPathEnemy::PlayGetUpBackward, &CPathEnemy::PlayFlyRight, &CPathEnemy::PlayLandRight,
-	&CPathEnemy::PlayFlyLeft, &CPathEnemy::PlayLandLeft, &CPathEnemy::GrabPlayer,
-	&CPathEnemy::HoldPlayer, &CPathEnemy::PlayDropForward, &CPathEnemy::PlayDropBackward,
-	&CPathEnemy::PlayTagged, &CPathEnemy::HoldLastFrame, &CPathEnemy::PlayFallForward,
-	&CPathEnemy::PlayFallForwardLanding, &CPathEnemy::PlayFallBackward, &CPathEnemy::PlayFallBackwardLanding,
+SquadEnemyState g_kigurumiAnimationStateTable[] = {
+	&CSquadEnemy::PlayStand, &CSquadEnemy::PlayWalk, &CSquadEnemy::PlayDive,
+	&CSquadEnemy::PlayDiveLanding, &CSquadEnemy::PlayLieAfterDive, &CSquadEnemy::PlayGetUpAfterDive,
+	&CSquadEnemy::PlayIdle, &CSquadEnemy::PlayNotice, &CSquadEnemy::PlayFlyForwardSoft,
+	&CSquadEnemy::PlayFlyForwardHard, &CSquadEnemy::PlayLandForward, &CSquadEnemy::PlayGetUpForward,
+	&CSquadEnemy::PlayFlyBackwardSoft, &CSquadEnemy::PlayFlyBackwardHard, &CSquadEnemy::PlayLandBackward,
+	&CSquadEnemy::PlayGetUpBackward, &CSquadEnemy::PlayFlyRight, &CSquadEnemy::PlayLandRight,
+	&CSquadEnemy::PlayFlyLeft, &CSquadEnemy::PlayLandLeft, &CSquadEnemy::PlayGrab,
+	&CSquadEnemy::PlayHold, &CSquadEnemy::PlayDropForward, &CSquadEnemy::PlayDropBackward,
+	&CSquadEnemy::PlayTagged, &CSquadEnemy::HoldLastFrame, &CSquadEnemy::PlayFallForward,
+	&CSquadEnemy::PlayFallForwardLanding, &CSquadEnemy::PlayFallBackward, &CSquadEnemy::PlayFallBackwardLanding,
 };

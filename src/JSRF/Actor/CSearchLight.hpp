@@ -8,22 +8,21 @@ the group (CLightBeams, its methods follow 0x000E5030).
 #ifndef CSEARCHLIGHT_HPP
 #define CSEARCHLIGHT_HPP
 
-#include "CPathEnemy.hpp" // AnimationTable, EnemyModel, g_missionPlayer, g_missionGeometry
+#include "CSquadEnemy.hpp" // AnimationTable, EnemyModel, g_missionPlayer, g_missionGeometry
 #include "Shot.hpp" // ColliderCylinderQuery
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "CHomingTrail.hpp" // EnemyFile
 #include "CRouteWalker.hpp" // CMissionComponent
-#include "../Effect/CLensFlare.hpp" // CQuadBatch, Progress
+#include "../Effect/CLensFlare.hpp" // CQuadBatch, CModel
 #include "../Mission/RacePathManager.hpp" // g_lighting, g_alphaBlendEnabled
-#include "../Player/PlayerSnapshot.hpp" // g_lightStack.currentPart
+#include "../Player/CPeopleShared.hpp" // g_lightStack.currentPart
 #include "../../MUSASHI/MMatrix.hpp"
 
-void __cdecl AddManagerPoint(int kind, D3DVECTOR * position);
+void __cdecl AddMapObject(int kind, D3DVECTOR * position);
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
 // What the group reads of the entry of a member in the record of the mission
-// object (0x20 bytes): where it starts, how it faces and the points that it
-// walks to
+// object (0x20 bytes): where it starts, how it faces and the points that the light sweeps over
 struct PathRecord {
 	D3DVECTOR   position;   // 0x00
 	Angles  angles;     // 0x0C
@@ -38,15 +37,15 @@ struct PathRecords {
 
 // The file FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0) returns
 struct SearchLightFile {
-	Progress **   models;       // 0x00
+	CModel **   models;         // 0x00
 	BYTE          pad_0x04[0x14];
 	AnimationTable * animation;   // 0x18
 	BYTE          pad_0x1C[4];
 	CollisionTreeNode * * collision; // 0x20
 };
 
-// The machine of the group (vtable 0x001CED6C, 0x3C bytes): darkens the screen
-// around the objects of the group with stencil volumes
+// The machine of the group (vtable 0x001CED6C, 0x3C bytes): brightens the screen
+// inside the light volumes of the group, by stencil
 struct CLightBeams : CMissionComponent {
 	CMissionObject *    owner; // 0x04
 	BYTE              pad_0x08[0x28];
@@ -66,7 +65,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	int                      counter;        // 0xC0
 	int                      turn;       // 0xC4, the turn
 	int                      tilt;       // 0xC8, the tilt
-	D3DVECTOR                target;         // 0xCC, the point it walks to
+	D3DVECTOR                target;         // 0xCC, the point it aims at
 	UINT                     index;          // 0xD8, of the point
 	D3DVECTOR                probeFrom;       // 0xDC
 	D3DVECTOR                probeTo;       // 0xE8
@@ -78,7 +77,7 @@ struct CSearchLight : CActBase, CMissionMember {
 	D3DVECTOR4               drawSphere;      // 0x14C
 	D3DVECTOR *              points;         // 0x15C
 	UINT                     pointCount;     // 0x160
-	Progress **              models;         // 0x164
+	CModel **              models;           // 0x164
 	AnimationTable *           file;           // 0x168
 	Motion *           pose;           // 0x16C, the pose the model is animated with
 	Motion *           startPose;      // 0x170, copy of pose that the blend at the end starts from
@@ -93,8 +92,8 @@ struct CSearchLight : CActBase, CMissionMember {
 	int                      tag;            // 0x218
 	float                    tagFraction;            // 0x21C
 	float                    tagOffset;            // 0x220
-	int                      sound;          // 0x224
-	int                      sound2;         // 0x228
+	int                      turnSound;          // 0x224
+	int                      gunSound;       // 0x228
 
 	CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PathRecord * record);   // 0x000E45D0
 	virtual ~CSearchLight();                                       // 0x000E3830, scalar deleting destructor 0x000E48F0

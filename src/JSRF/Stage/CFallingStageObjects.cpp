@@ -6,7 +6,7 @@ constructor, and ends the object.
 
 #include <string.h>
 #include "CFallingStageObjects.hpp"
-#include "../Menu/CUncoveredPauseMenu.hpp" // IsMissionSetUp
+#include "../Menu/CUncoveredPauseMenu.hpp" // IsMissionLoaded
 
 // Address: 0x000A82D0
 // Status: matching
@@ -91,7 +91,7 @@ void CPlayerSlots::Exec0Default() {
 			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_BASE + k));
 			if (src != NULL && charId != (UINT)-1) {
 				CActBase * mission;
-				if (g_lpActMan->GetAction(id) == NULL && (mission = g_lpActMan->GetAction(eACTID_MISSION)) != NULL && IsMissionSetUp()) {
+				if (g_lpActMan->GetAction(id) == NULL && (mission = g_lpActMan->GetAction(eACTID_MISSION)) != NULL && IsMissionLoaded()) {
 					this->perPlayer[k] = *src;
 					this->arr[k].charId = charId;
 					this->arr[k].unused_0x08 = 0;

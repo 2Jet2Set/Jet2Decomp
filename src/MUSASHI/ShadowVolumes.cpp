@@ -1,10 +1,10 @@
 /* MUSASHI 0x0015AA70-: the set-up of the shadow volume code (InitShadowLight: the light vector) and the helpers of
-the two shadow volume lists CShadowList and CShapeList. WriteSideFaces and WriteCap are hand written asm (naked
-fastcall: ecx, edx and for the first one stack word). Part of the object that begins in CDrawBuffer.cpp, whose header
+the two shadow volume lists CShadowList and CShaderShadowList. WriteSideFaces and WriteCap are hand written asm (naked
+fastcall: ecx, edx and for the first one stack word). Part of the object that begins in DrawObjects.cpp, whose header
 has the evidence for its edges.
 */
 #include "fold_ShadowVolumes.h"
-#include "CDrawBuffer.hpp"
+#include "DrawObjects.hpp"
 
 void CopyRows(void * dest, const void * source, UINT rows, int stride);
 static inline void * AllocateZeroed(UINT size) {
@@ -35,9 +35,9 @@ void __stdcall ReleaseShadowShader(CDrawFactory * self) {
 
 // Address: 0x0015AAC0
 // Status: matching
-// Adds the light vector g_lightVector to `stride / 2` vectors of `source` and writes them to every
+// Adds the light vector g_lightVector to `vertexCount / 2` vectors of `source` and writes them to every
 // second vector of `dest` (starting with the second). Hand written SSE (asm).
-__declspec(naked) void __fastcall ExtrudeVertices(float * dest, const float * source, int stride) {
+__declspec(naked) void __fastcall ExtrudeVertices(float * dest, const float * source, int vertexCount) {
 __asm {
 	mov eax, g_lightVector
 	movaps xmm1, [eax]
@@ -285,13 +285,13 @@ __asm {
 // Draws the shadow volume of an entry for the light of the current matrix: moves the volume's
 // vertices along the light vector (ExtrudeVertices), marks the triangles that face away from the light
 // (MarkFacingTriangles), writes the side faces and the two caps as indexed triangles (WriteSideFaces and
-// WriteCap, the caps when bits 1 and 4 of caps are set) and draws them without a cull
-// mode; the triangle count is kept in the entry for RedrawShadowVolume. The scale is the length of the
-// light vector. The object itself is not used.
-void __stdcall CShadowList::DrawShadowVolume(MeshEntry * entry, float scale) {
+// WriteCap, the caps when bits 1 and 4 of caps are set) and draws them;
+// the triangle count is kept in the entry for RedrawShadowVolume. `length` is the length of the
+// light vector.
+void __stdcall CShadowList::DrawShadowVolume(MeshEntry * entry, float length) {
 	CVertexBuffer * buffer = entry->buffer;
 	float * light = (float *)g_drawGraphics->GetProperty(7, 0);
-	SetLightVector(light, GetCurrentMatrixPointer(), scale);
+	SetLightVector(light, GetCurrentMatrixPointer(), length);
 	{
 		BYTE * data = NULL;
 		if (buffer->LockVertices(&data, 0) >= 0) {

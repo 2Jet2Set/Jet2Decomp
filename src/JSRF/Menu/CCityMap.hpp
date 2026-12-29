@@ -1,15 +1,15 @@
-/* A panel of the 0x1167 object (CPauseScreen): the pins (vtable 0x001D2AE8, 0x210 bytes, MissionMap). */
+/* A panel of the pause screen (CPauseScreen): the map of the city (vtable 0x001D2AE8, 0x210 bytes, MissionMap). */
 #ifndef CCITYMAP_HPP
 #define CCITYMAP_HPP
 
 #include "../Event/Action.hpp"
 
 
-// Panel of the 0x1167 object: the pins (vtable 0x1D2AE8, 0x210 bytes). Its Exec0Default
+// Panel of the pause screen: the pieces and the names of the open stages (vtable 0x1D2AE8, 0x210 bytes). Its Exec0Default
 // has the body of CPauseMap's (0x113CD0, the linker kept that copy).
 struct CCityMap : CDrawBase {
-    Progress * stagePieces[23]; // 0x98, SPRNORM 0xA7-0xBD, for the ones the owner flags
-    Progress * stageNames[23]; // 0xF4, SPRNORM 0xBE-0xD4
+    CModel * stagePieces[23];   // 0x98, SPRNORM 0xA7-0xBD, for the ones the owner flags
+    CModel * stageNames[23];   // 0xF4, SPRNORM 0xBE-0xD4
     float progress;                 // 0x150
     float speed;                    // 0x154, 1 or -1: the fade goes 0 to 1.5 and back
     BYTE pad_0x158[0x1D8 - 0x158];

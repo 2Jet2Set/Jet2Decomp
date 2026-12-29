@@ -33,9 +33,9 @@ struct CSysTeleporterManager {
 	// Called by CPlayer::CPlayer (PlayerHelpers)
 	TeleporterMember * AddMember();
 	// Called by CPlayer::~CPlayer
-	void UnlinkMember(TeleporterMember * member);
+	void RemoveMember(TeleporterMember * member);
 	// Defined in JSRF/EventPlayerTypes
-	void calledDuringExec0Default();
+	void TestMembers();
 	// Called by CMission::FreeBinData (CMission)
 	void freeTeleporter(Teleporter * teleporter);
 	// Makes a teleporter from the mission bin record (0x60 bytes); called by CMission::runNonblockingCmd

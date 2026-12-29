@@ -11,7 +11,7 @@ and UncoveredPause states.
 #include "../Hud/CStaminaGauge.hpp"   // the HUD cells and the sprite types
 #include "CMissionWindow.hpp"   // CMissionWindow (the creator of the mission manager parts)
 
-// Voice queries also declared by CFramedTransmission.hpp; including that header here
+// Voice queries also declared by CScrollingTransmission.hpp; including that header here
 // would redeclare a mission-manager stub reached through the resource headers.
 UINT GetVoiceLine1State();
 void playVoiceLine(UINT voiceLineId);
@@ -21,7 +21,7 @@ struct CCountdown : CActBase {
 	DWORD              unused_0x48;          // 0
 	D3DVECTOR          position;       // 0x4C, g_spriteOrigin
 	UINT               mode;           // 0x58, constructor argument 4: 0 the countdown of the mission, 1 and 2 shorter versions
-	Progress *   sprites[4];     // 0x5C, FileGet(eFILETYPE_SPRNORM, 0, 1, ...): 3, 2, 1, go (mode 0), the one word of mode 1 and 2
+	CModel *   sprites[4];       // 0x5C, FileGet(eFILETYPE_SPRNORM, 0, 1, ...): 3, 2, 1, go (mode 0), the one word of mode 1 and 2
 	Motion *   animations[4];  // 0x6C, FileGet(eFILETYPE_SPRNORM, 0, 2, ...)
 	DWORD              unused_0x7C[4];
 	float              alpha[4];       // 0x8C, how visible each sprite is

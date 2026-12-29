@@ -84,7 +84,7 @@ struct CSkateRibbon : CActBase {
 	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
 };
 
-// The fading copy of one side of an CSkateRibbon (vtable 0x001CD360)
+// The fading copy of one side of a CSkateRibbon (vtable 0x001CD360)
 struct CFadingRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84
@@ -120,7 +120,7 @@ struct CWallrideRibbon : CActBase {
 	virtual void DrawListEvent(unsigned phase);   // 0x000967B0, folded
 };
 
-// The fading copy of one side of an CWallrideRibbon (vtable 0x001CD3E0)
+// The fading copy of one side of a CWallrideRibbon (vtable 0x001CD3E0)
 struct CFadingWallrideRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84

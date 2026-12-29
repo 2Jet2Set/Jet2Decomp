@@ -23,7 +23,7 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	CActBase(lpParent, ActID, ActFlag) {
 	CRoboyMenuFull * menu = (CRoboyMenuFull *)g_lpActMan->GetAction(eACTID_ROBOYMENUFULL);
 	memset(this->sprites, 0, sizeof(this->sprites));
-	memset(this->icons, 0, sizeof(Progress *));
+	memset(this->icons, 0, sizeof(CModel *));
 	this->sliders[0] = NULL;
 	this->sliders[1] = NULL;
 	this->position.x = -32.0f;
@@ -37,47 +37,47 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	for (int i = 0; i < 3; i++) {
 		this->shown[i] = this->values[i].value = menu->ItemValue(13, i);
 	}
-	this->sprites[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3A);
+	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3A);
 	if (this->sprites[0] != NULL) {
 		this->sprites[0]->flags &= ~1;
 	}
-	this->sprites[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x39);
+	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x39);
 	if (this->sprites[1] != NULL) {
 		this->sprites[1]->flags &= ~1;
 	}
-	this->sprites[2] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x38);
+	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x38);
 	if (this->sprites[2] != NULL) {
 		this->sprites[2]->flags &= ~1;
 	}
-	this->pageTitle = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
+	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
 	if (this->pageTitle != NULL) {
 		this->pageTitle->flags &= ~1;
 		this->pageTitle->flags |= 1;
 		this->pageTitle->flags &= ~8;
 	}
-	this->background = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
 	if (this->background != NULL) {
 		this->background->flags &= ~1;
 		this->background->flags |= 1;
 	}
 	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
 	this->animFrame = 0.0f;
-	this->icons[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3B);
+	this->icons[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3B);
 	if (this->icons[0] != NULL) {
 		this->icons[0]->flags &= ~1;
 		this->icons[0]->flags |= 1;
 	}
-	this->icons[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3C);
+	this->icons[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3C);
 	if (this->icons[1] != NULL) {
 		this->icons[1]->flags &= ~1;
 		this->icons[1]->flags |= 1;
 	}
-	this->sliders[0] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3D);
+	this->sliders[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3D);
 	if (this->sliders[0] != NULL) {
 		this->sliders[0]->flags &= ~1;
 		this->sliders[0]->flags |= 1;
 	}
-	this->sliders[1] = (Progress *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3E);
+	this->sliders[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3E);
 	if (this->sliders[1] != NULL) {
 		this->sliders[1]->flags &= ~1;
 		this->sliders[1]->flags |= 1;
@@ -102,7 +102,7 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 	case 8: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -133,11 +133,11 @@ void COptionsPage::DrawListDefault(unsigned pass) {
 			PushMatrix();
 			TranslateZ(0.5f);
 			if (scale > 1.0f) {
-				SetTranslateTransformedCoord(&(this->sprites[this->selected])->meshes->sphere.x);
-				SetTranslateTransformedCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->sphere.x);
+				TranslateCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
 				Scale(scale, scale, 0.0f);
-				TranslateTransformed(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
-				TranslateTransformed(&(this->sprites[this->selected])->meshes->sphere.x);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->nodeMatrix.m[0]);
+				TranslateNegativeCoord(&(this->sprites[this->selected])->meshes->sphere.x);
 			}
 			if (this->flash < 1.0f) {
 				this->sprites[this->selected]->alphaOverride = this->flash;
@@ -229,7 +229,7 @@ void COptionsPage::Exec0Default() {
 // Status: matching
 // Draws the sprite with its tint moved toward 130 by amount in every channel, then restores the tint
 // (this is not used; the colour channels are a four-int array as in CMainPage::DrawSpriteLit).
-void COptionsPage::DrawSpriteTinted(Progress * sprite, float amount) {
+void COptionsPage::DrawSpriteTinted(CModel * sprite, float amount) {
 	if (sprite != NULL) {
 		DWORD material;
 		g_pMGameGLInterface->GetMaterialPart(sprite->meshes->parts[1].texture, 1, &material);

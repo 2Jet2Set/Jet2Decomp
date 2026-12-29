@@ -11,10 +11,10 @@ struct CStageScores : CActBase {
 	DWORD            unused_0x48;
 	int              cell;         // 0x4C, selected item of the page
 	int              previous;     // 0x50, the cell that the rows were made for
-	Progress * pageTitle;     // FileGet(eFILETYPE_GARAGE, 0, 2, 10, 12 or 11), by page
-	Progress * cellMarker;     // FileGet(eFILETYPE_GARAGE, 0, 2, 13)
-	Progress * preview;     // FileGet(eFILETYPE_GARAGE, 0, 2, 0x15, 0x19, 0x17 or 0x13), by page
-	Progress * background;     // FileGet(eFILETYPE_GARAGE, 0, 2, 0x42)
+	CModel * pageTitle;       // FileGet(eFILETYPE_GARAGE, 0, 2, 10, 12 or 11), by page
+	CModel * cellMarker;       // FileGet(eFILETYPE_GARAGE, 0, 2, 13)
+	CModel * preview;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x15, 0x19, 0x17 or 0x13), by page
+	CModel * background;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x42)
 	Motion * backgroundAnim;     // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
 	float            frame;        // 0x68, of the animation backgroundAnim
 	D3DVECTOR        position;     // 0x6C

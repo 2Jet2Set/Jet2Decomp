@@ -23,8 +23,8 @@ struct SCacheTable {
 enum eCACHESTATE {
 	eCACHESTATE_PICKTABLE         = 0,
 	eCACHESTATE_QUEUEFILE       = 2,
-	eCACHESTATE_PREPFILEMANAGER = 6,
-	eCACHESTATE_READCACHEFILE   = 7
+	eCACHESTATE_QUEUETABLE = 6,
+	eCACHESTATE_READTABLE   = 7
 };
 
 // The cache builder (id 0x1DF1, vtable 0x001C4D58, 0x180 bytes). It works on one
@@ -40,7 +40,7 @@ struct CCacheBuilder : CActBase {
 	UINT         state;          // 0x54, eCACHESTATE and the numbers between
 	DWORD        done[9 * 8];    // 0x58, one bit per path, eight words per table
 	char * *     cacheTablePaths; // 0x178
-	UINT         cacheTableCnt;  // 0x17C
+	UINT         pathCnt;        // 0x17C
 
 	CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CCacheBuilder();
@@ -58,7 +58,7 @@ struct CCacheBuilder : CActBase {
 };
 
 void StartBuildCacheIfNeeded(struct CActSequence * lpSeq);
-void activateCacheBuilder(UINT cacheCounter);
+void activateCacheBuilder(UINT table);
 void deactivateCacheBuilder();
 
 #endif

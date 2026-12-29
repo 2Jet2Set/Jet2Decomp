@@ -9,12 +9,12 @@ CMotionStageObject (CMotionStageObject), with one motion instead of two.
 #ifndef CKNOCKABLEOBJECT_HPP
 #define CKNOCKABLEOBJECT_HPP
 
-#include "../Stage/CMotionStageObject.hpp" // StageHitInfo, StageHitFromContacts, RotateVectorY, PoseTreeBlend, NewAnimation, operator_delete_wrapper
-#include "../Stage/StageObjectHelpers.hpp" // PassMeshTextures
+#include "../Stage/CMotionStageObject.hpp" // CharacterHitInfo, CharacterHitFromContacts, RotateVectorY, PoseTreeBlend, NewAnimation, FreeAnimation
+#include "../Stage/StageObjectHelpers.hpp" // SetMeshPartColour
 #include "../../MUSASHI/MMatrix.hpp"
 
 // The overload that takes the info of a model
-void PassMeshTextures(struct ProgressMesh * mesh, DWORD materialData);
+void SetMeshPartColour(struct ModelMesh * mesh, DWORD materialData);
 
 // Record of the stage object file (FileGet type 6, kind 5, entry 0xE) that
 // the placement selects (0x30 bytes)
@@ -44,8 +44,8 @@ struct CKnockableObject : CActBase {
 	StageObjectPlacement placement;   // 0x5C
 	KnockableRecord      data;        // 0x84
 	int                   region;    // handle from CStageRegions::FindRegion
-	float                 regionValue;    // from CStageRegions::GetRegionValue, becomes the alpha of the model
-	Progress *   model;       // 0xBC
+	float                 lightValue;     // from CStageRegions::GetLightValue, handed to the model before it is drawn
+	CModel *   model;         // 0xBC
 	Motion *  motion;      // 0xC0, the one in use
 	Motion *  motionFile;  // 0xC4
 	Motion *  blend;       // 0xC8, made by NewAnimation

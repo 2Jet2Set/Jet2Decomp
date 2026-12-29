@@ -132,7 +132,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 	case 3:
 	case 5:
 	case 8:
-		owner->SetCameraViewport(&g_playerViewports[owner->PlayerCursor()]);
+		owner->SetCameraViewport(&g_playerViewports[owner->GetViewportIndex()]);
 		if (owner->partFlags & 0x40000000) {
 			BOOL blend = g_alphaBlendEnabled;
 			if (g_alphaBlendEnabled != TRUE) {
@@ -206,7 +206,7 @@ void CScoreCounter::DrawListDefault(unsigned phase) {
 				}
 				this->quad->WriteQuad(this->label, FALSE);
 				this->saved = this->quad->EndBatch();
-				this->quad->SetScale(1.4f, 0.0f);
+				this->quad->SetDepth(1.4f, 0.0f);
 				this->quad->DrawQuads(this->saved);
 			}
 			if (g_alphaBlendEnabled != blend) {

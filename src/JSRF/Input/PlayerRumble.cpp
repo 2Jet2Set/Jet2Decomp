@@ -25,22 +25,22 @@ int CPlayer::StartTiredLoop() {
 
 // Address: 0x000A1C70
 // Status: matching
-void CPlayer::StartLoopSound() {
-	if (this->loopSound < 0) {
-		this->loopSound = playSound((UINT)this->playerSfxFileID, 0x17, &this->position);
+void CPlayer::StartFallVoice() {
+	if (this->fallVoice < 0) {
+		this->fallVoice = playSound((UINT)this->playerSfxFileID, 0x17, &this->position);
 	}
 }
 
-// Follows the looping sound of the handle loopSound while it plays and drops the handle when it ends.
+// Moves the voice of the fall with the player while it plays and drops the handle when it ends.
 // Address: 0x000A1CA0
 // Status: matching
-void CPlayer::FollowLoopSound() {
-	if (this->loopSound >= 0) {
-		if (IsSoundPlaying(this->loopSound)) {
-			SetSoundPosition3D(this->loopSound, &this->position);
+void CPlayer::FollowFallVoice() {
+	if (this->fallVoice >= 0) {
+		if (IsSoundPlaying(this->fallVoice)) {
+			SetSoundPosition3D(this->fallVoice, &this->position);
 			return;
 		}
-		StopSound(this->loopSound);
-		this->loopSound = -1;
+		StopSound(this->fallVoice);
+		this->fallVoice = -1;
 	}
 }

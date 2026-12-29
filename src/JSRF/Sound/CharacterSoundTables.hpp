@@ -8,12 +8,13 @@ of two small tables.
 
 #include <xtl.h>
 
-// Fields 1-3 of the row of a sound (24 rows, 0x10 bytes each); an out of range
-// index gives 0xB, 0x18 and 0x19
+// The voice bank of a character and the cues of its name before a line and after
+// it; out of range gives 0xB, 0x18 and 0x19
 UINT CharacterSoundFile(UINT character);
-UINT CharacterSoundIndex(UINT character);
-UINT CharacterSecondSoundIndex(UINT character);
-// The voice line of one of eight entries; out of range gives 0xB
-UINT VoiceLineFor(UINT index);
+UINT CharacterNameSoundIndex(UINT character);
+UINT CharacterEndNameSoundIndex(UINT character);
+// The voice line, and the row of its text, that says how many flags are left (up to 7);
+// out of range gives 0xB
+UINT FlagsLeftLine(UINT flagsLeft);
 
 #endif

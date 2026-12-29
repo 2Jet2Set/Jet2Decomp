@@ -258,7 +258,7 @@ CPointWalker::CPointWalker() {
 	this->soundHandle = 0;
 	this->secondSoundHandle = 0;
 	this->state = 0;
-	this->pointHeld = 0;
+	this->releasePoint = 0;
 	memset(&this->direction, 0, sizeof(this->direction));
 }
 

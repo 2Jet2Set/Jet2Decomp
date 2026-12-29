@@ -41,16 +41,16 @@ MissionPlayerState::~MissionPlayerState() {
 
 // Address: 0x000C0EF0
 // Status: matching
-// The heading of the direction at g_lightStack.currentPart, a half turn on.
-void MissionPlayerState::SetHeading() {
+// The heading of the light at g_lightStack.currentPart, a half turn on.
+void MissionPlayerState::SetLightAngle() {
 	if (g_lightStack.currentPart->rotationDirection.z != 0.0f) {
-		this->angle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + 0x8000;
+		this->lightAngle = ATan(g_lightStack.currentPart->rotationDirection.x, g_lightStack.currentPart->rotationDirection.z) + 0x8000;
 	} else if (g_lightStack.currentPart->rotationDirection.x > 0.0f) {
-		this->angle = -0x4000;
+		this->lightAngle = -0x4000;
 	} else if (g_lightStack.currentPart->rotationDirection.x < 0.0f) {
-		this->angle = 0x4000;
+		this->lightAngle = 0x4000;
 	} else {
-		this->angle = 0;
+		this->lightAngle = 0;
 	}
 }
 
@@ -78,7 +78,7 @@ void MissionPlayerState::PlayRequests() {
 // Address: 0x000C0FE0
 // Status: matching
 // The entry of a sound, made when there is none (at most 0x40): -1 when full.
-UINT MissionPlayerState::GetEntry(int sound) {
+UINT MissionPlayerState::GetSoundRequest(int sound) {
 	SoundRequest * entry = this->entries;
 	UINT i;
 	for (i = 0; i < this->entryCount; entry++, i++) {
@@ -119,7 +119,7 @@ void MissionPlayerState::UpdateFromPlayer() {
 	} else {
 		this->playerBox = -1;
 	}
-	addModOrClamp(this->tagMotion, &this->tagFrame, 0.5f, 0);
+	AdvanceMotionFrame(this->tagMotion, &this->tagFrame, 0.5f, 0);
 	this->PlayRequests();
 }
 
@@ -130,7 +130,7 @@ void MissionPlayerState::UpdateFromPlayer() {
 // Returns the id, -1 when the list is full.
 UINT MissionPlayerState::RequestSound(UINT group, UINT soundID, D3DVECTOR * position) {
 	UINT id = FindFreeSoundCopy(group, soundID);
-	UINT slot = this->GetEntry(id);
+	UINT slot = this->GetSoundRequest(id);
 	if (slot != -1) {
 		float distance = vDist(position, &g_missionPlayer->playerPosition);
 		if (IsSoundPlaying(id)) {
@@ -154,7 +154,7 @@ UINT MissionPlayerState::RequestSound(UINT group, UINT soundID, D3DVECTOR * posi
 // Status: matching
 // Moves the request of a sound that is already playing to a nearer position.
 void MissionPlayerState::MoveRequest(int sound, D3DVECTOR * position) {
-	UINT slot = this->GetEntry(sound);
+	UINT slot = this->GetSoundRequest(sound);
 	if (slot != -1) {
 		float distance = vDist(position, &g_missionPlayer->playerPosition);
 		if (distance < this->entries[slot].distance) {

@@ -2,7 +2,7 @@
 Data only: tables used from several objects, between the data of two others.
 */
 // Layout: stand-in (data in a file named by its address; which object defines it is not known)
-#include "Menu/CPausePage.hpp"
+#include "Menu/CStageGoalsPage.hpp"
 
 
 // Address: 0x00222520

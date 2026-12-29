@@ -11,7 +11,7 @@ of players.
 
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Stage/CSysTagManager.hpp"   // g_lpTagManager
-#include "../Effect/CLensFlare.hpp"   // Progress, LightStack
+#include "../Effect/CLensFlare.hpp"   // CModel, LightStack
 
 // The score of a player (cdecl, CClearScreen)
 UINT PlayerFlagCount(UINT playerIndex);
@@ -22,7 +22,7 @@ extern UINT g_charIconIds[24];
 
 // The mission, the race state and the player records it reads (CMission, CPlayerInput, CPlayer)
 #include "../Mission/CRaceMarkers.hpp"
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];
 // A sprite file by offset: the texture of its mesh
 // The places of the badges: three floats per (badge + 4 * layout), twelve bytes each
 extern const float g_badgePlateOffsets[][3];
@@ -33,8 +33,8 @@ struct PlayerBadge {
 	float           position[6];    // 0x00, two places from the table at 0x001D2160 / 0x001D2220: the number's plate and the icon
 	DWORD           pad_0x18[3];
 	MenuVertex  digits[2][4];   // 0x24, the two digits of the number
-	Progress * sprite;        // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81 + type), the plate
-	Progress * icon;          // 0xE8, FileGet(eFILETYPE_CHARICON, ...)
+	CModel * sprite;          // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81 + type), the plate
+	CModel * icon;            // 0xE8, FileGet(eFILETYPE_CHARICON, ...)
 	int             character;      // 0xEC, id of the character, -1 none
 	D3DCOLOR        colour;         // 0xF0
 	int             number;         // 0xF4, 0 to 99

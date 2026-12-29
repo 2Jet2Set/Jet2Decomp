@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/FontGarageFiles.cpp
-The mark font, garage and default mark files of FileManager. The font path table is this object's data:
+The font and garage files of FileManager. The font path table is this object's data:
 the image has its string right behind EventFiles's event paths and ahead of the garage paths, where an
 object's own data comes out.
 */
@@ -18,7 +18,7 @@ char * g_fontFileNames[1] = {
 
 // Address: 0x0002BFB0
 // Status: matching
-BOOL FileManager::initMarkFontOrDefault(UINT id) {
+BOOL FileManager::initFont(UINT id) {
 	if (this->fonts.loaded != FALSE) {
 		this->fonts.freshLoad = 0;
 		this->fonts.state = 6;
@@ -32,11 +32,11 @@ BOOL FileManager::initMarkFontOrDefault(UINT id) {
 
 // Address: 0x0002BFF0
 // Status: matching
-// Whether the Mark fonts are loaded. The inner test of id (the bound of getMarkFontOrDefault) has two
+// Whether the font textures are loaded. The inner test of id (the bound of getFont) has two
 // identical arms: VC7 drops it only when it merges the identical returns, after the point
 // where a plain `if (loaded) return TRUE; return FALSE;` (every spelling) becomes setne, so it
 // is what keeps the original's test/je and two return blocks.
-BOOL FileManager::checkMarkFontOrDefault(UINT id) {
+BOOL FileManager::checkFont(UINT id) {
 	if (this->fonts.loaded) {
 		if (id < 6) {
 			return TRUE;
@@ -48,7 +48,7 @@ BOOL FileManager::checkMarkFontOrDefault(UINT id) {
 
 // Address: 0x0002C010
 // Status: matching
-DWORD FileManager::getMarkFontOrDefault(UINT id, UINT y, UINT z) {
+DWORD FileManager::getFont(UINT id, UINT y, UINT z) {
 	if (this->fonts.loaded && id < 6) return this->fonts.textures[id];
 	return 0;
 }
@@ -57,7 +57,7 @@ DWORD FileManager::getMarkFontOrDefault(UINT id, UINT y, UINT z) {
 // Status: matching
 // Reads six font textures, then sound bank 8. State 1 falls into state 2 only
 // after BeginReadFromPath succeeds, as in the neighbouring readPeople this->fonts.
-BOOL FileManager::readMarkFontOrDefault() {
+BOOL FileManager::readFont() {
 	switch (this->fonts.state) {
 	case 0:
 		this->fonts.index = 0;
@@ -66,7 +66,7 @@ BOOL FileManager::readMarkFontOrDefault() {
 		if (!this->BeginReadFromPath(g_fontFileNames[this->fonts.index], &this->fonts.file)) break;
 		this->fonts.state = 2;
 	case 2:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)this->fonts.file);
 			FileSectionEntry * entry = &((FileSection *)this->fonts.file)->first;
 			DWORD * out = this->fonts.textures;
@@ -90,7 +90,7 @@ BOOL FileManager::readMarkFontOrDefault() {
 		}
 		break;
 	case 5:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			AddWavInfo(8, this->fonts.file);
 			virtualFree(this->fonts.file);
 			this->fonts.state = 6;
@@ -108,8 +108,8 @@ BOOL FileManager::readMarkFontOrDefault() {
 
 // Address: 0x0002C1D0
 // Status: matching
-// Based on the matched ending-texture cleanup at 0x27C70.
-void FileManager::freeMarkFontOrDefault(UINT id) {
+
+void FileManager::freeFont(UINT id) {
 	if (this->fonts.file != NULL) {
 		VirtualFree(this->fonts.file, 0, MEM_RELEASE);
 		this->fonts.file = NULL;
@@ -206,7 +206,7 @@ BOOL FileManager::readGarage() {
 		if (this->BeginReadFromPath(binPath, &reader.file)) reader.state = 2;
 		break;
 	case 2:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)reader.file);
 			reader.entry = &((FileSection *)reader.file)->first;
 			reader.state = 4;
@@ -220,18 +220,18 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		entry = &reader.section->first;
 		section = reader.section;
-		reader.cur->modelData = (void **)operator new(section->count * 4);
+		reader.cur->partTextures = (void **)operator new(section->count * 4);
 		reader.state = 6;
 	case 6:
 		i = 0;
 		if (section->count > 0) {
 			do {
 				if (entry->size != 0) {
-					reader.cur->modelData[i] = (void *)entry->offset;
+					reader.cur->partTextures[i] = (void *)entry->offset;
 				} else {
-					reader.cur->modelData[i] = NULL;
+					reader.cur->partTextures[i] = NULL;
 				}
-				reader.cur->modelDataCount++;
+				reader.cur->partTexturesCount++;
 				entry = (FileSectionEntry *)entry->next;
 				i++;
 			} while (i < section->count);
@@ -254,7 +254,7 @@ BOOL FileManager::readGarage() {
 			do {
 				if (entry->size != 0) {
 					reader.cur->animations[i] = (void *)entry->offset;
-					RelocateEntries(reader.cur->animations[i]);
+					RelocateMotion(reader.cur->animations[i]);
 				} else {
 					reader.cur->animations[i] = NULL;
 				}
@@ -302,7 +302,7 @@ BOOL FileManager::readGarage() {
 		if (this->BeginReadFromPath(datPath, &reader.file)) reader.state = 0xE;
 		break;
 	case 0xE:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RelocateSection((FileSection *)reader.file);
 			reader.entry = &((FileSection *)reader.file)->first;
 			reader.state = 0x10;
@@ -364,7 +364,7 @@ BOOL FileManager::readGarage() {
 		RelocateSection(reader.section);
 		section = reader.section;
 		entry = &section->first;
-		reader.cur->models = (Progress **)operator new(section->count * 4);
+		reader.cur->models = (CModel **)operator new(section->count * 4);
 		reader.state = 0x18;
 	case 0x18:
 		i = 0;
@@ -372,8 +372,8 @@ BOOL FileManager::readGarage() {
 			do {
 				if (entry->size != 0) {
 					data = (BYTE *)entry->offset + 0x10;
-					RelocateModels((void *)entry->offset, data);
-					reader.cur->models[i] = new Progress;
+					RelocateModel((void *)entry->offset, data);
+					reader.cur->models[i] = new CModel;
 					switch (reader.cur->id) {
 					case 1:
 						switch (i) {
@@ -393,8 +393,8 @@ BOOL FileManager::readGarage() {
 						}
 						break;
 					}
-					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-					reader.cur->models[i]->partTextures = (UINT *)reader.cur->modelData[i];
+					reader.cur->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+					reader.cur->models[i]->partTextures = (UINT *)reader.cur->partTextures[i];
 					if (reader.cur->id == 0) {
 						switch (i) {
 						case 0xD:
@@ -429,7 +429,7 @@ BOOL FileManager::readGarage() {
 		if (this->BeginReadFromPath(makeSoundEffectFilepath(0x38), &reader.file)) reader.state = 0x1B;
 		break;
 	case 0x1B:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			AddWavInfo(0x38, reader.file);
 			virtualFree(reader.file);
 			this->fonts.soundLoaded = TRUE;
@@ -458,9 +458,9 @@ void FileManager::freeGarage(UINT id) {
 			operator delete(reader.cur->animations);
 			reader.cur->animations = NULL;
 		}
-		if (reader.cur->modelData != NULL) {
-			operator delete(reader.cur->modelData);
-			reader.cur->modelData = NULL;
+		if (reader.cur->partTextures != NULL) {
+			operator delete(reader.cur->partTextures);
+			reader.cur->partTextures = NULL;
 		}
 		if (reader.cur->models != NULL) {
 			for (i = 0; i < reader.cur->modelCount; i++) {
@@ -508,9 +508,9 @@ void FileManager::freeGarage(UINT id) {
 			operator delete(obj->animations);
 			obj->animations = NULL;
 		}
-		if (obj->modelData != NULL) {
-			operator delete(obj->modelData);
-			obj->modelData = NULL;
+		if (obj->partTextures != NULL) {
+			operator delete(obj->partTextures);
+			obj->partTextures = NULL;
 		}
 		if (obj->models != NULL) {
 			for (i = 0; i < obj->modelCount; i++) {

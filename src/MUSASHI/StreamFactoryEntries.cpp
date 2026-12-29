@@ -8,15 +8,15 @@ MUSASHI, 0x00176150-0x0017669D: the class factory of the stream objects of the s
 #include "StreamFactory.hpp"
 
 // The factory's constructor, defined where the factory is made (StreamFactory.cpp has why).
-inline CStreamFactory::CStreamFactory() : outer(NULL), refCnt(1) {
+inline CMFile2Factory::CMFile2Factory() : outer(NULL), refCnt(1) {
 }
 
 // Address: 0x00176280
 // Status: matching
 // Constructs the file object (0x140 bytes) for the outer object.
-HRESULT __stdcall CreateFileObject(IUnknown * outer, IUnknown * * out) {
+HRESULT __stdcall CreateMFile2(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
-		CBufferedFile * object = new CBufferedFile(outer);
+		CMFile2 * object = new CMFile2(outer);
 		if (object != NULL) {
 			*out = (IUnknown *)object;
 			return S_OK;
@@ -62,7 +62,7 @@ HRESULT __stdcall CreateLoopingStream(IUnknown * outer, IUnknown * * out) {
 // Address: 0x00176460
 // Status: matching
 // Constructs the object of the vtable 0x001E4020 (0x14C bytes) for the outer object.
-HRESULT __stdcall CreateStreamObject(IUnknown * outer, IUnknown * * out) {
+HRESULT __stdcall CreateFileStream(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
 		CFileStream * object = new CFileStream(outer);
 		if (object != NULL) {
@@ -78,7 +78,7 @@ HRESULT __stdcall CreateStreamObject(IUnknown * outer, IUnknown * * out) {
 // Address: 0x00176500
 // Status: matching
 // IClassFactory::LockServer: counts the locks (g_streamLockCount).
-HRESULT __stdcall CStreamFactory::LockServer(BOOL lock) {
+HRESULT __stdcall CMFile2Factory::LockServer(BOOL lock) {
 	if (lock) {
 		_InterlockedIncrement(&g_streamLockCount);
 	} else {
@@ -90,9 +90,9 @@ HRESULT __stdcall CStreamFactory::LockServer(BOOL lock) {
 // Address: 0x00176530
 // Status: matching
 // Hands out the class factory for its class id (DllGetClassObject).
-HRESULT __stdcall GetClassFactory(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_StreamFactory)) {
-		CStreamFactory * factory = new CStreamFactory;
+HRESULT __stdcall GetStreamClassObject(const IID * clsid, const IID * riid, void * * out) {
+	if (SameIID(clsid, &CLSID_MFile2)) {
+		CMFile2Factory * factory = new CMFile2Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
 			factory->Release();
@@ -107,9 +107,9 @@ HRESULT __stdcall GetClassFactory(const IID * clsid, const IID * riid, void * * 
 // Status: matching
 // CoCreateInstance for the class: gets the factory, creates the object and asks it for the
 // interface.
-HRESULT __stdcall CreateInstanceOfClass(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetClassFactory(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetStreamClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
 		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
@@ -135,7 +135,7 @@ HRESULT __stdcall CreateInstanceOfClass(const IID * clsid, IUnknown * outer, DWO
 extern "C" HRESULT __stdcall OpenStream(DWORD a, const char * directory, const char * name, DWORD size, DWORD flags, IUnknown * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateInstanceOfClass(&CLSID_StreamFactory, outer, 1, &IID_IFileStream, (void * *)out);
+		hr = CreateStreamInstance(&CLSID_MFile2, outer, 1, &IID_IFileStream, (void * *)out);
 		if (hr >= 0) {
 			hr = ((CFileStream *)*out)->Open(a, directory, name, size, flags);
 			if (hr < 0) {
@@ -153,7 +153,7 @@ extern "C" HRESULT __stdcall OpenStream(DWORD a, const char * directory, const c
 
 extern const IID IID_CWindowedStream;
 
-extern const IID CLSID_StreamFactory;
+extern const IID CLSID_MFile2;
 
 extern LONG g_streamLockCount;
 
@@ -175,7 +175,7 @@ const IID IID_CLoopingStream = { 0x588211f2, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 
 const IID IID_IBufferedFile = { 0x588211f1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E3F74
-const IID CLSID_StreamFactory = { 0x588211f0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+const IID CLSID_MFile2 = { 0x588211f0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x002651B8
 LONG g_streamLockCount;

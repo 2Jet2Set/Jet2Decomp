@@ -29,23 +29,23 @@ which is in place: the object ends between them. One file gives no such order.
 
 // Address: 0x0016FD10
 // Status: matching
-// Applies the settings kept before the buffer existed (the data at +0x30, the volume, the
-// frequency, the playing state).
+// Applies what was kept until the update: the parameters (+0x30) and the flags to start, to stop
+// and to go to the next entry of the queue.
 HRESULT __stdcall CStreamSound::ApplyPendingSettings() {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		hr = S_OK;
 		if (this->pendingParams.flags != 0) {
-			hr = this->SetParameters(&this->pendingParams);
+			hr = this->ApplyParams(&this->pendingParams);
 		}
 		if ((this->startFlags & 0x80000000) != 0) {
-			hr = this->Start(this->startFlags & 0x7FFFFFFF);
+			hr = this->StartPlaying(this->startFlags & 0x7FFFFFFF);
 		}
 		if ((this->stopFlags & 0x80000000) != 0) {
 			hr = this->StopPlayback(this->stopFlags & 0x7FFFFFFF);
 		}
 		if ((this->state & 1) != 0 && (this->queueFlags & 0x80000000) != 0) {
-			hr = this->GoToNextEntry(this->queueFlags & 0x7FFFFFFF);
+			hr = this->StartQueueEntry(this->queueFlags & 0x7FFFFFFF);
 			return hr;
 		}
 	} else {
@@ -85,7 +85,7 @@ HRESULT __stdcall CStreamSound::GetStateFlags(DWORD * flags) {
 // Address: 0x0016FDF0
 // Status: matching
 // Slot 4: fills a 0x10 byte record with the size of the buffer.
-HRESULT __stdcall CStreamSound::GetCaps(SoundCaps * caps) {
+HRESULT __stdcall CStreamSound::GetBufferInfo(SoundCaps * caps) {
 	if (caps != NULL && caps->size == sizeof(SoundCaps)) {
 		caps->reserved1 = 0;
 		caps->bufferMemoryBytes = this->bufferDesc.dwBufferBytes;
@@ -99,7 +99,7 @@ HRESULT __stdcall CStreamSound::GetCaps(SoundCaps * caps) {
 // Status: matching
 // The volume as a fraction of the range [minVolume, maxVolume] in 1/10000. Same defect as
 // CSoundBuffer::GetVolumeFraction: the result is not set on success.
-HRESULT __stdcall CStreamSound::ReadVolumeFraction(int * out) {
+HRESULT __stdcall CStreamSound::GetVolumeFraction(int * out) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		int fraction;
@@ -165,8 +165,8 @@ HRESULT __stdcall CStreamSound::GetFormat(WAVEFORMATEX * * format) {
 HRESULT __stdcall CStreamSound::SetPlayPosition(int ms, int origin) {
 	HRESULT hr;
 	if (this->stream != NULL) {
-		if (this->inner != NULL) {
-			this->inner->ClearLastPosition();
+		if (this->notifier != NULL) {
+			this->notifier->ClearLastPosition();
 		}
 		DWORD bytes = (DWORD)((LONGLONG)this->format->nAvgBytesPerSec * ms / 1000);
 		DWORD start;
@@ -197,8 +197,8 @@ HRESULT __stdcall CStreamSound::SetPlayPosition(int ms, int origin) {
 
 // Address: 0x0016FFE0
 // Status: matching
-// Slot 19: ends or starts the playing state kept in +0xF0 (a is the new state: 0 stops).
-HRESULT __stdcall CStreamSound::SetPlaying(DWORD a) {
+// Slot 19: pauses the sound (a != 0; the state goes to +0xF0) or resumes it (a = 0).
+HRESULT __stdcall CStreamSound::SetPaused(DWORD a) {
 	if (this->directSoundBuffer != NULL) {
 		DWORD status;
 		this->GetStateFlags(&status);
@@ -210,11 +210,11 @@ HRESULT __stdcall CStreamSound::SetPlaying(DWORD a) {
 			}
 		} else if ((this->pausedState & 1) != 0) {
 			if ((this->pausedState & 4) != 0) {
-				this->Start(2);
+				this->StartPlaying(2);
 				this->pausedState = 0;
 				return S_OK;
 			}
-			this->Start(0);
+			this->StartPlaying(0);
 			this->pausedState = 0;
 		}
 		return S_OK;
@@ -227,7 +227,7 @@ HRESULT __stdcall CStreamSound::SetPlaying(DWORD a) {
 // Slot 24.
 HRESULT __stdcall CStreamSound::GetNextBlockIndex(UINT * out) {
 	if (out != NULL) {
-		*out = this->cursor + 1;
+		*out = this->queuePosition + 1;
 	}
 	return S_OK;
 }
@@ -236,8 +236,8 @@ HRESULT __stdcall CStreamSound::GetNextBlockIndex(UINT * out) {
 // Status: matching
 // Slot 26: forwards to slot 6 of the notifier (sets its description).
 HRESULT __stdcall CStreamSound::SetNotifyDescription(const NotifyDescription * description) {
-	if (this->inner != NULL) {
-		return this->inner->SetDescription(description);
+	if (this->notifier != NULL) {
+		return this->notifier->SetDescription(description);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -246,8 +246,8 @@ HRESULT __stdcall CStreamSound::SetNotifyDescription(const NotifyDescription * d
 // Status: matching
 // Slot 27: forwards to slot 7 of the notifier (hands out its description).
 HRESULT __stdcall CStreamSound::GetNotifyDescription(NotifyDescription * description) {
-	if (this->inner != NULL) {
-		return this->inner->GetDescription(description);
+	if (this->notifier != NULL) {
+		return this->notifier->GetDescription(description);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -304,7 +304,7 @@ HRESULT __stdcall CStreamSound::QueryInterface(const IID * riid, void * * ppvObj
 // 0x2000-0x1000000 come from the stream (+0x12C, asked with a request of 0x30 bytes whose flags
 // 4, 8 and 0x10 select the values; 0x800000 asks slot 21 of the stream) and are milliseconds
 // of the format's byte rate unless 0x2000000 asks for bytes; 0x1000000 is always 0.
-HRESULT __stdcall CStreamSound::GetParameters(SoundParameters * params) {
+HRESULT __stdcall CStreamSound::FillParams(SoundParameters * params) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		if (params != NULL && params->size == sizeof(SoundParameters)) {
@@ -313,7 +313,7 @@ HRESULT __stdcall CStreamSound::GetParameters(SoundParameters * params) {
 				hr = E_NOTIMPL;
 			}
 			if ((params->flags & 2) != 0) {
-				hr = this->ReadVolumeFraction(&params->volume);
+				hr = this->GetVolumeFraction(&params->volume);
 			}
 			if ((params->flags & 4) != 0) {
 				hr = this->GetFrequency(&params->frequency);
@@ -557,7 +557,7 @@ HRESULT __stdcall CStreamSound::SetFrequency(DWORD frequency) {
 HRESULT __stdcall CStreamSound::SetVolumeRange(int minVolume, int maxVolume) {
 	if (this->directSoundBuffer != NULL) {
 		int fraction;
-		HRESULT hr = ReadVolumeFraction(&fraction);
+		HRESULT hr = GetVolumeFraction(&fraction);
 		if (hr < 0) {
 			return hr;
 		}
@@ -622,7 +622,7 @@ HRESULT __stdcall CStreamSound::FinishRegion() {
 			if (hr >= 0) {
 				if (this->bytesRead < this->bytesToRead) {
 					DWORD flags = 0x22;
-					if (this->GoToNextEntry(0) == 1) {
+					if (this->StartQueueEntry(0) == 1) {
 						if ((this->state & 2) != 0) {
 							flags = 0x26;
 						} else {
@@ -686,7 +686,7 @@ HRESULT __stdcall CStreamSound::StopPlayback(DWORD flags) {
 		if ((flags & 1) != 0) {
 			this->stopFlags = flags;
 			this->startFlags &= ~4;
-			return this->ReadVolumeFraction(&this->fadeLevel);
+			return this->GetVolumeFraction(&this->fadeLevel);
 		}
 		HRESULT hr = this->FinishRegion();
 		this->stopFlags = 0;
@@ -709,7 +709,7 @@ HRESULT __stdcall CStreamSound::StopPlayback(DWORD flags) {
 // Slot 25: makes the given block the next one to play (the cursor goes one before it).
 HRESULT __stdcall CStreamSound::SetNextBlock(UINT index) {
 	if (index < this->blocks.size()) {
-		this->cursor = index - 1;
+		this->queuePosition = index - 1;
 		return S_OK;
 	}
 	return E_INVALIDARG;
@@ -750,7 +750,7 @@ HRESULT __stdcall CStreamSound::CreateBuffer() {
 		block->stream->vtbl->Seek(block->stream, start, 0);
 	}
 	if (hr >= 0) {
-		this->cursor = 0;
+		this->queuePosition = 0;
 		this->stream = this->blocks.begin()->stream;
 		this->stream->vtbl->AddRef(this->stream);
 		DWORD start;
@@ -818,8 +818,8 @@ HRESULT __stdcall CStreamSound::CreateNotifiedBuffer() {
 	if (this->directSoundBuffer != NULL) {
 		return E_FAIL;
 	}
-	this->inner = new CPositionNotifier(NULL);
-	this->inner->SetWatchedObject(this);
+	this->notifier = new CPositionNotifier(NULL);
+	this->notifier->SetWatchedObject(this);
 	HRESULT hr = this->CreateBuffer();
 	if (hr < 0) {
 		return hr;

@@ -146,8 +146,7 @@ int __cdecl PlayPlacedKigurumiSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000E2BF0
 // Status: matching
-// Slot 16: as the base class, with its own tag and collider; it stays hidden
-// (flag 0x1000) until it is hit.
+// Slot 16: as the base class, with its own tag and collider; the tag stays inactive (flag 0x1000) until the armour is knocked off.
 void CPlacedKigurumi::PlaceAtStart() {
 	if (this->owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_placedKigurumiTag, -1, -1, TRUE, 1.0f, 1, this->m_ActID, -1);
@@ -170,11 +169,11 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->speed = 0.0f;
 	this->pickupSpawned = 0;
 	this->counter = 0;
-	this->pointHeld = 0;
+	this->releasePoint = 0;
 	this->angles.y = this->startHeading;
 	this->state = 1;
-	this->drawFade = 1.0f;
-	this->fadeStep = 0;
+	this->blink = 1.0f;
+	this->blinkCount = 0;
 	this->fadeLevel = 1.0f;
 	this->flags |= 0x1000;
 	this->armour = 3;
@@ -188,7 +187,7 @@ void CPlacedKigurumi::PlaceAtStart() {
 
 // Address: 0x000E2D60
 // Status: matching
-// Slot 35: while hidden, looks for the contact of the collider that comes
+// Slot 35: while it has its armour, looks for the contact of the collider that comes
 // from the player (kind 0) and, when the player is boosting, throws the
 // object away from it: like CKigurumi::HandleContacts.
 void CPlacedKigurumi::HandleContacts() {
@@ -216,7 +215,7 @@ void CPlacedKigurumi::HandleContacts() {
 				}
 				this->flags = (this->flags & 0xFCFF7FFF) | 0xA00000;
 				PushIdentityMatrix();
-				SetTranslateTransformedCoord(&this->position.x);
+				TranslateCoord(&this->position.x);
 				this->model->Animate(this->currentPose, 0.0f);
 				this->model->LoadMeshMatrix(9);
 				TransformVertex(&side.x, NULL);
@@ -226,7 +225,7 @@ void CPlacedKigurumi::HandleContacts() {
 				}
 				this->model->LoadMeshMatrix(0xB);
 				TransformVertex(&side.x, NULL);
-				SpawnParticle(0, &side, &this->moveDirection, this->angles.y);
+				SpawnKigurumiPiece(0, &side, &this->moveDirection, this->angles.y);
 				EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 				this->model = (EnemyModel *)file->models[3];
 				this->flags &= ~0x1000;

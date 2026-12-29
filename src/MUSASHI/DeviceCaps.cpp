@@ -436,7 +436,7 @@ DWORD CColourPacker::PackColour(D3DVECTOR4 * v) {
 // Address: 0x001560C0
 // Status: matching
 // Packs a colour (x, y, z in 0..1) into the bytes x, y, z of a D3DCOLOR.
-DWORD CColourPacker::scalePack(D3DVECTOR * v) {
+DWORD CColourPacker::PackColourRGB(D3DVECTOR * v) {
 	int x = rint(v->x * 255.0f);
 	int y = rint(v->y * 255.0f);
 	int z = rint(v->z * 255.0f);

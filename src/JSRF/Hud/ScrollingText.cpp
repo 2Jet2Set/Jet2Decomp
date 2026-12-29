@@ -4,7 +4,7 @@ The object after CharacterPortraits: the order the compiler emits CharacterPortr
 
 #include "../Menu/CharacterPortraits.hpp"
 
-extern ePLAYERCHARID someCharIdArray[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
 extern char ** charNames[5];
 
 // Address: 0x00115DD0
@@ -28,7 +28,7 @@ CScrollingText::~CScrollingText() {
 
 // Address: 0x00115E30
 // Status: matching
-// Removes the line when the mission menu is gone or closing, else scrolls it from
+// Removes the line when the pause screen is gone or closing, else scrolls it from
 // the right edge to the left like CMarquee.
 void CScrollingText::Exec0CoveredPause() {
 	CPauseScreen * menu = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);

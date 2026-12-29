@@ -32,10 +32,10 @@ void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
 // Camera presets: an eye offset and a field of view (0x2153A0), the
 // eye and target offsets of the lock-on and graffiti cameras (0x2153E8,
 // 0x00215400) and the camera offsets of the modes (0x2153DC to 0x21543C)
-extern D3DVECTOR g_chaseEyeOffset;
-extern UINT      g_chaseFov;
+extern D3DVECTOR g_wallrideEyeOffset;
+extern UINT      g_wallrideFov;
 extern UINT      g_cameraFov;
-extern D3DVECTOR g_wallEyeOffset;
+extern D3DVECTOR g_grindEyeOffset;
 extern D3DVECTOR g_verticalGrindEyeOffset;
 extern D3DVECTOR g_verticalGrindTargetOffset;
 extern D3DVECTOR g_playerTargetOffset;
@@ -78,11 +78,11 @@ extern PlayerCameraModeFunc cameraModeFunctions[15];
 struct PathNode {
 	BYTE      pad_0x00[0x90]; // volume tested with IsInVolume
 	D3DVECTOR position;       // 0x90
-	UINT      kind;           // 0x9C, 0: goal, 1: also presses button 1, 2: end, 3: presses button 2
+	UINT      kind;           // 0x9C, 0: steers to position, 1: also presses button 1, 2: end, 3: presses button 2
 	BYTE      pad_0xA0[0xAC - 0xA0];
 	float     stickMagnitude; // 0xAC, 0 to 1
 	UINT      flags;          // 0xB0, copied to CPlayerInput::nodeFlags
-	int       * sectionIndices; // 0xB4, arguments of IsSectionBlocked
+	int       * sectionIndices; // 0xB4, arguments of AreSectionsOpen
 	int       sectionCount;   // 0xB8
 	UINT *    neighbours;     // 0xBC
 	UINT      neighbourCount; // 0xC0
@@ -94,7 +94,7 @@ struct PathGraph {
 	BYTE           pad_0x08[0x10 - 0x08];
 	PathNode *     nodes;          // 0x10
 	UINT           nodeCount;      // 0x14
-	int            * sectionIndices; // 0x18, arguments of IsSectionBlocked
+	int            * sectionIndices; // 0x18, arguments of AreSectionsOpen
 	int            sectionCount;   // 0x1C
 };
 struct RouteTarget {

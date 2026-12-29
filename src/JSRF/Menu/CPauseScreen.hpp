@@ -35,11 +35,11 @@ struct CPauseScreen : CDrawBase {
 	DWORD               file;         // 0x138, its high word
 	DWORD               variant;      // 0x13C, its low word
 	DWORD               missionIdCopy;            // copy of missionId
-	BOOL                hasToggle;    // any of specialEnabled set
-	int                 toggle;    // 0 or 1
-	ePLAYERCHARID       player1Char;    // character of player 1
+	BOOL                hasCityMap;   // any of stageOpen set
+	int                 shownMap;  // 0 the map of the stage, 1 the map of the city
+	ePLAYERCHARID       player1Portrait; // portrait of the character of player 1
 	DWORD               unused_0x150;
-	BOOL                specialEnabled[23];
+	BOOL                stageOpen[23];
 	DWORD               soulCount;    // soul count
 	DWORD               heldSouls;    // souls held in the stage
 	UINT                totalTags;
@@ -60,20 +60,20 @@ struct CPauseScreen : CDrawBase {
 	virtual void DrawListCoveredPause(unsigned);
 	// Slots 13 and 15: not overridden in the vtable (0x00011C90/0x00011C80 no-ops)
 
-	void FillPage0Items();
+	void FillMainItems();
 	void FillStageItems();
 	void FillCharacterItems();
 	int  GetPageSelection(int page);
 	BOOL IsItemEnabled(int kind, int key);
 	int  GetItemId(int page, int item);
 	DWORD GetItemValue(int page, int item);
-	void SetToggleChild(int kind, BOOL create);
-	void SetStageChild(int page, DWORD stageFlags, BOOL create);
+	void ShowMap(int kind, BOOL create);
+	void ShowStageGoals(int stage, DWORD stageFlags, BOOL create);
 	void SetPageChildren(int kind, BOOL create);
 	void SelectItem();
 	void GoBack();
-	void PreviousToggle();
-	void NextToggle();
+	void PreviousMap();
+	void NextMap();
 	int  FindEnabledInGrid(int page, int start, int stop);
 	int  FindEnabledDown(int page, int start, int stop);
 	int  FindEnabledRight(int page, int start, int stop);

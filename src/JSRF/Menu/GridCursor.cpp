@@ -20,17 +20,17 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->active = active;
 	this->slot = playerIndex;
 	this->padLent = 0;
-	this->target = -1;
+	this->lender = -1;
 	this->picked = 0;
 	this->state = 0;
 	if (((CCharacterGrid *)lpParent)->IsSharingPad(playerIndex) != 0) {
-		this->marker = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 14);
+		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 14);
 	} else {
-		this->marker = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 3);
+		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 3);
 	}
-	this->characterPicture = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 2);
-	this->pickedFrame = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 11);
-	this->statBar = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 1);
+	this->characterPicture = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 2);
+	this->pickedFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 11);
+	this->statBar = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 1);
 	this->cellPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 1);
 	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
 	this->statPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 3);
@@ -68,13 +68,13 @@ void CGridCursor::Exec0Default() {
 			} else if (this->buttons & 10) {
 				this->CancelSelection();
 			} else if (this->buttons & 0x10) {
-				this->MoveCursorDir2();
+				this->MoveCursorUp();
 			} else if (this->buttons & 0x20) {
-				this->MoveCursorDir3();
+				this->MoveCursorDown();
 			} else if (this->buttons & 0x40) {
-				this->MoveCursorDir1();
+				this->MoveCursorLeft();
 			} else if (this->buttons & 0x80) {
-				this->MoveCursorDir0();
+				this->MoveCursorRight();
 			}
 			break;
 		}
@@ -151,13 +151,13 @@ BOOL CGridCursor::ReadPad() {
 
 // Address: 0x00119950
 // Status: matching
-// Hands the pad of slot padSlot to this cursor, which takes over the cell targetCell of the cursor
-// that gave it up (-1: the cursor drops out and frees its cell).
-void CGridCursor::TakeOverPad(int padSlot, int targetCell) {
+// Hands the pad of slot padSlot to this cursor, lent by the cursor of the player lender
+// (-1: the pad comes back to its own cursor, whose pick is cleared).
+void CGridCursor::TakeOverPad(int padSlot, int lender) {
 	this->slot = padSlot;
 	this->active = TRUE;
 	CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
-	if (targetCell == -1) {
+	if (lender == -1) {
 		this->padLent = FALSE;
 		this->picked = FALSE;
 		menu->SetPlayerPick(this->player, this->cell, 0);
@@ -167,7 +167,7 @@ void CGridCursor::TakeOverPad(int padSlot, int targetCell) {
 	if (this->cell == -1) {
 		this->cell = menu->ClaimStartCell(this->player, this->player);
 	}
-	this->target = targetCell;
+	this->lender = lender;
 	this->state = 4;
 }
 
@@ -184,11 +184,11 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 	case 8:
 		g_pMGameGLInterface->SetDepthBias(-26.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (this->active != 0 && menu->cells[this->cell].unlocked != 0) {
-			SpriteSource source;
+			SpriteTexMatrix source;
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->playerPositions[this->player].x);
+			TranslateCoord(&this->playerPositions[this->player].x);
 			menu->GetCellTexMatrix(this->cell, source.values);
 			if (this->characterPicture != NULL) {
 				this->characterPicture->entryList->SetTextureTransformKind(0, 7);
@@ -203,7 +203,7 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 		}
 		if (this->active != 0) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->cellPositions[this->cell].x);
+			TranslateCoord(&this->cellPositions[this->cell].x);
 			if (this->marker != NULL) {
 				if (this->picked != 0) {
 					this->marker->SetPartColour(0xFFA0A0A0);
@@ -218,7 +218,7 @@ void CGridCursor::DrawListDefault(unsigned phase) {
 		if (this->statBar != NULL) {
 			for (UINT i = 0; i < 7; i++) {
 				PushMatrix();
-				SetTranslateTransformedCoord(&this->statPositions[this->player * 7 + i].x);
+				TranslateCoord(&this->statPositions[this->player * 7 + i].x);
 				if (this->active != 0 && menu->cells[this->cell].unlocked != 0) {
 					ScaleX(1.0f - this->statValues[menu->GetCellId(this->cell) * 7 + i]);
 				}
@@ -294,12 +294,12 @@ void CGridCursor::CancelSelection() {
 		playSound(eSFXFILE_SYS, 2, NULL);
 		return;
 	}
-	if (this->target == -1) {
+	if (this->lender == -1) {
 		menu->SetState(9);
 		playSound(eSFXFILE_SYS, 2, NULL);
 		return;
 	}
-	CGridCursor * other = (CGridCursor *)g_lpActMan->GetAction(menu->cursorIds[this->target]);
+	CGridCursor * other = (CGridCursor *)g_lpActMan->GetAction(menu->cursorIds[this->lender]);
 	other->slot = this->slot;
 	other->active = TRUE;
 	CCharacterGrid * otherMenu = (CCharacterGrid *)other->getParentAction();
@@ -307,15 +307,15 @@ void CGridCursor::CancelSelection() {
 	other->picked = FALSE;
 	otherMenu->SetPlayerPick(other->player, other->cell, 0);
 	other->state = 4;
-	this->target = -1;
+	this->lender = -1;
 	this->active = FALSE;
 	playSound(eSFXFILE_SYS, 2, NULL);
 }
 
 // Address: 0x00119DA0
 // Status: matching
-// Moves the cursor (direction 0, 1, 2 or 3 of the move table).
-void CGridCursor::MoveCursorDir0() {
+// Moves the cursor (0 right, 1 left, 2 up, 3 down) until the player has picked.
+void CGridCursor::MoveCursorRight() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 0);
@@ -325,7 +325,7 @@ void CGridCursor::MoveCursorDir0() {
 
 // Address: 0x00119DE0
 // Status: matching
-void CGridCursor::MoveCursorDir1() {
+void CGridCursor::MoveCursorLeft() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 1);
@@ -335,7 +335,7 @@ void CGridCursor::MoveCursorDir1() {
 
 // Address: 0x00119E20
 // Status: matching
-void CGridCursor::MoveCursorDir2() {
+void CGridCursor::MoveCursorUp() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 2);
@@ -345,7 +345,7 @@ void CGridCursor::MoveCursorDir2() {
 
 // Address: 0x00119E60
 // Status: matching
-void CGridCursor::MoveCursorDir3() {
+void CGridCursor::MoveCursorDown() {
 	if (this->picked == 0) {
 		CCharacterGrid * menu = (CCharacterGrid *)this->getParentAction();
 		this->cell = menu->MoveCursor(this->player, this->cell, 3);

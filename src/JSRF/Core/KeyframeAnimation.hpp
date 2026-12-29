@@ -50,7 +50,7 @@ struct CollisionBone {
 	CollisionBone *  next;        // 0x2C
 };
 
-extern void (__cdecl * g_meshDrawFuncs[])(Progress * drawer, ProgressMesh * mesh);
+extern void (__cdecl * g_meshDrawFuncs[])(CModel * drawer, ModelMesh * mesh);
 
 
 // A key of a camera path with a vector (0x10 bytes) or a value (8 bytes);
@@ -64,15 +64,15 @@ struct CameraKeyValue {
 	int  value;
 };
 
-// The keys of a camera path: position, direction, then the values for
+// The keys of a camera path: position, target, then the values for
 // CameraBlock::roll and fov, with their key counts
 struct CameraPath {
 	CameraKeyVector * position;      // 0x00
-	CameraKeyVector * direction;     // 0x04
+	CameraKeyVector * target;        // 0x04
 	CameraKeyValue  * roll;              // 0x08
 	CameraKeyValue  * fov;               // 0x0C
 	UINT                  positionCount; // 0x10
-	UINT                  directionCount; // 0x14
+	UINT                  targetCount;    // 0x14
 	UINT                  rollCount;         // 0x18
 	UINT                  fovCount;          // 0x1C
 };
@@ -93,20 +93,20 @@ BOOL AdvanceFrame(CameraAnim * anim, float * frame, float step, BOOL clamp);
 // Pose of one bone at a frame (FALSE when the frame or the bone is out of range)
 BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out);
 // Poses the bone tree root into frame frame of dst from an animation at a time
-BOOL PoseTreeAtTime(ProgressMesh * root, Motion * dst, int frame, Motion * src, float time);
+BOOL PoseTreeAtTime(ModelMesh * root, Motion * dst, int frame, Motion * src, float time);
 // ... from two animations at their times (the first adds the second on top
 // for PoseTreeAdded; PoseTreeBlend blends them by a weight)
-void PoseTree(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
-BOOL PoseTreeBlend(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
-void PoseTreeAdded(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
+void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
+BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
+void PoseTreeAdded(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB);
 // Moves the matrix stack along a collision bone tree for an animation
 void MoveCollisionTree(CollisionBone * root, Motion * anim, float time);
 // Draws a mesh tree with an animation (kind selects the mesh function)
-void DrawAnimated(Progress * drawer, ProgressMesh * root, Motion * anim, float time, int kind);
+void DrawAnimated(CModel * drawer, ModelMesh * root, Motion * anim, float time, int kind);
 
-void operator_delete_wrapper(void * ptr);
+void FreeAnimation(void * ptr);
 
 // Called by the action classes of CPlayer
-BOOL addModOrClamp(struct Motion * anim, float * out, float increment, BOOL clamp);
+BOOL AdvanceMotionFrame(struct Motion * anim, float * out, float increment, BOOL clamp);
 
 #endif

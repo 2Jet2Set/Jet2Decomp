@@ -11,12 +11,12 @@ length), laid out by the number of players. A relative of CPlayerBadges
 #ifndef CRACEMARKERS_HPP
 #define CRACEMARKERS_HPP
 
-#include "../Effect/EffectModel.hpp"   // Progress, Progress, Motion, FileGet, the matrix functions
+#include "../Hud/CCaption.hpp"   // CModel, Motion, FileGet, the matrix functions
 #include "RacePathManager.hpp"   // g_RacePathManager, CSysRacePathManagerMember
 
 #include "CMission.hpp"   // CMission, MissionBinLayout
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];
 // Icons of the characters by character id
 extern UINT g_charIconIds[24];
 
@@ -24,13 +24,13 @@ extern UINT g_charIconIds[24];
 #include "../Player/CCarriedBall.hpp"
 // One marker (0x28 bytes)
 struct RaceMarker {
-	Progress * sprite;      // 0x00, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
-	Progress *       icon;        // 0x04, FileGet(eFILETYPE_CHARICON, ...)
+	CModel * sprite;        // 0x00, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
+	CModel *       icon;          // 0x04, FileGet(eFILETYPE_CHARICON, ...)
 	Motion * animation;   // 0x08, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the plate
 	void *           iconAnim;    // 0x0C, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the icon
 	D3DCOLOR         colour;      // 0x10
 	int              kind;        // 0x14, 0 none, 1-6: which plate
-	int              slot;        // 0x18, 1 and 2 tint the plate
+	int              team;        // 0x18, 1 or 2, which tint the plate; 0 without teams
 	int              character;   // 0x1C, id of the character, -1 none
 	UINT             player;      // 0x20, the controller index of the player
 	float            progress;    // 0x24, section of the path over its length
@@ -38,8 +38,8 @@ struct RaceMarker {
 
 struct CRaceMarkers : CActBase {
 	RaceMarker   markers[4];     // 0x44
-	Progress * frameA;         // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F), drawn first
-	Progress * frameB;         // 0xE8, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF), drawn last
+	CModel * frameA;           // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F), drawn first
+	CModel * frameB;           // 0xE8, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF), drawn last
 	float            position[3];    // 0xEC, (-32, 24, 1220)
 	int              phase;          // 0xF8, 0 counts the players, 1 makes the markers, 2 follows the progress
 	int              layout;         // 0xFC, 0 or 1: which animations
@@ -50,9 +50,9 @@ struct CRaceMarkers : CActBase {
 	DWORD            versusPlayerCount;       // global 0x1B8
 	DWORD            teamSetup;           // global 0x1BA, the kind of game
 	int              players;        // 0x118, number of markers to show
-	float            leader;         // 0x11C, progress of the team's player, -1 none
-	int              leaderPlayer;   // 0x120, -1 none
-	int              leaderTeam;     // 0x124, -1 none
+	float            carrierProgress; // 0x11C, progress of the player with the ball, -1 none
+	int              carrierPlayer;  // 0x120, -1 none
+	int              carrierTeam;    // 0x124, -1 none
 
 	CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);   // 0x0010ABD0
 	virtual ~CRaceMarkers();                  // 0x0010AF00, scalar deleting destructor 0x0010B720

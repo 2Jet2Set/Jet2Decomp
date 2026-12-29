@@ -44,41 +44,41 @@ haveAnims:
 	case 0:
 		return ch->models[z];
 	case 1:
-		return ch->section5Model;
+		return ch->shadowModel;
 	case 2:
-		return ch->section3Model;
+		return ch->gizaModel;
 	case 3:
-		return ch->section7Models[z];
+		return ch->clothModels[z];
 	case 4:
-		if (ch->binEntries[z] != NULL) {
-			return ch->binEntries[z];
-		}
-		if (anims != NULL) {
-			return anims->entries[z];
-		}
-		break;
-	case 6:
-		if (ch->binBlock != NULL) {
-			return ch->binBlock;
-		}
-		if (anims != NULL) {
-			return anims->block;
-		}
-		break;
-	case 7:
-		if (ch->binTable != NULL) {
-			return ch->binTable;
-		}
-		if (anims != NULL) {
-			return anims->table;
-		}
-		break;
-	case 8:
 		if (ch->binMotions[z] != NULL) {
 			return ch->binMotions[z];
 		}
 		if (anims != NULL) {
 			return anims->motions[z];
+		}
+		break;
+	case 6:
+		if (ch->binStats != NULL) {
+			return ch->binStats;
+		}
+		if (anims != NULL) {
+			return anims->stats;
+		}
+		break;
+	case 7:
+		if (ch->binTables != NULL) {
+			return ch->binTables;
+		}
+		if (anims != NULL) {
+			return anims->tables;
+		}
+		break;
+	case 8:
+		if (ch->binCameraMotions[z] != NULL) {
+			return ch->binCameraMotions[z];
+		}
+		if (anims != NULL) {
+			return anims->cameraMotions[z];
 		}
 		break;
 	case 9:
@@ -144,7 +144,7 @@ void FileManager::freePlayer(UINT id) {
 			}
 		}
 		for (UINT k = 0; k < 13; k++) {
-			void * copy = this->pendingCharacter->section0Copies[k];
+			void * copy = this->pendingCharacter->partTextures[k];
 			if (copy != NULL) {
 				operator delete(copy);
 			}
@@ -152,24 +152,24 @@ void FileManager::freePlayer(UINT id) {
 				delete this->pendingCharacter->models[k];
 			}
 		}
-		if (this->pendingCharacter->section2Copy != NULL) {
-			operator delete(this->pendingCharacter->section2Copy);
+		if (this->pendingCharacter->gizaPartTextures != NULL) {
+			operator delete(this->pendingCharacter->gizaPartTextures);
 		}
-		if (this->pendingCharacter->section3Model != NULL) {
-			delete this->pendingCharacter->section3Model;
+		if (this->pendingCharacter->gizaModel != NULL) {
+			delete this->pendingCharacter->gizaModel;
 		}
-		if (this->pendingCharacter->section4Copy != NULL) {
-			operator delete(this->pendingCharacter->section4Copy);
+		if (this->pendingCharacter->shadowPartTextures != NULL) {
+			operator delete(this->pendingCharacter->shadowPartTextures);
 		}
-		if (this->pendingCharacter->section5Model != NULL) {
-			delete this->pendingCharacter->section5Model;
+		if (this->pendingCharacter->shadowModel != NULL) {
+			delete this->pendingCharacter->shadowModel;
 		}
 		for (UINT k = 0; k < 10; k++) {
-			if (this->pendingCharacter->section6Copies[k] != NULL) {
-				operator delete(this->pendingCharacter->section6Copies[k]);
+			if (this->pendingCharacter->clothPartTextures[k] != NULL) {
+				operator delete(this->pendingCharacter->clothPartTextures[k]);
 			}
-			if (this->pendingCharacter->section7Models[k] != NULL) {
-				delete this->pendingCharacter->section7Models[k];
+			if (this->pendingCharacter->clothModels[k] != NULL) {
+				delete this->pendingCharacter->clothModels[k];
 			}
 		}
 		if (this->pendingCharacter->hasCommonSounds != 0) {
@@ -248,31 +248,31 @@ void FileManager::freePlayer(UINT id) {
 			} while (n < ptr->textureCount);
 		}
 		for (UINT k = 0; k < 13; k++) {
-			if (ptr->section0Copies[k] != NULL) {
-				operator delete(ptr->section0Copies[k]);
+			if (ptr->partTextures[k] != NULL) {
+				operator delete(ptr->partTextures[k]);
 			}
 			if (ptr->models[k] != NULL) {
 				delete ptr->models[k];
 			}
 		}
-		if (ptr->section2Copy != NULL) {
-			operator delete(ptr->section2Copy);
+		if (ptr->gizaPartTextures != NULL) {
+			operator delete(ptr->gizaPartTextures);
 		}
-		if (ptr->section3Model != NULL) {
-			delete ptr->section3Model;
+		if (ptr->gizaModel != NULL) {
+			delete ptr->gizaModel;
 		}
-		if (ptr->section4Copy != NULL) {
-			operator delete(ptr->section4Copy);
+		if (ptr->shadowPartTextures != NULL) {
+			operator delete(ptr->shadowPartTextures);
 		}
-		if (ptr->section5Model != NULL) {
-			delete ptr->section5Model;
+		if (ptr->shadowModel != NULL) {
+			delete ptr->shadowModel;
 		}
 		for (UINT k = 0; k < 10; k++) {
-			if (ptr->section6Copies[k] != NULL) {
-				operator delete(ptr->section6Copies[k]);
+			if (ptr->clothPartTextures[k] != NULL) {
+				operator delete(ptr->clothPartTextures[k]);
 			}
-			if (ptr->section7Models[k] != NULL) {
-				delete ptr->section7Models[k];
+			if (ptr->clothModels[k] != NULL) {
+				delete ptr->clothModels[k];
 			}
 		}
 		if (ptr->hasCommonSounds != 0) {

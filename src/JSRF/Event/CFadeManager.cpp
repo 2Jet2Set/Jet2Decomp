@@ -15,10 +15,10 @@ order (the destructor stays at 0x000243F0).
 // Status: matching
 CFadeManager::CFadeManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
-	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | (eACTFLAG_NODRAWPHASE2 | eACTFLAG_SKIPDRAWINGSOMETHING));
+	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | (eACTFLAG_DRAWLAST | eACTFLAG_NODRAWLIST));
 	this->m_dwZSort = 10;
 	for (int i = 0; i < 4; i++) {
-		(&this->m_fStartColour.x)[i] = 0.0f;
+		(&this->m_fColour.x)[i] = 0.0f;
 		(&this->m_fEndColour.x)[i] = 0.0f;
 	}
 	this->m_dwCurrentColour = 0;
@@ -41,9 +41,9 @@ void CFadeManager::DrawListDefault(unsigned) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
-		g_quadBatch->SetScale(1.0f, 0);
+		g_quadBatch->SetDepth(1.0f, 0);
 		g_quadBatch->DrawQuad(g_fadeManagerQuad, 1);
-		g_quadBatch->SetScale(5.0f, 0);
+		g_quadBatch->SetDepth(5.0f, 0);
 	}
 }
 
@@ -51,10 +51,10 @@ void CFadeManager::DrawListDefault(unsigned) {
 // Status: matching
 void CFadeManager::SetStartColour(DWORD packed) {
 	this->m_bFadeOver = 1;
-	this->m_fStartColour.x = (packed >> 24) * (1.0f / 255.0f);
-	this->m_fStartColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
-	this->m_fStartColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
-	this->m_fStartColour.w = (packed & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour.x = (packed >> 24) * (1.0f / 255.0f);
+	this->m_fColour.y = ((packed >> 16) & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour.z = ((packed >> 8) & 0xFF) * (1.0f / 255.0f);
+	this->m_fColour.w = (packed & 0xFF) * (1.0f / 255.0f);
 	this->m_dwCurrentColour = packed;
 }
 
@@ -70,8 +70,8 @@ void CFadeManager::SetEndColour(DWORD packed, float fSpeed) {
 }
 
 // Clamps the four channels to 0..1 and packs them as A8R8G8B8: the same code as
-// PlayerCamera::packVec4, into which the linker folds it.
-DWORD CFadeManager::packVec4(D3DVECTOR4 * v) {
+// PlayerCamera::PackColour, into which the linker folds it.
+DWORD CFadeManager::PackColour(D3DVECTOR4 * v) {
 	float * c = (float *)v;
 	for (UINT i = 0; i < 4; i++) {
 		c[i] = fmin(c[i], 1.0f);

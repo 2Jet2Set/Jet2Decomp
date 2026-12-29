@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/Missile.cpp
 Object 0x000E69E0-0x000E765F: the action CMissile (vtable 0x001CEDA0,
-0x5B0 bytes), a thrown object that moves in a straight line and is stopped by
-the stage, derived from CActBase. Constructor 0x000E69E0, destructor
+0x5B0 bytes), a missile that flies straight and then homes on the player, derived from CActBase. Constructor 0x000E69E0, destructor
 0x000E6C30, the states of g_missileStates, the helpers, the draw of the trail
 (0x000E6F70), the factory 0x000E73D0, the scalar deleting destructor 0x000E7450
 (implicit), the slots 0x000E7470, 0x000E7540, 0x000E7550 and the state
@@ -63,7 +62,7 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 	this->objectId = objectId;
 	this->fade = 1.0f;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->place.x);
+	TranslateCoord(&this->place.x);
 	RotateY(this->angles[1] + 0x8000);
 	RotateX(this->angles[0]);
 	RotateZ(this->angles[2]);
@@ -100,7 +99,7 @@ void CMissile::Exec0Default() {
 	(this->*g_missileStates[this->state])();
 	if (!(this->contactFlags & 1)) {
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->segmentEnd.x);
+		TranslateCoord(&this->segmentEnd.x);
 		RotateY(this->segmentAngles[1] + 0x8000);
 		RotateX(this->segmentAngles[0]);
 		RotateZ(this->segmentAngles[2]);
@@ -141,13 +140,13 @@ void CMissile::DrawListDefault(unsigned phase) {
 		this->DrawTrail();
 		break;
 	case 7:
-		SetTranslateTransformedCoord(&this->segmentEnd.x);
+		TranslateCoord(&this->segmentEnd.x);
 		TransformVertex(&place.x, NULL);
 		this->m_fZ = place.z;
 		break;
 	case 0:
 		if (!(this->contactFlags & 1)) {
-			SetTranslateTransformedCoord(&this->segmentEnd.x);
+			TranslateCoord(&this->segmentEnd.x);
 			RotateY(this->segmentAngles[1] + 0x8000);
 			RotateX(this->segmentAngles[0]);
 			RotateZ(this->segmentAngles[2]);
@@ -247,7 +246,7 @@ void CMissile::QueueMoveQueries() {
 	segment[1] = this->segmentEnd;
 	g_collisionManager.PointsBounds(&this->query.bounds, segment, 2);
 	g_collisionManager.addQuery(&this->query, this->objectId);
-	g_collisionManager.setupSphereCollider(this->body.collider, &g_missileSphere);
+	g_collisionManager.TransformSphereCollider(this->body.collider, &g_missileSphere);
 	g_collisionManager.addColliderSphereQuery(&this->body);
 }
 
@@ -295,7 +294,7 @@ void CMissile::DrawTrail() {
 	if (older < 0) {
 		older = 0x5E;
 	}
-	Progress * model = this->segmentModel;
+	CModel * model = this->segmentModel;
 	UINT drawn = 0;
 	MGLROTATE rotation;
 	D3DVECTOR direction;
@@ -309,12 +308,12 @@ void CMissile::DrawTrail() {
 	if (FAbs(cosine) < 0.999f) {
 		vVecProd((D3DVECTOR *)rotation.axis, &g_trailAxis, &direction);
 		vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
-		rotation.angle = ASin(cosine);
+		rotation.angle = ACos(cosine);
 	} else if (cosine < 0.0f) {
 		rotation.angle = 0x8000;
 	}
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->trail[newest].x);
+	TranslateCoord(&this->trail[newest].x);
 	Rotate(&rotation);
 	StoreMatrix(model->matrices[19].m);
 	this->headModel->Draw(0, 0);
@@ -335,7 +334,7 @@ void CMissile::DrawTrail() {
 				if (FAbs(cosine) < 0.999f) {
 					vVecProd((D3DVECTOR *)rotation.axis, &g_trailAxis, &direction);
 					vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
-					rotation.angle = ASin(cosine);
+					rotation.angle = ACos(cosine);
 				} else if (cosine < 0.0f) {
 					rotation.axis[0] = rotation.axis[2] = 0.0f;
 					rotation.axis[1] = 1.0f;
@@ -347,9 +346,9 @@ void CMissile::DrawTrail() {
 				}
 			}
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->trail[newest].x);
+			TranslateCoord(&this->trail[newest].x);
 			Rotate(&rotation);
-			TranslateTransformed(model->meshes[mesh].nodeMatrix.m);
+			TranslateNegativeCoord(model->meshes[mesh].nodeMatrix.m);
 			StoreMatrix(model->matrices[mesh].m);
 			PopMatrix();
 			drawn++;
@@ -408,9 +407,9 @@ inline void CMissile::Nop0Arg() {
 // Address: 0x000E73D0
 // Status: matching
 // Makes the object for the mission object (parent: the action 9).
-void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * normal, int id) {
+void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id) {
 	CActBase * parent = g_lpActMan->GetAction(eACTID_MISSION);
-	new CMissile(parent, (eACTID)-1, (eACTFLAG)0x104, position, normal, id);
+	new CMissile(parent, (eACTID)-1, (eACTFLAG)0x104, position, direction, id);
 }
 
 // Slot 15: a body that the linker folded into 0x000B3DE0

@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Event/Action.cpp
 CActBase, CDrawBase and CPlayerBase: the base classes that form the foundation
 of the JSRF game code. CActMan and CActRoot (0x00012210 onwards) are a separate
-object, JSRF/Event/ActMan.cpp: CActBase::CActBase and the drawMany* functions match
+object, JSRF/Event/ActMan.cpp: CActBase::CActBase and the drawAllPasses* functions match
 only when the CActMan functions they call are not in this translation unit
 (docs/smilebit.md).
 
@@ -19,11 +19,11 @@ source order is not unique, only its result is checked.
 
 // Address: 0x00012100
 // Status: matching
-// With CActMan::InsertActionExecList defined in this unit the compiler uses
+// With CActMan::RegisterAction defined in this unit the compiler uses
 // its register usage here and saves edi before `mov esi, ecx`; the original
 // was compiled without it (unit header).
 CActBase::CActBase(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) {
-	g_lpActMan->InsertActionExecList(ActID, this);
+	g_lpActMan->RegisterAction(ActID, this);
 
 	this->m_lpParent        = NULL;
 	this->m_lpChild         = NULL;
@@ -165,7 +165,7 @@ void CActBase::drawManyDefault(
 				PushMatrix();
 				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 					PushMatrix();
-					SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+					TranslateCoord(lpAct->m_vPortalOffset);
 					lpAct->DrawListDefault(drawArg2);
 					PopMatrix();
 				}
@@ -183,7 +183,7 @@ void CActBase::drawManyDefault(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(lpAct->m_vPortalOffset);
 						lpAct->DrawListDefault(drawArg1);
 						PopMatrix();
 					}
@@ -197,9 +197,9 @@ void CActBase::drawManyDefault(
 
 // Address: 0x00011220
 // Status: matching
-void CActBase::drawTreeDefault1() {
+void CActBase::drawLateTreeDefault() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWTREE2)) {
+		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWEARLY)) {
 			PushMatrix();
 			lpAct->DrawListDefault(0);
 			PopMatrix();
@@ -207,16 +207,16 @@ void CActBase::drawTreeDefault1() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeDefault1();
+			lpAct->m_lpChild->drawLateTreeDefault();
 		}
 	}
 }
 
 // Address: 0x00011260
 // Status: matching
-void CActBase::drawTreeDefault2() {
+void CActBase::drawEarlyTreeDefault() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (lpAct->m_ActFlag & eACTFLAG_DRAWTREE2) {
+		if (lpAct->m_ActFlag & eACTFLAG_DRAWEARLY) {
 			PushMatrix();
 			lpAct->DrawListDefault(0);
 			PopMatrix();
@@ -224,7 +224,7 @@ void CActBase::drawTreeDefault2() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeDefault2();
+			lpAct->m_lpChild->drawEarlyTreeDefault();
 		}
 	}
 }
@@ -325,7 +325,7 @@ void CActBase::drawManyEvent(
 				PushMatrix();
 				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 					PushMatrix();
-					SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+					TranslateCoord(lpAct->m_vPortalOffset);
 					lpAct->DrawListEvent(drawArg2);
 					PopMatrix();
 				}
@@ -343,7 +343,7 @@ void CActBase::drawManyEvent(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(lpAct->m_vPortalOffset);
 						lpAct->DrawListEvent(drawArg1);
 						PopMatrix();
 					}
@@ -357,9 +357,9 @@ void CActBase::drawManyEvent(
 
 // Address: 0x00011450
 // Status: matching
-void CActBase::drawTreeEvent1() {
+void CActBase::drawLateTreeEvent() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWTREE2)) {
+		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWEARLY)) {
 			PushMatrix();
 			lpAct->DrawListEvent(0);
 			PopMatrix();
@@ -367,16 +367,16 @@ void CActBase::drawTreeEvent1() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeEvent1();
+			lpAct->m_lpChild->drawLateTreeEvent();
 		}
 	}
 }
 
 // Address: 0x00011490
 // Status: matching
-void CActBase::drawTreeEvent2() {
+void CActBase::drawEarlyTreeEvent() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (lpAct->m_ActFlag & eACTFLAG_DRAWTREE2) {
+		if (lpAct->m_ActFlag & eACTFLAG_DRAWEARLY) {
 			PushMatrix();
 			lpAct->DrawListEvent(0);
 			PopMatrix();
@@ -384,7 +384,7 @@ void CActBase::drawTreeEvent2() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeEvent2();
+			lpAct->m_lpChild->drawEarlyTreeEvent();
 		}
 	}
 }
@@ -485,7 +485,7 @@ void CActBase::drawManyCoveredPause(
 				PushMatrix();
 				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 					PushMatrix();
-					SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+					TranslateCoord(lpAct->m_vPortalOffset);
 					lpAct->DrawListCoveredPause(drawArg2);
 					PopMatrix();
 				}
@@ -503,7 +503,7 @@ void CActBase::drawManyCoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(lpAct->m_vPortalOffset);
 						lpAct->DrawListCoveredPause(drawArg1);
 						PopMatrix();
 					}
@@ -517,9 +517,9 @@ void CActBase::drawManyCoveredPause(
 
 // Address: 0x00011680
 // Status: matching
-void CActBase::drawTreeCoveredPause1() {
+void CActBase::drawLateTreeCoveredPause() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWTREE2)) {
+		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWEARLY)) {
 			PushMatrix();
 			lpAct->DrawListCoveredPause(0);
 			PopMatrix();
@@ -527,16 +527,16 @@ void CActBase::drawTreeCoveredPause1() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeCoveredPause1();
+			lpAct->m_lpChild->drawLateTreeCoveredPause();
 		}
 	}
 }
 
 // Address: 0x000116C0
 // Status: matching
-void CActBase::drawTreeCoveredPause2() {
+void CActBase::drawEarlyTreeCoveredPause() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (lpAct->m_ActFlag & eACTFLAG_DRAWTREE2) {
+		if (lpAct->m_ActFlag & eACTFLAG_DRAWEARLY) {
 			PushMatrix();
 			lpAct->DrawListCoveredPause(0);
 			PopMatrix();
@@ -544,7 +544,7 @@ void CActBase::drawTreeCoveredPause2() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeCoveredPause2();
+			lpAct->m_lpChild->drawEarlyTreeCoveredPause();
 		}
 	}
 }
@@ -645,7 +645,7 @@ void CActBase::drawManyFreezeCam(
 				PushMatrix();
 				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 					PushMatrix();
-					SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+					TranslateCoord(lpAct->m_vPortalOffset);
 					lpAct->DrawListFreezeCam(drawArg2);
 					PopMatrix();
 				}
@@ -663,7 +663,7 @@ void CActBase::drawManyFreezeCam(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(lpAct->m_vPortalOffset);
 						lpAct->DrawListFreezeCam(drawArg1);
 						PopMatrix();
 					}
@@ -677,9 +677,9 @@ void CActBase::drawManyFreezeCam(
 
 // Address: 0x000118B0
 // Status: matching
-void CActBase::drawTreeFreezeCam1() {
+void CActBase::drawLateTreeFreezeCam() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWTREE2)) {
+		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWEARLY)) {
 			PushMatrix();
 			lpAct->DrawListFreezeCam(0);
 			PopMatrix();
@@ -687,16 +687,16 @@ void CActBase::drawTreeFreezeCam1() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeFreezeCam1();
+			lpAct->m_lpChild->drawLateTreeFreezeCam();
 		}
 	}
 }
 
 // Address: 0x000118F0
 // Status: matching
-void CActBase::drawTreeFreezeCam2() {
+void CActBase::drawEarlyTreeFreezeCam() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (lpAct->m_ActFlag & eACTFLAG_DRAWTREE2) {
+		if (lpAct->m_ActFlag & eACTFLAG_DRAWEARLY) {
 			PushMatrix();
 			lpAct->DrawListFreezeCam(0);
 			PopMatrix();
@@ -704,7 +704,7 @@ void CActBase::drawTreeFreezeCam2() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeFreezeCam2();
+			lpAct->m_lpChild->drawEarlyTreeFreezeCam();
 		}
 	}
 }
@@ -805,7 +805,7 @@ void CActBase::drawManyUncoveredPause(
 				PushMatrix();
 				if ((lpAct->m_ActFlag & flagFilterAny2) != 0) {
 					PushMatrix();
-					SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+					TranslateCoord(lpAct->m_vPortalOffset);
 					lpAct->DrawListUncoveredPause(drawArg2);
 					PopMatrix();
 				}
@@ -823,7 +823,7 @@ void CActBase::drawManyUncoveredPause(
 				if ((flagFilterNone & lpAct->m_ActFlag) == 0) {
 					if ((flagFilterAny2 & lpAct->m_ActFlag) != 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(lpAct->m_vPortalOffset);
+						TranslateCoord(lpAct->m_vPortalOffset);
 						lpAct->DrawListUncoveredPause(drawArg1);
 						PopMatrix();
 					}
@@ -837,9 +837,9 @@ void CActBase::drawManyUncoveredPause(
 
 // Address: 0x00011AE0
 // Status: matching
-void CActBase::drawTreeUncoveredPause1() {
+void CActBase::drawLateTreeUncoveredPause() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWTREE2)) {
+		if (!(lpAct->m_ActFlag & eACTFLAG_DRAWEARLY)) {
 			PushMatrix();
 			lpAct->DrawListUncoveredPause(0);
 			PopMatrix();
@@ -847,16 +847,16 @@ void CActBase::drawTreeUncoveredPause1() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeUncoveredPause1();
+			lpAct->m_lpChild->drawLateTreeUncoveredPause();
 		}
 	}
 }
 
 // Address: 0x00011B20
 // Status: matching
-void CActBase::drawTreeUncoveredPause2() {
+void CActBase::drawEarlyTreeUncoveredPause() {
 	for (CActBase* lpAct = this; lpAct != NULL; lpAct = lpAct->m_lpSiblingNext) {
-		if (lpAct->m_ActFlag & eACTFLAG_DRAWTREE2) {
+		if (lpAct->m_ActFlag & eACTFLAG_DRAWEARLY) {
 			PushMatrix();
 			lpAct->DrawListUncoveredPause(0);
 			PopMatrix();
@@ -864,7 +864,7 @@ void CActBase::drawTreeUncoveredPause2() {
 
 		// recurse down the tree
 		if (lpAct->m_lpChild) {
-			lpAct->m_lpChild->drawTreeUncoveredPause2();
+			lpAct->m_lpChild->drawEarlyTreeUncoveredPause();
 		}
 	}
 }
@@ -903,7 +903,7 @@ void CActBase::insertActionTree(CActBase * lpParent) {
 	if (g_lpActMan->m_lpActExecRoot) {
 		CActBase* lpActSequence = g_lpActMan->GetAction(eACTID_ACTSEQUENCE);
 		if (lpActSequence->m_lpChild) {
-			insertActionTreeSub(lpActSequence->m_lpChild, lpActSequence);
+			appendSibling(lpActSequence->m_lpChild, lpActSequence);
 			g_lpActMan->InsertDrawList(this);
 			return;
 		}
@@ -922,7 +922,7 @@ void CActBase::insertActionTree(CActBase * lpParent) {
 
 // Address: 0x00011B60
 // Status: matching
-void CActBase::insertActionTreeSub(CActBase * lpSibling, CActBase * lpParent) {
+void CActBase::appendSibling(CActBase * lpSibling, CActBase * lpParent) {
 	while (lpSibling->m_lpSiblingNext) {
 		lpSibling = lpSibling->m_lpSiblingNext;
 	}

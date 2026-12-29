@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CQuadBuffer.hpp
-A buffer of quad vertices kept in memory (CDrawBuffer) that CDrawFactory's slot 0x14 makes; the game's
+A buffer of quad vertices kept in memory (DrawObjects) that CDrawFactory's slot 0x14 makes; the game's
 flares and effects fill and draw it. */
 
 #ifndef CQUADBUFFER_HPP

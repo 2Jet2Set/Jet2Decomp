@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/CGraffitiMenu.hpp
 The graffiti menu (the action eACTID_GRAFFITIMENU, 0x4180 bytes): the board of tags, the editor of a custom tag
-made of 15 parts with its tools, the keyboard of its name, and the scene with its camera. The constructor and the
+made of 15 parts with its tools, the keyboard of its letters, and the scene with its camera. The constructor and the
 virtual functions are in the object 0x00126AC0, the members in the objects 0x00120420, 0x00122240, 0x0012B530,
 0x0012C9D0, 0x001302B0 and 0x00132D60. */
 
@@ -10,12 +10,12 @@ virtual functions are in the object 0x00126AC0, the members in the objects 0x001
 #include "../Event/Action.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
-struct Progress;
+struct CModel;
 struct CameraBlock;
 struct CameraAnim;
 
 // A grain of the spray (0x1C bytes, 16 at 0xBE0); the first byte is set while it is alive. ResetEditing
-// clears them and TickSlots counts down their delays.
+// clears them and StepGrains counts down their delays.
 struct GraffitiGrain {
 	BYTE  active;      // 0x00
 	BYTE  red;         // 0x01
@@ -33,16 +33,16 @@ struct GraffitiGrain {
 };
 
 struct CGraffitiMenu : CActBase {
-	eACTID                childId;                  // 0x44, the action of the open page: 0x1DE3 (the graffiti editor), 0x1DE4 or 0x1DE5; -1 at first
+	eACTID                childId;                  // 0x44, the action of the open page: 0x1DE3 (the graffiti to use), 0x1DE4 (a new one) or 0x1DE5 (the saved ones); -1 at first
 	UINT                  counter;                  // 0x48, frames in the state
 	DWORD                 framesSinceDraw;          // 0x4C, frames since the editor last painted (the stamp waits for 5, a line for 1)
-	UINT                  pressure;                 // 0x50, the pressure of the pen
+	UINT                  pressure;                 // 0x50, the pressure of the brush
 	float                 lineX;                    // 0x54, where the line being drawn is
 	float                 lineY;                    // 0x58
-	GraffitiVertex    quadA[4];                 // 0x5C
+	GraffitiVertex    canvasVertices[4];        // 0x5C
 	BYTE                  pad_0xBC[0xEC - 0xBC];
-	GraffitiVertex    quad[4];                  // 0xEC, the vertices of the quad DrawMenuQuad draws
-	GraffitiVertex    quadB[4];                 // 0x14C
+	GraffitiVertex    canvasBackgroundVertices[4]; // 0xEC, the vertices DrawCanvasBackground draws
+	GraffitiVertex    brushCursorVertices[4];   // 0x14C
 	DWORD                 saveDevice;               // 0x1AC
 	DWORD                 saveCount;                // 0x1B0
 	char                  driveLetter;              // 0x1B4
@@ -53,10 +53,10 @@ struct CGraffitiMenu : CActBase {
 	int                   mode;                     // 0x1C8, 2 to 4: the page of the menu that is shown (3 while the parts are edited)
 	int                   screen;                // 0x1CC, the screen of the menu: only 9 lets selectedPart go down to -2
 	int                   zoomAnimation;                // 0x1D0, 0 at rest, 1 zooming in and 2 zooming out (rangeSize moves 16 a frame)
-	int                   phase;                // 0x1D4, the step of the page of the tag selection: 1 waiting, 4 the title, 5 its fade, 0 the pages, 2 leaving, 6 the out-of-space box
+	int                   phase;                // 0x1D4, the step of the page where a graffiti is made: 1 waiting, 4 the title, 5 its fade, 0 the pages, 2 leaving, 6 the out-of-space box
 	float                 tagFade;                // 0x1D8
-	UINT                  variant;                  // 0x1DC, the variant of the tables of fresh parts (the tag size)
-	UINT                  padState;                 // 0x1E0, 0, 1 or 2 when a controller went missing (WatchControllers)
+	UINT                  tagSize;                  // 0x1DC, 0 to 4, SS to XL
+	UINT                  padState;                 // 0x1E0, 0, or 1 while the active controller is missing (WatchControllers)
 	UINT                  driveSlot;                // 0x1E4
 	int                   slotScanned[9];             // 0x1E8
 	int                   keyboardPhase;                // 0x20C, the keyboard: 0 fading in, 1 in use, 2 fading out
@@ -77,12 +77,12 @@ struct CGraffitiMenu : CActBase {
 	DWORD                 cursorPulse2;             // 0x450
 	BYTE                  cursorPulse2Falling;// 0x454
 	BYTE                  pad_0x455[0x458 - 0x455];
-	float                 firstPointerX;                // 0x458
-	float                 firstPointerY;                // 0x45C
-	float                 firstPointerZ;                // 0x460
-	float                 secondPointerX;                // 0x464, where the list is drawn
-	float                 secondPointerY;                // 0x468
-	float                 secondPointerZ;                // 0x46C
+	float                 okIconX;                      // 0x458
+	float                 okIconY;                      // 0x45C
+	float                 okIconZ;                      // 0x460
+	float                 backIconX;                     // 0x464, where the icon of the Back hint is drawn
+	float                 backIconY;                     // 0x468
+	float                 backIconZ;                     // 0x46C
 	UINT                  cursorPulse;                // 0x470
 	BYTE                  cursorPulseFalling;                // 0x474
 	BYTE                  pad_0x475[0x478 - 0x475];
@@ -97,7 +97,7 @@ struct CGraffitiMenu : CActBase {
 	UINT                  textures1[80];            // 0x49C, texture keys of the entries 0x77 to 0xC6 (FileManager)
 	UINT                  textures2[80];            // 0x5DC, those of the entries 0x27 to 0x76
 	UINT                  textures3[14];            // 0x71C
-	UINT                  textures4[4];             // 0x754, those of the entries 0x1A, 0xD, 0x25 and 1
+	UINT                  backgroundTextures[4];    // 0x754, those of the entries 0x1A, 0xD, 0x25 and 1
 	UINT                  textures5[80];            // 0x764, those of the other entries
 	UINT                  canvasKey;                // 0x8A4, texture keys
 	UINT                  renderKey;                // 0x8A8
@@ -108,7 +108,7 @@ struct CGraffitiMenu : CActBase {
 	UINT                  pictureKey;                      // 0x908
 	WORD                  hasPicture;                // 0x90C
 	BYTE                  slotGood[280];            // 0x90E, 28 per page (column + row * 7): set when the tag in that slot is good
-	BYTE                  slotKind[280];            // 0xA26, indexed like slotGood
+	BYTE                  slotTagSize[280];         // 0xA26, the tag size of the save in that slot, indexed like slotGood
 	BYTE                  pad_0xB3E[0xB40 - 0xB3E];
 	int                   page;                     // 0xB40, the row of the board, 0 to 9
 	int                   tagType;                  // 0xB44, 0-4 the size of the tag, 5 a custom tag
@@ -123,7 +123,7 @@ struct CGraffitiMenu : CActBase {
 	UINT                  colourR;                  // 0xB68
 	UINT                  colourG;                  // 0xB6C
 	UINT                  colourB;                  // 0xB70
-	UINT                  sizeIndex;                // 0xB74, 0 to 2: the picture is drawn at 1, 1/2 or 1/4
+	UINT                  zoom;                     // 0xB74, 0 to 2: the picture is drawn at 1, 1/2 or 1/4
 	UINT                  strength;                 // 0xB78
 	UINT                  sprayDelay;               // 0xB7C
 	UINT                  still;                    // 0xB80
@@ -142,7 +142,7 @@ struct CGraffitiMenu : CActBase {
 	UINT                  holdRight;                // 0xBB4, 0x8000
 	DWORD                 inputEnabled;             // 0xBB8
 	DWORD                 hasPainted;               // 0xBBC
-	int                   tool;                     // 0xBC0
+	int                   brushSize;                // 0xBC0
 	int                   stamp;                    // 0xBC4
 	float                 scroll;                   // 0xBC8
 	int                   cursorMode;                // 0xBCC, 0 no brush cursor, 1 the brush (screen 0), 2 the eraser (screen 2), 3 the stamp (screen 1)
@@ -157,8 +157,8 @@ struct CGraffitiMenu : CActBase {
 	BYTE                  pad_0xDA0[0xDA4 - 0xDA0];
 	int                   selectedPart;                // 0xDA4, the selected part, or -1 or -2 (all parts of a kind)
 	GraffitiPart      parts[15];                // 0xDA8
-	GraffitiPen       pen;                      // 0x1078
-	GraffitiPen       layerPens[5];             // 0x1088
+	GraffitiView       view;                    // 0x1078
+	GraffitiView       layerViews[5];           // 0x1088
 	int                   selectionModel;               // 0x10D8, a model to show, or -1
 	DWORD                 unused_0x10DC;               // 0x10DC
 	float                 layerX;               // 0x10E0
@@ -177,30 +177,30 @@ struct CGraffitiMenu : CActBase {
 	int                   keyGlyph;               // 0x1114, a glyph, or -1
 	BYTE                  showKeyGlyph;               // 0x1118, set to draw the glyph keyGlyph over the selection once
 	BYTE                  unused_0x1119;               // 0x1119
-	WORD                  firstKindColour;               // 0x111A, the colour of the parts of the first kind (selectedPart -2)
-	WORD                  secondKindColour;               // 0x111C, the colour of the parts of the second kind (selectedPart -1)
+	WORD                  firstKindFont;                 // 0x111A, the font of the parts of the first kind (selectedPart -2)
+	WORD                  secondKindFont;                 // 0x111C, the font of the parts of the second kind (selectedPart -1)
 	WORD                  defaultTextureIndex;               // 0x111E
 	UINT                  repeatYUp;                // 0x1120
 	UINT                  repeatYDown;              // 0x1124
 	UINT                  repeatXLeft;              // 0x1128
 	UINT                  repeatXRight;             // 0x112C
-	int                   boxEntry;                 // 0x1130, the entry of a two-entry box (0 yes, 1 no)
-	int                   yesNoBoxEntry;               // 0x1134
+	int                   leaveBoxEntry;            // 0x1130, the entry of the box that asks to leave (0 yes, 1 no)
+	int                   eraseAllBoxEntry;            // 0x1134
 	int                   pageBoxEntry;               // 0x1138
-	DWORD                 thirdBoxEntry;            // 0x113C
+	DWORD                 unused_0x113C;            // 0x113C
 	UINT *                font1Keys[370];           // 0x1140, font1.bin: texture key lists of the glyphs
-	Progress *            font1Progress[370];       // 0x1708, font1.dat: the glyphs
-	Progress *            font1Progress2[370];      // 0x1CD0, the glyphs again, drawn over the selected part
+	CModel *            font1Models[370];           // 0x1708, font1.dat: the glyphs
+	CModel *            font1Models2[370];          // 0x1CD0, the glyphs again, drawn over the selected part
 	UINT *                modelKeys[128];           // 0x2298, model.bin: texture key lists of the models
-	Progress *            models[128];              // 0x2498, model.dat
+	CModel *            models[128];                // 0x2498, model.dat
 	Motion *  motionDat[5];             // 0x2698
 	UINT *                keyboardKeysA[70];        // 0x26AC, texture key lists of the keyboard models
 	UINT *                keyboardKeysB[70];        // 0x27C4, the same, highlighted
-	Progress *            keyboard[70];             // 0x28DC, the models of the keyboard
+	CModel *            keyboard[70];               // 0x28DC, the models of the keyboard
 	UINT *                wallKeys[12];             // 0x29F4, wall.bin
-	Progress *            wallProgress[12];         // 0x2A24
+	CModel *            wallModels[12];             // 0x2A24
 	UINT *                listKeys[137];            // 0x2A54, List.bin
-	Progress *            listProgress[137];        // 0x2C78
+	CModel *            listModels[137];            // 0x2C78
 	BYTE                  modelShown[128];          // 0x2E9C, set for the models drawn this frame
 	float                 frame[128];               // 0x2F1C, the frame of the motion of each model; 0 for none
 	BYTE                  motion[128];              // 0x311C, the motion of each model
@@ -236,28 +236,28 @@ struct CGraffitiMenu : CActBase {
 	// Defined in the objects 0x00120420 and 0x00122240
 	void CreateTextures();
 	void FreeTextures();
-	void CreateRowQuads();
-	void ReleaseRowQuads();
-	void SavePixels(int index);
+	void CreatePreviewQuads();
+	void ReleasePreviewQuads();
+	void SaveCanvas(int index);
 	void CapturePicture(int index);
-	void RestorePixels(int index);
+	void RestoreCanvas(int index);
 	void RenderPictureUnlit(int index);
-	void DrawRowQuadWithMenuAlpha(int index);
-	void DrawRowQuadWithAlpha(int index, float alpha);
+	void DrawPreviewQuadWithMenuAlpha(int index);
+	void DrawPreviewQuadWithAlpha(int index, float alpha);
 	void ResetLayer();
-	void StepPartColour();
+	void StepPartFont();
 	void InputTurn();
 	void ClearPart();
-	void StepPenSize();
+	void StepPerspective();
 	void InputScale();
 	void InputMove();
-	void StepPartValue();
+	void StepPartDesign();
 	void SelectPart();
 	void DrawGlyphs();
 	void DrawLayer();
-	void DrawKeyboard();
+	void ShowKeyboard();
 	int  InputKeyboard();
-	void DrawPointer(BOOL secondPointer);
+	void DrawHintIcon(BOOL back);
 
 	// Defined in the objects 0x0012B530, 0x0012C9D0 and 0x001302B0
 	void CreateColourPicker();
@@ -266,23 +266,23 @@ struct CGraffitiMenu : CActBase {
 	void InputColourPicker();
 	void DrawColourPickerCursor();
 	void DrawColourPicker();
-	int  InputYesNo();
+	int  InputSaveBox();
 	int  InputYesNoBare();
-	void MakeSaveName(DWORD page, int index);
+	void MakeSaveName(DWORD fromHardDisk, int index);
 	void AllocSaveBlocks();
 	void FreeSaveBlocks();
-	int  WriteTagSave(char drive, unsigned short * saveGameName, UINT tagSize, DWORD page, DWORD slot);
-	int  ReadVariantTagSave(char drive, DWORD page, int slot);
-	int  ReadTagSave(char drive, DWORD page, int slot);
-	int  CheckTagSave(char drive, DWORD page, int slot);
+	int  WriteTagSave(char drive, unsigned short * saveGameName, UINT tagSize, DWORD fromHardDisk, DWORD slot);
+	int  ReadTagSaveOfSize(char drive, DWORD fromHardDisk, int slot);
+	int  ReadTagSave(char drive, DWORD fromHardDisk, int slot);
+	int  CheckTagSave(char drive, DWORD fromHardDisk, int slot);
 	BOOL ReadFreeSpace(int slot);
 	BOOL HasRoomFor(int tagSize, int replacedSize);
 	BOOL CheckHardDiskSpace(int tagSize);
 	int  CompressPicture(UINT size);
-	int  SaveTag(DWORD page, DWORD slot);
-	int  LoadTag(DWORD page, DWORD slot);
-	int  LoadTagPicture(int page, int cell);
-	int  LoadCustomTag(BOOL custom, DWORD tag);
+	int  SaveTag(DWORD fromHardDisk, DWORD slot);
+	int  LoadTag(DWORD fromHardDisk, DWORD slot);
+	int  LoadTagPicture(int fromHardDisk, int cell);
+	int  LoadCustomTag(BOOL fromHardDisk, DWORD tag);
 	int  ScanHardDisk(int slot);
 	int  StartScan(UINT slot);
 	void UnpackStamp();
@@ -290,28 +290,28 @@ struct CGraffitiMenu : CActBase {
 	void CreateEditor();
 	void ClearEditor();
 	void FreeEditor();
-	void PreviousTool();
+	void StepBrushSize();
 	void MoveBrush();
 	void StartGrain();
 	void PaintGrain(int index);
 	void PaintBrush();
-	void ClearPictures();
+	void EraseAll();
 	void DrawBrushCursor();
 	void DrawEditorPicture();
-	void DrawMenuQuad();
-	void DrawSizeQuad(int index);
-	void CreateSizeQuads();
-	void ReleaseSizeQuads();
-	void TickSlots();
+	void DrawCanvasBackground();
+	void DrawPictureBackground(int index);
+	void CreatePictureBackgroundQuads();
+	void ReleasePictureBackgroundQuads();
+	void StepGrains();
 	void PaintLine();
 	void PaintSpacedLine();
 	void StepEditor();
 	int  InputTagSizePage();
 	void ResetBoardCursor();
 	int  InputBoardCell();
-	int  InputYesNoBox();
-	void HidePageModels();
-	void DrawPageModels();
+	int  InputEraseAllBox();
+	void HideYesNoModels();
+	void DrawYesNoModels();
 	void DrawCellNumber();
 	void DrawCellDigits();
 	void DrawNumber(UINT number, float x, float y);
@@ -322,14 +322,14 @@ struct CGraffitiMenu : CActBase {
 	void MessageSpanish(UINT message);
 	void MessageItalian(UINT message);
 	void ShowSaveMessage(int message);
-	int  InputYesNoBox2(int unused);
+	int  InputLeaveBox(int unused);
 	void showReconnectControllerMessage();   // 0x00134490
 
 	// More members of the objects 0x00120420, 0x00122240 and 0x00126AC0
 	void Nop0Arg();   // the shared empty body
 	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8); the body is CCharacterGrid's, folded with it
-	void DrawListEntries(int index);
-	void DrawRowQuad(int index, D3DCOLOR colour);
+	void DrawSavedLayer(int index);
+	void DrawPreviewQuad(int index, D3DCOLOR colour);
 	void CopyFilePicture(int layer);
 	void CopyPixelsToSecondHalf(int backupIndex);
 	void CopyPixelsFromSecondHalf(int backupIndex);
@@ -341,9 +341,9 @@ struct CGraffitiMenu : CActBase {
 	void SaveLayer(int layer);
 	void RestoreLayer(int layer);
 	int  GlyphModel();
-	void DrawPart(struct GraffitiPart * part, struct GraffitiPen * pen);
+	void DrawPart(struct GraffitiPart * part, struct GraffitiView * view);
 	void SetGlyph(int part, int id);
-	void SetStyle(int style);
+	void SetVoicingMark(int voicingMark);
 	void ResetEditing();
 	void ReadStick();
 	int  GetStickX();

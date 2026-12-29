@@ -8,7 +8,7 @@ points and bounces off the stage, derived from CPointWalker.
 #include "CBenz.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-void PoseTreeAdded(struct ProgressMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
+void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
 // The mark of the tag (an absolute pointer to it is in the tag) and the tag
 // of the object
 // Address: 0x00216F18
@@ -104,7 +104,7 @@ void CBenz::UpdateAnimations() {
 		return;
 	}
 	float step = this->owner->speed * 0.16f;
-	addModOrClamp(this->animations[0], &this->walkFrame, step, FALSE);
+	AdvanceMotionFrame(this->animations[0], &this->walkFrame, step, FALSE);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[0], this->walkFrame);
 	if (this->state == 4) {
 		float change = this->owner->speed - this->lastSpeed;

@@ -27,7 +27,7 @@ struct HayashiAttackParams {
 	float radius;   // 0x08
 	int   shots;
 	int   windupFrames;
-	int   pathCount;   // 0x14, the nodes of the path the chain walks
+	int   attackCount;   // 0x14, the attacks of a turn of the chain
 	int   shotWaitFrames;
 	int   unused_0x1C;
 	int   unused_0x20;
@@ -57,7 +57,7 @@ struct CSquadAttack : CAttackMachine {
 	void Start();
 	void WaitForChase();
 	void SendNextMember();
-	void PassTurn();
+	void RecallMembers();
 	void WaitForReturn();
 	void PredictPlayerPosition(D3DVECTOR * out);
 };

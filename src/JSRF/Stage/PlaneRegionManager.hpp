@@ -71,7 +71,7 @@ struct CSysPlaneRegionManager {
 	PlaneRegionMember * AddMember();
 	void RemoveMember(void * memberToRemove);
 	void SetMemberSegment(void * member, D3DVECTOR * previous, D3DVECTOR * position);
-	void calledDuringExec0Default();
+	void TestMembers();
 };
 extern CSysPlaneRegionManager g_PlaneRegionManager;
 

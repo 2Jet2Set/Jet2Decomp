@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CQuadBatch.hpp
-A batch of textured quads (CDrawBuffer) that CDrawFactory::CreateQuadBatch makes; the game draws its preview
+A batch of textured quads (DrawObjects) that CDrawFactory::CreateQuadBatch makes; the game draws its preview
 models with the one in g_quadBatch. */
 
 #ifndef CQUADBATCH_HPP
@@ -21,7 +21,7 @@ struct CQuadBatch {
 	virtual HRESULT __stdcall WriteQuad(const void * source, UINT mode);          // 0x0015A880
 	virtual HRESULT __stdcall AppendQuads(const void * source, UINT count, UINT mode);   // 0x0015A560
 	virtual void __stdcall ClearVertices();                                            // 0x00157C50
-	virtual void __stdcall SetScale(float scale, float depthStep);                  // 0x00157BF0
+	virtual void __stdcall SetDepth(float depth, float depthStep);                  // 0x00157BF0
 	virtual void __stdcall DrawQuad(const void * source, UINT mode);          // 0x0015A960
 	virtual void __stdcall DrawQuads(int quads);                                  // 0x0015A660
 

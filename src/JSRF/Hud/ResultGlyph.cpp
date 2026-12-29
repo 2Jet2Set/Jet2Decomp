@@ -82,7 +82,7 @@ void CResultCounters::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->setTextureByIndex(1,-1);
 		}
 		if (this->state >= 2) {
-			this->quad->SetScale(1.4f,0.0f);
+			this->quad->SetDepth(1.4f,0.0f);
 			for (int i=0;i<this->count;i++) {
 				if (this->quad->BeginBatch() >= 0) {
 					g_pMGameGLInterface->setViewport(&g_resultViewports[i]);

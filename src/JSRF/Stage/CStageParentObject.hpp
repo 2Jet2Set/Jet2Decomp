@@ -9,8 +9,8 @@ Exec0Default, Exec1Default, DrawListDefault and the scalar deleting destructor.
 #ifndef CSTAGEPARENTOBJECT_HPP
 #define CSTAGEPARENTOBJECT_HPP
 
-#include "../Effect/CClothStageObject.hpp" // GetRotationCoord, Progress, StageObjectPlacement
-#include "../Effect/CSparks.hpp" // CSparks, StageObjectSpawn, MakeStageObjects, g_stageObjectRng
+#include "CClothStageObject.hpp" // GetRotationCoord, CModel, StageObjectPlacement
+#include "CTumblingStageObjects.hpp" // CTumblingStageObjects, StageObjectSpawn, MakeStageObjects, g_stageObjectRng
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../Actor/CBouncingStageObjects.hpp" // CBouncingStageObjects, the kind 7 action
 #include "../../MUSASHI/MMatrix.hpp"
@@ -48,12 +48,12 @@ struct CStageParentObject : CActBase {
 	StageObjectPlacement placement;    // 0x50
 	ParentRecord      data;         // 0x78
 	int                   regionHandle;
-	float                 regionValue;
+	float                 lightValue;
 	int                   drawn;      // set when drawn
 	int                   visible;      // set when visible
 	UINT                  fileIndex;    // 0xC8
 	int                   soundHandle;
-	Progress *   model;        // 0xD0
+	CModel *   model;          // 0xD0
 	D3DVECTOR             position;     // 0xD4
 	int                   angles[3];    // 0xE0
 	float                 scale[3];     // 0xEC

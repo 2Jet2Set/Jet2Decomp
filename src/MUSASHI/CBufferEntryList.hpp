@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CBufferEntryList.hpp
-The drawing lists CDrawFactory::CreateEntryList makes (CDrawBuffer): the game's models draw their meshes through one. */
+The drawing lists CDrawFactory::CreateEntryList makes (DrawObjects): the game's models draw their meshes through one. */
 
 #ifndef CBUFFERENTRYLIST_HPP
 #define CBUFFERENTRYLIST_HPP
@@ -16,7 +16,7 @@ struct BufferEntry {
 	BYTE * data;                                     // 0x04, the VirtualAlloc block
 	UINT format;                                     // 0x08, the vertex layout flags of the memory block
 	UINT vertexSize;                                 // 0x0C, the bytes of one vertex in the memory block
-	DWORD flags;                                     // 0x10, bit 0: indexed
+	DWORD flags;                                     // 0x10, bit 0: a triangle strip, else a list
 	DWORD bufferFlags;                               // 0x14, passed on when the vertex buffer is made
 	BYTE pad_0x18[0x08];                             // 0x18
 };
@@ -30,13 +30,13 @@ struct CBufferEntryList {
 	virtual ULONG __stdcall AddRef();                                                 // 0x0014E1F0 (shared body)
 	virtual ULONG __stdcall Release();                                                // 0x00159D40
 	virtual BufferEntry * __stdcall MakeEntryFromMesh(DWORD layout, const MeshDescription * mesh, DWORD flags);   // 0x0015E8D0
-	virtual BufferEntry * __stdcall MakeColouredEntry(DWORD color, float weight, const MeshDescription * mesh, DWORD flags);   // 0x0015D9E0
+	virtual BufferEntry * __stdcall MakeOutlineEntry(DWORD color, float width, const MeshDescription * mesh, DWORD flags);    // 0x0015D9E0
 	virtual void __stdcall FreeEntry(BufferEntry * entry);                          // 0x001583F0 (shared body)
-	virtual HRESULT __stdcall LockVertices(BufferEntry * entry, BYTE * * outData, UINT * outStride3, UINT * outStride1);   // 0x00159510
+	virtual HRESULT __stdcall LockVertices(BufferEntry * entry, BYTE * * outData, UINT * outVertexCount, UINT * outFormat); // 0x00159510
 	virtual void __stdcall UnlockVertices(BufferEntry * entry);                     // 0x00159570
-	virtual HRESULT __stdcall LockIndices(BufferEntry * entry, WORD * * outIndices, UINT * outStride4);   // 0x00159580
+	virtual HRESULT __stdcall LockIndices(BufferEntry * entry, WORD * * outIndices, UINT * outIndexCount); // 0x00159580
 	virtual void __stdcall UnlockIndices(BufferEntry * entry);                     // 0x001595D0
-	virtual HRESULT __stdcall MakeEntryWritable(BufferEntry * entry, BYTE * * outData, UINT * outStride3, UINT * outCount);   // 0x00159C90
+	virtual HRESULT __stdcall MakeEntryWritable(BufferEntry * entry, BYTE * * outData, UINT * outVertexCount, UINT * outFormat); // 0x00159C90
 	virtual void __stdcall MakeEntryReadOnly(BufferEntry * entry);                  // 0x00159D00
 	virtual HRESULT __stdcall SetTextureTransformKind(UINT stage, UINT kind);                    // 0x00159700
 	virtual HRESULT __stdcall ResetTextureTransform(UINT stage);                               // 0x00159860

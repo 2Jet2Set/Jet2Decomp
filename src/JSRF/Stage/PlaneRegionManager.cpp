@@ -76,7 +76,7 @@ void CSysPlaneRegionManager::SetMemberSegment(void * member, D3DVECTOR * previou
 // the front of one of its planes. Original defect: the count of hits already
 // in the buffer (used) is zero throughout, so every region's hits start at
 // the start of the buffer.
-void CSysPlaneRegionManager::calledDuringExec0Default() {
+void CSysPlaneRegionManager::TestMembers() {
 	this->used = 0;
 	for (PlaneRegion * region = this->regions; region != NULL; region = region->next) {
 		region->hits = this->buffer + this->used;

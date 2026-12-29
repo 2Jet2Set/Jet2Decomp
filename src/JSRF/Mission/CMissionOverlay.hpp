@@ -4,10 +4,10 @@
 
 #include "../Event/Action.hpp"
 
-enum eOVERLAY2 {
-	eOVERLAY2_COUNTDOWN       = 0,
-	eOVERLAY2_CHARACTERSELECT = 1,
-	eOVERLAY2_ROBOYMENU       = 2
+enum eOVERLAY {
+	eOVERLAY_COUNTDOWN       = 0,
+	eOVERLAY_CHARACTERSELECT = 1,
+	eOVERLAY_ROBOYMENU       = 2
 };
 
 // One of the pads the players have to confirm with (8 of them, 0x10 bytes)
@@ -18,8 +18,8 @@ struct PadSlot {
 	DWORD  unused_0x0C;
 };
 
-// A point that the draw adds (0x10 bytes)
-struct OverlayPoint {
+// An object of the pause map (0x10 bytes)
+struct OverlayMapObject {
 	UINT      kind;
 	D3DVECTOR position;
 };
@@ -31,13 +31,13 @@ struct CMissionOverlay : CDrawBase {
 	UINT           count;           // 0xA0, entries of slots in use
 	PadSlot   slots[8];        // 0xA4
 	eACTID         children[5];     // 0x124, the ids of the objects it made (kinds 0x80000000, 0x40000000, ?, 2, the messages)
-	UINT           flags;           // 0x138, the kinds that are on (SetKinds)
+	UINT           flags;           // 0x138, the kinds that are on (SetObjectFlags)
 	DWORD          unused_0x13C;
 	DWORD          unused_0x140;
 	UINT           choiceFlags;       // bit 31 set by SetChoicesOpen while the screen with the five choices is open
-	DWORD          pauseWindowClosed;       // read by IsPauseWindowClosed
-	OverlayPoint  points[192];     // 0x14C, added by AddPoint
-	UINT           pointCount;      // 0xD4C
+	DWORD          missionStartWindowClosed; // read by IsMissionStartWindowClosed
+	OverlayMapObject  mapObjects[192]; // 0x14C, added by AddMapObject
+	UINT           mapObjectCnt;    // 0xD4C
 
 	CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x000FF230
 	virtual ~CMissionOverlay();                                              // 0x000FEC60, scalar deleting destructor 0x000FF370
@@ -51,16 +51,16 @@ struct CMissionOverlay : CDrawBase {
 	void DrawListFreezeCam     (unsigned pass) { DrawListDefault(pass); }
 	void DrawListUncoveredPause(unsigned pass);
 
-	void ShowOverlay2(eOVERLAY2 Type, UINT unused1, UINT unused2, int unused3);
-	void ReleaseActor(int keep);
+	void ShowOverlay(eOVERLAY Type, UINT unused1, UINT unused2, int unused3);
+	void CloseClearScreen(int keep);
 	void SetPadAction(eACTID action, int pad);
 	void ConfirmPad(eACTID actId, int pad);
 	void SetChoicesOpen(int open);
-	void AddPoint(UINT kind, D3DVECTOR * position);
-	void SetPlayerGlobals();
+	void AddMapObject(UINT kind, D3DVECTOR * position);
+	void SetVersusGlobals();
 	void SetObjects(int kinds, DWORD unused, int make);
 	void ClearObjectsIfReady();
-	void SetKinds(UINT kinds, int on);
+	void SetObjectFlags(UINT kinds, int on);
 };
 
 #endif

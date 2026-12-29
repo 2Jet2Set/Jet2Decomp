@@ -22,7 +22,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 	TextGlyph glyph;
 	char text[3];
 	if (this->state < 2) return;
-	camera->SetViewportRect(&g_totalViewports[camera->GetPlayerCursor()]);
+	camera->SetViewportRect(&g_totalViewports[camera->GetViewportIndex()]);
 	switch (phase) {
 	case 0:
 	case 8: {
@@ -43,7 +43,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					text[1] = (char)code;
 					FillTextGlyph(text, &glyph);
 					this->vertices[0].x = this->xOffset + g_totalDigitX[n];
-					this->vertices[0].y = g_totalDigitY[camera->GetPlayerCursor()];
+					this->vertices[0].y = g_totalDigitY[camera->GetViewportIndex()];
 					this->vertices[1].x = glyph.width + this->vertices[0].x;
 					this->vertices[1].y = this->vertices[0].y;
 					this->vertices[2].x = this->vertices[0].x;
@@ -66,7 +66,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 					text[1] = (char)code;
 					FillTextGlyph(text, &glyph);
 					this->vertices[0].x = this->xOffset + g_totalDigitX[n];
-					this->vertices[0].y = g_totalDigitY[camera->GetPlayerCursor()] - this->slide;
+					this->vertices[0].y = g_totalDigitY[camera->GetViewportIndex()] - this->slide;
 					this->vertices[1].x = glyph.width + this->vertices[0].x;
 					this->vertices[1].y = this->vertices[0].y;
 					this->vertices[2].x = this->vertices[0].x;
@@ -90,7 +90,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 						text[1] = (char)code;
 						FillTextGlyph(text, &glyph);
 						this->vertices[0].x = this->xOffset + g_totalDigitX[n];
-						this->vertices[0].y = (glyph.height + g_totalDigitY[camera->GetPlayerCursor()]) - this->slide;
+						this->vertices[0].y = (glyph.height + g_totalDigitY[camera->GetViewportIndex()]) - this->slide;
 						this->vertices[1].x = glyph.width + this->vertices[0].x;
 						this->vertices[1].y = this->vertices[0].y;
 						this->vertices[2].x = this->vertices[0].x;
@@ -110,7 +110,7 @@ void CTotalCounter::DrawListDefault(unsigned phase) {
 				}
 			}
 			this->saved = this->quad->EndBatch();
-			this->quad->SetScale(1.4f,0.0f);
+			this->quad->SetDepth(1.4f,0.0f);
 			this->quad->DrawQuads(this->saved);
 		}
 		drawText(this->xOffset+40.0f,203.0f,1.1f,0xFFFFFFFF,1.0f,1.0f,"TOTAL");

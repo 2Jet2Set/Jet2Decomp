@@ -19,21 +19,21 @@ struct CEffectManager : CActBase {
 	virtual void Exec0Event();                         // inline, folded into 0x000AECC0
 	virtual void Exec0FreezeCam();                     // the same body
 
-	int  CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * normal);
-	int  CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * normal);
+	int  CreateEffect(int kind, D3DVECTOR * position, D3DVECTOR * direction);
+	int  CreateEffectOn(eACTID id, int kind, D3DVECTOR * position, D3DVECTOR * direction);
 	int  CreateEffectTurned(eACTID id, int kind, D3DVECTOR * position, int * angles);
+	void SetPosition(int handle, D3DVECTOR * position);
 	void SetDirection(int handle, D3DVECTOR * direction);
-	void SetNormal(int handle, D3DVECTOR * direction);
 	void StopEmission(int handle);
 	void DeleteEffect(int handle);
 	void DeleteGroup(int group);
 	void DeleteChildren();
-	void RestartEffect(int handle, int stopped);
+	void SetEmissionStopped(int handle, int stopped);
 	int  IsOver(int handle);
 	void SetBlend(int handle, float factor);
 	int  SystemSize(ParticleParams * settings);
-	int  MakeQuadSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * normal);
-	int  MakeQuadSystemKind84(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * normal);
+	int  MakeSystem(int kind, CActBase * parent, ParticleParams * settings, ParticleParams * endSettings, D3DVECTOR * position, D3DVECTOR * direction);
+	int  MakeEventSystem(ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction);
 };
 
 #endif

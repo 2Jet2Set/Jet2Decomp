@@ -21,7 +21,7 @@ void GetRotationCoord(int * out, int ignored) {
 
 	if (abs_0 + abs_1 >= 0.0007669704f) {
 		out[0] = ATan(m[6], m[10]);
-		out[1] = ACos(-FSat(m[2], -1.0f, 1.0f));
+		out[1] = ASin(-FSat(m[2], -1.0f, 1.0f));
 		out[2] = ATan(m[1], m[0]);
 	}
 

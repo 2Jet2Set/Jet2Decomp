@@ -1,5 +1,5 @@
 /* A page of the full garage menu CRoboyMenuFull (page 1, vtable 0x001D9090, 0x90 bytes, CSystemPage): a
-title, two sprites and a background. CStageListPage has the same lighting helper DrawSpriteLit. */
+title, two sprites and a background. CTestRunPage has the same lighting helper DrawSpriteLit. */
 #ifndef SYSTEMPAGE_HPP
 #define SYSTEMPAGE_HPP
 
@@ -10,11 +10,11 @@ struct CSystemPage : CActBase {
 	DWORD            unused_0x44;
 	int              selected;      // the menu's page 1 selection, PageSelection(1)
 	int              previous;      // same, the one that is shown
-	Progress * pageTitle;     // 0x50
-	Progress * sprites[2];    // 0x54
+	CModel * pageTitle;       // 0x50
+	CModel * sprites[2];      // 0x54
 	BYTE             pad_0x5C[0x64 - 0x5C];
 	D3DVECTOR        position;      // 0x64
-	Progress * background;    // 0x70
+	CModel * background;      // 0x70
 	Motion * anim;          // 0x74
 	float            animFrame;     // 0x78
 	float            amount;        // 0x7C, how far the selected sprite is lit

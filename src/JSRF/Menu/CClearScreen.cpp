@@ -36,9 +36,9 @@ extern DWORD g_dwJetFlagScoresPerStage[6][7];
 
 // Address: 0x00072BA0
 // Status: matching
-// Reports the run once to the object with the id 0x1163 (two calls with this
+// Hands the pad to the CMissionOverlay once (SetPadAction and ConfirmPad with this
 // actor id and padId) and remembers it in statusFlags.
-void CClearScreen::ReportToMissionManager() {
+void CClearScreen::ConfirmPad() {
 	if (!(this->statusFlags & 0x20000000)) {
 		CMissionOverlay * child = (CMissionOverlay *)g_lpActMan->GetAction(eACTID_MISSIONOVERLAY);
 		if (child != NULL) {
@@ -93,7 +93,7 @@ UINT CClearScreen::NextState(UINT current) {
 		} else if (this->options & 0x20) {
 			kind = 5;
 		}
-		new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
 		state = 2;
 		break;
 	case 1:
@@ -113,16 +113,16 @@ UINT CClearScreen::NextState(UINT current) {
 		} else if (this->options & 0x20) {
 			kind = 5;
 		}
-		new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
+		new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, kind, &this->childReady, 0x14000000, extra);
 		state = 2;
 		break;
 	case 2:
 		if (this->options & 0x8000000) {
-			new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->stageIndex + 0xF, &this->childReady, 0x14000000, -1);
 			state = 3;
 		} else if (this->options & 0x2000000) {
 			this->childReady = 0;
-			new CEffectModel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->rank + 0x27, &this->childReady, 0x14000000, -1);
+			new CCaption(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, this->rank + 0x27, &this->childReady, 0x14000000, -1);
 			state = 4;
 		} else if (this->options & 0x1000000) {
 			this->revealFlags |= 0x10000000;
@@ -171,7 +171,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -201,7 +201,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -230,7 +230,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CClearSprites(this, this->childIds[0], (eACTFLAG)0x300, this->timeRank, 1);
+			new CRankRoulette(this, this->childIds[0], (eACTFLAG)0x300, this->timeRank, 1);
 			state = 0xB;
 		} else {
 			if (!(this->options & 0x8000)) {
@@ -238,7 +238,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -261,7 +261,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -281,7 +281,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -298,7 +298,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -312,7 +312,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -326,7 +326,7 @@ UINT CClearScreen::NextState(UINT current) {
 				}
 			}
 			this->childIds[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CClearSprites(this, this->childIds[0], (eACTFLAG)0x300, this->scoreRank, 1);
+			new CRankRoulette(this, this->childIds[0], (eACTFLAG)0x300, this->scoreRank, 1);
 			state = 0xC;
 		} else {
 			if (!(this->options & 0x8000)) {
@@ -334,7 +334,7 @@ UINT CClearScreen::NextState(UINT current) {
 				state = 0x10;
 			} else {
 				state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 			}
 		}
 		break;
@@ -345,7 +345,7 @@ UINT CClearScreen::NextState(UINT current) {
 			state = 0x10;
 		} else {
 			state = 0x11;
-			this->ReportToMissionManager();
+			this->ConfirmPad();
 		}
 		break;
 	case 16:
@@ -367,10 +367,10 @@ void CClearScreen::Close() {
 // Status: matching
 // For the clear types 4 and 5: nonzero when exactly one of the four players
 // has a positive count (clear type 4: PlayerFlagCount, 5: tags of the player) and
-// that player's value playerId equals the one stored for it. Type 5 first
+// that player's character is charId. Type 5 first
 // returns 0 when the first dword of the block from FillPauseSummary is greater
 // than the second.
-BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int playerId) {
+BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int charId) {
 	UINT counts[4];
 	int ids[4];
 	MissionStats info;
@@ -415,7 +415,7 @@ BOOL CClearScreen::IsOnlyPlayerCounted(int clearType, int playerId) {
 		return FALSE;
 	}
 	for (int n = 0; n < 4; n++) {
-		if (ids[n] >= 0 && (int)counts[n] > 0 && playerId == ids[n]) {
+		if (ids[n] >= 0 && (int)counts[n] > 0 && charId == ids[n]) {
 			return TRUE;
 		}
 	}
@@ -452,7 +452,7 @@ void CClearScreen::AddPlayerHighScore() {
 	case 9:
 	case 11:
 	case 12:
-		highScore.m_dwScore = this->score;
+		highScore.m_dwScore = this->finishTime;
 		break;
 	case 10:
 		highScore.m_dwScore = this->totalScore;
@@ -491,49 +491,49 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 	if (owner != NULL
 		&& (camera = g_lpActMan->GetAction(owner->cameraId)) != NULL
 		&& (player = (CPlayer *)camera->m_lpParent) != NULL) {
-		this->score = player->finishTime;
-		this->bonus6 = player->score;
-		this->bonus7 = player->stamina;
-		this->bonus8 = player->cans;
-		this->bonus9 = (player->heldItem == -1) ? 0 : 300;
+		this->finishTime = player->finishTime;
+		this->playerScore = player->score;
+		this->staminaBonus = player->stamina;
+		this->cansBonus = player->cans;
+		this->itemBonus = (player->heldItem == -1) ? 0 : 300;
 		this->controllerId = owner->controller;
 		this->padId = owner->pad;
 		this->rank = player->rank;
 		param = player->charID;
 	} else {
-		this->score = 0;
-		this->bonus6 = 0xA28;
-		this->bonus7 = 0x4D8;
-		this->bonus8 = 0x514;
-		this->bonus9 = 300;
+		this->finishTime = 0;
+		this->playerScore = 0xA28;
+		this->staminaBonus = 0x4D8;
+		this->cansBonus = 0x514;
+		this->itemBonus = 300;
 		this->controllerId = 0;
 		this->padId = -1;
 	}
-	this->scoreTimes10 = this->score * 10;
+	this->finishTimeTimes10 = this->finishTime * 10;
 	this->statusFlags = 0;
 	this->state = 0;
 	this->frameCount = 0;
-	this->totalScore = this->bonus6;
+	this->totalScore = this->playerScore;
 	this->scoreRank = 0;
 	this->timeRank = 0;
 	switch (this->clearType) {
 	case 9:
-		if (this->score <= g_dwJetGraffitiScoresPerStage[0][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
-		if (this->score <= g_dwJetGraffitiScoresPerStage[1][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[1][this->scoreIndex]) {
 			this->timeRank = 2;
 		}
-		if (this->score <= g_dwJetGraffitiScoresPerStage[2][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[2][this->scoreIndex]) {
 			this->timeRank = 3;
 		}
-		if (this->score <= g_dwJetGraffitiScoresPerStage[3][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[3][this->scoreIndex]) {
 			this->timeRank = 4;
 		}
-		if (this->score <= g_dwJetGraffitiScoresPerStage[4][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[4][this->scoreIndex]) {
 			this->timeRank = 5;
 		}
-		if (this->score <= g_dwJetGraffitiScoresPerStage[5][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetGraffitiScoresPerStage[5][this->scoreIndex]) {
 			this->timeRank = 6;
 		}
 		if (this->timeRank > 5) {
@@ -563,22 +563,22 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		this->AddPlayerHighScore();
 		break;
 	case 11:
-		if (this->score <= g_dwJetDashScoresPerStage[0][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
-		if (this->score <= g_dwJetDashScoresPerStage[1][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[1][this->scoreIndex]) {
 			this->timeRank = 2;
 		}
-		if (this->score <= g_dwJetDashScoresPerStage[2][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[2][this->scoreIndex]) {
 			this->timeRank = 3;
 		}
-		if (this->score <= g_dwJetDashScoresPerStage[3][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[3][this->scoreIndex]) {
 			this->timeRank = 4;
 		}
-		if (this->score <= g_dwJetDashScoresPerStage[4][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[4][this->scoreIndex]) {
 			this->timeRank = 5;
 		}
-		if (this->score <= g_dwJetDashScoresPerStage[5][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetDashScoresPerStage[5][this->scoreIndex]) {
 			this->timeRank = 6;
 		}
 		if (this->timeRank > 5) {
@@ -587,22 +587,22 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		this->AddPlayerHighScore();
 		break;
 	case 12:
-		if (this->score <= g_dwJetFlagScoresPerStage[0][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[0][this->scoreIndex]) {
 			this->timeRank = 1;
 		}
-		if (this->score <= g_dwJetFlagScoresPerStage[1][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[1][this->scoreIndex]) {
 			this->timeRank = 2;
 		}
-		if (this->score <= g_dwJetFlagScoresPerStage[2][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[2][this->scoreIndex]) {
 			this->timeRank = 3;
 		}
-		if (this->score <= g_dwJetFlagScoresPerStage[3][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[3][this->scoreIndex]) {
 			this->timeRank = 4;
 		}
-		if (this->score <= g_dwJetFlagScoresPerStage[4][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[4][this->scoreIndex]) {
 			this->timeRank = 5;
 		}
-		if (this->score <= g_dwJetFlagScoresPerStage[5][this->scoreIndex]) {
+		if (this->finishTime <= g_dwJetFlagScoresPerStage[5][this->scoreIndex]) {
 			this->timeRank = 6;
 		}
 		if (this->timeRank > 5) {
@@ -616,7 +616,7 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 			this->options = (this->options & 0xCBFEBF3F) | 0x20;
 		}
 	}
-	if (this->score == 0 && (this->originalOptions & 0x8000)) {
+	if (this->finishTime == 0 && (this->originalOptions & 0x8000)) {
 		this->options &= 0xFEFFFFFF;
 	}
 	if ((this->options & 0x40000000)
@@ -633,9 +633,9 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		if (this->options & 0x800) {
 			flag = 0x80000000;
 		}
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->score, 4, this->score / 100, this->ownerId, flag);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->finishTime, 4, this->finishTime / 100, this->ownerId, flag);
 	} else {
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->score, 6, this->score / 100, this->ownerId, 0);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)0x300, this->finishTime, 6, this->finishTime / 100, this->ownerId, 0);
 	}
 	SetClockHidden((CMissionClock *)(g_lpActMan->GetAction((eACTID)this->clockId)), TRUE);
 	SetMenuOpen(1);
@@ -685,7 +685,7 @@ CClearScreen::~CClearScreen() {
 
 // Address: 0x00073C20
 // Status: matching
-// Each case that ends in the check of IsSelectPressed has the check written out, 11 to 14 too: the merge after
+// Each case that ends in the check of IsAPressed has the check written out, 11 to 14 too: the merge after
 // allocation joins those four to case 7's copy and leaves 6, 8, 9 and 10 their own, as in the original. Case 16
 // sets state 0x12 under each of its two tests: the constant then takes ebx ahead of the zero and, with two stores,
 // goes back to immediates, which leaves the zero in ebp and ebx unused, as in the original.
@@ -743,44 +743,44 @@ void CClearScreen::Exec0Default() {
 			return;
 		case 7:
 			if (this->revealFlags & 0x100000) {
-				this->totalScore += this->bonus7;
+				this->totalScore += this->staminaBonus;
 				this->state = this->NextState(7);
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
 			break;
 		case 6:
 			if (this->revealFlags & 0x80000) {
-				this->totalScore += this->bonus6;
+				this->totalScore += this->playerScore;
 				this->state = this->NextState(6);
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
 			break;
 		case 9:
 			if (this->revealFlags & 0x40000) {
-				this->totalScore += this->bonus9;
+				this->totalScore += this->itemBonus;
 				this->state = this->NextState(9);
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
 			break;
 		case 8:
 			if (this->revealFlags & 0x20000) {
-				this->totalScore += this->bonus8;
+				this->totalScore += this->cansBonus;
 				this->state = this->NextState(8);
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
@@ -789,28 +789,28 @@ void CClearScreen::Exec0Default() {
 			if (this->revealFlags & 0x10000) {
 				this->state = this->NextState(10);
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
 			break;
 		case 11:
 		case 12: {
-			CClearSprites * a = (CClearSprites *)g_lpActMan->GetAction(this->childIds[0]);
+			CRankRoulette * a = (CRankRoulette *)g_lpActMan->GetAction(this->childIds[0]);
 			if (a != NULL) {
-				if (a->IsSpriteHeld()) {
+				if (a->IsRankShown()) {
 					if (!(this->options & 0x8000)) {
 						this->frameCount = 0;
 						this->state = 0x10;
 					} else {
 						this->state = 0x11;
-						this->ReportToMissionManager();
+						this->ConfirmPad();
 					}
 				}
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
@@ -826,12 +826,12 @@ void CClearScreen::Exec0Default() {
 						this->state = 0x10;
 					} else {
 						this->state = 0x11;
-						this->ReportToMissionManager();
+						this->ConfirmPad();
 					}
 				}
 			}
-			if (this->IsSelectPressed() == 1) {
-				this->UpdateChildren();
+			if (this->IsAPressed() == 1) {
+				this->FinishChildren();
 				this->state = 0xF;
 				return;
 			}
@@ -848,7 +848,7 @@ void CClearScreen::Exec0Default() {
 					return;
 				}
 				this->state = 0x11;
-				this->ReportToMissionManager();
+				this->ConfirmPad();
 				return;
 			}
 			if (!(this->options & 0x8000)) {
@@ -857,7 +857,7 @@ void CClearScreen::Exec0Default() {
 				return;
 			}
 			this->state = 0x11;
-			this->ReportToMissionManager();
+			this->ConfirmPad();
 			return;
 		case 16:
 			this->frameCount++;
@@ -865,7 +865,7 @@ void CClearScreen::Exec0Default() {
 				this->state = 0x12;
 				return;
 			}
-			if (!(this->options & 0x100) && this->IsSelectPressed() == 1 && owner != NULL) {
+			if (!(this->options & 0x100) && this->IsAPressed() == 1 && owner != NULL) {
 				this->state = 0x12;
 				return;
 			}

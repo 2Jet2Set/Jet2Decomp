@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/CMissionObject.hpp
 Declarations for the object at 0x000C5830 (see CMissionObject.cpp): the mission
-object CMissionObject (vtable 0x001CDFF0) and the node of its path
+object CMissionObject (vtable 0x001CDFF0) and its member
 (CMissionMember, vtable 0x001CE1B8). Moved here from MissionObjectManager.hpp,
 which includes this file.
 */
@@ -34,9 +34,7 @@ union MissionRegion {
 	D3DVECTOR segment[2];   // HasCrossedRegion, HasCrossedRegionOneWay: the line to cross
 };
 
-// A node of the path of a mission object (vtable 0x001CE1B8, 0x78 bytes).
-// Offsets are from the start of the node. Slot 0 links the node to its owner,
-// slot 1 unlinks it; derived node classes (0x001CE1C0, 0x001CE1C8, where it
+// A member of a mission object (vtable 0x001CE1B8, 0x78 bytes). Offsets are from the start of the member. Slot 0 links it to its owner, slot 1 unlinks it; derived classes (0x001CE1C0, 0x001CE1C8, where it
 // sits at offset 0x44 of the object) override the second.
 struct CMissionMember {
 	D3DVECTOR     position;        // 0x04
@@ -51,15 +49,15 @@ struct CMissionMember {
 	UINT          flags;           // 0x4C, 2, 0x40 and 0x80000000 are tested
 	DWORD         memberIndex;        // 0x50
 	int           point;           // 0x54, a point of CPointRegistry and CMissionGeometry, -1 for none
-	int           pointHeld;        // 0x58
+	int           releasePoint;     // 0x58
 	int           pickupSpawned;        // 0x5C
 	D3DVECTOR     origin;          // 0x60
 	CMissionObject * owner;  // 0x6C
 	CMissionMember * prev;      // 0x70
 	CMissionMember * next;      // 0x74
 
-	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index); // 0x000C6090, makes the node the first or the next of the path
-	virtual void RemoveFromOwner();                                                  // 0x000C60C0, takes the node out of the path
+	virtual void AddToOwner(CMissionMember * prev, CMissionObject * owner, DWORD index); // 0x000C6090, makes the member the first or the next of the list
+	virtual void RemoveFromOwner();                                                  // 0x000C60C0, takes the member out of the list
 };
 
 // The mission object (vtable 0x001CDFF0, 0xEC bytes); only the fields that the
@@ -73,9 +71,9 @@ struct CMissionObject : CActBase {
 	float     verticalSpeed;       // 0x60, the vertical speed (falls when negative)
 	int       startNode;       // 0x64, the node of the graph that the route starts in
 	DWORD     timer;       // 0x68, a frame counter of the states
-	int       pathCount;       // 0x6C, a count of path nodes
+	int       attacksLeft;       // 0x6C, the attacks that may still be ordered
 	float     playerDistance;       // 0x70, the distance to the player
-	D3DVECTOR offset;       // 0x74, the walker's offset from the object
+	D3DVECTOR movement;       // 0x74, the movement of the frame
 	D3DVECTOR home;       // 0x80, the place the object was made at
 	Angles    homeAngles;       // 0x8C, the heading the object was made with
 	int       memberCount;       // 0x98, a count taken from the record, at most 5 for the default kind
@@ -90,9 +88,9 @@ struct CMissionObject : CActBase {
 	RouteStep * routeBuffer;       // 0xC4, the same ring (freed by the destructor)
 	D3DVECTOR * formation;     // 0xC8, the places of the members (a table of vectors)
 	MissionRegion * region;       // 0xCC, the record's third word; the region for the tests
-	CMissionMember * first; // 0xD0, the first node of its path
+	CMissionMember * firstMember; // 0xD0, the first of its members
 	CMissionComponent * walker;        // 0xD4, the walk of the object (its state machine)
-	CAttackMachine * attack;                   // 0xD8, the state machine of the flock, which keeps the current node of the path
+	CAttackMachine * attack;                   // 0xD8, the state machine of the attack, which keeps the current member
 	DWORD     unused_0xDC;       // 0xDC
 	CMissionObject * chainPrev; // 0xE0, the object before this one in a chain
 	CMissionObject * chainNext; // 0xE4, the object after
@@ -110,11 +108,11 @@ struct CMissionObject : CActBase {
 	BOOL IsInRange(float distance);         // returns TRUE, folded into 0x00033800
 	BOOL StartRoute();
 	int  UpdateRoute();
-	void GiveBackCount(int count);
+	void CountDefeated(int count);
 	int  RunCallback(int event, D3DVECTOR * position);
 	void StopSoundHandle(int * handle);
 	BOOL IsSoundHandlePlaying(int handle);
-	void PlaySoundAt(int sound, D3DVECTOR * position);
+	void MoveSoundHandle(int sound, D3DVECTOR * position);
 	BOOL IsInQuadRegion(D3DVECTOR * point);
 	BOOL IsInSectorRegion(D3DVECTOR * point);
 	BOOL IsInCircleRegion(D3DVECTOR * point);

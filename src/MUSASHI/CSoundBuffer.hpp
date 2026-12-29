@@ -1,7 +1,7 @@
 /* JSRF Decompilation: MUSASHI/CSoundBuffer.hpp
 Declarations for CSoundBuffer.cpp (MUSASHI, 0x0016B720-0x0016FD0F): the sound object CSoundBuffer of
 the sound library (vtable 0x001E3B90, 30 slots), the DirectSound buffer wrapper that the sound
-manager CSoundManager (SoundSystemFactory.hpp) keeps in its vector.
+manager ISoundSystem (SoundSystemFactory.hpp) keeps in its vector.
 
 The object is COM style: the methods are __stdcall members (the object is the first stack
 argument). It wraps one IDirectSoundBuffer (+0x10) made with the IDirectSound (+0x0C) of the
@@ -177,13 +177,13 @@ typedef std::vector<SoundBlock> SoundBlockVector;
 struct CPositionNotifier;
 struct NotifyDescription;
 
-// The list of streams at +0x4C8.
+// The list of extra copies at +0x4C8.
 struct CSoundBuffer;
-typedef std::list<CSoundBuffer *> StreamList;
-typedef StreamList::iterator StreamIterator;
+typedef std::list<CSoundBuffer *> CopyList;
+typedef CopyList::iterator CopyIterator;
 
 // An entry of the queue at +0x4F8 (the list of the sources to play): the index of the block
-// and its flags (0x40 marks a restart point, the sign bit the last of a run).
+// and its flags (0x40 marks a restart point, 0x80 the last of a run).
 struct QueueEntry {
 	DWORD index;
 	DWORD flags;
@@ -231,27 +231,27 @@ struct CSoundBuffer {
 	virtual HRESULT __stdcall GetStateFlags(DWORD * flags);             // slot 9
 	virtual HRESULT __stdcall StartPlaying(DWORD a);                   // slot 10
 	virtual HRESULT __stdcall StopPlayback(DWORD a);                   // slot 11
-	virtual HRESULT __stdcall SetPosition(int ms, int origin);        // slot 12
+	virtual HRESULT __stdcall SetPlayPosition(int ms, int origin);    // slot 12
 	virtual HRESULT __stdcall SetVolumeRange(int minVolume, int maxVolume);   // slot 13
-	virtual HRESULT __stdcall CreateParts();                          // slot 14
+	virtual HRESULT __stdcall CreateNotifiedBuffer();                 // slot 14
 	virtual HRESULT __stdcall Reset();                          // slot 15
 	virtual HRESULT __stdcall SetFormat(const WAVEFORMATEX * format);   // slot 16
 	virtual HRESULT __stdcall GetFormat(WAVEFORMATEX * * format);   // slot 17
 	virtual HRESULT __stdcall NotImplemented(DWORD a) { return E_NOTIMPL; }  // slot 18, shared body 0x001504B0
 	virtual HRESULT __stdcall SetPaused(DWORD a);                   // slot 19
-	virtual HRESULT __stdcall GetPosition(LONGLONG * position, BYTE flags);   // slot 20
+	virtual HRESULT __stdcall GetPlayPosition(LONGLONG * position, BYTE flags);   // slot 20
 	virtual HRESULT __stdcall AddBlock(SoundDesc * desc);                  // slot 21
 	virtual HRESULT __stdcall AddQueueEntry(int offset, DWORD flags);          // slot 22
-	virtual HRESULT __stdcall StartQueueEntry(DWORD a);                   // slot 23
-	virtual HRESULT __stdcall GetCurrentBlock(UINT * out);                // slot 24
-	virtual HRESULT __stdcall SetCurrentBlock(UINT index);                // slot 25
+	virtual HRESULT __stdcall StartQueueEntry(DWORD flags);                   // slot 23
+	virtual HRESULT __stdcall GetNextBlockIndex(UINT * out);              // slot 24
+	virtual HRESULT __stdcall SetNextBlock(UINT index);                   // slot 25
 	virtual HRESULT __stdcall SetNotifyDescription(const NotifyDescription * description);                   // slot 26 forwards to the inner object
 	virtual HRESULT __stdcall GetNotifyDescription(NotifyDescription * description);                   // slot 27 forwards to the inner object
 	virtual HRESULT __stdcall GetLength(LONGLONG * length, BYTE flags);   // slot 28
 	virtual ~CSoundBuffer();                                           // slot 29: 0x0016EB70 scalar deleting destructor
 	CSoundBuffer(IUnknown * owner);                                    // 0x0016F020
 
-	HRESULT __stdcall ApplySettings();
+	HRESULT __stdcall ApplyPendingSettings();
 	HRESULT __stdcall CreateBuffer();
 	HRESULT __stdcall GetVolumeFraction(int * out);
 	// The body of GetVolumeFraction as 0x0016E3C0 expands it (same defect: no result on success).
@@ -282,7 +282,7 @@ struct CSoundBuffer {
 		return hr;
 	}
 	HRESULT __stdcall GetFrequency(DWORD * out);
-	HRESULT __stdcall TakeSourceReference();
+	HRESULT __stdcall Take3DInterface();
 	HRESULT __stdcall SetVolumeFraction(int volume);
 	HRESULT __stdcall SetFrequency(DWORD frequency);
 
@@ -325,15 +325,15 @@ struct CSoundBuffer {
 	DWORD            stateFlags;          // 0x284 bits 1, 4 and 8 are the ones slot 9 reports
 	DWORD            lastPosition;      // 0x288 the last position set
 	SoundDesc        creation;          // 0x28C the description the object was made from
-	StreamList       streams;           // 0x4C8 the list of streams
-	SoundObjectVector media;             // 0x4D4 the copies (the sound objects made by slot 5)
+	CopyList       extraCopies;         // 0x4C8 the list of extra copies, made when all copies are busy
+	SoundObjectVector copies;            // 0x4D4 the copies (the sound objects made by slot 5)
 	SoundBlockVector blocks;            // 0x4E4
 	DWORD            queuePosition;     // 0x4F4 the position in the queue (-1 for none)
 	QueueList        queue;             // 0x4F8 the queue of entries
 	DSMIXBINS        descMixBins;       // 0x504 the mix bins of the buffer description
 	EffectBlock      effects;           // 0x50C the effect block kept (0x354 bytes)
 	DSMIXBINVOLUMEPAIR mixBinVolumePairs[32];   // 0x860
-	CPositionNotifier * inner;          // 0x960
+	CPositionNotifier * notifier;       // 0x960
 	void *           bufferData;        // 0x964 the data of the buffer
 	DWORD            bufferBytes;       // 0x968 its size
 	DWORD            mixBinFlags;       // 0x96C flags of the object (0x10000 uses the mix bins)
@@ -357,7 +357,7 @@ typedef char check_0x288[MEMBER_OFFSET(CSoundBuffer, lastPosition) == 0x288 ? 1 
 typedef char check_0x4E4[MEMBER_OFFSET(CSoundBuffer, blocks) == 0x4E4 ? 1 : -1];
 typedef char check_0x50C[MEMBER_OFFSET(CSoundBuffer, effects) == 0x50C ? 1 : -1];
 typedef char check_0x860[MEMBER_OFFSET(CSoundBuffer, mixBinVolumePairs) == 0x860 ? 1 : -1];
-typedef char check_0x960[MEMBER_OFFSET(CSoundBuffer, inner) == 0x960 ? 1 : -1];
+typedef char check_0x960[MEMBER_OFFSET(CSoundBuffer, notifier) == 0x960 ? 1 : -1];
 typedef char check_Params[sizeof(SoundParameters) == 0x48 ? 1 : -1];
 typedef char check_Effect[sizeof(EffectBlock) == 0x354 ? 1 : -1];
 

@@ -9,23 +9,19 @@ The object continues past 0x0016D2FF: 0x0016C6A0 is the function that makes the 
 copy_backward forwarder and the uninitialized copy of the vector of 0x254 byte blocks at +0x4E4
 (called from 0x0016EB90, 0x0016EEF0 and 0x0016E580, where its _Insert_n and _Xlen are to be
 found; 0x0016C620 and 0x0016C650 are its fill and copy_backward), 0x0016CFF0 the slot 8, up to
-the slots to 0x00170170 and the constructor 0x0016E7E0. 0x0016EB6B is not an edge of the object: the code after it is the same object (the vector of
+the slots to 0x00170170 and the destructor 0x0016E7E0. 0x0016EB6B is not an edge of the object: the code after it is the same object (the vector of
 blocks helpers 0x0016EB90 and 0x0016EEF0, the list helper 0x0016EEB0, the constructor 0x0016F020
 and the slots to 0x00170170). What ends at 0x0016EB6B is the run of STL helpers that this part
 writes (0x0016E2C0-0x0016E5DD and the length guards 0x0016E990-0x0016EB6A, for the three
-containers of the object: the list of streams, the vector of blocks and the queue). End edge: 0x0016FD10, see CStreamSound.cpp. The last functions of this
+containers of the object: the list of extra copies, the vector of blocks and the queue). End edge: 0x0016FD10, see CStreamSound.cpp. The last functions of this
 object are its slots 3, 5, 10, 14, 21 and 22, the constructor 0x0016F020, the vector helpers
 0x0016EB90-0x0016F860 (the insert, resize and push_back that CStreamSound calls too). The Release
 0x0016FCE0 behind them is CStreamSound's, which the linker kept for both sound classes, and its
 slot 0 0x00170170 is the same for QueryInterface.
 
 The stream list at +0x4C8 and the queue at +0x4F8 are std::list instances; the erase 0x0016E2C0 is
-the one body the linker kept for every list (the queue's copy: it stands where that one is emitted). Open here: the frame of 0x0016C6A0, the merge of the seek tails of 0x0016C310, a jump target of 0x0016E130 and the registers of 0x0016CFF0. Not written: the _Insert_n 0x0016EB90 (with an
-exception frame), the constructor 0x0016F020 and slot 5 0x0016F390 (their unwind states need
-the list at +0x4C8, the vectors at +0x4D4 and +0x4E4 and the queue at +0x4F8 as real members
-with destructors, QueueList for the queue), and slots 14, 21 and 22 (0x0016F8F0, 0x0016FBF0,
-0x0016F760; 0x0016FBF0 and 0x0016F760 are the counterparts of CStreamSound's 0x001726F0
-and 0x00172540).
+the one body the linker kept for every list (the queue's copy: it stands where that one is emitted).  0x0016FBF0
+and 0x0016F760 are the counterparts of CStreamSound's 0x001726F0 and 0x00172540.
 
 Conventions. The methods are __stdcall members (the object is the first stack argument), 13 of
 them the slots of the vtable (declared in order in the header, so that the object defining the
@@ -43,7 +39,7 @@ returns the stale argument slot, a non-negative pointer; the callers only test t
 // Address: 0x0016F020
 // Status: matching
 // The constructor (takes the owner, which it keeps with a reference at +0x04). The members with
-// constructors are the list of streams (+0x4C8), the vector of copies (+0x4D4), the
+// constructors are the list of extra copies (+0x4C8), the vector of copies (+0x4D4), the
 // vector of blocks (+0x4E4) and the queue (+0x4F8): the unwind states 0..3 of the frame.
 // The 3D blocks are set to their defaults field by field after being cleared, as in the
 // constructor of CStreamSound (0x001722F0), and the I3DL2 listener defaults are copied from a
@@ -53,7 +49,7 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
    volume(0), frequency(0), pausedState(0), format(NULL), startFlags(0), stopFlags(0), queueFlags(0),
    fadeLevel(0), minVolume(-10000), maxVolume(0), fadeStep(0xA6), loopCount(-1), loopStart(0),
    loopEnd(0), loopsPlayed(0), startPosition(0), endPosition(0), unused_0x280(0), stateFlags(0), lastPosition(0),
-   queuePosition(0), inner(NULL), bufferData(NULL), bufferBytes(0), mixBinFlags(0) {
+   queuePosition(0), notifier(NULL), bufferData(NULL), bufferBytes(0), mixBinFlags(0) {
 	if (this->owner != NULL) {
 		this->owner->AddRef();
 	}
@@ -123,7 +119,7 @@ CSoundBuffer::CSoundBuffer(IUnknown * owner)
 // to its empty state (slot 15), then the objects it still holds are released (the buffer of flag
 // 0x2000, the source object of flag 0x8000, the DirectSound object, the copy of the format, the
 // owner at +0x04), the count of sound objects drops, and the members are destroyed in reverse:
-// the queue, the vector of blocks, the vector of copies and the list of streams.
+// the queue, the vector of blocks, the vector of copies and the list of extra copies.
 CSoundBuffer::~CSoundBuffer() {
 	this->CSoundBuffer::Reset();
 	if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {
@@ -152,9 +148,9 @@ CSoundBuffer::~CSoundBuffer() {
 
 // Address: 0x0016BAA0
 // Status: matching
-// Takes a reference on what the object was made with (the IDirectSound for the flag 1,
-// else its buffer) and keeps it at +0x14 or +0x18.
-HRESULT __stdcall CSoundBuffer::TakeSourceReference() {
+// For a sound with 3D control: keeps the IDirectSound as the listener (primary buffer) or the
+// buffer as the 3D buffer, with a reference.
+HRESULT __stdcall CSoundBuffer::Take3DInterface() {
 	if ((this->bufferDesc.dwFlags & 0x10) != 0) {
 		if ((this->bufferDesc.dwFlags & 1) != 0) {
 			IDirectSound_AddRef(this->directSound);
@@ -469,7 +465,7 @@ HRESULT __stdcall CSoundBuffer::FillParams(SoundParameters * params) {
 // The tail of slot 12 (0x0016C310): rounds the target down to a block of the format (at least
 // 0x40 bytes), keeps it before the end and moves the play position there. The object keeps an
 // out-of-line copy of it, which the fold counts: the same code written out in the three arms
-// matches SetPosition but moves the fold's keepers.
+// matches SetPlayPosition but moves the fold's keepers.
 // Quality: stand-in (a static __forceinline helper; plain inline does not give the bytes)
 static __forceinline HRESULT SeekTo(CSoundBuffer * sound, DWORD offset) {
 	UINT align = (sound->format->nBlockAlign > 0x40) ? sound->format->nBlockAlign : 0x40;
@@ -486,12 +482,12 @@ static __forceinline HRESULT SeekTo(CSoundBuffer * sound, DWORD offset) {
 // Slot 12: moves the play position. origin 0: from the start of the data, 1: from the
 // current position (0 ms: back to the position set last), 2: from the end. The target is
 // rounded down to a block of the format (at least 0x40 bytes) and kept before the end.
-HRESULT __stdcall CSoundBuffer::SetPosition(int ms, int origin) {
+HRESULT __stdcall CSoundBuffer::SetPlayPosition(int ms, int origin) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		int bytes = (int)((LONGLONG)this->format->nAvgBytesPerSec * ms / 1000);
-		if (this->inner != NULL) {
-			this->inner->ClearLastPosition();
+		if (this->notifier != NULL) {
+			this->notifier->ClearLastPosition();
 		}
 		this->loopsPlayed = 0;
 		if (origin == 0) {
@@ -521,7 +517,7 @@ HRESULT __stdcall CSoundBuffer::SetPosition(int ms, int origin) {
 // Status: matching
 // Slot 20: the play position relative to the start of the data, in bytes (flag 1) or
 // milliseconds.
-HRESULT __stdcall CSoundBuffer::GetPosition(LONGLONG * position, BYTE flags) {
+HRESULT __stdcall CSoundBuffer::GetPlayPosition(LONGLONG * position, BYTE flags) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		if (position != NULL) {
@@ -588,8 +584,8 @@ HRESULT __stdcall CSoundBuffer::SetVolumeRange(int minVolume, int maxVolume) {
 
 // Address: 0x0016C5D0
 // Status: matching
-// Slot 25: selects a block of the vector (counted from 1; the index kept is one less).
-HRESULT __stdcall CSoundBuffer::SetCurrentBlock(UINT index) {
+// Slot 25: sets the place in the queue (counted from 1; the index kept is one less).
+HRESULT __stdcall CSoundBuffer::SetNextBlock(UINT index) {
 	if (index < this->blocks.size()) {
 		this->queuePosition = index - 1;
 		return S_OK;
@@ -672,7 +668,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 						memset(&info, 0, sizeof(info));
 						info.size = sizeof(info);
 						this->creation.object->GetNotifyDescription(&info);
-						this->inner->SetDescription(&info);
+						this->notifier->SetDescription(&info);
 						hr = this->directSoundBuffer->SetCurrentPosition(this->startPosition);
 					}
 					if (hr < 0 && this->directSoundBuffer != NULL) {
@@ -724,7 +720,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 								memset(&info, 0, sizeof(info));
 								info.size = sizeof(info);
 								this->creation.object->GetNotifyDescription(&info);
-								this->inner->SetDescription(&info);
+								this->notifier->SetDescription(&info);
 								result = this->directSoundBuffer->SetCurrentPosition(this->startPosition);
 							}
 						}
@@ -894,7 +890,7 @@ HRESULT __stdcall CSoundBuffer::CreateBuffer() {
 // +0x274 and stops or restarts the buffer when it leaves the range), then drops the finished
 // entries of the list at +0x4C8 and updates the copies of the vector at +0x4D4.
 HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
-	HRESULT hr = this->ApplySettings();
+	HRESULT hr = this->ApplyPendingSettings();
 	if (hr >= 0 && this->directSoundBuffer != NULL && (this->stateFlags & 1) != 0 && (this->startFlags & 0x80000000) == 0) {
 		int volume;
 		DWORD position;
@@ -931,8 +927,8 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 			hr = this->directSoundBuffer->GetCurrentPosition(&position, NULL);
 			if (hr >= 0) {
 				int outside = 0;
-				if (this->inner != NULL) {
-					this->inner->CheckPoints();
+				if (this->notifier != NULL) {
+					this->notifier->CheckPoints();
 				}
 				if ((this->stateFlags & 4) != 0) {
 					if (position < this->lastPosition || position >= this->loopEnd || position >= this->endPosition) {
@@ -966,9 +962,9 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 			}
 		}
 	}
-	if (this->streams.size() != 0) {
-		StreamIterator it = this->streams.begin();
-		while (it != this->streams.end()) {
+	if (this->extraCopies.size() != 0) {
+		CopyIterator it = this->extraCopies.begin();
+		while (it != this->extraCopies.end()) {
 			CSoundBuffer * object = *it;
 			if (object != NULL) {
 				object->UpdatePlayback();
@@ -980,14 +976,14 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 						(*it)->Release();
 						*it = NULL;
 					}
-					it = this->streams.erase(it);
+					it = this->extraCopies.erase(it);
 				}
 			} else {
-				it = this->streams.erase(it);
+				it = this->extraCopies.erase(it);
 			}
 		}
 	}
-	for (std::vector<CSoundBuffer *>::iterator it = this->media.begin(); it != this->media.end(); ++it) {
+	for (std::vector<CSoundBuffer *>::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
 		(*it)->UpdatePlayback();
 	}
 	return hr;
@@ -1013,8 +1009,8 @@ HRESULT __stdcall CSoundBuffer::UpdatePlayback() {
 // (0x0016C4F0), frequency (0x0016C550), the 3D block of the listener (+0x14) or of a buffer
 // (+0x18), the positions in the buffer (milliseconds unless flag 0x2000000, through the average
 // byte rate of the format), the I3DL2 entries of the listener or of the source, and the effect
-// block (mix bins, the effect data in DirectSound, LFO, envelope and filter). The streams and
-// copies get the request in their slot +0x1C at the end. The result is the one of the
+// block (mix bins, the effect data in DirectSound, LFO, envelope and filter). The extra copies and
+// the copies get the request in their slot +0x1C at the end. The result is the one of the
 // last call made.
 // The positions in bytes: start (flag 0x1000000) and end (0x800000, 0 means the size of the
 // buffer description), the loop start (0x4000) and end (0x8000, 0 meaning the end of the data).
@@ -1383,13 +1379,13 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 					}
 				}
 			}
-			// The streams and the copies take the request too.
-			for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
+			// The extra copies and the copies take the request too.
+			for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 				if (*it != NULL) {
 					(*it)->ApplyParams(params);
 				}
 			}
-			for (std::vector<CSoundBuffer *>::iterator it = this->media.begin(); it != this->media.end(); ++it) {
+			for (std::vector<CSoundBuffer *>::iterator it = this->copies.begin(); it != this->copies.end(); ++it) {
 				if (*it != NULL) {
 					(*it)->ApplyParams(params);
 				}
@@ -1405,7 +1401,7 @@ HRESULT __stdcall CSoundBuffer::ApplyParams(SoundParameters * params) {
 
 // Address: 0x0016E040
 // Status: matching
-// Slot 19: pauses (a = 0) or resumes (a != 0) the sources. The state word at +0x244 keeps the
+// Slot 19: pauses (a != 0) or resumes (a = 0) the sources. The state word at +0x244 keeps the
 // flags that the buffer had when it was paused (1 playing, 4 looping); the stream objects of
 // the list and of the vector of copies get the argument in their slot 19 (+0x4C).
 HRESULT __stdcall CSoundBuffer::SetPaused(DWORD a) {
@@ -1425,12 +1421,12 @@ HRESULT __stdcall CSoundBuffer::SetPaused(DWORD a) {
 			}
 			this->pausedState = 0;
 		}
-		for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
+		for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 			if (*it != NULL) {
 				(*it)->SetPaused(a);
 			}
 		}
-		for (std::vector<CSoundBuffer *>::iterator mo = this->media.begin(); mo != this->media.end(); ++mo) {
+		for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 			if (*mo != NULL) {
 				(*mo)->SetPaused(a);
 			}
@@ -1454,13 +1450,13 @@ HRESULT __stdcall CSoundBuffer::SetPaused(DWORD a) {
 // one for none) is started: from the saved position of the buffer when the object has flag 1
 // and the argument 0x10, from the start of its block otherwise. The position then moves on
 // (to the last restart point, 0x40, seen when the entry ends a run).
-HRESULT __stdcall CSoundBuffer::StartQueueEntry(DWORD a) {
+HRESULT __stdcall CSoundBuffer::StartQueueEntry(DWORD flags) {
 	if (this->directSoundBuffer != NULL) {
-		if ((a & 0x100) != 0) {
+		if ((flags & 0x100) != 0) {
 			this->queuePosition = -1;
 		}
-		if ((a & 0x80000020) != 0) {
-			this->queueFlags = a;
+		if ((flags & 0x80000020) != 0) {
+			this->queueFlags = flags;
 			return S_OK;
 		}
 		QueueEntry none;
@@ -1488,8 +1484,8 @@ HRESULT __stdcall CSoundBuffer::StartQueueEntry(DWORD a) {
 			return hr;
 		}
 		HRESULT hr;
-		if ((this->stateFlags & 1) != 0 && (a & 0x10) != 0) {
-			this->queueFlags = a;
+		if ((this->stateFlags & 1) != 0 && (flags & 0x10) != 0) {
+			this->queueFlags = flags;
 			hr = this->GetVolumeFraction(&this->fadeLevel);
 		} else {
 			this->queueFlags = 0;
@@ -1543,8 +1539,8 @@ HRESULT __stdcall CSoundBuffer::StartQueueEntry(DWORD a) {
 // a register across the loops) and the result of Stop with the success arm first. The bit 0
 // path expands slot 9 0x0016B840 inline (GetVolumeFractionInline; it is not called).
 // Slot 11: stop (bit 0) or pause (bit 1) of the sources, or just the stored word (sign bit).
-// The streams get the argument without bit 1 in their slot 11; with bit 0 the volume is
-// kept as a level of 10000, otherwise the buffer is stopped and bit 1 also drops the streams.
+// The extra copies get the argument without bit 1 in their slot 11; with bit 0 the volume is
+// kept as a level of 10000, otherwise the buffer is stopped and bit 1 also drops the extra copies.
 // The bit 0 path returns what the inline copy of 0x0016B840 leaves in its result variable,
 // which is never set on success (the original defect): VC7 gives it the slot of hr, so the
 // function returns the masked bit 1 (0 or 2).
@@ -1557,10 +1553,10 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 		} else {
 			hr = a & 2;
 			if (hr != 0) {
-				for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
+				for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 					(*it)->StopPlayback(a & ~2);
 				}
-				for (std::vector<CSoundBuffer *>::iterator mo = this->media.begin(); mo != this->media.end(); ++mo) {
+				for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 					(*mo)->StopPlayback(a & ~2);
 				}
 			}
@@ -1570,13 +1566,13 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 				hr = this->GetVolumeFractionInline(&this->fadeLevel);
 			} else {
 				if ((a & 2) != 0) {
-					for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
+					for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 						if (*it != NULL) {
 							(*it)->Release();
 							*it = NULL;
 						}
 					}
-					this->streams.clear();
+					this->extraCopies.clear();
 				}
 				this->stopFlags = 0;
 				hr = IDirectSoundBuffer_Stop(this->directSoundBuffer);
@@ -1611,34 +1607,34 @@ HRESULT __stdcall CSoundBuffer::StopPlayback(DWORD a) {
 
 // Address: 0x0016E5E0
 // Status: matching
-// The loop over the streams is written as in 0x0016E040 (the end read again from memory).
+// The loop over the extra copies is written as in 0x0016E040 (the end read again from memory).
 // Slot 15: puts the object back to its empty state. The deferred settings are committed, the
-// streams, the copies, the inner object and the DirectSound objects are released, the
+// extra copies, the copies, the notifier and the DirectSound objects are released, the
 // parameter blocks cleared (the volume range goes back to -10000..0), the queue emptied and
 // the data of the buffer freed unless it belongs to someone else (flag 0x40000000).
 HRESULT __stdcall CSoundBuffer::Reset() {
 	if (this->directSound != NULL) {
 		IDirectSound_CommitDeferredSettings(this->directSound);
-		for (StreamIterator it = this->streams.begin(); it != this->streams.end(); ++it) {
+		for (CopyIterator it = this->extraCopies.begin(); it != this->extraCopies.end(); ++it) {
 			if (*it != NULL) {
 				(*it)->Release();
 				*it = NULL;
 			}
 		}
-		this->streams.clear();
-		for (std::vector<CSoundBuffer *>::iterator mo = this->media.begin(); mo != this->media.end(); ++mo) {
+		this->extraCopies.clear();
+		for (std::vector<CSoundBuffer *>::iterator mo = this->copies.begin(); mo != this->copies.end(); ++mo) {
 			if (*mo != NULL) {
 				(*mo)->Release();
 				*mo = NULL;
 			}
 		}
-		this->media.clear();
+		this->copies.clear();
 		if (this->directSoundBuffer != NULL) {
 			IDirectSoundBuffer_Stop(this->directSoundBuffer);
 		}
-		if (this->inner != NULL) {
-			this->inner->Release();
-			this->inner = NULL;
+		if (this->notifier != NULL) {
+			this->notifier->Release();
+			this->notifier = NULL;
 		}
 		if (this->buffer3D != NULL) {
 			IDirectSoundBuffer_Release(this->buffer3D);
@@ -1731,7 +1727,7 @@ HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
 		desc.endPosition = this->endPosition;
 		HRESULT hr = object->InitFromDesc(&desc);
 		if (hr >= 0) {
-			hr = object->CreateParts();
+			hr = object->CreateNotifiedBuffer();
 			object->AddRef();
 			*out = object;
 		}
@@ -1751,7 +1747,7 @@ HRESULT __stdcall CSoundBuffer::MakeCopy(CSoundBuffer * * out) {
 // returning (the original keeps the dead "mov edi, eax" of the stored result).
 // Slot 10: starts playing. With the flag 0x10 the sound is started on a copy of the
 // vector at +0x4D4 that is idle (else on a new one made through slot 5, kept in the list of
-// streams; the flag 0x80 picks the object whose position is the latest instead); without it
+// extra copies; the flag 0x80 picks the object whose position is the latest instead); without it
 // the buffer itself is started: slot 12 moves to the start, the loop region is set (the whole
 // buffer or, with the flag 0x40 and no limit of loops, the loop points) and the buffer plays.
 HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
@@ -1760,13 +1756,13 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 		if ((a & 0x20) != 0) {
 			a = (this->creation.defaultStartFlags | a) & ~0x20;
 		}
-		if ((a & 0x10) == 0 || ((a & 0x80) != 0 && this->media.size() == 0)) {
+		if ((a & 0x10) == 0 || ((a & 0x80) != 0 && this->copies.size() == 0)) {
 			this->startFlags = a;
 			if ((a & 0x80000000) == 0) {
 				if ((a & 1) != 0) {
-					this->SetPosition(0, 0);
+					this->SetPlayPosition(0, 0);
 				} else {
-					this->SetPosition(0, 1);
+					this->SetPlayPosition(0, 1);
 				}
 				DWORD loops = a & 0x40;
 				if (loops != 0 && this->loopCount == 0xFFFFFFFF) {
@@ -1796,8 +1792,8 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 			}
 		} else {
 			CSoundBuffer * object = NULL;
-			std::vector<CSoundBuffer *>::iterator it = this->media.begin();
-			while (it != this->media.end()) {
+			std::vector<CSoundBuffer *>::iterator it = this->copies.begin();
+			while (it != this->copies.end()) {
 				DWORD status;
 				if ((*it)->GetStateFlags(&status) >= 0 && (status & 1) == 0) {
 					object = *it;
@@ -1809,12 +1805,12 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 				hr = object->StartPlaying((a & ~0x10) | 1);
 			} else if ((a & 0x80) != 0) {
 				LONGLONG latest;
-				hr = this->GetPosition(&latest, 1);
+				hr = this->GetPlayPosition(&latest, 1);
 				if (hr >= 0) {
 					object = this;
-					for (it = this->media.begin(); it != this->media.end(); ++it) {
+					for (it = this->copies.begin(); it != this->copies.end(); ++it) {
 						LONGLONG position;
-						if ((*it)->GetPosition(&position, 1) >= 0 && (ULONGLONG)position >= (ULONGLONG)latest) {
+						if ((*it)->GetPlayPosition(&position, 1) >= 0 && (ULONGLONG)position >= (ULONGLONG)latest) {
 							object = *it;
 						}
 					}
@@ -1826,7 +1822,7 @@ HRESULT __stdcall CSoundBuffer::StartPlaying(DWORD a) {
 					hr = object->StartPlaying(a & ~0x10);
 					if (hr >= 0) {
 						object->AddRef();
-						this->streams.push_back(object);
+						this->extraCopies.push_back(object);
 					}
 					if (object != NULL) {
 						object->Release();
@@ -1881,20 +1877,20 @@ DSMIXBINVOLUMEPAIR g_mixBinVolumePairs[4] = { { 2, 0 }, { 2, 0 }, { 2, 0 }, { 2,
 // The sizes and flags of the request and its blocks are written before the block addresses:
 // with the addresses first VC7 schedules the store of +0x44 ahead of the constant stores.
 // Slot 14: makes the notifier (the inner object at +0x960) and the buffer (CreateBuffer,
-// TakeSourceReference); then, by the flags, copies the settings of the source object (flag 0x8000: its
+// Take3DInterface); then, by the flags, copies the settings of the source object (flag 0x8000: its
 // slot 6 fills a request of all the entries that slot 7 of this object takes in) or makes the
 // copies through slot 5 (flag 0x10 of +0x4C0: as many as +0x4C4 says). The buffer must
 // not exist yet.
-HRESULT __stdcall CSoundBuffer::CreateParts() {
+HRESULT __stdcall CSoundBuffer::CreateNotifiedBuffer() {
 	if (this->directSoundBuffer != NULL) {
 		return E_FAIL;
 	}
 	CPositionNotifier * notifier = new CPositionNotifier(NULL);
-	this->inner = notifier;
+	this->notifier = notifier;
 	notifier->SetWatchedObject((CStreamSound *)this);
 	HRESULT hr = this->CreateBuffer();
 	if (hr >= 0) {
-		HRESULT made = this->TakeSourceReference();
+		HRESULT made = this->Take3DInterface();
 		if (made >= 0) {
 			if ((this->creation.flags & 0x8000) != 0) {
 				SoundParameters params;
@@ -1918,11 +1914,11 @@ HRESULT __stdcall CSoundBuffer::CreateParts() {
 				this->creation.object->FillParams(&params);
 				this->ApplyParams(&params);
 			} else if ((this->creation.defaultStartFlags & 0x10) != 0) {
-				this->media.resize(this->creation.copyCount);
+				this->copies.resize(this->creation.copyCount);
 				if (this->creation.copyCount > 0) {
 					UINT i = 0;
 					do {
-						hr = this->MakeCopy(&this->media[i]);
+						hr = this->MakeCopy(&this->copies[i]);
 						i++;
 					} while (i < this->creation.copyCount);
 					return hr;
@@ -1955,7 +1951,7 @@ HRESULT __stdcall CSoundBuffer::InitFromDesc(SoundDesc * desc) {
 		if ((this->creation.flags & 0x80000000) != 0) {
 			hr = S_OK;
 		} else {
-			hr = this->CreateParts();
+			hr = this->CreateNotifiedBuffer();
 		}
 		if (hr >= 0) {
 			if ((this->creation.flags & 0x2000) != 0 && this->creation.bufferOrFlags != 0) {

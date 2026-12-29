@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Menu/CChoiceBox.cpp
 Part of the object 0x000F98B0-0x000FA4F4: the action CChoiceBox (vtable
 0x001D08A0, 16 slots, 0xD8 bytes), a box with two choices that the message box
-(CTextBox), the menu CMissionMenu and others create. The constructor
+(CTextBox), the menu CMissionEndMenu and others create. The constructor
 takes two integers of the creator: it clears the first and sets the second to
 1 (the choice shown), and the box answers through them. This file holds the
 part up to 0x000FA06F; the object continues with 0x000FA070 (the state
@@ -57,13 +57,13 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->repeats[6].count = -1;
 	this->repeats[7].count = -1;
 	if (inGarage == 0) {
-		this->firstChoice = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x48);
-		this->secondChoice = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x49);
-		this->frame = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x4A);
+		this->firstChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x48);
+		this->secondChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x49);
+		this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x4A);
 	} else {
-		this->firstChoice = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 8);
-		this->secondChoice = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 9);
-		this->frame = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 7);
+		this->firstChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 8);
+		this->secondChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 9);
+		this->frame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 7);
 	}
 }
 
@@ -85,7 +85,7 @@ void CChoiceBox::Exec0Default() {
 		break;
 	case 1:
 		if (!this->ShowMissingPad() && mission != NULL) {
-			if (((CMission *)mission)->layout->multipleControllers == 0) {
+			if (((CMission *)mission)->bin->multipleControllers == 0) {
 				this->ReadChoiceInput();
 			} else {
 				this->ReadChoiceAnyPad();
@@ -129,7 +129,7 @@ void CChoiceBox::DrawListDefault(unsigned phase) {
 		a = rint(this->alpha * 255.0f);
 		g_pMGameGLInterface->SetDepthBias(-27.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (this->firstChoice != NULL) {
 			if (!(*this->choice)) {
 				this->firstChoice->SetPartColour(((a | 0xFFFFFF00) << 8) | a);
@@ -430,7 +430,7 @@ void CChoiceBox::ReadChoiceInput() {
 BOOL CChoiceBox::ShowMissingPad() {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (mission != NULL) {
-		if (((CMission *)mission)->layout->multipleControllers == 0) {
+		if (((CMission *)mission)->bin->multipleControllers == 0) {
 			if (g_inputs[g_activeController].connected == 0) {
 				showReconnectNMessage(g_activeController);
 				this->state = 2;

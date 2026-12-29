@@ -21,8 +21,8 @@ UINT GetReadAttempts();
 // What FileGet(eFILETYPE_PROGRESS, 0, 0, 0) returns: two sprites and the
 // frame table (the frame count at +2)
 struct ProgressFile {
-	Progress * sprite0;  // 0x00
-	Progress * sprite1;  // 0x04
+	CModel * sprite0;    // 0x00
+	CModel * sprite1;    // 0x04
 	DWORD                unused_0x08;
 	Motion *              frames;   // 0x0C
 };

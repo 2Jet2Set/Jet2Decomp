@@ -8,11 +8,11 @@ draw-tree action that makes it.
 #define CTITLESCREEN_HPP
 
 #include "../Event/Action.hpp"
-#include "../Effect/CLensFlare.hpp" // Progress
+#include "../Effect/CLensFlare.hpp" // CModel
 
 #include "../Player/Motion.hpp"
 struct TitleSprites {
-	Progress * sprites[7]; // 0..2: logo parts, 4..6: menu entries
+	CModel * sprites[7];   // 0 and 1: logo parts, 2: press start, 3: the animated logo, 4 to 6: menu entries
 };
 struct TitleFile {
 	TitleSprites *    sprites;       // 0x00

@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/SoundManager.cpp
-The sound manager CSoundManager and the vectors it owns. The object before it
+The sound manager ISoundSystem and the vectors it owns. The object before it
 instantiates the same vector code for its vector of managers; separate objects are why the
 linker keeps both copies.
 */
@@ -136,7 +136,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 				if (hr >= 0) {
 					hr = existing->AddBlock(&record);
 					if (hr >= 0 && !(desc->flags & 0x80000000)) {
-						hr = existing->CreateParts();
+						hr = existing->CreateNotifiedBuffer();
 					}
 					if (existing != NULL) {
 						existing->Release();
@@ -155,7 +155,7 @@ HRESULT __stdcall CSoundManager::CreateSound(SoundCreationEntry * desc) {
 					hr = object->InitFromDesc(&record);
 					if (hr >= 0) {
 						if (!(desc->flags & 0x80000000)) {
-							hr = object->CreateParts();
+							hr = object->CreateNotifiedBuffer();
 						}
 						if (hr >= 0) {
 							hr = this->EnterSound(desc->index, (IUnknown *)object);
@@ -218,13 +218,13 @@ HRESULT __stdcall CSoundManager::GetStateFlags(DWORD index, DWORD * flags) {
 
 // Address: 0x00169A00
 // Status: matching
-HRESULT __stdcall CSoundManager::GetPosition(DWORD index, DWORD position, DWORD flags) {
+HRESULT __stdcall CSoundManager::GetPlayPosition(DWORD index, DWORD position, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		SoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->GetPosition(position, flags);
+			hr = item->GetPlayPosition(position, flags);
 			if (item != NULL) {
 				item->Release();
 			}
@@ -294,13 +294,13 @@ HRESULT __stdcall CSoundManager::AddQueueEntry(DWORD index, DWORD offset, DWORD 
 
 // Address: 0x00169B60
 // Status: matching
-HRESULT __stdcall CSoundManager::StartQueueEntry(DWORD index, DWORD entry) {
+HRESULT __stdcall CSoundManager::StartQueueEntry(DWORD index, DWORD flags) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		SoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->StartQueueEntry(entry);
+			hr = item->StartQueueEntry(flags);
 			if (item != NULL) {
 				item->Release();
 			}
@@ -313,13 +313,13 @@ HRESULT __stdcall CSoundManager::StartQueueEntry(DWORD index, DWORD entry) {
 
 // Address: 0x00169BB0
 // Status: matching
-HRESULT __stdcall CSoundManager::GetCurrentBlock(DWORD index, DWORD block) {
+HRESULT __stdcall CSoundManager::GetNextBlockIndex(DWORD index, DWORD block) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		SoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->GetCurrentBlock(block);
+			hr = item->GetNextBlockIndex(block);
 			if (item != NULL) {
 				item->Release();
 			}
@@ -332,13 +332,13 @@ HRESULT __stdcall CSoundManager::GetCurrentBlock(DWORD index, DWORD block) {
 
 // Address: 0x00169C00
 // Status: matching
-HRESULT __stdcall CSoundManager::SetCurrentBlock(DWORD index, DWORD block) {
+HRESULT __stdcall CSoundManager::SetNextBlock(DWORD index, DWORD block) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		SoundObject * item;
 		hr = this->GetSound(index, &item);
 		if (hr >= 0) {
-			hr = item->SetCurrentBlock(block);
+			hr = item->SetNextBlock(block);
 			if (item != NULL) {
 				item->Release();
 			}
@@ -620,14 +620,14 @@ HRESULT __stdcall CSoundManager::StopPlayback(int index, DWORD flags) {
 
 // Address: 0x0016A150
 // Status: matching
-HRESULT __stdcall CSoundManager::SetPosition(int index, DWORD ms, DWORD origin) {
+HRESULT __stdcall CSoundManager::SetPlayPosition(int index, DWORD ms, DWORD origin) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
 				SoundObject * sound = (SoundObject *)*it++;
 				if (sound != NULL) {
-					sound->SetPosition(ms, origin);
+					sound->SetPlayPosition(ms, origin);
 				}
 			}
 			hr = S_OK;
@@ -635,7 +635,7 @@ HRESULT __stdcall CSoundManager::SetPosition(int index, DWORD ms, DWORD origin) 
 			SoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
-				hr = item->SetPosition(ms, origin);
+				hr = item->SetPlayPosition(ms, origin);
 				if (item != NULL) {
 					item->Release();
 				}
@@ -678,14 +678,14 @@ HRESULT __stdcall CSoundManager::SetVolumeRange(int index, DWORD minVolume, DWOR
 
 // Address: 0x0016A290
 // Status: matching
-HRESULT __stdcall CSoundManager::CreateParts(int index) {
+HRESULT __stdcall CSoundManager::CreateNotifiedBuffer(int index) {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		if (index == -1) {
 			for (SoundObjectVector::iterator it = this->sounds.begin() + 1; it != this->sounds.end(); ) {
 				SoundObject * sound = (SoundObject *)*it++;
 				if (sound != NULL) {
-					sound->CreateParts();
+					sound->CreateNotifiedBuffer();
 				}
 			}
 			hr = S_OK;
@@ -693,7 +693,7 @@ HRESULT __stdcall CSoundManager::CreateParts(int index) {
 			SoundObject * item;
 			hr = this->GetSound(index, &item);
 			if (hr >= 0) {
-				hr = item->CreateParts();
+				hr = item->CreateNotifiedBuffer();
 				if (item != NULL) {
 					item->Release();
 				}
@@ -974,7 +974,7 @@ HRESULT __stdcall CSoundManager::EnterSound(UINT index, IUnknown * sound) {
 
 // Address: 0x0016B5C0
 // Status: matching
-// CSoundManager::`scalar_deleting_destructor', generated with the vtable.
+// ISoundSystem::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0016B5E0
 // Status: matching

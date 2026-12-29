@@ -70,15 +70,15 @@ static ColliderSphere g_manikinSphere = { g_manikinSphereParts, 2, { 0.0f, 9.0f,
 // the animation and puts the tag where the player can see it.
 void CManikin::Draw(unsigned phase) {
 	if (phase == 0) {
-		SetTranslateTransformedCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position.x);
 		RotateY(this->heading + 0x8000);
 		this->model->tagFraction = this->tagFraction;
 		this->model->tagOffset = this->tagOffset;
-		this->model->stage1AlphaOffset = this->light;
+		this->model->stage1VOffset = this->light;
 		this->model->Draw(this->clip, this->frame);
 		g_missionGeometry->UpdatePointSprite(this->point);
 		if (!(this->owner->flags & 0x2000) && (this->owner->flags & 0x8000)) {
-			g_missionGeometry->DrawTagProgress(this->tag);
+			g_missionGeometry->DrawTagMarker(this->tag);
 		}
 	}
 }
@@ -164,7 +164,7 @@ void CManikin::PlayStand() {
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->clip, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->clip, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000E56D0
@@ -177,7 +177,7 @@ void CManikin::PlayKnockAheadSlow() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -191,7 +191,7 @@ void CManikin::PlayKnockAheadFast() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -205,7 +205,7 @@ void CManikin::PlayLandAhead() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -219,7 +219,7 @@ void CManikin::PlayGetUpAhead() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -233,7 +233,7 @@ void CManikin::PlayKnockBehindSlow() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -247,7 +247,7 @@ void CManikin::PlayKnockBehindFast() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -261,7 +261,7 @@ void CManikin::PlayLandBehind() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -275,7 +275,7 @@ void CManikin::PlayGetUpBehind() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -289,7 +289,7 @@ void CManikin::PlayKnockSideBehind() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -303,7 +303,7 @@ void CManikin::PlayLandSideBehind() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -317,7 +317,7 @@ void CManikin::PlayKnockSideAhead() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -331,17 +331,17 @@ void CManikin::PlayLandSideAhead() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->clip, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
 
 // Address: 0x000E5A90
 // Status: matching
-// The knock from ahead: the speed and the rise by the rates of the hit (state 2
+// The knock ahead: the speed and the rise by the rates of the hit (state 2
 // below 1.1574074f, state 3 above it) and the heading toward the velocity. Only
 // the second can happen: the caller picks this path for speeds above 1.3888888f.
-void CManikin::TurnAhead(ColliderResult * hit) {
+void CManikin::StartKnockAhead(ColliderResult * hit) {
 	int angles[3];
 	if (this->owner->speed < 1.1574074f) {
 		this->owner->speed = this->owner->speed * 0.7f;
@@ -361,7 +361,7 @@ void CManikin::TurnAhead(ColliderResult * hit) {
 
 // Address: 0x000E5B20
 // Status: matching
-void CManikin::TurnBehind(ColliderResult * hit) {
+void CManikin::StartKnockBehind(ColliderResult * hit) {
 	int angles[3];
 	D3DVECTOR inverse;
 	if (this->owner->speed < 1.1574074f) {
@@ -376,14 +376,14 @@ void CManikin::TurnBehind(ColliderResult * hit) {
 		this->animation = 6;
 	}
 	this->phase = 0;
-	vInverse(&inverse, &this->velocity);
+	vNegate(&inverse, &this->velocity);
 	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
 	this->angle = angles[1];
 }
 
 // Address: 0x000E5BC0
 // Status: matching
-void CManikin::TurnSideBehind(ColliderResult * hit) {
+void CManikin::StartKnockSideBehind(ColliderResult * hit) {
 	int angles[3];
 	D3DVECTOR inverse;
 	if (this->owner->speed < 1.1574074f) {
@@ -396,14 +396,14 @@ void CManikin::TurnSideBehind(ColliderResult * hit) {
 	this->state = 0xC;
 	this->animation = 9;
 	this->phase = 0;
-	vInverse(&inverse, &this->velocity);
+	vNegate(&inverse, &this->velocity);
 	g_missionGeometry->TurnTowards(angles, &inverse, 0x8000);
 	this->angle = angles[1];
 }
 
 // Address: 0x000E5C50
 // Status: matching
-void CManikin::TurnSideAhead(ColliderResult * hit) {
+void CManikin::StartKnockSideAhead(ColliderResult * hit) {
 	int angles[3];
 	if (this->owner->speed < 1.1574074f) {
 		this->owner->speed = this->owner->speed * 0.7f;
@@ -450,7 +450,7 @@ void CManikin::QueueQueries() {
 		memset(&this->queries[2].results, 0, sizeof(CollisionQueryResults));
 	}
 	if (!(this->owner->flags & 0x10000) && this->owner->playerDistance < 100.0f) {
-		g_collisionManager.setupSphereCollider(this->body.collider, &g_manikinSphere);
+		g_collisionManager.TransformSphereCollider(this->body.collider, &g_manikinSphere);
 		g_collisionManager.addColliderSphereQuery(&this->body);
 		return;
 	}
@@ -506,7 +506,7 @@ void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record) {
 	object->m_ActFlag = (eACTFLAG)(object->m_ActFlag | 4);
 	machine->owner = object;
 	object->walker = machine;
-	object->first = NULL;
+	object->firstMember = NULL;
 	MissionRecordData * data = record->data;
 	object->home = data->position;
 	object->position = data->position;
@@ -537,7 +537,7 @@ CManikin::CManikin(CMissionObject * owner) {
 	g_lpTagManager.SetTagActive(this->tag, FALSE);
 	this->tagFraction = 0.0f;
 	this->tagOffset = 0.0f;
-	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 }
 
 // Address: 0x000E68E0
@@ -552,7 +552,7 @@ void CManikin::LateUpdate() {
 	this->ResolveProbes();
 	vDiff(&offset, &this->position, &this->owner->position);
 	this->distance = vNorm(&offset);
-	AddManagerPoint(this->owner->kind, &this->owner->position);
+	AddMapObject(this->owner->kind, &this->owner->position);
 	if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= 0x2000;
 	}
@@ -560,7 +560,7 @@ void CManikin::LateUpdate() {
 
 // Address: 0x000E6980
 // Status: matching
-void CManikin::Fall() {
+void CManikin::Stand() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ReactToContact();
 }
@@ -580,7 +580,7 @@ void CManikin::GetUp() {
 
 // Address: 0x00218D90
 ManikinState g_manikinStateList[16] = {
-	&CManikin::Place, &CManikin::Fall, &CManikin::KnockAheadSlow, &CManikin::KnockAheadFast,
+	&CManikin::Place, &CManikin::Stand, &CManikin::KnockAheadSlow, &CManikin::KnockAheadFast,
 	&CManikin::LandAhead, &CManikin::LieAhead, &CManikin::GetUp, &CManikin::KnockBehindSlow,
 	&CManikin::KnockBehindFast, &CManikin::LandBehind, &CManikin::LieBehind, &CManikin::GetUp,
 	&CManikin::KnockSideBehind, &CManikin::LandBehind, &CManikin::KnockSideAhead, &CManikin::LandAhead
@@ -619,13 +619,13 @@ void CManikin::Update() {
 	(this->*g_manikinStateList[this->state])();
 	(this->*g_manikinAnimationStates[this->animation])();
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->model->Animate(this->clip, this->frame);
 	this->QueueQueries();
 	PopMatrix();
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	RotateY(this->heading + 0x8000);
 	this->model->Animate(this->clip, this->frame);
 	if ((this->owner->flags & 0x8000) && this->tag != -1) {
@@ -736,7 +736,7 @@ void CManikin::KnockSideAhead() {
 
 // Address: 0x000E6590
 // Status: matching
-// The contact of the sphere (the first of the list that touches the stage):
+// The contact of the sphere (the first of the list that touches a player):
 // the velocity is the slide along it, and the state is picked from the turn
 // it makes with the heading of the object.
 void CManikin::ReactToContact() {
@@ -772,15 +772,15 @@ void CManikin::ReactToContact() {
 		float side = vDot(&this->velocity, &forward);
 		this->owner->speed = speed;
 		if (side > 0.7f) {
-			this->TurnAhead(hit);
+			this->StartKnockAhead(hit);
 		} else if (side < -0.7f) {
-			this->TurnBehind(hit);
+			this->StartKnockBehind(hit);
 		} else {
 			vVecProd(&cross, &forward, &this->velocity);
 			if (cross.y >= 0.0f) {
-				this->TurnSideBehind(hit);
+				this->StartKnockSideBehind(hit);
 			} else {
-				this->TurnSideAhead(hit);
+				this->StartKnockSideAhead(hit);
 			}
 		}
 		if (this->owner->speed > 1.6203704f) {

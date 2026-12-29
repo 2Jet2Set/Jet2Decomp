@@ -1,6 +1,5 @@
 /* JSRF Decompilation: JSRF/Stage/CFadingModel.cpp
-Object 0x000C4510-0x000C4CEF: the effect actions CFadingModel (vtable
-0x001CDDE0) and CBouncingParticle (vtable 0x001CDE20) and the two free functions
+Object 0x000C4510-0x000C4CEF: the effect actions CFadingModel (vtable 0x001CDDE0) and CKigurumiPiece (vtable 0x001CDE20, a piece of the costume of CKigurumi) and the two free functions
 that make them (0x000C4B70, 0x000C4BE0).
 */
 
@@ -8,14 +7,14 @@ that make them (0x000C4B70, 0x000C4BE0).
 #include "CFadingModel.hpp"
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "../Actor/CHomingTrail.hpp" // EnemyFile
 
 struct SegmentHits;
 
 // The enemy file of the fading models: the table of models at 0x00 and the
 // table of animations at 0x18
 struct FadingModelFile {
-	Progress ** models;      // 0x00
+	CModel ** models;        // 0x00
 	BYTE        pad_0x04[0x14];
 	Motion **   animations;  // 0x18
 };
@@ -29,7 +28,7 @@ struct FadingModelFile {
 CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT kind)
 	: CActBase(lpParent, ActID, Flags) {
 	FadingModelFile * file = (FadingModelFile *)FileGet(eFILETYPE_ENEMY, g_fadingModelFiles[kind], 0, 0);
-	this->progress = file->models[g_fadingModelModels[kind]];
+	this->model = file->models[g_fadingModelModels[kind]];
 	this->animation = file->animations[g_fadingModelAnimations[kind]];
 	this->frame = 0.0f;
 	this->fade = 1.0f;
@@ -65,7 +64,7 @@ CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UI
 // fade the model out. The effects that follow the model are moved to its
 // nodes.
 void CFadingModel::Exec0Default() {
-	if (!addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (!AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		if ((float)this->animation->frames - 1.0f - this->frame <= 30.0f) {
 			this->fade -= 1.0f / 60.0f;
 			if (this->fade < 0.0f) {
@@ -79,7 +78,7 @@ void CFadingModel::Exec0Default() {
 	if (this->handles[0] != 0) {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager != NULL) {
-			this->progress->Animate(this->animation, this->frame);
+			this->model->Animate(this->animation, this->frame);
 			switch (this->kind) {
 			case 3: {
 				int nodes[2];
@@ -87,9 +86,9 @@ void CFadingModel::Exec0Default() {
 				nodes[1] = 4;
 				for (UINT i = 0; i < 2; i++) {
 					D3DVECTOR4 position;
-					this->progress->LoadMeshMatrix(nodes[i]);
+					this->model->LoadMeshMatrix(nodes[i]);
 					TransformVertex(&position.x, NULL);
-					manager->SetDirection(this->handles[i], (D3DVECTOR *)&position);
+					manager->SetPosition(this->handles[i], (D3DVECTOR *)&position);
 				}
 				break;
 			}
@@ -101,9 +100,9 @@ void CFadingModel::Exec0Default() {
 				nodes[3] = 4;
 				for (UINT i = 0; i < 4; i++) {
 					D3DVECTOR4 position;
-					this->progress->LoadMeshMatrix(nodes[i]);
+					this->model->LoadMeshMatrix(nodes[i]);
 					TransformVertex(&position.x, NULL);
-					manager->SetDirection(this->handles[i], (D3DVECTOR *)&position);
+					manager->SetPosition(this->handles[i], (D3DVECTOR *)&position);
 				}
 				break;
 			}
@@ -118,8 +117,8 @@ void CFadingModel::DrawListDefault(unsigned phase) {
 	MultiMatrix(this->matrix);
 	switch (phase) {
 	case 8:
-		this->progress->alphaOverride = this->fade;
-		this->progress->Draw(this->animation, this->frame);
+		this->model->alphaOverride = this->fade;
+		this->model->Draw(this->animation, this->frame);
 		break;
 	case 7: {
 		D3DVECTOR position;
@@ -141,9 +140,9 @@ inline void CFadingModel::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000C4850
 // Status: matching
-// A particle at the position that moves along the direction (turned a
+// A piece of the costume at the position that moves along the direction (turned a
 // quarter either way by the parity of the position).
-CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading)
+CKigurumiPiece::CKigurumiPiece(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * direction, int heading)
 	: CActBase(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KIGURUMI, 0, 0);
 	this->model = file->models[4];
@@ -152,7 +151,7 @@ CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG
 	this->spin = 0;
 	this->heading = heading;
 	this->speed = 0.46296296f;
-	this->gravity = 0.8333333f;
+	this->verticalSpeed = 0.8333333f;
 	this->life = 1.0f;
 	this->bounced = 0;
 	MGLROTATE rotation;
@@ -173,7 +172,7 @@ CBouncingParticle::CBouncingParticle(CActBase * lpParent, eACTID ActID, eACTFLAG
 
 // Address: 0x000C4960
 // Status: matching
-void CBouncingParticle::Exec0Default() {
+void CKigurumiPiece::Exec0Default() {
 	if (this->life <= 0.0f) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
@@ -185,17 +184,17 @@ void CBouncingParticle::Exec0Default() {
 	}
 	this->position.x = this->velocity.x * this->speed + this->position.x;
 	this->position.z = this->velocity.z * this->speed + this->position.z;
-	this->position.y = this->position.y + this->gravity;
-	this->gravity = this->gravity - 1.0f / 36.0f;
+	this->position.y = this->position.y + this->verticalSpeed;
+	this->verticalSpeed = this->verticalSpeed - 1.0f / 36.0f;
 	g_collisionManager.makeAABB(&this->query.bounds, &this->position, 1, 4.0f);
 	g_collisionManager.addQuery(&this->query, -1);
 }
 
 // Address: 0x000C4A10
 // Status: matching
-void CBouncingParticle::DrawListDefault(unsigned phase) {
+void CKigurumiPiece::DrawListDefault(unsigned phase) {
 	if (this->life > 0.0f) {
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		RotateY(this->heading);
 		RotateY(this->spin);
 		RotateY(this->tilt);
@@ -215,19 +214,19 @@ void CBouncingParticle::DrawListDefault(unsigned phase) {
 }
 
 // Slots 12 and 15: bodies that the linker folded into other objects.
-inline void CBouncingParticle::DrawListFreezeCam(unsigned phase) {
+inline void CKigurumiPiece::DrawListFreezeCam(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
-inline void CBouncingParticle::DrawListUncoveredPause(unsigned phase) {
+inline void CKigurumiPiece::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 // Address: 0x000C4A90
 // Status: matching
-// Pushes the particle out of the contact and reflects its movement at the
+// Pushes the piece out of the contact and reflects its movement at the
 // normal, losing 30% of its speed.
-void CBouncingParticle::BounceOff(void * hit, BOOL stage) {
+void CKigurumiPiece::BounceOff(void * hit, BOOL stage) {
 	D3DVECTOR * normal;
 	if (stage) {
 		SegmentStageHit * stageHit = (SegmentStageHit *)hit;
@@ -240,13 +239,13 @@ void CBouncingParticle::BounceOff(void * hit, BOOL stage) {
 	}
 	D3DVECTOR direction = this->velocity;
 	direction.x = direction.x * this->speed;
-	direction.y = this->gravity;
+	direction.y = this->verticalSpeed;
 	direction.z = direction.z * this->speed;
 	float length = vNormalizedEx(&direction, &direction);
 	float dot = vDot(&direction, normal);
 	vAddProd(&direction, normal, dot * -2.0f);
 	vMultNorm(&direction, &direction, length * 0.7f);
-	this->gravity = direction.y;
+	this->verticalSpeed = direction.y;
 	direction.y = 0.0f;
 	this->speed = vNormalizedEx(&this->velocity, &direction);
 }
@@ -260,17 +259,17 @@ void SpawnFadingModel(UINT kind) {
 
 // Address: 0x000C4BE0
 // Status: matching
-void SpawnParticle(int kind, D3DVECTOR * position, D3DVECTOR * direction, int heading) {
+void SpawnKigurumiPiece(int kind, D3DVECTOR * position, D3DVECTOR * direction, int heading) {
 	CActBase * mission = g_lpActMan->GetAction(eACTID_MISSION);
 	if (kind == 0) {
-		new CBouncingParticle(mission, (eACTID)-1, (eACTFLAG)0x100, position, direction, heading);
+		new CKigurumiPiece(mission, (eACTID)-1, (eACTFLAG)0x100, position, direction, heading);
 	}
 }
 
 // Address: 0x000C4C60
 // Status: matching
 // Looks for a contact when the query has results and bounces off it.
-void CBouncingParticle::Exec1Default() {
+void CKigurumiPiece::Exec1Default() {
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 		SegmentHits probe;
 		void * hit;

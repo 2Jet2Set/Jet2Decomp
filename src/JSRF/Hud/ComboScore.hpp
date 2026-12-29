@@ -1,14 +1,13 @@
 /* JSRF Decompilation: JSRF/Hud/ComboScore.hpp
 Declarations for the object at 0x000FFB90 (see ComboScore.cpp): the action
-CComboScore (vtable 0x001D1CB0), the counter of collected souls that is shown
-beside a window of the mission manager, three groups of digit sprites and a
+CComboScore (vtable 0x001D1CB0), the trick score, the multiplier and the combo score shown in a player's window, three groups of digit sprites and a
 label.
 */
 
 #ifndef COMBOSCORE_HPP
 #define COMBOSCORE_HPP
 
-#include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and EffectModel.hpp
+#include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and CCaption.hpp
 #include "CTextBox.hpp"   // drawText, WriteDigits, rint
 
 extern BOOL g_alphaBlendEnabled;

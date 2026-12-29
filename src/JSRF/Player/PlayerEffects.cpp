@@ -3,7 +3,7 @@ Actions of the player (made by CPlayer::CPlayer or by each other), 0x000947F0-0x
 CPlayerEffects (the effects that follow the player) and CWindEffect (the wind
 effect), then the skate ribbons CSkateRibbon and CWallrideRibbon with the classes
 that fade a copy of one side out, CFadingRibbon and CFadingWallrideRibbon.
-Object edge: 0x94780 is the last CPlayer method (PlayerLandState); this object
+Object edge: 0x94780 is the last CPlayer method (PlayerHits); this object
 starts at a constructor that stores a new vtable and calls CActBase::CActBase,
 and nothing between the two calls across the edge. The object goes on past
 0x973AF: the scalar deleting destructors (0x97370-0x973B0 and on), the
@@ -23,7 +23,7 @@ the surviving body are identical-code folds.
 
 #include "PlayerEffects.hpp"
 #include "PlayerHelpers.hpp"
-#include "../Effect/CShards.hpp" // CollisionPlane, DistanceToPlane
+#include "../Stage/CShatteringStageObjects.hpp" // CollisionPlane, DistanceToPlane
 #include "../../MUSASHI/MMath.hpp"
 
 float __cdecl FAbs(float x);
@@ -59,7 +59,7 @@ extern int g_texIndexPerStage[4];
 
 // Keeps one effect of CEffectManager in step with whether it is wanted:
 // starts it (CreateEffect) the first time, shows it again after it was hidden
-// (RestartEffect), moves it (SetDirection), points it (SetNormal, when dir is
+// (SetEmissionStopped), moves it (SetPosition), points it (SetDirection, when dir is
 // given) and scales it (SetBlend, when useScale is set); an unwanted effect
 // that is shown gets hidden. A macro: the original recomputes every argument
 // address at each use, where an inline function's parameters are kept in
@@ -71,19 +71,19 @@ extern int g_texIndexPerStage[4];
 			*(active) = 1; \
 		} else { \
 			if (*(active) == 0) { \
-				(effects)->RestartEffect(*(handle), 0); \
+				(effects)->SetEmissionStopped(*(handle), 0); \
 				*(active) = 1; \
 			} \
-			(effects)->SetDirection(*(handle), (position)); \
+			(effects)->SetPosition(*(handle), (position)); \
 			if ((dir) != NULL) { \
-				(effects)->SetNormal(*(handle), (dir)); \
+				(effects)->SetDirection(*(handle), (dir)); \
 			} \
 			if (useScale) { \
 				(effects)->SetBlend(*(handle), (scale)); \
 			} \
 		} \
 	} else if (*(active) != 0) { \
-		(effects)->RestartEffect(*(handle), 1); \
+		(effects)->SetEmissionStopped(*(handle), 1); \
 		*(active) = 0; \
 	} \
 }
@@ -404,8 +404,8 @@ void CWindEffect::Exec1Default() {
 				if (effects->IsOver(this->handle) == 1) {
 					this->playing = 0;
 				} else {
-					effects->SetDirection(this->handle, &player->attachPointsWorld[11]);
-					effects->SetNormal(this->handle, &direction);
+					effects->SetPosition(this->handle, &player->attachPointsWorld[11]);
+					effects->SetDirection(this->handle, &direction);
 				}
 			} else {
 				if (this->playing != 0) {
@@ -519,8 +519,8 @@ void CSkateRibbon::Exec1Default() {
 					dirA.x = this->segments[i][1].a.x - this->segments[i][0].a.x;
 					dirA.y = this->segments[i][1].a.y - this->segments[i][0].a.y;
 					dirA.z = this->segments[i][1].a.z - this->segments[i][0].a.z;
-					effects->SetDirection(this->handles[i][0], &this->segments[i][0].a);
-					effects->SetNormal(this->handles[i][0], &dirA);
+					effects->SetPosition(this->handles[i][0], &this->segments[i][0].a);
+					effects->SetDirection(this->handles[i][0], &dirA);
 				}
 				if (this->handles[i][1] < 0) {
 					this->handles[i][1] = effects->CreateEffect(7, &this->segments[i][0].b, NULL);
@@ -529,8 +529,8 @@ void CSkateRibbon::Exec1Default() {
 					dirB.x = this->segments[i][1].b.x - this->segments[i][0].b.x;
 					dirB.y = this->segments[i][1].b.y - this->segments[i][0].b.y;
 					dirB.z = this->segments[i][1].b.z - this->segments[i][0].b.z;
-					effects->SetDirection(this->handles[i][1], &this->segments[i][0].b);
-					effects->SetNormal(this->handles[i][1], &dirB);
+					effects->SetPosition(this->handles[i][1], &this->segments[i][0].b);
+					effects->SetDirection(this->handles[i][1], &dirB);
 				}
 			}
 			UINT n = this->counts[i];
@@ -765,8 +765,8 @@ void CWallrideRibbon::Exec1Default() {
 					dirA.x = this->segments[i][1].a.x - this->segments[i][0].a.x;
 					dirA.y = this->segments[i][1].a.y - this->segments[i][0].a.y;
 					dirA.z = this->segments[i][1].a.z - this->segments[i][0].a.z;
-					effects->SetDirection(this->handles[i][0], &this->segments[i][0].a);
-					effects->SetNormal(this->handles[i][0], &dirA);
+					effects->SetPosition(this->handles[i][0], &this->segments[i][0].a);
+					effects->SetDirection(this->handles[i][0], &dirA);
 				}
 				if (this->handles[i][1] < 0) {
 					this->handles[i][1] = effects->CreateEffect(9, &this->segments[i][0].b, NULL);
@@ -775,8 +775,8 @@ void CWallrideRibbon::Exec1Default() {
 					dirB.x = this->segments[i][1].b.x - this->segments[i][0].b.x;
 					dirB.y = this->segments[i][1].b.y - this->segments[i][0].b.y;
 					dirB.z = this->segments[i][1].b.z - this->segments[i][0].b.z;
-					effects->SetDirection(this->handles[i][1], &this->segments[i][0].b);
-					effects->SetNormal(this->handles[i][1], &dirB);
+					effects->SetPosition(this->handles[i][1], &this->segments[i][0].b);
+					effects->SetDirection(this->handles[i][1], &dirB);
 				}
 			}
 			UINT n = this->counts[i];
@@ -1115,9 +1115,9 @@ void CPickupEffect::Exec0Default() {
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 		} else {
-			effects->SetDirection(this->handle, &player->attachPointsWorld[this->point]);
+			effects->SetPosition(this->handle, &player->attachPointsWorld[this->point]);
 			if (this->type == 0x12) {
-				effects->SetNormal(this->handle, &player->upDirection);
+				effects->SetDirection(this->handle, &player->upDirection);
 			}
 		}
 	}

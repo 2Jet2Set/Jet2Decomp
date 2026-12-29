@@ -36,11 +36,11 @@ extern char * g_soundEffectDir;       // directory of the sound effect files
 
 // The sound device (g_soundSystem): a COM style interface, the vtable is the first
 // field. Only the slots this object calls are named.
-#include "../../MUSASHI/CSoundManager.hpp"
+#include "../../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
 int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * location);
 
-// The descriptions of the sounds of a bank, made by DescribeBank
+// The descriptions of the sounds of a bank, made by CreateBankSounds
 #include "../../MUSASHI/SoundCreationEntry.hpp"
 extern const struct tWAVEFORMATEX g_pcmStereo22050_16;   // PCM, 2 channels, 22050 Hz, 16 bits: one of the sound system's formats
 

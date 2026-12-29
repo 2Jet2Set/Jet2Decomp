@@ -43,7 +43,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	this->motions[0] = NULL;
 	this->motions[1] = NULL;
 	this->regionHandle = -1;
-	this->regionValue = 0.0f;
+	this->lightValue = 0.0f;
 	this->frames[0] = 0.0f;
 	this->frames[1] = 0.0f;
 	if (placement == NULL) {
@@ -62,9 +62,9 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xB);
 	this->data = table[entry];
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->placement.position.x);
+	TranslateCoord(&this->placement.position.x);
 	RotateCoord(this->placement.angles, 0);
-	SetTranslateTransformedCoord(&this->data.objectOffset.x);
+	TranslateCoord(&this->data.objectOffset.x);
 	D3DVECTOR4 position;
 	GetTranslate(&position.x);
 	GetRotationCoord(this->angles, 0);
@@ -83,8 +83,8 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	this->counter = 0;
 	this->flags = 0;
 	this->alpha = 0xFF;
-	this->models[0] = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model0Key);
-	this->models[1] = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model1Key);
+	this->models[0] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model0Key);
+	this->models[1] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model1Key);
 	if (this->models[0] != NULL && this->models[1] != NULL) {
 		if (this->data.radius == 0.0f) {
 			this->radius = this->models[0]->meshes->sphere.w;
@@ -145,7 +145,7 @@ void CSwingDoors::Exec0Default() {
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
-		this->regionValue = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
+		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
 		if (this->drawn != 0 && this->collider.parts != NULL) {
@@ -212,8 +212,7 @@ inline void CSwingDoors::Exec0Event() {
 
 // Address: 0x000AECD0
 // Status: matching
-// State 1 (once drawn and visible) starts the motions when a stage contact of
-// the sphere pushes harder than 0.1, on the side given by the contact and the
+// State 1 (once drawn and visible) starts the motions when the player or an enemy pushes the sphere harder than 0.1, on the side given by the contact and the
 // object's heading. States 2 and 3 run on while touched and play the motions
 // back (state 4) once nothing touches the object.
 void CSwingDoors::Exec1Default() {
@@ -283,7 +282,7 @@ inline void CSwingDoors::Exec1Event() {
 // visible; pass 3 draws both models at their frames, mirrored along z (with
 // the cull mode switched) when the object was touched from the other side.
 void CSwingDoors::DrawListDefault(unsigned phase) {
-	if (this->regionHandle == -1 || !g_stageRegions.IsRegionMarked(this->regionHandle)) {
+	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;
 	}
 	this->drawn = 1;
@@ -295,9 +294,9 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 			g_pMGameGLInterface->SetCullMode(0);
 		}
 		if (this->models[0] != NULL) {
-			this->models[0]->stage1AlphaOffset = this->regionValue;
+			this->models[0]->stage1VOffset = this->lightValue;
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->data.model0Offset.x);
+			TranslateCoord(&this->data.model0Offset.x);
 			if (this->touchSide <= 0.0f) {
 				ScaleZ(this->touchSide);
 			}
@@ -306,9 +305,9 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 			PopMatrix();
 		}
 		if (this->models[1] != NULL) {
-			this->models[1]->stage1AlphaOffset = this->regionValue;
+			this->models[1]->stage1VOffset = this->lightValue;
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->data.model1Offset.x);
+			TranslateCoord(&this->data.model1Offset.x);
 			if (this->touchSide <= 0.0f) {
 				ScaleZ(this->touchSide);
 			}
@@ -322,7 +321,7 @@ void CSwingDoors::DrawListDefault(unsigned phase) {
 		break;
 	case 2:
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
 		ScaleCoord(this->scale);
 		StoreMatrix(this->matrix);

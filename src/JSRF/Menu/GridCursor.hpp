@@ -13,7 +13,7 @@ The class is in CGridCursor.hpp.
 
 #include <string.h>
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CCharacterGrid, CLightingAction), CVersusMenu, XGetDevices
-#include "../Mission/RacePathManager.hpp"   // Progress (CLensFlare.hpp)
+#include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp)
 
 #include "CRoboyMenuFull.hpp"
 

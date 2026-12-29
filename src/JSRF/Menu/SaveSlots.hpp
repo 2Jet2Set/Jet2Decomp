@@ -9,8 +9,8 @@ object before. The class is in CSaveSlots.hpp.
 #ifndef SAVESLOTS_HPP
 #define SAVESLOTS_HPP
 
-#include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Progress, Motion, Language)
-#include "../Effect/CLensFlare.hpp"   // Progress, LightStack
+#include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion, Language)
+#include "../Effect/CLensFlare.hpp"   // CModel, LightStack
 #include "../Hud/CTextBox.hpp"   // drawText
 #include "../../MUSASHI/MMatrix.hpp"
 

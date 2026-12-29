@@ -59,9 +59,9 @@ ULONG __stdcall CInputDevice::Release() {
 
 // Address: 0x00161C90
 // Status: matching
-// The size of the buffer of a device type (in the units of the data format: 5 for a mouse, 6
-// for the others).
-HRESULT __stdcall CInputDevice::GetBufferSize(DWORD devType, DWORD * out) {
+// The cooperative level of a device type: exclusive for a mouse, nonexclusive for the others,
+// both foreground.
+HRESULT __stdcall CInputDevice::GetCooperativeFlags(DWORD devType, DWORD * out) {
 	switch ((BYTE)devType) {
 	case 0x12:
 		*out = 5;
@@ -200,7 +200,7 @@ HRESULT __stdcall CInputDevice::SetAxisRange(int axis, int min, int max) {
 
 // Address: 0x00161F80
 // Status: matching
-// Reads a property of the device as a whole (property 3, object 8 by offset).
+// Reads the granularity (property 3) of the Z axis, the object at offset 8.
 HRESULT __stdcall CInputDevice::GetGranularity(DWORD * out) {
 	HRESULT hr;
 	if (this->native != NULL) {
@@ -234,7 +234,7 @@ HRESULT __stdcall CInputDevice::CreateDeviceEffect(const IID * rguid, const void
 
 // Address: 0x00162AB0
 // Status: matching
-// Creates one of the supported effect descriptions and initializes its wrapper (slot 10).
+// Creates the effect the description names and downloads it to the device.
 HRESULT __stdcall CInputDevice::CreateEffectFromDesc(ForceEffectDescription * desc, IUnknown ** out) {
 	HRESULT hr;
 	if (this->native != NULL) {
@@ -690,18 +690,18 @@ HRESULT __stdcall CInputDevice::GetDataFormat(DIDataFormat * format) {
 
 // Address: 0x001629C0
 // Status: matching
-HRESULT __stdcall CInputDevice::SetRepeatThreshold(DWORD threshold) {
+HRESULT __stdcall CInputDevice::SetDoublePressTime(DWORD doublePressTime) {
 	if (this->tracker != NULL) {
-		return this->tracker->SetRepeatThreshold(threshold);
+		return this->tracker->SetDoublePressTime(doublePressTime);
 	}
 	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x001629E0
 // Status: matching
-HRESULT __stdcall CInputDevice::GetRepeatThreshold(DWORD * out) {
+HRESULT __stdcall CInputDevice::GetDoublePressTime(DWORD * out) {
 	if (this->tracker != NULL) {
-		return this->tracker->GetRepeatThreshold(out);
+		return this->tracker->GetDoublePressTime(out);
 	}
 	return CO_E_NOTINITIALIZED;
 }
@@ -712,7 +712,7 @@ HRESULT __stdcall CInputDevice::GetRepeatThreshold(DWORD * out) {
 
 // Address: 0x00162BC0
 // Status: matching
-// Passes each object's native state value and its mapped value to slot 6.
+// Passes each object its state value and the frames it has been held (slot 6).
 HRESULT __stdcall CInputDevice::PassStateToObjects() {
  TrackerInfo data;
  HRESULT hr = this->tracker->GetTrackerInfo(&data);
@@ -732,7 +732,7 @@ HRESULT __stdcall CInputDevice::PassStateToObjects() {
      mapped = *(DWORD *)(entry + mapping);
      value = *(DWORD *)(values + offset);
     }
-    object->vtbl->SetValues((IUnknown *)object, value, mapped);
+    object->vtbl->SetState((IUnknown *)object, value, mapped);
    }
   }
  }
@@ -1021,7 +1021,7 @@ HRESULT __stdcall CInputDevice::Initialize(DWORD manager, DWORD window, IDirectI
   this->stateMapping = g_joystickStateMapping;
   hr = device->vtbl->SetDataFormat(device, &this->info.format);
   if (hr >= 0) {
-   hr = GetBufferSize(this->info.caps.dwDevType, &this->cooperativeFlags);
+   hr = GetCooperativeFlags(this->info.caps.dwDevType, &this->cooperativeFlags);
    if (hr >= 0) {
     hr = device->vtbl->SetCooperativeLevel(device, this->window, this->cooperativeFlags);
     if (hr >= 0) {

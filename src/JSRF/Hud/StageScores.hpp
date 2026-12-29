@@ -10,8 +10,8 @@ test runs are done. The class is in CStageScores.hpp.
 #define STAGESCORES_HPP
 
 #include <string.h>
-#include "../Menu/CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Progress, Motion)
-#include "../Menu/CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (Progress), TextStringWidth, drawTextEx
+#include "../Menu/CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (CModel, Motion)
+#include "../Menu/CUncoveredPauseMenu.hpp"   // RacePathManager.hpp (CModel), TextStringWidth, drawTextNow
 #include "CTextBox.hpp"   // drawText
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Files/Language.hpp"
@@ -28,7 +28,7 @@ extern UINT tagIdsPoisonJam[5];
 extern UINT tagIdsImmortals[5];
 extern UINT tagIdsZeroBeat[5];
 extern char ** stageNames[5];
-extern ePLAYERCHARID someCharIdArray[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
 extern UINT g_activeController;
 void showCharacterJoinMessage(int character, int controller);
 

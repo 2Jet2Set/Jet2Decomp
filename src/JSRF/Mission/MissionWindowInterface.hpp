@@ -14,12 +14,12 @@ window.
 
 void __cdecl SetWindowPartFlags(UINT ActID, UINT mask, int on);
 void __cdecl SetWindowParts(UINT ActID, UINT mask, int make);
-void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int on);
-void __cdecl SetWindowEffectPart(UINT ActID, D3DVECTOR * point, int on);
+void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on);
+void __cdecl SetWindowFlagMarker(UINT ActID, D3DVECTOR * point, int on);
 void __cdecl MakeWindowCounter(UINT ActID, int part, int count, int total, int unused);
 void __cdecl SetWindowMissionFigures(UINT ActID, UINT mode);
-void __cdecl SetWindowValues(UINT ActID, UINT type, int first, int second, int third);
-void __cdecl Clear(UINT ActID, eCLEARTYPE Type);
+void __cdecl ShowWindowPopup(UINT ActID, UINT type, int first, int second, int third);
+void __cdecl ShowWindowClearScreen(UINT ActID, eCLEARTYPE Type);
 void __cdecl ShowWindowMenu(UINT ActID, int kind);
 int  __cdecl IsWindowClearScreenGone(UINT ActID);
 int  __cdecl WindowMenuSelection(UINT windowID);
@@ -28,15 +28,15 @@ void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT op
 void __cdecl StartWindowCanAnimation(UINT ActID);
 void __cdecl UseCanPowerUp(UINT ActID, int count);
 void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float throwAngle);
-void __cdecl FadeWindowPictures(UINT ActID, int direction);
-BOOL __cdecl IsWindowPictureFadeDone(UINT ActID);
+void __cdecl SetWindowItemRoulette(UINT ActID, int stop);
+BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
 
 // The mission script commands that go through the windows and the overlays (CmdArg is in
 // CMission.hpp; this unit declares its own copy, see the .cpp)
 union CmdArg;
-void showOverlay1(CmdArg * args);
-void __cdecl SetPlayerOverlayFlag(CmdArg * args, int flag);
-void showOverlay2(CmdArg * lpArg);
-void __cdecl ScriptFade(CmdArg * args, int flag);
+void ShowPlayerCountdown(CmdArg * args);
+void __cdecl SetPlayerOverlay0(CmdArg * args, int flag);
+void ScriptShowOverlay(CmdArg * lpArg);
+void __cdecl SetScreenElement(CmdArg * args, int flag);
 
 #endif

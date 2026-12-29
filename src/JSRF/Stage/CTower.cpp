@@ -34,7 +34,7 @@ CTower::CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecor
 	if (effects != NULL) {
 		D3DVECTOR vertex;
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		PushMatrix();
 		TransformVertex(&vertex.x, &g_towerFarPoint.x);
 		this->effects[0] = effects->CreateEffect(0x80, &vertex, NULL);
@@ -59,29 +59,28 @@ CTower::~CTower() {
 // Address: 0x000F0AC0
 // Status: matching
 void CTower::Exec0Default() {
-	addModOrClamp(this->animations->entries[0], &this->frames[0], 0.5f, FALSE);
-	addModOrClamp(this->animations->entries[1], &this->frames[1], 0.5f, FALSE);
+	AdvanceMotionFrame(this->animations->entries[0], &this->frames[0], 0.5f, FALSE);
+	AdvanceMotionFrame(this->animations->entries[1], &this->frames[1], 0.5f, FALSE);
 }
 
 // Address: 0x000F0B00
 // Status: matching
-// Draw lists 3 poses the five parts of the model, 2 only takes the depth of
-// the place, 17 and 18 pose the fourth part.
+// Pass 3 draws five of the six models, 2 only takes the depth of the place, 17 and 18 draw the fourth.
 void CTower::DrawListDefault(unsigned phase) {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	switch (phase) {
 	case 3:
 		RotateCoord(&this->angles.x, 0);
-		this->models[0]->stage1AlphaOffset = this->light;
+		this->models[0]->stage1VOffset = this->light;
 		this->models[0]->Draw(this->animations->entries[0], this->frames[0]);
-		SetTranslateTransformedCoord(&g_towerModelOffset.x);
-		this->models[1]->stage1AlphaOffset = this->light;
+		TranslateCoord(&g_towerModelOffset.x);
+		this->models[1]->stage1VOffset = this->light;
 		this->models[1]->Draw(this->animations->entries[1], this->frames[1]);
-		this->models[2]->stage1AlphaOffset = this->light;
+		this->models[2]->stage1VOffset = this->light;
 		this->models[2]->DrawAt(this->models[1]);
-		this->models[4]->stage1AlphaOffset = this->light;
+		this->models[4]->stage1VOffset = this->light;
 		this->models[4]->DrawAt(this->models[1]);
-		this->models[5]->stage1AlphaOffset = this->light;
+		this->models[5]->stage1VOffset = this->light;
 		this->models[5]->DrawAt(this->models[1]);
 		break;
 	case 2: {

@@ -4,7 +4,7 @@ FRNG.hpp. A linear congruential generator: state * 141 + 971, kept
 to 15 bits.
 
 The constructor is inline: expanded into g_fRng's initializer, which folds into zero storage, so g_fRng has none, as in
-the image; defined ahead of that use, it is still compiled out of line, where SparksUpdate's g_stageObjectRng calls it.
+the image; defined ahead of that use, it is still compiled out of line, where CTumblingStageObjects's g_stageObjectRng calls it.
 */
 
 #include "FRNG.hpp"

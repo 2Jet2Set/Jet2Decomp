@@ -12,7 +12,7 @@ g_drawFactory makes, and the tables of glyph coordinates.
 #ifndef CRACEPLACE_HPP
 #define CRACEPLACE_HPP
 
-#include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and EffectModel.hpp
+#include "../Menu/CClearScreen.hpp"   // CMissionWindow, MenuVertex, and CCaption.hpp
 #include "CTextBox.hpp"   // rint, WriteDigits
 
 extern BOOL g_alphaBlendEnabled;
@@ -40,7 +40,7 @@ struct CRacePlace : CActBase {
 	MenuVertex  vertices[2][4]; // 0x50, two quads (0xB0 for the second)
 	int             texIndex;       // 0x110, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	UINT            saved;          // 0x114, state of the quad object
-	int             player;         // 0x118, owner's PlayerCursor (the cursor of the player)
+	int             player;         // 0x118, the owner's viewport (CMissionWindow::GetViewportIndex)
 	DWORD           unused_0x11C;
 	int             phase;          // 0x120, 0 first pass, 1 made, 3 deletes
 	DWORD           unused_0x124;

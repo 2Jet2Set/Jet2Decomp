@@ -65,8 +65,8 @@ CVersusTagSelect::~CVersusTagSelect() {
 
 // Address: 0x00134890
 // Status: matching
-// Looks for a player whose pad is missing: a player in the game (the global 0x1BC + player is not
-// zero, 0x1C0 to 0x1C3 here) needs its bit of XGetDevices. Sets missingPad to the first player
+// Looks for a player whose pad is missing: a player in the game (the global of the player, 0x1C0 to
+// 0x1C3, is not zero) needs its bit of XGetDevices. Sets missingPad to the first player
 // without one and returns 0, or returns 1.
 int CVersusTagSelect::HasAllPads() {
 	DWORD devices = XGetDevices(&XDEVICE_TYPE_GAMEPAD_TABLE);
@@ -125,7 +125,7 @@ void CVersusTagSelect::ResetPicks() {
 	for (int player = 0; player < 4; player++) {
 		for (int j = 0; j < 5; j++) {
 			this->tags[player].custom[j] = -1;
-			if (this->players[player].colour < 0) {
+			if (this->players[player].number < 0) {
 				this->tags[player].selected[j] = -1;
 			} else {
 				this->tags[player].selected[j] = player;
@@ -136,17 +136,17 @@ void CVersusTagSelect::ResetPicks() {
 
 // Address: 0x00134AB0
 // Status: matching
-// Reads the colours of the players from the globals 0x1BC to 0x1BF (-1 for a player who is not in
+// Reads the numbers of the players from the globals 0x1BC to 0x1BF (-1 for a player who is not in
 // the game), puts every player in state 0 and runs its step once, then sets up the rest.
 void CVersusTagSelect::StartSelection() {
 	for (int i = 0; i < 4; i++) {
-		DWORD colour = g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i));
-		if (colour >= 0xFF000000) {
-			this->players[i].colour = -1;
-		} else if (colour == 0) {
-			this->players[i].colour = -1;
+		DWORD number = g_lpActMan->GetGlobal((eGLOBAL)(0x1BC + i));
+		if (number >= 0xFF000000) {
+			this->players[i].number = -1;
+		} else if (number == 0) {
+			this->players[i].number = -1;
 		} else {
-			this->players[i].colour = colour;
+			this->players[i].number = number;
 		}
 	}
 	for (int i = 0; i < 4; i++) {
@@ -171,19 +171,19 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	}
 	g_pMGameGLInterface->setClearColour(0);
 	g_pMGameGLInterface->clear(-1);
-	if (g_pMGameGLInterface->return0() < 0) {
+	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
 	if (this->state == 5 || (this->state > 6 && this->state <= 9)) {
 		for (int i = 0; i < 4; i++) {
-			if (this->players[i].colour >= 0) {
+			if (this->players[i].number >= 0) {
 				this->DrawPlayerBar(i);
-				this->DrawSizeBars(i);
+				this->DrawSizeMarks(i);
 			}
 		}
 		this->DrawBackground();
 		for (int i = 0; i < 4; i++) {
-			if (this->players[i].colour >= 0) {
+			if (this->players[i].number >= 0) {
 				this->DrawTags(i);
 				this->DrawPlayerRow(i);
 			} else {
@@ -192,51 +192,51 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 		}
 	}
 	if (this->state == 9) {
-		this->DrawTitleFrame();
+		this->DrawMessageBox();
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:
 			switch (this->missingPad) {
 			case 0:
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202P\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202P\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
 				break;
 			case 1:
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202Q\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202Q\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
 				break;
 			case 2:
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202R\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202R\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
 				break;
 			case 3:
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202S\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.7f, 0.8f, "\203R\203\223\203g\203\215\201[\203\211\202\360\203|\201[\203g\202S\202\311\220\332\221\261\202\265$n\222\274\202\265\202\304\202\255\202\276\202\263\202\242\201B");
 				break;
 			}
 			break;
 		case eLANGUAGE_EN:
 			switch (this->missingPad) {
 			case 0:
-				drawTextEx(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 1.");
+				drawTextNow(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 1.");
 				break;
 			case 1:
-				drawTextEx(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 2.");
+				drawTextNow(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 2.");
 				break;
 			case 2:
-				drawTextEx(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 3.");
+				drawTextNow(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 3.");
 				break;
 			case 3:
-				drawTextEx(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 4.");
+				drawTextNow(170.0f, 194.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "to the controller port 4.");
 				break;
 			}
 			if (this->missingPad >= 0 && this->missingPad <= 3) {
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Please reconnect the controller");
 			}
 			break;
 		case eLANGUAGE_FR:
 			if (this->missingPad >= 0 && this->missingPad <= 3) {
-				drawTextEx(170.0f, 170.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Pour continuer, rebrancher la manette et appuyer sur START.");
+				drawTextNow(170.0f, 170.0f, 1.0f, 0xFF000000, 0.8f, 0.8f, "Pour continuer, rebrancher la manette et appuyer sur START.");
 			}
 			break;
 		}
 	}
-	g_pMGameGLInterface->ReturnZeroAlt();
+	g_pMGameGLInterface->EndScene();
 }
 
 // Address: 0x00134D50

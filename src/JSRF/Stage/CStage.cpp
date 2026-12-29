@@ -20,7 +20,7 @@ CStage::CStage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, StageBin * s
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x20810C);
 	this->stageFile = stageBin;
 	g_lpActMan->GetAction(eACTID_FILEMANAGER);
-	g_stageRegions.setFirstMember(this->stageFile->GetVisuals());
+	g_stageRegions.SetVisuals(this->stageFile->GetVisuals());
 }
 
 // Address: 0x00074C60
@@ -32,13 +32,13 @@ CStage::~CStage() {
 // Address: 0x00074C70
 // Status: matching
 // Registers the stage file's collisions and grind paths with the collision
-// manager, then calls AddTextureAnimations on the file.
+// manager, then calls AdvanceBackdropMotions on the file.
 void CStage::Exec0Default() {
 	this->collisions.header = (Collisions *)this->stageFile->GetCollisions();
 	g_collisionManager.registerStageCollisions(&this->collisions);
 	this->grindPaths.header = (GrindPathGroup * *)this->stageFile->GetRails();
 	g_collisionManager.registerStageGrindPath(&this->grindPaths);
-	this->stageFile->AddTextureAnimations();
+	this->stageFile->AdvanceBackdropMotions();
 }
 
 // Slots 6 and 12: not in this object's code; folded into the identical body

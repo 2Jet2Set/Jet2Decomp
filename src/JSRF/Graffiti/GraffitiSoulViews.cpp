@@ -6,9 +6,9 @@ appears and when it is collected, and the functions that spawn them.
 Folded methods. CGraffitiSoulSpawnView::Exec1FreezeCam and
 CGraffitiSoulCollectView::Exec0FreezeCam are in the vtables but not in this
 object's code: the linker folded them into identical bodies of other objects
-(0x0001E3C0 of CopSpawnView, 0x000439F0 of CMysteryTapeCollectView), as it
-did both views' DrawListFreezeCam into CopSpawnView's (0x0001E1A0). Without
-/Gy only COMDATs can be dropped, so they are inline (COMDAT) here. Conversely CopSpawnView's
+(0x0001E3C0 of CCopSpawnView, 0x000439F0 of CMysteryTapeCollectView), as it
+did both views' DrawListFreezeCam into CCopSpawnView's (0x0001E1A0). Without
+/Gy only COMDATs can be dropped, so they are inline (COMDAT) here. Conversely CCopSpawnView's
 Exec0FreezeCam and its camera function were folded into 0x00042880 and
 0x00042890 of this object.
 
@@ -75,7 +75,7 @@ CGraffitiSoulSpawnView::~CGraffitiSoulSpawnView() {
 
 // Address: 0x00042880
 // Status: matching
-// Shared body: slot 10 of this vtable and of CopSpawnView's, and slot 1
+// Shared body: slot 10 of this vtable and of CCopSpawnView's, and slot 1
 // (Exec0Default) of CFullScreenView's.
 void CGraffitiSoulSpawnView::Exec0FreezeCam() {
 	this->SaveLastCamera();
@@ -107,7 +107,7 @@ void CGraffitiSoulSpawnView::PlaceCamera() {
 	this->cameraRoll    = roll;
 }
 
-// Slot 12 of the vtable: CopSpawnView's method, folded into it at 0x0001E1A0.
+// Slot 12 of the vtable: CCopSpawnView's method, folded into it at 0x0001E1A0.
 void CGraffitiSoulSpawnView::DrawListFreezeCam(unsigned phase) {
 	switch (phase) {
 	case 0x14:
@@ -168,7 +168,7 @@ inline void CGraffitiSoulCollectView::Exec0FreezeCam() {
 	CameraBlock out;
 
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&player->position.x);
+	TranslateCoord(&player->position.x);
 	RotateX(player->drawAngleX);
 	RotateZ(player->drawAngleZ);
 	RotateY(player->drawAngleY + 0x8000);
@@ -251,8 +251,8 @@ void createGraffitiSoulCollectView(CActBase * lpParent, DWORD dwSoulID) {
 }
 
 // Slot 11 of the vtable. Not in this object's code: the linker folded it
-// into the identical CopSpawnView method at 0x0001E3C0
-// (CopSpawnView::Exec1FreezeCam), so it was a COMDAT, i.e. inline; it is verified by content
+// into the identical CCopSpawnView method at 0x0001E3C0
+// (CCopSpawnView::Exec1FreezeCam), so it was a COMDAT, i.e. inline; it is verified by content
 // there. Phase 0 advances the move and clamps it at 1; when its frame count
 // runs out it switches to phase 1 for 30 frames, after which the view
 // deletes itself and its children. The camera is placed every frame.

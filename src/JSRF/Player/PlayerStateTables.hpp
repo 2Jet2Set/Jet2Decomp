@@ -9,9 +9,9 @@ sequences, and the skate state step (UpdateSkateState to RumbleHit).
 #define PLAYERSTATETABLES_HPP
 
 #include "PlayerCombo.hpp"
-#include "PlayerLandState.hpp" // PlayerContactMethod, PlayerAngleMethod
+#include "PlayerHits.hpp" // PlayerContactMethod, PlayerAngleMethod
 #include "../Mission/RacePathManager.hpp" // CRumble (rumble player)
-#include "PlayerGrindView.hpp" // GRIND
+#include "PlayerGrind.hpp" // GRIND
 
 // One variant (0x30 bytes) of an entry of the table of the player's movement
 // states that GetStateEntry gives; the numbers are the offsets in the variant
@@ -44,8 +44,8 @@ struct PlayerStatePair {
 struct PlayerAnimEntry {
 	int  fileIndex;  // index into animationFiles
 	int  tiredFileIndex;  // the one used while tired (below tiredStamina), or -1
-	int  leanRightFileIndex;  // leaning right (kind 1), or -1
-	int  leanLeftFileIndex;  // leaning left (kind 2), or -1
+	int  positiveLeanFileIndex; // blended in for a lean above 0 (variant 1): uphill on a rail, left in a slide; or -1
+	int  negativeLeanFileIndex; // for a lean below 0 (variant 2), or -1
 	int  playsOnce;  // nonzero when the animation is played once and then stops
 	UINT moveFlags;  // movement flags it sets (PoseTableAnimation)
 };
@@ -54,9 +54,9 @@ extern PlayerStatePair g_playerStateEntries[];
 extern PlayerAnimEntry g_playerAnimEntries[];
 extern BYTE g_skateSoundFramesA[0x1C];
 extern BYTE g_skateSoundFramesB[0x1C];
-extern BYTE g_turnSoundFramesA[0x1C];
-extern BYTE g_turnSoundFramesB[0x1C];
-extern BYTE g_handplantSoundFrames[0x1C];
+extern BYTE g_slideSlopeUpSoundFramesA[0x1C];
+extern BYTE g_slideSlopeUpSoundFramesB[0x1C];
+extern BYTE g_slideSlopeDownSoundFrames[0x1C];
 extern UINT g_partModel0Variants[4];
 extern UINT g_partModel1Variants[4];
 extern UINT g_partModel2Variants[4];
@@ -69,18 +69,18 @@ extern UINT g_xTrickAnimations[4];
 extern UINT g_yTrickAnimations[4];
 extern UINT g_grindPathAnimations[0x20];
 
-extern PlayerContactMethod g_skateContactHandlers[12];
-extern PlayerAngleMethod g_skateMoveResultHandlers[4];
-extern PlayerMethod g_preSkateByDirection[8];
-extern PlayerMethod g_skateMoveResult1ByDirection[8];
-extern PlayerMethod g_skateMoveResult2ByDirection[8];
-extern PlayerMethod g_skateMoveResult3ByDirection[8];
-extern PlayerMethod g_wallrideMoveResult0ByDirection[8];
-extern PlayerMethod g_wallrideMoveResult1ByDirection[8];
-extern PlayerMethod g_wallrideMoveResult2ByDirection[8];
-extern PlayerMethod g_wallrideMoveResult3ByDirection[15];
+extern PlayerContactMethod g_skateContactMethods[12];
+extern PlayerAngleMethod g_skateMoveResultMethods[4];
+extern PlayerMethod g_skateInAirByDirection[8];
+extern PlayerMethod g_skateOnGroundByDirection[8];
+extern PlayerMethod g_skateOnRailByDirection[8];
+extern PlayerMethod g_skateOnWallByDirection[8];
+extern PlayerMethod g_wallrideInAirByDirection[8];
+extern PlayerMethod g_wallrideOnGroundByDirection[8];
+extern PlayerMethod g_wallrideOnRailByDirection[8];
+extern PlayerMethod g_wallrideOnWallByDirection[15];
 extern float g_boostAccelScale;
-extern PlayerContactMethod g_wallrideContactHandlers[12];
-extern PlayerAngleMethod g_wallrideMoveResultHandlers[4];
+extern PlayerContactMethod g_wallrideContactMethods[12];
+extern PlayerAngleMethod g_wallrideMoveResultMethods[4];
 
 #endif

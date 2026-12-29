@@ -5,7 +5,7 @@ Data only: tables used from several objects, between the data of two others.
 #include "Menu/CVersusTagCamera.hpp"
 
 
-extern VsRect g_vsTagRects[5];
+extern VsRect g_sizeMarkRects[5];
 
 // Address: 0x0022CA00
 VsRect g_playerBarRects[3] = {

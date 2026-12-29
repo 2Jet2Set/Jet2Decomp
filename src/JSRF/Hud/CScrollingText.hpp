@@ -1,4 +1,4 @@
-/* A scrolling line of text of the mission menu (vtable 0x001D3770, CharacterPortraits), like CMarquee. */
+/* A scrolling line of text of the pause screen (vtable 0x001D3770, CharacterPortraits), like CMarquee. */
 #ifndef CSCROLLINGTEXT_HPP
 #define CSCROLLINGTEXT_HPP
 

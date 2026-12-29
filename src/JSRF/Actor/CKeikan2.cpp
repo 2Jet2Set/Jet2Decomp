@@ -18,7 +18,7 @@ static RouteWalkerParams g_keikan2WalkParams = {
 // Address: 0x0021875C
 static MissionStateParams g_keikan2StateParams = { 0xF0, 0xB4, 0x258, 200.0f, NULL };
 
-// The places of the members of a flock of 1 to 5 (one more than the members)
+// The places of the members of a squad of 1 to 5 (one more than the members)
 // Address: 0x00218770
 static D3DVECTOR g_keikan2Formation1[2] = {
 	{ 0.0f, 0.0f, -10.0f },
@@ -70,19 +70,19 @@ static ColliderSpherePart g_keikan2ColliderParts[2] = {
 static ColliderSphere g_keikan2Collider = { g_keikan2ColliderParts, 2, { 0.0f, 9.0f, 0.0f, 9.0f } };
 
 // Inline: folded into 0x000B3DE0 (slot 15, inherited; the vtable needs a copy)
-inline void CPathEnemy::DrawListUncoveredPause(unsigned phase) {
+inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
 
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
-inline void CPathEnemy::LandRight() {
+inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == 2) {
 		this->state = 0x11;
 		this->counter = 0;
 	}
 }
 
-inline void CPathEnemy::LandLeft() {
+inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
 		this->state = 0xC;
 		this->counter = 0;
@@ -114,13 +114,13 @@ int __cdecl PlayKeikan2Sound(int event, D3DVECTOR * soundPosition) {
 }
 
 // State tables in the original data (not defined here).
-extern PathEnemyState g_keikan2AnimationStateTable[30];
-extern PathEnemyState g_keikan2StateTable[30];
+extern SquadEnemyState g_keikan2AnimationStateTable[30];
+extern SquadEnemyState g_keikan2StateTable[30];
 
 // Address: 0x000E30E0
 // Status: matching
 CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
-	: CPathEnemy(lpParent, ActID, Flags) {
+	: CSquadEnemy(lpParent, ActID, Flags) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0);
 	this->model = (EnemyModel *)file->models[1];
 	this->file = (AnimationTable *)file->animation;
@@ -145,7 +145,7 @@ CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->colliderTemplate = &g_keikan2Collider;
 	this->sweepFrom.w = 4.0f;
 	this->sweepTo.w = 4.0f;
-	this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+	this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 }
 
 // Address: 0x000E32A0
@@ -171,11 +171,11 @@ void MakeKeikan2(CMissionObject * owner) {
 	owner->walker = walk;
 	owner->attack = state;
 	owner->formation = g_keikan2Formations[owner->memberCount - 1];
-	owner->first = NULL;
+	owner->firstMember = NULL;
 	owner->callback = PlayKeikan2Sound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&owner->position.x);
+	TranslateCoord(&owner->position.x);
 	RotateZ(angles[2]);
 	RotateY(angles[1] + 0x8000);
 	RotateX(angles[0]);
@@ -186,7 +186,7 @@ void MakeKeikan2(CMissionObject * owner) {
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 		TransformVertex(&prev->position.x, &owner->formation[i].x);
-		member->drawPosition = prev->position;
+		member->nextPosition = prev->position;
 		prev->origin = prev->position;
 		prev->angles = owner->angles;
 	}
@@ -201,32 +201,32 @@ void MakeKeikan2(CMissionObject * owner) {
 // Status: matching
 // Symbol: _$E1
 // Address: 0x00258380
-PathEnemyState g_keikan2StateTable[30] = {
-	&CPathEnemy::Reset, &CPathEnemy::WaitForPlayer, &CPathEnemy::WaitForAnimEnd,
-	&CPathEnemy::FollowPath, &CPathEnemy::StartDive, &CPathEnemy::Airborne,
-	&CPathEnemy::LieAfterDive, &CPathEnemy::GetUp, &CPathEnemy::ReturnToPlace,
-	&CPathEnemy::FlyForwardSoft, &CPathEnemy::FlyForwardHard, &CPathEnemy::LandForward,
-	&CPathEnemy::LieForward, &CPathEnemy::GetUpForward, &CPathEnemy::FlyBackwardSoft,
-	&CPathEnemy::FlyBackwardHard, &CPathEnemy::LandBackward, &CPathEnemy::LieBackward,
-	&CPathEnemy::GetUpBackward, &CPathEnemy::FlyRight, &CPathEnemy::LandRight,
-	&CPathEnemy::FlyLeft, &CPathEnemy::LandLeft, &CPathEnemy::ClingToPlayer,
-	&CPathEnemy::DropForward, &CPathEnemy::DropBackward, &CPathEnemy::Tagged,
-	&CPathEnemy::StartFatalFall, &CPathEnemy::FatalFall, &CPathEnemy::Vanish,
+SquadEnemyState g_keikan2StateTable[30] = {
+	&CSquadEnemy::Reset, &CSquadEnemy::WaitForPlayer, &CSquadEnemy::WaitForAnimEnd,
+	&CSquadEnemy::KeepFormation, &CSquadEnemy::StartDive, &CSquadEnemy::Airborne,
+	&CSquadEnemy::LieAfterDive, &CSquadEnemy::GetUp, &CSquadEnemy::ReturnToPlace,
+	&CSquadEnemy::FlyForwardSoft, &CSquadEnemy::FlyForwardHard, &CSquadEnemy::LandForward,
+	&CSquadEnemy::LieForward, &CSquadEnemy::GetUpForward, &CSquadEnemy::FlyBackwardSoft,
+	&CSquadEnemy::FlyBackwardHard, &CSquadEnemy::LandBackward, &CSquadEnemy::LieBackward,
+	&CSquadEnemy::GetUpBackward, &CSquadEnemy::FlyRight, &CSquadEnemy::LandRight,
+	&CSquadEnemy::FlyLeft, &CSquadEnemy::LandLeft, &CSquadEnemy::ClingToPlayer,
+	&CSquadEnemy::DropForward, &CSquadEnemy::DropBackward, &CSquadEnemy::Tagged,
+	&CSquadEnemy::StartFatalFall, &CSquadEnemy::FatalFall, &CSquadEnemy::Vanish,
 };
 
 // Address: 0x0018BD40
 // Status: matching
 // Symbol: _$E3
 // Address: 0x00258290
-PathEnemyState g_keikan2AnimationStateTable[30] = {
-	&CPathEnemy::PlayStand, &CPathEnemy::PlayWalk, &CPathEnemy::PlayDive,
-	&CPathEnemy::PlayDiveLanding, &CPathEnemy::PlayLieAfterDive, &CPathEnemy::PlayGetUpAfterDive,
-	&CPathEnemy::PlayIdle, &CPathEnemy::PlayNotice, &CPathEnemy::PlayFlyForwardSoft,
-	&CPathEnemy::PlayFlyForwardHard, &CPathEnemy::PlayLandForward, &CPathEnemy::PlayGetUpForward,
-	&CPathEnemy::PlayFlyBackwardSoft, &CPathEnemy::PlayFlyBackwardHard, &CPathEnemy::PlayLandBackward,
-	&CPathEnemy::PlayGetUpBackward, &CPathEnemy::PlayFlyRight, &CPathEnemy::PlayLandRight,
-	&CPathEnemy::PlayFlyLeft, &CPathEnemy::PlayLandLeft, &CPathEnemy::GrabPlayer,
-	&CPathEnemy::HoldPlayer, &CPathEnemy::PlayDropForward, &CPathEnemy::PlayDropBackward,
-	&CPathEnemy::PlayTagged, &CPathEnemy::HoldLastFrame, &CPathEnemy::PlayFallForward,
-	&CPathEnemy::PlayFallForwardLanding, &CPathEnemy::PlayFallBackward, &CPathEnemy::PlayFallBackwardLanding,
+SquadEnemyState g_keikan2AnimationStateTable[30] = {
+	&CSquadEnemy::PlayStand, &CSquadEnemy::PlayWalk, &CSquadEnemy::PlayDive,
+	&CSquadEnemy::PlayDiveLanding, &CSquadEnemy::PlayLieAfterDive, &CSquadEnemy::PlayGetUpAfterDive,
+	&CSquadEnemy::PlayIdle, &CSquadEnemy::PlayNotice, &CSquadEnemy::PlayFlyForwardSoft,
+	&CSquadEnemy::PlayFlyForwardHard, &CSquadEnemy::PlayLandForward, &CSquadEnemy::PlayGetUpForward,
+	&CSquadEnemy::PlayFlyBackwardSoft, &CSquadEnemy::PlayFlyBackwardHard, &CSquadEnemy::PlayLandBackward,
+	&CSquadEnemy::PlayGetUpBackward, &CSquadEnemy::PlayFlyRight, &CSquadEnemy::PlayLandRight,
+	&CSquadEnemy::PlayFlyLeft, &CSquadEnemy::PlayLandLeft, &CSquadEnemy::PlayGrab,
+	&CSquadEnemy::PlayHold, &CSquadEnemy::PlayDropForward, &CSquadEnemy::PlayDropBackward,
+	&CSquadEnemy::PlayTagged, &CSquadEnemy::HoldLastFrame, &CSquadEnemy::PlayFallForward,
+	&CSquadEnemy::PlayFallForwardLanding, &CSquadEnemy::PlayFallBackward, &CSquadEnemy::PlayFallBackwardLanding,
 };

@@ -22,7 +22,7 @@ void CSquadAttack::Exec0() {
 void CSquadAttack::Start() {
 	this->state = 1;
 	this->counter = this->params->startFrames;
-	this->current = this->owner->first;
+	this->current = this->owner->firstMember;
 }
 
 // Address: 0x000C3DC0
@@ -33,7 +33,7 @@ void CSquadAttack::WaitForChase() {
 	UINT flags = owner->flags;
 	if (flags & 2) {
 		MissionObjectNode * node = g_missionPlayer->lists[owner->kind];
-		CMissionMember * element = owner->first;
+		CMissionMember * element = owner->firstMember;
 		while (node != NULL) {
 			CMissionObject * other = node->object;
 			if (other != owner && (other->flags & 2)) {
@@ -60,9 +60,9 @@ void CSquadAttack::WaitForChase() {
 // Address: 0x000C3E60
 // Status: matching
 // State 3: counts frames up to the time in the parameters, then marks the active nodes (0x80000000) and goes to state 4.
-void CSquadAttack::PassTurn() {
+void CSquadAttack::RecallMembers() {
 	CMissionObject * owner = this->owner;
-	CMissionMember * element = owner->first;
+	CMissionMember * element = owner->firstMember;
 	if (owner->flags & 0x10) {
 		if (element != NULL) {
 			do {
@@ -87,7 +87,7 @@ void CSquadAttack::PassTurn() {
 	}
 	this->counter++;
 	if (this->counter > this->params->turnFrames) {
-		element = this->owner->first;
+		element = this->owner->firstMember;
 		if (element != NULL) {
 			do {
 				if (element->flags & 2) {
@@ -109,7 +109,7 @@ void CSquadAttack::WaitForReturn() {
 	int count = this->counter;
 	this->counter = count + 1;
 	if (count < 600) {
-		for (CMissionMember * element = this->owner->first; element != NULL; element = element->next) {
+		for (CMissionMember * element = this->owner->firstMember; element != NULL; element = element->next) {
 			if (element->flags & 0x80000000) {
 				return;
 			}
@@ -143,6 +143,6 @@ SquadAttackState g_squadAttackStates[5] = {
 	&CSquadAttack::Start,
 	&CSquadAttack::WaitForChase,
 	&CSquadAttack::SendNextMember,
-	&CSquadAttack::PassTurn,
+	&CSquadAttack::RecallMembers,
 	&CSquadAttack::WaitForReturn
 };

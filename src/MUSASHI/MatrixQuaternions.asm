@@ -49,12 +49,12 @@ endm
 	extern ?g_lplpCurrentMatrix@@3PAPAMA:dword
 ; Address: 0x001BB7C0
 ; Status: matching
-; Symbol: ?Quaternion@@YIXPAUMGLQUATERNION@@@Z
+; Symbol: ?RotateQuaternion@@YIXPAUMGLQUATERNION@@@Z
 ; Rotate the current matrix by a quaternion
 ; Internally builds a matrix from a quaternion (stored at the bottom of the
 ; matrix stack) and then applies it to the current matrix.
-	public ?Quaternion@@YIXPAUMGLQUATERNION@@@Z
-?Quaternion@@YIXPAUMGLQUATERNION@@@Z proc near
+	public ?RotateQuaternion@@YIXPAUMGLQUATERNION@@@Z
+?RotateQuaternion@@YIXPAUMGLQUATERNION@@@Z proc near
 	; eax = q
 	mov edx, [?g_lplpCurrentMatrix@@3PAPAMA]
 	mov eax, ecx
@@ -189,7 +189,7 @@ endm
 	movaps [edx + 1 * 16], xmm1
 	movaps [edx + 2 * 16], xmm2
 	ret
-?Quaternion@@YIXPAUMGLQUATERNION@@@Z endp
+?RotateQuaternion@@YIXPAUMGLQUATERNION@@@Z endp
 
 	fill 6
 ; Address: 0x001BB960

@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Player/PlayerDamage.cpp
-A separate object: functions of PlayerLandState call forward into it, and a function never lies below a callee of its own object.
+A separate object: functions of PlayerHits call forward into it, and a function never lies below a callee of its own object.
 */
 
-#include "PlayerLandState.hpp"
+#include "PlayerHits.hpp"
 #include "PlayerStateTables.hpp" // PlayerStateEntry
 #include "../../MUSASHI/MMath.hpp"
 
@@ -159,13 +159,13 @@ void CPlayer::UpdateRise() {
 	MoveStep(&angle, NULL);
 	ClearOverlayState();
 	if (this->animationDone != 0) {
-		NextState(1);
+		EnterSkate(1);
 	}
 }
 
 // Address: 0x00093520
 // Status: matching
-int CPlayer::ReverseRamHit91
+int CPlayer::ReverseRamHitFront
 () {
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
@@ -180,7 +180,7 @@ int CPlayer::ReverseRamHit91
 
 // Address: 0x00093590
 // Status: matching
-int CPlayer::ReverseRamLayerA4
+int CPlayer::ReverseRamFlinchLeft
 () {
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
@@ -195,7 +195,7 @@ int CPlayer::ReverseRamLayerA4
 
 // Address: 0x00093610
 // Status: matching
-int CPlayer::ReverseRamLayerA5
+int CPlayer::ReverseRamFlinchRight
 () {
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->hitRecoverFrames = 0x78;
@@ -217,7 +217,7 @@ int CPlayer::ReverseLightContact
 
 // Address: 0x000936A0
 // Status: matching
-int CPlayer::LayerHitA4
+int CPlayer::FlinchLeft
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -226,7 +226,7 @@ int CPlayer::LayerHitA4
 
 // Address: 0x000936E0
 // Status: matching
-int CPlayer::LayerHitA5
+int CPlayer::FlinchRight
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -246,20 +246,20 @@ int CPlayer::ShoutBump
 
 // Address: 0x00093750
 // Status: matching
-int CPlayer::PassBallBackJump
+int CPlayer::PassBallKnockBackward
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 1, 0);
-	return StartBackwardJump();
+	return KnockBackward();
 }
 
 // Address: 0x00093790
 // Status: matching
-int CPlayer::PassBallForwardJump
+int CPlayer::PassBallKnockForward
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 1, 0);
-	return StartForwardJump();
+	return KnockForward();
 }
 
 // Address: 0x000937D0
@@ -291,7 +291,7 @@ int CPlayer::DropBallReverseHalfHeavy
 
 // Address: 0x00093880
 // Status: matching
-int CPlayer::DropBallLayerA4
+int CPlayer::DropBallFlinchLeft
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -302,7 +302,7 @@ int CPlayer::DropBallLayerA4
 
 // Address: 0x000938D0
 // Status: matching
-int CPlayer::DropBallLayerA5
+int CPlayer::DropBallFlinchRight
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -329,7 +329,7 @@ int CPlayer::RamReverseHeavy
 
 // Address: 0x00093970
 // Status: matching
-int CPlayer::RamLayerA4
+int CPlayer::RamFlinchLeft
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -339,7 +339,7 @@ int CPlayer::RamLayerA4
 
 // Address: 0x000939C0
 // Status: matching
-int CPlayer::RamLayerA5
+int CPlayer::RamFlinchRight
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -380,20 +380,20 @@ int CPlayer::ReverseDropBall
 
 // Address: 0x00093AD0
 // Status: matching
-int CPlayer::PassBallBackJumpPlain
+int CPlayer::PassBallKnockBackwardInAir
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 1, 0);
-	return StartBackwardJumpPlain();
+	return KnockBackwardInAir();
 }
 
 // Address: 0x00093B10
 // Status: matching
-int CPlayer::PassBallForwardJumpPlain
+int CPlayer::PassBallKnockForwardInAir
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 1, 0);
-	return StartForwardJumpPlain();
+	return KnockForwardInAir();
 }
 
 // Address: 0x00093B50
@@ -416,7 +416,7 @@ int CPlayer::ReverseLightDrop
 
 // Address: 0x00093BB0
 // Status: matching
-int CPlayer::HalfSpeedHitA3
+int CPlayer::HalfSpeedHitRear
 () {
 	this->requestedAnimation = 0xA3;
 	this->speedForwards = this->speedForwards * 0.5f;
@@ -427,7 +427,7 @@ int CPlayer::HalfSpeedHitA3
 
 // Address: 0x00093BF0
 // Status: matching
-int CPlayer::HalfSpeedHitA4
+int CPlayer::HalfSpeedHitSide
 () {
 	this->requestedAnimation = 0xA4;
 	this->speedForwards = this->speedForwards * 0.5f;
@@ -452,7 +452,7 @@ int CPlayer::StopHitAir
 
 // Address: 0x00093C80
 // Status: matching
-int CPlayer::HitA1Drop
+int CPlayer::AirHitLeft
 () {
 	this->requestedAnimation = 0xA1;
 	this->animationLocked = 1;
@@ -462,7 +462,7 @@ int CPlayer::HitA1Drop
 
 // Address: 0x00093CB0
 // Status: matching
-int CPlayer::HitA2Drop
+int CPlayer::AirHitRight
 () {
 	this->requestedAnimation = 0xA2;
 	this->animationLocked = 1;
@@ -478,39 +478,39 @@ BOOL CPlayer::methodReturn0() {
 
 // Address: 0x00093CF0
 // Status: matching
-int CPlayer::TurnTiredBackJump
+int CPlayer::TurnTiredKnockBackward
 () {
 	this->angleY = this->contactAngle;
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->tiredTimer = 0xB4;
-	return StartBackwardJump();
+	return KnockBackward();
 }
 
 // Address: 0x00093D40
 // Status: matching
-int CPlayer::TurnTiredBackJumpPlain
+int CPlayer::TurnTiredKnockBackwardInAir
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->angleY = this->contactAngle;
 	this->tiredTimer = 0xB4;
-	return StartBackwardJumpPlain();
+	return KnockBackwardInAir();
 }
 
 // Address: 0x00093D90
 // Status: matching
-int CPlayer::TiredBackJumpPlain
+int CPlayer::GrindTiredKnockBackward
 () {
 	PassBall(this->contactController, this->contactTeam);
 	DealDamage(this->stats->damageRam, 1, 6, 0);
 	this->tiredTimer = 0xB4;
-	return StartBackwardJumpPlain();
+	return KnockBackwardInAir();
 }
 
 // Address: 0x00093DE0
 // Status: matching
-int CPlayer::GunHitRandomA4A5
+int CPlayer::GunHitRandomSide
 () {
 	UINT roll = playerRNG(100);
 	this->speedForwards = this->speedForwards * 0.5f;
@@ -522,7 +522,7 @@ int CPlayer::GunHitRandomA4A5
 
 // Address: 0x00093E40
 // Status: matching
-int CPlayer::GunHitA4
+int CPlayer::GunHitLeft
 () {
 	this->requestedAnimation = 0xA4;
 	this->speedForwards = this->speedForwards * 0.5f;
@@ -533,7 +533,7 @@ int CPlayer::GunHitA4
 
 // Address: 0x00093E80
 // Status: matching
-int CPlayer::GunHitA5
+int CPlayer::GunHitRight
 () {
 	this->requestedAnimation = 0xA5;
 	this->speedForwards = this->speedForwards * 0.5f;
@@ -544,7 +544,7 @@ int CPlayer::GunHitA5
 
 // Address: 0x00093EC0
 // Status: matching
-int CPlayer::GunHitRandomA1A2
+int CPlayer::AirGunHitRandomSide
 () {
 	UINT roll = playerRNG(100);
 	this->requestedAnimation = roll < 0x32 ? 0xA1 : 0xA2;
@@ -555,7 +555,7 @@ int CPlayer::GunHitRandomA1A2
 
 // Address: 0x00093F00
 // Status: matching
-int CPlayer::GunHitA1
+int CPlayer::AirGunHitLeft
 () {
 	this->requestedAnimation = 0xA1;
 	this->animationLocked = 1;
@@ -565,7 +565,7 @@ int CPlayer::GunHitA1
 
 // Address: 0x00093F30
 // Status: matching
-int CPlayer::GunHitA2
+int CPlayer::AirGunHitRight
 () {
 	this->requestedAnimation = 0xA2;
 	this->animationLocked = 1;
@@ -575,59 +575,59 @@ int CPlayer::GunHitA2
 
 // Address: 0x00093F60
 // Status: matching
-void CPlayer::MiscContact(int kind, int unused) {
+void CPlayer::MiscContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageMisc, 2, 2, 1);
 	this->angleY = this->contactAngle;
 	PlayReactionVoice2();
-	(this->*g_miscContactHandlers[kind])();
+	(this->*g_miscContactHandlers[side])();
 }
 
 // Address: 0x00093FB0
 // Status: matching
-void CPlayer::AirMiscContact(int kind, int unused) {
+void CPlayer::AirMiscContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageMisc, 2, 2, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_airMiscHandlers[kind])();
+	(this->*g_airMiscHandlers[side])();
 }
 
 // Address: 0x00094000
 // Status: matching
-void CPlayer::ExplosionContact(int kind, int unused) {
+void CPlayer::ExplosionContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_explosionContactHandlers[kind])();
+	(this->*g_explosionContactHandlers[side])();
 }
 
 // Address: 0x00094050
 // Status: matching
-void CPlayer::AirExplosionContact(int kind, int unused) {
+void CPlayer::AirExplosionContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageExplosion, 2, 5, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_airExplosionHandlers[kind])();
+	(this->*g_airExplosionHandlers[side])();
 }
 
 // Address: 0x000940A0
 // Status: matching
-int CPlayer::SlowCopContact(int kind, float hitSpeed) {
+int CPlayer::GroundEnemyContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	if (this->speedForwards > 1.3888888f) {
 		return 0;
 	}
 	if (CountHolders() != 0) {
-		DealDamage(this->stats->damageCopHold, 1, 1, 1);
+		DealDamage(this->stats->damageHold, 1, 1, 1);
 	} else {
 		DealDamage(this->stats->damageRam, 1, 1, 1);
 	}
 	if (hitSpeed > 0.6944444f) {
-		int result = (this->*g_slowCopMidHandlers[kind])();
+		int result = (this->*g_groundEnemyMidHandlers[side])();
 		this->invulnerableTimer = this->params->invulnerableTime;
 		return result;
 	}
-	int result = (this->*g_slowCopSoftHandlers[kind])();
+	int result = (this->*g_groundEnemySoftHandlers[side])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 	return result;
 }
@@ -639,10 +639,10 @@ inline void CPlayer::LoseSpeed() {
 
 // Address: 0x00094150
 // Status: matching
-int CPlayer::AirCopContact(int kind, float hitSpeed) {
+int CPlayer::AirEnemyContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	if (CountHolders() != 0) {
-		DealDamage(this->stats->damageCopHold, 1, 1, 1);
+		DealDamage(this->stats->damageHold, 1, 1, 1);
 	} else {
 		DealDamage(this->stats->damageRam, 1, 1, 1);
 	}
@@ -650,37 +650,37 @@ int CPlayer::AirCopContact(int kind, float hitSpeed) {
 		return 0;
 	}
 	if (hitSpeed > 0.23148148f) {
-		int result = (this->*g_airCopMidHandlers[kind])();
+		int result = (this->*g_airEnemyMidHandlers[side])();
 		this->invulnerableTimer = this->params->invulnerableTime;
 		return result;
 	}
-	int result = (this->*g_airCopSoftHandlers[kind])();
+	int result = (this->*g_airEnemySoftHandlers[side])();
 	this->invulnerableTimer = this->params->invulnerableTime;
 	return result;
 }
 
 // Address: 0x000941F0
 // Status: matching
-void CPlayer::FenceContact(int kind, int unused) {
+void CPlayer::BarricadeContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
-	DealDamage(this->stats->damageFence, 2, 4, 1);
+	DealDamage(this->stats->damageBarricade, 2, 4, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_fenceContactHandlers[kind])();
+	(this->*g_barricadeContactHandlers[side])();
 }
 
 // Address: 0x00094240
 // Status: matching
-void CPlayer::AirFenceContact(int kind, int unused) {
+void CPlayer::AirBarricadeContact(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageMisc, 2, 4, 1);
 	this->angleY = this->contactAngle;
-	(this->*g_airFenceHandlers[kind])();
+	(this->*g_airBarricadeHandlers[side])();
 }
 
 // Address: 0x00094290
 // Status: matching
 int CPlayer::FireContact
-(int kind, int unused) {
+(int side, int unused) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageFire, 4, 3, 1);
 	this->burnTimer = 0xB4;
@@ -690,7 +690,7 @@ int CPlayer::FireContact
 
 // Address: 0x000942E0
 // Status: matching
-int CPlayer::RamHitA3
+int CPlayer::GroundRamPush
 () {
 	this->requestedAnimation = 0xA3;
 	this->ramTimer = 0x3C;
@@ -703,7 +703,7 @@ int CPlayer::RamHitA3
 
 // Address: 0x00094340
 // Status: matching
-int CPlayer::RamLayerA4Slow
+int CPlayer::SlowRamFlinchLeft
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -715,7 +715,7 @@ int CPlayer::RamLayerA4Slow
 
 // Address: 0x000943B0
 // Status: matching
-int CPlayer::RamLayerA5Slow
+int CPlayer::SlowRamFlinchRight
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -727,7 +727,7 @@ int CPlayer::RamLayerA5Slow
 
 // Address: 0x00094420
 // Status: matching
-int CPlayer::RamHitA94
+int CPlayer::AirRamPush
 () {
 	this->requestedAnimation = 0x94;
 	this->ramTimer = 0x3C;
@@ -740,7 +740,7 @@ int CPlayer::RamHitA94
 
 // Address: 0x00094480
 // Status: matching
-int CPlayer::RamLayerA4Pass
+int CPlayer::RamPushFlinchLeft
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA4);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -753,7 +753,7 @@ int CPlayer::RamLayerA4Pass
 
 // Address: 0x00094500
 // Status: matching
-int CPlayer::RamLayerA5Pass
+int CPlayer::RamPushFlinchRight
 () {
 	PlayerStateEntry * a = GetStateEntry(0xA5);
 	SetLayerAnimation(a->firstAnimation, (int)EntryAnimationFrames(a->firstAnimation));
@@ -766,7 +766,7 @@ int CPlayer::RamLayerA5Pass
 
 // Address: 0x00094580
 // Status: matching
-int CPlayer::SlowRamHit91
+int CPlayer::SlowRamHitFront
 () {
 	this->LoseSpeed();
 	this->requestedAnimation = 0x91;
@@ -778,7 +778,7 @@ int CPlayer::SlowRamHit91
 
 // Address: 0x000945E0
 // Status: matching
-int CPlayer::RamStart
+int CPlayer::GrindRamPush
 () {
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;
@@ -802,7 +802,7 @@ int CPlayer::LoseSpeedDamage
 // the FPU and a second read of the stats reloads it.
 // Address: 0x00094660
 // Status: matching
-int CPlayer::TiredRamHitA3() {
+int CPlayer::GroundTiredRamPush() {
 	this->requestedAnimation = 0xA3;
 	this->speedForwards = this->stats->move[0].flatSkateSpeed;
 	this->ramTimer = 0x3C;
@@ -815,10 +815,10 @@ int CPlayer::TiredRamHitA3() {
 	return 0;
 }
 
-// Same shape as TiredRamHitA3.
+// Same shape as GroundTiredRamPush.
 // Address: 0x000946F0
 // Status: matching
-int CPlayer::TiredRamHitA94() {
+int CPlayer::AirTiredRamPush() {
 	this->requestedAnimation = 0x94;
 	this->speedForwards = this->stats->move[0].flatSkateSpeed;
 	this->ramTimer = 0x3C;
@@ -831,10 +831,10 @@ int CPlayer::TiredRamHitA94() {
 	return 0;
 }
 
-// Same copy of the speed as TiredRamHitA3, here between the two timers.
+// Same copy of the speed as GroundTiredRamPush, here between the two timers.
 // Address: 0x00094780
 // Status: matching
-int CPlayer::ResetRamTired() {
+int CPlayer::GrindTiredRamPush() {
 	this->speedForwards = this->params->speedLimit;
 	this->ramTimer = 0x3C;
 	this->ramSpeed = this->speedForwards;

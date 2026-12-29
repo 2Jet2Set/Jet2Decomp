@@ -1,9 +1,9 @@
 /* JSRF Decompilation: JSRF/Hud/TextGlyphs.cpp
 The rest of the CTextRenderer code, 0x0003D370-0x0003D78F. It is another object than CTextRenderer.cpp, although the class is the
-same: FillGlyph treats CodeRange and FindGlyphAbove as unknown functions that clobber ecx and edx, where AddJapaneseGlyph in
+same: FillGlyph treats CodeRange and FindKanjiGlyph as unknown functions that clobber ecx and edx, where AddJapaneseGlyph in
 the first object relies on what they preserve. VC7 only knows a callee's register use within one object. The cut is somewhere in
 0x0003CE10-0x0003D370: the functions from 0x0003CE10 up may belong here.
-0x0003D790 stores the vtable 0x001CA490 (the next class, CGizaProgress), so the last function here is TextStringWidth
+0x0003D790 stores the vtable 0x001CA490 (the next class, CGizaModel), so the last function here is TextStringWidth
 (0x0003D750-0x0003D785).
 */
 
@@ -75,7 +75,7 @@ void CTextRenderer::FillGlyph(char * str, TextGlyph * out) {
 		int range = CodeRange(code);
 		int glyph;
 		if (range == 4) {
-			glyph = FindGlyphAbove(code);
+			glyph = FindKanjiGlyph(code);
 		} else if (range == -1) {
 			glyph = -1;
 		} else {
@@ -123,10 +123,10 @@ void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float sc
 
 // Address: 0x0003D610
 // Status: matching
-void drawTextEx(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str) {
+void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str) {
 	CTextRenderer * text = (CTextRenderer *)g_lpActMan->GetAction(eACTID_TEXTRENDERER);
 	if (text != NULL) {
-		text->DrawTextEx(x, y, z, colour, scaleX, scaleY, str);
+		text->DrawTextNow(x, y, z, colour, scaleX, scaleY, str);
 	}
 }
 

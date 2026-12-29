@@ -21,7 +21,7 @@ int AngleDiff(int a, int b);
 // Camera view for a graffiti soul appearing; vtable 0x001CA5F0, size 0xD8.
 // The camera moves from the soul's first appearance camera position to the
 // second while looking at the soul, then holds for a while and deletes
-// itself. CopSpawnView (vtable 0x001C45C8) has the same four camera
+// itself. CCopSpawnView (vtable 0x001C45C8) has the same four camera
 // methods; the linker folded them (slots 10 to 12 of both vtables).
 struct CGraffitiSoulSpawnView : CDrawBase {
 	D3DVECTOR position;         // 0x98, GraffitiSoul::position, the camera target

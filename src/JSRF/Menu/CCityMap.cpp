@@ -36,13 +36,13 @@ CCityMap::CCityMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDrawB
         this->offset.z = 42.0f;
         this->speed = 1.0f;
         for (int i = 0; i < 23; i++) {
-            if (owner->specialEnabled[i] == 1) {
-                this->stagePieces[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xA7);
+            if (owner->stageOpen[i] == 1) {
+                this->stagePieces[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xA7);
                 if (this->stagePieces[i] != NULL) {
                     this->stagePieces[i]->flags &= ~1;
                     this->stagePieces[i]->flags |= 1;
                 }
-                this->stageNames[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xBE);
+                this->stageNames[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xBE);
                 if (this->stageNames[i] != NULL) {
                     this->stageNames[i]->flags &= ~1;
                     this->stageNames[i]->flags |= 1;
@@ -106,7 +106,7 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
         case 8:
         case 0x13: {
             PushIdentityMatrix();
-            SetTranslateTransformedCoord(&this->eye.x);
+            TranslateCoord(&this->eye.x);
             RotateCoord(this->angles, 0);
             LookAt(&this->target.x, origin, 0);
             LightSettings light = *g_lightStack.currentPart;
@@ -124,10 +124,10 @@ void CCityMap::DrawListCoveredPause(unsigned pass) {
                 if (this->stageNames[i] != NULL) {
                     PushMatrix();
                     TransformVertex(&projected.x, (float *)&this->stagePieces[i]->meshes->nodeMatrix);
-                    g_pMGameGLInterface->projectHomogeneous(screen, &projected);
+                    g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PopMatrix();
                     PushIdentityMatrix();
-                    SetTranslateTransformedCoord(&this->offset.x);
+                    TranslateCoord(&this->offset.x);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     this->stageNames[i]->Draw(NULL, 0.0f);

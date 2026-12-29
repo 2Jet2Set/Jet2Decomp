@@ -138,12 +138,12 @@ void CVersusTagSelect::MakeQuads() {
 	for (int player = 0; player < 4; player++) {
 		for (int size = 0; size < 5; size++) {
 			g_drawFactory->CreateQuadBatch(1, 0, &g_tagQuads[player * 5 + size]);
-			g_drawFactory->CreateQuadBatch(1, 0, &g_barQuads[player * 5 + size]);
+			g_drawFactory->CreateQuadBatch(1, 0, &g_sizeMarkQuads[player * 5 + size]);
 		}
 		g_drawFactory->CreateQuadBatch(1, 0, &g_playerBarQuads[player]);
 	}
 	g_drawFactory->CreateQuadBatch(1, 0, &g_backgroundQuad);
-	g_drawFactory->CreateQuadBatch(1, 0, &g_titleFrameQuad);
+	g_drawFactory->CreateQuadBatch(1, 0, &g_messageBoxQuad);
 }
 
 // Address: 0x00136690
@@ -156,9 +156,9 @@ void CVersusTagSelect::ReleaseQuads() {
 				g_tagQuads[player * 5 + size]->Release();
 				g_tagQuads[player * 5 + size] = NULL;
 			}
-			if (g_barQuads[player * 5 + size] != NULL) {
-				g_barQuads[player * 5 + size]->Release();
-				g_barQuads[player * 5 + size] = NULL;
+			if (g_sizeMarkQuads[player * 5 + size] != NULL) {
+				g_sizeMarkQuads[player * 5 + size]->Release();
+				g_sizeMarkQuads[player * 5 + size] = NULL;
 			}
 		}
 		if (g_playerBarQuads[player] != NULL) {
@@ -170,9 +170,9 @@ void CVersusTagSelect::ReleaseQuads() {
 		g_backgroundQuad->Release();
 		g_backgroundQuad = NULL;
 	}
-	if (g_titleFrameQuad != NULL) {
-		g_titleFrameQuad->Release();
-		g_titleFrameQuad = NULL;
+	if (g_messageBoxQuad != NULL) {
+		g_messageBoxQuad->Release();
+		g_messageBoxQuad = NULL;
 	}
 }
 
@@ -214,11 +214,11 @@ void CVersusTagSelect::ReleaseTagSurfaces() {
 
 // Address: 0x00136830
 // Status: matching
-// Draws the five bars under the tags of the player: the one that is selected (the pulse of highlightAlpha in
-// red-free blue), the others in dark red; the bars are 102 units apart by player. A plain indexed loop: VC7
-// turns it into the walk over the y0 of g_vsTagRects and the quads that the original has. The vertices are
+// Draws a small mark at each of the five tags of the player: the selected one in the pulse of highlightAlpha
+// in red, the others in dark red; the marks are 102 units apart by player. A plain indexed loop: VC7
+// turns it into the walk over the y0 of g_sizeMarkRects and the quads that the original has. The vertices are
 // written in member order with the offset written out in each y.
-void CVersusTagSelect::DrawSizeBars(int player) {
+void CVersusTagSelect::DrawSizeMarks(int player) {
 	UINT selected = this->players[player].type;
 	if (selected >= 5) {
 		selected -= 5;
@@ -230,40 +230,40 @@ void CVersusTagSelect::DrawSizeBars(int player) {
 		} else {
 			colour = 0xFF640000;
 		}
-		if (g_barQuads[player * 5 + i]->BeginBatch() >= 0) {
+		if (g_sizeMarkQuads[player * 5 + i]->BeginBatch() >= 0) {
 			if (g_texIndexPerStage[0] != -1) {
 				g_texIndexPerStage[0] = -1;
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
-			g_barVertices[0].x = g_vsTagRects[i].x0;
-			g_barVertices[0].y = (float)(player * 0x66) + g_vsTagRects[i].y0;
-			g_barVertices[0].colour = colour;
-			g_barVertices[0].specular = 0;
-			g_barVertices[0].u = 0;
-			g_barVertices[0].v = 0;
-			g_barVertices[1].x = g_vsTagRects[i].x1;
-			g_barVertices[1].y = (float)(player * 0x66) + g_vsTagRects[i].y1;
-			g_barVertices[1].colour = colour;
-			g_barVertices[1].specular = 0;
-			g_barVertices[1].u = 0;
-			g_barVertices[1].v = 0;
-			g_barQuads[player * 5 + i]->SetScale(110.0f, -0.1f);
-			g_barQuads[player * 5 + i]->WriteQuad(g_barVertices, 1);
-			g_barQuads[player * 5 + i]->EndBatch();
+			g_sizeMarkVertices[0].x = g_sizeMarkRects[i].x0;
+			g_sizeMarkVertices[0].y = (float)(player * 0x66) + g_sizeMarkRects[i].y0;
+			g_sizeMarkVertices[0].colour = colour;
+			g_sizeMarkVertices[0].specular = 0;
+			g_sizeMarkVertices[0].u = 0;
+			g_sizeMarkVertices[0].v = 0;
+			g_sizeMarkVertices[1].x = g_sizeMarkRects[i].x1;
+			g_sizeMarkVertices[1].y = (float)(player * 0x66) + g_sizeMarkRects[i].y1;
+			g_sizeMarkVertices[1].colour = colour;
+			g_sizeMarkVertices[1].specular = 0;
+			g_sizeMarkVertices[1].u = 0;
+			g_sizeMarkVertices[1].v = 0;
+			g_sizeMarkQuads[player * 5 + i]->SetDepth(110.0f, -0.1f);
+			g_sizeMarkQuads[player * 5 + i]->WriteQuad(g_sizeMarkVertices, 1);
+			g_sizeMarkQuads[player * 5 + i]->EndBatch();
 		}
-		g_barQuads[player * 5 + i]->DrawQuads(1);
+		g_sizeMarkQuads[player * 5 + i]->DrawQuads(1);
 	}
 }
 
 // Address: 0x00136990
 // Status: matching
-// Draws the bar of the player: a dark band across the screen when the player has no custom tag in the slot
-// +0x10 (negative), otherwise a bar of the state of the player (1 and 6 the first rectangle, 2 the second,
+// Draws the bar of the player: a dark band across the screen when the player is not in the game
+// (a negative number), otherwise a bar of the state of the player (1 and 6 the first rectangle, 2 the second,
 // 3 and 4 the third; the other states draw nothing) in the pulse colour, or cyan for 6. The vertices of the
 // bar are written in the order of their members, x of the first before the y offset (the original reuses
 // one register for both x).
 void CVersusTagSelect::DrawPlayerBar(int player) {
-	if (this->players[player].colour < 0) {
+	if (this->players[player].number < 0) {
 		float y = (float)(player * 0x66) + 36.0f;
 		if (g_playerBarQuads[player]->BeginBatch() >= 0) {
 			if (g_texIndexPerStage[0] != -1) {
@@ -282,7 +282,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 			g_playerBarVertices[1].specular = 0;
 			g_playerBarVertices[1].u = 0;
 			g_playerBarVertices[1].v = 0;
-			g_playerBarQuads[player]->SetScale(4.0f, -0.1f);
+			g_playerBarQuads[player]->SetDepth(4.0f, -0.1f);
 			g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, 1);
 			g_playerBarQuads[player]->EndBatch();
 		}
@@ -325,7 +325,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 		g_playerBarVertices[1].u = 0;
 		g_playerBarVertices[1].v = 0;
 
-		g_playerBarQuads[player]->SetScale(110.0f, -0.1f);
+		g_playerBarQuads[player]->SetDepth(110.0f, -0.1f);
 		g_playerBarQuads[player]->WriteQuad(g_playerBarVertices, 1);
 		g_playerBarQuads[player]->EndBatch();
 	}
@@ -355,7 +355,7 @@ void CVersusTagSelect::DrawBackground() {
 		g_backgroundVertices[1].specular = 0;
 		g_backgroundVertices[1].u = 0.625f;
 		g_backgroundVertices[1].v = 0.46875f;
-		g_backgroundQuad->SetScale(100.0f, -0.1f);
+		g_backgroundQuad->SetDepth(100.0f, -0.1f);
 		g_backgroundQuad->WriteQuad(g_backgroundVertices, 1);
 		g_backgroundQuad->EndBatch();
 	}
@@ -364,43 +364,43 @@ void CVersusTagSelect::DrawBackground() {
 
 // Address: 0x00136D30
 // Status: matching
-// Draws the frame of the title: the same picture, in four corners.
-void CVersusTagSelect::DrawTitleFrame() {
-	if (g_titleFrameQuad->BeginBatch() >= 0) {
+// Draws the box behind the message that asks for a pad: the same picture, in four corners.
+void CVersusTagSelect::DrawMessageBox() {
+	if (g_messageBoxQuad->BeginBatch() >= 0) {
 		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
 		}
-		g_titleFrameVertices[0].colour = 0xFFFFFFFF;
-		g_titleFrameVertices[1].colour = 0xFFFFFFFF;
-		g_titleFrameVertices[2].colour = 0xFFFFFFFF;
-		g_titleFrameVertices[3].colour = 0xFFFFFFFF;
-		g_titleFrameVertices[0].x = 145.0f;
-		g_titleFrameVertices[0].y = 140.0f;
-		g_titleFrameVertices[0].specular = 0;
-		g_titleFrameVertices[0].u = 0.642578125f;
-		g_titleFrameVertices[0].v = 0.015625f;
-		g_titleFrameVertices[1].x = 495.0f;
-		g_titleFrameVertices[1].y = 140.0f;
-		g_titleFrameVertices[1].specular = 0;
-		g_titleFrameVertices[1].u = 0.9853515625f;
-		g_titleFrameVertices[1].v = 0.015625f;
-		g_titleFrameVertices[2].x = 145.0f;
-		g_titleFrameVertices[2].y = 340.0f;
-		g_titleFrameVertices[2].specular = 0;
-		g_titleFrameVertices[2].u = 0.642578125f;
-		g_titleFrameVertices[2].v = 0.2119140625f;
-		g_titleFrameVertices[3].x = 495.0f;
-		g_titleFrameVertices[3].y = 340.0f;
-		g_titleFrameVertices[3].specular = 0;
-		g_titleFrameVertices[3].u = 0.9853515625f;
-		g_titleFrameVertices[3].v = 0.2119140625f;
-		g_titleFrameQuad->SetScale(3.0f, -0.1f);
-		g_titleFrameQuad->WriteQuad(g_titleFrameVertices, 0);
-		g_titleFrameQuad->EndBatch();
+		g_messageBoxVertices[0].colour = 0xFFFFFFFF;
+		g_messageBoxVertices[1].colour = 0xFFFFFFFF;
+		g_messageBoxVertices[2].colour = 0xFFFFFFFF;
+		g_messageBoxVertices[3].colour = 0xFFFFFFFF;
+		g_messageBoxVertices[0].x = 145.0f;
+		g_messageBoxVertices[0].y = 140.0f;
+		g_messageBoxVertices[0].specular = 0;
+		g_messageBoxVertices[0].u = 0.642578125f;
+		g_messageBoxVertices[0].v = 0.015625f;
+		g_messageBoxVertices[1].x = 495.0f;
+		g_messageBoxVertices[1].y = 140.0f;
+		g_messageBoxVertices[1].specular = 0;
+		g_messageBoxVertices[1].u = 0.9853515625f;
+		g_messageBoxVertices[1].v = 0.015625f;
+		g_messageBoxVertices[2].x = 145.0f;
+		g_messageBoxVertices[2].y = 340.0f;
+		g_messageBoxVertices[2].specular = 0;
+		g_messageBoxVertices[2].u = 0.642578125f;
+		g_messageBoxVertices[2].v = 0.2119140625f;
+		g_messageBoxVertices[3].x = 495.0f;
+		g_messageBoxVertices[3].y = 340.0f;
+		g_messageBoxVertices[3].specular = 0;
+		g_messageBoxVertices[3].u = 0.9853515625f;
+		g_messageBoxVertices[3].v = 0.2119140625f;
+		g_messageBoxQuad->SetDepth(3.0f, -0.1f);
+		g_messageBoxQuad->WriteQuad(g_messageBoxVertices, 0);
+		g_messageBoxQuad->EndBatch();
 	}
-	g_titleFrameQuad->DrawQuads(1);
+	g_messageBoxQuad->DrawQuads(1);
 }
 
 // Address: 0x00136E90
@@ -409,11 +409,11 @@ void CVersusTagSelect::DrawTitleFrame() {
 // registers and the frame), x and y are declared once for both branches (they share the slots), the row is
 // added to y in a statement of its own (fld, fiadd), and the products in u and v are parenthesized (VC7 keeps
 // the grouping, which schedules the store of x before player * 0x66; without them the two swap).
-// Draws the tags of the player: one size when TagSet returns -1, else the five. A custom tag (a negative
-// number in the slot) is cut out of the picture of the tags, from the position that its selected number gives;
-// the others are the textures that MakeTagSurfaces made, drawn across the whole rectangle.
+// Draws the tags of the player: one size when GetKindSet returns -1, else the five. A tag of the game (custom is
+// negative) is cut out of the picture of the tags, from the position that its selected number gives;
+// a custom tag is the texture that MakeTagSurfaces made, drawn across the whole rectangle.
 void CVersusTagSelect::DrawTags(int player) {
-	int count = this->TagSet() != -1 ? 1 : 5;
+	int count = this->GetKindSet() != -1 ? 1 : 5;
 	for (int i = 0; i < count; i++) {
 		float x;
 		float y;
@@ -455,7 +455,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][3].specular = 0;
 				g_tagVertices[player][i][3].u = u + g_tagQuadSizes[i].uw;
 				g_tagVertices[player][i][3].v = v + g_tagQuadSizes[i].uh;
-				g_tagQuads[player * 5 + i]->SetScale(10.0f, -0.1f);
+				g_tagQuads[player * 5 + i]->SetDepth(10.0f, -0.1f);
 				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], 0);
 			}
 			g_tagQuads[player * 5 + i]->EndBatch();
@@ -494,7 +494,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				g_tagVertices[player][i][3].specular = 0;
 				g_tagVertices[player][i][3].u = g_tagQuadSizes[i].w;
 				g_tagVertices[player][i][3].v = g_tagQuadSizes[i].h;
-				g_tagQuads[player * 5 + i]->SetScale(10.0f, -0.1f);
+				g_tagQuads[player * 5 + i]->SetDepth(10.0f, -0.1f);
 				g_tagQuads[player * 5 + i]->WriteQuad(g_tagVertices[player][i], 0);
 			}
 			g_tagQuads[player * 5 + i]->EndBatch();
@@ -549,7 +549,7 @@ void * g_pickBuffer = 0;
 CQuadBatch * g_tagQuads[20] = { 0 };
 
 // Address: 0x0025E3B0
-GraffitiVertex g_barVertices[2] = { 0 };
+GraffitiVertex g_sizeMarkVertices[2] = { 0 };
 
 // Address: 0x0025E3E0
 GraffitiVertex g_backgroundVertices[2] = { 0 };
@@ -558,16 +558,16 @@ GraffitiVertex g_backgroundVertices[2] = { 0 };
 GraffitiVertex g_tagVertices[4][5][4] = { 0 };
 
 // Address: 0x0025EB90
-CQuadBatch * g_titleFrameQuad = 0;
+CQuadBatch * g_messageBoxQuad = 0;
 
 // Address: 0x0025EB98
 UINT g_tagTextureKeys[20] = { 0 };
 
 // Address: 0x0025EBE8
-CQuadBatch * g_barQuads[20] = { 0 };
+CQuadBatch * g_sizeMarkQuads[20] = { 0 };
 
 // Address: 0x0025EC38
-GraffitiVertex g_titleFrameVertices[4] = { 0 };
+GraffitiVertex g_messageBoxVertices[4] = { 0 };
 
 // Address: 0x0025EC98
 CQuadBatch * g_playerBarQuads[4] = { 0 };

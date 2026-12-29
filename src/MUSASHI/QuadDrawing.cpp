@@ -1,7 +1,7 @@
 /* MUSASHI 0x00159E90-: the registry of the draw factory's objects, CDrawFactory's set-up, and the glyph drawing of
-the quad CQuad (DrawString) and the quad list CQuadBatch (its writers AppendQuads, WriteQuad, DrawQuad and the SSE
+the quad CTextQuad (DrawString) and the quad list CQuadBatch (its writers AppendQuads, WriteQuad, DrawQuad and the SSE
 vertex builders they call). The builders are hand written asm in the original, as is CopyGlyphColours, with register
-conventions: written here as naked fastcall functions. Part of the object that begins in CDrawBuffer.cpp, whose header
+conventions: written here as naked fastcall functions. Part of the object that begins in DrawObjects.cpp, whose header
 has the evidence for its edges.
 The registry (0x00159E20/0x00159E90/0x00159F30, the globals 0x00265120/0x00265124) and the globals
 0x00265110-0x0026511C belong to the CDrawFactory object: CDrawFactory::Setup sets them up with eight steps, in which
@@ -12,7 +12,7 @@ WriteQuad). A lock result that a later test reads again is compared with the zer
 tested once with `test eax, eax`.
 */
 #include "fold_QuadDrawing.h"
-#include "CDrawBuffer.hpp"
+#include "DrawObjects.hpp"
 
 void CopyRows(void * dest, const void * source, UINT rows, int stride);
 static inline void * AllocateZeroed(UINT size) {
@@ -92,7 +92,7 @@ HRESULT __stdcall SetGraphicsObject(void * node, CMGameGL * graphics, CDrawFacto
 
 // `Setup` initializes eight parts in turn (the registry, part 2, InitShadowLight, parts 4 to 8) and on
 // failure undoes the one that failed and the ones before it, the reverse for Shutdown. Parts 2 and 4 to 8
-// are empty in this build: the linker folded their setups into CMGameGL::return0 (0x0014D080) and their
+// are empty in this build: the linker folded their setups into CMGameGL::BeginScene (0x0014D080) and their
 // cleanups into the empty body at 0x00011C80.
 
 // Address: 0x0015A020
@@ -200,12 +200,12 @@ again:
 // Status: matching
 // Draws the glyphs of the zero terminated string `text` (24 by 24 pixel bitmaps of three bytes
 // per row, the glyph table `data` has 0x48 bytes for each) at the pixel (x, y) of the surface in
-// 16 bit colour. Without the flag in inverted each row of eight pixels is looked up in the
-// table of colours (CopyGlyphColours); with it the set pixels get the colour of that table's row 1 (its last pixel).
+// 16 bit colour. Unless the background is left as it is, each row of eight pixels is looked up in the
+// table of colours (CopyGlyphColours); else only the set pixels get the colour of that table's row 1 (its last pixel).
 // The result of the original is not defined (the register keeps the last character).
-void __stdcall CQuad::DrawString(int x, int y, const WORD * text) {
+void __stdcall CTextQuad::DrawString(int x, int y, const WORD * text) {
 	BYTE * dest = (BYTE *)this->bits + this->pitch * y + x * 2;
-	if (this->inverted == 0) {
+	if (this->transparent == 0) {
 		while (*text != 0) {
 			CopyGlyphColours((float *)dest, (const BYTE *)this->data + *text * 0x48, (const float *)this->bitRows, this->pitch);
 			text++;
@@ -263,9 +263,9 @@ void __stdcall CQuad::DrawString(int x, int y, const WORD * text) {
 // Address: 0x0015A3A0
 // Status: matching
 // Builds `count` quads of four vertices (8 floats each) from `source` (6 floats per vertex): the
-// first two floats of a vertex, then the texture coordinates (u, v), then the other four. u advances
-// by du per quad. Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildQuads(float * dest, const float * source, float u, float v, int count, float du) {
+// first two floats of a vertex, then the depth and rhw, then the other four. The depth advances
+// by depthStep per quad. Hand written SSE (asm).
+__declspec(naked) void __fastcall BuildQuads(float * dest, const float * source, float depth, float rhw, int count, float depthStep) {
 __asm {
 	mov eax, dword ptr [esp + 0xc]
 	movss xmm7, dword ptr [esp + 0x10]
@@ -312,7 +312,7 @@ L15a3c1:
 // Status: matching
 // Like BuildQuads for quads given by two corners (12 floats): the other two vertices are built
 // from them. Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildCornerQuads(float * dest, const float * source, float u, float v, int count, float du) {
+__declspec(naked) void __fastcall BuildCornerQuads(float * dest, const float * source, float depth, float rhw, int count, float depthStep) {
 __asm {
 	mov eax, dword ptr [esp + 0xc]
 	movss xmm7, dword ptr [esp + 0x10]
@@ -364,7 +364,7 @@ L15a451:
 // Status: matching
 // Like BuildQuads for triangles given by three vertices (18 floats): the fourth vertex repeats
 // the third. Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildTriangleQuads(float * dest, const float * source, float u, float v, int count, float du) {
+__declspec(naked) void __fastcall BuildTriangleQuads(float * dest, const float * source, float depth, float rhw, int count, float depthStep) {
 __asm {
 	mov eax, dword ptr [esp + 0xc]
 	movss xmm7, dword ptr [esp + 0x10]
@@ -410,7 +410,7 @@ L15a4f1:
 // Each mode returns 0 itself and the invalid mode has an explicit `else`: VC7 then sends the failed locks of all
 // three modes to the first `return 0` (after mode 0), as the original does, instead of the last.
 // Appends `count` quads of the three source layouts to the vertex buffer by `mode` (0: four
-// vertices each, 1: two corners, 2: three vertices; the texture coordinates come from the list's
+// vertices each, 1: two corners, 2: three vertices; the depth and rhw come from the batch's
 // fields) and unlocks it again; any other mode is E_INVALIDARG.
 HRESULT __stdcall CQuadBatch::AppendQuads(const void * source, UINT count, UINT mode) {
 	BYTE * data;
@@ -455,7 +455,7 @@ void __stdcall CQuadBatch::DrawQuads(int quads) {
 // Address: 0x0015A6A0
 // Status: matching
 // One quad of BuildQuads. Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildQuad(float * dest, const float * source, float u, float v) {
+__declspec(naked) void __fastcall BuildQuad(float * dest, const float * source, float depth, float rhw) {
 __asm {
 	movss xmm0, dword ptr [esp + 4]
 	movss xmm1, dword ptr [esp + 8]
@@ -493,7 +493,7 @@ __asm {
 // Address: 0x0015A720
 // Status: matching
 // One quad of BuildCornerQuads. Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildCornerQuad(float * dest, const float * source, float u, float v) {
+__declspec(naked) void __fastcall BuildCornerQuad(float * dest, const float * source, float depth, float rhw) {
 __asm {
 	movss xmm0, dword ptr [esp + 4]
 	movss xmm1, dword ptr [esp + 8]
@@ -536,7 +536,7 @@ __asm {
 // Address: 0x0015A7B0
 // Status: matching
 // The first three vertices of BuildQuads for one quad (a triangle). Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildTriangle(float * dest, const float * source, float u, float v) {
+__declspec(naked) void __fastcall BuildTriangle(float * dest, const float * source, float depth, float rhw) {
 __asm {
 	movss xmm0, dword ptr [esp + 4]
 	movss xmm1, dword ptr [esp + 8]
@@ -568,7 +568,7 @@ __asm {
 // Address: 0x0015A810
 // Status: matching
 // One quad of BuildTriangleQuads (the third vertex given once, stored twice). Hand written SSE (asm).
-__declspec(naked) void __fastcall BuildTriangleQuad(float * dest, const float * source, float u, float v) {
+__declspec(naked) void __fastcall BuildTriangleQuad(float * dest, const float * source, float depth, float rhw) {
 __asm {
 	movss xmm0, dword ptr [esp + 4]
 	movss xmm1, dword ptr [esp + 8]
@@ -600,7 +600,7 @@ __asm {
 }
 }
 
-// Moves the batch on to the next quad (0x80 bytes further, the texture coordinate one step on).
+// Moves the batch on to the next quad (0x80 bytes further, the depth one step on).
 static inline HRESULT nextQuad(CQuadBatch * self) {
 	self->depth += self->depthStep;
 	self->cursor += 0x80;
@@ -615,7 +615,7 @@ static inline HRESULT nextQuad(CQuadBatch * self) {
 // VC7 then keeps the copy after mode 0 and jumps back to it from modes 1 and 2, as the original does. One shared
 // ending after the if/else chain is laid out after mode 2.
 // Writes one quad of the layout `mode` (see AppendQuads) into the locked buffer and moves on to
-// the next (0x80 bytes further, the texture coordinates one step on); any other mode is E_INVALIDARG.
+// the next (0x80 bytes further, the depth one step on); any other mode is E_INVALIDARG.
 HRESULT __stdcall CQuadBatch::WriteQuad(const void * source, UINT mode) {
 	if (mode == 0) {
 		BuildQuad((float *)this->cursor, (const float *)source, this->depth, this->rhw);
@@ -633,7 +633,7 @@ HRESULT __stdcall CQuadBatch::WriteQuad(const void * source, UINT mode) {
 
 // Address: 0x0015A910
 // Status: matching
-// Starts a new batch: the texture coordinate goes back to its start, no quads are written and the
+// Starts a new batch: the depth goes back to its start, no quads are written and the
 // buffer is locked for WriteQuad; the lock's result is returned (negative: the batch cannot be written).
 HRESULT __stdcall CQuadBatch::BeginBatch() {
 	this->depth = this->firstDepth;
@@ -651,8 +651,8 @@ UINT __stdcall CQuadBatch::EndBatch() {
 
 // Address: 0x0015A960
 // Status: matching
-// Writes `quads` quads of the layout `mode` (see AppendQuads) to the buffer and draws them
-// with the stage setting 2 (modes 0 and 1) or 1 (mode 2) of slot 0x34.
+// Writes one quad of the layout `mode` (see AppendQuads) to the buffer and draws it as a strip of
+// two triangles (modes 0 and 1) or one (mode 2).
 void __stdcall CQuadBatch::DrawQuad(const void * source, UINT mode) {
 	BYTE * data = NULL;
 	switch (mode) {

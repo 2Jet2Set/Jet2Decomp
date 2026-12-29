@@ -6,15 +6,15 @@ CLastStage (vtable 0x001CECD8, 0x60 bytes) that plays four animations.
 #ifndef CLASTSTAGE_HPP
 #define CLASTSTAGE_HPP
 
-#include "../Actor/CPathEnemy.hpp" // Progress, CEffectManager, g_lpActMan
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "../Actor/CSquadEnemy.hpp" // CModel, CEffectManager, g_lpActMan
+#include "../Actor/CHomingTrail.hpp" // EnemyFile
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
 void __cdecl EndEffect(int handle);
 
 struct CLastStage : CActBase {
-	Progress ** models;     // 0x44, four models
+	CModel ** models;       // 0x44, four models
 	Motion * *    animations; // 0x48, the animation of each
 	float       frames[4];  // 0x4C, the frame of each
 	int         effect;     // 0x5C, the handle of the effect that CEffectManager::CreateEffect started

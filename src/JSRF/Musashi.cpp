@@ -29,7 +29,7 @@ CMusashi::CMusashi() {
 	g_gammaRamp = NULL;
 	g_soundSystem = NULL;
 	this->deviceCount = 0;
-	this->objectCount = 0;
+	this->controllerCount = 0;
 	this->connectedMask = 0;
 }
 
@@ -130,7 +130,7 @@ void CMusashi::ReadControllers() {
 	g_inputManagerRecreated = 0;
 	HRESULT hr = E_FAIL;
 	if (g_inputManager) {
-		hr = g_inputManager->PollDevices(&this->deviceCount, &this->objectCount);
+		hr = g_inputManager->PollDevices(&this->deviceCount, &this->controllerCount);
 	}
 	if (hr == S_OK) {
 		memset(this->controllers, 0, sizeof(this->controllers));

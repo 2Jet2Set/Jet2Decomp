@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/data_001F97A8.cpp
 Data only: the global of CXboxSaveManager, whose members are never read. The compiler puts a global that has
-a destructor last in the .data of its object, and the image has Progress's draw tables (data_001F97B4.cpp)
-behind it, so it is an object of its own, between Progress's data and theirs. Its initializer only registers
+a destructor last in the .data of its object, and the image has CModel's draw tables (data_001F97B4.cpp)
+behind it, so it is an object of its own, between CModel's data and theirs. Its initializer only registers
 the destructor, which is empty.
 */
 

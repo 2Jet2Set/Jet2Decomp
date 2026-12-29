@@ -9,7 +9,7 @@ most do not read it.
 #define CMISSIONGEOMETRY_HPP
 
 #include "../Player/PlayerHelpers.hpp" // vector helpers, CPlayer, CSysTagManager, CPointRegistry, IsSoundPlaying, SetSoundPosition3D
-#include "../Player/PlayerMethodsTwo.hpp" // SegmentStageHit, SetWindowMissionFigures
+#include "../Player/PlayerCollision.hpp" // SegmentStageHit, SetWindowMissionFigures
 #include "../Stage/CPointRegistry.hpp" // RegisteredPoint
 #include "MissionPlayerState.hpp" // MissionPlayerState
 #include "CTalkEvent.hpp" // PlayerCamera
@@ -18,8 +18,8 @@ most do not read it.
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
 void __fastcall vSub(D3DVECTOR * u, D3DVECTOR * v);
-void __fastcall vInverse(D3DVECTOR * out, D3DVECTOR * v);
-void __fastcall vSubScaleAdd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
+void __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
+void __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
 
 // Marks a point as drawn (mode 0 to 3) for the action that is drawing
 void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation);
@@ -29,7 +29,7 @@ extern float g_unitZ[4];
 // Table read by GetSoundGroup
 extern int g_soundGroupOfKind[];
 
-struct Progress;
+struct CModel;
 
 // A walk along a polyline of points (WalkPath)
 struct PathPoints {
@@ -50,7 +50,7 @@ struct CMissionGeometry {
 	virtual ~CMissionGeometry();                                                // scalar deleting destructor 0x000C1F00
 
 	void  DirectionFromAngles(int * angles, float * out);
-	int   GetVisibility(Progress * object,D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit);
+	int   GetVisibility(CModel * object,D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit);
 	int   AngleBetween(D3DVECTOR * a, D3DVECTOR * b);
 	int   AngleDifference(int from, int to);
 	int   MoveAngleTowards(int angle, int target, int step);
@@ -61,13 +61,13 @@ struct CMissionGeometry {
 	BOOL  IsWallFlags(UINT flags);
 	void  UpdatePointSprite(int point);
 	void  ReleasePoint(int * point);
-	void  DrawTagProgress(UINT tag);
+	void  DrawTagMarker(UINT tag);
 	int   GetSoundGroup(int index);
 	BOOL  WalkPath(PathWalker * walker, float distance, D3DVECTOR * direction);
 	BOOL  NearestContactOffset(D3DVECTOR * out, SegmentHits * contacts, void * * hit, UINT mask);
 	BOOL  UpdateTag(UINT * tag, float * frontState, float * outFraction);
 	void  NudgeDirection(D3DVECTOR * a, D3DVECTOR * b);
-	void  ShowTextOverlay();
+	void  ShowDefeatedCount();
 	void  RefreshTagPosition(UINT tag);
 	void  TurnTowards(int * angles, D3DVECTOR * direction, int step);
 };

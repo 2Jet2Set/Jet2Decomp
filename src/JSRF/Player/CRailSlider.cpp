@@ -8,7 +8,7 @@ when the collider touched something and 4 deletes the action.
 */
 
 #include <string.h>
-#include "RailModel.hpp"
+#include "CRailSlider.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
 // The collider sphere of the body: three parts along z
@@ -34,7 +34,7 @@ static void (CRailSlider::* g_railSliderStates[5])() = {
 // Status: matching
 void CRailSlider::Exec0Default() {
 	(this->*g_railSliderStates[this->state])();
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (this->state < 3) {
 		this->UpdateCollider();
 		g_missionPlayer->MoveRequest(this->sound, &this->position);

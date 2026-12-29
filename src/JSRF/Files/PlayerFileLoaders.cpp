@@ -24,7 +24,7 @@ BOOL FileManager::initCurrentPlayer(UINT id) {
 	this->currentPlayerIndex = 0;
 	this->currentPlayersReading = 1;
 	this->pendingSharedAnims = NULL;
-	this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_DONE;
+	this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_NEXTSLOT;
 	return TRUE;
 }
 
@@ -87,9 +87,9 @@ LoadedSharedAnims * FileManager::GetLoadedSharedAnims(UINT id) {
 // Relocates the animations file (D:\Media\Player\<size>.bin) of a size class: four
 // sections, each a table of entries (the offsets in the entries become
 // pointers): the first and the fourth hold one block (kept at 0x530 and 0x534
-// of the record), the second a table of models (relocated with RelocateEntries),
-// the third the Progress data (relocated with RelocateCameraMotion).
-// The two blocks are stored in the record and read back into their locals: with `block` and `table` set first and
+// of the record), the second the motions (relocated with RelocateMotion),
+// the third the camera motions (relocated with RelocateCameraMotion).
+// The two blocks are stored in the record and read back into their locals: with `stats` and `tables` set first and
 // then stored, VC7 swaps the file and the section index between eax and ecx.
 void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 	FileSection * file = (FileSection *)buf;
@@ -100,10 +100,10 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 			if (entry->size != 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
-					anims->block = (PlayerAnimsBlock *)((BYTE *)section + section->first.offset);
-					PlayerAnimsBlock * block = anims->block;
-					if (block->dataOffset != 0) {
-						block->dataOffset += (UINT)block;
+					anims->stats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
+					PlayerStatsBlock * stats = anims->stats;
+					if (stats->colliderParts != 0) {
+						stats->colliderParts += (UINT)stats;
 					}
 				}
 			}
@@ -118,8 +118,8 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 					}
 					if (e->size != 0) {
 						void * data = (BYTE *)section + e->offset;
-						RelocateEntries(data);
-						anims->entries[j] = data;
+						RelocateMotion(data);
+						anims->motions[j] = data;
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -136,7 +136,7 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 					if (e->size != 0) {
 						void * data = (BYTE *)section + e->offset + 8;
 						RelocateCameraMotion(data);
-						anims->motions[j] = data;
+						anims->cameraMotions[j] = data;
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -146,12 +146,12 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 			if (entry->size != 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
-					anims->table = (PlayerAnimsTable *)((BYTE *)section + section->first.offset);
-					PlayerAnimsTable * table = anims->table;
-					if (table->count != 0) {
-						for (UINT k = 0; k < table->count; k++) {
-							if (table->entries[k].offset != 0) {
-								table->entries[k].offset += (UINT)table;
+					anims->tables = (PlayerTables *)((BYTE *)section + section->first.offset);
+					PlayerTables * tables = anims->tables;
+					if (tables->count != 0) {
+						for (UINT k = 0; k < tables->count; k++) {
+							if (tables->entries[k].offset != 0) {
+								tables->entries[k].offset += (UINT)tables;
 							}
 						}
 					}
@@ -165,7 +165,7 @@ void FileManager::ParseSharedAnims(void * buf, LoadedSharedAnims * anims) {
 // Address: 0x00031750
 // Status: matching
 // Relocates the .bin of a player (D:\Media\Player\<name>.bin): the same four
-// sections as the animations file, kept at 0x640, 0x644, 0x11C and 0x648 of the
+// sections as the animations file, kept at 0x640, 0x11C, 0x648 and 0x644 of the
 // record; the first and the fourth sections are laid out as in the animations
 // file. Written the way of ParseSharedAnims: the blocks are stored in the record and read back.
 void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
@@ -177,10 +177,10 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 			if (entry->size != 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
-					character->binBlock = (PlayerAnimsBlock *)((BYTE *)section + section->first.offset);
-					PlayerAnimsBlock * block = (PlayerAnimsBlock *)character->binBlock;
-					if (block->dataOffset != 0) {
-						block->dataOffset += (UINT)block;
+					character->binStats = (PlayerStatsBlock *)((BYTE *)section + section->first.offset);
+					PlayerStatsBlock * stats = (PlayerStatsBlock *)character->binStats;
+					if (stats->colliderParts != 0) {
+						stats->colliderParts += (UINT)stats;
 					}
 				}
 			}
@@ -195,8 +195,8 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 					}
 					if (e->size != 0) {
 						void * data = (BYTE *)section + e->offset;
-						RelocateEntries(data);
-						character->binEntries[j] = data;
+						RelocateMotion(data);
+						character->binMotions[j] = data;
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -213,7 +213,7 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 					if (e->size != 0) {
 						void * data = (BYTE *)section + e->offset + 8;
 						RelocateCameraMotion(data);
-						character->binMotions[j] = data;
+						character->binCameraMotions[j] = data;
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -223,12 +223,12 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 			if (entry->size != 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + entry->offset);
 				if (section->first.size != 0) {
-					character->binTable = (PlayerAnimsTable *)((BYTE *)section + section->first.offset);
-					PlayerAnimsTable * table = (PlayerAnimsTable *)character->binTable;
-					if (table->count != 0) {
-						for (UINT k = 0; k < table->count; k++) {
-							if (table->entries[k].offset != 0) {
-								table->entries[k].offset += (UINT)table;
+					character->binTables = (PlayerTables *)((BYTE *)section + section->first.offset);
+					PlayerTables * tables = (PlayerTables *)character->binTables;
+					if (tables->count != 0) {
+						for (UINT k = 0; k < tables->count; k++) {
+							if (tables->entries[k].offset != 0) {
+								tables->entries[k].offset += (UINT)tables;
 							}
 						}
 					}
@@ -249,7 +249,7 @@ void FileManager::ParsePlayerBin(void * buf, LoadedCharacter * character) {
 // 5: 0xC4, a skinned model, 7: ten more models at 0xF0 over the copies at 0xC8);
 // 8 and 9 register the textures (all of 8, the first of 9).
 // One function-scope entry counter j for all cases gives the original's stack slots; the
-// single-model sections (3, 5) are indexed like arrays, `(&character->section3Model)[j]`, which
+// single-model sections (3, 5) are indexed like arrays, `(&character->gizaModel)[j]`, which
 // gives the strength-reduced pointer (esi, with [esi - 4] for the copy).
 // The texture keys of cases 8 and 9 take their argument in a local (data), which puts it
 // in eax as in the original (the rule of 0x6A3C0); this also fixed the loop bottom.
@@ -279,7 +279,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 					j = 0;
 					void ** out;
 					if (section->count > 0) {
-						out = character->section0Copies;
+						out = character->partTextures;
 						do {
 							if (j >= 13) {
 								break;
@@ -308,19 +308,19 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
-								RelocateModels(sub, data);
-								character->models[j] = new CLayeredProgress;
+								RelocateModel(sub, data);
+								character->models[j] = new CLayeredModel;
 								character->models[j]->flags &= ~2;
 								character->models[j]->flags |= 2;
 								character->models[j]->flags &= ~8;
-								Progress * model = character->models[j];
+								CModel * model = character->models[j];
 								DWORD flags = *(volatile DWORD *)&model->flags;
 								if (j != 0) {
 									model->flags = flags & ~4;
 									character->models[j]->flags |= 4;
 								}
-								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-								character->models[j]->partTextures = (UINT *)character->section0Copies[j];
+								character->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								character->models[j]->partTextures = (UINT *)character->partTextures[j];
 								character->models[j]->stage1Key = TextureKeyForKind(0);
 								character->models[j]->stage23Key = 0x102;
 								character->models[j]->drawMode = 5;
@@ -338,7 +338,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 					j = 0;
 					void ** out;
 					if (section->count > 0) {
-						out = &character->section2Copy;
+						out = &character->gizaPartTextures;
 						do {
 							if (j >= 1) {
 								break;
@@ -367,13 +367,13 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
-								RelocateModels(sub, data);
-								(&character->section3Model)[j] = new CGizaProgress;
-								(&character->section3Model)[j]->flags &= ~4;
-								(&character->section3Model)[j]->flags |= 4;
-								(&character->section3Model)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-								(&character->section3Model)[j]->partTextures = (UINT *)(&character->section2Copy)[j];
-								(&character->section3Model)[j]->stage1Key = TextureKeyForKind(0);
+								RelocateModel(sub, data);
+								(&character->gizaModel)[j] = new CGizaModel;
+								(&character->gizaModel)[j]->flags &= ~4;
+								(&character->gizaModel)[j]->flags |= 4;
+								(&character->gizaModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								(&character->gizaModel)[j]->partTextures = (UINT *)(&character->gizaPartTextures)[j];
+								(&character->gizaModel)[j]->stage1Key = TextureKeyForKind(0);
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -388,7 +388,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 					j = 0;
 					void ** out;
 					if (section->count > 0) {
-						out = &character->section4Copy;
+						out = &character->shadowPartTextures;
 						do {
 							if (j >= 1) {
 								break;
@@ -417,12 +417,12 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
-								RelocateModels(sub, data);
-								(&character->section5Model)[j] = new CShadowProgress;
-								(&character->section5Model)[j]->flags &= ~2;
-								(&character->section5Model)[j]->flags |= 2;
-								(&character->section5Model)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-								(&character->section5Model)[j]->partTextures = (UINT *)(&character->section4Copy)[j];
+								RelocateModel(sub, data);
+								(&character->shadowModel)[j] = new CShadowModel;
+								(&character->shadowModel)[j]->flags &= ~2;
+								(&character->shadowModel)[j]->flags |= 2;
+								(&character->shadowModel)[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								(&character->shadowModel)[j]->partTextures = (UINT *)(&character->shadowPartTextures)[j];
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -437,7 +437,7 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 					j = 0;
 					void ** out;
 					if (section->count > 0) {
-						out = character->section6Copies;
+						out = character->clothPartTextures;
 						do {
 							if (j >= 10) {
 								break;
@@ -466,16 +466,16 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 							if (e->size != 0) {
 								FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 								void * data = &sub->first;
-								RelocateModels(sub, data);
-								character->section7Models[j] = new CLayeredProgress;
-								character->section7Models[j]->flags &= ~2;
-								character->section7Models[j]->flags |= 2;
-								character->section7Models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-								character->section7Models[j]->partTextures = (UINT *)self->pendingCharacter->section6Copies[j];
-								character->section7Models[j]->stage1Key = TextureKeyForKind(0);
-								character->section7Models[j]->stage23Key = 0x102;
-								character->section7Models[j]->drawMode = 5;
-								character->section7Models[j]->flags &= ~8;
+								RelocateModel(sub, data);
+								character->clothModels[j] = new CLayeredModel;
+								character->clothModels[j]->flags &= ~2;
+								character->clothModels[j]->flags |= 2;
+								character->clothModels[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+								character->clothModels[j]->partTextures = (UINT *)self->pendingCharacter->clothPartTextures[j];
+								character->clothModels[j]->stage1Key = TextureKeyForKind(0);
+								character->clothModels[j]->stage23Key = 0x102;
+								character->clothModels[j]->drawMode = 5;
+								character->clothModels[j]->flags &= ~8;
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
 							j++;
@@ -535,32 +535,32 @@ void FileManager::ParsePlayerDat(void * charDatBuf, LoadedCharacter * character)
 // globals eGLOBAL_CHARID_P1 on) that is not loaded yet, reads the animations of the
 // size class unless another player holds them, the .bin and the .dat, and the sound
 // effect files unless loaded, one step per call (the state is
-// nextCurrentCharReadSwitch; 0xC picks the next slot).
+// nextCurrentCharReadSwitch; eREADCURRENTPLAYERPROGRESS_NEXTSLOT picks the next slot).
 BOOL FileManager::readCurrentPlayer() {
 	char pathBuf[260];
 	switch (this->nextCurrentCharReadSwitch) {
-	case eREADPLAYERPROGRESS_CHECKSHAREDANIMS: {
+	case eREADCURRENTPLAYERPROGRESS_CHECKSHAREDANIMS: {
 		LoadedSharedAnims * anims = this->GetLoadedSharedAnims(g_PlayerSharedAnimsMap[this->characterId]);
 		if (anims != NULL) {
 			anims->refCount++;
 			this->pendingCharacter->hasAnims = 1;
 			this->pendingCharacter->animsId = g_PlayerSharedAnimsMap[this->characterId];
-			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READBIN;
+			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READBIN;
 			return FALSE;
 		}
 		LoadedSharedAnims * fresh = (LoadedSharedAnims *)operator new(sizeof(LoadedSharedAnims));
 		this->pendingSharedAnims = fresh;
 		memset(fresh, 0, sizeof(LoadedSharedAnims));
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READSHAREDANIMS;
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS;
 	}
-	case eREADPLAYERPROGRESS_READSHAREDANIMS:
+	case eREADCURRENTPLAYERPROGRESS_READSHAREDANIMS:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", animationsNames[g_PlayerSharedAnimsMap[this->characterId]]);
 		if (!this->BeginReadFromPath(pathBuf, &this->pendingSharedAnims->buf)) {
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSESHAREDANIMS;
-	case eREADPLAYERPROGRESS_PARSESHAREDANIMS:
-		if (!this->CacheHeldFile()) {
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSESHAREDANIMS;
+	case eREADCURRENTPLAYERPROGRESS_PARSESHAREDANIMS:
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParseSharedAnims(this->pendingSharedAnims->buf, this->pendingSharedAnims);
@@ -572,46 +572,46 @@ BOOL FileManager::readCurrentPlayer() {
 		this->ptrToNextOfLastSharedAnims = &this->pendingSharedAnims->next;
 		this->pendingSharedAnims->id = g_PlayerSharedAnimsMap[this->characterId];
 		this->pendingSharedAnims = NULL;
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READBIN;
-	case eREADPLAYERPROGRESS_READBIN:
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READBIN;
+	case eREADCURRENTPLAYERPROGRESS_READBIN:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.bin", g_pczPlayerFileNameMap[this->characterId]);
 		if (!this->BeginReadFromPath(pathBuf, &this->pendingCharacter->binBuf)) {
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEBIN;
-	case eREADPLAYERPROGRESS_PARSEBIN:
-		if (!this->CacheHeldFile()) {
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEBIN;
+	case eREADCURRENTPLAYERPROGRESS_PARSEBIN:
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePlayerBin(this->pendingCharacter->binBuf, this->pendingCharacter);
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READDAT;
-	case eREADPLAYERPROGRESS_READDAT:
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READDAT;
+	case eREADCURRENTPLAYERPROGRESS_READDAT:
 		wsprintf(pathBuf, "D:\\Media\\Player\\%s.dat", g_pczPlayerFileNameMap[this->characterId]);
 		if (!this->BeginReadFromPath(pathBuf, &this->currentPlayerTempFileBuf)) {
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEDAT;
-	case eREADPLAYERPROGRESS_PARSEDAT:
-		if (!this->CacheHeldFile()) {
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEDAT;
+	case eREADCURRENTPLAYERPROGRESS_PARSEDAT:
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePlayerDat(this->currentPlayerTempFileBuf, this->pendingCharacter);
 		virtualFree(this->currentPlayerTempFileBuf);
 		this->currentPlayerTempFileBuf = NULL;
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_ADDTOLINKEDLIST;
-	case eREADPLAYERPROGRESS_ADDTOLINKEDLIST:
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READPCMN;
+	case eREADCURRENTPLAYERPROGRESS_READPCMN:
 		if (this->commonSoundUsers > 0) {
 			this->commonSoundUsers++;
 			this->pendingCharacter->hasCommonSounds = 1;
-			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPCMN;
+			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READPV;
 			return FALSE;
 		}
 		if (!this->BeginReadFromPath(makeSoundEffectFilepath(10), &this->currentPlayerTempFileBuf)) {
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READPCMN;
-	case eREADPLAYERPROGRESS_READPCMN:
-		if (!this->CacheHeldFile()) {
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEPCMN;
+	case eREADCURRENTPLAYERPROGRESS_PARSEPCMN:
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(10, this->currentPlayerTempFileBuf);
@@ -619,22 +619,22 @@ BOOL FileManager::readCurrentPlayer() {
 		this->currentPlayerTempFileBuf = NULL;
 		this->commonSoundUsers++;
 		this->pendingCharacter->hasCommonSounds = 1;
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPCMN;
-	case eREADPLAYERPROGRESS_PARSEPCMN: {
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_READPV;
+	case eREADCURRENTPLAYERPROGRESS_READPV: {
 		UINT charId = this->characterId;
 		if (this->playerSoundUsers[charId] > 0) {
 			this->playerSoundUsers[charId]++;
 			this->pendingCharacter->hasPlayerSounds = 1;
-			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPV;
+			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_ADDTOLINKEDLIST;
 			return FALSE;
 		}
 		if (!this->BeginReadFromPath(makeSoundEffectFilepath(g_PlayerSoundFileMap[charId]), &this->currentPlayerTempFileBuf)) {
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_READPV;
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_PARSEPV;
 	}
-	case eREADPLAYERPROGRESS_READPV:
-		if (!this->CacheHeldFile()) {
+	case eREADCURRENTPLAYERPROGRESS_PARSEPV:
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(g_PlayerSoundFileMap[this->characterId], this->currentPlayerTempFileBuf);
@@ -643,16 +643,16 @@ BOOL FileManager::readCurrentPlayer() {
 		this->playerSoundUsers[this->characterId]++;
 		this->pendingCharacter->hasPlayerSounds = 1;
 		this->pendingCharacter->pvFileId = g_PlayerSoundFileMap[this->characterId];
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPV;
-	case eREADPLAYERPROGRESS_PARSEPV:
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_ADDTOLINKEDLIST;
+	case eREADCURRENTPLAYERPROGRESS_ADDTOLINKEDLIST:
 		this->pendingCharacter->ptrToNextOfPrev = this->ptrToNextOfLastCharacter;
 		*this->ptrToNextOfLastCharacter = this->pendingCharacter;
 		this->ptrToNextOfLastCharacter = &this->pendingCharacter->next;
 		this->pendingCharacter->charId = this->characterId;
 		this->pendingCharacter = NULL;
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_DONE;
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_NEXTSLOT;
 		this->currentPlayerIndex++;
-	case eREADPLAYERPROGRESS_DONE:
+	case eREADCURRENTPLAYERPROGRESS_NEXTSLOT:
 		while (this->currentPlayerIndex < 4) {
 			UINT charId = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CHARID_P1 + this->currentPlayerIndex));
 			if (charId != 0xFFFFFFFF) {
@@ -676,11 +676,11 @@ BOOL FileManager::readCurrentPlayer() {
 			this->currentPlayerIndex++;
 		}
 		if (this->currentPlayerIndex < 4) {
-			this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_CHECKSHAREDANIMS;
+			this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_CHECKSHAREDANIMS;
 			return FALSE;
 		}
-		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_TOOMANYPLAYERS;
-	case eREADPLAYERPROGRESS_TOOMANYPLAYERS:
+		this->nextCurrentCharReadSwitch = eREADCURRENTPLAYERPROGRESS_FINISHED;
+	case eREADCURRENTPLAYERPROGRESS_FINISHED:
 		this->currentPlayersReading = 0;
 		return TRUE;
 	}
@@ -689,7 +689,7 @@ BOOL FileManager::readCurrentPlayer() {
 
 // Address: 0x00032610
 // Status: matching
-// Getter of the player files (eFILETYPE_PLAYER and CURRENT_PLAYER share it): finds the
+// Getter of the current players (eFILETYPE_PLAYER has its own, 0x33180): finds the
 // loaded player (by the id, else by the low byte of the ids, which carry a flag in
 // bit 8) and its shared animations, and returns what the kind y asks for, taking
 // the animations' block where the player has none.
@@ -725,43 +725,43 @@ haveAnims:
 	case 0:
 		return ch->models[z];
 	case 1:
-		return ch->section5Model;
+		return ch->shadowModel;
 	case 2:
-		return ch->section3Model;
+		return ch->gizaModel;
 	case 3:
-		return ch->section7Models[z];
+		return ch->clothModels[z];
 	case 4:
-		if (ch->binEntries[z] != NULL) {
-			return ch->binEntries[z];
-		}
-		if (anims != NULL) {
-			return anims->entries[z];
-		}
-		break;
-	case 5:
-		return (void *)(&ch->textureKey)[z];
-	case 6:
-		if (ch->binBlock != NULL) {
-			return ch->binBlock;
-		}
-		if (anims != NULL) {
-			return anims->block;
-		}
-		break;
-	case 7:
-		if (ch->binTable != NULL) {
-			return ch->binTable;
-		}
-		if (anims != NULL) {
-			return anims->table;
-		}
-		break;
-	case 8:
 		if (ch->binMotions[z] != NULL) {
 			return ch->binMotions[z];
 		}
 		if (anims != NULL) {
 			return anims->motions[z];
+		}
+		break;
+	case 5:
+		return (void *)(&ch->textureKey)[z];
+	case 6:
+		if (ch->binStats != NULL) {
+			return ch->binStats;
+		}
+		if (anims != NULL) {
+			return anims->stats;
+		}
+		break;
+	case 7:
+		if (ch->binTables != NULL) {
+			return ch->binTables;
+		}
+		if (anims != NULL) {
+			return anims->tables;
+		}
+		break;
+	case 8:
+		if (ch->binCameraMotions[z] != NULL) {
+			return ch->binCameraMotions[z];
+		}
+		if (anims != NULL) {
+			return anims->cameraMotions[z];
 		}
 		break;
 	case 9:
@@ -829,31 +829,31 @@ void FileManager::freeCurrentPlayer(UINT id) {
 			}
 		}
 		for (i = 0; i < 13; i++) {
-			if (this->pendingCharacter->section0Copies[i] != NULL) {
-				operator delete(this->pendingCharacter->section0Copies[i]);
+			if (this->pendingCharacter->partTextures[i] != NULL) {
+				operator delete(this->pendingCharacter->partTextures[i]);
 			}
 			if (this->pendingCharacter->models[i] != NULL) {
 				delete this->pendingCharacter->models[i];
 			}
 		}
-		if (this->pendingCharacter->section2Copy != NULL) {
-			operator delete(this->pendingCharacter->section2Copy);
+		if (this->pendingCharacter->gizaPartTextures != NULL) {
+			operator delete(this->pendingCharacter->gizaPartTextures);
 		}
-		if (this->pendingCharacter->section3Model != NULL) {
-			delete this->pendingCharacter->section3Model;
+		if (this->pendingCharacter->gizaModel != NULL) {
+			delete this->pendingCharacter->gizaModel;
 		}
-		if (this->pendingCharacter->section4Copy != NULL) {
-			operator delete(this->pendingCharacter->section4Copy);
+		if (this->pendingCharacter->shadowPartTextures != NULL) {
+			operator delete(this->pendingCharacter->shadowPartTextures);
 		}
-		if (this->pendingCharacter->section5Model != NULL) {
-			delete this->pendingCharacter->section5Model;
+		if (this->pendingCharacter->shadowModel != NULL) {
+			delete this->pendingCharacter->shadowModel;
 		}
 		for (i = 0; i < 10; i++) {
-			if (this->pendingCharacter->section6Copies[i] != NULL) {
-				operator delete(this->pendingCharacter->section6Copies[i]);
+			if (this->pendingCharacter->clothPartTextures[i] != NULL) {
+				operator delete(this->pendingCharacter->clothPartTextures[i]);
 			}
-			if (this->pendingCharacter->section7Models[i] != NULL) {
-				delete this->pendingCharacter->section7Models[i];
+			if (this->pendingCharacter->clothModels[i] != NULL) {
+				delete this->pendingCharacter->clothModels[i];
 			}
 		}
 		if (this->pendingCharacter->hasCommonSounds != 0) {
@@ -923,31 +923,31 @@ void FileManager::freeCurrentPlayer(UINT id) {
 				} while (n < ptr->textureCount);
 			}
 			for (UINT k = 0; k < 13; k++) {
-				if (ptr->section0Copies[k] != NULL) {
-					operator delete(ptr->section0Copies[k]);
+				if (ptr->partTextures[k] != NULL) {
+					operator delete(ptr->partTextures[k]);
 				}
 				if (ptr->models[k] != NULL) {
 					delete ptr->models[k];
 				}
 			}
-			if (ptr->section2Copy != NULL) {
-				operator delete(ptr->section2Copy);
+			if (ptr->gizaPartTextures != NULL) {
+				operator delete(ptr->gizaPartTextures);
 			}
-			if (ptr->section3Model != NULL) {
-				delete ptr->section3Model;
+			if (ptr->gizaModel != NULL) {
+				delete ptr->gizaModel;
 			}
-			if (ptr->section4Copy != NULL) {
-				operator delete(ptr->section4Copy);
+			if (ptr->shadowPartTextures != NULL) {
+				operator delete(ptr->shadowPartTextures);
 			}
-			if (ptr->section5Model != NULL) {
-				delete ptr->section5Model;
+			if (ptr->shadowModel != NULL) {
+				delete ptr->shadowModel;
 			}
 			for (UINT k = 0; k < 10; k++) {
-				if (ptr->section6Copies[k] != NULL) {
-					operator delete(ptr->section6Copies[k]);
+				if (ptr->clothPartTextures[k] != NULL) {
+					operator delete(ptr->clothPartTextures[k]);
 				}
-				if (ptr->section7Models[k] != NULL) {
-					delete ptr->section7Models[k];
+				if (ptr->clothModels[k] != NULL) {
+					delete ptr->clothModels[k];
 				}
 			}
 			if (ptr->hasCommonSounds != 0) {
@@ -1010,7 +1010,7 @@ BOOL FileManager::readPlayer() {
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSESHAREDANIMS;
 	case eREADPLAYERPROGRESS_PARSESHAREDANIMS:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParseSharedAnims(this->pendingSharedAnims->buf, this->pendingSharedAnims);
@@ -1030,7 +1030,7 @@ BOOL FileManager::readPlayer() {
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEBIN;
 	case eREADPLAYERPROGRESS_PARSEBIN:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePlayerBin(this->pendingCharacter->binBuf, this->pendingCharacter);
@@ -1042,7 +1042,7 @@ BOOL FileManager::readPlayer() {
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEDAT;
 	case eREADPLAYERPROGRESS_PARSEDAT:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParsePlayerDat(this->currentPlayerTempFileBuf, this->pendingCharacter);
@@ -1060,7 +1060,7 @@ BOOL FileManager::readPlayer() {
 		}
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPCMN;
 	case eREADPLAYERPROGRESS_PARSEPCMN:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(10, this->currentPlayerTempFileBuf);
@@ -1083,7 +1083,7 @@ BOOL FileManager::readPlayer() {
 		this->nextCurrentCharReadSwitch = eREADPLAYERPROGRESS_PARSEPV;
 	}
 	case eREADPLAYERPROGRESS_PARSEPV: {
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(g_PlayerSoundFileMap[this->characterId & 0xFF], this->currentPlayerTempFileBuf);

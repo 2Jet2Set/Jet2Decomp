@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/data_00227AD0.cpp
 Data only: the texts of the graffiti menu in each language (the entries of the menu, the lines and hints of its
 pages, the help of the keyboard, the captions of the tag sizes), read by the menu, its pages, the tag board and
-the editor (GraffitiMenuPictures to GraffitiTagSave). Their strings lie in the image behind all of CGraffitiTagSelect's
+the editor (GraffitiMenuPictures to GraffitiTagSave). Their strings lie in the image behind all of CGraffitiCreator's
 constants (its vtable, 48.0f, 78.0f, 2.6f), where only another object's data can lie, and the tables follow
 that object's own in .data.
 */

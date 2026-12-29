@@ -16,10 +16,10 @@ for it, slots 6 and 7 set and reset it, the destructor closes it.
 
 // HRESULT_FROM_WIN32 as the original's headers expand it (the error is read once per use).
 
-extern const IID IID_CEvent;     // the interface id of the event object
+extern const IID IID_CMEvent;    // the interface id of the event object
 extern LONG g_eventObjectCount;          // the number of event objects alive (this class and the one of CEventGroup)
 
-struct CEvent {
+struct CMEvent {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179900
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // shared body 0x00165570
@@ -43,9 +43,9 @@ struct CEvent {
 	virtual HRESULT __stdcall WaitForEvent(DWORD milliseconds);                 // 0x00179840 waits
 	virtual HRESULT __stdcall SignalEvent();                                   // 0x001798C0 sets the event
 	virtual HRESULT __stdcall ClearSignal();                                   // 0x001798E0 resets the event
-	virtual ~CEvent();                                                    // 0x001799D0 scalar deleting destructor
+	virtual ~CMEvent();                                                   // 0x001799D0 scalar deleting destructor
 
-	CEvent(IUnknown * outer);                                             // 0x00179990
+	CMEvent(IUnknown * outer);                                            // 0x00179990
 
 	IUnknown * outer;      // 0x04
 	ULONG refCnt;          // 0x08

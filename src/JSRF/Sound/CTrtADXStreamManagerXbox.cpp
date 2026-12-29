@@ -8,7 +8,7 @@ The ADX stream manager: music, voice lines and effects on CRI ADX streams.
 #include "../Core/FRNG.hpp"
 #include "../Files/Language.hpp"
 
-extern ePLAYERCHARID someCharIdArray[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
 extern char ** charNames[5];
 
 // Address: 0x00115FC0
@@ -74,8 +74,8 @@ int CTrtADXStreamManagerXbox::getAdxIndex(AdxType type, int id) {
 
 // Address: 0x00116170
 // Status: matching
-// Keeps the flag at 0x108 in step with the song that plays when the sound effect or voice
-// line with this number is started.
+// Keeps the flag at 0x108 in step with the song that plays when the music with this
+// number is started.
 void CTrtADXStreamManagerXbox::UpdateSongFlag(int number) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
@@ -122,7 +122,7 @@ inline void CTrtADXStreamManagerXbox::SetPause(AdxType type, BOOL val) {
 	case ADXTYPE_VOICELINE2:
 		ADXT_Pause(this->handles[1], val);
 		break;
-	case ADXTYPE_UNKNOWN:
+	case ADXTYPE_VOICELINE3:
 		ADXT_Pause(this->handles[2], val);
 		break;
 	default:
@@ -138,7 +138,7 @@ inline void CTrtADXStreamManagerXbox::SetWaitPlayStart(AdxType type, BOOL val) {
 	case ADXTYPE_VOICELINE2:
 		ADXT_SetWaitPlayStart(this->handles[1], val);
 		break;
-	case ADXTYPE_UNKNOWN:
+	case ADXTYPE_VOICELINE3:
 		ADXT_SetWaitPlayStart(this->handles[2], val);
 		break;
 	default:
@@ -311,14 +311,14 @@ inline void startStreamFade(CTrtADXStreamManagerXbox * mgr, int slot, float targ
 
 // Address: 0x001165D0
 // Status: matching
-// Forgets the current song; a seconds count of zero stops both music streams, else both
+// Forgets the current song; a frame count of zero stops both music streams, else both
 // start a fade (1/60 per frame) towards silence.
-void FadeOutMusic(UINT seconds) {
+void FadeOutMusic(UINT frames) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->currentSongId = -1;
 		mgr->musicState = 0;
-		if ((float)seconds > 0.0f) {
+		if ((float)frames > 0.0f) {
 			startStreamFade(mgr, 0, 0.0f);
 			mgr->fadeEnd = 1;
 			startStreamFade(mgr, 1, 0.0f);
@@ -341,7 +341,7 @@ void pauseMusicVoiceStreams(BOOL paused) {
 
 // Address: 0x001166B0
 // Status: matching
-void PauseThirdADXTrack(Sint32 paused) {
+void PauseVoiceLine(Sint32 paused) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		ADXT_Pause(mgr->handles[2], paused);
@@ -352,7 +352,7 @@ void PauseThirdADXTrack(Sint32 paused) {
 // Status: matching
 // Switches the music to the other stream. With a nonzero argument the other stream is only
 // prepared (it waits for its start); with zero it becomes the playing one and the previous
-// one fades out, or stops when it has no fade. The switch is `^= 1` on the member (a shared
+// one gets a fade to full volume, or stops when it has no fade. The switch is `^= 1` on the member (a shared
 // `musicAdxType ^ 1` would be hoisted above the argument test).
 void SwitchMusic(int prepare) {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
@@ -400,7 +400,7 @@ UINT GetMusicState() {
 
 // Address: 0x00116810
 // Status: matching
-void StopThirdADXTrack() {
+void StopVoiceLine() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->voiceLine1State = 0;
@@ -410,7 +410,7 @@ void StopThirdADXTrack() {
 
 // Address: 0x00116840
 // Status: matching
-void stopAdx1() {
+void StopJingle() {
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
 		mgr->jingleState = 0;
@@ -535,7 +535,7 @@ void CTrtADXStreamManagerXbox::Play(AdxType type, int id) {
 		}
 		break;
 	case ADXTYPE_VOICELINE1:
-	case ADXTYPE_UNKNOWN:
+	case ADXTYPE_VOICELINE3:
 		index = 0;
 		if (id != 1) {
 			do {
@@ -890,16 +890,16 @@ void PlayStreamEffect(int id) {
 
 // Address: 0x00117280
 // Status: matching
-// Restarts one of the two voice-line streams (restartStreamTypes gives their types) with the voice line id.
-void RestartVoiceStream(BOOL slot, int id) {
+// Loads the voice line id on one of the two voice-line streams (prepareStreamTypes gives their types), paused.
+void PrepareVoiceStream(BOOL slot, int id) {
 	// Address: 0x001D7770
-	// Symbol: ?restartStreamTypes@?1??RestartVoiceStream@@YAXHH@Z@4QBW4AdxType@@B
-	static const AdxType restartStreamTypes[2] = { (AdxType)4, (AdxType)5 };
+	// Symbol: ?prepareStreamTypes@?1??PrepareVoiceStream@@YAXHH@Z@4QBW4AdxType@@B
+	static const AdxType prepareStreamTypes[2] = { (AdxType)4, (AdxType)5 };
 	CTrtADXStreamManagerXbox * mgr = (CTrtADXStreamManagerXbox *)g_lpActMan->GetAction(eACTID_ADXSTREAMMANAGER);
 	if (mgr != NULL) {
-		mgr->Stop(restartStreamTypes[slot]);
-		mgr->SetPause(restartStreamTypes[slot], TRUE);
-		mgr->Play(restartStreamTypes[slot], id);
+		mgr->Stop(prepareStreamTypes[slot]);
+		mgr->SetPause(prepareStreamTypes[slot], TRUE);
+		mgr->Play(prepareStreamTypes[slot], id);
 		if (slot == 0) {
 			mgr->voiceLine2State = 1;
 		} else {

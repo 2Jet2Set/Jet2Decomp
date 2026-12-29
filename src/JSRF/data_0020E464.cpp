@@ -2,18 +2,18 @@
 Data only: tables used from several objects, between the data of two others.
 */
 // Layout: stand-in (data in a file named by its address; which object defines it is not known)
-#include "Player/PlayerGrindView.hpp"
+#include "Player/PlayerGrind.hpp"
 
 
 // Address: 0x0020E464
 // Layout: stand-in (member functions of other signatures cast into the type of the table)
 PlayerContactMethod g_grindContactMethods[12] = {
 	0,
-	(PlayerContactMethod)&CPlayer::DispatchContactResult,
+	(PlayerContactMethod)&CPlayer::GrindPlayerContact,
 	0,
 	0,
 	0,
-	(PlayerContactMethod)&CPlayer::AirFenceContact,
+	(PlayerContactMethod)&CPlayer::AirBarricadeContact,
 	(PlayerContactMethod)&CPlayer::AirExplosionContact,
 	0,
 	0,

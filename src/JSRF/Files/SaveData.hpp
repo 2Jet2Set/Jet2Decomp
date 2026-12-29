@@ -47,15 +47,15 @@ struct sdData {
 	// Boolean flags read and written by missions
 	DWORD m_dwChapterFlags[16]; // Reset every chapter
 	DWORD m_dwGlobalFlags [16]; // Never reset
-	DWORD m_dwSpecialFlags[16]; // Never reset; special effects like
-	                            // unlocking/completing tutorials,
-				    // finishing street challenges
+	DWORD m_dwRiddleTapeFlags[16]; // Never reset; the tapes taken (0-12), the
+// street challenges and tutorials done, the
+// stages on the map
 
 	DWORD m_dwSpawnedSouls  [8]; // Souls that have appeared on streets
 	DWORD m_dwCollectedSouls[8]; // Souls that have been acquired
 	DWORD m_dwHeldSouls     [8]; // Souls currently usable, i.e. not stolen
 
-	DWORD m_dwUnusedPerStageBitmask[16];
+	DWORD m_dwTrials[16];
 
 	// Which tags have been sprayed and by who
 	// Indexed by stage, tag ID, and player/rival tag; rival tags don't
@@ -69,14 +69,14 @@ struct sdData {
 		float    m_fVolumeMusic;
 		float    m_fVolumeSfx;
 		BOOL     m_bRumbleEnabled;
-		unsigned m_dwUnused[29];
+		unsigned unused_0x0C[29];
 	} m_Settings;
 
 	DWORD m_dwGarageMusic;
-	DWORD m_dwUnusedBitfield[8];
+	DWORD m_dwBgmEnabled[8];
 
-	// Sewer switches at offset 0 then noise tanks at offset 3
-	DWORD m_dwMiscObjectives[32];
+	// The ten sewer switches in bits 0-9, the noise tanks from bit 100 on
+	DWORD m_dwNoiseTanks[32];
 
 	struct sdTestRunScore {
 		DWORD         m_dwScore;
@@ -86,8 +86,8 @@ struct sdData {
 		unsigned char padding;
 	} m_HighScores[16][4][5];
 
-	DWORD m_dwClutchTimer;
-	DWORD m_dwUnusedTimer;
+	DWORD m_dwChapterTimer;
+	DWORD m_dwGlobalTimer;
 
 	DWORD m_dwSelectedTags     [5]; // Like CSaveData but for P1 in 1player
 	DWORD m_dwCustomTagSelected[5]; // Like CSaveData but for P1 in 1player
@@ -100,7 +100,7 @@ enum eFLAGLIST {
 	eFLAGLIST_MISSION,
 	eFLAGLIST_CHAPTER,
 	eFLAGLIST_GLOBAL,
-	eFLAGLIST_SPECIAL
+	eFLAGLIST_RIDDLETAPE
 };
 
 // Numeric IDs for tag sizes (should maybe put somewhere else?)
@@ -137,9 +137,9 @@ struct STestRunScoreUnpacked {
 
 // Numeric IDs for different timers
 enum eTIMER {
-	eTIMER_DEATHBALLPRACTICE,
-	eTIMER_CLUTCH,
-	eTIMER_UNUSED
+	eTIMER_MISSION,
+	eTIMER_CHAPTER,
+	eTIMER_GLOBAL
 };
 
 // Info showed in save/load menu
@@ -150,7 +150,7 @@ struct SSaveDescription {
 
 // Shared scratch memory. Save data is staged here while it is decoded, and a
 // copy of the active save data is kept here while a tutorial, test run or
-// unused mode borrows it.
+// versus mission borrows it.
 // Layout: stand-in (a union whose byte member only sizes it to reach the next global, and whose float member has a count that fits nothing)
 union ScratchPad {
 	sdData saveData;
@@ -167,7 +167,7 @@ struct CSaveData {
 	sdData m_SaveBack; // Holds save data during test runs/tutorials
 
 	DWORD  m_dwMissionFlags[16];       // Reset every mission transition
-	DWORD  m_dwDeathBallPracticeTimer; // For Jazz sequence in Future Site
+	DWORD  m_dwMissionTimer;           // Reset at the end of every mission
 
 	// Indexed like sdData.m_HighScores; true if score is most recent and
 	// also made leaderboard
@@ -201,11 +201,11 @@ struct CSaveData {
 	BOOL  IsSoulSpawnedUncollected(DWORD dwSoulId);
 	void  ClearHeldSouls      ();
 	void  RestoreHeldSouls    ();
-	DWORD GetSoulCount        ();
+	DWORD GetHeldSoulCount        ();
 	DWORD GetTotalSoulsInStage(DWORD dwStageId);
 	DWORD GetHeldSoulsInStage (DWORD dwStageId);
 	BOOL  GetSoulCollectedByType(eTAGTYPE Type, DWORD dwIndex);
-	void  SetUnusedPerStageBitmask(DWORD dwStageId, DWORD dwIndex);
+	void  SetTrialBit(DWORD dwStageId, DWORD dwIndex);
 	int   GetTagState         (DWORD dwStageId, DWORD dwIndex, BOOL bRivalTag);
 	void  SetTagState         (DWORD dwStageId, DWORD dwIndex, BOOL bRivalTag, DWORD dwVal);
 	void  SetTagCovered       (DWORD dwStageId, DWORD dwIndex, BOOL bRivalTag, DWORD dwGangOrPlayer);
@@ -215,10 +215,10 @@ struct CSaveData {
 	BOOL  GetRumbleEnabled    ();
 	void  SetGarageMusic      (DWORD dwSongId);
 	DWORD GetGarageMusic      ();
-	void  SetUnusedBitfield   (DWORD dwIndex);
-	void  SetMiscObjective    (DWORD dwIndex);
-	BOOL  GetMiscObjective    (DWORD dwIndex);
-	DWORD CountMiscObjectives ();
+	void  SetBgmEnabled   (DWORD dwIndex);
+	void  SetNoiseTankDone    (DWORD dwIndex);
+	BOOL  GetNoiseTankDone    (DWORD dwIndex);
+	DWORD CountNoiseTanksDone ();
 	BOOL  GetHighScore        (DWORD dwStageId, eTESTRUN Type, DWORD dwRank, STestRunScoreUnpacked * lpOut);
 	void  IncreaseTimer       (eTIMER Timer);
 	DWORD GetTimer            (eTIMER Timer);
@@ -234,18 +234,18 @@ struct CSaveData {
 	BOOL  Decode              (void *    lpvSaveData);
 	void  Encode              (void * lpvOutSaveData);
 	void  GetSaveDescription  (SSaveDescription * lpOutDesc);
-	void  ClearStateFlags     (DWORD Flags);
+	void  ClearStateFlags     (DWORD FlagList);
 	void  ResetTimer          (eTIMER Timer);
 	void  Reset();
 	void  ResetSelectedTags   ();
 
 	void  SaveDataResetTutorial  ();
 	void  SaveDataResetTestRun   ();
-	void  SaveDataResetUnused    ();
+	void  SaveDataResetVsMission    ();
 	void  SaveDataBackup         ();
 	void  SaveDataRestoreTutorial();
 	void  SaveDataRestoreTestRun ();
-	void  SaveDataRestoreUnused  ();
+	void  SaveDataRestoreVsMission  ();
 
 	CSaveData();
 	virtual ~CSaveData();
@@ -264,6 +264,6 @@ struct SaveSlot {
 // Mapping from graffiti soul to which stage it's found in (-1 for no stage),
 // used by SaveData but appears to be stored with other data related to
 // graffiti souls
-extern int g_soullIdToStageIndex[286];
+extern int g_soulIdToStageIndex[286];
 
 #endif

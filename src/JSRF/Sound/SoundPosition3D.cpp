@@ -24,10 +24,10 @@ void CTrtSoundXbox::SetPosition3D(UINT id, UINT index, D3DVECTOR * position, int
 
 // Address: 0x00118A60
 // Status: matching
-// Starts the 3D position of the sound of a handle: the given position, or the player camera's
+// Puts the sound of a handle at a 3D position: the given one, or the player camera's
 // (the origin without one). A sound farther than ten times its range from the listener is
 // stopped instead.
-BOOL CTrtSoundXbox::StartPosition3D(int handle, D3DVECTOR * position) {
+BOOL CTrtSoundXbox::PlaceSound(int handle, D3DVECTOR * position) {
 	if (handle < 0) {
 		return FALSE;
 	}

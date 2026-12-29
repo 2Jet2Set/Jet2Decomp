@@ -17,11 +17,11 @@ struct __declspec(novtable) IDirectInput8Base {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
-	virtual HRESULT __stdcall GetController(const GamepadId * id, CGamepad * * out, IUnknown * outer) = 0;
-	virtual HRESULT __stdcall EnumGamepads(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) = 0;
+	virtual HRESULT __stdcall CreateDevice(const GamepadId * id, CGamepad * * out, IUnknown * outer) = 0;
+	virtual HRESULT __stdcall EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags) = 0;
 	virtual HRESULT __stdcall GetDeviceStatus(DWORD a) = 0;
 	virtual HRESULT __stdcall RunControlPanel(DWORD reserved1, DWORD reserved2) = 0;
-	virtual HRESULT __stdcall MakeControllers(DWORD instance, DWORD version) = 0;
+	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD version) = 0;
 	virtual HRESULT __stdcall FindDevice(DWORD a, DWORD b, DWORD c) = 0;
 	virtual HRESULT __stdcall EnumDevicesBySemantics(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e) = 0;
 	virtual HRESULT __stdcall ConfigureDevices(DWORD a, DWORD b, DWORD c, DWORD d) = 0;
@@ -38,11 +38,11 @@ struct CDirectInput8 : public IDirectInput8Base {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out);              // 0x00 0x00166BA0 QueryInterface
 	virtual ULONG   __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // 0x04 0x00177FE0
 	virtual ULONG   __stdcall Release();                                            // 0x08 0x001667D0 Release
-	virtual HRESULT __stdcall GetController(const GamepadId * id, CGamepad * * out, IUnknown * outer);   // 0x0C 0x00166940 (CreateDevice)
-	virtual HRESULT __stdcall EnumGamepads(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags);   // 0x10 EnumDevices
+	virtual HRESULT __stdcall CreateDevice(const GamepadId * id, CGamepad * * out, IUnknown * outer);    // 0x0C 0x00166940
+	virtual HRESULT __stdcall EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK callback, void * ref, DWORD flags);    // 0x10
 	virtual HRESULT __stdcall GetDeviceStatus(DWORD a) { return E_NOTIMPL; }                       // 0x14 (0x001504B0)
 	virtual HRESULT __stdcall RunControlPanel(DWORD reserved1, DWORD reserved2) { return E_NOTIMPL; }              // 0x18 (0x00167CB0)
-	virtual HRESULT __stdcall MakeControllers(DWORD instance, DWORD version);                  // 0x1C 0x00166800 Initialize
+	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD version);                       // 0x1C 0x00166800
 	virtual HRESULT __stdcall FindDevice(DWORD a, DWORD b, DWORD c) { return E_NOTIMPL; }     // 0x20 (0x001526D0)
 	virtual HRESULT __stdcall EnumDevicesBySemantics(DWORD a, DWORD b, DWORD c, DWORD d, DWORD e);  // 0x24 0x00166B40 not implemented
 	virtual HRESULT __stdcall ConfigureDevices(DWORD a, DWORD b, DWORD c, DWORD d) { return E_NOTIMPL; }   // 0x28 (0x00167CC0)

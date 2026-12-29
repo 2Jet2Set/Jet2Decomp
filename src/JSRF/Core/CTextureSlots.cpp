@@ -159,8 +159,8 @@ DWORD CTextureSlots::ParseTexture(void * texData) {
 
 // Address: 0x0006E360
 // Status: matching
-// Makes a new key (0x10000-0x100FF, skipping keys in use) with a slot of
-// size bytes (flags 0x21002, a depth buffer); returns the key.
+// Makes a new key (0x10000-0x100FF, skipping keys in use) with a render
+// target of size by size pixels in its slot (flags 0x21002); returns the key.
 // Taking the node as this->freeHead->freeNext (not node->freeNext) gives the
 // original store of node->next before the lea of its address.
 UINT CTextureSlots::CreateRenderTargetKey(UINT size) {

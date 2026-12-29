@@ -28,7 +28,7 @@ struct CMessageWindowManager : CDrawBase {
 	eACTID                            windows[7];     // 0xA4, the window of each kind (6: the transmission window)
 	int                               pending[7];     // 0xC0, the kind whose entry waits, or -1
 	PendingMessage   entries[7];     // 0xDC
-	int                               missionTable[5][16];   // 0x184, read by ReadMissionTable
+	int                               textNumbers[5][16];    // 0x184, read by GetTextNumber
 	BYTE                              pad_0x2C4[0x344 - 0x2C4]; // CMissionManager allocates 0x344 bytes
 
 	CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x000FE740
@@ -44,23 +44,23 @@ struct CMessageWindowManager : CDrawBase {
 	void DrawListFreezeCam     (unsigned phase);
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
-	void ShowTransmission(int row, int character, UINT secondRow, BOOL notInStory);
+	void ShowTransmission(int row, int character, UINT flagsLeft, BOOL notInStory);
 	void EndWindowOfKind(int kind);
 	void DeleteWindows();
-	void UpdateFirstWindow(int iconCharacter);
+	void CloseSpeakerWindow(int iconCharacter);
 	void WindowEnded(int kind);
 	UINT WindowState(int kind);
 	void ShowKindMessage(int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices);
 };
 
 // Global functions of the same object (cdecl)
-void playProfKClip(UINT clipID, UINT character, UINT secondRow);
+void playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 void EndWindow(int kind);
 void ClearWindows();
 void ReleaseSpeakerWindow(int iconCharacter);
 void TurnPage(int kind);
 int  GetWindowState(int kind);
-UINT printableStrLen(char * text);
+UINT TextLength(char * text);
 void MakeChoiceBox(int * answer, int * choice);
 
 #endif

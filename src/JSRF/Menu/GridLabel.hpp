@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Menu/GridLabel.hpp
 Declarations for the object at 0x00119F70 (see GridLabel.cpp): the label object of the
 CCharacterGrid menu, CGridLabel (vtable 0x001D7BA0, 0x68 bytes). One exists per
-player; it draws the marker of the player's cursor over the player's cell and the player's tag. The class is in CGridLabel.hpp.
+player; it draws the name of the character under the player's cursor, and the player's tag when the pad is shared. The class is in CGridLabel.hpp.
 */
 
 #ifndef GRIDLABEL_HPP

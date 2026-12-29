@@ -11,7 +11,7 @@ CStageHitObject and CMotionStageObject (CMotionStageObject), plays a motion and 
 
 #include "CStageHitObject.hpp" // CStageHitObject (the parent), Motion, StageObjectPlacement, TestModelVisible, PickContact
 #include "CMotionStageObject.hpp" // NewAnimation, PoseTreeBlend
-#include "../Effect/CLensFlare.hpp" // Progress, CollisionQuery
+#include "../Effect/CLensFlare.hpp" // CModel, CollisionQuery
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -41,8 +41,8 @@ struct CStageChildObject : CActBase {
 	StageObjectPlacement placement;    // 0x50
 	StageChildRecord      data;         // 0x78
 	int                   region;     // handle from CStageRegions::FindRegion
-	float                 regionValue;
-	Progress *            model;        // 0xCC
+	float                 lightValue;
+	CModel *            model;          // 0xCC
 	Motion *  motion;       // 0xD0, the one in use
 	Motion *  motions[2];   // 0xD4
 	Motion *  blend;        // 0xDC, made by NewAnimation

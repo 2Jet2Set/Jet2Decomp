@@ -2,8 +2,8 @@
 Object 0x00033800-0x00033B3F: the file types 27 and 28 of FileManager
 (empty types: one init for both, a check and a get each) and eFILETYPE_PROGRESS
 (23): the Progress file A:\Media\Progress\Progress.dat, whose first three sections
-become Progress objects and whose fourth is copied. Functions are in original
-address order, and the callee BuildProgressObjects comes before its caller readProgress.
+become models and whose fourth, a motion, is copied. Functions are in original
+address order, and the callee BuildProgressModels comes before its caller readProgress.
 
 */
 
@@ -12,10 +12,10 @@ address order, and the callee BuildProgressObjects comes before its caller readP
 
 // Address: 0x00033800
 // Status: matching
-// Symbol: ?methodReturnTrue@FileManager@@QAEHI@Z
+// Symbol: ?initEmptyFile@FileManager@@QAEHI@Z
 // The init of the file types 27 and 28: nothing to prepare, so the read is not
 // started (the folded copy shared with the identical methods of other classes).
-BOOL FileManager::methodReturnTrue(UINT id) {
+BOOL FileManager::initEmptyFile(UINT id) {
 	return TRUE;
 }
 
@@ -70,42 +70,42 @@ BOOL FileManager::checkProgress(UINT id) {
 
 // Address: 0x000338A0
 // Status: matching
-// Getter of the Progress file: the three Progress objects and the table, once read.
+// Getter of the Progress file: the three models and the motion, once read.
 void * FileManager::getProgress(UINT id, UINT y, UINT z) {
 	if (this->progressRead != 0) {
-		return this->progressObjects;
+		return this->progressModels;
 	}
 	return NULL;
 }
 
 // Address: 0x000338C0
 // Status: matching
-// Free function of the Progress file: forgets that it is read and deletes the table and
-// the Progress objects.
+// Free function of the Progress file: forgets that it is read and deletes the motion and
+// the models.
 void FileManager::freeProgress(UINT id) {
 	this->progressRead = 0;
-	if (this->progressTable != NULL) {
-		operator delete(this->progressTable);
-		this->progressTable = NULL;
+	if (this->progressMotion != NULL) {
+		operator delete(this->progressMotion);
+		this->progressMotion = NULL;
 	}
 	for (UINT i = 0; i < 3; i++) {
-		if (this->progressObjects[i] != NULL) {
-			delete this->progressObjects[i];
-			this->progressObjects[i] = NULL;
+		if (this->progressModels[i] != NULL) {
+			delete this->progressModels[i];
+			this->progressModels[i] = NULL;
 		}
 	}
 }
 
 // Address: 0x00033920
 // Status: matching
-// Builds the objects of Progress.dat: the sections 0 to 2 each make a Progress (flag
+// Builds the objects of Progress.dat: the sections 0 to 2 each make a CModel (flag
 // 0x40 set, drawn through the model interface), the section 3 is copied and its
 // offsets relocated; an empty section leaves a null.
 // The entry of each pass is taken from `next` at the top of the body (entry = next;
 // next = ...): VC7 then enters the loop by a jump over that copy, as the original does.
 // Advancing entry in the for increment or at the bottom reloads it there instead and
 // swaps the registers of i and this.
-void FileManager::BuildProgressObjects(void * fileBuf) {
+void FileManager::BuildProgressModels(void * fileBuf) {
 	BYTE * file = (BYTE *)fileBuf;
 	FileSectionEntry * next = &((FileSection *)file)->first;
 	for (UINT i = 0; i < ((FileSection *)file)->count; i++) {
@@ -117,25 +117,25 @@ void FileManager::BuildProgressObjects(void * fileBuf) {
 		case 2:
 			if (entry->size > 0) {
 				FileSectionEntry * data = &((FileSection *)(file + entry->offset))->first;
-				RelocateModels(file + entry->offset, data);
-				this->progressObjects[i] = new Progress;
-				this->progressObjects[i]->flags &= ~0x40;
-				this->progressObjects[i]->flags |= 0x40;
-				this->progressObjects[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-				this->progressObjects[i]->flags &= ~1;
-				this->progressObjects[i]->flags &= ~8;
+				RelocateModel(file + entry->offset, data);
+				this->progressModels[i] = new CModel;
+				this->progressModels[i]->flags &= ~0x40;
+				this->progressModels[i]->flags |= 0x40;
+				this->progressModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				this->progressModels[i]->flags &= ~1;
+				this->progressModels[i]->flags &= ~8;
 			} else {
-				this->progressObjects[i] = NULL;
+				this->progressModels[i] = NULL;
 			}
 			break;
 		case 3: {
 			UINT size = entry->size;
 			if (size > 0) {
-				this->progressTable = operator new(size);
-				memcpy(this->progressTable, file + entry->offset, size);
-				RelocateEntries(this->progressTable);
+				this->progressMotion = operator new(size);
+				memcpy(this->progressMotion, file + entry->offset, size);
+				RelocateMotion(this->progressMotion);
 			} else {
-				this->progressTable = NULL;
+				this->progressMotion = NULL;
 			}
 		}
 		}
@@ -158,10 +158,10 @@ BOOL FileManager::readProgress() {
 		}
 		this->progressReadStatus = 1;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildProgressObjects(this->progressBuf);
+		this->BuildProgressModels(this->progressBuf);
 		VirtualFree(this->progressBuf, 0, MEM_RELEASE);
 		this->progressBuf = NULL;
 		this->progressReadStatus = 2;

@@ -1,9 +1,9 @@
 /* JSRF Decompilation: MUSASHI/CEventGroup.hpp
 Declarations for CEventGroup.cpp (MUSASHI, 0x00179A20-0x0017A5BF and the slot 8 function
 0x0017A5C0 that lies beyond this unit): the named event group of the sound library, vtable
-0x001E4130 (13 slots), made by the entry point MakeNamedEvent (unit_001795E0.cpp).
+0x001E4130 (13 slots), made by the entry point MakeEventGroup (unit_001795E0.cpp).
 
-The object owns an event (like CEvent, Event.hpp), a name and a list of child
+The object owns an event (like CMEvent, Event.hpp), a name and a list of child
 groups. The event is created by slot 3, the name is the optional event name; setting and
 resetting the event can be passed on to the children (slots 6 and 7), the wait (slot 5)
 collects the events of the whole tree and waits for any of them.

@@ -55,8 +55,8 @@ HRESULT __stdcall CDeviceLights::GetLightProperty(UINT index, UINT what, DWORD *
 		*(float *)&out[2] = light->Position.z;
 		return 0;
 	case 1:
-		out[0] = this->scalePack((D3DVECTOR *)&light->Diffuse);
-		out[1] = this->scalePack((D3DVECTOR *)&light->Specular);
+		out[0] = this->PackColourRGB((D3DVECTOR *)&light->Diffuse);
+		out[1] = this->PackColourRGB((D3DVECTOR *)&light->Specular);
 		return 0;
 	case 4: {
 		float attenuation = light->Attenuation2;
@@ -65,8 +65,8 @@ HRESULT __stdcall CDeviceLights::GetLightProperty(UINT index, UINT what, DWORD *
 		return 0;
 	}
 	case 0xFFFFFFFF:
-		out[0] = this->scalePack((D3DVECTOR *)&light->Diffuse);
-		out[1] = this->scalePack((D3DVECTOR *)&light->Specular);
+		out[0] = this->PackColourRGB((D3DVECTOR *)&light->Diffuse);
+		out[1] = this->PackColourRGB((D3DVECTOR *)&light->Specular);
 		*(float *)&out[2] = light->Position.x;
 		*(float *)&out[3] = light->Position.y;
 		*(float *)&out[4] = light->Position.z;
@@ -283,8 +283,8 @@ HRESULT __stdcall CDeviceLights::SetLightFromDesc(UINT index, LightDesc * desc, 
 			float range = desc->range;
 			light.Attenuation2 = ReciprocalEstimate(range * range * attenuation);
 		}
-		unpack3Scaled((D3DVECTOR *)&light.Diffuse, desc->diffuse);
-		unpack3Scaled((D3DVECTOR *)&light.Specular, desc->specular);
+		UnpackColourRGBScaled((D3DVECTOR *)&light.Diffuse, desc->diffuse);
+		UnpackColourRGBScaled((D3DVECTOR *)&light.Specular, desc->specular);
 		light.Position.x = desc->position.x;
 		light.Position.y = desc->position.y;
 		light.Position.z = desc->position.z;
@@ -318,8 +318,8 @@ HRESULT __stdcall CDeviceLights::SetLightProperty(UINT index, UINT what, DWORD d
 		light->Range = *(float *)&data;
 		break;
 	case 1:
-		unpack3Scaled((D3DVECTOR *)&light->Diffuse, ((DWORD *)data)[0]);
-		unpack3Scaled((D3DVECTOR *)&light->Specular, ((DWORD *)data)[1]);
+		UnpackColourRGBScaled((D3DVECTOR *)&light->Diffuse, ((DWORD *)data)[0]);
+		UnpackColourRGBScaled((D3DVECTOR *)&light->Specular, ((DWORD *)data)[1]);
 		break;
 	case 4: {
 		float attenuation = *(float *)&data;
@@ -328,8 +328,8 @@ HRESULT __stdcall CDeviceLights::SetLightProperty(UINT index, UINT what, DWORD d
 	}
 	case 0xFFFFFFFF: {
 		LightDesc * desc = (LightDesc *)data;
-		unpack3Scaled((D3DVECTOR *)&light->Diffuse, desc->diffuse);
-		unpack3Scaled((D3DVECTOR *)&light->Specular, desc->specular);
+		UnpackColourRGBScaled((D3DVECTOR *)&light->Diffuse, desc->diffuse);
+		UnpackColourRGBScaled((D3DVECTOR *)&light->Specular, desc->specular);
 		if (light->Type == 1) {
 			light->Position.x = desc->position.x;
 			light->Position.y = desc->position.y;
@@ -578,7 +578,7 @@ MaterialSlot * g_materialSlots = 0;
 // Address: 0x00264D50
 UINT g_materialSlotCount = 0;
 // Address: 0x00264D54
-D3DVECTOR4 g_diffuseVertexData = { 0 };
+D3DVECTOR4 g_shadowColour = { 0 };
 // Address: 0x00264D64
 BOOL g_reverseCull = 0;
 // Address: 0x00264D68
@@ -959,14 +959,14 @@ float __stdcall CMGameGL::ProjectDepth(float z) {
 // Address: 0x00154110
 // Status: matching
 // Slot 0x8C
-float __stdcall CMGameGL::ProjectRhw(float x) {
-	return 1.0f / (x * this->halfFovTangent);
+float __stdcall CMGameGL::ProjectRhw(float z) {
+	return 1.0f / (z * this->halfFovTangent);
 }
 
 // Address: 0x00154130
 // Status: matching
 // Slot 0x90 (hand written SSE): projects a point in view space to the screen.
-__declspec(naked) void __stdcall CMGameGL::projectHomogeneous(float * out, D3DVECTOR * v) {
+__declspec(naked) void __stdcall CMGameGL::ProjectToScreen(float * out, D3DVECTOR * v) {
 __asm {
 	mov eax, dword ptr [esp + 0xc]
 	mov ecx, dword ptr [esp + 8]
@@ -990,7 +990,7 @@ __asm {
 // Address: 0x00154180
 // Status: matching
 // Slot 0x94 (hand written SSE): the inverse: a screen position and a depth to view space.
-__declspec(naked) void __stdcall CMGameGL::UnprojectHomogeneous(float * out, float * position, float size) {
+__declspec(naked) void __stdcall CMGameGL::UnprojectFromScreen(float * out, float * position, float depth) {
 __asm {
 	movss xmm7, dword ptr [esp + 0x10]
 	mov eax, dword ptr [esp + 0xc]

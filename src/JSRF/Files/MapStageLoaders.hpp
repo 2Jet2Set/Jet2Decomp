@@ -4,19 +4,19 @@
 
 #include "IconAndSprNormLoaders.hpp"
 
-// Map file list entry; .bin data stays resident, .dat data is copied/relocated.
+// Map file list entry; the .bin stays resident, the .dat is freed when its textures and models are made.
 struct MapRecord {
 	UINT id;
 	DWORD * textures;
 	UINT textureCount;
-	void ** data;
-	UINT dataCount;
-	Progress ** models;
+	void ** partTextures;
+	UINT partTexturesCount;
+	CModel ** models;
 	UINT modelCount;
-	void ** sprites;
-	UINT spriteCount;
-	void ** binTable;
-	UINT binTableCount;
+	void ** motions;
+	UINT motionCount;
+	void ** tables;
+	UINT tableCount;
 	void * file;
 	MapRecord ** prevNext;
 	MapRecord * next;

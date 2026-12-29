@@ -13,11 +13,11 @@ image though readEnemy is not held back: so freeEnemy and the initializers are t
 // Address: 0x00027CD0
 // Status: matching
 // VC7 gives a static function register arguments, chosen from its body: the original takes the
-// flags in eax and the Progress in ecx. The 0x2000 case is written out as a third branch like the
+// flags in eax and the CModel in ecx. The 0x2000 case is written out as a third branch like the
 // first, each setting the result before the colour stores; one `0x41 || 0x2000` test, or the
 // result set after the stores, swaps the registers.
 // The texture stage 1 operation of a model from the flags of its record.
-static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
+static UINT ChooseDrawMode(UINT flags, CModel * model) {
 	UINT result;
 	if (flags & 0x41) {
 		if ((flags & 0x800) != 0) {
@@ -26,8 +26,8 @@ static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 			result = 3;
 		} else {
 			result = 4;
-			progress->stage1Colour.y = progress->stage1Colour.x = 0.25f;
-			progress->stage1Colour.z = progress->stage1Colour.w = 0.0f;
+			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
+			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	} else if ((flags & 0x2000) == 0) {
 		if ((flags & 0x800) != 0) {
@@ -36,8 +36,8 @@ static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 			result = 0;
 		} else {
 			result = 1;
-			progress->stage1Colour.y = progress->stage1Colour.x = 0.25f;
-			progress->stage1Colour.z = progress->stage1Colour.w = 0.0f;
+			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
+			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	} else {
 		if ((flags & 0x800) != 0) {
@@ -46,8 +46,8 @@ static UINT ChooseStage1Operation(UINT flags, Progress * progress) {
 			result = 3;
 		} else {
 			result = 4;
-			progress->stage1Colour.y = progress->stage1Colour.x = 0.25f;
-			progress->stage1Colour.z = progress->stage1Colour.w = 0.0f;
+			model->stage1Transform.y = model->stage1Transform.x = 0.25f;
+			model->stage1Transform.z = model->stage1Transform.w = 0.0f;
 		}
 	}
 	return result;
@@ -96,8 +96,8 @@ void * FileManager::getEnemy(UINT id, UINT y, UINT z) {
 // entry) is `item = (FileSectionEntry *)(file + offset); section = (FileSection *)item++;`.
 // Reads the sections of the enemy's .bin file (sections of the file at 0, 1 and 2) into
 // its record: the first section's entries are kept as they are, those of the second are
-// relocated by RelocateEntries, the third's by the collision manager.
-void FileManager::ReadEnemySections(void * file) {
+// relocated by RelocateMotion, the third's by the collision manager.
+void FileManager::ParseEnemyBin(void * file) {
 	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	UINT n = 0;
@@ -128,19 +128,19 @@ void FileManager::ReadEnemySections(void * file) {
 				break;
 			case 0:
 				count = section->count;
-				record->modelDataCount = count;
+				record->partTexturesCount = count;
 				if (count > 0) {
-					record->modelData = (UINT **)operator new(count << 2);
-					for (UINT j = 0; j < record->modelDataCount; j++) {
+					record->partTextures = (UINT **)operator new(count << 2);
+					for (UINT j = 0; j < record->partTexturesCount; j++) {
 						if (item->size > 0) {
-							record->modelData[j] = (UINT *)((BYTE *)section + item->offset);
+							record->partTextures[j] = (UINT *)((BYTE *)section + item->offset);
 						} else {
-							record->modelData[j] = NULL;
+							record->partTextures[j] = NULL;
 						}
 						item = (FileSectionEntry *)((BYTE *)section + item->next);
 					}
 				} else {
-					record->modelData = NULL;
+					record->partTextures = NULL;
 				}
 				break;
 			case 1:
@@ -151,7 +151,7 @@ void FileManager::ReadEnemySections(void * file) {
 					for (UINT k = 0; k < record->animationCount; k++) {
 						if (item->size > 0) {
 							record->animations[k] = (BYTE *)section + item->offset;
-							RelocateEntries(record->animations[k]);
+							RelocateMotion(record->animations[k]);
 						} else {
 							record->animations[k] = NULL;
 						}
@@ -169,7 +169,7 @@ void FileManager::ReadEnemySections(void * file) {
 
 // Address: 0x00027F70
 // Status: matching
-// One section pointer serves both sections (`section = (BYTE *)item++;`, see ReadEnemySections):
+// One section pointer serves both sections (`section = (BYTE *)item++;`, see ParseEnemyBin):
 // the model section then shares the texture section's stack slot as in the original. The
 // texture keys are `new DWORD[count]`: with operator new(count * 4) VC7 loads the file into
 // eax before the pushes and keeps the count in edx; the array new gives the original's
@@ -179,8 +179,8 @@ void FileManager::ReadEnemySections(void * file) {
 // Reads the textures and the models of an enemy's model file into its record. The
 // class of each model follows the flags of the enemy (modelFlags): the skinned model
 // (8), the larger model (0x10), the two shader models (0x40 and 0x2000) or the plain
-// Progress, and the flags set what they draw.
-void FileManager::ReadEnemyModels(void * file) {
+// CModel, and the flags set what they draw.
+void FileManager::ParseEnemyDat(void * file) {
 	EnemyModelFile * header = (EnemyModelFile *)file;
 	FileSectionEntry * item = (FileSectionEntry *)((BYTE *)file + header->texturesOffset);
 	PeopleRecord * record = &this->enemyRecords[this->enemyReader.enemyId];
@@ -208,25 +208,25 @@ void FileManager::ReadEnemyModels(void * file) {
 	count = ((FileSection *)section)->count;
 	record->modelCount = count;
 	if (count > 0) {
-		record->models = (Progress **)operator new(count << 2);
+		record->models = (CModel **)operator new(count << 2);
 		i = 0;
 		if (record->modelCount > 0) {
 			do {
 				if (item->size > 0) {
 					void * data = section + item->offset + 0x10;
-					RelocateModels(section + item->offset, data);
+					RelocateModel(section + item->offset, data);
 					if ((this->enemyReader.modelFlags[i] & 8) != 0) {
-						CShadowProgress * skin = new CShadowProgress;
+						CShadowModel * skin = new CShadowModel;
 						skin->flags &= ~2;
 						skin->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
-						skin->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+						skin->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 						record->models[i] = skin;
 					} else if ((this->enemyReader.modelFlags[i] & 0x10) != 0) {
-						CGizaProgress * big = new CGizaProgress;
-						big->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+						CGizaModel * big = new CGizaModel;
+						big->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 						record->models[i] = big;
 					} else if ((this->enemyReader.modelFlags[i] & 0x40) != 0) {
-						CLayeredProgress * shaded = new CLayeredProgress;
+						CLayeredModel * shaded = new CLayeredModel;
 						shaded->flags &= ~4;
 						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
 						f = this->enemyReader.modelFlags[i];
@@ -236,12 +236,12 @@ void FileManager::ReadEnemyModels(void * file) {
 							f = f >> 8 & 1 | 2;
 						}
 						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-						shaded->drawMode = ChooseStage1Operation(this->enemyReader.modelFlags[i], shaded);
+						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
 						shaded->stage23Key = 0x102;
 						record->models[i] = shaded;
 					} else if ((this->enemyReader.modelFlags[i] & 0x2000) != 0) {
-						CPaintProgress * shaded = new CPaintProgress;
+						CPaintModel * shaded = new CPaintModel;
 						shaded->flags &= ~4;
 						shaded->flags |= this->enemyReader.modelFlags[i] & 4;
 						f = this->enemyReader.modelFlags[i];
@@ -251,12 +251,12 @@ void FileManager::ReadEnemyModels(void * file) {
 							f = f >> 8 & 1 | 2;
 						}
 						shaded->shaderIndex = f;
-						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-						shaded->drawMode = ChooseStage1Operation(this->enemyReader.modelFlags[i], shaded);
+						shaded->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						shaded->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], shaded);
 						shaded->stage2Key = 0x102;
 						record->models[i] = shaded;
 					} else {
-						record->models[i] = new Progress;
+						record->models[i] = new CModel;
 						record->models[i]->flags &= ~2;
 						record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 1) << 1;
 						record->models[i]->flags &= ~4;
@@ -272,8 +272,8 @@ void FileManager::ReadEnemyModels(void * file) {
 						record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 9 & 0x40;
 						record->models[i]->flags &= ~0x10;
 						record->models[i]->flags |= (this->enemyReader.modelFlags[i] & 2) << 3;
-						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-						record->models[i]->drawMode = ChooseStage1Operation(this->enemyReader.modelFlags[i], record->models[i]);
+						record->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+						record->models[i]->drawMode = ChooseDrawMode(this->enemyReader.modelFlags[i], record->models[i]);
 					}
 					record->models[i]->flags &= ~0x80;
 					record->models[i]->flags |= this->enemyReader.modelFlags[i] >> 1 & 0x80;
@@ -308,11 +308,11 @@ void FileManager::ReadEnemyModels(void * file) {
 // prologue (lea ecx; shl ecx, 4; lea edi, [ecx+esi] before the state load) and its register
 // choices in every case. Built from `this` it loads the state first and shifts every
 // temporary; pointing at the record itself folds 0x278 out of the field offsets.
-// Reads the files of an enemy, one step per call: the sound effects (g_enemyEffectFiles
-// holds the index of its sound bank, -1 for none; two files), then
-// D:\Media\Enemy\<name>.dat (the models) and .bin (the collision and the tables).
-// Returns 1 when everything is read. The enemy with the id 12 also normalizes the
-// directions of a light through SetHorizontalNormals.
+// Reads the files of an enemy, one step per call: the sound effects (g_EnemySoundFileMap),
+// the pair of effect files (g_enemyEffectFiles, -1 for none), then
+// D:\Media\Enemy\<name>.dat (the models) and .bin (the motions and the collision trees).
+// Returns 1 when everything is read. The enemy with the id 12 also gets
+// horizontal normals (SetHorizontalNormals).
 BOOL FileManager::readEnemy() {
 	char path[256];
 	EnemyReader & reader = this->enemyReader;
@@ -325,7 +325,7 @@ BOOL FileManager::readEnemy() {
 		}
 		break;
 	case 1:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			AddWavInfo(g_EnemySoundFileMap[reader.enemyId], reader.file);
 			virtualFree(reader.file);
 			reader.state = 2;
@@ -343,7 +343,7 @@ BOOL FileManager::readEnemy() {
 		}
 		break;
 	case 3:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			LoadEffects(g_enemyEffectFiles[reader.enemyId], &reader.file);
 			reader.state = 4;
 			return FALSE;
@@ -356,7 +356,7 @@ BOOL FileManager::readEnemy() {
 		}
 		break;
 	case 5:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			RetainEffectBin(g_enemyEffectFiles[reader.enemyId], &reader.file);
 			reader.state = 6;
 			return FALSE;
@@ -373,10 +373,10 @@ BOOL FileManager::readEnemy() {
 			return TRUE;
 		}
 	case 7:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			break;
 		}
-		this->ReadEnemyModels(reader.file);
+		this->ParseEnemyDat(reader.file);
 		virtualFree(reader.file);
 		reader.file = NULL;
 		reader.state = 8;
@@ -387,15 +387,15 @@ BOOL FileManager::readEnemy() {
 		}
 		reader.state = 9;
 	case 9:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			break;
 		}
-		this->ReadEnemySections(record->record.file);
+		this->ParseEnemyBin(record->record.file);
 		reader.state = 10;
 	case 10:
 		for (UINT i = 0; i < record->record.modelCount; i++) {
-			if (i < record->record.modelDataCount) {
-				record->record.models[i]->partTextures = record->record.modelData[i];
+			if (i < record->record.partTexturesCount) {
+				record->record.models[i]->partTextures = record->record.partTextures[i];
 			} else {
 				record->record.models[i]->partTextures = NULL;
 			}

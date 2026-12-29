@@ -2,7 +2,7 @@
 Types of the object at 0x00066BB0:
 CSysRacePathManager (race paths and the members that run them),
 the controller rumble player CRumble, CSaveMenu, GraphicsSettings, the
-skinned-model Progress CShadowProgress, StageBin, CStageRegions (CStageRegions.hpp)
+skinned-model CModel CShadowModel, StageBin, CStageRegions (CStageRegions.hpp)
 and CTalkRegistry.
 
 Pointers inside the
@@ -15,7 +15,7 @@ fields are OffPtr (CResourceManager.hpp).
 
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
-#include "../Effect/CLensFlare.hpp" // Progress
+#include "../Effect/CLensFlare.hpp" // CModel
 #include <xtl.h>
 #include "../Files/CResourceManager.hpp"
 #include "../Stage/CSysBoxRegionManager.hpp"
@@ -89,7 +89,7 @@ struct CSysRacePathManager {
 	void freeRacePath(RacePath * racePath);
 	CSysRacePathManagerMember * addMember(int countLaps);
 	void RemoveMember(CSysRacePathManagerMember * member);
-	void calledDuringExec();
+	void UpdateMembers();
 	int  getLapLength();
 	// The body is CSysPlaneRegionManager::SetMemberSegment's, folded with it
 	void SetMemberSegment(CSysRacePathManagerMember * member, D3DVECTOR * previous, D3DVECTOR * position);
@@ -180,7 +180,7 @@ void showReconnectNMessage(UINT controllerId);
 void showReconnectControllerMessage();
 
 // Child actions of the save menu, created by ShowMenu
-#include "../Menu/CSaveFileMenu.hpp"
+#include "../Menu/CSaveMediaMenu.hpp"
 #include "../Menu/CSaveSlots.hpp"
 #include "../Menu/CSaveConfirmMenu.hpp"
 
@@ -327,31 +327,31 @@ struct ShadowVertex {
 	DWORD     pad_0x1C[2];
 };
 
-// The list objects of MUSASHI: a CShadowProgress without flag 2 draws through one (from slot 0x20 of the source)
-#include "../../MUSASHI/CMeshList.hpp"
+// The list objects of MUSASHI: a CShadowModel without flag 2 draws through one (from slot 0x20 of the source)
+#include "../../MUSASHI/CShadowVolumeList.hpp"
 
-// A Progress that draws a skinned model (vtable 0x001CC12C, 0x84 bytes)
-struct CShadowProgress : Progress {
+// A CModel that draws a skinned model (vtable 0x001CC12C, 0x84 bytes)
+struct CShadowModel : CModel {
 	float shadowLength;
 	DWORD unused_0x78;
 	float shadowOffset;
 	BOOL  drawPassNext;   // which pass DrawAt draws next
 
-	CShadowProgress();
-	virtual ~CShadowProgress();
-	virtual void Create(CMGameGL * gl, CDrawFactory * source, ProgressNode * nodes);
-	virtual void DrawAt(Progress * other);
+	CShadowModel();
+	virtual ~CShadowModel();
+	virtual void Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes);
+	virtual void DrawAt(CModel * other);
 	virtual int  Free();
-	virtual void FreeMesh(ProgressMesh * mesh);
+	virtual void FreeMesh(ModelMesh * mesh);
 
-	void CreateSingleBuffer(CMGameGL * gl, ProgressNode * nodes, ProgressMesh * mesh);
-	void DrawShadowVolumes(CMGameGL * gl, Progress * other);
-	void DrawMeshes(CMGameGL * gl, Progress * other);
-	void DrawSingleBuffer(CMGameGL * gl, ProgressMatrix * matrices);
+	void CreateSingleBuffer(CMGameGL * gl, ModelNode * nodes, ModelMesh * mesh);
+	void DrawShadowVolumes(CMGameGL * gl, CModel * other);
+	void RedrawShadowVolumes(CMGameGL * gl, CModel * other);
+	void DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices);
 };
 
 // Shader tables of CMusashi::CreateShaders (declarations and functions)
-extern DWORD g_progressLayouts[4];
+extern DWORD g_modelLayouts[4];
 extern DWORD g_gizaLayouts[2];
 extern DWORD g_layeredLayouts[4];
 extern DWORD g_paintLayouts[4];
@@ -359,12 +359,12 @@ extern void * g_plainPrograms[9];
 extern void * g_gizaPrograms[2][9];
 extern void * g_shadowPrograms[4];
 extern void * g_scaledPrograms[4];
-extern void * g_progressOutlinePrograms[4];
+extern void * g_modelOutlinePrograms[4];
 extern void * g_paintPrograms[4][9];
 extern void * g_layeredPrograms[4][9];
-extern void * g_progressPrograms[4][9];
+extern void * g_modelPrograms[4][9];
 extern DWORD g_batchProgram[];
-extern DWORD g_sprayRingProgram[];
+extern DWORD g_shockRingProgram[];
 extern BYTE g_pixelProgram0[];
 extern BYTE g_pixelProgram1[];
 extern BYTE g_pixelProgram2[];
@@ -417,7 +417,7 @@ struct StageObject {
 	int   model;      // 0x40, index into StageBin::models
 	int   type;       // 0x44: 0 drawn as is, 1 sorted, 2 with its matrix, 3 transparent
 	DWORD unused_0x48;
-	float stage1AlphaOffset;  // given to the model as Progress::+0x5C
+	float stage1VOffset;      // given to the model as CModel::+0x5C
 };
 struct StageObjectGroup {
 	OffPtr objects; // StageObject[]
@@ -506,7 +506,7 @@ struct StageBinFile {
 	DWORD visuals;    // 0x10
 	DWORD unused_0x14;
 	UINT  modelCount; // 0x18
-	UINT  groupModelSets[33]; // 0x1C: first model set of each group; [2] is also the model set count
+	UINT  modelSetStarts[33]; // 0x1C: first model set of each group; [2] is also the model set count
 };
 
 // A model of the stage (0x14 bytes)
@@ -514,7 +514,7 @@ struct StageModel {
 	DWORD      kind;
 	void *     textures; // 0x04
 	BOOL       lighting; // 0x08
-	Progress * progress; // 0x0C
+	CModel * model;      // 0x0C
 	int        refs;     // 0x10
 };
 struct StageModelList {
@@ -547,8 +547,8 @@ struct BinChunk {
 	BinEntry first;     // 0x10
 };
 
-void __stdcall RelocateEntries(void * file);
-void __stdcall RelocateModels(void * table, void * models);
+void __stdcall RelocateMotion(void * file);
+void __stdcall RelocateModel(void * table, void * models);
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
@@ -560,8 +560,8 @@ extern BOOL g_alphaBlendEnabled;
 extern BOOL g_fogEnable;
 extern DWORD g_specularEnable;
 extern int g_texIndexPerStage[4];
-// Speeds handed to addModOrClamp by StageBin::AddTextureAnimations
-extern float g_textureAnimIncrements[5];
+// The step of each motion of the backdrop (StageBin::AdvanceBackdropMotions)
+extern float g_backdropMotionIncrements[5];
 // Light settings used outside every region
 extern LightSettings g_defaultLightSettings;
 
@@ -579,10 +579,10 @@ struct StageBin {
 	StageDraw * *     drawTail;     // 0x28
 	StageDraw *       buckets[256]; // 0x2C
 	StageDraw * *     bucketTails[256]; // 0x42C
-	Progress *            progresses[10][5]; // 0x82C
+	CModel *            backdropModels[10][5]; // 0x82C
 	void *                textures[10][5];   // 0x8F4
-	short *               textureAnims[10][5];
-	float                 animFrames[10][5];
+	short *               backdropMotions[10][5];
+	float                 backdropFrames[10][5];
 	void *                stageTBinBuf;      // 0xB4C
 	DWORD                 extraTextures[40];
 	UINT                  extraTextureCount;
@@ -599,12 +599,12 @@ struct StageBin {
 
 	BOOL IsGroupLoaded(int group);
 	void ReleaseGroup(int group);
-	void KeepTextureAnimations(void * stageTBinBuf);
+	void KeepBackdropMotions(void * stageTBinBuf);
 	void LoadExtraModels(void * stageTBinBuf);
 	void SetAnimGroup(int group);
 	StageVisuals * GetVisuals();
-	void SetExtraTextures();
-	void AddTextureAnimations();
+	void SetKeyHandles();
+	void AdvanceBackdropMotions();
 	void DrawSorted();
 	void RadixPass(UINT shift);
 	void LoadModelSet(UINT modelSet, UINT * record);

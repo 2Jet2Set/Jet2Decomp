@@ -6,7 +6,7 @@ callers of CActMan functions (docs/smilebit.md).
 
 Definitions are not in address order. The compiler emits a function once its same-unit callees
 are compiled, so this order gives the original's addresses (docs/layout.md):
-Init, drawMany and the functions after CActRoot::CActRoot wait for callees defined after them.
+Init, drawAllPasses and the functions after CActRoot::CActRoot wait for callees defined after them.
 The exact source order is not unique, only its result is checked.
 */
 
@@ -20,16 +20,16 @@ The exact source order is not unique, only its result is checked.
 #include "../Files/Files.hpp"
 #include "../Input/PadHost.hpp"
 #include "../Sound/TrtSoundXbox.hpp"
-#include "../../MUSASHI/CManagerFactory.hpp"
+#include "../../MUSASHI/Curves.hpp"
 #include "../../MUSASHI/MMath.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Stage/CSysTagManager.hpp"
 #include "../Mission/RacePathManager.hpp"
 #include "../Hud/Timer.hpp"
 #include "../Player/PlayerHelpers.hpp"
-#include "../Mission/CGizaProgress.hpp"
+#include "../Mission/CGizaModel.hpp"
 
-// Locals of IdleSub: the graphics settings are read through GS(), a float
+// Locals of RunFrame: the graphics settings are read through GS(), a float
 // setting truncated to the 0-255 colour channel, or GSF() as a float.
 #define GS(x)  ((UINT)g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
 #define GSF(x) (g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_##x))
@@ -134,22 +134,22 @@ void CActMan::ActionExec() {
 	else if (this->m_bFreezeCam) this->m_lpActExecRoot->recursiveExec0FreezeCam();
 	else if (this->m_bUncoveredPause) this->m_lpActExecRoot->recursiveExec0UncoveredPause();
 	else {
-		g_PortalManager.calledDuringExec0Default();
-		g_TeleporterManager.calledDuringExec0Default();
-		g_PlaneRegionManager.calledDuringExec0Default();
-		g_BoxRegionManager.calledDuringExec0Default();
-		g_DeathWarpManager.calledDuringExec0Default();
-		g_routeSectionManager.calledDuringExec0Default();
-		g_ChallengeRegionManager.calledDuringExec0Default();
+		g_PortalManager.TestMembers();
+		g_TeleporterManager.TestMembers();
+		g_PlaneRegionManager.TestMembers();
+		g_BoxRegionManager.TestMembers();
+		g_DeathWarpManager.TestMembers();
+		g_routeSectionManager.TestMembers();
+		g_ChallengeRegionManager.TestMembers();
 		this->m_lpActExecRoot->recursiveExec0Default();
 	}
 
-	g_collisionManager.calledDuringExec();
-	g_lpTagManager.calledDuringExec();
-	g_talkRegistry.calledDuringExec();
-	g_pointRegistry.calledDuringExec();
-	g_ExitNameRegionManager.calledDuringExec();
-	g_RacePathManager.calledDuringExec();
+	g_collisionManager.RunAllQueries();
+	g_lpTagManager.RunQueries();
+	g_talkRegistry.TestTriggers();
+	g_pointRegistry.RunQueries();
+	g_ExitNameRegionManager.TestMembers();
+	g_RacePathManager.UpdateMembers();
 	g_CameraRegionManager.calledDuringExec();
 
 	// Phase 1
@@ -163,8 +163,8 @@ void CActMan::ActionExec() {
 	g_timer.calculateElapsedTime(&this->m_ExecPerfCount, startTime, endTime);
 }
 
-// Inline helpers behind drawOne, drawTree1, sortDrawList and drawListSub,
-// called directly by drawMany and drawSub too (no address of their own). Each
+// Inline helpers behind drawOne, drawLateTree, sortDrawList and drawOnePass,
+// called directly by drawAllPasses and drawCameras too (no address of their own). Each
 // calls the CActBase draw method for the current game state.
 
 // Turn alpha blending on through the render state cache
@@ -184,10 +184,10 @@ static inline void drawListByMode(CActMan * lpMan, CActBase * lpAct, unsigned ph
 }
 
 static inline void sortDrawListInline(CActMan * lpMan) {
-	lpMan->SortListSub(0x00);
-	lpMan->SortListSub(0x08);
-	lpMan->SortListSub(0x10);
-	lpMan->SortListSub(0x18);
+	lpMan->SortListByByte(0x00);
+	lpMan->SortListByByte(0x08);
+	lpMan->SortListByByte(0x10);
+	lpMan->SortListByByte(0x18);
 }
 
 static inline void drawOneInline(CActMan * lpMan, CActBase * lpAct, unsigned phase) {
@@ -195,27 +195,27 @@ static inline void drawOneInline(CActMan * lpMan, CActBase * lpAct, unsigned pha
 	if (lpMan->m_bDrawChildren) StoreMatrix(lpMan->m_mParentMatrix);
 }
 
-static inline void drawTree1ByMode(CActMan * lpMan, CActBase * lpAct) {
+static inline void drawLateTreeByMode(CActMan * lpMan, CActBase * lpAct) {
 	if (!lpAct) return;
 
-	     if (lpMan->m_bCoveredPause  ) lpAct->drawTreeCoveredPause1();
-	else if (lpMan->m_bEvent         ) lpAct->drawTreeEvent1();
-	else if (lpMan->m_bFreezeCam     ) lpAct->drawTreeFreezeCam1();
-	else if (lpMan->m_bUncoveredPause) lpAct->drawTreeUncoveredPause1();
-	else                               lpAct->drawTreeDefault1();
+	     if (lpMan->m_bCoveredPause  ) lpAct->drawLateTreeCoveredPause();
+	else if (lpMan->m_bEvent         ) lpAct->drawLateTreeEvent();
+	else if (lpMan->m_bFreezeCam     ) lpAct->drawLateTreeFreezeCam();
+	else if (lpMan->m_bUncoveredPause) lpAct->drawLateTreeUncoveredPause();
+	else                               lpAct->drawLateTreeDefault();
 }
 
-static inline void drawTree2ByMode(CActMan * lpMan, CActBase * lpAct) {
+static inline void drawEarlyTreeByMode(CActMan * lpMan, CActBase * lpAct) {
 	if (!lpAct) return;
 
-	     if (lpMan->m_bCoveredPause  ) lpAct->drawTreeCoveredPause2();
-	else if (lpMan->m_bEvent         ) lpAct->drawTreeEvent2();
-	else if (lpMan->m_bFreezeCam     ) lpAct->drawTreeFreezeCam2();
-	else if (lpMan->m_bUncoveredPause) lpAct->drawTreeUncoveredPause2();
-	else                               lpAct->drawTreeDefault2();
+	     if (lpMan->m_bCoveredPause  ) lpAct->drawEarlyTreeCoveredPause();
+	else if (lpMan->m_bEvent         ) lpAct->drawEarlyTreeEvent();
+	else if (lpMan->m_bFreezeCam     ) lpAct->drawEarlyTreeFreezeCam();
+	else if (lpMan->m_bUncoveredPause) lpAct->drawEarlyTreeUncoveredPause();
+	else                               lpAct->drawEarlyTreeDefault();
 }
 
-// The draw-list walk of drawListSub, after its filter selection
+// The draw-list walk of drawOnePass, after its filter selection
 static inline void drawManyByMode(
 	CActMan * lpMan,
 	eACTFLAG  flagFilterAny1,
@@ -251,7 +251,7 @@ void CActMan::Init() {
 	}
 }
 
-// CMGameGL slots drawMany uses that CMGameGL.hpp leaves untyped
+// CMGameGL slots drawAllPasses uses that CMGameGL.hpp leaves untyped
 
 // Address: 0x00012C80
 // Status: matching
@@ -263,7 +263,7 @@ void CActMan::Init() {
 // once as is and once more under the camera's m_vPortalOffset.
 // The enable test is written as an || of two && terms: a ternary or an
 // if/else on a BOOL compiles to one shared test instead of two compares.
-void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
+void CActMan::drawAllPasses(eACTFLAG flagFilterAll, BOOL bTranslated) {
 	this->m_lpDrawSortRoot  = NULL;
 	this->m_lplpDrawSortPtr = &g_lpActMan->m_lpDrawSortRoot;
 
@@ -281,9 +281,9 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 
 		if (drawFuncArgs[i].flagFilterAny & 0xc000) {
 			// stencil pass
-			CActBase * lpDemoInit = g_lpActMan->m_lpActTbl[eACTID_DEMOINITIALIZER];
-			if (!((lpDemoInit == NULL && this->m_bDrawShadows) ||
-			      (lpDemoInit != NULL && this->m_bDrawDemoShadows))) continue;
+			CActBase * lpPlayDemo = g_lpActMan->m_lpActTbl[eACTID_PLAYDEMO];
+			if (!((lpPlayDemo == NULL && this->m_bDrawShadows) ||
+			      (lpPlayDemo != NULL && this->m_bDrawDemoShadows))) continue;
 			if (g_lighting != FALSE) {
 				g_lighting = FALSE;
 				g_pMGameGLInterface->setLighting(FALSE);
@@ -291,37 +291,37 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 			if (g_lightBasePtr == NULL) continue;
 
 			if (drawFuncArgs[i].flagFilterAny & 0x4000)
-				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->shadowColour1);
+				g_pMGameGLInterface->SetShadowColour(g_lightBasePtr->shadowColour1);
 			else
-				g_pMGameGLInterface->setDiffuseVertexData(g_lightBasePtr->shadowColour2);
+				g_pMGameGLInterface->SetShadowColour(g_lightBasePtr->shadowColour2);
 			if (g_pMGameGLInterface->setReverseCull(TRUE) < 0) continue;
-			g_pMGameGLInterface->SetAlphaBlendState();
+			g_pMGameGLInterface->SetStencilIncrementState();
 
 			if (bTranslated) {
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
+				TranslateCoord(this->m_pCurrentDraw->m_vPortalOffset);
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
 			} else {
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 			}
 
 			if (g_pMGameGLInterface->SetStencilDecrementState() < 0) continue;
 
 			if (bTranslated) {
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
+				TranslateCoord(this->m_pCurrentDraw->m_vPortalOffset);
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_CAMERA, eACTFLAG_CAMERA);
 				PopMatrix();
 			} else {
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg2, -1,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 			}
 
@@ -364,12 +364,12 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 				PushMatrix();
-				SetTranslateTransformedCoord(this->m_pCurrentDraw->m_vPortalOffset);
+				TranslateCoord(this->m_pCurrentDraw->m_vPortalOffset);
 				drawManyByMode(this, drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, (eACTFLAG)0x200000, eACTFLAG_NONE);
 				PopMatrix();
 			} else {
-				this->drawListSub(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
+				this->drawOnePass(drawFuncArgs[i].flagFilterAny, drawFuncArgs[i].arg1, drawFuncArgs[i].arg2,
 					flagFilterAll, this->m_pCurrentDraw->m_dwDrawChildMask, eACTFLAG_NONE, eACTFLAG_NONE);
 			}
 		}
@@ -378,7 +378,7 @@ void CActMan::drawMany(eACTFLAG flagFilterAll, BOOL bTranslated) {
 
 // Address: 0x000125E0
 // Status: matching
-void CActMan::drawListSub(
+void CActMan::drawOnePass(
 	eACTFLAG flagFilterAny1,
 	int      drawArg1,
 	int      drawArg2,
@@ -409,8 +409,8 @@ void CActMan::drawListSub(
 
 // Address: 0x00012680
 // Status: matching
-void CActMan::drawTree1(CActBase * lpAct) {
-	drawTree1ByMode(this, lpAct);
+void CActMan::drawLateTree(CActBase * lpAct) {
+	drawLateTreeByMode(this, lpAct);
 }
 
 // Address: 0x000126D0
@@ -529,7 +529,7 @@ void CActMan::DeleteDrawList(CActBase * lpAct) {
 
 // Address: 0x00012870
 // Status: matching
-void CActMan::InsertActionExecList(eACTID ActID, CActBase * lpAct) {
+void CActMan::RegisterAction(eACTID ActID, CActBase * lpAct) {
 	if (0 <= ActID && ActID < eACTID_CNT)
 		this->m_lpActTbl[ActID] = lpAct;
 }
@@ -630,7 +630,7 @@ void CActMan::sortDrawList() {
 // The shift count is a full 32-bit parameter: the original loads it with a
 // plain mov and shifts by cl. An unsigned char parameter
 // adds a movzx, which also moves the loop alignment padding.
-void CActMan::SortListSub(DWORD dwSortKeyBitOffset) {
+void CActMan::SortListByByte(DWORD dwSortKeyBitOffset) {
 	// empty every bin; each bin's tail pointer starts at its root
 	for (int i = 0; i < 256; i++) {
 		this->m_lpDrawSortBinRoots[i]  = NULL;
@@ -700,10 +700,10 @@ CActRoot::~CActRoot() {
 //     target is reset to the back buffer and cleared afterwards;
 //  2. the remaining cameras with phase argument 0x13;
 //  3. the same cameras again with phase argument 0x14;
-//  4. cameras flagged eACTFLAG_NODRAWPHASE2, sorted by m_dwZSort, fog off;
-// then the plain draw list. Some camera draws call drawOne/drawTree1, others
+//  4. cameras flagged eACTFLAG_DRAWLAST, sorted by m_dwZSort, fog off;
+// then the plain draw list. Some camera draws call drawOne/drawLateTree, others
 // the helpers behind them.
-void CActMan::drawSub() {
+void CActMan::drawCameras() {
 	BOOL bDrewFirst = FALSE;
 	CDrawBase * lpCam;
 
@@ -720,15 +720,15 @@ void CActMan::drawSub() {
 				drawOneInline(this, this->m_pCurrentDraw, 0x13);
 				if (this->m_bDrawChildren) {
 					bDrewFirst = TRUE;
-					if (g_pMGameGLInterface->return0() >= 0) {
-						this->drawMany((eACTFLAG)0x800000, FALSE);
+					if (g_pMGameGLInterface->BeginScene() >= 0) {
+						this->drawAllPasses((eACTFLAG)0x800000, FALSE);
 						setAlphaBlendOn();
-						drawTree2ByMode(this, this->m_pCurrentDraw->m_lpChild);
+						drawEarlyTreeByMode(this, this->m_pCurrentDraw->m_lpChild);
 						setAlphaBlendOn();
 						this->m_bDrawChildren = FALSE;
 						this->drawOne(this->m_pCurrentDraw, 0x14);
-						if (this->m_bDrawChildren) this->drawTree1(this->m_pCurrentDraw->m_lpChild);
-						g_pMGameGLInterface->ReturnZeroAlt();
+						if (this->m_bDrawChildren) this->drawLateTree(this->m_pCurrentDraw->m_lpChild);
+						g_pMGameGLInterface->EndScene();
 					}
 				}
 			}
@@ -753,20 +753,20 @@ void CActMan::drawSub() {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
 		this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
 		IdentityMatrix();
-		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_NODRAWPHASE2))) {
+		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_DRAWLAST))) {
 			setAlphaBlendOn();
 			this->m_bDrawChildren = FALSE;
 			drawOneInline(this, this->m_pCurrentDraw, 0x13);
 			if (this->m_bDrawChildren &&
-			    g_pMGameGLInterface->return0() >= 0) {
+			    g_pMGameGLInterface->BeginScene() >= 0) {
 				eACTFLAG flags = this->m_pCurrentDraw->m_ActFlag;
-				if (!(flags & eACTFLAG_SKIPDRAWINGSOMETHING)) {
-					if (flags & 0x100000) this->drawMany(eACTFLAG_NONE, TRUE);
-					else                  this->drawMany(eACTFLAG_NONE, FALSE);
+				if (!(flags & eACTFLAG_NODRAWLIST)) {
+					if (flags & 0x100000) this->drawAllPasses(eACTFLAG_NONE, TRUE);
+					else                  this->drawAllPasses(eACTFLAG_NONE, FALSE);
 				}
 				setAlphaBlendOn();
-				drawTree2ByMode(this, this->m_pCurrentDraw->m_lpChild);
-				g_pMGameGLInterface->ReturnZeroAlt();
+				drawEarlyTreeByMode(this, this->m_pCurrentDraw->m_lpChild);
+				g_pMGameGLInterface->EndScene();
 			}
 		}
 		this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpDrawNext;
@@ -776,17 +776,17 @@ void CActMan::drawSub() {
 		g_pMGameGLInterface->setRenderTargetFromArray(-1);
 	}
 
-	if (g_pMGameGLInterface->return0() < 0) return;
+	if (g_pMGameGLInterface->BeginScene() < 0) return;
 
 	// Phase 3: the same cameras, second pass
 	this->m_pCurrentDraw = this->m_lpCamRoot;
 	while (this->m_pCurrentDraw != NULL) {
 		this->m_CurrentDrawActID     = this->m_pCurrentDraw->m_ActID;
 		this->m_CurrentDrawViewIndex = this->m_pCurrentDraw->m_ViewIndex;
-		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_NODRAWPHASE2))) {
+		if (!(this->m_pCurrentDraw->m_ActFlag & (eACTFLAG_DRAWFIRST | eACTFLAG_DRAWLAST))) {
 			this->m_bDrawChildren = FALSE;
 			drawOneInline(this, this->m_pCurrentDraw, 0x14);
-			if (this->m_bDrawChildren) drawTree1ByMode(this, this->m_pCurrentDraw->m_lpChild);
+			if (this->m_bDrawChildren) drawLateTreeByMode(this, this->m_pCurrentDraw->m_lpChild);
 		}
 		this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpDrawNext;
 	}
@@ -800,7 +800,7 @@ void CActMan::drawSub() {
 	UINT nSorted = 0;
 	while (this->m_pCurrentDraw != NULL) {
 		lpCam = this->m_pCurrentDraw;
-		if (lpCam->m_ActFlag & eACTFLAG_NODRAWPHASE2) {
+		if (lpCam->m_ActFlag & eACTFLAG_DRAWLAST) {
 			CActMan * lpMan = g_lpActMan;
 			lpCam->m_lpZSort         = NULL;
 			*lpMan->m_lplpDrawSortPtr = lpCam;
@@ -828,12 +828,12 @@ void CActMan::drawSub() {
 			this->m_bDrawChildren = FALSE;
 			drawOneInline(this, this->m_pCurrentDraw, 0x13);
 			if (this->m_bDrawChildren) {
-				if (!(this->m_pCurrentDraw->m_ActFlag & eACTFLAG_SKIPDRAWINGSOMETHING))
-					this->drawMany(eACTFLAG_NONE, FALSE);
+				if (!(this->m_pCurrentDraw->m_ActFlag & eACTFLAG_NODRAWLIST))
+					this->drawAllPasses(eACTFLAG_NONE, FALSE);
 				setAlphaBlendOn();
 				this->m_bDrawChildren = FALSE;
 				this->drawOne(this->m_pCurrentDraw, 0x14);
-				if (this->m_bDrawChildren) this->drawTree1(this->m_pCurrentDraw->m_lpChild);
+				if (this->m_bDrawChildren) this->drawLateTree(this->m_pCurrentDraw->m_lpChild);
 			}
 			this->m_pCurrentDraw = (CDrawBase *)this->m_pCurrentDraw->m_lpZSort;
 		}
@@ -846,9 +846,9 @@ void CActMan::drawSub() {
 	// The plain draw list
 	if (this->m_lpDrawRoot != NULL) {
 		setAlphaBlendOn();
-		this->drawListSub((eACTFLAG)0x20000, 0, 0, eACTFLAG_NONE, 1, eACTFLAG_NONE, eACTFLAG_NONE);
+		this->drawOnePass((eACTFLAG)0x20000, 0, 0, eACTFLAG_NONE, 1, eACTFLAG_NONE, eACTFLAG_NONE);
 	}
-	g_pMGameGLInterface->ReturnZeroAlt();
+	g_pMGameGLInterface->EndScene();
 }
 
 // Address: 0x00013930
@@ -880,7 +880,7 @@ void CActMan::draw() {
 	g_pMGameGLInterface->setTexCoordIndex(2, 2);
 	g_pMGameGLInterface->setTexCoordIndex(3, 3);
 
-	if (!this->m_bSkipDraw) this->drawSub();
+	if (!this->m_bSkipDraw) this->drawCameras();
 
 	g_pMGameGLInterface->getPerfCounters(&this->m_PerfCounters);
 	QueryPerformanceCounter(&end);
@@ -889,7 +889,7 @@ void CActMan::draw() {
 
 // Address: 0x00013A80
 // Status: matching
-void CActMan::IdleSub() {
+void CActMan::RunFrame() {
 	// Apply the state changes requested last frame. Each change zeroes the
 	// start button states so the press that caused it is not seen again.
 	if (m_bCoveredPauseNextFrame)     { DisarmButtons(); m_bCoveredPause   = TRUE;  }
@@ -947,7 +947,7 @@ void CActMan::IdleSub() {
 				g_texIndex = -1;
 				g_pMGameGLInterface->setRenderTargetFromArray(-1);
 			}
-			if (g_pMGameGLInterface->return0() >= 0) {
+			if (g_pMGameGLInterface->BeginScene() >= 0) {
 				if (g_textureOps[0] != 1) {
 					g_textureOps[0] = 1;
 					g_pMGameGLInterface->setTextureOps(0, 1);
@@ -972,7 +972,7 @@ void CActMan::IdleSub() {
 					g_pMGameGLInterface->setTextureOps(0, 2);
 				}
 				DrawDebugExtras();
-				g_pMGameGLInterface->ReturnZeroAlt();
+				g_pMGameGLInterface->EndScene();
 			}
 		}
 		if (!this->m_bSkipDraw) g_pMGameGLInterface->swapDefault();
@@ -988,9 +988,9 @@ void CActMan::IdleSub() {
 
 // Address: 0x00013F80
 // Status: matching
-int CActMan::Idle() {
+int CActMan::RunMainLoop() {
 	if (this->m_InitState >= 0) while (true) {
-		if (!this->m_bFatal) this->IdleSub();
+		if (!this->m_bFatal) this->RunFrame();
 		else {
 			readInput();
 			Sleep(0x10);

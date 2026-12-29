@@ -1,0 +1,85 @@
+/* JSRF Decompilation: JSRF/Hud/CTargetMarkerDraw.cpp
+Object 0x00106390-0x00106B8F: the action CTargetMarker (vtable 0x001D1FD8, 16 slots; the
+exception handler 0x001899B8 serves its constructor).
+
+The sprite (a 2D model and an animation of the game files, type SPRNORM) is drawn at the screen
+position of a point (one of g_pointRegistry that it follows, or a position given to the constructor), moved by a placement that depends on the number of cameras. It shrinks from ten times its size to its own (state 2) and plays its animation in a loop (3). The constants of the object follow the vtable in .rdata (160.0f at 0x001D1D40 is
+shared with CPlayerBubble; 0.45f and 0.03f at 0x001D2018 and 0x001D201C).
+*/
+
+#include "CTargetMarker.hpp"
+#include "../Effect/LightStack.hpp"
+#include "../Event/PlayerCamera.hpp"
+
+// Address: 0x001068E0
+// Status: matching
+// Passes 0, 3, 5 and 8 draw the sprite at the projected point when it is in front of the camera,
+// while the owner shows it (bit 0x40000 of its word at 0x16AC) or the flags ask for it (bit 30);
+// the tint is applied to the material of its texture while it is drawn. Passes 2 and 7 sort the
+// action in front. A sprite that follows a target (bit 31 clear) ends when the owner no longer
+// has the window.
+void CTargetMarker::DrawListDefault(unsigned phase) {
+	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(this->ownerId);
+	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(owner->cameraId);
+	if (this->state != 6) {
+		switch (phase) {
+		case 0:
+		case 3:
+		case 5:
+		case 8:
+			if (!(this->flags & 0x80000000) && owner->IsSpriteOn(this->m_ActID) == 0) {
+				this->state = 6;
+				return;
+			}
+			if ((owner->partFlags & 0x40000) || (this->flags & 0x40000000)) {
+				if (this->sprite != NULL) {
+					BOOL front = FALSE;
+					float position[3];
+					PushIdentityMatrix();
+					g_pMGameGLInterface->SetProjection(camera->finalFov, 1.0f, 4000.0f);
+					LookAt(camera->cameraPosition, camera->cameraTarget, camera->cameraRoll);
+					TransformVertex(position, &this->position.x);
+					if (position[2] > 1.0f) {
+						front = TRUE;
+					}
+					g_pMGameGLInterface->ProjectToScreen(this->screen, (D3DVECTOR *)position);
+					PopMatrix();
+					g_pMGameGLInterface->SetProjection(0x222, 1.0f, 4000.0f);
+					if (front) {
+						g_pMGameGLInterface->SetDepthBias(-25.0f);
+						LightSettings light = *g_lightStack.currentPart;
+						light.lightDirection1.x = 0.0f;
+						light.lightDirection1.y = 0.0f;
+						light.lightDirection1.z = 1.0f;
+						light.fogEnable = FALSE;
+						light.lightColour = 0xFFFFFF;
+						light.ambient = 0xFFFFFF;
+						g_lightStack.PushPart();
+						g_lightStack.SetPart(&light);
+						g_lightStack.ApplyPartLights(FALSE);
+						PushIdentityMatrix();
+						TranslateCoord(&this->offset.x);
+						this->PlaceSprite(position);
+						TranslateCoord(position);
+						Scale(this->scale, this->scale, 1.0f);
+						if (this->alpha > 0.0f) {
+							this->sprite->alphaOverride = this->alpha;
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, this->colour);
+							this->sprite->Draw(this->animation, this->frame);
+							g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, 1, 0xFFFFD600);
+							this->sprite->alphaOverride = -1.0f;
+						}
+						g_lightStack.PopPart();
+						PopMatrix();
+						g_pMGameGLInterface->SetDepthBias(0.0f);
+					}
+				}
+			}
+			break;
+		case 2:
+		case 7:
+			this->m_fZ = 0.9f;
+			break;
+		}
+	}
+}

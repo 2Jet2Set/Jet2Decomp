@@ -2,14 +2,14 @@
 Declarations for the object at 0x000B2F40 (the action with vtable
 0x001CD878, CMotionStageObject): one placed stage object with a model and up to two
 motions that falls, slides and comes to rest on the stage, and plays its
-motion while it moves. The shape of CShards (CShards) for a single
+motion while it moves. The shape of CShatteringStageObjects (CShatteringStageObjects) for a single
 object.
 */
 
 #ifndef CMOTIONSTAGEOBJECT_HPP
 #define CMOTIONSTAGEOBJECT_HPP
 
-#include "../Effect/CSparks.hpp" // g_stageObjectRng, Progress, StageObjectPlacement
+#include "CTumblingStageObjects.hpp" // g_stageObjectRng, CModel, StageObjectPlacement
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -32,8 +32,8 @@ struct MotionStageRecord {
 	DWORD     unused_0x34;
 };
 
-// What StageHitFromContacts makes of the contacts of a sphere query (0x30 bytes)
-struct StageHitInfo {
+// What CharacterHitFromContacts makes of the contacts of a sphere query (0x30 bytes)
+struct CharacterHitInfo {
 	BYTE      pad_0x00[0x0C];
 	int       angle;        // 0x0C, of the direction around the vertical axis
 	D3DVECTOR direction;    // 0x10
@@ -45,10 +45,10 @@ struct StageHitInfo {
 // Turns v by angle (0x4000 is a quarter turn) into out
 void __fastcall RotateVectorY(float * out, float * v, int angle);
 
-int StageHitFromContacts(ColliderResult * * results, StageHitInfo * out);
-BOOL PoseTreeBlend(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
+int CharacterHitFromContacts(ColliderResult * * results, CharacterHitInfo * out);
+BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
 Motion * NewAnimation(Motion * anim, UINT frames);
-void operator_delete_wrapper(void * ptr);
+void FreeAnimation(void * ptr);
 
 // The action with vtable 0x001CD878
 struct CMotionStageObject : CActBase {
@@ -60,10 +60,10 @@ struct CMotionStageObject : CActBase {
 	StageObjectPlacement placement;   // 0x58
 	MotionStageRecord      data;        // 0x80
 	int                   regionHandle;    // handle from CStageRegions::FindRegion
-	float                 regionValue;
+	float                 lightValue;
 	UINT                  fileIndex;   // 0xC0
 	int                   soundHandle;    // last result of PlayObjectSound
-	Progress *   model;       // 0xC8
+	CModel *   model;         // 0xC8
 	Motion *  motion;      // 0xCC, the one in use
 	Motion *  motions[2];  // 0xD0
 	Motion *  blend;       // 0xD8, made by NewAnimation

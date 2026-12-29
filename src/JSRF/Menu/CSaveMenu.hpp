@@ -26,7 +26,7 @@ struct CSaveMenu : CDrawBase {
 	RepeatTimer     repeat[10];     // 0x61C, d-pad 0x1000, 0x2000, 0x8000, 0x4000, then the stick
 	eACTID              children[3];    // 0x66C
 	SaveFile *      m_lpvSaveData;  // 0x678
-	BYTE *              keys[3];        // 0x67C
+	BYTE *              slotData[3];    // 0x67C
 	SaveSlot        slots[3];       // 0x688
 	int                 noSaveFile;      // nonzero: no save file yet
 
@@ -56,14 +56,14 @@ struct CSaveMenu : CDrawBase {
 	void SetSlotsUsed(int source);
 	BOOL Save();
 	BOOL RecordSlot(int slot);
-	BOOL DecodeKey(UINT keyIndex);
+	BOOL LoadSlot(UINT slot);
 	SaveSlot * GetSlots();
 	SXboxSaveInfoHeader * GetHeader(int item);
 	BOOL AllocSaveFile(int source);
 	void ConfirmItem();
 	void CancelMenu();
-	void MoveCursorPrev();
-	void MoveCursorNext();
+	void MoveCursorUp();
+	void MoveCursorDown();
 	void MoveCursorLeft();
 	void MoveCursorRight();
 	void InputLoad();

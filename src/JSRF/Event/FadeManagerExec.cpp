@@ -13,14 +13,14 @@ include Action.hpp (see its header).
 
 // Address: 0x00024700
 // Status: matching
-// Moves the start colour towards the end colour by the speed each frame and
+// Moves the colour towards the end colour by the speed each frame and
 // keeps the packed colour for DrawListDefault; m_bFadeOver is set once all
 // four channels have arrived.
 void CFadeManager::Exec0Default() {
 	if (this->m_bFadeOver == 0) {
 		int reached = 0;
 		for (int i = 0; i < 4; i++) {
-			float * start = &(&this->m_fStartColour.x)[i];
+			float * start = &(&this->m_fColour.x)[i];
 			float * end = &(&this->m_fEndColour.x)[i];
 			if (*start == *end) {
 				reached++;
@@ -43,6 +43,6 @@ void CFadeManager::Exec0Default() {
 		if (reached == 4) {
 			this->m_bFadeOver = 1;
 		}
-		this->m_dwCurrentColour = this->packVec4(&this->m_fStartColour);
+		this->m_dwCurrentColour = this->PackColour(&this->m_fColour);
 	}
 }

@@ -9,7 +9,7 @@ integers of its creator.
 #define CCHOICEBOX_HPP
 
 #include "../Event/Action.hpp"
-#include "../Effect/CLensFlare.hpp" // Progress
+#include "../Effect/CLensFlare.hpp" // CModel
 #include "../Hud/RepeatTimer.hpp" // RepeatTimer, a button that repeats when held
 #include "../../MUSASHI/MMatrix.hpp"
 BOOL IsMessageBoxAbsent();
@@ -24,9 +24,9 @@ extern UINT g_activeController;
 
 struct CChoiceBox : CActBase {
 	UINT                unusedArgument;     // constructor argument
-	Progress *          firstChoice;       // FileGet, the box with the first choice lit
-	Progress *          secondChoice;       // the second
-	Progress *          frame;       // the frame
+	CModel *          firstChoice;         // FileGet, the box with the first choice lit
+	CModel *          secondChoice;         // the second
+	CModel *          frame;         // the frame
 	BYTE                pad_0x54[8];
 	float               alpha;          // 0x5C, 0 at first; the draw scales it to 0-255
 	int *               done;       // set to 1 when the box is closed

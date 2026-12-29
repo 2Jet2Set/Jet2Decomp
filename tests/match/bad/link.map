@@ -2,7 +2,7 @@ Fixture: the lines of a link map that the claims of this tree need.
 
  0001:00001210       ??0CActMan@@QAE@PAII@Z                   00012210 f   JSRF__ActMan.cpp.obj
  0001:00001c10       ?Init@CActMan@@QAEXXZ                    00012c10 f   JSRF__ActMan.cpp.obj
- 0001:00002f80       ?Idle@CActMan@@QAEHXZ                    00013f80 f   JSRF__ActMan.cpp.obj
+ 0001:00002f80       ?RunMainLoop@CActMan@@QAEHXZ 00013f80 f   JSRF__Event__ActMan.cpp.obj
  0001:000398f0       ??2@YAPAXI@Z                             0004a8f0 f   JSRF__GameHelpers.cpp.obj
  0001:00039900       ??3@YAXPAX@Z                             0004a900 f   JSRF__GameHelpers.cpp.obj
  0001:0005e9e0       _main                                    0006f9e0 f   JSRF__Jet2.cpp.obj

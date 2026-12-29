@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/LoopingStream.hpp
 Declarations for LoopingStream.cpp (MUSASHI, from 0x001772C0): the looping stream of the sound
-library, vtable 0x001E3FE4 (15 slots), the class the factory CStreamFactory makes as its third.
+library, vtable 0x001E3FE4 (15 slots), the class the factory CMFile2Factory makes as its third.
 It wraps a windowed stream (CWindowedStream, CWindowedStream.hpp) and turns it into a stream with
 loops: a count of loops, the loop start and end, a block alignment and a byte that fills what
 cannot be read. It also keeps a list of ranges of the stream that are read as a fill byte each.
@@ -12,7 +12,7 @@ cannot be read. It also keeps a list of ranges of the stream that are read as a 
 #include "CWindowedStream.hpp"
 #include "Controller.hpp"
 
-extern const IID IID_CLoopingStream;     // the interface id of the looping stream (the third class of the factory CStreamFactory)
+extern const IID IID_CLoopingStream;     // the interface id of the looping stream (the third class of the factory CMFile2Factory)
 
 
 // A position in the stream (8 bytes): the whole value, or its two halves.

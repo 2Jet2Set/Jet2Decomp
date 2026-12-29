@@ -9,7 +9,7 @@ struct CSaveConfirmMenu : CActBase {
 	DWORD      unused_0x44;
 	int        selected;     // 0x48, button under the cursor
 	int        previous;     // 0x4C, the button of the last frame
-	Progress * buttons[2];   // 0x50, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A and 0x9B)
+	CModel * buttons[2];     // 0x50, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A and 0x9B)
 	BYTE       pad_0x58[0x60 - 0x58];
 	D3DVECTOR  position;     // 0x60
 	UINT       state;        // 0x6C, 0 and 1 start, 3 runs

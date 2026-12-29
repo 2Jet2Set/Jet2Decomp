@@ -13,7 +13,7 @@ defined (inline destructor), as for g_PortalManager.
 
 // Removes a member; folded into the identical method of CSysTeleporterManager
 // (0x0001DEF0).
-void CSysDeathWarpManager::UnlinkMember(void * memberToUnlink) {
+void CSysDeathWarpManager::RemoveMember(void * memberToUnlink) {
 	DeathWarpMember * member = (DeathWarpMember *)memberToUnlink;
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
@@ -84,7 +84,7 @@ DeathWarpMember * CSysDeathWarpManager::AddMember() {
 // Status: matching
 // Finds, for every member, the last region with a section whose plane its
 // line crosses, and takes the region's data.
-void CSysDeathWarpManager::calledDuringExec0Default() {
+void CSysDeathWarpManager::TestMembers() {
 	for (DeathWarpMember * member = this->members; member != NULL; member = member->next) {
 		for (DeathWarp * warp = this->warps; warp != NULL; warp = warp->next) {
 			for (UINT i = 0; i < warp->count; i++) {

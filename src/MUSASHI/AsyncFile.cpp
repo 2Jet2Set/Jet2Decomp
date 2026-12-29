@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/AsyncFile.cpp
 MUSASHI, from 0x00178C40: the asynchronous file object CAsyncFile (vtable 0x001E406C) and, in
-the middle of it, the slots 5, 7 and 9 of the file object CBufferedFile (CBufferedFile.cpp);
+the middle of it, the slots 5, 7 and 9 of the file object CMFile2 (CMFile2.cpp);
 see AsyncFile.hpp.
 
 Original defects. The error path of 0x00178E70 for ERROR_HANDLE_EOF (0x26) returns an
@@ -55,7 +55,7 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else if (path != NULL) {
-		hr = MakeNamedEvent(0, 1, 0, 0, &this->event, 0);
+		hr = MakeEventGroup(0, 1, 0, 0, &this->event, 0);
 		if (hr >= 0) {
 			this->file = CreateFile(path, 0x80000000, 1, NULL, 3, 0x40000080, NULL);
 			if (this->file != INVALID_HANDLE_VALUE) {
@@ -98,7 +98,7 @@ HRESULT __stdcall CAsyncFile::Open(const char * path) {
 // Address: 0x00178D80
 // Status: matching
 // Slot 5 of the file object, seek: from the start (0), the current position (1) or the end (2).
-HRESULT __stdcall CBufferedFile::Seek(int offset, DWORD origin) {
+HRESULT __stdcall CMFile2::Seek(int offset, DWORD origin) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (origin == 0) {
 			this->position.value = (LONGLONG)offset;
@@ -120,7 +120,7 @@ HRESULT __stdcall CBufferedFile::Seek(int offset, DWORD origin) {
 // Address: 0x00178E00
 // Status: matching
 // Slot 7 of the file object, the length.
-HRESULT __stdcall CBufferedFile::GetLength(ULONGLONG * length) {
+HRESULT __stdcall CMFile2::GetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
 			*length = this->size.value;
@@ -273,7 +273,7 @@ HRESULT __stdcall CAsyncFile::Seek(int offset, DWORD origin) {
 
 // Address: 0x001791C0
 // Status: matching
-// Slot 8, the name; the file object's copy (CBufferedFile) folds into it.
+// Slot 8, the name; the file object's copy (CMFile2) folds into it.
 HRESULT __stdcall CAsyncFile::GetName(char * name, DWORD size) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (name != NULL && size != 0) {
@@ -313,7 +313,7 @@ HRESULT __stdcall CAsyncFile::SetLength(ULONGLONG * length) {
 // Address: 0x00179210
 // Status: matching
 // Slot 9 of the file object, sets the length.
-HRESULT __stdcall CBufferedFile::SetLength(ULONGLONG * length) {
+HRESULT __stdcall CMFile2::SetLength(ULONGLONG * length) {
 	if (this->file != INVALID_HANDLE_VALUE) {
 		if (length != NULL) {
 			this->size.value = *length;

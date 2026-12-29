@@ -70,7 +70,7 @@ struct CSysBoxRegionManager {
 	BoxAreaMember * AddMember();
 	void RemoveMember(void * memberToRemove);
 	void SetMemberPosition(void * member, D3DVECTOR * position);
-	void calledDuringExec0Default();
+	void TestMembers();
 };
 extern CSysBoxRegionManager g_BoxRegionManager;
 

@@ -184,7 +184,7 @@ void CNumberPair::DrawListDefault(unsigned phase) {
 				this->slash[3].colour = colour;
 				this->quad->WriteQuad(this->slash, FALSE);
 				this->saved = this->quad->EndBatch();
-				this->quad->SetScale(1.3f, 0.0f);
+				this->quad->SetDepth(1.3f, 0.0f);
 				this->quad->DrawQuads(this->saved);
 			}
 			if (g_alphaBlendEnabled != blend) {

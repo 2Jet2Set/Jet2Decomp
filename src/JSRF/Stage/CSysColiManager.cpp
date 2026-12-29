@@ -1,13 +1,13 @@
 /* JSRF Decompilation: JSRF/Stage/CSysColiManager.cpp
 CSysColiManager (g_collisionManager), 0x16040-0x1AFDF: the constructor and destructor, the
-registration lists, the box query of the stage triangles and grind paths (RunQueries), the
+registration lists, the box query of the stage triangles and grind paths (QueryStage), the
 sphere/segment/box tests the collider code uses, the copy of a collision tree (CopyCollisionTree),
 the per-object lists, the bounds helpers (segment, points, spheres of the colliders) and the two
 segment queries of the stage and objects (TraceSegment for triangles, FindRails for grind
 rails), then (0x194B0 on) the nearest-hit search, the collider set-up/copy functions, the
 rebasing of a loaded collision tree, IntersectPlanes (a free cdecl function between members), the
 object-tree box query (CollectObjectTriangles) and the five collider-against-collider tests. The object
-continues with the per-frame work of the objects (0x1D570-0x1D6D0, calledDuringExec at
+continues with the per-frame work of the objects (0x1D570-0x1D6D0, RunAllQueries at
 0x1D920) and the collision objects of object files (0x1D7B0-0x1DA1B). It ends there: 0x1DA20 is
 CFullScreenView (CFullScreenView.cpp), whose functions carry EH handlers.
 
@@ -79,7 +79,7 @@ CSysColiManager::CSysColiManager() {
 	}
 	this->objectGrindPathsEnd = &this->objectGrindPaths;
 	this->objectGrindPaths = NULL;
-	this->objectGrindPathCnt = 1;
+	this->nextRailId = 1;
 	this->stageCollisionVertices = (D3DVECTOR4 *)&g_scratchPad;
 	this->transform.m_lpfSrcStrideBytes = (float *)0x10;
 	this->transform.m_lpfDstStrideBytes = (float *)0x10;
@@ -244,7 +244,7 @@ inline BOOL CSysColiManager::AxisBoxesOverlap(AABB * boundsA, AABB * boundsB) {
 // file, each transformed into the scratch pad) and the grind paths of the
 // cells of the 128 unit grid under the box. A triangle's flags choose the
 // vertex that gives each side of its bounds (two bits per side).
-void CSysColiManager::RunQueries() {
+void CSysColiManager::QueryStage() {
 	CollisionQuery * query = this->queries;
 	this->stageResultCnt = 0;
 	this->stageGrindPathResultCnt = 0;
@@ -781,7 +781,7 @@ void CSysColiManager::MoveObjectCollision(ObjectCollisionNode * collision, Motio
 // Status: matching
 // Unlinks an object's collision node from its bucket and from the list of
 // all of them and frees it.
-void CSysColiManager::RemoveNode(ObjectCollisionNode * node) {
+void CSysColiManager::RemoveObject(ObjectCollisionNode * node) {
 	if (node == NULL) {
 		return;
 	}
@@ -807,19 +807,19 @@ void CSysColiManager::RemoveNode(ObjectCollisionNode * node) {
 
 // Address: 0x00017940
 // Status: matching
-// Adds a point (up to four) to the node of an object.
+// Adds one that stands on the object (up to four).
 // CPlayer's 0x8F044 converts the last argument from integer to float; its
 // bits are forwarded here with integer moves, without an x87 load/store.
-void CSysColiManager::AddPoint(UINT id, int a, D3DVECTOR * v, float b) {
+void CSysColiManager::AddRider(UINT id, int actId, D3DVECTOR * position, float weight) {
 	for (ObjectCollisionNode * node = this->objectCollisionLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
-			UINT n = node->pointCnt;
+			UINT n = node->riderCnt;
 			if (n < 4) {
-				ObjectCollisionPoint * point = &node->points[n];
-				point->a = a;
-				point->v = *v;
-				point->b = b;
-				node->pointCnt = node->pointCnt + 1;
+				ObjectRider * rider = &node->riders[n];
+				rider->actId = actId;
+				rider->position = *position;
+				rider->weight = weight;
+				node->riderCnt = node->riderCnt + 1;
 			}
 			return;
 		}
@@ -839,18 +839,18 @@ ObjectGrindPathNode * CSysColiManager::FindGrindPathNode(UINT id) {
 
 // Address: 0x000179E0
 // Status: matching
-// Adds a hit (up to four) to the node of an object.
-void CSysColiManager::AddHit(UINT id, int actId, int segment, float t, float radius, BOOL forward) {
+// Adds one that grinds the rail (up to four).
+void CSysColiManager::AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL forward) {
 	for (ObjectGrindPathNode * node = this->objectGrindPathLists[id & 0xFF]; node != NULL; node = node->bucketNext) {
 		if (node->id == id) {
-			if (node->hitCnt < 4) {
-				ObjectGrindPathNodeHit * hit = &node->hits[node->hitCnt];
-				hit->actId = actId;
-				hit->segment = segment;
-				hit->t = t;
-				hit->radius = radius;
-				hit->forward = forward;
-				node->hitCnt++;
+			if (node->riderCnt < 4) {
+				RailRider * rider = &node->riders[node->riderCnt];
+				rider->actId = actId;
+				rider->segment = segment;
+				rider->t = t;
+				rider->weight = weight;
+				rider->forward = forward;
+				node->riderCnt++;
 			}
 			return;
 		}
@@ -1557,7 +1557,7 @@ int CSysColiManager::NearestContact(SegmentHits * hits, void * * nearest) {
 // Status: matching
 // Moves a sphere collider to the transform of the template: the bounds and every
 // part are transformed, the part's offset is how far it moved.
-void CSysColiManager::setupSphereCollider(ColliderSphere * out, ColliderSphere * templ) {
+void CSysColiManager::TransformSphereCollider(ColliderSphere * out, ColliderSphere * templ) {
 	TransformVertex(&out->bounds.x, &templ->bounds.x);
 	ColliderSpherePart * u = out->parts;
 	ColliderSpherePart * v = templ->parts;
@@ -1571,7 +1571,7 @@ void CSysColiManager::setupSphereCollider(ColliderSphere * out, ColliderSphere *
 
 // Address: 0x000195F0
 // Status: matching
-void CSysColiManager::setupCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ) {
+void CSysColiManager::TransformCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ) {
 	TransformVertex(&out->bounds.x, &templ->bounds.x);
 	ColliderCylinderPart * u = out->parts;
 	ColliderCylinderPart * v = templ->parts;
@@ -1848,8 +1848,8 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
-						COLLIDER_RESULT.otherType = b->collider->parts[j].mask1;
-						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].mask2;
+						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
+						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
 						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
@@ -1865,8 +1865,8 @@ void CSysColiManager::SphereVsCapsule(ColliderSphereQuery * a, ColliderCylinderQ
 					if ((a->mask1 & b->mask2) != 0) {
 						*b->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
-						COLLIDER_RESULT.selfType = b->collider->parts[j].mask1;
-						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].mask2;
+						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
+						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
 						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
@@ -1906,7 +1906,7 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].centre;
+						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
 						COLLIDER_RESULT.next = NULL;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
@@ -1924,7 +1924,7 @@ void CSysColiManager::SphereVsBox(ColliderSphereQuery * a, ColliderBoxQuery * b)
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].centre;
+						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
@@ -1961,11 +1961,11 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
-						COLLIDER_RESULT.selfType = a->collider->parts[i].mask1;
-						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].mask2;
+						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
+						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
-						COLLIDER_RESULT.otherType = b->collider->parts[j].mask1;
-						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].mask2;
+						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
+						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
 						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
@@ -1981,11 +1981,11 @@ void CSysColiManager::CylinderVsCylinder(ColliderCylinderQuery * a, ColliderCyli
 					if ((a->mask1 & b->mask2) != 0) {
 						*b->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
-						COLLIDER_RESULT.selfType = b->collider->parts[j].mask1;
-						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].mask2;
+						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
+						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
 						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
-						COLLIDER_RESULT.otherType = a->collider->parts[i].mask1;
-						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].mask2;
+						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
+						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
@@ -2018,12 +2018,12 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 					if ((a->mask2 & b->mask1) != 0) {
 						*a->resultsEnd = &COLLIDER_RESULT;
 						COLLIDER_RESULT.depth = depth;
-						COLLIDER_RESULT.selfType = a->collider->parts[i].mask1;
-						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].mask2;
+						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
+						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].centre;
+						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
@@ -2040,9 +2040,9 @@ void CSysColiManager::CylinderVsBox(ColliderCylinderQuery * a, ColliderBoxQuery 
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].centre;
-						COLLIDER_RESULT.otherType = a->collider->parts[i].mask1;
-						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].mask2;
+						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
+						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
+						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
 						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
@@ -2077,10 +2077,10 @@ void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = a->collider->parts[i].type;
 						COLLIDER_RESULT.selfSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.selfOffset = a->collider->parts[i].centre;
+						COLLIDER_RESULT.selfOffset = a->collider->parts[i].offset;
 						COLLIDER_RESULT.otherType = b->collider->parts[j].type;
 						COLLIDER_RESULT.otherSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.otherOffset = b->collider->parts[j].centre;
+						COLLIDER_RESULT.otherOffset = b->collider->parts[j].offset;
 						a->resultsEnd = &COLLIDER_RESULT.next;
 						a->resultCnt++;
 						D3DVECTOR direction;
@@ -2097,10 +2097,10 @@ void CSysColiManager::BoxVsBox(ColliderBoxQuery * a, ColliderBoxQuery * b) {
 						COLLIDER_RESULT.depth = depth;
 						COLLIDER_RESULT.selfType = b->collider->parts[j].type;
 						COLLIDER_RESULT.selfSubtype = b->collider->parts[j].subtype;
-						COLLIDER_RESULT.selfOffset = b->collider->parts[j].centre;
+						COLLIDER_RESULT.selfOffset = b->collider->parts[j].offset;
 						COLLIDER_RESULT.otherType = a->collider->parts[i].type;
 						COLLIDER_RESULT.otherSubtype = a->collider->parts[i].subtype;
-						COLLIDER_RESULT.otherOffset = a->collider->parts[i].centre;
+						COLLIDER_RESULT.otherOffset = a->collider->parts[i].offset;
 						b->resultsEnd = &COLLIDER_RESULT.next;
 						b->resultCnt++;
 						D3DVECTOR direction;
@@ -2870,12 +2870,12 @@ objectHit:
 void CSysColiManager::QueryObjects() {
 	for (ObjectCollisionEntry * entry = this->objectCollisionEntryList; entry != NULL; entry = entry->next) {
 		if (entry->collision != NULL) {
-			entry->collision->pointCnt = 0;
+			entry->collision->riderCnt = 0;
 		}
 	}
 	for (ObjectGrindPathNode * rail = this->objectGrindPaths; rail != NULL; rail = rail->next) {
 		if (rail->active != 0) {
-			rail->hitCnt = 0;
+			rail->riderCnt = 0;
 		}
 	}
 	CollisionQuery * query = this->queries;
@@ -2948,7 +2948,7 @@ void CSysColiManager::TestQueryPairs() {
 void CSysColiManager::PoseCollisionTree(ObjectModelNode * node) {
 	for (; node != NULL; node = node->next) {
 		PushMatrix();
-		SetTranslateTransformedCoord(&node->position.x);
+		TranslateCoord(&node->position.x);
 		RotateCoord(node->angles, 0);
 		ScaleCoord(&node->scale.x);
 		this->TransformModel(node->model);
@@ -2974,9 +2974,9 @@ UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 	rail->nodeCnt = file->nodeCnt;
 	rail->flags = file->flags;
 	rail->active = 1;
-	rail->id = this->objectGrindPathCnt;
+	rail->id = this->nextRailId;
 	rail->objectId = objectId;
-	this->objectGrindPathCnt++;
+	this->nextRailId++;
 	UINT bucket = rail->id & 0xFF;
 	*this->objectGrindPathListEnds[bucket] = rail;
 	rail->bucketPrev = this->objectGrindPathListEnds[bucket];
@@ -2986,7 +2986,7 @@ UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 	rail->prev = this->objectGrindPathsEnd;
 	this->objectGrindPathsEnd = &rail->next;
 	rail->next = NULL;
-	rail->hitCnt = 0;
+	rail->riderCnt = 0;
 	this->TransformRail(rail->id);
 	this->TransformRail(rail->id);
 	return rail->id;
@@ -2995,8 +2995,8 @@ UINT CSysColiManager::MakeRail(ObjectGrindPathFile * file, int objectId) {
 // Address: 0x0001D920
 // Status: matching
 // The three steps of the per-frame work (CActMan::ActionExec).
-void CSysColiManager::calledDuringExec() {
-	this->RunQueries();
+void CSysColiManager::RunAllQueries() {
+	this->QueryStage();
 	this->QueryObjects();
 	this->TestQueryPairs();
 }
@@ -3020,7 +3020,7 @@ ObjectCollisionNode * CSysColiManager::MakeObject(CollisionTreeNode * file, int 
 	node->model = (ObjectModelNode *)(node + 1);
 	node->id = this->objectCounter;
 	node->objectId = objectId;
-	node->pointCnt = 0;
+	node->riderCnt = 0;
 	this->objectCounter++;
 	UINT bucket = node->id & 0xFF;
 	*this->objectCollisionListEnds[bucket] = node;

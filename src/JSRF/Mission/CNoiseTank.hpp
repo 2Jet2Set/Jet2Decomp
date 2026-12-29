@@ -8,8 +8,8 @@ mission object, and the machine of the group (CNoiseTankDrawer).
 #ifndef CNOISETANK_HPP
 #define CNOISETANK_HPP
 
-#include "../Actor/CPathEnemy.hpp" // EnemyModel, Progress, AddManagerPoint
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "../Actor/CSquadEnemy.hpp" // EnemyModel, CModel, AddMapObject
+#include "../Actor/CHomingTrail.hpp" // EnemyFile
 #include "../Actor/CRouteWalker.hpp" // CMissionComponent
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
@@ -33,7 +33,7 @@ struct NoiseTankRecords {
 
 // The file FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0) returns
 struct NoiseTankFile {
-	Progress * *  models;       // 0x00
+	CModel * *  models;         // 0x00
 	BYTE          pad_0x04[0x14];
 	Motion * *     animations;   // 0x18, two
 };
@@ -41,9 +41,9 @@ struct NoiseTankFile {
 struct CNoiseTank : CActBase, CMissionMember {
 	int                 state;      // 0xBC, index of the state function in g_noiseTankStates
 	int                 counter;    // 0xC0
-	UINT                index;      // 0xC4, of the objective that the member stands for
+	UINT                index;      // 0xC4, of the tank in CSaveData::m_dwNoiseTanks
 	EnemyModel * model;      // 0xC8
-	Progress *          shadowModel;        // 0xCC
+	CModel *          shadowModel;          // 0xCC
 	Motion *             animation;  // 0xD0
 	float               frame;      // 0xD4, a random start
 	ColliderSphereQuery body;       // 0xD8
@@ -56,7 +56,7 @@ struct CNoiseTank : CActBase, CMissionMember {
 	virtual void Exec1Default();                                   // 0x000E7CA0
 
 	void DrawMember();
-	void WaitForPlayer();
+	void WaitUntilOutOfView();
 	void Vanish();
 	void WaitToDelete();
 	void DeleteMember();

@@ -11,13 +11,13 @@ grade. The class is in CBestScoreRow.hpp.
 #define BESTSCOREROW_HPP
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Language, SaveData.hpp)
-#include "../Effect/CLensFlare.hpp"   // Progress
+#include "../Effect/CLensFlare.hpp"   // CModel
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
 int __cdecl tint(float x);
 extern int g_iStageIndexToId[24];
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];
 extern char ** charNames[5];
 extern char ** g_lpszTestRunRankNames[5];
 

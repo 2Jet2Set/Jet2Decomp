@@ -8,22 +8,22 @@ popups of the tricks.
 #ifndef PLAYERCOMBO_HPP
 #define PLAYERCOMBO_HPP
 
-#include "PlayerMethodsTwo.hpp"
-#include "PlayerMovement.hpp" // SetWindowValues
+#include "PlayerCollision.hpp"
+#include "PlayerMovement.hpp" // ShowWindowPopup
 
 // Plays a ProfK commentary clip (cdecl)
-void playProfKClip(UINT clipID, UINT character, UINT secondRow);
+void playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 
-// Whether bit `mask` of ProfK mode byte `byteIndex` is set (cdecl: the callers pop
+// Whether bit `mask` of ProfK mode byte `index` is set (cdecl: the callers pop
 // the arguments)
-BOOL testProfKMode(UINT byteIndex, UINT mask);
+BOOL testProfKMode(UINT index, UINT mask);
 
 // Score multipliers of the combo: one row per combo count (the combo is
 // capped at 8), column 0 for most tricks, column 1 when the last trick is 3
 extern int comboMultipliers[9][2];
 
 // Table indexed by the values of the table at CPlayer::popupTable, which
-// ShowPopup and ShowAnimationPopup pass to SetWindowValues
+// ShowPopup and ShowAnimationPopup pass to ShowWindowPopup
 extern UINT g_trickNameIds[98];
 
 #endif

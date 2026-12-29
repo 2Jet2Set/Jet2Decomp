@@ -20,7 +20,7 @@ inline BOOL IsRegionVisible(CStageRegions * regions, int id) {
 // Status: matching
 // Whether every model set of the group is loaded.
 BOOL StageBin::IsGroupLoaded(int group) {
-	for (UINT i = this->fileBuf->groupModelSets[group]; i < this->fileBuf->groupModelSets[group + 1]; i++) {
+	for (UINT i = this->fileBuf->modelSetStarts[group]; i < this->fileBuf->modelSetStarts[group + 1]; i++) {
 		if (this->modelSets[i].list == NULL) {
 			return FALSE;
 		}
@@ -32,7 +32,7 @@ BOOL StageBin::IsGroupLoaded(int group) {
 // Status: matching
 // Releases the model sets of a group; a model is freed with its last set.
 void StageBin::ReleaseGroup(int group) {
-	for (UINT i = this->fileBuf->groupModelSets[group]; i < this->fileBuf->groupModelSets[group + 1]; i++) {
+	for (UINT i = this->fileBuf->modelSetStarts[group]; i < this->fileBuf->modelSetStarts[group + 1]; i++) {
 		if (this->modelSets[i].list != NULL) {
 			for (UINT j = 0; j < this->modelSets[i].list->count; j++) {
 				UINT model = this->modelSets[i].list->models[j];
@@ -42,10 +42,10 @@ void StageBin::ReleaseGroup(int group) {
 						operator delete(this->models[model].textures);
 					}
 					this->models[model].textures = NULL;
-					if (this->models[model].progress != NULL) {
-						delete this->models[model].progress;
+					if (this->models[model].model != NULL) {
+						delete this->models[model].model;
 					}
-					this->models[model].progress = NULL;
+					this->models[model].model = NULL;
 				}
 			}
 			operator delete(this->modelSets[i].list);
@@ -60,8 +60,8 @@ void StageBin::ReleaseGroup(int group) {
 
 // Address: 0x0006A300
 // Status: matching
-// Keeps the per-stage texture animation chunks (five per group).
-void StageBin::KeepTextureAnimations(void * stageTBinBuf) {
+// Keeps the motions of the backdrop (five per group).
+void StageBin::KeepBackdropMotions(void * stageTBinBuf) {
 	this->stageTBinBuf = stageTBinBuf;
 	BinChunk * file = (BinChunk *)stageTBinBuf;
 	BinEntry * entry = &file->first;
@@ -75,8 +75,8 @@ void StageBin::KeepTextureAnimations(void * stageTBinBuf) {
 				}
 				if (sub->size != 0) {
 					BYTE * data = (BYTE *)chunk + sub->offset;
-					RelocateEntries(data);
-					this->textureAnims[i][k] = (short *)data;
+					RelocateMotion(data);
+					this->backdropMotions[i][k] = (short *)data;
 				}
 				sub = (BinEntry *)((BYTE *)chunk + sub->next);
 			}
@@ -108,14 +108,14 @@ void StageBin::LoadExtraModels(void * stageTBinBuf) {
 						}
 						if (sub->size != 0) {
 							BYTE * data = (BYTE *)chunk + sub->offset;
-							RelocateModels(data, data + 0x10);
-							this->progresses[n][k] = new Progress;
-							this->progresses[n][k]->flags &= ~2;
-							this->progresses[n][k]->flags &= ~8;
-							this->progresses[n][k]->flags |= 8;
-							this->progresses[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)(data + 0x10));
-							this->progresses[n][k]->partTextures = (UINT *)this->textures[n][k];
-							this->progresses[n][k]->drawMode = 0;
+							RelocateModel(data, data + 0x10);
+							this->backdropModels[n][k] = new CModel;
+							this->backdropModels[n][k]->flags &= ~2;
+							this->backdropModels[n][k]->flags &= ~8;
+							this->backdropModels[n][k]->flags |= 8;
+							this->backdropModels[n][k]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)(data + 0x10));
+							this->backdropModels[n][k]->partTextures = (UINT *)this->textures[n][k];
+							this->backdropModels[n][k]->drawMode = 0;
 						}
 						sub = (BinEntry *)((BYTE *)chunk + sub->next);
 					}
@@ -205,7 +205,7 @@ StageVisuals * StageBin::GetVisuals() {
 
 // Address: 0x0006A730
 // Status: matching
-void StageBin::SetExtraTextures() {
+void StageBin::SetKeyHandles() {
 	for (UINT i = 0; i < 10; i++) {
 		g_textureSlots.SetKey100Handle(i, this->key100Handles[i]);
 		g_textureSlots.SetKey101Handle(i, this->key101Handles[i]);
@@ -214,10 +214,10 @@ void StageBin::SetExtraTextures() {
 
 // Address: 0x0006A770
 // Status: matching
-void StageBin::AddTextureAnimations() {
+void StageBin::AdvanceBackdropMotions() {
 	for (UINT k = 0; k < 5; k++) {
-		if (this->textureAnims[this->animGroup][k] != NULL) {
-			addModOrClamp((Motion *)this->textureAnims[this->animGroup][k], &this->animFrames[this->animGroup][k], g_textureAnimIncrements[k], FALSE);
+		if (this->backdropMotions[this->animGroup][k] != NULL) {
+			AdvanceMotionFrame((Motion *)this->backdropMotions[this->animGroup][k], &this->backdropFrames[this->animGroup][k], g_backdropMotionIncrements[k], FALSE);
 		}
 	}
 }
@@ -238,13 +238,13 @@ void StageBin::DrawSorted() {
 	for (; draw != NULL; draw = draw->next) {
 		PushMatrix();
 		MultiMatrix(draw->object->matrix);
-		if (this->models[draw->object->model].progress != NULL) {
+		if (this->models[draw->object->model].model != NULL) {
 			if (g_lighting != this->models[draw->object->model].lighting) {
 				g_lighting = this->models[draw->object->model].lighting;
 				g_pMGameGLInterface->setLighting(this->models[draw->object->model].lighting);
 			}
-			this->models[draw->object->model].progress->stage1AlphaOffset = draw->object->stage1AlphaOffset;
-			this->models[draw->object->model].progress->Draw(0, 0);
+			this->models[draw->object->model].model->stage1VOffset = draw->object->stage1VOffset;
+			this->models[draw->object->model].model->Draw(0, 0);
 		}
 		PopMatrix();
 	}
@@ -284,7 +284,7 @@ void StageBin::RadixPass(UINT shift) {
 
 // Address: 0x0006A960
 // Status: matching
-void CStageRegions::setFirstMember(StageVisuals * visuals) {
+void CStageRegions::SetVisuals(StageVisuals * visuals) {
 	this->visuals = visuals;
 }
 
@@ -354,18 +354,18 @@ int CStageRegions::FindRegion(D3DVECTOR * position, int hint) {
 	return -1;
 }
 
-// Region bit test of IsRegionMarked, also expanded in the StageBin draw code
+// Region bit test of IsVisible, also expanded in the StageBin draw code
 
 // Address: 0x0006AC10
 // Status: matching
-int CStageRegions::IsRegionMarked(int region) {
+int CStageRegions::IsVisible(int region) {
 	return IsRegionVisible(this, region);
 }
 
 // Address: 0x0006AC40
 // Status: matching
-// The value of the region at position, from its light zones.
-float CStageRegions::GetRegionValue(D3DVECTOR * position, int hint) {
+// The light value of the region at position, from its light zones.
+float CStageRegions::GetLightValue(D3DVECTOR * position, int hint) {
 	int region = FindRegion(position, hint);
 	if (region < 0) {
 		return 0.0f;
@@ -412,7 +412,7 @@ D3DCOLOR CStageRegions::PackColour(float * colour) {
 // Status: matching
 // Symbol: _$E2
 // Statically initialized in the original (vtable in .data); its destructor
-// is registered by initUnknownStatic22 (0x0018AF10).
+// is registered by its generated initializer (_$E1, 0x0018AF10).
 CStageRegions g_stageRegions;
 
 // Address: 0x0006BB80
@@ -510,7 +510,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	out->lightDirection1.x = REGIONS(this->visuals)[region].direction2.x;
 	out->lightDirection1.y = REGIONS(this->visuals)[region].direction2.y;
 	out->lightDirection1.z = REGIONS(this->visuals)[region].direction2.z;
-	out->regionValue = REGIONS(this->visuals)[region].value;
+	out->lightValue = REGIONS(this->visuals)[region].value;
 	float light[3];
 	float ambient[3];
 	light[0] = ((REGIONS(this->visuals)[region].lightColour >> 16) & 0xFF) * (1.0f / 255.0f);
@@ -526,7 +526,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			out->lightDirection1.x = zone->direction.x;
 			out->lightDirection1.y = zone->direction.y;
 			out->lightDirection1.z = zone->direction.z;
-			out->regionValue = zone->value;
+			out->lightValue = zone->value;
 			light[0] = zone->colour[0];
 			light[1] = zone->colour[1];
 			light[2] = zone->colour[2];
@@ -541,7 +541,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			out->lightDirection1.y = (zone->direction2.y - zone->direction.y) * t + zone->direction.y;
 			out->lightDirection1.z = (zone->direction2.z - zone->direction.z) * t + zone->direction.z;
 			vNormalized(&out->lightDirection1, &out->lightDirection1);
-			out->regionValue = (zone->value2 - zone->value) * t + zone->value;
+			out->lightValue = (zone->value2 - zone->value) * t + zone->value;
 			light[0] = (zone->colour2[0] - zone->colour[0]) * t + zone->colour[0];
 			light[1] = (zone->colour2[1] - zone->colour[1]) * t + zone->colour[1];
 			light[2] = (zone->colour2[2] - zone->colour[2]) * t + zone->colour[2];
@@ -647,12 +647,12 @@ StageBin::StageBin(void * stgBinBuf) {
 	this->modelCnt = this->fileBuf->modelCount;
 	this->models = (StageModel *)operator new(this->modelCnt * sizeof(StageModel));
 	for (i = 0; i < this->modelCnt; i++) {
-		this->models[i].progress = NULL;
+		this->models[i].model = NULL;
 		this->models[i].lighting = FALSE;
 		this->models[i].refs = 0;
 	}
-	this->modelSets = (StageModelSet *)operator new(this->fileBuf->groupModelSets[2] * sizeof(StageModelSet));
-	for (i = 0; i < this->fileBuf->groupModelSets[2]; i++) {
+	this->modelSets = (StageModelSet *)operator new(this->fileBuf->modelSetStarts[2] * sizeof(StageModelSet));
+	for (i = 0; i < this->fileBuf->modelSetStarts[2]; i++) {
 		this->modelSets[i].list = NULL;
 		this->modelSets[i].handle = 0;
 	}
@@ -664,10 +664,10 @@ StageBin::StageBin(void * stgBinBuf) {
 	this->stageTBinBuf = NULL;
 	for (i = 0; i < 10; i++) {
 		for (UINT k = 0; k < 5; k++) {
-			this->progresses[i][k] = NULL;
+			this->backdropModels[i][k] = NULL;
 			this->textures[i][k] = NULL;
-			this->textureAnims[i][k] = NULL;
-			this->animFrames[i][k] = 0.0f;
+			this->backdropMotions[i][k] = NULL;
+			this->backdropFrames[i][k] = 0.0f;
 		}
 	}
 	for (i = 0; i < 10; i++) {
@@ -683,7 +683,7 @@ StageBin::StageBin(void * stgBinBuf) {
 // StageBin::`scalar_deleting_destructor', generated here.
 
 // Address: 0x0020C638
-float g_textureAnimIncrements[5] = { 0.005f, 0.05f, 0.1f, 0.25f, 0.5f };
+float g_backdropMotionIncrements[5] = { 0.005f, 0.05f, 0.1f, 0.25f, 0.5f };
 
 // Address: 0x0020C650
 LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, 0x80000000, 0, 0x80000000, 0, 0, { 0, 0, 0 }, 0.0f, 0, 0, 0 };
@@ -702,8 +702,8 @@ StageBin::~StageBin() {
 			if (this->textures[i][k] != NULL) {
 				operator delete(this->textures[i][k]);
 			}
-			if (this->progresses[i][k] != NULL) {
-				delete this->progresses[i][k];
+			if (this->backdropModels[i][k] != NULL) {
+				delete this->backdropModels[i][k];
 			}
 		}
 	}
@@ -749,54 +749,54 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 		UINT extra = record[2];
 		UINT textureCount = record[4];
 		UINT mode = record[3];
-		if (this->models[model].progress != NULL) {
+		if (this->models[model].model != NULL) {
 			this->models[model].refs++;
 		} else {
 			this->models[model].kind = kind;
 			this->models[model].textures = operator new(textureCount * 4 + 4);
 			memcpy(this->models[model].textures, &record[4], record[4] * 4 + 4);
 			UINT * header = &record[textureCount + 5];
-			ProgressNode * node = (ProgressNode *)&record[textureCount + 9];
-			RelocateModels(header, node);
+			ModelNode * node = (ModelNode *)&record[textureCount + 9];
+			RelocateModel(header, node);
 			if (node->textures != NULL) {
 				node->textures->ambient = 0xFFFFFF;
 				node->textures->emissive = 0;
 			}
 			if (kind > 0 && kind <= 4) {
-				this->models[model].progress = new Progress;
+				this->models[model].model = new CModel;
 				if (kind == 3 || kind == 4) {
-					this->models[model].progress->flags &= ~0x20;
-					this->models[model].progress->flags |= 0x20;
+					this->models[model].model->flags &= ~0x20;
+					this->models[model].model->flags |= 0x20;
 				}
 				if (mode != 0) {
-					this->models[model].progress->Create(g_pMGameGLInterface, g_drawFactory, node);
+					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				} else {
-					this->models[model].progress->Create(g_pMGameGLInterface, g_drawFactory, node);
+					this->models[model].model->Create(g_pMGameGLInterface, g_drawFactory, node);
 				}
-				this->models[model].progress->partTextures = (UINT *)this->models[model].textures;
+				this->models[model].model->partTextures = (UINT *)this->models[model].textures;
 				if (kind == 2 || kind == 4) {
-					this->models[model].progress->drawMode = 2;
-					this->models[model].progress->stage1Key = 0x101;
+					this->models[model].model->drawMode = 2;
+					this->models[model].model->stage1Key = 0x101;
 				} else {
 					if (node->textures != NULL && node->textures->specular != 0 &&
 					    node->textures->specular != 0xFFFFFF && node->textures->specular != 0xFF0000) {
-						this->models[model].progress->drawMode = 2;
+						this->models[model].model->drawMode = 2;
 					} else {
-						this->models[model].progress->drawMode = 6;
+						this->models[model].model->drawMode = 6;
 					}
 					switch (mode) {
 					case 2:
-						this->models[model].progress->stage1Key = 0xFFFFFFFF;
+						this->models[model].model->stage1Key = 0xFFFFFFFF;
 						break;
 					case 0:
-						this->models[model].progress->drawMode = 2;
+						this->models[model].model->drawMode = 2;
 						this->models[model].lighting = TRUE;
-						this->models[model].progress->stage1Key = 0x101;
-						this->models[model].progress->flags &= ~1;
-						this->models[model].progress->flags |= 1;
+						this->models[model].model->stage1Key = 0x101;
+						this->models[model].model->flags &= ~1;
+						this->models[model].model->flags |= 1;
 						break;
 					case 1:
-						this->models[model].progress->stage1Key = 0x101;
+						this->models[model].model->stage1Key = 0x101;
 						break;
 					}
 				}
@@ -820,7 +820,7 @@ void StageBin::LoadModelSet(UINT modelSet, UINT * record) {
 
 // Address: 0x0006B6A0
 // Status: matching
-// Draws the extra models of the current set, then the static objects
+// Draws the backdrop of the current set, which stays round the camera, then the static objects
 // (type 0) of the visible regions.
 void StageBin::DrawStatic() {
 	BOOL fog = g_fogEnable;
@@ -841,8 +841,8 @@ void StageBin::DrawStatic() {
 	LoadMatrix(matrix);
 	UINT k;
 	for (k = 0; k < 5; k++) {
-		if (this->progresses[this->animGroup][k] != NULL) {
-			this->progresses[this->animGroup][k]->Draw((Motion *)this->textureAnims[this->animGroup][k], this->animFrames[this->animGroup][k]);
+		if (this->backdropModels[this->animGroup][k] != NULL) {
+			this->backdropModels[this->animGroup][k]->Draw((Motion *)this->backdropMotions[this->animGroup][k], this->backdropFrames[this->animGroup][k]);
 		}
 	}
 	PopMatrix();
@@ -868,12 +868,12 @@ void StageBin::DrawStatic() {
 				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
 				if (object->type == 0) {
 					PushMatrix();
-					if (this->models[object->model].progress != NULL) {
+					if (this->models[object->model].model != NULL) {
 						if (g_lighting != this->models[object->model].lighting) {
 							g_lighting = this->models[object->model].lighting;
 							g_pMGameGLInterface->setLighting(this->models[object->model].lighting);
 						}
-						this->models[object->model].progress->Draw(0, 0);
+						this->models[object->model].model->Draw(0, 0);
 					}
 					PopMatrix();
 				}
@@ -908,12 +908,12 @@ void StageBin::DrawTransparent() {
 				StageObject * object = &((StageObject *)((StageObjectGroup *)this->fileVisuals->groups.p)[i].objects.p)[k];
 				if (object->type == 3) {
 					PushMatrix();
-					if (this->models[object->model].progress != NULL) {
+					if (this->models[object->model].model != NULL) {
 						if (g_lighting != this->models[object->model].lighting) {
 							g_lighting = this->models[object->model].lighting;
 							g_pMGameGLInterface->setLighting(this->models[object->model].lighting);
 						}
-						this->models[object->model].progress->Draw(0, 0);
+						this->models[object->model].model->Draw(0, 0);
 					}
 					PopMatrix();
 				}
@@ -945,8 +945,8 @@ void StageBin::DrawOwnMatrix() {
 				if (object->type == 2) {
 					PushMatrix();
 					MultiMatrix(object->matrix);
-					if (this->models[object->model].progress != NULL) {
-						this->models[object->model].progress->Draw(0, 0);
+					if (this->models[object->model].model != NULL) {
+						this->models[object->model].model->Draw(0, 0);
 					}
 					PopMatrix();
 				}

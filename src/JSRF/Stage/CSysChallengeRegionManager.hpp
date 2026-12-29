@@ -77,7 +77,7 @@ struct CSysChallengeRegionManager {
 	void ClearRegionDone(ChallengeRegion * region, UINT controllerIndex);
 	UINT IsRegionFailed(ChallengeRegion * region, UINT controllerIndex);
 	void ClearRegionFailed(ChallengeRegion * region, UINT controllerIndex);
-	void calledDuringExec0Default();
+	void TestMembers();
 };
 extern CSysChallengeRegionManager g_ChallengeRegionManager;
 

@@ -1,7 +1,7 @@
 /* JSRF Decompilation: MUSASHI/CSoundBuffer.cpp
 MUSASHI, object 0x0016B720-0x0016BA9F: the first members of the sound object CSoundBuffer of the
 sound library (vtable 0x001E3B90, 30 slots), the wrapper of one IDirectSoundBuffer that the sound
-manager CSoundManager (SoundSystemFactory) keeps in its vector; see CSoundBuffer.hpp. The rest of the
+manager ISoundSystem (SoundSystemFactory) keeps in its vector; see CSoundBuffer.hpp. The rest of the
 class is the next object, SoundBufferPlayback.
 
 Evidence for the end edge. The vector of blocks' size() 0x0016BA70 lies behind 0x0016B9F0 and ahead
@@ -41,7 +41,7 @@ returns the stale argument slot, a non-negative pointer; the callers only test t
 // the entries flagged in the three words at +0x24C, +0x250 and +0x254 (bit 31 set: the low 31
 // bits are the argument of slot 10, 11 and 23). The result is the one of the last call made
 // (slot 23 only when the object has the flag).
-HRESULT __stdcall CSoundBuffer::ApplySettings() {
+HRESULT __stdcall CSoundBuffer::ApplyPendingSettings() {
 	HRESULT hr;
 	if (this->directSound != NULL) {
 		hr = S_OK;
@@ -204,8 +204,8 @@ HRESULT __stdcall CSoundBuffer::GetFormat(WAVEFORMATEX * * format) {
 
 // Address: 0x0016B990
 // Status: matching
-// Slot 24: the number of the current block, counted from 1.
-HRESULT __stdcall CSoundBuffer::GetCurrentBlock(UINT * out) {
+// Slot 24: the place in the queue that plays next, counted from 1.
+HRESULT __stdcall CSoundBuffer::GetNextBlockIndex(UINT * out) {
 	if (out != NULL) {
 		*out = this->queuePosition + 1;
 	}
@@ -214,20 +214,20 @@ HRESULT __stdcall CSoundBuffer::GetCurrentBlock(UINT * out) {
 
 // Address: 0x0016B9B0
 // Status: matching
-// Slot 26: forwards to slot 6 of the inner object.
+// Slot 26: forwards to slot 6 of the notifier.
 HRESULT __stdcall CSoundBuffer::SetNotifyDescription(const NotifyDescription * description) {
-	if (this->inner != NULL) {
-		return this->inner->SetDescription(description);
+	if (this->notifier != NULL) {
+		return this->notifier->SetDescription(description);
 	}
 	return CO_E_NOTINITIALIZED;
 }
 
 // Address: 0x0016B9D0
 // Status: matching
-// Slot 27: forwards to slot 7 of the inner object.
+// Slot 27: forwards to slot 7 of the notifier.
 HRESULT __stdcall CSoundBuffer::GetNotifyDescription(NotifyDescription * description) {
-	if (this->inner != NULL) {
-		return this->inner->GetDescription(description);
+	if (this->notifier != NULL) {
+		return this->notifier->GetDescription(description);
 	}
 	return CO_E_NOTINITIALIZED;
 }

@@ -7,7 +7,7 @@ them.
 #ifndef THROWNPICKUP_HPP
 #define THROWNPICKUP_HPP
 
-#include "../Player/CPlayer.hpp" // PickupList, MissionBinPickup, OffCnt
+#include "../Player/CPlayer.hpp" // CPickupList, MissionBinPickup, OffCnt
 #include "../Mission/CMissionGeometry.hpp" // vProd, vAddProd
 #include "../Player/PlayerHelpers.hpp" // vAdd, vSum, vDot
 #include "Shot.hpp" // CollisionQuery
@@ -20,10 +20,10 @@ eACTID spawnPickupList(CActBase * parent, OffCnt * pickupList);
 extern D3DVECTOR g_pickupRightDirection;
 extern D3DVECTOR g_pickupLeftDirection;
 
-// The pickup that flies off (0xD0 bytes): it makes a PickupList of one
+// The pickup that flies off (0xD0 bytes): it makes a CPickupList of one
 // pickup and moves it along a path that bounces on the stage.
 struct CThrownPickup : CActBase {
-	eACTID         pickupList;  // 0x44, the PickupList that holds its pickup
+	eACTID         pickupList;  // 0x44, the CPickupList that holds its pickup
 	D3DVECTOR      previous;    // 0x48
 	D3DVECTOR      position;    // 0x54
 	D3DVECTOR      velocity;    // 0x60

@@ -8,9 +8,9 @@ follows a list of points, derived from the abstract base CMissionComponent.
 #define CFIREKAIJIN_HPP
 
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CollisionQuery
-#include "CPathEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddManagerPoint
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, PoseTreeAtTime, AddMapObject
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
-#include "../Effect/CTrailEffect.hpp" // CTrailEffect
+#include "CFlameJet.hpp" // CFlameJet
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CPointRegistry.hpp" // DistanceXZ
 #include "../../MUSASHI/MMatrix.hpp"
@@ -18,15 +18,15 @@ follows a list of points, derived from the abstract base CMissionComponent.
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
-// The action CTrailEffect that MakeTrailAction makes is declared in CTrailEffect.hpp
-int __cdecl MakeTrailAction(D3DVECTOR * a, D3DVECTOR * b);
+// The action CFlameJet that MakeFlameJet makes is declared in CFlameJet.hpp
+int __cdecl MakeFlameJet(D3DVECTOR * position, D3DVECTOR * velocity);
 
 // A point of the list that the machine follows (0x18 bytes)
 struct RoutePoint {
 	D3DVECTOR   position; // 0x00
 	float       length;   // 0x0C, the distance to the next point
-	UINT        frames;   // 0x10, how long the stop at the point lasts
-	D3DVECTOR * route;    // 0x14, the places of the stop
+	UINT        targetCount;   // 0x10, how many places the flame is aimed at from the stop
+	D3DVECTOR * targets;    // 0x14, the places of the stop
 };
 
 // What the machine reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_FIREKAIJIN, 0, 0) returns
@@ -53,16 +53,16 @@ struct CFireKaijin : CMissionComponent {
 	UINT                nearest;     // 0x44
 	int                 current;     // 0x48
 	int                 step;        // 0x4C
-	UINT                frame;       // 0x50
-	int                 turn;
+	UINT                targetIndex;       // 0x50
+	int                 aimPitch;
 	D3DVECTOR           direction;   // 0x58
 	int                 angle;       // 0x64
 	D3DVECTOR           groundNormal;    // 0x68, the normal of the ground
-	D3DVECTOR4          vertex;      // 0x74
+	D3DVECTOR4          viewSphere;      // 0x74
 	int                 pickupSpawned;    // 0x84
-	int                 fade;        // 0x88, how visible the model is (GetVisibility)
-	UINT                frames;      // 0x8C
-	float               fadeAlpha;    // 0x90
+	int                 visibility;  // 0x88, how visible the model is (GetVisibility)
+	UINT                blinkCount;      // 0x8C
+	float               blink;        // 0x90
 	float               fadeLevel;    // 0x94
 	int                 flameAction;    // 0x98, -1 for none
 	int                 effectHandle;    // 0x9C
@@ -98,7 +98,7 @@ struct CFireKaijin : CMissionComponent {
 	float               tagFraction;         // 0x1BC
 	float               tagOffset;         // 0x1C0
 	int                 point;       // 0x1C4
-	int                 pointHeld;   // 0x1C8
+	int                 releasePoint; // 0x1C8
 	int                 handle;      // 0x1CC, the sound that RunCallback started, -1 for none
 
 	CFireKaijin(CMissionObject * owner);          // 0x000D8A40
@@ -114,12 +114,12 @@ struct CFireKaijin : CMissionComponent {
 	void AimFlame();
 	void SprayFlame();
 	void LowerFlame();
-	void RecoverB();
-	void RecoverA();
-	void KnockedDownA();
-	void WaitKnockedDownA();
-	void KnockedDownB();
-	void WaitKnockedDownB();
+	void GetUpLeft();
+	void GetUpRight();
+	void FlyRight();
+	void LandRight();
+	void FlyLeft();
+	void LandLeft();
 	void FadeOut();
 
 	// Not virtual
@@ -128,8 +128,8 @@ struct CFireKaijin : CMissionComponent {
 	BOOL WalkToPoint();
 	void QueueQueries();
 	void DropToGround();
-	void LocateMeshPoint(D3DVECTOR * out1, D3DVECTOR * out2);
-	void PushOutOfContact();
+	void LocateNozzle(D3DVECTOR * out1, D3DVECTOR * out2);
+	void ReactToBodyHit();
 	void UpdateAnimation();
 	void UpdateWalk();
 
@@ -140,13 +140,13 @@ struct CFireKaijin : CMissionComponent {
 	void PlayRaise();
 	void PlaySpray();
 	void PlayLower();
-	void PlayRecoverB();
-	void PlayRecoverA();
-	void PlayKnockedDownA();
-	void PlayLyingA();
-	void PlayKnockedDownB();
-	void PlayLyingB();
-	void PlayCounterpart();
+	void PlayGetUpLeft();
+	void PlayGetUpRight();
+	void PlayFlyRight();
+	void PlayLandRight();
+	void PlayFlyLeft();
+	void PlayLandLeft();
+	void PlayTagged();
 	void HoldLastFrame();
 };
 

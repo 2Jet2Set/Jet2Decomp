@@ -1,7 +1,7 @@
 /* JSRF Decompilation: MUSASHI/CInputDevice.hpp
 A device of the input wrapper (vtable 0x001E1968, 29 slots, CInputDevice): a DirectInput8 shaped COM object around a
 lower device (IDirectInputDevice8), with the instance, capabilities and data format of the device, its last state,
-the tracker it makes for itself and the lists of the objects it hands out. The manager (CInputManager) makes
+the tracker it makes for itself and the lists of the objects it hands out. The manager (CMGameInput8) makes
 one per device it finds. */
 
 #ifndef CINPUTDEVICE_HPP
@@ -43,8 +43,8 @@ struct CInputDevice : IInputDevice {
 	virtual HRESULT __stdcall GetObjectValue(int object, DWORD * value, DWORD * range);                // 0x00162900
 	virtual HRESULT __stdcall GetDeviceCaps(DWORD * devType, DIDeviceCaps * caps);                   // 0x00162960
 	virtual HRESULT __stdcall GetDataFormat(DIDataFormat * format);                               // 0x00162990
-	virtual HRESULT __stdcall SetRepeatThreshold(DWORD threshold);                                           // 0x001629C0
-	virtual HRESULT __stdcall GetRepeatThreshold(DWORD * threshold);                                           // 0x001629E0
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);                                     // 0x001629C0
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);                                     // 0x001629E0
 	virtual HRESULT __stdcall GetGranularity(DWORD * out);                                             // 0x00161F80
 	// slot 28: the scalar deleting destructor, written out
 	virtual CInputDevice * Destroy(BYTE flags);                                                 // 0x00163410
@@ -66,7 +66,7 @@ struct CInputDevice : IInputDevice {
 	CInputDevice(IUnknown * owner);                                                                  // 0x001636D0
 	~CInputDevice();                                                                                 // 0x00163240
 
-	HRESULT __stdcall GetBufferSize(DWORD devType, DWORD * out);                                      // 0x00161C90
+	HRESULT __stdcall GetCooperativeFlags(DWORD devType, DWORD * out);                                // 0x00161C90
 	HRESULT __stdcall GetAxisOffset(DIDeviceCaps * caps, UINT index, DWORD * out);                   // 0x00161CD0
 	HRESULT __stdcall CreateRampForce(DWORD duration, DWORD directionX, DWORD start, DWORD end, IUnknown * * out);   // 0x00162010
 	HRESULT __stdcall CreateConstantForce(DWORD duration, DWORD directionX, DWORD force, IUnknown * * out);   // 0x001620F0

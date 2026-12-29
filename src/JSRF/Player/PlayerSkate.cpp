@@ -18,46 +18,46 @@ void CPlayer::UpdateSkateMove() {
 	Bump();
 	int kind = FindPriorityContact(&first, &second);
 	angle = 0;
-	int turn = MoveStep(&angle, NULL);
+	int result = MoveStep(&angle, NULL);
 	if ((UINT)CountHolders() >= 3) {
 		EnterDrop();
 		return;
 	}
-	if (g_skateContactHandlers[kind] != NULL && (this->*g_skateContactHandlers[kind])(first, second)) {
+	if (g_skateContactMethods[kind] != NULL && (this->*g_skateContactMethods[kind])(first, second)) {
 		return;
 	}
-	if (g_skateMoveResultHandlers[turn] != NULL) {
-		(this->*g_skateMoveResultHandlers[turn])(angle);
+	if (g_skateMoveResultMethods[result] != NULL) {
+		(this->*g_skateMoveResultMethods[result])(angle);
 	}
 }
 
-// The skate state update before the speed is changed: the angle step, the falls that kill, the
-// jump button, the item and the spray, and the countdown of the dash.
 // Address: 0x000A0860
 // Status: matching
-void CPlayer::PreSkate(int angle) {
-	(this->*g_preSkateByDirection[angle])();
+void CPlayer::DispatchSkateInAir(int angle) {
+	(this->*g_skateInAirByDirection[angle])();
 }
 
 // Address: 0x000A0870
 // Status: matching
-void CPlayer::SkateMoveResult1(int angle) {
-	(this->*g_skateMoveResult1ByDirection[angle])();
+void CPlayer::DispatchSkateOnGround(int angle) {
+	(this->*g_skateOnGroundByDirection[angle])();
 	SaveStart();
 }
 
 // Address: 0x000A0890
 // Status: matching
-void CPlayer::SkateMoveResult2(int angle) {
-	(this->*g_skateMoveResult2ByDirection[angle])();
+void CPlayer::DispatchSkateOnRail(int angle) {
+	(this->*g_skateOnRailByDirection[angle])();
 }
 
 // Address: 0x000A08A0
 // Status: matching
-void CPlayer::SkateMoveResult3(int angle) {
-	(this->*g_skateMoveResult3ByDirection[angle])();
+void CPlayer::DispatchSkateOnWall(int angle) {
+	(this->*g_skateOnWallByDirection[angle])();
 }
 
+// The skate state update before the speed is changed: the angle step, the falls that kill, the
+// jump button, the item and the spray, and the countdown of the dash.
 // Address: 0x000A08B0
 // Status: matching
 int CPlayer::UpdateSkateState(int afterContact) {
@@ -126,16 +126,16 @@ int CPlayer::UpdateSkateState(int afterContact) {
 	return 0;
 }
 
-// Accelerates or brakes speedForwards towards the speed the stick asks for (the table of the
-// movement block selected by invincible), scaled by the slope (slopeAngle), and keeps it
-// within the limit; animationSpeed is the animation speed that follows.
 // Address: 0x000A0B20
 // Status: matching
-int CPlayer::Accelerate() {
+int CPlayer::SkateOffEdge() {
 	Jump(5);
 	return 1;
 }
 
+// Accelerates or brakes speedForwards towards the speed the stick asks for (the table of the
+// movement block selected by invincible), scaled by the slope (slopeAngle), and keeps it
+// within the limit; animationSpeed is the animation speed that follows.
 // Address: 0x000A0B30
 // Status: matching
 // The speed is read into a local for animationSpeed: VC7 then recomputes target -
@@ -259,15 +259,6 @@ void CPlayer::StartBraking() {
 	PlaySlideSound();
 }
 
-// The skate state step: turns the player towards the lock-on target, the graffiti camera or
-// the stick, brakes, starts the boost slide (sliding) and picks the animation (requestedAnimation).
-// Layout notes (docs/compiler.md, tail merging): the branches are written in the
-// original's block order (the else-if chain of the stick path and of the standing path,
-// `!= 0` cases first); `idleTimer = 0` is written once after the boost and stick chains,
-// and VC7 copies that one-store join block into every branch (the original's separate
-// `idleTimer = 0; jmp` copies). The steer tail is written in both paths and VC7
-// cross-jumps the stick path into the boost path's call. The spin test sets a
-// flag in each arm, which VC7 threads into one `je` per test past the spin.
 // Address: 0x000A0EF0
 // Status: matching
 int CPlayer::SkateStep() {
@@ -280,6 +271,15 @@ int CPlayer::SkateStepAfterContact() {
 	return UpdateSkateState(1);
 }
 
+// The skate state step: turns the player towards the lock-on target, the graffiti camera or
+// the stick, brakes, starts the boost slide (sliding) and picks the animation (requestedAnimation).
+// Layout notes (docs/compiler.md, tail merging): the branches are written in the
+// original's block order (the else-if chain of the stick path and of the standing path,
+// `!= 0` cases first); `idleTimer = 0` is written once after the boost and stick chains,
+// and VC7 copies that one-store join block into every branch (the original's separate
+// `idleTimer = 0; jmp` copies). The steer tail is written in both paths and VC7
+// cross-jumps the stick path into the boost path's call. The spin test sets a
+// flag in each arm, which VC7 threads into one `je` per test past the spin.
 // Address: 0x000A0F10
 // Status: matching
 void CPlayer::UpdateSkate() {
@@ -289,10 +289,10 @@ void CPlayer::UpdateSkate() {
 	int target;
 	int difference;
 	RegisteredPoint * point;
-	if (this->introRequested != 0 && this->introStarted == 0) {
+	if (this->victoryAnimationRequested != 0 && this->victoryAnimationStarted == 0) {
 		this->requestedAnimation = 0xB8;
 		this->animationLocked = 1;
-		this->introStarted = 1;
+		this->victoryAnimationStarted = 1;
 	}
 	if (this->ramTimer > 0) {
 		if (this->ramTimer > 0x12) {
@@ -598,30 +598,30 @@ void CPlayer::UpdateSkate() {
 // The turn dispatchers and what each does for the eight directions.
 
 // Address: 0x00215230
-PlayerAngleMethod g_skateMoveResultHandlers[4] = {
-	&CPlayer::PreSkate, &CPlayer::SkateMoveResult1, &CPlayer::SkateMoveResult2, &CPlayer::SkateMoveResult3,
+PlayerAngleMethod g_skateMoveResultMethods[4] = {
+	&CPlayer::DispatchSkateInAir, &CPlayer::DispatchSkateOnGround, &CPlayer::DispatchSkateOnRail, &CPlayer::DispatchSkateOnWall,
 };
 
 // Address: 0x00215240
-PlayerMethod g_preSkateByDirection[8] = {
-	(PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate,
-	(PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate, (PlayerMethod)&CPlayer::Accelerate,
+PlayerMethod g_skateInAirByDirection[8] = {
+	(PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge,
+	(PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge, (PlayerMethod)&CPlayer::SkateOffEdge,
 };
 
 // Address: 0x00215260
-PlayerMethod g_skateMoveResult1ByDirection[8] = {
+PlayerMethod g_skateOnGroundByDirection[8] = {
 	(PlayerMethod)&CPlayer::SkateStep, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact,
 	(PlayerMethod)&CPlayer::SkateStep, (PlayerMethod)&CPlayer::SkateStep, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact,
 };
 
 // Address: 0x00215280
-PlayerMethod g_skateMoveResult2ByDirection[8] = {
+PlayerMethod g_skateOnRailByDirection[8] = {
 	(PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind,
 	(PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind,
 };
 
 // Address: 0x002152A0
-PlayerMethod g_skateMoveResult3ByDirection[8] = {
+PlayerMethod g_skateOnWallByDirection[8] = {
 	(PlayerMethod)&CPlayer::SkateStep, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact,
 	(PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact, (PlayerMethod)&CPlayer::SkateStepAfterContact,
 };

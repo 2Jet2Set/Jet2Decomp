@@ -15,20 +15,18 @@ struct CStageRegions {
 
 	virtual ~CStageRegions();
 
-	void setFirstMember(struct StageVisuals * visuals);
+	void SetVisuals(struct StageVisuals * visuals);
 	void UpdateVisibleRegions(D3DVECTOR * position);
 	D3DCOLOR PackColour(float * colour);
 	D3DCOLOR PackRgb(float * colour);
 
-	// Called by PickupList (CPlayer): FindRegion with a position and
-	// -1 returns a handle that IsRegionMarked later tests. IsRegionMarked is a
-	// free function; the call sites pass g_stageRegions in ecx.
+	// The region of a position, trying hint first (-1 for none), and whether it is visible from
+// the region of the camera
 	int FindRegion(D3DVECTOR * position, int hint);
-	int IsRegionMarked(int region);
+	int IsVisible(int region);
 
-	// Called by LightStack and CLensFlare (CLensFlare); a free function,
-	// called with g_stageRegions in ecx
-	float GetRegionValue(D3DVECTOR * position, int hint);
+	// The light value and the light settings at a position
+	float GetLightValue(D3DVECTOR * position, int hint);
 	void  GetLightSettings(D3DVECTOR * position, LightSettings * out);
 };
 extern CStageRegions g_stageRegions;

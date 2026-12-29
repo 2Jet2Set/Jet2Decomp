@@ -6,7 +6,7 @@ also defined in other objects (0x120420, 0x122240, 0x12CC40, 0x132550, 0x134490 
 those are declared here as far as these objects call them.
 
 This is the shared declaration of CGraffitiMenu for the objects 0x00122240 (GraffitiTagEdit,
-which also holds the graffiti editor CGraffitiEditor, declared here too) and 0x00126AC0.
+which also holds the page CGraffitiPicker, declared here too) and 0x00126AC0.
 FileManager.hpp and GraffitiMenuPictures.hpp have partial views of it; this header includes none of them. The members are spelled out by offset
 (0x4180 bytes in all, the size ActSequence allocates).
 */
@@ -18,9 +18,9 @@ FileManager.hpp and GraffitiMenuPictures.hpp have partial views of it; this head
 #include "../Event/Action.hpp"
 #include "../Files/SaveData.hpp"
 #include "../Event/ActSequence.hpp"
-#include "../Mission/RacePathManager.hpp"   // Progress (CLensFlare.hpp), g_texIndexPerStage, rint, IsFadeOver
+#include "../Mission/RacePathManager.hpp"   // CModel (CLensFlare.hpp), g_texIndexPerStage, rint, IsFadeOver
 #include "../Core/CBatchBuffer.hpp"   // g_textureOps
-#include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox::PlaySound, drawTextEx
+#include "../Menu/CharacterGridMenu.hpp"   // CTrtSoundXbox::PlaySound, drawTextNow
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
@@ -31,11 +31,11 @@ extern char ** graffitiMenuStrings[6];
 
 // The other pages of the menu, made by Exec0Default (constructors only)
 #include "CGraffitiTagBoard.hpp"
-#include "CGraffitiTagSelect.hpp"
+#include "CGraffitiCreator.hpp"
 #include "CGraffitiCamera.hpp"
 
 #include "CGraffitiMenu.hpp"
 
-#include "CGraffitiEditor.hpp"
+#include "CGraffitiPicker.hpp"
 
 #endif

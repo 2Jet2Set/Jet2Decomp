@@ -8,11 +8,11 @@ walks a list of points and aims at the player, derived from CPointWalker.
 #define CHELI_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, max, vDist
-#include "CPathEnemy.hpp" // EnemyModel, NewAnimation
+#include "CSquadEnemy.hpp" // EnemyModel, NewAnimation
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "../Stage/CFadingModel.hpp" // SpawnFadingModel
-#include "../Stage/TouchTrigger.hpp" // MakeExplosion
+#include "../Stage/Explosion.hpp" // MakeExplosion
 #include "../Event/EventPlayerTypes.hpp" // NewAnimation
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -30,8 +30,8 @@ struct HeliFile {
 // The animations: one that is played at rest and a table of pairs
 struct HeliAnimations {
 	Motion * rest;          // 0x00
-	Motion * fireAnim;       // 0x04, the throw
-	Motion * gunPitchAnim;  // 0x08, the head
+	Motion * fireAnim;       // 0x04, the shot
+	Motion * gunPitchAnim;  // 0x08, the gun
 	BYTE    pad_0x0C[0x8];
 	Motion * entries[1];    // 0x14, two for each point
 };
@@ -41,10 +41,10 @@ struct HeliRecord {
 	int   rearmFrames;  // 0x00, frames to wait after the attacks
 	int   unused_0x04;
 	float playerRange;   // 0x08, how near the player has to be
-	int   shotCount;    // 0x0C, throws in an attack
-	int   shotInterval;    // 0x10, frames between the throws
+	int   shotCount;    // 0x0C, shots in an attack
+	int   shotInterval;    // 0x10, frames between the shots
 	int   unused_0x14;
-	int   firstShotFrames;    // 0x18, frames before the first throw
+	int   firstShotFrames;    // 0x18, frames before the first shot
 	int   unused_0x1C;
 	int   unused_0x20;
 };
@@ -55,14 +55,14 @@ typedef void (CHeli::*HeliState)();
 struct CHeli : CPointWalker {
 	int                      pointIndex;      // 0x78, the point that the object is on, rounded
 	BYTE                     pad_0x7C[0xC];
-	int                      fade;          // 0x88, how visible the model is (GetVisibility)
+	int                      visibility;    // 0x88, how visible the model is (GetVisibility)
 	HeliRecord *     record;        // 0x8C
-	int                      shotsLeft;       // 0x90, a countdown of throws
-	int                      gunTilt;              // 0x94, the angles of the head
+	int                      shotsLeft;       // 0x90, a countdown of shots
+	int                      gunTilt;              // 0x94, the angles of the gun
 	int                      gunPitch;             // 0x98
 	int                      gunRoll;             // 0x9C
-	int                      mode;          // 0xA0, indexes the table from entry 8
-	D3DVECTOR4               vertex;        // 0xA4, the model's place in view space
+	int                      mode;          // 0xA0, indexes the table from entry 9
+	D3DVECTOR4               viewSphere;        // 0xA4, the model's place in view space
 	int                      modeFrames;      // 0xB4, a countdown
 	EnemyModel * *    models;        // 0xB8
 	HeliAnimations *      animations;     // 0xBC
@@ -70,7 +70,7 @@ struct CHeli : CPointWalker {
 	Motion *                  pointAnimation;      // 0xC4, the animation that plays
 	float                    animationFrame;      // 0xC8, its frame
 	float                    restFrame;            // 0xCC, frame of the rest animation
-	float                    fireFrame;             // 0xD0, frame of the throw
+	float                    fireFrame;             // 0xD0, frame of the shot
 	BYTE                     pad_0xD4[0xC];
 	float                    sinceShot;             // 0xE0
 	ColliderSphere *         collider;      // 0xE4

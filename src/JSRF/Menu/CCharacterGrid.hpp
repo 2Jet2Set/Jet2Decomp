@@ -10,11 +10,11 @@ them, and five quad objects that draw the frame, the cursor lines and the labels
 
 // One of the 24 cells of the menu, 0x28 bytes at menu + 0xE8
 struct MenuCell {
-	UINT id;               // 0x00, also the position in the grid (11 per row)
+	UINT id;               // 0x00, also the place in the sheet of character pictures (11 per row)
 	int  charId;           // 0x04, ePLAYERCHARID handed to IsCharacterUnlocked
 	BOOL unlocked;         // 0x08
 	int  selectedBy;       // 0x0C, player holding the cursor here, or -1
-	int  neighbour[4];     // 0x10, cell reached by moving the cursor in each direction
+	int  neighbour[4];     // 0x10, cell to the right, to the left, above and below
 	DWORD picked;          // 0x20, a player has picked this cell
 	DWORD sound;           // 0x24, sound index played in SE_GRG when it is picked
 };
@@ -72,10 +72,10 @@ struct CCharacterGrid : CDrawBase {
 	void SetPlayerPick(int player, int cell, DWORD picked);
 	void SetState(DWORD state);   // the body is CRoboyMenuFull's, folded with it
 	int MoveCursor(int player, int cell, int direction);
-	int MoveCursorDir0(int player, int cell, UINT flags);
-	int MoveCursorDir1(int player, int cell, UINT flags);
-	int MoveCursorDir2(int player, int cell, UINT flags);
-	int MoveCursorDir3(int player, int cell, UINT flags);
+	int MoveCursorRight(int player, int cell, UINT flags);
+	int MoveCursorLeft(int player, int cell, UINT flags);
+	int MoveCursorUp(int player, int cell, UINT flags);
+	int MoveCursorDown(int player, int cell, UINT flags);
 	DWORD GetCellId(int cell);
 	DWORD GetCellSound(int cell);
 	BOOL IsCellUnavailable(int cell);
@@ -95,13 +95,13 @@ struct CCharacterGrid : CDrawBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 	BOOL ArePadsConnected();
-	int SearchCellDir3(int player, int cell, UINT flags);
+	int SearchCellDown(int player, int cell, UINT flags);
 	int SearchNextColumn(int player, int group, BOOL forward);
-	int SearchCellDir0(int player, int cell, UINT flags);
-	int SearchCellDir1(int player, int cell, UINT flags);
+	int SearchCellRight(int player, int cell, UINT flags);
+	int SearchCellLeft(int player, int cell, UINT flags);
 	int SearchNextRow(int player, int group, BOOL forward);
 	int ClaimStartCell(int player, int index);
-	int SearchCellDir2(int player, int cell, UINT flags);
+	int SearchCellUp(int player, int cell, UINT flags);
 	void InitMenu();
 };
 

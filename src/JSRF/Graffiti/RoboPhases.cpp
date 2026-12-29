@@ -25,15 +25,15 @@ void CRobo::RunPhase() {
 	if (this->phase != 6) {
 		if (this->blendMotion != 0) {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->motion, this->motionFrame, this->blendMotion, this->blendFrame, this->blendWeight);
-			PoseTree(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animations[6], this->idleFrame);
+			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animations[6], this->idleFrame);
 		} else {
-			PoseTree(this->models[0]->meshes, this->pose, 0, this->motion, this->motionFrame, this->animations[6], this->idleFrame);
+			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->motion, this->motionFrame, this->animations[6], this->idleFrame);
 		}
 		if (this->overlayMotion != 0) {
-			PoseTree(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->overlayMotion, this->overlayFrame);
+			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->overlayMotion, this->overlayFrame);
 		}
-		addModOrClamp(this->animations[6], &this->idleFrame, 0.5f, FALSE);
-		addModOrClamp(this->animations[0x13], &this->glowFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations[6], &this->idleFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->animations[0x13], &this->glowFrame, 0.5f, FALSE);
 	}
 }
 
@@ -46,7 +46,7 @@ void CRobo::PlayWalk() {
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
 	} else {
-		addModOrClamp(this->motion, &this->motionFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, FALSE);
 	}
 }
 
@@ -58,7 +58,7 @@ void CRobo::KeepWalking() {
 		this->motion = this->animations[0x12];
 		this->phaseStep = 1;
 	} else {
-		addModOrClamp(this->motion, &this->motionFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, FALSE);
 	}
 }
 
@@ -89,7 +89,7 @@ void CRobo::PlayAttack() {
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
 	} else {
-		addModOrClamp(this->motion, &this->motionFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, FALSE);
 	}
 }
 
@@ -115,12 +115,12 @@ void CRobo::BlendToWalk() {
 // Address: 0x000ED360
 // Status: matching
 // Phase 5: plays the animation 1 once, then the phase 3.
-void CRobo::PlayStomp() {
+void CRobo::PlayRingDrop() {
 	if (this->phaseStep == 0) {
 		this->motion = this->animations[1];
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
-	} else if (addModOrClamp(this->motion, &this->motionFrame, 0.5f, TRUE)) {
+	} else if (AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, TRUE)) {
 		this->phase = 3;
 	}
 }
@@ -143,6 +143,6 @@ void CRobo::PoseWreck() {
 // Address: 0x00258560
 RoboState g_roboPhases[7] = {
 	&CRobo::PlayWalk, &CRobo::KeepWalking, &CRobo::BlendToAttack,
-	&CRobo::PlayAttack, &CRobo::BlendToWalk, &CRobo::PlayStomp,
+	&CRobo::PlayAttack, &CRobo::BlendToWalk, &CRobo::PlayRingDrop,
 	&CRobo::PoseWreck
 };

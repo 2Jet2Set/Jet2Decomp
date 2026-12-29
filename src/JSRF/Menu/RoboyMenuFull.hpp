@@ -57,7 +57,7 @@ extern RoboyMenuItem g_roboyMenuRootItems[6];
 // Children of the menu, created and deleted by SetPageChild (constructors
 // thiscall, ret 0xC; flag 0x100)
 #include "CMainPage.hpp"
-#include "CStageListPage.hpp"
+#include "CTestRunPage.hpp"
 #include "SystemPage.hpp"
 #include "CTutorialPage.hpp"
 #include "../Hud/CStageScores.hpp"

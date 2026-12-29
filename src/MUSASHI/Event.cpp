@@ -10,7 +10,7 @@ MUSASHI, 0x001797E0-0x00179A1B: the event object, vtable 0x001E410C, see Event.h
 // Address: 0x001797E0
 // Status: matching
 // Creates the event (once): an object that has one already answers CO_E_ALREADYINITIALIZED.
-HRESULT __stdcall CEvent::attachNewEvent(BOOL manualReset, BOOL initialState) {
+HRESULT __stdcall CMEvent::attachNewEvent(BOOL manualReset, BOOL initialState) {
 	if (this->event != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
@@ -25,7 +25,7 @@ HRESULT __stdcall CEvent::attachNewEvent(BOOL manualReset, BOOL initialState) {
 // Status: matching
 // Waits for the event: S_OK when it is signalled, S_FALSE for a timeout or an abandoned wait.
 // A wait that fails sets the event again (as the original does).
-HRESULT __stdcall CEvent::WaitForEvent(DWORD milliseconds) {
+HRESULT __stdcall CMEvent::WaitForEvent(DWORD milliseconds) {
 	int result;
 	if (this->event != NULL) {
 		result = WaitForSingleObject(this->event, milliseconds);
@@ -50,7 +50,7 @@ HRESULT __stdcall CEvent::WaitForEvent(DWORD milliseconds) {
 
 // Address: 0x001798C0
 // Status: matching
-HRESULT __stdcall CEvent::SignalEvent() {
+HRESULT __stdcall CMEvent::SignalEvent() {
 	if (this->event != NULL) {
 		SetEvent(this->event);
 		return S_OK;
@@ -60,7 +60,7 @@ HRESULT __stdcall CEvent::SignalEvent() {
 
 // Address: 0x001798E0
 // Status: matching
-HRESULT __stdcall CEvent::ClearSignal() {
+HRESULT __stdcall CMEvent::ClearSignal() {
 	if (this->event != NULL) {
 		ResetEvent(this->event);
 		return S_OK;
@@ -72,9 +72,9 @@ HRESULT __stdcall CEvent::ClearSignal() {
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E40EC give the object; everything else goes
 // to the outer object. One result variable with a single return, as in SoundSystemFactory.cpp.
-HRESULT __stdcall CEvent::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CMEvent::QueryInterface(const IID * riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CEvent)) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMEvent)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
@@ -89,7 +89,7 @@ HRESULT __stdcall CEvent::QueryInterface(const IID * riid, void * * ppvObject) {
 
 // Address: 0x00179990
 // Status: matching
-CEvent::CEvent(IUnknown * outer) : outer(outer), refCnt(1), event(NULL) {
+CMEvent::CMEvent(IUnknown * outer) : outer(outer), refCnt(1), event(NULL) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
 	}
@@ -101,7 +101,7 @@ CEvent::CEvent(IUnknown * outer) : outer(outer), refCnt(1), event(NULL) {
 // The scalar deleting destructor, with this destructor expanded in it; the destructor's own copy,
 // which nothing calls, is left out by the linker. It closes the event, lets go of the outer object
 // and counts the object off.
-CEvent::~CEvent() {
+CMEvent::~CMEvent() {
 	if (event != NULL) {
 		CloseHandle(event);
 	}
@@ -116,10 +116,10 @@ CEvent::~CEvent() {
 extern const IID IID_CEventGroup = { 0xf8743dc2, 0x627c, 0x11d2, { 0xbd, 0x4e, 0x0, 0x0, 0xc0, 0x2d, 0xb0, 0xf3 } };
 
 // Address: 0x001E40EC
-extern const IID IID_CEvent = { 0xf8743dc1, 0x627c, 0x11d2, { 0xbd, 0x4e, 0x0, 0x0, 0xc0, 0x2d, 0xb0, 0xf3 } };
+extern const IID IID_CMEvent = { 0xf8743dc1, 0x627c, 0x11d2, { 0xbd, 0x4e, 0x0, 0x0, 0xc0, 0x2d, 0xb0, 0xf3 } };
 
 // Address: 0x001E40FC
-extern const IID CLSID_EventFactory = { 0xf8743dc0, 0x627c, 0x11d2, { 0xbd, 0x4e, 0x0, 0x0, 0xc0, 0x2d, 0xb0, 0xf3 } };
+extern const IID CLSID_MEvent = { 0xf8743dc0, 0x627c, 0x11d2, { 0xbd, 0x4e, 0x0, 0x0, 0xc0, 0x2d, 0xb0, 0xf3 } };
 
 // Address: 0x002651C8
 LONG g_eventObjectCount = 0;

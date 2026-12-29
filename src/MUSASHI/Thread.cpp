@@ -9,14 +9,14 @@ with the Dinkumware helpers of its vector.
 #include "Event.hpp"
 #include "CEventGroup.hpp"
 
-extern "C" HRESULT __stdcall MakeEvent(DWORD a, DWORD b, CEvent * * out, IUnknown * outer);
+extern "C" HRESULT __stdcall MakeEvent(DWORD manualReset, DWORD initialState, CMEvent * * out, IUnknown * outer);
 
 // Slot 8: reads the wait-for-all flag; folded into the second thread object's copy 0x0017B6D0.
-HRESULT __stdcall CThread::GetWaitAll(ThreadMessage * message) {
+HRESULT __stdcall CMThread::GetWaitAll(ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (message != NULL && message->size == 0xC) {
-			if (message->flags & 1) {
-				message->value = this->waitAll;
+		if (parameters != NULL && parameters->size == 0xC) {
+			if (parameters->flags & 1) {
+				parameters->value = this->waitAll;
 			}
 			return S_OK;
 		}
@@ -30,7 +30,7 @@ HRESULT __stdcall CThread::GetWaitAll(ThreadMessage * message) {
 // Slot 9: waits for the thread or for the event of +0x3C (its handle comes from the event
 // object's slot 4). When the thread ends first the handle is closed and the call fails; when
 // the event is signalled it succeeds; a timeout gives S_FALSE and a failed wait E_FAIL.
-HRESULT __stdcall CThread::Wait(DWORD milliseconds) {
+HRESULT __stdcall CMThread::Wait(DWORD milliseconds) {
 	if (this->thread != NULL) {
 		HANDLE event;
 		this->doneEvent->GetEvent(&event);
@@ -54,7 +54,7 @@ HRESULT __stdcall CThread::Wait(DWORD milliseconds) {
 // Address: 0x0017AA50
 // Status: matching
 // Slot 10: resets the event of +0x3C and resumes the thread.
-HRESULT __stdcall CThread::Resume() {
+HRESULT __stdcall CMThread::Resume() {
 	if (this->thread != NULL) {
 		this->doneEvent->ClearSignal();
 		ResumeThread(this->thread);
@@ -66,7 +66,7 @@ HRESULT __stdcall CThread::Resume() {
 // Address: 0x0017AA80
 // Status: matching
 // Slot 11: suspends the thread.
-HRESULT __stdcall CThread::Suspend() {
+HRESULT __stdcall CMThread::Suspend() {
 	if (this->thread != NULL) {
 		SuspendThread(this->thread);
 		return S_OK;
@@ -77,8 +77,8 @@ HRESULT __stdcall CThread::Suspend() {
 // Address: 0x0017AAA0
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E41B8; nothing else.
-HRESULT __stdcall CThread::QueryInterface(const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CThread)) {
+HRESULT __stdcall CMThread::QueryInterface(const IID * riid, void * * out) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMThread)) {
 		*out = this;
 		this->AddRef();
 		return S_OK;
@@ -89,12 +89,12 @@ HRESULT __stdcall CThread::QueryInterface(const IID * riid, void * * out) {
 
 // Slot 5: hands out the event of the user with the index (reference added); an empty place gives
 // S_FALSE. Folded into the second thread object's copy 0x0017B840.
-HRESULT __stdcall CThread::GetEvent(DWORD index, void * * out) {
+HRESULT __stdcall CMThread::GetEvent(DWORD index, void * * out) {
 	if (this->thread != NULL) {
 		index += 2;
 		if (out != NULL) {
 			if (index < this->events.size()) {
-				CEvent * event = this->events[index];
+				CMEvent * event = this->events[index];
 				if (event != NULL) {
 					event->AddRef();
 					*out = event;
@@ -115,21 +115,21 @@ HRESULT __stdcall CThread::GetEvent(DWORD index, void * * out) {
 
 // Address: 0x0017AB10
 // Status: matching
-// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@PAUCEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@1@V21@00@Z
+// Symbol: ?copy_backward@std@@YA?AV?$_Ptrit@PAUCMEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@1@V21@00@Z
 
 // Address: 0x0017AB40
 // Status: matching
-// Symbol: ?_Uninit_copy@std@@YAPAPAUCEvent@@V?$_Ptrit@PAUCEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@1@0PAPAU2@AAV?$allocator@PAUCEvent@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_copy@std@@YAPAPAUCMEvent@@V?$_Ptrit@PAUCMEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@1@0PAPAU2@AAV?$allocator@PAUCMEvent@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0017AB70
 // Status: matching
-// Slot 7: a message of 0x0C bytes; with bit 0 the value is stored and the event object of the
+// Slot 7: parameters of 0x0C bytes; with bit 0 the value is stored and the event object of the
 // vector's second element is set.
-HRESULT __stdcall CThread::SetWaitAll(const ThreadMessage * message) {
+HRESULT __stdcall CMThread::SetWaitAll(const ThreadParameters * parameters) {
 	if (this->thread != NULL) {
-		if (message != NULL && message->size == 0xC) {
-			if (message->flags & 1) {
-				this->waitAll = message->value;
+		if (parameters != NULL && parameters->size == 0xC) {
+			if (parameters->flags & 1) {
+				this->waitAll = parameters->value;
 				this->events[1]->SignalEvent();
 			}
 			return S_OK;
@@ -141,11 +141,11 @@ HRESULT __stdcall CThread::SetWaitAll(const ThreadMessage * message) {
 
 // Address: 0x0017ABC0
 // Status: matching
-// Symbol: ?_Uninit_fill_n@std@@YAXPAPAUCEvent@@IABQAU2@AAV?$allocator@PAUCEvent@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
+// Symbol: ?_Uninit_fill_n@std@@YAXPAPAUCMEvent@@IABQAU2@AAV?$allocator@PAUCMEvent@@@1@U_Nonscalar_ptr_iterator_tag@1@@Z
 
 // Address: 0x0017ABF0
 // Status: matching
-// Symbol: ?_Tidy@?$vector@PAUCEvent@@V?$allocator@PAUCEvent@@@std@@@std@@IAEXXZ
+// Symbol: ?_Tidy@?$vector@PAUCMEvent@@V?$allocator@PAUCMEvent@@@std@@@std@@IAEXXZ
 
 // Address: 0x0017AC20
 // Status: matching
@@ -153,14 +153,14 @@ HRESULT __stdcall CThread::SetWaitAll(const ThreadMessage * message) {
 // handle closed), releases the event objects and the vector, the event object of +0x3C and the
 // outer object, and counts the object off (g_threadObjectCount). The vector is destroyed by its own
 // destructor at the end.
-CThread::~CThread() {
+CMThread::~CMThread() {
 	if (this->thread != NULL) {
 		this->events[0]->SignalEvent();
 		ResumeThread(this->thread);
 		WaitForSingleObject(this->thread, INFINITE);
 		CloseHandle(this->thread);
 	}
-	for (std::vector<CEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
+	for (std::vector<CMEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
 		if (*p != NULL) {
 			(*p)->Release();
 			*p = NULL;
@@ -180,19 +180,19 @@ CThread::~CThread() {
 
 // Address: 0x0017AD10
 // Status: matching
-// CThread::`scalar_deleting_destructor', generated with the vtable.
+// CMThread::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x0017AD30
 // Status: matching
-// Symbol: ?_Xlen@?$vector@PAUCEvent@@V?$allocator@PAUCEvent@@@std@@@std@@IBEXXZ
+// Symbol: ?_Xlen@?$vector@PAUCMEvent@@V?$allocator@PAUCMEvent@@@std@@@std@@IBEXXZ
 
 // Address: 0x0017ADB0
 // Status: matching
-// Symbol: ?_Insert_n@?$vector@PAUCEvent@@V?$allocator@PAUCEvent@@@std@@@std@@IAEXV?$_Ptrit@PAUCEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@IABQAUCEvent@@@Z
+// Symbol: ?_Insert_n@?$vector@PAUCMEvent@@V?$allocator@PAUCMEvent@@@std@@@std@@IAEXV?$_Ptrit@PAUCMEvent@@HPAPAU1@AAPAU1@PAPAU1@AAPAU1@@2@IABQAUCMEvent@@@Z
 
 // Address: 0x0017B050
 // Status: matching
-// Symbol: ?resize@?$vector@PAUCEvent@@V?$allocator@PAUCEvent@@@std@@@std@@QAEXIPAUCEvent@@@Z
+// Symbol: ?resize@?$vector@PAUCMEvent@@V?$allocator@PAUCMEvent@@@std@@@std@@QAEXIPAUCMEvent@@@Z
 
 // Address: 0x0017B0D0
 // Status: matching
@@ -204,7 +204,7 @@ CThread::~CThread() {
 // Status: matching
 // The outer object argument is not used: the member is cleared and then tested (a defect of the
 // original, the AddRef never happens).
-CThread::CThread(IUnknown * outer)
+CMThread::CMThread(IUnknown * outer)
  : outer(NULL), refCnt(1), thread(NULL), threadId(0), waitAll(0), callback(0), callbackParam(0), doneEvent(NULL) {
 	if (this->outer != NULL) {
 		this->outer->AddRef();
@@ -215,16 +215,16 @@ CThread::CThread(IUnknown * outer)
 
 // Address: 0x0017B1E0
 // Status: matching
-// Symbol: ?push_back@?$vector@PAUCEvent@@V?$allocator@PAUCEvent@@@std@@@std@@QAEXABQAUCEvent@@@Z
+// Symbol: ?push_back@?$vector@PAUCMEvent@@V?$allocator@PAUCMEvent@@@std@@@std@@QAEXABQAUCMEvent@@@Z
 
 // Address: 0x0017B250
 // Status: matching
 // Waits for one of the events (or all of them): the handles are taken under the critical section.
 // The index of the signalled one comes back in `signaled`.
-HRESULT __stdcall WaitForEvents(CThread * self, DWORD * signaled) {
+HRESULT __stdcall WaitForEvents(CMThread * self, DWORD * signaled) {
 	HRESULT hr;
 	if (self->events.size() != 0) {
-		std::vector<CEvent *>::iterator source = self->events.begin();
+		std::vector<CMEvent *>::iterator source = self->events.begin();
 		std::vector<void *> handles;
 		EnterCriticalSection(&self->criticalSection);
 		handles.resize(self->events.size());
@@ -259,7 +259,7 @@ HRESULT __stdcall WaitForEvents(CThread * self, DWORD * signaled) {
 // resets the event +0x3C, calls back with the index of the user event and sets it again; the
 // thread ends when the callback returns 0.
 DWORD __stdcall EventThreadProc(void * param) {
-	CThread * self = (CThread *)param;
+	CMThread * self = (CMThread *)param;
 	for (;;) {
 		DWORD signaled;
 		int done = WaitForEvents(self, &signaled) < 0 || signaled == 0;
@@ -283,14 +283,14 @@ DWORD __stdcall EventThreadProc(void * param) {
 // Slot 3: starts the thread. The events are the one that ends it (0), the one that wakes it up (1)
 // and `extra` as the first of the user (2). The event +0x3C is made first. A failure releases
 // what was made. The original keeps the extra reference of the first event.
-HRESULT __stdcall CThread::StartThread(CEvent * extra, EventCallback callback, DWORD param, DWORD flags) {
+HRESULT __stdcall CMThread::StartThread(CMEvent * extra, EventCallback callback, DWORD param, DWORD flags) {
 	HRESULT hr;
 	if (this->thread != NULL) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else {
 		if (callback != NULL) {
-			CEvent * stop;
-			CEvent * update;
+			CMEvent * stop;
+			CMEvent * update;
 			hr = MakeEvent(1, 1, &this->doneEvent, NULL);
 			if (hr >= 0) {
 				hr = MakeEvent(1, 0, &stop, NULL);
@@ -319,7 +319,7 @@ HRESULT __stdcall CThread::StartThread(CEvent * extra, EventCallback callback, D
 						}
 					}
 					if (hr < 0) {
-						for (std::vector<CEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
+						for (std::vector<CMEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
 							if (*p != NULL) {
 								(*p)->Release();
 								*p = NULL;
@@ -345,7 +345,7 @@ HRESULT __stdcall CThread::StartThread(CEvent * extra, EventCallback callback, D
 // Address: 0x0017B580
 // Status: matching
 // Slot 4: adds an event and wakes the thread up to wait on it too.
-HRESULT __stdcall CThread::AddEvent(CEvent * event) {
+HRESULT __stdcall CMThread::AddEvent(CMEvent * event) {
 	if (this->thread != NULL) {
 		if (event != NULL) {
 			event->AddRef();
@@ -363,10 +363,10 @@ HRESULT __stdcall CThread::AddEvent(CEvent * event) {
 // Slot 6: removes an event, or, with none, all the events of the user (from index 2 on); wakes the
 // thread up. The search leaves its loop with `break` (a `return S_OK` inside the loop makes VC7
 // push esi at entry instead of after the event test); the size test alone covers the empty vector.
-HRESULT __stdcall CThread::RemoveEvent(CEvent * event) {
+HRESULT __stdcall CMThread::RemoveEvent(CMEvent * event) {
 	if (this->thread != NULL) {
 		if (event != NULL) {
-			for (std::vector<CEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
+			for (std::vector<CMEvent *>::iterator p = this->events.begin(); p != this->events.end(); ++p) {
 				if (*p == event) {
 					if (*p != NULL) {
 						(*p)->Release();
@@ -377,9 +377,9 @@ HRESULT __stdcall CThread::RemoveEvent(CEvent * event) {
 				}
 			}
 		} else {
-			std::vector<CEvent *> * list = &this->events;
+			std::vector<CMEvent *> * list = &this->events;
 			if (list->size() > 2) {
-				for (std::vector<CEvent *>::iterator p = this->events.begin() + 2; p != this->events.end(); ++p) {
+				for (std::vector<CMEvent *>::iterator p = this->events.begin() + 2; p != this->events.end(); ++p) {
 					if (*p != NULL) {
 						(*p)->Release();
 						*p = NULL;
@@ -398,10 +398,10 @@ HRESULT __stdcall CThread::RemoveEvent(CEvent * event) {
 extern const IID IID_CAlertableThread = { 0x588210a2, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E41B8
-extern const IID IID_CThread = { 0x588210a1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+extern const IID IID_CMThread = { 0x588210a1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E41C8
-extern const IID CLSID_ThreadFactory = { 0x588210a0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+extern const IID CLSID_MThread = { 0x588210a0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x002651D4
 LONG g_threadObjectCount = 0;

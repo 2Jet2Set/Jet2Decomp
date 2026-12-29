@@ -9,7 +9,7 @@ People.
 The front part (0x2D080-0x2E170) has no EH frame, so no EH block ties it to
 the Mark loaders; it is in this object because the file types follow each other
 in table order (default, press or tex, Mark) and the earlier FileManager code
-(readMarkFontOrDefault 0x2C040, readGarage 0x2C360) is of other types.
+(readFont 0x2C040, readGarage 0x2C360) is of other types.
 
 Every function here is a FileManager method (the callers pass the manager in
 ecx), as are the loaders 0x2E740-0x2EC50 and 0x2F6B0/0x2F7F0. The slots of the five FileManager function tables (init
@@ -19,7 +19,7 @@ and free 0x2F420, Misc (11) 0x2F5A0/30120/2F5F0/2F600/30230, mission bin (0)
 0x30490/304F0/30630/30660/307A0, mission data (29) 0x30690/30850/30720/30750/
 30B30, People (12) init 0x30D00, check 0x30D20, get 0x30D40.
 
-Not matching: ReadCustomTagFile, readMarkPressOrTex and BuildPeople (see there).
+
 
 g_combinedImage (the combined graffiti image) is a static of this object: no other
 unit uses it, and CopyTagToImage only matches when VC7 knows its stores cannot
@@ -305,7 +305,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 
 // Address: 0x0002D8D0
 // Status: matching
-BOOL FileManager::WriteCombinedImage0() {
+BOOL FileManager::WriteCombinedImage() {
 	HANDLE hFile;
 	if (this->multiplayer == 0) {
 		hFile = CreateFile(g_combinedImageFileNames[0], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -324,7 +324,7 @@ BOOL FileManager::WriteCombinedImage0() {
 
 // Address: 0x0002D950
 // Status: matching
-BOOL FileManager::WriteCombinedImage1() {
+BOOL FileManager::WriteCombinedXlImage() {
 	HANDLE hFile;
 	if (this->multiplayer == 0) {
 		hFile = CreateFile(g_combinedImageFileNames[2], GENERIC_WRITE, FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -428,7 +428,7 @@ static __forceinline void copyTagStepGang(FileManager * self) {
 // player it reads either the standard tag file or the custom one
 // (ReadCustomTagFile), falling back to the default tag (and flagging the failure) when
 // the custom one is bad, then copies it into the combined image and finally
-// writes the images (WriteCombinedImage0/d950).
+// writes the images (WriteCombinedImage, WriteCombinedXlImage).
 BOOL FileManager::readMarkPressOrTex() {
 	char path[256];
 	switch (this->tagReadState) {
@@ -442,7 +442,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		}
 		this->tagReadState = 1;
 	case 1:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			this->WriteTagTexture(this->multiplayer << 1);
 			this->tagReadState = 2;
 		}
@@ -457,7 +457,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		}
 		this->tagReadState = 3;
 	case 3:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			this->WriteTagTexture(this->multiplayer * 2 + 1);
 			this->tagReadState = 10;
 			return FALSE;
@@ -484,7 +484,7 @@ BOOL FileManager::readMarkPressOrTex() {
 	}
 	case 5:
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
-			if (!this->CacheHeldFile()) {
+			if (!this->FinishRead()) {
 				return FALSE;
 			}
 			copyTagStepSize(this);
@@ -493,7 +493,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		}
 		break;
 	case 6:
-		this->WriteCombinedImage0();
+		this->WriteCombinedImage();
 		this->tagReadState = 7;
 		return FALSE;
 	case 7: {
@@ -521,7 +521,7 @@ BOOL FileManager::readMarkPressOrTex() {
 	}
 	case 8:
 		if (!g_SaveData.GetCustomTagSelected(this->tagGangOrPlayer, (eTAGTYPE)this->tagSize, this->multiplayer)) {
-			if (!this->CacheHeldFile()) {
+			if (!this->FinishRead()) {
 				return FALSE;
 			}
 			copyTagStepGang(this);
@@ -530,7 +530,7 @@ BOOL FileManager::readMarkPressOrTex() {
 		}
 		break;
 	case 9:
-		this->WriteCombinedImage1();
+		this->WriteCombinedXlImage();
 		this->tagReadState = 10;
 	case 10:
 		g_lpActMan->SetGlobal((eGLOBAL)0x1C5, 0);
@@ -576,7 +576,7 @@ void * FileManager::getMark(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002E1C0
 // Status: matching
-void FileManager::BuildListProgress(void * file) {
+void FileManager::BuildListModels(void * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	UINT i = 0;
 	FileSection * section = (FileSection *)file;
@@ -588,17 +588,17 @@ void FileManager::BuildListProgress(void * file) {
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
 				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
-				RelocateModels(sub, data);
-				menu->listProgress[i] = new Progress;
+				RelocateModel(sub, data);
+				menu->listModels[i] = new CModel;
 				if (i != 0 && i != 2 && i != 3 && i != 4 && i != 5 && i != 6 && (i < 0x19 || i > 0x34)) {
-					menu->listProgress[i]->flags &= ~0x40;
-					menu->listProgress[i]->flags |= 0x40;
-					menu->listProgress[i]->alphaOverride = 1.0f;
+					menu->listModels[i]->flags &= ~0x40;
+					menu->listModels[i]->flags |= 0x40;
+					menu->listModels[i]->alphaOverride = 1.0f;
 				}
-				menu->listProgress[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-				menu->listProgress[i]->partTextures = menu->listKeys[i];
+				menu->listModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->listModels[i]->partTextures = menu->listKeys[i];
 			} else {
-				menu->listProgress[i] = NULL;
+				menu->listModels[i] = NULL;
 			}
 			i++;
 		} while (i < section->count);
@@ -633,7 +633,7 @@ void FileManager::SetListBins(void * file) {
 // No section local here: with `FileSection * section = (FileSection *)file` (as
 // in 0x2E1C0) the lea of file + cur->offset swaps to [ebx + edx]; casting file at
 // each use gives the original [edx + ebx] (docs/smilebit.md).
-void FileManager::BuildModelProgress(void * file) {
+void FileManager::BuildModels(void * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	UINT i = 0;
@@ -644,14 +644,14 @@ void FileManager::BuildModelProgress(void * file) {
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
 				FileSectionEntry * data = (FileSectionEntry *)(cur->offset + (BYTE *)file + 0x10);
-				RelocateModels(sub, data);
-				menu->models[i] = new Progress;
+				RelocateModel(sub, data);
+				menu->models[i] = new CModel;
 				if (i < 0x5E && i != 0x30) {
 					menu->models[i]->flags &= ~0x40;
 					menu->models[i]->flags |= 0x40;
 					menu->models[i]->alphaOverride = 1.0f;
 				}
-				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+				menu->models[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 				menu->models[i]->partTextures = menu->modelKeys[i];
 			} else {
 				menu->models[i] = NULL;
@@ -689,7 +689,7 @@ void FileManager::SetModelBins(void * file) {
 // No section local here: with `FileSection * section = (FileSection *)file` (as
 // in 0x2E1C0) the lea of file + cur->offset swaps to [ebx + edx]; casting file at
 // each use gives the original [edx + ebx] (docs/smilebit.md).
-void FileManager::BuildWallProgress(void * file) {
+void FileManager::BuildWallModels(void * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &((FileSection *)file)->first;
 	UINT i = 0;
@@ -700,17 +700,17 @@ void FileManager::BuildWallProgress(void * file) {
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
 				FileSectionEntry * data = (FileSectionEntry *)(cur->offset + (BYTE *)file + 0x10);
-				RelocateModels(sub, data);
-				menu->wallProgress[i] = new Progress;
+				RelocateModel(sub, data);
+				menu->wallModels[i] = new CModel;
 				if (i == 9 || i == 10 || i == 11) {
-					menu->wallProgress[i]->flags &= ~0x40;
-					menu->wallProgress[i]->flags |= 0x40;
-					menu->wallProgress[i]->alphaOverride = 1.0f;
+					menu->wallModels[i]->flags &= ~0x40;
+					menu->wallModels[i]->flags |= 0x40;
+					menu->wallModels[i]->alphaOverride = 1.0f;
 				}
-				menu->wallProgress[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-				menu->wallProgress[i]->partTextures = menu->wallKeys[i];
+				menu->wallModels[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->wallModels[i]->partTextures = menu->wallKeys[i];
 			} else {
-				menu->wallProgress[i] = NULL;
+				menu->wallModels[i] = NULL;
 			}
 			i++;
 		} while (i < ((FileSection *)file)->count);
@@ -742,7 +742,7 @@ void FileManager::SetWallBins(void * file) {
 
 // Address: 0x0002E630
 // Status: matching
-void FileManager::BuildKeyboard1Progress(void * file) {
+void FileManager::BuildKeyboard1Models(void * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSection * section = (FileSection *)file;
 	FileSectionEntry * entry = &section->first;
@@ -754,12 +754,12 @@ void FileManager::BuildKeyboard1Progress(void * file) {
 			if (cur->size > 0) {
 				FileSection * sub = (FileSection *)(cur->offset + (BYTE *)file);
 				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
-				RelocateModels(sub, data);
-				menu->keyboard[i] = new Progress;
+				RelocateModel(sub, data);
+				menu->keyboard[i] = new CModel;
 				menu->keyboard[i]->flags &= ~0x40;
 				menu->keyboard[i]->flags |= 0x40;
 				menu->keyboard[i]->alphaOverride = 1.0f;
-				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+				menu->keyboard[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 				menu->keyboard[i]->partTextures = menu->keyboardKeysA[i];
 			} else {
 				menu->keyboard[i] = NULL;
@@ -815,7 +815,7 @@ void FileManager::SetKeyboard2Bins(FileSection * file) {
 
 // Address: 0x0002E800
 // Status: matching
-void FileManager::BuildFont1Progress(FileSection * file) {
+void FileManager::BuildFont1Models(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
@@ -826,21 +826,21 @@ void FileManager::BuildFont1Progress(FileSection * file) {
 			if (cur->size > 0) {
 				FileSection * section = (FileSection *)((BYTE *)file + cur->offset);
 				FileSectionEntry * data = (FileSectionEntry *)((BYTE *)file + cur->offset + 0x10);
-				RelocateModels(section, data);
-				menu->font1Progress[i] = new Progress;
-				menu->font1Progress[i]->flags &= ~0x10;
-				menu->font1Progress[i]->flags |= 0x10;
-				menu->font1Progress[i]->scale = 0.04f;
-				menu->font1Progress[i]->height = 0.08f;
-				menu->font1Progress[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-				menu->font1Progress2[i] = new Progress;
-				menu->font1Progress2[i]->flags &= ~0x40;
-				menu->font1Progress2[i]->flags |= 0x40;
-				menu->font1Progress2[i]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-				menu->font1Progress[i]->partTextures = menu->font1Keys[i];
-				menu->font1Progress[i]->flags &= ~1;
+				RelocateModel(section, data);
+				menu->font1Models[i] = new CModel;
+				menu->font1Models[i]->flags &= ~0x10;
+				menu->font1Models[i]->flags |= 0x10;
+				menu->font1Models[i]->outlineWidth = 0.04f;
+				menu->font1Models[i]->outlineDepth = 0.08f;
+				menu->font1Models[i]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->font1Models2[i] = new CModel;
+				menu->font1Models2[i]->flags &= ~0x40;
+				menu->font1Models2[i]->flags |= 0x40;
+				menu->font1Models2[i]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+				menu->font1Models[i]->partTextures = menu->font1Keys[i];
+				menu->font1Models[i]->flags &= ~1;
 			} else {
-				menu->font1Progress[i] = NULL;
+				menu->font1Models[i] = NULL;
 			}
 			i++;
 		} while (i < file->count);
@@ -849,7 +849,7 @@ void FileManager::BuildFont1Progress(FileSection * file) {
 
 // Address: 0x0002E970
 // Status: matching
-void FileManager::SetFont1Models(FileSection * file) {
+void FileManager::SetFont1Bins(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	UINT i = 0;
 	FileSectionEntry * entry = &file->first;
@@ -877,10 +877,10 @@ void FileManager::SetFont1Models(FileSection * file) {
 void FileManager::ParseMarkTextures(FileSection * file) {
 	CGraffitiMenu * menu = (CGraffitiMenu *)g_lpActMan->GetAction(eACTID_GRAFFITIMENU);
 	FileSectionEntry * entry = &file->first;
-	menu->textures4[3] = -1;
-	menu->textures4[0] = -1;
-	menu->textures4[1] = -1;
-	menu->textures4[2] = -1;
+	menu->backgroundTextures[3] = -1;
+	menu->backgroundTextures[0] = -1;
+	menu->backgroundTextures[1] = -1;
+	menu->backgroundTextures[2] = -1;
 	for (UINT n = 0; n < 80; n++) {
 		menu->textures2[n] = -1;
 		menu->textures1[n] = -1;
@@ -902,22 +902,22 @@ void FileManager::ParseMarkTextures(FileSection * file) {
 			switch (i) {
 			case 1:
 				if (cur->size > 0) {
-					menu->textures4[3] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[3] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
 				}
 				break;
 			case 0x1A:
 				if (cur->size > 0) {
-					menu->textures4[0] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[0] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
 				}
 				break;
 			case 0xD:
 				if (cur->size > 0) {
-					menu->textures4[1] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[1] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
 				}
 				break;
 			case 0x25:
 				if (cur->size > 0) {
-					menu->textures4[2] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
+					menu->backgroundTextures[2] = g_textureSlots.ParseTexture((BYTE *)file + cur->offset);
 				}
 				break;
 			default:
@@ -953,7 +953,7 @@ void FileManager::SetMotionDat(FileSection * file) {
 			if (cur->size > 0) {
 				Motion * data = (Motion *)((BYTE *)file + cur->offset);
 				*out = data;
-				RelocateEntries(data);
+				RelocateMotion(data);
 			} else {
 				*out = NULL;
 			}
@@ -1030,7 +1030,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 1;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetListBins(this->listBin);
@@ -1058,10 +1058,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 3;
 	case 3:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildListProgress(this->listDat);
+		this->BuildListModels(this->listDat);
 		this->markReadState = 4;
 	case 4:
 		wsprintf(path, "A:\\Media\\Mark\\model.bin");
@@ -1070,7 +1070,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 5;
 	case 5:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetModelBins(this->modelBin);
@@ -1082,10 +1082,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 7;
 	case 7:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildModelProgress(this->modelDat);
+		this->BuildModels(this->modelDat);
 		this->markReadState = 8;
 	case 8:
 		wsprintf(path, "A:\\Media\\Mark\\Wall.bin");
@@ -1094,7 +1094,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 9;
 	case 9:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetWallBins(this->wallBin);
@@ -1106,10 +1106,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 11;
 	case 11:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildWallProgress(this->wallDat);
+		this->BuildWallModels(this->wallDat);
 		this->markReadState = 12;
 	case 12:
 		wsprintf(path, "A:\\Media\\Mark\\keyboard1.bin");
@@ -1118,7 +1118,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 13;
 	case 13:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetKeyboard1Bins((FileSection *)this->keyboard1Bin);
@@ -1130,7 +1130,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 15;
 	case 15:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetKeyboard2Bins((FileSection *)this->keyboard2Bin);
@@ -1142,10 +1142,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 17;
 	case 17:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildKeyboard1Progress(this->keyboard1Dat);
+		this->BuildKeyboard1Models(this->keyboard1Dat);
 		this->markReadState = 18;
 	case 18:
 		wsprintf(path, "A:\\Media\\Mark\\font1.bin");
@@ -1154,10 +1154,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 19;
 	case 19:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetFont1Models((FileSection *)this->font1Bin);
+		this->SetFont1Bins((FileSection *)this->font1Bin);
 		this->markReadState = 20;
 	case 20:
 		wsprintf(path, "A:\\Media\\Mark\\font1.dat");
@@ -1166,10 +1166,10 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 21;
 	case 21:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildFont1Progress((FileSection *)this->font1Dat);
+		this->BuildFont1Models((FileSection *)this->font1Dat);
 		this->markReadState = 22;
 	case 22:
 		switch (g_Language.Get()) {
@@ -1194,7 +1194,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 23;
 	case 23:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->ParseMarkTextures((FileSection *)this->texDat);
@@ -1210,7 +1210,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 25;
 	case 25:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetMotionDat((FileSection *)this->motionDat);
@@ -1222,7 +1222,7 @@ BOOL FileManager::readMark() {
 		}
 		this->markReadState = 27;
 	case 27:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		this->SetCameraDat((FileSection *)this->cameraDat);
@@ -1331,13 +1331,13 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 		case 1:
 			return misc->models[z];
 		case 2:
-			return misc->section5Models[z];
+			return misc->gizaModels[z];
 		case 3:
-			return misc->section7Skins[z];
+			return misc->shadowModels[z];
 		case 4:
-			return misc->entrySections[z];
+			return misc->motions[z];
 		case 5:
-			return misc->cameraSections[z];
+			return misc->cameraMotions[z];
 		}
 	}
 	return NULL;
@@ -1345,7 +1345,7 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 
 // Address: 0x0002F6B0
 // Status: matching
-void FileManager::SetMiscFiles(FileSection * file, MiscFiles * misc) {
+void FileManager::ParseMiscBin(FileSection * file, MiscFiles * misc) {
 	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
 	if (file->count > 0) {
@@ -1357,14 +1357,14 @@ void FileManager::SetMiscFiles(FileSection * file, MiscFiles * misc) {
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
-						void ** out = misc->entrySections;
+						void ** out = misc->motions;
 						do {
 							if (j >= 9) {
 								break;
 							}
 							if (e->size != 0) {
 								void * data = (BYTE *)section + e->offset;
-								RelocateEntries(data);
+								RelocateMotion(data);
 								*out = data;
 							}
 							e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -1380,7 +1380,7 @@ void FileManager::SetMiscFiles(FileSection * file, MiscFiles * misc) {
 					FileSectionEntry * e = &section->first;
 					UINT j = 0;
 					if (section->count > 0) {
-						void ** out = misc->cameraSections;
+						void ** out = misc->cameraMotions;
 						do {
 							if (j >= 5) {
 								break;
@@ -1420,7 +1420,7 @@ void FileManager::SetMiscFiles(FileSection * file, MiscFiles * misc) {
 // data pointer in a local (eax for the argument). The
 // `switch (j) { case 0: }` in cases 5 and 7 keeps j in the table index (an
 // `if (j == 0)` lets VC7 fold it to 0), which gives the original length.
-void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
+void FileManager::ParseMiscDat(FileSection * file, MiscFiles * misc) {
 	UINT j;
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
@@ -1467,8 +1467,8 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						misc->sectionCopies[j] = operator new(e->size);
-						memcpy(misc->sectionCopies[j], (BYTE *)section + e->offset, e->size);
+						misc->partTextures[j] = operator new(e->size);
+						memcpy(misc->partTextures[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -1485,35 +1485,35 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 						void * data = &sub->first;
-						RelocateModels(sub, data);
-						this->miscFilesLoading->models[j] = new Progress;
+						RelocateModel(sub, data);
+						this->miscFilesLoading->models[j] = new CModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						this->miscFilesLoading->models[j]->stage1Key = TextureKeyForKind(0);
-						this->miscFilesLoading->models[j]->partTextures = (UINT *)this->miscFilesLoading->sectionCopies[j];
+						this->miscFilesLoading->models[j]->partTextures = (UINT *)this->miscFilesLoading->partTextures[j];
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 1:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 3:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 4:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 5:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 6:
@@ -1523,35 +1523,35 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						case 10:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 0xB:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 0xC:
 						case 0xD:
 						case 0xE:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 0x10:
 							this->miscFilesLoading->models[j]->flags &= ~2;
 							this->miscFilesLoading->models[j]->flags |= 2;
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 5;
 							break;
 						case 0x11:
 							this->miscFilesLoading->models[j]->flags &= ~0x40;
 							this->miscFilesLoading->models[j]->flags |= 0x40;
 						case 0xF:
-							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->CreateWithOutline(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							this->miscFilesLoading->models[j]->drawMode = 2;
 							break;
 						case 2:
 						default:
-							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+							this->miscFilesLoading->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 							break;
 						}
 					}
@@ -1568,8 +1568,8 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						(&misc->section5Copy)[j] = operator new(e->size);
-						memcpy((&misc->section5Copy)[j], (BYTE *)section + e->offset, e->size);
+						(&misc->gizaPartTextures)[j] = operator new(e->size);
+						memcpy((&misc->gizaPartTextures)[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -1586,15 +1586,15 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 						void * data = &sub->first;
-						RelocateModels(sub, data);
-						this->miscFilesLoading->section5Models[j] = new CGizaProgress;
+						RelocateModel(sub, data);
+						this->miscFilesLoading->gizaModels[j] = new CGizaModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->section5Models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-							this->miscFilesLoading->section5Models[j]->partTextures = (UINT *)this->miscFilesLoading->section5Copy;
-							this->miscFilesLoading->section5Models[j]->stage1Key = TextureKeyForKind(j);
+							this->miscFilesLoading->gizaModels[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->gizaModels[j]->partTextures = (UINT *)this->miscFilesLoading->gizaPartTextures;
+							this->miscFilesLoading->gizaModels[j]->stage1Key = TextureKeyForKind(j);
 						}
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -1610,8 +1610,8 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 						break;
 					}
 					if (e->size != 0) {
-						(&misc->section7Copy)[j] = operator new(e->size);
-						memcpy((&misc->section7Copy)[j], (BYTE *)section + e->offset, e->size);
+						(&misc->shadowPartTextures)[j] = operator new(e->size);
+						memcpy((&misc->shadowPartTextures)[j], (BYTE *)section + e->offset, e->size);
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
 				}
@@ -1628,16 +1628,16 @@ void FileManager::ReadMisc(FileSection * file, MiscFiles * misc) {
 					if (e->size != 0) {
 						FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 						void * data = &sub->first;
-						RelocateModels(sub, data);
-						this->miscFilesLoading->section7Skins[j] = new CShadowProgress;
+						RelocateModel(sub, data);
+						this->miscFilesLoading->shadowModels[j] = new CShadowModel;
 						this->miscFilesLoading->models[j]->flags &= ~8;
 						this->miscFilesLoading->models[j]->flags |= 8;
 						switch (j) {
 						case 0:
-							this->miscFilesLoading->section7Skins[j]->flags &= ~2;
-							this->miscFilesLoading->section7Skins[j]->flags |= 2;
-							this->miscFilesLoading->section7Skins[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
-							this->miscFilesLoading->section7Skins[j]->partTextures = (UINT *)misc->section7Copy;
+							this->miscFilesLoading->shadowModels[j]->flags &= ~2;
+							this->miscFilesLoading->shadowModels[j]->flags |= 2;
+							this->miscFilesLoading->shadowModels[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
+							this->miscFilesLoading->shadowModels[j]->partTextures = (UINT *)misc->shadowPartTextures;
 						}
 					}
 					e = (FileSectionEntry *)((BYTE *)section + e->next);
@@ -1660,10 +1660,10 @@ BOOL FileManager::readMisc() {
 		}
 		this->miscReadState = 1;
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->SetMiscFiles((FileSection *)this->miscFilesLoading->fileBuf, this->miscFilesLoading);
+		this->ParseMiscBin((FileSection *)this->miscFilesLoading->fileBuf, this->miscFilesLoading);
 		this->miscReadState = 2;
 	case 2:
 		if (!this->BeginReadFromPath("D:\\Media\\Misc\\Misc.dat",&this->miscDat)) {
@@ -1671,10 +1671,10 @@ BOOL FileManager::readMisc() {
 		}
 		this->miscReadState = 3;
 	case 3:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->ReadMisc((FileSection *)this->miscDat, this->miscFilesLoading);
+		this->ParseMiscDat((FileSection *)this->miscDat, this->miscFilesLoading);
 		VirtualFree(this->miscDat, 0, MEM_RELEASE);
 		this->miscDat = NULL;
 		this->miscFiles = this->miscFilesLoading;
@@ -1709,8 +1709,8 @@ void FileManager::freeMisc(UINT id) {
 		}
 		this->miscFilesLoading->textureCount = 0;
 		for (UINT k = 0; k < 18; k++) {
-			if (this->miscFilesLoading->sectionCopies[k] != NULL) {
-				operator delete(this->miscFilesLoading->sectionCopies[k]);
+			if (this->miscFilesLoading->partTextures[k] != NULL) {
+				operator delete(this->miscFilesLoading->partTextures[k]);
 			}
 			if (this->miscFilesLoading->models[k] != NULL) {
 				delete this->miscFilesLoading->models[k];
@@ -1739,24 +1739,24 @@ void FileManager::freeMisc(UINT id) {
 		}
 		this->miscFiles->textureCount = 0;
 		for (UINT k = 0; k < 18; k++) {
-			if (this->miscFiles->sectionCopies[k] != NULL) {
-				operator delete(this->miscFiles->sectionCopies[k]);
+			if (this->miscFiles->partTextures[k] != NULL) {
+				operator delete(this->miscFiles->partTextures[k]);
 			}
 			if (this->miscFiles->models[k] != NULL) {
 				delete this->miscFiles->models[k];
 			}
 		}
-		if (this->miscFiles->section5Copy != NULL) {
-			operator delete(this->miscFiles->section5Copy);
+		if (this->miscFiles->gizaPartTextures != NULL) {
+			operator delete(this->miscFiles->gizaPartTextures);
 		}
-		if (this->miscFiles->section5Models[0] != NULL) {
-			delete this->miscFiles->section5Models[0];
+		if (this->miscFiles->gizaModels[0] != NULL) {
+			delete this->miscFiles->gizaModels[0];
 		}
-		if (this->miscFiles->section7Copy != NULL) {
-			operator delete(this->miscFiles->section7Copy);
+		if (this->miscFiles->shadowPartTextures != NULL) {
+			operator delete(this->miscFiles->shadowPartTextures);
 		}
-		if (this->miscFiles->section7Skins[0] != NULL) {
-			delete this->miscFiles->section7Skins[0];
+		if (this->miscFiles->shadowModels[0] != NULL) {
+			delete this->miscFiles->shadowModels[0];
 		}
 		if (this->miscFiles->fileBuf != NULL) {
 			VirtualFree(this->miscFiles->fileBuf, 0, MEM_RELEASE);
@@ -1800,7 +1800,7 @@ BOOL FileManager::readMissionBin() {
 		}
 		this->nextMissionBinReadSwitch = 1;
 	case 1:
-		readOk = this->CacheHeldFile();
+		readOk = this->FinishRead();
 		if (!readOk) {
 			return FALSE;
 		}
@@ -1922,7 +1922,7 @@ void FileManager::freeMissionBin(UINT fileId) {
 // Status: matching
 // Quality: stand-in (the file pointer copied to a local, and the record held in two locals, for the registers)
 // Reads the mission data file D:\Media\Mission\mssnCCNN.dat: one record per
-// mission part, copied (0x50 bytes) into recordHeads and with a drawing record
+// tag of the mission, copied (0x50 bytes) into recordHeads and with a drawing record
 // built from the mesh behind it in drawRecords.
 // The file buffer is read into a local before the record cast: without it the
 // two table stores (recordHeads[index] =, drawRecords[index] =) swap ecx and edx (the
@@ -1939,7 +1939,7 @@ BOOL FileManager::readMissionDat() {
 		}
 		this->missionDatState = 1;
 	case 1:
-		readOk = this->CacheHeldFile();
+		readOk = this->FinishRead();
 		if (!readOk) {
 			return FALSE;
 		}
@@ -1959,7 +1959,7 @@ BOOL FileManager::readMissionDat() {
 						this->missionDatReading->recordHeads[record->index] = new MissionDatRecordHead;
 						*this->missionDatReading->recordHeads[record->index] = *record;
 						FileSection * mesh = &record->mesh;
-						RelocateModels(mesh, &mesh->first);
+						RelocateModel(mesh, &mesh->first);
 						this->missionDatReading->drawRecords[record->index] = new BatchDrawRecord;
 						AppendBatchMesh(this->missionDatReading->drawRecords[record->index], record->index, g_pMGameGLInterface, g_drawFactory, (MeshDescription **)&mesh->first);
 					}

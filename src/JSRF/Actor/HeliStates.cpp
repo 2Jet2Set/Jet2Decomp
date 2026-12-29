@@ -41,9 +41,9 @@ void CHeli::UpdatePose() {
 		this->owner->position.z = place.translation.z;
 		this->owner->angles = *(Angles *)place.rotation;
 	}
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	RotateCoord(&this->owner->angles.x, 0);
-	g_collisionManager.setupSphereCollider(this->collider, this->shape);
+	g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 	this->sphereQuery.collider = this->collider;
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	if (this->tag != -1 && !(this->owner->flags & 1)) {
@@ -62,7 +62,7 @@ void CHeli::UpdatePose() {
 		if (!this->owner->IsSoundHandlePlaying(this->engineSounds[0])) {
 			this->engineSounds[0] = this->owner->RunCallback(0x24, &this->owner->position);
 		} else {
-			this->owner->PlaySoundAt(this->engineSounds[0], &this->owner->position);
+			this->owner->MoveSoundHandle(this->engineSounds[0], &this->owner->position);
 		}
 		return;
 	}
@@ -70,7 +70,7 @@ void CHeli::UpdatePose() {
 		this->owner->StopSoundHandle(&this->engineSounds[0]);
 	}
 	if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
-		this->owner->PlaySoundAt(this->engineSounds[1], &this->owner->position);
+		this->owner->MoveSoundHandle(this->engineSounds[1], &this->owner->position);
 	} else {
 		this->engineSounds[1] = this->owner->RunCallback(0x23, &this->owner->position);
 	}
@@ -83,10 +83,10 @@ void CHeli::UpdateContacts() {
 	if (!(this->owner->flags & 0x4000000)) {
 		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x4000000;
-			this->owner->GiveBackCount(1);
-			this->pointHeld = 1;
+			this->owner->CountDefeated(1);
+			this->releasePoint = 1;
 		} else {
-			AddManagerPoint(this->owner->kind, &this->owner->position);
+			AddMapObject(this->owner->kind, &this->owner->position);
 		}
 		if (this->point != -1) {
 			g_pointRegistry.SetPointPosition(this->point, &this->owner->position);
@@ -96,8 +96,7 @@ void CHeli::UpdateContacts() {
 
 // Address: 0x000E1780
 // Status: matching
-// State 1: when the object has turned to the point, it starts the animation
-// of the point (state 3).
+// State 2: when the object has turned to the start of the animation of the point, it starts it (state 3).
 void CHeli::Patrol() {
 	if (this->TurnToStartHeading()) {
 		this->pointAnimation = this->animations->entries[this->nearest + this->pointIndex * 2];
@@ -109,8 +108,7 @@ void CHeli::Patrol() {
 
 // Address: 0x000E17D0
 // Status: matching
-// State 4: turns toward the player; state 2 once the player is within the
-// range at the other end of the animation of the point.
+// State 4: turns toward the player; state 2 once the player is out of range and nearer to the other end of the animation of the point.
 void CHeli::HoverAtPoint() {
 	if (!(this->owner->flags & 0x4000000)) {
 		int angles[3];

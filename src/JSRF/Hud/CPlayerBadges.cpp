@@ -173,24 +173,24 @@ void CPlayerBadges::Exec0Default() {
 				PlayerBadge * badge = &this->badges[i];
 				switch (badge->type) {
 				case 1:
-					badge->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81);
 					badge->colour = 0xFFFA9C37;
 					break;
 				case 2:
-					badge->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x82);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x82);
 					badge->colour = 0xFFB4D400;
 					break;
 				case 3:
-					badge->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x83);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x83);
 					badge->colour = 0xFF007DB8;
 					break;
 				case 4:
-					badge->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x84);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x84);
 					badge->colour = 0xFF00AB4A;
 					break;
 				case 5:
 				case 7:
-					badge->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x85);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x85);
 					badge->colour = 0xFFFF6400;
 					break;
 				}
@@ -205,7 +205,7 @@ void CPlayerBadges::Exec0Default() {
 				badge->position[3] = g_badgeIconOffsets[i + this->layout * 4][0];
 				badge->position[4] = g_badgeIconOffsets[i + this->layout * 4][1];
 				badge->position[5] = g_badgeIconOffsets[i + this->layout * 4][2];
-				badge->icon = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->character], 0, 0);
+				badge->icon = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[badge->character], 0, 0);
 				if (badge->sprite != NULL) {
 					badge->sprite->flags &= ~1;
 					badge->sprite->flags |= 1;
@@ -227,7 +227,7 @@ void CPlayerBadges::Exec0Default() {
 		break;
 	case 0:
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
-		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
+		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
 			case 5:
 				this->players = 2;
@@ -247,7 +247,7 @@ void CPlayerBadges::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->badges[i].character = g_playerCharIds[player->charID];
+					this->badges[i].character = g_charPortraitIds[player->charID];
 					this->badges[i].player = player->controllerIndex;
 					found++;
 				}
@@ -320,7 +320,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-22.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(this->position);
+		TranslateCoord(this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -338,16 +338,16 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				g_pMGameGLInterface->GetMaterialPart(badge->sprite->meshes->parts->texture, 1, &material);
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, 1, badge->colour);
-				SetTranslateTransformed(badge->position[0], badge->position[1], badge->position[2] + 0.5f);
+				Translate(badge->position[0], badge->position[1], badge->position[2] + 0.5f);
 				badge->sprite->Draw(NULL, 0.0f);
 				g_pMGameGLInterface->SetMaterialPart(badge->sprite->meshes->parts->texture, 1, material);
 				PopMatrix();
 				PushMatrix();
-				TranslateTransformed(badge->icon->meshes->nodeMatrix.m);
-				SetTranslateTransformed(badge->position[3], badge->position[4], badge->position[5]);
-				SetTranslateTransformedCoord(badge->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(badge->icon->meshes->nodeMatrix.m);
+				Translate(badge->position[3], badge->position[4], badge->position[5]);
+				TranslateCoord(badge->icon->meshes->nodeMatrix.m);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateTransformed(badge->icon->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(badge->icon->meshes->nodeMatrix.m);
 				badge->icon->Draw(NULL, 0.0f);
 				PopMatrix();
 				if (this->quad != NULL) {
@@ -400,7 +400,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[1][3].v = g_hudDigitGlyphs[digit].v1;
 						this->quad->WriteQuad(badge->digits[1], FALSE);
 					}
-					this->quad->SetScale(1.4f, 0.0f);
+					this->quad->SetDepth(1.4f, 0.0f);
 					UINT state = this->quad->EndBatch();
 					this->quad->DrawQuads(state);
 				}

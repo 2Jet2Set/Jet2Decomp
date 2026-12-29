@@ -10,10 +10,10 @@ struct CMainPage : CActBase {
 	DWORD            unused_0x44;
 	int              selected;      // the menu's page 0 selection, PageSelection(0)
 	int              previous;      // same, the one that is shown
-	Progress * sprites[6];    // 0x50, FileGet(eFILETYPE_MAP, 0, 1, 8 + i) or (eFILETYPE_GARAGE, 0, 2, 0x44 + i)
+	CModel * sprites[6];      // 0x50, FileGet(eFILETYPE_MAP, 0, 1, 8 + i) or (eFILETYPE_GARAGE, 0, 2, 0x44 + i)
 	BYTE             pad_0x68[0x80 - 0x68];
 	D3DVECTOR        position;      // 0x80
-	Progress * background;    // 0x8C
+	CModel * background;      // 0x8C
 	Motion * anim;         // 0x90, FileGet(eFILETYPE_MAP, 0, 2, 0) or (eFILETYPE_GARAGE, 0, 3, 4)
 	float            animFrame;     // 0x94
 	float            amount;        // 0x98, how far the highlighted sprite is lit

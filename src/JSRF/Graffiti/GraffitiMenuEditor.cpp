@@ -3,8 +3,8 @@ Object 0x001302B0-0x00132D5F: members of the graffiti menu CGraffitiMenu (the ac
 for the tag editor. They step the stamp picker (0x1302B0, 0x1302F0), make and free the textures and quad
 buffers of the editor (0x1303F0-0x1307C0), steer the brush (0x1308B0, 0x1308D0), spray grains and paint
 them into the picture (0x130BA0-0x1316F0), draw the cursor and the picture (0x131720, 0x131F60), draw the
-quads of the board (0x1320E0, 0x132290), make and free the size quads (0x132550, 0x132580), count down
-the grains of the slots (0x1325B0), draw the pen strokes (0x132600, 0x1328D0) and step the editor
+backgrounds (0x1320E0, 0x132290), make and free the quads of the second (0x132550, 0x132580), count down
+the grains (0x1325B0), draw the brush strokes (0x132600, 0x1328D0) and step the editor
 (0x132BC0). Functions are in original address order.
 
 */
@@ -28,7 +28,7 @@ void CGraffitiMenu::UnpackStamp() {
 
 // Address: 0x001302F0
 // Status: matching
-// Steps the stamp with the up and down buttons (held buttons repeat after 25 frames), plays the click and
+// Steps the stamp with the left and right buttons (held buttons repeat after 25 frames), plays the click and
 // unpacks the new stamp. Marks four flags of the menu either way.
 void CGraffitiMenu::StepStamp() {
 	if (this->padState == 0) {
@@ -75,7 +75,7 @@ void CGraffitiMenu::StepStamp() {
 // The pixel loop is a plain loop with the byte index in a local; VC7 unrolls it by four itself, and only then
 // are the stores addressed index first ([eax+edi+k]) as in the original. Unrolled by hand it is pointer first.
 // Makes the four quad buffers and the three textures of the editor: the picture (two textures of the size of
-// the tag, cleared) and a 32 by 32 one on which the bitmap of the tool is drawn, white where it is set.
+// the tag, cleared) and a 32 by 32 one on which the bitmap of the brush size is drawn, white where it is set.
 void CGraffitiMenu::CreateEditor() {
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_editorPictureQuads) < 0) {
 		g_editorPictureQuads = NULL;
@@ -86,16 +86,16 @@ void CGraffitiMenu::CreateEditor() {
 	if (g_drawFactory->CreateQuadBatch(1, 0, &g_brushCursorQuads) < 0) {
 		g_brushCursorQuads = NULL;
 	}
-	if (g_drawFactory->CreateQuadBatch(1, 0, &g_menuQuads) < 0) {
-		g_menuQuads = NULL;
+	if (g_drawFactory->CreateQuadBatch(1, 0, &g_canvasBackgroundQuads) < 0) {
+		g_canvasBackgroundQuads = NULL;
 	}
 	g_pMGameGLInterface->SetAddressMode(0, 0);
-	this->canvasKey = g_textureSlots.CreateBlankTextureKey(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
+	this->canvasKey = g_textureSlots.CreateBlankTextureKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->canvasKey), 2, (CSurface **)&this->canvasSurface);
 	this->canvasSurface->Fill(0);
 	g_pMGameGLInterface->SetAddressMode(0, 0);
-	this->renderKey = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch);
+	this->renderKey = g_textureSlots.CreateRenderTargetKey(g_pictureFrames[this->zoom * 5 + this->tagSize].pitch);
 	g_pMGameGLInterface->SetAddressMode(0, 1);
 	g_pMGameGLInterface->CreateSurface(0, 0, g_textureSlots.getTexIndex(this->renderKey), 2, (CSurface **)&this->renderSurface);
 	this->renderSurface->Fill(0);
@@ -109,7 +109,7 @@ void CGraffitiMenu::CreateEditor() {
 	for (UINT y = 0; y < 24; y++) {
 		for (UINT x = 0; x < 24; x++) {
 			UINT i = (y * 32 + x) * 4;
-			if (g_brushOutlines[y + this->tool * 24][x] != 0) {
+			if (g_brushOutlines[y + this->brushSize * 24][x] != 0) {
 				this->pixels[i + 2] = 0;
 				this->pixels[i + 1] = 0;
 				this->pixels[i] = 0xFF;
@@ -138,7 +138,7 @@ void CGraffitiMenu::ClearEditor() {
 	g_editorPictureQuads = NULL;
 	g_unusedQuads = NULL;
 	g_brushCursorQuads = NULL;
-	g_menuQuads = NULL;
+	g_canvasBackgroundQuads = NULL;
 }
 
 // Address: 0x001307C0
@@ -157,9 +157,9 @@ void CGraffitiMenu::FreeEditor() {
 		g_brushCursorQuads->Release();
 		g_brushCursorQuads = NULL;
 	}
-	if (g_menuQuads != NULL) {
-		g_menuQuads->Release();
-		g_menuQuads = NULL;
+	if (g_canvasBackgroundQuads != NULL) {
+		g_canvasBackgroundQuads->Release();
+		g_canvasBackgroundQuads = NULL;
 	}
 	if (this->canvasKey != 0xFFFFFFFF) {
 		g_textureSlots.ReleaseTexture(this->canvasKey);
@@ -186,12 +186,12 @@ void CGraffitiMenu::FreeEditor() {
 
 // Address: 0x001308B0
 // Status: matching
-// Steps the tool back with the button 0x100, wrapping from the first to the last (five tools).
-void CGraffitiMenu::PreviousTool() {
+// Steps the brush size back with the button 0x100, wrapping from the first to the last (five sizes).
+void CGraffitiMenu::StepBrushSize() {
 	if (g_activeControllerInput.pressedButtonMask & 0x100) {
-		this->tool--;
-		if (this->tool < 0) {
-			this->tool = 4;
+		this->brushSize--;
+		if (this->brushSize < 0) {
+			this->brushSize = 4;
 		}
 	}
 }
@@ -199,18 +199,18 @@ void CGraffitiMenu::PreviousTool() {
 // Address: 0x001308D0
 // Status: matching
 // Moves the brush with the left stick (twice the stick a frame), keeps it inside the picture less the
-// size of the tool, and scrolls the picture when the brush gets within 50 of its edge.
+// reach of the brush, and scrolls the picture when the brush gets within 50 of its edge.
 void CGraffitiMenu::MoveBrush() {
 	float limit;
-	UINT variant = this->variant;
+	UINT tagSize = this->tagSize;
 	if (g_activeControllerInput.lStickMagnitude < 0.2) {
 		this->still++;
 		return;
 	}
 	this->still = 0;
 	float dx = g_activeControllerInput.lStickX + g_activeControllerInput.lStickX;
-	int size = this->sizeIndex;
-	int index = size * 5 + variant;
+	int zoom = this->zoom;
+	int index = zoom * 5 + tagSize;
 	float dy = g_activeControllerInput.lStickY + g_activeControllerInput.lStickY;
 	if (this->brushX <= g_pictureFrames[index].width) {
 		this->brushX = dx + this->brushX;
@@ -218,8 +218,8 @@ void CGraffitiMenu::MoveBrush() {
 	if (this->brushY <= g_pictureFrames[index].height) {
 		this->brushY = dy + this->brushY;
 	}
-	float low = g_brushMinOffset[this->tool] * g_sizeScales[size];
-	float reach = (g_brushReach[this->tool] + 2.0f) * g_sizeScales[size];
+	float low = g_brushMinOffset[this->brushSize] * g_zoomScales[zoom];
+	float reach = (g_brushReach[this->brushSize] + 2.0f) * g_zoomScales[zoom];
 	float highX = g_pictureFrames[index].width - reach;
 	if (highX < this->brushX) {
 		this->brushX = highX;
@@ -275,14 +275,14 @@ void CGraffitiMenu::MoveBrush() {
 
 // Address: 0x00130BA0
 // Status: matching
-// The original reloads this->tool after the store of the speed and never uses it: a test on the tool whose
+// The original reloads this->brushSize after the store of the speed and never uses it: a test on it whose
 // two arms are the same, merged after register allocation (compare and jump gone, the load kept). The arms
 // hold the two stores in this order, with the store of +0x08 after the test. The life added in each arm of
 // the still test (not once after it) gives the original's this in esi and the extra life in ebx.
 // Starts a grain of the spray at the brush once the pause since the last one is over: it takes the first free
-// grain of the 16, scales the position to the size of the picture, scatters it by the tool's mask and gives it
+// grain of the 16, scales the position to the size of the picture, scatters it by its mask and gives it
 // its colour, its strength as alpha and a life of 60 frames plus a random number. The pause until the next
-// grain is the tool's, plus a random number when the stick is still.
+// grain is that of the brush size, plus a random number when the stick is still.
 void CGraffitiMenu::StartGrain() {
 	if (this->sprayDelay < 0x78) {
 		return;
@@ -298,17 +298,17 @@ found:
 	this->grains[n].active = 1;
 	this->grains[n].x = this->brushX;
 	this->grains[n].y = this->brushY;
-	if (this->sizeIndex == 1) {
+	if (this->zoom == 1) {
 		this->grains[n].x = this->grains[n].x * 0.5f;
 		this->grains[n].y = this->grains[n].y * 0.5f;
-	} else if (this->sizeIndex == 2) {
+	} else if (this->zoom == 2) {
 		this->grains[n].x = this->grains[n].x * 0.25f;
 		this->grains[n].y = this->grains[n].y * 0.25f;
 	}
 	this->grains[n].x = this->grains[n].x + 12.0f;
 	this->grains[n].y = this->grains[n].y + 12.0f;
 	UINT r = Random();
-	r = g_grainScatterMasks[this->tool] & (this->counter + r);
+	r = g_grainScatterMasks[this->brushSize] & (this->counter + r);
 	float scatter;
 	if ((r & 1) != 0) {
 		scatter = g_grainScatterOdd[r];
@@ -330,8 +330,8 @@ found:
 		}
 		this->grains[n].life = this->grains[n].life + (WORD)extra;
 	}
-	this->grains[n].speed = g_grainSpeeds[this->tool];
-	if (this->tool == 4) {
+	this->grains[n].speed = g_grainSpeeds[this->brushSize];
+	if (this->brushSize == 4) {
 		this->grains[n].wait = 1;
 		this->grains[n].count = 1;
 	} else {
@@ -347,11 +347,11 @@ found:
 		alpha = 0xFE;
 	}
 	this->grains[n].alpha = (BYTE)alpha;
-	this->sprayDelay = g_grainDelays[this->tool];
+	this->sprayDelay = g_grainDelays[this->brushSize];
 	r = Random();
 	this->sprayDelay = this->sprayDelay + (r & 7);
 	if (this->still == 0) {
-		this->sprayDelay = g_grainDelays[this->tool] + this->sprayDelay;
+		this->sprayDelay = g_grainDelays[this->brushSize] + this->sprayDelay;
 	}
 }
 
@@ -370,20 +370,20 @@ void CGraffitiMenu::PaintGrain(int index) {
 	BYTE * pixels;
 	this->canvasSurface->Lock((void **)&pixels, 0, 0);
 	this->pixels = pixels;
-	if ((float)(UINT)(x + 2) >= g_pictureFrames[this->sizeIndex * 5 + this->variant].u1) {
+	if ((float)(UINT)(x + 2) >= g_pictureFrames[this->zoom * 5 + this->tagSize].u1) {
 		return;
 	}
-	if ((float)(UINT)y >= g_pictureFrames[this->sizeIndex * 5 + this->variant].v1) {
+	if ((float)(UINT)y >= g_pictureFrames[this->zoom * 5 + this->tagSize].v1) {
 		return;
 	}
-	int i = (g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch * y + x) * 4;
+	int i = (g_pictureFrames[this->zoom * 5 + this->tagSize].pitch * y + x) * 4;
 	this->pixels[i + 2] = this->grains[index].red;
 	this->pixels[i + 1] = this->grains[index].green;
 	this->pixels[i] = this->grains[index].blue;
 	this->pixels[i + 3] = this->grains[index].alpha;
 	for (int k = 1; k < 3; k++) {
 		if (this->grains[index].count >= k + 1) {
-			int j = (g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch * y + x + k) * 4;
+			int j = (g_pictureFrames[this->zoom * 5 + this->tagSize].pitch * y + x + k) * 4;
 			this->pixels[j + 2] = this->grains[index].red;
 			this->pixels[j + 1] = this->grains[index].green;
 			this->pixels[j] = this->grains[index].blue;
@@ -396,9 +396,9 @@ void CGraffitiMenu::PaintGrain(int index) {
 // Address: 0x00130FD0
 // Status: matching
 // The size of the stamp: the original branches (then: ebx = 0x20 and the slot; else: the slot = 0x18; then
-// ebx from the slot), which a plain if/else or ternary turns into setcc/lea. The else-if on the tool has two
+// ebx from the slot), which a plain if/else or ternary turns into setcc/lea. The else-if on the brush size has two
 // equal arms: VC7 merges them after the if-conversion pass and drops the compare in memory.
-// Paints the brush into the picture: for each pixel of the stamp (32 by 32) or of the bitmap of the tool (24 by
+// Paints the brush into the picture: for each pixel of the stamp (32 by 32) or of the bitmap of the brush size (24 by
 // 24) that lies inside the texture at the brush position, writes the colour and the alpha (or clear for the
 // eraser, mode 2) into the pixels of the surface.
 void CGraffitiMenu::PaintBrush() {
@@ -408,7 +408,7 @@ void CGraffitiMenu::PaintBrush() {
 	UINT size;
 	if (this->screen == 1) {
 		size = 0x20;
-	} else if (this->tool == 0) {
+	} else if (this->brushSize == 0) {
 		size = 0x18;
 	} else {
 		size = 0x18;
@@ -421,11 +421,11 @@ void CGraffitiMenu::PaintBrush() {
 	Random();
 	for (UINT col = 0; col < size; col++) {
 		for (UINT row = 0; row < size; row++) {
-			BOOL outside = (float)col + this->lineX >= g_pictureFrames[this->sizeIndex * 5 + this->variant].u1;
+			BOOL outside = (float)col + this->lineX >= g_pictureFrames[this->zoom * 5 + this->tagSize].u1;
 			if (outside) {
 				continue;
 			}
-			if ((float)row + this->lineY >= g_pictureFrames[this->sizeIndex * 5 + this->variant].v1) {
+			if ((float)row + this->lineY >= g_pictureFrames[this->zoom * 5 + this->tagSize].v1) {
 				continue;
 			}
 			if (this->screen == 1) {
@@ -433,11 +433,11 @@ void CGraffitiMenu::PaintBrush() {
 					continue;
 				}
 			} else {
-				if (g_brushShapes[row + this->tool * 24][col] == 0) {
+				if (g_brushShapes[row + this->brushSize * 24][col] == 0) {
 					continue;
 				}
 			}
-			UINT i = ((int)this->lineX + (col + ((int)this->lineY + row) * g_pictureFrames[this->sizeIndex * 5 + this->variant].pitch)) * 4;
+			UINT i = ((int)this->lineX + (col + ((int)this->lineY + row) * g_pictureFrames[this->zoom * 5 + this->tagSize].pitch)) * 4;
 			if (this->screen == 2) {
 				this->pixels[i + 2] = 0;
 				this->pixels[i + 1] = 0;
@@ -456,7 +456,7 @@ void CGraffitiMenu::PaintBrush() {
 // Address: 0x001316F0
 // Status: matching
 // Clears the two picture surfaces, then does what ResetLayer does (a tail call).
-void CGraffitiMenu::ClearPictures() {
+void CGraffitiMenu::EraseAll() {
 	this->canvasSurface->Fill(0);
 	this->renderSurface->Fill(0);
 	this->ResetLayer();
@@ -465,7 +465,7 @@ void CGraffitiMenu::ClearPictures() {
 // Address: 0x00131720
 // Status: matching
 // Quality: stand-in (the left and top of the quad go through double locals so that the stores share a narrowed value)
-// Draws the cursor of the editor: the colours of its outline blink every 16 frames; the bitmap of the tool (or,
+// Draws the cursor of the editor: the colours of its outline blink every 16 frames; the bitmap of the brush size (or,
 // with the stamp picker, the stamp) is painted into the 32 by 32 texture with the blinking colour, and a quad of
 // that texture is placed at the brush.
 // The quad's edges are locals declared at their first store: left and top are doubles, so that each store narrows
@@ -507,7 +507,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 	} else {
 		for (UINT y = 0; y < 25; y++) {
 			for (UINT x = 0; x < 25; x++) {
-				if (x == 24 || y == 24 || g_brushOutlines[y + this->tool * 24][x] == 0) {
+				if (x == 24 || y == 24 || g_brushOutlines[y + this->brushSize * 24][x] == 0) {
 					this->pixels[(y * 32 + x) * 4 + 2] = 0;
 					this->pixels[(y * 32 + x) * 4 + 1] = 0;
 					this->pixels[(y * 32 + x) * 4] = 0;
@@ -527,15 +527,15 @@ void CGraffitiMenu::DrawBrushCursor() {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->brushKey);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->brushKey));
 		}
-		int size = this->sizeIndex;
-		float low = g_cursorMinOffset[this->tool] * g_cursorSizeScales[size];
-		float reach = g_cursorReach[this->tool] * g_cursorSizeScales[size];
+		int zoom = this->zoom;
+		float low = g_cursorMinOffset[this->brushSize] * g_cursorZoomScales[zoom];
+		float reach = g_cursorReach[this->brushSize] * g_cursorZoomScales[zoom];
 		if (this->cursorMode == 3) {
-			low = g_stampCursorMinOffset * g_cursorSizeScales[size];
-			reach = g_stampCursorReach * g_cursorSizeScales[size];
+			low = g_stampCursorMinOffset * g_cursorZoomScales[zoom];
+			reach = g_stampCursorReach * g_cursorZoomScales[zoom];
 		}
-		int variant = this->variant;
-		int index = size + variant + size * 4;
+		int tagSize = this->tagSize;
+		int index = zoom + tagSize + zoom * 4;
 		if (g_pictureFrames[index].width - reach < this->brushX) {
 			this->brushX = g_pictureFrames[index].width - reach;
 		}
@@ -550,9 +550,9 @@ void CGraffitiMenu::DrawBrushCursor() {
 		}
 		float x = this->brushX;
 		float y;
-		if (size == 0) {
+		if (zoom == 0) {
 			y = this->brushY;
-		} else if (size == 1) {
+		} else if (zoom == 1) {
 			x = x * 0.5f;
 			y = this->brushY * 0.5f;
 		} else {
@@ -563,44 +563,44 @@ void CGraffitiMenu::DrawBrushCursor() {
 		if (this->cursorMode == 3) {
 			side = 32.0f;
 		}
-		this->cursorX = -(g_pictureFrames[variant].width * 0.5f);
-		this->cursorY = g_pictureFrames[variant].height * 0.5f;
+		this->cursorX = -(g_pictureFrames[tagSize].width * 0.5f);
+		this->cursorY = g_pictureFrames[tagSize].height * 0.5f;
 		float cx = this->cursorX + (x + 20.0f);
 		this->cursorX = cx;
 		float cy = this->cursorY - (y + 12.0f);
 		this->cursorY = cy;
-		this->cursorX = cx * g_pictureScales[variant].x;
-		this->cursorY = cy * g_pictureScales[variant].y;
+		this->cursorX = cx * g_pictureScales[tagSize].x;
+		this->cursorY = cy * g_pictureScales[tagSize].y;
 		double left = x;
-		this->quadB[0].x = left;
+		this->brushCursorVertices[0].x = left;
 		double top = y;
-		this->quadB[0].y = top;
-		this->quadB[0].colour = 0xFFFFFFFF;
-		this->quadB[0].specular = 0;
-		this->quadB[0].u = 0;
-		this->quadB[0].v = 0;
+		this->brushCursorVertices[0].y = top;
+		this->brushCursorVertices[0].colour = 0xFFFFFFFF;
+		this->brushCursorVertices[0].specular = 0;
+		this->brushCursorVertices[0].u = 0;
+		this->brushCursorVertices[0].v = 0;
 		float right = side + x;
-		this->quadB[1].x = right;
-		this->quadB[1].y = top;
-		this->quadB[1].colour = 0xFFFFFFFF;
-		this->quadB[1].specular = 0;
-		this->quadB[1].u = side;
-		this->quadB[1].v = 0;
-		this->quadB[2].x = left;
+		this->brushCursorVertices[1].x = right;
+		this->brushCursorVertices[1].y = top;
+		this->brushCursorVertices[1].colour = 0xFFFFFFFF;
+		this->brushCursorVertices[1].specular = 0;
+		this->brushCursorVertices[1].u = side;
+		this->brushCursorVertices[1].v = 0;
+		this->brushCursorVertices[2].x = left;
 		float bottom = side + y;
-		this->quadB[2].y = bottom;
-		this->quadB[2].colour = 0xFFFFFFFF;
-		this->quadB[2].specular = 0;
-		this->quadB[2].u = 0;
-		this->quadB[2].v = side;
-		this->quadB[3].x = right;
-		this->quadB[3].y = bottom;
-		this->quadB[3].colour = 0xFFFFFFFF;
-		this->quadB[3].specular = 0;
-		this->quadB[3].u = side;
-		this->quadB[3].v = side;
-		g_brushCursorQuads->SetScale(5.0f, -0.1f);
-		g_brushCursorQuads->WriteQuad(this->quadB, 0);
+		this->brushCursorVertices[2].y = bottom;
+		this->brushCursorVertices[2].colour = 0xFFFFFFFF;
+		this->brushCursorVertices[2].specular = 0;
+		this->brushCursorVertices[2].u = 0;
+		this->brushCursorVertices[2].v = side;
+		this->brushCursorVertices[3].x = right;
+		this->brushCursorVertices[3].y = bottom;
+		this->brushCursorVertices[3].colour = 0xFFFFFFFF;
+		this->brushCursorVertices[3].specular = 0;
+		this->brushCursorVertices[3].u = side;
+		this->brushCursorVertices[3].v = side;
+		g_brushCursorQuads->SetDepth(5.0f, -0.1f);
+		g_brushCursorQuads->WriteQuad(this->brushCursorVertices, 0);
 		g_brushCursorQuads->EndBatch();
 	}
 	g_brushCursorQuads->DrawQuads(1);
@@ -608,7 +608,7 @@ void CGraffitiMenu::DrawBrushCursor() {
 
 // Address: 0x00131F60
 // Status: matching
-// Draws the picture of the editor: its quad takes the whole texture of the variant. The draw is skipped while
+// Draws the picture of the editor: its quad takes the whole texture of the tag size. The draw is skipped while
 // the quad buffer is not ready, but the two settings after it are always made.
 void CGraffitiMenu::DrawEditorPicture() {
 	if (g_editorPictureQuads->BeginBatch() >= 0) {
@@ -616,159 +616,159 @@ void CGraffitiMenu::DrawEditorPicture() {
 			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->canvasKey);
 			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->canvasKey));
 		}
-		this->quadA[0].x = 0;
-		this->quadA[0].y = 0;
-		this->quadA[0].specular = 0;
-		this->quadA[0].colour = 0xFFFFFFFF;
-		this->quadA[0].u = g_pictureFrames[this->variant].u0;
-		this->quadA[0].v = g_pictureFrames[this->variant].v0;
-		this->quadA[1].x = g_pictureFrames[this->variant].width;
-		this->quadA[1].y = 0;
-		this->quadA[1].colour = 0xFFFFFFFF;
-		this->quadA[1].specular = 0;
-		this->quadA[1].u = g_pictureFrames[this->variant].u1;
-		this->quadA[1].v = g_pictureFrames[this->variant].v0;
-		this->quadA[2].x = 0;
-		this->quadA[2].y = g_pictureFrames[this->variant].height;
-		this->quadA[2].colour = 0xFFFFFFFF;
-		this->quadA[2].specular = 0;
-		this->quadA[2].u = g_pictureFrames[this->variant].u0;
-		this->quadA[2].v = g_pictureFrames[this->variant].v1;
-		this->quadA[3].x = g_pictureFrames[this->variant].width;
-		this->quadA[3].y = g_pictureFrames[this->variant].height;
-		this->quadA[3].colour = 0xFFFFFFFF;
-		this->quadA[3].specular = 0;
-		this->quadA[3].u = g_pictureFrames[this->variant].u1;
-		this->quadA[3].v = g_pictureFrames[this->variant].v1;
-		g_editorPictureQuads->WriteQuad(this->quadA, 0);
+		this->canvasVertices[0].x = 0;
+		this->canvasVertices[0].y = 0;
+		this->canvasVertices[0].specular = 0;
+		this->canvasVertices[0].colour = 0xFFFFFFFF;
+		this->canvasVertices[0].u = g_pictureFrames[this->tagSize].u0;
+		this->canvasVertices[0].v = g_pictureFrames[this->tagSize].v0;
+		this->canvasVertices[1].x = g_pictureFrames[this->tagSize].width;
+		this->canvasVertices[1].y = 0;
+		this->canvasVertices[1].colour = 0xFFFFFFFF;
+		this->canvasVertices[1].specular = 0;
+		this->canvasVertices[1].u = g_pictureFrames[this->tagSize].u1;
+		this->canvasVertices[1].v = g_pictureFrames[this->tagSize].v0;
+		this->canvasVertices[2].x = 0;
+		this->canvasVertices[2].y = g_pictureFrames[this->tagSize].height;
+		this->canvasVertices[2].colour = 0xFFFFFFFF;
+		this->canvasVertices[2].specular = 0;
+		this->canvasVertices[2].u = g_pictureFrames[this->tagSize].u0;
+		this->canvasVertices[2].v = g_pictureFrames[this->tagSize].v1;
+		this->canvasVertices[3].x = g_pictureFrames[this->tagSize].width;
+		this->canvasVertices[3].y = g_pictureFrames[this->tagSize].height;
+		this->canvasVertices[3].colour = 0xFFFFFFFF;
+		this->canvasVertices[3].specular = 0;
+		this->canvasVertices[3].u = g_pictureFrames[this->tagSize].u1;
+		this->canvasVertices[3].v = g_pictureFrames[this->tagSize].v1;
+		g_editorPictureQuads->WriteQuad(this->canvasVertices, 0);
 		g_editorPictureQuads->EndBatch();
 	}
-	g_editorPictureQuads->SetScale(14900.0f, -0.1f);
+	g_editorPictureQuads->SetDepth(14900.0f, -0.1f);
 	g_editorPictureQuads->DrawQuads(1);
 }
 
 // Address: 0x001320E0
 // Status: matching
-// Draws the quad of the menu with the texture textures4[0], white, over the whole picture of its variant.
-void CGraffitiMenu::DrawMenuQuad() {
-	if (g_menuQuads->BeginBatch() >= 0) {
-		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textures4[0])) {
-			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textures4[0]);
-			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textures4[0]));
+// Draws the background of the canvas with the texture backgroundTextures[0], white, over the whole picture of the tag size.
+void CGraffitiMenu::DrawCanvasBackground() {
+	if (g_canvasBackgroundQuads->BeginBatch() >= 0) {
+		if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[0])) {
+			g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[0]);
+			g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
 		}
-		this->quad[0].x = 0;
-		this->quad[0].y = 0;
-		this->quad[0].colour = 0xFFFFFFFF;
-		this->quad[0].specular = 0;
-		this->quad[0].u = g_menuQuadUVs[this->variant].u0;
-		this->quad[0].v = g_menuQuadUVs[this->variant].v0;
-		this->quad[1].x = g_pictureFrames[this->variant].width;
-		this->quad[1].y = 0;
-		this->quad[1].colour = 0xFFFFFFFF;
-		this->quad[1].specular = 0;
-		this->quad[1].u = g_menuQuadUVs[this->variant].u1;
-		this->quad[1].v = g_menuQuadUVs[this->variant].v0;
-		this->quad[2].x = 0;
-		this->quad[2].y = g_pictureFrames[this->variant].height;
-		this->quad[2].colour = 0xFFFFFFFF;
-		this->quad[2].specular = 0;
-		this->quad[2].u = g_menuQuadUVs[this->variant].u0;
-		this->quad[2].v = g_menuQuadUVs[this->variant].v1;
-		this->quad[3].x = g_pictureFrames[this->variant].width;
-		this->quad[3].y = g_pictureFrames[this->variant].height;
-		this->quad[3].colour = 0xFFFFFFFF;
-		this->quad[3].specular = 0;
-		this->quad[3].u = g_menuQuadUVs[this->variant].u1;
-		this->quad[3].v = g_menuQuadUVs[this->variant].v1;
-		g_menuQuads->WriteQuad(this->quad, 0);
-		g_menuQuads->EndBatch();
+		this->canvasBackgroundVertices[0].x = 0;
+		this->canvasBackgroundVertices[0].y = 0;
+		this->canvasBackgroundVertices[0].colour = 0xFFFFFFFF;
+		this->canvasBackgroundVertices[0].specular = 0;
+		this->canvasBackgroundVertices[0].u = g_canvasBackgroundUVs[this->tagSize].u0;
+		this->canvasBackgroundVertices[0].v = g_canvasBackgroundUVs[this->tagSize].v0;
+		this->canvasBackgroundVertices[1].x = g_pictureFrames[this->tagSize].width;
+		this->canvasBackgroundVertices[1].y = 0;
+		this->canvasBackgroundVertices[1].colour = 0xFFFFFFFF;
+		this->canvasBackgroundVertices[1].specular = 0;
+		this->canvasBackgroundVertices[1].u = g_canvasBackgroundUVs[this->tagSize].u1;
+		this->canvasBackgroundVertices[1].v = g_canvasBackgroundUVs[this->tagSize].v0;
+		this->canvasBackgroundVertices[2].x = 0;
+		this->canvasBackgroundVertices[2].y = g_pictureFrames[this->tagSize].height;
+		this->canvasBackgroundVertices[2].colour = 0xFFFFFFFF;
+		this->canvasBackgroundVertices[2].specular = 0;
+		this->canvasBackgroundVertices[2].u = g_canvasBackgroundUVs[this->tagSize].u0;
+		this->canvasBackgroundVertices[2].v = g_canvasBackgroundUVs[this->tagSize].v1;
+		this->canvasBackgroundVertices[3].x = g_pictureFrames[this->tagSize].width;
+		this->canvasBackgroundVertices[3].y = g_pictureFrames[this->tagSize].height;
+		this->canvasBackgroundVertices[3].colour = 0xFFFFFFFF;
+		this->canvasBackgroundVertices[3].specular = 0;
+		this->canvasBackgroundVertices[3].u = g_canvasBackgroundUVs[this->tagSize].u1;
+		this->canvasBackgroundVertices[3].v = g_canvasBackgroundUVs[this->tagSize].v1;
+		g_canvasBackgroundQuads->WriteQuad(this->canvasBackgroundVertices, 0);
+		g_canvasBackgroundQuads->EndBatch();
 	}
-	g_menuQuads->SetScale(15000.0f, -0.1f);
-	g_menuQuads->DrawQuads(1);
+	g_canvasBackgroundQuads->SetDepth(15000.0f, -0.1f);
+	g_canvasBackgroundQuads->DrawQuads(1);
 }
 
 // Address: 0x00132290
 // Status: matching
-// Draws the quad of size index `index`: the texture is textures4[1] for the first size, textures4[2] for
-// the second and textures4[0] for the others. The vertices are written vertex by vertex in natural order.
+// Draws the background of the size `index`: the texture is backgroundTextures[1] for the first size, backgroundTextures[2] for
+// the second and backgroundTextures[0] for the others. The vertices are written vertex by vertex in natural order.
 // 
-void CGraffitiMenu::DrawSizeQuad(int index) {
-	if (g_sizeQuads[index]->BeginBatch() >= 0) {
+void CGraffitiMenu::DrawPictureBackground(int index) {
+	if (g_pictureBackgroundQuads[index]->BeginBatch() >= 0) {
 		float x = g_picturePositions[index].x;
 		float y = g_picturePositions[index].y;
 		if (index == 0) {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textures4[1])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textures4[1]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textures4[1]));
+			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[1])) {
+				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[1]);
+				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[1]));
 			}
 		} else if (index == 1) {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textures4[2])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textures4[2]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textures4[2]));
+			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[2])) {
+				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[2]);
+				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[2]));
 			}
 		} else {
-			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->textures4[0])) {
-				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->textures4[0]);
-				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->textures4[0]));
+			if (g_texIndexPerStage[0] != g_textureSlots.getTexIndex(this->backgroundTextures[0])) {
+				g_texIndexPerStage[0] = g_textureSlots.getTexIndex(this->backgroundTextures[0]);
+				g_pMGameGLInterface->setTextureByIndex(0, g_textureSlots.getTexIndex(this->backgroundTextures[0]));
 			}
 		}
-		g_sizeQuadVertices[index][0].x = x;
-		g_sizeQuadVertices[index][0].y = y;
-		g_sizeQuadVertices[index][0].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][0].specular = 0;
-		g_sizeQuadVertices[index][0].u = g_sizeQuadUVs[index].c[0];
-		g_sizeQuadVertices[index][0].v = g_sizeQuadUVs[index].c[1];
-		g_sizeQuadVertices[index][1].x = x + g_pictureFrames[index].width;
-		g_sizeQuadVertices[index][1].y = y;
-		g_sizeQuadVertices[index][1].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][1].specular = 0;
-		g_sizeQuadVertices[index][1].u = g_sizeQuadUVs[index].c[4];
-		g_sizeQuadVertices[index][1].v = g_sizeQuadUVs[index].c[5];
-		g_sizeQuadVertices[index][2].x = x;
-		g_sizeQuadVertices[index][2].y = y + g_pictureFrames[index].height;
-		g_sizeQuadVertices[index][2].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][2].specular = 0;
-		g_sizeQuadVertices[index][2].u = g_sizeQuadUVs[index].c[2];
-		g_sizeQuadVertices[index][2].v = g_sizeQuadUVs[index].c[3];
-		g_sizeQuadVertices[index][3].x = x + g_pictureFrames[index].width;
-		g_sizeQuadVertices[index][3].y = y + g_pictureFrames[index].height;
-		g_sizeQuadVertices[index][3].colour = 0xFFFFFFFF;
-		g_sizeQuadVertices[index][3].specular = 0;
-		g_sizeQuadVertices[index][3].u = g_sizeQuadUVs[index].c[6];
-		g_sizeQuadVertices[index][3].v = g_sizeQuadUVs[index].c[7];
-		g_sizeQuads[index]->WriteQuad(g_sizeQuadVertices[index], 0);
-		g_sizeQuads[index]->EndBatch();
+		g_pictureBackgroundVertices[index][0].x = x;
+		g_pictureBackgroundVertices[index][0].y = y;
+		g_pictureBackgroundVertices[index][0].colour = 0xFFFFFFFF;
+		g_pictureBackgroundVertices[index][0].specular = 0;
+		g_pictureBackgroundVertices[index][0].u = g_pictureBackgroundUVs[index].c[0];
+		g_pictureBackgroundVertices[index][0].v = g_pictureBackgroundUVs[index].c[1];
+		g_pictureBackgroundVertices[index][1].x = x + g_pictureFrames[index].width;
+		g_pictureBackgroundVertices[index][1].y = y;
+		g_pictureBackgroundVertices[index][1].colour = 0xFFFFFFFF;
+		g_pictureBackgroundVertices[index][1].specular = 0;
+		g_pictureBackgroundVertices[index][1].u = g_pictureBackgroundUVs[index].c[4];
+		g_pictureBackgroundVertices[index][1].v = g_pictureBackgroundUVs[index].c[5];
+		g_pictureBackgroundVertices[index][2].x = x;
+		g_pictureBackgroundVertices[index][2].y = y + g_pictureFrames[index].height;
+		g_pictureBackgroundVertices[index][2].colour = 0xFFFFFFFF;
+		g_pictureBackgroundVertices[index][2].specular = 0;
+		g_pictureBackgroundVertices[index][2].u = g_pictureBackgroundUVs[index].c[2];
+		g_pictureBackgroundVertices[index][2].v = g_pictureBackgroundUVs[index].c[3];
+		g_pictureBackgroundVertices[index][3].x = x + g_pictureFrames[index].width;
+		g_pictureBackgroundVertices[index][3].y = y + g_pictureFrames[index].height;
+		g_pictureBackgroundVertices[index][3].colour = 0xFFFFFFFF;
+		g_pictureBackgroundVertices[index][3].specular = 0;
+		g_pictureBackgroundVertices[index][3].u = g_pictureBackgroundUVs[index].c[6];
+		g_pictureBackgroundVertices[index][3].v = g_pictureBackgroundUVs[index].c[7];
+		g_pictureBackgroundQuads[index]->WriteQuad(g_pictureBackgroundVertices[index], 0);
+		g_pictureBackgroundQuads[index]->EndBatch();
 	}
-	g_sizeQuads[index]->SetScale(this->sceneDepth + 15000.0f, -0.1f);
-	g_sizeQuads[index]->DrawQuads(1);
+	g_pictureBackgroundQuads[index]->SetDepth(this->sceneDepth + 15000.0f, -0.1f);
+	g_pictureBackgroundQuads[index]->DrawQuads(1);
 }
 
 // Address: 0x00132550
 // Status: matching
-// Makes the five quad buffers g_sizeQuads.
-void CGraffitiMenu::CreateSizeQuads() {
+// Makes the five quad buffers g_pictureBackgroundQuads.
+void CGraffitiMenu::CreatePictureBackgroundQuads() {
 	for (int i = 0; i < 5; i++) {
-		g_drawFactory->CreateQuadBatch(1, 0, &g_sizeQuads[i]);
+		g_drawFactory->CreateQuadBatch(1, 0, &g_pictureBackgroundQuads[i]);
 	}
 }
 
 // Address: 0x00132580
 // Status: matching
 // Releases them.
-void CGraffitiMenu::ReleaseSizeQuads() {
+void CGraffitiMenu::ReleasePictureBackgroundQuads() {
 	for (int i = 0; i < 5; i++) {
-		if (g_sizeQuads[i] != NULL) {
-			g_sizeQuads[i]->Release();
-			g_sizeQuads[i] = NULL;
+		if (g_pictureBackgroundQuads[i] != NULL) {
+			g_pictureBackgroundQuads[i]->Release();
+			g_pictureBackgroundQuads[i] = NULL;
 		}
 	}
 }
 
 // Address: 0x001325B0
 // Status: matching
-// Counts down the delays of the 16 slots: a used slot waits `wait` frames, then `life` times calls
+// Counts down the delays of the 16 grains: an active one waits `wait` frames, then `life` times calls
 // PaintGrain (one a frame) and is free when that is 0.
-void CGraffitiMenu::TickSlots() {
+void CGraffitiMenu::StepGrains() {
 	for (int i = 0; i < 16; i++) {
 		if (this->grains[i].active != 0) {
 			if (this->grains[i].wait == 0) {
@@ -791,7 +791,7 @@ void CGraffitiMenu::TickSlots() {
 // counter i is declared in each of the three branches; then VC7 shares cy's slot with dy, the slot of dy
 // (dead in the first branch) with that branch's int-to-float temporary, and tx's slot with stepY.
 // Draws a line from (lastBrushX, lastBrushY) to (brushX, brushY), in the picture shrunk by the factor of
-// sizeIndex, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
+// zoom, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
 // the end of the line the start of the next one.
 void CGraffitiMenu::PaintLine() {
 	float dx, err, dy, stepX, stepY, tx, ty, cx, cy;
@@ -800,11 +800,11 @@ void CGraffitiMenu::PaintLine() {
 	this->pixels = locked;
 	tx = this->brushX;
 	err = 0.0f;
-	if (this->sizeIndex == 0) {
+	if (this->zoom == 0) {
 		ty = this->brushY;
 		cx = this->lastBrushX;
 		cy = this->lastBrushY;
-	} else if (this->sizeIndex == 1) {
+	} else if (this->zoom == 1) {
 		tx = tx * 0.5f;
 		ty = this->brushY * 0.5f;
 		cx = this->lastBrushX * 0.5f;
@@ -886,7 +886,7 @@ void CGraffitiMenu::PaintLine() {
 // Same as PaintLine with the steps k = 24 on screen 1 and 1 otherwise: the line is walked in units of k.
 // The same variables give the original slots (cy apart from dy, i declared in each branch).
 // Draws a line from (lastBrushX, lastBrushY) to (brushX, brushY), in the picture shrunk by the factor of
-// sizeIndex, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
+// zoom, one pixel at a time with PaintBrush (a DDA that steps along the longer axis), then makes
 // the end of the line the start of the next one.
 void CGraffitiMenu::PaintSpacedLine() {
 	float k, dx, err, dy, stepX, stepY, tx, ty, cx, cy;
@@ -900,11 +900,11 @@ void CGraffitiMenu::PaintSpacedLine() {
 	}
 	tx = this->brushX;
 	err = 0.0f;
-	if (this->sizeIndex == 0) {
+	if (this->zoom == 0) {
 		ty = this->brushY;
 		cx = this->lastBrushX;
 		cy = this->lastBrushY;
-	} else if (this->sizeIndex == 1) {
+	} else if (this->zoom == 1) {
 		tx = tx * 0.5f;
 		ty = this->brushY * 0.5f;
 		cx = this->lastBrushX * 0.5f;
@@ -986,7 +986,7 @@ void CGraffitiMenu::PaintSpacedLine() {
 // The call of StartGrain without reloading ecx after MoveBrush is the evidence that 0x001308D0 is in this
 // object. The released test is kept in a bool: written straight into the if, VC7 lays the "pressed" block out
 // first. Both brush coordinates are computed before the copies, which then reload them as integers.
-// Steps the pen of the editor: state 0 and 1 set the pen to the middle of the picture; state 2 moves it
+// Steps the brush of the editor: state 0 and 1 set the brush to the middle of the picture; state 2 moves it
 // and, while the right trigger is held, draws a line to it (the pressure is the trigger, 0 to 255).
 void CGraffitiMenu::StepEditor() {
 	this->framesSinceDraw++;
@@ -997,7 +997,7 @@ void CGraffitiMenu::StepEditor() {
 			this->MoveBrush();
 			if (this->screen == 0) {
 				this->StartGrain();
-				this->TickSlots();
+				this->StepGrains();
 			}
 			float trigger = g_activeControllerInput.rTrigger;
 			bool released = trigger < 0.3f || trigger == 0.0f;
@@ -1037,9 +1037,9 @@ void CGraffitiMenu::StepEditor() {
 		return;
 	}
 	this->mode = 2;
-	this->sizeIndex = 0;
-	this->brushX = g_pictureFrames[this->variant].width * 0.5f;
-	this->brushY = g_pictureFrames[this->variant].height * 0.5f;
+	this->zoom = 0;
+	this->brushX = g_pictureFrames[this->tagSize].width * 0.5f;
+	this->brushY = g_pictureFrames[this->tagSize].height * 0.5f;
 	this->lastBrushX = this->brushX;
 	this->scrollY = 0;
 	this->scrollX = 0;
@@ -1050,7 +1050,7 @@ void CGraffitiMenu::StepEditor() {
 }
 
 // The five brushes filled, then outlined, 24 by 24 each (PaintBrush, and the colour picker's texture). The
-// filled ones open this object's .data: in the image they lie behind the statics of DrawTagList's object.
+// filled ones open this object's .data: in the image they lie behind the statics of DrawTagSizePage's object.
 // Address: 0x002286A8
 BYTE g_brushShapes[120][24] = { { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0 }, { 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0 }, { 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0 }, { 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0 }, { 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0 }, { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0, 0, 0, 0, 0, 0, 0, 0, 0 } };
 
@@ -1157,7 +1157,7 @@ PictureFrame g_pictureFrames[15] = {
 };
 
 // Address: 0x0022C3E8
-MenuQuadUV g_menuQuadUVs[5] = {
+CanvasBackgroundUV g_canvasBackgroundUVs[5] = {
 	{ 0.42285156f, 0.04296875f, 0.6201172f, 0.23339844f },
 	{ 0.42285156f, 0.04296875f, 0.6201172f, 0.23339844f },
 	{ 0.37304688f, 0.04296875f, 0.6689453f, 0.23339844f },
@@ -1166,7 +1166,7 @@ MenuQuadUV g_menuQuadUVs[5] = {
 };
 
 // Address: 0x0022C438
-SizeQuadUV g_sizeQuadUVs[5] = {
+PictureBackgroundUV g_pictureBackgroundUVs[5] = {
 	{ { 0.8979752f, 0.1094445f, 0.69639623f, 0.10939455f, 0.8979752f, 0.326813f, 0.6963483f, 0.32676208f } },
 	{ { 0.08691005f, 0.5791683f, 0.21905787f, 0.23413362f, 0.48567826f, 0.6935096f, 0.61782604f, 0.34847483f } },
 	{ { 0.4942119f, 0.038873482f, 0.4942119f, 0.2116486f, 0.8533728f, 0.038873482f, 0.8533728f, 0.2116486f } },
@@ -1178,7 +1178,7 @@ SizeQuadUV g_sizeQuadUVs[5] = {
 float g_brushReach[5] = { 14.0f, 16.0f, 18.0f, 20.0f, 24.0f };
 
 // Address: 0x0022C4EC
-float g_sizeScales[3] = { 1.0f, 2.0f, 4.0f };
+float g_zoomScales[3] = { 1.0f, 2.0f, 4.0f };
 
 // Address: 0x0022C4F8
 float g_brushMinOffset[5] = { -10.0f, -8.0f, -6.0f, -4.0f, 0.0f };
@@ -1205,7 +1205,7 @@ float g_cursorReach[5] = { 14.0f, 16.0f, 18.0f, 20.0f, 24.0f };
 float g_stampCursorReach = 32.0f;
 
 // Address: 0x0022C5E4
-float g_cursorSizeScales[3] = { 1.0f, 2.0f, 4.0f };
+float g_cursorZoomScales[3] = { 1.0f, 2.0f, 4.0f };
 
 // Address: 0x0022C5F0
 float g_cursorMinOffset[5] = { -10.0f, -8.0f, -6.0f, -4.0f, 0.0f };
@@ -1217,10 +1217,10 @@ float g_stampCursorMinOffset = 4.0f;
 UINT g_stampPixels[1024] = { 0 };
 
 // Address: 0x0025C120
-GraffitiVertex g_sizeQuadVertices[5][4] = { 0 };
+GraffitiVertex g_pictureBackgroundVertices[5][4] = { 0 };
 
 // Address: 0x0025C300
-CQuadBatch * g_sizeQuads[5] = { 0 };
+CQuadBatch * g_pictureBackgroundQuads[5] = { 0 };
 
 // Address: 0x0025C314
 CQuadBatch * g_editorPictureQuads = 0;
@@ -1232,4 +1232,4 @@ CQuadBatch * g_unusedQuads = 0;
 CQuadBatch * g_brushCursorQuads = 0;
 
 // Address: 0x0025C320
-CQuadBatch * g_menuQuads = 0;
+CQuadBatch * g_canvasBackgroundQuads = 0;

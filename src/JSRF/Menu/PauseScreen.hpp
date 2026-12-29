@@ -13,7 +13,7 @@ for the cursor of the grid pages.
 #include "RoboyMenuFull.hpp"  // RoboyMenuPage
 #include "CUncoveredPauseMenu.hpp"  // CUncoveredPauseMenu
 #include "CChoiceBox.hpp"  // CChoiceBox
-#include "CPausePage.hpp"
+#include "CStageGoalsPage.hpp"
 
 // One item of a page (0x20 bytes)
 struct PauseItem {
@@ -24,27 +24,27 @@ struct PauseItem {
 	int   link[4]; // 0x10, neighbouring items: left, right, up, down
 };
 
-#include "../Mission/SpecialFlagRecord.hpp"
-extern SpecialFlagRecord g_specialFlagRecords[23];
+#include "../Mission/StageFlagRecord.hpp"
+extern StageFlagRecord g_stageFlagRecords[23];
 
 // Pages (7), items of page 0 (4 or 2) and page 1 (24), copied by the
-// constructor and FillPage0Items / FillCharacterItems
+// constructor and FillMainItems / FillCharacterItems
 extern RoboyMenuPage g_pauseMenuPages[6];
-extern PauseItem g_pausePage0Items[5];
-#define g_pausePage0LastItems (g_pausePage0Items + 3)   // the last two items
+extern PauseItem g_pauseMainItems[5];
+#define g_pauseMainLastItems (g_pauseMainItems + 3)     // the last two items
 extern PauseItem g_menuItemTemplate[24];
 // Message by language for the CChoiceBox child of SelectItem
 extern char * g_retryPrompts[];
 
-extern ePLAYERCHARID someCharIdArray[24];
-extern ePLAYERCHARID g_playerCharIds[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
+extern ePLAYERCHARID g_charPortraitIds[24];
 
 #include "../Mission/MissionStats.hpp"
 void FillPauseSummary(struct MissionStats * out);
 DWORD StageIndex(DWORD dwStageId);
 BOOL PauseAllSounds(int paused);
-void PauseThirdADXTrack(int paused);
-void showReconnectNAndStartMessage1(UINT controllerId);
+void PauseVoiceLine(int paused);
+void showReconnectNAndStartMessage(UINT controllerId);
 
 // Children (constructors thiscall)
 #include "../Hud/CCityPausePanel.hpp"
@@ -56,7 +56,7 @@ void showReconnectNAndStartMessage1(UINT controllerId);
 
 #include "CPauseScreen.hpp"
 
-void SetMenuFlag(int kind, BOOL set);
+void SetPauseMenuFlag(int kind, BOOL set);
 void CreateUncoveredPause(CActBase * lpParent);
 BOOL SpawnMenuFromFlags(CActBase * lpParent, DWORD missionId);
 

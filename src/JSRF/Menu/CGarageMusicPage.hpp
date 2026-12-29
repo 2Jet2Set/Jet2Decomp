@@ -14,19 +14,19 @@ struct CGarageMusicPage : CActBase {
 	int              playing;      // 0x54, the song that plays
 	UINT             count;        // 0x58, number of songs
 	D3DVECTOR        position;     // 0x5C
-	Progress * pageTitle;
-	Progress * songSprite;     // FileGet(eFILETYPE_GARAGE, 0, 2, 0x40)
+	CModel * pageTitle;
+	CModel * songSprite;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x40)
 	Motion * anim;         // 0x70, the animation of songSprite: +0x78 or +0x74
-	Motion * closing;      // 0x74, FileGet(eFILETYPE_GARAGE, 0, 3, 2)
-	Motion * opening;      // 0x78, FileGet(eFILETYPE_GARAGE, 0, 3, 3)
+	Motion * changeAnim;   // 0x74, FileGet(eFILETYPE_GARAGE, 0, 3, 2)
+	Motion * idleAnim;     // 0x78, FileGet(eFILETYPE_GARAGE, 0, 3, 3)
 	float            frame;        // 0x7C, of anim
-	Progress * background;           // FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F)
+	CModel * background;             // FileGet(eFILETYPE_GARAGE, 0, 2, 0x3F)
 	Motion * backgroundAnim;           // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
 	float            backgroundFrame;           // frame of backgroundAnim
 	DWORD            amount;
 	float            step;
 	float            flash;
-	UINT             state;        // 0x98, 0 and 1 start, 1 follows the cursor, 2 closes, 3 opens
+	UINT             state;        // 0x98, 0 starts, 1 follows the cursor, 2 ends idleAnim, 3 runs changeAnim and starts the song
 	DWORD            unused_0x9C;
 
 	CGarageMusicPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // 0x0011F3C0

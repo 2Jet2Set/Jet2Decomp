@@ -29,7 +29,7 @@ CStaminaGauge::CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	CMissionWindow * owner = (CMissionWindow *)g_lpActMan->GetAction(ownerId);
 	this->maximum = (float)(UINT)owner->GetPlayerWord(0);
 	this->value = this->valueAtStart = (float)(UINT)owner->GetPlayerWord(1);
-	this->player = owner->PlayerCursor();
+	this->player = owner->GetViewportIndex();
 	this->character = owner->GetPlayerWord(0x10);
 	this->slot = 0;
 	this->cell = 0;
@@ -333,7 +333,7 @@ void CStaminaGauge::DrawListDefault(unsigned phase) {
 					}
 					saved = this->quad->EndBatch();
 				}
-				this->quad->SetScale(1.4f, -0.001f);
+				this->quad->SetDepth(1.4f, -0.001f);
 				this->quad->DrawQuads(saved);
 			}
 			if (g_alphaBlendEnabled != blend) {

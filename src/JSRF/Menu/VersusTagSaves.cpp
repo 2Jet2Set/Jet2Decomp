@@ -11,16 +11,16 @@ CVersusTagSelect, 0x00135310-0x00136270.
 // Draws the number of the tag a player has picked on the player's row: "No." and the number in
 // three digits without the leading zeros, or dashes when there is none. The digits are split as the
 // save names split them (WriteSaveName), the ones of a number below ten masked with 0xF. The row is computed in two
-// statements (the add of 100 then follows the test of the soul, as in the original), and the tens are
+// statements (the add of 100 then follows the test of the tag, as in the original), and the tens are
 // drawn after a hundreds digit through a flag set by that draw.
 void CVersusTagSelect::DrawTagNumber(int player) {
 	float y = (float)player * 102.0f;
 	y += 100.0f;
-	if (this->players[player].soul < 0) {
-		drawTextEx(360.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, "-----------");
+	if (this->players[player].tag < 0) {
+		drawTextNow(360.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, "-----------");
 		return;
 	}
-	int number = this->players[player].soul + 1;
+	int number = this->players[player].tag + 1;
 	int hundreds;
 	int tens;
 	int ones;
@@ -38,24 +38,24 @@ void CVersusTagSelect::DrawTagNumber(int player) {
 			ones = number & 0xF;
 		}
 	}
-	drawTextEx(360.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, "\202m\202n.");
+	drawTextNow(360.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, "\202m\202n.");
 	BOOL leading = FALSE;
 	if (hundreds > 0) {
-		drawTextEx(426.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[hundreds]);
+		drawTextNow(426.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[hundreds]);
 		leading = TRUE;
 	}
 	if (tens > 0 || leading) {
 
-		drawTextEx(446.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[tens]);
+		drawTextNow(446.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[tens]);
 	}
-	drawTextEx(466.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[ones]);
+	drawTextNow(466.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_fullWidthDigits[ones]);
 }
 
 // Address: 0x001354A0
 // Status: matching
-// 0 when the global 0x1B6 is 3, else -1. Declared inline: under /Ob1 the compiler then expands it into
+// -1 when the global 0x1B6 is 3 (Graffiti Wars), else 0. Declared inline: under /Ob1 the compiler then expands it into
 // ReadKindRowInput, as the original does, and still emits this body.
-inline int CVersusTagSelect::TagSet() {
+inline int CVersusTagSelect::GetKindSet() {
 	return (g_lpActMan->GetGlobal((eGLOBAL)0x1B6) != 3) - 1;
 }
 
@@ -68,8 +68,8 @@ inline int CVersusTagSelect::TagSet() {
 // move the entry (and set the kind of tag of the entry, with no tag picked), right goes to state 4
 // (the lists of tags) and left to state 1, each with the sound 3. A button held for 26 frames repeats.
 void CVersusTagSelect::ReadKindRowInput(int player) {
-	int set = this->TagSet();
-	int entry = this->players[player].kindColumn;
+	int set = this->GetKindSet();
+	int entry = this->players[player].kindEntry;
 	VsPlayer * p = &this->players[player];
 	int row;
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
@@ -102,9 +102,9 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 		if (entry > 9) {
 			entry = 0;
 		}
-		p->kindColumn = entry;
+		p->kindEntry = entry;
 		p->type = g_kindRowTypes[entry + row * 10];
-		p->soul = -1;
+		p->tag = -1;
 	} else {
 		if (this->repeat[player].down > 0x19) {
 			this->repeat[player].down = 0x14;
@@ -115,17 +115,17 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 		if (entry < 0) {
 			entry = 9;
 		}
-		p->kindColumn = entry;
+		p->kindEntry = entry;
 		p->type = g_kindRowTypes[entry + row * 10];
-		p->soul = -1;
+		p->tag = -1;
 	}
 }
 
 // Address: 0x00135640
 // Status: matching
-// The input of a player in state 1 (the first menu): A or start moves on (state 6, sound 0);
+// The input of a player in state 1 (the confirm field): A or start moves on (state 6, sound 0);
 // left goes to state 4 and right to state 2, each with the sound 3.
-void CVersusTagSelect::ReadFirstMenuInput(int player) {
+void CVersusTagSelect::ReadConfirmInput(int player) {
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	if ((mask & 5) == 0) {
 		if (!(mask & 0x8000) && this->repeat[player].right <= 0x19) {
@@ -152,13 +152,13 @@ void CVersusTagSelect::ReadFirstMenuInput(int player) {
 
 // Address: 0x00135710
 // Status: matching
-// Whether the tag (`soul` is -1 for a soul tag of the player's kind, else the marker of a custom tag) with
+// Whether the tag (`custom` is -1 for a tag of the game of the player's kind, else the marker of a custom tag) with
 // this number is free: 0 when another player has taken it, else 1.
-int CVersusTagSelect::IsTagFree(int soul, int number, int player) {
+int CVersusTagSelect::IsTagFree(int custom, int number, int player) {
 	for (int other = 0; other < 4; other++) {
 		for (int j = 0; j < 5; j++) {
-			if (this->tags[other].custom[j] == soul &&
-				(soul >= 0 || j == this->players[player].type) &&
+			if (this->tags[other].custom[j] == custom &&
+				(custom >= 0 || j == this->players[player].type) &&
 				this->tags[other].selected[j] == number &&
 				other != player) {
 				return 0;
@@ -175,7 +175,7 @@ void CVersusTagSelect::DrawPlayerRow(int player) {
 	// The row is computed into a local first: the original adds 100.0 before it reserves the
 	// stack slot of the argument.
 	float y = 100.0f + ((float)player * 102.0f);
-	drawTextEx(230.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_tagTypeNames[this->players[player].type]);
+	drawTextNow(230.0f, y, 5.0f, 0xFFB40000, 0.8f, 0.8f, g_tagTypeNames[this->players[player].type]);
 	this->DrawTagNumber(player);
 }
 
@@ -184,7 +184,7 @@ void CVersusTagSelect::DrawPlayerRow(int player) {
 // Searches the table of the tags that were read, from the entry after `from` (before it, if `backwards`),
 // round the 0x118 entries, for one that is free (IsTagFree) and has the size `kind` (-1: any);
 // returns its number, or -1.
-int CVersusTagSelect::FindFreeTag(int soul, UINT kind, int from, int backwards, int player) {
+int CVersusTagSelect::FindFreeTag(int custom, UINT kind, int from, int backwards, int player) {
 	int position = from;
 	if (backwards == 0) {
 		position++;
@@ -199,7 +199,7 @@ int CVersusTagSelect::FindFreeTag(int soul, UINT kind, int from, int backwards, 
 	}
 	for (int n = 0; n < 0x118; n++) {
 		if (this->loaded[position]) {
-			if (this->IsTagFree(soul, position, player) == 1 && (kind == 0xFFFFFFFF || this->kind[position] == kind)) {
+			if (this->IsTagFree(custom, position, player) == 1 && (kind == 0xFFFFFFFF || this->kind[position] == kind)) {
 				return position;
 			}
 		}
@@ -226,7 +226,7 @@ int CVersusTagSelect::FindFreeTag(int soul, UINT kind, int from, int backwards, 
 // for a custom tag and -1 for a graffiti tag.
 void CVersusTagSelect::ReadTagListInput(int player) {
 	int pickKind = this->players[player].pickKind;
-	int soul = this->players[player].soul;
+	int tag = this->players[player].tag;
 	VsPlayer * p = &this->players[player];
 	UINT mask = g_inputs[g_playerControllers[player]].pressedButtonMask;
 	int direction = 0;
@@ -254,9 +254,9 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			}
 			int position;
 			if (direction == 1) {
-				position = this->FindFreeTag(pickKind, kind, soul, 1, player);
+				position = this->FindFreeTag(pickKind, kind, tag, 1, player);
 			} else {
-				position = this->FindFreeTag(pickKind, kind, soul, 0, player);
+				position = this->FindFreeTag(pickKind, kind, tag, 0, player);
 			}
 			if (position < 0) {
 				return;
@@ -264,7 +264,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 			UINT positionKind = this->kind[position];
 			p->pickedSize = positionKind;
 			this->players[player].picked[positionKind] = position;
-			p->soul = position;
+			p->tag = position;
 			this->CopyTagToSurface(player, pickKind, position);
 			this->tags[player].selected[positionKind] = position;
 			this->tags[player].custom[positionKind] = pickKind;
@@ -284,7 +284,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 				}
 				if (g_SaveData.GetSoulCollectedByType((eTAGTYPE)type, number) == 1 && this->IsTagFree(-1, number, player) == 1) {
 					this->players[player].picked[type] = number;
-					p->soul = number;
+					p->tag = number;
 					this->tags[player].selected[type] = number;
 					this->tags[player].custom[type] = -1;
 					return;
@@ -314,12 +314,12 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 // Address: 0x00135B40
 // Status: matching
 // One step of a player: counts the frames the four directions are held (for a player in the game),
-// then runs the step of the state of the player (0 start, 1 the first menu, 2 the kind row, 4 the
+// then runs the step of the state of the player (0 start, 1 the confirm field, 2 the kind row, 4 the
 // lists of tags; 3 and above 4 do nothing). The start state puts the player in state 2, or 5 when
 // the player is not in the game, and clears the picks.
 void CVersusTagSelect::StepPlayer(int player) {
-	int colour = this->players[player].colour;
-	if (colour >= 0) {
+	int number = this->players[player].number;
+	if (number >= 0) {
 		if (g_inputs[g_playerControllers[player]].heldButtonMask & 0x1000) {
 			this->repeat[player].up++;
 		} else {
@@ -343,14 +343,14 @@ void CVersusTagSelect::StepPlayer(int player) {
 	}
 	switch (this->players[player].state) {
 	case 0:
-		this->players[player].state = colour < 0 ? 5 : 2;
+		this->players[player].state = number < 0 ? 5 : 2;
 		this->players[player].unused_0x08 = 8;
 		this->players[player].picked[4] = -1;
 		this->players[player].pickKind = 8;
 		this->players[player].type = 0;
 		this->players[player].pickedSize = 0;
-		this->players[player].kindColumn = 0;
-		this->players[player].soul = -1;
+		this->players[player].kindEntry = 0;
+		this->players[player].tag = -1;
 		this->players[player].picked[0] = -1;
 		this->players[player].picked[1] = -1;
 		this->players[player].picked[2] = -1;
@@ -358,13 +358,13 @@ void CVersusTagSelect::StepPlayer(int player) {
 		for (int j = 0; j < 5; j++) {
 			this->tags[player].custom[j] = -1;
 			this->tags[player].selected[j] = g_defaultSelected[player * 5 + j];
-			if (this->players[player].colour <= 0) {
+			if (this->players[player].number <= 0) {
 				this->tags[player].selected[j] = -1;
 			}
 		}
 		return;
 	case 1:
-		this->ReadFirstMenuInput(player);
+		this->ReadConfirmInput(player);
 		return;
 	case 2:
 		this->ReadKindRowInput(player);
@@ -693,9 +693,9 @@ TagSaveFile g_tagSaveFile = { "\\save.dat", 0, INVALID_HANDLE_VALUE };
 // Address: 0x0022C94C
 UINT g_tagTextureSizes[5] = { 0x20, 0x20, 0x40, 0x40, 0x80 };
 
-extern VsRect g_vsTagRects[5];
+extern VsRect g_sizeMarkRects[5];
 // Address: 0x0022C960
-VsRect g_vsTagRects[5] = {
+VsRect g_sizeMarkRects[5] = {
 	{ 55.0f, 42.0f, 64.0f, 51.0f },
 	{ 135.0f, 42.0f, 144.0f, 51.0f },
 	{ 216.0f, 42.0f, 224.0f, 51.0f },
@@ -704,7 +704,7 @@ VsRect g_vsTagRects[5] = {
 };
 
 // Address: 0x0022C9B0
-VsRect g_vsTagRectsCopy[5] = {
+VsRect g_sizeMarkRectsCopy[5] = {
 	{ 55.0f, 42.0f, 64.0f, 51.0f },
 	{ 135.0f, 42.0f, 144.0f, 51.0f },
 	{ 216.0f, 42.0f, 224.0f, 51.0f },

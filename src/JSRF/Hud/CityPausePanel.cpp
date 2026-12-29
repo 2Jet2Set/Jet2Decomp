@@ -41,21 +41,21 @@ void CMissionMap::DrawMapItems() {
                 v[0] = this->settings->mapObjects[i].position.x * 0.01f;
                 v[1] = this->settings->mapObjects[i].position.y * 0.01f;
                 v[2] = this->settings->mapObjects[i].position.z * 0.01f;
-                SetTranslateTransformedCoord(v);
+                TranslateCoord(v);
                 switch (this->settings->mapObjects[i].type) {
                 case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
                 case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
                 case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: {
                     TransformVertex(&projected.x, origin);
-                    g_pMGameGLInterface->projectHomogeneous(screen, &projected);
+                    g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
-                    SetTranslateTransformedCoord(&this->offset.x);
+                    TranslateCoord(&this->offset.x);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     TranslateZ(1.0f);
                     g_pMGameGLInterface->SetDepthBias(-25.0f);
                     Scale(1.4f, 1.4f, 0.0f);
-                    Progress * sprite = this->sprites[this->settings->mapObjects[i].type];
+                    CModel * sprite = this->sprites[this->settings->mapObjects[i].type];
                     if (sprite != NULL) sprite->Draw(NULL, 0.0f);
                     g_pMGameGLInterface->SetDepthBias(0.0f);
                     PopMatrix();
@@ -64,13 +64,13 @@ void CMissionMap::DrawMapItems() {
                 case 1:
                 case 2: {
                     TransformVertex(&projected.x, origin);
-                    g_pMGameGLInterface->projectHomogeneous(screen, &projected);
+                    g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
-                    SetTranslateTransformedCoord(&this->offset.x);
+                    TranslateCoord(&this->offset.x);
                     TranslateX(screen[0] * 0.1f);
                     TranslateY(screen[1] * -0.1f);
                     g_pMGameGLInterface->SetDepthBias(-25.0f);
-                    Progress * sprite = this->sprites[this->settings->mapObjects[i].type];
+                    CModel * sprite = this->sprites[this->settings->mapObjects[i].type];
                     if (sprite != NULL) sprite->Draw(NULL, 0.0f);
                     g_pMGameGLInterface->SetDepthBias(0.0f);
                     PopMatrix();
@@ -121,7 +121,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
         case 0x13: {
             g_pMGameGLInterface->SetDepthBias(0.0f);
             PushIdentityMatrix();
-            SetTranslateTransformedCoord(&this->position.x);
+            TranslateCoord(&this->position.x);
             RotateCoord(this->angles, 0);
             LookAt(&this->target.x, &zero.x, 0);
             LightSettings light = *g_lightStack.currentPart;
@@ -135,12 +135,12 @@ void CMissionMap::DrawListDefault(unsigned pass) {
             g_lightStack.SetPart(&light);
             g_lightStack.ApplyPartLights(FALSE);
             PushMatrix();
-            if (this->map != NULL) SetTranslateTransformedCoord(this->map->meshes[1].nodeMatrix.m);
+            if (this->map != NULL) TranslateCoord(this->map->meshes[1].nodeMatrix.m);
             this->DrawMapItems();
             this->DrawTagMarkers();
             this->DrawTalkMarkers();
             this->DrawBallMarker();
-            this->DrawTargetMarker();
+            this->DrawFlagMarker();
             this->DrawPath();
             PopMatrix();
             g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -159,7 +159,7 @@ void CMissionMap::DrawListDefault(unsigned pass) {
 
 // Address: 0x00112680
 // Status: matching
-// Loads the sprites of the soul counters; closes itself when the 0x1167 object is gone.
+// Loads the sprites of the options and of the soul counts; closes itself when the 0x1167 object is gone.
 CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CActBase(lpParent, ActID, ActFlag) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner == NULL) {
@@ -183,29 +183,29 @@ CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG Act
         this->position.z = g_spriteOrigin.z;
         this->unused_0x1A8 = 0;
         this->unused_0x1AC = 0;
-        this->page = owner->GetPageSelection(0);
+        this->selection = owner->GetPageSelection(0);
         this->timer = 0.0f;
-        this->noiseTop = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-        this->noiseBottom = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-        this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
+        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
         this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
         this->cornersFrame = 0.0f;
-        this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
-        this->returnIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
-        this->charactersIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 6);
-        this->saveIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 8);
-        this->notebookIcon = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 9);
-        this->heldSoulsSprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9C);
+        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
+        this->charactersIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 6);
+        this->saveIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 8);
+        this->notebookIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 9);
+        this->heldSoulsSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9C);
         if (this->heldSoulsSprite != NULL) {
             this->heldSoulsSprite->flags &= ~1;
             this->heldSoulsSprite->flags |= 1;
         }
-        this->soulCountSprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9D);
-        this->rButton = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x101);
-        this->lButton = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x102);
+        this->soulCountSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9D);
+        this->rButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x101);
+        this->lButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x102);
         this->buttonAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11);
         this->buttonFrame = 0.0f;
-        this->stick = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
+        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
         this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2F);
         this->stickFrame = 0.0f;
     }
@@ -224,8 +224,8 @@ void CCityPausePanel::Exec0CoveredPause() {
     if (this->timer <= 0.0f) this->timer = 1.0f;
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     if (owner != NULL) {
-        if (this->page != owner->GetPageSelection(0)) {
-            this->page = owner->GetPageSelection(0);
+        if (this->selection != owner->GetPageSelection(0)) {
+            this->selection = owner->GetPageSelection(0);
             this->timer = 0.0f;
         }
         this->cornersFrame = this->cornersFrame + 1.0f;
@@ -239,7 +239,7 @@ void CCityPausePanel::Exec0CoveredPause() {
 
 // Address: 0x001129E0
 // Status: matching
-// Draws the soul counters, the stage sprites tinted by the page, and the texts.
+// Draws the four options, the selected one in a changing tint, the soul and tag counts and the texts.
 void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
     CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
     switch (pass) {
@@ -247,7 +247,7 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
     case 8: {
         int alpha = rint(this->timer * 255.0f);
         PushIdentityMatrix();
-        SetTranslateTransformedCoord(&this->position.x);
+        TranslateCoord(&this->position.x);
         LightSettings light = *g_lightStack.currentPart;
         light.lightDirection1.x = 0.0f;
         light.lightDirection1.y = 0.0f;
@@ -270,34 +270,34 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
         if (this->corners != NULL) this->corners->Draw(this->cornersAnim, this->cornersFrame);
         if (this->charactersIcon != NULL) {
             if (!owner->IsItemEnabled(0, 0)) this->charactersIcon->SetPartColour(0xFF505050);
-            else if (this->page == 0) this->charactersIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 0) this->charactersIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->charactersIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 0) || this->page == 0) this->charactersIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 0) || this->selection == 0) this->charactersIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->saveIcon != NULL) {
             if (!owner->IsItemEnabled(0, 1)) this->saveIcon->SetPartColour(0xFF505050);
-            else if (this->page == 1) this->saveIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 1) this->saveIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->saveIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 1) || this->page == 1) this->saveIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 1) || this->selection == 1) this->saveIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->notebookIcon != NULL) {
             if (!owner->IsItemEnabled(0, 2)) this->notebookIcon->SetPartColour(0xFF505050);
-            else if (this->page == 2) this->notebookIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 2) this->notebookIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->notebookIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 2) || this->page == 2) this->notebookIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 2) || this->selection == 2) this->notebookIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->returnIcon != NULL) {
             if (!owner->IsItemEnabled(0, 3)) this->returnIcon->SetPartColour(0xFF505050);
-            else if (this->page == 3) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
+            else if (this->selection == 3) this->returnIcon->SetPartColour(alpha | 0xFFFFFF00);
             this->returnIcon->Draw(NULL, 0.0f);
-            if (!owner->IsItemEnabled(0, 3) || this->page == 3) this->returnIcon->SetPartColour(0xFFFFFFFF);
+            if (!owner->IsItemEnabled(0, 3) || this->selection == 3) this->returnIcon->SetPartColour(0xFFFFFFFF);
         }
         if (this->unusedSprite != NULL) this->unusedSprite->Draw(NULL, 0.0f);
         if (this->soulCountSprite != NULL) this->soulCountSprite->Draw(NULL, 0.0f);
         char text[16];
         wsprintf(text, "%d", owner->soulCount);
         drawText(540.0f, 84.0f, 1.1f, -1, 0.8f, 0.8f, text);
-        if (owner->toggle == 0) {
+        if (owner->shownMap == 0) {
             if (this->heldSoulsSprite != NULL) this->heldSoulsSprite->Draw(NULL, 0.0f);
             wsprintf(text, "%d", owner->heldSouls);
             drawText(116.0f, 352.0f, 1.1f, -1, 0.8f, 0.8f, text);
@@ -306,23 +306,23 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
             if (StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
                 if (this->stick != NULL) {
                     PushMatrix();
-                    SetTranslateTransformed(6.465473f, -31.199984f, 0.0f);
+                    Translate(6.465473f, -31.199984f, 0.0f);
                     this->stick->Draw(this->stickAnim, this->stickFrame);
                     PopMatrix();
                 }
                 drawText(48.0f, 322.0f, 1.1f, -1, 0.6f, 0.6f, g_pausePanelTexts[g_Language.Get()][5]);
             }
         }
-        if (owner->hasToggle != 0) {
+        if (owner->hasCityMap != 0) {
             if (this->rButton != NULL) {
                 PushMatrix();
-                SetTranslateTransformed(7.732626f, -13.7f, 0.0f);
+                Translate(7.732626f, -13.7f, 0.0f);
                 this->rButton->Draw(this->buttonAnim, this->buttonFrame);
                 PopMatrix();
             }
             if (this->lButton != NULL) {
                 PushMatrix();
-                SetTranslateTransformed(5.759878f, -13.7f, 0.0f);
+                Translate(5.759878f, -13.7f, 0.0f);
                 this->lButton->Draw(this->buttonAnim, this->buttonFrame);
                 PopMatrix();
             }

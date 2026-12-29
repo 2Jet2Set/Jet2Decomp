@@ -11,7 +11,7 @@ struct LightSettings {
 	BOOL      partLights;        // set by LightStack::ApplyPartLights
 	D3DCOLOR  lightColour;     // 0x04
 	D3DCOLOR  ambient;         // 0x08
-	float     regionValue;
+	float     lightValue;
 	D3DVECTOR lightDirection1; // 0x10
 	DWORD     unused_0x1C;
 	D3DVECTOR rotationDirection;        // direction the light rotation is built from
@@ -40,7 +40,7 @@ struct LightStack {
 	~LightStack() { }
 
 	void  LoadLightSettings(D3DVECTOR * position);
-	// Called by PickupList (CPlayer) with a position and -1
+	// Called by CPickupList (CPlayer) with a position and -1
 	float LightValue(D3DVECTOR * position, int region);
 	void  PushPart();
 	// Copies the default part (0x001F9358) to out; this is not used, but

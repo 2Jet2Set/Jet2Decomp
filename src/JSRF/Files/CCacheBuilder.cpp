@@ -21,7 +21,7 @@ CCacheBuilder::CCacheBuilder(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->pathIndex = 0;
 	this->state = eCACHESTATE_PICKTABLE;
 	this->cacheTablePaths = NULL;
-	this->cacheTableCnt = 0;
+	this->pathCnt = 0;
 	this->currentTable = -1;
 	memset(this->done, 0, sizeof(this->done));
 }
@@ -60,7 +60,7 @@ void CCacheBuilder::Exec0Default() {
 						FileFree((eFILETYPE)eFILETYPE_CACHE, 0);
 					}
 					this->cacheTablePaths = NULL;
-					this->state = eCACHESTATE_PREPFILEMANAGER;
+					this->state = eCACHESTATE_QUEUETABLE;
 					return;
 				}
 				this->nextTable++;
@@ -80,7 +80,7 @@ void CCacheBuilder::Exec0Default() {
 			// counts up, only the bit of the first one, so the loop either stops at
 			// once or runs to the end of the table.
 			UINT index;
-			for (index = this->pathIndex; index < this->cacheTableCnt; index++) {
+			for (index = this->pathIndex; index < this->pathCnt; index++) {
 				UINT word = this->pathIndex / 32;
 				UINT bit = this->pathIndex - word * 32;
 				if (((1 << bit) & this->done[this->currentTable * 8 + word]) == 0) {
@@ -89,7 +89,7 @@ void CCacheBuilder::Exec0Default() {
 					break;
 				}
 			}
-			if (index == this->cacheTableCnt) {
+			if (index == this->pathCnt) {
 				this->state = 5;
 			}
 			return;
@@ -140,18 +140,18 @@ void CCacheBuilder::Exec0Default() {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		return;
-	case eCACHESTATE_PREPFILEMANAGER:
+	case eCACHESTATE_QUEUETABLE:
 		if (!FileQueue((eFILETYPE)eFILETYPE_CACHE, this->currentTable)) {
 			return;
 		}
-		this->state = eCACHESTATE_READCACHEFILE;
-	case eCACHESTATE_READCACHEFILE: {
+		this->state = eCACHESTATE_READTABLE;
+	case eCACHESTATE_READTABLE: {
 		if (!FileCheck((eFILETYPE)eFILETYPE_CACHE, 0)) {
 			return;
 		}
 		SCacheTable * cacheTbl = (SCacheTable *)FileGet((eFILETYPE)eFILETYPE_CACHE, 0, 0, 0);
 		if (cacheTbl != NULL) {
-			this->cacheTableCnt = cacheTbl->count;
+			this->pathCnt = cacheTbl->count;
 			this->cacheTablePaths = cacheTbl->paths;
 			this->state = 1;
 			return;
@@ -190,7 +190,7 @@ void CCacheBuilder::SetDoneBit(UINT pathIndex, int value) {
 
 // Address: 0x00024DB0
 // Status: matching
-// The row (currentTable * 8) is written out at both uses as in 0x24D50; a row
+// The row (currentTable * 8) is written out at both uses as in 0x24D60; a row
 // local swaps the operands of the first index lea and keeps a lea for the loop
 // pointer (docs/smilebit.md).
 // Whether every path of the table has its done bit. Defect of the original: the
@@ -198,8 +198,8 @@ void CCacheBuilder::SetDoneBit(UINT pathIndex, int value) {
 // last - 1 and only stops at the first word that is not all ones, so it reads
 // past the row when all of them are.
 BOOL CCacheBuilder::IsTableDone() {
-	UINT last = (this->cacheTableCnt - 1) / 32;
-	int bit = this->cacheTableCnt - last * 32 - 1;
+	UINT last = (this->pathCnt - 1) / 32;
+	int bit = this->pathCnt - last * 32 - 1;
 	if ((((1 << bit) * 2 - 2) | 1) != this->done[this->currentTable * 8 + last]) {
 		return FALSE;
 	}
@@ -280,12 +280,12 @@ void StartBuildCacheIfNeeded(CActSequence * lpSeq) {
 
 // Address: 0x00024FD0
 // Status: matching
-void activateCacheBuilder(UINT cacheCounter) {
+void activateCacheBuilder(UINT table) {
 	CCacheBuilder * cacheBuilder = (CCacheBuilder *)g_lpActMan->GetAction(eACTID_CACHEBUILDER);
 	if (cacheBuilder != NULL) {
 		cacheBuilder->active = TRUE;
-		if (cacheCounter < 9) {
-			cacheBuilder->nextTable = cacheCounter;
+		if (table < 9) {
+			cacheBuilder->nextTable = table;
 		}
 	}
 }

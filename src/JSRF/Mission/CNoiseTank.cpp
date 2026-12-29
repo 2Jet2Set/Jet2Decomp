@@ -42,13 +42,13 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	this->body.mask2 = 1;
 	this->body.results = NULL;
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
-	g_collisionManager.setupSphereCollider(this->body.collider, &g_noiseTankSphere);
+	g_collisionManager.TransformSphereCollider(this->body.collider, &g_noiseTankSphere);
 	PopMatrix();
-	this->pointId = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+	this->pointId = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	if (this->pointId != -1) {
 		g_pointRegistry.SetPointEnabled(this->pointId, FALSE);
 	}
@@ -109,21 +109,21 @@ void CNoiseTank::Exec0Default() {
 // Status: matching
 // Draws the member: places the model, fades it with the distance and animates it.
 void CNoiseTank::DrawMember() {
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	if (this->releasePoint != 0) {
 		g_missionGeometry->ReleasePoint(&this->pointId);
 		this->releasePoint = 0;
 	}
 	g_missionGeometry->UpdatePointSprite(this->pointId);
 	TransformVertex(&this->sphere.x, &this->model->wholeMesh->sphere.x);
-	int fade = g_missionGeometry->GetVisibility(this->model, &this->sphere, 100.0f, 300.0f, 500.0f);
-	if (fade == 0) {
+	int visibility = g_missionGeometry->GetVisibility(this->model, &this->sphere, 100.0f, 300.0f, 500.0f);
+	if (visibility == 0) {
 		return;
 	}
-	if (fade == 1) {
+	if (visibility == 1) {
 		this->model->flags &= ~0x10;
 		this->model->flags |= 0x10;
-	} else if (fade == 2) {
+	} else if (visibility == 2) {
 		this->model->flags &= ~0x10;
 		this->model->flags |= 0x10;
 	} else {
@@ -132,14 +132,14 @@ void CNoiseTank::DrawMember() {
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
-	this->model->stage1AlphaOffset = this->light;
+	this->model->stage1VOffset = this->light;
 	this->model->Draw(this->animation, this->frame);
 }
 
 // Address: 0x000E7890
 // Status: matching
-// State 0: waits until the player is near.
-void CNoiseTank::WaitForPlayer() {
+// State 0: waits until the tank is out of view, then shows it and its map point.
+void CNoiseTank::WaitUntilOutOfView() {
 	if (!g_missionGeometry->IsSphereInView(&this->sphere, 500.0f)) {
 		this->flags &= ~0x100;
 		if (this->pointId != -1) {
@@ -152,14 +152,14 @@ void CNoiseTank::WaitForPlayer() {
 // Address: 0x000E78F0
 // Status: matching
 // State 2, entered when the sphere was touched: takes the member off the path, records the
-// objective and shows the effect; it sets the state 3 itself.
+// tank as done and shows the effect; it sets the state 3 itself.
 void CNoiseTank::Vanish() {
 	this->state = 3;
 	this->counter = 0;
 	this->RemoveFromOwner();
-	g_SaveData.SetMiscObjective(this->index);
+	g_SaveData.SetNoiseTankDone(this->index);
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->angles.y + 0x8000);
 	RotateX(this->angles.x);
 	RotateZ(this->angles.z);
@@ -201,7 +201,7 @@ void CNoiseTankDrawer::Draw(unsigned phase) {
 		this->owner->m_fZ = 20.0f;
 		break;
 	case 8: {
-		CMissionMember * first = this->owner->first;
+		CMissionMember * first = this->owner->firstMember;
 		if (first != NULL) {
 			CNoiseTank * member = (CNoiseTank *)first;
 			while (member != NULL) {
@@ -228,6 +228,6 @@ void CNoiseTankDrawer::Draw(unsigned phase) {
 // Symbol: _$E1
 // Address: 0x002584A0
 NoiseTankState g_noiseTankStates[] = {
-	&CNoiseTank::WaitForPlayer, &CNoiseTank::LoopIdle, &CNoiseTank::Vanish,
+	&CNoiseTank::WaitUntilOutOfView, &CNoiseTank::LoopIdle, &CNoiseTank::Vanish,
 	&CNoiseTank::WaitToDelete, &CNoiseTank::DeleteMember,
 };

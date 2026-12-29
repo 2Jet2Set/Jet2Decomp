@@ -10,18 +10,11 @@ The class shares its drawing with CMissionMap (MissionMap), the map of a running
 #ifndef PAUSEMAP_HPP
 #define PAUSEMAP_HPP
 
-#include "../Effect/EffectModel.hpp"   // CEffectModel, Progress, FileGet
+#include "../Hud/CCaption.hpp"   // CCaption, CModel, FileGet
 #include "../Mission/MissionMap.hpp"   // CMissionMap and the map file it shares with this class
 #include "../Stage/CSysTagManager.hpp"   // CSysTagManagerChild, g_lpTagManager
 #include "CUncoveredPauseMenu.hpp"   // g_spriteOrigin, RacePathManager (LightStack, g_talkRegistry)
 #include "../../MUSASHI/MMatrix.hpp"
-
-
-
-#ifndef JSRF_EACTID_UNKNOWN_0x1167
-#define JSRF_EACTID_UNKNOWN_0x1167
-const eACTID eACTID_UNKNOWN_0x1167 = eACTID_PAUSESCREEN;   // the 0x1167 object (CPauseScreen)
-#endif
 
 #include "CPauseScreen.hpp"
 

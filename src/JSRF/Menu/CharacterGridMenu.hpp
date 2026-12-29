@@ -27,7 +27,7 @@ own, and the few members of Inputs and Language that it needs are here.
 
 
 // Draws a string; cdecl, x/y in 640x480 pixels
-void drawTextEx(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str);
+void drawTextNow(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 // Rounds to nearest (cvtss2si)
 int rint(float x);
@@ -48,8 +48,8 @@ struct MenuVertex {
 // Only the slots used by the menu are named, by offset.
 #include "../../MUSASHI/CQuadBatch.hpp"
 
-// A line drawn between two points, table at 0x0020CDE0
-struct MenuLine {
+// A box of the choice menu by two corners, table at 0x0020CDE0
+struct MenuBox {
 	float x0;
 	float y0;
 	float x1;
@@ -65,7 +65,7 @@ struct MenuLabel {
 	char * text;
 };
 
-// Cursor move functions at 0x0020CC7C (MoveCursorDir0, 5E0, 650, 6C0), indexed
+// Cursor move functions at 0x0020CC7C (right, left, up, down), indexed
 // by direction and called by MoveCursor; defined in data_0020CC6C.cpp
 struct CCharacterGrid;
 typedef int (CCharacterGrid::* MenuMoveFunc)(int player, int cell, UINT flags);
@@ -81,14 +81,14 @@ extern D3DVECTOR g_spriteOrigin;
 // and DrawListDefault are in the next object, only the constructor is here.
 // image and anim are files from FileGet (types 0xD, 0xF, 0x12 or 0xA
 // by kind); a negative flagBits sets bit 0 of the first one's flags.
-struct SpriteSource {
+struct SpriteTexMatrix {
 	float values[6]; // copied whole to the sprite
 };
 // The device of the sprite resource
 #include "../Effect/CLensFlare.hpp"
 // Resource of the sprite (FileGet), drawn through its slot 5
 #include "../Player/Motion.hpp"
-struct CSprite : CActBase {
+struct CGridSprite : CActBase {
 	int              flags;
 	DWORD            unused_0x48;
 	D3DVECTOR        basePosition;     // g_spriteOrigin
@@ -101,19 +101,19 @@ struct CSprite : CActBase {
 	DWORD            group;
 	DWORD            spriteId;
 	DWORD            animId;
-	Progress * image;
+	CModel * image;
 	Motion * anim;
 	float            animFrame;     // animation frame
 	DWORD            unused_0xA4;
 	DWORD            animState;     // 0: start, 1: playing
 	DWORD            unused_0xAC;
-	SpriteSource texMatrix;
+	SpriteTexMatrix texMatrix;
 	BOOL             hasTexMatrix;
 
-	CSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileGroup, UINT spriteFile,
-		int animFile, D3DVECTOR * translation, D3DVECTOR * rotationIn, D3DVECTOR * scaleIn, SpriteSource * source,
+	CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileGroup, UINT spriteFile,
+		int animFile, D3DVECTOR * translation, D3DVECTOR * rotationIn, D3DVECTOR * scaleIn, SpriteTexMatrix * source,
 		float depthBias, int flagBits);
-	virtual ~CSprite();
+	virtual ~CGridSprite();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 

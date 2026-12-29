@@ -145,7 +145,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	this->models[3]->stage1Key = 0x299D7657;
 	this->state = 0;
 	this->frame = 0;
-	this->position4 = this->models[0]->wholeMesh->sphere;
+	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->lightFrame = (float)floor(g_missionPlayer->random->get() * (int)this->animations[4]->frames);
 	this->states = g_patcarStates;
 	this->pose = NewAnimation(this->animations[0], 1);
@@ -162,7 +162,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	if (owner->flags & 0x4000) {
 		this->tag = g_lpTagManager.AddTag(&g_patcarTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
-		this->point = g_pointRegistry.AddMember(1, FALSE, -1, -1);
+		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, FALSE);
 		}
@@ -195,27 +195,27 @@ CPatcar::~CPatcar() {
 		g_lpTagManager.RemoveTag(this->tag);
 	}
 	if (this->collision != NULL) {
-		g_collisionManager.RemoveNode(this->collision);
+		g_collisionManager.RemoveObject(this->collision);
 	}
 	if (this->collider != NULL) {
 		g_collisionManager.freeCollider(this->collider);
 	}
-	operator_delete_wrapper(this->pose);
+	FreeAnimation(this->pose);
 }
 
 // Address: 0x000E8280
 // Status: matching
-// Case 3 holds the test of fades 1 and 2 in a BOOL: written directly in the
+// Case 3 holds the test of visibility 1 and 2 in a BOOL: written directly in the
 // if (else-if chain, nested else with a negative test, a temporary for the
 // new flags, the test of 3 inverted or first, a switch, a goto, a local copy
-// of fade) the compiler lays the block of fade 3 before the block of fades
+// of visibility) the compiler lays the block of 3 before the block of
 // 1 and 2 (je, je); through the BOOL the || keeps its je/jne shape and the
-// block of fades 1 and 2 comes first as in the original.
+// block of 1 and 2 comes first as in the original.
 // Slot 2: draws the model (pass 3) with its tag, or takes the place of the
 // model in view space (pass 2); the pass 13 draws the effect model and the
 // passes 15 and 16 the extra model while the model is shown.
 void CPatcar::Draw(unsigned phase) {
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
 		RotateY(this->owner->angles.y + 0x8000);
@@ -227,35 +227,35 @@ void CPatcar::Draw(unsigned phase) {
 		} else {
 			model = (EnemyModel *)this->models[3];
 		}
-		if (this->pointHeld != 0) {
+		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
-			this->pointHeld = 0;
+			this->releasePoint = 0;
 		}
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->position4, params->showDistance, params->fadeDistance, params->goneDistance);
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
 		this->owner->flags &= ~0x400000;
-		BOOL shown = this->fade == 1 || this->fade == 2;
+		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->fade == 3) {
+		} else if (this->visibility == 3) {
 			model->flags &= ~0x10;
 		} else {
 			this->owner->flags |= 0x400000;
 			return;
 		}
-		g_missionGeometry->DrawTagProgress(this->tag);
+		g_missionGeometry->DrawTagMarker(this->tag);
 		model->tagFraction = this->tagFraction;
 		model->tagOffset = this->tagOffset;
 		model->Draw(this->pose, 0.0f);
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->position4.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case 0xD:
-		if (this->fade != 0 && !(this->owner->flags & 0x1000000)) {
+		if (this->visibility != 0 && !(this->owner->flags & 0x1000000)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -266,7 +266,7 @@ void CPatcar::Draw(unsigned phase) {
 		return;
 	case 0xF:
 	case 0x10:
-		if (this->fade == 1 || this->fade == 2) {
+		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -282,7 +282,7 @@ void CPatcar::Draw(unsigned phase) {
 // Slot 3: as slot 2 without the tag (the passes 15 and 16 of slot 2 are 17
 // and 18 here).
 void CPatcar::DrawFreezeCam(unsigned phase) {
-	SetTranslateTransformedCoord(&this->owner->position.x);
+	TranslateCoord(&this->owner->position.x);
 	switch (phase) {
 	case 3: {
 		EnemyModel * model = (EnemyModel *)this->models[0];
@@ -290,11 +290,11 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
-		this->fade = g_missionGeometry->GetVisibility(model, &this->position4, params->showDistance, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->fade == 1 || this->fade == 2;
+		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->showDistance, params->fadeDistance, params->goneDistance);
+		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
-		} else if (this->fade == 3) {
+		} else if (this->visibility == 3) {
 			model->flags &= ~0x10;
 		} else {
 			return;
@@ -305,11 +305,11 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		return;
 	}
 	case 2:
-		TransformVertex(&this->position4.x, &this->models[0]->wholeMesh->sphere.x);
-		this->owner->m_fZ = this->position4.z;
+		TransformVertex(&this->viewSphere.x, &this->models[0]->wholeMesh->sphere.x);
+		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case 0xD:
-		if (this->fade != 0) {
+		if (this->visibility != 0) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -320,7 +320,7 @@ void CPatcar::DrawFreezeCam(unsigned phase) {
 		return;
 	case 0x11:
 	case 0x12:
-		if (this->fade == 1 || this->fade == 2) {
+		if (this->visibility == 1 || this->visibility == 2) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -339,7 +339,7 @@ void CPatcar::PlaceAtStart() {
 	this->owner->angles.x = 0;
 	this->cornerFalls[0] = this->cornerFalls[1] = this->cornerFalls[2] = this->cornerFalls[3] = this->owner->verticalSpeed = -0.01f;
 	this->moveBlend = this->turnBlend = 1.0f;
-	this->turn = 0;
+	this->lastYaw = 0;
 	this->sound = -1;
 	for (int i = 0; i < 4; i++) {
 		this->cornerEffects[i] = -1;
@@ -351,7 +351,7 @@ void CPatcar::PlaceAtStart() {
 // method of CBenz at 0x000D6A00 (the fields it reads are the same in
 // both objects), so it was a COMDAT, i.e. inline.
 inline void CPatcar::WaitForPlayer() {
-	if (!g_missionGeometry->IsSphereInView(&this->position4, this->params->goneDistance)) {
+	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
 		this->owner->flags &= ~0x101;
 		if (this->count <= 2) {
 			this->state = 5;
@@ -371,12 +371,12 @@ inline void CPatcar::WaitForPlayer() {
 inline void CPatcar::Patrol() {
 	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
-		if (this->IsOnRoute(0)) {
+		if (this->IsPlayerNearRoute(0)) {
 			this->state = 3;
 		}
 	}
 	if (this->owner->IsSoundHandlePlaying(this->sound)) {
-		this->owner->PlaySoundAt(this->sound, &this->owner->position);
+		this->owner->MoveSoundHandle(this->sound, &this->owner->position);
 	} else {
 		this->sound = this->owner->RunCallback(0x1E, &this->owner->position);
 	}
@@ -416,7 +416,7 @@ void CPatcar::BlowUp() {
 		this->counter = 0;
 		this->state = 9;
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->owner->position.x);
+		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
@@ -456,7 +456,7 @@ void CPatcar::QueueCollision() {
 		}
 	}
 	if (!(this->owner->flags & 0x1000000)) {
-		g_collisionManager.setupSphereCollider(this->collider, this->shape);
+		g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 		this->body.collider = this->collider;
 		g_collisionManager.addColliderSphereQuery(&this->body);
 		g_collisionManager.PoseObject(this->collision);
@@ -529,7 +529,7 @@ void CPatcar::SettleCorners() {
 					if (this->cornerEffects[i] >= 0) {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 						if (effects != NULL && at != NULL) {
-							effects->SetDirection(this->cornerEffects[i], at);
+							effects->SetPosition(this->cornerEffects[i], at);
 						}
 					} else {
 						CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -538,7 +538,7 @@ void CPatcar::SettleCorners() {
 						}
 					}
 					if (this->owner->IsSoundHandlePlaying(this->cornerSounds[i])) {
-						this->owner->PlaySoundAt(this->cornerSounds[i], at);
+						this->owner->MoveSoundHandle(this->cornerSounds[i], at);
 					} else {
 						this->cornerSounds[i] = this->owner->RunCallback(0x1F, at);
 					}
@@ -629,9 +629,9 @@ void CPatcar::SettleCorners() {
 	}
 	D3DVECTOR back;
 	D3DVECTOR front;
-	vSubScaleAdd(&back, &feet[2], &feet[3], 0.5f);
-	vSubScaleAdd(&front, &feet[0], &feet[1], 0.5f);
-	vSubScaleAdd(&this->position, &front, &back, 0.5f);
+	vLerp(&back, &feet[2], &feet[3], 0.5f);
+	vLerp(&front, &feet[0], &feet[1], 0.5f);
+	vLerp(&this->position, &front, &back, 0.5f);
 	vSub(&front, &back);
 	if (n > 0) {
 		float length = 0.0f;
@@ -707,9 +707,9 @@ void CPatcar::WalkToPlayer() {
 	this->position.z = this->direction.z * this->owner->speed + this->position.z;
 }
 
-// Whether the object is on the route, as CBenz::IsOnRoute, into which
+// Whether the object is on the route, as CBenz::IsPlayerNearRoute, into which
 // the linker folds it (0x000D7540).
-BOOL CPatcar::IsOnRoute(BOOL updateIndex) {
+BOOL CPatcar::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
 	float best = vDistSquared(&this->points->position, player);
@@ -773,7 +773,7 @@ void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record) {
 	machine->count = record->count;
 	machine->points = (WalkPoint *)record->data;
 	object->walker = machine;
-	object->first = NULL;
+	object->firstMember = NULL;
 	object->m_ActFlag = (eACTFLAG)0x5010;
 	object->callback = PlayPatcarSound;
 }

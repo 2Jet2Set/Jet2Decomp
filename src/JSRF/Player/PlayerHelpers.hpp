@@ -2,7 +2,7 @@
 Declarations for the object that holds the methods of CPlayer
 (0x0007E830-0x000850BC). The class itself is in JSRF/CPlayer.hpp.
 
-The class CPlayerHolder is declared in CPlayerHolder.hpp (its file keeps the address name).
+The class CPlayerStandIn is declared in CPlayerStandIn.hpp.
 */
 
 #ifndef PLAYERHELPERS_HPP
@@ -73,22 +73,6 @@ struct SlopeLine {
 	DWORD     unused_0x1C;
 };
 
-// A model node walked by CPlayer::SetModelColour: an array of materials
-// (0x20 bytes each, the texture at +0x10), a child and a sibling
-struct ModelMaterial {
-	BYTE pad_0x00[0x10];
-	int  texture; // 0x10
-	BYTE pad_0x14[0x20 - 0x14];
-};
-struct ModelNode {
-	BYTE                pad_0x00[0x0C];
-	ModelMaterial * materials;     // 0x0C
-	UINT                materialCount; // 0x10
-	BYTE                pad_0x14[0x64 - 0x14];
-	ModelNode *     child;         // 0x64
-	ModelNode *     next;          // 0x68
-};
-
 // Text overlay helpers of the player camera (cdecl)
 void __cdecl SetWindowParts(UINT ActID, UINT parts, int show);
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation);
@@ -96,18 +80,18 @@ void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT op
 // Action class with vtable 0x001CD048 (made by CPlayer::Spray): counts
 // down from 60 frames, then copies two values into a tag of g_lpTagManager
 // and deletes itself
-struct SprayTagTimer : CActBase {
+struct CSprayTagTimer : CActBase {
 	int   framesLeft;
 	UINT  tagId;
 	DWORD delayedFrontTagState; // copied to +0xAC of the tag
 	DWORD delayedBackTagState; // copied to +0xB0 of the tag
 
-	SprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values);
-	virtual ~SprayTagTimer();
+	CSprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values);
+	virtual ~CSprayTagTimer();
 	virtual void Exec0Default();
 };
 
-#include "CPlayerHolder.hpp"
+#include "CPlayerStandIn.hpp"
 
 // PlayerSetup (the per-player block of the mission
 // manager's child 0xB, handed to CPlayer::CPlayer) is defined in
@@ -133,10 +117,10 @@ void MakeRibbon(CActBase * lpParent, eACTID ActID, struct TrailParam * param);
 // after their vtables, the sizes are those of the operator new calls;
 // CPlayerEffects, CWindEffect, CSkateRibbon and CWallrideRibbon are declared in
 // PlayerEffects.hpp
-struct PointDrawAction : CActBase {
+struct CPointSprite : CActBase {
 	int point; // 0x44, a point of CPointRegistry
-	PointDrawAction(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int point);
-	virtual ~PointDrawAction();
+	CPointSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int point);
+	virtual ~CPointSprite();
 
 	virtual void DrawListDefault(unsigned phase); // 0x0009CBE0
 };
@@ -162,22 +146,22 @@ extern MovementStateFunc g_movementStateFuncs2[28];
 extern UINT g_holdBoneIndices[3];
 
 // Overlay helpers (cdecl)
-void __cdecl SetWindowEffectState(UINT ActID, UINT entry, D3DVECTOR * point, int on);
-void __cdecl FadeWindowPictures(UINT ActID, int show);
-BOOL __cdecl IsWindowPictureFadeDone(UINT ActID);
+void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on);
+void __cdecl SetWindowItemRoulette(UINT ActID, int stop);
+BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
 // Defined in JSRF/PauseScreen (declared there too)
-void SetMenuFlag(int kind, BOOL set);
+void SetPauseMenuFlag(int kind, BOOL set);
 void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
 
 // The object at 0x001EB938 that spawns the ball
 #include "CCarriedBall.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
 
-// A model of the current player file: a Progress with four colour values and
+// A model of the current player file: a CModel with four colour values and
 // a direction (0x90 bytes at least)
-struct PlayerModel : Progress {
+struct PlayerModel : CModel {
 	float     shaderValues[4]; // 0x74, shader values of the parts (DrawPlayer)
-	D3DVECTOR shadowDirection; // 0x84, direction of the shadow model (shadowModel)
+	D3DVECTOR gizaDirection;   // 0x84, direction of the giza model
 };
 
 // A bone of a part (0x20 bytes, eight from 0x50 in the part)
@@ -205,7 +189,7 @@ struct PlayerPart {
 	float lastWindY;
 	float lastWindZ;
 	DWORD unused_0x2C;
-	float modelHeight;      // the height of the part's model
+	float modelOutlineDepth; // the outlineDepth of the part's model
 	UINT  node;             // 0x34
 	BOOL  shown;            // 0x38
 	float wobbleStrength;   // 0x3C

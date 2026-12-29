@@ -7,9 +7,9 @@ CMusashi in the pass 11, derived from CActBase.
 #ifndef SHOCKRING_HPP
 #define SHOCKRING_HPP
 
-#include "../Mission/CPaintProgress.hpp" // Progress, g_lighting, g_texIndexPerStage
+#include "../Mission/CPaintModel.hpp" // CModel, g_lighting, g_texIndexPerStage
 #include "../Player/CPlayer.hpp" // ColliderSphereQuery
-#include "../Effect/CMotionTrail.hpp" // EnemyFile
+#include "../Actor/CHomingTrail.hpp" // EnemyFile
 #include "CRobo.hpp" // CMissionObject, MakeShockRing, vDiff, vNormalized
 #include "../Stage/CFadingModel.hpp" // vMultNorm
 #include "../Actor/CHeli.hpp" // ATan
@@ -18,7 +18,7 @@ CMusashi in the pass 11, derived from CActBase.
 struct CShockRing : CActBase {
 	D3DVECTOR           position;    // 0x44
 	D3DVECTOR           radiusFade;    // 0x50, (0, 1, 0)
-	Progress *          model;       // 0x5C
+	CModel *          model;         // 0x5C
 	ColliderSphereQuery body;        // 0x60
 
 	CShockRing(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);   // 0x000EAD20

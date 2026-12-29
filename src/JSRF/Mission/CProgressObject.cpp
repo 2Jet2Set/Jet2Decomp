@@ -76,7 +76,7 @@ void CProgress::DrawListDefault(unsigned phase) {
 		g_pMGameGLInterface->SetDepthBias(-22.5f);
 		IdentityMatrix();
 		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
-		SetTranslateTransformedCoord((float *)&g_progressOffset);
+		TranslateCoord((float *)&g_progressOffset);
 		this->file->sprite0->Draw(this->frames, this->frame);
 		this->file->sprite1->Draw(NULL, 0.0f);
 		g_pMGameGLInterface->SetDepthBias(0.0f);
@@ -88,7 +88,7 @@ void CProgress::DrawListDefault(unsigned phase) {
 void CProgress::Exec0UncoveredPause() {
 	if ((this->flags & PROGRESS_UNCOVERED) != 0) {
 		if (g_lpActMan->GetAction(eACTID_MESSAGEBOX) != NULL) {
-			addModOrClamp(this->frames, &this->frame, 0.5f, FALSE);
+			AdvanceMotionFrame(this->frames, &this->frame, 0.5f, FALSE);
 			return;
 		}
 		this->flags &= ~PROGRESS_UNCOVERED;
@@ -105,7 +105,7 @@ void CProgress::DrawListUncoveredPause(UINT phase) {
 		g_pMGameGLInterface->SetDepthBias(-22.5f);
 		IdentityMatrix();
 		g_pMGameGLInterface->SetProjection(0x222, 1000.0f, 1300.0f);
-		SetTranslateTransformedCoord((float *)&g_progressOffsetUncovered);
+		TranslateCoord((float *)&g_progressOffsetUncovered);
 		this->file->sprite0->Draw(this->frames, this->frame);
 		this->file->sprite1->Draw(NULL, 0.0f);
 		g_pMGameGLInterface->SetDepthBias(0.0f);

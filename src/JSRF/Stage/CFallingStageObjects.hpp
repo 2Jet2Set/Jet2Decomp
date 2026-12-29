@@ -3,7 +3,7 @@ Declarations for the object at 0x000A82D0 : the mission
 manager's child 0xB, two CPlayer helpers and the constructor and destructor of
 the action with vtable 0x001CD608 (CFallingStageObjects, a set of placed stage objects
 that fall, bounce off the stage and come to rest; its other methods are in
-CShards). Its scalar deleting destructor (0x000A9810) is generated with
+CShatteringStageObjects). Its scalar deleting destructor (0x000A9810) is generated with
 the vtable here, so its claim is in CFallingStageObjects.cpp although the original
 places it among the methods.
 */
@@ -56,8 +56,8 @@ struct FallingObject {
 	StageObjectPlacement placement;      // 0x20
 	FallingObjectRecord      data;           // 0x48
 	int                   regionHandle;       // handle from CStageRegions::FindRegion
-	float                 regionValue;
-	Progress * model;     // 0x90
+	float                 lightValue;
+	CModel * model;       // 0x90
 	D3DVECTOR             position;       // 0x94
 	int                   angles[3];      // 0xA0
 	float                 scale[3];       // 0xAC
@@ -95,14 +95,14 @@ struct CFallingStageObjects : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
-	BOOL CheckAtRest(UINT index);
-	void SetFlags(UINT index, UINT which, UINT mask, BOOL set);
-	void Throw(UINT index, UINT unused, D3DVECTOR * direction);
+	BOOL CheckLyingFlat(UINT index);
+	void SetObjectFlags(UINT index, UINT which, UINT mask, BOOL set);
+	void ThrowObject(UINT index, UINT unused, D3DVECTOR * direction);
 };
 
 #include "../../MUSASHI/CurveBase.hpp"
 
-// Tables of points that CPlayer::CreateObjectSets hands to MakeCubicCurve
+// Tables of points that CPlayer::CreateCurves hands to MakeCubicCurve
 extern float g_jumpCurvePoints[13][4];
 extern float g_unusedBlendCurvePoints[11][4];
 extern float g_blendCurvePoints[][4];

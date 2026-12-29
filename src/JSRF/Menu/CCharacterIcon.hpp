@@ -15,15 +15,15 @@ include this header instead.
 #include "../../MUSASHI/MMatrix.hpp"
 
 
-#include "../Mission/Progress.hpp"
+#include "../Mission/CModel.hpp"
 #include "../Player/Motion.hpp"
 extern D3DVECTOR g_spriteOrigin;
 extern BOOL g_alphaBlendEnabled;
 
 struct CCharacterIcon : CActBase {
 	int                   character;   // 0x44, constructor argument 4: the id of the icon (FileGet CHARICON)
-	Progress *    sprite;      // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 2)
-	Progress *    icon;        // 0x4C, FileGet(eFILETYPE_CHARICON, character, 0, 0)
+	CModel *    sprite;        // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 2)
+	CModel *    icon;          // 0x4C, FileGet(eFILETYPE_CHARICON, character, 0, 0)
 	D3DVECTOR             position;    // 0x50, g_spriteOrigin
 	Motion * animation;   // 0x5C, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x14)
 	DWORD                 unused_0x60;

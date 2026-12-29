@@ -179,7 +179,7 @@ void CTrickCounter::DrawListDefault(unsigned phase) {
 					this->label[3].y = this->label[2].y;
 					this->quad->WriteQuad(this->label, FALSE);
 					this->saved = this->quad->EndBatch();
-					this->quad->SetScale(1.4f, 0.0f);
+					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);
 				}
 				if (g_alphaBlendEnabled != blend) {

@@ -10,7 +10,7 @@ are to be merged.
 #define TRACKCARMETHODS_HPP
 
 #include "TrackCarGroup.hpp" // CTrackCar, CCarGroup
-#include "../Effect/CShards.hpp" // PlayObjectSound
+#include "../Stage/CShatteringStageObjects.hpp" // PlayObjectSound
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 

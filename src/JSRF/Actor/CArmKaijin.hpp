@@ -1,8 +1,7 @@
 /* JSRF Decompilation: JSRF/Actor/CArmKaijin.hpp
 Declarations for the object at 0x000D1440 (see CArmKaijin.cpp): the
 component CArmKaijin (vtable 0x001CE450, 0x1000 bytes) of a mission object
-that walks, falls and bounces on the stage with an arm of points, derived from
-the abstract base CMissionComponent.
+that stands on floors, walls and ceilings and travels along its extending arm, derived from the abstract base CMissionComponent.
 */
 
 #ifndef CARMKAIJIN_HPP
@@ -10,12 +9,12 @@ the abstract base CMissionComponent.
 
 #include "CRouteWalker.hpp" // CMissionComponent, CMissionObject, CMissionGeometry, vAddProd
 #include "CPointWalker.hpp" // WalkPoint
-#include "CPathEnemy.hpp" // Progress, PoseTreeAtTime, PoseTreeBlend, g_missionPlayer, g_missionGeometry
-#include "../Effect/CMotionTrail.hpp" // EnemyFile, vInverse
+#include "CSquadEnemy.hpp" // CModel, PoseTreeAtTime, PoseTreeBlend, g_missionPlayer, g_missionGeometry
+#include "CHomingTrail.hpp" // EnemyFile, vNegate
 #include "../Player/CPlayer.hpp" // CPlayer
 #include "../Stage/CFallingStageObjects.hpp" // ColliderResult
 #include "../Event/Action.hpp"         // g_lpActMan
-#include "../Player/PlayerMethodsTwo.hpp" // ObjectGrindPathNode
+#include "../Player/PlayerCollision.hpp" // ObjectGrindPathNode
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct Motion;
@@ -31,26 +30,24 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position);
 struct MissionRecord;
 void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record);
 
-// The states of the component, the index into g_armKaijinStates. A and B are the two
-// sides that ReactToBodyHit knocks the component over to (the sign of the cross
-// product of the hit direction); WAIT_KNOCKED_DOWN_A and WAIT_THROWN share a function.
+// The states of the component, the index into g_armKaijinStates. RIGHT and LEFT are the sides that ReactToBodyHit throws the component to (the sign of the cross product of its movement and the hit direction); LIE_RIGHT and LIE_THROWN share a function.
 enum {
-	STATE_PLACE_AT_START, STATE_ADVANCE_STAGE, STATE_WAIT_FOR_TURN, STATE_START_ARM, STATE_EXTEND_ARM, STATE_FOLLOW_ARM,
-	STATE_RETRACT_ARM, STATE_RETURN_TO_WALK, STATE_WALK_ARM, STATE_FALL, STATE_WAIT_FOR_MOTION_END,
+	STATE_PLACE_AT_START, STATE_CHOOSE_NEXT_ARM, STATE_WAIT_FOR_TURN, STATE_START_ARM, STATE_EXTEND_ARM, STATE_FOLLOW_ARM,
+	STATE_RETRACT_ARM, STATE_END_WAYPOINT_ARM, STATE_WALK_ARM, STATE_FALL, STATE_WAIT_FOR_MOTION_END,
 	STATE_SWAP_ARMS, STATE_WAIT_FOR_FACING, STATE_START_ARM_AT_PLAYER, STATE_EXTEND_ARM_TO_PLAYER,
-	STATE_HOLD_ARM, STATE_RETRACT_ARM_SLOWLY, STATE_RETRACT_CLOSED_ARM, STATE_RETURN_TO_STAGE,
-	STATE_RECOVER_B, STATE_RECOVER_A, STATE_KNOCKED_DOWN_A, STATE_WAIT_KNOCKED_DOWN_A, STATE_KNOCKED_DOWN_B,
-	STATE_WAIT_KNOCKED_DOWN_B, STATE_THROWN_UP, STATE_WAIT_THROWN, STATE_FADE_OUT
+	STATE_HOLD_ARM, STATE_RETRACT_ARM_SLOWLY, STATE_RETRACT_CLOSED_ARM, STATE_END_PLAYER_ARM,
+	STATE_GET_UP_LEFT, STATE_GET_UP_RIGHT, STATE_FLY_RIGHT, STATE_LIE_RIGHT, STATE_FLY_LEFT,
+	STATE_LIE_LEFT, STATE_THROWN_UP, STATE_LIE_THROWN, STATE_FADE_OUT
 };
 
 // The animation states (the field at 0xF30), the index into g_motionStates,
 // named by the state that sets them.
 enum {
-	MOTION_WALK, MOTION_RESTART_WALK, MOTION_BEFORE_ARM, MOTION_EXTEND_ARM, MOTION_ON_ARM,
-	MOTION_ARM_END, MOTION_FALL, MOTION_CHOSEN_ONCE, MOTION_CHOSEN_LOOP, MOTION_BEFORE_ARM_AT_PLAYER,
-	MOTION_EXTEND_ARM_TO_PLAYER, MOTION_HOLD_ARM, MOTION_RETRACT_ARM, MOTION_RETRACTED, MOTION_RECOVER_B,
-	MOTION_RECOVER_A, MOTION_KNOCKED_DOWN_A, MOTION_LYING_A, MOTION_KNOCKED_DOWN_B, MOTION_LYING_B,
-	MOTION_THROWN_UP, MOTION_LYING_THROWN, MOTION_SPRAYED, MOTION_HOLD_LAST_FRAME
+	MOTION_STAND, MOTION_RESTART_STAND, MOTION_BEFORE_ARM, MOTION_EXTEND_ARM, MOTION_ON_ARM,
+	MOTION_ARM_END, MOTION_FALL, MOTION_LAND_ON_SURFACE, MOTION_START_SURFACE_LOOP, MOTION_BEFORE_ARM_AT_PLAYER,
+	MOTION_EXTEND_ARM_TO_PLAYER, MOTION_HOLD_ARM, MOTION_RETRACT_ARM, MOTION_RETRACTED, MOTION_GET_UP_LEFT,
+	MOTION_GET_UP_RIGHT, MOTION_FLY_RIGHT, MOTION_LAND_RIGHT, MOTION_FLY_LEFT, MOTION_LAND_LEFT,
+	MOTION_THROWN_UP, MOTION_LAND_THROWN, MOTION_SPRAYED, MOTION_HOLD_LAST_FRAME
 };
 
 // The component (0x1000 bytes). The state functions are the virtual and the
@@ -75,23 +72,23 @@ struct CArmKaijin : CMissionComponent {
 	int                   visibility;           // 0x70, how visible the model is (GetVisibility)
 	UINT                  blinkCount;           // 0x74, steps of the blinking before the owner is deleted (FadeOut)
 	float                 blink;                // 0x78, scale of the model while it blinks
-	float                 fade;                 // 0x7C, the scale that blinking falls to
+	float                 fadeLevel;                 // 0x7C, the scale that blinking falls to
 	int                   armBone;              // 0x80, the bone that the arm comes out of (0xE or 0x12)
-	UINT                  stage;                // 0x84, 0 to 3: the turns of the arm since the walker came out
+	UINT                  stage;                // 0x84, 0: the next arm goes to a waypoint, 1 to 3: at the player
 	int                   surface;              // 0x88, what the arm stopped on: 0 floor, 1 wall, 2 ceiling
-	int                   facingTime;           // 0x8C, the frames the arm stays out before it is drawn back
-	D3DVECTOR             points[300];          // 0x90, the points of the arm; count of them are in use
+	int                   holdFrames;           // 0x8C, the frames the arm stays out before it is drawn back
+	D3DVECTOR             points[300];          // 0x90, the points of the arm; pointCount of them are in use
 	D3DVECTOR             endDirection;         // 0xEA0, direction of the end of the arm
 	D3DVECTOR             startDirection;       // 0xEAC, direction of the start of the arm
-	int                   count;         // 0xEB8
+	int                   pointCount;         // 0xEB8
 	int                   walkIndex;            // 0xEBC, the point of the arm that the walker stands at
 	int                   walkEnd;              // 0xEC0, the point the walk along the arm ends at
 	MGLROTATE             rotation;      // 0xEC4
 	D3DVECTOR             hitPoint;             // 0xED4, where the end of the arm hit the stage
 	float                 extendSpeed;       // 0xEE0, ramps up while the arm is extended
 	int                   handles[4];    // 0xEE4
-	Progress * *          models;        // 0xEF4
-	Progress *            shadowModel;   // 0xEF8, a model (FileGet type 0xB, 0x12)
+	CModel * *          models;          // 0xEF4
+	CModel *            shadowModel;     // 0xEF8, a model (FileGet type 0xB, 0x12)
 	int                   layerIndex;       // 0xEFC, index of the model drawn with the model
 	Motion * *             animations;    // 0xF00
 	Motion *               animation;     // 0xF04
@@ -108,7 +105,7 @@ struct CArmKaijin : CMissionComponent {
 	int                   motion;        // 0xF30, the animation state (g_motionStates)
 	int                   previous;      // 0xF34
 	int                   phase;         // 0xF38, 0 starts the state, 1 plays it, 2 is done
-	int                   second;        // 0xF3C
+	int                   usePose2;        // 0xF3C
 	CollisionQuery        query;         // 0xF40
 	ColliderSphereQuery   body;          // 0xF84
 	ColliderSphereQuery   feet;          // 0xFA8
@@ -118,7 +115,7 @@ struct CArmKaijin : CMissionComponent {
 	float                 tagFraction;   // 0xFEC, how far the tag is sprayed (UpdateTag)
 	float                 tagOffset;      // 0xFF0, frame of the tag (UpdateTag)
 	int                   pointId;              // 0xFF4, the point registered with g_pointRegistry
-	int                   pointReleasePending;  // 0xFF8, 1 asks the draw to release the point
+	int                   releasePoint;         // 0xFF8, 1 asks the draw to release the point
 	int                   handle;        // 0xFFC
 
 	CArmKaijin(CMissionObject * owner);                 // 0x000D27F0
@@ -149,12 +146,12 @@ struct CArmKaijin : CMissionComponent {
 	// The states that g_armKaijinStates lists after the scalar deleting destructor
 	// (0x000D3A60 ... 0x000D4440, this object) and the
 	// animation 0x000D5170 (the next object)
-	void AdvanceStage();
+	void ChooseNextArm();
 	void WaitForTurn();
 	void StartArm();
 	void ExtendArm();
 	void RetractArm();
-	void ReturnToWalk();
+	void EndWaypointArm();
 	void WalkArm();
 	void WaitForFacing();
 	void StartArmAtPlayer();
@@ -162,36 +159,36 @@ struct CArmKaijin : CMissionComponent {
 	void HoldArm();
 	void RetractArmSlowly();
 	void RetractClosedArm();
-	void ReturnToStage();
-	void RecoverB();
-	void RecoverA();
-	void KnockedDownA();
-	void KnockedDownB();
-	void WaitKnockedDownB();
+	void EndPlayerArm();
+	void GetUpLeft();
+	void GetUpRight();
+	void FlyRight();
+	void FlyLeft();
+	void LieLeft();
 	void ThrownUp();
-	void WaitKnockedDown();
+	void LieRight();
 	void UpdateAnimation();
 	void UpdateFacingBlend();
 	void LoopWithBlend();
-	void StartLoop();
-	void PlayLooping();
+	void StartStanding();
+	void PlayExtendArm();
 	void LoopOnArm();
-	void PlayOnce();
+	void PlayArmEnd();
 	void PlayFall();
-	void PlayChosenOnce();
-	void StartChosenLoop();
-	void PlayOnceWithOverlay();
-	void ContinueLooping();
+	void PlayLandOnSurface();
+	void StartSurfaceLoop();
+	void PlayBeforeArm();
+	void PlayHoldArm();
 	void PlayAfterRetract();
-	void PlayRecoverB();
-	void PlayRecoverA();
-	void PlayKnockedDownA();
-	void PlayLyingA();
-	void PlayKnockedDownB();
-	void PlayLyingB();
-	void LoopAnimation();
-	void PlayLyingThrown();
-	void PlayCounterpart();
+	void PlayGetUpLeft();
+	void PlayGetUpRight();
+	void PlayFlyRight();
+	void PlayLandRight();
+	void PlayFlyLeft();
+	void PlayLandLeft();
+	void PlayThrownUp();
+	void PlayLandThrown();
+	void PlayTagged();
 	void HoldLastFrame();
 };
 

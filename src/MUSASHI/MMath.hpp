@@ -18,7 +18,7 @@ struct SMMathExport {
 
 // [.rdata] Address: 0x001E0EA0, 0x001E0EA4, 0x001E0EA8
 // 65536 / (2 pi): radians to the 16-bit angle unit (three copies, one per
-// ACos, ASin and ATan)
+// ASin, ACos and ATan)
 extern const float g_radToU16Angle1;
 extern const float g_radToU16Angle2;
 extern const float g_radToU16Angle3;
@@ -61,8 +61,8 @@ int            __cdecl tint(float x);
 float       __fastcall vNorm(D3DVECTOR * v);
 float       __fastcall vNormSquared(D3DVECTOR * v);
 void        __fastcall vAddProd(D3DVECTOR * u, D3DVECTOR * v, float a);
-int            __cdecl ACos(float x);
 int            __cdecl ASin(float x);
+int            __cdecl ACos(float x);
 int            __cdecl ATan(float x, float y);
 float          __cdecl FAbs(float x);
 float       __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
@@ -71,8 +71,8 @@ float          __cdecl FSqrt(float x);
 int         __fastcall max(int x, int y);
 float          __cdecl fmax(float x, float y);
 float          __cdecl fmin(float x, float y);
-float          __cdecl sub_scale_add(float x, float y, float z);
-void        __fastcall vSubScaleAdd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
+float          __cdecl Lerp(float x, float y, float z);
+void        __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
 int            __cdecl InitializeSinCos();
 int            __cdecl MMath_Initialize();
 void           __cdecl UninitializeSinCos();
@@ -80,7 +80,7 @@ SMVersion *    __stdcall MMath_ExportLibrary();
 unsigned int   __stdcall MMath_ImportLibrary(SMMathExport * lib);
 int         __fastcall clamp(int x, int min, int max);
 float       __cdecl  FSat(float x, float min, float max);
-void        __fastcall vInverse(D3DVECTOR * out, D3DVECTOR * v);
+void        __fastcall vNegate(D3DVECTOR * out, D3DVECTOR * v);
 
 // Copies a vector as three words, so that it never passes through the x87 stack
 #define vCopy(out, v) \

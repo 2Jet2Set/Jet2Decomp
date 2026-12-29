@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Mission/MissionClock.hpp
 Declarations for the object at 0x0010E8F0 (see MissionClock.cpp): the action
 CMissionClock (vtable 0x001D23F0, 16 slots), a clock of a mission
-window: minutes, seconds and hundredths as three pairs of glyph quads and a label.
+window: minutes, seconds and hundredths as three pairs of glyph quads and a separator.
 */
 
 #ifndef MISSIONCLOCK_HPP
@@ -13,11 +13,11 @@ extern HudGlyph g_hudGlyphs[];
 extern float g_gaugeSizes[][2];
 // Where the clock sits: x and y of the origin per (player + 4 * cameras allocated), 12 bytes each
 extern float g_clockOrigins[][3];
-// Offsets of the glyphs by (pair + 2 * type): minutes, seconds, hundredths, label (8 bytes each)
+// Offsets of the glyphs by (pair + 2 * type): minutes, seconds, hundredths, separator (8 bytes each)
 extern float g_clockMinutePositions[][2];
 extern float g_clockSecondPositions[][2];
 extern float g_clockHundredthPositions[][2];
-extern float g_clockLabelPositions[][2];
+extern float g_clockSeparatorPositions[][2];
 
 struct CMissionClock : CActBase {
 	DWORD           flags;          // 0x44, constructor argument 8: bit 31 follows the window of the owner's player
@@ -27,7 +27,7 @@ struct CMissionClock : CActBase {
 	float           total;          // 0x80, constructor argument 4
 	float           time;           // 0x84, in seconds, -1 at first
 	DWORD           unused_0x88;          // 0
-	MenuVertex  label[4];       // 0x8C
+	MenuVertex  separator[4];   // 0x8C
 	MenuVertex  glyph[4];       // 0xEC
 	float           yOffset;        // 0x14C, 0 or 40
 	int             texIndex;       // 0x150, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
@@ -38,7 +38,7 @@ struct CMissionClock : CActBase {
 	DWORD           wholeSeconds;            // constructor argument 6
 	DWORD           unused_0x168;          // 0
 	eACTID          ownerId;        // 0x16C, constructor argument 7
-	int             player;         // 0x170, owner's PlayerCursor (the cursor of the player)
+	int             player;         // 0x170, the owner's viewport (CMissionWindow::GetViewportIndex)
 
 	CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD frames, int kind, DWORD wholeSeconds, eACTID ownerId, DWORD flags);   // 0x0010E8F0
 	virtual ~CMissionClock();                  // 0x0010EAB0, scalar deleting destructor 0x0010F4E0

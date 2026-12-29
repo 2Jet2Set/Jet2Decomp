@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/ThrownPickup.cpp
 Object 0x000C6690-0x000C6B8F: the pickup that flies off, CThrownPickup (vtable
-0x001CE030, an action that makes a PickupList of one pickup and moves it),
+0x001CE030, an action that makes a CPickupList of one pickup and moves it),
 and the function that throws two of them.
 */
 
@@ -15,7 +15,7 @@ void __fastcall PopMatrix() throw();
 
 // Address: 0x000C6690
 // Status: matching
-// A pickup of a type at a position, flying along the velocity: its PickupList
+// A pickup of a type at a position, flying along the velocity: its CPickupList
 // is made at once. The locals are declared ahead of the first store and the position of
 // the pickup is copied after the query mask, radius and list count, as in the original.
 CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position, D3DVECTOR * velocity, DWORD type)
@@ -44,7 +44,7 @@ CThrownPickup::CThrownPickup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, 
 // Puts the box of the query around the pickup at its position.
 void CThrownPickup::PlaceQueryBox() {
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	D3DVECTOR up;
 	up.x = 0.0f;
 	up.y = this->radius;
@@ -115,10 +115,10 @@ void __cdecl SpawnPickupPair(D3DVECTOR * position, D3DVECTOR * direction) {
 
 // Address: 0x000C6A90
 // Status: matching
-// Takes the position from the pickup while it flies, and moves it on; ends
-// after 1200 frames or when its PickupList is gone.
+// Gives the pickup its position while it flies, and moves it on; ends
+// after 1200 frames or when its CPickupList is gone.
 void CThrownPickup::Exec0Default() {
-	PickupList * list = (PickupList *)g_lpActMan->GetAction(this->pickupList);
+	CPickupList * list = (CPickupList *)g_lpActMan->GetAction(this->pickupList);
 	if (list == NULL) {
 		this->state = 2;
 	}
@@ -128,8 +128,8 @@ void CThrownPickup::Exec0Default() {
 		if (this->flightFrames < 0x4B0) {
 			list->allocatedPickups->position = this->previous;
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->previous.x);
-			g_collisionManager.setupSphereCollider(list->allocatedPickups->query.collider, &g_colliderSphereTemplatePickup);
+			TranslateCoord(&this->previous.x);
+			g_collisionManager.TransformSphereCollider(list->allocatedPickups->query.collider, &g_colliderSphereTemplatePickup);
 			PopMatrix();
 			vSum(&this->position, &this->previous, &this->velocity);
 			this->PlaceQueryBox();
@@ -147,7 +147,7 @@ void CThrownPickup::Exec0Default() {
 // Address: 0x000C6B50
 // Status: matching
 void CThrownPickup::Exec1Default() {
-	PickupList * list = (PickupList *)g_lpActMan->GetAction(this->pickupList);
+	CPickupList * list = (CPickupList *)g_lpActMan->GetAction(this->pickupList);
 	if (list != NULL) {
 		if (list->allocatedPickups->visible != 0) {
 			if (this->state == 0) {

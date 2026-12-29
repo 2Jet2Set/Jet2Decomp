@@ -9,7 +9,7 @@
    object instantiates (string's constructor from a literal and destructor,
    logic_error's members, length_error's members and vtable) was discarded by
    the linker in favour of the copies in the MUSASHI objects, which come first
-   and are compiled with the game's flags (MUSASHI/CManagerFactory.cpp). Those are
+   and are compiled with the game's flags (MUSASHI/Curves.cpp). Those are
    declared here without bodies: a body emits an /O1 COMDAT that the verifier
    compares with the copy the image kept, and the bodies of _Xran and _Xlen
    are the same either way (only the derived constructors are inlined). */

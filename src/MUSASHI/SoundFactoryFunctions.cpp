@@ -1,8 +1,8 @@
 /* JSRF Decompilation: MUSASHI/SoundFactoryFunctions.cpp
 MUSASHI, 0x00167E70-0x0016B71F: the class factory of the sound system of the library
 (0x00167E70-0x00168128, see SoundSystemFactory.hpp) with its creation functions, the sound system
-CSoundSystem (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) with its vector of managers
-(0x00168230-0x00169550) and the sound manager CSoundManager (vtable 0x001E3B00) with the
+CMGameSound8 (vtable 0x001E3A70, second vtable 0x001E3A5C at +4) with its vector of managers
+(0x00168230-0x00169550) and the sound manager ISoundSystem (vtable 0x001E3B00) with the
 STL helpers that follow it.
 
 The object runs from 0x00167E70 to 0x0016B71F. The functions from 0x0016B720 on belong to the sound object
@@ -34,7 +34,7 @@ SameIID (ClassFactory.hpp).
 #pragma intrinsic(_InterlockedIncrement, _InterlockedDecrement)
 
 // The factory's constructor, defined where the factory is made (SoundSystemFactory.cpp has why).
-inline CSoundFactory::CSoundFactory() : reserved(0), refCnt(1) {
+inline CMGameSound8Factory::CMGameSound8Factory() : reserved(0), refCnt(1) {
 }
 
 // Address: 0x00167F00
@@ -42,7 +42,7 @@ inline CSoundFactory::CSoundFactory() : reserved(0), refCnt(1) {
 // Constructs the sound system (0x2C bytes) for the outer object.
 HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out) {
 	if (out != NULL) {
-		CSoundSystem * system = new CSoundSystem(outer);
+		CMGameSound8 * system = new CMGameSound8(outer);
 		if (system != NULL) {
 			*out = (IUnknown *)system;
 			return S_OK;
@@ -55,12 +55,12 @@ HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out) {
 
 // Address: 0x00167FA0
 // Status: matching
-// IClassFactory::LockServer: counts the locks (g_factoryLockCount).
-HRESULT __stdcall CSoundFactory::LockServer(BOOL lock) {
+// IClassFactory::LockServer: counts the locks (g_soundLockCount).
+HRESULT __stdcall CMGameSound8Factory::LockServer(BOOL lock) {
 	if (lock) {
-		_InterlockedIncrement(&g_factoryLockCount);
+		_InterlockedIncrement(&g_soundLockCount);
 	} else {
-		_InterlockedDecrement(&g_factoryLockCount);
+		_InterlockedDecrement(&g_soundLockCount);
 	}
 	return S_OK;
 }
@@ -69,8 +69,8 @@ HRESULT __stdcall CSoundFactory::LockServer(BOOL lock) {
 // Status: matching
 // Hands out the class factory of the sound system for its class id (DllGetClassObject).
 HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &g_clsidSoundSystem)) {
-		CSoundFactory * factory = new CSoundFactory;
+	if (SameIID(clsid, &CLSID_MGameSound8)) {
+		CMGameSound8Factory * factory = new CMGameSound8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
 			factory->Release();
@@ -85,7 +85,7 @@ HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void 
 // Status: matching
 // CoCreateInstance for the sound system: gets the factory, creates the object (its reference
 // lives in the dead stack slot of the class id argument) and asks it for the interface.
-HRESULT __stdcall CreateSoundObject(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateSoundInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
 	IClassFactory * factory;
 	HRESULT hr = GetSoundClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
@@ -124,7 +124,7 @@ const IID IID_SoundObject = { 0x588211c2, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x1
 const IID g_iidSoundSystem = { 0x588211c1, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // Address: 0x001E395C
-const IID g_clsidSoundSystem = { 0x588211c0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
+const IID CLSID_MGameSound8 = { 0x588211c0, 0xf18c, 0x11d2, { 0x8d, 0x16, 0x0, 0x10, 0x5a, 0x6b, 0x71, 0x66 } };
 
 // The PCM formats of the sound system, each its own constant (18 bytes, the next one four-aligned behind it): 44.1, 22.05 and
 // 11.025 kHz, stereo and mono, 16 and 8 bits. The game gives the second to its sound manager.
@@ -165,5 +165,5 @@ extern const WAVEFORMATEX g_pcmMono22050_8 = { 1, 1, 22050, 22050, 1, 8, 0 };
 extern const WAVEFORMATEX g_pcmMono11025_8 = { 1, 1, 11025, 11025, 1, 8, 0 };
 
 // Address: 0x00265194
-LONG g_factoryLockCount = 0;
+LONG g_soundLockCount = 0;
 

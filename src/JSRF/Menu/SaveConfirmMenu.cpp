@@ -27,11 +27,11 @@ CSaveConfirmMenu::CSaveConfirmMenu(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->message = -1;
 	this->selected = menu->GetMenuCursor(2);
 	this->previous = this->selected;
-	this->buttons[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A);
+	this->buttons[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9A);
 	if (this->buttons[0] != NULL) {
 		this->buttons[0]->flags &= ~1;
 	}
-	this->buttons[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9B);
+	this->buttons[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9B);
 	if (this->buttons[1] != NULL) {
 		this->buttons[1]->flags &= ~1;
 	}
@@ -96,7 +96,7 @@ void CSaveConfirmMenu::Exec0Default() {
 // Address: 0x0011EAF0
 // Status: matching
 // Draws the two buttons. The one under the cursor is drawn twice: first grown around its centre
-// and fading with the pulse, then tinted with a grey that follows the blend (the Progress colour
+// and fading with the pulse, then tinted with a grey that follows the blend (the CModel colour
 // is reset to white after it). Then the message, if one is set; the depth is set either way.
 void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 	CSaveMenu * menu = (CSaveMenu *)g_lpActMan->GetAction(eACTID_SAVEMENU);
@@ -109,7 +109,7 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 	case 8: {
 		g_pMGameGLInterface->SetDepthBias(-25.0f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		TranslateZ(-1.0f);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
@@ -129,11 +129,11 @@ void CSaveConfirmMenu::DrawListDefault(unsigned phase) {
 					PushMatrix();
 					TranslateZ(0.5f);
 					if (scale > 1.0f) {
-						SetTranslateTransformedCoord(&this->buttons[i]->meshes->sphere.x);
-						SetTranslateTransformedCoord((float *)&this->buttons[i]->meshes->nodeMatrix);
+						TranslateCoord(&this->buttons[i]->meshes->sphere.x);
+						TranslateCoord((float *)&this->buttons[i]->meshes->nodeMatrix);
 						Scale(scale, scale, 0.0f);
-						TranslateTransformed((float *)&this->buttons[i]->meshes->nodeMatrix);
-						TranslateTransformed(&this->buttons[i]->meshes->sphere.x);
+						TranslateNegativeCoord((float *)&this->buttons[i]->meshes->nodeMatrix);
+						TranslateNegativeCoord(&this->buttons[i]->meshes->sphere.x);
 					}
 					if (this->pulse < 1.0f) {
 						this->buttons[i]->alphaOverride = this->pulse;

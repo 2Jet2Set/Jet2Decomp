@@ -42,18 +42,18 @@ extern CSurfaceBase * g_tagSurfaces[];
 // A vertex buffer of quads that the graphics device makes (CDrawFactory slot 0x24)
 
 // The quads of the pages, one per player and size (4 x 5) in two layers, one per player and one each of the
-// background and the title; g_tagTextureKeys are the texture keys of the surfaces g_tagSurfaces
+// background and the message; g_tagTextureKeys are the texture keys of the surfaces g_tagSurfaces
 extern CQuadBatch * g_tagQuads[20];
-extern CQuadBatch * g_barQuads[20];
+extern CQuadBatch * g_sizeMarkQuads[20];
 extern CQuadBatch * g_playerBarQuads[4];
 extern CQuadBatch * g_backgroundQuad;
-extern CQuadBatch * g_titleFrameQuad;
+extern CQuadBatch * g_messageBoxQuad;
 extern UINT g_tagTextureKeys[20];
 extern UINT g_tagTextureSizes[5];
 
 // A rectangle of the page by size: the corners (0x10 bytes)
 struct VsRect { float x0; float y0; float x1; float y1; };
-extern VsRect g_vsTagRects[5];
+extern VsRect g_sizeMarkRects[5];
 struct VsPoint { float x; float y; };
 struct VsSize4 { float w; float h; float uw; float uh; };
 extern VsPoint g_tagPagePositions[5];      // the position of the tag of each size on the page
@@ -64,8 +64,8 @@ extern GraffitiVertex g_tagVertices[4][5][4];   // the quads of the tags, drawn 
 extern VsRect g_playerBarRects[3];            // the rectangles of the bar of a player by state
 extern GraffitiVertex g_playerBarVertices[2];   // the bar of a player, drawn through g_playerBarQuads
 extern GraffitiVertex g_backgroundVertices[2];   // the background of the page, drawn through g_backgroundQuad
-extern GraffitiVertex g_titleFrameVertices[4];   // the frame of the title, drawn through g_titleFrameQuad
-extern GraffitiVertex g_barVertices[2];   // the vertices of a bar of the page, drawn through g_barQuads
+extern GraffitiVertex g_messageBoxVertices[4];   // the box behind the message, drawn through g_messageBoxQuad
+extern GraffitiVertex g_sizeMarkVertices[2]; // the mark under a size of tag, drawn through g_sizeMarkQuads
 
 // The table of the memory unit ports and slots by number (0-7)
 struct MemoryUnitPort { DWORD port; DWORD slot; };

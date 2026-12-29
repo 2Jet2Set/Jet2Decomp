@@ -8,29 +8,29 @@ The object after Timer: the order the compiler emits Timer in ends there.
 #include "FileManager.hpp"
 #include "../Input/PadHost.hpp"
 
-extern UINT g_glHandleRefs[0x1000];
-// One entry of EntryFile (0x10 bytes); the three offsets follow its first dword
-struct EntryRecord {
+extern UINT g_materialRefs[0x1000];
+// The keys of one bone of a RelocMotion (0x10 bytes): the three offsets follow the channels
+struct RelocBoneKeys {
 	DWORD unused_0x00;
 	DWORD offset[3];
 };
 
-// A file relocated by RelocateEntries: its entries are at the offset in +4
-struct EntryFile {
+// A motion relocated by RelocateMotion: the keys of its bones are at the offset in +4
+struct RelocMotion {
 	BYTE          unused_0x00;
 	BYTE          count;      // 0x01
 	WORD          unused_0x02;
-	EntryRecord * entries;    // 0x04, an offset until relocated
+	RelocBoneKeys * entries;  // 0x04, an offset until relocated
 };
 
-// One entry of a model's entries (0x20 bytes); its last dword is an offset
+// One part of a node (0x20 bytes); its last dword is an offset
 struct RelocEntry {
 	DWORD   pad_0x00[7];
 	DWORD   offset;   // 0x1C, -1 or 0xCDCDCDCD when unset
 };
 
-// One model of a loaded file relocated by RelocateModels (0x80 bytes)
-struct RelocModel {
+// One node of a model relocated by RelocateModel (0x80 bytes)
+struct RelocNode {
 	DWORD * header;   // its first and fifth dwords are offsets too
 	DWORD   textures;
 	DWORD   pad_0x08[22];
@@ -44,33 +44,33 @@ struct RelocModel {
 
 // Address: 0x0006E970
 // Status: matching
-// Turns the offsets of table's models (count at +4) at models into
-// pointers; offsets -1 and 0xCDCDCDCD (unset) in the 0x20-byte entries become
+// Turns the offsets of the nodes of a model (count at +4 of table) into
+// pointers; offsets -1 and 0xCDCDCDCD (unset) in the 0x20-byte parts become
 // null.
-void __stdcall RelocateModels(void * table, void * models) {
-	DWORD base = (DWORD)models;
-	RelocModel * model = (RelocModel *)models;
+void __stdcall RelocateModel(void * table, void * nodes) {
+	DWORD base = (DWORD)nodes;
+	RelocNode * node = (RelocNode *)nodes;
 	FileSection * section = (FileSection *)table;
-	for (UINT i = 0; i < section->count; model++, i++) {
-		if (model->header != NULL) {
-			DWORD * header = (DWORD *)((DWORD)model->header + base);
-			model->header = header;
+	for (UINT i = 0; i < section->count; node++, i++) {
+		if (node->header != NULL) {
+			DWORD * header = (DWORD *)((DWORD)node->header + base);
+			node->header = header;
 			header[0] += base;
 			header[4] += base;
 		}
-		if (model->textures != 0) {
-			model->textures += base;
+		if (node->textures != 0) {
+			node->textures += base;
 		}
-		if (model->child != 0) {
-			model->child += base;
+		if (node->child != 0) {
+			node->child += base;
 		}
-		if (model->sibling != 0) {
-			model->sibling += base;
+		if (node->sibling != 0) {
+			node->sibling += base;
 		}
-		if (model->entries != NULL) {
-			model->entries = (RelocEntry *)((DWORD)model->entries + base);
-			for (UINT j = 0; j < model->entryCount; j++) {
-				DWORD * offset = &model->entries[j].offset;
+		if (node->entries != NULL) {
+			node->entries = (RelocEntry *)((DWORD)node->entries + base);
+			for (UINT j = 0; j < node->entryCount; j++) {
+				DWORD * offset = &node->entries[j].offset;
 				if (*offset == 0xFFFFFFFF) {
 					*offset = 0;
 				} else if (*offset == 0xCDCDCDCD) {
@@ -85,12 +85,12 @@ void __stdcall RelocateModels(void * table, void * models) {
 
 // Address: 0x0006EA40
 // Status: matching
-// Relocates a file whose byte 1 counts 16-byte entries at the offset in +4;
-// each entry holds three offsets after its first dword.
-void __stdcall RelocateEntries(void * data) {
-	EntryFile * file = (EntryFile *)data;
+// Relocates a motion: byte 1 counts the 16-byte records of its bones at the offset in +4;
+// each holds three offsets after its first dword.
+void __stdcall RelocateMotion(void * data) {
+	RelocMotion * file = (RelocMotion *)data;
 	DWORD base = (DWORD)file;
-	EntryRecord * entry = (EntryRecord *)((DWORD)file->entries + base);
+	RelocBoneKeys * entry = (RelocBoneKeys *)((DWORD)file->entries + base);
 	file->entries = entry;
 	for (UINT i = 0; i < file->count; i++, entry++) {
 		entry->offset[0] += base;
@@ -101,21 +101,21 @@ void __stdcall RelocateEntries(void * data) {
 
 // Address: 0x0006EA90
 // Status: matching
-// Makes a CMGameGL handle from material in the first free index; returns it, or -1.
+// Stores material in the first free index of CMGameGL; returns the index, or -1.
 // There is one return of -1, behind the loop: the loop runs out into it and a failed handle breaks to it.
 // VC7 lays it out behind the test of the handle, and the loop's own way out, an unconditional jump to a
 // block that small, takes a copy.
-int __stdcall CreateGLHandle(void * material) {
+int __stdcall CreateMaterial(void * material) {
 	UINT i = 0;
 	do {
-		if (g_glHandleRefs[i] != 0) {
+		if (g_materialRefs[i] != 0) {
 			continue;
 		}
 		int handle = g_pMGameGLInterface->StoreMaterial(i, (float *)material, 0);
 		if (handle < 0) {
 			break;
 		}
-		g_glHandleRefs[handle]++;
+		g_materialRefs[handle]++;
 		return handle;
 	} while (++i < 0x1000);
 	return -1;
@@ -123,12 +123,12 @@ int __stdcall CreateGLHandle(void * material) {
 
 // Address: 0x0006EAE0
 // Status: matching
-// Drops a reference to a handle of CreateGLHandle; the last one frees it.
-void __stdcall ReleaseGLHandle(UINT handle) {
-	if (handle < 0x1000 && g_glHandleRefs[handle] > 0) {
-		if ((int)--g_glHandleRefs[handle] <= 0) {
+// Drops a reference to a material of CreateMaterial; the last one frees it.
+void __stdcall ReleaseMaterial(UINT handle) {
+	if (handle < 0x1000 && g_materialRefs[handle] > 0) {
+		if ((int)--g_materialRefs[handle] <= 0) {
 			g_pMGameGLInterface->FreeMaterials(handle);
-			g_glHandleRefs[handle] = 0;
+			g_materialRefs[handle] = 0;
 		}
 	}
 }
@@ -136,15 +136,15 @@ void __stdcall ReleaseGLHandle(UINT handle) {
 // A camera motion file (version 0x1C1 at +8): offset of a header
 struct MotionKey {
 	float position[3];
-	float fourth;    // negated on load
+	float z;         // negated on load
 };
 struct MotionHeader {
-	MotionKey * keys;    // 0x00
-	MotionKey * keys2;   // 0x04
+	MotionKey * positionKeys; // 0x00
+	MotionKey * directionKeys; // 0x04
 	DWORD           rollKeys;    // offset
 	DWORD           fovKeys;     // offset
-	UINT            count;   // 0x10
-	UINT            count2;  // 0x14
+	UINT            positionCount;   // 0x10
+	UINT            directionCount; // 0x14
 };
 struct MotionFile {
 	MotionHeader * header;
@@ -154,8 +154,8 @@ struct MotionFile {
 
 // Address: 0x0006EB20
 // Status: matching
-// Relocates a camera motion file (version 0x1C1) and negates the fourth value
-// of its keys; other versions print a debug message ("only 4-parameter camera
+// Relocates a camera motion file (version 0x1C1) and negates the z of its
+// positions and directions; other versions print a debug message ("only 4-parameter camera
 // motions are supported").
 // The keys pointer is relocated first in the source: relocated last, the loop
 // counter and the key pointer swap esi and edx.
@@ -165,17 +165,17 @@ void __stdcall RelocateCameraMotion(void * data) {
 		DWORD base = (DWORD)file;
 		MotionHeader * header = (MotionHeader *)((DWORD)file->header + base);
 		file->header = header;
-		header->keys = (MotionKey *)((DWORD)header->keys + base);
-		header->keys2 = (MotionKey *)((DWORD)header->keys2 + base);
+		header->positionKeys = (MotionKey *)((DWORD)header->positionKeys + base);
+		header->directionKeys = (MotionKey *)((DWORD)header->directionKeys + base);
 		header->rollKeys += base;
 		header->fovKeys += base;
 		UINT i;
 		MotionKey * key;
-		for (i = 0, key = header->keys; i < header->count; i++, key++) {
-			key->fourth *= -1.0f;
+		for (i = 0, key = header->positionKeys; i < header->positionCount; i++, key++) {
+			key->z *= -1.0f;
 		}
-		for (i = 0, key = header->keys2; i < header->count2; i++, key++) {
-			key->fourth *= -1.0f;
+		for (i = 0, key = header->directionKeys; i < header->directionCount; i++, key++) {
+			key->z *= -1.0f;
 		}
 		return;
 	}
@@ -232,9 +232,9 @@ CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ch
 	this->state = 0;
 	this->timer = 0;
 	if (!(flags & 0x80000)) {
-		this->sprites[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA);
-		this->sprites[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x69);
-		this->sprites[2] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6A);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x69);
+		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6A);
 		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11);
 		this->frame = 0.0f;
 	}
@@ -277,7 +277,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 	case 0x13: {
 		g_pMGameGLInterface->SetDepthBias(-28.5f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord((float *)&this->position);
+		TranslateCoord((float *)&this->position);
 		if (this->sprites[0] != NULL) {
 			this->sprites[0]->Draw(NULL, 0.0f);
 		} else {
@@ -285,7 +285,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 		}
 		if (this->flags & 0x1000000) {
 			PushMatrix();
-			SetTranslateTransformed(45.0f, -33.5f, -19.0f);
+			Translate(45.0f, -33.5f, -19.0f);
 			if (this->sprites[1] != NULL) {
 				this->sprites[1]->Draw(this->anim, this->frame);
 			}
@@ -293,7 +293,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 		}
 		if (this->flags & 0x800000) {
 			PushMatrix();
-			SetTranslateTransformed(48.0f, -33.5f, -19.0f);
+			Translate(48.0f, -33.5f, -19.0f);
 			if (this->sprites[2] != NULL) {
 				this->sprites[2]->Draw(this->anim, this->frame);
 			}
@@ -306,7 +306,7 @@ void CMessageBox::DrawListDefault(unsigned phase) {
 			position[0] = 320.0f - TextStringWidth(1.0f, this->message) * 0.5f;
 			position[1] = 227.0f;
 		}
-		drawTextEx(position[0], position[1], 1.0f, colour, 1.0f, 1.0f, this->message);
+		drawTextNow(position[0], position[1], 1.0f, colour, 1.0f, 1.0f, this->message);
 		PopMatrix();
 		g_pMGameGLInterface->SetDepthBias(0.0f);
 		if (this->flags & 0x400000) {
@@ -425,15 +425,15 @@ BOOL IsMessageBoxAbsent() {
 
 // Address: 0x0006F1B0
 // Status: matching
-// Checks and signs the save; on failure sets eGLOBAL_SAVELOADERR (1: headers,
-// 2: signing) and returns FALSE.
+// Checks that a save exists or fits, and its signature; on failure sets eGLOBAL_SAVELOADERR
+// (1: no space, 2: damaged) and returns FALSE.
 BOOL CheckSaveIntegrity() {
 	g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 0);
-	if (!g_XboxSaveManager.CheckHeadersSigned(NULL)) {
+	if (!g_XboxSaveManager.CanSave(NULL)) {
 		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 1);
 		return FALSE;
 	}
-	if (g_XboxSaveManager.SignSave() < 0) {
+	if (g_XboxSaveManager.CheckSaveSignature() < 0) {
 		g_lpActMan->SetGlobal(eGLOBAL_SAVELOADERR, 2);
 		return FALSE;
 	}

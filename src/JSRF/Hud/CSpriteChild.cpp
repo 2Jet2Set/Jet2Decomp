@@ -3,7 +3,7 @@ Object 0x000F7AF0-0x000F80BD: the function that makes the screen bars
 (CScreenBars, ScreenBars), two small helpers (a sound of the sound
 manager 8 and the number of a stage from its id) and the sprite class
 CSpriteChild (vtable 0x001D0770, 16 slots): a second compiled copy of the
-sprite object CSprite of CharacterGridMenu / CCharacterGridTypes (same fields, same
+sprite object CGridSprite of CharacterGridMenu / CCharacterGridTypes (same fields, same
 constructor), whose Exec0Default has no versus menu test.
 
 */
@@ -76,7 +76,7 @@ DWORD __cdecl StageIndex(DWORD dwStageId) {
 // Address: 0x000F7C50
 // Status: matching
 CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileIndex, UINT spriteIndex,
-	int animIndex, D3DVECTOR * offset, int * rotation, D3DVECTOR * scale, SpriteSource * spriteSource,
+	int animIndex, D3DVECTOR * offset, int * rotation, D3DVECTOR * scale, SpriteTexMatrix * spriteSource,
 	float depth, int flags) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->flags = flags;
@@ -130,22 +130,22 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
-		this->sprite = (Progress *)FileGet(eFILETYPE_CHARICON, fileIndex, 0, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_CHARICON, fileIndex, 0, spriteIndex);
 		if (animIndex != -1) {
 			this->animation = (Motion *)FileGet(eFILETYPE_CHARICON, this->fileIndex, 0, animIndex);
 		}
 		break;
 	case 2:
-		this->sprite = (Progress *)FileGet(eFILETYPE_MAP, fileIndex, 0, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_MAP, fileIndex, 0, spriteIndex);
 		if (animIndex != -1) {
 			this->animation = (Motion *)FileGet(eFILETYPE_MAP, this->fileIndex, 0, animIndex);
 		}
 		break;
 	case 3:
-		this->sprite = (Progress *)FileGet(eFILETYPE_GARAGE, fileIndex, 2, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_GARAGE, fileIndex, 2, spriteIndex);
 		break;
 	default:
-		this->sprite = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteIndex);
 		if (animIndex != -1) {
 			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, animIndex);
 		}
@@ -201,8 +201,8 @@ void CSpriteChild::DrawListDefault(unsigned state) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 		}
-		SetTranslateTransformedCoord(&this->position.x);
-		SetTranslateTransformedCoord(&this->offset.x);
+		TranslateCoord(&this->position.x);
+		TranslateCoord(&this->offset.x);
 		RotateCoord(this->rotation, 0);
 		ScaleCoord(&this->scale.x);
 		if (this->sprite != NULL) {

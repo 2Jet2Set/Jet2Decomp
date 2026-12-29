@@ -114,21 +114,21 @@ that object's flag.
 
 Some objects have flags of their own:
 
-- **`/Ob2` in four game units.** `/Ob2` lets the compiler expand any function it likes, inline or not. Progress's
+- **`/Ob2` in four game units.** `/Ob2` lets the compiler expand any function it likes, inline or not. CModel's
   `??_G` at 0x4A6C0 matches only with it; CLensFlare, LightStack and FixedLightDirections, which lie beside it, build
-  with the project's flags. PeopleStates expands an empty destructor into `??_G` and still
+  with the project's flags. CPeople expands an empty destructor into `??_G` and still
   keeps the destructor's own copy in the object (0xC2470), which only happens under `/Ob2`. FRNG's constructor is
   expanded into the initializer of its global, which then folds into zero storage
   ([`.bss` and commons](layout.md#bss-and-commons)). PlayerHelpers is the fourth. A game is normally built with one
   set of flags for the whole project, so each of these four carries a stand-in mark until something explains it.
 - **`/Ob2` in 16 MUSASHI units:** InputManagerFactory and the input, sound and stream objects from DeviceObject on.
   Under `/Ob2` a plain destructor is expanded inside the scalar deleting destructor and leaves no copy of its own.
-  CInputTracker, CGamepad, CWindowedStream, CInputClassFactory, SoundSystemFactory and StreamFactory need exactly that
+  CInputTracker, CGamepad, CWindowedStream, CDirectInput8Factory, SoundSystemFactory and StreamFactory need exactly that
   for their function order, and 0x1734B0 is a function whose own bytes match only under `/Ob2`. These units are whole components of MUSASHI (input, sound, streams, events, threads and
   their factories). MUSASHI reads as a set of libraries, one per component, each with its own flags, so these units
   carry no mark.
 - **`/GX` in MUSASHI's graphics code** (0x14B7A0 to 0x15FAEF). This code has no exception frames, but without `/GX` 18
-  claims in MGameGL, DeviceLights and CDrawBuffer break: `/GX` keeps a destructor from being expanded and keeps the
+  claims in MGameGL, DeviceLights and DrawObjects break: `/GX` keeps a destructor from being expanded and keeps the
   null test after a `new` from being threaded. CurveFactory.cpp is the exception. It is built without `/GX`, because
   its creator functions don't guard a `new` whose constructor lives in another object, and it carries a mark because
   the rest of its component uses `/GX`.
@@ -148,7 +148,7 @@ objects show. What that does to uninitialized data is in [`.bss` and commons](la
 
 The compiler's front end keeps some internal lists in the order of its heap, and the lengths of the paths it sees
 shift that order. The paths that count are the compiler's own, the include path, the source path (and whether it is
-relative), the working directory and TMP. The adjustor thunks of CSoundSystem and CMemoryStream come out in the
+relative), the working directory and TMP. The adjustor thunks of CMGameSound8 and CMemStream come out in the
 original's order or the other way round depending on those lengths alone. The drive letter, the environment block and the output path
 make no difference.
 
@@ -160,10 +160,10 @@ same length in every checkout. Units of another tree (`match.py --src`) are comp
 The declarations a unit reads move the heap too, right down to the lengths of names: renaming one member in the input
 manager's header is enough to flip the thunks. The TMP name is the one free setting. Good lengths come in runs, with
 about sixteen bad ones between two of them, and a rename shifts the runs. It's currently
-`'temporary-files-in-order-of-source' + '-' * 86`, 120 characters, in the middle of the run from 90 to 150 (the
+`'temporary-files-in-order-of-source' + '-' * 39`, 73 characters, in the middle of the run from 50 to 97 (the
 longest tried) that the headers give as they stand. After a rename in a header that the two units read, set
-`match.DRIVE_TMP` to n characters for a range of n and run `match.py MUSASHI/CSoundSystem.cpp
-MUSASHI/CMemoryStream.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
+`match.DRIVE_TMP` to n characters for a range of n and run `match.py MUSASHI/CMGameSound8.cpp
+MUSASHI/CMemStream.cpp` for each. A length is good when that reports `"nonmatch": 0` and `"units_disordered": 0`;
 take one from the middle of a run. The object cache is keyed on the name, so a new length rebuilds every unit, and the
 next whole-tree run shows whether any other unit cares.
 
@@ -453,7 +453,7 @@ the same.
   ADDR FILE`. The file holds variants separated by `====` lines, each standing for the function up to the next
   `// Address:`, and each is reported as MATCH, a compile error or its first difference.
 - To rename something, change the definition and every use; the next whole-tree run takes the new name from the link.
-  A rename in a header CSoundSystem reads can turn its thunks round, in which case retune `DRIVE_TMP`
+  A rename in a header CMGameSound8 reads can turn its thunks round, in which case retune `DRIVE_TMP`
   ([The build drive](#the-build-drive)).
 - Review the source against the original, not only the bytes: initialization, field widths, signedness, x87 precision,
   literals, how arguments are forwarded, whether a return value is used, and call and vtable targets.

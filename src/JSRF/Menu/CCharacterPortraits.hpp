@@ -10,16 +10,16 @@ CharacterPortraits). */
 struct CCharacterPortraits : CActBase {
 	int              cur;          // 0x44, selected item
 	int              prev;         // 0x48
-	Progress * frames[2];    // 0x4C
-	Progress * portraits[24]; // 0x54
+	CModel * frames[2];      // 0x4C
+	CModel * portraits[24];   // 0x54
 	D3DVECTOR        position;     // 0xB4
 	BYTE             pad_0xC0[8];
 	int              state;        // 0xC8
 	DWORD            unused_0xCC;
-	Progress * corners;      // 0xD0
+	CModel * corners;        // 0xD0
 	Motion * cornersAnim;  // 0xD4
 	float            cornersFrame; // 0xD8
-	Progress * background;
+	CModel * background;
 	float            blend;        // 0xE0
 	float            blendStep;    // 0xE4
 

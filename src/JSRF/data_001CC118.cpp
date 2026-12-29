@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/data_001CC118.cpp
-The settings: the source of the graphics settings (read by ProgressShaders's GraphicsSettings), g_Language and
+The settings: the source of the graphics settings (read by ModelShaders's GraphicsSettings), g_Language and
 the table its constructor reads by video standard. The settings' strings and the table lie behind all of
 CSaveMenu's constants in the image, where only another object's data can lie, and the settings run in
 .data right up to g_Language; the constructor is this object's initializer.

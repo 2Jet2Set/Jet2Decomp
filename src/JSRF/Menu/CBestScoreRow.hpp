@@ -21,8 +21,8 @@ struct CBestScoreRow : CActBase {
 	UINT          minutes;      // 0x70, of the time (SplitTime)
 	UINT          seconds;      // 0x74
 	int           hundredths;   // 0x78
-	Progress *    rowFrame;     // FileGet(eFILETYPE_GARAGE, 0, 2, row + 0xE)
-	Progress *    portrait;     // 0x80, FileGet(eFILETYPE_GARAGE, 0, 2, g_playerCharIds[character] + 0x1D)
+	CModel *    rowFrame;       // FileGet(eFILETYPE_GARAGE, 0, 2, row + 0xE)
+	CModel *    portrait;       // 0x80, FileGet(eFILETYPE_GARAGE, 0, 2, g_charPortraitIds[character] + 0x1D)
 	float         matrix[16];   // 0x84, the place of the portrait
 	D3DVECTOR     position;     // 0xC4
 	UINT          state;        // 0xD0, 0 and 1 start, 3 runs

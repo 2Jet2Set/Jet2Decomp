@@ -20,7 +20,7 @@ void CPatcar::BlendAnimations() {
 		return;
 	}
 	float step = this->owner->speed * 0.16f;
-	addModOrClamp(this->animations[0], &this->frame, step, FALSE);
+	AdvanceMotionFrame(this->animations[0], &this->frame, step, FALSE);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[0], this->frame);
 	float change = this->owner->speed - this->lastSpeed;
 	if (change != 0.0f || this->moveBlend != 1.0f) {
@@ -46,7 +46,7 @@ void CPatcar::BlendAnimations() {
 		}
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[1], this->moveBlend);
 	}
-	int turn = g_missionGeometry->AngleDifference(this->owner->angles.y, this->turn);
+	int turn = g_missionGeometry->AngleDifference(this->owner->angles.y, this->lastYaw);
 	if (turn != 0 || this->turnBlend != 1.0f) {
 		int limit = this->params->maxTurn >> 1;
 		if (turn > limit || turn < -limit) {
@@ -71,5 +71,5 @@ void CPatcar::BlendAnimations() {
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[2], this->turnBlend);
 		PoseTreeAdded(this->models[0]->meshes, this->pose, 0, this->pose, 0.0f, this->animations[3], ratio);
 	}
-	addModOrClamp(this->animations[4], &this->lightFrame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animations[4], &this->lightFrame, 0.5f, FALSE);
 }

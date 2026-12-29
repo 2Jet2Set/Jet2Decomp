@@ -7,12 +7,12 @@ the entry points that hand the factory out.
 #ifndef THREADFACTORY_HPP
 #define THREADFACTORY_HPP
 
-#include "CBufferedFile.hpp"
+#include "CMFile2.hpp"
 #include "Thread.hpp"
 #include "CAlertableThread.hpp"
 
 extern const IID IID_CAlertableThread;     // the interface id of the second class (0x50 bytes, CAlertableThread)
-extern const IID CLSID_ThreadFactory;     // the class id of the factory
+extern const IID CLSID_MThread;           // the class id of the factory
 extern LONG g_threadLockCount;          // the number of locks of the class factory
 
 
@@ -23,8 +23,8 @@ HRESULT __stdcall CreateAlertableThreadObject(IUnknown * outer, IUnknown * * out
 // 0x001664D0, CreateInstance 0x0017A630, LockServer 0x0017A810, scalar deleting destructor
 // 0x0017A610). Virtual functions in slot order, so the compiler emits the vtable as data with
 // its relocations; the shared bodies are the same as in the other factories (see
-// CInputClassFactory.hpp), the destructor has nothing to do.
-struct CThreadFactory {
+// CDirectInput8Factory.hpp), the destructor has nothing to do.
+struct CMThreadFactory {
 	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
@@ -36,9 +36,9 @@ struct CThreadFactory {
 	}
 	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
-	virtual ~CThreadFactory();                                                 // 0x0017A610 scalar deleting destructor
+	virtual ~CMThreadFactory();                                                // 0x0017A610 scalar deleting destructor
 
-	CThreadFactory();
+	CMThreadFactory();
 
 	IUnknown * outer;       // 0x04
 	ULONG refCnt;         // 0x08

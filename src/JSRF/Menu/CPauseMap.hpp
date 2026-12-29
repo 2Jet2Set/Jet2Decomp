@@ -7,12 +7,12 @@ object, it draws the map file of the stage with the markers, the pins of the mis
 
 
 struct CPauseMap : CDrawBase {
-	Progress *     map;           // 0x98, FileGet(eFILETYPE_MAP, file, 1, variant + 2)
+	CModel *     map;             // 0x98, FileGet(eFILETYPE_MAP, file, 1, variant + 2)
 	float             fade;          // 0x9C, pulse 0 to 1.5 and back
 	float             fadeStep;      // 0xA0, 1.0 or -1.0
 	float             scale;         // 0xA4, of the markers, from the height of the camera of the stage
-	Progress *  sprites[35];   // 0xA8, SPRNORM 0x6C-0x77 and 0xBE-0xD4
-	eACTID            childId;       // 0x134, the effect CEffectModel of the map
+	CModel *  sprites[35];     // 0xA8, SPRNORM 0x6C-0x77 and 0xBE-0xD4
+	eACTID            childId;       // 0x134, the CCaption of the map
 	UINT              stageNumber;   // 0x138, StageIndex of the stage id
 	D3DVECTOR         position;      // 0x13C, g_stageCameraPositions by stage number
 	int               angles[3];     // 0x148, g_stageCameraAngles in 16-bit angles
@@ -44,7 +44,7 @@ struct CPauseMap : CDrawBase {
 	void DrawTalkMarkers();
 	void DrawSoulMarkers();
 	void DrawBallMarker();
-	void DrawTargetMarker();
+	void DrawFlagMarker();
 	int HeadingBetween(float * from, float * to);
 	void StepPath();
 	void DrawPath();

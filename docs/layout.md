@@ -49,7 +49,7 @@ Signs to read an object by:
 - **Rings of calls.** In a ring, the original's functions come out callee before caller, except across the one call that
   is let through ([The back end's walk](#the-back-ends-walk), step 4).
 - **A run of constructors and `??_G`s at the end of an object** is a list of classes, one per entry.
-- **A constructor that waits can be kept in place by writing it first.** CopSpawnView's constructor matches only when it
+- **A constructor that waits can be kept in place by writing it first.** CCopSpawnView's constructor matches only when it
   comes first, because it waits for the implicit `~CDrawBase`, which then compiles at once.
 - **`??_G` with an EBP frame behind the constructor and none behind the destructor** (0xEDB00, 0xE3720). It lies inside
   a `#pragma optimize("y", off)` around the constructor, and the constructor's own frame has another cause.
@@ -62,7 +62,7 @@ The compiler's front end hands the back end the function bodies in one order:
   out-of-class `inline` sits at its definition.
 - The `??_G` of a class with a virtual destructor sits right behind the first constructor or destructor of its class
   that has a body. One written in the class counts, whether it's used or not, and puts `??_G` at the class, ahead of
-  the `.cpp`. CPopupSprite's action constructor, unused but written in the class as CTouchTrigger's is, holds `??_G`
+  the `.cpp`. CTargetMarker's action constructor, unused but written in the class as CExplosion's is, holds `??_G`
   behind the destructor its `.cpp` defines first. A destructor defined first in the `.cpp` with nothing in the class
   keeps `??_G` in place, and an unused constructor written in the class sends `??_G` to the waiting list, where it waits
   for the `.cpp`'s destructor. MUSASHI's factories declare their constructors in the class and define them inline in
@@ -78,7 +78,7 @@ The compiler's front end hands the back end the function bodies in one order:
   for that `??_G` wherever it stands, so what keeps a `Release` or a factory in place is a deleter the object never
   compiles. MUSASHI's graphics classes each have an inline `DeleteThis` that nothing calls for exactly this reason. A
   virtual destructor would place `??_G` too, but it adds a vtable slot, and the vtables are full. Bases nothing deletes
-  (CMeshList, CDrawBuffer, CVectorBuffer) need none.
+  (CShadowVolumeList, CLineBuffer, CPointBuffer) need none.
 - An inline member defined ahead of its caller is also emitted out of line, whether it's in the class or the `.cpp`,
   and so are `__forceinline` and `static __forceinline` ones. That unreferenced COMDAT takes a place in the linker's
   sort for the whole image ([The fold](#the-fold)). Defined behind its caller, the caller waits for it instead.
@@ -87,14 +87,14 @@ The compiler's front end hands the back end the function bodies in one order:
   members and function templates by first use. `??_9` thunks come last. The compiler gives a function template's
   instance the name of a plain function (`?WhichBit@@YGEK@Z`), so in a library object a small select-any function
   behind the first pass is a template, where the header's plain inline functions stand at the top (disk.cpp).
-- The two groups of adjustor thunks in CSoundSystem come out in an order set by the lengths of the paths given to the
+- The two groups of adjustor thunks in CMGameSound8 come out in an order set by the lengths of the paths given to the
   compiler, which is why every unit is built from the build drive
   ([The build drive](building.md#the-build-drive)).
 
 Placement `operator new(size_t, void *)` (`??2@YAPAXIPAX@Z`, which every `_Construct` calls) decides the order of the
-vector helpers in Controller, CSoundBuffer, CInputManager, Thread and SoundManager. Placed at the end of the front end's
+vector helpers in Controller, CSoundBuffer, CMGameInput8, Thread and SoundManager. Placed at the end of the front end's
 list, it puts every one of them in place. In Controller and SoundBufferPlayback a `std::list`'s `_Buynode` asks for it
-four waves ahead of the vector's `_Construct`, so `_Construct` doesn't wait. In CInputManager, which has no list,
+four waves ahead of the vector's `_Construct`, so `_Construct` doesn't wait. In CMGameInput8, which has no list,
 placement new is the last entry of the list, behind every `_Construct`. Its place isn't moved by defining it at the end,
 `__forceinline`, `static`, `throw()`, `/Ob2`, `/Zi`, `/Gm`, an STL precompiled header or the 9210 and 9466 compilers.
 The headers are Dinkumware 3.10; the older 3.09 set breaks matching functions in all three units.
@@ -117,7 +117,7 @@ The headers are Dinkumware 3.10; the older 3.09 set breaks matching functions in
 4. Recursion is cut first, by a depth-first walk of the call graph from the last function backwards, with callees in
    call order. A call that reaches a function already on the walk's stack holds nobody back. In a ring, the call let
    through is the one that closes the ring on that walk, decided by which function entering the ring is defined last.
-   In 0x6FA70, `CCharacterGrid::SearchCellDir2` comes last, which lets through `SearchCellDir3`'s call to
+   In 0x6FA70, `CCharacterGrid::SearchCellUp` comes last, which lets through `SearchCellDown`'s call to
    `SearchNextRow`. The callees of a function are taken in the order the unit declares them: in the USB stack's
    tree.cpp, the calls of `AddComplete` in another order move nothing, and with `USBD_DeviceEnumNextPending` declared
    ahead of `USBD_DeviceAbortEnum` most of the object comes out in another order.
@@ -127,9 +127,9 @@ The headers are Dinkumware 3.10; the older 3.09 set breaks matching functions in
 The form of a call can move the order without changing a byte:
 
 - `resize(n)`, which forwards to `resize(n, T())`, waits a pass longer than `resize(n, v)` (Thread,
-  CInputManager::CreateControllers, 0x16F8F0).
+  CMGameInput8::CreateControllers, 0x16F8F0).
 - `*(v.begin() + i)` doesn't wait for `operator[]` (0x169E90).
-- `it++` waits a pass longer than `++it` (CInputManager).
+- `it++` waits a pass longer than `++it` (CMGameInput8).
 - A loop over a const list names `begin() const`, which pulls the const iterator's constructor into the second wave and
   readies every walker a pass sooner. RiffReader's const enumeration at 0x174060 puts `erase` (0x1741E0) behind the
   walkers.
@@ -173,11 +173,11 @@ Padding a unit with unused declarations after its includes moves no function.
   give `??_G`, destructor, `??_G`, destructor, and identical pairs fold. A compiler-written destructor that is only a
   jump to the base's lies in another object than the base, where it would otherwise be expanded (0xC23D0). In a derived
   class that leaves its destructor to the compiler, that destructor is a jump the linker folds away, so `??_G` looks
-  like the last function of the object (the Progress subclasses).
+  like the last function of the object (the CModel subclasses).
 - A virtual member between the destructor and `??_G` is inline, set aside until the destructor stores the vtable
   (QueryInterface 0x173370, 0x173A40). A member written in the class comes out only behind the first function that
   stores the vtable, so a twin pair kept at an address among a class's own functions has to be defined out of line
-  there. CAlertableThread's slots 5 and 8 (0x17B840 and 0x17B6D0) are defined among its members, and CThread's twins
+  there. CAlertableThread's slots 5 and 8 (0x17B840 and 0x17B6D0) are defined among its members, and CMThread's twins
   fold into them.
 - A MUSASHI COM class derives from a `novtable` interface whose constructor only the compiler writes. The class's
   constructor waits a pass with `??_G` behind it (0x1667D0, 0x1766A0, 0x1772C0, 0x178C40), and a member that makes an
@@ -218,11 +218,11 @@ bodies are one problem.
   FloatToLong). The other units keep copies without an address, where their callers need them to wait. Claimed in the
   wrong unit, a helper leaves that unit a function short.
 - Members of two classes with one body: the kept copy is the class's that surrounds it, defined there (CAlertableThread's
-  slots 5 and 8). CInputManager's shared AddRef is CFileStream's copy and the first function of CFileStream's object: the
+  slots 5 and 8). CMGameInput8's shared AddRef is CFileStream's copy and the first function of CFileStream's object: the
   library's shared AddRef, written inline, comes out behind the constructor in CFileStream and behind the destructor in
   CLoopingStream, so the kept copy is CFileStream's, defined out of line ahead of the rest of FileStream.cpp.
 - Template instances with the same code: the place names the instance (`erase` 0x16E2C0 is the queue list's, `fill`
-  0x179B60 the children vector's, CInputManager's `??_G` length_error's and `_Xlen` the device vector's). Vector helpers
+  0x179B60 the children vector's, CMGameInput8's `??_G` length_error's and `_Xlen` the device vector's). Vector helpers
   of other element types fold across objects: 0x17AB10, 0x17AB40 and 0x17ABC0 are called from ten objects, and the
   instance whose address is kept has to be named first. `??_Glength_error` (0x160E80) and `??_Glogic_error` are twins:
   `~logic_error` stores the vtable, so `??_Glogic_error` is emitted behind `what` and `??_Glength_error` at its own
@@ -268,7 +268,7 @@ What shows one object:
   constructor and destructor first. CEndingPictures, CLensFlare, CArmKaijin, the ADX stream manager, CSoundSources and
   five MUSASHI class factories are whole this way.
 - A constructor that waits for a member defined behind it: CCharacterSelectOverlay at 0x11AC40 (InitCells),
-  CGraffitiTagSelect at 0x127E60, and CStageObjectManager with CStageSpawnGroup at 0xBAC20 (an inline member that frees
+  CGraffitiCreator at 0x127E60, and CStageObjectManager with CStageSpawnGroup at 0xBAC20 (an inline member that frees
   the manager's slots).
 
 Joining a cut that isn't proven changes no byte (measured on 30 pairs that compile as one), so bytes don't decide a cut.
@@ -434,8 +434,8 @@ again, in three steps scored by the model, which sorts the array in 0.4 ms.
 
 BatchDrawRecord::DrawBatch's `SET_TEXTURE` macro is the example. As an inline helper it held a (10, 160) slot in
 CBatchBuffer's run, three places ahead of CPlayer's stand-ins. A stand-in of that key at the head of
-`fold_CPlayer.cpp` leaves one set wrong, 0x3E210: the partition of the keys from (2, 24) to (2, 35) samples
-CPathEnemy's deleting destructor in the middle where it sampled `length_error`'s constructor. Moving one (2, 33)
+`fold_Pickups.cpp` leaves one set wrong, 0x3E210: the partition of the keys from (2, 24) to (2, 35) samples
+CSquadEnemy's deleting destructor in the middle where it sampled `length_error`'s constructor. Moving one (2, 33)
 stand-in from `fold_CMarquee.cpp` to `fold_MissionOverlay.cpp` brings the sample back, and the real link keeps every
 set.
 
@@ -463,7 +463,7 @@ set.
   writes (template instances, `??_G`, implicit destructors, adjustor thunks: 43 sets), nor a member that is expanded or
   waited for, and a static with a folded body still competes, unseen in the map.
 - Twins with one name never reach the sort, because the first object to define a public name keeps it. A twin defined
-  right behind the other in one object lands in place whichever the sort keeps (CPathEnemy's slots 36 and 38).
+  right behind the other in one object lands in place whichever the sort keeps (CSquadEnemy's slots 36 and 38).
 - The `??_G` and destructor pairs of classes made in turn are two sets of twins, picked apart. The kept destructor can
   be another class's than the kept `??_G`: Shot keeps CTankShell's (0xC5800 and 0xC5820), and the original's
   bytes need the destructor of the first or second class with that `??_G`, or the fourth class's `??_G` with that
@@ -504,8 +504,8 @@ out in emission order, so the `mov eax` operand names the twin. Twin blocks that
 the block where it is whichever copy is kept, and differ only in that operand; judging by a block's neighbours gets
 3 of 134 sets wrong. The original's extra entries can only be unused functions with unwind code, and no
 single entry or pair of entries gives every set. The `src/*/unwind_*.cpp` files hold naked functions of the needed keys
-in section `.text$x`, with `// LinkBefore:`: (3,18) and (3,22) ahead of ActMan, (3,27) ahead of CopSpawnView, (4,32)
-ahead of BestScoreRow, and (3,25) ahead of GraffitiEditor. MemStreamEntryPoints, a library member, includes its (3,25)
+in section `.text$x`, with `// LinkBefore:`: (3,18) and (3,22) ahead of ActMan, (3,27) ahead of CCopSpawnView, (4,32)
+ahead of BestScoreRow, and (3,25) ahead of GraffitiPicker. MemStreamEntryPoints, a library member, includes its (3,25)
 as `unwind_MemStreamEntryPoints.h`. An entry swapped for a nameless one
 is no twin, and its set falsely looks solved.
 
@@ -576,18 +576,18 @@ data note is read from the `data` rows of `match.py UNIT --json`.
   ahead of all of it, classes in definition order (MGameGL.cpp includes the surface classes' header where they stand,
   and CPixelShader has a header of its own so that it follows CDeviceLights; VertexFormat, a base of the buffers and of
   the shader's declaration, has one so that the buffer classes stay ahead of CVertexShader). Under `/Ob2` a plain destructor stores the
-  vtable at its own place (CPlayerHolder's vtable). A compiler-written `novtable` base constructor delays the derived
+  vtable at its own place (CPlayerStandIn's vtable). A compiler-written `novtable` base constructor delays the derived
   vtable, so give the base an empty constructor and destructor.
 - Global data comes out last definition first, with each initializer's strings last first, ahead of the functions'
   constants. A string two definitions share is made by the first that names it, so two tables' strings can interleave,
   which two objects can't (data_0020CF20.cpp). A run of table strings in an order one object can't give belongs to two
-  objects (the retry and continue prompts are CMissionMenu's own table, the pause menu's entries
+  objects (the retry and continue prompts are CMissionEndMenu's own table, the pause menu's entries
   CUncoveredPauseMenu's).
 - A function's statics come out when it compiles, ahead of its constants, in reverse of the order its code names them
   (a table naming others puts those first), and their `.data` likewise behind the plain data. A table behind an object's
   constants is a static of the function compiled just before (getVoiceLinePath's voice directories, behind SetVolumes's
   -300.0f; the versus page's tables; the digits of 0x12F4D0) or the next object's data (the save tables at 0x12C9D0, the
-  tag sizes and digits at 0x132D60, the sound file names behind CVoiceQueue's vtable). `.data` tells which: statics lie
+  tag sizes and digits at 0x132D60, the sound file names behind CStageSoundQueue's vtable). `.data` tells which: statics lie
   behind the object's plain data, and a function's several tables come out in reverse order where plain definitions
   keep theirs.
 - A constant ahead of an earlier function's constants was first used by an inline helper's own copy, compiled at its
@@ -625,7 +625,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
 
 - The XBE has no `.bss` section. It is the zero tail of `.data`.
 - A plain `T x;` in C++ is placed by a hash of its name, so reordering definitions changes nothing and renaming does
-  (the state tables of CPathEnemy's five subclasses only order as `g_<class>StateTable` and
+  (the state tables of CSquadEnemy's five subclasses only order as `g_<class>StateTable` and
   `g_<class>AnimationStateTable`). An explicit zero (`= 0`, `= { 0 }`, `static` ones too) keeps definition order. A class with a constructor can't take one, and a global made by
   a dynamic initializer comes behind its object's explicit zeros. Two zeroed `BYTE x[22]` lie 24 bytes apart, and the
   two 16-character save names, into which the code writes 12 characters each, lie 0x20 apart with the next word 0x20
@@ -659,7 +659,7 @@ data note is read from the `data` rows of `match.py UNIT --json`.
 - The game's globals from 0x251DD8 are the `.bss` of the objects behind CParticleSystem: PadHost's four (explicit zeros,
   since the hash of their names gives another order), CProgressObject's, FRNG's and Rumble's. g_fRng has no initializer
   although FRNG has a constructor: FRNG.cpp is `/Ob2`, so the constructor defined above it is expanded into the
-  initializer, which folds into zero storage, and it is still compiled out of line for SparksUpdate's
+  initializer, which folds into zero storage, and it is still compiled out of line for CTumblingStageObjects's
   g_stageObjectRng.
 - The game's globals object (g_effectQuads at 0x251DB0, g_unusedBuffer) comes right behind CPlayer in link order.
   Nothing lies between CPlayer's `.bss` and the scratch pad, aligned to 32 at 0x231D40, and the scratch pad gives the

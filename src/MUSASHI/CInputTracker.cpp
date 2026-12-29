@@ -22,7 +22,7 @@ ULONG __stdcall CInputTracker::Release() {
 // Status: matching
 // The size of the second buffer of a device by its type: 0x12 (mouse) 0x1C, 0x13 (keyboard)
 // 0x400, anything else (joystick) 0xB0.
-HRESULT __stdcall GetBufferSize(DWORD type, DWORD * size) {
+HRESULT __stdcall GetCountersSize(DWORD type, DWORD * size) {
 	switch ((BYTE)type) {
 	case 0x12:
 		*size = 0x1c;
@@ -51,7 +51,7 @@ HRESULT __stdcall CInputTracker::AttachDevice(CInputDevice * device) {
 			hr = device->GetDataFormat(&format);
 			if (hr >= 0) {
 				this->dataSize = format.dwDataSize;
-				hr = GetBufferSize(this->caps.dwDevType, &this->countersSize);
+				hr = GetCountersSize(this->caps.dwDevType, &this->countersSize);
 				if (hr >= 0) {
 					this->device = device;
 				}
@@ -77,7 +77,7 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 		info->countersSize = this->countersSize;
 		info->state = (BYTE *)&this->state;
 		info->held = this->held;
-		info->repeat = this->repeat;
+		info->doublePress = this->doublePress;
 		info->idleFrames = this->idleFrames;
 		return S_OK;
 	}
@@ -111,23 +111,23 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 		} \
 	} while (0)
 
-// The repeat count follows the held count: it starts at the press (1, or the negative of its
-// value on a second press), counts on while held and falls back to 0 past the threshold.
-#define TRACK_REPEAT(repeat, held, threshold) \
+// The double press count follows the held count: it starts at the press (1, or the negative of its
+// value on a second press), counts on while held and falls back to 0 past the double press time.
+#define TRACK_DOUBLE_PRESS(doublePress, held, doublePressTime) \
 	do { \
 		if ((held) == 1) { \
-			if ((repeat) != 0) { \
-				(repeat) = -(repeat); \
+			if ((doublePress) != 0) { \
+				(doublePress) = -(doublePress); \
 			} else { \
-				(repeat) = 1; \
+				(doublePress) = 1; \
 			} \
-		} else if ((repeat) > 0) { \
-			(repeat)++; \
-			if ((repeat) > (threshold)) { \
-				(repeat) = 0; \
+		} else if ((doublePress) > 0) { \
+			(doublePress)++; \
+			if ((doublePress) > (doublePressTime)) { \
+				(doublePress) = 0; \
 			} \
 		} else { \
-			(repeat) = 0; \
+			(doublePress) = 0; \
 		} \
 	} while (0)
 
@@ -139,7 +139,7 @@ HRESULT __stdcall CInputTracker::GetTrackerInfo(TrackerInfo * info) {
 HRESULT __stdcall CInputTracker::TrackJoystick() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
-	int * repeat = this->repeat;
+	int * doublePress = this->doublePress;
 	bool idle = true;
 	UINT i;
 	// the 32 buttons (held[12..43])
@@ -150,7 +150,7 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 		held[12 + i] = 0;
 	}
 	for (UINT j = 0; j < 32; j++) {
-		TRACK_REPEAT(repeat[12 + j], held[12 + j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[12 + j], held[12 + j], this->doublePressTime);
 	}
 	// the axes (held[0..5])
 	for (i = 0; i < this->caps.dwAxes; i++) {
@@ -160,14 +160,14 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 		held[i] = 0;
 	}
 	for (UINT j = 0; j < 6; j++) {
-		TRACK_REPEAT(repeat[j], held[j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[j], held[j], this->doublePressTime);
 	}
 	// the two sliders (held[6..7]), whatever the capabilities say
 	for (UINT j = 0; j < 2; j++) {
 		TRACK_HELD(held[6 + j], state->joystick.sliders[j] != 0);
 	}
 	for (UINT j = 0; j < 2; j++) {
-		TRACK_REPEAT(repeat[6 + j], held[6 + j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[6 + j], held[6 + j], this->doublePressTime);
 	}
 	// the hats (held[8..11]): down unless the value is the centered 0xFFFF
 	for (i = 0; i < this->caps.dwPOVs; i++) {
@@ -177,7 +177,7 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 		held[8 + i] = 0;
 	}
 	for (UINT j = 0; j < 4; j++) {
-		TRACK_REPEAT(repeat[8 + j], held[8 + j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[8 + j], held[8 + j], this->doublePressTime);
 	}
 	if (idle) {
 		if (this->idleFrames < 0xFFFFFFFF) {
@@ -196,13 +196,13 @@ HRESULT __stdcall CInputTracker::TrackJoystick() {
 HRESULT __stdcall CInputTracker::TrackKeyboard() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
-	int * repeat = this->repeat;
+	int * doublePress = this->doublePress;
 	bool idle = true;
 	for (UINT i = 0; i < 0x100; i++) {
 		TRACK_HELD(held[i], state->keys[i] != 0);
 	}
 	for (UINT j = 0; j < 0x100; j++) {
-		TRACK_REPEAT(repeat[j], held[j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[j], held[j], this->doublePressTime);
 	}
 	if (idle) {
 		if (this->idleFrames < 0xFFFFFFFF) {
@@ -220,7 +220,7 @@ HRESULT __stdcall CInputTracker::TrackKeyboard() {
 HRESULT __stdcall CInputTracker::TrackMouse() {
 	int * held = this->held;
 	const DeviceState * state = &this->state;
-	int * repeat = this->repeat;
+	int * doublePress = this->doublePress;
 	bool idle = true;
 	UINT i;
 	for (i = 0; i < this->caps.dwButtons; i++) {
@@ -230,7 +230,7 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 		held[3 + i] = 0;
 	}
 	for (UINT j = 0; j < 4; j++) {
-		TRACK_REPEAT(repeat[3 + j], held[3 + j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[3 + j], held[3 + j], this->doublePressTime);
 	}
 	for (i = 0; i < this->caps.dwAxes; i++) {
 		TRACK_HELD(held[i], state->mouse.axes[i] != 0);
@@ -239,7 +239,7 @@ HRESULT __stdcall CInputTracker::TrackMouse() {
 		held[i] = 0;
 	}
 	for (UINT j = 0; j < 3; j++) {
-		TRACK_REPEAT(repeat[j], held[j], this->threshold);
+		TRACK_DOUBLE_PRESS(doublePress[j], held[j], this->doublePressTime);
 	}
 	if (idle) {
 		if (this->idleFrames < 0xFFFFFFFF) {
@@ -271,20 +271,20 @@ HRESULT __stdcall CInputTracker::UpdateState(const void * state) {
 
 // Address: 0x00165CD0
 // Status: matching
-// The threshold of the repeat count (0 gives the default, 0x14 frames).
-HRESULT __stdcall CInputTracker::SetRepeatThreshold(DWORD threshold) {
-	if (threshold == 0) {
-		threshold = 0x14;
+// The frames within which a second press is a double press (0 gives the default, 0x14).
+HRESULT __stdcall CInputTracker::SetDoublePressTime(DWORD doublePressTime) {
+	if (doublePressTime == 0) {
+		doublePressTime = 0x14;
 	}
-	this->threshold = threshold;
+	this->doublePressTime = doublePressTime;
 	return S_OK;
 }
 
 // Address: 0x00165D00
 // Status: matching
-HRESULT __stdcall CInputTracker::GetRepeatThreshold(DWORD * threshold) {
-	if (threshold != NULL) {
-		*threshold = this->threshold;
+HRESULT __stdcall CInputTracker::GetDoublePressTime(DWORD * doublePressTime) {
+	if (doublePressTime != NULL) {
+		*doublePressTime = this->doublePressTime;
 		return S_OK;
 	}
 	return E_INVALIDARG;
@@ -311,13 +311,13 @@ HRESULT __stdcall CInputTracker::QueryInterface(const IID * riid, void * * ppvOb
 // Address: 0x00165DC0
 // Status: matching
 CInputTracker::CInputTracker(IUnknown * owner)
- : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0), threshold(0x14) {
+ : owner(owner), refCnt(1), device(NULL), devType(0), dataSize(0), countersSize(0), idleFrames(0), doublePressTime(0x14) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}
 	memset(&this->state, 0, sizeof(this->state));
 	memset(this->held, 0, sizeof(this->held));
-	memset(this->repeat, 0, sizeof(this->repeat));
+	memset(this->doublePress, 0, sizeof(this->doublePress));
 	memset(&this->caps, 0, sizeof(this->caps));
 	_InterlockedIncrement(&g_inputObjectCount);
 }

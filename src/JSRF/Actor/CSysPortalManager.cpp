@@ -16,8 +16,8 @@ The object after Timer: the order the compiler emits Timer in ends there.
 CSysPortalManager g_PortalManager;
 
 // Address: 0x002537D0
-// Reference counts of the CMGameGL handles of CreateGLHandle
-UINT g_glHandleRefs[0x1000];
+// Reference counts of the CMGameGL materials of CreateMaterial
+UINT g_materialRefs[0x1000];
 
 // Address: 0x0006F3A0
 // Status: matching
@@ -91,7 +91,7 @@ void showReconnectNMessage(UINT controllerId) {
 
 // Address: 0x0006F600
 // Status: matching
-void showReconnectNAndStartMessage1(UINT controllerId) {
+void showReconnectNAndStartMessage(UINT controllerId) {
 	char buffer[256];
 	wsprintf(buffer, ioMessages[g_Language.Get()][13], controllerId + 1);
 	ShowMessage(buffer, -1, 0x200000, controllerId);
@@ -99,9 +99,9 @@ void showReconnectNAndStartMessage1(UINT controllerId) {
 
 // Address: 0x0006F650
 // Status: matching
-// As showReconnectNAndStartMessage1 with flag 0x100000 (the controller
+// As showReconnectNAndStartMessage with flag 0x100000 (the controller
 // becomes the active one).
-void showReconnectNAndStartMessage2(UINT controllerId) {
+void showReconnectNAndStartAsActiveMessage(UINT controllerId) {
 	char buffer[256];
 	wsprintf(buffer, ioMessages[g_Language.Get()][13], controllerId + 1);
 	ShowMessage(buffer, -1, 0x300000, controllerId);
@@ -186,7 +186,7 @@ PortalMember * CSysPortalManager::AddMember() {
 
 // Removes a member; folded into the identical method of CSysTeleporterManager
 // (0x0001DEF0).
-void CSysPortalManager::UnlinkMember(void * memberToUnlink) {
+void CSysPortalManager::RemoveMember(void * memberToUnlink) {
 	PortalMember * member = (PortalMember *)memberToUnlink;
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
@@ -209,7 +209,7 @@ void CSysPortalManager::SetMemberLine(PortalMember * member, D3DVECTOR * previou
 // Status: matching
 // Marks every member whose line crosses a portal plane from the front, with
 // the portal's destination.
-void CSysPortalManager::calledDuringExec0Default() {
+void CSysPortalManager::TestMembers() {
 	for (PortalMember * member = this->members; member != NULL; member = member->next) {
 		for (Portal * portal = this->portals; portal != NULL; portal = portal->next) {
 			D3DVECTOR hit;

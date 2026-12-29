@@ -16,9 +16,9 @@ struct CDeviceObject {
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();                                               // folded into the next class's 0x00165570
 	virtual HRESULT __stdcall SetDescription(const DIDeviceObjectInstance * description);
-	virtual HRESULT __stdcall GetValues(DWORD * first, DWORD * second);
+	virtual HRESULT __stdcall GetState(DWORD * first, DWORD * second);
 	virtual HRESULT __stdcall CopyName(char * name, UINT size);
-	virtual HRESULT __stdcall SetValues(DWORD first, DWORD second);
+	virtual HRESULT __stdcall SetState(DWORD first, DWORD second);
 	virtual HRESULT __stdcall GetDescription(DIDeviceObjectInstance * description);
 	virtual ~CDeviceObject();                                                         // 0x00165530 scalar deleting destructor
 
@@ -26,8 +26,8 @@ struct CDeviceObject {
 
 	IUnknown * owner;                      // 0x04 the object it was made for, AddRef'ed
 	ULONG refCnt;                          // 0x08
-	DWORD firstValue;                      // 0x0C, the first word of GetValues and SetValues
-	DWORD secondValue;                     // 0x10
+	DWORD state;                           // 0x0C, the first word of GetState and SetState
+	DWORD held;                            // 0x10
 	DIDeviceObjectInstance object;     // 0x14 the description (0x13C bytes)
 };
 

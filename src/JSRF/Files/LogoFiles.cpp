@@ -2,7 +2,7 @@
 The logo files of FileManager and the table of their names by language, whose strings come out ahead of
 the logo path in the image.
 */
-#include "../Effect/EffectView.hpp"
+#include "EffectAndStageObjFiles.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "Language.hpp"
 
@@ -34,7 +34,7 @@ BOOL FileManager::checkLogo(DWORD id) {
 // Status: matching
 void * FileManager::getLogo(UINT id, DWORD y, DWORD z) {
 	if (this->logoTexCount >= 2) {
-		return (void *)this->logoFileBufs[id];
+		return (void *)this->logoTextures[id];
 	}
 	return NULL;
 }
@@ -44,7 +44,7 @@ void * FileManager::getLogo(UINT id, DWORD y, DWORD z) {
 // Frees the logo textures.
 void FileManager::freeLogo(DWORD id) {
 	for (UINT i = 0; i < this->logoTexCount; i++) {
-		g_textureSlots.ReleaseTexture(this->logoFileBufs[i]);
+		g_textureSlots.ReleaseTexture(this->logoTextures[i]);
 	}
 	this->logoTexCount = 0;
 }
@@ -58,9 +58,9 @@ void FileManager::MakeLogoTextures(void * logoBuf) {
 	FileSectionEntry * entry = &file->first;
 	for (UINT i = 0; i < file->count; i++) {
 		if (entry->size > 0) {
-			this->logoFileBufs[i] = g_textureSlots.ParseTexture((BYTE *)file + entry->offset);
+			this->logoTextures[i] = g_textureSlots.ParseTexture((BYTE *)file + entry->offset);
 		} else {
-			this->logoFileBufs[i] = 0xFFFFFFFF;
+			this->logoTextures[i] = 0xFFFFFFFF;
 		}
 		entry = (FileSectionEntry *)((BYTE *)file + entry->next);
 		this->logoTexCount++;
@@ -69,7 +69,7 @@ void FileManager::MakeLogoTextures(void * logoBuf) {
 
 // Address: 0x00039850
 // Status: matching
-// The state 1 work sits inside `if (CacheHeldFile())` with a break after: an early
+// The state 1 work sits inside `if (FinishRead())` with a break after: an early
 // `return FALSE` there lets VC7 cross-jump the state 2 return into the state 1 tail.
 // Reads the logo file of the language (Title\<logo>).
 BOOL FileManager::readLogo() {
@@ -82,7 +82,7 @@ BOOL FileManager::readLogo() {
 		}
 		this->logoState = 1;
 	case 1:
-		if (this->CacheHeldFile()) {
+		if (this->FinishRead()) {
 			this->MakeLogoTextures(this->logoFile);
 			VirtualFree(this->logoFile, 0, MEM_RELEASE);
 			this->logoFile = NULL;

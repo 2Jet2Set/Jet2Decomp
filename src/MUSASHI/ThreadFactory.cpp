@@ -11,15 +11,15 @@ functions and entry points, see ThreadFactory.hpp.
 // Address: 0x0017A610
 // Status: matching
 // The scalar deleting destructor, with this destructor expanded in it.
-CThreadFactory::~CThreadFactory() {
+CMThreadFactory::~CMThreadFactory() {
 }
 
 // Address: 0x0017A630
 // Status: matching
 // IClassFactory::CreateInstance: the interface ids IUnknown and 0x001E41B8 give the first class,
 // 0x001E41A8 the second; nothing else.
-HRESULT __stdcall CThreadFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CThread)) {
+HRESULT __stdcall CMThreadFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
+	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMThread)) {
 		return CreateThreadObject(outer, (IUnknown * *)out);
 	}
 	if (SameIID(riid, &IID_CAlertableThread)) {

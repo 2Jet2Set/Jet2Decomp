@@ -11,10 +11,10 @@ spawn records, and the constructors of classes that are not recovered yet
 #include "CSysTagManager.hpp" // CStageObjectManager
 #include "../Actor/TrackCarGroup.hpp" // CCarGroup
 #include "StageObjectHelpers.hpp" // SpawnStageObject
-#include "../Effect/CSparks.hpp" // StageObjectSpawn, MakeStageObjects, g_stageObjectRng
+#include "CTumblingStageObjects.hpp" // StageObjectSpawn, MakeStageObjects, g_stageObjectRng
 #include "../Actor/CStageCarObject.hpp" // CStageCarObject
-#include "../Effect/CStageHitEffect.hpp" // CStageHitEffect
-#include "../Hud/CPlayerMarker.hpp" // CPlayerMarker
+#include "CStageHitEffect.hpp" // CStageHitEffect
+#include "CWaterStageObject.hpp" // CWaterStageObject
 #include "../Actor/CKnockableObject.hpp" // CKnockableObject
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -25,7 +25,7 @@ void MakeUnusedObject(UINT id, D3DVECTOR * position);
 // Unnamed functions that MakeObjectsOfKind calls for some kinds (cdecl)
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);
 void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farDistance);
-void __cdecl QueueVoiceLine(UINT line, D3DVECTOR * position);
+void __cdecl QueueStageSound(UINT sound, D3DVECTOR * position);
 
 // The action with vtable 0x001CDA20 (0xA4 bytes)
 struct CStageSpawnGroup : CActBase {

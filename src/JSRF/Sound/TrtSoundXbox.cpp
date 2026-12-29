@@ -4,7 +4,7 @@ the sound manager CTrtSoundXbox (action id 4, vtable 0x001D7B20; the exception h
 0x00189F58 serve its constructor and destructor and 0x00189F7B serves AddWavInfo), with
 the global functions that find the manager and call it.
 
-The manager keeps up to 256 bank records (WavInfo, by file id) and 400 voice objects.
+The manager keeps up to 256 bank records (WavInfo, by file id) and the sound managers of 400 banks.
 The record's tables hold, per sound of the file, the sizes and the format taken from the
 file, the volume with its target and step for fades, and the loop points. The sound device
 (g_soundSystem) is called by slot number throughout.
@@ -220,7 +220,7 @@ void CTrtSoundXbox::SetListenerFromCamera() {
 // Status: matching
 // SetListenerFromCamera for the camera of the event (action id 0x1DDC).
 void CTrtSoundXbox::SetListenerFromEvent() {
-	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_EVENTCHILD1);
+	CDrawBase * camera = (CDrawBase *)g_lpActMan->GetAction(eACTID_EVENTCAMERA);
 	D3DVECTOR diff;
 	memset(&this->listener3D, 0, sizeof(this->listener3D));
 	this->listener3D.size = sizeof(this->listener3D);
@@ -320,7 +320,7 @@ UINT CTrtSoundXbox::FindFreeCopy(UINT id, UINT index) {
 
 // Address: 0x00118410
 // Status: matching
-// Moves the volume of every sound of the banks that are not finished loading towards its
+// Moves the volume of every sound of the banks marked fading (no bank is) towards its
 // target by the step of the sound; on arrival the sound is stopped (mode 1) or paused (mode 2).
 // The volume is sent to the device as -2500 * (1 - v * gain * v), or -10000 when that is 1.
 void CTrtSoundXbox::FadeVolumes() {
@@ -527,7 +527,7 @@ UINT FindFreeSoundCopy(UINT id, UINT index) {
 // Address: 0x001188C0
 // Status: matching
 // Releases a use of the bank `id` (copy 0: one of its copies, else the bank): when the last
-// copy goes, the voice object and the device's bank are freed and the record is removed from
+// copy goes, the bank's manager is released and the record is removed from
 // the list of banks.
 BOOL CTrtSoundXbox::ReleaseWavInfo(UINT id, int copy) {
 	if (this->wavInfoArrCount <= 0) {
@@ -541,11 +541,11 @@ BOOL CTrtSoundXbox::ReleaseWavInfo(UINT id, int copy) {
 				return TRUE;
 			}
 		}
-		if (this->voices[id] == NULL) {
+		if (this->managers[id] == NULL) {
 			return FALSE;
 		}
-		this->voices[id]->Release();
-		this->voices[id] = NULL;
+		this->managers[id]->Release();
+		this->managers[id] = NULL;
 		g_soundSystem->RemoveManager(id);
 		WavInfo * wav = this->wavInfoArrs[i];
 		WavInfo ** slot = &this->wavInfoArrs[i];

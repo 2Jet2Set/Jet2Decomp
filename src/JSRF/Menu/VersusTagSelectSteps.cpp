@@ -8,19 +8,19 @@ CVersusTagSelect, 0x00134D70-0x00134F00.
 
 // Address: 0x00134D70
 // Status: matching
-// Gives every player who is not in the game (colour not above 0) a pick for each of the five kinds: the
-// first tag number (0 to 0x1B) that no other player has taken for a soul tag of that kind.
+// Gives every player who is not in the game (number not above 0) a pick for each of the five kinds: the
+// first tag number (0 to 0x1B) that no other player has taken for a tag of the game of that kind.
 // Tail-called by Exec0Default.
 void CVersusTagSelect::AssignFreeTags() {
 	for (int i = 0; i < 4; i++) {
-		if (this->players[i].colour <= 0) {
+		if (this->players[i].number <= 0) {
 			for (int j = 0; j < 5; j++) {
-				for (int soul = 0; soul < 0x1C; soul++) {
+				for (int tag = 0; tag < 0x1C; tag++) {
 					int k = 0;
-					while (k == i || this->tags[k].custom[j] >= 0 || soul != this->tags[k].selected[j]) {
+					while (k == i || this->tags[k].custom[j] >= 0 || tag != this->tags[k].selected[j]) {
 						k++;
 						if (k >= 4) {
-							this->tags[i].selected[j] = soul;
+							this->tags[i].selected[j] = tag;
 							goto nextKind;
 						}
 					}
@@ -34,22 +34,22 @@ nextKind:;
 // Address: 0x00134E00
 // Status: matching
 // Once the versus menu is in state 3: when a player who is in the game and is not in state 1 presses
-// A or B (buttons 8 and 2, which VC7 tests as one mask), the action moves to state 6 and the sound manager plays a sound (8, 2);
+// B or back (buttons 8 and 2, which VC7 tests as one mask), the action moves to state 6 and the sound manager plays a sound (8, 2);
 // returns 1 then, else 0.
 int CVersusTagSelect::IsBackPressed() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == 3) {
 		int count = 0;
-		if (this->players[0].colour >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[0]].pressedButtonMask & 2))) {
+		if (this->players[0].number >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[0]].pressedButtonMask & 2))) {
 			count = 1;
 		}
-		if (this->players[1].colour >= 0 && this->players[1].state != 1 && ((g_inputs[g_playerControllers[1]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[1]].pressedButtonMask & 2))) {
+		if (this->players[1].number >= 0 && this->players[1].state != 1 && ((g_inputs[g_playerControllers[1]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[1]].pressedButtonMask & 2))) {
 			count++;
 		}
-		if (this->players[2].colour >= 0 && this->players[2].state != 1 && ((g_inputs[g_playerControllers[2]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[2]].pressedButtonMask & 2))) {
+		if (this->players[2].number >= 0 && this->players[2].state != 1 && ((g_inputs[g_playerControllers[2]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[2]].pressedButtonMask & 2))) {
 			count++;
 		}
-		if (this->players[3].colour >= 0 && this->players[3].state != 1 && ((g_inputs[g_playerControllers[3]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[3]].pressedButtonMask & 2))) {
+		if (this->players[3].number >= 0 && this->players[3].state != 1 && ((g_inputs[g_playerControllers[3]].pressedButtonMask & 8) || (g_inputs[g_playerControllers[3]].pressedButtonMask & 2))) {
 			count++;
 		}
 		if (count != 0) {
@@ -67,7 +67,7 @@ int CVersusTagSelect::IsBackPressed() {
 // Address: 0x00134F00
 // Status: matching
 // Slot 1. The steps of the choice (the state, 0 to 0xB): 0 and 1 wait for the versus menu to be in
-// state 3; 2 reads the colours and the pads and starts the choice; 4 starts it again; 5 lets the
+// state 3; 2 reads the numbers of the players and the pads and starts the choice; 4 starts it again; 5 lets the
 // players pick (pads lost: 9, which waits for them) until every player is done (state 5 or 6),
 // then gives the free tags to the players who are not in the game (7); 6 goes back to waiting;
 // 7 shows the progress screen; 8 starts loading (10, 11 wait for the textures of the

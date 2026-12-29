@@ -5,7 +5,7 @@ channels (translation and scale as vectors, rotation as three 16-bit angles)
 with a key per frame (BoneKeys, Motion); a cursor (AnimCursor)
 names two frames and a weight between them.
 
-0x5D3B0 or continues ProgressMeshDraw has no evidence either way: no function of
+0x5D3B0 or continues ModelMeshDraw has no evidence either way: no function of
 the two calls the other and nothing between them is shared.
 */
 
@@ -17,7 +17,7 @@ void * __cdecl operator new(unsigned size);
 
 // Address: 0x0005D3B0
 // Status: matching
-// out is the first parameter, as in vSubScaleAdd: VC7 evaluates the arguments
+// out is the first parameter, as in vLerp: VC7 evaluates the arguments
 // of a call from the last parameter to the first, the register ones (from in
 // edx, to in ecx) included, and only this order gives the callers' scheduling.
 // The target is turned into the difference where it stands (tx -= fx) before
@@ -89,39 +89,39 @@ static void BlendAngles(int * out, AngleTriple * from, AngleTriple * to, float t
 // Translation of a bone between two poses: each cursor gives the keys of a
 // pose at its frame (zero when the pose has no translation), blended by t.
 // node is not read.
-static void BlendBoneTranslation(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ProgressMesh * node, D3DVECTOR * out, float t) {
+static void BlendBoneTranslation(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ModelMesh * node, D3DVECTOR * out, float t) {
 	D3DVECTOR fromA;
 	D3DVECTOR fromB;
 	if (a->keys->channels & eANIMCHANNEL_TRANSLATION) {
-		vSubScaleAdd(&fromA, &aKeys[a->from], &aKeys[a->to], a->t);
+		vLerp(&fromA, &aKeys[a->from], &aKeys[a->to], a->t);
 	} else {
 		memset(&fromA, 0, sizeof(fromA));
 	}
 	if (b->keys->channels & eANIMCHANNEL_TRANSLATION) {
-		vSubScaleAdd(&fromB, &bKeys[b->from], &bKeys[b->to], b->t);
+		vLerp(&fromB, &bKeys[b->from], &bKeys[b->to], b->t);
 	} else {
 		memset(&fromB, 0, sizeof(fromB));
 	}
-	vSubScaleAdd(out, &fromA, &fromB, t);
+	vLerp(out, &fromA, &fromB, t);
 }
 
 // Address: 0x0005D650
 // Status: matching
 // Scale of a bone between two poses, as BlendBoneTranslation (a missing scale is 1).
-static void BoneScaleBlend(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ProgressMesh * node, D3DVECTOR * out, float t) {
+static void BlendBoneScale(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys, AnimCursor * b, ModelMesh * node, D3DVECTOR * out, float t) {
 	D3DVECTOR fromA;
 	D3DVECTOR fromB;
 	if (a->keys->channels & eANIMCHANNEL_SCALE) {
-		vSubScaleAdd(&fromA, &aKeys[a->from], &aKeys[a->to], a->t);
+		vLerp(&fromA, &aKeys[a->from], &aKeys[a->to], a->t);
 	} else {
 		fromA.x = fromA.y = fromA.z = 1.0f;
 	}
 	if (b->keys->channels & eANIMCHANNEL_SCALE) {
-		vSubScaleAdd(&fromB, &bKeys[b->from], &bKeys[b->to], b->t);
+		vLerp(&fromB, &bKeys[b->from], &bKeys[b->to], b->t);
 	} else {
 		fromB.x = fromB.y = fromB.z = 1.0f;
 	}
-	vSubScaleAdd(out, &fromA, &fromB, t);
+	vLerp(out, &fromA, &fromB, t);
 }
 
 // Address: 0x0005D6F0
@@ -130,7 +130,7 @@ static void BoneScaleBlend(D3DVECTOR * aKeys, AnimCursor * a, D3DVECTOR * bKeys,
 // the original); matched once BlendAngles took out first.
 // Rotation of a bone between two poses (out gets three angles in the low 16
 // bits of three ints), as BlendBoneTranslation but through the angle blend.
-static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple * bKeys, AnimCursor * b, ProgressMesh * node, int * out, float t) {
+static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple * bKeys, AnimCursor * b, ModelMesh * node, int * out, float t) {
 	int fromA[3];
 	int fromB[3];
 	if (a->keys->channels & eANIMCHANNEL_ROTATION) {
@@ -162,17 +162,17 @@ static void BlendBoneRotation(AngleTriple * aKeys, AnimCursor * a, AngleTriple *
 // the rotation helper: PoseAdded pushes it between the register arguments
 // accordingly.
 // Translation of a bone with a second pose added on top (a missing one is zero).
-static void BoneTranslationAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * out, AnimCursor * layer) {
+static void BoneTranslationAdded(AnimCursor * base, ModelMesh * node, D3DVECTOR * out, AnimCursor * layer) {
 	if (base->keys->channels & eANIMCHANNEL_TRANSLATION) {
 		D3DVECTOR * keys = base->keys->arrays.translation;
-		vSubScaleAdd(out, &keys[base->from], &keys[base->to], base->t);
+		vLerp(out, &keys[base->from], &keys[base->to], base->t);
 	} else {
 		memset(out, 0, sizeof(*out));
 	}
 	if (layer->keys->channels & eANIMCHANNEL_TRANSLATION) {
 		D3DVECTOR * keys = layer->keys->arrays.translation;
 		D3DVECTOR   add;
-		vSubScaleAdd(&add, &keys[layer->from], &keys[layer->to], layer->t);
+		vLerp(&add, &keys[layer->from], &keys[layer->to], layer->t);
 		vSum(out, out, &add);
 	}
 }
@@ -180,17 +180,17 @@ static void BoneTranslationAdded(AnimCursor * base, ProgressMesh * node, D3DVECT
 // Address: 0x0005D880
 // Status: matching
 // Scale of a bone with a second pose added on top (a missing base is 1).
-static void BoneScaleAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * out, AnimCursor * layer) {
+static void BoneScaleAdded(AnimCursor * base, ModelMesh * node, D3DVECTOR * out, AnimCursor * layer) {
 	if (base->keys->channels & eANIMCHANNEL_SCALE) {
 		D3DVECTOR * keys = base->keys->arrays.scale;
-		vSubScaleAdd(out, &keys[base->from], &keys[base->to], base->t);
+		vLerp(out, &keys[base->from], &keys[base->to], base->t);
 	} else {
 		out->x = out->y = out->z = 1.0f;
 	}
 	if (layer->keys->channels & eANIMCHANNEL_SCALE) {
 		D3DVECTOR * keys = layer->keys->arrays.scale;
 		D3DVECTOR   add;
-		vSubScaleAdd(&add, &keys[layer->from], &keys[layer->to], layer->t);
+		vLerp(&add, &keys[layer->from], &keys[layer->to], layer->t);
 		vSum(out, out, &add);
 	}
 }
@@ -198,7 +198,7 @@ static void BoneScaleAdded(AnimCursor * base, ProgressMesh * node, D3DVECTOR * o
 // Address: 0x0005D900
 // Status: matching
 // Rotation of a bone with a second pose added on top (angles in three ints).
-static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, ProgressMesh * node) {
+static void BoneRotationAdded(int * out, AnimCursor * base, AnimCursor * layer, ModelMesh * node) {
 	if (base->keys->channels & eANIMCHANNEL_ROTATION) {
 		AngleTriple * keys = base->keys->arrays.rotation;
 		if (base->from <= base->to) {
@@ -270,8 +270,8 @@ static Motion * AllocAnimation(UINT frames, UINT bones) {
 
 // Address: 0x0005DAA0
 // Status: matching
-// Frees memory made by operator new (the original is a jump to it).
-void operator_delete_wrapper(void * ptr) {
+// Frees an animation made by NewAnimation (the original is a jump to operator delete).
+void FreeAnimation(void * ptr) {
 	operator delete(ptr);
 }
 
@@ -289,7 +289,7 @@ void operator_delete_wrapper(void * ptr) {
 // that the input record has are blended at the weight of the cursor into
 // frame index of the output record, whose channel bit is set, or cleared when
 // the input has none. out and in advance by a record per bone.
-void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys ** in, AnimCursor * cursor) {
+void PoseFromCursor(ModelMesh * node, BoneKeys ** out, int frame, BoneKeys ** in, AnimCursor * cursor) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
 		BoneKeys * src = *in;
@@ -298,7 +298,7 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 		D3DVECTOR * dstScale = &dst->arrays.scale[frame];
 		if (src->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &src->arrays.translation[cursor->from], &src->arrays.translation[cursor->to], cursor->t);
+			vLerp(&v, &src->arrays.translation[cursor->from], &src->arrays.translation[cursor->to], cursor->t);
 			dst->channels |= eANIMCHANNEL_TRANSLATION;
 			*dstTranslation = v;
 		} else {
@@ -325,7 +325,7 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 		}
 		if (src->channels & eANIMCHANNEL_SCALE) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &src->arrays.scale[cursor->from], &src->arrays.scale[cursor->to], cursor->t);
+			vLerp(&v, &src->arrays.scale[cursor->from], &src->arrays.scale[cursor->to], cursor->t);
 			dst->channels |= eANIMCHANNEL_SCALE;
 			*dstScale = v;
 		} else {
@@ -348,7 +348,7 @@ void PoseFromCursor(ProgressMesh * node, BoneKeys ** out, int frame, BoneKeys **
 // last index is written out again at its test, and the vector sections move
 // the key pointer itself to the key found.
 // Camera of an animation at a frame: out is in with the position and the
-// direction (transformed by the current matrix), and the two values, set
+// target (transformed by the current matrix), and the two values, set
 // from the keys that the frame reaches. A vector is interpolated between its
 // key and the next, a value moves the short way round a turn (0x10000).
 void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, CameraBlock * out) {
@@ -370,16 +370,16 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 		if (i == path->positionCount - 1) {
 			v = &keys->value;
 		} else {
-			vSubScaleAdd(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
+			vLerp(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
 			v = &blend;
 		}
 		TransformVertex(&out->position.x, &v->x);
 	}
-	keys = path->direction;
+	keys = path->target;
 	if (keys != NULL) {
 		UINT first = keys[0].time;
 		UINT i;
-		for (i = path->directionCount - 1; i >= 0; i--) {
+		for (i = path->targetCount - 1; i >= 0; i--) {
 			if ((float)(keys[i].time - first) <= frame) {
 				break;
 			}
@@ -387,10 +387,10 @@ void SampleCameraAnim(const CameraBlock * in, CameraAnim * anim, float frame, Ca
 		keys += i;
 		D3DVECTOR * v;
 		D3DVECTOR   blend;
-		if (i == path->directionCount - 1) {
+		if (i == path->targetCount - 1) {
 			v = &keys->value;
 		} else {
-			vSubScaleAdd(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
+			vLerp(&blend, &keys->value, &keys[1].value, frame - (float)(keys->time - first));
 			v = &blend;
 		}
 		TransformVertex(&out->direction.x, &v->x);
@@ -477,11 +477,11 @@ BOOL AdvanceFrame(CameraAnim * anim, float * frame, float step, BOOL clamp) {
 
 // Address: 0x0005E030
 // Status: matching
-// Adds increment to *out and keeps the sum in 0 to limit[1] (the frame count
-// of an animation): without clamp it wraps round (subtracting or adding the
+// Adds increment to *out and keeps the sum in 0 to the length of the
+// animation: without clamp it wraps round (subtracting or adding the
 // length), with clamp it stops at the last frame (length - 1) or at 0 and
 // returns TRUE then.
-BOOL addModOrClamp(Motion * anim, float * out, float increment, BOOL clamp) {
+BOOL AdvanceMotionFrame(Motion * anim, float * out, float increment, BOOL clamp) {
 	increment += *out;
 	*out = increment;
 	if (clamp == 0) {
@@ -535,7 +535,7 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 		int to = rint((float)ceil(frame));
 		float t = frame - (float)from;
 		if (keys->channels & eANIMCHANNEL_TRANSLATION) {
-			vSubScaleAdd(&out->translation, &keys->arrays.translation[from], &keys->arrays.translation[to], t);
+			vLerp(&out->translation, &keys->arrays.translation[from], &keys->arrays.translation[to], t);
 		}
 		if (keys->channels & eANIMCHANNEL_ROTATION) {
 			AngleTriple * keyRotation = keys->arrays.rotation;
@@ -546,7 +546,7 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 			}
 		}
 		if (keys->channels & eANIMCHANNEL_SCALE) {
-			vSubScaleAdd(&out->scale, &keys->arrays.scale[from], &keys->arrays.scale[to], t);
+			vLerp(&out->scale, &keys->arrays.scale[from], &keys->arrays.scale[to], t);
 		}
 		return TRUE;
 	}
@@ -559,7 +559,7 @@ BOOL SampleBonePose(Motion * anim, float frame, UINT bone, AnimPose * out) {
 // of the second cursor win, then those of the first; a channel that neither
 // has is cleared in the output). out and the cursors advance by a record per
 // bone. A matrix level is pushed per bone, as in PoseAdded.
-void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
+void PoseOverlaid(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
 		AngleTriple * dstRotation = dst->arrays.rotation;
@@ -572,10 +572,10 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 			D3DVECTOR * to = &dstTranslation[frame];
 			if (b->keys->channels & eANIMCHANNEL_TRANSLATION) {
 				D3DVECTOR * keys = b->keys->arrays.translation;
-				vSubScaleAdd(to, &keys[b->from], &keys[b->to], b->t);
+				vLerp(to, &keys[b->from], &keys[b->to], b->t);
 			} else if (a->keys->channels & eANIMCHANNEL_TRANSLATION) {
 				D3DVECTOR * keys = a->keys->arrays.translation;
-				vSubScaleAdd(to, &keys[a->from], &keys[a->to], a->t);
+				vLerp(to, &keys[a->from], &keys[a->to], a->t);
 			}
 			(*out)->channels |= eANIMCHANNEL_TRANSLATION;
 		}
@@ -609,10 +609,10 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 			D3DVECTOR * to = &dstScale[frame];
 			if (b->keys->channels & eANIMCHANNEL_SCALE) {
 				D3DVECTOR * keys = b->keys->arrays.scale;
-				vSubScaleAdd(to, &keys[b->from], &keys[b->to], b->t);
+				vLerp(to, &keys[b->from], &keys[b->to], b->t);
 			} else if (a->keys->channels & eANIMCHANNEL_SCALE) {
 				D3DVECTOR * keys = a->keys->arrays.scale;
-				vSubScaleAdd(to, &keys[a->from], &keys[a->to], a->t);
+				vLerp(to, &keys[a->from], &keys[a->to], a->t);
 			}
 			(*out)->channels |= eANIMCHANNEL_SCALE;
 		}
@@ -620,7 +620,7 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		a->keys += 1;
 		b->keys += 1;
 		if (node->child != NULL) {
-			PoseFromTwo(node->child, out, frame, a, b);
+			PoseOverlaid(node->child, out, frame, a, b);
 		}
 		PopMatrix();
 	}
@@ -634,7 +634,7 @@ void PoseFromTwo(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 // Pose of a bone tree at a frame, blended between the poses of two cursors
 // by t (the channels both poses lack are cleared in the output). out and the
 // cursors advance by a record per bone.
-void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b, float t) {
+void PoseBlended(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b, float t) {
 	for (; node != NULL; node = node->sibling) {
 		BoneKeys * dst = *out;
 		BoneKeys * aKeys = a->keys;
@@ -661,7 +661,7 @@ void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 		if (!(a->keys->channels & eANIMCHANNEL_SCALE) && !(b->keys->channels & eANIMCHANNEL_SCALE)) {
 			dst->channels &= ~eANIMCHANNEL_SCALE;
 		} else {
-			BoneScaleBlend(aKeys->arrays.scale, a, bKeys->arrays.scale, b, node, &dstScale[frame], t);
+			BlendBoneScale(aKeys->arrays.scale, a, bKeys->arrays.scale, b, node, &dstScale[frame], t);
 			dst->channels |= eANIMCHANNEL_SCALE;
 		}
 		*out += 1;
@@ -677,7 +677,7 @@ void PoseBlended(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a
 // Status: matching
 // Pose of a bone tree at a frame as PoseBlended but adding the second pose
 // on top of the first, with a matrix level per bone.
-void PoseAdded(ProgressMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
+void PoseAdded(ModelMesh * node, BoneKeys ** out, int frame, AnimCursor * a, AnimCursor * b) {
 	for (; node != NULL; node = node->sibling) {
 		AngleTriple * dstRotation = (*out)->arrays.rotation;
 		D3DVECTOR * dstScale = (*out)->arrays.scale;
@@ -729,7 +729,7 @@ Motion * NewAnimation(Motion * anim, UINT frames) {
 // VC7 stores it before the last argument pushes instead of after them.
 // Poses the bone tree root into frame frame of dst from the animation src at
 // the time time (between two of its frames).
-BOOL PoseTreeAtTime(ProgressMesh * root, Motion * dst, int frame, Motion * src, float time) {
+BOOL PoseTreeAtTime(ModelMesh * root, Motion * dst, int frame, Motion * src, float time) {
 	BoneKeys * out = dst->keys;
 	BoneKeys * in = src->keys;
 	AnimCursor cursor;
@@ -761,11 +761,11 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 		AngleTriple * rotation = arrays->rotation;
 		D3DVECTOR * scale = arrays->scale;
 		PushMatrix();
-		SetTranslateTransformedCoord(&bone->position.x);
+		TranslateCoord(&bone->position.x);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
-			SetTranslateTransformedCoord(&v.x);
+			vLerp(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
+			TranslateCoord(&v.x);
 		}
 		RotateCoord(bone->angles, 0);
 		if (cursor->keys->channels & eANIMCHANNEL_ROTATION) {
@@ -780,7 +780,7 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 		ScaleCoord(&bone->scale.x);
 		if (cursor->keys->channels & eANIMCHANNEL_SCALE) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
+			vLerp(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
 			ScaleCoord(&v.x);
 		}
 		g_collisionManager.TransformModel(bone->model);
@@ -798,17 +798,17 @@ void TransformCollisionBones(CollisionBone * bone, AnimCursor * cursor) {
 // (the keys on top of its position) stored in the matrix slot it names, and
 // the function of g_meshDrawFuncs for the cursor's kind is called for the
 // meshes that have one. The cursor advances by a record per mesh.
-void DrawMeshTreeAtKeys(Progress * drawer, ProgressMesh * mesh, AnimCursor * cursor) {
+void DrawMeshTreeAtKeys(CModel * drawer, ModelMesh * mesh, AnimCursor * cursor) {
 	for (; mesh != NULL; mesh = mesh->sibling) {
 		D3DVECTOR * translation = cursor->keys->arrays.translation;
 		AngleTriple * rotation = cursor->keys->arrays.rotation;
 		D3DVECTOR * scale = cursor->keys->arrays.scale;
 		PushMatrix();
-		SetTranslateTransformedCoord(mesh->nodeMatrix.m);
+		TranslateCoord(mesh->nodeMatrix.m);
 		if (cursor->keys->channels & eANIMCHANNEL_TRANSLATION) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
-			SetTranslateTransformedCoord(&v.x);
+			vLerp(&v, &translation[cursor->from], &translation[cursor->to], cursor->t);
+			TranslateCoord(&v.x);
 		}
 		if (cursor->keys->channels & eANIMCHANNEL_ROTATION) {
 			int angles[3];
@@ -821,10 +821,10 @@ void DrawMeshTreeAtKeys(Progress * drawer, ProgressMesh * mesh, AnimCursor * cur
 		}
 		if (cursor->keys->channels & eANIMCHANNEL_SCALE) {
 			D3DVECTOR v;
-			vSubScaleAdd(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
+			vLerp(&v, &scale[cursor->from], &scale[cursor->to], cursor->t);
 			ScaleCoord(&v.x);
 		}
-		TranslateTransformed(mesh->nodeMatrix.m);
+		TranslateNegativeCoord(mesh->nodeMatrix.m);
 		StoreMatrix(drawer->matrices[mesh->matrix].m);
 		if (mesh->entry != 0) {
 			g_meshDrawFuncs[cursor->kind](drawer, mesh);
@@ -842,8 +842,8 @@ void DrawMeshTreeAtKeys(Progress * drawer, ProgressMesh * mesh, AnimCursor * cur
 // The parentheses around the second weight place its store after the
 // argument pushes, as in PoseTreeAtTime.
 // Poses the bone tree root into frame frame of dst from two animations at
-// their times, PoseFromTwo choosing the channels.
-void PoseTree(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
+// their times, PoseOverlaid choosing the channels.
+void PoseTreeOverlaid(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
 	AnimCursor cursorA;
 	AnimCursor cursorB;
 	int fromA = rint((float)floor(timeA));
@@ -865,7 +865,7 @@ void PoseTree(ProgressMesh * root, Motion * dst, int frame, Motion * a, float ti
 	cursorB.to = toB;
 	cursorB.t = (timeB - (float)rint((float)floor(timeB)));
 	BoneKeys * out = dst->keys;
-	PoseFromTwo(root, &out, frame, &cursorA, &cursorB);
+	PoseOverlaid(root, &out, frame, &cursorA, &cursorB);
 }
 
 // The blend of PoseTreeBlend between two animations (no address of its own:
@@ -874,7 +874,7 @@ void PoseTree(ProgressMesh * root, Motion * dst, int frame, Motion * a, float ti
 // written in PoseTreeBlend the two retries stay calls, in a __forceinline
 // helper they become the original's loop.
 // Quality: stand-in (forced inline; plain inline does not give the bytes)
-__forceinline void blendPoses(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
+__forceinline void blendPoses(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
 	AnimCursor cursorA;
 	AnimCursor cursorB;
 	int fromA = rint((float)floor(timeA));
@@ -913,7 +913,7 @@ __forceinline void blendPoses(ProgressMesh * root, Motion * dst, int frame, Moti
 // through a call of itself that VC7 turns into a loop: the arguments are
 // evaluated from the last, which orders the stores of the retry);
 // otherwise PoseBlended blends the two poses.
-BOOL PoseTreeBlend(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
+BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend) {
 	if (blend == 0.0f) {
 		float t = timeA - (float)rint((float)floor(timeA));
 		if (!(t > 0.0f)) {
@@ -934,9 +934,9 @@ BOOL PoseTreeBlend(ProgressMesh * root, Motion * dst, int frame, Motion * a, flo
 
 // Address: 0x0005EF30
 // Status: matching
-// As PoseTree but adding the second animation on top of the first
+// As PoseTreeOverlaid but adding the second animation on top of the first
 // (PoseAdded).
-void PoseTreeAdded(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
+void PoseTreeAdded(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB) {
 	AnimCursor cursorA;
 	AnimCursor cursorB;
 	int fromA = rint((float)floor(timeA));
@@ -983,7 +983,7 @@ void MoveCollisionTree(CollisionBone * root, Motion * anim, float time) {
 // Status: matching
 // Draws the mesh tree root with the animation anim at the time time; kind
 // selects the function of g_meshDrawFuncs the meshes call.
-void DrawAnimated(Progress * drawer, ProgressMesh * root, Motion * anim, float time, int kind) {
+void DrawAnimated(CModel * drawer, ModelMesh * root, Motion * anim, float time, int kind) {
 	AnimCursor cursor;
 	int from = rint((float)floor(time));
 	int to = rint((float)ceil(time));

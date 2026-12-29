@@ -15,9 +15,9 @@ CActMan and CActBase classes that form the foundation of the JSRF game code.
 enum eACTFLAG {
 	eACTFLAG_NONE                 = 0,
 	eACTFLAG_CAMERA               = 1 <<  0,
-	eACTFLAG_SKIPDRAWINGSOMETHING = 1 <<  1,
-	eACTFLAG_NODRAWPHASE2         = 1 << 16,
-	eACTFLAG_DRAWTREE2            = 1 << 18,
+	eACTFLAG_NODRAWLIST = 1 <<  1,
+	eACTFLAG_DRAWLAST         = 1 << 16,
+	eACTFLAG_DRAWEARLY            = 1 << 18,
 	eACTFLAG_DRAWFIRST            = 1 << 22,
 	eACTFLAG_CAMERACHILD          = 1 << 30,
 	eACTFLAG_DELETE               = 1 << 31
@@ -30,7 +30,7 @@ enum eACTID {
 	eACTID_ACTSEQUENCE                     = 0x0000,
 
 	eACTID_STARTUP                   = 0x0001,
-	eACTID_DEMOINITIALIZER                 = 0x0002,
+	eACTID_PLAYDEMO                 = 0x0002,
 	eACTID_DEMOCAMERA                     = 0x0003,
 	eACTID_SOUNDMANAGER                    = 0x0004,
 	eACTID_ADXSTREAMMANAGER                = 0x0005,
@@ -55,7 +55,7 @@ enum eACTID {
 	eACTID_MISSIONCHILD_MAX                = 0x00E6,
 	eACTID_LIGHTINGACTION        = 0x00E7,
 	eACTID_EFFECTMANAGER        = 0x00E8,
-	eACTID_VOICEQUEUE        = 0x00E9,
+	eACTID_STAGESOUNDQUEUE        = 0x00E9,
 	eACTID_SOUNDSOURCES        = 0x00EA,
 
 	eACTID_STAGEOBJECTMANAGER              = 0x00EB,
@@ -74,7 +74,7 @@ enum eACTID {
 	eACTID_TEXTRENDERER                    = 0x1166,
 
 	eACTID_PAUSESCREEN                     = 0x1167,
-	eACTID_PAUSEWINDOW                     = 0x1168,
+	eACTID_MISSIONSTARTWINDOW                     = 0x1168,
 	eACTID_MISSIONWINDOWPART21_MIN         = 0x116A,
 	eACTID_MISSIONWINDOWPART21_MAX         = 0x117A,
 	eACTID_MISSIONWINDOWPART23_MIN         = 0x117B,
@@ -129,16 +129,16 @@ enum eACTID {
 	eACTID_TITLESCREEN                     = 0x1DD9,
 	eACTID_LOGOS                           = 0x1DDA,
 	eACTID_EVENT                           = 0x1DDB,
-	eACTID_EVENTCHILD1                     = 0x1DDC,
-	eACTID_EVENTCHILD2                     = 0x1DDD,
+	eACTID_EVENTCAMERA                     = 0x1DDC,
+	eACTID_EVENTPLAYER                     = 0x1DDD,
 
 	eACTID_TALKEVENT                       = 0x1DDE,
 	eACTID_COPSPAWNVIEW                    = 0x1DDF,
 
 	eACTID_GRAFFITIMENU                    = 0x1DE2,
 
-	eACTID_GRAFFITIEDITOR                  = 0x1DE3,
-	eACTID_GRAFFITITAGSELECT               = 0x1DE4,
+	eACTID_GRAFFITIPICKER                  = 0x1DE3,
+	eACTID_GRAFFITICREATOR               = 0x1DE4,
 	eACTID_GRAFFITITAGBOARD                = 0x1DE5,
 	eACTID_GRAFFITICAMERA                  = 0x1DE6,
 	eACTID_VERSUSTAGSELECT                 = 0x1DE7,
@@ -192,8 +192,8 @@ struct CActBase {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTreeDefault1();
-	void drawTreeDefault2();
+	void drawLateTreeDefault();
+	void drawEarlyTreeDefault();
 
 	int GetFadeInView(float * out); // defined in CPlayer
 
@@ -207,8 +207,8 @@ struct CActBase {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTreeEvent1();
-	void drawTreeEvent2();
+	void drawLateTreeEvent();
+	void drawEarlyTreeEvent();
 
 	void recursiveExec0CoveredPause();
 	void drawManyCoveredPause(
@@ -220,8 +220,8 @@ struct CActBase {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTreeCoveredPause1();
-	void drawTreeCoveredPause2();
+	void drawLateTreeCoveredPause();
+	void drawEarlyTreeCoveredPause();
 
 	void recursiveExec0FreezeCam();
 	void drawManyFreezeCam(
@@ -233,8 +233,8 @@ struct CActBase {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTreeFreezeCam1();
-	void drawTreeFreezeCam2();
+	void drawLateTreeFreezeCam();
+	void drawEarlyTreeFreezeCam();
 
 	void recursiveExec0UncoveredPause();
 	void drawManyUncoveredPause(
@@ -246,10 +246,10 @@ struct CActBase {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTreeUncoveredPause1();
-	void drawTreeUncoveredPause2();
+	void drawLateTreeUncoveredPause();
+	void drawEarlyTreeUncoveredPause();
 
-	void       insertActionTreeSub(CActBase * lpSibling, CActBase * lpParent);
+	void       appendSibling(CActBase * lpSibling, CActBase * lpParent);
 	void       deleteActionChild(CActBase * lpChild);
 	CActBase * getParentAction();
 
@@ -298,7 +298,7 @@ struct SDrawFuncArgs {
 	int      arg1;
 	int      arg2;
 };
-extern SDrawFuncArgs drawFuncArgs[14]; // the draw passes CActMan::drawMany runs per camera
+extern SDrawFuncArgs drawFuncArgs[14]; // the draw passes CActMan::drawAllPasses runs per camera
 
 // Base class of objects serving as the head of a tree of objects to draw
 // recursively
@@ -374,7 +374,7 @@ enum eGLOBAL {
 	eGLOBAL_TAGSPAWNPOSINDEX        = 408,
 	eGLOBAL_NEXTDIRECTORSWITCHERFUNC2      = 409,
 	eGLOBAL_FREEMARK                       = 410,
-	eGLOBAL_EXITMISSION              = 411,
+	eGLOBAL_RESTARTMISSION              = 411,
 
 	eGLOBAL_MISSIONFLAGS1                  = 414,
 
@@ -476,7 +476,7 @@ struct CActMan {
 	virtual ~CActMan();
 	void ActionExec();
 	void drawOne(CActBase * lpAct, unsigned);
-	void drawListSub(
+	void drawOnePass(
 		eACTFLAG flagFilterAny1,
 		int      drawArg1,
 		int      drawArg2,
@@ -485,7 +485,7 @@ struct CActMan {
 		eACTFLAG flagFilterNone,
 		eACTFLAG flagFilterAny2
 	);
-	void drawTree1(CActBase * lpAct);
+	void drawLateTree(CActBase * lpAct);
 
 	void setCoveredPauseNextFrame  (BOOL bVal);
 	void setEventNextFrame         (BOOL bVal);
@@ -503,7 +503,7 @@ struct CActMan {
 	void InsertDrawList(CActBase * lpAct);
 	void DeleteDrawList(CActBase * lpAct);
 
-	void       InsertActionExecList(eACTID ActID , CActBase * lpAct);
+	void       RegisterAction(eACTID ActID , CActBase * lpAct);
 	void       FreeActID           (eACTID ActID);
 	CActBase * GetAction           (eACTID ActID);
 	int        GetFreeActionID     (eACTID Min   , eACTID Max);
@@ -517,16 +517,16 @@ struct CActMan {
 	void       initSortDrawList();
 	CActBase * getSortList();
 	void       InsertDrawSortList(CActBase * lpAct);
-	void       SortListSub(DWORD dwSortKeyBitOffset);
+	void       SortListByByte(DWORD dwSortKeyBitOffset);
 
 	void SetFallbackBgColor(D3DCOLOR Color, BOOL bUseFallback);
 	void Init();
-	void drawMany(eACTFLAG flagFilterAll, BOOL);
+	void drawAllPasses(eACTFLAG flagFilterAll, BOOL);
 	void sortDrawList();
-	void drawSub();
+	void drawCameras();
 	void draw();
-	void IdleSub();
-	int  Idle();
+	void RunFrame();
+	int  RunMainLoop();
 };
 extern CActMan * g_lpActMan;
 

@@ -11,28 +11,28 @@ typedef void (CArmKaijin::*ArmKaijinState)();
 // Address: 0x00216DC8
 static ArmKaijinState g_motionStates[24] = {
 	&CArmKaijin::LoopWithBlend,
-	&CArmKaijin::StartLoop,
-	&CArmKaijin::PlayOnceWithOverlay,
-	&CArmKaijin::PlayLooping,
+	&CArmKaijin::StartStanding,
+	&CArmKaijin::PlayBeforeArm,
+	&CArmKaijin::PlayExtendArm,
 	&CArmKaijin::LoopOnArm,
-	&CArmKaijin::PlayOnce,
+	&CArmKaijin::PlayArmEnd,
 	&CArmKaijin::PlayFall,
-	&CArmKaijin::PlayChosenOnce,
-	&CArmKaijin::StartChosenLoop,
-	&CArmKaijin::PlayOnceWithOverlay,
-	&CArmKaijin::PlayLooping,
-	&CArmKaijin::ContinueLooping,
-	&CArmKaijin::ContinueLooping,
+	&CArmKaijin::PlayLandOnSurface,
+	&CArmKaijin::StartSurfaceLoop,
+	&CArmKaijin::PlayBeforeArm,
+	&CArmKaijin::PlayExtendArm,
+	&CArmKaijin::PlayHoldArm,
+	&CArmKaijin::PlayHoldArm,
 	&CArmKaijin::PlayAfterRetract,
-	&CArmKaijin::PlayRecoverB,
-	&CArmKaijin::PlayRecoverA,
-	&CArmKaijin::PlayKnockedDownA,
-	&CArmKaijin::PlayLyingA,
-	&CArmKaijin::PlayKnockedDownB,
-	&CArmKaijin::PlayLyingB,
-	&CArmKaijin::LoopAnimation,
-	&CArmKaijin::PlayLyingThrown,
-	&CArmKaijin::PlayCounterpart,
+	&CArmKaijin::PlayGetUpLeft,
+	&CArmKaijin::PlayGetUpRight,
+	&CArmKaijin::PlayFlyRight,
+	&CArmKaijin::PlayLandRight,
+	&CArmKaijin::PlayFlyLeft,
+	&CArmKaijin::PlayLandLeft,
+	&CArmKaijin::PlayThrownUp,
+	&CArmKaijin::PlayLandThrown,
+	&CArmKaijin::PlayTagged,
 	&CArmKaijin::HoldLastFrame
 };
 
@@ -48,12 +48,12 @@ void CArmKaijin::UpdateAnimation() {
 		this->frame = 0.0f;
 		this->blend = NULL;
 		this->overlay = NULL;
-		this->second = 1;
+		this->usePose2 = 1;
 		this->blendWeight = 0.0f;
 	}
 	(this->*g_motionStates[this->motion])();
 	Motion * pose;
-	if (this->second) {
+	if (this->usePose2) {
 		pose = this->pose2;
 	} else {
 		pose = this->pose1;
@@ -64,9 +64,9 @@ void CArmKaijin::UpdateAnimation() {
 		PoseTreeAtTime(this->models[0]->meshes, pose, 0, this->animation, this->frame);
 	}
 	if (this->overlay) {
-		PoseTree(this->models[0]->meshes, pose, 0, pose, 0, this->overlay, this->overlayFrame);
+		PoseTreeOverlaid(this->models[0]->meshes, pose, 0, pose, 0, this->overlay, this->overlayFrame);
 	}
-	if (this->second) {
+	if (this->usePose2) {
 		PoseTreeBlend(this->models[0]->meshes, this->pose1, 0, this->pose1, 0.0f, this->pose2, 0.0f, 0.25f);
 	}
 }
@@ -90,7 +90,7 @@ void CArmKaijin::UpdateFacingBlend() {
 		}
 		if (this->blendWeight > 0.0f) {
 			this->blend = this->animations[54];
-			addModOrClamp(this->blend, &this->blendFrame, 0.5f, FALSE);
+			AdvanceMotionFrame(this->blend, &this->blendFrame, 0.5f, FALSE);
 			return;
 		}
 		this->blend = NULL;
@@ -105,21 +105,21 @@ void CArmKaijin::LoopWithBlend() {
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	this->UpdateFacingBlend();
 }
 
 // Address: 0x000D5390
 // Status: matching
-void CArmKaijin::StartLoop() {
+void CArmKaijin::StartStanding() {
 	this->animation = this->animations[44];
 	this->frame = 0.0f;
-	this->motion = MOTION_WALK;
+	this->motion = MOTION_STAND;
 }
 
 // Address: 0x000D53C0
 // Status: matching
-void CArmKaijin::PlayLooping() {
+void CArmKaijin::PlayExtendArm() {
 	if (this->phase == 0) {
 		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
@@ -140,9 +140,9 @@ overlay:
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (this->surface != 0) {
-		addModOrClamp(this->overlay, &this->overlayFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, FALSE);
 	}
 }
 
@@ -156,16 +156,16 @@ void CArmKaijin::LoopOnArm() {
 			this->animation = this->animations[17];
 		}
 		this->frame = 0.0f;
-		this->second = 0;
+		this->usePose2 = 0;
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D5500
 // Status: matching
-void CArmKaijin::PlayOnce() {
+void CArmKaijin::PlayArmEnd() {
 	if (this->phase == 0) {
 		if (this->armBone == 0x12) {
 			this->animation = this->animations[8];
@@ -176,7 +176,7 @@ void CArmKaijin::PlayOnce() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -194,7 +194,7 @@ void CArmKaijin::PlayFall() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -202,7 +202,7 @@ void CArmKaijin::PlayFall() {
 // Address: 0x000D5600
 // Status: matching
 // The floor (surface 0) has no animation: the original reads the uninitialized index.
-void CArmKaijin::PlayChosenOnce() {
+void CArmKaijin::PlayLandOnSurface() {
 	int index;
 	if (this->phase == 0) {
 		switch (this->surface) {
@@ -218,19 +218,19 @@ void CArmKaijin::PlayChosenOnce() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->motion = MOTION_CHOSEN_LOOP;
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
+		this->motion = MOTION_START_SURFACE_LOOP;
 	}
 }
 
 // Address: 0x000D56A0
 // Status: matching
-void CArmKaijin::StartChosenLoop() {
+void CArmKaijin::StartSurfaceLoop() {
 	int index;
 	switch (this->surface) {
 	case 0:
 		index = 0x2c;
-		this->second = 0;
+		this->usePose2 = 0;
 		break;
 	case 1:
 		index = (this->armBone != 0x12) * 2 + 4;
@@ -241,14 +241,14 @@ void CArmKaijin::StartChosenLoop() {
 	}
 	this->animation = this->animations[index];
 	this->frame = 0.0f;
-	this->motion = MOTION_WALK;
+	this->motion = MOTION_STAND;
 }
 
 // Address: 0x000D5710
 // Status: matching
 // The animation stores and the phase test are written in both arms and merged by VC7: that keeps the zero in eax for the
 // whole function.
-void CArmKaijin::PlayOnceWithOverlay() {
+void CArmKaijin::PlayBeforeArm() {
 	if (this->phase == 0) {
 		Motion * start;
 		if (this->armBone == 0x12) {
@@ -275,13 +275,13 @@ overlay:
 	}
 	BOOL done;
 	if (this->surface != 0) {
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
-		done = addModOrClamp(this->overlay, &this->overlayFrame, 0.5f, TRUE);
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
+		done = AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, TRUE);
 		if (done) {
 			this->phase = 2;
 		}
 	} else {
-		done = addModOrClamp(this->animation, &this->frame, 0.5f, TRUE);
+		done = AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE);
 		if (done) {
 			this->phase = 2;
 		}
@@ -290,7 +290,7 @@ overlay:
 
 // Address: 0x000D5800
 // Status: matching
-void CArmKaijin::ContinueLooping() {
+void CArmKaijin::PlayHoldArm() {
 	if (this->phase == 0) {
 		if (this->armBone == 0x12) {
 			if (this->surface != 0) {
@@ -311,9 +311,9 @@ void CArmKaijin::ContinueLooping() {
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (this->surface != 0) {
-		addModOrClamp(this->overlay, &this->overlayFrame, 0.5f, FALSE);
+		AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, FALSE);
 	}
 }
 
@@ -341,12 +341,12 @@ void CArmKaijin::PlayAfterRetract() {
 		return;
 	}
 	if (this->surface != 0) {
-		addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
-		if (addModOrClamp(this->overlay, &this->overlayFrame, 0.5f, TRUE)) {
+		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
+		if (AdvanceMotionFrame(this->overlay, &this->overlayFrame, 0.5f, TRUE)) {
 			this->phase = 2;
 		}
 	} else {
-		if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 			this->animation = this->animations[44];
 			this->frame = 0.0f;
 			this->phase = 2;
@@ -356,110 +356,110 @@ void CArmKaijin::PlayAfterRetract() {
 
 // Address: 0x000D5A00
 // Status: matching
-void CArmKaijin::PlayRecoverB() {
+void CArmKaijin::PlayGetUpLeft() {
 	if (this->phase == 0) {
 		this->animation = this->animations[19];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->motion = MOTION_RESTART_WALK;
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
+		this->motion = MOTION_RESTART_STAND;
 	}
 }
 
 // Address: 0x000D5A60
 // Status: matching
-void CArmKaijin::PlayRecoverA() {
+void CArmKaijin::PlayGetUpRight() {
 	if (this->phase == 0) {
 		this->animation = this->animations[18];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->motion = MOTION_RESTART_WALK;
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
+		this->motion = MOTION_RESTART_STAND;
 	}
 }
 
 // Address: 0x000D5AC0
 // Status: matching
-void CArmKaijin::PlayKnockedDownA() {
+void CArmKaijin::PlayFlyRight() {
 	if (this->phase == 0) {
 		this->animation = this->animations[46];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
 
 // Address: 0x000D5B30
 // Status: matching
-void CArmKaijin::PlayLyingA() {
+void CArmKaijin::PlayLandRight() {
 	if (this->phase == 0) {
 		this->animation = this->animations[47];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
 
 // Address: 0x000D5BA0
 // Status: matching
-void CArmKaijin::PlayKnockedDownB() {
+void CArmKaijin::PlayFlyLeft() {
 	if (this->phase == 0) {
 		this->animation = this->animations[48];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
 
 // Address: 0x000D5C10
 // Status: matching
-void CArmKaijin::PlayLyingB() {
+void CArmKaijin::PlayLandLeft() {
 	if (this->phase == 0) {
 		this->animation = this->animations[49];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
 
 // Address: 0x000D5C80
 // Status: matching
-void CArmKaijin::LoopAnimation() {
+void CArmKaijin::PlayThrownUp() {
 	if (this->phase == 0) {
 		this->animation = this->animations[20];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	addModOrClamp(this->animation, &this->frame, 0.5f, FALSE);
+	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
 
 // Address: 0x000D5CD0
 // Status: matching
-void CArmKaijin::PlayLyingThrown() {
+void CArmKaijin::PlayLandThrown() {
 	if (this->phase == 0) {
 		this->animation = this->animations[21];
 		this->frame = 0.0f;
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->phase = 2;
 	}
 }
@@ -469,7 +469,7 @@ void CArmKaijin::PlayLyingThrown() {
 // Looks for the playing animation in the 55 entries of the table and starts
 // its counterpart: 0 and 1 (and 0x2E-0x31 after them) swap, the others go to
 // entry 0x2D.
-void CArmKaijin::PlayCounterpart() {
+void CArmKaijin::PlayTagged() {
 	if (this->phase == 0) {
 		Motion * * table = this->animations;
 		UINT i = 0;
@@ -499,15 +499,14 @@ void CArmKaijin::PlayCounterpart() {
 		this->phase = 1;
 		return;
 	}
-	if (addModOrClamp(this->animation, &this->frame, 0.5f, TRUE)) {
+	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->motion = MOTION_HOLD_LAST_FRAME;
 	}
 }
 
 // Address: 0x000D5E20
 // Status: matching
-// The animation is played backwards from its last frame: its second word is
-// the frame count.
+// Puts the animation at its last frame.
 void CArmKaijin::HoldLastFrame() {
 	if (this->phase == 0) {
 		int frames = this->animation->frames;

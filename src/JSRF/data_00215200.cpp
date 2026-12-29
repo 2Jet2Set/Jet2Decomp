@@ -7,13 +7,13 @@ Data only: tables used from several objects, between the data of two others.
 
 // Address: 0x00215200
 // Layout: stand-in (member functions of other signatures cast into the type of the table)
-PlayerContactMethod g_skateContactHandlers[12] = {
+PlayerContactMethod g_skateContactMethods[12] = {
 	0,
-	(PlayerContactMethod)&CPlayer::DispatchDamage,
-	(PlayerContactMethod)&CPlayer::SlowCopContact,
-	(PlayerContactMethod)&CPlayer::SlowCopContact,
+	(PlayerContactMethod)&CPlayer::GroundPlayerContact,
+	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
+	(PlayerContactMethod)&CPlayer::GroundEnemyContact,
 	(PlayerContactMethod)&CPlayer::MiscContact,
-	(PlayerContactMethod)&CPlayer::FenceContact,
+	(PlayerContactMethod)&CPlayer::BarricadeContact,
 	(PlayerContactMethod)&CPlayer::ExplosionContact,
 	(PlayerContactMethod)&CPlayer::FireContact,
 	(PlayerContactMethod)&CPlayer::GunContact,

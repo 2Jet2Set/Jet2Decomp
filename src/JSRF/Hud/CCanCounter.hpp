@@ -24,7 +24,7 @@ extern float g_canCounterPlaces[][3];
 extern float g_canSpriteOffsets[][3];
 
 struct CCanCounter : CActBase {
-	Progress *   sprite;      // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C): the can
+	CModel *   sprite;        // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C): the can
 	Motion *   animation;   // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 2, 6)
 	float              frame;       // 0x4C
 	CQuadBatch *      quad;        // 0x50, g_drawFactory slot 0x24 (kind 20): the digits
@@ -38,7 +38,7 @@ struct CCanCounter : CActBase {
 	int                pending;     // 0xCC, cans still to add one by one
 	int                digits[2];   // 0xD0, glyph per digit of value (0 fill), WriteDigits with 2 digits
 	int                limit;       // 0xD8, owner's GetPlayerWord(4)
-	int                player;      // 0xDC, owner's PlayerCursor (the cursor of the player)
+	int                player;      // 0xDC, the owner's viewport (CMissionWindow::GetViewportIndex)
 	float              scale;       // 0xE0, 1.0, 1.4 with more than one camera
 	int                texIndex;    // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
 	DWORD              unused_0xE8;

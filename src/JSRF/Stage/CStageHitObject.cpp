@@ -44,11 +44,11 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->motions[1] = NULL;
 		this->blend = NULL;
 		this->region = -1;
-		this->regionValue = 0.0f;
+		this->lightValue = 0.0f;
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->placement.position.x);
+		TranslateCoord(&this->placement.position.x);
 		RotateCoord(this->placement.angles, 0);
-		SetTranslateTransformedCoord(&this->data.offset.x);
+		TranslateCoord(&this->data.offset.x);
 		D3DVECTOR4 here;
 		GetTranslate(&here.x);
 		GetRotationCoord(this->baseAngles, 0);
@@ -73,9 +73,9 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->radius = 0.0f;
 		this->childCount = 0;
 		this->soundHandle = -1;
-		this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
 		if (this->data.model2Key != -1) {
-			this->model2 = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model2Key);
+			this->model2 = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model2Key);
 		} else {
 			this->flags |= 0x40000000;
 		}
@@ -138,9 +138,9 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 // Status: matching
 void CStageHitObject::Exec0Default() {
 	if (!(this->data.flags & 0x80000000)) {
-		this->UpdateSliding();
+		this->UpdateKnocked();
 	} else {
-		this->UpdateSimple();
+		this->UpdateFixed();
 	}
 }
 
@@ -153,7 +153,7 @@ void CStageHitObject::Exec1Default() {
 	if (!(this->data.flags & 0x80000000)) {
 		this->ResolveContact();
 	} else {
-		this->ReboundFromContact();
+		this->BreakOnContact();
 	}
 	this->drawn = 0;
 	this->inView = 0;
@@ -204,7 +204,7 @@ CStageHitObject::~CStageHitObject() {
 		delete this->box.parts;
 	}
 	if (this->blend != NULL) {
-		operator_delete_wrapper(this->blend);
+		FreeAnimation(this->blend);
 	}
 }
 
@@ -215,7 +215,7 @@ CStageHitObject::~CStageHitObject() {
 // the matrix stored then, alpha blended while it fades.
 void CStageHitObject::DrawListDefault(unsigned phase) {
 	BOOL blend = g_alphaBlendEnabled;
-	if (this->region == -1 || !g_stageRegions.IsRegionMarked(this->region)) {
+	if (this->region == -1 || !g_stageRegions.IsVisible(this->region)) {
 		return;
 	}
 	this->drawn = 1;
@@ -260,7 +260,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		if (this->data.flags & 0x10000000) {
 			g_pMGameGLInterface->SetCullMode(0);
 		}
-		this->shown->stage1AlphaOffset = this->regionValue;
+		this->shown->stage1VOffset = this->lightValue;
 		this->shown->Draw(this->motion, this->frame);
 		if (this->data.flags & 0x10000000) {
 			g_pMGameGLInterface->SetCullMode(1);
@@ -276,7 +276,7 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 		break;
 	case 2: {
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		if (!(this->data.flags & 0x4000000)) {
 			TranslateY(this->lift * -1.0f);
 		}
@@ -325,13 +325,13 @@ void CStageHitObject::DrawListDefault(unsigned phase) {
 // the state's store and the z sum of state 3 loads position first (the order of the reads numbers them). The two
 // extents of the last block are an array: the first is spilled and the second stays on the x87 stack, which is the
 // original's 8-byte frame with its second slot never referenced.
-// The states of an object that slides and turns to rest (the record's bit 31
+// The states of an object that is knocked away and turns to rest (the record's bit 31
 // is clear). State 0 sets the object up at its placement and goes on as
 // state 1, which queues the collider once the object was drawn and is
 // visible. State 3 (after a hit) lets it fall, moves it and turns it towards
 // rest; when it has rested it blends to its second motion (4) and plays it
 // (5), then fades (6) and goes (7).
-void CStageHitObject::UpdateSliding() {
+void CStageHitObject::UpdateKnocked() {
 	BOOL ok = TRUE;
 	int spin;
 	switch (this->state) {
@@ -365,7 +365,7 @@ void CStageHitObject::UpdateSliding() {
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&v->x);
+			TranslateCoord(&v->x);
 			RotateCoord(this->baseAngles, 0);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
@@ -373,13 +373,13 @@ void CStageHitObject::UpdateSliding() {
 				TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 			}
 			PopMatrix();
-			this->box.parts->centre = this->velocity;
+			this->box.parts->offset = this->velocity;
 			this->boxQuery.mask2 = 1;
 			this->boxQuery.mask1 = 8;
 			this->boxQuery.collider = &this->box;
 		}
 		this->region = g_stageRegions.FindRegion(v, this->region);
-		this->regionValue = g_stageRegions.GetRegionValue(v, this->region);
+		this->lightValue = g_stageRegions.GetLightValue(v, this->region);
 	}
 		// fall through
 	case 1:
@@ -532,7 +532,7 @@ void CStageHitObject::UpdateSliding() {
 
 // Address: 0x000B9270
 // Status: matching
-void CStageHitObject::UpdateSimple() {
+void CStageHitObject::UpdateFixed() {
 	switch (this->state) {
 	case 0: {
 		this->previous.x = this->position.x;
@@ -564,7 +564,7 @@ void CStageHitObject::UpdateSimple() {
 		this->sphereQuery.mask1 = 0x800;
 		if (this->data.boxKey != -1) {
 			PushMatrix();
-			SetTranslateTransformedCoord(&v->x);
+			TranslateCoord(&v->x);
 			RotateCoord(this->baseAngles, 0);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
@@ -572,13 +572,13 @@ void CStageHitObject::UpdateSimple() {
 				TransformVertex(&this->box.parts->corners[i].x, &this->boxTemplate->corners[i].x);
 			}
 			PopMatrix();
-			this->box.parts->centre = this->velocity;
+			this->box.parts->offset = this->velocity;
 			this->boxQuery.mask2 = 1;
 			this->boxQuery.mask1 = 8;
 			this->boxQuery.collider = &this->box;
 		}
 		this->region = g_stageRegions.FindRegion(v, this->region);
-		this->regionValue = g_stageRegions.GetRegionValue(v, this->region);
+		this->lightValue = g_stageRegions.GetLightValue(v, this->region);
 	}
 		// fall through
 	case 1:
@@ -600,8 +600,7 @@ void CStageHitObject::UpdateSimple() {
 // The product of the bounce of velocity.y is in parentheses: without them the
 // first load of the bounce is the field at 0x244 where the original loads
 // 0x368 first.
-// In state 1 the first touching contact of the stage sets the speed from its
-// normal (clamped to 2.0) and the object goes to state 3; in state 3 a
+// In state 1 the first touching contact of the player sets the speed from its normal (clamped to 2.0) and the object goes to state 3; in state 3 a
 // contact with the stage bounces the object off the plane of the triangle.
 void CStageHitObject::ResolveContact() {
 	switch (this->state) {
@@ -675,8 +674,8 @@ void CStageHitObject::ResolveContact() {
 				if (!(this->flags & 0x40000000)) {
 					this->shown = this->model2;
 				}
-				if (this->data.effect != -1) {
-					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
+				if (this->data.soundCue != -1) {
+					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.soundCue, &this->position, this->soundHandle);
 				}
 				this->state = 3;
 			}
@@ -687,7 +686,7 @@ void CStageHitObject::ResolveContact() {
 
 // Address: 0x000B97E0
 // Status: matching
-void CStageHitObject::ReboundFromContact() {
+void CStageHitObject::BreakOnContact() {
 	switch (this->state) {
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
@@ -728,8 +727,8 @@ void CStageHitObject::ReboundFromContact() {
 					} else {
 						this->state = 3;
 					}
-					if (this->data.effect != -1) {
-						this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
+					if (this->data.soundCue != -1) {
+						this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.soundCue, &this->position, this->soundHandle);
 					}
 				}
 			}

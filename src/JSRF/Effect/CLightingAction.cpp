@@ -5,10 +5,10 @@ CLightingAction (vtable 0x001CA4C8).
 The constants 0x001F8B9C and 0x001F8BAC, used by SetLightVectors, follow the data
 of CTextRenderer, and the vtable 0x001CA4C8 follows 0x001CA490 and its
 constants (0x001CA4B4-0x001CA4C3: 0.6, 0.4, 1/256 and 1/16, used by
-CGizaProgress::DrawPartsByMaterial).
+CGizaModel::DrawPartsByMaterial).
 */
 
-#include "../Mission/CGizaProgress.hpp"
+#include "../Mission/CGizaModel.hpp"
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../CMusashi.hpp"
 #include "../../MUSASHI/MMath.hpp"

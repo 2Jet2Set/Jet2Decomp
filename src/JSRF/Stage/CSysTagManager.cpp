@@ -360,7 +360,7 @@ void CSysTagManager::ClearQueries() {
 
 // Address: 0x0003E9C0
 // Status: matching
-void CSysTagManager::calledDuringExec() {
+void CSysTagManager::RunQueries() {
 	for (TagQuery * query = this->queryRoot; query != NULL; query = query->next) {
 		for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
 			if (tag->ownerActID != query->ownerActID) {
@@ -424,12 +424,12 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	this->statePlayer = g_SaveData.GetTagState(this->stageID, this->tagIndex, 0);
 	this->stateRival = g_SaveData.GetTagState(this->stageID, this->tagIndex, 1);
 	this->regionHandle = g_stageRegions.FindRegion(&binData->position, -1);
-	this->miscFiles[0] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 6);
-	this->miscFiles[1] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 7);
-	this->miscFiles[2] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 8);
-	this->miscFiles[3] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 9);
-	this->miscFiles[4] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 10);
-	this->miscFiles[5] = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 8);
+	this->miscFiles[0] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 6);
+	this->miscFiles[1] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 7);
+	this->miscFiles[2] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 8);
+	this->miscFiles[3] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 9);
+	this->miscFiles[4] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 10);
+	this->miscFiles[5] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 8);
 	this->miscFile7 = FileGet(eFILETYPE_MISC, 0, 4, 4);
 	this->miscFile7Frame = 0.0f;
 	this->mssnDatData1 = (TagMssnDat1 *)FileGet((eFILETYPE)0x1D, this->mssnID, 0, this->binData->idInMssnDat);
@@ -488,7 +488,7 @@ Tag::~Tag() {
 // past it), and each branch looks the tag up again (VC7 hoists the common
 // bucket load above the branch).
 void Tag::Exec0Default() {
-	addModOrClamp((Motion *)this->miscFile7, &this->miscFile7Frame, 0.5f, 0);
+	AdvanceMotionFrame((Motion *)this->miscFile7, &this->miscFile7Frame, 0.5f, 0);
 	switch (this->mode) {
 	case 0:
 		g_lpTagManager.SetTagActive(this->managerTagId, 0);
@@ -586,7 +586,7 @@ void Tag::Exec0Default() {
 // Address: 0x000402C0
 // Status: matching
 void Tag::DrawListDefault(unsigned phase) {
-	if (g_stageRegions.IsRegionMarked(this->regionHandle) != 0) {
+	if (g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		if (phase == 0) {
 			this->RegisterView();
 		}
@@ -597,7 +597,7 @@ void Tag::DrawListDefault(unsigned phase) {
 // Address: 0x00040300
 // Status: matching
 void Tag::DrawListEvent(unsigned phase) {
-	if (g_stageRegions.IsRegionMarked(this->regionHandle) != 0) {
+	if (g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		this->DrawPaint(phase);
 	}
 }
@@ -755,7 +755,7 @@ void Tag::DrawPaint(UINT phase) {
 							position.y = (((TagMarkSource *)this->binData->marks.offset.p)[j].position.y - this->binData->position.y) * view->fade + this->binData->position.y;
 							position.z = (((TagMarkSource *)this->binData->marks.offset.p)[j].position.z - this->binData->position.z) * view->fade + this->binData->position.z;
 							PushMatrix();
-							SetTranslateTransformedCoord(&position.x);
+							TranslateCoord(&position.x);
 							IdentityRotate();
 							this->miscFiles[this->mssnDatData1->type]->alphaOverride = view->marks[j];
 							this->miscFiles[this->mssnDatData1->type]->Draw((Motion *)this->miscFile7, this->miscFile7Frame);
@@ -771,7 +771,7 @@ void Tag::DrawPaint(UINT phase) {
 					}
 					if (painted > 0) {
 						PushMatrix();
-						SetTranslateTransformedCoord(&this->binData->position.x);
+						TranslateCoord(&this->binData->position.x);
 						IdentityRotate();
 						this->miscFiles[this->mssnDatData1->type]->Draw((Motion *)this->miscFile7, this->miscFile7Frame);
 						PopMatrix();

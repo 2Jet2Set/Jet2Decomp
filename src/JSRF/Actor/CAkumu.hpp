@@ -10,17 +10,17 @@ abstract base CMissionComponent. The offsets of the fields come from the states.
 
 #include "CPointWalker.hpp"  // CMissionComponent through CRouteWalker.hpp, CMissionObject, g_missionPlayer
 #include "../Stage/CSysTagManager.hpp"  // CEffectManager, g_lpTagManager
-#include "../Effect/CLensFlare.hpp"  // Progress
+#include "../Effect/CLensFlare.hpp"  // CModel
 #include "../Player/CPlayer.hpp"  // ColliderSphereQuery, CClothGrid, CPlayer
 #include "../Stage/CFallingStageObjects.hpp"  // ColliderResult
-#include "CPathEnemy.hpp"  // EnemyModel, AddManagerPoint, PoseTreeAtTime, operator_delete_wrapper
+#include "CSquadEnemy.hpp"  // EnemyModel, AddMapObject, PoseTreeAtTime, FreeAnimation
 #include "../Player/Motion.hpp"
-#include "../Effect/CFlickerEffect.hpp"  // EnemyFile, MakeFlickerEffect, vNormalized, MakeTrailEffect through CMotionTrail.hpp
+#include "CExpandingBlast.hpp"  // EnemyFile, MakeExpandingBlast, vNormalized, MakeHomingTrail through CHomingTrail.hpp
 #include "../Stage/CPointRegistry.hpp"  // DistanceXZ
 #include "../Event/Action.hpp"         // g_lpActMan
 #include "../../MUSASHI/MMatrix.hpp"
 
-// Makes the second copy of a motion
+// Makes an empty animation with the bones of anim
 struct Motion;
 Motion * NewAnimation(Motion * anim, UINT frames);
 
@@ -58,8 +58,8 @@ struct CAkumu : CMissionComponent {
 	UINT                hits;         // 0x44
 	int                 timer;        // 0x48
 	D3DVECTOR           pushDirection;     // 0x4C
-	Progress * *        parts;        // 0x58, the model, then parts by animation from 4
-	Progress *          face;                  // 0x5C, one of parts 4-7, chosen by the animation state
+	CModel * *        models;         // 0x58, the model, then parts by animation from 4
+	CModel *          face;                    // 0x5C, one of parts 4-7, chosen by the animation state
 	CClothGrid *   cloth1;                 // 0x60
 	CClothGrid *   cloth2;                 // 0x64
 	AnimationTable *     animation;   // 0x68
@@ -84,9 +84,9 @@ struct CAkumu : CMissionComponent {
 	float               tagFraction;          // 0x114
 	float               tagOffset;          // 0x118
 	int                 point;        // 0x11C
-	DWORD               pointHeld;    // 0x120
+	DWORD               releasePoint; // 0x120
 	int                 trailId;    // 0x124
-	eACTID              flickerId;    // 0x128
+	eACTID              blastId;      // 0x128
 	int                 handEffectA;          // 0x12C
 	int                 handEffectB;          // 0x130
 	int                 headEffect;          // 0x134
@@ -103,11 +103,11 @@ struct CAkumu : CMissionComponent {
 	// States (g_akumuStates)
 	void Start();
 	void Punch();
-	void FireFlicker();
-	void LieBackward();
+	void FireBlast();
 	void LieForward();
-	void LandBackward();
+	void LieBackward();
 	void LandForward();
+	void LandBackward();
 	void Tagged();
 	void Vanish();
 	void WaitForPlayer();
@@ -119,13 +119,13 @@ struct CAkumu : CMissionComponent {
 	void ChargeTrail();
 	void FireTrail();
 	void EndTrail();
-	void StartFlicker();
-	void ChargeFlicker();
+	void StartBlast();
+	void ChargeBlast();
 	void Rest();
-	void GetUpForward();
 	void GetUpBackward();
-	void FlyForward();
+	void GetUpForward();
 	void FlyBackward();
+	void FlyForward();
 	void FlyRight();
 	void FlyLeft();
 
@@ -146,16 +146,16 @@ struct CAkumu : CMissionComponent {
 	void PlayChargeTrail();
 	void PlayFireTrail();
 	void PlayEndTrail();
-	void PlayStartFlicker();
-	void PlayChargeFlicker();
-	void PlayFireFlicker();
+	void PlayStartBlast();
+	void PlayChargeBlast();
+	void PlayFireBlast();
 	void PlayRest();
-	void PlayGetUpForward();
 	void PlayGetUpBackward();
-	void PlayFlyForward();
-	void PlayLandForward();
+	void PlayGetUpForward();
 	void PlayFlyBackward();
 	void PlayLandBackward();
+	void PlayFlyForward();
+	void PlayLandForward();
 	void PlayFlyRight();
 	void PlayLandRight();
 	void PlayFlyLeft();

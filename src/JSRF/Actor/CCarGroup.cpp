@@ -140,7 +140,7 @@ void CCarGroup::SpawnGroupCars(int replaceCars) {
 			int slot = this->FindFreeCar();
 			if (slot != -1) {
 				int actId = g_lpActMan->GetFreeActionID(eACTID_CARGROUP_MIN, eACTID_CARGROUP_MAX);
-				this->AddCar(0, this->group.carIds[n], this->group.carSpeeds[n], 1.0f);
+				this->AddCar(0, this->group.carIds[n], this->group.carStartDistances[n], 1.0f);
 				this->cars[slot] = (eACTID)actId;
 				this->carCount++;
 			}

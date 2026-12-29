@@ -9,7 +9,7 @@ ShowMessage and its callers, and CSysPortalManager (CSysPortalManager.hpp).
 
 #include "../Event/Action.hpp"
 #include "../Mission/RacePathManager.hpp" // SegmentRecord, TrianglePlane, ioMessages, g_activeController
-#include "../Menu/CUncoveredPauseMenu.hpp" // Progress, drawTextEx, TextStringWidth
+#include "../Menu/CUncoveredPauseMenu.hpp" // CModel, drawTextNow, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 #include "../Actor/CSysPortalManager.hpp"
@@ -27,10 +27,10 @@ struct Timer {
 };
 extern Timer g_timer;
 
-// Relocation and texture handle helpers (stdcall; RelocateModels and
-// RelocateEntries are also declared in RacePathManager.hpp)
-int __stdcall CreateGLHandle(void * material);
-void __stdcall ReleaseGLHandle(UINT handle);
+// Relocation and material helpers (stdcall; RelocateModel and
+// RelocateMotion are also declared in RacePathManager.hpp)
+int __stdcall CreateMaterial(void * material);
+void __stdcall ReleaseMaterial(UINT handle);
 void  __stdcall RelocateCameraMotion(void * data);
 void * __stdcall AllocAligned16(UINT size);
 void  __stdcall FreeAligned16(void * block);
@@ -42,7 +42,7 @@ struct CMessageBox : CDrawBase {
 	UINT             flags;      // 0x98
 	int              controller; // 0x9C, -1: any controller dismisses
 	char *           message;    // 0xA0
-	Progress * sprites[3]; // 0xA4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA, 0x69, 0x6A)
+	CModel * sprites[3];   // 0xA4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA, 0x69, 0x6A)
 	Motion *   anim;       // 0xB0, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11)
 	float            frame;      // 0xB4
 	int              timeout;    // 0xB8, frames, -1: none
@@ -73,8 +73,8 @@ void ShowMessage(char * msg, int timeout, DWORD flags, int controller);
 void showInsufficientMemory(int controller);
 void showUnableToLoadGraffiti(int controller);
 void showReconnectNMessage(UINT controllerId);
-void showReconnectNAndStartMessage1(UINT controllerId);
-void showReconnectNAndStartMessage2(UINT controllerId);
+void showReconnectNAndStartMessage(UINT controllerId);
+void showReconnectNAndStartAsActiveMessage(UINT controllerId);
 void showReconnectControllerMessage();
 void showCharacterJoinMessage(int character, int controller);
 void ShowProblemWithDisc();

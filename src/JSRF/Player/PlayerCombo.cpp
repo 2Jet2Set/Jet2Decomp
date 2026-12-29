@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Player/PlayerCombo.cpp
-CPlayer methods 0x0009B4D0-0x0009C3B1: the throw of an item (ThrowBomb,
+CPlayer methods 0x0009B4D0-0x0009C3B1: the throw of an item (ThrowBombOrBall,
 PlaceMine), the combo counter, the ProfK clips the player triggers, and the
 score popups of the tricks.
 */
@@ -34,7 +34,7 @@ void CPlayer::UpdateClearOverlay() {
 // lea [eax+eax+5]; mov), not arithmetic on the comparison.
 // Address: 0x0009B4E0
 // Status: matching
-int CPlayer::ThrowBomb(int isBall, int targetId) {
+int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	if (this->throwPending != 0) {
 		return 0;
 	}
@@ -50,7 +50,7 @@ int CPlayer::ThrowBomb(int isBall, int targetId) {
 		this->projectileTarget = -1;
 		this->ballTarget = -1;
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		RotateX(this->angleX);
 		RotateZ(this->angleZ);
 		RotateY(this->angleY);
@@ -79,7 +79,7 @@ int CPlayer::ThrowBomb(int isBall, int targetId) {
 			this->ballTarget = -1;
 		}
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		RotateX(this->angleX);
 		RotateZ(this->angleZ);
 		RotateY(this->angleY);
@@ -212,12 +212,12 @@ int CPlayer::ThrowBomb(int isBall, int targetId) {
 	return 1;
 }
 
-// Starts the throw of an item (see ThrowBomb for the version that aims at
-// a target): the player throws it ahead. The direction code is 7 when
+// Starts the throw of an item (see ThrowBombOrBall for the version that aims at
+// a target): the player drops it behind. The direction code is 7 when
 // IsMirrored holds, else 0; the original compares it with 1, so the
 // result is always 0x102.
 // The store of 6 to throwTimer is written in both cases of the switch, as in
-// ThrowBomb: VC7 merges it into one store scheduled after pop ebx; written
+// ThrowBombOrBall: VC7 merges it into one store scheduled after pop ebx; written
 // once before or after the switch it lands before the pop.
 // Address: 0x0009B9B0
 // Status: matching
@@ -229,20 +229,20 @@ int CPlayer::PlaceMine() {
 	this->projectileType = 0;
 	this->projectileTarget = -1;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
 	D3DVECTOR offset;
-	D3DVECTOR ahead;
+	D3DVECTOR behind;
 	offset.x = 0.0f;
 	offset.y = 0.0f;
 	offset.z = -100.0f;
-	TransformVertex(&ahead.x, &offset.x);
+	TransformVertex(&behind.x, &offset.x);
 	PopMatrix();
 	int direction = this->IsMirrored() != 0 ? 7 : 0;
-	offset.x = ahead.x - this->position.x;
-	offset.z = ahead.z - this->position.z;
+	offset.x = behind.x - this->position.x;
+	offset.z = behind.z - this->position.z;
 	int angle = ATan(offset.x, offset.z);
 	PushIdentityMatrix();
 	RotateY(angle);
@@ -431,7 +431,7 @@ void CPlayer::ShowPopup(int animation, int nameGroup) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues(cam->windowID, 0, value, nameGroup, 0);
+			ShowWindowPopup(cam->windowID, 0, value, nameGroup, 0);
 		}
 	}
 }
@@ -459,7 +459,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -480,7 +480,7 @@ void CPlayer::ShowAnimationPopup(int animation) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues(cam->windowID, 0, value, -1, 0);
+			ShowWindowPopup(cam->windowID, 0, value, -1, 0);
 		}
 	}
 }
@@ -506,7 +506,7 @@ void CPlayer::airScore(int trickType) {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -518,13 +518,13 @@ void CPlayer::airScore(int trickType) {
 void CPlayer::ShowWallridePopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues(cam->windowID, 0, 2, 3, 0);
+		ShowWindowPopup(cam->windowID, 0, 2, 3, 0);
 	}
 }
 
 // Address: 0x0009C240
 // Status: matching
-void CPlayer::wallrideHandlplantScore() {
+void CPlayer::wallrideHandplantScore() {
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
@@ -537,7 +537,7 @@ void CPlayer::wallrideHandlplantScore() {
 	}
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
-		SetWindowValues(cam->windowID, 2, trickScore, multiplier, this->comboScore);
+		ShowWindowPopup(cam->windowID, 2, trickScore, multiplier, this->comboScore);
 	}
 	this->score += multiplier * trickScore;
 	this->comboScore += multiplier * trickScore;
@@ -546,13 +546,13 @@ void CPlayer::wallrideHandlplantScore() {
 
 // Address: 0x0009C2F0
 // Status: matching
-void CPlayer::ShowFlagPopup() {
+void CPlayer::ShowHandplantPopup() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 	if (cam != NULL) {
 		if (((int (*)[2])this->popupTable)[0x3F][0] != 0) {
-			SetWindowValues(cam->windowID, 0, 1, 3, 0);
+			ShowWindowPopup(cam->windowID, 0, 1, 3, 0);
 		} else {
-			SetWindowValues(cam->windowID, 0, 0, 3, 0);
+			ShowWindowPopup(cam->windowID, 0, 0, 3, 0);
 		}
 	}
 }
@@ -563,7 +563,7 @@ void CPlayer::EndCombo() {
 	if (this->comboCount > 0) {
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowValues(cam->windowID, 1, this->comboCount, 0, 0);
+			ShowWindowPopup(cam->windowID, 1, this->comboCount, 0, 0);
 		}
 	}
 	this->comboLevel = 0;

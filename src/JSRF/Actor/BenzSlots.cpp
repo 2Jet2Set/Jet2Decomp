@@ -19,7 +19,7 @@ void CBenz::UpdatePose() {
 	this->UpdateAnimations();
 	this->lastYaw = this->owner->angles.y;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateY(this->owner->angles.y + 0x8000);
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
@@ -43,10 +43,10 @@ void CBenz::UpdateContacts() {
 		if (g_missionGeometry->UpdateTag((UINT *)&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->state = 6;
-			this->owner->GiveBackCount(1);
-			this->pointHeld = 1;
+			this->owner->CountDefeated(1);
+			this->releasePoint = 1;
 		} else {
-			AddManagerPoint(this->owner->kind, &this->owner->position);
+			AddMapObject(this->owner->kind, &this->owner->position);
 		}
 		if (this->point != -1) {
 			D3DVECTOR place = this->owner->position;
@@ -62,12 +62,12 @@ void CBenz::UpdateContacts() {
 void CBenz::Patrol() {
 	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
-		if (this->IsOnRoute(0)) {
+		if (this->IsPlayerNearRoute(0)) {
 			this->state = 3;
 		}
 	}
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
-		this->owner->PlaySoundAt(this->handle, &this->owner->position);
+		this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 	} else {
 		this->handle = this->owner->RunCallback(0x1E, &this->owner->position);
 	}
@@ -77,7 +77,7 @@ void CBenz::Patrol() {
 // Status: matching
 void CBenz::ChasePlayer() {
 	this->WalkToPlayer();
-	if (!this->IsOnRoute(1) || !this->owner->IsPlayerInRegion()) {
+	if (!this->IsPlayerNearRoute(1) || !this->owner->IsPlayerInRegion()) {
 		this->state = 2;
 	}
 }

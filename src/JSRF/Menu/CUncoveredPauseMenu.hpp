@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CUncoveredPauseMenu.hpp
 Types of the object at 0x00079B50-0x0007BC0F: CUncoveredPauseMenu (vtable 0x001CCDE8, 0x144 bytes), a
-three-way choice drawn with sprites and the key strings, and DemoInitializer
+three-way choice drawn with sprites and the key strings, and CPlayDemo
 (vtable 0x001CCE30), which plays the attract demo or the ending from a
 file, with its camera child CDemoCamera (vtable 0x001CCE70).
 */
@@ -8,7 +8,7 @@ file, with its camera child CDemoCamera (vtable 0x001CCE70).
 #ifndef CUNCOVEREDPAUSEMENU_HPP
 #define CUNCOVEREDPAUSEMENU_HPP
 
-#include "../Mission/RacePathManager.hpp"  // RepeatTimer, Progress (CLensFlare.hpp)
+#include "../Mission/RacePathManager.hpp"  // RepeatTimer, CModel (CLensFlare.hpp)
 #include "../../MUSASHI/MMatrix.hpp"
 
 #include "../Mission/CMissionOverlay.hpp"
@@ -27,12 +27,12 @@ int  __fastcall ClampUnsigned(int x, int min, int max);
 int  __fastcall LerpColour(int from, int to, float t);
 float TextStringWidth(float scale, char * text);
 // Draws a string; cdecl, x/y in 640x480 pixels (also in CharacterGridMenu.hpp)
-void drawTextEx(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
-void showReconnectNAndStartMessage2(UINT controllerId);
+void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
+void showReconnectNAndStartAsActiveMessage(UINT controllerId);
 
 struct CUncoveredPauseMenu : CDrawBase {
 	int              mode;          // 0x98, constructor argument 4
-	Progress * sprites[4];    // 0x9C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF0..0xF3)
+	CModel * sprites[4];      // 0x9C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF0..0xF3)
 	Motion *   anims[4];      // 0xAC, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x28..0x2B)
 	UINT             alpha;         // 0xBC, of the selected string
 	UINT             alphaNext;     // 0xC0, of the next selected string
@@ -84,7 +84,7 @@ struct DemoCameraPose {
 	D3DVECTOR eye;      // 0x00
 	D3DVECTOR target;   // 0x0C
 	DWORD     fov;        // passed to slot 0x7C of the graphics object
-	int       angle; // angle for LookAt
+	int       roll;     // for LookAt
 };
 // Animation of the camera of an entry (read by SampleCameraAnim)
 struct DemoCamKeys {
@@ -114,7 +114,7 @@ struct CDemoCamera : CDrawBase {
 	D3DVECTOR eye;     // eye
 	D3DVECTOR target;     // target
 	DWORD     fov;            // passed to slot 0x7C
-	int       angle;     // angle for LookAt
+	int       roll;      // for LookAt
 
 	CDemoCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, void * entries, DWORD entryCount);
 	virtual ~CDemoCamera();
@@ -124,7 +124,7 @@ struct CDemoCamera : CDrawBase {
 
 #include "CTitleScreenHost.hpp"
 
-struct DemoInitializer : CActBase {
+struct CPlayDemo : CActBase {
 	UINT           index;   // 0x44, current entry
 	UINT           timer;   // 0x48, frames left of the entry
 	DemoFile * file;    // 0x4C
@@ -134,13 +134,13 @@ struct DemoInitializer : CActBase {
 	BOOL           faded;   // 0x5C
 
 	// ret 0x10: a fourth argument that is not used
-	DemoInitializer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused);
-	virtual ~DemoInitializer();
+	CPlayDemo(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused);
+	virtual ~CPlayDemo();
 	virtual void Exec0Default();
 };
 
 void MissionCreate(UINT chapter, UINT idDigits34, BOOL loadOnly);
-BOOL IsMissionSetUp();
+BOOL IsMissionLoaded();
 BOOL setupMssnFromBin(BOOL loadBin);
 void setMusic(int id, UINT mode);
 UINT GetMusicState();

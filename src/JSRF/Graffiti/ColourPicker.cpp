@@ -10,7 +10,7 @@ order.
 #include "../Core/CTextureSlots.hpp"
 #include "../Input/PadHost.hpp"
 
-// The quad of the glyph of the tool
+// The quad of the glyph of the brush size
 // Address: 0x00258FA8
 GraffitiVertex g_pickerGlyphQuad[4] = {0};
 
@@ -122,7 +122,7 @@ void CGraffitiMenu::CreateColourPicker() {
 
 // Address: 0x0012BDA0
 // Status: matching
-// Releases the cursor of the colour picker and frees its texture and surface.
+// Releases the quad buffer of the colour picker and frees its texture and surface.
 void CGraffitiMenu::FreeColourPicker() {
 	if (g_pickerQuads != NULL) {
 		g_pickerQuads->Release();
@@ -139,7 +139,7 @@ void CGraffitiMenu::FreeColourPicker() {
 
 // Address: 0x0012BDF0
 // Status: matching
-// Clears the cursor, the texture key and the surface of the colour picker.
+// Clears the quad buffer, the texture key and the surface of the colour picker.
 void CGraffitiMenu::ClearColourPicker() {
 	g_pickerQuads = NULL;
 	this->pickerKey = 0xFFFFFFFF;
@@ -276,7 +276,7 @@ void CGraffitiMenu::DrawColourPickerCursor() {
 // quads at other places among the vertex stores (likely a macro in the original).
 // Draws the colour picker after DrawColourPickerCursor has painted its texture: the 160 by 80 palette
 // (the texture of pickerKey) at (420, 358), the cursor box on the swatch (pickerColumn, pickerRow) at 10 pixels per
-// step, the glyph of the tool and the 20 by 20 frame of the picked colour.
+// step, the glyph of the brush size and the 20 by 20 frame of the picked colour.
 void CGraffitiMenu::DrawColourPicker() {
 	DrawColourPickerCursor();
 	if (g_pickerQuads->BeginBatch() >= 0) {
@@ -297,7 +297,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		pair[1].specular = 0;
 		pair[1].u = 160.0f;
 		pair[1].v = 80.0f;
-		g_pickerQuads->SetScale(2.0f, -0.1f);
+		g_pickerQuads->SetDepth(2.0f, -0.1f);
 		g_pickerQuads->WriteQuad(pair, 1);
 		g_pickerCursor.quad[0].x = (this->pickerColumn * 10.0f) + 420.0f;
 		g_pickerCursor.quad[0].y = (this->pickerRow * 10.0f) + 358.0f;
@@ -323,33 +323,33 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerCursor.quad[3].specular = -1;
 		g_pickerCursor.quad[3].u = 210.0f;
 		g_pickerCursor.quad[3].v = 10.0f;
-		g_pickerQuads->SetScale(2.0f, -0.1f);
+		g_pickerQuads->SetDepth(2.0f, -0.1f);
 		g_pickerQuads->WriteQuad(g_pickerCursor.quad, 0);
 		g_pickerGlyphQuad[0].x = 390.0f;
 		g_pickerGlyphQuad[0].y = 404.0f;
 		g_pickerGlyphQuad[0].colour = -1;
 		g_pickerGlyphQuad[0].specular = 0;
-		g_pickerGlyphQuad[0].u = (float)(this->tool * 24);
+		g_pickerGlyphQuad[0].u = (float)(this->brushSize * 24);
 		g_pickerGlyphQuad[0].v = 200.0f;
 		g_pickerGlyphQuad[1].x = 414.0f;
 		g_pickerGlyphQuad[1].y = 404.0f;
 		g_pickerGlyphQuad[1].colour = -1;
 		g_pickerGlyphQuad[1].specular = 0;
-		g_pickerGlyphQuad[1].u = (float)(this->tool * 24) + 24.0f;
+		g_pickerGlyphQuad[1].u = (float)(this->brushSize * 24) + 24.0f;
 		g_pickerGlyphQuad[1].v = 200.0f;
 		g_pickerGlyphQuad[2].x = 390.0f;
 		g_pickerGlyphQuad[2].y = 428.0f;
 		g_pickerGlyphQuad[2].colour = -1;
 		g_pickerGlyphQuad[2].specular = 0;
-		g_pickerGlyphQuad[2].u = (float)(this->tool * 24);
+		g_pickerGlyphQuad[2].u = (float)(this->brushSize * 24);
 		g_pickerGlyphQuad[2].v = 224.0f;
 		g_pickerGlyphQuad[3].x = 414.0f;
 		g_pickerGlyphQuad[3].y = 428.0f;
 		g_pickerGlyphQuad[3].colour = -1;
 		g_pickerGlyphQuad[3].specular = 0;
-		g_pickerGlyphQuad[3].u = (float)(this->tool * 24) + 24.0f;
+		g_pickerGlyphQuad[3].u = (float)(this->brushSize * 24) + 24.0f;
 		g_pickerGlyphQuad[3].v = 224.0f;
-		g_pickerQuads->SetScale(2.0f, -0.1f);
+		g_pickerQuads->SetDepth(2.0f, -0.1f);
 		g_pickerQuads->WriteQuad(g_pickerGlyphQuad, 0);
 		g_pickerColourQuad[0].x = 394.0f;
 		g_pickerColourQuad[0].y = 364.0f;
@@ -375,7 +375,7 @@ void CGraffitiMenu::DrawColourPicker() {
 		g_pickerColourQuad[3].specular = 0;
 		g_pickerColourQuad[3].u = 220.0f;
 		g_pickerColourQuad[3].v = 70.0f;
-		g_pickerQuads->SetScale(2.0f, -0.1f);
+		g_pickerQuads->SetDepth(2.0f, -0.1f);
 		g_pickerQuads->WriteQuad(g_pickerColourQuad, 0);
 		g_pickerQuads->EndBatch();
 	}

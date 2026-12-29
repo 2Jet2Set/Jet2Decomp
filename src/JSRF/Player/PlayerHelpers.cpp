@@ -3,7 +3,7 @@
 /* JSRF Decompilation: JSRF/Player/PlayerHelpers.cpp
 The object 0x0007E830-0x000850BC: the methods of CPlayer,
 geometry helpers used by the player code, and two small classes made by
-other objects (SprayTagTimer and CPlayerHolder).
+other objects (CSprayTagTimer and CPlayerStandIn).
 
 The object has 79 functions.
 
@@ -27,9 +27,6 @@ expand them, and the object still holds each one for its callers elsewhere.
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Scales a vector in place. The scale expression is repeated per component;
-// VC7 computes it once and consumes it in the last multiply, which a float
-// local does not reproduce (PathPointIndex).
 // Graphics settings (GST_ values are eGRAPHICSSETTINGTYPE),
 // and the interpolation in place of v from the range of the first pair of a
 // group to the range of the second. GS_LERP is three statements, each stored
@@ -53,6 +50,9 @@ enum {
 	GST_GIZA_MESH        = 71
 };
 
+// Scales a vector in place. The scale expression is repeated per component;
+// VC7 computes it once and consumes it in the last multiply, which a float
+// local does not reproduce (PathPoint).
 #define VSCALE(v, s) { (v).x = (v).x * (s); (v).y = (v).y * (s); (v).z = (v).z * (s); }
 
 typedef char CPlayerSizeCheck[sizeof(CPlayer) == 0x1178 ? 1 : -1];
@@ -126,7 +126,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	}
 	this->score = 0;
 	this->maxSkateSpeed = this->stats->move[0].maxSkateSpeed;
-	this->CreateObjectSets();
+	this->CreateCurves();
 
 	new CPlayerEffects(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	if (getMissionFlags5Inverted() & 2) {
@@ -158,8 +158,8 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->challengeRegionMember = g_ChallengeRegionManager.AddMember(this->controllerIndex);
 	this->commonSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 9, 0);
 	this->playerSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 10, 0);
-	this->ownLockOnPoint = g_pointRegistry.AddMember(0, FALSE, this->m_ActID, this->team);
-	new PointDrawAction(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this->ownLockOnPoint);
+	this->ownLockOnPoint = g_pointRegistry.AddPoint(0, FALSE, this->m_ActID, this->team);
+	new CPointSprite(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this->ownLockOnPoint);
 
 	this->sphereQuery.collider = this->colliderSphere1 = g_collisionManager.createColliderSphere(this->colliderSphereTemplate);
 	this->colliderCylinderTemplate = &g_PlayerColliderCylinderTemplate;
@@ -174,12 +174,12 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	memset(&this->talkTrigger, 0, sizeof(this->talkTrigger));
 	this->tagOverlayShown = 0;
 	this->markOverlayShown = 0;
-	this->moveLoopKind = 0;
-	this->moveLoopSound = -1;
+	this->grindLoopKind = 0;
+	this->grindLoopSound = -1;
 	this->boostLoopSound = -1;
 	this->tiredLoopSound = -1;
-	this->loopSound = -1;
-	this->animationLoopSound = -1;
+	this->fallVoice = -1;
+	this->slideLoopSound = -1;
 	this->ResetAtStart(slot->member, slot->willPlayVictoryDance);
 	if (this->cameraActID >= 0) {
 		new PlayerCamera(this, this->cameraActID, eACTFLAG_CAMERA, slot);
@@ -332,18 +332,18 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 CPlayer::~CPlayer() {
 	this->StopLoopSounds();
 	this->FreePoses();
-	g_PortalManager.UnlinkMember(this->portalMember);
-	g_TeleporterManager.UnlinkMember(this->teleporterMember);
+	g_PortalManager.RemoveMember(this->portalMember);
+	g_TeleporterManager.RemoveMember(this->teleporterMember);
 	g_PlaneRegionManager.RemoveMember(this->planeRegionMember);
 	g_BoxRegionManager.RemoveMember(this->boxRegionMember);
 	g_ExitNameRegionManager.RemoveMember(this->exitNameRegionMember);
 	g_RacePathManager.RemoveMember(this->racePathMember);
 	g_CameraRegionManager.RemoveCameraMember(this->cameraRegionMember);
-	g_DeathWarpManager.UnlinkMember(this->deathWarpMember);
+	g_DeathWarpManager.RemoveMember(this->deathWarpMember);
 	g_ChallengeRegionManager.RemoveMember(this->challengeRegionMember);
 	g_routeSectionManager.RemoveMember(this->routeSectionMember);
 	g_pointRegistry.RemovePoint(this->ownLockOnPoint);
-	this->ReleaseObjectSets();
+	this->ReleaseCurves();
 	if (this->colliderSphere1 != NULL) {
 		g_collisionManager.freeCollider(this->colliderSphere1);
 	}
@@ -439,8 +439,8 @@ void CPlayer::Exec0Default() {
 				vAdd((D3DVECTOR *)cam->lastCameraTarget, &this->portalMember->destination);
 				vAdd(&cam->pos, &this->portalMember->destination);
 				vAdd(&cam->target, &this->portalMember->destination);
-				vAdd(&cam->trackingCameraPos, &this->portalMember->destination);
-				vAdd(&cam->fpCameraPos, &this->portalMember->destination);
+				vAdd(&cam->finalEye, &this->portalMember->destination);
+				vAdd(&cam->finalTarget, &this->portalMember->destination);
 				cam->m_ActFlag = (eACTFLAG)(cam->m_ActFlag | 0x100000);
 				cam->m_vPortalOffset[0] = this->portalMember->destination.x;
 				cam->m_vPortalOffset[1] = this->portalMember->destination.y;
@@ -592,16 +592,16 @@ void CPlayer::Exec1Default() {
 	this->UpdatePose();
 	this->Blink();
 	if (this->animationFlags & 0x1800) {
-		if (this->animationLoopSound < 0) {
-			this->animationLoopSound = this->StartAnimationLoop();
-		} else if (IsSoundPlaying(this->animationLoopSound)) {
-			SetSoundPosition3D(this->animationLoopSound, &this->position);
+		if (this->slideLoopSound < 0) {
+			this->slideLoopSound = this->StartSlideLoop();
+		} else if (IsSoundPlaying(this->slideLoopSound)) {
+			SetSoundPosition3D(this->slideLoopSound, &this->position);
 		} else {
-			this->animationLoopSound = this->StartAnimationLoop();
+			this->slideLoopSound = this->StartSlideLoop();
 		}
-	} else if (this->animationLoopSound >= 0) {
-		StopSound(this->animationLoopSound);
-		this->animationLoopSound = -1;
+	} else if (this->slideLoopSound >= 0) {
+		StopSound(this->slideLoopSound);
+		this->slideLoopSound = -1;
 	}
 
 	if (this->talkPrompt != 0) {
@@ -635,7 +635,7 @@ void CPlayer::Exec1Default() {
 			zero.y = 0.0f;
 			zero.z = 0.0f;
 			PushMatrix();
-			((Progress *)this->models[this->modelIndex])->LoadMeshMatrix(g_holdBoneIndices[i]);
+			((CModel *)this->models[this->modelIndex])->LoadMeshMatrix(g_holdBoneIndices[i]);
 			TransformVertex((float *)&this->holdPositions[i], (float *)&zero);
 			PopMatrix();
 		}
@@ -646,14 +646,14 @@ void CPlayer::Exec1Default() {
 			this->exitNameShown = 1;
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
-				SetWindowEffectState(cam->windowID, this->exitNameRegionMember->name, &this->exitNameRegionMember->namePosition, TRUE);
+				SetWindowExitName(cam->windowID, this->exitNameRegionMember->name, &this->exitNameRegionMember->namePosition, TRUE);
 			}
 		}
 	} else if (this->exitNameShown != 0) {
 		this->exitNameShown = 0;
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			SetWindowEffectState(cam->windowID, 0, NULL, FALSE);
+			SetWindowExitName(cam->windowID, 0, NULL, FALSE);
 		}
 	}
 
@@ -717,7 +717,7 @@ void CPlayer::Exec1Default() {
 	if (this->tagQuery.atGraffitiStop != 0 && this->controllerIndex == 0) {
 		if (this->tagMenuShown == 0) {
 			this->tagMenuShown = 1;
-			SetMenuFlag(1, TRUE);
+			SetPauseMenuFlag(1, TRUE);
 			cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 			if (cam != NULL) {
 				SetWindowParts(cam->windowID, 0x1000, TRUE);
@@ -729,7 +729,7 @@ void CPlayer::Exec1Default() {
 		}
 	} else if (this->tagMenuShown != 0) {
 		this->tagMenuShown = 0;
-		SetMenuFlag(1, FALSE);
+		SetPauseMenuFlag(1, FALSE);
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
 			SetWindowParts(cam->windowID, 0x1000, FALSE);
@@ -766,7 +766,7 @@ void CPlayer::Exec1Default() {
 			CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 			if (mission != NULL) {
 				new CTalkEvent(this, eACTID_TALKEVENT, (eACTFLAG)0x10, talk->event, -1,
-					(float *)((TalkCharacter *)mission->layout->talkCharacters.offset.p)[talk->index].matrix, NULL);
+					(float *)((TalkCharacter *)mission->bin->talkCharacters.offset.p)[talk->index].matrix, NULL);
 				TalkCharLive * live = (TalkCharLive *)g_lpActMan->GetAction(mission->talkCharactersAllocated[talk->index]);
 				if (live != NULL) {
 					live->SetTalking(&this->position, TRUE);
@@ -781,10 +781,10 @@ void CPlayer::Exec1Default() {
 
 	if (this->invulnerableTimer > 0) {
 		if (--this->invulnerableTimer == 0 && this->CountHolders() != 0) {
-			this->copHoldTimer = this->params->copHoldTime;
+			this->holdDamageTimer = this->params->holdDamageTime;
 		}
-	} else if (this->CountHolders() != 0 && this->copHoldTimer > 0 && --this->copHoldTimer == 0) {
-		this->DealDamage(this->stats->damageCopHold, 1, 1, 1);
+	} else if (this->CountHolders() != 0 && this->holdDamageTimer > 0 && --this->holdDamageTimer == 0) {
+		this->DealDamage(this->stats->damageHold, 1, 1, 1);
 	}
 
 	if (this->heldItem == ITEM_BALL) {
@@ -831,10 +831,10 @@ void CPlayer::Exec1Default() {
 		cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
 			if (this->GetButtons() & 0x20000) {
-				FadeWindowPictures(cam->windowID, TRUE);
+				SetWindowItemRoulette(cam->windowID, TRUE);
 				this->vsItemPicture = 0;
 			}
-			if (IsWindowPictureFadeDone(cam->windowID) || this->vsItemPicture == 0) {
+			if (IsWindowItemRouletteDone(cam->windowID) || this->vsItemPicture == 0) {
 				this->vsItemPicture = 0;
 			}
 		}
@@ -944,7 +944,7 @@ void CPlayer::Exec1Default() {
 // Address: 0x00081860
 // Status: matching
 // Draws the player for draw phase 5 (the model with its parts, the owned
-// models, the ball and the shadow-like model of shadowModel), 13
+// models, the ball and the giza model), 13
 // (the three effects at bones of the model) and 15 and 16. The effect scale
 // in phase 5 interpolates three graphics settings by the camera distance, the
 // depth and the camera angle, each in place. pts holds the screen position,
@@ -995,15 +995,15 @@ void CPlayer::DrawPlayer(unsigned phase) {
 	LoadMatrix(t);
 	TransformVertex((float *)&pts[1], (float *)&pts[0]);
 	PopMatrix();
-	if (!g_stageRegions.IsRegionMarked(g_stageRegions.FindRegion(&pts[1], this->region))) {
+	if (!g_stageRegions.IsVisible(g_stageRegions.FindRegion(&pts[1], this->region))) {
 		return;
 	}
 	if (this->movementState == MOVESTATE_TALK && g_lpActMan->GetGlobal((eGLOBAL)0x197)) {
 		return;
 	}
 	PushMatrix();
-	SetTranslateTransformedCoord((float *)&this->position);
-	SetTranslateTransformedCoord((float *)&this->drawOffset);
+	TranslateCoord((float *)&this->position);
+	TranslateCoord((float *)&this->drawOffset);
 	RotateX(this->drawAngleX);
 	RotateZ(this->drawAngleZ);
 	RotateY(this->drawAngleY + 0x8000);
@@ -1034,78 +1034,78 @@ void CPlayer::DrawPlayer(unsigned phase) {
 		case 5: {
 			D3DVECTOR d[2];
 			PushMatrix();
-			SetTranslateTransformedCoord((float *)&this->position);
-			SetTranslateTransformedCoord((float *)&this->drawOffset);
+			TranslateCoord((float *)&this->position);
+			TranslateCoord((float *)&this->drawOffset);
 			RotateX(this->drawAngleX);
 			RotateZ(this->drawAngleZ);
 			RotateY(this->drawAngleY + 0x8000);
 			if (this->modelVisible) {
 				this->model(this->modelIndex)->alphaOverride = fade;
-				this->SetModelColour((ModelNode *)this->model(this->modelIndex)->wholeMesh, this->modelColour);
+				this->SetModelColour(this->model(this->modelIndex)->wholeMesh, this->modelColour);
 				this->model(this->modelIndex)->shaderValues[0] = this->backTagFade;
 				this->model(this->modelIndex)->shaderValues[1] = this->modelShaderValue1;
 				this->model(this->modelIndex)->shaderValues[2] = this->backTagOwner;
 				this->model(this->modelIndex)->shaderValues[3] = this->modelShaderValue3;
-				this->model(this->modelIndex)->stage1AlphaOffset = this->regionValue;
+				this->model(this->modelIndex)->stage1VOffset = this->lightValue;
 				this->model(this->modelIndex)->Draw(this->pose, 0.0f);
 				this->model(this->modelIndex)->alphaOverride = 1.0f;
-				this->SetModelColour((ModelNode *)this->model(this->modelIndex)->wholeMesh, (DWORD)-1);
+				this->SetModelColour(this->model(this->modelIndex)->wholeMesh, (DWORD)-1);
 				if (this->replacementModels[0] != NULL) {
 					this->replacementModels[0]->alphaOverride = fade;
-					this->replacementModels[0]->stage1AlphaOffset = this->regionValue;
-					this->SetModelColour((ModelNode *)this->replacementModels[0]->wholeMesh, this->modelColour);
+					this->replacementModels[0]->stage1VOffset = this->lightValue;
+					this->SetModelColour(this->replacementModels[0]->wholeMesh, this->modelColour);
 					this->replacementModels[0]->DrawAt(this->model(0));
 					this->replacementModels[0]->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->replacementModels[0]->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->replacementModels[0]->wholeMesh, (DWORD)-1);
 				} else {
 					this->model(this->partModels[0])->alphaOverride = fade;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[0])->wholeMesh, this->modelColour);
+					this->SetModelColour(this->model(this->partModels[0])->wholeMesh, this->modelColour);
 					this->model(this->partModels[0])->shaderValues[0] = 0.0f;
 					this->model(this->partModels[0])->shaderValues[1] = 0.0f;
 					this->model(this->partModels[0])->shaderValues[2] = 1.75f;
 					this->model(this->partModels[0])->shaderValues[3] = 1.75f;
-					this->model(this->partModels[0])->stage1AlphaOffset = this->regionValue;
+					this->model(this->partModels[0])->stage1VOffset = this->lightValue;
 					this->model(this->partModels[0])->DrawAt(this->model(0));
 					this->model(this->partModels[0])->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[0])->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->model(this->partModels[0])->wholeMesh, (DWORD)-1);
 				}
 				if (this->replacementModels[1] != NULL) {
 					this->replacementModels[1]->alphaOverride = fade;
-					this->replacementModels[1]->stage1AlphaOffset = this->regionValue;
-					this->SetModelColour((ModelNode *)this->replacementModels[1]->wholeMesh, this->modelColour);
+					this->replacementModels[1]->stage1VOffset = this->lightValue;
+					this->SetModelColour(this->replacementModels[1]->wholeMesh, this->modelColour);
 					this->replacementModels[1]->DrawAt(this->model(0));
 					this->replacementModels[1]->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->replacementModels[1]->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->replacementModels[1]->wholeMesh, (DWORD)-1);
 				} else {
 					this->model(this->partModels[1])->alphaOverride = fade;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[1])->wholeMesh, this->modelColour);
+					this->SetModelColour(this->model(this->partModels[1])->wholeMesh, this->modelColour);
 					this->model(this->partModels[1])->shaderValues[0] = 0.0f;
 					this->model(this->partModels[1])->shaderValues[1] = 0.0f;
 					this->model(this->partModels[1])->shaderValues[2] = 1.75f;
 					this->model(this->partModels[1])->shaderValues[3] = 1.75f;
-					this->model(this->partModels[1])->stage1AlphaOffset = this->regionValue;
+					this->model(this->partModels[1])->stage1VOffset = this->lightValue;
 					this->model(this->partModels[1])->DrawAt(this->model(0));
 					this->model(this->partModels[1])->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[1])->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->model(this->partModels[1])->wholeMesh, (DWORD)-1);
 				}
 				if (this->replacementModels[2] != NULL) {
 					this->replacementModels[2]->alphaOverride = fade;
-					this->replacementModels[2]->stage1AlphaOffset = this->regionValue;
-					this->SetModelColour((ModelNode *)this->replacementModels[2]->wholeMesh, this->modelColour);
+					this->replacementModels[2]->stage1VOffset = this->lightValue;
+					this->SetModelColour(this->replacementModels[2]->wholeMesh, this->modelColour);
 					this->replacementModels[2]->DrawAt(this->model(0));
 					this->replacementModels[2]->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->replacementModels[2]->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->replacementModels[2]->wholeMesh, (DWORD)-1);
 				} else {
 					this->model(this->partModels[2])->alphaOverride = fade;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[2])->wholeMesh, this->modelColour);
+					this->SetModelColour(this->model(this->partModels[2])->wholeMesh, this->modelColour);
 					this->model(this->partModels[2])->shaderValues[0] = 0.0f;
 					this->model(this->partModels[2])->shaderValues[1] = 0.0f;
 					this->model(this->partModels[2])->shaderValues[2] = 1.75f;
 					this->model(this->partModels[2])->shaderValues[3] = 1.75f;
-					this->model(this->partModels[2])->stage1AlphaOffset = this->regionValue;
+					this->model(this->partModels[2])->stage1VOffset = this->lightValue;
 					this->model(this->partModels[2])->DrawAt(this->model(0));
 					this->model(this->partModels[2])->alphaOverride = 1.0f;
-					this->SetModelColour((ModelNode *)this->model(this->partModels[2])->wholeMesh, (DWORD)-1);
+					this->SetModelColour(this->model(this->partModels[2])->wholeMesh, (DWORD)-1);
 				}
 				PopMatrix();
 			} else {
@@ -1121,7 +1121,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 					if (this->partObjects[i] != NULL && this->parts[i].shown) {
 						PlayerModel * m = (PlayerModel *)this->partObjects[i]->model;
 						m->alphaOverride = fade;
-						this->SetModelColour((ModelNode *)m->wholeMesh, this->modelColour);
+						this->SetModelColour((ModelMesh *)m->wholeMesh, this->modelColour);
 						if (this->parts[i].lit) {
 							m->shaderValues[0] = this->backTagFade;
 							m->shaderValues[1] = this->modelShaderValue1;
@@ -1133,10 +1133,10 @@ void CPlayer::DrawPlayer(unsigned phase) {
 							m->shaderValues[2] = 1.75f;
 							m->shaderValues[3] = 1.75f;
 						}
-						m->stage1AlphaOffset = this->regionValue;
+						m->stage1VOffset = this->lightValue;
 						this->partObjects[i]->DrawModel();
 						m->alphaOverride = 1.0f;
-						this->SetModelColour((ModelNode *)this->partObjects[i]->model->wholeMesh, (DWORD)-1);
+						this->SetModelColour(this->partObjects[i]->model->wholeMesh, (DWORD)-1);
 					}
 				}
 				if (g_alphaBlendEnabled != blend) {
@@ -1147,8 +1147,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			if (this->throwPending == 0 && this->heldItem == ITEM_BALL) {
 				PushMatrix();
 				this->model(0)->LoadMeshMatrix(this->attachPoints[19].mesh);
-				SetTranslateTransformedCoord((float *)&this->attachPoints[19].position);
-				((Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0xF))->Draw(NULL, 0.0f);
+				TranslateCoord((float *)&this->attachPoints[19].position);
+				((CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xF))->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
 			BOOL blend = g_alphaBlendEnabled;
@@ -1189,14 +1189,14 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			}
 			scale = scale * this->streakIntensity * v.z * dist;
 			if (this->modelVisible && scale > 0.0f && (getMissionFlags5Inverted() & 0x200)) {
-				TransformNormal((float *)&this->shadowModel->shadowDirection, (float *)&this->moveVector);
-				this->shadowModel->shaderValues[2] = scale;
-				this->shadowModel->alphaOverride = fade;
-				this->shadowModel->stage1AlphaOffset = this->regionValue;
-				this->SetModelColour((ModelNode *)this->shadowModel->wholeMesh, this->modelColour);
-				this->shadowModel->DrawAt(this->model(0));
-				this->shadowModel->alphaOverride = 1.0f;
-				this->SetModelColour((ModelNode *)this->shadowModel->wholeMesh, (DWORD)-1);
+				TransformNormal((float *)&this->gizaModel->gizaDirection, (float *)&this->moveVector);
+				this->gizaModel->shaderValues[2] = scale;
+				this->gizaModel->alphaOverride = fade;
+				this->gizaModel->stage1VOffset = this->lightValue;
+				this->SetModelColour(this->gizaModel->wholeMesh, this->modelColour);
+				this->gizaModel->DrawAt(this->model(0));
+				this->gizaModel->alphaOverride = 1.0f;
+				this->SetModelColour(this->gizaModel->wholeMesh, (DWORD)-1);
 			}
 			if (g_alphaBlendEnabled != blend) {
 				g_alphaBlendEnabled = blend;
@@ -1256,8 +1256,8 @@ void CPlayer::DrawPlayer(unsigned phase) {
 			break;
 		case 15:
 		case 16:
-			if (this->modelVisible && this->overlayModel != NULL) {
-				this->overlayModel->DrawAt(this->model(0));
+			if (this->modelVisible && this->shadowModel != NULL) {
+				this->shadowModel->DrawAt(this->model(0));
 			}
 			break;
 		}
@@ -1296,7 +1296,7 @@ void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * poi
 	D3DVECTOR v;
 	D3DVECTOR d;
 	D3DVECTOR q;
-	this->LoadStateValues();
+	this->LoadGrindPathStep();
 	PushIdentityMatrix();
 	BOOL flipped = this->FaceAlong(dir, &this->railPoint, FALSE, TRUE);
 	TransposeMatrix();
@@ -1377,8 +1377,8 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 	float pos;
 	int prev;
 	if (backwards) {
-		this->PathPointIndex(&a, points, index - 1, count);
-		this->PathPointIndex(&b, points, index, count);
+		this->PathPoint(&a, points, index - 1, count);
+		this->PathPoint(&b, points, index, count);
 		length = vDist(&a, &b);
 		pos = (1.0f - t) * length + distance;
 		prev = index - 1;
@@ -1387,15 +1387,15 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 				pos -= length;
 				index--;
 				prev--;
-				this->PathPointIndex(&a, points, prev, count);
-				this->PathPointIndex(&b, points, index, count);
+				this->PathPoint(&a, points, prev, count);
+				this->PathPoint(&b, points, index, count);
 				length = vDist(&a, &b);
 			} else if (pos < 0.0f) {
 				index++;
 				prev++;
 				if (index < count) {
-					this->PathPointIndex(&a, points, prev, count);
-					this->PathPointIndex(&b, points, index, count);
+					this->PathPoint(&a, points, prev, count);
+					this->PathPoint(&b, points, index, count);
 					length = vDist(&a, &b);
 					pos += length;
 				} else {
@@ -1407,15 +1407,15 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 			} else {
 				t = 1.0f;
 			}
-			this->PathPointIndex(&a, points, prev, count);
-			this->PathPointIndex(&b, points, index, count);
+			this->PathPoint(&a, points, prev, count);
+			this->PathPoint(&b, points, index, count);
 			out->x = (b.x - a.x) * t + a.x;
 			out->y = (b.y - a.y) * t + a.y;
 			out->z = (b.z - a.z) * t + a.z;
 		} while (pos > length || pos < 0.0f);
 	} else {
-		this->PathPointIndex(&a, points, index - 1, count);
-		this->PathPointIndex(&b, points, index, count);
+		this->PathPoint(&a, points, index - 1, count);
+		this->PathPoint(&b, points, index, count);
 		length = vDist(&a, &b);
 		pos = length * t + distance;
 		prev = index - 1;
@@ -1424,15 +1424,15 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 				pos -= length;
 				index++;
 				prev++;
-				this->PathPointIndex(&a, points, prev, count);
-				this->PathPointIndex(&b, points, index, count);
+				this->PathPoint(&a, points, prev, count);
+				this->PathPoint(&b, points, index, count);
 				length = vDist(&a, &b);
 			} else if (pos < 0.0f) {
 				index--;
 				prev--;
 				if (index > 0) {
-					this->PathPointIndex(&a, points, prev, count);
-					this->PathPointIndex(&b, points, index, count);
+					this->PathPoint(&a, points, prev, count);
+					this->PathPoint(&b, points, index, count);
 					length = vDist(&a, &b);
 					pos += length;
 				} else {
@@ -1444,8 +1444,8 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 			} else {
 				t = 0.0f;
 			}
-			this->PathPointIndex(&a, points, prev, count);
-			this->PathPointIndex(&b, points, index, count);
+			this->PathPoint(&a, points, prev, count);
+			this->PathPoint(&b, points, index, count);
 			out->x = (b.x - a.x) * t + a.x;
 			out->y = (b.y - a.y) * t + a.y;
 			out->z = (b.z - a.z) * t + a.z;
@@ -1469,15 +1469,15 @@ void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * poi
 	int i;
 	if (backwards) {
 		i = index;
-		this->PathPointIndex(&a, points, i, count);
+		this->PathPoint(&a, points, i, count);
 		while (!(vDist(&a, from) > distance)) {
 			i++;
-			this->PathPointIndex(&a, points, i, count);
+			this->PathPoint(&a, points, i, count);
 		}
 		if (i == index) {
 			do {
 				i--;
-				this->PathPointIndex(&b, points, i, count);
+				this->PathPoint(&b, points, i, count);
 			} while (vDist(&b, &a) < 0.1f);
 			vDiff(&dir, &a, &b);
 			vNormalized(&dir, &dir);
@@ -1486,7 +1486,7 @@ void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * poi
 		} else {
 			do {
 				i--;
-				this->PathPointIndex(&b, points, i, count);
+				this->PathPoint(&b, points, i, count);
 			} while (vDist(&b, &a) < 0.1f);
 			vDiff(&dir, &a, &b);
 			vNormalized(&dir, &dir);
@@ -1499,15 +1499,15 @@ void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * poi
 		}
 	} else {
 		i = --index;
-		this->PathPointIndex(&a, points, i, count);
+		this->PathPoint(&a, points, i, count);
 		while (!(vDist(&a, from) > distance)) {
 			i--;
-			this->PathPointIndex(&a, points, i, count);
+			this->PathPoint(&a, points, i, count);
 		}
 		if (i == index) {
 			do {
 				i++;
-				this->PathPointIndex(&b, points, i, count);
+				this->PathPoint(&b, points, i, count);
 			} while (vDist(&b, &a) < 0.1f);
 			vDiff(&dir, &a, &b);
 			vNormalized(&dir, &dir);
@@ -1516,7 +1516,7 @@ void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * poi
 		} else {
 			do {
 				i++;
-				this->PathPointIndex(&b, points, i, count);
+				this->PathPoint(&b, points, i, count);
 			} while (vDist(&b, &a) < 0.1f);
 			vDiff(&dir, &a, &b);
 			vNormalized(&dir, &dir);
@@ -1744,7 +1744,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->sliding = 0;
 	this->skateLean = 0;
 	this->stickReleased = 0;
-	this->introStarted = 0;
+	this->victoryAnimationStarted = 0;
 	this->speedForwards = member->startSpeed;
 	this->verticalSpeed = 0.0f;
 	this->startFlags = member->startFlags;
@@ -1776,7 +1776,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->verticalGrind = 0;
 	this->grindYaw = 0;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	RotateX(this->angleX);
 	RotateZ(this->angleZ);
 	RotateY(this->angleY);
@@ -1801,7 +1801,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->comboCount = 0;
 	this->bumped = 0;
 	this->bumpAnimation = 0;
-	this->copHoldTimer = 0;
+	this->holdDamageTimer = 0;
 	this->blendWeight = 1.0f;
 	this->blendPhase = 0;
 	this->blendFromFrame = 0;
@@ -1915,7 +1915,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->grindStopFrames = 0;
 	this->skipRailSearch = 0;
 	this->unused_0xB08 = 0;
-	this->steerFactor = 0.0f;
+	this->slopeFactor = 0.0f;
 	this->grindComboStep = 1;
 	this->grindComboSide = 0;
 	this->verticalGrindUp = 0;
@@ -1941,7 +1941,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->lastWallPlane = 0;
 	memset(&this->wallPlane, 0, sizeof(this->wallPlane));
 	this->surfaceAttribute = 0;
-	this->contactRatio = 0;
+	this->slopeRatio = 0;
 	this->handplantHeld = 0;
 	this->leavingHandplant = 0;
 	this->handplantPhase = 0;
@@ -2019,8 +2019,8 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->racePlaneNormal.x = 0.0f;
 	this->racePlaneNormal.y = 0.0f;
 	this->racePlaneNormal.z = 0.0f;
-	this->introRequested = 0;
-	this->introStarted = 0;
+	this->victoryAnimationRequested = 0;
+	this->victoryAnimationStarted = 0;
 	this->talking = 0;
 	this->talkCharacter = 0;
 	this->talkPrompt = 0;
@@ -2052,7 +2052,7 @@ void CPlayer::PlaceAt(D3DVECTOR * position, int * angles, float speed, float sti
 	this->verticalSpeed = 0.0f;
 	this->stickLean = stickLean;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord(&position->x);
+	TranslateCoord(&position->x);
 	RotateX(angles[0]);
 	RotateY(angles[1]);
 	RotateZ(angles[2]);
@@ -2091,24 +2091,23 @@ void CPlayer::Exec1Event() {
 // Sets the colour of every material of a model tree: the low 24 bits from
 // colour, the top byte kept from each material. this is passed on but not
 // used.
-void CPlayer::SetModelColour(ModelNode * node, DWORD colour) {
-	for (; node != NULL; node = node->next) {
-		ModelMaterial * material = node->materials;
-		for (UINT i = 0; i < node->materialCount; i++, material++) {
+void CPlayer::SetModelColour(ModelMesh * mesh, DWORD colour) {
+	for (; mesh != NULL; mesh = mesh->sibling) {
+		ModelMeshPart * part = mesh->parts;
+		for (UINT i = 0; i < mesh->partCount; i++, part++) {
 			DWORD current;
-			g_pMGameGLInterface->GetMaterialPart(material->texture, 1, &current);
+			g_pMGameGLInterface->GetMaterialPart(part->texture, 1, &current);
 			colour = ((current ^ colour) & 0xFFFFFF) ^ current;
-			g_pMGameGLInterface->SetMaterialPart(material->texture, 1, colour);
+			g_pMGameGLInterface->SetMaterialPart(part->texture, 1, colour);
 		}
-		this->SetModelColour(node->child, colour);
+		this->SetModelColour(mesh->child, colour);
 	}
 }
 
 // Address: 0x0007EB10
 // Status: matching
-// Hands the player's up direction and position to the mission manager child
-// 0xE8.
-void CPlayer::CreateUpEffect() {
+// Makes the landing effect at the player, along its up direction.
+void CPlayer::CreateLandingEffect() {
 	float up[3];
 	D3DVECTOR dir;
 	up[0] = 0.0f;
@@ -2212,7 +2211,7 @@ int CPlayer::DownHeading(int * angles) {
 // Point index of a path of count points; before the start and past the end
 // the path is extended by 100 per step along its first or last segment of at
 // least 0.1.
-void CPlayer::PathPointIndex(D3DVECTOR * out, GrindPathNode * points, int index, int count) {
+void CPlayer::PathPoint(D3DVECTOR * out, GrindPathNode * points, int index, int count) {
 	D3DVECTOR d;
 	if (index < 0) {
 		GrindPathNode * next = points + 1;
@@ -2242,7 +2241,7 @@ void CPlayer::PathPointIndex(D3DVECTOR * out, GrindPathNode * points, int index,
 
 // Address: 0x0007EF10
 // Status: matching
-void CPlayer::PathNormalIndex(D3DVECTOR * out, GrindPathNode * points, int index, int count) {
+void CPlayer::PathNormal(D3DVECTOR * out, GrindPathNode * points, int index, int count) {
 	if (index < 0) {
 		*out = points[0].normal;
 	} else if (index >= count) {
@@ -2704,7 +2703,7 @@ inline int CPlayer::CountHolders() {
 
 // Address: 0x0007FCF0
 // Status: matching
-void CPlayer::restoreStats(BOOL defaultStats) {
+void CPlayer::UseDefaultStats(BOOL defaultStats) {
 	if (defaultStats) {
 		this->stats = &g_defaultStats;
 		return;
@@ -2773,7 +2772,7 @@ void CPlayer::resetActionCounters() {
 // Sets the cans, the stamina in percent of the maximum and the held item
 // (0 clears it); a negative value leaves a quantity unchanged. Full stamina
 // also clears the saved stamina of all 32 players.
-void CPlayer::setQuantities(int cans, int staminaPercent, int item) {
+void CPlayer::SetCansStaminaItem(int cans, int staminaPercent, int item) {
 	if (cans >= 0) {
 		this->cans = cans;
 		if (cans > this->cansMax) {
@@ -2840,7 +2839,7 @@ int CPlayer::HasAnimationFinished() {
 
 // Address: 0x00080020
 // Status: matching
-SprayTagTimer::SprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values)
+CSprayTagTimer::CSprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->tagId = tag;
 	this->framesLeft = 60;
@@ -2850,16 +2849,16 @@ SprayTagTimer::SprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 
 // Address: 0x00083FF0
 // Status: matching
-// SprayTagTimer::`scalar deleting destructor', generated with the vtable.
+// CSprayTagTimer::`scalar deleting destructor', generated with the vtable.
 
 // Address: 0x00080070
 // Status: matching
-SprayTagTimer::~SprayTagTimer() {
+CSprayTagTimer::~CSprayTagTimer() {
 }
 
 // Address: 0x00080080
 // Status: matching
-void SprayTagTimer::Exec0Default() {
+void CSprayTagTimer::Exec0Default() {
 	if (--this->framesLeft == 0) {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->tagId);
 		if (tag != NULL) {
@@ -2873,14 +2872,14 @@ void SprayTagTimer::Exec0Default() {
 
 // Address: 0x00084010
 // Status: matching
-CPlayerHolder::CPlayerHolder(UINT charId, D3DVECTOR * position, int * angles, int unused) {
+CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, int unused) {
 	this->stateID = eACTID_NOTINDEXED;
 	this->record = (TalkCharRecord *)operator new(sizeof(TalkCharRecord));
 	this->record->state = 0xD;
 	this->record->startFlags = 0;
 	this->record->speedAtStart = 0;
 	PushIdentityMatrix();
-	SetTranslateTransformedCoord((float *)position);
+	TranslateCoord((float *)position);
 	RotateX(angles[0]);
 	RotateY(angles[1]);
 	RotateZ(angles[2]);
@@ -2907,7 +2906,7 @@ CPlayerHolder::CPlayerHolder(UINT charId, D3DVECTOR * position, int * angles, in
 
 // The scalar deleting destructor below expands this one. It is the first function compiled that stores the class's vtable,
 // which is why the vtable lies ahead of the constants of CPlayer::Exec1Default.
-CPlayerHolder::~CPlayerHolder() {
+CPlayerStandIn::~CPlayerStandIn() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		state->SetDelete(state);
@@ -2918,11 +2917,11 @@ CPlayerHolder::~CPlayerHolder() {
 
 // Address: 0x00084160
 // Status: matching
-// CPlayerHolder::`scalar deleting destructor'.
+// CPlayerStandIn::`scalar deleting destructor'.
 
 // Address: 0x000841C0
 // Status: matching
-void CPlayerHolder::PlacePlayerAt(D3DVECTOR * position, int * angles, float speed, float stickLean) {
+void CPlayerStandIn::PlacePlayerAt(D3DVECTOR * position, int * angles, float speed, float stickLean) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2934,7 +2933,7 @@ void CPlayerHolder::PlacePlayerAt(D3DVECTOR * position, int * angles, float spee
 
 // Address: 0x000800D0
 // Status: matching
-void CPlayerHolder::PlayAnimation(int animation) {
+void CPlayerStandIn::PlayAnimation(int animation) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2947,7 +2946,7 @@ void CPlayerHolder::PlayAnimation(int animation) {
 
 // Address: 0x00080110
 // Status: matching
-void CPlayerHolder::SetPose(Motion * pose, float blendSeconds, float frame) {
+void CPlayerStandIn::SetPose(Motion * pose, float blendSeconds, float frame) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2959,7 +2958,7 @@ void CPlayerHolder::SetPose(Motion * pose, float blendSeconds, float frame) {
 
 // Address: 0x00080150
 // Status: matching
-void CPlayerHolder::SetPartModels(int model0, int model1, int model2) {
+void CPlayerStandIn::SetPartModels(int model0, int model1, int model2) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2973,7 +2972,7 @@ void CPlayerHolder::SetPartModels(int model0, int model1, int model2) {
 
 // Address: 0x000801A0
 // Status: matching
-void CPlayerHolder::SetReplacementModels(PlayerModel * model0, PlayerModel * model1, PlayerModel * model2) {
+void CPlayerStandIn::SetReplacementModels(PlayerModel * model0, PlayerModel * model1, PlayerModel * model2) {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -2987,7 +2986,7 @@ void CPlayerHolder::SetReplacementModels(PlayerModel * model0, PlayerModel * mod
 
 // Address: 0x000801F0
 // Status: matching
-int CPlayerHolder::IsAnimationDone() {
+int CPlayerStandIn::IsAnimationDone() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->stateID);
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -3051,7 +3050,7 @@ MovementStateFunc g_movementStateFuncs1[27] = {
 	&CPlayer::Nop0Arg,
 	&CPlayer::Nop0Arg,
 	&CPlayer::Nop0Arg,
-	&CPlayer::SetStateAnimation,
+	&CPlayer::UpdateTalkFrame,
 	&CPlayer::UpdateTalkWaitFrame,
 	&CPlayer::UpdateTalkTurnFrame,
 	&CPlayer::Nop0Arg
@@ -3069,18 +3068,18 @@ MovementStateFunc g_movementStateFuncs2[28] = {
 	&CPlayer::UpdateHandplant,
 	&CPlayer::UpdateClearOverlay,
 	&CPlayer::UpdateLightHit,
-	&CPlayer::UpdateAirborne,
+	&CPlayer::UpdateHeavyHit,
 	&CPlayer::UpdateDrown,
-	&CPlayer::WaitForNextState,
+	&CPlayer::SkateWhenAnimationDone,
 	&CPlayer::UpdatePitRespawn,
-	&CPlayer::WaitForNextState,
+	&CPlayer::SkateWhenAnimationDone,
 	&CPlayer::UpdatePit,
-	&CPlayer::WaitForNextState,
+	&CPlayer::SkateWhenAnimationDone,
 	&CPlayer::UpdateDrop,
 	&CPlayer::SteerCrawl,
 	&CPlayer::UpdateRise,
 	&CPlayer::Nop0Arg,
-	&CPlayer::NextStateIfVictoryDance,
+	&CPlayer::SkateIfVictoryDance,
 	&CPlayer::Nop0Arg,
 	&CPlayer::UpdateClearOverlay,
 	&CPlayer::UpdateTalkWaitState,

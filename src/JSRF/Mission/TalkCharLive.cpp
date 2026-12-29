@@ -71,7 +71,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			this->actIds[i] = (eACTID)-1;
 		}
 	}
-	this->marker = g_pointRegistry.AddMember(2, TRUE, -1, -1);
+	this->marker = g_pointRegistry.AddPoint(2, TRUE, -1, -1);
 	PushIdentityMatrix();
 	LoadMatrix((float *)talkChar->matrix);
 	TranslateY(15.0f);

@@ -187,8 +187,8 @@ HRESULT __stdcall CWindowedStream::GetWindow(StreamDesc * desc) {
 
 // Address: 0x00177120
 // Status: matching
-// Slot 9: asks the wrapped stream for its length (slot 7) and for the value of its slot 9; when
-// the window end is still the length it was made with, the end follows the new value.
+// Slot 9: sets the length of the wrapped stream; a window that ended at the old length ends at
+// the new one.
 HRESULT __stdcall CWindowedStream::SetLength(ULONGLONG * length) {
 	HRESULT hr;
 	if (this->inner != NULL) {

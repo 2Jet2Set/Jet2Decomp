@@ -40,16 +40,16 @@ HRESULT __stdcall CControllerItem::SetDescription(const ControllerItemDescriptio
 // Address: 0x00165F20
 // Status: matching
 // Sets the dead zone and limit (flag 2) and the auto repeat times (flag 1).
-HRESULT __stdcall CControllerItem::SetRepeat(const ControllerItemRepeat * repeat) {
+HRESULT __stdcall CControllerItem::SetParameters(const ControllerItemParameters * parameters) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
-		if (repeat != NULL && repeat->dwSize == sizeof(*repeat)) {
-			if (repeat->dwFlags & 2) {
-				this->description.deadZone = repeat->deadZone;
-				this->description.limit = repeat->limit;
+		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
+			if (parameters->dwFlags & 2) {
+				this->description.deadZone = parameters->deadZone;
+				this->description.limit = parameters->limit;
 			}
-			if (repeat->dwFlags & 1) {
-				this->description.repeatDelay = repeat->repeatDelay;
-				this->description.repeatInterval = repeat->repeatInterval;
+			if (parameters->dwFlags & 1) {
+				this->description.repeatDelay = parameters->repeatDelay;
+				this->description.repeatInterval = parameters->repeatInterval;
 			}
 			return S_OK;
 		}
@@ -60,18 +60,18 @@ HRESULT __stdcall CControllerItem::SetRepeat(const ControllerItemRepeat * repeat
 
 // Address: 0x00165F70
 // Status: matching
-// Gets what SetRepeat sets.
-HRESULT __stdcall CControllerItem::GetRepeat(ControllerItemRepeat * repeat) {
+// Gets what SetParameters sets.
+HRESULT __stdcall CControllerItem::GetParameters(ControllerItemParameters * parameters) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
-		if (repeat != NULL && repeat->dwSize == sizeof(*repeat)) {
-			DWORD flags = repeat->dwFlags;
+		if (parameters != NULL && parameters->dwSize == sizeof(*parameters)) {
+			DWORD flags = parameters->dwFlags;
 			if (flags & 2) {
-				repeat->deadZone = this->description.deadZone;
-				repeat->limit = this->description.limit;
+				parameters->deadZone = this->description.deadZone;
+				parameters->limit = this->description.limit;
 			}
 			if (flags & 1) {
-				repeat->repeatDelay = this->description.repeatDelay;
-				repeat->repeatInterval = this->description.repeatInterval;
+				parameters->repeatDelay = this->description.repeatDelay;
+				parameters->repeatInterval = this->description.repeatInterval;
 			}
 			return S_OK;
 		}
@@ -88,7 +88,7 @@ HRESULT __stdcall CControllerItem::GetState(ControllerItemState * state) {
 			state->value = this->value;
 			state->held = this->held;
 			state->signal = this->signal;
-			state->repeat = this->repeat;
+			state->doublePress = this->doublePress;
 			state->userData = this->description.userData;
 			state->userValue = this->description.userValue;
 			return S_OK;
@@ -118,8 +118,8 @@ HRESULT __stdcall CControllerItem::GetDescription(ControllerItemDescription * de
 // which objects answered with a nonzero value (the first one also gives the raw value and range
 // of the item). Without one (the call that ends the update) it scales the raw value of the first
 // object to -10000..10000 between the dead zone and the limit, counts the frames held and
-// restarts the repeat count (as the tracker of CInputTracker.cpp does), and gives the signal: 1
-// on the press and on every repeat, -1 on the release, else 0.
+// the frames since the press, negated by a second press within the time (as the tracker of
+// CInputTracker.cpp does), and gives the signal: 1 on the press and on every repeat, -1 on the release, else 0.
 HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
 		if (device != NULL) {
@@ -184,21 +184,21 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 			this->held = 0;
 		}
 		held = this->held;
-		int repeat = this->repeat;
+		int doublePress = this->doublePress;
 		if (held == 1) {
-			if (repeat != 0) {
-				this->repeat = -repeat;
+			if (doublePress != 0) {
+				this->doublePress = -doublePress;
 			} else {
-				this->repeat = 1;
+				this->doublePress = 1;
 			}
-		} else if (repeat > 0) {
-			repeat++;
-			this->repeat = repeat;
-			if (repeat > this->threshold) {
-				this->repeat = 0;
+		} else if (doublePress > 0) {
+			doublePress++;
+			this->doublePress = doublePress;
+			if (doublePress > this->doublePressTime) {
+				this->doublePress = 0;
 			}
 		} else {
-			this->repeat = 0;
+			this->doublePress = 0;
 		}
 		held = this->held;
 		if (held != 0) {
@@ -243,13 +243,13 @@ HRESULT __stdcall CControllerItem::UpdateState(CInputDevice * device) {
 
 // Address: 0x00166240
 // Status: matching
-// The repeat threshold (0 gives the default, 0x14 frames).
-HRESULT __stdcall CControllerItem::SetRepeatThreshold(DWORD threshold) {
+// The frames within which a second press is a double press (0 gives the default, 0x14).
+HRESULT __stdcall CControllerItem::SetDoublePressTime(DWORD doublePressTime) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
-		if (threshold == 0) {
-			threshold = 0x14;
+		if (doublePressTime == 0) {
+			doublePressTime = 0x14;
 		}
-		this->threshold = threshold;
+		this->doublePressTime = doublePressTime;
 		return S_OK;
 	}
 	return CO_E_NOTINITIALIZED;
@@ -257,10 +257,10 @@ HRESULT __stdcall CControllerItem::SetRepeatThreshold(DWORD threshold) {
 
 // Address: 0x00166270
 // Status: matching
-HRESULT __stdcall CControllerItem::GetRepeatThreshold(DWORD * threshold) {
+HRESULT __stdcall CControllerItem::GetDoublePressTime(DWORD * doublePressTime) {
 	if (this->description.dwSize == sizeof(ControllerItemDescription)) {
-		if (threshold != NULL) {
-			*threshold = this->threshold;
+		if (doublePressTime != NULL) {
+			*doublePressTime = this->doublePressTime;
 			return S_OK;
 		}
 		return E_INVALIDARG;
@@ -289,7 +289,7 @@ HRESULT __stdcall CControllerItem::QueryInterface(const IID * riid, void * * ppv
 // Address: 0x00166330
 // Status: matching
 CControllerItem::CControllerItem(IUnknown * owner)
- : owner(owner), refCnt(1), value(0), held(0), repeat(0), threshold(0x14), signal(0), raw(0), rawLimit(0), reported(0) {
+ : owner(owner), refCnt(1), value(0), held(0), doublePress(0), doublePressTime(0x14), signal(0), raw(0), rawLimit(0), reported(0) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

@@ -10,7 +10,7 @@ files declare the class separately until they are merged.
 #ifndef TRACKCARGROUP_HPP
 #define TRACKCARGROUP_HPP
 
-#include "../Stage/CFallingStageObjects.hpp" // ColliderResult, ObjectCollisionEntry, Progress
+#include "../Stage/CFallingStageObjects.hpp" // ColliderResult, ObjectCollisionEntry, CModel
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -49,7 +49,7 @@ struct CarGroupRecord {
 	int   unused_0x10;
 	int   unused_0x14;
 	int   carIds[10];     // 0x18, id (file number * 0x400 + index) of each car to make, -1 for none
-	float carSpeeds[10];  // 0x40, handed to the cars as their starting distance
+	float carStartDistances[10]; // 0x40, handed to the cars as their starting distance
 };
 
 // The parent action of CTrackCar (vtable 0x001CD8C8, its constructor is
@@ -123,7 +123,7 @@ struct CarSpec {
 // The action with vtable 0x001CD6E8
 struct CTrackCar : CActBase {
 	int                       regionHandle;      // handle from CStageRegions::FindRegion
-	int                       regionValue;
+	int                       unused_0x48;
 	int                       effectHandle;
 	D3DVECTOR                 previous;      // 0x50, position of the last frame
 	int                       prevAngles[3]; // 0x5C
@@ -148,8 +148,8 @@ struct CTrackCar : CActBase {
 	ColliderBoxQuery          boxQuery;      // 0x154
 	ColliderBox           box;           // 0x178
 	CarSpec          spec;          // 0x190
-	Progress *                model;         // 0x1A8, FileGet kind 2; 0 while inactive
-	Progress *                tiltedModel;           // FileGet kind 3, only when spec.flags has bit 29
+	CModel *                model;           // 0x1A8, FileGet kind 2; 0 while inactive
+	CModel *                tiltedModel;             // FileGet kind 3, only when spec.flags has bit 29
 	UINT                      flags;         // 0x1B0
 	int                       segmentIndex;
 	int                       lane;     // index into CCarGroup::tracks
@@ -178,19 +178,19 @@ struct CTrackCar : CActBase {
 	virtual void DrawListFreezeCam(unsigned phase);      // inline, folded into 0x000B3DE0
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
-	void TurnBack(CCarGroup * owner);
+	void Brake(CCarGroup * owner);
 	void Accelerate(CCarGroup * owner);
-	void MoveAlongTrack(CCarGroup * owner);
+	void ChangeLane(CCarGroup * owner);
 	void ResetCar();
-	void TurnByDistanceMoved();
+	void RollWheels();
 	int  LaneSide();
 	UINT ContactSide(ColliderResult ** results);
 };
 
 
-// Draws a Progress model's frame depth for the cull test
-int TestModelVisible(struct Progress * model, float * out);
+// Draws a CModel model's frame depth for the cull test
+int TestModelVisible(struct CModel * model, float * out);
 
-ProgressMesh * FindNthMesh(ProgressMesh * meshes, int index);
+ModelMesh * FindNthMesh(ModelMesh * meshes, int index);
 
 #endif

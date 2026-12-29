@@ -111,7 +111,7 @@ CMGameGL::CMGameGL() throw() {
 	this->perfFreq = (float)freqInt.u.LowPart;
 	this->backBufferFormat = 0xFFFFFFFF;
 	this->depthStencilFormat = 0xFFFFFFFF;
-	this->textureArrayIndex = -1;
+	this->renderTargetIndex = -1;
 	this->backBuffer = 0;
 	this->depthStencil = 0;
 	this->window = 0;
@@ -220,8 +220,8 @@ HRESULT __stdcall CMGameGL::clear(DWORD flags) {
 
 // Address: 0x0014D080
 // Status: matching
-// The slots 0xB0 and 0xB4 (stubs).
-HRESULT __stdcall CMGameGL::return0() {
+// Slot 0xB0; the end is slot 0xB4. Neither has anything to do on the Xbox.
+HRESULT __stdcall CMGameGL::BeginScene() {
 	return 0;
 }
 
@@ -245,9 +245,9 @@ void __stdcall CMGameGL::swapFinish() {
 
 // Address: 0x0014D0F0
 // Status: matching
-HRESULT __stdcall CMGameGL::getTextureArrayIndex(int * out) {
+HRESULT __stdcall CMGameGL::GetRenderTargetIndex(int * out) {
 	if (out != 0) {
-		*out = this->textureArrayIndex;
+		*out = this->renderTargetIndex;
 		return 0;
 	}
 	return 0x80070057;
@@ -373,7 +373,7 @@ HRESULT __stdcall CMGameGL::setRenderTargetFromArray(int index) {
 	HRESULT res = 0;
 	if (index == -1) {
 		D3DDevice_SetRenderTarget(this->backBuffer, this->depthStencil);
-		this->textureArrayIndex = -1;
+		this->renderTargetIndex = -1;
 		SetRect(&this->viewportCorners, 0, 0, this->viewportWidth, this->viewportHeight);
 	} else if ((UINT)index < g_textureCount) {
 		D3DSurface * surface = 0;
@@ -386,7 +386,7 @@ HRESULT __stdcall CMGameGL::setRenderTargetFromArray(int index) {
 		}
 		D3DDevice_SetRenderTarget(surface, zStencil);
 		D3DResource_Release((D3DResource *)surface);
-		this->textureArrayIndex = index;
+		this->renderTargetIndex = index;
 		SetRect(&this->viewportCorners, 0, 0, desc.Width, desc.Height);
 	} else {
 		res = 0x80070057;
@@ -686,7 +686,6 @@ DWORD g_currentShader = 0;
 
 // Address: 0x0014D9B0
 // Status: matching
-// Unreferenced.
 DWORD CMGameGL::ResetSelectedShader(MGLCLASS * params) {
 	g_selectedShader = 0;
 	return 0;
@@ -1422,8 +1421,8 @@ HRESULT CMGameGL::ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * mem
 		if (flags & 0x20000) {
 			UINT i = 0;
 			do {
-				if (*surfaceFormat == g_swizzleFormatPairs[i][0]) {
-					*surfaceFormat = g_swizzleFormatPairs[i][1];
+				if (*surfaceFormat == g_linearFormatPairs[i][0]) {
+					*surfaceFormat = g_linearFormatPairs[i][1];
 					break;
 				}
 				i++;
@@ -1432,8 +1431,8 @@ HRESULT CMGameGL::ChooseTextureFormats(DWORD slot, TextureDesc * desc, int * mem
 		if (!(desc->flags & 0x10000)) {
 			UINT i = 0;
 			do {
-				if (*memoryFormat == g_swizzleFormatPairs[i][0]) {
-					*memoryFormat = g_swizzleFormatPairs[i][1];
+				if (*memoryFormat == g_linearFormatPairs[i][0]) {
+					*memoryFormat = g_linearFormatPairs[i][1];
 					break;
 				}
 				i++;
@@ -1620,9 +1619,9 @@ HRESULT __stdcall SwizzleTexelsVolume(SwizzleCursor * state, BYTE * dst, BYTE * 
 // float array at 0x0022E668 needs this offset).
 float g_minusOne = -1.0f;
 // Address: 0x0022E60C
-// Pairs of texture formats: the format of the memory (or the surface level) and the swizzled
-// format the device takes for it.
-int g_swizzleFormatPairs[7][2] = {
+// Pairs of texture formats: the swizzled format and the linear one of the same
+// layout.
+int g_linearFormatPairs[7][2] = {
 	{ 3, 0x1C }, { 5, 0x11 }, { 2, 0x10 }, { 4, 0x1D }, { 7, 0x1E }, { 6, 0x12 }, { 0, 0x13 }
 };
 // Address: 0x0022E644
@@ -2082,8 +2081,8 @@ HRESULT __stdcall CMGameGL::SetLight(D3DVECTOR * direction, D3DCOLOR colour) {
 	g_sceneLighting.halfVector.y = g_sceneLighting.light.Direction.y;
 	g_sceneLighting.halfVector.z = g_sceneLighting.light.Direction.z + 1.0f;
 	vNormalized((D3DVECTOR *)&g_sceneLighting.halfVector, (D3DVECTOR *)&g_sceneLighting.halfVector);
-	unpack3Scaled((D3DVECTOR *)&g_sceneLighting.light.Diffuse, colour);
-	unpack3((D3DVECTOR *)&g_sceneLighting.light.Specular, colour);
+	UnpackColourRGBScaled((D3DVECTOR *)&g_sceneLighting.light.Diffuse, colour);
+	UnpackColourRGB((D3DVECTOR *)&g_sceneLighting.light.Specular, colour);
 	g_sceneLighting.diffuse.r = g_sceneLighting.light.Diffuse.r;
 	g_sceneLighting.diffuse.g = g_sceneLighting.light.Diffuse.g;
 	g_sceneLighting.diffuse.b = g_sceneLighting.light.Diffuse.b;
@@ -2111,8 +2110,8 @@ HRESULT __stdcall CMGameGL::setLightDirection(D3DVECTOR * direction) {
 // Address: 0x0014FBB0
 // Status: matching
 HRESULT __stdcall CMGameGL::setLightColour(D3DCOLOR colour) {
-	unpack3Scaled((D3DVECTOR *)&g_sceneLighting.light.Diffuse, colour);
-	unpack3((D3DVECTOR *)&g_sceneLighting.light.Specular, colour);
+	UnpackColourRGBScaled((D3DVECTOR *)&g_sceneLighting.light.Diffuse, colour);
+	UnpackColourRGB((D3DVECTOR *)&g_sceneLighting.light.Specular, colour);
 	g_sceneLighting.diffuse.r = g_sceneLighting.light.Diffuse.r;
 	g_sceneLighting.diffuse.g = g_sceneLighting.light.Diffuse.g;
 	g_sceneLighting.diffuse.b = g_sceneLighting.light.Diffuse.b;
@@ -2186,7 +2185,7 @@ HRESULT __stdcall CMGameGL::EnableLight(BOOL enable) {
 void __stdcall CMGameGL::setAmbient(D3DCOLOR colour) {
 	D3D__DirtyFlags |= D3DDIRTYFLAG_LIGHTS;
 	D3D__RenderState[D3DRS_AMBIENT] = colour;
-	unpack3((D3DVECTOR *)&g_sceneLighting.ambient, colour);
+	UnpackColourRGB((D3DVECTOR *)&g_sceneLighting.ambient, colour);
 }
 
 // Address: 0x0014FDE0
@@ -2519,7 +2518,7 @@ HRESULT __stdcall CMGameGL::IgnoreSetting(DWORD unused) {
 }
 
 // Folded into the stub 0x0014D080.
-HRESULT __stdcall CMGameGL::ReturnZeroAlt() {
+HRESULT __stdcall CMGameGL::EndScene() {
 	return 0;
 }
 
@@ -2853,10 +2852,10 @@ UINT __stdcall CMGameGL::StoreMaterial(UINT index, float * data, UINT flags) {
 			material = *(D3DMATERIAL8 *)data;
 		} else {
 			PackedMaterial * packed = (PackedMaterial *)data;
-			unpack4((D3DVECTOR4 *)&material.Diffuse, packed->diffuse);
-			unpack3((D3DVECTOR *)&material.Ambient, packed->ambient);
-			unpack3((D3DVECTOR *)&material.Specular, packed->specular);
-			unpack3((D3DVECTOR *)&material.Emissive, packed->emissive);
+			UnpackColour((D3DVECTOR4 *)&material.Diffuse, packed->diffuse);
+			UnpackColourRGB((D3DVECTOR *)&material.Ambient, packed->ambient);
+			UnpackColourRGB((D3DVECTOR *)&material.Specular, packed->specular);
+			UnpackColourRGB((D3DVECTOR *)&material.Emissive, packed->emissive);
 			material.Power = packed->power;
 		}
 		if (flags & 3) {
@@ -2928,26 +2927,26 @@ HRESULT __stdcall CMGameGL::SetMaterialPart(int index, UINT what, UINT data) {
 	MaterialSlot * slot = &g_materialSlots[index];
 	switch (what) {
 	case 1:
-		unpack4((D3DVECTOR4 *)&slot->material.Diffuse, data);
+		UnpackColour((D3DVECTOR4 *)&slot->material.Diffuse, data);
 		return 0;
 	case 2:
-		unpack3((D3DVECTOR *)&slot->material.Specular, data);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Specular, data);
 		return 0;
 	case 4:
-		unpack3((D3DVECTOR *)&slot->material.Ambient, data);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Ambient, data);
 		return 0;
 	case 8:
-		unpack3((D3DVECTOR *)&slot->material.Emissive, data);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Emissive, data);
 		return 0;
 	case 0x10:
 		slot->material.Power = *(float *)&data;
 		return 0;
 	case 0x20: {
 		PackedMaterial * packed = (PackedMaterial *)data;
-		unpack4((D3DVECTOR4 *)&slot->material.Diffuse, packed->diffuse);
-		unpack3((D3DVECTOR *)&slot->material.Ambient, packed->ambient);
-		unpack3((D3DVECTOR *)&slot->material.Specular, packed->specular);
-		unpack3((D3DVECTOR *)&slot->material.Emissive, packed->emissive);
+		UnpackColour((D3DVECTOR4 *)&slot->material.Diffuse, packed->diffuse);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Ambient, packed->ambient);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Specular, packed->specular);
+		UnpackColourRGB((D3DVECTOR *)&slot->material.Emissive, packed->emissive);
 		slot->material.Power = packed->power;
 		return 0;
 	}
@@ -2967,25 +2966,25 @@ HRESULT __stdcall CMGameGL::GetMaterialPart(int index, UINT what, DWORD * out) {
 	D3DMATERIAL8 * m = &g_materialSlots[index].material;
 	switch (what) {
 	case 4:
-		*out = this->sub.scalePack((D3DVECTOR *)&m->Ambient);
+		*out = this->sub.PackColourRGB((D3DVECTOR *)&m->Ambient);
 		return 0;
 	case 2:
-		*out = this->sub.scalePack((D3DVECTOR *)&m->Specular);
+		*out = this->sub.PackColourRGB((D3DVECTOR *)&m->Specular);
 		return 0;
 	case 1:
 		*out = this->sub.PackColour((D3DVECTOR4 *)&m->Diffuse);
 		return 0;
 	case 8:
-		*out = this->sub.scalePack((D3DVECTOR *)&m->Emissive);
+		*out = this->sub.PackColourRGB((D3DVECTOR *)&m->Emissive);
 		return 0;
 	case 0x100:
 		memcpy(out, m, sizeof(D3DMATERIAL8));
 		return 0;
 	case 0x20:
 		out[0] = this->sub.PackColour((D3DVECTOR4 *)&m->Diffuse);
-		out[1] = this->sub.scalePack((D3DVECTOR *)&m->Specular);
-		out[2] = this->sub.scalePack((D3DVECTOR *)&m->Ambient);
-		out[3] = this->sub.scalePack((D3DVECTOR *)&m->Emissive);
+		out[1] = this->sub.PackColourRGB((D3DVECTOR *)&m->Specular);
+		out[2] = this->sub.PackColourRGB((D3DVECTOR *)&m->Ambient);
+		out[3] = this->sub.PackColourRGB((D3DVECTOR *)&m->Emissive);
 		out[4] = *(DWORD *)&m->Power;
 		return 0;
 	case 0x10:
@@ -3112,7 +3111,7 @@ HRESULT __stdcall CMGameGL::EnablePointSprites(float pointSize) {
 // Address: 0x001510D0
 // Status: matching
 // Quality: stand-in (the SDK's state setters are expanded by hand into the dirty flags and state arrays)
-HRESULT __stdcall CMGameGL::ResetStage3() {
+HRESULT __stdcall CMGameGL::DisablePointSprites() {
 	D3DDevice_SetTexture(3, 0);
 	D3D__TextureState[3][D3DTSS_COLOROP] = D3DTOP_DISABLE;
 	D3D__TextureState[3][D3DTSS_ALPHAOP] = D3DTOP_DISABLE;
@@ -3132,18 +3131,18 @@ HRESULT __stdcall CMGameGL::setStencilEnable(BOOL value) {
 
 // Address: 0x00151130
 // Status: matching
-HRESULT __stdcall CMGameGL::resetDiffuseVertexData() {
-	g_diffuseVertexData.x = 0.0f;
-	g_diffuseVertexData.y = 0.0f;
-	g_diffuseVertexData.z = 0.0f;
-	g_diffuseVertexData.w = 0.5f;
+HRESULT __stdcall CMGameGL::ResetShadowColour() {
+	g_shadowColour.x = 0.0f;
+	g_shadowColour.y = 0.0f;
+	g_shadowColour.z = 0.0f;
+	g_shadowColour.w = 0.5f;
 	return 0;
 }
 
 // Address: 0x00151160
 // Status: matching
-HRESULT __stdcall CMGameGL::setDiffuseVertexData(DWORD packed) {
-	unpack4(&g_diffuseVertexData, packed);
+HRESULT __stdcall CMGameGL::SetShadowColour(DWORD packed) {
+	UnpackColour(&g_shadowColour, packed);
 	return 0;
 }
 
@@ -3178,9 +3177,9 @@ HRESULT __stdcall CMGameGL::setStencilSettings(DWORD pass, DWORD func, DWORD ref
 // Address: 0x00151200
 // Status: matching
 // Quality: stand-in (the SDK's state setters are expanded by hand into the dirty flags and state arrays)
-// The preset for ordinary alpha blended drawing: culls according to g_reverseCull and
-// restores the blend, stencil and depth test state.
-HRESULT __stdcall CMGameGL::SetAlphaBlendState() {
+// The first pass of the shadow volumes: draws nothing visible and counts the stencil up; g_reverseCull
+// takes the other faces with the depth test reversed.
+HRESULT __stdcall CMGameGL::SetStencilIncrementState() {
 	if (g_reverseCull == 1) {
 		D3DDevice_SetRenderState_Simple(D3DSIMPLERENDERSTATEENCODE[D3DRS_ZFUNC], D3DCMP_GREATEREQUAL);
 		D3D__RenderState[D3DRS_ZFUNC] = D3DCMP_GREATEREQUAL;
@@ -3221,7 +3220,7 @@ HRESULT __stdcall CMGameGL::SetStencilDecrementState() {
 // Status: matching
 // Quality: stand-in (the SDK's state setters are expanded by hand into the dirty flags and state arrays, and the corners are assigned out of order only to place the locals' stack slots)
 // Draws a screen quad (the whole viewport, or the rectangle given) as a triangle strip in the
-// diffuse colour of g_diffuseVertexData with texture coordinates 0..1.
+// diffuse colour of g_shadowColour with texture coordinates 0..1.
 HRESULT __stdcall CMGameGL::DrawScreenQuad(RECT * rect) {
 	float x1, x2, y2, y1;
 	D3DDevice_SetRenderState_Simple(D3DSIMPLERENDERSTATEENCODE[D3DRS_SRCBLEND], D3DBLEND_SRCALPHA);
@@ -3239,7 +3238,7 @@ HRESULT __stdcall CMGameGL::DrawScreenQuad(RECT * rect) {
 	D3DDevice_SetRenderState_CullMode(0x901);
 	D3DDevice_SetVertexShader(0x1C4);
 	D3DDevice_Begin(D3DPT_TRIANGLESTRIP);
-	D3DDevice_SetVertexData4f(3, g_diffuseVertexData.x, g_diffuseVertexData.y, g_diffuseVertexData.z, g_diffuseVertexData.w);
+	D3DDevice_SetVertexData4f(3, g_shadowColour.x, g_shadowColour.y, g_shadowColour.z, g_shadowColour.w);
 	D3DDevice_SetVertexData4f(4, 0.0f, 0.0f, 0.0f, 0.0f);
 	if (rect != 0) {
 		x1 = (float)rect->left;
@@ -3292,7 +3291,7 @@ HRESULT __stdcall CMGameGL::SetStencilReplaceState() {
 // Status: matching
 // Quality: stand-in (the SDK's state setters are expanded by hand into the dirty flags and state arrays)
 // Blend preset with a stencil function: mode 1 is D3DCMP_LESSEQUAL, 2 is D3DCMP_GREATER.
-HRESULT __stdcall CMGameGL::SetTranslucentDepth(int mode) {
+HRESULT __stdcall CMGameGL::SetStencilTestState(int mode) {
 	DWORD func;
 	switch (mode) {
 	case 2:
@@ -3320,7 +3319,7 @@ HRESULT __stdcall CMGameGL::SetTranslucentDepth(int mode) {
 // Address: 0x00151670
 // Status: matching
 // Quality: stand-in (the SDK's state setters are expanded by hand into the dirty flags and state arrays)
-HRESULT __stdcall CMGameGL::SetTranslucent() {
+HRESULT __stdcall CMGameGL::DisableStencil() {
 	D3DDevice_SetRenderState_Simple(D3DSIMPLERENDERSTATEENCODE[D3DRS_SRCBLEND], D3DBLEND_SRCALPHA);
 	D3D__RenderState[D3DRS_SRCBLEND] = D3DBLEND_SRCALPHA;
 	D3DDevice_SetRenderState_Simple(D3DSIMPLERENDERSTATEENCODE[D3DRS_DESTBLEND], D3DBLEND_INVSRCALPHA);
@@ -3394,7 +3393,7 @@ HRESULT CMGameGLFont::BuildFont(FontGlyph * dest, int index, BYTE * data) {
 // Status: matching
 void __stdcall CMGameGLFont::SetScaleAndColour(int fixedScale, DWORD colour) {
 	this->scale = (float)fixedScale * 0.0625f;
-	unpack4(&this->rgba, colour);
+	UnpackColour(&this->rgba, colour);
 }
 
 // Address: 0x00151840
@@ -3858,7 +3857,7 @@ inline CBackBuffer::~CBackBuffer() {}
 // the second success block is allocated like the first and VC7 cross-jumps the two (the
 // original lays the success block after the first comparison.
 // Answers the three interfaces of the surface object.
-HRESULT __stdcall CSurface::GetInterface(IID * riid, void * * ppvObject) {
+HRESULT __stdcall CSurface::QueryInterface(IID * riid, void * * ppvObject) {
 	if (SameIID(riid, &g_iidImageSurface)) {
 		*ppvObject = this;
 		this->AddRef();
@@ -4121,7 +4120,7 @@ HRESULT CTextureSurface::ViewTexture(UINT index) {
 		}
 		D3DTexture * texture = g_textures[this->textureIndex];
 		void * copy = NULL;
-		if (g_gameGL->IsFormatListed(desc.Format) || (copy = AllocZeroedMemory(desc.Width * desc.Height * this->bpp))) {
+		if (g_gameGL->IsLinearFormat(desc.Format) || (copy = AllocZeroedMemory(desc.Width * desc.Height * this->bpp))) {
 			this->surface = (D3DSurface *)copy;
 			this->texture = texture;
 			this->width = desc.Width;
@@ -4259,7 +4258,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	if (type == 1) {
 		CSurfaceBase * surface = new CImageSurface;
 		if (surface != NULL) {
-			hr = surface->GetInterface((IID *)&g_iidImageSurface, (void * *)&surface);
+			hr = surface->QueryInterface((IID *)&g_iidImageSurface, (void * *)&surface);
 			if (hr >= 0) {
 				hr = ((CImageSurface *)surface)->CreateImageSurface(width, height, format);
 				if (hr >= 0) {
@@ -4276,7 +4275,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	} else if (type == 2) {
 		CSurfaceBase * surface = new CTextureSurface;
 		if (surface != NULL) {
-			hr = surface->GetInterface((IID *)&g_iidTextureSurface, (void * *)&surface);
+			hr = surface->QueryInterface((IID *)&g_iidTextureSurface, (void * *)&surface);
 			if (hr >= 0) {
 				hr = ((CTextureSurface *)surface)->ViewTexture(format);
 				if (hr >= 0) {
@@ -4293,7 +4292,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	} else if (type == 3) {
 		CBackBuffer * back = new CBackBuffer;
 		if (back != NULL) {
-			hr = back->GetInterface((IID *)&g_iidBackBuffer, (void * *)&back);
+			hr = back->QueryInterface((IID *)&g_iidBackBuffer, (void * *)&back);
 			if (hr >= 0) {
 				hr = back->ViewBackBuffer();
 				if (hr >= 0) {
@@ -4340,7 +4339,7 @@ extern D3DCOLOR g_clearColour;
 
 extern D3DMATERIAL8 * g_material;
 
-extern D3DVECTOR4 g_diffuseVertexData;
+extern D3DVECTOR4 g_shadowColour;
 
 extern BOOL g_reverseCull;
 

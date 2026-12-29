@@ -14,18 +14,18 @@ from 0xE8, derived from CPointWalker.
 // counterpart of PlayBenzSound
 int __cdecl PlayPatcarSound(int id, D3DVECTOR * position);
 
-void PoseTreeAdded(struct ProgressMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
+void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
 
 struct CPatcar : CPointWalker {
 	BYTE                    pad_0x78[0x30];
 	float                   cornerFalls[4];    // 0xA8
 	BYTE                    pad_0xB8[0x10];
-	int                     turn;       // 0xC8
+	int                     lastYaw;    // 0xC8
 	BYTE                    pad_0xCC[4];
-	D3DVECTOR4              position4;      // 0xD0, the model's place in view space
-	int                     fade;           // 0xE0
+	D3DVECTOR4              viewSphere;     // 0xD0, the model's place in view space
+	int                     visibility;     // 0xE0
 	float                   lastSpeed;       // 0xE4, the speed of the owner in the last frame
-	Progress * *            models;         // 0xE8
+	CModel * *            models;           // 0xE8
 	Motion * *               animations;     // 0xEC
 	Motion *                  pose;           // 0xF0
 	float                   frame;          // 0xF4
@@ -63,7 +63,7 @@ struct CPatcar : CPointWalker {
 	void QueueCollision();
 	void SettleCorners();
 	void WalkToPlayer();                                        // 0x000E90A0
-	BOOL IsOnRoute(BOOL updateIndex);                           // folded into 0x000D7540
+	BOOL IsPlayerNearRoute(BOOL updateIndex);                   // folded into 0x000D7540
 	void ChasePlayer();
 	void BlendAnimations();
 };

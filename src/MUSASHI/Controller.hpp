@@ -36,7 +36,7 @@ struct ControllerRecord {
 	int   value;       // the value of largest magnitude
 	DWORD held;
 	DWORD signal;
-	DWORD repeat;
+	DWORD doublePress;
 	void * userData;
 	DWORD userValue;
 	// Layout: stand-in (placement new of the record's own: the vector's helpers that construct records then wait for
@@ -49,13 +49,13 @@ extern const IID IID_CController;     // the IID of CController
 
 // ---- the controller object ----
 
-// A request handed to FillRequest: the size (0x1C), what to fetch (bits 0-3: one field of the
+// A request handed to GetControllerStates: the size (0x1C), what to fetch (bits 0-3: one field of the
 // records, bit 4: the list) and the masks of the controllers that have a value.
 struct ControllerRequest {
 	DWORD size;       // 0x1C
 	DWORD flags;      // 0x04
 	DWORD masks[4];   // 0x08
-	void * list;      // 0x18
+	void * records;      // 0x18
 };
 
 #include "CController.hpp"

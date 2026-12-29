@@ -23,8 +23,8 @@ struct ControllerItemDescription {
 	DWORD userValue;               // 0x58
 };
 
-// The two pairs of values that SetRepeat sets and GetRepeat reads (0x18 bytes).
-struct ControllerItemRepeat {
+// The dead zone, the limit and the auto repeat times that SetParameters sets and GetParameters reads (0x18 bytes).
+struct ControllerItemParameters {
 	DWORD dwSize;           // 0x18
 	DWORD dwFlags;          // 1: the auto repeat times, 2: the dead zone and limit
 	DWORD repeatDelay;
@@ -38,7 +38,7 @@ struct ControllerItemState {
 	int   value;            // the scaled value
 	DWORD held;
 	int   signal;
-	DWORD repeat;
+	DWORD doublePress;
 	BYTE * userData;
 	DWORD userValue;
 };
@@ -49,14 +49,14 @@ struct __declspec(novtable) IControllerItem {
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
 	virtual HRESULT __stdcall SetDescription(const ControllerItemDescription * description) = 0;
-	virtual HRESULT __stdcall SetRepeat(const ControllerItemRepeat * repeat) = 0;
-	virtual HRESULT __stdcall GetRepeat(ControllerItemRepeat * repeat) = 0;
+	virtual HRESULT __stdcall SetParameters(const ControllerItemParameters * parameters) = 0;
+	virtual HRESULT __stdcall GetParameters(ControllerItemParameters * parameters) = 0;
 	virtual HRESULT __stdcall GetState(ControllerItemState * state) = 0;
 	virtual HRESULT __stdcall GetDescription(ControllerItemDescription * description) = 0;
 	virtual HRESULT __stdcall UpdateState(CInputDevice * device) = 0;
 	virtual HRESULT __stdcall Clone(IUnknown * * out) = 0;
-	virtual HRESULT __stdcall SetRepeatThreshold(DWORD threshold) = 0;
-	virtual HRESULT __stdcall GetRepeatThreshold(DWORD * threshold) = 0;
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime) = 0;
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime) = 0;
 };
 
 struct CControllerItem : public IControllerItem {
@@ -67,21 +67,21 @@ struct CControllerItem : public IControllerItem {
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release();                                               // 0x00165E90
 	virtual HRESULT __stdcall SetDescription(const ControllerItemDescription * description);
-	virtual HRESULT __stdcall SetRepeat(const ControllerItemRepeat * repeat);
-	virtual HRESULT __stdcall GetRepeat(ControllerItemRepeat * repeat);
+	virtual HRESULT __stdcall SetParameters(const ControllerItemParameters * parameters);
+	virtual HRESULT __stdcall GetParameters(ControllerItemParameters * parameters);
 	virtual HRESULT __stdcall GetState(ControllerItemState * state);
 	virtual HRESULT __stdcall GetDescription(ControllerItemDescription * description);
 	virtual HRESULT __stdcall UpdateState(CInputDevice * device);
 	virtual HRESULT __stdcall Clone(IUnknown * * out);
-	virtual HRESULT __stdcall SetRepeatThreshold(DWORD threshold);
-	virtual HRESULT __stdcall GetRepeatThreshold(DWORD * threshold);
+	virtual HRESULT __stdcall SetDoublePressTime(DWORD doublePressTime);
+	virtual HRESULT __stdcall GetDoublePressTime(DWORD * doublePressTime);
 
 	IUnknown * owner;                  // 0x04 the controller object that made it, AddRef'ed
 	ULONG refCnt;                      // 0x08
 	int value;                         // 0x0C the scaled value, -10000 to 10000
 	int held;                          // 0x10 frames held (negative in the frame after release)
-	int repeat;                        // 0x14
-	int threshold;                     // 0x18 the repeat threshold (default 0x14)
+	int doublePress;                        // 0x14
+	int doublePressTime;               // 0x18 the frames a double press may take (default 0x14)
 	int signal;                        // 0x1C 1 on a press and on a repeat, -1 on a release
 	int raw;                           // 0x20 the raw value of the first object
 	int rawLimit;                      // 0x24 its range

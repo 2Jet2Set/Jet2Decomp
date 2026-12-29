@@ -1,15 +1,15 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterGridMenu.cpp
-The CCharacterGrid menu and its sprite CSprite, 0x0006FA70-0x000720AF.
+The CCharacterGrid menu and its sprite CGridSprite, 0x0006FA70-0x000720AF.
 
 Order. The file is written from the top down: constructor, destructor,
 Exec0Default and what it calls, the cursor searches, then the small members
 and the sprite class. Only the small members and the sprite come out at their
 place. The constructor to SearchNextColumn wait for them, the searches from
-SearchCellDir0 on wait for SearchNextColumn, InitMenu for ClaimStartCell and
-Exec0Default for InitMenu. SearchCellDir3, SearchNextRow, SearchCellDir0 and
-SearchNextColumn call each other in a ring; SearchCellDir2 is the last function of
+SearchCellRight on wait for SearchNextColumn, InitMenu for ClaimStartCell and
+Exec0Default for InitMenu. SearchCellDown, SearchNextRow, SearchCellRight and
+SearchNextColumn call each other in a ring; SearchCellUp is the last function of
 the file that leads into it, so the call that holds nobody back is the one
-from SearchCellDir3.
+from SearchCellDown.
 
 One compiler unit: the cursor searches keep ecx across GetCellRow and
 GetCellColumn because those are compiled ahead of them. The sprite constructor
@@ -217,7 +217,7 @@ void CCharacterGrid::Exec0Default() {
 // Address: 0x00071850
 // Status: matching
 // The sprite constructor 0x000709A0 is inline: VC7 expands the second,
-// constant-argument new CSprite inline
+// constant-argument new CGridSprite inline
 // and calls the out-of-line copy for the first. rank is set just before its
 // loop (set at the top it takes the zero register early) and the sprite loop
 // counts with a UINT (jb).
@@ -260,14 +260,14 @@ void CCharacterGrid::InitMenu() {
 	for (UINT i = 0; i < 24; i++) {
 		if (this->cells[i].unlocked != 0) {
 			UINT id = this->cells[i].id;
-			SpriteSource source;
+			SpriteTexMatrix source;
 			source.values[0] = 1.0f;
 			source.values[1] = 0.0f;
 			source.values[2] = (float)(id % 11) * 0.087890625f;
 			source.values[3] = 0.0f;
 			source.values[4] = 1.0f;
 			source.values[5] = (float)(id / 11) * 0.087890625f;
-			new CSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
+			new CGridSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 2, -1, &((D3DVECTOR *)this->positionFiles[0])[i], NULL, &scale, &source, 0.0f, 0);
 		}
 	}
 	for (UINT i = 0; i < 4; i++) {
@@ -278,7 +278,7 @@ void CCharacterGrid::InitMenu() {
 			new CGridCursor(this, this->cursorIds[i], (eACTFLAG)0x100, i, this->cursorCell[i], FALSE);
 		}
 	}
-	new CSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
+	new CGridSprite(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, 3, 1, 0, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
 	for (UINT i = 0; i < 4; i++) {
 		new CGridLabel(this, eACTID_NOTINDEXED, (eACTFLAG)0x100, i, this->cursorIds[i]);
 	}
@@ -330,7 +330,7 @@ void CCharacterGrid::DrawListDefault(unsigned) {
 // compiled GetCellColumn and knows it leaves ecx alone. Source shape: the
 // flag test guards the stores (one return of to), and the sign test of
 // flags is a bit test (test/js, where (int)flags >= 0 gives jl).
-int CCharacterGrid::SearchCellDir0(int player, int cell, UINT flags) {
+int CCharacterGrid::SearchCellRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
@@ -362,8 +362,8 @@ int CCharacterGrid::SearchCellDir0(int player, int cell, UINT flags) {
 
 // Address: 0x00071490
 // Status: matching
-// Searches direction 1; see SearchCellDir0 for the source shape and callee register use.
-int CCharacterGrid::SearchCellDir1(int player, int cell, UINT flags) {
+// Searches direction 1; see SearchCellRight for the source shape and callee register use.
+int CCharacterGrid::SearchCellLeft(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[1];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
@@ -396,8 +396,8 @@ int CCharacterGrid::SearchCellDir1(int player, int cell, UINT flags) {
 // Address: 0x00071140
 // Status: matching
 // Searches direction 3; the same-unit callee register use matters as in
-// SearchCellDir0 (here the callee is GetCellRow).
-int CCharacterGrid::SearchCellDir3(int player, int cell, UINT flags) {
+// SearchCellRight (here the callee is GetCellRow).
+int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[3];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
@@ -429,7 +429,7 @@ int CCharacterGrid::SearchCellDir3(int player, int cell, UINT flags) {
 
 // Address: 0x00071250
 // Status: matching
-// The next group's cell is found by the search SearchCellDir3 or, past the
+// The next group's cell is found by the search SearchCellDown or, past the
 // count unlockedCount, taken as the neighbour; the neighbour branch tests the
 // cell's selectedBy and assigns the same cell either way (the two arms were
 // probably different once). VC7 merges the arms only after laying out the
@@ -452,7 +452,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 		}
 		int found;
 		if (this->versusPlayerCount < this->unlockedCount) {
-			found = this->SearchCellDir3(player, cell, 0xC0000000);
+			found = this->SearchCellDown(player, cell, 0xC0000000);
 		} else {
 			int to = this->cells[cell].neighbour[3];
 			if (this->cells[to].selectedBy == -1) {
@@ -478,7 +478,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 
 // Address: 0x000715A0
 // Status: matching
-// Direction 0 of SearchNextColumn (see there for the identical arms).
+// Like SearchNextColumn, by row (see there for the identical arms).
 int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 	int step = (forward != 0) * 2 - 1;
 	int g = group + step;
@@ -496,7 +496,7 @@ int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
 		}
 		int found;
 		if (this->versusPlayerCount < this->unlockedCount) {
-			found = this->SearchCellDir0(player, cell, 0xC0000000);
+			found = this->SearchCellRight(player, cell, 0xC0000000);
 		} else {
 			int to = this->cells[cell].neighbour[0];
 			if (this->cells[to].selectedBy == -1) {
@@ -535,7 +535,7 @@ int CCharacterGrid::ClaimStartCell(int rank, int slot) {
 		case 6: cell = 0x17; break;
 		default: cell = -1; break;
 		}
-		int found = this->SearchCellDir0(rank, cell, 0xC0000000);
+		int found = this->SearchCellRight(rank, cell, 0xC0000000);
 		if (found >= 0) {
 			this->cells[found].selectedBy = slot;
 			this->cursorCellId[slot] = this->cells[found].id;
@@ -548,8 +548,8 @@ int CCharacterGrid::ClaimStartCell(int rank, int slot) {
 
 // Address: 0x00071740
 // Status: matching
-// Searches direction 2; see SearchCellDir0 (here the callee is GetCellRow).
-int CCharacterGrid::SearchCellDir2(int player, int cell, UINT flags) {
+// Searches direction 2; see SearchCellRight (here the callee is GetCellRow).
+int CCharacterGrid::SearchCellUp(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[2];
 	do {
 		if (this->cells[to].unlocked != 0 && this->cells[to].selectedBy == -1) {
@@ -596,7 +596,7 @@ void CCharacterGrid::ReleaseQuads() {
 // Address: 0x0006FAC0
 // Status: matching
 // Merges the four pads into one menu button mask. Pad bits 0 and 2 give 0x5,
-// bits 1 and 3 give 0xA; the face buttons 0x1000-0x8000 give 0x10-0x80 and,
+// bits 1 and 3 give 0xA; the d-pad 0x1000-0x8000 give 0x10-0x80 and,
 // with the auto-repeat counter g_menuRepeatFrames (15 frames after a press, then
 // 10), repeat while held. The counter lives in a local and is written back
 // once. Each of the two merged masks is tested as two single-bit tests: with
@@ -745,7 +745,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 		v[2].v = v[3].v = 0.2119140625f;
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
-		this->quads[0]->SetScale(depth, -0.1f);
+		this->quads[0]->SetDepth(depth, -0.1f);
 		this->quads[0]->WriteQuad(v, FALSE);
 		this->quads[0]->EndBatch();
 	}
@@ -755,10 +755,10 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 		if (g_padPromptLabels[i].language == g_Language.Get() && (g_padPromptLabels[i].owner == this->padWaitPlayer || g_padPromptLabels[i].owner == -1)) {
 			switch ((UINT)g_Language.Get()) {
 			case eLANGUAGE_EN: case eLANGUAGE_FR: case eLANGUAGE_DE: case eLANGUAGE_ES:
-				drawTextEx(170.0f, (float)row + 170.0f, depth, 0xFF000000, 0.8f, 0.8f, g_padPromptLabels[i].text);
+				drawTextNow(170.0f, (float)row + 170.0f, depth, 0xFF000000, 0.8f, 0.8f, g_padPromptLabels[i].text);
 				break;
 			case eLANGUAGE_JA:
-				drawTextEx(170.0f, (float)row + 170.0f, depth, 0xFF000000, 0.7f, 0.8f, g_padPromptLabels[i].text);
+				drawTextNow(170.0f, (float)row + 170.0f, depth, 0xFF000000, 0.7f, 0.8f, g_padPromptLabels[i].text);
 				break;
 			}
 			row += 0x18;
@@ -768,7 +768,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 
 // Address: 0x00070060
 // Status: matching
-// Draws the three cursor lines (the one of the selected player in the pulse
+// Draws the three boxes of the choice menu (the selected one in the pulse
 // colour, the others black), the frame quad of the selection and its label.
 // depth is the depth, the quads are drawn at depth + 0.1 and + 0.05.
 void CCharacterGrid::DrawChoiceMenu(float depth) {
@@ -792,8 +792,8 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 		"Change graffiti to use(Esp)"
 	};
 	// Address: 0x0020CDE0
-	// Symbol: ?g_choiceMenuLines@?1??DrawChoiceMenu@CCharacterGrid@@QAEXM@Z@4PAUMenuLine@@A
-	static MenuLine g_choiceMenuLines[3] = {
+	// Symbol: ?g_choiceMenuBoxes@?1??DrawChoiceMenu@CCharacterGrid@@QAEXM@Z@4PAUMenuBox@@A
+	static MenuBox g_choiceMenuBoxes[3] = {
 		{ 163.0f, 241.0f, 234.0f, 280.0f },
 		{ 241.0f, 241.0f, 313.0f, 280.0f },
 		{ 348.0f, 241.0f, 474.0f, 280.0f }
@@ -809,15 +809,15 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 				g_pMGameGLInterface->setTextureByIndex(0, -1);
 			}
 			MenuVertex v[2];
-			v[0].x = g_choiceMenuLines[i].x0;
-			v[0].y = g_choiceMenuLines[i].y0;
-			v[1].x = g_choiceMenuLines[i].x1;
-			v[1].y = g_choiceMenuLines[i].y1;
+			v[0].x = g_choiceMenuBoxes[i].x0;
+			v[0].y = g_choiceMenuBoxes[i].y0;
+			v[1].x = g_choiceMenuBoxes[i].x1;
+			v[1].y = g_choiceMenuBoxes[i].y1;
 			v[0].u = v[0].v = 0.0f;
 			v[1].u = v[1].v = 0.0f;
 			v[0].specular = v[1].specular = 0;
 			v[0].colour = v[1].colour = colour;
-			this->quads[2 + i]->SetScale(depth + 0.1f, -0.1f);
+			this->quads[2 + i]->SetDepth(depth + 0.1f, -0.1f);
 			this->quads[2 + i]->WriteQuad(v, TRUE);
 			this->quads[2 + i]->EndBatch();
 		}
@@ -840,12 +840,12 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 		v[2].v = v[3].v = 0.3251953125f;
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
-		this->quads[1]->SetScale(depth + 0.05f, -0.1f);
+		this->quads[1]->SetDepth(depth + 0.05f, -0.1f);
 		this->quads[1]->WriteQuad(v, FALSE);
 		this->quads[1]->EndBatch();
 	}
 	this->quads[1]->DrawQuads(1);
-	drawTextEx(160.0f, 200.0f, depth, 0xFFFFFFFF, 1.0f, 1.0f, g_choiceMenuTexts[g_Language.Get() * 3 + this->choice]);
+	drawTextNow(160.0f, 200.0f, depth, 0xFFFFFFFF, 1.0f, 1.0f, g_choiceMenuTexts[g_Language.Get() * 3 + this->choice]);
 }
 
 // Address: 0x00070320
@@ -925,13 +925,13 @@ int CCharacterGrid::MoveCursor(int player, int cell, int direction) {
 
 // Address: 0x00070570
 // Status: matching
-// Moves the cursor of a player from a cell to its neighbour in one direction
-// unless another player is there or the flags forbid it, and returns the
-// neighbour either way (the caller keeps it as the current cell). The four
+// Moves the cursor of a player from a cell to its neighbour on the right
+// unless the player holds that already or the flags forbid it (the cell of
+// another player is taken over), and returns the neighbour either way (the caller keeps it as the current cell). The four
 // functions differ in the direction only; MoveCursor calls them through
 // the table at 0x0020CC7C. The return value is what makes VC7 keep the
 // neighbour in a register and the player in another one.
-int CCharacterGrid::MoveCursorDir0(int player, int cell, UINT flags) {
+int CCharacterGrid::MoveCursorRight(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[0];
 	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
 		this->cells[cell].selectedBy = -1;
@@ -944,8 +944,8 @@ int CCharacterGrid::MoveCursorDir0(int player, int cell, UINT flags) {
 
 // Address: 0x000705E0
 // Status: matching
-// Direction 1; see MoveCursorDir0.
-int CCharacterGrid::MoveCursorDir1(int player, int cell, UINT flags) {
+// To the left; see MoveCursorRight.
+int CCharacterGrid::MoveCursorLeft(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[1];
 	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
 		this->cells[cell].selectedBy = -1;
@@ -958,8 +958,8 @@ int CCharacterGrid::MoveCursorDir1(int player, int cell, UINT flags) {
 
 // Address: 0x00070650
 // Status: matching
-// Direction 2; see MoveCursorDir0.
-int CCharacterGrid::MoveCursorDir2(int player, int cell, UINT flags) {
+// Up; see MoveCursorRight.
+int CCharacterGrid::MoveCursorUp(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[2];
 	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
 		this->cells[cell].selectedBy = -1;
@@ -972,8 +972,8 @@ int CCharacterGrid::MoveCursorDir2(int player, int cell, UINT flags) {
 
 // Address: 0x000706C0
 // Status: matching
-// Direction 3; see MoveCursorDir0.
-int CCharacterGrid::MoveCursorDir3(int player, int cell, UINT flags) {
+// Down; see MoveCursorRight.
+int CCharacterGrid::MoveCursorDown(int player, int cell, UINT flags) {
 	int to = this->cells[cell].neighbour[3];
 	if (this->cells[to].selectedBy != player && (flags & 0x40000000) == 0) {
 		this->cells[cell].selectedBy = -1;
@@ -1107,8 +1107,8 @@ DWORD CCharacterGrid::IsSharingPad(int index) {
 
 // Address: 0x000709A0
 // Status: matching
-inline CSprite::CSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileGroup, UINT spriteFile,
-	int animFile, D3DVECTOR * translation, D3DVECTOR * rotationIn, D3DVECTOR * scaleIn, SpriteSource * source,
+inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, UINT fileGroup, UINT spriteFile,
+	int animFile, D3DVECTOR * translation, D3DVECTOR * rotationIn, D3DVECTOR * scaleIn, SpriteTexMatrix * source,
 	float depthBias, int flagBits) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->flags = flagBits;
@@ -1162,22 +1162,22 @@ inline CSprite::CSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int
 	this->unused_0xAC = 0;
 	switch (kind) {
 	case 1:
-		this->image = (Progress *)FileGet(eFILETYPE_CHARICON, fileGroup, 0, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_CHARICON, fileGroup, 0, spriteFile);
 		if (animFile != -1) {
 			this->anim = (Motion *)FileGet(eFILETYPE_CHARICON, this->group, 0, animFile);
 		}
 		break;
 	case 2:
-		this->image = (Progress *)FileGet(eFILETYPE_MAP, fileGroup, 0, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_MAP, fileGroup, 0, spriteFile);
 		if (animFile != -1) {
 			this->anim = (Motion *)FileGet(eFILETYPE_MAP, this->group, 0, animFile);
 		}
 		break;
 	case 3:
-		this->image = (Progress *)FileGet(eFILETYPE_GARAGE, fileGroup, 2, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_GARAGE, fileGroup, 2, spriteFile);
 		break;
 	default:
-		this->image = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteFile);
 		if (animFile != -1) {
 			this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, animFile);
 		}
@@ -1191,12 +1191,12 @@ inline CSprite::CSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int
 
 // Address: 0x00071340
 // Status: matching
-// CSprite::`scalar_deleting_destructor', generated here with the vtable
+// CGridSprite::`scalar_deleting_destructor', generated here with the vtable
 // that the constructor in CharacterGridMenu stores and the destructor at 0x70BD0.
 
 // Address: 0x00070BD0
 // Status: matching
-CSprite::~CSprite() {
+CGridSprite::~CGridSprite() {
 }
 
 // Address: 0x00070BE0
@@ -1204,7 +1204,7 @@ CSprite::~CSprite() {
 // Removes the sprite (and its children) as soon as the versus menu has left
 // state 2, and steps the animation frame: animFrame counts frames of the
 // animation resource anim and wraps after its last one.
-void CSprite::Exec0Default() {
+void CGridSprite::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != 2 && this != NULL) {
 		this->SetDelete(this);
@@ -1227,7 +1227,7 @@ void CSprite::Exec0Default() {
 
 // Address: 0x00070C90
 // Status: matching
-void CSprite::DrawListDefault(unsigned state) {
+void CGridSprite::DrawListDefault(unsigned state) {
 	switch (state) {
 	case 0: case 3: case 5: case 8:
 		g_pMGameGLInterface->SetDepthBias(this->depth - 25.0f);
@@ -1244,8 +1244,8 @@ void CSprite::DrawListDefault(unsigned state) {
 			g_lightStack.SetPart(&light);
 			g_lightStack.ApplyPartLights(FALSE);
 		}
-		SetTranslateTransformedCoord(&this->basePosition.x);
-		SetTranslateTransformedCoord(&this->offset.x);
+		TranslateCoord(&this->basePosition.x);
+		TranslateCoord(&this->offset.x);
 		RotateCoord((int *)&this->rotation, 0);
 		ScaleCoord(&this->scale.x);
 		if (this->image != NULL) {

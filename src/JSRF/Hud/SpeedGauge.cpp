@@ -176,7 +176,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 					this->outline->WriteQuad(this->lines, 2);
 					state = this->outline->EndBatch();
 				}
-				this->outline->SetScale(1.4f, 0.0f);
+				this->outline->SetDepth(1.4f, 0.0f);
 				this->outline->DrawQuads(state);
 			}
 			if (this->quad != NULL) {
@@ -219,7 +219,7 @@ void CSpeedGauge::DrawListDefault(unsigned phase) {
 					this->quad->WriteQuad(this->vertices[1], FALSE);
 					state = this->quad->EndBatch();
 				}
-				this->quad->SetScale(1.6f, -0.001f);
+				this->quad->SetDepth(1.6f, -0.001f);
 				this->quad->DrawQuads(state);
 			}
 			if (g_alphaBlendEnabled != blend) {

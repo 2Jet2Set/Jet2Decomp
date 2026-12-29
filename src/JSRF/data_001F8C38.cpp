@@ -6,7 +6,7 @@ Data only: tables used from several objects, between the data of two others.
 
 
 // Address: 0x001F8C38
-int g_soullIdToStageIndex[286] = {
+int g_soulIdToStageIndex[286] = {
 	-1, -1, -1, -1, 4, 4, 2, 2,
 	3, 6, 6, 0xb, 7, -1, 7, 9,
 	9, 5, 8, -1, 8, 0xf, 0xe, 0xe,

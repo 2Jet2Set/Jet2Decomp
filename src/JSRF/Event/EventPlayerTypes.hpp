@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Event/EventPlayerTypes.hpp
 Declarations for the CEventPlayer object (vtable 0x001C4BA8, id 0x1DDD,
 0x0001DEF0-0x000239C9; it ends before ~CEventCamera of CEventCamera): the
-teleporter manager's member list, CopSpawnView, the event's actors and the
+teleporter manager's member list, CCopSpawnView, the event's actors and the
 event itself (EventPlayerTypes.cpp, one translation unit).
 
 CEventPlayer plays an event: its data record (the event file, FileGet type 9)
@@ -22,7 +22,7 @@ each actor needs and the update steps them.
 #include "../../MUSASHI/MMath.hpp"
 #include "../Menu/ScreenBars.hpp"
 #include "../Player/Motion.hpp"
-#include "../Mission/Progress.hpp"
+#include "../Mission/CModel.hpp"
 
 // The sound cues of an actor (0x24 bytes)
 struct EventCues {
@@ -60,15 +60,15 @@ struct EventEntityRecord {
 	UINT *   pathStart;       // 0x1C, first frame of each segment
 	UINT *   pathEnd;         // 0x20
 	BYTE     pad_0x24[0x34 - 0x24];
-	UINT     resourceCount;   // 0x34
-	int *    resources;       // 0x38, indices in the event data's resource list
-	UINT *   resourceStart;   // 0x3C, first frame of each resource
-	UINT *   resourceEnd;     // 0x40
-	int *    resourceLoop;    // 0x44, the resource animation loops
-	UINT *   resourceLength;  // 0x48, last frame of the animation of each resource
-	int *    resourceRandom;  // 0x4C, 1: the loader starts the animation of the resource on a random frame
+	UINT     motionCount;     // 0x34
+	int *    motions;         // 0x38, indices in the event data's motions
+	UINT *   motionStart;     // 0x3C, first frame of each motion
+	UINT *   motionEnd;       // 0x40
+	int *    motionLoop;      // 0x44, the motion loops
+	UINT *   motionLength;    // 0x48, last frame of each motion
+	int *    motionRandom;    // 0x4C, 1: the loader starts the motion on a random frame
 	BYTE     pad_0x50[0x54 - 0x50];
-	float *  resourceSpeed;   // 0x54, animation frames per event frame, doubled
+	float *  motionSpeed;     // 0x54, animation frames per event frame, doubled
 	UINT     sceneCount;      // 0x58, the scene segments (the actor follows a scene animation)
 	BYTE     pad_0x5C[0x60 - 0x5C];
 	UINT *   sceneStart;      // 0x60, first frame of each segment
@@ -119,7 +119,7 @@ struct EventEntity {
 	DWORD                   unused_0x00;
 	DWORD                   unused_0x04;   // -1 when made
 	EventEntityRecord * record;      // 0x08
-	struct CPlayerHolder *   player;    // the player of the actor (its look)
+	struct CPlayerStandIn *   player;   // the player of the actor (its look)
 	D3DVECTOR               direction;   // 0x10
 	D3DVECTOR               position;    // 0x1C
 	D3DVECTOR               prevPosition; // 0x28, the position of the last frame
@@ -131,15 +131,15 @@ struct EventEntity {
 	int                     heading;
 	int *                   effectHandles;    // allocated by the loader
 	int *                   soundHandles;    // allocated by the loader
-	int                     resource;    // index of the resource, -1 none
-	int                     secondResource;    // index of the second resource, -1 none
-	float                   resourceFrame;
-	float                   secondResourceFrame;    // frame of the second resource
+	int                     motion;      // index of the motion, -1 none
+	int                     secondMotion;      // index of the second motion, -1 none
+	float                   motionFrame;
+	float                   secondMotionFrame;      // frame of the second motion
 	float                   effectFrame;    // a random value up to 15, set when made
 	UINT                    mover;       // 0x68, index in g_loadMovers and g_updateMovers
-	float                   blend;       // 0x6C, weight of the second of two resources that play together
-	Motion *                blendedPose;    // made by NewAnimation from the first resource
-	struct CClothGrid * firstGrid;         // made by MakeOwnedParts
+	float                   blend;       // 0x6C, weight of the second of two motions that play together
+	Motion *                blendedPose;    // made by NewAnimation from the first motion
+	struct CClothGrid * firstGrid;         // made by MakeClothGrids
 	struct CClothGrid * secondGrid;
 	int                     blinkFrames;    // a countdown
 	int                     drawPhase;    // 8 when made
@@ -163,14 +163,14 @@ struct EaseKey {
 };
 
 // A part of an event kind: a model of the player, enemy or object files whose
-// class adds shader values to Progress
+// class adds shader values to CModel
 // Layout: stand-in (one class for the models of every file the parts come from, with the members the event sets)
-struct EventResourceObject : Progress {
+struct EventResourceObject : CModel {
 	float shaderValues[4];   // 0x74
 	DWORD stage23Key;
 };
 // The parts an event kind loads (an array of EventData::partCount entries)
-struct EventResource {
+struct EventKindParts {
 	EventResourceObject * object[1];
 };
 
@@ -198,12 +198,12 @@ struct EventEnemyFile {
 	void ** list;        // 0x18
 };
 
-// g_partSources, by kind of update: where the parts of the kind come from (0x10 bytes)
+// g_partSources, by EventData::partSource: where the parts of the kind come from (0x10 bytes)
 struct EventPartSource {
 	eFILETYPE type;
 	int       count;     // how many parts
 	UINT      id;
-	int       shownPart;  // the part (-1 none) whose draw flag stays
+	int       shadowPart; // the shadow model (-1 none), which has no outline
 };
 extern EventPartSource g_partSources[];
 
@@ -234,7 +234,7 @@ struct EventData {
 	DWORD   eventId;
 	int     frameCount;       // 0x04, the update stops after this many frames
 	UINT    language;         // 0x08, index in the arrays at 0xE8 and 0x138
-	int     useFrom;         // passed to CEventCamera::SetUseFrom
+	int     regionsFollowEye; // passed to CEventCamera::SetRegionsFollowEye
 	DWORD   unused_0x10;
 	int     drawStageObjects;
 	UINT    entityCount;      // 0x18
@@ -248,25 +248,25 @@ struct EventData {
 	DWORD ** pathValues;      // 0x34, by path: a value for each point
 	EaseKey ** curves;    // 0x38, the curves (100 keys each)
 	BYTE    pad_0x3C[0x44 - 0x3C];
-	UINT    resourceFileCount; // 0x44, the resources LoadActorFile fetches
+	UINT    motionFileCount;   // 0x44, the motions LoadMotion fetches
 	BYTE    pad_0x48[0x60 - 0x48];
-	void ** resources;        // 0x60
-	UINT    hasResources;     // 0x64
-	int *   moverFlags;       // 0x68, by entity record kind: loader movers
-	int *   hidesOtherParts;         // 0x6C, by kind
+	void ** motions;          // 0x60
+	UINT    kindCount;        // 0x64
+	int *   isLoaded;         // 0x68, by kind: its parts are loaded
+	int *   hasOutline;              // 0x6C, by kind
 	int *   drawMode;               // 0x70, by kind
-	UINT *  textureKeyKind;   // 0x74, by resource: the texture key SetDrawStates gives its parts (0 and 1 by kind, 2 a fixed key)
+	UINT *  textureKeyKind;   // 0x74, by kind: the texture key SetDrawStates gives its parts (0 and 1 by kind, 2 a fixed key)
 	int *   isLayered;                // 0x78, by kind
 	int *   playerSlot;         // 0x7C, by kind: a player slot (negative none)
-	int *   hasExtraPart;         // 0x80, by kind
+	int *   hasShadowModel;       // 0x80, by kind
 	BYTE    pad_0x84[0x88 - 0x84];
-	UINT *  updateFlags;      // 0x88, by entity record kind: update movers (1: a resource)
+	UINT *  partSource;       // 0x88, by kind: row of g_partSources and of the mover tables (1: the event's own parts, 2: the player's)
 	int *   characterIds;         // 0x8C, by kind: a file id
 	BYTE    pad_0x90[0x94 - 0x90];
-	char ** names;            // 0x94, by resource: the file name
+	char ** names;            // 0x94, by kind: the name of its model file
 	int *   partCount;        // 0x98, by kind: the number of parts
-	EventResource ** parts;   // 0x9C, by resource
-	EventResourceObject ** extraParts;   // 0xA0, by kind
+	EventKindParts ** parts;  // 0x9C, by kind
+	EventResourceObject ** shadowModels; // 0xA0, by kind
 	BYTE    pad_0xA4[0xBC - 0xA4];
 	struct PlayerModel * * firstLookModels;         // 0xBC, by look: values of the first slot, from 4 on
 	struct PlayerModel * * secondLookModels;         // 0xC0, second slot
@@ -275,7 +275,7 @@ struct EventData {
 	void ** sceneAnimations;         // 0xD0, by resource: the animation file
 	BYTE    pad_0xD4[0xE8 - 0xD4];
 	UINT    lineCounts[5];      // by language: the number of lines of the subtitles
-	int *   textIds[5];      // the text ids of the lines (StepSubtitles reads the first of the five)
+	int *   lineCharacters[5]; // the character of each line (StepSubtitles reads the first of the five)
 	int *   lineStyles[5];     // by language: style of each line (index in g_subtitleBoxes)
 	int *   secondBoxFlags[5];     // by language: flag of each line
 	int *   lineWaits[5];     // by language: frames to wait after each line, the first int is the count of the pages
@@ -291,7 +291,7 @@ struct EventData {
 	struct EventEffectFile * effectFiles;   // 0x1AC
 };
 
-// The camera of an event (id 0x1DDD, vtable 0x001C4BA8, 0x108 bytes)
+// Plays an event: its actors, camera, texts and sounds (id 0x1DDD, vtable 0x001C4BA8, 0x108 bytes)
 struct CEventPlayer : CActBase {
 	DWORD            unused_0x44;
 	float            matrix[16];   // 0x48, stored by the draw
@@ -303,13 +303,13 @@ struct CEventPlayer : CActBase {
 	BYTE             pad_0x9C[0xB0 - 0x9C];
 	int              textBox;      // 0xB0, window of the subtitle box (g_subtitleBoxes, 5 for the second box)
 	int              page;         // 0xB4, page of the line showing
-	BOOL             audioPaused;           // toggled by UpdateSoundList
+	BOOL             voiceSlot;             // the voice stream that starts next (PlayVoiceStreams)
 	
 	float *          depths;       // 0xBC, depth of each visible actor
 	int *            order;        // 0xC0, the actors by depth
 	int              visibleCount; // 0xC4
 	int              regionHandle;     // handle of the camera region (CStageRegions::FindRegion)
-	float            lastStageFrames[4]; // 0xCC, frames of the four animations of enemy file 0x14 (DrawOwnedParts)
+	float            lastStageFrames[4]; // 0xCC, frames of the four animations of enemy file 0x14 (StepClothGrids)
 	EventData *  data;         // 0xDC
 	EventEntity ** entities;   // 0xE0
 	D3DVECTOR        sceneTarget;    // 0xE4, set by SampleScene from the scene animation
@@ -326,50 +326,50 @@ struct CEventPlayer : CActBase {
 	void PatchActors();
 	float MapThroughCurve(int curve, float t);
 	int   FindSegment(int entity, UINT frame, int useScene, UINT * kind);
-	int   FindResources(int entity, UINT frame, int * out);
-	int   ResourceFrames(int entity, int frame, int * indices, float * frames);
+	int   FindMotions(int entity, UINT frame, int * out);
+	int   MotionFrames(int entity, int frame, int * indices, float * frames);
 	void  SampleScene(int entity, int index, int frame, D3DVECTOR * out);
 	void  SamplePath(int entity, int segment, int frame, D3DVECTOR * position, D3DVECTOR * direction, DWORD * value);
 	int   SampleActor(int entity, UINT frame, D3DVECTOR * position, int * pathId, D3DVECTOR * direction, DWORD * value, int useScene);
 	int   ActorHeading(int entity);
 	void EndEvent();                             // 0x0001E8C0
-	void LoadActorFile(UINT kind);
+	void LoadMotion(UINT index);
 	void LoadActorParts(UINT kind);
 	void UseFixedTextureKey(UINT entity);
-	void MakeOwnedParts(UINT entity);
-	void RandomCountdown(UINT entity);
-	void AdvanceActorAnimation(UINT entity);
-	void AdvanceFile11Animation(UINT entity);
-	void AdvanceFile10Animation(UINT entity);
-	void DrawOwnedParts(UINT entity);
-	void AdvanceFile2Animation(UINT entity);
-	void DrawFacingObject();
-	void DrawPlayerParts(int entity, int state, Motion * animation, float unused);
-	void DrawWithFacingObject(int entity, int state, Motion * animation, float unused);
-	void DrawMover10(int entity, int state, Motion * animation, float unused);
-	void DrawMover5(int entity, int state, Motion * animation, float frame);
-	void DrawMover6(int entity, int state, Motion * animation, float frame);
-	void DrawMover3(int entity, int state, Motion * animation, float frame);
-	void DrawMover13(int entity, int state, Motion * animation, float frame);
-	void SetSecondPartAnimation(int entity, int state, Motion * animation, float frame);
-	void DrawMover14(int entity, int state, Motion * animation, float frame);
-	void DrawMover18(int entity, int state, Motion * animation, float frame);
-	void SetFirstPartAnimation(int entity, int state, Motion * animation, float frame);
-	void DrawMover19(int entity, int state, Motion * animation, float frame);
-	void DrawMover20(int entity, int state, Motion * animation, float frame);
-	void DrawMover24(int entity, int state, Motion * animation, float frame);
-	void DrawMover23(int entity, int state, Motion * animation, float frame);
-	void DrawMover25(int entity, int state, Motion * animation, float frame);
-	void DrawMover26(int entity, int state, Motion * animation, float frame);
-	void DrawWithFacingObjectAtFrame(int entity, int state, Motion * animation, float frame);
-	void DrawMover9(int entity, int state, Motion * animation, float frame);
-	void SetKindAnimation(int entity, int state, Motion * animation, float frame);
+	void MakeClothGrids(UINT entity);
+	void UpdateBlink(UINT entity);
+	void AdvanceRoboGlow(UINT entity);
+	void AdvanceBarricadeEffect(UINT entity);
+	void AdvanceSearchLightGlow(UINT entity);
+	void StepClothGrids(UINT entity);
+	void AdvancePatcarLight(UINT entity);
+	void DrawShadow();
+	void DrawPlayerParts(int entity, int phase, Motion * animation, float unused);
+	void DrawWithShadow(int entity, int phase, Motion * animation, float unused);
+	void DrawNoiseTank(int entity, int phase, Motion * animation, float unused);
+	void DrawArmKaijin(int entity, int phase, Motion * animation, float frame);
+	void DrawFireKaijin(int entity, int phase, Motion * animation, float frame);
+	void DrawHayashi(int entity, int phase, Motion * animation, float frame);
+	void DrawTank(int entity, int phase, Motion * animation, float frame);
+	void DrawSecondPart(int entity, int phase, Motion * animation, float frame);
+	void DrawRobo(int entity, int phase, Motion * animation, float frame);
+	void DrawRoboWreck(int entity, int phase, Motion * animation, float frame);
+	void DrawFirstPart(int entity, int phase, Motion * animation, float frame);
+	void DrawTrainWreck(int entity, int phase, Motion * animation, float frame);
+	void DrawTaggedAkumu(int entity, int phase, Motion * animation, float frame);
+	void DrawAkumu(int entity, int phase, Motion * animation, float frame);
+	void DrawPatcar(int entity, int phase, Motion * animation, float frame);
+	void DrawGosousha(int entity, int phase, Motion * animation, float frame);
+	void DrawSearchLight(int entity, int phase, Motion * animation, float frame);
+	void DrawWithShadowAtFrame(int entity, int phase, Motion * animation, float frame);
+	void DrawZako(int entity, int phase, Motion * animation, float frame);
+	void DrawAllParts(int entity, int phase, Motion * animation, float frame);
 	void DrawActor(int entity, int phase);
-	void DrawActorInOrder(int index, unsigned phase);
+	void DrawPlacedActor(int index, unsigned phase);
 	void PlaceEventCamera();
 	int  StepSubtitles();
 	void RunSoundCues(UINT entity);
-	void UpdateSoundList();
+	void PlayVoiceStreams();
 	void UpdateLooks(UINT entity);
 	void StartScreenFades();
 	void RunEffectCues(UINT entity);
@@ -399,7 +399,7 @@ extern void (CEventPlayer::*g_drawMovers[])(int entity, int phase, Motion * anim
 // Calls on other objects and globals
 void StopVoiceLines();
 void ResumeVoiceStream(BOOL index);
-void RestartVoiceStream(BOOL slot, int id);
+void PrepareVoiceStream(BOOL slot, int id);
 UINT GetVoiceLineState(int which);
 void FadeStream(int slot, UINT mode, float target, UINT frames);
 Motion * NewAnimation(Motion * anim, UINT frames);
@@ -412,9 +412,9 @@ extern D3DRECT g_fullScreenViewport;
 extern D3DRECT g_eventFullScreenRect;
 
 #include "../../MUSASHI/CollisionPlane.hpp"
-struct ProgressMesh;
+struct ModelMesh;
 struct Motion;
-BOOL PoseTreeBlend(ProgressMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
+BOOL PoseTreeBlend(ModelMesh * root, Motion * dst, int frame, Motion * a, float timeA, Motion * b, float timeB, float blend);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
@@ -431,13 +431,13 @@ struct Teleporter {
 	Teleporter *  next;         // 0x88
 };
 #include "../Actor/TeleporterMember.hpp"
-// The owned part of an actor
-#include "../Effect/CClothGrid.hpp"
+// The cloth of an actor
+#include "../Core/CClothGrid.hpp"
 
-#include "../Mission/Progress.hpp"
+#include "../Mission/CModel.hpp"
 
 // The player of an actor
-#include "../Player/CPlayerHolder.hpp"
+#include "../Player/CPlayerStandIn.hpp"
 
 // Look indices of the player to the values its model takes (4 each), in .data
 extern int g_lookParts[3][4];
@@ -448,11 +448,11 @@ extern const int g_subtitleBoxes[];
 // The subtitle texts by language (0x2D each), in .data
 extern char * g_talkSpeakerNames[6][45];
 void TurnPage(int kind);
-void setShowText(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip);
-int __cdecl MakeQuadSystemKind84FromAction(struct ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * normal);
+void ShowTextMessage(int kind, int iconCharacter, UINT charDelay, char * str, int canSkip);
+int __cdecl MakeEventEffect(struct ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction);
 void __cdecl StopEffectEmission(int handle);
+void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
 void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
-void __cdecl SetEffectNormal(int handle, D3DVECTOR * direction);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
 // Two points of the stage, read as three floats
@@ -474,7 +474,7 @@ struct CopSpawnData {
 // The camera view shown when cops spawn (id 0x1DDF, vtable 0x001C45C8, 0xD8
 // bytes): the same camera as CGraffitiSoulSpawnView (GraffitiSoulViews), whose
 // methods the linker folded with this class's.
-struct CopSpawnView : CDrawBase {
+struct CCopSpawnView : CDrawBase {
 	D3DVECTOR position;     // 0x98, the camera target
 	D3DVECTOR cameraPos1;   // 0xA4
 	D3DVECTOR cameraPos2;   // 0xB0
@@ -486,8 +486,8 @@ struct CopSpawnView : CDrawBase {
 	unsigned  stage;        // 0xD0, 0 moving, 1 holding
 	unsigned  framesLeft;   // 0xD4, in the stage (90, then 30)
 
-	CopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CopSpawnData * mssnData);
-	virtual ~CopSpawnView();
+	CCopSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, CopSpawnData * mssnData);
+	virtual ~CCopSpawnView();
 
 	// Folded into 0x00042890 of GraffitiSoulViews (same body, other class)
 	void PlaceCamera();
@@ -503,12 +503,12 @@ int AngleDiff(int a, int b);   // GraffitiSoulViews.hpp
 void __cdecl EndEffect(int handle);
 void EndWindow(int kind);
 float __cdecl FSqrt(float x);
-int __cdecl ACos(float x);
-float __cdecl sub_scale_add(float x, float y, float z);
+int __cdecl ASin(float x);
+float __cdecl Lerp(float x, float y, float z);
 extern int g_texIndex;
-void operator_delete_wrapper(void * ptr);
+void FreeAnimation(void * ptr);
 void pauseMusicVoiceStreams(BOOL paused);
-void PauseThirdADXTrack(int paused);
+void PauseVoiceLine(int paused);
 int TextureKeyForKind(int kind);   // FileManager.hpp
 
 UINT findInEventMappingArray(UINT targetId);   // 0x0002ABC0

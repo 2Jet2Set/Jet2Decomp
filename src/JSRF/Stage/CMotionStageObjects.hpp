@@ -10,7 +10,7 @@ the methods (0x000B1290-0x000B2D3F, with the scalar deleting destructor at
 #ifndef CMOTIONSTAGEOBJECTS_HPP
 #define CMOTIONSTAGEOBJECTS_HPP
 
-#include "CStageParentObject.hpp" // ColliderBox, Progress, StageObjectPlacement, CStageObjectManager
+#include "CStageParentObject.hpp" // ColliderBox, CModel, StageObjectPlacement, CStageObjectManager
 #include "../Actor/CSwingDoors.hpp" // Motion
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -37,14 +37,14 @@ struct MotionStageEntry {
 	StageObjectPlacement    placement;      // 0x0C
 	MotionSetRecord         data;           // 0x34
 	int                      regionHandle;
-	float                    regionValue;
+	float                    lightValue;
 	int                      drawn;
 	int                      visible;
 	int                      inView;
 	UINT                     fileIndex;      // 0x80
 	int                      soundHandle;
 	float                    frameStep;       // 0.5 for the models 0x812 and 0x813, else 1
-	Progress *      model;          // 0x8C
+	CModel *      model;            // 0x8C
 	Motion *     activeMotion;       // the motion in use
 	Motion *     motion;         // 0x94
 	float                    frame;          // 0x98, frame of the motion in use
@@ -71,7 +71,7 @@ struct MotionStageEntry {
 	ColliderSphere           collider;       // 0x178
 	ColliderBoxPart *   boxTemplate;      // FileGet kind 7, the box the collider follows
 	ColliderBoxQuery      boxQuery;       // 0x194
-	ColliderBox         collider7;      // 0x1B8
+	ColliderBox         boxCollider;    // 0x1B8
 	CollisionTreeNode *                   collisionFile;      // collision file (FileGet kind 4)
 	ObjectCollisionNode *  collisionObject;      // its collision object (CSysColiManager::MakeObject)
 	ObjectCollisionEntry collisionEntry;      // registered each frame with CSysColiManager
@@ -94,13 +94,13 @@ struct CMotionStageObjects : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase); // inline, folded into 0x000B3DE0
 
 	void DrawEntry(UINT index);
-	void DrawEntryAtFrameZero(UINT index);
+	void DrawTurnedEntry(UINT index);
 	void PlaceEntry(UINT index);
 	void PlaceTurnedEntry(UINT index);
-	void FirstUpdateByState(UINT index);
-	void SecondUpdateKind0(UINT index);
-	void FirstUpdateKind1(UINT index);
-	void SecondUpdateKind2(UINT index);
+	void RunMotion(UINT index);
+	void StartOnTouch(UINT index);
+	void RunTwoMotions(UINT index);
+	void StartOnTouchBySide(UINT index);
 	void Nop1Arg(unsigned unused);      // what the table holds for a state with nothing to do
 };
 
@@ -112,11 +112,11 @@ extern MotionEntryUpdate g_firstUpdateMethods[3];
 extern MotionEntryUpdate g_secondUpdateMethods[3];
 
 // Takes the model key of a record. The constructor makes a nested set in place of an object when this is nonzero and the action flags have bit 3 set
-int IsNestedSetModel(UINT modelKey);
+int IsSortedModel(UINT modelKey);
 
 Motion * NewAnimation(Motion * anim, UINT frames);
 // Poses a model: the info of its model, the blend motion, 0, and a motion with its frame twice
-void PoseTreeAdded(struct ProgressMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-void operator_delete_wrapper(void * ptr);
+void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
+void FreeAnimation(void * ptr);
 
 #endif

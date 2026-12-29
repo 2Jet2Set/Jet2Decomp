@@ -1,18 +1,18 @@
 /* JSRF Decompilation: MUSASHI/FileStream.hpp
 Declarations for FileStream.cpp (MUSASHI, from 0x00178000): the stream object of the sound
-library, vtable 0x001E4020 (19 slots), the class the class factory CStreamFactory makes for the
-interface 0x001E3F44 and the file reader of CWave (CRiffFile) reads its data through.
+library, vtable 0x001E4020 (19 slots), the class the class factory CMFile2Factory makes for the
+interface 0x001E3F44 and the file reader of CWave (CMRIFFFile) reads its data through.
 OpenStream (StreamFactory.cpp) makes it.
 
 The slots are those of IFileStream (CWave.hpp, not included: it declares a second
-CMemoryStream): open (slot 3), read, seek, position,
+CMemStream): open (slot 3), read, seek, position,
 length, name, and so on. The object passes every call on to one of two inner streams: a memory
-stream (IMemoryStream of CMemoryStream, +0x0C, made by CreateMemStreamFromBuffer from a buffer) or a file stream
+stream (IMemoryStream of CMemStream, +0x0C, made by CreateMemStreamFromBuffer from a buffer) or a file stream
 (CLoopingStream, +0x10, opened with a path). A read that carries the flag 0x20
 is asynchronous: it records the request (+0x24 to +0x34) and resumes a thread (+0x14) whose
 callback (0x00178280) calls ReadNextChunk, which reads one chunk (+0x38 bytes) per tick and signals
 the event objects +0x18 and +0x1C when it is done. The objects at +0x14, +0x18, +0x1C and +0x20
-are made by StartAlertableThread and MakeNamedEvent and are only used through a few
+are made by StartAlertableThread and MakeEventGroup and are only used through a few
 slots, typed here by the slots the code calls.
 */
 
@@ -20,7 +20,7 @@ slots, typed here by the slots the code calls.
 #define FILESTREAM_HPP
 
 #include "ClassFactory.hpp"
-#include "CMemoryStream.hpp"
+#include "CMemStream.hpp"
 
 #define HRESULT_BUSY 0x800700AAL
 
@@ -87,7 +87,7 @@ struct OpenDesc {
 };
 
 extern "C" HRESULT __stdcall StartAlertableThread(ISyncObject * sync, int (__stdcall * callback)(DWORD, DWORD, CFileStream *), CFileStream * param, DWORD zero, ISyncObject * * out, DWORD zero2);
-extern "C" HRESULT __stdcall MakeNamedEvent(DWORD a, DWORD b, DWORD c, DWORD d, ISyncObject * * out, DWORD e);
+extern "C" HRESULT __stdcall MakeEventGroup(DWORD attributes, DWORD manualReset, DWORD initialState, DWORD eventName, ISyncObject * * out, DWORD e);
 HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemoryStream * * out, IUnknown * outer);
 
 // The stream object. Members are __stdcall (the object is the first stack argument).

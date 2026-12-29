@@ -200,8 +200,8 @@ struct ColliderCylinderPart {
 	D3DVECTOR to;      // 0x0C
 	float     radius;  // 0x18
 	D3DVECTOR offset;  // 0x1C, the movement of the centre
-	UINT      mask1;   // 0x28
-	UINT      mask2;   // 0x2C
+	UINT      type;   // 0x28
+	UINT      subtype;   // 0x2C
 };
 struct ColliderCylinder {
 	ColliderCylinderPart * parts;
@@ -216,7 +216,7 @@ struct ColliderCylinder {
 };
 struct ColliderBoxPart {
 	D3DVECTOR corners[8];
-	D3DVECTOR centre;  // 0x60
+	D3DVECTOR offset;  // 0x60
 	UINT      type;    // 0x6C
 	UINT      subtype; // 0x70
 };
@@ -235,15 +235,13 @@ struct ColliderBox {
 // What a collider test reports to one of the two queries (0x3C bytes): the
 // other collider's part, this collider's part, how deep they overlap and the
 // direction away from the other part. The subtypes are read a byte at a time
-// by CPlayer (the low byte selects the surface kind). For the contacts with
-// the stage that CPlayer makes itself (otherType 0, 1 and 10) otherOffset
-// holds the surface normal.
+// by CPlayer (the low byte selects the surface kind). otherType 0 is the player, 1 an enemy; the offsets are the movement of the parts since the previous frame.
 struct ColliderResult {
 	UINT             otherType;    // 0x00
 	union {
 		UINT         otherSubtype; // 0x04
 		struct {
-			UINT     kind     : 8; // 0x04, 1 and 2: an object, 3 and 4: the stage
+			UINT     otherPart     : 8; // 0x04, the part of the other: of a player 1 front, 2 rear, 3 left, 4 right
 			UINT     otherCondition : 8;     // 2: not counted
 			UINT     otherController : 8;
 			UINT     otherTeam : 8;
@@ -254,7 +252,7 @@ struct ColliderResult {
 	union {
 		UINT         selfSubtype;  // 0x18
 		struct {
-			UINT     bit      : 8; // 0x18, kind of the surface
+			UINT     selfPart      : 8; // 0x18, the part of the player: 1 front, 2 rear, 3 left, 4 right
 			UINT     selfCondition : 8;
 			UINT     unused_0x1A : 8;
 			UINT     unused_0x1B : 8;
@@ -355,29 +353,29 @@ struct ObjectModelNode {
 // The collision object of an object file (MakeObject makes it from the
 // collision tree): a node of objectCollisionLists (by id & 0xFF) that is also
 // on the list of all of them (objectCollisions)
-struct ObjectCollisionPoint {
-	int       a;
-	D3DVECTOR v;
-	float     b;
+struct ObjectRider {
+	int       actId;
+	D3DVECTOR position;
+	float     weight;
 };
 struct ObjectCollisionNode {
 	ObjectModelNode *        model;      // 0x00, the copy of the collision tree (what MoveObjectCollision poses)
 	UINT                     id;         // 0x04
 	int                      objectId;   // 0x08, -1 for none
-	ObjectCollisionPoint     points[4];  // 0x0C
-	UINT                     pointCnt;   // 0x5C
+	ObjectRider     riders[4];           // 0x0C
+	UINT                     riderCnt;   // 0x5C
 	ObjectCollisionNode * *  bucketPrev; // 0x60
 	ObjectCollisionNode *    bucketNext; // 0x64
 	ObjectCollisionNode * *  prev;       // 0x68
 	ObjectCollisionNode *    next;       // 0x6C
 };
 
-// A hit a rail node keeps for the player's grind (20 bytes)
-struct ObjectGrindPathNodeHit {
+// Who grinds the rail of an object (20 bytes)
+struct RailRider {
 	int   actId;    // 0x00
 	int   segment;  // 0x04
 	float t;        // 0x08, how far along the segment
-	float radius;   // 0x0C
+	float weight;   // 0x0C
 	BOOL  forward;  // 0x10
 };
 
@@ -392,8 +390,8 @@ struct ObjectGrindPathNode {
 	int                   objectId;   // 0x30, -1 for none
 	int                   active;     // 0x34
 	UINT                  id;         // 0x38
-	ObjectGrindPathNodeHit hits[4];   // 0x3C
-	UINT                  hitCnt;     // 0x8C
+	RailRider riders[4];                // 0x3C
+	UINT                  riderCnt;   // 0x8C
 	ObjectGrindPathNode * * bucketPrev; // 0x90
 	ObjectGrindPathNode * bucketNext; // 0x94
 	ObjectGrindPathNode * * prev;     // 0x98, in objectGrindPaths
@@ -481,7 +479,7 @@ struct CSysColiManager {
 	ObjectCollisionNode * *      objectCollisionListEnds[256]; // 0x484
 	ObjectCollisionNode *        objectCollisions;             // 0x884
 	ObjectCollisionNode * *      objectCollisionsEnd;          // 0x888
-	UINT                         objectGrindPathCnt;           // 0x88C
+	UINT                         nextRailId;                   // 0x88C
 	ObjectGrindPathNode *        objectGrindPathLists[256];    // 0x890
 	ObjectGrindPathNode * *      objectGrindPathListEnds[256]; // 0xC90
 	ObjectGrindPathNode *        objectGrindPaths;             // 0x1090
@@ -499,7 +497,7 @@ struct CSysColiManager {
 	void addColliderSphereQuery(ColliderSphereQuery * query);
 	void addColliderCylinderQuery(ColliderCylinderQuery * query);
 	void addColliderBoxQuery(ColliderBoxQuery * query);
-	void RunQueries();
+	void QueryStage();
 	BOOL AxisBoxesOverlap(AABB * boundsA, AABB * boundsB);
 	BOOL SpheresTouch(float * sphereA, float * sphereB, float * depth);
 	BOOL SphereTouchesCapsule(float * sphere, float * capsule, float * depth);
@@ -510,10 +508,10 @@ struct CSysColiManager {
 	void CopyCollisionTree(ObjectModelNode * * cursor, CollisionTreeNode * src);
 	int  CollisionTreeSize(CollisionTreeNode * node);
 	void MoveObjectCollision(ObjectCollisionNode * collision, Motion * motion, float frame);
-	void RemoveNode(ObjectCollisionNode * node);
-	void AddPoint(UINT id, int a, D3DVECTOR * v, float b);
+	void RemoveObject(ObjectCollisionNode * node);
+	void AddRider(UINT id, int actId, D3DVECTOR * position, float weight);
 	ObjectGrindPathNode * FindGrindPathNode(UINT id);
-	void AddHit(UINT id, int actId, int segment, float t, float radius, BOOL forward);
+	void AddRailRider(UINT id, int actId, int segment, float t, float weight, BOOL forward);
 	void SegmentBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b);
 	void SegmentBoundsGrown(AABB * out, D3DVECTOR * a, D3DVECTOR * b, float extent);
 	void TriangleBounds(AABB * out, D3DVECTOR * a, D3DVECTOR * b, D3DVECTOR * c);
@@ -529,8 +527,8 @@ struct CSysColiManager {
 	BOOL FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId);
 	BOOL TraceSegment(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, SegmentHits * hits, UINT mask, int objectId);
 	int  NearestContact(SegmentHits * hits, void * * nearest);
-	void setupSphereCollider(ColliderSphere * out, ColliderSphere * templ);
-	void setupCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ);
+	void TransformSphereCollider(ColliderSphere * out, ColliderSphere * templ);
+	void TransformCylinderCollider(ColliderCylinder * out, ColliderCylinder * templ);
 	ColliderSphere * createColliderSphere(ColliderSphere * templ);
 	ColliderCylinder * createColliderCylinder(ColliderCylinder * templ);
 	void freeCollider(void * collider);
@@ -553,7 +551,7 @@ struct CSysColiManager {
 	void TestQueryPairs();
 	void PoseCollisionTree(ObjectModelNode * node);
 	UINT MakeRail(ObjectGrindPathFile * file, int objectId);
-	void calledDuringExec();
+	void RunAllQueries();
 	void PoseObject(void * collision);
 	ObjectCollisionNode * MakeObject(CollisionTreeNode * file, int objectId);
 };

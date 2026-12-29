@@ -1,7 +1,7 @@
 /* JSRF Decompilation: JSRF/Core/FRNG.hpp
 Types of the object 0x00066920-0x0006698F: FRNG (global g_fRng at 0x00251F28),
 the game's random number generator. Several objects keep an FRNG of their own
-(ClothGrid, PlayerSnapshot).
+(ClothGrid, CPeopleShared).
 */
 
 #ifndef FRNG_HPP

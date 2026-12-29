@@ -2,7 +2,7 @@
 Object 0x00137570-0x001379DF: the versus menu CVersusMenu (action 0x1DEB, vtable 0x001DEA20;
 the exception handlers 0x0018A330 and 0x0018A348 serve its constructor and destructor).
 
-The menu makes four children: CVersusCamera (the camera), CVersusModeSelect, the roboy menu and
+The menu makes four children: CVersusCamera (the camera), CVersusModeSelect, CCharacterGrid and
 CVersusTagSelect (the tags), resets the lighting and sets the default tags of the four players.
 */
 
@@ -81,11 +81,11 @@ void CVersusMenu::Exec0Default() {
 
 // Address: 0x001377C0
 // Status: matching
-// When the menu is left from the pages 5 and 6 (global 0x1BA), puts the characters of the players that picked
+// With the team settings 5 and 6 (global 0x1BA), puts the characters of the players that picked
 // one (non-negative) in the first places of the character globals 13-16 and clears the others.
 CVersusMenu::~CVersusMenu() {
-	DWORD page = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
-	if (page >= 5 && page <= 6) {
+	DWORD teams = g_lpActMan->GetGlobal((eGLOBAL)0x1BA);
+	if (teams >= 5 && teams <= 6) {
 		DWORD characters[4];
 		eGLOBAL global = eGLOBAL_CHARID_P1;
 		DWORD * character = characters;

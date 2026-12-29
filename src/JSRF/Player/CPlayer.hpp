@@ -1,8 +1,8 @@
 /* JSRF Decompilation: JSRF/Player/CPlayer.hpp
-Classes used by the object at 0x000432E0: PickupList spawns collectible pickups from a
-mission bin, CMysteryTapeCollectView is a draw-tree view, and two unnamed
-action classes (vtables 0x001CA6C8 and 0x001CA748) draw misc-file models the
-same way PickupList does.
+Classes used by the object at 0x000432E0: CPickupList spawns collectible pickups from a
+mission bin, CMysteryTapeCollectView is a draw-tree view, and
+CSpawnedGraffitiSoul and CMysteryTape (vtables 0x001CA6C8 and 0x001CA748) draw
+misc-file models the same way CPickupList does.
 
 */
 
@@ -51,18 +51,18 @@ struct GraffitiSoul {
 	DWORD     unused_0x2C;
 };
 
-// Argument of SpawnMysteryTape and the CCollectible constructor: a position and
-// the index of an eFLAGLIST_SPECIAL flag (set once the object is collected).
+// Argument of SpawnMysteryTape and the CMysteryTape constructor: a position and
+// the index of an eFLAGLIST_RIDDLETAPE flag (set once the object is collected).
 struct MysteryTapePlacement {
 	D3DVECTOR position;
 	DWORD     flagIndex;
 };
 
-// Model pointers loaded by the PickupList constructor
-extern Progress * g_miscFile1Pointers[18];
+// Model pointers loaded by the CPickupList constructor
+extern CModel * g_miscFile1Pointers[18];
 extern Motion * g_miscFile4Pointers[9];   // the motions of the misc file (kind 4)
 
-// One entry of PickupList's array (0x54
+// One entry of CPickupList's array (0x54
 // bytes). Position and type are copied from a MissionBinPickup; the other
 // fields are set at spawn time.
 struct Pickup {
@@ -102,7 +102,7 @@ struct CPlayerInput : CActBase {
 	UINT   keepYawFrames;         // 0x6C, frames the camera keeps its angle
 	struct Route * route;         // 0x70, route of a computer player (state 4)
 	struct RouteEntry * routeEntry; // 0x74, its active entry
-	SectionRegion * sectionRegion; // 0x78, handle of g_routeSectionManager (the sections the route blocks)
+	SectionRegion * sectionRegion; // 0x78, handle of g_routeSectionManager (the sections of the route)
 	DWORD  willPlayVictoryDance;  // 0x7C, from the player slot, handed to CPlayer::ResetAtStart
 	int    pathGraph;             // 0x80, graph of the path searched, -1 for none
 	int    pathFirstNode;         // 0x84, first node of the path
@@ -138,13 +138,13 @@ struct CPlayerInput : CActBase {
 	void ResetState();
 	void StartMemberState(struct PlayerStart * member);
 	void setWillPlayVictoryDance(BOOL bVal);
-	void RequestIntro();
+	void RequestVictoryAnimation();
 	void SkipInput();
 	BOOL IsConditionMet(struct PathGraph * condition);
 	BOOL IsOnPath(struct PathGraph * graph);
 	BOOL SearchGraph(struct PathGraph * graph, struct PathNode * node, D3DVECTOR * from, UINT * path, UINT depth, float length, D3DVECTOR * to, float * best, int graphIndex);
-	BOOL IsInGoalNode(struct PathGraph * graph);
-	BOOL IsSectionBlocked(int * sectionIndices, int sectionCount);
+	BOOL IsOnGraph(struct PathGraph * graph);
+	BOOL AreSectionsOpen(int * sectionIndices, int sectionCount);
 	BOOL IsPathStillValid(struct RouteTarget * target);
 	BOOL FindPath(struct RouteTarget * target, D3DVECTOR * from, D3DVECTOR * to);
 	BOOL FindPathToTarget(struct RouteTarget * target);
@@ -161,7 +161,7 @@ struct CPlayerInput : CActBase {
 };
 
 // Owned by the player (an array of ten at 0xF5C)
-#include "../Effect/CClothGrid.hpp"
+#include "../Core/CClothGrid.hpp"
 
 // Enums of CPlayer. The CPlayer
 // members that hold them are declared UINT or int: the code compares
@@ -202,7 +202,7 @@ enum CameraMode {
 	CAMMODE_HANDPLANT          = 7,
 	CAMMODE_LOCKON             = 9,
 	CAMMODE_CAMERAREGION = 10,
-	CAMMODE_DROWN              = 11,
+	CAMMODE_STAGEFALL              = 11,
 	CAMMODE_TALK               = 12,
 	CAMMODE_GRAFFITI           = 13,
 	CAMMODE_FIRSTPERSON        = 14,
@@ -269,7 +269,7 @@ struct PlayerMoveStats {
 // FileGet(eFILETYPE_CURRENT_PLAYER, charID, 6, 0)
 struct PlayerStats {
 	int                 maxStamina;    // 0x00
-	int                 weight;               // 0x04, radius of the rail and point hits (AddHit, AddPoint)
+	int                 weight;               // 0x04, weight on the object stood on and the rail (AddRider, AddRailRider)
 	float               voiceSeconds;
 	int                 maxCans;       // 0x0C
 	float               sprayDelay;    // 0x10
@@ -278,13 +278,13 @@ struct PlayerStats {
 	float               dropRateHeld;  // 0x1C, crawl drop rate with the button held
 	int                 tiredStamina;  // 0x20
 	int                 damageRam;     // 0x24
-	int                 damageCopHold; // 0x28
+	int                 damageHold;    // 0x28
 	int                 damageMisc;    // 0x2C
-	int                 damageFence;   // 0x30
+	int                 damageBarricade; // 0x30
 	int                 damageFire;    // 0x34
 	int                 damageGun;     // 0x38
 	int                 damageExplosion; // 0x3C
-	int                 damageFall;    // 0x40, also the damage of DamageThrowsBall
+	int                 damageFall;    // 0x40, also the damage of CrashLand
 	int                 damageHardLanding; // 0x44, damage of the harder landings
 	int                 damageStageFall; // 0x48, damage of the stage fall
 	int                 cansToBoost;   // 0x4C
@@ -312,13 +312,13 @@ struct PlayerStats {
 	float               gStamina;      // 0x1DC
 };
 
-// Default parameters (0x002158B0), see CPlayer::restoreStats
+// Default parameters (0x002158B0), see CPlayer::UseDefaultStats
 extern PlayerStats g_defaultStats;
 
 // The tuning of the player's movement, timers and speeds (g_playerParams)
 struct PlayerParams {
 	int   invulnerableTime; // 0x00, frames of invulnerability after a hit
-	int   copHoldTime; // 0x04, frames a cop holds the player
+	int   holdDamageTime; // 0x04, frames of a hold before it costs stamina
 	int   unused_0x08;     // 0x08
 	float unused_0x0C;      // 0x0C
 	float unused_0x10;     // 0x10
@@ -433,7 +433,7 @@ struct CPlayer : CPlayerBase {
 	GrindPathRow * grindPathRows;       // 0x64, current player file 7 + 0x300
 	struct FrameFlagLists * frameFlagLists; // 0x68, current player file 7 + 0x900
 	int       randomSeed; // 0x6C
-	struct ICurve * jumpCurve; // 0x70, made by CreateObjectSets with 13 entries, released by ReleaseObjectSets
+	struct ICurve * jumpCurve; // 0x70, made by CreateCurves with 13 entries, released by ReleaseCurves
 	int       jumpCurveCount; // 0x74
 	struct ICurve * unusedBlendCurve;      // 0x78, 11 entries
 	int       unusedBlendCurveCount;      // 0x7C
@@ -449,7 +449,7 @@ struct CPlayer : CPlayerBase {
 	float     deceleration; // 0x12C
 	float     skateLean; // 0x130
 	int       stickReleased; // 0x134
-	int       introStarted;       // 0x138
+	int       victoryAnimationStarted; // 0x138
 	D3DVECTOR bodyPoints[5]; // 0x13C
 	D3DVECTOR bodyPoint5; // 0x178
 	D3DVECTOR bodyPoint6; // 0x184
@@ -528,7 +528,7 @@ struct CPlayer : CPlayerBase {
 	struct TagData * backTag; // 0x46C, the tag on the player's back
 	int       bumped; // 0x470
 	int       bumpAnimation; // 0x474
-	int       copHoldTimer; // 0x478
+	int       holdDamageTimer; // 0x478
 	Motion *  animationFiles[329]; // 0x47C
 	Motion * currentPose; // 0x9A0, a pose (NewAnimation)
 	Motion * previousPose; // 0x9A4, a pose (NewAnimation)
@@ -620,7 +620,7 @@ struct CPlayer : CPlayerBase {
 	int       grindStopFrames;        // 0xB00
 	int       skipRailSearch;       // 0xB04
 	int       unused_0xB08;           // 0xB08
-	float     steerFactor; // 0xB0C
+	float     slopeFactor; // 0xB0C
 	int       grindComboSide; // 0xB10
 	int       grindComboStep; // 0xB14
 	int       verticalGrindUp;    // 0xB18
@@ -642,7 +642,7 @@ struct CPlayer : CPlayerBase {
 	int       savedPitch; // 0xB68
 	CollisionPlane * lastWallPlane; // 0xB6C
 	CollisionPlane wallPlane;       // 0xB70
-	float     contactRatio; // 0xB90
+	float     slopeRatio;   // 0xB90
 	int       handplantHeld; // 0xB94
 	int       leavingHandplant;      // 0xB98
 	int       handplantPhase; // 0xB9C
@@ -694,12 +694,12 @@ struct CPlayer : CPlayerBase {
 	float     dropFade;       // 0xC6C
 	void *    commonSfxFileID; // 0xC70
 	void *    playerSfxFileID; // 0xC74
-	UINT      moveLoopKind; // 0xC78
-	int       moveLoopSound; // 0xC7C
+	UINT      grindLoopKind; // 0xC78
+	int       grindLoopSound; // 0xC7C
 	int       boostLoopSound; // 0xC80
 	int       tiredLoopSound; // 0xC84
-	int       loopSound; // 0xC88
-	int       animationLoopSound; // 0xC8C
+	int       fallVoice; // 0xC88
+	int       slideLoopSound;     // 0xC8C
 	PlayerStats * stats; // 0xC90
 	UINT      frameCounter; // 0xC94
 	eACTID    cameraActID; // 0xC98
@@ -765,10 +765,10 @@ struct CPlayer : CPlayerBase {
 	int       lookingAround;        // 0xF18
 	int       standingIdle;       // 0xF1C
 	struct PlayerModel * models[13];             // 0xF20
-	struct PlayerModel * shadowModel; // 0xF54
-	struct PlayerModel * overlayModel;       // 0xF58
+	struct PlayerModel * gizaModel;   // 0xF54
+	struct PlayerModel * shadowModel;        // 0xF58
 	CClothGrid * partObjects[10];       // 0xF5C
-	float     regionValue; // 0xF84
+	float     lightValue;  // 0xF84
 	int       modelIndex; // 0xF88
 	UINT      partModels[3]; // 0xF8C, models of the three parts
 	int       stamina; // 0xF98
@@ -837,7 +837,7 @@ struct CPlayer : CPlayerBase {
 	UINT      grindComboCount; // 0x10CC
 	int       airTricks; // 0x10D0
 	UINT      airComboCount; // 0x10D4
-	int       introRequested;       // 0x10D8
+	int       victoryAnimationRequested; // 0x10D8
 	D3DVECTOR respawnPosition; // 0x10DC, saved when the player drowns or falls, where the respawn puts him
 	int       respawnAngles[3]; // 0x10E8, saved when the player drowns or falls
 	int       eventAnimation; // 0x10F4
@@ -880,15 +880,15 @@ struct CPlayer : CPlayerBase {
 	virtual void DrawListUncoveredPause(unsigned);  // inline, folded into 0x000B3DE0
 
 	// Defined in JSRF/PlayerHelpers
-	void  SetModelColour(struct ModelNode * node, DWORD colour);
+	void  SetModelColour(struct ModelMesh * mesh, DWORD colour);
 	// Helpers that do not use this (callers pass it in ecx)
 	int   Pitch(D3DVECTOR * v);
 	int   Roll(D3DVECTOR * v);
 	int   SlopeAngle(int angle, D3DVECTOR * normal);
 	int   AngleFromUp(D3DVECTOR * v);
 	int   DownHeading(int * angles);
-	void  PathPointIndex(D3DVECTOR * out, GrindPathNode * points, int index, int count);
-	void  PathNormalIndex(D3DVECTOR * out, GrindPathNode * points, int index, int count);
+	void  PathPoint(D3DVECTOR * out, GrindPathNode * points, int index, int count);
+	void  PathNormal(D3DVECTOR * out, GrindPathNode * points, int index, int count);
 	int   Yaw(D3DVECTOR * v);
 	int   Elevation(D3DVECTOR * v);
 	BOOL  IsSamePlane(CollisionPlane * a, CollisionPlane * b, D3DVECTOR * points);
@@ -898,7 +898,7 @@ struct CPlayer : CPlayerBase {
 	void  SumPushes(D3DVECTOR * out, struct CollisionContact * contacts, UINT count);
 	void  PushOut3(D3DVECTOR * out, struct CollisionContact * contacts);
 	BOOL  FaceAlong(D3DVECTOR * dir, D3DVECTOR * alt, BOOL flipped, BOOL altWhenVertical);
-	void  CreateUpEffect();
+	void  CreateLandingEffect();
 	void  SetCameraFade(UINT colour, float step);
 	UINT  ParentNodeFlags();
 	int   HeadingOnPlane(CollisionPlane * plane);
@@ -924,10 +924,10 @@ struct CPlayer : CPlayerBase {
 	void  subtractCans(UINT count);
 	BOOL  cansGreaterOrEqual(int n);
 	int   CountHolders();
-	void  restoreStats(BOOL defaultStats);
+	void  UseDefaultStats(BOOL defaultStats);
 	void  ClearOverlayState();
 	void  resetActionCounters();
-	void  setQuantities(int cans, int staminaPercent, int item);
+	void  SetCansStaminaItem(int cans, int staminaPercent, int item);
 	void  SaveStart();
 	void  EnterEvent();
 	void  SetEventPose(Motion * pose, float blendSeconds, float frame);
@@ -941,7 +941,7 @@ struct CPlayer : CPlayerBase {
 	void  MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int * indexPtr, float * tPtr, BOOL backwards, float distance);
 	void  PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * points, int count, int index, float t, BOOL backwards, float distance);
 
-	// Defined in JSRF/PlayerMethodsTwo
+	// Defined in JSRF/PlayerCollision
 	void  FindGround(D3DVECTOR * position, int * angles);
 	void  AddStageQuery();
 	BOOL  HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from);
@@ -967,12 +967,12 @@ struct CPlayer : CPlayerBase {
 	void  FollowTagStamina();
 	void  PlayReactionVoice1(); // defined in another object
 	int   SprayAnimation(D3DVECTOR * target);
-	void  ReportPaint(D3DVECTOR * position);
+	void  CreatePaintEffect(D3DVECTOR * position);
 	int   FollowTagOutline(int yaw);
 	void  UpdateTalkTrigger(int canStart);
 	void  SetupSphereQuery();
-	int   ContactAnimation(ColliderResult * contact);
-	int   FlyingContactAnimation(ColliderResult * contact);
+	int   PlayerContactSide(ColliderResult * contact);
+	int   ContactSide(ColliderResult * contact);
 	int   rollVsItem();
 	void  PlayLockOn(); // defined in another object
 	void  Bump();
@@ -986,23 +986,23 @@ struct CPlayer : CPlayerBase {
 	void  PlayProfKGoodJob();
 	void  playSpraySound();
 	void  PlayTagFinished();
-	int   TakePlayerContact(int * animation, float * speed, float scale);
+	int   TakePlayerContact(int * side, float * speed, float scale);
 	UINT  SweepSphere(D3DVECTOR * from, D3DVECTOR * to, D3DVECTOR * ref, struct CollisionContact * contacts, UINT count, UINT mask, float radius);
 	UINT  SweepBody(D3DVECTOR * from, D3DVECTOR * to, struct CollisionContact * contacts, UINT count, UINT mask, float radius);
-	int   FindRailOrWallAhead(D3DVECTOR * position, int * angles, D3DVECTOR * from, struct CollisionPlane * plane);
+	int   FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * from, struct CollisionPlane * plane);
 	void  FindFreePlace(D3DVECTOR * position, int * angles);
 	BOOL  FindRailAhead(D3DVECTOR * point, int * angles, D3DVECTOR * from);
 	BOOL  FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles);
 	BOOL  LandOnGrindSurface();
 	int   MoveAlongWall(D3DVECTOR * out);
 	// Defined in JSRF/PlayerMovement (contacts of the sphere query by kind)
-	int   FindDeepestContactType1(int * side, float * depth);
-	int   FindDeepestContactType4(int * side, float * depth);
-	int   FindDeepestContactType5(int * side, float * depth);
-	int   FindDeepestContactType9(int * side, float * depth);
-	int   FindDeepestContactType6(int * side, float * depth);
-	int   FindDeepestContactType7(int * side, float * depth);
-	int   FindDeepestContactType8(int * side, float * depth);
+	int   FindEnemyContact(int * side, float * depth);
+	int   FindMiscContact(int * side, float * depth);
+	int   FindTrainOrFootContact(int * side, float * depth);
+	int   FindBarricadeContact(int * side, float * depth);
+	int   FindExplosionContact(int * side, float * depth);
+	int   FindFireContact(int * side, float * depth);
+	int   FindGunContact(int * side, float * depth);
 	void  TakePickups();
 	int   MoveStep(int * angle, D3DVECTOR * from);
 	int   MoveAirborne(int * angle, D3DVECTOR * from);
@@ -1014,18 +1014,18 @@ struct CPlayer : CPlayerBase {
 	void  PlayProfKGotGraffitiSoul();
 	void  PlayFlagGet();
 	BOOL  IsMirrored();
-	// (end of the PlayerMethodsTwo declarations)
+	// (end of the PlayerCollision declarations)
 
 	// Defined in other objects
 	// Called by CPlayerInput (PlayerCameraModes)
-	void NextState(int previousState);
+	void EnterSkate(int landingKind);
 	void UpdateSkateMove();
-	void PreSkate(int angle);
-	void SkateMoveResult1(int angle);
-	void SkateMoveResult2(int angle);
-	void SkateMoveResult3(int angle);
+	void DispatchSkateInAir(int angle);
+	void DispatchSkateOnGround(int angle);
+	void DispatchSkateOnRail(int angle);
+	void DispatchSkateOnWall(int angle);
 	int  UpdateSkateState(int afterContact);
-	int  Accelerate();
+	int  SkateOffEdge();
 	int  SkateStep();
 	int  SkateStepAfterContact();
 	void ApproachTargetSpeed();
@@ -1043,39 +1043,39 @@ struct CPlayer : CPlayerBase {
 	void EnterTalkWait(int unused);
 	void EnterTalkTurn();
 	void LoadCharacterFiles(UINT charId);
-	void CreateObjectSets();
-	void LoadStateValues();
+	void CreateCurves();
+	void LoadGrindPathStep();
 	int  StartBoostLoop();
 	int  Drown();
 	int  EnterPitRespawn();
 	int  PitFall();
 	void QueueLockOn();
 	void TakeLockOn();
-	int  StartAnimationLoop();
+	int  StartSlideLoop();
 	void PlayThrowVoice();
 	void DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBall);
 	void FreePoses();
 	void Blink();
 	void UpdatePose();
 	void StopLoopSounds();
-	void ReleaseObjectSets();
-	// 0x00090640-0x00092A79 (PlayerLandState)
+	void ReleaseCurves();
+	// 0x00090640-0x00092A79 (PlayerHits)
 	int  MoveWallRide(int * out);
 	int  MovePipeAir(int * heading, int wantsHandplant);
-	int  FindPriorityContact(int * animation, int * speed);
+	int  FindPriorityContact(int * side, int * speed);
 	void UpdateLightHit();
-	void GroundTurn0(int direction);
-	void GroundTurn1(int direction);
-	void GroundTurn2(int direction);
-	void GroundTurn3(int direction);
+	void DispatchLightHitInAir(int direction);
+	void DispatchLightHitOnGround(int direction);
+	void DispatchLightHitOnRail(int direction);
+	void DispatchLightHitOnWall(int direction);
 	void GroundCoast();
 	void GroundStop();
 	void UpdateAirHitFrame();
-	void UpdateAirborne();
-	void AirTurn0(int direction);
-	void AirTurn1(int direction);
-	void AirTurn2(int direction);
-	void AirTurn3(int direction);
+	void UpdateHeavyHit();
+	void DispatchHeavyHitInAir(int direction);
+	void DispatchHeavyHitOnGround(int direction);
+	void DispatchHeavyHitOnRail(int direction);
+	void DispatchHeavyHitOnWall(int direction);
 	void ApplyFallStep();
 	void EnterLightHit();
 	void SetJumpSteps(float distance, UINT riseFrames, UINT fallFrames);
@@ -1083,7 +1083,7 @@ struct CPlayer : CPlayerBase {
 	void SetPitchFromSlope();
 	void UpdateTagFrame();
 	void UpdateDrown();
-	void WaitForNextState();
+	void SkateWhenAnimationDone();
 	void UpdatePitRespawn();
 	void UpdatePit();
 	int  ReverseLightHit();
@@ -1093,40 +1093,40 @@ struct CPlayer : CPlayerBase {
 	void PlayProfKPit();
 	void PlayDrownSound();
 	int  ReverseHalfHeavyHit();
-	int  StartBackwardJump();
-	int  ReverseLightHitAnim95();
-	int  ReverseLightHitAnim91();
-	int  StartForwardJump();
-	int  LightHitBrakeAnim94();
-	int  LightHitBrakeAnim92();
-	int  StartBackwardJumpPlain();
-	int  FallSlowedAnim95();
-	int  StartForwardJumpPlain();
-	int  FallSlowedAnim99();
+	int  KnockBackward();
+	int  ReverseFromFrontHit();
+	int  ReverseFromSideHit();
+	int  KnockForward();
+	int  BrakeFromRearHit();
+	int  BrakeFromRearSideHit();
+	int  KnockBackwardInAir();
+	int  FallFromFrontHit();
+	int  KnockForwardInAir();
+	int  FallFromRearHit();
 	void dropBall();
 	void ThrowHeldBall();
 	void PassBall(int controllerIndex, int team);
 	void EnterHeavyHit();
-	int  DamageThrowsBall();
+	int  CrashLand();
 	void ApplyDeceleration();
-	void StopLoopSound();
+	void StopFallVoice();
 	int  IsFallingBackward();
-	// 0x00099AA0-0x0009B4C5 (PlayerAirState) and its callees
+	// 0x00099AA0-0x0009B4C5 (HalfpipeSkateState, AirborneState) and its callees
 	int ResolveLanding();
 	void UpdateHalfpipeSkateFrame();
 	void UpdateHalfpipeSkateState();
 	void UpdateAirborneState();
-	void DispatchAir0(int index);
-	void DispatchAir1(int index);
-	void DispatchAir2(int index);
-	void DispatchAir3(int index);
+	void DispatchJumpInAir(int index);
+	void DispatchJumpOnGround(int index);
+	void DispatchJumpOnRail(int index);
+	void DispatchJumpOnWall(int index);
 	int UseItemWithoutButton();
 	int StartWallride();
 	void SetJumpCurve(float distance, UINT riseFrames, UINT fallFrames);
 	void SetFallCurve(float distance, int riseFrames, UINT fallFrames);
 	void SetCurveSpeed();
 	void StartLanding();
-	void SetAirTurn();
+	void SetTakeoffPitch();
 	void AccelerateWhileHeld();
 	void TurnToStick();
 	int ResolveJumpLanding();
@@ -1135,14 +1135,14 @@ struct CPlayer : CPlayerBase {
 	void Jump(int jumpKind);
 	void UpdateAirFrame();
 	void ResetParentState();
-	void NextStateIfVictoryDance();
-	void SetStateAnimation();
+	void SkateIfVictoryDance();
+	void UpdateTalkFrame();
 	void UpdateTalkWaitFrame();
 	void UpdateTalkWaitState();
 	void UpdateTalkTurnFrame();
 	void UpdateTalkTurnState();
 	void StartHalfpipeSkate(int fromLanding, int createEffect, int playLanding, float speed);
-	void ChooseHalfpipeAction();
+	void UpdateHalfpipeSkate();
 	void ContinueHalfpipeSkate();
 	void halfpipeAir();
 	void handplant();
@@ -1157,20 +1157,20 @@ struct CPlayer : CPlayerBase {
 	void playLongVoice();
 	void playShortVoice();
 	void PlayTrickFail();
-	void StartLoopSound();
+	void StartFallVoice();
 	int NextJumpTrickAnimation();
 	struct PlayerStateEntry * GetStateEntry(int animationId);
 	int EntryAnimationIndex(int animationId);
 	int StartTiredLoop();
-	void FollowLoopSound();
+	void FollowFallVoice();
 	void PlayAnimationVoice();
-	int PlayMoveLoop(UINT kind);
-	void TrickSound(int kind);
+	int StartGrindLoop(UINT kind);
+	void PlaySkateSound(int kind);
 	float EntryAnimationFrames(int animationId);
 	void PlayPlayerCue(UINT cue);
 	// 0x0009B4D0-0x0009C3B1 (PlayerCombo) and its callees
 	void UpdateClearOverlay();
-	int ThrowBomb(int isBall, int targetId);
+	int ThrowBombOrBall(int isBall, int targetId);
 	int PlaceMine();
 	void ResetComboLevel();
 	void ResetComboCount();
@@ -1179,13 +1179,13 @@ struct CPlayer : CPlayerBase {
 	void PlayProfKLongIdle();
 	void PlayProfKLowStaminaClip();
 	void PlayProfKDamageClip();
-	void ShowPopup(int animation, int position);
+	void ShowPopup(int animation, int nameGroup);
 	void IncrementGrindScore(UINT trickType);
 	void ShowWallridePopup();
-	void wallrideHandlplantScore();
-	void ShowFlagPopup();
+	void wallrideHandplantScore();
+	void ShowHandplantPopup();
 	void EndCombo();
-	// 0x0009C3C0 object (PlayerPartSettings)
+	// 0x0009C3C0 object (PlayerItems)
 	Motion * EntryAnimation(int animationId, int ignoreTired);
 	UINT GetAnimationFlags(int animationId); // field at 0x14 of the 24-byte entry of the animation table at 0x0020E910
 	void PlaySelectVoice();
@@ -1198,92 +1198,92 @@ struct CPlayer : CPlayerBase {
 	void PoseSkatingFast();
 	void PoseFirstFrame();
 	void PoseBySlope();
-	void PoseTurnBlend();
-	void PoseHandplantHold();
-	void PlayOneShotAnimation();
-	void AnimateMovement();
-	void AnimateMovementLean();
-	void AnimateMovementNoLoop();
+	void PoseSlideSlopeUp();
+	void PoseSlideSlopeDown();
+	void PoseEventMotion();
+	void PoseFirstThenFollow();
+	void PoseFirstThenFollowSlope();
+	void PoseFirstThenFollowLean();
 	int IsAnimationOnce(int animationId); // field at 0x00 of the 24-byte entry of the animation table at 0x0020E920
 	Motion * EntryAnimationVariant(int animationId, int variant);
-	// 0x00092A80-0x00094AAF (PlayerLandState)
-	void DispatchDamage(int kind, float hitSpeed);
-	void DispatchContact(int kind, float hitSpeed);
-	int DispatchContactResult(int kind, float hitSpeed);
-	int ResetBoost(int animation, int hitSpeed);
-	void GrindRammedContact(int animation, int hitSpeed);
-	void GunContact(int animation, int hitSpeed);
-	void AirGunContact(int animation, int hitSpeed);
+	// 0x00092A80-0x00094AAF (PlayerHits)
+	void GroundPlayerContact(int side, float hitSpeed);
+	void AirPlayerContact(int side, float hitSpeed);
+	int GrindPlayerContact(int side, float hitSpeed);
+	int ResetBoost(int side, int hitSpeed);
+	void GrindRammedContact(int side, int hitSpeed);
+	void GunContact(int side, int hitSpeed);
+	void AirGunContact(int side, int hitSpeed);
 	void EnterDrop();
-	int ResetBoostToFlatSkate(int animation, int hitSpeed);
-	void GroundRammedContact(int animation, int hitSpeed);
-	void AirRammedContact(int animation, int hitSpeed);
+	int ResetBoostToFlatSkate(int side, int hitSpeed);
+	void GroundRammedContact(int side, int hitSpeed);
+	void AirRammedContact(int side, int hitSpeed);
 	void UpdateDrop();
 	void SteerCrawl();
 	void UpdateGroundHitFrame();
 	void UpdateRise();
-	int ReverseRamHit91();
-	int ReverseRamLayerA4();
-	int ReverseRamLayerA5();
+	int ReverseRamHitFront();
+	int ReverseRamFlinchLeft();
+	int ReverseRamFlinchRight();
 	int ReverseLightContact();
-	int LayerHitA4();
-	int LayerHitA5();
+	int FlinchLeft();
+	int FlinchRight();
 	int ShoutBump();
-	int PassBallBackJump();
-	int PassBallForwardJump();
+	int PassBallKnockBackward();
+	int PassBallKnockForward();
 	int PassBallReverseHit();
 	int PassBallReverseLight();
 	int DropBallReverseHalfHeavy();
-	int DropBallLayerA4();
-	int DropBallLayerA5();
+	int DropBallFlinchLeft();
+	int DropBallFlinchRight();
 	int DealRamDamage();
 	int RamReverseHeavy();
-	int RamLayerA4();
-	int RamLayerA5();
+	int RamFlinchLeft();
+	int RamFlinchRight();
 	int BumpRam();
 	int PassBallReverseHeavy();
 	int ReverseDropBall();
-	int PassBallBackJumpPlain();
-	int PassBallForwardJumpPlain();
+	int PassBallKnockBackwardInAir();
+	int PassBallKnockForwardInAir();
 	int ReverseHitDamagedDrop();
 	int ReverseLightDrop();
-	int HalfSpeedHitA3();
-	int HalfSpeedHitA4();
+	int HalfSpeedHitRear();
+	int HalfSpeedHitSide();
 	int StopHitAir();
-	int HitA1Drop();
-	int HitA2Drop();
+	int AirHitLeft();
+	int AirHitRight();
 	BOOL methodReturn0();
-	int TurnTiredBackJump();
-	int TurnTiredBackJumpPlain();
-	int TiredBackJumpPlain();
-	int GunHitRandomA4A5();
-	int GunHitA4();
-	int GunHitA5();
-	int GunHitRandomA1A2();
-	int GunHitA1();
-	int GunHitA2();
-	void MiscContact(int kind, int unused);
-	void AirMiscContact(int kind, int unused);
-	void ExplosionContact(int kind, int unused);
-	void AirExplosionContact(int kind, int unused);
-	int SlowCopContact(int kind, float hitSpeed);
+	int TurnTiredKnockBackward();
+	int TurnTiredKnockBackwardInAir();
+	int GrindTiredKnockBackward();
+	int GunHitRandomSide();
+	int GunHitLeft();
+	int GunHitRight();
+	int AirGunHitRandomSide();
+	int AirGunHitLeft();
+	int AirGunHitRight();
+	void MiscContact(int side, int unused);
+	void AirMiscContact(int side, int unused);
+	void ExplosionContact(int side, int unused);
+	void AirExplosionContact(int side, int unused);
+	int GroundEnemyContact(int side, float hitSpeed);
 	void LoseSpeed();
-	int AirCopContact(int kind, float hitSpeed);
-	void FenceContact(int kind, int unused);
-	void AirFenceContact(int kind, int unused);
-	int FireContact(int kind, int unused);
-	int RamHitA3();
-	int RamLayerA4Slow();
-	int RamLayerA5Slow();
-	int RamHitA94();
-	int RamLayerA4Pass();
-	int RamLayerA5Pass();
-	int SlowRamHit91();
-	int RamStart();
+	int AirEnemyContact(int side, float hitSpeed);
+	void BarricadeContact(int side, int unused);
+	void AirBarricadeContact(int side, int unused);
+	int FireContact(int side, int unused);
+	int GroundRamPush();
+	int SlowRamFlinchLeft();
+	int SlowRamFlinchRight();
+	int AirRamPush();
+	int RamPushFlinchLeft();
+	int RamPushFlinchRight();
+	int SlowRamHitFront();
+	int GrindRamPush();
 	int LoseSpeedDamage();
-	int TiredRamHitA3();
-	int TiredRamHitA94();
-	int ResetRamTired();
+	int GroundTiredRamPush();
+	int AirTiredRamPush();
+	int GrindTiredRamPush();
 	// callees defined in other objects
 	void SetLayerAnimation(int clip, int frameCount);
 	void PlayReactionVoice0();
@@ -1292,10 +1292,10 @@ struct CPlayer : CPlayerBase {
 	void PlayReactionVoice4();
 	void RumbleHit();
 	void UpdateWallrideState();
-	void WallrideMoveResult0(int angle);
-	void WallrideMoveResult1(int angle);
-	void WallrideMoveResult2(int angle);
-	void WallrideMoveResult3(int angle);
+	void DispatchWallrideInAir(int angle);
+	void DispatchWallrideOnGround(int angle);
+	void DispatchWallrideOnRail(int angle);
+	void DispatchWallrideOnWall(int angle);
 	int  LandOnGround();
 	int  LeaveWallride();
 	int  StartGrind();
@@ -1303,32 +1303,32 @@ struct CPlayer : CPlayerBase {
 	void UpdateWallrideFrame();
 	int  UpdateWallride();
 	int  TickWallride();
-	// 0x00097CB0-0x000980FF (PlayerGrindView)
+	// 0x00097CB0-0x000980FF (PlayerGrind)
 	void  UpdateGrindState();
-	void  DispatchGrind0(int index);
-	void  DispatchGrind1(int index);
-	void  DispatchGrind2(int index);
-	void  DispatchGrind3(int index);
+	void  DispatchGrindInAir(int index);
+	void  DispatchGrindOnGround(int index);
+	void  DispatchGrindOnRail(int index);
+	void  DispatchGrindOnWall(int index);
 	int   FallOffRail();
 	int   BumpOffRail();
-	void  ChangeSpeed();
-	float SteerFactor();
-	// 0x00098100-0x00099A9F (PlayerGrindView)
+	void  UpdateGrindSpeed();
+	float SlopeFactor();
+	// 0x00098100-0x00099A9F (PlayerGrind)
 	int   UpdateGrind();
 	void  SteerTowardsPipe(int turnRate);
-	void  ApproachContactRatio();
+	void  ApproachSlopeRatio();
 	void  UpdateHalfpipeSpeed();
 	void  SaveHandplantAngles();
 	void  SetPipeTurnLimit();
 	void  SteerHalfpipe();
 	void  UpdateHandplantFrame();
 	void  UpdateHalfpipeAirState();
-	void  DispatchHalfpipeAir0(int index);
-	void  DispatchHalfpipeAir1(int index);
-	void  DispatchHalfpipeAir2(int index);
-	void  DispatchHalfpipeAir3(int index);
+	void  DispatchHalfpipeJumpInAir(int index);
+	void  DispatchHalfpipeJumpOnGround(int index);
+	void  DispatchHalfpipeJumpOnRail(int index);
+	void  DispatchHalfpipeJumpOnWall(int index);
 	int   StartGrindAtVerticalSpeed();
-	void  UpdateAirTricks();
+	void  UpdateHalfpipeAir();
 	void  UpdateHandplant();
 	void  UpdateHalfpipeAirFrame();
 	int   PickComboAnimation();
@@ -1341,13 +1341,13 @@ struct CPlayer : CPlayerBase {
 
 
 // Spawned as an action object. Holds a copy of the pickups from the mission bin.
-struct PickupList : CActBase {
+struct CPickupList : CActBase {
 	Pickup * allocatedPickups; // 0x44
 	UINT     count;            // 0x48
 
-	PickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffCnt * pickupList);
+	CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffCnt * pickupList);
 	void GetModels();
-	virtual ~PickupList();
+	virtual ~CPickupList();
 
 	virtual void Exec0Default();                        // 0x00043370
 	virtual void Exec1Default();                        // 0x000433C0
@@ -1374,9 +1374,9 @@ struct CMysteryTapeCollectView : CDrawBase {
 // Exec0FreezeCam; only the first eight values are set or read there.
 struct CameraBlock {
 	D3DVECTOR position;  // copied to CDrawBase::cameraPosition
-	D3DVECTOR direction; // copied to CDrawBase::cameraTarget
-	DWORD     roll;  // 0x3555 on input, copied to CDrawBase::cameraRoll
-	DWORD     fov;  // copied to CDrawBase::cameraFov
+	D3DVECTOR direction; // a direction in the cameras of the files; SampleCameraAnim leaves the target here, copied to CDrawBase::cameraTarget
+	DWORD     roll;  // copied to CDrawBase::cameraRoll
+	DWORD     fov;  // copied to CDrawBase::cameraFov; the default blocks set 0x3555 in roll and 0 here, which the animation replaces
 	float     nearZ; // 0x20, SetProjection's near plane
 	float     farZ;  // 0x24, SetProjection's far plane
 	DWORD     pad_0x28[6];
@@ -1398,29 +1398,29 @@ struct GraffitiSoulList {
 
 	~GraffitiSoulList() { }
 	GraffitiSoulNode * FindNode(UINT id);
-	void RemoveNode(UINT id);
+	void RemoveObject(UINT id);
 	UINT Add(GraffitiSoul * soul);
 	void Erase(GraffitiSoulNode * node);
 	GraffitiSoulNode * GetHead(); // the body is Language::Get's, folded with it
 };
 
 // Action class with vtable 0x001CA6C8: an object at a position that stays
-// until its eFLAGLIST_SPECIAL flag is set, with a collider and one model
-struct CCollectible : CActBase {
+// until its eFLAGLIST_RIDDLETAPE flag is set, with a collider and one model
+struct CMysteryTape : CActBase {
 	D3DVECTOR           position;
 	DWORD               flagIndex; // MysteryTapePlacement::flagIndex
-	Progress    * model; // FileGet(eFILETYPE_MISC, 0, 1, 0x11)
+	CModel    * model;   // FileGet(eFILETYPE_MISC, 0, 1, 0x11)
 	void              * animation; // FileGet(eFILETYPE_MISC, 0, 4, 8)
 	float               animFrame; // frame value, advanced by Exec1Default
 	BOOL                notCollected; // flag not set yet
 	BOOL                inView; // result of GetFadeInView
-	int                 regionHandle; // handle for CStageRegions::IsRegionMarked
+	int                 regionHandle; // handle for CStageRegions::IsVisible
 	float               light; // light value from LightStack::LightValue
 	float               fade; // fade from GetFadeInView
 	ColliderSphereQuery query;
 
-	CCollectible(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MysteryTapePlacement * param);
-	virtual ~CCollectible();
+	CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MysteryTapePlacement * param);
+	virtual ~CMysteryTape();
 
 	virtual void Exec0Default();                  // 0x000438C0
 	virtual void Exec1Default();                  // 0x00043910
@@ -1441,8 +1441,8 @@ struct CSpawnedGraffitiSoul : CActBase {
 	float               light; // light value from LightStack::LightValue
 	UINT                nodeId; // id of this soul's node in g_graffitiSoulList
 	DWORD               soulId; // soul.soulId
-	Progress    * model; // FileGet(eFILETYPE_MISC, 0, 1, 4)
-	Progress    * secondModel; // FileGet(eFILETYPE_MISC, 0, 1, 5)
+	CModel    * model;   // FileGet(eFILETYPE_MISC, 0, 1, 4)
+	CModel    * secondModel;   // FileGet(eFILETYPE_MISC, 0, 1, 5)
 	void              * animation; // FileGet(eFILETYPE_MISC, 0, 4, 3)
 	DWORD               unused_0x98;
 	BOOL                uncollected; // CSaveData::IsSoulSpawnedUncollected

@@ -158,8 +158,8 @@ within one class (0x3D370).
 - Match the same-unit callees first, and leave no empty or partial stub in a unit, since a stub is a known callee with
   the wrong register use.
 - Put the function in the right object. `CActBase::CActBase` gives the original bytes alone, but differs at +0x06 as
-  soon as `CActMan::InsertActionExecList`, a small leaf, is defined anywhere in the same unit, before it or after it. The
-  `drawMany*` functions behave the same way with `CActMan::initSortDrawList`. That is why `Action.cpp` ends at 0x12210
+  soon as `CActMan::RegisterAction`, a small leaf, is defined anywhere in the same unit, before it or after it. The
+  `drawAllPasses*` functions behave the same way with `CActMan::initSortDrawList`. That is why `Action.cpp` ends at 0x12210
   and CActMan has an object of its own. 0x5D3B0 likewise decides seven functions of KeyframeAnimation. The cubic curve's
   constructor at 0x15F280 treats its base's constructor at 0x15F1C0 as unknown, because the base ends its object at
   0x15F1F0.
@@ -726,7 +726,7 @@ is never read at all is dropped before the compiler looks.
 
 - **The aligned symbols** are `g_scratchPad` (declared in `SaveData.hpp`; used by Decode, 0x14370, 0x47160, 0x47230,
   0xA6DC0, 0xD27F0, 0xE45D0 and 0xEDC30), `g_fadeQuad` (0x23F20), `previewQuad` (0x50690), `g_identityMatrix`
-  (0x154420), `g_textureTransform` (0x159890), `g_shadowScaleConstant` (0x15B240) and `g_shaderConstants` (0x14DB70).
+  (0x154420), `g_textureTransform` (0x159890), `g_shadowLengthConstant` (0x15B240) and `g_shaderConstants` (0x14DB70).
   All lie at multiples of 32 and each defining object's `.data` starts on one, so 32 is the alignment written, although
   any value over 4 gives the same code.
 - **Finding the symbol.** The aligned symbol has no user that reads a stack parameter without a frame, so a symbol with
@@ -931,7 +931,7 @@ computes in. A later pass narrows the operation without deciding again.
   immediate stores where an integer 0 takes the zero register (0x1564B0). An immediate 0 stored while a register already
   holds 0 marks a float field (`= 0.0f`).
 - **Parameter widths.** An `unsigned char` shift count loads with `movzx`, and a 32-bit parameter loads with `mov` and is
-  used through `cl` (`CActMan::SortListSub` takes a 32-bit count, and the `movzx` also moves its loop's alignment
+  used through `cl` (`CActMan::SortListByByte` takes a 32-bit count, and the `movzx` also moves its loop's alignment
   padding). 16-bit arithmetic means an `unsigned short` local (0x2D480). A 16-bit push without `movzx` means a `WORD`
   parameter (CTextRenderer). The original tests `al` after a BOOL helper through an explicit byte conversion at the
   call (0x176170).
@@ -1032,7 +1032,7 @@ backward conditional jump to an exit comes from a later move or tail merge, neve
   that. A constant threaded past a test (`default: hr = E_NOINTERFACE; break; ... if (hr >= 0) hr = init();`) leaves a
   jump ahead of it (0x162AB0, 0x178A00).
 - Which copy a jump reaches follows where the tail was written. In 0x129180 the fade steps 2 and 1 `break` to one
-  `DrawKeyboard(); return;` behind the switch (`default: return;`), and step 0 keeps its own.
+  `ShowKeyboard(); return;` behind the switch (`default: return;`), and step 0 keeps its own.
 - A nested `if` that tests the failure first, against one `&&` chain, changes registers (0x3D2D0). Separate
   `fld x; jmp join` copies ahead of a shared `fmul K; call ftol` are one conversion written in each arm (0x22AF0,
   0x214C0). A `sete` before a decrement is `f = a == b; a--; if (f)` (0x1C34CA).
@@ -1065,7 +1065,7 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   several predecessors is two merged copies (0xAE6C0), and `mov ecx, edi; mov edx, edi` is a rotate block written in
   both arms (0x85A60). It isn't always so: 0x1008E0 and 0xF1480 are worse with their tails written out.
 - **Calls.** Shared argument pushes above a test, or `push N; jmp common`, are the call written in each arm with its own
-  constant (Progress 0x47410, 0x11E420, 0x21F30). A 1 or 0 pushed by a branch is the call written once per value.
+  constant (CModel 0x47410, 0x11E420, 0x21F30). A 1 or 0 pushed by a branch is the call written once per value.
   `mov ecx, this` ahead of a push that both arms reach is the call written in each arm (0x1358B0), and an argument
   pushed before the test is a call written in each branch (FAbs, 0xBFA20).
 - **Identical arms.** A value reloaded and never used, or a branch where a `setcc` would be expected, is an if/else with
@@ -1189,7 +1189,7 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
 - Smaller levers: `a = b = x` against separate statements; raw dword copies, which stop forwarding into a following
   `+=`; a struct copy against copies per field; a counted zeroing loop, which puts `mov ecx, N` before the `lea`
   (0x36760); the `strlen` and `strcpy` intrinsics; a float local for a macro argument (0x82CA0); products before pushes,
-  which need a float local and a float view (0xD79E0, 0xE93C0, 0xF0690); and `int angle = ASin(c) & 0xFFFF;` as a
+  which need a float local and a float view (0xD79E0, 0xE93C0, 0xF0690); and `int angle = ACos(c) & 0xFFFF;` as a
   statement of its own.
 - A zero store before a loop that zeroes eight floats gives `mov ecx, 8; xor eax, eax` and sinks behind the `rep` as an
   immediate. After the loop, it makes eax first and shares the zero (0x14CAA0). There's no general order: of 219 such
@@ -1354,13 +1354,13 @@ use where the original keeps `step * size` in a callee-saved register.
   that gives the function's bytes still moves the keepers of the whole image when it takes a helper away: the matching
   forms of CMission's ResolveCmdArgs, ResolveCmdList, ResolvePathSegment and EditKeyNumber (macros), FindRails's piece
   tests (a block left by a `goto`) and the copy-and-step of 0x2DBE0 wait for a fold re-solve.
-- Calls written in a destructor are bound directly ([Classes](smilebit.md#classes), `~CInputManager`). An `inline`
+- Calls written in a destructor are bound directly ([Classes](smilebit.md#classes), `~CMGameInput8`). An `inline`
   member that is never called out of line isn't emitted, while a `static __forceinline` one leaves dead copies.
 - An `inline` constructor defined in the `.cpp` ahead of a global of its class is expanded into the global's
   initializer (which then folds into zero storage) and still compiled out of line at its place for the other objects'
   calls (FRNG). That is the whole of what `/Ob2` did there. An `inline` member function the unit expands keeps its copy
-  the same way (PeopleStates's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
-  (CPlayerHolder's, which deletes) isn't expanded at all, so PeopleStates and PlayerHelpers keep `/Ob2`.
+  the same way (CPeople's StepFrame), but an expanded destructor leaves none, and one that needs an unwind state
+  (CPlayerStandIn's, which deletes) isn't expanded at all, so CPeople and PlayerHelpers keep `/Ob2`.
 
 ## Exception handling
 

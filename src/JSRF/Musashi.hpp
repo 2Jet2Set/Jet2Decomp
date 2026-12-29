@@ -11,7 +11,7 @@ CMusashi is declared in CMusashi.hpp.
 #include <string.h>
 #include "Mission/RacePathManager.hpp" // CRumble (rumble player), g_fogEnable
 #include "Core/CBatchBuffer.hpp" // g_textureOps, g_texIndexPerStage
-#include "Effect/EffectView.hpp" // g_effectKinds
+#include "Files/EffectAndStageObjFiles.hpp" // g_effectKinds
 #include "../MUSASHI/MMath.hpp"
 #include "../MUSASHI/MMatrix.hpp"
 #include "Effect/CEffectManager.hpp"
@@ -21,7 +21,7 @@ CMusashi is declared in CMusashi.hpp.
 // The buffer of quads at g_effectQuads (CDrawFactory::CreateQuadBuffer makes it)
 #include "../MUSASHI/CQuadBuffer.hpp"
 
-#include "../MUSASHI/CSoundManager.hpp"
+#include "../MUSASHI/ISoundSystem.hpp"
 extern ISoundSystem * g_soundSystem;
 HRESULT StartADX();
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer);
@@ -104,7 +104,7 @@ struct TriangleVertex {
 	float v;
 };
 
-struct Progress;
+struct CModel;
 struct Motion;
 
 // Counter of the systems made (0x001FB7D0) and a sum of memorySize (0x00251DC0)
@@ -161,10 +161,10 @@ struct ParticleParams {
 	float     wind[3];   // blended
 	BYTE      pad_0x124[0x18];
 	float     sizes[9];   // blended: [0], [1], [3], [4], [6] and [7]
-	float     offsetRange[3];
+	float     sizeRange[3];
 	int       colours[12];  // blended
-	int       times[4][3];    // 0x318: the keyframe times of the position, per axis
-	int       modes[2][3];    // 0x348: how the position moves between them (0 linear, 1 sine, 2 cosine)
+	int       sizeTimes[4][3]; // 0x318: the keyframe times of the size, per axis
+	int       sizeModes[2][3]; // 0x348: how the size moves between them (0 linear, 1 sine, 2 cosine)
 	int       colourTimes[4]; // 0x360: the keyframe times of the colour
 	int       colourModes[2]; // 0x370: how the colour moves between them
 	float     spawnRadius;      // blended
@@ -191,7 +191,7 @@ struct ParticleParams {
 	int       trailMode;      // 0x3D4, 0: the trail is a line from the last position, else the recorded trail
 	int       trailLength;      // blended
 	float     trailScale;      // blended
-	int       kind;           // 0x264 -> 0x3E0, 0, 1 or 2: the way the quads are drawn
+	int       kind;           // 0x264 -> 0x3E0, what is drawn: 0 point sprites, 1 triangles, 2 quads, 3 meshes
 	float     floorFriction;      // blended
 	int       randomAngle;
 	float     rotationSpeed[4];   // 0x3EC
@@ -226,17 +226,17 @@ struct ParticleParams {
 	float     spinRange[3];
 	float     spinAccelRange[3];
 	float     baseAnglesRange[3];
-	int       uniformOffset;
+	int       uniformSize;
 	BYTE      pad_0x64C[0xC];
 	UINT      textureKey;      // 0x7D4, texture key
-	Progress * mesh;
+	CModel * mesh;
 	Motion *   meshFrames;
 	BYTE      pad_0x664[4];
 	struct ParticleParams * next; // 0x668, the settings of the system linked after this one
 };
 typedef char ParticleParams_size_check[sizeof(ParticleParams) == 0x66C ? 1 : -1];
 
-// A system of textured quads (a particle emitter). An action (vtable 0x001CB040, 0x1558 bytes plus the
+// A particle system. An action (vtable 0x001CB040, 0x1558 bytes plus the
 // arrays of its particles) that CEffectManager keeps as its
 // children, each with its own number.
 // Layout: stand-in (three stretches of the object held as byte arrays named by offset; what they are is not known)
@@ -256,7 +256,7 @@ struct CParticleSystem : CActBase {
 	float *   sortKeys;            // 0x7C: sort keys
 	int *     sortOrder;            // 0x80: the particle numbers the keys belong to
 	float *   windFactors;     // 0x84: per particle, times the wind of the settings
-	float *   coordOffsets;            // 0x88: 0xC bytes per particle
+	float *   sizeOffsets;             // 0x88: 0xC bytes per particle
 	BYTE *    baseFrames;            // 0x8C: frame of each particle
 	int       sortCount;            // 0x90: number of sort keys
 	float     cameraMatrix[16];     // 0x94: the matrix of the camera, stored by DrawListDefault
@@ -264,7 +264,7 @@ struct CParticleSystem : CActBase {
 	int       collideX;     // 0x114: the particles bounce off the walls of that axis (the table at walls)
 	int       collideY;     // 0x118: the same for y
 	int       collideZ;     // 0x11C: the same for z
-	float     spawnAngle;           // 0x120: the random angle RandomPerpendicular turns by
+	float     spawnAngle;           // 0x120: the random angle RandomSpawnPosition turns by
 	int       blendsSettings;           // 0x124: 1 when the system blends two settings
 	int       wallCount;           // 0x128: number of entries of the table at 0x12C
 	struct {
@@ -272,7 +272,7 @@ struct CParticleSystem : CActBase {
 		float value;
 	}         walls[6];      // 0x12C: id is the axis
 	int       drawnSinceUpdate;     // 0x15C: -1 until the first draw, then counts the draws since the last update (0: Exec0Default only ages the particles)
-	float     distanceFade;     // 0x160: 1 inside fadeNear to 0 at fadeFar (CameraDistance), scales the alpha
+	float     distanceFade;     // 0x160: 1 inside fadeNear to 0 at fadeFar (UpdateDistanceFade), scales the alpha
 	int       state;           // 0x164: 0, 1 (set by Exec0Default; DrawListEvent does not draw) or 2 (set by Exec0Event)
 	int       regionHandle;           // 0x168: -1, then the handle of CStageRegions::FindRegion
 	int       savedFogEnable;           // 0x16C: g_fogEnable, saved by DrawListDefault
@@ -288,13 +288,13 @@ struct CParticleSystem : CActBase {
 	Particle * * particles;     // 0x14D4: params.count slots, NULL when free
 	D3DVECTOR * previousPositions;        // 0x14D8: 0xC bytes per particle
 	float *   previousRadii;     // 0x14DC: the radius of each particle one frame ago
-	float     rotation[4];     // 0x14E0: angles of the system (x, y, z and the turn about the normal)
+	float     rotation[4];     // 0x14E0: angles of the system (x, y, z and the turn about the direction)
 	float     rotationSpeed[4];     // 0x14F0: grows by params.rotationAccel each frame
 	float     directionTurn[3];     // 0x1500: angles EmitParticle turns the direction by
 	float     directionTurnSpeed[3];     // 0x150C: grows by params.directionTurnAccel each frame
 	int       enabled;          // 0x1518: 1 from the constructor on
 	float     settingsBlend;          // 0x151C: blend factor between paramsStart and paramsEnd
-	int       emissionStopped;     // 0x1520: nonzero: no new particles (RestartEffect)
+	int       emissionStopped;     // 0x1520: nonzero: no new particles (SetEmissionStopped)
 	int       effectKind;          // 0x1524: index into g_effectKinds
 	float     radius;                  // g_effectKinds[effectKind].radius
 	int       agesOutOfView;          // 0x152C: 1 when bit 0 of the flags of that entry is set
@@ -302,7 +302,7 @@ struct CParticleSystem : CActBase {
 	BYTE      pad_0x1534[0x10];
 	float     fadeNear;     // 0x1544: distance up to which distanceFade is 1 (800 at the start)
 	float     fadeFar;     // 0x1548: distance from which distanceFade is 0 (1200 at the start)
-	Progress *      mesh;     // 0x154C: kind 3: the object drawn per particle (params.mesh)
+	CModel *      mesh;       // 0x154C: kind 3: the object drawn per particle (params.mesh)
 	Motion *        meshFrames;     // 0x1550: its animation (params.meshFrames)
 	int       memorySize;     // 0x1554: bytes the system counts in the total of CEffectManager::SystemSize
 
@@ -320,23 +320,23 @@ struct CParticleSystem : CActBase {
 	void Allocate();
 	void SetParams(ParticleParams params);
 	void SetQuad(int quad, int index);
-	void SetTriangles(int quad, int index);
-	int  CameraDistance();
+	void SetTriangleUVs(int quad, int index);
+	int  UpdateDistanceFade();
 	void SetMeshLight();
 	int  EmitParticle();
 	void MakeQuad(TriangleVertex * out, D3DVECTOR * center, D3DVECTOR * corners, float scale, float unused, DWORD colour);
 	void MakeQuadFromAxes(TriangleVertex * out, D3DVECTOR * center, D3DVECTOR * axes, DWORD colour);
-	void DrawKind0();
-	void DrawKind1();
-	void DrawKind2();
-	void DrawKind3();
-	int  FindEntryInRange(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi);
+	void DrawPointSprites();
+	void DrawQuads();
+	void DrawTriangles();
+	void DrawMeshes();
+	int  FindWallHit(int axis, float lo, float hi, float * out, float radiusLo, float radiusHi);
 	void Sort(int descending, int low, int high);
 	void BlendSettings();
 	void AgeParticles();
 	DWORD ParticleColour(int index);
-	float ParticleCoord(int index, int axis);
-	D3DVECTOR RandomPerpendicular(D3DVECTOR direction);
+	float ParticleSize(int index, int axis);
+	D3DVECTOR RandomSpawnPosition(D3DVECTOR direction);
 	void CollectVisible();
 	D3DVECTOR Perpendicular(D3DVECTOR v);
 	Quat AxisAngle(D3DVECTOR axis, float angle);
@@ -347,13 +347,13 @@ UINT getMissionFlags5Inverted();
 // Functions of the system that do not use it
 
 // Wrappers that find the action 0xE8 first
+void __cdecl SetEffectPosition(int handle, D3DVECTOR * position);
 void __cdecl SetEffectDirection(int handle, D3DVECTOR * direction);
-void __cdecl SetEffectNormal(int handle, D3DVECTOR * direction);
 void __cdecl StopEffectEmission(int handle);
 void __cdecl EndEffect(int handle);
 void __cdecl EndEffectGroup(int group);
 void __cdecl EndAllEffects();
-int __cdecl MakeQuadSystemKind84FromAction(struct ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * normal);
+int __cdecl MakeEventEffect(struct ParticleParams * settings, D3DVECTOR * position, D3DVECTOR * direction);
 int __cdecl MakeEffect(int kind, D3DVECTOR * position, int * angles);
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);
 

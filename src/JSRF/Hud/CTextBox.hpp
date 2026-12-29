@@ -22,12 +22,12 @@ struct TextLine {
 };
 
 // The numbers of the characters by the index that a text code gives
-extern ePLAYERCHARID someCharIdArray[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
 
 // Width of the game text, string helpers (cdecl)
-UINT printableStrLen(char * text);
+UINT TextLength(char * text);
 float TextStringWidth(float scale, char * text);
-int ReadMissionTable(int row, int index);
+int GetTextNumber(int row, int index);
 void WriteDigits(UINT value, UINT digits, int * out, int fill);
 int rint(float x);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);

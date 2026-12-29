@@ -14,26 +14,26 @@ of the files they read.
 // CPlayer.hpp and the query types of CLensFlare.hpp). readCarObj calls it from section 3 of the .bin.
 struct CollisionTreeNode;
 #include "../Stage/CSysTagManager.hpp" // TagData, RelocateTagRecord
-#include "../Mission/CPaintProgress.hpp" // CPaintProgress, CLayeredProgress
+#include "../Mission/CPaintModel.hpp" // CPaintModel, CLayeredModel
 
 // A car object (D:\Media\StgObj\CarObj<id>.bin and .dat; 0x70 bytes, a list
 // node of the car objects loaded). Each array is built from a section of the
 // files: a table of one pointer per entry and its count.
 struct CarObject {
 	UINT          id;               // 0x00
-	void **       bin1;             // 0x04, section 0 of the .bin
-	UINT          bin1Count;        // 0x08
+	void **       tracks;           // 0x04, section 0 of the .bin
+	UINT          trackCount;       // 0x08
 	DWORD *       textures1;        // 0x0C, section 0 of the .dat: texture handles
 	UINT          textures1Count;   // 0x10
 	DWORD *       textures2;        // 0x14, section 1 of the .dat: texture handles
 	UINT          textures2Count;   // 0x18
-	void **       bin2;             // 0x1C, section 1 of the .bin
-	UINT          bin2Count;        // 0x20
-	void **       bin3;             // 0x24, section 2 of the .bin
-	UINT          bin3Count;        // 0x28
-	Progress **   models1;          // 0x2C, section 2 of the .dat: models (their +0x60 is bin2[i])
+	void **       partTextures1;    // 0x1C, section 1 of the .bin
+	UINT          partTextures1Count; // 0x20
+	void **       partTextures2;    // 0x24, section 2 of the .bin
+	UINT          partTextures2Count; // 0x28
+	CModel **   models1;            // 0x2C, section 2 of the .dat: models, drawn with partTextures1[i]
 	UINT          models1Count;     // 0x30
-	Progress **   models2;          // 0x34, section 3 of the .dat: models (their +0x60 is bin3[i])
+	CModel **   models2;            // 0x34, section 3 of the .dat: models, drawn with partTextures2[i]
 	UINT          models2Count;     // 0x38
 	void **       table4;           // 0x3C, the table FileGet kind 4 returns; the reader does not fill it
 	UINT          table4Count;       // 0x40
@@ -41,23 +41,23 @@ struct CarObject {
 	UINT          colliderCount;    // 0x48
 	TagData **    tags;             // 0x4C, section 4 of the .bin, relocated by RelocateTagRecord
 	UINT          tagCount;         // 0x50
-	void **       bin7;             // 0x54, section 5 of the .bin
-	UINT          bin7Count;        // 0x58
-	void **       bin8;             // 0x5C, section 6 of the .bin
-	UINT          bin8Count;        // 0x60
+	void **       recordTables;     // 0x54, section 5 of the .bin
+	UINT          recordTableCount; // 0x58
+	void **       boxParts;         // 0x5C, section 6 of the .bin
+	UINT          boxPartCount;     // 0x60
 	void *        dat;              // 0x64, the .dat file
 	CarObject ** ptrToNextOfPrev;  // 0x68
 	CarObject *  next;             // 0x6C
 };
 
 // The preset of a player of the ending (a PlayerStart of playdemo01.dat,
-// handed to the mission through globals 0x14D to 0x150, followed by bytes of its own
-// that its +0x2C points to)
+// handed to the mission through globals 0x14D to 0x150, followed by the record of its
+// input, that its +0x2C points to)
 struct EndingPlayer {
 	BYTE   pad_0x00[0x2C];
-	void * trailer;       // 0x2C, set to &trailerStart
+	void * inputRecord;   // 0x2C, set to &firstInput
 	BYTE   pad_0x30[4];
-	BYTE   trailerStart;  // 0x34
+	BYTE   firstInput;    // 0x34
 };
 // A camera of an entry (0x30 bytes, the layout of DemoCamEntry)
 struct EndingCamera {
@@ -66,7 +66,7 @@ struct EndingCamera {
 	BYTE   pad_0x10[0x30 - 0x10];
 };
 // An entry of playdemo01.dat (0x1C bytes, DemoEntry); the pointers are offsets from
-// the start of the file until KeepPlayDemo relocates them
+// the start of the file until KeepEndingPlayDemo relocates them
 struct EndingEntry {
 	UINT                frames;       // 0x00, how long the entry plays
 	EndingPlayer *    players[4];   // 0x04
@@ -88,7 +88,7 @@ struct EnemyRecordFrame {
 	PeopleRecord record;     // 0x278
 };
 
-// The start of an enemy model file (the header ReadEnemyModels reads)
+// The start of an enemy model file (the header ParseEnemyDat reads)
 struct EnemyModelFile {
 	DWORD pad_0x00[4];
 	UINT  texturesOffset;      // 0x10, a section of texture entries
@@ -100,7 +100,7 @@ struct EnemyModelFile {
 struct EventEffect {
 	BYTE pad_0x00[0x658];
 	DWORD textureKey; // 0x658
-	Progress * mesh;  // 0x65C
+	CModel * mesh;    // 0x65C
 	DWORD unused_0x660;
 	EventEffect ** ptrToNextOfPrev; // 0x664
 	EventEffect * next; // 0x668
@@ -117,16 +117,16 @@ void CreateEffectModels(struct EffectRecord * records, struct FileSection * file
 void BindEffectModels(struct EffectRecord * records, struct FileSection * file);
 void BindEffectSprites(struct EffectRecord * records, struct FileSection * file);
 
-// One actor of an event scene (0x12C bytes). Each group is a count followed by the arrays that parseEventDatScene_LTCG
+// One actor of an event scene (0x12C bytes). Each group is a count followed by the arrays that parseEventDatScene
 // allocates for it: one entry per count in every array. The same bytes are the
 // EventEntityRecord of EventPlayerTypes.hpp, which the event player reads; the names agree.
-// A name ending in Unused is stored from the file and read by nothing.
+// An unused_0xNN is stored from the file and read by nothing.
 struct Actor {
 	UINT       type;                // 0x00, ActorType
 	UINT       kind;          // 0x04
 	BOOL       hasPlayerModel;       // 0x08
-	DWORD      unusedA;
-	DWORD      unusedB;
+	DWORD      unused_0x0C;
+	DWORD      unused_0x10;
 	UINT       pathCnt;             // 0x14
 	UINT *     pathIndices;         // 0x18
 	UINT *     pathStartFrames;     // 0x1C
@@ -199,14 +199,14 @@ struct Actor {
 	UINT *     voiceAnimations;
 };
 
-// The scene of an event (0x1B0 bytes), built by parseEventDatScene_LTCG from the event's .dat file. The event player
+// The scene of an event (0x1B0 bytes), built by parseEventDatScene from the event's .dat file. The event player
 // reads the same bytes as EventData (EventPlayerTypes.hpp); the names agree.
 struct EventInfo {
 	UINT       id;                  // 0x00
 	UINT       duration;            // 0x04
 	eLANGUAGE language;            // 0x08
-	BOOL       useFrom;   // 0x0C
-	DWORD      unusedA;
+	BOOL       regionsFollowEye; // 0x0C
+	DWORD      unused_0x10;
 	DWORD      drawStageObjects;
 	UINT       actorCnt;            // 0x18
 	Actor *    actors;              // 0x1C
@@ -219,45 +219,45 @@ struct EventInfo {
 	void **    curves;            // 0x4B0 bytes for the entries that have data
 	UINT       spanValueCnt;           // count
 	UINT *     spanValues;
-	UINT       resourceFileCnt;            // count
-	UINT       extraResourceCnt;
-	char **    resourceNames;            // names
-	UINT *     resourceFromEnemy;
+	UINT       motionFileCnt;              // count
+	UINT       extraMotionCnt;
+	char **    motionNames;              // names
+	UINT *     motionFromEnemy;
 	UINT *     unused_0x54;
-	UINT *     resourceEnemyIndex;
-	void **    resourceHeaders;            // 0x18 bytes each
-	void **    resources;
+	UINT *     motionEnemyIndex;
+	void **    motionHeaders;              // 0x18 bytes each
+	void **    motions;
 	UINT       kindCnt;            // count
-	void *     moverFlags;
-	UINT *     hidesOtherParts;
+	void *     isLoaded;
+	UINT *     hasOutline;
 	UINT *     drawMode;
 	UINT *     textureKeyKind;
 	UINT *     isLayered;
 	UINT *     playerSlot;
-	UINT *     hasExtraPart;
+	UINT *     hasShadowModel;
 	UINT *     unused_0x84;
-	UINT *     updateFlags;
+	UINT *     partSource;
 	UINT *     characterIds;
 	UINT *     unused_0x90;
 	char **    kindNames;            // names
 	UINT *     partCount;
-	Progress *** parts;
-	CShadowProgress ** extraParts;
+	CModel *** parts;
+	CShadowModel ** shadowModels;
 	UINT       clothCnt;
-	Progress ** clothModels;
+	CModel ** clothModels;
 	CClothGrid ** clothGrids;
 	UINT       lookModelCnts[3];
-	Progress ** lookModels[3];
+	CModel ** lookModels[3];
 	UINT       sceneAnimationCnt;            // count
 	char **    sceneAnimationNames;            // names
 	void **    sceneAnimations;
 	UINT       textureCnt;
 	DWORD *    textures;
 	DWORD      unused_0xDC;
-	UINT **    modelData;
+	UINT **    partTextures;
 	void *     binData;
 	UINT       lineCounts[5];
-	UINT *     textIds[5];
+	UINT *     lineCharacters[5];
 	UINT *     lineStyles[5];
 	UINT *     secondBoxFlags[5];
 	UINT *     lineWaits[5];
@@ -282,7 +282,7 @@ struct EventInfo {
 };
 
 // The initializers of the enemies (the table at 0x001EC370) set modelFlags to a flags table (one per enemy: the
-// flags of each of its models, see ReadEnemyModels)
+// flags of each of its models, see ParseEnemyDat)
 typedef void (FileManager::*EnemyInitializer)();
 extern EnemyInitializer enemyInitializers[24];
 extern int g_EnemySoundFileMap[24];
@@ -295,7 +295,7 @@ void LoadEffects(int id, void ** buf);
 void RetainEffectBin(int id, void ** buf);
 void ReleaseEffects(int id);
 
-// Fonts of the Mark menus ///////////////////////////////////////////////////
+// The font of the game /////////////////////////////////////////////////////
 
 extern char * g_fontFileNames[1];
 extern int g_eventDrawModesWithSecondMesh[5];
@@ -311,11 +311,11 @@ struct GarageRecord {
 	UINT                textures1Count;   // 0x08
 	DWORD *             textures2;        // 0x0C, .dat section 1
 	UINT                textures2Count;   // 0x10
-	void **             modelData;        // 0x14, .bin section 0: the +0x60 of each model
-	UINT                modelDataCount;   // 0x18
-	Progress **         models;           // 0x1C, .dat section 2
+	void **             partTextures;     // 0x14, .bin section 0, by model
+	UINT                partTexturesCount; // 0x18
+	CModel **         models;             // 0x1C, .dat section 2
 	UINT                modelCount;       // 0x20
-	void **             animations;       // 0x24, .bin section 1, relocated by RelocateEntries
+	void **             animations;       // 0x24, .bin section 1, relocated by RelocateMotion
 	UINT                animationCount;   // 0x28
 	void **             tables;           // 0x2C, .bin section 2
 	UINT                tableCount;       // 0x30

@@ -1,6 +1,6 @@
 /* JSRF Decompilation: MUSASHI/CController.hpp
 The controller object of the input wrapper (vtable 0x001E19E0, 18 slots, Controller): the manager
-(CInputManager) makes one per description it is given; it keeps the devices, the list items and the records of
+(CMGameInput8) makes one per description it is given; it keeps the devices, the list items and the records of
 the controllers. */
 
 #ifndef CCONTROLLER_HPP
@@ -25,10 +25,10 @@ struct CController {
 	virtual HRESULT __stdcall AddItem(CControllerItem * item);                                   // 0x00165090
 	virtual HRESULT __stdcall GetItem(int controller, UINT index, CControllerItem * * out);      // 0x001641E0
 	virtual HRESULT __stdcall RemoveItem(CControllerItem * item);                                   // 0x001647B0
-	virtual HRESULT __stdcall OfferDevices();                                                      // 0x001642D0
-	virtual HRESULT __stdcall SetControllerRepeat(int controller, const ControllerItemRepeat * param);                          // 0x001644C0
-	virtual HRESULT __stdcall GetControllerRepeat(int controller, ControllerItemRepeat * param);                          // 0x00164530
-	virtual HRESULT __stdcall FillRequest(ControllerRequest * request);                                 // 0x001645B0
+	virtual HRESULT __stdcall UpdateItems();                                                       // 0x001642D0
+	virtual HRESULT __stdcall SetControllerParameters(int controller, const ControllerItemParameters * param);                  // 0x001644C0
+	virtual HRESULT __stdcall GetControllerParameters(int controller, ControllerItemParameters * param);                  // 0x00164530
+	virtual HRESULT __stdcall GetControllerStates(ControllerRequest * request);                         // 0x001645B0
 	virtual HRESULT __stdcall CreateItems(UINT count, ControllerItemDescription * entries, UINT * done);           // 0x00163CD0
 	virtual HRESULT __stdcall GetItemDescriptions(UINT count, ControllerItemDescription * entries, UINT * done);           // 0x001646C0
 	// slot 17: the scalar deleting destructor, written out
@@ -36,7 +36,7 @@ struct CController {
 
 	IUnknown *      owner;              // 0x004 the argument of the constructor, AddRef'ed
 	ULONG           refCnt;             // 0x008
-	DWORD           initialized;        // 0x00C not 0 once initialized
+	DWORD           manager;        // 0x00C not 0 once initialized
 	BYTE            name[0x104];        // 0x010 the name of the controller set, from the init
 	int             controllerCount;    // 0x114 the number of controllers
 	DeviceVector devices;           // 0x118

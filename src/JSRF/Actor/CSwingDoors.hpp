@@ -8,7 +8,7 @@ backwards afterwards.
 #ifndef CSWINGDOORS_HPP
 #define CSWINGDOORS_HPP
 
-#include "../Effect/CClothStageObject.hpp" // GetRotationCoord, Progress, ColliderResult
+#include "../Stage/CClothStageObject.hpp" // GetRotationCoord, CModel, ColliderResult
 #include "../Player/PlayerHelpers.hpp" // vNorm
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -36,11 +36,11 @@ struct CSwingDoors : CActBase {
 	StageObjectPlacement placement;   // 0x48
 	SwingDoorRecord      data;       // 0x70
 	int                   regionHandle;    // handle from CStageRegions::FindRegion
-	float                 regionValue;
+	float                 lightValue;
 	int                   drawn;    // set when drawn
 	int                   visible;
 	UINT                  fileIndex;   // 0xC0
-	Progress *   models[2];   // 0xC4
+	CModel *   models[2];     // 0xC4
 	Motion *  motions[2];  // 0xCC
 	float                 frames[2];   // 0xD4
 	D3DVECTOR             position;    // 0xDC

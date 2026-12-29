@@ -24,7 +24,7 @@ ULONG __stdcall CController::Release() {
 // Status: matching
 // Creates a list entry for a valid controller index and hands out its initial reference.
 HRESULT __stdcall CController::CreateItem(ControllerItemDescription * entry, IUnknown ** out) {
- if (this->initialized != 0) {
+ if (this->manager != 0) {
   if (out != NULL && entry != NULL && (UINT)entry->controller < (UINT)this->controllerCount) {
    CControllerItem * item = new CControllerItem(NULL);
    if (item == NULL) return E_OUTOFMEMORY;
@@ -48,7 +48,7 @@ HRESULT __stdcall CController::CreateItem(ControllerItemDescription * entry, IUn
 HRESULT __stdcall CController::CreateItems(UINT count, ControllerItemDescription * entries, UINT * done) {
 	HRESULT hr;
 	UINT n;
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (count != 0 && entries != NULL) {
 			IUnknown * device;
 			n = 0;
@@ -195,7 +195,7 @@ matched:
 // (bits 8-15 of the index: 1 name, 2 product id, else type). The size comes from size() (the
 // first pointer is read again for the lookup) and the kind byte is shifted out at each test.
 HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDevice * * out) {
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (out != NULL) {
 			UINT size = this->devices.size();
 			UINT index = (BYTE)kindAndIndex;
@@ -242,7 +242,7 @@ HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDev
 // controller counts over all the objects of the list.
 HRESULT __stdcall CController::GetItem(int controller, UINT index, CControllerItem * * out) {
 	HRESULT hr;
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (controller < this->controllerCount && index < this->items.size() && out != NULL) {
 			if (controller >= 0) {
 				UINT n = 0;
@@ -283,8 +283,8 @@ HRESULT __stdcall CController::GetItem(int controller, UINT index, CControllerIt
 // Address: 0x001642D0
 // Status: matching
 // Offers every device to each list object, followed by the null end marker.
-HRESULT __stdcall CController::OfferDevices() {
- if (this->initialized != 0) {
+HRESULT __stdcall CController::UpdateItems() {
+ if (this->manager != 0) {
  for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
   CControllerItem * item = *it;
   if (item != NULL) {
@@ -305,7 +305,7 @@ HRESULT __stdcall CController::OfferDevices() {
 // the sign of mode is tested as a bit (jns).
 // Negative mode selects the largest magnitude; otherwise the first nonzero four-field state.
 HRESULT __stdcall CController::GetControllerState(int controller, ControllerRecord * out, int mode) {
- if (this->initialized != 0) {
+ if (this->manager != 0) {
  if (controller < 0 || controller >= this->controllerCount || out == NULL) return E_INVALIDARG;
  memset(out, 0, sizeof(*out));
  if (mode & 0x80000000) {
@@ -316,7 +316,7 @@ HRESULT __stdcall CController::GetControllerState(int controller, ControllerReco
     out->value = item->value;
     out->held = item->held;
     out->signal = item->signal;
-    out->repeat = item->repeat;
+    out->doublePress = item->doublePress;
     out->userData = item->description.userData;
     out->userValue = item->description.userValue;
    }
@@ -329,10 +329,10 @@ HRESULT __stdcall CController::GetControllerState(int controller, ControllerReco
     out->value = item->value;
     out->held = item->held;
     out->signal = item->signal;
-    out->repeat = item->repeat;
+    out->doublePress = item->doublePress;
     out->userData = item->description.userData;
     out->userValue = item->description.userValue;
-    if (out->value || out->held || out->signal || out->repeat) break;
+    if (out->value || out->held || out->signal || out->doublePress) break;
    }
   }
  }
@@ -345,12 +345,12 @@ HRESULT __stdcall CController::GetControllerState(int controller, ControllerReco
 // Status: matching
 // The parameter check is the inner test and the walk uses the inline begin() of the list.
 // Broadcasts slot 4 to all objects of the specified controller.
-HRESULT __stdcall CController::SetControllerRepeat(int controller, const ControllerItemRepeat * param) {
- if (this->initialized != 0) {
+HRESULT __stdcall CController::SetControllerParameters(int controller, const ControllerItemParameters * param) {
+ if (this->manager != 0) {
   if (param != NULL) {
    for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
     CControllerItem * item = *it;
-    if (item != NULL && item->description.controller == controller) item->SetRepeat(param);
+    if (item != NULL && item->description.controller == controller) item->SetParameters(param);
    }
    return S_OK;
   }
@@ -364,14 +364,14 @@ HRESULT __stdcall CController::SetControllerRepeat(int controller, const Control
 // Reads slot 5 from the first object of the specified controller. One result variable assigned
 // on every path and a single return: this is what places push esi, push edi before the
 // initialization test and push ebx after it (docs/compiler.md, callee-saved push placement).
-HRESULT __stdcall CController::GetControllerRepeat(int controller, ControllerItemRepeat * param) {
+HRESULT __stdcall CController::GetControllerParameters(int controller, ControllerItemParameters * param) {
  HRESULT hr;
- if (this->initialized != 0) {
+ if (this->manager != 0) {
   if (param != NULL) {
    hr = DIERR_OBJECTNOTFOUND;
    for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
     CControllerItem * item = *it;
-    if (item != NULL && item->description.controller == controller) { hr = item->GetRepeat(param); break; }
+    if (item != NULL && item->description.controller == controller) { hr = item->GetParameters(param); break; }
    }
   } else {
    hr = E_INVALIDARG;
@@ -386,25 +386,25 @@ HRESULT __stdcall CController::GetControllerRepeat(int controller, ControllerIte
 // Status: matching
 // One result variable and a single return (hr) place the branches as the original (see 0x163CD0).
 // Refreshes the per-controller records and builds requested nonzero-state masks.
-HRESULT __stdcall CController::FillRequest(ControllerRequest * request) {
+HRESULT __stdcall CController::GetControllerStates(ControllerRequest * request) {
  HRESULT hr;
  ControllerRecord * records;
  UINT i = 0;
- if (this->initialized != 0) {
+ if (this->manager != 0) {
   if (request == NULL || request->size != sizeof(ControllerRequest)) {
    hr = E_INVALIDARG;
   } else {
    records = &*this->records.begin();
-   request->masks[0] = 0; request->masks[1] = 0; request->masks[2] = 0; request->masks[3] = 0; request->list = NULL;
+   request->masks[0] = 0; request->masks[1] = 0; request->masks[2] = 0; request->masks[3] = 0; request->records = NULL;
    ControllerRecord * record = records;
    for (; i < (UINT)this->controllerCount; i++, record++) {
     GetControllerState(i, record, request->flags);
     if ((request->flags & 1) && record->value) request->masks[0] |= 1 << i;
     if ((request->flags & 2) && record->held) request->masks[1] |= 1 << i;
     if ((request->flags & 4) && record->signal) request->masks[2] |= 1 << i;
-    if ((request->flags & 8) && record->repeat) request->masks[3] |= 1 << i;
+    if ((request->flags & 8) && record->doublePress) request->masks[3] |= 1 << i;
    }
-   if (request->flags & 0x10) request->list = records;
+   if (request->flags & 0x10) request->records = records;
    hr = S_OK;
   }
  } else {
@@ -420,7 +420,7 @@ HRESULT __stdcall CController::FillRequest(ControllerRequest * request) {
 // variable and a single return place the pushes as the original (see 0x163CD0).
 HRESULT __stdcall CController::GetItemDescriptions(UINT count, ControllerItemDescription * entries, UINT * done) {
 	HRESULT hr;
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (count != 0 && entries != NULL) {
 			UINT n = 0;
 			for (ItemListIt it = this->items.begin(); it != this->items.end(); ++it) {
@@ -561,7 +561,7 @@ CController * CController::Destroy(BYTE flags) {
 // The vtable 0x001E19E0 comes from the class defined at the top of this unit; its slots 3, 4
 // and 8 are members defined below.
 CController::CController(IUnknown * owner)
- : owner(owner), refCnt(1), initialized(0), controllerCount(0) {
+ : owner(owner), refCnt(1), manager(0), controllerCount(0) {
  if (this->owner != NULL) this->owner->AddRef();
  memset(this->name, 0, sizeof(this->name));
  _InterlockedIncrement(&g_inputObjectCount);
@@ -571,7 +571,7 @@ CController::CController(IUnknown * owner)
 // Status: matching
 // Slot 8: adds an item (with a reference of its own) to the list at the back.
 HRESULT __stdcall CController::AddItem(CControllerItem * item) {
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		if (item != NULL) {
 			item->AddRef();
 			this->items.push_back(item);
@@ -595,11 +595,11 @@ HRESULT __stdcall CController::AddItem(CControllerItem * item) {
 // any failure undoes it (slots 10 and 6 with NULL) and leaves the object uninitialized.
 HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * init) {
 	HRESULT hr;
-	if (this->initialized != 0) {
+	if (this->manager != 0) {
 		hr = CO_E_ALREADYINITIALIZED;
 	} else {
 		if (source != NULL && init != NULL && init->dwSize == sizeof(ControllerInit)) {
-			this->initialized = (DWORD)source;
+			this->manager = (DWORD)source;
 			this->controllerCount = init->controllers;
 			lstrcpyA((char *)this->name, init->name);
 			this->records.resize(init->controllers);
@@ -607,7 +607,7 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 			for (UINT group = 0; group < init->groupCount; group++) {
 				CInputDevice * device;
 				ControllerGroup * g = &init->groups[group];
-				hr = ((CInputManager *)source)->FindDevice((void *)g->key, g->kindAndIndex, (IInputDevice * *)&device);
+				hr = ((CMGameInput8 *)source)->FindDevice((void *)g->key, g->kindAndIndex, (IInputDevice * *)&device);
 				if (hr >= 0) {
 					hr = this->AddDevice(device);
 					if (device != NULL) {
@@ -641,7 +641,7 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 			if (hr < 0) {
 				this->RemoveItem(NULL);
 				this->RemoveDevice(NULL);
-				this->initialized = 0;
+				this->manager = 0;
 			}
 		} else {
 			hr = E_INVALIDARG;

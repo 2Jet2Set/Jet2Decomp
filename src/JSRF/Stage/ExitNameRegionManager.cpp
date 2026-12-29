@@ -71,7 +71,7 @@ void CSysExitNameRegionManager::RemoveMember(void * memberToRemove) {
 // Status: matching
 // Finds, for every member, the first region it is inside and takes that
 // region's name and values.
-void CSysExitNameRegionManager::calledDuringExec() {
+void CSysExitNameRegionManager::TestMembers() {
 	for (ExitNameMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
 		for (ExitNameRegion * region = this->regions; region != NULL; region = region->next) {

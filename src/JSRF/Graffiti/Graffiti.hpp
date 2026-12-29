@@ -3,7 +3,7 @@ What the graffiti code shares between its objects. The COM style interfaces it d
 that CMGameGL makes (lock, unlock, fill), the vertex buffers of quads that g_drawFactory makes with its slot at 0x24
 (CQuadBatch in CLensFlare.hpp has the other slots), and the vertex of those quads; the interface is the first
 argument and only the slots used are named, by offset. And the data of the tags being edited: the selected tags, the
-parts of a tag, the pen, the menu's motions. Included by the graffiti menu (GraffitiMenuPictures, GraffitiMenu,
+parts of a tag, its view, the menu's motions. Included by the graffiti menu (GraffitiMenuPictures, GraffitiMenu,
 GraffitiMenuTypes) and the versus menu's preview (CVersusTagCamera). */
 #ifndef GRAFFITI_HPP
 #define GRAFFITI_HPP
@@ -41,28 +41,28 @@ struct GraffitiTags {
 // One part of a tag being edited (0x30 bytes)
 struct GraffitiPart {
 	int   id;        // 0x00, the glyph, -1 none: 0x00-0x23, 0x24-0x5D and 0x5E-0x83 are three kinds
-	BYTE  style;     // 0x04, 0 plain, 1 or 2 with the outline glyph (SetStyle)
+	BYTE  voicingMark; // 0x04, 0 plain, 1 or 2 the voicing mark of a kana (SetVoicingMark)
 	BYTE  unused_0x05;
-	WORD  colour;    // 0x06, the colour of a part of the first two kinds
+	WORD  font;    // 0x06, the font of a part of the first two kinds
 	WORD  textureIndex; // 0x08, 0 to 0x4F: the pair of textures textures2 and textures1 the glyph is drawn with
 	WORD  unused_0x0A;
-	float x;         // 0x0C, g_partPositions[variant][part][0], scaled with scaleX
-	float y;         // 0x10, g_partPositions[variant][part][1], scaled with scaleY
+	float x;         // 0x0C, g_partPositions[tagSize][part][0], scaled with scaleX
+	float y;         // 0x10, g_partPositions[tagSize][part][1], scaled with scaleY
 	float depth;     // 0x14, 9.0 to 14.0, 10.0 on the plane of the layer
 	int   angleX;    // 0x18, turned by the stick
 	int   angleY;    // 0x1C, turned by the stick
 	int   angleZ;    // 0x20, +-0x16C a frame
-	float scaleX;    // 0x24, 0.1 to 5.0, g_partScales[variant]
+	float scaleX;    // 0x24, 0.1 to 5.0, g_partScales[tagSize]
 	float scaleY;    // 0x28, 0.1 to 5.0
 	float scaleZ;    // 0x2C, 0.5 to 5.0
 };
 
-// How a layer is turned and seen (16 bytes): its three angles in degrees and the size
-struct GraffitiPen {
+// How a layer is turned and seen (16 bytes): its three angles in degrees and the perspective
+struct GraffitiView {
 	int angleX;      // 0x00, 0 to 0x167
 	int angleY;      // 0x04, 0 to 0x167
 	int angleZ;      // 0x08, 0 to 0x167
-	int size;        // 0x0C, 1 to 7, 3 after a reset: the index of the projection angle and depth of DrawPart
+	int perspective; // 0x0C, 1 to 7, 3 after a reset: the index of the projection angle and depth of DrawPart
 };
 
 #endif

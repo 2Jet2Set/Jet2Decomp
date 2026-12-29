@@ -11,7 +11,7 @@ animation with a collision sphere and an object collision.
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer
 #include "../Mission/CMissionGeometry.hpp" // vAddProd
 #include "CSysTagManager.hpp" // CEffectManager, vDist
-#include "../Effect/CLensFlare.hpp" // Progress
+#include "../Effect/CLensFlare.hpp" // CModel
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
@@ -21,7 +21,7 @@ animation with a collision sphere and an object collision.
 // What the effect reads of the file FileGet(eFILETYPE_ENEMY, eENEMY_BARRICADE, 0, 0)
 // returns
 struct BarricadeFile {
-	Progress * *  models;       // 0x00
+	CModel * *  models;         // 0x00
 	BYTE          pad_0x04[0x14];
 	Motion * *     animations;   // 0x18
 	BYTE          pad_0x1C[4];
@@ -48,7 +48,7 @@ struct CBarricade : CActBase {
 	Angles       angles;      // 0x50
 	BYTE                     pad_0x5C[4];
 	int                      counter;     // 0x60
-	Progress *               model;       // 0x64
+	CModel *               model;         // 0x64
 	float                    light;       // 0x68, from LightStack::LightValue
 	Motion *                  animation;   // 0x6C
 	float                    frame;       // 0x70

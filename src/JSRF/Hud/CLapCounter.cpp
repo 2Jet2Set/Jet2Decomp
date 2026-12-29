@@ -24,7 +24,7 @@ CLapCounter::CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	MissionStats block;
 	FillPauseSummary(&block);
 	this->laps = block.pauseOptions->lapCount;
-	this->player = owner->PlayerCursor();
+	this->player = owner->GetViewportIndex();
 	this->phase = 0;
 	this->unused_0x1E8 = 0;
 	this->alpha = 0xFF;
@@ -264,7 +264,7 @@ void CLapCounter::DrawListDefault(unsigned phase) {
 					this->vertices[3][3].colour = colour;
 					this->quad->WriteQuad(this->vertices[3], FALSE);
 					this->saved = this->quad->EndBatch();
-					this->quad->SetScale(1.4f, 0.0f);
+					this->quad->SetDepth(1.4f, 0.0f);
 					this->quad->DrawQuads(this->saved);
 				}
 				if (g_alphaBlendEnabled != blend) {

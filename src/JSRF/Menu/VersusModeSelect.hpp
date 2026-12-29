@@ -18,12 +18,12 @@ the helpers of the Roboy menu (CharacterGridMenu.hpp), whose drawing code this p
 // The number of pads at the last call of ReadPads
 extern UINT g_lastPadCount;
 
-// The row of the table of the games (0x22CEE0, 0x6F rows of five words) that holds a set of choices
+// The row of the table of the games (0x22CEE0, 0x6F rows of five words) that holds a set of picks
 struct VsModeGame {
-	int choice;     // 0x00, compared with 0x50
-	int kind;       // 0x04, with 0x4C
-	int stage;      // 0x08, with 0x54
-	int count;      // 0x0C, with 0x58
+	int game;       // 0x00, compared with CVersusModeSelect::game
+	int kind;       // 0x04, with its kind
+	int stage;      // 0x08, with its stage
+	int count;      // 0x0C, with its playerCount
 	int unused_0x10;
 };
 extern VsModeGame g_vsModeGames[0x6F];
@@ -39,7 +39,7 @@ struct VsModePoint {
 	float x;
 	float y;
 };
-struct VsModeLine {
+struct VsModeRect {
 	float x0;
 	float y0;
 	float x1;

@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Actor/Shot.hpp
 Declarations for the object at 0x000C4CF0 (see Shot.cpp): the base
-class CShot (vtable 0x001CDE60, 0x100 bytes) of the thrown objects of
-the mission and the four classes derived from it (vtables 0x1CDEB0, 0x1CDF00,
+class CShot (vtable 0x001CDE60, 0x100 bytes) of the shots of the enemies and the four classes derived from it (vtables 0x1CDEB0, 0x1CDF00,
 0x1CDF50 and 0x1CDFA0): a position, a destination, a direction with its
 angles, and a cylinder collider.
 */
@@ -25,7 +24,7 @@ struct CShot : CActBase {
 	BOOL           hit;          // 0x84, set by a contact
 	int            collisionsOn;     // 0x88, 1
 	int            framesLeft;     // 0x8C, frames left, 0xB4
-	Progress *     model;     // 0x90, the model drawn
+	CModel *     model;       // 0x90, the model drawn
 	CollisionQuery query;        // 0x94
 	ColliderCylinderQuery cylinderQuery; // 0xD8
 	ColliderCylinder * cylinder; // 0xFC, the collider of the query (from CSysColiManager::createColliderCylinder)

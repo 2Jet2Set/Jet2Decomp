@@ -11,16 +11,16 @@ has code is not known; no function is known to need it.
 // The searches that wrap around the grid, by direction. Nothing reads it.
 // Address: 0x0020CC6C
 MenuMoveFunc g_gridSearchFuncs[4] = {
-	&CCharacterGrid::SearchCellDir0,
-	&CCharacterGrid::SearchCellDir1,
-	&CCharacterGrid::SearchCellDir2,
-	&CCharacterGrid::SearchCellDir3
+	&CCharacterGrid::SearchCellRight,
+	&CCharacterGrid::SearchCellLeft,
+	&CCharacterGrid::SearchCellUp,
+	&CCharacterGrid::SearchCellDown
 };
 
 // Address: 0x0020CC7C
 MenuMoveFunc g_gridMoveFuncs[4] = {
-	&CCharacterGrid::MoveCursorDir0,
-	&CCharacterGrid::MoveCursorDir1,
-	&CCharacterGrid::MoveCursorDir2,
-	&CCharacterGrid::MoveCursorDir3
+	&CCharacterGrid::MoveCursorRight,
+	&CCharacterGrid::MoveCursorLeft,
+	&CCharacterGrid::MoveCursorUp,
+	&CCharacterGrid::MoveCursorDown
 };

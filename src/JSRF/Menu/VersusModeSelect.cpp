@@ -23,7 +23,7 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x200);
 	this->state = 0;
-	this->mode = 0;
+	this->step = 0;
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.shadowColour2 = 0xFFFFFF;
@@ -58,7 +58,7 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 	}
 	this->secondPlayer = this->firstPlayer = -1;
 	this->motion = (Motion *)FileGet(eFILETYPE_GARAGE, 1, 3, 0);
-	this->progress = (Progress *)FileGet(eFILETYPE_GARAGE, 1, 2, 0xD);
+	this->model = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 0xD);
 	this->frame = 0.0f;
 }
 
@@ -129,7 +129,7 @@ void CVersusModeSelect::MergePadButtons() {
 // Address: 0x00138070
 // Status: matching
 // Makes the 0x3A quad objects, once.
-void CVersusModeSelect::MakeButtonQuads() {
+void CVersusModeSelect::MakeQuads() {
 	if (this->created == 0) {
 		for (int i = 0; i < 0x3A; i++) {
 			g_drawFactory->CreateQuadBatch(1, 0, (CQuadBatch * *)&this->quads[i]);
@@ -141,7 +141,7 @@ void CVersusModeSelect::MakeButtonQuads() {
 // Address: 0x001380C0
 // Status: matching
 // Releases them.
-void CVersusModeSelect::ReleaseButtonQuads() {
+void CVersusModeSelect::ReleaseQuads() {
 	for (int i = 0; i < 0x3A; i++) {
 		if (this->quads[i] != NULL) {
 			this->quads[i]->Release();
@@ -210,26 +210,26 @@ void CVersusModeSelect::LayoutButtons() {
 
 // Address: 0x00138290
 // Status: matching
-// The mode 3 block tests the same condition as the mode 2 block, so its kind test is repeated (cmp ecx, ecx
+// The block of step 3 tests the same condition as the one of step 2, so its kind test is repeated (cmp ecx, ecx
 // with the 1 in the register). The loops are counted up by an unsigned index with the count in a local
 // (test, jbe), and VC7 turns them into the pointer and countdown forms.
-// Sets how each button looks for the mode: 0 for the first seven, 3 (greyed) for the others, then what
-// the mode lets the players pick: the entries of the stage list that choiceStageMasks allows (4 when not),
+// Sets how each button looks for the step: 0 for the first seven, 3 (greyed) for the others, then what
+// the step lets the players pick: the entries of the stage list that gameStageMasks allows (4 when not),
 // the player buttons by the pads that are connected, the buttons of the choices already made (2) and
 // the one under the cursor (1).
 void CVersusModeSelect::SetButtonLooks() {
 	// Address: 0x0022D78C
-	// Symbol: ?choiceStageMasks@?1??SetButtonLooks@CVersusModeSelect@@QAEXXZ@4PAIA
-	// The entries of the stage list that each choice of the first row allows (bits 0-8)
-	static UINT choiceStageMasks[5] = { 0x78, 0x38, 7, 7, 7 };
+	// Symbol: ?gameStageMasks@?1??SetButtonLooks@CVersusModeSelect@@QAEXXZ@4PAIA
+	// The entries of the stage list that each game allows (bits 0-8)
+	static UINT gameStageMasks[5] = { 0x78, 0x38, 7, 7, 7 };
 	for (int i = 0; i < 7; i++) {
 		this->rects[i].look = 0;
 	}
 	for (int i = 7; i < 28; i++) {
 		this->rects[i].look = 3;
 	}
-	if (this->mode >= 1) {
-		this->stageMask = choiceStageMasks[this->choice];
+	if (this->step >= 1) {
+		this->stageMask = gameStageMasks[this->game];
 		if (this->stageMask & 0x40) {
 			this->stageMask |= 0x1C0;
 		}
@@ -241,7 +241,7 @@ void CVersusModeSelect::SetButtonLooks() {
 			}
 		}
 	}
-	if (this->mode >= 2 && (this->kind != 1 || this->choice == 1)) {
+	if (this->step >= 2 && (this->kind != 1 || this->game == 1)) {
 		for (int i = 0; i < 4; i++) {
 			if (this->pads[i] != 0) {
 				this->rects[16 + i].look = 4;
@@ -252,7 +252,7 @@ void CVersusModeSelect::SetButtonLooks() {
 			}
 		}
 	}
-	if (this->mode >= 3 && (this->kind != 1 || this->choice == 1)) {
+	if (this->step >= 3 && (this->kind != 1 || this->game == 1)) {
 		if (this->kind == 1) {
 			if (this->playerCount == 2) {
 				this->rects[24].look = 4;
@@ -268,7 +268,7 @@ void CVersusModeSelect::SetButtonLooks() {
 		} else if (this->stage >= 6) {
 			this->rects[24].look = (1 < this->playerCount) ? 0 : 4;
 		} else if (this->playerCount > 2) {
-			if (this->choice != 0) {
+			if (this->game != 0) {
 				UINT n = (this->kind == 0) * 2 + 2;
 				for (UINT i = 0; i < n; i++) {
 					this->rects[24 + i].look = 0;
@@ -286,7 +286,7 @@ void CVersusModeSelect::SetButtonLooks() {
 			}
 		}
 	}
-	switch (this->mode) {
+	switch (this->step) {
 	case 3:
 	case 4:
 		this->rects[this->stage + 7].look = 2;
@@ -296,22 +296,22 @@ void CVersusModeSelect::SetButtonLooks() {
 			}
 		}
 	case 2:
-		this->rects[this->choice + 2].look = 2;
+		this->rects[this->game + 2].look = 2;
 	case 1:
 		this->rects[this->kind].look = 2;
 	}
-	switch (this->mode) {
+	switch (this->step) {
 	case 0:
 		this->rects[this->kind].look = 1;
 		break;
 	case 1:
-		this->rects[this->choice + 2].look = 1;
+		this->rects[this->game + 2].look = 1;
 		break;
 	case 2:
 		this->rects[this->stage + 7].look = 1;
 		break;
 	case 4:
-		this->rects[this->cursor + 24].look = 1;
+		this->rects[this->teams + 24].look = 1;
 		break;
 	}
 }
@@ -327,24 +327,24 @@ void CVersusModeSelect::DrawMotionSprite(float z) {
 			this->frame = 0.0f;
 		}
 	}
-	if (this->progress != NULL) {
+	if (this->model != NULL) {
 		PushMatrix();
-		this->progress->entryList->SetTextureTransformKind(0, 0);
+		this->model->entryList->SetTextureTransformKind(0, 0);
 		TranslateX(0.76f);
 		TranslateY(-0.88f);
 		TranslateZ(z);
 		ProportionalScale(0.07f);
-		this->progress->drawMode = 0;
-		this->progress->flags &= ~1;
-		this->progress->Draw(this->motion, this->frame);
-		this->progress->entryList->ResetTextureTransform(0);
+		this->model->drawMode = 0;
+		this->model->flags &= ~1;
+		this->model->Draw(this->motion, this->frame);
+		this->model->entryList->ResetTextureTransform(0);
 		PopMatrix();
 	}
 }
 
 // Address: 0x00138620
 // Status: matching
-// Draws the labels of the page at depth z: the name of the kind of game, the choice below it, the stage
+// Draws the labels of the page at depth z: the name of the kind of game, the game below it, the stage
 // (a little higher and smaller outside Japanese), the line of the players and the one of the buttons.
 void CVersusModeSelect::DrawLabels(float z) {
 	// Address: 0x0022D8FC
@@ -364,9 +364,9 @@ void CVersusModeSelect::DrawLabels(float z) {
 		0
 	};
 	// Address: 0x0022D898
-	// Symbol: ?choiceLabels@?1??DrawLabels@CVersusModeSelect@@QAEXM@Z@4PAPADA
-	// Five per language, by the second choice
-	static char * choiceLabels[25] = {
+	// Symbol: ?gameLabels@?1??DrawLabels@CVersusModeSelect@@QAEXM@Z@4PAPADA
+	// Five per language, by the game
+	static char * gameLabels[25] = {
 		"\203_\203b\203V\203\205",
 		"\203f\203X\203{\203E\203\213",
 		"\203t\203\211\203b\203O",
@@ -470,36 +470,36 @@ void CVersusModeSelect::DrawLabels(float z) {
 		"Back(Gr)",
 		"Back(Esp)"
 	};
-	drawTextEx(70.0f, 113.0f, z, 0xFFFF0000, 0.8f, 0.8f, kindLabels[this->kind + g_Language.Get() * 2]);
-	if (this->mode >= 1) {
-		drawTextEx(70.0f, 215.0f, z, 0xFFFF0000, 0.8f, 0.8f, choiceLabels[g_Language.Get() * 5 + this->choice]);
+	drawTextNow(70.0f, 113.0f, z, 0xFFFF0000, 0.8f, 0.8f, kindLabels[this->kind + g_Language.Get() * 2]);
+	if (this->step >= 1) {
+		drawTextNow(70.0f, 215.0f, z, 0xFFFF0000, 0.8f, 0.8f, gameLabels[g_Language.Get() * 5 + this->game]);
 	}
-	if (this->mode >= 2) {
+	if (this->step >= 2) {
 		float y = 0.0f;
 		float scale = 0.8f;
 		if (g_Language.Get() != eLANGUAGE_JA) {
 			y = -20.0f;
 			scale = 0.7f;
 		}
-		drawTextEx(292.0f, y + 233.0f, z, 0xFF000000, scale, scale, stageLabels[g_Language.Get() * 9 + this->stage]);
+		drawTextNow(292.0f, y + 233.0f, z, 0xFF000000, scale, scale, stageLabels[g_Language.Get() * 9 + this->stage]);
 		if (this->kind != 1 && this->stage >= 6) {
-			drawTextEx(70.0f, 316.0f, z, 0xFFFFFFFF, 0.8f, 0.8f, playerCountLabels[g_Language.Get() * 2 + 1]);
+			drawTextNow(70.0f, 316.0f, z, 0xFFFFFFFF, 0.8f, 0.8f, playerCountLabels[g_Language.Get() * 2 + 1]);
 		}
 	}
-	drawTextEx(495.0f, 405.0f, z, 0xFFFFFFFF, 1.0f, 1.0f, backLabels[g_Language.Get()]);
+	drawTextNow(495.0f, 405.0f, z, 0xFFFFFFFF, 1.0f, 1.0f, backLabels[g_Language.Get()]);
 }
 
 // Address: 0x001387A0
 // Status: matching
 // Plain unsigned counters and indices: with int counters VC7 replaces the row test by a compare of the point
 // pointer, and with walking pointers it hoists a zero into ebp.
-// Draws the 4 by 4 outlines of the first kind of game (the stage list, below the sixth entry): one line
-// of 28 by 15 from each point of gridCorners, black for a player who joined and teal for one who has not.
-void CVersusModeSelect::DrawStageGrid(float z) {
+// Fills the 4 by 4 slots of the teams of a battle (the stages below the sixth): a row per player and a
+// column per team setting, 28 by 15 from each point of slotCorners, black for a player who joined and teal for one who has not.
+void CVersusModeSelect::DrawTeamSlots(float z) {
 	// Address: 0x0022D928
-	// Symbol: ?gridCorners@?1??DrawStageGrid@CVersusModeSelect@@QAEXM@Z@4PAUVsModePoint@@A
+	// Symbol: ?slotCorners@?1??DrawTeamSlots@CVersusModeSelect@@QAEXM@Z@4PAUVsModePoint@@A
 	// The corners of the 16 grid cells
-	static VsModePoint gridCorners[16] = {
+	static VsModePoint slotCorners[16] = {
 		{ 75.0f, 365.0f },
 		{ 169.0f, 365.0f },
 		{ 263.0f, 365.0f },
@@ -530,15 +530,15 @@ void CVersusModeSelect::DrawStageGrid(float z) {
 						g_pMGameGLInterface->setTextureByIndex(0, -1);
 					}
 					MenuVertex v[2];
-					v[0].x = gridCorners[row * 4 + column].x;
-					v[0].y = gridCorners[row * 4 + column].y;
-					v[1].x = gridCorners[row * 4 + column].x + 28.0f;
-					v[1].y = gridCorners[row * 4 + column].y + 15.0f;
+					v[0].x = slotCorners[row * 4 + column].x;
+					v[0].y = slotCorners[row * 4 + column].y;
+					v[1].x = slotCorners[row * 4 + column].x + 28.0f;
+					v[1].y = slotCorners[row * 4 + column].y + 15.0f;
 					v[0].v = v[0].u = 0.0f;
 					v[1].v = v[1].u = 0.0f;
 					v[0].specular = v[1].specular = 0;
 					v[0].colour = v[1].colour = colour;
-					this->quads[8 + row * 4 + column]->SetScale(z, -0.1f);
+					this->quads[8 + row * 4 + column]->SetDepth(z, -0.1f);
 					this->quads[8 + row * 4 + column]->WriteQuad(v, TRUE);
 					this->quads[8 + row * 4 + column]->EndBatch();
 				}
@@ -555,7 +555,7 @@ void CVersusModeSelect::DrawStageGrid(float z) {
 // Draws the numbers of the players next to their choices (for the stage list from the sixth entry, or
 // the other kinds): six little pictures of 29 by 21 taken from the number strip of the garage file
 // (1, 1, 2), one for each of the values a[]: the first player's pick, the second's, and four more
-// (-1 when not shown) set by the second choice.
+// (-1 when not shown) set by the game.
 void CVersusModeSelect::DrawPlayerNumbers(float z) {
 	// Address: 0x0022D9A8
 	// Symbol: ?numberPositions@?1??DrawPlayerNumbers@CVersusModeSelect@@QAEXM@Z@4PAUVsModePoint@@A
@@ -571,7 +571,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 	if (this->kind != 0 || this->stage >= 6) {
 		UINT a[6];
 		a[5] = a[4] = a[3] = a[2] = -1;
-		if (this->choice == 0) {
+		if (this->game == 0) {
 			a[0] = this->firstPlayer;
 			a[1] = this->secondPlayer;
 		} else {
@@ -601,7 +601,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 					v[1].u = v[3].u = (float)number * 0.029296875f + 0.65625f;
 					v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 					v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
-					this->quads[24 + i]->SetScale(z, -0.1f);
+					this->quads[24 + i]->SetDepth(z, -0.1f);
 					this->quads[24 + i]->WriteQuad(v, FALSE);
 					this->quads[24 + i]->EndBatch();
 				}
@@ -643,7 +643,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 		v[2].v = v[3].v = range[3];
 		v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 		v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
-		this->quads[0]->SetScale(z, -0.1f);
+		this->quads[0]->SetDepth(z, -0.1f);
 		this->quads[0]->WriteQuad(v, FALSE);
 		this->quads[0]->EndBatch();
 	}
@@ -652,9 +652,9 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 
 // Address: 0x00138C80
 // Status: matching
-// Draws the outline of each of the 28 buttons that is lit (look 1 in the pulse colour, 2 in red, 6 in
-// teal): a line from the top left to the bottom right corner, in the quad of the button (30 on).
-void CVersusModeSelect::DrawButtonOutlines(float z) {
+// Fills the rectangle of each of the 28 buttons that is lit (look 1 in the pulse colour, 2 in red, 6 in
+// teal), in the quad of the button (30 on).
+void CVersusModeSelect::DrawButtonHighlights(float z) {
 	CQuadBatch ** quad = &this->quads[30];
 	VsModeButton * rect = this->rects;
 	for (int i = 0x1C; i != 0; i--, quad++, rect++) {
@@ -686,7 +686,7 @@ void CVersusModeSelect::DrawButtonOutlines(float z) {
 			v[1].v = v[1].u = 0.0f;
 			v[0].colour = v[1].colour = colour;
 			v[0].specular = v[1].specular = 0;
-			(*quad)->SetScale(z, -0.1f);
+			(*quad)->SetDepth(z, -0.1f);
 			(*quad)->WriteQuad(v, TRUE);
 			(*quad)->EndBatch();
 		}
@@ -734,7 +734,7 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 			v[1].v = v[1].u = 0.0f;
 			v[0].colour = v[1].colour = colour;
 			v[0].specular = v[1].specular = 0;
-			(*quad)->SetScale(z, -0.1f);
+			(*quad)->SetDepth(z, -0.1f);
 			(*quad)->WriteQuad(v, TRUE);
 			(*quad)->EndBatch();
 		}
@@ -744,13 +744,13 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 
 // Address: 0x00138F00
 // Status: matching
-// Draws the picture of the stage under the cursor (the third row) on the right, from the strip of the
+// Draws the picture of the stage picked in the third row on the right, from the strip of the
 // garage file (1, 1, 2): a fade between the entry that was selected (fadeFromStage) and the new one
 // (stage) is kept in fadeAlpha (alpha, 8 a frame, up to 0xF8) and fadingOut (1 while fading out).
-// Before the third row is reached (mode below 2) the state is reset. The pictures are in a grid of three
+// Before the third row is reached (step below 2) the state is reset. The pictures are in a grid of three
 // columns; the picture is 14 higher outside Japanese.
 void CVersusModeSelect::DrawStagePicture(float z) {
-	if (this->mode >= 2) {
+	if (this->step >= 2) {
 		if (this->fadingOut != 0) {
 			if (this->fadeAlpha > 8) {
 				this->fadeAlpha -= 8;
@@ -792,7 +792,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 			v[0].v = v[1].v = (float)cell.quot * 0.1484375f + 0.470703125f;
 			v[1].u = v[3].u = (float)cell.rem * 0.259765625f + 0.259765625f;
 			v[2].v = v[3].v = (float)cell.quot * 0.1484375f + 0.619140625f;
-			this->quads[2]->SetScale(z, -0.1f);
+			this->quads[2]->SetDepth(z, -0.1f);
 			this->quads[2]->WriteQuad(v, FALSE);
 			this->quads[2]->EndBatch();
 		}
@@ -807,32 +807,32 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 
 // Address: 0x00139150
 // Status: matching
-// Draws the five rules below the rows that have not been reached yet (from the one of the current mode
-// on, none in mode 4): a line from (x0, y0) to (x1, y1) of ruleLines, in grey with some alpha.
-void CVersusModeSelect::DrawRules(float z) {
+// Shades the panels of the rows that have not been reached yet (from the one of the current step on,
+// none in step 4): the rectangles of panels, in grey with some alpha.
+void CVersusModeSelect::DrawPanelShades(float z) {
 	// Address: 0x0022D9D8
-	// Symbol: ?ruleLines@?1??DrawRules@CVersusModeSelect@@QAEXM@Z@4PAUVsModeLine@@A
-	// The rules below the rows
-	static VsModeLine ruleLines[5] = {
+	// Symbol: ?panels@?1??DrawPanelShades@CVersusModeSelect@@QAEXM@Z@4PAUVsModeRect@@A
+	// The panels of the rows
+	static VsModeRect panels[5] = {
 		{ 62.0f, 149.0f, 256.0f, 241.0f },
 		{ 266.0f, 48.0f, 582.0f, 343.0f },
 		{ 62.0f, 251.0f, 256.0f, 343.0f },
 		{ 62.0f, 353.0f, 438.0f, 434.0f },
 		{ 438.0f, 353.0f, 582.0f, 395.0f }
 	};
-	if (this->mode != 4) {
+	if (this->step != 4) {
 		for (UINT i = 0; i < 5; i++) {
-			if (i >= this->mode) {
+			if (i >= this->step) {
 				if (this->quads[3 + i]->BeginBatch() >= 0) {
 					if (g_texIndexPerStage[0] != -1) {
 						g_texIndexPerStage[0] = -1;
 						g_pMGameGLInterface->setTextureByIndex(0, -1);
 					}
 					MenuVertex v[2];
-					v[0].x = ruleLines[i].x0;
-					v[0].y = ruleLines[i].y0;
-					v[1].x = ruleLines[i].x1;
-					v[1].y = ruleLines[i].y1;
+					v[0].x = panels[i].x0;
+					v[0].y = panels[i].y0;
+					v[1].x = panels[i].x1;
+					v[1].y = panels[i].y1;
 					v[0].v = v[0].u = 0.0f;
 					v[1].v = v[1].u = 0.0f;
 					v[0].specular = v[1].specular = 0;
@@ -840,7 +840,7 @@ void CVersusModeSelect::DrawRules(float z) {
 					this->quads[3 + i]->WriteQuad(v, TRUE);
 					this->quads[3 + i]->EndBatch();
 				}
-				this->quads[3 + i]->SetScale(z, -0.1f);
+				this->quads[3 + i]->SetDepth(z, -0.1f);
 				this->quads[3 + i]->DrawQuads(1);
 			}
 		}
@@ -884,7 +884,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 			v[2].v = v[3].v = 0.2119140625f;
 			v[0].colour = v[1].colour = v[2].colour = v[3].colour = 0xFFFFFFFF;
 			v[0].specular = v[1].specular = v[2].specular = v[3].specular = 0;
-			this->quads[1]->SetScale(z, -0.1f);
+			this->quads[1]->SetDepth(z, -0.1f);
 			this->quads[1]->WriteQuad(v, FALSE);
 			this->quads[1]->EndBatch();
 		}
@@ -892,7 +892,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 		UINT row = 0;
 		for (int i = 0; noticeLines[i].language != -1; i++) {
 			if (noticeLines[i].language == g_Language.Get()) {
-				drawTextEx(160.0f, (float)row + 155.0f, z, 0xFF000000, 0.7f, 0.8f, noticeLines[i].text);
+				drawTextNow(160.0f, (float)row + 155.0f, z, 0xFF000000, 0.7f, 0.8f, noticeLines[i].text);
 				row += 0x18;
 			}
 		}
@@ -942,7 +942,7 @@ int CVersusModeSelect::ReadPads() {
 // Status: matching
 // Advances the pulse (0..1, bounces at both ends) and derives the highlight colour bytes from it
 // (the same as AdvancePulse of the Roboy menu).
-void CVersusModeSelect::StepModePulse() {
+void CVersusModeSelect::StepPulse() {
 	this->pulse += this->pulseRate * (1.0f / 30.0f);
 	if (this->pulseRate > 0.0f) {
 		if (this->pulse >= 1.0f) {
@@ -960,10 +960,10 @@ void CVersusModeSelect::StepModePulse() {
 
 // Address: 0x001395F0
 // Status: matching
-// Hands the choices to the versus game through the globals: 0x1B6 the entry of choiceGlobals for the
-// choice 0x50, 0x1B5 the kind, 0x1B9 the number of players (kind 1: 2 or 3, else the count 0x58), 0x1B7
+// Hands the choices to the versus game through the globals: 0x1B6 the entry of gameGlobals for the
+// game, 0x1B5 the kind, 0x1B9 the number of players (kind 1: 2 or 3, else the count 0x58), 0x1B7
 // the row of g_vsModeGames that holds these choices (from 1), 0x1B8 the count, 0x1BA the set of
-// cursorSets (by the kind and 0x5C). The player slots of the four pads go to 0x1BC-0x1BF (-1 for a
+// teamSets (by the kind and the team setting). The player slots of the four pads go to 0x1BC-0x1BF (-1 for a
 // pad that did not join, else 1, 2, ... in order; kind 1 gives the first free pads 0), the chapter flags
 // of the pads that did join are written (the first of the pad's 9, and the one padFlagOffsets gives for
 // the set) and the pads that start in the game go to 0x1C0-0x1C3.
@@ -972,24 +972,24 @@ void CVersusModeSelect::StepModePulse() {
 // keeps all four starts in registers through the loops.
 void CVersusModeSelect::SetGameGlobals() {
 	// Address: 0x0022DAF8
-	// Symbol: ?choiceGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
-	// By the choice 0x50
-	static DWORD choiceGlobals[6] = { 0, 1, 2, 3, 4, 1 };
+	// Symbol: ?gameGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
+	// By the game
+	static DWORD gameGlobals[6] = { 0, 1, 2, 3, 4, 1 };
 	// Address: 0x0022DAE0
-	// Symbol: ?cursorSets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
+	// Symbol: ?teamSets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// By the kind * 4 + 0x5C
-	static DWORD cursorSets[6] = { 0, 1, 2, 3, 5, 6 };
+	static DWORD teamSets[6] = { 0, 1, 2, 3, 5, 6 };
 	// Address: 0x0022DA70
 	// Symbol: ?padFlagOffsets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// By the pad + set * 4
 	static DWORD padFlagOffsets[28] = { 0, 1, 2, 3, 0, 0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
-	g_lpActMan->SetGlobal((eGLOBAL)0x1B6, choiceGlobals[this->choice]);
+	g_lpActMan->SetGlobal((eGLOBAL)0x1B6, gameGlobals[this->game]);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B5, this->kind);
 	int row = 0;
 	DWORD count;
 	if (this->kind == 1) {
 		int number = 1;
-		if (this->choice == 1 && this->cursor == 1) {
+		if (this->game == 1 && this->teams == 1) {
 			number = 2;
 		}
 		count = number + 1;
@@ -997,7 +997,7 @@ void CVersusModeSelect::SetGameGlobals() {
 		count = this->playerCount;
 	}
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B9, count);
-	while (g_vsModeGames[row].choice != this->choice || g_vsModeGames[row].kind != this->kind ||
+	while (g_vsModeGames[row].game != this->game || g_vsModeGames[row].kind != this->kind ||
 		g_vsModeGames[row].stage != this->stage || g_vsModeGames[row].count != this->playerCount) {
 		row++;
 		if (row == 0x6F) {
@@ -1006,7 +1006,7 @@ void CVersusModeSelect::SetGameGlobals() {
 	}
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B7, row + 1);
 	g_lpActMan->SetGlobal((eGLOBAL)0x1B8, this->playerCount);
-	DWORD set = cursorSets[this->cursor + this->kind * 4];
+	DWORD set = teamSets[this->teams + this->kind * 4];
 	g_lpActMan->SetGlobal((eGLOBAL)0x1BA, set);
 	int slots[4];
 	DWORD next = 1;
@@ -1020,7 +1020,7 @@ void CVersusModeSelect::SetGameGlobals() {
 	}
 	if (this->kind == 1) {
 		UINT wanted = 1;
-		if (this->choice == 1 && this->cursor == 1) {
+		if (this->game == 1 && this->teams == 1) {
 			wanted = 2;
 		}
 		UINT given = 0;
@@ -1049,7 +1049,7 @@ void CVersusModeSelect::SetGameGlobals() {
 	DWORD start[4];
 	memset(start, 0, sizeof(start));
 	if (this->kind == 0) {
-		switch (this->cursor) {
+		switch (this->teams) {
 		case 0:
 			for (UINT i = 0; i < 4; i++) {
 				if (slots[i] != -1) {

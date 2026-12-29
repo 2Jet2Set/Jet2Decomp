@@ -37,14 +37,14 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	} else {
 		this->colour = this->type != 3 ? 0xFFFFFFFF : 0xFF6496FF;
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
-		this->label[0].u = g_hudGlyphs[2].u0;
-		this->label[0].v = g_hudGlyphs[2].v0;
-		this->label[1].u = g_hudGlyphs[2].u1;
-		this->label[1].v = g_hudGlyphs[2].v0;
-		this->label[2].u = g_hudGlyphs[2].u0;
-		this->label[2].v = g_hudGlyphs[2].v1;
-		this->label[3].u = g_hudGlyphs[2].u1;
-		this->label[3].v = g_hudGlyphs[2].v1;
+		this->separator[0].u = g_hudGlyphs[2].u0;
+		this->separator[0].v = g_hudGlyphs[2].v0;
+		this->separator[1].u = g_hudGlyphs[2].u1;
+		this->separator[1].v = g_hudGlyphs[2].v0;
+		this->separator[2].u = g_hudGlyphs[2].u0;
+		this->separator[2].v = g_hudGlyphs[2].v1;
+		this->separator[3].u = g_hudGlyphs[2].u1;
+		this->separator[3].v = g_hudGlyphs[2].v1;
 		WriteDigits(0, 2, this->digits[0], 0);
 		WriteDigits(0, 2, this->digits[1], 0);
 		WriteDigits(0, 2, this->digits[2], 0);
@@ -68,7 +68,7 @@ void CMissionClock::Exec0Default() {
 	if (this->playerKnown == 0 && (this->flags & 0x80000000)) {
 		CActBase * owner = g_lpActMan->GetAction(this->ownerId);
 		if (owner != NULL) {
-			this->player = ((CMissionWindow *)owner)->PlayerCursor();
+			this->player = ((CMissionWindow *)owner)->GetViewportIndex();
 		}
 	}
 	(this->*g_missionClockMethods[this->type])();
@@ -90,7 +90,7 @@ void CMissionClock::Exec0Default() {
 // Address: 0x0010EC10
 // Status: matching
 // Passes 0, 3, 5 and 8 draw the clock: minutes and seconds as two glyph quads each, the
-// hundredths as two and the label twice (the second one at the offset of the second glyph pair),
+// hundredths as two and the separator twice (the second one at the offset of the second glyph pair),
 // at the origin of the window of the owner's player when bit 31 of flags is set. The kinds 1 and 4
 // use the small glyphs (16 by 19), the others the big ones (25 by 27). Passes 2 and 7 sort the
 // action in front. The origin is an array in the original (the stack slots follow it), the loops are
@@ -129,8 +129,8 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				for (i = 0; i < 4; i++) {
 					this->glyph[i].colour = this->colour;
 					this->glyph[i].specular = this->colour;
-					this->label[i].colour = this->colour;
-					this->label[i].specular = this->colour;
+					this->separator[i].colour = this->colour;
+					this->separator[i].specular = this->colour;
 				}
 				i = 0;
 				vertex = this->glyph;
@@ -238,21 +238,21 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 				} while (i < 2);
 				i = 0;
 				do {
-					this->label[0].x = origin[0] + g_clockLabelPositions[i + this->type * 2][0];
-					this->label[0].y = origin[1] + g_clockLabelPositions[i + this->type * 2][1];
+					this->separator[0].x = origin[0] + g_clockSeparatorPositions[i + this->type * 2][0];
+					this->separator[0].y = origin[1] + g_clockSeparatorPositions[i + this->type * 2][1];
 					float width = g_gaugeSizes[2][0];
-					this->label[1].x = width + this->label[0].x;
-					this->label[1].y = this->label[0].y;
-					this->label[2].x = this->label[0].x;
+					this->separator[1].x = width + this->separator[0].x;
+					this->separator[1].y = this->separator[0].y;
+					this->separator[2].x = this->separator[0].x;
 					float height = g_gaugeSizes[2][1];
-					this->label[2].y = height + this->label[0].y;
-					this->label[3].x = this->label[1].x;
-					this->label[3].y = this->label[2].y;
-					this->quad->WriteQuad(this->label, FALSE);
+					this->separator[2].y = height + this->separator[0].y;
+					this->separator[3].x = this->separator[1].x;
+					this->separator[3].y = this->separator[2].y;
+					this->quad->WriteQuad(this->separator, FALSE);
 					i++;
 				} while (i < 2);
 				this->saved = this->quad->EndBatch();
-				this->quad->SetScale(1.4f, 0.0f);
+				this->quad->SetDepth(1.4f, 0.0f);
 				this->quad->DrawQuads(this->saved);
 				if (g_alphaBlendEnabled != blend) {
 					g_alphaBlendEnabled = blend;

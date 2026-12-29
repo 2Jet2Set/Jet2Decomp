@@ -72,7 +72,7 @@ void CBall::SetRestPosition(D3DVECTOR * position) {
 
 // Address: 0x000851E0
 // Status: matching
-void CBall::PlaceAt(int unused, D3DVECTOR * position) {
+void CBall::PickUp(int carrier, D3DVECTOR * position) {
 	this->flags &= ~FLAG_VISIBLE;
 	this->state = STATE_REST;
 	this->prevPosition = *position;
@@ -108,8 +108,8 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->params = &g_ballParams;
 	this->hitCount = 0;
 	this->lastPlayerId = -1;
-	this->model = (Progress *)FileGet(eFILETYPE_MISC, 0, 1, 0xF);
-	this->shadowModel = (Progress *)FileGet(eFILETYPE_MISC, 0, 3, 0);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xF);
+	this->shadowModel = (CModel *)FileGet(eFILETYPE_MISC, 0, 3, 0);
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
 	this->movementQuery.mask = 0xFFFF;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_ballCollider);
@@ -199,7 +199,7 @@ void CBall::Exec1Default() {
 // Status: matching
 void CBall::DrawListDefault(unsigned phase) {
 	if (this->flags & FLAG_VISIBLE) {
-		SetTranslateTransformedCoord(&this->prevPosition.x);
+		TranslateCoord(&this->prevPosition.x);
 		switch (phase) {
 		case 7: {
 			float out[3];
@@ -247,7 +247,7 @@ void CBall::UpdateColliderQuery() {
 		} else {
 			this->sphereQuery.collider->parts->subtype = 2;
 		}
-		g_collisionManager.setupSphereCollider(this->sphereQuery.collider, &g_ballCollider);
+		g_collisionManager.TransformSphereCollider(this->sphereQuery.collider, &g_ballCollider);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 	} else {
 		this->stateFrames++;
@@ -348,7 +348,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 			if (FAbs(dot) < 0.999f) {
 				vVecProd((D3DVECTOR *)rotation.axis, heading, &direction);
 				vNormalized((D3DVECTOR *)rotation.axis, (D3DVECTOR *)rotation.axis);
-				int angle = ASin(dot) & 0xFFFF;
+				int angle = ACos(dot) & 0xFFFF;
 				int limit = this->params->turnLimit;
 				if ((short)angle > limit) {
 					rotation.angle = limit;
@@ -374,7 +374,7 @@ void CBall::FollowPlayer(CPlayer * player) {
 		float dot = vDot(&direction, heading);
 		if (FAbs(dot) < 0.999f) {
 			vVecProd((D3DVECTOR *)rotation.axis, heading, &direction);
-			int angle = ASin(dot) & 0xFFFF;
+			int angle = ACos(dot) & 0xFFFF;
 			int limit = this->params->turnLimit;
 			if ((short)angle > limit) {
 				rotation.angle = limit;
@@ -420,7 +420,7 @@ void CBall::EnterRest() {
 void CBall::RelaxPitch() {
 	if (this->flags & FLAG_VISIBLE) {
 		PushMatrix();
-		SetTranslateTransformedCoord(&this->prevPosition.x);
+		TranslateCoord(&this->prevPosition.x);
 		this->UpdateColliderQuery();
 		PopMatrix();
 		int angle = this->pitch;
@@ -479,7 +479,7 @@ void CBall::EnterLaunchAtPlayer() {
 
 // Address: 0x00085EA0
 // Status: matching
-void CBall::MoveLaunched() {
+void CBall::MoveHoming() {
 	if (this->flags & FLAG_HOMING) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->receiver);
 		if (player != NULL) {
@@ -499,7 +499,7 @@ void CBall::MoveLaunched() {
 rotate:
 	this->Spin();
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();
@@ -524,7 +524,7 @@ void CBall::MoveAirborne() {
 	this->speedY = this->speedY - this->params->gravity;
 	this->Spin();
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();
@@ -534,7 +534,7 @@ void CBall::MoveAirborne() {
 // Status: matching
 void CBall::UpdateQueries() {
 	PushMatrix();
-	SetTranslateTransformedCoord(&this->position.x);
+	TranslateCoord(&this->position.x);
 	this->AddMovementQuery();
 	this->UpdateColliderQuery();
 	PopMatrix();
@@ -602,7 +602,7 @@ BallStateFunc g_ballEnterStates[5] = {
 // Address: 0x0020D9DC
 BallStateFunc g_ballMoveStates[5] = {
 	&CBall::RelaxPitch,
-	&CBall::MoveLaunched,
+	&CBall::MoveHoming,
 	&CBall::MoveAirborne,
 	&CBall::MoveAirborne,
 	&CBall::MoveAirborne

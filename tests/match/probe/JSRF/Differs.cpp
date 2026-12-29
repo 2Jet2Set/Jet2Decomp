@@ -17,6 +17,6 @@ CActMan * g_lpActMan;
 void main(void) {
 	g_lpActMan = new CActMan(NULL, 1);
 	g_lpActMan->Init();
-	g_lpActMan->Idle();
+	g_lpActMan->RunMainLoop();
 	delete g_lpActMan;
 }

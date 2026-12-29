@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/Menu/CharacterPortraits.cpp
-Object 0x00115770-0x00116EB7: the destructor and the two passes of the overlay actions
-CCharacterPortraits and CScrollingText of the mission menu, then the ADX stream manager
-CTrtADXStreamManagerXbox with the music and voice-line helpers around it.
+Object 0x00115770: the action CCharacterPortraits, the page of the pause screen with the portraits
+of the characters.
 */
 
 #include "CharacterPortraits.hpp"
@@ -9,7 +8,7 @@ CTrtADXStreamManagerXbox with the music and voice-line helpers around it.
 #include "../Files/Language.hpp"
 #include "../Effect/LightStack.hpp"
 
-extern ePLAYERCHARID someCharIdArray[24];
+extern ePLAYERCHARID g_portraitCharIds[24];
 extern char ** charNames[5];
 
 extern float g_portraitPositions[24][3];
@@ -43,23 +42,23 @@ CCharacterPortraits::CCharacterPortraits(CActBase * lpParent, eACTID ActID, eACT
 	this->position.z = g_spriteOrigin.z;
 	this->state = 0;
 	this->unused_0xCC = 0;
-	this->frames[0] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-	this->frames[1] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD5);
+	this->frames[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
+	this->frames[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD5);
 	for (int i = 0; i < 24; i++) {
 		if (!owner->IsItemEnabled(1, i) && !owner->GetItemValue(1, i)) {
 			this->portraits[i] = NULL;
 		} else {
-			this->portraits[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, owner->GetItemId(1, i) + 0xD6);
+			this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, owner->GetItemId(1, i) + 0xD6);
 			if (this->portraits[i] != NULL) {
 				this->portraits[i]->flags &= ~1;
 				this->portraits[i]->flags |= 1;
 			}
 		}
 	}
-	this->corners = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
+	this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
 	this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
 	this->cornersFrame = 0.0f;
-	this->background = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+	this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
 	this->blend = 0.0f;
 	this->blendStep = 1.0f;
 }
@@ -125,7 +124,7 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 	case 0:
 	case 8: {
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(&this->position.x);
+		TranslateCoord(&this->position.x);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -150,14 +149,14 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 			this->frames[1]->Draw(NULL, 0.0f);
 		}
 		for (int i = 0; i < 24; i++) {
-			Progress ** portrait = &this->portraits[i];
+			CModel ** portrait = &this->portraits[i];
 			float * place = g_portraitPositions[i];
 			if (*portrait == NULL) {
 				continue;
 			}
 			PushMatrix();
-			TranslateTransformed((float *)&(*portrait)->meshes->nodeMatrix);
-			SetTranslateTransformedCoord(place);
+			TranslateNegativeCoord((float *)&(*portrait)->meshes->nodeMatrix);
+			TranslateCoord(place);
 			if (menu->GetPageSelection(1) != i) {
 				if (menu->GetItemValue(1, i) == 0) {
 					(*portrait)->Draw(NULL, 0.0f);
@@ -174,9 +173,9 @@ void CCharacterPortraits::DrawListCoveredPause(unsigned pass) {
 				(*portrait)->SetPartColour(0xFF94FFDB);
 			}
 			PopMatrix();
-			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][someCharIdArray[menu->GetItemId(1, i)]]);
+			float width = TextStringWidth(0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(1, i)]]);
 			float half = width * 0.5f;
-			drawText(place[0] * 10.0f - half, (float)(place[1] * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][someCharIdArray[menu->GetItemId(1, i)]]);
+			drawText(place[0] * 10.0f - half, (float)(place[1] * -10.0f) + 18.0f, 1.1f, 0xFFFFFFFF, 0.6f, 0.6f, charNames[g_Language.Get()][g_portraitCharIds[menu->GetItemId(1, i)]]);
 		}
 		g_lightStack.PopPart();
 		PopMatrix();

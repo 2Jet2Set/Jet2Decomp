@@ -3,8 +3,8 @@ Object 0x000C12F0-0x000C200F: the class CMissionGeometry (vtable 0x001CDC58).
 */
 
 #include "CMissionGeometry.hpp"
-#include "../Effect/CPeople.hpp"
-#include "Progress.hpp"
+#include "../Actor/CPeople.hpp"
+#include "CModel.hpp"
 #include "../../MUSASHI/MMath.hpp"
 
 // Address: 0x000C12F0
@@ -34,7 +34,7 @@ void CMissionGeometry::DirectionFromAngles(int * angles, float * out) {
 // Tells whether a sphere is in view and how visible the object is: 1 up to
 // near, 2 up to fadeStart (full fade), 3 up to farLimit with the fade factor falling
 // from 1 to 0; 0 beyond far or outside the view. The fade is stored in the object.
-int CMissionGeometry::GetVisibility(Progress * object, D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit) {
+int CMissionGeometry::GetVisibility(CModel * object, D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit) {
 	int result;
 	float depth = position->z;
 	if (!(depth > farLimit) && g_pMGameGLInterface->SphereVisibility(position)) {
@@ -56,7 +56,7 @@ int CMissionGeometry::GetVisibility(Progress * object, D3DVECTOR4 * position, fl
 
 // Address: 0x000C13E0
 // Status: matching
-// The angle whose sine is the cosine of the angle between two vectors; 0 when one is null.
+// The angle between two vectors; 0 when one is null.
 int CMissionGeometry::AngleBetween(D3DVECTOR * a, D3DVECTOR * b) {
 	float dot = vDot(a, b);
 	float lengthA = vNorm(a);
@@ -64,7 +64,7 @@ int CMissionGeometry::AngleBetween(D3DVECTOR * a, D3DVECTOR * b) {
 	if (product == 0.0f) {
 		return 0;
 	}
-	return ASin(dot / product);
+	return ACos(dot / product);
 }
 
 // Address: 0x000C1440
@@ -216,19 +216,19 @@ void CMissionGeometry::ReleasePoint(int * point) {
 
 // Address: 0x000C1770
 // Status: matching
-void CMissionGeometry::DrawTagProgress(UINT tag) {
+void CMissionGeometry::DrawTagMarker(UINT tag) {
 	if (g_missionPlayer != NULL && tag != -1) {
 		CSysTagManagerChild * child = g_lpTagManager.FindTag(tag);
 		if (child != NULL && child->stamina > 0.0f) {
 			float position[3];
 			float matrix[16];
 			PushMatrix();
-			SetTranslateTransformedCoord(&child->data->position.x);
+			TranslateCoord(&child->data->position.x);
 			TransformVertex(position, NULL);
 			IdentityMatrix();
 			StoreMatrix(matrix);
-			SetTranslateTransformedCoord(position);
-			((Progress *)g_missionPlayer->tagModel)->Draw(g_missionPlayer->tagMotion, g_missionPlayer->tagFrame);
+			TranslateCoord(position);
+			((CModel *)g_missionPlayer->tagModel)->Draw(g_missionPlayer->tagMotion, g_missionPlayer->tagFrame);
 			PopMatrix();
 		}
 	}
@@ -436,15 +436,15 @@ void CMissionGeometry::NudgeDirection(D3DVECTOR * a, D3DVECTOR * b) {
 	copy.y = a->y;
 	copy.z = a->z;
 	if (vDot(&copy, b) < 0.0f) {
-		vInverse(&copy, &copy);
+		vNegate(&copy, &copy);
 	}
-	vSubScaleAdd(b, &copy, b, 0.25f);
+	vLerp(b, &copy, b, 0.25f);
 	vNormalized(b, b);
 }
 
 // Address: 0x000C1E60
 // Status: matching
-void CMissionGeometry::ShowTextOverlay() {
+void CMissionGeometry::ShowDefeatedCount() {
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 	PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(player->cameraActID);
 	if (camera != NULL) {

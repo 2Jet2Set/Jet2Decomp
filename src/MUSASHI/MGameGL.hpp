@@ -9,8 +9,8 @@ compiler builds their in-class constructors and so puts their vtables out behind
 
 The methods are __stdcall members: the object is the first stack argument, as in COM. Every
 class declares its methods virtual in slot order, so the compiler emits its vtable. The slots of CMGameGL and of the buffer classes that live in
-the next object (GraphicsInitialize) are members there; CMGameGL.hpp declares the same CMGameGL vtable
-as a function pointer table for the callers in JSRF, which do not include this header.
+the next object (GraphicsInitialize) are members there; CMGameGL.hpp declares the class for the
+callers in JSRF, which do not include this header.
 */
 
 #ifndef MGAMEGL_HPP
@@ -103,7 +103,7 @@ struct SceneLighting {
 
 // [.bss] device state of the graphics object (0x0014CDB0 clears it)
 extern BYTE           g_textureFormatSupported[22];       // which texture formats the device supports (16 used)
-extern int            g_swizzleFormatPairs[7][2];     // [.data] format conversion pairs
+extern int            g_linearFormatPairs[7][2];      // [.data] format conversion pairs
 extern D3DTexture * * g_textures;             // 0x00264F68
 extern D3DSurface * * g_depthSurfaces;        // 0x00264F6C
 extern UINT           g_textureCount;          // 0x00264F70
@@ -118,7 +118,7 @@ extern DWORD          g_selectedShader;                 // the vertex shader han
 extern DWORD          g_currentShader;                 // the handle the device has
 extern SceneLighting  g_sceneLighting;             // 0x00264CA0
 extern D3DMATERIAL8 * g_material;             // 0x00264D48
-extern D3DVECTOR4     g_diffuseVertexData;    // 0x00264D54
+extern D3DVECTOR4     g_shadowColour;         // 0x00264D54
 extern BOOL           g_reverseCull;          // 0x00264D64
 extern char           g_buf[256];             // 0x00264D68, the text of the font
 extern D3DGAMMARAMP * g_savedGammaRamp;       // 0x00264E68
@@ -165,9 +165,9 @@ float      __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);                       
 void       __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);              // 0x0014C410
 D3DVECTOR * __fastcall elementMul(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);   // 0x00186950
 void       __fastcall ElementMulAdd(float * out, float * a, float * b, float * c);   // 0x00186990
-void       __fastcall unpack3Scaled(D3DVECTOR * out, DWORD packed);         // 0x00156120
-void       __fastcall unpack3(D3DVECTOR * out, UINT packed);                // 0x001869E0
-void       __fastcall unpack4(D3DVECTOR4 * out, UINT packed);               // 0x00186A30
+void       __fastcall UnpackColourRGBScaled(D3DVECTOR * out, DWORD packed); // 0x00156120
+void       __fastcall UnpackColourRGB(D3DVECTOR * out, UINT packed);        // 0x001869E0
+void       __fastcall UnpackColour(D3DVECTOR4 * out, UINT packed);          // 0x00186A30
 float      __cdecl FSat(float x, float min, float max);                   // 0x0014CCA0
 int        __cdecl tint(float x);                                           // 0x0014C6A0
 int        __fastcall clamp(int x, int min, int max);                       // 0x0014CC60

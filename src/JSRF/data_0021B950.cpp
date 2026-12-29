@@ -326,10 +326,10 @@ UINT tagIdsImmortals[5] = { 0xd, 0x20, 0x41, 0x58, 0x75 };
 // Address: 0x0021C25C
 UINT tagIdsZeroBeat[5] = { 0x13, 0x2f, 0x4a, 0x59, 0x77 };
 
-extern SpecialFlagRecord g_specialFlagRecords[23];
+extern StageFlagRecord g_stageFlagRecords[23];
 
 // Address: 0x0021C270
-SpecialFlagRecord g_specialFlagRecords[23] = {
+StageFlagRecord g_stageFlagRecords[23] = {
 	{ 0x1c3, 0x1c8, 0, 0x1f3, 0xc0 },
 	{ 0x1c4, 0x1c9, 1, 0x1f4, 0xc5 },
 	{ 0x1c5, 0x1ca, 2, 0x1f5, 0xca },
@@ -355,15 +355,15 @@ SpecialFlagRecord g_specialFlagRecords[23] = {
 	{ 0x1c2, 0x1c7, 0xffffffff, 0, 0 }
 };
 
-extern DWORD g_unusedSpecialFlags[4];
+extern DWORD g_unusedStageFlags[4];
 
 // Address: 0x0021C43C
-DWORD g_unusedSpecialFlags[4] = {
+DWORD g_unusedStageFlags[4] = {
 	0xffffffff, 0xffffffff, 0xffffffff, 0
 };
 
 // Address: 0x0021C450
-ePLAYERCHARID someCharIdArray[24] = {
+ePLAYERCHARID g_portraitCharIds[24] = {
 	ePLAYERCHARID_BEAT,
 	ePLAYERCHARID_GUM,
 	ePLAYERCHARID_CORN,
@@ -394,7 +394,7 @@ ePLAYERCHARID someCharIdArray[24] = {
 UINT g_charIconIds[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0xa, 0xb, 0xc, 0xd, 0xe, 0xf, 0x10, 0x11, 0x12, 0x22, 0x23, 0x27, 0x28, 0x29 };
 
 // Address: 0x0021C510
-ePLAYERCHARID g_playerCharIds[24] = {
+ePLAYERCHARID g_charPortraitIds[24] = {
 	ePLAYERCHARID_BEAT,
 	ePLAYERCHARID_GUM,
 	ePLAYERCHARID_CORN,

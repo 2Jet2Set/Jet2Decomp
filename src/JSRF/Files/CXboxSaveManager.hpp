@@ -8,10 +8,10 @@ Saved games on the hard disk and memory units (g_XboxSaveManager).
 #include <xtl.h>
 
 // 0x50 bytes: CXboxSaveManager::ReadSaveHeaders steps by 0x50 and
-// CheckHeadersSigned keeps nine on the stack (0x2D0 bytes)
+// CanSave keeps nine on the stack (0x2D0 bytes)
 struct SXboxSaveInfoHeader {
-	BOOL   lastHeader;
-	BOOL   alsoLastHeader;
+	BOOL   devicePresent;
+	BOOL   unused_0x04;
 	BOOL   spaceAvailable;
 	int    signState;
 	WCHAR  saveName[32];
@@ -25,14 +25,14 @@ struct CXboxSaveManager {
 
 	~CXboxSaveManager() { }
 
-	BOOL CreateSave(char cDriveLetter, void* lpvFileBuffer, DWORD unused); // ret 0xC: a third, unused argument
+	BOOL LoadGame(char cDriveLetter, void* lpvFileBuffer, DWORD unused);   // ret 0xC: a third, unused argument
 	int GetBlocksNeeded(DWORD dwHeaderNo);
-	int SignFile(char cDriveLetter, char* unused);
-	int SignSave();
+	int CheckFileSignature(char cDriveLetter, char* unused);
+	int CheckSaveSignature();
 	BOOL SaveGame(char cDriveLetter, void* lpvSaveData, DWORD unused); // ret 0xC: a third, unused argument
 	BOOL ReadSaveHeader(DWORD dwHeaderNo, SXboxSaveInfoHeader* buffer);
 	BOOL ReadSaveHeaders(SXboxSaveInfoHeader* buffer);
-	BOOL CheckHeadersSigned(SXboxSaveInfoHeader* buffer);
+	BOOL CanSave(SXboxSaveInfoHeader* buffer);
 	BOOL SaveDataExists(SXboxSaveInfoHeader* buffer);
 
 	void Nop3Arg(int header, int wideName, char* name);         // its calls are eliminated

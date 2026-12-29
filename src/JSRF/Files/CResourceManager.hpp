@@ -54,7 +54,7 @@ struct CResourceManager {
 	CResourceManager();
 	virtual ~CResourceManager();
 
-	void CreateResource(eRESTYPE resType, DWORD dwResId);
+	void RegisterResource(eRESTYPE resType, DWORD dwResId);
 	void FreeResource(eRESTYPE resType, DWORD dwResId);
 	void FreeUnusedResources(Resource* lpResources, UINT count);
 	void FreeAllResources();

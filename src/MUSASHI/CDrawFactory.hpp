@@ -1,5 +1,5 @@
 /* JSRF Decompilation: MUSASHI/CDrawFactory.hpp
-The maker of MUSASHI's drawing objects (CDrawBuffer, its interface id at 0x001E1758): the game holds the one
+The maker of MUSASHI's drawing objects (DrawObjects, its interface id at 0x001E1758): the game holds the one
 instance in g_drawFactory and makes its quad batches, vertex buffers and model devices with it. */
 
 #ifndef CDRAWFACTORY_HPP
@@ -10,10 +10,10 @@ instance in g_drawFactory and makes its quad batches, vertex buffers and model d
 
 struct CMGameGL;
 struct CQuadBatch;
-struct CQuad;
-struct CMeshList;
-struct CDrawBuffer;
-struct CVectorBuffer;
+struct CTextQuad;
+struct CShadowVolumeList;
+struct CLineBuffer;
+struct CPointBuffer;
 struct CQuadBuffer;
 struct CBufferEntryList;
 
@@ -24,11 +24,11 @@ struct CDrawFactory {
 	virtual HRESULT __stdcall Setup(CMGameGL * graphics);                     // 0x0015A020
 	virtual HRESULT __stdcall CreateEntryList(UINT count, DWORD unused, CBufferEntryList * * out);   // 0x00159D70
 	virtual HRESULT __stdcall CreateQuadBuffer(UINT count, UINT blocks, DWORD flags, CQuadBuffer * * out);   // 0x00159450
-	virtual HRESULT __stdcall CreateVectorBuffer(UINT count, DWORD flags, CVectorBuffer * * out);   // 0x00158F00
-	virtual HRESULT __stdcall CreateDrawBuffer(UINT count, DWORD flags, CDrawBuffer * * out);   // 0x00158A80
-	virtual HRESULT __stdcall CreateList(UINT count, UINT type, CMeshList * * out);   // 0x00158490
+	virtual HRESULT __stdcall CreatePointBuffer(UINT count, DWORD flags, CPointBuffer * * out);     // 0x00158F00
+	virtual HRESULT __stdcall CreateLineBuffer(UINT count, DWORD flags, CLineBuffer * * out);   // 0x00158A80
+	virtual HRESULT __stdcall CreateShadowVolumeList(UINT count, UINT type, CShadowVolumeList * * out); // 0x00158490
 	virtual HRESULT __stdcall CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out); // 0x00157CB0
-	virtual HRESULT __stdcall CreateQuad(int textureIndex, UINT size, DWORD unused, CQuad * * out);   // 0x00157710
+	virtual HRESULT __stdcall CreateTextQuad(int textureIndex, UINT size, DWORD unused, CTextQuad * * out); // 0x00157710
 
 	CDrawFactory() : refCnt(0) {}
 	~CDrawFactory() {}

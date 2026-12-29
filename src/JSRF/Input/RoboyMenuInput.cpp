@@ -49,7 +49,7 @@ void CRoboyMenuFull::SelectItem() {
 			this->SetPageChild(0, FALSE);
 			this->page = this->items[0][this->pages[0].selection].page;
 			music = g_SaveData.GetGarageMusic();
-			for (i = 0; i < this->count; i++) {
+			for (i = 0; i < this->songCount; i++) {
 				if (music == (DWORD)this->items[this->page][i].value) {
 					this->pages[this->page].selection = i;
 					break;
@@ -130,7 +130,7 @@ void CRoboyMenuFull::SelectItem() {
 	case 1:
 		switch (this->pages[1].selection) {
 		case 0:
-			if (g_XboxSaveManager.CheckHeadersSigned(headers)) {
+			if (g_XboxSaveManager.CanSave(headers)) {
 				this->SetPageChild(this->page, FALSE);
 				this->page = 12;
 				CreateSaveMenu(0, headers);

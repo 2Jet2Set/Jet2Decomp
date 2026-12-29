@@ -23,7 +23,7 @@ down and wait, and the constructor waits for the layout, one pass more.
 CTextBox::CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x, float y, UINT colour, char * text, UINT delay, UINT canSkip, int * choices, UINT style)
 	: CActBase(lpParent, ActID, ActFlag) {
 	this->style = style;
-	UINT length = printableStrLen(text);
+	UINT length = TextLength(text);
 	if (length <= 0 || text == NULL) {
 		SetDelete(this);
 		SetDeleteChild(this->m_lpChild);
@@ -138,7 +138,7 @@ void CTextBox::Exec0Default() {
 			owner->flags |= 0x1000000;
 		}
 		if (this->canSkip != 0) {
-			owner->SetSpriteChild(1);
+			owner->SetButtonPrompt(1);
 			if (g_inputs[0].pressedButtonMask & 4) {
 				this->AdvanceLine();
 			} else if (g_inputs[1].pressedButtonMask & 4) {
@@ -234,8 +234,8 @@ void CTextBox::Exec0Default() {
 // the line count. The $n centring has its own width and a float local for the position (the
 // original stores it and pushes the dword; a direct argument reuses rint's argument slot). The
 // line count scan is one `for (;;)` with the three reads in tests (a do-while per letter put the
-// count in edi and its zero before printableStrLen); pos and answerLine are initialized before
-// printableStrLen (one zero in ebp), fieldPos only by the centring code (its slot is never
+// count in edi and its zero before TextLength); pos and answerLine are initialized before
+// TextLength (one zero in ebp), fieldPos only by the centring code (its slot is never
 // zeroed), centre is 0x100 bytes (frame 0x114). Cases in the original's block order; the loop
 // tests the line count before the remaining letters (`while (remaining != 0)` with a break).
 // The sign bit of style is tested with `& 0x80000000` (test/jns).
@@ -250,7 +250,7 @@ void CTextBox::LayOutLines() {
 	char * p = this->text;
 	int pos = 0;                 // position in the line being built
 	int answerLine = 0;          // line of the other answer, from a $j code
-	UINT remaining = printableStrLen(p);
+	UINT remaining = TextLength(p);
 	int lines = 0;
 	char * scan = this->text;
 	for (;;) {
@@ -586,7 +586,7 @@ void CTextBox::ShowRestOfLine() {
 // Status: matching
 // The line to continue with for the player of the first pad: the lines of a
 // choice by character are marked with codes ($bc, $bj) that name the characters
-// (the index in someCharIdArray) and the end of the choice.
+// (the index in g_portraitCharIds) and the end of the choice.
 int CTextBox::FindCharacterLine(int line) {
 	BOOL found = FALSE;
 	int state = 0;
@@ -608,7 +608,7 @@ int CTextBox::FindCharacterLine(int line) {
 			if (kind == 0xF) {
 				state = 3;
 				p += 2;
-			} else if (someCharIdArray[*p] == character) {
+			} else if (g_portraitCharIds[*p] == character) {
 				found = TRUE;
 				state = 2;
 			}
@@ -644,7 +644,7 @@ int CTextBox::WriteNumber(int index, char * out) {
 	int digitCount = 0;
 	int count = 0;
 	eLANGUAGE lang = g_Language.Get();
-	int value = ReadMissionTable(owner->row, index);
+	int value = GetTextNumber(owner->row, index);
 	if (value < 0) {
 		if (lang == eLANGUAGE_JA) {
 			out[0] = 5;
@@ -681,7 +681,7 @@ int CTextBox::WriteNumber(int index, char * out) {
 
 // Address: 0x000F8890
 // Status: matching
-// `atol(number) - g_SaveData.GetSoulCount()` in one expression: VC7 calls GetSoulCount first,
+// `atol(number) - g_SaveData.GetHeldSoulCount()` in one expression: VC7 calls GetHeldSoulCount first,
 // as the original; a souls local before it gave one more saved register.
 // Writes the number of souls still to find ("$g" and two digits of the total) as two digits.
 int CTextBox::WriteSoulsLeft(char * code, char * out) {
@@ -691,7 +691,7 @@ int CTextBox::WriteSoulsLeft(char * code, char * out) {
 	number[0] = code[2];
 	number[1] = code[3];
 	number[2] = 0;
-	int missing = atol(number) - g_SaveData.GetSoulCount();
+	int missing = atol(number) - g_SaveData.GetHeldSoulCount();
 	if (missing < 0) {
 		missing = 0;
 	}
@@ -754,7 +754,7 @@ void CTextBox::AdvanceLine() {
 		}
 	}
 	owner->flags &= 0xFCFFFFFF;
-	owner->SetSpriteChild(0);
+	owner->SetButtonPrompt(0);
 }
 
 // Address: 0x000F8AF0

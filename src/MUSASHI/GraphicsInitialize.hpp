@@ -9,7 +9,7 @@ int __cdecl rint(float x);
 // Aligned to 32 bytes, so a function that uses it and reads a stack parameter keeps a frame pointer (setTransform)
 extern __declspec(align(32)) D3DMATRIX g_identityMatrix;
 extern DWORD g_memoryFormats[16];
-extern DWORD g_swizzledFormats[16];
+extern DWORD g_linearFormats[16];
 extern BYTE g_volumeFormatSupported[22];
 extern DWORD g_recreating;
 extern void ** g_resources;
@@ -24,7 +24,7 @@ struct MGLCaps : D3DCAPS8 {
 // The tables of QueryCaps: a Direct3D constant (value) and the capability bit that says it is
 // supported (mask), in the [.data] of this object.
 struct CapBit { DWORD mask; DWORD value; };
-// Capability bit tables of CMGameGL::getCapabilities.
+// Capability bit tables of CMGameGL::QueryCaps.
 extern CapBit g_textureOpCapBits[26];
 extern CapBit g_stencilOpCapBits[8];
 extern CapBit g_addressCapBits[3];

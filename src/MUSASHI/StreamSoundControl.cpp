@@ -27,7 +27,7 @@ of blocks (CStreamSound.cpp).
 // I3DL2 source entries (+0xC4; entries of the listener, mask bit 0x40000000, are ignored) and
 // the effect block (mix bins, the effect data in DirectSound, LFO, envelope and filter). The
 // result is the one of the last call made.
-HRESULT __stdcall CStreamSound::SetParameters(const SoundParameters * params) {
+HRESULT __stdcall CStreamSound::ApplyParams(const SoundParameters * params) {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
 		if (params != NULL && params->size == sizeof(SoundParameters)) {
@@ -327,7 +327,7 @@ HRESULT __stdcall CStreamSound::FillRegion(DWORD index) {
 // stream whether it ended (slot 16 of its vtable; 0 means it goes on), refills the regions (0x00170A50), starts the
 // buffer when the state asks for it and, when the cursor passed into the other region, fills the
 // region it left (0x00171A20) or applies the pending stop.
-HRESULT __stdcall CStreamSound::Update() {
+HRESULT __stdcall CStreamSound::UpdatePlayback() {
 	HRESULT hr = this->ApplyPendingSettings();
 	if (hr >= 0 && this->directSoundBuffer != NULL && this->state != 0) {
 		DWORD status;
@@ -352,7 +352,7 @@ HRESULT __stdcall CStreamSound::Update() {
 						this->fadeLevel = level;
 						this->SetVolumeFraction(level);
 					} else {
-						this->GoToNextEntry(fade & ~0x10);
+						this->StartQueueEntry(fade & ~0x10);
 						this->startFlags |= 4;
 					}
 				} else if ((this->startFlags & 4) != 0) {
@@ -388,8 +388,8 @@ HRESULT __stdcall CStreamSound::Update() {
 				this->state |= 0x40;
 			}
 		}
-		if (this->inner != NULL) {
-			this->inner->CheckPoints();
+		if (this->notifier != NULL) {
+			this->notifier->CheckPoints();
 		}
 		if (hr >= 0 && (this->state & 4) == 0 && (status & 1) != 0) {
 			DWORD now = cursor / this->regionSize;
@@ -421,8 +421,8 @@ HRESULT __stdcall CStreamSound::Update() {
 // Address: 0x00171E00
 // Status: matching
 // Slot 10: starts the object. Flag 0x20 is replaced by the flags of the description, flag 4
-// applies the parameters, 1 starts the playback (slot 12), 0x42 marks it as looping.
-HRESULT __stdcall CStreamSound::Start(DWORD flags) {
+// fades in from the present volume, 1 goes back to the start (slot 12), 0x42 marks it as looping.
+HRESULT __stdcall CStreamSound::StartPlaying(DWORD flags) {
 	if (this->directSoundBuffer != NULL) {
 		if ((this->state & 1) != 0 && (this->state & 0x20) == 0) {
 			return S_OK;
@@ -434,7 +434,7 @@ HRESULT __stdcall CStreamSound::Start(DWORD flags) {
 		this->StopPlayback(0);
 		if ((flags & 4) != 0) {
 			this->startFlags |= 4;
-			this->ReadVolumeFraction(&this->fadeLevel);
+			this->GetVolumeFraction(&this->fadeLevel);
 		}
 		if ((flags & 0x42) != 0) {
 			this->state |= 3;
@@ -455,13 +455,13 @@ HRESULT __stdcall CStreamSound::Start(DWORD flags) {
 // Status: matching
 // Slot 23: goes to the next entry of the list (the cursor; -1 for the first block with no
 // entry) and makes the stream of its block the current one; entries with flag 0x40 are
-// remembered as the point the cursor goes back to when the entry has the sign bit set. Past the
-// end the object is stopped (slot 11). With flag 0x10 and a looping object the parameters are
-// applied instead (the flags are kept at +0x100).
-HRESULT __stdcall CStreamSound::GoToNextEntry(DWORD flags) {
+// remembered as the point the cursor goes back to when the entry has the bit 0x80. Past the
+// end the object is stopped (slot 11). With flag 0x10 a playing sound fades out first (the flags are
+// kept at +0x100).
+HRESULT __stdcall CStreamSound::StartQueueEntry(DWORD flags) {
 	if (this->directSoundBuffer != NULL) {
 		if ((flags & 0x100) != 0) {
-			this->cursor = -1;
+			this->queuePosition = -1;
 		}
 		if ((flags & 0x80000020) != 0) {
 			this->queueFlags = flags;
@@ -471,16 +471,16 @@ HRESULT __stdcall CStreamSound::GoToNextEntry(DWORD flags) {
 		int remembered = -1;
 		QueueEntry * entry;
 		HRESULT hr;
-		if (this->cursor == -1) {
+		if (this->queuePosition == -1) {
 			entry = &first;
 		} else {
 			entry = NULL;
 			int index = 0;
-			for (QueueList::iterator it = this->entries.begin(); it != this->entries.end(); ++it, index++) {
+			for (QueueList::iterator it = this->queue.begin(); it != this->queue.end(); ++it, index++) {
 				if ((it->flags & 0x40) != 0) {
 					remembered = index;
 				}
-				if (index == this->cursor) {
+				if (index == this->queuePosition) {
 					entry = &*it;
 					break;
 				}
@@ -508,12 +508,12 @@ HRESULT __stdcall CStreamSound::GoToNextEntry(DWORD flags) {
 			hr = S_OK;
 		} else {
 			this->queueFlags = flags;
-			hr = this->ReadVolumeFraction(&this->fadeLevel);
+			hr = this->GetVolumeFraction(&this->fadeLevel);
 		}
 		if ((entry->flags & 0x80) != 0) {
-			this->cursor = remembered;
+			this->queuePosition = remembered;
 		} else {
-			this->cursor++;
+			this->queuePosition++;
 		}
 		return hr;
 	}
@@ -522,8 +522,8 @@ HRESULT __stdcall CStreamSound::GoToNextEntry(DWORD flags) {
 
 // Address: 0x00172070
 // Status: matching
-// Slot 15: stops the object and puts the settings back (the volume range -10000 to -2000, the
-// frequency 1000), releasing the streams of the blocks and emptying the list.
+// Slot 15: stops the object and puts the settings back (the volume range -2000 to 0, the
+// fade step 1000), releasing the streams of the blocks and emptying the list.
 HRESULT __stdcall CStreamSound::Reset() {
 	HRESULT hr;
 	if (this->directSoundBuffer != NULL) {
@@ -535,9 +535,9 @@ HRESULT __stdcall CStreamSound::Reset() {
 			this->stream->vtbl->Release(this->stream);
 			this->stream = NULL;
 		}
-		if (this->inner != NULL) {
-			this->inner->Release();
-			this->inner = NULL;
+		if (this->notifier != NULL) {
+			this->notifier->Release();
+			this->notifier = NULL;
 		}
 		if (this->directSoundBuffer != NULL) {
 			IDirectSoundBuffer_Release(this->directSoundBuffer);
@@ -571,8 +571,8 @@ HRESULT __stdcall CStreamSound::Reset() {
 				block->stream = NULL;
 			}
 		}
-		this->entries.clear();
-		this->cursor = 0;
+		this->queue.clear();
+		this->queuePosition = 0;
 		hr = S_OK;
 	} else {
 		hr = CO_E_NOTINITIALIZED;
@@ -604,15 +604,13 @@ CStreamSound::~CStreamSound() {
 
 // Address: 0x001722F0
 // Status: matching
-// First difference: the unwind funclet of the list member (the inlined erase, see the header
-// comment of the file).
 CStreamSound::CStreamSound(IUnknown * owner)
  : owner(owner), refCnt(1), directSound(NULL), directSoundBuffer(NULL), buffer3D(NULL),
    volume(-10000), frequency(0), pausedState(0), format(NULL), startFlags(0), stopFlags(0),
    queueFlags(0), fadeLevel(0), minVolume(-10000), maxVolume(0), fadeStep(0x53),
    unused_0x114(0), unused_0x118(0), unused_0x11C(0), regionSize(0), lockedData(0), lockedSize(0),
    stream(NULL), unused_0x130(0), lastCursor(0), unused_0x374(0), unused_0x37C(0), state(0),
-   cursor(0), bytesToRead(0), bytesRead(0), inner(NULL), mixBinFlags(0) {
+   queuePosition(0), bytesToRead(0), bytesRead(0), notifier(NULL), mixBinFlags(0) {
 	if (this->owner != NULL) {
 		this->owner->AddRef();
 	}
@@ -658,17 +656,17 @@ CStreamSound::CStreamSound(IUnknown * owner)
 // Slot 22: puts an entry (the block at the given position and the flags) at the end of the
 // list. The position is absolute, relative to the cursor (1) or to the end (other); flag 0x200
 // empties the list first.
-HRESULT __stdcall CStreamSound::AddEntry(int offset, DWORD flags) {
+HRESULT __stdcall CStreamSound::AddQueueEntry(int offset, DWORD flags) {
 	DWORD origin = flags & 0xF;
 	if ((flags & 0x200) != 0) {
-		this->entries.clear();
-		this->cursor = 0;
+		this->queue.clear();
+		this->queuePosition = 0;
 	}
 	int position;
 	if (origin == 0) {
 		position = offset;
 	} else if (origin == 1) {
-		position = this->cursor + offset;
+		position = this->queuePosition + offset;
 	} else {
 		position = this->blocks.size() + offset;
 	}
@@ -676,7 +674,7 @@ HRESULT __stdcall CStreamSound::AddEntry(int offset, DWORD flags) {
 		QueueEntry entry;
 		entry.index = position;
 		entry.flags = flags;
-		this->entries.push_back(entry);
+		this->queue.push_back(entry);
 	}
 	return S_OK;
 }

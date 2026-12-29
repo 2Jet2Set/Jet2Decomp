@@ -2,7 +2,7 @@
 Object 0x001174D0-0x001179EF: CSoundSources, the mission manager's child 0xEA. It keeps the sound
 sources of the stage, sorts them by their distance to the camera and plays the sound of the
 nearest one with a volume that falls between its two distances; the Event pass stops the sound.
-The child 0xE9 starts at its constructor 0x001179F0 (CVoiceQueue.cpp).
+The child 0xE9 starts at its constructor 0x001179F0 (CStageSoundQueue.cpp).
 */
 
 #include <string.h>

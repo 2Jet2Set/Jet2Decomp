@@ -120,7 +120,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		}
 		break;
 	}
-	this->frame = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
+	this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
 	if (this->frame != NULL) {
 		this->frame->flags &= ~1;
 		this->frame->flags |= 1;
@@ -168,27 +168,27 @@ void CLapMarkers::Exec0Default() {
 		for (int i = 0; i < 4; i++) {
 			switch (this->kinds[i]) {
 			case 1:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88);
 				this->colours[i] = 0xFFFA9C37;
 				break;
 			case 2:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x89);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x89);
 				this->colours[i] = 0xFFB4D400;
 				break;
 			case 3:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8A);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8A);
 				this->colours[i] = 0xFF007DB8;
 				break;
 			case 4:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8B);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8B);
 				this->colours[i] = 0xFF00AB4A;
 				break;
 			case 5:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8C);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8C);
 				this->colours[i] = 0xFFFF6400;
 				break;
 			case 6:
-				this->sprites[i] = (Progress *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8D);
+				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8D);
 				this->colours[i] = 0xFF00FFFF;
 				break;
 			}
@@ -197,7 +197,7 @@ void CLapMarkers::Exec0Default() {
 			} else if (this->slots[i] == 2) {
 				this->colours[i] = 0xFF009696;
 			}
-			this->icons[i] = (Progress *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->characters[i]], 0, 0);
+			this->icons[i] = (CModel *)FileGet(eFILETYPE_CHARICON, g_charIconIds[this->characters[i]], 0, 0);
 			if (this->icons[i] != NULL) {
 				this->icons[i]->flags &= ~1;
 				this->icons[i]->flags |= 1;
@@ -214,7 +214,7 @@ void CLapMarkers::Exec0Default() {
 	}
 	case 0: {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
-		if (mission != NULL && (multiple = mission->layout->multipleControllers) != 0) {
+		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch ((int)this->teamSetup) {
 			case 5:
 				this->playerCount = 2;
@@ -234,7 +234,7 @@ void CLapMarkers::Exec0Default() {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					this->characters[i] = g_playerCharIds[player->charID];
+					this->characters[i] = g_charPortraitIds[player->charID];
 					this->players[i] = player->controllerIndex;
 					found++;
 				}
@@ -318,7 +318,7 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		}
 		g_pMGameGLInterface->SetDepthBias(-24.9f);
 		PushIdentityMatrix();
-		SetTranslateTransformedCoord(this->position);
+		TranslateCoord(this->position);
 		LightSettings light = *g_lightStack.currentPart;
 		light.lightDirection1.x = 0.0f;
 		light.lightDirection1.y = 0.0f;
@@ -342,12 +342,12 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 				PushMatrix();
 				this->icons[i]->Animate((Motion *)this->iconAnims[i], this->progress[i]);
 				LoadMatrix(this->icons[i]->matrices->m);
-				TranslateTransformed(this->icons[i]->meshes->nodeMatrix.m);
-				SetTranslateTransformedCoord(&this->icons[i]->meshes->sphere.x);
-				SetTranslateTransformedCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateCoord(&this->icons[i]->meshes->sphere.x);
+				TranslateCoord(this->icons[i]->meshes->nodeMatrix.m);
 				Scale(0.3f, 0.3f, 0.3f);
-				TranslateTransformed(this->icons[i]->meshes->nodeMatrix.m);
-				TranslateTransformed(&this->icons[i]->meshes->sphere.x);
+				TranslateNegativeCoord(this->icons[i]->meshes->nodeMatrix.m);
+				TranslateNegativeCoord(&this->icons[i]->meshes->sphere.x);
 				StoreMatrix(this->icons[i]->matrices->m);
 				this->icons[i]->DrawAt(this->icons[i]);
 				PopMatrix();

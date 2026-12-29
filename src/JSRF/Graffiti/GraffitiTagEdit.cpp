@@ -1,6 +1,6 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiTagEdit.cpp
 Object 0x00122240-0x001244DF: members of the graffiti menu CGraffitiMenu that edit the parts of a custom tag:
-reset, save and restore the layers, step the colours and values, turn, scale and move a part, draw the glyphs,
+reset, save and restore the layers, step the fonts and designs, turn, scale and move a part, draw the glyphs,
 the parts, the layer and the keyboard, and read the keyboard.
 
 */
@@ -11,26 +11,26 @@ the parts, the layer and the keyboard, and read the keyboard.
 
 // Address: 0x00122240
 // Status: matching
-// Makes part `part` of the edited layer fresh: no glyph, the place and scale of the variant.
+// Makes part `part` of the edited layer fresh: no glyph, the place and scale of the tag size.
 void CGraffitiMenu::ResetPart(int part) {
 	this->parts[part].id = -1;
-	this->parts[part].x = g_partPositions[this->variant][part][0];
-	this->parts[part].y = g_partPositions[this->variant][part][1];
+	this->parts[part].x = g_partPositions[this->tagSize][part][0];
+	this->parts[part].y = g_partPositions[this->tagSize][part][1];
 	this->parts[part].angleX = 0;
 	this->parts[part].angleY = 0;
 	this->parts[part].angleZ = 0;
 	this->parts[part].depth = 10.0f;
-	this->parts[part].scaleX = g_partScales[this->variant];
-	this->parts[part].scaleY = g_partScales[this->variant];
-	this->parts[part].scaleZ = g_partScales[this->variant];
-	this->parts[part].colour = 0;
+	this->parts[part].scaleX = g_partScales[this->tagSize];
+	this->parts[part].scaleY = g_partScales[this->tagSize];
+	this->parts[part].scaleZ = g_partScales[this->tagSize];
+	this->parts[part].font = 0;
 	this->parts[part].textureIndex = 0;
-	this->parts[part].style = 0;
+	this->parts[part].voicingMark = 0;
 }
 
 // Address: 0x00122300
 // Status: matching
-// Resets the edited layer: 15 fresh parts, nothing selected, the pen of the layer.
+// Resets the edited layer: 15 fresh parts, nothing selected, the view of the layer.
 void CGraffitiMenu::ResetLayer() {
 	for (int i = 0; i < 15; i++) {
 		this->ResetPart(i);
@@ -45,19 +45,19 @@ void CGraffitiMenu::ResetLayer() {
 	this->keyboardPart = 0;
 	this->keyboardState = 0;
 	this->showKeyGlyph = 0;
-	this->firstKindColour = 0;
-	this->secondKindColour = 0;
+	this->firstKindFont = 0;
+	this->secondKindFont = 0;
 	this->defaultTextureIndex = 0;
-	this->pen.angleX = 0;
-	this->pen.angleY = 0;
-	this->pen.angleZ = 0;
+	this->view.angleX = 0;
+	this->view.angleY = 0;
+	this->view.angleZ = 0;
 	this->keyboardHoldRight = 0;
 	this->keyboardHoldLeft = 0;
 	this->keyboardHoldDown = 0;
 	this->keyboardHoldUp = 0;
 	this->keyGlyph = -1;
 	this->selectionModel = -1;
-	this->pen.size = 3;
+	this->view.perspective = 3;
 }
 
 // Address: 0x001223B0
@@ -68,30 +68,30 @@ void CGraffitiMenu::ResetSavedLayers() {
 		int i = 0;
 		do {
 			this->layers[layer][i].id = -1;
-			this->layers[layer][i].x = g_partPositions[this->variant][i][0];
-			this->layers[layer][i].y = g_partPositions[this->variant][i][1];
+			this->layers[layer][i].x = g_partPositions[this->tagSize][i][0];
+			this->layers[layer][i].y = g_partPositions[this->tagSize][i][1];
 			this->layers[layer][i].depth = 10.0f;
 			this->layers[layer][i].angleX = 0;
 			this->layers[layer][i].angleY = 0;
 			this->layers[layer][i].angleZ = 0;
-			this->layers[layer][i].scaleX = g_partScales[this->variant];
-			this->layers[layer][i].scaleY = g_partScales[this->variant];
-			this->layers[layer][i].scaleZ = g_partScales[this->variant];
-			this->layers[layer][i].colour = 0;
+			this->layers[layer][i].scaleX = g_partScales[this->tagSize];
+			this->layers[layer][i].scaleY = g_partScales[this->tagSize];
+			this->layers[layer][i].scaleZ = g_partScales[this->tagSize];
+			this->layers[layer][i].font = 0;
 			this->layers[layer][i].textureIndex = 0;
-			this->layers[layer][i].style = 0;
+			this->layers[layer][i].voicingMark = 0;
 			i++;
 		} while (i < 15);
-		this->layerPens[layer].angleX = 0;
-		this->layerPens[layer].angleY = 0;
-		this->layerPens[layer].angleZ = 0;
-		this->layerPens[layer].size = 3;
+		this->layerViews[layer].angleX = 0;
+		this->layerViews[layer].angleY = 0;
+		this->layerViews[layer].angleZ = 0;
+		this->layerViews[layer].perspective = 3;
 	}
 }
 
 // Address: 0x00122490
 // Status: matching
-// Moves layer `layer` into the saved layer (g_savedParts, g_savedPen) and makes it fresh.
+// Moves layer `layer` into the saved layer (g_savedParts, g_savedView) and makes it fresh.
 void CGraffitiMenu::SaveLayer(int layer) {
 	int i = 0;
 	do {
@@ -105,32 +105,32 @@ void CGraffitiMenu::SaveLayer(int layer) {
 		g_savedParts[i].scaleX = this->layers[layer][i].scaleX;
 		g_savedParts[i].scaleY = this->layers[layer][i].scaleY;
 		g_savedParts[i].scaleZ = this->layers[layer][i].scaleZ;
-		g_savedParts[i].colour = this->layers[layer][i].colour;
+		g_savedParts[i].font = this->layers[layer][i].font;
 		g_savedParts[i].textureIndex = this->layers[layer][i].textureIndex;
-		g_savedParts[i].style = this->layers[layer][i].style;
+		g_savedParts[i].voicingMark = this->layers[layer][i].voicingMark;
 		this->layers[layer][i].id = -1;
-		this->layers[layer][i].x = g_partPositions[this->variant][i][0];
-		this->layers[layer][i].y = g_partPositions[this->variant][i][1];
+		this->layers[layer][i].x = g_partPositions[this->tagSize][i][0];
+		this->layers[layer][i].y = g_partPositions[this->tagSize][i][1];
 		this->layers[layer][i].depth = 10.0f;
 		this->layers[layer][i].angleX = 0;
 		this->layers[layer][i].angleY = 0;
 		this->layers[layer][i].angleZ = 0;
-		this->layers[layer][i].scaleX = g_partScales[this->variant];
-		this->layers[layer][i].scaleY = g_partScales[this->variant];
-		this->layers[layer][i].scaleZ = g_partScales[this->variant];
-		this->layers[layer][i].colour = 0;
+		this->layers[layer][i].scaleX = g_partScales[this->tagSize];
+		this->layers[layer][i].scaleY = g_partScales[this->tagSize];
+		this->layers[layer][i].scaleZ = g_partScales[this->tagSize];
+		this->layers[layer][i].font = 0;
 		this->layers[layer][i].textureIndex = 0;
-		this->layers[layer][i].style = 0;
+		this->layers[layer][i].voicingMark = 0;
 		i++;
 	} while (i < 15);
-	g_savedPen.angleX = this->layerPens[layer].angleX;
-	g_savedPen.angleY = this->layerPens[layer].angleY;
-	g_savedPen.angleZ = this->layerPens[layer].angleZ;
-	g_savedPen.size = this->layerPens[layer].size;
-	this->layerPens[layer].angleX = 0;
-	this->layerPens[layer].angleY = 0;
-	this->layerPens[layer].angleZ = 0;
-	this->layerPens[layer].size = 3;
+	g_savedView.angleX = this->layerViews[layer].angleX;
+	g_savedView.angleY = this->layerViews[layer].angleY;
+	g_savedView.angleZ = this->layerViews[layer].angleZ;
+	g_savedView.perspective = this->layerViews[layer].perspective;
+	this->layerViews[layer].angleX = 0;
+	this->layerViews[layer].angleY = 0;
+	this->layerViews[layer].angleZ = 0;
+	this->layerViews[layer].perspective = 3;
 }
 
 // Address: 0x001225F0
@@ -149,22 +149,22 @@ void CGraffitiMenu::RestoreLayer(int layer) {
 		this->layers[layer][i].scaleX = g_savedParts[i].scaleX;
 		this->layers[layer][i].scaleY = g_savedParts[i].scaleY;
 		this->layers[layer][i].scaleZ = g_savedParts[i].scaleZ;
-		this->layers[layer][i].colour = g_savedParts[i].colour;
+		this->layers[layer][i].font = g_savedParts[i].font;
 		this->layers[layer][i].textureIndex = g_savedParts[i].textureIndex;
-		this->layers[layer][i].style = g_savedParts[i].style;
+		this->layers[layer][i].voicingMark = g_savedParts[i].voicingMark;
 		i++;
 	} while (i < 15);
-	this->layerPens[layer].angleX = g_savedPen.angleX;
-	this->layerPens[layer].angleY = g_savedPen.angleY;
-	this->layerPens[layer].angleZ = g_savedPen.angleZ;
-	this->layerPens[layer].size = g_savedPen.size;
+	this->layerViews[layer].angleX = g_savedView.angleX;
+	this->layerViews[layer].angleY = g_savedView.angleY;
+	this->layerViews[layer].angleZ = g_savedView.angleZ;
+	this->layerViews[layer].perspective = g_savedView.perspective;
 }
 
 // Address: 0x001226B0
 // Status: matching
-// Steps the colour of the selected part with the pad (six colours for the first kind, two for
-// the second), or with selectedPart -2 or -1 the colour of all parts of the first or second kind.
-void CGraffitiMenu::StepPartColour() {
+// Steps the font of the selected part with the pad (six fonts for the first kind, two for
+// the second), or with selectedPart -2 or -1 the font of all parts of the first or second kind.
+void CGraffitiMenu::StepPartFont() {
 	int id = this->parts[this->selectedPart].id;
 	if (id >= 0 || this->selectedPart < 0) {
 		int count;
@@ -182,32 +182,32 @@ void CGraffitiMenu::StepPartColour() {
 		} else {
 			count = this->selectedPart == -2 ? 6 : 2;
 		}
-		int colour;
+		int font;
 		if (this->selectedPart < 0) {
 			if (this->selectedPart == -2) {
-				colour = this->firstKindColour;
+				font = this->firstKindFont;
 			} else {
-				colour = this->secondKindColour;
+				font = this->secondKindFont;
 			}
 		} else {
-			colour = this->parts[this->selectedPart].colour;
+			font = this->parts[this->selectedPart].font;
 		}
 		BOOL changed = FALSE;
 		if (this->GetStickY() > 0) {
 			changed = TRUE;
-			colour++;
+			font++;
 			this->PlayMenuSound(1);
 		}
 		if (this->GetStickY() < 0) {
 			changed = TRUE;
-			colour--;
+			font--;
 			this->PlayMenuSound(1);
 		}
-		if (colour < 0) {
-			colour = count - 1;
+		if (font < 0) {
+			font = count - 1;
 		}
-		if (colour >= count) {
-			colour = 0;
+		if (font >= count) {
+			font = 0;
 		}
 		if (this->selectedPart < 0) {
 			if (!changed) {
@@ -217,23 +217,23 @@ void CGraffitiMenu::StepPartColour() {
 				id = this->parts[i].id;
 				if (id < 0x84 && id >= 0 && id < 0x5E) {
 					if ((id < 0x24 && this->selectedPart == -2) || (id >= 0x24 && this->selectedPart == -1)) {
-						this->parts[i].colour = colour;
+						this->parts[i].font = font;
 					}
 				}
 			}
 			if (this->selectedPart == -2) {
-				this->firstKindColour = colour;
+				this->firstKindFont = font;
 			} else {
-				this->secondKindColour = colour;
+				this->secondKindFont = font;
 			}
 		} else {
-			this->parts[this->selectedPart].colour = colour;
+			this->parts[this->selectedPart].font = font;
 			id = this->parts[this->selectedPart].id;
 			if (id < 0x84 && id >= 0 && id < 0x5E) {
 				if (id < 0x24) {
-					this->firstKindColour = colour;
+					this->firstKindFont = font;
 				} else {
-					this->secondKindColour = colour;
+					this->secondKindFont = font;
 				}
 			}
 		}
@@ -242,18 +242,18 @@ void CGraffitiMenu::StepPartColour() {
 
 // Address: 0x00122840
 // Status: matching
-// With no part selected the shoulder buttons turn the pen's third value and the stick steps its
+// With no part selected the shoulder buttons turn the view's third angle and the stick steps its
 // first two (each 0 to 0x167, wrapping); with a part selected they turn the part (+-0x16C) and
-// the stick moves it.
+// the stick turns it about the other two axes.
 void CGraffitiMenu::InputTurn() {
 	if (this->selectedPart < 0) {
 		if (g_activeControllerInput.heldButtonMask & 0x200) {
-			if (--this->pen.angleZ < 0) {
-				this->pen.angleZ = 0x167;
+			if (--this->view.angleZ < 0) {
+				this->view.angleZ = 0x167;
 			}
 		} else if (g_activeControllerInput.heldButtonMask & 0x100) {
-			if (++this->pen.angleZ > 0x167) {
-				this->pen.angleZ = 0;
+			if (++this->view.angleZ > 0x167) {
+				this->view.angleZ = 0;
 			}
 		}
 	}
@@ -265,19 +265,19 @@ void CGraffitiMenu::InputTurn() {
 		float y = -g_activeControllerInput.lStickY;
 		float stepX = x >= 0.7f ? 1.0f : (x <= -0.7f ? -1.0f : 0.0f);
 		float stepY = y >= 0.7f ? 1.0f : (y <= -0.7f ? -1.0f : 0.0f);
-		this->pen.angleX += (int)stepY;
-		this->pen.angleY += (int)stepX;
-		if (this->pen.angleX < 0) {
-			this->pen.angleX = 0x167;
+		this->view.angleX += (int)stepY;
+		this->view.angleY += (int)stepX;
+		if (this->view.angleX < 0) {
+			this->view.angleX = 0x167;
 		}
-		if (this->pen.angleX > 0x167) {
-			this->pen.angleX = 0;
+		if (this->view.angleX > 0x167) {
+			this->view.angleX = 0;
 		}
-		if (this->pen.angleY < 0) {
-			this->pen.angleY = 0x167;
+		if (this->view.angleY < 0) {
+			this->view.angleY = 0x167;
 		}
-		if (this->pen.angleY > 0x167) {
-			this->pen.angleY = 0;
+		if (this->view.angleY > 0x167) {
+			this->view.angleY = 0;
 		}
 		return;
 	}
@@ -322,14 +322,14 @@ void CGraffitiMenu::ClearPart() {
 
 // Address: 0x00122AE0
 // Status: matching
-// Steps the pen's size (1 to 7) with the pad.
-void CGraffitiMenu::StepPenSize() {
-	if (this->GetStickY() > 0 && this->pen.size < 7) {
-		this->pen.size++;
+// Steps the perspective of the view (1 to 7) with the stick.
+void CGraffitiMenu::StepPerspective() {
+	if (this->GetStickY() > 0 && this->view.perspective < 7) {
+		this->view.perspective++;
 		this->PlayMenuSound(1);
 	}
-	if (this->GetStickY() < 0 && this->pen.size > 1) {
-		this->pen.size--;
+	if (this->GetStickY() < 0 && this->view.perspective > 1) {
+		this->view.perspective--;
 		this->PlayMenuSound(1);
 	}
 }
@@ -337,7 +337,7 @@ void CGraffitiMenu::StepPenSize() {
 // Address: 0x00122B30
 // Status: matching
 // The shoulder buttons grow or shrink scaleZ (0.5 to 5.0) of the selected part, or of all
-// parts; the stick scales the part (0.1 to 5.0, more slowly for the variants from 2 on). When all
+// parts; the stick scales the part (0.1 to 5.0, more slowly for the tag sizes from 2 on). When all
 // parts are scaled, their places scale with them.
 void CGraffitiMenu::InputScale() {
 	float d = 0.0f;
@@ -370,7 +370,7 @@ void CGraffitiMenu::InputScale() {
 	}
 	float sx = g_activeControllerInput.lStickX;
 	float sy = -g_activeControllerInput.lStickY;
-	if (this->variant <= 1) {
+	if (this->tagSize <= 1) {
 		sx *= 0.01f;
 		sy *= 0.01f;
 	} else {
@@ -470,39 +470,39 @@ void CGraffitiMenu::InputMove() {
 // Address: 0x00123060
 // Status: matching
 // Steps the texture index of the selected part (0 to 0x4F, wrapping) with the pad, or of all parts.
-void CGraffitiMenu::StepPartValue() {
-	int value;
+void CGraffitiMenu::StepPartDesign() {
+	int design;
 	if (this->selectedPart < 0) {
-		value = this->defaultTextureIndex;
+		design = this->defaultTextureIndex;
 	} else {
-		value = this->parts[this->selectedPart].textureIndex;
+		design = this->parts[this->selectedPart].textureIndex;
 	}
 	BOOL changed = FALSE;
 	if (this->GetStickY() > 0) {
 		changed = TRUE;
-		value++;
+		design++;
 		this->PlayMenuSound(1);
 	}
 	if (this->GetStickY() < 0) {
 		changed = TRUE;
-		value--;
+		design--;
 		this->PlayMenuSound(1);
 	}
-	if (value >= 0x50) {
-		value = 0;
-	} else if (value < 0) {
-		value = 0x4F;
+	if (design >= 0x50) {
+		design = 0;
+	} else if (design < 0) {
+		design = 0x4F;
 	}
 	if (this->selectedPart < 0) {
 		if (changed) {
 			for (int i = 0; i < 15; i++) {
-				this->parts[i].textureIndex = value;
+				this->parts[i].textureIndex = design;
 			}
-			this->defaultTextureIndex = value;
+			this->defaultTextureIndex = design;
 		}
 	} else {
-		this->parts[this->selectedPart].textureIndex = value;
-		this->defaultTextureIndex = value;
+		this->parts[this->selectedPart].textureIndex = design;
+		this->defaultTextureIndex = design;
 	}
 }
 
@@ -555,7 +555,7 @@ void CGraffitiMenu::SelectPart() {
 // Status: matching
 // Draws the glyphs of the 15 parts with the models 0x5E-0x6C (0x6D-0x7B on screen 8) that are
 // shown: each glyph is a cell of the model's texture, picked through the texture matrix. The
-// first kind has a second set of cells per colour 1 (+0x38); with colour 2 the glyphs
+// kana with the voicing mark 1 have a second set of cells (+0x38); with the mark 2 the glyphs
 // 0x3D-0x41 have their own cells.
 void CGraffitiMenu::DrawGlyphs() {
 	UINT first;
@@ -574,9 +574,9 @@ void CGraffitiMenu::DrawGlyphs() {
 			if (this->parts[i].id >= 0) {
 				UINT glyph = this->parts[i].id;
 				if (glyph < 0x5E) {
-					if (this->parts[i].style == 1) {
+					if (this->parts[i].voicingMark == 1) {
 						glyph += 0x38;
-					} else if (this->parts[i].style == 2) {
+					} else if (this->parts[i].voicingMark == 2) {
 						if (this->parts[i].id == 0x3D) {
 							glyph = 0x94;
 						}
@@ -603,7 +603,7 @@ void CGraffitiMenu::DrawGlyphs() {
 				g_glyphTextureMatrix[5] = g_glyphCells[glyph][1];
 				this->models[k]->entryList->SetTextureTransformKind(0, 7);
 				this->models[k]->entryList->SetTextureTransform(0, g_glyphTextureMatrix);
-				SetTranslateTransformed(this->partsX, this->partsY, this->partsZ);
+				Translate(this->partsX, this->partsY, this->partsZ);
 				this->models[k]->Draw(0, 0);
 				this->models[k]->entryList->ResetTextureTransform(0);
 				g_pMGameGLInterface->setTexCoordIndex(0, 0);
@@ -619,16 +619,16 @@ void CGraffitiMenu::DrawGlyphs() {
 
 // Address: 0x00123410
 // Status: matching
-// The font model of glyph keyGlyph (kind keyboardPage) in the colour of its kind, or -1.
+// The font model of glyph keyGlyph (kind keyboardPage) in the font of its kind, or -1.
 int CGraffitiMenu::GlyphModel() {
 	if (this->keyGlyph < 0) {
 		return -1;
 	}
 	if (this->keyboardPage == 0) {
-		return this->keyGlyph + this->firstKindColour * 36;
+		return this->keyGlyph + this->firstKindFont * 36;
 	}
 	if (this->keyboardPage == 1) {
-		return this->keyGlyph + this->secondKindColour * 0x3A + 0xB4;
+		return this->keyGlyph + this->secondKindFont * 0x3A + 0xB4;
 	}
 	return this->keyGlyph + 0xEE;
 }
@@ -637,35 +637,35 @@ int CGraffitiMenu::GlyphModel() {
 // Status: matching
 // The cosine local and `0 <= part->id` are load-bearing; which of the parentheses
 // in the translation are is not obvious, and they stay where removing one changes the bytes.
-// Draws one part with the pen: places it on the sphere turned by the pen's angles (the part's
+// Draws one part with the view: places it on the sphere turned by the view's angles (the part's
 // place turned about the two axes), turns and scales it, then draws its glyph from font1 in the
-// colour of its kind with the two textures of textureIndex, and the outline glyph of colour 1 or 2.
-void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiPen * pen) {
+// font of its kind with the two textures of textureIndex, and the voicing mark 1 or 2.
+void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiView * view) {
 	float y;
 	float x;
 	UINT keys[3];
 	keys[1] = 0;
 	keys[2] = 0;
 	keys[0] = 2;
-	g_pMGameGLInterface->SetProjection(g_sizeProjectionAngles[pen->size], 0.005f, 10000.0f);
+	g_pMGameGLInterface->SetProjection(g_perspectiveAngles[view->perspective], 0.005f, 10000.0f);
 	float d = part->depth - 10.0f;
 	x = part->x;
 	y = part->y;
 	float r = Hypot(d, x);
 	int a = ATan(x, d);
-	a += (int)(pen->angleY * 182.04445f);
+	a += (int)(view->angleY * 182.04445f);
 	float tmp = Cos(a);
 	d = (tmp * r);
 	x = Sin(a) * r;
 	r = Hypot(y, d);
 	a = ATan(d, y);
-	a += (int)(pen->angleX * 182.04445f);
+	a += (int)(view->angleX * 182.04445f);
 	y = (Cos(a) * r);
 	float z = Sin(a) * r;
-	SetTranslateTransformed(x + this->layerX, y + this->layerY, (g_sizeDepths[pen->size] + this->layerZ) + z + 9.0f);
+	Translate(x + this->layerX, y + this->layerY, (g_perspectiveDepths[view->perspective] + this->layerZ) + z + 9.0f);
 	RotateZ(part->angleZ);
-	RotateY(part->angleY - (int)(pen->angleY * -182.04445f));
-	RotateX(part->angleX - (int)(pen->angleX * -182.04445f));
+	RotateY(part->angleY - (int)(view->angleY * -182.04445f));
+	RotateX(part->angleX - (int)(view->angleX * -182.04445f));
 	ScaleX(part->scaleX);
 	ScaleY(part->scaleY);
 	ScaleZ(part->scaleZ);
@@ -673,10 +673,10 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiPen * pen) {
 		int glyph;
 		switch (GraffitiPartKind(part->id)) {
 		case 0:
-			glyph = part->colour * 36;
+			glyph = part->font * 36;
 			break;
 		case 1:
-			glyph = part->colour * 0x3A + 0xB4;
+			glyph = part->font * 0x3A + 0xB4;
 			break;
 		default:
 			glyph = 0xEE;
@@ -684,42 +684,42 @@ void CGraffitiMenu::DrawPart(GraffitiPart * part, GraffitiPen * pen) {
 		}
 		int base = glyph;
 		glyph += part->id;
-		this->font1Progress[glyph]->entryList->SetTextureTransformKind(0, 0);
+		this->font1Models[glyph]->entryList->SetTextureTransformKind(0, 0);
 		keys[1] = this->textures2[part->textureIndex];
 		keys[2] = this->textures1[part->textureIndex];
-		this->font1Progress[glyph]->partTextures = keys;
-		this->font1Progress[glyph]->Draw(0, 0);
-		this->font1Progress[glyph]->entryList->ResetTextureTransform(0);
-		if (part->style == 1) {
-			this->font1Progress[base + 0x5B]->entryList->SetTextureTransformKind(0, 0);
-			this->font1Progress[base + 0x5B]->partTextures = keys;
-			this->font1Progress[base + 0x5B]->Draw(0, 0);
-			this->font1Progress[base + 0x5B]->entryList->ResetTextureTransform(0);
-		} else if (part->style == 2) {
-			this->font1Progress[base + 0x5C]->entryList->SetTextureTransformKind(0, 0);
-			this->font1Progress[base + 0x5C]->partTextures = keys;
-			this->font1Progress[base + 0x5C]->Draw(0, 0);
-			this->font1Progress[base + 0x5C]->entryList->ResetTextureTransform(0);
+		this->font1Models[glyph]->partTextures = keys;
+		this->font1Models[glyph]->Draw(0, 0);
+		this->font1Models[glyph]->entryList->ResetTextureTransform(0);
+		if (part->voicingMark == 1) {
+			this->font1Models[base + 0x5B]->entryList->SetTextureTransformKind(0, 0);
+			this->font1Models[base + 0x5B]->partTextures = keys;
+			this->font1Models[base + 0x5B]->Draw(0, 0);
+			this->font1Models[base + 0x5B]->entryList->ResetTextureTransform(0);
+		} else if (part->voicingMark == 2) {
+			this->font1Models[base + 0x5C]->entryList->SetTextureTransformKind(0, 0);
+			this->font1Models[base + 0x5C]->partTextures = keys;
+			this->font1Models[base + 0x5C]->Draw(0, 0);
+			this->font1Models[base + 0x5C]->entryList->ResetTextureTransform(0);
 		}
 	}
 }
 
 // Address: 0x00123740
 // Status: matching
-// Puts glyph `id` into part `part` (a fresh part first if it had none), with no colour.
+// Puts glyph `id` into part `part` (a fresh part first if it had none), in the first font and with no voicing mark.
 void CGraffitiMenu::SetGlyph(int part, int id) {
 	if (this->parts[part].id < 0) {
 		this->ResetPart(part);
 	}
 	this->parts[part].id = id;
-	this->parts[part].colour = 0;
-	this->parts[part].style = 0;
+	this->parts[part].font = 0;
+	this->parts[part].voicingMark = 0;
 	this->parts[part].textureIndex = this->defaultTextureIndex;
 }
 
 // Address: 0x001237A0
 // Status: matching
-// Draws the edited layer turned by the pen, the glyph keyGlyph over the selected part, and the
+// Draws the edited layer turned by the view, the glyph keyGlyph over the selected part, and the
 // blinking cursor model (0x3E or 0x3F) at the selected part.
 void CGraffitiMenu::DrawLayer() {
 	UINT keys[3];
@@ -764,7 +764,7 @@ void CGraffitiMenu::DrawLayer() {
 			sel = this->selectedPart;
 			model = 0x3E;
 			if (sel < 0) {
-				this->selectionModel = g_allPartsModels[this->variant];
+				this->selectionModel = g_allPartsModels[this->tagSize];
 			}
 			break;
 		case 13:
@@ -778,11 +778,11 @@ void CGraffitiMenu::DrawLayer() {
 		}
 	}
 	PushMatrix();
-	RotateZ((int)(this->pen.angleZ * 182.04445f));
+	RotateZ((int)(this->view.angleZ * 182.04445f));
 	for (int i = 0; i < 15; i++) {
 		if ((this->parts[i].id >= 0 || i == sel) && this->parts[i].id < 0x84) {
 			PushMatrix();
-			this->DrawPart(&this->parts[i], &this->pen);
+			this->DrawPart(&this->parts[i], &this->view);
 			if (i == sel) {
 				if (this->showKeyGlyph && this->keyGlyph != -1) {
 					if (g_cursorBlinkFrame < 0x30) {
@@ -791,11 +791,11 @@ void CGraffitiMenu::DrawLayer() {
 						keys[1] = this->textures2[this->defaultTextureIndex];
 						keys[2] = this->textures1[this->defaultTextureIndex];
 						int glyph = this->GlyphModel();
-						this->font1Progress2[glyph]->partTextures = keys;
-						this->font1Progress2[glyph]->drawMode = 0;
-						this->font1Progress2[glyph]->flags &= ~1;
-						this->font1Progress2[glyph]->alphaOverride = 0.7f;
-						this->font1Progress2[glyph]->Draw(0, 0);
+						this->font1Models2[glyph]->partTextures = keys;
+						this->font1Models2[glyph]->drawMode = 0;
+						this->font1Models2[glyph]->flags &= ~1;
+						this->font1Models2[glyph]->alphaOverride = 0.7f;
+						this->font1Models2[glyph]->Draw(0, 0);
 						g_pMGameGLInterface->SetDepthBias(0.0f);
 						PopMatrix();
 					}
@@ -809,7 +809,7 @@ void CGraffitiMenu::DrawLayer() {
 	}
 	if (sel >= 0 && sel < 15) {
 		LoadMatrix(matrix);
-		g_pMGameGLInterface->SetProjection(g_sizeProjectionAngles[this->pen.size], 0.005f, 10000.0f);
+		g_pMGameGLInterface->SetProjection(g_perspectiveAngles[this->view.perspective], 0.005f, 10000.0f);
 		Scale(0.15f, 0.15f, 0.15f);
 		g_pMGameGLInterface->SetDepthBias(-2.0f);
 		this->models[model]->drawMode = 0;
@@ -826,7 +826,7 @@ void CGraffitiMenu::DrawLayer() {
 // Status: matching
 // Shows the keyboard (keys 0 to 0x45) with its plain textures and highlights the key under the
 // cursor.
-void CGraffitiMenu::DrawKeyboard() {
+void CGraffitiMenu::ShowKeyboard() {
 	this->keyboardShown[0] = 1;
 	this->keyboardShown[0x45] = 1;
 	for (int i = 1; i <= 0x44; i++) {
@@ -841,15 +841,15 @@ void CGraffitiMenu::DrawKeyboard() {
 
 // Address: 0x00123BE0
 // Status: matching
-// Gives the style `style` to the part keyboardPart if its glyph takes it, or else to the part
+// Gives the voicing mark `voicingMark` to the part keyboardPart if its glyph takes it, or else to the part
 // before it.
-void CGraffitiMenu::SetStyle(int style) {
-	if (this->parts[this->keyboardPart].id >= 0 && GraffitiPartTakesStyle(this->parts[this->keyboardPart].id, style)) {
-		this->parts[this->keyboardPart].style = style;
+void CGraffitiMenu::SetVoicingMark(int voicingMark) {
+	if (this->parts[this->keyboardPart].id >= 0 && GraffitiPartTakesVoicingMark(this->parts[this->keyboardPart].id, voicingMark)) {
+		this->parts[this->keyboardPart].voicingMark = voicingMark;
 		return;
 	}
-	if (this->keyboardPart != 0 && GraffitiPartTakesStyle(this->parts[this->keyboardPart - 1].id, style)) {
-		this->parts[this->keyboardPart - 1].style = style;
+	if (this->keyboardPart != 0 && GraffitiPartTakesVoicingMark(this->parts[this->keyboardPart - 1].id, voicingMark)) {
+		this->parts[this->keyboardPart - 1].voicingMark = voicingMark;
 	}
 }
 
@@ -859,11 +859,11 @@ void CGraffitiMenu::SetStyle(int style) {
 
 // Address: 0x00123C80
 // Status: matching
-// The keyboard of the tag name: the pad's left and right steps pick the part, the colour of the
+// The keyboard of the letters: the pad's left and right steps pick the part, the font of the
 // glyph keyGlyph steps with the other axis, the directions move the cursor (repeating after
 // 25 frames held) and skip the gaps, the back buttons move to the end key, and a confirm button
-// types the key into the part (or changes the page, clears, moves, styles). Returns 1 for the end
-// key 0x324. colour and count are left uninitialized for a page other than 0 and 1, as in the
+// types the key into the part (or changes the page, clears, moves, sets a voicing mark). Returns 1 for the end
+// key 0x324. font and count are left uninitialized for a page other than 0 and 1, as in the
 // original (the else path loads them from their stack home).
 int CGraffitiMenu::InputKeyboard() {
 	if (this->GetStickX() > 0) {
@@ -879,33 +879,33 @@ int CGraffitiMenu::InputKeyboard() {
 		return 0;
 	}
 	if (this->showKeyGlyph && this->keyGlyph != -1) {
-		int colour;
+		int font;
 		int count;
 		if (this->keyboardPage == 0) {
-			colour = this->firstKindColour;
+			font = this->firstKindFont;
 			count = 6;
 		}
 		if (this->keyboardPage == 1) {
-			colour = this->secondKindColour;
+			font = this->secondKindFont;
 			count = 2;
 		}
 		if (this->keyboardPage != 2) {
 			if (this->GetStickY() > 0) {
-				colour++;
+				font++;
 			}
 			if (this->GetStickY() < 0) {
-				colour--;
+				font--;
 			}
-			if (colour < 0) {
-				colour = count - 1;
+			if (font < 0) {
+				font = count - 1;
 			}
-			if (colour >= count) {
-				colour = 0;
+			if (font >= count) {
+				font = 0;
 			}
 			if (this->keyboardPage == 0) {
-				this->firstKindColour = colour;
+				this->firstKindFont = font;
 			} else {
-				this->secondKindColour = colour;
+				this->secondKindFont = font;
 			}
 		}
 	}
@@ -1045,24 +1045,24 @@ int CGraffitiMenu::InputKeyboard() {
 			this->parts[this->keyboardPart].id = -1;
 			break;
 		case 0x334:
-			this->SetStyle(1);
+			this->SetVoicingMark(1);
 			return 0;
 		case 0x335:
 			if (this->parts[this->keyboardPart].id >= 0 && this->parts[this->keyboardPart].id >= 0x3D && this->parts[this->keyboardPart].id <= 0x41) {
-				this->parts[this->keyboardPart].style = 2;
+				this->parts[this->keyboardPart].voicingMark = 2;
 				return 0;
 			}
 			if (this->keyboardPart != 0 && this->parts[this->keyboardPart - 1].id >= 0x3D && this->parts[this->keyboardPart - 1].id <= 0x41) {
-				this->parts[this->keyboardPart - 1].style = 2;
+				this->parts[this->keyboardPart - 1].voicingMark = 2;
 			}
 			return 0;
 		default:
 			this->SetGlyph(this->keyboardPart, code);
 			if (this->keyboardPage == 0) {
-				this->parts[this->keyboardPart].colour = this->firstKindColour;
+				this->parts[this->keyboardPart].font = this->firstKindFont;
 			}
 			if (this->keyboardPage == 1) {
-				this->parts[this->keyboardPart].colour = this->secondKindColour;
+				this->parts[this->keyboardPart].font = this->secondKindFont;
 			}
 			break;
 		}
@@ -1090,10 +1090,10 @@ float g_glyphCells[209][2] = { { 0.0f, 0.0f }, { 0.05078125f, 0.0f }, { 0.101562
 float g_glyphTextureMatrix[6] = { 1.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f };
 
 // Address: 0x002266F8
-DWORD g_sizeProjectionAngles[8] = { 0x38e, 0xe38, 0x18e3, 0x238e, 0x2e38, 0x38e3, 0x471c, 0x5c71 };
+DWORD g_perspectiveAngles[8] = { 0x38e, 0xe38, 0x18e3, 0x238e, 0x2e38, 0x38e3, 0x471c, 0x5c71 };
 
 // Address: 0x00226718
-float g_sizeDepths[8] = { 86.6f, 14.63f, 4.27f, 0.0f, -2.34f, -3.89f, -5.32f, -6.84f };
+float g_perspectiveDepths[8] = { 86.6f, 14.63f, 4.27f, 0.0f, -2.34f, -3.89f, -5.32f, -6.84f };
 
 // Address: 0x00226738
 int g_allPartsModels[5] = { 0x58, 0x58, 0x59, 0x5a, 0x5b };
@@ -1111,7 +1111,7 @@ int g_keyCodes[73][4] = { { -1, -1, -1, -1 }, { 1, 1, 0x24, 0x5e }, { 2, 2, 0x25
 GraffitiPart g_savedParts[15] = { 0 };
 
 // Address: 0x00258F58
-GraffitiPen g_savedPen = { 0 };
+GraffitiView g_savedView = { 0 };
 
 // Address: 0x00258F68
 BYTE g_cursorBlinkFrame = 0;

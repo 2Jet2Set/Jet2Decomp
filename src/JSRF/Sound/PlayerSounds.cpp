@@ -9,24 +9,24 @@ A separate object: functions of PlayerStateTables call forward into it, and a fu
 
 // Address: 0x000A1CF0
 // Status: matching
-void CPlayer::StopLoopSound() {
-	if (this->loopSound >= 0) {
-		if (IsSoundPlaying(this->loopSound)) {
-			StopSound(this->loopSound);
-			this->loopSound = -1;
+void CPlayer::StopFallVoice() {
+	if (this->fallVoice >= 0) {
+		if (IsSoundPlaying(this->fallVoice)) {
+			StopSound(this->fallVoice);
+			this->fallVoice = -1;
 		}
 	}
 }
 
-// Stops the five looping sounds of the player (the handles moveLoopSound to animationLoopSound).
+// Stops the five looping sounds of the player (the handles grindLoopSound to slideLoopSound).
 // Address: 0x000A1D30
 // Status: matching
 void CPlayer::StopLoopSounds() {
-	if (this->moveLoopSound >= 0) {
-		if (IsSoundPlaying(this->moveLoopSound)) {
-			StopSound(this->moveLoopSound);
+	if (this->grindLoopSound >= 0) {
+		if (IsSoundPlaying(this->grindLoopSound)) {
+			StopSound(this->grindLoopSound);
 		}
-		this->moveLoopSound = -1;
+		this->grindLoopSound = -1;
 	}
 	if (this->boostLoopSound >= 0) {
 		if (IsSoundPlaying(this->boostLoopSound)) {
@@ -40,17 +40,17 @@ void CPlayer::StopLoopSounds() {
 		}
 		this->tiredLoopSound = -1;
 	}
-	if (this->loopSound >= 0) {
-		if (IsSoundPlaying(this->loopSound)) {
-			StopSound(this->loopSound);
+	if (this->fallVoice >= 0) {
+		if (IsSoundPlaying(this->fallVoice)) {
+			StopSound(this->fallVoice);
 		}
-		this->loopSound = -1;
+		this->fallVoice = -1;
 	}
-	if (this->animationLoopSound >= 0) {
-		if (IsSoundPlaying(this->animationLoopSound)) {
-			StopSound(this->animationLoopSound);
+	if (this->slideLoopSound >= 0) {
+		if (IsSoundPlaying(this->slideLoopSound)) {
+			StopSound(this->slideLoopSound);
 		}
-		this->animationLoopSound = -1;
+		this->slideLoopSound = -1;
 	}
 }
 
@@ -188,7 +188,7 @@ void CPlayer::PlayPlayerCue(UINT cue) {
 
 // Address: 0x000A2150
 // Status: matching
-int CPlayer::PlayMoveLoop(UINT kind) {
+int CPlayer::StartGrindLoop(UINT kind) {
 	switch (kind) {
 	case 0:
 		return playSound((UINT)this->commonSfxFileID, 3, &this->position);
@@ -208,15 +208,15 @@ int CPlayer::StartBoostLoop() {
 
 // Address: 0x000A21E0
 // Status: matching
-int CPlayer::StartAnimationLoop() {
+int CPlayer::StartSlideLoop() {
 	return playSound((UINT)this->commonSfxFileID, 4, &this->position);
 }
 
-// The sound of the trick by the grind state stageAttribute. The tests of stageAttribute are switches
+// The sound of the skates by stageAttribute, the attribute of the stage under the player. The tests of stageAttribute are switches
 // (dec / sub eax, 2 / sub eax, 4 chains) with a return in every case.
 // Address: 0x000A2200
 // Status: matching
-void CPlayer::TrickSound(int kind) {
+void CPlayer::PlaySkateSound(int kind) {
 	if (this->onGround != 0 && (UINT)this->groundAttribute <= 1) {
 		playSound((UINT)this->commonSfxFileID, 0x1A, &this->position);
 		return;
@@ -361,9 +361,9 @@ void CPlayer::wallride(int unused) {
 	this->speedForwards = this->stats->grindWallrideStartSpeedMultiplier * this->speedForwards;
 	this->requestedAnimation = (this->wallOnNegativeX != 0 ? -5 : 0) + 0x55;
 	PlaySlideSound();
-	StopLoopSound();
+	StopFallVoice();
 	ShowWallridePopup();
-	wallrideHandlplantScore();
+	wallrideHandplantScore();
 	this->wallrideCount++;
 	this->layersDisabled = 0;
 	this->movementState = MOVESTATE_WALLRIDE;
@@ -380,43 +380,43 @@ void CPlayer::UpdateWallrideState() {
 	FollowTagStamina();
 	int kind = FindPriorityContact(&first, &second);
 	angle = 0;
-	int turn = MoveWallRide(&angle);
-	if (g_wallrideContactHandlers[kind] != NULL && (this->*g_wallrideContactHandlers[kind])(first, second)) {
+	int result = MoveWallRide(&angle);
+	if (g_wallrideContactMethods[kind] != NULL && (this->*g_wallrideContactMethods[kind])(first, second)) {
 		return;
 	}
-	if (g_wallrideMoveResultHandlers[turn] != NULL) {
-		(this->*g_wallrideMoveResultHandlers[turn])(angle);
+	if (g_wallrideMoveResultMethods[result] != NULL) {
+		(this->*g_wallrideMoveResultMethods[result])(angle);
 	}
 }
 
 // Address: 0x000A2610
 // Status: matching
-void CPlayer::WallrideMoveResult0(int angle) {
-	(this->*g_wallrideMoveResult0ByDirection[angle])();
+void CPlayer::DispatchWallrideInAir(int angle) {
+	(this->*g_wallrideInAirByDirection[angle])();
 }
 
 // Address: 0x000A2620
 // Status: matching
-void CPlayer::WallrideMoveResult1(int angle) {
-	(this->*g_wallrideMoveResult1ByDirection[angle])();
+void CPlayer::DispatchWallrideOnGround(int angle) {
+	(this->*g_wallrideOnGroundByDirection[angle])();
 }
 
 // Address: 0x000A2630
 // Status: matching
-void CPlayer::WallrideMoveResult2(int angle) {
-	(this->*g_wallrideMoveResult2ByDirection[angle])();
+void CPlayer::DispatchWallrideOnRail(int angle) {
+	(this->*g_wallrideOnRailByDirection[angle])();
 }
 
 // Address: 0x000A2640
 // Status: matching
-void CPlayer::WallrideMoveResult3(int angle) {
-	(this->*g_wallrideMoveResult3ByDirection[angle])();
+void CPlayer::DispatchWallrideOnWall(int angle) {
+	(this->*g_wallrideOnWallByDirection[angle])();
 }
 
 // Address: 0x000A2650
 // Status: matching
 int CPlayer::LandOnGround() {
-	NextState(2);
+	EnterSkate(2);
 	return 1;
 }
 
@@ -507,30 +507,30 @@ int CPlayer::TickWallride() {
 
 // The second state's dispatchers.
 // Address: 0x002152F4
-PlayerAngleMethod g_wallrideMoveResultHandlers[4] = {
-	&CPlayer::WallrideMoveResult0, &CPlayer::WallrideMoveResult1, &CPlayer::WallrideMoveResult2, &CPlayer::WallrideMoveResult3,
+PlayerAngleMethod g_wallrideMoveResultMethods[4] = {
+	&CPlayer::DispatchWallrideInAir, &CPlayer::DispatchWallrideOnGround, &CPlayer::DispatchWallrideOnRail, &CPlayer::DispatchWallrideOnWall,
 };
 
 // Address: 0x00215304
-PlayerMethod g_wallrideMoveResult0ByDirection[8] = {
+PlayerMethod g_wallrideInAirByDirection[8] = {
 	(PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride,
 	(PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride, (PlayerMethod)&CPlayer::LeaveWallride,
 };
 
 // Address: 0x00215324
-PlayerMethod g_wallrideMoveResult1ByDirection[8] = {
+PlayerMethod g_wallrideOnGroundByDirection[8] = {
 	(PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround,
 	(PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround, (PlayerMethod)&CPlayer::LandOnGround,
 };
 
 // Address: 0x00215344
-PlayerMethod g_wallrideMoveResult2ByDirection[8] = {
+PlayerMethod g_wallrideOnRailByDirection[8] = {
 	(PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind,
 	(PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind, (PlayerMethod)&CPlayer::StartGrind,
 };
 
 // Address: 0x00215364
-PlayerMethod g_wallrideMoveResult3ByDirection[15] = {
+PlayerMethod g_wallrideOnWallByDirection[15] = {
 	(PlayerMethod)&CPlayer::UpdateWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride,
 	(PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride, (PlayerMethod)&CPlayer::TickWallride,
 };

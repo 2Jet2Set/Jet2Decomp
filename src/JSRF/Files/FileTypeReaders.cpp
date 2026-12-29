@@ -1,30 +1,11 @@
 /* JSRF Decompilation: JSRF/Files/FileTypeReaders.cpp
-Object 0x000252E0 and on: the core of
-FileManager. A relocation helper for loaded files, FileManager::Exec0Default (runs the
+The core of FileManager, 0x000252E0 on. A relocation helper for loaded files, FileManager::Exec0Default (runs the
 reader of the file being read), the file queue and its global wrappers (FileQueue,
 FileCheck, FileGet, FileFree, FileExists), the constructor, the read of one file into a
-buffer (BeginReadFromPath and CacheHeldFile, which copies a disc file to the Z: drive),
-the destructor, the cache table readers, and the readers of the car object files
-(CarObj<id>.bin and .dat), the ending files and the enemy files (0x264A0 to 0x28B7F:
-readEnemy, its free function, SetHorizontalNormals and the 23 initializers that point modelFlags at the
-flags table of an enemy), and the first event functions (initEvent, checkEvent, the
-getter and parseEventDatScene_LTCG, 0x28B80 to 0x29F4F). The event readers continue
-after 0x29F50 (parseEventDat*, readEvent at 0x2AD60, which calls parseEventDatScene_LTCG
-and so decides its register convention: it has to be a static function of the object).
+buffer (BeginReadFromPath and FinishRead, which copies a disc file to the Z: drive),
+the destructor and the five tables of the file types.
 The FileManager class is declared in FileManager.hpp, which is also the front of this
 class' other objects; FileTypeReaders.hpp has the records these readers build.
-
-Literal order (not matching): the original .rdata holds the strings of each function in
-reverse order of first use, with the vtable of FileManager between the constructor's
-strings and "Z:\Media". readCacheTable and readDmCacheTable name literals that follow it.
-
-The collision manager call of readCarObj and ReadEnemySections is CSysColiManager::RelocateTree
-on g_collisionManager as CSysColiManager.hpp declares it.
-
-Open: ChooseStage1Operation, whose register arguments (flags in eax, the Progress in ecx) the
-compiler assigns the other way round (parameter order, int/USHORT/UINT flags, __fastcall,
-__stdcall all give flags in ecx); the static helpers RelocateSection and
-FileCheck, which take the other scratch register for their first value.
 */
 
 #include <string.h>
@@ -60,7 +41,7 @@ void FileManager::Exec0Default() {
 			!(this->*FileManager::fileReaders[this->currentFileType])()) {
 			LARGE_INTEGER perfCount;
 			QueryPerformanceCounter(&perfCount);
-			g_timer.calculateElapsedTime(&perfCount, this->perfCount2, perfCount);
+			g_timer.calculateElapsedTime(&perfCount, this->queuePerfCount, perfCount);
 			if (perfCount.u.HighPart < 0) {
 				return;
 			}
@@ -89,7 +70,7 @@ BOOL FileManager::QueueFile(eFILETYPE FileType, UINT dwFileId) {
 					this->readAttempts = 0;
 					this->readPending = 1;
 				}
-				QueryPerformanceCounter(&this->perfCount2);
+				QueryPerformanceCounter(&this->queuePerfCount);
 			} else {
 				this->readPending = 0;
 			}
@@ -106,7 +87,7 @@ BOOL FileManager::QueueFile(eFILETYPE FileType, UINT dwFileId) {
 // Finishes the read BeginReadFromPath started. A file that came from the disc
 // is written to the Z: drive (to a ~ file first, which stays until the copy is
 // done), so the next read finds it there.
-BOOL FileManager::CacheHeldFile() {
+BOOL FileManager::FinishRead() {
 	char pathBuf[260];
 	if (this->pathFilePending != 0) {
 		if (this->pathFileOverlapped.Internal != 0x103) {
@@ -282,7 +263,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->missionDats = NULL;
 	this->missionDatsTail = &this->missionDats;
 	this->stages = NULL;
-	this->stagePointerToLinkedList = &this->stages;
+	this->stagesTail = &this->stages;
 	this->CacheCreateDirectory("D:\\Media\\Stage\\");
 	this->characters = NULL;
 	this->ptrToNextOfLastCharacter = &this->characters;
@@ -298,7 +279,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	memset(this->peopleRecords, 0, sizeof(this->peopleRecords));
 	this->peopleSound = NULL;
 	makeCacheDirectory("D:\\Media\\People\\");
-	this->eventBin = 0;
+	this->eventFileBuf = 0;
 	for (int i = 0; i < 300; i++) {
 		this->events[i] = 0;
 		this->eventFiles[i] = 0;
@@ -306,8 +287,8 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	}
 	makeCacheDirectory("D:\\Media\\Event\\");
 	makeCacheDirectory("D:\\Media\\Event\\Event\\");
-	this->eventFlag = 0;
-	this->talkEventEvents = 0;
+	this->unused_0x1574 = 0;
+	this->talkEvents = 0;
 	makeCacheDirectory("D:\\Media\\Event\\");
 	makeCacheDirectory("D:\\Media\\Event\\TalkEvent\\");
 	this->miscFiles = NULL;
@@ -324,7 +305,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->stageObjPendingRead = 0;
 	this->stageObjPending = 0;
 	this->stageObjFileBuf = 0;
-	this->stageObjSubState = 0;
+	this->unused_0x15E0 = 0;
 	makeCacheDirectory("D:\\Media\\StgObj\\");
 	this->sprNormLoaded = 0;
 	this->sprNormPending = 0;
@@ -342,7 +323,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->iconReadPending = 0;
 	this->pendingIcon = 0;
 	this->iconFileBuf = 0;
-	this->iconSubState = 0;
+	this->unused_0x166C = 0;
 	makeCacheDirectory("D:\\Media\\Disp\\");
 	makeCacheDirectory("D:\\Media\\Disp\\charicon\\");
 	this->mapList = NULL;
@@ -350,7 +331,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	this->mapReadPending = 0;
 	this->mapPending = 0;
 	this->mapFile = 0;
-	this->mapSubState = 0;
+	this->unused_0x1694 = 0;
 	makeCacheDirectory("D:\\Media\\Disp\\");
 	makeCacheDirectory("D:\\Media\\Disp\\map\\");
 	this->SetupEffectDirectories();
@@ -366,7 +347,7 @@ FileManager::FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : 
 	memset(&this->ending, 0, 7 * sizeof(DWORD)); // up to read
 	this->logoTexCount = 0;
 	this->logoFile = 0;
-	memset(this->progressObjects, 0, 5 * sizeof(DWORD)); // up to progressRead
+	memset(this->progressModels, 0, 5 * sizeof(DWORD));  // up to progressRead
 	makeCacheDirectory("A:\\Media\\Progress\\");
 	memset(this->markFiles, 0, 16 * sizeof(DWORD));            // up to markRead
 	makeCacheDirectory("A:\\Media\\Mark\\");
@@ -511,12 +492,12 @@ FileInitializer FileManager::fileInitializers[33] = {
 	(FileInitializer)&FileManager::initStageObj, (FileInitializer)&FileManager::initCarObj, (FileInitializer)&FileManager::initTalkEvent,
 	(FileInitializer)&FileManager::initEvent, (FileInitializer)&FileManager::initSprNorm, (FileInitializer)&FileManager::initMisc,
 	(FileInitializer)&FileManager::initPeople, (FileInitializer)&FileManager::initCharIcon, (FileInitializer)&FileManager::initEffect,
-	(FileInitializer)&FileManager::initMap, (FileInitializer)&FileManager::initCurrentCharIcon, (FileInitializer)&FileManager::initMarkFontOrDefault,
+	(FileInitializer)&FileManager::initMap, (FileInitializer)&FileManager::initCurrentCharIcon, (FileInitializer)&FileManager::initFont,
 	(FileInitializer)&FileManager::initGarage, (FileInitializer)&FileManager::initMark, (FileInitializer)&FileManager::initTitle,
 	(FileInitializer)&FileManager::initEnding, (FileInitializer)&FileManager::initLogo, (FileInitializer)&FileManager::initProgress,
 	(FileInitializer)&FileManager::initMarkTex, (FileInitializer)&FileManager::initMarkPressOrTex, (FileInitializer)&FileManager::initMarkDefault,
-	(FileInitializer)&FileManager::methodReturnTrue, (FileInitializer)&FileManager::methodReturnTrue, (FileInitializer)&FileManager::initMissionDat,
-	(FileInitializer)&FileManager::initCacheTableEntry, (FileInitializer)&FileManager::initCache, (FileInitializer)&FileManager::initDmCacheTable,
+	(FileInitializer)&FileManager::initEmptyFile, (FileInitializer)&FileManager::initEmptyFile, (FileInitializer)&FileManager::initMissionDat,
+	(FileInitializer)&FileManager::initCacheTableEntry, (FileInitializer)&FileManager::initCacheTable, (FileInitializer)&FileManager::initDmCacheTable,
 };
 
 // Address: 0x001EC0F0
@@ -526,11 +507,11 @@ FileReader FileManager::fileReaders[33] = {
 	(FileReader)&FileManager::readStageObj, (FileReader)&FileManager::readCarObj, (FileReader)&FileManager::readTalkEvent,
 	(FileReader)&FileManager::readEvent, (FileReader)&FileManager::readSprNorm, (FileReader)&FileManager::readMisc,
 	(FileReader)&FileManager::readPeople, (FileReader)&FileManager::readCharIcon, (FileReader)&FileManager::readEffect,
-	(FileReader)&FileManager::readMap, (FileReader)&FileManager::readCurrentCharIcon, (FileReader)&FileManager::readMarkFontOrDefault,
+	(FileReader)&FileManager::readMap, (FileReader)&FileManager::readCurrentCharIcon, (FileReader)&FileManager::readFont,
 	(FileReader)&FileManager::readGarage, (FileReader)&FileManager::readMark, (FileReader)&FileManager::readTitle,
 	(FileReader)&FileManager::readEnding, (FileReader)&FileManager::readLogo, (FileReader)&FileManager::readProgress,
 	(FileReader)&FileManager::readMarkTex, (FileReader)&FileManager::readMarkPressOrTex, (FileReader)&FileManager::readMarkDefault,
-	(FileReader)&FileManager::methodReturn0, (FileReader)&FileManager::methodReturn0, (FileReader)&FileManager::readMissionDat,
+	(FileReader)&FileManager::readEmptyFile, (FileReader)&FileManager::readEmptyFile, (FileReader)&FileManager::readMissionDat,
 	(FileReader)&FileManager::readCacheTableEntry, (FileReader)&FileManager::readCacheTable, (FileReader)&FileManager::readDmCacheTable,
 };
 
@@ -541,7 +522,7 @@ FileChecker FileManager::fileCheckers[33] = {
 	(FileChecker)&FileManager::checkStageObj, (FileChecker)&FileManager::checkCarObj, (FileChecker)&FileManager::checkTalkEvent,
 	(FileChecker)&FileManager::checkEvent, (FileChecker)&FileManager::checkSprNorm, (FileChecker)&FileManager::checkMisc,
 	(FileChecker)&FileManager::checkPeople, (FileChecker)&FileManager::checkCharIcon, (FileChecker)&FileManager::checkEffect,
-	(FileChecker)&FileManager::checkMap, (FileChecker)&FileManager::checkCurrentCharIcon, (FileChecker)&FileManager::checkMarkFontOrDefault,
+	(FileChecker)&FileManager::checkMap, (FileChecker)&FileManager::checkCurrentCharIcon, (FileChecker)&FileManager::checkFont,
 	(FileChecker)&FileManager::checkGarage, (FileChecker)&FileManager::checkMark, (FileChecker)&FileManager::checkTitle,
 	(FileChecker)&FileManager::checkEnding, (FileChecker)&FileManager::checkLogo, (FileChecker)&FileManager::checkProgress,
 	(FileChecker)&FileManager::checkMarkTex, (FileChecker)&FileManager::checkMarkPressOrTex, (FileChecker)&FileManager::checkMarkDefault,
@@ -556,7 +537,7 @@ FileGetter FileManager::fileGetters[33] = {
 	(FileGetter)&FileManager::getStageObj, (FileGetter)&FileManager::getCarObj, (FileGetter)&FileManager::getTalkEvent,
 	(FileGetter)&FileManager::getEvent, (FileGetter)&FileManager::getSprNorm, (FileGetter)&FileManager::getMisc,
 	(FileGetter)&FileManager::getPeople, (FileGetter)&FileManager::getCharIcon, (FileGetter)&FileManager::getEffect,
-	(FileGetter)&FileManager::getMap, (FileGetter)&FileManager::getCurrentCharIcon, (FileGetter)&FileManager::getMarkFontOrDefault,
+	(FileGetter)&FileManager::getMap, (FileGetter)&FileManager::getCurrentCharIcon, (FileGetter)&FileManager::getFont,
 	(FileGetter)&FileManager::getGarage, (FileGetter)&FileManager::getMark, (FileGetter)&FileManager::getTitle,
 	(FileGetter)&FileManager::getEnding, (FileGetter)&FileManager::getLogo, (FileGetter)&FileManager::getProgress,
 	(FileGetter)&FileManager::getMarkTex, (FileGetter)&FileManager::getMarkPressOrTex, (FileGetter)&FileManager::getMarkDefault,
@@ -571,7 +552,7 @@ FileFreer FileManager::fileFreers[33] = {
 	(FileFreer)&FileManager::freeStageObj, (FileFreer)&FileManager::freeCarObj, (FileFreer)&FileManager::freeTalkEvent,
 	(FileFreer)&FileManager::freeEvent, (FileFreer)&FileManager::freeSprNorm, (FileFreer)&FileManager::freeMisc,
 	(FileFreer)&FileManager::freePeople, (FileFreer)&FileManager::freeCharIcon, (FileFreer)&FileManager::freeEffect,
-	(FileFreer)&FileManager::freeMap, (FileFreer)&FileManager::freeCurrentCharIcon, (FileFreer)&FileManager::freeMarkFontOrDefault,
+	(FileFreer)&FileManager::freeMap, (FileFreer)&FileManager::freeCurrentCharIcon, (FileFreer)&FileManager::freeFont,
 	(FileFreer)&FileManager::freeGarage, (FileFreer)&FileManager::freeMark, (FileFreer)&FileManager::freeTitle,
 	(FileFreer)&FileManager::freeEnding, (FileFreer)&FileManager::freeLogo, (FileFreer)&FileManager::freeProgress,
 	(FileFreer)&FileManager::freeMarkTex, (FileFreer)&FileManager::Nop1Arg, (FileFreer)&FileManager::freeMarkDefault,

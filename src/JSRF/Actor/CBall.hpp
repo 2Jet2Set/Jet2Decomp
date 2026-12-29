@@ -6,7 +6,7 @@
 #include "../Stage/CSysColiManager.hpp" // CollisionQuery, ColliderSphereQuery
 
 struct CPlayer;
-struct Progress;
+struct CModel;
 struct BallParams;
 
 struct CBall : CActBase {
@@ -48,8 +48,8 @@ struct CBall : CActBase {
 	BYTE           pad_0xA8[0x50];
 	int            hitCount;
 	int            lastPlayerId;
-	Progress *     model;         // 0x100, FileGet(0x0B, 0, 1, 0xF)
-	Progress *     shadowModel;           // FileGet(0x0B, 0, 3, 0)
+	CModel *     model;           // 0x100, FileGet(0x0B, 0, 1, 0xF)
+	CModel *     shadowModel;             // FileGet(0x0B, 0, 3, 0)
 	CollisionQuery      movementQuery; // 0x108, the box of the move
 	ColliderSphereQuery sphereQuery;   // 0x14C
 
@@ -58,7 +58,7 @@ struct CBall : CActBase {
 
 	void Throw(int stateIndex, D3DVECTOR * position, D3DVECTOR * direction, D3DVECTOR * previousPosition, eACTID receiver);
 	void SetRestPosition(D3DVECTOR * position);
-	void PlaceAt(int unused, D3DVECTOR * position);
+	void PickUp(int carrier, D3DVECTOR * position);
 	void AddMovementQuery();
 	void UpdateColliderQuery();
 	void Bounce(void * hitInfo, BOOL isStageHit);
@@ -67,7 +67,7 @@ struct CBall : CActBase {
 	void RelaxPitch();
 	void Spin();
 	void EnterLaunchAtPlayer();
-	void MoveLaunched();
+	void MoveHoming();
 	void EnterLaunch();
 	void MoveAirborne();
 	void UpdateQueries();

@@ -2,7 +2,7 @@
 Object 0x000ACDB0-0x000ACFAF: three state functions of
 CTrackCar (vtable 0x001CD6E8, a car that follows a track of its owner) that
 work with the owner. They are an object of their own: two of them call
-TurnByDistanceMoved, which lies behind them, without having waited for it, so it is
+RollWheels, which lies behind them, without having waited for it, so it is
 not defined in their object. The class itself is the next object
 (CTrackCar.cpp).
 */
@@ -11,10 +11,9 @@ not defined in their object. The class itself is the next object
 
 // Address: 0x000ACDB0
 // Status: matching
-// The car turns back: its heading offset (partAngles[1][0]) moves while the
-// car has speed left (speed, which deceleration eats) and unwinds
+// The car brakes: its body (partAngles[1][0]) dips while the car has speed left (speed, which deceleration eats) and unwinds
 // when it has none, clearing bit 30 of the flags once it is straight.
-void CTrackCar::TurnBack(CCarGroup * owner) {
+void CTrackCar::Brake(CCarGroup * owner) {
 	owner->MoveAlongTrack(this);
 	this->speed = this->speed - this->deceleration;
 	if (this->speed > 0.0f && this->deceleration > 0.0f) {
@@ -50,15 +49,15 @@ void CTrackCar::Accelerate(CCarGroup * owner) {
 		this->flags &= 0xF7FFFFFF;
 	}
 	this->distance = this->speed + this->distance;
-	this->TurnByDistanceMoved();
+	this->RollWheels();
 }
 
 // Address: 0x000ACEF0
 // Status: matching
-// Moves the car along the track by its speed and counts two fade values up
+// Moves the car from its lane to the other and counts the two blend values up
 // (frontBlend always, rearBlend once the car is past blendStartDistance); bit 31 of the
 // flags is cleared when both have reached 1.
-void CTrackCar::MoveAlongTrack(CCarGroup * owner) {
+void CTrackCar::ChangeLane(CCarGroup * owner) {
 	owner->MoveAlongBlendedTrack(this);
 	// The comparison in a local fixes the order of the float loads.
 	int stopped = this->distance == 0.0f;
@@ -77,5 +76,5 @@ void CTrackCar::MoveAlongTrack(CCarGroup * owner) {
 	if (fade >= 1.0f && this->rearBlend >= 1.0f) {
 		this->flags &= 0x7FFFFFFF;
 	}
-	this->TurnByDistanceMoved();
+	this->RollWheels();
 }

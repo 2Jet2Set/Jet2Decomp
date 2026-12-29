@@ -61,7 +61,7 @@ struct CPointWalker : CMissionComponent {
 	DWORD               nextHeading;   // 0x54, the heading of the point that is walked to
 	BYTE                pad_0x58[0xC];
 	int                 turnSpeed;   // 0x64
-	DWORD               pointHeld;   // 0x68, the point sprite is held (released by the subclasses)
+	DWORD               releasePoint; // 0x68, the point sprite is held (released by the subclasses)
 	UINT                count;      // 0x6C
 	WalkPoint *     points;     // 0x70
 	PointWalkerState * states;     // 0x74

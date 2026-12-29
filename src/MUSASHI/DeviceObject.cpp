@@ -39,12 +39,12 @@ HRESULT __stdcall CDeviceObject::SetDescription(const DIDeviceObjectInstance * d
 // Address: 0x00165380
 // Status: matching
 // Gives the two values at +0x0C and +0x10 (each only when asked for).
-HRESULT __stdcall CDeviceObject::GetValues(DWORD * first, DWORD * second) {
+HRESULT __stdcall CDeviceObject::GetState(DWORD * first, DWORD * second) {
 	if (first != NULL) {
-		*first = this->firstValue;
+		*first = this->state;
 	}
 	if (second != NULL) {
-		*second = this->secondValue;
+		*second = this->held;
 	}
 	return S_OK;
 }
@@ -65,9 +65,9 @@ HRESULT __stdcall CDeviceObject::CopyName(char * name, UINT size) {
 
 // Address: 0x00165400
 // Status: matching
-HRESULT __stdcall CDeviceObject::SetValues(DWORD first, DWORD second) {
-	this->firstValue = first;
-	this->secondValue = second;
+HRESULT __stdcall CDeviceObject::SetState(DWORD first, DWORD second) {
+	this->state = first;
+	this->held = second;
 	return S_OK;
 }
 
@@ -105,7 +105,7 @@ HRESULT __stdcall CDeviceObject::QueryInterface(const IID * riid, void * * ppvOb
 // Address: 0x001654E0
 // Status: matching
 CDeviceObject::CDeviceObject(IUnknown * owner)
- : owner(owner), refCnt(1), firstValue(0), secondValue(0) {
+ : owner(owner), refCnt(1), state(0), held(0) {
 	if (owner != NULL) {
 		owner->AddRef();
 	}

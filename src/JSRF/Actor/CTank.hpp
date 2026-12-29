@@ -9,12 +9,12 @@ manager, derived from CPointWalker.
 #define CTANK_HPP
 
 #include "CPointWalker.hpp" // CPointWalker, WalkPoint, PointWalkParams, max
-#include "CPathEnemy.hpp" // EnemyModel, AnimationTable, NewAnimation
+#include "CSquadEnemy.hpp" // EnemyModel, AnimationTable, NewAnimation
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery
 #include "../Stage/CSysTagManager.hpp" // TagData, CEffectManager
 #include "CArmKaijin.hpp"
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord
-#include "../Player/PlayerMethodsTwo.hpp" // ObjectGrindPathNode
+#include "../Player/PlayerCollision.hpp" // ObjectGrindPathNode
 #include "../Stage/CMotionStageObjects.hpp" // ObjectCollisionNode
 #include "../Event/Action.hpp"        // g_lpActMan
 #include "../Stage/CFallingStageObjects.hpp" // ObjectCollisionEntry
@@ -53,10 +53,10 @@ typedef void (CTank::*TankState)();
 
 struct CTank : CPointWalker {
 	BYTE                     pad_0x78[0x30];
-	float                    footHeights[4];  // 0xA8, the height of each foot
+	float                    footFall[4];     // 0xA8, the height of each foot
 	BYTE                     pad_0xB8[8];
-	D3DVECTOR4               vertex;          // 0xC0, the model's place in view space
-	int                      fade;            // 0xD0, how visible the model is (GetVisibility)
+	D3DVECTOR4               viewSphere;          // 0xC0, the model's place in view space
+	int                      visibility;      // 0xD0, how visible the model is (GetVisibility)
 	TankRecord *     record;          // 0xD4
 	int                      repeatsLeft;     // 0xD8, a countdown of repetitions
 	int                      stage;           // 0xDC, indexes the table from entry 11
@@ -80,9 +80,9 @@ struct CTank : CPointWalker {
 	ObjectCollisionEntry entry;           // 0x348
 	UINT                     rail;            // 0x350, MakeRail
 	int                      tags[3];         // 0x354
-	float                    tagFractions[2]; // 0x360, the glow of the floor tags (0 and 1)
+	float                    tagFractions[2]; // 0x360, the glow of the side tags (0 and 1)
 	float                    bodyTagFraction;      // 0x368
-	float                    tagOffsets[2];   // 0x36C, the paint of the floor tags
+	float                    tagOffsets[2];   // 0x36C, the paint of the side tags
 	float                    bodyTagOffset;        // 0x374
 	int                      point;           // 0x378
 	D3DVECTOR                place;           // 0x37C
@@ -92,8 +92,8 @@ struct CTank : CPointWalker {
 	int                      effects[2];      // 0x39C
 	int                      effects2[4];     // 0x3A4
 	int                      handles[3];      // 0x3B4
-	int                      gunSound;          // 0x3C0, a sound of the second model
-	int                      hitSound;          // 0x3C4, a sound of the second model
+	int                      gunSound;          // 0x3C0, a sound of the driver's gun
+	int                      secondGunSound;    // 0x3C4, a sound of the driver's gun
 
 	CTank(CMissionObject * owner);         // 0x000EDC30
 	virtual ~CTank();                            // 0x000EF940, scalar deleting destructor 0x000F0670
@@ -127,8 +127,8 @@ struct CTank : CPointWalker {
 	void PoseCollision();
 	void FollowFloor();
 	void TurnTurretToPlayer();
-	void SetSecondModelSounds(int enabled);
-	void PoseFirstModel();
+	void SetGunSoundsPlaying(int enabled);
+	void PoseTank();
 };
 
 // The sound for an event of the owner (stored in it by the factory)

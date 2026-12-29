@@ -47,7 +47,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->blend = NULL;
 		this->collider.parts = NULL;
 		this->regionHandle = -1;
-		this->regionValue = 0.0f;
+		this->lightValue = 0.0f;
 		this->frame = 0.0f;
 		this->blendFrame = 0.0f;
 		this->blendAmount = 0.0f;
@@ -67,7 +67,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->alpha = 0xFF;
 		this->radius = 0.0f;
 		this->soundHandle = -1;
-		this->model = (Progress *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
@@ -104,7 +104,7 @@ CMotionStageObject::~CMotionStageObject() {
 		delete this->collider.parts;
 	}
 	if (this->blend != NULL) {
-		operator_delete_wrapper(this->blend);
+		FreeAnimation(this->blend);
 	}
 }
 
@@ -154,7 +154,7 @@ void CMotionStageObject::Exec0Default() {
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
-		this->regionValue = g_stageRegions.GetRegionValue(&this->position, this->regionHandle);
+		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
@@ -329,9 +329,9 @@ void CMotionStageObject::Exec1Default() {
 		break;
 	case 1:
 		if (this->drawn != 0 && this->visible != 0) {
-			StageHitInfo hit;
+			CharacterHitInfo hit;
 			D3DVECTOR rotated;
-			if (StageHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.4f) {
+			if (CharacterHitFromContacts(&this->sphereQuery.results, &hit) == 1 && hit.strength > 0.4f) {
 				if (hit.offCentre < 0.0f) {
 					RotateVectorY(&rotated.x, &hit.direction.x, 0x4000);
 				} else {
@@ -366,7 +366,7 @@ void CMotionStageObject::Exec1Default() {
 // Draws the object when it is in sight: phase 2 stores its matrix and depth,
 // phase 3 draws the model with the motion at the current frame.
 void CMotionStageObject::DrawListDefault(unsigned phase) {
-	if (this->regionHandle != -1 && g_stageRegions.IsRegionMarked(this->regionHandle) != 0) {
+	if (this->regionHandle != -1 && g_stageRegions.IsVisible(this->regionHandle) != 0) {
 		this->drawn = 1;
 		switch (phase) {
 		case 3:
@@ -383,7 +383,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 					PushMatrix();
 					LoadMatrix(this->matrix);
 					TransformVertex(&origin.x, NULL);
-					this->model->stage1AlphaOffset = this->regionValue;
+					this->model->stage1VOffset = this->lightValue;
 					this->model->Draw(this->motion, this->frame);
 					PopMatrix();
 				}
@@ -394,7 +394,7 @@ void CMotionStageObject::DrawListDefault(unsigned phase) {
 			break;
 		case 2:
 			PushMatrix();
-			SetTranslateTransformedCoord(&this->position.x);
+			TranslateCoord(&this->position.x);
 			RotateCoord(this->angles, 0);
 			ScaleCoord(this->scale);
 			StoreMatrix(this->matrix);

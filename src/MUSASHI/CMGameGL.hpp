@@ -25,7 +25,7 @@ struct ViewDesc;
 // light object (at offset 4, behind the vtable), and called on offset 4 of the graphics object.
 struct CColourPacker {
 	DWORD PackColour(D3DVECTOR4 * v);                 // 0x00156050
-	DWORD scalePack(D3DVECTOR * v);                     // 0x001560C0
+	DWORD PackColourRGB(D3DVECTOR * v);                 // 0x001560C0
 };
 
 // The description WrapBuffers reads: the vertex and index memory with their counts.
@@ -69,7 +69,7 @@ struct CMGameGL {
 	float                          pixelAspect;            // 0x60, vertical over horizontal scale of a pixel
 	float * *                      m_lplpMMatrixCurrentMatrix; // 0x64, the world matrix is *m_lplpMMatrixCurrentMatrix
 	DWORD                          vertexStride;           // 0x68, the stride of the vertices drawn by the Draw*UP slots
-	int                            textureArrayIndex;      // 0x6C
+	int                            renderTargetIndex;      // 0x6C
 	RECT                           viewportCorners;        // 0x70
 	BOOL                           includeStencilForClearing; // 0x80
 	DWORD                          maxStreams;             // 0x84, the streams of the device, 1 at least
@@ -124,17 +124,17 @@ struct CMGameGL {
 	virtual HRESULT __stdcall SetViewDesc(ViewDesc * desc);                // 0x80 0x001540A0
 	virtual HRESULT __stdcall SetDepthBias(float value);                        // 0x84 0x001540D0
 	virtual float   __stdcall ProjectDepth(float z);                            // 0x88 0x001540F0
-	virtual float   __stdcall ProjectRhw(float x);                            // 0x8C 0x00154110
-	virtual void    __stdcall projectHomogeneous(float * out, D3DVECTOR * v);   // 0x90 0x00154130
-	virtual void    __stdcall UnprojectHomogeneous(float * out, float * position, float size);   // 0x94 0x00154180
+	virtual float   __stdcall ProjectRhw(float z);                            // 0x8C 0x00154110
+	virtual void    __stdcall ProjectToScreen(float * out, D3DVECTOR * v);      // 0x90 0x00154130
+	virtual void    __stdcall UnprojectFromScreen(float * out, float * position, float depth);    // 0x94 0x00154180
 	virtual UINT    __stdcall PointVisibility(D3DVECTOR4 * point);                 // 0x98 0x00153DB0
 	virtual UINT    __stdcall SphereVisibility(D3DVECTOR4 * sphere);                // 0x9C 0x00153C50
 	virtual UINT    __stdcall WorldPointVisibility(D3DVECTOR4 * point);                 // 0xA0 0x00153DF0
 	virtual UINT    __stdcall WorldSphereVisibility(D3DVECTOR4 * sphere);                // 0xA4 0x00153CA0
 	virtual HRESULT __stdcall setRenderTargetFromArray(int index);              // 0xA8 0x0014D340
-	virtual HRESULT __stdcall getTextureArrayIndex(int * out);                  // 0xAC 0x0014D0F0
-	virtual HRESULT      __stdcall return0();                                   // 0xB0 0x0014D080
-	virtual HRESULT      __stdcall ReturnZeroAlt();                                  // 0xB4 0x0014D080 (same body)
+	virtual HRESULT __stdcall GetRenderTargetIndex(int * out);                  // 0xAC 0x0014D0F0
+	virtual HRESULT      __stdcall BeginScene();                                // 0xB0 0x0014D080
+	virtual HRESULT      __stdcall EndScene();                                       // 0xB4 0x0014D080 (same body)
 	virtual HRESULT __stdcall swapDefault();                                    // 0xB8 0x0014D090
 	virtual HRESULT __stdcall SetVertexShader(DWORD shader, DWORD stride);       // 0xBC 0x0014D1E0
 	virtual HRESULT __stdcall DrawTriangleStrip(PVOID vertices, UINT vertexCount);        // 0xC0 0x0014D200
@@ -185,18 +185,18 @@ struct CMGameGL {
 	virtual HRESULT __stdcall SetBumpEnvMatrix(DWORD stage, DWORD * matrix);        // 0x174 0x0014FE60
 	virtual HRESULT __stdcall setStencilEnable(BOOL value);                     // 0x178 0x00151120
 	virtual HRESULT __stdcall setStencilSettings(DWORD pass, DWORD func, DWORD ref);   // 0x17C 0x001511B0
-	virtual HRESULT __stdcall setDiffuseVertexData(DWORD packed);               // 0x180 0x00151160
+	virtual HRESULT __stdcall SetShadowColour(DWORD packed);                    // 0x180 0x00151160
 	virtual HRESULT __stdcall setReverseCull(DWORD value);                      // 0x184 0x00151180
 	virtual HRESULT __stdcall DrawScreenQuad(RECT * rect);                        // 0x188 0x00151330
-	virtual HRESULT __stdcall SetAlphaBlendState();                                   // 0x18C 0x00151200
+	virtual HRESULT __stdcall SetStencilIncrementState();                             // 0x18C 0x00151200
 	virtual HRESULT __stdcall SetStencilDecrementState();                                   // 0x190 0x001512E0
 	virtual HRESULT __stdcall EnableStencil();                                   // 0x194 0x001511A0
-	virtual HRESULT __stdcall SetTranslucent();                                   // 0x198 0x00151670
+	virtual HRESULT __stdcall DisableStencil();                                   // 0x198 0x00151670
 	virtual HRESULT __stdcall SetStencilReplaceState();                                   // 0x19C 0x00151520
-	virtual HRESULT __stdcall SetTranslucentDepth(int mode);                           // 0x1A0 0x001515D0
+	virtual HRESULT __stdcall SetStencilTestState(int mode);                           // 0x1A0 0x001515D0
 	virtual HRESULT __stdcall SetLineWidth(DWORD value);                        // 0x1A4 0x00150FA0
 	virtual HRESULT __stdcall EnablePointSprites(float pointSize);                      // 0x1A8 0x00150FE0
-	virtual HRESULT __stdcall ResetStage3();                                   // 0x1AC 0x001510D0
+	virtual HRESULT __stdcall DisablePointSprites();                           // 0x1AC 0x001510D0
 	virtual HRESULT __stdcall NotSupportedNoArgs();                                         // 0x1B0 0x00150FD0
 	virtual HRESULT __stdcall NotSupportedNoArgsAlt();                                            // 0x1B4 0x00150FD0 (same body)
 	virtual HRESULT __stdcall SetMaterialPart(int index, UINT what, UINT data);    // 0x1B8 0x00150CA0
@@ -221,9 +221,9 @@ struct CMGameGL {
 	void    ClearDefaultViewport();                                        // empty in this build, folded with CActBase's empty Exec
 	HRESULT FreeMaterial(UINT index);                                        // 0x00150BB0
 	HRESULT AllocMaterials(MGLCLASS * params);                                      // 0x00150EE0
-	HRESULT __stdcall resetDiffuseVertexData();                              // 0x00151130
+	HRESULT __stdcall ResetShadowColour();                                   // 0x00151130
 	// Layout: stand-in (a second declaration of one function with another signature, for one caller's push)
-	HRESULT resetDiffuseVertexData(MGLCLASS * params);                       // 0x00151130, as SetDefaultState calls it: this in ecx and the object it initializes on the stack; the body ignores both
+	HRESULT ResetShadowColour(MGLCLASS * params);                            // 0x00151130, as SetDefaultState calls it: this in ecx and the object it initializes on the stack; the body ignores both
 	HRESULT SaveGammaRamp(MGLCLASS * params);                                 // 0x00152170
 	void    UpdateViewVolume();                                              // 0x00153A90
 	HRESULT UpdateProjection();                                                  // 0x00153EC0
@@ -231,8 +231,8 @@ struct CMGameGL {
 	void    ClearDefaultState();                                                      // 0x001564A0
 
 	// the code after this object
-	DWORD FormatFromIndex(DWORD format, BOOL flag);                             // 0x00154900
-	BOOL  IsFormatListed(DWORD format);                                        // 0x00154970
+	DWORD FormatFromIndex(DWORD format, BOOL linear);                             // 0x00154900
+	BOOL  IsLinearFormat(DWORD format);                                        // 0x00154970
 	UINT  IndexFromFormat(DWORD format);                                        // 0x00154930
 	BOOL  IsVolumeTexture(UINT index);                                       // 0x00154B00
 	void  GetTransposedCurrentMatrix(float * out);                                         // 0x00154360

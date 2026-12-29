@@ -10,7 +10,7 @@ SetMessage. The class is in CSaveConfirmMenu.hpp.
 #define SAVECONFIRMMENU_HPP
 
 #include "CCharacterGridTypes.hpp"   // CharacterGridMenu.hpp (Language)
-#include "../Effect/CLensFlare.hpp"   // Progress, LightStack
+#include "../Effect/CLensFlare.hpp"   // CModel, LightStack
 #include "../Hud/CTextBox.hpp"   // drawText, rint
 #include "../../MUSASHI/MMatrix.hpp"
 

@@ -1,12 +1,12 @@
 /* JSRF Decompilation: MUSASHI/CAsyncFile.hpp
 The asynchronous file object of the sound library (vtable 0x001E406C, 0x158 bytes, AsyncFile): the members of the
-file object CBufferedFile up to +0x13C, then the byte count of the last read, an event object and the OVERLAPPED of the
+file object CMFile2 up to +0x13C, then the byte count of the last read, an event object and the OVERLAPPED of the
 read. The windowed stream (CWindowedStream) makes one for the stream it wraps. */
 
 #ifndef CASYNCFILE_HPP
 #define CASYNCFILE_HPP
 
-#include "CBufferedFile.hpp"
+#include "CMFile2.hpp"
 
 struct CEventGroup;
 

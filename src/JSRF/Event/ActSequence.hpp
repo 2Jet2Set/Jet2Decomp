@@ -12,7 +12,7 @@ CActSequence class managing the top-level game logic.
 enum eSEQUENCE {
 	eSEQUENCE_Init,
 	eSEQUENCE_LoadSprNorm,
-	eSEQUENCE_WaitLoadSprNorm,
+	eSEQUENCE_WaitSaveLoadErr,
 	eSEQUENCE_StartBuildCache,
 	eSEQUENCE_WaitStartupGone,
 	eSEQUENCE_SwitchAfterStartup,
@@ -21,7 +21,7 @@ enum eSEQUENCE {
 	eSEQUENCE_WaitDestructLogos,
 	eSEQUENCE_FreeLogos,
 	eSEQUENCE_PrepareTitle,
-	eSEQUENCE_SetNextMethod,
+	eSEQUENCE_SetMethodAfterTitle,
 	eSEQUENCE_WaitEndTitle,
 	eSEQUENCE_SwitchAfterTitle,
 	eSEQUENCE_PrepareHandleTitleMenuSelection,
@@ -50,10 +50,10 @@ enum eSEQUENCE {
 	eSEQUENCE_NopTestRun,
 	eSEQUENCE_WaitEndTestRun,
 	eSEQUENCE_ReturnFromTestRun,
-	eSEQUENCE_PrepareUnused,
-	eSEQUENCE_NopUnused,
-	eSEQUENCE_WaitEndUnused,
-	eSEQUENCE_ReturnFromUnused,
+	eSEQUENCE_PrepareVsMission,
+	eSEQUENCE_NopVsMission,
+	eSEQUENCE_WaitEndVsMission,
+	eSEQUENCE_ReturnFromVsMission,
 	eSEQUENCE_PrepareGraffitiMenu,
 	eSEQUENCE_WaitLoadGraffitiMenu,
 	eSEQUENCE_WaitEndGraffitiMenu,
@@ -94,7 +94,7 @@ struct CActSequence : CActBase {
 	// Methods forming state machine
 	void Init();
 	void LoadSprNorm();
-	void WaitLoadSprNorm();
+	void WaitSaveLoadErr();
 	void StartBuildCache();
 	void WaitStartupGone();
 	void LoadLogos();
@@ -102,7 +102,7 @@ struct CActSequence : CActBase {
 	void WaitDestructLogos();
 	void FreeLogos();
 	void PrepareTitle();
-	void SetNextMethod();
+	void SetMethodAfterTitle();
 	void WaitEndTitle();
 	void SwitchOnGlobal();
 	void PrepareHandleTitleMenuSelection();
@@ -127,10 +127,10 @@ struct CActSequence : CActBase {
 	void NopTestRun();
 	void WaitEndTestRun();
 	void ReturnFromTestRun();
-	void PrepareUnused();
-	void NopUnused();
-	void WaitEndUnused();
-	void ReturnFromUnused();
+	void PrepareVsMission();
+	void NopVsMission();
+	void WaitEndVsMission();
+	void ReturnFromVsMission();
 	void PrepareGraffitiMenu();
 	void WaitLoadGraffitiMenu();
 	void WaitEndGraffitiMenu();

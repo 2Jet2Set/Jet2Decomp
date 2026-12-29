@@ -40,9 +40,9 @@ void * FileManager::getPeople(UINT id, UINT y, UINT z) {
 // and copies it before the step).
 // Relocates the .bin of the People record in use: three sections, each a
 // table of pointers to the contents of its entries (the second and the third
-// are relocated with RelocateEntries). The cases are in descending order in the
+// are relocated with RelocateMotion). The cases are in descending order in the
 // original code.
-void FileManager::RelocatePeopleBin(FileSection * file) {
+void FileManager::ParsePeopleBin(FileSection * file) {
 	PeopleRecord * rec = &this->peopleRecords[this->peopleId];
 	FileSectionEntry * entry = &file->first;
 	UINT i = 0;
@@ -62,7 +62,7 @@ void FileManager::RelocatePeopleBin(FileSection * file) {
 					for (UINT j = 0; j < rec->collisionCount; j++) {
 						if (e->size > 0) {
 							rec->collisions[j] = (BYTE *)section + e->offset;
-							RelocateEntries(rec->collisions[j]);
+							RelocateMotion(rec->collisions[j]);
 						} else {
 							rec->collisions[j] = NULL;
 						}
@@ -79,7 +79,7 @@ void FileManager::RelocatePeopleBin(FileSection * file) {
 					for (UINT j = 0; j < rec->animationCount; j++) {
 						if (e->size > 0) {
 							rec->animations[j] = (BYTE *)section + e->offset;
-							RelocateEntries(rec->animations[j]);
+							RelocateMotion(rec->animations[j]);
 						} else {
 							rec->animations[j] = NULL;
 						}
@@ -90,19 +90,19 @@ void FileManager::RelocatePeopleBin(FileSection * file) {
 				}
 				break;
 			case 0:
-				rec->modelDataCount = section->count;
-				if (rec->modelDataCount > 0) {
-					rec->modelData = (UINT **)operator new(rec->modelDataCount * 4);
-					for (UINT k = 0; k < rec->modelDataCount; k++) {
+				rec->partTexturesCount = section->count;
+				if (rec->partTexturesCount > 0) {
+					rec->partTextures = (UINT **)operator new(rec->partTexturesCount * 4);
+					for (UINT k = 0; k < rec->partTexturesCount; k++) {
 						if (e->size > 0) {
-							rec->modelData[k] = (UINT *)((BYTE *)section + e->offset);
+							rec->partTextures[k] = (UINT *)((BYTE *)section + e->offset);
 						} else {
-							rec->modelData[k] = NULL;
+							rec->partTextures[k] = NULL;
 						}
 						e = (FileSectionEntry *)((BYTE *)section + e->next);
 					}
 				} else {
-					rec->modelData = NULL;
+					rec->partTextures = NULL;
 				}
 				break;
 			}
@@ -118,20 +118,20 @@ void FileManager::RelocatePeopleBin(FileSection * file) {
 // People record in use from its .dat. The model 0x27 has no draw setup of its
 // own (VC7 turns models[j] into models[0x27] in that arm).
 // Each section is reached as an entry pointer stepped over its 16-byte header
-// (e = file + offset; section = e; e++), as in RelocatePeopleBin: this gives the
+// (e = file + offset; section = e; e++), as in ParsePeopleBin: this gives the
 // original frame and the section slots.
 // The record index read into a local (id) renumbers VC7's temporaries so that
 // the sub-section address is formed as [offset + section] (docs/compiler.md
 // section 7, the count of earlier copies); with `&this->peopleRecords[this->peopleId]`
 // it comes out [section + offset]. The data pointer is written out from section
 // and offset again rather than as &sub->first: VC7 then shares the sum and forms
-// it with lea (`mov ecx, [ebp]; lea eax, [ecx+ebx]`), as in BuildModelProgress; from
+// it with lea (`mov ecx, [ebp]; lea eax, [ecx+ebx]`), as in BuildModels; from
 // sub it adds in place and the scratch registers after `new` rotate.
 // The flags of the new model are read before the 0x27 test and cleared in a
 // register in the other arm (`mov eax, [ecx+0x24]; je; and eax, ~2; mov [ecx+0x24],
 // eax`). VC7 sinks every plain read into the branch, so the read is volatile, as in
 // ParsePlayerDat.
-void FileManager::BuildPeople(FileSection * file) {
+void FileManager::ParsePeopleDat(FileSection * file) {
 	UINT id = this->peopleId;
 	PeopleRecord * rec = &this->peopleRecords[id];
 	FileSectionEntry * entry = (FileSectionEntry *)((BYTE *)file + file->first.next);
@@ -160,27 +160,27 @@ void FileManager::BuildPeople(FileSection * file) {
 		e++;
 		rec->modelCount = section->count;
 		if (rec->modelCount > 0) {
-			rec->models = (Progress **)operator new(rec->modelCount * 4);
+			rec->models = (CModel **)operator new(rec->modelCount * 4);
 			for (UINT j = 0; j < rec->modelCount; j++) {
 				if (e->size > 0) {
 					FileSection * sub = (FileSection *)((BYTE *)section + e->offset);
 					void * data = (BYTE *)section + e->offset + 0x10;
-					RelocateModels(sub, data);
-					rec->models[j] = new Progress;
+					RelocateModel(sub, data);
+					rec->models[j] = new CModel;
 					rec->models[j]->flags &= ~8;
 					DWORD flags = *(volatile DWORD *)&rec->models[j]->flags;
 					if (j != 0x27) {
 						rec->models[j]->flags = flags & ~2;
 						rec->models[j]->flags |= 2;
 						rec->models[j]->shaderIndex = 2;
-						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 						rec->models[j]->stage1Key = TextureKeyForKind(0);
-						rec->models[j]->stage1Colour.y = 0.25f;
-						rec->models[j]->stage1Colour.x = 0.25f;
-						rec->models[j]->stage1Colour.w = 0.0f;
-						rec->models[j]->stage1Colour.z = 0.0f;
+						rec->models[j]->stage1Transform.y = 0.25f;
+						rec->models[j]->stage1Transform.x = 0.25f;
+						rec->models[j]->stage1Transform.w = 0.0f;
+						rec->models[j]->stage1Transform.z = 0.0f;
 					} else {
-						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ProgressNode *)data);
+						rec->models[j]->Create(g_pMGameGLInterface, g_drawFactory, (ModelNode *)data);
 						rec->models[j]->flags &= ~1;
 					}
 				} else {
@@ -217,10 +217,10 @@ BOOL FileManager::readPeople() {
 			return TRUE;
 		}
 	case 1:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->BuildPeople((FileSection *)this->peopleFile);
+		this->ParsePeopleDat((FileSection *)this->peopleFile);
 		VirtualFree(this->peopleFile, 0, MEM_RELEASE);
 		this->peopleFile = NULL;
 		this->peopleState = 2;
@@ -231,10 +231,10 @@ BOOL FileManager::readPeople() {
 		}
 		this->peopleState = 3;
 	case 3:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
-		this->RelocatePeopleBin((FileSection *)rec->file);
+		this->ParsePeopleBin((FileSection *)rec->file);
 		this->peopleState = 4;
 	case 4:
 		if (!this->BeginReadFromPath(makeSoundEffectFilepath(eSFXFILE_SE_PPLE), &this->peopleSound)) {
@@ -243,7 +243,7 @@ BOOL FileManager::readPeople() {
 		this->peopleState = 5;
 		return FALSE;
 	case 5:
-		if (!this->CacheHeldFile()) {
+		if (!this->FinishRead()) {
 			return FALSE;
 		}
 		AddWavInfo(eSFXFILE_SE_PPLE, this->peopleSound);
@@ -252,8 +252,8 @@ BOOL FileManager::readPeople() {
 		return FALSE;
 	case 6:
 		for (UINT i = 0; i < rec->modelCount; i++) {
-			if (i < rec->modelDataCount) {
-				rec->models[i]->partTextures = rec->modelData[i];
+			if (i < rec->partTexturesCount) {
+				rec->models[i]->partTextures = rec->partTextures[i];
 			} else {
 				rec->models[i]->partTextures = NULL;
 			}
@@ -298,9 +298,9 @@ void FileManager::freePeople(UINT id) {
 		operator delete(rec->textureKeys);
 		rec->textureKeys = NULL;
 	}
-	if (rec->modelData != NULL) {
-		operator delete(rec->modelData);
-		rec->modelData = NULL;
+	if (rec->partTextures != NULL) {
+		operator delete(rec->partTextures);
+		rec->partTextures = NULL;
 	}
 	if (rec->file != NULL) {
 		VirtualFree(rec->file, 0, MEM_RELEASE);

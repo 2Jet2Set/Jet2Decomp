@@ -10,21 +10,21 @@ id 0x1164.
 
 // Address: 0x000F7990
 // Status: matching
-CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float scale, UINT closeFlags) :
+CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float depth, UINT closeFlags) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->closeFlags = closeFlags;
 	this->target = target;
 	this->lastTarget = target;
 	this->moveFrames = 1.0f;
-	this->scale = scale;
+	this->depth = depth;
 	this->state = 0;
 	this->unused_0x118 = 0;
-	this->child = NULL;
+	this->quads = NULL;
 	this->alpha = 1.0f;
-	if (g_drawFactory->CreateQuadBatch(2, 0, &this->child) < 0) {
+	if (g_drawFactory->CreateQuadBatch(2, 0, &this->quads) < 0) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
-		this->child = NULL;
+		this->quads = NULL;
 	} else {
 		for (int i = 0; i < 4; i++) {
 			this->top[i].diffuse = 0xFF000000;
@@ -33,10 +33,10 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 			this->bottom[i].specular = 0xFFFFFF;
 		}
 		this->SetBarVertices();
-		if (this->child->BeginBatch() >= 0) {
-			this->child->WriteQuad(&this->top[0], 0);
-			this->child->WriteQuad(&this->bottom[0], 0);
-			this->child->EndBatch();
+		if (this->quads->BeginBatch() >= 0) {
+			this->quads->WriteQuad(&this->top[0], 0);
+			this->quads->WriteQuad(&this->bottom[0], 0);
+			this->quads->EndBatch();
 		}
 	}
 }
@@ -47,9 +47,9 @@ CScreenBars::CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 // Address: 0x000F74E0
 // Status: matching
 CScreenBars::~CScreenBars() {
-	if (this->child != NULL) {
-		this->child->Release();
-		this->child = NULL;
+	if (this->quads != NULL) {
+		this->quads->Release();
+		this->quads = NULL;
 	}
 }
 
@@ -135,16 +135,16 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 			g_texIndexPerStage[0] = -1;
 			g_pMGameGLInterface->setTextureByIndex(0, -1);
 		}
-		this->child->SetScale(this->scale, 0);
-		if (this->child->BeginBatch() >= 0) {
-			this->child->WriteQuad(&this->top[0], 0);
-			this->child->WriteQuad(&this->bottom[0], 0);
-			this->child->EndBatch();
-			this->child->DrawQuads(2);
+		this->quads->SetDepth(this->depth, 0);
+		if (this->quads->BeginBatch() >= 0) {
+			this->quads->WriteQuad(&this->top[0], 0);
+			this->quads->WriteQuad(&this->bottom[0], 0);
+			this->quads->EndBatch();
+			this->quads->DrawQuads(2);
 		}
 		break;
 	case 7:
-		this->m_fZ = this->scale;
+		this->m_fZ = this->depth;
 		break;
 	}
 }
@@ -154,7 +154,7 @@ void CScreenBars::DrawListDefault(unsigned phase) {
 // Every case writes its four inner vertices in full: VC7 counts the uses of 640.0f before it merges the copies, so
 // 640.0f takes edx and the place esi.
 // Places the outer vertices and the inner ones for the place target
-// (0: the bars are closed, 1 and 2: partly open; see Exec0Default).
+// (0: off the screen, 1: bars of 100 pixels, 2: the screen is covered; see Exec0Default).
 void CScreenBars::SetBarVertices() {
 	int place = this->target;
 	this->top[0].x = 0.0f;
@@ -235,8 +235,8 @@ void __cdecl SetBarsAlpha(float alpha) {
 
 // Address: 0x000F7920
 // Status: matching
-// Closes the bars in frames and has the action deleted when they are
-// closed. The original looks the action up again for each of the three
+// Slides the bars off the screen in frames and has the action deleted
+// behind them. The original looks the action up again for each of the three
 // stores.
 void __cdecl CloseBars(float frames) {
 	if (BARS() != NULL) {

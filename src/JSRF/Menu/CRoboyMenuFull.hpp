@@ -23,7 +23,7 @@ struct CRoboyMenuFull : CDrawBase {
 	RoboyMenuRecord * file;       // 0xF8
 	RepeatTimer     timers[10];   // 0xFC, held buttons and stick directions
 	eACTID              children[11]; // 0x14C
-	UINT                count;        // 0x178, number of items of page 5
+	UINT                songCount;        // 0x178, number of items of page 5
 
 	CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CRoboyMenuFull();
@@ -43,7 +43,7 @@ struct CRoboyMenuFull : CDrawBase {
 	BOOL IsItemEnabled(int page, int item);
 	void SetState(DWORD state);
 	void SetPageChild(int page, BOOL create);
-	void FillFlagItems();
+	void FillTutorialItems();
 	void FillOptionItems();
 	void FillMusicItems();
 	void FillStageItems();
