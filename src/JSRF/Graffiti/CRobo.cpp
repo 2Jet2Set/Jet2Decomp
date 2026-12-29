@@ -47,10 +47,10 @@ static D3DVECTOR g_roboChargePoints[5] = {
 // Status: matching
 // Puts the mission object where the robo is and, when the four tags are painted, defeats it (state 8).
 void CRobo::LateUpdate() {
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		this->owner->position = this->position;
 		if (this->CountPaintedTags(&this->owner->flags) >= 4) {
-			this->owner->flags |= 0x2000000;
+			this->owner->flags |= FLAG_PAINTED;
 			this->owner->CountDefeated(1);
 			this->state = STATE_BECOME_WRECK;
 			this->releasePoint = 1;
@@ -102,7 +102,7 @@ void CRobo::Draw(unsigned phase) {
 			this->releasePoint = 0;
 			this->point = -1;
 		}
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_PAINTED) {
 			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
@@ -113,7 +113,7 @@ void CRobo::Draw(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
-		if (!(this->owner->flags & 0x2000000)) {
+		if (!(this->owner->flags & FLAG_PAINTED)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
@@ -154,7 +154,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;
 		model->Draw(0, 0);
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_PAINTED) {
 			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
@@ -162,7 +162,7 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
-		if (!(this->owner->flags & 0x2000000)) {
+		if (!(this->owner->flags & FLAG_PAINTED)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
@@ -240,7 +240,7 @@ void CRobo::DropRings() {
 // State 8: after a second becomes the wreck and moves to its place.
 void CRobo::BecomeWreck() {
 	if (++this->counter > 0x3C) {
-		this->owner->flags |= 0x2020;
+		this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 		this->owner->position = g_roboWreckPlace;
 		this->model = this->models[6];
 		this->state = STATE_START_WRECK_EFFECTS;
@@ -525,7 +525,7 @@ void CRobo::Update() {
 	RotateZ(this->owner->angles.z);
 	this->model->Animate(this->pose, 0.0f);
 	this->QueueFootColliders();
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		this->FollowFeet();
 		this->RefreshTags(this->model);
 		if (this->point != -1) {

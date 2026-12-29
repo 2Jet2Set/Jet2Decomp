@@ -146,7 +146,7 @@ CHeli::CHeli(CMissionObject * owner) {
 	this->shape = &g_heliCollider;
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_heliTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -195,10 +195,10 @@ CHeli::~CHeli() {
 // Status: matching
 void CHeli::Draw(unsigned phase) {
 	UINT flags = this->owner->flags;
-	if (flags & 0x8000000) {
+	if (flags & FLAG_GONE) {
 		return;
 	}
-	if (!(flags & 0x1000000)) {
+	if (!(flags & FLAG_FLIES)) {
 		TranslateCoord(&this->owner->position.x);
 		RotateCoord(&this->owner->angles.x, 0);
 	}
@@ -206,7 +206,7 @@ void CHeli::Draw(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_SORTED1: {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
-		this->owner->flags &= ~0x400000;
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
 		model->LoadMeshMatrix(0);
 		if (this->releasePoint != 0) {
 			g_missionGeometry->ReleasePoint(&this->point);
@@ -238,7 +238,7 @@ void CHeli::Draw(unsigned phase) {
 // Address: 0x000E08A0
 // Status: matching
 void CHeli::DrawFreezeCam(unsigned phase) {
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
 	TranslateCoord(&this->owner->position.x);
@@ -289,7 +289,7 @@ void CHeli::HoldFire() {
 // Status: matching
 // Puts the object on its first point, still, and lets it turn.
 void CHeli::PlaceAtStart() {
-	this->owner->flags &= ~0x101;
+	this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 	this->pointIndex = rint(this->points[0].speed);
 	this->nearest = 0;
 	if (this->count <= 1) {
@@ -333,7 +333,7 @@ void CHeli::FlyToPoint() {
 		this->owner->angles.z = 0;
 		this->owner->angles.x = 0;
 		this->pointAnimation = NULL;
-		this->owner->flags &= ~0x1000000;
+		this->owner->flags &= ~FLAG_FLIES;
 		this->state = STATE_HOVER_AT_POINT;
 	}
 }
@@ -367,8 +367,8 @@ void CHeli::HideAfterBlast() {
 		this->state = STATE_REMOVE;
 		return;
 	}
-	if (!(this->owner->flags & 0x8000000) && this->counter > 5) {
-		this->owner->flags |= 0x8000000;
+	if (!(this->owner->flags & FLAG_GONE) && this->counter > 5) {
+		this->owner->flags |= FLAG_GONE;
 	}
 }
 
@@ -380,7 +380,7 @@ void CHeli::Remove() {
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
 	}
-	this->owner->flags |= 0x2020;
+	this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 }
 
 // Address: 0x000E0CC0
@@ -418,31 +418,31 @@ void CHeli::Shoot() {
 			}
 		}
 	}
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		vDiff(&offset, &g_missionPlayer->olderPositionCopy, &this->owner->position);
 		offset.y = 0.0f;
 		if (this->record->playerRange > vNormalizedEx(&offset, &offset)) {
 			this->modeFrames--;
 			if (this->modeFrames <= 0) {
-				this->owner->flags |= 0x2000000;
+				this->owner->flags |= FLAG_SHOOTS;
 				this->modeFrames = this->record->shotInterval;
 				this->sinceShot = 0.0f;
 				SpawnShot(NULL, &from, &to, 1);
 				this->shotsLeft--;
 				if (this->shotsLeft == 0) {
 					this->mode = MODE_REARM;
-					this->owner->flags &= ~0x2000000;
+					this->owner->flags &= ~FLAG_SHOOTS;
 					this->modeFrames = this->record->rearmFrames;
 				}
 			}
 		} else {
 			this->mode = MODE_REARM;
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~FLAG_SHOOTS;
 			this->modeFrames = this->record->rearmFrames;
 		}
 	} else {
 		this->mode = MODE_REARM;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~FLAG_SHOOTS;
 		this->modeFrames = 0x7FFFFFFF;
 	}
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {

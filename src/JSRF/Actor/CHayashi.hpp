@@ -42,6 +42,17 @@ struct CHayashi;
 typedef void (CHayashi::*HayashiState)();
 
 struct CHayashi : CRouteWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_LIES        = 0x8000,    // and its tag can be painted
+		FLAG_OUT_OF_VIEW = 0x40000,
+		FLAG_THROWN      = 0x200000,
+		FLAG_FATAL_FALL  = 0x400000,
+		FLAG_BOUNCED     = 0x800000,  // off a barricade
+		FLAG_NOTICED     = 0x1000000, // the player
+		FLAG_GETS_UP     = 0x8000000
+	};
+
 	// By g_hayashiAnimations
 	enum {
 		ANIMATION_STAND,

@@ -143,9 +143,9 @@ void CSwitch::Exec0Default() {
 // Once the tag is painted shows the second model. Kind 2 is a noise tank: an effect starts above it and the
 // save data keeps that it is done.
 void CSwitch::Exec1Default() {
-	if (!(this->flags & 0x2000)) {
+	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->flags |= 0x2000;
+			this->flags |= eMEMBERFLAG_BEATEN;
 			this->RemoveFromOwner();
 			this->animation = this->animation2;
 			this->frame = 0.0f;
@@ -169,7 +169,7 @@ void CSwitch::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
-		if (this->flags & 0x2000) {
+		if (this->flags & eMEMBERFLAG_BEATEN) {
 			CLayeredModel * lit = this->painted;
 			lit->layerAlpha[0] = this->tagFraction;
 			lit->layerV[0] = this->tagOffset;
@@ -193,7 +193,7 @@ void CSwitch::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	if (phase == eDRAWPHASE_SORTED2) {
 		RotateCoord(&this->angles.x, 0);
-		if (this->flags & 0x2000) {
+		if (this->flags & eMEMBERFLAG_BEATEN) {
 			CLayeredModel * lit = this->painted;
 			lit->layerAlpha[0] = this->tagFraction;
 			lit->layerV[0] = this->tagOffset;

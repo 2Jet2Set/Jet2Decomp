@@ -37,6 +37,15 @@ struct CHeli;
 typedef void (CHeli::*HeliState)();
 
 struct CHeli : CPointWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_OUT_OF_VIEW = 0x400000,
+		FLAG_FLIES       = 0x1000000, // along the animation of its point
+		FLAG_SHOOTS      = 0x2000000,
+		FLAG_PAINTED     = 0x4000000,
+		FLAG_GONE        = 0x8000000  // after the blast
+	};
+
 	// By g_heliStates, from its entry 9
 	enum {
 		MODE_HOLD_FIRE,

@@ -144,7 +144,7 @@ void CArmKaijin::FadeOut() {
 					owner->SetDelete(owner);
 					owner->SetDeleteChild(owner->m_lpChild);
 				}
-				this->owner->flags |= 0x20;
+				this->owner->flags |= eOBJECTFLAG_OVER;
 			}
 		}
 	}
@@ -153,7 +153,7 @@ void CArmKaijin::FadeOut() {
 // Address: 0x000D17F0
 // Status: matching
 // Queues the queries of the frame: a box around the last segment of the arm while it goes out, else around
-// the owner's step; the body; and, while the arm is out (flag 0x8000000), its foot. The arm is also a rail:
+// the owner's step; the body; and, while the arm is out, its foot. The arm is also a rail:
 // its nodes lie on the points, those before walkIndex and past the last point close together at the two ends.
 void CArmKaijin::QueryCollisions() {
 	int state = this->state;
@@ -176,7 +176,7 @@ void CArmKaijin::QueryCollisions() {
 		}
 		g_collisionManager.makeAABB(&this->query.bounds, this->bounds, 2, 4.0f);
 		g_collisionManager.addQuery(&this->query, -1);
-	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
+	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & eOBJECTFLAG_INAIR) || this->owner->speed != 0.0f ||
 		this->owner->verticalSpeed != 0.0f)) {
 		D3DVECTOR walk[2];
 		walk[0] = this->owner->position;
@@ -188,7 +188,7 @@ void CArmKaijin::QueryCollisions() {
 		this->query.results.objectResultCnt = 0;
 		this->query.results.stageResultCnt = 0;
 	}
-	if (this->owner->playerDistance < 80.0f && !(this->owner->flags & 0x1000000)) {
+	if (this->owner->playerDistance < 80.0f && !(this->owner->flags & FLAG_THROWN)) {
 		BOOL hard;
 		if (this->surface != 0) {
 			hard = TRUE;
@@ -223,7 +223,7 @@ void CArmKaijin::QueryCollisions() {
 			this->body.results = NULL;
 		}
 	}
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_ARM_OUT) {
 		ObjectGrindPathNode * object = g_collisionManager.FindGrindPathNode(this->rail);
 		if (object != NULL) {
 			for (int i = this->walkIndex; i < 300; i++) {
@@ -261,9 +261,9 @@ void CArmKaijin::QueryCollisions() {
 // Address: 0x000D1D30
 // Status: matching
 // Settles this frame's move against the stage. While the arm goes out its end stops 5 units off what it hits and
-// bounces on in the reflected direction, or, with the owner's flag 0x2000000 set, ends there with an effect.
+// bounces on in the reflected direction, or, near what it reaches for, ends there with an effect.
 // Otherwise the owner is put on the ground or falls. Then the owner takes over the position, and while the arm
-// is out (flag 0x8000000) its root follows the bone of the model it grows from.
+// is out its root follows the bone of the model it grows from.
 void CArmKaijin::ResolveCollisions() {
 	void * hit;
 	int state = this->state;
@@ -291,8 +291,8 @@ void CArmKaijin::ResolveCollisions() {
 					this->hitPoint = *point;
 				}
 				UINT flags = this->owner->flags;
-				if (flags & 0x2000000) {
-					this->owner->flags = flags | 0x4000000;
+				if (flags & FLAG_ARM_NEAR) {
+					this->owner->flags = flags | FLAG_ARM_HIT;
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 					if (effects != NULL) {
 						effects->CreateEffect(eEFFECT_ARMKAIJINHIT, &this->hitPoint, NULL);
@@ -308,7 +308,7 @@ void CArmKaijin::ResolveCollisions() {
 				}
 			}
 		}
-	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & 0x80) || this->owner->speed != 0.0f ||
+	} else if (state != STATE_FOLLOW_ARM && ((this->owner->flags & eOBJECTFLAG_INAIR) || this->owner->speed != 0.0f ||
 		this->owner->verticalSpeed != 0.0f)) {
 		if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt > 0) {
 			SegmentHits hits;
@@ -322,10 +322,10 @@ void CArmKaijin::ResolveCollisions() {
 				} else {
 					this->position = ((SegmentObjectHit *)hit)->point;
 				}
-				if (!(this->owner->flags & 0x1000000)) {
+				if (!(this->owner->flags & FLAG_THROWN)) {
 					this->owner->verticalSpeed = 0;
 				}
-				this->owner->flags &= ~0x80;
+				this->owner->flags &= ~eOBJECTFLAG_INAIR;
 				goto placed;
 			}
 		}
@@ -333,11 +333,11 @@ void CArmKaijin::ResolveCollisions() {
 		if (this->owner->verticalSpeed < -1.388888836f) {
 			this->owner->verticalSpeed = -1.388888836f;
 		}
-		this->owner->flags |= 0x80;
+		this->owner->flags |= eOBJECTFLAG_INAIR;
 	}
 placed:
 	this->owner->position = this->position;
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_ARM_OUT) {
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position.x);
 		Rotate(&this->rotation);
@@ -568,7 +568,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	ObjectGrindPathFile rail = { points, 300, 0 };
 	this->rail = g_collisionManager.MakeRail(&rail, -1);
 	g_collisionManager.SetRailActive(this->rail, 0);
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->pointId = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -732,8 +732,8 @@ void CArmKaijin::ChooseNextArm() {
 					this->stage = 0;
 				}
 				this->counter = 0;
-				if (!(this->owner->flags & 0x10000000)) {
-					this->owner->flags |= 0x10000000;
+				if (!(this->owner->flags & FLAG_NOTICED)) {
+					this->owner->flags |= FLAG_NOTICED;
 					this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
 				}
 			} else if (this->counter >= 0x258) {
@@ -784,7 +784,7 @@ void CArmKaijin::StartArm() {
 		this->extendSpeed = 0.0f;
 		this->state = STATE_EXTEND_ARM;
 		this->motion = MOTION_EXTEND_ARM;
-		this->owner->flags |= 0x8000000;
+		this->owner->flags |= FLAG_ARM_OUT;
 	}
 	this->ReactToBodyHit();
 }
@@ -794,18 +794,18 @@ void CArmKaijin::StartArm() {
 void CArmKaijin::ExtendArm() {
 	D3DVECTOR * target = &this->waypoints[this->waypointIndex].position;
 	CMissionObject * owner = this->owner;
-	if (!(owner->flags & 0x4000000)) {
+	if (!(owner->flags & FLAG_ARM_HIT)) {
 		switch (this->AddArmPoint(target, 0)) {
 		case 0:
 		case 3:
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~FLAG_ARM_NEAR;
 			break;
 		case 1:
-			this->owner->flags |= 0x2000000;
+			this->owner->flags |= FLAG_ARM_NEAR;
 			break;
 		case 2:
 			this->state = STATE_RETRACT_ARM;
-			this->owner->flags &= ~0x6000000;
+			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 			break;
 		}
 		this->ReactToBodyHit();
@@ -814,7 +814,7 @@ void CArmKaijin::ExtendArm() {
 	this->position = this->points[this->walkIndex];
 	this->state = STATE_FOLLOW_ARM;
 	this->motion = MOTION_ON_ARM;
-	owner->flags &= ~0x6000000;
+	owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 	if (this->normal.y > 0.7f) {
 		this->surface = 0;
 	} else if (this->normal.y < -0.7f) {
@@ -870,7 +870,7 @@ void CArmKaijin::WalkArm() {
 		this->waypointIndex = next;
 		this->waypointIndex = ((UINT)this->waypointIndex < this->waypointCount) ? this->waypointIndex : 0;
 		this->owner->verticalSpeed = 0.1f;
-		this->owner->flags &= ~0x8000000;
+		this->owner->flags &= ~FLAG_ARM_OUT;
 	}
 	this->ShortenArm(3);
 }
@@ -904,7 +904,7 @@ void CArmKaijin::StartArmAtPlayer() {
 		PopMatrix();
 		this->state = STATE_EXTEND_ARM_TO_PLAYER;
 		this->motion = MOTION_EXTEND_ARM_TO_PLAYER;
-		this->owner->flags |= 0x8000000;
+		this->owner->flags |= FLAG_ARM_OUT;
 		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
 	}
 	this->ReactToBodyHit();
@@ -914,23 +914,23 @@ void CArmKaijin::StartArmAtPlayer() {
 // Status: matching
 void CArmKaijin::ExtendArmToPlayer() {
 	D3DVECTOR target = g_missionPlayer->playerPosition;
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_ARM_NEAR)) {
 		target.y += 10.0f;
 	}
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_ARM_HIT)) {
 		switch (this->AddArmPoint(&target, 0)) {
 		case 0:
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~FLAG_ARM_NEAR;
 			this->ReactToBodyHit();
 			return;
 		case 1:
-			this->owner->flags |= 0x2000000;
+			this->owner->flags |= FLAG_ARM_NEAR;
 			this->ReactToBodyHit();
 			return;
 		case 2:
 			this->state = STATE_HOLD_ARM;
 			this->motion = MOTION_HOLD_ARM;
-			this->owner->flags &= ~0x6000000;
+			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 			this->counter = 0;
 			this->owner->StopSoundHandle(&this->handle);
 			this->ReactToBodyHit();
@@ -938,7 +938,7 @@ void CArmKaijin::ExtendArmToPlayer() {
 		case 3:
 			this->state = STATE_RETRACT_CLOSED_ARM;
 			this->motion = MOTION_RETRACT_ARM;
-			this->owner->flags &= ~0x6000000;
+			this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 			this->counter = 0;
 			break;
 		}
@@ -947,7 +947,7 @@ void CArmKaijin::ExtendArmToPlayer() {
 	}
 	this->state = STATE_HOLD_ARM;
 	this->motion = MOTION_HOLD_ARM;
-	this->owner->flags &= ~0x6000000;
+	this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR);
 	this->counter = 0;
 	this->DeleteEffects();
 	this->owner->StopSoundHandle(&this->handle);
@@ -1001,13 +1001,13 @@ void CArmKaijin::EndPlayerArm() {
 // Address: 0x000D4200
 // Status: matching
 void CArmKaijin::GetUpLeft() {
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_THROWN;
 	this->position.y += this->owner->verticalSpeed;
 	if (this->motion != MOTION_GET_UP_LEFT) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
 		this->counter = 0x3C;
-		this->owner->flags &= ~0x8000;
+		this->owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
 }
@@ -1015,13 +1015,13 @@ void CArmKaijin::GetUpLeft() {
 // Address: 0x000D4250
 // Status: matching
 void CArmKaijin::GetUpRight() {
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_THROWN;
 	this->position.y += this->owner->verticalSpeed;
 	if (this->motion != MOTION_GET_UP_RIGHT) {
 		this->state = STATE_CHOOSE_NEXT_ARM;
 		this->stage = 0;
 		this->counter = 0x3C;
-		this->owner->flags &= ~0x8000;
+		this->owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
 }
@@ -1031,10 +1031,10 @@ void CArmKaijin::GetUpRight() {
 void CArmKaijin::FlyRight() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ShortenArm(3);
-	if (this->phase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_RIGHT;
 		this->motion = MOTION_LAND_RIGHT;
-		this->owner->flags |= 0x8000;
+		this->owner->flags |= FLAG_LIES;
 		this->owner->speed = 0;
 		this->counter = 0;
 		if (this->pickupsSpawned == 0) {
@@ -1049,10 +1049,10 @@ void CArmKaijin::FlyRight() {
 void CArmKaijin::FlyLeft() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ShortenArm(3);
-	if (this->phase == 2 && !(this->owner->flags & 0x80)) {
+	if (this->phase == 2 && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_LEFT;
 		this->motion = MOTION_LAND_LEFT;
-		this->owner->flags |= 0x8000;
+		this->owner->flags |= FLAG_LIES;
 		this->owner->speed = 0;
 		this->counter = 0;
 		if (this->pickupsSpawned == 0) {
@@ -1078,11 +1078,11 @@ void CArmKaijin::LieLeft() {
 void CArmKaijin::ThrownUp() {
 	this->position.y += this->owner->verticalSpeed;
 	this->ShortenArm(3);
-	if (!(this->owner->flags & 0x80)) {
+	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LIE_THROWN;
 		this->motion = MOTION_LAND_THROWN;
 		this->surface = 0;
-		this->owner->flags |= 0x8000;
+		this->owner->flags |= FLAG_LIES;
 		this->owner->speed = 0;
 		this->counter = 0;
 		if (this->pickupsSpawned == 0) {
@@ -1116,8 +1116,8 @@ void CArmKaijin::Update() {
 	Rotate(&this->rotation);
 	RotateY(this->owner->angles.y + 0x8000);
 	this->QueryCollisions();
-	if (this->tag != -1 && !(this->owner->flags & 1)) {
-		if ((this->owner->flags & 0x8000) && this->owner->playerDistance < 100.0f) {
+	if (this->tag != -1 && !(this->owner->flags & eOBJECTFLAG_WAITS)) {
+		if ((this->owner->flags & FLAG_LIES) && this->owner->playerDistance < 100.0f) {
 			g_lpTagManager.SetTagActive(this->tag, TRUE);
 			g_missionGeometry->RefreshTagPosition(this->tag);
 		} else {
@@ -1133,11 +1133,11 @@ void CArmKaijin::Update() {
 // component ends (state 0x1B); the point of the effect follows the model.
 void CArmKaijin::LateUpdate() {
 	this->ResolveCollisions();
-	if (this->owner->flags & 0x2000) {
+	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		return;
 	}
 	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-		this->owner->flags |= 0x2000;
+		this->owner->flags |= eOBJECTFLAG_BEATEN;
 		this->state = STATE_FADE_OUT;
 		this->motion = MOTION_SPRAYED;
 		this->counter = 0;
@@ -1175,7 +1175,7 @@ void CArmKaijin::Draw(unsigned phase) {
 		}
 		g_missionGeometry->UpdatePointSprite(this->pointId);
 		CModel * model;
-		if (this->owner->flags & 0x8000000) {
+		if (this->owner->flags & FLAG_ARM_OUT) {
 			model = this->models[1];
 		} else {
 			model = this->models[0];
@@ -1199,7 +1199,7 @@ void CArmKaijin::Draw(unsigned phase) {
 				model->flags &= ~eMODELFLAG_OUTLINED;
 				this->models[this->layerIndex]->flags &= ~eMODELFLAG_OUTLINED;
 			}
-			if (this->owner->flags & 0x8000) {
+			if (this->owner->flags & FLAG_LIES) {
 				g_missionGeometry->DrawTagMarker(this->tag);
 			}
 			((CLayeredModel *)model)->layerAlpha[0] = this->tagFraction;
@@ -1219,7 +1219,7 @@ void CArmKaijin::Draw(unsigned phase) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 		}
-		if (this->owner->flags & 0x8000000) {
+		if (this->owner->flags & FLAG_ARM_OUT) {
 			PopMatrix();
 			this->DrawArm();
 			PushMatrix();
@@ -1241,7 +1241,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 	switch (phase) {
 	case eDRAWPHASE_SORTED2: {
 		CModel * model;
-		if (this->owner->flags & 0x8000000) {
+		if (this->owner->flags & FLAG_ARM_OUT) {
 			model = this->models[1];
 		} else {
 			model = this->models[0];
@@ -1282,7 +1282,7 @@ void CArmKaijin::DrawFreezeCam(unsigned phase) {
 				g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_INVSRCALPHA);
 			}
 		}
-		if (this->owner->flags & 0x8000000) {
+		if (this->owner->flags & FLAG_ARM_OUT) {
 			PopMatrix();
 			this->DrawArm();
 			PushMatrix();
@@ -1314,7 +1314,7 @@ void CArmKaijin::FollowArm() {
 		this->waypointIndex = place;
 		this->waypointIndex = (UINT)this->waypointIndex < this->waypointCount ? this->waypointIndex : 0;
 		this->rotation.angle = 0;
-		this->owner->flags &= ~0x8000000;
+		this->owner->flags &= ~FLAG_ARM_OUT;
 		return;
 	}
 	if (this->surface == 0 && (int)(this->pointCount - next) <= 0x18) {
@@ -1371,7 +1371,7 @@ found:
 		}
 	} else {
 		g_missionGeometry->DirectionFromAngles(&this->owner->angles.x, &this->hitDirection.x);
-		this->owner->flags |= 0x1000000;
+		this->owner->flags |= FLAG_THROWN;
 		this->owner->verticalSpeed = 0.1f;
 		this->state = STATE_THROWN_UP;
 		this->motion = MOTION_THROWN_UP;
@@ -1403,8 +1403,8 @@ found:
 		this->state = STATE_FLY_LEFT;
 		this->motion = MOTION_FLY_LEFT;
 	}
-	this->owner->flags &= 0xF9FF7FFF;
-	this->owner->flags |= 0x1000000;
+	this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR | FLAG_LIES);
+	this->owner->flags |= FLAG_THROWN;
 	this->DeleteEffects();
 	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
 }
@@ -1481,7 +1481,7 @@ void CArmKaijin::ShortenArm(UINT count) {
 		}
 	} else {
 		this->pointCount = 1;
-		this->owner->flags &= ~0x8000000;
+		this->owner->flags &= ~FLAG_ARM_OUT;
 		this->DeleteEffects();
 		this->owner->StopSoundHandle(&this->handle);
 	}

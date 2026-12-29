@@ -12,7 +12,7 @@ The object after CPatcar: the order the compiler emits CPatcar in ends there.
 // Status: matching
 // CBenz::UpdateAnimations for this class, without the test of the state and with the animation of the lights.
 void CPatcar::BlendAnimations() {
-	if (this->owner->flags & 0x100) {
+	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
 		return;
 	}
 	float step = this->owner->speed * 0.16f;

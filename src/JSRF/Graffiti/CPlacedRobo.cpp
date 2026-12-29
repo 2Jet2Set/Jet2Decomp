@@ -92,7 +92,7 @@ void CPlacedRobo::Exec0Default() {
 	this->PoseAnimations();
 	this->model->Animate(this->pose, 0.0f);
 	this->QueueCollision();
-	if (!(this->flags & 0x4000000)) {
+	if (!(this->flags & FLAG_PAINTED)) {
 		this->FollowFeet();
 		this->model->LoadMeshMatrix(0);
 		TransformVertex(&this->position.x, NULL);
@@ -108,7 +108,7 @@ void CPlacedRobo::Exec0Default() {
 // Address: 0x000ECE70
 // Status: matching
 void CPlacedRobo::Exec1Default() {
-	if (!(this->flags & 0x4000000)) {
+	if (!(this->flags & FLAG_PAINTED)) {
 		this->UpdateFeet();
 		float * current = this->tagFraction;
 		float before[4];
@@ -116,12 +116,12 @@ void CPlacedRobo::Exec1Default() {
 		UINT done = this->CountPaintedTags(&this->owner->flags);
 		for (UINT i = 0; i < 4; i++, current++) {
 			if (before[i] != *current) {
-				this->flags |= 0x2000000;
+				this->flags |= FLAG_PAINTED_ON;
 				break;
 			}
 		}
 		if (done >= 4) {
-			this->flags |= 0x4000000;
+			this->flags |= FLAG_PAINTED;
 			this->state = STATE_BECOME_WRECK;
 			this->releasePoint = 1;
 			this->counter = 0;
@@ -206,7 +206,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 			this->releasePoint = 0;
 			this->pointSprite = -1;
 		}
-		if (this->owner->flags & 0x4000000) {
+		if (this->owner->flags & FLAG_PAINTED) {
 			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
@@ -217,7 +217,7 @@ void CPlacedRobo::DrawListDefault(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
-		if (!(this->owner->flags & 0x4000000)) {
+		if (!(this->owner->flags & FLAG_PAINTED)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
@@ -255,7 +255,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		this->SetModelPaint(model);
 		model->stage1VOffset = this->light;
 		model->DrawAt(model);
-		if (this->owner->flags & 0x4000000) {
+		if (this->owner->flags & FLAG_PAINTED) {
 			this->models[7]->stage1VOffset = this->light;
 			this->models[7]->DrawAt(this->model);
 			return;
@@ -263,7 +263,7 @@ void CPlacedRobo::DrawListFreezeCam(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED2:
-		if (!(this->owner->flags & 0x4000000)) {
+		if (!(this->owner->flags & FLAG_PAINTED)) {
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_SRCALPHA, D3DBLEND_ONE);
 			this->model->SetShaderConstants();
 			this->models[2]->DrawAt(this->model);
@@ -315,7 +315,7 @@ void CPlacedRobo::Start() {
 // Status: matching
 // State 1: turns to the next of the four sides, then prepares the next launch.
 void CPlacedRobo::TurnToNextSide() {
-	this->flags &= ~0x2000000;
+	this->flags &= ~FLAG_PAINTED_ON;
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		this->state = STATE_LAUNCH_BOMBS;
 		if (this->index != 3) {
@@ -384,11 +384,11 @@ void CPlacedRobo::WaitToLaunch() {
 			this->frame2 = 0.0f;
 			this->owner->RunCallback(eENEMYSOUND_OPENLAUNCHER, &this->position);
 		}
-	} else if (this->flags & 0x2000000) {
+	} else if (this->flags & FLAG_PAINTED_ON) {
 		this->state = STATE_TURN_TO_NEXT_SIDE;
 		this->animation = this->animations[8 + this->index];
 		this->frame = 0.0f;
-		this->flags &= ~0x2000000;
+		this->flags &= ~FLAG_PAINTED_ON;
 	}
 }
 
@@ -398,7 +398,7 @@ void CPlacedRobo::WaitToLaunch() {
 void CPlacedRobo::BecomeWreck() {
 	if (++this->counter > 0x3C) {
 		this->state = 6;
-		this->flags |= 0x2000;
+		this->flags |= eMEMBERFLAG_BEATEN;
 		this->RemoveFromOwner();
 		this->model = this->models[6];
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -423,7 +423,7 @@ void CPlacedRobo::PoseAnimations() {
 	if (this->animation2 != NULL) {
 		PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animation2, this->frame2);
 	}
-	if (!(this->flags & 0x4000000)) {
+	if (!(this->flags & FLAG_PAINTED)) {
 		AdvanceMotionFrame(this->animations[6], &this->idleFrame, 0.5f, FALSE);
 		AdvanceMotionFrame(this->animations[0x13], &this->glowFrame, 0.5f, FALSE);
 	}
@@ -438,7 +438,7 @@ void CPlacedRobo::QueueCollision() {
 	g_collisionManager.registerObjectCollisions(&this->entry);
 	this->PlaceRails(this->model);
 	for (UINT i = 0; i < 4; i++) {
-		if (!(this->flags & 0x4000000)) {
+		if (!(this->flags & FLAG_PAINTED)) {
 			this->model->LoadMeshMatrix(g_placedRoboFootNodes[i]);
 			TransformVertex(&this->feet[i].x, &g_placedRoboFootQueryOffsets[i].x);
 			g_collisionManager.makeAABB(&this->queries[i].bounds, (D3DVECTOR *)&this->feet[i], 1, this->feet[i].w);

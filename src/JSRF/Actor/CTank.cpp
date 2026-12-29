@@ -323,7 +323,7 @@ CTank::CTank(CMissionObject * owner) {
 	points[1] = g_tankRailStart;
 	ObjectGrindPathFile rail = { points, 2, 0 };
 	this->rail = g_collisionManager.MakeRail(&rail, -1);
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tags[0] = g_lpTagManager.AddTag(&g_tankLeftTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
 		this->tags[1] = g_lpTagManager.AddTag(&g_tankRightTag, -1, -1, TRUE, 0.3f, 1, owner->m_ActID, -1);
 		this->tags[2] = g_lpTagManager.AddTag(&g_tankBodyTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
@@ -382,12 +382,12 @@ void CTank::Draw(unsigned phase) {
 		} else if (this->visibility == eVISIBILITY_FADES) {
 			visible = model->flags & ~eMODELFLAG_OUTLINED;
 		} else {
-			this->owner->flags |= 0x400000;
+			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
 		}
 		model->flags = visible;
-		this->owner->flags &= ~0x400000;
-		if (!(this->owner->flags & 0x2000000)) {
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
+		if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 			g_missionGeometry->DrawTagMarker(this->tags[0]);
 			g_missionGeometry->DrawTagMarker(this->tags[1]);
 		}
@@ -397,7 +397,7 @@ void CTank::Draw(unsigned phase) {
 		model->paintOffset[1] = this->tagOffsets[1];
 		model->stage1VOffset = this->light;
 		model->Draw(this->pose, 0.0f);
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_DRIVER_FIGHTS) {
 			CLayeredModel * second = (CLayeredModel *)this->models[1];
 			PopMatrix();
 			PushMatrix();
@@ -405,7 +405,7 @@ void CTank::Draw(unsigned phase) {
 			RotateY(this->angles.y + 0x8000);
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
-			if (!(this->owner->flags & 0x1000)) {
+			if (!(this->owner->flags & FLAG_DRIVER_RISES)) {
 				g_missionGeometry->DrawTagMarker(this->tags[2]);
 			}
 			second->layerAlpha[0] = this->bodyTagFraction;
@@ -453,12 +453,12 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		} else if (this->visibility == eVISIBILITY_FADES) {
 			visible = model->flags & ~eMODELFLAG_OUTLINED;
 		} else {
-			this->owner->flags |= 0x400000;
+			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
 		}
 		model->flags = visible;
-		this->owner->flags &= ~0x400000;
-		if (!(this->owner->flags & 0x2000000)) {
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
+		if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 			g_missionGeometry->DrawTagMarker(this->tags[0]);
 			g_missionGeometry->DrawTagMarker(this->tags[1]);
 		}
@@ -468,7 +468,7 @@ void CTank::DrawFreezeCam(unsigned phase) {
 		model->paintOffset[1] = this->tagOffsets[1];
 		model->stage1VOffset = this->light;
 		model->Draw(0, 0);
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & FLAG_DRIVER_FIGHTS) {
 			CLayeredModel * second = (CLayeredModel *)this->models[1];
 			PopMatrix();
 			PushMatrix();
@@ -476,7 +476,7 @@ void CTank::DrawFreezeCam(unsigned phase) {
 			RotateY(this->angles.y + 0x8000);
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
-			if (!(this->owner->flags & 0x1000)) {
+			if (!(this->owner->flags & FLAG_DRIVER_RISES)) {
 				g_missionGeometry->DrawTagMarker(this->tags[2]);
 			}
 			second->layerAlpha[0] = this->bodyTagFraction;
@@ -534,7 +534,7 @@ void CTank::PlaceAtStart() {
 // Status: matching
 void CTank::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
-		this->owner->flags &= 0xFFFFFEFE;
+		this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 		this->state = this->count > 2 ? STATE_PATROL : STATE_AIM_TURRET;
 		if (this->point != -1) {
 			g_pointRegistry.SetPointEnabled(this->point, TRUE);
@@ -590,14 +590,14 @@ void CTank::RiseOut() {
 		this->clip = this->animations[8];
 		this->stage = STAGE_NONE;
 		this->frame = 0.0f;
-		this->owner->flags &= 0xFFFFEFFF;
+		this->owner->flags &= ~FLAG_DRIVER_RISES;
 	}
 }
 
 // Address: 0x000EE7E0
 // Status: matching
 void CTank::TurnDriverToPlayer() {
-	if (!(this->owner->flags & 0x2000)) {
+	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		D3DVECTOR place;
 		D3DVECTOR direction;
 		place.x = 0.0f;
@@ -627,7 +627,7 @@ void CTank::FinishFall() {
 		this->counter = 0;
 		this->state = 9;
 		this->owner->speed = 0.0f;
-		this->owner->flags |= 0x20;
+		this->owner->flags |= eOBJECTFLAG_OVER;
 		g_missionGeometry->ShowDefeatedCount();
 	}
 }
@@ -653,7 +653,7 @@ void CTank::FireCannon() {
 			this->frames[1] = -1.0f;
 		}
 	}
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		float distance = vNormalizedEx(&direction, &direction);
@@ -761,7 +761,7 @@ void CTank::SwingBarrel() {
 			this->frames[1] = -1.0f;
 		}
 	}
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		float distance = vNormalizedEx(&direction, &direction);
@@ -1069,7 +1069,7 @@ void CTank::SetGunSoundsPlaying(int enabled) {
 // Makes the machine for a mission object and hands the owner its sound
 // callback.
 void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record) {
-	owner->flags |= 0x4000;
+	owner->flags |= eOBJECTFLAG_TAGGABLE;
 	CTank * machine = new CTank(owner);
 	machine->owner = owner;
 	machine->params = &g_tankParams;
@@ -1146,7 +1146,7 @@ void CTank::UpdatePose() {
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		float distance = vNormalizedEx(&direction, &direction);
-		if (!(this->owner->flags & 0x2000000)) {
+		if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 			if (60.0f > distance) {
 				this->stage = STAGE_START_BARREL_SWING;
 			} else if (distance < this->record->attackRange) {
@@ -1183,7 +1183,7 @@ void CTank::UpdatePose() {
 	this->models[0]->Animate(this->pose, 0.0f);
 	this->PoseCollision();
 	UINT flags = this->owner->flags;
-	if (!(flags & 1) && (flags & 0x4000)) {
+	if (!(flags & eOBJECTFLAG_WAITS) && (flags & eOBJECTFLAG_TAGGABLE)) {
 		if (this->tags[0] != -1) {
 			if (this->owner->playerDistance < 200.0f) {
 				g_lpTagManager.SetTagActive(this->tags[0], TRUE);
@@ -1201,7 +1201,7 @@ void CTank::UpdatePose() {
 			}
 		}
 		flags = this->owner->flags;
-		if ((flags & 0x2000000) && !(flags & 0x1000) && this->tags[2] != -1) {
+		if ((flags & FLAG_DRIVER_FIGHTS) && !(flags & FLAG_DRIVER_RISES) && this->tags[2] != -1) {
 			PushIdentityMatrix();
 			TranslateCoord(&this->place.x);
 			RotateY(this->angles.y + 0x8000);
@@ -1216,7 +1216,7 @@ void CTank::UpdatePose() {
 			PopMatrix();
 		}
 	}
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 		float vertex[4];
 		TransformVertex(vertex, &g_tankEffectPlaces[0].x);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -1267,14 +1267,14 @@ void CTank::UpdatePose() {
 
 // Address: 0x000EFFF0
 // Status: matching
-// Slot 9. In the first part of the fight (flag 0x2000000 clear) both side tags have to be finished to start the second part (the four
+// Slot 9. In the first part of the fight both side tags have to be finished to start the second part (the four
 // effects, a sound); in the second part the driver's tag ends it.
 void CTank::UpdateContacts() {
 	this->FollowFloor();
 	UINT flags = this->owner->flags;
-	if (!(flags & 0x2000)) {
-		if (flags & 0x4000) {
-			if (!(flags & 0x2000000)) {
+	if (!(flags & eOBJECTFLAG_BEATEN)) {
+		if (flags & eOBJECTFLAG_TAGGABLE) {
+			if (!(flags & FLAG_DRIVER_FIGHTS)) {
 				UINT touched = 0;
 				if (g_missionGeometry->UpdateTag(&this->tags[0], &this->tagOffsets[0], &this->tagFractions[0])) {
 					touched = 1;
@@ -1283,7 +1283,7 @@ void CTank::UpdateContacts() {
 					touched++;
 				}
 				if (touched >= 2) {
-					this->owner->flags |= 0x2001000;
+					this->owner->flags |= FLAG_DRIVER_FIGHTS | FLAG_DRIVER_RISES;
 					this->state = STATE_WATCH_PLAYER;
 					this->stage = STAGE_REARM;
 					this->timer = 0x7FFFFFFF;
@@ -1312,7 +1312,7 @@ void CTank::UpdateContacts() {
 			} else if (g_missionGeometry->UpdateTag(&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
 				this->clip = this->animations[10];
 				this->frame = 0.0f;
-				this->owner->flags |= 0x2000;
+				this->owner->flags |= eOBJECTFLAG_BEATEN;
 				this->owner->CountDefeated(1);
 				this->state = STATE_FINISH_FALL;
 				this->stage = STAGE_REARM;
@@ -1324,7 +1324,7 @@ void CTank::UpdateContacts() {
 		AddMapObject(this->owner->kind, &this->owner->position);
 		if (this->point != -1) {
 			D3DVECTOR position;
-			if (!(this->owner->flags & 0x2000000)) {
+			if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 				position = this->owner->position;
 			} else {
 				position = this->place;
@@ -1345,7 +1345,7 @@ void CTank::WatchPlayer() {
 		this->AdjustSpeed(0);
 		this->WalkTowardPointXZ();
 	}
-	if (!(this->owner->flags & 0x2000000)) {
+	if (!(this->owner->flags & FLAG_DRIVER_FIGHTS)) {
 		this->TurnTurretToPlayer();
 		if (this->owner->playerDistance > this->record->attackRange) {
 			this->ChooseWalkDirection();
@@ -1370,10 +1370,10 @@ void CTank::AimTurret() {
 // Status: matching
 // Stage 7 (table entry 18): the attack of the second part of the fight. While
 // the player is in front and in range the timer counts down; when it runs out
-// the model shoots (flag 0x1000000, a sound and two effects) and counts the
-// repetitions of the record; out of range or with the flag 0x2000 it ends.
+// the driver shoots (a sound and two effects) and counts the repetitions of the
+// record; out of range or beaten it ends.
 void CTank::ShootAtPlayer() {
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & FLAG_DRIVER_SHOOTS) {
 		AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE);
 		this->SetGunSoundsPlaying(1);
 	} else {
@@ -1384,7 +1384,7 @@ void CTank::ShootAtPlayer() {
 			this->owner->StopSoundHandle(&this->secondGunSound);
 		}
 	}
-	if (!(this->owner->flags & 0x2000)) {
+	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		float distance = vNormalizedEx(&direction, &direction);
@@ -1398,7 +1398,7 @@ void CTank::ShootAtPlayer() {
 			if (vDot(&direction, &facing) > 0.7f) {
 				if (--this->timer <= 0) {
 					this->timer = this->record->intervalFrames;
-					this->owner->flags |= 0x1000000;
+					this->owner->flags |= FLAG_DRIVER_SHOOTS;
 					D3DVECTOR target;
 					target = g_missionPlayer->olderPositionCopy;
 					D3DVECTOR muzzle;
@@ -1441,7 +1441,7 @@ void CTank::ShootAtPlayer() {
 // Stage 8 (table entry 19): ends the attack, stops the sounds and waits for
 // the timer, then goes back to stage 0 with both frames cleared.
 void CTank::EndShooting() {
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_DRIVER_SHOOTS;
 	AdvanceMotionFrame(this->clip, &this->frame, 0.5f, TRUE);
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->StopSoundHandle(&this->gunSound);

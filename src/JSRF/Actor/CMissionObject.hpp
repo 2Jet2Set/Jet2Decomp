@@ -98,7 +98,7 @@ enum eANIMATIONPHASE {
 	eANIMATIONPHASE_OVER
 };
 
-// The flags of a mission object. The bits from 24 to 30 belong to the kinds, which name their own.
+// The flags of a mission object. The other bits belong to the kinds, which name their own.
 enum eOBJECTFLAG {
 	eOBJECTFLAG_WAITS    = 1 <<  0, // for the player
 	eOBJECTFLAG_CHASES   = 1 <<  1,

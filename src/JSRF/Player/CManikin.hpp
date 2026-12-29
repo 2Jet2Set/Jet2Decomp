@@ -23,6 +23,13 @@ void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 struct CManikin : CMissionComponent {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_LIES    = 0x8000,   // and its tag can be painted
+		FLAG_KNOCKED = 0x10000,
+		FLAG_STILL   = 0x1000000 // since it landed
+	};
+
 	// By g_manikinAnimationStates
 	enum {
 		ANIMATION_STAND,

@@ -158,7 +158,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_patcarTag, -1, -1, TRUE, 0.1f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -213,7 +213,7 @@ void CPatcar::Draw(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		CLayeredModel * model;
-		if (!(this->owner->flags & 0x1000000)) {
+		if (!(this->owner->flags & FLAG_WRECK)) {
 			model = (CLayeredModel *)this->models[0];
 		} else {
 			model = (CLayeredModel *)this->models[3];
@@ -225,14 +225,14 @@ void CPatcar::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		this->owner->flags &= ~0x400000;
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
 		BOOL shown = this->visibility == eVISIBILITY_NEAR || this->visibility == eVISIBILITY_MIDDLE;
 		if (shown) {
 			model->flags |= eMODELFLAG_OUTLINED;
 		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~eMODELFLAG_OUTLINED;
 		} else {
-			this->owner->flags |= 0x400000;
+			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
 		}
 		g_missionGeometry->DrawTagMarker(this->tag);
@@ -246,7 +246,7 @@ void CPatcar::Draw(unsigned phase) {
 		this->owner->m_fZ = this->viewSphere.z;
 		return;
 	case eDRAWPHASE_SORTED3:
-		if (this->visibility != eVISIBILITY_HIDDEN && !(this->owner->flags & 0x1000000)) {
+		if (this->visibility != eVISIBILITY_HIDDEN && !(this->owner->flags & FLAG_WRECK)) {
 			RotateY(this->owner->angles.y + 0x8000);
 			RotateX(this->owner->angles.x);
 			RotateZ(this->owner->angles.z);
@@ -343,7 +343,7 @@ void CPatcar::PlaceAtStart() {
 // both objects), so it was a COMDAT, i.e. inline.
 inline void CPatcar::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
-		this->owner->flags &= ~0x101;
+		this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 		if (this->count <= 2) {
 			this->state = 5;
 		} else {
@@ -433,7 +433,7 @@ void CPatcar::Remove() {
 // emptied while it stands still) and, unless it is a shell, the sphere and
 // the collision object.
 void CPatcar::QueueCollision() {
-	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & 0x1000000)) {
+	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		for (int i = 0; i < 4; i++) {
 			this->queries[i].results.objectResultCnt = 0;
 			this->queries[i].results.stageResultCnt = 0;
@@ -446,7 +446,7 @@ void CPatcar::QueueCollision() {
 			g_collisionManager.addQuery(&this->queries[i], this->owner->m_ActID);
 		}
 	}
-	if (!(this->owner->flags & 0x1000000)) {
+	if (!(this->owner->flags & FLAG_WRECK)) {
 		g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 		this->body.collider = this->collider;
 		g_collisionManager.addColliderSphereQuery(&this->body);
@@ -467,7 +467,7 @@ inline void RaisedCopy(D3DVECTOR * dst, D3DVECTOR * src, float dy) {
 // CBenz::SettleOnFloor without the fall to its end: sets the four corners down or lets them fall, levels them,
 // gives an effect and a sound where a corner touches a wall, pushes the car off it and turns it to the slope.
 void CPatcar::SettleCorners() {
-	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & 0x1000000)) {
+	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		return;
 	}
 	UINT n = 0;
@@ -684,7 +684,7 @@ void CPatcar::WalkToPlayer() {
 	toPlayer.y = 0.0f;
 	toPlayer.z = g_missionPlayer->playerPosition.z - this->position.z;
 	distance = FSqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
-	if (!(this->owner->flags & 0x80)) {
+	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->AdjustSpeed(1.7592592f);
 	}
 	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer.x);

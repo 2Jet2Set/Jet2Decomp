@@ -173,7 +173,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->cylinderQuery.results = NULL;
 	memset(&this->query, 0, sizeof(this->query));
 	this->query.mask = 0xF3FF;
-	if (((CMissionObject *)this->m_lpParent)->flags & 0x4000) {
+	if (((CMissionObject *)this->m_lpParent)->flags & eOBJECTFLAG_TAGGABLE) {
 		PushMatrix();
 		TranslateCoord(&this->position.x);
 		RotateY(this->angles.y + 0x8000);
@@ -242,7 +242,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		CLayeredModel * model;
-		if (!(this->flags & 0x2000)) {
+		if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 			model = (CLayeredModel *)this->models[0];
 		} else {
 			model = (CLayeredModel *)this->models[1];
@@ -255,9 +255,9 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		TransformVertex(&this->drawSphere.x, NULL);
 		PopMatrix();
 		if (this->drawSphere.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
-			this->flags |= 0x1000000;
+			this->flags |= FLAG_BEAM_HIDDEN;
 		} else {
-			this->flags &= ~0x1000000;
+			this->flags &= ~FLAG_BEAM_HIDDEN;
 		}
 		int visible = g_missionGeometry->GetVisibility(model, &this->sphere, 300.0f, 500.0f, 700.0f);
 		if (visible == eVISIBILITY_HIDDEN) {
@@ -281,7 +281,7 @@ void CSearchLight::DrawListDefault(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
-		if (this->flags & 0x2000) {
+		if (this->flags & eMEMBERFLAG_BEATEN) {
 			return;
 		}
 		RotateY(this->angles.y + 0x8000);
@@ -310,7 +310,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		RotateX(this->angles.x);
 		RotateZ(this->angles.z);
 		CLayeredModel * model;
-		if (!(this->flags & 0x2000)) {
+		if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 			model = (CLayeredModel *)this->models[0];
 		} else {
 			model = (CLayeredModel *)this->models[1];
@@ -323,9 +323,9 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		TransformVertex(&this->drawSphere.x, NULL);
 		PopMatrix();
 		if (this->drawSphere.z > 600.0f || !g_pMGameGLInterface->SphereVisibility(&this->drawSphere)) {
-			this->flags |= 0x1000000;
+			this->flags |= FLAG_BEAM_HIDDEN;
 		} else {
-			this->flags &= ~0x1000000;
+			this->flags &= ~FLAG_BEAM_HIDDEN;
 		}
 		int visible = g_missionGeometry->GetVisibility(model, &this->sphere, 300.0f, 500.0f, 700.0f);
 		if (visible == eVISIBILITY_HIDDEN) {
@@ -346,7 +346,7 @@ void CSearchLight::DrawListFreezeCam(unsigned phase) {
 		break;
 	}
 	case eDRAWPHASE_SORTED3:
-		if (this->flags & 0x2000) {
+		if (this->flags & eMEMBERFLAG_BEATEN) {
 			return;
 		}
 		LoadMatrix(this->matrix);
@@ -388,7 +388,7 @@ void CSearchLight::EnterSweep() {
 // Address: 0x000E3E80
 // Status: matching
 void CSearchLight::EnterFinished() {
-	this->flags |= 0x2000;
+	this->flags |= eMEMBERFLAG_BEATEN;
 	this->state = STATE_STAY_FINISHED;
 	this->RemoveFromOwner();
 	this->finishBlend = 0.0f;
@@ -405,13 +405,13 @@ void CSearchLight::StayFinished() {
 // Address: 0x000E3F10
 // Status: matching
 void CSearchLight::UpdateCollision() {
-	if (this->flags & 0x100) {
+	if (this->flags & eMEMBERFLAG_HIDDEN) {
 		return;
 	}
 	PushMatrix();
 	g_collisionManager.MoveObjectCollision(this->entry.collision, this->pose, 0.0f);
 	g_collisionManager.registerObjectCollisions(&this->entry);
-	if (!(this->flags & 0x2000)) {
+	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 		this->models[0]->LoadMeshMatrix(2);
 		if (this->distance < 300.0f && this->cooldown == 0) {
 			this->cylinderQuery.collider->parts->from = this->probeFrom;
@@ -488,7 +488,7 @@ void CSearchLight::Exec0Default() {
 // Address: 0x000E4250
 // Status: matching
 void CSearchLight::UpdatePose() {
-	if (!(this->flags & 0x2000)) {
+	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
 		float turnFrame = (float)this->turn * 3.0517578e-05f + 1.0f;
 		float tiltFrame = 1.0f - (float)this->tilt * 0.00012207031f;
 		tiltFrame = fmax(tiltFrame, 0.0f);

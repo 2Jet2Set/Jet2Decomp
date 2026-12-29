@@ -13,8 +13,8 @@ A separate object: functions of CTank call forward into it, and a function never
 // the animation of the second tag.
 void CTank::PoseTank() {
 	UINT flags = this->owner->flags;
-	if (!(flags & 0x100)) {
-		if (flags == 0x2000000) {
+	if (!(flags & eOBJECTFLAG_HIDDEN)) {
+		if (flags == FLAG_DRIVER_FIGHTS) {
 			PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[5], this->walkFrame);
 			AdvanceMotionFrame(this->animations[5], &this->walkFrame, 0.5f, TRUE);
 		} else if (this->frames[1] < 0.0f) {

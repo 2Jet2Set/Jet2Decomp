@@ -50,6 +50,11 @@ struct CLightBeams : CMissionComponent {
 };
 
 struct CSearchLight : CActBase, CMissionMember {
+	// Bits of flags, beside eMEMBERFLAG
+	enum {
+		FLAG_BEAM_HIDDEN = 0x1000000 // out of view or too far away
+	};
+
 	// By g_searchLightStates
 	enum {
 		STATE_SWEEP,

@@ -75,14 +75,14 @@ static int g_effectOrder[5] = { 2, 0, 3, 1, -1 };
 
 // Address: 0x000F2090
 // Status: matching
-// State 0: pauses for 60 frames (state 1), then goes to the state 8 when the owner
-// has the flag 0x4000000, else to the state 2; the owner loses its flag 0x80000000.
+// State 0: pauses for 60 frames (state 1), then goes to the state 8 when half of the
+// tags are painted, else to the state 2.
 void CTrainMachine::ChooseAttack() {
 	CMissionObject * owner = this->owner;
 	this->state = STATE_WAIT;
-	this->next = (owner->flags & 0x4000000) ? 8 : 2;
+	this->next = (owner->flags & eTRAINFLAG_HALFPAINTED) ? 8 : 2;
 	this->counter = 0x3C;
-	owner->flags &= 0x7FFFFFFF;
+	owner->flags &= ~eTRAINFLAG_FAR;
 }
 
 // Address: 0x000F20D0
@@ -101,7 +101,7 @@ void CTrainMachine::WaitForPair() {
 	if (this->effectStates[this->firstEffect] == 2) {
 		this->state = STATE_SLOW_FOR_PAIR;
 		this->counter = 0x78;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
 
@@ -111,7 +111,7 @@ void CTrainMachine::SlowForPair() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = STATE_PLACE_PAIR_RIBBONS;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~eTRAINFLAG_SLOW;
 	}
 }
 
@@ -131,7 +131,7 @@ void CTrainMachine::EndPairs() {
 		idle = FALSE;
 	}
 	if (this->effectStates[3] == 0 && idle) {
-		if ((this->owner->flags & 0x80002000) == 0) {
+		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = 0x14;
 			this->counter = 0x78;
@@ -147,7 +147,7 @@ void CTrainMachine::WaitForSingle() {
 	if (this->effectStates[this->effectIndex] == 2) {
 		this->state = STATE_SLOW_FOR_SINGLE;
 		this->counter = 0x3C;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
 
@@ -157,7 +157,7 @@ void CTrainMachine::SlowForSingle() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = STATE_PLACE_SINGLE_RIBBON;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~eTRAINFLAG_SLOW;
 	}
 }
 
@@ -176,7 +176,7 @@ void CTrainMachine::EndSingles() {
 		idle = FALSE;
 	}
 	if (this->effectStates[3] == 0 && idle) {
-		if ((this->owner->flags & 0x80002000) == 0) {
+		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = 0xE;
 			this->counter = 0x78;
@@ -192,7 +192,7 @@ void CTrainMachine::WaitForTriple() {
 	if (this->effectStates[this->effectIndex] == 2) {
 		this->state = STATE_SLOW_FOR_TRIPLE;
 		this->counter = 0x78;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
 
@@ -202,7 +202,7 @@ void CTrainMachine::SlowForTriple() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = STATE_PLACE_TRIPLE_RIBBONS;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~eTRAINFLAG_SLOW;
 	}
 }
 
@@ -221,7 +221,7 @@ void CTrainMachine::EndTriples() {
 		idle = FALSE;
 	}
 	if (this->effectStates[3] == 0 && idle) {
-		if ((this->owner->flags & 0x80002000) == 0) {
+		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = 0x1A;
 			this->counter = 0x78;
@@ -237,7 +237,7 @@ void CTrainMachine::WaitForGun() {
 	if (this->gunStates[this->step] == 2) {
 		this->state = STATE_SLOW_FOR_GUN;
 		this->counter = 0x3C;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
 
@@ -247,7 +247,7 @@ void CTrainMachine::SlowForGun() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = STATE_SHOOT_GUN;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~eTRAINFLAG_SLOW;
 	}
 }
 
@@ -257,7 +257,7 @@ void CTrainMachine::SlowForGun() {
 // at the state 2, else goes back to the state 0.
 void CTrainMachine::EndGuns() {
 	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
-		if ((this->owner->flags & 0x80002000) == 0) {
+		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = 2;
 			this->counter = 0xF0;
@@ -273,7 +273,7 @@ void CTrainMachine::WaitForBothGuns() {
 	if (this->gunStates[0] == 2) {
 		this->state = STATE_SLOW_FOR_BOTH_GUNS;
 		this->counter = 0x3C;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 	}
 }
 
@@ -283,7 +283,7 @@ void CTrainMachine::SlowForBothGuns() {
 	this->counter--;
 	if (this->counter <= 0) {
 		this->state = STATE_SHOOT_BOTH_GUNS;
-		this->owner->flags &= ~0x2000000;
+		this->owner->flags &= ~eTRAINFLAG_SLOW;
 	}
 }
 
@@ -292,7 +292,7 @@ void CTrainMachine::SlowForBothGuns() {
 // State 31: as state 25, starting again at the state 8.
 void CTrainMachine::EndBothGuns() {
 	if (this->gunStates[0] == 0 && this->gunStates[1] == 0) {
-		if ((this->owner->flags & 0x80002000) == 0) {
+		if ((this->owner->flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0) {
 			this->state = STATE_WAIT;
 			this->next = 8;
 			this->counter = 0xF0;
@@ -407,12 +407,12 @@ CTrainMachine::CTrainMachine(CMissionObject * owner) {
 
 // Address: 0x000F2C10
 // Status: matching
-// Runs the state. When the owner is done (flag 0x2000) it drops its effects and
+// Runs the state. When the train is beaten it drops its effects and
 // sounds instead; else it advances the animations of the four effects and of the
 // two others, follows them with the sounds and, after the state, brings the
 // state to a resting one when the owner is far away (more than 300) and not done.
 void CTrainMachine::Exec0() {
-	if (this->owner->flags & 0x2000) {
+	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			for (int i = 0; i < 4; i++) {
@@ -486,8 +486,8 @@ void CTrainMachine::Exec0() {
 	}
 	(this->*g_trainStates[this->state])();
 	UINT flags = this->owner->flags;
-	if ((flags & 0x80002000) == 0 && this->owner->playerDistance > 300.0f) {
-		this->owner->flags = flags | 0x80000000;
+	if ((flags & (eTRAINFLAG_FAR | eOBJECTFLAG_BEATEN)) == 0 && this->owner->playerDistance > 300.0f) {
+		this->owner->flags = flags | eTRAINFLAG_FAR;
 		switch (this->state) {
 		case STATE_CHOOSE_ATTACK:
 		case STATE_WAIT:
@@ -502,7 +502,7 @@ void CTrainMachine::Exec0() {
 			this->SetEffectState(1, 1);
 			this->SetEffectState(2, 1);
 			this->SetEffectState(3, 1);
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~eTRAINFLAG_SLOW;
 		case STATE_END_PAIRS:
 			this->state = STATE_END_PAIRS;
 			return;
@@ -515,7 +515,7 @@ void CTrainMachine::Exec0() {
 			this->SetEffectState(1, 1);
 			this->SetEffectState(2, 1);
 			this->SetEffectState(3, 1);
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~eTRAINFLAG_SLOW;
 		case STATE_END_SINGLES:
 			this->state = STATE_END_SINGLES;
 			return;
@@ -528,7 +528,7 @@ void CTrainMachine::Exec0() {
 			this->SetEffectState(1, 1);
 			this->SetEffectState(2, 1);
 			this->SetEffectState(3, 1);
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~eTRAINFLAG_SLOW;
 		case STATE_END_TRIPLES:
 			this->state = STATE_END_TRIPLES;
 			return;
@@ -539,7 +539,7 @@ void CTrainMachine::Exec0() {
 		case STATE_CLOSE_GUN:
 			this->SetGunState(0, 1);
 			this->SetGunState(1, 1);
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~eTRAINFLAG_SLOW;
 		case STATE_END_GUNS:
 			this->state = STATE_END_GUNS;
 			return;
@@ -550,7 +550,7 @@ void CTrainMachine::Exec0() {
 		case STATE_CLOSE_BOTH_GUNS:
 			this->SetGunState(0, 1);
 			this->SetGunState(1, 1);
-			this->owner->flags &= ~0x2000000;
+			this->owner->flags &= ~eTRAINFLAG_SLOW;
 		case STATE_END_BOTH_GUNS:
 			this->state = STATE_END_BOTH_GUNS;
 		}
@@ -774,7 +774,7 @@ void CTrainMachine::ShootBothGuns() {
 	this->step++;
 	if (this->step < 3) {
 		this->state = STATE_SLOW_FOR_BOTH_GUNS;
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= eTRAINFLAG_SLOW;
 		this->counter = 0x78;
 	} else {
 		this->state = STATE_CLOSE_BOTH_GUNS;

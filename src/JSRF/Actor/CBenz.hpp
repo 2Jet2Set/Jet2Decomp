@@ -29,6 +29,12 @@ struct CarWalkParams {
 };
 
 struct CBenz : CPointWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_OUT_OF_VIEW = 0x400000,
+		FLAG_WRECK       = 0x1000000
+	};
+
 	// By g_benzStates
 	enum {
 		STATE_PLACE_AT_START,

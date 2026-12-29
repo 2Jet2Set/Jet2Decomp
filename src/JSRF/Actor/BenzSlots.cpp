@@ -24,7 +24,7 @@ void CBenz::UpdatePose() {
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->QueueFootQueries();
-	if (this->tag != -1 && !(this->owner->flags & 1)) {
+	if (this->tag != -1 && !(this->owner->flags & eOBJECTFLAG_WAITS)) {
 		if (this->owner->playerDistance < 100.0f) {
 			g_lpTagManager.SetTagActive(this->tag, TRUE);
 			g_missionGeometry->RefreshTagPosition(this->tag);
@@ -39,9 +39,9 @@ void CBenz::UpdatePose() {
 // Status: matching
 void CBenz::UpdateContacts() {
 	this->SettleOnFloor();
-	if (!(this->owner->flags & 0x2000)) {
+	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->owner->flags |= 0x2000;
+			this->owner->flags |= eOBJECTFLAG_BEATEN;
 			this->state = STATE_STOP_TAGGED;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;

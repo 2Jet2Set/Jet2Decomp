@@ -74,7 +74,7 @@ CBenz::CBenz(CMissionObject * owner) {
 	this->body.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->collision = g_collisionManager.MakeObject(file->collisions[0], owner->m_ActID);
 	this->entry.collision = this->collision;
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_benzTag, -1, -1, TRUE, 0.2f, 1, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -130,7 +130,7 @@ void CBenz::Draw(unsigned phase) {
 		RotateX(this->owner->angles.x);
 		RotateZ(this->owner->angles.z);
 		CLayeredModel * model;
-		if (!(this->owner->flags & 0x1000000)) {
+		if (!(this->owner->flags & FLAG_WRECK)) {
 			model = (CLayeredModel *)this->models[0];
 		} else {
 			model = (CLayeredModel *)this->models[2];
@@ -142,9 +142,9 @@ void CBenz::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		this->owner->flags &= ~0x400000;
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
 		if (this->visibility == eVISIBILITY_HIDDEN) {
-			this->owner->flags |= 0x400000;
+			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
 		}
 		g_missionGeometry->DrawTagMarker(this->tag);
@@ -233,7 +233,7 @@ void CBenz::PlaceAtStart() {
 // it goes to state 5.
 void CBenz::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
-		this->owner->flags &= ~0x101;
+		this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 		if (this->count <= 2) {
 			this->state = 5;
 		} else {
@@ -287,8 +287,8 @@ void CBenz::BecomeWreck() {
 	this->counter++;
 	if (this->counter > 10) {
 		this->state = STATE_BLOW_UP;
-		this->owner->flags |= 0x1000000;
-		this->owner->flags |= 0x20;
+		this->owner->flags |= FLAG_WRECK;
+		this->owner->flags |= eOBJECTFLAG_OVER;
 		this->owner->RunCallback(eENEMYSOUND_CARWRECK, &this->owner->position);
 	}
 }
@@ -345,7 +345,7 @@ void CBenz::QueueFootQueries() {
 			g_collisionManager.addQuery(&this->queries[i], this->owner->m_ActID);
 		}
 	}
-	if (!(this->owner->flags & 0x1000000)) {
+	if (!(this->owner->flags & FLAG_WRECK)) {
 		g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 		this->body.collider = this->collider;
 		g_collisionManager.addColliderSphereQuery(&this->body);
@@ -361,7 +361,7 @@ void CBenz::QueueFootQueries() {
 // an effect and a sound and pushes the car away. The car turns to the slope of its corners. When all four have
 // fallen 50 units it counts as defeated and is deleted.
 void CBenz::SettleOnFloor() {
-	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & 0x1000000)) {
+	if (this->owner->speed == 0.0f && this->owner->verticalSpeed == 0.0f && !(this->owner->flags & FLAG_WRECK)) {
 		return;
 	}
 	UINT n = 0;
@@ -467,7 +467,7 @@ void CBenz::SettleOnFloor() {
 			feet[0].y = tilt + middle;
 			feet[1].y = middle - tilt;
 		}
-		this->owner->flags &= ~0x80;
+		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	} else if (grounded[0] && grounded[1]) {
 		float tilt = feet[0].y - feet[1].y;
 		if (grounded[2]) {
@@ -480,7 +480,7 @@ void CBenz::SettleOnFloor() {
 			feet[2].y = tilt + middle;
 			feet[3].y = middle - tilt;
 		}
-		this->owner->flags &= ~0x80;
+		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	} else if (!grounded[2] && !grounded[3]) {
 		if (!grounded[0] && !grounded[1]) {
 			// half before middle here and below: it decides the order of the loads
@@ -490,9 +490,9 @@ void CBenz::SettleOnFloor() {
 			feet[0].y = half + middle;
 			feet[1].y = middle - half;
 			CMissionObject * owner = this->owner;
-			if (owner->flags & 0x80) {
+			if (owner->flags & eOBJECTFLAG_INAIR) {
 				if (this->fallStartY - feet[0].y > 50.0f) {
-					owner->flags |= 0x2000;
+					owner->flags |= eOBJECTFLAG_BEATEN;
 					this->owner->CountDefeated(1);
 					g_missionGeometry->ShowDefeatedCount();
 					owner = this->owner;
@@ -502,7 +502,7 @@ void CBenz::SettleOnFloor() {
 					}
 				}
 			} else {
-				owner->flags |= 0x80;
+				owner->flags |= eOBJECTFLAG_INAIR;
 				this->fallStartY = feet[0].y;
 			}
 		} else {
@@ -511,7 +511,7 @@ void CBenz::SettleOnFloor() {
 			half *= 0.5f;
 			feet[2].y = half + middle;
 			feet[3].y = middle - half;
-			this->owner->flags &= ~0x80;
+			this->owner->flags &= ~eOBJECTFLAG_INAIR;
 		}
 	} else {
 		float tilt = feet[2].y - feet[3].y;
@@ -525,7 +525,7 @@ void CBenz::SettleOnFloor() {
 			feet[0].y = tilt + middle;
 			feet[1].y = middle - tilt;
 		}
-		this->owner->flags &= ~0x80;
+		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	}
 	D3DVECTOR back;
 	D3DVECTOR front;
@@ -600,7 +600,7 @@ void CBenz::WalkToPlayer() {
 	toPlayer.y = 0.0f;
 	toPlayer.z = g_missionPlayer->playerPosition.z - this->position.z;
 	distance = FSqrt(toPlayer.x * toPlayer.x + toPlayer.z * toPlayer.z);
-	if (!(this->owner->flags & 0x80)) {
+	if (!(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->AdjustSpeed(1.7592592f);
 	}
 	this->TurnTowardPoint(&this->owner->angles.x, distance, &toPlayer.x);

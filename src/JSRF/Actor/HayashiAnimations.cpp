@@ -82,7 +82,7 @@ void CPlayerPoint::FadeOut() {
 // animation (blended with a second one and an overlay) into pose2, and pose2
 // blended into pose1.
 void CHayashi::UpdateAnimation() {
-	if (!(this->owner->flags & 0x100)) {
+	if (!(this->owner->flags & eOBJECTFLAG_HIDDEN)) {
 		int animation = this->animationState;
 		if (animation != this->lastAnimation) {
 			this->animPhase = eANIMATIONPHASE_START;

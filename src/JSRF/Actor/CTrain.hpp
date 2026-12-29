@@ -12,6 +12,14 @@ abstract CMissionComponent. Its factory also makes the state machine CTrainMachi
 
 #include "CTank.hpp" // CMissionComponent, g_missionPlayer, g_missionGeometry, ColliderSphereQuery, ObjectCollisionEntry
 
+// Bits of the flags of the train's mission object, beside eOBJECTFLAG
+enum eTRAINFLAG {
+	eTRAINFLAG_FLEES       = 0x1000000, // from the player who paints it
+	eTRAINFLAG_SLOW        = 0x2000000, // to shoot
+	eTRAINFLAG_HALFPAINTED = 0x4000000,
+	eTRAINFLAG_FAR         = 0x80000000 // from the player
+};
+
 struct CTrain : CMissionComponent {
 	int                      releasePoint;      // 0x30, set when the point has to be released
 	float                    lastTagFractions[4]; // 0x34, the fractions of the last frame

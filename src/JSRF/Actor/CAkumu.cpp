@@ -71,11 +71,11 @@ int __cdecl PlayAkumuSound(int kind, D3DVECTOR * position) {
 // Status: matching
 // Slot 1: checks the tag, plays the voice at a tenth, four tenths and seven tenths of it, and moves the point and the effect of the head.
 void CAkumu::LateUpdate() {
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_PAINTED) {
 		return;
 	}
 	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-		this->owner->flags |= 0x8000000;
+		this->owner->flags |= FLAG_PAINTED;
 		this->state = STATE_TAGGED;
 		this->counter = 0;
 		this->owner->CountDefeated(1);
@@ -308,7 +308,7 @@ void CAkumu::LieForward() {
 	if (++this->counter > 0x78) {
 		this->state = STATE_GET_UP_FORWARD;
 		this->animationState = ANIMATION_GET_UP_FORWARD;
-		this->owner->flags &= ~0x4000000;
+		this->owner->flags &= ~FLAG_THROWN;
 		this->counter = 0;
 	}
 }
@@ -320,7 +320,7 @@ void CAkumu::LieBackward() {
 	if (++this->counter > 0x78) {
 		this->state = STATE_GET_UP_BACKWARD;
 		this->animationState = ANIMATION_GET_UP_BACKWARD;
-		this->owner->flags &= ~0x4000000;
+		this->owner->flags &= ~FLAG_THROWN;
 		this->counter = 0;
 	}
 }
@@ -361,9 +361,9 @@ void CAkumu::Tagged() {
 // Status: matching
 // State 28: after 60 frames marks the owner beaten and gone.
 void CAkumu::Vanish() {
-	if (!(this->owner->flags & 0x2000)) {
+	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		if (++this->counter > 0x3C) {
-			this->owner->flags |= 0x2020;
+			this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 		}
 	}
 }
@@ -379,7 +379,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		if (player != NULL && player->boostTimer > 0) {
 			this->hits++;
-			this->owner->flags |= 0x4000000;
+			this->owner->flags |= FLAG_THROWN;
 			vNegate(&this->pushDirection, &this->body.results->normal);
 			g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->pushDirection);
 			D3DVECTOR * normal = &this->body.results->normal;
@@ -462,7 +462,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 // whether the player has a boost.
 void CAkumu::UpdateColliders() {
 	UINT flags = this->owner->flags;
-	if ((flags & 0x1000000) && !(flags & 0x4000000)) {
+	if ((flags & FLAG_NOTICED) && !(flags & FLAG_THROWN)) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 		// The boost test in a local puts the no-boost block first, as in the original.
 		int hasBoost = player != NULL && player->boostTimer > 0;
@@ -550,10 +550,10 @@ void CAkumu::StepWithFall() {
 	target.z += this->pushDirection.z * this->owner->speed;
 	if (target.y > this->owner->home.y) {
 		this->owner->verticalSpeed -= 0.027777778f;
-		this->owner->flags |= 0x80;
+		this->owner->flags |= eOBJECTFLAG_INAIR;
 	} else {
 		target.y = this->owner->home.y;
-		this->owner->flags &= ~0x80;
+		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	}
 	vDiff(&direction, &target, &this->owner->home);
 	direction.y = 0.0f;
@@ -754,12 +754,12 @@ CAkumu::~CAkumu() {
 // Slot 0, once per frame: plays the voice when the player comes up to its height, runs the state, steps the cloth, sets the colliders and the tag.
 void CAkumu::Update() {
 	if (this->owner->position.y - 15.0f < g_missionPlayer->playerPosition.y) {
-		if (!(this->owner->flags & 0x1000000)) {
+		if (!(this->owner->flags & FLAG_NOTICED)) {
 			this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
-			this->owner->flags |= 0x1000000;
+			this->owner->flags |= FLAG_NOTICED;
 		}
 	} else {
-		this->owner->flags &= ~0x1000000;
+		this->owner->flags &= ~FLAG_NOTICED;
 	}
 	this->ownerPosition = this->owner->position;
 	this->angle = this->owner->angles.y;
@@ -787,7 +787,7 @@ void CAkumu::Update() {
 	model->LoadMeshMatrix(9);
 	this->cloth2->StepNodes();
 	PopMatrix();
-	if (!(this->owner->flags & 0x8000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		this->UpdateColliders();
 		if (this->tag != -1) {
 			if (this->hits >= 2) {
@@ -808,7 +808,7 @@ void CAkumu::Update() {
 // State 1: once the object is seen, goes to the state that the animation
 // of its kind starts with.
 void CAkumu::WaitForPlayer() {
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & FLAG_NOTICED) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
 		this->timer = g_sequenceTimers[this->sequenceIndex];
 		this->state = g_sequenceStates[this->sequenceIndex];
@@ -820,7 +820,7 @@ void CAkumu::WaitForPlayer() {
 // State 2: as state 1; until it is seen the object goes toward its place and
 // goes to state 1 when it is within 10 units of it.
 void CAkumu::ReturnHome() {
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & FLAG_NOTICED) {
 		this->animationState = g_sequenceAnimations[this->sequenceIndex];
 		this->timer = g_sequenceTimers[this->sequenceIndex];
 		this->state = g_sequenceStates[this->sequenceIndex];
@@ -856,7 +856,7 @@ void CAkumu::ChasePlayer() {
 		this->ReactToBoostTouch();
 		return;
 	}
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & FLAG_NOTICED) {
 		float distance = this->MoveTowardPoint(&g_missionPlayer->playerPosition);
 		if (distance < 30.0f) {
 			if (distance > 10.0f) {
@@ -1041,7 +1041,7 @@ void CAkumu::EndTrail() {
 	if (this->animationPhase == eANIMATIONPHASE_OVER) {
 		this->sequenceIndex++;
 		this->counter = 0;
-		if (this->owner->flags & 0x1000000) {
+		if (this->owner->flags & FLAG_NOTICED) {
 			this->state = STATE_PAUSE;
 			this->animationState = ANIMATION_STAND;
 		} else {
@@ -1096,7 +1096,7 @@ void CAkumu::Rest() {
 	if (++this->counter > 0x78) {
 		this->sequenceIndex = 0;
 		this->counter = 0;
-		if (this->owner->flags & 0x1000000) {
+		if (this->owner->flags & FLAG_NOTICED) {
 			this->state = STATE_PAUSE;
 			this->animationState = ANIMATION_STAND;
 		} else {
@@ -1114,8 +1114,8 @@ void CAkumu::Rest() {
 void CAkumu::GetUpBackward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_BACKWARD) {
-		this->owner->flags &= ~0x4000000;
-		if (this->owner->flags & 0x1000000) {
+		this->owner->flags &= ~FLAG_THROWN;
+		if (this->owner->flags & FLAG_NOTICED) {
 			this->animationState = g_sequenceAnimations[this->sequenceIndex];
 			this->timer = g_sequenceTimers[this->sequenceIndex];
 			this->state = g_sequenceStates[this->sequenceIndex];
@@ -1133,8 +1133,8 @@ void CAkumu::GetUpBackward() {
 void CAkumu::GetUpForward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_FORWARD) {
-		this->owner->flags &= ~0x4000000;
-		if (this->owner->flags & 0x1000000) {
+		this->owner->flags &= ~FLAG_THROWN;
+		if (this->owner->flags & FLAG_NOTICED) {
 			this->animationState = g_sequenceAnimations[this->sequenceIndex];
 			this->timer = g_sequenceTimers[this->sequenceIndex];
 			this->state = g_sequenceStates[this->sequenceIndex];
@@ -1151,7 +1151,7 @@ void CAkumu::GetUpForward() {
 // State 17: falls; goes to state 18 when it is on the ground and the animation has ended.
 void CAkumu::FlyBackward() {
 	this->StepWithFall();
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_BACKWARD;
 		this->animationState = ANIMATION_LAND_BACKWARD;
 		this->owner->speed = 0;
@@ -1163,7 +1163,7 @@ void CAkumu::FlyBackward() {
 // State 20: as state 17, goes to state 21.
 void CAkumu::FlyForward() {
 	this->StepWithFall();
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_FORWARD;
 		this->animationState = ANIMATION_LAND_FORWARD;
 		this->owner->speed = 0;
@@ -1175,7 +1175,7 @@ void CAkumu::FlyForward() {
 // State 23: as state 17, goes to state 24.
 void CAkumu::FlyRight() {
 	this->StepWithFall();
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_RIGHT;
 		this->animationState = ANIMATION_LAND_RIGHT;
 		this->owner->speed = 0;
@@ -1187,7 +1187,7 @@ void CAkumu::FlyRight() {
 // State 25: as state 17, goes to state 26.
 void CAkumu::FlyLeft() {
 	this->StepWithFall();
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(this->owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_LEFT;
 		this->animationState = ANIMATION_LAND_LEFT;
 		this->owner->speed = 0;

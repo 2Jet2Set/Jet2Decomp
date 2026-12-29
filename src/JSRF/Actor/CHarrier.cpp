@@ -66,7 +66,7 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	this->floor.mask = 0x43F;
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_harrierTag, -1, -1, TRUE, 1.0f, 1, owner->m_ActID, -1);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	} else {
@@ -116,7 +116,7 @@ CHarrier::~CHarrier() {
 // Address: 0x000DBBA0
 // Status: matching
 void CHarrier::Draw(unsigned phase) {
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
 	TranslateCoord(&this->owner->position.x);
@@ -140,10 +140,10 @@ void CHarrier::Draw(unsigned phase) {
 		} else if (this->visibility == eVISIBILITY_FADES) {
 			model->flags &= ~eMODELFLAG_OUTLINED;
 		} else {
-			this->owner->flags |= 0x400000;
+			this->owner->flags |= FLAG_OUT_OF_VIEW;
 			return;
 		}
-		this->owner->flags &= ~0x400000;
+		this->owner->flags &= ~FLAG_OUT_OF_VIEW;
 		g_missionGeometry->DrawTagMarker(this->tag);
 		model->layerAlpha[0] = this->tagFraction;
 		model->layerV[0] = this->tagOffset;
@@ -169,7 +169,7 @@ void CHarrier::Draw(unsigned phase) {
 // Address: 0x000DBD80
 // Status: matching
 void CHarrier::DrawFreezeCam(unsigned phase) {
-	if (this->owner->flags & 0x8000000) {
+	if (this->owner->flags & FLAG_GONE) {
 		return;
 	}
 	TranslateCoord(&this->owner->position.x);
@@ -219,7 +219,7 @@ void CHarrier::PlaceAtStart() {
 	this->state = STATE_WATCH_PLAYER;
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
-	this->owner->flags &= ~0x101;
+	this->owner->flags &= ~(eOBJECTFLAG_HIDDEN | eOBJECTFLAG_WAITS);
 }
 
 // Address: 0x000DBF40
@@ -291,8 +291,8 @@ void CHarrier::HideAfterBlast() {
 		this->state = STATE_REMOVE;
 		return;
 	}
-	if (!(this->owner->flags & 0x8000000) && this->counter > 5) {
-		this->owner->flags |= 0x8000000;
+	if (!(this->owner->flags & FLAG_GONE) && this->counter > 5) {
+		this->owner->flags |= FLAG_GONE;
 	}
 }
 
@@ -305,14 +305,14 @@ void CHarrier::Remove() {
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
 	}
-	this->owner->flags |= 0x2020;
+	this->owner->flags |= eOBJECTFLAG_BEATEN | eOBJECTFLAG_OVER;
 }
 
 // Address: 0x000DC1A0
 // Status: matching
 // State 9 (mode 1).
 void CHarrier::StartAttack() {
-	this->owner->flags |= 0x2000000;
+	this->owner->flags |= FLAG_SHOOTS;
 	this->counter = 0;
 	this->mode = MODE_LAUNCH_MISSILE;
 }
@@ -321,7 +321,7 @@ void CHarrier::StartAttack() {
 // Status: matching
 // State 11 (mode 3).
 void CHarrier::Rearm() {
-	this->owner->flags &= ~0x2000000;
+	this->owner->flags &= ~FLAG_SHOOTS;
 	this->countdown--;
 	if (this->countdown <= 0) {
 		this->mode = MODE_HOLD_FIRE;
@@ -330,17 +330,17 @@ void CHarrier::Rearm() {
 
 // Address: 0x000DC1F0
 // Status: matching
-// When the first rider is the player, sets the flag 0x1000000 and, with more than one point, turns to the
-// next point (state 4); then registers the collision.
+// When the first rider is the player and there is more than one point, turns to the next point (state 4);
+// then registers the collision.
 void CHarrier::UpdateCollision() {
 	ObjectCollisionNode * collision = this->objectCollision.collision;
 	int * actId = &collision->riders[0].actId;
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_RIDDEN;
 	UINT i = 0;
 	// a defect: actId stays on the first rider, so no other is tested
 	while (i < this->objectCollision.collision->riderCnt) {
 		if (*actId == 0x2C) {
-			this->owner->flags |= 0x1000000;
+			this->owner->flags |= FLAG_RIDDEN;
 			if (this->count > 1) {
 				this->state = STATE_TURN_TO_POINT;
 				if (this->mode != MODE_HOLD_FIRE) {

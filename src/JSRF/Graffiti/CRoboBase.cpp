@@ -171,7 +171,7 @@ void CRoboBase::RefreshTags(CModel * model) {
 
 // Address: 0x000EBBF0
 // Status: matching
-// Returns how many of the four tags are painted, and sets 0x10000 in the flags when the paint
+// Returns how many of the four tags are painted; the object counts as painted when the paint
 // reaches what the kind needs.
 UINT CRoboBase::CountPaintedTags(UINT * flags) {
 	UINT count = 0;
@@ -183,7 +183,7 @@ UINT CRoboBase::CountPaintedTags(UINT * flags) {
 		total += this->tagFraction[i];
 	}
 	if (total >= g_roboPaintNeeded[this->roboKind]) {
-		*flags |= 0x10000;
+		*flags |= eOBJECTFLAG_PAINTED;
 	}
 	return count;
 }

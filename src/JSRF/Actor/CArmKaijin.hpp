@@ -53,6 +53,16 @@ enum {
 // The component (0x1000 bytes). The state functions are the virtual and the
 // non-virtual methods that g_armKaijinStates lists by state number.
 struct CArmKaijin : CMissionComponent {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_LIES     = 0x8000,    // and its tag can be painted
+		FLAG_THROWN   = 0x1000000,
+		FLAG_ARM_NEAR = 0x2000000, // what it reaches for: it holds where it hits
+		FLAG_ARM_HIT  = 0x4000000,
+		FLAG_ARM_OUT  = 0x8000000,
+		FLAG_NOTICED  = 0x10000000 // the player
+	};
+
 	DWORD                 waypointCount;        // 0x30, the places of the mission record the walk goes through
 	WalkPoint *           waypoints;            // 0x34, the places
 	int                   waypointIndex;        // 0x38, the place the walk is heading to

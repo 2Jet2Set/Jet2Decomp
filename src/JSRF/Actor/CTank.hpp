@@ -43,6 +43,14 @@ struct CTank;
 typedef void (CTank::*TankState)();
 
 struct CTank : CPointWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_DRIVER_RISES  = 0x1000,    // its tag cannot be painted yet
+		FLAG_OUT_OF_VIEW   = 0x400000,
+		FLAG_DRIVER_SHOOTS = 0x1000000,
+		FLAG_DRIVER_FIGHTS = 0x2000000  // both tags at the sides are painted
+	};
+
 	// By g_tankStates, from its entry 11
 	enum {
 		STAGE_NONE,

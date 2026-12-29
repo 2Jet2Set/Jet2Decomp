@@ -93,7 +93,7 @@ extern PointWalkerState g_benzStates[];
 // Status: matching
 // Plays the walk and the turn, blended by how fast the object speeds up and turns.
 void CBenz::UpdateAnimations() {
-	if (this->owner->flags & 0x100) {
+	if (this->owner->flags & eOBJECTFLAG_HIDDEN) {
 		return;
 	}
 	float step = this->owner->speed * 0.16f;

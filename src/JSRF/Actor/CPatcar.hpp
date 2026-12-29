@@ -16,6 +16,12 @@ int __cdecl PlayPatcarSound(int id, D3DVECTOR * position);
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
 
 struct CPatcar : CPointWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_OUT_OF_VIEW = 0x400000,
+		FLAG_WRECK       = 0x1000000
+	};
+
 	// By g_patcarStates
 	enum {
 		STATE_PLACE_AT_START,

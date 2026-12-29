@@ -111,7 +111,7 @@ void CHarrier::UpdatePose() {
 	RotateX(this->owner->angles.x);
 	RotateZ(this->owner->angles.z);
 	this->UpdateCollision();
-	if (this->tag != -1 && !(this->owner->flags & 1)) {
+	if (this->tag != -1 && !(this->owner->flags & eOBJECTFLAG_WAITS)) {
 		g_missionGeometry->RefreshTagPosition(this->tag);
 	}
 	if (this->state != STATE_PATROL) {
@@ -186,9 +186,9 @@ void CHarrier::UpdatePose() {
 // Puts the owner on the position, and catches the tag once it is hit.
 void CHarrier::UpdateContacts() {
 	this->owner->position = this->position;
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->owner->flags |= 0x4000000;
+			this->owner->flags |= FLAG_PAINTED;
 			this->state = STATE_BLOW_UP;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
@@ -205,7 +205,7 @@ void CHarrier::UpdateContacts() {
 // Status: matching
 // State 3: turns toward the player.
 void CHarrier::WatchPlayer() {
-	if (!(this->owner->flags & 0x1000000)) {
+	if (!(this->owner->flags & FLAG_RIDDEN)) {
 		Angles angles = this->owner->angles;
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
@@ -232,7 +232,7 @@ void CHarrier::LaunchMissile() {
 		if (this->countdown > 0) {
 			return;
 		}
-		this->owner->flags |= 0x2000000;
+		this->owner->flags |= FLAG_SHOOTS;
 		this->countdown = this->record->shotInterval;
 		D3DVECTOR direction;
 		direction.x = 0.0f;

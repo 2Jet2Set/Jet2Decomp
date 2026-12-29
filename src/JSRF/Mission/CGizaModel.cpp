@@ -46,8 +46,7 @@ CGizaModel::CGizaModel() {
 // Status: matching
 // Slot 1: as CPaintModel's (the whole model is one buffer for the kinds 1
 // and 2), but the buffer is made by MakeWholeBuffer, from the model of the
-// last node with the vertex format of the pass, and the draw flag 0x10 is
-// cleared.
+// last node with the vertex format of the pass, and it is never outlined.
 void CGizaModel::Create(CMGameGL * gl, CDrawFactory * source, ModelNode * nodes) {
 	UINT nodeCount = 0;
 	UINT modelCount = 0;

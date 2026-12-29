@@ -38,6 +38,15 @@ struct CHarrier;
 typedef void (CHarrier::*HarrierState)();
 
 struct CHarrier : CPointWalker {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_OUT_OF_VIEW = 0x400000,
+		FLAG_RIDDEN      = 0x1000000, // by the player
+		FLAG_SHOOTS      = 0x2000000,
+		FLAG_PAINTED     = 0x4000000,
+		FLAG_GONE        = 0x8000000  // after the blast
+	};
+
 	// By g_harrierStates, from its entry 8
 	enum {
 		MODE_HOLD_FIRE,

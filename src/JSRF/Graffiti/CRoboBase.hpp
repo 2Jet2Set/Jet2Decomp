@@ -20,7 +20,7 @@ extern TagData     g_roboTagBottom;
 extern D3DVECTOR * g_roboRailPointLists[6];
 extern D3DVECTOR * g_roboRailNormalLists[6];
 extern int *       g_roboRailMeshLists[6];
-// The total of the paint that sets the flag 0x10000 of the owner, by kind
+// The total of the paint with which the owner counts as painted, by kind
 extern float       g_roboPaintNeeded[2];
 // The passes of the model that the paint of each of the four tags goes to
 extern int         g_roboPaintPasses[4];

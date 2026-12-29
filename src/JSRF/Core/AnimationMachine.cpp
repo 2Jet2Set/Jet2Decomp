@@ -38,7 +38,7 @@ static AkumuAnimationState g_akumuAnimationStates[21] = {
 // Runs the animation state and poses the model: the current animation, blended with blend, and overlay on
 // top. With usePose2 the pose drawn, pose1, goes a quarter of the way to the new one every frame.
 void CAkumu::PoseModel() {
-	if (!(this->owner->flags & 0x120)) {
+	if (!(this->owner->flags & (eOBJECTFLAG_HIDDEN | eOBJECTFLAG_OVER))) {
 		int state = this->animationState;
 		if (state != this->previousAnimationState) {
 			this->animationPhase = eANIMATIONPHASE_START;

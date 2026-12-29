@@ -44,6 +44,11 @@ struct CRoboBase {
 // store), and the state table has 8-byte entries (pointers to members of a
 // class with multiple inheritance) and a dynamic initializer.
 struct CRobo : CMissionComponent, CRoboBase {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_PAINTED = 0x2000000
+	};
+
 	// By g_roboPhases
 	enum {
 		PHASE_WALK,

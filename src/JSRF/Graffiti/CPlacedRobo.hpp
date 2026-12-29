@@ -23,6 +23,12 @@ struct PlacedRoboRecords {
 // CRoboBase, the helper at 0xBC, which the constructor runs after it stores
 // the vtable of CMissionMember: a base, not a member)
 struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
+	// Bits of flags, beside eMEMBERFLAG
+	enum {
+		FLAG_PAINTED_ON = 0x2000000, // one of its tags
+		FLAG_PAINTED    = 0x4000000  // all four
+	};
+
 	// By g_placedRoboStates
 	enum {
 		STATE_START,

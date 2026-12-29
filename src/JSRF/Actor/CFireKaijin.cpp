@@ -179,7 +179,7 @@ void CFireKaijin::Draw(unsigned phase) {
 			model->flags &= ~eMODELFLAG_OUTLINED;
 			this->models[this->index]->flags &= ~eMODELFLAG_OUTLINED;
 		}
-		if (this->owner->flags & 0x8000) {
+		if (this->owner->flags & FLAG_LIES) {
 			g_missionGeometry->DrawTagMarker(this->tag);
 		}
 		model->layerAlpha[0] = this->tagFraction;
@@ -294,7 +294,7 @@ void CFireKaijin::FadeOut() {
 					owner->SetDelete(owner);
 					owner->SetDeleteChild(owner->m_lpChild);
 				}
-				this->owner->flags |= 0x20;
+				this->owner->flags |= eOBJECTFLAG_OVER;
 			}
 		}
 	}
@@ -393,7 +393,7 @@ BOOL CFireKaijin::WalkToPoint() {
 void CFireKaijin::QueueQueries() {
 	CMissionObject * owner = this->owner;
 	D3DVECTOR steps[2];
-	if (!(owner->flags & 0x80) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
+	if (!(owner->flags & eOBJECTFLAG_INAIR) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
 		this->floor.results.objectResultCnt = 0;
 		this->floor.results.stageResultCnt = 0;
 		this->around.results.objectResultCnt = 0;
@@ -406,7 +406,7 @@ void CFireKaijin::QueueQueries() {
 		g_collisionManager.PointsBounds(&this->floor.bounds, steps, 2);
 		g_collisionManager.addQuery(&this->floor, -1);
 	}
-	if (this->owner->playerDistance < 80.0f && !(this->owner->flags & 0x1000000)) {
+	if (this->owner->playerDistance < 80.0f && !(this->owner->flags & FLAG_THROWN)) {
 		g_collisionManager.TransformSphereCollider(this->sphereQuery.collider, &g_fireKaijinSphere);
 		g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		return;
@@ -426,7 +426,7 @@ void CFireKaijin::QueueQueries() {
 void CFireKaijin::DropToGround() {
 	D3DVECTOR from;
 	CMissionObject * owner = this->owner;
-	if (!(owner->flags & 0x80) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
+	if (!(owner->flags & eOBJECTFLAG_INAIR) && owner->speed == 0.0f && owner->verticalSpeed == 0.0f) {
 		return;
 	}
 	BOOL onGround = FALSE;
@@ -450,10 +450,10 @@ void CFireKaijin::DropToGround() {
 	}
 	if (onGround) {
 		vDiff(&this->owner->movement,&this->position, &this->owner->position);
-		if (!(this->owner->flags & 0x1000000)) {
+		if (!(this->owner->flags & FLAG_THROWN)) {
 			this->owner->verticalSpeed = this->owner->movement.y;
 		}
-		this->owner->flags &= ~0x80;
+		this->owner->flags &= ~eOBJECTFLAG_INAIR;
 	} else {
 		if (this->owner->verticalSpeed > 0.0f) {
 			this->owner->verticalSpeed = 0.0f;
@@ -462,7 +462,7 @@ void CFireKaijin::DropToGround() {
 		if (this->owner->verticalSpeed < -1.3888888f) {
 			this->owner->verticalSpeed = -1.3888888f;
 		}
-		this->owner->flags |= 0x80;
+		this->owner->flags |= eOBJECTFLAG_INAIR;
 	}
 	this->owner->position = this->position;
 }
@@ -515,7 +515,7 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_ENEMY;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->sphereQuery.results = NULL;
-	if (owner->flags & 0x4000) {
+	if (owner->flags & eOBJECTFLAG_TAGGABLE) {
 		this->tag = g_lpTagManager.AddTag(&g_fireKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->point = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
@@ -570,8 +570,8 @@ void CFireKaijin::Update() {
 	this->QueueQueries();
 	if (this->tag != -1) {
 		UINT flags = this->owner->flags;
-		if (!(flags & 1)) {
-			if ((flags & 0x8000) && this->owner->playerDistance < 100.0f) {
+		if (!(flags & eOBJECTFLAG_WAITS)) {
+			if ((flags & FLAG_LIES) && this->owner->playerDistance < 100.0f) {
 				g_lpTagManager.SetTagActive(this->tag, TRUE);
 				g_missionGeometry->RefreshTagPosition(this->tag);
 			} else {
@@ -595,10 +595,10 @@ void CFireKaijin::Update() {
 // Status: matching
 void CFireKaijin::LateUpdate() {
 	this->DropToGround();
-	if (!(this->owner->flags & 0x2000)) {
+	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->owner->flags |= 0x2000;
-			this->owner->flags &= ~0x1008000;
+			this->owner->flags |= eOBJECTFLAG_BEATEN;
+			this->owner->flags &= ~(FLAG_THROWN | FLAG_LIES);
 			this->state = STATE_FADE_OUT;
 		this->animationState = ANIMATION_TAGGED;
 			this->owner->CountDefeated(1);
@@ -675,10 +675,10 @@ void CFireKaijin::PlaceAtStart() {
 void CFireKaijin::FlyRight() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_RIGHT;
 		this->animationState = ANIMATION_LAND_RIGHT;
-		owner->flags |= 0x8000;
+		owner->flags |= FLAG_LIES;
 		this->owner->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->owner->position, &this->direction);
@@ -693,10 +693,10 @@ void CFireKaijin::FlyRight() {
 void CFireKaijin::FlyLeft() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & 0x80)) {
+	if (this->animationPhase == eANIMATIONPHASE_OVER && !(owner->flags & eOBJECTFLAG_INAIR)) {
 		this->state = STATE_LAND_LEFT;
 		this->animationState = ANIMATION_LAND_LEFT;
-		owner->flags |= 0x8000;
+		owner->flags |= FLAG_LIES;
 		this->owner->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->owner->position, &this->direction);
@@ -810,13 +810,13 @@ void CFireKaijin::LowerFlame() {
 // Status: matching
 // State 5.
 void CFireKaijin::GetUpLeft() {
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_THROWN;
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_LEFT) {
 		this->state = STATE_WALK_TO_STOP;
 		this->animationState = ANIMATION_STAND;
-		owner->flags &= ~0x8000;
+		owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
 }
@@ -825,13 +825,13 @@ void CFireKaijin::GetUpLeft() {
 // Status: matching
 // State 6.
 void CFireKaijin::GetUpRight() {
-	this->owner->flags &= ~0x1000000;
+	this->owner->flags &= ~FLAG_THROWN;
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationState != ANIMATION_GET_UP_RIGHT) {
 		this->state = STATE_WALK_TO_STOP;
 		this->animationState = ANIMATION_STAND;
-		owner->flags &= ~0x8000;
+		owner->flags &= ~FLAG_LIES;
 	}
 	this->ReactToBodyHit();
 }
@@ -863,7 +863,7 @@ found:
 		vProd(&this->direction, &contact->normal, -contact->depth);
 		this->position.x = this->direction.x + this->position.x;
 		this->position.z = this->direction.z + this->position.z;
-		this->owner->flags |= 0x80;
+		this->owner->flags |= eOBJECTFLAG_INAIR;
 		return;
 	}
 	this->owner->speed = 0.0f;
@@ -879,8 +879,8 @@ found:
 	}
 	this->state = state;
 	this->animationState = state;
-	this->owner->flags &= ~0x8000;
-	this->owner->flags |= 0x1000000;
+	this->owner->flags &= ~FLAG_LIES;
+	this->owner->flags |= FLAG_THROWN;
 	CFlameJet * action = (CFlameJet *)g_lpActMan->GetAction((eACTID)this->flameAction);
 	if (action != NULL) {
 		action->Stop();

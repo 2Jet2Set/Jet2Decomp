@@ -33,7 +33,7 @@ void CHeli::UpdatePose() {
 	}
 	this->PlayAnimation();
 	PushIdentityMatrix();
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & FLAG_FLIES) {
 		AnimPose place;
 		SampleBonePose(this->blend, 0.0f, 0, &place);
 		this->owner->position.x = place.translation.x;
@@ -46,7 +46,7 @@ void CHeli::UpdatePose() {
 	g_collisionManager.TransformSphereCollider(this->collider, this->shape);
 	this->sphereQuery.collider = this->collider;
 	g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
-	if (this->tag != -1 && !(this->owner->flags & 1)) {
+	if (this->tag != -1 && !(this->owner->flags & eOBJECTFLAG_WAITS)) {
 		if (this->owner->playerDistance < 200.0f) {
 			g_lpTagManager.SetTagActive(this->tag, TRUE);
 			g_missionGeometry->RefreshTagPosition(this->tag);
@@ -80,9 +80,9 @@ void CHeli::UpdatePose() {
 // Status: matching
 // Catches the tag once it is hit, and moves the point of the object.
 void CHeli::UpdateContacts() {
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
-			this->owner->flags |= 0x4000000;
+			this->owner->flags |= FLAG_PAINTED;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
 		} else {
@@ -101,7 +101,7 @@ void CHeli::Patrol() {
 	if (this->TurnToStartHeading()) {
 		this->pointAnimation = this->animations[5 + this->nearest + this->pointIndex * 2];
 		this->animationFrame = 0.0f;
-		this->owner->flags |= 0x1000000;
+		this->owner->flags |= FLAG_FLIES;
 		this->state = STATE_FLY_TO_POINT;
 	}
 }
@@ -110,7 +110,7 @@ void CHeli::Patrol() {
 // Status: matching
 // State 4: turns toward the player; state 2 once the player is out of range and nearer to the other end of the animation of the point.
 void CHeli::HoverAtPoint() {
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		int angles[3];
 		angles[0] = 0;
 		angles[1] = this->owner->angles.y;
@@ -135,7 +135,7 @@ void CHeli::HoverAtPoint() {
 // Status: matching
 // State 5: turns toward the player.
 void CHeli::HoverInPlace() {
-	if (!(this->owner->flags & 0x4000000)) {
+	if (!(this->owner->flags & FLAG_PAINTED)) {
 		int angles[3];
 		angles[0] = 0;
 		angles[1] = this->owner->angles.y;

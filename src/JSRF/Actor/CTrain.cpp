@@ -307,11 +307,11 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 // effect and stops the sounds. With all four finished the train is beaten.
 void CTrain::LateUpdate() {
 	CMissionObject * owner = this->owner;
-	if (!(owner->flags & 0x2000)) {
+	if (!(owner->flags & eOBJECTFLAG_BEATEN)) {
 		UINT count = 0;
 		float sum = 0.0f;
 		D3DVECTOR place;
-		owner->flags &= ~0x1000000;
+		owner->flags &= ~eTRAINFLAG_FLEES;
 		for (UINT i = 0; i < 4; i++) {
 			UINT * tag = &this->tags[i];
 			if (*tag != -1) {
@@ -331,17 +331,17 @@ void CTrain::LateUpdate() {
 			}
 			float * last = &this->lastTagFractions[i];
 			if (*last != this->tagFractions[i]) {
-				this->owner->flags |= 0x1000000;
+				this->owner->flags |= eTRAINFLAG_FLEES;
 			}
 			sum += this->tagFractions[i];
 			*last = this->tagFractions[i];
 		}
 		if (sum >= 2.0f) {
-			this->owner->flags |= 0x4000000;
+			this->owner->flags |= eTRAINFLAG_HALFPAINTED;
 		}
 		if (count >= 4) {
-			this->owner->flags |= 0x2000;
-			this->owner->flags |= 0x20;
+			this->owner->flags |= eOBJECTFLAG_BEATEN;
+			this->owner->flags |= eOBJECTFLAG_OVER;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
 			return;
@@ -358,7 +358,7 @@ void CTrain::LateUpdate() {
 void CTrain::Draw(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
-		if (!(this->owner->flags & 0x2000)) {
+		if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 			this->model2->paintAmount[0] = scale;
 			this->model2->paintOffset[0] = this->tagOffsets[0];
 			this->model2->paintAmount[1] = this->tagFractions[1] + this->tagFractions[1];
@@ -403,7 +403,7 @@ void CTrain::Draw(unsigned phase) {
 void CTrain::DrawFreezeCam(unsigned phase) {
 	if (phase == eDRAWPHASE_OPAQUE1) {
 		float scale = this->tagFractions[0] + this->tagFractions[0];
-		if (!(this->owner->flags & 0x2000)) {
+		if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
 			this->model2->paintAmount[0] = scale;
 			this->model2->paintOffset[0] = this->tagOffsets[0];
 			this->model2->paintAmount[1] = this->tagFractions[1] + this->tagFractions[1];
@@ -481,12 +481,12 @@ void CTrain::EaseSpeed() {
 	float limit;
 	float step;
 	BOOL distant = FALSE;
-	if (this->owner->flags & 0x1000000) {
+	if (this->owner->flags & eTRAINFLAG_FLEES) {
 		if (this->owner->playerDistance < 250.0f) {
 			limit = 3.2407408f;
 			step = 0.008333334f;
 		} else {
-			this->owner->flags &= ~0x1000000;
+			this->owner->flags &= ~eTRAINFLAG_FLEES;
 			limit = 2.2685184f;
 			step = 0.013888889f;
 		}
@@ -495,7 +495,7 @@ void CTrain::EaseSpeed() {
 		step = 0.013888889f;
 		distant = TRUE;
 	} else {
-		if (this->owner->flags & 0x2000000) {
+		if (this->owner->flags & eTRAINFLAG_SLOW) {
 			limit = 1.8518518f;
 		} else {
 			limit = 2.2685184f;
@@ -672,7 +672,7 @@ CTrain::~CTrain() {
 // of the tags and queues the probes. When the owner is beaten it
 // only runs UpdateWreck.
 void CTrain::Update() {
-	if (this->owner->flags & 0x2000) {
+	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		this->UpdateWreck();
 		return;
 	}

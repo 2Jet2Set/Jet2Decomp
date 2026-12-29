@@ -33,6 +33,12 @@ struct CFireKaijin;
 typedef void (CFireKaijin::*RouteState)();
 
 struct CFireKaijin : CMissionComponent {
+	// Bits of the owner's flags, beside eOBJECTFLAG
+	enum {
+		FLAG_LIES   = 0x8000,   // and its tag can be painted
+		FLAG_THROWN = 0x1000000
+	};
+
 	// By g_fireKaijinAnimationStates
 	enum {
 		ANIMATION_STAND,
