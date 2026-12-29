@@ -399,28 +399,6 @@ RouteWalkerState g_routeWalkerStates[16] = {
 	&CRouteWalker::Leave, NULL, &CRouteWalker::WaitIdle, NULL
 };
 
-// Address: 0x002163D8
-// The chase tag's mark (0xA8 bytes), read by CChaseWalker's tag record
-TagMarkSource g_akumuTagMark = {
-	{ {
-		{ -30.0f, -18.226965f, -39.858143f },
-		{ -30.0f, 21.773045f, -39.858143f },
-		{ 30.0f, 21.773045f, -39.858143f },
-		{ 30.0f, -18.226965f, -39.858143f },
-		{ -30.0f, -18.226965f, 0.141845f },
-		{ 30.0f, -18.226965f, -39.858143f }
-	}, {
-		{ -1.0f, 0.0f, 0.0f },
-		{ 0.0f, 1.0f, 0.0f },
-		{ 1.0f, 0.0f, 0.0f },
-		{ 0.0f, 0.0f, -1.0f },
-		{ 0.0f, 0.0f, 1.0f },
-		{ 0.0f, -1.0f, 0.0f }
-	} },
-	{ 0.0f, 12.080169f, -2.320136f },
-	{ 0.0f, 3.680262f, -5.760337f }
-};
-
 // Address: 0x000CCAE0
 // Status: matching
 // Moves one frame toward the owner's target: speeds up while it is far, near it takes the speed of the object

@@ -564,7 +564,7 @@ struct StageBin {
 	void AdvanceBackdropMotions();
 	void DrawSorted();
 	void RadixPass(UINT shift);
-	void LoadModelSet(UINT modelSet, StageModelRecord * record);
+	void LoadModelSet(UINT modelSet, UINT * filePos);
 	void DrawStatic();
 	void DrawTransparent();
 	void DrawOwnMatrix();

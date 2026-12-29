@@ -53,8 +53,8 @@ static TagData g_tankLeftTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 9.624187f, 31.096062f, 0.0f },
-	{ { &g_tankLeftMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_tankLeftMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021A468
@@ -96,8 +96,8 @@ static TagData g_tankRightTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ -9.624187f, 31.096062f, 0.0f },
-	{ { &g_tankRightMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_tankRightMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021A5C8
@@ -139,8 +139,8 @@ static TagData g_tankBodyTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 24.067516f, 0.0f },
-	{ { &g_tankBodyMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_tankBodyMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021A728

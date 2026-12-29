@@ -52,8 +52,8 @@ static TagData g_heliTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 28.0260086f, 0.0f },
-	{ { &g_heliTagMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_heliTagMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // Address: 0x00217D10

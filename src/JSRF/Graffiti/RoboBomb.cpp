@@ -176,15 +176,3 @@ inline void CRoboBomb::DrawListFreezeCam(unsigned phase) {
 inline void CRoboBomb::DrawListUncoveredPause(unsigned phase) {
 	this->DrawListDefault(phase);
 }
-
-// Address: 0x002193A0
-TagMarkSource g_roboTagMarkMiddle = {
-	{
-		{ { -30.0f, -15.94448f, -34.52748f }, { 30.0f, -15.94448f, -34.52748f }, { 30.0f, -15.94448f, 5.47256f },
-		  { -30.0f, -15.94448f, 5.47256f }, { 30.0f, -15.94448f, -34.52748f }, { -30.0f, 24.862598f, -34.52748f } },
-		{ { -1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, 0.0f },
-		  { 0.0f, 0.0f, 1.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } }
-	},
-	{ 0.00138f, 13.4682f, -9.30176f },
-	{ 0.00138f, 11.369801f, -6.23484f }
-};

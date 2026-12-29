@@ -58,31 +58,32 @@ struct TagPointBlock {
 // One mark of a tag as stored in the mission file (0xA8 bytes)
 struct TagMarkSource {
 	TagVolume volume;
-	D3DVECTOR     position;     // transformed into TagMark::position
-	D3DVECTOR     cameraPosition; // transformed into TagMark::cameraPosition
+	D3DVECTOR position;       // transformed into TagMark::position
+	D3DVECTOR cameraPosition; // transformed into TagMark::cameraPosition
 };
 
 // One mark of a tag as kept by CSysTagManager (0xB8 bytes)
 struct TagMark {
-	TagVolume volume;   // transformed copy of the source volume
-	float         paintFade; // 0 or 1.5 while drawing
-	D3DVECTOR     position;
-	D3DVECTOR     cameraPosition;
-	DWORD         unused_0xAC;       // 0 when made
-	DWORD         unused_0xB0;       // 0 when made
-	DWORD         unused_0xB4;       // 0 when made
+	TagVolume volume;         // transformed copy of the source volume
+	float     paintFade;      // 0 or 1.5 while drawing
+	D3DVECTOR position;
+	D3DVECTOR cameraPosition;
+	DWORD     unused_0xAC;    // 0 when made
+	DWORD     unused_0xB0;    // 0 when made
+	DWORD     unused_0xB4;    // 0 when made
 };
 
 // Tag record of the mission file (0xB8 bytes). The offsets are relocated by RelocateTagRecord.
 struct TagData {
-	TagVolume volume;       // 0x00
-	D3DVECTOR     position;     // 0x90
-	OffCnt        marks;        // 0x9C, TagMarkSource
-	eTAGTYPE      type;         // 0xA4
-	UINT          idInMssnDat;  // 0xA8, index into the mission data file (FileGet type 0x1D)
-	OffPtr        pointsAndNormal;     // 0x50 bytes: five vertices and a normal
-	OffPtr        graffitiStopVolume; // 0x90 bytes: a volume
-	OffPtr        matrix;     // 0x40 bytes: a matrix
+	TagVolume       volume;             // 0x00
+	D3DVECTOR       position;           // 0x90
+	TagMarkSource * marks;              // 0x9C
+	UINT            markCount;          // 0xA0
+	eTAGTYPE        type;               // 0xA4
+	UINT            idInMssnDat;        // 0xA8, index into the mission data file (FileGet type 0x1D)
+	TagPointBlock * pointsAndNormal;    // 0xAC, or NULL
+	TagVolume *     graffitiStopVolume; // 0xB0, or NULL
+	D3DMATRIX *     matrix;             // 0xB4, or NULL
 };
 
 // A tag as CSysTagManager keeps it (0x1D0 bytes). It is allocated with room after it for the
@@ -250,6 +251,10 @@ struct MssnBinTag {
 	UINT tagIndex;
 	UINT tagData;     // a TagData * for kind 0
 };
+struct MssnBinTagList {
+	MssnBinTag * tags;
+	UINT         count;
+};
 
 // One tag of a mission's tag list (8 bytes): where
 // the entry came from and the action that was spawned for it
@@ -262,11 +267,11 @@ struct TagMeta {
 struct TagList : CActBase {
 	UINT      missionID;     // 0x44
 	UINT      stageID;       // 0x48
-	OffCnt *  mssnBinTagList; // 0x4C
+	MssnBinTagList * mssnBinTagList; // 0x4C
 	TagMeta * tags;          // 0x50
 	UINT      len;           // 0x54
 
-	TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList);
+	TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID, UINT stageID, MssnBinTagList * mssnBinTagList);
 	virtual ~TagList();
 
 	void SetMode(UINT val);
@@ -278,6 +283,6 @@ void TransformVolume(D3DVECTOR * out, D3DVECTOR * in);
 void SetTagListMode(eACTID TagListActID, UINT Value);
 void RelocateTagRecord(TagData * record);
 eACTID allocateTag(CActBase * parent, UINT mssnID, UINT stageID, UINT tagIndex, TagData * binData);
-eACTID spawnTags(CMission * mssn, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList);
+eACTID spawnTags(CMission * mssn, UINT mssnID, UINT stageID, MssnBinTagList * mssnBinTagList);
 
 #endif

@@ -433,7 +433,7 @@ BOOL FileManager::readStage1() {
 		} else goto done;
 	case 7:
 		if (FinishRead()) {
-			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (StageModelRecord *)this->stageFileBuf);
+			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
 			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
 			this->stageNextModelSet++; this->stgBinLoadState = 6;
 		}
@@ -476,7 +476,7 @@ BOOL FileManager::readStage2() {
 		} else goto done;
 	case 1:
 		if (FinishRead()) {
-			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (StageModelRecord *)this->stageFileBuf);
+			this->stagePending->stageBin->LoadModelSet(this->stageNextModelSet, (UINT *)this->stageFileBuf);
 			VirtualFree(this->stageFileBuf, 0, 0x8000); this->stageFileBuf = NULL;
 			this->stageNextModelSet++; this->stgBinLoadState = 0;
 		}

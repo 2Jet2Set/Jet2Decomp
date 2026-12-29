@@ -9008,7 +9008,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case CMD_SPAWNTAGS:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((OffCnt *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 1);
 		WriteListenerFlags(cmd);
@@ -9016,7 +9016,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case 133:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((OffCnt *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 0);
 		WriteListenerFlags(cmd);
@@ -9024,7 +9024,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 	case 134:
 		if (tagListActIDs[cmd->args[0].i] <= 0 || g_lpActMan->GetAction(tagListActIDs[cmd->args[0].i]) == NULL) {
 			tagListActIDs[cmd->args[0].i] = spawnTags(this, missionId, stageId,
-				&((OffCnt *)bin->tagLists.offset.p)[cmd->args[0].i]);
+				&((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i]);
 		}
 		SetTagListMode(tagListActIDs[cmd->args[0].i], 2);
 		WriteListenerFlags(cmd);
@@ -9041,15 +9041,15 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		WriteListenerFlags(cmd);
 		break;
 	case 136: {
-		for (UINT i = 0; i < ((BinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
-			g_SaveData.SetTagCovered(stageId, ((BinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].entries[i].tagIndex, cmd->args[1].i, 7);
+		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
+			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, 7);
 		}
 		WriteListenerFlags(cmd);
 		break;
 	}
 	case 137: {
-		for (UINT i = 0; i < ((BinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
-			g_SaveData.SetTagCovered(stageId, ((BinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].entries[i].tagIndex, cmd->args[1].i, cmd->args[2].i);
+		for (UINT i = 0; i < ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].count; i++) {
+			g_SaveData.SetTagCovered(stageId, ((MssnBinTagList *)bin->tagLists.offset.p)[cmd->args[0].i].tags[i].tagIndex, cmd->args[1].i, cmd->args[2].i);
 		}
 		WriteListenerFlags(cmd);
 		break;

@@ -50,8 +50,8 @@ static TagData g_kigurumiTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 26.996f, 0.0f },
-	{ { &g_kigurumiTagMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_kigurumiTagMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // Address: 0x002182D0

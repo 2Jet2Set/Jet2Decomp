@@ -91,8 +91,8 @@ static TagData g_patcarTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 24.0f, 0.0f },
-	{ { &g_patcarMark }, 1 },
-	eTAGTYPE_SS, 0, { 0 }, { 0 }, { 0 }
+	&g_patcarMark, 1,
+	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
 // The parameters of the walk (the same values as g_benzParams of

@@ -51,8 +51,8 @@ static TagData g_searchLightTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 3.2e-05f, 12.066109f, -3.690448f },
-	{ { &g_searchLightTagMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_searchLightTagMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // A sphere collider that no code of this object uses

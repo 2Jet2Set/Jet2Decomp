@@ -51,8 +51,8 @@ TagData g_placedEnemyTagData = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 24.0551662f, 0.0f },
-	{ { &g_placedEnemyTagMark }, 1 },
-	(eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 }
+	&g_placedEnemyTagMark, 1,
+	(eTAGTYPE)0, 0, NULL, NULL, NULL
 };
 
 // The numbers of the object

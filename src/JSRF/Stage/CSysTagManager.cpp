@@ -39,14 +39,14 @@ inline CSysTagManager::~CSysTagManager() {
 // Copies a tag record of the mission file into a new CSysTagManagerChild with room for its marks, adds it to
 // the lists and returns its id.
 UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team) {
-	UINT size = binData->marks.count * (sizeof(TagMarkSource) + sizeof(TagMark)) + sizeof(CSysTagManagerChild);
-	if (binData->pointsAndNormal.p != NULL) {
+	UINT size = binData->markCount * (sizeof(TagMarkSource) + sizeof(TagMark)) + sizeof(CSysTagManagerChild);
+	if (binData->pointsAndNormal != NULL) {
 		size += sizeof(TagPointBlock) * 2;
 	}
-	if (binData->graffitiStopVolume.p != NULL) {
+	if (binData->graffitiStopVolume != NULL) {
 		size += sizeof(TagVolume) * 2;
 	}
-	if (binData->matrix.p != NULL) {
+	if (binData->matrix != NULL) {
 		size += sizeof(D3DMATRIX) * 2;
 	}
 	CSysTagManagerChild * tag = (CSysTagManagerChild *)operator new(size);
@@ -57,33 +57,33 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 	copy->position.y = binData->position.y;
 	copy->position.z = binData->position.z;
 	copy->type = binData->type;
-	copy->marks.count = binData->marks.count;
-	copy->marks.offset.p = copy + 1;
-	for (UINT i = 0; i < copy->marks.count; i++) {
-		((TagMarkSource *)copy->marks.offset.p)[i] = ((TagMarkSource *)binData->marks.offset.p)[i];
+	copy->markCount = binData->markCount;
+	copy->marks = (TagMarkSource *)(copy + 1);
+	for (UINT i = 0; i < copy->markCount; i++) {
+		copy->marks[i] = binData->marks[i];
 	}
-	BYTE * cursor = (BYTE *)(copy->marks.count * sizeof(TagMarkSource) + (UINT)copy->marks.offset.p);
-	if (binData->pointsAndNormal.p != NULL) {
-		copy->pointsAndNormal.p = cursor;
-		memcpy(cursor, binData->pointsAndNormal.p, sizeof(TagPointBlock));
+	BYTE * cursor = (BYTE *)(copy->marks + copy->markCount);
+	if (binData->pointsAndNormal != NULL) {
+		copy->pointsAndNormal = (TagPointBlock *)cursor;
+		memcpy(cursor, binData->pointsAndNormal, sizeof(TagPointBlock));
 		cursor += sizeof(TagPointBlock);
 	}
-	if (binData->graffitiStopVolume.p != NULL) {
-		copy->graffitiStopVolume.p = cursor;
-		memcpy(cursor, binData->graffitiStopVolume.p, sizeof(TagVolume));
+	if (binData->graffitiStopVolume != NULL) {
+		copy->graffitiStopVolume = (TagVolume *)cursor;
+		memcpy(cursor, binData->graffitiStopVolume, sizeof(TagVolume));
 		cursor += sizeof(TagVolume);
 	}
-	if (binData->matrix.p != NULL) {
-		copy->matrix.p = cursor;
-		memcpy(cursor, binData->matrix.p, sizeof(D3DMATRIX));
+	if (binData->matrix != NULL) {
+		copy->matrix = (D3DMATRIX *)cursor;
+		memcpy(cursor, binData->matrix, sizeof(D3DMATRIX));
 		cursor += sizeof(D3DMATRIX);
 	}
 	tag->marks = (TagMark *)cursor;
 	tag->stageID = stageId;
 	tag->data = copy;
 	tag->tagIndex = tagIndex;
-	cursor += copy->marks.count * sizeof(TagMark);
-	tag->GMarkCnt = copy->marks.count;
+	cursor += copy->markCount * sizeof(TagMark);
+	tag->GMarkCnt = copy->markCount;
 	tag->id = this->nextTagID << 4;
 	tag->active = TRUE;
 	tag->type = copy->type;
@@ -112,15 +112,15 @@ UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL
 		tag->marks[i].unused_0xB0 = 0;
 		tag->marks[i].unused_0xB4 = 0;
 	}
-	if (binData->pointsAndNormal.p != NULL) {
+	if (binData->pointsAndNormal != NULL) {
 		tag->transformedPoints = (TagPointBlock *)cursor;
 		cursor += 0x50;
 	}
-	if (binData->graffitiStopVolume.p != NULL) {
+	if (binData->graffitiStopVolume != NULL) {
 		tag->graffitiStopVolume = (TagVolume *)cursor;
 		cursor += 0x90;
 	}
-	if (binData->matrix.p != NULL) {
+	if (binData->matrix != NULL) {
 		tag->transformedMatrix = (float *)cursor;
 	}
 	UINT bucket = tag->id & 0xFF;
@@ -355,13 +355,13 @@ void CSysTagManager::RunQueries() {
 		for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
 			if (tag->ownerActID != query->ownerActID) {
 				if (tag->isGraffitiStop != 0 && tag->active == 0) {
-					if (tag->graffitiStopVolume != NULL && IsInVolume(&query->position, (D3DVECTOR *)tag->graffitiStopVolume)) {
+					if (tag->graffitiStopVolume != NULL && IsInVolume(&query->position, tag->graffitiStopVolume->points)) {
 						query->atGraffitiStop = 1;
 						query->tagID = tag->id;
 					}
 				}
 				if (tag->active != 0) {
-					if (IsInVolume(&query->position, (D3DVECTOR *)&tag->volume)) {
+					if (IsInVolume(&query->position, tag->volume.points)) {
 						query->tagID = tag->id;
 						break;
 					}
@@ -375,26 +375,26 @@ void CSysTagManager::RunQueries() {
 // Status: matching
 void CSysTagManager::TransformTag(CSysTagManagerChild * tag) {
 	TagData * data = tag->data;
-	TransformVolume((D3DVECTOR *)&tag->volume, (D3DVECTOR *)&data->volume);
+	TransformVolume(tag->volume.points, data->volume.points);
 	for (UINT i = 0; i < tag->GMarkCnt; i++) {
-		TransformVolume((D3DVECTOR *)&tag->marks[i].volume, (D3DVECTOR *)(&((TagMarkSource *)data->marks.offset.p)[i].volume));
-		TransformVertex(&tag->marks[i].position.x, &((TagMarkSource *)data->marks.offset.p)[i].position.x);
-		TransformVertex(&tag->marks[i].cameraPosition.x, &((TagMarkSource *)data->marks.offset.p)[i].cameraPosition.x);
+		TransformVolume(tag->marks[i].volume.points, data->marks[i].volume.points);
+		TransformVertex(&tag->marks[i].position.x, &data->marks[i].position.x);
+		TransformVertex(&tag->marks[i].cameraPosition.x, &data->marks[i].cameraPosition.x);
 	}
 	if (tag->transformedPoints != NULL) {
 		UINT i = 0;
 		do {
-			TransformVertex(&tag->transformedPoints->points[i].x, &((TagPointBlock *)data->pointsAndNormal.p)->points[i].x);
+			TransformVertex(&tag->transformedPoints->points[i].x, &data->pointsAndNormal->points[i].x);
 			i++;
 		} while (i < 5);
-		TransformNormal(&tag->transformedPoints->normal.x, &((TagPointBlock *)data->pointsAndNormal.p)->normal.x);
+		TransformNormal(&tag->transformedPoints->normal.x, &data->pointsAndNormal->normal.x);
 	}
 	if (tag->graffitiStopVolume != NULL) {
-		TransformVolume((D3DVECTOR *)tag->graffitiStopVolume, (D3DVECTOR *)((TagVolume *)data->graffitiStopVolume.p));
+		TransformVolume(tag->graffitiStopVolume->points, data->graffitiStopVolume->points);
 	}
 	if (tag->transformedMatrix != NULL) {
 		PushMatrix();
-		MultiMatrix((float *)data->matrix.p);
+		MultiMatrix((float *)data->matrix);
 		StoreMatrix(tag->transformedMatrix);
 		PopMatrix();
 	}
@@ -731,9 +731,9 @@ void Tag::DrawPaint(UINT phase) {
 					for (UINT j = 0; j < tag->GMarkCnt; j++) {
 						if (view->marks[j] > 0.0f) {
 							D3DVECTOR position;
-							position.x = (((TagMarkSource *)this->binData->marks.offset.p)[j].position.x - this->binData->position.x) * view->fade + this->binData->position.x;
-							position.y = (((TagMarkSource *)this->binData->marks.offset.p)[j].position.y - this->binData->position.y) * view->fade + this->binData->position.y;
-							position.z = (((TagMarkSource *)this->binData->marks.offset.p)[j].position.z - this->binData->position.z) * view->fade + this->binData->position.z;
+							position.x = (this->binData->marks[j].position.x - this->binData->position.x) * view->fade + this->binData->position.x;
+							position.y = (this->binData->marks[j].position.y - this->binData->position.y) * view->fade + this->binData->position.y;
+							position.z = (this->binData->marks[j].position.z - this->binData->position.z) * view->fade + this->binData->position.z;
 							PushMatrix();
 							TranslateCoord(&position.x);
 							IdentityRotate();
@@ -768,49 +768,38 @@ void Tag::DrawPaint(UINT phase) {
 
 // Address: 0x00040330
 // Status: matching
-TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList) :
+TagList::TagList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UINT mssnID, UINT stageID, MssnBinTagList * mssnBinTagList) :
 	CActBase(lpParent, ActID, Flags) {
 	this->missionID = mssnID;
 	this->stageID = stageID;
 	this->mssnBinTagList = mssnBinTagList;
-	UINT len = mssnBinTagList->count;
-	this->len = len;
-	this->tags = new TagMeta[len];
-	UINT i = 0;
-	if (this->len > 0) {
-		UINT offset = 0;
-		do {
-			eACTID actID;
-			switch (((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->kind) {
-			case 0:
-				this->tags[i].kind = 0;
-				actID = allocateTag(this, this->missionID, this->stageID, ((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagIndex, (TagData *)((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagData);
-				this->tags[i].actID = actID;
-				break;
-			case 1: {
-				CStageObjectManager * act = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-				if (act != NULL) {
-					UINT value = ((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagData;
-					this->tags[i].kind = 1;
-					actID = act->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, ((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagIndex, -1);
-					this->tags[i].actID = actID;
-				}
-				break;
+	this->len = mssnBinTagList->count;
+	this->tags = new TagMeta[this->len];
+	for (UINT i = 0; i < this->len; i++) {
+		switch (this->mssnBinTagList->tags[i].kind) {
+		case 0:
+			this->tags[i].kind = 0;
+			this->tags[i].actID = allocateTag(this, this->missionID, this->stageID, this->mssnBinTagList->tags[i].tagIndex, (TagData *)this->mssnBinTagList->tags[i].tagData);
+			break;
+		case 1: {
+			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+			if (manager != NULL) {
+				UINT value = this->mssnBinTagList->tags[i].tagData;
+				this->tags[i].kind = 1;
+				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
-			case 2: {
-				CStageObjectManager * act = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-				if (act != NULL) {
-					UINT value = ((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagData;
-					this->tags[i].kind = 2;
-					actID = act->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, ((MssnBinTag *)((BYTE *)this->mssnBinTagList->offset.p + offset))->tagIndex, -1);
-					this->tags[i].actID = actID;
-				}
-				break;
+			break;
+		}
+		case 2: {
+			CStageObjectManager * manager = (CStageObjectManager *)g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
+			if (manager != NULL) {
+				UINT value = this->mssnBinTagList->tags[i].tagData;
+				this->tags[i].kind = 2;
+				this->tags[i].actID = manager->SpawnFromRecord((StageObjectSpawn *)&value, this->stageID, this->mssnBinTagList->tags[i].tagIndex, -1);
 			}
-			}
-			i++;
-			offset += 0xC;
-		} while (i < this->len);
+			break;
+		}
+		}
 	}
 }
 
@@ -861,23 +850,23 @@ void SetTagListMode(eACTID TagListActID, UINT Value) {
 // Status: matching
 // Relocates the offsets of a tag record in the mission file to pointers.
 void RelocateTagRecord(TagData * record) {
-	if (record->marks.offset.o > 0) {
-		record->marks.offset.o += (UINT)record;
+	if ((UINT)record->marks > 0) {
+		record->marks = (TagMarkSource *)((BYTE *)record->marks + (UINT)record);
 	}
-	if (record->pointsAndNormal.o > 0) {
-		record->pointsAndNormal.o += (UINT)record;
+	if ((UINT)record->pointsAndNormal > 0) {
+		record->pointsAndNormal = (TagPointBlock *)((BYTE *)record->pointsAndNormal + (UINT)record);
 	}
-	if (record->graffitiStopVolume.o > 0) {
-		record->graffitiStopVolume.o += (UINT)record;
+	if ((UINT)record->graffitiStopVolume > 0) {
+		record->graffitiStopVolume = (TagVolume *)((BYTE *)record->graffitiStopVolume + (UINT)record);
 	}
-	if (record->matrix.o > 0) {
-		record->matrix.o += (UINT)record;
+	if ((UINT)record->matrix > 0) {
+		record->matrix = (D3DMATRIX *)((BYTE *)record->matrix + (UINT)record);
 	}
 }
 
 // Address: 0x000404C0
 // Status: matching
-eACTID spawnTags(CMission * mssn, UINT mssnID, UINT stageID, OffCnt * mssnBinTagList) {
+eACTID spawnTags(CMission * mssn, UINT mssnID, UINT stageID, MssnBinTagList * mssnBinTagList) {
 	eACTID ActID = (eACTID)g_lpActMan->GetFreeActionID(eACTID_TAG_MIN, eACTID_TAG_MAX);
 	new TagList((CActBase *)mssn, ActID, eACTFLAG_NONE, mssnID, stageID, mssnBinTagList);
 	return ActID;

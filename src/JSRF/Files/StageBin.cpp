@@ -370,7 +370,7 @@ float CStageRegions::GetLightValue(D3DVECTOR * position, int hint) {
 	float value = this->visuals->regions[region].value;
 	for (UINT i = 0; i < this->visuals->regions[region].lightZoneCount; i++) {
 		LightZone * zone = &this->visuals->regions[region].lightZones[i];
-		float d = vDist(position, (D3DVECTOR *)zone);
+		float d = vDist(position, &zone->position);
 		if (d < zone->inner) {
 			value = zone->value;
 			break;
@@ -439,7 +439,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	colour[3] = (this->visuals->regions[region].colour & 0xFF) * (1.0f / 255.0f);
 	for (i = 0; i < this->visuals->regions[region].colourZoneCount; i++) {
 		ColourZone * zone = &this->visuals->regions[region].colourZones[i];
-		float d = vDist(position, (D3DVECTOR *)zone);
+		float d = vDist(position, &zone->position);
 		if (d < zone->inner) {
 			colour[0] = zone->inside[0];
 			colour[1] = zone->inside[1];
@@ -463,7 +463,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	colour[3] = (this->visuals->regions[region].colour2 & 0xFF) * (1.0f / 255.0f);
 	for (i = 0; i < this->visuals->regions[region].colourZoneCount2; i++) {
 		ColourZone * zone = &this->visuals->regions[region].colourZones2[i];
-		float d = vDist(position, (D3DVECTOR *)zone);
+		float d = vDist(position, &zone->position);
 		if (d < zone->inner) {
 			colour[0] = zone->inside[0];
 			colour[1] = zone->inside[1];
@@ -486,7 +486,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	out->lightDirection2.z = this->visuals->regions[region].direction.z;
 	for (i = 0; i < this->visuals->regions[region].directionZoneCount; i++) {
 		DirectionZone * zone = &this->visuals->regions[region].directionZones[i];
-		float d = vDist(position, (D3DVECTOR *)zone);
+		float d = vDist(position, &zone->position);
 		if (d < zone->inner) {
 			out->lightDirection2.x = zone->inside.x;
 			out->lightDirection2.y = zone->inside.y;
@@ -516,7 +516,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	ambient[2] = (this->visuals->regions[region].ambient & 0xFF) * (1.0f / 255.0f);
 	for (i = 0; i < this->visuals->regions[region].lightZoneCount; i++) {
 		LightZone * zone = &this->visuals->regions[region].lightZones[i];
-		float d = vDist(position, (D3DVECTOR *)zone);
+		float d = vDist(position, &zone->position);
 		if (d < zone->inner) {
 			out->lightDirection1.x = zone->direction.x;
 			out->lightDirection1.y = zone->direction.y;
@@ -729,11 +729,12 @@ StageBin::~StageBin() {
 // Status: matching
 // Loads a model set from its records: each creates a model or adds a user to it, and the set keeps the list
 // of its models.
-void StageBin::LoadModelSet(UINT modelSet, StageModelRecord * record) {
+void StageBin::LoadModelSet(UINT modelSet, UINT * filePos) {
 	UINT * ids = (UINT *)operator new(this->modelCnt * sizeof(UINT));
 	UINT count = 0;
-	UINT kind = record->kind;
+	UINT kind = *filePos;
 	while (kind != 0) {
+		StageModelRecord * record = (StageModelRecord *)filePos;
 		UINT model = record->model;
 		UINT modelSize = record->modelSize;
 		UINT textureCount = record->textureCount;
@@ -792,19 +793,19 @@ void StageBin::LoadModelSet(UINT modelSet, StageModelRecord * record) {
 				this->models[model].refs = 1;
 			}
 		}
-		record = (StageModelRecord *)((BYTE *)&record->textures[textureCount] + modelSize);
+		filePos = (UINT *)((BYTE *)&record->textures[textureCount] + modelSize);
 		ids[count] = model;
 		count++;
-		kind = record->kind;
+		kind = *filePos;
 	}
-	record = (StageModelRecord *)((UINT *)record + 1); // the textures of the set, behind the 0
+	filePos++;
 	this->modelSets[modelSet].list = (StageModelList *)operator new(count * 4 + 4);
 	this->modelSets[modelSet].list->count = count;
 	memcpy(this->modelSets[modelSet].list->models, ids, count * 4);
 	if (ids != NULL) {
 		operator delete(ids);
 	}
-	this->modelSets[modelSet].handle = g_textureSlots.ParseTextureList((UINT *)record);
+	this->modelSets[modelSet].handle = g_textureSlots.ParseTextureList(filePos);
 }
 
 // Address: 0x0006B6A0

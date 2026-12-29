@@ -54,8 +54,8 @@ static TagData g_armedTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 24.06456f, 0.015944f },
-	{ { &g_armedTagMark }, 1 },
-	eTAGTYPE_SS, 0, { 0 }, { 0 }, { 0 }
+	&g_armedTagMark, 1,
+	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
 // Address: 0x00216BF0

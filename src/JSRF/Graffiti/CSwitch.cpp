@@ -46,8 +46,8 @@ static TagData g_switchTag = {
 		{ 1.0f, 0.0f, 0.0f }
 	} },
 	{ 0.0f, 23.0f, 0.0f },
-	{ { &g_switchTagMark }, 1 },
-	(eTAGTYPE)1, 0, { 0 }, { 0 }, { 0 }
+	&g_switchTagMark, 1,
+	(eTAGTYPE)1, 0, NULL, NULL, NULL
 };
 
 // Address: 0x000ED7E0

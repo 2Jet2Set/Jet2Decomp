@@ -49,8 +49,8 @@ TagData g_benzTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 0.0f, 22.762514f, 0.0f },
-	{ { &g_benzTagMark }, 1 },
-	eTAGTYPE_SS, 0, { 0 }, { 0 }, { 0 }
+	&g_benzTagMark, 1,
+	eTAGTYPE_SS, 0, NULL, NULL, NULL
 };
 
 // The parameters of the walk

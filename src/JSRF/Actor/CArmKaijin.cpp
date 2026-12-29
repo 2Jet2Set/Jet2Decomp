@@ -9,9 +9,7 @@ destructor 0x000D3A40 and the states 0x000D3A60 ... 0x000D4440 behind it.
 #include "CArmKaijin.hpp"
 #include "../Files/Files.hpp"
 
-// The tag of the component (0x216830) and the marks it points at
-extern TagData g_armKaijinTag;
-extern float g_armKaijinMark[42];
+extern TagData g_armKaijinTag; // the tag of the component
 
 extern ColliderSphere g_armKaijinBodySphere;
 extern ColliderSphere g_armKaijinFootSphere;
@@ -571,7 +569,7 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 	this->rail = g_collisionManager.MakeRail(&rail, -1);
 	g_collisionManager.SetRailActive(this->rail, 0);
 	if (owner->flags & 0x4000) {
-		this->tag = g_lpTagManager.AddTag((TagData *)&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
+		this->tag = g_lpTagManager.AddTag(&g_armKaijinTag, -1, -1, TRUE, 6.0f, 2, owner->m_ActID, -1);
 		g_lpTagManager.SetTagActive(this->tag, FALSE);
 		this->pointId = g_pointRegistry.AddPoint(1, FALSE, -1, -1);
 	} else {
@@ -598,8 +596,48 @@ CArmKaijin::CArmKaijin(CMissionObject * owner) {
 // and {1, 0, 0} (0x002168F4), and the point of the model that the arm
 // starts from (0x00216900)
 
+// Address: 0x00216788
+static TagMarkSource g_armKaijinTagMark = {
+	{ {
+		{ -30.0f, -39.999996f, -30.0f },
+		{ 30.0f, -39.999996f, -30.0f },
+		{ 30.0f, -39.999996f, 30.0f },
+		{ -30.0f, -39.999996f, 30.0f },
+		{ 30.0f, -39.999996f, -30.0f },
+		{ -30.0f, 40.000004f, -30.0f }
+	}, {
+		{ -1.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, -1.0f },
+		{ 1.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 1.0f },
+		{ 0.0f, -1.0f, 0.0f },
+		{ 0.0f, 1.0f, 0.0f }
+	} },
+	{ 0.0f, 27.02425f, 0.018336f },
+	{ 0.0f, 17.02425f, 0.018336f }
+};
+
 // Address: 0x00216830
-TagData g_armKaijinTag = { { { { -30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, -30.0f }, { 30.0f, -39.999996f, 30.0f }, { -30.0f, -39.999996f, 30.0f }, { 30.0f, -39.999996f, -30.0f }, { -30.0f, 40.000004f, -30.0f } }, { { -1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, { 0.0f, -1.0f, 0.0f }, { 0.0f, 1.0f, 0.0f } } }, { 0.0f, 27.02425f, 0.018336f }, { { g_armKaijinMark }, 1 }, (eTAGTYPE)0, 0, { 0 }, { 0 }, { 0 } };
+TagData g_armKaijinTag = {
+	{ {
+		{ -30.0f, -39.999996f, -30.0f },
+		{ 30.0f, -39.999996f, -30.0f },
+		{ 30.0f, -39.999996f, 30.0f },
+		{ -30.0f, -39.999996f, 30.0f },
+		{ 30.0f, -39.999996f, -30.0f },
+		{ -30.0f, 40.000004f, -30.0f }
+	}, {
+		{ -1.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, -1.0f },
+		{ 1.0f, 0.0f, 0.0f },
+		{ 0.0f, 0.0f, 1.0f },
+		{ 0.0f, -1.0f, 0.0f },
+		{ 0.0f, 1.0f, 0.0f }
+	} },
+	{ 0.0f, 27.02425f, 0.018336f },
+	&g_armKaijinTagMark, 1,
+	eTAGTYPE_SS, 0, NULL, NULL, NULL
+};
 
 // Address: 0x002168E8
 D3DVECTOR g_armKaijinDown = { 0.0f, -1.0f, 0.0f };

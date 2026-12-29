@@ -59,8 +59,8 @@ static TagData g_leftTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ -11.052032f, 33.810177f, -66.90617f },
-	{ { &g_leftTagMark }, 1 },
-	(eTAGTYPE)3, 0, { 0 }, { 0 }, { 0 }
+	&g_leftTagMark, 1,
+	(eTAGTYPE)3, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021AB28
@@ -102,8 +102,8 @@ static TagData g_rightTag = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 11.052f, 33.810177f, -66.90617f },
-	{ { &g_rightTagMark }, 1 },
-	(eTAGTYPE)3, 0, { 0 }, { 0 }, { 0 }
+	&g_rightTagMark, 1,
+	(eTAGTYPE)3, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021AC88
@@ -145,8 +145,8 @@ static TagData g_leftTag2 = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ -10.9918f, 33.81023f, -69.27284f },
-	{ { &g_leftTagMark2 }, 1 },
-	(eTAGTYPE)3, 0, { 0 }, { 0 }, { 0 }
+	&g_leftTagMark2, 1,
+	(eTAGTYPE)3, 0, NULL, NULL, NULL
 };
 
 // Address: 0x0021ADE8
@@ -188,8 +188,8 @@ static TagData g_rightTag2 = {
 		{ 0.0f, 1.0f, 0.0f }
 	} },
 	{ 10.9918f, 33.81023f, -69.27284f },
-	{ { &g_rightTagMark2 }, 1 },
-	(eTAGTYPE)3, 0, { 0 }, { 0 }, { 0 }
+	&g_rightTagMark2, 1,
+	(eTAGTYPE)3, 0, NULL, NULL, NULL
 };
 
 // The spheres of the two kinds of probes: the first is behind the model, the
