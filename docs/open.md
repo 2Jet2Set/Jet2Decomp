@@ -124,14 +124,16 @@ point at the real forms:
 
 ### Identical arms behind an invented test
 
-0x12CB40 tests something only to have two equal arms. The compiler merges equal arms after giving out registers, so
-the original had a real test whose arms became equal, as RtlCreateHeap's alignment test does. It isn't one of
+0x12CB40 tests something only to have two equal arms. The compiler merges equal arms after giving out registers, so the
+original had a real test whose arms became equal, as RtlCreateHeap's alignment test does. It isn't one of
 `fromHardDisk`, which nothing else reads: every form of that leaves a load. The types of the digits, an array or a
-struct for them, an inline for the split or the name, and reading the number from the member change nothing. Its two
-siblings (0x2D480, 0x135D00) have the same text and the same code with or without the test, so they don't tell. A
-store that seems to need both arms can stand for a local the original read first: the CModel siblings 0x3E230 and
-0x425D0 store once behind the kind test when `MeshDescription * model = node->model;` is read first, as their
-out-of-line sibling 0x40590 reads it.
+struct for them, an inline for the split or the name, and reading the number from the member change nothing. The two
+arms can hold the tens, the three digits above 99, all below 100 or the whole split, not the tens and the ones alone.
+It seems to count that the tens don't end in the division's own edx: `tens = number / 10 - hundreds * 10` has the
+registers without a test, but isn't the original's sum. Its two siblings (0x2D480, 0x135D00) have the same text and the
+same code with or without the test, so they don't tell. A store that seems to need both arms can stand for a local the
+original read first: the CModel siblings 0x3E230 and 0x425D0 store once behind the kind test when `MeshDescription *
+model = node->model;` is read first, as their out-of-line sibling 0x40590 reads it.
 
 ### Pointer barriers and views
 
@@ -157,7 +159,8 @@ g_fadeOverlayQuad can carry it.
   went late. Comparisons with the state, loops and other ends of the states 0x13 and 0x14 go early.
 - CPlayer::PlayerContactSide (0x8A730): one of twenty exits is kept apart by a jump. Returns, breaks and arms in every
   other place merge the calls differently. The result set after the angle in that arm keeps it apart without a jump, but
-  clears ebx after the call.
+  clears ebx after the call. The arms of 6 and 1 in the same switch may not have a jump, so no habit of the whole switch
+  gives it; a return in the arm loses its result to a constant, and a second copy of cases 3 and 4 is no nearer.
 - PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load, and a value of two words
   for the id and the index the registers; no inline tried gives both.
 - CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors

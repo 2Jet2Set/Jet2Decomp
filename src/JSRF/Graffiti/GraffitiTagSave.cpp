@@ -187,9 +187,9 @@ int CGraffitiMenu::InputYesNo() {
 // Address: 0x0012CB40
 // Status: matching
 // Quality: stand-in (a tens test with two identical arms, for the registers)
-// The text of FormatGraffitiName and WriteSaveName but for the tens of a number above 99, written in two equal arms:
-// written once, the tens take edx and the letters ecx, where the original has them the other way round. Any test of the
-// number with equal arms gives the registers; one of `fromHardDisk` leaves its load behind.
+// In the original the tens are in ecx and the letters in edx; the text of FormatGraffitiName and WriteSaveName, with the
+// tens written once, has them the other way round. Any test of the number around two equal arms gives it, also with
+// the whole split in both; one of `fromHardDisk` leaves its load behind.
 // Names the save of the tag in slot `index`: GRAFFITI and the number index + 1 in three digits (the
 // WCHAR name g_saveGameName that XCreateSaveGame takes).
 void CGraffitiMenu::MakeSaveName(DWORD fromHardDisk, int index) {

@@ -249,14 +249,9 @@ void FreeAnimation(void * ptr) {
 
 // Address: 0x0005DAB0
 // Status: matching
-// Quality: stand-in (the cursor's two frames copied into a local array only to decide a stack slot tie)
-// The translation pointer is declared first (before the rotation): that gives
-// the original's frame * 6 in ebp, its stride slots and its load order. The
-// wrap test reads the cursor's two frames through a local pair: with the
-// fields compared directly (or through scalar locals, a pointer, a BOOL) the
-// two loop-invariant strides (frame * 6, frame * 12, spilled and reloaded at
-// the back edge, equal reference counts) take each other's slot; the array
-// renumbers VC7's temporaries and decides the tie as the original.
+// Quality: stand-in (the cursor's two frames copied into a local array, which only places two stack slots)
+// The loop spills frame * 6 and frame * 12. With the frames compared directly, or through plain locals, the two take
+// each other's slot. The translation pointer is declared ahead of the rotation for the original's order of loads.
 // Pose of a bone tree at a frame, one pose per keys record: the channels
 // that the input record has are blended at the weight of the cursor into
 // frame index of the output record, whose channel bit is set, or cleared when

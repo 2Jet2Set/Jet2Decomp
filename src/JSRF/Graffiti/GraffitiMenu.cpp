@@ -630,7 +630,8 @@ void CGraffitiMenu::Exec0Default() {
 // Address: 0x001274D0
 // Status: matching
 // Quality: stand-in (the last store of padState goes through a pointer local, to keep it apart from the clear)
-// Both stores through one name become a setne; the clear is merged with case 2's.
+// The original keeps a store of 0 and a store of 1 and shares the 0 with case 2. Written through one name the two
+// become one store of a setne.
 // Watches the controllers: padState 1 while the active one is not attached and 0 while it is;
 // a 2, which nothing sets, goes back to 0 when a button of it is released.
 void CGraffitiMenu::WatchControllers() {

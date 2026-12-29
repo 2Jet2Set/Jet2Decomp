@@ -518,7 +518,8 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 // Address: 0x000348A0
 // Status: matching
 // Quality: stand-in (a dead test of the state with a goto into its block)
-// The test in state 0x14 is dead, and keeps the zero of the store from being hoisted to the switch head.
+// The original sets the zero that state 0x14 stores in that state; without the dead test it is set at the head of the
+// switch, for all states.
 // Reader of the SprNorm files (D:\Media\Disp\SprNorm<language>.bin and .dat, or the plain
 // SprNorm.bin and .dat for the other languages): the .bin holds the part textures, one entry
 // per sprite, and the motions; the .dat the textures and the models. A tree of

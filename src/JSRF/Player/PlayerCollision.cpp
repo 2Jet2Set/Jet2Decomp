@@ -1373,15 +1373,10 @@ void CPlayer::SetupSphereQuery() {
 
 // Address: 0x0008A730
 // Status: matching
-// Quality: stand-in (a goto past the switch that only shapes the code)
-// The side (0 to 11) of a contact with another player, by the part of the other
-// and of this one (1 front, 2 rear, 3 left, 4 right) and the way both move; also
-// turns contactAngle to face it.
-// Any other contact returns an uninitialized result (a defect of the
-// original: the value is that of the argument's stack slot).
-// Stage case 1 leaves both switches through the common return. A break or
-// a direct return instead changes tail merging and the result's scheduling:
-// the original clears ebx between the argument pushes and the angle call.
+// Quality: stand-in (one goto past both switches). In the original this arm alone clears its result between the
+// pushes and the call and shares no tail with another; a break, a return or a second copy of the arms doesn't give it.
+// The side of a contact with another player, by the parts of both that touch and by the way they move; turns
+// contactAngle to face it. For a part that has no case the result is not set.
 int CPlayer::PlayerContactSide(ColliderResult * contact) {
 	D3DVECTOR forward;
 	D3DVECTOR dir;
@@ -1396,103 +1391,103 @@ int CPlayer::PlayerContactSide(ColliderResult * contact) {
 	TransformNormal(&dir.x, &forward.x);
 	PopMatrix();
 	switch (contact->otherPart) {
-	case 1:
+	case ePLAYERPART_FRONT:
 		switch (contact->selfPart) {
-		case 1:
-			result = 0;
+		case ePLAYERPART_FRONT:
+			result = eHITSIDE_FRONT;
 			this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			break;
-		case 2:
-			result = 6;
+		case ePLAYERPART_REAR:
+			result = eHITSIDE_REAR;
 			this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			break;
-		case 3:
+		case ePLAYERPART_LEFT:
 			if (vDot(&dir, &contact->normal) < 0.0f) {
-				result = 7;
+				result = eHITSIDE_REARLEFT;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			} else {
-				result = 1;
+				result = eHITSIDE_FRONTLEFT;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			}
 			break;
-		case 4:
+		case ePLAYERPART_RIGHT:
 			if (vDot(&dir, &contact->normal) < 0.0f) {
-				result = 8;
+				result = eHITSIDE_REARRIGHT;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			} else {
-				result = 2;
+				result = eHITSIDE_FRONTRIGHT;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 			}
 			break;
 		}
 		break;
-	case 2:
+	case ePLAYERPART_REAR:
 		switch (contact->selfPart) {
-		case 1:
-			result = 3;
+		case ePLAYERPART_FRONT:
+			result = eHITSIDE_FRONTSAMEWAY;
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			break;
-		case 2:
-			result = 9;
+		case ePLAYERPART_REAR:
+			result = eHITSIDE_REARSAMEWAY;
 			this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			break;
-		case 3:
+		case ePLAYERPART_LEFT:
 			if (vDot(&dir, &contact->normal) < 0.0f) {
-				result = 10;
+				result = eHITSIDE_REARLEFTSAMEWAY;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			} else {
-				result = 4;
+				result = eHITSIDE_FRONTLEFTSAMEWAY;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			}
 			break;
-		case 4:
+		case ePLAYERPART_RIGHT:
 			if (vDot(&dir, &contact->normal) < 0.0f) {
-				result = 11;
+				result = eHITSIDE_REARRIGHTSAMEWAY;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			} else {
-				result = 5;
+				result = eHITSIDE_FRONTRIGHTSAMEWAY;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 			}
 			break;
 		}
 		break;
-	case 3:
-	case 4:
+	case ePLAYERPART_LEFT:
+	case ePLAYERPART_RIGHT:
 		if (vDot(&dir, &contact->otherVelocity) < 0.0f) {
 			switch (contact->selfPart) {
-			case 1:
-				result = 0;
+			case ePLAYERPART_FRONT:
+				result = eHITSIDE_FRONT;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 				goto done;
-			case 2:
-				result = 6;
+			case ePLAYERPART_REAR:
+				result = eHITSIDE_REAR;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 				break;
-			case 3:
-				result = 1;
+			case ePLAYERPART_LEFT:
+				result = eHITSIDE_FRONTLEFT;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 				break;
-			case 4:
-				result = 2;
+			case ePLAYERPART_RIGHT:
+				result = eHITSIDE_FRONTRIGHT;
 				this->contactAngle = xyToAngle(contact->normal.x, contact->normal.z);
 				break;
 			}
 		} else {
 			switch (contact->selfPart) {
-			case 1:
-				result = 3;
+			case ePLAYERPART_FRONT:
+				result = eHITSIDE_FRONTSAMEWAY;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 				break;
-			case 2:
-				result = 9;
+			case ePLAYERPART_REAR:
+				result = eHITSIDE_REARSAMEWAY;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 				break;
-			case 3:
-				result = 4;
+			case ePLAYERPART_LEFT:
+				result = eHITSIDE_FRONTLEFTSAMEWAY;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 				break;
-			case 4:
-				result = 5;
+			case ePLAYERPART_RIGHT:
+				result = eHITSIDE_FRONTRIGHTSAMEWAY;
 				this->contactAngle = xyToAngle(-contact->normal.x, -contact->normal.z);
 				break;
 			}

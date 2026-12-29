@@ -162,7 +162,7 @@ void CStaminaGauge::Exec0Default() {
 		this->vertices[2][1].x = fill * g_hudGlyphSizes[eHUDGLYPH_GAUGE + this->slot][0] + this->vertices[2][0].x;
 		this->vertices[2][1].y = this->vertices[2][0].y;
 		this->vertices[2][3].x = this->vertices[2][1].x;
-		// through a reference: written directly, the store moves up
+		// through a reference: the original stores it behind the x, and written directly it goes ahead
 		float & bottom = this->vertices[2][3].y;
 		bottom = this->vertices[2][2].y;
 		break;

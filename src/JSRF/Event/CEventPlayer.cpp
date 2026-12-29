@@ -455,7 +455,8 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 
 // Address: 0x0001EFC0
 // Status: matching
-// Quality: stand-in (the weights of the direction read through a volatile cast, to load them ahead of the local vectors)
+// Quality: stand-in (the weights of the direction read through a volatile cast: the original loads them ahead of the local
+// vectors)
 // Weights written out as `(second - position_)` and `(position_ - first)` load first without the cast, but then the
 // position takes its first two sums in another order. The parentheses in the sums give the original term order.
 // Written out `/ (second - first)` keeps the six divisions (a span local becomes one reciprocal); the step pair is one

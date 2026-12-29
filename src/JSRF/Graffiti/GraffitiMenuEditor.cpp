@@ -435,7 +435,8 @@ void CGraffitiMenu::EraseAll() {
 
 // Address: 0x00131720
 // Status: matching
-// Quality: stand-in (the left and top of the quad go through double locals: as floats they are stored in another order)
+// Quality: stand-in (the left and top of the quad go through double locals: the original stores the corners in an order
+// that float locals don't give)
 // Draws the cursor of the editor: the colours of its outline blink every 16 frames; the bitmap of the brush size (or,
 // with the stamp picker, the stamp) is painted into the 32 by 32 texture with the blinking colour, and a quad of
 // that texture is placed at the brush.
