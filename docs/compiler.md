@@ -732,7 +732,7 @@ If it also reads a stack parameter, it gets a frame pointer: `push ebp; mov ebp,
 stays unused (0x15D90).
 
 The reference counts where the compiler first sees it, so a reference that is later optimized away leaves the frame and
-no trace in the code (0x6DBE0, 0xC3A60, both marked). Such a reference is to a global, because an aligned local brings
+no trace in the code (0x6DBE0, 0xC3A60). Such a reference is to a global, because an aligned local brings
 `and esp` whatever becomes of it, even a float kept on the x87 stack or an int kept in a register. An aligned local that
 is never read at all is dropped before the compiler looks.
 
@@ -917,7 +917,8 @@ after the pushes of a call.
   `test ah, 0x41; jnp` (0xC42E0). A float member tested for equality with a constant, `this->blend != 1.0f`, is an
   integer `cmp dword [mem], 0x3F800000` with no x87 code (0xD79E0, 0xE93C0).
 - **Divisions.** Divisions by one float local become one reciprocal, and the divisor written out at each use keeps the
-  `fdiv`s (0x1EFC0). A numerator in a local loads first, where a memory operand gives `fdivr`. A float argument pushed
+  `fdiv`s (0x1EFC0). In a product with an element of a local array, a factor written out as a difference loads ahead of
+  the element and one kept in a local behind it, whatever the order in the source. A numerator in a local loads first, where a memory operand gives `fdivr`. A float argument pushed
   with `fld` and `fstp` comes from a float local.
 - **Doubles.** One float stored to two vertices (`fld st(1); fst [v0.x]`, later `fstp [v2.x]`) is
   `double left = x;` declared just before its first store (0x131720), so each store narrows the double and the narrowed

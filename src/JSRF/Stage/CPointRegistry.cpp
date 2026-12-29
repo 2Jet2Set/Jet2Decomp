@@ -117,8 +117,8 @@ void CPointRegistry::ClearQueries() {
 
 // Address: 0x0006DBE0
 // Status: matching
-// Quality: stand-in (the unused pointer to the aligned g_scratchPad adds the word the frame needs: without it the
-// frame is 4 bytes short, and no other word-sized local of the function was found that gives it)
+// pad is not used. The frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP");
+// the scratch pad is the one that others take a pointer to, but which it was is not certain.
 // The two segment points belong to the whole function, so the copy into
 // them stores each word before it loads the next; the bucket of the result
 // is a local, which loads this ahead of it.

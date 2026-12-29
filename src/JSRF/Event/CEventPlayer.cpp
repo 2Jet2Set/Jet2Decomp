@@ -453,11 +453,9 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 
 // Address: 0x0001EFC0
 // Status: matching
-// Quality: stand-in (volatile, see note)
-// The weights have the original slots (after 0x3c, before 0x34). The original loads a weight first in the three
-// products of the direction, where VC7 loads a local array first whatever the source order, so these reads go through a
-// volatile cast. That is a stand-in that gives the bytes, not a claim about the original wording. The parentheses are
-// load-bearing: `((after * point[0].y) + ...)` for y and `(... + (step[0].z * after))` for z give the original term order.
+// Quality: stand-in (the weights of the direction read through a volatile cast, to load them ahead of the local vectors)
+// Weights written out as `(second - position_)` and `(position_ - first)` load first without the cast, but then the
+// position takes its first two sums in another order. The parentheses in the sums give the original term order.
 // Written out `/ (second - first)` keeps the six divisions (a span local becomes one reciprocal); the step pair is one
 // array (original slots); the count - 2 case computes its difference directly (the original keeps the x difference on the
 // FPU for both paths).

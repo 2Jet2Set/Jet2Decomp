@@ -149,14 +149,25 @@ type.
 ### Frames from an aligned global
 
 0xC3A60, 0xA2960 and 0x6DBE0 have frame pointers that only an aligned global
-explains ([Frames with EBP](compiler.md#frames-with-ebp)). The real form is a statement that named the scratch pad or an
-aligned table and was optimized away; 0xC3A60 and 0x6DBE0 take an unused pointer to the scratch pad for it, and which
-global the original named is the open part. 0xA2960's alignment is exactly 8, and only g_boostBumpMatrix,
+explains ([Frames with EBP](compiler.md#frames-with-ebp)). 0xC3A60 and 0x6DBE0 have an unused pointer to the scratch pad
+for it; which global the original named isn't certain. 0xA2960's alignment is exactly 8, and only g_boostBumpMatrix,
 g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 
 ### Single cases
 
-- StartJingle (0x117060): a back edge optimized away leaves an aligned label, so something made it the head of a loop.
+- CEventPlayer::SamplePath (0x1EFC0): a weight in a local is loaded behind an element of a local vector, one written out
+  as a difference ahead of it, as the original has it. A plain `inline` that takes two values, the weights as
+  expressions and the span gives the whole direction; the position's x and y then add up in the other order.
+- FileManager::readSprNorm (0x348A0): the one zero of state 0x14 is in a register, so that state had a second zero that
+  went late. Comparisons with the state, loops and other ends of the states 0x13 and 0x14 go early.
+- FileManager::freeMisc (0x30230): `miscFiles->textureKeysFirst[k]` in the second loop of its kind has base and index
+  turned round, and so has every wording of the loops ahead of it.
+- CPlayer::PlayerContactSide (0x8A730): one of twenty exits is kept apart by a jump. Returns, breaks and arms in every
+  other place merge the calls differently.
+- PauseAllSounds (0x118780): the bank is loaded again for its id. Two paths to it give the load and move the scratch
+  registers by one.
+- CGraffitiMenu::DrawBrushCursor (0x131720): with x a double and y a float the quad is the original's, but the factors
+  of x become doubles.
 - CGraffitiMenu::WatchControllers (0x1274D0): two plain stores of 0 and 1 become a `setne`. Behind a second test
   (`else if (missing > 0)`) they stay apart, but the test stays too.
 - CStaminaGauge::Exec0Default (0x105A60): the fill's last corner is stored behind the `fstp` of its x. Pointers or

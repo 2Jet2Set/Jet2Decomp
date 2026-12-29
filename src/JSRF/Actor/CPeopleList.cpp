@@ -85,9 +85,8 @@ void CPeopleList::Exec1Default() {
 
 // Address: 0x000C3A60
 // Status: matching
-// Quality: stand-in (the unused pointer stands for the dead reference to an aligned global that the frame shows; which global it named is not known)
-// The frame pointer is that of a function that refers to an aligned global (docs/compiler.md, "Frames with EBP"),
-// here a pointer to the scratch pad, as the effects take it for their vertices, that nothing uses.
+// pad is not used. The frame shows that the function names an aligned global (docs/compiler.md, "Frames with EBP");
+// the scratch pad is the one that others take a pointer to, but which it was is not certain.
 // The draw phase 7 only sets the depth. Otherwise every element is drawn,
 // then the shadows of those of visibility 2 with one blend setting, then the outlines of those
 // not further than 50 with another.
