@@ -48,7 +48,7 @@ void * FileManager::getEffect(UINT id, UINT y, UINT z) {
 }
 
 // Address: 0x001EE730
-char * g_effectPaths[25] = {
+char * g_effectPaths[26] = {
 	"D:\\Media\\Effect\\ptcl01",
 	"D:\\Media\\Effect\\ptcl01",
 	"D:\\Media\\Effect\\ptcl02",
@@ -73,11 +73,7 @@ char * g_effectPaths[25] = {
 	"D:\\Media\\Effect\\ptclE017",
 	"D:\\Media\\Effect\\ptclE018",
 	"D:\\Media\\Effect\\ptclE019",
-	"D:\\Media\\Effect\\ptclE020"
-};
-
-// Address: 0x001EE794
-char * g_effectPathPtcl00_MAYBE[1] = {
+	"D:\\Media\\Effect\\ptclE020",
 	"D:\\Media\\Effect\\ptcl00"
 };
 

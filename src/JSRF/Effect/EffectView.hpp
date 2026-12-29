@@ -42,7 +42,7 @@ struct EffectKind {
 extern EffectFileState g_effectFileStates[25];
 extern EffectRecordList g_effectSharedRecords[137];
 extern int * g_effectRecordIds[25];
-extern char * g_effectPaths[25];
+extern char * g_effectPaths[26];
 extern char g_effectPathBuffer[260];
 extern int g_effectReadState_MAYBE;
 extern EffectKind g_effectKinds[133];
