@@ -18,23 +18,23 @@ void CPlayer::DealDamage(UINT damage, int reaction, UINT effectKind, int dropsBa
 		}
 		switch (reaction) {
 		case 0:
-			PlayReactionVoice0();
+			PlayFlinchVoice();
 			RumbleHit();
 			break;
 		case 1:
-			PlayReactionVoice1();
+			PlayHurtVoice();
 			RumbleHit();
 			break;
 		case 2:
-			PlayReactionVoice2();
+			PlaySlamVoice();
 			RumbleHit();
 			break;
 		case 3:
-			PlayReactionVoice3();
+			PlayCrashVoice();
 			RumbleHit();
 			break;
 		case 4:
-			PlayReactionVoice4();
+			PlayBurnVoice();
 			RumbleHit();
 			PlayProfKDamageClip();
 			break;
@@ -86,7 +86,7 @@ void CPlayer::UpdateDrop() {
 	FindPriorityContact(&side, &hitSpeed);
 	int push = ePLAYERPUSH_NONE;
 	MoveStep(&push, NULL);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (this->animationDone != 0) {
 		this->invulnerableTimer = this->params->invulnerableTime;
 		this->movementState = MOVESTATE_CRAWL;
@@ -110,7 +110,7 @@ void CPlayer::UpdateCrawl() {
 	FindPriorityContact(&side, &hitSpeed);
 	int push = ePLAYERPUSH_NONE;
 	MoveStep(&push, NULL);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (StickMagnitude() > 0.5f && this->animationLocked == 0) {
 		float step = (1.0f - FAbs(this->speedForwards) / this->stats->move[this->invincible].maxSkateSpeed) * this->stats->move[this->invincible].turnSpread + this->stats->move[this->invincible].turnBase;
 		this->speedForwards = 0.23148148f;
@@ -152,7 +152,7 @@ void CPlayer::UpdateRise() {
 	FindPriorityContact(&side, &hitSpeed);
 	int push = ePLAYERPUSH_NONE;
 	MoveStep(&push, NULL);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (this->animationDone != 0) {
 		EnterSkate(eLANDING_PLAIN);
 	}
@@ -467,7 +467,7 @@ int CPlayer::AirHitRight
 
 // Address: 0x00093CE0
 // Status: matching
-BOOL CPlayer::methodReturn0() {
+BOOL CPlayer::IgnoreHit() {
 	return 0;
 }
 
@@ -574,7 +574,7 @@ int CPlayer::SlamContact(int side, float hitSpeed) {
 	this->cameraMode = CAMMODE_DEFAULT;
 	DealDamage(this->stats->damageSlam, 2, eHITEFFECT_SLAM, 1);
 	this->angles[1] = this->contactAngle;
-	PlayReactionVoice2();
+	PlaySlamVoice();
 	return (this->*g_slamContactHandlers[side])();
 }
 

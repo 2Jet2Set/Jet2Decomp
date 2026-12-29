@@ -234,9 +234,9 @@ void CKigurumi::Reset() {
 // Address: 0x000E24B0
 // Status: matching
 // As CArmed's: a player with a boost throws the member and knocks the costume off.
-void CKigurumi::HandleContacts() {
+void CKigurumi::ReactToContacts() {
 	if (this->armour == 0) {
-		CSquadEnemy::HandleContacts();
+		CSquadEnemy::ReactToContacts();
 		return;
 	}
 	float speed = 0.0f;
@@ -301,8 +301,8 @@ void CKigurumi::HandleContacts() {
 			this->model = (CLayeredModel *)file->models[1];
 			this->flags &= ~eMEMBERFLAG_ARMOURED;
 			this->armour = 0;
-			this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
-			this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &forward);
+			this->owner->PlayEventSound(eENEMYSOUND_HIT, &forward);
+			this->owner->PlayEventSound(eENEMYSOUND_ARMOUROFF, &forward);
 			PopMatrix();
 			return;
 		}
@@ -328,7 +328,7 @@ void MakeKigurumi(CMissionObject * owner) {
 	owner->attack = state;
 	owner->formation = g_kigurumiFormations[owner->memberCount - 1];
 	owner->firstMember = NULL;
-	owner->callback = PlayKigurumiSound;
+	owner->playEventSound = PlayKigurumiSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
 	TranslateCoord(&owner->position.x);

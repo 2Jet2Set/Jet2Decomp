@@ -74,7 +74,7 @@ void CPlayer::victory() {
 	StopLoopSounds();
 	this->cameraMode = CAMMODE_VICTORY;
 	this->requestedAnimation = ePLAYERANIMATION_VICTORY;
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_VICTORY;
 }
 
@@ -97,7 +97,7 @@ void CPlayer::die(int animation) {
 	this->cameraMode = CAMMODE_GAMEOVER;
 	this->requestedAnimation = animation;
 	dropBall();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (this->hasBackTag != 0) {
 		g_lpTagManager.SetTagActive(this->backTagId, 0);
 	}
@@ -120,7 +120,7 @@ void CPlayer::lose() {
 	StopLoopSounds();
 	this->cameraMode = CAMMODE_GAMEOVER;
 	this->requestedAnimation = ePLAYERANIMATION_LOSE;
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	((CPlayerInput *)getParentAction())->state = ePLAYERINPUT_LOST;
 }
 
@@ -255,7 +255,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_CAN1: {
 					cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						UseCanPowerUp(cam->windowID, 1);
+						AddWindowCans(cam->windowID, 1);
 					}
 					this->heldItem = ITEM_NONE;
 					break;
@@ -263,7 +263,7 @@ int CPlayer::useItem(int fromButton) {
 				case ITEM_CAN20: {
 					cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					if (cam != NULL) {
-						UseCanPowerUp(cam->windowID, 0x14);
+						AddWindowCans(cam->windowID, 0x14);
 					}
 					this->heldItem = ITEM_NONE;
 					break;

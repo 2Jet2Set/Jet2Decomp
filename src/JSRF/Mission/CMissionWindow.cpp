@@ -378,7 +378,7 @@ void CMissionWindow::StartCanAnimation() {
 
 // Address: 0x00107E60
 // Status: matching
-void CMissionWindow::StartCanPowerUp(int count) {
+void CMissionWindow::AddCans(int count) {
 	CCanCounter * part = (CCanCounter *)g_lpActMan->GetAction(this->parts[PART_CANS]);
 	if (part != NULL) {
 		part->AddCans(count);
@@ -437,7 +437,7 @@ BOOL CMissionWindow::IsItemRouletteDone() {
 // Address: 0x00108000
 // Status: matching
 // Puts the caption at the index in the state; one that fades out or is deleted is forgotten.
-void CMissionWindow::CloseHudPart(int index, int state) {
+void CMissionWindow::SetCaptionState(int index, int state) {
 	CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[index]);
 	if (part != NULL) {
 		part->SetState(state);
@@ -452,7 +452,7 @@ void CMissionWindow::CloseHudPart(int index, int state) {
 
 // Address: 0x00108050
 // Status: matching
-void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled) {
+void CMissionWindow::SetCaptionFlags(UINT partIndex, UINT maskBits, BOOL enabled) {
 	CCaption * part = (CCaption *)g_lpActMan->GetAction(this->parts[partIndex]);
 	if (part != NULL) {
 		part->SetFlagBits(maskBits, enabled);

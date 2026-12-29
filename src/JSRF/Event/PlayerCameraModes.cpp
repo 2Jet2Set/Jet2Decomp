@@ -2,7 +2,7 @@
 PlayerCamera but for its Exec0Default, with its presets.
 
 The camera has a mode (CameraMode). Three tables give for each mode what runs when it is entered
-(g_modeEnterFunctions), in Exec0Default (g_modeExec0Functions) and in Exec1Default (cameraModeFunctions).
+(g_modeEnterFunctions), in Exec0Default (g_modeExec0Functions) and in Exec1Default (g_modeExec1Functions).
 */
 
 #include "PlayerCameraModes.hpp"
@@ -85,8 +85,8 @@ PlayerCamera::~PlayerCamera() {
 // Address: 0x000A28B0
 // Status: matching
 void PlayerCamera::Exec1Default() {
-	if (cameraModeFunctions[this->mode] != NULL) {
-		(this->*cameraModeFunctions[this->mode])();
+	if (g_modeExec1Functions[this->mode] != NULL) {
+		(this->*g_modeExec1Functions[this->mode])();
 	}
 	this->cameraPosition[0] = this->finalEye.x;
 	this->cameraPosition[1] = this->finalEye.y;
@@ -110,7 +110,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 	D3DRECT * viewport;
 	switch (phase) {
 	case eDRAWPHASE_CAMERA:
-		if (player->boostTimer <= 0 || (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) == 0 || !player->IsInPlay()) {
+		if (player->boostTimer <= 0 || (GetMissionEffects() & eMISSIONEFFECT_BOOST) == 0 || !player->IsInPlay()) {
 			this->boostFrame = 0;
 			this->boostTextureInset = 0.0f;
 			this->boostAlpha = 0xFF;
@@ -148,7 +148,7 @@ void PlayerCamera::DrawListDefault(unsigned phase) {
 		viewport = &this->m_Viewport;
 		g_pMGameGLInterface->setViewport(viewport);
 		g_pMGameGLInterface->SetProjection(this->cameraFov, 1.0f, 5000.0f);
-		if (player->boostTimer > 0 && (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOST) != 0 && player->IsInPlay()) {
+		if (player->boostTimer > 0 && (GetMissionEffects() & eMISSIONEFFECT_BOOST) != 0 && player->IsInPlay()) {
 			if (this->boostFrame == 1) {
 				PushIdentityMatrix();
 				g_boostQuadVertices[0].x = (float)viewport->x1;
@@ -939,7 +939,7 @@ void PlayerCamera::UpdateFirstPerson() {
 // Address: 0x000A4B80
 // Status: matching
 // Shows the parts of the player's window that the mission flags have, and hides the others.
-void PlayerCamera::ShowFlagOverlays() {
+void PlayerCamera::ShowMissionParts() {
 	SetWindowPartFlags(this->windowID, ~g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), FALSE);
 	SetWindowPartFlags(this->windowID, g_lpActMan->GetGlobal(eGLOBAL_MISSIONFLAGS1), TRUE);
 }
@@ -1103,7 +1103,7 @@ PlayerCameraModeFunc g_modeExec0Functions[15] = {
 };
 
 // Address: 0x002155AC
-PlayerCameraModeFunc cameraModeFunctions[15] = {
+PlayerCameraModeFunc g_modeExec1Functions[15] = {
 	&PlayerCamera::Nop0Arg,
 	&PlayerCamera::Nop0Arg,
 	&PlayerCamera::Nop0Arg,

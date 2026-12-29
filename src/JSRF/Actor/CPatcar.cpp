@@ -347,7 +347,7 @@ inline void CPatcar::Patrol() {
 	if (this->owner->IsSoundHandlePlaying(this->sound)) {
 		this->owner->MoveSoundHandle(this->sound, &this->owner->position);
 	} else {
-		this->sound = this->owner->RunCallback(eENEMYSOUND_CARENGINE, &this->owner->position);
+		this->sound = this->owner->PlayEventSound(eENEMYSOUND_CARENGINE, &this->owner->position);
 	}
 }
 
@@ -388,7 +388,7 @@ void CPatcar::BlowUp() {
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_PATCAR);
 		PopMatrix();
-		this->owner->RunCallback(eENEMYSOUND_CARBLOWUP, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_CARBLOWUP, &this->owner->position);
 	}
 }
 
@@ -494,7 +494,7 @@ void CPatcar::SettleCorners() {
 					if (this->owner->IsSoundHandlePlaying(this->cornerSounds[i])) {
 						this->owner->MoveSoundHandle(this->cornerSounds[i], at);
 					} else {
-						this->cornerSounds[i] = this->owner->RunCallback(eENEMYSOUND_CARSCRAPES, at);
+						this->cornerSounds[i] = this->owner->PlayEventSound(eENEMYSOUND_CARSCRAPES, at);
 					}
 					n++;
 				} else {
@@ -726,7 +726,7 @@ void __cdecl MakePatcar(CMissionObject * object, MissionRecord * record) {
 	object->walker = machine;
 	object->firstMember = NULL;
 	object->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW1);
-	object->callback = PlayPatcarSound;
+	object->playEventSound = PlayPatcarSound;
 }
 
 // Address: 0x000E91E0

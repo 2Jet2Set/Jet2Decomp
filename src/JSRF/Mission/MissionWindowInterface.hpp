@@ -86,7 +86,7 @@ int  __cdecl WindowMenuSelection(UINT windowID);
 void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation);
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation);
 void __cdecl StartWindowCanAnimation(UINT ActID);
-void __cdecl UseCanPowerUp(UINT ActID, int count);
+void __cdecl AddWindowCans(UINT ActID, int count);
 void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float throwAngle);
 void __cdecl SetWindowItemRoulette(UINT ActID, int stop);
 BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
@@ -94,7 +94,7 @@ BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
 // The commands of a mission that go through the windows and the overlay
 union CmdArg;
 void ShowPlayerCountdown(CmdArg * args);
-void __cdecl SetPlayerOverlay0(CmdArg * args, int flag);
+void __cdecl SetPlayerDisc(CmdArg * args, int flag);
 void ScriptShowOverlay(CmdArg * lpArg);
 void __cdecl SetScreenElement(CmdArg * args, int flag);
 

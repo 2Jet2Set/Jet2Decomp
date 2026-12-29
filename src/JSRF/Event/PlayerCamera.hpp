@@ -88,7 +88,7 @@ struct PlayerCamera : CDrawBase {
 	virtual void DrawListUncoveredPause(unsigned);
 
 	void SetFade(UINT colour, float step);
-	static void SetOverlaySprayCans(eACTID overlay, int cans);
+	static void SetWindowSprayCans(eACTID overlay, int cans);
 
 	void WallrideCamera(D3DVECTOR * eye, D3DVECTOR * target);
 	void ExecCutscene();
@@ -102,7 +102,7 @@ struct PlayerCamera : CDrawBase {
 	void UpdateStageFall();
 	void EnterFirstPerson();
 	void UpdateFirstPerson();
-	void ShowFlagOverlays();
+	void ShowMissionParts();
 	void KeepViewYaw();
 	UINT GetViewportIndex();
 	void SetViewportRect(D3DRECT * viewport);

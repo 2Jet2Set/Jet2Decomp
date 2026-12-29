@@ -67,7 +67,7 @@ void CAkumu::LateUpdate() {
 	if (this->owner->flags & FLAG_PAINTED) {
 		return;
 	}
-	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+	if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= FLAG_PAINTED;
 		this->state = STATE_TAGGED;
 		this->counter = 0;
@@ -77,13 +77,13 @@ void CAkumu::LateUpdate() {
 		AddMapObject(this->owner->kind, &this->owner->position);
 		if (this->tagFraction > 0.7f && this->tagStage < 3) {
 			this->tagStage++;
-			this->soundHandle = this->owner->RunCallback(eENEMYSOUND_TAGGED1, &this->owner->position);
+			this->soundHandle = this->owner->PlayEventSound(eENEMYSOUND_TAGGED1, &this->owner->position);
 		} else if (this->tagFraction > 0.4f && this->tagStage < 2) {
 			this->tagStage++;
-			this->owner->RunCallback(eENEMYSOUND_TAGGED2, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_TAGGED2, &this->owner->position);
 		} else if (this->tagFraction > 0.1f && this->tagStage < 1) {
 			this->tagStage++;
-			this->owner->RunCallback(eENEMYSOUND_TAGGED1, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_TAGGED1, &this->owner->position);
 		}
 	}
 	if (this->point != -1) {
@@ -425,7 +425,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				if (manager) {
 					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHITONCE, &place, NULL);
 				}
-				this->owner->RunCallback(eENEMYSOUND_RAMMEDONCE, &place);
+				this->owner->PlayEventSound(eENEMYSOUND_RAMMEDONCE, &place);
 				return TRUE;
 			}
 			if (this->hits == 2) {
@@ -439,7 +439,7 @@ BOOL CAkumu::ReactToBoostTouch() {
 				if (manager) {
 					this->headEffect = manager->CreateEffect(eEFFECT_AKUMUHITTWICE, &place, NULL);
 				}
-				this->owner->RunCallback(eENEMYSOUND_RAMMEDTWICE, &place);
+				this->owner->PlayEventSound(eENEMYSOUND_RAMMEDTWICE, &place);
 			}
 			return TRUE;
 		}
@@ -737,7 +737,7 @@ CAkumu::~CAkumu() {
 void CAkumu::Update() {
 	if (this->owner->position.y - 15.0f < g_missionPlayer->playerPosition.y) {
 		if (!(this->owner->flags & FLAG_NOTICED)) {
-			this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 			this->owner->flags |= FLAG_NOTICED;
 		}
 	} else {
@@ -890,7 +890,7 @@ void CAkumu::WindUpPunch() {
 			this->handEffectB = manager->CreateEffect(eEFFECT_AKUMUPUNCH, &place, NULL);
 		}
 		PopMatrix();
-		this->owner->RunCallback(eENEMYSOUND_PUNCH, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_PUNCH, &this->owner->position);
 	}
 	this->ReactToBoostTouch();
 }
@@ -915,7 +915,7 @@ void CAkumu::StartTrail() {
 		if (manager) {
 			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUCHARGE, &place, NULL);
 		}
-		this->owner->RunCallback(eENEMYSOUND_TRAILSTART, &place);
+		this->owner->PlayEventSound(eENEMYSOUND_TRAILSTART, &place);
 	}
 	this->ReactToBoostTouch();
 }
@@ -949,7 +949,7 @@ void CAkumu::ChargeTrail() {
 		if (manager) {
 			this->handEffectA = manager->CreateEffect(eEFFECT_AKUMUTRAIL, &place, NULL);
 		}
-		this->owner->RunCallback(eENEMYSOUND_TRAIL, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_TRAIL, &this->owner->position);
 	} else {
 		CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (manager) {
@@ -981,7 +981,7 @@ void CAkumu::FireTrail() {
 		CHomingTrail * trail = (CHomingTrail *)g_lpActMan->GetAction((eACTID)this->trailId);
 		if (trail) {
 			trail->SetEndpoints(&place, &g_missionPlayer->playerPosition);
-			if (!trail->IsNotEnded()) {
+			if (!trail->IsRunning()) {
 				trail->SetDelete(trail);
 				trail->SetDeleteChild(trail->m_lpChild);
 				this->trailId = -1;
@@ -1026,7 +1026,7 @@ void CAkumu::StartBlast() {
 		this->state = STATE_CHARGE_BLAST;
 		this->animationState = ANIMATION_CHARGE_BLAST;
 		this->counter = 0;
-		this->owner->RunCallback(eENEMYSOUND_BLASTSTART, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_BLASTSTART, &this->owner->position);
 	}
 	this->ReactToBoostTouch();
 }
@@ -1047,7 +1047,7 @@ void CAkumu::ChargeBlast() {
 		TransformVertex(&place.x, NULL);
 		PopMatrix();
 		this->blastId = (eACTID)MakeExpandingBlast(this->owner, &place);
-		this->owner->RunCallback(eENEMYSOUND_BLAST, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_BLAST, &this->owner->position);
 	} else {
 		this->ReactToBoostTouch();
 	}
@@ -1164,7 +1164,7 @@ void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record) {
 	object->position = data->position;
 	object->angles.y = data->targetAngles.x;
 	object->walker = machine;
-	object->callback = PlayAkumuSound;
+	object->playEventSound = PlayAkumuSound;
 }
 
 // Address: 0x000CFA70

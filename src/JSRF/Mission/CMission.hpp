@@ -232,8 +232,8 @@ enum eCMD {
 	CMD_SETBGMENABLED               = 200,
 	CMD_SHOWCOUNTDOWN               = 202,
 	CMD_SHOWOVERLAY                 = 203,
-	CMD_SHOWOVERLAY0                = 204,
-	CMD_HIDEOVERLAY0                = 205,
+	CMD_SHOWDISC                    = 204,
+	CMD_HIDEDISC                    = 205,
 	CMD_SHOWSCREENELEMENT           = 206,
 	CMD_HIDESCREENELEMENT           = 207,
 	CMD_SETPAUSEOPTIONS             = 208,
@@ -326,7 +326,7 @@ struct BinDeathBall {
 	DWORD     unused_0x0C;
 };
 
-// The effects that a mission switches off (MissionBin::missionFlags[4]); getMissionFlags5Inverted gives those that
+// The effects that a mission switches off (MissionBin::missionFlags[4]); GetMissionEffects gives those that
 // it leaves on
 enum eMISSIONEFFECT {
 	eMISSIONEFFECT_GRIND          = 1 <<  0,
@@ -447,7 +447,7 @@ struct ActIdList {
 #include "MissionStats.hpp"
 
 // A mission: loads its files and runs its commands. In each frame the function of the state
-// nextSwitcherFunction is called.
+// nextState is called.
 struct CMission : CActBase {
 	BOOL   loadOnly;                           // 0x44
 	UINT   setupProgress;                      // 0x48, 1 the bin is loaded, 2 the stage too, 3 all is made
@@ -455,7 +455,7 @@ struct CMission : CActBase {
 	UINT   idDigits34;                         // 0x50
 	UINT   nextIdDigits34;                     // 0x54
 	UINT   missionId;                          // 0x58, chapter << 16 | idDigits34
-	UINT   nextSwitcherFunction;               // 0x5C
+	UINT   nextState;                          // 0x5C
 	DWORD  unused_0x60;
 	struct Resource * resources;               // 0x64
 	UINT   resourceCnt;                        // 0x68
@@ -507,7 +507,7 @@ struct CMission : CActBase {
 	int    choiceMade; // 0x29C, a choice was made in the window menu
 	int    yesNoResponses[4];                  // 0x2A0
 	UINT   nextImmediateCmdIndex;              // 0x2B0
-	UINT   returnSwitcherFunction;             // 0x2B4
+	UINT   returnState;                        // 0x2B4
 	PlayerStart perPlayer[32];                 // 0x2B8, by player slot
 	PlayerStart victoryStarts[32];             // 0x938
 	Cmd *  currentBlockingCmd;                 // 0xFB8
@@ -671,12 +671,12 @@ struct CMission : CActBase {
 	};
 
 	// What each of the four Exec0 functions calls for a state; NULL for nothing
-	typedef void (CMission::*SwitcherMethod)();
+	typedef void (CMission::*StateMethod)();
 	void Nop0Arg() { }   // what the tables hold for a state with nothing to do
-	static SwitcherMethod fMissionDefaultMethods[STATE_NUM];
-	static SwitcherMethod fMissionUncoveredPauseMethods[STATE_NUM];
-	static SwitcherMethod fMissionCoveredPauseMethods[STATE_NUM];
-	static SwitcherMethod fMissionEventMethods[STATE_NUM];
+	static StateMethod fMissionDefaultMethods[STATE_NUM];
+	static StateMethod fMissionUncoveredPauseMethods[STATE_NUM];
+	static StateMethod fMissionCoveredPauseMethods[STATE_NUM];
+	static StateMethod fMissionEventMethods[STATE_NUM];
 
 	UINT setupFromBin(BOOL loadBin); // returns setupProgress
 	void WaitMssnBin();
@@ -694,7 +694,7 @@ struct CMission : CActBase {
 	void WaitCopSpawnView();
 	void OpenMissionStartWindow();
 	void ShowFlagResults();
-	void WaitForOverlayAnswer();
+	void WaitResultsAnswer();
 	void SendPlayersAlongPath();
 	void ShowBallResults();
 
@@ -717,7 +717,7 @@ struct CMission : CActBase {
 	void RegisterPlayerFile();
 	void RestartWithNewPlayer();
 	void DeleteWhenNextMssnReady();
-	void handleMssnExit(UINT exitIndex);
+	void LeaveByExit(UINT exitIndex);
 	void AddCarToSet(int key, UINT flags, UINT carId, float startDistance, float speed);
 	BOOL IsWinningTeam(UINT team);
 	BOOL CheckLapsComplete(int lapCount, DWORD dwPathIndex);
@@ -791,8 +791,8 @@ struct CMission : CActBase {
 	void UpdateScriptTexts();
 	void SetGameFlags();
 	void setPauseOptions(Cmd * args);
-	void ShowOverlay0(Cmd * cmd);
-	void HideOverlay0(Cmd * cmd);
+	void ShowDisc(Cmd * cmd);
+	void HideDisc(Cmd * cmd);
 	void ShowScreenElement(Cmd * cmd);
 	void HideScreenElement(Cmd * cmd);
 	void RankRace();
@@ -821,7 +821,7 @@ struct CMission : CActBase {
 	void StartCanCatch();
 	void runListenerCmds(Cmd * cmds, UINT count);
 	int  startBlockingCall();                                  // returns the opcode, or -1
-	void setNextSwitchFuncFromCmdID(int opcode);
+	void SetStateForCmd(int opcode);
 	void runNonblockingCmd(Cmd * cmds, UINT index);
 	int  RunUntilBlockingCmd();                                // returns the opcode, or -1
 	void runNonblockingCmds(Cmd * calls, UINT count);
@@ -1099,7 +1099,7 @@ void ResetPlayerGlobals();
 void FillPauseSummary(struct MissionStats * out);
 void SetStageAnimGroup(int animGroup);
 int TextureKeyForKind(int kind);
-UINT getMissionFlags5Inverted();
+UINT GetMissionEffects();
 void resolveMissionBinPtrs(MissionBin * mssn);
 // Whether Professor K remarks on this: a bit of CMission::profKModeSettings
 BOOL testProfKMode(UINT index, UINT mask);

@@ -374,7 +374,7 @@ struct CGraffitiMenu : CActBase {
 	void DrawColourPickerCursor();
 	void DrawColourPicker();
 	int  InputSaveBox();
-	int  InputYesNoBare();
+	int  InputYesNo();
 	void MakeSaveName(DWORD fromHardDisk, int index);
 	void AllocSaveBlocks();
 	void FreeSaveBlocks();
@@ -437,8 +437,8 @@ struct CGraffitiMenu : CActBase {
 	void DrawSavedLayer(int index);
 	void DrawPreviewQuad(int index, D3DCOLOR colour);
 	void CopyFilePicture(int layer);
-	void CopyPixelsToSecondHalf(int backupIndex);
-	void CopyPixelsFromSecondHalf(int backupIndex);
+	void BackUpTagPixels(int backupIndex);
+	void RestoreTagPixels(int backupIndex);
 	void DrawTagQuad(int index, int customIndex, int unused);
 	void DrawPlainTagQuad(int index);
 	void RenderPicture(int layer);

@@ -312,7 +312,7 @@ void CTrainMachine::LayRibbon(int index, BOOL create) {
 	if (this->owner->IsSoundHandlePlaying(this->ribbonSounds[index])) {
 		this->owner->MoveSoundHandle(this->ribbonSounds[index], &position);
 	} else {
-		this->ribbonSounds[index] = this->owner->RunCallback(eENEMYSOUND_RIBBON, &position);
+		this->ribbonSounds[index] = this->owner->PlayEventSound(eENEMYSOUND_RIBBON, &position);
 	}
 }
 
@@ -337,7 +337,7 @@ void CTrainMachine::Shoot(int index) {
 		effects->CreateEffect(eEFFECT_TRAINSHOT, &position, &direction);
 	}
 	PopMatrix();
-	this->owner->RunCallback(eENEMYSOUND_TRAINSHOT, &position);
+	this->owner->PlayEventSound(eENEMYSOUND_TRAINSHOT, &position);
 }
 
 // Address: 0x000F25E0
@@ -361,7 +361,7 @@ void CTrainMachine::MoveEffects() {
 			if (this->owner->IsSoundHandlePlaying(this->effectSounds[i])) {
 				this->owner->MoveSoundHandle(this->effectSounds[i], &position);
 			} else {
-				this->effectSounds[i] = this->owner->RunCallback(eENEMYSOUND_TRAINEFFECT, &position);
+				this->effectSounds[i] = this->owner->PlayEventSound(eENEMYSOUND_TRAINEFFECT, &position);
 			}
 		}
 	}
@@ -445,7 +445,7 @@ void CTrainMachine::Exec0() {
 			if (this->owner->IsSoundHandlePlaying(this->gunSounds[i])) {
 				this->owner->MoveSoundHandle(this->gunSounds[i], &position);
 			} else {
-				this->gunSounds[i] = this->owner->RunCallback(eENEMYSOUND_TRAINGUN, &position);
+				this->gunSounds[i] = this->owner->PlayEventSound(eENEMYSOUND_TRAINGUN, &position);
 			}
 			if (this->gunStates[i] == PART_STARTS) {
 				if (AdvanceMotionFrame(this->body->gunClips[i], &this->body->gunFrames[i], 0.5f, TRUE)) {
@@ -810,7 +810,7 @@ void CTrainMachine::SetGunState(int index, BOOL finish) {
 			this->body->model->LoadMeshMatrix(g_gunParts[index]);
 			TransformVertex(&position.x, &g_gunSoundPlace.x);
 			PopMatrix();
-			this->owner->RunCallback(eENEMYSOUND_TRAINGUNOPENS, &position);
+			this->owner->PlayEventSound(eENEMYSOUND_TRAINGUNOPENS, &position);
 		}
 	} else if (this->gunStates[index] != PART_OFF) {
 		this->body->gunClips[index] = this->body->animations[index + 10];

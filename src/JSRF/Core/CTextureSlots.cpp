@@ -27,58 +27,58 @@ CTextureSlots::CTextureSlots() {
 	for (int m = 0; m < 500; m++) {
 		this->slotUsed[m] = FALSE;
 	}
-	this->key100Index = 0;
-	this->key101Index = 0;
+	this->characterLightIndex = 0;
+	this->stageLightIndex = 0;
 	for (int k = 0; k < 10; k++) {
-		this->key100Handles[k] = 0xFFFFFFFF;
-		this->key101Handles[k] = 0xFFFFFFFF;
+		this->characterLightHandles[k] = 0xFFFFFFFF;
+		this->stageLightHandles[k] = 0xFFFFFFFF;
 	}
 	this->lastKey = 0x10000;
 }
 
 // Address: 0x0006E0B0
 // Status: matching
-void CTextureSlots::SetKey100Handle(UINT index, DWORD handle) {
+void CTextureSlots::SetCharacterLightHandle(UINT index, DWORD handle) {
 	if (index < 10) {
-		this->key100Handles[index] = handle;
+		this->characterLightHandles[index] = handle;
 	}
 }
 
 // Address: 0x0006E0D0
 // Status: matching
-void CTextureSlots::SetKey101Handle(UINT index, DWORD handle) {
+void CTextureSlots::SetStageLightHandle(UINT index, DWORD handle) {
 	if (index < 10) {
-		this->key101Handles[index] = handle;
+		this->stageLightHandles[index] = handle;
 	}
 }
 
 // Address: 0x0006E0F0
 // Status: matching
-void CTextureSlots::SetKey100Index(UINT index) {
+void CTextureSlots::SetCharacterLightIndex(UINT index) {
 	if (index < 10) {
-		this->key100Index = index;
+		this->characterLightIndex = index;
 	}
 }
 
 // Address: 0x0006E110
 // Status: matching
-void CTextureSlots::SetKey101Index(UINT index) {
+void CTextureSlots::SetStageLightIndex(UINT index) {
 	if (index < 10) {
-		this->key101Index = index;
+		this->stageLightIndex = index;
 	}
 }
 
 // Address: 0x0006E130
 // Status: matching
 // The slot of a key, -1 if it has none. 0x100 and 0x101 stand for the current entries of
-// key100Handles and key101Handles.
+// characterLightHandles and stageLightHandles.
 int CTextureSlots::getTexIndex(UINT key) {
 	switch (key) {
 	case eTEXTUREKEY_CHARACTERLIGHT:
-		key = this->key100Handles[this->key100Index];
+		key = this->characterLightHandles[this->characterLightIndex];
 		break;
 	case eTEXTUREKEY_STAGELIGHT:
-		key = this->key101Handles[this->key101Index];
+		key = this->stageLightHandles[this->stageLightIndex];
 		break;
 	}
 	for (TextureSlot * node = this->buckets[key & 0xFF]; node != NULL; node = node->next) {

@@ -165,7 +165,7 @@ void CPlayerEffects::Exec1Default() {
 	boneSpan.x = player->attachPointsWorld[4].x - player->attachPointsWorld[3].x;
 	boneSpan.y = player->attachPointsWorld[4].y - player->attachPointsWorld[3].y;
 	boneSpan.z = player->attachPointsWorld[4].z - player->attachPointsWorld[3].z;
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_GRIND) {
+	if (GetMissionEffects() & eMISSIONEFFECT_GRIND) {
 		D3DVECTOR dir = velocity;
 		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
 			speedEffectStrength(strength, player);
@@ -181,7 +181,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[3], &this->active[3], FALSE, eEFFECT_GRINDBRAKE, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 0.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SLIDE) {
+	if (GetMissionEffects() & eMISSIONEFFECT_SLIDE) {
 		D3DVECTOR dir = velocity;
 		if (FAbs(player->speedForwards) >= grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) {
 			speedEffectStrength(strength, player);
@@ -202,7 +202,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[15], &this->active[15], (player->animationFlags & eANIMFLAG_SLIDEDUST1) != 0, eEFFECT_FEET, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, NULL, TRUE, strength);
 		}
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_DUST) {
+	if (GetMissionEffects() & eMISSIONEFFECT_DUST) {
 		D3DVECTOR dir2 = velocity;
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 1.0f) {
 			strength = player->speedForwards * 0.432f;
@@ -216,13 +216,13 @@ void CPlayerEffects::Exec1Default() {
 	D3DVECTOR * bone = &player->attachPointsWorld[3];
 	keepEffect(effects, &this->handles[6], &this->active[6], (player->animationFlags & eANIMFLAG_SPRAYTAG) != 0, eEFFECT_SPRAYTAG, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
 	keepEffect(effects, &this->handles[7], &this->active[7], (player->animationFlags & eANIMFLAG_SPRAYAIR) != 0, eEFFECT_SPRAYAIR, bone, &boneSpan, &boneSpan, FALSE, 0.0f);
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_BOOSTTRAIL) {
+	if (GetMissionEffects() & eMISSIONEFFECT_BOOSTTRAIL) {
 		D3DVECTOR dir = velocity;
 		vNormalized(&dir, &dir);
 		keepEffect(effects, &this->handles[8], &this->active[8], player->boostTimer != 0, eEFFECT_BOOST, &player->attachPointsWorld[ePLAYERPOINT_BOOST0], NULL, &dir, TRUE, 1.0f);
 		keepEffect(effects, &this->handles[9], &this->active[9], player->boostTimer != 0, eEFFECT_BOOST, &player->attachPointsWorld[ePLAYERPOINT_BOOST1], NULL, &dir, TRUE, 1.0f);
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SKATETRAIL) {
+	if (GetMissionEffects() & eMISSIONEFFECT_SKATETRAIL) {
 		D3DVECTOR dir = velocity;
 		vNormalized(&dir, &dir);
 		if (player->boostTimer == 0 && (player->animationFlags & eANIMFLAG_SKATETRAIL) && player->wallAttribute != 2) {
@@ -240,7 +240,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[13], &this->active[13], FALSE, eEFFECT_SKATETRAIL2, &player->attachPointsWorld[ePLAYERPOINT_FOOT1], NULL, &dir, TRUE, 1.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WATERTRAIL) {
+	if (GetMissionEffects() & eMISSIONEFFECT_WATERTRAIL) {
 		if (FSqrt(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z) > 0.1f) {
 			strength = player->speedForwards * 0.61714286f;
 			strength = fmin(strength, 1.0f);
@@ -252,7 +252,7 @@ void CPlayerEffects::Exec1Default() {
 			keepEffect(effects, &this->handles[19], &this->active[19], FALSE, eEFFECT_WATERTRAIL, &player->waterPoint, NULL, NULL, TRUE, 0.0f);
 		}
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_HEADWIND) {
+	if (GetMissionEffects() & eMISSIONEFFECT_HEADWIND) {
 		PushIdentityMatrix();
 		RotateX(player->angles[0]);
 		RotateZ(player->angles[2]);

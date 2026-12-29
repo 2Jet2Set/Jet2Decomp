@@ -273,7 +273,7 @@ void CHarrier::BlowUp() {
 	if (this->flySound != 0) {
 		this->owner->StopSoundHandle(&this->flySound);
 	}
-	this->owner->RunCallback(eENEMYSOUND_BLOWUP, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_BLOWUP, &this->owner->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 
@@ -399,7 +399,7 @@ void __cdecl MakeHarrier(CMissionObject * owner, MissionRecord * record) {
 	owner->walker = machine;
 	owner->firstMember = NULL;
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
-	owner->callback = PlayHarrierSound;
+	owner->playEventSound = PlayHarrierSound;
 }
 
 // Address: 0x000DC470

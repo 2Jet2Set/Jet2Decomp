@@ -544,7 +544,7 @@ void CManikin::LateUpdate() {
 	vDiff(&offset, &this->position, &this->owner->position);
 	this->distance = vNorm(&offset);
 	AddMapObject(this->owner->kind, &this->owner->position);
-	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+	if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= eOBJECTFLAG_BEATEN;
 	}
 }

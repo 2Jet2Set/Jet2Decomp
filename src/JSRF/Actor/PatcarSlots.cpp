@@ -34,7 +34,7 @@ void CPatcar::UpdatePose() {
 void CPatcar::UpdateContacts() {
 	this->SettleCorners();
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= eOBJECTFLAG_BEATEN;
 			this->state = STATE_STOP_TAGGED;
 			this->owner->CountDefeated(1);

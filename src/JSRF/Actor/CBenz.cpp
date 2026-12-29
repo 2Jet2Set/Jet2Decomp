@@ -269,7 +269,7 @@ void CBenz::StopTagged() {
 	this->counter = 0;
 	this->owner->speed = 0;
 	this->owner->StopSoundHandle(&this->handle);
-	this->owner->RunCallback(eENEMYSOUND_CARSTOPS, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_CARSTOPS, &this->owner->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 
@@ -281,7 +281,7 @@ void CBenz::BecomeWreck() {
 		this->state = STATE_BLOW_UP;
 		this->owner->flags |= FLAG_WRECK;
 		this->owner->flags |= eOBJECTFLAG_OVER;
-		this->owner->RunCallback(eENEMYSOUND_CARWRECK, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_CARWRECK, &this->owner->position);
 	}
 }
 
@@ -303,7 +303,7 @@ void CBenz::BlowUp() {
 		RotateZ(this->owner->angles.z);
 		SpawnFadingModel(eFADINGMODEL_BENZ);
 		PopMatrix();
-		this->owner->RunCallback(eENEMYSOUND_CARBLOWUP, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_CARBLOWUP, &this->owner->position);
 	}
 }
 
@@ -407,7 +407,7 @@ void CBenz::SettleOnFloor() {
 					if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 						this->owner->MoveSoundHandle(this->sounds[i], at);
 					} else {
-						this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_CARSCRAPES, at);
+						this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_CARSCRAPES, at);
 					}
 					n++;
 				} else {
@@ -664,7 +664,7 @@ void __cdecl MakeBenz(CMissionObject * object, MissionRecord * record) {
 	object->walker = machine;
 	object->firstMember = NULL;
 	object->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW1);
-	object->callback = PlayBenzSound;
+	object->playEventSound = PlayBenzSound;
 }
 
 

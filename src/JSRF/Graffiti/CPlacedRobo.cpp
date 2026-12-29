@@ -140,7 +140,7 @@ void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record) 
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CPlacedRobo * member = new CPlacedRobo(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)(eACTFLAG_OPAQUE1 | eACTFLAG_SORTED3 | eACTFLAG_SHADOW2), entry);
 		member->AddToOwner(prev, owner, i);
-		owner->callback = PlayRoboSound;
+		owner->playEventSound = PlayRoboSound;
 		prev = member;
 	}
 }
@@ -352,7 +352,7 @@ void CPlacedRobo::LaunchBombs() {
 		if (effects != NULL) {
 			effects->CreateEffect(eEFFECT_ROBOBOMBS, &place, NULL);
 		}
-		this->owner->RunCallback(eENEMYSOUND_LAUNCHBOMBS, &place);
+		this->owner->PlayEventSound(eENEMYSOUND_LAUNCHBOMBS, &place);
 		if (++this->column > 2) {
 			this->column = 0;
 		}
@@ -382,7 +382,7 @@ void CPlacedRobo::WaitToLaunch() {
 			this->state = STATE_LAUNCH_BOMBS;
 			this->animation2 = this->animations[2];
 			this->frame2 = 0.0f;
-			this->owner->RunCallback(eENEMYSOUND_OPENLAUNCHER, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_OPENLAUNCHER, &this->position);
 		}
 	} else if (this->flags & FLAG_PAINTED_ON) {
 		this->state = STATE_TURN_TO_NEXT_SIDE;
@@ -483,7 +483,7 @@ void CPlacedRobo::FollowFeet() {
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTDOWN, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTDOWN, (D3DVECTOR *)&this->feet[i]);
 		case FOOT_STANDS:
 			effects->SetPosition(this->footEffects[i], (D3DVECTOR *)&this->feet[i]);
 			break;
@@ -492,7 +492,7 @@ void CPlacedRobo::FollowFeet() {
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->StopSoundHandle(&this->sounds[i]);
 			}
-			this->sounds[i] = this->owner->RunCallback(eENEMYSOUND_FOOTUP, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[i] = this->owner->PlayEventSound(eENEMYSOUND_FOOTUP, (D3DVECTOR *)&this->feet[i]);
 		case FOOT_IN_AIR:
 			if (this->owner->IsSoundHandlePlaying(this->sounds[i])) {
 				this->owner->MoveSoundHandle(this->sounds[i], (D3DVECTOR *)&this->feet[i]);
@@ -502,7 +502,7 @@ void CPlacedRobo::FollowFeet() {
 		if (this->owner->IsSoundHandlePlaying(this->sounds[4 + i])) {
 			this->owner->MoveSoundHandle(this->sounds[4 + i], (D3DVECTOR *)&this->feet[i]);
 		} else {
-			this->sounds[4 + i] = this->owner->RunCallback(eENEMYSOUND_FOOT, (D3DVECTOR *)&this->feet[i]);
+			this->sounds[4 + i] = this->owner->PlayEventSound(eENEMYSOUND_FOOT, (D3DVECTOR *)&this->feet[i]);
 		}
 	}
 	D3DVECTOR top = { 0.0f, 44.2253f, 6.3819f };

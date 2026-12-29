@@ -18,7 +18,7 @@ struct CKigurumi : CSquadEnemy {
 	CKigurumi(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CKigurumi();
 	virtual void Reset();
-	virtual void HandleContacts();
+	virtual void ReactToContacts();
 };
 
 // The sound for an event of the owner

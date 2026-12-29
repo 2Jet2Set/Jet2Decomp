@@ -173,9 +173,9 @@ void CPlacedKigurumi::PlaceAtStart() {
 // Address: 0x000E2D60
 // Status: matching
 // A player with a boost throws the enemy and knocks the costume off.
-void CPlacedKigurumi::HandleContacts() {
+void CPlacedKigurumi::ReactToContacts() {
 	if (this->armour == 0) {
-		CPlacedEnemy::HandleContacts();
+		CPlacedEnemy::ReactToContacts();
 		return;
 	}
 	ColliderResult * hit = this->sphereQuery.results;
@@ -213,8 +213,8 @@ void CPlacedKigurumi::HandleContacts() {
 				this->model = (CLayeredModel *)file->models[3];
 				this->flags &= ~eMEMBERFLAG_ARMOURED;
 				this->armour = 0;
-				this->owner->RunCallback(eENEMYSOUND_HIT, &side);
-				this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &side);
+				this->owner->PlayEventSound(eENEMYSOUND_HIT, &side);
+				this->owner->PlayEventSound(eENEMYSOUND_ARMOUROFF, &side);
 				PopMatrix();
 				return;
 			}
@@ -235,7 +235,7 @@ void __cdecl MakePlacedKigurumi(CMissionObject * owner, PlacedEnemyRecords * rec
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
-	owner->callback = PlayPlacedKigurumiSound;
+	owner->playEventSound = PlayPlacedKigurumiSound;
 }
 
 // Address: 0x000E3060

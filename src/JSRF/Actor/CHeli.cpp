@@ -434,12 +434,12 @@ void CHeli::Shoot() {
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->MoveSoundHandle(this->gunSound, &this->owner->position);
 	} else {
-		this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->owner->position);
+		this->gunSound = this->owner->PlayEventSound(eENEMYSOUND_GUN, &this->owner->position);
 	}
 	if (this->owner->IsSoundHandlePlaying(this->hitSound)) {
 		this->owner->MoveSoundHandle(this->hitSound, &g_missionPlayer->playerPosition);
 	} else {
-		this->hitSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &g_missionPlayer->playerPosition);
+		this->hitSound = this->owner->PlayEventSound(eENEMYSOUND_GUNHITS, &g_missionPlayer->playerPosition);
 	}
 }
 
@@ -563,7 +563,7 @@ void __cdecl MakeHeli(CMissionObject * owner, MissionRecord * record) {
 	owner->walker = machine;
 	owner->firstMember = NULL;
 	owner->m_ActFlag = (eACTFLAG)(owner->m_ActFlag | eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
-	owner->callback = PlayHeliSound;
+	owner->playEventSound = PlayHeliSound;
 }
 
 // Address: 0x000E1430

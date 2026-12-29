@@ -49,7 +49,7 @@ extern D3DRECT g_viewportsByPlayerCount[5][4];
 typedef void (PlayerCamera::*PlayerCameraModeFunc)();
 extern PlayerCameraModeFunc g_modeEnterFunctions[15];
 extern PlayerCameraModeFunc g_modeExec0Functions[15];
-extern PlayerCameraModeFunc cameraModeFunctions[15];
+extern PlayerCameraModeFunc g_modeExec1Functions[15];
 
 // What a computer player does at a node of its way
 enum ePATHNODE {

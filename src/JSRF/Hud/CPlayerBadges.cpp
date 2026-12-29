@@ -11,7 +11,7 @@ CPlayerBadges, the badges of the players in a versus game.
 // Address: 0x0010C280
 // Status: matching
 // Not %: it compiles to other code.
-int CPlayerBadges::RemainderOfTen(int number) {
+int CPlayerBadges::LastDigit(int number) {
 	return number - number / 10 * 10;
 }
 
@@ -376,7 +376,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 						badge->digits[1][2].y = badge->digits[1][0].y + 19.0f;
 						badge->digits[1][3].x = badge->digits[1][1].x;
 						badge->digits[1][3].y = badge->digits[1][2].y;
-						int digit = this->RemainderOfTen(badge->number);
+						int digit = this->LastDigit(badge->number);
 						badge->digits[1][0].u = g_hudDigitGlyphs[digit].u0;
 						badge->digits[1][0].v = g_hudDigitGlyphs[digit].v0;
 						badge->digits[1][1].u = g_hudDigitGlyphs[digit].u1;

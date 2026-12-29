@@ -131,8 +131,8 @@ void LightStack::ApplyPartLights(BOOL secondDirection) {
 	g_pMGameGLInterface->setLightDirection((D3DVECTOR *)&this->currentPart->lightDirection1);
 	g_pMGameGLInterface->setLightColour(this->currentPart->lightColour);
 	g_pMGameGLInterface->setAmbient(this->currentPart->ambient);
-	g_textureSlots.SetKey100Index(g_lightStack.currentPart->key100Index);
-	g_textureSlots.SetKey101Index(g_lightStack.currentPart->key101Index);
+	g_textureSlots.SetCharacterLightIndex(g_lightStack.currentPart->characterLightIndex);
+	g_textureSlots.SetStageLightIndex(g_lightStack.currentPart->stageLightIndex);
 	SetStageAnimGroup(g_lightStack.currentPart->animGroup);
 	RotateLightVectors();
 	if (g_fogEnable != this->currentPart->fogEnable) {

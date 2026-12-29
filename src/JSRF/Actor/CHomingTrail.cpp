@@ -79,7 +79,7 @@ void CHomingTrail::SetEndpoints(D3DVECTOR * start, D3DVECTOR * end) {
 
 // Address: 0x000CFB40
 // Status: matching
-BOOL CHomingTrail::IsNotEnded() {
+BOOL CHomingTrail::IsRunning() {
 	if (!(this->flags & FLAG_ENDED)) {
 		return TRUE;
 	}

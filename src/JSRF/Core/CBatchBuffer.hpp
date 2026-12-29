@@ -40,8 +40,8 @@ struct BatchDrawRecord {
 	UINT               primCount;
 	UINT               startIndex;
 	BatchTexture * texture;
-	float              pos[11][2];  // 0x0C, how far the paint has faded in: [0] back tag, [1] front tag
-	float              pos2[11][2]; // 0x64, the state of the paint, 0.25 each, 1.75 for none
+	float              paintFades[11][2]; // 0x0C, how far the paint has faded in: [0] back tag, [1] front tag
+	float              paintStates[11][2]; // 0x64, the state of the paint, 0.25 each, 1.75 for none
 
 	BatchDrawRecord();
 	~BatchDrawRecord();  // empty

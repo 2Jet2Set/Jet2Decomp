@@ -194,7 +194,7 @@ struct CSquadEnemy : CActBase, CMissionMember {
 	virtual void StartFatalFall();
 	virtual void FatalFall();
 	virtual void Vanish();
-	virtual void HandleContacts();
+	virtual void ReactToContacts();
 	virtual void PlayStand();
 	virtual void PlayWalk();
 	virtual void PlayDive();

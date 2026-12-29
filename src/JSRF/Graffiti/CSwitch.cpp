@@ -144,7 +144,7 @@ void CSwitch::Exec0Default() {
 // save data keeps that it is done.
 void CSwitch::Exec1Default() {
 	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags |= eMEMBERFLAG_BEATEN;
 			this->RemoveFromOwner();
 			this->animation = this->animation2;

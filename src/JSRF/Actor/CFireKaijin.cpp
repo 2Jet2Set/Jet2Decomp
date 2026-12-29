@@ -557,7 +557,7 @@ void CFireKaijin::Update() {
 		if (this->owner->IsSoundHandlePlaying(this->handle)) {
 			this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 		} else {
-			this->handle = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
+			this->handle = this->owner->PlayEventSound(eENEMYSOUND_WALK, &this->owner->position);
 		}
 	} else {
 		this->owner->StopSoundHandle(&this->handle);
@@ -569,7 +569,7 @@ void CFireKaijin::Update() {
 void CFireKaijin::LateUpdate() {
 	this->DropToGround();
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= eOBJECTFLAG_BEATEN;
 			this->owner->flags &= ~(FLAG_THROWN | FLAG_LIES);
 			this->state = STATE_FADE_OUT;
@@ -585,7 +585,7 @@ void CFireKaijin::LateUpdate() {
 			if (effects != NULL) {
 				effects->DeleteEffect(this->effectHandle);
 			}
-			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->owner->position);
 		} else {
 			AddMapObject(this->owner->kind, &this->owner->position);
 		}
@@ -693,7 +693,7 @@ void CFireKaijin::WalkToStop() {
 			D3DVECTOR difference;
 			vDiff(&difference, this->owner->target, &point);
 			this->aimPitch = ATan(difference.y, FSqrt(difference.x * difference.x + difference.z * difference.z));
-			this->owner->RunCallback(eENEMYSOUND_RAISE, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_RAISE, &this->owner->position);
 		}
 	}
 	this->ReactToBodyHit();
@@ -722,8 +722,8 @@ void CFireKaijin::AimFlame() {
 			effects->SetEmissionStopped(this->effectHandle, 1);
 		}
 		this->flameOn = 1;
-		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
-		this->owner->RunCallback(eENEMYSOUND_SHOT, &a);
+		this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_SHOT, &a);
 	}
 	this->ReactToBodyHit();
 }
@@ -850,7 +850,7 @@ found:
 		action->Stop();
 		this->flameAction = -1;
 	}
-	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_HIT, &this->owner->position);
 }
 
 // Address: 0x000D9390
@@ -862,7 +862,7 @@ void __cdecl MakeFireKaijin(CMissionObject * owner, MissionRecord * record) {
 	machine->points = (RoutePoint *)record->data;
 	machine->count = record->count;
 	owner->walker = machine;
-	owner->callback = PlayFireKaijinSound;
+	owner->playEventSound = PlayFireKaijinSound;
 }
 
 // Address: 0x000D9410

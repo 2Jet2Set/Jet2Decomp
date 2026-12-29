@@ -40,10 +40,10 @@ struct CTextureSlots {
 	TextureSlot *   buckets[256];     // 0x14
 	TextureSlot * * bucketTails[256]; // 0x414, the last link of each bucket
 	BOOL                     slotUsed[500];    // 0x814
-	UINT                     key100Index;        // the entry of key100Handles that key 0x100 stands for
-	UINT                     key101Index;        // the entry of key101Handles that key 0x101 stands for
-	UINT                     key100Handles[10];  // keys of textures of the stage, chosen by the light region
-	UINT                     key101Handles[10];
+	UINT                     characterLightIndex;       // the entry of characterLightHandles that key 0x100 stands for
+	UINT                     stageLightIndex;           // the entry of stageLightHandles that key 0x101 stands for
+	UINT                     characterLightHandles[10]; // keys of textures of the stage, chosen by the light region
+	UINT                     stageLightHandles[10];
 	UINT                     lastKey;          // 0x103C, the last that CreateRenderTargetKey made
 
 	CTextureSlots();
@@ -53,13 +53,13 @@ struct CTextureSlots {
 
 	void ReleaseTexture(UINT key);
 	int getTexIndex(UINT key);
-	void SetKey100Index(UINT index);
-	void SetKey101Index(UINT index);
+	void SetCharacterLightIndex(UINT index);
+	void SetStageLightIndex(UINT index);
 	UINT CreateRenderTargetKey(UINT size);
 	UINT CreateBlankTextureKey(UINT size);
 	UINT LoadFixedKeyTexture(int index, UINT texture);
-	void SetKey100Handle(UINT index, DWORD handle);
-	void SetKey101Handle(UINT index, DWORD handle);
+	void SetCharacterLightHandle(UINT index, DWORD handle);
+	void SetStageLightHandle(UINT index, DWORD handle);
 	DWORD ParseTexture(void * texData);
 	DWORD ParseTextureList(void * records);
 	void ReleaseTextureList(DWORD handle);

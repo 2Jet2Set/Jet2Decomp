@@ -201,7 +201,7 @@ struct CMissionObject : CActBase {
 	DWORD     unused_0xDC;       // 0xDC
 	CMissionObject * chainPrev; // 0xE0
 	CMissionObject * chainNext; // 0xE4
-	int       (__cdecl * callback)(int event, D3DVECTOR * position); // 0xE8, the sound for an event
+	int       (__cdecl * playEventSound)(int event, D3DVECTOR * position); // 0xE8, the sound for an event
 
 	CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CMissionObject();
@@ -216,7 +216,7 @@ struct CMissionObject : CActBase {
 	BOOL StartRoute();
 	int  UpdateRoute();
 	void CountDefeated(int count);
-	int  RunCallback(int event, D3DVECTOR * position);
+	int  PlayEventSound(int event, D3DVECTOR * position);
 	void StopSoundHandle(int * handle);
 	BOOL IsSoundHandlePlaying(int handle);
 	void MoveSoundHandle(int sound, D3DVECTOR * position);

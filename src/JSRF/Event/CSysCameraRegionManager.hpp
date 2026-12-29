@@ -69,9 +69,9 @@ struct CSysCameraRegionManager {
 	CameraRegion * AddCameraRegion(CameraRegionSource * source);
 	void freeCameraRegion(void * region);
 	CameraRegionMember * AddMember();
-	void RemoveCameraMember(void * member);
+	void RemoveMember(void * member);
 	void SetMemberPosition(void * member, D3DVECTOR * position);
-	void calledDuringExec();
+	void TestMembers();
 };
 extern CSysCameraRegionManager g_CameraRegionManager;
 

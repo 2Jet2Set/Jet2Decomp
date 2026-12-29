@@ -54,8 +54,8 @@ CameraRegionMember * CSysCameraRegionManager::AddMember() {
 
 // Address: 0x00039A40
 // Status: matching
-// Symbol: ?RemoveCameraMember@CSysCameraRegionManager@@QAEXPAX@Z
-void CSysCameraRegionManager::RemoveCameraMember(void * memberToRemove) {
+// Symbol: ?RemoveMember@CSysCameraRegionManager@@QAEXPAX@Z
+void CSysCameraRegionManager::RemoveMember(void * memberToRemove) {
 	CameraRegionMember * member = (CameraRegionMember *)memberToRemove;
 	*member->prevNext = member->next;
 	if (member->next != NULL) {
@@ -73,7 +73,7 @@ void CSysCameraRegionManager::SetMemberPosition(void * member, D3DVECTOR * posit
 // Address: 0x00039A80
 // Status: matching
 // Gives every member the camera values of the first region it is in.
-void CSysCameraRegionManager::calledDuringExec() {
+void CSysCameraRegionManager::TestMembers() {
 	for (CameraRegionMember * member = this->members; member != NULL; member = member->next) {
 		member->active = FALSE;
 		for (CameraRegion * region = this->regions; region != NULL; region = region->next) {

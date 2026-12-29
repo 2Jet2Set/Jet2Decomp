@@ -144,7 +144,7 @@ void CActMan::ActionExec() {
 	g_pointRegistry.RunQueries();
 	g_ExitNameRegionManager.TestMembers();
 	g_RacePathManager.UpdateMembers();
-	g_CameraRegionManager.calledDuringExec();
+	g_CameraRegionManager.TestMembers();
 
 	// Phase 1
 	if (this->m_bCoveredPause) this->m_lpActExecRoot->recursiveExec1CoveredPause();

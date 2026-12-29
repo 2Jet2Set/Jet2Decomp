@@ -718,7 +718,7 @@ void CArmKaijin::ChooseNextArm() {
 				this->counter = 0;
 				if (!(this->owner->flags & FLAG_NOTICED)) {
 					this->owner->flags |= FLAG_NOTICED;
-					this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+					this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 				}
 			} else if (this->counter >= 0x258) {
 				this->stage = 0;
@@ -867,7 +867,7 @@ void CArmKaijin::WaitForFacing() {
 		this->extendSpeed = 0.0f;
 		this->state = STATE_START_ARM_AT_PLAYER;
 		this->motion = MOTION_BEFORE_ARM_AT_PLAYER;
-		this->owner->RunCallback(eENEMYSOUND_RAISE, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_RAISE, &this->owner->position);
 	}
 	this->ReactToBodyHit();
 }
@@ -888,7 +888,7 @@ void CArmKaijin::StartArmAtPlayer() {
 		this->state = STATE_EXTEND_ARM_TO_PLAYER;
 		this->motion = MOTION_EXTEND_ARM_TO_PLAYER;
 		this->owner->flags |= FLAG_ARM_OUT;
-		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->owner->position);
 	}
 	this->ReactToBodyHit();
 }
@@ -934,7 +934,7 @@ void CArmKaijin::ExtendArmToPlayer() {
 	this->counter = 0;
 	this->DeleteEffects();
 	this->owner->StopSoundHandle(&this->handle);
-	this->owner->RunCallback(eENEMYSOUND_ARMHITS, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_ARMHITS, &this->owner->position);
 }
 
 // Address: 0x000D4150
@@ -1117,14 +1117,14 @@ void CArmKaijin::LateUpdate() {
 	if (this->owner->flags & eOBJECTFLAG_BEATEN) {
 		return;
 	}
-	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+	if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= eOBJECTFLAG_BEATEN;
 		this->state = STATE_FADE_OUT;
 		this->motion = MOTION_SPRAYED;
 		this->counter = 0;
 		this->owner->CountDefeated(1);
 		this->releasePoint = 1;
-		this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->owner->position);
 	} else {
 		AddMapObject(this->owner->kind, &this->owner->position);
 	}
@@ -1382,7 +1382,7 @@ found:
 	this->owner->flags &= ~(FLAG_ARM_HIT | FLAG_ARM_NEAR | FLAG_LIES);
 	this->owner->flags |= FLAG_THROWN;
 	this->DeleteEffects();
-	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_HIT, &this->owner->position);
 }
 
 // Address: 0x000D36A0
@@ -1417,7 +1417,7 @@ int CArmKaijin::AddArmPoint(D3DVECTOR * target, int unused) {
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
 		this->owner->MoveSoundHandle(this->handle, &this->points[this->pointCount]);
 	} else {
-		this->handle = this->owner->RunCallback(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
+		this->handle = this->owner->PlayEventSound(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
 	}
 	if ((UINT)++this->pointCount >= 0x12B) {
 		this->pointCount = 0x12B;
@@ -1445,7 +1445,7 @@ void CArmKaijin::ShortenArm(UINT count) {
 		if (this->owner->IsSoundHandlePlaying(this->handle)) {
 			this->owner->MoveSoundHandle(this->handle, &this->points[this->pointCount]);
 		} else {
-			this->handle = this->owner->RunCallback(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
+			this->handle = this->owner->PlayEventSound(eENEMYSOUND_ARMMOVES, &this->points[this->pointCount]);
 		}
 		if ((UINT)this->pointCount < 1) {
 			this->pointCount = 1;
@@ -1467,6 +1467,6 @@ void __cdecl MakeArmKaijin(CMissionObject * object, MissionRecord * record) {
 	machine->waypoints = (WalkPoint *)record->data;
 	machine->waypointCount = record->count;
 	object->walker = machine;
-	object->callback = PlayArmKaijinSound;
+	object->playEventSound = PlayArmKaijinSound;
 }
 

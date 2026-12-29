@@ -392,7 +392,7 @@ void CPlayer::UpdateLightHit() {
 	int kind = FindPriorityContact(&side, &hitSpeed);
 	int push = ePLAYERPUSH_NONE;
 	int result = MoveStep(&push, NULL);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (g_lightHitContactMethods[kind] != NULL && (this->*g_lightHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
@@ -495,7 +495,7 @@ void CPlayer::UpdateHeavyHit() {
 	int kind = FindPriorityContact(&side, &hitSpeed);
 	int push = ePLAYERPUSH_NONE;
 	int result = MoveAirborne(&push, NULL);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (g_heavyHitContactMethods[kind] != NULL && (this->*g_heavyHitContactMethods[kind])(side, hitSpeed)) {
 		return;
 	}
@@ -539,7 +539,7 @@ void CPlayer::ApplyFallStep() {
 // Address: 0x00091930
 // Status: matching
 void CPlayer::EnterLightHit() {
-	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->hitDecelFrames);
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
 	this->requestedAnimation = IsFallingBackward() ? ePLAYERANIMATION_LANDBACKWARD : ePLAYERANIMATION_LANDFORWARD;
@@ -625,7 +625,7 @@ void CPlayer::UpdateDrown() {
 	this->position.y += this->respawnStepY;
 	this->position.z += this->respawnStepZ;
 	FollowTagStamina();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
@@ -652,7 +652,7 @@ void CPlayer::UpdateDrown() {
 // Status: matching
 void CPlayer::SkateWhenAnimationDone() {
 	FollowTagStamina();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (this->animationDone) {
 		EnterSkate(eLANDING_PLAIN);
 	}
@@ -665,7 +665,7 @@ void CPlayer::UpdatePitToStart() {
 	this->position.y += this->respawnStepY;
 	this->position.z += this->respawnStepZ;
 	FollowTagStamina();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
@@ -695,7 +695,7 @@ void CPlayer::UpdatePit() {
 	this->position.y += this->respawnStepY;
 	this->position.z += this->respawnStepZ;
 	FollowTagStamina();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	if (--this->respawnTimer == 0) {
 		CPlayerInput * state = (CPlayerInput *)getParentAction();
 		state->playerMember->startSpeed = 0.0f;
@@ -722,7 +722,7 @@ void CPlayer::UpdatePit() {
 // Status: matching
 int CPlayer::ReverseLightHit() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
+	this->deceleration = this->speedForwards / this->params->reverseHitDecelFrames;
 	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
 	ApplyDeceleration();
@@ -736,7 +736,7 @@ int CPlayer::ReverseLightHit() {
 // Status: matching
 int CPlayer::ReverseHitDamaged() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = this->speedForwards / this->params->reverseDecelDivisor;
+	this->deceleration = this->speedForwards / this->params->reverseHitDecelFrames;
 	this->skipRailSearch = 1;
 	this->speedForwards = this->speedForwards * -1.0f;
 	ApplyDeceleration();
@@ -752,7 +752,7 @@ int CPlayer::ReverseHitDamaged() {
 int CPlayer::ReverseHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.3f;
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->reverseHitDecelFrames);
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
@@ -768,7 +768,7 @@ int CPlayer::ReverseHeavyHit() {
 int CPlayer::ReverseHalfHeavyHit() {
 	this->speedForwards = this->speedForwards * -0.5f;
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->reverseHitDecelFrames);
 	this->skipRailSearch = 1;
 	SetFallStep(this->stats->knockHeight, this->stats->knockFrames >> 1);
 	SetPitchFromSlope();
@@ -800,7 +800,7 @@ int CPlayer::KnockBackward() {
 // Status: matching
 int CPlayer::ReverseFromFrontHit() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = this->speedForwards / this->params->decelDivisor;
+	this->deceleration = this->speedForwards / this->params->hitDecelFrames;
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
@@ -813,7 +813,7 @@ int CPlayer::ReverseFromFrontHit() {
 // Status: matching
 int CPlayer::ReverseFromSideHit() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = this->speedForwards / this->params->decelDivisor;
+	this->deceleration = this->speedForwards / this->params->hitDecelFrames;
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
@@ -843,7 +843,7 @@ int CPlayer::KnockForward() {
 // Status: matching
 int CPlayer::BrakeFromRearHit() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->hitDecelFrames);
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
@@ -855,7 +855,7 @@ int CPlayer::BrakeFromRearHit() {
 // Status: matching
 int CPlayer::BrakeFromRearSideHit() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->hitDecelFrames);
 	this->skipRailSearch = 1;
 	this->movementState = MOVESTATE_DMGLIGHT;
 	this->hitAnimationOver = 0;
@@ -1054,7 +1054,7 @@ void CPlayer::EnterHeavyHit() {
 // Status: matching
 int CPlayer::CrashLand() {
 	this->cameraMode = CAMMODE_DEFAULT;
-	this->deceleration = -(this->speedForwards / this->params->reverseDecelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->reverseHitDecelFrames);
 	this->skipRailSearch = 1;
 	ApplyDeceleration();
 	this->movementState = MOVESTATE_DMGLIGHT;
@@ -1193,7 +1193,7 @@ void CPlayer::EnterDrop() {
 	this->cameraMode = CAMMODE_DEFAULT;
 	this->dropFrames = this->stats->dropTime * 60.0f;
 	this->speedForwards = this->speedForwards * 0.5f;
-	this->deceleration = -(this->speedForwards / this->params->decelDivisor);
+	this->deceleration = -(this->speedForwards / this->params->hitDecelFrames);
 	this->dropFade = 1.0f;
 	this->invulnerableTimer = this->params->invulnerableTime;
 	this->requestedAnimation = ePLAYERANIMATION_DROP;
@@ -1352,70 +1352,70 @@ PlayerMethod g_heavyHitOnWallHandlers[8] = {
 };
 
 // Address: 0x0020DC3C
-PlayerIntMethod g_groundPlayerFastHardHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerFastHardHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DC6C
-PlayerIntMethod g_groundPlayerFastMidHandlers[12] = { &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerFastMidHandlers[12] = { &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DC9C
-PlayerIntMethod g_groundPlayerFastSoftHandlers[12] = { &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerFastSoftHandlers[12] = { &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::ShoutBump, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DCCC
-PlayerIntMethod g_groundPlayerMidHardHandlers[12] = { &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerMidHardHandlers[12] = { &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DCFC
-PlayerIntMethod g_groundPlayerMidMidHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerMidMidHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DD2C
-PlayerIntMethod g_groundPlayerMidSoftHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerMidSoftHandlers[12] = { &CPlayer::ReverseRamHitFront, &CPlayer::ReverseRamFlinchLeft, &CPlayer::ReverseRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DD5C
-PlayerIntMethod g_groundPlayerSlowHardHandlers[12] = { &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::PassBallKnockForward, &CPlayer::PassBallKnockForward, &CPlayer::PassBallKnockForward, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerSlowHardHandlers[12] = { &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::PassBallKnockBackward, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::PassBallKnockForward, &CPlayer::PassBallKnockForward, &CPlayer::PassBallKnockForward, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DD8C
-PlayerIntMethod g_groundPlayerSlowMidHandlers[12] = { &CPlayer::PassBallReverseHit, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerSlowMidHandlers[12] = { &CPlayer::PassBallReverseHit, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DDBC
-PlayerIntMethod g_groundPlayerSlowSoftHandlers[12] = { &CPlayer::PassBallReverseLight, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundPlayerSlowSoftHandlers[12] = { &CPlayer::PassBallReverseLight, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::ReverseLightContact, &CPlayer::FlinchLeft, &CPlayer::FlinchRight, &CPlayer::GroundRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DDEC
-PlayerIntMethod g_airPlayerFastHardHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerFastHardHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DE1C
-PlayerIntMethod g_airPlayerFastMidHandlers[12] = { &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerFastMidHandlers[12] = { &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::DealRamDamage, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DE4C
-PlayerIntMethod g_airPlayerFastSoftHandlers[12] = { &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerFastSoftHandlers[12] = { &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::BumpRam, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DE7C
-PlayerIntMethod g_airPlayerMidHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerMidHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DEAC
-PlayerIntMethod g_airPlayerMidMidHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerMidMidHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DEDC
-PlayerIntMethod g_airPlayerMidSoftHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerMidSoftHandlers[12] = { &CPlayer::DropBallReverseHalfHeavy, &CPlayer::DropBallFlinchLeft, &CPlayer::DropBallFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DF0C
-PlayerIntMethod g_airPlayerSlowHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerSlowHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DF3C
-PlayerIntMethod g_airPlayerSlowMidHandlers[12] = { &CPlayer::PassBallReverseHeavy, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerSlowMidHandlers[12] = { &CPlayer::PassBallReverseHeavy, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::SlowRamHitFront, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DF6C
-PlayerIntMethod g_airPlayerSlowSoftHandlers[12] = { &CPlayer::PassBallReverseHeavy, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airPlayerSlowSoftHandlers[12] = { &CPlayer::PassBallReverseHeavy, &CPlayer::SlowRamFlinchLeft, &CPlayer::SlowRamFlinchRight, &CPlayer::RamReverseHeavy, &CPlayer::RamFlinchLeft, &CPlayer::RamFlinchRight, &CPlayer::AirRamPush, &CPlayer::RamPushFlinchLeft, &CPlayer::RamPushFlinchRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DF9C
-PlayerIntMethod g_grindPlayerFastHardHandlers[12] = { &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_grindPlayerFastHardHandlers[12] = { &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DFCC
-PlayerIntMethod g_grindPlayerFastSoftHandlers[12] = { &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_grindPlayerFastSoftHandlers[12] = { &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020DFFC
-PlayerIntMethod g_grindPlayerNotFastHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_grindPlayerNotFastHardHandlers[12] = { &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::PassBallKnockBackwardInAir, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::PassBallKnockForwardInAir, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E02C
-PlayerIntMethod g_grindPlayerNotFastSoftHandlers[12] = { &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_grindPlayerNotFastSoftHandlers[12] = { &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::ReverseDropBall, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::LoseSpeedDamage, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::GrindRamPush, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E05C
 PlayerIntMethod g_grindRammedHandlers[12] = { &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredKnockBackward, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush, &CPlayer::GrindTiredRamPush };
@@ -1439,28 +1439,28 @@ PlayerIntMethod g_explosionContactHandlers[12] = { &CPlayer::KnockBackward, &CPl
 PlayerIntMethod g_airExplosionHandlers[12] = { &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockBackwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir, &CPlayer::KnockForwardInAir };
 
 // Address: 0x0020E1AC
-PlayerIntMethod g_unusedGroundEnemyMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedGroundEnemyMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E1DC
-PlayerIntMethod g_unusedGroundEnemySoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedGroundEnemySoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E20C
-PlayerIntMethod g_groundEnemyMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundEnemyMidHandlers[12] = { &CPlayer::ReverseHitDamagedDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitRear, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E23C
-PlayerIntMethod g_groundEnemySoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_groundEnemySoftHandlers[12] = { &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::ReverseLightDrop, &CPlayer::HalfSpeedHitSide, &CPlayer::HalfSpeedHitSide, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E26C
-PlayerIntMethod g_unusedAirEnemyMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedAirEnemyMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E29C
-PlayerIntMethod g_unusedAirEnemySoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_unusedAirEnemySoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E2CC
-PlayerIntMethod g_airEnemyMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airEnemyMidHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E2FC
-PlayerIntMethod g_airEnemySoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0, &CPlayer::methodReturn0 };
+PlayerIntMethod g_airEnemySoftHandlers[12] = { &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::StopHitAir, &CPlayer::AirHitLeft, &CPlayer::AirHitRight, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit, &CPlayer::IgnoreHit };
 
 // Address: 0x0020E32C
 PlayerIntMethod g_barricadeContactHandlers[12] = { &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockBackward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward, &CPlayer::KnockForward };

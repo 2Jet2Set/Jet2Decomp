@@ -163,7 +163,7 @@ void CNoiseTank::Vanish() {
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_NOISETANKVANISH, &effect, NULL);
 	}
-	this->owner->RunCallback(eENEMYSOUND_BLOWUP, &effect);
+	this->owner->PlayEventSound(eENEMYSOUND_BLOWUP, &effect);
 }
 
 // Address: 0x000E79C0

@@ -163,7 +163,7 @@ void __cdecl MakeHayashi(CMissionObject * owner, MissionRecord * record) {
 	owner->walker = machine;
 	owner->attack = helper;
 	owner->firstMember = NULL;
-	owner->callback = PlayHayashiSound;
+	owner->playEventSound = PlayHayashiSound;
 }
 
 // Address: 0x000DCBC0
@@ -264,7 +264,7 @@ void CHayashi::Update() {
 			if (this->owner->IsSoundHandlePlaying(this->handle)) {
 				this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 			} else {
-				this->handle = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
+				this->handle = this->owner->PlayEventSound(eENEMYSOUND_WALK, &this->owner->position);
 			}
 		}
 	}
@@ -285,14 +285,14 @@ void CHayashi::LateUpdate() {
 		} else {
 			this->groundHeight = this->position.y;
 		}
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= eOBJECTFLAG_BEATEN;
 			this->owner->flags &= ~(FLAG_GETS_UP | FLAG_THROWN | FLAG_LIES);
 			this->state = STATE_TAGGED;
 			this->animationState = ANIMATION_TAGGED;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
-			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->owner->position);
 		}
 		if (this->point != -1) {
 			D3DVECTOR vertex;
@@ -549,7 +549,7 @@ void CHayashi::WaitAtPost() {
 			this->state = STATE_APPROACH_TARGET;
 			this->owner->target = &g_missionPlayer->playerPosition;
 			this->owner->flags |= FLAG_NOTICED;
-			this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 		}
 	}
 	this->ReactToBodyHit();
@@ -571,7 +571,7 @@ void CHayashi::PatrolRoute() {
 			this->state = STATE_APPROACH_TARGET;
 			this->owner->target = &g_missionPlayer->playerPosition;
 			this->owner->flags |= FLAG_NOTICED;
-			this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+			this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 		}
 	}
 	this->ReactToBodyHit();
@@ -590,7 +590,7 @@ void CHayashi::WalkToTarget() {
 		this->state = STATE_APPROACH_TARGET;
 		this->owner->target = &g_missionPlayer->playerPosition;
 		this->owner->flags |= FLAG_NOTICED;
-		this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 	}
 	this->ReactToBodyHit();
 }
@@ -631,7 +631,7 @@ void CHayashi::ReturnToGraph() {
 // Status: matching
 void CHayashi::AimAtPlayer() {
 	if (this->owner->timer == 0) {
-		this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->owner->position);
 		this->owner->timer = 1;
 		this->shotsLeft = g_hayashiAttackParams.shots;
 		this->animationState = ANIMATION_AIM;
@@ -675,11 +675,11 @@ void CHayashi::ChasePlayer() {
 					target.y = target.y + 30.0f;
 					vDiff(&target, &target, &vertex);
 					SpawnShot(this->owner, &vertex, &target, eSHOT_HAYASHI);
-					this->owner->RunCallback(eENEMYSOUND_WARNINGSHOT, &vertex);
+					this->owner->PlayEventSound(eENEMYSOUND_WARNINGSHOT, &vertex);
 				} else {
 					vDiff(&target, &target, &vertex);
 					SpawnShot(this->owner, &vertex, &target, eSHOT_HAYASHI);
-					this->owner->RunCallback(eENEMYSOUND_SHOT, &vertex);
+					this->owner->PlayEventSound(eENEMYSOUND_SHOT, &vertex);
 				}
 				this->owner->flags &= ~0x60000000;
 				this->animPhase = eANIMATIONPHASE_START;
@@ -768,7 +768,7 @@ void CHayashi::StartRest() {
 	this->owner->target = &g_missionPlayer->playerPosition;
 	this->owner->flags &= ~(0x2000000 | eOBJECTFLAG_INCHASE | eOBJECTFLAG_CHASES);
 	this->owner->timer = 0;
-	this->owner->RunCallback(eENEMYSOUND_REST, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_REST, &this->owner->position);
 	this->state = STATE_REST;
 	this->animationState = ANIMATION_KNOCKED_BACK;
 	this->ReactToBodyHit();
@@ -1094,7 +1094,7 @@ void CHayashi::BounceOffBarricade() {
 		vAddProd(&this->position, &this->push, *depth + 1.0f);
 		this->owner->flags &= ~(FLAG_GETS_UP | FLAG_LIES | 4 | eOBJECTFLAG_CHASES);
 		this->owner->flags |= FLAG_BOUNCED | FLAG_THROWN;
-		this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_HIT, &this->owner->position);
 		this->hits++;
 		if (this->hits >= 10) {
 			this->state = STATE_START_FATAL_FALL;
@@ -1159,7 +1159,7 @@ found:
 	g_missionGeometry->NudgeDirection(&g_missionPlayer->moveVector, &this->push);
 	this->owner->flags &= ~FLAG_LIES;
 	this->owner->flags |= FLAG_THROWN;
-	this->owner->RunCallback(eENEMYSOUND_HIT, &this->owner->position);
+	this->owner->PlayEventSound(eENEMYSOUND_HIT, &this->owner->position);
 }
 
 // Address: 0x000DDB30

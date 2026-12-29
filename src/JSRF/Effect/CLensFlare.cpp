@@ -782,7 +782,7 @@ CSunFlareSpawner::CSunFlareSpawner(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	DWORD stageIdMinor = 0;
 	DWORD stageIdMajor = 0;
 	CMission * mssn = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_LENSFLARE) {
+	if (GetMissionEffects() & eMISSIONEFFECT_LENSFLARE) {
 		if (mssn != NULL) {
 			stageIdMajor = (mssn->stageId >> 16) & 0xFFFF;
 			stageIdMinor = mssn->stageId & 0xFFFF;

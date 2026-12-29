@@ -47,14 +47,14 @@ void __cdecl SetWindowExitName(UINT ActID, UINT entry, D3DVECTOR * point, int on
 			}
 			if (window != NULL) {
 				window->windowFlags |= CMissionWindow::WINDOW_EXIT_SHOWN;
-				window->SetHudPartMask(8, CCaption::DRAW_FADES_OUT, TRUE);
+				window->SetCaptionFlags(8, CCaption::DRAW_FADES_OUT, TRUE);
 			}
 		} else {
 			if (window != NULL) {
 				window->SetMarkerPart(CMissionWindow::MARKER_EXIT, entry, point, 0);
 				window->windowFlags &= ~CMissionWindow::WINDOW_EXIT_SHOWN;
-				window->SetHudPartMask(8, CCaption::DRAW_FADES_OUT, FALSE);
-				window->SetHudPartMask(8, CCaption::DRAW_FADES_IN, TRUE);
+				window->SetCaptionFlags(8, CCaption::DRAW_FADES_OUT, FALSE);
+				window->SetCaptionFlags(8, CCaption::DRAW_FADES_IN, TRUE);
 			}
 			SetWindowParts(ActID, eWINDOWPART_DISC, 0);
 		}
@@ -257,11 +257,11 @@ void __cdecl StartWindowCanAnimation(UINT ActID) {
 
 // Address: 0x00107160
 // Status: matching
-void __cdecl UseCanPowerUp(UINT ActID, int count) {
+void __cdecl AddWindowCans(UINT ActID, int count) {
 	if (ActID >= eACTID_MISSIONWINDOW_MIN && ActID <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction((eACTID)ActID);
 		if (window != NULL) {
-			window->StartCanPowerUp(count);
+			window->AddCans(count);
 		}
 	}
 }
@@ -270,7 +270,7 @@ void __cdecl UseCanPowerUp(UINT ActID, int count) {
 // Status: matching
 // A static member of PlayerCamera (PlayerHelpers calls it as such: it shows the
 // can count); it does not use the camera.
-void PlayerCamera::SetOverlaySprayCans(eACTID overlay, int cans) {
+void PlayerCamera::SetWindowSprayCans(eACTID overlay, int cans) {
 	if ((UINT)overlay >= eACTID_MISSIONWINDOW_MIN && (UINT)overlay <= eACTID_MISSIONWINDOW_MAX) {
 		CMissionWindow * window = (CMissionWindow *)g_lpActMan->GetAction(overlay);
 		if (window != NULL) {
@@ -330,7 +330,7 @@ void ShowPlayerCountdown(CmdArg * args) {
 // Address: 0x001072B0
 // Status: matching
 // Shows or hides the caption of the disc in the window of a player (args[0]); only for args[1] 0.
-void __cdecl SetPlayerOverlay0(CmdArg * args, int flag) {
+void __cdecl SetPlayerDisc(CmdArg * args, int flag) {
 	CActBase * player = g_lpActMan->GetAction((eACTID)(args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (player != NULL) {
 		CActBase * camera = g_lpActMan->GetAction(((CPlayerInput *)player)->cameraActID);

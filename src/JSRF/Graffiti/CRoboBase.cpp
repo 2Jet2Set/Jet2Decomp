@@ -177,7 +177,7 @@ UINT CRoboBase::CountPaintedTags(UINT * flags) {
 	UINT count = 0;
 	float total = 0.0f;
 	for (int i = 0; i < 4; i++) {
-		if (g_missionGeometry->UpdateTag(&this->tags[i], &this->tagOffset[i], &this->tagFraction[i])) {
+		if (g_missionGeometry->CheckTagPainted(&this->tags[i], &this->tagOffset[i], &this->tagFraction[i])) {
 			count++;
 		}
 		total += this->tagFraction[i];

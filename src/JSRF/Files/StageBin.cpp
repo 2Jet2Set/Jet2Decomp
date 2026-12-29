@@ -143,7 +143,7 @@ void StageBin::LoadExtraModels(FileSection * file) {
 							break;
 						}
 						if (sub->size != 0) {
-							this->key101Handles[k] = g_textureSlots.ParseTexture(SECTION_DATA(void, chunk, sub));
+							this->stageLightHandles[k] = g_textureSlots.ParseTexture(SECTION_DATA(void, chunk, sub));
 						}
 						sub = NEXT_ENTRY(chunk, sub);
 					}
@@ -159,7 +159,7 @@ void StageBin::LoadExtraModels(FileSection * file) {
 						}
 						if (sub->size != 0) {
 							BYTE * data = SECTION_DATA(BYTE, chunk, sub);
-							this->key100Handles[k] = g_textureSlots.ParseTexture(data);
+							this->characterLightHandles[k] = g_textureSlots.ParseTexture(data);
 						}
 						sub = NEXT_ENTRY(chunk, sub);
 					}
@@ -202,10 +202,10 @@ StageVisuals * StageBin::GetVisuals() {
 
 // Address: 0x0006A730
 // Status: matching
-void StageBin::SetKeyHandles() {
+void StageBin::SetLightHandles() {
 	for (UINT i = 0; i < 10; i++) {
-		g_textureSlots.SetKey100Handle(i, this->key100Handles[i]);
-		g_textureSlots.SetKey101Handle(i, this->key101Handles[i]);
+		g_textureSlots.SetCharacterLightHandle(i, this->characterLightHandles[i]);
+		g_textureSlots.SetStageLightHandle(i, this->stageLightHandles[i]);
 	}
 }
 
@@ -553,8 +553,8 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 	out->fogDensity = this->visuals->regions[region].fogDensity;
 	g_pMGameGLInterface->SetFogColour(out->fog[0]);
 	g_pMGameGLInterface->SetFogTable(out->fog[1], out->fog[2], out->fogDensity);
-	out->key100Index = this->visuals->regions[region].key100Index;
-	out->key101Index = this->visuals->regions[region].key101Index;
+	out->characterLightIndex = this->visuals->regions[region].characterLightIndex;
+	out->stageLightIndex = this->visuals->regions[region].stageLightIndex;
 	out->animGroup = this->visuals->regions[region].animGroup;
 }
 
@@ -659,8 +659,8 @@ StageBin::StageBin(void * stgBinBuf) {
 		}
 	}
 	for (i = 0; i < 10; i++) {
-		this->key100Handles[i] = 0;
-		this->key101Handles[i] = 0;
+		this->characterLightHandles[i] = 0;
+		this->stageLightHandles[i] = 0;
 	}
 	this->extraTextureCount = 0;
 	this->animGroup = 0;
@@ -700,11 +700,11 @@ StageBin::~StageBin() {
 		g_textureSlots.ReleaseTexture(this->extraTextures[i]);
 	}
 	for (i = 0; i < 10; i++) {
-		if (this->key100Handles[i] != 0) {
-			g_textureSlots.ReleaseTexture(this->key100Handles[i]);
+		if (this->characterLightHandles[i] != 0) {
+			g_textureSlots.ReleaseTexture(this->characterLightHandles[i]);
 		}
-		if (this->key101Handles[i] != 0) {
-			g_textureSlots.ReleaseTexture(this->key101Handles[i]);
+		if (this->stageLightHandles[i] != 0) {
+			g_textureSlots.ReleaseTexture(this->stageLightHandles[i]);
 		}
 	}
 	for (i = 0; i < 31; i++) {

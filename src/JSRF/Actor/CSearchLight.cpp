@@ -359,7 +359,7 @@ void CSearchLight::EnterAimAtPlayer() {
 	this->cylinderQuery.collider->parts->radius = 15.0f;
 	this->counter = 0xC;
 	this->state = STATE_SHOOT_AT_PLAYER;
-	this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
+	this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->position);
 }
 
 // Address: 0x000E3E00
@@ -383,7 +383,7 @@ void CSearchLight::EnterFinished() {
 	this->finishBlend = 0.0f;
 	PoseTreeAtTime(this->models[0]->meshes, this->startPose, 0, this->pose, 0.0f);
 	this->owner->StopSoundHandle(&this->turnSound);
-	this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
+	this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->position);
 	g_missionGeometry->ShowDefeatedCount();
 }
 
@@ -541,7 +541,7 @@ void CSearchLight::ShootAtPlayer() {
 	if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 		this->owner->MoveSoundHandle(this->gunSound, &this->position);
 	} else {
-		this->gunSound = this->owner->RunCallback(eENEMYSOUND_FIRE, &this->owner->position);
+		this->gunSound = this->owner->PlayEventSound(eENEMYSOUND_FIRE, &this->owner->position);
 	}
 }
 
@@ -563,7 +563,7 @@ int CSearchLight::TurnToTarget() {
 	if (this->owner->IsSoundHandlePlaying(this->turnSound)) {
 		this->owner->MoveSoundHandle(this->turnSound, &here);
 	} else {
-		this->turnSound = this->owner->RunCallback(eENEMYSOUND_LIGHTTURNS, &here);
+		this->turnSound = this->owner->PlayEventSound(eENEMYSOUND_LIGHTTURNS, &here);
 	}
 	TransposeMatrix();
 	TransformNormal(&direction.x, &direction.x);
@@ -682,7 +682,7 @@ void __cdecl MakeSearchLight(CMissionObject * owner, PathRecords * record) {
 	owner->walker = machine;
 	machine->owner = owner;
 	owner->m_ActFlag = eACTFLAG_OPAQUE3;
-	owner->callback = PlaySearchLightSound;
+	owner->playEventSound = PlaySearchLightSound;
 	for (UINT i = 0; i < record->count; i++, entry++) {
 		CSearchLight * member = new CSearchLight(owner, (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOBJECT_MIN, eACTID_MISSIONOBJECT_MAX), (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_SORTED3), entry);
 		member->AddToOwner(prev, owner, i);

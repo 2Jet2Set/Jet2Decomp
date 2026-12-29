@@ -298,7 +298,7 @@ void CTrain::LateUpdate() {
 		for (UINT i = 0; i < 4; i++) {
 			UINT * tag = &this->tags[i];
 			if (*tag != -1) {
-				if (g_missionGeometry->UpdateTag(tag, &this->tagOffsets[i], &this->tagFractions[i])) {
+				if (g_missionGeometry->CheckTagPainted(tag, &this->tagOffsets[i], &this->tagFractions[i])) {
 					this->model->LoadMeshMatrix(g_tagParts[i]);
 					TransformVertex(&place.x, &g_tagHitPlaces[i].x);
 					CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -484,23 +484,23 @@ void CTrain::EaseSpeed() {
 			if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
 				this->owner->MoveSoundHandle(this->sounds[0], &this->owner->position);
 			} else {
-				this->sounds[0] = this->owner->RunCallback(eENEMYSOUND_TRAINRUNS, &this->owner->position);
+				this->sounds[0] = this->owner->PlayEventSound(eENEMYSOUND_TRAINRUNS, &this->owner->position);
 			}
 		} else if (this->owner->speed == 0.0f) {
-			this->sounds[1] = this->owner->RunCallback(eENEMYSOUND_TRAINSTANDS, &this->owner->position);
+			this->sounds[1] = this->owner->PlayEventSound(eENEMYSOUND_TRAINSTANDS, &this->owner->position);
 		} else if (this->owner->IsSoundHandlePlaying(this->sounds[1])) {
 			this->owner->MoveSoundHandle(this->sounds[1], &this->owner->position);
 		} else if (this->owner->IsSoundHandlePlaying(this->sounds[0])) {
 			this->owner->MoveSoundHandle(this->sounds[0], &this->owner->position);
 		} else {
-			this->sounds[0] = this->owner->RunCallback(eENEMYSOUND_TRAINRUNS, &this->owner->position);
+			this->sounds[0] = this->owner->PlayEventSound(eENEMYSOUND_TRAINRUNS, &this->owner->position);
 		}
 	} else {
 			this->owner->StopSoundHandle(&this->sounds[1]);
 			if (this->owner->IsSoundHandlePlaying(this->sounds[2])) {
 				this->owner->MoveSoundHandle(this->sounds[2], &this->owner->position);
 			} else {
-				this->sounds[2] = this->owner->RunCallback(eENEMYSOUND_TRAINFAR, &this->owner->position);
+				this->sounds[2] = this->owner->PlayEventSound(eENEMYSOUND_TRAINFAR, &this->owner->position);
 			}
 	}
 	if (this->owner->speed < limit) {
@@ -741,7 +741,7 @@ void __cdecl MakeTrain(CMissionObject * owner) {
 	machine->body = object;
 	owner->walker = object;
 	owner->attack = machine;
-	owner->callback = PlayTrainSound;
+	owner->playEventSound = PlayTrainSound;
 }
 
 // Address: 0x000F2070

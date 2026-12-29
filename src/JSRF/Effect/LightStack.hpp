@@ -23,8 +23,8 @@ struct LightSettings {
 	BOOL      fogEnable;       // 0x50
 	DWORD     fog[3];          // 0x54, the colour and the two words of the fog table
 	float     fogDensity;      // 0x60
-	DWORD     key100Index;        // passed to CTextureSlots::SetKey100Index
-	DWORD     key101Index;        // passed to CTextureSlots::SetKey101Index
+	DWORD     characterLightIndex; // passed to CTextureSlots::SetCharacterLightIndex
+	DWORD     stageLightIndex;     // passed to CTextureSlots::SetStageLightIndex
 	DWORD     animGroup;                 // passed to SetStageAnimGroup
 };
 struct LightStack {

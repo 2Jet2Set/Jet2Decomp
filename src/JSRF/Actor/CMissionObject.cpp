@@ -22,7 +22,7 @@ CMissionObject::CMissionObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags
 	this->routeBuffer = NULL;
 	this->route = NULL;
 	this->flags = 0;
-	this->callback = NULL;
+	this->playEventSound = NULL;
 	memset(&this->movement, 0, sizeof(this->movement));
 }
 
@@ -149,9 +149,9 @@ void CMissionObject::CountDefeated(int count) {
 
 // Address: 0x000C5B10
 // Status: matching
-int CMissionObject::RunCallback(int event, D3DVECTOR * position) {
-	if (this->callback != NULL) {
-		return this->callback(event, position);
+int CMissionObject::PlayEventSound(int event, D3DVECTOR * position) {
+	if (this->playEventSound != NULL) {
+		return this->playEventSound(event, position);
 	}
 	return -1;
 }

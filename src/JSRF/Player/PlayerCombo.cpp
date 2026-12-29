@@ -9,8 +9,8 @@ popups of the tricks.
 
 // Address: 0x0009B4D0
 // Status: matching
-void CPlayer::UpdateClearOverlay() {
-	this->ClearOverlayState();
+void CPlayer::UpdateHideTagSizeAndTarget() {
+	this->HideTagSizeAndTarget();
 }
 
 // Starts to throw a bomb, or the ball when isBall is set, at the player targetId, at the one locked on, or

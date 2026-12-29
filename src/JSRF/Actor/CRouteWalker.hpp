@@ -100,7 +100,7 @@ struct CRouteWalker : CRouteWalkerBase {
 	void  QueueCollisionQueries();
 	void  PushAwayFromContacts();
 	void  RaiseSpeedToLimit(float limit);
-	BOOL  IsFacingPlayerDirection();
+	BOOL  MarkSameWay();
 	float StepTowardTarget();
 	void  AccelerateTowardTarget();
 	void  PlaceOnFloor();

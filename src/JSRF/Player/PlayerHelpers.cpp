@@ -103,13 +103,13 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->CreateCurves();
 
 	new CPlayerEffects(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WIND) {
+	if (GetMissionEffects() & eMISSIONEFFECT_WIND) {
 		new CWindEffect(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_SKATERIBBON) {
+	if (GetMissionEffects() & eMISSIONEFFECT_SKATERIBBON) {
 		new CSkateRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
-	if (getMissionFlags5Inverted() & eMISSIONEFFECT_WALLRIDERIBBON) {
+	if (GetMissionEffects() & eMISSIONEFFECT_WALLRIDERIBBON) {
 		new CWallrideRibbon(this, eACTID_NOTINDEXED, eACTFLAG_NONE);
 	}
 
@@ -146,8 +146,8 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->cylinderQuery.mask2 = (1 << eCOLLIDERTYPE_ENEMY) | (1 << eCOLLIDERTYPE_MANIKIN);
 	memset(&this->tagQuery, 0, sizeof(this->tagQuery));
 	memset(&this->talkTrigger, 0, sizeof(this->talkTrigger));
-	this->tagOverlayShown = 0;
-	this->markOverlayShown = 0;
+	this->tagSizeShown = 0;
+	this->markTargetShown = 0;
 	this->grindLoopKind = 0;
 	this->grindLoopSound = -1;
 	this->boostLoopSound = -1;
@@ -311,7 +311,7 @@ CPlayer::~CPlayer() {
 	g_BoxRegionManager.RemoveMember(this->boxRegionMember);
 	g_ExitNameRegionManager.RemoveMember(this->exitNameRegionMember);
 	g_RacePathManager.RemoveMember(this->racePathMember);
-	g_CameraRegionManager.RemoveCameraMember(this->cameraRegionMember);
+	g_CameraRegionManager.RemoveMember(this->cameraRegionMember);
 	g_DeathWarpManager.RemoveMember(this->deathWarpMember);
 	g_ChallengeRegionManager.RemoveMember(this->challengeRegionMember);
 	g_routeSectionManager.RemoveMember(this->routeSectionMember);
@@ -504,7 +504,7 @@ void CPlayer::Exec0Default() {
 		this->sprayHoldFrames = 0;
 		this->sprayHeldLong = 0;
 	}
-	if (this->tagOverlayShown != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
+	if (this->tagSizeShown != 0 && ((CPlayerInput *)this->getParentAction())->state == ePLAYERINPUT_ROUTE
 		&& (((CPlayerInput *)this->getParentAction())->nodeFlags & ePATHNODEFLAG_SPRAY)) {
 		this->autoskateSpraying = 1;
 	} else {
@@ -1131,7 +1131,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				GS_LERP(scale, GIZA_CAMANG_NA, GIZA_CAMANG_XA, GIZA_CAMANG_NR, GIZA_CAMANG_XR);
 			}
 			scale = scale * this->streakIntensity * v.z * dist;
-			if (this->modelVisible && scale > 0.0f && (getMissionFlags5Inverted() & eMISSIONEFFECT_STREAK)) {
+			if (this->modelVisible && scale > 0.0f && (GetMissionEffects() & eMISSIONEFFECT_STREAK)) {
 				TransformNormal((float *)&this->gizaModel->direction, (float *)&this->moveVector);
 				this->gizaModel->scale = scale;
 				this->gizaModel->alphaOverride = fade;
@@ -1645,7 +1645,7 @@ BOOL CPlayer::IsOnHalfpipe() {
 // Resets the player's state and places it at the start given by member.
 void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	int i;
-	this->ClearOverlayState();
+	this->HideTagSizeAndTarget();
 	this->willPlayVictoryDance = victoryDance;
 	for (i = 0; i < 18; i++) {
 		this->stickMagnitudeHistory[i] = 0;
@@ -1754,7 +1754,7 @@ void CPlayer::ResetAtStart(PlayerStart * member, BOOL victoryDance) {
 	this->actionAnimation = 0;
 	this->actionFramesLeft = 0;
 	this->sprayTagId = -1;
-	this->markOverlayId = -1;
+	this->markTargetId = -1;
 	this->outlineTagId = -1;
 	this->actionFrame = 0.0f;
 	this->actionWeight = 0.0f;
@@ -2611,18 +2611,18 @@ void CPlayer::UseDefaultStats(BOOL defaultStats) {
 
 // Address: 0x0007FD20
 // Status: matching
-void CPlayer::ClearOverlayState() {
+void CPlayer::HideTagSizeAndTarget() {
 	PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
-	if (this->tagOverlayShown != 0) {
+	if (this->tagSizeShown != 0) {
 		if (cam != NULL) {
 			SetWindowParts(cam->windowID, eWINDOWPART_TAGSIZE, FALSE);
 		}
-		this->tagOverlayShown = 0;
+		this->tagSizeShown = 0;
 	}
-	if (this->markOverlayShown != 0) {
-		this->markOverlayShown = 0;
+	if (this->markTargetShown != 0) {
+		this->markTargetShown = 0;
 		if (cam != NULL) {
-			UpdateWindowSprite(cam->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+			UpdateWindowSprite(cam->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 		}
 	}
 }
@@ -2678,7 +2678,7 @@ void CPlayer::SetCansStaminaItem(int cans, int staminaPercent, int item) {
 		}
 		PlayerCamera * cam = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 		if (cam != NULL) {
-			PlayerCamera::SetOverlaySprayCans(cam->windowID, this->cans);
+			PlayerCamera::SetWindowSprayCans(cam->windowID, this->cans);
 		}
 	}
 	if (staminaPercent >= 0) {
@@ -2963,7 +2963,7 @@ MovementStateFunc g_movementStateMethods[28] = {
 	&CPlayer::UpdateHalfpipeSkateState,
 	&CPlayer::UpdateHalfpipeAirState,
 	&CPlayer::UpdateHandplant,
-	&CPlayer::UpdateClearOverlay,
+	&CPlayer::UpdateHideTagSizeAndTarget,
 	&CPlayer::UpdateLightHit,
 	&CPlayer::UpdateHeavyHit,
 	&CPlayer::UpdateDrown,
@@ -2978,10 +2978,10 @@ MovementStateFunc g_movementStateMethods[28] = {
 	&CPlayer::Nop0Arg,
 	&CPlayer::SkateIfVictoryDance,
 	&CPlayer::Nop0Arg,
-	&CPlayer::UpdateClearOverlay,
+	&CPlayer::UpdateHideTagSizeAndTarget,
 	&CPlayer::UpdateTalkWaitState,
 	&CPlayer::UpdateTalkTurnState,
-	&CPlayer::UpdateClearOverlay,
+	&CPlayer::UpdateHideTagSizeAndTarget,
 	0
 };
 

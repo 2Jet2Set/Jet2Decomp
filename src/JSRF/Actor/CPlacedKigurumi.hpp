@@ -15,7 +15,7 @@ struct CPlacedKigurumi : CPlacedEnemy {
 		: CPlacedEnemy(lpParent, ActID, Flags, record) {
 	}
 	virtual void PlaceAtStart();
-	virtual void HandleContacts();
+	virtual void ReactToContacts();
 };
 
 // The sound for an event of the owner

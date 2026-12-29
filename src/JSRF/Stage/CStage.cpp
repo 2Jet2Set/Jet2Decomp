@@ -59,7 +59,7 @@ void CStage::DrawListDefault(unsigned phase) {
 		break;
 	case eDRAWPHASE_SHADOWINCR2:
 	case eDRAWPHASE_SHADOWDECR2:
-		if (getMissionFlags5Inverted() & eMISSIONEFFECT_STAGESHADOWS) {
+		if (GetMissionEffects() & eMISSIONEFFECT_STAGESHADOWS) {
 			this->stageFile->DrawOwnMatrix();
 		}
 		break;

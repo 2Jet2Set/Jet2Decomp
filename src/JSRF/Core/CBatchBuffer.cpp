@@ -80,8 +80,8 @@ void CBatchBuffer::ReleaseMesh() {
 // Address: 0x00042E80
 // Status: matching
 BatchDrawRecord::BatchDrawRecord() {
-	memset(&this->pos, 0, 10 * 2 * sizeof(float));
-	memset(&this->pos2, 0, 10 * 2 * sizeof(float)); // a defect: DrawBatch reads the eleventh pair too
+	memset(&this->paintFades, 0, 10 * 2 * sizeof(float));
+	memset(&this->paintStates, 0, 10 * 2 * sizeof(float)); // a defect: DrawBatch reads the eleventh pair too
 }
 
 // Address: 0x00042EA0
@@ -151,14 +151,14 @@ void BatchDrawRecord::DrawBatch() {
 			UINT p = (i & 1) + i;
 			UINT q = ((i + 11) & 1) + i;
 			float v[8];
-			v[0] = this->pos[p][0];
-			v[1] = this->pos[q][0];
-			v[2] = this->pos[p][1];
-			v[3] = this->pos[q][1];
-			v[4] = this->pos2[p][0];
-			v[5] = this->pos2[q][0];
-			v[6] = this->pos2[p][1];
-			v[7] = this->pos2[q][1];
+			v[0] = this->paintFades[p][0];
+			v[1] = this->paintFades[q][0];
+			v[2] = this->paintFades[p][1];
+			v[3] = this->paintFades[q][1];
+			v[4] = this->paintStates[p][0];
+			v[5] = this->paintStates[q][0];
+			v[6] = this->paintStates[p][1];
+			v[7] = this->paintStates[q][1];
 			a->SetShaderConstant(i + 12, v, 1);
 			a->SetShaderConstant(i + 22, &v[4], 1);
 		}

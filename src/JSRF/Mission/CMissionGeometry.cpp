@@ -398,7 +398,7 @@ BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * conta
 
 // Address: 0x000C1D40
 // Status: matching
-BOOL CMissionGeometry::UpdateTag(UINT * tag, float * frontState, float * outFraction) {
+BOOL CMissionGeometry::CheckTagPainted(UINT * tag, float * frontState, float * outFraction) {
 	if (*tag != -1) {
 		CSysTagManagerChild * child = g_lpTagManager.FindTag(*tag);
 		if (child != NULL) {

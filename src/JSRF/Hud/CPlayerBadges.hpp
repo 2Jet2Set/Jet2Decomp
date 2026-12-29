@@ -67,7 +67,7 @@ struct CPlayerBadges : CActBase {
 	virtual void DrawListDefault(unsigned phase);
 
 	// number % 10
-	int RemainderOfTen(int number);
+	int LastDigit(int number);
 
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }

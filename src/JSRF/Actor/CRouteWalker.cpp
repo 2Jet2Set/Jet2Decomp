@@ -93,11 +93,11 @@ void CRouteWalker::Update() {
 			if (this->handle != -1) {
 				this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 			} else if (count > 3) {
-				this->handle = this->owner->RunCallback(eENEMYSOUND_WALKMANY, &this->owner->position);
+				this->handle = this->owner->PlayEventSound(eENEMYSOUND_WALKMANY, &this->owner->position);
 			} else if (count > 1) {
-				this->handle = this->owner->RunCallback(eENEMYSOUND_WALKTWO, &this->owner->position);
+				this->handle = this->owner->PlayEventSound(eENEMYSOUND_WALKTWO, &this->owner->position);
 			} else {
-				this->handle = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
+				this->handle = this->owner->PlayEventSound(eENEMYSOUND_WALK, &this->owner->position);
 			}
 		} else {
 			count = 0;
@@ -158,7 +158,7 @@ void CRouteWalker::WaitForPlayer() {
 			node->flags &= ~eMEMBERFLAG_WAITS;
 		}
 		this->state = STATE_LOCATE_IN_GRAPH;
-		this->owner->RunCallback(eENEMYSOUND_NOTICE, &this->owner->position);
+		this->owner->PlayEventSound(eENEMYSOUND_NOTICE, &this->owner->position);
 	}
 }
 
@@ -216,7 +216,7 @@ void CRouteWalker::PatrolRoute() {
 	if (g_missionPlayer->playerBox >= 0 && g_missionGeometry->IsPlayerReachable() && this->params->seeDistance > vDist(&g_missionPlayer->playerPosition, &this->owner->position)) {
 		this->state = STATE_CHASE_PLAYER;
 		this->owner->flags |= eOBJECTFLAG_CHASES;
-		this->IsFacingPlayerDirection();
+		this->MarkSameWay();
 		if (this->owner->chainPrev == NULL) {
 			return;
 		}
@@ -272,7 +272,7 @@ void CRouteWalker::WalkToTarget() {
 	if (owner->playerDistance <= this->params->seeDistance && g_missionGeometry->IsPlayerReachable()) {
 		this->state = STATE_CHASE_PLAYER;
 		this->owner->flags |= eOBJECTFLAG_CHASES;
-		this->IsFacingPlayerDirection();
+		this->MarkSameWay();
 	}
 	return;
 leave:
@@ -695,7 +695,7 @@ void CRouteWalker::RaiseSpeedToLimit(float limit) {
 // Address: 0x000CC540
 // Status: matching
 // Sets eOBJECTFLAG_SAMEWAY if the owner goes the way that the player moves.
-BOOL CRouteWalker::IsFacingPlayerDirection() {
+BOOL CRouteWalker::MarkSameWay() {
 	if (vDot(&g_missionPlayer->moveVector, &this->heading) > 0.85f) {
 		this->owner->flags |= eOBJECTFLAG_SAMEWAY;
 		return TRUE;

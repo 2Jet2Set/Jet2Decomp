@@ -170,7 +170,7 @@ void CPlacedEnemy::Exec1Default() {
 	this->MoveAlongGround();
 	this->position = this->target;
 	if (!(this->flags & eMEMBERFLAG_BEATEN)) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags &= ~(eMEMBERFLAG_GETSUP | eMEMBERFLAG_THROWN | eMEMBERFLAG_LIES);
 			this->flags |= eMEMBERFLAG_BEATEN;
 			this->state = STATE_TAGGED;
@@ -178,7 +178,7 @@ void CPlacedEnemy::Exec1Default() {
 			this->RemoveFromOwner();
 			this->counter = 0;
 			this->releasePoint = 1;
-			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->position);
 		} else {
 			AddMapObject(this->owner->kind, &this->position);
 		}
@@ -369,9 +369,9 @@ void CPlacedEnemy::Stand() {
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
 		this->state = STATE_RAISE_GUN;
 		this->animState = ANIMATION_RAISE_GUN;
-		this->owner->RunCallback(eENEMYSOUND_RAISE, &this->position);
+		this->owner->PlayEventSound(eENEMYSOUND_RAISE, &this->position);
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F53E0
@@ -384,17 +384,17 @@ void CPlacedEnemy::RaiseGun() {
 		if (distance <= 100.0f) {
 			this->state = STATE_SHOOT_AT_PLAYER;
 			this->animState = ANIMATION_SHOOT_TURNING;
-			this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->position);
 		} else if (distance <= 150.0f) {
 			this->state = STATE_SHOOT_AHEAD;
 			this->animState = ANIMATION_SHOOT;
-			this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->position);
 		} else {
 			this->state = STATE_LOWER_GUN;
 			this->animState = ANIMATION_LOWER_GUN;
 		}
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F63E0
@@ -414,7 +414,7 @@ void CPlacedEnemy::ShootAhead() {
 		this->state = STATE_LOWER_GUN;
 		this->animState = ANIMATION_LOWER_GUN;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F6480
@@ -431,7 +431,7 @@ void CPlacedEnemy::ShootAtPlayer() {
 		this->state = STATE_LOWER_GUN;
 		this->animState = ANIMATION_LOWER_GUN;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F6500
@@ -442,7 +442,7 @@ void CPlacedEnemy::LowerGun() {
 		this->state = STATE_STAND;
 		this->animState = ANIMATION_STAND;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F54C0
@@ -466,7 +466,7 @@ void CPlacedEnemy::GetUpForward() {
 		this->state = STATE_STAND;
 		this->animState = ANIMATION_STAND;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F5550
@@ -490,7 +490,7 @@ void CPlacedEnemy::GetUpBackward() {
 		this->state = STATE_STAND;
 		this->animState = ANIMATION_STAND;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000F6580
@@ -609,7 +609,7 @@ void CPlacedEnemy::Vanish() {
 // Address: 0x000F6770
 // Status: matching
 // A fast player throws it, to the side that the push points to.
-void CPlacedEnemy::HandleContacts() {
+void CPlacedEnemy::ReactToContacts() {
 	for (ColliderResult * hit = this->sphereQuery.results; hit != NULL; hit = hit->next) {
 		if (hit->otherType == eCOLLIDERTYPE_PLAYER) {
 			g_missionGeometry->ReflectContact(&this->moveDirection, hit, 0.0f, 1.0f);
@@ -635,7 +635,7 @@ void CPlacedEnemy::HandleContacts() {
 					if (effects != NULL) {
 						effects->CreateEffect(eEFFECT_KNOCKEDENEMY, &vertex, NULL);
 					}
-					this->owner->RunCallback(eENEMYSOUND_HIT, &vertex);
+					this->owner->PlayEventSound(eENEMYSOUND_HIT, &vertex);
 					PopMatrix();
 					this->SetSoundsPlaying(FALSE);
 					return;
@@ -832,12 +832,12 @@ inline void CPlacedEnemy::SetSoundsPlaying(BOOL playing) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->MoveSoundHandle(this->gunSound, &this->position);
 		} else {
-			this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->position);
+			this->gunSound = this->owner->PlayEventSound(eENEMYSOUND_GUN, &this->position);
 		}
 		if (this->owner->IsSoundHandlePlaying(this->secondGunSound)) {
 			this->owner->MoveSoundHandle(this->secondGunSound, &this->position);
 		} else {
-			this->secondGunSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &this->position);
+			this->secondGunSound = this->owner->PlayEventSound(eENEMYSOUND_GUNHITS, &this->position);
 		}
 	} else {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
@@ -859,7 +859,7 @@ void __cdecl MakePlacedEnemy(CMissionObject * owner, PlacedEnemyRecords * record
 		member->AddToOwner(prev, owner, i);
 		prev = member;
 	}
-	owner->callback = PlayPlacedEnemySound;
+	owner->playEventSound = PlayPlacedEnemySound;
 }
 
 // Address: 0x0018C5B0

@@ -484,7 +484,7 @@ void CGraffitiPicker::Exec0Default() {
 			this->backupIndex++;
 		}
 		menu->SaveLayer(menu->tagSize);
-		menu->CopyPixelsToSecondHalf(this->backupIndex);
+		menu->BackUpTagPixels(this->backupIndex);
 		this->state = STATE_LOAD_TAG;
 		if (menu->tagType == eGRAFFITITAGTYPE_CUSTOM) {
 			menu->savedSelected[0] = menu->tags[0].selected[menu->tagSize];
@@ -537,7 +537,7 @@ void CGraffitiPicker::Exec0Default() {
 			if (menu->tags[0].custom[menu->tagSize]) {
 				menu->LoadCustomTag(menu->tags[0].custom[menu->tagSize], menu->tags[0].selected[menu->tagSize]);
 			}
-			menu->CopyPixelsFromSecondHalf(this->backupIndex);
+			menu->RestoreTagPixels(this->backupIndex);
 			this->state = STATE_PICK_CELL;
 		}
 		this->ShowListEntries();
@@ -562,7 +562,7 @@ void CGraffitiPicker::Exec0Default() {
 			this->ShowListEntries();
 			return;
 		}
-		int result = menu->InputYesNoBare();
+		int result = menu->InputYesNo();
 		if (result == 1) {
 			this->state = STATE_PICK_TYPE;
 		} else if (result == -1) {

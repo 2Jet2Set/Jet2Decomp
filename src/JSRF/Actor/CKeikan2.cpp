@@ -158,7 +158,7 @@ void MakeKeikan2(CMissionObject * owner) {
 	owner->attack = state;
 	owner->formation = g_keikan2Formations[owner->memberCount - 1];
 	owner->firstMember = NULL;
-	owner->callback = PlayKeikan2Sound;
+	owner->playEventSound = PlayKeikan2Sound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
 	TranslateCoord(&owner->position.x);

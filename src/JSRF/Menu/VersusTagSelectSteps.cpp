@@ -35,7 +35,7 @@ nextKind:;
 // Status: matching
 // Whether a player in the game who is not on the confirm field has pressed B or back; the page then goes
 // back.
-int CVersusTagSelect::IsBackPressed() {
+int CVersusTagSelect::ReadBackInput() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() == eVERSUSPAGE_TAGS) {
 		int count = 0;
@@ -107,7 +107,7 @@ void CVersusTagSelect::Exec0Default() {
 			this->state = STATE_NO_PAD;
 			return;
 		}
-		if (this->IsBackPressed() != 1) {
+		if (this->ReadBackInput() != 1) {
 			this->StepPulse();
 			for (int i = 0; i < 4; i++) {
 				this->StepPlayer(i);

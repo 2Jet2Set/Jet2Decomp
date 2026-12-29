@@ -271,7 +271,7 @@ void CGraffitiMenu::CopyFilePicture(int index) {
 // Status: matching
 // Copies the upper half of the texture of the tags into the lower one, as a backup. Two indices: with one the
 // copy compiles differently.
-void CGraffitiMenu::CopyPixelsToSecondHalf(int backupIndex) {
+void CGraffitiMenu::BackUpTagPixels(int backupIndex) {
 	DWORD * pixels;
 	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * p = pixels;
@@ -288,7 +288,7 @@ void CGraffitiMenu::CopyPixelsToSecondHalf(int backupIndex) {
 // Address: 0x00120EF0
 // Status: matching
 // Copies the backup back.
-void CGraffitiMenu::CopyPixelsFromSecondHalf(int backupIndex) {
+void CGraffitiMenu::RestoreTagPixels(int backupIndex) {
 	DWORD * pixels;
 	this->tagSurface->Lock((void **)&pixels, 0, 0);
 	DWORD * p = pixels;

@@ -32,7 +32,7 @@ void CBenz::UpdatePose() {
 void CBenz::UpdateContacts() {
 	this->SettleOnFloor();
 	if (!(this->owner->flags & eOBJECTFLAG_BEATEN)) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= eOBJECTFLAG_BEATEN;
 			this->state = STATE_STOP_TAGGED;
 			this->owner->CountDefeated(1);
@@ -61,7 +61,7 @@ void CBenz::Patrol() {
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
 		this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 	} else {
-		this->handle = this->owner->RunCallback(eENEMYSOUND_CARENGINE, &this->owner->position);
+		this->handle = this->owner->PlayEventSound(eENEMYSOUND_CARENGINE, &this->owner->position);
 	}
 }
 

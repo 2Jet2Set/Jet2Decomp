@@ -196,8 +196,8 @@ void CEventCamera::DrawListEvent(unsigned phase) {
 		}
 		g_lightStack.LoadLightSettings((D3DVECTOR *)&this->cameraPosition);
 		g_lightStack.ApplyPartLights(FALSE);
-		g_textureSlots.SetKey100Index(g_lightStack.currentPart->key100Index);
-		g_textureSlots.SetKey101Index(g_lightStack.currentPart->key101Index);
+		g_textureSlots.SetCharacterLightIndex(g_lightStack.currentPart->characterLightIndex);
+		g_textureSlots.SetStageLightIndex(g_lightStack.currentPart->stageLightIndex);
 		break;
 	}
 	default:

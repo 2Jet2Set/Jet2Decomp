@@ -155,7 +155,7 @@ int CGraffitiMenu::InputSaveBox() {
 // Address: 0x0012CAA0
 // Status: matching
 // The same without its models.
-int CGraffitiMenu::InputYesNoBare() {
+int CGraffitiMenu::InputYesNo() {
 	int result = 0;
 	if (g_activeControllerInput.pressedButtonMask & ePAD_LEFT) {
 		this->pageBoxEntry = 0;

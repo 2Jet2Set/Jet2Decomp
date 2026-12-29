@@ -569,7 +569,7 @@ struct CSysColiManager {
 	void CylinderColliderBounds(ColliderCylinder * collider);
 	void SphereOfCorners(D3DVECTOR4 * sphere, D3DVECTOR * corners);
 	void BoxColliderBounds(ColliderBox * collider);
-	float RaySphere(float * a, float * b, D3DVECTOR * dir, float radius);
+	float DepthInSphere(float * a, float * b, D3DVECTOR * dir, float radius);
 	BOOL FindRails(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, float extent, GrindPathHits * hits, D3DVECTOR * dirA, D3DVECTOR * dirB, UINT mask, int objectId);
 	BOOL TraceSegment(CollisionQueryResults * candidates, D3DVECTOR * from, D3DVECTOR * to, SegmentHits * hits, UINT mask, int objectId);
 	int  NearestContact(SegmentHits * hits, void * * nearest);

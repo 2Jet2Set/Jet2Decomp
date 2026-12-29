@@ -59,7 +59,7 @@ struct CMissionGeometry {
 	int   GetSoundGroup(int index);
 	BOOL  WalkPath(PathWalker * walker, float distance, D3DVECTOR * direction);
 	BOOL  NearestContactOffset(D3DVECTOR * out, SegmentHits * contacts, void * * hit, UINT mask);
-	BOOL  UpdateTag(UINT * tag, float * frontState, float * outFraction);
+	BOOL  CheckTagPainted(UINT * tag, float * frontState, float * outFraction);
 	void  NudgeDirection(D3DVECTOR * a, D3DVECTOR * b);
 	void  ShowDefeatedCount();
 	void  RefreshTagPosition(UINT tag);

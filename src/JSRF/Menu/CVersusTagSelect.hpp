@@ -96,7 +96,7 @@ struct CVersusTagSelect : CActBase {
 	void ResetPicks();
 	void StartSelection();
 	void AssignFreeTags();
-	int  IsBackPressed();
+	int  ReadBackInput();
 	void DrawTagNumber(int player);
 	int  GetKindSet();
 	void ReadKindRowInput(int player);

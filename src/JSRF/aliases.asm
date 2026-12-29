@@ -20,7 +20,7 @@ EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
 EXTERNDEF ?_CallMemberFunction0@@YGXPAX0@Z:NEAR
-EXTERNDEF ?methodReturn0@CPlayer@@QAEHXZ:NEAR
+EXTERNDEF ?IgnoreHit@CPlayer@@QAEHXZ:NEAR
 EXTERNDEF ?initEmptyFile@FileManager@@QAEHI@Z:NEAR
 EXTERNDEF ?BeginScene@CMGameGL@@UAGJXZ:NEAR
 EXTERNDEF ?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z:NEAR
@@ -77,7 +77,7 @@ ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@C
 ; Layout: stand-in (stdcall names of three and four arguments on the body of two; one body cannot return for all three)
 ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
 ALIAS <?_CallMemberFunction0@@YGXPAX00H@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>
-ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?methodReturn0@CPlayer@@QAEHXZ>
+ALIAS <?MustStayDown@CSquadEnemy@@QAEHXZ> = <?IgnoreHit@CPlayer@@QAEHXZ>
 ALIAS <?IsInRange@CMissionObject@@QAEHM@Z> = <?initEmptyFile@FileManager@@QAEHI@Z>
 ; Layout: stand-in (one function declared with two signatures)
 ALIAS <_NoOp> = <?Exec0Default@CActBase@@UAEXXZ>

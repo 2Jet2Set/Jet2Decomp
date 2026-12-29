@@ -19,7 +19,7 @@ struct CArmed : CSquadEnemy {
 	virtual ~CArmed();
 	virtual void Reset();
 	virtual void WaitForPlayer();
-	virtual void HandleContacts();
+	virtual void ReactToContacts();
 };
 
 // The sound for an event of the owner

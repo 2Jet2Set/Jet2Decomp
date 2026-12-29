@@ -57,7 +57,7 @@ struct MissionPlayerState {
 	void SetLightAngle();
 	void Exec1();                                                               // does nothing
 	void PlayRequests();
-	UINT GetSoundRequest(int sound);
+	UINT FindOrAddSoundRequest(int sound);
 	void UpdateFromPlayer();
 	UINT RequestSound(UINT group, UINT soundID, D3DVECTOR * position);
 	void MoveRequest(int sound, D3DVECTOR * position);

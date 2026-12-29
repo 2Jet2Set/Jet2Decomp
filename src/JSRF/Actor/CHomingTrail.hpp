@@ -54,7 +54,7 @@ struct CHomingTrail : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase);
 
 	void SetEndpoints(D3DVECTOR * start, D3DVECTOR * end);
-	BOOL IsNotEnded();
+	BOOL IsRunning();
 	void RequestStop();
 };
 

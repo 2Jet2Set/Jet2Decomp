@@ -27,8 +27,8 @@ CMissionEndMenu::CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG Act
 	this->flags = flags;
 	CMissionWindow * owner = (CMissionWindow *)this->getParentAction();
 	if (owner != NULL) {
-		owner->CloseHudPart(CMissionWindow::PART_DISC, CCaption::STATE_DELETE);
-		owner->CloseHudPart(CMissionWindow::PART_WRONGWAY, CCaption::STATE_DELETE);
+		owner->SetCaptionState(CMissionWindow::PART_DISC, CCaption::STATE_DELETE);
+		owner->SetCaptionState(CMissionWindow::PART_WRONGWAY, CCaption::STATE_DELETE);
 		this->controller = owner->controller;
 		this->pad = owner->pad;
 		this->rank = owner->GetPlayerWord(ePLAYERWORD_RANK);

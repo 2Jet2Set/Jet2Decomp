@@ -186,13 +186,13 @@ struct CMissionWindow : CActBase {
 	void SetSpriteSpeed(UINT key, BOOL fast, int kind);
 	int  IsSpriteOn(UINT id);
 	void StartCanAnimation();
-	void StartCanPowerUp(int count);
+	void AddCans(int count);
 	void MakeThrowOrFall(int kind, int modelKind, float throwAngle);
 	void AddModel(CModel * model, float * matrix, int layer, float depthBias, DWORD colour);
 	void SetItemRoulette(int stop);
 	BOOL IsItemRouletteDone();
-	void CloseHudPart(int index, int state);
-	void SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled);
+	void SetCaptionState(int index, int state);
+	void SetCaptionFlags(UINT partIndex, UINT maskBits, BOOL enabled);
 	void SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int enabled);
 	void MakeCounter(int kind, int count, int total, int unused);
 	int  GetPlayerWord(int selector);

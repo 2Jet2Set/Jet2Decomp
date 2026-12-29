@@ -229,7 +229,7 @@ void MakeZako(CMissionObject * owner) {
 	owner->attack = state;
 	owner->formation = g_zakoFormations[owner->memberCount - 1];
 	owner->firstMember = NULL;
-	owner->callback = PlayZakoSound;
+	owner->playEventSound = PlayZakoSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
 	TranslateCoord(&owner->position.x);

@@ -131,7 +131,7 @@ void CSquadEnemy::Exec1Default() {
 		this->ResolveSweptSphere();
 	}
 	if (this->owner->flags & eOBJECTFLAG_TAGGABLE) {
-		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
+		if (g_missionGeometry->CheckTagPainted(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags = (this->flags & ~(eMEMBERFLAG_GETSUP | eMEMBERFLAG_THROWN | eMEMBERFLAG_LIES)) | eMEMBERFLAG_BEATEN;
 			this->state = STATE_TAGGED;
 			this->animation_state = ANIMATION_TAGGED;
@@ -142,7 +142,7 @@ void CSquadEnemy::Exec1Default() {
 				}
 				this->slot = -1;
 			}
-			this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->position);
 			this->releasePoint = 1;
 		} else {
 			AddMapObject(this->owner->kind, &this->position);
@@ -337,7 +337,7 @@ void CSquadEnemy::WaitForPlayer() {
 		this->animation_state = ANIMATION_NOTICE;
 		return;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000C7A70
@@ -347,7 +347,7 @@ void CSquadEnemy::WaitForAnimEnd() {
 		this->state = STATE_KEEP_FORMATION;
 		this->animation_state = ANIMATION_STAND;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000C7AB0
@@ -367,7 +367,7 @@ void CSquadEnemy::KeepFormation() {
 		this->flags &= ~eMEMBERFLAG_OVERLAY;
 		return;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000C7B30
@@ -378,7 +378,7 @@ void CSquadEnemy::StartDive() {
 	this->state = STATE_AIRBORNE;
 	this->flags = (this->flags & ~eMEMBERFLAG_INPLACE) | eMEMBERFLAG_DIVES;
 	this->counter = 0;
-	this->soundHandle = this->owner->RunCallback(eENEMYSOUND_ATTACK, &this->position);
+	this->soundHandle = this->owner->PlayEventSound(eENEMYSOUND_ATTACK, &this->position);
 	this->MoveForward();
 }
 
@@ -401,7 +401,7 @@ void CSquadEnemy::Airborne() {
 			this->animation_state = ANIMATION_DIVE_LANDING;
 			this->flags |= eMEMBERFLAG_LIES;
 			this->speed = 0.0f;
-			this->owner->RunCallback(eENEMYSOUND_DIVELANDING, &this->position);
+			this->owner->PlayEventSound(eENEMYSOUND_DIVELANDING, &this->position);
 		}
 	} else {
 		this->counter++;
@@ -519,7 +519,7 @@ void CSquadEnemy::GetUpForward() {
 			this->animation_state = ANIMATION_STAND;
 		}
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000C8980
@@ -592,7 +592,7 @@ void CSquadEnemy::GetUpBackward() {
 			this->animation_state = ANIMATION_STAND;
 		}
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 // Address: 0x000C8A90
@@ -877,7 +877,7 @@ found:
 		}
 		this->slot = -1;
 	}
-	this->owner->RunCallback(eENEMYSOUND_HIT, &this->position);
+	this->owner->PlayEventSound(eENEMYSOUND_HIT, &this->position);
 	if ((UINT)++this->barricadeHits >= 10) {
 		this->state = STATE_START_FATAL_FALL;
 		this->flags |= eMEMBERFLAG_FATALFALL;
@@ -886,7 +886,7 @@ found:
 
 // Address: 0x000C8F30
 // Status: matching
-void CSquadEnemy::HandleContacts() {
+void CSquadEnemy::ReactToContacts() {
 	float speed = 0.0f;
 	BOOL bounce = FALSE;
 	D3DVECTOR forward;
@@ -963,7 +963,7 @@ void CSquadEnemy::HandleContacts() {
 		}
 		this->model->LoadMeshMatrix(eBONE_HEAD);
 		TransformVertex(&forward.x, NULL);
-		this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
+		this->owner->PlayEventSound(eENEMYSOUND_HIT, &forward);
 		PopMatrix();
 		return;
 	}

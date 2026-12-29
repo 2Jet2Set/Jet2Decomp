@@ -72,7 +72,7 @@ void MissionPlayerState::PlayRequests() {
 // Address: 0x000C0FE0
 // Status: matching
 // The entry of a sound, made when there is none (at most 0x40): -1 when full.
-UINT MissionPlayerState::GetSoundRequest(int sound) {
+UINT MissionPlayerState::FindOrAddSoundRequest(int sound) {
 	SoundRequest * entry = this->entries;
 	UINT i;
 	for (i = 0; i < this->entryCount; entry++, i++) {
@@ -124,7 +124,7 @@ void MissionPlayerState::UpdateFromPlayer() {
 // Returns the id, -1 when the list is full.
 UINT MissionPlayerState::RequestSound(UINT group, UINT soundID, D3DVECTOR * position) {
 	UINT id = FindFreeSoundCopy(group, soundID);
-	UINT slot = this->GetSoundRequest(id);
+	UINT slot = this->FindOrAddSoundRequest(id);
 	if (slot != -1) {
 		float distance = vDist(position, &g_missionPlayer->playerPosition);
 		if (IsSoundPlaying(id)) {
@@ -148,7 +148,7 @@ UINT MissionPlayerState::RequestSound(UINT group, UINT soundID, D3DVECTOR * posi
 // Status: matching
 // Moves the request of a sound that is already playing to a nearer position.
 void MissionPlayerState::MoveRequest(int sound, D3DVECTOR * position) {
-	UINT slot = this->GetSoundRequest(sound);
+	UINT slot = this->FindOrAddSoundRequest(sound);
 	if (slot != -1) {
 		float distance = vDist(position, &g_missionPlayer->playerPosition);
 		if (distance < this->entries[slot].distance) {

@@ -474,8 +474,8 @@ struct StageVisual {
 	BOOL      fogEnable;      // 0xD4
 	DWORD     fog[3];         // 0xD8
 	float     fogDensity;     // 0xE4
-	DWORD     key100Index;
-	DWORD     key101Index;
+	DWORD     characterLightIndex;
+	DWORD     stageLightIndex;
 	DirectionZone * directionZones; // 0xF0
 	UINT      directionZoneCount;
 	ColourZone * colourZones; // 0xF8
@@ -579,8 +579,8 @@ struct StageBin {
 	void *                stageTBinBuf;      // 0xB4C
 	DWORD                 extraTextures[40];
 	UINT                  extraTextureCount;
-	DWORD                 key100Handles[10];
-	DWORD                 key101Handles[10];
+	DWORD                 characterLightHandles[10];
+	DWORD                 stageLightHandles[10];
 	int                   animGroup;
 	StageBinFile *    fileBuf;           // 0xC48
 
@@ -596,7 +596,7 @@ struct StageBin {
 	void LoadExtraModels(FileSection * file);
 	void SetAnimGroup(int group);
 	StageVisuals * GetVisuals();
-	void SetKeyHandles();
+	void SetLightHandles();
 	void AdvanceBackdropMotions();
 	void DrawSorted();
 	void RadixPass(UINT shift);

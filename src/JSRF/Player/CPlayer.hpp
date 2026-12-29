@@ -715,17 +715,17 @@ struct PlayerParams {
 	float unused_0x0C;      // 0x0C
 	float unused_0x10;     // 0x10
 	float slideMinSpeed; // 0x14, the speed from which a slide can start
-	float slideDecelDivisor; // 0x18, the frames in which a slide comes to a stop
+	float slideDecelFrames;  // 0x18, the frames in which a slide comes to a stop
 	float slideSpeedLoss; // 0x1C, the speed lost when a slide starts
 	int   boostTime; // 0x20, in frames
-	float brakeDecelDivisor; // 0x24, the frames in which braking from full speed comes to a stop
-	float brakeFastSpeed; // 0x28, below it brakeFastDecelDivisor holds, and so on
-	float brakeFastDecelDivisor; // 0x2C
+	float brakeDecelFrames;  // 0x24, the frames in which braking from full speed comes to a stop
+	float brakeFastSpeed; // 0x28, below it brakeFastDecelFrames holds, and so on
+	float brakeFastDecelFrames;  // 0x2C
 	float brakeMidSpeed; // 0x30
-	float brakeMidDecelDivisor; // 0x34
+	float brakeMidDecelFrames;  // 0x34
 	float brakeSlowSpeed; // 0x38
-	float brakeSlowDecelDivisor; // 0x3C
-	float brakeReverseDecelDivisor; // 0x40, when the player goes backwards
+	float brakeSlowDecelFrames;  // 0x3C
+	float brakeReverseDecelFrames;  // 0x40, when the player goes backwards
 	float unused_0x44;     // 0x44
 	float unused_0x48;         // 0x48
 	int   idleTime; // 0x4C, the frames before the first idle animation
@@ -769,8 +769,8 @@ struct PlayerParams {
 	float unused_0xE4;        // 0xE4
 	float unused_0xE8;    // 0xE8
 	float unused_0xEC;       // 0xEC
-	float decelDivisor; // 0xF0, the frames in which a hit brings the player to a stop
-	float reverseDecelDivisor;       // 0xF4, for the hits that turn the speed round, and CrashLand
+	float hitDecelFrames; // 0xF0, the frames in which a hit brings the player to a stop
+	float reverseHitDecelFrames;     // 0xF4, for the hits that turn the speed round, and CrashLand
 	int   railHeadingLimit; // 0xF8, the largest angle between the heading and a rail on the ground
 	int   unused_0xFC;        // 0xFC
 	int   unused_0x100;        // 0x100
@@ -885,10 +885,10 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR sprayTarget; // 0x440, the mark that is sprayed
 	UINT      sprayDelay; // 0x44C, the frames before the next spray
 	int       sprayTagId; // 0x450
-	int       tagOverlayShown; // 0x454
+	int       tagSizeShown;    // 0x454
 	int       tagMenuShown; // 0x458
-	int       markOverlayShown; // 0x45C
-	int       markOverlayId; // 0x460
+	int       markTargetShown;  // 0x45C
+	int       markTargetId;  // 0x460
 	struct TagPointBlock * tagOutline; // 0x464, of the tag that is sprayed, its points in the world
 	int       outlineTagId; // 0x468
 	struct TagData * backTag; // 0x46C, the tag on the player's back
@@ -1286,7 +1286,7 @@ struct CPlayer : CPlayerBase {
 	BOOL  cansGreaterOrEqual(int n);
 	int   CountHolders();
 	void  UseDefaultStats(BOOL defaultStats);
-	void  ClearOverlayState();
+	void  HideTagSizeAndTarget();
 	void  resetActionCounters();
 	void  SetCansStaminaItem(int cans, int staminaPercent, int item);
 	void  SaveStart();
@@ -1323,10 +1323,10 @@ struct CPlayer : CPlayerBase {
 	BOOL  CylinderTouchesEnemy();
 	UINT  PlayerContactKind();
 	void  QueueTagLookup();
-	int   TagUnderPlayer(struct CSysTagManagerChild * tag);
+	int   FindMarkToPaint(struct CSysTagManagerChild * tag);
 	void  PlaceBackTag();
 	void  FollowTagStamina();
-	void  PlayReactionVoice1();
+	void  PlayHurtVoice();
 	int   SprayAnimation(D3DVECTOR * target);
 	void  CreatePaintEffect(D3DVECTOR * position);
 	int   FollowTagOutline(int yaw);
@@ -1342,7 +1342,7 @@ struct CPlayer : CPlayerBase {
 	void  PlayBump();
 	void  Spray();
 	void  playShortOrLongVoice();
-	void  playLongVoice3();
+	void  PlayLargeTagVoice();
 	void  PlayProfKGoodJob();
 	void  playSpraySound();
 	void  PlayTagFinished();
@@ -1527,7 +1527,7 @@ struct CPlayer : CPlayerBase {
 	float EntryAnimationFrames(int animationId);
 	void PlayPlayerCue(UINT cue);
 	// PlayerCombo.cpp
-	void UpdateClearOverlay();
+	void UpdateHideTagSizeAndTarget();
 	int ThrowBombOrBall(int isBall, int targetId);
 	int PlaceMine();
 	void ResetComboLevel();
@@ -1610,7 +1610,7 @@ struct CPlayer : CPlayerBase {
 	int StopHitAir();
 	int AirHitLeft();
 	int AirHitRight();
-	BOOL methodReturn0();
+	BOOL IgnoreHit();
 	int TurnTiredKnockBackward();
 	int TurnTiredKnockBackwardInAir();
 	int GrindTiredKnockBackward();
@@ -1644,10 +1644,10 @@ struct CPlayer : CPlayerBase {
 	int GrindTiredRamPush();
 	// The wallride
 	void SetLayerAnimation(int clip, int frameCount);
-	void PlayReactionVoice0();
-	void PlayReactionVoice2();
-	void PlayReactionVoice3();
-	void PlayReactionVoice4();
+	void PlayFlinchVoice();
+	void PlaySlamVoice();
+	void PlayCrashVoice();
+	void PlayBurnVoice();
 	void RumbleHit();
 	void UpdateWallrideState();
 	void DispatchWallrideInAir(int push);
@@ -1693,7 +1693,7 @@ struct CPlayer : CPlayerBase {
 	int   AdvanceComboAnimation();
 	void  PlayGrindTrick();
 	void Nop0Arg() { }   // what the state tables hold for a state with nothing to do
-	BOOL methodReturn1();   // what the tables hold for a state that always passes
+	BOOL SkipItem();        // what the tables hold for a state that always passes
 };
 
 

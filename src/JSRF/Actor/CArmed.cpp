@@ -171,7 +171,7 @@ void MakeArmed(CMissionObject * owner) {
 	owner->attack = state;
 	owner->formation = g_armedFormations[owner->memberCount - 1];
 	owner->firstMember = NULL;
-	owner->callback = PlayArmedSound;
+	owner->playEventSound = PlayArmedSound;
 	int * angles = &owner->angles.x;
 	PushIdentityMatrix();
 	TranslateCoord(&owner->position.x);
@@ -267,7 +267,7 @@ void CArmed::WaitForPlayer() {
 		this->animation_state = ANIMATION_NOTICE;
 		return;
 	}
-	this->HandleContacts();
+	this->ReactToContacts();
 }
 
 inline void CSquadEnemy::LandRight() {
@@ -288,9 +288,9 @@ inline void CSquadEnemy::LandLeft() {
 // Status: matching
 // While the armour is on, a player without a boost only pushes the member aside; with one it is thrown and
 // loses the armour (the second model).
-void CArmed::HandleContacts() {
+void CArmed::ReactToContacts() {
 	if (this->armour == 0) {
-		CSquadEnemy::HandleContacts();
+		CSquadEnemy::ReactToContacts();
 		return;
 	}
 	float speed = 0.0f;
@@ -356,8 +356,8 @@ void CArmed::HandleContacts() {
 			this->armour = 0;
 			this->model->LoadMeshMatrix(eBONE_HEAD);
 			TransformVertex(&forward.x, NULL);
-			this->owner->RunCallback(eENEMYSOUND_HIT, &forward);
-			this->owner->RunCallback(eENEMYSOUND_ARMOUROFF, &forward);
+			this->owner->PlayEventSound(eENEMYSOUND_HIT, &forward);
+			this->owner->PlayEventSound(eENEMYSOUND_ARMOUROFF, &forward);
 			PopMatrix();
 			return;
 		}

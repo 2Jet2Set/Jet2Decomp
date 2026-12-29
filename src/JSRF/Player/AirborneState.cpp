@@ -743,7 +743,7 @@ void CPlayer::UpdateTalkWaitFrame() {
 }
 
 // What the tables hold where nothing is to be done.
-inline BOOL CPlayer::methodReturn1() {
+inline BOOL CPlayer::SkipItem() {
 	return TRUE;
 }
 
@@ -753,7 +753,7 @@ void CPlayer::UpdateTalkWaitState() {
 	int side;
 	float hitSpeed;
 	FindPriorityContact(&side, &hitSpeed);
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 }
 
 // Address: 0x0009B3E0
@@ -771,7 +771,7 @@ void CPlayer::EnterTalkTurn() {
 void CPlayer::UpdateTalkTurnFrame() {
 	this->requestedAnimation = g_dialogueAnimations[((CPlayerInput *)getParentAction())->dialogueAnimation];
 	SetupSphereQuery();
-	ClearOverlayState();
+	HideTagSizeAndTarget();
 	DWORD global = g_lpActMan->GetGlobal(eGLOBAL_TALKCUE);
 	if (global != 0xFFFFFFFF) {
 		PlayPlayerCue(global);
@@ -825,13 +825,13 @@ PlayerPushMethod g_airborneMoveResultMethods[4] = {
 // Address: 0x0020E64C
 PlayerMethod g_airItemMethods[8] = {
 	(PlayerMethod)&CPlayer::UseItemWithoutButton,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1,
-	(PlayerMethod)&CPlayer::methodReturn1
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem,
+	(PlayerMethod)&CPlayer::SkipItem
 };
 
 

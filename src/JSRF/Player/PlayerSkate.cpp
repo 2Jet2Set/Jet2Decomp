@@ -227,26 +227,26 @@ void CPlayer::StartBraking() {
 	this->brakeAnimationActive = 0;
 	this->braking = 1;
 	if (this->speedForwards <= 0.0f) {
-		this->deceleration = -(this->speedForwards / this->params->brakeReverseDecelDivisor);
+		this->deceleration = -(this->speedForwards / this->params->brakeReverseDecelFrames);
 		this->requestedAnimation = ePLAYERANIMATION_BRAKEBACKWARDS;
 		return;
 	}
 	PlayerParams * params = this->params;
 	if (this->speedForwards < params->brakeSlowSpeed) {
-		this->deceleration = -(this->speedForwards / params->brakeSlowDecelDivisor);
+		this->deceleration = -(this->speedForwards / params->brakeSlowDecelFrames);
 		this->requestedAnimation = ePLAYERANIMATION_BRAKESLOW;
 		return;
 	}
 	if (this->speedForwards < params->brakeMidSpeed) {
-		this->deceleration = -(this->speedForwards / params->brakeMidDecelDivisor);
+		this->deceleration = -(this->speedForwards / params->brakeMidDecelFrames);
 		this->requestedAnimation = ePLAYERANIMATION_BRAKEMIDDLE;
 		return;
 	}
 	float quotient;
 	if (this->speedForwards < params->brakeFastSpeed) {
-		quotient = this->speedForwards / params->brakeFastDecelDivisor;
+		quotient = this->speedForwards / params->brakeFastDecelFrames;
 	} else {
-		quotient = this->speedForwards / params->brakeDecelDivisor;
+		quotient = this->speedForwards / params->brakeDecelFrames;
 	}
 	this->deceleration = -quotient;
 	this->requestedAnimation = ePLAYERANIMATION_BRAKEFAST;
@@ -445,7 +445,7 @@ void CPlayer::UpdateSkate() {
 			this->stickReleased = 0;
 			this->skateLean = 0.0f;
 			this->speedForwards = this->speedForwards - this->params->slideSpeedLoss;
-			this->deceleration = -(this->speedForwards / this->params->slideDecelDivisor);
+			this->deceleration = -(this->speedForwards / this->params->slideDecelFrames);
 			this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 			this->animationLocked = 0;
 			PlaySlideSound();
@@ -524,7 +524,7 @@ void CPlayer::UpdateSkate() {
 		this->stickReleased = 0;
 		this->skateLean = 0.0f;
 		this->speedForwards = this->speedForwards - this->params->slideSpeedLoss;
-		this->deceleration = -(this->speedForwards / this->params->slideDecelDivisor);
+		this->deceleration = -(this->speedForwards / this->params->slideDecelFrames);
 		this->requestedAnimation = ePLAYERANIMATION_SLIDE;
 		this->animationLocked = 0;
 		PlaySlideSound();

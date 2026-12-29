@@ -162,7 +162,7 @@ void CGraffitiTagBoard::Exec0Default() {
 		if (menu->padState != 0) {
 			break;
 		}
-		int answer = menu->InputYesNoBare();
+		int answer = menu->InputYesNo();
 		if (answer == 1) {
 			menu->hasPicture = 1;
 			this->state = STATE_LEAVE;

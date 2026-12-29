@@ -677,7 +677,7 @@ void CTank::FireCannon() {
 					TransformVertex(&to.x, &g_tankBarrelPoints[1].x);
 					vSub(&to, &from);
 					SpawnShot(NULL, &from, &to, eSHOT_TANKSHELL);
-					this->owner->RunCallback(eENEMYSOUND_FIRE, &from);
+					this->owner->PlayEventSound(eENEMYSOUND_FIRE, &from);
 					PopMatrix();
 					this->repeatsLeft--;
 					if (this->repeatsLeft == 0) {
@@ -1005,7 +1005,7 @@ void CTank::TurnTurretToPlayer() {
 		if (this->owner->IsSoundHandlePlaying(this->handles[2])) {
 			this->owner->MoveSoundHandle(this->handles[2], &this->owner->position);
 		} else {
-			this->handles[2] = this->owner->RunCallback(eENEMYSOUND_TURRETTURNS, &this->owner->position);
+			this->handles[2] = this->owner->PlayEventSound(eENEMYSOUND_TURRETTURNS, &this->owner->position);
 		}
 	} else {
 		this->owner->StopSoundHandle(&this->handles[2]);
@@ -1035,13 +1035,13 @@ void CTank::SetGunSoundsPlaying(int enabled) {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->MoveSoundHandle(this->gunSound, &this->place);
 		} else {
-			this->gunSound = this->owner->RunCallback(eENEMYSOUND_GUN, &this->place);
+			this->gunSound = this->owner->PlayEventSound(eENEMYSOUND_GUN, &this->place);
 		}
 		if (this->owner->IsSoundHandlePlaying(this->secondGunSound)) {
 			this->owner->MoveSoundHandle(this->secondGunSound, &this->place);
 			return;
 		}
-		this->secondGunSound = this->owner->RunCallback(eENEMYSOUND_GUNHITS, &this->place);
+		this->secondGunSound = this->owner->PlayEventSound(eENEMYSOUND_GUNHITS, &this->place);
 	} else {
 		if (this->owner->IsSoundHandlePlaying(this->gunSound)) {
 			this->owner->StopSoundHandle(&this->gunSound);
@@ -1065,7 +1065,7 @@ void __cdecl MakeTank(CMissionObject * owner, MissionRecord * record) {
 	owner->walker = machine;
 	owner->firstMember = NULL;
 	owner->m_ActFlag = (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_SHADOW2);
-	owner->callback = PlayTankSound;
+	owner->playEventSound = PlayTankSound;
 }
 
 // Address: 0x000F0670
@@ -1219,14 +1219,14 @@ void CTank::UpdatePose() {
 				if (this->owner->IsSoundHandlePlaying(this->handles[1])) {
 					this->owner->MoveSoundHandle(this->handles[1], &this->owner->position);
 				} else {
-					this->handles[1] = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
+					this->handles[1] = this->owner->PlayEventSound(eENEMYSOUND_WALK, &this->owner->position);
 				}
 			} else {
 				this->owner->StopSoundHandle(&this->handles[1]);
 				if (this->owner->IsSoundHandlePlaying(this->handles[0])) {
 					this->owner->MoveSoundHandle(this->handles[0], &this->owner->position);
 				} else {
-					this->handles[0] = this->owner->RunCallback(eENEMYSOUND_WALK, &this->owner->position);
+					this->handles[0] = this->owner->PlayEventSound(eENEMYSOUND_WALK, &this->owner->position);
 				}
 			}
 		} else {
@@ -1260,10 +1260,10 @@ void CTank::UpdateContacts() {
 		if (flags & eOBJECTFLAG_TAGGABLE) {
 			if (!(flags & FLAG_DRIVER_FIGHTS)) {
 				UINT touched = 0;
-				if (g_missionGeometry->UpdateTag(&this->tags[0], &this->tagOffsets[0], &this->tagFractions[0])) {
+				if (g_missionGeometry->CheckTagPainted(&this->tags[0], &this->tagOffsets[0], &this->tagFractions[0])) {
 					touched = 1;
 				}
-				if (g_missionGeometry->UpdateTag(&this->tags[1], &this->tagOffsets[1], &this->tagFractions[1])) {
+				if (g_missionGeometry->CheckTagPainted(&this->tags[1], &this->tagOffsets[1], &this->tagFractions[1])) {
 					touched++;
 				}
 				if (touched >= 2) {
@@ -1291,9 +1291,9 @@ void CTank::UpdateContacts() {
 						} while (n != 0);
 						PopMatrix();
 					}
-					this->owner->RunCallback(eENEMYSOUND_TANKSTOPS, &this->owner->position);
+					this->owner->PlayEventSound(eENEMYSOUND_TANKSTOPS, &this->owner->position);
 				}
-			} else if (g_missionGeometry->UpdateTag(&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
+			} else if (g_missionGeometry->CheckTagPainted(&this->tags[2], &this->bodyTagOffset, &this->bodyTagFraction)) {
 				this->clip = this->animations[10];
 				this->frame = 0.0f;
 				this->owner->flags |= eOBJECTFLAG_BEATEN;
@@ -1302,7 +1302,7 @@ void CTank::UpdateContacts() {
 				this->stage = STAGE_REARM;
 				this->timer = 0x7FFFFFFF;
 				this->releasePoint = 1;
-				this->owner->RunCallback(eENEMYSOUND_BEATEN, &this->place);
+				this->owner->PlayEventSound(eENEMYSOUND_BEATEN, &this->place);
 			}
 		}
 		AddMapObject(this->owner->kind, &this->owner->position);

@@ -1082,7 +1082,7 @@ void CPlayer::QueueTagLookup() {
 // Status: matching
 // The mark of the tag the player stands in that is not the player's yet (a tag excluded from
 // the progress has one), or -1.
-int CPlayer::TagUnderPlayer(CSysTagManagerChild * tag) {
+int CPlayer::FindMarkToPaint(CSysTagManagerChild * tag) {
 	if (tag->excludeFromTagProgress) {
 		if (tag->stamina > 0.0f && IsInVolume(&this->position, tag->marks[0].volume.points)) {
 			return 0;
@@ -1133,7 +1133,7 @@ void CPlayer::FollowTagStamina() {
 			if (this->gStamina > tag->stamina) {
 				if (!this->gStaminaFalling) {
 					if (g_lpTagManager.IsTagActive(this->backTagId)) {
-						this->PlayReactionVoice1();
+						this->PlayHurtVoice();
 					}
 					this->gStaminaFalling = 1;
 				}
@@ -2603,15 +2603,15 @@ void CPlayer::Spray() {
 		if (this->IsComputerPlayer() && this->autoskateNoTag) {
 			this->autoskateNoTag = 0;
 		}
-		int markIndex = this->TagUnderPlayer(tag);
+		int markIndex = this->FindMarkToPaint(tag);
 		if (markIndex >= 0) {
 			inTag = TRUE;
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
-			if (!this->tagOverlayShown) {
+			if (!this->tagSizeShown) {
 				if (camera != NULL) {
 					SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, TRUE);
 				}
-				this->tagOverlayShown = 1;
+				this->tagSizeShown = 1;
 			}
 			if (tag->excludeFromTagProgress) {
 				if (!this->onExcludedTag) {
@@ -2640,35 +2640,35 @@ void CPlayer::Spray() {
 						}
 					}
 				}
-				UINT overlay = tag->id | best;
-				if (this->markOverlayShown) {
-					if (overlay != this->markOverlayId) {
+				UINT markId = tag->id | best;
+				if (this->markTargetShown) {
+					if (markId != this->markTargetId) {
 						if (camera != NULL) {
-							UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+							UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 						}
 						if (best != -1) {
-							this->markOverlayId = overlay;
+							this->markTargetId = markId;
 							if (camera != NULL) {
-								UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, eWINDOWSPRITE_ADD);
+								UpdateWindowSprite(camera->windowID, markId, &tag->marks[best].position, eWINDOWSPRITE_ADD);
 							}
 						} else {
-							this->markOverlayShown = 0;
+							this->markTargetShown = 0;
 						}
 					}
 				} else if (best != -1) {
-					this->markOverlayId = overlay;
+					this->markTargetId = markId;
 					if (camera != NULL) {
-						UpdateWindowSprite(camera->windowID, overlay, &tag->marks[best].position, eWINDOWSPRITE_ADD);
+						UpdateWindowSprite(camera->windowID, markId, &tag->marks[best].position, eWINDOWSPRITE_ADD);
 					}
-					this->markOverlayShown = 1;
+					this->markTargetShown = 1;
 				}
 				if (best != -1 && this->outlineTagId != tag->id) {
 					this->outlineTagId = -1;
 				}
-			} else if (this->markOverlayShown) {
-				this->markOverlayShown = 0;
+			} else if (this->markTargetShown) {
+				this->markTargetShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+					UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 				}
 			}
 			this->lastTagType = tag->type;
@@ -2678,19 +2678,19 @@ void CPlayer::Spray() {
 			this->lastTagStaminaMax = tag->maxStamina;
 		} else {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
-			if (this->tagOverlayShown) {
+			if (this->tagSizeShown) {
 				if (camera != NULL) {
 					SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, FALSE);
 				}
-				this->tagOverlayShown = 0;
+				this->tagSizeShown = 0;
 			}
 			if (this->onExcludedTag) {
 				this->onExcludedTag = 0;
 			}
-			if (this->markOverlayShown) {
-				this->markOverlayShown = 0;
+			if (this->markTargetShown) {
+				this->markTargetShown = 0;
 				if (camera != NULL) {
-					UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+					UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 				}
 			}
 			this->outlineTagId = -1;
@@ -2812,9 +2812,9 @@ void CPlayer::Spray() {
 						tag->graffitiWarsOwner = this->team;
 					}
 					PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
-					if (camera != NULL && this->markOverlayShown) {
-						this->markOverlayShown = 0;
-						UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+					if (camera != NULL && this->markTargetShown) {
+						this->markTargetShown = 0;
+						UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 					}
 					for (i = 0; i < tag->GMarkCnt; i++) {
 						if (((tag->frontTagState >> (i * 3)) & 7) == 7) {
@@ -2831,7 +2831,7 @@ void CPlayer::Spray() {
 							g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_TAG, 0);
 						}
 						if (this->outlineTagId == tag->id && (UINT)tag->type >= 2) {
-							this->playLongVoice3();
+							this->PlayLargeTagVoice();
 							if (tag->type == 4) {
 								this->PlayProfKGoodJob();
 							}
@@ -2848,19 +2848,19 @@ void CPlayer::Spray() {
 			this->autoskateNoTag = 1;
 		}
 		PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
-		if (this->tagOverlayShown) {
+		if (this->tagSizeShown) {
 			if (camera != NULL) {
 				SetWindowParts(camera->windowID, eWINDOWPART_TAGSIZE, FALSE);
 			}
-			this->tagOverlayShown = 0;
+			this->tagSizeShown = 0;
 		}
 		if (this->onExcludedTag) {
 			this->onExcludedTag = 0;
 		}
-		if (this->markOverlayShown) {
-			this->markOverlayShown = 0;
+		if (this->markTargetShown) {
+			this->markTargetShown = 0;
 			if (camera != NULL) {
-				UpdateWindowSprite(camera->windowID, this->markOverlayId, NULL, eWINDOWSPRITE_REMOVE);
+				UpdateWindowSprite(camera->windowID, this->markTargetId, NULL, eWINDOWSPRITE_REMOVE);
 			}
 		}
 		this->outlineTagId = -1;

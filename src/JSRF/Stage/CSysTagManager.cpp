@@ -683,21 +683,21 @@ void Tag::DrawPaint(UINT phase) {
 				float level;
 				UINT state = (tag->frontTagState >> i * 3) & 7;
 				if (state == 7) {
-					this->mssnDatData2->pos[i][1] = 0.0f;
-					this->mssnDatData2->pos2[i][1] = 1.75f;
+					this->mssnDatData2->paintFades[i][1] = 0.0f;
+					this->mssnDatData2->paintStates[i][1] = 1.75f;
 				} else {
-					this->mssnDatData2->pos[i][1] = tag->marks[i].paintFade;
+					this->mssnDatData2->paintFades[i][1] = tag->marks[i].paintFade;
 					level = (float)state * 0.25f;
-					this->mssnDatData2->pos2[i][1] = level;
+					this->mssnDatData2->paintStates[i][1] = level;
 				}
 				state = (tag->backTagState >> i * 3) & 7;
 				if (state == 7) {
-					this->mssnDatData2->pos[i][0] = 0.0f;
-					this->mssnDatData2->pos2[i][0] = 1.75f;
+					this->mssnDatData2->paintFades[i][0] = 0.0f;
+					this->mssnDatData2->paintStates[i][0] = 1.75f;
 				} else {
-					this->mssnDatData2->pos[i][0] = 1.5f;
+					this->mssnDatData2->paintFades[i][0] = 1.5f;
 					level = (float)state * 0.25f;
-					this->mssnDatData2->pos2[i][0] = level;
+					this->mssnDatData2->paintStates[i][0] = level;
 				}
 			}
 			PushMatrix();
