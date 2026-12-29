@@ -71,20 +71,20 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->speed = 0x1555;
 	switch (modelKind) {
 	case 1:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 1);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 1);
 		break;
 	case 2:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 3);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 3);
 		break;
 	case 3:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xB);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xB);
 		break;
 	case 4:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xC);
-		this->model2 = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xD);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xC);
+		this->model2 = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xD);
 		break;
 	default:
-		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0);
+		this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0);
 		break;
 	}
 	if (this->model != NULL) {

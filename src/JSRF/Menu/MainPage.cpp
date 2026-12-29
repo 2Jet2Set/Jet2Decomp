@@ -25,22 +25,22 @@ CMainPage::CMainPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->previous = page;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
 		for (int i = 0; i < 6; i++) {
-			this->sprites[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 8 + i);
+			this->sprites[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 8 + i);
 		}
-		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 7);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 7);
 		if (this->background != NULL) {
 			SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 		}
-		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, 2, 0);
+		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MOTION, 0);
 	} else {
 		for (int i = 0; i < 6; i++) {
-			this->sprites[i] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x44 + i);
+			this->sprites[i] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x44 + i);
 		}
-		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x43);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x43);
 		if (this->background != NULL) {
 			SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 		}
-		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 4);
+		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 4);
 	}
 	if (this->sprites[0] != NULL) {
 		SET_MODEL_FLAG(this->sprites[0], eMODELFLAG_LIT, FALSE);

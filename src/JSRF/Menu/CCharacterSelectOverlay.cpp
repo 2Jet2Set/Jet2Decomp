@@ -45,22 +45,22 @@ found:
 	this->repeat[eREPEAT_STICKUP].count = -1;
 	this->repeat[eREPEAT_STICKDOWN].count = -1;
 	for (int i = 0; i < 24; i++) {
-		this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i);
+		this->portraits[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xD6 + i);
 		if (this->portraits[i] != NULL) {
 			SET_MODEL_FLAG(this->portraits[i], eMODELFLAG_LIT, TRUE);
 		}
 	}
 	for (int i = 0; i < 7; i++) {
-		this->stats[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i);
+		this->stats[i] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x18 + i);
 		if (this->stats[i] != NULL) {
 			SET_MODEL_FLAG(this->stats[i], eMODELFLAG_LIT, TRUE);
 		}
 	}
-	this->frame = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x17);
+	this->frame = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x17);
 	if (this->frame != NULL) {
 		SET_MODEL_FLAG(this->frame, eMODELFLAG_LIT, TRUE);
 	}
-	this->values = (float *)FileGet(eFILETYPE_MAP, 0, 3, 0);
+	this->values = (float *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_TABLE, 0);
 	SetFadeStartColour(0xFF000000);
 	SetFadeEndColour(0, 0.083333336f);
 }

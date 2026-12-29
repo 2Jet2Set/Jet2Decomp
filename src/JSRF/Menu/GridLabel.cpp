@@ -12,9 +12,9 @@ CGridLabel::CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->player = playerIndex;
 	this->cursor = (eACTID)cursorId;
 	this->unused_0x44 = 0;
-	this->cellLabel = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 10);
-	this->playerTag = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 12);
-	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
+	this->cellLabel = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 10);
+	this->playerTag = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 12);
+	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 2);
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;
 	this->position.z = 1220.0f;

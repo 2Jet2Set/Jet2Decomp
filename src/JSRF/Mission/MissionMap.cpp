@@ -37,16 +37,16 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->offset.z = 42.0f;
     this->state = 0;
     this->unused_0x160 = 0;
-    this->map = (CModel *)FileGet(eFILETYPE_MAP, this->file, 1, stage16 + 2);
+    this->map = (CModel *)FileGet(eFILETYPE_MAP, this->file, eMAPDATA_MODEL, stage16 + 2);
     if (this->map != NULL) {
         SET_MODEL_FLAG(this->map, eMODELFLAG_LIT, TRUE);
     }
     for (int i = 0; i < 12; i++) {
-        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0x6C);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0x6C);
         SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
     }
     for (int i = 12; i < 35; i++) {
-        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xB2);
+        this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0xB2);
         if (this->sprites[i] != NULL) {
             SET_MODEL_FLAG(this->sprites[i], eMODELFLAG_LIT, TRUE);
         }
@@ -65,7 +65,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
             if (settings->mapObjects[i].type == 4) {
                 this->hasPath = 1;
                 this->pathCount = g_stagePathCounts[number];
-                this->path = (D3DVECTOR *)FileGet(eFILETYPE_MAP, this->file, 3, stage16 + 1);
+                this->path = (D3DVECTOR *)FileGet(eFILETYPE_MAP, this->file, eMAPDATA_TABLE, stage16 + 1);
                 break;
             }
         }

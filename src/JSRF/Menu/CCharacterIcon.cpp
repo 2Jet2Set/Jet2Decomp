@@ -20,9 +20,9 @@ CCharacterIcon::CCharacterIcon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->state = 0;
 	this->unused_0x6C = 0;
 	this->frame = 0.0f;
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 2);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 2);
 	this->icon = (CModel *)FileGet(eFILETYPE_CHARICON, this->character, 0, 0);
-	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x14);
+	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x14);
 	((CMessageWindow *)this->m_lpParent)->flags |= 0x40000000;
 }
 

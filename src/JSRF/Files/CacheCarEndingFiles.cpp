@@ -253,11 +253,11 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 		return NULL;
 	}
 	switch (y) {
-	case 0:
+	case eCAROBJDATA_TRACK:
 		z -= id * 0x400;
 		if (z >= obj->trackCount) return NULL;
 		return obj->tracks[z];
-	case 1:
+	case eCAROBJDATA_TEXTURE:
 		z -= id * 0x400;
 		if (z >= obj->textures1Count) return NULL;
 		return (void *)obj->textures1[z];
@@ -265,26 +265,26 @@ void * FileManager::getCarObj(UINT id, UINT y, UINT z) {
 		z -= id * 0x400;
 		if (z >= obj->table4Count) return NULL;
 		return obj->table4[z];
-	case 2:
+	case eCAROBJDATA_MODEL1:
 		z -= id * 0x400;
 		if (z >= obj->models1Count) return NULL;
 		return obj->models1[z];
-	case 3:
+	case eCAROBJDATA_MODEL2:
 		z -= id * 0x400;
 		if (z >= obj->models2Count) return NULL;
 		return obj->models2[z];
-	case 5:
+	case eCAROBJDATA_COLLISIONTREE:
 		z -= id * 0x400;
 		if (z >= obj->colliderCount) return NULL;
 		return obj->colliders[z];
-	case 6:
+	case eCAROBJDATA_TAG:
 		z -= id * 0x400;
 		if (z >= obj->tagCount) return NULL;
 		return obj->tags[z];
-	case 7:
+	case eCAROBJDATA_RECORDS:
 		if (z >= obj->recordTableCount) return NULL;
 		return obj->recordTables[z];
-	case 8:
+	case eCAROBJDATA_BOXPART:
 		z -= id * 0x400;
 		if (z >= obj->boxPartCount) return NULL;
 		return obj->boxParts[z];
@@ -861,11 +861,11 @@ BOOL FileManager::checkEnding(UINT id) {
 void * FileManager::getEnding(UINT id, UINT y, UINT z) {
 	if (this->ending.read != 0) {
 		switch (y) {
-		case 0:
+		case eENDINGDATA_FILE:
 			return &this->ending;
-		case 1:
+		case eENDINGDATA_DEMO:
 			return &this->endingDemo;
-		case 2:
+		case eENDINGDATA_TEXTURE:
 			return (void *)this->ending.textures[z];
 		}
 	}

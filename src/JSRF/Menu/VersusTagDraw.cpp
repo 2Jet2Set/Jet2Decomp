@@ -323,7 +323,7 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 // the part of the picture that is 0.625 by 0.46875 of it).
 void CVersusTagSelect::DrawBackground() {
 	if (g_backgroundQuad->BeginBatch() >= 0) {
-		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -352,7 +352,7 @@ void CVersusTagSelect::DrawBackground() {
 // Draws the box behind the message that asks for a pad: the same picture, in four corners.
 void CVersusTagSelect::DrawMessageBox() {
 	if (g_messageBoxQuad->BeginBatch() >= 0) {
-		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -407,7 +407,7 @@ void CVersusTagSelect::DrawTags(int player) {
 				float u = (selected * g_tagPictureSteps[i].x) + g_tagPictureStarts[i].x;
 				float v = (selected * g_tagPictureSteps[i].y) + g_tagPictureStarts[i].y;
 
-				int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 4));
+				int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 4));
 				if (g_texIndexPerStage[0] != texIndex) {
 					g_texIndexPerStage[0] = texIndex;
 					g_pMGameGLInterface->setTextureByIndex(0, texIndex);

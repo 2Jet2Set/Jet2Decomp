@@ -49,8 +49,8 @@ CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->players[j] = 0;
 	}
 	this->secondPlayer = this->firstPlayer = -1;
-	this->motion = (Motion *)FileGet(eFILETYPE_GARAGE, 1, 3, 0);
-	this->model = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 0xD);
+	this->motion = (Motion *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MOTION, 0);
+	this->model = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 0xD);
 	this->frame = 0.0f;
 }
 
@@ -560,7 +560,7 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 			UINT number = a[i];
 			if (number != -1) {
 				if (this->quads[24 + i]->BeginBatch() >= 0) {
-					int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 2));
+					int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 2));
 					if (g_texIndexPerStage[0] != texIndex) {
 						g_texIndexPerStage[0] = texIndex;
 						g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -595,11 +595,11 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 		int texIndex;
 		float range[4];
 		if (this->kind == eVERSUSKIND_BATTLE && this->stage < 6) {
-			texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+			texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 			range[1] = 0.4658203125f;
 			range[3] = 0.9345703125f;
 		} else {
-			texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 2));
+			texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 2));
 			range[1] = 0.0f;
 			range[3] = 0.46875f;
 		}
@@ -743,7 +743,7 @@ void CVersusModeSelect::DrawStagePicture(float z) {
 		}
 		this->lastStage = this->stage;
 		if (this->quads[2]->BeginBatch() >= 0) {
-			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 2));
+			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 2));
 			if (g_texIndexPerStage[0] != texIndex) {
 				g_texIndexPerStage[0] = texIndex;
 				g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -840,7 +840,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 	};
 	if (this->state == STATE_NO_PAD) {
 		if (this->quads[1]->BeginBatch() >= 0) {
-			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 			if (g_texIndexPerStage[0] != texIndex) {
 				g_texIndexPerStage[0] = texIndex;
 				g_pMGameGLInterface->setTextureByIndex(0, texIndex);

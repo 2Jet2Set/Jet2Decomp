@@ -108,15 +108,15 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->params = &g_ballParams;
 	this->hitCount = 0;
 	this->lastPlayerId = -1;
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xF);
-	this->shadowModel = (CModel *)FileGet(eFILETYPE_MISC, 0, 3, 0);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF);
+	this->shadowModel = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_SHADOWMODEL, 0);
 	memset(&this->movementQuery, 0, sizeof(this->movementQuery));
 	this->movementQuery.mask = 0xFFFF;
 	this->sphereQuery.collider = g_collisionManager.createColliderSphere(&g_ballCollider);
 	this->sphereQuery.mask1 = 1 << eCOLLIDERTYPE_BALL;
 	this->sphereQuery.mask2 = 1 << eCOLLIDERTYPE_PLAYER;
 	this->sphereQuery.resultCnt = 0;
-	g_ballRibbonParam.texKey = (UINT)FileGet(eFILETYPE_MISC, 0, 0, 2);
+	g_ballRibbonParam.texKey = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 2);
 	this->ribbonId = g_lpActMan->GetFreeActionID(eACTID_BALLRIBBON_MIN, eACTID_BALLRIBBON_MAX);
 	MakeRibbon(this, (eACTID)this->ribbonId, &g_ballRibbonParam);
 }

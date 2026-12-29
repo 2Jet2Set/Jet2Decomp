@@ -37,18 +37,18 @@ CPlayerBubble::CPlayerBubble(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->unused_0x68 = 0;
 	switch (this->kind) {
 	case 2:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFE);
-		this->openAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2D);
-		this->loopAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2E);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xFE);
+		this->openAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2D);
+		this->loopAnimation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2E);
 		this->animation = this->openAnimation;
 		break;
 	case 1:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x7B);
-		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x13);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x7B);
+		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x13);
 		break;
 	case 0:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x39);
-		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x39);
+		this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0);
 		break;
 	}
 }
@@ -205,7 +205,7 @@ void CPlayerBubble::StepTagSize() {
 				if (pick == 5) {
 					pick = 2;
 				}
-				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, pick);
+				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}
 			this->shown = 1;
 			this->state = 2;
@@ -227,7 +227,7 @@ void CPlayerBubble::StepTagSize() {
 			if (pick == 5) {
 				pick = 2;
 			}
-			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, pick);
+			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 		}
 		return;
 	}
@@ -238,7 +238,7 @@ void CPlayerBubble::StepTagSize() {
 			if (pick == 5) {
 				pick = 2;
 			}
-			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, pick);
+			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 		}
 		if (!(owner->playerBubbleFlags & 0x80000000)) {
 			this->state = 5;
@@ -259,7 +259,7 @@ void CPlayerBubble::StepTagSize() {
 				if (pick == 5) {
 					pick = 2;
 				}
-				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, pick);
+				this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, pick);
 			}
 			this->shown = 1;
 			this->state = 2;

@@ -76,7 +76,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		g_waterFileIndex = 0;
 	}
 	g_waterRecordEntry = this->placementPtr->id - (g_waterFile << 10);
-	this->recordTable = FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, 5, 0xF);
+	this->recordTable = FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_RECORDS, 0xF);
 	g_waterRecord = ((WaterRecord *)this->recordTable)[g_waterRecordEntry];
 	this->bumpScaleX = g_waterRecord.tuning[0];
 	this->bumpScaleY = g_waterRecord.tuning[1];
@@ -85,7 +85,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 	this->reflectionHeight = g_waterRecord.tuning[4];
 	this->hasReflection = g_waterRecord.kind;
 	this->collisionTree = NULL;
-	this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, 2, g_waterRecord.modelKey);
+	this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_MODEL, g_waterRecord.modelKey);
 	if (this->model != NULL) {
 		this->entryList = this->model->entryList;
 		this->mesh = this->model->meshes;
@@ -95,7 +95,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->stage0Key = this->textureKeys[2];
 		this->collisionTree = NULL;
 		if (g_waterRecord.collisionKey != -1) {
-			this->collisionTree = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, 4, g_waterRecord.collisionKey);
+			this->collisionTree = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_COLLISIONTREE, g_waterRecord.collisionKey);
 			if (this->collisionTree != NULL) {
 				this->collisionObject = g_collisionManager.MakeObject(this->collisionTree, -1);
 				this->collisionEntry.collision = this->collisionObject;
@@ -150,7 +150,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 				ColliderBox * box = &this->boxes[0];
 				ColliderBoxQuery * query = &this->boxQueries[0];
 				do {
-					this->boxPart = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, 7, index + g_waterRecord.boxKey);
+					this->boxPart = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_BOXPART, index + g_waterRecord.boxKey);
 					box->parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 					box->parts->type = eCOLLIDERTYPE_OBJECT;
 					box->parts->subtype = 0;

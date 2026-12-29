@@ -39,14 +39,14 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 	UINT i = 0;
 	CLayeredModel ** file = this->models;
 	do {
-		*file = (CLayeredModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 0, i);
+		*file = (CLayeredModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_MODEL, i);
 		i++;
 		file++;
 	} while (i < 13);
-	this->gizaModel = (CGizaModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 2, 0);
-	this->shadowModel = (CShadowModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 1, 0);
+	this->gizaModel = (CGizaModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_GIZAMODEL, 0);
+	this->shadowModel = (CShadowModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_SHADOWMODEL, 0);
 	for (UINT part = 0; part < 10; part++) {
-		CModel * model = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 3, part);
+		CModel * model = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_CLOTHMODEL, part);
 		if (model != NULL) {
 			this->partObjects[part] = new CClothGrid(model);
 			if (this->partObjects[part] != NULL) {
@@ -77,14 +77,14 @@ void CPlayer::LoadCharacterFiles(UINT charId) {
 	i = 0;
 	Motion * * many = this->animationFiles;
 	do {
-		*many = (Motion *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 4, i);
+		*many = (Motion *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_MOTION, i);
 		i++;
 		many++;
 	} while (i < 0x149);
 	i = 0;
 	CameraAnim ** also = this->cameraAnimations;
 	do {
-		*also = (CameraAnim *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, 8, i);
+		*also = (CameraAnim *)FileGet(eFILETYPE_CURRENT_PLAYER, charId, ePLAYERDATA_CAMERAMOTION, i);
 		i++;
 		also++;
 	} while (i < 4);

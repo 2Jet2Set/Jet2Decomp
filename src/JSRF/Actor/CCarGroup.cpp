@@ -113,7 +113,7 @@ int CCarGroup::AddCar(UINT flags, UINT id, float startDistance, float speed) {
 		return 0;
 	}
 	UINT index = id & 0x3FF;
-	CarSpec * table = (CarSpec *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 7, 1);
+	CarSpec * table = (CarSpec *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_RECORDS, 1);
 	CarSpec carSpec = table[index];
 	carSpec.flags |= flags;
 	carSpec.speed = speed;
@@ -169,11 +169,11 @@ CCarGroup::CCarGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarGroup
 			this->fileIndex = 0;
 		}
 		UINT entry = id - (file << 10);
-		CarGroupRecord * table = (CarGroupRecord *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 7, 0);
+		CarGroupRecord * table = (CarGroupRecord *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_RECORDS, 0);
 		this->group = table[entry];
 		for (int i = 0; i < 2; i++) {
 			if (this->group.trackKeys[i] != -1) {
-				this->tracks[i] = (CarTrack *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 0, this->group.trackKeys[i]);
+				this->tracks[i] = (CarTrack *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_TRACK, this->group.trackKeys[i]);
 				this->points[i] = (CarTrackPoint *)(this->tracks[i] + 1);
 			}
 		}

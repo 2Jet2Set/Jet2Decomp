@@ -55,7 +55,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 		this->fileIndex = 0;
 	}
 	UINT entry = placement->id - (file << 10);
-	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xB);
+	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xB);
 	this->data = table[entry];
 	PushIdentityMatrix();
 	TranslateCoord(&this->placement.position.x);
@@ -79,16 +79,16 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 	this->counter = 0;
 	this->flags = 0;
 	this->alpha = 0xFF;
-	this->models[0] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model0Key);
-	this->models[1] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model1Key);
+	this->models[0] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.model0Key);
+	this->models[1] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.model1Key);
 	if (this->models[0] != NULL && this->models[1] != NULL) {
 		if (this->data.radius == 0.0f) {
 			this->radius = this->models[0]->meshes->sphere.w;
 		} else {
 			this->radius = this->data.radius;
 		}
-		this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motion0Key);
-		this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motion1Key);
+		this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion0Key);
+		this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion1Key);
 		this->collider.parts = (ColliderSpherePart *)operator new(sizeof(ColliderSpherePart));
 		this->collider.parts->type = eCOLLIDERTYPE_OBJECT;
 		this->collider.parts->subtype = 0;

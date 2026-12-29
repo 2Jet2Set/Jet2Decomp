@@ -27,7 +27,7 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageChildRecord * table = (StageChildRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 5, 0x10);
+		StageChildRecord * table = (StageChildRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 0x10);
 		this->data = table[entry];
 		this->model = NULL;
 		this->motion = NULL;
@@ -63,15 +63,15 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		if (this->data.flags & RECORD_SHOWN) {
 			this->flags = FLAG_SHOWN;
 		}
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
-				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 3, this->data.motionKey);
+				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 			}
 			this->motion = this->motions[0];
 			if (this->data.motion2Key != -1) {
-				this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 3, this->data.motion2Key);
+				this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion2Key);
 			}
 			this->frame = 0.0f;
 			if (this->data.motionKey != -1 && this->data.motion2Key != -1) {

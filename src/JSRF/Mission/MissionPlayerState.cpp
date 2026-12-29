@@ -17,8 +17,8 @@ MissionPlayerState::MissionPlayerState() {
 	}
 	this->random = new FRNG;
 	this->random->seed(0x19F);
-	this->tagModel = FileGet(eFILETYPE_MISC, 0, 1, 6);
-	this->tagMotion = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 4);
+	this->tagModel = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 6);
+	this->tagMotion = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 4);
 	this->tagFrame = 0;
 	this->entryCount = 0;
 }

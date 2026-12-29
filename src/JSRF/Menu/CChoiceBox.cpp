@@ -49,13 +49,13 @@ CChoiceBox::CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int 
 	this->repeats[eREPEAT_STICKRIGHT].count = -1;
 	this->repeats[eREPEAT_STICKLEFT].count = -1;
 	if (inGarage == 0) {
-		this->firstChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x48);
-		this->secondChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x49);
-		this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x4A);
+		this->firstChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x48);
+		this->secondChoice = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x49);
+		this->frame = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x4A);
 	} else {
-		this->firstChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 8);
-		this->secondChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 9);
-		this->frame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 7);
+		this->firstChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 8);
+		this->secondChoice = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 9);
+		this->frame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 7);
 	}
 }
 

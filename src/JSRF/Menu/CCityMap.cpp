@@ -37,11 +37,11 @@ CCityMap::CCityMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) : CDrawB
         this->speed = 1.0f;
         for (int i = 0; i < 23; i++) {
             if (owner->stageOpen[i] == 1) {
-                this->stagePieces[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xA7);
+                this->stagePieces[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0xA7);
                 if (this->stagePieces[i] != NULL) {
                     SET_MODEL_FLAG(this->stagePieces[i], eMODELFLAG_LIT, TRUE);
                 }
-                this->stageNames[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, i + 0xBE);
+                this->stageNames[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, i + 0xBE);
                 if (this->stageNames[i] != NULL) {
                     SET_MODEL_FLAG(this->stageNames[i], eMODELFLAG_LIT, TRUE);
                 }

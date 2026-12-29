@@ -122,7 +122,7 @@ void CEndingPictures::DrawImageHalf(UINT index, float x, float y, D3DCOLOR colou
 		if (index & 1) {
 			u = 0.5f;
 		}
-		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_ENDING, 0, 2, index >> 1));
+		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_ENDING, 0, eENDINGDATA_TEXTURE, index >> 1));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);

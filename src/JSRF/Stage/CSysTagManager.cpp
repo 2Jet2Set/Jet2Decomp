@@ -414,13 +414,13 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	this->statePlayer = g_SaveData.GetTagState(this->stageID, this->tagIndex, 0);
 	this->stateRival = g_SaveData.GetTagState(this->stageID, this->tagIndex, 1);
 	this->regionHandle = g_stageRegions.FindRegion(&binData->position, -1);
-	this->miscFiles[0] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 6);
-	this->miscFiles[1] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 7);
-	this->miscFiles[2] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 8);
-	this->miscFiles[3] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 9);
-	this->miscFiles[4] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 10);
-	this->miscFiles[5] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 8);
-	this->miscFile7 = FileGet(eFILETYPE_MISC, 0, 4, 4);
+	this->miscFiles[0] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 6);
+	this->miscFiles[1] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 7);
+	this->miscFiles[2] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 8);
+	this->miscFiles[3] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 9);
+	this->miscFiles[4] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 10);
+	this->miscFiles[5] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 8);
+	this->miscFile7 = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 4);
 	this->miscFile7Frame = 0.0f;
 	this->mssnDatData1 = (MissionDatRecordHead *)FileGet(eFILETYPE_MISSIONDAT, this->mssnID, 0, this->binData->idInMssnDat);
 	this->mssnDatData2 = (BatchDrawRecord *)FileGet(eFILETYPE_MISSIONDAT, this->mssnID, 1, this->binData->idInMssnDat);
@@ -431,13 +431,13 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 		case 1:
 		case 2:
 		case 3:
-			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, 0, 0x101);
+			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 0x101);
 			break;
 		case 4:
-			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, 0, 0x100);
+			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 0x100);
 			break;
 		case 5:
-			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, 0, 1);
+			this->texture.key = (UINT)FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 1);
 			break;
 		}		if (this->mssnDatData2 != NULL) {
 			this->mssnDatData2->texture = &this->texture;

@@ -1467,7 +1467,7 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 	MiscFiles * misc = this->miscFiles;
 	if (misc != NULL) {
 		switch (y) {
-		case 0:
+		case eMISCDATA_TEXTURE:
 			switch (z) {
 			case 0x100:
 				return (void *)0x103;
@@ -1475,15 +1475,15 @@ void * FileManager::getMisc(UINT id, UINT y, UINT z) {
 				return (void *)0x102;
 			}
 			return (void *)misc->textureKeysFirst[z];
-		case 1:
+		case eMISCDATA_MODEL:
 			return misc->models[z];
-		case 2:
+		case eMISCDATA_GIZAMODEL:
 			return misc->gizaModels[z];
-		case 3:
+		case eMISCDATA_SHADOWMODEL:
 			return misc->shadowModels[z];
-		case 4:
+		case eMISCDATA_MOTION:
 			return misc->motions[z];
-		case 5:
+		case eMISCDATA_CAMERAMOTION:
 			return misc->cameraMotions[z];
 		}
 	}

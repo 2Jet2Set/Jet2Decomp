@@ -63,10 +63,10 @@ BOOL FileManager::checkMap(UINT id) {
 void * FileManager::getMap(UINT id, UINT y, UINT z) {
 	for (MapRecord * p = this->mapList; p != NULL; p = p->next) {
 		if (p->id == id) switch (y) {
-		case 0: return (void *)p->textures[z];
-		case 1: return p->models[z];
-		case 2: return p->motions[z];
-		case 3: return p->tables[z];
+		case eMAPDATA_TEXTURE: return (void *)p->textures[z];
+		case eMAPDATA_MODEL: return p->models[z];
+		case eMAPDATA_MOTION: return p->motions[z];
+		case eMAPDATA_TABLE: return p->tables[z];
 		}
 	}
 	return NULL;

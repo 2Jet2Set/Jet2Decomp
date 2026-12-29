@@ -150,11 +150,11 @@ void * FileManager::getGarage(UINT id, UINT y, UINT z) {
 	for (GarageRecord * obj = this->garages.list; obj != NULL; obj = obj->next) {
 		if (obj->id == id) {
 			switch (y) {
-			case 0: return (void *)obj->textures1[z];
-			case 1: return (void *)obj->textures2[z];
-			case 2: return obj->models[z];
-			case 3: return obj->animations[z];
-			case 4: return obj->tables[z];
+			case eGARAGEDATA_TEXTURE1: return (void *)obj->textures1[z];
+			case eGARAGEDATA_TEXTURE2: return (void *)obj->textures2[z];
+			case eGARAGEDATA_MODEL: return obj->models[z];
+			case eGARAGEDATA_MOTION: return obj->animations[z];
+			case eGARAGEDATA_TABLE: return obj->tables[z];
 			}
 		}
 	}

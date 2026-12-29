@@ -89,7 +89,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			FallingObjectRecord * table = (FallingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 0);
+			FallingObjectRecord * table = (FallingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 0);
 			this->objects[i].data = table[entry];
 			this->objects[i].model = NULL;
 			this->objects[i].collider.parts = NULL;
@@ -114,7 +114,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 			this->objects[i].flags = 0;
 			this->objects[i].alpha = 0xFF;
 			this->objects[i].radius = 0.0f;
-			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 			if (this->objects[i].model == NULL) {
 				this->SetDelete(this);
 				this->SetDeleteChild(this->m_lpChild);
@@ -128,7 +128,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 			this->objects[i].collider.parts->sphere.w = this->objects[i].radius;
 			this->objects[i].collider.partCnt = 1;
 			if (this->objects[i].data.collisionKey != -1) {
-				this->objects[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 4, this->objects[i].data.collisionKey);
+				this->objects[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->objects[i].data.collisionKey);
 				this->objects[i].collisionObject = g_collisionManager.MakeObject(this->objects[i].collisionFile, -1);
 				this->objects[i].collisionEntry.collision = this->objects[i].collisionObject;
 			}

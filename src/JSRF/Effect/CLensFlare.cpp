@@ -286,8 +286,8 @@ int CLensFlare::UpdateVisibility() {
 // Status: matching
 void CLensFlare::Exec0Default() {
 	if (this->filesPending && FileCheck(eFILETYPE_EFFECT, this->stageId)) {
-		this->layer1Texture = FileGet(eFILETYPE_EFFECT, this->stageId, 1, 0);
-		this->layer2Texture = FileGet(eFILETYPE_EFFECT, this->stageId, 1, 1);
+		this->layer1Texture = FileGet(eFILETYPE_EFFECT, this->stageId, eEFFECTDATA_TEXTURE, 0);
+		this->layer2Texture = FileGet(eFILETYPE_EFFECT, this->stageId, eEFFECTDATA_TEXTURE, 1);
 		this->filesPending = FALSE;
 	}
 	if (!this->fixedView) {

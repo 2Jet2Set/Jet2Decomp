@@ -113,10 +113,10 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffC
 inline void CPickupList::GetModels() {
 	UINT j;
 	for (j = 0; j < 18; j++) {
-		g_miscFile1Pointers[j] = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, j);
+		g_miscFile1Pointers[j] = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, j);
 	}
 	for (j = 0; j < 9; j++) {
-		g_miscFile4Pointers[j] = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, j);
+		g_miscFile4Pointers[j] = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, j);
 	}
 }
 
@@ -345,9 +345,9 @@ CSpawnedGraffitiSoul::CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACT
 	this->query.collider->parts->subtype = this->nodeId;
 	PopMatrix();
 
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 4);
-	this->secondModel = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 5);
-	this->animation = FileGet(eFILETYPE_MISC, 0, 4, 3);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 4);
+	this->secondModel = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 5);
+	this->animation = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 3);
 }
 
 // Address: 0x000448B0
@@ -477,8 +477,8 @@ CMysteryTape::CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, My
 	this->flagIndex = param->flagIndex;
 	this->regionHandle = g_stageRegions.FindRegion(&this->position, -1);
 	this->light = g_lightStack.LightValue(&this->position, -1);
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x11);
-	this->animation = FileGet(eFILETYPE_MISC, 0, 4, 8);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x11);
+	this->animation = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 8);
 	this->animFrame = 0.0f;
 
 	PushMatrix();
@@ -572,7 +572,7 @@ inline void Appear(CActBase * act, BOOL * seen, float * fade) {
 CMysteryTapeCollectView::CMysteryTapeCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwTapeID) :
 	CDrawBase(lpParent, ActID, Flags) {
 	this->m_Viewport    = g_fullScreenRect;
-	this->m_lpvMiscFile = FileGet(eFILETYPE_MISC, 0, 5, 1);
+	this->m_lpvMiscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 1);
 	this->animFrame      = 0;
 	this->soundPlayed      = 0;
 	this->m_dwTapeID    = dwTapeID;

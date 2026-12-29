@@ -32,46 +32,46 @@ COptionsPage::COptionsPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	for (int i = 0; i < 3; i++) {
 		this->shown[i] = this->values[i].value = menu->ItemValue(eROBOYPAGE_OPTIONS, i);
 	}
-	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3A);
+	this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x3A);
 	if (this->sprites[0] != NULL) {
 		SET_MODEL_FLAG(this->sprites[0], eMODELFLAG_LIT, FALSE);
 	}
-	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x39);
+	this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x39);
 	if (this->sprites[1] != NULL) {
 		SET_MODEL_FLAG(this->sprites[1], eMODELFLAG_LIT, FALSE);
 	}
-	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x38);
+	this->sprites[2] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x38);
 	if (this->sprites[2] != NULL) {
 		SET_MODEL_FLAG(this->sprites[2], eMODELFLAG_LIT, FALSE);
 	}
-	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x37);
+	this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x37);
 	if (this->pageTitle != NULL) {
 		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->pageTitle, eMODELFLAG_CULLED, FALSE);
 	}
-	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x36);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x36);
 	if (this->background != NULL) {
 		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
-	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
+	this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 0);
 	this->animFrame = 0.0f;
-	this->icons[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3B);
+	this->icons[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x3B);
 	if (this->icons[0] != NULL) {
 		SET_MODEL_FLAG(this->icons[0], eMODELFLAG_LIT, TRUE);
 	}
-	this->icons[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3C);
+	this->icons[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x3C);
 	if (this->icons[1] != NULL) {
 		SET_MODEL_FLAG(this->icons[1], eMODELFLAG_LIT, TRUE);
 	}
-	this->sliders[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3D);
+	this->sliders[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x3D);
 	if (this->sliders[0] != NULL) {
 		SET_MODEL_FLAG(this->sliders[0], eMODELFLAG_LIT, TRUE);
 	}
-	this->sliders[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x3E);
+	this->sliders[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x3E);
 	if (this->sliders[1] != NULL) {
 		SET_MODEL_FLAG(this->sliders[1], eMODELFLAG_LIT, TRUE);
 	}
-	this->sliderAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 1);
+	this->sliderAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 1);
 	this->unused_0xA4 = 0;
 	this->unused_0xA8 = 0;
 	this->amount = 0;

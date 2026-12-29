@@ -55,7 +55,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 		this->unused_0xF0 = 0;
 		this->ResetCar();
 		this->fileIndex = this->spec.id >> 10;
-		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 2, this->spec.id);
+		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_MODEL1, this->spec.id);
 		if (this->model != NULL) {
 			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			ModelMesh * front = FindNthMesh(this->model->meshes, 1);
@@ -67,11 +67,11 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->SetDeleteChild(this->m_lpChild);
 		} else {
 			if (this->spec.flags & 0x20000000) {
-				this->tiltedModel = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 3, this->spec.id);
+				this->tiltedModel = (CModel *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_MODEL2, this->spec.id);
 			}
 			ObjectCollisionEntry * entry = &this->collisionEntry;
 			memset(entry, 0, sizeof(*entry));
-			this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 5, this->spec.id);
+			this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_COLLISIONTREE, this->spec.id);
 			if (this->collisionFile != NULL) {
 				this->collisionObject = g_collisionManager.MakeObject(this->collisionFile, -1);
 				entry->collision = this->collisionObject;
@@ -86,7 +86,7 @@ CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec 
 			this->collider.partCnt = 1;
 			memset(&this->boxQuery, 0, sizeof(this->boxQuery));
 			memset(&this->box, 0, sizeof(this->box));
-			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, 8, this->spec.id);
+			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_CAROBJ, this->fileIndex, eCAROBJDATA_BOXPART, this->spec.id);
 			if (this->boxTemplate != NULL) {
 				this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 				memset(this->box.parts, 0, sizeof(ColliderBoxPart));

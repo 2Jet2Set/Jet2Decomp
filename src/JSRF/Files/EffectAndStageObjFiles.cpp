@@ -300,14 +300,14 @@ void * FileManager::getStageObj(UINT fileNumber, UINT y, UINT z) {
 	for (StageObjFile * file = this->stageObjList; file != NULL; file = file->next) {
 		if (file->fileNumber != fileNumber) continue;
 		switch (y) {
-		case 0: return (void *)file->textures1[z];
-		case 1: return (void *)file->textures2[z];
-		case 2: return file->models[z - (fileNumber << 10)];
-		case 3: return file->motions[z - (fileNumber << 10)];
-		case 4: return file->collisionTrees[z - (fileNumber << 10)];
-		case 5: return file->recordTables[z];
-		case 6: return file->pathsAndChildren[z - (fileNumber << 10)];
-		case 7: return file->boxParts[z - (fileNumber << 10)];
+		case eSTAGEOBJDATA_TEXTURE1: return (void *)file->textures1[z];
+		case eSTAGEOBJDATA_TEXTURE2: return (void *)file->textures2[z];
+		case eSTAGEOBJDATA_MODEL: return file->models[z - (fileNumber << 10)];
+		case eSTAGEOBJDATA_MOTION: return file->motions[z - (fileNumber << 10)];
+		case eSTAGEOBJDATA_COLLISIONTREE: return file->collisionTrees[z - (fileNumber << 10)];
+		case eSTAGEOBJDATA_RECORDS: return file->recordTables[z];
+		case eSTAGEOBJDATA_PATHORCHILDREN: return file->pathsAndChildren[z - (fileNumber << 10)];
+		case eSTAGEOBJDATA_BOXPART: return file->boxParts[z - (fileNumber << 10)];
 		}
 	}
 	return NULL;

@@ -25,7 +25,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		KnockableRecord * table = (KnockableRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xE);
+		KnockableRecord * table = (KnockableRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xE);
 		this->data = table[entry];
 		this->regionVisible = 0;
 		this->visible = 1;
@@ -54,11 +54,11 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 		this->flags = 0;
 		this->alpha = 0xFF;
 		this->radius = 0.0f;
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
-				this->motionFile = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey);
+				this->motionFile = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 				if (this->data.flags & RECORD_RANDOM_START) {
 					float random = g_stageObjectRng.get();
 					this->frame = (float)this->motionFile->frames * random;

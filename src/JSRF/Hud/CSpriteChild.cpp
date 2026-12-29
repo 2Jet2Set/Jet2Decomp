@@ -127,18 +127,18 @@ CSpriteChild::CSpriteChild(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		}
 		break;
 	case 2:
-		this->sprite = (CModel *)FileGet(eFILETYPE_MAP, fileIndex, 0, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_MAP, fileIndex, eMAPDATA_TEXTURE, spriteIndex);
 		if (animIndex != -1) {
-			this->animation = (Motion *)FileGet(eFILETYPE_MAP, this->fileIndex, 0, animIndex);
+			this->animation = (Motion *)FileGet(eFILETYPE_MAP, this->fileIndex, eMAPDATA_TEXTURE, animIndex);
 		}
 		break;
 	case 3:
-		this->sprite = (CModel *)FileGet(eFILETYPE_GARAGE, fileIndex, 2, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_GARAGE, fileIndex, eGARAGEDATA_MODEL, spriteIndex);
 		break;
 	default:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteIndex);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, spriteIndex);
 		if (animIndex != -1) {
-			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, animIndex);
+			this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, animIndex);
 		}
 		break;
 	}

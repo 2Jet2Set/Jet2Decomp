@@ -19,9 +19,9 @@ CRoboyMenuFull::CRoboyMenuFull(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	g_lpActMan->SetGlobal(eGLOBAL_ROBOYMENUCLOSED, 0);
 	this->inGarage = g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE);
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
-		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_MAP, 0, 3, 6);
+		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_TABLE, 6);
 	} else {
-		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_GARAGE, 0, 4, 0);
+		this->file = (RoboyMenuRecord *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_TABLE, 0);
 	}
 	this->pages = g_roboyMenuPages;
 	memset(this->items, 0, sizeof(this->items));

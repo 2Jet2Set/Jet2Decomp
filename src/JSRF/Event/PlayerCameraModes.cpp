@@ -55,7 +55,7 @@ PlayerCamera::PlayerCamera(CActBase * parent, eACTID index, eACTFLAG bitfieldVal
 	this->lockOnYaw = 0;
 	this->boostTexture0 = g_lpActMan->m_renderTargetKey0;
 	this->boostTexture1 = g_lpActMan->m_renderTargetKey1;
-	this->miscFile = FileGet(eFILETYPE_MISC, 0, 0, 0);
+	this->miscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 0);
 	PushIdentityMatrix();
 	g_pMGameGLInterface->SetProjection(0x2AAA, 1.0f, 20.0f);
 	g_pMGameGLInterface->UnprojectFromScreen(&g_boostQuadVertices[0].x, &g_boostQuadVertices[0].x, 2.45f);

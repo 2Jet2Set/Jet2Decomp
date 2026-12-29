@@ -39,11 +39,11 @@ CMessageWindow::CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 	this->charDelay = charDelay;
 	switch (this->row) {
 	case 0:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0);
 		new CCharacterIcon(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, this->iconCharacter);
 		break;
 	case 1:
-		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 1);
+		this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 1);
 		break;
 	}
 	this->buttonPrompt = 0;

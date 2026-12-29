@@ -184,27 +184,27 @@ CCityPausePanel::CCityPausePanel(CActBase * lpParent, eACTID ActID, eACTFLAG Act
         this->unused_0x1AC = 0;
         this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
         this->timer = 0.0f;
-        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
-        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
+        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 3);
+        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
+        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
+        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
         this->cornersFrame = 0.0f;
-        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
-        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
-        this->charactersIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 6);
-        this->saveIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 8);
-        this->notebookIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 9);
-        this->heldSoulsSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9C);
+        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
+        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 5);
+        this->charactersIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 6);
+        this->saveIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 8);
+        this->notebookIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 9);
+        this->heldSoulsSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9C);
         if (this->heldSoulsSprite != NULL) {
             SET_MODEL_FLAG(this->heldSoulsSprite, eMODELFLAG_LIT, TRUE);
         }
-        this->soulCountSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x9D);
-        this->rButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x101);
-        this->lButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x102);
-        this->buttonAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11);
+        this->soulCountSprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x9D);
+        this->rButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x101);
+        this->lButton = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x102);
+        this->buttonAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x11);
         this->buttonFrame = 0.0f;
-        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
-        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2F);
+        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x100);
+        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2F);
         this->stickFrame = 0.0f;
     }
 }

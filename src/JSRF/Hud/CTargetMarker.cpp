@@ -176,11 +176,11 @@ CTargetMarker::CTargetMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->offset.y = 24.0f;
 	this->offset.z = 1220.0f;
 	this->scale = 10.0f;
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3A);
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3A);
 	if (this->sprite != NULL) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 	}
-	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 5);
+	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 5);
 	this->alphaStep = 1.0f / 15.0f;
 	g_pMGameGLInterface->SetMaterialPart(this->sprite->wholeMesh->parts[1].texture, eMATERIALPART_DIFFUSE, 0xFFFFD600);
 }

@@ -48,7 +48,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 1);
+			ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 1);
 			this->objects[i].data = table[entry];
 			this->objects[i].regionVisible = 0;
 			this->objects[i].inView = 1;
@@ -74,7 +74,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 			this->objects[i].soundHandle = -1;
 			this->objects[i].impactEffectHandle = -1;
 			this->objects[i].trailEffectHandle = -1;
-			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+			this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 			if (this->objects[i].model != NULL) {
 				if (this->objects[i].data.radius <= 0.0f) {
 					this->objects[i].radius = this->objects[i].model->meshes->sphere.w;

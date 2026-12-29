@@ -292,11 +292,11 @@ BOOL FileManager::checkEvent(UINT id) {
 void * FileManager::getEvent(UINT id, UINT y, UINT z) {
 	EventData * info = this->events[id];
 	switch (y) {
-	case 0:
+	case eEVENTDATA_FILE:
 		return info;
-	case 1:
+	case eEVENTDATA_PART:
 		return &info->parts[id][z];   // the part has the number of the event, as nothing else is passed
-	case 2:
+	case eEVENTDATA_MOTION:
 		return info->motions[z];
 	}
 	return NULL;

@@ -116,7 +116,7 @@ void CGraffitiSoulSpawnView::DrawListFreezeCam(unsigned phase) {
 CGraffitiSoulCollectView::CGraffitiSoulCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwSoulID) :
 	CDrawBase(lpParent, ActID, Flags) {
 	this->m_Viewport    = fullscreenViewport;
-	this->m_lpvMiscFile = FileGet(eFILETYPE_MISC, 0, 5, 0);
+	this->m_lpvMiscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 0);
 	this->animFrame      = 0;
 	this->soundPlayed      = 0;
 	this->m_dwSoulID    = dwSoulID;

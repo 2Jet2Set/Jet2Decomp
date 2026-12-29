@@ -28,34 +28,34 @@ CCountdown::CCountdown(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int mo
     this->index = 0;
     switch (this->mode) {
     case 2:
-        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x68);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x68);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
         this->sprites[3] = NULL;
-        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xF);
+        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xF);
         this->animations[1] = NULL;
         this->animations[2] = NULL;
         this->animations[3] = NULL;
         break;
     case 1:
-        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x67);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x67);
         this->sprites[1] = NULL;
         this->sprites[2] = NULL;
         this->sprites[3] = NULL;
-        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xE);
+        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xE);
         this->animations[1] = NULL;
         this->animations[2] = NULL;
         this->animations[3] = NULL;
         break;
     case 0:
-        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x63);
-        this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x64);
-        this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x65);
-        this->sprites[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x66);
-        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xA);
-        this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xB);
-        this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xC);
-        this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0xD);
+        this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x63);
+        this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x64);
+        this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x65);
+        this->sprites[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x66);
+        this->animations[0] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xA);
+        this->animations[1] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xB);
+        this->animations[2] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xC);
+        this->animations[3] = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0xD);
         break;
     }
 }

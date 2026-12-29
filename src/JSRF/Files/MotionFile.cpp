@@ -167,10 +167,10 @@ CMessageBox::CMessageBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, ch
 	this->state = 0;
 	this->timer = 0;
 	if (!(flags & eMESSAGEFLAG_NOBOX)) {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x69);
-		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6A);
-		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xFA);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x69);
+		this->sprites[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6A);
+		this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x11);
 		this->frame = 0.0f;
 	}
 	if (this->sprites[0] == NULL) {

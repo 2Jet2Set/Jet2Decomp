@@ -46,7 +46,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				}
 				StageItemRecord * table;
 				UINT entry = placements[i].id - (file << 10);
-				table = (StageItemRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 5, 5);
+				table = (StageItemRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 5);
 				this->items[i].record = table[entry];
 				if (placements[i].id == 0x1402 && g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)0x11)) {
 					this->items[i].active = 0;
@@ -93,10 +93,10 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				this->items[i].speed = this->items[i].record.speed;
 				this->items[i].visibility = eMODELVISIBILITY_FULL;
 				if (this->items[i].record.modelKey != -1) {
-					this->items[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, this->items[i].record.modelKey);
+					this->items[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, this->items[i].record.modelKey);
 					switch ((UINT)this->items[i].record.modelKey) {
 					case 4:
-						this->items[i].model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x11);
+						this->items[i].model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x11);
 						break;
 					case 0x493:
 					case 0x494:
@@ -117,29 +117,29 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				switch ((UINT)this->items[i].record.modelKey) {
 				default:
 					if (this->items[i].record.motionKey != -1) {
-						this->items[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 3, this->items[i].record.motionKey);
+						this->items[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, this->items[i].record.motionKey);
 					}
 					break;
 				case 0x86E:
 					this->items[i].kind = 1;
-					this->items[i].motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 3, 0x827);
-					this->items[i].motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 3, 0x828);
+					this->items[i].motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, 0x827);
+					this->items[i].motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MOTION, 0x828);
 					this->items[i].frames[0] = 0.0f;
 					this->items[i].frames[1] = 0.0f;
 					this->items[i].speeds[0] = 1.0f;
 					this->items[i].speeds[1] = 1.0f;
 					this->items[i].motion = this->items[i].motions[1];
-					this->items[i].secondModel = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, 0x885);
+					this->items[i].secondModel = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, 0x885);
 					break;
 				case 4:
 					if (this->items[i].record.motionKey != -1) {
-						this->items[i].motion = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 8);
+						this->items[i].motion = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 8);
 					}
 					break;
 				}
 				this->items[i].collisionFile = NULL;
 				if (this->items[i].record.collisionKey != -1) {
-					this->items[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 4, this->items[i].record.collisionKey);
+					this->items[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->items[i].record.collisionKey);
 					if (this->items[i].collisionFile != NULL) {
 						this->items[i].collisionObject = g_collisionManager.MakeObject(this->items[i].collisionFile, -1);
 						this->items[i].collisionEntry.collision = this->items[i].collisionObject;
@@ -155,7 +155,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					this->items[i].railCount = 1;
 					this->items[i].rails = (UINT *)operator new(this->items[i].railCount * sizeof(UINT));
 					for (UINT n = 0; n < this->items[i].railCount; n++) {
-						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 6, n + 0x804);
+						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, n + 0x804);
 						this->items[i].rails[n] = g_collisionManager.MakeRail(file, -1);
 					}
 					break;
@@ -163,7 +163,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					this->items[i].railCount = 4;
 					this->items[i].rails = (UINT *)operator new(this->items[i].railCount * sizeof(UINT));
 					for (UINT n = 0; n < this->items[i].railCount; n++) {
-						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 6, n + 0x800);
+						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, n + 0x800);
 						UINT rail = g_collisionManager.MakeRail(file, -1);
 						this->items[i].rails[n] = rail;
 					}
@@ -172,7 +172,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					this->items[i].railCount = 2;
 					this->items[i].rails = (UINT *)operator new(this->items[i].railCount * sizeof(UINT));
 					for (UINT n = 0; n < this->items[i].railCount; n++) {
-						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 6, n + 0xC0F);
+						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, n + 0xC0F);
 						UINT rail = g_collisionManager.MakeRail(file, -1);
 						this->items[i].rails[n] = rail;
 					}
@@ -181,7 +181,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 					this->items[i].railCount = 2;
 					this->items[i].rails = (UINT *)operator new(this->items[i].railCount * sizeof(UINT));
 					for (UINT n = 0; n < this->items[i].railCount; n++) {
-						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 6, n + 0xC11);
+						ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, n + 0xC11);
 						UINT rail = g_collisionManager.MakeRail(file, -1);
 						this->items[i].rails[n] = rail;
 					}

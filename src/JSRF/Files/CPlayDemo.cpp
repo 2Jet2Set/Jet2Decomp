@@ -87,10 +87,10 @@ void CUncoveredPauseMenu::Exec0UncoveredPause() {
 // Status: matching
 CPlayDemo::CPlayDemo(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD unused) : CActBase(lpParent, ActID, ActFlag) {
 	if (g_lpActMan->GetGlobal(eGLOBAL_ISENDING)) {
-		this->file = (LoadedDemo *)FileGet(eFILETYPE_ENDING, 0, 1, 0);
+		this->file = (LoadedDemo *)FileGet(eFILETYPE_ENDING, 0, eENDINGDATA_DEMO, 0);
 		this->faded = TRUE;
 	} else {
-		this->file = (LoadedDemo *)FileGet(eFILETYPE_TITLE, 0, 1, 0);
+		this->file = (LoadedDemo *)FileGet(eFILETYPE_TITLE, 0, eTITLEDATA_DEMO, 0);
 		this->faded = FALSE;
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P1, this->file->charIds[0] - 1);
 		g_lpActMan->SetGlobal(eGLOBAL_CHARID_P2, this->file->charIds[1] - 1);

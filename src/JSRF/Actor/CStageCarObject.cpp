@@ -36,7 +36,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageCarRecord * table = (StageCarRecord *)FileGet(eFILETYPE_CAROBJ, fileIndex, 7, 2);
+		StageCarRecord * table = (StageCarRecord *)FileGet(eFILETYPE_CAROBJ, fileIndex, eCAROBJDATA_RECORDS, 2);
 		this->data = table[entry];
 		for (int i = 0; i < 3; i++) {
 			this->angles[i] = 0;
@@ -53,7 +53,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->flags = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
-		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_CAROBJ, fileIndex, eCAROBJDATA_MODEL1, this->data.modelKey);
 		if (this->model != NULL) {
 			this->model->drawMode = eMODELDRAW_WHOLEBYMATERIAL;
 			if (this->data.radius == 0.0f) {
@@ -61,7 +61,7 @@ CStageCarObject::CStageCarObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			} else {
 				this->radius = this->data.radius;
 			}
-			this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_CAROBJ, fileIndex, 5, this->data.modelKey);
+			this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_CAROBJ, fileIndex, eCAROBJDATA_COLLISIONTREE, this->data.modelKey);
 			if (this->collisionFile != NULL) {
 				this->collision = g_collisionManager.MakeObject(this->collisionFile, -1);
 				this->entry.collision = this->collision;

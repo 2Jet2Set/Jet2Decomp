@@ -36,7 +36,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		MotionStageRecord * table = (MotionStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xD);
+		MotionStageRecord * table = (MotionStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xD);
 		this->data = table[entry];
 		this->regionVisible = 0;
 		this->visible = 1;
@@ -67,17 +67,17 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->alpha = 0xFF;
 		this->radius = 0.0f;
 		this->soundHandle = -1;
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.motionKey != -1) {
-				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey);
+				this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 				if (this->data.flags & RECORD_RANDOM_START) {
 					float random = g_stageObjectRng.get();
 					this->frame = (float)this->motions[0]->frames * random;
 				}
 				if (this->data.motionKey2 != -1) {
-					this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey2);
+					this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey2);
 				}
 				this->blend = NewAnimation(this->motions[0], 1);
 				this->motion = this->motions[0];

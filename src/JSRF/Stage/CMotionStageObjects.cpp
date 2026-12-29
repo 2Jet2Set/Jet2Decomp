@@ -43,7 +43,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					this->objects[i].fileIndex = 0;
 				}
 				UINT entry = placements[i].id - (file << 10);
-				MotionSetRecord * table = (MotionSetRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 4);
+				MotionSetRecord * table = (MotionSetRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 4);
 				this->objects[i].data = table[entry];
 				if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 					this->objects[i].active = 0;
@@ -98,7 +98,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					} else {
 						this->objects[i].frameStep = 1.0f;
 					}
-					this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+					this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 					if (this->objects[i].model != NULL) {
 						if (this->objects[i].data.radius == 0.0f) {
 							this->objects[i].radius = this->objects[i].model->meshes->sphere.w;
@@ -108,15 +108,15 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 					} else {
 						this->objects[i].state = STATE_GONE;
 					}
-					this->objects[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 3, this->objects[i].data.motionKey);
+					this->objects[i].motion = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey);
 					switch (this->objects[i].kind) {
 					case 1:
-						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 3, this->objects[i].data.motionKey2);
+						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey2);
 						this->objects[i].blend = NewAnimation(this->objects[i].motion, 1);
 						this->objects[i].activeMotion = this->objects[i].blend;
 						break;
 					case 2:
-						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 3, this->objects[i].data.motionKey2);
+						this->objects[i].motion2 = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MOTION, this->objects[i].data.motionKey2);
 						this->objects[i].activeMotion = this->objects[i].motion;
 						break;
 					default:
@@ -124,7 +124,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						break;
 					}
 					if (this->objects[i].data.flags & RECORD_BOX) {
-						this->objects[i].boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 7, this->objects[i].data.boxKey);
+						this->objects[i].boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_BOXPART, this->objects[i].data.boxKey);
 						this->objects[i].boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 						this->objects[i].boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 						this->objects[i].boxCollider.parts->subtype = 0;
@@ -137,7 +137,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						this->objects[i].collider.partCnt = 1;
 					}
 					if (this->objects[i].data.collisionKey != -1) {
-						this->objects[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 4, this->objects[i].data.collisionKey);
+						this->objects[i].collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->objects[i].data.collisionKey);
 						if (this->objects[i].collisionFile != NULL) {
 							this->objects[i].collisionObject = g_collisionManager.MakeObject(this->objects[i].collisionFile, -1);
 							this->objects[i].collisionEntry.collision = this->objects[i].collisionObject;
@@ -152,7 +152,7 @@ CMotionStageObjects::CMotionStageObjects(CActBase * lpParent, eACTID ActID, eACT
 						this->objects[i].railCount = 8;
 						this->objects[i].rails = (UINT *)operator new(this->objects[i].railCount * sizeof(UINT));
 						for (UINT j = 0; j < this->objects[i].railCount; j++) {
-							ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 6, 0xC07 + j);
+							ObjectGrindPathFile * file = (ObjectGrindPathFile *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, 0xC07 + j);
 							this->objects[i].rails[j] = g_collisionManager.MakeRail(file, -1);
 						}
 					}

@@ -37,8 +37,8 @@ BOOL FileManager::checkEffect(UINT id) { return g_effectFileStates[id].loaded; }
 // Status: matching
 void * FileManager::getEffect(UINT id, UINT y, UINT z) {
 	switch (y) {
-	case 0: return g_effectSharedRecords[g_effectRecordIds[id][z]].records;
-	case 1: return (void *)g_effectFileStates[id].textures[z];
+	case eEFFECTDATA_RECORDS: return g_effectSharedRecords[g_effectRecordIds[id][z]].records;
+	case eEFFECTDATA_TEXTURE: return (void *)g_effectFileStates[id].textures[z];
 	}
 	return NULL;
 }

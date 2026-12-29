@@ -56,8 +56,8 @@ CFlagList::CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, OffCnt
 		PopMatrix();
 	}
 
-	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
-	this->modelMotion = FileGet(eFILETYPE_MISC, 0, 4, 7);
+	this->model = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
+	this->modelMotion = FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
 }
 
 // Address: 0x0003BB10

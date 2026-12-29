@@ -28,7 +28,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageHitRecord * table = (StageHitRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 6);
+		StageHitRecord * table = (StageHitRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 6);
 		this->data = table[entry];
 		this->inView = 1;
 		this->regionVisible = 0;
@@ -73,9 +73,9 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->radius = 0.0f;
 		this->childCount = 0;
 		this->soundHandle = -1;
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->data.model2Key != -1) {
-			this->model2 = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.model2Key);
+			this->model2 = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.model2Key);
 		} else {
 			this->flags |= FLAG_ONE_MODEL;
 		}
@@ -87,11 +87,11 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		}
 		this->frame = 0.0f;
 		if (this->data.motionKey != -1) {
-			this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motionKey);
+			this->motions[0] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motionKey);
 		}
 		this->motion = this->motions[0];
 		if (this->data.motion2Key != -1) {
-			this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.motion2Key);
+			this->motions[1] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.motion2Key);
 		}
 		if (this->data.motionKey != -1 && this->data.motion2Key != -1) {
 			// The second argument is a member of the model that is not declared
@@ -103,7 +103,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->collider.parts->sphere.w = this->radius;
 		this->collider.partCnt = 1;
 		if (this->data.boxKey != -1) {
-			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 7, this->data.boxKey);
+			this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
 			this->box.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 			this->box.parts->type = eCOLLIDERTYPE_OBJECT;
 			this->box.parts->subtype = 0;

@@ -24,17 +24,17 @@ CSystemPage::CSystemPage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->selected = menu->PageSelection(eROBOYPAGE_SYSTEM);
 	this->previous = this->selected;
 	if (g_lpActMan->GetGlobal(eGLOBAL_ROBOYINGARAGE) == 0) {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x11);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0x10);
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0xF);
-		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, 1, 0xE);
-		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, 2, 0);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x11);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0x10);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0xF);
+		this->background = (CModel *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MODEL, 0xE);
+		this->anim = (Motion *)FileGet(eFILETYPE_MAP, 0, eMAPDATA_MOTION, 0);
 	} else {
-		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4D);
-		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4C);
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4B);
-		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x4A);
-		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 4);
+		this->sprites[0] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4D);
+		this->sprites[1] = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4C);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4B);
+		this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x4A);
+		this->anim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 4);
 	}
 	if (this->sprites[0] != NULL) {
 		SET_MODEL_FLAG(this->sprites[0], eMODELFLAG_LIT, FALSE);

@@ -36,9 +36,9 @@ DWORD FileManager::checkTitle(DWORD id) {
 void * FileManager::getTitle(UINT id, int kind, DWORD z) {
 	if (this->title.loaded != 0) {
 		switch (kind) {
-		case 0:
+		case eTITLEDATA_FILE:
 			return &this->title;
-		case 1:
+		case eTITLEDATA_DEMO:
 			return &this->playdemo;
 		}
 	}

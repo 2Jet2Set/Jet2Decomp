@@ -54,7 +54,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 5, 7);
+			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 7);
 			this->objects[i].data = table[entry];
 			if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 				this->objects[i].active = 0;
@@ -85,7 +85,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].flags = 0;
 				this->objects[i].alpha = 0xFF;
 				this->objects[i].radius = 0.0f;
-				this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, 2, this->objects[i].data.modelKey);
+				this->objects[i].model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_MODEL, this->objects[i].data.modelKey);
 				if (this->objects[i].model != NULL) {
 					this->objects[i].radius = this->objects[i].model->meshes->sphere.w * this->objects[i].placement.scale[0];
 				}

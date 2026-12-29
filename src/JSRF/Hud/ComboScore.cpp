@@ -48,7 +48,7 @@ CComboScore::CComboScore(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
 	} else {
-		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
+		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
 	}
 }
 

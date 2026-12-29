@@ -31,14 +31,14 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
         this->unused_0x194 = 0;
         this->selection = owner->GetPageSelection(ePAUSEPAGE_MAIN);
         this->timer = 0.0f;
-        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
-        this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
-        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
-        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
+        this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 3);
+        this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
+        this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 5);
+        this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 7);
+        this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
+        this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
         this->cornersFrame = 0.0f;
-        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+        this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
         if (owner->pauseOptions != NULL) {
             if (g_Language.Get() == eLANGUAGE_JA) {
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0);
@@ -46,12 +46,12 @@ CMissionPausePanel::CMissionPausePanel(CActBase * lpParent, eACTID ActID, eACTFL
                 new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, owner->pauseOptions->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
             }
             if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
-                this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
-                this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
+                this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
+                this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
             }
         }
-        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x100);
-        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2F);
+        this->stick = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x100);
+        this->stickAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x2F);
         this->stickFrame = 0.0f;
     }
 }

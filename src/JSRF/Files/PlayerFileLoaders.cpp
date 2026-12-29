@@ -692,15 +692,15 @@ found:
 	anims = NULL;
 haveAnims:
 	switch (y) {
-	case 0:
+	case ePLAYERDATA_MODEL:
 		return ch->models[z];
-	case 1:
+	case ePLAYERDATA_SHADOWMODEL:
 		return ch->shadowModels[0];
-	case 2:
+	case ePLAYERDATA_GIZAMODEL:
 		return ch->gizaModels[0];
-	case 3:
+	case ePLAYERDATA_CLOTHMODEL:
 		return ch->clothModels[z];
-	case 4:
+	case ePLAYERDATA_MOTION:
 		if (ch->binMotions[z] != NULL) {
 			return ch->binMotions[z];
 		}
@@ -708,9 +708,9 @@ haveAnims:
 			return anims->motions[z];
 		}
 		break;
-	case 5:
+	case ePLAYERDATA_RIBBONTEXTURE:
 		return (void *)ch->ribbonTextureKeys[z];
-	case 6:
+	case ePLAYERDATA_STATS:
 		if (ch->binStats != NULL) {
 			return ch->binStats;
 		}
@@ -718,7 +718,7 @@ haveAnims:
 			return anims->stats;
 		}
 		break;
-	case 7:
+	case ePLAYERDATA_TABLES:
 		if (ch->binTables != NULL) {
 			return ch->binTables;
 		}
@@ -726,7 +726,7 @@ haveAnims:
 			return anims->tables;
 		}
 		break;
-	case 8:
+	case ePLAYERDATA_CAMERAMOTION:
 		if (ch->binCameraMotions[z] != NULL) {
 			return ch->binCameraMotions[z];
 		}
@@ -734,9 +734,9 @@ haveAnims:
 			return anims->cameraMotions[z];
 		}
 		break;
-	case 9:
+	case ePLAYERDATA_COMMONSFXFILE:
 		return (void *)10;
-	case 10:
+	case ePLAYERDATA_SFXFILE:
 		return (void *)ch->pvFileId;
 	}
 	return NULL;

@@ -34,13 +34,13 @@ CCanCounter::CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->vertices[i].colour = -1;
 		this->vertices[i].specular = 0xFFFFFF;
 	}
-	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
-	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C);
+	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
+	this->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3C);
 	if (this->sprite != NULL) {
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->sprite, eMODELFLAG_CULLED, FALSE);
 	}
-	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 6);
+	this->animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 6);
 	this->frame = 0.0f;
 	this->counter = 0;
 	this->scale = 1.0f;

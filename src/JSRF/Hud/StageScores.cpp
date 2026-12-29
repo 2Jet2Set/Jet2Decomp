@@ -43,20 +43,20 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	this->previous = selected;
 	switch (this->page) {
 	case eTESTRUN_GRAFFITI:
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x15);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 10);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x15);
 		break;
 	case eTESTRUN_TECH:
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 10);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x19);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 10);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x19);
 		break;
 	case eTESTRUN_DASH:
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 12);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x17);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 12);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x17);
 		break;
 	case eTESTRUN_FLAG:
-		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 11);
-		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x13);
+		this->pageTitle = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 11);
+		this->preview = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x13);
 		break;
 	}
 	if (this->pageTitle != NULL) {
@@ -66,16 +66,16 @@ CStageScores::CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag) :
 	if (this->preview != NULL) {
 		SET_MODEL_FLAG(this->preview, eMODELFLAG_LIT, TRUE);
 	}
-	this->cellMarker = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 13);
+	this->cellMarker = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 13);
 	if (this->cellMarker != NULL) {
 		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_LIT, FALSE);
 		SET_MODEL_FLAG(this->cellMarker, eMODELFLAG_CULLED, FALSE);
 	}
-	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, 2, 0x42);
+	this->background = (CModel *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MODEL, 0x42);
 	if (this->background != NULL) {
 		SET_MODEL_FLAG(this->background, eMODELFLAG_LIT, TRUE);
 	}
-	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, 3, 0);
+	this->backgroundAnim = (Motion *)FileGet(eFILETYPE_GARAGE, 0, eGARAGEDATA_MOTION, 0);
 	this->frame = 0.0f;
 	memset(this->children, 0, sizeof(this->children));
 	for (i = 0; i < 5; i++) {

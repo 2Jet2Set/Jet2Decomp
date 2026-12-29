@@ -54,12 +54,12 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
         this->file = 1;
         this->variant = 0;
     }
-    this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 3);
-    this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-    this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x6B);
-    this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12);
+    this->noiseTop = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 3);
+    this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
+    this->corners = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x6B);
+    this->cornersAnim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x12);
     this->cornersFrame = 0.0f;
-    this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x80);
+    this->background = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x80);
     this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
     new CMissionMap(g_lpActMan->GetAction(eACTID_MISSION), this->childId, (eACTFLAG)(eACTFLAG_CAMERA | eACTFLAG_NODRAWLIST | eACTFLAG_DRAWLAST), stage);
     // a defect: tested only below; without a mission settings is not even set
@@ -73,8 +73,8 @@ CMissionStartWindow::CMissionStartWindow(CActBase * parent, eACTID id, eACTFLAG 
             new CSpriteChild(this, eACTID_NOTINDEXED, eACTFLAG_SORTED2, 0, -1, this->settings->missionKind + 15, -1, NULL, NULL, NULL, NULL, 0.0f, 0x80000000);
         }
         if (this->settings->missionKind == eMISSIONTYPE_FLAGS || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
-            this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0x10);
-            this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, 4, 7);
+            this->introSprite = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0x10);
+            this->introAnim = (Motion *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MOTION, 7);
         }
     }
     DWORD number = StageIndex(stage);

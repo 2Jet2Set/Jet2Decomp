@@ -114,12 +114,12 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		this->markers[3].team = 1;
 		break;
 	}
-	this->frameA = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F);
+	this->frameA = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8F);
 	if (this->frameA != NULL) {
 		SET_MODEL_FLAG(this->frameA, eMODELFLAG_LIT, TRUE);
 		SET_MODEL_FLAG(this->frameA, eMODELFLAG_CULLED, FALSE);
 	}
-	this->frameB = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF);
+	this->frameB = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0xEF);
 	if (this->frameB != NULL) {
 		SET_MODEL_FLAG(this->frameB, eMODELFLAG_LIT, TRUE);
 	}
@@ -178,27 +178,27 @@ void CRaceMarkers::Exec0Default() {
 		for (int n = 4; n != 0; n--, marker++) {
 			switch (marker->kind) {
 			case 1:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x88);
 				marker->colour = 0xFFFA9C37;
 				break;
 			case 2:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x89);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x89);
 				marker->colour = 0xFFB4D400;
 				break;
 			case 3:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8A);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8A);
 				marker->colour = 0xFF007DB8;
 				break;
 			case 4:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8B);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8B);
 				marker->colour = 0xFF00AB4A;
 				break;
 			case 5:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8C);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8C);
 				marker->colour = 0xFFFF6400;
 				break;
 			case 6:
-				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8D);
+				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8D);
 				marker->colour = 0xFF00FFFF;
 				break;
 			}
@@ -256,23 +256,23 @@ void CRaceMarkers::Exec0Default() {
 			this->yOffset = 0.0f;
 			if (this->layout == 0) {
 				this->yOffset = -18.7013f;
-				this->markers[0].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x22);
-				this->markers[0].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1A);
-				this->markers[1].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x23);
-				this->markers[1].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1B);
-				this->markers[2].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x24);
-				this->markers[2].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1C);
-				this->markers[3].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x25);
-				this->markers[3].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1D);
+				this->markers[0].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x22);
+				this->markers[0].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1A);
+				this->markers[1].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x23);
+				this->markers[1].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1B);
+				this->markers[2].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x24);
+				this->markers[2].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1C);
+				this->markers[3].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x25);
+				this->markers[3].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1D);
 			} else if (this->layout == 1) {
-				this->markers[0].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1E);
-				this->markers[0].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x16);
-				this->markers[1].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x1F);
-				this->markers[1].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x17);
-				this->markers[2].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x20);
-				this->markers[2].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x18);
-				this->markers[3].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, 0x21);
-				this->markers[3].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, 2, 0x19);
+				this->markers[0].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1E);
+				this->markers[0].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x16);
+				this->markers[1].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x1F);
+				this->markers[1].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x17);
+				this->markers[2].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x20);
+				this->markers[2].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x18);
+				this->markers[3].animation = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x21);
+				this->markers[3].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x19);
 			}
 			for (int i = 0; i < 4; i++) {
 				if (this->markers[i].kind != 0) {

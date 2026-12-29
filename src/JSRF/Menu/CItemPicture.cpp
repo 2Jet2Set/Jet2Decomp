@@ -29,18 +29,18 @@ CItemPicture::CItemPicture(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->shown = this->previous = this->current = owner->GetPlayerWord(12);
 	this->player = owner->GetViewportIndex();
 	this->scale = 1.0f;
-	this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x41);
-	this->models[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3E);
-	this->models[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3F);
-	this->models[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x40);
-	this->models[4] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x42);
-	this->models[5] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x43);
-	this->models[6] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x44);
-	this->models[7] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3D);
-	this->models[10] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3B);
-	this->models[11] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x47);
-	this->models[8] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x45);
-	this->models[9] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x46);
+	this->models[0] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x41);
+	this->models[1] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3E);
+	this->models[2] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3F);
+	this->models[3] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x40);
+	this->models[4] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x42);
+	this->models[5] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x43);
+	this->models[6] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x44);
+	this->models[7] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3D);
+	this->models[10] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x3B);
+	this->models[11] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x47);
+	this->models[8] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x45);
+	this->models[9] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x46);
 	for (UINT n = 0; n < 12; n++) {
 		if (this->models[n] != NULL) {
 			SET_MODEL_FLAG(this->models[n], eMODELFLAG_CULLED, FALSE);

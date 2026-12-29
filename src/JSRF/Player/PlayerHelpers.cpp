@@ -66,7 +66,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->cameraActID = slot->cameraActID;
 	this->params = &g_playerParams;
 
-	PlayerStatsBlock * stats = (PlayerStatsBlock *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 6, 0);
+	PlayerStatsBlock * stats = (PlayerStatsBlock *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_STATS, 0);
 	this->probePoints = stats->probePoints;
 	this->colliderSphereTemplate = &stats->collider;
 	this->characterStats = &stats->stats;
@@ -74,7 +74,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->animationParts = stats->animationParts;
 	this->attachPoints = stats->attachPoints;
 	this->parts = stats->parts;
-	PlayerTables * tables = (PlayerTables *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 7, 0);
+	PlayerTables * tables = (PlayerTables *)FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_TABLES, 0);
 	this->popupTable = tables->popupTable;
 	this->comboStarts = tables->comboStarts;
 	this->backTagCorners = tables->backTagCorners;
@@ -147,8 +147,8 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	this->cameraRegionMember = g_CameraRegionManager.AddMember();
 	this->deathWarpMember = g_DeathWarpManager.AddMember();
 	this->challengeRegionMember = g_ChallengeRegionManager.AddMember(this->controllerIndex);
-	this->commonSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 9, 0);
-	this->playerSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, 10, 0);
+	this->commonSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_COMMONSFXFILE, 0);
+	this->playerSfxFileID = FileGet(eFILETYPE_CURRENT_PLAYER, slot->charId, ePLAYERDATA_SFXFILE, 0);
 	this->ownLockOnPoint = g_pointRegistry.AddPoint(0, FALSE, this->m_ActID, this->team);
 	new CPointSprite(this, eACTID_NOTINDEXED, eACTFLAG_NONE, this->ownLockOnPoint);
 
@@ -257,7 +257,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	param.width = 1.0f;
 	param.maxPoints = 30;
 	param.colour = -1;
-	param.texFile = FileGet(eFILETYPE_MISC, 0, 0, 2);
+	param.texFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_TEXTURE, 2);
 	param.alongStart = 0.0f;
 	param.acrossFirst = 0.0f;
 	param.alongEnd = 0.98f;
@@ -273,7 +273,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	param.width = vDist(&points[15].position, &points[16].position) * 0.5f;
 	param.maxPoints = 30;
 	param.colour = -1;
-	param.texFile = FileGet(eFILETYPE_CURRENT_PLAYER, this->charID, 5, 0);
+	param.texFile = FileGet(eFILETYPE_CURRENT_PLAYER, this->charID, ePLAYERDATA_RIBBONTEXTURE, 0);
 	param.alongStart = 0.0f;
 	param.acrossFirst = 0.0f;
 	param.alongEnd = 0.98f;
@@ -289,7 +289,7 @@ CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup 
 	param.width = vDist(&points[17].position, &points[18].position) * 0.5f;
 	param.maxPoints = 30;
 	param.colour = -1;
-	param.texFile = FileGet(eFILETYPE_CURRENT_PLAYER, this->charID, 5, 0);
+	param.texFile = FileGet(eFILETYPE_CURRENT_PLAYER, this->charID, ePLAYERDATA_RIBBONTEXTURE, 0);
 	param.alongStart = 0.0f;
 	param.acrossFirst = 0.0f;
 	param.alongEnd = 0.98f;
@@ -1108,7 +1108,7 @@ void CPlayer::DrawPlayer(unsigned phase) {
 				PushMatrix();
 				this->model(0)->LoadMeshMatrix(this->attachPoints[ePLAYERPOINT_BALL].mesh);
 				TranslateCoord((float *)&this->attachPoints[ePLAYERPOINT_BALL].position);
-				((CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0xF))->Draw(NULL, 0.0f);
+				((CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0xF))->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
 			BOOL blend = g_alphaBlendEnabled;

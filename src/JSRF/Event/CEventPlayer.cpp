@@ -58,7 +58,7 @@ void CEventPlayer::LoadEvent() {
 	D3DVECTOR from = { 0.0f, 0.0f, 0.0f };
 	D3DVECTOR to = { 0.0f, 0.0f, -1.0f };
 	CEventCamera * camera = (CEventCamera *)g_lpActMan->GetAction(eACTID_EVENTCAMERA);
-	this->LoadEventData(FileGet(eFILETYPE_EVENT, this->eventId, 0, 0));
+	this->LoadEventData(FileGet(eFILETYPE_EVENT, this->eventId, eEVENTDATA_FILE, 0));
 	if (this->data->entityCount > 0) {
 		this->depths = new float[this->data->entityCount];
 		this->order = new int[this->data->entityCount];
@@ -193,7 +193,7 @@ void CEventPlayer::PatchActors() {
 	EventData * data = this->data;
 	for (UINT i = 0; i < data->kindCount; i++) {
 		if (data->partSource[i] == 1 && strstr(data->kindNames[i], "gosousha_run.mdb") != NULL) {
-			data->parts[i][0]->stage1Key = (DWORD)FileGet(eFILETYPE_STAGEOBJ, 0, 0, 4);
+			data->parts[i][0]->stage1Key = (DWORD)FileGet(eFILETYPE_STAGEOBJ, 0, eSTAGEOBJDATA_TEXTURE1, 4);
 		}
 	}
 	for (UINT i = 0; i < data->kindCount; i++) {
@@ -674,7 +674,7 @@ int CEventPlayer::ActorHeading(int entity) {
 // Status: matching
 // Takes a motion from the event's file, or from the policeman's when the event says so.
 void CEventPlayer::LoadMotion(UINT index) {
-	EventData * file = (EventData *)FileGet(eFILETYPE_EVENT, this->data->eventId, 0, 0);
+	EventData * file = (EventData *)FileGet(eFILETYPE_EVENT, this->data->eventId, eEVENTDATA_FILE, 0);
 	switch (file->motionFromEnemy[index]) {
 	case 1: {
 		EnemyFile * enemy = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_KEIKAN, 0, 0);
@@ -684,7 +684,7 @@ void CEventPlayer::LoadMotion(UINT index) {
 		break;
 	}
 	default:
-		this->data->motions[index] = (Motion *)FileGet(eFILETYPE_EVENT, this->data->eventId, 2, index);
+		this->data->motions[index] = (Motion *)FileGet(eFILETYPE_EVENT, this->data->eventId, eEVENTDATA_MOTION, index);
 		break;
 	}
 }
@@ -710,22 +710,22 @@ void CEventPlayer::LoadActorParts(UINT kind) {
 		if (slot >= 0) {
 			id = g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE));
 		}
-		if (FileGet(eFILETYPE_CURRENT_PLAYER, id, 0, 0) != NULL) {
+		if (FileGet(eFILETYPE_CURRENT_PLAYER, id, ePLAYERDATA_MODEL, 0) != NULL) {
 			for (int j = 0; j < data->partCount[kind]; j++) {
-				data->parts[kind][j] = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, id, 0, j);
+				data->parts[kind][j] = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, id, ePLAYERDATA_MODEL, j);
 			}
 			if (data->hasShadowModel[kind] == 0) {
 				break;
 			}
-			data->shadowModels[kind] = (CShadowModel *)FileGet(eFILETYPE_CURRENT_PLAYER, id, 1, 0);
-		} else if (FileGet(eFILETYPE_PLAYER, id, 0, 0) != NULL) {
+			data->shadowModels[kind] = (CShadowModel *)FileGet(eFILETYPE_CURRENT_PLAYER, id, ePLAYERDATA_SHADOWMODEL, 0);
+		} else if (FileGet(eFILETYPE_PLAYER, id, ePLAYERDATA_MODEL, 0) != NULL) {
 			for (int j = 0; j < data->partCount[kind]; j++) {
-				data->parts[kind][j] = (CModel *)FileGet(eFILETYPE_PLAYER, id, 0, j);
+				data->parts[kind][j] = (CModel *)FileGet(eFILETYPE_PLAYER, id, ePLAYERDATA_MODEL, j);
 			}
 			if (data->hasShadowModel[kind] == 0) {
 				break;
 			}
-			data->shadowModels[kind] = (CShadowModel *)FileGet(eFILETYPE_PLAYER, id, 1, 0);
+			data->shadowModels[kind] = (CShadowModel *)FileGet(eFILETYPE_PLAYER, id, ePLAYERDATA_SHADOWMODEL, 0);
 		} else {
 			data->isLoaded[kind] = 0;
 		}
@@ -2200,10 +2200,10 @@ void CEventPlayer::StepPlayerActor(UINT entityIndex) {
 				return;
 			}
 			CModel * file;   // a defect: not set when neither file is there
-			if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, 0, 0) != NULL) {
-				file = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, 0, 0);
-			} else if (FileGet(eFILETYPE_PLAYER, actor->characterId, 0, 0) != NULL) {
-				file = (CModel *)FileGet(eFILETYPE_PLAYER, actor->characterId, 0, 0);
+			if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0) != NULL) {
+				file = (CModel *)FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0);
+			} else if (FileGet(eFILETYPE_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0) != NULL) {
+				file = (CModel *)FileGet(eFILETYPE_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0);
 			}
 			if (file != NULL) {
 				PoseTreeBlend(file->meshes, actor->blendedPose, 0,
@@ -2451,7 +2451,7 @@ void CEventPlayer::StepActors() {
 void CEventPlayer::LoadEventData(void * unused) {
 	int angles[3] = { 0, 0, 0 };
 	D3DVECTOR position = { 0.0f, 0.0f, 0.0f };
-	EventData * data = (EventData *)FileGet(eFILETYPE_EVENT, this->eventId, 0, 0);
+	EventData * data = (EventData *)FileGet(eFILETYPE_EVENT, this->eventId, eEVENTDATA_FILE, 0);
 	this->data = data;
 	this->entities = (EventEntity **)operator new(data->entityCount * sizeof(EventEntity *));
 	for (UINT i = 0; i < this->data->entityCount; i++) {
@@ -2476,7 +2476,7 @@ void CEventPlayer::LoadEventData(void * unused) {
 		if (this->data->partSource[record->kind] == 2 && record->hasPlayerModel != 0) {
 			if (actor->characterId == -1) {
 				this->data->isLoaded[record->kind] = 0;
-			} else if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, 0, 0) != NULL) {
+			} else if (FileGet(eFILETYPE_CURRENT_PLAYER, actor->characterId, ePLAYERDATA_MODEL, 0) != NULL) {
 				actor->player = new CPlayerStandIn(actor->characterId, &position, angles, 0);
 				actor->player->PlayAnimation(0);
 			} else {

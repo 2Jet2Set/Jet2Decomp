@@ -40,7 +40,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		OneModelRecord * table = (OneModelRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0x11);
+		OneModelRecord * table = (OneModelRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0x11);
 		this->data = table[entry];
 		PushIdentityMatrix();
 		TranslateCoord(&this->placement.position.x);
@@ -61,7 +61,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		this->unused_0xEC = -1;
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
 			if (this->data.radius > 0.0f) {
 				this->radius = this->data.radius;

@@ -33,7 +33,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->quad = NULL;
 	} else {
 		this->colour = this->type != 3 ? 0xFFFFFFFF : 0xFF6496FF;
-		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
+		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
 		this->separator[0].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
 		this->separator[0].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
 		this->separator[1].u = g_hudGlyphs[eHUDGLYPH_COLON].u1;

@@ -45,7 +45,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		AnimationSequence * table = (AnimationSequence *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 9);
+		AnimationSequence * table = (AnimationSequence *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 9);
 		this->data = table[entry];
 		for (int i = 0; i < 3; i++) {
 			this->angles[i] = 0;
@@ -64,10 +64,10 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 		this->frame = 0.0f;
 		for (int i = 0; i < 10; i++) {
 			if (this->data.anims[i].model != -1) {
-				this->models[i] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.anims[i].model);
+				this->models[i] = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.anims[i].model);
 			}
 			if (this->data.anims[i].motion != -1) {
-				this->motions[i] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 3, this->data.anims[i].motion);
+				this->motions[i] = (Motion *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MOTION, this->data.anims[i].motion);
 			}
 		}
 		this->model = this->models[0];
@@ -83,7 +83,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 			this->collider.parts->sphere.w = this->radius;
 			this->collider.partCnt = 1;
 			if (this->data.collisionKey != -1) {
-				this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 4, this->data.collisionKey);
+				this->collisionFile = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->data.collisionKey);
 				this->collisionObject = g_collisionManager.MakeObject(this->collisionFile, -1);
 				this->collisionEntry.collision = this->collisionObject;
 			}

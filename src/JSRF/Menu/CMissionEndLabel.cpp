@@ -32,9 +32,9 @@ CMissionEndLabel::CMissionEndLabel(CActBase * lpParent, eACTID ActID, eACTFLAG A
 	this->unused_0x64 = 0;
 	this->shownCursor = owner->cursor;
 	this->timer = 0.0f;
-	this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 4);
-	this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 7);
-	this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 5);
+	this->noiseBottom = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 4);
+	this->restartIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 7);
+	this->returnIcon = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 5);
 }
 
 // Address: 0x0010F610

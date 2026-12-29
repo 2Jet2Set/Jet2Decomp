@@ -6739,7 +6739,7 @@ int CCharacterSelect::IsSelectedAnimationDone() {
 CharPreviewTexture::CharPreviewTexture(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CDrawBase(lpParent, ActID, Flags) {
 	fromActMan = g_lpActMan->m_renderTargetKey0;
-	lpMiscFile = FileGet(eFILETYPE_MISC, 0, 5, 3);
+	lpMiscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 3);
 	cameraFrame = 0;
 	cameraActive = 0;
 	m_Viewport.x1 = 0;
@@ -6777,7 +6777,7 @@ void CharPreviewTexture::DrawListDefault(unsigned phase) {
 // Status: matching
 CharPreviewView::CharPreviewView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CDrawBase(lpParent, ActID, Flags) {
-	lpMiscFile = FileGet(eFILETYPE_MISC, 0, 5, 2);
+	lpMiscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 2);
 	cameraFrame = 0;
 	cameraActive = 1;
 	m_Viewport.x1 = 0x34;
@@ -7186,7 +7186,7 @@ CThrownCan::CThrownCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
 	angles[0] = startAngles[0];
 	angles[1] = startAngles[1];
 	angles[2] = startAngles[2];
-	can = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0);
+	can = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0);
 }
 
 // Address: 0x00050C90
@@ -7292,7 +7292,7 @@ CCanFlight::CCanFlight(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, D3DVE
 	spin[0] = 0;
 	spin[1] = 0;
 	spin[2] = 0;
-	can = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0);
+	can = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0);
 	new CCanFlightCamera(this, eACTID_NOTINDEXED, eACTFLAG_CAMERA);
 }
 
@@ -7329,7 +7329,7 @@ void CCanFlight::DrawListEvent(unsigned phase) {
 // Status: matching
 CCanFlightCamera::CCanFlightCamera(CActBase * lpParent, eACTID ActID, eACTFLAG Flags)
 	: CDrawBase(lpParent, ActID, Flags) {
-	miscFile = FileGet(eFILETYPE_MISC, 0, 5, 4);
+	miscFile = FileGet(eFILETYPE_MISC, 0, eMISCDATA_CAMERAMOTION, 4);
 	frame = 0;
 }
 
@@ -7470,7 +7470,7 @@ CFallingCan::CFallingCan(CActBase * lpParent, eACTID ActID, eACTFLAG Flags,
 	angles[0] = rotation[0];
 	angles[1] = rotation[1];
 	angles[2] = rotation[2];
-	can = (CModel *)FileGet(eFILETYPE_MISC, 0, 1, 0);
+	can = (CModel *)FileGet(eFILETYPE_MISC, 0, eMISCDATA_MODEL, 0);
 }
 
 // Address: 0x000512E0

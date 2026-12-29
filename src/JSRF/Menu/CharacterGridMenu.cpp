@@ -37,10 +37,10 @@ CCharacterGrid::CCharacterGrid(CActBase * lpParent, eACTID ActID, eACTFLAG ActFl
 		this->cursorCharId[i] = -1;
 		this->cursorCell[i] = -1;
 	}
-	memcpy(this->cells, FileGet(eFILETYPE_GARAGE, 1, 4, 0), sizeof(this->cells));
-	this->positionFiles[0] = FileGet(eFILETYPE_GARAGE, 1, 4, 1);
-	this->positionFiles[1] = FileGet(eFILETYPE_GARAGE, 1, 4, 2);
-	this->positionFiles[2] = FileGet(eFILETYPE_GARAGE, 1, 4, 3);
+	memcpy(this->cells, FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 0), sizeof(this->cells));
+	this->positionFiles[0] = FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 1);
+	this->positionFiles[1] = FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 2);
+	this->positionFiles[2] = FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 3);
 	this->UpdateCellUnlocks();
 	this->unlockedCount = 0;
 	for (int i = 0; i < 24; i++) {
@@ -691,7 +691,7 @@ void CCharacterGrid::DrawPadPrompt(float depth) {
 		{ -1, -1, NULL }
 	};
 	if (this->quads[0]->BeginBatch() >= 0) {
-		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -786,7 +786,7 @@ void CCharacterGrid::DrawChoiceMenu(float depth) {
 		this->quads[2 + i]->DrawQuads(1);
 	}
 	if (this->quads[1]->BeginBatch() >= 0) {
-		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
+		int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TEXTURE2, 3));
 		if (g_texIndexPerStage[0] != texIndex) {
 			g_texIndexPerStage[0] = texIndex;
 			g_pMGameGLInterface->setTextureByIndex(0, texIndex);
@@ -1124,18 +1124,18 @@ inline CGridSprite::CGridSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActF
 		}
 		break;
 	case 2:
-		this->image = (CModel *)FileGet(eFILETYPE_MAP, fileGroup, 0, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_MAP, fileGroup, eMAPDATA_TEXTURE, spriteFile);
 		if (animFile != -1) {
-			this->anim = (Motion *)FileGet(eFILETYPE_MAP, this->group, 0, animFile);
+			this->anim = (Motion *)FileGet(eFILETYPE_MAP, this->group, eMAPDATA_TEXTURE, animFile);
 		}
 		break;
 	case 3:
-		this->image = (CModel *)FileGet(eFILETYPE_GARAGE, fileGroup, 2, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_GARAGE, fileGroup, eGARAGEDATA_MODEL, spriteFile);
 		break;
 	default:
-		this->image = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, spriteFile);
+		this->image = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, spriteFile);
 		if (animFile != -1) {
-			this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, 2, animFile);
+			this->anim = (Motion *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, animFile);
 		}
 		break;
 	}

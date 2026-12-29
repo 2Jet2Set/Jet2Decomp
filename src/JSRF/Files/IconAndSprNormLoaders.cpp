@@ -469,11 +469,11 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 	SprNormFiles * files = this->sprNormLoaded;
 	if (files != NULL) {
 		switch (y) {
-		case 0:
+		case eSPRNORMDATA_TEXTURE:
 			return (void *)files->textures[z];
-		case 1:
+		case eSPRNORMDATA_MODEL:
 			return files->models[z];
-		case 2:
+		case eSPRNORMDATA_MOTION:
 			return files->motions[z];
 		}
 	}

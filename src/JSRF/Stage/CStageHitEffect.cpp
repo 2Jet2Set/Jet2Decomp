@@ -36,7 +36,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageHitEffectRecord * table = (StageHitEffectRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 5, 8);
+		StageHitEffectRecord * table = (StageHitEffectRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 8);
 		this->data = table[entry];
 		int j = 0;
 		do {
@@ -55,7 +55,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		if (this->data.modelKey != -1) {
-			this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 2, this->data.modelKey);
+			this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 			if (this->model != NULL) {
 				this->radius = this->model->meshes->sphere.w;
 			} else {
@@ -68,7 +68,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		this->collider.parts->sphere.w = this->data.radius;
 		this->collider.partCnt = 1;
 		if (this->data.collisionKey != -1) {
-			this->collisionTree = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, 4, this->data.collisionKey);
+			this->collisionTree = (CollisionTreeNode *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_COLLISIONTREE, this->data.collisionKey);
 			this->collisionObject = g_collisionManager.MakeObject(this->collisionTree, -1);
 			this->collisionEntry.collision = this->collisionObject;
 		}

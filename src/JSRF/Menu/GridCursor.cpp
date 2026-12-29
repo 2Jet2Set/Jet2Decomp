@@ -20,17 +20,17 @@ CGridCursor::CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, in
 	this->picked = 0;
 	this->state = 0;
 	if (((CCharacterGrid *)lpParent)->IsSharingPad(playerIndex) != 0) {
-		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 14);
+		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, this->player + 14);
 	} else {
-		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, this->player + 3);
+		this->marker = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, this->player + 3);
 	}
-	this->characterPicture = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 2);
-	this->pickedFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 11);
-	this->statBar = (CModel *)FileGet(eFILETYPE_GARAGE, 1, 2, 1);
-	this->cellPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 1);
-	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 2);
-	this->statPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, 4, 3);
-	this->statValues = (float *)FileGet(eFILETYPE_GARAGE, 1, 4, 4);
+	this->characterPicture = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 2);
+	this->pickedFrame = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 11);
+	this->statBar = (CModel *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_MODEL, 1);
+	this->cellPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 1);
+	this->playerPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 2);
+	this->statPositions = (D3DVECTOR *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 3);
+	this->statValues = (float *)FileGet(eFILETYPE_GARAGE, 1, eGARAGEDATA_TABLE, 4);
 	this->repeat = 0;
 	this->position.x = -32.0f;
 	this->position.y = 24.0f;

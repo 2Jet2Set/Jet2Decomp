@@ -127,7 +127,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		break;
 	}
 	g_drawFactory->CreateQuadBatch(8, 0, &this->quad);
-	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, 0, 0));
+	this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
 	this->phase = 0;
 }
 
@@ -166,24 +166,24 @@ void CPlayerBadges::Exec0Default() {
 				PlayerBadge * badge = &this->badges[i];
 				switch (badge->type) {
 				case 1:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x81);
 					badge->colour = 0xFFFA9C37;
 					break;
 				case 2:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x82);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x82);
 					badge->colour = 0xFFB4D400;
 					break;
 				case 3:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x83);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x83);
 					badge->colour = 0xFF007DB8;
 					break;
 				case 4:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x84);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x84);
 					badge->colour = 0xFF00AB4A;
 					break;
 				case 5:
 				case 7:
-					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, 1, 0x85);
+					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x85);
 					badge->colour = 0xFFFF6400;
 					break;
 				}

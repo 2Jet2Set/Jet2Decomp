@@ -72,7 +72,7 @@ CTitleScreen::CTitleScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) 
 	this->chosen = 0;
 	this->padConnected = 0;
 	this->saveExists = g_XboxSaveManager.SaveDataExists(NULL);
-	TitleFile * file = (TitleFile *)FileGet(eFILETYPE_TITLE, 0, 0, 0);
+	TitleFile * file = (TitleFile *)FileGet(eFILETYPE_TITLE, 0, eTITLEDATA_FILE, 0);
 	this->models = file->models;
 	this->motions = file->motions;
 	g_lpProgress->Hide();

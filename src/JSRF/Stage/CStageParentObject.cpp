@@ -35,7 +35,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 5, 0xC);
+		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xC);
 		this->data = table[entry];
 		PushIdentityMatrix();
 		TranslateCoord(&this->placement.position.x);
@@ -56,11 +56,11 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
 		this->soundHandle = -1;
-		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 2, this->data.modelKey);
+		this->model = (CModel *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_MODEL, this->data.modelKey);
 		if (this->model != NULL) {
 			this->radius = this->model->meshes->sphere.w;
 			if (this->data.boxKey != -1) {
-				this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 7, this->data.boxKey);
+				this->boxTemplate = (ColliderBoxPart *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_BOXPART, this->data.boxKey);
 				this->boxCollider.parts = (ColliderBoxPart *)operator new(sizeof(ColliderBoxPart));
 				this->boxCollider.parts->type = eCOLLIDERTYPE_OBJECT;
 				this->boxCollider.parts->subtype = 0;
@@ -84,7 +84,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->madeActionIDs = (DWORD *)operator new(3 * sizeof(DWORD));
 			memset(this->madeActionIDs, 0, 3 * sizeof(DWORD));
 			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
-			this->entries = (ChildEntry *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, 6, this->data.entriesKey);
+			this->entries = (ChildEntry *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_PATHORCHILDREN, this->data.entriesKey);
 			UINT i;
 			for (i = 0; i < this->data.entryCount; i++) {
 				switch (this->entries[i].kind) {
