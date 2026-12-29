@@ -59,7 +59,7 @@ void __fastcall MU_fCbwTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
     DeviceExtension->Urb.CommonTransfer.EndpointHandle = DeviceExtension->BulkOutEndpointHandle;
     DeviceExtension->Urb.CommonTransfer.TransferBuffer = cbw;
     DeviceExtension->Urb.CommonTransfer.TransferBufferLength = sizeof(CBW);
-    DeviceExtension->Urb.CommonTransfer.TransferDirection = 1;
+    DeviceExtension->Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
     DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
 }
 
@@ -99,10 +99,10 @@ void __fastcall MU_fDataTransfer(URB *Urb, MU_DEVICE_EXTENSION *DeviceExtension)
 
     if ((DeviceExtension->Mrb.Flags & 3) == 1) {
         endpointHandle = DeviceExtension->BulkInEndpointHandle;
-        direction = 2;
+        direction = USB_TRANSFER_DIRECTION_IN;
     } else {
         endpointHandle = DeviceExtension->BulkOutEndpointHandle;
-        direction = 1;
+        direction = USB_TRANSFER_DIRECTION_OUT;
     }
     offset = DeviceExtension->Mrb.BytesSubmitted;
     if (DeviceExtension->Mrb.Flags & 4) {
@@ -243,7 +243,7 @@ void __fastcall MU_fCswTransfer(MU_DEVICE_EXTENSION *DeviceExtension)
     DeviceExtension->Urb.Header.CompleteProc = MU_CswCompletion;
     DeviceExtension->Urb.Header.CompleteContext = DeviceExtension;
     DeviceExtension->Urb.CommonTransfer.TransferBufferLength = sizeof(CSW);
-    DeviceExtension->Urb.CommonTransfer.TransferDirection = 2;
+    DeviceExtension->Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
     timeout.QuadPart = (LONGLONG)DeviceExtension->Mrb.TimeOutValue * -100000;
     KeSetTimer(&DeviceExtension->Mrb.Timer, timeout, &DeviceExtension->Mrb.TimeoutDpcObject);
     DeviceExtension->MuInstance->Device->SubmitRequest(&DeviceExtension->Urb);
@@ -331,7 +331,7 @@ void __fastcall MU_fMrbErrorHandler(MU_DEVICE_EXTENSION *DeviceExtension, LONG S
     DeviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
     DeviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
     DeviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-    DeviceExtension->Urb.ControlTransfer.TransferDirection = 0;
+    DeviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     DeviceExtension->Urb.ControlTransfer.ShortTransferOK = 0;
     DeviceExtension->Urb.ControlTransfer.InterruptDelay = 0;
     DeviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 2;
@@ -395,7 +395,7 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
         deviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
         deviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
         deviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-        deviceExtension->Urb.ControlTransfer.TransferDirection = 1;
+        deviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
         deviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x21;
         deviceExtension->Urb.ControlTransfer.SetupPacket.wValue = 0;
         deviceExtension->Urb.ControlTransfer.SetupPacket.wIndex = muInstance->InterfaceNumber;
@@ -416,7 +416,7 @@ void __stdcall MU_ResetDeviceCompletionRoutine(URB *Urb, PVOID Context)
         deviceExtension->Urb.ControlTransfer.EndpointHandle = NULL;
         deviceExtension->Urb.ControlTransfer.TransferBuffer = NULL;
         deviceExtension->Urb.ControlTransfer.TransferBufferLength = 0;
-        deviceExtension->Urb.ControlTransfer.TransferDirection = 0;
+        deviceExtension->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         deviceExtension->Urb.ControlTransfer.ShortTransferOK = 0;
         deviceExtension->Urb.ControlTransfer.InterruptDelay = 0;
         deviceExtension->Urb.ControlTransfer.SetupPacket.bmRequestType = 2;

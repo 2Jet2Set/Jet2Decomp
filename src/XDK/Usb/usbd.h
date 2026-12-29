@@ -99,6 +99,9 @@ typedef LONG USBD_STATUS;
 #define URB_FUNCTION_ISOCH_START_TRANSFER           0x0C
 #define URB_FUNCTION_ISOCH_STOP_TRANSFER            0x0D
 
+// As the host controller has them in a transfer descriptor (OHCI, the PID of the packet)
+#define USB_TRANSFER_DIRECTION_SETUP            0x00
+#define USB_TRANSFER_DIRECTION_OUT              0x01
 #define USB_TRANSFER_DIRECTION_IN               0x02
 
 #define USBD_DELAY_INTERRUPT_0_MS        0

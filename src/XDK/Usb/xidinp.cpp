@@ -84,7 +84,7 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     urb.EndpointHandle = NULL;
     urb.TransferBuffer = (PUCHAR)pCapabilities + 0x13;
     urb.TransferBufferLength = reportSize + 2;
-    urb.TransferDirection = 2;
+    urb.TransferDirection = USB_TRANSFER_DIRECTION_IN;
     urb.ShortTransferOK = 1;
     urb.InterruptDelay = 0;
     urb.SetupPacket.bmRequestType = 0xC1;
@@ -112,7 +112,7 @@ extern "C" ULONG __stdcall XInputGetCapabilities(void *hDevice, XINPUT_CAPABILIT
     urb.EndpointHandle = NULL;
     urb.TransferBuffer = (PUCHAR)pCapabilities + 1;
     urb.TransferBufferLength = reportSize + 2;
-    urb.TransferDirection = 2;
+    urb.TransferDirection = USB_TRANSFER_DIRECTION_IN;
     urb.ShortTransferOK = 1;
     urb.InterruptDelay = 0;
     urb.SetupPacket.bmRequestType = 0xC1;

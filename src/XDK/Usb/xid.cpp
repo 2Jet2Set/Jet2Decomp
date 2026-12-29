@@ -178,7 +178,7 @@ extern "C" void __stdcall XID_AddDevice(IUsbDevice *Device)
         XID_Globals.EnumUrb.ControlTransfer.EndpointHandle = NULL;
         XID_Globals.EnumUrb.ControlTransfer.TransferBuffer = XID_Globals.EnumXidDescriptor;
         XID_Globals.EnumUrb.ControlTransfer.TransferBufferLength = 0x10;
-        XID_Globals.EnumUrb.ControlTransfer.TransferDirection = 2;
+        XID_Globals.EnumUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         XID_Globals.EnumUrb.ControlTransfer.ShortTransferOK = 1;
         XID_Globals.EnumUrb.ControlTransfer.InterruptDelay = 0;
         XID_Globals.EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0xC1;
@@ -627,7 +627,7 @@ void __stdcall XID_NewInterruptData(URB *Urb, XID_OPEN_DEVICE *OpenDevice)
             return;
         }
     } else {
-        Urb->CommonTransfer.TransferDirection = 0;
+        Urb->CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         Urb->CommonTransfer.ShortTransferOK = 0;
         Urb->CommonTransfer.InterruptDelay = 0;
         Urb->Header.Length = sizeof(URB_CONTROL_TRANSFER);
@@ -670,7 +670,7 @@ void __stdcall XID_ClearInputStallComplete(URB *Urb, XID_OPEN_DEVICE *OpenDevice
         OpenDevice->Urb.CommonTransfer.TransferBuffer = OpenDevice->ReportForUrb;
         OpenDevice->Urb.CommonTransfer.TransferBufferLength = xidNode->bMaxInputReportSize;
         OpenDevice->Urb.CommonTransfer.InterruptDelay = 0;
-        OpenDevice->Urb.CommonTransfer.TransferDirection = 2;
+        OpenDevice->Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         OpenDevice->Urb.CommonTransfer.ShortTransferOK = 1;
         xidNode->Device->SubmitRequest(Urb);
     } else {
@@ -766,7 +766,7 @@ ULONG __fastcall XID_fSendDeviceReport(XID_OPEN_DEVICE *OpenDevice, XINPUT_FEEDB
             OutputReport->Internal.Urb.CommonTransfer.TransferBuffer = reportData;
             OutputReport->Internal.Urb.CommonTransfer.ShortTransferOK = 0;
             OutputReport->Internal.Urb.CommonTransfer.TransferBufferLength = OutputReport->Internal.bSize;
-            OutputReport->Internal.Urb.CommonTransfer.TransferDirection = 1;
+            OutputReport->Internal.Urb.CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
             OutputReport->Internal.Urb.CommonTransfer.InterruptDelay = 0;
         } else {
             OutputReport->Internal.Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))XID_OutputComplete;
@@ -778,7 +778,7 @@ ULONG __fastcall XID_fSendDeviceReport(XID_OPEN_DEVICE *OpenDevice, XINPUT_FEEDB
             OutputReport->Internal.Urb.ControlTransfer.TransferBuffer = reportData;
             OutputReport->Internal.Urb.ControlTransfer.TransferBufferLength = OutputReport->Internal.bSize;
             OutputReport->Internal.Urb.Header.Function = URB_FUNCTION_CONTROL_TRANSFER;
-            OutputReport->Internal.Urb.ControlTransfer.TransferDirection = 1;
+            OutputReport->Internal.Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
             OutputReport->Internal.Urb.ControlTransfer.SetupPacket.bmRequestType = 0x21;
             OutputReport->Internal.Urb.ControlTransfer.SetupPacket.bRequest = 9;
             OutputReport->Internal.Urb.ControlTransfer.SetupPacket.wValue = (USHORT)(OutputReport->Internal.bReportId | 0x200);
@@ -811,7 +811,7 @@ void __stdcall XID_OutputComplete(URB *Urb, XINPUT_FEEDBACK_INTERNAL *OutputRepo
         Urb->ControlTransfer.EndpointHandle = NULL;
         Urb->ControlTransfer.TransferBuffer = NULL;
         Urb->ControlTransfer.TransferBufferLength = 0;
-        Urb->CommonTransfer.TransferDirection = 0;
+        Urb->CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         Urb->CommonTransfer.ShortTransferOK = 0;
         Urb->CommonTransfer.InterruptDelay = 0;
         Urb->ControlTransfer.SetupPacket.bmRequestType = 2;
@@ -882,7 +882,7 @@ void __stdcall XID_EnumLegacy1(URB *Urb, XID_DEVICE_NODE *XidNode)
         XID_Globals.EnumUrb.ControlTransfer.EndpointHandle = NULL;
         XID_Globals.EnumUrb.ControlTransfer.TransferBuffer = NULL;
         XID_Globals.EnumUrb.ControlTransfer.TransferBufferLength = 0;
-        XID_Globals.EnumUrb.ControlTransfer.TransferDirection = 0;
+        XID_Globals.EnumUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         XID_Globals.EnumUrb.ControlTransfer.ShortTransferOK = 1;
         XID_Globals.EnumUrb.ControlTransfer.InterruptDelay = 0;
         XID_Globals.EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0x21;
@@ -915,7 +915,7 @@ void __stdcall XID_EnumKeyboard(URB *Urb, XID_DEVICE_NODE *XidNode)
     XID_Globals.EnumUrb.ControlTransfer.EndpointHandle = NULL;
     XID_Globals.EnumUrb.ControlTransfer.TransferBuffer = NULL;
     XID_Globals.EnumUrb.ControlTransfer.TransferBufferLength = 0;
-    XID_Globals.EnumUrb.ControlTransfer.TransferDirection = 0;
+    XID_Globals.EnumUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     XID_Globals.EnumUrb.ControlTransfer.ShortTransferOK = 1;
     XID_Globals.EnumUrb.ControlTransfer.InterruptDelay = 0;
     XID_Globals.EnumUrb.ControlTransfer.SetupPacket.bmRequestType = 0x21;

@@ -237,7 +237,7 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
             firstTD->HcTransferDescriptor.ErrorCount = 0;
             firstTD->HcTransferDescriptor.DataToggle = 2;
             firstTD->HcTransferDescriptor.DelayInterrupt = 7;
-            firstTD->HcTransferDescriptor.Direction_PID = 0;
+            firstTD->HcTransferDescriptor.Direction_PID = USB_TRANSFER_DIRECTION_SETUP;
             firstTD->HcTransferDescriptor.BufferRounding = 0;
             firstTD->HcTransferDescriptor.CurrentBufferPointer = setupBuffer->PhysicalAddress;
             firstTD->HcTransferDescriptor.NextTD = td->PhysicalAddress;
@@ -253,7 +253,7 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
         MmLockUnlockBufferPages(Urb->CommonTransfer.TransferBuffer, bytesRemaining, FALSE);
         currentVa = Urb->CommonTransfer.TransferBuffer;
     } else {
-        Urb->CommonTransfer.TransferDirection = 1;
+        Urb->CommonTransfer.TransferDirection = USB_TRANSFER_DIRECTION_OUT;
     }
     if (bytesRemaining != 0) {
         do {
@@ -307,7 +307,8 @@ extern "C" void __fastcall OHCD_fProgramTransfer(OHCD_DEVICE_EXTENSION *DeviceEx
     }
     if (Endpoint->EndpointType == 0) {
         td->HcTransferDescriptor.BufferRounding = 0;
-        td->HcTransferDescriptor.Direction_PID = (Urb->CommonTransfer.TransferDirection != 2) + 1;
+        td->HcTransferDescriptor.Direction_PID = Urb->CommonTransfer.TransferDirection == USB_TRANSFER_DIRECTION_IN ?
+            USB_TRANSFER_DIRECTION_OUT : USB_TRANSFER_DIRECTION_IN;
         td->HcTransferDescriptor.DelayInterrupt = Urb->CommonTransfer.InterruptDelay;
         td->HcTransferDescriptor.DataToggle = 3;
         td->HcTransferDescriptor.ConditionCode = 0xE;

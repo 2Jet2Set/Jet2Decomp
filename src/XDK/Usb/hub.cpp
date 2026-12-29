@@ -153,7 +153,7 @@ extern "C" void __stdcall USBHUB_AddDevice(IUsbDevice *HubDevice)
         node->Urb.ControlTransfer.EndpointHandle = NULL;
         node->Urb.ControlTransfer.TransferBuffer = GLOBAL_HubEnum.EnumBuffer;
         node->Urb.ControlTransfer.TransferBufferLength = 0x30;
-        node->Urb.ControlTransfer.TransferDirection = 2;
+        node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         node->Urb.ControlTransfer.ShortTransferOK = 1;
         node->Urb.ControlTransfer.InterruptDelay = 0;
         node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x80;
@@ -214,7 +214,7 @@ void __stdcall USBHUB_EnumHubStage1(URB *Urb, IUsbDevice *HubDevice)
             Urb->ControlTransfer.EndpointHandle = NULL;
             Urb->ControlTransfer.TransferBuffer = NULL;
             Urb->ControlTransfer.TransferBufferLength = 0;
-            Urb->ControlTransfer.TransferDirection = 0;
+            Urb->ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
             Urb->ControlTransfer.ShortTransferOK = 0;
             Urb->ControlTransfer.InterruptDelay = 0;
             Urb->ControlTransfer.SetupPacket.bmRequestType = 0;
@@ -243,7 +243,7 @@ void __stdcall USBHUB_EnumHubStage2(URB *Urb, IUsbDevice *HubDevice)
         Urb->ControlTransfer.EndpointHandle = NULL;
         Urb->ControlTransfer.TransferBuffer = GLOBAL_HubEnum.EnumBuffer;
         Urb->ControlTransfer.TransferBufferLength = 8;
-        Urb->ControlTransfer.TransferDirection = 2;
+        Urb->ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         Urb->ControlTransfer.ShortTransferOK = 1;
         Urb->ControlTransfer.InterruptDelay = 0;
         Urb->ControlTransfer.SetupPacket.bmRequestType = 0xA0;
@@ -279,7 +279,7 @@ void __stdcall USBHUB_EnumHubComplete(URB *Urb, IUsbDevice *HubDevice)
         node->Urb.ControlTransfer.EndpointHandle = NULL;
         node->Urb.ControlTransfer.TransferBuffer = NULL;
         node->Urb.ControlTransfer.TransferBufferLength = 0;
-        node->Urb.ControlTransfer.TransferDirection = 0;
+        node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         node->Urb.ControlTransfer.ShortTransferOK = 0;
         node->Urb.ControlTransfer.InterruptDelay = 0;
         node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x23;
@@ -307,7 +307,7 @@ void __stdcall USBHUB_PoweringPorts(URB *Urb, IUsbDevice *HubDevice)
         node->Urb.Header.CompleteProc = (void (__stdcall *)(URB *, PVOID))USBHUB_ChangeNotifyComplete;
         node->Urb.Header.CompleteContext = HubDevice;
         node->Urb.ControlTransfer.TransferBufferLength = node->InterruptEndpointMaxPacket;
-        node->Urb.ControlTransfer.TransferDirection = 2;
+        node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         node->Urb.ControlTransfer.ShortTransferOK = 1;
     } else {
         node->PortProcessIndex++;
@@ -344,7 +344,7 @@ void __stdcall USBHUB_ChangeNotifyComplete(URB *Urb, IUsbDevice *HubDevice)
             Urb->ControlTransfer.EndpointHandle = NULL;
             Urb->ControlTransfer.TransferBuffer = NULL;
             Urb->ControlTransfer.TransferBufferLength = 0;
-            Urb->ControlTransfer.TransferDirection = 0;
+            Urb->ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
             Urb->ControlTransfer.ShortTransferOK = 0;
             Urb->ControlTransfer.InterruptDelay = 0;
             Urb->ControlTransfer.SetupPacket.bmRequestType = 2;
@@ -382,7 +382,7 @@ void __stdcall USBHUB_ClearInterruptStallComplete(URB *Urb, IUsbDevice *HubDevic
         Urb->ControlTransfer.EndpointHandle = node->InterruptEndpointHandle;
         Urb->ControlTransfer.TransferBuffer = node->RequestBuffer;
         Urb->ControlTransfer.TransferBufferLength = node->InterruptEndpointMaxPacket;
-        Urb->ControlTransfer.TransferDirection = 2;
+        Urb->ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_IN;
         Urb->ControlTransfer.ShortTransferOK = 1;
         Urb->ControlTransfer.InterruptDelay = 0;
         HubDevice->SubmitRequest(Urb);
@@ -547,7 +547,7 @@ void __stdcall USBHUB_HubStatusChange(URB *Urb, IUsbDevice *HubDevice)
         node->Urb.ControlTransfer.EndpointHandle = NULL;
         node->Urb.ControlTransfer.TransferBuffer = NULL;
         node->Urb.ControlTransfer.TransferBufferLength = 0;
-        node->Urb.ControlTransfer.TransferDirection = 0;
+        node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
         node->Urb.ControlTransfer.ShortTransferOK = 0;
         node->Urb.ControlTransfer.InterruptDelay = 0;
         node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x20;
@@ -647,7 +647,7 @@ void __stdcall USBHUB_PortProcessChange(IUsbDevice *HubDevice)
     node->Urb.ControlTransfer.EndpointHandle = NULL;
     node->Urb.ControlTransfer.TransferBuffer = NULL;
     node->Urb.ControlTransfer.TransferBufferLength = 0;
-    node->Urb.ControlTransfer.TransferDirection = 0;
+    node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     node->Urb.ControlTransfer.ShortTransferOK = 0;
     node->Urb.ControlTransfer.InterruptDelay = 0;
     node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x23;
@@ -765,7 +765,7 @@ void __stdcall USBHUB_DisableResetPort(IUsbDevice *HubDevice, UCHAR PortNumber, 
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.EndpointHandle = NULL;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.TransferBuffer = NULL;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.TransferBufferLength = 0;
-    GLOBAL_HubEnum.ResetUrb.ControlTransfer.TransferDirection = 0;
+    GLOBAL_HubEnum.ResetUrb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.ShortTransferOK = 0;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.InterruptDelay = 0;
     GLOBAL_HubEnum.ResetUrb.ControlTransfer.SetupPacket.bmRequestType = 0x23;
@@ -809,7 +809,7 @@ void __stdcall USBHUB_RelatchPortSpeed(IUsbDevice *HubDevice)
     node->Urb.ControlTransfer.EndpointHandle = NULL;
     node->Urb.ControlTransfer.TransferBuffer = NULL;
     node->Urb.ControlTransfer.TransferBufferLength = 0;
-    node->Urb.ControlTransfer.TransferDirection = 0;
+    node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     node->Urb.ControlTransfer.ShortTransferOK = 0;
     node->Urb.ControlTransfer.InterruptDelay = 0;
     node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x23;
@@ -844,7 +844,7 @@ void __stdcall USBHUB_RelatchPortSpeedComplete(URB *Urb, IUsbDevice *HubDevice)
     node->Urb.ControlTransfer.EndpointHandle = NULL;
     node->Urb.ControlTransfer.TransferBuffer = NULL;
     node->Urb.ControlTransfer.TransferBufferLength = 0;
-    node->Urb.ControlTransfer.TransferDirection = 0;
+    node->Urb.ControlTransfer.TransferDirection = USB_TRANSFER_DIRECTION_SETUP;
     node->Urb.ControlTransfer.ShortTransferOK = 0;
     node->Urb.ControlTransfer.InterruptDelay = 0;
     node->Urb.ControlTransfer.SetupPacket.bmRequestType = 0x23;
