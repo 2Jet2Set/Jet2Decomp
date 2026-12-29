@@ -91,14 +91,12 @@ have a plain form that matches but takes the helper's copy out of the object, so
 - a macro: `SetDeletePart` and `DeletePart` (CMissionWindow, MissionWindowParts), `ResolveCmdArgs`, `ResolveCmdList`,
   `ResolvePathSegment` and the two `EditKeyNumber` (CMission);
 - a `while (TRUE)` whose last arm is the body: `blendPoses` (KeyframeAnimation);
-- the body written out: `copyTagStepSize` and `copyTagStepGang` (FileManager), `stepEnd7F` (CEventPlayer),
+- the body written out: `PosePreviewCamera` (CMission), in the block of the caller's test of the character;
+  `copyTagStepSize` and `copyTagStepGang` (FileManager), `stepEnd7F` (CEventPlayer),
   `stagePieceHit` and `objectPieceHit` (CSysColiManager).
 
 The save menu's `anyPressed` and `anyHeld` are forced too: with plain `inline` CSaveMenu::InputLoad (0x689A0) doesn't
 match.
-
-PosePreviewCamera (0x504E0) has none: its stores are scheduled past the loads from the player, which only an inline's
-parameter allows. With the body in the caller, 950 ways to write the copies leave three stores too early.
 
 ### Flags of one unit
 

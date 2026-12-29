@@ -6758,18 +6758,11 @@ void CharPreviewView::Exec0Default() {
 	}
 }
 
-// The camera of the character preview, posed by the object's pose: the target
-// is 14.0 above the object, the position its pose plus an offset (kind 2), its
-// offset (0) or the foot of the target on a plane (1). Original defect: the
-// position is left uninitialized when the kind is none of 0, 1 or 2, and is then
-// copied out.
-// An inline helper in the original: the object reaches it as a parameter, and
-// VC7 knows that a parameter cannot point to the helper's own locals, so the
-// copies into them are scheduled past the loads from the object (the target's
-// y is stored after the kind is read); written in the caller (a pointer from
-// GetAction, the locals passed to the plane and vAdd calls) every copy is
-// serialized. Out pointers to the caller's locals do not do it either.
-// Quality: stand-in (forced inline; plain inline does not give the bytes)
+// The camera of the character preview: the target is 14.0 above the character, the position the region's (0), the foot
+// of the target on the region's plane (1) or the character's position plus the region's (2). For any other mode the
+// position is not set.
+// Quality: stand-in (forced inline; the body written in the caller, in the block of an `if` that tests the character,
+// gives the bytes and takes the helper's copy out of the fold)
 __forceinline void PosePreviewCamera(CPlayer * subject, float * eyeOut, float * targetOut) {
 	D3DVECTOR * subjectPos = &subject->position;
 	D3DVECTOR target = *subjectPos;

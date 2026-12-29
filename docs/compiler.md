@@ -1289,7 +1289,9 @@ pushes, an early `lea`, or two neighbours swapped far down a run of straight cod
 - In 0x6DBE0, a struct local passed by address and declared in a loop body has a copy's loads scheduled three ahead of
   the stores; declared for the whole function, each store precedes the next load. `int bucket = best & 0xFF;` as a
   local is made behind the table base's load, and written in the subscript it is made ahead of it. A struct local at the
-  top of a loop body changes the order of copies (0x22AF0).
+  top of a loop body changes the order of copies (0x22AF0). 0x504E0 matches with its two vectors declared in the
+  block of the `if` that tests the player, whose pointer is read ahead of it. With `continue` in its place they belong
+  to the loop's body, which the pointer is read in, and three stores stay ahead of the loads from the player.
 - Floats copied as words (`vCopy`, docs/smilebit.md) aren't float uses, and their stores mix with the x87 code behind
   them (0x15520): the copy isn't carried into the arithmetic after it, which reads the destination from memory.
   `volatile` stores keep source order and prevent `rep stosd`, and a plain store may move ahead of them. The XDK's push

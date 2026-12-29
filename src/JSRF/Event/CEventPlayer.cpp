@@ -455,17 +455,12 @@ void CEventPlayer::SampleScene(int entity, int index, int frame, D3DVECTOR * out
 
 // Address: 0x0001EFC0
 // Status: matching
-// Quality: stand-in (the weights of the direction read through a volatile cast: the original loads them ahead of the local
-// vectors)
-// Weights written out as `(second - position_)` and `(position_ - first)` load first without the cast, but then the
-// position takes its first two sums in another order. The parentheses in the sums give the original term order.
-// Written out `/ (second - first)` keeps the six divisions (a span local becomes one reciprocal); the step pair is one
-// array (original slots); the count - 2 case computes its difference directly (the original keeps the x difference on the
-// FPU for both paths).
-// Samples a path segment of an actor at a frame: the position between the
-// two points around it (the curve of the path may bend the parameter), the
-// direction it moves in (blended between the directions at the two points)
-// and the value of the point before it.
+// Quality: stand-in (the weights of the direction read through a volatile cast: the original loads them ahead of the
+// local vectors). Written out as differences they load first too, but the position's x and y then add up in the other
+// order. A local for `second - first` would make one division of the six.
+// Where an actor is on a segment of its path at a frame: the position between the two points around it (the path's
+// curve may bend the time), the direction, blended from the steps into and out of the next point, and the value of the
+// point before.
 void CEventPlayer::SamplePath(int entity, int segment, int frame, D3DVECTOR * position, D3DVECTOR * direction, DWORD * value) {
 	EventEntityRecord * record = this->entities[entity]->record;
 

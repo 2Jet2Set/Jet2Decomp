@@ -520,17 +520,10 @@ void * FileManager::getSprNorm(UINT id, UINT y, UINT z) {
 // Quality: stand-in (a dead test of the state with a goto into its block)
 // The original sets the zero that state 0x14 stores in that state; without the dead test it is set at the head of the
 // switch, for all states.
-// Reader of the SprNorm files (D:\Media\Disp\SprNorm<language>.bin and .dat, or the plain
-// SprNorm.bin and .dat for the other languages): the .bin holds the part textures, one entry
-// per sprite, and the motions; the .dat the textures and the models. A tree of
-// sections, read in steps like the character icons (the states 4 and 5, 7 and 8, 0xD and
-// 0xE, 0x10 and 0x11 fall through: the section of the pair is set in the first one).
-// The models of the second section of the .dat take the part textures of the .bin, with
-// their flags, a texture and the draw mode by the index of the model, which is the sprite
-// number of the game.
-// The section/entry assignments of the states 5, 8 and 0xE are written entry first (the
-// order decides which register each reload of the uninitialized pair takes in the next
-// state), and the model section of state 0x12 goes through a one-use local.
+// Reads the SprNorm files, those of the language or the plain ones, in steps like the character icons. The .bin has the
+// part textures, one entry per sprite, and the motions; the .dat the textures and the models. The models of the .dat's
+// second section take their part textures from the .bin, and flags, a texture and the draw mode by their index, which is
+// the game's sprite number. States 5, 8 and 0xE set the entry ahead of the section, which the original's registers show.
 BOOL FileManager::readSprNorm() {
 	char binPath[256];
 	char datPath[256];
