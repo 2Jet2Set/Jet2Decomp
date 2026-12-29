@@ -1,16 +1,15 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/CInputDevice.cpp
 CInputDevice (CInputDevice.hpp), 0x00161C60-0x00163B8F.
 */
 
+#include "stdafx.h"
 #include "fold_CInputDevice.h"
 #include "DirectInputWrapper.hpp"
 #include "InputDeviceClasses.hpp"
 #include "CDeviceObject.hpp"
 
 #pragma intrinsic(_InterlockedDecrement, _InterlockedIncrement)
-
-// SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd)
-static inline bool SameIID(const IID * a, const IID * b);
 
 // Address: 0x00163240
 // Status: matching
@@ -30,14 +29,14 @@ CInputDevice::~CInputDevice() {
 
 // Address: 0x00162A20
 // Status: matching
-HRESULT __stdcall CInputDevice::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CInputDevice::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IInputDevice)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IInputDevice)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -225,7 +224,7 @@ HRESULT __stdcall CInputDevice::GetGranularity(DWORD * out) {
 
 // Address: 0x00161FF0
 // Status: matching
-HRESULT __stdcall CInputDevice::CreateDeviceEffect(const GUID * rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
+HRESULT __stdcall CInputDevice::CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
 	if (this->native != NULL) {
 		return this->native->CreateEffect(rguid, effect, out, outer);
 	}
@@ -281,7 +280,7 @@ HRESULT __stdcall CInputDevice::CreateRampForce(DWORD duration, DWORD directionX
 			effect.lpEnvelope = NULL;
 			effect.cbTypeSpecificParams = sizeof ramp;
 			effect.lpvTypeSpecificParams = &ramp;
-			return this->CreateDeviceEffect(&GUID_RampForce, &effect, out, NULL);
+			return this->CreateDeviceEffect(GUID_RampForce, &effect, out, NULL);
 		}
 		return E_INVALIDARG;
 	}
@@ -311,7 +310,7 @@ HRESULT __stdcall CInputDevice::CreateConstantForce(DWORD duration, DWORD direct
 			effect.lpEnvelope = NULL;
 			effect.cbTypeSpecificParams = sizeof magnitude;
 			effect.lpvTypeSpecificParams = &magnitude;
-			return this->CreateDeviceEffect(&GUID_ConstantForce, &effect, out, NULL);
+			return this->CreateDeviceEffect(GUID_ConstantForce, &effect, out, NULL);
 		}
 		return E_INVALIDARG;
 	}
@@ -341,7 +340,7 @@ HRESULT __stdcall CInputDevice::CreateSpringEffect(DWORD duration, DWORD axisOff
 			effect.lpEnvelope = NULL;
 			effect.cbTypeSpecificParams = sizeof condition;
 			effect.lpvTypeSpecificParams = &condition;
-			return this->CreateDeviceEffect(&GUID_Spring, &effect, out, NULL);
+			return this->CreateDeviceEffect(GUID_Spring, &effect, out, NULL);
 		}
 		return E_INVALIDARG;
 	}
@@ -351,7 +350,7 @@ HRESULT __stdcall CInputDevice::CreateSpringEffect(DWORD duration, DWORD axisOff
 // Address: 0x001622A0
 // Status: matching
 // Creates a periodic effect (DIPERIODIC) of the given type with a duration and a direction.
-HRESULT __stdcall CInputDevice::CreatePeriodicEffect(const GUID * guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
+HRESULT __stdcall CInputDevice::CreatePeriodicEffect(REFGUID guid, DWORD duration, DWORD angle, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
 	if (this->native != NULL) {
 		if (out != NULL) {
 			DWORD axes[2] = { DIJOFS_X, DIJOFS_Y };
@@ -388,13 +387,13 @@ HRESULT __stdcall CInputDevice::CreateSawtoothEffect(DWORD duration, DWORD direc
 	} else {
 		guid = GUID_SawtoothUp;
 	}
-	return CreatePeriodicEffect(&guid, duration, direction, magnitude, offset, 0, period, out);
+	return CreatePeriodicEffect(guid, duration, direction, magnitude, offset, 0, period, out);
 }
 
 // Address: 0x00162420
 // Status: matching
 HRESULT __stdcall CInputDevice::CreateTriangleEffect(DWORD duration, DWORD direction, DWORD magnitude, DWORD offset, DWORD phase, DWORD period, IDirectInputEffect * * out) {
-	return CreatePeriodicEffect(&GUID_Triangle, duration, direction, magnitude, offset, phase, period, out);
+	return CreatePeriodicEffect(GUID_Triangle, duration, direction, magnitude, offset, phase, period, out);
 }
 
 // Address: 0x00162460
@@ -441,7 +440,7 @@ HRESULT __stdcall CInputDevice::ApplyCooperativeLevel(DWORD hwnd, DWORD flags) {
 // Status: matching
 // Sets a property; when the device refuses, it is unacquired, the property set again and the
 // device acquired.
-HRESULT __stdcall CInputDevice::WriteProperty(const GUID * rguidProp, const DIPROPHEADER * header) {
+HRESULT __stdcall CInputDevice::WriteProperty(REFGUID rguidProp, const DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->native != NULL) {
 		hr = this->native->SetProperty(rguidProp, header);
@@ -458,7 +457,7 @@ HRESULT __stdcall CInputDevice::WriteProperty(const GUID * rguidProp, const DIPR
 
 // Address: 0x00162580
 // Status: matching
-HRESULT __stdcall CInputDevice::ReadProperty(const GUID * rguidProp, DIPROPHEADER * header) {
+HRESULT __stdcall CInputDevice::ReadProperty(REFGUID rguidProp, DIPROPHEADER * header) {
 	if (this->native != NULL) {
 		return this->native->GetProperty(rguidProp, header);
 	}
@@ -1078,12 +1077,6 @@ HRESULT __stdcall CInputDevice::AddObject(CDeviceObject * object) {
   return E_INVALIDARG;
  }
  return CO_E_NOTINITIALIZED;
-}
-
-// Defined behind its first user: QueryInterface waits a pass for it and comes out behind the vector's size(), as
-// in the image (Controller the same).
-static inline bool SameIID(const IID * a, const IID * b) {
-	return a == b ? true : !memcmp(a, b, sizeof(IID));
 }
 
 extern DWORD g_mouseAxisOffsets[3];

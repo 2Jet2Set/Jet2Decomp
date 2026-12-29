@@ -19,15 +19,13 @@ extern LONG g_streamLockCount;          // the number of locks of the class fact
 // (LoopingStream.hpp) and the fourth class (vtable 0x001E4020, FileStream.hpp).
 #include "FileStream.hpp"
 
-bool __cdecl IsSameIID(const IID * a, const IID * b);     // 0x0015FA30, compares two interface ids
-
 // The factory (vtable 0x001E3F1C: QueryInterface 0x00179350, AddRef 0x00177FE0, Release
 // 0x001664D0, CreateInstance 0x00176170, LockServer 0x00176500, scalar deleting destructor
 // 0x00176150). Virtual functions in slot order, so the compiler emits the vtable as data with
 // its relocations; the shared bodies are the same as in the other factories (see
 // CDirectInput8Factory.hpp), the destructor has nothing to do.
 struct CMFile2Factory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -36,7 +34,7 @@ struct CMFile2Factory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
 	virtual ~CMFile2Factory();                                                    // 0x00176150 scalar deleting destructor
 
@@ -52,7 +50,7 @@ HRESULT __stdcall CreateWindowedStream(IUnknown * outer, IUnknown * * out);     
 HRESULT __stdcall CreateLoopingStream(IUnknown * outer, IUnknown * * out);     // CLoopingStream
 HRESULT __stdcall CreateFileStream(IUnknown * outer, IUnknown * * out);       // CFileStream
 
-HRESULT __stdcall GetStreamClassObject(const IID * clsid, const IID * riid, void * * out);
-HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
+HRESULT __stdcall GetStreamClassObject(REFCLSID clsid, REFIID riid, void * * out);
+HRESULT __stdcall CreateStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 
 #endif

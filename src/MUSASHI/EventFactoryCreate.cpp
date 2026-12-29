@@ -15,11 +15,11 @@ CMEventFactory::~CMEventFactory() {
 // Address: 0x00179400
 // Status: matching
 // CreateInstance: IUnknown and the interface 0x001E40EC give the first class, 0x001E40DC the second.
-HRESULT __stdcall CMEventFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMEvent)) {
+HRESULT __stdcall CMEventFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMEvent)) {
 		return CreateEventObject(outer, (IUnknown * *)out);
 	}
-	if (SameIID(riid, &IID_CEventGroup)) {
+	if (IsSameIID(riid, IID_CEventGroup)) {
 		return CreateEventGroup(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

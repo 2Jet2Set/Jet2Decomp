@@ -28,6 +28,7 @@ template<class T> inline void __cdecl operator delete(void *, T *) {}
 void __cdecl operator delete(void *) throw();
 
 #include "dinput.h"
+#include "SameIID.h"
 
 struct CMGameInput8;
 struct CInputDevice;
@@ -84,7 +85,7 @@ DWORD * __cdecl _Uninit_copy(PtrIt<DWORD> from, PtrIt<DWORD> to, DWORD * dest, v
 IUnknown ** __cdecl _Uninit_copy(PtrIt<IUnknown *> from, PtrIt<IUnknown *> to, IUnknown ** dest, void * alloc, PtrCategory category);
 
 // Functions of the previous object
-HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, const IID * instance, CInputDevice * * device, IUnknown * outer);
+HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, REFGUID instance, CInputDevice * * device, IUnknown * outer);
 HRESULT __stdcall ReadDevices(CMGameInput8 * con, UINT * count);
 HRESULT __stdcall UpdateControllers(CMGameInput8 * con, UINT * count);
 

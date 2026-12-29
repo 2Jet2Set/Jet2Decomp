@@ -20,7 +20,7 @@ struct CBufferEntryList;
 extern const IID IID_CDrawFactory;     // 0x001E1758
 
 struct CDrawFactory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00156D60
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00156D60
 	virtual ULONG __stdcall AddRef() { return ++refCnt; }                            // 0x001532F0 (shared body)
 	virtual ULONG __stdcall Release();                                               // 0x00156DC0
 	virtual HRESULT __stdcall Setup(CMGameGL * graphics);                     // 0x0015A020

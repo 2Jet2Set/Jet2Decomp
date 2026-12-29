@@ -90,9 +90,9 @@ HRESULT __stdcall CAlertableThread::SetEventState(DWORD index, BOOL set, DWORD a
 // Address: 0x0017B7D0
 // Status: matching
 // QueryInterface: answers IUnknown and the interface of the thread object.
-HRESULT __stdcall CAlertableThread::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CAlertableThread::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CAlertableThread)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CAlertableThread)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;

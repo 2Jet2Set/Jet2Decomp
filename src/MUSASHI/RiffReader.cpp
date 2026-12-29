@@ -196,14 +196,14 @@ HRESULT __stdcall CMRIFFFile::Seek(int offset, DWORD origin) {
 // Address: 0x00173370
 // Status: matching
 // Anything but IUnknown and the interfaces of the reader goes to the outer object.
-inline HRESULT __stdcall CMRIFFFile::QueryInterface(const IID * riid, void * * ppvObject) {
+inline HRESULT __stdcall CMRIFFFile::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMRIFFFile) || SameIID(riid, &IID_IFileStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMRIFFFile) || IsSameIID(riid, IID_IFileStream)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -513,14 +513,14 @@ HRESULT __stdcall CWave::NotImplemented(DWORD a) {
 
 // Address: 0x00173A40
 // Status: matching
-inline HRESULT __stdcall CWave::QueryInterface(const IID * riid, void * * ppvObject) {
+inline HRESULT __stdcall CWave::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CWave) || SameIID(riid, &IID_CMRIFFFile) || SameIID(riid, &IID_IFileStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CWave) || IsSameIID(riid, IID_CMRIFFFile) || IsSameIID(riid, IID_IFileStream)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -837,14 +837,14 @@ HRESULT __stdcall CWave::SetRunning(DWORD start) {
 
 // Address: 0x00173F30
 // Status: matching
-HRESULT __stdcall CRiffChunk::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CRiffChunk::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CRiffChunk)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CRiffChunk)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

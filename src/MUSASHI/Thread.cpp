@@ -76,8 +76,8 @@ HRESULT __stdcall CMThread::Suspend() {
 // Address: 0x0017AAA0
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E41B8; nothing else.
-HRESULT __stdcall CMThread::QueryInterface(const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMThread)) {
+HRESULT __stdcall CMThread::QueryInterface(REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMThread)) {
 		*out = this;
 		this->AddRef();
 		return S_OK;

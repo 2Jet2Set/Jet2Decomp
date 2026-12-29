@@ -18,11 +18,11 @@ CMThreadFactory::~CMThreadFactory() {
 // Status: matching
 // IClassFactory::CreateInstance: the interface ids IUnknown and 0x001E41B8 give the first class,
 // 0x001E41A8 the second; nothing else.
-HRESULT __stdcall CMThreadFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMThread)) {
+HRESULT __stdcall CMThreadFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMThread)) {
 		return CreateThreadObject(outer, (IUnknown * *)out);
 	}
-	if (SameIID(riid, &IID_CAlertableThread)) {
+	if (IsSameIID(riid, IID_CAlertableThread)) {
 		return CreateAlertableThreadObject(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

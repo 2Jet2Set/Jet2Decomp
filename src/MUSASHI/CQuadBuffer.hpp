@@ -15,7 +15,7 @@ struct CVertexBuffer;
 // `count` quads (four vertices of 0x18 bytes) with a system memory copy of `memCount` blocks of
 // 0x60 bytes, read-only between updates. AddQuad-DrawQuads are in the next range.
 struct CQuadBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00159180
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00159180
 	virtual ULONG __stdcall AddRef();                                                 // 0x00159170
 	virtual ULONG __stdcall Release();                                                // 0x00159420
 	virtual void __stdcall BeginQuads();                                            // 0x00159080, starts appending (locks the vertices)

@@ -149,15 +149,10 @@ ULONG __stdcall CMGameGL::AddRef() {
 	return ++this->refCnt;
 }
 
-// 16-byte comparison of two interface ids (the compiler expands it to repe cmpsd)
-static inline BOOL SameIID(const IID * a, const IID * b) {
-	return memcmp(a, b, sizeof(IID)) == 0;
-}
-
 // Address: 0x0014CF20
 // Status: matching
-HRESULT __stdcall CMGameGL::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CMGameGL) || SameIID(riid, &IID_IUnknown)) {
+HRESULT __stdcall CMGameGL::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CMGameGL) || IsEqualIID(riid, IID_IUnknown)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -185,7 +180,7 @@ ULONG __stdcall CMGameGL::Release() {
 HRESULT __stdcall MGameGLCreate(CMGameGL * * out) {
 	CMGameGL * gameGL = new CMGameGL;
 	if (gameGL != 0) {
-		HRESULT res = gameGL->QueryInterface(&IID_CMGameGL, (void * *)out);
+		HRESULT res = gameGL->QueryInterface(IID_CMGameGL, (void * *)out);
 		if (res >= 0) {
 			return 0;
 		}
@@ -396,8 +391,8 @@ HRESULT __stdcall CMGameGL::setRenderTargetFromArray(int index) {
 
 // Address: 0x0014D410
 // Status: matching
-HRESULT __stdcall CVertexBuffer::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &IID_CVertexBuffer, sizeof(IID)) == 0) {
+HRESULT __stdcall CVertexBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CVertexBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -408,8 +403,8 @@ HRESULT __stdcall CVertexBuffer::QueryInterface(IID * riid, void * * ppvObject) 
 
 // Address: 0x0014D450
 // Status: matching
-HRESULT __stdcall CWrappedBuffer::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &IID_CWrappedBuffer, sizeof(IID)) == 0) {
+HRESULT __stdcall CWrappedBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CWrappedBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -421,7 +416,7 @@ HRESULT __stdcall CWrappedBuffer::QueryInterface(IID * riid, void * * ppvObject)
 // Address: 0x0014D490
 // Status: matching
 // Slot 0 of the base class: no interface.
-HRESULT __stdcall CBufferBase::QueryInterface(IID * riid, void * * ppvObject) {
+HRESULT __stdcall CBufferBase::QueryInterface(REFIID riid, void * * ppvObject) {
 	return 0x80004002;
 }
 
@@ -622,7 +617,7 @@ HRESULT __stdcall CMGameGL::CreateBuffers(DWORD format, UINT vertexCount, UINT i
 	CVertexBuffer * obj = new CVertexBuffer(this);
 	HRESULT hr;
 	if (obj != NULL) {
-		hr = obj->QueryInterface((IID *)&IID_CVertexBuffer, (void * *)&obj);
+		hr = obj->QueryInterface(IID_CVertexBuffer, (void * *)&obj);
 		if (hr >= 0) {
 			hr = obj->CreateBuffers(format, vertexCount, indexCount, flags);
 			if (hr >= 0) {
@@ -647,7 +642,7 @@ HRESULT __stdcall CMGameGL::WrapBuffers(WrapDescription * desc, CWrappedBuffer *
 	CWrappedBuffer * obj = new CWrappedBuffer(this);
 	HRESULT hr;
 	if (obj != NULL) {
-		hr = obj->QueryInterface((IID *)&IID_CWrappedBuffer, (void * *)&obj);
+		hr = obj->QueryInterface(IID_CWrappedBuffer, (void * *)&obj);
 		if (hr >= 0) {
 			hr = obj->WrapBuffers(desc);
 			if (hr >= 0) {
@@ -977,8 +972,8 @@ ULONG __stdcall CVertexShader::AddRef() {
 
 // Address: 0x0014E200
 // Status: matching
-HRESULT __stdcall CVertexShader::QueryInterface(const IID * iid, void * * out) {
-	if (memcmp(iid, &IID_CVertexShader, sizeof(IID)) == 0) {
+HRESULT __stdcall CVertexShader::QueryInterface(REFIID iid, void * * out) {
+	if (IsEqualIID(iid, IID_CVertexShader)) {
 		*out = this;
 		this->AddRef();
 		return 0;
@@ -1105,7 +1100,7 @@ HRESULT __stdcall CMGameGL::CreateVertexShader(DWORD declaration, DWORD * functi
 	CVertexShader * obj = new CVertexShader;
 	HRESULT hr;
 	if (obj != NULL) {
-		hr = obj->QueryInterface(&IID_CVertexShader, (void * *)&obj);
+		hr = obj->QueryInterface(IID_CVertexShader, (void * *)&obj);
 		if (hr >= 0) {
 			hr = obj->LoadShader(declaration, function, mode);
 			if (hr >= 0) {
@@ -3470,8 +3465,8 @@ void __cdecl CMGameGLFont::drawFormat(int x, int y, char * fmt, ...) {
 
 // Address: 0x00151AC0
 // Status: matching
-HRESULT __stdcall CMGameGLFont::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &IID_CMGameGLFont, sizeof(IID)) == 0) {
+HRESULT __stdcall CMGameGLFont::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CMGameGLFont)) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
@@ -3581,7 +3576,7 @@ HRESULT __stdcall CMGameGL::CreateFont(int index, char * fontPath, int mode, CMG
 	CMGameGLFont * font = new CMGameGLFont;
 	HRESULT hr;
 	if (font != 0) {
-		hr = font->QueryInterface((IID *)&IID_CMGameGLFont, (void * *)&font);
+		hr = font->QueryInterface(IID_CMGameGLFont, (void * *)&font);
 		if (hr >= 0) {
 			hr = font->Initialize(index, fontPath, mode);
 			if (hr >= 0) {
@@ -3601,8 +3596,8 @@ HRESULT __stdcall CMGameGL::CreateFont(int index, char * fontPath, int mode, CMG
 
 // Address: 0x00151D70
 // Status: matching
-HRESULT __stdcall CGammaRamp::QueryInterface(IID * riid, void * * ppvObject) {
-	if (memcmp(riid, &IID_CGammaRamp, sizeof(IID)) == 0) {
+HRESULT __stdcall CGammaRamp::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CGammaRamp)) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
@@ -3808,7 +3803,7 @@ HRESULT __stdcall CMGameGL::CreateGammaRamp(CGammaRamp * * out) {
 	if (g_savedGammaRamp != 0) {
 		CGammaRamp * child = new CGammaRamp;
 		if (child != 0) {
-			hr = child->QueryInterface((IID *)&IID_CGammaRamp, (void * *)&child);
+			hr = child->QueryInterface(IID_CGammaRamp, (void * *)&child);
 			if (hr >= 0) {
 				hr = child->ReadGammaRamps();
 				if (hr >= 0) {
@@ -3854,13 +3849,13 @@ inline CBackBuffer::~CBackBuffer() {}
 // the second success block is allocated like the first and VC7 cross-jumps the two (the
 // original lays the success block after the first comparison.
 // Answers the three interfaces of the surface object.
-HRESULT __stdcall CSurface::QueryInterface(IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CImageSurface)) {
+HRESULT __stdcall CSurface::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CImageSurface)) {
 		*ppvObject = this;
 		this->AddRef();
 		return 0;
 	} else {
-		BOOL other = SameIID(riid, &IID_CTextureSurface) || SameIID(riid, &IID_CBackBuffer);
+		BOOL other = IsEqualIID(riid, IID_CTextureSurface) || IsEqualIID(riid, IID_CBackBuffer);
 		if (other) {
 			*ppvObject = this;
 			this->AddRef();
@@ -4255,7 +4250,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	if (type == 1) {
 		CSurfaceBase * surface = new CImageSurface;
 		if (surface != NULL) {
-			hr = surface->QueryInterface((IID *)&IID_CImageSurface, (void * *)&surface);
+			hr = surface->QueryInterface(IID_CImageSurface, (void * *)&surface);
 			if (hr >= 0) {
 				hr = ((CImageSurface *)surface)->CreateImageSurface(width, height, format);
 				if (hr >= 0) {
@@ -4272,7 +4267,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	} else if (type == 2) {
 		CSurfaceBase * surface = new CTextureSurface;
 		if (surface != NULL) {
-			hr = surface->QueryInterface((IID *)&IID_CTextureSurface, (void * *)&surface);
+			hr = surface->QueryInterface(IID_CTextureSurface, (void * *)&surface);
 			if (hr >= 0) {
 				hr = ((CTextureSurface *)surface)->ViewTexture(format);
 				if (hr >= 0) {
@@ -4289,7 +4284,7 @@ HRESULT __stdcall CMGameGL::CreateSurface(UINT width, UINT height, DWORD format,
 	} else if (type == 3) {
 		CBackBuffer * back = new CBackBuffer;
 		if (back != NULL) {
-			hr = back->QueryInterface((IID *)&IID_CBackBuffer, (void * *)&back);
+			hr = back->QueryInterface(IID_CBackBuffer, (void * *)&back);
 			if (hr >= 0) {
 				hr = back->ViewBackBuffer();
 				if (hr >= 0) {

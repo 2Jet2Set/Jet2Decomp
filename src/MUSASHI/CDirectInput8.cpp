@@ -67,8 +67,8 @@ HRESULT __stdcall CDirectInput8::Initialize(DWORD instance, DWORD version) {
 // index minus one), with a reference. The third argument (the outer object of DirectInput's
 // CreateDevice) is not used; `ret 0x10` shows it. The port local is kept in a register across
 // the AddRef call as in the original.
-HRESULT __stdcall CDirectInput8::CreateDevice(const GUID * rguid, IDirectInputDevice8 * * out, IUnknown * outer) {
-	const GamepadId * id = (const GamepadId *)rguid;
+HRESULT __stdcall CDirectInput8::CreateDevice(REFGUID rguid, IDirectInputDevice8 * * out, IUnknown * outer) {
+	const GamepadId * id = (const GamepadId *)&rguid;
 	if (this->version != 0) {
 		if (out != NULL && id->manager == this && id->index != 0) {
 			UINT port = id->index - 1;
@@ -115,7 +115,7 @@ HRESULT __stdcall CDirectInput8::EnumDevices(DWORD type, LPDIENUMDEVICESCALLBACK
 						memset(&id, 0, sizeof(id));
 						id.manager = this;
 						id.index = (WORD)(port + 1);
-						hr = this->gamepads[port]->Initialize(this->instance, this->version, (const GUID *)&id);
+						hr = this->gamepads[port]->Initialize(this->instance, this->version, *(const GUID *)&id);
 						if (hr >= 0) {
 							hr = this->gamepads[port]->GetDeviceInfo(&instance);
 						}
@@ -177,15 +177,15 @@ CDirectInput8::~CDirectInput8() {
 // Status: matching
 // QueryInterface: IUnknown and the interface of the manager give the object itself; anything
 // else goes to the outer object. One result variable and a single return (docs/compiler.md,
-// SameIID).
-HRESULT __stdcall CDirectInput8::QueryInterface(const IID * riid, void * * out) {
+// IsSameIID).
+HRESULT __stdcall CDirectInput8::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IDirectInput8)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IDirectInput8)) {
 		*out = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, out);
+		hr = this->outer->QueryInterface(riid, out);
 	} else {
 		*out = NULL;
 		hr = E_NOINTERFACE;

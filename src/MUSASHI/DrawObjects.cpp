@@ -35,14 +35,10 @@ slot (RefillCopy needs two variables for the two VirtualProtect results).
 #include "fold_DrawObjects.h"
 #include "DrawObjects.hpp"
 
-static inline BOOL SameIID(const IID * a, const IID * b) {
-	return memcmp(a, b, sizeof(IID)) == 0;
-}
-
 // Address: 0x00156D60
 // Status: matching
-HRESULT __stdcall CDrawFactory::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CDrawFactory) || SameIID(riid, &IID_IUnknown)) {
+HRESULT __stdcall CDrawFactory::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CDrawFactory) || IsEqualIID(riid, IID_IUnknown)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -71,7 +67,7 @@ ULONG __stdcall CDrawFactory::Release() {
 HRESULT __stdcall CreateDrawFactory(CMGameGL * graphics, CDrawFactory * * out) {
 	CDrawFactory * com = new CDrawFactory;
 	if (com != NULL) {
-		HRESULT res = com->QueryInterface(&IID_CDrawFactory, (void * *)out);
+		HRESULT res = com->QueryInterface(IID_CDrawFactory, (void * *)out);
 		if (res >= 0) {
 			res = com->Setup(graphics);
 			if (res >= 0) {
@@ -380,7 +376,7 @@ ULONG __stdcall CTextQuad::AddRef() {
 HRESULT __stdcall CDrawFactory::CreateTextQuad(int textureIndex, UINT size, DWORD unused, CTextQuad * * out) {
 	CTextQuad * quad = new CTextQuad;
 	if (quad != NULL) {
-		HRESULT res = quad->QueryInterface(&IID_CTextQuad, (void * *)&quad);
+		HRESULT res = quad->QueryInterface(IID_CTextQuad, (void * *)&quad);
 		if (res >= 0) {
 			res = InitTextQuad(quad, textureIndex, size, unused);
 			if (res >= 0) {
@@ -398,8 +394,8 @@ HRESULT __stdcall CDrawFactory::CreateTextQuad(int textureIndex, UINT size, DWOR
 
 // Address: 0x001577C0
 // Status: matching
-HRESULT __stdcall CTextQuad::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CTextQuad)) {
+HRESULT __stdcall CTextQuad::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CTextQuad)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -601,7 +597,7 @@ ULONG __stdcall CQuadBatch::AddRef() {
 HRESULT __stdcall CDrawFactory::CreateQuadBatch(UINT quads, UINT unused, CQuadBatch * * out) {
 	CQuadBatch * child = new CQuadBatch;
 	if (child != NULL) {
-		HRESULT res = child->QueryInterface(&IID_CQuadBatch, (void * *)&child);
+		HRESULT res = child->QueryInterface(IID_CQuadBatch, (void * *)&child);
 		if (res >= 0) {
 			res = child->Init(quads, unused);
 			if (res >= 0) {
@@ -619,8 +615,8 @@ HRESULT __stdcall CDrawFactory::CreateQuadBatch(UINT quads, UINT unused, CQuadBa
 
 // Address: 0x00157D70
 // Status: matching
-HRESULT __stdcall CQuadBatch::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CQuadBatch)) {
+HRESULT __stdcall CQuadBatch::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CQuadBatch)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -644,8 +640,8 @@ ULONG __stdcall CQuadBatch::Release() {
 
 // Address: 0x00157DE0
 // Status: matching
-HRESULT __stdcall CShadowList::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CShadowList)) {
+HRESULT __stdcall CShadowList::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CShadowList)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -725,7 +721,7 @@ static UINT FindAdjacentTriangle(const EdgeTriangle * triangles, UINT count, WOR
 
 // Address: 0x00157F00
 // Status: matching
-HRESULT __stdcall CShadowVolumeList::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CShadowVolumeList::QueryInterface(REFIID riid, void * * ppvObject) {
 	return 0x8000FFFF;
 }
 
@@ -968,7 +964,7 @@ HRESULT __stdcall CDrawFactory::CreateShadowVolumeList(UINT count, UINT type, CS
 	if (type == 0) {
 		CShadowList * list = new CShadowList;
 		if (list != NULL) {
-			HRESULT res = list->QueryInterface(&IID_CShadowList, (void * *)&list);
+			HRESULT res = list->QueryInterface(IID_CShadowList, (void * *)&list);
 			if (res >= 0) {
 				res = list->AllocEntries(count, 0);
 				if (res >= 0) {
@@ -985,7 +981,7 @@ HRESULT __stdcall CDrawFactory::CreateShadowVolumeList(UINT count, UINT type, CS
 	} else if (type == 1) {
 		CShaderShadowList * list = new CShaderShadowList;
 		if (list != NULL) {
-			HRESULT res = list->QueryInterface(&IID_CShaderShadowList, (void * *)&list);
+			HRESULT res = list->QueryInterface(IID_CShaderShadowList, (void * *)&list);
 			if (res >= 0) {
 				res = AllocateEntries(list, count, 1);
 				if (res >= 0) {
@@ -1220,7 +1216,7 @@ HRESULT __stdcall CDrawFactory::CreateLineBuffer(UINT count, DWORD flags, CLineB
 	case 2: {
 		CWideSegmentBuffer * buffer = new CWideSegmentBuffer;
 		if (buffer != NULL) {
-			HRESULT res = buffer->QueryInterface(&IID_CWideSegmentBuffer, (void * *)&buffer);
+			HRESULT res = buffer->QueryInterface(IID_CWideSegmentBuffer, (void * *)&buffer);
 			if (res >= 0) {
 				res = InitLineBuffer(buffer, count, flags);
 				if (res >= 0) {
@@ -1238,7 +1234,7 @@ HRESULT __stdcall CDrawFactory::CreateLineBuffer(UINT count, DWORD flags, CLineB
 	case 1: {
 		CWideLineBuffer * buffer = new CWideLineBuffer;
 		if (buffer != NULL) {
-			HRESULT res = buffer->QueryInterface(&IID_CWideLineBuffer, (void * *)&buffer);
+			HRESULT res = buffer->QueryInterface(IID_CWideLineBuffer, (void * *)&buffer);
 			if (res >= 0) {
 				res = InitLineBuffer(buffer, count, flags);
 				if (res >= 0) {
@@ -1256,7 +1252,7 @@ HRESULT __stdcall CDrawFactory::CreateLineBuffer(UINT count, DWORD flags, CLineB
 	case 0: {
 		CThinLineBuffer * buffer = new CThinLineBuffer;
 		if (buffer != NULL) {
-			HRESULT res = buffer->QueryInterface(&IID_CThinLineBuffer, (void * *)&buffer);
+			HRESULT res = buffer->QueryInterface(IID_CThinLineBuffer, (void * *)&buffer);
 			if (res >= 0) {
 				res = InitLineBuffer(buffer, count, flags);
 				if (res >= 0) {
@@ -1452,7 +1448,7 @@ inline CPointBuffer::~CPointBuffer() {
 inline CPlainPointBuffer::CPlainPointBuffer() {}
 
 // CPointBuffer's QueryInterface refuses: folded into the shared body 0x00157F00.
-HRESULT __stdcall CPointBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CPointBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
 	return 0x8000FFFF;
 }
 
@@ -1474,7 +1470,7 @@ HRESULT __stdcall CDrawFactory::CreatePointBuffer(UINT count, DWORD flags, CPoin
 	case 1: {
 		CPointSpriteBuffer * buffer = new CPointSpriteBuffer;
 		if (buffer != NULL) {
-			HRESULT res = buffer->QueryInterface(&IID_CPointSpriteBuffer, (void * *)&buffer);
+			HRESULT res = buffer->QueryInterface(IID_CPointSpriteBuffer, (void * *)&buffer);
 			if (res >= 0) {
 				res = InitPointBuffer(buffer, count, flags);
 				if (res >= 0) {
@@ -1492,7 +1488,7 @@ HRESULT __stdcall CDrawFactory::CreatePointBuffer(UINT count, DWORD flags, CPoin
 	case 0: {
 		CPlainPointBuffer * buffer = new CPlainPointBuffer;
 		if (buffer != NULL) {
-			HRESULT res = buffer->QueryInterface(&IID_CPlainPointBuffer, (void * *)&buffer);
+			HRESULT res = buffer->QueryInterface(IID_CPlainPointBuffer, (void * *)&buffer);
 			if (res >= 0) {
 				res = InitPointBuffer(buffer, count, flags);
 				if (res >= 0) {
@@ -1585,8 +1581,8 @@ ULONG __stdcall CShadowVolumeList::Release() {
 
 // Address: 0x00159180
 // Status: matching
-HRESULT __stdcall CQuadBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CQuadBuffer)) {
+HRESULT __stdcall CQuadBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CQuadBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1648,7 +1644,7 @@ void __stdcall FreeBuffers(CQuadBuffer * self) {
 }
 
 // CLineBuffer's QueryInterface refuses: folded into the shared body 0x00157F00.
-HRESULT __stdcall CLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CLineBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
 	return 0x8000FFFF;
 }
 
@@ -1745,7 +1741,7 @@ ULONG __stdcall CLineBuffer::Release() {
 HRESULT __stdcall CDrawFactory::CreateQuadBuffer(UINT count, UINT blocks, DWORD flags, CQuadBuffer * * out) {
 	CQuadBuffer * obj = new CQuadBuffer;
 	if (obj != NULL) {
-		HRESULT res = obj->QueryInterface(&IID_CQuadBuffer, (void * *)&obj);
+		HRESULT res = obj->QueryInterface(IID_CQuadBuffer, (void * *)&obj);
 		if (res >= 0) {
 			res = CreateBuffers(obj, count, blocks, flags);
 			if (res >= 0) {
@@ -2009,8 +2005,8 @@ void __stdcall CBufferEntryList::SetTextureTransform(UINT stage, const float * m
 
 // Address: 0x00159B70
 // Status: matching
-HRESULT __stdcall CBufferEntryList::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CBufferEntryList)) {
+HRESULT __stdcall CBufferEntryList::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CBufferEntryList)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -2124,7 +2120,7 @@ ULONG __stdcall CBufferEntryList::Release() {
 HRESULT __stdcall CDrawFactory::CreateEntryList(UINT count, DWORD unused, CBufferEntryList * * out) {
 	CBufferEntryList * obj = new CBufferEntryList;
 	if (obj != NULL) {
-		HRESULT res = obj->QueryInterface(&IID_CBufferEntryList, (void * *)&obj);
+		HRESULT res = obj->QueryInterface(IID_CBufferEntryList, (void * *)&obj);
 		if (res >= 0) {
 			res = AllocEntries(obj, count, unused);
 			if (res >= 0) {

@@ -68,8 +68,8 @@ HRESULT __stdcall CMGameSound8Factory::LockServer(BOOL lock) {
 // Address: 0x00167FD0
 // Status: matching
 // Hands out the class factory of the sound system for its class id (DllGetClassObject).
-HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_MGameSound8)) {
+HRESULT __stdcall GetSoundClassObject(REFCLSID clsid, REFIID riid, void * * out) {
+	if (IsSameIID(clsid, CLSID_MGameSound8)) {
 		CMGameSound8Factory * factory = new CMGameSound8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
@@ -85,14 +85,14 @@ HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void 
 // Status: matching
 // CoCreateInstance for the sound system: gets the factory, creates the object (its reference
 // lives in the dead stack slot of the class id argument) and asks it for the interface.
-HRESULT __stdcall CreateSoundInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetSoundClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetSoundClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, out);
+			hr = object->QueryInterface(riid, out);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;

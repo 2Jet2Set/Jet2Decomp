@@ -19,7 +19,7 @@ EXTERNDEF ?setColour@CLightingAction@@QAEXK@Z:NEAR
 EXTERNDEF ?IsActive@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetState@CCarriedBall@@QAEKXZ:NEAR
 EXTERNDEF ?GetSpawnPosIndex@CSaveData@@QAEKXZ:NEAR
-EXTERNDEF ?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z:NEAR
+EXTERNDEF ?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z:NEAR
 EXTERNDEF ?_CallMemberFunction0@@YGXPAX0@Z:NEAR
 EXTERNDEF ?methodReturn0@CPlayer@@QAEHXZ:NEAR
 EXTERNDEF ?initEmptyFile@FileManager@@QAEHI@Z:NEAR
@@ -74,13 +74,13 @@ ALIAS <?ReleaseDrawPart6@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@
 ALIAS <?ReleaseDrawPart7@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?ReleaseDrawPart8@@YGXPAUCDrawFactory@@@Z> = <?DrawListDefault@CActBase@@UAEXI@Z>
 ALIAS <?Nop3Arg@CXboxSaveManager@@QAEXHHPAD@Z> = <?DrawShadowVolume@CShadowVolumeList@@UAGXPAUMeshEntry@@M@Z>
-ALIAS <?QueryInterface@CDirectInput8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMGameSound8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMRIFFFileFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMemStreamFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMFile2Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMThreadFactory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
-ALIAS <?QueryInterface@CMGameInput8Factory@@UAGJPBU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJPBU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CDirectInput8Factory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMGameSound8Factory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMRIFFFileFactory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMemStreamFactory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMFile2Factory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMThreadFactory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
+ALIAS <?QueryInterface@CMGameInput8Factory@@UAGJABU_GUID@@PAPAX@Z> = <?QueryInterface@CMEventFactory@@UAGJABU_GUID@@PAPAX@Z>
 ALIAS <?IsSphereInView@CMissionGeometry@@QAEHPAUD3DVECTOR4@@M@Z> = <?MakeEntry@CShadowVolumeList@@UAGPAUMeshEntry@@PBUMeshDescription@@@Z>
 ; Layout: stand-in (stdcall names of three and four arguments on the body of two; one body cannot return for all three)
 ALIAS <?_CallMemberFunction0@@YGXPAX00@Z> = <?_CallMemberFunction0@@YGXPAX0@Z>

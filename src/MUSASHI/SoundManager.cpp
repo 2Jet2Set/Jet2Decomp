@@ -411,14 +411,14 @@ HRESULT __stdcall CSoundManager::GetLength(DWORD index, LONGLONG * length, DWORD
 // One result variable with a single return gives the original's register assignment (riid in
 // eax); the early returns put it in edx.
 // Anything else than IUnknown and the manager's own interface is forwarded to the outer object.
-HRESULT __stdcall CSoundManager::QueryInterface(const IID * riid, void * * out) {
+HRESULT __stdcall CSoundManager::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &g_soundManagerIid)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, g_soundManagerIid)) {
 		*out = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, out);
+		hr = this->outer->QueryInterface(riid, out);
 	} else {
 		*out = NULL;
 		hr = E_NOINTERFACE;

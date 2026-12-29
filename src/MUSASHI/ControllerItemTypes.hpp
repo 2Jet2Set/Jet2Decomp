@@ -45,7 +45,7 @@ struct ControllerItemState {
 
 // The interface of CControllerItem: its virtual members without the destructor.
 struct __declspec(novtable) IControllerItem {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
 	virtual HRESULT __stdcall SetDescription(const ControllerItemDescription * description) = 0;
@@ -64,7 +64,7 @@ struct CControllerItem : public IControllerItem {
 	CControllerItem(IUnknown * owner);                                                  // 0x00166330
 	virtual ~CControllerItem();                                                         // 0x001663A0 scalar deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x001662A0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x001662A0
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release();                                               // 0x00165E90
 	virtual HRESULT __stdcall SetDescription(const ControllerItemDescription * description);

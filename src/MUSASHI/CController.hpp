@@ -14,7 +14,7 @@ struct ControllerInit;
 
 struct CController {
 	// IUnknown (AddRef is the shared library body 0x00177FE0, defined here as the same code)
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);                      // 0x00163DB0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);                      // 0x00163DB0
 	virtual ULONG   __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG   __stdcall Release();                                                           // 0x00163B90
 	virtual HRESULT __stdcall Configure(IUnknown * source, ControllerInit * init);          // 0x00165130
@@ -46,7 +46,7 @@ struct CController {
 	CController(IUnknown * owner);                                                                // 0x00164FD0
 	~CController();                                                                               // 0x001649C0
 	HRESULT __stdcall FindDeviceByName(char * name, BYTE index, CInputDevice * * out);                  // 0x00163EB0
-	HRESULT __stdcall FindDeviceByProductId(IID * guid, BYTE index, CInputDevice * * out);                   // 0x00163F30
+	HRESULT __stdcall FindDeviceByProductId(REFGUID guid, BYTE index, CInputDevice * * out);                   // 0x00163F30
 	HRESULT __stdcall FindDeviceByType(UINT type, BYTE index, CInputDevice * * out);                    // 0x00163FD0
 	HRESULT __stdcall GetControllerState(int controller, ControllerRecord * out, int mode);                     // 0x00164350
 };

@@ -7,6 +7,7 @@ body 0x00176BB0, QueryInterface 0x00176C10, the constructor 0x00176CA0 and the s
 destructor 0x00176D10.
 */
 
+#include "fold_CMFile2.h"
 #include "CMFile2.hpp"
 
 // Address: 0x001766A0
@@ -224,14 +225,14 @@ CMFile2::~CMFile2() {
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E3F64 give the object; everything else goes
 // to the outer object.
-HRESULT __stdcall CMFile2::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CMFile2::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IBufferedFile)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IBufferedFile)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

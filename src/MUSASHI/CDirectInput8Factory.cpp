@@ -38,8 +38,8 @@ CDirectInput8Factory::~CDirectInput8Factory() {
 // Status: matching
 // IClassFactory::CreateInstance: the manager for its own interface ids (IUnknown and 0x001E2168),
 // nothing else.
-HRESULT __stdcall CDirectInput8Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IDirectInput8)) {
+HRESULT __stdcall CDirectInput8Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IDirectInput8)) {
 		return NewDirectInput8(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

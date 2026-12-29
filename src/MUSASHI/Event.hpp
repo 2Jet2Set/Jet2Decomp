@@ -20,7 +20,7 @@ extern const IID IID_CMEvent;    // the interface id of the event object
 extern LONG g_eventObjectCount;          // the number of event objects alive (this class and the one of CEventGroup)
 
 struct CMEvent {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179900
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179900
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // shared body 0x00165570
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

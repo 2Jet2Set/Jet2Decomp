@@ -79,10 +79,10 @@ struct DIEFFECT {
 struct DIEFFESCAPE;
 
 struct __declspec(novtable) IDirectInputEffect {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObj) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObj) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
-	virtual HRESULT __stdcall Initialize(HINSTANCE hinst, DWORD dwVersion, const GUID * rguid) = 0;
+	virtual HRESULT __stdcall Initialize(HINSTANCE hinst, DWORD dwVersion, REFGUID rguid) = 0;
 	virtual HRESULT __stdcall GetEffectGuid(GUID * pguid) = 0;
 	virtual HRESULT __stdcall GetParameters(DIEFFECT * peff, DWORD dwFlags) = 0;
 	virtual HRESULT __stdcall SetParameters(const DIEFFECT * peff, DWORD dwFlags) = 0;
@@ -168,7 +168,7 @@ struct DIDEVICEINSTANCE {
 };
 
 // The properties. An id below 0x10000 is a number, not a pointer.
-#define MAKEDIPROP(prop)     ((const GUID *)(prop))
+#define MAKEDIPROP(prop)     (*(const GUID *)(prop))
 #define DIPROP_GRANULARITY   MAKEDIPROP(3)
 #define DIPROP_RANGE         MAKEDIPROP(4)
 #define DIPROP_DEADZONE      MAKEDIPROP(5)
@@ -223,13 +223,13 @@ struct DIJOYSTATE {
 #define DIJOFS_BUTTON(n)  (FIELD_OFFSET(DIJOYSTATE, rgbButtons) + (n))
 
 struct __declspec(novtable) IDirectInputDevice8 {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObj) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObj) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall GetCapabilities(DIDEVCAPS * lpDIDevCaps) = 0;
 	virtual HRESULT __stdcall EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK lpCallback, void * pvRef, DWORD dwFlags) = 0;
-	virtual HRESULT __stdcall GetProperty(const GUID * rguidProp, DIPROPHEADER * pdiph) = 0;
-	virtual HRESULT __stdcall SetProperty(const GUID * rguidProp, const DIPROPHEADER * pdiph) = 0;
+	virtual HRESULT __stdcall GetProperty(REFGUID rguidProp, DIPROPHEADER * pdiph) = 0;
+	virtual HRESULT __stdcall SetProperty(REFGUID rguidProp, const DIPROPHEADER * pdiph) = 0;
 	virtual HRESULT __stdcall Acquire() = 0;
 	virtual HRESULT __stdcall Unacquire() = 0;
 	virtual HRESULT __stdcall GetDeviceState(DWORD cbData, void * lpvData) = 0;
@@ -240,10 +240,10 @@ struct __declspec(novtable) IDirectInputDevice8 {
 	virtual HRESULT __stdcall GetObjectInfo(DIDEVICEOBJECTINSTANCE * pdidoi, DWORD dwObj, DWORD dwHow) = 0;
 	virtual HRESULT __stdcall GetDeviceInfo(DIDEVICEINSTANCE * pdidi) = 0;
 	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD dwFlags) = 0;
-	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD dwVersion, const GUID * rguid) = 0;
-	virtual HRESULT __stdcall CreateEffect(const GUID * rguid, const DIEFFECT * lpeff, IDirectInputEffect * * ppdeff, IUnknown * punkOuter) = 0;
+	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD dwVersion, REFGUID rguid) = 0;
+	virtual HRESULT __stdcall CreateEffect(REFGUID rguid, const DIEFFECT * lpeff, IDirectInputEffect * * ppdeff, IUnknown * punkOuter) = 0;
 	virtual HRESULT __stdcall EnumEffects(void * lpCallback, void * pvRef, DWORD dwEffType) = 0;
-	virtual HRESULT __stdcall GetEffectInfo(struct DIEFFECTINFO * pdei, const GUID * rguid) = 0;
+	virtual HRESULT __stdcall GetEffectInfo(struct DIEFFECTINFO * pdei, REFGUID rguid) = 0;
 	virtual HRESULT __stdcall GetForceFeedbackState(DWORD * pdwOut) = 0;
 	virtual HRESULT __stdcall SendForceFeedbackCommand(DWORD dwFlags) = 0;
 	virtual HRESULT __stdcall EnumCreatedEffectObjects(void * lpCallback, void * pvRef, DWORD fl) = 0;
@@ -262,15 +262,15 @@ struct __declspec(novtable) IDirectInputDevice8 {
 typedef BOOL (__stdcall * LPDIENUMDEVICESCALLBACK)(const DIDEVICEINSTANCE * lpddi, void * pvRef);
 
 struct __declspec(novtable) IDirectInput8 {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObj) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObj) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
-	virtual HRESULT __stdcall CreateDevice(const GUID * rguid, IDirectInputDevice8 * * lplpDirectInputDevice, IUnknown * pUnkOuter) = 0;
+	virtual HRESULT __stdcall CreateDevice(REFGUID rguid, IDirectInputDevice8 * * lplpDirectInputDevice, IUnknown * pUnkOuter) = 0;
 	virtual HRESULT __stdcall EnumDevices(DWORD dwDevType, LPDIENUMDEVICESCALLBACK lpCallback, void * pvRef, DWORD dwFlags) = 0;
-	virtual HRESULT __stdcall GetDeviceStatus(const GUID * rguidInstance) = 0;
+	virtual HRESULT __stdcall GetDeviceStatus(REFGUID rguidInstance) = 0;
 	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD dwFlags) = 0;
 	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD dwVersion) = 0;
-	virtual HRESULT __stdcall FindDevice(const GUID * rguidClass, const char * ptszName, GUID * pguidInstance) = 0;
+	virtual HRESULT __stdcall FindDevice(REFGUID rguidClass, const char * ptszName, GUID * pguidInstance) = 0;
 	virtual HRESULT __stdcall EnumDevicesBySemantics(const char * ptszUserName, struct DIACTIONFORMAT * lpdiActionFormat, void * lpCallback, void * pvRef, DWORD dwFlags) = 0;
 	virtual HRESULT __stdcall ConfigureDevices(void * lpdiCallback, struct DICONFIGUREDEVICESPARAMS * lpdiCDParams, DWORD dwFlags, void * pvRefData) = 0;
 };
@@ -291,6 +291,6 @@ extern const GUID GUID_SawtoothUp;
 extern const GUID GUID_SawtoothDown;
 extern const GUID GUID_Spring;
 
-HRESULT __stdcall DirectInput8Create(DWORD hinst, DWORD dwVersion, const IID * riidltf, void * * ppvOut, IUnknown * punkOuter);
+HRESULT __stdcall DirectInput8Create(DWORD hinst, DWORD dwVersion, REFIID riidltf, void * * ppvOut, IUnknown * punkOuter);
 
 #endif

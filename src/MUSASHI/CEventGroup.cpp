@@ -64,14 +64,14 @@ HRESULT __stdcall CEventGroup::GetEvent(HANDLE * out) {
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E40DC give the object; everything else goes
 // to the outer object.
-HRESULT __stdcall CEventGroup::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CEventGroup::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CEventGroup)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CEventGroup)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

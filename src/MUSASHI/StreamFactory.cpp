@@ -10,6 +10,7 @@ The constructor is declared in the class and defined where the factory is made (
 written in the class it would send the scalar deleting destructor behind CreateInstance.
 */
 
+#include "fold_StreamFactory.h"
 #include "StreamFactory.hpp"
 
 // Address: 0x00176150
@@ -23,17 +24,17 @@ CMFile2Factory::~CMFile2Factory() {
 // IClassFactory::CreateInstance: the interface ids IUnknown and 0x001E3F64 give the file object,
 // 0x001E3F34 and 0x001E3F54 the next two classes, and 0x001E3F44 (a different comparison
 // function) the fourth; nothing else.
-HRESULT __stdcall CMFile2Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IBufferedFile)) {
+HRESULT __stdcall CMFile2Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IBufferedFile)) {
 		return CreateMFile2(outer, (IUnknown * *)out);
 	}
-	if (SameIID(riid, &IID_CWindowedStream)) {
+	if (IsSameIID(riid, IID_CWindowedStream)) {
 		return CreateWindowedStream(outer, (IUnknown * *)out);
 	}
-	if (SameIID(riid, &IID_CLoopingStream)) {
+	if (IsSameIID(riid, IID_CLoopingStream)) {
 		return CreateLoopingStream(outer, (IUnknown * *)out);
 	}
-	if (IsSameIID(riid, &IID_IFileStream)) {
+	if (IsSameIID(riid, IID_IFileStream)) {
 		return CreateFileStream(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

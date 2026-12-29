@@ -184,6 +184,9 @@ places the deleting destructor ([The front end's list](layout.md#the-front-ends-
 that leaves no code: an arrangement of `<new>` in the headers, a base or member whose constructor only the compiler
 writes, or a function the link drops.
 
+No object of the image shows itself as the one that made stdafx.h, the header Controller and CInputDevice are built under
+(`/Yc`): MUSASHI's `.bss` has no word of `/Yl`, so the order of the two objects is all that speaks for the header.
+
 ### Data
 
 - `.bss` gaps of 4 to 16 bytes that no code reads, each defined in the object ahead of or behind it. An unused

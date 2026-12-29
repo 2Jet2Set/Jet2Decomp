@@ -56,7 +56,7 @@ typedef SilentRangeList::iterator SilentRangeIt;
 
 // The second interface (vtable 0x001E3E98): IUnknown and the buffer.
 struct __declspec(novtable) IMemoryBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;   // 0x00175BB0 thunk
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;   // 0x00175BB0 thunk
 	virtual ULONG __stdcall AddRef() = 0;                                               // 0x00168FF0 thunk
 	virtual ULONG __stdcall Release() = 0;                                              // 0x00175BA0 thunk
 	virtual HRESULT __stdcall GetBuffer(void * * data, DWORD * capacity) = 0;        // slot 3: the buffer and its size
@@ -64,7 +64,7 @@ struct __declspec(novtable) IMemoryBuffer {
 
 // The stream interface (vtable 0x001E3EA8, 18 slots).
 struct __declspec(novtable) IMemoryStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
 	virtual HRESULT __stdcall InitStream(void * buffer, DWORD size) = 0;                                // slot 3
@@ -92,7 +92,7 @@ struct __declspec(novtable) CMemStreamBase : public IMemoryStream, public IMemor
 
 // The object (0x78 bytes).
 struct CMemStream : public CMemStreamBase {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x001753D0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x001753D0
 	virtual HRESULT __stdcall InitStream(void * buffer, DWORD size);
 	virtual HRESULT __stdcall ReadData(void * dest, DWORD size, DWORD * done, DWORD flags);
 	virtual HRESULT __stdcall WriteData(const void * source, DWORD size, DWORD * written, DWORD flags);

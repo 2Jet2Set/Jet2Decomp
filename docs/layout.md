@@ -668,6 +668,11 @@ it does:
   D3DDevice_DeleteVertexShader comes late because it tests `IsVertexProgram(Handle)` for a debug message, FindFence
   because it takes `Age()`. A test the preprocessor makes a constant (`if (FALSE)`) names nothing. An inline function of
   the unit itself, defined ahead of its users, does not make them wait.
+- MUSASHI's Controller and CInputDevice end in order only under a header (stdafx.h: xtl.h, vector, list, string,
+  stdexcept and SameIID.h): their QueryInterface waits for the library's own inline IsSameIID, and with the SDK's headers
+  alone it doesn't. Functions out of the image's order without the header and with it: Controller 1 and 0, CInputDevice 4
+  and 3 (those three are twins whose kept copy is another object's). CMGameInput8's QueryInterface waits too, but the
+  header puts its strings out of order (7 and 13).
 - `D3DCONST` data (`extern CONST DECLSPEC_SELECTANY`) of the header goes only into the objects whose code names it, dead
   code included (D3DDevice_SetTile's check of the pitch puts `g_TilePitches` into d3dbase). The object that makes the
   header has all of them, the last defined first. The link keeps the first object's copy, so D3D's read-only data runs

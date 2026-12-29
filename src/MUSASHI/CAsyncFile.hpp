@@ -13,7 +13,7 @@ struct CEventGroup;
 #pragma pack(push, 4)
 // The interface of CAsyncFile: its virtual members without the destructor.
 struct __declspec(novtable) IAsyncFile {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
 	virtual HRESULT __stdcall Open(const char * path) = 0;
@@ -26,14 +26,14 @@ struct __declspec(novtable) IAsyncFile {
 };
 
 struct CAsyncFile : public IAsyncFile {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) {          // shared body 0x00176C10
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) {          // shared body 0x00176C10
 		HRESULT hr;
-		if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IBufferedFile)) {
+		if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IBufferedFile)) {
 			*ppvObject = this;
 			this->AddRef();
 			hr = S_OK;
 		} else if (this->outer != NULL) {
-			hr = this->outer->QueryInterface(*riid, ppvObject);
+			hr = this->outer->QueryInterface(riid, ppvObject);
 		} else {
 			*ppvObject = NULL;
 			hr = E_NOINTERFACE;

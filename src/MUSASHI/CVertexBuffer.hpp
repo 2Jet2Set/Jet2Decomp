@@ -36,7 +36,7 @@ struct CBufferBase : VertexFormat {
 	void CallDestructor();                                                       // 0x0014D4B0
 	void ReleaseBuffers();                                                       // 0x0014D5F0
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00 0x0014D490
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00 0x0014D490
 	virtual ULONG   __stdcall AddRef();                                         // 0x04 0x0014D4A0
 	virtual ULONG   __stdcall Release();                                        // 0x08 0x0014D080 (shared body)
 	virtual DWORD   __stdcall GetBufferProperty(UINT query);                         // 0x0C 0x00155E50
@@ -76,7 +76,7 @@ struct CVertexBuffer : CBufferBase {
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
 	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x0014D410
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0014D410
 	virtual ULONG   __stdcall Release();                                        // 0x0014D770
 	HRESULT CreateBuffers(DWORD format, UINT vertexCount, UINT indexCount, DWORD flags);   // 0x0014D4C0
 };

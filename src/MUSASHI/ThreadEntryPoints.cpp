@@ -57,8 +57,8 @@ HRESULT __stdcall CMThreadFactory::LockServer(BOOL lock) {
 // Address: 0x0017A840
 // Status: matching
 // DllGetClassObject: the class factory for its class id.
-HRESULT __stdcall GetThreadClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_MThread)) {
+HRESULT __stdcall GetThreadClassObject(REFCLSID clsid, REFIID riid, void * * out) {
+	if (IsSameIID(clsid, CLSID_MThread)) {
 		CMThreadFactory * factory = new CMThreadFactory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
@@ -74,14 +74,14 @@ HRESULT __stdcall GetThreadClassObject(const IID * clsid, const IID * riid, void
 // Status: matching
 // CoCreateInstance for the class: gets the factory, creates the object and asks it for the
 // interface (the context is not used).
-HRESULT __stdcall CreateThreadInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetThreadClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetThreadClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, out);
+			hr = object->QueryInterface(riid, out);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -102,7 +102,7 @@ HRESULT __stdcall CreateThreadInstance(const IID * clsid, IUnknown * outer, DWOR
 extern "C" HRESULT __stdcall StartAlertableThread(CEventGroup * extra, AlertCallback callback, void * param, DWORD flags, CAlertableThread * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateThreadInstance(&CLSID_MThread, outer, 1, &IID_CAlertableThread, (void * *)out);
+		hr = CreateThreadInstance(CLSID_MThread, outer, 1, IID_CAlertableThread, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->StartThread(extra, callback, param, flags);
 			if (hr < 0) {

@@ -18,7 +18,7 @@ struct CController;
 struct TrackerInfo;
 
 struct CMGameInput8 : IInputManager {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);                // 0x00160080 slot 0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);                // 0x00160080 slot 0
 	virtual ULONG   __stdcall AddRef();           // 0x00177FE0 slot 1
 	virtual ULONG   __stdcall Release();                                                            // 0x0015FD40 slot 2
 	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD window, DWORD unused);            // slot 3
@@ -42,7 +42,7 @@ struct CMGameInput8 : IInputManager {
 	HRESULT __stdcall EnumerateDevices();
 	HRESULT __stdcall RefreshDevices();
 	HRESULT __stdcall FindDeviceByName(char * name, BYTE index, IInputDevice * * out);                  // 0x00160200
-	HRESULT __stdcall FindDeviceByProductId(const IID * guid, BYTE index, IInputDevice * * out);             // 0x00160270
+	HRESULT __stdcall FindDeviceByProductId(REFGUID guid, BYTE index, IInputDevice * * out);             // 0x00160270
 	HRESULT __stdcall FindDeviceByType(UINT type, BYTE index, IInputDevice * * out);                    // 0x00160310
 
 	IUnknown *            owner;      // 0x04 the argument of the constructor, AddRef'ed
@@ -71,7 +71,7 @@ extern LONG g_inputManagerLockCount;     // locks of the server (LockServer)
 // defined here inline as the same code. The scalar deleting destructor 0x0015FA60 is generated
 // with the vtable (the destructor has nothing to do).
 struct CMGameInput8Factory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);           // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);           // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -80,7 +80,7 @@ struct CMGameInput8Factory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * ppv);  // 0x0015FA80 slot 3
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * ppv);  // 0x0015FA80 slot 3
 	virtual HRESULT __stdcall LockServer(BOOL lock);                                         // 0x0015FB90 slot 4
 	virtual ~CMGameInput8Factory();                                                        // slot 5: 0x0015FA60
 
@@ -91,7 +91,7 @@ struct CMGameInput8Factory {
 };
 
 HRESULT __stdcall NewInputManager(IUnknown * outer, CMGameInput8 * * out);                   // 0x0015FAF0
-HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid, void * * ppv);      // 0x0015FBC0
-HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv); // 0x0015FC40
+HRESULT __stdcall GetInputManagerClassObject(REFCLSID clsid, REFIID riid, void * * ppv);      // 0x0015FBC0
+HRESULT __stdcall CreateInputManagerInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv); // 0x0015FC40
 
 #endif

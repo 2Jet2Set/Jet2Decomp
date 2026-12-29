@@ -34,7 +34,7 @@ struct TrackerInfo {
 };
 
 struct __declspec(novtable) IInputDevice {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall Initialize(DWORD manager, DWORD window, IDirectInputDevice8 * device) = 0;
@@ -42,7 +42,7 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall GetEffect(int index, IUnknown * * out) = 0;
 	virtual HRESULT __stdcall RemoveEffect(IUnknown * object) = 0;
 	virtual HRESULT __stdcall CreateEffectFromDesc(ForceEffectDescription * desc, IDirectInputEffect * * out) = 0;
-	virtual HRESULT __stdcall CreateDeviceEffect(const GUID * rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) = 0;
+	virtual HRESULT __stdcall CreateDeviceEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) = 0;
 	virtual HRESULT __stdcall CopyDeviceInfo(DeviceDescription * out) = 0;
 	virtual HRESULT __stdcall ReadDeviceState() = 0;
 	virtual HRESULT __stdcall SetAxisRange(int axis, int min, int max) = 0;
@@ -54,8 +54,8 @@ struct __declspec(novtable) IInputDevice {
 	virtual HRESULT __stdcall AddObject(CDeviceObject * object) = 0;
 	virtual HRESULT __stdcall ApplyCooperativeLevel(DWORD hwnd, DWORD flags) = 0;
 	virtual HRESULT __stdcall OpenControlPanel() = 0;
-	virtual HRESULT __stdcall WriteProperty(const GUID * rguidProp, const DIPROPHEADER * header) = 0;   // slot 20: sets a property
-	virtual HRESULT __stdcall ReadProperty(const GUID * rguidProp, DIPROPHEADER * header) = 0;
+	virtual HRESULT __stdcall WriteProperty(REFGUID rguidProp, const DIPROPHEADER * header) = 0;   // slot 20: sets a property
+	virtual HRESULT __stdcall ReadProperty(REFGUID rguidProp, DIPROPHEADER * header) = 0;
 	virtual HRESULT __stdcall GetObjectValue(int object, DWORD * value, DWORD * range) = 0;
 	virtual HRESULT __stdcall GetDeviceCaps(DWORD * devType, DIDEVCAPS * caps) = 0;
 	virtual HRESULT __stdcall GetDataFormat(DIDATAFORMAT * format) = 0;
@@ -67,7 +67,7 @@ extern const IID IID_IInputDevice;
 extern const IID g_rumbleProperty;     // the property that sets the gain of the force feedback
 
 struct __declspec(novtable) IInputManager {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall Initialize(DWORD instance, DWORD window, DWORD unused) = 0;

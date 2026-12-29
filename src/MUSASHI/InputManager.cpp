@@ -43,8 +43,8 @@ HRESULT __stdcall CMGameInput8Factory::LockServer(BOOL lock) {
 // Address: 0x0015FBC0
 // Status: matching
 // DllGetClassObject: the class factory of the manager.
-HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid, void * * ppv) {
-	if (SameIID(clsid, &CLSID_MGameInput8)) {
+HRESULT __stdcall GetInputManagerClassObject(REFCLSID clsid, REFIID riid, void * * ppv) {
+	if (IsSameIID(clsid, CLSID_MGameInput8)) {
 		CMGameInput8Factory * factory = new CMGameInput8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, ppv);
@@ -60,14 +60,14 @@ HRESULT __stdcall GetInputManagerClassObject(const IID * clsid, const IID * riid
 // Status: matching
 // CoCreateInstance for the manager: gets the class factory, makes the object and asks it for
 // the interface (the context is not used).
-HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv) {
+HRESULT __stdcall CreateInputManagerInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv) {
 	IClassFactory * factory;
-	HRESULT hr = GetInputManagerClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetInputManagerClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, ppv);
+			hr = object->QueryInterface(riid, ppv);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -87,7 +87,7 @@ HRESULT __stdcall CreateInputManagerInstance(const IID * clsid, IUnknown * outer
 HRESULT __stdcall CreateInputManager(DWORD instance, DWORD window, DWORD unused, IInputManager * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateInputManagerInstance(&CLSID_MGameInput8, outer, 1, &IID_IInputManager, (void * *)out);
+		hr = CreateInputManagerInstance(CLSID_MGameInput8, outer, 1, IID_IInputManager, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Initialize(instance, window, unused);
 			if (hr >= 0) {

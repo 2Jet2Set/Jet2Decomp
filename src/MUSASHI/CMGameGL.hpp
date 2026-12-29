@@ -130,7 +130,7 @@ struct CMGameGL : CColourPacker {
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
 	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00 0x0014CF20
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00 0x0014CF20
 	virtual ULONG   __stdcall AddRef();                                         // 0x04 0x0014CF00
 	virtual ULONG   __stdcall Release();                                        // 0x08 0x0014CF80
 	virtual MGLCaps * __stdcall getCapabilities(DWORD unused);                  // 0x0C 0x00155A60

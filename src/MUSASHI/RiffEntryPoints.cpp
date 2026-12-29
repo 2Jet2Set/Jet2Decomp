@@ -55,8 +55,8 @@ HRESULT __stdcall CMRIFFFileFactory::LockServer(BOOL lock) {
 // Address: 0x00172EA0
 // Status: matching
 // DllGetClassObject: the class factory of the library (a copy of GetInputManagerClassObject for this factory).
-HRESULT __stdcall GetRiffClassObject(const IID * clsid, const IID * riid, void * * ppv) {
-	if (SameIID(clsid, &CLSID_MRIFFFile)) {
+HRESULT __stdcall GetRiffClassObject(REFCLSID clsid, REFIID riid, void * * ppv) {
+	if (IsSameIID(clsid, CLSID_MRIFFFile)) {
 		CMRIFFFileFactory * factory = new CMRIFFFileFactory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, ppv);
@@ -72,14 +72,14 @@ HRESULT __stdcall GetRiffClassObject(const IID * clsid, const IID * riid, void *
 // Status: matching
 // CoCreateInstance for the library: gets the class factory, makes the object and asks it for
 // the interface (the context is not used).
-HRESULT __stdcall CreateRiffInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv) {
+HRESULT __stdcall CreateRiffInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv) {
 	IClassFactory * factory;
-	HRESULT hr = GetRiffClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetRiffClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, ppv);
+			hr = object->QueryInterface(riid, ppv);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -99,7 +99,7 @@ HRESULT __stdcall CreateRiffInstance(const IID * clsid, IUnknown * outer, DWORD 
 extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IWaveStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateRiffInstance(&CLSID_MRIFFFile, outer, 1, &IID_CWave, (void * *)out);
+		hr = CreateRiffInstance(CLSID_MRIFFFile, outer, 1, IID_CWave, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {

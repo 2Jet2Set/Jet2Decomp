@@ -48,7 +48,7 @@ HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemory
 
 // The stream object. Members are __stdcall (the object is the first stack argument).
 struct CFileStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x001787A0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x001787A0
 	virtual ULONG __stdcall AddRef();                                                    // 0x00177FE0, the first function of the object
 	virtual ULONG __stdcall Release() {                                                  // shared body 0x0015FD40
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

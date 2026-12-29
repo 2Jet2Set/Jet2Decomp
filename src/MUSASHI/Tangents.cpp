@@ -5,10 +5,6 @@ The object after DrawObjects: the order the compiler emits DrawObjects in ends t
 #include "DrawObjects.hpp"
 
 
-// 16-byte comparison of two interface ids (the compiler expands it to repe cmpsd)
-static inline BOOL SameIID(const IID * a, const IID * b) {
-	return memcmp(a, b, sizeof(IID)) == 0;
-}
 #include "CurveBase.hpp"
 #include "PaddedVector.hpp"
 

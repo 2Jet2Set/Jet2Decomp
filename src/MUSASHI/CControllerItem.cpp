@@ -271,14 +271,14 @@ HRESULT __stdcall CControllerItem::GetDoublePressTime(DWORD * doublePressTime) {
 // Address: 0x001662A0
 // Status: matching
 // QueryInterface as CDeviceObject's, with this class's interface id.
-HRESULT __stdcall CControllerItem::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CControllerItem::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IControllerItem)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IControllerItem)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

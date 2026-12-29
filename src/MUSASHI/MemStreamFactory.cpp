@@ -15,8 +15,8 @@ CMemStreamFactory::~CMemStreamFactory() {
 // Address: 0x00174980
 // Status: matching
 // IClassFactory::CreateInstance: IUnknown and the interface of the memory stream only.
-HRESULT __stdcall CMemStreamFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (!SameIID(riid, &IID_IUnknown) && !SameIID(riid, &IID_IMemoryStream)) {
+HRESULT __stdcall CMemStreamFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (!IsSameIID(riid, IID_IUnknown) && !IsSameIID(riid, IID_IMemoryStream)) {
 		*out = NULL;
 		return E_NOINTERFACE;
 	}

@@ -13,7 +13,7 @@ struct SoundParameters;
 struct NotifyDescription;
 
 struct __declspec(novtable) ISoundSystem {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out) = 0;   // QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out) = 0;   // QueryInterface
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;                                  // Release
 	virtual HRESULT __stdcall CreateDirectSound(DWORD window) = 0;

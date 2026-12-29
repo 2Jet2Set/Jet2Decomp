@@ -1,8 +1,10 @@
+// Pch: stdafx.h
 /* JSRF Decompilation: MUSASHI/Controller.cpp
 MUSASHI, object 0x00163B90-0x0016534F: the controller object CController of the input wrapper
 (vtable 0x001E19E0), see Controller.hpp.
 */
 
+#include "stdafx.h"
 #include "fold_Controller.h"
 #include "Controller.hpp"
 #pragma intrinsic(_InterlockedDecrement)
@@ -83,18 +85,16 @@ HRESULT __stdcall CController::CreateItems(UINT count, ControllerItemDescription
 // Symbol: ?size@?$vector@UControllerRecord@@V?$allocator@UControllerRecord@@@std@@@std@@QBEIXZ
 
 // SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd)
-static inline bool SameIID(const IID * a, const IID * b);
-
 // Address: 0x00163DB0
 // Status: matching
-HRESULT __stdcall CController::QueryInterface(IID * riid, void * * ppvObject) {
+HRESULT __stdcall CController::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CController)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CController)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -136,13 +136,13 @@ HRESULT __stdcall CController::FindDeviceByName(char * name, BYTE index, CInputD
 // Address: 0x00163F30
 // Status: matching
 // The same by the id of the product.
-HRESULT __stdcall CController::FindDeviceByProductId(IID * guid, BYTE index, CInputDevice * * out) {
+HRESULT __stdcall CController::FindDeviceByProductId(REFGUID guid, BYTE index, CInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	*out = NULL;
 	UINT count = 0;
 	for (DeviceVector::iterator it = this->devices.begin(); it != this->devices.end(); ++it) {
 		CInputDevice * device = *it;
-		if (device != NULL && SameIID(guid, &device->info.instance.guidProduct)) {
+		if (device != NULL && IsSameIID(guid, device->info.instance.guidProduct)) {
 			if (count == index) {
 				device->AddRef();
 				*out = device;
@@ -205,7 +205,7 @@ HRESULT __stdcall CController::GetDevice(DWORD key, UINT kindAndIndex, CInputDev
 						return FindDeviceByName((char *)key, index, out);
 					}
 					if ((BYTE)(kindAndIndex >> 8) == 2) {
-						return FindDeviceByProductId((IID *)key, index, out);
+						return FindDeviceByProductId(*(const GUID *)key, index, out);
 					}
 					return FindDeviceByType(key, index, out);
 				}
@@ -650,9 +650,3 @@ HRESULT __stdcall CController::Configure(IUnknown * source, ControllerInit * ini
 	return hr;
 }
 
-// Defined behind its first user: QueryInterface waits a pass for it and comes out behind the vector's size(), as
-// in the image.
-// Layout: stand-in (the inline helper is defined behind its users, only to delay the function that first calls it)
-static inline bool SameIID(const IID * a, const IID * b) {
-	return a == b ? true : !memcmp(a, b, sizeof(IID));
-}

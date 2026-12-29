@@ -44,13 +44,13 @@ extern UINT g_directInputCount;
 // the shared library body 0x00177FE0. The scalar deleting destructor 0x00167E20 is generated
 // with the vtable and holds the inline destructor.
 struct CGamepad {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out);                 // 0x00 0x00167CD0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out);                 // 0x00 0x00167CD0
 	virtual ULONG   __stdcall AddRef();                                                       // 0x04 0x00177FE0
 	virtual ULONG   __stdcall Release();                                                      // 0x08 0x00166CA0
 	virtual HRESULT __stdcall GetCapabilities(DIDEVCAPS * caps);                              // 0x0C
 	virtual HRESULT __stdcall EnumObjects(LPDIENUMDEVICEOBJECTSCALLBACK callback, void * ref, DWORD flags);   // 0x10
-	virtual HRESULT __stdcall GetProperty(const GUID * rguidProp, DIPROPHEADER * header);          // 0x14
-	virtual HRESULT __stdcall SetProperty(const GUID * rguidProp, const DIPROPHEADER * header);     // 0x18
+	virtual HRESULT __stdcall GetProperty(REFGUID rguidProp, DIPROPHEADER * header);          // 0x14
+	virtual HRESULT __stdcall SetProperty(REFGUID rguidProp, const DIPROPHEADER * header);     // 0x18
 	virtual HRESULT __stdcall Acquire();                                                 // 0x1C
 	virtual HRESULT __stdcall Unacquire();                                                     // 0x20 Unacquire (0x00167C90)
 	virtual HRESULT __stdcall GetDeviceState(DWORD size, void * data);                     // 0x24
@@ -61,10 +61,10 @@ struct CGamepad {
 	virtual HRESULT __stdcall GetObjectInfo(DIDEVICEOBJECTINSTANCE * instance, DWORD object, DWORD how);                        // 0x38
 	virtual HRESULT __stdcall GetDeviceInfo(DIDEVICEINSTANCE * instance);                   // 0x3C
 	virtual HRESULT __stdcall RunControlPanel(DWORD hwndOwner, DWORD flags);                                 // 0x40 not implemented
-	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD version, const GUID * rguid);   // 0x44
-	virtual HRESULT __stdcall CreateEffect(const GUID * rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer);                   // 0x48 (0x00167CC0)
+	virtual HRESULT __stdcall Initialize(DWORD hinst, DWORD version, REFGUID rguid);   // 0x44
+	virtual HRESULT __stdcall CreateEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer);                   // 0x48 (0x00167CC0)
 	virtual HRESULT __stdcall EnumEffects(void * callback, void * ref, DWORD type);                            // 0x4C (0x001526D0)
-	virtual HRESULT __stdcall GetEffectInfo(DIEFFECTINFO * info, const GUID * rguid);                                     // 0x50 (0x00167CB0)
+	virtual HRESULT __stdcall GetEffectInfo(DIEFFECTINFO * info, REFGUID rguid);                                     // 0x50 (0x00167CB0)
 	virtual HRESULT __stdcall GetForceFeedbackState(DWORD * state);                                              // 0x54 (0x001504B0)
 	virtual HRESULT __stdcall SendForceFeedbackCommand(DWORD flags);                                              // 0x58 (0x001504B0)
 	virtual HRESULT __stdcall EnumCreatedEffectObjects(void * callback, void * ref, DWORD flags);                            // 0x5C (0x001526D0)

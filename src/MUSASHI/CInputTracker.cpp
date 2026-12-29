@@ -293,14 +293,14 @@ HRESULT __stdcall CInputTracker::GetDoublePressTime(DWORD * doublePressTime) {
 // Address: 0x00165D30
 // Status: matching
 // QueryInterface as CDeviceObject's, with this class's interface id.
-HRESULT __stdcall CInputTracker::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CInputTracker::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CInputTracker)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CInputTracker)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

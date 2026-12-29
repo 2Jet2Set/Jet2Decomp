@@ -20,12 +20,12 @@ HRESULT __stdcall CGamepad::Unacquire() {
 }
 
 // Not implemented; folded into 0x00167CC0.
-HRESULT __stdcall CGamepad::CreateEffect(const GUID * rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
+HRESULT __stdcall CGamepad::CreateEffect(REFGUID rguid, const DIEFFECT * effect, IDirectInputEffect * * out, IUnknown * outer) {
 	return E_NOTIMPL;
 }
 
 // Not implemented; folded into 0x00167CB0.
-HRESULT __stdcall CGamepad::GetEffectInfo(DIEFFECTINFO * info, const GUID * rguid) {
+HRESULT __stdcall CGamepad::GetEffectInfo(DIEFFECTINFO * info, REFGUID rguid) {
 	return E_NOTIMPL;
 }
 
@@ -205,8 +205,8 @@ HRESULT __stdcall CGamepad::OpenDevice() {
 // under the version test the second compare is repeated or becomes an sbb select.
 // Initialize: takes the manager and the port from the id the manager made for it, then opens
 // the device. Only the DirectInput version 0x800 is served.
-HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, const GUID * rguid) {
-	const GamepadId * ident = (const GamepadId *)rguid;
+HRESULT __stdcall CGamepad::Initialize(DWORD hinst, DWORD version, REFGUID rguid) {
+	const GamepadId * ident = (const GamepadId *)&rguid;
 	HRESULT hr;
 	if (this->handle != NULL) {
 		return CO_E_ALREADYINITIALIZED;
@@ -426,11 +426,11 @@ HRESULT __stdcall CGamepad::SetDataFormat(const DIDATAFORMAT * format) {
 // One result variable and nested tests (the failures are laid out at the end); the object
 // search breaks out with the pointer (its NULL test stays), the axis search walks a pointer.
 // The motor speeds are scaled with a signed division (int promotion of the WORD).
-HRESULT __stdcall CGamepad::GetProperty(const GUID * rguidProp, DIPROPHEADER * header) {
+HRESULT __stdcall CGamepad::GetProperty(REFGUID rguidProp, DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
 		if (header->dwHeaderSize == sizeof(DIPROPHEADER)) {
-			if (rguidProp == DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
+			if (&rguidProp == &DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
 				DIPROPRANGE * range = (DIPROPRANGE *)header;
 				if (header->dwHow == DIPH_DEVICE) {
 					hr = E_INVALIDARG;
@@ -466,7 +466,7 @@ HRESULT __stdcall CGamepad::GetProperty(const GUID * rguidProp, DIPROPHEADER * h
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
+			} else if (&rguidProp == &DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
 				DIPROPDWORD * prop = (DIPROPDWORD *)header;
 				if (header->dwHow == DIPH_DEVICE) {
 					hr = E_INVALIDARG;
@@ -499,7 +499,7 @@ HRESULT __stdcall CGamepad::GetProperty(const GUID * rguidProp, DIPROPHEADER * h
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
+			} else if (&rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
 				DIPROPRANGE * range = (DIPROPRANGE *)header;
 				range->lMin = this->feedback[1].Rumble.wLeftMotorSpeed * 10000 / 0xffff;
 				range->lMax = this->feedback[1].Rumble.wRightMotorSpeed * 10000 / 0xffff;
@@ -525,11 +525,11 @@ HRESULT __stdcall CGamepad::BuildActionMap(DIACTIONFORMAT * format, const char *
 // Status: matching
 // SetProperty: the counterpart of GetProperty; how 0 (the whole device) sets all eight axes.
 // Written in the same shape as GetProperty (one result variable, nested tests).
-HRESULT __stdcall CGamepad::SetProperty(const GUID * rguidProp, const DIPROPHEADER * header) {
+HRESULT __stdcall CGamepad::SetProperty(REFGUID rguidProp, const DIPROPHEADER * header) {
 	HRESULT hr;
 	if (this->handle != NULL) {
 		if (header->dwHeaderSize == sizeof(DIPROPHEADER)) {
-			if (rguidProp == DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
+			if (&rguidProp == &DIPROP_RANGE && header->dwSize == sizeof(DIPROPRANGE)) {
 				const DIPROPRANGE * range = (const DIPROPRANGE *)header;
 				if (range->lMax < range->lMin) {
 					hr = E_INVALIDARG;
@@ -575,7 +575,7 @@ HRESULT __stdcall CGamepad::SetProperty(const GUID * rguidProp, const DIPROPHEAD
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
+			} else if (&rguidProp == &DIPROP_DEADZONE && header->dwSize == sizeof(DIPROPDWORD)) {
 				const DIPROPDWORD * prop = (const DIPROPDWORD *)header;
 				if (header->dwHow == DIPH_DEVICE) {
 					if (header->dwObj != 0) {
@@ -615,7 +615,7 @@ HRESULT __stdcall CGamepad::SetProperty(const GUID * rguidProp, const DIPROPHEAD
 				} else {
 					hr = E_INVALIDARG;
 				}
-			} else if (rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
+			} else if (&rguidProp == &g_rumbleProperty && header->dwSize == sizeof(DIPROPRANGE)) {
 				const DIPROPRANGE * range = (const DIPROPRANGE *)header;
 				this->feedback[1].Rumble.wLeftMotorSpeed = (WORD)((range->lMin * 0xffff) / 10000);
 				this->feedback[1].Rumble.wRightMotorSpeed = (WORD)((range->lMax * 0xffff) / 10000);
@@ -699,14 +699,14 @@ HRESULT __stdcall CGamepad::EnumEffects(void * callback, void * ref, DWORD type)
 // Status: matching
 // QueryInterface: IUnknown and the interface of the controller give the object itself; anything
 // else goes to the outer object.
-HRESULT __stdcall CGamepad::QueryInterface(const IID * riid, void * * out) {
+HRESULT __stdcall CGamepad::QueryInterface(REFIID riid, void * * out) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IDirectInputDevice8)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IDirectInputDevice8)) {
 		*out = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, out);
+		hr = this->outer->QueryInterface(riid, out);
 	} else {
 		*out = NULL;
 		hr = E_NOINTERFACE;

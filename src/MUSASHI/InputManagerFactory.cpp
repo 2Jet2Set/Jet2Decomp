@@ -7,6 +7,10 @@ The object after Curves: the order the compiler emits Curves in ends there.
 #include "CMGameInput8.hpp"
 #include "ClassFactory.hpp"
 
+// Address: 0x0015FA30
+// Status: matching
+// Symbol: ?IsSameIID@@YA_NABU_GUID@@0@Z
+
 // Address: 0x0015FA60
 // Status: matching
 // The scalar deleting destructor, with this destructor expanded in it.
@@ -17,9 +21,9 @@ CMGameInput8Factory::~CMGameInput8Factory() {
 // Status: matching
 // Slot 3 of the class factory (IClassFactory::CreateInstance): makes the manager for the
 // interface ids it supports.
-HRESULT __stdcall CMGameInput8Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * ppv) {
+HRESULT __stdcall CMGameInput8Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * ppv) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IInputManager)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IInputManager)) {
 		hr = NewInputManager(outer, (CMGameInput8 * *)ppv);
 	} else {
 		*ppv = NULL;

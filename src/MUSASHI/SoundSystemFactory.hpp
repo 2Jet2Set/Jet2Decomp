@@ -55,7 +55,7 @@ typedef std::vector<SoundObjectVector> SoundGroupList;
 
 struct CSoundManager {
 	// IUnknown
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);      // 0x00169D50 QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);      // 0x00169D50 QueryInterface
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                           // 0x00169550 Release
 	virtual HRESULT __stdcall InitSounds(LPDIRECTSOUND directSound, SoundSetup * setup);   // slot 3
@@ -104,8 +104,8 @@ struct CSoundManager {
 extern const IID CLSID_MGameSound8;
 
 HRESULT __stdcall NewSoundSystem(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall GetSoundClassObject(const IID * clsid, const IID * riid, void * * out);
-HRESULT __stdcall CreateSoundInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
+HRESULT __stdcall GetSoundClassObject(REFCLSID clsid, REFIID riid, void * * out);
+HRESULT __stdcall CreateSoundInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer);
 extern LONG g_soundLockCount;       // the number of locks of the class factory
 extern LONG g_libraryObjectCount;     // the number of the library's objects alive (each object counts itself)
@@ -123,7 +123,7 @@ struct CMGameSound8;
 // every class factory (0x001664D0, claimed in CDirectInput8Factory.cpp), defined here inline as the
 // same code. The scalar deleting destructor is generated (the destructor has nothing to do).
 struct CMGameSound8Factory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -132,7 +132,7 @@ struct CMGameSound8Factory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // 0x00167E90 CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // 0x00167E90 CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                              // 0x00167FA0 LockServer
 	virtual ~CMGameSound8Factory();                                                  // 0x00167E70 scalar deleting destructor
 
@@ -174,7 +174,7 @@ struct __declspec(novtable) CMGameSound8Base : public ISoundSystem, public ISoun
 };
 
 struct CMGameSound8 : public CMGameSound8Base {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * out);         // 0x00168310 slot 0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * out);         // 0x00168310 slot 0
 	virtual HRESULT __stdcall CreateDirectSound(DWORD window);                          // 0x00168480 slot 3
 	virtual HRESULT __stdcall CreateManager(UINT index, void * setup, CSoundManager * * out);    // 0x00169460 slot 4
 	virtual HRESULT __stdcall GetManager(UINT index, CSoundManager * * out);       // 0x00168AF0 slot 5
@@ -208,7 +208,7 @@ struct CMGameSound8 : public CMGameSound8Base {
 	virtual HRESULT __stdcall GetSoundNotifyDescription(UINT index, UINT sound, NotifyDescription * description);   // 0x00168E00 forwards to slot 0x84
 	virtual HRESULT __stdcall GetSoundLength(UINT index, UINT sound, LONGLONG * length, DWORD flags);   // 0x00168E60 forwards to slot 0x88
 	virtual HRESULT __stdcall CopySoundItem(UINT managerIndex, UINT itemIndex, UINT targetIndex);   // 0x00168260 slot 34
-	virtual HRESULT __stdcall QueryDirectSound(const IID * riid, void * * out);     // 0x00168400, ISoundDirectSound's slot 3
+	virtual HRESULT __stdcall QueryDirectSound(REFIID riid, void * * out);     // 0x00168400, ISoundDirectSound's slot 3
 	virtual ~CMGameSound8();                                                // 0x00168F60, slot 35: scalar deleting destructor 0x001690A0
 
 	CMGameSound8(IUnknown * outer);                                         // 0x001693E0

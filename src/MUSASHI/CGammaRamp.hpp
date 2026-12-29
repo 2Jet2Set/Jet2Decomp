@@ -34,7 +34,7 @@ struct CGammaRamp {
 	~CGammaRamp();
 	void DeleteThis();
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00151D70
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00151D70
 	virtual ULONG   __stdcall AddRef();                                          // 0x00152150
 	virtual ULONG   __stdcall Release();                                         // 0x00152230
 	virtual void    __stdcall commitGammaRamp();                                 // 0x00152210

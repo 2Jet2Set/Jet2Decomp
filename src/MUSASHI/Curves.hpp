@@ -28,7 +28,7 @@ extern int   g_linearCurveCount;     // the number of curve objects made by slot
 // too: inline virtuals, folded in the image.
 
 struct CLinearCurve : ICurve, CurveBase {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015F580 slot 0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015F580 slot 0
 	virtual ULONG   __stdcall AddRef() { return ++refCnt; }                           // 0x0015F1B0 slot 1
 	virtual ULONG   __stdcall Release();                                               // 0x0015F2A0 slot 2
 	virtual HRESULT __stdcall Initialize(void * points, UINT stride, UINT count);   // 0x0015F390 slot 3
@@ -49,7 +49,7 @@ struct CLinearCurve : ICurve, CurveBase {
 // the class.
 
 struct CCubicCurveBase : ICurve, CurveBase {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) { return 0x8000FFFF; }   // 0x00157F00 slot 0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) { return 0x8000FFFF; }   // 0x00157F00 slot 0
 	virtual ULONG   __stdcall AddRef() { return ++refCnt; }                           // 0x0015F1B0 slot 1
 	virtual ULONG   __stdcall Release() { return 0; }                                 // 0x0014D080 slot 2
 	virtual HRESULT __stdcall Initialize(void * points, UINT stride, UINT count) { return 0; }   // 0x0015F1E0 slot 3
@@ -63,7 +63,7 @@ struct CCubicCurveBase : ICurve, CurveBase {
 };
 
 struct CCubicCurve : CCubicCurveBase {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015F800 slot 0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015F800 slot 0
 	virtual ULONG   __stdcall Release();                                               // 0x0015F360 slot 2
 	virtual HRESULT __stdcall Initialize(void * points, UINT stride, UINT count);   // 0x0015F860 slot 3
 	virtual void    __stdcall GetPoint(D3DVECTOR4 * out, float t);                   // 0x0015F770 slot 8

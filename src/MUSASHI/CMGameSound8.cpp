@@ -15,6 +15,7 @@ thunks, and the front end puts them out in the order of its heap: which group co
 of the paths the compiler is given.
 */
 
+#include "fold_CMGameSound8.h"
 #include "CStreamSound.hpp"
 #include "CEventGroup.hpp"
 
@@ -34,7 +35,7 @@ inline ULONG __stdcall CMGameSound8Base::AddRef() {
 HRESULT __stdcall CreateSoundSystem(DWORD window, IUnknown * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateSoundInstance(&CLSID_MGameSound8, outer, 1, &IID_ISoundSystem, (void * *)out);
+		hr = CreateSoundInstance(CLSID_MGameSound8, outer, 1, IID_ISoundSystem, (void * *)out);
 		if (hr >= 0) {
 			CMGameSound8 * system = (CMGameSound8 *)*out;
 			hr = system->CreateDirectSound(window);
@@ -61,7 +62,7 @@ int __stdcall LoadEffectsImage(DWORD * soundSystem, char * fpath, UINT * locatio
 	LPDIRECTSOUND directSound;
 	HRESULT hr = ((IUnknown *)soundSystem)->QueryInterface(IID_ISoundDirectSound, (void * *)&second);
 	if (hr >= 0) {
-		hr = second->QueryDirectSound(&g_directSound8, (void * *)&directSound);
+		hr = second->QueryDirectSound(g_directSound8, (void * *)&directSound);
 		if (hr >= 0) {
 			IFileStream * file;
 			hr = OpenStream(0, NULL, fpath, 0, 4, &file, NULL);
@@ -182,23 +183,23 @@ HRESULT __stdcall CMGameSound8::CopySoundItem(UINT managerIndex, UINT itemIndex,
 
 // Address: 0x00168310
 // Status: matching
-// Symbol: ?QueryInterface@CMGameSound8@@UAGJPBU_GUID@@PAPAX@Z
+// Symbol: ?QueryInterface@CMGameSound8@@UAGJABU_GUID@@PAPAX@Z
 // QueryInterface: IUnknown and the interface of the vtable 0x001E3A70 give the object, the
 // interface 0x001E391c the second vtable at +4; everything else goes to the outer object.
-HRESULT __stdcall CMGameSound8::QueryInterface(const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundSystem)) {
+HRESULT __stdcall CMGameSound8::QueryInterface(REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_ISoundSystem)) {
 		*out = this;
 		this->AddRef();
 		return S_OK;
 	}
-	if (SameIID(riid, &IID_ISoundDirectSound)) {
+	if (IsSameIID(riid, IID_ISoundDirectSound)) {
 		ISoundDirectSound * second = this;
 		*out = second;
 		second->AddRef();
 		return S_OK;
 	}
 	if (this->outer != NULL) {
-		return this->outer->QueryInterface(*riid, out);
+		return this->outer->QueryInterface(riid, out);
 	}
 	*out = NULL;
 	return E_NOINTERFACE;
@@ -207,10 +208,10 @@ HRESULT __stdcall CMGameSound8::QueryInterface(const IID * riid, void * * out) {
 // Address: 0x00168400
 // Status: matching
 // Slot 3 of the second interface: hands out the IDirectSound for its interface id.
-HRESULT __stdcall CMGameSound8::QueryDirectSound(const IID * riid, void * * out) {
+HRESULT __stdcall CMGameSound8::QueryDirectSound(REFIID riid, void * * out) {
 	if (this->directSound != NULL) {
 		if (out != NULL) {
-			if (SameIID(riid, &g_directSound8)) {
+			if (IsSameIID(riid, g_directSound8)) {
 				IDirectSound_AddRef(this->directSound);
 				*out = this->directSound;
 				return S_OK;
@@ -715,7 +716,7 @@ HRESULT __stdcall CMGameSound8::RemoveManager(int index) {
 
 // Address: 0x00169010
 // Status: matching
-// Symbol: ?QueryInterface@CMGameSound8@@W3AGJPBU_GUID@@PAPAX@Z
+// Symbol: ?QueryInterface@CMGameSound8@@W3AGJABU_GUID@@PAPAX@Z
 
 // Address: 0x00169020
 // Status: matching

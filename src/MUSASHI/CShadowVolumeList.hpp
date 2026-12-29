@@ -31,7 +31,7 @@ struct MeshEntry {
 // AddRef (0x001532F0), Release (0x0014D080) and the stubs are bodies shared with other classes.
 // The classes of vtables 0x001E1498 and 0x001E14B8 derive from it.
 struct CShadowVolumeList {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157F00
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157F00
 	virtual ULONG __stdcall AddRef();                                                 // 0x001532F0 (shared body)
 	virtual ULONG __stdcall Release();                                                // 0x0014D080 (shared body)
 	virtual MeshEntry * __stdcall MakeEntry(const MeshDescription * mesh); // 0x00157F10

@@ -45,7 +45,7 @@ struct CurveBase {
 };
 
 struct __declspec(novtable) ICurve {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall Initialize(void * points, UINT stride, UINT count) = 0;   // takes the table of keys

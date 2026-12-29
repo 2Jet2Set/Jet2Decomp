@@ -87,14 +87,14 @@ HRESULT __stdcall CDeviceObject::GetDescription(DIDEVICEOBJECTINSTANCE * descrip
 // QueryInterface: IUnknown and the interface id of the class give the object itself, anything
 // else goes to the object it was made for. One result variable and a single return, as in the
 // other QueryInterface functions of the input wrapper (ClassFactory.hpp).
-HRESULT __stdcall CDeviceObject::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CDeviceObject::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CDeviceObject)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CDeviceObject)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

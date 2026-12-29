@@ -22,7 +22,7 @@ extern const IID IID_CWindowedStream;     // the interface id of the windowed st
 // hands everything else to the outer object. The slots 7 and 8 are bodies shared with the
 // looping stream, the file reader and the wave (CWave.hpp); here they are inline.
 struct CWindowedStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00177190
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00177190
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // shared body 0x00165E90
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

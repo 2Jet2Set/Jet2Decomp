@@ -72,14 +72,14 @@ HRESULT __stdcall CMEvent::ClearSignal() {
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E40EC give the object; everything else goes
 // to the outer object. One result variable with a single return, as in SoundSystemFactory.cpp.
-HRESULT __stdcall CMEvent::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CMEvent::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMEvent)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMEvent)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

@@ -70,7 +70,7 @@ struct NotifyDescription {
 // Layout: stand-in (CSoundBuffer and CStreamSound are cast to it; derived from it, their objects get a copy of its
 // constructor, which moves the fold)
 struct __declspec(novtable) ISoundObject {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG   __stdcall AddRef() = 0;
 	virtual ULONG   __stdcall Release() = 0;
 	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc) = 0;

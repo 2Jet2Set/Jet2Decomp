@@ -21,7 +21,7 @@ HRESULT __stdcall CreateEventGroup(IUnknown * outer, IUnknown * * out);
 // 0x001664D0, CreateInstance 0x00179400, LockServer 0x001795E0, scalar deleting destructor
 // 0x001793E0).
 struct CMEventFactory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -30,7 +30,7 @@ struct CMEventFactory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer, not defined here
 	virtual ~CMEventFactory();                                                // 0x001793E0 scalar deleting destructor
 

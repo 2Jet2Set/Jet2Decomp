@@ -27,7 +27,7 @@ struct CSurface {
 	~CSurface();
 	void DeleteThis();
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);                     // 0x00 0x00152360, QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);                     // 0x00 0x00152360, QueryInterface
 	virtual ULONG   __stdcall AddRef();                                                           // 0x04 0x0014E1F0 (shared body)
 	void    FillBits(void * dest, int pitch, DWORD value);                                    // 0x001523D0
 	void    CallDestructor();                                                                       // 0x00152690

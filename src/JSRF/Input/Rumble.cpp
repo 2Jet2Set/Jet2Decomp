@@ -79,7 +79,7 @@ void CRumble::Update(int controllerIndex, DWORD deviceIndex, IInputDevice * devi
 			request.diph.dwHow = DIPH_DEVICE;
 			request.lMin = speeds >> 16;
 			request.lMax = speeds & 0xFFFF;
-			device->WriteProperty(&g_rumbleProperty, &request.diph);
+			device->WriteProperty(g_rumbleProperty, &request.diph);
 			this->last[controllerIndex] = speeds;
 		}
 		Advance(controllerIndex);
@@ -92,7 +92,7 @@ void CRumble::Update(int controllerIndex, DWORD deviceIndex, IInputDevice * devi
 		request.diph.dwHow = DIPH_DEVICE;
 		request.lMin = 0;
 		request.lMax = 0;
-		device->WriteProperty(&g_rumbleProperty, &request.diph);
+		device->WriteProperty(g_rumbleProperty, &request.diph);
 		this->last[controllerIndex] = 0;
 	}
 }

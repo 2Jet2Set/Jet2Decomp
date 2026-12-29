@@ -10,6 +10,7 @@ destructor is the first function to store the vtable, so the scalar deleting des
 behind it and ahead of the constructor.
 */
 
+#include "fold_CWindowedStream.h"
 #include "CWindowedStream.hpp"
 
 // Address: 0x00176D30
@@ -213,14 +214,14 @@ HRESULT __stdcall CWindowedStream::SetLength(ULONGLONG * length) {
 // Address: 0x00177190
 // Status: matching
 // Answers IUnknown and its own interface id, anything else goes to the outer object.
-HRESULT __stdcall CWindowedStream::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CWindowedStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CWindowedStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CWindowedStream)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

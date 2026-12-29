@@ -75,7 +75,7 @@ extern "C" HRESULT __stdcall OpenWave(DWORD module, const char * directory, cons
 
 // A RIFF chunk. The children are kept in the list at +0x2C.
 struct CRiffChunk {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // slot 0 QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // slot 0 QueryInterface
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                      // slot 2 Release
 	virtual HRESULT __stdcall ReadChunk(IFileStream * stream, CRiffChunk * parent);   // slot 3
@@ -106,7 +106,7 @@ struct CRiffChunk {
 
 // The file reader. Its slots forward to the file object (+0x0C) and the chunk tree (+0x10).
 struct CMRIFFFile {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);  // slot 0 QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);  // slot 0 QueryInterface
 	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
 	virtual ULONG __stdcall Release();                                      // slot 2 Release, not in this unit
 	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3
@@ -140,7 +140,7 @@ struct CMRIFFFile {
 
 // The wave.
 struct CWave {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);  // slot 0 QueryInterface
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);  // slot 0 QueryInterface
 	virtual ULONG __stdcall AddRef();                                    // folded into 0x00177FE0
 	virtual ULONG __stdcall Release();                                      // slot 2 Release
 	virtual HRESULT __stdcall Open(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags);   // slot 3
@@ -183,7 +183,7 @@ extern const IID CLSID_MemStream;        // the class id of CMemStream
 // ---- the class factory CMemStreamFactory (vtable 0x001E3E80) ----
 
 struct CMemStreamFactory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {                                         // 0x001664D0, the one body of every class factory
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -192,7 +192,7 @@ struct CMemStreamFactory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
 	virtual ~CMemStreamFactory();                                                    // 0x00174960 scalar deleting destructor
 
@@ -203,7 +203,7 @@ struct CMemStreamFactory {
 };
 
 HRESULT __stdcall CreateMemStream(IUnknown * outer, IUnknown * * out);
-HRESULT __stdcall GetMemStreamClassObject(const IID * clsid, const IID * riid, void * * ppv);
-HRESULT __stdcall CreateMemStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv);
+HRESULT __stdcall GetMemStreamClassObject(REFCLSID clsid, REFIID riid, void * * ppv);
+HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv);
 
 #endif

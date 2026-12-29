@@ -366,22 +366,22 @@ HRESULT __stdcall CMemStream::GetStreamParams(StreamParams * params) {
 
 // Address: 0x001753D0
 // Status: matching
-// Symbol: ?QueryInterface@CMemStream@@UAGJPBU_GUID@@PAPAX@Z
+// Symbol: ?QueryInterface@CMemStream@@UAGJABU_GUID@@PAPAX@Z
 // IUnknown, the stream interface and the second interface (at +4); anything else goes to the
 // outer object.
-HRESULT __stdcall CMemStream::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CMemStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IMemoryStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IMemoryStream)) {
 		*ppvObject = (IMemoryStream *)this;
 		((IMemoryStream *)this)->AddRef();
 		hr = S_OK;
-	} else if (SameIID(riid, &IID_IMemoryBuffer)) {
+	} else if (IsSameIID(riid, IID_IMemoryBuffer)) {
 		IMemoryBuffer * second = this;
 		*ppvObject = second;
 		second->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -594,7 +594,7 @@ CMemStream::~CMemStream() {
 // Release adjustor thunk of the second vtable (this - 4), generated with the vtable.
 
 // Address: 0x00175BB0
-// Symbol: ?QueryInterface@CMemStream@@W3AGJPBU_GUID@@PAPAX@Z
+// Symbol: ?QueryInterface@CMemStream@@W3AGJABU_GUID@@PAPAX@Z
 // Status: matching
 // QueryInterface adjustor thunk of the second vtable (this - 4), generated with the vtable.
 

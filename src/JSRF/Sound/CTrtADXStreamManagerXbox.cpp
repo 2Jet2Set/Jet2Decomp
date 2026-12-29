@@ -678,9 +678,9 @@ void CTrtADXStreamManagerXbox::Exec0Default() {
 HRESULT StartADX() {
 	LPDIRECTSOUND b;
 	ISoundDirectSound * a;
-	HRESULT hr = g_soundSystem->QueryInterface(&IID_ISoundDirectSound, (void * *)&a);
+	HRESULT hr = g_soundSystem->QueryInterface(IID_ISoundDirectSound, (void * *)&a);
 	if (hr >= 0) {
-		hr = a->QueryDirectSound(&g_directSound8, (void * *)&b);
+		hr = a->QueryDirectSound(g_directSound8, (void * *)&b);
 		if (hr >= 0) {
 			hr = IDirectSound_SetCooperativeLevel(b, NULL, 2);
 			if (hr >= 0) {

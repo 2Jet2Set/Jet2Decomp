@@ -51,8 +51,8 @@ CMGameSound8Factory::~CMGameSound8Factory() {
 // Status: matching
 // IClassFactory::CreateInstance: the sound system for its own interface ids (IUnknown and
 // 0x001E394C), nothing else.
-HRESULT __stdcall CMGameSound8Factory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundSystem)) {
+HRESULT __stdcall CMGameSound8Factory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_ISoundSystem)) {
 		return NewSoundSystem(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

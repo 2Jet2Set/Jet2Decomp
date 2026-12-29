@@ -43,8 +43,8 @@ HRESULT __stdcall CMemStreamFactory::LockServer(BOOL lock) {
 // Address: 0x00174AC0
 // Status: matching
 // DllGetClassObject: the class factory of the memory stream.
-HRESULT __stdcall GetMemStreamClassObject(const IID * clsid, const IID * riid, void * * ppv) {
-	if (SameIID(clsid, &CLSID_MemStream)) {
+HRESULT __stdcall GetMemStreamClassObject(REFCLSID clsid, REFIID riid, void * * ppv) {
+	if (IsSameIID(clsid, CLSID_MemStream)) {
 		CMemStreamFactory * factory = new CMemStreamFactory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, ppv);
@@ -60,14 +60,14 @@ HRESULT __stdcall GetMemStreamClassObject(const IID * clsid, const IID * riid, v
 // Status: matching
 // CoCreateInstance for the memory stream: gets the class factory, makes the object and asks it for
 // the interface (the context is not used).
-HRESULT __stdcall CreateMemStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * ppv) {
+HRESULT __stdcall CreateMemStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * ppv) {
 	IClassFactory * factory;
-	HRESULT hr = GetMemStreamClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetMemStreamClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, ppv);
+			hr = object->QueryInterface(riid, ppv);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -84,7 +84,7 @@ HRESULT __stdcall CreateMemStreamInstance(const IID * clsid, IUnknown * outer, D
 // Status: matching
 // The entry point: makes a memory stream and gives it the buffer.
 HRESULT __stdcall CreateMemStreamFromBuffer(void * buffer, DWORD length, IMemoryStream * * out, IUnknown * outer) {
-	HRESULT hr = CreateMemStreamInstance(&CLSID_MemStream, outer, 1, &IID_IMemoryStream, (void * *)out);
+	HRESULT hr = CreateMemStreamInstance(CLSID_MemStream, outer, 1, IID_IMemoryStream, (void * *)out);
 	if (hr >= 0) {
 		HRESULT result = ((CMemStream *)*out)->InitStream(buffer, length);
 		if (result < 0) {

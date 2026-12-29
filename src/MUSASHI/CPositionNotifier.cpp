@@ -139,14 +139,14 @@ HRESULT __stdcall CPositionNotifier::GetDescription(NotifyDescription * descript
 // Status: matching
 // QueryInterface: IUnknown and the interface id of the class give the object itself, anything
 // else goes to the object it was made for.
-HRESULT __stdcall CPositionNotifier::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CPositionNotifier::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CPositionNotifier)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CPositionNotifier)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

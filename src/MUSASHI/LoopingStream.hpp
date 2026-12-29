@@ -35,7 +35,7 @@ typedef std::list<FillRange> FillRangeList;
 // hands everything else to the outer object. The Release (0x0017B6A0, the same body as the
 // others) is outside this unit.
 struct CLoopingStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00177600
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00177600
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // 0x0017B6A0
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

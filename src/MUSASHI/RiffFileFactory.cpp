@@ -16,11 +16,11 @@ CMRIFFFileFactory::~CMRIFFFileFactory() {
 // Status: matching
 // IClassFactory::CreateInstance: the two objects of the library for their own interface ids
 // (and IUnknown for the first), nothing else.
-HRESULT __stdcall CMRIFFFileFactory::CreateInstance(IUnknown * outer, const IID * riid, void * * out) {
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CMRIFFFile)) {
+HRESULT __stdcall CMRIFFFileFactory::CreateInstance(IUnknown * outer, REFIID riid, void * * out) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CMRIFFFile)) {
 		return CreateRiffFile(outer, (IUnknown * *)out);
 	}
-	if (SameIID(riid, &IID_CWave)) {
+	if (IsSameIID(riid, IID_CWave)) {
 		return CreateWave(outer, (IUnknown * *)out);
 	}
 	*out = NULL;

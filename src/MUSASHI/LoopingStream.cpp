@@ -188,14 +188,14 @@ HRESULT __stdcall CLoopingStream::SetLength(ULONGLONG * length) {
 // Address: 0x00177600
 // Status: matching
 // Answers IUnknown and its own interface id, anything else goes to the outer object.
-HRESULT __stdcall CLoopingStream::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CLoopingStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_CLoopingStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_CLoopingStream)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

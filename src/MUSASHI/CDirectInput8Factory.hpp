@@ -21,10 +21,10 @@ extern LONG g_directInputLockCount;       // the number of locks of the class fa
 // entry refers to the library body). Release is one
 // body with the sound factory's. The destructor has nothing to do.
 struct CDirectInput8Factory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release();                                          // 0x001664D0
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
 	virtual ~CDirectInput8Factory();                                                  // 0x00166500 scalar deleting destructor
 
@@ -37,7 +37,7 @@ struct CDirectInput8Factory {
 // The creation function that CreateInstance calls (0x00166590): constructs the manager.
 HRESULT __stdcall NewDirectInput8(IUnknown * outer, IUnknown * * out);
 
-HRESULT __stdcall GetDirectInputClassObject(const IID * clsid, const IID * riid, void * * out);
-HRESULT __stdcall CreateDirectInputInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
+HRESULT __stdcall GetDirectInputClassObject(REFCLSID clsid, REFIID riid, void * * out);
+HRESULT __stdcall CreateDirectInputInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 
 #endif

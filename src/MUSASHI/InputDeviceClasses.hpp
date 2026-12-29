@@ -16,7 +16,7 @@ struct CInputDevice;
 
 struct CInputTracker {
 	// IUnknown (AddRef is the shared library body 0x00177FE0, defined in CInputTracker.cpp as the same code)
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00165D30
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00165D30
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();                                               // 0x00165570
 	virtual HRESULT __stdcall AttachDevice(CInputDevice * device);                    // slot 3 initialize

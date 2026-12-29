@@ -158,8 +158,8 @@ void __stdcall CLinearCurve::GetPoint(D3DVECTOR4 * out, float t) {
 
 // Address: 0x0015F580
 // Status: matching
-HRESULT __stdcall CLinearCurve::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (!memcmp(riid, &IID_CLinearCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
+HRESULT __stdcall CLinearCurve::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CLinearCurve) || IsEqualIID(riid, IID_IUnknown)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -343,8 +343,8 @@ void __stdcall CCubicCurve::GetPoint(D3DVECTOR4 * out, float t) {
 
 // Address: 0x0015F800
 // Status: matching
-HRESULT __stdcall CCubicCurve::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (!memcmp(riid, &IID_CCubicCurve, sizeof(IID)) || !memcmp(riid, &IID_IUnknown, sizeof(IID))) {
+HRESULT __stdcall CCubicCurve::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CCubicCurve) || IsEqualIID(riid, IID_IUnknown)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -438,12 +438,6 @@ __asm {
 	ret
 	ALIGN 16
 }
-}
-
-// Address: 0x0015FA30
-// Status: matching
-bool __cdecl IsSameIID(const IID * a, const IID * b) {
-	return a == b ? true : !memcmp(a, b, sizeof(IID));
 }
 
 // The interface ids of the two curves, behind their vtables.

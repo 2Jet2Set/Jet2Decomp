@@ -30,7 +30,7 @@ struct ThreadParameters {
 
 // The thread object. QueryInterface answers IUnknown and its own interface id (0x001E41B8).
 struct CMThread {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0017AAA0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0017AAA0
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // shared body 0x00165E90
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

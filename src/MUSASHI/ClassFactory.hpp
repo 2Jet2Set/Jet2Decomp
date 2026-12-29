@@ -11,12 +11,4 @@ is one body folded across both.
 
 #include "DirectInputWrapper.hpp"
 
-// SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd).
-// The conditional expression keeps the result of the 16 byte comparison in the register the
-// comparison zeroes (`xor edx, edx ... sete dl; test dl, dl`); `if (a == b) return true;` or `||`
-// give `sete cl` or fold the test into the jump.
-static inline bool SameIID(const IID * a, const IID * b) {
-	return a == b ? true : !memcmp(a, b, sizeof(IID));
-}
-
 #endif

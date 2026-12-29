@@ -27,7 +27,7 @@ struct CAlertableThread;
 typedef BOOL (__stdcall * AlertCallback)(CAlertableThread * self, DWORD index, void * param);
 
 struct CAlertableThread {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0017B7D0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0017B7D0
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                          // shared body 0x0017B6A0
 	virtual HRESULT __stdcall StartThread(void * extra, AlertCallback callback, void * param, DWORD flags);   // slot 3: starts the thread

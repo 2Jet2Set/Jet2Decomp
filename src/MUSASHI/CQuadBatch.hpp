@@ -15,7 +15,7 @@ extern const IID IID_CQuadBatch;     // 0x001E16B8
 // The objects CreateQuadBatch makes (vtable 0x001E144C): a list of textured quads in one vertex
 // buffer with an index buffer.
 struct CQuadBatch {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157D70
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157D70
 	virtual ULONG __stdcall AddRef();                                                 // 0x00157CA0
 	virtual ULONG __stdcall Release();                                                // 0x00157DB0
 	virtual HRESULT __stdcall BeginBatch();                                         // 0x0015A910

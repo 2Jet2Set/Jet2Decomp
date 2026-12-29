@@ -31,7 +31,7 @@ struct CMGameGLFont {
 	~CMGameGLFont();
 	void DeleteThis();
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00151AC0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00151AC0
 	virtual ULONG   __stdcall AddRef();                                          // 0x0014D4A0 (shared body)
 	virtual ULONG   __stdcall Release();                                         // 0x00151C40
 	virtual void    __stdcall SetScaleAndColour(int fixedScale, DWORD colour);      // 0x00151820

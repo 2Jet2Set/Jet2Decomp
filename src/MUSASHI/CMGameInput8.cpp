@@ -10,9 +10,6 @@ twice; the code folds and each second exception table stays in the image, ahead 
 #include "ControllerItemTypes.hpp"
 #include "Controller.hpp"
 
-// SameIID: the pointers, then 16 bytes (the compiler expands the comparison to repe cmpsd)
-static inline bool SameIID(const IID * a, const IID * b);
-
 // Address: 0x001616F0
 // Status: matching
 CMGameInput8::CMGameInput8(IUnknown * owner)
@@ -41,7 +38,7 @@ ULONG __stdcall CMGameInput8::Release() {
 // A single result variable gives the original's exits.
 // Creates the device object for an instance of the lower input library: the lower device, then a
 // CInputDevice around it that is handed out.
-HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, const IID * instance, CInputDevice * * device, IUnknown * outer) {
+HRESULT __stdcall CreateInputDevice(CMGameInput8 * con, REFGUID instance, CInputDevice * * device, IUnknown * outer) {
 	HRESULT result;
 	if (con->directInput) {
 		IDirectInputDevice8 * lower;
@@ -107,7 +104,7 @@ HRESULT __stdcall CMGameInput8::Initialize(DWORD instance, DWORD window, DWORD u
 	if (this->directInput != NULL) {
 		return CO_E_ALREADYINITIALIZED;
 	}
-	HRESULT hr = DirectInput8Create(instance, DIRECTINPUT_VERSION, &IID_IDirectInput8, (void * *)&this->directInput, NULL);
+	HRESULT hr = DirectInput8Create(instance, DIRECTINPUT_VERSION, IID_IDirectInput8, (void * *)&this->directInput, NULL);
 	if (hr >= 0) {
 		this->instance = instance;
 		this->window = window;
@@ -167,17 +164,19 @@ HRESULT __stdcall CMGameInput8::GetControllerStates(DWORD index, ControllerReque
 // Status: matching
 // Symbol: ?empty@?$vector@UDIDEVICEINSTANCE@@V?$allocator@UDIDEVICEINSTANCE@@@std@@@std@@QBE_NXZ
 
+static inline bool SameIID(REFIID a, REFIID b);
+
 // Address: 0x00160080
 // Status: matching
 // Slot 0 of the manager: itself for its interface ids, else the object it was made for.
-HRESULT __stdcall CMGameInput8::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CMGameInput8::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IInputManager)) {
+	if (SameIID(riid, IID_IUnknown) || SameIID(riid, IID_IInputManager)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->owner != NULL) {
-		hr = this->owner->QueryInterface(*riid, ppvObject);
+		hr = this->owner->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;
@@ -245,13 +244,13 @@ HRESULT __stdcall CMGameInput8::FindDeviceByName(char * name, BYTE index, IInput
 // Address: 0x00160270
 // Status: matching
 // The index-th device whose product id is `guid` (the same code as FindDeviceByProductId).
-HRESULT __stdcall CMGameInput8::FindDeviceByProductId(const IID * guid, BYTE index, IInputDevice * * out) {
+HRESULT __stdcall CMGameInput8::FindDeviceByProductId(REFGUID guid, BYTE index, IInputDevice * * out) {
 	HRESULT hr = DIERR_OBJECTNOTFOUND;
 	*out = NULL;
 	UINT n = 0;
 	for (std::vector<DevicePtr>::iterator device = this->devices.begin(); device != this->devices.end(); ++device) {
 		CInputDevice * object = *device;
-		if (object != NULL && SameIID(guid, &object->info.instance.guidProduct)) {
+		if (object != NULL && IsSameIID(guid, object->info.instance.guidProduct)) {
 			if (n == index) {
 				object->AddRef();
 				*out = object;
@@ -302,7 +301,7 @@ HRESULT __stdcall CMGameInput8::FindDevice(void * key, UINT kindAndIndex, IInput
 						return FindDeviceByName((char *)key, index, out);
 					}
 					if ((BYTE)(kindAndIndex >> 8) == 2) {
-						return FindDeviceByProductId((const IID *)key, index, out);
+						return FindDeviceByProductId(*(const GUID *)key, index, out);
 					}
 					return FindDeviceByType((UINT)key, index, out);
 				}
@@ -692,8 +691,8 @@ HRESULT __stdcall CMGameInput8::EnumerateDevices() {
 			if (this->devices.empty() && !list.empty()) {
 				for (std::vector<DIDEVICEINSTANCE>::iterator instance = list.begin(); instance != list.end(); ++instance) {
 					CInputDevice * device = NULL;
-					if (memcmp(&instance->guidInstance, &GUID_NULL, sizeof(IID)) != 0) {
-						CreateInputDevice(this, &instance->guidInstance, &device, NULL);
+					if (!IsEqualGUID(instance->guidInstance, GUID_NULL)) {
+						CreateInputDevice(this, instance->guidInstance, &device, NULL);
 					}
 					this->devices.push_back(device);
 				}
@@ -809,8 +808,9 @@ HRESULT __stdcall CMGameInput8::PollDevices(UINT * deviceCount, UINT * controlle
 	return CO_E_ALREADYINITIALIZED;
 }
 
-// Defined behind its first user: QueryInterface waits a pass for it and comes out behind the vector's size() and
-// empty(), as in the image (Controller the same).
-static inline bool SameIID(const IID * a, const IID * b) {
-	return a == b ? true : !memcmp(a, b, sizeof(IID));
+// Layout: stand-in (QueryInterface waits a pass for the comparison of the ids, as in the objects under stdafx.h, whose
+// IsSameIID is this; with the header the strings of this object are out of order. Symptom: with IsSameIID it comes out
+// behind GetControllerStates (0x15FFE0), and the image has it behind the vector's size and empty (0x160020, 0x160050))
+static inline bool SameIID(REFIID a, REFIID b) {
+	return &a == &b ? true : !memcmp(&a, &b, sizeof(IID));
 }

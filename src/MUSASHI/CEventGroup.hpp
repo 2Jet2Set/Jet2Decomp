@@ -19,7 +19,7 @@ extern const IID IID_CEventGroup;     // the interface id of the event group
 struct CEventGroup;
 
 struct CEventGroup {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179A50
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179A50
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // shared body 0x00177FE0
 	virtual ULONG __stdcall Release() {                                         // shared body 0x00165E90
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {

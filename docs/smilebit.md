@@ -391,7 +391,9 @@ function returns after it.
   immediates and `memset` takes a zero register of its own (WriteTangents' sums, 0x15EB70).
 - COM methods are `__stdcall`. MUSASHI's matrix stack is `__fastcall` (PopMatrix, PushMatrix 0x11EAF0). VC7 flushes
   deferred argument pops before a `__fastcall` call and not before a `__cdecl` one, which is how the convention shows.
-- A caller that tests `al` after a helper returning BOOL converts the result to BYTE at the call (IsSameIID, 0x176170).
+- Interface and effect ids are passed by reference, as the SDK declares them (REFIID, REFGUID). The graphics library
+  compares them with the SDK's `IsEqualIID`; the sound and input libraries with an inline of their own that returns
+  `bool` and looks at the addresses first (IsSameIID, 0x15FA30), whose callers test `al`.
   The helper's two return paths prove it returns 0 or 1, and making it `bool` would change its own bytes.
 - A frame word nobody seems to use can be the high half of an output. The stream's slot 7 writes a 64-bit length
   through 0x1773E0 to 0x178E00, and an `unsigned __int64` local with explicit DWORD conversions for the low-word

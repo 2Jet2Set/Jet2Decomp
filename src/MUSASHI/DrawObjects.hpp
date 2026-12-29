@@ -78,7 +78,7 @@ extern const IID IID_CPlainPointBuffer;
 // The objects CDrawFactory::CreateTextQuad makes (vtable 0x001E141C): a textured quad of four
 // vertices on a render target texture.
 struct CTextQuad {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x001577C0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x001577C0
 	virtual ULONG __stdcall AddRef();                                                 // 0x001576F0
 	virtual ULONG __stdcall Release();                                                // 0x001579A0
 	virtual HRESULT __stdcall LoadGlyphs(void * source, int count, DWORD mode);      // 0x00157800
@@ -142,7 +142,7 @@ struct EdgeTriangle {
 // The list of vtable 0x001E1498: entries are meshes that MakeEntry turns into a vertex buffer
 // and the shadow tables above.
 struct CShadowList : CShadowVolumeList {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157DE0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157DE0
 	virtual ULONG __stdcall Release();                                                // 0x00158430
 	virtual MeshEntry * __stdcall MakeEntry(const MeshDescription * mesh);            // 0x00158030
 	virtual void __stdcall FreeEntry(MeshEntry * entry);                       // 0x001583F0
@@ -159,7 +159,7 @@ struct CShadowList : CShadowVolumeList {
 
 // The list of vtable 0x001E14B8.
 struct CShaderShadowList : CShadowVolumeList {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015B010
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015B010
 	virtual ULONG __stdcall Release();                                                // 0x00158460
 	virtual MeshEntry * __stdcall MakeEntry(const MeshDescription * mesh);            // 0x0015B0B0
 	virtual void __stdcall FreeEntry(MeshEntry * entry);                       // 0x0015B210
@@ -178,7 +178,7 @@ HRESULT __stdcall AllocateEntries(CShaderShadowList * self, UINT count, DWORD un
 // in the aligned area at +4. Its QueryInterface and the stubs are shared bodies; the three classes below derive from
 // it (the interface ids 0x001E16C8, 0x001E16D8 and 0x001E16E8).
 struct CLineBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157F00 (shared body)
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157F00 (shared body)
 	virtual ULONG __stdcall AddRef();                                                 // 0x00158A30
 	virtual ULONG __stdcall Release();                                                // 0x0014D080 (shared body)
 	virtual HRESULT __stdcall BeginWrite();                                         // 0x001588F0
@@ -214,7 +214,7 @@ HRESULT __stdcall InitLineBuffer(CLineBuffer * self, UINT count, DWORD flags);  
 // QueryInterface and Release (the same body three times, folded by the linker) and the ones in
 // the next range.
 struct CThinLineBuffer : CLineBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015B5C0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015B5C0
 	virtual ULONG __stdcall Release();                                                // 0x00158C80
 	virtual HRESULT __stdcall AppendVector(const DWORD * vector);                     // 0x0015B570
 	virtual HRESULT __stdcall WriteVertices(const void * source, UINT rows, int stride);   // 0x0015B400
@@ -226,7 +226,7 @@ struct CThinLineBuffer : CLineBuffer {
 	inline void DeleteThis();   // never called; places the deleting destructor
 };
 struct CWideLineBuffer : CLineBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015B9A0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015B9A0
 	virtual ULONG __stdcall Release();                                                // 0x00158C80 (folded)
 	virtual HRESULT __stdcall AppendVector(const DWORD * vector);                     // 0x0015B8B0
 	virtual HRESULT __stdcall WriteVertices(const void * source, UINT rows, int stride);   // 0x0015BC20
@@ -241,7 +241,7 @@ struct CWideLineBuffer : CLineBuffer {
 	DWORD widenVertically;                             // 0x128
 };
 struct CWideSegmentBuffer : CLineBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015BDF0
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015BDF0
 	virtual ULONG __stdcall Release();                                                // 0x00158C80 (folded)
 	virtual HRESULT __stdcall BeginWrite();                                         // 0x00150FD0 (shared body)
 	virtual DWORD __stdcall EndWrite();                                           // 0x0014D080 (shared body)
@@ -259,7 +259,7 @@ struct CWideSegmentBuffer : CLineBuffer {
 // vertex buffer of `count` 16-byte vectors that BeginAppend locks and AppendVector appends to.
 // Derived: 0x001E15C0 and 0x001E15E8 (interface ids 0x001E1708 and 0x001E16F8).
 struct CPointBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00157F00 (shared body)
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00157F00 (shared body)
 	virtual ULONG __stdcall AddRef();                                                 // 0x00158EE0
 	virtual ULONG __stdcall Release();                                                // 0x0014D080 (shared body)
 	virtual HRESULT __stdcall BeginAppend();                                         // 0x00158D70
@@ -284,7 +284,7 @@ struct CPointBuffer {
 };
 HRESULT __stdcall InitPointBuffer(CPointBuffer * self, UINT count, DWORD flags);           // 0x0015C160
 struct CPlainPointBuffer : CPointBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015C120
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015C120
 	virtual ULONG __stdcall Release();                                                // 0x00159050
 	virtual void __stdcall DrawPoints(UINT vectorCount);                                // 0x0015C0C0
 
@@ -293,7 +293,7 @@ struct CPlainPointBuffer : CPointBuffer {
 	inline void DeleteThis();   // never called; places the deleting destructor
 };
 struct CPointSpriteBuffer : CPointBuffer {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x0015C240
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0015C240
 	virtual ULONG __stdcall Release();                                                // 0x00159050 (folded)
 	virtual void __stdcall DrawPoints(UINT vectorCount);                                // 0x0015C1C0
 

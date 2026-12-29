@@ -3,6 +3,7 @@ MUSASHI, object 0x00166590-0x001667CC: what makes the objects of the input wrapp
 that CreateInstance (CDirectInput8Factory.cpp) calls, the factory's LockServer and the three entry points.
 */
 
+#include "fold_InputEntryPoints.h"
 #include "CDirectInput8Factory.hpp"
 
 #include "CDirectInput8.hpp"
@@ -42,8 +43,8 @@ HRESULT __stdcall CDirectInput8Factory::LockServer(BOOL lock) {
 // Address: 0x00166660
 // Status: matching
 // Hands out the class factory of the input wrapper for its class id (DllGetClassObject).
-HRESULT __stdcall GetDirectInputClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_DirectInput8)) {
+HRESULT __stdcall GetDirectInputClassObject(REFCLSID clsid, REFIID riid, void * * out) {
+	if (IsSameIID(clsid, CLSID_DirectInput8)) {
 		CDirectInput8Factory * factory = new CDirectInput8Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
@@ -59,14 +60,14 @@ HRESULT __stdcall GetDirectInputClassObject(const IID * clsid, const IID * riid,
 // Status: matching
 // CoCreateInstance for the input wrapper: gets the factory, creates the object and asks it for
 // the interface.
-HRESULT __stdcall CreateDirectInputInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateDirectInputInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetDirectInputClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetDirectInputClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, out);
+			hr = object->QueryInterface(riid, out);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -84,11 +85,11 @@ HRESULT __stdcall CreateDirectInputInstance(const IID * clsid, IUnknown * outer,
 // Creates the manager of the input wrapper (class 0x001E2178) for riid and initializes it with
 // instance and version (slot 7); the result is handed out with a reference of its own. The
 // object lives in the stack slot of the argument that holds the result pointer.
-HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, const IID * riid, void * * out, IUnknown * outer) {
+HRESULT __stdcall DirectInput8Create(DWORD instance, DWORD version, REFIID riid, void * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out) {
 		IUnknown * object;
-		hr = CreateDirectInputInstance(&CLSID_DirectInput8, outer, 1, riid, (void * *)&object);
+		hr = CreateDirectInputInstance(CLSID_DirectInput8, outer, 1, riid, (void * *)&object);
 		if (hr >= 0) {
 			hr = ((IDirectInput8 *)object)->Initialize(instance, version);
 			if (hr >= 0) {

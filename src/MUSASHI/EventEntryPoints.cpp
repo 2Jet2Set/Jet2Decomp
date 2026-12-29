@@ -44,8 +44,8 @@ HRESULT __stdcall CreateEventGroup(IUnknown * outer, IUnknown * * out) {
 extern const IID CLSID_MEvent;           // the class id of the factory
 extern LONG g_eventLockCount;          // the number of locks of the class factory
 
-HRESULT __stdcall GetEventClassObject(const IID * clsid, const IID * riid, void * * out);
-HRESULT __stdcall CreateEventInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
+HRESULT __stdcall GetEventClassObject(REFCLSID clsid, REFIID riid, void * * out);
+HRESULT __stdcall CreateEventInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 
 // Address: 0x001795E0
 // Status: matching
@@ -62,8 +62,8 @@ HRESULT __stdcall CMEventFactory::LockServer(BOOL lock) {
 // Address: 0x00179610
 // Status: matching
 // Hands out the class factory for its class id (DllGetClassObject).
-HRESULT __stdcall GetEventClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_MEvent)) {
+HRESULT __stdcall GetEventClassObject(REFCLSID clsid, REFIID riid, void * * out) {
+	if (IsSameIID(clsid, CLSID_MEvent)) {
 		CMEventFactory * factory = new CMEventFactory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
@@ -79,14 +79,14 @@ HRESULT __stdcall GetEventClassObject(const IID * clsid, const IID * riid, void 
 // Status: matching
 // CoCreateInstance for the class: gets the factory, creates the object and asks it for the
 // interface.
-HRESULT __stdcall CreateEventInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateEventInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetEventClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetEventClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, out);
+			hr = object->QueryInterface(riid, out);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -106,7 +106,7 @@ HRESULT __stdcall CreateEventInstance(const IID * clsid, IUnknown * outer, DWORD
 extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEvent * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateEventInstance(&CLSID_MEvent, outer, 1, &IID_CMEvent, (void * *)out);
+		hr = CreateEventInstance(CLSID_MEvent, outer, 1, IID_CMEvent, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->attachNewEvent(manualReset, initialState);
 			if (hr < 0) {
@@ -128,7 +128,7 @@ extern "C" HRESULT __stdcall MakeEvent(BOOL manualReset, BOOL initialState, CMEv
 extern "C" HRESULT __stdcall MakeEventGroup(void * attributes, BOOL manualReset, BOOL initialState, const char * eventName, CEventGroup * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateEventInstance(&CLSID_MEvent, outer, 1, &IID_CEventGroup, (void * *)out);
+		hr = CreateEventInstance(CLSID_MEvent, outer, 1, IID_CEventGroup, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->MakeEvent(attributes, manualReset, initialState, eventName);
 			if (hr < 0) {

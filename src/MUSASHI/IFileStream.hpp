@@ -12,7 +12,7 @@ struct SilentRange;
 
 // What the file object of OpenStream, the RIFF file and the wave have in common (0x001E3F44).
 struct __declspec(novtable) IFileStream {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) = 0;
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) = 0;
 	virtual ULONG __stdcall AddRef() = 0;
 	virtual ULONG __stdcall Release() = 0;
 	// opens a file of the directory, a buffer (the name) of the size, or a resource of the module, by the low bits of flags

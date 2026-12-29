@@ -448,14 +448,14 @@ HRESULT __stdcall CFileStream::GetStatus(DWORD * status) {
 // Status: matching
 // QueryInterface: IUnknown and the interface 0x001E3F44 give the object; everything else goes to
 // the outer object.
-HRESULT __stdcall CFileStream::QueryInterface(const IID * riid, void * * ppvObject) {
+HRESULT __stdcall CFileStream::QueryInterface(REFIID riid, void * * ppvObject) {
 	HRESULT hr;
-	if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_IFileStream)) {
+	if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_IFileStream)) {
 		*ppvObject = this;
 		this->AddRef();
 		hr = S_OK;
 	} else if (this->outer != NULL) {
-		hr = this->outer->QueryInterface(*riid, ppvObject);
+		hr = this->outer->QueryInterface(riid, ppvObject);
 	} else {
 		*ppvObject = NULL;
 		hr = E_NOINTERFACE;

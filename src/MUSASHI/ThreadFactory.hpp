@@ -23,7 +23,7 @@ HRESULT __stdcall CreateAlertableThreadObject(IUnknown * outer, IUnknown * * out
 // its relocations; the shared bodies are the same as in the other factories (see
 // CDirectInput8Factory.hpp), the destructor has nothing to do.
 struct CMThreadFactory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -32,7 +32,7 @@ struct CMThreadFactory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
 	virtual ~CMThreadFactory();                                                // 0x0017A610 scalar deleting destructor
 
@@ -42,7 +42,7 @@ struct CMThreadFactory {
 	ULONG refCnt;         // 0x08
 };
 
-HRESULT __stdcall GetThreadClassObject(const IID * clsid, const IID * riid, void * * out);
-HRESULT __stdcall CreateThreadInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out);
+HRESULT __stdcall GetThreadClassObject(REFCLSID clsid, REFIID riid, void * * out);
+HRESULT __stdcall CreateThreadInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out);
 
 #endif

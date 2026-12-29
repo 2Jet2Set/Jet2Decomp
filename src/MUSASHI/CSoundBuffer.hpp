@@ -129,14 +129,14 @@ typedef std::list<QueueEntry> QueueList;
 struct CSoundBuffer {
 	// Slot 0 QueryInterface: one body for both sound objects (the same code as CStreamSound's
 	// 0x00170170, defined in CStreamSound.cpp), written inline here.
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject) {
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject) {
 		HRESULT hr;
-		if (SameIID(riid, &IID_IUnknown) || SameIID(riid, &IID_ISoundObject)) {
+		if (IsSameIID(riid, IID_IUnknown) || IsSameIID(riid, IID_ISoundObject)) {
 			*ppvObject = this;
 			this->AddRef();
 			hr = S_OK;
 		} else if (this->owner != NULL) {
-			hr = this->owner->QueryInterface(*riid, ppvObject);
+			hr = this->owner->QueryInterface(riid, ppvObject);
 		} else {
 			*ppvObject = NULL;
 			hr = E_NOINTERFACE;

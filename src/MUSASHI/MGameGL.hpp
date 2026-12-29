@@ -188,7 +188,7 @@ struct CWrappedBuffer : CBufferBase {
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
 	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x0014D450
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x0014D450
 	virtual ULONG   __stdcall Release();                                        // 0x0014D7A0
 	HRESULT WrapBuffers(WrapDescription * desc);                                  // 0x0014D640
 };
@@ -241,7 +241,7 @@ struct CDeviceLights : CColourPacker {
 	// Layout: stand-in (an uncalled member whose delete places the deleting destructor)
 	void DeleteThis() { delete this; }   // never called; places the deleting destructor
 
-	virtual HRESULT __stdcall QueryInterface(IID * riid, void * * ppvObject);   // 0x00153300
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00153300
 	virtual ULONG   __stdcall AddRef();                                         // 0x001532F0
 	virtual ULONG   __stdcall Release();                                        // 0x00153670
 	virtual HRESULT __stdcall SetLightFromDesc(UINT index, LightDesc * desc, BOOL enable);   // 0x001533D0

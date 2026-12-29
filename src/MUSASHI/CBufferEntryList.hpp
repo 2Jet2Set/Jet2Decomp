@@ -26,7 +26,7 @@ struct BufferEntry {
 // 0x0015E8CF are defined; the draw functions of the next range (MakeEntryFromMesh ...) are
 // declared only, with the signatures `ret N` gave.
 struct CBufferEntryList {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00159B70
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00159B70
 	virtual ULONG __stdcall AddRef();                                                 // 0x0014E1F0 (shared body)
 	virtual ULONG __stdcall Release();                                                // 0x00159D40
 	virtual BufferEntry * __stdcall MakeEntryFromMesh(DWORD layout, const MeshDescription * mesh, DWORD flags);   // 0x0015E8D0

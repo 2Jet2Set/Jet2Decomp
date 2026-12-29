@@ -12,7 +12,7 @@ them in its third list. */
 
 struct CDeviceObject {
 	// IUnknown (AddRef is the shared library body 0x00177FE0, defined in DeviceObject.cpp as the same code)
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00165450
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00165450
 	virtual ULONG __stdcall AddRef();
 	virtual ULONG __stdcall Release();                                               // folded into the next class's 0x00165570
 	virtual HRESULT __stdcall SetDescription(const DIDEVICEOBJECTINSTANCE * description);

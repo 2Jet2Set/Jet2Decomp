@@ -76,11 +76,6 @@ const IID IID_CShadowList = { 0x7C987345, 0xCB07, 0x4F0F, { 0xBD, 0xEF, 0x9C, 0x
 const IID IID_CBufferEntryList = { 0x0F40423A, 0x4FE6, 0x459E, { 0x90, 0xF4, 0x33, 0x17, 0x3E, 0x68, 0x11, 0x08 } };
 const IID IID_CDrawFactory = { 0xF8F9C979, 0xD766, 0x44B6, { 0xAD, 0x4D, 0xC0, 0x7A, 0x13, 0x40, 0x51, 0x7B } };
 
-// 16-byte comparison of two interface ids (the compiler expands it to repe cmpsd)
-static inline BOOL SameIID(const IID * a, const IID * b) {
-	return memcmp(a, b, sizeof(IID)) == 0;
-}
-
 // Address: 0x0015AE80
 // Status: matching
 // Makes the shader object of the shadow volumes (g_shadowVolumeShader) from a table of one header word
@@ -114,8 +109,8 @@ void ReleaseShadowVolumeShader() {
 
 // Address: 0x0015B010
 // Status: matching
-HRESULT __stdcall CShaderShadowList::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CShaderShadowList)) {
+HRESULT __stdcall CShaderShadowList::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CShaderShadowList)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -394,8 +389,8 @@ HRESULT __stdcall CThinLineBuffer::AppendVector(const DWORD * vector) {
 
 // Address: 0x0015B5C0
 // Status: matching
-HRESULT __stdcall CThinLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CThinLineBuffer)) {
+HRESULT __stdcall CThinLineBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CThinLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -594,8 +589,8 @@ HRESULT __stdcall CWideLineBuffer::AppendVector(const DWORD * vector) {
 
 // Address: 0x0015B9A0
 // Status: matching
-HRESULT __stdcall CWideLineBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CWideLineBuffer)) {
+HRESULT __stdcall CWideLineBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CWideLineBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -876,8 +871,8 @@ void __stdcall CWideSegmentBuffer::DrawList(UINT pointCount) {
 
 // Address: 0x0015BDF0
 // Status: matching
-HRESULT __stdcall CWideSegmentBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CWideSegmentBuffer)) {
+HRESULT __stdcall CWideSegmentBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CWideSegmentBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1088,8 +1083,8 @@ void __stdcall CPlainPointBuffer::DrawPoints(UINT vectorCount) {
 
 // Address: 0x0015C120
 // Status: matching
-HRESULT __stdcall CPlainPointBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CPlainPointBuffer)) {
+HRESULT __stdcall CPlainPointBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CPlainPointBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;
@@ -1142,8 +1137,8 @@ void __stdcall CPointSpriteBuffer::DrawPoints(UINT vectorCount) {
 
 // Address: 0x0015C240
 // Status: matching
-HRESULT __stdcall CPointSpriteBuffer::QueryInterface(const IID * riid, void * * ppvObject) {
-	if (SameIID(riid, &IID_CPointSpriteBuffer)) {
+HRESULT __stdcall CPointSpriteBuffer::QueryInterface(REFIID riid, void * * ppvObject) {
+	if (IsEqualIID(riid, IID_CPointSpriteBuffer)) {
 		*ppvObject = this;
 		this->AddRef();
 		return S_OK;

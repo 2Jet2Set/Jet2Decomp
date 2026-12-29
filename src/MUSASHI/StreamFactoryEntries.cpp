@@ -91,8 +91,8 @@ HRESULT __stdcall CMFile2Factory::LockServer(BOOL lock) {
 // Address: 0x00176530
 // Status: matching
 // Hands out the class factory for its class id (DllGetClassObject).
-HRESULT __stdcall GetStreamClassObject(const IID * clsid, const IID * riid, void * * out) {
-	if (SameIID(clsid, &CLSID_MFile2)) {
+HRESULT __stdcall GetStreamClassObject(REFCLSID clsid, REFIID riid, void * * out) {
+	if (IsSameIID(clsid, CLSID_MFile2)) {
 		CMFile2Factory * factory = new CMFile2Factory;
 		if (factory != NULL) {
 			HRESULT hr = factory->QueryInterface(riid, out);
@@ -108,14 +108,14 @@ HRESULT __stdcall GetStreamClassObject(const IID * clsid, const IID * riid, void
 // Status: matching
 // CoCreateInstance for the class: gets the factory, creates the object and asks it for the
 // interface.
-HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWORD context, const IID * riid, void * * out) {
+HRESULT __stdcall CreateStreamInstance(REFCLSID clsid, IUnknown * outer, DWORD context, REFIID riid, void * * out) {
 	IClassFactory * factory;
-	HRESULT hr = GetStreamClassObject(clsid, &IID_IClassFactory, (void * *)&factory);
+	HRESULT hr = GetStreamClassObject(clsid, IID_IClassFactory, (void * *)&factory);
 	if (hr >= 0) {
 		IUnknown * object;
-		hr = factory->CreateInstance(outer, *riid, (void * *)&object);
+		hr = factory->CreateInstance(outer, riid, (void * *)&object);
 		if (hr >= 0) {
-			hr = object->QueryInterface(*riid, out);
+			hr = object->QueryInterface(riid, out);
 			if (object != NULL) {
 				object->Release();
 				object = NULL;
@@ -136,7 +136,7 @@ HRESULT __stdcall CreateStreamInstance(const IID * clsid, IUnknown * outer, DWOR
 extern "C" HRESULT __stdcall OpenStream(DWORD module, const char * directory, const char * name, DWORD size, DWORD flags, IFileStream * * out, IUnknown * outer) {
 	HRESULT hr;
 	if (out != NULL) {
-		hr = CreateStreamInstance(&CLSID_MFile2, outer, 1, &IID_IFileStream, (void * *)out);
+		hr = CreateStreamInstance(CLSID_MFile2, outer, 1, IID_IFileStream, (void * *)out);
 		if (hr >= 0) {
 			hr = (*out)->Open(module, directory, name, size, flags);
 			if (hr < 0) {

@@ -21,7 +21,7 @@ extern const IID CLSID_MRIFFFile;        // the class id of the library (DllGetC
 
 #pragma pack(push, 4)
 struct CPositionNotifier {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00172B50
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00172B50
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -61,7 +61,7 @@ struct LockRegion {
 #pragma pack(pop)
 
 struct CStreamSound {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // slot 0 QueryInterface (also slot 0 of CSoundBuffer)
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // slot 0 QueryInterface (also slot 0 of CSoundBuffer)
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }   // slot 1, the shared body 0x00177FE0
 	virtual ULONG __stdcall Release();                                   // slot 2: 0x0016FCE0, CSoundBuffer's folds into it
 	virtual HRESULT __stdcall InitFromDesc(const SoundDesc * desc); // slot 3
@@ -183,7 +183,7 @@ typedef char check2_Desc[sizeof(SoundDesc) == 0x23C ? 1 : -1];
 // ---- the class factory CMRIFFFileFactory ----
 
 struct CMRIFFFileFactory {
-	virtual HRESULT __stdcall QueryInterface(const IID * riid, void * * ppvObject);   // 0x00179350, not defined here
+	virtual HRESULT __stdcall QueryInterface(REFIID riid, void * * ppvObject);   // 0x00179350, not defined here
 	virtual ULONG __stdcall AddRef() { return _InterlockedIncrement((long *)&refCnt); }
 	virtual ULONG __stdcall Release() {                                         // 0x001664D0, the one body of every class factory
 		if (_InterlockedDecrement((long *)&refCnt) == 0) {
@@ -192,7 +192,7 @@ struct CMRIFFFileFactory {
 		}
 		return refCnt;
 	}
-	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, const IID * riid, void * * out);   // CreateInstance
+	virtual HRESULT __stdcall CreateInstance(IUnknown * outer, REFIID riid, void * * out);   // CreateInstance
 	virtual HRESULT __stdcall LockServer(BOOL lock);                          // LockServer
 	virtual ~CMRIFFFileFactory();                                                   // 0x00172C70 scalar deleting destructor
 
