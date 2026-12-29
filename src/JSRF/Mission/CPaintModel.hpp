@@ -12,11 +12,11 @@ The loaders of the enemy, player and event files make them.
 extern UINT g_objectCount;
 extern DWORD g_textureOps[4];
 
-// A model that changes its look by the pass of each vertex (vtable 0x001CA5A8)
+// A model that is drawn as if painted (vtable 0x001CA5A8)
 struct CPaintModel : CModel {
-	float paintAmount[5];     // constant 0 of the vertex shader, per pass
-	float paintOffset[5];     // constant 2 of the vertex shader, per pass
-	DWORD stage2Key;     // texture key of stage 2
+	float paintAmount[5];     // by pass, constant 0 of the vertex shader
+	float paintOffset[5];     // by pass, constant 2 of the vertex shader
+	DWORD stage2Key;     // of the texture
 
 	CPaintModel();
 
@@ -31,10 +31,10 @@ struct CPaintModel : CModel {
 
 // A model with one or two more textures over its own (vtable 0x001CA5CC)
 struct CLayeredModel : CModel {
-	float layerAlpha[2];    // of the textures of stage 2 and 3: w of pixel constants 0 and 1
-	float layerV[2];        // their v offsets
-	DWORD stage23Key;    // texture key of stage 2 and 3
-	DWORD useStage3;        // 1 uses stage 3
+	float layerAlpha[2];    // of the textures of the stages 2 and 3
+	float layerV[2];        // and their v offsets
+	DWORD stage23Key;    // of the texture of both
+	DWORD useStage3;
 
 	CLayeredModel();
 

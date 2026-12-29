@@ -19,7 +19,7 @@ struct CMissionPausePanel : CActBase {
     Motion * cornersAnim;   // 0x60
     float cornersFrame;             // 0x64
     CModel * background;
-    CModel * introSprite;        // FileGet(eFILETYPE_MISC, 0, 1, 0x10) for kinds 4 and 0xC
+    CModel * introSprite;        // for kinds 4 and 0xC
     Motion * introAnim;    // 0x70
     float introFrame;                   // 0x74
     CModel * stick;

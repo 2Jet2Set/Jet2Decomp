@@ -7,14 +7,13 @@ spray.
 
 #include "../Event/Action.hpp"
 
-// The tags of a player (0x30 bytes, four of them at 0x62C): for each size the drive slot of the tag
-// (-1 for a tag of the game, 8, the hard disk, for a custom one) and the number of the
-// tag that is selected
+// The tags of a player, by size: where the tag is kept (-1 for a tag of the game, 8, the hard disk, for one
+// the player drew) and which one is selected
 struct PlayerTags {
 	int driveSlot[6];  // 0x00
 	int selected[6];   // 0x18
 };
-// The frames a player holds each direction
+// The frames a player has held each direction
 struct VsRepeat {
 	UINT up;
 	UINT down;
@@ -22,18 +21,17 @@ struct VsRepeat {
 	UINT right;
 };
 
-// What a player has picked (0x38 bytes, four of them at 0x54C of CVersusTagSelect)
+// What a player has picked
 struct VsPlayer {
-	int   state;       // 0x00, 0 at first; 1 on the confirm field, 2 on the kind of tag, 4 on the lists of tags, 5 not in the game, 6 done
+	int   state;       // 0x00, CVersusTagSelect::PLAYER_*
 	int   kindEntry;     // 0x04, the entry of the kind row, 0 to 9
 	DWORD unused_0x08;        // 0x08, 8 at first
 	int   tag;        // 0x0C, the tag picked, -1 none
 	int   number;      // 0x10, the number of the player (eGLOBAL_VERSUSNUMBER_PAD1 on), -1 when not in the game
-	UINT  type;        // 0x14, the kind of tag (eTAGTYPE), 0 to 4 graffiti sizes, 5 and on custom
+	UINT  type;        // 0x14, eTAGTYPE: 0 to 4 the sizes of the game's tags, from 5 on those the players drew
 	UINT  pickedSize;    // 0x18
-	int   picked[5];   // 0x1C, the tag picked for each kind, -1 none
+	int   picked[5];   // 0x1C, by size, -1 none
 	DWORD unused_0x30;    // 0x30
-	// (0x34 below)
 	int   driveSlot;   // 0x34, the drive that the custom tags are read from: 8, the hard disk
 };
 
@@ -61,14 +59,14 @@ struct CVersusTagSelect : CActBase {
 		PLAYER_DONE
 	};
 
-	DWORD        mountedPort;                // 0x44, port of the memory unit that is mounted
+	DWORD        mountedPort;                // 0x44, of the memory unit that is mounted
 	DWORD        mountedSlot;                // 0x48, its slot
-	char         mountedDrive;                // 0x4C, the drive letter of the mounted unit, 0 when none
+	char         mountedDrive;                // 0x4C, its drive letter, 0 for none
 	BYTE         pad_0x4D[0x58 - 0x4D];
 	DWORD        devices;                 // 0x58, the pads connected (XGetDevices)
 	int          missingPad;              // 0x5C, the first player whose pad is missing
 	BYTE         pad_0x60[0x64 - 0x60];
-	UINT         state;                   // 0x64, 0-0xB, Exec0Default
+	UINT         state;                   // 0x64, STATE_*
 	BYTE         pad_0x68[0x6C - 0x68];
 	DWORD        unused_0x6C[8];                // 0x6C
 	int          hasLoadedTags;                      // 0x8C, the result of reading the hard disk tags, 0 when none is loaded
@@ -79,13 +77,13 @@ struct CVersusTagSelect : CActBase {
 	VsPlayer players[4];              // 0x54C
 	PlayerTags tags[4];               // 0x62C
 	VsRepeat repeat[4];               // 0x6EC
-	float        pulseRate;               // 0x72C, 1.0
-	float        pulse;               // 0x730, the pulse of the highlight, 0 to 1 (rate pulseRate, 1/30 of it a frame)
-	BYTE         pulseAlpha;                     // 0x734, 100
-	BYTE         pulseRed;               // 0x735, the colour of the pulse of the highlight
+	float        pulseRate;               // 0x72C
+	float        pulse;               // 0x730, of the highlight, 0 to 1
+	BYTE         pulseAlpha;                     // 0x734
+	BYTE         pulseRed;               // 0x735
 	BYTE         pulseGreen;
 	BYTE         pulseBlue;
-	BYTE         highlightAlpha;               // 0x738, the alpha of the other highlight, 100-255 and back
+	BYTE         highlightAlpha;               // 0x738, of the other highlight, 100 to 255 and back
 	BYTE         highlightFading;               // 0x739, set while it goes down
 	BYTE         pad_0x73A[0x73C - 0x73A];
 

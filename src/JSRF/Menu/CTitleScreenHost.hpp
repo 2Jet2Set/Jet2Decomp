@@ -6,7 +6,7 @@ CTitleScreenHost, the action that makes and draws the title screen.
 
 #include "../Event/Action.hpp"
 
-// The draw-tree action that makes the title screen (vtable 0x001CCF38)
+// vtable 0x001CCF38
 struct CTitleScreenHost : CDrawBase {
 	CTitleScreenHost(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTitleScreenHost();

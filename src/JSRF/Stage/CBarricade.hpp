@@ -41,7 +41,7 @@ struct CBarricade : CActBase {
 	Motion *                  animation;   // 0x6C
 	float                    frame;       // 0x70
 	ObjectCollisionEntry objectCollision; // 0x74
-	ColliderSphereQuery      query;       // 0x7C, the collider is at 0x84
+	ColliderSphereQuery      query;       // 0x7C
 
 	CBarricade(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * placement);
 	virtual ~CBarricade();

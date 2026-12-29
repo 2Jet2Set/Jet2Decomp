@@ -11,7 +11,6 @@ CLensFlare, the sun and its lens flare.
 #include "../Stage/CSysColiManager.hpp"
 
 #include "../../MUSASHI/CQuadBuffer.hpp"
-// g_drawFactory
 
 // One of the spots of a lens flare, on the line from the sun through the middle of the screen
 struct FlareElement {
@@ -35,7 +34,7 @@ struct FlareSettings {
 	BOOL     drawElements; // 0x18
 };
 
-// Point vertex written by DrawPoint (0x20 bytes)
+// Point vertex written by DrawPoint
 struct FlareVertex {
 	D3DVECTOR position;
 	DWORD     angle;    // 0x0C, zero: no rotation (QuadDesc::angle)
@@ -45,7 +44,7 @@ struct FlareVertex {
 	float     scaleY;   // 0x1C
 };
 
-// Vertex of the quads written by WriteQuad (0x18 bytes)
+// Vertex of the quads written by WriteQuad
 struct FlareQuadVertex {
 	D3DVECTOR position;
 	D3DCOLOR  colour;
@@ -107,10 +106,10 @@ struct CLensFlare : CActBase {
 	DWORD              unused_0xD8;
 	FlareElement * elements;     // 0xDC, three
 	int                timer;        // 0xE0
-	void *             layer1Texture;     // FileGet(eFILETYPE_EFFECT, stageId, 1, 0)
-	void *             layer2Texture;     // FileGet(eFILETYPE_EFFECT, stageId, 1, 1)
+	void *             layer1Texture;
+	void *             layer2Texture;
 	DWORD              pad_0xEC[3];
-	float              viewMatrix[16]; // view matrix
+	float              viewMatrix[16];
 	FlareVertex *  vertices;     // 0x138, three
 	CollisionQuery     queries[30];  // 0x13C
 	int                queryCount;   // 0x934
@@ -154,7 +153,7 @@ struct CLensFlare : CActBase {
 
 #include "../../MUSASHI/CBufferEntryList.hpp"
 
-// A part of a mesh of a CModel (0x20 bytes)
+// A part of a mesh of a CModel
 struct ModelMeshPart {
 	DWORD  triangles;   // 0x00, primitives drawn from the part
 	DWORD  firstIndex;   // 0x04, first index of the part
@@ -171,7 +170,7 @@ struct ModelMatrix {
 	float m[16];
 };
 
-// A mesh of a CModel (0x6C bytes), built from a ModelNode
+// A mesh of a CModel, built from a ModelNode
 struct ModelMesh {
 	BufferEntry *      entry; // NULL: the mesh is not drawn; in the list of a skin a MeshEntry
 	BufferEntry *      outlineEntry;  // the outline (MakeOutlineEntry)
@@ -186,7 +185,7 @@ struct ModelMesh {
 
 #include "../../MUSASHI/MeshDescription.hpp"
 
-// A node of the model file that a CModel is made from (0x80 bytes); the nodes are an array and form a tree
+// A node of the model file that a CModel is made from; the nodes are an array and form a tree
 struct ModelNode {
 	MeshDescription *    model;        // 0x00
 	PackedMaterial *       textures;     // 0x04

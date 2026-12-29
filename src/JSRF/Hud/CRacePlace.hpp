@@ -13,32 +13,30 @@ extern BOOL g_alphaBlendEnabled;
 #include "HudQuad.hpp"
 #include "HudLayout.hpp"
 
-// Where the window of each camera layout sits: x and y of the origin per
-// (player + 4 * cameras allocated), 12 bytes each
+// By player + 4 * the number of cameras
 extern float g_placeDigitX;
 extern float g_placeDigitY;
 extern float g_placeLayoutOffsets[20][3];
 
 struct CRacePlace : CActBase {
-	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 3)
-	int             place;          // 0x48, owner's GetPlayerWord(8): the row of the glyph and offset tables
-	int             placeMade;      // 0x4C, the place of the first pass
-	MenuVertex  vertices[2][4]; // 0x50, two quads (0xB0 for the second)
-	int             texIndex;       // 0x110, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	UINT            saved;          // 0x114, state of the quad object
-	int             player;         // 0x118, the owner's viewport (CMissionWindow::GetViewportIndex)
+	CQuadBatch *   quad;           // 0x44
+	int             place;          // 0x48, from 0
+	int             placeMade;      // 0x4C, the place of the quads
+	MenuVertex  vertices[2][4]; // 0x50
+	int             texIndex;       // 0x110
+	UINT            saved;          // 0x114, the number of quads in the batch
+	int             player;         // 0x118, the owner's viewport
 	DWORD           unused_0x11C;
 	int             phase;          // 0x120, 0 first pass, 1 made, 3 deletes
 	DWORD           unused_0x124;
-	int             alpha;          // 0x128, 0xFF
-	eACTID          ownerId;        // 0x12C, constructor argument 4
+	int             alpha;          // 0x128
+	eACTID          ownerId;        // 0x12C
 
 	CRacePlace(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CRacePlace();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

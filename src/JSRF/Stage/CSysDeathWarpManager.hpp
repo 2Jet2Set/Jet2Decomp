@@ -24,7 +24,7 @@ struct DeathWarpSource {
 	UINT                   count;       // 0x08
 	DWORD                  unused_0x0C;
 	D3DVECTOR              position;    // 0x10, where the member is put
-	DWORD                  section;     // 0x1C, race section a member takes
+	DWORD                  section;     // 0x1C, of the race, that the member goes to
 	DWORD                  angles[3];   // 0x20, and its angles there
 	DWORD                  unused_0x2C;
 };
@@ -51,11 +51,11 @@ struct DeathWarpMember {
 	DeathWarpMember * *     prevNext;     // 0x30
 	DeathWarpMember *       next;         // 0x34
 	BOOL                        crossed;      // 0x38
-	DWORD                       id;           // 0x3C, of the region crossed (CPlayer picks Drown, 690 or 750 by it)
+	DWORD                       id;           // 0x3C, of the region: 0 CPlayer::Drown, 1 PitFallToStart, 2 PitFall
 	D3DVECTOR                   hit;          // 0x40, where the line crossed the plane
 	D3DVECTOR                   position;     // 0x4C, of the region
 	DWORD                       angles[3];    // 0x58, the player is put at
-	DWORD                       section;      // 0x64, race section it takes
+	DWORD                       section;      // 0x64, of the race
 };
 
 struct CSysDeathWarpManager {

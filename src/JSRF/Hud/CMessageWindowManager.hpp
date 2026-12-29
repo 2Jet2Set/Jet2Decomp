@@ -11,9 +11,9 @@ CMessageWindowManager, which keeps the message windows (0 to 5) and the transmis
 
 // What a message window (CMessageWindow) is asked to say while the previous one still ends
 struct PendingMessage {
-	int         iconCharacter;    // 0xDC, constructor argument 5 of the window
+	int         iconCharacter;    // 0xDC
 	UINT        charDelay;   // 0xE0
-	char *      text;        // 0xE4, copy of the string
+	char *      text;        // 0xE4, a copy
 	BOOL        canSkip;    // 0xE8
 	int *       choices;    // 0xEC
 	UINT        unused_0x14;
@@ -31,17 +31,16 @@ struct CMessageWindowManager : CDrawBase {
 	UINT                              unused_0x98;
 	UINT                              unused_0x9C;
 	UINT                              unused_0xA0;
-	eACTID                            windows[7];     // 0xA4, the window of each kind (6: the transmission window)
-	int                               pending[7];     // 0xC0, the kind whose entry waits, or -1
+	eACTID                            windows[7];     // 0xA4, by kind; 6 is the transmission window
+	int                               pending[7];     // 0xC0, by kind: the kind if its entry waits, else -1
 	PendingMessage   entries[7];     // 0xDC
 	int                               textNumbers[5][16];    // 0x184, read by GetTextNumber
-	BYTE                              pad_0x2C4[0x344 - 0x2C4]; // CMissionManager allocates 0x344 bytes
+	BYTE                              pad_0x2C4[0x344 - 0x2C4];
 
 	CMessageWindowManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CMessageWindowManager();
-	virtual void DrawListDefault(unsigned phase);                // the same as CMissionOverlay::DrawListDefault
+	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
@@ -59,7 +58,6 @@ struct CMessageWindowManager : CDrawBase {
 	void ShowKindMessage(int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices);
 };
 
-// Global functions of the same object (cdecl)
 void playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 void EndWindow(int kind);
 void ClearWindows();

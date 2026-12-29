@@ -10,8 +10,7 @@ What PlayerStateTables.cpp needs; the methods are in CPlayer.hpp.
 #include "../Mission/RacePathManager.hpp" // CRumble (rumble player)
 #include "PlayerGrind.hpp" // GRIND
 
-// One variant (0x30 bytes) of an entry of the table of the player's animations
-// (by currentAnimation) that GetStateEntry gives; the numbers are the offsets in the variant
+// How an animation of the player is played (g_playerStateEntries)
 struct PlayerStateEntry {
 	// poseKind
 	enum {
@@ -42,37 +41,35 @@ struct PlayerStateEntry {
 		FALLS_BACKWARD  = 1 <<  8
 	};
 
-	int   poseKind;  // how UpdatePose poses it
-	float firstStep;  // frames per step of the first animation
-	float followStep;  // frames per step of the following animation
-	int   firstAnimation;  // first animation
-	int   followAnimation;  // following animation
-	UINT  blendKind;  // how the blend into the state is made: 2 reads the curve at blendCurve
-	float blendStep;  // step of the blend into the state
-	UINT  followBlendKind;  // how the blend of the following animation is made, 2 reads the curve at blendCurve
-	float followBlendStep;  // step of the blend
-	int   trailKind;  // which set of graphics settings (GST_GIZA_*) shapes the trail
-	int   popupRow;   // row of popupTable shown for the state (ShowGrindPopup), -1 for none
-	UINT  flags;     // 0x2C; nothing reads 0x100
+	int   poseKind;  // POSE_*, for UpdatePose
+	float firstStep;  // frames a step of the first animation
+	float followStep;  // and of the one that follows
+	int   firstAnimation;
+	int   followAnimation;
+	UINT  blendKind;  // 2 blends into the state by blendCurve
+	float blendStep;  // a frame
+	UINT  followBlendKind;  // the same for the animation that follows
+	float followBlendStep;  // a frame
+	int   trailKind;  // the set of graphics settings (GST_GIZA_*) that shapes the trail
+	int   popupRow;   // the row of popupTable that is shown, -1 for none
+	UINT  flags;     // 0x2C, nothing reads FALLS_BACKWARD
 };
 
-// The movement block the player is using (PlayerStats::move[invincible])
+// The stats of movement that hold for the player now
 #define MOVEROW(p) (&(p)->stats->move[(p)->invincible])
 
-// Each animation has the normal variant and the one for the player facing backwards
 struct PlayerStatePair {
 	PlayerStateEntry normal;
 	PlayerStateEntry facingBackwards;
 };
 
-// An entry of the table of animations (0x18 bytes): the animation of the
-// current player file set and its alternates (EntryAnimation, EntryAnimationVariant)
+// An animation of the player and what stands in for it
 struct PlayerAnimEntry {
-	int  fileIndex;  // index into animationFiles
-	int  tiredFileIndex;  // the one used while tired (below tiredStamina), or -1
-	int  positiveLeanFileIndex; // blended in for a lean above 0 (variant 1): uphill on a rail, left in a slide; or -1
-	int  negativeLeanFileIndex; // for a lean below 0 (variant 2), or -1
-	int  playsOnce;  // nonzero when the animation is played once and then stops
+	int  fileIndex;  // index in animationFiles
+	int  tiredFileIndex;  // while tired (below tiredStamina), or -1
+	int  positiveLeanFileIndex; // blended in for a lean above 0: uphill on a rail, left in a slide; or -1
+	int  negativeLeanFileIndex; // for a lean below 0, or -1
+	int  playsOnce;  // it stops at its end
 	UINT moveFlags;  // eANIMFLAG
 };
 

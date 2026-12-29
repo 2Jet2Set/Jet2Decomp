@@ -11,10 +11,10 @@ player's tag when the pad is shared.
 struct CGridLabel : CActBase {
 	UINT             unused_0x44;
 	UINT             player;       // 0x48
-	eACTID           cursor;       // 0x4C, action id of the cursor of the player
-	CModel * cellLabel;       // FileGet(eFILETYPE_GARAGE, 1, 2, 10)
-	CModel * playerTag;       // FileGet(eFILETYPE_GARAGE, 1, 2, 12)
-	D3DVECTOR *      playerPositions;     // FileGet(eFILETYPE_GARAGE, 1, 4, 2): positions
+	eACTID           cursor;       // 0x4C, CGridCursor of the player
+	CModel * cellLabel;
+	CModel * playerTag;
+	D3DVECTOR *      playerPositions;     // by player
 	D3DVECTOR        position;     // 0x5C
 
 	CGridLabel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cursorId);

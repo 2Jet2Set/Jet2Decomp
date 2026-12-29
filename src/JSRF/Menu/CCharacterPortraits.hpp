@@ -7,9 +7,9 @@ CCharacterPortraits, the page of the pause screen with the portraits of the char
 #include "../Event/Action.hpp"
 
 
-// Overlay with the character portraits of the character page (vtable 0x1D2BB0)
+// vtable 0x001D2BB0
 struct CCharacterPortraits : CActBase {
-	int              cur;          // 0x44, selected item
+	int              cur;          // 0x44, the item under the cursor
 	int              prev;         // 0x48
 	CModel * frames[2];      // 0x4C
 	CModel * portraits[24];   // 0x54

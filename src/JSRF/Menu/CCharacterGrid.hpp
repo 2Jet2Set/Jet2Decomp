@@ -9,15 +9,15 @@ them, and the quads that draw the frame, the cursor lines and the labels.
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 
-// One of the 24 cells of the menu, 0x28 bytes at menu + 0xE8
+// One of the 24 cells
 struct MenuCell {
 	UINT id;               // 0x00, also the place in the sheet of character pictures (11 per row)
-	int  charId;           // 0x04, ePLAYERCHARID handed to IsCharacterUnlocked
+	int  charId;           // 0x04, ePLAYERCHARID
 	BOOL unlocked;         // 0x08
-	int  selectedBy;       // 0x0C, player holding the cursor here, or -1
-	int  neighbour[4];     // 0x10, cell to the right, to the left, above and below
+	int  selectedBy;       // 0x0C, the player whose cursor is here, or -1
+	int  neighbour[4];     // 0x10, to the right, to the left, above and below
 	DWORD picked;          // 0x20, a player has picked this cell
-	DWORD sound;           // 0x24, sound index played in SE_GRG when it is picked
+	DWORD sound;           // 0x24, of eSFXFILE_SE_GRG, when it is picked
 };
 
 struct CCharacterGrid : CDrawBase {
@@ -32,38 +32,38 @@ struct CCharacterGrid : CDrawBase {
 		STATE_PICK = 2,       // the players move their cursors and pick cells
 		STATE_CONFIRM = 3,    // everyone picked: the confirm menu (choice)
 		STATE_FINISH = 4,     // leaves for the next menu
-		STATE_WAIT_MENU = 6,  // until the versus menu is in its state 2
+		STATE_WAIT_MENU = 6,  // until the versus menu shows this page
 		STATE_INIT = 7,       // InitMenu, then STATE_PICK
 		STATE_BACK = 9,       // leaves for the previous menu
 		STATE_PAD_WAIT = 10   // a pad is missing (EnterPadWait)
 	};
 
-	DWORD          state;         // 0x98, one of the STATE_ values
+	DWORD          state;         // 0x98, STATE_*
 	DWORD          versusPlayerCount;
-	DWORD          ready[4];      // 0xA0, per player: has picked a cell (SetCellPicked, IsEveryPlayerReady)
-	DWORD          cursorCellId[4];   // 0xB0, cell id under each player's cursor
-	DWORD          cursorCharId[4];   // 0xC0, character id under each player's cursor
-	DWORD          cursorCell[4]; // 0xD0, cell of each player's cursor (-1: none yet)
+	DWORD          ready[4];      // 0xA0, by player: has picked a cell
+	DWORD          cursorCellId[4];   // 0xB0, MenuCell::id, by player
+	DWORD          cursorCharId[4];   // 0xC0, MenuCell::charId, by player
+	DWORD          cursorCell[4]; // 0xD0, by player, -1 for none yet
 	DWORD          unused_0xE0;
-	int            sharedPadOwner; // 0xE4, first player with a pad when a player waits for one to be handed over, or -1
+	int            sharedPadOwner; // 0xE4, the first player with a pad while another waits for it, or -1
 	MenuCell   cells[24];     // 0xE8
-	void *         positionFiles[3]; // 0x4A8, files from FileGet(eFILETYPE_GARAGE, 1, 4, 1..3)
+	void *         positionFiles[3]; // 0x4A8, tables of the garage's file
 	CQuadBatch * quads[5];      // 0x4B4
-	DWORD          quadsCreated;  // 0x4C8, quads[] holds objects
-	int            padWaitPlayer; // 0x4CC, player whose pad was removed
+	DWORD          quadsCreated;  // 0x4C8, the quads are made
+	int            padWaitPlayer; // 0x4CC, the player whose pad was removed
 	DWORD          stateBeforePadWait; // 0x4D0
-	float          pulseSpeed;    // 0x4D4, speed of the highlight pulse
-	float          pulse;         // 0x4D8, pulse position, 0..1
+	float          pulseSpeed;    // 0x4D4
+	float          pulse;         // 0x4D8, 0 to 1
 	BYTE           colourA;
 	BYTE           colourR;       // 0x4DD
 	BYTE           colourG;       // 0x4DE
 	BYTE           colourB;       // 0x4DF
-	UINT           choice;        // 0x4E0, selected entry of the confirm menu (0-2)
-	eACTID         cursorIds[4];  // 0x4E4, action ids of the CGridCursor of each player
-	DWORD          unlockedCount; // 0x4F4, cells with a character unlocked
+	UINT           choice;        // 0x4E0, the entry of the confirm menu, 0 to 2
+	eACTID         cursorIds[4];  // 0x4E4, CGridCursor, by player
+	DWORD          unlockedCount; // 0x4F4
 	DWORD          pad_0x4F8[2];
-	DWORD          hasPad[4];     // 0x500, per player: the player's pad is connected
-	DWORD          sharesPad[4];  // 0x510, per player: plays on a pad handed over by sharedPadOwner
+	DWORD          hasPad[4];     // 0x500, by player: the pad is connected
+	DWORD          sharesPad[4];  // 0x510, by player: plays on the pad of sharedPadOwner
 
 	void ReleaseQuads();
 	UINT ReadMenuButtons();
@@ -92,7 +92,7 @@ struct CCharacterGrid : CDrawBase {
 	// 3, 5, 6, 5, 3 and 1 cells)
 	int GetCellRow(UINT cell);
 	int GetCellColumn(UINT cell);
-	// Plays the sound of the system file eSFXFILE_SYS
+	// eSYSSOUND
 	void PlayMenuSound(UINT soundId);
 
 	CCharacterGrid(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT unused);

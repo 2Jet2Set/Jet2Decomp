@@ -25,7 +25,7 @@ struct PlaneRegionSource {
 struct PlaneHit {
 	DWORD kind;
 	DWORD id;
-	DWORD controllerIndex; // 0x08, the member's (PlaneRegionMember in PlayerHelpers.hpp)
+	DWORD controllerIndex; // 0x08, the member's
 };
 
 // A region: two planes, and the hits of this frame
@@ -54,7 +54,7 @@ struct CSysPlaneRegionManager {
 	PlaneRegionMember *   members;      // 0x0C
 	PlaneRegionMember * * membersTail;  // 0x10
 	PlaneHit *            buffer;       // 0x14, the hits of all regions of a frame
-	int                       used;         // 0x18, hits already in the buffer
+	int                       used;         // 0x18, how many there are
 
 	CSysPlaneRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members), buffer((PlaneHit *)operator new(sizeof(PlaneHit) * 1000)), used(0) { }
 	virtual ~CSysPlaneRegionManager();

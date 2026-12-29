@@ -27,19 +27,19 @@ struct CChoiceBox : CActBase {
 		STATE_PAD_MISSING
 	};
 
-	UINT                unusedArgument;     // constructor argument
-	CModel *          firstChoice;         // FileGet, the box with the first choice lit
-	CModel *          secondChoice;         // the second
-	CModel *          frame;         // the frame
+	UINT                unusedArgument;
+	CModel *          firstChoice;         // with the first choice lit
+	CModel *          secondChoice;         // with the second
+	CModel *          frame;
 	BYTE                pad_0x54[8];
-	float               alpha;          // 0x5C, 0 at first; the draw scales it to 0-255
-	int *               done;       // set to 1 when the box is closed
-	int *               choice;         // 0x64, 0 or 1
-	D3DVECTOR           position;       // 0x68, g_spriteOrigins[1][0]
+	float               alpha;          // 0x5C, 0 to 1
+	int *               done;       // is set to 1 when the box closes
+	int *               choice;         // 0x64, is set to 0 or 1
+	D3DVECTOR           position;       // 0x68
 	BYTE                pad_0x74[8];
 	int                 state;
 	int                 unused_0x80;
-	char *              message;        // 0x84, copy of the text
+	char *              message;        // 0x84, a copy
 	RepeatTimer  repeats[10];    // 0x88
 
 	CChoiceBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int * answer, int * choice, UINT unusedArgument, char * message, int inGarage);
@@ -47,7 +47,6 @@ struct CChoiceBox : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
@@ -58,8 +57,8 @@ struct CChoiceBox : CActBase {
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 
 	void ReadChoiceAnyPad();
-	void ReadChoiceInput();                                           // the same for the active controller
-	BOOL ShowMissingPad();                                           // a disconnected pad
+	void ReadChoiceInput();                                           // the active controller's
+	BOOL ShowMissingPad();
 };
 
 #endif

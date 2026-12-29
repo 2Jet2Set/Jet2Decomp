@@ -32,13 +32,13 @@ struct ObjectGrindPathNode;
 
 extern ColliderSphere g_colliderSphereTemplatePickup;
 
-// The render target index last given to setRenderTargetFromArray, -1 for the default target
+// The render target last set, -1 for the default one
 extern int g_texIndex;
 
-// Mission bin records
+// What a mission's file holds
 struct MissionBinPickup {
 	D3DVECTOR position;
-	DWORD     type; // ePICKUPTYPE: 0, 1 cans, 2, 3 red cans, 4 green cans, 5 vs. item
+	DWORD     type; // ePICKUP
 };
 struct MissionBinPickupList {
 	MissionBinPickup * pickups;
@@ -54,16 +54,15 @@ struct GraffitiSoul {
 	DWORD     unused_0x2C;
 };
 
-// Argument of SpawnMysteryTape and the CMysteryTape constructor: a position and
-// the index of an eFLAGLIST_RIDDLETAPE flag (set once the object is collected).
+// Where a mystery tape lies, and its flag in eFLAGLIST_RIDDLETAPE, set once it is collected
 struct MysteryTapePlacement {
 	D3DVECTOR position;
 	DWORD     flagIndex;
 };
 
-// Model pointers loaded by the CPickupList constructor
+// For CPickupList, of the misc file
 extern CModel * g_miscFile1Pointers[18];
-extern Motion * g_miscFile4Pointers[9];   // the motions of the misc file (kind 4)
+extern Motion * g_miscFile4Pointers[9];
 
 enum ePICKUP {
 	ePICKUP_YELLOWCAN,  // one can
@@ -138,21 +137,19 @@ enum eHITEFFECT {
 	eHITEFFECT_TIREDRAM
 };
 
-// One entry of CPickupList's array (0x54
-// bytes). Position and type are copied from a MissionBinPickup; the other
-// fields are set at spawn time.
+// A pickup of CPickupList. Position and type come from the mission's file
 struct Pickup {
 	D3DVECTOR           position;
-	DWORD               type;      // 0x0C, MissionBinPickup::type
-	int                 regionHandle;  // handle from CStageRegions::FindRegion
-	DWORD               hideFrames;  // frames until the pickup reappears
-	BOOL                visible;  // set to TRUE; the pickup is drawn while set
-	BOOL                drawn;  // set when the model was drawn (phase 0)
-	float               model0Frame;  // frame value for the phase 0 model
-	float               model1Frame;  // frame value for the phase 1 model
-	float               scale;  // scale, grows from 0.05 to 1
-	float               light;  // light value from LightStack::LightValue
-	ColliderSphereQuery query;     // 0x30, masks by type
+	DWORD               type;      // 0x0C, ePICKUP
+	int                 regionHandle;
+	DWORD               hideFrames;  // the frames until it comes back
+	BOOL                visible;  // always TRUE; it is drawn while this is set
+	BOOL                drawn;  // its model was drawn in this frame
+	float               model0Frame;
+	float               model1Frame;
+	float               scale;  // grows from 0.05 to 1
+	float               light;
+	ColliderSphereQuery query;     // 0x30
 };
 
 // The buttons of a player (CPlayerInput::buttonMask), from the pad, a recording or the route of a computer player. A
@@ -173,11 +170,10 @@ enum ePLAYERBUTTON {
 	ePLAYERBUTTON_CAMERAPRESSED = 1 << 22  // the left trigger: the camera goes behind the player or locks on
 };
 
-// The input of one frame as CPlayerInput records and replays it (8
-// bytes; the player state's +0x44 and the recorded runs it points to)
+// The input of one frame or of several in a row, as CPlayerInput records and replays it
 struct InputRecord {
-	WORD frames;         // 0x00, frames it lasts; bit 15 marks the last record
-	WORD stickMagnitude; // 0x02, stick magnitude * 65535
+	WORD frames;         // 0x00, how long it lasts; bit 15 marks the last one
+	WORD stickMagnitude; // 0x02, 65535 for the full way
 	WORD buttons;        // 0x04
 	WORD stickAngle;     // 0x06
 };
@@ -209,49 +205,46 @@ enum ePATHNODEFLAG {
 	ePATHNODEFLAG_USEITEM    = 1 << 5
 };
 
-// Player state action and player action. The
-// player state (0x8E8 bytes) reads the pad, a recording or a computer
-// route and hands the input to its CPlayer (PlayerCameraModes).
+// Reads the pad, a recording or the route of a computer player and hands the input to its CPlayer
 struct CPlayerInput : CActBase {
-	InputRecord   lastInput;      // 0x44, input of the last frame
-	BOOL   skipInput;             // 0x4C, set by SkipInput for one frame; the input is not read from the pad meanwhile
-	BOOL   atRecordStart;         // 0x50, set when a recording or replay starts
-	UINT   recordFramesLeft;      // 0x54, frames left in the current record
-	InputRecord * record;         // 0x58, current record
+	InputRecord   lastInput;      // 0x44, of the last frame
+	BOOL   skipInput;             // 0x4C, for one frame: the pad is not read
+	BOOL   atRecordStart;         // 0x50, a recording or a replay starts
+	UINT   recordFramesLeft;      // 0x54, of record
+	InputRecord * record;         // 0x58, the one that is read or written
 	D3DVECTOR autoskateTarget;    // 0x5C
-	int    freeStickAngle;        // 0x68, stick angle (turned by the view) when the camera was not keeping its yaw
-	UINT   keepYawFrames;         // 0x6C, frames the camera keeps its angle
-	struct Route * route;         // 0x70, route of a computer player (state 4)
+	int    freeStickAngle;        // 0x68, the angle of the stick in the world while the camera was free
+	UINT   keepYawFrames;         // 0x6C, the frames in which the camera keeps its yaw
+	struct Route * route;         // 0x70, of a computer player
 	struct RouteEntry * routeEntry; // 0x74, its active entry
-	SectionRegion * sectionRegion; // 0x78, handle of g_routeSectionManager (the sections of the route)
-	DWORD  willPlayVictoryDance;  // 0x7C, from the player slot, handed to CPlayer::ResetAtStart
-	int    pathGraph;             // 0x80, graph of the path searched, -1 for none
+	SectionRegion * sectionRegion; // 0x78, in g_routeSectionManager
+	DWORD  willPlayVictoryDance;  // 0x7C, for CPlayer::ResetAtStart
+	int    pathGraph;             // 0x80, the graph of the path, -1 for none
 	int    pathGoalNode;          // 0x84, the node of the path that holds the goal
-	int    followedPlayer;        // 0x88, index of the player followed, -1 for none
-	D3DVECTOR pathGoal;           // 0x8C, goal of the path
-	UINT   pathNodes[0x200];      // 0x98, nodes of the path
-	UINT   pathNodeCount;         // 0x898, their count
-	float * remainingLengths; // 0x89C, cost per node during the search
-	float  bestPathLength;        // 0x8A0, length of the best path
+	int    followedPlayer;        // 0x88, -1 for none
+	D3DVECTOR pathGoal;           // 0x8C
+	UINT   pathNodes[0x200];      // 0x98
+	UINT   pathNodeCount;         // 0x898
+	float * remainingLengths; // 0x89C, by node, during the search
+	float  bestPathLength;        // 0x8A0
 	UINT   controllerIndex;       // 0x8A4
-	DWORD  team;                  // 0x8A8, from the player slot (g_CarriedBall teams)
+	DWORD  team;                  // 0x8A8
 	int    controller;            // 0x8AC
-	DWORD  cutsceneActive;        // 0x8B0, set while a camera animation or eGLOBAL_COUNTDOWN takes the controls
-	UINT   state;                 // 0x8B4, PlayerState
-	UINT   dialogueAnimation;     // 0x8B8, index into the animations of the dialogue states
-	UINT   stickAngle;            // 0x8BC, an angle, see CPlayer::StickAngle
+	DWORD  cutsceneActive;        // 0x8B0, a camera animation or eGLOBAL_COUNTDOWN has the controls
+	UINT   state;                 // 0x8B4, ePLAYERINPUT
+	UINT   dialogueAnimation;     // 0x8B8, index in g_dialogueAnimations
+	UINT   stickAngle;            // 0x8BC, for CPlayer::StickAngle
 	float  stickMagnitude;        // 0x8C0
 	UINT   buttonMask;            // 0x8C4
-	float  rightStickY;           // 0x8C8, right stick after the dead zone, -1 to 1
+	float  rightStickY;           // 0x8C8, past the dead zone, -1 to 1
 	float  rightStickX;           // 0x8CC
 	struct PlayerStart * playerMember;            // 0x8D0
 	eACTID childActID;            // 0x8D4
 	eACTID cameraActID;           // 0x8D8
-	UINT   nodeFlags;             // 0x8DC, ePATHNODEFLAG of the node the computer player steers to
+	UINT   nodeFlags;             // 0x8DC, ePATHNODEFLAG of the node that a computer player steers to
 	int    latestStickAngle;      // 0x8E0
-	DWORD  previousStickAngle;    // 0x8E4, the angle of the frame before, used while the camera keeps its yaw
+	DWORD  previousStickAngle;    // 0x8E4, of the frame before
 
-	// Defined in JSRF/PlayerCameraModes
 	virtual ~CPlayerInput();
 	virtual void Exec0Default();
 	virtual void Exec0Event() { this->Exec0Default(); }
@@ -270,22 +263,19 @@ struct CPlayerInput : CActBase {
 	BOOL FindPathToTarget(struct RouteTarget * target);
 	void FillComputerInput(InputRecord * input);
 
-	// Made and refreshed by CPlayerSlots::Exec0Default (CFallingStageObjects)
+	// For CPlayerSlots
 	CPlayerInput(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, struct PlayerSetup * slot);
 	void RestartFromSlot(struct PlayerSetup * slot);
 	void setAutoskate(D3DVECTOR * target);
 
-	// Called by TalkCharLive (TalkCharLive)
+	// For TalkCharLive
 	void TurnTowards(D3DVECTOR * point, int state, int animation);
 	void SetDialogueState(int State, int animation);
 };
 
-// Owned by the player (an array of ten at 0xF5C)
 #include "../Core/CClothGrid.hpp"
 
-// Enums of CPlayer. The CPlayer
-// members that hold them are declared UINT or int: the code compares
-// movementState unsigned.
+// The members that hold these are UINT or int: the code compares movementState unsigned
 enum MovementState {
 	MOVESTATE_UNDEF     = 0,
 	MOVESTATE_SKATE     = 1,
@@ -423,45 +413,45 @@ enum ItemId {
 	ITEM_EMPTY        = 11
 };
 
-// Default parameters, see CPlayer::UseDefaultStats
+// What CPlayer::UseDefaultStats sets
 extern PlayerStats g_defaultStats;
 
-// The tuning of the player's movement, timers and speeds (g_playerParams)
+// What is the same for all characters: g_playerParams
 struct PlayerParams {
-	int   invulnerableTime; // 0x00, frames of invulnerability after a hit
-	int   holdDamageTime; // 0x04, frames of a hold before it costs stamina
+	int   invulnerableTime; // 0x00, the frames after a hit in which nothing hurts
+	int   holdDamageTime; // 0x04, the frames of a hold before it costs stamina
 	int   unused_0x08;     // 0x08
 	float unused_0x0C;      // 0x0C
 	float unused_0x10;     // 0x10
-	float slideMinSpeed; // 0x14, forward speed above which the action button starts a slide
-	float slideDecelDivisor; // 0x18, divisor of the speed kept as the deceleration of a slide
-	float slideSpeedLoss; // 0x1C, forward speed lost when a slide starts
-	int   boostTime; // 0x20, frames of a boost
-	float brakeDecelDivisor; // 0x24, divisor of the speed kept as the deceleration of the braking from full speed
-	float brakeFastSpeed; // 0x28, below it the braking is from a fast speed
+	float slideMinSpeed; // 0x14, the speed from which a slide can start
+	float slideDecelDivisor; // 0x18, the frames in which a slide comes to a stop
+	float slideSpeedLoss; // 0x1C, the speed lost when a slide starts
+	int   boostTime; // 0x20, in frames
+	float brakeDecelDivisor; // 0x24, the frames in which braking from full speed comes to a stop
+	float brakeFastSpeed; // 0x28, below it brakeFastDecelDivisor holds, and so on
 	float brakeFastDecelDivisor; // 0x2C
 	float brakeMidSpeed; // 0x30
 	float brakeMidDecelDivisor; // 0x34
 	float brakeSlowSpeed; // 0x38
 	float brakeSlowDecelDivisor; // 0x3C
-	float brakeReverseDecelDivisor; // 0x40, the same when braking from a backward speed
+	float brakeReverseDecelDivisor; // 0x40, when the player goes backwards
 	float unused_0x44;     // 0x44
 	float unused_0x48;         // 0x48
-	int   idleTime; // 0x4C, frames before the first idle animation
-	int   longIdleTime; // 0x50, frames before the second
+	int   idleTime; // 0x4C, the frames before the first idle animation
+	int   longIdleTime; // 0x50, and before the second
 	int   unused_0x54;          // 0x54
 	int   unused_0x58;           // 0x58
 	float unused_0x5C;           // 0x5C
-	int   turnStep; // 0x60, the turn toward the stick of TurnToStick
+	int   turnStep; // 0x60, for TurnToStick
 	int   turnLimit; // 0x64
 	float turnScale; // 0x68
 	int   unused_0x6C;         // 0x6C
 	int   unused_0x70;          // 0x70
 	float unused_0x74;          // 0x74
-	float slideUpSpeedLimit; // 0x78, speed limit on a slide surface sloping up
-	float slideDownSpeedLimit; // 0x7C, the same sloping down
-	float speedLimit; // 0x80, speed limit; the forward speed set by ResetBoost
-	float downSpeedLimit; // 0x84, speed limit on the downhill side (contact below -slopeLimit)
+	float slideUpSpeedLimit; // 0x78, on a slide surface that goes up
+	float slideDownSpeedLimit; // 0x7C, and down
+	float speedLimit; // 0x80, also the speed that ResetBoost sets
+	float downSpeedLimit; // 0x84, downhill, from slopeLimit on
 	int   slopeLimit; // 0x88
 	float brakeStep; // 0x8C
 	float slowSpeed; // 0x90
@@ -473,7 +463,7 @@ struct PlayerParams {
 	float unused_0xA8;          // 0xA8
 	int   turnBrakeAngle; // 0xAC
 	float turnBrakeStep; // 0xB0
-	int   wallrideTime; // 0xB4, frames of a wallride
+	int   wallrideTime; // 0xB4, in frames
 	float unused_0xB8;          // 0xB8
 	float unused_0xBC;           // 0xBC
 	float unused_0xC0;         // 0xC0
@@ -488,41 +478,41 @@ struct PlayerParams {
 	float unused_0xE4;        // 0xE4
 	float unused_0xE8;    // 0xE8
 	float unused_0xEC;       // 0xEC
-	float decelDivisor; // 0xF0, divisor of the speed kept as deceleration
-	float reverseDecelDivisor;       // 0xF4, divisor of the reverse and hit stops
-	int   railHeadingLimit; // 0xF8, largest angle between the heading and a rail met on the ground
+	float decelDivisor; // 0xF0, the frames in which a hit brings the player to a stop
+	float reverseDecelDivisor;       // 0xF4, for the hits that turn the speed round, and CrashLand
+	int   railHeadingLimit; // 0xF8, the largest angle between the heading and a rail on the ground
 	int   unused_0xFC;        // 0xFC
 	int   unused_0x100;        // 0x100
-	int   dashTime; // 0x104, frames of a dash and of its cooldown
-	float dashAccelScale; // 0x108, factor of the acceleration during a dash
+	int   dashTime; // 0x104, in frames, of its cooldown too
+	float dashAccelScale; // 0x108, for the acceleration during a dash
 	float halfpipeSpeedBase; // 0x10C
 	float boostHalfpipeSpeedScale; // 0x110
 	float boostHalfpipeSpeedBase; // 0x114
 	float halfpipeSpeedScale; // 0x118
-	int   canStamina; // 0x11C, stamina a red can gives
+	int   canStamina; // 0x11C, what a red can gives
 };
 
 struct ColliderCylinder;
 struct CSysRacePathManagerMember;
 
 struct CPlayer : CPlayerBase {
-	struct AttachPoint * attachPoints; // 0x4C, current player file 6 + 0x1328
-	struct AnimationPartRecord * animationParts; // 0x50, current player file 6 + 0xB58
-	struct PlayerPart * parts; // 0x54, current player file 6 + 0x1648, ten parts
-	int *     comboStarts;     // 0x58, current player file 7
-	UINT (*   popupTable)[2]; // 0x5C, current player file 7 + 0x40
-	D3DVECTOR * backTagCorners; // 0x60, current player file 7 + 0x240
-	GrindPathRow * grindPathRows;       // 0x64, current player file 7 + 0x300
-	struct FrameFlagLists * frameFlagLists; // 0x68, current player file 7 + 0x900
+	struct AttachPoint * attachPoints; // 0x4C, by ePLAYERPOINT, from PlayerStatsBlock
+	struct AnimationPartRecord * animationParts; // 0x50, from PlayerStatsBlock
+	struct PlayerPart * parts; // 0x54, ten, from PlayerStatsBlock
+	int *     comboStarts;     // 0x58, from PlayerTables
+	UINT (*   popupTable)[2]; // 0x5C, from PlayerTables
+	D3DVECTOR * backTagCorners; // 0x60, from PlayerTables
+	GrindPathRow * grindPathRows;       // 0x64, from PlayerTables
+	struct FrameFlagLists * frameFlagLists; // 0x68, from PlayerTables
 	int       randomSeed; // 0x6C
-	struct ICurve * jumpCurve; // 0x70, made by CreateCurves with 13 entries, released by ReleaseCurves
+	struct ICurve * jumpCurve; // 0x70, of 13 points
 	int       jumpCurveCount; // 0x74
-	struct ICurve * unusedBlendCurve;      // 0x78, 11 entries
+	struct ICurve * unusedBlendCurve;      // 0x78, of 11 points
 	int       unusedBlendCurveCount;      // 0x7C
-	struct ICurve * blendCurve; // 0x80, 11 entries
+	struct ICurve * blendCurve; // 0x80, of 11 points
 	int       blendCurveCount; // 0x84
-	float     stickMagnitudeHistory[18]; // 0x88, history, [0] is the current value
-	int       stickAngleHistory[18]; // 0xD0, history, [0] is the current value
+	float     stickMagnitudeHistory[18]; // 0x88, [0] is the last one
+	int       stickAngleHistory[18]; // 0xD0, [0] is the last one
 	int       animationLocked; // 0x118
 	int       requestedAnimation; // 0x11C
 	int       braking; // 0x120
@@ -538,10 +528,10 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR triangleMove; // 0x190
 	int       triangleTurn; // 0x19C
 	D3DVECTOR triangleOffset; // 0x1A0
-	D3DVECTOR contactPush; // 0x1AC, push out of another player (TakePlayerContact)
+	D3DVECTOR contactPush; // 0x1AC, out of another player
 	BOOL      hasPointRailBonus; // 0x1B8
 	float     stageQueryRadius; // 0x1BC
-	CollisionQuery stageQuery; // 0x1C0, the stage around the player (radius stageQueryRadius)
+	CollisionQuery stageQuery; // 0x1C0, the stage around the player, by stageQueryRadius
 	CollisionQuery lipQuery;  // 0x204, around lipPoint
 	ColliderSphere * colliderSphere1; // 0x248
 	ColliderSphereQuery sphereQuery; // 0x24C
@@ -551,7 +541,7 @@ struct CPlayer : CPlayerBase {
 	int       contactTeam; // 0x29C
 	PlayerParams * params; // 0x2A0
 	PlayerStats * characterStats;  // 0x2A4
-	D3DVECTOR * probePoints;     // 0x2A8, current player file 6 + 0x1E0
+	D3DVECTOR * probePoints;     // 0x2A8, from PlayerStatsBlock
 	ColliderSphere * colliderSphereTemplate; // 0x2AC
 	ColliderCylinder * colliderCylinderTemplate; // 0x2B0
 	TagQuery  tagQuery; // 0x2B4
@@ -572,20 +562,20 @@ struct CPlayer : CPlayerBase {
 	int       racePlaneCrossed; // 0x3AC
 	int       wrongWayShown; // 0x3B0
 	UINT      wrongWayFrames; // 0x3B4
-	D3DVECTOR racePlaneNormal; // 0x3B8, normal of the race plane crossed
+	D3DVECTOR racePlaneNormal; // 0x3B8, of the plane that was crossed
 	struct CameraRegionMember * cameraRegionMember; // 0x3C4
 	struct DeathWarpMember * deathWarpMember; // 0x3C8
 	int       deathWarpId; // 0x3CC
-	D3DVECTOR deathWarpHit; // 0x3D0, copied from the death warp member
+	D3DVECTOR deathWarpHit; // 0x3D0
 	D3DVECTOR deathWarpPosition; // 0x3DC
 	float     respawnStepX; // 0x3E8
 	float     respawnStepY; // 0x3EC
 	float     respawnStepZ; // 0x3F0
 	int       deathWarpAngles[3]; // 0x3F4
 	int       deathWarpSection; // 0x400
-	D3DVECTOR startPosition; // 0x404, position saved by SaveStart
-	int       startAngles[3]; // 0x410, angles saved by SaveStart
-	int       startSection; // 0x41C, race section saved by SaveStart
+	D3DVECTOR startPosition; // 0x404, from SaveStart
+	int       startAngles[3]; // 0x410, from SaveStart
+	int       startSection; // 0x41C, of the race, from SaveStart
 	ChallengeMember * challengeRegionMember; // 0x420
 	int       ballRibbonOn; // 0x424
 	eACTID    ballRibbon; // 0x428
@@ -593,28 +583,28 @@ struct CPlayer : CPlayerBase {
 	eACTID    ribbonA; // 0x430
 	eACTID    ribbonB; // 0x434
 	int       hasSprayCan; // 0x438
-	UINT      sprayCanFrames; // 0x43C, frames before a held spray empties a can
-	D3DVECTOR sprayTarget; // 0x440, position of the chosen tag mark
-	UINT      sprayDelay; // 0x44C, frames before the next spray
+	UINT      sprayCanFrames; // 0x43C, the frames before a held spray empties a can
+	D3DVECTOR sprayTarget; // 0x440, the mark that is sprayed
+	UINT      sprayDelay; // 0x44C, the frames before the next spray
 	int       sprayTagId; // 0x450
 	int       tagOverlayShown; // 0x454
 	int       tagMenuShown; // 0x458
 	int       markOverlayShown; // 0x45C
 	int       markOverlayId; // 0x460
-	struct TagPointBlock * tagOutline; // 0x464, outline of the tag being sprayed (its transformed points)
+	struct TagPointBlock * tagOutline; // 0x464, of the tag that is sprayed, its points in the world
 	int       outlineTagId; // 0x468
 	struct TagData * backTag; // 0x46C, the tag on the player's back
 	int       bumped; // 0x470
 	int       bumpAnimation; // 0x474
 	int       holdDamageTimer; // 0x478
 	Motion *  animationFiles[329]; // 0x47C
-	Motion * currentPose; // 0x9A0, a pose (NewAnimation)
-	Motion * previousPose; // 0x9A4, a pose (NewAnimation)
-	Motion * scratchPoseA; // 0x9A8, a pose (NewAnimation)
-	Motion * scratchPoseB; // 0x9AC, a pose (NewAnimation)
-	Motion * slowSkatePose; // 0x9B0, a pose (NewAnimation)
-	Motion * fastSkatePose; // 0x9B4, a pose (NewAnimation)
-	Motion * scratchPoseC;       // 0x9B8, a pose (NewAnimation)
+	Motion * currentPose; // 0x9A0
+	Motion * previousPose; // 0x9A4
+	Motion * scratchPoseA; // 0x9A8
+	Motion * scratchPoseB; // 0x9AC
+	Motion * slowSkatePose; // 0x9B0
+	Motion * fastSkatePose; // 0x9B4
+	Motion * scratchPoseC;       // 0x9B8
 	Motion *  scratchPoseD;       // 0x9BC
 	float     blendWeight; // 0x9C0
 	int       blendPhase; // 0x9C4
@@ -629,7 +619,7 @@ struct CPlayer : CPlayerBase {
 	float       animationProgress; // 0x9E8
 	float     pathStep; // 0x9EC
 	float     pathLookahead; // 0x9F0
-	D3DVECTOR drawOffset; // 0x9F4, draw offset set by PlaceOnPath
+	D3DVECTOR drawOffset; // 0x9F4, from PlaceOnPath
 	float     sprayWeight; // 0xA00
 	float      sprayFrame; // 0xA04
 	int       sprayAnimation; // 0xA08
@@ -647,7 +637,7 @@ struct CPlayer : CPlayerBase {
 	int       carryAnimation; // 0xA38
 	float     carryFrame; // 0xA3C
 	UINT      region; // 0xA40
-	DWORD     modelColour; // 0xA44, model colour
+	DWORD     modelColour; // 0xA44
 	UINT      autoBoostDelay; // 0xA48
 	int       lockOnFrames; // 0xA4C
 	UINT      sprayHoldFrames; // 0xA50
@@ -660,7 +650,7 @@ struct CPlayer : CPlayerBase {
 	int       comboIndex; // 0xA6C
 	float     stickLean; // 0xA70
 	UINT      dashCooldown; // 0xA74
-	UINT      surfaceFlags; // 0xA78, bit 7 tested
+	UINT      surfaceFlags; // 0xA78, eSURFACE
 	int       slideSlopeAngle; // 0xA7C
 	UINT      idleTimer; // 0xA80
 	int       angleFromUp; // 0xA84
@@ -702,7 +692,7 @@ struct CPlayer : CPlayerBase {
 	int       grindComboStep; // 0xB14
 	int       verticalGrindUp;    // 0xB18
 	D3DVECTOR railNormal; // 0xB1C
-	D3DVECTOR railDirection; // 0xB28, direction of the rail ground on
+	D3DVECTOR railDirection; // 0xB28
 	int       railFrontOnly;       // 0xB34
 	int       ignoreHalfpipe;      // 0xB38
 	int       trickLockout;          // 0xB3C
@@ -713,8 +703,8 @@ struct CPlayer : CPlayerBase {
 	UINT      trickBoostFrames; // 0xB50
 	float     trickBoostStep; // 0xB54
 	int       railFlags; // 0xB58
-	GrindPath *             railPath; // 0xB5C, the rail ground on (stage)
-	ObjectGrindPathNode *   railObjectPath; // 0xB60, the rail ground on (object)
+	GrindPath *             railPath; // 0xB5C, a rail of the stage
+	ObjectGrindPathNode *   railObjectPath; // 0xB60, or of an object
 	UINT      wallrideTimer; // 0xB64
 	int       savedPitch; // 0xB68
 	CollisionPlane * lastWallPlane; // 0xB6C
@@ -789,8 +779,8 @@ struct CPlayer : CPlayerBase {
 	float     speedForwards; // 0xCD4
 	float     maxSkateSpeed; // 0xCD8
 	float     verticalSpeed; // 0xCDC
-	D3DVECTOR attachPointsWorld[21]; // 0xCE0, moved with the player through portals
-	D3DVECTOR upDirection; // 0xDDC, the up axis of attach point 11
+	D3DVECTOR attachPointsWorld[21]; // 0xCE0, by ePLAYERPOINT
+	D3DVECTOR upDirection; // 0xDDC, the up axis of ePLAYERPOINT_BODY
 	D3DVECTOR moveVector; // 0xDE8
 	float     moveLength; // 0xDF4
 	float     streakIntensity;       // 0xDF8
@@ -810,9 +800,9 @@ struct CPlayer : CPlayerBase {
 	int       sprayingTag;          // 0xE3C
 	D3DVECTOR graffitiCamPos; // 0xE40
 	int       startFlags;       // 0xE4C
-	UINT      movementState; // 0xE50, MovementState
+	UINT      movementState; // 0xE50
 	UINT      animationFlags; // 0xE54, eANIMFLAG
-	UINT      cameraMode; // 0xE58, CameraMode
+	UINT      cameraMode; // 0xE58
 	int       placeCameraBehind;  // 0xE5C
 	UINT      boostTimer; // 0xE60
 	int       boostTargetPoint; // 0xE64
@@ -821,9 +811,9 @@ struct CPlayer : CPlayerBase {
 	int       facingBackwards; // 0xE70
 	int       sliding; // 0xE74
 	int       modelVisible; // 0xE78
-	Motion * pose; // 0xE7C, a pose (NewAnimation)
+	Motion * pose; // 0xE7C
 	float     animationFrame; // 0xE80
-	CollisionPlane groundPlane; // 0xE84, the plane the player stands on
+	CollisionPlane groundPlane; // 0xE84, that the player stands on
 	CollisionPlane surfacePlane; // 0xEA4
 	int       airTrickPlaying;       // 0xEC4
 	int       cameraRegionActive; // 0xEC8
@@ -843,7 +833,7 @@ struct CPlayer : CPlayerBase {
 	CClothGrid * partObjects[10];       // 0xF5C
 	float     lightValue;  // 0xF84
 	int       modelIndex; // 0xF88
-	UINT      partModels[3]; // 0xF8C, models of the three parts
+	UINT      partModels[3]; // 0xF8C, of the three parts
 	int       stamina; // 0xF98
 	int       staminaMax; // 0xF9C
 	int       cans; // 0xFA0
@@ -851,7 +841,7 @@ struct CPlayer : CPlayerBase {
 	int       score; // 0xFA8
 	int       windowCounter;     // 0xFAC
 	int       windowNumber;           // 0xFB0
-	int       heldItem; // 0xFB4, ItemId
+	int       heldItem; // 0xFB4
 	int       unused_0xFB8;     // 0xFB8
 	UINT      charID; // 0xFBC, ePLAYERCHARID
 	int       lastTagType;          // 0xFC0
@@ -864,7 +854,7 @@ struct CPlayer : CPlayerBase {
 	D3DVECTOR lockonCamPos; // 0xFDC
 	int       targeted; // 0xFE8
 	int       holdSlots[3]; // 0xFEC
-	D3DVECTOR holdPositions[3]; // 0xFF8, positions of three bones of the model
+	D3DVECTOR holdPositions[3]; // 0xFF8, of the bones in g_holdBoneIndices
 	CSysRacePathManagerMember * racePathMember; // 0x101C
 	int       onExcludedTag; // 0x1020
 	D3DVECTOR excludedTagPoint; // 0x1024
@@ -911,22 +901,22 @@ struct CPlayer : CPlayerBase {
 	int       airTricks; // 0x10D0
 	UINT      airComboCount; // 0x10D4
 	int       victoryAnimationRequested; // 0x10D8
-	D3DVECTOR respawnPosition; // 0x10DC, saved when the player drowns or falls, where the respawn puts him
-	int       respawnAngles[3]; // 0x10E8, saved when the player drowns or falls
+	D3DVECTOR respawnPosition; // 0x10DC, where the player comes back after drowning or falling
+	int       respawnAngles[3]; // 0x10E8
 	int       eventAnimation; // 0x10F4
 	Motion * eventPose; // 0x10F8
-	float     eventFrame; // 0x10FC, the frame of eventPose
+	float     eventFrame; // 0x10FC, of eventPose
 	float     transitionSeconds; // 0x1100
 	float     transitionWeight; // 0x1104
 	int       eventModel0; // 0x1108
 	int       eventModel1; // 0x110C
 	int       eventModel2; // 0x1110
-	struct CModel * replacementModels[3]; // 0x1114, replace the models of partModels
+	struct CModel * replacementModels[3]; // 0x1114, drawn in place of partModels
 	int      slopeAngle; // 0x1120
 	UINT      dashTimer; // 0x1124
 	int       downHeading; // 0x1128
 	int       stageAttribute; // 0x112C
-	int       inWater; // 0x1130, asked for the sound of the skates and for the trail on the water
+	int       inWater; // 0x1130, for the sound of the skates and the trail
 	int       waterAttribute; // 0x1134
 	D3DVECTOR waterPoint; // 0x1138
 	int       grindBraking; // 0x1144
@@ -935,8 +925,8 @@ struct CPlayer : CPlayerBase {
 	int       handplantAngleX; // 0x1150
 	int       handplantAngleZ; // 0x1154
 	int       handplantDownHeading;   // 0x1158
-	UINT      handplantFacing; // 0x115C, the yaw the player turns to for a handplant (downHeading + 0x8000)
-	int       halfpipeAirYaws[2]; // 0x1160, two angles: the yaw of the halfpipe air jump when it started and the one to turn to
+	UINT      handplantFacing; // 0x115C, the yaw of a handplant, downHeading + 0x8000
+	int       halfpipeAirYaws[2]; // 0x1160, the yaw at the start of the jump, and the one to turn to
 	BOOL      invincible; // 0x1168
 	BOOL      invisible; // 0x116C
 	int       ramTimer; // 0x1170
@@ -952,9 +942,9 @@ struct CPlayer : CPlayerBase {
 	virtual void DrawListFreezeCam(unsigned);
 	virtual void DrawListUncoveredPause(unsigned);
 
-	// Defined in JSRF/PlayerHelpers
+	// PlayerHelpers.cpp
 	void  SetModelColour(struct ModelMesh * mesh, DWORD colour);
-	// These do not use the player
+	// Many of these do not use the player
 	int   Pitch(D3DVECTOR * v);
 	int   Roll(D3DVECTOR * v);
 	int   SlopeAngle(int angle, D3DVECTOR * normal);
@@ -1014,7 +1004,7 @@ struct CPlayer : CPlayerBase {
 	void  MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int * indexPtr, float * tPtr, BOOL backwards, float distance);
 	void  PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * points, int count, int index, float t, BOOL backwards, float distance);
 
-	// Defined in JSRF/PlayerCollision
+	// PlayerCollision.cpp
 	void  FindWater(D3DVECTOR * position, int * angles);
 	void  AddStageQuery();
 	BOOL  HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from);
@@ -1038,7 +1028,7 @@ struct CPlayer : CPlayerBase {
 	int   TagUnderPlayer(struct CSysTagManagerChild * tag);
 	void  PlaceBackTag();
 	void  FollowTagStamina();
-	void  PlayReactionVoice1(); // defined in another object
+	void  PlayReactionVoice1();
 	int   SprayAnimation(D3DVECTOR * target);
 	void  CreatePaintEffect(D3DVECTOR * position);
 	int   FollowTagOutline(int yaw);
@@ -1047,13 +1037,12 @@ struct CPlayer : CPlayerBase {
 	int   PlayerContactSide(ColliderResult * contact);
 	int   ContactSide(ColliderResult * contact);
 	int   rollVsItem();
-	void  PlayLockOn(); // defined in another object
+	void  PlayLockOn();
 	void  Bump();
 	void  BumpPlayer();
-	void  PlayShoutVoice();       // defined in another object
-	void  PlayBump(); // defined in another object
+	void  PlayShoutVoice();
+	void  PlayBump();
 	void  Spray();
-	// Defined in other objects
 	void  playShortOrLongVoice();
 	void  playLongVoice3();
 	void  PlayProfKGoodJob();
@@ -1068,7 +1057,7 @@ struct CPlayer : CPlayerBase {
 	BOOL  FindSideRail(D3DVECTOR * from, D3DVECTOR * point, int * angles);
 	BOOL  LandOnGrindSurface();
 	int   MoveAlongLip(D3DVECTOR * out);
-	// Defined in JSRF/PlayerMovement (contacts of the sphere query by kind)
+	// PlayerMovement.cpp
 	int   FindEnemyContact(int * side, float * hitSpeed);
 	int   FindSlamContact(int * side, float * hitSpeed);
 	int   FindTrainOrFootContact(int * side, float * hitSpeed);
@@ -1080,17 +1069,15 @@ struct CPlayer : CPlayerBase {
 	int   MoveStep(int * angle, D3DVECTOR * from);
 	int   MoveAirborne(int * angle, D3DVECTOR * from);
 	int   AdvanceGrind(int * angle);
-	// Defined in other objects (called by TakePickups)
+	// What a pickup sounds like
 	void  PlayCanPickup();
 	void  PlayStaminaPickup();
 	void  PlayVsItemPickup();
 	void  PlayProfKGotGraffitiSoul();
 	void  PlayFlagGet();
 	BOOL  IsFacingBackwards();
-	// (end of the PlayerCollision declarations)
 
-	// Defined in other objects
-	// Called by CPlayerInput (PlayerCameraModes)
+	// Skating, talking, the end of a mission, and what makes the player come back
 	void EnterSkate(int landingKind);
 	void UpdateSkateState();
 	void DispatchSkateInAir(int angle);
@@ -1132,7 +1119,7 @@ struct CPlayer : CPlayerBase {
 	void UpdatePose();
 	void StopLoopSounds();
 	void ReleaseCurves();
-	// PlayerHits
+	// PlayerHits.cpp
 	int  MoveWallRide(int * out);
 	int  MovePipeAir(int * heading, int wantsHandplant);
 	int  FindPriorityContact(int * side, float * hitSpeed);
@@ -1184,7 +1171,7 @@ struct CPlayer : CPlayerBase {
 	void ApplyDeceleration();
 	void StopFallVoice();
 	int  IsFallingBackward();
-	// HalfpipeSkateState, AirborneState
+	// The halfpipe and the air
 	int ResolveHalfpipeLanding();
 	void UpdateHalfpipeSkateFrame();
 	void UpdateHalfpipeSkateState();
@@ -1241,7 +1228,7 @@ struct CPlayer : CPlayerBase {
 	void PlaySkateSound(int kind);
 	float EntryAnimationFrames(int animationId);
 	void PlayPlayerCue(UINT cue);
-	// PlayerCombo
+	// PlayerCombo.cpp
 	void UpdateClearOverlay();
 	int ThrowBombOrBall(int isBall, int targetId);
 	int PlaceMine();
@@ -1258,9 +1245,9 @@ struct CPlayer : CPlayerBase {
 	void wallrideHandplantScore();
 	void ShowHandplantPopup();
 	void EndCombo();
-	// PlayerItems
+	// The animations and the poses
 	Motion * EntryAnimation(int animationId, int ignoreTired);
-	UINT GetAnimationFlags(int animationId); // moveFlags of the entry in g_playerAnimEntries
+	UINT GetAnimationFlags(int animationId); // eANIMFLAG
 	void PlaySelectVoice();
 	void PlayDefeatVoice();
 	void PlayInvisibleEnable();
@@ -1279,7 +1266,7 @@ struct CPlayer : CPlayerBase {
 	void PoseFirstThenFollowLean();
 	int IsAnimationOnce(int animationId);
 	Motion * EntryAnimationVariant(int animationId, int variant);
-	// PlayerHits
+	// PlayerHits.cpp
 	void GroundPlayerContact(int side, float hitSpeed);
 	void AirPlayerContact(int side, float hitSpeed);
 	int GrindPlayerContact(int side, float hitSpeed);
@@ -1357,7 +1344,7 @@ struct CPlayer : CPlayerBase {
 	int GroundTiredRamPush();
 	int AirTiredRamPush();
 	int GrindTiredRamPush();
-	// callees defined in other objects
+	// The wallride
 	void SetLayerAnimation(int clip, int frameCount);
 	void PlayReactionVoice0();
 	void PlayReactionVoice2();
@@ -1376,7 +1363,7 @@ struct CPlayer : CPlayerBase {
 	void UpdateWallrideFrame();
 	int  UpdateWallride();
 	int  TickWallride();
-	// PlayerGrind
+	// The grind, the halfpipe and the handplant
 	void  UpdateGrindState();
 	void  DispatchGrindInAir(int index);
 	void  DispatchGrindOnGround(int index);
@@ -1412,7 +1399,7 @@ struct CPlayer : CPlayerBase {
 };
 
 
-// Spawned as an action object. Holds a copy of the pickups from the mission bin.
+// The pickups of a mission
 struct CPickupList : CActBase {
 	Pickup * allocatedPickups; // 0x44
 	UINT     count;            // 0x48
@@ -1428,11 +1415,11 @@ struct CPickupList : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 };
 
-// Draw-tree view for the mystery tape collection screen
+// The view of a mystery tape when it is collected
 struct CMysteryTapeCollectView : CDrawBase {
-	void * m_lpvMiscFile; // 0x98, FileGet(eFILETYPE_MISC, 0, 5, 1)
-	float  animFrame;      // frame value advanced by AdvanceFrame
-	BOOL   soundPlayed;      // set once the collect sound has played
+	void * m_lpvMiscFile; // 0x98
+	float  animFrame;
+	BOOL   soundPlayed;
 	DWORD  m_dwTapeID;    // 0xA4
 
 	CMysteryTapeCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwTapeID);
@@ -1444,12 +1431,12 @@ struct CMysteryTapeCollectView : CDrawBase {
 
 // A camera: what SampleCameraAnim starts from and what it fills
 struct CameraBlock {
-	D3DVECTOR position;  // copied to CDrawBase::cameraPosition
-	D3DVECTOR target;    // the point looked at, copied to CDrawBase::cameraTarget; CPlayDemo starts from the difference to position
-	DWORD     roll;  // copied to CDrawBase::cameraRoll
-	DWORD     fov;  // copied to CDrawBase::cameraFov; the default blocks set 0x3555 in roll and 0 here, which the animation replaces
-	float     nearZ; // 0x20, SetProjection's near plane
-	float     farZ;  // 0x24, SetProjection's far plane
+	D3DVECTOR position;  // for CDrawBase::cameraPosition
+	D3DVECTOR target;    // for CDrawBase::cameraTarget; CPlayDemo starts from the difference to position
+	DWORD     roll;  // for CDrawBase::cameraRoll
+	DWORD     fov;  // for CDrawBase::cameraFov
+	float     nearZ; // 0x20, for SetProjection
+	float     farZ;  // 0x24, for SetProjection
 	DWORD     pad_0x28[6];
 };
 
@@ -1460,18 +1447,17 @@ struct CameraBlockFile {
 	CameraBlock camera;     // 0x08
 };
 
-// List of graffiti souls spawned by CSpawnedGraffitiSoul: nodes are
-// appended at the tail and get increasing ids.
+// The graffiti souls that are there. Each new one gets the next id
 struct GraffitiSoulNode {
 	GraffitiSoul             soul;
 	UINT                     id;       // 0x30
-	GraffitiSoulNode     * * prevLink; // 0x34, the pointer that points to this node
+	GraffitiSoulNode     * * prevLink; // 0x34, what points to this node
 	GraffitiSoulNode       * next;     // 0x38
 };
 
 struct GraffitiSoulList {
 	GraffitiSoulNode   * head;
-	GraffitiSoulNode * * tail; // &head when empty, else &last->next
+	GraffitiSoulNode * * tail; // the last node's next, or head
 	UINT                 counter;
 
 	~GraffitiSoulList() { }
@@ -1482,19 +1468,18 @@ struct GraffitiSoulList {
 	GraffitiSoulNode * GetHead();
 };
 
-// Action class with vtable 0x001CA6C8: an object at a position that stays
-// until its eFLAGLIST_RIDDLETAPE flag is set, with a collider and one model
+// A mystery tape (vtable 0x001CA6C8). It stays until its flag in eFLAGLIST_RIDDLETAPE is set
 struct CMysteryTape : CActBase {
 	D3DVECTOR           position;
-	DWORD               flagIndex; // MysteryTapePlacement::flagIndex
-	CModel    * model;   // FileGet(eFILETYPE_MISC, 0, 1, 0x11)
-	void              * animation; // FileGet(eFILETYPE_MISC, 0, 4, 8)
-	float               animFrame; // frame value, advanced by Exec1Default
-	BOOL                notCollected; // flag not set yet
-	BOOL                inView; // result of GetFadeInView
-	int                 regionHandle; // handle for CStageRegions::IsVisible
-	float               light; // light value from LightStack::LightValue
-	float               fade; // fade from GetFadeInView
+	DWORD               flagIndex; // in eFLAGLIST_RIDDLETAPE
+	CModel    * model;
+	void              * animation;
+	float               animFrame;
+	BOOL                notCollected;
+	BOOL                inView;
+	int                 regionHandle; // for CStageRegions::IsVisible
+	float               light;
+	float               fade;
 	ColliderSphereQuery query;
 
 	CMysteryTape(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, MysteryTapePlacement * param);
@@ -1509,23 +1494,22 @@ struct CMysteryTape : CActBase {
 	virtual void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 };
 
-// Action class with vtable 0x001CA748: a spawned graffiti soul with a
-// collider and two misc-file models
+// A graffiti soul in the stage (vtable 0x001CA748)
 struct CSpawnedGraffitiSoul : CActBase {
 	GraffitiSoul        soul;     // 0x44
-	int                 regionHandle; // handle from CStageRegions::FindRegion
-	float               animFrame; // frame value, advanced by Exec0Default
-	BOOL                inView; // result of GetFadeInView
-	float               light; // light value from LightStack::LightValue
-	UINT                nodeId; // id of this soul's node in g_graffitiSoulList
-	DWORD               soulId; // soul.soulId
-	CModel    * model;   // FileGet(eFILETYPE_MISC, 0, 1, 4)
-	CModel    * secondModel;   // FileGet(eFILETYPE_MISC, 0, 1, 5)
-	void              * animation; // FileGet(eFILETYPE_MISC, 0, 4, 3)
+	int                 regionHandle;
+	float               animFrame;
+	BOOL                inView;
+	float               light;
+	UINT                nodeId; // in g_graffitiSoulList
+	DWORD               soulId;
+	CModel    * model;
+	CModel    * secondModel;
+	void              * animation;
 	DWORD               unused_0x98;
-	BOOL                uncollected; // CSaveData::IsSoulSpawnedUncollected
+	BOOL                uncollected;
 	ColliderSphereQuery query;
-	float               fade; // fade from GetFadeInView
+	float               fade;
 
 	CSpawnedGraffitiSoul(CActBase * parent, eACTID index, eACTFLAG bitfieldValue, GraffitiSoul * soul);
 	virtual ~CSpawnedGraffitiSoul();

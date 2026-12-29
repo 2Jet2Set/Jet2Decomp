@@ -20,50 +20,37 @@ What the files of the tag editor need: its quads, tables and texts.
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 #include "../Hud/Timer.hpp"
 
-// ---------------------------------------------------------------------------------------------
-// Runtime and XAPI
-
 void SetFadeEndColour(DWORD packed, float fSpeed);
 float TextStringWidth(float scale, char * text);
 
 UINT Random();
 
-// ---------------------------------------------------------------------------------------------
-// Graphics
-
-// The vertex buffers of quads that g_drawFactory makes with its slot at 0x24 (Graffiti.hpp)
-
-// The quad buffers of the editor: the backgrounds of the pictures by tag size, the canvas, one not
-// used, the brush cursor, the background of the canvas (0x25C300-0x25C320)
+// The quads of the editor; g_pictureBackgroundQuads by tag size
 extern CQuadBatch * g_pictureBackgroundQuads[5];
 extern CQuadBatch * g_editorPictureQuads;
 extern CQuadBatch * g_unusedQuads;
 extern CQuadBatch * g_brushCursorQuads;
 extern CQuadBatch * g_canvasBackgroundQuads;
 
-// ---------------------------------------------------------------------------------------------
-// Tables
-
-// Names of the texts by language: sets of six pointers
+// The texts by language
 extern char ** graffitiMenuStrings[6];
 extern char ** g_okHintTexts[6];
-extern char ** g_backHintTexts[6];   // the lines of the text on the first page; the hints
-extern char ** g_saveHintTexts[];    // the hints at the bottom
+extern char ** g_backHintTexts[6];
+extern char ** g_saveHintTexts[];
 extern char ** g_entryHintTexts[6];
 extern char ** g_eraseWarningTexts[6];
-extern char ** g_screenDescriptions[];    // the lines of the pages
-// The request to reconnect the controller, by language and port (VersusTagSelectStart's data)
+extern char ** g_screenDescriptions[];    // then by eGRAFFITISCREEN
+// By language, then by port
 extern char ** reconnectController[6];
 extern UINT g_activeController;
 
-// The digits ("0" to "9") and the names of the kinds of tag, as drawTextNow takes them
 extern char * g_digitStrings[10];
 extern char * g_tagSizeNames[];
-extern char * g_bigDigitStrings[10];   // the digits again, for the big numbers
+extern char * g_bigDigitStrings[10];
 
-// The tables of the menu pages, by index of an entry
+// By the entry of the list of tools
 extern int g_mainEntryScreens[];
-// The scene of the picture of a size: where the models look (x, y) and how far they are (depth)
+// Where the scene of a picture stands
 struct ScenePosition {
 	float x;
 	float y;
@@ -71,16 +58,15 @@ struct ScenePosition {
 };
 extern ScenePosition g_scenePositions[]; // by zoom * 5 + tag size
 extern float g_partsSceneDepths[];     // by tag size
-extern int g_wallByTagSize[];        // by tag size: the flag of wallShown (menu+0x31E2) to set
+extern int g_wallByTagSize[];        // by tag size, the index in CGraffitiMenu::wallShown
 extern float g_keyboardPage0Transform[];      // the texture transforms of the three pages of the keyboard
 extern float g_keyboardPage1Transform[];
 extern float g_keyboardPage2Transform[];
-extern BYTE g_screenHasText[];       // per entry, whether the page shows a line of text for it
+extern BYTE g_screenHasText[];       // by eGRAFFITISCREEN, the tool has a hint
 
-extern UINT  g_pulseAlpha;   // the alpha of the pulse, 0x60 to 0xFF
+extern UINT  g_pulseAlpha;   // 0x60 to 0xFF
 
-// The pulse of the highlighted wall: 0.5 when the menu opens, then down by 1/60 a frame
-// (Exec0Default); g_wallTintRate is its rate
+// The wall under the cursor: the rate of its tint, and how long it still pops out, from 0.5 on
 extern float g_wallTintRate;
 extern float g_wallPopTime;
 // The tint of the highlighted wall, 0 to 1
@@ -88,30 +74,29 @@ extern float g_wallTint;
 
 extern BYTE g_pickerCursorMask[];   // 10 by 10: the shape of the picker cursor
 extern BYTE g_pickerFrameMask[];   // 20 by 20: the frame of the picker
-extern BYTE g_pickerColours[];   // the colours of the picker, three bytes each (red, green, blue)
-// The bitmaps of the brush sizes (24 by 24 bytes each, nonzero is set): the first set, and the second, used by
-// the brush (also the five glyphs of the picker, 24 by 120)
+extern BYTE g_pickerColours[];   // three bytes each: red, green, blue
+// The bitmaps of the brush, 24 by 24 bytes for each size: the outline, and the shape (the
+// colour picker shows it too)
 extern BYTE g_brushOutlines[][24];
 extern BYTE g_brushShapes[][24];
 
-// Tables of the scene, by the tag size and by the page
-extern BYTE g_cameraFollowsBrush[][5];   // whether the page of the menu has a selection box to centre on
+extern BYTE g_cameraFollowsBrush[][5];   // by zoom and tag size, the view follows the brush
 struct PictureScale { float x; float y; };
 extern PictureScale g_pictureScales[5];
-extern float g_stampTexTransform[7];    // the texture transform of the stamp picker; two of its terms are set per stamp
+extern float g_stampTexTransform[7];    // of the stamp shown
 #define g_stampU g_stampTexTransform[2]
 #define g_stampV g_stampTexTransform[5]
 struct StampOffset { float u; float v; };
 extern StampOffset g_stampOffsets[];
 
-// The frame of the picture of a tag by zoom * 5 + tag size (0x2C bytes)
+// Where the picture of a tag is drawn and which part of its texture it covers, by zoom * 5 + tag size
 struct PictureFrame {
 	float left;        // 0x00
 	float top;         // 0x04
-	UINT  pitch;       // 0x08, the pixels in a row of the texture
+	UINT  pitch;       // 0x08, pixels in a row of the texture
 	float u0;          // 0x0C
 	float v0;          // 0x10
-	float u1;          // 0x14, the part of the texture the picture covers
+	float u1;          // 0x14
 	float v1;          // 0x18
 	float unused_0x1C;
 	float unused_0x20;
@@ -120,7 +105,7 @@ struct PictureFrame {
 };
 extern PictureFrame g_pictureFrames[15];
 
-// The texture rectangle of the background of the canvas, by tag size (0x10 bytes)
+// By tag size
 struct CanvasBackgroundUV {
 	float u0;
 	float v0;
@@ -128,19 +113,19 @@ struct CanvasBackgroundUV {
 	float v1;
 };
 extern CanvasBackgroundUV g_canvasBackgroundUVs[];
-// The texture coordinates of the four corners of the background of a picture (0x20 bytes)
+// The four corners, by tag size
 struct PictureBackgroundUV {
 	float c[8];
 };
 extern PictureBackgroundUV g_pictureBackgroundUVs[];
 extern GraffitiPos g_picturePositions[5];
-extern GraffitiVertex g_pictureBackgroundVertices[5][4]; // the quads, drawn through g_pictureBackgroundQuads
+extern GraffitiVertex g_pictureBackgroundVertices[5][4]; // drawn through g_pictureBackgroundQuads
 
 // By brush size and by zoom: the reach of the brush, its scale and its least offset
 extern float g_brushReach[5];
 extern float g_zoomScales[3];
 extern float g_brushMinOffset[5];
-// By brush size: the mask of the spread of the grains, the pause between two grains and their speed; and the spread
+// By brush size: how far the grains spread, the pause between two and their speed
 extern UINT  g_grainScatterMasks[5];
 extern UINT  g_grainDelays[5];
 extern float g_grainSpeeds[5];
@@ -158,51 +143,46 @@ extern UINT g_stampBitmaps[64][32];
 // The stamp shown, one dword a pixel (0 or 1)
 extern UINT g_stampPixels[32 * 32];
 
-// The per size tables of a tag (five sizes)
-extern UINT g_pictureCounts[5];   // the number of pixels of the picture
-extern UINT g_thumbnailCounts[5]; // the number of pixels of the thumbnail
-extern UINT g_compressedDwords[5];   // the number of dwords of the compressed picture
+// The sizes of the pictures of a tag, by tag size
+extern UINT g_pictureCounts[5];   // pixels
+extern UINT g_thumbnailCounts[5];
+extern UINT g_compressedDwords[5];
 struct TagExtent {
-	UINT columns;   // the tiles of the picture in the texture of the menu
+	UINT columns;   // tiles in the texture of the menu
 	UINT rows;
-	UINT pitch;     // the width of the picture in pixels
+	UINT pitch;
 };
 extern TagExtent g_pictureExtents[5];
-extern UINT g_picturePixels[5];   // the number of pixels of the picture (the 32 bit copy)
-extern UINT g_pictureBytes[5];   // the size of the buffer of the 32 bit pixels
+extern UINT g_picturePixels[5];   // of the copy in 32 bits
+extern UINT g_pictureBytes[5];   // the same in bytes
 struct TagTiles {
-	UINT columns;   // the picture in tiles of 128 by 128 pixels
+	UINT columns;   // of 128 by 128 pixels
 	UINT rows;
 };
 extern TagTiles g_tileGrids[5];
-extern UINT g_pictureWidths[5];   // the width of the picture in pixels
-extern UINT g_bufferSizes[5][4]; // the sizes of the four buffers of a tag save, by size
-extern char * tagSaveImagePaths[5];   // the image of each tag size
-extern char * g_saveImageName;   // the name of the file of the image copied beside the save
+extern UINT g_pictureWidths[5];
+extern UINT g_bufferSizes[5][4]; // of the four buffers of a save
+extern char * tagSaveImagePaths[5];
+extern char * g_saveImageName;   // of the image that is copied beside the save
 
 // The buffers of a tag: the pixels, the thumbnail and the picture in 16 bits (565, 0xC618 is clear), and the
 // buffers of a save of it
-extern DWORD * g_savedPixels;   // a copy of the pixels of the picture
-extern WORD * g_savedThumbnail;  // the thumbnail, every 4th or 8th pixel
-extern WORD * g_savedPicture;    // the picture in 16 bits
+extern DWORD * g_savedPixels;
+extern WORD * g_savedThumbnail;  // every 4th or 8th pixel
+extern WORD * g_savedPicture;
 extern WORD   g_thumbnail[];
-extern BYTE   g_tagHeader[16];   // the header of the save: the size, then 'JSRF'
-extern WCHAR  g_saveGameName[];     // the name of the save game, GRAFFITInnn
+extern BYTE   g_tagHeader[16];   // of the save: the size, then 'JSRF'
+extern WCHAR  g_saveGameName[];     // GRAFFITInnn
 extern WORD * g_picture16;
 extern DWORD * g_picture32;
-extern WORD * g_tagBufferSS;   // the work buffers that the picture of the tag goes to, by size
+extern WORD * g_tagBufferSS;   // the picture of the tag, by size
 extern WORD * g_tagBufferS;
 extern WORD * g_tagBufferM;
 extern WORD * g_tagBufferL;
 extern WORD * g_tagBufferXL;
 
-// ---------------------------------------------------------------------------------------------
-// The graffiti menu
-
 #include "CGraffitiMenu.hpp"
 
-// The page that picks a graffiti (eACTID 0x1DE3, vtable 0x001DA2C0, 0xFC bytes; GraffitiTagEdit), as far as these
-// objects use it
 #include "CGraffitiPicker.hpp"
 
 #include "CGraffitiCreator.hpp"

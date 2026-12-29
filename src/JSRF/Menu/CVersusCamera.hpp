@@ -10,13 +10,13 @@ children.
 #include "../../MUSASHI/MMatrix.hpp"
 #include <xtl.h>
 
-extern D3DRECT g_menuViewport;   // the viewport of the menu
+extern D3DRECT g_menuViewport;
 
 struct CVersusCamera : CDrawBase {
-	float  from[3];   // 0x98, the eye of the camera
+	float  from[3];   // 0x98, where the camera is
 	float  to[3];     // 0xA4, the point it looks at
 
-	CVersusCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // size 0xB0
+	CVersusCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusCamera();
 	virtual void DrawListDefault(unsigned drawPass);
 	void ResetView();

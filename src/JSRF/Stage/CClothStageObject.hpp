@@ -11,7 +11,6 @@ collision sphere.
 #include "../Player/CPlayer.hpp" // ColliderSphere, ColliderSphereQuery, CClothGrid
 #include "../../MUSASHI/MMatrix.hpp"
 
-// the callers pass 0 for unused
 void GetRotationCoord(int * out, int unused);
 
 void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
@@ -66,7 +65,7 @@ struct CClothStageObject : CActBase {
 	int                   alpha;       // 0x140
 	BYTE                  pad_0x144[0x184 - 0x144];
 	int                   visibility;   // an eMODELVISIBILITY
-	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
+	float                 depth;   // from GetModelVisibility, becomes m_fZ
 	int                   stateFrames;
 	int                   state;       // 0x190
 	float                 radius;      // 0x194

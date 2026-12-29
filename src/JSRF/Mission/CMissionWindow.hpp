@@ -9,7 +9,7 @@ questions about the camera and the player.
 
 #include "../Hud/CCaption.hpp"   // CModel, FileGet
 
-// A CTargetMarker that follows a point
+// A CTargetMarker for a point
 struct SpriteSlot {
 	int    kind;       // 0x00, -1 when free
 	eACTID id;         // 0x04, the action of the sprite, -1 when none
@@ -17,7 +17,6 @@ struct SpriteSlot {
 	DWORD  unused_0x0C;
 };
 
-// A 4x4 matrix of floats, copied as a block
 struct Matrix4 {
 	float m[16];
 };
@@ -85,13 +84,13 @@ struct CMissionWindow : CActBase {
 	SpriteSlot sprites[16];   // 0xA4
 	QueuedModel  models[0x40];  // 0x1A4
 	UINT   modelCount;      // 0x16A4
-	int    exitName;         // the exit name whose marker is shown, -1 none
+	int    exitName;         // the exit whose name is shown, -1 for none
 	DWORD  partFlags;      // eWINDOWPART, the parts that are on
-	DWORD  playerBubbleFlags;      // BUBBLE_...
+	DWORD  playerBubbleFlags;      // BUBBLE_*
 	DWORD  unused_0x16B4;
-	eACTID cameraId;      // id of the camera object (PlayerCamera) of the player
-	DWORD  controller;      // the controller of the player
-	int    pad;      // CPlayer::controllerIndex of the player
+	eACTID cameraId;      // the player's PlayerCamera
+	DWORD  controller;      // PlayerSetup::controller
+	int    pad;      // CPlayer::controllerIndex
 	int    comboCount;
 	int    numberValue;
 	int    trickScore;
@@ -101,20 +100,18 @@ struct CMissionWindow : CActBase {
 	int    trick;
 	int    trickKind;
 	BYTE   pad_0x16E4[0x16F0 - 0x16E4];
-	int    shownKind;      // the kind of the clear screen or the menu shown
+	int    shownKind;      // of the clear screen or the menu that is shown
 	int    lastClearType;
 	DWORD  unused_0x16F8;
 	DWORD  unused_0x16FC;
-	// 0x80000000: the clear screen is gone, 0x50000000: the menu is gone, 0x20000000: an exit's sign is shown
 	DWORD  windowFlags;
-	DWORD  menuEntry;      // set by CMissionEndMenu::CloseMenu
+	DWORD  menuEntry;      // the entry that was chosen in CMissionEndMenu
 
 	CMissionWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID cameraId);
 	virtual ~CMissionWindow();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

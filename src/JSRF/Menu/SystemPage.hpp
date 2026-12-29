@@ -11,7 +11,7 @@ sprites and a background.
 struct CSystemPage : CActBase {
 	DWORD            unused_0x44;
 	int              selected;      // the item under the cursor
-	int              previous;      // same, the one that is shown
+	int              previous;      // the one that is shown
 	CModel * pageTitle;       // 0x50
 	CModel * sprites[2];      // 0x54
 	BYTE             pad_0x5C[0x64 - 0x5C];
@@ -31,7 +31,6 @@ struct CSystemPage : CActBase {
 	virtual void DrawListDefault(unsigned);
 	void DrawSpriteLit(int index, float amount);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

@@ -7,32 +7,32 @@ An animation of a model (a motion); KeyframeAnimation.cpp poses and draws the me
 
 #include <xtl.h>
 
-// Three 16-bit angles (0x10000 is a turn)
+// 0x10000 is a full turn
 struct AngleTriple {
 	short x;
 	short y;
 	short z;
 };
 
-// One array per channel with an element per frame
+// By frame
 struct KeyArrays {
 	D3DVECTOR *   translation; // 0x00
 	AngleTriple * rotation;    // 0x04
 	D3DVECTOR *   scale;       // 0x08
 };
 
-// The keys of one bone (0x10 bytes): the channels that are present and their arrays
+// The keys of one bone
 struct BoneKeys {
-	DWORD     channels; // 0x00, eANIMCHANNEL bits
+	DWORD     channels; // 0x00, eANIMCHANNEL, the arrays that are there
 	KeyArrays arrays;   // 0x04
 };
 
-// An animation (made by AllocAnimation): the keys of every bone
+// A motion, the keys of every bone
 struct Motion {
-	BYTE          channels; // 0x00, all channels in use (0x15)
+	BYTE          channels; // 0x00, eANIMCHANNEL, those of all bones
 	BYTE          bones;    // 0x01
 	short         frames;   // 0x02
-	BoneKeys * keys;    // 0x04, one per bone, then the arrays
+	BoneKeys * keys;    // 0x04, by bone; the arrays lie behind them
 };
 
 #endif

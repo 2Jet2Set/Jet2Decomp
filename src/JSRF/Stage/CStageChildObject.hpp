@@ -19,13 +19,13 @@ struct StageChildRecord {
 	int       motionKey;   // 0x08, -1 for none
 	int       motion2Key;  // 0x0C, -1 for none
 	float     gravity;     // 0x10
-	float     friction;    // 0x14, fraction of the speed lost per contact
+	float     friction;    // 0x14, the part of the speed that is lost at a contact
 	float     spinSpeedZ;    // below this speed along z the object settles its first turn
 	float     spinSpeedX;    // the same along x
 	D3DVECTOR offset;      // 0x20, of the object from the parent
-	float     angles[3];   // 0x2C, degrees, the object's turn from the parent
-	float     rest[3];     // 0x38, the angle (degrees) the three axes turn back to
-	UINT      frames;      // 0x44, frames the object follows the parent after the hit
+	float     angles[3];   // 0x2C, in degrees, from the parent
+	float     rest[3];     // 0x38, in degrees, what the three axes turn back to
+	UINT      frames;      // 0x44, how long the object follows the parent after the hit
 	DWORD     unused_0x48;
 };
 

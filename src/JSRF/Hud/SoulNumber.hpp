@@ -7,10 +7,9 @@ shown for 120 frames and fades out.
 #define SOULNUMBER_HPP
 
 #include "TrickName.hpp"   // the quad object, the tables of glyphs, g_textRowPositions
-// Plays a sound (CSpriteChild, whose header cannot be included together with the quad object)
 void __cdecl PlaySystemSound(UINT soundId);
 
-// Where the digits are put
+// Where the digits sit
 extern float g_counterDigitOffsets[3][2];
 
 struct CSoulNumber : CActBase {
@@ -22,26 +21,25 @@ struct CSoulNumber : CActBase {
 		STATE_ENDS
 	};
 
-	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 4)
-	int             digits[3];       // 0x48, glyph per digit (0 fill) of value, WriteDigits with 3 digits
-	MenuVertex  label[4];        // 0x54, the label
+	CQuadBatch *   quad;            // 0x44
+	int             digits[3];       // 0x48, of value, 0 in front
+	MenuVertex  label[4];        // 0x54
 	MenuVertex  vertices[4];     // 0xB4, one glyph
-	int             texIndex;        // 0x114, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	UINT            saved;           // 0x118, state of the quad object
-	int             value;           // 0x11C, owner's GetPlayerWord(11) + 1
-	int             shown;           // 0x120, value when the digits were made
-	int             row;             // 0x124, constructor argument 4, the row of g_textRowPositions
+	int             texIndex;        // 0x114
+	UINT            saved;           // 0x118, the number of quads in the batch
+	int             value;           // 0x11C, from 1
+	int             shown;           // 0x120, the value of the digits
+	int             row;             // 0x124, the row of g_textRowPositions
 	UINT            state;           // 0x128
 	UINT            counter;         // 0x12C
 	int             alpha;           // 0x130, 0xFF to 0
-	eACTID          ownerId;         // 0x134, the object that counts
+	eACTID          ownerId;         // 0x134, the window of the player
 
 	CSoulNumber(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int row, eACTID ownerId);
 	virtual ~CSoulNumber();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; slot 10, Exec0FreezeCam, is the base no-op)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListFreezeCam(unsigned phase) { DrawListDefault(phase); }

@@ -10,7 +10,7 @@ CLapCounter, the laps in a player's window: the lap, a slash and the number of l
 #include "../Mission/MissionStats.hpp"
 void FillPauseSummary(struct MissionStats * out);
 
-// Offsets of the strips by the camera layout (x, then y)
+// Where the two numbers sit; g_lapLayoutOffsets by player + 4 * the number of cameras
 extern float g_lapDigitX;
 extern float g_lapDigitY;
 extern float g_lapsDigitX;
@@ -18,26 +18,25 @@ extern float g_lapsDigitY;
 extern float g_lapLayoutOffsets[][3];
 
 struct CLapCounter : CActBase {
-	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 4)
-	int             lap;            // 0x48, owner's GetPlayerWord(9)
+	CQuadBatch *   quad;           // 0x44
+	int             lap;            // 0x48
 	int             lapMade;        // 0x4C
-	int             laps;           // 0x50, the 4th dword of the block that FillPauseSummary fills: the row of g_hudDigitGlyphs
+	int             laps;           // 0x50, from FillPauseSummary
 	MenuVertex  vertices[4][4]; // 0x54, four quads
-	int             texIndex;       // 0x1D4, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	UINT            saved;          // 0x1D8, state of the quad object
-	int             player;         // 0x1DC, the owner's viewport (CMissionWindow::GetViewportIndex)
+	int             texIndex;       // 0x1D4
+	UINT            saved;          // 0x1D8, the number of quads in the batch
+	int             player;         // 0x1DC, the owner's viewport
 	DWORD           unused_0x1E0;
 	int             phase;          // 0x1E4
 	DWORD           unused_0x1E8;
-	int             alpha;          // 0x1EC, 0xFF
-	eACTID          ownerId;        // 0x1F0, constructor argument 4
+	int             alpha;          // 0x1EC
+	eACTID          ownerId;        // 0x1F0
 
 	CLapCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CLapCounter();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

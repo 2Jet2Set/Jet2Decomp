@@ -13,7 +13,7 @@ What RibbonTrail.cpp needs; the class is in CRibbonTrail.hpp.
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
 
-// A vertex of the ribbon (0x18 bytes), two per point
+// A vertex of the ribbon, two per point
 struct TrailVertex {
 	D3DVECTOR position;  // 0x00
 	DWORD     colour;    // 0x0C
@@ -21,7 +21,7 @@ struct TrailVertex {
 	float     across;       // 0x14, texture coordinate across
 };
 
-// The ribbon in the view of one camera (0x14 bytes): a ring of positions from first to last
+// The ribbon in the view of one camera: a ring of positions from first to last
 struct TrailEntry {
 	eACTID      drawActID;  // 0x00, the camera
 	UINT        first;      // 0x04, oldest point

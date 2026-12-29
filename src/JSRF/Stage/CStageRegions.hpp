@@ -11,7 +11,7 @@ visible from the camera's.
 
 struct CStageRegions {
 	struct StageVisuals * visuals;    // 0x04, StageBin::fileVisuals
-	DWORD                     visible[8]; // 0x08, bit per region
+	DWORD                     visible[8]; // 0x08, a bit for each region
 
 	virtual ~CStageRegions();
 

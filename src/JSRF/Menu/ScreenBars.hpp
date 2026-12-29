@@ -8,7 +8,7 @@ CScreenBars, two bars that slide in from the top and the bottom of the screen an
 #include "../Event/Action.hpp"
 #include "../Core/CBatchBuffer.hpp" // g_texIndexPerStage
 
-// A vertex of the bars (0x18 bytes) as the quad batch draws it
+// A vertex of the bars as the quad batch draws it
 struct BarVertex {
 	float x;
 	float y;
@@ -33,26 +33,25 @@ struct CScreenBars : CActBase {
 		CLOSE_AT_END = 1 << 31 // of the move
 	};
 
-	UINT                 closeFlags;       // 0x44, constructor argument; bit 31 deletes the action after the bars have moved
+	UINT                 closeFlags;       // 0x44, CLOSE_AT_END
 	CQuadBatch *  quads;          // 0x48
 	BarVertex   top[4];         // 0x4C
 	BarVertex   bottom[4];      // 0xAC
 	int                  target;      // 0x10C, where the bars should be: 0 off the screen, 1 bars of 100 pixels, 2 the screen is covered
-	int                  lastTarget;      // 0x110, the place they reached last
+	int                  lastTarget;      // 0x110, the one they reached last
 	int                  state;          // 0x114
 	int                  unused_0x118;     // 0x118
-	float                step;      // 0x11C, the step per frame
-	float                moveFrames;      // 0x120, the frames a move takes
+	float                step;      // 0x11C, a frame
+	float                moveFrames;      // 0x120, that a move takes
 	float                moveEnd;      // 0x124, where the move ends
-	float                depth;      // 0x128, constructor argument, the sort key
-	float                alpha;      // 0x12C, the alpha
+	float                depth;      // 0x128, the sort key
+	float                alpha;      // 0x12C
 
 	CScreenBars(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int target, float depth, UINT closeFlags);
 	virtual ~CScreenBars();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Execute and draw as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

@@ -28,8 +28,7 @@ void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float th
 void __cdecl SetWindowItemRoulette(UINT ActID, int stop);
 BOOL __cdecl IsWindowItemRouletteDone(UINT ActID);
 
-// The mission script commands that go through the windows and the overlays (CmdArg is in
-// CMission.hpp; this unit declares its own copy, see the .cpp)
+// The commands of a mission that go through the windows and the overlay
 union CmdArg;
 void ShowPlayerCountdown(CmdArg * args);
 void __cdecl SetPlayerOverlay0(CmdArg * args, int flag);

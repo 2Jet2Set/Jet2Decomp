@@ -39,7 +39,7 @@ struct MotionStageEntry {
 	int                      soundHandle;
 	float                    frameStep;       // 0.5 for the models 0x812 and 0x813, else 1
 	CModel *      model;            // 0x8C
-	Motion *     activeMotion;       // the motion in use
+	Motion *     activeMotion;       // the one in use
 	Motion *     motion;         // 0x94
 	float                    frame;          // 0x98
 	Motion *     motion2;        // 0x9C
@@ -55,7 +55,7 @@ struct MotionStageEntry {
 	int                      alpha;          // 0xF4
 	float                    matrix[16];     // 0xF8
 	int                      visibility;      // an eMODELVISIBILITY
-	float                    depth;      // depth from GetModelVisibility, becomes m_fZ
+	float                    depth;      // from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;          // 0x144
 	float                    radius;         // 0x148

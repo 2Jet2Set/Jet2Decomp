@@ -13,17 +13,17 @@ The table of the versus games; the class is in CVersusModeSelect.hpp.
 // The number of pads at the last call of ReadPads
 extern UINT g_lastPadCount;
 
-// The row of the table of the games (0x22CEE0, 0x6F rows of five words) that holds a set of picks
+// A game that the picks of CVersusModeSelect can make
 struct VsModeGame {
-	int game;       // 0x00, compared with CVersusModeSelect::game
-	int kind;       // 0x04, with its kind
-	int stage;      // 0x08, with its stage
-	int count;      // 0x0C, with its playerCount
+	int game;       // 0x00
+	int kind;       // 0x04
+	int stage;      // 0x08
+	int count;      // 0x0C, playerCount
 	int unused_0x10;
 };
 extern VsModeGame g_vsModeGames[0x6F];
 
-// A line of the notice of state 10, shown when its language is the current one
+// A line of the notice that a pad is missing, by language
 struct VsModeLabel {
 	int    language;
 	char * text;

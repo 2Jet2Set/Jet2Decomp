@@ -13,9 +13,9 @@ and CSmallExplosion2 (vtable 0x001CE178).
 #include "../../MUSASHI/MMatrix.hpp"
 
 struct CExplosion : CActBase {
-	int                 handle;   // 0x44, the effect that CEffectManager::CreateEffect started
-	int                 counter;  // 0x48, frames left
-	ColliderSphereQuery query;    // 0x4C, the collider is at 0x54
+	int                 handle;   // 0x44, in CEffectManager
+	int                 counter;  // 0x48
+	ColliderSphereQuery query;    // 0x4C
 
 	CExplosion(CActBase * lpParent, eACTID ActID, eACTFLAG Flags) : CActBase(lpParent, ActID, Flags) {}
 	virtual ~CExplosion();

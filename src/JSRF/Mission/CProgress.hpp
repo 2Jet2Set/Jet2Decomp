@@ -16,7 +16,7 @@ struct CProgress : CDrawBase {
 	UINT                fiveFrameTimer; // 0xA0
 	UINT                flags;       // 0xA4
 	LARGE_INTEGER       startTime;   // 0xA8
-	int                 sound;       // 0xB0, handle of the sound Show plays
+	int                 sound;       // 0xB0, the handle of the sound that Show plays
 	ProgressFile *  file;        // 0xB4
 	Motion *             frames;      // 0xB8
 	float               frame;       // 0xBC

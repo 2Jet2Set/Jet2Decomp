@@ -13,7 +13,7 @@ The labels of the best-score rows and the places of their portraits; the class i
 
 int __cdecl tint(float x);
 
-// The labels of the five rows and the places of their portraits
+// By row
 extern char * g_bestScoreRankLabels[5];
 extern D3DVECTOR g_bestScorePlaces[5];
 

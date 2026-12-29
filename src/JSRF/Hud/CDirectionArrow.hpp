@@ -32,16 +32,16 @@ struct CDirectionArrow : CActBase {
 	};
 
 	UINT              unused_0x44;    // 0
-	D3DVECTOR         origin;         // 0x48, g_spriteOrigins[1][0]
-	eACTID            ownerId;        // 0x54, constructor argument 4: the window of the player (CMissionWindow)
-	int               mode;           // 0x58, constructor argument 5
-	UINT              captionKind;    // 0x5C, constructor argument 6: the kind of the CCaption of an exit
-	D3DVECTOR         target;         // 0x60, constructor argument 7, or CurrentFlagPosition for a flag
+	D3DVECTOR         origin;         // 0x48
+	eACTID            ownerId;        // 0x54, a CMissionWindow
+	int               mode;           // 0x58
+	UINT              captionKind;    // 0x5C, eCAPTION, for an exit
+	D3DVECTOR         target;         // 0x60, for a flag from CurrentFlagPosition
 	D3DVECTOR         targetCopy;     // 0x6C
 	int               angleX;         // 0x78
 	int               angleY;         // 0x7C
 	DWORD             unused_0x80[7];  // 0x80-0x98, 0
-	CModel *  sprite;           // 0x9C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x78 or 0x79)
+	CModel *  sprite;           // 0x9C
 	float             alpha;          // 0xA0
 	int               state;          // 0xA4
 	DWORD             unused_0xA8;    // 0
@@ -53,7 +53,6 @@ struct CDirectionArrow : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0UncoveredPause()   { Exec0Default(); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
 

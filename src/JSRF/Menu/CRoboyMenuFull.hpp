@@ -38,7 +38,7 @@ enum eROBOYITEM {
 	eROBOYITEM_TESTRUNS
 };
 
-// The full garage menu (vtable 0x001CCCD8, 0x17C bytes)
+// The full garage menu (vtable 0x001CCCD8)
 struct CRoboyMenuFull : CDrawBase {
 	enum {
 		STATE_NEW,
@@ -74,11 +74,11 @@ struct CRoboyMenuFull : CDrawBase {
 	DWORD               state;        // 0x98
 	DWORD               inGarage;     // eGLOBAL_ROBOYINGARAGE
 	int                 page;         // 0xA0, eROBOYPAGE
-	BOOL                inputEnabled;     // input enabled
-	float               musicVolume;     // music volume when the menu opened
-	float               effectVolume;     // effect volume when the menu opened
+	BOOL                inputEnabled;
+	float               musicVolume;     // as the menu opened
+	float               effectVolume;     // as the menu opened
 	RoboyMenuPage * pages;        // 0xB0, g_roboyMenuPages
-	RoboyMenuItem * items[17];    // 0xB4, per page
+	RoboyMenuItem * items[17];    // 0xB4, by page
 	RoboyMenuRecord * file;       // 0xF8
 	RepeatTimer     timers[10];   // 0xFC, by eREPEAT
 	eACTID              children[11]; // 0x14C
@@ -88,9 +88,7 @@ struct CRoboyMenuFull : CDrawBase {
 	virtual ~CRoboyMenuFull();
 	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();
-	// The same as CPauseScreen::DrawListCoveredPause
 	virtual void DrawListCoveredPause(unsigned);
-	// Execute and draw as in the Default state
 	virtual void Exec0UncoveredPause();
 	virtual void DrawListUncoveredPause(unsigned);
 

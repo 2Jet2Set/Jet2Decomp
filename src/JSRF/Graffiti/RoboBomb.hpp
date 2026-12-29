@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/RoboBomb.hpp
-CRoboBomb and SpawnRoboBombs.
+CRoboBomb, a bomb that CPlacedRobo throws.
 */
 
 #ifndef ROBOBOMB_HPP
@@ -46,7 +46,7 @@ struct CRoboBomb : CActBase {
 	void MoveOutOfContact();
 };
 
-// Makes the ten pieces at a place; the indices pick the spin and the speed
+// Throws the ten bombs from a place; column and row pick the turn of the fan and the speed
 void __cdecl SpawnRoboBombs(D3DVECTOR * position, int column, int row);
 
 #endif

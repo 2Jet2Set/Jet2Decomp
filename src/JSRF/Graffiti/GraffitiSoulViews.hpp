@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiSoulViews.hpp
-CGraffitiSoulSpawnView and CGraffitiSoulCollectView.
+The cameras that show a graffiti soul which appears and one that is taken.
 */
 
 #ifndef GRAFFITISOULVIEWS_HPP
@@ -9,28 +9,24 @@ CGraffitiSoulSpawnView and CGraffitiSoulCollectView.
 #include "../Player/CPlayer.hpp" // GraffitiSoul, and the types of CMysteryTapeCollectView::Exec0FreezeCam
 #include <xtl.h>
 
-// The full 640x480 screen, copied into each view's viewport
+// The full screen, the viewport of each view
 extern D3DRECT fullscreenViewport;
 
-// Returns an angle difference used for the camera roll; defined in another
-// object
 int AngleDiff(int a, int b);
 
-// Camera view for a graffiti soul appearing; vtable 0x001CA5F0, size 0xD8.
-// The camera moves from the soul's first appearance camera position to the
-// second while looking at the soul, then holds for a while and deletes
-// itself. CCopSpawnView has the same four camera methods.
+// The view of a graffiti soul that appears (vtable 0x001CA5F0): the camera flies from cameraPos1 to
+// cameraPos2, looking at the soul, and stays there for a moment.
 struct CGraffitiSoulSpawnView : CDrawBase {
-	D3DVECTOR position;         // 0x98, GraffitiSoul::position, the camera target
-	D3DVECTOR cameraPos1;       // 0xA4, GraffitiSoul::appearCameraPos1
-	D3DVECTOR cameraPos2;       // 0xB0, GraffitiSoul::appearCameraPos2
-	int       rollStart;        // 0xBC, 0x9BE, the roll the camera starts with (written to CDrawBase::cameraRoll)
-	int       rollEnd;          // 0xC0, -0xC83, the roll it ends with
-	int       fieldOfView;      // 0xC4, 0x471C, copied to CDrawBase::cameraFov
-	float     progress;         // 0xC8, progress 0..1 of the camera move
-	float     progressStep;     // 0xCC, progress step per frame (1/90)
-	unsigned  stage;            // 0xD0, phase: 0 moving, 1 holding
-	unsigned  framesLeft;       // 0xD4, frames left in the phase (90, then 30)
+	D3DVECTOR position;         // 0x98, what it looks at
+	D3DVECTOR cameraPos1;       // 0xA4
+	D3DVECTOR cameraPos2;       // 0xB0
+	int       rollStart;        // 0xBC, of the camera
+	int       rollEnd;          // 0xC0
+	int       fieldOfView;      // 0xC4, 0x471C, 100 degrees
+	float     progress;         // 0xC8, 0 to 1
+	float     progressStep;     // 0xCC, a frame
+	unsigned  stage;            // 0xD0, 0 flies, 1 stays
+	unsigned  framesLeft;       // 0xD4, of the stage: 90, then 30
 
 	CGraffitiSoulSpawnView(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, GraffitiSoul * soul);
 	virtual ~CGraffitiSoulSpawnView();
@@ -43,12 +39,11 @@ struct CGraffitiSoulSpawnView : CDrawBase {
 	virtual void DrawListFreezeCam(unsigned phase);
 };
 
-// Camera view for a graffiti soul being collected; vtable 0x001CA630, size
-// 0xA8. Its Exec0FreezeCam is the same as CMysteryTapeCollectView's.
+// The view of a graffiti soul that is collected (vtable 0x001CA630)
 struct CGraffitiSoulCollectView : CDrawBase {
-	void * m_lpvMiscFile; // 0x98, FileGet(eFILETYPE_MISC, 0, 5, 0)
-	float  animFrame;      // frame value of the camera animation
-	BOOL   soundPlayed;      // set once the collect sound has played
+	void * m_lpvMiscFile; // 0x98, the animation of the camera
+	float  animFrame;      // of the camera animation
+	BOOL   soundPlayed;
 	DWORD  m_dwSoulID;    // 0xA4
 
 	CGraffitiSoulCollectView(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD dwSoulID);

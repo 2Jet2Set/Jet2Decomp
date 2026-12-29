@@ -11,7 +11,6 @@ entries.
 #include "CChoiceBox.hpp" // CChoiceBox
 #include "../Hud/RepeatTimer.hpp" // RepeatTimer, a button that repeats when held
 
-// Objects created by CMissionEndMenu
 #include "CMissionEndLabels.hpp"
 
 // What the menu shows, one after the other
@@ -39,16 +38,15 @@ struct CMissionEndMenu : CActBase {
 		STATE_PAD_GIVEN_BACK
 	};
 
-	// Count starts at 0 and delay at 15, each repeat lowers the delay by one down to 10
 	RepeatTimer repeats[10]; // by eREPEAT
 	UINT   state;
-	UINT   stateFrames;  // frame counter of the state
-	DWORD  flags;        // eENDOPTION, from the constructor argument
-	DWORD  childDone;    // set to 1 by the child object when it is done
-	UINT   controller;   // controller of the player, from the creator
-	int    pad;          // second argument of the child's SetPadAction, from the creator
-	int    rank;         // from the creator
-	eACTID creatorId;    // id of the creator
+	UINT   stateFrames;
+	DWORD  flags;        // eENDOPTION
+	DWORD  childDone;    // a child sets it to 1 when it is done
+	UINT   controller;   // of the player
+	int    pad;          // for the child's SetPadAction
+	int    rank;         // of the mission
+	eACTID creatorId;    // the window that made it
 	// Bits of menuFlags
 	enum {
 		MENU_PAD_GIVEN_BACK   = 0x20000000,
@@ -57,8 +55,8 @@ struct CMissionEndMenu : CActBase {
 	};
 
 	DWORD  menuFlags;
-	DWORD  entryEnabled[10]; // entries: nonzero when the cursor may stop there
-	int    cursor;       // cursor
+	DWORD  entryEnabled[10]; // the cursor may stop there
+	int    cursor;
 
 	CMissionEndMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID creator, DWORD flags);
 	virtual ~CMissionEndMenu();

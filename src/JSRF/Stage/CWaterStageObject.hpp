@@ -54,8 +54,8 @@ struct CWaterStageObject : CActBase {
 	float                    phase;      // 0 to 1
 	CBufferEntryList *     entryList;      // the model's
 	ModelMesh *       mesh;         // the model's
-	StageObjectPlacement *  placementPtr;      // &placement
-	void *                   recordTable;      // entry 0xF
+	StageObjectPlacement *  placementPtr;      // placement
+	void *                   recordTable;      // of the WaterRecords
 	int                      regionHandle;
 	D3DVECTOR                position;      // 0xA8
 	int                      angles[3];     // 0xB4
@@ -80,7 +80,7 @@ struct CWaterStageObject : CActBase {
 	ColliderBox          boxes[6];      // 0x264
 	int                      boxCount;     // of boxes in use
 	int                      boxTouched;     // by a player
-	UINT                     playersFound;     // players found
+	UINT                     playersFound;
 	D3DVECTOR                reflectionPosition;
 	UINT                     reflectionTexture; // from CreateRenderTargetKey
 	int                      hasReflection; // the record's kind

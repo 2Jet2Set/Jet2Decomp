@@ -43,14 +43,14 @@ struct PointQuery {
 	D3DVECTOR         segmentStart; // 0x18, the point is the nearest to this segment
 	D3DVECTOR         segmentEnd;   // 0x24
 	int               angle;      // 0x30, Cos(angle / 2) limits the direction
-	float             minDistance; // 0x34, least distance
+	float             minDistance; // 0x34
 	float             maxDistance[3]; // 0x38, by the type of the point
 	float             heightAbove; // 0x44
 	float             heightBelow; // 0x48
 	BOOL              keepResult;    // 0x4C, records its value in the points hit by the previous result
 	DWORD             value;      // 0x50, given to the points hit
 	int               excludeOwner; // 0x54, points with this owner are skipped
-	int               result;     // 0x58, id of the point found, or -1
+	int               result;     // 0x58, the point found, -1 for none
 	DWORD             typeMask;   // 0x5C, the bits 1 << ePOINTTYPE
 	int               ownTeamOnly;    // 0x60, 0: points of queryTeam are skipped, 1: only they pass
 	int               queryTeam;  // 0x64

@@ -8,8 +8,7 @@ ticks.
 
 #include "SoulNumber.hpp"   // the quad object, the tables of glyphs
 
-// One part of the gauge in the table at g_hudCells: where it sits (relative to the window),
-// its glyph and its size (32 bytes each)
+// A part of the gauge: where it sits in the window, its picture and its size
 struct HudCell {
 	float       x;
 	float       y;
@@ -19,34 +18,32 @@ struct HudCell {
 };
 extern HudCell g_hudCells[6];
 
-// Where the window of each camera layout sits: x, y and a third value per (player + 4 * cameras
-// allocated), 12 bytes each
+// By player + 4 * the number of cameras
 extern float g_gaugeLayoutOffsets[20][3];
-// The fill scale by character
+// By character
 extern float g_gaugeWidthScales[24];
 
 struct CStaminaGauge : CActBase {
-	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 4)
-	MenuVertex  vertices[6][4]; // 0x48, frame, fill, fill end, tick, left cap, right cap (0x60 bytes each)
-	int             texIndex;       // 0x288, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
+	CQuadBatch *   quad;           // 0x44
+	MenuVertex  vertices[6][4]; // 0x48, the frame, the fill, its end, a tick, the left and the right cap
+	int             texIndex;       // 0x288
 	int             phase;          // 0x28C, 0 first pass, 1 made, 2 follows the value
-	UINT            character;      // 0x290, owner's GetPlayerWord(0x10): the scale of the fill
-	float           value;          // 0x294, owner's GetPlayerWord(1), at most maximum
-	float           maximum;        // 0x298, owner's GetPlayerWord(0)
-	float           valueAtStart;            // the value at the start
+	UINT            character;      // 0x290, the row of g_gaugeWidthScales
+	float           value;          // 0x294, at most maximum
+	float           maximum;        // 0x298
+	float           valueAtStart;
 	DWORD           unused_0x2A0;
-	int             player;         // 0x2A4, the owner's viewport (CMissionWindow::GetViewportIndex)
+	int             player;         // 0x2A4, the owner's viewport
 	int             slot;           // 0x2A8, 0 or 12 with more than one camera: from eHUDGLYPH_GAUGE on
-	int             cell;           // 0x2AC, 0 or 3: the first row of the table of parts
-	UINT            ticks;          // 0x2B0, number of tick marks: 46, 30 with more than one camera
-	eACTID          ownerId;        // 0x2B4, constructor argument 4
+	int             cell;           // 0x2AC, 0 or 3, the first row in g_hudCells
+	UINT            ticks;          // 0x2B0, 46, or 30 with more than one camera
+	eACTID          ownerId;        // 0x2B4
 
 	CStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CStaminaGauge();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

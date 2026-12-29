@@ -15,9 +15,7 @@ object, and CNoiseTankDrawer (vtable 0x001CEE30), which draws the group.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// What the group reads of the entry of a member in the record of the mission
-// object (0x1C bytes): where it starts, how it faces and a word whose bit 0
-// picks the animation
+// Where a member starts and how it faces; bit 0 of flags picks the animation
 struct NoiseTankRecord {
 	D3DVECTOR  position;   // 0x00
 	Angles angles;     // 0x0C
@@ -39,13 +37,13 @@ struct CNoiseTank : CActBase, CMissionMember {
 		STATE_DELETE_MEMBER
 	};
 
-	int                 state;      // 0xBC, index of the state function in g_noiseTankStates
+	int                 state;      // 0xBC, STATE_*
 	int                 counter;    // 0xC0
 	UINT                index;      // 0xC4, of the tank in CSaveData::m_dwNoiseTanks
 	CModel * model;      // 0xC8
 	CModel *          shadowModel;          // 0xCC
 	Motion *             animation;  // 0xD0
-	float               frame;      // 0xD4, a random start
+	float               frame;      // 0xD4, starts at random
 	ColliderSphereQuery body;       // 0xD8
 	int                 pointId;    // 0xFC
 	int                 releasePoint;        // 0x100
@@ -63,11 +61,11 @@ struct CNoiseTank : CActBase, CMissionMember {
 	void LoopIdle();
 };
 
-// The state functions of the members, by state number (filled at start-up)
+// By CNoiseTank::STATE_*
 typedef void (CNoiseTank::*NoiseTankState)();
 extern NoiseTankState g_noiseTankStates[];
 
-// The machine of the group (vtable 0x001CEE30, 0x30 bytes): draws the members
+// Draws the members of the group (vtable 0x001CEE30)
 struct CNoiseTankDrawer : CMissionComponent {
 	virtual void Update() {}
 	virtual void LateUpdate() {}
@@ -75,10 +73,9 @@ struct CNoiseTankDrawer : CMissionComponent {
 	virtual void DrawFreezeCam(unsigned phase);
 };
 
-// The sound for an event of the owner (stored in it by the factory)
+// The sound for an event of the owner
 int __cdecl PlayNoiseTankSound(int eventId, D3DVECTOR * position);
 
-// Makes the group of a mission object
 void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record);
 
 #endif

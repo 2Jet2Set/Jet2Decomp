@@ -10,18 +10,17 @@ What AirborneState.cpp needs; the methods are in CPlayer.hpp.
 
 #include "../../MUSASHI/CurveBase.hpp"
 
-// Tables beside the throw tables of the items (PlayerCombo)
 extern UINT          g_jumpFlags[10];  // eJUMPFLAG, by eJUMP
-extern PlayerContactMethod g_airborneContactMethods[12]; // by the first contact kind of FindPriorityContact
-extern PlayerAngleMethod   g_airborneMoveResultMethods[4]; // by the result of MoveAirborne
+extern PlayerContactMethod g_airborneContactMethods[12]; // by ePLAYERCONTACT
+extern PlayerAngleMethod   g_airborneMoveResultMethods[4]; // by ePLAYERMOVE
 extern PlayerMethod  g_airItemMethods[8];
 extern PlayerMethod  g_airLandingMethods[8];
 extern PlayerMethod  g_airGrindMethods[8];
 extern PlayerMethod  g_airWallrideMethods[8];
-extern float         g_airTrickSpeedFactor;      // factor of the speed when an air trick starts
-extern int           g_dialogueAnimations[10];  // animations of the dialogue states by CPlayerInput::dialogueAnimation
+extern float         g_airTrickSpeedFactor;      // for the speed when an air trick starts
+extern int           g_dialogueAnimations[10];  // by CPlayerInput::dialogueAnimation
 
-// Random jump animations: five lists of {values, count}
+// Animations of which one is picked at random
 struct ComboList {
 	int * values;
 	UINT  count;

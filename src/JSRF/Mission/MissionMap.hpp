@@ -26,7 +26,7 @@ void FillPauseSummary(struct MissionStats * out);
 // The panels ask it for the current page
 #include "../Menu/CPauseScreen.hpp"
 
-// Texts of the panels by language: lists of strings
+// The texts of the panels by language
 extern char ** g_pausePanelTexts[5];
 extern char ** g_stagePanelTexts[5];
 

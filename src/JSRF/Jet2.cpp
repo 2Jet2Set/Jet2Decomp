@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Jet2.cpp
-Main function.
+The program's main function.
 */
 
 

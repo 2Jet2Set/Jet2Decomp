@@ -13,46 +13,44 @@ lap of a race: a plate in the player's colour and the icon of the character.
 #include "../Player/CPlayer.hpp"   // CPlayer, CPlayerInput (the player state)
 #include "../SharedTables.hpp"
 
-// g_CarriedBall: the player and the team of the ball
 #include "../Player/CCarriedBall.hpp"
 // One marker
 struct RaceMarker {
-	CModel * sprite;        // 0x00, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x88 + kind - 1), the plate
-	CModel *       icon;          // 0x04, FileGet(eFILETYPE_CHARICON, ...)
-	Motion * animation;   // 0x08, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the plate
-	void *           iconAnim;    // 0x0C, FileGet(eFILETYPE_SPRNORM, 0, 2, n): of the icon
+	CModel * sprite;        // 0x00, the plate
+	CModel *       icon;          // 0x04
+	Motion * animation;   // 0x08, of the plate
+	void *           iconAnim;    // 0x0C, of the icon
 	D3DCOLOR         colour;      // 0x10
-	int              kind;        // 0x14, 0 none, 1-6: which plate
-	int              team;        // 0x18, 1 or 2, which tint the plate; 0 without teams
-	int              portrait;    // 0x1C, of the character, -1 none
-	UINT             player;      // 0x20, the controller index of the player
-	float            progress;    // 0x24, section of the path over its length
+	int              kind;        // 0x14, 0 none, 1 to 6 the plate
+	int              team;        // 0x18, 1 or 2, they tint the plate; 0 without teams
+	int              portrait;    // 0x1C, of the character, -1 for none
+	UINT             player;      // 0x20, the slot of the player
+	float            progress;    // 0x24, 0 to 1, the section of the path over their number
 };
 
 struct CRaceMarkers : CActBase {
 	RaceMarker   markers[4];     // 0x44
-	CModel * frameA;           // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x8F), drawn first
-	CModel * frameB;           // 0xE8, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEF), drawn last
+	CModel * frameA;           // 0xE4, drawn first
+	CModel * frameB;           // 0xE8, drawn last
 	float            position[3];    // 0xEC, (-32, 24, 1220)
 	int              phase;          // 0xF8, 0 counts the players, 1 makes the markers, 2 follows the progress
-	int              layout;         // 0xFC, 0 or 1: which animations
+	int              layout;         // 0xFC, 0 or 1: the kind of animations
 	eACTID           ownerId;        // 0x100
 	float            yOffset;        // 0x104
 	DWORD            unused_0x108;
 	DWORD            versusMode;            // eVERSUSGAME
 	DWORD            versusPlayerCount;
 	DWORD            teamSetup;           // eVERSUSTEAMS
-	int              players;        // 0x118, number of markers to show
-	float            carrierProgress; // 0x11C, progress of the player with the ball, -1 none
-	int              carrierPlayer;  // 0x120, -1 none
-	int              carrierTeam;    // 0x124, -1 none
+	int              players;        // 0x118, the number of markers
+	float            carrierProgress; // 0x11C, of the player with the ball, -1 for none
+	int              carrierPlayer;  // 0x120, -1 for none
+	int              carrierTeam;    // 0x124, -1 for none
 
 	CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CRaceMarkers();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// The markers run in the other states too
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

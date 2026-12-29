@@ -16,7 +16,7 @@ enum eREPEAT {
 	eREPEAT_STICKLEFT
 };
 
-// Frames held and the current delay
+// The frames held and the frames between two repeats: 15 at first, one less at each repeat, down to 10
 struct RepeatTimer {
 	int count;
 	int delay;

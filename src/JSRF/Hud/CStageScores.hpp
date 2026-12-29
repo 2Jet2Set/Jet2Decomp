@@ -11,18 +11,18 @@ rows (CBestScoreRow).
 struct CStageScores : CActBase {
 	UINT             page;         // 0x44, eTESTRUN
 	DWORD            unused_0x48;
-	int              cell;         // 0x4C, selected item of the page
+	int              cell;         // 0x4C, the chosen stage
 	int              previous;     // 0x50, the cell that the rows were made for
-	CModel * pageTitle;       // FileGet(eFILETYPE_GARAGE, 0, 2, 10, 12 or 11), by the test run
-	CModel * cellMarker;       // FileGet(eFILETYPE_GARAGE, 0, 2, 13)
-	CModel * preview;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x15, 0x19, 0x17 or 0x13), by the test run
-	CModel * background;       // FileGet(eFILETYPE_GARAGE, 0, 2, 0x42)
-	Motion * backgroundAnim;     // FileGet(eFILETYPE_GARAGE, 0, 3, 0)
-	float            frame;        // 0x68, of the animation backgroundAnim
+	CModel * pageTitle;       // by the test run
+	CModel * cellMarker;
+	CModel * preview;       // by the test run
+	CModel * background;
+	Motion * backgroundAnim;
+	float            frame;        // 0x68, of backgroundAnim
 	D3DVECTOR        position;     // 0x6C
 	UINT             state;     // 0 and 1 start, 3 runs
 	DWORD            unused_0x7C;
-	int              alpha;        // 0x80, 0-255 in steps of 4
+	int              alpha;        // 0x80, of the lines on the buttons, 4 a frame up to 255 and from 0 again
 	eACTID           children[5];  // 0x84
 
 	CStageScores(CActBase * parent, eACTID ActID, eACTFLAG ActFlag);
@@ -30,7 +30,6 @@ struct CStageScores : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 

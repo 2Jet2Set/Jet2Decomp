@@ -10,9 +10,8 @@ them.
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord
 #include "../Stage/Explosion.hpp" // MakeExplosion
 
-// A place of the list: it waits until the player is near (or another place
-// that went off is), counts down and goes off. The state functions are the
-// slots 0 to 3, the one that runs them is slot 5.
+// A place of the list: it waits until the player is near or another place close by has gone
+// off, counts down and goes off
 struct CBlastPoint {
 	// By g_blastPointStates
 	enum {
@@ -23,7 +22,7 @@ struct CBlastPoint {
 	};
 
 	D3DVECTOR *     position;  // 0x04, a place of the record
-	int             state;     // 0x08, 0 waits, 1 counts, 2 goes off, 3 is done
+	int             state;     // 0x08, STATE_*
 	float           distance;  // 0x0C, to the player
 	int             active;    // 0x10, 0 once it is done
 	int             triggered; // 0x14, set by another place that went off close by

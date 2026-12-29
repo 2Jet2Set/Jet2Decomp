@@ -15,7 +15,7 @@ from a record and answers questions about an object by its action id.
 #include "../Player/PlayerHelpers.hpp" // vDiff
 #include "../../MUSASHI/MMatrix.hpp"
 
-// The part of a record's data that SetupRoute and its siblings read
+// What SetupRoute and its siblings read of a record
 struct MissionRecordData {
 	D3DVECTOR position;   // 0x00
 	union {
@@ -46,18 +46,18 @@ enum eMISSIONOBJECTKIND {
 	eMISSIONOBJECTKIND_NUM
 };
 
-// Functions called when an object of the kind is made, indexed by kind (0 for none)
+// By kind, what makes an object of it (0 for none)
 extern MissionSpawnFunc g_missionSpawnFuncs[eMISSIONOBJECTKIND_NUM];
 
-// The singletons the action makes
+// What the manager makes
 extern GraphSearch *  g_graphSearch;
 extern MissionPlayerState *  g_missionPlayer;
 extern CMissionGeometry *  g_missionGeometry;
 extern CPeopleShared *  g_peopleShared;
 
 struct CMissionObjectManager : CActBase {
-	int defeatedCount;  // 0x44, the objects taken out of the mission so far (AddDefeated)
-	int totalCount;  // 0x48, the sum of the counts of the objects made
+	int defeatedCount;  // 0x44, the objects taken out of the mission so far
+	int totalCount;  // 0x48, of all objects made
 	int unused_0x4C;
 
 	CMissionObjectManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);

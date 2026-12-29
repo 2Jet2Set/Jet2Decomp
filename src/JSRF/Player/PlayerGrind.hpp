@@ -11,9 +11,7 @@ What PlayerGrind.cpp needs; the methods are in CPlayer.hpp.
 #include "../Event/PlayerCameraModes.hpp" // TurnAngle, fmin
 #include "../../MUSASHI/MMath.hpp"
 
-// Tables of CPlayer methods of UpdateGrindState: by the first kind of contact of
-// FindPriorityContact, by the result of AdvanceGrind (the dispatchers DispatchGrindInAir
-// to DispatchGrindOnWall), and the four tables those dispatchers read
+// For UpdateGrindState: by ePLAYERCONTACT, by ePLAYERMOVE, and for each of those by DirectionClass
 extern PlayerContactMethod g_grindContactMethods[12];
 extern PlayerAngleMethod   g_grindMoveResultMethods[4];
 extern PlayerMethod        g_grindFallOffMethods[8];
@@ -21,8 +19,7 @@ extern PlayerMethod        g_grindLandMethods[8];
 extern PlayerMethod        g_grindRunMethods[8];
 extern PlayerMethod        g_grindWallrideMethods[8];
 
-// The same for the halfpipe air state handler UpdateHalfpipeAirState (the
-// dispatchers DispatchHalfpipeJumpInAir to DispatchHalfpipeJumpOnWall)
+// The same for UpdateHalfpipeAirState
 extern PlayerContactMethod g_halfpipeAirContactMethods[12];
 extern PlayerAngleMethod   g_halfpipeAirMoveResultMethods[4];
 extern PlayerMethod        g_halfpipeItemMethods[8];

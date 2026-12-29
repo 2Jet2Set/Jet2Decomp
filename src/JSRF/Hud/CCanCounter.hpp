@@ -9,46 +9,43 @@ plays its animation when the number changes.
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
 
-// Used by the window and the counters of its parts (cdecl, MissionWindowInterface)
 void __cdecl MakeWindowThrowOrFall(UINT ActID, int type, int modelKind, float throwAngle);
 
-// Places of the counter by the window layout (player + 4 * cameras allocated; twelve bytes each: x, y,
-// z) and the origin they are added to; the places of the can sprite
+// Where the counter and its can sit, by player + 4 * the number of cameras
 extern float g_canCounterX;
 extern float g_canCounterY;
 extern float g_canCounterPlaces[][3];
 extern float g_canSpriteOffsets[][3];
 
 struct CCanCounter : CActBase {
-	CModel *   sprite;        // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x3C): the can
-	Motion *   animation;   // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 2, 6)
+	CModel *   sprite;        // 0x44, the can
+	Motion *   animation;   // 0x48
 	float              frame;       // 0x4C
-	CQuadBatch *      quad;        // 0x50, g_drawFactory slot 0x24 (kind 20): the digits
-	UINT               saved;       // 0x54, state of the quad object
+	CQuadBatch *      quad;        // 0x50, the digits
+	UINT               saved;       // 0x54, the number of quads in the batch
 	MenuVertex     vertices[4]; // 0x58, one digit
-	int                value;       // 0xB8, owner's GetPlayerWord(5): the cans
-	int                shown;       // 0xBC, value when the owner was last asked
+	int                value;       // 0xB8, the cans
+	int                shown;       // 0xBC, the value of the last frame
 	int                startCans;
-	UINT               up;          // 0xC4, cans gained at the last change
-	UINT               down;        // 0xC8, cans lost at the last change, in fives
-	int                pending;     // 0xCC, cans still to add one by one
-	int                digits[2];   // 0xD0, glyph per digit of value (0 fill), WriteDigits with 2 digits
-	int                limit;       // 0xD8, owner's GetPlayerWord(4)
-	int                player;      // 0xDC, the owner's viewport (CMissionWindow::GetViewportIndex)
+	UINT               up;          // 0xC4, how many came with the last change
+	UINT               down;        // 0xC8, how many went, in fives
+	int                pending;     // 0xCC, still to be added one by one
+	int                digits[2];   // 0xD0, of value, 0 in front
+	int                limit;       // 0xD8
+	int                player;      // 0xDC, the owner's viewport
 	float              scale;       // 0xE0, 1.0, 1.4 with more than one camera
-	int                texIndex;    // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
+	int                texIndex;    // 0xE4
 	DWORD              unused_0xE8;
 	int                state;       // 0xEC, 0 starts, 1 waits, 2 plays the animation
 	UINT               counter;     // 0xF0
 	float              position[3]; // 0xF4
-	eACTID             ownerId;     // 0x100, constructor argument 4
+	eACTID             ownerId;     // 0x100
 
 	CCanCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CCanCounter();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

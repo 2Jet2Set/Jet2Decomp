@@ -29,7 +29,7 @@ struct ShatteringObjectRecord {
 	int       trailEffect;           // an eEFFECT, -1 for none
 	int       soundCue;           // -1 for none
 	DWORD     unused_0x10;
-	float     gravity;           // gravity
+	float     gravity;
 	DWORD     unused_0x18;
 	UINT      flags;              // 0x1C
 	D3DVECTOR trailOffset;              // on the object

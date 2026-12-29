@@ -26,14 +26,14 @@ them.
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 
-// One section of a race path (0x6C bytes): two planes and a position
+// One section of a race path: two planes and a position
 struct RaceSection {
 	TrianglePlane a;        // 0x00
 	TrianglePlane b;        // 0x30
 	D3DVECTOR     position; // 0x60
 };
 
-// A section as read from the mission data (0x40 bytes)
+// A section in the mission's file
 struct RaceSectionSource {
 	D3DVECTOR p0;
 	D3DVECTOR p1;
@@ -47,23 +47,23 @@ struct RacePathSource {
 	UINT                    count;
 };
 
-// 0x14 bytes
+// A path of a race
 struct RacePath {
 	RaceSection *               sections;        // 0x00
-	UINT                            sectionCount;    // 0x04, number of sections
-	int                             lapCounting;        // nonzero: lap counting path
+	UINT                            sectionCount;    // 0x04
+	int                             lapCounting;        // counts laps
 	RacePath ** prevNext;        // 0x0C
 	RacePath *  next;            // 0x10
 };
 
-// 0x58 bytes
+// A racer
 struct CSysRacePathManagerMember {
 	SegmentRecord                 line;      // 0x00
 	BOOL                         crossed;   // 0x30, a section was crossed this frame
-	D3DVECTOR                    normal;    // 0x34, normal of the crossed plane
-	int                          countLaps;  // nonzero: count laps
-	int                          section;   // 0x44, current section
-	float                        distance;  // 0x48, to the current section
+	D3DVECTOR                    normal;    // 0x34, of the plane that was crossed
+	int                          countLaps;
+	int                          section;   // 0x44, the section it is in
+	float                        distance;  // 0x48, to that section
 	int                          lap;       // 0x4C
 	CSysRacePathManagerMember ** prevNext;  // 0x50
 	CSysRacePathManagerMember *  next;      // 0x54
@@ -90,29 +90,28 @@ extern CSysRacePathManager g_RacePathManager;
 
 // Controller rumble ///////////////////////////////////////////////////////////
 
-// A rumble key: motor speed at a frame
+// The speed of a motor from a frame on
 struct RumbleKey {
 	USHORT time;
 	USHORT value;
 };
 struct RumblePattern {
-	UINT            length; // frames
+	UINT            length; // in frames
 	RumbleKey * left;
 	RumbleKey * right;
 };
-// Built-in patterns, indexed by the pattern number Start takes
+// The game's patterns, by the number that Start takes
 extern RumblePattern * g_rumblePatterns[];
 
-// The controller device
 #include "../../MUSASHI/InputInterfaces.hpp"
 
 extern UINT g_activeController;
 
-// The rumble player, one pattern per controller
+// One pattern a controller
 struct CRumble {
 	RumblePattern * pattern[4]; // 0x00
-	float               time[4];    // 0x10, frames since the start
-	UINT                last[4];    // 0x20, last motor speeds sent
+	float               time[4];    // 0x10, in frames
+	UINT                last[4];    // 0x20, the speeds that were sent last
 
 	void Start(UINT controller, int pattern, RumblePattern * custom);
 	UINT GetSpeeds(int controller);
@@ -123,12 +122,12 @@ extern CRumble g_rumble;
 
 // Save menu ///////////////////////////////////////////////////////////////////
 
-// One of the three menus of CSaveMenu (0x10 bytes; CSaveMenu::menus)
+// Of CSaveMenu::menus
 struct SaveMenuList {
 	DWORD id;       // eSAVEMENU
-	int   count;    // 0x04, number of items
+	int   count;    // 0x04, of the items
 	int   cursor;   // 0x08
-	int   parentMenu;       // 0x0C, the menu this one returns to, -1 for the first
+	int   parentMenu;       // 0x0C, the one that B leads to, -1 for the first
 };
 
 // The neighbours of an item, where the cursor moves to (SaveMenuItem::link, PauseItem::link)
@@ -139,28 +138,28 @@ enum eITEMLINK {
 	eITEMLINK_DOWN
 };
 
-// An item of a menu (0x20 bytes)
+// An item of a menu
 struct SaveMenuItem {
 	int   index;    // 0x00
-	int   next;     // 0x04, menu to go to
+	int   next;     // 0x04, the menu it leads to
 	BOOL  enabled;  // 0x08
-	DWORD slotUsed;       // 0x0C, set for the slots
+	DWORD slotUsed;       // 0x0C, for the slots: there is a save in it
 	int   link[4];  // 0x10, by eITEMLINK, in the menu of the places
 };
 #include "../Hud/RepeatTimer.hpp"
-// The nine places to save to, copied by the constructor
+// The nine places a game can be saved to
 extern SaveMenuItem g_saveMenuItemTemplate[9];
-// Header index of each place
+// By place, the index in CSaveMenu::headers
 extern int g_saveMenuHeaderIndices[];
 
-// Start of the save file buffer; three encoded saves follow at 0x4C
+// The start of the save file; the three saves, encoded, lie behind it
 struct SaveFile {
 	BYTE         magic[4];  // "JSRF"
 	DWORD        pad_0x04[6];
 	SaveSlot slots[3];  // 0x1C
 };
 
-// ioMessages[language]
+// The index in ioMessages of a language
 enum eIOMESSAGE {
 	eIOMESSAGE_LOADING,
 	eIOMESSAGE_CANTLOAD,
@@ -178,7 +177,7 @@ enum eIOMESSAGE {
 	eIOMESSAGE_NOGRAFFITI
 };
 
-// Messages by language (char **[5])
+// By language, then eIOMESSAGE
 extern char ** ioMessages[5];
 
 // CMessageBox::flags
@@ -202,7 +201,7 @@ extern char g_saveFileName[]; // "JSRFDATA.SAV"
 void showReconnectNMessage(UINT controllerId);
 void showReconnectControllerMessage();
 
-// Child actions of the save menu, created by ShowMenu
+// What ShowMenu makes
 #include "../Menu/CSaveMediaMenu.hpp"
 #include "../Menu/CSaveSlots.hpp"
 #include "../Menu/CSaveConfirmMenu.hpp"
@@ -337,8 +336,7 @@ extern SGraphicsSetting g_graphicsSettingsSource[19][5];
 
 // Skinned models //////////////////////////////////////////////////////////////
 
-// Vertex of the models as read (0x18 bytes) and as built (0x24 bytes, with
-// the index of the node's matrix)
+// A vertex as read, and as built with the index of its node's matrix
 struct ShadowSourceVertex {
 	D3DVECTOR position;
 	D3DVECTOR normal;
@@ -350,15 +348,14 @@ struct ShadowVertex {
 	DWORD     pad_0x1C[2];
 };
 
-// The list objects of MUSASHI: a CShadowModel without flag 2 draws through one (from slot 0x20 of the source)
 #include "../../MUSASHI/CShadowVolumeList.hpp"
 
-// A CModel that draws a skinned model (vtable 0x001CC12C, 0x84 bytes)
+// A model of the shadow that a CModel casts (vtable 0x001CC12C)
 struct CShadowModel : CModel {
 	float shadowLength;
 	DWORD unused_0x78;
 	float shadowOffset;
-	BOOL  drawPassNext;   // which pass DrawAt draws next
+	BOOL  drawPassNext;   // the pass that DrawAt draws next
 
 	CShadowModel();
 	virtual ~CShadowModel();
@@ -373,7 +370,7 @@ struct CShadowModel : CModel {
 	void DrawSingleBuffer(CMGameGL * gl, ModelMatrix * matrices);
 };
 
-// Shader tables of CMusashi::CreateShaders (declarations and functions)
+// For CMusashi::CreateShaders: the layouts of the vertices, and the shaders
 extern DWORD g_modelLayouts[4];
 extern DWORD g_gizaLayouts[2];
 extern DWORD g_layeredLayouts[4];
@@ -399,24 +396,21 @@ extern BYTE g_pixelProgram7[];
 extern BYTE g_pixelProgram8[];
 extern BYTE g_pixelProgram9[];
 extern BYTE g_pixelProgram10[];
-// Vertex shader constant of DrawSingleBuffer
+// A constant of DrawSingleBuffer's vertex shader
 extern float g_skinShaderConstants[4];
 
 // Stage data //////////////////////////////////////////////////////////////////
 
-// Pointers in the stage files are stored as offsets and relocated in place
-// by StageBin::StageBin.
-
-struct Collisions;     // CSysColiManager.hpp
+struct Collisions;
 struct GrindPathGroup;
 
-// An object of the stage (0x50 bytes)
+// An object of the stage
 struct StageObject {
 	float matrix[16];
-	int   model;      // 0x40, index into StageBin::models
+	int   model;      // 0x40, index in StageBin::models
 	int   type;       // 0x44: 0 drawn as is, 1 sorted, 2 with its matrix, 3 transparent
 	DWORD unused_0x48;
-	float stage1VOffset;      // given to the model as CModel::+0x5C
+	float stage1VOffset;      // CModel's stage1VOffset
 };
 struct StageObjectGroup {
 	StageObject * objects;
@@ -454,13 +448,13 @@ struct LightZone {     // 0x80 bytes
 	float     scale;       // 0x74, 1 / (outer - inner)
 	DWORD     pad_0x78[2];
 };
-// A sub-region of a visual region (0x90 bytes), tested like the region
+// A part of a region
 struct StageSubRegion {
 	D3DVECTOR bounds[12];
 };
-// A visual region of the stage (0x154 bytes)
+// A region of the stage and how it is lit
 struct StageVisual {
-	D3DVECTOR bounds[12];     // 0x00, tested with IsInVolume
+	D3DVECTOR bounds[12];     // 0x00, for IsInVolume
 	StageSubRegion * subs;    // 0x90
 	UINT      subCount;       // 0x94
 	UINT *    visible;        // 0x98, the regions visible from here
@@ -491,8 +485,8 @@ struct StageVisual {
 	BYTE      pad_0x114[0x40];
 };
 struct StageVisuals {
-	StageObjectGroup * groups;  // [count]
-	StageVisual *      regions; // [count]
+	StageObjectGroup * groups;
+	StageVisual *      regions;
 	UINT               count;
 };
 
@@ -505,10 +499,10 @@ struct StageBinFile {
 	DWORD visuals;    // 0x10
 	DWORD unused_0x14;
 	UINT  modelCount; // 0x18
-	UINT  modelSetStarts[33]; // 0x1C: first model set of each group; [2] is also the model set count
+	UINT  modelSetStarts[33]; // 0x1C, the first model set of each group; [2] is their number too
 };
 
-// A model of the stage (0x14 bytes)
+// A model of the stage
 struct StageModel {
 	DWORD      kind;
 	UINT *     partTextures; // 0x04
@@ -520,8 +514,8 @@ struct StageModel {
 // the set's own textures follow it (CTextureSlots::ParseTextureList).
 struct StageModelRecord {
 	UINT kind;          // 0x00
-	UINT model;         // 0x04, index into StageBin::models
-	UINT modelSize;     // 0x08, bytes of the section
+	UINT model;         // 0x04, index in StageBin::models
+	UINT modelSize;     // 0x08
 	UINT mode;          // 0x0C
 	UINT textureCount;  // 0x10
 	UINT textures[1];   // 0x14
@@ -534,11 +528,11 @@ struct StageModelSet {
 	StageModelList * list;
 	DWORD                handle;
 };
-// A sorted object (StageBin::draws, 0x10 bytes)
+// An object that is drawn by its depth
 struct StageDraw {
 	StageObject * object;
 	float             depth;
-	DWORD             key;    // 0x08, radix sort key
+	DWORD             key;    // 0x08, for the radix sort
 	StageDraw *   next;   // 0x0C
 };
 
@@ -553,16 +547,16 @@ extern BOOL g_alphaBlendEnabled;
 extern BOOL g_fogEnable;
 extern DWORD g_specularEnable;
 extern int g_texIndexPerStage[4];
-// The step of each motion of the backdrop (StageBin::AdvanceBackdropMotions)
+// The step of each motion of the backdrop
 extern float g_backdropMotionIncrements[5];
-// Light settings used outside every region
+// The light outside every region
 extern LightSettings g_defaultLightSettings;
 
-// StageBin (vtable 0x001CC154, 0xC4C bytes)
+// vtable 0x001CC154
 struct StageBin {
 	UINT                  modelCnt;     // 0x04
 	Collisions *      collisions;   // 0x08
-	GrindPathGroup ** fileRails;    // 0x0C, to 0x400 groups
+	GrindPathGroup ** fileRails;    // 0x0C, of up to 0x400 groups
 	StageVisuals *    fileVisuals;  // 0x10
 	StageModel *      models;       // 0x14
 	StageModelSet *   modelSets;    // 0x18
@@ -607,7 +601,7 @@ struct StageBin {
 	float ListSorted();
 };
 
-// CTalkRegistry (0x14 bytes, no vtable): talk characters and the trigger regions tested against them
+// What walks into the volumes of the talk characters
 struct TalkTrigger {
 	D3DVECTOR         position;
 	int               index;
@@ -616,31 +610,31 @@ struct TalkTrigger {
 	BOOL              canTalk;
 	BOOL              entered;
 	BOOL              noEvent;
-	int               characterId;    // character id to match
+	int               characterId;    // the talk character that it talks with
 	BOOL              talkPressed;
 	BOOL              canStart;
 	BOOL              talking;
 	TalkTrigger * next;        // 0x34
 };
-// An entry of a talk character (0x48 bytes): an actor id and its placement
+// A player of a talk character
 struct TalkEntry {
-	int   id;        // character id, -1 for none
-	DWORD talkAnimations;   // the low word + 6 and the high word + 1 go to the player state
+	int   id;        // ePLAYERCHARID, -1 for none
+	DWORD talkAnimations;   // for CPlayerInput: the low word + 6 while waiting, the high word + 1 while turning
 	float matrix[16]; // 0x08
 };
-// A talk character of the mission data (0x170 bytes)
+// A talk character of the mission data
 struct TalkCharacter {
 	BOOL  boundsOnly;
-	int   event;        // -1: no event
+	int   event;        // -1 for none
 	BYTE  matrix[0x40];
 	D3DVECTOR bounds[12];  // 0x48
 	D3DVECTOR bounds2[12]; // 0xD8
 	TalkEntry * entries;
 	UINT   entryCount;
 };
-// A talk character in the list of CTalkRegistry (0x190 bytes)
+// A talk character in the list of CTalkRegistry
 struct TalkCharacterNode {
-	TalkEntry *           entries;      // 0x00, copy of character.entries
+	TalkEntry *           entries;      // 0x00, a copy of character's
 	UINT                  entryCount;   // 0x04
 	TalkCharacter         character;    // 0x08
 	int                   id;           // 0x178

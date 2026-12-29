@@ -7,11 +7,8 @@ The actions that follow the player; their functions are in PlayerEffects.cpp.
 
 #include "../Event/Action.hpp"
 
-// The player's effect action (vtable 0x001CD290, 0xEC bytes): keeps the effects
-// of CEffectManager that follow the player running (grinding
-// sparks, speed lines, boost and so on). Each effect has a handle from
-// CEffectManager::CreateEffect (-1 while it has none) and a flag
-// for whether it is shown at the moment.
+// The effects of the player (vtable 0x001CD290): sparks, speed lines, the boost and so on. Each has its
+// handle in CEffectManager, -1 for none, and a flag that says whether it shows
 struct CPlayerEffects : CActBase {
 	int handles[21]; // 0x44
 	int active[21];  // 0x98
@@ -23,12 +20,11 @@ struct CPlayerEffects : CActBase {
 	virtual void Exec1Event();
 };
 
-// The player's wind effect (vtable 0x001CD2E0, 0x54 bytes): one effect of
-// CEffectManager, chosen by the player's state in Exec1Default
+// The wind around the player (vtable 0x001CD2E0), one effect of CEffectManager by what the player does
 struct CWindEffect : CActBase {
-	BOOL playing; // 0x44, whether handle is a running effect
-	int  kind;    // 0x48, which effect handle is (1..24, 0 for none)
-	int  variant; // 0x4C, 1 when the player's +0xE70 is set, else 0
+	BOOL playing; // 0x44, handle is a running effect
+	int  kind;    // 0x48, of the effect, 1 to 24, 0 for none
+	int  variant; // 0x4C, 1 while the player faces backwards
 	int  handle;  // 0x50
 
 	CWindEffect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
@@ -38,36 +34,34 @@ struct CWindEffect : CActBase {
 	virtual void Exec1Event();
 };
 
-// The ribbons of the player's skates (vtables 0x001CD320 and 0x001CD3A0, 0x1E9C
-// bytes each, identical but for the vtable): per side a ring of samples with
-// two edge points each and an alpha for both, drawn as a triangle strip from
-// a vertex buffer. CFadingRibbon and CFadingWallrideRibbon (0xF54 bytes) copy one side
-// and fade it out.
+// The ribbons behind the skates (vtables 0x001CD320 and 0x001CD3A0, alike in all else): for each side a ring
+// of samples, two points across the ribbon and their alphas, drawn as a triangle strip. CFadingRibbon and
+// CFadingWallrideRibbon copy one side and fade it out
 
 #include "../../MUSASHI/CVertexBuffer.hpp"
 
-// Two points across the ribbon at one sample (0x18 bytes)
+// A sample: two points across the ribbon
 struct RibbonSegment {
 	D3DVECTOR a; // 0x00
 	D3DVECTOR b; // 0x0C
 };
 
-// The vertex the buffer holds (0x18 bytes, two per sample)
+// Two of these make a sample
 struct RibbonVertex {
 	D3DVECTOR position; // 0x00
-	DWORD     colour;   // 0x0C, only alpha
-	float     u;        // 0x10, the sample's index
-	float     v;        // 0x14, 0 for the point a, 1 for the point b
+	DWORD     colour;   // 0x0C, only the alpha
+	float     u;        // 0x10, the index of the sample
+	float     v;        // 0x14, 0 for a, 1 for b
 };
 
 struct CSkateRibbon : CActBase {
-	D3DVECTOR      current[2][2];    // 0x44, per side the two points of the player now
-	CVertexBuffer * buffers[2];       // 0x74, one per side
+	D3DVECTOR      current[2][2];    // 0x44, by side, the two points as they are now
+	CVertexBuffer * buffers[2];       // 0x74, by side
 	RibbonSegment  segments[2][120]; // 0x7C
-	int                alphas[2][120][2]; // 0x16FC, per sample the alpha of a and b
-	UINT               counts[2];        // 0x1E7C, samples per side
+	int                alphas[2][120][2]; // 0x16FC, by sample, of a and b
+	UINT               counts[2];        // 0x1E7C, by side
 	int                unused_0x1E84[2];      // 0x1E84
-	int                handles[2][2];    // 0x1E8C, effects of CEffectManager (-1 while none)
+	int                handles[2][2];    // 0x1E8C, in CEffectManager, -1 for none
 
 	CSkateRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CSkateRibbon();
@@ -83,7 +77,7 @@ struct CFadingRibbon : CActBase {
 	RibbonSegment  segments[120];  // 0x44
 	int                alphas[120][2]; // 0xB84
 	UINT               count;          // 0xF44
-	int                framesLeft;     // 0xF48, frames left, from 0x168
+	int                framesLeft;     // 0xF48, from 0x168 down
 	int                fade;           // 0xF4C, 0x100 down to 0 in the last 60 frames
 	CVertexBuffer * buffer;         // 0xF50
 
@@ -97,13 +91,13 @@ struct CFadingRibbon : CActBase {
 };
 
 struct CWallrideRibbon : CActBase {
-	D3DVECTOR      current[2][2];    // 0x44, per side the two points of the player now
-	CVertexBuffer * buffers[2];       // 0x74, one per side
+	D3DVECTOR      current[2][2];    // 0x44, by side, the two points as they are now
+	CVertexBuffer * buffers[2];       // 0x74, by side
 	RibbonSegment  segments[2][120]; // 0x7C
-	int                alphas[2][120][2]; // 0x16FC, per sample the alpha of a and b
-	UINT               counts[2];        // 0x1E7C, samples per side
+	int                alphas[2][120][2]; // 0x16FC, by sample, of a and b
+	UINT               counts[2];        // 0x1E7C, by side
 	int                unused_0x1E84[2];      // 0x1E84
-	int                handles[2][2];    // 0x1E8C, effects of CEffectManager (-1 while none)
+	int                handles[2][2];    // 0x1E8C, in CEffectManager, -1 for none
 
 	CWallrideRibbon(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CWallrideRibbon();
@@ -132,12 +126,11 @@ struct CFadingWallrideRibbon : CActBase {
 	virtual void DrawListEvent(unsigned phase);
 };
 
-// An effect for a trick, a hit, a pickup or an item (vtable 0x001CD420, 0x50 bytes): keeps
-// one effect of CEffectManager on a point of the player
+// An effect for a trick, a hit, a pickup or an item, tied to a point of the player (vtable 0x001CD420)
 struct CAttachedEffect : CActBase {
 	int handle;   // 0x44, from CEffectManager::CreateEffect
-	int point;    // 0x48, index in the player's +0xCE0
-	int type;     // 0x4C, the effect type (0x12 also points it along the player's +0xDDC)
+	int point;    // 0x48, ePLAYERPOINT
+	int type;     // 0x4C, of the effect; 0x12 points along CPlayer::upDirection
 
 	CAttachedEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, int type, int point);
 	virtual ~CAttachedEffect();

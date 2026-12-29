@@ -8,7 +8,7 @@ between. It is shown for 120 frames and fades out.
 
 #include "CLapCounter.hpp"   // the quad object, the tables of glyphs
 
-// Where the two digits of each number are put (x, y per digit; the label origin is the fifth entry)
+// Where the four digits sit, then the slash
 extern float g_numberPairPlaces[][2];
 
 struct CNumberPair : CActBase {
@@ -19,27 +19,26 @@ struct CNumberPair : CActBase {
 		STATE_ENDS
 	};
 
-	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 5)
-	int             count;           // 0x48, constructor argument 5
-	int             total;           // 0x4C, constructor argument 6
-	int             countDigits[2];  // 0x50, glyph per digit of count (-1 none), WriteDigits with 2 digits
-	int             totalDigits[2];  // 0x58, glyph per digit of total (0 fill)
+	CQuadBatch *   quad;            // 0x44
+	int             count;           // 0x48
+	int             total;           // 0x4C
+	int             countDigits[2];  // 0x50, of count, -1 for none
+	int             totalDigits[2];  // 0x58, of total, 0 in front
 	MenuVertex  vertices[4];     // 0x60, one glyph
-	MenuVertex  slash[4];        // 0xC0, the label
-	int             texIndex;        // 0x120, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	UINT            saved;           // 0x124, state of the quad object
+	MenuVertex  slash[4];        // 0xC0
+	int             texIndex;        // 0x120
+	UINT            saved;           // 0x124, the number of quads in the batch
 	DWORD           unused_0x128;
 	UINT            state;           // 0x12C
 	UINT            counter;         // 0x130
 	float           alpha;           // 0x134
-	eACTID          ownerId;         // 0x138, constructor argument 4
+	eACTID          ownerId;         // 0x138
 
 	CNumberPair(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId, int first, int second);
 	virtual ~CNumberPair();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

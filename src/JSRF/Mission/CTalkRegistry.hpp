@@ -25,7 +25,7 @@ struct CTalkRegistry {
 	void AddTalkTrigger(TalkTrigger * trigger, int talkPressed, int talking, int canStart, int characterId);
 	BOOL IsTriggerEntered(int trigger, int talkCharIndex);
 	void ClearTriggers();
-	void RemoveTalkCharacter(int id); // defined in TalkCharLive
+	void RemoveTalkCharacter(int id); // in TalkCharLive's file
 	TalkCharacterNode * GetCharacters();
 	CTalkRegistry() : count(1), characters(NULL), charactersTail(&characters), triggers(NULL), triggersTail(NULL) { }
 	~CTalkRegistry() { }

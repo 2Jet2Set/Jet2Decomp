@@ -13,7 +13,7 @@ and the players who are tested against them every frame.
 // Whether the point ref is in the volume (CSysTagManager.cpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
-// A volume (0x90 bytes): six plane points, then the six plane normals
+// A volume: six plane points, then the six plane normals
 struct CameraVolume {
 	D3DVECTOR vectors[12];
 };
@@ -28,7 +28,7 @@ struct CameraRegionSource {
 	CollisionPlane   plane;    // 0xAC, for mode 1: the camera stays on it
 };
 
-// A camera region (0xCC bytes)
+// A camera region
 struct CameraRegion {
 	CameraVolume volume;       // 0x00
 	DWORD            mode;     // 0x90
@@ -39,7 +39,7 @@ struct CameraRegion {
 	CameraRegion *   next;     // 0xC8
 };
 
-// One who is tested against the regions, a player, with the values of the region it is in (0x4C bytes)
+// One who is tested against the regions, a player, with the values of the region it is in
 struct CameraRegionMember {
 	D3DVECTOR        position;     // 0x00
 	BOOL             active;       // 0x0C, inside a region

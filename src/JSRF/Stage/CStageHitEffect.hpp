@@ -51,7 +51,7 @@ struct CStageHitEffect : CActBase {
 	CModel *      model;           // 0xA0
 	DWORD                    unused_0xA4;
 	DWORD                    unused_0xA8;
-	int                      effect;        // 0xAC, handle in CEffectManager, -1 for none
+	int                      effect;        // 0xAC, in CEffectManager, -1 for none
 	int                      effect2;       // 0xB0, the same for effectKey2
 	D3DVECTOR                position;      // 0xB4
 	int                      angles[3];     // 0xC0
@@ -62,7 +62,7 @@ struct CStageHitEffect : CActBase {
 	int                      alpha;         // 0xFC
 	float                    matrix[16];    // 0x100
 	int                      visibility;     // an eMODELVISIBILITY
-	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
+	float                    depth;     // from GetModelVisibility, becomes m_fZ
 	int                      stateFrames;
 	int                      state;         // 0x14C
 	float                    radius;        // 0x150

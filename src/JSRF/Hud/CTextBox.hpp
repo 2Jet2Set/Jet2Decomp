@@ -11,7 +11,7 @@ begin with "$", and waits for the buttons.
 #include "../Files/SaveData.hpp"
 #include "../SharedTables.hpp"
 
-// A line of the message (0x114 bytes), as laid out by LayOutLines
+// A line of the message, filled by LayOutLines
 struct TextLine {
 	enum {
 		KIND_TEXT,
@@ -30,7 +30,6 @@ struct TextLine {
 };
 
 
-// Width of the game text, string helpers (cdecl)
 inline UINT TextLength(char * text);
 float TextStringWidth(float scale, char * text);
 int GetTextNumber(int row, int index);
@@ -88,13 +87,13 @@ struct CTextBox : CActBase {
 	};
 
 	UINT               flags;       // 0x44
-	UINT               style;          // 0x48, constructor argument
-	char *             text;           // 0x4C, copy of the string
+	UINT               style;          // 0x48
+	char *             text;           // 0x4C, a copy
 	TextLine * lines;          // 0x50, one per '$r'
 	char               buffer[0x100];  // 0x54, the letters shown
-	UINT               layoutLine;      // line that LayOutLines fills
+	UINT               layoutLine;      // the one that LayOutLines fills
 	UINT               lineCount;      // 0x158
-	UINT               line;           // 0x15C, line shown
+	UINT               line;           // 0x15C, the line shown
 	UINT               nextLine;       // 0x160, the line after it
 	UINT               endLine;      // the line of the end code
 	UINT               writePos;       // 0x168, in buffer
@@ -102,23 +101,22 @@ struct CTextBox : CActBase {
 	UINT               state;          // 0x170
 	UINT               counter;        // 0x174
 	UINT               delay;          // 0x178, frames between letters
-	UINT               colour;      // colour, constructor argument
-	int                done;           // 0x180, set to 1 by the box of two choices
+	UINT               colour;
+	int                done;           // 0x180, 1 when a choice is made
 	int                choice;         // 0x184, its answer
-	UINT               choiceIndex;      // number of the choice
-	int *              choices;        // 0x18C, answers collected, constructor argument
+	UINT               choiceIndex;      // the number of the choice
+	int *              choices;        // 0x18C, the answers, by number
 	float              x;
 	float              y;
 	UINT               unused_0x198;
 	int                fade;           // 0x19C, 255 at first
-	UINT               canSkip;        // 0x1A0, constructor argument
+	UINT               canSkip;        // 0x1A0
 
 	CTextBox(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, float x, float y, UINT colour, char * text, UINT delay, UINT canSkip, int * choices, UINT style);
 	virtual ~CTextBox();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void DrawListEvent         (unsigned phase) { DrawListDefault(phase); }

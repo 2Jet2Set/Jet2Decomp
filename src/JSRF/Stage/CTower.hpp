@@ -18,7 +18,7 @@ struct CTower : CActBase {
 	float                   light;       // 0x60, from LightStack::LightValue
 	Motion **           animations;  // 0x64
 	float                   frames[2];   // 0x68
-	int                     effects[2];  // 0x70, handles of CEffectManager::CreateEffect
+	int                     effects[2];  // 0x70, in CEffectManager
 
 	CTower(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlacementRecord * record);
 	virtual ~CTower();

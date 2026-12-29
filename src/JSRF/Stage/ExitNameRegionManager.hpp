@@ -9,7 +9,6 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 #include <stddef.h>
 #include <xtl.h>
 
-// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // The planes of a volume, as in TagVolume

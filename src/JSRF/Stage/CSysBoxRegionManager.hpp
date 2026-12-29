@@ -9,7 +9,6 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 #include <stddef.h>
 #include <xtl.h>
 
-// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // The planes of a volume, as in TagVolume
@@ -52,7 +51,7 @@ struct CSysBoxRegionManager {
 	BoxAreaMember *   members;      // 0x0C
 	BoxAreaMember * * membersTail;  // 0x10
 	AreaHit *          buffer;       // 0x14, the hits of all regions of a frame
-	int                   used;         // 0x18, hits in the buffer so far
+	int                   used;         // 0x18, how many there are
 
 	CSysBoxRegionManager() : regions(NULL), regionsTail(&regions), members(NULL), membersTail(&members), buffer((AreaHit *)operator new(sizeof(AreaHit) * 100)), used(0) { }
 	virtual ~CSysBoxRegionManager();

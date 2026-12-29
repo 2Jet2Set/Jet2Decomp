@@ -8,28 +8,27 @@ CSpeedGauge, the speed in a player's window: a bar that fills up and goes from b
 #include "CStaminaGauge.hpp"   // the quad object, the tables of glyphs, g_alphaBlendEnabled
 #include "../Mission/CMissionWindow.hpp"   // CMissionWindow (the owner)
 
-// Truncates to an int (cdecl)
+// (int)x
 int __cdecl tint(float x);
 
-// Cells of the second table of parts (x, y, glyph, width, height; 32 bytes each): 0 and 6 are used
+// The parts of the bar; 0 and 6 are used
 extern HudCell g_fillBarCells[];
 
 struct CSpeedGauge : CActBase {
-	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 10): the bar
-	MenuVertex  vertices[3][4]; // 0x48, frame, fill (the right side follows the value), cap
-	CQuadBatch *   outline;        // 0x168, g_drawFactory slot 0x24 (kind 1)
-	MenuVertex  lines[4];       // 0x16C, drawn with the outline
-	int             texIndex;       // 0x1CC, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	float           value;          // 0x1D0, owner's GetPlayerWord(3)
-	float           maximum;        // 0x1D4, owner's GetPlayerWord(2)
-	eACTID          ownerId;        // 0x1D8, constructor argument 4
+	CQuadBatch *   quad;           // 0x44, the bar
+	MenuVertex  vertices[3][4]; // 0x48, the frame, the fill and its cap
+	CQuadBatch *   outline;        // 0x168
+	MenuVertex  lines[4];       // 0x16C, of the outline
+	int             texIndex;       // 0x1CC
+	float           value;          // 0x1D0
+	float           maximum;        // 0x1D4
+	eACTID          ownerId;        // 0x1D8
 
 	CSpeedGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CSpeedGauge();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

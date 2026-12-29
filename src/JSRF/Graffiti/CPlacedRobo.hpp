@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CPlacedRobo.hpp
-CPlacedRobo and the record it is made from.
+CPlacedRobo, a robo that stands on four feet and throws bombs, and the record it is made from.
 */
 
 #ifndef CPLACEDROBO_HPP
@@ -11,17 +11,14 @@ CPlacedRobo and the record it is made from.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// What the factory reads of the record of a mission object: a count and the
-// entries that it hands to the members
+// The record of a mission object with robos of this kind
 struct PlacedRoboRecords {
 	BYTE     pad_0x00[0x0C];
 	UINT     count;     // 0x0C
 	DWORD *  entries;   // 0x10
 };
 
-// The member of a mission object that stands on four feet (the object of
-// CRoboBase, the helper at 0xBC, which the constructor runs after it stores
-// the vtable of CMissionMember: a base, not a member)
+// A robo that stands on four feet and throws bombs, a member of a mission object
 struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	// Bits of flags, beside eMEMBERFLAG
 	enum {
@@ -39,7 +36,7 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 		STATE_BECOME_WRECK
 	};
 
-	int                      state;          // 0x128, index of the state function in g_placedRoboStates
+	int                      state;          // 0x128, STATE_*
 	int                      counter;        // 0x12C
 	BYTE                     pad_0x130[4];
 	int                      index;          // 0x134, 0 to 3
@@ -48,21 +45,21 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	CModel *               model;            // 0x140
 	Motion **            animations;           // 0x144
 	Motion *                  animation;      // 0x148
-	Motion *                  animation2;     // 0x14C, 0 for none
+	Motion *                  animation2;     // 0x14C
 	Motion *                   pose;           // 0x150
-	float                    frame;      // 0x154, the frame of animation
-	float                    frame2;      // 0x158, the frame of animation2
+	float                    frame;      // 0x154, of animation
+	float                    frame2;      // 0x158, of animation2
 	float                    idleFrame;         // 0x15C
 	float                    glowFrame;          // 0x160
-	int                      footEffects[4];     // 0x164, handles of CEffectManager::CreateEffect
-	D3DVECTOR4               feet[4];        // 0x174, the four feet of the model and the extent of each query
+	int                      footEffects[4];     // 0x164, handles, by foot
+	D3DVECTOR4               feet[4];        // 0x174, the place and the radius of each foot
 	UINT                     footStates[4];  // 0x1B4, 0 to 3, how each foot stands
 	int                      topEffect;        // 0x1C4
 	ColliderSphereQuery      bodies[4];      // 0x1C8
 	ObjectCollisionNode *                   collision;      // 0x258
 	ObjectCollisionEntry entry;          // 0x25C
 	CollisionQuery           queries[4];     // 0x264
-	int                      pointSprite;      // 0x374, a point of CPointRegistry and CMissionGeometry, -1 for none
+	int                      pointSprite;      // 0x374, its point in g_pointRegistry, -1 for none
 
 	CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWORD * record);
 	virtual ~CPlacedRobo();
@@ -85,12 +82,11 @@ struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
 	void Nop0Arg();
 };
 
-// The state functions, by state number (filled at start-up)
+// By STATE_*
 typedef void (CPlacedRobo::*PlacedRoboState)();
 extern PlacedRoboState g_placedRoboStates[8];
 
-// Makes a member for each entry of the record of a mission object and hands
-// the owner the sound callback
+// Makes a robo for each entry of the record
 void __cdecl MakePlacedRobo(CMissionObject * owner, PlacedRoboRecords * record);
 
 #endif

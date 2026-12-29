@@ -8,7 +8,7 @@ PlayerCamera, the camera behind a player.
 #include "../Stage/CSysColiManager.hpp"
 #include "../../MUSASHI/CDrawFactory.hpp"
 
-// The camera behind a player (0x240 bytes). `pos` and `target` move to where the mode wants them; finalEye
+// The camera behind a player. `pos` and `target` move to where the mode wants them; finalEye
 // and finalTarget are what the frame is drawn with.
 struct PlayerCamera : CDrawBase {
 	UINT      viewportIndex; // 0x98, PlayerSetup::screenIndex

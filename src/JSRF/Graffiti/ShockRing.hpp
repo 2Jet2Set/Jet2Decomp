@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/ShockRing.hpp
-CShockRing and MakeShockRing.
+CShockRing, the ring that CRobo drops.
 */
 
 #ifndef SHOCKRING_HPP

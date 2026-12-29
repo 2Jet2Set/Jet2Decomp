@@ -62,32 +62,31 @@ enum eMODELFLAG {
 		(model)->flags |= (on) ? (flag) : 0; \
 	}
 
-// Model drawing object (0x74 bytes, vtable 0x001CAA8C)
 struct CModel {
 	union {
 		CBufferEntryList * entryList;      // 0x04, the device's entries of the meshes
 		CShadowVolumeList *        meshList; // the same for a model that casts shadow volumes
 	};
-	ModelMesh *   meshes;              // 0x08, one per node
-	ModelMesh *   wholeMesh;           // 0x0C, the last node's mesh of drawing kinds 1 and 2
+	ModelMesh *   meshes;              // 0x08, by node
+	ModelMesh *   wholeMesh;           // 0x0C, for the drawing kinds 1 and 2
 	int                  drawMode;         // 0x10, eMODELDRAW
-	DWORD                drawKind;         // 0x14, drawing kind 0-3 from the last node (ReadDrawKind)
-	DWORD                shaderIndex;      // 0x18, row of the shader contexts and vertex formats
-	UINT                 matrixCount;      // 0x1C, one per mesh
-	ModelMatrix * matrices;            // 0x20, one per mesh; freed with FreeAligned16
+	DWORD                drawKind;         // 0x14, 0 to 3, from the last node
+	DWORD                shaderIndex;      // 0x18, the row in the tables of the shaders and vertex formats
+	UINT                 matrixCount;      // 0x1C, of the meshes too
+	ModelMatrix * matrices;            // 0x20, by mesh
 	DWORD                flags;            // 0x24, eMODELFLAG
-	float                outlineRed;       // 0x28, colour of the second buffer: red,
-	float                outlineGreen;     // 0x2C, green,
-	float                outlineBlue;      // 0x30, blue
-	float                outlineAlpha;     // 0x34, and alpha
-	float                outlineWidth;     // 0x38, from SetOutlineWidth
-	float                outlineDepth;     // 0x3C, added to the outline's view depth
-	DWORD                stage1Operation;  // 0x40, texture stage 1 operation
-	DWORD                stage1Key;        // 0x44, texture stage 1 key
-	D3DVECTOR4           stage1Transform;  // 0x48, texture transform of stage 1: u scale, u offset, v scale, v offset
-	float                alphaOverride;    // 0x58, alpha override when not negative
+	float                outlineRed;       // 0x28
+	float                outlineGreen;     // 0x2C
+	float                outlineBlue;      // 0x30
+	float                outlineAlpha;     // 0x34
+	float                outlineWidth;     // 0x38
+	float                outlineDepth;     // 0x3C, is added to the depth of the outline
+	DWORD                stage1Operation;  // 0x40, D3DTOP_*
+	DWORD                stage1Key;        // 0x44, of the texture
+	D3DVECTOR4           stage1Transform;  // 0x48, u scale, u offset, v scale, v offset
+	float                alphaOverride;    // 0x58, is used from 0 up
 	float                stage1VOffset;     // 0x5C, added to the v offset of stage1Transform
-	UINT *               partTextures;     // 0x60, count, then texture keys
+	UINT *               partTextures;     // 0x60, their number, then their keys
 	void (CModel::*    drawEntry)(BufferEntry * entry);                           // 0x64
 	void (CModel::*    drawEntryRange)(BufferEntry * entry, DWORD count, DWORD firstIndex);   // 0x68
 	DWORD *              textureKeys;      // 0x6C

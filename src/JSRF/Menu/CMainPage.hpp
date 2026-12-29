@@ -10,16 +10,16 @@ CMainPage, the first page of the full garage menu: a row of six sprites and a ba
 struct CMainPage : CActBase {
 	DWORD            unused_0x44;
 	int              selected;      // the item under the cursor
-	int              previous;      // same, the one that is shown
-	CModel * sprites[6];      // 0x50, FileGet(eFILETYPE_MAP, 0, 1, 8 + i) or (eFILETYPE_GARAGE, 0, 2, 0x44 + i)
+	int              previous;      // the one that is shown
+	CModel * sprites[6];      // 0x50
 	BYTE             pad_0x68[0x80 - 0x68];
 	D3DVECTOR        position;      // 0x80
 	CModel * background;      // 0x8C
-	Motion * anim;         // 0x90, FileGet(eFILETYPE_MAP, 0, 2, 0) or (eFILETYPE_GARAGE, 0, 3, 4)
+	Motion * anim;         // 0x90
 	float            animFrame;     // 0x94
 	float            amount;        // 0x98, how far the highlighted sprite is lit
-	float            step;          // 0x9C, 1.0
-	float            flash;         // 0xA0, 0.5
+	float            step;          // 0x9C
+	float            flash;         // 0xA0
 	UINT             state;         // 0xA4
 	DWORD            unused_0xA8;
 
@@ -30,7 +30,6 @@ struct CMainPage : CActBase {
 	void DrawSpriteLit(int index, float amount);
 	void DrawSpriteDim(int index);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

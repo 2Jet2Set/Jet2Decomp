@@ -16,7 +16,7 @@ the functions that make them.
 #include "../Actor/CKnockableObject.hpp" // CKnockableObject
 #include "../../MUSASHI/MMatrix.hpp"
 
-// empty in this build
+// does nothing
 void StageObjectManagerCreated(CStageObjectManager * manager);
 void MakeUnusedObject(UINT id, D3DVECTOR * position);
 

@@ -43,20 +43,20 @@ struct PlayerStart {
 struct PlayerSetup {
 	PlayerStart * member;                      // 0x00
 	UINT                     charId;           // 0x04, ePLAYERCHARID
-	DWORD                    unused_0x08;              // 0x08, always cleared
+	DWORD                    unused_0x08;              // 0x08, always 0
 	int                      controller;       // 0x0C
 	UINT                     screenIndex;       // 0x10
 	DWORD                    willPlayVictoryDance; // 0x14
 	eACTID                   cameraActID;      // 0x18
 	UINT                     controllerIndex;  // 0x1C
 	int                      team;             // 0x20
-	int                      hasBackTag;       // 0x24, nonzero puts a tag on the player's back
+	int                      hasBackTag;       // 0x24, 1 puts a tag on the player's back
 };
 
-// Makes the players of the four pads and of the 28 other slots from the globals (CFallingStageObjects.cpp)
+// Makes the players of the four pads and of the 28 other slots from the globals
 struct CPlayerSlots : CActBase {
 	PlayerSetup arr[32];       // 0x44
-	PlayerStart           perPlayer[64];            // 0x544, [32..63] are the copies of the players in victory state
+	PlayerStart           perPlayer[64];            // 0x544, from 32 on the copies of the players in victory state
 	eACTID                           stateIDs[32];  // 0x1244, -1 while the slot has no player state
 
 	CPlayerSlots(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags);
@@ -425,9 +425,9 @@ struct MissionBin {
 	UINT                   totalTags;                 // 0x21C
 };
 
-// A mission exit (the entries of MissionBin::missionExits, 0x44 bytes)
+// An entry of MissionBin::missionExits
 struct MissionExit {
-	int    opcode;     // eCMD, CMD_INSTANTEXIT on
+	int    opcode;     // eCMD, from CMD_INSTANTEXIT on
 	CmdArg args[16];
 };
 
@@ -482,23 +482,23 @@ struct CMission : CActBase {
 	DWORD * mysteryTapesAllocated;             // 0x234
 	BOOL   hasPendingLoaderCmd;                // 0x238
 	UINT   pendingNonblockingCmdIndex;         // 0x23C
-	MissionCarSet *  carSets;              // 0x240, list head
-	MissionCarSet ** carSetsTail;          // 0x244, points at the last next field
+	MissionCarSet *  carSets;              // 0x240, the head of a list
+	MissionCarSet ** carSetsTail;          // 0x244, the last entry's next, or carSets
 	DWORD  showText1Active; // 0x248, a text of a blocking command is showing
 	DWORD  showText1Ended; // 0x24C, it has ended and its sequencing step is due
 	UINT   showText1PageFrames; // 0x250, frames a page stays; counts down on the last page
 	UINT   showText1PageCountdown; // 0x254, frames left of the page; reloaded from showText1PageFrames
 	Cmd *  currentShowText1; // 0x258
-	UINT   showText1Sequencing; // 0x25C, sequencing mode of the command
-	UINT   showText1Delay; // 0x260, delay before the step
-	DWORD  transmissionActive; // 0x264, a transmission is showing
+	UINT   showText1Sequencing; // 0x25C
+	UINT   showText1Delay; // 0x260
+	DWORD  transmissionActive; // 0x264, one is showing
 	DWORD  transmissionEnded; // 0x268, it has ended and its sequencing step is due
 	UINT   transmissionPageFrames; // 0x26C, frames a page stays; counts down on the last page
 	UINT   transmissionPageCountdown; // 0x270, frames left of the page; reloaded from transmissionPageFrames
 	Cmd *  currentShowTransmission; // 0x274
-	UINT   transmissionSequencing; // 0x278, sequencing mode of the command
-	UINT   transmissionDelay; // 0x27C, delay before the step
-	DWORD  showTextActive; // 0x280, a show text is showing
+	UINT   transmissionSequencing; // 0x278
+	UINT   transmissionDelay; // 0x27C
+	DWORD  showTextActive; // 0x280, one is showing
 	DWORD  showTextEnded; // 0x284, it has ended and its sequencing step is due
 	UINT   showTextPageFrames; // 0x288, frames a page stays; counts down on the last page
 	UINT   showTextPageCountdown; // 0x28C, frames left of the page; reloaded from showTextPageFrames
@@ -525,12 +525,12 @@ struct CMission : CActBase {
 	DWORD  keepStage;                           // 0xFF0, the stage is not freed: the tutorial needs it
 	UINT   profKModeSettings[4];               // 0xFF4, what Professor K comments on, as bits
 	DWORD  profKClipsPlayed[4];                // 0x1004, the bits of profKModeSettings that are done
-	int    lastFlagsLeft;                      // 0x1014, flags left at the last pass
+	int    lastFlagsLeft;                      // 0x1014, the flags left at the last pass
 	int    lastBallTeam;                       // 0x1018, the team that carried the ball at the last pass
 	DWORD  ballState;
-	DWORD  deadCount;                          // 0x1020, players that have died
+	DWORD  deadCount;                          // 0x1020, how many players have died
 	UINT   deadPlayers[4];                     // 0x1024, their slots, the first to die first
-	BOOL   musicIs10;                           // 0x1034, the command's music is the jingle 10
+	BOOL   musicIs10;                           // 0x1034, the music of the command is the jingle 10
 	DWORD  inputsSkipped;                      // 0x1038, SkipPlayerInputs ran this frame
 	UINT   activeController;                   // 0x103C
 	MissionBin *  bin;               // 0x1040
@@ -899,11 +899,11 @@ struct CSelectedCharCamera : CDrawBase {
 // A character that is shown once it is unlocked: in the character select, or around a player that is placed
 struct CharPreview {
 	DWORD charId;       // 0x00
-	int   kind;         // 0x04, 0 a talk character, 1 a player that follows a path
-	DWORD talkCharIndex; // 0x08, kind 0
-	DWORD pathIndex;    // 0x0C, kind 1, in MissionBin::playerPaths
-	int   coordIndex;   // 0x10, in MissionBin::coordinates, or negative
-	DWORD talkEvent;    // 0x14, kind 0
+	int   kind;         // 0x04, 0: a talk character, 1: a player that follows a path
+	DWORD talkCharIndex; // 0x08
+	DWORD pathIndex;    // 0x0C, in MissionBin::playerPaths
+	int   coordIndex;   // 0x10, in MissionBin::coordinates, below 0 for none
+	DWORD talkEvent;    // 0x14
 	DWORD pad_0x18[2];
 };
 struct CharPreviewList {
@@ -915,13 +915,13 @@ struct CharPreviewList {
 struct CCharacterSelect : CActBase {
 	CharPreviewList *        charPreviews;
 	Coordinates *            coords;        // 0x48
-	Route *                  playerPaths[3]; // 0x4C, indexed by pathIndices of the selection slot
-	PlayerStart   perPlayer[32];            // 0x58, indexed by player slot
+	Route *                  playerPaths[3]; // 0x4C, by the pathIndices of the slot
+	PlayerStart   perPlayer[32];            // 0x58, by player slot
 	D3DVECTOR                endPos[32];    // 0x6D8
 	UINT                     loadStep;     // the case of Exec0Default
 	UINT                     highlightedSlot; // 0x85C
 	UINT                     pendingIndex;
-	UINT                     pendingChars[9]; // 0x864, characters still to be loaded
+	UINT                     pendingChars[9]; // 0x864, the characters still to be loaded
 	UINT                     pendingCount;  // 0x888
 
 	UINT *                   previewIndices; // 0x88C
@@ -971,7 +971,7 @@ struct CharPreviewView : CDrawBase {
 
 // The can that the player has thrown
 struct CThrownCan : CActBase {
-	float                    velocity[3]; // 0x44, per frame
+	float                    velocity[3]; // 0x44, a frame
 	int                      spin[3];      // 0x50
 	int                      angles[3];    // 0x5C
 	CModel * can;           // 0x68
@@ -996,7 +996,7 @@ struct CPlayerStandIn;
 struct CCanThrow : CActBase {
 	UINT              state;
 	CPlayerStandIn *    standIn;
-	eACTID            childActID;  // the CThrownCan
+	eACTID            childActID;  // CThrownCan
 	D3DVECTOR *       pos;       // 0x50
 	int *             rotation;  // 0x54
 
@@ -1034,7 +1034,7 @@ struct CCanFlightCamera : CDrawBase {
 struct CCanCatch : CActBase {
 	DWORD          state;
 	CPlayerStandIn * standIn;
-	eACTID         childActID;  // the CFallingCan
+	eACTID         childActID;  // CFallingCan
 	D3DVECTOR *    pos;       // 0x50
 	int *          rotation;  // 0x54
 

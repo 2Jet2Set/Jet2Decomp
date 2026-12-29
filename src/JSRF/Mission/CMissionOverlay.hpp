@@ -16,8 +16,8 @@ enum eOVERLAY {
 // One of the pads the players have to confirm with
 struct PadSlot {
 	eACTID key;     // 0x00, -1 when free
-	eACTID actId;   // 0x04, the action it made, -1 when none
-	int    set;     // 0x08, 1 once confirmed
+	eACTID actId;   // 0x04, the action it made, -1 for none
+	int    set;     // 0x08, 1: has confirmed
 	DWORD  unused_0x0C;
 };
 
@@ -49,17 +49,17 @@ struct CMissionOverlay : CDrawBase {
 		CHOICE_OPEN = 1 << 31 // the players still choose
 	};
 
-	int            padsReset;        // 1 after the pads were reset
-	int            allConfirmed;        // set when every player confirmed, cleared when a pad is pressed
-	UINT           count;           // 0xA0, entries of slots in use
+	int            padsReset;        // the pads were reset
+	int            allConfirmed;        // TRUE once every player has confirmed, until a pad is pressed again
+	UINT           count;           // 0xA0, of the slots in use
 	PadSlot   slots[8];        // 0xA4
 	eACTID         children[5];     // 0x124, two clocks, the clear screen, the ball marker, the row of markers
 	UINT           flags;           // 0x138, eOVERLAYOBJECT, those that are on
 	DWORD          unused_0x13C;
 	DWORD          unused_0x140;
-	UINT           choiceFlags;       // bit 31 set by SetChoicesOpen while the screen with the five choices is open
-	DWORD          missionStartWindowClosed; // read by IsMissionStartWindowClosed
-	OverlayMapObject  mapObjects[192]; // 0x14C, added by AddMapObject
+	UINT           choiceFlags;       // CHOICE_*
+	DWORD          missionStartWindowClosed;
+	OverlayMapObject  mapObjects[192]; // 0x14C
 	UINT           mapObjectCnt;    // 0xD4C
 
 	CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
@@ -68,7 +68,6 @@ struct CMissionOverlay : CDrawBase {
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned pass);
 
-	// Inline slots
 	void DrawListEvent         (unsigned pass) { DrawListDefault(pass); }
 	void DrawListCoveredPause  (unsigned pass) { DrawListDefault(pass); }
 	void DrawListFreezeCam     (unsigned pass) { DrawListDefault(pass); }

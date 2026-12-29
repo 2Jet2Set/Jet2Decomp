@@ -9,7 +9,7 @@ CRibbonTrail, the ribbon behind a moving point (vtable 0x001C4500), and its sett
 struct TrailEntry;
 struct CVertexBuffer;
 
-// The settings of a ribbon (0x2C bytes)
+// The settings of a ribbon
 struct TrailParam {
 	D3DVECTOR position;     // 0x00
 	float     width;        // 0x0C

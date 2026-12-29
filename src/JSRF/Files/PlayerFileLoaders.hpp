@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/PlayerFileLoaders.hpp
-The records of the player files.
+What the file manager keeps of a player's files, and the steps of their reads.
 */
 
 #ifndef PLAYERFILELOADERS_HPP

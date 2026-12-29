@@ -63,13 +63,13 @@ struct CManikin : CMissionComponent {
 		STATE_LAND_SIDE_AHEAD
 	};
 
-	int                 animation;   // 0x30, index in g_manikinAnimationStates
-	int                 phase;       // 0x34, 0 starts the animation, 1 plays it, 2 is done
+	int                 animation;   // 0x30, by g_manikinAnimationStates
+	int                 phase;       // 0x34, 0: starts the animation, 1: plays it, 2: is done
 	int                 heading;     // 0x38
 	int                 angle;       // 0x3C
 	D3DVECTOR           velocity;    // 0x40
 	int                 point;       // 0x4C
-	float               distance;    // 0x50, the distance from the mission object to the component (LateUpdate)
+	float               distance;    // 0x50, how far the manikin is from its mission object
 	CLayeredModel * model;       // 0x54
 	Motion * *           animations;  // 0x58
 	Motion *             clip;        // 0x5C
@@ -78,7 +78,7 @@ struct CManikin : CMissionComponent {
 	CollisionQuery      queries[3];  // 0x88
 	D3DVECTOR           probes[3];   // 0x154
 	UINT                tag;         // 0x178
-	float               tagFraction; // 0x17C, how much of the tag is sprayed (UpdateTag), drawn on the model
+	float               tagFraction; // 0x17C, how much of the tag is sprayed, drawn on the model
 	float               tagOffset;         // 0x180
 
 	CManikin(CMissionObject * owner);
@@ -130,7 +130,6 @@ typedef void (CManikin::*ManikinState)();
 extern ManikinState g_manikinStateList[16];
 extern ManikinState g_manikinAnimationStates[13];
 
-// The factory: makes the component of a mission object
 void __cdecl MakeManikin(CMissionObject * object, MissionRecord * record);
 
 #endif

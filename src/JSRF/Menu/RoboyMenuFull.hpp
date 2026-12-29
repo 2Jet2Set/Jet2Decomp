@@ -14,40 +14,38 @@ The items are arrays that the constructor fills; a page without items has none.
 #include <xtl.h>
 #include "../SharedTables.hpp"
 
-// One page of the menu (0x10 bytes), an entry of g_roboyMenuPages
+// One page of the menu, an entry of g_roboyMenuPages
 struct RoboyMenuPage {
-	int id;        // 0x00, the page's own index
-	int count;     // 0x04, number of items
-	int selection; // 0x08, selected item
-	int parent;    // 0x0C, page reached by going back
+	int id;        // 0x00, its index
+	int count;     // 0x04, the number of its items
+	int selection; // 0x08, the item under the cursor
+	int parent;    // 0x0C, the page that B leads to
 };
 
-// One item of a page (0x10 bytes)
+// One item of a page
 struct RoboyMenuItem {
 	int  id;       // 0x00
-	int  page;     // 0x04, page opened by the item
+	int  page;     // 0x04, the page it opens
 	BOOL enabled;  // 0x08
-	union {        // 0x0C, setting or selection value
+	union {        // 0x0C, a setting or a choice
 		int   value;
 		float fValue;
 	};
 };
 
-// Record of the file loaded by the constructor (FileGet), 0x10 bytes: the
-// items of the four test runs are built from four runs of these
+// An entry of a test run in the garage's file
 struct RoboyMenuRecord {
 	DWORD unused_0x00;
-	int   stageIndex; // 0x04, index into the per-stage completion flags
-	DWORD value;    // copied to the item's value
-	int   page;     // copied to the item's page
+	int   stageIndex; // 0x04, index in the flags of the stages that are done
+	DWORD value;    // RoboyMenuItem's value
+	int   page;     // and page
 };
 
 extern RoboyMenuPage g_roboyMenuPages[17];
-// Items of the main page, copied by the constructor
+// The items of the main page
 extern RoboyMenuItem g_roboyMenuRootItems[6];
 
-// Children of the menu, created and deleted by SetPageChild (constructors
-// thiscall, ret 0xC; flag 0x100)
+// What SetPageChild makes and deletes
 #include "CMainPage.hpp"
 #include "CTestRunPage.hpp"
 #include "SystemPage.hpp"

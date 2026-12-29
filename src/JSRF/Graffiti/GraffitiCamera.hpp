@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiCamera.hpp
-What GraffitiCamera.cpp needs; the class is in CGraffitiCamera.hpp.
+What GraffitiCamera.cpp needs.
 */
 
 #ifndef GRAFFITICAMERA_HPP

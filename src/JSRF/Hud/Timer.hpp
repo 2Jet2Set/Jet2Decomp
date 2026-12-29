@@ -13,10 +13,10 @@ Timer, the message box CMessageBox with ShowMessage, and the portals of a stage 
 #include "../Actor/CSysPortalManager.hpp"
 #include "../SharedTables.hpp"
 
-// Timer (data type CTimer, vtable 0x001CC620, global g_timer): the performance counter frequency
+// The performance counter (vtable 0x001CC620)
 struct Timer {
 	DWORD         unused_0x04;
-	LARGE_INTEGER frequency; // 0x08, set by initPerformanceCounter
+	LARGE_INTEGER frequency; // 0x08, counts a second
 
 	Timer();
 	virtual ~Timer();
@@ -28,12 +28,12 @@ extern Timer g_timer;
 // A message box made by ShowMessage (vtable 0x001CC660)
 struct CMessageBox : CDrawBase {
 	UINT             flags;      // 0x98
-	int              controller; // 0x9C, -1: any controller dismisses
+	int              controller; // 0x9C, the one that may close it, -1 for any
 	char *           message;    // 0xA0
-	CModel * sprites[3];   // 0xA4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFA, 0x69, 0x6A)
-	Motion *   anim;       // 0xB0, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x11)
+	CModel * sprites[3];   // 0xA4
+	Motion *   anim;       // 0xB0
 	float            frame;      // 0xB4
-	int              timeout;    // 0xB8, frames, -1: none
+	int              timeout;    // 0xB8, frames, -1 for none
 	D3DVECTOR        position;   // 0xBC
 	int              state;      // 0xC8
 	int              timer;      // 0xCC
@@ -74,7 +74,7 @@ void showReconnectControllerMessage();
 void showCharacterJoinMessage(int character, int controller);
 void ShowProblemWithDisc();
 
-// A portal (0x74 bytes): two planes and the position it leads to
+// A portal: two planes and the position it leads to
 struct Portal {
 	TrianglePlane   a;           // 0x00
 	TrianglePlane   b;           // 0x30
@@ -86,7 +86,6 @@ struct Portal {
 #include "../Actor/PortalMember.hpp"
 extern CSysPortalManager g_PortalManager;
 
-// Dot product (fastcall)
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
 

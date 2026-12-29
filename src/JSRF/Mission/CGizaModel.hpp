@@ -9,18 +9,17 @@ loader of the Misc file makes.
 #include "RacePathManager.hpp" // CModel, GraphicsSettings
 #include <xtl.h>
 
-// Draws with the shaders of CMusashi::gizaShaders, scaled by the distance from the camera and a
-// flicker (vtable 0x001CA490)
+// vtable 0x001CA490. Draws with CMusashi::gizaShaders, scaled by the distance from the camera and a flicker
 struct CGizaModel : CModel {
 	float baseAlpha;         // 0.94
 	float fogFade;         // 0.6
-	float scale;      // 0x7C, 20.0, multiplied by the flicker
-	float meshScale;         // 1.0
-	D3DVECTOR direction; // 0x84, (0, 0, -1), vertex shader constant 5
+	float scale;      // 0x7C, 20, times the flicker
+	float meshScale;
+	D3DVECTOR direction; // 0x84, constant 5 of the vertex shader
 	DWORD unused_0x90;
-	float meshBlend;         // 1.0
-	float flicker;    // 0x98, from g_fRng every third draw
-	UINT  frame;      // 0x9C, draws since the flicker changed
+	float meshBlend;
+	float flicker;    // 0x98, 0 to 1, new at every third draw
+	UINT  frame;      // 0x9C, the draws since then
 
 	CGizaModel();
 

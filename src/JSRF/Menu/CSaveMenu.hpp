@@ -25,7 +25,7 @@ enum eSAVEMODE {
 	eSAVEMODE_LOAD
 };
 
-// saveScreenMessages[language]
+// The index in saveScreenMessages of a language
 enum eSAVETEXT {
 	eSAVETEXT_NEWDATA,
 	eSAVETEXT_DATA1,         // this and the next two: the slots
@@ -61,7 +61,7 @@ struct CSaveMenu : CDrawBase {
 	int                 mode;           // 0xA4, eSAVEMODE
 	int                 current;        // 0xA8, eSAVEMENU
 	BYTE                pad_0xAC[0x334 - 0xAC];
-	BOOL                inputEnabled;       // 0x334, set by the constructor; InputMenu runs only while it is set
+	BOOL                inputEnabled;       // 0x334, InputMenu runs while it is set; nothing clears it
 	int                 unused_0x338;
 	SaveMenuList *  menus;          // 0x33C, three
 	SaveMenuItem *  lists[3];       // 0x340
@@ -71,19 +71,17 @@ struct CSaveMenu : CDrawBase {
 	SaveFile *      m_lpvSaveData;  // 0x678
 	BYTE *              slotData[3];    // 0x67C
 	SaveSlot        slots[3];       // 0x688
-	int                 noSaveFile;      // nonzero: no save file yet
+	int                 noSaveFile;      // 1: there is no save file yet
 
 	CSaveMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, SXboxSaveInfoHeader * headers);
 	virtual ~CSaveMenu();
 	void Exec0Default();
 	void DrawListDefault(unsigned);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }
 	void DrawListUncoveredPause(unsigned phase) { DrawListDefault(phase); }
-	// Nothing drawn in the FreezeCam state (CDrawBase draws)
 	void DrawListFreezeCam(unsigned) {}
 
 	int  GetMenuCursor(int menu);

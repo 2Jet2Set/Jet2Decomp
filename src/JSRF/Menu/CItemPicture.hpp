@@ -8,7 +8,7 @@ faded in, pulsed and faded out.
 
 #include "../Hud/CTargetMarker.hpp"   // CMissionWindow, and the models (CModel)
 
-// Where the pictures sit by (player + 4 * cameras allocated)
+// Where the pictures sit, by player + 4 * the number of cameras
 extern float g_itemPictureOffsets[20][3];
 
 struct CItemPicture : CActBase {
@@ -23,12 +23,12 @@ struct CItemPicture : CActBase {
 		STATE_ROULETTE
 	};
 
-	CModel *  models[12];    // 0x44, FileGet(10, 0, 1, n): the models 0x41, 0x3E, 0x3F, 0x40, 0x42, 0x43, 0x44, 0x3D, 0x45 (0x64), 0x46 (0x68), 0x3B (0x6C), 0x47 (0x70)
-	int         current;     // 0x74, CMissionWindow::GetPlayerWord(12): the entry that is shown (-1 for none)
-	int         previous;    // 0x78, the entry of the last step
-	int         shown;       // 0x7C, the model that is drawn
-	int         rouletteItem; // 0x80, the model the roulette is on (-1 while it is stopped)
-	int         player;      // 0x84, the owner's viewport (CMissionWindow::GetViewportIndex)
+	CModel *  models[12];    // 0x44, by item; [8] to [11] are 0x45, 0x46, 0x3B and 0x47 of SprNorm
+	int         current;     // 0x74, the item that is held, -1 for none
+	int         previous;    // 0x78, the item of the last step
+	int         shown;       // 0x7C, the item whose model is drawn
+	int         rouletteItem; // 0x80, the item the roulette is at, -1 while it stands
+	int         player;      // 0x84, the owner's viewport
 	DWORD       unused_0x88;
 	UINT        state;       // 0x8C
 	UINT        counter;     // 0x90
@@ -45,7 +45,6 @@ struct CItemPicture : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

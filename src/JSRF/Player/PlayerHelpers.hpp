@@ -30,7 +30,6 @@ extern CSysRouteSectionManager           g_routeSectionManager;
 extern CPointRegistry           g_pointRegistry;
 extern CSysTagManager            g_lpTagManager;
 
-// MUSASHI vector helpers
 void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
@@ -41,30 +40,27 @@ float __fastcall Sin(int x);
 float __fastcall Cos(int x);
 float __cdecl    FSqrt(float x);
 
-// Signed difference of two 16-bit angles (cdecl)
+// From one angle to the other, the short way
 int AngleDiff(int a, int b);
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 
-// A collision contact (0x124 bytes): its plane and the penetration depth.
-// PushOut2 takes two of these, SumPushes an array. CPlayer::
-// SweepSphere collects them: the corners of the triangles merged into the
-// plane, and the surface of the first one.
+// Where the player touches the stage: the plane and how deep. SweepSphere merges the corners of its triangles
+// into one plane and takes the surface of the first
 struct CollisionContact {
 	CollisionPlane plane;      // 0x00
 	float            depth;      // 0x20
 	D3DVECTOR        points[20]; // 0x24
 	UINT             pointCount; // 0x114
 	UINT             flags;      // 0x118, eSURFACE
-	UINT             attribute;  // 0x11C, surface kind
-	DWORD            madeBySphere; // 1 when made by SweepSphere, 0 by SweepBody
+	UINT             attribute;  // 0x11C, of the surface
+	DWORD            madeBySphere; // 1 from SweepSphere, 0 from SweepBody
 };
 
 #include "../../MUSASHI/CollisionPlane.hpp"
 float __cdecl IntersectPlanes(float * out, float * planeA, float * planeB);
 
-// A line given by a point and a direction (0x20 bytes), as SlopeAngle
-// builds it for IntersectLinePlane
+// What SlopeAngle hands to IntersectLinePlane
 struct SlopeLine {
 	D3DVECTOR start;     // 0x00
 	DWORD     unused_0x0C;
@@ -72,18 +68,16 @@ struct SlopeLine {
 	DWORD     unused_0x1C;
 };
 
-// Text overlay helpers of the player camera (cdecl)
+// The window of the player
 void __cdecl SetWindowParts(UINT ActID, UINT parts, int show);
 void __cdecl UpdateWindowSprite(UINT ActID, UINT key, D3DVECTOR * point, UINT operation);
 
-// Action class with vtable 0x001CD048 (made by CPlayer::Spray): counts
-// down from 60 frames, then copies two values into a tag of g_lpTagManager
-// and deletes itself
+// What CPlayer::Spray makes (vtable 0x001CD048): after 60 frames it hands the two states to the tag
 struct CSprayTagTimer : CActBase {
 	int   framesLeft;
 	UINT  tagId;
-	DWORD delayedFrontTagState; // copied to +0xAC of the tag
-	DWORD delayedBackTagState; // copied to +0xB0 of the tag
+	DWORD delayedFrontTagState; // TagData's
+	DWORD delayedBackTagState; // TagData's
 
 	CSprayTagTimer(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT tag, DWORD * values);
 	virtual ~CSprayTagTimer();
@@ -92,19 +86,15 @@ struct CSprayTagTimer : CActBase {
 
 #include "CPlayerStandIn.hpp"
 
-// PlayerSetup (the per-player block of the mission
-// manager's child 0xB, handed to CPlayer::CPlayer) is defined in
-// CMission.hpp, next to CPlayerSlots.
-
 #include "../Effect/CRibbonTrail.hpp"
 
-// Parameters of MakeRibbon (0x2C bytes)
+// For MakeRibbon
 struct PlayerRibbonParam {
 	D3DVECTOR position; // 0x00
 	float     width;    // 0x0C
-	int       maxPoints; // 30 for the player's effects
-	int       colour;   // 0x14, -1
-	void *    texFile;  // 0x18, the texture file
+	int       maxPoints; // 30 for the player
+	int       colour;   // 0x14
+	void *    texFile;  // 0x18, of the texture
 	float     alongStart;
 	float     acrossFirst;
 	float     alongEnd;
@@ -112,12 +102,9 @@ struct PlayerRibbonParam {
 };
 void MakeRibbon(CActBase * lpParent, eACTID ActID, struct TrailParam * param);
 
-// Actions CPlayer::CPlayer makes for the player; the classes are named
-// after their vtables, the sizes are those of the operator new calls;
-// CPlayerEffects, CWindEffect, CSkateRibbon and CWallrideRibbon are declared in
-// PlayerEffects.hpp
+// Draws the sprite of a point (made by CPlayer::CPlayer)
 struct CPointSprite : CActBase {
-	int point; // 0x44, a point of CPointRegistry
+	int point; // 0x44, in g_pointRegistry
 	CPointSprite(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int point);
 	virtual ~CPointSprite();
 
@@ -128,25 +115,24 @@ UINT getMissionFlags5Inverted();
 
 void __fastcall vAdd(D3DVECTOR * u, D3DVECTOR * v);
 
-// Sound or effect handles (cdecl): whether one still plays, stop it, move it
+// By the handle of a sound
 BOOL IsSoundPlaying(int handle);
 BOOL StopSound(int handle);
 BOOL SetSoundPosition3D(int handle, D3DVECTOR * position);
 
-// Exec functions of the movement states (a NULL entry does nothing)
+// By MovementState, for Exec0Default; NULL for nothing
 typedef void (CPlayer::*MovementStateFunc)();
 extern MovementStateFunc g_movementFrameMethods[28];
 
-// Exec1Default functions of the movement states
+// By MovementState, for Exec1Default
 extern MovementStateFunc g_movementStateMethods[28];
-// Bone indices of the three positions CPlayer::Exec1Default keeps
+// The bones of CPlayer::holdPositions
 extern UINT g_holdBoneIndices[3];
 
 #include "../Mission/MissionWindowInterface.hpp"   // SetWindowExitName, SetWindowItemRoulette
 #include "../Menu/CPauseScreen.hpp"   // SetPauseMenuFlag
 void ThrowProjectile(D3DVECTOR * position, D3DVECTOR * direction, int target, int type);
 
-// The object that spawns the ball
 #include "CCarriedBall.hpp"
 #include "../Actor/CSysTeleporterManager.hpp"
 

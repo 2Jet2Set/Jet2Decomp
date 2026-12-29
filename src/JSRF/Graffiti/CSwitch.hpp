@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CSwitch.hpp
-CSwitch and the record it is made from.
+CSwitch, a thing that plays an animation once its tag is painted, and the record it is made from.
 */
 
 #ifndef CSWITCH_HPP
@@ -12,8 +12,7 @@ CSwitch and the record it is made from.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// An entry of the record of a mission object (0x1C bytes): where it stands,
-// how it faces and which kind it is (0, 1 or 2)
+// A switch in the record of a mission object
 struct SwitchRecord {
 	D3DVECTOR  position;   // 0x00
 	Angles angles;     // 0x0C
@@ -25,17 +24,16 @@ struct SwitchRecords {
 	SwitchRecord * entries;   // 0x10
 };
 
-// A mission object that stands at a place with a model, a collision object
-// and a tag, and plays one animation when the player paints the tag
+// A thing that plays an animation once its tag is painted, a member of a mission object
 struct CSwitch : CActBase, CMissionMember {
-	UINT                     kind;        // 0xBC, of the record
-	int                      effect;      // 0xC0, a handle of CEffectManager::CreateEffect, -1 for none
-	UINT                     id;          // 0xC4, the index of the record, for the kind 2
+	UINT                     kind;        // 0xBC, 2: a noise tank
+	int                      effect;      // 0xC0, a handle, -1 for none
+	UINT                     id;          // 0xC4, the number of the noise tank
 	CModel *               model;         // 0xC8
-	CLayeredModel *      painted;     // 0xCC, the model once the tag is painted
+	CLayeredModel *      painted;     // 0xCC, the model when the tag is painted
 	Motion *                  animation;   // 0xD0
 	Motion *                  animation2;  // 0xD4
-	float                    frame;    // 0xD8, the frame of animation
+	float                    frame;    // 0xD8, of animation
 	ObjectCollisionEntry entry;       // 0xDC
 	UINT                     tag;         // 0xE4, -1 for none
 	float                    tagFraction;    // 0xE8
@@ -50,7 +48,7 @@ struct CSwitch : CActBase, CMissionMember {
 	virtual void DrawListUncoveredPause(unsigned phase);
 };
 
-// Makes a member for each entry of the record of a mission object
+// Makes a switch for each entry of the record
 void __cdecl MakeSwitch(CMissionObject * owner, SwitchRecords * record);
 
 #endif

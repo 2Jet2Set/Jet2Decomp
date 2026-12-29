@@ -16,15 +16,13 @@ CCharacterPortraits is in CCharacterPortraits.hpp.
 float TextStringWidth(float scale, char * text);
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
-// The mission menu (also declared in PauseScreen.hpp, which defines the
-// classes CCharacterPortraits and CScrollingText only as far as their constructors).
 #include "CPauseScreen.hpp"
 
 #include "CCharacterPortraits.hpp"
 
 #include "../Hud/CScrollingText.hpp"
 
-// CRI ADX middleware (headers cri_adxt.h and cri_xpts.h)
+// From CRI's cri_adxt.h and cri_xpts.h
 #include "../Sound/CTrtADXStreamManagerXbox.hpp"
 typedef int Sint32;
 typedef short Sint16;
@@ -80,8 +78,8 @@ void ResumeVoiceStream(int slot);
 UINT GetVoiceLineState(int which);
 void FadeStream(int slot, UINT mode, float target, UINT frames);
 
-// The songs of the music numbers 100 and up: the one that plays and the one that plays when
-// the flag at 0x108 of the manager is set; g_stageSongs is the entry of the number 100
+// The songs of the music numbers from 100 on: the one that plays, and the one that
+// plays while altSongFlag is set
 struct StageSongs {
 	int normal;
 	int alternative;

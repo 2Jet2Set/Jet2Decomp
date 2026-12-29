@@ -35,13 +35,13 @@ struct CGraffitiPicker : CActBase {
 		STATE_END
 	};
 
-	int              state;      // 0x44, 0-0x1A, Exec0Default
+	int              state;      // 0x44, STATE_*
 	DWORD            unused_0x48;
-	int              step;       // 0x4C, the tag file being loaded (state 0x16)
+	int              step;       // 0x4C, the tag file that STATE_LOAD_TAGS is at
 	BOOL             loading;    // 0x50
 	UINT             counter;    // 0x54
-	GraffitiTags tags[4];    // 0x58, a copy of CGraffitiMenu::tags made by the constructor
-	int              backupIndex;         // 0xF8, 0 or 1 for a custom tag, 2 or 3 for the others (1 more from tag size 4): given to the two copies of the picture
+	GraffitiTags tags[4];    // 0x58, the menu's when the page was opened
+	int              backupIndex;         // 0xF8, 0 a custom tag, 2 one of the game, 1 more for the largest size; read by nothing
 
 	CGraffitiPicker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CGraffitiPicker();

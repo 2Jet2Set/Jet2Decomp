@@ -35,13 +35,13 @@ struct CMissionStartWindow : CActBase {
     UINT state;                       // 0x7C
     UINT previousState;               // 0x80
     DWORD unused_0x84;
-    int closed;                       // 0x88, output of the confirmation box
+    int closed;                       // 0x88, set by the box that asks
     int choice;                       // 0x8C
     eACTID childId;                    // 0x90
     UINT file;
     UINT variant;
     int unusedArgument;
-    PauseOptions * settings;   // 0xA0, mission block's final pointer
+    PauseOptions * settings;   // 0xA0, of the mission
 
     CMissionStartWindow(CActBase *, eACTID, eACTFLAG, int, int);
     virtual ~CMissionStartWindow();

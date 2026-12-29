@@ -7,45 +7,43 @@ What GraffitiTagEdit.cpp and the page that picks tags need.
 
 #include "GraffitiMenu.hpp"   // CGraffitiMenu, CGraffitiPicker, GraffitiPart, CModel, drawTextNow
 
-// Per tag size and part: the two dwords of a fresh part
+// By tag size and part: where a new part stands
 extern float g_partPositions[][15][2];
-// Per tag size: the scale of a fresh part
+// By tag size: the scale of a new part
 extern float g_partScales[];
 
 // A saved layer (SaveLayer, RestoreLayer): its 15 parts and its view
 extern GraffitiPart g_savedParts[15];
 extern GraffitiView  g_savedView;
-// Per glyph: the texture offsets of its cell
+// By glyph: where its cell is in the texture
 extern float g_glyphCells[][2];
-// The texture matrix of stage 0 for the glyph (the offsets go to [2] and [5])
+// The texture matrix of the glyph; [2] and [5] take the offsets
 extern float g_glyphTextureMatrix[];
 
-// Per perspective (GraffitiView::perspective): the projection angle and the
-// depth of the parts
+// By GraffitiView::perspective: the projection angle and the depth of the parts
 extern DWORD g_perspectiveAngles[];
 extern float g_perspectiveDepths[];
 
-// The length of the vector (a, b)
 float Hypot(float a, float b);
 float __fastcall Sin(int x);
 float __fastcall Cos(int x);
 
-// The key of the keyboard under the cursor, by (keyboardPage, keyboardRow, keyboardColumn); the keys
-// (16 bytes each, the model index first)
+// The key under the cursor by keyboardPage, keyboardRow and keyboardColumn, and for each key its model and
+// what it writes on each of the three pages
 extern int g_keyboardLayout[][4][18];
 extern int g_keyCodes[][4];
 
-// The glyphs that take a voicing mark (+0x04): 1 for 0x29-0x37, 1 or 2 for 0x3D-0x41
+// Whether a kana takes the voicing mark: the glyphs 0x29 to 0x37 take 1, 0x3D to 0x41 both
 inline BOOL GraffitiPartTakesVoicingMark(int id, int voicingMark) {
 	return (voicingMark == 1 && ((id >= 0x29 && id <= 0x2D) || (id >= 0x2E && id <= 0x32) || (id >= 0x33 && id <= 0x37))) ||
 		(id >= 0x3D && id <= 0x41);
 }
 
-// The blink of the cursor: its level (0x60 to 0xFF), the direction, a frame counter (0 to 0x3F)
+// The blink of the cursor: the level goes from 0x60 to 0xFF and back, the frame from 0 to 0x3F
 extern UINT g_cursorBlinkLevel;
 extern int  g_cursorBlinkRising;
 extern BYTE g_cursorBlinkFrame;
-// Per tag size: the model shown when all parts of the second kind are selected
+// By tag size: the model shown when all the parts of the second kind are selected
 extern int  g_allPartsModels[];
 
 // The buffers of the page that picks a graffiti
@@ -55,8 +53,7 @@ extern WORD * g_tagBufferM;
 extern WORD * g_tagBufferL;
 extern WORD * g_tagBufferXL;
 
-// The kind of a glyph id: 0 for 0x00-0x23, 1 for 0x24-0x5D, 2 for 0x5E-0x83, -1 otherwise.
-// The two first kinds take a font (+0x06).
+// The kind of a glyph, -1 for none. The first two kinds take a font.
 inline int GraffitiPartKind(int id) {
 	if (id < 0x84 && id >= 0) {
 		if (id >= 0x5E) {
@@ -70,26 +67,24 @@ inline int GraffitiPartKind(int id) {
 #include "../Mission/CProgress.hpp"
 extern CProgress * g_lpProgress;
 
-// Tag names by language (char *[140])
 extern char * tagNames_ja[140];
 extern char * tagNames_en[140];
-// Captions of the page that picks a graffiti by language: [7] and [8] are the messages of the saving states
+// By language, then by kind of tag; [7] and [8] are shown while it saves
 extern char ** g_pageCaptionRows[6];
-// The default tag of each size by player (the first player's are 0, 0x1C, 0x38, 0x54, 0x70)
+// By player and size
 extern int g_defaultTags[4][5];
-// The sizes of the five tag files and of the buffers g_tagBufferSS to g_tagBufferXL
+// Of the five tag files and their buffers, g_tagBufferSS to g_tagBufferXL
 extern DWORD g_tagBufferSizes[5];
-// The five tag files (0x30 bytes each; only the path is used here)
+// A tag file
 struct GraffitiTagFile {
 	char * path;
 	DWORD  pad_0x04[11];
 };
 extern GraffitiTagFile g_tagFiles[5];
-// The first lines of the help text by language (graffitiMenuStrings + 0x90)
+// By language
 extern char ** g_backHintTexts[];
 
-// The texture matrix of stage 0 for the tag pages (the offsets go to [2] and [5]) and the
-// offsets of each tag size
+// The texture matrix of the tag pages, and by tag size the offsets that go to [2] and [5]
 extern float g_tagTextureMatrix[6];
 extern float g_tagTextureOffsets[5][2];
 // The positions of the cursor on the cells of a custom tag page and of a tag size page

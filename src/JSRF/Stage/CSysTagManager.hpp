@@ -8,7 +8,7 @@ mission and a Tag for each tag in it.
 
 #include "../Event/Action.hpp"
 
-// A point that CSysTagManager::RunQueries looks up; queued with AddTagQuery
+// A point that CSysTagManager::RunQueries looks up
 struct TagQuery {
 	D3DVECTOR      position; // 0x00
 	DWORD          tagID;    // 0x0C, the tag that the point is at
@@ -27,7 +27,6 @@ struct TagQuery {
 #include "../Effect/CEffectManager.hpp"
 #include "../Core/CBatchBuffer.hpp"
 
-// RacePathManager.hpp has them too
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 extern BOOL g_lighting;
@@ -79,20 +78,20 @@ struct TagData {
 // A tag as CSysTagManager keeps it. Behind it stand its marks, as in the mission file and as they are now,
 // and the copies of the optional blocks of its TagData.
 struct CSysTagManagerChild {
-	TagData *                data;                   // 0x00, &bin
-	TagVolume            volume;                 // 0x04, data->volume transformed by TransformTag
+	TagData *                data;                   // 0x00, bin
+	TagVolume            volume;                 // 0x04, that of data, transformed
 	TagMark *            marks;                  // 0x94
 	UINT                     GMarkCnt;               // 0x98
 	UINT                     id;                     // 0x9C, CSysTagManager::nextTagID << 4
 	BOOL                     active;               // can be painted
-	DWORD                    frontTagState;          // 0xA4, 3 bits per mark
+	DWORD                    frontTagState;          // 0xA4, 3 bits a mark
 	DWORD                    backTagState;           // 0xA8
 	DWORD                    delayedFrontTagState;   // 0xAC
 	DWORD                    delayedBackTagState;     // backTagState as it was 60 frames ago, from CSprayTagTimer
-	DWORD                    rivalOwners;           // -1 when made, 3 bits per mark: the team owning it
+	DWORD                    rivalOwners;           // 3 bits a mark, the team that has it; -1 at first
 	int                      stageID;                // 0xB8
 	UINT                     tagIndex;               // 0xBC
-	eTAGTYPE                 type;                    // bin.type
+	eTAGTYPE                 type;
 	BOOL                     excludeFromTagProgress; // 0xC4
 	float                    stamina;                // frames of spraying left
 	float                    maxStamina;             // what it began with
@@ -117,8 +116,8 @@ struct CSysTagManagerChild {
 
 struct CSysTagManager {
 	UINT                     nextTagID;            // 0x04, starts at 1
-	CSysTagManagerChild *    byID[256];            // 0x08, chain heads by id & 0xFF
-	CSysTagManagerChild * *  byIDTail[256];        // 0x408, where the next link is stored
+	CSysTagManagerChild *    byID[256];            // 0x08, by the low byte of the id
+	CSysTagManagerChild * *  byIDTail[256];        // 0x408, the ends of those lists
 	CSysTagManagerChild *    tagRoot;              // 0x808, every tag
 	CSysTagManagerChild * *  tagPtr;               // 0x80C
 	CSysTagManagerChild *    secondTagRoot;           // 0x810
@@ -129,7 +128,7 @@ struct CSysTagManager {
 	CSysTagManager();
 	virtual ~CSysTagManager();
 
-	// as FindTag; CStageCarObject has it
+	// the same as FindTag
 	CSysTagManagerChild * find(UINT id);
 
 	void AddTagQuery(TagQuery * query);
@@ -211,12 +210,12 @@ struct Tag : CActBase {
 	UINT              managerTagId; // its id in CSysTagManager
 	UINT              tagIndex;     // 0x5C
 	UINT              mode;
-	CModel *  miscFiles[6];    // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
-	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
+	CModel *  miscFiles[6];
+	void *            miscFile7;    // 0x7C
 	float             miscFile7Frame;
 	BatchTexture      texture;      // 0x84, of the paint
-	MissionDatRecordHead * mssnDatData1; // 0x8C, FileGet(eFILETYPE_MISSIONDAT, mssnID, 0, idInMssnDat)
-	BatchDrawRecord *   mssnDatData2; // 0x90, FileGet(eFILETYPE_MISSIONDAT, mssnID, 1, idInMssnDat)
+	MissionDatRecordHead * mssnDatData1; // 0x8C
+	BatchDrawRecord *   mssnDatData2; // 0x90
 	TagView       views[4];     // 0x94
 	UINT              viewCount;    // 0x184
 	int               regionHandle;

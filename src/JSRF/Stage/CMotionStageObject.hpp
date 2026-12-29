@@ -17,14 +17,14 @@ struct MotionStageRecord {
 	int       motionKey2;   // -1 for none
 	int       soundCue;   // -1 for none
 	DWORD     unused_0x10;
-	float     hardHitLift;   // scale of the sideways speed when hit hard
-	float     hitSpeed;   // scale of the speed after a hit
+	float     hardHitLift;   // scales the sideways speed when it is hit hard
+	float     hitSpeed;   // scales the speed after a hit
 	DWORD     flags;
 	DWORD     unused_0x20;
 	DWORD     unused_0x24;
 	DWORD     unused_0x28;
 	float     colliderRadius;
-	float     friction;   // fraction of its speed the object loses per frame
+	float     friction;   // the part of its speed that it loses a frame
 	DWORD     unused_0x34;
 };
 
@@ -96,7 +96,7 @@ struct CMotionStageObject : CActBase {
 	int                   alpha;       // 0x140
 	float                 matrix[16];  // 0x144
 	int                   visibility;   // an eMODELVISIBILITY
-	float                 depth;   // depth from GetModelVisibility, becomes m_fZ
+	float                 depth;   // from GetModelVisibility, becomes m_fZ
 	CollisionQuery        query;       // 0x18C
 	SegmentHits                  traceHits;
 	ColliderSphereQuery   sphereQuery; // 0x1E0

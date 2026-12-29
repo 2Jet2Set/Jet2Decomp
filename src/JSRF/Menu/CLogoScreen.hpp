@@ -15,9 +15,8 @@ CLogoScreen, the logos at the start of the game.
 struct CDrawFactory;
 extern CDrawFactory * g_drawFactory;
 
-// The start logos (size 0xBC)
 struct CLogoScreen : CDrawBase {
-	UINT                 logoDisplayState;         // 0x98, logo = state / 3, step = state % 3
+	UINT                 logoDisplayState;         // 0x98, three steps for each logo
 	UINT                 logoSustainedFramecount;  // 0x9C
 	BOOL                 skipAttempted;            // 0xA0
 	BOOL                 cacheBuilderStarted;      // 0xA4

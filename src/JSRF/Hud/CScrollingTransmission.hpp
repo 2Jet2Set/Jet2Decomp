@@ -22,10 +22,10 @@ enum eTRANSMISSION {
 	eTRANSMISSION_FLAGSLEFT // that and the flags left
 };
 
-// One row (0x14 bytes) of the transmission tables (g_djkTransmissionInfo, by language)
+// One row of the transmission tables (g_djkTransmissionInfo, by language)
 struct DJKTransmissionInfo {
 	UINT   type;    // eTRANSMISSION
-	UINT   index;   // sound class or voice line
+	UINT   index;   // the sound file or the voice line
 	DWORD  soundBank;
 	UINT   priority;
 	char * text;
@@ -33,7 +33,6 @@ struct DJKTransmissionInfo {
 extern DJKTransmissionInfo * g_djkTransmissionInfo[5];
 
 
-// The sound queue and voice lines (cdecl)
 void StopVoiceLine();
 void PauseVoiceLine(int paused);
 UINT GetVoiceLine1State();
@@ -60,36 +59,35 @@ struct CScrollingTransmission : CMessageWindow {
 		NAME_SECOND_HALF
 	};
 
-	CModel *    sprite;           // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xEE)
+	CModel *    sprite;           // 0x90
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
-	D3DVECTOR           position;       // 0x9C, g_spriteOrigins[1][0]
-	UINT                count;          // 0xA8, how often t wrapped
+	D3DVECTOR           position;       // 0x9C
+	UINT                count;          // 0xA8, how often the text has gone through
 	float               x;              // 0xAC
 	float               y;              // 0xB0
 	UINT                unused_0xB4;
-	char *              text;           // 0xB8, copy of the text of the row
-	UINT                priority;    // 0xBC, field 0xC of the row
+	char *              text;           // 0xB8, a copy of the text of the row
+	UINT                priority;    // 0xBC, of the row
 	float               offsetY;        // 0xC0
-	float               width;          // 0xC4, of the text + 475
-	float               rate;           // 0xC8, 1 / FSat(width, 130, 260)
+	float               width;          // 0xC4, of the text, and 475
+	float               rate;           // 0xC8, a frame
 	float               t;              // 0xCC
 	D3DRECT             view;           // 0xD0, viewport of the text
 	int                 namePosition;           // 0xE0
-	int                 portrait;       // 0xE4, g_charPortraitIds[...]
+	int                 portrait;       // 0xE4, from g_charPortraitIds
 	UINT                flagsLeft;
 	int                 nextIndex;      // 0xEC, the row that RequestRow asks for
 	UINT                nextPriority;   // 0xF0
 	int                 nextCharacter;  // 0xF4
 	UINT                nextFlagsLeft;        // 0xF8
-	UINT                unused_0xFC;       // not used (the creator allocates 0x100 bytes)
+	UINT                unused_0xFC;
 
 	CScrollingTransmission(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int row, int characterIndex, UINT flagsLeft);
 	virtual ~CScrollingTransmission();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

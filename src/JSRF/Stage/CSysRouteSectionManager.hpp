@@ -9,7 +9,6 @@ of eight points that is entered and left through its two quads (kind 0) or a vol
 
 #include "PlaneRegionManager.hpp"
 
-// Whether a point is inside a volume (CSysTagManager.hpp)
 BOOL IsInVolume(D3DVECTOR * ref, D3DVECTOR * volume);
 
 // The planes of a volume, as in TagVolume

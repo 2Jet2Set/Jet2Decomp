@@ -9,8 +9,7 @@ carries it and how far.
 #include "../Event/Action.hpp"
 #include "../Actor/CBall.hpp"
 
-// A player of the carrying team: whether it is the carrier, and its
-// controller index
+// A player of the team that has the ball
 struct CarryEntry {
 	BOOL isCarrier;        // 0x00
 	UINT controllerIndex;  // 0x04
@@ -23,19 +22,19 @@ struct CCarriedBall {
 		STATE_CARRIED
 	};
 
-	DWORD          active;          // 0x04, set by Activate, read by IsActive
+	DWORD          active;          // 0x04
 	int            state;           // 0x08
-	D3DVECTOR      position;        // 0x0C, where the object is
-	int            unused_0x18;       // 0x18, -1 after the reset, never read
+	D3DVECTOR      position;        // 0x0C, of the ball
+	int            unused_0x18;       // 0x18
 	UINT           controllerIndex; // 0x1C, of the carrier
-	int            team;            // 0x20, of the carrier (-1: none)
+	int            team;            // 0x20, of the carrier, -1 for none
 	CarryEntry entries[4];      // 0x24, the carrier's team mates
 	UINT           entryCount;      // 0x44
-	int            carrierStartLap;    // 0x48, lap of the carrier when it took the object
-	int            lastMateLap;        // 0x4C, lap of the last team mate seen
-	int            carrierStartSection; // 0x50, section of the carrier when it took the object
+	int            carrierStartLap;    // 0x48, the lap in which the carrier took the ball
+	int            lastMateLap;        // 0x4C, the lap of the last team mate seen
+	int            carrierStartSection; // 0x50, and the section
 	int            section;         // 0x54, of the carrier
-	int            progress;        // 0x58, sections the carrier has moved (round the lap length)
+	int            progress;        // 0x58, the sections the carrier has moved since then
 
 	CCarriedBall() {
 		this->active = 0;

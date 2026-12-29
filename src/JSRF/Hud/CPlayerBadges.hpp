@@ -11,58 +11,53 @@ the character and a number (flags or tags).
 #include "../Effect/CLensFlare.hpp"   // CModel, LightStack
 #include "../SharedTables.hpp"
 
-// The score of a player (cdecl, CClearScreen)
 UINT PlayerFlagCount(UINT playerIndex);
-// Limits x to min..max (fastcall)
 int __fastcall clamp(int x, int min, int max);
 
-// The mission, the race state and the player records it reads (CMission, CPlayerInput, CPlayer)
 #include "../Mission/CRaceMarkers.hpp"
-// A sprite file by offset: the texture of its mesh
-// The places of the badges: three floats per (badge + 4 * layout), twelve bytes each
+// Where the plates and the icons sit, by badge + 4 * layout
 extern const float g_badgePlateOffsets[][3];
 extern const float g_badgeIconOffsets[][3];
 
-// One badge (0x104 bytes)
+// One badge
 struct PlayerBadge {
-	float           position[6];    // 0x00, two places: the number's plate and the icon
+	float           position[6];    // 0x00, of the plate, then of the icon
 	DWORD           pad_0x18[3];
-	MenuVertex  digits[2][4];   // 0x24, the two digits of the number
-	CModel * sprite;          // 0xE4, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x81 + type), the plate
-	CModel * icon;            // 0xE8, FileGet(eFILETYPE_CHARICON, ...)
-	int             portrait;       // 0xEC, of the character, -1 none
+	MenuVertex  digits[2][4];   // 0x24, of the number
+	CModel * sprite;          // 0xE4, the plate
+	CModel * icon;            // 0xE8
+	int             portrait;       // 0xEC, -1 for none
 	D3DCOLOR        colour;         // 0xF0
 	int             number;         // 0xF4, 0 to 99
-	int             type;           // 0xF8, 0 none, 1-5 and 7: which plate
-	int             kind;           // 0xFC, 1 and 2 tint the plate
-	UINT            player;         // 0x100, the controller index of the player
+	int             type;           // 0xF8, 0 none, 1 to 5 and 7 the plate
+	int             kind;           // 0xFC, the colour of the team, 1 or 2; 0 none
+	UINT            player;         // 0x100, its controller
 };
 
 struct CPlayerBadges : CActBase {
-	CQuadBatch *   quad;           // 0x44, g_drawFactory slot 0x24 (kind 8)
+	CQuadBatch *   quad;           // 0x44
 	DWORD           unused_0x48;
 	PlayerBadge       badges[4];      // 0x4C
-	int             texIndex;       // 0x45C, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
-	int             layout;         // 0x460, row of the table of places
+	int             texIndex;       // 0x45C
+	int             layout;         // 0x460, row of g_badgePlateOffsets
 	DWORD           unused_0x464;
 	DWORD           unused_0x468;
 	int             phase;          // 0x46C, 0 counts the players, 1 makes the badges, 2 follows the numbers
 	DWORD           versusMode;            // eVERSUSGAME: the number is the score or that of the tags
 	DWORD           versusPlayerCount;
 	DWORD           teamSetup;           // eVERSUSTEAMS
-	int             players;        // 0x47C, number of badges to show
+	int             players;        // 0x47C
 	float           position[3];    // 0x480
-	eACTID          ownerId;        // 0x48C, constructor argument 4
+	eACTID          ownerId;        // 0x48C
 
 	CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CPlayerBadges();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// The remainder of a division by ten (a method that does not use this); the last digit of a number
+	// number % 10
 	int RemainderOfTen(int number);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

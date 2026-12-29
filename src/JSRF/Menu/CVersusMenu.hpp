@@ -41,15 +41,15 @@ enum eVERSUSPAGE {
 };
 
 struct CVersusMenu : CActBase {
-	int  shownPage;   // 0x44, the page that is shown
-	int  previousPage;   // 0x48, the page before it
-	int  requestedPage;   // 0x4C, the page asked for (0 none, 4 start the mission, 5 leave)
-	DWORD unused_0x50;  // ActSequence allocates 0x54 bytes
+	int  shownPage;   // 0x44, eVERSUSPAGE
+	int  previousPage;   // 0x48
+	int  requestedPage;   // 0x4C, 0 for none
+	DWORD unused_0x50;
 
 	CVersusMenu(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusMenu();
 	virtual void Exec0Default();
-	void SetVsMission();                                                 // does not use this
+	void SetVsMission();
 	void RequestPage(int page);
 	int  ShownPage();
 };

@@ -7,21 +7,20 @@ CMarquee, a line of text that scrolls from the right edge of the screen to the l
 
 #include "../Event/Action.hpp"
 
-// Width of a string in pixels at a scale (cdecl, also in CUncoveredPauseMenu.hpp)
+// In pixels
 float TextStringWidth(float scale, char * text);
-// Draws a string; cdecl, x/y in 640x480 pixels
 void drawText(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
 struct CMarquee : CActBase {
 	char * text;     // 0x44
-	float  unusedX;   // constructor argument (5.0f from MissionStartWindow, the only caller)
+	float  unusedX;
 	float  y;        // 0x4C
-	void * unused_0x50; // 0 at first
-	float  x;        // 0x54, starts at 640.0
-	float  y2;       // 0x58, copy of y
+	void * unused_0x50;
+	float  x;        // 0x54, starts at 640
+	float  y2;       // 0x58, the same as y
 	BYTE   pad_0x5C[4];
-	float  speed;    // 0x60, pixels per frame
-	float  width;    // 0x64, width of the text
+	float  speed;    // 0x60, pixels a frame
+	float  width;    // 0x64, of the text
 	BYTE   pad_0x68[4];
 	int    state;    // 0x6C
 	int    unused_0x70;
@@ -31,7 +30,6 @@ struct CMarquee : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// run in the other passes as in the default pass
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

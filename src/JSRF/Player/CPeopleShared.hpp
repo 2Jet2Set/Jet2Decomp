@@ -14,23 +14,22 @@ CPeopleShared (vtable 0x001CDDA0), the class of g_peopleShared: where the player
 struct CModel;
 struct Motion;
 
-// The destructor is the only virtual function: the vtable has one slot
 struct CPeopleShared {
 	virtual ~CPeopleShared();
-	UINT             count;         // 0x04, players found
+	UINT             count;         // 0x04, the players found
 	D3DVECTOR        positions[4];  // 0x08
-	float            speeds[4];     // 0x38, the speeds of the players
+	float            speeds[4];     // 0x38
 	Angles           angles[4];     // 0x48
-	float            directions[4][4]; // 0x78, (0, 0, 1) turned by the angles
-	int              shadowAngle;   // 0xB8, heading the shadows of the people fall in
-	FRNG             random;        // 0xBC, seeded with 0x7B
-	CModel **        models;        // 0xC0, of the people file (PeopleFile)
+	float            directions[4][4]; // 0x78, the angles as vectors
+	int              shadowAngle;   // 0xB8, where the shadows of the people fall
+	FRNG             random;        // 0xBC, starts at 0x7B
+	CModel **        models;        // 0xC0, of the people's file
 	Motion **        variantAnimations; // 0xC4
 	Motion **        sharedAnimations;  // 0xC8
 
 	CPeopleShared();
-	void CopyPlayers();                               // the positions, angles and speeds of the players
-	void SetShadowAngle();                                      // the heading of the direction at g_lightStack.currentPart
+	void CopyPlayers();
+	void SetShadowAngle();                                      // from the light at g_lightStack.currentPart
 };
 
 #endif

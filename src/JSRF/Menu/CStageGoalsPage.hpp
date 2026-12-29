@@ -26,24 +26,24 @@ enum eGOALFLAG {
 };
 
 struct CStageGoalsPage : CDrawBase {
-	CModel *  noiseBottom;      // 0x98, FileGet(eFILETYPE_SPRNORM, 0, 1, 4)
-	CModel *  graffitiBand;           // 0x9C, 0x9F
-	CModel *  linesBand;                // 0xA0, 0xA1... drawn when the lines are
-	CModel *  title;            // 0xA4, 0xA1
-	CModel *  lines[5];         // 0xA8, 0xA2-0xA6
-	CModel *  arrows;                   // 0xBC, 0x9E
-	CModel *  clearedStamp;     // 0xC0, 0xFF
-	CModel *  corners;                  // 0xC4, 0x6B
-	Motion *  anim;           // 0xC8, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x12)
+	CModel *  noiseBottom;      // 0x98
+	CModel *  graffitiBand;           // 0x9C
+	CModel *  linesBand;                // 0xA0, drawn when the lines are
+	CModel *  title;            // 0xA4
+	CModel *  lines[5];         // 0xA8
+	CModel *  arrows;                   // 0xBC
+	CModel *  clearedStamp;     // 0xC0
+	CModel *  corners;                  // 0xC4
+	Motion *  anim;           // 0xC8
 	float             frame;          // 0xCC
-	CModel *  background;             // 0xD0, 0x80
+	CModel *  background;             // 0xD0
 	DWORD             unused_0xD4;
-	float             unused_0xD8;         // 1.0
-	float             unused_0xDC;         // 0.5
+	float             unused_0xD8;
+	float             unused_0xDC;
 	DWORD             unused_0xE0;
-	int               stage;          // 0xE4, constructor argument 4
+	int               stage;          // 0xE4
 	DWORD             flags;          // 0xE8, eGOALFLAG
-	D3DVECTOR         position;       // 0xEC, g_spriteOrigins[1][0]
+	D3DVECTOR         position;       // 0xEC
 	DWORD             unused_0xF8;
 	DWORD             unused_0xFC;
 
@@ -52,7 +52,6 @@ struct CStageGoalsPage : CDrawBase {
 	virtual void Exec0CoveredPause();
 	virtual void DrawListCoveredPause(unsigned phase);
 
-	// Inline slots (the events and the frozen camera call Exec0Default; the frozen camera draws nothing)
 	void Exec0Event()                    { Exec0Default(); }
 	void Exec0FreezeCam()                { Exec0Default(); }
 	void DrawListFreezeCam(unsigned)     { }

@@ -10,23 +10,23 @@ its drawing.
 struct PauseOptions;
 
 struct CMissionMap : CDrawBase {
-    CModel * map;                // 0x98, FileGet(eFILETYPE_MAP, ...)
-    CModel * sprites[35];     // 0x9C, SPRNORM 0x6C-0x77, then 0xBE-0xD4 (the pins, by item type)
+    CModel * map;                // 0x98
+    CModel * sprites[35];     // 0x9C, twelve markers, then the names of the stages
     float scale;                    // 0x128
-    D3DVECTOR position;             // 0x12C, from g_stageCameraPositions by stage number
+    D3DVECTOR position;             // 0x12C, from g_stageCameraPositions
     D3DVECTOR target;               // 0x138, from g_stageCameraTargets
-    int angles[3];                  // 0x144, from g_stageCameraAngles in 16-bit angles
+    int angles[3];                  // 0x144, from g_stageCameraAngles
     D3DVECTOR offset;               // 0x150, (-32, 24, 42)
     int state;                      // 0x15C, set to 2 by SetState
     DWORD unused_0x160;
-    DWORD stageId;                  // 0x164, constructor argument 4
-    DWORD file;                     // 0x168, high word of stageId
+    DWORD stageId;                  // 0x164
+    DWORD file;                     // 0x168, the high word of stageId
     UINT stageNumber;               // 0x16C
     int hasPath;                   // 0x170
     int frame;                      // 0x174
     int pathCount;                  // 0x178
     int pathIndex;                  // 0x17C
-    D3DVECTOR * path;               // 0x180, FileGet(eFILETYPE_MAP, ..., 3, ...)
+    D3DVECTOR * path;               // 0x180
     PauseOptions * settings; // 0x184
 
     CMissionMap(CActBase *, eACTID, eACTFLAG, DWORD stageId);

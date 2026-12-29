@@ -9,19 +9,19 @@ and the path.
 
 
 struct CPauseMap : CDrawBase {
-	CModel *     map;             // 0x98, FileGet(eFILETYPE_MAP, file, 1, variant + 2)
-	float             fade;          // 0x9C, pulse 0 to 1.5 and back
-	float             fadeStep;      // 0xA0, 1.0 or -1.0
+	CModel *     map;             // 0x98
+	float             fade;          // 0x9C, 0 to 1.5 and back
+	float             fadeStep;      // 0xA0, 1 or -1
 	float             scale;         // 0xA4, of the markers, from the height of the camera of the stage
-	CModel *  sprites[35];     // 0xA8, SPRNORM 0x6C-0x77 and 0xBE-0xD4
+	CModel *  sprites[35];     // 0xA8, twelve markers, then the names of the stages
 	eACTID            childId;       // 0x134, the CCaption of the map
-	UINT              stageNumber;   // 0x138, StageIndex of the stage id
-	D3DVECTOR         position;      // 0x13C, g_stageCameraPositions by stage number
-	int               angles[3];     // 0x148, g_stageCameraAngles in 16-bit angles
-	D3DVECTOR         target;        // 0x154, g_stageCameraTargets
+	UINT              stageNumber;   // 0x138, from StageIndex
+	D3DVECTOR         position;      // 0x13C, from g_stageCameraPositions
+	int               angles[3];     // 0x148, from g_stageCameraAngles
+	D3DVECTOR         target;        // 0x154, from g_stageCameraTargets
 	D3DVECTOR         offset;        // 0x160, (-32, 24, 42)
-	float             tiltX;         // 0x16C, right stick, -1 to 1
-	float             tiltY;         // 0x170, right stick, wraps
+	float             tiltX;         // 0x16C, by the right stick, -1 to 1
+	float             tiltY;         // 0x170, by the right stick, goes round
 	float             unused_0x174;
 	DWORD             unused_0x178;
 	DWORD             unused_0x17C;
@@ -29,15 +29,14 @@ struct CPauseMap : CDrawBase {
 	int               pathTick;      // 0x184
 	int               pathCount;     // 0x188
 	int               pathIndex;     // 0x18C
-	D3DVECTOR *       path;          // 0x190, FileGet(eFILETYPE_MAP, file, 3, variant + 1)
+	D3DVECTOR *       path;          // 0x190
 
 	CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CPauseMap();
-	virtual void Exec0Default();                                   // shared by three panels
+	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();
 	virtual void DrawListCoveredPause(unsigned phase);
 
-	// Inline slots (the events and the frozen camera call Exec0Default; the frozen camera draws nothing)
 	void Exec0Event();
 	void Exec0FreezeCam()                { Exec0Default(); }
 	void DrawListFreezeCam(unsigned);

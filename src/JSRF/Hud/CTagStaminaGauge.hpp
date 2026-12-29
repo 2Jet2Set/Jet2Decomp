@@ -12,18 +12,17 @@ when little is left.
 
 struct CTagStaminaGauge : CActBase {
 	DWORD             unused_0x44;
-	int               player;         // 0x48, the viewport of the camera (PlayerCamera::GetViewportIndex), set by the draw
-	CModel *  sprites[3];       // 0x4C, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xFB + n), picked by the lastTagKind of the player
-	Motion *  animation;      // 0x58, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x2C)
+	int               player;         // 0x48, the viewport of the camera
+	CModel *  sprites[3];       // 0x4C, by CPlayer::lastTagKind
+	Motion *  animation;      // 0x58
 	D3DVECTOR         offset;         // 0x5C, (-32, 24, 1220)
-	D3DVECTOR         unused_0x68;              // zero
-	float             screen[2];      // 0x74, the place of the tag on the screen (CMGameGL slot 0x90)
+	D3DVECTOR         unused_0x68;
+	float             screen[2];      // 0x74, of the tag
 
 	CTagStaminaGauge(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CTagStaminaGauge();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default, the base no-op)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

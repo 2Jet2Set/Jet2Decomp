@@ -11,7 +11,7 @@ The items of the pause screen and the functions that make it; the class is in CP
 #include "CStageGoalsPage.hpp"
 #include "../SharedTables.hpp"
 
-// One item of a page (0x20 bytes)
+// One item of a page
 struct PauseItem {
 	int   id;      // 0x00
 	int   page;    // 0x04, page opened by the item
@@ -21,8 +21,7 @@ struct PauseItem {
 };
 
 
-// Pages (7), items of page 0 (4 or 2) and page 1 (24), copied by the
-// constructor and FillMainItems / FillCharacterItems
+// What the constructor, FillMainItems and FillCharacterItems copy
 extern RoboyMenuPage g_pauseMenuPages[6];
 extern PauseItem g_pauseMainItems[5];
 #define g_pauseMainLastItems (g_pauseMainItems + 3)     // the last two items
@@ -38,7 +37,7 @@ BOOL PauseAllSounds(int paused);
 void PauseVoiceLine(int paused);
 void showReconnectNAndStartMessage(UINT controllerId);
 
-// Children (constructors thiscall)
+// The panels
 #include "../Hud/CCityPausePanel.hpp"
 #include "../Hud/CMissionPausePanel.hpp"
 #include "CCityMap.hpp"

@@ -31,7 +31,7 @@ struct CarObject {
 	UINT          models1Count;     // 0x30
 	CModel **   models2;            // 0x34, section 3 of the .dat: models, drawn with partTextures2[i]
 	UINT          models2Count;     // 0x38
-	void **       table4;           // 0x3C, the table FileGet kind 4 returns; the reader does not fill it
+	void **       table4;           // 0x3C, what getCarObj gives for 4; the reader does not fill it
 	UINT          table4Count;       // 0x40
 	CollisionTreeNode ** colliders;     // 0x44, section 3 of the .bin, relocated by RelocateTree
 	UINT          colliderCount;    // 0x48

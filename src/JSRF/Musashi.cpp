@@ -1,14 +1,6 @@
 /* JSRF Decompilation: JSRF/Musashi.cpp
-Object 0x0005F180-0x0005F6AF: CMusashi, the host of the
-MUSASHI graphics library and of the input manager.
-
-Init and ReadControllers are defined ahead of the two helpers they call
-(CreateControllerManager and MGameGL_Initialize), so they come out last,
-behind the scalar deleting destructor.
-
-Init writes the mapped buffer pointer into a stack slot that the compiler
-shares with the dead parameter window (VC7 reuses dead parameter slots for
-spilled locals), so the source has an ordinary local `float * data`.
+CMusashi sets up MUSASHI's graphics, sound and input and reads the pads. Init and ReadControllers stand ahead
+of the two helpers they call: with those first the functions come out in another order.
 */
 
 #include "Musashi.hpp"
@@ -173,8 +165,7 @@ int CMusashi::CreateControllerManager() {
 
 // Address: 0x0005F2C0
 // Status: matching
-// Makes the graphics device and initializes it; on failure the device is
-// released and *out is cleared.
+// Makes the graphics device and sets it up. On failure *out is NULL.
 HRESULT __stdcall MGameGL_Initialize(MGLCLASS * settings, CMGameGL * * out) {
 	CMGameGL * gameGL = NULL;
 	HRESULT created = MGameGLCreate(&gameGL);

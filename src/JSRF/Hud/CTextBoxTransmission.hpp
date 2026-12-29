@@ -9,7 +9,6 @@ table and has a CTextBox write its text.
 #include "CScrollingTransmission.hpp" // DJKTransmissionInfo, the sound queue, CMessageWindow
 #include "../Sound/CharacterSoundTables.hpp"
 
-// More of the sound queue (cdecl)
 BOOL StopSoundOfBank(UINT id, UINT index);
 BOOL IsSoundPlaying(int handle);
 
@@ -33,18 +32,18 @@ struct CTextBoxTransmission : CMessageWindow {
 		NAME_SECOND_HALF
 	};
 
-	CModel *    sprite;           // 0x90, FileGet(eFILETYPE_SPRNORM, 0, 1, 0)
+	CModel *    sprite;           // 0x90
 	UINT                state;          // 0x94
 	UINT                unused_0x98;
-	D3DVECTOR           position;       // 0x9C, g_spriteOrigins[1][0]
+	D3DVECTOR           position;       // 0x9C
 	UINT                pad_0xA8[3];
-	char *              text;           // 0xB4, copy of the text of the row
-	UINT                priority;       // 0xB8, field 0xC of the row
+	char *              text;           // 0xB4, a copy of the text of the row
+	UINT                priority;       // 0xB8, of the row
 	UINT                namePosition;   // 0xBC
-	int                 portrait;       // 0xC0, g_charPortraitIds[...]
-	UINT                flagsLeft;      // 0xC4, constructor argument 7
+	int                 portrait;       // 0xC0, from g_charPortraitIds
+	UINT                flagsLeft;      // 0xC4
 	UINT                counter;        // 0xC8
-	eACTID              messageBox;     // 0xCC, the message box that shows the text
+	eACTID              messageBox;     // 0xCC, shows the text
 	int                 nextIndex;      // 0xD0, the row that RequestRow asks for
 	UINT                nextPriority;   // 0xD4
 	int                 nextCharacter;  // 0xD8
@@ -57,7 +56,6 @@ struct CTextBoxTransmission : CMessageWindow {
 	virtual void DrawListDefault(unsigned phase);
 	virtual void RequestEnd();
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }

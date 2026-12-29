@@ -33,29 +33,29 @@ struct MissionObjectNode {
 };
 
 struct MissionPlayerState {
-	int            playerBox;       // 0x00, box of the graph that holds the player, -1 for none
-	MissionObjectNode * lists[0x1d]; // 0x04, the mission objects of each kind
+	int            playerBox;       // 0x00, the box of the graph that the player is in, -1 for none
+	MissionObjectNode * lists[0x1d]; // 0x04, by eMISSIONOBJECTKIND
 	FRNG *         random;         // 0x78
-	D3DVECTOR      playerPosition;       // 0x7C, the player's position
-	D3DVECTOR      prevPosition;       // 0x88, the previous position
-	D3DVECTOR      olderPosition;       // the position before the previous
-	D3DVECTOR      olderPositionCopy;       // copy of olderPosition
-	UINT           playerMovement;       // movement state of the player
+	D3DVECTOR      playerPosition;       // 0x7C
+	D3DVECTOR      prevPosition;       // 0x88, a frame before
+	D3DVECTOR      olderPosition;       // two frames before
+	D3DVECTOR      olderPositionCopy;       // the same as olderPosition
+	UINT           playerMovement;       // eMOVESTATE
 	UINT           prevMovement;       // the one before
-	float          playerSpeed;       // forward speed of the player
+	float          playerSpeed;       // forwards
 	D3DVECTOR      moveVector;
 	float          moveLength;
-	int            lightAngle;     // 0xC8, heading of the direction at g_lightStack.currentPart
-	void *         tagModel;       // 0xCC, a CModel: the mark on what can be tagged
+	int            lightAngle;     // 0xC8, the heading of the light
+	void *         tagModel;       // 0xCC, a CModel, the mark on what can be tagged
 	Motion *        tagMotion;
-	float          tagFrame;       // frame for AdvanceMotionFrame
+	float          tagFrame;
 	SoundRequest entries[0x40];  // 0xD8
-	UINT           entryCount;      // 0x6D8, count of entries
+	UINT           entryCount;      // 0x6D8
 
 	MissionPlayerState();
 	~MissionPlayerState();
 	void SetLightAngle();
-	void Exec1();                                                               // empty
+	void Exec1();                                                               // does nothing
 	void PlayRequests();
 	UINT GetSoundRequest(int sound);
 	void UpdateFromPlayer();
@@ -66,7 +66,7 @@ struct MissionPlayerState {
 extern MissionPlayerState * g_missionPlayer;
 extern GraphSearch * g_graphSearch;
 
-// Gives the id of a sound class and index (cdecl)
+// The first copy of a sound that is not playing, or the first of all; group << 16 | id
 UINT FindFreeSoundCopy(UINT id, UINT index);
 
 #endif

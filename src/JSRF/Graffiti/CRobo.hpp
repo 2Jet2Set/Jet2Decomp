@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/CRobo.hpp
-CRobo and CRoboBase, the part that it shares with CPlacedRobo.
+CRobo, the robo that walks and drops shock rings, and CRoboBase, the part it shares with CPlacedRobo.
 */
 
 #ifndef CROBO_HPP
@@ -15,14 +15,13 @@ CRobo and CRoboBase, the part that it shares with CPlacedRobo.
 #include "../../MUSASHI/MMatrix.hpp"
 #include "../Player/Motion.hpp"
 
-// The helper object that sits at 0x30 of the component (0x6C bytes). Only what the component reads is named; the
-// constructor writes -1 over the first six words.
+// The grind rails, the tags and the sounds that both kinds of robo have
 struct CRoboBase {
 	DWORD roboKind;
 	UINT  rails[5];
-	int   sounds[8];       // 0x18, two groups of four sound handles
-	int   chargeSound;     // 0x38, the sound of the charge
-	UINT  tags[4];         // 0x3C, the ids of the tags that RegisterTags registers
+	int   sounds[8];       // 0x18
+	int   chargeSound;     // 0x38
+	UINT  tags[4];         // 0x3C, ids of g_lpTagManager
 	float tagFraction[4];
 	float tagOffset[4];
 
@@ -38,11 +37,7 @@ struct CRoboBase {
 	void DrawTags(CModel * model);
 };
 
-// The component derives from CMissionComponent and from the helper (CRoboBase) at 0x30: the original constructor
-// stores the vtable of CMissionComponent and runs the helper's constructor before
-// it stores its own vtable (a member would be constructed after the vtable
-// store), and the state table has 8-byte entries (pointers to members of a
-// class with multiple inheritance) and a dynamic initializer.
+// The large robo that walks and drops shock rings, the component of a mission object
 struct CRobo : CMissionComponent, CRoboBase {
 	// Bits of the owner's flags, beside eOBJECTFLAG
 	enum {
@@ -95,11 +90,11 @@ struct CRobo : CMissionComponent, CRoboBase {
 	Motion *      blendMotion;   // 0x120
 	Motion *      overlayMotion;         // 0x124
 	Motion *              pose;        // 0x128
-	float               motionFrame;   // 0x12C, the frame of motion
+	float               motionFrame;   // 0x12C, of motion
 	float               blendFrame;   // 0x130
 	float               overlayFrame;         // 0x134
 	float               idleFrame;      // 0x138
-	float               glowFrame;       // 0x13C, the frame of animation 0x13
+	float               glowFrame;       // 0x13C, of the animation 0x13
 	float               blendWeight;   // 0x140
 	int                 phase;       // 0x144
 	int                 lastPhase;   // 0x148, the phase that RunPhase saw last
@@ -135,9 +130,9 @@ struct CRobo : CMissionComponent, CRoboBase {
 	void GetChargePlaces(D3DVECTOR out[5]);
 	void FollowFeet();
 	BOOL WalkToNextPoint();
-	void RunPhase();                                        // in RoboPhases
+	void RunPhase();                                        // in RoboPhases.cpp
 
-	// The phases that g_roboPhases lists by number (RoboPhases)
+	// The phases that g_roboPhases lists by number, in RoboPhases.cpp
 	void PlayWalk();
 	void KeepWalking();
 	void BlendToAttack();
@@ -152,11 +147,10 @@ typedef void (CRobo::*RoboState)();
 extern RoboState g_roboStates[11];
 extern RoboState g_roboPhases[7];
 
-// Called by the states with a place, and the sound callback that the factory stores in the owner
+// What the robos drop, and the sound function that they give their owner
 void __cdecl MakeShockRing(CMissionObject * object, D3DVECTOR * position);
 int __cdecl PlayRoboSound(int id, D3DVECTOR * position);
 
-// The factory: makes the component of a mission object
 void __cdecl MakeRobo(CMissionObject * object, MissionRecord * record);
 
 #endif

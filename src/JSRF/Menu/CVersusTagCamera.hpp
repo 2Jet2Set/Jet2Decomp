@@ -14,7 +14,7 @@ CVersusTagCamera are in CVersusTagSelect.hpp and VersusTagSelectStart.hpp.
 #include <xtl.h>
 #include "../Graffiti/Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
-// The header of the save that was read last: the size of the tag, then 'JSRF' (0x10 bytes)
+// The header of the save that was read last: the size of the tag, then 'JSRF'
 extern BYTE g_vsTagHeader[16];
 // The pixels of the tag that was read last
 extern BYTE g_tagPixels[];
@@ -36,8 +36,6 @@ extern UINT g_tagSurfaceWidths[];
 // The surfaces of the tags by slot (5), then by size (5)
 extern CSurfaceBase * g_tagSurfaces[];
 
-// A vertex buffer of quads that the graphics device makes (CDrawFactory slot 0x24)
-
 // The quads of the pages, one per player and size (4 x 5) in two layers, one per player and one each of the
 // background and the message; g_tagTextureKeys are the texture keys of the surfaces g_tagSurfaces
 extern CQuadBatch * g_tagQuads[20];
@@ -48,7 +46,7 @@ extern CQuadBatch * g_messageBoxQuad;
 extern UINT g_tagTextureKeys[20];
 extern UINT g_tagTextureSizes[5];
 
-// A rectangle of the page by size: the corners (0x10 bytes)
+// A rectangle of the page by size: the corners
 struct VsRect { float x0; float y0; float x1; float y1; };
 extern VsRect g_sizeMarkRects[5];
 struct VsPoint { float x; float y; };

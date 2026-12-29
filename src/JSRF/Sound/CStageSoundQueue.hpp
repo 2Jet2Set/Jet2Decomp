@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/CStageSoundQueue.hpp
-CStageSoundQueue; see CStageSoundQueue.cpp.
+CStageSoundQueue, which plays the sounds of a stage (g_stageSounds) where the stage has them.
 */
 
 #ifndef CSTAGESOUNDQUEUE_HPP

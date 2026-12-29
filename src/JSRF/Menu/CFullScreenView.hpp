@@ -11,16 +11,14 @@ struct CFullScreenView : CDrawBase {
 	UINT childActID;
 
 	virtual ~CFullScreenView();
-	void Exec0Default() { SaveLastCamera(); }  // tail call to CDrawBase::SaveLastCamera
+	void Exec0Default() { SaveLastCamera(); }
 	void DrawListDefault(unsigned);
 
-	// execute in Event/CoveredPause/FreezeCam/UncoveredPause states as normal
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 
-	// draw in Event/CoveredPause/FreezeCam/UncoveredPause states as normal
 	void DrawListEvent          (unsigned phase) { DrawListDefault(phase); }
 	void DrawListCoveredPause   (unsigned phase) { DrawListDefault(phase); }
 	void DrawListFreezeCam      (unsigned phase) { DrawListDefault(phase); }

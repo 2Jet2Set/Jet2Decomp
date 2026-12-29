@@ -36,29 +36,28 @@ struct CMessageWindow : CActBase {
 		FLAG_DONE      = 1 << 31  // the text box is gone
 	};
 
-	char *            text;         // 0x44, copy of the text, made with TextLength
-	CModel *  sprite;         // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 0 or 1)
-	D3DVECTOR         position;     // 0x4C, g_spriteOrigins[1][0]
+	char *            text;         // 0x44, a copy
+	CModel *  sprite;         // 0x48
+	D3DVECTOR         position;     // 0x4C
 	BYTE              pad_0x58[0x64 - 0x58];
 	UINT              state;        // 0x64
 	UINT              counter;      // 0x68
-	UINT              charDelay;    // 0x6C, constructor argument 6
-	UINT              canSkip;      // 0x70, constructor argument 8
-	int *             choices;      // 0x74, constructor argument 9, the choices of the text box
-	UINT              buttonPrompt; // 0x78, id of the action that SetButtonPrompt made
-	int               row;          // 0 to 5 the kind of the message box; the windows use it as the row
+	UINT              charDelay;    // 0x6C
+	UINT              canSkip;      // 0x70
+	int *             choices;      // 0x74, of the text box
+	UINT              buttonPrompt; // 0x78, made by SetButtonPrompt
+	int               row;          // the kind of the window, 0 to 5; in the transmission windows the row
 	UINT              flags;        // 0x80
 	UINT              unused_0x84;
-	eACTID            messageBox;   // 0x88, id of the message box
-	int               iconCharacter; // constructor argument 5, the character of the icon
+	eACTID            messageBox;   // 0x88
+	int               iconCharacter;
 
 	CMessageWindow(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int kind, int iconCharacter, UINT charDelay, char * str, BOOL canSkip, int * choices);
 	virtual ~CMessageWindow();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
-	virtual void RequestEnd();                                   // slot 16
+	virtual void RequestEnd();
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }

@@ -8,19 +8,16 @@ What PlayerCombo.cpp needs; the methods are in CPlayer.hpp.
 #include "PlayerCollision.hpp"
 #include "PlayerMovement.hpp" // ShowWindowPopup
 
-// Plays a ProfK commentary clip (cdecl)
+// Plays a remark of Professor K
 void playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 
-// Whether bit `mask` of ProfK mode byte `index` is set (cdecl: the callers pop
-// the arguments)
+// Whether Professor K remarks on this: a bit of CMission::profKModeSettings
 BOOL testProfKMode(UINT index, UINT mask);
 
-// Score multipliers of the combo: one row per combo count (the combo is
-// capped at 8), column 0 for most tricks, column 1 when the last trick is 3
+// By the length of the combo, up to 8; the second is for tricks of the kind 3
 extern int comboMultipliers[9][2];
 
-// Table indexed by the values of the table at CPlayer::popupTable, which
-// ShowGrindPopup and ShowAirTrickPopup pass to ShowWindowPopup
+// The names that ShowWindowPopup takes, by the values of CPlayer::popupTable
 extern UINT g_trickNameIds[98];
 
 #endif

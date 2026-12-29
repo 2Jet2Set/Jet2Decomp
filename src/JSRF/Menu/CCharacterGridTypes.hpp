@@ -12,6 +12,4 @@ The headers that the character grid needs.
 #include "CVersusMenu.hpp"
 
 
-// XAPI
-
 #endif

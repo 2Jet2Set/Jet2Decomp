@@ -6,7 +6,6 @@ CLightingAction, the colour and the direction of the light (vtable 0x001CA4C8).
 
 #include "../Event/Action.hpp"
 
-// The lighting action (0x68 bytes)
 struct CLightingAction : CActBase {
 	D3DCOLOR  colour;                      // 0x44
 	D3DCOLOR  ambientColour;               // 0x48

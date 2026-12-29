@@ -17,24 +17,24 @@ struct CGridCursor : CActBase {
 	};
 
 	UINT             state;       // 0x44
-	UINT             player;      // 0x48, index into the menu's per-player arrays
-	int              cell;        // 0x4C, cell of the player, or -1
-	BOOL             picked;    // set once the player has picked a cell
-	BOOL             active;      // 0x54, 1 when the player has a pad
-	int              lender;      // 0x58, player whose cursor lent its pad, or -1
+	UINT             player;      // 0x48, index in the menu's arrays by player
+	int              cell;        // 0x4C, -1 for none
+	BOOL             picked;    // the player has picked a cell
+	BOOL             active;      // 0x54, the player has a pad
+	int              lender;      // 0x58, the player who lent the pad, or -1
 	BOOL             padLent;
-	UINT             slot;        // 0x60, pad index
-	UINT             buttons;     // 0x64, the actions of this frame (ReadPad)
-	UINT             repeat;      // 0x68, frames to the next auto-repeat
+	UINT             slot;        // 0x60, of the pad
+	UINT             buttons;     // 0x64, of this frame, from ReadPad
+	UINT             repeat;      // 0x68, frames to the next repeat
 	CModel * marker;
 	CModel * characterPicture;
 	CModel * statBar;
 	CModel * pickedFrame;
-	D3DVECTOR *      cellPositions;    // a position per cell
-	D3DVECTOR *      playerPositions;    // a position per player
-	D3DVECTOR *      statPositions;     // seven positions per player
-	float *          statValues;     // seven values per group of cells
-	D3DVECTOR        position;    // 0x8C, g_spriteOrigins[1][0]
+	D3DVECTOR *      cellPositions;    // by cell
+	D3DVECTOR *      playerPositions;    // by player
+	D3DVECTOR *      statPositions;     // seven a player
+	float *          statValues;     // seven for each group of cells
+	D3DVECTOR        position;    // 0x8C
 
 	CGridCursor(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int playerIndex, UINT cellIndex, BOOL active);
 	virtual ~CGridCursor();

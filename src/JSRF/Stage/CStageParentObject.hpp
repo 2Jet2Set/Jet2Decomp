@@ -28,7 +28,7 @@ struct ParentRecord {
 
 struct ChildEntry {
 	UINT      kind;       // 0x00, eSTAGEOBJECT_FALLING, _TUMBLING or _BOUNCING
-	UINT      id;         // 0x04, becomes the placement id
+	UINT      id;         // 0x04, for the placement
 	D3DVECTOR offset;     // 0x08 (z negated)
 	float     angles[3];  // 0x14, in degrees (x and y negated)
 };
@@ -70,7 +70,7 @@ struct CStageParentObject : CActBase {
 	int                   alpha;        // 0x140
 	float                 matrix[16];   // 0x144
 	int                   visibility;    // an eMODELVISIBILITY
-	float                 depth;    // depth from GetModelVisibility, becomes m_fZ
+	float                 depth;    // from GetModelVisibility, becomes m_fZ
 	int                   unused_0x18C;
 	ColliderBoxPart * boxTemplate;   // the box the collider follows
 	ColliderBoxQuery      boxQuery;     // 0x194

@@ -8,17 +8,15 @@ game, the stage, who plays and the teams.
 #include "../Event/Action.hpp"
 
 
-// A button of the page (0x14 bytes, 28 of them at 0x68): the rectangle it is drawn in and how it looks
+// A button of the page: the rectangle it is drawn in and how it looks
 struct VsModeButton {
 	int x0;        // 0x00
 	int y0;        // 0x04
 	int x1;        // 0x08
 	int y1;        // 0x0C
-	int look;      // 0 plain, 1 pulsing (under the cursor), 2 red (chosen), 3 covered in teal,
-	               // 4 shaded in black, 5 shaded in teal, 6 teal
+	int look;      // CVersusModeSelect::LOOK_*
 };
 
-// What the quads (the COM objects of the device) are made from: 0x3A of them at 0x2CC
 struct CVersusModeSelect : CActBase {
 	enum {
 		STATE_START,
@@ -52,9 +50,9 @@ struct CVersusModeSelect : CActBase {
 		LOOK_TEAL
 	};
 
-	UINT             step;                 // 0x44, 0-4: what is picked now
-	UINT             buttons;              // 0x48, the pad buttons (all four pads merged by MergePadButtons)
-	union {                                // the picks of steps 0 to 4, cleared together
+	UINT             step;                 // 0x44, STEP_*
+	UINT             buttons;              // 0x48, of all four pads
+	union {                                // by STEP_*
 		struct {
 			UINT kind;                     // 0x4C
 			UINT game;                     // 0x50
@@ -64,21 +62,21 @@ struct CVersusModeSelect : CActBase {
 		};
 		UINT picks[5];
 	};
-	UINT             stageMask;             // 0x60, the bits of the entries that can be picked
+	UINT             stageMask;             // 0x60, a bit for each entry that can be picked
 	int              padWaitKind;                   // 0x64
 	VsModeButton rects[28];            // 0x68
 	DWORD            pads[4];              // 0x298, the pads that are connected (XGetDevices)
 	UINT             padCount;             // 0x2A8
 	DWORD            repeatDelay;            // 0x2AC
-	int              state;                // 0x2B0, 0-10, Exec0Default
+	int              state;                // 0x2B0, STATE_*
 	float            pulseRate;            // 0x2B4
 	float            pulse;                // 0x2B8, 0 to 1
 	BYTE             colour[4];            // 0x2BC
-	Motion * motion;               // 0x2C0, FileGet(eFILETYPE_GARAGE, 1, 3, 0)
-	CModel * model;                  // 0x2C4, FileGet(eFILETYPE_GARAGE, 1, 2, 0xD), drawn with the motion
+	Motion * motion;               // 0x2C0
+	CModel * model;                  // 0x2C4, moved by motion
 	float            frame;                // 0x2C8
 	CQuadBatch *   quads[0x3A];          // 0x2CC
-	DWORD            created;              // 0x3B4, set while the quads exist
+	DWORD            created;              // 0x3B4, the quads are made
 	DWORD            players[4];           // 0x3B8
 	int              firstPlayer;            // 0x3C8
 	int              secondPlayer;            // 0x3CC
@@ -87,7 +85,7 @@ struct CVersusModeSelect : CActBase {
 	UINT             fadeAlpha;            // 0x3D8
 	int              fadingOut;            // 0x3DC
 
-	CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);   // size 0x3E0
+	CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CVersusModeSelect();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned drawPass);
@@ -115,7 +113,7 @@ struct CVersusModeSelect : CActBase {
 	void ReadStageInput();
 	void ReadJoinInput();
 	int  ReadTeamsInput();
-	void PlayMenuSound(UINT soundId);   // plays sound soundId (kind 8)
+	void PlayMenuSound(UINT soundId);   // eSYSSOUND
 };
 
 #endif

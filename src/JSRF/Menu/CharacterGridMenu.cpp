@@ -1155,9 +1155,7 @@ CGridSprite::~CGridSprite() {
 
 // Address: 0x00070BE0
 // Status: matching
-// Removes the sprite (and its children) as soon as the versus menu has left
-// state 2, and steps the animation frame: animFrame counts frames of the
-// animation resource anim and wraps after its last one.
+// Goes with its children as soon as the versus menu shows another page, and moves the animation on
 void CGridSprite::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	if (menu->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {

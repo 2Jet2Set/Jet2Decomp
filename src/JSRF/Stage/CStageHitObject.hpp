@@ -22,11 +22,11 @@ struct StageHitRecord {
 	int       motion2Key;     // 0x10, -1 for none
 	int       boxKey;         // 0x14, the corners of a box collider, -1 for a sphere
 	float     gravity;        // 0x18
-	float     friction;       // 0x1C, fraction of the speed lost per contact
+	float     friction;       // 0x1C, the part of the speed that is lost at a contact
 	float     spinSpeedZ;       // below this speed along z the object settles its first turn
 	float     spinSpeedX;       // the same along x
-	float     turn[3];        // 0x28, degrees
-	float     rest[3];        // 0x34, the angle (degrees) the three axes turn back to
+	float     turn[3];        // 0x28, in degrees
+	float     rest[3];        // 0x34, in degrees, what the three axes turn back to
 	D3DVECTOR corners[8];     // 0x40, the model's box (the object's depth is taken from them)
 	int       children[16];  // 0xA0, placement ids of the objects this one makes, -1 for none
 	D3DVECTOR offset;         // 0xE0
@@ -68,7 +68,7 @@ struct CStageHitObject : CActBase {
 	int                   stateFrames;
 	int                   state;         // 0x48
 	int                   regionVisible; // 0x4C
-	int                   inView;      // set when drawn in view this frame
+	int                   inView;      // was drawn in view in this frame
 	int                   visible;       // 0x54
 	int                   region;         // 0x58
 	float                 lightValue;    // 0x5C, from GetLightValue
@@ -91,7 +91,7 @@ struct CStageHitObject : CActBase {
 	int                   alpha;         // 0xE0
 	float                 matrix[16];    // 0xE4
 	int                   visibility;    // 0x124, an eMODELVISIBILITY
-	float                 depth;         // 0x128, depth from GetModelVisibility, becomes m_fZ
+	float                 depth;         // 0x128, from GetModelVisibility, becomes m_fZ
 	DWORD                 unused_0x12C;
 	CollisionQuery        query;         // 0x130
 	SegmentHits                  contacts;

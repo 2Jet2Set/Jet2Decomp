@@ -12,33 +12,31 @@ roll up by 19 pixels in 20 steps.
 
 extern BOOL g_alphaBlendEnabled;
 
-// Where the seven digits sit: x and y of each (8 bytes), and the viewport of each player's
-// window (16 bytes each, after them)
+// Where the seven digits sit, and the viewport of each window
 extern float  g_digitPositions[][2];
 extern D3DRECT g_playerViewports[];
 
 struct CScoreCounter : CActBase {
-	CQuadBatch *   quad;            // 0x44, g_drawFactory slot 0x24 (kind 0xF)
-	UINT            saved;           // 0x48, state of the quad object
-	int             digits[7];       // 0x4C, glyph per digit (-1 none) of shown, WriteDigits with 7 digits
-	int             next[7];         // 0x68, glyph per digit of value that differs from digits (-1 where equal)
+	CQuadBatch *   quad;            // 0x44
+	UINT            saved;           // 0x48, the number of quads in the batch
+	int             digits[7];       // 0x4C, of shown, -1 for none
+	int             next[7];         // 0x68, of value, -1 where the digit stays
 	BYTE            pad_0x84[0xA0 - 0x84];
-	int             shown;           // 0xA0, the number the digits show
-	int             value;           // 0xA4, owner's GetPlayerWord(6)
-	MenuVertex  label[4];        // 0xA8, the label
+	int             shown;           // 0xA0
+	int             value;           // 0xA4
+	MenuVertex  label[4];        // 0xA8
 	MenuVertex  vertices[4];     // 0x108, one glyph
-	int             texIndex;        // 0x168, FileGet(eFILETYPE_SPRNORM, 0, 0, 0)
+	int             texIndex;        // 0x168
 	UINT            state;           // 0x16C, 0 starts, 1 waits for a new number, 3 rolls
 	UINT            counter;         // 0x170
-	float           slide;           // 0x174, how far the digits have rolled (19 pixels at the end)
-	eACTID          ownerId;         // 0x178, constructor argument 4
+	float           slide;           // 0x174, how far the digits have rolled, up to 19 pixels
+	eACTID          ownerId;         // 0x178
 
 	CScoreCounter(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId);
 	virtual ~CScoreCounter();
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

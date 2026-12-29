@@ -6,18 +6,18 @@ stop on their number.
 #define CRESULTCOUNTERS_HPP
 #include "../Menu/CharacterGridMenu.hpp"
 struct CounterRow {
-    int character;              // +0x00, player character id
-    int value;                  // +0x04, score or tags
-    int state;                  // +0x08
-    UINT counter;               // +0x0C, frames within a digit step
-    int digitCount;             // +0x10, nonblank trailing digits
-    int digit;                  // +0x14, digit being stopped
-    int current;                // +0x18, spinning digit
-    int cycles;                 // +0x1C
-    float slide;                // +0x20
-    int digits[2];              // +0x24, final digits
-    int shown[2];               // +0x2C
-    int next[2];                // +0x34
+    int character;              // 0x00
+    int value;                  // 0x04, score or tags
+    int state;                  // 0x08
+    UINT counter;               // 0x0C, frames of the step
+    int digitCount;             // 0x10
+    int digit;                  // 0x14, the one that stops next
+    int current;                // 0x18, the digit that all turning places show
+    int cycles;                 // 0x1C
+    float slide;                // 0x20
+    int digits[2];              // 0x24, where they stop
+    int shown[2];               // 0x2C
+    int next[2];                // 0x34
     DWORD pad_0x3C[2];
 };
 struct CResultCounters : CActBase {

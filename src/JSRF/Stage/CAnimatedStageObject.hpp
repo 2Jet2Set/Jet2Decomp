@@ -21,10 +21,10 @@ struct AnimationStep {
 struct AnimationSequence {
 	UINT             flags;           // 0x00
 	DWORD            unused_0x04;
-	int              animCount;       // 0x08, number of animations in use
+	int              animCount;       // 0x08, of the animations in use
 	int              collisionKey;    // 0x0C, -1 for none
 	DWORD            unused_0x10;
-	int              soundCue;        // 0x14, sound for PlayObjectSound, -1 for none
+	int              soundCue;        // 0x14, for PlayObjectSound, -1 for none
 	AnimationStep anims[10];       // 0x18
 };
 
@@ -58,8 +58,8 @@ struct CAnimatedStageObject : CActBase {
 	CModel *      models[10];      // 0x13C
 	Motion *     motion;        // 0x164, motions[0]
 	Motion *     motions[10];   // 0x168
-	float                    frame;         // 0x190, frame of the playing motion
-	int                      anim;          // 0x194, the animation playing
+	float                    frame;         // 0x190, of motion
+	int                      anim;          // 0x194, the one that plays
 	int                      unused_0x198;
 	UINT                     fileIndex;     // 0x19C
 	int                      soundHandle;
@@ -72,7 +72,7 @@ struct CAnimatedStageObject : CActBase {
 	int                      alpha;         // 0x1EC
 	float                    matrix[16];    // 0x1F0
 	int                      visibility;     // an eMODELVISIBILITY
-	float                    depth;     // depth from GetModelVisibility, becomes m_fZ
+	float                    depth;     // from GetModelVisibility, becomes m_fZ
 	int                      counter;       // 0x238, frames in the animation
 	UINT                     state;         // 0x23C
 	float                    radius;        // 0x240

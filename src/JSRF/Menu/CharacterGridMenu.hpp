@@ -13,15 +13,14 @@ menu's pages draw with them too.
 #include "../Hud/HudLayout.hpp"   // g_spriteOrigins
 
 
-// Draws a string; cdecl, x/y in 640x480 pixels
 void drawTextNow(float x, float y, float depth, D3DCOLOR colour, float scaleX, float scaleY, char * str);
 
-// Rounds to nearest (cvtss2si)
+// Rounds to the nearest
 int rint(float x);
 
 #include "../Effect/CLightingAction.hpp"
 
-// Vertex of the quads and lines drawn by the menu's quad objects
+// A vertex of the quads and lines of the menus
 struct MenuVertex {
 	float x;
 	float y;
@@ -31,8 +30,6 @@ struct MenuVertex {
 	float v;
 };
 
-// COM-style 2D quad object; called with itself as the first stack argument.
-// Only the slots used by the menu are named, by offset.
 #include "../../MUSASHI/CQuadBatch.hpp"
 
 // A box of the choice menu by two corners
@@ -43,33 +40,28 @@ struct MenuBox {
 	float y1;
 };
 
-// Entry of g_padPromptLabels: shown when the language matches
-// and the owner is the menu's current owner or -1; the table ends with a
-// language of -1
+// Of g_padPromptLabels: shown in its language and to its owner (-1: to all); a language of -1 ends the table
 struct MenuLabel {
 	int    language;
 	int    owner;
 	char * text;
 };
 
-// Cursor move functions (right, left, up, down), indexed by direction and called by MoveCursor
+// By direction: right, left, up, down
 struct CCharacterGrid;
 typedef int (CCharacterGrid::* MenuMoveFunc)(int player, int cell, UINT flags);
 extern MenuMoveFunc g_gridMoveFuncs[];
-// Pad auto-repeat countdown (frames), read and written by ReadMenuButtons
+// The frames to the next repeat of a direction that is held
 extern UINT g_menuRepeatFrames;
 
 #include "CCharacterGrid.hpp"
 
-// Sprite object (vtable 0x001CCA38, size 0xCC).
-// image and anim are files from FileGet (types 0xD, 0xF, 0x12 or 0xA
-// by kind); a negative flagBits sets bit 0 of the first one's flags.
+// A picture of the versus menu's page of characters (vtable 0x001CCA38). kind says which file it is from: 1
+// CHARICON, 2 MAP, 3 GARAGE, any other SPRNORM
 struct SpriteTexMatrix {
-	float values[6]; // copied whole to the sprite
+	float values[6];
 };
-// The device of the sprite resource
 #include "../Effect/CLensFlare.hpp"
-// Resource of the sprite (FileGet), drawn through its slot 5
 #include "../Player/Motion.hpp"
 struct CGridSprite : CActBase {
 	enum {
@@ -78,7 +70,7 @@ struct CGridSprite : CActBase {
 
 	int              flags;
 	DWORD            unused_0x48;
-	D3DVECTOR        basePosition;     // g_spriteOrigins[1][0]
+	D3DVECTOR        basePosition;
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	D3DVECTOR        rotation;
@@ -90,9 +82,9 @@ struct CGridSprite : CActBase {
 	DWORD            animId;
 	CModel * image;
 	Motion * anim;
-	float            animFrame;     // animation frame
+	float            animFrame;
 	DWORD            unused_0xA4;
-	DWORD            animState;     // 0: start, 1: playing
+	DWORD            animState;     // 0 at first, 1 while it plays
 	DWORD            unused_0xAC;
 	SpriteTexMatrix texMatrix;
 	BOOL             hasTexMatrix;
@@ -104,7 +96,6 @@ struct CGridSprite : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 
-	// Execute and draw as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

@@ -20,14 +20,14 @@ struct CRankRoulette : CActBase {
 		STATE_ENDS
 	};
 
-	UINT              rank;          // 0x44, constructor argument 4: the picture it stops at (0: the first)
-	UINT              spin;          // 0x48, constructor argument 5: 0 shows the rank at once
-	UINT              index;         // 0x4C, the sprite that shows
-	CModel *  sprites[6];      // 0x50, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xF4 + n), flag 1 set
+	UINT              rank;          // 0x44, the picture it stops at
+	UINT              spin;          // 0x48, 0: shows the rank at once
+	UINT              index;         // 0x4C, the picture that shows
+	CModel *  sprites[6];      // 0x50
 	UINT              state;         // 0x68
-	UINT              counter;       // 0x6C, frames of a step (10)
-	UINT              loops;         // 0x70, rounds of the six sprites (4)
-	D3DVECTOR         position;      // 0x74, g_spriteOrigins[1][0]
+	UINT              counter;       // 0x6C, frames of the step, up to 10
+	UINT              loops;         // 0x70, rounds, up to 4
+	D3DVECTOR         position;      // 0x74
 	float             fade;          // 0x80, 0 to 1 in STATE_FADES_IN
 
 	CRankRoulette(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT rank, UINT spin);
@@ -35,7 +35,6 @@ struct CRankRoulette : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the events call Exec0Default and DrawListDefault; the other slots are the base bodies)
 	void Exec0Event()                    { Exec0Default(); }
 	void DrawListEvent(unsigned phase) { DrawListDefault(phase); }
 

@@ -15,9 +15,8 @@ struct Motion;
 
 struct CPlayerStandIn {
 	TalkCharRecord * record;  // 0x04
-	eACTID               stateID; // 0x08, -1 when no slot was free
+	eACTID               stateID; // 0x08, -1 without a free slot
 
-	// The callers pass a fourth argument (0) that is not used
 	CPlayerStandIn(UINT charId, D3DVECTOR * position, int * rotationAngles, int unused);
 	virtual ~CPlayerStandIn();
 

@@ -358,8 +358,7 @@ void CPlayer::TakePickups() {
 // Address: 0x0008EAA0
 // Status: matching
 // Moves the player one step (speedForwards along its heading, plus the push out of the stage) and resolves
-// the contacts of the five body points; on a contact *angle gets the heading to take. Returns 2 when
-// FindRailOrGround takes a rail, 1 on the ground, else 0.
+// the contacts of the five body points; *angle gets the DirectionClass of a contact. Returns an ePLAYERMOVE
 int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR pos;

@@ -9,8 +9,7 @@ a step, and leaves a marker file for each table it has finished.
 #include "../Event/Action.hpp"
 #include <xtl.h>
 
-// A cache table file: a count and the offset of
-// the list of path offsets, both relocated by FileManager::readCacheTable
+// A cache table file; readCacheTable makes its offsets pointers
 struct SCacheTable {
 	UINT     count;
 	char * * paths;

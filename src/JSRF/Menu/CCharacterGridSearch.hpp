@@ -11,24 +11,22 @@ The headers of the character grid's cursors and labels, and CEndingPictures with
 
 #include "CGridLabel.hpp"
 
-// Global::IsFadeOver: nonzero when the fade is over
 int IsFadeOver();
 
 #include "../Mission/CProgress.hpp"
 extern CProgress * g_lpProgress;
 
-// Quad objects and vertices of the ending pictures (CEndingPictures::DrawListDefault draws them)
-extern MenuVertex g_endingPictureVertices[10][4]; // one quad per picture
-extern MenuVertex g_endingFadeVertices[2];     // the full screen fade
-extern CQuadBatch * g_endingPictureQuads[10];    // the ten pictures
-extern CQuadBatch * g_endingFadeQuad;        // the fade
+// For CEndingPictures
+extern MenuVertex g_endingPictureVertices[10][4]; // one quad a picture
+extern MenuVertex g_endingFadeVertices[2];
+extern CQuadBatch * g_endingPictureQuads[10];
+extern CQuadBatch * g_endingFadeQuad;
 
-// Global ids the menu asks for the pads of the four players
+// eGLOBAL, by player
 extern UINT g_playerPadGlobalIds[4];
 
-// The ending pictures: ten halves of five textures, faded in one after the
-// other (vtable 0x001CCAE0, 0x8C bytes). Exec0Default is a timeline over
-// time; the states are 0 setup, 1 scroll, 2 fade in, 3 fade out, 4 wait.
+// The pictures of the ending (vtable 0x001CCAE0): ten halves of five textures that scroll and are
+// faded in one after the other
 struct CEndingPictures : CActBase {
 	enum {
 		STATE_NEW,
@@ -39,9 +37,9 @@ struct CEndingPictures : CActBase {
 		STATE_DONE
 	};
 
-	int   state;      // state
-	float time;      // time
-	float pictureY[10];  // vertical position of each picture
+	int   state;
+	float time;
+	float pictureY[10];  // by picture
 	float pictureAlpha;
 	float fadeAlpha;
 	float scrollSpeed;

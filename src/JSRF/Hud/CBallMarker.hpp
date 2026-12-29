@@ -9,10 +9,10 @@ CBallMarker, an animated sprite over the ball while it is in play. CMissionOverl
 
 
 struct CBallMarker : CActBase {
-	CModel * sprite;        // 0x44, FileGet(eFILETYPE_SPRNORM, 0, 1, 0x103)
-	Motion * animation;   // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x30)
+	CModel * sprite;        // 0x44
+	Motion * animation;   // 0x48
 	float            frame;       // 0x4C
-	D3DVECTOR        position;    // 0x50, set by g_CarriedBall
+	D3DVECTOR        position;    // 0x50, from g_CarriedBall
 
 	CBallMarker(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CBallMarker();

@@ -22,9 +22,8 @@ void __fastcall vLerp(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v, float a);
 // Marks a point as drawn (mode 0 to 3) for the action that is drawing
 void __cdecl UpdatePlayerWindowSprite(UINT playerId, UINT key, UINT operation);
 
-// Direction (0, 0, 1) that DirectionFromAngles turns by a set of angles
+// What DirectionFromAngles turns by the angles
 extern float g_unitZ[4];
-// Table read by GetSoundGroup
 extern int g_soundGroupOfKind[];
 
 struct CModel;
@@ -37,7 +36,7 @@ struct PathPoints {
 struct PathWalker {
 	PathPoints * path;      // 0x00
 	D3DVECTOR        position;  // 0x04
-	int              segment;   // 0x10, index of the point the walk is after
+	int              segment;   // 0x10, the point that it has passed
 	float            fraction;  // 0x14, along the segment
 	BOOL             backwards; // 0x18
 };
@@ -50,7 +49,6 @@ enum eVISIBILITY {
 	eVISIBILITY_FADES   // with the distance
 };
 
-// The class with vtable 0x001CDC58: the destructor is its only virtual function
 struct CMissionGeometry {
 	CMissionGeometry();
 	virtual ~CMissionGeometry();
@@ -63,7 +61,7 @@ struct CMissionGeometry {
 	void  ReflectContact(D3DVECTOR * out, ColliderResult * contact, float a, float b);
 	void  TurnToSide(float * direction, int * angles, int halfTurn);
 	BOOL  IsPlayerReachable();
-	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // returns FALSE
+	BOOL  IsSphereInView(D3DVECTOR4 * sphere, float distance);         // always FALSE
 	BOOL  IsWallFlags(UINT flags);
 	void  UpdatePointSprite(int point);
 	void  ReleasePoint(int * point);

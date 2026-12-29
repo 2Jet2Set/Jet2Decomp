@@ -24,11 +24,11 @@ struct CCharacterIcon : CActBase {
 		STATE_ENDS
 	};
 
-	int                   character;   // 0x44, constructor argument 4: the id of the icon (FileGet CHARICON)
-	CModel *    sprite;        // 0x48, FileGet(eFILETYPE_SPRNORM, 0, 1, 2)
-	CModel *    icon;          // 0x4C, FileGet(eFILETYPE_CHARICON, character, 0, 0)
-	D3DVECTOR             position;    // 0x50, g_spriteOrigins[1][0]
-	Motion * animation;   // 0x5C, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x14)
+	int                   character;   // 0x44, of the icon
+	CModel *    sprite;        // 0x48
+	CModel *    icon;          // 0x4C
+	D3DVECTOR             position;    // 0x50
+	Motion * animation;   // 0x5C
 	DWORD                 unused_0x60;
 	float                 frame;       // 0x64
 	UINT                  state;       // 0x68
@@ -39,7 +39,6 @@ struct CCharacterIcon : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }

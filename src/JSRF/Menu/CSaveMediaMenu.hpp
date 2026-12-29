@@ -11,19 +11,19 @@ to.
 struct CSaveMediaMenu : CActBase {
 	UINT             mode;         // 0x44, eSAVEMODE
 	DWORD            unused_0x48;
-	int              selected;     // 0x4C, item under the cursor
+	int              selected;     // 0x4C, the item under the cursor
 	int              previous;     // 0x50, the item of the last frame
-	CModel *       modeTitle;       // FileGet(eFILETYPE_SPRNORM, 0, 1, mode + 0x91)
-	CModel *       hardDisk;        // FileGet(eFILETYPE_SPRNORM, 0, 1, 0x94), item 0
-	CModel *       memoryUnit;       // FileGet(eFILETYPE_SPRNORM, 0, 1, 0x95), items 1-8
-	CModel *       decorations;       // FileGet(eFILETYPE_SPRNORM, 0, 1, 0x93), the four decorations
+	CModel *       modeTitle;
+	CModel *       hardDisk;        // of the item 0
+	CModel *       memoryUnit;       // of the items 1 to 8
+	CModel *       decorations;       // the four decorations
 	BYTE             pad_0x64[0x88 - 0x64];
 	D3DVECTOR        position;     // 0x88
-	CModel * background;       // FileGet(eFILETYPE_SPRNORM, 0, 1, 0x90)
-	Motion * backgroundAnim;     // FileGet(eFILETYPE_SPRNORM, 0, 2, 0x15)
+	CModel * background;
+	Motion * backgroundAnim;
 	float            frame;        // 0x9C, of backgroundAnim
 	float            blend;        // 0xA0, 0 to 1 and back
-	float            step;         // 0xA4, direction of blend
+	float            step;         // 0xA4, of blend
 	float            pulse;        // 0xA8, counts down from 0.5 and grows the selected item
 	UINT             state;        // 0xAC, 0 and 1 start, 3 runs
 	DWORD            unused_0xB0;
@@ -34,7 +34,6 @@ struct CSaveMediaMenu : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

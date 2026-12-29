@@ -7,7 +7,7 @@ The tables that the parts of a mission window share (HudLayout.cpp).
 
 #include <xtl.h>
 
-// Texture coordinates of a picture of the sprite sheet
+// A picture of the sprite sheet
 struct HudGlyph {
 	float u0;
 	float v0;

@@ -10,21 +10,21 @@ five of them, one per rank.
 
 struct CBestScoreRow : CActBase {
 	DWORD         unused_0x44;
-	UINT          stage;        // 0x48, constructor argument: index of the stage
-	UINT          row;          // 0x4C, rank shown (the constructor's rank - 1)
+	UINT          stage;        // 0x48, index in g_iStageIndexToId
+	UINT          row;          // 0x4C, the rank, from 0
 	int           kind;         // 0x50, eTESTRUN of the list
-	DWORD         stageId;      // 0x54, g_iStageIndexToId[stage]
+	DWORD         stageId;      // 0x54
 	ePLAYERCHARID character;    // 0x58, who made the score
-	DWORD         score;        // 0x5C, points or frames
-	DWORD         scoreRank;    // 0x60, grade of a Jet Tech score
-	DWORD         timeRank;     // 0x64, grade of a time
+	DWORD         score;        // 0x5C, points, or frames
+	DWORD         scoreRank;    // 0x60, of a Jet Tech score
+	DWORD         timeRank;     // 0x64, of a time
 	DWORD         date;         // 0x68, month in the high word, day in the low
-	DWORD         frames;       // 0x6C, copy of score
-	UINT          minutes;      // 0x70, of the time (SplitTime)
+	DWORD         frames;       // 0x6C, the score as a time
+	UINT          minutes;      // 0x70, of the time
 	UINT          seconds;      // 0x74
 	int           hundredths;   // 0x78
-	CModel *    rowFrame;       // FileGet(eFILETYPE_GARAGE, 0, 2, row + 0xE)
-	CModel *    portrait;       // 0x80, FileGet(eFILETYPE_GARAGE, 0, 2, g_charPortraitIds[character] + 0x1D)
+	CModel *    rowFrame;
+	CModel *    portrait;       // 0x80
 	float         matrix[16];   // 0x84, the place of the portrait
 	D3DVECTOR     position;     // 0xC4
 	UINT          state;        // 0xD0, 0 and 1 start, 3 runs
@@ -37,7 +37,6 @@ struct CBestScoreRow : CActBase {
 
 	void SplitTime();
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

@@ -1,6 +1,7 @@
 /* JSRF Decompilation: JSRF/SharedTables.hpp
-The tables the whole game shares (see SharedTables.cpp): the names of the stages and the characters by language, the
-maps' cameras, the stages of the test runs, the portraits and the scores. */
+The tables that the whole game shares: the names of the stages and the characters by language, the maps'
+cameras, the stages of the test runs, the portraits and the scores.
+*/
 
 #ifndef SHAREDTABLES_HPP
 #define SHAREDTABLES_HPP

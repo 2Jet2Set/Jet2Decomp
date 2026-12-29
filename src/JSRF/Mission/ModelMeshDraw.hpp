@@ -8,11 +8,10 @@ mesh against the view.
 
 #include "../Effect/CLensFlare.hpp"
 
-// Frustum test of the bounding sphere of a mesh (CModel::flags, 0x08: test, 0x80: scale
-// the radius)
+// Whether the sphere around a mesh is in view, by CModel::flags: eMODELFLAG_CULLED asks for the test,
+// eMODELFLAG_SCALED scales the radius
 BOOL IsMeshVisible(DWORD flags, ModelMesh * mesh);
 
-// Mesh functions of g_meshDrawFuncs, called with the CModel and one mesh
 void DrawMeshWithMaterials(CModel * model, ModelMesh * mesh);
 void DrawMeshTextured(CModel * model, ModelMesh * mesh);
 void DrawMeshByMaterial(CModel * model, ModelMesh * mesh);
@@ -20,7 +19,7 @@ void DrawMeshVisibleParts(CModel * model, ModelMesh * mesh);
 void DrawMeshWithShader(CModel * model, ModelMesh * mesh);
 void DrawMeshByMaterialWithShader(CModel * model, ModelMesh * mesh);
 
-// By drawing kind; entry 2 does nothing
+// By CModel::drawKind; the entry 2 does nothing
 extern void (* g_meshDrawFuncs[7])(CModel * model, ModelMesh * mesh);
 
 #endif

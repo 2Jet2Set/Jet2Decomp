@@ -12,7 +12,7 @@ struct CGraffitiCamera : CDrawBase {
 	D3DVECTOR target;             // 0xF8
 	D3DVECTOR farEye;
 	D3DVECTOR farTarget;
-	BYTE      pad_0x11C[0x138 - 0x11C]; // the graffiti menu allocates 0x138 bytes
+	BYTE      pad_0x11C[0x138 - 0x11C];
 
 	CGraffitiCamera(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~CGraffitiCamera();

@@ -9,16 +9,12 @@ rank, enters it in the save data and shows the lines of the result one after the
 #include "CharacterGridMenu.hpp"
 #include "../Hud/CCaption.hpp" // CCaption
 
-// The window of the mission manager, the object whose id is at CClearScreen + 0xB8 (the creator
-// of the clear screen); defined in CMissionWindow.hpp
 #include "../Mission/CMissionWindow.hpp"
 #include "../Mission/CMission.hpp"   // CMission, the mission (id 9)
 
 #include "../Mission/CMissionOverlay.hpp"
 
-// Objects created by the clear screen. Only the constructors
-// and the few methods it calls are declared; the sizes are those of the
-// operator new calls.
+// What the clear screen makes
 #include "CRankRoulette.hpp"   // clear-screen sprites
 #include "../Hud/CResultCounters.hpp"   // result counter used by clear screens
 #include "ScreenBars.hpp"   // CScreenBars, the bars
@@ -100,13 +96,13 @@ enum eCLEARSTATUS {
 	eCLEARSTATUS_CLOSEDBYOWNER = 1 << 30
 };
 
-// The clear screen (vtable 0x001CCB68, 0xBC bytes)
+// The clear screen (vtable 0x001CCB68)
 struct CClearScreen : CActBase {
 	DWORD statusFlags;      // eCLEARSTATUS
-	DWORD options;      // eCLEAROPTION, from the constructor argument
-	DWORD originalOptions;      // copy of the constructor argument
+	DWORD options;      // eCLEAROPTION
+	DWORD originalOptions;      // as the constructor was given them
 	DWORD unused_0x50;
-	DWORD childReady;      // set by an object it creates; 1 when ready
+	DWORD childReady;      // a child sets it to 1 when it is done
 	DWORD unused_0x58;
 	DWORD finishTime;      // CPlayer::finishTime
 	DWORD staminaBonus;
@@ -114,23 +110,23 @@ struct CClearScreen : CActBase {
 	DWORD itemBonus;
 	DWORD cansBonus;
 	DWORD playerScore;
-	DWORD scoreRank;      // score rank (Jet Tech)
-	DWORD timeRank;      // time rank (the other test runs)
+	DWORD scoreRank;      // of the score (Jet Tech)
+	DWORD timeRank;      // of the time (the other test runs)
 	DWORD rank;
 	DWORD stageIndex;
-	DWORD stageId;      // stage id
-	DWORD scoreIndex;      // stage index
+	DWORD stageId;
+	DWORD scoreIndex;      // index of the stage in the high scores
 	DWORD clearType;      // eMISSIONTYPE
 	UINT  state;      // eCLEARSTATE
-	DWORD frameCount;      // frame counter
+	DWORD frameCount;      // frames of the state
 	DWORD unused_0x98;
-	DWORD clockId;      // action id of the CMissionClock
-	DWORD controllerId;      // player
+	DWORD clockId;      // CMissionClock
+	DWORD controllerId;      // of the player
 	int   padId;
-	eACTID childIds[2];  // action ids of two children
+	eACTID childIds[2];
 	DWORD revealFlags;      // eCLEARREVEAL
 	DWORD totalScore;
-	eACTID ownerId;     // action id of the creator
+	eACTID ownerId;     // the window that made it
 
 	CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eACTID windowId, UINT flags);
 	virtual ~CClearScreen();

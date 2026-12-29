@@ -205,7 +205,7 @@ void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 float       __fastcall vDist(D3DVECTOR * u, D3DVECTOR * v);
 
-// A teleporter (0x8C bytes): two planes, and the way that one who crosses a plane is moved along
+// A teleporter: two planes, and the way that one who crosses a plane is moved along
 struct Teleporter {
 	TrianglePlane     a;            // 0x00
 	TrianglePlane     b;            // 0x30
@@ -253,8 +253,8 @@ struct CopSpawnData {
 	BYTE      unused_0x2C[0x40 - 0x2C];
 };
 
-// The view of the place where the police arrive (vtable 0x001C45C8, 0xD8 bytes): the camera flies from
-// cameraPos1 to cameraPos2 and stays there for a moment.
+// The view of the place where the police arrive (vtable 0x001C45C8): the camera flies from cameraPos1 to
+// cameraPos2 and stays there for a moment.
 struct CCopSpawnView : CDrawBase {
 	D3DVECTOR position;     // 0x98, what it looks at
 	D3DVECTOR cameraPos1;   // 0xA4

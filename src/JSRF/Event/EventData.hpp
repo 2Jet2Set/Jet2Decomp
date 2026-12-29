@@ -53,7 +53,7 @@ struct EventEffects {
 	UINT *    unused_0x20;
 };
 
-// The course of an actor (0x12C bytes)
+// The course of an actor
 struct EventEntityRecord {
 	UINT     unused_0x00;
 	UINT     kind;            // 0x04, index in the tables by kind of EventData
@@ -139,7 +139,7 @@ struct EventSounds {
 	int * list;       // 0x08
 };
 
-// The data of an event (0x1B0 bytes)
+// The data of an event
 struct EventData {
 	UINT      eventId;
 	int       frameCount;       // 0x04, the length of the event
@@ -164,7 +164,7 @@ struct EventData {
 	int *     motionFromEnemy;  // 0x50, by motion: 1, it is one of the policeman's
 	UINT *    unused_0x54;
 	int *     motionEnemyIndex; // 0x58, by motion: its number there
-	void **   motionHeaders;    // 0x5C, 0x18 bytes each
+	void **   motionHeaders;    // 0x5C
 	Motion ** motions;          // 0x60
 	UINT      kindCount;        // 0x64
 	int *     isLoaded;         // 0x68, by kind: 0, it is not drawn

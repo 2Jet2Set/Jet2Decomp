@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Sound/CharacterSoundTables.hpp
-See CharacterSoundTables.cpp.
+Which sounds the messages use: the voice of each character, and the line for the number of flags left.
 */
 
 #ifndef CHARACTERSOUNDTABLES_HPP

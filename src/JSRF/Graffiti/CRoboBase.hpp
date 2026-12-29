@@ -11,12 +11,12 @@ The tags and rails of the robos; CRoboBase is in CRobo.hpp.
 #include "../Player/PlayerCollision.hpp" // ObjectGrindPathNode
 #include "../Mission/CPaintModel.hpp" // the model of the helper
 
-// Tag records of the robo (kind 0 uses all four, kind 1 the first three)
+// The tags of a robo: a walking one has all four, a standing one the first three
 extern TagData     g_roboTagMiddle;
 extern TagData     g_roboTagPosX;
 extern TagData     g_roboTagNegX;
 extern TagData     g_roboTagBottom;
-// By collider list: the points, the normals and the nodes of the model that carry them
+// By rail: the points, the normals and the nodes of the model that carry them
 extern D3DVECTOR * g_roboRailPointLists[6];
 extern D3DVECTOR * g_roboRailNormalLists[6];
 extern int *       g_roboRailMeshLists[6];

@@ -1,7 +1,6 @@
 /* JSRF Decompilation: JSRF/SharedTables.cpp
-Data only: the tables the whole game shares (stage and character names, the ranks, the score tables). Used from everywhere, they sit together between the data of two objects.
-Their strings come out ahead of data_0021C9E0's in .rdata: two objects, cut ahead of the trick names (the image's strings run
-from 0x21C620 down to 0x21B950, then from 0x21D57C down; one object would put the later tables' strings first).
+The tables that the whole game shares: the names of the stages and the characters, the ranks and the scores.
+They are an object of their own, apart from data_0021C9E0.cpp, by the order of the strings.
 */
 
 #include "SharedTables.hpp"

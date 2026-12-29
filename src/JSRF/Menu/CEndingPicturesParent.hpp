@@ -6,9 +6,7 @@ CEndingPicturesParent, the parent of the ending pictures (CEndingPictures).
 
 #include "../Event/Action.hpp"
 
-// Parent of the ending pictures: a CDrawBase that draws its children and
-// creates the CEndingPictures object (vtable 0x001CCB28; created by
-// CPlayDemo::Exec0Default).
+// vtable 0x001CCB28
 struct CEndingPicturesParent : CDrawBase {
 	BYTE pad_0x98[0xB0 - 0x98];
 

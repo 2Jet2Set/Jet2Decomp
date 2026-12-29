@@ -1,8 +1,6 @@
 /* JSRF Decompilation: JSRF/Musashi.hpp
-Types of the object at 0x0005F180: CMusashi, the graphics
-and input host (Musashi.cpp), and the particle system behind it
-(CParticleSystem.cpp).
-CMusashi is declared in CMusashi.hpp.
+CParticleSystem, one effect made of particles, and what the holder of the libraries (CMusashi.hpp) is set up
+with.
 */
 
 #ifndef MUSASHI_HPP
@@ -44,7 +42,7 @@ extern CQuadBatch * g_quadBatch;
 extern IInputManager * g_inputManager;
 #include "Input/PadState.hpp"
 
-// A quad of a system of kind 2 (0x20 bytes)
+// A quad of a system of kind 2
 struct QuadVertex {
 	D3DVECTOR position;
 	int       angle;
@@ -69,13 +67,12 @@ struct QuadCorner {
 // texture coordinates from the frame.
 extern const QuadCorner g_unitQuad[4];
 
-// A point of a system of kind 0 (0x10 bytes)
+// A point of a system of kind 0
 struct PointVertex {
 	D3DVECTOR position;
 	DWORD     colour;
 };
 
-// A quaternion, in the order w, x, y, z
 struct Quat {
 	float w;
 	float x;
@@ -83,7 +80,7 @@ struct Quat {
 	float z;
 };
 
-// A corner of a triangle (0x18 bytes)
+// A corner of a triangle
 struct TriangleVertex {
 	float x;
 	float y;
@@ -96,14 +93,13 @@ struct TriangleVertex {
 struct CModel;
 struct Motion;
 
-// The number of the next system
 extern int g_systemCounter;
 // The corners of the unit quad
 extern D3DVECTOR g_unitQuadOffsets[4];
 // Scratch of EmitParticle: the random frame or angle of a new particle
 extern USHORT g_particleRandom;
 
-// A particle (0x88 bytes)
+// A particle
 struct Particle {
 	D3DVECTOR position;
 	D3DVECTOR direction;
@@ -142,14 +138,14 @@ struct Particle {
 struct CParticleSystem : CActBase {
 	enum {
 		STATE_NEW,
-		STATE_BEFORE_EVENT, // made before one
+		STATE_BEFORE_EVENT, // made before one, which does not draw it
 		STATE_IN_EVENT      // made in one
 	};
 
 	BYTE      unused_0x44[4];
 	CVertexBuffer * vertexBuffer;       // 0x48: the points of kind 0, the triangles of kind 1
 	int       aliveCount;            // 0x4C
-	int       startDelay;      // 0x50: calls of DrawListDefault until the system starts
+	int       startDelay;      // 0x50, calls of DrawListDefault until it starts
 	int       age;            // 0x54: frames
 	float     targetBlend;            // 0x58: how far the particles are on their way to targetPositions, 0 to 1
 	D3DVECTOR * targetPositions;          // 0x5C: a place for each age, or NULL
@@ -178,7 +174,7 @@ struct CParticleSystem : CActBase {
 	}         walls[6];      // 0x12C: the axis and the place on it
 	int       drawnSinceUpdate;     // 0x15C: draws since the last frame, -1 before the first
 	float     distanceFade;     // 0x160: 1 up to fadeNear, 0 from fadeFar on; scales the alpha
-	int       state;           // 0x164: 0 new, 1 made before an event, 2 made in one; DrawListEvent does not draw 1
+	int       state;           // 0x164, STATE_*
 	int       regionHandle;           // 0x168: the stage region it was last in, -1 for none
 	int       savedFogEnable;           // 0x16C: g_fogEnable from before the drawing
 	int       handle;           // 0x170: number of the system

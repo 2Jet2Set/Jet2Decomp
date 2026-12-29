@@ -18,7 +18,7 @@ struct CCityPausePanel : CActBase {
     CModel * notebookIcon;
     CModel * unused_0x60;
     CModel * unusedSprite;
-    CModel * heldSoulsSprite;        // FileGet 0x9C, kept enabled
+    CModel * heldSoulsSprite;
     CModel * soulCountSprite;
     CModel * corners;
     Motion * cornersAnim;   // 0x74
@@ -42,7 +42,6 @@ struct CCityPausePanel : CActBase {
     virtual ~CCityPausePanel();
     virtual void Exec0CoveredPause();
     virtual void DrawListCoveredPause(unsigned pass);
-    // The Event and FreezeCam execute slots call Exec0Default, which this panel leaves empty
     void Exec0Event() { Exec0Default(); }
     void Exec0FreezeCam() { Exec0Default(); }
 };

@@ -74,24 +74,24 @@ struct CCaption : CActBase {
 
 	UINT              drawFlags;
 	D3DVECTOR         position;       // 0x48, g_spriteOrigins[1][0]
-	int               kind;           // 0x54, constructor argument 4
-	int               type;           // 0x58, 0, 1 or 2 by kind: the tables of the states
-	UINT              flags;          // 0x5C, constructor argument 6
+	int               kind;           // 0x54
+	int               type;           // 0x58, TYPE_*
+	UINT              flags;          // 0x5C
 	CModel *        models[3];        // 0x60
-	Motion *  animation3;     // 0x6C, FileGet(eFILETYPE_SPRNORM, 0, 2, 0x10)
+	Motion *  animation3;     // 0x6C
 	float             frame3;         // 0x70
 	float             alpha;          // 0x74
-	float             pulseStep;       // -1.0 at first, the step of the pulse (its sign turns at the ends)
+	float             pulseStep;       // -1 or 1, turned round at the ends of the pulse
 	CModel *        backModel;        // 0x7C
 	Motion *  animation;      // 0x80, the one that runs
-	Motion *  animations[2];  // 0x84, FileGet(eFILETYPE_SPRNORM, 0, 2, 7 and 8)
+	Motion *  animations[2];  // 0x84
 	float             frame;          // 0x8C
 	float             backAlpha;      // 0x90
 	int               state;          // 0x94
 	UINT              counter;        // 0x98
-	int *             done;           // 0x9C, constructor argument 5: set to 1 when the words are there
-	int               delay;          // 0xA0, constructor argument 7
-	int               viewportIndex;  // the viewport of the owner, an index into g_captionDrawOffsets (four per camera mode)
+	int *             done;           // 0x9C, is set to 1 when the words are there
+	int               delay;          // 0xA0
+	int               viewportIndex;  // the owner's viewport, an index in g_captionDrawOffsets
 	float             scale;          // 0xA8
 
 	CCaption(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, UINT kind, void * done, UINT flags, UINT delay);
@@ -99,7 +99,6 @@ struct CCaption : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

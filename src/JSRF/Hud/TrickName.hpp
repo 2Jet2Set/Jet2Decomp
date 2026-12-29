@@ -8,7 +8,7 @@ fades out.
 
 #include "CNumberPair.hpp"   // the quad object, drawText, the tables of glyphs
 
-// The names of the tricks by language, then by trick (grind: three groups of 23)
+// By language, then by trick; those of the grinds are three groups of 23
 extern char ** airTrickNames[5];
 extern char ** grindTrickNames[5];
 extern char ** invertTrickNames[5];
@@ -22,11 +22,11 @@ struct CTrickName : CActBase {
 		STATE_ENDS
 	};
 
-	int     trick;          // 0x44, the parent's word at 0x16DC (the index of the trick)
+	int     trick;          // 0x44, CMissionWindow::trick
 	DWORD   unused_0x48;
-	int     kind;           // 0x4C, the parent's word at 0x16E0: 3 invert, negative air, else the grind group
+	int     kind;           // 0x4C, CMissionWindow::trickKind: 3 an invert, below 0 in the air, else a grind
 	DWORD   unused_0x50;
-	int     row;            // 0x54, constructor argument 4, the row of g_textRowPositions
+	int     row;            // 0x54, the row of g_textRowPositions
 	UINT    state;          // 0x58
 	UINT    counter;        // 0x5C
 	float   alpha;          // 0x60
@@ -37,7 +37,6 @@ struct CTrickName : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Inline slots (the Exec0 passes of the other states call Exec0Default; the draw slots are the base body)
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }

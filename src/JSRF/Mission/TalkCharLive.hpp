@@ -13,26 +13,26 @@ TalkCharLive, the action that places the players of a talk character and its mar
 
 // What a TalkCharLive hands to a player through eGLOBAL_PLAYERSTART_BASE
 struct TalkCharRecord {
-	DWORD     state;  // 8
+	DWORD     state;  // ePLAYERINPUT_TALKWAIT
 	DWORD     startFlags;
 	DWORD     speedAtStart;
-	D3DVECTOR position;  // 0x0C, of the entry's matrix
-	int       startAngles[3]; // MatrixAngles of the entry's matrix
-	DWORD     movementState;  // 0x18
+	D3DVECTOR position;  // 0x0C, of the matrix
+	int       startAngles[3]; // of the matrix
+	DWORD     movementState;  // MOVESTATE_TALKWAIT
 	DWORD     recordOffset;
 	DWORD     inputRecord;
 	DWORD     path;
 };
 
-// TalkCharLive (vtable 0x001CC158, 0x68 bytes, made by newTalkCharLive)
+// vtable 0x001CC158
 struct TalkCharLive : CActBase {
 	int                  id;      // 0x44, from CTalkRegistry::AddTalkCharacter
 	BYTE                 pad_0x48[0x0C];
-	UINT                 count;   // 0x54, entries of the talk character
-	eACTID *             actIds;  // 0x58, player state per entry, -1 for none
+	UINT                 count;   // 0x54, of the players
+	eACTID *             actIds;  // 0x58, CPlayerInput by player, -1 for none
 	TalkCharRecord * records; // 0x5C
-	BOOL                 talking; // enables the marker point
-	int                  marker;  // 0x64, CPointRegistry point id
+	BOOL                 talking; // shows the marker
+	int                  marker;  // 0x64, in CPointRegistry
 
 	TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 	virtual ~TalkCharLive();
@@ -45,7 +45,7 @@ struct TalkCharLive : CActBase {
 
 int newTalkCharLive(struct CMission * mssn, TalkCharacter * talkChar, UINT talkCharIndex, UINT talkEvent);
 
-// The angles of the current matrix
+// Of the current matrix
 void MatrixAngles(int * angles);
 
 #endif

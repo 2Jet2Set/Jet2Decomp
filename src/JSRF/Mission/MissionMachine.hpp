@@ -11,7 +11,7 @@ CAttackMachine (vtable 0x001CDDA4) and the two made from it, CSquadAttack (0x001
 
 // The times and the distance of a CSquadAttack
 struct MissionStateParams {
-	int     frames;   // 0x00, the number of frames
+	int     frames;   // 0x00
 	int     turnFrames;       // 0x04
 	int     startFrames;   // 0x08
 	float   maxDistance;         // 0x0C
@@ -20,7 +20,7 @@ struct MissionStateParams {
 
 // The parameters of a CChainAttack
 struct HayashiAttackParams {
-	int   stepFrames;   // 0x00, frames
+	int   stepFrames;   // 0x00, a step
 	int   turnFrames;        // 0x04
 	float radius;   // 0x08
 	int   shots;
@@ -31,8 +31,8 @@ struct HayashiAttackParams {
 	int   unused_0x20;
 };
 
-// The base of the machines. The constructor is written out: without it the first constructor of a derived
-// file comes out at another place in the object.
+// The base of the machines. Its constructor is written out: without it the first derived
+// constructor lands elsewhere
 struct CAttackMachine {
 	CAttackMachine() {}
 	virtual void Exec0() = 0;

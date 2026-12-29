@@ -14,7 +14,6 @@ motions, collision objects, effects and children.
 #include "../Files/SaveData.hpp"      // g_SaveData
 #include "../../MUSASHI/MMatrix.hpp"
 
-// the callers pass 0 for unused
 void GetRotationCoord(int * out, int unused);
 
 // Whether a model has to be sorted
@@ -27,7 +26,7 @@ struct StageItemRecord {
 	int       collisionKey;  // 0x08, -1 for none
 	DWORD     flags;
 	D3DVECTOR offset;        // 0x10, of the model from the placement
-	float     angles[3];     // 0x1C, degrees
+	float     angles[3];     // 0x1C, in degrees
 	int       children[16];  // 0x28, placement ids of the objects this one makes, -1 for none
 	float     startFrame;      // of the motion
 	float     speed;      // of the motion
@@ -50,17 +49,17 @@ struct StageItem {
 	D3DVECTOR             facing;        // of the placement, for the model 0x852
 	D3DVECTOR             aheadPoint;        // the point 127 units ahead
 	CModel *            model;             // 0xF0
-	CModel *            secondModel;          // second model
-	int                   effects[16];     // 0xF8, handles in CEffectManager, -1 for none
+	CModel *            secondModel;
+	int                   effects[16];     // 0xF8, in CEffectManager, -1 for none
 	int                   effectRunning;
 	UINT                  railCount;       // 0x13C
-	UINT *                rails;           // 0x140, one per collision file
-	Motion *  motion;       // motion
+	UINT *                rails;           // 0x140, by collision file
+	Motion *  motion;
 	float                 frame;           // 0x148
-	float                 speed;       // its speed
+	float                 speed;
 	Motion *              motions[2];      // of the model 0x86E
 	float                 frames[2];       // 0x158
-	float                 frameACopy;      // copy of frames[0]
+	float                 frameACopy;      // the same as frames[0]
 	DWORD                 unused_0x164;
 	float                 speeds[2];
 	float                 poseMatrix[16];   // 0x170, the pose when drawing

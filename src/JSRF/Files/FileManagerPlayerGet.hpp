@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Files/FileManagerPlayerGet.hpp
-For FileManagerPlayerGet.cpp; the records of the players are in PlayerFileLoaders.hpp.
+What FileManagerPlayerGet.cpp needs; the records of the players are in PlayerFileLoaders.hpp.
 */
 
 #ifndef FILEMANAGERPLAYERGET_HPP

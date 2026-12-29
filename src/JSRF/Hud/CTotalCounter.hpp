@@ -16,23 +16,23 @@ struct CTotalCounter : CActBase {
 
     CQuadBatch * quad;       // 0x44
     UINT saved;              // 0x48
-    int digits[7];           // 0x4C, target digits
-    int shown[7];            // 0x68, current digits
-    int next[7];             // 0x84, next digits (-1 when unchanged)
+    int digits[7];           // 0x4C, where they stop
+    int shown[7];            // 0x68
+    int next[7];             // 0x84, -1 where the digit stays
     BYTE pad_0xA0[0xBC-0xA0];
-    int current;             // 0xBC, spinning digit
+    int current;             // 0xBC, the digit that all turning places show
     MenuVertex vertices[4]; // 0xC0
     DWORD unused_0x120;
     int texIndex;            // 0x124
     UINT state;              // 0x128
     UINT counter;            // 0x12C
     float slide;             // 0x130
-    DWORD * doneFlag;             // constructor argument 7, first dword cleared
-    UINT kind;                // constructor argument 4
-    UINT column;                // constructor argument 6
-    float xOffset;           // 0x140, 140 when argument 6 is 1
-    UINT value;              // 0x144, constructor argument 5
-    int digit;               // 0x148, current stopping digit
+    DWORD * doneFlag;             // is cleared at the start; nothing sets it
+    UINT kind;
+    UINT column;
+    float xOffset;           // 0x140, 140 in the column 1
+    UINT value;              // 0x144
+    int digit;               // 0x148, the one that stops next
     int cycles;              // 0x14C
     int digitCount;          // 0x150
     BYTE pad_0x154[0x164-0x154];

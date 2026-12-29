@@ -9,21 +9,21 @@ CSaveSlots, the page of the save menu with the three slots (CSaveMenu::children[
 
 struct CSaveSlots : CActBase {
 	DWORD            unused_0x44;
-	int              selected;     // 0x48, slot under the cursor
+	int              selected;     // 0x48, the slot under the cursor
 	int              previous;     // 0x4C, the slot of the last frame
 	DWORD            source;
 	UINT             mode;         // 0x54, eSAVEMODE
 	CModel * modeTitle;
-	CModel *       slots[3];       // 0x5C, a picture per slot
+	CModel *       slots[3];       // 0x5C, by slot
 	CModel * headerSprite;
 	Motion * headerAnim;
-	float            headerFrame;     // frame of headerAnim
+	float            headerFrame;     // of headerAnim
 	DWORD            unused_0x74;
 	DWORD            unused_0x78;
 	DWORD            unused_0x7C;
 	CModel * background;
 	Motion * backgroundAnim;
-	float            backgroundFrame;     // frame of backgroundAnim
+	float            backgroundFrame;     // of backgroundAnim
 	D3DVECTOR        position;     // 0x8C
 	UINT             state;        // 0x98, 0 and 1 start, 3 runs
 	DWORD            unused_0x9C;
@@ -33,7 +33,6 @@ struct CSaveSlots : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

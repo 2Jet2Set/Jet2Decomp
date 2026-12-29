@@ -117,13 +117,13 @@ enum eENEMYMODEL {
 // The enemy being read
 struct EnemyReader {
 	UINT   enemyId;       // 0x6F8
-	UINT   state;         // 0x6FC, the read state (readEnemy); starts at 2 when g_EnemySoundFileMap has no sound effects for it, else 0
+	UINT   state;         // 0x6FC, of readEnemy; starts at 2 for an enemy with no sounds in g_EnemySoundFileMap
 	void * file;          // 0x700, the file being read
 	UINT * modelFlags;    // 0x704, eENEMYMODEL of each model
 };
 
 struct EventState {
-	UINT       progress;            // 0x748, 4: the event is already loaded
+	UINT       progress;            // 0x748, the step of readEvent; 4 when nothing is left to read
 	eLANGUAGE language;            // 0x74C
 };
 
@@ -136,7 +136,7 @@ struct EventReader {
 // The six font textures of the game (g_fontFileNames) and the read of them
 struct FontReader {
 	DWORD  textures[6];     // 0x1598, texture handles
-	UINT   state;           // 0x15B0, read state of readFont
+	UINT   state;           // 0x15B0, of readFont
 	UINT   index;           // 0x15B4, the file being read
 	void * file;            // 0x15B8
 	BOOL   loaded;          // 0x15BC
@@ -184,7 +184,7 @@ struct FileManager : CActBase {
 	OVERLAPPED pathFileOverlapped; // 0x64
 	char pathFileName[260]; // 0x78, the D: path of the file
 	UINT fileSize; // 0x17C
-	UINT readAttempts; // 0x180, read attempts, cleared when a read starts
+	UINT readAttempts; // 0x180, since the read started
 	BYTE pad_0x184[0x188 - 0x184];
 	LARGE_INTEGER pathFilePerfCount; // 0x188
 	LARGE_INTEGER queuePerfCount; // 0x190, when the file was queued
@@ -291,7 +291,7 @@ struct FileManager : CActBase {
 	FileSection * mapCurrentSection; // 0x16A4
 	DWORD unused_0x16A8;    // 0x16A8
 	BOOL mapReadPending; // 0x16AC
-	UINT effectState; // 0x16B0, read state of readEffect
+	UINT effectState; // 0x16B0, of readEffect
 	FileSection * effectFileBuf; // 0x16B4
 	DWORD effectId; // 0x16B8
 	DWORD unused_0x16BC;        // 0x16BC
@@ -343,13 +343,13 @@ struct FileManager : CActBase {
 	UINT cacheTableEntryReadState; // 0x18F8
 	void * cacheTableEntryBuf; // 0x18FC
 	SCacheTable * cacheTableFileBuf; // 0x1900
-	UINT cacheTableReadState; // 0x1904, read state of readCacheTable
+	UINT cacheTableReadState; // 0x1904, of readCacheTable
 	int cacheTableId; // 0x1908
 	BOOL cacheTableRead; // 0x190C
 	SCacheTable * dmCacheTableBuffer; // 0x1910
-	UINT dmCacheTableReadState; // 0x1914, read state of readDmCacheTable
+	UINT dmCacheTableReadState; // 0x1914, of readDmCacheTable
 	int dmCacheTableId; // 0x1918
-	BOOL dmCacheTableRead; // 0x191C, dmCacheTableBuffer read
+	BOOL dmCacheTableRead; // 0x191C
 	FileManager(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag);
 	virtual ~FileManager();
 	virtual void Exec0Default();

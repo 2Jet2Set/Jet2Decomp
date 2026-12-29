@@ -15,11 +15,11 @@ struct PauseItem;
 struct PauseOptions;
 struct MapObject;
 
-// One player found by the constructor (0x14 bytes)
+// A player in the stage
 struct PausePlayer {
-	int       charId;     // 0x00, -1 except for the first player
+	int       charId;     // 0x00, -1 but for the first player
 	D3DVECTOR position;   // 0x04
-	int       angle;      // 0x10, the player's angleY
+	int       angle;      // 0x10, CPlayer::angleY
 };
 
 // The pause menus that SetPauseMenuFlag allows
@@ -102,28 +102,28 @@ struct CPauseScreen : CDrawBase {
 	eACTID              children[6];  // 0xC0
 	RepeatTimer     timers[10];   // 0xD8
 	DWORD               state;        // 0x128
-	DWORD               flags;    // flag bits
-	DWORD               missionId;    // constructor argument 5
+	DWORD               flags;    // FLAG_*
+	DWORD               missionId;
 	DWORD               stageId;      // 0x134, of the mission
 	DWORD               file;         // 0x138, its high word
 	DWORD               variant;      // 0x13C, its low word
-	DWORD               missionIdCopy;            // copy of missionId
-	BOOL                hasCityMap;   // any of stageOpen set
+	DWORD               missionIdCopy;
+	BOOL                hasCityMap;   // one of stageOpen is set
 	int                 shownMap;  // what ShowMap shows
-	int                 player1Portrait; // portrait of the character of player 1
+	int                 player1Portrait;
 	DWORD               unused_0x150;
 	BOOL                stageOpen[23];
-	DWORD               soulCount;    // soul count
-	DWORD               heldSouls;    // souls held in the stage
+	DWORD               soulCount;
+	DWORD               heldSouls;    // held in the stage
 	UINT                totalTags;
 	UINT                finishedTags;
-	int                 tagPercent;    // percentage finishedTags of totalTags
+	int                 tagPercent;    // finishedTags of totalTags
 	PauseOptions *  pauseOptions; // 0x1C4
 	PausePlayer  players[32];  // 0x1C8
 	int                 playerCount;  // 0x448
-	MapObject *  mapObjects;   // 0x44C, copy of the map objects of CMissionOverlay
+	MapObject *  mapObjects;   // 0x44C, a copy of CMissionOverlay's
 	int                 mapObjectCnt; // 0x450
-	int                 mode;         // 0x454, constructor argument 4
+	int                 mode;         // 0x454
 	int                 page;         // 0x458, ePAUSEPAGE
 
 	CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, int mode, DWORD missionId);
@@ -131,7 +131,6 @@ struct CPauseScreen : CDrawBase {
 	virtual void Exec0Default();
 	virtual void Exec0CoveredPause();
 	virtual void DrawListCoveredPause(unsigned);
-	// Nothing is done or drawn in the UncoveredPause state
 
 	void FillMainItems();
 	void FillStageItems();

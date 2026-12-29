@@ -11,18 +11,18 @@ description.
 struct CTutorialPage : CActBase {
 	DWORD            unused_0x44;
 	int              selected;      // the item under the cursor
-	int              previous;      // same, the one that is shown
-	CModel * pageTitle;       // 0x50, FileGet(eFILETYPE_MAP, 0, 1, 0x13) or (eFILETYPE_GARAGE, 0, 2, 0x4F)
-	CModel * sprites[2];      // 0x54, the two pictures a tutorial entry can show
+	int              previous;      // the one that is shown
+	CModel * pageTitle;       // 0x50
+	CModel * sprites[2];      // 0x54, an entry shows one of the two
 	BYTE             pad_0x5C[0x80 - 0x5C];
 	D3DVECTOR        position;      // 0x80
 	CModel * background;      // 0x8C
-	Motion * anim;          // 0x90, animation of the background
+	Motion * anim;          // 0x90, of the background
 	float            animFrame;     // 0x94
 	CModel * overlay;         // 0x98
 	float            amount;        // 0x9C, how far the picture is lit
-	float            step;          // 0xA0, 1.0
-	float            flash;         // 0xA4, 0.5
+	float            step;          // 0xA0
+	float            flash;         // 0xA4
 	UINT             state;         // 0xA8
 	DWORD            unused_0xAC;
 
@@ -32,7 +32,6 @@ struct CTutorialPage : CActBase {
 	virtual void DrawListDefault(unsigned);
 	void DrawSpriteHighlight(int index, float amount);
 
-	// Not overridden: execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void DrawListCoveredPause(unsigned phase) { DrawListDefault(phase); }
 };

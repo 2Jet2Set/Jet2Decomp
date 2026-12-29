@@ -115,7 +115,7 @@ struct CFallingStageObjects : CActBase {
 
 #include "../../MUSASHI/CurveBase.hpp"
 
-// Tables of points that CPlayer::CreateCurves hands to MakeCubicCurve
+// For CPlayer::CreateCurves
 extern float g_jumpCurvePoints[13][4];
 extern float g_unusedBlendCurvePoints[11][4];
 extern float g_blendCurvePoints[][4];

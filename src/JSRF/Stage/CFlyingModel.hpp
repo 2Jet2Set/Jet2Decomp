@@ -46,32 +46,32 @@ struct CFlyingModel : CActBase {
 	UINT             counter;       // 0x4C
 	UINT             flags;         // 0x50, 0x80000000 once the model is placed
 	int              inView;        // 0x54, set when drawn in view, cleared by Exec1; type 1 ends without it
-	CModel *       model;           // 0x58, FileGet(eFILETYPE_MISC, 0, 1, n)
-	Motion *   animation;      // the motion of the model
-	float            animFrame;      // and its frame
+	CModel *       model;           // 0x58
+	Motion *   animation;      // of the model
+	float            animFrame;      // of animation
 	CModel *       model2;          // 0x64, kind 4 only
 	DWORD            unused_0x68;
 	DWORD            unused_0x6C;
 	D3DVECTOR        offset;        // 0x70, type 0: (-32, 24, 0)
-	int              angle;         // 0x7C, turned by speed per frame
+	int              angle;         // 0x7C, turns by speed
 	float            throwAngle;    // 0x80, of the throw, in degrees
-	int              speed;         // 0x84, 0x1555
+	int              speed;         // 0x84, a frame
 	ICurve *  curve;         // 0x88, of type 0, through points
 	CurvePoint *   points;        // 0x8C, of type 0, four
-	float            t;             // 0x90, parameter on the curve
+	float            t;             // 0x90, along the curve
 	D3DVECTOR        position;      // 0x94, type 1: starts at the player's attach point 3
 	int              rotation[3];   // 0xA0
 	float            scale[3];      // 0xAC
-	D3DVECTOR        lastPosition;            // type 1: copy of position
+	D3DVECTOR        lastPosition;            // of type 1, as position was
 	D3DVECTOR        launchPosition;
 	D3DVECTOR        velocity;      // 0xD0, type 1
 	float            matrix[16];    // 0xDC
 	float            radius;        // 0x11C, of the model's bounding sphere
 	float            alpha;         // 0x120
 	int              unused_0x124;
-	float            depth;         // 0x128, GetModelVisibility: becomes m_fZ
+	float            depth;         // 0x128, from GetModelVisibility, becomes m_fZ
 	int              unused_0x12C;
-	int              player;        // 0x130, CMissionWindow::GetViewportIndex of the owner
+	int              player;        // 0x130, the owner's viewport
 	eACTID           ownerId;       // 0x134
 	BYTE             pad_0x138[0x18C - 0x138];
 	void *           buffer;        // 0x18C, freed by the destructor
@@ -83,7 +83,7 @@ struct CFlyingModel : CActBase {
 	virtual void Exec1Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// what the two tables of states hold where there is nothing to do
+	// for the states with nothing to do
 
 	void Nop0Arg() {}
 	void AllocCurvePoints();

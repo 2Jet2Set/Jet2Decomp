@@ -162,7 +162,7 @@ struct ObjectCollisionTriangle {
 struct SegmentStageHit {
 	D3DVECTOR vertices[3];
 	UINT      flags;          // 0x24, eSURFACE
-	UINT      attribute;      // 0x28, surface kind
+	UINT      attribute;      // 0x28, of the surface
 	D3DVECTOR point;          // 0x2C
 	float     distance;       // 0x38, from the start of the segment; of a sphere how deep it is in
 	D3DVECTOR offset;         // 0x3C, how far to move the end out of the surface
@@ -242,7 +242,7 @@ enum eCOLLIDERTYPE {
 struct ColliderSpherePart {
 	D3DVECTOR4 sphere;
 	D3DVECTOR  velocity; // 0x10, the movement since the previous frame
-	UINT       type;    // 0x1C, an eCOLLIDERTYPE
+	UINT       type;    // 0x1C, eCOLLIDERTYPE
 	UINT       subtype; // 0x20, a ColliderResult shows its bytes
 };
 struct ColliderSphere {
@@ -385,7 +385,7 @@ struct ObjectCollisionModel {
 	AABB                 bounds;       // 0x00
 	int                  frame;        // 0x18
 	D3DVECTOR *          source;       // 0x1C, the untransformed vertices
-	D3DVECTOR *          vertices[2];  // 0x20, indexed by frame and frame - 1
+	D3DVECTOR *          vertices[2];  // 0x20, as they are now and as they were
 	UINT                 vertexCnt;    // 0x28
 	ObjectModelTriangle * triangles;   // 0x2C
 	UINT                 triangleCnt;  // 0x30

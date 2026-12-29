@@ -13,22 +13,21 @@ What GraffitiMenuPictures.cpp needs: the quads and the sizes of the pictures by 
 #include "../../MUSASHI/MMatrix.hpp"
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
-// The vertex buffers of the quads (Graffiti.hpp)
 extern CQuadBatch * g_previewQuads[5];
 extern CQuadBatch * g_unusedQuad;
 extern CQuadBatch * g_tagQuad;
-extern DWORD * g_savedPixels;   // a copy of the pixels of canvasSurface, 0x100000 bytes
+extern DWORD * g_savedPixels;   // 0x100000 bytes, a copy of the pixels of canvasSurface
 extern WORD * g_savedThumbnail;  // 0x2000 bytes
 extern WORD * g_savedPicture;    // 0x80000 bytes
-extern UINT g_picturePixelCounts[];    // the pixels (dwords) of the picture by tag size
+extern UINT g_picturePixelCounts[];    // by tag size
 
 struct GraffitiSize { int w; int h; };
 struct GraffitiPlace { float x; float y; float scale; };
 struct GraffitiPixels { UINT pitch; UINT cols; UINT rows; UINT step; };
-extern GraffitiVertex g_previewVertices[8]; // the quad of the preview, drawn through g_previewQuads
-extern GraffitiVertex g_tagQuadVertices[4];    // the quad of the tag, drawn through g_tagQuad
-extern GraffitiSize  g_tagPictureSizes[];     // by tag size: size of the picture
-extern GraffitiPos   g_picturePositions[];     // position
+extern GraffitiVertex g_previewVertices[8]; // drawn through g_previewQuads
+extern GraffitiVertex g_tagQuadVertices[4];    // drawn through g_tagQuad
+extern GraffitiSize  g_tagPictureSizes[];     // by tag size
+extern GraffitiPos   g_picturePositions[];     // by tag size
 extern GraffitiPlace g_previewPlaces[];
 extern float g_tagQuadWidths[];
 extern float g_tagQuadHeights[];
@@ -40,15 +39,13 @@ extern GraffitiSize  g_filePictureSizes[];
 
 #include "CGraffitiMenu.hpp"
 
-// The page that picks the graffiti to use (vtable 0x001DA2C0, GraffitiTagEdit.hpp), the object eACTID 0x1DE3
 #include "CGraffitiPicker.hpp"
 
 void SetFadeEndColour(DWORD packed, float fSpeed);
 int  IsFadeOver();
 void drawTextNow(float x, float y, float z, D3DCOLOR colour, float scaleX, float scaleY, char * str);
-// Per language: two strings of the small action CGraffitiTagBoard
+// By language
 extern char ** g_tagBoardHints[];
-// Per language: the strings of the tag board
 extern char ** g_backHintTexts[];
 
 #include "CGraffitiTagBoard.hpp"

@@ -25,7 +25,7 @@ struct CGraffitiTagBoard : CActBase {
 		STATE_NOT_READ
 	};
 
-	UINT             state;    // 0x44, 0 to 12 (Exec0Default)
+	UINT             state;    // 0x44, STATE_*
 	DWORD            unused_0x48;
 	GraffitiTags tags[4];  // 0x4C, the menu's: the constructor keeps the selected ones, the destructor puts them back
 

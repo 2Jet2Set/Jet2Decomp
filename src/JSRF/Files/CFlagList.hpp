@@ -42,8 +42,8 @@ struct CFlagList : CActBase {
 	UINT            count;      // 0x48
 	DWORD           unused_0x4C;   // not set by the constructor
 	Flag *          flags;      // 0x50
-	CModel * model;       // 0x54, FileGet(eFILETYPE_MISC, 0, 1, 0x10)
-	void *          modelMotion; // 0x58, FileGet(eFILETYPE_MISC, 0, 4, 7)
+	CModel * model;       // 0x54
+	void *          modelMotion; // 0x58
 
 	CFlagList(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, MissionBinFlagList * lpBinFlagList);
 	virtual ~CFlagList();

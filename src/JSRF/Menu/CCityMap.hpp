@@ -7,16 +7,15 @@ CCityMap, the panel of the pause screen (CPauseScreen) with the map of the city.
 #include "../Event/Action.hpp"
 
 
-// Panel of the pause screen: the pieces and the names of the open stages (vtable 0x1D2AE8, 0x210 bytes). Its Exec0Default
-// has the body of CPauseMap's (0x113CD0, the linker kept that copy).
+// vtable 0x001D2AE8
 struct CCityMap : CDrawBase {
-    CModel * stagePieces[23];   // 0x98, SPRNORM 0xA7-0xBD, for the ones the owner flags
-    CModel * stageNames[23];   // 0xF4, SPRNORM 0xBE-0xD4
+    CModel * stagePieces[23];   // 0x98, of the stages that are open
+    CModel * stageNames[23];   // 0xF4, of the stages that are open
     float progress;                 // 0x150
-    float speed;                    // 0x154, 1 or -1: the fade goes 0 to 1.5 and back
+    float speed;                    // 0x154, 1 or -1: progress goes from 0 to 1.5 and back
     BYTE pad_0x158[0x1D8 - 0x158];
     D3DVECTOR eye;                  // 0x1D8, from g_cityMapEye
-    int angles[3];                  // 0x1E4, from g_cityMapAngles in 16-bit angles
+    int angles[3];                  // 0x1E4, from g_cityMapAngles
     D3DVECTOR target;               // 0x1F0, from g_cityMapTarget
     D3DVECTOR offset;               // 0x1FC, (-32, 24, 42)
     int unused_0x208;

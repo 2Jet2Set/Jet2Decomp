@@ -1,5 +1,5 @@
 /* JSRF Decompilation: JSRF/Graffiti/GraffitiMenu.hpp
-What GraffitiMenu.cpp and the pages need; the classes are in their own headers.
+What GraffitiMenu.cpp and the pages of the graffiti menu need.
 */
 
 #ifndef GRAFFITIMENU_HPP
@@ -17,10 +17,10 @@ What GraffitiMenu.cpp and the pages need; the classes are in their own headers.
 #include "Graffiti.hpp"   // the surfaces, quads and tags of the graffiti code
 
 
-// Names of the pages by language
+// The texts of the menu by language
 extern char ** graffitiMenuStrings[6];
 
-// The other pages of the menu, made by Exec0Default (constructors only)
+// The other pages of the menu
 #include "CGraffitiTagBoard.hpp"
 #include "CGraffitiCreator.hpp"
 #include "CGraffitiCamera.hpp"

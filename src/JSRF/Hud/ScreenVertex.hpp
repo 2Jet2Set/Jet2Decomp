@@ -11,7 +11,7 @@ struct ScreenVertex {
 	float    x;
 	float    y;
 	D3DCOLOR colour;     // 0x08
-	float    specular;      // 0
+	float    specular;
 	float    u;          // 0x10
 	float    v;          // 0x14
 };

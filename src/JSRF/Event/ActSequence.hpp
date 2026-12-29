@@ -8,7 +8,7 @@ CActSequence, the course of the game from the logos over the title and the missi
 #include "Action.hpp"
 #include <xtl.h>
 
-// Numeric IDs for methods in CActSequence::fSequenceMethods
+// The steps of CActSequence, the index in fSequenceMethods
 enum eSEQUENCE {
 	eSEQUENCE_Init,
 	eSEQUENCE_LoadSprNorm,
@@ -34,7 +34,7 @@ enum eSEQUENCE {
 	eSEQUENCE_StartFullRoboyMenu,
 	eSEQUENCE_WaitEndFullRoboyMenu,
 	eSEQUENCE_ReturnFromFullRoboyMenu,
-	eSEQUENCE_nop0x18, // Guess these were dummied out
+	eSEQUENCE_nop0x18, // 0x18 to 0x1B do nothing
 	eSEQUENCE_nop0x19,
 	eSEQUENCE_nop0x1a,
 	eSEQUENCE_nop0x1b,
@@ -77,8 +77,8 @@ enum eSEQUENCE {
 };
 
 struct CActSequence : CActBase {
-	DWORD m_dwChapterBackup; // Holds chapter to return to
-	eSEQUENCE m_NextMethod;  // Next method to call in state machine
+	DWORD m_dwChapterBackup; // the chapter to return to
+	eSEQUENCE m_NextMethod;  // the step of the next frame
 
 	CActSequence(CActBase *lpParent, eACTID ActID, eACTFLAG Flags);
 	virtual ~CActSequence();
@@ -91,7 +91,7 @@ struct CActSequence : CActBase {
 
 	void nop();
 
-	// Methods forming state machine
+	// The steps
 	void Init();
 	void LoadSprNorm();
 	void WaitSaveLoadErr();
@@ -153,11 +153,10 @@ struct CActSequence : CActBase {
 	void ReturnFromStinger();
 };
 
-// Signature of methods in fSequenceMethods array, minus namespace
 typedef void ActSequenceMethod();
 
 
-// Numeric IDs for possible selections in the title menu
+// What the title menu leads to
 enum eTITLEMENUSELECTION {
 	eTITLEMENUSELECTION_NEWGAME,
 	eTITLEMENUSELECTION_LOADGAME,

@@ -12,9 +12,9 @@ cells of the character table, and the previous, the current and the next charact
 #include "../Hud/CTextBox.hpp"   // drawText, TextStringWidth
 #include "../../MUSASHI/MMatrix.hpp"
 
-// One of the 24 cells (0x20 bytes), copied from g_charSelectCells
+// One of the 24 cells
 struct CharSelectCell {
-	int   id;           // 0x00, the portrait: index into g_portraitCharIds and the sprites
+	int   id;           // 0x00, the portrait, index in g_portraitCharIds and in portraits
 	DWORD unused_0x04;
 	BOOL  unlocked;     // 0x08
 	DWORD unused_0x0C;
@@ -37,13 +37,13 @@ struct CCharacterSelectOverlay : CActBase {
 
 	UINT                  state;          // 0x44
 	DWORD                 unused_0x48;
-	D3DVECTOR             position;       // 0x4C, g_spriteOrigins[1][0]
+	D3DVECTOR             position;       // 0x4C
 	int                   portrait;       // 0x58, of the character of player 1
 	int                   cursor;         // 0x5C, the cell that is picked
-	CModel * portraits[24];   // 0x60, FileGet(eFILETYPE_SPRNORM, 0, 1, 0xD6 + i)
-	CModel * stats[7];        // 0xC0, FileGet(eFILETYPE_MAP, 0, 1, 0x18 + i)
-	CModel * frame;           // 0xDC, FileGet(eFILETYPE_MAP, 0, 1, 0x17)
-	float *               values;         // 0xE0, FileGet(eFILETYPE_MAP, 0, 3, 0): seven per cell
+	CModel * portraits[24];   // 0x60
+	CModel * stats[7];        // 0xC0
+	CModel * frame;           // 0xDC
+	float *               values;         // 0xE0, seven per cell
 	CharSelectCell    cells[24];      // 0xE4
 	RepeatTimer       repeat[10];     // by eREPEAT
 
@@ -52,7 +52,6 @@ struct CCharacterSelectOverlay : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned);
 
-	// Execute and draw as in the Default state
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0UncoveredPause() { Exec0Default(); }
 	void DrawListCoveredPause  (unsigned phase) { DrawListDefault(phase); }

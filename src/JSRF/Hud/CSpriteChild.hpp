@@ -17,7 +17,7 @@ struct CSpriteChild : CActBase {
 
 	int              flags;
 	DWORD            unused_0x48;
-	D3DVECTOR        position;     // g_spriteOrigins[1][0]
+	D3DVECTOR        position;
 	DWORD            pad_0x58[2];
 	D3DVECTOR        offset;
 	int              rotation[3];
@@ -29,9 +29,9 @@ struct CSpriteChild : CActBase {
 	DWORD            animIndex;
 	CModel * sprite;
 	Motion * animation;
-	float            frame;     // animation frame
+	float            frame;     // of the animation
 	DWORD            unused_0xA4;
-	DWORD            state;     // 0: start, 1: playing
+	DWORD            state;     // 0 new, 1 plays
 	DWORD            unused_0xAC;
 	SpriteTexMatrix textureTransform;
 	BOOL             hasTextureTransform;
@@ -43,7 +43,6 @@ struct CSpriteChild : CActBase {
 	virtual void Exec0Default();
 	virtual void DrawListDefault(unsigned phase);
 
-	// Execute as in the Default state
 	void Exec0Event()          { Exec0Default(); }
 	void Exec0CoveredPause()   { Exec0Default(); }
 	void Exec0FreezeCam()      { Exec0Default(); }
@@ -56,10 +55,9 @@ struct CSpriteChild : CActBase {
 
 // Makes the bars of the screen (CScreenBars) if there are none and opens them
 void __cdecl OpenBars(float frames);
-// Plays a sound of the sound manager 8
+// eSYSSOUND
 void __cdecl PlaySystemSound(UINT soundId);
-// The number of a stage from its id (the file in the high word, the stage in
-// the low one)
+// The number of a stage from its id, the file in the high word and the stage in the low one
 DWORD __cdecl StageIndex(DWORD dwStageId);
 
 #endif
