@@ -472,17 +472,15 @@ UINT getTalkEventMappingIndex(UINT id) {
 
 // Address: 0x00038890
 // Status: matching
-// Quality: stand-in (a head pointer local that only renumbers temporaries)
 // Reads the text of a talk event (D:\Media\Event\TalkEvent\<file>), then the
 // camera animations (TalkCam.bin). States 5 to 8 do nothing.
 BOOL FileManager::readTalkEvent() {
 	char path[260];
-	// The head pointer local only renumbers VC7's temporaries: without it the animation
-	// read of state 4 takes the base/index order [edi+eax] instead of [eax+edi].
-	TalkEventNode ** head = &this->talkEvents;
-	TalkEventNode ** link = head;
-	for (TalkEventNode * event = *link; event != NULL && event->id != this->talkEventId; event = *link) {
+	TalkEventNode * event = this->talkEvents;
+	TalkEventNode ** link = &this->talkEvents;
+	while (event != NULL && event->id != this->talkEventId) {
 		link = &event->next;
+		event = *link;
 	}
 	switch (this->talkEventState) {
 	case 0: {

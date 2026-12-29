@@ -164,7 +164,9 @@ Padding a unit with unused declarations after its includes moves no function.
 - An `inline` member held late is an ordinary member defined ahead of something it calls (0x86FA0). A function the
   object both expands and keeps out of line is an `inline` defined behind its callers, which wait for it (CPlayer
   0x7E830, 0x827B0's arctangents). Its header can declare it `inline` as well: an object that sees no body calls the one
-  copy (TextLength, 0xFE690). A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives
+  copy (TextLength, 0xFE690). It can also stand where a plain function would, ahead of its callers: FindTalkCharacter
+  (0x6C610) lies among CTalkRegistry's functions, and TalkCharLive's behind it expand it, which makes the two classes one
+  object. A forced-inline copy wrapped by the real function hides the reference. `/Ob2` gives
   the same shape. An empty destructor that `??_G` expands survives under `/Ob2` (0xC2470), and not as `inline` under
   `/Ob1`.
 - Under `/Ob2` (MUSASHI's sound and input library) a plain destructor is expanded in `??_G`, and the link throws its

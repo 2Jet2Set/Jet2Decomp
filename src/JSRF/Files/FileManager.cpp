@@ -35,7 +35,6 @@ the copy loop of ReadCustomTagFile keeps it in a register only then.
 #include "Language.hpp"
 
 extern char * g_peopleFileNames[2]; // the People file names, indexed by id
-extern DWORD playerTagIDsPerChapter[11][4][5];
 // Address: 0x00230D98
 // Layout: stand-in (four bytes of the original's .bss that no code reads, between CEventPlayer's word and this
 // object's first; whose they are is not known)
@@ -48,16 +47,235 @@ static DWORD * g_combinedImage = 0;
 static DWORD * g_customTagPixels = 0;
 // Address: 0x00230DC4
 void * g_customTagFileBuf = 0;
-extern char * g_combinedImageFileNames[4];
-extern char * g_chapterPressFileNames[11];
-extern char * g_chapterPressXlFileNames[11];
-extern UINT g_defaultTagIds[4][5];
-extern char * g_MarkPressTextFilenames[150];
-extern char * g_tagTextureFileNames[4];
-extern char * g_tagSaveFileName;
-extern UINT g_tagFileLayouts[5][4];
-extern UINT g_tagDwordCounts[5];
-extern UINT g_tagRects[5][4];
+
+// Address: 0x001EDE50
+DWORD playerTagIDsPerChapter[11][4][5] = { { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x13, 0x2f, 0x4a, 0x59, 0x77 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } } };
+
+// Address: 0x001EE1C0
+char * g_chapterPressFileNames[11] = {
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_0.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_1.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_2.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_3.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_4.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_5.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_6.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_7.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_8.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_9.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_M.JTX"
+};
+
+// Address: 0x001EE1EC
+char * g_chapterPressXlFileNames[11] = {
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx0.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx1.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx2.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx3.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx4.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx5.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx6.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx7.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx8.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx9.JTX",
+	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSxM.JTX"
+};
+
+// Address: 0x001EE218
+char * g_MarkPressTextFilenames[150] = {
+	"A:\\Media\\Mark\\TEX\\grf_0_01.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_02.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_03.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_04.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_05.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_06.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_07.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_08.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_09.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_10.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_11.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_12.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_13.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_14.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_15.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_16.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_17.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_18.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_19.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_20.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_21.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_22.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_23.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_24.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_25.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_26.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_27.prs",
+	"A:\\Media\\Mark\\TEX\\grf_0_28.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_01.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_02.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_03.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_04.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_05.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_06.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_07.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_08.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_09.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_10.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_11.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_12.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_13.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_14.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_15.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_16.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_17.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_18.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_19.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_20.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_21.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_22.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_23.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_24.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_25.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_26.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_27.prs",
+	"A:\\Media\\Mark\\TEX\\grf_1_28.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_01.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_02.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_03.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_04.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_05.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_06.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_07.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_08.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_09.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_10.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_11.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_12.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_13.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_14.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_15.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_16.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_17.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_18.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_19.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_20.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_21.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_22.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_23.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_24.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_25.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_26.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_27.prs",
+	"A:\\Media\\Mark\\TEX\\grf_2_28.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_01.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_02.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_03.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_04.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_05.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_06.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_07.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_08.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_09.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_10.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_11.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_12.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_13.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_14.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_15.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_16.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_17.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_18.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_19.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_20.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_21.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_22.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_23.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_24.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_25.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_26.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_27.prs",
+	"A:\\Media\\Mark\\TEX\\grf_3_28.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_01.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_02.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_03.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_04.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_05.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_06.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_07.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_08.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_09.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_10.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_11.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_12.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_13.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_14.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_15.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_16.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_17.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_18.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_19.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_20.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_21.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_22.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_23.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_24.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_25.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_26.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_27.prs",
+	"A:\\Media\\Mark\\TEX\\grf_4_28.prs",
+	"A:\\Media\\Mark\\TEX\\rpolice_00_31.prs",
+	"A:\\Media\\Mark\\TEX\\rpolice_01_31.prs",
+	"A:\\Media\\Mark\\TEX\\rpolice_02_31.prs",
+	"A:\\Media\\Mark\\TEX\\rpolice_03_31.prs",
+	"A:\\Media\\Mark\\TEX\\rpolice_04_31.prs",
+	"A:\\Media\\Mark\\TEX\\sai_00_00.prs",
+	"A:\\Media\\Mark\\TEX\\sai_01_00.prs",
+	"A:\\Media\\Mark\\TEX\\sai_02_00.prs",
+	"A:\\Media\\Mark\\TEX\\sai_03_00.prs",
+	"A:\\Media\\Mark\\TEX\\sai_04_00.prs"
+};
+
+// Address: 0x001EE470
+UINT g_defaultTagIds[4][5] = { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } };
+
+// The width and height of each tag size, then a position (x, y) for each; no code reads it
+struct TagLayout {
+	UINT  sizes[5][2];
+	float positions[5][2];
+};
+// Address: 0x001EE4C0
+TagLayout g_tagLayout = {
+	{ { 0x80, 0x80 }, { 0x80, 0x80 }, { 0x180, 0x100 }, { 0x200, 0x100 }, { 0x400, 0x100 } },
+	{ { 896.0f, 0.0f }, { 896.0f, 128.0f }, { 512.0f, 0.0f } }
+};
+
+// Address: 0x001EE510
+char * g_combinedImageFileNames[4] = {
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS0.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM0.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS1.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM1.JTX"
+};
+
+// Address: 0x001EE520
+char * g_tagTextureFileNames[4] = {
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS0.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS1.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM0.JTX",
+	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM1.JTX"
+};
+
+// Address: 0x001EE530
+static char * g_tagSaveFileNames[1] = { "\\save.dat" };
+
+// Address: 0x001EE538
+UINT g_tagFileLayouts[5][4] = { { 0x800, 0x10000, 0x8000, 0x4000 }, { 0x800, 0x10000, 0x8000, 0x4000 }, { 0xc00, 0x80000, 0x40000, 0x20000 }, { 0x1000, 0x80000, 0x40000, 0x20000 }, { 0x2000, 0x100000, 0x80000, 0x40000 } };
+
+// Address: 0x001EE588
+UINT g_tagDwordCounts[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
+
+// Address: 0x001EE5A0
+UINT g_tagRects[5][4] = { { 7, 0, 1, 1 }, { 7, 1, 1, 1 }, { 4, 0, 3, 2 }, { 0, 0, 4, 2 }, { 0, 0, 8, 2 } };
 void FormatGraffitiName(int index);
 
 // Address: 0x0002D240
@@ -174,12 +392,9 @@ void FormatGraffitiName(int index) {
 
 // Address: 0x0002D570
 // Status: matching
-// Quality: stand-in (a loop of one pass around the strcpy, for the form of its destination)
 // The header is memset to spaces (the dword stores interleave with the pushes of
-// ReadFile only that way). The file name is appended in a one-iteration loop: VC7
-// removes the loop but forms the strcpy destination as (length - src) + path only
-// in a loop body (docs/compiler.md); without the loop it is lea then sub.
-// The source is read in the call: a `name` local is loaded before the loop.
+// ReadFile only that way). The files of the save come from a table of one, like the
+// one of the tag menu's readers (GraffitiTagSave.cpp).
 // Every failure is an early return, and the two size tests and the kind test are
 // separate ifs, each with its own `CloseHandle(hFile); return FALSE;`. VC7 merges
 // those copies late, so the plain `return FALSE` exits share the epilogue of the
@@ -203,7 +418,7 @@ BOOL FileManager::ReadCustomTagFile(UINT id) {
 		return FALSE;
 	}
 	for (int i = 0; i < 1; i++) {
-		strcpy(path + strlen(path), g_tagSaveFileName);
+		strcpy(path + strlen(path), g_tagSaveFileNames[i]);
 	}
 	HANDLE hFile = CreateFile(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
 	if (hFile == INVALID_HANDLE_VALUE) {
@@ -2028,232 +2243,3 @@ void FileManager::freeMissionDat(UINT id) {
 		operator delete(dat);
 	}
 }
-
-// Address: 0x001EDE50
-DWORD playerTagIDsPerChapter[11][4][5] = { { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x8c, 0x8d, 0x8e, 0x8f, 0x90 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x13, 0x2f, 0x4a, 0x59, 0x77 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 0x91, 0x92, 0x93, 0x94, 0x95 }, { 0x18, 0x34, 0x4d, 0x5a, 0x7c }, { 0xd, 0x20, 0x41, 0x58, 0x75 } }, { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } } };
-
-// Address: 0x001EE1C0
-char * g_chapterPressFileNames[11] = {
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_0.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_1.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_2.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_3.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_4.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_5.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_6.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_7.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_8.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_9.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXS_M.JTX"
-};
-
-// Address: 0x001EE1EC
-char * g_chapterPressXlFileNames[11] = {
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx0.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx1.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx2.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx3.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx4.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx5.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx6.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx7.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx8.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSx9.JTX",
-	"D:\\Media\\Mark\\PRESS\\JSRF_TEXSxM.JTX"
-};
-
-// Address: 0x001EE218
-char * g_MarkPressTextFilenames[150] = {
-	"A:\\Media\\Mark\\TEX\\grf_0_01.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_02.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_03.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_04.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_05.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_06.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_07.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_08.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_09.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_10.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_11.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_12.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_13.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_14.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_15.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_16.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_17.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_18.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_19.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_20.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_21.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_22.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_23.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_24.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_25.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_26.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_27.prs",
-	"A:\\Media\\Mark\\TEX\\grf_0_28.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_01.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_02.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_03.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_04.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_05.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_06.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_07.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_08.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_09.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_10.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_11.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_12.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_13.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_14.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_15.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_16.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_17.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_18.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_19.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_20.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_21.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_22.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_23.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_24.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_25.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_26.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_27.prs",
-	"A:\\Media\\Mark\\TEX\\grf_1_28.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_01.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_02.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_03.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_04.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_05.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_06.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_07.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_08.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_09.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_10.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_11.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_12.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_13.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_14.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_15.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_16.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_17.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_18.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_19.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_20.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_21.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_22.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_23.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_24.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_25.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_26.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_27.prs",
-	"A:\\Media\\Mark\\TEX\\grf_2_28.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_01.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_02.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_03.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_04.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_05.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_06.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_07.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_08.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_09.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_10.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_11.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_12.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_13.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_14.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_15.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_16.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_17.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_18.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_19.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_20.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_21.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_22.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_23.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_24.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_25.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_26.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_27.prs",
-	"A:\\Media\\Mark\\TEX\\grf_3_28.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_01.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_02.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_03.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_04.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_05.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_06.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_07.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_08.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_09.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_10.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_11.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_12.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_13.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_14.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_15.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_16.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_17.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_18.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_19.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_20.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_21.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_22.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_23.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_24.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_25.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_26.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_27.prs",
-	"A:\\Media\\Mark\\TEX\\grf_4_28.prs",
-	"A:\\Media\\Mark\\TEX\\rpolice_00_31.prs",
-	"A:\\Media\\Mark\\TEX\\rpolice_01_31.prs",
-	"A:\\Media\\Mark\\TEX\\rpolice_02_31.prs",
-	"A:\\Media\\Mark\\TEX\\rpolice_03_31.prs",
-	"A:\\Media\\Mark\\TEX\\rpolice_04_31.prs",
-	"A:\\Media\\Mark\\TEX\\sai_00_00.prs",
-	"A:\\Media\\Mark\\TEX\\sai_01_00.prs",
-	"A:\\Media\\Mark\\TEX\\sai_02_00.prs",
-	"A:\\Media\\Mark\\TEX\\sai_03_00.prs",
-	"A:\\Media\\Mark\\TEX\\sai_04_00.prs"
-};
-
-// Address: 0x001EE470
-UINT g_defaultTagIds[4][5] = { { 0, 0x1c, 0x38, 0x54, 0x70 }, { 1, 0x1d, 0x39, 0x55, 0x71 }, { 2, 0x1e, 0x3a, 0x56, 0x72 }, { 3, 0x1f, 0x3b, 0x57, 0x73 } };
-
-// The width and height of each tag size, then a position (x, y) for each; no code reads it
-struct TagLayout {
-	UINT  sizes[5][2];
-	float positions[5][2];
-};
-// Address: 0x001EE4C0
-TagLayout g_tagLayout = {
-	{ { 0x80, 0x80 }, { 0x80, 0x80 }, { 0x180, 0x100 }, { 0x200, 0x100 }, { 0x400, 0x100 } },
-	{ { 896.0f, 0.0f }, { 896.0f, 128.0f }, { 512.0f, 0.0f } }
-};
-
-// Address: 0x001EE510
-char * g_combinedImageFileNames[4] = {
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS0.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM0.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS1.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM1.JTX"
-};
-
-// Address: 0x001EE520
-char * g_tagTextureFileNames[4] = {
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS0.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXS1.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM0.JTX",
-	"Z:\\Media\\Mark\\DEFAULT\\JSRF_TEXM1.JTX"
-};
-
-// Address: 0x001EE530
-char * g_tagSaveFileName = "\\save.dat";
-
-// Address: 0x001EE538
-UINT g_tagFileLayouts[5][4] = { { 0x800, 0x10000, 0x8000, 0x4000 }, { 0x800, 0x10000, 0x8000, 0x4000 }, { 0xc00, 0x80000, 0x40000, 0x20000 }, { 0x1000, 0x80000, 0x40000, 0x20000 }, { 0x2000, 0x100000, 0x80000, 0x40000 } };
-
-// Address: 0x001EE588
-UINT g_tagDwordCounts[5] = { 0x4000, 0x4000, 0x18000, 0x20000, 0x40000 };
-
-// Address: 0x001EE5A0
-UINT g_tagRects[5][4] = { { 7, 0, 1, 1 }, { 7, 1, 1, 1 }, { 4, 0, 3, 2 }, { 0, 0, 4, 2 }, { 0, 0, 8, 2 } };

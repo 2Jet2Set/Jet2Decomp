@@ -782,7 +782,10 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
   leaves no code takes a number at its first use, an unused one takes none, and a struct local takes one per member
   read. The 32nd symbol and every later one is numbered above all globals.
 - **Code that leaves nothing.** At 0x6CB20 the `[a+b+d]` order follows the count of earlier copy assignments, and not
-  steadily: 5, 6 and 13 give the original's order, 7 to 12 don't. At 0x585E0 unused locals and declaration order do
+  steadily: 5, 6 and 13 give the original's order, 7 to 12 don't. The original's five are those of an expanded call,
+  `character = g_talkRegistry.FindTalkCharacter(this->id)`: the object, the argument, the walk and the two results. So a
+  function that needs a handful of dead copies wants an `inline` function called there, often one that stands out of
+  line right by it. At 0x585E0 unused locals and declaration order do
   nothing (up to 16 unused locals and 120 declaration orders), and only used locals count: the object lists follow how
   many `child` locals are merged across the cases.
 - **Types declared ahead count too.** 0x1192E0 reloads two spilled parameters the other way round for 16 of every 64
@@ -817,6 +820,9 @@ VC7 orders the operands of `+` and `*` itself, and the order in the source only 
 - mwRnaAdjustBuf (0x13F0D0) loads the ring length ahead of the flush position because the position is moved back
   through a helper that takes its address. With the write position one line down, written out, it keeps the offset
   order and a store the compiler can sink behind later loads.
+- A walk that keeps the link reads the first node, then takes the link: `Node * event = this->events; Node * * link =
+  &this->events; while (event != NULL && event->id != id) { link = &event->next; event = *link; }` (0x38890). With the
+  link declared first, a sum far below turns round.
 - Temporaries renumber. A pointer local at one use flips a later reload (0x169EF0), a temporary in one loop fixes a
   later loop (0x6AF00), and one `offset` local for the whole function fixes an unrolled copy (0x12C010).
 - **A pointer to a member renumbers every sum of the function**, the reads of other members included, wherever it
