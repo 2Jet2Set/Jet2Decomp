@@ -6,18 +6,16 @@ Light settings (LightSettings) and LightStack, a stack of five of them (g_lightS
 #define LIGHTSTACK_HPP
 
 #include <xtl.h>
+#include "../../MUSASHI/MMatrix.hpp"
 
 struct LightSettings {
 	BOOL      partLights;        // set by LightStack::ApplyPartLights
 	D3DCOLOR  lightColour;     // 0x04
 	D3DCOLOR  ambient;         // 0x08
 	float     lightValue;
-	D3DVECTOR lightDirection1; // 0x10
-	DWORD     unused_0x1C;
-	D3DVECTOR rotationDirection;        // direction the light rotation is built from
-	DWORD     unused_0x2C;
-	D3DVECTOR lightDirection2; // 0x30
-	DWORD     unused_0x3C;
+	D3DVECTOR4 lightDirection1;   // 0x10
+	D3DVECTOR4 rotationDirection; // direction the light rotation is built from
+	D3DVECTOR4 lightDirection2;   // 0x30
 	UINT      shadowColour1;      // 0x40
 	UINT      shadowSpecular1;
 	UINT      shadowColour2;      // 0x48

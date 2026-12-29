@@ -425,7 +425,6 @@ inline CStageRegions::~CStageRegions() {
 
 // Address: 0x0006BBA0
 // Status: matching
-// Quality: stand-in (a direction copied as a D3DVECTOR4 through casts)
 // The light settings at position: from its region, blended by the region's
 // zones, or g_defaultLightSettings outside every region.
 void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) {
@@ -540,7 +539,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			out->lightDirection1.x = (zone->direction2.x - zone->direction.x) * t + zone->direction.x;
 			out->lightDirection1.y = (zone->direction2.y - zone->direction.y) * t + zone->direction.y;
 			out->lightDirection1.z = (zone->direction2.z - zone->direction.z) * t + zone->direction.z;
-			vNormalized(&out->lightDirection1, &out->lightDirection1);
+			vNormalized((D3DVECTOR *)&out->lightDirection1, (D3DVECTOR *)&out->lightDirection1);
 			out->lightValue = (zone->value2 - zone->value) * t + zone->value;
 			light[0] = (zone->colour2[0] - zone->colour[0]) * t + zone->colour[0];
 			light[1] = (zone->colour2[1] - zone->colour[1]) * t + zone->colour[1];
@@ -551,7 +550,7 @@ void CStageRegions::GetLightSettings(D3DVECTOR * position, LightSettings * out) 
 			break;
 		}
 	}
-	*(D3DVECTOR4 *)&out->rotationDirection = *(D3DVECTOR4 *)&out->lightDirection1;
+	out->rotationDirection = out->lightDirection1;
 	TransformNormal(&out->lightDirection1.x, &out->lightDirection1.x);
 	out->lightColour = PackRgb(light);
 	out->ambient = PackRgb(ambient);
@@ -686,7 +685,7 @@ StageBin::StageBin(void * stgBinBuf) {
 float g_backdropMotionIncrements[5] = { 0.005f, 0.05f, 0.1f, 0.25f, 0.5f };
 
 // Address: 0x0020C650
-LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, { 0.0f, -1.0f, 0.0f }, 0, 0x80000000, 0, 0x80000000, 0, 0, { 0, 0, 0 }, 0.0f, 0, 0, 0 };
+LightSettings g_defaultLightSettings = { 0, 0xffffff, 0, 0, { 0.0f, -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f, 0.0f }, { 0.0f, -1.0f, 0.0f, 0.0f }, 0x80000000, 0, 0x80000000, 0, 0, { 0, 0, 0 }, 0.0f, 0, 0, 0 };
 
 // Address: 0x0006B270
 // Status: matching

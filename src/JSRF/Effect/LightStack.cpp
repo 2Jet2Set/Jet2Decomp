@@ -102,7 +102,7 @@ void LightStack::SetPart(LightSettings * settings) {
 // Builds the rotation that turns the current part's direction (0x20) onto
 // the axes, and applies it to two MUSASHI light vectors.
 void LightStack::RotateLightVectors() {
-	D3DVECTOR * v = &this->currentPart->rotationDirection;
+	D3DVECTOR4 * v = &this->currentPart->rotationDirection;
 	int angleXY;
 	int angleXZ;
 	int angleYZ;
@@ -163,11 +163,11 @@ void LightStack::CopyDefaultPart(LightSettings * out) {
 void LightStack::ApplyPartLights(BOOL secondDirection) {
 	if (secondDirection) {
 		this->currentPart->partLights = TRUE;
-		g_pMGameGLInterface->setLightDirection(&this->currentPart->lightDirection2);
+		g_pMGameGLInterface->setLightDirection((D3DVECTOR *)&this->currentPart->lightDirection2);
 		return;
 	}
 	this->currentPart->partLights = FALSE;
-	g_pMGameGLInterface->setLightDirection(&this->currentPart->lightDirection1);
+	g_pMGameGLInterface->setLightDirection((D3DVECTOR *)&this->currentPart->lightDirection1);
 	g_pMGameGLInterface->setLightColour(this->currentPart->lightColour);
 	g_pMGameGLInterface->setAmbient(this->currentPart->ambient);
 	g_textureSlots.SetKey100Index(g_lightStack.currentPart->key100Index);
@@ -234,9 +234,9 @@ D3DVECTOR g_squareCorners[4] = {
 // Address: 0x001F9358
 LightSettings g_defaultLightPart = {
 	FALSE, 0xFFFFFFFF, 0xFFFFFFFF, 0,
-	{ 0.0f, -1.0f, 0.0f }, 0,
-	{ 0.0f, -1.0f, 0.0f }, 0,
-	{ 0.0f, -1.0f, 0.0f }, 0,
+	{ 0.0f, -1.0f, 0.0f, 0.0f },
+	{ 0.0f, -1.0f, 0.0f, 0.0f },
+	{ 0.0f, -1.0f, 0.0f, 0.0f },
 	0xFFFFFFFF, 0, 0xFFFFFFFF, 0,
 	FALSE, { 0x00FFFFFF, 0, 0 }, 0.0f, 0, 0, 0
 };
