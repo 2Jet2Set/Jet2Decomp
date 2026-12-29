@@ -95,6 +95,18 @@ yet found ([Macros and inline helpers](smilebit.md#macros-and-inline-helpers)). 
 __forceinline` helpers. MUSASHI's wrappers of the 3D sound calls are forced where the SDK's `dsound.h` has `__inline`.
 `__declspec(noinline)` keeps one call each in cri_cvfs.c (`toUpperStr`) and in D3D's mphal.cpp.
 
+The game's helpers are longer than a plain `inline` may be ([Inline expansion](compiler.md#inline-expansion)). These
+have a plain form that matches but takes the helper's copy out of the object, so they wait for the fold:
+
+- a macro: `SetDeletePart` and `DeletePart` (CMissionWindow, MissionWindowParts), `ResolveCmdArgs`, `ResolveCmdList`,
+  `ResolvePathSegment` and the two `EditKeyNumber` (CMission);
+- a `while (TRUE)` whose last arm is the body: `blendPoses` (KeyframeAnimation);
+- the body written out: `copyTagStepSize` and `copyTagStepGang` (FileManager), `stepEnd7F` (CEventPlayer),
+  `stagePieceHit` and `objectPieceHit` (CSysColiManager).
+
+PosePreviewCamera (0x504E0) has none: its stores are scheduled past the loads from the player, which only an inline's
+parameter allows. With the body in the caller, 950 ways to write the copies leave three stores too early.
+
 ### Flags of one unit
 
 A game project is built with one set of flags, so each JSRF unit built with `/Ob2` is marked, and so is MUSASHI's
@@ -148,6 +160,14 @@ g_boostBlendVertices or g_fadeOverlayVertices can carry it.
 ### Single cases
 
 - StartJingle (0x117060): a back edge optimized away leaves an aligned label, so something made it the head of a loop.
+- CGraffitiMenu::WatchControllers (0x1274D0): two plain stores of 0 and 1 become a `setne`. Behind a second test
+  (`else if (missing > 0)`) they stay apart, but the test stays too.
+- CStaminaGauge::Exec0Default (0x105A60): the fill's last corner is stored behind the `fstp` of its x. Pointers or
+  references to the corners, used alike for x and y, leave one store too early in every combination.
+- PoseFromCursor (0x5DAB0): the two frames in an array decide a stack slot; about 2,000 forms without it leave a
+  branch turned round at best.
+- AddHighScore (0x3B7E0) needs a value of two elements ahead of its switch, and FillStageItems (0x756E0) turns round the
+  last loop's operands only.
 - CStreamSound's FinishRegion (0x170A50): a read's result is used again on the way out and folds to `S_OK`. It matches
   with `return hr == 0x8000000A ? S_OK : hr;`. A test that the compiler removes only late still counts in the
   allocator and leaves no code, whereas a test of a local under a test of the same local is removed early.
