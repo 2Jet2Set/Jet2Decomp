@@ -121,9 +121,7 @@ void  EndWindow(int kind);
 void  playVoiceLine(UINT voiceLineId);
 void  playProfKClip(UINT clipID, UINT character, UINT flagsLeft);
 extern ePLAYERCHARID charIds[32];
-// Writes the flags the command sets when its condition holds. An inline helper
-// taking Cmd * gives the same bytes as this macro; plain inline, or a helper that copies
-// the arguments into locals, moves the registers of other cases.
+// Writes the flags the command sets when its condition holds.
 #define WriteListenerFlags(cmd) g_SaveData.WriteStateFlags((DWORD *)(cmd)->header.writes.offset.p, (cmd)->header.writes.count)
 BOOL __cdecl FindUnpluggedController(UINT * out);
 BOOL FindPressedController(UINT * out);
@@ -385,12 +383,8 @@ void CMission::WaitGameOverChoice() {
 
 // Address: 0x0004AF30
 // Status: matching
-// The range test goes through a BOOL local: tested directly, the compiler sinks the load
-// of the player index (args[0]) into the branch, while the original loads it next to
-// args[1] before the test. The vector is a
-// struct copy (`*dst = ...`): that reproduces the tail's ebx/edx copy.
-// Victory dance, part 1: sends the player to the command's end position (when
-// the coordinates entry has one) and asks it for the victory animation on the way.
+// Victory dance, part 1: sends the player to the end position of the command's coordinates entry, if it has
+// one, and asks for the victory animation on the way.
 void CMission::SendToVictoryPlace() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
@@ -1116,14 +1110,9 @@ void CMission::WaitTestRunMusic() {
 
 // Address: 0x0004BF70
 // Status: matching
-// The state is stored through the block pointer (`member->state = 0xA`, after the entry
-// address): a store that may alias the bin keeps the base load next to the add,
-// which VC7 then folds (`add ebx,[ecx+0x3c]`); `victoryStarts[0].state = 0xA`
-// lets the load move above the store and stay unfolded.
-// End of a test run: copies the child 0xB block of player 0 (the one the
-// command's index belongs to) into victoryStarts, marks it as state
-// 0xA with the end position of the command's coordinates entry, publishes it
-// as global 0x6D and hands the onscreen timer to player 0's object.
+// End of a test run: puts player 0's start block, with the start of the command's coordinates entry, into
+// victoryStarts and hands it out as the player's start; gives the player the time of the onscreen timer and
+// shows the clear screen.
 void CMission::ShowTestRunClear() {
 	int coordIndex = currentBlockingCmd->args[0].i;
 	CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
@@ -1497,11 +1486,9 @@ void CMission::WaitMssnDat() {
 
 // Address: 0x000521B0
 // Status: matching
-// State 7: lists the resources of the bin, as setupFromBin does, and hands
-// the list to the resource manager.
-// The character test is an if that sets `unlocked` (TRUE by default): written
-// as one condition, the result is tested with test eax,eax instead of the
-// original's cmp eax,ebx against the zero register.
+// State 7: lists the resources of the bin whose conditions hold and hands the list to the resource manager. A
+// character whose id has the top bit set counts only when it is unlocked; the id 0xFFFFFFFF stands for the
+// characters nearby.
 void CMission::ReadResourceList() {
 	resources = (Resource *)operator new((bin->resources.count + 9) * sizeof(Resource));
 	resourceCnt = 0;
@@ -1925,11 +1912,8 @@ void CMission::ShowFlagResults() {
 
 // Address: 0x00052FC0
 // Status: matching
-// The flag write and the state change are written in both branches (VC7 merges
-// them); written once after the if/else, `mov ecx, g_SaveData` comes after both
-// argument pushes instead of between them.
-// Results, wait: when a player's overlay has been answered (a menu choice for the teams that did not win, IsWindowClearScreenGone for the others) writes the
-// command's flags and goes on to state 0x69.
+// Results, wait: when a player has answered the overlay (a menu choice, or for the winning team the clear
+// screen gone), writes the command's flags and goes on to state 0x69.
 void CMission::WaitForOverlayAnswer() {
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
@@ -3709,7 +3693,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						player->finishTime = m_dwOnscreenTimerFrames;
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
-							// the original has the same call in both arms
+							// both arms show the same screen
 							if (playerCount > 2) {
 								ShowWindowClearScreen(camera->windowID, 0xD);
 							} else {
@@ -5203,9 +5187,7 @@ void CResourceManager::FreeUnusedResources(Resource * lpResources, UINT count) {
 
 // Address: 0x0004DAA0
 // Status: matching
-// Frees every resource and empties the list. The reset is written through the
-// members (`&m_lpFront`), as in the constructor; a `head` pointer local moved the
-// first store above `pop esi`.
+// Frees every resource and empties the list.
 void CResourceManager::FreeAllResources() {
 	ResourceNode * node = m_lpFront;
 	while (node != NULL) {
@@ -5266,12 +5248,11 @@ static inline void RebaseOff(MissionBin * bin, OffPtr & field) {
 	field.p = (BYTE *)bin + field.o;
 }
 
-// Rebases a field that holds an offset when it is not zero. A macro, not a
-// function: a reference to the field makes the compiler form its address once
-// instead of using the field's displacement in each access.
+// Rebases a field that holds an offset, unless it is zero. A macro, since a function that takes the field by
+// reference gives other code.
 #define RebaseIfSet(bin, field) 	do { 		UINT off_ = *(UINT *)&(field); 		if (off_ > 0) { 			*(UINT *)&(field) = (UINT)(bin) + off_; 		} 	} while (0)
 
-// The same for a field that the original tests and adds to in memory
+// The same with the field tested and added to in place
 static inline void RebaseIfSetDirect(MissionBin * bin, void * & field) {
 	if ((UINT)field > 0) {
 		RebasePtr(bin, field);
@@ -5348,7 +5329,7 @@ struct BinPathEntry {
 	void * data;
 };
 
-// Player paths are indexed through the bin at each use, as the original reloads them
+// Entry i of the player paths and part j of it, both reached through the bin at each use
 #define PLAYER_PATH(i) (((BinPlayerPath *)bin->playerPaths.offset.p)[i])
 #define PATH_PART(i, j) (((BinPathPart *)PLAYER_PATH(i).parts.offset.p)[j])
 
@@ -5826,11 +5807,9 @@ struct MissionKeyRecorderFields {
 	float * keyDataEnd[4];
 };
 
-// The key recorder's pad handling, shared by steps 0xB and 0x11 (the compiler
-// inlined it into both): left and right on the pad (buttons 0x1000, 0x2000)
-// pick the player, and the button pair 0x4000 and 0x8000 steps that player's
-// key number down and up (0..99): once on the press, then on every frame after
-// 15 frames of holding.
+// The pad in the key recorder's menu (steps 0xB and 0x11): up and down pick the player. EditKeyNumber steps
+// that player's key number with left and right, from 0 to 99: on the press, and on every frame once held for
+// 16.
 static inline void MoveKeyHighlight(CMissionManager * mgr) {
 	if ((g_activeControllerInput.pressedButtonMask & 0x1000) != 0 && mgr->highlightedPlayer > 0) {
 		mgr->decrementHeldFrames = 0;
@@ -6151,11 +6130,9 @@ void __fastcall missionSteps::startKeyRecorder(CMissionManager * manager) {
 
 // Address: 0x0004F250
 // Status: matching
-// Step 0xB (debug key recorder, apparently unused): the pad picks one of the four
-// players and steps the number of the key file (D:\KeyNN.dat) up and down;
-// pressing the third button reads the four key files into allocations and
-// hands them to the globals, then goes on to create the mission (step 0xC). A
-// missing file frees everything again and stays in the menu.
+// Step 0xB, the menu of the debug key recorder: A reads the key files D:\KeyNN.dat of the numbers chosen for
+// the four players, hands them to the globals and goes on to make the mission (step 0xC). When a file is
+// missing, everything is freed again and the menu stays.
 void __fastcall missionSteps::runKeyRecorderMenu(CMissionManager * manager) {
 	CMissionManager * mgr = manager;
 	MoveKeyHighlight(mgr);
@@ -6315,12 +6292,10 @@ void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 
 // Address: 0x0004F670
 // Status: matching
-// Step 0x11: the same menu after the mission, for the players marked by
-// step 0x10; the third button writes each marked player's allocation (up to
-// the saved range) to D:\KeyNN.dat and ends the manager. The separate field
-// subobject view keeps the original null check before deleting the action:
-// accesses through a full manager view make VC7 remove that check.
+// Step 0x11: the same menu after the mission, for the players marked by step 0x10. A writes the record of
+// each marked player that has a number to D:\KeyNN.dat and ends the manager.
 void __fastcall missionSteps::runKeySave(CMissionManager * manager) {
+	// a view of the fields alone: through the manager itself, DeleteManager's test for NULL would go
 	MissionKeyRecorderFields * mgr = (MissionKeyRecorderFields *)((BYTE *)manager + sizeof(CActBase));
 	MoveKeyHighlight(mgr);
 	EditKeyNumber(mgr, 0, mgr->keyRecorded[0] != 0);
@@ -6552,12 +6527,8 @@ void CCharacterSelect::Exec0Default() {
 
 // Address: 0x00055820
 // Status: matching
-// Each neighbour test is written out in both branches; VC7 merges the identical
-// tails into one block through a pointer register (a single pointer chosen by
-// the branch instead hoists the array base and gives different registers).
-// Rebuilds the per-slot selection tables around one slot: gives the slot and
-// its two neighbours (wrapping) an entry in pathIndices/3, then
-// drops the entries of slots that lost their object.
+// Works out the slots around one slot anew: the slot and its two neighbours (wrapping) get a path and a
+// player slot if they have none, and the players of all other slots are deleted.
 void CCharacterSelect::RebuildSlotTables(int slot) {
 	UINT i;
 	int value;
@@ -6632,11 +6603,8 @@ void CCharacterSelect::RebuildSlotTables(int slot) {
 
 // Address: 0x00055A80
 // Status: matching
-// The draw child's constructor is inlined (/Ob1), as is FindSelectedSlot.
-// Finds the slot of the selected character, deletes the player objects of the
-// other slots, copies the selected slot's start and end positions from the
-// coordinates of the mission bin entry entry into the per-player block and
-// the globals, then creates the selection screen's draw child.
+// Puts the player of the selected character at the start of the coordinates entry (with its end, for a kind
+// that has one), plays its voice, deletes the players of the other slots and makes the camera of the choice.
 void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 	UINT i;
 	UINT selected = FindSelectedSlot();
@@ -6763,11 +6731,8 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 
 // Address: 0x0004FE50
 // Status: matching
-// TRUE when the character resources of the selection slot slot and the four
-// slots after it and the four before it (all wrapping) are loaded.
-// Written like its siblings CollectPendingChars and FreeCharsOutsideWindow (members read at
-// each use, a for loop over the list); locals for the list, the indices and
-// the count change the register choice.
+// TRUE when the characters of the slot, of the four slots after it and of the four before it (wrapping) are
+// loaded.
 BOOL CCharacterSelect::IsCharResourcesLoaded(int slot) {
 	UINT i;
 	for (i = 0; i < 5; i++) {
@@ -7315,14 +7280,9 @@ CCanThrow::~CCanThrow() {
 
 // Address: 0x00055DD0
 // Status: matching
-// The first copy of pos into the local position is a struct copy into the
-// float array (`*(D3DVECTOR *)position = *pos`: pointer in ecx, the last load
-// reusing it); member-wise stores load through eax/ecx/edx, and a D3DVECTOR
-// local moves the slot above the other two arrays. The constructor of
-// CCanThrowCamera is inlined (it is defined in the class).
-// Drives the mission child's three states: 0 starts the can and creates the
-// draw child, 1 waits for the owner and spawns CThrownCan at the
-// subject's position, 2 waits and deletes itself.
+// The throw of the can: state 0 starts the animation and makes the camera, 1 waits for its end and makes the
+// can (CThrownCan) at the player's attach point 3, 2 waits for the end of the second animation and deletes
+// itself.
 void CCanThrow::Exec0Event() {
 	switch (state) {
 	case 0:
@@ -7633,8 +7593,8 @@ CCanCatch::~CCanCatch() {
 
 // Address: 0x00056340
 // Status: matching
-// Drives the three states: 0 starts the can and creates the draw child
-// (CCanCatchCamera, whose constructor is inlined), 1 waits for the can (CFallingCan) to arrive, 2 waits for the stand-in and deletes itself.
+// The catch of the can: state 0 starts the animation and makes the camera, 1 waits until the can
+// (CFallingCan) has come down, 2 waits for the end of the second animation and deletes itself.
 void CCanCatch::Exec0Event() {
 	switch (state) {
 	case 0:
@@ -7688,11 +7648,8 @@ CFallingCan::~CFallingCan() {
 
 // Address: 0x000512F0
 // Status: matching
-// Moves the can from its start towards the goal, which is the place 0.5
-// to the side of and 17.0 above the linked object (the stored goal until the
-// object is found), reaching it after duration frames; deletes itself then.
-// The position terms are spelled t * (...) because VC7 multiplies the memory
-// operand first for (...) * inverse * t, the opposite of the original.
+// Moves the can from its start to the goal in duration frames and deletes itself then. The goal is 0.5 to the
+// side of the player and 17 above, or the stored target without a player.
 void CFallingCan::Exec0Event() {
 	CCanCatch * parent = (CCanCatch *)getParentAction();
 	D3DVECTOR goal = target;
@@ -9419,13 +9376,8 @@ int CMission::RunUntilBlockingCmd() {
 
 // Address: 0x0005B570
 // Status: matching
-// First finishes the loader command a nonblocking command left pending
-// (hasPendingLoaderCmd): once the file of the pending command (opcodes 0x2C
-// to 0x39, the file type is the opcode's index) has been read, writes its
-// flags and creates its resource. Then runs the first count commands.
-// CResourceManager::RegisterResource is defined in CMission, out of line
-// here. Each case has its own call in the source: the compiler merges the common
-// tail.
+// First finishes the loader command that is still pending (opcodes 0x2C to 0x39): once its file is read,
+// writes its flags and registers the resource. Then runs the first count commands.
 void CMission::runNonblockingCmds(Cmd * calls, UINT count) {
 	if (hasPendingLoaderCmd != 0) {
 		switch (calls[pendingNonblockingCmdIndex].header.opcode) {

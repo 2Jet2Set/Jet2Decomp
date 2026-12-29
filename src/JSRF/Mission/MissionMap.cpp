@@ -11,10 +11,7 @@
 
 // Address: 0x00111DF0
 // Status: matching
-// Each angle of the table is read into a float local ahead of its conversion: the copy leaves no code, but an entry
-// in the compiler's list, and with the three of them the first 81 entries, which are scheduled together, end at the
-// store of the map, so its test stays behind it.
-// Loads the map of the stage, its pins and (for kind 4 maps) the route.
+// Loads the map of the stage, its pins and (when the map has an object of type 4) the route.
 CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DWORD stageId) : CDrawBase(lpParent, ActID, ActFlag) {
     this->stageId = stageId;
     this->file = (this->stageId >> 16) & 0xFFFF;
@@ -31,6 +28,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->target.x = g_stageCameraTargets[n].x;
     this->target.y = g_stageCameraTargets[n].y;
     this->target.z = g_stageCameraTargets[n].z;
+    // each angle is read into a local of its own; without them the code further down is ordered differently
     float x = g_stageCameraAngles[n].x;
     this->angles[0] = (int)(x * (65536.0f / 360.0f));
     float y = g_stageCameraAngles[n].y;
@@ -87,9 +85,7 @@ CMissionMap::~CMissionMap() {
 
 // Address: 0x00111900
 // Status: matching
-// Same shape as CPauseMap::DrawTagMarkers: a plain mark loop, the test after it rereads
-// GMarkCnt, and v at function scope (a block-scope v lets VC7 keep tag->data in a register).
-// Draws the map marker of every tag that still has an unpainted mark.
+// Draws a marker on the map for every active tag that has an unpainted mark left.
 void CMissionMap::DrawTagMarkers() {
     D3DVECTOR v;
     if (this->settings->missionKind != 6) {

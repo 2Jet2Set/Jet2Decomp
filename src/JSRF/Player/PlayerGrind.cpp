@@ -251,14 +251,9 @@ void CPlayer::UpdateGrindFrame() {
 	SetupSphereQuery();
 }
 
-// The per-frame update of the grind: Jump(5) when the player is dead
-// or its tag (hasBackTag, id backTagId) has no time left; counts the grind
-// frames, changes the speed while ramTimer runs, starts jumps and the grind
-// tricks from the buttons and the trick window (trickWindowStart-trickWindowEnd), and
-// calls Jump(9) after 12 frames at speed 0.
-// The two leave tests are separate ifs with their own copy of the block: VC7
-// merges the copies into the one the original places after the tag test;
-// written as one || condition the block goes to the end of the function.
+// The grind for a frame. Jumps off when the player is dead or the tag on its back has no stamina left; counts
+// the frames, changes the speed while ramTimer runs, starts jumps and, inside the trick window, the grind
+// tricks, and drops off after 12 frames at speed 0.
 // Address: 0x000982B0
 // Status: matching
 int CPlayer::UpdateGrind() {

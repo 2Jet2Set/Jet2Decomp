@@ -10,8 +10,7 @@ collider and a tag.
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the component registers
+// The mark of the manikin's tag
 // Address: 0x00218BD0
 static TagMarkSource g_manikinTagMark = {
 	{ {

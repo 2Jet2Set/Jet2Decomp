@@ -33,7 +33,7 @@ extern CSysRouteSectionManager           g_routeSectionManager;
 extern CPointRegistry           g_pointRegistry;
 extern CSysTagManager            g_lpTagManager;
 
-// MUSASHI vector helpers (fastcall: first two arguments in ecx, edx)
+// MUSASHI vector helpers
 void  __fastcall vSum(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vVecProd(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);
 void  __fastcall vDiff(D3DVECTOR * out, D3DVECTOR * u, D3DVECTOR * v);

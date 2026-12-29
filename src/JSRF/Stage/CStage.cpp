@@ -25,7 +25,6 @@ CStage::CStage(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, StageBin * s
 
 // Address: 0x00074C60
 // Status: matching
-// Empty; the compiler stores the vtable and jumps to ~CActBase.
 CStage::~CStage() {
 }
 

@@ -7,17 +7,13 @@ Object 0x000C3860-0x000C3B5F: the action CPeopleList (vtable 0x001CDD60).
 
 // Address: 0x000C3860
 // Status: matching
-// Makes an element for each 20-byte record of the table (until a record that
-// starts with 0xFF, or a kind above 0x30) and links them in order. Records
-// with a second byte of 0x28 or more are skipped. Kinds 0x21 and 0x22 are the
-// bigger class. The result of the first GetAction is not used. The pointer to
-// the previous element is read before it is set for the first record
-// (the original has this defect).
+// Makes an element for each record of the table, up to a kind of 0xFF or above 0x30, and links them in order.
+// A variant of 0x28 or more is skipped; the kinds 0x21 and 0x22 are birds.
 CPeopleList::CPeopleList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, BYTE * table)
 	: CActBase(lpParent, ActID, Flags) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | 0x100);
 	PeopleElement * last;
-	g_lpActMan->GetAction(eACTID_PLAYER_MIN);
+	g_lpActMan->GetAction(eACTID_PLAYER_MIN);   // the result is not used
 	this->first = NULL;
 	PeopleRecordHead * record = (PeopleRecordHead *)table;
 	if (record->kind == 0xFF) {

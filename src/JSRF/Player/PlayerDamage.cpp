@@ -99,13 +99,8 @@ void CPlayer::UpdateDrop() {
 	ApplyDeceleration();
 }
 
-// Steers the crawl: while the stick is held it creeps at 0.23148148 and turns
-// toward the heading by TurnAngle with a step scaled by 1820.0; the timer
-// dropFrames counts down by the stat at PlayerStats 0x18 (0x1C with the button
-// of mask 0x10000 held) and rising starts when it reaches zero.
-// The gauge is lowered through a pointer and then tested through the
-// member: the original stores it (fstp) and reloads it for the test, where an
-// update and test of the member keep the value on the FPU (fst).
+// Steers the crawl: with the stick held the player creeps at 0.23148148 and turns towards it. dropFrames
+// counts down by dropRate * 60, or dropRateHeld * 60 with the button 0x10000 held; at 0 the player rises.
 // Address: 0x000932E0
 // Status: matching
 void CPlayer::UpdateCrawl() {
@@ -795,10 +790,7 @@ int CPlayer::LoseSpeedDamage
 	return 0;
 }
 
-// ramSpeed keeps the speed the player starts with. It is copied from
-// speedForwards after the timers: VC7 then copies both with dword moves
-// (mov edx, ecx), where one float local or a chained assignment goes through
-// the FPU and a second read of the stats reloads it.
+// Pushes the player off on the ground with a ram, tired; ramSpeed keeps the speed it starts with.
 // Address: 0x00094660
 // Status: matching
 int CPlayer::GroundTiredRamPush() {

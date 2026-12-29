@@ -44,13 +44,9 @@ void CPlayer::StartHalfpipeSkate(int takeSpeed, int createEffect, int playLandin
 	this->movementState = MOVESTATE_PIPESKATE;
 }
 
-// Chooses the skating action in the halfpipe by the angle to the wall
-// (angleFromUp) against the thresholds of the stats row: beyond 0xE8 the player
-// turns towards the pipe by 0xF0/60 per frame, beyond 0xD8 SteerDownhill steers,
-// else SteerHalfpipe. The store of 0x77 follows each inner if/else once: VC7
-// copies it into both arms (after pop edi in the angle arm); written in each
-// arm with a goto past the rest, the two SteerHalfpipe arms are merged into
-// one block. The target angle in a local is what orders the loads.
+// Skates in the halfpipe by the angle to the ground (angleFromUp): steeper than sharpAngle the player turns
+// down the pipe by sharpTurnRate / 60 a frame, steeper than steerAngle SteerDownhill turns it, else
+// SteerHalfpipe. With enough speed and the stick held it is SteerHalfpipe everywhere.
 // Address: 0x000993D0
 // Status: matching
 void CPlayer::UpdateHalfpipeSkate() {

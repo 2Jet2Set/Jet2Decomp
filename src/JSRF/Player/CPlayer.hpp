@@ -763,7 +763,7 @@ struct CPlayer : CPlayerBase {
 
 	// Defined in JSRF/PlayerHelpers
 	void  SetModelColour(struct ModelMesh * mesh, DWORD colour);
-	// Helpers that do not use this (callers pass it in ecx)
+	// These do not use the player
 	int   Pitch(D3DVECTOR * v);
 	int   Roll(D3DVECTOR * v);
 	int   SlopeAngle(int angle, D3DVECTOR * normal);

@@ -17,12 +17,9 @@ defined (inline destructor), as for g_DeathWarpManager.
 
 // Address: 0x00015130
 // Status: matching
-// Moves every member through the steps of every region. A region's record of
-// a member is made when the member is first tested against it and stays until
-// the region is freed. A step needs the member (position inside the volumes
-// of the step, and the state the step wants) to gather an amount or stay a
-// while, or just to be in the state; being inside the fail volumes restarts
-// the region. Each case is written out; the compiler merges the identical tails.
+// Takes every member through the steps of every region. A step asks the member to be inside its volumes in a
+// state and to gather an amount or stay a while, or only to be in the state; the fail volumes make it fail
+// the region. The progress of a member is made at the first test and stays until the region is freed.
 void CSysChallengeRegionManager::TestMembers() {
 	for (ChallengeMember * member = this->members; member != NULL; member = member->next) {
 		for (ChallengeRegion * region = this->regions; region != NULL; region = region->next) {

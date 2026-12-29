@@ -11,8 +11,7 @@ table g_placedEnemyTaggedAnimations of 51 words that slot 47 reads), is defined 
 #include "CPlacedEnemy.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the object registers
+// The mark of the tag and the tag that the object registers
 // Address: 0x0021B628
 static TagMarkSource g_placedEnemyTagMark = {
 	{ {

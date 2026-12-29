@@ -17,12 +17,8 @@ void CClothStageObject::Exec0Event() {
 
 // Address: 0x000ADE90
 // Status: matching
-// The early `add esp, 8` after GetRotationCoord is VC7 flushing deferred
-// argument pops before a __fastcall call (PopMatrix).
-// Copies the placement and the record it selects, places the model from the
-// placement and the record's offset and angles, and makes the model, its
-// CClothGrid and the collision sphere. Without a placement or a model
-// the action deletes itself.
+// Takes the placement and the record it selects, places the object by both, and makes its model, the
+// CClothGrid and the collision sphere. Without a placement or a model the object deletes itself.
 CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;

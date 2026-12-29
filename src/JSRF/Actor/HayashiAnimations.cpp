@@ -138,11 +138,7 @@ void CHayashi::PlayStand() {
 
 // Address: 0x000DF570
 // Status: matching
-// Animation 1: walks (animation 32, with animation 12 blended in by the
-// speed); stops when the owner does. The speed is a dword copy in a stack slot
-// (as in the original). The blend is set before the frames: in the other order
-// VC7 schedules the frame stores and the multiplication ahead of the pointer
-// stores (as in UpdateWalk ... PlayLower).
+// Animation 1: walks (animation 32, with animation 12 blended in by the speed); stops when the owner does.
 void CHayashi::PlayWalk() {
 	if (this->animPhase == 0) {
 		PoseTreeAtTime(this->models[0]->meshes, this->pose3, 0, this->pose1, 0.0f);

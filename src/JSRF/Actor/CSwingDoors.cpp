@@ -28,12 +28,8 @@ void CSwingDoors::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000AE6C0
 // Status: matching
-// A missing placement deletes and returns at the top and a missing model deletes at the end: VC7 merges the two
-// copies after allocation, which is where mov ecx, ebx before push ebx comes from.
-// Copies the placement and the record it selects, places the object from the
-// placement and the record's offset, and gets the two models, their motions
-// and the collision sphere. Without a placement or either model the action
-// deletes itself.
+// Copies the placement and the record it selects, places the object by the two, and gets the two models,
+// their motions and the collision sphere. Without a placement or either model it deletes itself.
 CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;

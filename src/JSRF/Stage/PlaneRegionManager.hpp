@@ -15,7 +15,7 @@ is that of CSysPortalManager (Timer) and CSysDeathWarpManager
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 
-// MUSASHI geometry helpers (fastcall: first two arguments in ecx, edx)
+// MUSASHI geometry helpers
 float __fastcall vDot(D3DVECTOR * u, D3DVECTOR * v);
 
 // The four points of a section as the mission data gives them

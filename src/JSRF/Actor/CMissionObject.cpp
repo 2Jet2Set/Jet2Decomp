@@ -172,7 +172,7 @@ void CMissionObject::MoveSoundHandle(int sound, D3DVECTOR * position) {
 
 // Address: 0x000C5B50
 // Status: matching
-// A member that ignores this: callers load the owner into ecx.
+// Does not use this.
 void CMissionObject::StopSoundHandle(int * handle) {
 	if (*handle >= 0) {
 		StopSound(*handle);
@@ -182,7 +182,7 @@ void CMissionObject::StopSoundHandle(int * handle) {
 
 // Address: 0x000C5B70
 // Status: matching
-// A member that ignores this: callers load the owner into ecx.
+// Does not use this.
 BOOL CMissionObject::IsSoundHandlePlaying(int handle) {
 	if (handle >= 0) {
 		return IsSoundPlaying(handle);
@@ -287,11 +287,7 @@ RouteStep * CMissionObject::MakeStepRing(int count) {
 
 // Address: 0x000C5EE0
 // Status: matching
-// The crossing of the lines through two segments (x = z-slope intersection). VC7 threads the two jumps of the
-// first test through the repeated test of slopeA, so the blocks of slopeA == 0 and slopeB == 0 are reached
-// directly and follow the general case. The intercept and z are written in each arm.
-// A member function that does not use this: it pops its arguments like __stdcall, and the callers keep this in ecx for the call,
-// which is what pushes their second lea into edx and the store of point->z ahead of the pushes.
+// Where the lines through two segments cross in the XZ plane; FALSE for parallel ones. Does not use this.
 BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
 	float slopeB;
 	float slopeA;
@@ -309,6 +305,7 @@ BOOL CMissionObject::IntersectLines(D3DVECTOR * out, float * a, float * b) {
 	} else {
 		slopeB = (b[5] - b[2]) / dxB;
 	}
+	// a defect: opposite slopes, and a line along x with one along z (both 0), pass for parallel
 	if (FAbs(slopeA) == FAbs(slopeB)) {
 		return FALSE;
 	}
@@ -518,9 +515,8 @@ BOOL CMissionObject::HasCrossedRegion(D3DVECTOR * point) {
 
 // Address: 0x000C6460
 // Status: matching
-// Whether the movement of the player in the last frame crossed the segment of
-// the region as C62B0 does, and the product of the directions of the segment
-// and the movement is not negative: only in one direction.
+// HasCrossedRegion, but only in one direction: the product of the directions of the segment and the movement
+// must not be negative.
 BOOL CMissionObject::HasCrossedRegionOneWay(D3DVECTOR * point) {
 	D3DVECTOR crossing;
 	D3DVECTOR movementDirection;

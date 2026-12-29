@@ -15,10 +15,9 @@ void CAnimatedStageObject::Exec0Event() {
 
 // Address: 0x000AFEE0
 // Status: matching
-// Copies the placement and the record it selects, and makes the models and
-// motions of its animations. The first model gives the radius of the
-// collision sphere (and the optional collision file the object registers).
-// Without a placement or a model the action deletes itself.
+// Takes the placement and the record it selects, and loads the models and motions of its animations. The
+// collision sphere takes the radius of the first model. Without a placement or a model the object deletes
+// itself.
 CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -285,12 +284,9 @@ inline void CAnimatedStageObject::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000B06E0
 // Status: matching
-// Passes 0 and 5 draw the model of the animation; pass 2 and 7 place the
-// object and record whether it is visible; passes 3 and 8 draw it with the
-// matrix stored then (bit 31 of the flags draws it alpha blended, bit 30
-// keeps the model's own frame). The original tests bit 30 a second time
-// inside the branch that already knows it is clear, and restores the blend
-// state there without testing bit 31; both are kept.
+// Passes 0 and 5 draw the model of the animation. Passes 2 and 7 place the object and note whether it is in
+// view; passes 3 and 8 draw it with that matrix. Flag 0x80000000 draws it alpha blended, 0x40000000 without
+// fading in the distance.
 void CAnimatedStageObject::DrawListDefault(unsigned phase) {
 	if (this->regionHandle == -1 || !g_stageRegions.IsVisible(this->regionHandle)) {
 		return;

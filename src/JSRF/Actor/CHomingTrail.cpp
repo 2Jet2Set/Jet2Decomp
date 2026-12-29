@@ -82,9 +82,7 @@ void CHomingTrail::SetEndpoints(D3DVECTOR * start, D3DVECTOR * end) {
 
 // Address: 0x000CFB40
 // Status: matching
-// Whether bit 0 of the flags is clear. Written as a test with two returns:
-// VC7 turns it into mov al; not al; movzx; and. A computed `~flags & 1` (in
-// any width) zeroes eax first instead.
+// Whether bit 0 of the flags is clear.
 BOOL CHomingTrail::IsNotEnded() {
 	if (!(this->flags & 1)) {
 		return TRUE;
@@ -133,8 +131,6 @@ CHomingTrailStrip::CHomingTrailStrip(CHomingTrail * owner, D3DVECTOR * direction
 
 // Address: 0x000D0410
 // Status: matching
-// Both arrays are indexed: the walking pointers VC7 makes of them are its own, and written out in the
-// source they move the lea of the query pointer above the loop test.
 // Follows the effect: copies its start into the first point, extends the
 // trail while it is short and offers the points near the player to the
 // collision manager (at most ten).

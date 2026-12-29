@@ -146,10 +146,6 @@ CTumblingStageObjects::~CTumblingStageObjects() {
 // 1 waits for the collision queries, 3 lets it fall and spin until it comes
 // to rest, 8 lets it slide to a stop; states 3 and 8 then queue their
 // collision queries.
-// States 3 and 8 each write the queueing out: the merge after allocation keeps state 8's copy and state 3 jumps
-// into it, as in the original, and the temporaries of state 3's copy are what turn state 8's registers to the
-// original's. The state selection is two tests (`!(flags & 0x20000000) && !(flags & 0x40000000)`), which VC7 merges
-// into one `test`; a single mask test, a switch or a ternary gives a branch-free select. The index is unsigned.
 void CTumblingStageObjects::Exec0Default() {
 	D3DVECTOR forward;
 	forward.x = 1.0f;

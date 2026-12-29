@@ -110,10 +110,7 @@ HayashiState g_hayashiStates[38] = {
 
 // Address: 0x000DC9F0
 // Status: matching
-// The sound for an event of the owner (the callback that MakeHayashi stores in
-// it): the events 9, 12 and 16 pick one of a few at random. Every case sets
-// the kind (VC7 copies the tail into the constant cases with the kind in ecx);
-// the test is `kind != -1` so that the -1 return goes last (as PlayArmKaijinSound).
+// The sound for an event of the owner, -1 for none. The events 9, 12 and 16 pick one of two at random.
 int __cdecl PlayHayashiSound(int event, D3DVECTOR * origin) {
 	D3DVECTOR * position = origin;
 	int group = g_missionGeometry->GetSoundGroup(1);
@@ -689,13 +686,8 @@ void CHayashi::AimAtPlayer() {
 
 // Address: 0x000DEE50
 // Status: matching
-// The end of the state is written on each path that reaches it: at the test
-// of the steps, behind the inner test and in the else of the first. The
-// copies merge, but the one at the steps takes a scratch register for the
-// owner ahead of the threshold, which turns the registers of the stores
-// behind it, and the one in the else still has the owner in ecx and joins
-// the others behind their load.
-// State 10.
+// State 10: goes after the player and shoots from near: three shots over the head, then, after a windup, the
+// rest straight. With the shots used up, or the player lost or too far away, state 11.
 void CHayashi::ChasePlayer() {
 	D3DVECTOR vertex = this->owner->position;
 	if (this->owner->flags & 2) {
@@ -775,8 +767,7 @@ void CHayashi::EndChase() {
 
 // Address: 0x000DD830
 // Status: matching
-// State 12. The flag update is written in each branch (VC7 merges the store);
-// a flags local updated in the branches puts the owner in ecx, not eax.
+// State 12: marks the object (0x20) when it is hidden (0x100) or out of range, then state 13.
 void CHayashi::StartLeaving() {
 	if (this->owner->flags & 0x100) {
 		this->owner->flags |= 0x20;
@@ -1176,10 +1167,8 @@ void CHayashi::BounceOffBarricade() {
 
 // Address: 0x000DE6C0
 // Status: matching
-// The contact of kind 0 (the player): a slow player pushes the owner aside, a fast one throws him the same way as for kind 9. The speed starts at 0 so that one test decides
-// between the push and the bounce: VC7 threads the zero push straight to the
-// push block and lays it out before the bounce, as in the original (a bounce
-// inside the push test keeps it inline before the push).
+// The player against the body: a slow one only pushes the owner aside, a fast one bounces it off in the
+// direction of the hit, as the contact of kind 9 does.
 void CHayashi::ReactToBodyHit() {
 	ColliderResult * hit = this->sphereQuery.results;
 	if (hit == NULL) {
@@ -1346,11 +1335,8 @@ BOOL CHayashi::WalkToPoint() {
 
 // Address: 0x000DDE20
 // Status: matching
-// Puts the collider where the owner is and queues the query for this frame
-// (the parts get type 2 or 1, and 4 or 2 in the query's mask while the owner
-// moves under its own power). The if/else chain keeps the first of the two
-// identical stops inline (early returns keep the last); VC7 merges the part
-// stores of the two arms back into a shared tail with the type in ecx.
+// Puts the collider where the owner is and queues its query. While the owner is thrown (0x200000 and moving)
+// the parts are of type 2 and the mask is 4, else type 1 and mask 2; one that lies still has no query.
 void CHayashi::QueueSphereQuery() {
 	if (this->owner->flags & 0x100) {
 		this->sphereQuery.results = NULL;

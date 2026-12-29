@@ -75,12 +75,8 @@ void CPointWalker::AdjustSpeed(float limit) {
 
 // Address: 0x000CD390
 // Status: matching
-// The store of the new turn to +0x64 is written in both arms (identical arms,
-// docs/compiler.md) and the current yaw is read into a local before the call:
-// with one store after the if, VC7 stores the turn before pushing it and loads
-// the helper object ahead of the target.
-// Turns the object toward the direction by a limited angle; TRUE when it is
-// within the distance of the point.
+// Turns angles toward the direction, by a turn that grows by turnStep up to maxTurn. TRUE, without a turn,
+// once distance is below reachDistance.
 BOOL CPointWalker::TurnTowardPoint(int * angles, float distance, float * direction) {
 	if (distance < this->params->reachDistance) {
 		return TRUE;
@@ -151,14 +147,8 @@ float CPointWalker::WalkTowardPointXZ() {
 
 // Address: 0x000CD5C0
 // Status: matching
-// Each side of the walk tests for the end with != and steps in the then-arm,
-// the arrival test in the else; the back copy is declared first. Written the
-// other way round (arrival first), VC7 puts the back index in edx and the
-// forward index in ecx.
-// Finds the point of the list nearest to the player and, from it, which way
-// along the list the object walks: the neighbour (previous or next) that the
-// walk reaches first. The distances of the walk around the list from each
-// neighbour to the nearest point are summed until one side gets there.
+// Finds the point nearest to the player and starts toward it the shorter way round: the lengths of the walk
+// from each neighbour are summed until one side gets there.
 void CPointWalker::ChooseWalkDirection() {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;

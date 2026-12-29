@@ -110,14 +110,9 @@ CMotionStageObject::~CMotionStageObject() {
 
 // Address: 0x000B3270
 // Status: matching
-// State 5 is written on the members, as state 3: VC7 forwards the stored speed
-// and position itself (the z speed through a stack slot, previous.z copied from
-// that slot as a dword); float locals for the three speeds store both z values
-// from the FPU instead.
-// State 0 sets the object up at its placement and goes on as state 1, which
-// blends the motion in and queues the collision sphere once its region
-// and the object are visible. State 3 slides and slows the object until it rests
-// (state 4), state 5 lets it fall; state 6 starts over.
+// State 0 puts the object at its placement and goes on as 1, which blends its motion in and queues the
+// collision sphere while the object is in sight. Once hit it goes up (3) until it no longer rises, blends
+// into the second motion (4) and falls (5). State 6 starts over.
 void CMotionStageObject::Exec0Default() {
 	switch (this->state) {
 	case 0:

@@ -127,7 +127,6 @@ int __cdecl PlayHeliSound(int event, D3DVECTOR * soundPosition) {
 
 // Address: 0x000E0440
 // Status: matching
-// The model array is stored in the member and read back: that read is the copy of the pointer in ecx and eax.
 CHeli::CHeli(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_HELI, 0, 0);
 	this->models = file->models;
@@ -238,10 +237,6 @@ void CHeli::Draw(unsigned phase) {
 
 // Address: 0x000E08A0
 // Status: matching
-// The test of fades 1 and 2 is held in a BOOL: written directly in the if
-// (else-if chains, the nested form, &&, a reversed test, a temporary for the
-// new flags) the compiler lays the other fade block first; through the BOOL
-// the || keeps the original cmp 1, je; cmp 2, jne layout.
 void CHeli::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
@@ -253,6 +248,7 @@ void CHeli::DrawFreezeCam(unsigned phase) {
 		CLayeredModel * model = (CLayeredModel *)this->models[0];
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
+		// kept in shown: tested in the if itself, the two arms would change places
 		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
@@ -398,10 +394,6 @@ void CHeli::StartAttack() {
 
 // Address: 0x000E0CF0
 // Status: matching
-// A UINT counter gives the original's jb loop test and the table offset
-// addressing. The range test reads this->record after vNormalizedEx with the
-// member on the left: a record local loaded before the call made VC7 swap edi
-// and ebx (the constant 3 and the effect loop offset) at +0x44.
 // State 11 (mode 2): shoots while the player is in range, with the effects and the sounds.
 void CHeli::Shoot() {
 	D3DVECTOR from;

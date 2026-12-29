@@ -26,12 +26,8 @@ void CPlayer::ApproachSlopeRatio() {
 	this->slopeRatio = Approach(this->slopeRatio, ratio, (1.0f / 60.0f));
 }
 
-// Moves the rail speed (halfpipeSpeed) toward the target from the stick, the
-// boost and the stats row of the movement block, and limits the speed by
-// the boost speed or the top skate speed. The stats block is read as
-// stats->move[invincible] in each expression: a pointer local to it gives
-// lea of the block base, and a row view cast made VC7 hoist the shared
-// index above the branch.
+// Moves halfpipeSpeed towards the target from the stick (or the boost) and limits the speed to the boost
+// speed or the top skate speed.
 // Address: 0x00098800
 // Status: matching
 void CPlayer::UpdateHalfpipeSpeed() {

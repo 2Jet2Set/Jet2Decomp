@@ -61,11 +61,8 @@ void CPlayer::AddStageQuery() {
 
 // Address: 0x00087200
 // Status: matching
-// Tests the segment from from to position against the stage; on a hit moves
-// position to the point hit and takes the angles of the surface. The plane
-// call is written in both hit branches, and the mask is a local chosen
-// after the distance test (an && with the ternary in the argument list
-// picks other registers).
+// Traces from from to position against the stage. On a hit it moves position to the point hit, takes the
+// angles, the flags and the attribute of the surface, and returns TRUE.
 BOOL CPlayer::HitStage(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 	BOOL result = FALSE;
 	SegmentHits probe;
@@ -123,9 +120,7 @@ void CPlayer::AddGroundStageQuery() {
 
 // Address: 0x00087430
 // Status: matching
-// Takes the side of the stage rail ground on and its point rail flag. The
-// flag is set by an if/else on bit 0 (VC7 turns it into movzx; and); a
-// computed `flags & 1` or a ternary loads the byte as xor edx, edx; mov dl.
+// Takes the side of the rail the player grinds on, whether it gives the bonus of a point rail, and its flags.
 void CPlayer::TakeRailSide() {
 	D3DVECTOR from;
 	D3DVECTOR to;
@@ -422,8 +417,7 @@ BOOL CPlayer::FindSideLip(D3DVECTOR * from, D3DVECTOR * point, int * angles) {
 
 // Address: 0x00087FE0
 // Status: matching
-// HitStage with the mask fixed to 0x3293. The plane call is written in
-// both hit branches (VC7 merges the tails after the corner addresses).
+// HitStage with the mask fixed to 0x3293.
 BOOL CPlayer::HitStageDefault(D3DVECTOR * position, int * angles, D3DVECTOR * from) {
 	BOOL result = FALSE;
 	SegmentHits probe;
@@ -775,7 +769,7 @@ UINT CPlayer::SweepBody(D3DVECTOR * from, D3DVECTOR * to, CollisionContact * con
 				if (depth < 0.0f) {
 					for (j = 0; j < count; j++) {
 						if (this->IsSamePlane(&contacts[j].plane, &plane, stage[i].vertices)) {
-							// the original tests the record behind the last contact, not contacts[j]
+							// a defect: this is the record behind the last contact, not contacts[j]
 							if (contacts[count].madeBySphere == 0) {
 								for (UINT k = 0; k < 3; k++) {
 									UINT used = contacts[j].pointCount;
@@ -1521,11 +1515,9 @@ done:
 
 // Address: 0x0008ABE0
 // Status: matching
-// PlayerContactSide for any other contact: by the way the player faces, the side
-// of its normal and the part of the player. Other parts return an uninitialized result (a
-// defect of the original). The facing branch has the xyToAngle call after
-// each inner switch (VC7 then gives each switch its own default block); the
-// other branch has it once after the if/else, as the original merges it.
+// PlayerContactSide for any other contact: by the way the player faces, whether the two move against each
+// other, and the part of the player hit (1 front, 2 rear, 3 left, 4 right). result is unset for any other
+// part.
 int CPlayer::ContactSide(ColliderResult * contact) {
 	float forward[3];
 	D3DVECTOR dir;
@@ -2483,11 +2475,8 @@ int CPlayer::MoveAlongLip(D3DVECTOR * out) {
 
 // Address: 0x0008D040
 // Status: matching
-// Bumping into an enemy while skating fast: picks the reaction by the kind
-// of the contact (requestedAnimation) and starts it; a cylinder contact only plays an
-// animation once. The flag is one variable stored at the end (the original keeps
-// 1 in eax for that store and 0 in edi from the entry); the choice is
-// an if/else into a local, where the ternary computes it in ecx or edx.
+// Bumping into an enemy while skating fast: picks the reaction by the kind of the contact, or the next one
+// while a reaction runs, and locks it; a cylinder that only touches an enemy gives a voice, once per touch.
 void CPlayer::Bump() {
 	BOOL contact = FALSE;
 	if (this->speedForwards > 1.3888888f) {

@@ -175,10 +175,7 @@ void CSquadEnemy::Exec1Default() {
 
 // Address: 0x000C74B0
 // Status: matching
-// Three-way if/else for the flag at 0x24 reproduces the original branches. The
-// call on the model is written in both branches of the 0x1000 test, with the model
-// in a local: VC7 then hoists its push 0 above the alpha store and loads the model
-// once before the test.
+// Phase 7 takes the depth; 8 draws the member with its tag, the marker and the shadow.
 void CSquadEnemy::DrawListDefault(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -249,7 +246,6 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 
 // Address: 0x000C7720
 // Status: matching
-// The call on the model is written in both branches, as in DrawListDefault.
 void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 	TranslateCoord(&this->position.x);
 	switch (phase) {
@@ -407,11 +403,7 @@ void CSquadEnemy::StartDive() {
 
 // Address: 0x000C87D0
 // Status: matching
-// The stores are in the order that gives the original's schedule: the speed store last. MarkPlayerContact is in the next
-// object: defined in this one, VC7 would know it keeps ecx and drop the
-// reload of this before the call to TryGrabPlayer.
-// 0x000C5B40 is called with the owner in ecx (a __thiscall member of
-// CMissionObject).
+// Flies on and grabs the player it touches; once it has come down it lies (state 6).
 void CSquadEnemy::Airborne() {
 	this->owner->MoveSoundHandle(this->soundHandle, &this->position);
 	this->MoveForward();
@@ -827,8 +819,7 @@ void CSquadEnemy::FatalFall() {
 
 // Address: 0x000C8300
 // Status: matching
-// The blink is set in both arms of the step test; one store after the test
-// shifts the registers of the vtable load and of SetDeleteChild's argument.
+// Blinks and fades out for 180 frames, then leaves the squad.
 void CSquadEnemy::Vanish() {
 	if (this->fadeLevel > 0.0f) {
 		this->fadeLevel -= 1.0f / 180.0f;

@@ -568,11 +568,8 @@ void CAkumu::StepWithFall() {
 
 // Address: 0x000CE9D0
 // Status: matching
-// The animation is stored in the member and read back into its local only where the motions start: that read is the
-// copy of the pointer in two registers.
-// Takes the file of the enemy models (FileGet 5, 0x13), makes the two parts
-// that are drawn from the models 12 and 13, the two motions of the animation,
-// the three colliders, the tag and the point of the sounds.
+// Takes the models of its file, makes the two cloths from the models 12 and 13, the two motions, the three
+// colliders, the tag and the point of the sounds.
 CAkumu::CAkumu(CMissionObject * owner) {
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_AKUMU, 0, 0);
 	this->models = file->models;

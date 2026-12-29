@@ -22,10 +22,7 @@ extern D3DVECTOR g_effectPoints[3];
 extern GrindPathNode g_railStartNode;
 // Address: 0x000D1440
 // Status: matching
-// The sound for an event of the owner: 8 and 10 pick one of a few at random
-// by the random generator of the player's sounds. Every case sets the id (VC7
-// copies the tail into the constant cases with the id in ecx); the test is
-// `id != -1` so that the -1 return goes last.
+// The sound for an event of the owner, -1 for none. The events 8, 10 and 16 pick one of two at random.
 int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 	int group = g_missionGeometry->GetSoundGroup(0xB);
 	int id;
@@ -69,10 +66,6 @@ int __cdecl PlayArmKaijinSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000D15D0
 // Status: matching
-// The second 1 is stored behind the first 1.0f: the two constants are then
-// in use together and cannot share ecx, so the 1 takes edx and leaves ecx to
-// the zero of the cleared rotation. The angle is copied in one statement and
-// takes the scratch register in turn.
 // State 0: takes the owner's place and turn and starts the walk.
 void CArmKaijin::PlaceAtStart() {
 	D3DVECTOR * start = &this->owner->home;
@@ -123,7 +116,7 @@ void CArmKaijin::WaitForMotionEnd() {
 
 // Address: 0x000D1720
 // Status: matching
-// Toggles armBone between 0xE and 0x12 (VC7 lowers the select to sete/lea).
+// Changes armBone to that of the other arm.
 void CArmKaijin::SwapArms() {
 	this->state = STATE_CHOOSE_NEXT_ARM;
 	this->armBone = (this->armBone == 0xE) ? 0x12 : 0xE;
@@ -161,14 +154,9 @@ void CArmKaijin::FadeOut() {
 
 // Address: 0x000D17F0
 // Status: matching
-// The hard body is chosen into a flag: written with ||, VC7 lays the arm of the mask 0x10 first. The bounds are copied field by field (the struct copy goes through a pointer), PathBounds is the
-// CSysColiManager method.
-// The collision queries of the frame: a box around the last segment of the
-// arm (states 4 and 14) or around the walk of the owner, the body sphere
-// (against the stage and, on the arm or while the player boosts, the
-// player) and, while the arm is out, the collision object of the arm:
-// its points up to the end, then the arm continued along endDirection, and before
-// the walk the points behind it.
+// Queues the queries of the frame: a box around the last segment of the arm while it goes out, else around
+// the owner's step; the body; and, while the arm is out (flag 0x8000000), its foot. The arm is also a rail:
+// its nodes lie on the points, those before walkIndex and past the last point close together at the two ends.
 void CArmKaijin::QueryCollisions() {
 	int state = this->state;
 	if (state == STATE_EXTEND_ARM || state == STATE_EXTEND_ARM_TO_PLAYER) {
@@ -377,16 +365,13 @@ BOOL CArmKaijin::TurnTo(D3DVECTOR * target, int step) {
 
 // Address: 0x000D2190
 // Status: matching
-// Turns the owner toward the target by at most step and tells whether it faces
-// it within limit. The original copies the yaw over angles.x after the
-// conversion (the store at +0x47; nothing reads it), which also fixes the
-// order of the first loads.
+// Turns the owner toward the target by at most step; TRUE when it faces it within limit.
 BOOL CArmKaijin::TurnToward(D3DVECTOR * target, int step, int limit) {
 	D3DVECTOR direction;
 	vDiff(&direction, target, &this->owner->position);
 	Angles angles;
 	g_missionGeometry->TurnTowards(&angles.x, &direction, 0x8000);
-	angles.x = angles.y;
+	angles.x = angles.y;   // an odd copy: x is not read again
 	this->owner->angles.y = g_missionGeometry->MoveAngleTowards(this->owner->angles.y, angles.y, step);
 	int difference = g_missionGeometry->AngleDifference(angles.y, this->angle);
 	return max(difference, -difference) < limit;
@@ -727,8 +712,7 @@ void CArmKaijin::ChooseNextArm() {
 
 // Address: 0x000D3B30
 // Status: matching
-// The waypoint is a pointer of the else block: the address of the position forms in eax, where the expression
-// written in the call or a target taken up front forms it in edx.
+// Turns to the next point (on a wall there is no turn), then starts the arm.
 void CArmKaijin::WaitForTurn() {
 	BOOL turned;
 	if (this->surface == 1) {
@@ -828,11 +812,8 @@ void CArmKaijin::EndWaypointArm() {
 
 // Address: 0x000D3DE0
 // Status: matching
-// Walks the arm point by point; at the end, on phase 2, steps waypointIndex by
-// waypointStep with wrap-around in waypointCount. The original stores the index three
-// times (sum, wrapped below, clipped above): the clip reads the member back
-// (with a local VC7 drops the middle store), and the one call of ShortenArm
-// after the if/else puts `push 3` before `mov ecx, esi` as in the original.
+// Walks the arm point by point up to walkEnd. When the motion there has ended (phase 2) it falls off, and
+// waypointIndex goes on to the next point, around the ends of the list.
 void CArmKaijin::WalkArm() {
 	UINT index = this->walkIndex;
 	if (index < (UINT)(this->walkEnd - 1)) {

@@ -14,13 +14,10 @@ ClearObjectsIfReady and SetObjectFlags.
 
 // Address: 0x000FF390
 // Status: matching
-// Makes (make not zero) or deletes the objects of the kinds given:
-// bit 31 and bit 30 the two of type Child1, 0x6600000 / 0x1100000 / 0x880000 one
-// of Child2, Child3 and Child4 (children[4]), bit 1 the sprite action CBallMarker
-// (children[3]), 0x20000000, 0x10000000 and 0x8000000 the three states of
-// SetPauseMenuFlag and, when deleting, bit 0 ClearWindows. The second argument is not read.
-// The original tests the id of the sprite action with GetGlobal when deleting
-// (where every other object is tested with GetAction); the bytes keep that.
+// Makes or deletes the objects of the kinds given: 0x80000000 and 0x40000000 the two CMissionClock, 0x6600000
+// the CPlayerBadges, 0x1100000 the CLapMarkers and 0x880000 the CRaceMarkers (these three share children[4]),
+// 2 the CBallMarker; 0x20000000, 0x10000000 and 0x8000000 set the pause menu flags 0, 2 and 3; 1 (only to
+// delete) clears the windows. The second argument is not read.
 void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 	if (make != 0) {
 		if ((kinds & 0x80000000) && this->children[0] == eACTID_ACTSEQUENCE) {
@@ -97,6 +94,8 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 			this->children[4] = eACTID_ACTSEQUENCE;
 		}
 		if ((kinds & 2) && this->children[3] != eACTID_ACTSEQUENCE) {
+			// a defect: GetGlobal where GetAction is meant; it reads past the action manager, and a 0 there
+			// keeps the marker
 			if (g_lpActMan->GetGlobal((eGLOBAL)this->children[3]) != 0) {
 				CActBase * action = g_lpActMan->GetAction(this->children[3]);
 				if (action != NULL) {

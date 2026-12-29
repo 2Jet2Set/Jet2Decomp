@@ -21,8 +21,9 @@ CSquadAttack::CSquadAttack() {
 
 // Address: 0x000C40A0
 // Status: matching
-// The list is walked by a plain for loop: its step and test are separate blocks, which is where the copy
-// of the next node (mov eax, edx) before the test comes from.
+// Sends the next member that is ready (0x40) at the player, every params->frames frames. When all have been
+// sent, or the player is too far away, the squad ends its turn (state 3) and the next object of the chain
+// takes the lead.
 void CSquadAttack::SendNextMember() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
@@ -211,9 +212,7 @@ CChainAttack::CChainAttack() {
 // Address: 0x000C44F0
 // Status: matching
 // Symbol: ??_GCSquadAttack@@UAEPAXI@Z
-// The scalar deleting destructor of both CSquadAttack and
-// CChainAttack (slot 4 of both vtables): VC7 emits one per class, with a call
-// of the base destructor 0x000C4060, and the linker folded them.
+// The scalar deleting destructors of CSquadAttack and CChainAttack, folded into one.
 
 // Address: 0x0021615C
 ChainAttackState g_chainAttackStates[4] = {

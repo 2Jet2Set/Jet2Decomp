@@ -9,8 +9,7 @@ points and bounces off the stage, derived from CPointWalker.
 #include "../Core/KeyframeAnimation.hpp"
 
 void PoseTreeAdded(struct ModelMesh * root, struct Motion * dst, int frame, struct Motion * a, float timeA, struct Motion * b, float timeB);
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// of the object
+// The mark of the tag and the tag that the machine registers
 // Address: 0x00216F18
 static TagMarkSource g_benzTagMark = {
 	{ {
@@ -92,13 +91,7 @@ extern PointWalkerState g_benzStates[];
 
 // Address: 0x000D79E0
 // Status: matching
-// The step is a float local: written into the call, it leaves lea edi,
-// [esi+0xF8] below the fstp. The constants (0.16, 9.0, +-0.111) are at
-// 0x001CE628-0x001CE638, after -2.3148148 of SettleOnFloor at 0x001CE624.
-// The comparisons are written member-first (+0xFC < target): with the
-// target first VC7 keeps it on the x87 stack instead of in its stack slot.
-// Plays the animations of the walk and the turn, blended by how fast the
-// object speeds up and turns.
+// Plays the walk and the turn, blended by how fast the object speeds up and turns.
 void CBenz::UpdateAnimations() {
 	if (this->owner->flags & 0x100) {
 		return;

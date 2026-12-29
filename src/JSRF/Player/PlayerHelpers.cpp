@@ -27,12 +27,8 @@ expand them, and the object still holds each one for its callers elsewhere.
 
 #define ABS(x) ((x) < 0 ? -(x) : (x))
 
-// Graphics settings (GST_ values are eGRAPHICSSETTINGTYPE),
-// and the interpolation in place of v from the range of the first pair of a
-// group to the range of the second. GS_LERP is three statements, each stored
-// into v (DrawPlayer keeps the steps of the depth in the vector's z, and
-// pushes the argument of the second GS(n) before it spills GS(x)); one
-// expression keeps the steps in stack temporaries and spills GS(x) first.
+// The graphics settings by number, and GS_LERP, which takes v from the range (n, x) to the range (nv, xv), in
+// place.
 #define GS(x) g_graphicsSettings.getGraphicsSetting((eGRAPHICSSETTINGTYPE)(x))
 #define GS_LERP(v, n, x, nv, xv) { v -= GS(n); v /= GS(x) - GS(n); v = v * (GS(xv) - GS(nv)) + GS(nv); }
 enum {
@@ -50,21 +46,16 @@ enum {
 	GST_GIZA_MESH        = 71
 };
 
-// Scales a vector in place. The scale expression is repeated per component;
-// VC7 computes it once and consumes it in the last multiply, which a float
-// local does not reproduce (PathPoint).
+// Scales a vector in place; s is worked out for each component.
 #define VSCALE(v, s) { (v).x = (v).x * (s); (v).y = (v).y * (s); (v).z = (v).z * (s); }
 
 typedef char CPlayerSizeCheck[sizeof(CPlayer) == 0x1178 ? 1 : -1];
 
 // Address: 0x00084200
 // Status: matching
-// The stamina is set from staminaMax after the other resets (the original's
-// mov edx, [eax]; mov eax, edx); the effect points of file 6 + 0x1328 are
-// 16-byte entries (indexed as D3DVECTOR4), and the effect parameters at
-// 0x1C/0x20 are floats (stored as immediates although ebx holds 0).
-// Built by the player state (CPlayerInput::CPlayerInput) from its
-// mission manager slot.
+// Made by CPlayerInput from its slot of the mission manager: takes the character's stats, points and tables,
+// loads its files and puts everything back to the start. The first player with a camera keeps its cans and
+// stamina.
 CPlayer::CPlayer(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, PlayerSetup * slot)
 	: CPlayerBase(lpParent, ActID, Flags) {
 	this->m_dwDrawChildMask = 4;
@@ -1258,12 +1249,8 @@ void CPlayer::DrawListEvent(unsigned phase) {
 
 // Address: 0x00084E80
 // Status: matching
-// The angles of w come from Pitch and Roll, expanded here:
-// written out (any spelling or cast of the sum) w.z is squared first or the
-// epilogue pops f before pop ebp.
-// Places the player on a path: moves (index, t) by pathStep, aims at the
-// point pathLookahead further on, sets the angles from that direction, and keeps
-// the offset of the interpolated point from base in drawOffset.
+// Places the player on a path: moves (index, t) by pathStep, aims at the point pathLookahead further on,
+// takes the angles from that direction, and keeps in drawOffset where the point between lies from base.
 void CPlayer::PlaceOnPath(D3DVECTOR * base, D3DVECTOR * dir, GrindPathNode * points, int count, int index, float t, BOOL backwards) {
 	D3DVECTOR a;
 	D3DVECTOR w;
@@ -1433,11 +1420,8 @@ void CPlayer::MoveOnPath(D3DVECTOR * out, GrindPathNode * points, int count, int
 
 // Address: 0x00082CA0
 // Status: matching
-// The scale is a float local: written inside VSCALE, the lea of vSum's
-// argument is scheduled before the fsub.
-// The point at distance from from along the path, searching from index
-// forward or backwards; out is extended along the last segment when the
-// search does not leave the first segment.
+// The point of the path at distance from from, searched from index on, forwards or backwards. When the first
+// point is already far enough, the step goes along the segment that from lies on.
 void CPlayer::PathPointAt(D3DVECTOR * out, D3DVECTOR * from, GrindPathNode * points, int count, int index, float t, BOOL backwards, float distance) {
 	D3DVECTOR dir;
 	D3DVECTOR a;
@@ -2273,13 +2257,9 @@ void CPlayer::ContactPush(D3DVECTOR * out, CollisionContact * contact) {
 
 // Address: 0x0007F140
 // Status: matching
-// The depth products in parentheses give the original's schedule: push ebp
-// and the vDot argument leas of each moved plane go into the x component.
-// Without them VC7 issues the x component without filling and they land one
-// component later (family 6, product casts). Same in PushOut3.
-// Push-out vector of two contacts: half the sum of their pushes when the
-// normals are within 30 degrees, else from the intersection of the two
-// contact planes moved by their depths.
+// The push out of two contacts: half the sum of their pushes when their normals are within 30 degrees, else
+// from the line where the two planes, moved by their depths, meet. The parentheses round the products order
+// the code.
 void CPlayer::PushOut2(D3DVECTOR * out, CollisionContact * contacts) {
 	if (FAbs(vDot(&contacts[0].plane.normal, &contacts[1].plane.normal)) > 0.866f
 		&& contacts[0].depth != 0.0f && contacts[1].depth != 0.0f) {

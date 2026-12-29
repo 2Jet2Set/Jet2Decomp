@@ -202,12 +202,8 @@ BOOL CCarriedBall::GetCarrierAfterLap(int * controllerIndex, int * team) {
 
 // Address: 0x00014CE0
 // Status: matching
-// The state store is written in each release arm. VC7 merges the copies
-// after allocating registers; sharing it in the source instead swaps the
-// action and carrier registers (edi and ebx).
-// Throws the object from the carrier. When the carrier throws it to (or
-// drops it for) a team mate (mode is 0 and receiverIndex is a player of the same
-// team) the object goes to that player, otherwise it is let go.
+// Throws the ball from its carrier. With mode 0 it goes to the player receiverIndex when that is a team mate;
+// otherwise it is let go.
 int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR * position, D3DVECTOR * direction, D3DVECTOR * previousPosition, int mode) {
 	CBall * action = (CBall *)g_lpActMan->GetAction(eACTID_BALL);
 	if (this->state != 2 || action == NULL || controllerIndex != this->controllerIndex) {
@@ -243,11 +239,8 @@ int CCarriedBall::ThrowBall(UINT controllerIndex, int receiverIndex, D3DVECTOR *
 
 // Address: 0x00014E20
 // Status: matching
-// One shared tail after an if/else-if (VC7 duplicates it into the first
-// branch); an early return in the first branch saved esi before the section
-// test and added in another register order.
-// Moves the carrier on to a section of the race path and adds the distance
-// (the shorter way round the lap) to its progress.
+// Moves the carrier on to a section of the race path and adds the way there, the shorter one round the lap,
+// to its progress.
 void CCarriedBall::MoveToSection(int section) {
 	if (this->state == 2) {
 		if (section != this->section) {

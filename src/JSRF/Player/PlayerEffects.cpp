@@ -30,19 +30,12 @@ float __cdecl FAbs(float x);
 float __cdecl FSqrt(float x);
 extern int g_texIndexPerStage[4];
 
-// The speeds at which the grinding effects of the player start and are at full
-// strength come from the graphics settings (GST_GRIND_NS and GST_GRIND_XS,
-// scaled by 10000 * 4.6296295e-06), the strengths there are GST_GRIND_NR and
-// GST_GRIND_XR. The original multiplies by the two constants one after the
-// other; the parentheses keep VC7 from folding them into one.
+// A speed setting of the grind effects: GRIND_NS where they start, GRIND_XS where they are at full strength
+// (GRIND_NR and GRIND_XR are the strengths there). The parentheses keep the two factors apart.
 #define grindSetting(setting) ((g_graphicsSettings.getGraphicsSetting(setting) * 10000.0f) * 4.6296295e-06f)
 
-// The strength of the speed effects for a speed: GST_GRIND_NR below
-// GST_GRIND_NS, GST_GRIND_XR above GST_GRIND_XS, and between the two in
-// proportion, then limited to 0..1. A macro, as the original reloads the
-// speed for every FAbs call; the proportion is computed in two statements
-// (written as one expression, VC7 gives its two temporaries each other's
-// stack slots in the first of the two expansions).
+// The strength of the speed effects: GRIND_NR below the speed GRIND_NS, GRIND_XR above GRIND_XS, in
+// proportion between the two, then limited to 0 to 1.
 #define speedEffectStrength(strength, player) { \
 	if (FAbs((player)->speedForwards) < grindSetting(eGRAPHICSSETTINGTYPE_GRIND_NS)) { \
 		strength = g_graphicsSettings.getGraphicsSetting(eGRAPHICSSETTINGTYPE_GRIND_NR); \
@@ -57,13 +50,9 @@ extern int g_texIndexPerStage[4];
 	strength = fmax(strength, 0.0f); \
 }
 
-// Keeps one effect of CEffectManager in step with whether it is wanted:
-// starts it (CreateEffect) the first time, shows it again after it was hidden
-// (SetEmissionStopped), moves it (SetPosition), points it (SetDirection, when dir is
-// given) and scales it (SetBlend, when useScale is set); an unwanted effect
-// that is shown gets hidden. A macro: the original recomputes every argument
-// address at each use, where an inline function's parameters are kept in
-// registers (and spill the player pointer).
+// Keeps one effect of CEffectManager in step with whether it is wanted: starts it the first time, shows it
+// again after it was hidden, moves it, points it (when dir is given) and scales it (with useScale); hides it
+// when it is not wanted.
 #define keepEffect(effects, handle, active, wanted, type, position, spawnDir, dir, useScale, scale) { \
 	if (wanted) { \
 		if (*(handle) < 0) { \
@@ -349,14 +338,9 @@ CWindEffect::~CWindEffect() {
 		} \
 		break;
 
-// Chooses the wind that whirls round the player as it turns round on a rail
-// (12 animations, one effect while it faces backwards and another when not) and keeps it in step with the player: started, moved
-// and aimed along the player's up vector (turned by the angles at 0xCC8, 0xCCC
-// and 0xCD0), stopped when the animation has none; it also stops whenever the
-// player's movementState is not 3.
-// The original's three "kind = id" stores, one ending each branch of the
-// update, are VC7's tail duplication of the one store written after the
-// if/else; written in each branch, two of them merge.
+// The wind that whirls round the player when it turns round on a rail (12 animations, effect 4 facing
+// backwards and 5 otherwise). It follows the player's attach point 11, points along the player's up vector,
+// and stops when the animation has none or the player leaves the rail.
 // Address: 0x00096070
 // Status: matching
 void CWindEffect::Exec1Default() {

@@ -10,9 +10,8 @@ search each frame, and CTextureSlots, the texture slots by key (CTextureSlots.hp
 #include <xtl.h>
 #include "PlaneRegionManager.hpp"
 
-// A registered point (0x5C bytes, operator new in AddPoint). The bucket
-// lookups by id walk the next link of the list of all points, not the bucket
-// link (every lookup in the original does this).
+// A registered point. The lookups by id start at the bucket but follow next, the list of all points, not
+// bucketNext; they find a point all the same, as the later points of a bucket come later in that list too.
 struct RegisteredPoint {
 	D3DVECTOR         position;   // 0x00
 	int               type;       // 0x0C, bit of a query's type mask

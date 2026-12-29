@@ -548,12 +548,8 @@ void CBouncingStageObjects::DrawListDefault(unsigned phase) {
 
 // Address: 0x000BCC00
 // Status: matching
-// The two projections are one float[2] local: that gives the original's
-// 8-byte frame, with the first in the lower slot and the second kept on the
-// x87 stack (as separate locals, VC7 reused the dead argument slot instead).
-// Sets how far the model of the object is lifted (lift) so that it rests
-// on its radius: the larger of two projections of the extents of the record
-// onto the turned axes, then the radius less that.
+// Sets lift, how far the model is raised so that it rests on its radius: the larger of two projections of its
+// extents on the turned axes, then the radius less that.
 void CBouncingStageObjects::SetRestLift(UINT index) {
 	float projection[2];
 	UINT flags = this->objects[index].data.flags;

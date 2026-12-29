@@ -302,11 +302,8 @@ void CFireKaijin::FadeOut() {
 
 // Address: 0x000D8440
 // Status: matching
-// The backward walk starts in the variable that holds the current index (no separate
-// copy: with one the original's edx goes to ebx and the loop counter to the stack);
-// forward is declared before back for the FPU stack order.
-// Finds the point of the list nearest to the player among those that stop, and
-// which way along the list is shorter to it.
+// Finds the point nearest to the player among those the flame is aimed from (targetCount), and goes one point
+// toward it, the shorter way along the list.
 void CFireKaijin::ChooseNextPoint() {
 	float best = 10000.0f;
 	UINT nearest = 0;

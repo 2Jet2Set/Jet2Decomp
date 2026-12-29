@@ -118,11 +118,8 @@ inline void CStageCarObject::DrawListEvent(unsigned phase) {
 
 // Address: 0x000BB7B0
 // Status: matching
-// State 0 places the object and makes its collider; state 1 keeps the
-// handle of its position and registers the collision file each frame
-// (state 3 only registers); state 4 fades the object out and returns to
-// state 0; state 10 deletes it. The test of bit 30 after setting it in state
-// 1 is dead code that the original keeps.
+// State 0 places the object and makes its collider; 1 registers its collision while its region is visible, 3
+// always; 4 fades it out and starts again; 10 deletes it.
 void CStageCarObject::Exec0Default() {
 	switch (this->state) {
 	case 0:
@@ -168,7 +165,7 @@ void CStageCarObject::Exec0Default() {
 	case 1:
 		if (this->handle != -1 && g_stageRegions.IsVisible(this->handle)) {
 			if (this->collision->riderCnt > 0) {
-				this->flags |= 0x40000000;
+				this->flags |= 0x40000000;   // a defect: set ahead of the test, so the sound never plays
 				if (!(this->flags & 0x40000000) && this->data.effect != -1) {
 					this->soundHandle = PlayObjectSound(this->fileIndex, 0, this->data.effect, &this->position, this->soundHandle);
 				}

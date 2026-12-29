@@ -254,10 +254,8 @@ void CPlayer::PoseSkating() {
 	this->animationFlags = 0;
 }
 
-// The animationFlags reset is written once after the if/else: VC7 duplicates it into
-// both return paths and keeps the zero in ebx for the whole function (pushes of
-// every 0 and 0.0f argument). Written in each path with an early return, every
-// zero is an immediate instead.
+// Poses fast skating: backwards one animation; forwards two blended by the speed, then the boost pose and the
+// lean to either side by the stick.
 // Address: 0x0009D5E0
 // Status: matching
 void CPlayer::PoseSkatingFast() {
@@ -374,9 +372,8 @@ void CPlayer::PoseSlideSlopeDown() {
 	this->animationFlags = 0;
 }
 
-// Each outcome sets all of its fields: VC7 hoists the pair common to both
-// outcomes of AdvanceMotionFrame above the branch, emits it reversed, and pops edi
-// before it.
+// Poses the motion an event has set and moves it on by half a frame; animationDone at its end, or without
+// one.
 // Address: 0x0009DBD0
 // Status: matching
 void CPlayer::PoseEventMotion() {
@@ -468,12 +465,8 @@ void CPlayer::PoseFirstThenFollow() {
 	}
 }
 
-// PoseFirstThenFollow with the lean of the slope (slopeFactor, smoothed toward SlopeFactor at the end)
-// blended into each pose by EntryAnimationVariant (1 uphill, 2 downhill).
-// The animation frame is the member written at each use, not a `float * frame` local as in
-// PoseFirstThenFollow. With the local, VC7 keeps next in a register through state 0 and addresses
-// the frame as [esi + 0xE80]; with the member, &animationFrame takes edi in state 0 and next is
-// spilled there (stored at [esp + 0x1c] before the switch), as in the original.
+// As PoseFirstThenFollow, with each pose blended towards its uphill or downhill variant by slopeFactor, which
+// follows SlopeFactor smoothly.
 // Address: 0x0009DF80
 // Status: matching
 void CPlayer::PoseFirstThenFollowSlope() {

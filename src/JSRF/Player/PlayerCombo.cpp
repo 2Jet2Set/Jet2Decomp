@@ -198,13 +198,7 @@ int CPlayer::ThrowBombOrBall(int isBall, int targetId) {
 	return 1;
 }
 
-// Starts the throw of an item (see ThrowBombOrBall for the version that aims at
-// a target): the player drops it behind. The direction code is 7 when
-// IsFacingBackwards holds, else 0; the original compares it with 1, so the
-// result is always 0x102.
-// The store of 6 to throwTimer is written in both cases of the switch, as in
-// ThrowBombOrBall: VC7 merges it into one store scheduled after pop ebx; written
-// once before or after the switch it lands before the pop.
+// Places a mine: like ThrowBombOrBall, but the player drops it behind.
 // Address: 0x0009B9B0
 // Status: matching
 int CPlayer::PlaceMine() {
@@ -240,6 +234,7 @@ int CPlayer::PlaceMine() {
 	this->throwWaitsForAnimation = 0;
 	int clip;
 	switch (direction) {
+	// a defect: direction is 0 or 7, so the clip is always 0x102
 	case 1:
 		clip = 0x103;
 		this->throwTimer = 6;
@@ -399,11 +394,7 @@ void CPlayer::PlayProfKGotGraffitiSoul() {
 	}
 }
 
-// Shows the popup (type 0) for the table entry of the animation.
-// The value is read in each arm of the if, the table at popupTable written out
-// in each (no table local): VC7 then loads the flag before the table, pushes
-// edi before the branch and merges the two g_trickNameIds loads after it. A
-// table local, a ternary or an index local give other registers.
+// Shows the popup of the trick's name, if the animation has a row in popupTable.
 // Address: 0x0009BF70
 // Status: matching
 void CPlayer::ShowGrindPopup(int animation, int nameGroup) {

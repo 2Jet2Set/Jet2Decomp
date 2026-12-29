@@ -8,10 +8,8 @@ extern BOOL g_alphaBlendEnabled;
 
 // Address: 0x0010B740
 // Status: matching
-// The choice between the two kind loops is a second switch (cases 5 and 6, default), as in
-// CPlayerBadges: an if on the same value lets VC7 thread the slot switch's cases past the test.
-// Sets the slot of each marker by the kind of game (global 0x1BA), then the kind of each marker:
-// from the characters of the players (kinds 5 and 6) or from globals 0x1BC-0x1BF.
+// Sets the team slot of each marker by the team setup (global 0x1BA), then the kind of each: from the
+// players' characters (setups 5 and 6) or from the globals 0x1BC to 0x1BF.
 CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	UINT players;

@@ -22,12 +22,9 @@ static int g_squadEnemyTaggedAnimations[0x28] = { 0, 1, 32, 32, 32, 32, 32, 32, 
 
 // Address: 0x000C9420
 // Status: matching
-// Each sphere-collider branch writes its mask and part types as constants (VC7
-// keeps the type in ecx and cross-jumps the three tails); the moving case shares
-// one call of addColliderSphereQuery after its if/else, the static case has its
-// own. The segment end points are struct copies with y adjusted afterwards. The
-// zero block is written twice because the original lays the early one out inline
-// and jumps back to it from the end.
+// Queues the queries of the frame. The body sphere goes in unless the member lies still; one that is thrown
+// (0x200000) can hit others with it (mask 4, type 2). A member that dives or lies (0x2000000) has a query at
+// each of its three feet; any other that moves has one for the floor, one at its middle and one along its step.
 void CSquadEnemy::UpdateCollisionQueries() {
 	UINT flags = this->flags;
 	if (flags & 0x100) {
@@ -219,8 +216,7 @@ void CSquadEnemy::AddSweepQuery() {
 
 // Address: 0x000C9CC0
 // Status: matching
-// The float result is the constant 0 that the original loads for the caller. The
-// height goes through a local: y + v, v + y and += all load verticalSpeed first.
+// Moves one frame ahead along the heading and lets the fall go on. The result is always 0.
 float CSquadEnemy::MoveForward() {
 	if (this->flags & 0x200) {
 		this->speed = 0.0f;
@@ -281,17 +277,14 @@ void CSquadEnemy::ApproachSpeed(float targetSpeed) {
 
 // Address: 0x000C9EB0
 // Status: matching
-// The test of the owner reads the member (so VC7 keeps the null test after the
-// dereference); the calls use a local, which keeps the owner in esi across them.
-// The offsets from the node (this is the node at 0x44 in the original) come out
-// the same as the plain method's.
+// Leaves the squad; with the owner's flag 0x2000 set (beaten) it also deletes the owner.
 void CSquadEnemy::RemoveFromOwner() {
 	CSquadAttack * machine = (CSquadAttack *)this->walker->owner->attack;
 	if (machine->current == this) {
 		machine->current = this->next;
 	}
 	CMissionMember::RemoveFromOwner();
-	if ((this->owner->flags & 0x2000) && this->owner != NULL) {
+	if ((this->owner->flags & 0x2000) && this->owner != NULL) {   // the null test comes after the use
 		CMissionObject * owner = this->owner;
 		owner->SetDelete(owner);
 		owner->SetDeleteChild(owner->m_lpChild);
@@ -330,8 +323,7 @@ void CSquadEnemy::AimDive() {
 
 // Address: 0x000CA070
 // Status: matching
-// Defined `inline` (and kept out of line) so that VC7 compiles it after its
-// callers: otherwise Airborne assumes that ecx survives the call.
+// Sets flag 4 once the player touches the body.
 void CSquadEnemy::MarkPlayerContact() {
 	UINT flags = this->flags;
 	if (!(flags & 4)) {
@@ -369,13 +361,7 @@ void CSquadEnemy::PushAwayFromContacts(CollisionQuery * query, D3DVECTOR4 * sphe
 
 // Address: 0x000CA1C0
 // Status: matching
-// Each arm copies its contact point before taking the normal, adds the offset
-// and stores the draw position (x before z) and the normal itself: VC7 merges
-// the identical tails after register allocation, and the split gives the
-// original's registers and the lea of the point (docs/compiler.md, identical
-// arms). With vAddProd in both arms VC7 computes sphere->w + 1.0f before the
-// test and keeps it on the x87 stack, as the original does. One tail after the
-// if steps the hit pointer to the point instead (add eax).
+// Stops the step at the first contact of the swept sphere, 1 off it, and keeps its normal (flag 0x200).
 void CSquadEnemy::StopAtSweepContact(CollisionQuery * query, D3DVECTOR4 * sphere) {
 	SegmentHits hits;
 	void * hit;
@@ -415,17 +401,12 @@ static inline void FlatDiff(D3DVECTOR * out, const D3DVECTOR * a, const D3DVECTO
 
 // Address: 0x000CA2F0
 // Status: matching
-// The compiler moves no store across those through a pointer: the differences (FlatDiff) keep
-// the clear of flag 0x40 ahead of the loads, and the speed (`pace`) keeps those of the arrive
-// distance and the heading ahead of the x87 code behind them.
-// Walks toward its place in the formation (origin) and, near it, toward the
-// player. Returns the horizontal distance minus the speed. The mission's word at
-// 0x5C is read as a float (the speed near the player). One variable holds the sum
-// of squares and then the distance (they share a stack slot in the original).
+// Walks toward its place in the formation (origin) and, near it, turns toward the player. Returns the
+// horizontal distance less the speed.
 float CSquadEnemy::WalkToPlace() {
 	this->flags &= ~0x40;
 	D3DVECTOR direction;
-	float * pace = &this->speed;
+	float * pace = &this->speed;   // the pointer keeps the reads below in the original's order
 	FlatDiff(&direction, &this->origin, &this->nextPosition);
 	float distance = direction.x * direction.x + direction.z * direction.z;
 	distance = FSqrt(distance);
@@ -730,8 +711,7 @@ void CSquadEnemy::PlayStand() {
 
 // Address: 0x000CAED0
 // Status: matching
-// The scale of the last call is computed from blendWeight just stored (one load of
-// walkBlend, stored with fst), which lets VC7 merge the tails of the two calls.
+// Walks, with animation 14 blended in by how far the member has moved.
 void CSquadEnemy::PlayWalk() {
 	float moved;
 	Motion * limit;

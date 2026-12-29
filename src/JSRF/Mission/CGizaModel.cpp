@@ -328,8 +328,4 @@ void CGizaModel::DrawPartsByMaterial(CModel * other) {
 // Address: 0x0003E210
 // Status: matching
 // Symbol: ??_GCGizaModel@@UAEPAXI@Z
-// CGizaModel::`scalar deleting destructor', folded with those of the other
-// CModel subclasses into this body. Its destructor call goes to the
-// thunk at 0x000425C0 (a jump to ~CModel, shared by the CModel subclasses
-// and kept in the object of CPaintModel): the destructor the
-// compiler writes for this class is one of them.
+// CGizaModel::`scalar deleting destructor'; the linker folds those of the other CModel subclasses into it.

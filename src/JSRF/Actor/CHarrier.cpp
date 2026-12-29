@@ -115,10 +115,6 @@ CHarrier::~CHarrier() {
 
 // Address: 0x000DBBA0
 // Status: matching
-// The test of fades 1 and 2 is held in a BOOL: written directly in the if
-// (else-if chains, the nested form, &&, a reversed test, a temporary for the
-// new flags) the compiler lays the other fade block first; through the BOOL
-// the || keeps the original cmp 1, je; cmp 2, jne layout.
 void CHarrier::Draw(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
@@ -137,6 +133,7 @@ void CHarrier::Draw(unsigned phase) {
 		g_missionGeometry->UpdatePointSprite(this->point);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
+		// kept in shown: tested in the if itself, the two arms would change places
 		BOOL shown = this->visibility == 1 || this->visibility == 2;
 		if (shown) {
 			model->flags |= 0x10;
@@ -171,10 +168,6 @@ void CHarrier::Draw(unsigned phase) {
 
 // Address: 0x000DBD80
 // Status: matching
-// The test of fades 1 and 2 is held in a BOOL: written directly in the if
-// (else-if chains, the nested form, &&, a reversed test, a temporary for the
-// new flags) the compiler lays the other fade block first; through the BOOL
-// the || keeps the original cmp 1, je; cmp 2, jne layout.
 void CHarrier::DrawFreezeCam(unsigned phase) {
 	if (this->owner->flags & 0x8000000) {
 		return;
@@ -188,7 +181,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 		RotateZ(this->owner->angles.z);
 		PointWalkParams * params = this->params;
 		this->visibility = g_missionGeometry->GetVisibility(model, &this->viewSphere, params->nearLimit, params->fadeDistance, params->goneDistance);
-		BOOL shown = this->visibility == 1 || this->visibility == 2;
+		BOOL shown = this->visibility == 1 || this->visibility == 2;   // in a flag of its own, as in Draw
 		if (shown) {
 			model->flags |= 0x10;
 		} else if (this->visibility == 3) {
@@ -246,10 +239,7 @@ void CHarrier::Patrol() {
 
 // Address: 0x000DBFA0
 // Status: matching
-// One store of the yaw at the bottom and no return: the compiler copies that
-// last statement to the paths that reach it, and the copy on the unequal
-// path loads the owner again.
-// State 4: turns toward the point for a while.
+// State 4: turns toward the point; after 180 frames, and once the turn is done, goes on to state 2.
 void CHarrier::TurnToPoint() {
 	Angles angles = this->owner->angles;
 	D3DVECTOR direction;
@@ -340,13 +330,14 @@ void CHarrier::Rearm() {
 
 // Address: 0x000DC1F0
 // Status: matching
-// The id is read through a pointer set up ahead of the loop (add eax, 0xC before the count test).
-// When the first rider is the player, sets the flag 0x1000000 and, with more than one point, turns to the next point (state 4); then registers the collision. The pointer stays on the first rider, a defect of the original.
+// When the first rider is the player, sets the flag 0x1000000 and, with more than one point, turns to the
+// next point (state 4); then registers the collision.
 void CHarrier::UpdateCollision() {
 	ObjectCollisionNode * collision = this->objectCollision.collision;
 	int * actId = &collision->riders[0].actId;
 	this->owner->flags &= ~0x1000000;
 	UINT i = 0;
+	// a defect: actId stays on the first rider, so no other is tested
 	while (i < this->objectCollision.collision->riderCnt) {
 		if (*actId == 0x2C) {
 			this->owner->flags |= 0x1000000;

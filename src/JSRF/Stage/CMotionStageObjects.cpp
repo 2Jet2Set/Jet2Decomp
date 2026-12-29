@@ -199,11 +199,8 @@ inline void CMotionStageObjects::DrawListUncoveredPause(unsigned phase) {
 
 // Address: 0x000B2D20
 // Status: matching
-// The switch order (3, 2, 1) follows the original; phase 2 stores the depth once
-// after its if/else (written in both arms, VC7 kept the entry number in ebx and
-// 1 in ebp instead of the original's stack slot and ebx).
-// Draw list: phase 1 draws every visible entry, phase 2 places them (and the
-// action takes the depth of the last), phase 3 draws the placed ones.
+// Draws the entries in sight: phase 1 draws every one, phase 2 places them (the action takes the depth of the
+// last) and phase 3 draws the ones placed.
 void CMotionStageObjects::DrawListDefault(unsigned phase) {
 	UINT i;
 	for (i = 0; i < this->count; i++) {

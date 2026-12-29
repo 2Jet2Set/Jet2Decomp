@@ -11,8 +11,7 @@ written in this file yet). It derives from CActBase and from CMissionMember, lik
 #include "../Files/Files.hpp"
 #include "../Core/KeyframeAnimation.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the object registers
+// The mark of the tag and the tag that the object registers
 // Address: 0x002188E8
 static TagMarkSource g_searchLightTagMark = {
 	{ {
@@ -158,8 +157,6 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_SEARCHLIGHT, 0, 0);
 	this->models = file->models;
 	this->sphere = this->models[0]->wholeMesh->sphere;
-	// g_drawSphereTemplate is a global: VC7 would move the loads of a static above the stores of the point before, as it
-	// may not when the data could alias them.
 	this->drawSphere = g_drawSphereTemplate;
 	this->animations = file->animations;
 	this->glowFrame = 0.0f;
@@ -608,11 +605,10 @@ int CSearchLight::TurnToTarget() {
 
 // Address: 0x000E4C20
 // Status: matching
-// Pushes the end of the segment out of the walls: the segment from +0xDC to
-// +0xE8 is tested against the stage and the objects, and again from the other
-// end; the end point moves to the middle of the two contacts, or is pushed along
-// the normal by 10.
-// A contact behind the start reverses the push, and VC7 threads the tests of reversed straight to the arms.
+// Aims (state 1) when the beam's cylinder touches the player and goes back to the sweep (3) when it no longer
+// does. Then takes probeTo, the end of the beam, out of the walls: traced from both ends, it goes to the
+// middle of the two contacts; with one contact only, 10 along the normal, or against it when the wall was
+// found from the far end.
 void CSearchLight::TraceBeam() {
 	if (this->cylinderQuery.results != NULL) {
 		if (this->state != 2) {

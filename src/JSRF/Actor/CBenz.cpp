@@ -229,12 +229,8 @@ void CBenz::PlaceAtStart() {
 
 // Address: 0x000D6A00
 // Status: matching
-// The parameters are cast in place, not held in a local: with a local
-// pointer the allocator reuses eax for the limit and takes ecx for
-// &viewSphere, so the helper object is loaded after the address; cast in
-// place the limit goes to ecx, the address to edx and the helper object is
-// loaded between the pushes as in the original. count <= 2 (not < 3) gives
-// the shared constant 2 in eax.
+// Waits until its place is out of view, then appears there and sets off (state 2); with two points or fewer
+// it goes to state 5.
 void CBenz::WaitForPlayer() {
 	if (!g_missionGeometry->IsSphereInView(&this->viewSphere, this->params->goneDistance)) {
 		this->owner->flags &= ~0x101;
@@ -616,13 +612,9 @@ void CBenz::WalkToPlayer() {
 // Address: 0x000D7540
 // Status: matching
 // Symbol: ?IsPlayerNearRoute@CBenz@@QAEHH@Z
-// Defect of the original: the neighbour before the nearest point is `i - 1` (the loop
-// counter, the count after the search) where `nearest - 1` was meant; the original
-// computes lea eax, [edi - 1] from the counter. One segment local serves both neighbours
-// (the frame is 0x50 bytes); the first dot product is its own local (reusing best swaps
-// the slots of best and nearest); the limit FAbs(dot) is taken before FAbs(along).
-// Whether the player is near the route (within the reach of the segments around the point nearest to the player); otherwise it picks the neighbour that the
-// player is more in line with and stores it as the next index (0x3C).
+// Whether the player is within routeDistance of the route, on the stretches next to the point nearest to the
+// player. If not, and updateIndex is set, index becomes that point or the one after it, by the direction the
+// object moves in.
 BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
@@ -643,7 +635,7 @@ BOOL CBenz::IsPlayerNearRoute(BOOL updateIndex) {
 	D3DVECTOR hit;
 	D3DVECTOR direction;
 	if (nearest > 0) {
-		before = i - 1;
+		before = i - 1;   // a defect: nearest - 1 was meant; i is count here, so this is always the last point
 	} else {
 		before = this->count - 1;
 	}

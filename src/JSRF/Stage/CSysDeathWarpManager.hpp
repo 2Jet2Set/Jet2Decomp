@@ -12,8 +12,6 @@ against them (CPlayer keeps one member each).
 #include "../../MUSASHI/CollisionPlane.hpp"
 
 
-// MUSASHI geometry helpers (fastcall: first two arguments in ecx, edx)
-
 // A region as read from the mission data: four points per section (0x30
 // bytes each) and the data the region hands to a member that enters it
 struct DeathWarpSection {

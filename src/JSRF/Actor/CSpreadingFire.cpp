@@ -122,11 +122,8 @@ void CSpreadingFire::AddFlame() {
 
 // Address: 0x000DA5B0
 // Status: matching
-// tail and head are plain member reads: VC7 merges the repeated reads itself into ebx and ebp, and leaves the reads at the
-// bottom of the loops alone. With locals for them it folds the copy of the index into the first test.
-// Picks the flame to spread from, the one with the lowest state (the oldest wins
-// a tie), and moves it on one step: 0 goes to 1, 1 to 4. Returns its index, or -1
-// when there is none (the fire stops spreading then).
+// Picks the flame to spread from, the one with the lowest state (the oldest wins a tie), and moves it on one
+// step: 0 goes to 1, 1 to 4. Returns its index, or -1 when there is none (the fire stops spreading then).
 int CSpreadingFire::PickFlame() {
 	UINT index;
 	int best = -1;

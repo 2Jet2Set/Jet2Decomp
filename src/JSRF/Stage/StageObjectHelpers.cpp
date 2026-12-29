@@ -625,11 +625,10 @@ int IsSortedModel(UINT modelKey) {
 
 // Address: 0x000BAA30
 // Status: matching
-// Sets up the model `index` of a stage object file from a table of flag words: the number of the file picks the function that maps the index to the flags (files 1 to 3; the others a fixed word). Bit 31 selects the first of two ways to start
-// the slot, 0x2000000 the slot call to use, 0x20000000 the state and the
-// default of the four floats, bits 8 to 11 a fresh handle for the slot and
-// bits 4 to 7 one of the four values of the set. The statics ModelBitsFile1,
-// ModelBitsFile2 and ModelBitsFile3 take the index in eax.
+// Makes the shared model of a stage object file by a word of flags that the file's number and the index
+// select. 0x80000000 and 0x20000000, 0x10000000 choose the draw mode, 0x2000000 gives an outline, 0x4000000
+// keeps the transformation of the second texture; 0xF00, 0x80 to 0x10 or 0x4000000 name the texture of stage
+// 1.
 void SetupStageObjectModel(StageObjFile * file, UINT index, ModelNode * nodes) {
 	UINT bits;
 	switch (file->fileNumber) {

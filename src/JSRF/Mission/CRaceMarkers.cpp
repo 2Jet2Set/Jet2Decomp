@@ -145,12 +145,9 @@ CRaceMarkers::~CRaceMarkers() {
 
 // Address: 0x0010AF10
 // Status: matching
-// The four marker compares of the ball's team are a loop (fully unrolled by VC7); written out they
-// let the scheduler store the team before the player.
-// Phase 0 counts the players that have a character (all the controllers with the same flag of the
-// mission, or the cameras allocated) and, once every marker has one, moves the used markers to the
-// front and goes to phase 1; phase 1 makes the plates and the icons; phase 2 follows the progress
-// of each player along the lap, and the progress of the player of the ball's team.
+// Phase 0 waits until every marker's player has a character and moves the used markers to the front; phase 1
+// makes their plates and icons; phase 2 follows each player's progress along the lap, and that of the player
+// who carries the ball.
 void CRaceMarkers::Exec0Default() {
 	int found = 0;
 	int multiple = 0;

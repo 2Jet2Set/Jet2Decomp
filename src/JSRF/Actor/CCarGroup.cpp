@@ -10,13 +10,7 @@ the parent of the cars CTrackCar).
 
 // Address: 0x000B3E10
 // Status: matching
-// Binary search of the points of a track for the one whose distance range holds
-// `distance`, between the points first and last (-1: none). One result and one
-// return: every outcome is assigned to `result` (VC7 keeps the -1 in edi and
-// copies it at the shared exit, as the original). The repeated conversions of
-// table[first] and table[last] are CSEs (the first stays on the x87 stack).
-// Returning the second search directly makes VC7 turn it into a loop; early
-// returns or a pointer local for table[first] change the registers.
+// Binary search of the track points from first to last for the one whose stretch holds distance; -1 for none.
 int CCarGroup::FindTrackSegment(CarTrackPoint * table, float distance, UINT first, UINT last) {
 	int result = -1;
 	if ((float)table[first].distance <= distance && distance <= (float)table[last].distance) {
@@ -215,14 +209,8 @@ static inline float readFloat(float & x) { return *(volatile float *)&x; }
 
 // Address: 0x000B46E0
 // Status: matching
-// The two arguments of the heading are in parentheses: without them the store of angles[1] comes ahead of the
-// compare of b.y with a.y (a scheduler tie the parentheses turn). The first distance is read through readFloat
-// (above): the two sums distance + lookAhead load distance first in the original, and VC7 orders them by its
-// numbering of the reads before the sum: two extra member stores or four or eight extra copies before the first
-// call flip it, dead reads, declarations and union, sub-struct or pointer paths do not.
-// Moves a car along the track: its position is the middle of the track points
-// at its distance and one step ahead, the step changes by 0.2 a frame to keep
-// the points length apart, and the heading and the turn angles follow.
+// Moves a car along the track: it stands midway between the track points at its distance and one step ahead,
+// and turns with them. The step changes by 0.2 a frame to keep the points length apart.
 void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 	D3DVECTOR a;
 	D3DVECTOR b;
@@ -292,9 +280,7 @@ void CCarGroup::MoveAlongTrack(CTrackCar * child) {
 	child->position.z = this->spec.position.z + child->position.z;
 }
 
-// out = from * (1 - t) + to * t. Not a function of the original image: VC7
-// expands it at every call. The parentheses give the `to` product the weight
-// that makes VC7 evaluate it first, as the original does.
+// out = from * (1 - t) + to * t. Without the parentheses the products are taken in the other order.
 inline void BlendVector(D3DVECTOR * out, D3DVECTOR * from, D3DVECTOR * to, float t) {
 	out->x = (to->x * t) + (1.0f - t) * from->x;
 	out->y = (to->y * t) + (1.0f - t) * from->y;

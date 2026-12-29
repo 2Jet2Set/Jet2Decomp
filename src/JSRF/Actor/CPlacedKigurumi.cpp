@@ -15,8 +15,7 @@ destructor 0x000E3060 (slot 0) calling it.
 #include "CPlacedKigurumi.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the object registers
+// The mark of the tag and the tag that the object registers
 // Address: 0x002184A8
 static TagMarkSource g_placedKigurumiTagMark = {
 	{ {

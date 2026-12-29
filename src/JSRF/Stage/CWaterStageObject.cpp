@@ -11,8 +11,6 @@ Functions are in original address order except the constructor, defined first.
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
 
-// File statics after g_stageObjectRng. Plain statics matter: reached through a cast of the address of
-// another global, VC7 assumes the stores through this alias them and keeps their order.
 // Address: 0x00257C84
 static float g_bobOffset = 0;
 // Address: 0x00257C88
@@ -202,9 +200,9 @@ CWaterStageObject::~CWaterStageObject() {
 
 // Address: 0x000BE280
 // Status: matching
-// Looks the players up (up to four, the actions 0x2C to 0x4B) for their
-// positions and distances, bobs the object, advances its phase and registers
-// the collision. With a reflection and fewer than three players it also keeps the place of the first player's camera, puts the reflection on the surface at the first player and queues the boxes.
+// Bobs the object, moves its phase on, registers its collision and takes the positions and distances of the
+// first four players. With a reflection and at most two players it also takes the place of the first camera,
+// puts the reflection under the first player and queues the boxes.
 void CWaterStageObject::Exec0Default() {
 	this->playerCount = 0;
 	this->playersFound = 0;
@@ -271,12 +269,8 @@ void CWaterStageObject::Exec1Default() {
 
 // Address: 0x000BE4E0
 // Status: matching
-// Each texture stage is set with the call written whole: its vtable is read ahead of the third getTexIndex, which
-// keeps it across that call (in ebx for the first stage, on the stack for the second) and leaves ebx to the constant
-// 1 for every TRUE, as in the original.
-// Draw list: phase 7 places the object and gives the action the depth 10,
-// phase 8 draws the model with alpha blending on and lighting off through
-// the mesh object, then, while a box is touched, adds the reflection to it.
+// Phase 7 places the object and gives the action the depth 10; phase 8 draws the model alpha blended and
+// unlit and, while a player touches one of the boxes, the reflection.
 void CWaterStageObject::DrawListDefault(unsigned phase) {
 	switch (phase) {
 	case 7:

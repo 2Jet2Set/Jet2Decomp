@@ -28,9 +28,7 @@ PlayerStateEntry * CPlayer::GetStateEntry(int animationId) {
 	return &g_playerStateEntries[animationId].normal;
 }
 
-// The animation of the table entry for the tired or the fresh player (ignoreTired forces the
-// first). A return per index: the identical tails merge into one load (with a single index
-// variable VC7 duplicates the tail instead and loads the first index into eax).
+// The animation of the table entry, for the tired player if there is one (not with ignoreTired).
 // Address: 0x000A0150
 // Status: matching
 Motion * CPlayer::EntryAnimation(int animationId, int ignoreTired) {
@@ -89,9 +87,7 @@ UINT CPlayer::GetAnimationFlags(int animationId) {
 	return g_playerAnimEntries[animationId].moveFlags;
 }
 
-// Frames of that animation, doubled. The animation is loaded in each arm (as EntryAnimation
-// returns in each); one index variable and one load give other registers for animationId and the
-// index.
+// The frames of the animation, doubled (it runs at half a frame per frame).
 // Address: 0x000A0280
 // Status: matching
 float CPlayer::EntryAnimationFrames(int animationId) {
@@ -114,10 +110,6 @@ int CPlayer::IsFallingBackward() {
 
 // Whether the player faces backwards: it is set and the animation does not turn it ahead (flag 0x20),
 // or the animation shows it so (flag 8).
-// Both tests go through stateEntry: the variant pointer is materialized (add eax, 0x2104d0, then
-// test [eax + 0x2c]) only when it comes out of the inline's two arms; the direct backwards entry
-// folds the base into the displacement. One condition with a single return 1 keeps the branches
-// (separate returns become a shr/and bit extraction).
 // Address: 0x000A0320
 // Status: matching
 BOOL CPlayer::IsFacingBackwards() {
@@ -127,9 +119,8 @@ BOOL CPlayer::IsFacingBackwards() {
 	return 0;
 }
 
-// Steps grindComboSide between 0 and 1 and picks the next animation of the combo from the table at
-// 0x002150C8. The test is IsFacingBackwards's, spelled the same way; the animation local of the
-// last path gives the original's lea ecx / mov eax, ecx.
+// Steps grindComboSide between 0 and 1 and picks the first animation of the combo: from comboStarts for a
+// player that faces backwards, else 0x4C or 0x48.
 // Address: 0x000A0370
 // Status: matching
 int CPlayer::PickComboAnimation() {
@@ -214,10 +205,8 @@ int CPlayer::NextYTrickAnimation() {
 	return value;
 }
 
-// Reads the two values of the state out of the table grindPathRows (the row of the state in the list
-// at 0x00215180). Each arm stores its own ABS(): VC7 merges the identical tails into the first
-// arm's copy, so the normal variant jumps back into it (one difference after the if/else would
-// put it after both arms).
+// Reads pathStep and pathLookahead of the animation from grindPathRows, or 2 and 4 for one that is not in the
+// list.
 // Address: 0x000A0580
 // Status: matching
 void CPlayer::LoadGrindPathStep() {

@@ -141,12 +141,9 @@ int CPlayer::MoveWallRide(int * out) {
 
 // Address: 0x00090CA0
 // Status: matching
-// Variant of MoveWallRide for the air of a halfpipe: keeps the step over the lip (lipQueryOn set: MoveAlongLip
-// gives the point of the lip below) and tests the move against the rails and lips (FindRail, FindLip,
-// HitStageDefault). The original calls FindLip with pos before pos is assigned (an uninitialized read); that is
-// retained. Each of the two arms that start the step goes on to turn the step into the next position itself: the
-// compiler merges the two tails, and a merged tail has its independent instructions in the reverse of the order
-// they were written in. `ground` is also the push-out vector of PushOut (one slot in the original).
+// MoveWallRide for the air of a halfpipe: over the lip it keeps to the point MoveAlongLip gives, and tests
+// the move against lips, rails and the stage. Returns 2 when it catches a rail, 1 when it hits the stage.
+// ground also holds the push out of the contacts.
 int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 	D3DVECTOR pos;
 	int result = 0;
@@ -209,6 +206,7 @@ int CPlayer::MovePipeAir(int * heading, int wantsHandplant) {
 			this->lipQueryOn = 1;
 		}
 		if (this->lipQueryOn == 0) {
+			// a defect: pos is not set yet, so the search starts from what the stack holds
 			if (this->FindLip(&pos, &this->bodyPoint5) || this->FindLip(&pos, &this->bodyPoint6)) {
 				this->lipQueryOn = 1;
 			}
@@ -558,9 +556,8 @@ void CPlayer::SetFallStep(float distance, UINT fallFrames) {
 
 // Address: 0x00091A60
 // Status: matching
-// One leaf per combination of the contact sign and the sign of the speed,
-// written out: VC7 then computes the speed compare once and keeps a zero in
-// esi, where the ternary forms give setcc code.
+// The pitch from the slope: its angle when the player moves up it, forwards or backwards, 0 when it moves
+// down; with groundObjectHeld the other way round.
 void CPlayer::SetPitchFromSlope() {
 	int contact = this->slopeAngle;
 	this->angles[0] = 0;
@@ -1049,10 +1046,8 @@ int CPlayer::CrashLand() {
 	return 1;
 }
 
-// A contact with another player on the ground: calls the handler of the side,
-// from the table for the speed of the player and that of the hit (thresholds
-// 1.3888888 and 0.6944444). The store of invulnerableTimer is written once
-// after the chain, which VC7 copies into each arm (as the original has it).
+// A contact with another player on the ground: the handler of the side from the table for the two speeds
+// (slow, middle and fast, parted at 0.6944444 and 1.3888888).
 // Address: 0x00092A80
 // Status: matching
 void CPlayer::GroundPlayerContact(int side, float hitSpeed) {
@@ -1115,9 +1110,8 @@ void CPlayer::AirPlayerContact(int side, float hitSpeed) {
 	this->invulnerableTimer = this->params->invulnerableTime;
 }
 
-// Preserve the selected handler result while refreshing the contact timer.
-// UpdateGrindState reads this result through g_grindContactMethods[1] to decide whether
-// to stop dispatching; all four original arms keep that result in eax.
+// A contact with another player on a rail: the handler of the side from the table for the two speeds. Its
+// result tells UpdateGrindState whether to stop.
 // Address: 0x00092DA0
 // Status: matching
 int CPlayer::GrindPlayerContact(int side, float hitSpeed) {

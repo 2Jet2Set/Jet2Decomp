@@ -29,11 +29,8 @@ void CMissionGeometry::DirectionFromAngles(int * angles, float * out) {
 
 // Address: 0x000C1340
 // Status: matching
-// Single exit through `result`, set before the fade store and with an `else` for 0: with
-// returns in each branch the object is loaded into eax and the result set after the store
-// Tells whether a sphere is in view and how visible the object is: 1 up to
-// near, 2 up to fadeStart (full fade), 3 up to farLimit with the fade factor falling
-// from 1 to 0; 0 beyond far or outside the view. The fade is stored in the object.
+// Tells whether a sphere is in view and how visible the object is: 1 up to nearLimit, 2 up to fadeStart, 3 up
+// to farLimit with the object's alpha falling from 1 to 0, and 0 beyond that or outside the view.
 int CMissionGeometry::GetVisibility(CModel * object, D3DVECTOR4 * position, float nearLimit, float fadeStart, float farLimit) {
 	int result;
 	float depth = position->z;
@@ -108,12 +105,9 @@ void CMissionGeometry::ReflectContact(D3DVECTOR * out, ColliderResult * contact,
 
 // Address: 0x000C1530
 // Status: matching
-// Turns the heading in angles[1] by a quarter turn (a half turn more when
-// halfTurn is nonzero) to the side the direction lies on, relative to the
-// direction that the angles give. When either direction has no length the
-// heading is only turned by the offset, and the second angle is computed for nothing.
-// Original defect: heading is not set when the forward direction has no length (C4701);
-// it is not read then. VC7 homes it in the dead slot of halfTurn and loads it from there on that path.
+// Sets the heading in angles[1] at right angles to the direction: a quarter turn past it, seen from the old
+// heading, or with halfTurn a quarter turn short of it. When one of the two has no heading, the old one is
+// turned by a quarter.
 void CMissionGeometry::TurnToSide(float * direction, int * angles, int halfTurn) {
 	BOOL straight = FALSE;
 	int offset = halfTurn != 0 ? 0x4000 : -0x4000;
@@ -243,13 +237,9 @@ int CMissionGeometry::GetSoundGroup(int index) {
 
 // Address: 0x000C1820
 // Status: matching
-// Walks distance along a polyline from the position a walker holds (backwards
-// when it is set to) and gives the direction of the segment it ends on. A
-// walk that leaves either end carries on in the direction of the first or
-// last segment; the result tells that it did.
-// The points are indexed (VC7 makes the two walking pointers and keeps step * 0x18 for them),
-// each arm works out the fraction itself, and the distance from the start of the segment is a
-// local of its own, which VC7 homes in the slot of the parameter.
+// Walks distance along a polyline from the walker's position (backwards when it is set to) and gives the
+// direction of the segment it ends on. Returns TRUE when it left either end; it then goes on in the direction
+// of the last segment.
 BOOL CMissionGeometry::WalkPath(PathWalker * walker, float distance, D3DVECTOR * direction) {
 	GrindPathNode * points = walker->path->points;
 	int count = walker->path->count;
@@ -336,10 +326,8 @@ BOOL CMissionGeometry::WalkPath(PathWalker * walker, float distance, D3DVECTOR *
 
 // Address: 0x000C1B30
 // Status: matching
-// Picks the nearest contact of the two lists that has a flag of the mask and
-// sums the normals of the others (weighted by how far they turn from it).
-// The contacts are indexed (VC7 makes the walking pointers and the counts of the two searches itself),
-// the vector is cleared with memset, and the offset of the contact found goes through a copy of its own.
+// Gives the offset of the nearest contact that has a flag of the mask, plus the offsets of the others, each
+// weighted by how far it turns from the nearest. Returns whether the nearest is an object's.
 BOOL CMissionGeometry::NearestContactOffset(D3DVECTOR * out, SegmentHits * contacts, void * * hit, UINT mask) {
 	float nearest = 1000.0f;
 	void * found = NULL;

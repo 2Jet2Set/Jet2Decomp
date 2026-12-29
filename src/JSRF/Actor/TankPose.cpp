@@ -9,10 +9,8 @@ A separate object: functions of CTank call forward into it, and a function never
 
 // Address: 0x000F0690
 // Status: matching
-// The step is a float local, as in CBenz::UpdateAnimations: written into
-// the call, it leaves lea edi, [esi+0x100] below the fstp.
-// Poses the tank: the walk or the attack animation of the fight, the
-// turn and the lean blended over it, and the animation of the second tag.
+// Poses the tank: the walk or the attack animation of the fight, the turn and the lean blended over it, and
+// the animation of the second tag.
 void CTank::PoseTank() {
 	UINT flags = this->owner->flags;
 	if (!(flags & 0x100)) {

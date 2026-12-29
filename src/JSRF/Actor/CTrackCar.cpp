@@ -25,7 +25,6 @@ extern BOOL g_alphaBlendEnabled;
 
 // Address: 0x000AD4B0
 // Status: matching
-// The entry is cleared by a memset: two fewer zero uses keep the -1 out of a register for the whole function.
 CTrackCar::CTrackCar(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, CarSpec * spec, float startDistance)
 	: CActBase(lpParent, ActID, Flags) {
 	if (spec == NULL) {
@@ -434,10 +433,7 @@ void CTrackCar::RollWheels() {
 
 // Address: 0x000AD3A0
 // Status: matching
-// Which side of its own lane the other lane lies on: 0 when they meet, 1 or 2 for the two sides. offset holds the XZ offsets of p[0]
-// and p[1] from p[2]. Keeping the offsets in one array, with p[1] computed
-// first, retains all four differences on the x87 stack before the cross
-// product. Four scalar locals instead let VC7 multiply each pair early.
+// Which side of its own lane the other lane lies on: 0 when they meet, 1 or 2 for the two sides.
 int CTrackCar::LaneSide() {
 	CCarGroup * owner = (CCarGroup *)this->getParentAction();
 	D3DVECTOR p[3];
@@ -450,7 +446,7 @@ int CTrackCar::LaneSide() {
 		owner->PointOnTrackAt(1, this->drive.distance + this->drive.lookAhead, &p[1]);
 		owner->PointOnTrackAt(1, this->drive.distance, &p[2]);
 	}
-	float offset[2][2];
+	float offset[2][2];   // p[0] and p[1] from p[2], in x and z
 	offset[1][0] = p[1].x - p[2].x;
 	offset[1][1] = p[1].z - p[2].z;
 	offset[0][0] = p[0].x - p[2].x;

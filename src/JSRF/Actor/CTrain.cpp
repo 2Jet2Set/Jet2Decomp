@@ -303,11 +303,8 @@ int __cdecl PlayTrainSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000F0DE0
 // Status: matching
-// VC7 walks the loop on tags[], the first address it forms: the fraction of the last frame has its pointer where it
-// is compared. The owner local puts the owner in ecx and its flags in eax.
-// Slot 1: counts the tags that are not in use and asks the rest whether the
-// player is on them (UpdateTag gives the fractions); each hit puts an effect
-// and stops the sounds. The owner is beaten when four are not in use.
+// Counts the tags that are painted over and updates the rest; one that has just been finished puts up an
+// effect and stops the sounds. With all four finished the train is beaten.
 void CTrain::LateUpdate() {
 	CMissionObject * owner = this->owner;
 	if (!(owner->flags & 0x2000)) {

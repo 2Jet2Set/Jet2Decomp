@@ -75,10 +75,10 @@ void CBarricade::Exec0Default() {
 // When something touched the collider, makes an effect and a sound at the
 // point of the touched sphere that the contact direction moves out of it.
 void CBarricade::Exec1Default() {
-	D3DVECTOR point;  // declared ahead of the hit pointer: fixes the stack layout and registers
+	D3DVECTOR point;
 	ColliderResult * hit = this->query.results;
 	if (hit != NULL) {
-		// The sphere of a part is its first four floats; a part has nine.
+		// a sphere is the first four floats of a part
 		point = *(D3DVECTOR *)&this->query.collider->parts[hit->selfSubtype].sphere;
 		vAddProd(&point, &hit->normal, this->query.collider->parts[hit->selfSubtype].sphere.w);
 		if (this->counter <= 0) {

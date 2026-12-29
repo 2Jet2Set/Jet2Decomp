@@ -586,11 +586,8 @@ void CStageHitObject::UpdateFixed() {
 
 // Address: 0x000B94B0
 // Status: matching
-// The product of the bounce of velocity.y is in parentheses: without them the
-// first load of the bounce is the field at 0x244 where the original loads
-// 0x368 first.
-// In state 1 the first touching contact of the player sets the speed from its normal (clamped to 2.0) and the object goes to state 3; in state 3 a
-// contact with the stage bounces the object off the plane of the triangle.
+// In state 1 the first contact with a player sets the speed from its normal (at most 2.0) and starts state 3,
+// where the object bounces off the stage it touches.
 void CStageHitObject::ResolveContact() {
 	switch (this->state) {
 	case 3: {

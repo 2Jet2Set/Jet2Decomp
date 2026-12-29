@@ -138,9 +138,8 @@ int CPlayer::SkateOffEdge() {
 // within the limit; animationSpeed is the animation speed that follows.
 // Address: 0x000A0B30
 // Status: matching
-// The speed is read into a local for animationSpeed: VC7 then recomputes target -
-// speed there (fld st(1); fsub) instead of keeping the difference of the step
-// in a stack slot.
+// Moves the speed towards the one the stick, the slope, the boost and the players that hold on allow, and
+// sets the speed of the animation from the difference.
 void CPlayer::ApproachTargetSpeed() {
 	float limit = StickMagnitude();
 	float target;

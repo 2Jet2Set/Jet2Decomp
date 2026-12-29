@@ -231,12 +231,9 @@ void CTalkEvent::LoadEventFile() {
 
 // Address: 0x0006D0E0
 // Status: matching
-// Advances the lines: waits startWait frames first; when the window is free
-// (state 0) shows the next line with the speaker's name; while it shows text
-// (state 1 or 3) without a camera, counts down the parts.
-// Returns TRUE when there are no more lines.
-// this->texts[this->line] is written out at each use: through a pointer local
-// VC7 keeps the character in a register, where the original reloads it.
+// Advances the lines: waits startWait frames first; when the window is free, shows the next line with the
+// speaker's name; while a line waits and mode is negative, turns its pages after their frames. Returns TRUE
+// when no line is left.
 BOOL CTalkEvent::AdvanceLine() {
 	TalkEventNode * file = this->file;
 	if (this->lineCharacters == NULL) {
@@ -262,6 +259,7 @@ BOOL CTalkEvent::AdvanceLine() {
 		}
 		this->part = 0;
 		int next = g_talkWindows[file->lineStyles[file->language][this->line]];
+		// a defect: this takes the flag of the line before; no talk event uses box 4, so it does not show
 		if (next == 4 && file->secondBoxFlags[file->language][line] != 0) {
 			next = 5;
 		}

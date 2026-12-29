@@ -51,8 +51,7 @@ int __cdecl PlayPatcarSound(int id, D3DVECTOR * position) {
 	return g_missionPlayer->RequestSound(group, kind, position);
 }
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// of the object
+// The mark of the tag and the tag of the object
 // Address: 0x00218ED0
 static TagMarkSource g_patcarMark = {
 	{ {
@@ -694,8 +693,7 @@ void CPatcar::WalkToPlayer() {
 	this->position.z = this->direction.z * this->owner->speed + this->position.z;
 }
 
-// Whether the object is on the route, as CBenz::IsPlayerNearRoute, into which
-// the linker folds it (0x000D7540).
+// CBenz::IsPlayerNearRoute for this class, folded into it (0x000D7540).
 BOOL CPatcar::IsPlayerNearRoute(BOOL updateIndex) {
 	UINT nearest = 0;
 	D3DVECTOR * player = &g_missionPlayer->playerPosition;
@@ -716,7 +714,7 @@ BOOL CPatcar::IsPlayerNearRoute(BOOL updateIndex) {
 	D3DVECTOR hit;
 	D3DVECTOR direction;
 	if (nearest > 0) {
-		before = i - 1;
+		before = i - 1;   // always the last point, as there
 	} else {
 		before = this->count - 1;
 	}

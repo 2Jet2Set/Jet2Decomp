@@ -89,13 +89,9 @@ void CMissionClock::Exec0Default() {
 
 // Address: 0x0010EC10
 // Status: matching
-// Passes 0, 3, 5 and 8 draw the clock: minutes and seconds as two glyph quads each, the
-// hundredths as two and the separator twice (the second one at the offset of the second glyph pair),
-// at the origin of the window of the owner's player when bit 31 of flags is set. The kinds 1 and 4
-// use the small glyphs (16 by 19), the others the big ones (25 by 27). Passes 2 and 7 sort the
-// action in front. The origin is an array in the original (the stack slots follow it), the loops are
-// do-while with the glyph pointer set before the digit pointer, and the glyph pointer is what is
-// passed to the quad object.
+// Draws the clock in the passes 0, 3, 5 and 8: minutes, seconds and hundredths as two digits each and the
+// separator twice, in the window of the owner's player when bit 31 of flags is set. The types 1 and 4 use the
+// small digits (16 by 19), the others the large ones (25 by 27). Passes 2 and 7 sort the action in front.
 void CMissionClock::DrawListDefault(unsigned phase) {
 	float origin[2] = { 0.0f, 0.0f };
 	if (!(this->hidden & 0x80000000)) {

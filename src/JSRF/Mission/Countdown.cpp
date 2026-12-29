@@ -66,10 +66,9 @@ CCountdown::~CCountdown() {}
 
 // Address: 0x0010E2D0
 // Status: matching
-// State 0 falls through to the voice test even when a short mode selects state 2.
-// State 1 has its own copy of the showing logic of state 2;
-// VC7 merges their common tails. Testing flag bit 31 also keeps its shared zero
-// register, unlike a signed comparison of flags with zero.
+// Runs the countdown: state 0 sets it up, 1 waits until the voice speaks, 2 shows the numbers (mode 0: four,
+// each 60 frames long; 1 and 2: a single word, 30 frames), 3 waits 60 frames, 4 fades the last one out and 5
+// ends.
 void CCountdown::Exec0Default() {
     int i;
     switch ((UINT)this->state) {
@@ -85,6 +84,7 @@ void CCountdown::Exec0Default() {
             this->state = 1;
             playVoiceLine(1);
         }
+    // falls through
     case 1:
         if (GetVoiceLine1State() != 2) break;
         this->state = 2;

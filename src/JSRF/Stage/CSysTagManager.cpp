@@ -36,12 +36,8 @@ inline CSysTagManager::~CSysTagManager() {
 
 // Address: 0x0003EE90
 // Status: matching
-// Copies a tag record of the mission file into a new CSysTagManagerChild with
-// room for its marks, adds it to the lists and returns its id.
-// The order of the field stores is the original's: VC7 schedules the loads of
-// the parameters by it (excludeFromTagProgress is loaded first, ownerActID last),
-// and it also decides the register assignment of the copy above (binData
-// reloaded from its slot, cursor in ebp).
+// Copies a tag record of the mission file into a new CSysTagManagerChild with room for its marks, adds it to
+// the lists and returns its id.
 UINT CSysTagManager::AddTag(TagData * binData, UINT stageId, UINT tagIndex, BOOL excludeFromTagProgress, float gStamina, DWORD kind, DWORD ownerActID, DWORD team) {
 	UINT size = binData->marks.count * (sizeof(TagMarkSource) + sizeof(TagMark)) + sizeof(CSysTagManagerChild);
 	if (binData->pointsAndNormal.p != NULL) {
@@ -233,10 +229,7 @@ void CSysTagManager::AddTagQuery(TagQuery * query) {
 
 // Address: 0x0003E720
 // Status: matching
-// The chain search, expanded in every function of the object that uses it;
-// this is the copy the other objects call. The bucket index is a variable of
-// its own: written in the subscript, VC7 computes it in another register than
-// the head it loads (eax) in the functions of Tag.
+// Returns the tag with the given id, or NULL.
 inline CSysTagManagerChild * CSysTagManager::FindTag(UINT id) {
 	UINT idx = id & 0xFF;
 	CSysTagManagerChild * tag = this->byID[idx];
@@ -269,11 +262,7 @@ int CSysTagManager::getTotalTagCount() {
 
 // Address: 0x0003E7A0
 // Status: matching
-// The mark test is written twice: VC7 folds the second test away, but a
-// state with two uses keeps its compare 32 bits wide (`cmp edx, 7`); with one
-// use it is narrowed to `cmp dl, 7`. The test after the loop rereads
-// tag->GMarkCnt so that VC7 does not thread the loop exit past it (it knows
-// marksPainted >= marksTotal there).
+// Counts the tags of the progress all of whose marks are painted; with delayed by the delayed state.
 UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 	UINT tagCnt = 0;
 	for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
@@ -282,6 +271,7 @@ UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 			UINT marksPainted;
 			for (marksPainted = 0; marksPainted < marksTotal; marksPainted++) {
 				UINT state = ((delayed != 0 ? tag->delayedFrontTagState : tag->frontTagState) >> marksPainted * 3) & 7;
+				// the same test twice: with one the comparison comes out differently
 				if (state == 7 || state == 7) {
 					break;
 				}
@@ -482,11 +472,9 @@ Tag::~Tag() {
 
 // Address: 0x0003FEC0
 // Status: matching
-// Case 1: the mask is written out twice (a mask variable reverses the operands
-// of the `and` and stops the hoisting of frontTagState), the test after the
-// search rereads tag->GMarkCnt (with the local bound VC7 threads the loop exit
-// past it), and each branch looks the tag up again (VC7 hoists the common
-// bucket load above the branch).
+// Mode 0 switches the tag off. Mode 1 keeps it active while a mark is unpainted, fades the paint in and, for
+// a graffiti stop that is done, starts its effect. Mode 2 moves what a mark showed into the back tag when it
+// is painted over.
 void Tag::Exec0Default() {
 	AdvanceMotionFrame((Motion *)this->miscFile7, &this->miscFile7Frame, 0.5f, 0);
 	switch (this->mode) {
@@ -639,9 +627,8 @@ void Tag::RegisterView() {
 
 // Address: 0x0003F7F0
 // Status: matching
-// The second loop removes the inactive views. It indexes views[kept] and
-// views[k]: VC7 strength-reduces both to the original's pointers (a view
-// pointer of our own walks them in other registers).
+// Fades the views of the tag by their distance and its marks by the player who painted them, then takes the
+// inactive views out of the list.
 void Tag::UpdateViews() {
 	UINT kept = 0;
 	UINT i;

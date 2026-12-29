@@ -128,10 +128,8 @@ CBall::CBall(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 
 // Address: 0x000861A0
 // Status: matching
-// One step of the ball against the stage: a hit bounces it, without one the direction and speed follow the move
-// (unless FLAG_POSITION_SET holds them). The query sets a flag and the two outcomes are told apart behind it, the miss
-// first: the compiler removes the second test, but its arms keep their places, so the miss lies between the query
-// and the bounce until the bounce and the end are moved up behind the query.
+// One step of the ball against the stage: a hit bounces it; without one the direction and speed follow the
+// move (unless FLAG_POSITION_SET holds them).
 void CBall::ResolveCollision() {
 	void * hit = NULL;
 	SegmentHits probe;
@@ -333,8 +331,8 @@ void CBall::Bounce(void * hitInfo, BOOL isStageHit) {
 
 // Address: 0x00085A60
 // Status: matching
-// The rotate block of the second half is written in both arms and merged by VC7 after allocation: that merge
-// is where mov ecx, edi before mov edx, edi comes from. A shared label for it gives the other order.
+// Turns the ball toward the player by at most turnLimit a step. While FLAG_RISING is set it turns level and
+// gravity takes its climb; after that it flies straight at a point 15 above the player.
 void CBall::FollowPlayer(CPlayer * player) {
 	D3DVECTOR direction;
 	MGLROTATE rotation;

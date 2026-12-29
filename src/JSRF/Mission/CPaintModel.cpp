@@ -69,10 +69,8 @@ CPaintModel::CPaintModel() {
 
 // Address: 0x00040590
 // Status: matching
-// Each arm has its own source pointer: one pointer for the function puts model in edi where the original has
-// it in esi, with this in edi and the first loop shifted.
-// Creates the device buffer of a mesh from a node's model and fills the pass
-// and weight of every vertex, then finishes the mesh like CModel does.
+// Creates the device buffer of a mesh from the model of a node, fills in the pass and the weight of every
+// vertex, and copies the parts.
 void CPaintModel::CreateMesh(CMGameGL * gl, ModelNode * node, ModelMesh * mesh) {
 	MeshDescription * model = node->model;
 	UINT count;

@@ -75,8 +75,6 @@ struct CSysRacePathManagerMember {
 	CSysRacePathManagerMember *  next;      // 0x54
 };
 
-// MUSASHI geometry helpers (fastcall: first two arguments in ecx, edx)
-
 struct CSysRacePathManager {
 	RacePath *   paths;       // 0x04
 	RacePath **  pathsTail;   // 0x08

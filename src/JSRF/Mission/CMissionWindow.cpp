@@ -470,13 +470,8 @@ void CMissionWindow::SetHudPartMask(UINT partIndex, UINT maskBits, BOOL enabled)
 
 // Address: 0x00108080
 // Status: matching
-// Closing the old part 9 is the inline copy of CloseHudPart (ClosePart): written out directly,
-// VC7 keeps parts[9] in eax from the test to the GetAction call; the original compares it in
-// memory and reloads it.
-// Makes (enabled != 0) or takes away the CDirectionArrow of the given kind (0 the part with the
-// index 9, whose entry is kept in 0x16A8 so that the same entry is not made again; 1 the
-// part with the index 15), at the given point (a D3DVECTOR, or 0). Closing the part 9 before it
-// is made again goes through CCaption::SetState (the original mixes the two classes up).
+// Makes (enabled) or takes away the CDirectionArrow of a kind: 0 is part 9 and points at the exit named entry
+// (the same one is not made again), 1 is part 15 and points at the flag.
 void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int enabled) {
 	if (enabled != 0) {
 		switch (kind) {
@@ -485,6 +480,8 @@ void CMissionWindow::SetMarkerPart(int kind, UINT entry, D3DVECTOR * point, int 
 				if (this->exitName == entry) {
 					return;
 				}
+				// a defect: this sets the state of a CCaption, which the arrow does not read, so the old
+				// arrow stays
 				ClosePart(this, 9, 6);
 			}
 			this->parts[9] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
@@ -555,10 +552,8 @@ void CMissionWindow::MakeCounter(int kind, int count, int total, int unused) {
 
 // Address: 0x001084E0
 // Status: matching
-// Reads a word of the data of the player (the parent of the camera) by number: the status of the
-// HUD (0-9, 12), a word of the window (10, 11, 13-15) or the character (16). -1 for the others.
-// Selectors 2 and 3 return float bits through eax, not an integer conversion.
-// The number 9 is stored by SetPlayerWord as one less.
+// Reads a word of the player's data by number: the status (0 to 9 and 12), a word of the window (10, 11, 13
+// to 15) or the portrait of the character (16); -1 for the others. 2 and 3 give the bits of a float.
 int CMissionWindow::GetPlayerWord(int selector) {
 	CActBase * camera = g_lpActMan->GetAction(this->cameraId);
 	if (camera != NULL) {
@@ -677,7 +672,6 @@ eACTID MakeWindow(CActBase * parent) {
 
 // Address: 0x001087D0
 // Status: matching
-// The copy of value in a local keeps it in edx from entry (the original loads it first).
 // Writes the decimal digits of value into out[0..digits-1], most significant first, the places in
 // front of the first digit with fill (value 0 gives a single 0 in the last place; digits that do
 // not fit are lost).

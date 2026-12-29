@@ -723,8 +723,7 @@ CTrainMachine::~CTrainMachine() {
 	this->owner->StopSoundHandle(&this->gunSounds[1]);
 }
 
-// 0x000F2BF0 is the scalar deleting destructor (slot 4 of the vtable): VC7 emits
-// it for the virtual destructor above.
+// 0x000F2BF0 is the scalar deleting destructor, made for the virtual destructor above.
 
 // Address: 0x000F2850
 // Status: matching

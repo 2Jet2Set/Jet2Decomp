@@ -9,8 +9,7 @@ parameters and other sounds.
 #include "CZako.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the squad registers
+// The mark of the tag and the tag that the squad registers
 // Address: 0x0021B2F0
 static TagMarkSource g_zakoTagMark = {
 	{ {
@@ -228,12 +227,7 @@ CZako::~CZako() {
 
 // Address: 0x000F4A50
 // Status: matching
-// Makes the squad of a mission object.
-// The node calls and copies go through the member and the plain prev pointer:
-// member->Update (not through a converted node pointer, which loads the vtable
-// after the pushes), prev = member directly after it (node in ebx), and the
-// position read as prev->position each time (a named position pointer makes
-// the origin copy alias-conservative and swaps ebx and edi).
+// Makes the squad of a mission object, as MakeArmed does.
 void MakeZako(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;

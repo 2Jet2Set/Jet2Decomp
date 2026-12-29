@@ -324,9 +324,7 @@ void CRouteWalker::ChasePlayer() {
 	}
 }
 
-// The state functions by state number (states 7, 8, 13 and 15 do not exist);
-// the pointers to virtual members make the compiler emit the vcall thunks
-// 0x000CC580-0x000CC5F0.
+// The state functions by state number (states 7, 8, 13 and 15 do not exist)
 
 // Address: 0x000CBF90
 // Status: matching
@@ -425,12 +423,8 @@ TagMarkSource g_akumuTagMark = {
 
 // Address: 0x000CCAE0
 // Status: matching
-// Assign slowest before nearLimit in both branches to keep their values in
-// the same x87 stack order at the merge (the reverse order spills slowest).
-// The speed is read as the float member it is: through a cast the load of params comes behind it.
-// Moves toward the point at 0xA8 of the object by one frame (speed up when far,
-// slow down when near, follow the object before it in the chain); returns the
-// distance left, or -1 when the step would leave the graph.
+// Moves one frame toward the owner's target: speeds up while it is far, near it takes the speed of the object
+// ahead in the chain or of the player. Returns the distance left, or -1 when the step would leave the graph.
 float CRouteWalker::StepTowardTarget() {
 	D3DVECTOR * target = this->owner->target;
 	D3DVECTOR direction;
@@ -529,12 +523,7 @@ void CRouteWalker::AccelerateTowardTarget() {
 
 // Address: 0x000CCE00
 // Status: matching
-// `from` is declared at the top of the function and the probe before the copy: declared
-// where it is first used, the copy of the owner's position into the probe loads y before
-// the first store. The two tests of the stage and object counts of `around` each call
-// PushAwayFromContacts, as the original has two calls.
-// Puts the object on the ground below its step: the stage or the object that
-// the box below it hits gives the position and the direction of the floor.
+// Puts the object on the floor under its step, or lets it fall, and pushes it away from what it touches.
 void CRouteWalker::PlaceOnFloor() {
 	D3DVECTOR from;
 	CMissionObject * owner = this->owner;
@@ -589,9 +578,6 @@ void CRouteWalker::PlaceOnFloor() {
 // Address: 0x000CC040
 // Status: matching
 // Walks toward the next point of the route; TRUE while the route goes on.
-// Update the position through a vector pointer, as in WalkToPoint. Direct
-// member updates let VC7 hoist the next query's owner address through the
-// position stores and change the scheduling of the heading copy.
 BOOL CRouteWalker::WalkRoute() {
 	CMissionObject * owner = this->owner;
 	RouteStep * route = owner->route;
@@ -700,10 +686,8 @@ void CRouteWalker::QueueCollisionQueries() {
 
 // Address: 0x000CC390
 // Status: matching
-// The pointer steps in the for clause (`i++, stage++`): with the step as a
-// statement in the body VC7 swaps the counter and pointer registers.
-// Pushes the object away from the stage and the objects that touch the sphere
-// around it: the average of their normals is added to the position.
+// Pushes the object away from the stage and the objects that touch the sphere around it, by the average of
+// their offsets.
 void CRouteWalker::PushAwayFromContacts() {
 	SegmentHits contacts;
 	D3DVECTOR sum;
@@ -781,11 +765,9 @@ void CMissionComponent::LateUpdate() {
 // Address: 0x000CC5E0
 // Status: matching
 // Symbol: ??_9@$BDE@AE
-// The vcall thunk of the pointer to the virtual member at vtable offset 0x34
-// (compiler-generated, for the state table).
+// The thunk of a pointer to the virtual member at offset 0x34 of the vtable, for the state table.
 
 // Address: 0x000CC5F0
 // Status: matching
 // Symbol: ??_9@$BDI@AE
-// The vcall thunk for vtable offset 0x38 (nothing calls it; the state table
-// holds the pointer).
+// The same for offset 0x38. Nothing calls it.

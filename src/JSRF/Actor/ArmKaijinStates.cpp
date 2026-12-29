@@ -201,7 +201,7 @@ void CArmKaijin::PlayFall() {
 
 // Address: 0x000D5600
 // Status: matching
-// The floor (surface 0) has no animation: the original reads the uninitialized index.
+// surface 0 (the floor) has no case and would leave index unset, but an arm on the floor ends in WalkArm.
 void CArmKaijin::PlayLandOnSurface() {
 	int index;
 	if (this->phase == 0) {
@@ -246,8 +246,6 @@ void CArmKaijin::StartSurfaceLoop() {
 
 // Address: 0x000D5710
 // Status: matching
-// The animation stores and the phase test are written in both arms and merged by VC7: that keeps the zero in eax for the
-// whole function.
 void CArmKaijin::PlayBeforeArm() {
 	if (this->phase == 0) {
 		Motion * start;

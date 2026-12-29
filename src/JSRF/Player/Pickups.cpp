@@ -31,9 +31,8 @@ extern D3DRECT g_fullScreenRect;
 
 extern UINT g_pickupColliderTag;
 // Address: 0x001F90EC
-// Viewport of CMysteryTapeCollectView: the full 640x480 screen. Not static:
-// with internal linkage the compiler hoists the copy above the vtable store,
-// which the original keeps first.
+// Viewport of CMysteryTapeCollectView: the whole screen. Not static: as a static the constructor copies it
+// too early.
 D3DRECT g_fullScreenRect = { 0, 0, 640, 480 };
 
 // Address: 0x001F90FC
@@ -73,8 +72,7 @@ CPickupList::CPickupList(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, OffC
 	this->allocatedPickups = new Pickup[this->count];
 
 	for (UINT i = 0; i < this->count; i++) {
-		// Position and type are copied as one MissionBinPickup; field-by-field
-		// copies allocate the registers differently.
+		// position and type; copied field by field the loop comes out differently
 		memcpy(&this->allocatedPickups[i], &((MissionBinPickup *)pickupList->offset.p)[i], sizeof(MissionBinPickup));
 
 		this->allocatedPickups[i].regionHandle = g_stageRegions.FindRegion(&this->allocatedPickups[i].position, -1);
@@ -163,13 +161,9 @@ void CPickupList::Exec0Default() {
 
 // Address: 0x000433C0
 // Status: matching
-// Animates visible pickups and hides those that were touched: cans come back
-// after global 0x19F seconds (two minutes when it is 0), vs. items after two
-// seconds, the others after two minutes. A hidden pickup counts down and
-// reappears at scale 0.05, then grows back to 1. Cases 0 and 1 (and 2 and 3)
-// are separate blocks, as in the original. The hide timer is a switch with
-// case 5 first: the original tests type <= 1, then lays out case 5 before
-// cases 0-1 and the default, which an if/else-if chain does not produce.
+// Animates the pickups that show and hides those that were touched: cans for the seconds of global 0x19F (two
+// minutes when it is 0), the items of versus games (type 5) for two seconds, the others for two minutes. A
+// pickup comes back at a scale of 0.05 and grows to 1.
 void CPickupList::Exec1Default() {
 	for (UINT i = 0; i < this->count; i++) {
 		if (this->allocatedPickups[i].visible) {
@@ -444,8 +438,7 @@ void CSpawnedGraffitiSoul::DrawListDefault(unsigned phase) {
 
 // Address: 0x000436D0
 // Status: matching
-// Returns the node with the given id, or NULL. A __thiscall member:
-// the caller CPlayer::TakePickups passes &g_graffitiSoulList in ecx.
+// Returns the node with the given id, or NULL.
 GraffitiSoulNode * GraffitiSoulList::FindNode(UINT id) {
 	GraffitiSoulNode * node;
 
@@ -621,9 +614,7 @@ CMysteryTapeCollectView::CMysteryTapeCollectView(CActBase * lpParent, eACTID Act
 
 // Address: 0x00043950
 // Status: matching
-// Calls ~CActBase (0x11000) directly: CDrawBase's destructor is implicit and
-// inlined here (its out-of-line copy at 0x121D0 serves the unwind block).
-// Marks the tape and its five sub-flags (0x20 + 5 * tape + i) collected.
+// Marks the tape and its five parts (0x20 + 5 * tape + i) as collected.
 CMysteryTapeCollectView::~CMysteryTapeCollectView() {
 	g_SaveData.WriteStateFlagUnpacked(eFLAGLIST_RIDDLETAPE, this->m_dwTapeID, 1);
 	for (UINT i = 0; i < 5; i++) {
@@ -733,9 +724,7 @@ int SpawnMysteryTape(CActBase * parent, MysteryTapePlacement * param) {
 
 // Address: 0x00043EA0
 // Status: matching
-// CPickupList::`scalar_deleting_destructor', compiler-generated here because this
-// object constructs CPickupList and so emits its vtable; the destructor body is
-// at 0x000432E0, in the code before this object's first function.
+// CPickupList::`scalar_deleting_destructor'; the destructor itself is at 0x000432E0.
 
 // Address: 0x00044580
 // Status: matching

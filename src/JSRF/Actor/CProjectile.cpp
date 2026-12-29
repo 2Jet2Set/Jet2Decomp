@@ -73,9 +73,7 @@ CProjectile::CProjectile(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, D3
 // Address: 0x00086F90
 // Status: matching
 // Symbol: ??1CMine@@UAE@XZ
-// The implicit destructor of CMine (a jump to ~CProjectile), folded
-// with those of CHomingProjectile and CFallingProjectile: VC7 emits one per class and
-// the linker folded them.
+// The implicit destructors of CMine, CHomingProjectile and CFallingProjectile, folded into one.
 
 // Address: 0x00086460
 // Status: matching
@@ -178,7 +176,6 @@ void CProjectile::DrawGiza(unsigned phase) {
 // Status: matching
 // Moves out of the stage where the projectile touches it (after 120 frames
 // a touch makes it hit), then updates the direction of the last movement.
-// Each arm reads the hit record itself: VC7 hoists that read and &position late, past the test of kind, so the record is in eax.
 void CProjectile::PushOutOfStage() {
 	void * hit;
 	SegmentHits probe;

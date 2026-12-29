@@ -251,13 +251,9 @@ void CKnockableObject::Exec0Default() {
 
 // Address: 0x000BFA20
 // Status: matching
-// The lift of state 1 is an if with one FAbs call per branch: a single call over a
-// ternary reserves the argument slot (`push ecx`) after the test against 0.5.
-// The test repeats the one of the condition above (always true here).
-// In state 1 a strong enough hit sends the object off (state 3) in the
-// direction of the hit, rotated a quarter turn to the side it came from. In
-// states 3 and 4 a contact with the stage moves the object out of it (and
-// back to state 1 when it is a floor), and a hit adds to the speed.
+// In state 1 a strong enough hit sends the object off (state 3) in the direction of the hit, rotated a
+// quarter turn to the side it came from. In states 3 and 4 a contact with the stage moves the object out of
+// it (and back to state 1 when it is a floor), and a hit adds to the speed.
 void CKnockableObject::Exec1Default() {
 	CharacterHitInfo hit;
 	D3DVECTOR rotated;
@@ -315,7 +311,7 @@ void CKnockableObject::Exec1Default() {
 				float vx = rotated.x * this->data.speedScale;
 				this->velocity.x = vx * hit.strength;
 				float side = 1.5f - FAbs(hit.offCentre);
-				if (hit.strength > 0.5f) {
+				if (hit.strength > 0.5f) {   // always true here
 					this->velocity.y = FAbs(side * this->data.liftScale * hit.strength);
 				} else {
 					this->velocity.y = FAbs(side * hit.strength);

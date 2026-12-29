@@ -21,9 +21,7 @@ The five ids of the objects it makes sit at 0x124-0x134; SetObjects makes them
 
 // Address: 0x000FF230
 // Status: matching
-// Defined first: VC7 emits the first function that stores the vtable after the rest of
-// the object, followed by the scalar deleting destructor (0x000FF370). The five ids
-// are cleared in a loop; five separate stores give another zero register.
+// Stands first in the file: the object's functions come out in the original's order only so.
 CMissionOverlay::CMissionOverlay(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CDrawBase(lpParent, ActID, ActFlag) {
 	this->flags = 0;

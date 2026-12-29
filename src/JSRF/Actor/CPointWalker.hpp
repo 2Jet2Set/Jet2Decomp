@@ -75,7 +75,7 @@ struct CPointWalker : CMissionComponent {
 
 	void AdjustSpeed(float limit);
 	void ChooseWalkDirection();
-	BOOL FindHitWithFlags(SegmentHits * lists, void ** found, DWORD mask); // ignores this; callers load it into ecx
+	BOOL FindHitWithFlags(SegmentHits * lists, void ** found, DWORD mask); // does not use this
 	void Nop0Arg() { }   // what the state tables hold for a state with nothing to do
 };
 

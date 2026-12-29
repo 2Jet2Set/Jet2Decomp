@@ -10,11 +10,7 @@ The object after CPatcar: the order the compiler emits CPatcar in ends there.
 
 // Address: 0x000E93C0
 // Status: matching
-// The step is a float local, as in CBenz::UpdateAnimations: written into
-// the call, it leaves lea edi, [esi+0xF4] below the fstp.
-// Plays the animations of the walk and the turn, blended by how fast the
-// object speeds up and turns; it is CBenz::UpdateAnimations without the
-// test of the state and with one more frame at 0x100.
+// CBenz::UpdateAnimations for this class, without the test of the state and with the animation of the lights.
 void CPatcar::BlendAnimations() {
 	if (this->owner->flags & 0x100) {
 		return;

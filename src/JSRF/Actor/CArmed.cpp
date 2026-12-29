@@ -14,8 +14,7 @@ exception handler stubs are 0x00188B38 (constructor) and 0x00188B71 (factory).
 #include "CArmed.hpp"
 #include "../Files/Files.hpp"
 
-// The mark of the tag (an absolute pointer to it is in the tag) and the tag
-// that the squad registers
+// The mark of the tag and the tag that the squad registers
 // Address: 0x00216A90
 static TagMarkSource g_armedTagMark = {
 	{ {
@@ -170,11 +169,8 @@ int __cdecl PlayArmedSound(int event, D3DVECTOR * position) {
 
 // Address: 0x000D4F40
 // Status: matching
-// The node calls and copies go through the member and the plain prev pointer:
-// member->Update (not through a converted node pointer, which loads the vtable
-// after the pushes), prev = member directly after it (node in ebx), and the
-// position read as prev->position each time (a named position pointer makes
-// the origin copy alias-conservative and swaps ebx and edi).
+// Makes the squad of a mission object: one walker and one attack for all, and the members on their places in
+// the formation.
 void MakeArmed(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;
@@ -304,11 +300,8 @@ inline void CSquadEnemy::LandLeft() {
 
 // Address: 0x000D4860
 // Status: matching
-// The boost test goes into a BOOL first: tested inline, VC7 lays the boost
-// block in front of the body of the hit of kind 0 with its own epilogues,
-// where the original aligns the loop (mov edi, edi) and puts that body first,
-// ending it with a jump to the loop epilogue (the returns are breaks). The side
-// test is written as >= (BounceRight in the then-arm).
+// The contacts while the armour is on: a player who does not boost only pushes the member aside; one who
+// boosts bounces it away and breaks the armour (the second model), after which it is an ordinary CSquadEnemy.
 void CArmed::HandleContacts() {
 	if (this->armour == 0) {
 		CSquadEnemy::HandleContacts();
@@ -331,7 +324,7 @@ void CArmed::HandleContacts() {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 			BOOL boosting = player != NULL && player->boostTimer > 0;
 			if (!boosting) {
-				if (this->armour == 0 && this->TryGrabPlayer()) {
+				if (this->armour == 0 && this->TryGrabPlayer()) {   // never TRUE: armour is not 0 here
 					break;
 				}
 				vProd(&this->direction, &hit->normal, -hit->depth);

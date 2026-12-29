@@ -483,13 +483,9 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 
 // Address: 0x0008F070
 // Status: matching
-// Movement while airborne: sweep the five body points, resolve a ceiling
-// contact without lowering the proposed position, then test for a wall ride.
-// The original tests contacts[0].flags before checking contactCount, even if
-// there were no contacts; that uninitialized read is retained here.
-// lastWallPlane is reread at each use (a local copy costs an extra stack slot),
-// and pos.y = next.y is written in both arms of the count test, as the
-// original duplicates that store.
+// Moves the player through the air: looks for a rail ahead, sweeps the five body points and pushes them out
+// of what they hit (a push upwards is undone again), then looks for the stage and for a wall to ride. Returns
+// 0 in the air, 2 for a rail and 3 for a wall; on the stage the result of MoveStep.
 int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	D3DVECTOR offset;
 	D3DVECTOR pos;
@@ -631,6 +627,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			return movedResult;
 		}
 	}
+	// contacts[0] is read ahead of the test that there is one
 	if ((contacts[0].flags & 0x20) && contactCount > 0 && this->skipRailSearch == 0) {
 		int heading = this->HeadingOnPlane(&contacts[0].plane);
 		int difference = AngleDiff(this->angles[1], heading);

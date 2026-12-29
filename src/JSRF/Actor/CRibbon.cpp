@@ -51,8 +51,8 @@ CRibbon::~CRibbon() {
 
 // Address: 0x000F3920
 // Status: matching
-// Both arrays are indexed, with a second counter for the bodies: the pointer to the collider member
-// and the zero-free code come from VC7's strength reduction of that.
+// Queues a sphere at every second point while the ribbon can be seen well. A frame without a new point
+// (AddPoint clears flag 1) starts the fade, and at 0 the ribbon deletes itself.
 void CRibbon::Exec0Default() {
 	UINT flags = this->flags;
 	if (flags & 2) {
@@ -80,8 +80,8 @@ void CRibbon::Exec0Default() {
 
 // Address: 0x000F3A20
 // Status: matching
-// The points are indexed. The frame is a local float that each segment advances: its address is taken,
-// which is what puts it in the dead slot of phase and keeps its store early.
+// Phase 0xC takes the depth at the middle; 0xD draws a piece of the model between each two points, every
+// piece half a frame of the animation further on.
 void CRibbon::DrawListDefault(unsigned phase) {
 	if (this->count >= 2) {
 		switch (phase) {

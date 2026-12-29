@@ -64,10 +64,8 @@ void __cdecl MakeNoiseTank(CMissionObject * owner, NoiseTankRecords * record) {
 // Address: 0x000E7EB0
 // Symbol: ??1CNoiseTankDrawer@@UAE@XZ
 // Status: matching
-// The destructor of the machine, which the compiler writes behind the
-// factory that makes one. The linker folded the destructors of the classes
-// derived from CMissionComponent into it, so it is also
-// CPointWalker::~CPointWalker.
+// The destructor of the drawer; the linker folds those of the other classes derived from CMissionComponent
+// into it.
 
 // Slot 3 of the machine: folded into the thunk 0x000AEE80 (a jump to slot 2)
 inline void CNoiseTankDrawer::DrawFreezeCam(unsigned phase) {

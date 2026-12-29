@@ -155,11 +155,7 @@ CKeikan2::~CKeikan2() {
 
 // Address: 0x000E32C0
 // Status: matching
-// The node calls and copies go through the member and the plain prev pointer:
-// member->Update (not through a converted node pointer, which loads the vtable
-// after the pushes), prev = member directly after it (node in ebx), and the
-// position read as prev->position each time (a named position pointer makes
-// the origin copy alias-conservative and swaps ebx and edi).
+// Makes the squad of a mission object, as MakeArmed does.
 void MakeKeikan2(CMissionObject * owner) {
 	CRouteWalker * walk = new CRouteWalker;
 	CSquadAttack * state = new CSquadAttack;

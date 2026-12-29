@@ -221,7 +221,6 @@ CSysRacePathManager g_RacePathManager;
 
 // Address: 0x00067010
 // Status: matching
-// CSysRacePathManager::`scalar_deleting_destructor', generated here with the
-// empty destructor inlined.
+// CSysRacePathManager::`scalar_deleting_destructor', made from the empty destructor.
 inline CSysRacePathManager::~CSysRacePathManager() {
 }

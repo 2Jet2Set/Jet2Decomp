@@ -33,8 +33,8 @@ struct HayashiAttackParams {
 	int   unused_0x20;
 };
 
-// The base: vtable slots 0 and 1 are pure, 2 and 3 do nothing. Its constructor is written: a derived
-// constructor that is the first in its file does not wait for one the compiler would write (0x000F2710).
+// The base of the machines. The constructor is written out: without it the first constructor of a derived
+// file comes out at another place in the object.
 struct CAttackMachine {
 	CAttackMachine() {}
 	virtual void Exec0() = 0;

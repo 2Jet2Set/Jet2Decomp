@@ -107,10 +107,8 @@ void CPeople::StartFleeing() {
 
 // Address: 0x000C31B0
 // Status: matching
-// The frame is read once into a local after the step (the original keeps it in st0 for both
-// variant tests), and the landing test lists the nonzero case first so its state-8 store is
-// the tail shared with variant 3.
-// State 6: flies on the path; at the end of the animation the object lands.
+// State 6: flies on along its heading and lands when the animation ends, or already at frame 23 (variant 3)
+// or 17 (the kinds 0x28 to 0x2F).
 void CPeople::Flee() {
 	if (!(this->flags & 1)) {
 		this->state = 0;
@@ -191,11 +189,8 @@ void CPeople::StayLanded() {
 
 // Address: 0x000C3410
 // Status: matching
-// The probe is declared in the block of the sweep and the heading has its own vector in the moved block:
-// the two scopes are disjoint, so direction shares the probe's slot, and from (not reused for
-// the heading) has as many references as to (the stack slot rules in docs/compiler.md).
-// Moves the object to its next position on the ground: sweeps a segment
-// through the collisions and takes the first hit that does not block.
+// Moves the object to its target on the ground: takes the height of the floor there, turns along a wall, and
+// falls where there is no floor.
 void CPeople::MoveOnGround() {
 	D3DVECTOR from;
 	D3DVECTOR to;
@@ -215,6 +210,7 @@ void CPeople::MoveOnGround() {
 				if (g_missionGeometry->IsWallFlags(tri->flags)) {
 					this->AlignToStageHit(tri);
 					SegmentStageHit * stage = probe.stage;
+					// a defect: stage is not stepped, so every turn tests the first hit
 					for (UINT i = 0; i < probe.stageCnt; i++) {
 						if (!g_missionGeometry->IsWallFlags(stage->flags)) {
 							this->target.y = stage->point.y;
@@ -231,7 +227,7 @@ void CPeople::MoveOnGround() {
 				SegmentObjectHit * object = (SegmentObjectHit *)hit;
 				if (g_missionGeometry->IsWallFlags(object->flags)) {
 					this->AlignToObjectHit(object);
-					SegmentObjectHit * objects = (&probe)->object;
+					SegmentObjectHit * objects = (&probe)->object;   // not stepped either
 					for (UINT i = 0; i < (&probe)->objectCnt; i++) {
 						if (!g_missionGeometry->IsWallFlags(objects->flags)) {
 							this->target.y = objects->point.y;
@@ -498,9 +494,7 @@ void CPeople::AlignToObjectHit(SegmentObjectHit * hit) {
 
 // Address: 0x000C29C0
 // Status: matching
-// One result and one return: that keeps the 0 in edi for the whole function.
-// How visible the object is: 0 not at all, 1 near (up to 15), 2 up to 300 and
-// 3 beyond; the flags tell that it was seen.
+// How visible the object is: 0 not at all, 1 near (up to 15), 2 up to 300, 3 beyond. Flag 1 says it is seen.
 int CPeople::GetVisibility(CModel * object) {
 	int result;
 	D3DVECTOR4 sphere = object->wholeMesh->sphere;

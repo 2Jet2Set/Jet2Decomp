@@ -140,10 +140,8 @@ void CPlayer::StartLanding() {
 	EnterSkate(state);
 }
 
-// Written with explicit returns in this order so that VC7 shares the turn
-// and zero stores between the cases as the original does (jnp to the shared
-// tails, zero kept in esi); plain ifs falling through to one store invert
-// the floating-point branches.
+// The pitch at the take-off: the slope's angle when the player moves up it, forwards or backwards, 0 when it
+// moves down. A surface with the flag 0x2000 throws the player up downhill too.
 // Address: 0x00099FC0
 // Status: matching
 void CPlayer::SetTakeoffPitch() {
@@ -217,13 +215,8 @@ int CPlayer::ResolveJumpLanding() {
 	return 1;
 }
 
-// The per-frame update of the air movement: air tricks (two kinds, started
-// by the buttons or by the script of the idle animation), the rise and the
-// fall, the stage of the fall by drop height, and the steering.
-// The trick flags are declared after the first if, xTrick first: VC7 then
-// keeps yTrick's register (ebp) as the zero for the early compares and zeroes
-// xTrick late. Case 0x6A has its own copy of the default store (merged by
-// VC7, but it keeps its own jump table index).
+// The air movement for a frame: the air tricks (X and Y, from the buttons or the combo list of a computer
+// player), the rise and the fall, the stage of the fall by the height dropped, and the steering.
 // Address: 0x0009A170
 // Status: matching
 void CPlayer::UpdateAir() {
@@ -473,14 +466,9 @@ void CPlayer::UpdateAir() {
 	}
 }
 
-// Starts a jump. `flags` says which movements the jump sets up: bit 0 the
-// hop or the air trick, 1 and 2 the fall, 4 the wall jump, 0x10 the
-// backflip, 0x2000 the steering, 0x800 SetTakeoffPitch, 0x40 AccelerateWhileHeld.
-// The abs() of the speed is a conditional expression (fld, fcomp, fld, fchs).
-// The air trick branch reads this->stats in each expression (a stats local
-// is spilled to the frame), and the copy of the position to bodyPoint6 comes
-// after the clears of railFrontOnly/ignoreHalfpipe (its last store is scheduled there).
-// SetFallCurve takes the float at stats 0x5C as it is (no conversion).
+// Starts a jump. flags says what it sets up: 1 a hop, or with 0x20 and enough speed an air trick; 2 the fall,
+// 4 the jump off a wall, 0x10 the backflip off a vertical grind, 0x2000 the steering, 0x800 SetTakeoffPitch,
+// 0x40 AccelerateWhileHeld, 0x4000 the saved pitch, 0x10000 railFrontOnly, 0x20000 ignoreHalfpipe.
 // Address: 0x0009AA70
 // Status: matching
 void CPlayer::SetUpJump(UINT flags) {
