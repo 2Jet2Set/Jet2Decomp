@@ -123,7 +123,7 @@ void CMissionPausePanel::DrawListCoveredPause(unsigned pass) {
             this->introSprite->alphaOverride = saved;
             PopMatrix();
         }
-        if (owner->shownMap == CPauseScreen::MAP_STAGE && StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
+        if (owner->shownMap == CPauseScreen::MAP_STAGE && StageIndex(owner->stageId) != eSTAGE_DOGENZAKAHILL && StageIndex(owner->stageId) != eSTAGE_SEWAGEBOTTOM) {
             if (this->stick != NULL) {
                 PushMatrix();
                 Translate(6.465473f, -31.199984f, 0.0f);

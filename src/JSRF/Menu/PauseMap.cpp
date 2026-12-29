@@ -63,7 +63,7 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->childId = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
 	new CCaption(owner, this->childId, eACTFLAG_SORTED2, this->stageNumber + eCAPTION_STAGENAME, NULL, eCAPTIONFLAG_HIGHER, -1);
 	this->m_dwZSort = 0x15;
-	this->scale = (1.0f - ((g_stageCameraPositions[2].z - g_stageCameraTargets[2].z) - (g_stageCameraPositions[this->stageNumber].z - g_stageCameraTargets[this->stageNumber].z)) * 0.014f) * 0.7f;
+	this->scale = (1.0f - ((g_stageCameraPositions[eSTAGE_DOGENZAKAHILL].z - g_stageCameraTargets[eSTAGE_DOGENZAKAHILL].z) - (g_stageCameraPositions[this->stageNumber].z - g_stageCameraTargets[this->stageNumber].z)) * 0.014f) * 0.7f;
 	this->hasPath = FALSE;
 	PauseOptions * settings = owner->pauseOptions;
 	this->pathTick = 0;
@@ -72,7 +72,7 @@ CPauseMap::CPauseMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	this->path = NULL;
 	if (settings != NULL) {
 		for (UINT i = 0; i < settings->mapObjectCnt; i++) {
-			if (settings->mapObjects[i].type == 4) {
+			if (settings->mapObjects[i].type == eMAPSPRITE_ARROW) {
 				this->hasPath = TRUE;
 				this->pathCount = g_stagePathCounts[this->stageNumber];
 				this->path = (D3DVECTOR *)FileGet(eFILETYPE_MAP, owner->file, eMAPDATA_TABLE, variant + 1);
@@ -126,7 +126,7 @@ void CPauseMap::DrawTagMarkers() {
 				v.z = tag->data->position.z * 0.01f;
 				TranslateCoord(&v.x);
 				Scale(this->scale, this->scale, this->scale);
-				if (this->sprites[0] != NULL) this->sprites[0]->Draw(NULL, 0.0f);
+				if (this->sprites[eMAPSPRITE_TAG] != NULL) this->sprites[eMAPSPRITE_TAG]->Draw(NULL, 0.0f);
 				PopMatrix();
 			}
 		}
@@ -136,7 +136,7 @@ void CPauseMap::DrawTagMarkers() {
 
 // Address: 0x00113E00
 // Status: matching
-// Draws sprite 7 at every placement of every talk character.
+// Draws a person at every placement of every talk character.
 void CPauseMap::DrawTalkMarkers() {
 	for (TalkCharacterNode * character = g_talkRegistry.GetCharacters(); character != NULL; character = character->next) {
 		for (UINT i = 0; i < character->entryCount; i++) {
@@ -144,7 +144,7 @@ void CPauseMap::DrawTalkMarkers() {
 			Scale(0.01f, 0.01f, 0.01f);
 			MultiMatrix(character->entries[i].matrix);
 			Scale(this->scale, this->scale, this->scale);
-			if (this->sprites[7] != NULL) this->sprites[7]->Draw(NULL, 0.0f);
+			if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 	}
@@ -160,14 +160,14 @@ int CPauseMap::HeadingBetween(float * from, float * to) {
 
 // Address: 0x00113E90
 // Status: matching
-// Draws sprite 5 at every soul that has spawned and not been collected.
+// Draws a mark at every soul that has spawned and not been collected.
 void CPauseMap::DrawSoulMarkers() {
 	for (GraffitiSoulNode * soul = g_graffitiSoulList.GetHead(); soul != NULL; soul = soul->next) {
 		if (g_SaveData.IsSoulSpawnedUncollected(soul->soul.soulId)) {
 			PushMatrix();
 			Translate(soul->soul.position.x * 0.01f, soul->soul.position.y * 0.01f, soul->soul.position.z * 0.01f);
 			Scale(this->scale, this->scale, this->scale);
-			if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
+			if (this->sprites[eMAPSPRITE_FLAG] != NULL) this->sprites[eMAPSPRITE_FLAG]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 	}
@@ -175,7 +175,7 @@ void CPauseMap::DrawSoulMarkers() {
 
 // Address: 0x00113F20
 // Status: matching
-// Draws sprite 6 at the ball when the mission is of kind 7.
+// Draws the ball in a mission with one.
 void CPauseMap::DrawBallMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL) {
@@ -187,7 +187,7 @@ void CPauseMap::DrawBallMarker() {
 			p.z = p.z * 0.01f;
 			TranslateCoord(&p.x);
 			Scale(this->scale, this->scale, this->scale);
-			if (this->sprites[6] != NULL) this->sprites[6]->Draw(NULL, 0.0f);
+			if (this->sprites[eMAPSPRITE_BALL] != NULL) this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 	}
@@ -199,7 +199,7 @@ inline void CPauseMap::Exec0Event() {
 
 // Address: 0x00113FD0
 // Status: matching
-// Draws sprite 5 at the current flag when the mission is of kind 4 or 12.
+// Draws the current flag in a mission with flags.
 void CPauseMap::DrawFlagMarker() {
 	CPauseScreen * owner = (CPauseScreen *)g_lpActMan->GetAction(eACTID_PAUSESCREEN);
 	if (owner->pauseOptions->missionKind == eMISSIONTYPE_FLAGS || owner->pauseOptions->missionKind == eMISSIONTYPE_JETFLAG) {
@@ -211,7 +211,7 @@ void CPauseMap::DrawFlagMarker() {
 			p.z = p.z * 0.01f;
 			TranslateCoord(&p.x);
 			Scale(this->scale, this->scale, this->scale);
-			if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
+			if (this->sprites[eMAPSPRITE_FLAG] != NULL) this->sprites[eMAPSPRITE_FLAG]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 	}
@@ -248,7 +248,7 @@ void CPauseMap::DrawPath() {
 			TranslateCoord(&this->path[i].x);
 			float s = this->scale * 1.5f;
 			Scale(s, s, s);
-			if (this->sprites[8] != NULL) this->sprites[8]->Draw(NULL, 0.0f);
+			if (this->sprites[eMAPSPRITE_PATHPOINT] != NULL) this->sprites[eMAPSPRITE_PATHPOINT]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 		int next = this->pathIndex + 1;
@@ -260,13 +260,13 @@ void CPauseMap::DrawPath() {
 		d.y = this->path[next].y - this->path[this->pathIndex].y;
 		d.z = this->path[next].z - this->path[this->pathIndex].z;
 		int angle = ATan(d.x, d.z);
-		if (this->sprites[4] != NULL) {
+		if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
 			PushMatrix();
 			TranslateCoord(&this->path[this->pathIndex].x);
 			RotateY(angle + 0x8000);
 			float s = this->scale * 0.7f;
 			Scale(s, s, s);
-			this->sprites[4]->Draw(NULL, 0.0f);
+			this->sprites[eMAPSPRITE_ARROW]->Draw(NULL, 0.0f);
 			PopMatrix();
 		}
 		PopMatrix();

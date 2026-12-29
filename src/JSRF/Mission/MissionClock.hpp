@@ -17,6 +17,14 @@ extern float g_clockHundredthPositions[14][2];
 extern float g_clockSeparatorPositions[14][2];
 
 struct CMissionClock : CActBase {
+	// type: the row of the tables of places, and the method that sets the time
+	enum {
+		KIND_COUNTDOWN = 2,   // the time that is left, red in the last 30 seconds
+		KIND_BLUE,            // the same time in blue
+		KIND_RESULT,          // the time of the clear screen
+		KIND_LARGE_RESULT = 6
+	};
+
 	// hidden
 	enum {
 		HIDDEN = 1 << 31
@@ -41,7 +49,7 @@ struct CMissionClock : CActBase {
 	UINT            saved;          // 0x154, the number of quads in the batch
 	DWORD           colour;         // 0x158
 	DWORD           playerKnown;    // always 0: the player is looked up in every frame
-	int             type;           // 0x160, the row of the tables and how the time is set
+	int             type;           // 0x160, KIND_
 	DWORD           wholeSeconds;
 	DWORD           unused_0x168;
 	eACTID          ownerId;        // 0x16C

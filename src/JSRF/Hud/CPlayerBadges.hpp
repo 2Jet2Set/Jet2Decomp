@@ -29,7 +29,7 @@ struct PlayerBadge {
 	int             portrait;       // 0xEC, -1 for none
 	D3DCOLOR        colour;         // 0xF0
 	int             number;         // 0xF4, 0 to 99
-	int             type;           // 0xF8, 0 none, 1 to 5 and 7 the plate
+	int             type;           // 0xF8, eBADGE
 	int             kind;           // 0xFC, the colour of the team, 1 or 2; 0 none
 	UINT            player;         // 0x100, its controller
 };

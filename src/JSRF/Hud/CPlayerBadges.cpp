@@ -17,8 +17,7 @@ int CPlayerBadges::RemainderOfTen(int number) {
 
 // Address: 0x0010C2B0
 // Status: matching
-// Sets the kind (the team's colour) of each badge by the teams of the versus game, then its type: 1 to 4 the
-// number of the player, 5 a player without one, 0 no badge.
+// Sets the kind (the team's colour) of each badge by the teams of the versus game, then its type.
 CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eACTID ownerId) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->ownerId = ownerId;
@@ -76,24 +75,24 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 			if (character >= 0) {
 				switch (found) {
 				case 1:
-					this->badges[i].type = 2;
+					this->badges[i].type = eBADGE_PLAYER2;
 					break;
 				case 2:
-					this->badges[i].type = 3;
+					this->badges[i].type = eBADGE_PLAYER3;
 					break;
 				case 3:
-					this->badges[i].type = 4;
+					this->badges[i].type = eBADGE_PLAYER4;
 					break;
 				default:
-					this->badges[i].type = 1;
+					this->badges[i].type = eBADGE_PLAYER1;
 					break;
 				}
 				found++;
 			} else {
 				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && absent > 0) {
-					this->badges[i].type = 0;
+					this->badges[i].type = eBADGE_NONE;
 				} else {
-					this->badges[i].type = 5;
+					this->badges[i].type = eBADGE_COMPUTER1;
 				}
 				absent++;
 			}
@@ -105,22 +104,22 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 			DWORD value = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i));
 			switch (value) {
 			case 0:
-				this->badges[i].type = 5;
+				this->badges[i].type = eBADGE_COMPUTER1;
 				break;
 			case 1:
-				this->badges[i].type = 1;
+				this->badges[i].type = eBADGE_PLAYER1;
 				break;
 			case 2:
-				this->badges[i].type = 2;
+				this->badges[i].type = eBADGE_PLAYER2;
 				break;
 			case 3:
-				this->badges[i].type = 3;
+				this->badges[i].type = eBADGE_PLAYER3;
 				break;
 			case 4:
-				this->badges[i].type = 4;
+				this->badges[i].type = eBADGE_PLAYER4;
 				break;
 			case 0xFFFFFFFF:
-				this->badges[i].type = 0;
+				this->badges[i].type = eBADGE_NONE;
 				break;
 			}
 		}
@@ -151,7 +150,7 @@ void CPlayerBadges::Exec0Default() {
 	case 2:
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
-				if (badge->type != 0) {
+				if (badge->type != eBADGE_NONE) {
 					if (this->versusMode == eVERSUSGAME_FLAG || this->versusMode == eVERSUSGAME_STORYFLAGS) {
 						badge->number = PlayerFlagCount(badge->player);
 					} else if (this->versusMode == eVERSUSGAME_GRAFFITIWARS) {
@@ -165,24 +164,24 @@ void CPlayerBadges::Exec0Default() {
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
 				switch (badge->type) {
-				case 1:
+				case eBADGE_PLAYER1:
 					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x81);
 					badge->colour = 0xFFFA9C37;
 					break;
-				case 2:
+				case eBADGE_PLAYER2:
 					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x82);
 					badge->colour = 0xFFB4D400;
 					break;
-				case 3:
+				case eBADGE_PLAYER3:
 					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x83);
 					badge->colour = 0xFF007DB8;
 					break;
-				case 4:
+				case eBADGE_PLAYER4:
 					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x84);
 					badge->colour = 0xFF00AB4A;
 					break;
-				case 5:
-				case 7:
+				case eBADGE_COMPUTER1:
+				case eBADGE_RIVAL:
 					badge->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x85);
 					badge->colour = 0xFFFF6400;
 					break;
@@ -255,10 +254,10 @@ void CPlayerBadges::Exec0Default() {
 			}
 			if (multiple == 0) {
 				if (this->versusMode == eVERSUSGAME_STORYFLAGS) {
-					this->badges[0].type = 1;
-					this->badges[1].type = 7;
-					this->badges[2].type = 7;
-					this->badges[3].type = 7;
+					this->badges[0].type = eBADGE_PLAYER1;
+					this->badges[1].type = eBADGE_RIVAL;
+					this->badges[2].type = eBADGE_RIVAL;
+					this->badges[3].type = eBADGE_RIVAL;
 				}
 				this->badges[0].kind = 1;
 				this->badges[1].kind = 2;
@@ -267,14 +266,14 @@ void CPlayerBadges::Exec0Default() {
 				this->layout = 3;
 			}
 			for (int i = 0; i < 4; i++) {
-				if (this->badges[i].type != 0) {
+				if (this->badges[i].type != eBADGE_NONE) {
 					for (int n = 0; n < i; n++) {
-						if (this->badges[n].type == 0) {
+						if (this->badges[n].type == eBADGE_NONE) {
 							this->badges[n].type = this->badges[i].type;
 							this->badges[n].kind = this->badges[i].kind;
 							this->badges[n].portrait = this->badges[i].portrait;
 							this->badges[n].player = this->badges[i].player;
-							this->badges[i].type = 0;
+							this->badges[i].type = eBADGE_NONE;
 							this->badges[i].kind = 0;
 							this->badges[i].player = 0;
 							this->badges[i].portrait = -1;
@@ -321,7 +320,7 @@ void CPlayerBadges::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 		for (int i = 0; i < 4; i++) {
 			PlayerBadge * badge = &this->badges[i];
-			if (badge->sprite != NULL && badge->icon != NULL && badge->type != 0) {
+			if (badge->sprite != NULL && badge->icon != NULL && badge->type != eBADGE_NONE) {
 				DWORD material;
 				PushMatrix();
 				g_pMGameGLInterface->GetMaterialPart(badge->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);

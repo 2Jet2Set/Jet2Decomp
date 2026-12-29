@@ -43,9 +43,18 @@ void CMissionMap::DrawMapItems() {
                 v[2] = this->settings->mapObjects[i].position.z * 0.01f;
                 TranslateCoord(v);
                 switch (this->settings->mapObjects[i].type) {
-                case 0xC: case 0xD: case 0xE: case 0xF: case 0x10: case 0x11: case 0x12: case 0x13:
-                case 0x14: case 0x15: case 0x16: case 0x17: case 0x18: case 0x19: case 0x1A: case 0x1B:
-                case 0x1C: case 0x1D: case 0x1E: case 0x1F: case 0x20: case 0x21: case 0x22: {
+                case eMAPSPRITE_STAGENAME + eSTAGE_SHIBUYATERMINAL: case eMAPSPRITE_STAGENAME + eSTAGE_CHUOSTREET:
+                case eMAPSPRITE_STAGENAME + eSTAGE_DOGENZAKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_HIKAGESTREET:
+                case eMAPSPRITE_STAGENAME + eSTAGE_ROKKAKUDAIHEIGHTS: case eMAPSPRITE_STAGENAME + eSTAGE_SEWAGEFACILITY:
+                case eMAPSPRITE_STAGENAME + eSTAGE_KIBOGAOKAHILL: case eMAPSPRITE_STAGENAME + eSTAGE_SEWAGEBOTTOM:
+                case eMAPSPRITE_STAGENAME + eSTAGE_RESIDENTIALZONE: case eMAPSPRITE_STAGENAME + eSTAGE_99THSTREET:
+                case eMAPSPRITE_STAGENAME + eSTAGE_DINOSAURIANSQUARE: case eMAPSPRITE_STAGENAME + eSTAGE_EXPOSTADIUM:
+                case eMAPSPRITE_STAGENAME + eSTAGE_HIGHWAYZERO: case eMAPSPRITE_STAGENAME + eSTAGE_PHARAOHPARK:
+                case eMAPSPRITE_STAGENAME + eSTAGE_LASTSTAGE: case eMAPSPRITE_STAGENAME + eSTAGE_TOKYOLINE:
+                case eMAPSPRITE_STAGENAME + eSTAGE_TOWER: case eMAPSPRITE_STAGENAME + eSTAGE_SHOWAPARK:
+                case eMAPSPRITE_STAGENAME + eSTAGE_RADENPARK: case eMAPSPRITE_STAGENAME + eSTAGE_TSUZURAPARK:
+                case eMAPSPRITE_STAGENAME + eSTAGE_REGULATORYDISTRICT: case eMAPSPRITE_STAGENAME + eSTAGE_SECONDSTADIUM:
+                case eMAPSPRITE_STAGENAME + eSTAGE_GARAGE: {
                     TransformVertex(&projected.x, origin);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
@@ -61,8 +70,8 @@ void CMissionMap::DrawMapItems() {
                     PopMatrix();
                     break;
                 }
-                case 1:
-                case 2: {
+                case eMAPSPRITE_EXIT:
+                case eMAPSPRITE_STARTGOAL: {
                     TransformVertex(&projected.x, origin);
                     g_pMGameGLInterface->ProjectToScreen(screen, &projected);
                     PushIdentityMatrix();
@@ -76,10 +85,10 @@ void CMissionMap::DrawMapItems() {
                     PopMatrix();
                     break;
                 }
-                case 3: {
+                case eMAPSPRITE_LINE: {
                     g_pMGameGLInterface->SetDepthBias(0.0f);
                     MapObject * item = &this->settings->mapObjects[i];
-                    if (item[1].type == 3) {
+                    if (item[1].type == eMAPSPRITE_LINE) {
                         int angle = this->HeadingBetween(&item->position.x, &item[1].position.x);
                         if (this->sprites[this->settings->mapObjects[i].type] != NULL) {
                             PushMatrix();
@@ -301,7 +310,7 @@ void CCityPausePanel::DrawListCoveredPause(unsigned pass) {
             drawText(116.0f, 352.0f, 1.1f, -1, 0.8f, 0.8f, text);
             wsprintf(text, "%d(%d%%)", owner->finishedTags, owner->tagPercent);
             drawText(116.0f, 376.0f, 1.1f, -1, 0.8f, 0.8f, text);
-            if (StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
+            if (StageIndex(owner->stageId) != eSTAGE_DOGENZAKAHILL && StageIndex(owner->stageId) != eSTAGE_SEWAGEBOTTOM) {
                 if (this->stick != NULL) {
                     PushMatrix();
                     Translate(6.465473f, -31.199984f, 0.0f);

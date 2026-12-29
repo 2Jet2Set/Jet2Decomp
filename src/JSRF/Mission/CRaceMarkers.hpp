@@ -14,6 +14,18 @@ lap of a race: a plate in the player's colour and the icon of the character.
 #include "../SharedTables.hpp"
 
 #include "../Player/CCarriedBall.hpp"
+// Whose plate a badge or a marker is, by the number of the player: each has a colour of its own
+enum eBADGE {
+	eBADGE_NONE,
+	eBADGE_PLAYER1,
+	eBADGE_PLAYER2,
+	eBADGE_PLAYER3,
+	eBADGE_PLAYER4,
+	eBADGE_COMPUTER1, // a player without a pad
+	eBADGE_COMPUTER2,
+	eBADGE_RIVAL      // the three others in the story's game of flags
+};
+
 // One marker
 struct RaceMarker {
 	CModel * sprite;        // 0x00, the plate
@@ -21,7 +33,7 @@ struct RaceMarker {
 	Motion * animation;   // 0x08, of the plate
 	void *           iconAnim;    // 0x0C, of the icon
 	D3DCOLOR         colour;      // 0x10
-	int              kind;        // 0x14, 0 none, 1 to 6 the plate
+	int              kind;        // 0x14, eBADGE
 	int              team;        // 0x18, 1 or 2, they tint the plate; 0 without teams
 	int              portrait;    // 0x1C, of the character, -1 for none
 	UINT             player;      // 0x20, the slot of the player

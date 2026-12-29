@@ -98,13 +98,13 @@ CPauseScreen::CPauseScreen(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->hasCityMap = FALSE;
 	for (n = 0; n < 23; n++) {
 		switch (n) {
-		case 14:
-		case 16:
-		case 17:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
+		case eSTAGE_LASTSTAGE:
+		case eSTAGE_TOWER:
+		case eSTAGE_SHOWAPARK:
+		case eSTAGE_RADENPARK:
+		case eSTAGE_TSUZURAPARK:
+		case eSTAGE_REGULATORYDISTRICT:
+		case eSTAGE_SECONDSTADIUM:
 			this->stageOpen[n] = FALSE;
 			break;
 		default:
@@ -211,16 +211,16 @@ void CPauseScreen::FillStageItems() {
 	for (i = 0; i < 23; i++) {
 		this->items[ePAUSEPAGE_NOTEBOOK][i].id = i;
 		switch (i) {
-		case 11:
-		case 14:
-		case 15:
-		case 16:
-		case 17:
-		case 18:
-		case 19:
-		case 20:
-		case 21:
-		case 22:
+		case eSTAGE_EXPOSTADIUM:
+		case eSTAGE_LASTSTAGE:
+		case eSTAGE_TOKYOLINE:
+		case eSTAGE_TOWER:
+		case eSTAGE_SHOWAPARK:
+		case eSTAGE_RADENPARK:
+		case eSTAGE_TSUZURAPARK:
+		case eSTAGE_REGULATORYDISTRICT:
+		case eSTAGE_SECONDSTADIUM:
+		case eSTAGE_GARAGE:
 			this->items[ePAUSEPAGE_NOTEBOOK][i].enabled = FALSE;
 			break;
 		default:

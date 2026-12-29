@@ -54,7 +54,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     UINT number = this->stageNumber;
     PauseOptions * settings = this->settings;
     this->m_dwZSort = 0x16;
-    this->scale = (1.0f - ((g_stageCameraPositions[2].z - g_stageCameraTargets[2].z) - (g_stageCameraPositions[number].z - g_stageCameraTargets[number].z)) * 0.014f) * 0.7f;
+    this->scale = (1.0f - ((g_stageCameraPositions[eSTAGE_DOGENZAKAHILL].z - g_stageCameraTargets[eSTAGE_DOGENZAKAHILL].z) - (g_stageCameraPositions[number].z - g_stageCameraTargets[number].z)) * 0.014f) * 0.7f;
     this->hasPath = 0;
     this->frame = 0;
     this->pathCount = 0;
@@ -62,7 +62,7 @@ CMissionMap::CMissionMap(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, DW
     this->path = NULL;
     if (settings != NULL) {
         for (UINT i = 0; i < this->settings->mapObjectCnt; i++) {
-            if (settings->mapObjects[i].type == 4) {
+            if (settings->mapObjects[i].type == eMAPSPRITE_ARROW) {
                 this->hasPath = 1;
                 this->pathCount = g_stagePathCounts[number];
                 this->path = (D3DVECTOR *)FileGet(eFILETYPE_MAP, this->file, eMAPDATA_TABLE, stage16 + 1);
@@ -98,7 +98,7 @@ void CMissionMap::DrawTagMarkers() {
                     v.z = tag->data->position.z * 0.01f;
                     TranslateCoord(&v.x);
                     Scale(this->scale, this->scale, this->scale);
-                    if (this->sprites[0] != NULL) this->sprites[0]->Draw(NULL, 0.0f);
+                    if (this->sprites[eMAPSPRITE_TAG] != NULL) this->sprites[eMAPSPRITE_TAG]->Draw(NULL, 0.0f);
                     PopMatrix();
                 }
             }
@@ -120,7 +120,7 @@ void CMissionMap::DrawTalkMarkers() {
                 Scale(0.01f, 0.01f, 0.01f);
                 MultiMatrix(character->entries[i].matrix);
                 Scale(this->scale, this->scale, this->scale);
-                if (this->sprites[7] != NULL) this->sprites[7]->Draw(NULL, 0.0f);
+                if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
                 PopMatrix();
                 i++;
             } while (i < character->entryCount);
@@ -130,7 +130,7 @@ void CMissionMap::DrawTalkMarkers() {
 
 // Address: 0x00111A90
 // Status: matching
-// Draws the ball marker at the position of the ball spawner (kind 7).
+// Draws the ball marker at the position of the ball spawner.
 void CMissionMap::DrawBallMarker() {
     if (this->settings->missionKind == eMISSIONTYPE_BALL) {
         D3DVECTOR v;
@@ -141,7 +141,7 @@ void CMissionMap::DrawBallMarker() {
             v.z = v.z * 0.01f;
             TranslateCoord(&v.x);
             Scale(this->scale, this->scale, this->scale);
-            if (this->sprites[6] != NULL) this->sprites[6]->Draw(NULL, 0.0f);
+            if (this->sprites[eMAPSPRITE_BALL] != NULL) this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
             PopMatrix();
         }
     }
@@ -149,7 +149,7 @@ void CMissionMap::DrawBallMarker() {
 
 // Address: 0x00111B30
 // Status: matching
-// Draws the marker of the current flag (kinds 4 and 0xC).
+// Draws the marker of the current flag.
 void CMissionMap::DrawFlagMarker() {
     if (this->settings->missionKind == eMISSIONTYPE_FLAGS || this->settings->missionKind == eMISSIONTYPE_JETFLAG) {
         D3DVECTOR v;
@@ -160,7 +160,7 @@ void CMissionMap::DrawFlagMarker() {
             v.z = v.z * 0.01f;
             TranslateCoord(&v.x);
             Scale(this->scale, this->scale, this->scale);
-            if (this->sprites[5] != NULL) this->sprites[5]->Draw(NULL, 0.0f);
+            if (this->sprites[eMAPSPRITE_FLAG] != NULL) this->sprites[eMAPSPRITE_FLAG]->Draw(NULL, 0.0f);
             PopMatrix();
         }
     }
@@ -203,7 +203,7 @@ void CMissionMap::DrawPath() {
             TranslateCoord(&this->path[i].x);
             float s = this->scale * 1.5f;
             Scale(s, s, s);
-            if (this->sprites[8] != NULL) this->sprites[8]->Draw(NULL, 0.0f);
+            if (this->sprites[eMAPSPRITE_PATHPOINT] != NULL) this->sprites[eMAPSPRITE_PATHPOINT]->Draw(NULL, 0.0f);
             PopMatrix();
         }
         int next = this->pathIndex + 1;
@@ -212,13 +212,13 @@ void CMissionMap::DrawPath() {
         d[0] = this->path[next].x - this->path[this->pathIndex].x;
         d[2] = this->path[next].z - this->path[this->pathIndex].z;
         int angle = ATan(d[0], d[2]);
-        if (this->sprites[4] != NULL) {
+        if (this->sprites[eMAPSPRITE_ARROW] != NULL) {
             PushMatrix();
             TranslateCoord(&this->path[this->pathIndex].x);
             RotateY(angle + 0x8000);
             float s = this->scale * 0.7f;
             Scale(s, s, s);
-            this->sprites[4]->Draw(NULL, 0.0f);
+            this->sprites[eMAPSPRITE_ARROW]->Draw(NULL, 0.0f);
             PopMatrix();
         }
         PopMatrix();

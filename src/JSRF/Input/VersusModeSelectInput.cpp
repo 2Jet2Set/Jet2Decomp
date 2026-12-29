@@ -73,8 +73,8 @@ void CVersusModeSelect::ReadGameInput() {
 				this->step = STEP_STAGE;
 				while ((this->stageMask & (1 << this->stage)) == 0) {
 					this->stage++;
-					if (this->stage > 8) {
-						this->stage = 0;
+					if (this->stage > eVERSUSSTAGE_HIGHWAYZERO) {
+						this->stage = eVERSUSSTAGE_SHOWAPARK;
 					}
 				}
 				this->PlayMenuSound(eSYSSOUND_OK);
@@ -87,9 +87,9 @@ void CVersusModeSelect::ReadGameInput() {
 
 // Address: 0x00139CF0
 // Status: matching
-// The stage, one that stageMask allows: left and right go through 0 to 2 or 3 to 8, up and down change
-// between 0 to 2 and 3 to 5. After confirm the players join; practice of a game for one starts at once
-// with the pad that confirmed.
+// The stage, one that stageMask allows: left and right go through the three parks or the other six, up and
+// down change between the parks and the three stages after them. After confirm the players join; practice of
+// a game for one starts at once with the pad that confirmed.
 void CVersusModeSelect::ReadStageInput() {
 
 	UINT pressed = this->buttons;
@@ -98,36 +98,36 @@ void CVersusModeSelect::ReadStageInput() {
 		PLAY_MENU_SOUND(eSYSSOUND_BACK);
 	} else if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_UP) == 0 && (MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_DOWN) == 0) {
 		if ((MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_LEFT) != 0) {
-			if (this->stage > 0) {
-				if (this->stage == 3) {
-					this->stage = 8;
+			if (this->stage > eVERSUSSTAGE_SHOWAPARK) {
+				if (this->stage == eVERSUSSTAGE_EXPOSTADIUM) {
+					this->stage = eVERSUSSTAGE_HIGHWAYZERO;
 				} else {
 					this->stage--;
 				}
 			} else {
-				this->stage = 2;
+				this->stage = eVERSUSSTAGE_TSUZURAPARK;
 			}
 			while ((this->stageMask & (1 << this->stage)) == 0) {
 				this->stage--;
 				if (this->stage == -1) {
-					this->stage = 8;
+					this->stage = eVERSUSSTAGE_HIGHWAYZERO;
 				}
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
 		} else if (MERGED_PAD_BUTTONS(pressed) & eMENUBUTTON_RIGHT) {
-			if (this->stage < 8) {
-				if (this->stage == 2) {
-					this->stage = 0;
+			if (this->stage < eVERSUSSTAGE_HIGHWAYZERO) {
+				if (this->stage == eVERSUSSTAGE_TSUZURAPARK) {
+					this->stage = eVERSUSSTAGE_SHOWAPARK;
 				} else {
 					this->stage++;
 				}
 			} else {
-				this->stage = 3;
+				this->stage = eVERSUSSTAGE_EXPOSTADIUM;
 			}
 			while ((this->stageMask & (1 << this->stage)) == 0) {
 				this->stage++;
-				if (this->stage > 8) {
-					this->stage = 3;
+				if (this->stage > eVERSUSSTAGE_HIGHWAYZERO) {
+					this->stage = eVERSUSSTAGE_EXPOSTADIUM;
 				}
 			}
 			this->PlayMenuSound(eSYSSOUND_CURSOR);
@@ -154,9 +154,9 @@ void CVersusModeSelect::ReadStageInput() {
 			}
 		}
 	} else {
-		if (this->stage < 3 && (this->stageMask & (1 << (this->stage + 3)))) {
+		if (this->stage < eVERSUSSTAGE_EXPOSTADIUM && (this->stageMask & (1 << (this->stage + 3)))) {
 			this->stage = this->stage + 3;
-		} else if (this->stage > 2 && this->stage < 6 && (this->stageMask & (1 << (this->stage - 3)))) {
+		} else if (this->stage > eVERSUSSTAGE_TSUZURAPARK && this->stage < eVERSUSSTAGE_CHUOSTREET && (this->stageMask & (1 << (this->stage - 3)))) {
 			this->stage = this->stage - 3;
 		}
 		PLAY_MENU_SOUND(eSYSSOUND_CURSOR);
@@ -202,7 +202,7 @@ void CVersusModeSelect::ReadJoinInput() {
 			this->secondPlayer = -1;
 			PLAY_MENU_SOUND(eSYSSOUND_BACK);
 		} else if (((this->buttons >> shift) & eMENUBUTTON_CONFIRM) && this->players[index] == 0) {
-			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= 6) { // for two players at most
+			if (this->kind != eVERSUSKIND_BATTLE || this->stage >= eVERSUSSTAGE_CHUOSTREET) { // for two players at most
 				if (this->playerCount == 2) {
 					PLAY_MENU_SOUND(5);
 					continue;

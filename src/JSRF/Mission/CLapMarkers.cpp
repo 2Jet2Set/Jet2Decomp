@@ -25,7 +25,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		this->progress[i] = 0.0f;
 		this->colours[i] = 0;
 		this->portraits[i] = 0;
-		this->kinds[i] = 0;
+		this->kinds[i] = eBADGE_NONE;
 		this->slots[i] = 0;
 		this->players[i] = 0;
 	}
@@ -72,24 +72,24 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 			if (character >= 0) {
 				switch (players) {
 				case 1:
-					this->kinds[i] = 2;
+					this->kinds[i] = eBADGE_PLAYER2;
 					break;
 				case 2:
-					this->kinds[i] = 3;
+					this->kinds[i] = eBADGE_PLAYER3;
 					break;
 				case 3:
-					this->kinds[i] = 4;
+					this->kinds[i] = eBADGE_PLAYER4;
 					break;
 				default:
-					this->kinds[i] = 1;
+					this->kinds[i] = eBADGE_PLAYER1;
 					break;
 				}
 				players++;
 			} else {
 				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && empty > 0) {
-					this->kinds[i] = 0;
+					this->kinds[i] = eBADGE_NONE;
 				} else {
-					this->kinds[i] = 5;
+					this->kinds[i] = eBADGE_COMPUTER1;
 				}
 				empty++;
 			}
@@ -99,22 +99,22 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		for (int i = 0; i < 4; i++) {
 			switch (g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i))) {
 			case 3:
-				this->kinds[i] = 3;
+				this->kinds[i] = eBADGE_PLAYER3;
 				break;
 			case 0:
-				this->kinds[i] = 5;
+				this->kinds[i] = eBADGE_COMPUTER1;
 				break;
 			case 1:
-				this->kinds[i] = 1;
+				this->kinds[i] = eBADGE_PLAYER1;
 				break;
 			case 2:
-				this->kinds[i] = 2;
+				this->kinds[i] = eBADGE_PLAYER2;
 				break;
 			case 4:
-				this->kinds[i] = 4;
+				this->kinds[i] = eBADGE_PLAYER4;
 				break;
 			case 0xFFFFFFFF:
-				this->kinds[i] = 0;
+				this->kinds[i] = eBADGE_NONE;
 				break;
 			}
 		}
@@ -164,27 +164,27 @@ void CLapMarkers::Exec0Default() {
 	case 1: {
 		for (int i = 0; i < 4; i++) {
 			switch (this->kinds[i]) {
-			case 1:
+			case eBADGE_PLAYER1:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x88);
 				this->colours[i] = 0xFFFA9C37;
 				break;
-			case 2:
+			case eBADGE_PLAYER2:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x89);
 				this->colours[i] = 0xFFB4D400;
 				break;
-			case 3:
+			case eBADGE_PLAYER3:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8A);
 				this->colours[i] = 0xFF007DB8;
 				break;
-			case 4:
+			case eBADGE_PLAYER4:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8B);
 				this->colours[i] = 0xFF00AB4A;
 				break;
-			case 5:
+			case eBADGE_COMPUTER1:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8C);
 				this->colours[i] = 0xFFFF6400;
 				break;
-			case 6:
+			case eBADGE_COMPUTER2:
 				this->sprites[i] = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8D);
 				this->colours[i] = 0xFF00FFFF;
 				break;
@@ -264,14 +264,14 @@ void CLapMarkers::Exec0Default() {
 				this->iconAnims[3] = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x19);
 			}
 			for (int i = 0; i < 4; i++) {
-				if (this->kinds[i] != 0) {
+				if (this->kinds[i] != eBADGE_NONE) {
 					for (int n = 0; n < i; n++) {
-						if (this->kinds[n] == 0) {
+						if (this->kinds[n] == eBADGE_NONE) {
 							this->kinds[n] = this->kinds[i];
 							this->slots[n] = this->slots[i];
 							this->portraits[n] = this->portraits[i];
 							this->players[n] = this->players[i];
-							this->kinds[i] = 0;
+							this->kinds[i] = eBADGE_NONE;
 							this->slots[i] = 0;
 							this->portraits[i] = 0;
 							this->players[i] = 0;
@@ -286,7 +286,7 @@ void CLapMarkers::Exec0Default() {
 			if (this->laps == 0) this->laps = 3;
 			this->raceLength = (float)(g_RacePathManager.getLapLength() * this->laps);
 			if (this->teamSetup == eVERSUSTEAMS_PRACTICE1) {
-				this->kinds[1] = 5;
+				this->kinds[1] = eBADGE_COMPUTER1;
 				this->layout = 0;
 			}
 		}
@@ -326,7 +326,7 @@ void CLapMarkers::DrawListDefault(unsigned phase) {
 		g_lightStack.ApplyPartLights(FALSE);
 
 		for (int i = 0; i < 4; i++) {
-			if (this->sprites[i] != NULL && this->icons[i] != NULL && this->kinds[i] != 0) {
+			if (this->sprites[i] != NULL && this->icons[i] != NULL && this->kinds[i] != eBADGE_NONE) {
 				DWORD material;
 				PushMatrix();
 				g_pMGameGLInterface->GetMaterialPart(this->sprites[i]->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);

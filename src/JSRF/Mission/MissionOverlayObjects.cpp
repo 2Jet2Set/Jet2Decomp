@@ -16,11 +16,11 @@ void CMissionOverlay::SetObjects(int kinds, DWORD unused, int make) {
 	if (make != 0) {
 		if ((kinds & eOVERLAYOBJECT_CLOCK) && this->children[0] == eACTID_ACTSEQUENCE) {
 			this->children[0] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CMissionClock(this, this->children[0], eACTFLAG_SORTED2, 0, 2, 0, this->m_ActID, 0);
+			new CMissionClock(this, this->children[0], eACTFLAG_SORTED2, 0, CMissionClock::KIND_COUNTDOWN, 0, this->m_ActID, 0);
 		}
 		if ((kinds & eOVERLAYOBJECT_BLUECLOCK) && this->children[1] == eACTID_ACTSEQUENCE) {
 			this->children[1] = (eACTID)g_lpActMan->GetFreeActionID(eACTID_MISSIONOVERLAYCHILD_MIN, eACTID_MISSIONOVERLAYCHILD_MAX);
-			new CMissionClock(this, this->children[1], eACTFLAG_SORTED2, 0, 3, 0, this->m_ActID, 0);
+			new CMissionClock(this, this->children[1], eACTFLAG_SORTED2, 0, CMissionClock::KIND_BLUE, 0, this->m_ActID, 0);
 		}
 		if (kinds & eOVERLAYOBJECT_BADGES) {
 			this->SetVersusGlobals();

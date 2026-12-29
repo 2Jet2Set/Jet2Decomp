@@ -32,7 +32,7 @@ CMissionClock::CMissionClock(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 		this->SetDeleteChild(this->m_lpChild);
 		this->quad = NULL;
 	} else {
-		this->colour = this->type != 3 ? 0xFFFFFFFF : 0xFF6496FF;
+		this->colour = this->type != KIND_BLUE ? 0xFFFFFFFF : 0xFF6496FF;
 		this->texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_TEXTURE, 0));
 		this->separator[0].u = g_hudGlyphs[eHUDGLYPH_COLON].u0;
 		this->separator[0].v = g_hudGlyphs[eHUDGLYPH_COLON].v0;
@@ -131,7 +131,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[0].y = origin[1] + g_clockMinutePositions[i + this->type * 2][1];
 					switch (this->type) {
 					case 1:
-					case 4:
+					case KIND_RESULT:
 						this->glyph[1].x = this->glyph[0].x + 16.0f;
 						this->glyph[2].y = this->glyph[0].y + 19.0f;
 						this->glyph[0].u = g_hudDigitGlyphs[*digit].u0;
@@ -170,7 +170,7 @@ void CMissionClock::DrawListDefault(unsigned phase) {
 					this->glyph[0].y = origin[1] + g_clockSecondPositions[i + this->type * 2][1];
 					switch (this->type) {
 					case 1:
-					case 4:
+					case KIND_RESULT:
 						this->glyph[1].x = this->glyph[0].x + 16.0f;
 						this->glyph[2].y = this->glyph[0].y + 19.0f;
 						this->glyph[0].u = g_hudDigitGlyphs[*digit].u0;
@@ -268,8 +268,8 @@ void CMissionClock::SetTimeFromTotal() {
 
 // Address: 0x0010F410
 // Status: matching
-// Time of the kinds 2 and 3: the frames that action 9 counts, in seconds (0 without it). Kind 2
-// shows it red up to 30 seconds.
+// Time of the kinds 2 and 3: the frames that action 9 counts, in seconds (0 without it). The
+// countdown is red from 30 seconds on.
 void CMissionClock::SetTimeFromCounter() {
 	if (g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) > 1) {
 		this->yOffset = 40.0f;
@@ -280,7 +280,7 @@ void CMissionClock::SetTimeFromCounter() {
 	} else {
 		this->time = 0.0f;
 	}
-	if (this->type == 2) {
+	if (this->type == KIND_COUNTDOWN) {
 		if (this->time > 30.0f) {
 			this->colour = 0xFFFFFFFF;
 		} else {

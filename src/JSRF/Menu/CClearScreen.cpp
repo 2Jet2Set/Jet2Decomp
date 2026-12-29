@@ -611,9 +611,9 @@ CClearScreen::CClearScreen(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, eA
 		if (this->options & eCLEAROPTION_CLOCKINWINDOW) {
 			flag = CMissionClock::IN_WINDOW;
 		}
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, 4, this->finishTime / 100, this->ownerId, flag);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, CMissionClock::KIND_RESULT, this->finishTime / 100, this->ownerId, flag);
 	} else {
-		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, 6, this->finishTime / 100, this->ownerId, 0);
+		new CMissionClock(this, (eACTID)this->clockId, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_AFTERSORTED2), this->finishTime, CMissionClock::KIND_LARGE_RESULT, this->finishTime / 100, this->ownerId, 0);
 	}
 	SetClockHidden((CMissionClock *)(g_lpActMan->GetAction((eACTID)this->clockId)), TRUE);
 	SetMenuOpen(1);

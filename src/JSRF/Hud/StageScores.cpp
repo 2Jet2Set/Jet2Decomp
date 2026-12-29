@@ -244,14 +244,14 @@ BOOL CStageScores::IsStageComplete() {
 		return FALSE;
 	}
 	switch (stage) {
-	case 7:
-		g_SaveData.GetHighScore(g_iStageIndexToId[5], eTESTRUN_GRAFFITI, 0, &score);
+	case eSTAGE_SEWAGEBOTTOM:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEFACILITY], eTESTRUN_GRAFFITI, 0, &score);
 		if (score.m_dwTimeRank < 5) {
 			return FALSE;
 		}
 		break;
-	case 5:
-		g_SaveData.GetHighScore(g_iStageIndexToId[7], eTESTRUN_GRAFFITI, 0, &score);
+	case eSTAGE_SEWAGEFACILITY:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEBOTTOM], eTESTRUN_GRAFFITI, 0, &score);
 		if (score.m_dwTimeRank < 5) {
 			return FALSE;
 		}
@@ -262,35 +262,35 @@ BOOL CStageScores::IsStageComplete() {
 		return FALSE;
 	}
 	switch (stage) {
-	case 7:
-		g_SaveData.GetHighScore(g_iStageIndexToId[5], eTESTRUN_TECH, 0, &score);
+	case eSTAGE_SEWAGEBOTTOM:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEFACILITY], eTESTRUN_TECH, 0, &score);
 		if (score.m_dwScoreRank < 5) {
 			return FALSE;
 		}
 		break;
-	case 5:
-		g_SaveData.GetHighScore(g_iStageIndexToId[7], eTESTRUN_TECH, 0, &score);
+	case eSTAGE_SEWAGEFACILITY:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEBOTTOM], eTESTRUN_TECH, 0, &score);
 		if (score.m_dwScoreRank < 5) {
 			return FALSE;
 		}
 		break;
 	}
 	switch (stage) {
-	case 1:
-	case 2:
-	case 6:
-	case 7:
-	case 10:
-	case 12:
+	case eSTAGE_CHUOSTREET:
+	case eSTAGE_DOGENZAKAHILL:
+	case eSTAGE_KIBOGAOKAHILL:
+	case eSTAGE_SEWAGEBOTTOM:
+	case eSTAGE_DINOSAURIANSQUARE:
+	case eSTAGE_HIGHWAYZERO:
 		g_SaveData.GetHighScore(g_iStageIndexToId[stage], eTESTRUN_DASH, 0, &score);
 		break;
-	case 0:
-	case 3:
-	case 4:
-	case 5:
-	case 8:
-	case 9:
-	case 13:
+	case eSTAGE_SHIBUYATERMINAL:
+	case eSTAGE_HIKAGESTREET:
+	case eSTAGE_ROKKAKUDAIHEIGHTS:
+	case eSTAGE_SEWAGEFACILITY:
+	case eSTAGE_RESIDENTIALZONE:
+	case eSTAGE_99THSTREET:
+	case eSTAGE_PHARAOHPARK:
 		g_SaveData.GetHighScore(g_iStageIndexToId[stage], eTESTRUN_FLAG, 0, &score);
 		break;
 	}
@@ -298,14 +298,14 @@ BOOL CStageScores::IsStageComplete() {
 		return FALSE;
 	}
 	switch (stage) {
-	case 7:
-		g_SaveData.GetHighScore(g_iStageIndexToId[5], eTESTRUN_FLAG, 0, &score);
+	case eSTAGE_SEWAGEBOTTOM:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEFACILITY], eTESTRUN_FLAG, 0, &score);
 		if (score.m_dwTimeRank < 5) {
 			return FALSE;
 		}
 		break;
-	case 5:
-		g_SaveData.GetHighScore(g_iStageIndexToId[7], eTESTRUN_DASH, 0, &score);
+	case eSTAGE_SEWAGEFACILITY:
+		g_SaveData.GetHighScore(g_iStageIndexToId[eSTAGE_SEWAGEBOTTOM], eTESTRUN_DASH, 0, &score);
 		if (score.m_dwTimeRank < 5) {
 			return FALSE;
 		}

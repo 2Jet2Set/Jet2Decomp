@@ -33,29 +33,29 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			if (character >= 0) {
 				switch (present) {
 				case 1:
-					this->markers[i].kind = 2;
+					this->markers[i].kind = eBADGE_PLAYER2;
 					break;
 				case 2:
-					this->markers[i].kind = 3;
+					this->markers[i].kind = eBADGE_PLAYER3;
 					break;
 				case 3:
-					this->markers[i].kind = 4;
+					this->markers[i].kind = eBADGE_PLAYER4;
 					break;
 				default:
-					this->markers[i].kind = 1;
+					this->markers[i].kind = eBADGE_PLAYER1;
 					break;
 				}
 				present++;
 			} else {
 				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && absent > 0) {
-					this->markers[i].kind = 0;
+					this->markers[i].kind = eBADGE_NONE;
 				} else {
 					switch (absent) {
 					case 0:
-						this->markers[i].kind = 5;
+						this->markers[i].kind = eBADGE_COMPUTER1;
 						break;
 					case 1:
-						this->markers[i].kind = 6;
+						this->markers[i].kind = eBADGE_COMPUTER2;
 						break;
 					}
 				}
@@ -66,22 +66,22 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		for (int i = 0; i < 4; i++) {
 			switch (g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_VERSUSNUMBER_PAD1 + i))) {
 			case 3:
-				this->markers[i].kind = 3;
+				this->markers[i].kind = eBADGE_PLAYER3;
 				break;
 			case 0:
-				this->markers[i].kind = 5;
+				this->markers[i].kind = eBADGE_COMPUTER1;
 				break;
 			case 1:
-				this->markers[i].kind = 1;
+				this->markers[i].kind = eBADGE_PLAYER1;
 				break;
 			case 2:
-				this->markers[i].kind = 2;
+				this->markers[i].kind = eBADGE_PLAYER2;
 				break;
 			case 4:
-				this->markers[i].kind = 4;
+				this->markers[i].kind = eBADGE_PLAYER4;
 				break;
 			case 0xFFFFFFFF:
-				this->markers[i].kind = 0;
+				this->markers[i].kind = eBADGE_NONE;
 				break;
 			}
 		}
@@ -177,27 +177,27 @@ void CRaceMarkers::Exec0Default() {
 		RaceMarker * marker = this->markers;
 		for (int n = 4; n != 0; n--, marker++) {
 			switch (marker->kind) {
-			case 1:
+			case eBADGE_PLAYER1:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x88);
 				marker->colour = 0xFFFA9C37;
 				break;
-			case 2:
+			case eBADGE_PLAYER2:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x89);
 				marker->colour = 0xFFB4D400;
 				break;
-			case 3:
+			case eBADGE_PLAYER3:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8A);
 				marker->colour = 0xFF007DB8;
 				break;
-			case 4:
+			case eBADGE_PLAYER4:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8B);
 				marker->colour = 0xFF00AB4A;
 				break;
-			case 5:
+			case eBADGE_COMPUTER1:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8C);
 				marker->colour = 0xFFFF6400;
 				break;
-			case 6:
+			case eBADGE_COMPUTER2:
 				marker->sprite = (CModel *)FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MODEL, 0x8D);
 				marker->colour = 0xFF00FFFF;
 				break;
@@ -275,9 +275,9 @@ void CRaceMarkers::Exec0Default() {
 				this->markers[3].iconAnim = FileGet(eFILETYPE_SPRNORM, 0, eSPRNORMDATA_MOTION, 0x19);
 			}
 			for (int i = 0; i < 4; i++) {
-				if (this->markers[i].kind != 0) {
+				if (this->markers[i].kind != eBADGE_NONE) {
 					for (int n = 0; n < i; n++) {
-						if (this->markers[n].kind == 0) {
+						if (this->markers[n].kind == eBADGE_NONE) {
 							this->markers[n] = this->markers[i];
 							memset(&this->markers[i], 0, sizeof(RaceMarker));
 							break;
@@ -328,7 +328,7 @@ void CRaceMarkers::DrawListDefault(unsigned phase) {
 		}
 		for (int i = 0; i < 4; i++) {
 			RaceMarker * marker = &this->markers[i];
-			if (marker->sprite != NULL && marker->icon != NULL && marker->kind != 0) {
+			if (marker->sprite != NULL && marker->icon != NULL && marker->kind != eBADGE_NONE) {
 				DWORD material;
 				PushMatrix();
 				g_pMGameGLInterface->GetMaterialPart(marker->sprite->meshes->parts->texture, eMATERIALPART_DIFFUSE, &material);

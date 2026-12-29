@@ -6,9 +6,26 @@ CMission::FillMissionStats fill, with the mission's pause options (set by CMissi
 #ifndef MISSIONSTATS_HPP
 #define MISSIONSTATS_HPP
 
+// The pictures on the map of a mission, and so what a map object of the mission is
+enum eMAPSPRITE {
+	eMAPSPRITE_TAG,
+	eMAPSPRITE_EXIT,      // the word
+	eMAPSPRITE_STARTGOAL, // the words
+	eMAPSPRITE_LINE,      // from one map object to the next
+	eMAPSPRITE_ARROW,     // at the head of the path; a map object of this type says that there is a path
+	eMAPSPRITE_FLAG,      // also a soul
+	eMAPSPRITE_BALL,
+	eMAPSPRITE_PERSON,    // another player, or one to talk to
+	eMAPSPRITE_PATHPOINT,
+	eMAPSPRITE_PLAYER,
+	eMAPSPRITE_STAR,      // the enemies that stand out
+	eMAPSPRITE_ENEMY,
+	eMAPSPRITE_STAGENAME  // of the first stage, the others follow (eSTAGE)
+};
+
 // An object of the map in the mission's file
 struct MapObject {
-	int type;           // 0x00, 1, 2 and 0xC to 0x22 pins, 3 a line, 4 the mark of the end
+	int type;           // 0x00, eMAPSPRITE
 	D3DVECTOR position; // 0x04, in hundredths
 };
 

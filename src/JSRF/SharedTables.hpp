@@ -9,6 +9,33 @@ cameras, the stages of the test runs, the portraits and the scores.
 #include "Files/SaveData.hpp"   // ePLAYERCHARID
 #include "Mission/StageFlagRecord.hpp"
 
+// The number of a stage (StageIndex gives it for a stage id)
+enum eSTAGE {
+	eSTAGE_SHIBUYATERMINAL,
+	eSTAGE_CHUOSTREET,
+	eSTAGE_DOGENZAKAHILL,
+	eSTAGE_HIKAGESTREET,
+	eSTAGE_ROKKAKUDAIHEIGHTS,
+	eSTAGE_SEWAGEFACILITY,
+	eSTAGE_KIBOGAOKAHILL,
+	eSTAGE_SEWAGEBOTTOM,       // the bottom point of the sewage facility
+	eSTAGE_RESIDENTIALZONE,
+	eSTAGE_99THSTREET,
+	eSTAGE_DINOSAURIANSQUARE,
+	eSTAGE_EXPOSTADIUM,
+	eSTAGE_HIGHWAYZERO,
+	eSTAGE_PHARAOHPARK,
+	eSTAGE_LASTSTAGE,          // Akumu's
+	eSTAGE_TOKYOLINE,          // the train's
+	eSTAGE_TOWER,
+	eSTAGE_SHOWAPARK,          // this and the next four: for the versus games
+	eSTAGE_RADENPARK,
+	eSTAGE_TSUZURAPARK,
+	eSTAGE_REGULATORYDISTRICT,
+	eSTAGE_SECONDSTADIUM,
+	eSTAGE_GARAGE
+};
+
 // By language, then by stage number and by character
 extern char ** stageNames[5];
 extern char ** charNames[5];

@@ -167,7 +167,7 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 		LookAt(&this->target.x, zero, 0);
 		TranslateCoord(&this->position.x);
 		RotateCoord(this->angles, 0);
-		if (StageIndex(owner->stageId) != 2 && StageIndex(owner->stageId) != 7) {
+		if (StageIndex(owner->stageId) != eSTAGE_DOGENZAKAHILL && StageIndex(owner->stageId) != eSTAGE_SEWAGEBOTTOM) {
 			float tiltX = this->tiltX * 90.0f;
 			RotateX((int)(tiltX * (65536.0f / 360.0f)));
 			float tiltY = this->tiltY * 360.0f;
@@ -202,12 +202,13 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 			TranslateCoord(position);
 			Scale(this->scale, this->scale, this->scale);
 			switch (owner->mapObjects[i].type) {
-			case 1: case 4: case 5: case 7: case 10: case 11: case 12: case 13: case 14:
-			case 18: case 19: case 20: case 21: case 22:
-				if (this->sprites[10] != NULL) this->sprites[10]->Draw(NULL, 0.0f);
+			case eENEMY_HAYASHI: case eENEMY_ARMED: case eENEMY_KIGURUMI: case eENEMY_HARRIER: case eENEMY_FIREKAIJIN:
+			case eENEMY_ARMKAIJIN: case eENEMY_ROBO: case eENEMY_TRAIN: case eENEMY_UNUSED14:
+			case eENEMY_EFFECT: case eENEMY_AKUMU: case eENEMY_LASTSTAGE: case eENEMY_TOWER: case eENEMY_SWITCH:
+				if (this->sprites[eMAPSPRITE_STAR] != NULL) this->sprites[eMAPSPRITE_STAR]->Draw(NULL, 0.0f);
 				break;
 			default:
-				if (this->sprites[11] != NULL) this->sprites[11]->Draw(NULL, 0.0f);
+				if (this->sprites[eMAPSPRITE_ENEMY] != NULL) this->sprites[eMAPSPRITE_ENEMY]->Draw(NULL, 0.0f);
 				break;
 			}
 			PopMatrix();
@@ -220,9 +221,9 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				position[2] = owner->players[i].position.z * 0.01f;
 				TranslateCoord(position);
 				Scale(this->scale, this->scale, this->scale);
-				if (this->sprites[7] != NULL) this->sprites[7]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
-					this->sprites[6]->Draw(NULL, 0.0f);
+				if (this->sprites[eMAPSPRITE_PERSON] != NULL) this->sprites[eMAPSPRITE_PERSON]->Draw(NULL, 0.0f);
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
+					this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();
 			}
@@ -236,9 +237,9 @@ void CPauseMap::DrawListCoveredPause(unsigned phase) {
 				TranslateCoord(position);
 				RotateY(owner->players[i].angle + 0x8000);
 				Scale(this->scale, this->scale, this->scale);
-				if (this->sprites[9] != NULL) this->sprites[9]->Draw(NULL, 0.0f);
-				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[6] != NULL) {
-					this->sprites[6]->Draw(NULL, 0.0f);
+				if (this->sprites[eMAPSPRITE_PLAYER] != NULL) this->sprites[eMAPSPRITE_PLAYER]->Draw(NULL, 0.0f);
+				if (owner->pauseOptions->missionKind == eMISSIONTYPE_BALL && g_CarriedBall.IsCarriedBy(owner->players[i].charId) && this->sprites[eMAPSPRITE_BALL] != NULL) {
+					this->sprites[eMAPSPRITE_BALL]->Draw(NULL, 0.0f);
 				}
 				PopMatrix();
 			}
