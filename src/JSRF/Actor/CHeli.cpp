@@ -347,7 +347,7 @@ void CHeli::BlowUp() {
 	RotateCoord(&this->owner->angles.x, 0);
 	SpawnFadingModel(eFADINGMODEL_HELI);
 	PopMatrix();
-	MakeExplosion(NULL, &this->owner->position, 2);
+	MakeExplosion(NULL, &this->owner->position, eEXPLOSION_LARGE2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_HELIEXPLOSION, &this->owner->position, NULL);

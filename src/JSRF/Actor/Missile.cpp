@@ -207,7 +207,7 @@ void CMissile::FlyStraight() {
 // Status: matching
 // State 3: bursts (a kind 1 effect, the sound 0x2A).
 void CMissile::Burst() {
-	MakeExplosion(NULL, &this->place, 1);
+	MakeExplosion(NULL, &this->place, eEXPLOSION_SMALL);
 	this->state = STATE_FADE_TRAIL;
 	g_missionPlayer->RequestSound(0x2A, 4, &this->segmentEnd);
 	this->counter = 0;

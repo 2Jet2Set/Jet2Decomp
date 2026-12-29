@@ -10,7 +10,7 @@ motions, collision objects, effects and children.
 #include "CSysTagManager.hpp" // CEffectManager
 #include "CMotionStageObjects.hpp" // ObjectCollisionNode, MotionEntryUpdate, ObjectCollisionEntry
 #include "../Actor/CSwingDoors.hpp" // Motion
-#include "CStageHitObject.hpp" // CStageHitObject, made one by one for the children of kind 6
+#include "CStageHitObject.hpp" // CStageHitObject
 #include "../Files/SaveData.hpp"      // g_SaveData
 #include "../../MUSASHI/MMatrix.hpp"
 
@@ -38,7 +38,7 @@ struct StageItemRecord {
 struct StageItem {
 	BOOL                  active;          // 0x00
 	DWORD                 pad_0x04[2];
-	int                   state;        // 0 sets up, 3 runs
+	int                   state;
 	int                   kind;        // 0, or 1 with two motions
 	StageObjectPlacement placement;       // 0x14
 	StageItemRecord    record;          // 0x3C
@@ -74,6 +74,12 @@ struct StageItem {
 };
 
 struct CStageObjectSet : CActBase {
+	// StageItem::state
+	enum {
+		STATE_SET_UP,
+		STATE_RUN = 3
+	};
+
 	// Bits of the record's flags
 	enum {
 		RECORD_NO_FADE        = 0x1000000,  // and drawn at any distance

@@ -264,7 +264,7 @@ void CHarrier::BlowUp() {
 	RotateZ(this->owner->angles.z);
 	SpawnFadingModel(eFADINGMODEL_HARRIER);
 	PopMatrix();
-	MakeExplosion(NULL, &this->owner->position, 2);
+	MakeExplosion(NULL, &this->owner->position, eEXPLOSION_LARGE2);
 	CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_HARRIEREXPLOSION, &this->owner->position, NULL);

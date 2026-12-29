@@ -18,9 +18,7 @@ are shared by the four vtables.
 #include <string.h>
 #include "Shot.hpp"
 #include "../Files/Files.hpp"
-
-// cdecl (Explosion.cpp)
-void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
+#include "../Stage/Explosion.hpp" // MakeExplosion
 
 // Address: 0x000C4CF0
 // Status: matching
@@ -262,7 +260,7 @@ inline void CTankShell::Advance() {
 // A contact makes the effect of MakeExplosion and the sound 0x2B at the position.
 inline void CTankShell::OnHit() {
 	if (this->hit != 0) {
-		MakeExplosion(NULL, &this->position, 1);
+		MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
 		g_missionPlayer->RequestSound(0x2B, 3, &this->position);
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);

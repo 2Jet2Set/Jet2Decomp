@@ -38,6 +38,13 @@ struct CSmallExplosion2 : CExplosion {
 	CSmallExplosion2(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR * position);
 };
 
+enum eEXPLOSION {
+	eEXPLOSION_LARGE,
+	eEXPLOSION_SMALL,
+	eEXPLOSION_LARGE2,
+	eEXPLOSION_SMALL2
+};
+
 void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
 
 #endif

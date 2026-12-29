@@ -55,7 +55,7 @@ CSwingDoors::CSwingDoors(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Stag
 		this->fileIndex = 0;
 	}
 	UINT entry = placement->id - (file << 10);
-	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xB);
+	SwingDoorRecord * table = (SwingDoorRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_SWINGDOORS);
 	this->data = table[entry];
 	PushIdentityMatrix();
 	TranslateCoord(&this->placement.position.x);

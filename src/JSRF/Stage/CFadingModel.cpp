@@ -29,17 +29,17 @@ CFadingModel::CFadingModel(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, UI
 	if (manager != NULL) {
 		D3DVECTOR4 position;
 		TransformVertex(&position.x, NULL);
-		if (kind == 4) {
+		if (kind == eFADINGMODEL_NOISETANK) {
 			position.y += 10.0f;
 		}
 		manager->CreateEffect(g_fadingModelEffects[kind], (D3DVECTOR *)&position, NULL);
 		switch (kind) {
-		case 3:
+		case eFADINGMODEL_HELI:
 			for (int i = 0; i < 2; i++) {
 				this->handles[i] = manager->CreateEffect(eEFFECT_WRECKPART, (D3DVECTOR *)&position, NULL);
 			}
 			break;
-		case 2:
+		case eFADINGMODEL_HARRIER:
 			for (int i = 0; i < 4; i++) {
 				this->handles[i] = manager->CreateEffect(eEFFECT_WRECKPART, (D3DVECTOR *)&position, NULL);
 			}
@@ -68,7 +68,7 @@ void CFadingModel::Exec0Default() {
 		if (manager != NULL) {
 			this->model->Animate(this->animation, this->frame);
 			switch (this->kind) {
-			case 3: {
+			case eFADINGMODEL_HELI: {
 				int nodes[2];
 				nodes[0] = 3;
 				nodes[1] = 4;
@@ -80,7 +80,7 @@ void CFadingModel::Exec0Default() {
 				}
 				break;
 			}
-			case 2: {
+			case eFADINGMODEL_HARRIER: {
 				int nodes[4];
 				nodes[0] = 1;
 				nodes[1] = 2;

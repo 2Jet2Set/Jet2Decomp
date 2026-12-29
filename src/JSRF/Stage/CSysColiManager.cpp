@@ -477,7 +477,7 @@ BOOL CSysColiManager::CapsulesTouch(float * capsuleA, float * capsuleB, float * 
 	}
 	if (IsPointBetween(lineA, pointA) && IsPointBetween(lineB, pointB)) {
 		return TRUE;
-	} else {
+	} else {   // without the else it compiles differently
 		end.center = *(D3DVECTOR *)capsuleA;
 		end.radius = capsuleA[6];
 		if (this->SphereTouchesCapsule(&end.center.x, capsuleB, depth)) {
@@ -2182,11 +2182,11 @@ BOOL CSysColiManager::TraceSphere(CollisionQueryResults * candidates, D3DVECTOR 
 				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
-				if ((candidates->objectResults[i].flags & 0x1000) != 0) {
+				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = 2;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR;
 					} else {
-						candidates->objectResults[i].flags = 4;
+						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}
 					if ((candidates->objectResults[i].flags & mask) == 0) {
 						continue;
@@ -2505,11 +2505,11 @@ BOOL CSysColiManager::TraceSweptSphere(CollisionQueryResults * candidates, D3DVE
 				MakeSegment((float *)&candidates->objectResults[i].segments[0], (float *)&candidates->objectResults[i].vertices[3], (float *)&candidates->objectResults[i].vertices[4]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[1], (float *)&candidates->objectResults[i].vertices[4], (float *)&candidates->objectResults[i].vertices[5]);
 				MakeSegment((float *)&candidates->objectResults[i].segments[2], (float *)&candidates->objectResults[i].vertices[5], (float *)&candidates->objectResults[i].vertices[3]);
-				if ((candidates->objectResults[i].flags & 0x1000) != 0) {
+				if ((candidates->objectResults[i].flags & eSURFACE_BYSLOPE) != 0) {
 					if (vDot((D3DVECTOR *)&candidates->objectResults[i].plane.normal, &up) > 0.7071) {
-						candidates->objectResults[i].flags = 2;
+						candidates->objectResults[i].flags = eSURFACE_FLOOR;
 					} else {
-						candidates->objectResults[i].flags = 4;
+						candidates->objectResults[i].flags = eSURFACE_WALL;
 					}
 					if ((candidates->objectResults[i].flags & mask) == 0) {
 						continue;

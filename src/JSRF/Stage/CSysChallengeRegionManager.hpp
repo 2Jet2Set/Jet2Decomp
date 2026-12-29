@@ -10,11 +10,37 @@ made by the mission's commands, and the members, one per CPlayer, that are teste
 #include <xtl.h>
 #include "CSysBoxRegionManager.hpp" // AreaVolume, IsInVolume
 
+// What a member is doing, by CPlayer
+enum eCHALLENGESTATE {
+	eCHALLENGESTATE_NONE,
+	eCHALLENGESTATE_GRIND,
+	eCHALLENGESTATE_WALLRIDE,
+	eCHALLENGESTATE_AIRTRICK,
+	eCHALLENGESTATE_TAG,       // has finished one
+	eCHALLENGESTATE_UNUSED5,   // never set
+	eCHALLENGESTATE_JUMP,
+	eCHALLENGESTATE_LANDING
+};
+
+// What a member has to do in a step
+enum eCHALLENGESTEP {
+	eCHALLENGESTEP_GRINDDISTANCE,
+	eCHALLENGESTEP_GRINDSECONDS,
+	eCHALLENGESTEP_WALLRIDEDISTANCE,
+	eCHALLENGESTEP_WALLRIDESECONDS,
+	eCHALLENGESTEP_AIRTRICK,
+	eCHALLENGESTEP_TAG,
+	eCHALLENGESTEP_UNUSED6,    // waits for eCHALLENGESTATE_UNUSED5
+	eCHALLENGESTEP_JUMP,
+	eCHALLENGESTEP_LANDING,
+	eCHALLENGESTEP_DONE        // the challenge is finished
+};
+
 // One step of a challenge: what a member has to do inside the volumes
 struct ChallengeStep {
-	UINT   kind;         // 0x00, 0 to 9: what the member has to do
-	float  amount;        // 0x04, amount to gather (kinds 0 and 2)
-	float  seconds;       // 0x08, seconds to stay (kinds 1 and 3)
+	UINT   kind;         // 0x00, an eCHALLENGESTEP
+	float  amount;        // 0x04, the distance
+	float  seconds;       // 0x08
 	DWORD  unused_0x0C;
 	AreaVolume * volumes; // 0x10, the volumes that count
 	UINT   volumeCount;  // 0x14
@@ -48,7 +74,7 @@ struct ChallengeRegion {
 struct ChallengeMember {
 	UINT                     controllerIndex; // 0x00
 	D3DVECTOR                position;        // 0x04
-	int                      state;           // 0x10, what the member is doing (0 to 7)
+	int                      state;           // 0x10, an eCHALLENGESTATE
 	float                    amount;          // 0x14, gathered since the last test
 	ChallengeMember * *  prevNext;        // 0x18
 	ChallengeMember *    next;            // 0x1C

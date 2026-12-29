@@ -115,7 +115,7 @@ void CBlastPoint::CountDown() {
 // Status: matching
 // State 2: goes off.
 void CBlastPoint::Explode() {
-	MakeExplosion(NULL, this->position, 1);
+	MakeExplosion(NULL, this->position, eEXPLOSION_SMALL);
 	this->state = STATE_FINISH;
 }
 

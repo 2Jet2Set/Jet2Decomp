@@ -35,7 +35,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		OneModelRecord * table = (OneModelRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0x11);
+		OneModelRecord * table = (OneModelRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_CLOTH);
 		this->data = table[entry];
 		PushIdentityMatrix();
 		TranslateCoord(&this->placement.position.x);
@@ -51,7 +51,7 @@ CClothStageObject::CClothStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		this->position.x = position.x;
 		this->position.y = position.y;
 		this->position.z = position.z;
-		this->state = 0;
+		this->state = STATE_SET_UP;
 		this->stateFrames = 0;
 		this->unused_0x44 = 0;
 		this->alpha = 0xFF;
@@ -110,8 +110,8 @@ CClothStageObject::~CClothStageObject() {
 // Queues the collision sphere while the object is in sight.
 void CClothStageObject::Exec0Default() {
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_SET_UP:
+		this->state = STATE_RUN;
 		this->scale[0] = this->placement.scale[0];
 		this->scale[1] = this->placement.scale[1];
 		this->scale[2] = this->placement.scale[2];
@@ -139,13 +139,13 @@ void CClothStageObject::Exec0Default() {
 		this->regionHandle = g_stageRegions.FindRegion(&this->position, this->regionHandle);
 		this->lightValue = g_stageRegions.GetLightValue(&this->position, this->regionHandle);
 		// fall through
-	case 1:
+	case STATE_RUN:
 		if (this->regionVisible != 0 && this->visible != 0) {
 			g_collisionManager.SphereColliderBounds(&this->collider);
 			g_collisionManager.addColliderSphereQuery(&this->sphereQuery);
 		}
 		break;
-	case 10:
+	case STATE_GONE:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -157,12 +157,12 @@ void CClothStageObject::Exec0Default() {
 // Hands the first contact with the player to the cloth, and moves the cloth on.
 void CClothStageObject::Exec1Default() {
 	switch (this->state) {
-	case 1:
+	case STATE_RUN:
 		if (this->regionVisible == 0 || this->visible == 0) {
 			break;
 		}
 		// fall through
-	case 8: {
+	case STATE_RUN_UNSEEN: {
 		ColliderResult * result;
 		for (result = this->sphereQuery.results; result != NULL; result = result->next) {
 			if (result->otherType == eCOLLIDERTYPE_PLAYER) {

@@ -67,7 +67,7 @@ CWaterStageObject::CWaterStageObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 		g_waterFileIndex = 0;
 	}
 	g_waterRecordEntry = this->placementPtr->id - (g_waterFile << 10);
-	this->recordTable = FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_RECORDS, 0xF);
+	this->recordTable = FileGet(eFILETYPE_STAGEOBJ, g_waterFileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_WATER);
 	g_waterRecord = ((WaterRecord *)this->recordTable)[g_waterRecordEntry];
 	this->bumpScaleX = g_waterRecord.tuning[0];
 	this->bumpScaleY = g_waterRecord.tuning[1];

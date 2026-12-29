@@ -122,16 +122,16 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind) {
 		parent = g_lpActMan->GetAction(eACTID_MISSION);
 	}
 	switch (kind) {
-	case 0:
+	case eEXPLOSION_LARGE:
 		new CLargeExplosion(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
-	case 1:
+	case eEXPLOSION_SMALL:
 		new CSmallExplosion(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
-	case 2:
+	case eEXPLOSION_LARGE2:
 		new CLargeExplosion2(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
-	case 3:
+	case eEXPLOSION_SMALL2:
 		new CSmallExplosion2(parent, eACTID_NOTINDEXED, eACTFLAG_NONE, position);
 		break;
 	}

@@ -399,7 +399,7 @@ void CPatcar::SlideAway() {
 // is done: it blows up.
 void CPatcar::BlowUp() {
 	if (this->owner->playerDistance < 30.0f) {
-		MakeExplosion(NULL, &this->owner->position, 1);
+		MakeExplosion(NULL, &this->owner->position, eEXPLOSION_SMALL);
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			effects->CreateEffect(eEFFECT_PATCAREXPLOSION, &this->owner->position, NULL);

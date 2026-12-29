@@ -257,7 +257,8 @@ int CSysTagManager::getTotalTagCount() {
 
 // Address: 0x0003E7A0
 // Status: matching
-// The number of tags with all marks painted, by the delayed state if delayed is set.
+// The number of tags with all marks painted, by the delayed state if delayed is set. The tags 0 to 2 of a
+// stage are its graffiti stops and don't count.
 UINT CSysTagManager::getFinishedTagCount(BOOL delayed) {
 	UINT tagCnt = 0;
 	for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
@@ -305,6 +306,7 @@ int CSysTagManager::getGraffitiWarsScore(UINT player) {
 
 // Address: 0x0003E8B0
 // Status: matching
+// As getFinishedTagCount
 BOOL CSysTagManager::allTagsFinished(BOOL delayed) {
 	for (CSysTagManagerChild * tag = this->tagRoot; tag != NULL; tag = tag->next) {
 		if (tag->excludeFromTagProgress == 0 && tag->tagIndex >= 3) {
@@ -312,6 +314,7 @@ BOOL CSysTagManager::allTagsFinished(BOOL delayed) {
 			UINT marksPainted;
 			for (marksPainted = 0; marksPainted < marksTotal; marksPainted++) {
 				UINT state = ((delayed != 0 ? tag->delayedFrontTagState : tag->frontTagState) >> marksPainted * 3) & 7;
+				// the same test twice: with one it compiles differently
 				if (state == 7 || state == 7) {
 					break;
 				}
@@ -403,7 +406,7 @@ Tag::Tag(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, UINT mssnID, UINT s
 	this->stageID = stageID;
 	this->tagIndex = tagIndex;
 	this->binData = binData;
-	this->mode = 0;
+	this->mode = MODE_OFF;
 	this->managerTagId = g_lpTagManager.AddTag(binData, stageID, tagIndex, 0, 0.0f, 0, -1, -1);
 	this->statePlayer = g_SaveData.GetTagState(this->stageID, this->tagIndex, 0);
 	this->stateRival = g_SaveData.GetTagState(this->stageID, this->tagIndex, 1);
@@ -465,16 +468,15 @@ Tag::~Tag() {
 
 // Address: 0x0003FEC0
 // Status: matching
-// Mode 0 switches the tag off. Mode 1 is for painting: the tag is active while a mark is unpainted, and a
-// finished graffiti stop gets its effect. In mode 2 the marks change hands: what a mark showed goes into the
-// back state when it is painted over.
+// While it is to be painted the tag is active until all its marks are, and a finished graffiti stop gets its
+// effect. When the marks change hands, what a mark showed goes into the back state as it is painted over.
 void Tag::Exec0Default() {
 	AdvanceMotionFrame((Motion *)this->miscFile7, &this->miscFile7Frame, 0.5f, 0);
 	switch (this->mode) {
-	case 0:
+	case MODE_OFF:
 		g_lpTagManager.SetTagActive(this->managerTagId, 0);
 		break;
-	case 1: {
+	case MODE_PAINT: {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->managerTagId);
 		UINT total = tag->GMarkCnt;
 		UINT i;
@@ -535,7 +537,7 @@ void Tag::Exec0Default() {
 		}
 		break;
 	}
-	case 2: {
+	case MODE_CHANGE_HANDS: {
 		CSysTagManagerChild * tag = g_lpTagManager.FindTag(this->managerTagId);
 		UINT i;
 		for (i = 0; i < tag->GMarkCnt; i++) {

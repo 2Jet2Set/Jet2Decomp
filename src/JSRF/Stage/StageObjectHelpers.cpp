@@ -219,49 +219,49 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 	// in this order: sorted by number, the cases compile differently
 	switch (spawn->kind) {
-	case 0xD:
+	case eSTAGEOBJECT_MOTION:
 		new CMotionStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 6:
+	case eSTAGEOBJECT_HIT:
 		new CStageHitObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 8:
+	case eSTAGEOBJECT_HITEFFECT:
 		new CStageHitEffect(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0xE:
+	case eSTAGEOBJECT_KNOCKABLE:
 		new CKnockableObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 9:
+	case eSTAGEOBJECT_ANIMATED:
 		new CAnimatedStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0x17:
+	case eSTAGEOBJECT_CHILD:
 		new CStageChildObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 10:
+	case eSTAGEOBJECT_CAR:
 		new CStageCarObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement, stageID, -1, -1);
 		break;
-	case 0xB:
+	case eSTAGEOBJECT_SWINGDOORS:
 		new CSwingDoors(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0xC:
+	case eSTAGEOBJECT_PARENT:
 		new CStageParentObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0xF:
+	case eSTAGEOBJECT_EFFECT:
 		MakeEffectOn(id, spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.angles);
 		break;
-	case 0x10:
+	case eSTAGEOBJECT_UNUSED16:
 		MakeUnusedObject(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
 		break;
-	case 0x11:
+	case eSTAGEOBJECT_CLOTH:
 		new CClothStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0x12:
+	case eSTAGEOBJECT_WATER:
 		new CWaterStageObject(parent, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &spawn->placement);
 		break;
-	case 0x13:
+	case eSTAGEOBJECT_SOUNDSOURCE:
 		AddSoundSource(spawn->placement.id, (D3DVECTOR *)&spawn->placement, spawn->placement.scale[0], spawn->placement.scale[1]);
 		break;
-	case 0x14:
+	case eSTAGEOBJECT_SOUND:
 		QueueStageSound(spawn->placement.id, (D3DVECTOR *)&spawn->placement);
 		break;
 	}
@@ -273,22 +273,22 @@ eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID
 eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT count) {
 	eACTID id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 	switch (kind) {
-	case 0:
+	case eSTAGEOBJECT_FALLING:
 		new CFallingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
-	case 1:
+	case eSTAGEOBJECT_SHATTERING:
 		new CShatteringStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
-	case 2:
+	case eSTAGEOBJECT_TUMBLING:
 		new CTumblingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
-	case 4:
+	case eSTAGEOBJECT_MOTIONS:
 		new CMotionStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
-	case 5:
+	case eSTAGEOBJECT_SET:
 		new CStageObjectSet(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
-	case 7:
+	case eSTAGEOBJECT_BOUNCING:
 		new CBouncingStageObjects(lpParent, id, (eACTFLAG)(eACTFLAG_BLENDED1 | eACTFLAG_NOPORTALCOPY), (StageObjectPlacement *)placements, count);
 		break;
 	}

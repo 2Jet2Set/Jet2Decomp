@@ -54,7 +54,7 @@ CBouncingStageObjects::CBouncingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 7);
+			BouncingStageRecord * table = (BouncingStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_BOUNCING);
 			this->objects[i].data = table[entry];
 			if ((Flags & 8) && IsSortedModel(this->objects[i].data.modelKey)) {
 				this->objects[i].active = 0;

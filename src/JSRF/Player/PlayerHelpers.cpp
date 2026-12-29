@@ -465,7 +465,7 @@ void CPlayer::Exec0Default() {
 		}
 	}
 	g_DeathWarpManager.SetMemberLine(this->deathWarpMember, &this->lastPosition, &this->position);
-	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 0, 0);
+	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_NONE, 0);
 	g_PlaneRegionManager.SetMemberSegment(this->planeRegionMember, &this->lastPosition, &this->position);
 	g_BoxRegionManager.SetMemberPosition(this->boxRegionMember, &this->position);
 	g_ExitNameRegionManager.SetMemberPosition(this->exitNameRegionMember, &this->position);

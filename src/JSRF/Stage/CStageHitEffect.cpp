@@ -35,7 +35,7 @@ CStageHitEffect::CStageHitEffect(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageHitEffectRecord * table = (StageHitEffectRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 8);
+		StageHitEffectRecord * table = (StageHitEffectRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_HITEFFECT);
 		this->data = table[entry];
 		int j = 0;
 		do {

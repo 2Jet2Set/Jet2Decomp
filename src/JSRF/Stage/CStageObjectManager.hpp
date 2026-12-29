@@ -26,7 +26,7 @@ void AddSoundSource(int entry, D3DVECTOR * place, float nearDistance, float farD
 void __cdecl QueueStageSound(UINT sound, D3DVECTOR * position);
 
 struct CStageSpawnGroup : CActBase {
-	eACTID children[24];   // 0x44, the action made for each kind that MakeStageObjects makes
+	eACTID children[eSTAGEOBJECT_NUM];   // 0x44, the action made for each kind that MakeStageObjects makes
 
 	CStageSpawnGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectSpawn * spawns, UINT count);
 	~CStageSpawnGroup();

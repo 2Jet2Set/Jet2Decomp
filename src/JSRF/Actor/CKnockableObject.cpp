@@ -25,7 +25,7 @@ CKnockableObject::CKnockableObject(CActBase * lpParent, eACTID ActID, eACTFLAG F
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		KnockableRecord * table = (KnockableRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xE);
+		KnockableRecord * table = (KnockableRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_KNOCKABLE);
 		this->data = table[entry];
 		this->regionVisible = 0;
 		this->visible = 1;

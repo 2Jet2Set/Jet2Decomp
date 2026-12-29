@@ -33,8 +33,16 @@ struct CurvePoint {
 extern float g_curveOffsets[][8];
 
 struct CFlyingModel : CActBase {
+	enum {
+		STATE_START,
+		STATE_COUNT_DOWN,   // to the throw, of type 1
+		STATE_FLY      = 3,
+		STATE_FADE_OUT = 5, // never set
+		STATE_FINISH
+	};
+
 	int              type;          // 0x44, 0 curve, 1 fall
-	int              state;         // 0x48, 0 starts, 3 runs, 5 fades out, 6 deletes
+	int              state;         // 0x48
 	UINT             counter;       // 0x4C
 	UINT             flags;         // 0x50, 0x80000000 once the model is placed
 	int              inView;        // 0x54, set when drawn in view, cleared by Exec1; type 1 ends without it

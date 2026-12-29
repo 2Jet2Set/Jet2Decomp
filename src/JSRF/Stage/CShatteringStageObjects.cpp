@@ -43,7 +43,7 @@ CShatteringStageObjects::CShatteringStageObjects(CActBase * lpParent, eACTID Act
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 1);
+			ShatteringObjectRecord * table = (ShatteringObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_SHATTERING);
 			this->objects[i].data = table[entry];
 			this->objects[i].regionVisible = 0;
 			this->objects[i].inView = 1;

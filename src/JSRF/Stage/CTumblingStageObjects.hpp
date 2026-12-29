@@ -12,10 +12,37 @@ touched, tip over, slide and come to rest.
 #include "../../MUSASHI/MMatrix.hpp"
 
 
+// The kinds of stage objects
+enum eSTAGEOBJECT {
+	eSTAGEOBJECT_FALLING,       // CFallingStageObjects
+	eSTAGEOBJECT_SHATTERING,    // CShatteringStageObjects
+	eSTAGEOBJECT_TUMBLING,      // CTumblingStageObjects
+	eSTAGEOBJECT_UNUSED3,       // makes nothing
+	eSTAGEOBJECT_MOTIONS,       // CMotionStageObjects
+	eSTAGEOBJECT_SET,           // CStageObjectSet
+	eSTAGEOBJECT_HIT,           // CStageHitObject
+	eSTAGEOBJECT_BOUNCING,      // CBouncingStageObjects
+	eSTAGEOBJECT_HITEFFECT,     // CStageHitEffect
+	eSTAGEOBJECT_ANIMATED,      // CAnimatedStageObject
+	eSTAGEOBJECT_CAR,           // CStageCarObject
+	eSTAGEOBJECT_SWINGDOORS,    // CSwingDoors
+	eSTAGEOBJECT_PARENT,        // CStageParentObject
+	eSTAGEOBJECT_MOTION,        // CMotionStageObject
+	eSTAGEOBJECT_KNOCKABLE,     // CKnockableObject
+	eSTAGEOBJECT_EFFECT,        // the id is an eEFFECT
+	eSTAGEOBJECT_UNUSED16,      // MakeUnusedObject
+	eSTAGEOBJECT_CLOTH,         // CClothStageObject
+	eSTAGEOBJECT_WATER,         // CWaterStageObject
+	eSTAGEOBJECT_SOUNDSOURCE,   // AddSoundSource
+	eSTAGEOBJECT_SOUND,         // QueueStageSound
+	eSTAGEOBJECT_CHILD    = 23, // CStageChildObject; only SpawnStageObject makes it
+	eSTAGEOBJECT_NUM
+};
+
 // A stage object to make: its kind and placement
 struct StageObjectSpawn {
 	StageObjectPlacement placement;
-	int                   kind;
+	int                   kind;       // an eSTAGEOBJECT
 	int                   unused_0x2C;
 };
 struct StageObjectSpawnList {
@@ -116,7 +143,7 @@ struct CTumblingStageObjects : CActBase {
 	void ThrowObject(UINT index, UINT unused, D3DVECTOR * direction);
 };
 
-// Makes the action for a set of placements by the kind, 0 to 7, and returns its id
+// Makes one action for all the placements, of the kinds up to eSTAGEOBJECT_BOUNCING but HIT, and returns its id
 eACTID MakeStageObjects(CActBase * lpParent, UINT kind, void * placements, UINT count);
 
 // A random number generator of the stage objects' own

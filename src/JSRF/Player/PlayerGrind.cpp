@@ -380,7 +380,7 @@ done:
 	} else {
 		this->grindStopFrames = 12;
 	}
-	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 1, this->speedForwards);
+	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_GRIND, this->speedForwards);
 	return 1;
 }
 

@@ -10,7 +10,7 @@ CStageParentObject, a stage object that places a list of others around itself.
 // Address: 0x000AF090
 // Status: matching
 // Places the object, makes its model and collider, and makes the objects of the record's list around it, one
-// action for each of the kinds 0, 2 and 7. Without a placement or a model the action deletes itself.
+// action for each of their three kinds. Without a placement or a model the action deletes itself.
 CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectPlacement * placement)
 	: CActBase(lpParent, ActID, Flags) {
 	this->regionVisible = 0;
@@ -33,7 +33,7 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xC);
+		ParentRecord * table = (ParentRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_PARENT);
 		this->data = table[entry];
 		PushIdentityMatrix();
 		TranslateCoord(&this->placement.position.x);
@@ -70,15 +70,15 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 				this->collider.parts->sphere.w = this->radius;
 				this->collider.partCnt = 1;
 			}
-			StageObjectPlacement * placements0 = NULL;
-			StageObjectPlacement * placements2 = NULL;
-			StageObjectPlacement * placements7 = NULL;
-			this->actIDs0 = eACTID_NOTINDEXED;
-			this->actIDs2 = eACTID_NOTINDEXED;
-			this->actIDs7 = eACTID_NOTINDEXED;
-			this->count0 = 0;
-			this->count2 = 0;
-			this->count7 = 0;
+			StageObjectPlacement * fallingPlacements = NULL;
+			StageObjectPlacement * tumblingPlacements = NULL;
+			StageObjectPlacement * bouncingPlacements = NULL;
+			this->fallingID = eACTID_NOTINDEXED;
+			this->tumblingID = eACTID_NOTINDEXED;
+			this->bouncingID = eACTID_NOTINDEXED;
+			this->fallingCount = 0;
+			this->tumblingCount = 0;
+			this->bouncingCount = 0;
 			this->madeActionIDs = (DWORD *)operator new(3 * sizeof(DWORD));
 			memset(this->madeActionIDs, 0, 3 * sizeof(DWORD));
 			CActBase * mission = g_lpActMan->GetAction(eACTID_STAGEOBJECTMANAGER);
@@ -87,29 +87,29 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 			for (i = 0; i < this->data.entryCount; i++) {
 				switch (this->entries[i].kind) {
 				case 0:
-					this->count0++;
+					this->fallingCount++;
 					break;
 				case 2:
-					this->count2++;
+					this->tumblingCount++;
 					break;
 				case 7:
-					this->count7++;
+					this->bouncingCount++;
 					break;
 				}
 			}
-			if (this->count0 > 0) {
-				placements0 = (StageObjectPlacement *)operator new(this->count0 * sizeof(StageObjectPlacement));
+			if (this->fallingCount > 0) {
+				fallingPlacements = (StageObjectPlacement *)operator new(this->fallingCount * sizeof(StageObjectPlacement));
 			}
-			if (this->count2 > 0) {
-				placements2 = (StageObjectPlacement *)operator new(this->count2 * sizeof(StageObjectPlacement));
+			if (this->tumblingCount > 0) {
+				tumblingPlacements = (StageObjectPlacement *)operator new(this->tumblingCount * sizeof(StageObjectPlacement));
 			}
-			if (this->count7 > 0) {
-				placements7 = (StageObjectPlacement *)operator new(this->count7 * sizeof(StageObjectPlacement));
+			if (this->bouncingCount > 0) {
+				bouncingPlacements = (StageObjectPlacement *)operator new(this->bouncingCount * sizeof(StageObjectPlacement));
 			}
 			if (mission != NULL) {
-				this->count0 = 0;
-				this->count2 = 0;
-				this->count7 = 0;
+				this->fallingCount = 0;
+				this->tumblingCount = 0;
+				this->bouncingCount = 0;
 				for (i = 0; i < this->data.entryCount; i++) {
 					StageObjectSpawn spawn;
 					float degrees;
@@ -143,50 +143,50 @@ CStageParentObject::CStageParentObject(CActBase * lpParent, eACTID ActID, eACTFL
 					spawn.placement.scale[1] = 1.0f;
 					spawn.placement.scale[2] = 1.0f;
 					switch (this->entries[i].kind) {
-					case 0:
-						placements0[this->count0] = spawn.placement;
-						this->count0++;
+					case eSTAGEOBJECT_FALLING:
+						fallingPlacements[this->fallingCount] = spawn.placement;
+						this->fallingCount++;
 						break;
-					case 2:
-						placements2[this->count2] = spawn.placement;
-						this->count2++;
+					case eSTAGEOBJECT_TUMBLING:
+						tumblingPlacements[this->tumblingCount] = spawn.placement;
+						this->tumblingCount++;
 						break;
-					case 7:
-						placements7[this->count7] = spawn.placement;
-						this->count7++;
+					case eSTAGEOBJECT_BOUNCING:
+						bouncingPlacements[this->bouncingCount] = spawn.placement;
+						this->bouncingCount++;
 						break;
 					}
 				}
 			}
-			if (placements0 != NULL) {
-				this->actIDs0 = MakeStageObjects(this, 0, placements0, this->count0);
-				for (i = 0; i < this->count0; i++) {
-					CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
+			if (fallingPlacements != NULL) {
+				this->fallingID = MakeStageObjects(this, eSTAGEOBJECT_FALLING, fallingPlacements, this->fallingCount);
+				for (i = 0; i < this->fallingCount; i++) {
+					CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->fallingID);
 					if (objects != NULL) {
 						objects->SetObjectFlags(i, 0, CFallingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete placements0;
+				delete fallingPlacements;
 			}
-			if (placements2 != NULL) {
-				this->actIDs2 = MakeStageObjects(this, 2, placements2, this->count2);
-				for (i = 0; i < this->count2; i++) {
-					CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
+			if (tumblingPlacements != NULL) {
+				this->tumblingID = MakeStageObjects(this, eSTAGEOBJECT_TUMBLING, tumblingPlacements, this->tumblingCount);
+				for (i = 0; i < this->tumblingCount; i++) {
+					CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->tumblingID);
 					if (objects != NULL) {
 						objects->SetObjectFlags(i, 0, CTumblingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete placements2;
+				delete tumblingPlacements;
 			}
-			if (placements7 != NULL) {
-				this->actIDs7 = MakeStageObjects(this, 7, placements7, this->count7);
-				for (i = 0; i < this->count7; i++) {
-					CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
+			if (bouncingPlacements != NULL) {
+				this->bouncingID = MakeStageObjects(this, eSTAGEOBJECT_BOUNCING, bouncingPlacements, this->bouncingCount);
+				for (i = 0; i < this->bouncingCount; i++) {
+					CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->bouncingID);
 					if (objects != NULL) {
 						objects->SetObjectFlags(i, 0, CBouncingStageObjects::RECORD_PART, TRUE);
 					}
 				}
-				delete placements7;
+				delete bouncingPlacements;
 			}
 		} else {
 			this->SetDelete(this);
@@ -340,7 +340,7 @@ void CStageParentObject::Exec1Default() {
 						vProd(&direction, &direction, g_stageObjectRng.get() * 2.5f);
 						switch (this->entries[i].kind) {
 						case 7: {
-							CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->actIDs7);
+							CBouncingStageObjects * objects = (CBouncingStageObjects *)g_lpActMan->GetAction(this->bouncingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index7, 1, CBouncingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index7, 0, &direction);
@@ -349,7 +349,7 @@ void CStageParentObject::Exec1Default() {
 							break;
 						}
 						case 2: {
-							CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->actIDs2);
+							CTumblingStageObjects * objects = (CTumblingStageObjects *)g_lpActMan->GetAction(this->tumblingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index2, 1, CTumblingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index2, 0, &direction);
@@ -358,7 +358,7 @@ void CStageParentObject::Exec1Default() {
 							break;
 						}
 						case 0: {
-							CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->actIDs0);
+							CFallingStageObjects * objects = (CFallingStageObjects *)g_lpActMan->GetAction(this->fallingID);
 							if (objects != NULL) {
 								objects->SetObjectFlags(index0, 1, CFallingStageObjects::FLAG_THROWN, TRUE);
 								objects->ThrowObject(index0, 0, &direction);

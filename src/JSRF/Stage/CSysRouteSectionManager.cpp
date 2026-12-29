@@ -30,32 +30,32 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 	region->team = team;
 	region->sections = (RegionSection *)operator new(count * sizeof(RegionSection));
 	region->count = count;
-	for (id = 0; id < count; id++) {
+	for (UINT i = 0; i < count; i++) {
 		UINT k;
-		region->sections[id].kind = sources[id].kind & 0xFFFF;
-		if (sources[id].kind & 0x80000000) {
-			region->sections[id].inverted = 1;
+		region->sections[i].kind = sources[i].kind & 0xFFFF;
+		if (sources[i].kind & 0x80000000) {
+			region->sections[i].inverted = 1;
 		} else {
-			region->sections[id].inverted = 0;
+			region->sections[i].inverted = 0;
 		}
 		for (k = 0; k < 32; k++) {
-			region->sections[id].hit[k] = -1;
+			region->sections[i].hit[k] = -1;
 		}
-		switch (sources[id].kind & 0xFFFF) {
+		switch (sources[i].kind & 0xFFFF) {
 		case 2:
-			region->sections[id].volume = *(SectionVolume *)sources[id].data;
+			region->sections[i].volume = *(SectionVolume *)sources[i].data;
 			break;
 		case 0: {
-			D3DVECTOR * p = (D3DVECTOR *)sources[id].data;
-			MakeTriangle((float *)&region->sections[id].planes[0], (float *)&p[0], (float *)&p[3], (float *)&p[2]);
-			MakeTriangle((float *)&region->sections[id].planes[1], (float *)&p[0], (float *)&p[2], (float *)&p[1]);
-			MakeTriangle((float *)&region->sections[id].planes[2], (float *)&p[4], (float *)&p[7], (float *)&p[6]);
-			MakeTriangle((float *)&region->sections[id].planes[3], (float *)&p[4], (float *)&p[6], (float *)&p[5]);
+			D3DVECTOR * p = (D3DVECTOR *)sources[i].data;
+			MakeTriangle((float *)&region->sections[i].planes[0], (float *)&p[0], (float *)&p[3], (float *)&p[2]);
+			MakeTriangle((float *)&region->sections[i].planes[1], (float *)&p[0], (float *)&p[2], (float *)&p[1]);
+			MakeTriangle((float *)&region->sections[i].planes[2], (float *)&p[4], (float *)&p[7], (float *)&p[6]);
+			MakeTriangle((float *)&region->sections[i].planes[3], (float *)&p[4], (float *)&p[6], (float *)&p[5]);
 			break;
 		}
 		// the same as case 2: merged they compile differently
 		case 1:
-			region->sections[id].volume = *(SectionVolume *)sources[id].data;
+			region->sections[i].volume = *(SectionVolume *)sources[i].data;
 			break;
 		}
 	}
@@ -65,6 +65,7 @@ SectionRegion * CSysRouteSectionManager::AddSectionRegion(SectionSource * source
 	this->regionsTail = &region->next;
 	return region;
 }
+
 // Address: 0x00065E50
 // Status: matching
 void CSysRouteSectionManager::RemoveRegion(void * regionToRemove) {

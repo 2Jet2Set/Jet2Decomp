@@ -33,7 +33,7 @@ CMotionStageObject::CMotionStageObject(CActBase * lpParent, eACTID ActID, eACTFL
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		MotionStageRecord * table = (MotionStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 0xD);
+		MotionStageRecord * table = (MotionStageRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_MOTION);
 		this->data = table[entry];
 		this->regionVisible = 0;
 		this->visible = 1;

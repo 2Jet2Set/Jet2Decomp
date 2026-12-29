@@ -2833,7 +2833,7 @@ void CPlayer::Spray() {
 							if (tag->tagIndex >= 3) {
 								SetWindowMissionFigures(camera->windowID, 0);
 							}
-							g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 4, 0);
+							g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_TAG, 0);
 						}
 						if (this->outlineTagId == tag->id && (UINT)tag->type >= 2) {
 							this->playLongVoice3();

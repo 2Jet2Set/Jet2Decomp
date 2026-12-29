@@ -117,47 +117,47 @@ int CStageObjectManager::AddCarToGroup(eACTID ActID, UINT flags, UINT id, float 
 // Sorts the spawn records by kind and makes the objects of each kind.
 CStageSpawnGroup::CStageSpawnGroup(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, StageObjectSpawn * spawns, UINT count)
 	: CActBase(lpParent, ActID, Flags) {
-	StageObjectPlacement * buckets[24];
-	UINT counts[24];
+	StageObjectPlacement * buckets[eSTAGEOBJECT_NUM];
+	UINT counts[eSTAGEOBJECT_NUM];
 	UINT i;
-	for (i = 0; i < 24; i++) {
+	for (i = 0; i < eSTAGEOBJECT_NUM; i++) {
 		counts[i] = 0;
 	}
 	for (i = 0; i < count; i++) {
 		counts[spawns[i].kind]++;
 	}
-	for (i = 0; i < 24; i++) {
+	for (i = 0; i < eSTAGEOBJECT_NUM; i++) {
 		if (counts[i] > 0) {
 			buckets[i] = (StageObjectPlacement *)operator new(counts[i] * sizeof(StageObjectPlacement));
 		} else {
 			buckets[i] = NULL;
 		}
 	}
-	for (i = 0; i < 24; i++) {
+	for (i = 0; i < eSTAGEOBJECT_NUM; i++) {
 		counts[i] = 0;
 	}
 	for (i = 0; i < count; i++) {
 		buckets[spawns[i].kind][counts[spawns[i].kind]] = spawns[i].placement;
 		counts[spawns[i].kind]++;
 	}
-	for (i = 0; i < 24; i++) {
+	for (i = 0; i < eSTAGEOBJECT_NUM; i++) {
 		if (buckets[i] != NULL) {
 			switch (i) {
-			case 3:
-			case 6:
-			case 8:
-			case 9:
-			case 10:
-			case 11:
-			case 12:
-			case 13:
-			case 14:
-			case 15:
-			case 16:
-			case 17:
-			case 18:
-			case 19:
-			case 20:
+			case eSTAGEOBJECT_UNUSED3:
+			case eSTAGEOBJECT_HIT:
+			case eSTAGEOBJECT_HITEFFECT:
+			case eSTAGEOBJECT_ANIMATED:
+			case eSTAGEOBJECT_CAR:
+			case eSTAGEOBJECT_SWINGDOORS:
+			case eSTAGEOBJECT_PARENT:
+			case eSTAGEOBJECT_MOTION:
+			case eSTAGEOBJECT_KNOCKABLE:
+			case eSTAGEOBJECT_EFFECT:
+			case eSTAGEOBJECT_UNUSED16:
+			case eSTAGEOBJECT_CLOTH:
+			case eSTAGEOBJECT_WATER:
+			case eSTAGEOBJECT_SOUNDSOURCE:
+			case eSTAGEOBJECT_SOUND:
 				this->MakeObjectsOfKind(i, buckets[i], counts[i]);
 				break;
 			default:
@@ -188,49 +188,49 @@ void CStageSpawnGroup::MakeObjectsOfKind(UINT kind, StageObjectPlacement * place
 		id = (eACTID)g_lpActMan->GetFreeActionID(eACTID_STAGEOBJECT_MIN, eACTID_STAGEOBJECT_MAX);
 		// in this order: sorted by number, the cases compile differently
 		switch (kind) {
-		case 0xD:
+		case eSTAGEOBJECT_MOTION:
 			new CMotionStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 6:
+		case eSTAGEOBJECT_HIT:
 			new CStageHitObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 8:
+		case eSTAGEOBJECT_HITEFFECT:
 			new CStageHitEffect(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0xE:
+		case eSTAGEOBJECT_KNOCKABLE:
 			new CKnockableObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 9:
+		case eSTAGEOBJECT_ANIMATED:
 			new CAnimatedStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0x17:
+		case eSTAGEOBJECT_CHILD:
 			new CStageChildObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 10:
+		case eSTAGEOBJECT_CAR:
 			new CStageCarObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i], 0, -1, -1);
 			break;
-		case 0xB:
+		case eSTAGEOBJECT_SWINGDOORS:
 			new CSwingDoors(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0xC:
+		case eSTAGEOBJECT_PARENT:
 			new CStageParentObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0x11:
+		case eSTAGEOBJECT_CLOTH:
 			new CClothStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED1 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0xF:
+		case eSTAGEOBJECT_EFFECT:
 			MakeEffect(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].angles);
 			break;
-		case 0x10:
+		case eSTAGEOBJECT_UNUSED16:
 			MakeUnusedObject(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
-		case 0x12:
+		case eSTAGEOBJECT_WATER:
 			new CWaterStageObject(this, id, (eACTFLAG)(eACTFLAG_SORTED2 | eACTFLAG_NOPORTALCOPY), &placements[i]);
 			break;
-		case 0x13:
+		case eSTAGEOBJECT_SOUNDSOURCE:
 			AddSoundSource(placements[i].id, (D3DVECTOR *)&placements[i], placements[i].scale[0], placements[i].scale[1]);
 			break;
-		case 0x14:
+		case eSTAGEOBJECT_SOUND:
 			QueueStageSound(placements[i].id, (D3DVECTOR *)&placements[i]);
 			break;
 		}

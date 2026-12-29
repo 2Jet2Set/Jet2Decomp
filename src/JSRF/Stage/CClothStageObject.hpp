@@ -39,6 +39,13 @@ struct OneModelRecord {
 };
 
 struct CClothStageObject : CActBase {
+	enum {
+		STATE_SET_UP,
+		STATE_RUN,
+		STATE_RUN_UNSEEN = 8,  // never set
+		STATE_GONE       = 10
+	};
+
 	int                   unused_0x44;
 	StageObjectPlacement placement;   // 0x48
 	OneModelRecord      data;        // 0x70

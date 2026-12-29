@@ -28,9 +28,9 @@ void CSysChallengeRegionManager::TestMembers() {
 			if (progress != NULL && progress->failed == 0 && progress->done == 0) {
 				ChallengeStep * step = &region->data->steps[progress->step];
 				switch (step->kind) {
-				case 0:
+				case eCHALLENGESTEP_GRINDDISTANCE:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 1) {
+						if (member->state == eCHALLENGESTATE_GRIND) {
 							progress->amount = member->amount + progress->amount;
 							if (progress->amount >= step->amount) {
 								progress->step++;
@@ -45,9 +45,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 1:
+				case eCHALLENGESTEP_GRINDSECONDS:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 1) {
+						if (member->state == eCHALLENGESTATE_GRIND) {
 							progress->time = progress->time + (1.0f / 60.0f);
 							if (progress->time >= step->seconds) {
 								progress->step++;
@@ -62,9 +62,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 2:
+				case eCHALLENGESTEP_WALLRIDEDISTANCE:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 2) {
+						if (member->state == eCHALLENGESTATE_WALLRIDE) {
 							progress->amount = member->amount + progress->amount;
 							if (progress->amount >= step->amount) {
 								progress->step++;
@@ -79,9 +79,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 3:
+				case eCHALLENGESTEP_WALLRIDESECONDS:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 2) {
+						if (member->state == eCHALLENGESTATE_WALLRIDE) {
 							progress->time = progress->time + (1.0f / 60.0f);
 							if (progress->time >= step->seconds) {
 								progress->step++;
@@ -96,9 +96,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 4:
+				case eCHALLENGESTEP_AIRTRICK:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 3) {
+						if (member->state == eCHALLENGESTATE_AIRTRICK) {
 							progress->step++;
 							progress->amount = 0.0f;
 							progress->time = 0.0f;
@@ -110,9 +110,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 5:
+				case eCHALLENGESTEP_TAG:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 4) {
+						if (member->state == eCHALLENGESTATE_TAG) {
 							progress->step++;
 							progress->amount = 0.0f;
 							progress->time = 0.0f;
@@ -124,9 +124,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 6:
+				case eCHALLENGESTEP_UNUSED6:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 5) {
+						if (member->state == eCHALLENGESTATE_UNUSED5) {
 							progress->step++;
 							progress->amount = 0.0f;
 							progress->time = 0.0f;
@@ -138,9 +138,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 7:
+				case eCHALLENGESTEP_JUMP:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 6) {
+						if (member->state == eCHALLENGESTATE_JUMP) {
 							progress->step++;
 							progress->amount = 0.0f;
 							progress->time = 0.0f;
@@ -152,9 +152,9 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 8:
+				case eCHALLENGESTEP_LANDING:
 					if (this->IsInsideVolumes(&member->position, step->volumes, step->volumeCount)) {
-						if (member->state == 7) {
+						if (member->state == eCHALLENGESTATE_LANDING) {
 							progress->step++;
 							progress->amount = 0.0f;
 							progress->time = 0.0f;
@@ -166,7 +166,7 @@ void CSysChallengeRegionManager::TestMembers() {
 						progress->time = 0.0f;
 					}
 					break;
-				case 9:
+				case eCHALLENGESTEP_DONE:
 					progress->done = TRUE;
 				}
 			}
@@ -225,7 +225,7 @@ ChallengeMember * CSysChallengeRegionManager::AddMember(UINT controllerIndex) {
 	member->position.x = 0.0f;
 	member->position.y = 0.0f;
 	member->position.z = 0.0f;
-	member->state = 0;
+	member->state = eCHALLENGESTATE_NONE;
 	member->amount = 0.0f;
 	member->next = NULL;
 	*this->membersTail = member;

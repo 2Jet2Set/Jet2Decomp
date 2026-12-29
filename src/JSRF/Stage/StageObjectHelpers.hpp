@@ -11,7 +11,7 @@ What the stage objects share, and the functions that make them.
 #include "CMotionStageObjects.hpp" // IsSortedModel, CMotionStageObjects
 #include "CStageObjectSet.hpp" // CStageObjectSet
 #include "CTumblingStageObjects.hpp" // StageObjectSpawn
-#include "../Actor/CBouncingStageObjects.hpp" // CBouncingStageObjects, the class made for kind 7
+#include "../Actor/CBouncingStageObjects.hpp" // CBouncingStageObjects
 #include "../../MUSASHI/MMatrix.hpp"
 
 ModelMesh * NthMesh(ModelMesh * mesh, int * index);
@@ -19,7 +19,7 @@ ModelMesh * NthMesh(ModelMesh * mesh, int * index);
 // Sets the diffuse colour of all parts of the tree
 void SetMeshPartColour(ModelMesh * mesh, DWORD materialData);
 
-// Makes the action of one spawn record by its kind, 6 to 0x17; stageID is for the kind 10 only
+// Makes the action of one spawn record; stageID is for the cars only
 eACTID SpawnStageObject(CActBase * parent, StageObjectSpawn * spawn, int stageID, int reserved1, int reserved2);
 
 int __cdecl MakeEffectOn(eACTID id, int kind, D3DVECTOR * position, int * angles);

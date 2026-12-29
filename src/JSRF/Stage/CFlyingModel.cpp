@@ -56,7 +56,7 @@ CFlyingModel::CFlyingModel(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	if (owner != NULL) {
 		this->player = owner->GetViewportIndex();
 	}
-	this->state = 0;
+	this->state = STATE_START;
 	this->radius = 1.0f;
 	this->unused_0x12C = 0;
 	this->alpha = 1.0f;
@@ -173,7 +173,7 @@ void CFlyingModel::LaunchFromPlayer() {
 		this->velocity.z = this->velocity.z + (Sin((int)(this->throwAngle * 182.04444885f)) + 0.5f);
 		vNormalized(&this->velocity, &this->velocity);
 	} else {
-		this->state = 6;
+		this->state = STATE_FINISH;
 	}
 }
 
@@ -182,22 +182,22 @@ void CFlyingModel::LaunchFromPlayer() {
 // Type 0 is under way for 60 frames, turning and growing.
 void CFlyingModel::MoveAlongCurve() {
 	switch (this->state) {
-	case 6:
+	case STATE_FINISH:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
-	case 3:
+	case STATE_FLY:
 		this->t += (1.0f / 60.0f);
 		if (this->t >= 1.0f) {
 			this->t = 1.0f;
-			this->state = 6;
+			this->state = STATE_FINISH;
 		}
 		this->angle += this->speed;
 		this->scale[0] = this->t + 1.0f;
 		this->scale[1] = this->t + 1.0f;
 		this->scale[2] = this->t + 1.0f;
 		break;
-	case 0:
+	case STATE_START:
 		this->speed = 0x1555;
 		break;
 	}
@@ -208,22 +208,22 @@ void CFlyingModel::MoveAlongCurve() {
 // Type 1 is thrown after 39 frames; it falls no faster than its radius a frame, and turns.
 void CFlyingModel::UpdateLaunch() {
 	switch (this->state) {
-	case 0:
+	case STATE_START:
 		this->inView = 1;
 		this->flags = 0;
 		this->counter = 0;
-		this->state = 1;
-	case 1:
+		this->state = STATE_COUNT_DOWN;
+	case STATE_COUNT_DOWN:
 		this->inView = 1;
 		this->counter++;
 		if (this->counter >= 39.0) {
 			this->counter = 0;
 			this->flags |= 0x80000000;
 			this->LaunchFromPlayer();
-			this->state = 3;
+			this->state = STATE_FLY;
 		}
 		break;
-	case 3: {
+	case STATE_FLY: {
 		this->position.x += this->velocity.x;
 		this->position.y += this->velocity.y;
 		this->position.z += this->velocity.z;
@@ -239,14 +239,14 @@ void CFlyingModel::UpdateLaunch() {
 		this->lastPosition = this->position;
 		break;
 	}
-	case 5:
+	case STATE_FADE_OUT:
 		this->alpha -= (1.0f / 30.0f);
 		if (this->alpha <= 0.0f) {
 			this->alpha = 0.0f;
-			this->state = 6;
+			this->state = STATE_FINISH;
 		}
 		break;
-	case 6:
+	case STATE_FINISH:
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 		break;
@@ -258,7 +258,7 @@ void CFlyingModel::UpdateLaunch() {
 // Type 1 ends once it was not drawn in view for a frame.
 void CFlyingModel::EndWhenOutOfView() {
 	if (this->inView == 0) {
-		this->state = 6;
+		this->state = STATE_FINISH;
 	}
 	this->inView = 0;
 }
@@ -282,10 +282,10 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 		case eDRAWPHASE_OPAQUE2:
 		case eDRAWPHASE_SORTED2:
 			switch (this->state) {
-			case 0: {
+			case STATE_START: {
 				CActBase * parent = g_lpActMan->GetAction(owner->cameraId)->m_lpParent;
 				if (parent == NULL) {
-					this->state = 6;
+					this->state = STATE_FINISH;
 					return;
 				}
 				PushIdentityMatrix();
@@ -312,12 +312,12 @@ void CFlyingModel::DrawOnCurve(unsigned phase) {
 				this->points[3].y = dir[1] + g_curveOffsets[this->player + g_lpActMan->GetGlobal(eGLOBAL_NUMBEROFPLAYERCAMERASALLOCATED) * 4][7];
 				this->points[3].z = 0.0f;
 				if (MakeCubicCurve(this->points, 0x10, 4, &this->curve) < 0) {
-					this->state = 6;
+					this->state = STATE_FINISH;
 					return;
 				}
-				this->state = 3;
+				this->state = STATE_FLY;
 			}
-			case 3:
+			case STATE_FLY:
 				if (this->model != NULL) {
 					__declspec(align(16)) D3DVECTOR4 point;
 					float matrix[16];

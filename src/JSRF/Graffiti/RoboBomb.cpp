@@ -133,7 +133,7 @@ void CRoboBomb::Exec0Default() {
 		return;
 	case 1:
 		if (++this->counter > 0xB4) {
-			MakeExplosion(NULL, &this->position, 1);
+			MakeExplosion(NULL, &this->position, eEXPLOSION_SMALL);
 			g_missionPlayer->RequestSound(0x2C, 6, &this->position);
 			this->state = 2;
 		}

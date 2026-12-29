@@ -197,6 +197,12 @@ struct TagView {
 // A tag of the mission (vtable 0x001CA558). The type of its mission data selects the model
 // of its signs in miscFiles.
 struct Tag : CActBase {
+	enum {
+		MODE_OFF,
+		MODE_PAINT,
+		MODE_CHANGE_HANDS   // the marks go from one side to the other
+	};
+
 	UINT              mssnID;       // 0x44
 	UINT              stageID;      // 0x48
 	int               statePlayer;  // 0x4C
@@ -204,7 +210,7 @@ struct Tag : CActBase {
 	TagData *         binData;      // 0x54
 	UINT              managerTagId; // its id in CSysTagManager
 	UINT              tagIndex;     // 0x5C
-	UINT              mode;     // 0 off, 1 to be painted, 2 the marks change hands
+	UINT              mode;
 	CModel *  miscFiles[6];    // FileGet(eFILETYPE_MISC, 0, 1, 6..10 and 8)
 	void *            miscFile7;    // 0x7C, FileGet(eFILETYPE_MISC, 0, 4, 4)
 	float             miscFile7Frame;

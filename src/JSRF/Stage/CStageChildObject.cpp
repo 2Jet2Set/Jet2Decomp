@@ -26,7 +26,7 @@ CStageChildObject::CStageChildObject(CActBase * lpParent, eACTID ActID, eACTFLAG
 			fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageChildRecord * table = (StageChildRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 0x10);
+		StageChildRecord * table = (StageChildRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_CHILD);
 		this->data = table[entry];
 		this->model = NULL;
 		this->motion = NULL;

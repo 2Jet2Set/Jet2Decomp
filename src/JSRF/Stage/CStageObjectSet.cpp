@@ -39,9 +39,9 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				}
 				StageItemRecord * table;
 				UINT entry = placements[i].id - (file << 10);
-				table = (StageItemRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, 5);
+				table = (StageItemRecord *)FileGet(eFILETYPE_STAGEOBJ, fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_SET);
 				this->items[i].record = table[entry];
-				if (placements[i].id == 0x1402 && g_SaveData.IsCharacterUnlocked((ePLAYERCHARID)0x11)) {
+				if (placements[i].id == 0x1402 && g_SaveData.IsCharacterUnlocked(ePLAYERCHARID_POTTS)) {
 					this->items[i].active = 0;
 					continue;
 				}
@@ -80,7 +80,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 				for (int k = 0; k < 16; k++) {
 					this->items[i].effects[k] = -1;
 				}
-				this->items[i].state = 0;
+				this->items[i].state = STATE_SET_UP;
 				this->items[i].motion = NULL;
 				this->items[i].frame = this->items[i].record.startFrame;
 				this->items[i].speed = this->items[i].record.speed;
@@ -212,14 +212,14 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 						if (this->items[i].placement.id != 0x40D) {
 							UINT id = this->items[i].placement.id;
 							if (0x81F < id && id <= 0x821) {
-								type = 6;
+								type = eSTAGEOBJECT_HIT;
 								childCount++;
 							} else {
-								type = 5;
+								type = eSTAGEOBJECT_SET;
 								childCount++;
 							}
 						} else {
-							type = 4;
+							type = eSTAGEOBJECT_MOTIONS;
 							this->items[i].model = NULL;
 							childCount++;
 						}
@@ -236,7 +236,7 @@ CStageObjectSet::CStageObjectSet(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 								made++;
 							}
 						}
-						if (type != 6) {
+						if (type != eSTAGEOBJECT_HIT) {
 							// a defect: k is the first loop's, left at 16, so the id is written past
 							// childActions into collisionFile
 							this->items[i].childActions[k] = MakeStageObjects(this, type, spawns, childCount);
@@ -495,9 +495,9 @@ void CStageObjectSet::DrawListDefault(unsigned phase) {
 // The model 0x852 has its effect only from frame 2 to 25.
 void CStageObjectSet::UpdateLoopingItem(UINT index) {
 	switch (this->items[index].state) {
-	case 0:
+	case STATE_SET_UP:
 		this->items[index].effectRunning = 0;
-		this->items[index].state = 3;
+		this->items[index].state = STATE_RUN;
 		if (this->items[index].record.effectKey != -1) {
 			CEffectManager * effectManager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 			if (effectManager != NULL) {
@@ -661,9 +661,9 @@ void CStageObjectSet::UpdateTwoMotionItem(UINT index) {
 	this->items[index].frameACopy = this->items[index].frames[0];
 	this->items[index].frame = this->items[index].frames[1];
 	switch (this->items[index].state) {
-	case 0:
+	case STATE_SET_UP:
 		this->items[index].frame = 0;
-		this->items[index].state = 3;
+		this->items[index].state = STATE_RUN;
 		if (this->items[index].record.collisionKey != -1 && this->items[index].collisionFile != NULL) {
 			PushIdentityMatrix();
 			TranslateCoord(&this->items[index].translation.x);

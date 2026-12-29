@@ -79,7 +79,7 @@ CFallingStageObjects::CFallingStageObjects(CActBase * lpParent, eACTID ActID, eA
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			FallingObjectRecord * table = (FallingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 0);
+			FallingObjectRecord * table = (FallingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_FALLING);
 			this->objects[i].data = table[entry];
 			this->objects[i].model = NULL;
 			this->objects[i].collider.parts = NULL;

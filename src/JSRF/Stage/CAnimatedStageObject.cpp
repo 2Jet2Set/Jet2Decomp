@@ -42,7 +42,7 @@ CAnimatedStageObject::CAnimatedStageObject(CActBase * lpParent, eACTID ActID, eA
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		AnimationSequence * table = (AnimationSequence *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 9);
+		AnimationSequence * table = (AnimationSequence *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_ANIMATED);
 		this->data = table[entry];
 		for (int i = 0; i < 3; i++) {
 			this->angles[i] = 0;

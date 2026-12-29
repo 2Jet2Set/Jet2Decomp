@@ -27,7 +27,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 			this->fileIndex = 0;
 		}
 		UINT entry = placement->id - (file << 10);
-		StageHitRecord * table = (StageHitRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, 6);
+		StageHitRecord * table = (StageHitRecord *)FileGet(eFILETYPE_STAGEOBJ, this->fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_HIT);
 		this->data = table[entry];
 		this->inView = 1;
 		this->regionVisible = 0;
@@ -114,7 +114,7 @@ CStageHitObject::CStageHitObject(CActBase * lpParent, eACTID ActID, eACTFLAG Fla
 		if (act != NULL) {
 			StageObjectSpawn spawn;
 			spawn.placement = *placement;
-			spawn.kind = 0x17;
+			spawn.kind = eSTAGEOBJECT_CHILD;
 			for (int k = 0; k < 16; k++) {
 				if (this->data.children[k] != -1) {
 					spawn.placement.id = this->data.children[k];

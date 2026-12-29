@@ -206,6 +206,7 @@ enum eCOLLIDERTYPE {
 	eCOLLIDERTYPE_SHOT,
 	eCOLLIDERTYPE_BARRICADE,         // or a ribbon of the train
 	eCOLLIDERTYPE_MANIKIN,
+	// 11: the cylinder ahead of the player and, in mask1, the objects of the stage. Nobody looks for it.
 	eCOLLIDERTYPE_BALL         = 12,
 	eCOLLIDERTYPE_TAKESCANS,         // this and the other TAKES are in masks only: a player who can take one now
 	eCOLLIDERTYPE_CAN,

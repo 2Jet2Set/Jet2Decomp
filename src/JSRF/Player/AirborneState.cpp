@@ -136,7 +136,7 @@ void CPlayer::StartLanding() {
 		break;
 	}
 	}
-	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 7, 0);
+	g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_LANDING, 0);
 	EnterSkate(landing);
 }
 
@@ -489,7 +489,7 @@ void CPlayer::SetUpJump(UINT flags) {
 	this->minAirComboTime = 0;
 	this->maxAirComboTime = 0;
 	if (flags & eJUMPFLAG_HOP) {
-		g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 6, 0);
+		g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_JUMP, 0);
 		float speed = this->speedForwards < 0.0f ? -this->speedForwards : this->speedForwards;
 		if (speed > this->stats->move[0].trickJumpThresh && (flags & eJUMPFLAG_TRICK)) {
 			this->airComboOpen = 1;
@@ -506,7 +506,7 @@ void CPlayer::SetUpJump(UINT flags) {
 			this->airAnim = 0x6A;
 			playLongVoice();
 			this->airComboOpen = 1;
-			g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, 3, 0);
+			g_ChallengeRegionManager.SetMemberState(this->challengeRegionMember, &this->position, eCHALLENGESTATE_AIRTRICK, 0);
 		} else {
 			switch (this->currentAnimation) {
 			case 0x18:

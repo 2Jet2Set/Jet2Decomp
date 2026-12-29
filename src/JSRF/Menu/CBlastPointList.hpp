@@ -8,9 +8,7 @@ them.
 
 #include "../Mission/MissionPlayerState.hpp" // MissionPlayerState, g_missionPlayer, vDist
 #include "../Mission/MissionObjectManager.hpp" // MissionRecord
-
-// Makes the effect at a place (called with these three arguments)
-void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
+#include "../Stage/Explosion.hpp" // MakeExplosion
 
 // A place of the list: it waits until the player is near (or another place
 // that went off is), counts down and goes off. The state functions are the

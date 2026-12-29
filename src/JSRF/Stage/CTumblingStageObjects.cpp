@@ -59,7 +59,7 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 				this->objects[i].fileIndex = 0;
 			}
 			UINT entry = placements[i].id - (file << 10);
-			TumblingObjectRecord * table = (TumblingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, 2);
+			TumblingObjectRecord * table = (TumblingObjectRecord *)FileGet(eFILETYPE_STAGEOBJ, this->objects[i].fileIndex, eSTAGEOBJDATA_RECORDS, eSTAGEOBJRECORDS_TUMBLING);
 			this->objects[i].data = table[entry];
 			this->objects[i].regionVisible = 0;
 			this->objects[i].inView = 1;
@@ -106,9 +106,9 @@ CTumblingStageObjects::CTumblingStageObjects(CActBase * lpParent, eACTID ActID, 
 				spawn.placement = this->objects[i].placement;
 				spawn.placement.position.y = spawn.placement.position.y + 5.5656f;
 				spawn.placement.id = this->objects[i].data.modelKey == 0x43E ? 0x12 : 0x822;
-				spawn.kind = 7;
+				spawn.kind = eSTAGEOBJECT_BOUNCING;
 				if (mission != NULL) {
-					this->objects[i].childActID = MakeStageObjects(this, 7, &spawn, 1);
+					this->objects[i].childActID = MakeStageObjects(this, eSTAGEOBJECT_BOUNCING, &spawn, 1);
 				}
 			}
 		}

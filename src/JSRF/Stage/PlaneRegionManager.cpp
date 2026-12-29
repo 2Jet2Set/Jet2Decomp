@@ -69,6 +69,7 @@ void CSysPlaneRegionManager::SetMemberSegment(void * member, D3DVECTOR * previou
 void CSysPlaneRegionManager::TestMembers() {
 	this->used = 0;
 	for (PlaneRegion * region = this->regions; region != NULL; region = region->next) {
+		// a defect: used never grows, so the hits of a region are overwritten by those of the next
 		region->hits = this->buffer + this->used;
 		PlaneRegionMember * member = this->members;
 		region->hitCount = 0;
