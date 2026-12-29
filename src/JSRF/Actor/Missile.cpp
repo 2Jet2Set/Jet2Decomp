@@ -49,7 +49,7 @@ CMissile::CMissile(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, D3DVECTOR 
 	this->speed = 0.0f;
 	g_missionGeometry->TurnTowards(this->angles, direction, 0x8000);
 	memcpy(this->segmentAngles, this->angles, sizeof(this->angles));
-	this->state = 0;
+	this->state = STATE_START;
 	this->contactFlags = 0;
 	this->counter = 0;
 	this->trailIndex = 0;
@@ -180,7 +180,7 @@ CMissile::~CMissile() {
 // State 0: starts to move.
 void CMissile::Start() {
 	this->counter = 0;
-	this->state = 1;
+	this->state = STATE_FLY_STRAIGHT;
 }
 
 // Address: 0x000E6CC0
@@ -199,7 +199,7 @@ void CMissile::FlyStraight() {
 	this->segmentEnd.z = this->movedPlace.z;
 	if (++this->counter > 0x3C) {
 		this->counter = 0;
-		this->state = 2;
+		this->state = STATE_HOME_IN;
 	}
 }
 
@@ -208,7 +208,7 @@ void CMissile::FlyStraight() {
 // State 3: bursts (a kind 1 effect, the sound 0x2A).
 void CMissile::Burst() {
 	MakeExplosion(NULL, &this->place, 1);
-	this->state = 4;
+	this->state = STATE_FADE_TRAIL;
 	g_missionPlayer->RequestSound(0x2A, 4, &this->segmentEnd);
 	this->counter = 0;
 }
@@ -262,13 +262,13 @@ void CMissile::StopAtContact() {
 					this->movedPlace = ((SegmentObjectHit *)hit)->point;
 				}
 				DWORD flags = this->contactFlags | 1;
-				this->state = 3;
+				this->state = STATE_BURST;
 				this->contactFlags = flags;
 			}
 		}
 	} else {
 		DWORD flags = this->contactFlags | 1;
-		this->state = 3;
+		this->state = STATE_BURST;
 		this->contactFlags = flags;
 	}
 	this->place = this->movedPlace;

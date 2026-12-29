@@ -254,8 +254,8 @@ void CFireKaijin::DrawFreezeCam(unsigned phase) {
 // Status: matching
 // State 8.
 void CFireKaijin::LandRight() {
-	if (this->animationState != 8) {
-		this->state = 6;
+	if (this->animationState != ANIMATION_LAND_RIGHT) {
+		this->state = STATE_GET_UP_RIGHT;
 	}
 }
 
@@ -263,8 +263,8 @@ void CFireKaijin::LandRight() {
 // Status: matching
 // State 10.
 void CFireKaijin::LandLeft() {
-	if (this->animationState != 10) {
-		this->state = 5;
+	if (this->animationState != ANIMATION_LAND_LEFT) {
+		this->state = STATE_GET_UP_LEFT;
 	}
 }
 
@@ -272,7 +272,7 @@ void CFireKaijin::LandLeft() {
 // Status: matching
 // State 11: fades the model out and deletes the owner.
 void CFireKaijin::FadeOut() {
-	if (this->animationState == 12) {
+	if (this->animationState == ANIMATION_HOLD_LAST_FRAME) {
 		if (this->fadeLevel > 0.0f) {
 			this->fadeLevel -= 0.0055555557f;
 			if (this->fadeLevel < 0.0f) {
@@ -488,9 +488,9 @@ CFireKaijin::CFireKaijin(CMissionObject * owner) {
 	this->animations = file->animations;
 	this->index = 1;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
-	this->state = 0;
-	this->lastAnimationState = 0;
-	this->animationState = 0;
+	this->state = STATE_PLACE_AT_START;
+	this->lastAnimationState = ANIMATION_STAND;
+	this->animationState = ANIMATION_STAND;
 	this->animationPhase = 0;
 	this->frame_walk = 0;
 	this->frame_animation = 0;
@@ -580,7 +580,7 @@ void CFireKaijin::Update() {
 		}
 	}
 	PopMatrix();
-	if (this->animationState == 1) {
+	if (this->animationState == ANIMATION_WALK) {
 		if (this->owner->IsSoundHandlePlaying(this->handle)) {
 			this->owner->MoveSoundHandle(this->handle, &this->owner->position);
 		} else {
@@ -599,8 +599,8 @@ void CFireKaijin::LateUpdate() {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
 			this->owner->flags &= ~0x1008000;
-			this->state = 11;
-		this->animationState = 11;
+			this->state = STATE_FADE_OUT;
+		this->animationState = ANIMATION_TAGGED;
 			this->owner->CountDefeated(1);
 			CFlameJet * action = (CFlameJet *)g_lpActMan->GetAction((eACTID)this->flameAction);
 			if (action != NULL) {
@@ -652,9 +652,9 @@ void CFireKaijin::PlaceAtStart() {
 	this->owner->flags = 0;
 	this->pickupSpawned = 0;
 	this->counter = 0;
-	this->state = 1;
-	this->lastAnimationState = 0;
-	this->animationState = 0;
+	this->state = STATE_WALK_TO_STOP;
+	this->lastAnimationState = ANIMATION_STAND;
+	this->animationState = ANIMATION_STAND;
 	this->releasePoint = 0;
 	this->blinkCount = 0;
 	this->blink = 1.0f;
@@ -676,8 +676,8 @@ void CFireKaijin::FlyRight() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
-		this->state = 8;
-		this->animationState = 8;
+		this->state = STATE_LAND_RIGHT;
+		this->animationState = ANIMATION_LAND_RIGHT;
 		owner->flags |= 0x8000;
 		this->owner->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
@@ -694,8 +694,8 @@ void CFireKaijin::FlyLeft() {
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
 	if (this->animationPhase == 2 && !(owner->flags & 0x80)) {
-		this->state = 10;
-		this->animationState = 10;
+		this->state = STATE_LAND_LEFT;
+		this->animationState = ANIMATION_LAND_LEFT;
 		owner->flags |= 0x8000;
 		this->owner->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
@@ -714,9 +714,9 @@ void CFireKaijin::WalkToStop() {
 		previous = this->current;
 		this->ChooseNextPoint();
 		if (previous == (int)this->nearest) {
-			this->state = 2;
+			this->state = STATE_AIM_FLAME;
 			this->targetIndex = 0;
-			this->animationState = 2;
+			this->animationState = ANIMATION_RAISE;
 			this->owner->speed = 0;
 			D3DVECTOR point = this->owner->position;
 			point.y += 8.6f;
@@ -738,8 +738,8 @@ void CFireKaijin::AimFlame() {
 	if (this->TurnToPoint() && this->animationPhase == 2) {
 		D3DVECTOR a;
 		D3DVECTOR b;
-		this->state = 3;
-		this->animationState = 3;
+		this->state = STATE_SPRAY_FLAME;
+		this->animationState = ANIMATION_SPRAY;
 		this->counter = 0;
 		this->LocateNozzle(&a, &b);
 		CActBase * old = g_lpActMan->GetAction((eACTID)this->flameAction);
@@ -781,8 +781,8 @@ void CFireKaijin::SprayFlame() {
 	}
 	this->counter++;
 	if (this->counter > 0) {
-		this->state = 4;
-		this->animationState = 4;
+		this->state = STATE_LOWER_FLAME;
+		this->animationState = ANIMATION_LOWER;
 		this->counter = 0;
 	}
 	this->flameAction = -1;
@@ -796,11 +796,11 @@ void CFireKaijin::LowerFlame() {
 	if (this->animationPhase == 2) {
 		this->targetIndex++;
 		if (this->targetIndex < this->points[this->nearest].targetCount) {
-			this->state = 2;
+			this->state = STATE_AIM_FLAME;
 			return;
 		}
-		this->state = 1;
-		this->animationState = 0;
+		this->state = STATE_WALK_TO_STOP;
+		this->animationState = ANIMATION_STAND;
 		this->ChooseNextPoint();
 		this->ReactToBodyHit();
 	}
@@ -813,9 +813,9 @@ void CFireKaijin::GetUpLeft() {
 	this->owner->flags &= ~0x1000000;
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationState != 5) {
-		this->state = 1;
-		this->animationState = 0;
+	if (this->animationState != ANIMATION_GET_UP_LEFT) {
+		this->state = STATE_WALK_TO_STOP;
+		this->animationState = ANIMATION_STAND;
 		owner->flags &= ~0x8000;
 	}
 	this->ReactToBodyHit();
@@ -828,9 +828,9 @@ void CFireKaijin::GetUpRight() {
 	this->owner->flags &= ~0x1000000;
 	CMissionObject * owner = this->owner;
 	this->position.y = owner->verticalSpeed + this->position.y;
-	if (this->animationState != 6) {
-		this->state = 1;
-		this->animationState = 0;
+	if (this->animationState != ANIMATION_GET_UP_RIGHT) {
+		this->state = STATE_WALK_TO_STOP;
+		this->animationState = ANIMATION_STAND;
 		owner->flags &= ~0x8000;
 	}
 	this->ReactToBodyHit();

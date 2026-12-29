@@ -166,7 +166,7 @@ void CVersusTagSelect::DrawTagNumber(int player) {
 // The set of tag kinds: -1 in Graffiti Wars (global 0x1B6 is 3), else 0. Inline, as ReadKindRowInput holds it
 // expanded.
 inline int CVersusTagSelect::GetKindSet() {
-	return (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != 3) - 1;
+	return (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != eVERSUSGAME_GRAFFITIWARS) - 1;
 }
 
 // Address: 0x001354C0
@@ -188,7 +188,7 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 				if (this->repeat[player].left > 0x19) {
 					this->repeat[player].left = 0x14;
 				}
-				p->state = 1;
+				p->state = PLAYER_CONFIRM;
 				this->PlayMenuSound(3);
 				return;
 			}
@@ -196,7 +196,7 @@ void CVersusTagSelect::ReadKindRowInput(int player) {
 				this->repeat[player].right = 0x14;
 			}
 			this->PlayMenuSound(3);
-			p->state = 4;
+			p->state = PLAYER_TAG;
 			return;
 		}
 		if (this->repeat[player].up > 0x19) {
@@ -241,17 +241,17 @@ void CVersusTagSelect::ReadConfirmInput(int player) {
 			if (this->repeat[player].left > 0x19) {
 				this->repeat[player].left = 0x14;
 			}
-			this->players[player].state = 4;
+			this->players[player].state = PLAYER_TAG;
 			this->PlayMenuSound(3);
 		} else {
 			if (this->repeat[player].right > 0x19) {
 				this->repeat[player].right = 0x14;
 			}
-			this->players[player].state = 2;
+			this->players[player].state = PLAYER_KIND;
 			this->PlayMenuSound(3);
 		}
 	} else {
-		this->players[player].state = 6;
+		this->players[player].state = PLAYER_DONE;
 		this->PlayMenuSound(0);
 	}
 }
@@ -350,7 +350,7 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 		UINT type = p->type;
 		if (type >= 5) {
 			int kind;
-			if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != 3) {
+			if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME) != eVERSUSGAME_GRAFFITIWARS) {
 				kind = 0;
 			} else {
 				kind = p->type - 5;
@@ -403,13 +403,13 @@ void CVersusTagSelect::ReadTagListInput(int player) {
 				this->repeat[player].left = 0x14;
 			}
 			this->PlayMenuSound(3);
-			p->state = 2;
+			p->state = PLAYER_KIND;
 			return;
 		}
 		if (this->repeat[player].right > 0x19) {
 			this->repeat[player].right = 0x14;
 		}
-		p->state = 1;
+		p->state = PLAYER_CONFIRM;
 		this->PlayMenuSound(3);
 	}
 }
@@ -443,8 +443,8 @@ void CVersusTagSelect::StepPlayer(int player) {
 		}
 	}
 	switch (this->players[player].state) {
-	case 0:
-		this->players[player].state = number < 0 ? 5 : 2;
+	case PLAYER_START:
+		this->players[player].state = number < 0 ? PLAYER_ABSENT : PLAYER_KIND;
 		this->players[player].unused_0x08 = 8;
 		this->players[player].picked[4] = -1;
 		this->players[player].driveSlot = 8;
@@ -464,13 +464,13 @@ void CVersusTagSelect::StepPlayer(int player) {
 			}
 		}
 		return;
-	case 1:
+	case PLAYER_CONFIRM:
 		this->ReadConfirmInput(player);
 		return;
-	case 2:
+	case PLAYER_KIND:
 		this->ReadKindRowInput(player);
 		return;
-	case 4:
+	case PLAYER_TAG:
 		this->ReadTagListInput(player);
 	}
 }

@@ -43,6 +43,32 @@ struct CTank;
 typedef void (CTank::*TankState)();
 
 struct CTank : CPointWalker {
+	// By g_tankStates, from its entry 11
+	enum {
+		STAGE_NONE,
+		STAGE_START_CANNON,
+		STAGE_FIRE_CANNON,
+		STAGE_REARM,
+		STAGE_START_BARREL_SWING,
+		STAGE_SWING_BARREL,
+		STAGE_START_SHOOTING,
+		STAGE_SHOOT_AT_PLAYER,
+		STAGE_END_SHOOTING
+	};
+
+	// By g_tankStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_FOR_PLAYER,
+		STATE_PATROL,
+		STATE_WATCH_PLAYER,
+		STATE_AIM_TURRET,
+		STATE_SHOW_DRIVER,
+		STATE_RISE_OUT,
+		STATE_TURN_DRIVER_TO_PLAYER,
+		STATE_FINISH_FALL
+	};
+
 	BYTE                     pad_0x78[0x30];
 	float                    footFall[4];     // 0xA8, the height of each foot
 	BYTE                     pad_0xB8[8];

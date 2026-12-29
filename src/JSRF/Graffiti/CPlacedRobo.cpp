@@ -47,7 +47,7 @@ CPlacedRobo::CPlacedRobo(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, DWOR
 	shadow->shadowLength = 500.0f;
 	shadow->shadowOffset = 3.0f;
 	this->flags = 0;
-	this->state = 0;
+	this->state = STATE_START;
 	this->counter = 0;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->index = 0;
@@ -122,7 +122,7 @@ void CPlacedRobo::Exec1Default() {
 		}
 		if (done >= 4) {
 			this->flags |= 0x4000000;
-			this->state = 5;
+			this->state = STATE_BECOME_WRECK;
 			this->releasePoint = 1;
 			this->counter = 0;
 			return;
@@ -293,7 +293,7 @@ inline void CPlacedRobo::DrawListUncoveredPause(unsigned phase) {
 // Status: matching
 // State 0: starts the first animation, the effects of the four feet and the one on top.
 void CPlacedRobo::Start() {
-	this->state = 1;
+	this->state = STATE_TURN_TO_NEXT_SIDE;
 	this->counter = 0;
 	this->index = 0;
 	this->column = 0;
@@ -318,7 +318,7 @@ void CPlacedRobo::Start() {
 void CPlacedRobo::TurnToNextSide() {
 	this->flags &= ~0x2000000;
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->state = 2;
+		this->state = STATE_LAUNCH_BOMBS;
 		if (this->index != 3) {
 			this->index++;
 		} else {
@@ -339,7 +339,7 @@ void CPlacedRobo::TurnToNextSide() {
 void CPlacedRobo::LaunchBombs() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
-		this->state = 3;
+		this->state = STATE_END_LAUNCH;
 		this->animation2 = this->animations[3];
 		this->frame2 = 0.0f;
 		PushMatrix();
@@ -366,7 +366,7 @@ void CPlacedRobo::LaunchBombs() {
 void CPlacedRobo::EndLaunch() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (AdvanceMotionFrame(this->animation2, &this->frame2, 0.5f, TRUE)) {
-		this->state = 4;
+		this->state = STATE_WAIT_TO_LAUNCH;
 		this->animation2 = NULL;
 		this->frame2 = 0.0f;
 		this->counter = 0;
@@ -380,13 +380,13 @@ void CPlacedRobo::WaitToLaunch() {
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	if (++this->counter > 0x1E0) {
 		if ((float)this->animation->frames - 1.0f <= this->frame) {
-			this->state = 2;
+			this->state = STATE_LAUNCH_BOMBS;
 			this->animation2 = this->animations[2];
 			this->frame2 = 0.0f;
 			this->owner->RunCallback(0x31, &this->position);
 		}
 	} else if (this->flags & 0x2000000) {
-		this->state = 1;
+		this->state = STATE_TURN_TO_NEXT_SIDE;
 		this->animation = this->animations[8 + this->index];
 		this->frame = 0.0f;
 		this->flags &= ~0x2000000;

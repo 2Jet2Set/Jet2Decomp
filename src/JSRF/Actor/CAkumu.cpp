@@ -76,7 +76,7 @@ void CAkumu::LateUpdate() {
 	}
 	if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 		this->owner->flags |= 0x8000000;
-		this->state = 0x1B;
+		this->state = STATE_TAGGED;
 		this->counter = 0;
 		this->owner->CountDefeated(1);
 		this->releasePoint = 1;
@@ -164,7 +164,7 @@ void CAkumu::Draw(unsigned phase) {
 		model->Draw(this->pose1, 0.0f);
 		this->face->stage1VOffset = this->light;
 		this->face->DrawAt(model);
-		if (this->state != 6) {
+		if (this->state != STATE_PUNCH) {
 			this->models[8]->stage1VOffset = this->light;
 			this->models[9]->stage1VOffset = this->light;
 			this->models[8]->DrawAt(model);
@@ -212,7 +212,7 @@ void CAkumu::DrawFreezeCam(unsigned phase) {
 		model->Draw(0, 0);
 		this->face->stage1VOffset = this->light;
 		this->face->DrawAt(model);
-		if (this->state != 6) {
+		if (this->state != STATE_PUNCH) {
 			this->models[8]->stage1VOffset = this->light;
 			this->models[9]->stage1VOffset = this->light;
 			this->models[8]->DrawAt(model);
@@ -238,7 +238,7 @@ void CAkumu::Start() {
 	this->owner->timer = 0;
 	this->owner->flags = 0;
 	this->counter = 0;
-	this->state = 1;
+	this->state = STATE_WAIT_FOR_PLAYER;
 	this->releasePoint = 0;
 	this->hits = 0;
 	this->headEffect = -1;
@@ -271,8 +271,8 @@ void CAkumu::Punch() {
 	}
 	PopMatrix();
 	if (this->animationPhase == 2) {
-		this->state = 4;
-		this->animationState = 1;
+		this->state = STATE_CHASE_PLAYER;
+		this->animationState = ANIMATION_WALK;
 	}
 }
 
@@ -295,8 +295,8 @@ void CAkumu::FireBlast() {
 		}
 	}
 	if (g_lpActMan->GetAction(this->blastId) == NULL) {
-		this->state = 0xE;
-		this->animationState = 10;
+		this->state = STATE_REST;
+		this->animationState = ANIMATION_REST;
 		this->counter = 0;
 	}
 }
@@ -306,8 +306,8 @@ void CAkumu::FireBlast() {
 // State 19: waits 120 frames, then goes to state 16.
 void CAkumu::LieForward() {
 	if (++this->counter > 0x78) {
-		this->state = 0x10;
-		this->animationState = 0xC;
+		this->state = STATE_GET_UP_FORWARD;
+		this->animationState = ANIMATION_GET_UP_FORWARD;
 		this->owner->flags &= ~0x4000000;
 		this->counter = 0;
 	}
@@ -318,8 +318,8 @@ void CAkumu::LieForward() {
 // State 22: waits 120 frames, then goes to state 15.
 void CAkumu::LieBackward() {
 	if (++this->counter > 0x78) {
-		this->state = 0xF;
-		this->animationState = 0xB;
+		this->state = STATE_GET_UP_BACKWARD;
+		this->animationState = ANIMATION_GET_UP_BACKWARD;
 		this->owner->flags &= ~0x4000000;
 		this->counter = 0;
 	}
@@ -330,7 +330,7 @@ void CAkumu::LieBackward() {
 // States 21 and 24 (the table has this address twice): goes to state 19 when the animation has ended.
 void CAkumu::LandForward() {
 	if (this->animationPhase == 2) {
-		this->state = 0x13;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
 }
@@ -340,7 +340,7 @@ void CAkumu::LandForward() {
 // States 18 and 26 (the table has this address twice): goes to state 22 when the animation has ended.
 void CAkumu::LandBackward() {
 	if (this->animationPhase == 2) {
-		this->state = 0x16;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
@@ -349,7 +349,7 @@ void CAkumu::LandBackward() {
 // Status: matching
 // State 27: stops the effect and goes to state 28.
 void CAkumu::Tagged() {
-	this->state = 0x1C;
+	this->state = STATE_VANISH;
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager) {
 		manager->DeleteEffect(this->headEffect);
@@ -394,19 +394,19 @@ BOOL CAkumu::ReactToBoostTouch() {
 			PopMatrix();
 			float dot = vDot(&forward, normal);
 			if (dot >= 0.707f) {
-				this->state = 0x11;
-				this->animationState = 0xD;
+				this->state = STATE_FLY_BACKWARD;
+				this->animationState = ANIMATION_FLY_BACKWARD;
 			} else if (dot <= -0.707f) {
-				this->state = 0x14;
-				this->animationState = 0xF;
+				this->state = STATE_FLY_FORWARD;
+				this->animationState = ANIMATION_FLY_FORWARD;
 			} else {
 				vVecProd(&forward, normal, &forward);
 				if (forward.y >= 0.0f) {
-					this->state = 0x17;
-					this->animationState = 0x11;
+					this->state = STATE_FLY_RIGHT;
+					this->animationState = ANIMATION_FLY_RIGHT;
 				} else {
-					this->state = 0x19;
-					this->animationState = 0x13;
+					this->state = STATE_FLY_LEFT;
+					this->animationState = ANIMATION_FLY_LEFT;
 				}
 			}
 			this->owner->speed = 2.3148148f;
@@ -477,14 +477,14 @@ void CAkumu::UpdateColliders() {
 		}
 		g_collisionManager.TransformSphereCollider(this->body.collider, &g_bodySphere);
 		g_collisionManager.addColliderSphereQuery(&this->body);
-		if (this->state == 6 || this->state == 5) {
+		if (this->state == STATE_PUNCH || this->state == STATE_WIND_UP_PUNCH) {
 			PushMatrix();
 			this->models[0]->LoadMeshMatrix(0xF);
 			g_collisionManager.TransformSphereCollider(this->handL.collider, &g_handSphere);
 			this->models[0]->LoadMeshMatrix(0x13);
 			g_collisionManager.TransformSphereCollider(this->handR.collider, &g_handSphere);
 			PopMatrix();
-			if (this->state == 6) {
+			if (this->state == STATE_PUNCH) {
 				g_collisionManager.addColliderSphereQuery(&this->handL);
 				g_collisionManager.addColliderSphereQuery(&this->handR);
 			}
@@ -592,9 +592,9 @@ CAkumu::CAkumu(CMissionObject * owner) {
 	this->cloth2->windStrength = 0;
 	this->cloth2->wobbleStrength = 0;
 	this->animations = file->animations;
-	this->state = 0;
+	this->state = STATE_START;
 	this->previousAnimationState = 0;
-	this->animationState = 0;
+	this->animationState = ANIMATION_STAND;
 	this->animationPhase = 0;
 	this->approachFrame = 0;
 	this->frame = 0;
@@ -827,8 +827,8 @@ void CAkumu::ReturnHome() {
 		return;
 	}
 	if (this->MoveTowardPoint(&this->owner->home) < 10.0f) {
-		this->state = 1;
-		this->animationState = 0;
+		this->state = STATE_WAIT_FOR_PLAYER;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -837,7 +837,7 @@ void CAkumu::ReturnHome() {
 // State 3: waits 120 frames, then goes to state 1.
 void CAkumu::Pause() {
 	if (++this->counter > 0x78) {
-		this->state = 1;
+		this->state = STATE_WAIT_FOR_PLAYER;
 	}
 	this->ReactToBoostTouch();
 }
@@ -850,8 +850,8 @@ void CAkumu::Pause() {
 void CAkumu::ChasePlayer() {
 	if (this->timer <= 0) {
 		this->sequenceIndex++;
-		this->state = 3;
-		this->animationState = 0;
+		this->state = STATE_PAUSE;
+		this->animationState = ANIMATION_STAND;
 		this->counter = 0;
 		this->ReactToBoostTouch();
 		return;
@@ -876,13 +876,13 @@ void CAkumu::ChasePlayer() {
 					return;
 				}
 			}
-			this->state = 5;
-			this->animationState = 0;
+			this->state = STATE_WIND_UP_PUNCH;
+			this->animationState = ANIMATION_STAND;
 			this->counter = 0;
 		}
 	} else {
-		this->state = 2;
-		this->animationState = 1;
+		this->state = STATE_RETURN_HOME;
+		this->animationState = ANIMATION_WALK;
 	}
 	this->ReactToBoostTouch();
 }
@@ -894,8 +894,8 @@ void CAkumu::ChasePlayer() {
 void CAkumu::WindUpPunch() {
 	if (++this->counter > 30.0f) {
 		D3DVECTOR place;
-		this->state = 6;
-		this->animationState = 2;
+		this->state = STATE_PUNCH;
+		this->animationState = ANIMATION_PUNCH;
 		PushMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -928,8 +928,8 @@ void CAkumu::WindUpPunch() {
 void CAkumu::StartTrail() {
 	if (this->animationPhase == 2) {
 		D3DVECTOR place;
-		this->state = 8;
-		this->animationState = 4;
+		this->state = STATE_CHARGE_TRAIL;
+		this->animationState = ANIMATION_CHARGE_TRAIL;
 		this->counter = 0;
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position.x);
@@ -962,8 +962,8 @@ void CAkumu::ChargeTrail() {
 	this->models[0]->LoadMeshMatrix(0xB);
 	TransformVertex(&place.x, &g_beamOffset.x);
 	if (this->animationPhase == 2) {
-		this->state = 9;
-		this->animationState = 5;
+		this->state = STATE_FIRE_TRAIL;
+		this->animationState = ANIMATION_FIRE_TRAIL;
 		CActBase * action = g_lpActMan->GetAction((eACTID)this->trailId);
 		if (action) {
 			action->SetDelete(action);
@@ -1016,8 +1016,8 @@ void CAkumu::FireTrail() {
 				trail->SetDelete(trail);
 				trail->SetDeleteChild(trail->m_lpChild);
 				this->trailId = -1;
-				this->state = 0xA;
-				this->animationState = 6;
+				this->state = STATE_END_TRAIL;
+				this->animationState = ANIMATION_END_TRAIL;
 			}
 		}
 	} else {
@@ -1042,11 +1042,11 @@ void CAkumu::EndTrail() {
 		this->sequenceIndex++;
 		this->counter = 0;
 		if (this->owner->flags & 0x1000000) {
-			this->state = 3;
-			this->animationState = 0;
+			this->state = STATE_PAUSE;
+			this->animationState = ANIMATION_STAND;
 		} else {
-			this->state = 2;
-			this->animationState = 1;
+			this->state = STATE_RETURN_HOME;
+			this->animationState = ANIMATION_WALK;
 		}
 	}
 	this->ReactToBoostTouch();
@@ -1057,8 +1057,8 @@ void CAkumu::EndTrail() {
 // State 11: when the animation has ended goes to state 12 and starts its sound.
 void CAkumu::StartBlast() {
 	if (this->animationPhase == 2) {
-		this->state = 0xC;
-		this->animationState = 8;
+		this->state = STATE_CHARGE_BLAST;
+		this->animationState = ANIMATION_CHARGE_BLAST;
 		this->counter = 0;
 		this->owner->RunCallback(0x41, &this->owner->position);
 	}
@@ -1072,8 +1072,8 @@ void CAkumu::StartBlast() {
 void CAkumu::ChargeBlast() {
 	if (this->animationPhase == 2) {
 		D3DVECTOR place;
-		this->state = 0xD;
-		this->animationState = 9;
+		this->state = STATE_FIRE_BLAST;
+		this->animationState = ANIMATION_FIRE_BLAST;
 		PushIdentityMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -1097,11 +1097,11 @@ void CAkumu::Rest() {
 		this->sequenceIndex = 0;
 		this->counter = 0;
 		if (this->owner->flags & 0x1000000) {
-			this->state = 3;
-			this->animationState = 0;
+			this->state = STATE_PAUSE;
+			this->animationState = ANIMATION_STAND;
 		} else {
-			this->state = 2;
-			this->animationState = 1;
+			this->state = STATE_RETURN_HOME;
+			this->animationState = ANIMATION_WALK;
 		}
 	}
 	this->ReactToBoostTouch();
@@ -1113,15 +1113,15 @@ void CAkumu::Rest() {
 // of the animation of the kind when the object is seen (state 2 when not).
 void CAkumu::GetUpBackward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
-	if (this->animationState != 0xB) {
+	if (this->animationState != ANIMATION_GET_UP_BACKWARD) {
 		this->owner->flags &= ~0x4000000;
 		if (this->owner->flags & 0x1000000) {
 			this->animationState = g_sequenceAnimations[this->sequenceIndex];
 			this->timer = g_sequenceTimers[this->sequenceIndex];
 			this->state = g_sequenceStates[this->sequenceIndex];
 		} else {
-			this->state = 2;
-			this->animationState = 1;
+			this->state = STATE_RETURN_HOME;
+			this->animationState = ANIMATION_WALK;
 		}
 	}
 	this->ReactToBoostTouch();
@@ -1132,15 +1132,15 @@ void CAkumu::GetUpBackward() {
 // State 16: as state 15, for the animation 0xC.
 void CAkumu::GetUpForward() {
 	this->position.y = this->owner->verticalSpeed + this->position.y;
-	if (this->animationState != 0xC) {
+	if (this->animationState != ANIMATION_GET_UP_FORWARD) {
 		this->owner->flags &= ~0x4000000;
 		if (this->owner->flags & 0x1000000) {
 			this->animationState = g_sequenceAnimations[this->sequenceIndex];
 			this->timer = g_sequenceTimers[this->sequenceIndex];
 			this->state = g_sequenceStates[this->sequenceIndex];
 		} else {
-			this->state = 2;
-			this->animationState = 1;
+			this->state = STATE_RETURN_HOME;
+			this->animationState = ANIMATION_WALK;
 		}
 	}
 	this->ReactToBoostTouch();
@@ -1152,8 +1152,8 @@ void CAkumu::GetUpForward() {
 void CAkumu::FlyBackward() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
-		this->state = 0x12;
-		this->animationState = 0xE;
+		this->state = STATE_LAND_BACKWARD;
+		this->animationState = ANIMATION_LAND_BACKWARD;
 		this->owner->speed = 0;
 	}
 }
@@ -1164,8 +1164,8 @@ void CAkumu::FlyBackward() {
 void CAkumu::FlyForward() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
-		this->state = 0x15;
-		this->animationState = 0x10;
+		this->state = STATE_LAND_FORWARD;
+		this->animationState = ANIMATION_LAND_FORWARD;
 		this->owner->speed = 0;
 	}
 }
@@ -1176,8 +1176,8 @@ void CAkumu::FlyForward() {
 void CAkumu::FlyRight() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
-		this->state = 0x18;
-		this->animationState = 0x12;
+		this->state = STATE_LAND_RIGHT;
+		this->animationState = ANIMATION_LAND_RIGHT;
 		this->owner->speed = 0;
 	}
 }
@@ -1188,8 +1188,8 @@ void CAkumu::FlyRight() {
 void CAkumu::FlyLeft() {
 	this->StepWithFall();
 	if (this->animationPhase == 2 && !(this->owner->flags & 0x80)) {
-		this->state = 0x1A;
-		this->animationState = 0x14;
+		this->state = STATE_LAND_LEFT;
+		this->animationState = ANIMATION_LAND_LEFT;
 		this->owner->speed = 0;
 	}
 }
@@ -1215,13 +1215,25 @@ void __cdecl MakeAkumu(CMissionObject * object, MissionRecord * record) {
 // CAkumu::`scalar_deleting_destructor', generated with the vtable.
 
 // Address: 0x00216664
-int g_sequenceStates[5] = { 4, 7, 7, 4, 0xb };
+int g_sequenceStates[5] = {
+	CAkumu::STATE_CHASE_PLAYER,
+	CAkumu::STATE_START_TRAIL,
+	CAkumu::STATE_START_TRAIL,
+	CAkumu::STATE_CHASE_PLAYER,
+	CAkumu::STATE_START_BLAST
+};
 
 // Address: 0x00216678
 int g_sequenceTimers[5] = { 0x4b0, 0, 0, 0x12c, 0 };
 
 // Address: 0x0021668C
-int g_sequenceAnimations[5] = { 1, 3, 3, 1, 7 };
+int g_sequenceAnimations[5] = {
+	CAkumu::ANIMATION_WALK,
+	CAkumu::ANIMATION_START_TRAIL,
+	CAkumu::ANIMATION_START_TRAIL,
+	CAkumu::ANIMATION_WALK,
+	CAkumu::ANIMATION_START_BLAST
+};
 
 // Address: 0x002166A0
 D3DVECTOR g_clothPoint2 = { -0.002f, 2.026f, -0.0081f };

@@ -54,13 +54,13 @@ void CVersusMenu::Exec0Default() {
 	UINT request = this->requestedPage;
 	if (request > 0) {
 		switch (request) {
-		case 4:
+		case eVERSUSPAGE_MISSION:
 			this->SetVsMission();
 			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 0);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
 			return;
-		case 5:
+		case eVERSUSPAGE_LEAVE:
 			g_lpActMan->SetGlobal(eGLOBAL_VERSUSLEFT, 1);
 			this->SetDelete(this);
 			this->SetDeleteChild(this->m_lpChild);
@@ -71,7 +71,7 @@ void CVersusMenu::Exec0Default() {
 		this->requestedPage = 0;
 	}
 	if (this->shownPage == 0) {
-		this->requestedPage = 1;
+		this->requestedPage = eVERSUSPAGE_GAME;
 	}
 }
 
@@ -81,7 +81,7 @@ void CVersusMenu::Exec0Default() {
 // one (non-negative) in the first places of the character globals 13-16 and clears the others.
 CVersusMenu::~CVersusMenu() {
 	DWORD teams = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
-	if (teams >= 5 && teams <= 6) {
+	if (teams >= eVERSUSTEAMS_PRACTICE1 && teams <= eVERSUSTEAMS_PRACTICE2) {
 		DWORD characters[4];
 		eGLOBAL global = eGLOBAL_CHARID_P1;
 		DWORD * character = characters;

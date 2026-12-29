@@ -50,6 +50,16 @@ struct CLightBeams : CMissionComponent {
 };
 
 struct CSearchLight : CActBase, CMissionMember {
+	// By g_searchLightStates
+	enum {
+		STATE_SWEEP,
+		STATE_ENTER_AIM_AT_PLAYER,
+		STATE_SHOOT_AT_PLAYER,
+		STATE_ENTER_SWEEP,
+		STATE_ENTER_FINISHED,
+		STATE_STAY_FINISHED
+	};
+
 	int                      state;          // 0xBC, index of the state function in g_searchLightStates
 	int                      counter;        // 0xC0
 	int                      turn;       // 0xC4, the turn

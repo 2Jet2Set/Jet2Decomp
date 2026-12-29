@@ -77,14 +77,14 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 // Slots 36 and 38: copies of slots 32 and 27 that the linker folded.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == 2) {
-		this->state = 0x11;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
 
 inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
-		this->state = 0xC;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
 }
@@ -125,13 +125,13 @@ CKeikan2::CKeikan2(CMissionObject * lpParent, eACTID ActID, eACTFLAG Flags)
 	this->model = (CLayeredModel *)file->models[1];
 	this->animations = file->animations;
 	this->animationPhase = 0;
-	this->animation_state = this->lastAnimationState = 6;
+	this->animation_state = this->lastAnimationState = ANIMATION_IDLE;
 	this->animation = this->animations[15];
 	this->secondFrame = 0.0f;
 	this->frame = 0.0f;
 	this->overlayFrame = 0.0f;
 	this->blendFrame = 0.0f;
-	this->state = 0;
+	this->state = STATE_RESET;
 	this->flags |= 0x1101;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->typeFlags = g_keikan2TypeFlags;

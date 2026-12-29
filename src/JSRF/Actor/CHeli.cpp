@@ -135,8 +135,8 @@ CHeli::CHeli(CMissionObject * owner) {
 	CShadowModel * model = (CShadowModel *)models[2];
 	model->shadowLength = 300.0f;
 	model->shadowOffset = 3.0f;
-	this->state = 0;
-	this->mode = 0;
+	this->state = STATE_PLACE_AT_START;
+	this->mode = MODE_HOLD_FIRE;
 	this->restFrame = 0;
 	this->fireFrame = 0;
 	this->viewSphere = this->models[1]->wholeMesh->sphere;
@@ -293,10 +293,10 @@ void CHeli::PlaceAtStart() {
 	this->pointIndex = rint(this->points[0].speed);
 	this->nearest = 0;
 	if (this->count <= 1) {
-		this->state = 5;
+		this->state = STATE_HOVER_IN_PLACE;
 		this->owner->position = this->points[0].position;
 	} else {
-		this->state = 4;
+		this->state = STATE_HOVER_AT_POINT;
 		Motion * animation = this->animations[5 + this->pointIndex * 2];
 		AnimPose place;
 		SampleBonePose(animation, (float)animation->frames - 1.0f, 0, &place);
@@ -334,7 +334,7 @@ void CHeli::FlyToPoint() {
 		this->owner->angles.x = 0;
 		this->pointAnimation = NULL;
 		this->owner->flags &= ~0x1000000;
-		this->state = 4;
+		this->state = STATE_HOVER_AT_POINT;
 	}
 }
 
@@ -352,7 +352,7 @@ void CHeli::BlowUp() {
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_HELIEXPLOSION, &this->owner->position, NULL);
 	}
-	this->state = 7;
+	this->state = STATE_HIDE_AFTER_BLAST;
 	this->counter = 0;
 	this->owner->speed = 0.0f;
 	g_missionGeometry->ShowDefeatedCount();
@@ -364,7 +364,7 @@ void CHeli::BlowUp() {
 void CHeli::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
-		this->state = 8;
+		this->state = STATE_REMOVE;
 		return;
 	}
 	if (!(this->owner->flags & 0x8000000) && this->counter > 5) {
@@ -388,7 +388,7 @@ void CHeli::Remove() {
 // State 10 (mode 1).
 void CHeli::StartAttack() {
 	this->modeFrames = this->record->firstShotFrames;
-	this->mode = 2;
+	this->mode = MODE_SHOOT;
 	this->shotsLeft = this->record->shotCount;
 }
 
@@ -430,18 +430,18 @@ void CHeli::Shoot() {
 				SpawnShot(NULL, &from, &to, 1);
 				this->shotsLeft--;
 				if (this->shotsLeft == 0) {
-					this->mode = 3;
+					this->mode = MODE_REARM;
 					this->owner->flags &= ~0x2000000;
 					this->modeFrames = this->record->rearmFrames;
 				}
 			}
 		} else {
-			this->mode = 3;
+			this->mode = MODE_REARM;
 			this->owner->flags &= ~0x2000000;
 			this->modeFrames = this->record->rearmFrames;
 		}
 	} else {
-		this->mode = 3;
+		this->mode = MODE_REARM;
 		this->owner->flags &= ~0x2000000;
 		this->modeFrames = 0x7FFFFFFF;
 	}
@@ -472,7 +472,7 @@ void CHeli::Rearm() {
 	}
 	this->modeFrames--;
 	if (this->modeFrames <= 0) {
-		this->mode = 0;
+		this->mode = MODE_HOLD_FIRE;
 		this->sinceShot = -1.0f;
 	}
 	this->owner->StopSoundHandle(&this->gunSound);

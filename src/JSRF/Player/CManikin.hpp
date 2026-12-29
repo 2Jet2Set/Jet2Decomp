@@ -23,6 +23,43 @@ void __fastcall vProd(D3DVECTOR * out, D3DVECTOR * v, float a);
 void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 
 struct CManikin : CMissionComponent {
+	// By g_manikinAnimationStates
+	enum {
+		ANIMATION_STAND,
+		ANIMATION_KNOCK_AHEAD_SLOW,
+		ANIMATION_KNOCK_AHEAD_FAST,
+		ANIMATION_LAND_AHEAD,
+		ANIMATION_GET_UP_AHEAD,
+		ANIMATION_KNOCK_BEHIND_SLOW,
+		ANIMATION_KNOCK_BEHIND_FAST,
+		ANIMATION_LAND_BEHIND,
+		ANIMATION_GET_UP_BEHIND,
+		ANIMATION_KNOCK_SIDE_BEHIND,
+		ANIMATION_LAND_SIDE_BEHIND,
+		ANIMATION_KNOCK_SIDE_AHEAD,
+		ANIMATION_LAND_SIDE_AHEAD
+	};
+
+	// By g_manikinStateList
+	enum {
+		STATE_PLACE,
+		STATE_STAND,
+		STATE_KNOCK_AHEAD_SLOW,
+		STATE_KNOCK_AHEAD_FAST,
+		STATE_LAND_AHEAD,
+		STATE_LIE_AHEAD,
+		STATE_GET_UP_AHEAD,
+		STATE_KNOCK_BEHIND_SLOW,
+		STATE_KNOCK_BEHIND_FAST,
+		STATE_LAND_BEHIND,
+		STATE_LIE_BEHIND,
+		STATE_GET_UP_BEHIND,
+		STATE_KNOCK_SIDE_BEHIND,
+		STATE_LAND_SIDE_BEHIND,
+		STATE_KNOCK_SIDE_AHEAD,
+		STATE_LAND_SIDE_AHEAD
+	};
+
 	int                 animation;   // 0x30, index in g_manikinAnimationStates
 	int                 phase;       // 0x34, 0 starts the animation, 1 plays it, 2 is done
 	int                 heading;     // 0x38

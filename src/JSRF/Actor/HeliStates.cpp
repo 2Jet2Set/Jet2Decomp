@@ -14,7 +14,7 @@ extern HeliState g_heliStates[13];
 // Runs the state of the mode (the machine starts the attack when the player is
 // in front of it), then the animation, the collider, the tag and the sounds.
 void CHeli::UpdatePose() {
-	if (this->state == 4 && this->mode == 0) {
+	if (this->state == STATE_HOVER_AT_POINT && this->mode == MODE_HOLD_FIRE) {
 		D3DVECTOR offset;
 		vDiff(&offset, &this->owner->position, &g_missionPlayer->playerPosition);
 		HeliRecord * record = this->record;
@@ -25,7 +25,7 @@ void CHeli::UpdatePose() {
 			facing.y = 0.0f;
 			vNormalized(&facing, &facing);
 			if (vDot(&offset, &facing) > 0.7f) {
-				this->mode = 1;
+				this->mode = MODE_START_ATTACK;
 			}
 		}
 	} else {
@@ -55,7 +55,7 @@ void CHeli::UpdatePose() {
 		}
 	}
 	PopMatrix();
-	if (this->state != 3) {
+	if (this->state != STATE_FLY_TO_POINT) {
 		if (this->owner->IsSoundHandlePlaying(this->engineSounds[1])) {
 			this->owner->StopSoundHandle(&this->engineSounds[1]);
 		}
@@ -102,7 +102,7 @@ void CHeli::Patrol() {
 		this->pointAnimation = this->animations[5 + this->nearest + this->pointIndex * 2];
 		this->animationFrame = 0.0f;
 		this->owner->flags |= 0x1000000;
-		this->state = 3;
+		this->state = STATE_FLY_TO_POINT;
 	}
 }
 
@@ -123,11 +123,11 @@ void CHeli::HoverAtPoint() {
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);
 		this->AimGunAtPlayer();
 		if (this->owner->playerDistance > this->record->playerRange && this->IsPlayerNearOtherEnd()) {
-			this->state = 2;
+			this->state = STATE_PATROL;
 			this->counter = 0;
 		}
 	} else {
-		this->state = 6;
+		this->state = STATE_BLOW_UP;
 	}
 }
 
@@ -148,6 +148,6 @@ void CHeli::HoverInPlace() {
 		this->owner->angles.z = g_missionGeometry->MoveAngleTowards(this->owner->angles.z, 0, this->params->turnStep);
 		this->AimGunAtPlayer();
 	} else {
-		this->state = 6;
+		this->state = STATE_BLOW_UP;
 	}
 }

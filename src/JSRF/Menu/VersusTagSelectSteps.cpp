@@ -37,22 +37,22 @@ nextKind:;
 // state 6.
 int CVersusTagSelect::IsBackPressed() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
-	if (menu->ShownPage() == 3) {
+	if (menu->ShownPage() == eVERSUSPAGE_TAGS) {
 		int count = 0;
-		if (this->players[0].number >= 0 && this->players[0].state != 1 && ((g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_BACK))) {
+		if (this->players[0].number >= 0 && this->players[0].state != PLAYER_CONFIRM && ((g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[0]].pressedButtonMask & ePAD_BACK))) {
 			count = 1;
 		}
-		if (this->players[1].number >= 0 && this->players[1].state != 1 && ((g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_BACK))) {
+		if (this->players[1].number >= 0 && this->players[1].state != PLAYER_CONFIRM && ((g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[1]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
-		if (this->players[2].number >= 0 && this->players[2].state != 1 && ((g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_BACK))) {
+		if (this->players[2].number >= 0 && this->players[2].state != PLAYER_CONFIRM && ((g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[2]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
-		if (this->players[3].number >= 0 && this->players[3].state != 1 && ((g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_BACK))) {
+		if (this->players[3].number >= 0 && this->players[3].state != PLAYER_CONFIRM && ((g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_B) || (g_inputs[g_playerControllers[3]].pressedButtonMask & ePAD_BACK))) {
 			count++;
 		}
 		if (count != 0) {
-			this->state = 6;
+			this->state = STATE_BACK;
 			CTrtSoundXbox * sound = (CTrtSoundXbox *)g_lpActMan->GetAction(eACTID_SOUNDMANAGER);
 			if (sound != NULL) {
 				sound->PlaySound(8, 2, 0);
@@ -72,39 +72,39 @@ int CVersusTagSelect::IsBackPressed() {
 void CVersusTagSelect::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
-	case 0:
-		this->state = 1;
+	case STATE_START:
+		this->state = STATE_OTHER_PAGE;
 		return;
-	case 1:
-		if (menu->ShownPage() == 3) {
-			this->state = 2;
+	case STATE_OTHER_PAGE:
+		if (menu->ShownPage() == eVERSUSPAGE_TAGS) {
+			this->state = STATE_BEGIN;
 		}
 		break;
-	case 2:
+	case STATE_BEGIN:
 		this->StartSelection();
-		this->state = 5;
+		this->state = STATE_PICK;
 		return;
 	case 3:
 		break;
 	case 4:
-		this->state = 5;
+		this->state = STATE_PICK;
 		this->ResetPicks();
 		for (int i = 0; i < 4; i++) {
-			this->players[i].state = 0;
+			this->players[i].state = PLAYER_START;
 			this->repeat[i].up = 0;
 			this->repeat[i].down = 0;
 			this->repeat[i].left = 0;
 			this->repeat[i].right = 0;
 		}
 		return;
-	case 9:
+	case STATE_NO_PAD:
 		if (this->HasAllPads() == 1) {
-			this->state = 5;
+			this->state = STATE_PICK;
 		}
 		break;
-	case 5:
+	case STATE_PICK:
 		if (this->HasAllPads() == 0) {
-			this->state = 9;
+			this->state = STATE_NO_PAD;
 			return;
 		}
 		if (this->IsBackPressed() != 1) {
@@ -113,49 +113,49 @@ void CVersusTagSelect::Exec0Default() {
 				this->StepPlayer(i);
 			}
 			int count = 0;
-			if (this->players[0].state == 6 || this->players[0].state == 5) {
+			if (this->players[0].state == PLAYER_DONE || this->players[0].state == PLAYER_ABSENT) {
 				count = 1;
 			}
-			if (this->players[1].state == 6 || this->players[1].state == 5) {
+			if (this->players[1].state == PLAYER_DONE || this->players[1].state == PLAYER_ABSENT) {
 				count++;
 			}
-			if (this->players[2].state == 6 || this->players[2].state == 5) {
+			if (this->players[2].state == PLAYER_DONE || this->players[2].state == PLAYER_ABSENT) {
 				count++;
 			}
-			if (this->players[3].state == 6 || this->players[3].state == 5) {
+			if (this->players[3].state == PLAYER_DONE || this->players[3].state == PLAYER_ABSENT) {
 				count++;
 			}
 			if (count == 4) {
-				this->state = 7;
+				this->state = STATE_PICKED;
 				this->AssignFreeTags();
 				return;
 			}
 		}
 		break;
-	case 6:
+	case STATE_BACK:
 		this->ReleaseQuads();
 		this->ReleaseTagSurfaces();
-		this->state = 1;
-		menu->RequestPage(2);
+		this->state = STATE_OTHER_PAGE;
+		menu->RequestPage(eVERSUSPAGE_CHARACTERS);
 		return;
-	case 7:
-		this->state = 8;
+	case STATE_PICKED:
+		this->state = STATE_SAVE;
 		g_lpProgress->Show(0, 1);
 		return;
-	case 8:
-		this->state = 10;
+	case STATE_SAVE:
+		this->state = STATE_QUEUE_TAGS;
 		this->SavePicks();
 		return;
-	case 10:
+	case STATE_QUEUE_TAGS:
 		if (FileQueue(eFILETYPE_MARKPRESSORTEX, 7) == 1) {
-			this->state = 11;
+			this->state = STATE_LOAD_TAGS;
 		}
 		break;
-	case 11:
+	case STATE_LOAD_TAGS:
 		if (FileCheck(eFILETYPE_MARKPRESSORTEX, 1)) {
 			this->ReleaseQuads();
 			this->ReleaseTagSurfaces();
-			menu->RequestPage(4);
+			menu->RequestPage(eVERSUSPAGE_MISSION);
 		}
 		break;
 	}

@@ -91,10 +91,10 @@ void CSquadEnemy::Exec0Default() {
 	this->distance = vDist(&this->position, &g_missionPlayer->playerPosition);
 	(this->*this->states[this->state])();
 	this->UpdateAnimation();
-	if (this->animation_state != 4) {
+	if (this->animation_state != ANIMATION_LIE_AFTER_DIVE) {
 		this->PostAnimation();
 	}
-	if (this->slot >= 0 && this->state != 0x17) {
+	if (this->slot >= 0 && this->state != STATE_CLING_TO_PLAYER) {
 		this->slot = -1;
 	}
 	if (!(this->flags & 0x2000)) {
@@ -102,7 +102,7 @@ void CSquadEnemy::Exec0Default() {
 		PushMatrix();
 		TranslateCoord(&this->nextPosition.x);
 		RotateY(this->angles.y + 0x8000);
-		if (this->state != 0x17) {
+		if (this->state != STATE_CLING_TO_PLAYER) {
 			if (this->flags & 0x2000000) {
 				RotateX(this->angles.x);
 				RotateZ(this->angles.z);
@@ -138,7 +138,7 @@ void CSquadEnemy::Exec1Default() {
 	if (this->flags & 0x2000) {
 		return;
 	}
-	if (this->state != 0x17) {
+	if (this->state != STATE_CLING_TO_PLAYER) {
 		this->MoveToNextPosition();
 	} else {
 		this->ResolveSweptSphere();
@@ -146,8 +146,8 @@ void CSquadEnemy::Exec1Default() {
 	if (this->owner->flags & 0x4000) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags = (this->flags & 0xFEDF7FFF) | 0x2000;
-			this->state = 0x1A;
-			this->animation_state = 0x18;
+			this->state = STATE_TAGGED;
+			this->animation_state = ANIMATION_TAGGED;
 			if (this->slot >= 0) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(eACTID_PLAYER_MIN);
 				if (player != NULL) {
@@ -196,7 +196,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		}
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
-		if ((this->flags & 0x2000000) || this->state == 0x17) {
+		if ((this->flags & 0x2000000) || this->state == STATE_CLING_TO_PLAYER) {
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
 		}
@@ -234,7 +234,7 @@ void CSquadEnemy::DrawListDefault(unsigned phase) {
 		}
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
-			&& !(this->flags & 0x2000000) && this->state != 0x17) {
+			&& !(this->flags & 0x2000000) && this->state != STATE_CLING_TO_PLAYER) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
@@ -256,7 +256,7 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 	case eDRAWPHASE_SORTED2:
 		PushMatrix();
 		RotateY(this->angles.y + 0x8000);
-		if ((this->flags & 0x2000000) || this->state == 0x17) {
+		if ((this->flags & 0x2000000) || this->state == STATE_CLING_TO_PLAYER) {
 			RotateX(this->angles.x);
 			RotateZ(this->angles.z);
 		}
@@ -288,7 +288,7 @@ void CSquadEnemy::DrawListFreezeCam(unsigned phase) {
 		}
 		PopMatrix();
 		if (this->shadowModel != NULL && (this->visibility == 1 || this->visibility == 2)
-			&& !(this->flags & 0x2000000) && this->state != 0x17) {
+			&& !(this->flags & 0x2000000) && this->state != STATE_CLING_TO_PLAYER) {
 			RotateY(g_missionPlayer->lightAngle);
 			g_pMGameGLInterface->SetBlendFunc(D3DBLEND_DESTCOLOR, D3DBLEND_ZERO);
 			this->shadowModel->Draw(0, 0);
@@ -317,8 +317,8 @@ void CSquadEnemy::Reset() {
 	this->secondFrame = 0.0f;
 	this->angles.z = 0;
 	this->angles.x = 0;
-	this->state = 1;
-	this->animation_state = this->lastAnimationState = 6;
+	this->state = STATE_WAIT_FOR_PLAYER;
+	this->animation_state = this->lastAnimationState = ANIMATION_IDLE;
 	this->arriveDistance = this->walker->params->arriveDistance;
 	this->turnSpeed = 0;
 	this->fall = 0.0f;
@@ -347,13 +347,13 @@ void CSquadEnemy::WaitForPlayer() {
 		}
 	}
 	if (this->flags & 0x10) {
-		this->state = 3;
-		this->animation_state = 1;
+		this->state = STATE_KEEP_FORMATION;
+		this->animation_state = ANIMATION_WALK;
 		return;
 	}
 	if (!(this->flags & 1)) {
-		this->state = 2;
-		this->animation_state = 7;
+		this->state = STATE_WAIT_FOR_ANIM_END;
+		this->animation_state = ANIMATION_NOTICE;
 		return;
 	}
 	this->HandleContacts();
@@ -363,8 +363,8 @@ void CSquadEnemy::WaitForPlayer() {
 // Status: matching
 void CSquadEnemy::WaitForAnimEnd() {
 	if ((float)(this->animation->frames - 1) <= this->frame) {
-		this->state = 3;
-		this->animation_state = 0;
+		this->state = STATE_KEEP_FORMATION;
+		this->animation_state = ANIMATION_STAND;
 	}
 	this->HandleContacts();
 }
@@ -382,7 +382,7 @@ void CSquadEnemy::KeepFormation() {
 		this->stillFrames = 0;
 	}
 	if (this->flags & 2) {
-		this->state = 4;
+		this->state = STATE_START_DIVE;
 		this->flags &= 0xF7FFFFFF;
 		return;
 	}
@@ -393,8 +393,8 @@ void CSquadEnemy::KeepFormation() {
 // Status: matching
 void CSquadEnemy::StartDive() {
 	this->AimDive();
-	this->animation_state = 2;
-	this->state = 5;
+	this->animation_state = ANIMATION_DIVE;
+	this->state = STATE_AIRBORNE;
 	this->flags = (this->flags & 0xFFFFFFBF) | 0x2000000;
 	this->counter = 0;
 	this->soundHandle = this->owner->RunCallback(0xC, &this->position);
@@ -416,8 +416,8 @@ void CSquadEnemy::Airborne() {
 	if (this->verticalSpeed < 0.0f) {
 		if (!(this->flags & 0x80)) {
 			this->angles.x = 0;
-			this->state = 6;
-			this->animation_state = 3;
+			this->state = STATE_LIE_AFTER_DIVE;
+			this->animation_state = ANIMATION_DIVE_LANDING;
 			this->flags |= 0x8000;
 			this->speed = 0.0f;
 			this->owner->RunCallback(0x12, &this->position);
@@ -431,8 +431,8 @@ void CSquadEnemy::Airborne() {
 // Status: matching
 void CSquadEnemy::LieAfterDive() {
 	if (this->flags & 0x80000000) {
-		this->state = 7;
-		this->animation_state = 5;
+		this->state = STATE_GET_UP;
+		this->animation_state = ANIMATION_GET_UP_AFTER_DIVE;
 	}
 }
 
@@ -442,16 +442,16 @@ void CSquadEnemy::GetUp() {
 	this->nextPosition.y = this->fall + this->nextPosition.y;
 	if (!(this->flags & 0x10)) {
 		if (this->MustStayDown()) {
-			this->animation_state = 4;
+			this->animation_state = ANIMATION_LIE_AFTER_DIVE;
 			this->flags |= 0x2000000;
 			return;
 		}
 	}
-	this->animation_state = 5;
+	this->animation_state = ANIMATION_GET_UP_AFTER_DIVE;
 	this->flags = (this->flags & 0xFDFFFFFF) | 0x1000000;
 	if ((float)(this->animation->frames - 1) == this->frame) {
-		this->state = 8;
-		this->animation_state = 1;
+		this->state = STATE_RETURN_TO_PLACE;
+		this->animation_state = ANIMATION_WALK;
 		this->flags &= 0xFEFF7FFF;
 		this->counter = 0;
 	}
@@ -463,7 +463,7 @@ void CSquadEnemy::ReturnToPlace() {
 	float distance = this->WalkToPlace();
 	if (distance <= this->walker->params->followDistance || this->counter++ > 600) {
 		this->flags &= 0x7FFFFFFD;
-		this->state = 3;
+		this->state = STATE_KEEP_FORMATION;
 		this->counter = 0;
 	}
 }
@@ -474,7 +474,7 @@ void CSquadEnemy::FlyForwardSoft() {
 	moveAhead(this);
 	if (this->animationPhase == 2) {
 		this->flags |= 0x8000;
-		this->state = 0xC;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 		this->speed = 0.0f;
 	}
@@ -486,8 +486,8 @@ void CSquadEnemy::FlyForwardHard() {
 	moveAhead(this);
 	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0xB;
-		this->animation_state = 0xA;
+		this->state = STATE_LAND_FORWARD;
+		this->animation_state = ANIMATION_LAND_FORWARD;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->direction);
@@ -500,7 +500,7 @@ void CSquadEnemy::FlyForwardHard() {
 // Status: matching
 void CSquadEnemy::LandForward() {
 	if (this->animationPhase == 2) {
-		this->state = 0xC;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
 }
@@ -508,7 +508,7 @@ void CSquadEnemy::LandForward() {
 // Slot 38: the body of slot 27, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandLeft() {
 	if (this->animationPhase == 2) {
-		this->state = 0xC;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
 }
@@ -518,8 +518,8 @@ inline void CSquadEnemy::LandLeft() {
 void CSquadEnemy::LieForward() {
 	if (++this->counter > this->walker->params->stateFrames) {
 		UINT flags = this->flags | 0x1000000;
-		this->state = 0xD;
-		this->animation_state = 0xB;
+		this->state = STATE_GET_UP_FORWARD;
+		this->animation_state = ANIMATION_GET_UP_FORWARD;
 		this->flags = flags;
 		this->counter = 0;
 	}
@@ -529,14 +529,14 @@ void CSquadEnemy::LieForward() {
 // Status: matching
 void CSquadEnemy::GetUpForward() {
 	this->nextPosition.y = this->fall + this->nextPosition.y;
-	if (this->animation_state != 0xB) {
+	if (this->animation_state != ANIMATION_GET_UP_FORWARD) {
 		this->flags &= 0xFEDF7FFF;
 		if (this->flags & 1) {
-			this->state = 1;
-			this->animation_state = 6;
+			this->state = STATE_WAIT_FOR_PLAYER;
+			this->animation_state = ANIMATION_IDLE;
 		} else {
-			this->state = 3;
-			this->animation_state = 0;
+			this->state = STATE_KEEP_FORMATION;
+			this->animation_state = ANIMATION_STAND;
 		}
 	}
 	this->HandleContacts();
@@ -548,7 +548,7 @@ void CSquadEnemy::FlyBackwardSoft() {
 	moveAhead(this);
 	if (this->animationPhase == 2) {
 		this->flags |= 0x8000;
-		this->state = 0x11;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 		this->speed = 0.0f;
 	}
@@ -560,8 +560,8 @@ void CSquadEnemy::FlyBackwardHard() {
 	moveAhead(this);
 	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0x10;
-		this->animation_state = 0xE;
+		this->state = STATE_LAND_BACKWARD;
+		this->animation_state = ANIMATION_LAND_BACKWARD;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->direction);
@@ -574,7 +574,7 @@ void CSquadEnemy::FlyBackwardHard() {
 // Status: matching
 void CSquadEnemy::LandBackward() {
 	if (this->animationPhase == 2) {
-		this->state = 0x11;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
@@ -582,7 +582,7 @@ void CSquadEnemy::LandBackward() {
 // Slot 36: the body of slot 32, written behind it; the linker keeps one copy.
 inline void CSquadEnemy::LandRight() {
 	if (this->animationPhase == 2) {
-		this->state = 0x11;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
@@ -592,8 +592,8 @@ inline void CSquadEnemy::LandRight() {
 void CSquadEnemy::LieBackward() {
 	if (++this->counter > this->walker->params->stateFrames) {
 		UINT flags = this->flags | 0x1000000;
-		this->state = 0x12;
-		this->animation_state = 0xF;
+		this->state = STATE_GET_UP_BACKWARD;
+		this->animation_state = ANIMATION_GET_UP_BACKWARD;
 		this->flags = flags;
 		this->counter = 0;
 	}
@@ -603,14 +603,14 @@ void CSquadEnemy::LieBackward() {
 // Status: matching
 void CSquadEnemy::GetUpBackward() {
 	this->nextPosition.y = this->fall + this->nextPosition.y;
-	if (this->animation_state != 0xF) {
+	if (this->animation_state != ANIMATION_GET_UP_BACKWARD) {
 		this->flags &= 0xFEDF7FFF;
 		if (this->flags & 1) {
-			this->state = 1;
-			this->animation_state = 6;
+			this->state = STATE_WAIT_FOR_PLAYER;
+			this->animation_state = ANIMATION_IDLE;
 		} else {
-			this->state = 3;
-			this->animation_state = 0;
+			this->state = STATE_KEEP_FORMATION;
+			this->animation_state = ANIMATION_STAND;
 		}
 	}
 	this->HandleContacts();
@@ -622,8 +622,8 @@ void CSquadEnemy::FlyRight() {
 	moveAhead(this);
 	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0x14;
-		this->animation_state = 0x11;
+		this->state = STATE_LAND_RIGHT;
+		this->animation_state = ANIMATION_LAND_RIGHT;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->direction);
@@ -638,8 +638,8 @@ void CSquadEnemy::FlyLeft() {
 	moveAhead(this);
 	if (this->animationPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0x16;
-		this->animation_state = 0x13;
+		this->state = STATE_LAND_LEFT;
+		this->animation_state = ANIMATION_LAND_LEFT;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->direction);
@@ -655,7 +655,7 @@ void CSquadEnemy::ClingToPlayer() {
 	if (player != NULL) {
 		this->nextPosition = player->holdPositions[this->slot];
 	}
-	if (this->animation_state == 0x14) {
+	if (this->animation_state == ANIMATION_GRAB) {
 		float s = 1.0f - this->blendWeight;
 		this->nextPosition.x = this->position.x * this->blendWeight + s * this->nextPosition.x;
 		this->nextPosition.y = this->position.y * this->blendWeight + s * this->nextPosition.y;
@@ -688,11 +688,11 @@ void CSquadEnemy::ClingToPlayer() {
 		if (this->slot == 0) {
 			this->model->LoadMeshMatrix(4);
 			TransformVertex(&this->nextPosition.x, &vertex.x);
-			this->state = 0x19;
+			this->state = STATE_DROP_BACKWARD;
 		} else {
 			this->model->LoadMeshMatrix(8);
 			TransformVertex(&this->nextPosition.x, &vertex.x);
-			this->state = 0x18;
+			this->state = STATE_DROP_FORWARD;
 		}
 		PopMatrix();
 	}
@@ -715,15 +715,15 @@ void CSquadEnemy::DropForward() {
 	int s = this->animation_state;
 	this->nextPosition.y = this->fall + this->nextPosition.y;
 	if (s == 0x14 || s == 0x15) {
-		this->animation_state = 0x16;
+		this->animation_state = ANIMATION_DROP_FORWARD;
 	} else if (s != 2 && !(this->flags & 0x80)) {
 		if (this->flags & 0x100000) {
-			this->state = 0xC;
+			this->state = STATE_LIE_FORWARD;
 			this->counter = 0;
 			this->flags &= 0xFFEFFFFF;
 		} else {
-			this->state = 0xD;
-			this->animation_state = 0xB;
+			this->state = STATE_GET_UP_FORWARD;
+			this->animation_state = ANIMATION_GET_UP_FORWARD;
 		}
 		this->flags |= 0x8000;
 	}
@@ -735,15 +735,15 @@ void CSquadEnemy::DropBackward() {
 	int s = this->animation_state;
 	this->nextPosition.y = this->fall + this->nextPosition.y;
 	if (s == 0x14 || s == 0x15) {
-		this->animation_state = 0x17;
+		this->animation_state = ANIMATION_DROP_BACKWARD;
 	} else if (s != 2 && !(this->flags & 0x80)) {
 		if (this->flags & 0x100000) {
-			this->state = 0x11;
+			this->state = STATE_LIE_BACKWARD;
 			this->counter = 0;
 			this->flags &= 0xFFEFFFFF;
 		} else {
-			this->state = 0x12;
-			this->animation_state = 0xF;
+			this->state = STATE_GET_UP_BACKWARD;
+			this->animation_state = ANIMATION_GET_UP_BACKWARD;
 		}
 		this->flags |= 0x8000;
 	}
@@ -752,8 +752,8 @@ void CSquadEnemy::DropBackward() {
 // Address: 0x000C8240
 // Status: matching
 void CSquadEnemy::Tagged() {
-	if (this->animation_state == 0x19) {
-		this->state = 0x1D;
+	if (this->animation_state == ANIMATION_HOLD_LAST_FRAME) {
+		this->state = STATE_VANISH;
 		this->counter = 0;
 		D3DVECTOR vertex;
 		PushMatrix();
@@ -777,12 +777,12 @@ void CSquadEnemy::Tagged() {
 // Status: matching
 void CSquadEnemy::StartFatalFall() {
 	this->AdvanceNextPosition();
-	this->state = 0x1C;
-	if ((UINT)this->animation_state >= 0xC && (UINT)this->animation_state <= 0x11) {
-		this->animation_state = 0x1C;
+	this->state = STATE_FATAL_FALL;
+	if ((UINT)this->animation_state >= ANIMATION_FLY_BACKWARD_SOFT && (UINT)this->animation_state <= ANIMATION_LAND_RIGHT) {
+		this->animation_state = ANIMATION_FALL_BACKWARD;
 		return;
 	}
-	this->animation_state = 0x1A;
+	this->animation_state = ANIMATION_FALL_FORWARD;
 }
 
 // Address: 0x000C8C10
@@ -791,7 +791,7 @@ void CSquadEnemy::FatalFall() {
 	this->AdvanceNextPosition();
 	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
 		this->flags |= 0x2000;
-		this->state = 0x1D;
+		this->state = STATE_VANISH;
 		this->animationPhase = 2;
 		this->counter = 0;
 		this->speed = 0.0f;
@@ -899,7 +899,7 @@ found:
 	}
 	this->owner->RunCallback(0x10, &this->position);
 	if ((UINT)++this->barricadeHits >= 10) {
-		this->state = 0x1B;
+		this->state = STATE_START_FATAL_FALL;
 		this->flags |= 0x400000;
 	}
 }
@@ -994,13 +994,13 @@ void CSquadEnemy::HandleContacts() {
 void CSquadEnemy::BounceForward() {
 	if (this->speed < 25.0f / 18.0f) {
 		this->fall = 0.46296296f;
-		this->state = 9;
-		this->animation_state = 8;
+		this->state = STATE_FLY_FORWARD_SOFT;
+		this->animation_state = ANIMATION_FLY_FORWARD_SOFT;
 		this->speed = this->speed * 1.5f;
 	} else {
 		this->fall = 0.9259259f;
-		this->state = 10;
-		this->animation_state = 9;
+		this->state = STATE_FLY_FORWARD_HARD;
+		this->animation_state = ANIMATION_FLY_FORWARD_HARD;
 		this->speed = this->speed + this->speed;
 	}
 }
@@ -1010,13 +1010,13 @@ void CSquadEnemy::BounceForward() {
 void CSquadEnemy::BounceBackward() {
 	if (this->speed < 25.0f / 18.0f) {
 		this->fall = 0.46296296f;
-		this->state = 0xE;
-		this->animation_state = 0xC;
+		this->state = STATE_FLY_BACKWARD_SOFT;
+		this->animation_state = ANIMATION_FLY_BACKWARD_SOFT;
 		this->speed = this->speed * 1.5f;
 	} else {
 		this->fall = 0.9259259f;
-		this->state = 0xF;
-		this->animation_state = 0xD;
+		this->state = STATE_FLY_BACKWARD_HARD;
+		this->animation_state = ANIMATION_FLY_BACKWARD_HARD;
 		this->speed = this->speed + this->speed;
 	}
 }
@@ -1029,8 +1029,8 @@ inline void CSquadEnemy::DrawListUncoveredPause(unsigned phase) {
 // Address: 0x000C8460
 // Status: matching
 void CSquadEnemy::BounceRight() {
-	this->animation_state = 0x10;
-	this->state = 0x13;
+	this->animation_state = ANIMATION_FLY_RIGHT;
+	this->state = STATE_FLY_RIGHT;
 	if (this->speed < 25.0f / 18.0f) {
 		this->fall = 0.46296296f;
 		this->speed = this->speed * 1.5f;
@@ -1043,8 +1043,8 @@ void CSquadEnemy::BounceRight() {
 // Address: 0x000C84B0
 // Status: matching
 void CSquadEnemy::BounceLeft() {
-	this->animation_state = 0x12;
-	this->state = 0x15;
+	this->animation_state = ANIMATION_FLY_LEFT;
+	this->state = STATE_FLY_LEFT;
 	if (this->speed < 25.0f / 18.0f) {
 		this->fall = 0.46296296f;
 		this->speed = this->speed * 1.5f;
@@ -1063,8 +1063,8 @@ BOOL CSquadEnemy::TryGrabPlayer() {
 			if (player->holdSlots[i] == 0) {
 				player->holdSlots[i] = 1;
 				this->flags = (this->flags & 0xFCDF7FB9) | 0x4000000;
-				this->state = 0x17;
-				this->animation_state = 0x14;
+				this->state = STATE_CLING_TO_PLAYER;
+				this->animation_state = ANIMATION_GRAB;
 				this->draggedDistance = 0.0f;
 				this->slot = i;
 				this->jumpsLeft = 10;

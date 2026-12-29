@@ -50,7 +50,7 @@ void CPointWalker::PlaceAtStart() {
 	toNext.z = next.z - this->position.z;
 	g_missionGeometry->TurnTowards(&this->owner->angles.x, &toNext, 0x8000);
 	this->turnSpeed = 0;
-	this->state = 1;
+	this->state = STATE_WAIT_FOR_PLAYER;
 	this->light = g_lightStack.LightValue(&this->owner->position, -1);
 }
 
@@ -247,7 +247,7 @@ CPointWalker::CPointWalker() {
 	this->counter = 0;
 	this->soundHandle = 0;
 	this->secondSoundHandle = 0;
-	this->state = 0;
+	this->state = STATE_PLACE_AT_START;
 	this->releasePoint = 0;
 	memset(&this->direction, 0, sizeof(this->direction));
 }
@@ -266,7 +266,7 @@ void CPointWalker::WaitForPlayer() {
 		this->owner->speed = this->points->speed;
 		this->owner->flags &= ~0x100;
 		this->owner->flags &= ~1;
-		this->state = 2;
+		this->state = STATE_PATROL;
 		this->counter = 0;
 		this->ChooseWalkDirection();
 	}

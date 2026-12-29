@@ -38,6 +38,26 @@ struct CHarrier;
 typedef void (CHarrier::*HarrierState)();
 
 struct CHarrier : CPointWalker {
+	// By g_harrierStates, from its entry 8
+	enum {
+		MODE_HOLD_FIRE,
+		MODE_START_ATTACK,
+		MODE_LAUNCH_MISSILE,
+		MODE_REARM
+	};
+
+	// By g_harrierStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_FOR_PLAYER,
+		STATE_PATROL,
+		STATE_WATCH_PLAYER,
+		STATE_TURN_TO_POINT,
+		STATE_BLOW_UP,
+		STATE_HIDE_AFTER_BLAST,
+		STATE_REMOVE
+	};
+
 	BYTE                     pad_0x78[0x10];
 	int                      visibility;    // 0x88, how visible the model is (GetVisibility)
 	HarrierRecord *     record;        // 0x8C

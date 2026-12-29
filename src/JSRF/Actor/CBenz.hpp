@@ -29,6 +29,19 @@ struct CarWalkParams {
 };
 
 struct CBenz : CPointWalker {
+	// By g_benzStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_FOR_PLAYER,
+		STATE_PATROL,
+		STATE_CHASE_PLAYER,
+		STATE_SLIDE_AWAY,
+		STATE_STOP_TAGGED = 6,
+		STATE_BECOME_WRECK,
+		STATE_BLOW_UP,
+		STATE_REMOVE
+	};
+
 	BYTE                    pad_0x78[0x30];
 	float                   footFallSpeed[4];    // 0xA8
 	BYTE                    pad_0xB8[0x10];

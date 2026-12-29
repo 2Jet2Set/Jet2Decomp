@@ -397,7 +397,7 @@ void CWindEffect::Exec1Default() {
 			effects->StopEmission(this->handle);
 			this->playing = 0;
 		}
-		if (player->movementState != 3 && this->playing != 0) {
+		if (player->movementState != MOVESTATE_GRIND && this->playing != 0) {
 			effects->StopEmission(this->handle);
 			this->playing = 0;
 		}
@@ -468,7 +468,7 @@ void CSkateRibbon::Exec1Default() {
 	}
 	for (UINT i = 0; i < 2; i++) {
 		UINT frame = (UINT)player->animationFrame;
-		if (player->movementState == 1 && player->currentAnimation == 7 && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
+		if (player->movementState == MOVESTATE_SKATE && player->currentAnimation == 7 && player->boostTimer > 0 && frame < 0x1C && g_ribbonFrameFlags[i][frame] != 0 && this->counts[i] < 0x78) {
 			CollisionPlane * plane = &player->groundPlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;
@@ -621,7 +621,7 @@ void CSkateRibbon::DrawListDefault(unsigned phase) {
 // Symbol: ?DrawListEvent@CSkateRibbon@@UAEXI@Z
 inline void CSkateRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -714,7 +714,7 @@ void CWallrideRibbon::Exec1Default() {
 		}
 	}
 	for (UINT i = 0; i < 2; i++) {
-		if (player->movementState == 4 && this->counts[i] < 0x78) {
+		if (player->movementState == MOVESTATE_WALLRIDE && this->counts[i] < 0x78) {
 			CollisionPlane * plane = &player->surfacePlane;
 			for (UINT k = this->counts[i]; k > 0; k--) {
 				this->segments[i][k].a = this->segments[i][k - 1].a;
@@ -897,7 +897,7 @@ CFadingWallrideRibbon::~CFadingWallrideRibbon() {
 // only one): runs Exec1Default while the player is in movement state 0x1B.
 inline void CPlayerEffects::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
@@ -908,14 +908,14 @@ inline void CPlayerEffects::Exec1Event() {
 // surviving bodies.
 void CFadingRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
 
 inline void CFadingRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -972,28 +972,28 @@ inline void CFadingRibbon::DrawListDefault(unsigned phase) {
 
 void CWallrideRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
 
 void CSkateRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
 
 void CFadingWallrideRibbon::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
 
 inline void CWallrideRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -1045,7 +1045,7 @@ inline void CFadingWallrideRibbon::DrawListDefault(unsigned phase) {
 
 inline void CFadingWallrideRibbon::DrawListEvent(unsigned phase) {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->DrawListDefault(phase);
 	}
 }
@@ -1101,7 +1101,7 @@ void CAttachedEffect::Exec0Default() {
 // the others are.
 void CWindEffect::Exec1Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec1Default();
 	}
 }
@@ -1111,7 +1111,7 @@ void CWindEffect::Exec1Event() {
 // Symbol: ?Exec0Event@CAttachedEffect@@UAEXXZ
 inline void CAttachedEffect::Exec0Event() {
 	CPlayer * player = (CPlayer *)this->getParentAction();
-	if (player->movementState == 0x1B) {
+	if (player->movementState == MOVESTATE_EVENT) {
 		this->Exec0Default();
 	}
 }

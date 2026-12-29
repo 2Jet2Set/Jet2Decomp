@@ -42,6 +42,12 @@ struct CPointWalker;
 typedef void (CPointWalker::*PointWalkerState)();
 
 struct CPointWalker : CMissionComponent {
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_FOR_PLAYER,
+		STATE_PATROL
+	};
+
 	PointWalkParams *     params;     // 0x30
 	int                 step;       // 0x34
 	int                 nearest;   // 0x38

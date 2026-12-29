@@ -78,6 +78,50 @@ extern PlacedEnemyState g_placedEnemyAnimationTable[17];   // the functions of t
 extern PlacedEnemyState g_placedEnemyStateTable[19];   // the state functions, indexed by state
 
 struct CPlacedEnemy : CActBase, CMissionMember {
+	// By g_placedEnemyAnimationTable
+	enum {
+		ANIMATION_STAND,
+		ANIMATION_RAISE_GUN,
+		ANIMATION_SHOOT,
+		ANIMATION_SHOOT_TURNING,
+		ANIMATION_LOWER_GUN,
+		ANIMATION_GET_UP_FORWARD,
+		ANIMATION_GET_UP_BACKWARD,
+		ANIMATION_FLY_RIGHT,
+		ANIMATION_LAND_RIGHT,
+		ANIMATION_FLY_LEFT,
+		ANIMATION_LAND_LEFT,
+		ANIMATION_TAGGED,
+		ANIMATION_HOLD_LAST_FRAME,
+		ANIMATION_FALL_FORWARD,
+		ANIMATION_FALL_FORWARD_LANDING,
+		ANIMATION_FALL_BACKWARD,
+		ANIMATION_FALL_BACKWARD_LANDING
+	};
+
+	// By g_placedEnemyStateTable
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_UNTIL_OUT_OF_VIEW,
+		STATE_STAND,
+		STATE_RAISE_GUN,
+		STATE_SHOOT_AHEAD,
+		STATE_SHOOT_AT_PLAYER,
+		STATE_LOWER_GUN,
+		STATE_LIE_FORWARD,
+		STATE_GET_UP_FORWARD,
+		STATE_LIE_BACKWARD,
+		STATE_GET_UP_BACKWARD,
+		STATE_FLY_RIGHT,
+		STATE_LAND_RIGHT,
+		STATE_FLY_LEFT,
+		STATE_LAND_LEFT,
+		STATE_TAGGED,
+		STATE_START_FATAL_FALL,
+		STATE_FATAL_FALL,
+		STATE_VANISH
+	};
+
 	int                  state;          // 0xBC, index of the state function in g_placedEnemyStateTable
 	D3DVECTOR            step;       // 0xC0, the step of the last move
 	D3DVECTOR            target;         // 0xCC, where the move ends

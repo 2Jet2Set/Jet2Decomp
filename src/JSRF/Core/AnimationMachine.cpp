@@ -267,7 +267,7 @@ void CAkumu::PlayGetUpBackward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -282,7 +282,7 @@ void CAkumu::PlayGetUpForward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->currentAnimation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 

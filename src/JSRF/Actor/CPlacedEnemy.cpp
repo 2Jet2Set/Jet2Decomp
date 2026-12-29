@@ -89,15 +89,15 @@ CPlacedEnemy::CPlacedEnemy(CMissionObject * lpParent, eACTID ActID, eACTFLAG Fla
 	}
 	this->startPosition = record->position;
 	this->startHeading = record->angles.y;
-	this->lastAnimState = 0;
-	this->animState = 0;
+	this->lastAnimState = ANIMATION_STAND;
+	this->animState = ANIMATION_STAND;
 	this->animPhase = 0;
 	this->animation = this->animations[15];
 	this->turnFrame = 0.0f;
 	this->frame = 0.0f;
 	this->turnPoseTime = 0;
 	this->blendFromFrame = 0.0f;
-	this->state = 0;
+	this->state = STATE_PLACE_AT_START;
 	this->flags = 0x101;
 	this->sphere = this->model->wholeMesh->sphere;
 	this->currentPose = NewAnimation(this->animations[0], 1);
@@ -184,8 +184,8 @@ void CPlacedEnemy::Exec1Default() {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags &= 0xFEDF7FFF;
 			this->flags |= 0x2000;
-			this->state = 0xF;
-			this->animState = 0xB;
+			this->state = STATE_TAGGED;
+			this->animState = ANIMATION_TAGGED;
 			this->RemoveFromOwner();
 			this->counter = 0;
 			this->releasePoint = 1;
@@ -340,9 +340,9 @@ void CPlacedEnemy::PlaceAtStart() {
 	this->angles.y = this->startHeading;
 	this->angles.z = 0;
 	this->angles.x = 0;
-	this->state = 1;
-	this->lastAnimState = 0;
-	this->animState = 0;
+	this->state = STATE_WAIT_UNTIL_OUT_OF_VIEW;
+	this->lastAnimState = ANIMATION_STAND;
+	this->animState = ANIMATION_STAND;
 	this->animPhase = 0;
 	this->blendFrom = NULL;
 	this->turnAnim = NULL;
@@ -378,8 +378,8 @@ void CPlacedEnemy::WaitUntilOutOfView() {
 			if (this->point != -1) {
 				g_pointRegistry.SetPointEnabled(this->point, TRUE);
 			}
-			this->state = 2;
-			this->animState = 0;
+			this->state = STATE_STAND;
+			this->animState = ANIMATION_STAND;
 		}
 	}
 }
@@ -389,8 +389,8 @@ void CPlacedEnemy::WaitUntilOutOfView() {
 // Slot 18: rest; the player comes within 150.
 void CPlacedEnemy::Stand() {
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) <= 150.0f) {
-		this->state = 3;
-		this->animState = 1;
+		this->state = STATE_RAISE_GUN;
+		this->animState = ANIMATION_RAISE_GUN;
 		this->owner->RunCallback(10, &this->position);
 	}
 	this->HandleContacts();
@@ -405,16 +405,16 @@ void CPlacedEnemy::RaiseGun() {
 		this->counter = this->delays->firstShotFrames;
 		float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
 		if (distance <= 100.0f) {
-			this->state = 5;
-			this->animState = 3;
+			this->state = STATE_SHOOT_AT_PLAYER;
+			this->animState = ANIMATION_SHOOT_TURNING;
 			this->owner->RunCallback(0xC, &this->position);
 		} else if (distance <= 150.0f) {
-			this->state = 4;
-			this->animState = 2;
+			this->state = STATE_SHOOT_AHEAD;
+			this->animState = ANIMATION_SHOOT;
 			this->owner->RunCallback(0xC, &this->position);
 		} else {
-			this->state = 6;
-			this->animState = 4;
+			this->state = STATE_LOWER_GUN;
+			this->animState = ANIMATION_LOWER_GUN;
 		}
 	}
 	this->HandleContacts();
@@ -431,11 +431,11 @@ void CPlacedEnemy::ShootAhead() {
 	this->SetSoundsPlaying(TRUE);
 	float distance = DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x);
 	if (distance <= 100.0f) {
-		this->state = 5;
-		this->animState = 3;
+		this->state = STATE_SHOOT_AT_PLAYER;
+		this->animState = ANIMATION_SHOOT_TURNING;
 	} else if (distance > 150.0f) {
-		this->state = 6;
-		this->animState = 4;
+		this->state = STATE_LOWER_GUN;
+		this->animState = ANIMATION_LOWER_GUN;
 	}
 	this->HandleContacts();
 }
@@ -451,8 +451,8 @@ void CPlacedEnemy::ShootAtPlayer() {
 	}
 	this->SetSoundsPlaying(TRUE);
 	if (DistanceXZ(&this->position.x, &g_missionPlayer->playerPosition.x) > 150.0f) {
-		this->state = 6;
-		this->animState = 4;
+		this->state = STATE_LOWER_GUN;
+		this->animState = ANIMATION_LOWER_GUN;
 	}
 	this->HandleContacts();
 }
@@ -461,9 +461,9 @@ void CPlacedEnemy::ShootAtPlayer() {
 // Status: matching
 void CPlacedEnemy::LowerGun() {
 	this->SetSoundsPlaying(FALSE);
-	if (this->animState != 4) {
-		this->state = 2;
-		this->animState = 0;
+	if (this->animState != ANIMATION_LOWER_GUN) {
+		this->state = STATE_STAND;
+		this->animState = ANIMATION_STAND;
 	}
 	this->HandleContacts();
 }
@@ -474,8 +474,8 @@ void CPlacedEnemy::LowerGun() {
 void CPlacedEnemy::LieForward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
-		this->state = 8;
-		this->animState = 5;
+		this->state = STATE_GET_UP_FORWARD;
+		this->animState = ANIMATION_GET_UP_FORWARD;
 		this->flags |= 0x1000000;
 		this->counter = 0;
 	}
@@ -486,10 +486,10 @@ void CPlacedEnemy::LieForward() {
 // Slot 24
 void CPlacedEnemy::GetUpForward() {
 	this->target.y = this->fall + this->target.y;
-	if (this->animState != 5) {
+	if (this->animState != ANIMATION_GET_UP_FORWARD) {
 		this->flags &= 0xFEDF7FFF;
-		this->state = 2;
-		this->animState = 0;
+		this->state = STATE_STAND;
+		this->animState = ANIMATION_STAND;
 	}
 	this->HandleContacts();
 }
@@ -500,8 +500,8 @@ void CPlacedEnemy::GetUpForward() {
 void CPlacedEnemy::LieBackward() {
 	this->counter++;
 	if (this->counter > this->config->hitFrames) {
-		this->state = 10;
-		this->animState = 6;
+		this->state = STATE_GET_UP_BACKWARD;
+		this->animState = ANIMATION_GET_UP_BACKWARD;
 		this->flags |= 0x1000000;
 		this->counter = 0;
 	}
@@ -512,10 +512,10 @@ void CPlacedEnemy::LieBackward() {
 // Slot 26: as slot 24 for the animation 6.
 void CPlacedEnemy::GetUpBackward() {
 	this->target.y = this->fall + this->target.y;
-	if (this->animState != 6) {
+	if (this->animState != ANIMATION_GET_UP_BACKWARD) {
 		this->flags &= 0xFEDF7FFF;
-		this->state = 2;
-		this->animState = 0;
+		this->state = STATE_STAND;
+		this->animState = ANIMATION_STAND;
 	}
 	this->HandleContacts();
 }
@@ -526,8 +526,8 @@ void CPlacedEnemy::FlyRight() {
 	moveAhead(this);
 	if (this->animPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0xC;
-		this->animState = 8;
+		this->state = STATE_LAND_RIGHT;
+		this->animState = ANIMATION_LAND_RIGHT;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->moveDirection);
@@ -541,7 +541,7 @@ void CPlacedEnemy::FlyRight() {
 // Slot 28
 void CPlacedEnemy::LandRight() {
 	if (this->animPhase == 2) {
-		this->state = 9;
+		this->state = STATE_LIE_BACKWARD;
 		this->counter = 0;
 	}
 }
@@ -552,8 +552,8 @@ void CPlacedEnemy::FlyLeft() {
 	moveAhead(this);
 	if (this->animPhase == 2 && !(this->flags & 0x80)) {
 		this->flags |= 0x8000;
-		this->state = 0xE;
-		this->animState = 10;
+		this->state = STATE_LAND_LEFT;
+		this->animState = ANIMATION_LAND_LEFT;
 		this->speed = 0.0f;
 		if (this->pickupSpawned == 0) {
 			SpawnPickupPair(&this->position, &this->moveDirection);
@@ -567,7 +567,7 @@ void CPlacedEnemy::FlyLeft() {
 // Slot 30
 void CPlacedEnemy::LandLeft() {
 	if (this->animPhase == 2) {
-		this->state = 7;
+		this->state = STATE_LIE_FORWARD;
 		this->counter = 0;
 	}
 }
@@ -576,8 +576,8 @@ void CPlacedEnemy::LandLeft() {
 // Status: matching
 // Slot 31
 void CPlacedEnemy::Tagged() {
-	if (this->animState == 0xC) {
-		this->state = 0x12;
+	if (this->animState == ANIMATION_HOLD_LAST_FRAME) {
+		this->state = STATE_VANISH;
 	}
 }
 
@@ -585,11 +585,11 @@ void CPlacedEnemy::Tagged() {
 // Status: matching
 void CPlacedEnemy::StartFatalFall() {
 	this->AdvanceTarget();
-	this->state = 0x11;
-	if ((UINT)this->animState >= 6 && (UINT)this->animState <= 8) {
-		this->animState = 0xF;
+	this->state = STATE_FATAL_FALL;
+	if ((UINT)this->animState >= ANIMATION_GET_UP_BACKWARD && (UINT)this->animState <= ANIMATION_LAND_RIGHT) {
+		this->animState = ANIMATION_FALL_BACKWARD;
 	} else {
-		this->animState = 0xD;
+		this->animState = ANIMATION_FALL_FORWARD;
 	}
 }
 
@@ -600,7 +600,7 @@ void CPlacedEnemy::FatalFall() {
 	this->AdvanceTarget();
 	if (!(this->flags & 0x80) || this->fallStartY - this->position.y > 200.0f) {
 		this->flags |= 0x2000;
-		this->state = 0x12;
+		this->state = STATE_VANISH;
 		this->animPhase = 2;
 		this->RemoveFromOwner();
 		this->counter = 0;
@@ -719,8 +719,8 @@ void CPlacedEnemy::Shoot(BOOL aimAtPlayer) {
 // Address: 0x000F5890
 // Status: matching
 void CPlacedEnemy::BounceRight() {
-	this->animState = 7;
-	this->state = 0xB;
+	this->animState = ANIMATION_FLY_RIGHT;
+	this->state = STATE_FLY_RIGHT;
 	if (this->speed < 1.3888888f) {
 		this->fall = 0.46296296f;
 		this->speed = this->speed * 1.5f;
@@ -733,8 +733,8 @@ void CPlacedEnemy::BounceRight() {
 // Address: 0x000F58E0
 // Status: matching
 void CPlacedEnemy::BounceLeft() {
-	this->animState = 9;
-	this->state = 0xD;
+	this->animState = ANIMATION_FLY_LEFT;
+	this->state = STATE_FLY_LEFT;
 	if (this->speed < 1.3888888f) {
 		this->fall = 0.46296296f;
 		this->speed = this->speed * 1.5f;
@@ -815,7 +815,7 @@ void CPlacedEnemy::MoveAlongGround() {
 	this->angles.x = 0;
 	if (this->flags & 0x80) {
 		if (!(this->flags & 0x400000) && 30.0f < this->fallStartY - this->target.y) {
-			this->state = 0x10;
+			this->state = STATE_START_FATAL_FALL;
 			this->flags |= 0x400000;
 		}
 	} else {

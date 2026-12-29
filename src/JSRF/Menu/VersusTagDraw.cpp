@@ -51,7 +51,7 @@ int CVersusTagSelect::CopyTagToSurface(int surface, int driveSlot, int slot) {
 // player 0.
 int CVersusTagSelect::SavePicks() {
 	g_pickBuffer = operator new(0x80000);
-	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSKIND) == 1) {
+	if (g_lpActMan->GetGlobal(eGLOBAL_VERSUSKIND) == eVERSUSKIND_PRACTICE) {
 		for (UINT player = 0; player < 4; player++) {
 			if (g_lpActMan->GetGlobal((eGLOBAL)(player + eGLOBAL_VERSUSSTARTS_PAD1)) != 0) {
 				if (player != 0) {
@@ -278,18 +278,18 @@ void CVersusTagSelect::DrawPlayerBar(int player) {
 	D3DCOLOR colour = ((((this->pulseRed | 0xFFFFFF00) << 8) | this->pulseGreen) << 8) | this->pulseBlue;
 	int row;
 	switch (this->players[player].state) {
-	case 2:
+	case PLAYER_KIND:
 		row = 1;
 		break;
 	case 3:
-	case 4:
+	case PLAYER_TAG:
 		row = 2;
 		break;
 	default:
 		return;
-	case 6:
+	case PLAYER_DONE:
 		colour = 0xFF00FFFF;
-	case 1:
+	case PLAYER_CONFIRM:
 		row = 0;
 	}
 	if (g_playerBarQuads[player]->BeginBatch() >= 0) {

@@ -67,7 +67,7 @@ CPlayerInput::CPlayerInput(CActBase * lpParent, eACTID ActID, eFLAGLIST Flags, P
 // handle of g_routeSectionManager.
 CPlayerInput::~CPlayerInput() {
 	switch (this->state) {
-	case 2:
+	case ePLAYERINPUT_RECORD:
 		this->record->frames |= 0x8000;
 		break;
 	}
@@ -456,11 +456,11 @@ void CPlayerInput::Exec0Default() {
 				player->ResetAtStart(this->playerMember, this->willPlayVictoryDance);
 				player->teleported = 1;
 				player->teleportCameraPosition = player->teleporterMember->cameraPosition;
-				this->state = 5;
+				this->state = ePLAYERINPUT_TELEPORTED;
 			}
 			switch (this->state) {
-			case 0:
-			case 2:
+			case ePLAYERINPUT_PAD:
+			case ePLAYERINPUT_RECORD:
 				if (this->controller != -1) {
 					PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(this->cameraActID);
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
@@ -570,11 +570,11 @@ void CPlayerInput::Exec0Default() {
 					this->rightStickY = y;
 				}
 				break;
-			case 3: {
+			case ePLAYERINPUT_AUTOSKATE: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 				if (player != NULL) {
 					if (vDist(&this->autoskateTarget, &player->position) < 5.0f) {
-						this->state = 0;
+						this->state = ePLAYERINPUT_PAD;
 					}
 					input.stickAngle = xyToAngle(this->autoskateTarget.x - player->position.x, this->autoskateTarget.z - player->position.z);
 					input.stickMagnitude = 0xFFFF;
@@ -583,11 +583,11 @@ void CPlayerInput::Exec0Default() {
 				}
 				break;
 			}
-			case 5: {
+			case ePLAYERINPUT_TELEPORTED: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 				if (player != NULL) {
 					if (vDist(&this->autoskateTarget, &player->position) < 5.0f) {
-						this->state = 0;
+						this->state = ePLAYERINPUT_PAD;
 						player->teleported = 0;
 					}
 					input.stickAngle = xyToAngle(this->autoskateTarget.x - player->position.x, this->autoskateTarget.z - player->position.z);
@@ -597,52 +597,52 @@ void CPlayerInput::Exec0Default() {
 				}
 				break;
 			}
-			case 4:
+			case ePLAYERINPUT_ROUTE:
 				this->FillComputerInput(&input);
 				break;
-			case 10: {
+			case ePLAYERINPUT_VICTORY: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 20) {
+				if (player != NULL && player->movementState != MOVESTATE_VICTORY) {
 					player->victory();
 				}
 				break;
 			}
-			case 11: {
+			case ePLAYERINPUT_DEAD: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 21) {
+				if (player != NULL && player->movementState != MOVESTATE_DEAD) {
 					player->die(22);
 				}
 				break;
 			}
-			case 12: {
+			case ePLAYERINPUT_LOST: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 22) {
+				if (player != NULL && player->movementState != MOVESTATE_LOSE) {
 					player->lose();
 				}
 				break;
 			}
-			case 7: {
+			case ePLAYERINPUT_TALK: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 23) {
+				if (player != NULL && player->movementState != MOVESTATE_TALK) {
 					player->talk();
 				}
 				break;
 			}
-			case 8: {
+			case ePLAYERINPUT_TALKWAIT: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 24) {
+				if (player != NULL && player->movementState != MOVESTATE_TALKWAIT) {
 					player->EnterTalkWait(0);
 				}
 				break;
 			}
-			case 9: {
+			case ePLAYERINPUT_TALKTURN: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
-				if (player != NULL && player->movementState != 25) {
+				if (player != NULL && player->movementState != MOVESTATE_TALKTURN) {
 					player->EnterTalkTurn();
 				}
 				break;
 			}
-			case 13: {
+			case ePLAYERINPUT_EVENT: {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 				if (player != NULL && player->movementState != MOVESTATE_EVENT) {
 					player->EnterEvent();
@@ -660,7 +660,7 @@ void CPlayerInput::Exec0Default() {
 		}
 		break;
 	}
-	case 2: {
+	case ePLAYERINPUT_RECORD: {
 		if (this->atRecordStart) {
 			*this->record = input;
 			this->recordFramesLeft = 1;
@@ -681,7 +681,7 @@ void CPlayerInput::Exec0Default() {
 		}
 		break;
 	}
-	case 1: {
+	case ePLAYERINPUT_REPLAY: {
 		if (this->atRecordStart) {
 			this->recordFramesLeft = this->record->frames & ~0x8000;
 			input = *this->record;
@@ -693,7 +693,7 @@ void CPlayerInput::Exec0Default() {
 					this->SetDelete(this);
 					this->SetDeleteChild(this->m_lpChild);
 				} else {
-					this->state = 6;
+					this->state = ePLAYERINPUT_REPLAYOVER;
 				}
 			} else {
 				this->record++;
@@ -734,13 +734,13 @@ void CPlayerInput::Exec0Default() {
 	}
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
-		this->playerMember->state = 0;
+		this->playerMember->state = ePLAYERINPUT_PAD;
 		this->playerMember->startFlags = 0;
 		this->playerMember->startSpeed = player->speedForwards;
 		switch (player->movementState) {
-		case 11:
-		case 13:
-		case 15:
+		case MOVESTATE_DROWN:
+		case MOVESTATE_PITTOSTART:
+		case MOVESTATE_PIT:
 			this->playerMember->startPosition.x = player->respawnPosition.x;
 			this->playerMember->startPosition.y = player->respawnPosition.y;
 			this->playerMember->startPosition.z = player->respawnPosition.z;
@@ -757,7 +757,7 @@ void CPlayerInput::Exec0Default() {
 			this->playerMember->startAngles[2] = player->angles[2];
 			break;
 		}
-		this->playerMember->movementState = 0;
+		this->playerMember->movementState = MOVESTATE_UNDEF;
 		this->playerMember->inputRecord = NULL;
 		this->playerMember->path = NULL;
 	}
@@ -768,7 +768,7 @@ void CPlayerInput::Exec0Default() {
 // Address: 0x000A6190
 // Status: matching
 void CPlayerInput::ResetState() {
-	this->state = 0;
+	this->state = ePLAYERINPUT_PAD;
 	CPlayer * player = (CPlayer *)g_lpActMan->GetAction(this->childActID);
 	if (player != NULL) {
 		player->EnterSkate(0);
@@ -781,14 +781,14 @@ void CPlayerInput::ResetState() {
 // member's records, or the member's route (4).
 void CPlayerInput::StartMemberState(PlayerStart * member) {
 	switch (this->state) {
-	case 1:
+	case ePLAYERINPUT_REPLAY:
 		this->record = (InputRecord *)member->inputRecord;
 		break;
-	case 2:
+	case ePLAYERINPUT_RECORD:
 		this->playerMember->recordOffset = 0;
 		this->record = (InputRecord *)member->inputRecord;
 		break;
-	case 4:
+	case ePLAYERINPUT_ROUTE:
 		this->route = (Route *)member->path;
 		if (this->sectionRegion != NULL) {
 			g_routeSectionManager.RemoveRegion(this->sectionRegion);
@@ -840,7 +840,7 @@ void CPlayerInput::SetDialogueState(int State, int animation) {
 // Address: 0x000A6360
 // Status: matching
 void CPlayerInput::setAutoskate(D3DVECTOR * target) {
-	this->state = 3;
+	this->state = ePLAYERINPUT_AUTOSKATE;
 	this->autoskateTarget = *target;
 }
 

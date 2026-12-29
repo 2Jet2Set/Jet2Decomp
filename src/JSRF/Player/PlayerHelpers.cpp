@@ -2336,7 +2336,7 @@ inline BOOL CPlayer::IsInPlay() {
 // Status: matching
 BOOL CPlayer::IsAutoskating() {
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
-	if (state->state >= 3 && state->state <= 5) {
+	if (state->state >= ePLAYERINPUT_AUTOSKATE && state->state <= ePLAYERINPUT_TELEPORTED) {
 		return TRUE;
 	}
 	return FALSE;
@@ -2346,7 +2346,7 @@ BOOL CPlayer::IsAutoskating() {
 // Status: matching
 BOOL CPlayer::IsPadPlayerAutoskating() {
 	CPlayerInput * state = (CPlayerInput *)this->getParentAction();
-	if (state->state >= 3 && state->state <= 5 && state->controller != -1) {
+	if (state->state >= ePLAYERINPUT_AUTOSKATE && state->state <= ePLAYERINPUT_TELEPORTED && state->controller != -1) {
 		return TRUE;
 	}
 	return FALSE;
@@ -2548,7 +2548,7 @@ BOOL CPlayer::IsSlideButtonPressed() {
 	}
 	if (mask & ePLAYERBUTTON_SLIDEPRESSED) {
 		state = (CPlayerInput *)this->getParentAction();
-		if (state->state < 3 || state->state > 5) {
+		if (state->state < ePLAYERINPUT_AUTOSKATE || state->state > ePLAYERINPUT_TELEPORTED) {
 			return TRUE;
 		}
 	}
@@ -2814,7 +2814,7 @@ CPlayerStandIn::CPlayerStandIn(UINT charId, D3DVECTOR * position, int * angles, 
 	TransformVertex((float *)&this->record->position, NULL);
 	MatrixAngles(this->record->startAngles);
 	PopMatrix();
-	this->record->movementState = 0x1B;
+	this->record->movementState = MOVESTATE_EVENT;
 	this->record->recordOffset = 0;
 	this->record->inputRecord = 0;
 	this->record->path = 0;

@@ -86,12 +86,12 @@ void CBlastPoint::UpdateState() {
 void CBlastPoint::WaitForPlayer() {
 	if (this->triggered == 1) {
 		this->counter = 0xF;
-		this->state = 1;
+		this->state = STATE_COUNT_DOWN;
 		return;
 	}
 	if (this->distance < 100.0f) {
 		this->counter = 0;
-		this->state = 1;
+		this->state = STATE_COUNT_DOWN;
 	}
 }
 
@@ -101,7 +101,7 @@ void CBlastPoint::WaitForPlayer() {
 void CBlastPoint::CountDown() {
 	UINT counter = this->counter;
 	if (counter > 0x3C) {
-		this->state = 2;
+		this->state = STATE_EXPLODE;
 		return;
 	}
 	if (counter == 0) {
@@ -116,7 +116,7 @@ void CBlastPoint::CountDown() {
 // State 2: goes off.
 void CBlastPoint::Explode() {
 	MakeExplosion(NULL, this->position, 1);
-	this->state = 3;
+	this->state = STATE_FINISH;
 }
 
 // Address: 0x000DAB00
@@ -130,7 +130,7 @@ inline CBlastPoint::CBlastPoint(D3DVECTOR * place) {
 	this->position = place;
 	this->distance = 1000.0f;
 	this->counter = 0;
-	this->state = 0;
+	this->state = STATE_WAIT_FOR_PLAYER;
 	this->next = NULL;
 	this->active = 1;
 	this->triggered = 0;

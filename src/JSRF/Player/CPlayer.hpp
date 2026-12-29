@@ -88,6 +88,29 @@ enum ePLAYERCONDITION {
 	ePLAYERCONDITION_BOOSTING
 };
 
+// Where a move of the player ends
+enum ePLAYERMOVE {
+	ePLAYERMOVE_AIR,
+	ePLAYERMOVE_GROUND,
+	ePLAYERMOVE_RAIL,
+	ePLAYERMOVE_WALL
+};
+
+// What FindPriorityContact finds
+enum ePLAYERCONTACT {
+	ePLAYERCONTACT_NONE,
+	ePLAYERCONTACT_PLAYER,
+	ePLAYERCONTACT_ENEMY     = 3,
+	ePLAYERCONTACT_SLAM,
+	ePLAYERCONTACT_BARRICADE,
+	ePLAYERCONTACT_EXPLOSION,
+	ePLAYERCONTACT_FIRE,
+	ePLAYERCONTACT_SHOT,
+	ePLAYERCONTACT_RAMS,          // boosts into another player
+	ePLAYERCONTACT_RAMMED,        // another player boosts into this one
+	ePLAYERCONTACT_TRAIN          // or the foot of CArmKaijin
+};
+
 // The points of the player's model that others follow (attachPoints)
 enum ePLAYERPOINT {
 	ePLAYERPOINT_FOOT0,
@@ -155,6 +178,24 @@ struct InputRecord {
 	WORD stickMagnitude; // 0x02, stick magnitude * 65535
 	WORD buttons;        // 0x04
 	WORD stickAngle;     // 0x06
+};
+
+// What drives a player, the values of CPlayerInput::state and PlayerStart::state
+enum ePLAYERINPUT {
+	ePLAYERINPUT_PAD,
+	ePLAYERINPUT_REPLAY,
+	ePLAYERINPUT_RECORD,     // the pad, and the input is written down
+	ePLAYERINPUT_AUTOSKATE,  // to autoskateTarget
+	ePLAYERINPUT_ROUTE,      // the computer
+	ePLAYERINPUT_TELEPORTED, // on to the end of the teleporter
+	ePLAYERINPUT_REPLAYOVER,
+	ePLAYERINPUT_TALK,
+	ePLAYERINPUT_TALKWAIT,
+	ePLAYERINPUT_TALKTURN,
+	ePLAYERINPUT_VICTORY,
+	ePLAYERINPUT_DEAD,
+	ePLAYERINPUT_LOST,
+	ePLAYERINPUT_EVENT
 };
 
 // Player state action and player action. The

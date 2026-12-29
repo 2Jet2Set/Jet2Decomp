@@ -38,7 +38,7 @@ void CSquadEnemy::UpdateCollisionQueries() {
 		this->queries[2].results.objectResultCnt = 0;
 		this->queries[2].results.stageResultCnt = 0;
 	} else {
-		if ((flags & 0x2200000) && !(flags & 0x1000000) && this->state != 5) {
+		if ((flags & 0x2200000) && !(flags & 0x1000000) && this->state != STATE_AIRBORNE) {
 			if (this->speed != 0.0f) {
 				g_collisionManager.TransformSphereCollider(this->bodyQuery.collider, this->colliderTemplate);
 				if (this->flags & 0x200000) {
@@ -618,7 +618,7 @@ void CSquadEnemy::MoveToNextPosition() {
 			this->angles.x = 0;
 			if (flags & 0x80) {
 				if (!(flags & 0x400000) && this->fallStartY - this->nextPosition.y > 30.0f) {
-					this->state = 0x1B;
+					this->state = STATE_START_FATAL_FALL;
 					this->flags = flags | 0x400000;
 				}
 			} else {
@@ -705,7 +705,7 @@ void CSquadEnemy::PlayStand() {
 		this->blendWeight = this->blendLeft;
 	}
 	if (DistanceSquaredXZ(&this->position, &this->lastPosition) != 0.0f) {
-		this->animation_state = 1;
+		this->animation_state = ANIMATION_WALK;
 	}
 }
 
@@ -735,7 +735,7 @@ void CSquadEnemy::PlayWalk() {
 	}
 	moved = DistanceSquaredXZ(&this->position, &this->lastPosition);
 	if (moved == 0.0f) {
-		this->animation_state = 0;
+		this->animation_state = ANIMATION_STAND;
 		return;
 	}
 	if (this->blendLeft > 0.0f) {
@@ -790,7 +790,7 @@ void CSquadEnemy::PlayDiveLanding() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animation_state = 4;
+		this->animation_state = ANIMATION_LIE_AFTER_DIVE;
 	}
 }
 
@@ -903,7 +903,7 @@ void CSquadEnemy::PlayGetUpForward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animation_state = 0;
+		this->animation_state = ANIMATION_STAND;
 	}
 }
 
@@ -959,7 +959,7 @@ void CSquadEnemy::PlayGetUpBackward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animation_state = 0;
+		this->animation_state = ANIMATION_STAND;
 	}
 }
 
@@ -1039,7 +1039,7 @@ void CSquadEnemy::PlayGrab() {
 	}
 	this->blendWeight = this->blendWeight - 0.2f;
 	if (this->blendWeight <= 0.0f) {
-		this->animation_state = 0x15;
+		this->animation_state = ANIMATION_HOLD;
 	}
 }
 
@@ -1108,7 +1108,7 @@ void CSquadEnemy::PlayTagged() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animation_state = 0x19;
+		this->animation_state = ANIMATION_HOLD_LAST_FRAME;
 	}
 }
 
@@ -1132,7 +1132,7 @@ void CSquadEnemy::PlayFallForward() {
 		return;
 	}
 	if (this->animationPhase == 2) {
-		this->animation_state = 0x1B;
+		this->animation_state = ANIMATION_FALL_FORWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
@@ -1159,7 +1159,7 @@ void CSquadEnemy::PlayFallBackward() {
 		return;
 	}
 	if (this->animationPhase == 2) {
-		this->animation_state = 0x1D;
+		this->animation_state = ANIMATION_FALL_BACKWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }

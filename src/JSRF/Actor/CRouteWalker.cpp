@@ -27,7 +27,7 @@ destructor, so it is in the header.
 // Address: 0x000CC620
 // Status: matching
 CRouteWalker::CRouteWalker() {
-	this->state = 0;
+	this->state = STATE_PLACE_AT_START;
 	this->handle = -1;
 	memset(&this->direction, 0, sizeof(this->direction));
 	memset(&this->floor, 0, sizeof(this->floor));
@@ -75,7 +75,7 @@ void CRouteWalker::Update() {
 		}
 		this->owner->chainPrev = NULL;
 		this->owner->chainNext = NULL;
-		this->state = 11;
+		this->state = STATE_START_LEAVING;
 	}
 	(this->*g_routeWalkerStates[this->state])();
 	if (this->owner->flags & 0x20) {
@@ -146,7 +146,7 @@ void CRouteWalker::PlaceAtStart() {
 	this->arriveLimit = this->params->arriveDistance;
 	this->owner->timer = 0;
 	this->counter = 0;
-	this->state = 1;
+	this->state = STATE_WAIT_FOR_PLAYER;
 	this->owner->flags |= 0x101;
 }
 
@@ -174,7 +174,7 @@ void CRouteWalker::WaitForPlayer() {
 		for (; node != NULL; node = node->next) {
 			node->flags &= ~1;
 		}
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->RunCallback(8, &this->owner->position);
 	}
 }
@@ -196,14 +196,14 @@ void CRouteWalker::LocateInGraph() {
 			}
 		} else {
 			this->owner->target = &g_graphSearch->graph->nodes[node].center;
-			this->state = 6;
+			this->state = STATE_APPROACH_TARGET;
 		}
 	} else {
 		int result = this->owner->UpdateRoute();
 		if (result == 0) {
-			this->state = 5;
+			this->state = STATE_WALK_TO_TARGET;
 		} else {
-			this->state = (result != 1) ? 3 : 4;
+			this->state = (result != 1) ? STATE_SLOW_AND_WAIT : STATE_PATROL_ROUTE;
 		}
 	}
 }
@@ -222,7 +222,7 @@ void CRouteWalker::SlowAndWait() {
 		this->position.y += this->owner->verticalSpeed;
 	}
 	if (this->counter++ > this->params->waitFrames) {
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 	}
 }
 
@@ -232,7 +232,7 @@ void CRouteWalker::SlowAndWait() {
 // be seen (state 9).
 void CRouteWalker::PatrolRoute() {
 	if (g_missionPlayer->playerBox >= 0 && g_missionGeometry->IsPlayerReachable() && this->params->seeDistance > vDist(&g_missionPlayer->playerPosition, &this->owner->position)) {
-		this->state = 9;
+		this->state = STATE_CHASE_PLAYER;
 		this->owner->flags |= 2;
 		this->IsFacingPlayerDirection();
 		if (this->owner->chainPrev == NULL) {
@@ -244,7 +244,7 @@ void CRouteWalker::PatrolRoute() {
 		return;
 	}
 	if (this->counter++ > this->params->waitFrames) {
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 	}
 	if (this->WalkRoute()) {
 		this->RaiseSpeedToLimit(this->params->walkSpeed);
@@ -260,7 +260,7 @@ void CRouteWalker::PatrolRoute() {
 				this->owner->speed = 0.0f;
 			}
 		}
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 	}
 }
 
@@ -275,7 +275,7 @@ void CRouteWalker::WalkToTarget() {
 	this->owner->playerDistance = this->StepTowardTarget();
 	CMissionObject * owner = this->owner;
 	if (owner->playerDistance < 0.0f || owner->startNode != g_graphSearch->FindContainingBox(&owner->target->x)) {
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 		goto leave;
 	}
 	if (owner->chainPrev != NULL) {
@@ -288,7 +288,7 @@ void CRouteWalker::WalkToTarget() {
 		goto leave;
 	}
 	if (owner->playerDistance <= this->params->seeDistance && g_missionGeometry->IsPlayerReachable()) {
-		this->state = 9;
+		this->state = STATE_CHASE_PLAYER;
 		this->owner->flags |= 2;
 		this->IsFacingPlayerDirection();
 	}
@@ -305,7 +305,7 @@ void CRouteWalker::ApproachTarget() {
 	this->AccelerateTowardTarget();
 	this->owner->startNode = g_graphSearch->FindContainingBox(&this->owner->position.x);
 	if (this->owner->startNode >= 0) {
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 		this->owner->target = &g_missionPlayer->playerPosition;
 	}
 }
@@ -315,7 +315,7 @@ void CRouteWalker::ApproachTarget() {
 // State 9.
 void CRouteWalker::ChasePlayer() {
 	if (!(this->owner->flags & 2)) {
-		this->state = 10;
+		this->state = STATE_END_CHASE;
 		return;
 	}
 	this->owner->flags |= 0x20000;
@@ -332,7 +332,7 @@ void CRouteWalker::EndChase() {
 	this->owner->timer = 0;
 	this->owner->flags &= ~0x20000;
 	this->owner->flags &= ~0x400;
-	this->state = 2;
+	this->state = STATE_LOCATE_IN_GRAPH;
 }
 
 // Address: 0x000CBFC0
@@ -340,16 +340,16 @@ void CRouteWalker::EndChase() {
 void CRouteWalker::StartLeaving() {
 	if (this->owner->flags & 0x100) {
 		this->owner->flags |= 0x20;
-		this->state = 12;
+		this->state = STATE_LEAVE;
 		return;
 	}
 	if (!this->owner->IsInRange(this->params->goneDistance)) {
 		this->owner->flags |= 0x20;
-		this->state = 12;
+		this->state = STATE_LEAVE;
 		return;
 	}
 	this->owner->flags &= ~0x10;
-	this->state = 12;
+	this->state = STATE_LEAVE;
 }
 
 // Address: 0x000CCA40
@@ -387,7 +387,7 @@ void CRouteWalker::Leave() {
 // Status: matching
 void CRouteWalker::WaitIdle() {
 	if (++this->counter > this->params->idleFrames) {
-		this->state = 2;
+		this->state = STATE_LOCATE_IN_GRAPH;
 	}
 }
 

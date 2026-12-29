@@ -26,7 +26,7 @@ CNoiseTank::CNoiseTank(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, NoiseT
 	this->position = record->position;
 	this->angles = record->angles;
 	this->flags = 0x100;
-	this->state = 0;
+	this->state = STATE_WAIT_UNTIL_OUT_OF_VIEW;
 	this->index = index;
 	EnemyFile * file = (EnemyFile *)FileGet(eFILETYPE_ENEMY, eENEMY_NOISETANK, 0, 0);
 	this->model = file->models[0];
@@ -145,7 +145,7 @@ void CNoiseTank::WaitUntilOutOfView() {
 		if (this->pointId != -1) {
 			g_pointRegistry.SetPointEnabled(this->pointId, TRUE);
 		}
-		this->state = 1;
+		this->state = STATE_LOOP_IDLE;
 	}
 }
 
@@ -154,7 +154,7 @@ void CNoiseTank::WaitUntilOutOfView() {
 // State 2, entered when the sphere was touched: takes the member off the path, records the
 // tank as done and shows the effect; it sets the state 3 itself.
 void CNoiseTank::Vanish() {
-	this->state = 3;
+	this->state = STATE_WAIT_TO_DELETE;
 	this->counter = 0;
 	this->RemoveFromOwner();
 	g_SaveData.SetNoiseTankDone(this->index);
@@ -178,7 +178,7 @@ void CNoiseTank::Vanish() {
 // Status: matching
 // State 3: goes on to the state 4, which deletes the member.
 void CNoiseTank::WaitToDelete() {
-	this->state = 4;
+	this->state = STATE_DELETE_MEMBER;
 }
 
 // Address: 0x000E79D0

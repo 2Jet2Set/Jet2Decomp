@@ -12,7 +12,7 @@ language.
 CVersusTagSelect::CVersusTagSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	this->state = 0;
+	this->state = STATE_START;
 	new CVersusTagCamera(this, eACTID_GRAFFITICAMERA, eACTFLAG_CAMERA);
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
@@ -139,7 +139,7 @@ void CVersusTagSelect::StartSelection() {
 		}
 	}
 	for (int i = 0; i < 4; i++) {
-		this->players[i].state = 0;
+		this->players[i].state = PLAYER_START;
 		this->StepPlayer(i);
 	}
 	this->MakeQuads();
@@ -153,7 +153,7 @@ void CVersusTagSelect::StartSelection() {
 // state 9 the request to reconnect the first missing pad (there is no text for it in German and Spanish).
 void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
-	if (menu->ShownPage() != 3 || phase != eDRAWPHASE_AFTERSORTED2) {
+	if (menu->ShownPage() != eVERSUSPAGE_TAGS || phase != eDRAWPHASE_AFTERSORTED2) {
 		return;
 	}
 	g_pMGameGLInterface->setClearColour(0);
@@ -161,7 +161,7 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 	if (g_pMGameGLInterface->BeginScene() < 0) {
 		return;
 	}
-	if (this->state == 5 || (this->state > 6 && this->state <= 9)) {
+	if (this->state == STATE_PICK || (this->state > STATE_BACK && this->state <= STATE_NO_PAD)) {
 		for (int i = 0; i < 4; i++) {
 			if (this->players[i].number >= 0) {
 				this->DrawPlayerBar(i);
@@ -178,7 +178,7 @@ void CVersusTagSelect::DrawListDefault(unsigned phase) {
 			}
 		}
 	}
-	if (this->state == 9) {
+	if (this->state == STATE_NO_PAD) {
 		this->DrawMessageBox();
 		switch (g_Language.Get()) {
 		case eLANGUAGE_JA:

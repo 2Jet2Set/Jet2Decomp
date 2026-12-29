@@ -132,7 +132,7 @@ void CHayashi::PlayStand() {
 		this->weightBlend = this->blendLeft;
 	}
 	if ((this->owner->position.x - this->previous.x) * (this->owner->position.z - this->previous.z) != 0.0f) {
-		this->animationState = 1;
+		this->animationState = ANIMATION_WALK;
 	}
 }
 
@@ -155,7 +155,7 @@ void CHayashi::PlayWalk() {
 	}
 	float speed = this->owner->speed;
 	if (speed == 0.0f) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 		return;
 	}
 	if (this->blendLeft > 0.0f) {
@@ -200,7 +200,7 @@ void CHayashi::PlayNotice() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 7;
+		this->animationState = ANIMATION_IDLE;
 	}
 }
 
@@ -217,7 +217,7 @@ void CHayashi::PlayIdle() {
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
 		if (g_missionPlayer->random->get() < 0.1f) {
-			this->animationState = 8;
+			this->animationState = ANIMATION_LOOK_AROUND;
 			return;
 		}
 		this->frame = 0.0f;
@@ -235,7 +235,7 @@ void CHayashi::PlayLookAround() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 7;
+		this->animationState = ANIMATION_IDLE;
 	}
 }
 
@@ -295,7 +295,7 @@ void CHayashi::PlayGetUpForward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -355,7 +355,7 @@ void CHayashi::PlayGetUpBackward() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -430,7 +430,7 @@ void CHayashi::PlayKnockedBack() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0x10;
+		this->animationState = ANIMATION_GET_UP_BACKWARD;
 	}
 }
 
@@ -451,7 +451,7 @@ void CHayashi::PlayTagged() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-		this->animationState = 0x17;
+		this->animationState = ANIMATION_HOLD_LAST_FRAME;
 	}
 }
 
@@ -477,7 +477,7 @@ void CHayashi::PlayFallForward() {
 		return;
 	}
 	if (this->animPhase == 2) {
-		this->animationState = 0x19;
+		this->animationState = ANIMATION_FALL_FORWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
@@ -507,7 +507,7 @@ void CHayashi::PlayFallBackward() {
 		return;
 	}
 	if (this->animPhase == 2) {
-		this->animationState = 0x1B;
+		this->animationState = ANIMATION_FALL_BACKWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
@@ -623,6 +623,6 @@ void CHayashi::PlayLower() {
 		AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 	}
 	if (AdvanceMotionFrame(this->overlay, &this->frameOverlay, 0.5f, TRUE)) {
-		this->animationState = 1;
+		this->animationState = ANIMATION_WALK;
 	}
 }

@@ -58,6 +58,19 @@ struct CPeople;
 typedef void (CPeople::*PeopleState)();
 
 struct CPeople {
+	// By g_peopleStates
+	enum {
+		STATE_PLACE,
+		STATE_WAIT_UNSEEN,
+		STATE_WALK,
+		STATE_STAND,
+		STATE_TO_END,
+		STATE_START_FLEEING,
+		STATE_FLEE,
+		STATE_LANDING,
+		STATE_STAY_LANDED
+	};
+
 	virtual void Place();                          // state 0: sets the object up
 	virtual void WaitUnseen();                     // state 1
 	virtual void Walk();                           // state 2

@@ -219,7 +219,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->records = (TalkCharRecord *)operator new(this->count * sizeof(TalkCharRecord));
 	for (UINT i = 0; i < this->count; i++) {
 		if (talkChar->entries[i].id != -1) {
-			this->records[i].state = 8;
+			this->records[i].state = ePLAYERINPUT_TALKWAIT;
 			this->records[i].startFlags = 0;
 			this->records[i].speedAtStart = 0;
 			PushIdentityMatrix();
@@ -227,7 +227,7 @@ TalkCharLive::TalkCharLive(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 			TransformVertex((float *)&this->records[i].position, NULL);
 			MatrixAngles(this->records[i].startAngles);
 			PopMatrix();
-			this->records[i].movementState = 0x18;
+			this->records[i].movementState = MOVESTATE_TALKWAIT;
 			this->records[i].recordOffset = 0;
 			this->records[i].inputRecord = 0;
 			this->records[i].path = 0;
@@ -280,7 +280,7 @@ void TalkCharLive::StartTalk(D3DVECTOR * target) {
 		for (UINT i = 0; i < this->count; i++) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 			if (state != NULL) {
-				state->TurnTowards(target, 9, (character->entries[i].talkAnimations >> 16) + 1);
+				state->TurnTowards(target, ePLAYERINPUT_TALKTURN, (character->entries[i].talkAnimations >> 16) + 1);
 			}
 		}
 	}
@@ -296,7 +296,7 @@ void TalkCharLive::StopTalk() {
 		for (UINT i = 0; i < this->count; i++) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 			if (state != NULL) {
-				state->SetDialogueState(8, (character->entries[i].talkAnimations & 0xFFFF) + 6);
+				state->SetDialogueState(ePLAYERINPUT_TALKWAIT, (character->entries[i].talkAnimations & 0xFFFF) + 6);
 			}
 		}
 	}
@@ -314,14 +314,14 @@ void TalkCharLive::SetTalking(D3DVECTOR * target, BOOL talking) {
 			for (UINT i = 0; i < this->count; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 				if (state != NULL) {
-					state->TurnTowards(target, 9, (character->entries[i].talkAnimations >> 16) + 1);
+					state->TurnTowards(target, ePLAYERINPUT_TALKTURN, (character->entries[i].talkAnimations >> 16) + 1);
 				}
 			}
 		} else {
 			for (UINT i = 0; i < this->count; i++) {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(this->actIds[i]);
 				if (state != NULL) {
-					state->SetDialogueState(8, (character->entries[i].talkAnimations & 0xFFFF) + 6);
+					state->SetDialogueState(ePLAYERINPUT_TALKWAIT, (character->entries[i].talkAnimations & 0xFFFF) + 6);
 				}
 			}
 		}

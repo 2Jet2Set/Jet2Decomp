@@ -114,7 +114,7 @@ void CHarrier::UpdatePose() {
 	if (this->tag != -1 && !(this->owner->flags & 1)) {
 		g_missionGeometry->RefreshTagPosition(this->tag);
 	}
-	if (this->state != 2) {
+	if (this->state != STATE_PATROL) {
 		CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 		if (effects != NULL) {
 			D3DVECTOR normal;
@@ -189,7 +189,7 @@ void CHarrier::UpdateContacts() {
 	if (!(this->owner->flags & 0x4000000)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x4000000;
-			this->state = 5;
+			this->state = STATE_BLOW_UP;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
 		} else {
@@ -210,16 +210,16 @@ void CHarrier::WatchPlayer() {
 		D3DVECTOR direction;
 		vDiff(&direction, &g_missionPlayer->playerPosition, &this->owner->position);
 		this->TurnTowardPoint(&angles.x, this->owner->playerDistance, &direction.x);
-		if (this->mode == 0 && this->IsPlayerInAttackRange()) {
+		if (this->mode == MODE_HOLD_FIRE && this->IsPlayerInAttackRange()) {
 			int turn = angles.y - this->owner->angles.y;
 			turn = max(turn, -turn);
 			if ((float)turn > 0.7f) {
-				this->mode = 1;
+				this->mode = MODE_START_ATTACK;
 			}
 		}
 		this->owner->angles.y = angles.y;
-	} else if (this->mode == 0 && this->IsPlayerInAttackRange()) {
-		this->mode = 1;
+	} else if (this->mode == MODE_HOLD_FIRE && this->IsPlayerInAttackRange()) {
+		this->mode = MODE_START_ATTACK;
 	}
 }
 
@@ -252,7 +252,7 @@ void CHarrier::LaunchMissile() {
 			this->nextPlace = 0;
 		}
 	} else {
-		this->mode = 3;
+		this->mode = MODE_REARM;
 		this->countdown = this->record->rearmFrames;
 	}
 }

@@ -20,6 +20,38 @@ struct VsModeButton {
 
 // What the quads (the COM objects of the device) are made from: 0x3A of them at 0x2CC
 struct CVersusModeSelect : CActBase {
+	enum {
+		STATE_START,
+		STATE_OTHER_PAGE,
+		STATE_PICKED,
+		STATE_CANCELLED,
+		STATE_BACK,       // from the next page
+		STATE_FADE_IN,
+		STATE_FADE_OUT,
+		STATE_PICK,
+		STATE_NO_PAD = 10
+	};
+
+	// What is picked, the values of step
+	enum {
+		STEP_KIND,
+		STEP_GAME,
+		STEP_STAGE,
+		STEP_PLAYERS,
+		STEP_TEAMS
+	};
+
+	// VsModeButton::look
+	enum {
+		LOOK_PLAIN,
+		LOOK_PULSING,    // under the cursor
+		LOOK_RED,        // chosen
+		LOOK_COVERED,    // in teal
+		LOOK_BLACK,      // shaded
+		LOOK_TEAL_SHADE,
+		LOOK_TEAL
+	};
+
 	UINT             step;                 // 0x44, 0-4: what is picked now
 	UINT             buttons;              // 0x48, the pad buttons (all four pads merged by MergePadButtons)
 	union {                                // the picks of steps 0 to 4, cleared together

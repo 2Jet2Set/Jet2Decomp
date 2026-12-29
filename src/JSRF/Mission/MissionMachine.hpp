@@ -45,6 +45,15 @@ struct CAttackMachine {
 };
 
 struct CSquadAttack : CAttackMachine {
+	// By g_squadAttackStates
+	enum {
+		STATE_START,
+		STATE_WAIT_FOR_CHASE,
+		STATE_SEND_NEXT_MEMBER,
+		STATE_RECALL_MEMBERS,
+		STATE_WAIT_FOR_RETURN
+	};
+
 	CMissionObject *           owner; // 0x04
 	int                      state;    // 0x08
 	int                      counter;  // 0x0C
@@ -63,6 +72,14 @@ struct CSquadAttack : CAttackMachine {
 };
 
 struct CChainAttack : CAttackMachine {
+	// By g_chainAttackStates
+	enum {
+		STATE_START_AT_FIRST_MEMBER,
+		STATE_WAIT_FOR_CHASE,
+		STATE_START_SHOTS,
+		STATE_PASS_TURN
+	};
+
 	CMissionObject *           owner; // 0x04
 	int                      state;    // 0x08
 	int                      counter;  // 0x0C

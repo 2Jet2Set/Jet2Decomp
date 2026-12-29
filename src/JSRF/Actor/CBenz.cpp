@@ -59,7 +59,7 @@ CBenz::CBenz(CMissionObject * owner) {
 	this->animations = file->animations;
 	this->models[0]->stage1Key = 0x299D7657;
 	this->models[2]->stage1Key = 0x299D7657;
-	this->state = 0;
+	this->state = STATE_PLACE_AT_START;
 	this->walkFrame = 0.0f;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->states = g_benzStates;
@@ -237,7 +237,7 @@ void CBenz::WaitForPlayer() {
 		if (this->count <= 2) {
 			this->state = 5;
 		} else {
-			this->state = 2;
+			this->state = STATE_PATROL;
 			this->counter = 0;
 			this->ChooseWalkDirection();
 		}
@@ -262,7 +262,7 @@ void CBenz::SlideAway() {
 			}
 		}
 	} else {
-		this->state = 2;
+		this->state = STATE_PATROL;
 	}
 }
 
@@ -273,7 +273,7 @@ void CBenz::StopTagged() {
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_BENZSTOP, &this->owner->position, NULL);
 	}
-	this->state = 7;
+	this->state = STATE_BECOME_WRECK;
 	this->counter = 0;
 	this->owner->speed = 0;
 	this->owner->StopSoundHandle(&this->handle);
@@ -286,7 +286,7 @@ void CBenz::StopTagged() {
 void CBenz::BecomeWreck() {
 	this->counter++;
 	if (this->counter > 10) {
-		this->state = 8;
+		this->state = STATE_BLOW_UP;
 		this->owner->flags |= 0x1000000;
 		this->owner->flags |= 0x20;
 		this->owner->RunCallback(0x21, &this->owner->position);
@@ -303,7 +303,7 @@ void CBenz::BlowUp() {
 			effects->CreateEffect(eEFFECT_BENZEXPLOSION, &this->owner->position, NULL);
 		}
 		this->counter = 0;
-		this->state = 9;
+		this->state = STATE_REMOVE;
 		PushMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -562,8 +562,8 @@ void CBenz::SettleOnFloor() {
 		}
 		vAdd(&this->position, push);
 	}
-	if (this->body.results != NULL && this->state != 4) {
-		this->state = 4;
+	if (this->body.results != NULL && this->state != STATE_SLIDE_AWAY) {
+		this->state = STATE_SLIDE_AWAY;
 		this->counter = 0;
 	}
 	D3DVECTOR * direction = &this->direction;

@@ -21,6 +21,42 @@ runs the four effects/animations of the model of the object with the vtable
 
 // The state machine of a train, made together with its CTrain by MakeTrain
 struct CTrainMachine : CAttackMachine {
+	// By g_trainStates
+	enum {
+		STATE_CHOOSE_ATTACK,
+		STATE_WAIT,
+		STATE_START_PAIRS,
+		STATE_WAIT_FOR_PAIR,
+		STATE_SLOW_FOR_PAIR,
+		STATE_PLACE_PAIR_RIBBONS,
+		STATE_FEED_PAIR_RIBBONS,
+		STATE_END_PAIRS,
+		STATE_START_SINGLES,
+		STATE_WAIT_FOR_SINGLE,
+		STATE_SLOW_FOR_SINGLE,
+		STATE_PLACE_SINGLE_RIBBON,
+		STATE_FEED_SINGLE_RIBBON,
+		STATE_END_SINGLES,
+		STATE_START_TRIPLES,
+		STATE_WAIT_FOR_TRIPLE,
+		STATE_SLOW_FOR_TRIPLE,
+		STATE_PLACE_TRIPLE_RIBBONS,
+		STATE_FEED_TRIPLE_RIBBONS,
+		STATE_END_TRIPLES,
+		STATE_START_GUNS,
+		STATE_WAIT_FOR_GUN,
+		STATE_SLOW_FOR_GUN,
+		STATE_SHOOT_GUN,
+		STATE_CLOSE_GUN,
+		STATE_END_GUNS,
+		STATE_START_BOTH_GUNS,
+		STATE_WAIT_FOR_BOTH_GUNS,
+		STATE_SLOW_FOR_BOTH_GUNS,
+		STATE_SHOOT_BOTH_GUNS,
+		STATE_CLOSE_BOTH_GUNS,
+		STATE_END_BOTH_GUNS
+	};
+
 	CMissionObject *   owner; // 0x04
 	int              state;       // 0x08
 	int              counter;     // 0x0C

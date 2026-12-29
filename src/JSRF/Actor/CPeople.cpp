@@ -31,7 +31,7 @@ static BOOL stepToEnd(Motion * animation, float * frame);
 // Status: matching
 CPeople::CPeople(BYTE * record) {
 	this->record = (PeoplePathRecord *)record;
-	this->state = 0;
+	this->state = STATE_PLACE;
 	this->kind = *record;
 	this->lastVariant = 0;
 	this->cameraDistance = 0.0f;
@@ -91,7 +91,7 @@ void CPeople::PlayToEnd() {
 // State 5: the time to fly by variant, the sound, the box.
 void CPeople::StartFleeing() {
 	this->frame = 0.0f;
-	this->state = 6;
+	this->state = STATE_FLEE;
 	if (this->variant == 0) {
 		this->duration = 18.0f;
 	} else if (this->variant == 1) {
@@ -111,7 +111,7 @@ void CPeople::StartFleeing() {
 // or 17 (the kinds 0x28 to 0x2F).
 void CPeople::Flee() {
 	if (!(this->flags & 1)) {
-		this->state = 0;
+		this->state = STATE_PLACE;
 		return;
 	}
 	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction.x);
@@ -126,7 +126,7 @@ void CPeople::Flee() {
 			this->frame = 0.0f;
 			this->angles.y = this->heading;
 			this->animation = g_peopleShared->sharedAnimations[11];
-			this->state = 8;
+			this->state = STATE_STAY_LANDED;
 		}
 	} else if (this->duration <= frame) {
 		this->angles.y = this->heading;
@@ -134,10 +134,10 @@ void CPeople::Flee() {
 		this->frame = 0.0f;
 		if (this->record->playLandingFirst != 0) {
 			this->animation = g_peopleShared->sharedAnimations[0];
-			this->state = 7;
+			this->state = STATE_LANDING;
 		} else {
 			this->animation = g_peopleShared->sharedAnimations[2];
-			this->state = 8;
+			this->state = STATE_STAY_LANDED;
 		}
 	}
 	if (this->kind == 0x2C || this->kind == 0x2D || this->kind == 0x2E || this->kind == 0x2F) {
@@ -146,7 +146,7 @@ void CPeople::Flee() {
 			this->angles.y = this->heading;
 			this->animation = g_peopleShared->variantAnimations[38];
 			this->frame = 0.0f;
-			this->state = 8;
+			this->state = STATE_STAY_LANDED;
 		}
 	} else if (this->kind == 0x28 || this->kind == 0x29 || this->kind == 0x2A || this->kind == 0x2B) {
 		if (this->frame >= 17.0f) {
@@ -154,7 +154,7 @@ void CPeople::Flee() {
 			this->angles.y = this->heading;
 			this->animation = g_peopleShared->variantAnimations[36];
 			this->frame = 0.0f;
-			this->state = 8;
+			this->state = STATE_STAY_LANDED;
 		}
 	}
 	this->QueryCollisions();
@@ -165,7 +165,7 @@ void CPeople::Flee() {
 // State 7: plays the animation to its last frame and goes on to state 8 with another.
 void CPeople::PlayLanding() {
 	if (!(this->flags & 1)) {
-		this->state = 0;
+		this->state = STATE_PLACE;
 		return;
 	}
 	if (stepToEnd(this->animation, &this->frame)) {
@@ -173,7 +173,7 @@ void CPeople::PlayLanding() {
 	}
 	this->animation = g_peopleShared->sharedAnimations[2];
 	this->frame = 0.0f;
-	this->state = 8;
+	this->state = STATE_STAY_LANDED;
 }
 
 // Address: 0x000C33C0
@@ -181,7 +181,7 @@ void CPeople::PlayLanding() {
 // State 8: plays the animation in a loop.
 void CPeople::StayLanded() {
 	if (!(this->flags & 1)) {
-		this->state = 0;
+		this->state = STATE_PLACE;
 		return;
 	}
 	this->StepFrame(this->animation, &this->frame);
@@ -291,13 +291,13 @@ void CPeople::MoveAlongPath() {
 // the speed to fly with.
 void CPeople::TryFlee() {
 	int add = 0;
-	if (this->state == 6) {
+	if (this->state == STATE_FLEE) {
 		this->MoveOnGround();
 		return;
 	}
-	if (this->state > 1) {
+	if (this->state > STATE_WAIT_UNSEEN) {
 		if (this->IsPlayerComing()) {
-			this->state = 5;
+			this->state = STATE_START_FLEEING;
 			if (this->distance < 18.0f) {
 				add = 2;
 			}
@@ -346,7 +346,7 @@ void CPeople::Update() {
 			this->nearest = i;
 		}
 	}
-	if (this->state != 6 && this->state != 5) {
+	if (this->state != STATE_FLEE && this->state != STATE_START_FLEEING) {
 		this->heading = this->angles.y;
 	}
 	(this->*g_peopleStates[this->state])();
@@ -396,7 +396,7 @@ void CPeople::Place() {
 	this->speed = g_peopleSpeeds[this->record->variant].speed;
 	this->vy = 0.0f;
 	this->flags = 2;
-	this->state = 1;
+	this->state = STATE_WAIT_UNSEEN;
 	this->pathIndex = 1;
 	this->pathStep = 1;
 	this->animation = g_peopleShared->variantAnimations[this->record->variant];
@@ -410,10 +410,10 @@ void CPeople::WaitUnseen() {
 	if (!(this->flags & 1)) {
 		this->flags &= ~2;
 		if (this->record->count == 1) {
-			this->state = 3;
+			this->state = STATE_STAND;
 			this->speed = 0.0f;
 		} else {
-			this->state = 2;
+			this->state = STATE_WALK;
 		}
 	}
 }

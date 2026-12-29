@@ -16,7 +16,7 @@ void CRobo::RunPhase() {
 		this->blendMotion = NULL;
 	}
 	(this->*g_roboPhases[phase])();
-	if (this->phase != 6) {
+	if (this->phase != PHASE_POSE_WRECK) {
 		if (this->blendMotion != 0) {
 			PoseTreeBlend(this->models[0]->meshes, this->pose, 0, this->motion, this->motionFrame, this->blendMotion, this->blendFrame, this->blendWeight);
 			PoseTreeOverlaid(this->models[0]->meshes, this->pose, 0, this->pose, 0, this->animations[6], this->idleFrame);
@@ -69,7 +69,7 @@ void CRobo::BlendToAttack() {
 	} else {
 		this->blendWeight += (1.0f / 60.0f);
 		if (this->blendWeight >= 1.0f) {
-			this->phase = 3;
+			this->phase = PHASE_ATTACK;
 		}
 	}
 }
@@ -100,7 +100,7 @@ void CRobo::BlendToWalk() {
 	} else {
 		this->blendWeight += (1.0f / 60.0f);
 		if (this->blendWeight >= 1.0f) {
-			this->phase = 0;
+			this->phase = PHASE_WALK;
 		}
 	}
 }
@@ -114,7 +114,7 @@ void CRobo::PlayRingDrop() {
 		this->motionFrame = 0.0f;
 		this->phaseStep = 1;
 	} else if (AdvanceMotionFrame(this->motion, &this->motionFrame, 0.5f, TRUE)) {
-		this->phase = 3;
+		this->phase = PHASE_ATTACK;
 	}
 }
 

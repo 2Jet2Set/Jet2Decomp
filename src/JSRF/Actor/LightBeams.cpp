@@ -9,13 +9,13 @@ CSearchLight, CLightBeams, 0x000E4F10-0x000E5430.
 // Status: matching
 void CSearchLight::Exec1Default() {
 	if (!(this->flags & 0x2000)) {
-		if ((UINT)this->state <= 2) {
+		if ((UINT)this->state <= STATE_SHOOT_AT_PLAYER) {
 			this->TraceBeam();
 			this->length = vDist(&this->probeFrom, &this->probeTo);
 		}
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->flags |= 0x2000;
-			this->state = 4;
+			this->state = STATE_ENTER_FINISHED;
 			this->releasePoint = 1;
 		} else {
 			AddMapObject(this->owner->kind, &this->position);

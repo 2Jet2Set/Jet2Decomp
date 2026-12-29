@@ -16,6 +16,14 @@ void MakeExplosion(CActBase * parent, D3DVECTOR * position, UINT kind);
 // that went off is), counts down and goes off. The state functions are the
 // slots 0 to 3, the one that runs them is slot 5.
 struct CBlastPoint {
+	// By g_blastPointStates
+	enum {
+		STATE_WAIT_FOR_PLAYER,
+		STATE_COUNT_DOWN,
+		STATE_EXPLODE,
+		STATE_FINISH
+	};
+
 	D3DVECTOR *     position;  // 0x04, a place of the record
 	int             state;     // 0x08, 0 waits, 1 counts, 2 goes off, 3 is done
 	float           distance;  // 0x0C, to the player

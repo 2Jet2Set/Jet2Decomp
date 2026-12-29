@@ -23,6 +23,16 @@ struct PlacedRoboRecords {
 // CRoboBase, the helper at 0xBC, which the constructor runs after it stores
 // the vtable of CMissionMember: a base, not a member)
 struct CPlacedRobo : CActBase, CMissionMember, CRoboBase {
+	// By g_placedRoboStates
+	enum {
+		STATE_START,
+		STATE_TURN_TO_NEXT_SIDE,
+		STATE_LAUNCH_BOMBS,
+		STATE_END_LAUNCH,
+		STATE_WAIT_TO_LAUNCH,
+		STATE_BECOME_WRECK
+	};
+
 	int                      state;          // 0x128, index of the state function in g_placedRoboStates
 	int                      counter;        // 0x12C
 	BYTE                     pad_0x130[4];

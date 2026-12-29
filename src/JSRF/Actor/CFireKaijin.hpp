@@ -33,6 +33,39 @@ struct CFireKaijin;
 typedef void (CFireKaijin::*RouteState)();
 
 struct CFireKaijin : CMissionComponent {
+	// By g_fireKaijinAnimationStates
+	enum {
+		ANIMATION_STAND,
+		ANIMATION_WALK,
+		ANIMATION_RAISE,
+		ANIMATION_SPRAY,
+		ANIMATION_LOWER,
+		ANIMATION_GET_UP_LEFT,
+		ANIMATION_GET_UP_RIGHT,
+		ANIMATION_FLY_RIGHT,
+		ANIMATION_LAND_RIGHT,
+		ANIMATION_FLY_LEFT,
+		ANIMATION_LAND_LEFT,
+		ANIMATION_TAGGED,
+		ANIMATION_HOLD_LAST_FRAME
+	};
+
+	// By g_fireKaijinStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WALK_TO_STOP,
+		STATE_AIM_FLAME,
+		STATE_SPRAY_FLAME,
+		STATE_LOWER_FLAME,
+		STATE_GET_UP_LEFT,
+		STATE_GET_UP_RIGHT,
+		STATE_FLY_RIGHT,
+		STATE_LAND_RIGHT,
+		STATE_FLY_LEFT,
+		STATE_LAND_LEFT,
+		STATE_FADE_OUT
+	};
+
 	D3DVECTOR           lastOwnerPosition;    // 0x30, the position of the owner
 	UINT                count;       // 0x3C, the points
 	RoutePoint * points;      // 0x40

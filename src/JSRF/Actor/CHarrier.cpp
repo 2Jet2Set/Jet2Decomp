@@ -55,8 +55,8 @@ CHarrier::CHarrier(CMissionObject * owner) {
 	CShadowModel * model = (CShadowModel *)this->models[1];
 	model->shadowLength = 300.0f;
 	model->shadowOffset = 3.0f;
-	this->state = 0;
-	this->mode = 0;
+	this->state = STATE_PLACE_AT_START;
+	this->mode = MODE_HOLD_FIRE;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->states = (PointWalkerState *)g_harrierStates;
 	this->collider = g_collisionManager.createColliderSphere(&g_harrierCollider);
@@ -216,7 +216,7 @@ void CHarrier::DrawFreezeCam(unsigned phase) {
 void CHarrier::PlaceAtStart() {
 	CPointWalker::PlaceAtStart();
 	this->nextPlace = 0;
-	this->state = 3;
+	this->state = STATE_WATCH_PLAYER;
 	this->owner->angles.z = 0;
 	this->owner->angles.x = 0;
 	this->owner->flags &= ~0x101;
@@ -229,7 +229,7 @@ void CHarrier::Patrol() {
 	float scaled = this->points[this->index].speed * 10000.0f;
 	this->AdjustSpeed(scaled * 4.6296295e-06f);
 	if (this->WalkTowardPoint() < this->params->reachDistance) {
-		this->state = 3;
+		this->state = STATE_WATCH_PLAYER;
 		this->owner->speed = 0.0f;
 		this->counter = 0;
 		this->owner->angles.z = 0;
@@ -247,7 +247,7 @@ void CHarrier::TurnToPoint() {
 	this->TurnTowardPoint(&angles.x, this->params->reachDistance, &direction.x);
 	if (++this->counter > 0xB4) {
 		if (angles.y - this->owner->angles.y == 0) {
-			this->state = 2;
+			this->state = STATE_PATROL;
 		}
 	}
 	this->owner->angles.y = angles.y;
@@ -269,7 +269,7 @@ void CHarrier::BlowUp() {
 	if (effects != NULL) {
 		effects->CreateEffect(eEFFECT_HARRIEREXPLOSION, &this->owner->position, NULL);
 	}
-	this->state = 6;
+	this->state = STATE_HIDE_AFTER_BLAST;
 	this->counter = 0;
 	this->owner->speed = 0.0f;
 	if (this->hoverSound != 0) {
@@ -288,7 +288,7 @@ void CHarrier::BlowUp() {
 void CHarrier::HideAfterBlast() {
 	this->counter++;
 	if (this->counter > 0x78) {
-		this->state = 7;
+		this->state = STATE_REMOVE;
 		return;
 	}
 	if (!(this->owner->flags & 0x8000000) && this->counter > 5) {
@@ -314,7 +314,7 @@ void CHarrier::Remove() {
 void CHarrier::StartAttack() {
 	this->owner->flags |= 0x2000000;
 	this->counter = 0;
-	this->mode = 2;
+	this->mode = MODE_LAUNCH_MISSILE;
 }
 
 // Address: 0x000DC1C0
@@ -324,7 +324,7 @@ void CHarrier::Rearm() {
 	this->owner->flags &= ~0x2000000;
 	this->countdown--;
 	if (this->countdown <= 0) {
-		this->mode = 0;
+		this->mode = MODE_HOLD_FIRE;
 	}
 }
 
@@ -342,9 +342,9 @@ void CHarrier::UpdateCollision() {
 		if (*actId == 0x2C) {
 			this->owner->flags |= 0x1000000;
 			if (this->count > 1) {
-				this->state = 4;
-				if (this->mode != 0) {
-					this->mode = 3;
+				this->state = STATE_TURN_TO_POINT;
+				if (this->mode != MODE_HOLD_FIRE) {
+					this->mode = MODE_REARM;
 				}
 			}
 			break;

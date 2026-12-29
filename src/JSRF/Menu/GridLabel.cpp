@@ -31,7 +31,7 @@ CGridLabel::~CGridLabel() {
 // Leaves when the versus menu is not in state 2.
 void CGridLabel::Exec0Default() {
 	CVersusMenu * versus = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
-	if (versus->ShownPage() != 2 && this != NULL) {
+	if (versus->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}

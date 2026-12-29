@@ -44,6 +44,31 @@ struct CRoboBase {
 // store), and the state table has 8-byte entries (pointers to members of a
 // class with multiple inheritance) and a dynamic initializer.
 struct CRobo : CMissionComponent, CRoboBase {
+	// By g_roboPhases
+	enum {
+		PHASE_WALK,
+		PHASE_KEEP_WALKING,
+		PHASE_BLEND_TO_ATTACK,
+		PHASE_ATTACK,
+		PHASE_BLEND_TO_WALK,
+		PHASE_RING_DROP,
+		PHASE_POSE_WRECK
+	};
+
+	// By g_roboStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WALK,
+		STATE_TURN_TO_POINT,
+		STATE_START_CHARGE,
+		STATE_CHARGE,
+		STATE_DROP_FIRST_RING,
+		STATE_DROP_RINGS,
+		STATE_START_WALK,
+		STATE_BECOME_WRECK,
+		STATE_START_WRECK_EFFECTS
+	};
+
 	BYTE                pad_0x9C[4];
 	D3DVECTOR *         points;      // 0xA0
 	UINT                count;       // 0xA4

@@ -32,6 +32,15 @@ struct NoiseTankRecords {
 };
 
 struct CNoiseTank : CActBase, CMissionMember {
+	// By g_noiseTankStates
+	enum {
+		STATE_WAIT_UNTIL_OUT_OF_VIEW,
+		STATE_LOOP_IDLE,
+		STATE_VANISH,
+		STATE_WAIT_TO_DELETE,
+		STATE_DELETE_MEMBER
+	};
+
 	int                 state;      // 0xBC, index of the state function in g_noiseTankStates
 	int                 counter;    // 0xC0
 	UINT                index;      // 0xC4, of the tank in CSaveData::m_dwNoiseTanks

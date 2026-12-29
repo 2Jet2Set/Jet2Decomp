@@ -48,14 +48,14 @@ void CPlayer::UpdateHalfpipeSkateState() {
 	FindPriorityContact(&side, &hitSpeed);
 	int angle = 0;
 	switch (MoveStep(&angle, NULL)) {
-	case 2:
+	case ePLAYERMOVE_RAIL:
 		if (GetButtons() & ePLAYERBUTTON_XTRICK) {
 			handplant();
 		} else {
 			grind(0);
 		}
 		break;
-	case 1:
+	case ePLAYERMOVE_GROUND:
 		if (GetButtons() & ePLAYERBUTTON_JUMPPRESSED) {
 			if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
 				halfpipeAir();
@@ -69,7 +69,7 @@ void CPlayer::UpdateHalfpipeSkateState() {
 			EnterSkate(1);
 		}
 		break;
-	case 0:
+	case ePLAYERMOVE_AIR:
 		if (IsOnHalfpipe() && this->angleFromUp > 0x2AAA && this->slopeAngle > 0x238E) {
 			halfpipeAir();
 			break;

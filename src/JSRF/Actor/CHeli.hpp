@@ -37,6 +37,27 @@ struct CHeli;
 typedef void (CHeli::*HeliState)();
 
 struct CHeli : CPointWalker {
+	// By g_heliStates, from its entry 9
+	enum {
+		MODE_HOLD_FIRE,
+		MODE_START_ATTACK,
+		MODE_SHOOT,
+		MODE_REARM
+	};
+
+	// By g_heliStates
+	enum {
+		STATE_PLACE_AT_START,
+		STATE_WAIT_FOR_PLAYER,
+		STATE_PATROL,
+		STATE_FLY_TO_POINT,
+		STATE_HOVER_AT_POINT,
+		STATE_HOVER_IN_PLACE,
+		STATE_BLOW_UP,
+		STATE_HIDE_AFTER_BLAST,
+		STATE_REMOVE
+	};
+
 	int                      pointIndex;      // 0x78, the point that the object is on, rounded
 	BYTE                     pad_0x7C[0xC];
 	int                      visibility;    // 0x88, how visible the model is (GetVisibility)

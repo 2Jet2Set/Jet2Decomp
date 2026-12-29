@@ -10,9 +10,9 @@ CNoiseTank, CNoiseTankDrawer, 0x000E7CA0-0x000E7EB0.
 // Slot 2: in state 1, adds the tank's point; once the sphere has touched something, goes to state 2 and
 // runs the owner's callback.
 void CNoiseTank::Exec1Default() {
-	if (this->state == 1) {
+	if (this->state == STATE_LOOP_IDLE) {
 		if (this->body.results != NULL) {
-			this->state = 2;
+			this->state = STATE_VANISH;
 			this->owner->RunCallback(0x11, &this->position);
 		}
 		AddMapObject(this->owner->kind, &this->position);

@@ -20,7 +20,7 @@ void CSquadAttack::Exec0() {
 // State 0: takes the time of the state from the parameters and the first
 // node of the path of the owner.
 void CSquadAttack::Start() {
-	this->state = 1;
+	this->state = STATE_WAIT_FOR_CHASE;
 	this->counter = this->params->startFrames;
 	this->current = this->owner->firstMember;
 }
@@ -45,7 +45,7 @@ void CSquadAttack::WaitForChase() {
 		while (element != NULL && (element->flags & 0x40) == 0) {
 			element = element->next;
 		}
-		this->state = 2;
+		this->state = STATE_SEND_NEXT_MEMBER;
 		if (element != NULL) {
 			if (owner->flags & 0x400) {
 				this->counter = 1;
@@ -72,7 +72,7 @@ void CSquadAttack::RecallMembers() {
 				element = element->next;
 			} while (element != NULL);
 		}
-		this->state = 4;
+		this->state = STATE_WAIT_FOR_RETURN;
 		return;
 	}
 	if (this->counter == 0.0f && element != NULL) {
@@ -80,7 +80,7 @@ void CSquadAttack::RecallMembers() {
 			element = element->next;
 		}
 		if (element == NULL) {
-			this->state = 0;
+			this->state = STATE_START;
 			owner->flags &= ~2;
 			this->owner->flags &= ~8;
 		}
@@ -98,7 +98,7 @@ void CSquadAttack::RecallMembers() {
 			} while (element != NULL);
 		}
 		this->counter = 0;
-		this->state = 4;
+		this->state = STATE_WAIT_FOR_RETURN;
 	}
 }
 
@@ -115,7 +115,7 @@ void CSquadAttack::WaitForReturn() {
 			}
 		}
 	}
-	this->state = 0;
+	this->state = STATE_START;
 	this->owner->flags &= ~2;
 	this->owner->flags &= ~8;
 	this->owner->flags &= ~4;

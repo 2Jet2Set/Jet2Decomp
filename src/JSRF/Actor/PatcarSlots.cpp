@@ -36,7 +36,7 @@ void CPatcar::UpdateContacts() {
 	if (!(this->owner->flags & 0x2000)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
-			this->state = 6;
+			this->state = STATE_STOP_TAGGED;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
 		} else {
@@ -56,6 +56,6 @@ void CPatcar::UpdateContacts() {
 void CPatcar::ChasePlayer() {
 	this->WalkToPlayer();
 	if (!this->IsPlayerNearRoute(1) || !this->owner->IsPlayerInRegion() || !g_missionGeometry->IsPlayerReachable()) {
-		this->state = 2;
+		this->state = STATE_PATROL;
 	}
 }

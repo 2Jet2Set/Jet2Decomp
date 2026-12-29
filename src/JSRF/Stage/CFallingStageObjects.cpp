@@ -39,7 +39,7 @@ void CPlayerSlots::Exec0Default() {
 		CPlayerInput * playerState = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_PLAYERINPUT_MIN + i));
 		if (src != NULL && (charId != (UINT)-1 || playerState != NULL)) {
 			int ctrl = g_lpActMan->GetGlobal((eGLOBAL)(eGLOBAL_CONTROLLER_BASE + i));
-			if (src->state == 0xA) {
+			if (src->state == ePLAYERINPUT_VICTORY) {
 				this->perPlayer[i + 32] = *src;
 				this->arr[i].member = &this->perPlayer[i + 32];
 			} else {

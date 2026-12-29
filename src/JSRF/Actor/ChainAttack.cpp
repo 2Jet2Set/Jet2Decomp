@@ -16,7 +16,7 @@ CAttackMachine, CSquadAttack, CChainAttack, 0x000C4060-0x000C44F0.
 // Address: 0x000C4090
 // Status: matching
 CSquadAttack::CSquadAttack() {
-	this->state = 0;
+	this->state = STATE_START;
 }
 
 // Address: 0x000C40A0
@@ -28,7 +28,7 @@ void CSquadAttack::SendNextMember() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
 	if (flags & 0x10) {
-		this->state = 3;
+		this->state = STATE_RECALL_MEMBERS;
 		owner->flags |= 8;
 		return;
 	}
@@ -58,7 +58,7 @@ void CSquadAttack::SendNextMember() {
 		return;
 	}
 	this->owner->flags |= 8;
-	this->state = 3;
+	this->state = STATE_RECALL_MEMBERS;
 	this->owner->speed = 0;
 	this->counter = 0;
 	CMissionObject * next = this->owner->chainNext;
@@ -79,7 +79,7 @@ void CChainAttack::Exec0() {
 // Address: 0x000C41D0
 // Status: matching
 void CChainAttack::StartAtFirstMember() {
-	this->state = 1;
+	this->state = STATE_WAIT_FOR_CHASE;
 	this->current = this->owner->firstMember;
 }
 
@@ -112,7 +112,7 @@ void CChainAttack::WaitForChase() {
 			}
 		}
 		if (owner->flags & 2) {
-			this->state = 2;
+			this->state = STATE_START_SHOTS;
 		}
 	}
 }
@@ -126,7 +126,7 @@ void CChainAttack::StartShots() {
 		this->current = this->owner->firstMember;
 	}
 	this->turnCounter = 0;
-	this->state = 3;
+	this->state = STATE_PASS_TURN;
 }
 
 // Address: 0x000C42E0
@@ -138,7 +138,7 @@ void CChainAttack::PassTurn() {
 	CMissionObject * owner = this->owner;
 	UINT flags = owner->flags;
 	if ((flags & 0x10) || (flags & 2) == 0) {
-		this->state = 0;
+		this->state = STATE_START_AT_FIRST_MEMBER;
 		owner->flags &= ~2;
 		return;
 	}
@@ -204,7 +204,7 @@ void CChainAttack::PassTurn() {
 // Address: 0x000C44D0
 // Status: matching
 CChainAttack::CChainAttack() {
-	this->state = 0;
+	this->state = STATE_START_AT_FIRST_MEMBER;
 	this->turnCounter = 0;
 	this->counter = 0;
 }

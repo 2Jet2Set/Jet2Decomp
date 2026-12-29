@@ -145,7 +145,7 @@ CSearchLight::CSearchLight(CActBase * lpParent, eACTID ActID, eACTFLAG Flags, Pa
 	this->points = record->points;
 	this->pointCount = record->count;
 	this->flags = 0;
-	this->state = 0;
+	this->state = STATE_SWEEP;
 	this->tilt = 0;
 	this->turn = 0;
 	this->target = this->points[0];
@@ -370,7 +370,7 @@ void CSearchLight::EnterAimAtPlayer() {
 	this->cylinderQuery.collider->parts->radius = 15.0f;
 	this->cylinderQuery.collider->parts->radius = 15.0f;
 	this->counter = 0xC;
-	this->state = 2;
+	this->state = STATE_SHOOT_AT_PLAYER;
 	this->owner->RunCallback(0xC, &this->position);
 }
 
@@ -382,7 +382,7 @@ void CSearchLight::EnterSweep() {
 	this->cylinderQuery.collider->parts->radius = 10.0f;
 	this->turnSpeed = 0xF;
 	this->cooldown = 0x3C;
-	this->state = 0;
+	this->state = STATE_SWEEP;
 	this->owner->StopSoundHandle(&this->gunSound);
 }
 
@@ -390,7 +390,7 @@ void CSearchLight::EnterSweep() {
 // Status: matching
 void CSearchLight::EnterFinished() {
 	this->flags |= 0x2000;
-	this->state = 5;
+	this->state = STATE_STAY_FINISHED;
 	this->RemoveFromOwner();
 	this->finishBlend = 0.0f;
 	PoseTreeAtTime(this->models[0]->meshes, this->startPose, 0, this->pose, 0.0f);
@@ -611,11 +611,11 @@ int CSearchLight::TurnToTarget() {
 // found from the far end.
 void CSearchLight::TraceBeam() {
 	if (this->cylinderQuery.results != NULL) {
-		if (this->state != 2) {
-			this->state = 1;
+		if (this->state != STATE_SHOOT_AT_PLAYER) {
+			this->state = STATE_ENTER_AIM_AT_PLAYER;
 		}
-	} else if (this->state == 2) {
-		this->state = 3;
+	} else if (this->state == STATE_SHOOT_AT_PLAYER) {
+		this->state = STATE_ENTER_SWEEP;
 	}
 	if (this->query.results.stageResultCnt > 0 || this->query.results.objectResultCnt != 0) {
 		BOOL first = FALSE;

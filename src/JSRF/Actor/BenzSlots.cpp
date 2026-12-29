@@ -42,7 +42,7 @@ void CBenz::UpdateContacts() {
 	if (!(this->owner->flags & 0x2000)) {
 		if (g_missionGeometry->UpdateTag(&this->tag, &this->tagOffset, &this->tagFraction)) {
 			this->owner->flags |= 0x2000;
-			this->state = 6;
+			this->state = STATE_STOP_TAGGED;
 			this->owner->CountDefeated(1);
 			this->releasePoint = 1;
 		} else {
@@ -63,7 +63,7 @@ void CBenz::Patrol() {
 	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
 		if (this->IsPlayerNearRoute(0)) {
-			this->state = 3;
+			this->state = STATE_CHASE_PLAYER;
 		}
 	}
 	if (this->owner->IsSoundHandlePlaying(this->handle)) {
@@ -78,6 +78,6 @@ void CBenz::Patrol() {
 void CBenz::ChasePlayer() {
 	this->WalkToPlayer();
 	if (!this->IsPlayerNearRoute(1) || !this->owner->IsPlayerInRegion()) {
-		this->state = 2;
+		this->state = STATE_PATROL;
 	}
 }

@@ -205,7 +205,7 @@ void CPlacedEnemy::PlayLowerGun() {
 		this->animPhase = 1;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animState = 0;
+			this->animState = ANIMATION_STAND;
 		}
 	}
 }
@@ -220,7 +220,7 @@ void CPlacedEnemy::PlayGetUpForward() {
 		this->animPhase = 1;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animState = 0;
+			this->animState = ANIMATION_STAND;
 		}
 	}
 }
@@ -235,7 +235,7 @@ void CPlacedEnemy::PlayGetUpBackward() {
 		this->animPhase = 1;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animState = 0;
+			this->animState = ANIMATION_STAND;
 		}
 	}
 }
@@ -316,7 +316,7 @@ void CPlacedEnemy::PlayTagged() {
 		this->animPhase = 1;
 	} else {
 		if (AdvanceMotionFrame(this->animation, &this->frame, 0.5f, TRUE)) {
-			this->animState = 0xC;
+			this->animState = ANIMATION_HOLD_LAST_FRAME;
 		}
 	}
 }
@@ -343,7 +343,7 @@ void CPlacedEnemy::PlayFallForward() {
 		return;
 	}
 	if (this->animPhase == 2) {
-		this->animState = 0xE;
+		this->animState = ANIMATION_FALL_FORWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }
@@ -372,7 +372,7 @@ void CPlacedEnemy::PlayFallBackward() {
 		return;
 	}
 	if (this->animPhase == 2) {
-		this->animState = 0x10;
+		this->animState = ANIMATION_FALL_BACKWARD_LANDING;
 	}
 	AdvanceMotionFrame(this->animation, &this->frame, 0.5f, FALSE);
 }

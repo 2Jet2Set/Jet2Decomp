@@ -22,6 +22,15 @@ void __fastcall vNormalized(D3DVECTOR * out, D3DVECTOR * v);
 void __cdecl SpawnMissile(D3DVECTOR * position, D3DVECTOR * direction, int id);
 
 struct CMissile : CActBase {
+	// By g_missileStates
+	enum {
+		STATE_START,
+		STATE_FLY_STRAIGHT,
+		STATE_HOME_IN,
+		STATE_BURST,
+		STATE_FADE_TRAIL
+	};
+
 	D3DVECTOR           place;      // 0x44, the place of the object
 	D3DVECTOR           movedPlace;      // 0x50, the place after the move
 	D3DVECTOR           segmentStart;      // 0x5C, the start of the segment of the move

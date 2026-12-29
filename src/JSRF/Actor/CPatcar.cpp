@@ -142,7 +142,7 @@ CPatcar::CPatcar(CMissionObject * owner) {
 	this->animations = file->animations;
 	this->models[0]->stage1Key = 0x299D7657;
 	this->models[3]->stage1Key = 0x299D7657;
-	this->state = 0;
+	this->state = STATE_PLACE_AT_START;
 	this->frame = 0;
 	this->viewSphere = this->models[0]->wholeMesh->sphere;
 	this->lightFrame = (float)floor(g_missionPlayer->random->get() * (int)this->animations[4]->frames);
@@ -347,7 +347,7 @@ inline void CPatcar::WaitForPlayer() {
 		if (this->count <= 2) {
 			this->state = 5;
 		} else {
-			this->state = 2;
+			this->state = STATE_PATROL;
 			this->counter = 0;
 			this->ChooseWalkDirection();
 		}
@@ -363,7 +363,7 @@ inline void CPatcar::Patrol() {
 	CPointWalker::Patrol();
 	if (this->owner->IsPlayerInRegion()) {
 		if (this->IsPlayerNearRoute(0)) {
-			this->state = 3;
+			this->state = STATE_CHASE_PLAYER;
 		}
 	}
 	if (this->owner->IsSoundHandlePlaying(this->sound)) {
@@ -389,7 +389,7 @@ void CPatcar::SlideAway() {
 			}
 		}
 	} else {
-		this->state = 2;
+		this->state = STATE_PATROL;
 	}
 }
 
@@ -405,7 +405,7 @@ void CPatcar::BlowUp() {
 			effects->CreateEffect(eEFFECT_PATCAREXPLOSION, &this->owner->position, NULL);
 		}
 		this->counter = 0;
-		this->state = 9;
+		this->state = STATE_REMOVE;
 		PushMatrix();
 		TranslateCoord(&this->owner->position.x);
 		RotateY(this->owner->angles.y + 0x8000);
@@ -648,8 +648,8 @@ void CPatcar::SettleCorners() {
 		}
 		vAdd(&this->position, push);
 	}
-	if (this->body.results != NULL && this->state != 4) {
-		this->state = 4;
+	if (this->body.results != NULL && this->state != STATE_SLIDE_AWAY) {
+		this->state = STATE_SLIDE_AWAY;
 		this->counter = 0;
 	}
 	vDiff(&this->direction, &this->position, &this->owner->position);

@@ -155,8 +155,8 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->position = this->startPosition;
 	this->angles.z = 0;
 	this->angles.x = 0;
-	this->lastAnimState = 0;
-	this->animState = 0;
+	this->lastAnimState = ANIMATION_STAND;
+	this->animState = ANIMATION_STAND;
 	this->animPhase = 0;
 	this->blendFrom = 0;
 	this->turnAnim = 0;
@@ -170,7 +170,7 @@ void CPlacedKigurumi::PlaceAtStart() {
 	this->counter = 0;
 	this->releasePoint = 0;
 	this->angles.y = this->startHeading;
-	this->state = 1;
+	this->state = STATE_WAIT_UNTIL_OUT_OF_VIEW;
 	this->blink = 1.0f;
 	this->blinkCount = 0;
 	this->fadeLevel = 1.0f;

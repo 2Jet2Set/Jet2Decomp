@@ -896,7 +896,7 @@ void CPlayer::UpdatePose() {
 			}
 		}
 	}
-	if (this->movementState == 0x19) {
+	if (this->movementState == MOVESTATE_TALKTURN) {
 		DWORD value = g_lpActMan->GetGlobal(eGLOBAL_TALKPARTMODEL0);
 		if (value != 0xFFFFFFFF) {
 			this->partModels[0] = g_partModel0Variants[value];

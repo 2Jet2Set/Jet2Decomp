@@ -129,7 +129,7 @@ void CFireKaijin::PlayStand() {
 		this->weight_blend = this->blendLeft;
 	}
 	if ((this->owner->position.x - this->lastOwnerPosition.x) * (this->owner->position.z - this->lastOwnerPosition.z) != 0.0f) {
-		this->animationState = 1;
+		this->animationState = ANIMATION_WALK;
 	}
 }
 
@@ -152,7 +152,7 @@ void CFireKaijin::PlayWalk() {
 		return;
 	}
 	if (this->owner->speed == 0.0f) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 		return;
 	}
 	if (this->blendLeft > 0.0f) {
@@ -262,7 +262,7 @@ void CFireKaijin::PlayGetUpLeft() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame_animation, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -277,7 +277,7 @@ void CFireKaijin::PlayGetUpRight() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame_animation, 0.5f, TRUE)) {
-		this->animationState = 0;
+		this->animationState = ANIMATION_STAND;
 	}
 }
 
@@ -307,7 +307,7 @@ void CFireKaijin::PlayLandRight() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame_animation, 0.5f, TRUE)) {
-		this->animationState = 6;
+		this->animationState = ANIMATION_GET_UP_RIGHT;
 	}
 }
 
@@ -337,7 +337,7 @@ void CFireKaijin::PlayLandLeft() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame_animation, 0.5f, TRUE)) {
-		this->animationState = 5;
+		this->animationState = ANIMATION_GET_UP_LEFT;
 	}
 }
 
@@ -358,7 +358,7 @@ void CFireKaijin::PlayTagged() {
 		return;
 	}
 	if (AdvanceMotionFrame(this->animation, &this->frame_animation, 0.5f, TRUE)) {
-		this->animationState = 12;
+		this->animationState = ANIMATION_HOLD_LAST_FRAME;
 	}
 }
 

@@ -38,6 +38,29 @@ struct VsPlayer {
 };
 
 struct CVersusTagSelect : CActBase {
+	enum {
+		STATE_START,
+		STATE_OTHER_PAGE,
+		STATE_BEGIN,
+		STATE_PICK = 5,
+		STATE_BACK,
+		STATE_PICKED,
+		STATE_SAVE,
+		STATE_NO_PAD,
+		STATE_QUEUE_TAGS,
+		STATE_LOAD_TAGS
+	};
+
+	// VsPlayer::state, the field that the player is on
+	enum {
+		PLAYER_START,
+		PLAYER_CONFIRM,
+		PLAYER_KIND,
+		PLAYER_TAG = 4,
+		PLAYER_ABSENT,
+		PLAYER_DONE
+	};
+
 	DWORD        mountedPort;                // 0x44, port of the memory unit that is mounted
 	DWORD        mountedSlot;                // 0x48, its slot
 	char         mountedDrive;                // 0x4C, the drive letter of the mounted unit, 0 when none

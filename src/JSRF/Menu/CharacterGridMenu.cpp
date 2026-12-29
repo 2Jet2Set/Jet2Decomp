@@ -70,7 +70,7 @@ void CCharacterGrid::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
 	switch (this->state) {
 	case STATE_WAIT_MENU:
-		if (menu->ShownPage() == 2) {
+		if (menu->ShownPage() == eVERSUSPAGE_CHARACTERS) {
 			this->state = STATE_INIT;
 		}
 		break;
@@ -118,7 +118,7 @@ void CCharacterGrid::Exec0Default() {
 			case 2:
 				this->state = STATE_WAIT_MENU;
 				this->ReleaseQuads();
-				menu->RequestPage(3);
+				menu->RequestPage(eVERSUSPAGE_TAGS);
 				this->SetCharIdGlobals();
 				for (int i = 0; i < 4; i++) {
 					CGridCursor * cursor = (CGridCursor *)g_lpActMan->GetAction(this->cursorIds[i]);
@@ -165,12 +165,12 @@ void CCharacterGrid::Exec0Default() {
 	case STATE_BACK:
 		this->state = STATE_WAIT_MENU;
 		this->ReleaseQuads();
-		menu->RequestPage(1);
+		menu->RequestPage(eVERSUSPAGE_GAME);
 		this->PlayMenuSound(2);
 		break;
 	case STATE_FINISH:
 		if (IsFadeOver()) {
-			menu->RequestPage(4);
+			menu->RequestPage(eVERSUSPAGE_MISSION);
 		}
 		break;
 	case STATE_PAD_WAIT: {
@@ -1161,7 +1161,7 @@ CGridSprite::~CGridSprite() {
 // animation resource anim and wraps after its last one.
 void CGridSprite::Exec0Default() {
 	CVersusMenu * menu = (CVersusMenu *)g_lpActMan->GetAction(eACTID_VERSUSMENU);
-	if (menu->ShownPage() != 2 && this != NULL) {
+	if (menu->ShownPage() != eVERSUSPAGE_CHARACTERS && this != NULL) {
 		this->SetDelete(this);
 		this->SetDeleteChild(this->m_lpChild);
 	}

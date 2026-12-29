@@ -11,6 +11,7 @@ of both animations.
 #include <string.h>
 #include "CRaceMarkers.hpp"
 #include "../Files/Files.hpp"
+#include "../Menu/CVersusMenu.hpp"
 
 extern BOOL g_alphaBlendEnabled;
 
@@ -31,7 +32,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 	this->versusMode = g_lpActMan->GetGlobal(eGLOBAL_VERSUSGAME);
 	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
-	if (this->teamSetup >= 5 && this->teamSetup <= 6) {
+	if (this->teamSetup >= eVERSUSTEAMS_PRACTICE1 && this->teamSetup <= eVERSUSTEAMS_PRACTICE2) {
 		int present = 0;
 		UINT absent = 0;
 		for (int i = 0; i < 4; i++) {
@@ -53,7 +54,7 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 				}
 				present++;
 			} else {
-				if (this->teamSetup == 5 && absent > 0) {
+				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && absent > 0) {
 					this->markers[i].kind = 0;
 				} else {
 					switch (absent) {
@@ -93,27 +94,27 @@ CRaceMarkers::CRaceMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, 
 		}
 	}
 	switch (this->teamSetup) {
-	case 0:
-	case 5:
+	case eVERSUSTEAMS_NONE:
+	case eVERSUSTEAMS_PRACTICE1:
 		this->markers[0].team = 0;
 		this->markers[1].team = 0;
 		this->markers[2].team = 0;
 		this->markers[3].team = 0;
 		break;
-	case 1:
-	case 6:
+	case eVERSUSTEAMS_12AGAINST34:
+	case eVERSUSTEAMS_PRACTICE2:
 		this->markers[0].team = 1;
 		this->markers[1].team = 1;
 		this->markers[2].team = 2;
 		this->markers[3].team = 2;
 		break;
-	case 2:
+	case eVERSUSTEAMS_13AGAINST24:
 		this->markers[0].team = 1;
 		this->markers[1].team = 2;
 		this->markers[2].team = 1;
 		this->markers[3].team = 2;
 		break;
-	case 3:
+	case eVERSUSTEAMS_14AGAINST23:
 		this->markers[0].team = 1;
 		this->markers[1].team = 2;
 		this->markers[2].team = 2;
@@ -234,10 +235,10 @@ void CRaceMarkers::Exec0Default() {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
-			case 5:
+			case eVERSUSTEAMS_PRACTICE1:
 				this->players = 2;
 				break;
-			case 6:
+			case eVERSUSTEAMS_PRACTICE2:
 				this->players = 4;
 				break;
 			default:
@@ -260,7 +261,7 @@ void CRaceMarkers::Exec0Default() {
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
 			this->phase = 1;
-			if (multiple == 0 || this->players <= 2 || (this->teamSetup >= 5 && this->teamSetup <= 6)) {
+			if (multiple == 0 || this->players <= 2 || (this->teamSetup >= eVERSUSTEAMS_PRACTICE1 && this->teamSetup <= eVERSUSTEAMS_PRACTICE2)) {
 				this->layout = 0;
 			} else {
 				this->layout = 1;

@@ -219,20 +219,20 @@ void CMissionOverlay::SetVersusGlobals() {
 		if (out.pauseOptions != NULL) {
 			switch (out.pauseOptions->missionKind) {
 			case eMISSIONTYPE_BALL:
-				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, 6);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, eVERSUSGAME_STORYBALL);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD1, 1);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, 0);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, 0);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, 0);
-				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, 1);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, eVERSUSTEAMS_12AGAINST34);
 				break;
 			case eMISSIONTYPE_FLAGS:
-				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, 5);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSGAME, eVERSUSGAME_STORYFLAGS);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD1, 1);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD2, 0);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD3, 0);
 				g_lpActMan->SetGlobal(eGLOBAL_VERSUSNUMBER_PAD4, 0);
-				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, 4);
+				g_lpActMan->SetGlobal(eGLOBAL_VERSUSTEAMS, eVERSUSTEAMS_1AGAINSTREST);
 				break;
 			}
 		}

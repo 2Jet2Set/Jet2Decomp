@@ -2,6 +2,7 @@
    The original leaves +0xA8 uninitialized. */
 #include "CLapMarkers.hpp"
 #include "../Files/Files.hpp"
+#include "../Menu/CVersusMenu.hpp"
 #include "../Player/CPlayer.hpp"
 
 extern BOOL g_alphaBlendEnabled;
@@ -35,25 +36,25 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	switch ((int)this->teamSetup) {
-	case 0:
-	case 5:
+	case eVERSUSTEAMS_NONE:
+	case eVERSUSTEAMS_PRACTICE1:
 		this->slots[0] = 0;
 		this->slots[1] = 0;
 		this->slots[2] = 0;
 		this->slots[3] = 0;
 		break;
-	case 1:
+	case eVERSUSTEAMS_12AGAINST34:
 		this->slots[0] = 1;
 		this->slots[1] = 1;
 		this->slots[2] = this->slots[3] = 2;
 		break;
-	case 2:
+	case eVERSUSTEAMS_13AGAINST24:
 		this->slots[0] = 1;
 		this->slots[1] = 2;
 		this->slots[2] = 1;
 		this->slots[3] = 2;
 		break;
-	case 3:
+	case eVERSUSTEAMS_14AGAINST23:
 		this->slots[0] = 1;
 		this->slots[1] = 2;
 		this->slots[3] = 1;
@@ -61,8 +62,8 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 		break;
 	}
 	switch (this->teamSetup) {
-	case 5:
-	case 6:
+	case eVERSUSTEAMS_PRACTICE1:
+	case eVERSUSTEAMS_PRACTICE2:
 		players = 0;
 		empty = 0;
 		for (int i = 0; i < 4; i++) {
@@ -84,7 +85,7 @@ CLapMarkers::CLapMarkers(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag, eA
 				}
 				players++;
 			} else {
-				if (this->teamSetup == 5 && empty > 0) {
+				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && empty > 0) {
 					this->kinds[i] = 0;
 				} else {
 					this->kinds[i] = 5;
@@ -214,10 +215,10 @@ void CLapMarkers::Exec0Default() {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch ((int)this->teamSetup) {
-			case 5:
+			case eVERSUSTEAMS_PRACTICE1:
 				this->playerCount = 2;
 				break;
-			case 6:
+			case eVERSUSTEAMS_PRACTICE2:
 				this->playerCount = 4;
 				break;
 			default:
@@ -288,7 +289,7 @@ void CLapMarkers::Exec0Default() {
 			this->laps = missionBlock.pauseOptions->lapCount;
 			if (this->laps == 0) this->laps = 3;
 			this->raceLength = (float)(g_RacePathManager.getLapLength() * this->laps);
-			if (this->teamSetup == 5) {
+			if (this->teamSetup == eVERSUSTEAMS_PRACTICE1) {
 				this->kinds[1] = 5;
 				this->layout = 0;
 			}

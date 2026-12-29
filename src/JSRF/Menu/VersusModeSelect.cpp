@@ -14,8 +14,8 @@ CVersusModeSelect, the first page of the versus menu. Its input is in Input/Vers
 CVersusModeSelect::CVersusModeSelect(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag) :
 	CActBase(lpParent, ActID, ActFlag) {
 	this->m_ActFlag = (eACTFLAG)(this->m_ActFlag | eACTFLAG_AFTERSORTED2);
-	this->state = 0;
-	this->step = 0;
+	this->state = STATE_START;
+	this->step = STEP_KIND;
 	LightSettings part;
 	g_lightStack.CopyDefaultPart(&part);
 	part.shadowColour2 = 0xFFFFFF;
@@ -203,95 +203,95 @@ void CVersusModeSelect::SetButtonLooks() {
 	// The entries of the stage list that each game allows (bits 0-8)
 	static UINT gameStageMasks[5] = { 0x78, 0x38, 7, 7, 7 };
 	for (int i = 0; i < 7; i++) {
-		this->rects[i].look = 0;
+		this->rects[i].look = LOOK_PLAIN;
 	}
 	for (int i = 7; i < 28; i++) {
-		this->rects[i].look = 3;
+		this->rects[i].look = LOOK_COVERED;
 	}
-	if (this->step >= 1) {
+	if (this->step >= STEP_GAME) {
 		this->stageMask = gameStageMasks[this->game];
 		if (this->stageMask & 0x40) {
 			this->stageMask |= 0x1C0;
 		}
 		for (UINT i = 0; i < 9; i++) {
 			if (this->stageMask & (1 << i)) {
-				this->rects[7 + i].look = 0;
+				this->rects[7 + i].look = LOOK_PLAIN;
 			} else {
-				this->rects[7 + i].look = 4;
+				this->rects[7 + i].look = LOOK_BLACK;
 			}
 		}
 	}
-	if (this->step >= 2 && (this->kind != 1 || this->game == 1)) {
+	if (this->step >= STEP_STAGE && (this->kind != eVERSUSKIND_PRACTICE || this->game == eVERSUSGAME_BALLHOG)) {
 		for (int i = 0; i < 4; i++) {
 			if (this->pads[i] != 0) {
-				this->rects[16 + i].look = 4;
-				this->rects[20 + i].look = 0;
+				this->rects[16 + i].look = LOOK_BLACK;
+				this->rects[20 + i].look = LOOK_PLAIN;
 			} else {
-				this->rects[16 + i].look = 5;
-				this->rects[20 + i].look = 6;
+				this->rects[16 + i].look = LOOK_TEAL_SHADE;
+				this->rects[20 + i].look = LOOK_TEAL;
 			}
 		}
 	}
-	if (this->step >= 3 && (this->kind != 1 || this->game == 1)) {
-		if (this->kind == 1) {
+	if (this->step >= STEP_PLAYERS && (this->kind != eVERSUSKIND_PRACTICE || this->game == eVERSUSGAME_BALLHOG)) {
+		if (this->kind == eVERSUSKIND_PRACTICE) {
 			if (this->playerCount == 2) {
-				this->rects[24].look = 4;
-				this->rects[25].look = 0;
+				this->rects[24].look = LOOK_BLACK;
+				this->rects[25].look = LOOK_PLAIN;
 			} else if (this->playerCount == 1) {
-				this->rects[24].look = 0;
-				this->rects[25].look = 4;
+				this->rects[24].look = LOOK_PLAIN;
+				this->rects[25].look = LOOK_BLACK;
 			} else {
 				for (int i = 0; i < 2; i++) {
-					this->rects[24 + i].look = 4;
+					this->rects[24 + i].look = LOOK_BLACK;
 				}
 			}
 		} else if (this->stage >= 6) {
-			this->rects[24].look = (1 < this->playerCount) ? 0 : 4;
+			this->rects[24].look = (1 < this->playerCount) ? LOOK_PLAIN : LOOK_BLACK;
 		} else if (this->playerCount > 2) {
-			if (this->game != 0) {
-				UINT n = (this->kind == 0) * 2 + 2;
+			if (this->game != eVERSUSGAME_CITYRUSH) {
+				UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
 				for (UINT i = 0; i < n; i++) {
-					this->rects[24 + i].look = 0;
+					this->rects[24 + i].look = LOOK_PLAIN;
 				}
 			} else {
-				UINT n = (this->kind == 0) * 2 + 2;
+				UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
 				for (UINT i = 0; i < n; i++) {
-					this->rects[24 + i].look = 4;
+					this->rects[24 + i].look = LOOK_BLACK;
 				}
 			}
 		} else {
-			UINT n = (this->kind == 0) * 2 + 2;
+			UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
 			for (UINT i = 0; i < n; i++) {
-				this->rects[24 + i].look = 4;
+				this->rects[24 + i].look = LOOK_BLACK;
 			}
 		}
 	}
 	switch (this->step) {
-	case 3:
-	case 4:
-		this->rects[this->stage + 7].look = 2;
+	case STEP_PLAYERS:
+	case STEP_TEAMS:
+		this->rects[this->stage + 7].look = LOOK_RED;
 		for (int i = 0; i < 4; i++) {
 			if (this->players[i] != 0) {
-				this->rects[16 + i].look = 2;
+				this->rects[16 + i].look = LOOK_RED;
 			}
 		}
-	case 2:
-		this->rects[this->game + 2].look = 2;
-	case 1:
-		this->rects[this->kind].look = 2;
+	case STEP_STAGE:
+		this->rects[this->game + 2].look = LOOK_RED;
+	case STEP_GAME:
+		this->rects[this->kind].look = LOOK_RED;
 	}
 	switch (this->step) {
-	case 0:
-		this->rects[this->kind].look = 1;
+	case STEP_KIND:
+		this->rects[this->kind].look = LOOK_PULSING;
 		break;
-	case 1:
-		this->rects[this->game + 2].look = 1;
+	case STEP_GAME:
+		this->rects[this->game + 2].look = LOOK_PULSING;
 		break;
-	case 2:
-		this->rects[this->stage + 7].look = 1;
+	case STEP_STAGE:
+		this->rects[this->stage + 7].look = LOOK_PULSING;
 		break;
-	case 4:
-		this->rects[this->teams + 24].look = 1;
+	case STEP_TEAMS:
+		this->rects[this->teams + 24].look = LOOK_PULSING;
 		break;
 	}
 }
@@ -451,10 +451,10 @@ void CVersusModeSelect::DrawLabels(float z) {
 		"Back(Esp)"
 	};
 	drawTextNow(70.0f, 113.0f, z, 0xFFFF0000, 0.8f, 0.8f, kindLabels[this->kind + g_Language.Get() * 2]);
-	if (this->step >= 1) {
+	if (this->step >= STEP_GAME) {
 		drawTextNow(70.0f, 215.0f, z, 0xFFFF0000, 0.8f, 0.8f, gameLabels[g_Language.Get() * 5 + this->game]);
 	}
-	if (this->step >= 2) {
+	if (this->step >= STEP_STAGE) {
 		float y = 0.0f;
 		float scale = 0.8f;
 		if (g_Language.Get() != eLANGUAGE_JA) {
@@ -462,7 +462,7 @@ void CVersusModeSelect::DrawLabels(float z) {
 			scale = 0.7f;
 		}
 		drawTextNow(292.0f, y + 233.0f, z, 0xFF000000, scale, scale, stageLabels[g_Language.Get() * 9 + this->stage]);
-		if (this->kind != 1 && this->stage >= 6) {
+		if (this->kind != eVERSUSKIND_PRACTICE && this->stage >= 6) {
 			drawTextNow(70.0f, 316.0f, z, 0xFFFFFFFF, 0.8f, 0.8f, playerCountLabels[g_Language.Get() * 2 + 1]);
 		}
 	}
@@ -495,7 +495,7 @@ void CVersusModeSelect::DrawTeamSlots(float z) {
 		{ 304.0f, 406.0f },
 		{ 398.0f, 365.0f }
 	};
-	if (this->kind == 0 && this->stage < 6) {
+	if (this->kind == eVERSUSKIND_BATTLE && this->stage < 6) {
 		for (UINT row = 0; row < 4; row++) {
 			D3DCOLOR colour = 0xFF008080;
 			if (this->players[row] != 0) {
@@ -542,11 +542,11 @@ void CVersusModeSelect::DrawPlayerNumbers(float z) {
 		{ 169.0f, 403.0f },
 		{ 210.0f, 403.0f }
 	};
-	if (this->kind != 0 || this->stage >= 6) {
+	if (this->kind != eVERSUSKIND_BATTLE || this->stage >= 6) {
 		UINT a[6];
 		a[5] = a[4] = a[3] = a[2] = -1;
 		// a[0] is set in both arms: ahead of them the stores come in another order
-		if (this->game == 0) {
+		if (this->game == eVERSUSGAME_CITYRUSH) {
 			a[0] = this->firstPlayer;
 			a[1] = this->secondPlayer;
 		} else {
@@ -594,7 +594,7 @@ void CVersusModeSelect::DrawBackdrop(float z) {
 	if (this->quads[0]->BeginBatch() >= 0) {
 		int texIndex;
 		float range[4];
-		if (this->kind == 0 && this->stage < 6) {
+		if (this->kind == eVERSUSKIND_BATTLE && this->stage < 6) {
 			texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
 			range[1] = 0.4658203125f;
 			range[3] = 0.9345703125f;
@@ -635,13 +635,13 @@ void CVersusModeSelect::DrawButtonHighlights(float z) {
 	for (int i = 0x1C; i != 0; i--, quad++, rect++) {
 		D3DCOLOR colour;
 		switch (rect->look) {
-		case 6:
+		case LOOK_TEAL:
 			colour = 0xFF006464;
 			break;
-		case 2:
+		case LOOK_RED:
 			colour = 0xFF640000;
 			break;
-		case 1:
+		case LOOK_PULSING:
 			colour = (((0xFFFFFF00 | this->colour[1]) << 8 | this->colour[2]) << 8) | this->colour[3];
 			break;
 		default:
@@ -680,15 +680,15 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 		D3DCOLOR colour;
 		float inset;
 		switch (rect->look) {
-		case 5:
+		case LOOK_TEAL_SHADE:
 			colour = 0xC0006464;
 			inset = 2.0f;
 			break;
-		case 4:
+		case LOOK_BLACK:
 			colour = 0xA0000000;
 			inset = 2.0f;
 			break;
-		case 3:
+		case LOOK_COVERED:
 			colour = 0xFF006464;
 			inset = 0.0f;
 			break;
@@ -722,7 +722,7 @@ void CVersusModeSelect::DrawButtonShades(float z) {
 // Draws the picture of the chosen stage. When the choice changes, the old one (drawnStage) fades out by 8 a
 // frame, then the new one fades in. The picture sits 14 higher outside Japanese.
 void CVersusModeSelect::DrawStagePicture(float z) {
-	if (this->step >= 2) {
+	if (this->step >= STEP_STAGE) {
 		if (this->fadingOut != 0) {
 			if (this->fadeAlpha > 8) {
 				this->fadeAlpha -= 8;
@@ -792,7 +792,7 @@ void CVersusModeSelect::DrawPanelShades(float z) {
 		{ 62.0f, 353.0f, 438.0f, 434.0f },
 		{ 438.0f, 353.0f, 582.0f, 395.0f }
 	};
-	if (this->step != 4) {
+	if (this->step != STEP_TEAMS) {
 		for (UINT i = 0; i < 5; i++) {
 			if (i >= this->step) {
 				if (this->quads[3 + i]->BeginBatch() >= 0) {
@@ -838,7 +838,7 @@ void CVersusModeSelect::DrawPadNotice(float z) {
 		{ 4, "Connect Pad.(Esp)" },
 		{ -1, 0 }
 	};
-	if (this->state == 10) {
+	if (this->state == STATE_NO_PAD) {
 		if (this->quads[1]->BeginBatch() >= 0) {
 			int texIndex = g_textureSlots.getTexIndex((UINT)FileGet(eFILETYPE_GARAGE, 1, 1, 3));
 			if (g_texIndexPerStage[0] != texIndex) {
@@ -898,7 +898,7 @@ int CVersusModeSelect::ReadPads() {
 	UINT count = this->padCount;
 	if (count < g_lastPadCount) {
 		if (count == 0) {
-			this->state = 10;
+			this->state = STATE_NO_PAD;
 			this->padWaitKind = 0;
 		}
 		result = 1;
@@ -937,11 +937,17 @@ void CVersusModeSelect::SetGameGlobals() {
 	// Address: 0x0022DAF8
 	// Symbol: ?gameGlobals@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// The value for the global 0x1B6, by the game
-	static DWORD gameGlobals[6] = { 0, 1, 2, 3, 4, 1 };
+	static DWORD gameGlobals[6] = {
+		eVERSUSGAME_CITYRUSH, eVERSUSGAME_BALLHOG, eVERSUSGAME_FLAG,
+		eVERSUSGAME_GRAFFITIWARS, eVERSUSGAME_TAGGERSTAG, eVERSUSGAME_BALLHOG
+	};
 	// Address: 0x0022DAE0
 	// Symbol: ?teamSets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// By the team setting + the kind * 4
-	static DWORD teamSets[6] = { 0, 1, 2, 3, 5, 6 };
+	static DWORD teamSets[6] = {
+		eVERSUSTEAMS_NONE, eVERSUSTEAMS_12AGAINST34, eVERSUSTEAMS_13AGAINST24, eVERSUSTEAMS_14AGAINST23,
+		eVERSUSTEAMS_PRACTICE1, eVERSUSTEAMS_PRACTICE2
+	};
 	// Address: 0x0022DA70
 	// Symbol: ?padFlagOffsets@?1??SetGameGlobals@CVersusModeSelect@@QAEXXZ@4PAKA
 	// By the pad + the team set * 4
@@ -950,9 +956,9 @@ void CVersusModeSelect::SetGameGlobals() {
 	g_lpActMan->SetGlobal(eGLOBAL_VERSUSKIND, this->kind);
 	int row = 0;
 	DWORD count;
-	if (this->kind == 1) {
+	if (this->kind == eVERSUSKIND_PRACTICE) {
 		int number = 1;
-		if (this->game == 1 && this->teams == 1) {
+		if (this->game == eVERSUSGAME_BALLHOG && this->teams == 1) {
 			number = 2;
 		}
 		count = number + 1;
@@ -981,9 +987,9 @@ void CVersusModeSelect::SetGameGlobals() {
 			next++;
 		}
 	}
-	if (this->kind == 1) {
+	if (this->kind == eVERSUSKIND_PRACTICE) {
 		UINT wanted = 1;
-		if (this->game == 1 && this->teams == 1) {
+		if (this->game == eVERSUSGAME_BALLHOG && this->teams == 1) {
 			wanted = 2;
 		}
 		UINT given = 0;
@@ -1011,16 +1017,16 @@ void CVersusModeSelect::SetGameGlobals() {
 	}
 	DWORD start[4];
 	memset(start, 0, sizeof(start));
-	if (this->kind == 0) {
+	if (this->kind == eVERSUSKIND_BATTLE) {
 		switch (this->teams) {
-		case 0:
+		case eVERSUSTEAMS_NONE:
 			for (UINT i = 0; i < 4; i++) {
 				if (slots[i] != -1) {
 					start[i] = 1;
 				}
 			}
 			break;
-		case 1:
+		case eVERSUSTEAMS_12AGAINST34:
 			if (slots[0] == -1) {
 				start[1] = 1;
 				start[2] = 1;
@@ -1033,7 +1039,7 @@ void CVersusModeSelect::SetGameGlobals() {
 				}
 			}
 			break;
-		case 2:
+		case eVERSUSTEAMS_13AGAINST24:
 			if (slots[0] == -1) {
 				start[1] = 1;
 				start[2] = 1;
@@ -1046,7 +1052,7 @@ void CVersusModeSelect::SetGameGlobals() {
 				}
 			}
 			break;
-		case 3:
+		case eVERSUSTEAMS_14AGAINST23:
 			if (slots[0] == -1) {
 				start[1] = 1;
 				start[3] = 1;
@@ -1085,117 +1091,117 @@ void CVersusModeSelect::SetGameGlobals() {
 
 // Address: 0x0022CEE0
 VsModeGame g_vsModeGames[0x6F] = {
-	{ 0, 0, 3, 2, 0 },
-	{ 0, 0, 3, 3, 0 },
-	{ 0, 0, 3, 4, 0 },
-	{ 0, 0, 4, 2, 0 },
-	{ 0, 0, 4, 3, 0 },
-	{ 0, 0, 4, 4, 0 },
-	{ 0, 0, 5, 2, 0 },
-	{ 0, 0, 5, 3, 0 },
-	{ 0, 0, 5, 4, 0 },
-	{ 0, 0, 6, 2, 0 },
-	{ 0, 0, 7, 2, 0 },
-	{ 0, 0, 8, 2, 0 },
-	{ 0, 1, 3, 1, 0 },
-	{ 0, 1, 4, 1, 0 },
-	{ 0, 1, 5, 1, 0 },
-	{ 0, 1, 6, 1, 0 },
-	{ 0, 1, 7, 1, 0 },
-	{ 0, 1, 8, 1, 0 },
-	{ 1, 0, 3, 2, 0 },
-	{ 1, 0, 3, 3, 0 },
-	{ 1, 0, 3, 3, 1 },
-	{ 1, 0, 3, 4, 0 },
-	{ 1, 0, 3, 4, 1 },
-	{ 1, 0, 4, 2, 0 },
-	{ 1, 0, 4, 3, 0 },
-	{ 1, 0, 4, 3, 1 },
-	{ 1, 0, 4, 4, 0 },
-	{ 1, 0, 4, 4, 1 },
-	{ 1, 0, 5, 2, 0 },
-	{ 1, 0, 5, 3, 0 },
-	{ 1, 0, 5, 3, 1 },
-	{ 1, 0, 5, 4, 0 },
-	{ 1, 0, 5, 4, 1 },
-	{ 1, 1, 3, 1, 0 },
-	{ 1, 1, 3, 2, 0 },
-	{ 1, 1, 4, 1, 0 },
-	{ 1, 1, 4, 2, 0 },
-	{ 1, 1, 5, 1, 0 },
-	{ 1, 1, 5, 2, 0 },
-	{ 2, 0, 0, 2, 0 },
-	{ 2, 0, 0, 3, 0 },
-	{ 2, 0, 0, 3, 1 },
-	{ 2, 0, 0, 4, 0 },
-	{ 2, 0, 0, 4, 1 },
-	{ 2, 0, 1, 2, 0 },
-	{ 2, 0, 1, 3, 0 },
-	{ 2, 0, 1, 3, 1 },
-	{ 2, 0, 1, 4, 0 },
-	{ 2, 0, 1, 4, 1 },
-	{ 2, 0, 2, 2, 0 },
-	{ 2, 0, 2, 3, 0 },
-	{ 2, 0, 2, 3, 1 },
-	{ 2, 0, 2, 4, 0 },
-	{ 2, 0, 2, 4, 1 },
-	{ 2, 1, 0, 1, 0 },
-	{ 2, 1, 1, 1, 0 },
-	{ 2, 1, 2, 1, 0 },
-	{ 3, 0, 0, 2, 0 },
-	{ 3, 0, 0, 3, 0 },
-	{ 3, 0, 0, 3, 1 },
-	{ 3, 0, 0, 4, 0 },
-	{ 3, 0, 0, 4, 1 },
-	{ 3, 0, 1, 2, 0 },
-	{ 3, 0, 1, 3, 0 },
-	{ 3, 0, 1, 3, 1 },
-	{ 3, 0, 1, 4, 0 },
-	{ 3, 0, 1, 4, 1 },
-	{ 3, 0, 2, 2, 0 },
-	{ 3, 0, 2, 3, 0 },
-	{ 3, 0, 2, 3, 1 },
-	{ 3, 0, 2, 4, 0 },
-	{ 3, 0, 2, 4, 1 },
-	{ 3, 1, 0, 1, 0 },
-	{ 3, 1, 1, 1, 0 },
-	{ 3, 1, 2, 1, 0 },
-	{ 4, 0, 3, 2, 0 },
-	{ 4, 0, 3, 3, 0 },
-	{ 4, 0, 3, 3, 1 },
-	{ 4, 0, 3, 4, 0 },
-	{ 4, 0, 3, 4, 1 },
-	{ 4, 0, 4, 2, 0 },
-	{ 4, 0, 4, 3, 0 },
-	{ 4, 0, 4, 3, 1 },
-	{ 4, 0, 4, 4, 0 },
-	{ 4, 0, 4, 4, 1 },
-	{ 4, 0, 5, 2, 0 },
-	{ 4, 0, 5, 3, 0 },
-	{ 4, 0, 5, 3, 1 },
-	{ 4, 0, 5, 4, 0 },
-	{ 4, 0, 5, 4, 1 },
-	{ 4, 0, 0, 2, 0 },
-	{ 4, 0, 0, 3, 0 },
-	{ 4, 0, 0, 3, 1 },
-	{ 4, 0, 0, 4, 0 },
-	{ 4, 0, 0, 4, 1 },
-	{ 4, 0, 1, 2, 0 },
-	{ 4, 0, 1, 3, 0 },
-	{ 4, 0, 1, 3, 1 },
-	{ 4, 0, 1, 4, 0 },
-	{ 4, 0, 1, 4, 1 },
-	{ 4, 0, 2, 2, 0 },
-	{ 4, 0, 2, 3, 0 },
-	{ 4, 0, 2, 3, 1 },
-	{ 4, 0, 2, 4, 0 },
-	{ 4, 0, 2, 4, 1 },
-	{ 4, 1, 3, 1, 0 },
-	{ 4, 1, 4, 1, 0 },
-	{ 4, 1, 5, 1, 0 },
-	{ 4, 1, 0, 1, 0 },
-	{ 4, 1, 1, 1, 0 },
-	{ 4, 1, 2, 1, 0 }
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 3, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 3, 3, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 3, 4, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 4, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 4, 3, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 4, 4, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 5, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 5, 3, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 5, 4, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 6, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 7, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_BATTLE, 8, 2, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 3, 1, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 4, 1, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 5, 1, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 6, 1, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 7, 1, 0 },
+	{ eVERSUSGAME_CITYRUSH, eVERSUSKIND_PRACTICE, 8, 1, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 3, 2, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 3, 3, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 3, 3, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 3, 4, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 3, 4, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 4, 2, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 4, 3, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 4, 3, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 4, 4, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 4, 4, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 5, 2, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 5, 3, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 5, 3, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 5, 4, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_BATTLE, 5, 4, 1 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 3, 1, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 3, 2, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 4, 1, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 4, 2, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 5, 1, 0 },
+	{ eVERSUSGAME_BALLHOG, eVERSUSKIND_PRACTICE, 5, 2, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 0, 2, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 0, 3, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 0, 3, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 0, 4, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 0, 4, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 1, 2, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 1, 3, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 1, 3, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 1, 4, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 1, 4, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 2, 2, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 2, 3, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 2, 3, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 2, 4, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_BATTLE, 2, 4, 1 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_PRACTICE, 0, 1, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_PRACTICE, 1, 1, 0 },
+	{ eVERSUSGAME_FLAG, eVERSUSKIND_PRACTICE, 2, 1, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 0, 2, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 0, 3, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 0, 3, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 0, 4, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 0, 4, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 1, 2, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 1, 3, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 1, 3, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 1, 4, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 1, 4, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 2, 2, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 2, 3, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 2, 3, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 2, 4, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_BATTLE, 2, 4, 1 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_PRACTICE, 0, 1, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_PRACTICE, 1, 1, 0 },
+	{ eVERSUSGAME_GRAFFITIWARS, eVERSUSKIND_PRACTICE, 2, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 3, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 3, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 3, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 3, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 3, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 4, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 4, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 4, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 4, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 4, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 5, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 5, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 5, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 5, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 5, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 0, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 0, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 0, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 0, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 0, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 1, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 1, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 1, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 1, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 1, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 2, 2, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 2, 3, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 2, 3, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 2, 4, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_BATTLE, 2, 4, 1 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 3, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 4, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 5, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 0, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 1, 1, 0 },
+	{ eVERSUSGAME_TAGGERSTAG, eVERSUSKIND_PRACTICE, 2, 1, 0 }
 };
 
 // Address: 0x0025ED2C

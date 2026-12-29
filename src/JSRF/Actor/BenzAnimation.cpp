@@ -99,7 +99,7 @@ void CBenz::UpdateAnimations() {
 	float step = this->owner->speed * 0.16f;
 	AdvanceMotionFrame(this->animations[0], &this->walkFrame, step, FALSE);
 	PoseTreeAtTime(this->models[0]->meshes, this->pose, 0, this->animations[0], this->walkFrame);
-	if (this->state == 4) {
+	if (this->state == STATE_SLIDE_AWAY) {
 		float change = this->owner->speed - this->lastSpeed;
 		if (change != 0.0f || this->accelFrame != 1.0f) {
 			if (change > 0.11111111f) {

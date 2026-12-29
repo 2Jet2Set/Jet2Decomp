@@ -6,6 +6,7 @@ CPlayerBadges, the badges of the players in a versus game.
 #include "CPlayerBadges.hpp"
 #include "../Core/CTextureSlots.hpp"
 #include "../Files/Files.hpp"
+#include "../Menu/CVersusMenu.hpp"
 
 // Address: 0x0010C280
 // Status: matching
@@ -32,32 +33,32 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	this->versusPlayerCount = g_lpActMan->GetGlobal(eGLOBAL_VERSUSPLAYERS);
 	this->teamSetup = g_lpActMan->GetGlobal(eGLOBAL_VERSUSTEAMS);
 	switch (this->teamSetup) {
-	case 0:
-	case 5:
+	case eVERSUSTEAMS_NONE:
+	case eVERSUSTEAMS_PRACTICE1:
 		this->badges[0].kind = 0;
 		this->badges[1].kind = 0;
 		this->badges[2].kind = 0;
 		this->badges[3].kind = 0;
 		break;
-	case 1:
+	case eVERSUSTEAMS_12AGAINST34:
 		this->badges[0].kind = 1;
 		this->badges[1].kind = 1;
 		this->badges[2].kind = 2;
 		this->badges[3].kind = 2;
 		break;
-	case 2:
+	case eVERSUSTEAMS_13AGAINST24:
 		this->badges[0].kind = 1;
 		this->badges[1].kind = 2;
 		this->badges[2].kind = 1;
 		this->badges[3].kind = 2;
 		break;
-	case 3:
+	case eVERSUSTEAMS_14AGAINST23:
 		this->badges[0].kind = 1;
 		this->badges[1].kind = 2;
 		this->badges[2].kind = 2;
 		this->badges[3].kind = 1;
 		break;
-	case 4:
+	case eVERSUSTEAMS_1AGAINSTREST:
 		this->badges[0].kind = 1;
 		this->badges[1].kind = 2;
 		this->badges[2].kind = 2;
@@ -66,8 +67,8 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 	}
 	// a second switch on the same value: with an if the whole function is laid out differently
 	switch (this->teamSetup) {
-	case 5:
-	case 6: {
+	case eVERSUSTEAMS_PRACTICE1:
+	case eVERSUSTEAMS_PRACTICE2: {
 		int found = 0;
 		UINT absent = 0;
 		for (int i = 0; i < 4; i++) {
@@ -89,7 +90,7 @@ CPlayerBadges::CPlayerBadges(CActBase * lpParent, eACTID ActID, eACTFLAG ActFlag
 				}
 				found++;
 			} else {
-				if (this->teamSetup == 5 && absent > 0) {
+				if (this->teamSetup == eVERSUSTEAMS_PRACTICE1 && absent > 0) {
 					this->badges[i].type = 0;
 				} else {
 					this->badges[i].type = 5;
@@ -151,9 +152,9 @@ void CPlayerBadges::Exec0Default() {
 			for (int i = 0; i < 4; i++) {
 				PlayerBadge * badge = &this->badges[i];
 				if (badge->type != 0) {
-					if (this->versusMode == 2 || this->versusMode == 5) {
+					if (this->versusMode == eVERSUSGAME_FLAG || this->versusMode == eVERSUSGAME_STORYFLAGS) {
 						badge->number = PlayerFlagCount(badge->player);
-					} else if (this->versusMode == 3) {
+					} else if (this->versusMode == eVERSUSGAME_GRAFFITIWARS) {
 						badge->number = g_lpTagManager.countTagsByPlayer(badge->player, 0);
 					}
 					badge->number = clamp(badge->number, 0, 99);
@@ -221,10 +222,10 @@ void CPlayerBadges::Exec0Default() {
 		CMission * mission = (CMission *)g_lpActMan->GetAction(eACTID_MISSION);
 		if (mission != NULL && (multiple = mission->bin->multipleControllers) != 0) {
 			switch (this->teamSetup) {
-			case 5:
+			case eVERSUSTEAMS_PRACTICE1:
 				this->players = 2;
 				break;
-			case 6:
+			case eVERSUSTEAMS_PRACTICE2:
 				this->players = 4;
 				break;
 			default:
@@ -247,7 +248,7 @@ void CPlayerBadges::Exec0Default() {
 		}
 		if (found == this->players && found != 0 && this->players != 0) {
 			this->phase = 1;
-			if (this->teamSetup != 5) {
+			if (this->teamSetup != eVERSUSTEAMS_PRACTICE1) {
 				if (this->players > 1) {
 					this->layout = this->players - 2;
 				}
@@ -255,7 +256,7 @@ void CPlayerBadges::Exec0Default() {
 				this->layout = 3;
 			}
 			if (multiple == 0) {
-				if (this->versusMode == 5) {
+				if (this->versusMode == eVERSUSGAME_STORYFLAGS) {
 					this->badges[0].type = 1;
 					this->badges[1].type = 7;
 					this->badges[2].type = 7;

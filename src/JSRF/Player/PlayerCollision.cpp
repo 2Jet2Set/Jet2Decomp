@@ -1829,10 +1829,10 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	}
 	TransformVertex(&points[3].x, &this->probePoints[0].x);
 	PopMatrix();
-	result = 0;
+	result = ePLAYERMOVE_AIR;
 	if (vDist(&points[0], &points[3]) > 0.0f && this->leavingHandplant == 0 && this->skipRailSearch == 0) {
 		BOOL rail = FALSE;
-		if (this->movementState == 5) {
+		if (this->movementState == MOVESTATE_PIPESKATE) {
 			D3DVECTOR delta;
 			delta.x = points[3].x - points[0].x;
 			delta.y = points[3].y - points[0].y;
@@ -1885,7 +1885,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 				}
 			}
 			if (found) {
-				return 2;
+				return ePLAYERMOVE_RAIL;
 			}
 		}
 	}
@@ -1896,7 +1896,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	    g_collisionManager.TraceSegment(&this->stageQuery.results, from, &points[0], &probe, 0x3293, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
-			result = 1;
+			result = ePLAYERMOVE_GROUND;
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
 			v = object->point;
 			normal = object->normal;
@@ -1909,7 +1909,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			tri = &object->vertices[3];
 			moved = &object->point;
 		} else {
-			result = 1;
+			result = ePLAYERMOVE_GROUND;
 			SegmentStageHit * triangle = (SegmentStageHit *)hit;
 			v = triangle->point;
 			normal = triangle->normal;
@@ -1921,7 +1921,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 	} else if (g_collisionManager.TraceSegment(&this->stageQuery.results, &points[1], &points[2], &probe, 0x3293, -1)) {
 		void * hit;
 		if (g_collisionManager.NearestContact(&probe, &hit)) {
-			result = 1;
+			result = ePLAYERMOVE_GROUND;
 			SegmentObjectHit * object = (SegmentObjectHit *)hit;
 			v = object->point;
 			normal = object->normal;
@@ -1933,7 +1933,7 @@ int CPlayer::FindRailOrGround(D3DVECTOR * position, int * angles, D3DVECTOR * fr
 			tri = object->vertices;
 			moved = &object->point;
 		} else {
-			result = 1;
+			result = ePLAYERMOVE_GROUND;
 			SegmentStageHit * triangle = (SegmentStageHit *)hit;
 			v = triangle->point;
 			normal = triangle->normal;
@@ -2937,7 +2937,7 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 	D3DVECTOR dir;
 	float depth = 0.0f;
 	float push = 0.0f;
-	int result = 1;
+	int result = ePLAYERCONTACT_PLAYER;
 	ColliderResult * best = NULL;
 	ColliderResult * contact = this->sphereQuery.results;
 	if (contact != NULL) {
@@ -2965,13 +2965,13 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 		}
 	}
 	if (this->invulnerableTimer > 0) {
-		return 0;
+		return ePLAYERCONTACT_NONE;
 	}
 	if (best != NULL) {
 		*side = this->PlayerContactSide(best);
 		switch (best->otherCondition) {
 		case ePLAYERCONDITION_TALKING:
-			result = 0;
+			result = ePLAYERCONTACT_NONE;
 			break;
 		case ePLAYERCONDITION_INVINCIBLE:
 			*hitSpeed = 1.6203704f;
@@ -2979,10 +2979,10 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 		case ePLAYERCONDITION_BOOSTING:
 			switch (best->selfCondition) {
 			case ePLAYERCONDITION_NORMAL:
-				result = 10;
+				result = ePLAYERCONTACT_RAMMED;
 				break;
 			case ePLAYERCONDITION_INVINCIBLE:
-				result = 0;
+				result = ePLAYERCONTACT_NONE;
 				break;
 			case ePLAYERCONDITION_BOOSTING:
 				*hitSpeed = 1.6203704f;
@@ -2993,10 +2993,10 @@ int CPlayer::TakePlayerContact(int * side, float * hitSpeed, float scale) {
 			*hitSpeed = vNorm(&best->otherVelocity);
 			switch (best->selfCondition) {
 			case ePLAYERCONDITION_INVINCIBLE:
-				result = 0;
+				result = ePLAYERCONTACT_NONE;
 				break;
 			case ePLAYERCONDITION_BOOSTING:
-				result = 9;
+				result = ePLAYERCONTACT_RAMS;
 				break;
 			}
 			break;

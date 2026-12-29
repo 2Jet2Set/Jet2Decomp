@@ -11,7 +11,7 @@ int CPlayer::FindEnemyContact(int * side, float * hitSpeed) {
 	float depth = 0.0f;
 	float longest = 0.0f;
 	ColliderResult * deepest = NULL;
-	int result = 3;
+	int result = ePLAYERCONTACT_ENEMY;
 	ColliderResult * contact;
 	for (contact = this->sphereQuery.results; contact != NULL; contact = contact->next) {
 		if (contact->otherType == eCOLLIDERTYPE_ENEMY) {
@@ -35,7 +35,7 @@ int CPlayer::FindEnemyContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return this->invulnerableTimer > 0 ? 0 : result;
+	return this->invulnerableTimer > 0 ? ePLAYERCONTACT_NONE : result;
 }
 
 // Address: 0x0008E200
@@ -64,7 +64,7 @@ int CPlayer::FindSlamContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return 4;
+	return ePLAYERCONTACT_SLAM;
 }
 
 // Address: 0x0008E2C0
@@ -93,7 +93,7 @@ int CPlayer::FindTrainOrFootContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return 11;
+	return ePLAYERCONTACT_TRAIN;
 }
 
 // Address: 0x0008E380
@@ -117,7 +117,7 @@ int CPlayer::FindBarricadeContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return 5;
+	return ePLAYERCONTACT_BARRICADE;
 }
 
 // Address: 0x0008E400
@@ -141,7 +141,7 @@ int CPlayer::FindExplosionContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return 6;
+	return ePLAYERCONTACT_EXPLOSION;
 }
 
 // Address: 0x0008E480
@@ -165,7 +165,7 @@ int CPlayer::FindFireContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return this->invulnerableTimer > 0 ? 0 : 7;
+	return this->invulnerableTimer > 0 ? ePLAYERCONTACT_NONE : ePLAYERCONTACT_FIRE;
 }
 
 // Address: 0x0008E510
@@ -189,7 +189,7 @@ int CPlayer::FindGunContact(int * side, float * hitSpeed) {
 		*side = 0;
 		*hitSpeed = 0.0f;
 	}
-	return this->invulnerableTimer > 0 ? 0 : 8;
+	return this->invulnerableTimer > 0 ? ePLAYERCONTACT_NONE : ePLAYERCONTACT_SHOT;
 }
 
 // Address: 0x0008E5A0
@@ -304,7 +304,7 @@ void CPlayer::TakePickups() {
 					}
 					this->vsItemPicture = 0;
 				}
-				if (contact->otherSubtype == 0 && this->movementState == 1) {
+				if (contact->otherSubtype == 0 && this->movementState == MOVESTATE_SKATE) {
 					this->requestedAnimation = 0xC6;
 					this->animationLocked = 1;
 					*carry = 0x10F;
@@ -330,7 +330,7 @@ void CPlayer::TakePickups() {
 						break;
 					default: {
 						UINT r = this->playerRNG(30);
-						if (this->movementState == 1 && !this->IsFacingBackwards() && r < 20) {
+						if (this->movementState == MOVESTATE_SKATE && !this->IsFacingBackwards() && r < 20) {
 							this->animationLocked = 1;
 							if (r < 10) {
 								this->requestedAnimation = 0xC4;
@@ -364,7 +364,7 @@ void CPlayer::TakePickups() {
 // position). Returns 2 when FindRailOrGround takes a rail, 1 on
 // the ground, else 0.
 int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
-	int result = 0;
+	int result = ePLAYERMOVE_AIR;
 	D3DVECTOR pos;
 	int angles[3];
 	D3DVECTOR next;
@@ -404,15 +404,15 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
 		CollisionPlane * plane;
 		result = this->FindRailOrGround(&pos, angles, &body, &this->groundPlane);
-		if (result != 0) {
-			if (result == 2) {
+		if (result != ePLAYERMOVE_AIR) {
+			if (result == ePLAYERMOVE_RAIL) {
 				this->position = pos;
-				return 2;
+				return ePLAYERMOVE_RAIL;
 			}
 			plane = &this->groundPlane;
 		} else {
 			plane = NULL;
-			result = 0;
+			result = ePLAYERMOVE_AIR;
 		}
 		PushIdentityMatrix();
 		TranslateCoord(&pos.x);
@@ -455,8 +455,8 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	}
 	if (this->surfaceFlags & eSURFACE_NOSTANDING) {
 		this->FindFreePlace(&pos, angles);
-		result = 0;
-	} else if (result == 1) {
+		result = ePLAYERMOVE_AIR;
+	} else if (result == ePLAYERMOVE_GROUND) {
 		this->FindGround(&pos, angles);
 	}
 	this->angles[0] = angles[0];
@@ -475,7 +475,7 @@ int CPlayer::MoveStep(int * angle, D3DVECTOR * from) {
 	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[7].x);
 	PopMatrix();
 	this->groundY = this->position.y;
-	if (result == 1) {
+	if (result == ePLAYERMOVE_GROUND) {
 		g_collisionManager.AddRider(this->groundObjectId, this->m_ActID, &this->position, (float)this->stats->weight);
 	}
 	return result;
@@ -490,7 +490,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	D3DVECTOR offset;
 	D3DVECTOR pos;
 	D3DVECTOR vertical;
-	int result = 0;
+	int result = ePLAYERMOVE_AIR;
 	float savedSpeed;
 	D3DVECTOR next;
 	D3DVECTOR probeOffset;
@@ -525,7 +525,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 	if (this->skipRailSearch == 0) {
 		if (this->FindRailAhead(&pos, this->angles, &this->bodyPoint5) ||
 		    this->FindRailAhead(&pos, this->angles, &this->bodyPoint6)) {
-			return 2;
+			return ePLAYERMOVE_RAIL;
 		}
 	}
 	if (this->stageQuery.results.stageResultCnt > 0 || this->stageQuery.results.objectResultCnt > 0 || this->stageQuery.results.stageGrindPathResultCnt > 0 || this->stageQuery.results.objectGrindPathResultCnt > 0) {
@@ -607,10 +607,10 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 			}
 		}
 		result = this->HitStage(&pos, this->angles, &this->bodyPoint5);
-		if (result == 0) {
+		if (result == ePLAYERMOVE_AIR) {
 			result = this->HitStage(&pos, this->angles, &this->bodyPoint6);
 		}
-		if (result == 1) {
+		if (result == ePLAYERMOVE_GROUND) {
 			PushIdentityMatrix();
 			TranslateCoord(&pos.x);
 			TransformVertex(&this->position.x, NULL);
@@ -694,7 +694,7 @@ int CPlayer::MoveAirborne(int * angle, D3DVECTOR * from) {
 				if (take) {
 					this->angles[1] = heading;
 					this->savedPitch = this->pitch;
-					result = 3;
+					result = ePLAYERMOVE_WALL;
 					pos = wallPos;
 					this->wallPlane = this->surfacePlane;
 					this->lastWallPlane = &this->wallPlane;
@@ -729,7 +729,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	float length;
 	float pos;
 	int prev;
-	int result = 2;
+	int result = ePLAYERMOVE_RAIL;
 	float dot;
 	D3DVECTOR next;
 	D3DVECTOR base;
@@ -765,7 +765,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 			// count is left uninitialized here (the original's register holds
 			// the caller's angle pointer); it is not read when points is NULL.
 			points = NULL;
-			result = 0;
+			result = ePLAYERMOVE_AIR;
 		}
 	}
 	next = base;
@@ -818,7 +818,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
 				if (index <= 0 || index >= count) {
-					result = 0;
+					result = ePLAYERMOVE_AIR;
 				}
 			}
 		} else {
@@ -868,7 +868,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 					this->slopeAngle = this->Elevation(&this->railDirection);
 				} while (pos > length || pos < 0.0f);
 				if (index <= 0 || index >= count) {
-					result = 0;
+					result = ePLAYERMOVE_AIR;
 				}
 			}
 		}
@@ -878,7 +878,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 	up.z = 0.0f;
 	vNormalized(&this->railDirection, &this->railDirection);
 	dot = vDot(&this->railDirection, &up);
-	if (result == 2) {
+	if (result == ePLAYERMOVE_RAIL) {
 		if (this->railOnStage == 0) {
 			g_collisionManager.AddRailRider(this->railObjectId, this->m_ActID, this->railSegment, this->railT, (float)this->stats->weight, this->railBackwards);
 		}
@@ -891,7 +891,7 @@ int CPlayer::AdvanceGrind(int * angle) {
 			this->verticalGrind = 0;
 		}
 	} else if (this->FindSideRail(&base, &next, &this->angles[0])) {
-		result = 2;
+		result = ePLAYERMOVE_RAIL;
 	} else {
 		return this->MoveStep(angle, &next);
 	}
@@ -908,5 +908,5 @@ int CPlayer::AdvanceGrind(int * angle) {
 	TransformVertex(&this->bodyPoints[4].x, &this->probePoints[21].x);
 	PopMatrix();
 	this->groundY = this->position.y;
-	return 2;
+	return ePLAYERMOVE_RAIL;
 }

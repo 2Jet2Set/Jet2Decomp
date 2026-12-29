@@ -52,7 +52,7 @@ void CRobo::LateUpdate() {
 		if (this->CountPaintedTags(&this->owner->flags) >= 4) {
 			this->owner->flags |= 0x2000000;
 			this->owner->CountDefeated(1);
-			this->state = 8;
+			this->state = STATE_BECOME_WRECK;
 			this->releasePoint = 1;
 			this->counter = 0;
 			CEffectManager * effects = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
@@ -187,9 +187,9 @@ void CRobo::DrawFreezeCam(unsigned phase) {
 // Status: matching
 // State 0: puts the mission object on the first point of the route and starts the effects.
 void CRobo::PlaceAtStart() {
-	this->phase = 0;
+	this->phase = PHASE_WALK;
 	this->counter = 0;
-	this->state = 1;
+	this->state = STATE_WALK;
 	this->motion = this->animations[0x12];
 	this->blendMotion = NULL;
 	this->overlayMotion = NULL;
@@ -230,7 +230,7 @@ void CRobo::DropRings() {
 		MakeShockRing(this->owner, &place);
 		this->owner->RunCallback(0x36, &place);
 		if (++this->ringsDropped >= 3) {
-			this->state = 4;
+			this->state = STATE_CHARGE;
 		}
 	}
 }
@@ -243,8 +243,8 @@ void CRobo::BecomeWreck() {
 		this->owner->flags |= 0x2020;
 		this->owner->position = g_roboWreckPlace;
 		this->model = this->models[6];
-		this->state = 9;
-		this->phase = 6;
+		this->state = STATE_START_WRECK_EFFECTS;
+		this->phase = PHASE_POSE_WRECK;
 		this->counter = 0;
 	}
 }
@@ -411,8 +411,8 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 	CShadowModel * shadow = (CShadowModel *)this->models[1];
 	shadow->shadowLength = 100.0f;
 	shadow->shadowOffset = 3.0f;
-	this->state = 0;
-	this->phase = 0;
+	this->state = STATE_PLACE_AT_START;
+	this->phase = PHASE_WALK;
 	this->counter = 0;
 	this->viewSphere = this->model->wholeMesh->sphere;
 	this->motion = this->animations[0x12];
@@ -449,8 +449,8 @@ CRobo::CRobo(CMissionObject * owner) : CRoboBase(0) {
 // State 1: walks to the next point, then turns (state 2).
 void CRobo::Walk() {
 	if (this->WalkToNextPoint()) {
-		this->state = 2;
-		this->phase = 1;
+		this->state = STATE_TURN_TO_POINT;
+		this->phase = PHASE_KEEP_WALKING;
 		this->owner->speed = 0.0f;
 	}
 }
@@ -458,8 +458,8 @@ void CRobo::Walk() {
 // Address: 0x000EAD00
 // Status: matching
 void CRobo::StartWalk() {
-	if (this->phase == 0) {
-		this->state = 1;
+	if (this->phase == PHASE_WALK) {
+		this->state = STATE_WALK;
 		this->WalkToNextPoint();
 	}
 }
@@ -543,8 +543,8 @@ void CRobo::Update() {
 // State 2: turns to the next point, then blends to the attack (state 3).
 void CRobo::TurnToPoint() {
 	if (this->TurnToNextPoint()) {
-		this->state = 3;
-		this->phase = 2;
+		this->state = STATE_START_CHARGE;
+		this->phase = PHASE_BLEND_TO_ATTACK;
 	}
 }
 
@@ -552,9 +552,9 @@ void CRobo::TurnToPoint() {
 // Status: matching
 // State 3: once the attack plays, starts the five effects and the sound of the charge.
 void CRobo::StartCharge() {
-	if (this->phase == 3) {
+	if (this->phase == PHASE_ATTACK) {
 		D3DVECTOR marks[5];
-		this->state = 4;
+		this->state = STATE_CHARGE;
 		this->round = 0;
 		this->counter = 0;
 		this->GetChargePlaces(marks);
@@ -610,7 +610,7 @@ void CRobo::Charge() {
 	}
 	if (++this->counter > 0xF0) {
 		if (this->round < 5) {
-			this->state = 5;
+			this->state = STATE_DROP_FIRST_RING;
 			this->counter = 0;
 			D3DVECTOR down = { 0.0f, -1.0f, 0.0f };
 			D3DVECTOR place;
@@ -621,8 +621,8 @@ void CRobo::Charge() {
 				return;
 			}
 		} else {
-			this->state = 7;
-			this->phase = 4;
+			this->state = STATE_START_WALK;
+			this->phase = PHASE_BLEND_TO_WALK;
 		}
 	}
 }
@@ -635,8 +635,8 @@ void CRobo::DropFirstRing() {
 		D3DVECTOR place = this->owner->position;
 		place.y += 5.0f;
 		MakeShockRing(this->owner, &place);
-		this->state = 6;
-		this->phase = 5;
+		this->state = STATE_DROP_RINGS;
+		this->phase = PHASE_RING_DROP;
 		this->counter = 0;
 		this->ringTimer = 0;
 		this->ringsDropped = 1;

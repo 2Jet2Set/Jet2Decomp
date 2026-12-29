@@ -338,7 +338,7 @@ void CMission::StartGameOverMusic() {
 	if (state != NULL) {
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 		if (player != NULL) {
-			if (player->movementState == 0x15 || player->movementState == 0x16) {
+			if (player->movementState == MOVESTATE_DEAD || player->movementState == MOVESTATE_LOSE) {
 				setMusic(currentBlockingCmd->args[3].i, 0x14);
 				nextSwitcherFunction = 0x15;
 			}
@@ -415,7 +415,7 @@ void CMission::WaitVictoryPlace() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (state != NULL) {
-		if ((state->state == 0 || state->state == 6) && state->cutsceneActive == 0) {
+		if ((state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_REPLAYOVER) && state->cutsceneActive == 0) {
 			nextSwitcherFunction = 0x1A;
 		}
 	}
@@ -759,7 +759,7 @@ void CMission::RankByFlags() {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_PLAYERINPUT_MIN + i));
 		if (state) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-			if (player && player->movementState != 0x15) {
+			if (player && player->movementState != MOVESTATE_DEAD) {
 				scores[player->team] += PlayerFlagCount(player->controllerIndex);
 			}
 		}
@@ -776,7 +776,7 @@ void CMission::RankByFlags() {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 				if (state) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-					if (player && player->movementState != 0x15) {
+					if (player && player->movementState != MOVESTATE_DEAD) {
 						int score = scores[player->team];
 						if (best < score) {
 							for (j = 0; j < used; j++) {
@@ -799,7 +799,7 @@ void CMission::RankByFlags() {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 				if (state) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-					if (player && player->movementState != 0x15) {
+					if (player && player->movementState != MOVESTATE_DEAD) {
 						if (firstRank == 1 && best <= 0) {
 							continue;
 						}
@@ -814,14 +814,14 @@ void CMission::RankByFlags() {
 	}
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
-		if (state && state->state == 0) {
+		if (state && state->state == ePLAYERINPUT_PAD) {
 			if (g_lpActMan->GetAction(state->childActID)) {
 				UINT index = state->controllerIndex;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 				PlayerStart * member = &perPlayer[index];
 				*member = child->perPlayer[index];
 				void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
-				member->state = 4;
+				member->state = ePLAYERINPUT_ROUTE;
 				member->inputRecord = NULL;
 				member->path = path;
 				child->perPlayer[index] = *member;
@@ -968,7 +968,7 @@ void CMission::RankByTags() {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(eACTID_PLAYERINPUT_MIN + i));
 		if (state) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-			if (player && player->movementState != 0x15) {
+			if (player && player->movementState != MOVESTATE_DEAD) {
 				scores[player->team] += g_lpTagManager.countTagsByPlayer(player->controllerIndex, 0);
 			}
 		}
@@ -985,7 +985,7 @@ void CMission::RankByTags() {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 				if (state) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-					if (player && player->movementState != 0x15) {
+					if (player && player->movementState != MOVESTATE_DEAD) {
 						int score = scores[player->team];
 						if (best < score) {
 							for (j = 0; j < used; j++) {
@@ -1008,7 +1008,7 @@ void CMission::RankByTags() {
 				CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 				if (state) {
 					CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-					if (player && player->movementState != 0x15) {
+					if (player && player->movementState != MOVESTATE_DEAD) {
 						if (firstRank == 1 && best <= 0) {
 							continue;
 						}
@@ -1023,14 +1023,14 @@ void CMission::RankByTags() {
 	}
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
-		if (state && state->state == 0) {
+		if (state && state->state == ePLAYERINPUT_PAD) {
 			if (g_lpActMan->GetAction(state->childActID)) {
 				UINT index = state->controllerIndex;
 				CPlayerSlots * child = (CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 				PlayerStart * member = &perPlayer[index];
 				*member = child->perPlayer[index];
 				void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
-				member->state = 4;
+				member->state = ePLAYERINPUT_ROUTE;
 				member->inputRecord = NULL;
 				member->path = path;
 				child->perPlayer[index] = *member;
@@ -1121,7 +1121,7 @@ void CMission::ShowTestRunClear() {
 	if (coordIndex >= 0) {
 		Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
 		PlayerStart * member = &victoryStarts[0];
-		member->state = 0xA;
+		member->state = ePLAYERINPUT_VICTORY;
 		vCopy(&member->startPosition, &coord->startPos);
 		vCopy(member->startAngles, coord->startAngles);
 	}
@@ -1148,7 +1148,7 @@ void CMission::WaitPlayerFree() {
 	CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction(
 		(eACTID)(currentBlockingCmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 	if (state != NULL) {
-		if ((state->state == 0 || state->state == 6) && state->cutsceneActive == 0) {
+		if ((state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_REPLAYOVER) && state->cutsceneActive == 0) {
 			nextSwitcherFunction = returnSwitcherFunction;
 		}
 	}
@@ -1637,7 +1637,7 @@ void CMission::StartVictoryDance() {
 		*member = child->perPlayer[slot];
 		if (coordIndex >= 0) {
 			Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-			member->state = 0xA;
+			member->state = ePLAYERINPUT_VICTORY;
 			vCopy(&member->startPosition, &coord->startPos);
 			vCopy(member->startAngles, coord->startAngles);
 		}
@@ -1686,7 +1686,7 @@ void CMission::StartTalkEvent() {
 		LoadMatrix((float *)((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].matrix);
 		TransformVertex(&translation.x, NULL);
 		PopMatrix();
-		state->TurnTowards(&translation, 7, 0);
+		state->TurnTowards(&translation, ePLAYERINPUT_TALK, 0);
 	}
 	new CTalkEvent(this, eACTID_TALKEVENT, eACTFLAG_SORTED1, currentBlockingCmd->args[0].i,
 		((TalkCharacter *)bin->talkCharacters.offset.p)[currentBlockingCmd->args[1].i].event,
@@ -1745,7 +1745,7 @@ void CMission::ShowRaceResults() {
 		if (player == NULL) {
 			continue;
 		}
-		if (state->state == 0xB) {
+		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
 				ShowWindowMenu(camera->windowID, 8);
@@ -1759,7 +1759,7 @@ void CMission::ShowRaceResults() {
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-					member->state = 0xA;
+					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
 				}
@@ -1770,7 +1770,7 @@ void CMission::ShowRaceResults() {
 					ShowWindowClearScreen(camera->windowID, 0xE);
 				}
 			} else {
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					ShowWindowMenu(camera->windowID, 9);
@@ -1865,7 +1865,7 @@ void CMission::ShowFlagResults() {
 		if (player == NULL) {
 			continue;
 		}
-		if (state->state == 0xB) {
+		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
 				ShowWindowMenu(camera->windowID, 8);
@@ -1880,7 +1880,7 @@ void CMission::ShowFlagResults() {
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-					member->state = 0xA;
+					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
 				}
@@ -1895,7 +1895,7 @@ void CMission::ShowFlagResults() {
 					}
 				}
 			} else {
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
@@ -1964,7 +1964,7 @@ void CMission::SendPlayersAlongPath() {
 	}
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
-		if (state == NULL || state->state != 0) {
+		if (state == NULL || state->state != ePLAYERINPUT_PAD) {
 			continue;
 		}
 		CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -1976,7 +1976,7 @@ void CMission::SendPlayersAlongPath() {
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
 		void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[currentBlockingCmd->args[2].i];
-		member->state = 4;
+		member->state = ePLAYERINPUT_ROUTE;
 		member->inputRecord = NULL;
 		member->path = path;
 		child->perPlayer[slot] = *member;
@@ -2011,7 +2011,7 @@ void CMission::ShowBallResults() {
 		if (player == NULL) {
 			continue;
 		}
-		if (state->state == 0xB) {
+		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
 				ShowWindowMenu(camera->windowID, 8);
@@ -2026,7 +2026,7 @@ void CMission::ShowBallResults() {
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-					member->state = 0xA;
+					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
 				}
@@ -2037,7 +2037,7 @@ void CMission::ShowBallResults() {
 					ShowWindowClearScreen(camera->windowID, 0x14);
 				}
 			} else {
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					ShowWindowMenu(camera->windowID, 0xB);
@@ -2070,7 +2070,7 @@ void CMission::ShowBackTagResults() {
 		if (player == NULL) {
 			continue;
 		}
-		if (state->state == 0xB) {
+		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			CSysTagManagerChild * tag;
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0
@@ -2091,7 +2091,7 @@ void CMission::ShowBackTagResults() {
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-					member->state = 0xA;
+					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
 				}
@@ -2102,7 +2102,7 @@ void CMission::ShowBackTagResults() {
 					ShowWindowClearScreen(camera->windowID, 0x14);
 				}
 			} else {
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					ShowWindowMenu(camera->windowID, 0xB);
@@ -2153,7 +2153,7 @@ void CMission::ShowTagResults() {
 		if (player == NULL) {
 			continue;
 		}
-		if (state->state == 0xB) {
+		if (state->state == ePLAYERINPUT_DEAD) {
 			PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 			if (camera != NULL && WindowMenuSelection(camera->windowID) >= 0) {
 				ShowWindowMenu(camera->windowID, 8);
@@ -2168,7 +2168,7 @@ void CMission::ShowTagResults() {
 				*member = child->perPlayer[slot];
 				if (coordIndex >= 0) {
 					Coordinates * coord = (Coordinates *)(coordIndex * sizeof(Coordinates) + bin->coordinates.offset.o);
-					member->state = 0xA;
+					member->state = ePLAYERINPUT_VICTORY;
 					vCopy(&member->startPosition, &coord->startPos);
 					vCopy(member->startAngles, coord->startAngles);
 				}
@@ -2183,7 +2183,7 @@ void CMission::ShowTagResults() {
 					}
 				}
 			} else {
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 				if (camera != NULL) {
 					if (withChild == distinct) {
@@ -2875,7 +2875,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 		case 26: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
 			if (state != NULL) {
-				if ((state->state != 0 && state->state != 6) || state->cutsceneActive != 0) {
+				if ((state->state != ePLAYERINPUT_PAD && state->state != ePLAYERINPUT_REPLAYOVER) || state->cutsceneActive != 0) {
 					WriteListenerFlags(cmd);
 				}
 			}
@@ -2883,7 +2883,7 @@ void CMission::runListenerCmds(Cmd * listeners, UINT count) {
 		}
 		case 27: {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(cmd->args[0].i + eACTID_PLAYERINPUT_MIN));
-			if (state != NULL && (state->state == 0 || state->state == 6) && state->cutsceneActive == 0) {
+			if (state != NULL && (state->state == ePLAYERINPUT_PAD || state->state == ePLAYERINPUT_REPLAYOVER) && state->cutsceneActive == 0) {
 				WriteListenerFlags(cmd);
 			}
 			break;
@@ -3609,7 +3609,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 			if (player != NULL) {
 				if (player->finished != 0) {
 					finished++;
-				} else if (state->state != 0xB) {
+				} else if (state->state != ePLAYERINPUT_DEAD) {
 					player->rank = 0;
 				}
 			}
@@ -3625,7 +3625,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 			if (state != NULL) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL) {
-					if (state->state == 0xB) {
+					if (state->state == ePLAYERINPUT_DEAD) {
 						if (player->rank >= 0) {
 							PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 							if (camera != NULL) {
@@ -3673,7 +3673,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (player != NULL) {
-				if (player->finished == 0 && state->state != 0xB) {
+				if (player->finished == 0 && state->state != ePLAYERINPUT_DEAD) {
 					if (player->racePathMember->lap >= lapCount) {
 						done++;
 						if (player->rank == 1) {
@@ -3685,7 +3685,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 						PlayerStart * member = &perPlayer[i];
 						*member = child->perPlayer[i];
 						void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[dwPathIndex];
-						member->state = 4;
+						member->state = ePLAYERINPUT_ROUTE;
 						member->inputRecord = NULL;
 						member->path = path;
 						child->perPlayer[i] = *member;
@@ -3711,7 +3711,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 	if (done >= playerCount - 1) {
 		for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 			CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
-			if (state != NULL && state->state == 0) {
+			if (state != NULL && state->state == ePLAYERINPUT_PAD) {
 				CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 				if (player != NULL && player->finished == 0) {
 					UINT slot = state->controllerIndex;
@@ -3719,7 +3719,7 @@ BOOL CMission::CheckLapsComplete(int lapCount, DWORD dwPathIndex) {
 					PlayerStart * member = &perPlayer[slot];
 					*member = child->perPlayer[slot];
 					void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[dwPathIndex];
-					member->state = 4;
+					member->state = ePLAYERINPUT_ROUTE;
 					member->inputRecord = NULL;
 					member->path = path;
 					child->perPlayer[slot] = *member;
@@ -3825,7 +3825,7 @@ void CMission::UpdateProfKCommentary() {
 	for (UINT i = 0; i < 4; i++) {
 		CPlayer * player = SlotPlayer(i);
 		if (player != NULL) {
-			if (player->movementState == 0x15) {
+			if (player->movementState == MOVESTATE_DEAD) {
 				UINT j;
 				for (j = 0; j < dead; j++) {
 					if (deadPlayers[j] == i) {
@@ -4596,7 +4596,7 @@ void CMission::RankRace() {
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (player != NULL) {
-				if (state->state != 0xB) {
+				if (state->state != ePLAYERINPUT_DEAD) {
 					int progress = player->racePathMember->lap;
 					if (player->lap < progress) {
 						player->lap = progress;
@@ -4670,7 +4670,7 @@ UINT CMission::EveryoneLostOrDead() {
 	for (int id = eACTID_PLAYERINPUT_MIN; id <= 0x2B; id++) {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)id);
 		if (state != NULL) {
-			if (state->controller != -1 && state->state != 0xB && state->state != 0xC) {
+			if (state->controller != -1 && state->state != ePLAYERINPUT_DEAD && state->state != ePLAYERINPUT_LOST) {
 				return 0;
 			}
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
@@ -4695,7 +4695,7 @@ UINT CMission::CountTeams() {
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
 			if (player != NULL) {
-				if (state->state == 0xB) {
+				if (state->state == ePLAYERINPUT_DEAD) {
 					if (player->rank >= 0) {
 						PlayerCamera * camera = (PlayerCamera *)g_lpActMan->GetAction(state->cameraActID);
 						if (camera != NULL) {
@@ -4731,7 +4731,7 @@ void CMission::CollectTeams() {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-			if (player != NULL && state->state != 0xB) {
+			if (player != NULL && state->state != ePLAYERINPUT_DEAD) {
 				UINT n = winningTeamCount;
 				UINT k;
 				for (k = 0; k < winningTeamCount; k++) {
@@ -4756,7 +4756,7 @@ void CMission::PlayVictoryDances() {
 		CPlayerInput * state = (CPlayerInput *)g_lpActMan->GetAction((eACTID)(i + eACTID_PLAYERINPUT_MIN));
 		if (state != NULL) {
 			CPlayer * player = (CPlayer *)g_lpActMan->GetAction(state->childActID);
-			if (player != NULL && state->state != 0xB) {
+			if (player != NULL && state->state != ePLAYERINPUT_DEAD) {
 				player->willPlayVictoryDance = TRUE;
 			}
 		}
@@ -6228,7 +6228,7 @@ void __fastcall missionSteps::startKeyRecorderMission(CMissionManager * manager)
 						(PlayerStart *)VirtualAlloc(NULL, sizeof(PlayerStart) + 0x20000, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
 					mgr->playerBlocks[i] = block;
 					*block = child->perPlayer[i];
-					block->state = 2;
+					block->state = ePLAYERINPUT_RECORD;
 					block->recordOffset = 0;
 					block->inputRecord = (DWORD *)((PlayerStart *)mgr->playerBlocks[i] + 1);
 					block->path = NULL;
@@ -6276,7 +6276,7 @@ void __fastcall missionSteps::prepareKeySave(CMissionManager * manager) {
 		if (mgr->keyRecorded[i] != 0) {
 			mgr->keyDataEnd[i] = (float *)(child->perPlayer[i].recordOffset + 0x10);
 			PlayerStart * block = (PlayerStart *)mgr->playerBlocks[i];
-			block->state = 1;
+			block->state = ePLAYERINPUT_REPLAY;
 			block->recordOffset = 0;
 			block->inputRecord = (DWORD *)0x34;
 		} else {
@@ -6623,7 +6623,7 @@ void CCharacterSelect::PlaceSelectedPlayer(int entry) {
 				(CPlayerSlots *)g_lpActMan->GetAction(eACTID_PLAYERSLOTS);
 			PlayerStart * member = &perPlayer[slot];
 			*member = child->perPlayer[slot];
-			member->state = 0xA;
+			member->state = ePLAYERINPUT_VICTORY;
 			member->startFlags = 0;
 			member->startSpeed = 0;
 			Coordinates * coord = &coords[entry];
@@ -6695,7 +6695,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 		*member = child->perPlayer[slot];
 		int coordIndex = ((CharPreview *)charPreviews->offset.p)[index].coordIndex;
 		D3DVECTOR * endPosition = NULL;
-		member->state = 4;
+		member->state = ePLAYERINPUT_ROUTE;
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
@@ -6715,7 +6715,7 @@ int CCharacterSelect::AssignFreeSlot(int preview) {
 			}
 		}
 		void * path = playerPaths[pathIndices[preview]];
-		member->movementState = 0;
+		member->movementState = MOVESTATE_UNDEF;
 		member->inputRecord = NULL;
 		member->path = path;
 		child->perPlayer[slot] = *member;
@@ -8247,7 +8247,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				preset->path = NULL;
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)preset);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_ENDPOS), 0);
-				if (preset->state == 2) {
+				if (preset->state == ePLAYERINPUT_RECORD) {
 					if (bin->multipleControllers != 0) {
 						g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CONTROLLER_BASE), cmd->args[1].i);
 					} else if (cmd->args[1].i < 0) {
@@ -8261,7 +8261,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_CHARID_BASE), charId);
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + 0x10D), cmd->args[3].i);
 			} else {
-				member->state = 0;
+				member->state = ePLAYERINPUT_PAD;
 				member->startSpeed = 0;
 				if (spawnIndex >= 0) {
 					Coordinates * coord = &((Coordinates *)bin->coordinates.offset.p)[spawnIndex];
@@ -8279,7 +8279,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						*endPosition = coord->endPos;
 					}
 				}
-				member->movementState = 0;
+				member->movementState = MOVESTATE_UNDEF;
 				member->inputRecord = NULL;
 				member->path = NULL;
 				g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_PLAYERSTART_BASE), (DWORD)member);
@@ -8326,7 +8326,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 						*freeMember = freeChild->perPlayer[freeSlot];
 						int coordIndex = preview->coordIndex;
 						D3DVECTOR * freeEndPosition = NULL;
-						freeMember->state = 4;
+						freeMember->state = ePLAYERINPUT_ROUTE;
 						freeMember->startFlags = 0;
 						freeMember->startSpeed = 0;
 						if (coordIndex >= 0) {
@@ -8345,7 +8345,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 								*freeEndPosition = coord->endPos;
 							}
 						}
-						freeMember->movementState = 0;
+						freeMember->movementState = MOVESTATE_UNDEF;
 						freeMember->inputRecord = NULL;
 						freeMember->path = &((BinPlayerPath *)bin->playerPaths.offset.p)[preview->pathIndex];
 						freeChild->perPlayer[freeSlot] = *freeMember;
@@ -8384,7 +8384,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		*member = child->perPlayer[slot];
 		int coordIndex = cmd->args[2].i;
 		D3DVECTOR * endPosition = NULL;
-		member->state = 0;
+		member->state = ePLAYERINPUT_PAD;
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
@@ -8403,7 +8403,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				*endPosition = coord->endPos;
 			}
 		}
-		member->movementState = 0;
+		member->movementState = MOVESTATE_UNDEF;
 		member->inputRecord = NULL;
 		member->path = NULL;
 		child->perPlayer[slot] = *member;
@@ -8431,7 +8431,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		*member = child->perPlayer[slot];
 		int coordIndex = cmd->args[2].i;
 		D3DVECTOR * endPosition = NULL;
-		member->state = 0;
+		member->state = ePLAYERINPUT_PAD;
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
@@ -8450,7 +8450,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				*endPosition = coord->endPos;
 			}
 		}
-		member->movementState = 0;
+		member->movementState = MOVESTATE_UNDEF;
 		member->inputRecord = NULL;
 		member->path = NULL;
 		child->perPlayer[slot] = *member;
@@ -8473,7 +8473,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 			*member = child->perPlayer[slot];
 			int coordIndex = cmd->args[1].i;
 			D3DVECTOR * endPosition = NULL;
-			member->state = 0;
+			member->state = ePLAYERINPUT_PAD;
 			member->startFlags = 0;
 			member->startSpeed = 0;
 			if (coordIndex >= 0) {
@@ -8492,7 +8492,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 					*endPosition = coord->endPos;
 				}
 			}
-			member->movementState = 0;
+			member->movementState = MOVESTATE_UNDEF;
 			member->inputRecord = NULL;
 			member->path = NULL;
 			child->perPlayer[slot] = *member;
@@ -8515,7 +8515,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		g_lpActMan->SetGlobal((eGLOBAL)(slot + eGLOBAL_SPAWNPOSINDEX_BASE), cmd->args[1].i);
 		int coordIndex = g_lpActMan->GetGlobal((eGLOBAL)(slot + eGLOBAL_SPAWNPOSINDEX_BASE));
 		D3DVECTOR * endPosition = NULL;
-		member->state = 0;
+		member->state = ePLAYERINPUT_PAD;
 		member->startFlags = 0;
 		member->startSpeed = 0;
 		if (coordIndex >= 0) {
@@ -8534,7 +8534,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 				*endPosition = coord->endPos;
 			}
 		}
-		member->movementState = 0;
+		member->movementState = MOVESTATE_UNDEF;
 		member->inputRecord = NULL;
 		member->path = NULL;
 		child->perPlayer[slot] = *member;
@@ -8562,7 +8562,7 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		PlayerStart * member = &perPlayer[slot];
 		*member = child->perPlayer[slot];
 		void * path = &((BinPlayerPath *)bin->playerPaths.offset.p)[calls[index].args[1].i];
-		member->state = 4;
+		member->state = ePLAYERINPUT_ROUTE;
 		member->inputRecord = NULL;
 		member->path = path;
 		child->perPlayer[slot] = *member;
@@ -8598,13 +8598,13 @@ void CMission::runNonblockingCmd(Cmd * calls, UINT index) {
 		if (state != NULL) {
 			switch (cmd->args[1].i) {
 			case 1:
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				break;
 			case 2:
-				state->state = 0xC;
+				state->state = ePLAYERINPUT_LOST;
 				break;
 			case 0:
-				state->state = 0xB;
+				state->state = ePLAYERINPUT_DEAD;
 				break;
 			}
 		}
