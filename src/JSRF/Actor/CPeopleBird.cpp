@@ -44,7 +44,7 @@ void CPeopleBird::StartFleeing() {
 	g_missionGeometry->DirectionFromAngles(&this->angles.x, &this->direction.x);
 	CEffectManager * manager = (CEffectManager *)g_lpActMan->GetAction(eACTID_EFFECTMANAGER);
 	if (manager != NULL) {
-		int effect = (this->kind == 0x21) + 0x5C;
+		int effect = this->kind == 0x21 ? 0x5D : 0x5C;
 		PaddedVector inverse;
 		vNegate(&inverse, &this->direction);
 		this->handle = manager->CreateEffect(effect, &this->position, &inverse);

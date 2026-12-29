@@ -408,7 +408,7 @@ int CCharacterGrid::SearchCellDown(int player, int cell, UINT flags) {
 // A free cell in the next column (or the one before), -1 when there is none. With as many players as
 // characters it is the cell below the first of the column, whoever holds it: both arms are the same.
 int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
-	int step = (forward != 0) * 2 - 1;
+	int step = forward ? 1 : -1;
 	int g = group + step;
 	while (g != group) {
 		int cell;
@@ -452,7 +452,7 @@ int CCharacterGrid::SearchNextColumn(int player, int group, BOOL forward) {
 // Status: matching
 // A free cell in the next row (or the one before); see SearchNextColumn.
 int CCharacterGrid::SearchNextRow(int player, int group, BOOL forward) {
-	int step = (forward != 0) * 2 - 1;
+	int step = forward ? 1 : -1;
 	int g = group + step;
 	while (g != group) {
 		int cell;

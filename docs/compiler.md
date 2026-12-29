@@ -1194,6 +1194,14 @@ gives comes from a repeated test or a duplicated arm. Smilebit writes both often
   cmp eax, 2; ja B` is a switch too (0x66110: `case 1: case 2:` and `case 0:`). An enum or int state switched as
   `switch ((UINT)x)` gives the unsigned `jbe/ja` chain. A range test behind a switch on the same value is a second
   switch (`case 5: case 6:`, 0x10B740, 0x10C2B0). Explicit case ranges give trees of pivots (the USB hub's stages).
+- A run of neighbouring labels is lowered to a half-open range. So `x > 4 && x <= 6` is `case 5: case 6:` (0x3C060,
+  0x6B390, 0xCDE90), and `x == A || (x > B && x <= C)` is one switch with A and the run B + 1 to C as labels of one arm
+  (0x78CC0, 0x128820, 0x134B30). A range a programmer typed has both bounds inside, `x >= 5 && x <= 6`. The jump after
+  the compare shows the type of the switched value: `jbe`/`ja` for an unsigned one, `jle`/`jg` for a signed one. An int
+  is then switched as `switch ((UINT)state)` (0x108000), or the member itself is a UINT (the type of a mission's
+  coordinates, 0x585E0). There three of the places also need the value in a local first, `UINT type = coord->type;
+  switch (type)`, or a `lea` turns its operands round. `BOOL hasEnd = type > 0 && type <= 2` in 0x4AF30 is the one range
+  that no switch has matched: it takes another register.
 - A sparse tree of compares is a switch with its cases in the original's block order, and a guard before one is
   `if (!x) break;` (0x158F00). Case order can be unnatural (6, 1, 0 in 0x78CC0). A jump table's first entry is the
   first case.

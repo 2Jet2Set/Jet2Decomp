@@ -422,7 +422,7 @@ void CPlayer::IncrementGrindScore(UINT trickType) {
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
-	int trickScore = (this->hasPointRailBonus ? 0x1EA : 0) + 10;
+	int trickScore = this->hasPointRailBonus ? 500 : 10;
 	int multiplier;
 	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];
@@ -469,7 +469,7 @@ void CPlayer::airScore(int trickType) {
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
-	int trickScore = (this->hasPointRailBonus ? 0x3D4 : 0) + 0x14;
+	int trickScore = this->hasPointRailBonus ? 1000 : 20;
 	int multiplier;
 	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];
@@ -500,7 +500,7 @@ void CPlayer::wallrideHandplantScore() {
 	if (this->comboLevel > 8) {
 		this->comboLevel = 8;
 	}
-	int trickScore = (this->hasPointRailBonus ? 0x5BE : 0) + 0x1E;
+	int trickScore = this->hasPointRailBonus ? 1500 : 30;
 	int multiplier;
 	if (this->trickType == 3) {
 		multiplier = comboMultipliers[this->comboLevel][1];

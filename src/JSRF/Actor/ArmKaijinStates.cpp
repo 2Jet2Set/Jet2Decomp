@@ -204,10 +204,10 @@ void CArmKaijin::PlayLandOnSurface() {
 	if (this->phase == eANIMATIONPHASE_START) {
 		switch (this->surface) {
 		case SURFACE_WALL:
-			index = (this->armBone != 0x12) * 2 + 3;
+			index = this->armBone != 0x12 ? 5 : 3;
 			break;
 		case SURFACE_CEILING:
-			index = (this->armBone != 0x12) * 2 + 0x32;
+			index = this->armBone != 0x12 ? 0x34 : 0x32;
 			break;
 		}
 		this->animation = this->animations[index];
@@ -230,10 +230,10 @@ void CArmKaijin::StartSurfaceLoop() {
 		this->usePose2 = 0;
 		break;
 	case SURFACE_WALL:
-		index = (this->armBone != 0x12) * 2 + 4;
+		index = this->armBone != 0x12 ? 6 : 4;
 		break;
 	case SURFACE_CEILING:
-		index = (this->armBone != 0x12) * 2 + 0x33;
+		index = this->armBone != 0x12 ? 0x35 : 0x33;
 		break;
 	}
 	this->animation = this->animations[index];

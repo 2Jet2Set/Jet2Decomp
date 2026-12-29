@@ -255,18 +255,18 @@ void CVersusModeSelect::SetButtonLooks() {
 			this->rects[24].look = (1 < this->playerCount) ? LOOK_PLAIN : LOOK_BLACK;
 		} else if (this->playerCount > 2) {
 			if (this->game != eVERSUSGAME_CITYRUSH) {
-				UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
+				UINT n = this->kind == eVERSUSKIND_BATTLE ? 4 : 2;
 				for (UINT i = 0; i < n; i++) {
 					this->rects[24 + i].look = LOOK_PLAIN;
 				}
 			} else {
-				UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
+				UINT n = this->kind == eVERSUSKIND_BATTLE ? 4 : 2;
 				for (UINT i = 0; i < n; i++) {
 					this->rects[24 + i].look = LOOK_BLACK;
 				}
 			}
 		} else {
-			UINT n = (this->kind == eVERSUSKIND_BATTLE) * 2 + 2;
+			UINT n = this->kind == eVERSUSKIND_BATTLE ? 4 : 2;
 			for (UINT i = 0; i < n; i++) {
 				this->rects[24 + i].look = LOOK_BLACK;
 			}
